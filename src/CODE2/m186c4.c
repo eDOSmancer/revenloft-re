@@ -3,6 +3,7 @@
 int g_ui_saved_panel_right;
 int g_ui_saved_panel_left;
 /* BSS end */
+#include "codes.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -34,8 +35,8 @@ extern short g_spell_item_ids[];
 
 void spell_item_expire(int i, int k)
 {
-    if (g_party[i].inv[14] == g_spell_item_ids[k]) hud_clear_hand(i, 0);
-    if (g_party[i].inv[15] == g_spell_item_ids[k]) hud_clear_hand(i, 1);
+    if (g_party[i].inv[SLOT_HAND0] == g_spell_item_ids[k]) hud_clear_hand(i, 0);
+    if (g_party[i].inv[SLOT_HAND1] == g_spell_item_ids[k]) hud_clear_hand(i, 1);
 }
 
 /* ---- from src/CODE2/f1871c.c */
@@ -262,9 +263,9 @@ int missile_hit_monsters(struct PRJ *p, int f)
         c = p->owner;
         if (c == 4) mult = 3;
         else {
-            if (4 == M000718e0_iO[c].cls[0]) mult = M000718e0_iO[c].level[0];
-            if (4 == M000718e0_iO[c].cls[1]) mult = M000718e0_iO[c].level[1];
-            if (M000718e0_iO[c].cls[2] == 4) mult = M000718e0_iO[c].level[2];
+            if (CLASS_MAGE == M000718e0_iO[c].cls[0]) mult = M000718e0_iO[c].level[0];
+            if (CLASS_MAGE == M000718e0_iO[c].cls[1]) mult = M000718e0_iO[c].level[1];
+            if (M000718e0_iO[c].cls[2] == CLASS_MAGE) mult = M000718e0_iO[c].level[2];
         }
     }
     for (i = 0; i < B00075618_b1.n_monsters; i += 1) {
@@ -359,9 +360,9 @@ void missile_hit_party(struct MS *p, int f)
         if (c == 4) mult = 3;
         else if (c == 7) mult = 5;
         else {
-            if (M000718e0_iO[c].cls[0] == 4) mult = M000718e0_iO[c].level[0];
-            if (M000718e0_iO[c].cls[1] == 4) mult = M000718e0_iO[c].level[1];
-            if (M000718e0_iO[c].cls[2] == 4) mult = M000718e0_iO[c].level[2];
+            if (M000718e0_iO[c].cls[0] == CLASS_MAGE) mult = M000718e0_iO[c].level[0];
+            if (M000718e0_iO[c].cls[1] == CLASS_MAGE) mult = M000718e0_iO[c].level[1];
+            if (M000718e0_iO[c].cls[2] == CLASS_MAGE) mult = M000718e0_iO[c].level[2];
         }
     } else if (p->type == 0x59 || p->type == 0x57) {
         p->hit = 0;
@@ -585,8 +586,8 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
 {
     unsigned h1, h2; int c1, c2, ok2, w, ok1, ret, y, y2; /* STANDIN: y / y2 name the two redraw x values (tail allocation order); ok2 declared after c2 and ahead of w / ok1 (ids: the h2 / ok2 rough-sort tie at 11 goes to ok2, h1 stays first in the pass-1 tie at 22) */
 
-    h1 = M000718e0_iO[i].inv[14];
-    h2 = M000718e0_iO[i].inv[15];
+    h1 = M000718e0_iO[i].inv[SLOT_HAND0];
+    h2 = M000718e0_iO[i].inv[SLOT_HAND1];
     c1 = party_slot_identified(i, 0xe);
     c2 = party_slot_identified(i, 0xf);
     if (bit != -1 && (M000718e0_iO[i].item_effects & bit)) return 0;
@@ -605,9 +606,9 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
             struct item_type *p, *c; unsigned o; /* STANDIN: block locals for the class test */
             o = h1 * sizeof(struct item_type); /* STANDIN: offset named so the pointer load starts after it */
             p = ITEMS; c = p; p = c; /* STANDIN: copy out and back: pointer load savings 8 -> 12, allocated before the sum (EAX) */
-            if (((struct item_type *)((char *)p + o))->cls != 0xd || h1 == it) ok1 = 0; /* STANDIN: ITEMS[h1].cls through p / o */
+            if (((struct item_type *)((char *)p + o))->cls != ITEM_CLASS_BULLET || h1 == it) ok1 = 0; /* STANDIN: ITEMS[h1].cls through p / o */
         }
-        if (!ok2 || h2 == -1 || ITEMS[h2].cls != 0xd || h2 == it) ok2 = 0;
+        if (!ok2 || h2 == -1 || ITEMS[h2].cls != ITEM_CLASS_BULLET || h2 == it) ok2 = 0;
     } else if (it == 0x80) {
         if (!ok1 || !ok2) return 0;
         if (ok1 && h1 != -1) party_give_item_or_drop(h1, h2, c1, c2, 1, i);
@@ -623,24 +624,24 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
         g_open_container[i].item = -1;
     }
     if (it == 0x80) {
-        M000718e0_iO[i].inv[14] = it;
-        M000718e0_iO[i].inv[15] = it;
+        M000718e0_iO[i].inv[SLOT_HAND0] = it;
+        M000718e0_iO[i].inv[SLOT_HAND1] = it;
         party_set_slot_identified(i, 0xe, 0);
         party_set_slot_identified(i, 0xf, 0);
     } else if (it == 0xa5) {
         if (!ok1 && !ok2) ret = 0;
         else {
             if (ok1) {
-                M000718e0_iO[i].inv[14] = it;
+                M000718e0_iO[i].inv[SLOT_HAND0] = it;
                 party_set_slot_identified(i, 0xe, 0);
             }
             if (ok2) {
-                M000718e0_iO[i].inv[15] = it;
+                M000718e0_iO[i].inv[SLOT_HAND1] = it;
                 party_set_slot_identified(i, 0xf, 0);
             }
         }
     } else {
-        M000718e0_iO[i].inv[14 + w] = it;
+        M000718e0_iO[i].inv[SLOT_HAND0 + w] = it;
         party_set_slot_identified(i, w + 0xe, 0);
         ret = 1;
     }
@@ -735,14 +736,14 @@ int spell_apply_cure(int spell, int m, int c)
         if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x7b:
-        if (!(M000718e0_iO[m].status & 0x4000)) {
+        if (!(M000718e0_iO[m].status & MEMBER_DEAD)) {
             sprintf(g_text_buf, g_member_still_alive, M000718e0_iO[m].name);
             r = 0;
             hud_msg_post(g_text_buf);
             break;
         }
-        if (M000718e0_iO[m].status & 0x8000) break;
-        if (M000718e0_iO[m].race != 5) {
+        if (M000718e0_iO[m].status & MEMBER_GONE) break;
+        if (M000718e0_iO[m].race != RACE_ELF) {
             if (M000718e0_iO[m].level[0] == 0 || M000718e0_iO[m].level[1] == 0 || M000718e0_iO[m].level[2] == 0) {
                 sprintf(g_text_buf, g_member_not_resurrectable, M000718e0_iO[m].name);
                 hud_msg_post(g_text_buf);
@@ -798,13 +799,13 @@ int spell_apply_cure(int spell, int m, int c)
         M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x71:
-        if (M000718e0_iO[m].status & 0x800) FL1(m) &= 0xf7;
+        if (M000718e0_iO[m].status & MEMBER_POISONED) FL1(m) &= 0xf7;
         break;
     case 0x64:
-        if (M000718e0_iO[m].status & 0x400) FL1(m) &= 0xfb;
+        if (M000718e0_iO[m].status & MEMBER_DISEASED) FL1(m) &= 0xfb;
         break;
     case 0x68:
-        if (M000718e0_iO[m].status & 0x1000) FL1(m) &= 0xef;
+        if (M000718e0_iO[m].status & MEMBER_PARALYSED) FL1(m) &= 0xef;
         break;
     case 0x57:
         hp = party_class_level(r, c) * 2;
@@ -870,16 +871,16 @@ int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, i
                 if (mx >= g_click_boxes[k][0] && mx <= g_click_boxes[k][2] && my >= g_click_boxes[k][1] && my <= g_click_boxes[k][3]) {
                     i = k / 4 - 1;
                     if (spell == 0x7b) {
-                        if (M000718e0_iO[i].status & 0x8000) break;
+                        if (M000718e0_iO[i].status & MEMBER_GONE) break;
                     } else if (spell == 0x68) {
-                        if (!(M000718e0_iO[i].status & 0x1000)) break;
+                        if (!(M000718e0_iO[i].status & MEMBER_PARALYSED)) break;
                     } else if (spell == 0x71) {
-                        if (!(M000718e0_iO[i].status & 0x800)) break;
+                        if (!(M000718e0_iO[i].status & MEMBER_POISONED)) break;
                     } else if (spell == 0x5d) {
-                        if (!(M000718e0_iO[i].status & 0x800)) break;
+                        if (!(M000718e0_iO[i].status & MEMBER_POISONED)) break;
                     } else if (spell == 0x64) {
-                        if (!(M000718e0_iO[i].status & 0x400)) break;
-                    } else if (M000718e0_iO[i].status >= 0x4000) break;
+                        if (!(M000718e0_iO[i].status & MEMBER_DISEASED)) break;
+                    } else if (M000718e0_iO[i].status >= MEMBER_DEAD) break;
                     if (snd >= 0) snd_sfx_queue(g_snd_base_combat + snd, 0xff, 0, 1);
                     if (a >= 0) {
                         spell_play_fx(i, a, 0);
@@ -1022,7 +1023,7 @@ void spell_invisibility(int i)
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
         if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + off) & 0x8000)) {
             (&g_portrait_dirty)[k] = 1;
-            g_party[i].effects |= 0x20;
+            g_party[i].effects |= EFFECT_INVISIBLE;
         }
     }
 }
@@ -1069,9 +1070,9 @@ int spell_pray_boost(int i)
         n = party_class_level(3, i) / 3;
         n++;
         if (CH8(g_party[0].race, i) == 2) {
-            if (CH8(g_party[0].ability[0][0], i) + n > 0x11) n = 0x11 - CH8(g_party[0].ability[0][0], i);
+            if (CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], i) + n > 0x11) n = 0x11 - CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], i);
         } else {
-            if (CH8(g_party[0].ability[0][0], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ability[0][0], i);
+            if (CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], i);
         }
         CH(g_party[0].strength_boost, i) = member_add_strength(i, n);
         r = 1;
@@ -1120,12 +1121,12 @@ int spell_study_boost(int i)
         CH(g_party[0].effect_timer[13], i) = clock_game_ticks() + t;
         n = party_class_level(3, i) / 3 + 1;
         if (CH8(g_party[0].race, i) == 2 || CH8(g_party[0].race, i) == 5) {
-            if (CH8(g_party[0].ability[1][1], i) + n > 0x13) n = 0x13 - CH8(g_party[0].ability[1][1], i);
+            if (CH8(g_party[0].ability[ABIL_DEX][AB_CUR], i) + n > 0x13) n = 0x13 - CH8(g_party[0].ability[ABIL_DEX][AB_CUR], i);
         } else {
-            if (CH8(g_party[0].ability[1][1], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ability[1][1], i);
+            if (CH8(g_party[0].ability[ABIL_DEX][AB_CUR], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ability[ABIL_DEX][AB_CUR], i);
         }
         CH(g_party[0].dex_boost, i) = n;
-        CH8(g_party[0].ability[1][1], i) += n;
+        CH8(g_party[0].ability[ABIL_DEX][AB_CUR], i) += n;
         r = 1;
     }
     return r;
@@ -1490,7 +1491,7 @@ void spell_turn_undead(int i, int evil)
 {
     int left[5];
     int k, lvl, roll, n, t, r, dy, dx;
-    if (M000718e0_iO[i].effects & 0x200) return;
+    if (M000718e0_iO[i].effects & EFFECT_INVIS_UNDEAD) return;
     memset(left, 0, sizeof(left));
     roll = FUN_0002c328(1, 0x14, 0, 0);
     if (evil) lvl = party_class_level(i, 1) - 2;
@@ -1622,7 +1623,7 @@ int spell_cast(unsigned sp, int who)
         r = spell_cast_on_member(1, 0, 0, 0, 3, who, 0, 0x438);
         break;
     case 4:
-        M000718e0_iO[who].effects |= 2;
+        M000718e0_iO[who].effects |= EFFECT_LIGHT;
         t = party_class_level(4, who);
         t *= 0x2a30;
         d = t; /* STANDIN: the product copied to a local for the sum (sum in a fresh register, lea edx,[eax+edi]) */
@@ -1880,9 +1881,9 @@ int spell_cast(unsigned sp, int who)
         hud_party_say(who, 0x31d);
         break;
     case 0x53:
-        if (!(M000718e0_iO[who].effects & 0x100000)) g_detect_magic_count++;
+        if (!(M000718e0_iO[who].effects & EFFECT_DETECT_MAGIC)) g_detect_magic_count++;
         snd_sfx_queue(g_snd_base_combat + 0x13, 0xff, 0, 1);
-        M000718e0_iO[who].effects |= 0x100000;
+        M000718e0_iO[who].effects |= EFFECT_DETECT_MAGIC;
         M000718e0_iO[who].effect_timer[20] = clock_game_ticks() + 0x2a30;
         PF[0] = 1; /* STANDIN: PF view */
         PF[1] = 1; /* STANDIN: PF view */
@@ -1890,7 +1891,7 @@ int spell_cast(unsigned sp, int who)
         PF[3] = 1; /* STANDIN: PF view */
         break;
     case 0x58:
-        if (M000718e0_iO[who].cls[0] == 1) spell_turn_undead(who, 1);
+        if (M000718e0_iO[who].cls[0] == CLASS_PALADIN) spell_turn_undead(who, 1);
         else spell_turn_undead(who, 0);
         r = -2;
         break;

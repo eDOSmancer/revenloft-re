@@ -2,6 +2,7 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 struct HS *g_doll_hotspots;
 /* BSS end */
+#include "codes.h"
 #include "c2amap.h"
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -46,7 +47,7 @@ extern unsigned short g_encumbrance_limits[][5];
  
 int party_wears_body_armour(int i)
 {
-    int t = g_party[i].inv[16];
+    int t = g_party[i].inv[SLOT_BODY];
     if (t != -1 && ((unsigned char *)g_item_types)[t * 0x41 + 0x2f] == 4) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the i * 0x248 / t tie as the original under -oa */
     return 0;
 }
@@ -205,8 +206,8 @@ int item_is_elven_chain(int k)
 
 int party_wears_ring(int i, int v)
 {
-    if (g_party[i].inv[12] == v) return 1;
-    if (g_party[i].inv[13] == v) return 1;
+    if (g_party[i].inv[SLOT_RING0] == v) return 1;
+    if (g_party[i].inv[SLOT_RING1] == v) return 1;
     return 0;
 }
 
@@ -232,7 +233,7 @@ void inventory_draw_item_icon(int a, int b, int c, int i)
 
 int party_race_is_medium(int i)
 {
-    if (g_party[i].race == 4 || g_party[i].race == 3 || g_party[i].race == 2) return 0;
+    if (g_party[i].race == RACE_DWARF || g_party[i].race == RACE_GNOME || g_party[i].race == RACE_HALFLING) return 0;
     return 1;
 }
 
@@ -497,8 +498,8 @@ int party_carried_weight(int i)
  
 int party_max_carry(int i)
 {
-    int n = g_party[i].ability[0][0];
-    int lv = g_party[i].ability[6][0];
+    int n = g_party[i].ability[ABIL_STR][AB_ROLLED];
+    int lv = g_party[i].ability[ABIL_STR_PCT][AB_ROLLED];
     if (lv >= 1 && lv <= 0x32) n += 1;
     if (lv >= 0x33 && lv <= 0x4b) n += 2;
     if (lv >= 0x4c && lv <= 0x5a) n += 3;
@@ -1071,14 +1072,14 @@ int container_put_item(int c, int s, int n, int f)
     p = g_container_types[t].slots;
     if (n != -1) {
         switch (g_container_types[t].kind) {
-        case 3: if (ITEMS[n].cls != 0xd) return 0; break;
-        case 4: if (ITEMS[n].cls != 0xe) return 0; break;
-        case 5: if (ITEMS[n].cls != 0xc) return 0; break;
-        case 6: if (ITEMS[n].cls != 0xf) return 0; break;
+        case 3: if (ITEMS[n].cls != ITEM_CLASS_BULLET) return 0; break;
+        case 4: if (ITEMS[n].cls != ITEM_CLASS_SCROLL) return 0; break;
+        case 5: if (ITEMS[n].cls != ITEM_CLASS_KEY) return 0; break;
+        case 6: if (ITEMS[n].cls != ITEM_CLASS_ARROW) return 0; break;
         }
     }
     if (g_container_types[t].kind >= 2 || n == -1 || !ITEMS[n].grip) {
-        if (n != -1 && ITEMS[n].cls == 1 && n != 0x50 && !container_accepts_kind(g_container_types[t].kind, g_container_types[ITEMS[n].sub].kind)) return 0;
+        if (n != -1 && ITEMS[n].cls == ITEM_CLASS_CONTAINER && n != 0x50 && !container_accepts_kind(g_container_types[t].kind, g_container_types[ITEMS[n].sub].kind)) return 0;
         if (g_container_types[t].kind == 4 && (n == 0x114 || n == 0x115 || n == 0x128)) return 0;
         for (k = 0; k < g_container_types[t].capacity; k++)
             if (p[k] == -1) break;
@@ -1086,7 +1087,7 @@ int container_put_item(int c, int s, int n, int f)
         w = item_container_weight(t);
         w -= ITEMS[t].weight;
         if (n != -1) {
-            if (ITEMS[n].cls == 1) w += item_container_weight(ITEMS[n].sub);
+            if (ITEMS[n].cls == ITEM_CLASS_CONTAINER) w += item_container_weight(ITEMS[n].sub);
             w += ITEMS[n].weight;
         }
         if (w > g_container_types[t].max_weight * 2) return 0;
@@ -1130,7 +1131,7 @@ int member_scribe_scroll(int c, int n)
     quest_flag_set(0xba);
     for (cnt = k = 0; k < 10; k++)
         if (M000718e0_iO[c].mage_spell[lvl][k].memorised != 0xf) cnt++;
-    max = g_mage_max_spells_by_int[M000718e0_iO[c].ability[3][1]];
+    max = g_mage_max_spells_by_int[M000718e0_iO[c].ability[ABIL_INT][AB_CUR]];
     if (cnt == max) {
         sprintf(g_text_buf, g_scribe_not_understood);
     } else if (M000718e0_iO[c].mage_spell[lvl][idx].memorised == 0xf) {
@@ -1203,7 +1204,7 @@ void inventory_swap_hand_slot(int i, int s, int mode)
     }
     if (h != -1 || it != -1) {
         gfx_set_draw_page(g_draw_page);
-        if (h != -1 && it != -1 && ITEMS[it].cls == 1 && mode && container_put_item(i, s, h, hf)) {
+        if (h != -1 && it != -1 && ITEMS[it].cls == ITEM_CLASS_CONTAINER && mode && container_put_item(i, s, h, hf)) {
             inventory_draw_ac_badge(i);
             inventory_describe_item(-1, 0);
             inventory_show_item_cursor(-1, 0);
@@ -1224,7 +1225,7 @@ void inventory_swap_hand_slot(int i, int s, int mode)
     }
     if (!party_wears_ring(i, 0x48) && r == 1 && spell_caster_slot(1, i))
         spellbook_fit_mage_slots(i, M000718e0_iO[i].level[spell_caster_slot(1, i)]);
-    if (M000718e0_iO[i].inv[14] == 0x67 || M000718e0_iO[i].inv[15] == 0x67) M000718e0_iO[i].effects |= 0x400000;
+    if (M000718e0_iO[i].inv[SLOT_HAND0] == 0x67 || M000718e0_iO[i].inv[SLOT_HAND1] == 0x67) M000718e0_iO[i].effects |= 0x400000;
     else M000718e0_iO[i].effects &= ~0x400000;
 }
 
@@ -1297,14 +1298,14 @@ int inventory_click_container(int i, int x, int y, int mode)
         h = g_cursor.held_item;
         if (h != -1) {
             switch (g_container_types[t].kind) {
-            case 3: if (ITEMS[h].cls != 0xd) return 1; break;
-            case 4: if (ITEMS[h].cls != 0xe) return 1; break;
-            case 5: if (ITEMS[h].cls != 0xc) return 1; break;
-            case 6: if (ITEMS[h].cls != 0xf) return 1; break;
+            case 3: if (ITEMS[h].cls != ITEM_CLASS_BULLET) return 1; break;
+            case 4: if (ITEMS[h].cls != ITEM_CLASS_SCROLL) return 1; break;
+            case 5: if (ITEMS[h].cls != ITEM_CLASS_KEY) return 1; break;
+            case 6: if (ITEMS[h].cls != ITEM_CLASS_ARROW) return 1; break;
             }
         }
         if (g_container_types[t].kind >= 2 || h == -1 || ITEMS[h].grip < 2) {
-            if (h == -1 || ITEMS[h].cls != 1 || g_container_types[ITEMS[h].sub].kind != g_container_types[t].kind) {
+            if (h == -1 || ITEMS[h].cls != ITEM_CLASS_CONTAINER || g_container_types[ITEMS[h].sub].kind != g_container_types[t].kind) {
                 s = (x - 0xdb) / 0x22;
                 s *= g_container_types[t].cols; /* STANDIN: ahead of the row division, the cols load conflicts with the idiv registers so the 0x12 divisor and y take ECX as in the original */
                 row = (y - g_container_types[t].col0) / 0x12;
@@ -1318,11 +1319,11 @@ int inventory_click_container(int i, int x, int y, int mode)
                             w = item_container_weight(t);
                             w -= ITEMS[g_open_container[i].item].weight;
                             if (o != -1) {
-                                if (ITEMS[o].cls == 1) w -= item_container_weight(ITEMS[o].sub);
+                                if (ITEMS[o].cls == ITEM_CLASS_CONTAINER) w -= item_container_weight(ITEMS[o].sub);
                                 w -= ITEMS[o].weight;
                             }
                             if (h != -1) {
-                                if (ITEMS[h].cls == 1) w += item_container_weight(ITEMS[h].sub);
+                                if (ITEMS[h].cls == ITEM_CLASS_CONTAINER) w += item_container_weight(ITEMS[h].sub);
                                 w += ITEMS[h].weight;
                             }
                             if (w <= g_container_types[t].max_weight * 2) {
@@ -1395,7 +1396,7 @@ int member_base_strength(int i)
 #include "chars.h"
  
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
-#define CH35(i)  (g_party[i].ability[1][1])
+#define CH35(i)  (g_party[i].ability[ABIL_DEX][AB_CUR])
 #define CH1B6(i) (g_party[i].item_strength_saved[0])
 void party_slot14_item_effects(int i, int old, int new)
 {

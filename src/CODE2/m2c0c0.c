@@ -14,6 +14,7 @@ int g_view_scale_table[256];
 struct monster g_monsters[100];
 char g_msg_text[2048];
 /* BSS end */
+#include "codes.h"
 #include "c2clock.h"
 #include "c2combat.h"
 #include "c2eng.h"
@@ -306,42 +307,42 @@ int party_find_by_condition(int n)
     for (i = 0; i < 4 && r == -1; i++) {
         p = &M000718e0_iO[i];
         q = p;
-        if (p->status & 0xf240) continue;
+        if (p->status & MEMBER_CANNOT_ACT) continue;
         switch (n) {
-        case 34: if (q->status & 0x80) r = i; break;
-        case 0: if (q->alignment == 0) r = i; break;
-        case 1: if (q->alignment == 2) r = i; break;
-        case 2: if (q->alignment == 4) r = i; break;
-        case 3: if (q->alignment == 1) r = i; break;
-        case 4: if (q->alignment == 3) r = i; break;
-        case 5: if (q->alignment == 5) r = i; break;
-        case 6: if (q->ability[5][1] > 16) r = i; break;
-        case 7: if (q->ability[5][1] < 10) r = i; break;
-        case 8: if (q->ability[0][1] > 16) r = i; break;
-        case 9: if (q->ability[0][1] < 10) r = i; break;
-        case 10: if (q->ability[3][1] > 16) r = i; break;
-        case 11: if (q->ability[3][1] < 10) r = i; break;
-        case 12: if (q->ability[1][1] > 16) r = i; break;
-        case 13: if (q->ability[1][1] < 10) r = i; break;
-        case 14: if (q->ability[2][1] > 16) r = i; break;
-        case 15: if (q->ability[2][1] < 10) r = i; break;
-        case 16: if (q->ability[4][1] > 16) r = i; break;
-        case 17: if (q->ability[4][1] < 10) r = i; break;
-        case 18: if (q->race == 0) r = i; break;
-        case 19: if (q->race == 5) r = i; break;
-        case 20: if (q->race == 1) r = i; break;
-        case 21: if (q->race == 4) r = i; break;
-        case 22: if (q->race == 3) r = i; break;
-        case 23: if (q->race == 2) r = i; break;
-        case 24: if (q->race != 0 && q->race != 1) r = i; break;
+        case 34: if (q->status & MEMBER_GUEST) r = i; break;
+        case 0: if (q->alignment == ALIGN_LG) r = i; break;
+        case 1: if (q->alignment == ALIGN_NG) r = i; break;
+        case 2: if (q->alignment == ALIGN_CG) r = i; break;
+        case 3: if (q->alignment == ALIGN_LN) r = i; break;
+        case 4: if (q->alignment == ALIGN_TN) r = i; break;
+        case 5: if (q->alignment == ALIGN_CN) r = i; break;
+        case 6: if (q->ability[ABIL_CHA][AB_CUR] > 16) r = i; break;
+        case 7: if (q->ability[ABIL_CHA][AB_CUR] < 10) r = i; break;
+        case 8: if (q->ability[ABIL_STR][AB_CUR] > 16) r = i; break;
+        case 9: if (q->ability[ABIL_STR][AB_CUR] < 10) r = i; break;
+        case 10: if (q->ability[ABIL_INT][AB_CUR] > 16) r = i; break;
+        case 11: if (q->ability[ABIL_INT][AB_CUR] < 10) r = i; break;
+        case 12: if (q->ability[ABIL_DEX][AB_CUR] > 16) r = i; break;
+        case 13: if (q->ability[ABIL_DEX][AB_CUR] < 10) r = i; break;
+        case 14: if (q->ability[ABIL_CON][AB_CUR] > 16) r = i; break;
+        case 15: if (q->ability[ABIL_CON][AB_CUR] < 10) r = i; break;
+        case 16: if (q->ability[ABIL_WIS][AB_CUR] > 16) r = i; break;
+        case 17: if (q->ability[ABIL_WIS][AB_CUR] < 10) r = i; break;
+        case 18: if (q->race == RACE_HUMAN) r = i; break;
+        case 19: if (q->race == RACE_ELF) r = i; break;
+        case 20: if (q->race == RACE_HALF_ELF) r = i; break;
+        case 21: if (q->race == RACE_DWARF) r = i; break;
+        case 22: if (q->race == RACE_GNOME) r = i; break;
+        case 23: if (q->race == RACE_HALFLING) r = i; break;
+        case 24: if (q->race != RACE_HUMAN && q->race != RACE_HALF_ELF) r = i; break;
         case 31: if (q->sex == 0) r = i; break;
         case 32: if (q->sex == 1) r = i; break;
-        case 27: if (q->cls[0] == 1) r = i; break;
-        case 25: if (q->cls[0] == 0 || q->cls[1] == 0 || q->cls[2] == 0) r = i; break;
-        case 26: if (q->cls[0] == 2 || q->cls[1] == 2 || q->cls[2] == 2) r = i; break;
-        case 30: if (q->cls[0] == 5 || q->cls[1] == 5 || q->cls[2] == 5) r = i; break;
-        case 29: if (q->cls[0] == 3 || q->cls[1] == 3 || q->cls[2] == 3) r = i; break;
-        case 28: if (q->cls[0] == 4 || q->cls[1] == 4 || q->cls[2] == 4) r = i; break;
+        case 27: if (q->cls[0] == CLASS_PALADIN) r = i; break;
+        case 25: if (q->cls[0] == CLASS_FIGHTER || q->cls[1] == CLASS_FIGHTER || q->cls[2] == CLASS_FIGHTER) r = i; break;
+        case 26: if (q->cls[0] == CLASS_RANGER || q->cls[1] == CLASS_RANGER || q->cls[2] == CLASS_RANGER) r = i; break;
+        case 30: if (q->cls[0] == CLASS_THIEF || q->cls[1] == CLASS_THIEF || q->cls[2] == CLASS_THIEF) r = i; break;
+        case 29: if (q->cls[0] == CLASS_CLERIC || q->cls[1] == CLASS_CLERIC || q->cls[2] == CLASS_CLERIC) r = i; break;
+        case 28: if (q->cls[0] == CLASS_MAGE || q->cls[1] == CLASS_MAGE || q->cls[2] == CLASS_MAGE) r = i; break;
         }
     }
     return r;

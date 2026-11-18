@@ -3,6 +3,7 @@
 unsigned char g_spell_list_tail[6095];
 char g_spell_list[33];
 /* BSS end */
+#include "codes.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -210,7 +211,7 @@ void spellpanel_click(int s, int x, int y)
     if (!s) b = 2;
     else b = 0xd5;
     { int c; c = b; b = c; c = b; b = c; } /* STANDIN: b copied out and back twice: savings 10 -> 18, b sorts ahead of the s*4 temp (EDI) and stays ahead when other ties move */
-    if (M000718e0_iO[g_spellpanel_member[s]].status >= 0x4000) return;
+    if (M000718e0_iO[g_spellpanel_member[s]].status >= MEMBER_DEAD) return;
     if (g_spellpanel_busy_until[s]) return;
     top = M000718e0_iO[g_spellpanel_member[s]].spell_first_shown;
     if (b <= y && b + 6 >= y) {

@@ -10,6 +10,7 @@ char g_copy_src_path[160];
 char g_copy_dst_path[160];
 char g_save_name_edit[80];
 /* BSS end */
+#include "codes.h"
 #include "c2amap.h"
 #include "c2clock.h"
 #include "c2combat.h"
@@ -472,7 +473,7 @@ void rest_party(void)
     pr = mg = hurt = 0;
     memset(tm, 0, sizeof(tm));
     for (k = 0; k < 4; k++) {
-        if (M000718e0_iO[k].status & 0x1000) {
+        if (M000718e0_iO[k].status & MEMBER_PARALYSED) {
             g_portrait_dirty[k] = 1;
             ((unsigned char *)&M000718e0_iO[k].status)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
         }
@@ -485,7 +486,7 @@ void rest_party(void)
         if (!(c->status & 0xc000)) {
             for (lvl = 0; lvl < 8; lvl++) {
                 for (j = 0; j < 10; j++) {
-                    if (c->caster & 2) {
+                    if (c->caster & CASTER_MAGE) {
                         if (c->mage_spell[lvl][j].memorised != 0xf && c->mage_spell[lvl][j].memorised != c->mage_spell[lvl][j].left) {
                             if (c->mage_spell[lvl][j].left > c->mage_spell[lvl][j].memorised) c->mage_spell[lvl][j].left = c->mage_spell[lvl][j].memorised;
                             else mg += c->mage_spell[lvl][j].memorised - c->mage_spell[lvl][j].left;
@@ -540,7 +541,7 @@ void rest_party(void)
             if (!(g_time_of_day & 0xffff0000)) {
                 for (k = 0; k < 4; k++) {
                     if (!(M000718e0_iO[k].status & 0xc000)) {
-                        if (M000718e0_iO[k].cls[0] == 1) {
+                        if (M000718e0_iO[k].cls[0] == CLASS_PALADIN) {
                             M000718e0_iO[k].priest_spell[0][7].memorised = 1;
                             M000718e0_iO[k].priest_spell[0][7].left = 1;
                         }
@@ -559,8 +560,8 @@ void rest_party(void)
             return;
         }
         for (k = 0; k < 4; k++) {
-            if (M000718e0_iO[k].status < 0x4000) {
-                if (M000718e0_iO[k].status & 0x800) {
+            if (M000718e0_iO[k].status < MEMBER_DEAD) {
+                if (M000718e0_iO[k].status & MEMBER_POISONED) {
                     if (M000718e0_iO[k].hp == 1) {
                         --hurt; /* STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced */
                         rest_count_unlearned(k, &pr, &mg);
@@ -575,7 +576,7 @@ void rest_party(void)
                         }
                     }
                 }
-                if (M000718e0_iO[k].status & 0x400) {
+                if (M000718e0_iO[k].status & MEMBER_DISEASED) {
                     if (M000718e0_iO[k].hp <= 3) {
                         hurt--;
                         rest_count_unlearned(k, &pr, &mg);
@@ -606,7 +607,7 @@ void rest_party(void)
         }
         if (t % 60 == 0) {
             for (k = 0; k < 4; k++) {
-                if (!(M000718e0_iO[k].status & 0x8000) && M000718e0_iO[k].cls[0] == 1) {
+                if (!(M000718e0_iO[k].status & MEMBER_GONE) && M000718e0_iO[k].cls[0] == CLASS_PALADIN) {
                     M000718e0_iO[k].priest_spell[0][7].memorised = 1;
                     M000718e0_iO[k].priest_spell[0][7].left = 1;
                 }
@@ -650,7 +651,7 @@ void rest_party(void)
             if (mg) {
                 for (k = 0; k < 4; k++) {
                     c = &M000718e0_iO[k];
-                    if (!(c->status & 0xc000) && (c->caster & 2)) {
+                    if (!(c->status & 0xc000) && (c->caster & CASTER_MAGE)) {
                         n = (t - mt[k]) / 10;
                         for (lvl = 0; lvl < n && lvl < 8; lvl++) {
                             for (j = 0; j < 10; j++) {
@@ -1005,13 +1006,13 @@ void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
     memset(g_spell_slots, 0, 8);
     memmove(g_spell_slots, tbl + row * 8, 8);
     if (mode == 0) {
-        if (g_party[i].cls[0] != 1) {
+        if (g_party[i].cls[0] != CLASS_PALADIN) {
             for (k = 0; k < 8; k++) {
-                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[i].ability[4][1] * 8 + k];
+                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[i].ability[ABIL_WIS][AB_CUR] * 8 + k];
             }
         }
-    } else if (g_mage_max_level_by_int[g_party[i].ability[3][1]] != 0) {
-        for (k = g_mage_max_level_by_int[g_party[i].ability[3][1]]; k < 8; k++) g_spell_slots[k] = 0;
+    } else if (g_mage_max_level_by_int[g_party[i].ability[ABIL_INT][AB_CUR]] != 0) {
+        for (k = g_mage_max_level_by_int[g_party[i].ability[ABIL_INT][AB_CUR]]; k < 8; k++) g_spell_slots[k] = 0;
     }
 }
 
@@ -1531,10 +1532,10 @@ int save_read(void)
     pf_file_read(&no, 4, fh);
     pf_file_read(g_missiles, no * 0x16, fh);
     for (i = 0; i < 4; i++) {
-        if (M000718e0_iO[i].status & 0x8000) continue;
-        if (M000718e0_iO[i].cls[0] == 1) M000718e0_iO[i].caster |= 4;
-        if (M000718e0_iO[i].cls[0] == 4 || M000718e0_iO[i].cls[1] == 4 || M000718e0_iO[i].cls[2] == 4) M000718e0_iO[i].caster |= 2;
-        if (M000718e0_iO[i].cls[0] == 3 || M000718e0_iO[i].cls[1] == 3 || M000718e0_iO[i].cls[2] == 3) M000718e0_iO[i].caster |= 1;
+        if (M000718e0_iO[i].status & MEMBER_GONE) continue;
+        if (M000718e0_iO[i].cls[0] == CLASS_PALADIN) M000718e0_iO[i].caster |= CASTER_PALADIN;
+        if (M000718e0_iO[i].cls[0] == CLASS_MAGE || M000718e0_iO[i].cls[1] == CLASS_MAGE || M000718e0_iO[i].cls[2] == CLASS_MAGE) M000718e0_iO[i].caster |= CASTER_MAGE;
+        if (M000718e0_iO[i].cls[0] == CLASS_CLERIC || M000718e0_iO[i].cls[1] == CLASS_CLERIC || M000718e0_iO[i].cls[2] == CLASS_CLERIC) M000718e0_iO[i].caster |= CASTER_PRIEST;
     }
     pf_file_read(&g_spellpanel_member, 8, fh);
     pf_file_read(&t, 4, fh);

@@ -7,6 +7,7 @@ int g_piece_count;
 unsigned char g_dialogue_script[4096];
 unsigned char g_dialogue_answer_text[1024];
 /* BSS end */
+#include "codes.h"
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2hud.h"
@@ -347,27 +348,27 @@ void party_load_npc_template(int who)
     memset((char *)M000718e0_iO[who].hand_cooldown, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].hand_cooldown);
     M000718e0_iO[who].thac0 = advance_thac0(who);
     M000718e0_iO[who].caster = 0;
-    if (M000718e0_iO[who].cls[0] == 1) {
-        M000718e0_iO[who].caster |= 4;
+    if (M000718e0_iO[who].cls[0] == CLASS_PALADIN) {
+        M000718e0_iO[who].caster |= CASTER_PALADIN;
         spellbook_init_paladin(who, M000718e0_iO[who].level[0]);
     }
-    if (M000718e0_iO[who].cls[0] == 4 || M000718e0_iO[who].cls[1] == 4 || M000718e0_iO[who].cls[2] == 4) {
+    if (M000718e0_iO[who].cls[0] == CLASS_MAGE || M000718e0_iO[who].cls[1] == CLASS_MAGE || M000718e0_iO[who].cls[2] == CLASS_MAGE) {
         M000718e0_iO[who].inv[0] = 0xa6;
-        M000718e0_iO[who].caster |= 2;
+        M000718e0_iO[who].caster |= CASTER_MAGE;
     }
-    if (M000718e0_iO[who].cls[0] == 3) {
-        M000718e0_iO[who].caster |= 1;
+    if (M000718e0_iO[who].cls[0] == CLASS_CLERIC) {
+        M000718e0_iO[who].caster |= CASTER_PRIEST;
         spellbook_init_cleric(who, M000718e0_iO[who].level[0]);
     }
-    if (M000718e0_iO[who].cls[1] == 3) {
-        M000718e0_iO[who].caster |= 1;
+    if (M000718e0_iO[who].cls[1] == CLASS_CLERIC) {
+        M000718e0_iO[who].caster |= CASTER_PRIEST;
         spellbook_init_cleric(who, M000718e0_iO[who].level[1]);
     }
-    if (M000718e0_iO[who].cls[2] == 3) {
-        M000718e0_iO[who].caster |= 1;
+    if (M000718e0_iO[who].cls[2] == CLASS_CLERIC) {
+        M000718e0_iO[who].caster |= CASTER_PRIEST;
         spellbook_init_cleric(who, M000718e0_iO[who].level[2]);
     }
-    M000718e0_iO[who].status |= 0x80;
+    M000718e0_iO[who].status |= MEMBER_GUEST;
 }
 
 #undef M00063020_bP
@@ -387,7 +388,7 @@ int party_find_npc(const char *name)
 {
     int i;
     for (i = 0; i < 4; i++) {
-        if (strcmp(M000718e0_iO[i].name, name) == 0 && (M000718e0_iO[i].status & 0x80)) return i;
+        if (strcmp(M000718e0_iO[i].name, name) == 0 && (M000718e0_iO[i].status & MEMBER_GUEST)) return i;
     }
     return -1;
 }
@@ -1034,12 +1035,12 @@ void dialogue_draw_party_panel(void)
     for (k = 0; k < 4; k++) {
         if (M000718e0_iO[k].status >= 0x8000) continue;
         pic = g_res_base_portraits + M000718e0_iO[k].sex * 0x17 + (signed char)M000718e0_iO[k].face;
-        if (M000718e0_iO[k].status & 0x100) pic += 0x2e;
+        if (M000718e0_iO[k].status & MEMBER_POSSESSED) pic += 0x2e;
         face = party_status_icon(k);
         if (g_dialogue_member_greyed[k]) face = 0;
         y = k * 0x50 + 0xd + (k >= 2);
         gfx_draw_res_remap(0, 0x136, y, pic, 1, (unsigned char *)g_status_tint_0_2[face]);
-        if (M000718e0_iO[k].status & 0x4000) continue;
+        if (M000718e0_iO[k].status & MEMBER_DEAD) continue;
         pf_video_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
         len = ((M000718e0_iO[k].hp_max >> 1) + party_effective_hp(k) * 0x50) / M000718e0_iO[k].hp_max;
         y += 0x31;
@@ -1049,7 +1050,7 @@ void dialogue_draw_party_panel(void)
     }
     gfx_draw_res(0, 0x136, 0x8e, g_res_base_dialogue + 6, 9);
     for (k = 0; k < 4; k++) {
-        if (M000718e0_iO[k].status & 0x8000) {
+        if (M000718e0_iO[k].status & MEMBER_GONE) {
             y = k * 0x50 + k / 2 + 0xb;
             gfx_draw_resource_picture(0x134, y, g_res_base_dialogue + 4, 9);
         }

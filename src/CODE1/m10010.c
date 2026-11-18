@@ -19,6 +19,7 @@ unsigned char g_text_colour_map_hi[248];
 char g_text_colour_map[8];
 char g_chargen_text_buf[1024];
 /* BSS end */
+#include "codes.h"
 #include "c1chgen.h"
 #include "c1color.h"
 #include "c1cursor.h"
@@ -664,41 +665,41 @@ void chargen_order_classes(void)
     signed char k;
     if (M000367f8_eu[g_chargen_slot].cls[1] == -1) k = M000367f8_eu[g_chargen_slot].cls[0];
     else if (M000367f8_eu[g_chargen_slot].cls[2] == -1) {
-        if (M000367f8_eu[g_chargen_slot].cls[0] == 0) {
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 5) k = 6;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 3) k = 7;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 4) k = 8;
+        if (M000367f8_eu[g_chargen_slot].cls[0] == CLASS_FIGHTER) {
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_THIEF) k = 6;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_CLERIC) k = 7;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_MAGE) k = 8;
         }
-        if (M000367f8_eu[g_chargen_slot].cls[0] == 5) {
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 0) k = 6;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 3) k = 9;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 4) k = 12;
+        if (M000367f8_eu[g_chargen_slot].cls[0] == CLASS_THIEF) {
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_FIGHTER) k = 6;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_CLERIC) k = 9;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_MAGE) k = 12;
         }
-        if (M000367f8_eu[g_chargen_slot].cls[0] == 2) k = 10;
-        if (M000367f8_eu[g_chargen_slot].cls[0] == 3) {
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 0) k = 7;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 5) k = 9;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 4) k = 11;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 2) k = 10;
+        if (M000367f8_eu[g_chargen_slot].cls[0] == CLASS_RANGER) k = 10;
+        if (M000367f8_eu[g_chargen_slot].cls[0] == CLASS_CLERIC) {
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_FIGHTER) k = 7;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_THIEF) k = 9;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_MAGE) k = 11;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_RANGER) k = 10;
         }
-        if (M000367f8_eu[g_chargen_slot].cls[0] == 4) {
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 0) k = 8;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 3) k = 11;
-            if (M000367f8_eu[g_chargen_slot].cls[1] == 5) k = 12;
+        if (M000367f8_eu[g_chargen_slot].cls[0] == CLASS_MAGE) {
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_FIGHTER) k = 8;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_CLERIC) k = 11;
+            if (M000367f8_eu[g_chargen_slot].cls[1] == CLASS_THIEF) k = 12;
         }
     } else {
-        if (M000367f8_eu[g_chargen_slot].cls[0] == 5 || M000367f8_eu[g_chargen_slot].cls[1] == 5 || M000367f8_eu[g_chargen_slot].cls[2] == 5) k = 13;
+        if (M000367f8_eu[g_chargen_slot].cls[0] == CLASS_THIEF || M000367f8_eu[g_chargen_slot].cls[1] == CLASS_THIEF || M000367f8_eu[g_chargen_slot].cls[2] == CLASS_THIEF) k = 13;
         else k = 14;
     }
     switch (k) {
     case 6: case 7: case 8:
-        if (M000367f8_eu[g_chargen_slot].cls[0] != 0) chargen_swap_bytes(&M000367f8_eu[g_chargen_slot].cls[0], &M000367f8_eu[g_chargen_slot].cls[1]);
+        if (M000367f8_eu[g_chargen_slot].cls[0] != CLASS_FIGHTER) chargen_swap_bytes(&M000367f8_eu[g_chargen_slot].cls[0], &M000367f8_eu[g_chargen_slot].cls[1]);
         break;
     case 9: case 10: case 11:
-        if (M000367f8_eu[g_chargen_slot].cls[0] != 3) chargen_swap_bytes(&M000367f8_eu[g_chargen_slot].cls[0], &M000367f8_eu[g_chargen_slot].cls[1]);
+        if (M000367f8_eu[g_chargen_slot].cls[0] != CLASS_CLERIC) chargen_swap_bytes(&M000367f8_eu[g_chargen_slot].cls[0], &M000367f8_eu[g_chargen_slot].cls[1]);
         break;
     case 12:
-        if (M000367f8_eu[g_chargen_slot].cls[0] != 4) chargen_swap_bytes(&M000367f8_eu[g_chargen_slot].cls[0], &M000367f8_eu[g_chargen_slot].cls[1]);
+        if (M000367f8_eu[g_chargen_slot].cls[0] != CLASS_MAGE) chargen_swap_bytes(&M000367f8_eu[g_chargen_slot].cls[0], &M000367f8_eu[g_chargen_slot].cls[1]);
         break;
     case 13:
         M000367f8_eu[g_chargen_slot].cls[0] = 0; M000367f8_eu[g_chargen_slot].cls[1] = 4; M000367f8_eu[g_chargen_slot].cls[2] = 5;
@@ -929,7 +930,7 @@ void chargen_step_class(void)
 /* chargen_allowed_alignments */
 #define g_chargen_party_class2 ((unsigned char *)((char *)&g_chargen_party + 23)) /* STANDIN: view, g_chargen_party + 0x17 */
 void *memset(void *, int, unsigned); extern int g_chargen_slot; 
-void chargen_allowed_alignments(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 1; if (M0003680d_eu[g_chargen_slot * 0x248] == 1) { memset(f, 0, 0x18); f[0] = 1; return; } if (M0003680d_eu[g_chargen_slot * 0x248] == 5 || M0003680e_eu[g_chargen_slot * 0x248] == 5 || g_chargen_party[g_chargen_slot].cls[2] == 5) f[0] = 0; if (M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680e_eu[g_chargen_slot * 0x248] == 2) { f[1] = 0; f[3] = 0; f[5] = 0; } }
+void chargen_allowed_alignments(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 1; if (M0003680d_eu[g_chargen_slot * 0x248] == 1) { memset(f, 0, 0x18); f[0] = 1; return; } if (M0003680d_eu[g_chargen_slot * 0x248] == 5 || M0003680e_eu[g_chargen_slot * 0x248] == 5 || g_chargen_party[g_chargen_slot].cls[2] == CLASS_THIEF) f[0] = 0; if (M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680e_eu[g_chargen_slot * 0x248] == 2) { f[1] = 0; f[3] = 0; f[5] = 0; } }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -1120,7 +1121,7 @@ extern int chargen_wait_choice(void); /* module prototype */
 /* chargen_keep_or_delete: run the "keep this character" dialog until it is answered: 3 = keep (back to the roll screen), 4 = done */
  
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
-void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&g_chargen_slot + 4))--; /* STANDIN: plain view of g_chargen_step through its neighbour: dec dword ptr */ do { s = g_chargen_step; g_chargen_step = 0; r = chargen_wait_choice(); g_chargen_step = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); g_chargen_made[g_chargen_slot] = 1; *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); g_chargen_made[g_chargen_slot] = 0; g_chargen_party[g_chargen_slot].status |= 0x8000; done = 1; break; } } while (!done); }
+void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&g_chargen_slot + 4))--; /* STANDIN: plain view of g_chargen_step through its neighbour: dec dword ptr */ do { s = g_chargen_step; g_chargen_step = 0; r = chargen_wait_choice(); g_chargen_step = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); g_chargen_made[g_chargen_slot] = 1; *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); g_chargen_made[g_chargen_slot] = 0; g_chargen_party[g_chargen_slot].status |= MEMBER_GONE; done = 1; break; } } while (!done); }
 
 /* ---- from build/var/mod/parts/p13208.c */
 #define M0003680f_eu ((signed char *)g_chargen_party_class2)
@@ -1148,7 +1149,7 @@ void chargen_roll_age(void) { int i = g_chargen_slot * 0x248, c = g_chargen_part
 /* chargen_roll_abilities: roll the six ability scores (3d6) of the current character and the exceptional strength percentile */
 #define g_chargen_party_str (*(unsigned char (*)[])((char *)&g_chargen_party + 50)) /* STANDIN: view, g_chargen_party + 0x32 */
 #define g_chargen_party_str_pct (*(unsigned char (*)[])((char *)&g_chargen_party + 62)) /* STANDIN: view, g_chargen_party + 0x3e */
-void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_roll_abilities(void) { int k; memset(&g_chargen_party[g_chargen_slot].ability[0][0], 0, 14); for (k = 0; k < 6; k++) g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (g_chargen_party[g_chargen_slot].ability[0][0] >= 0x12 && g_chargen_party[g_chargen_slot].race != 2 && (M0003680d_eu[g_chargen_slot * 0x248] == 1 || M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680d_eu[g_chargen_slot * 0x248] == 0 || M0003680e_eu[g_chargen_slot * 0x248] == 0 || g_chargen_party[g_chargen_slot].cls[2] == 0)) g_chargen_party[g_chargen_slot].ability[6][0] = dice_roll(1, 100, 0, 0); }
+void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_roll_abilities(void) { int k; memset(&g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED], 0, 14); for (k = 0; k < 6; k++) g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] >= 0x12 && g_chargen_party[g_chargen_slot].race != RACE_HALFLING && (M0003680d_eu[g_chargen_slot * 0x248] == 1 || M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680d_eu[g_chargen_slot * 0x248] == 0 || M0003680e_eu[g_chargen_slot * 0x248] == 0 || g_chargen_party[g_chargen_slot].cls[2] == CLASS_FIGHTER)) g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] = dice_roll(1, 100, 0, 0); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -1180,12 +1181,12 @@ void chargen_apply_limits(void)
         if (g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] > g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
             g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
     }
-    if (g_chargen_party[g_chargen_slot].ability[0][0] == 18 && g_chargen_party[g_chargen_slot].ability[6][0] == 0)
-        g_chargen_party[g_chargen_slot].ability[6][0]++;
-    if (g_chargen_party[g_chargen_slot].ability[0][0] < 18 || !(g_chargen_party[g_chargen_slot].cls[0] == 1 || g_chargen_party[g_chargen_slot].cls[0] == 2
-        || g_chargen_party[g_chargen_slot].cls[1] == 2 || M0003680f_eu[g_chargen_slot * 0x248] == 2 || g_chargen_party[g_chargen_slot].cls[0] == 0
-        || g_chargen_party[g_chargen_slot].cls[1] == 0 || M0003680f_eu[g_chargen_slot * 0x248] == 0))
-        g_chargen_party[g_chargen_slot].ability[6][0] = 0;
+    if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] == 18 && g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] == 0)
+        g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED]++;
+    if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] < 18 || !(g_chargen_party[g_chargen_slot].cls[0] == CLASS_PALADIN || g_chargen_party[g_chargen_slot].cls[0] == CLASS_RANGER
+        || g_chargen_party[g_chargen_slot].cls[1] == CLASS_RANGER || M0003680f_eu[g_chargen_slot * 0x248] == 2 || g_chargen_party[g_chargen_slot].cls[0] == CLASS_FIGHTER
+        || g_chargen_party[g_chargen_slot].cls[1] == CLASS_FIGHTER || M0003680f_eu[g_chargen_slot * 0x248] == 0))
+        g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] = 0;
     for (k = 0; k < 6; k++)
         for (j = 0; j < 3; j++)
             if (g_chargen_party[g_chargen_slot].cls[j] != -1 && g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] < g_class_ability_min[k * 15 + g_chargen_party[g_chargen_slot].cls[j]])
@@ -1213,9 +1214,9 @@ void chargen_apply_limits(void)
         if (*(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2) > mx)
             mx = *(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2);
     cls = g_chargen_party[g_chargen_slot].cls[0];
-    if (g_chargen_party[g_chargen_slot].cls[1] == 2) cls = 2;
+    if (g_chargen_party[g_chargen_slot].cls[1] == CLASS_RANGER) cls = 2;
     g_hp_max /= n;
-    con = g_chargen_party[g_chargen_slot].ability[2][0];
+    con = g_chargen_party[g_chargen_slot].ability[ABIL_CON][AB_ROLLED];
     race = cls / 3;
     race = g_chargen_buttons[race][con];
     if (race < 0) race = 0;
@@ -1229,7 +1230,7 @@ void chargen_apply_limits(void)
         { ts2 = g_hp_max; g_chargen_party[g_chargen_slot].hp_max = ts2; } /* STANDIN: 16-bit copy through a named temp: late temp (pre-sort pos 1) becomes an in-block tail node (pos 9) */
     if (g_chargen_party[g_chargen_slot].hp_max == 0)
         g_chargen_party[g_chargen_slot].hp_max = 1;
-    if (g_chargen_party[g_chargen_slot].ability[6][0] > 100) g_chargen_party[g_chargen_slot].ability[6][0] = 100;
+    if (g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] > 100) g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] = 100;
 }
 
 #undef g_chargen_buttons
@@ -1258,7 +1259,7 @@ void chargen_roll_hit_points(void)
         sum += dice_roll(*(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2), g_class_hit_die[cls], 0, 0);
     }
     sum /= n;
-    sum += g_chargen_buttons[cls / 3][g_chargen_party[g_chargen_slot].ability[2][0]];
+    sum += g_chargen_buttons[cls / 3][g_chargen_party[g_chargen_slot].ability[ABIL_CON][AB_ROLLED]];
     g_chargen_party[g_chargen_slot].hp_max = sum;
 }
 
@@ -1328,7 +1329,7 @@ void chargen_draw_stat_panel(int y, int x)
     y += 10;
     chargen_text_load(g_chargen_text_buf, ++k + 0x2f);
     text_draw_at(y, x + 1, g_chargen_text_buf, 0);
-    text_draw_right(y, x + 0x2f, str_int_to_dec(M00036813_eu[P] + g_dex_ac_adjust[g_chargen_party[g_chargen_slot].ability[1][0]]), 0);
+    text_draw_right(y, x + 0x2f, str_int_to_dec(M00036813_eu[P] + g_dex_ac_adjust[g_chargen_party[g_chargen_slot].ability[ABIL_DEX][AB_ROLLED]]), 0);
     y += 10;
     chargen_text_load(g_chargen_text_buf, ++k + 0x2f);
     k++;
@@ -1386,7 +1387,7 @@ extern void gfx_set_draw_page(int), res_sprite_free(void *);
 #define PG (*(int *)&g_draw_page)
 #define P (g_chargen_slot * 0x248)
 #define ST g_chargen_party_str[P + g_stat_selected * 2]
-#define EX g_chargen_party[g_chargen_slot].ability[6][0]
+#define EX g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED]
 #define C0 M0003680d_eu[P]
 #define HP (*(short *)(M00036816_eu + P))
 void chargen_edit_attributes(void)
@@ -1753,7 +1754,7 @@ void chargen_load_item_types(void) { int fd = pf_file_open_read("OBJECTS.DAT"); 
 #define M00036903_eu ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
-void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); gfx_set_palette(g_palette); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(g_palette, 0, 0x300); gfx_set_palette(g_palette); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); *(int *)&g_draw_page = 1; gfx_set_draw_page(g_draw_page); gfx_set_show_page(g_draw_page ^ 1); cursor_init(); memset(g_chargen_party, -1, sizeof g_chargen_party); for (p = 0; p < 4; p++) { g_chargen_party[p].status |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
+void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); gfx_set_palette(g_palette); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(g_palette, 0, 0x300); gfx_set_palette(g_palette); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); *(int *)&g_draw_page = 1; gfx_set_draw_page(g_draw_page); gfx_set_show_page(g_draw_page ^ 1); cursor_init(); memset(g_chargen_party, -1, sizeof g_chargen_party); for (p = 0; p < 4; p++) { g_chargen_party[p].status |= MEMBER_GONE; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
 
 #undef M00036903_eu
 #undef gfx_set_show_page
@@ -1761,7 +1762,7 @@ void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("R
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 #define M0003680e_eu ((unsigned char *)g_chargen_party_class1)
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].hand_cooldown, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].hand_cooldown); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ability[k][1] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == 3) g_chargen_party[p].caster |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == 4) g_chargen_party[p].caster |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
+void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].hand_cooldown, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].hand_cooldown); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ability[k][1] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == CLASS_CLERIC) g_chargen_party[p].caster |= CASTER_PRIEST; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == CLASS_MAGE) g_chargen_party[p].caster |= CASTER_MAGE; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu

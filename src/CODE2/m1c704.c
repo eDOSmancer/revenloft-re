@@ -14,6 +14,7 @@
 #include "c2spell.h"
 #include "c2story.h"
 #include "c2world.h"
+#include "codes.h"
 /* Module: party_select_next_hand, party_strength_hit_bonus, combat_member_attack_roll, combat_apply_resistance, combat_monster_attack_roll, party_drop_pack_inline, gfx_wipe_random_rows,
    game_over_sequence, party_check_all_down, combat_damage_member, combat_saving_throw, combat_saving_throw_spell, advance_max_hp, advance_drain_level_hp,
    advance_drain_level, combat_member_untargetable, combat_monster_attack, combat_find_target_on_side, combat_pick_target, advance_thac0, advance_gain_level_hp,
@@ -83,7 +84,7 @@ int combat_member_attack_roll(int i, char *obj, char *tgt, int item, int flag)
     if (r == 4) bonus += 4;
     need = g_party[i].thac0 - (signed char)tgt[0x21] + bonus;
     if (*(int *)(obj + 8) & 0x80) need -= 4;
-    if (g_party[i].effects & 0x100) n++;
+    if (g_party[i].effects & EFFECT_BLESS) n++;
     if (g_party[i].effects & 0x800) n++;
     if (g_party[i].inv[20] == 0x54) n += 3;
     r = FUN_0002c328(1, 20, n, 0);
@@ -537,7 +538,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - four zero-savings -oa memory nodes in the pass-1 conflict list, where the original has the four flag words of the expanded party_check_all_down (members of the record table are no nodes; docs/BSS.md) */
     if (m->type == 0xf) {
         for (k = 0; k < 4; k++)
-            if (M000718e0_iO[k].status < 0x4000 && !combat_saving_throw(k))
+            if (M000718e0_iO[k].status < MEMBER_DEAD && !combat_saving_throw(k))
                 combat_damage_member(k, M000718e0_iO[k].hp + M000718e0_iO[k].absorb_extra + M000718e0_iO[k].temp_hp);
         snd_sfx_queue(*(unsigned short *)(def + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
         return;
@@ -605,10 +606,10 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
                     M000718e0_iO[who].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
                 }
             }
-            if ((*(int *)(def + 0x39) & 0x20) && (m->type != 0x11 || M000718e0_iO[who].race != 5)
-                && M000718e0_iO[who].inv[14] != 0x86 && M000718e0_iO[who].inv[15] != 0x86
+            if ((*(int *)(def + 0x39) & 0x20) && (m->type != 0x11 || M000718e0_iO[who].race != RACE_ELF)
+                && M000718e0_iO[who].inv[SLOT_HAND0] != 0x86 && M000718e0_iO[who].inv[SLOT_HAND1] != 0x86
                 && !party_wears_ring(who, 0x45) && !combat_saving_throw(who)) {
-                M000718e0_iO[who].status |= 0x1000;
+                M000718e0_iO[who].status |= MEMBER_PARALYSED;
                 h = who / 2;
                 if (g_spellpanel_open[h] && who == g_spellpanel_member[h]) {
                     g_portrait_dirty[h * 2] = 1;
@@ -616,8 +617,8 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
                     g_portrait_dirty[h * 2 + 1] = 1;
                 }
             }
-            if ((*(int *)(def + 0x39) & 1) && !combat_saving_throw(who)) M000718e0_iO[who].status |= 0x800;
-            if ((*(int *)(def + 0x3a) & 0x10) && M000718e0_iO[who].cls[0] != 1 && !combat_saving_throw(who)) M000718e0_iO[who].status |= 0x400;
+            if ((*(int *)(def + 0x39) & 1) && !combat_saving_throw(who)) M000718e0_iO[who].status |= MEMBER_POISONED;
+            if ((*(int *)(def + 0x3a) & 0x10) && M000718e0_iO[who].cls[0] != CLASS_PALADIN && !combat_saving_throw(who)) M000718e0_iO[who].status |= MEMBER_DISEASED;
         }
         if (!vlad || M000718e0_iO[who].hp - dmg > 10) combat_damage_member(who, dmg);
         if (fl) {
