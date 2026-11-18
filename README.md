@@ -97,6 +97,33 @@ and exit status 0. Output: `build/CODE.1`, `build/CODE.2`; work files in `build/
 `link/LINK.LNK`, the WLINK map `link/CODE.MAP`). To run the result, copy the two files over those of an installed
 copy of the game (they are identical to the originals, so nothing changes).
 
+<!-- tests: section maintained with tests/ and tools/refactor/testrun.py -->
+## Tests
+
+Characterisation tests of the code as it is (docs/REFACTOR.md, sections 5.5 - 5.9). They run against the objects of
+the build (`make` first) under headless DOSBox-X, with each program's own compiler, linker and C library, bound
+with the game's loader.
+
+    make test        the tests of tests/manifest.txt: compare with tests/expected/, summary, exit status 1 on any difference
+    make test-slow   the hardware-timed ones (real timer and keyboard: about a minute)
+    make goldens     rewrite the expected files - refused unless build/CODE.1 and CODE.2 are the exact build
+    make coverage    which functions the tests certify (tested / reached / untested per module and class)
+
+- `tests/t.h`, `tests/t.c`: the framework (C89): one line per case, last line PASSED / FAILED, CRC-32, a seeded
+  generator, state dumps, `V(code1, code2)` for twin tests, `covers:` lines.
+- `tests/unit/`: drivers that link single module objects of the build with fakes and generated stubs;
+  `tests/fix/`: assembler fixtures. A test written with CODE.2's names runs on CODE.1 too (twin test, names
+  translated through `docs/refactor/twins.csv`).
+- `tests/fake/`, `tests/integ/`, `tests/launch/`: integration runs of the relinked game (all objects of the build,
+  the timer / keyboard and mouse modules replaced by scripted fakes, started by a test launcher). They read the
+  game's files and therefore need a copy of the installed game and the CD image: set `GAMEDIR` and `GAMEISO` in
+  `build.cfg` (section `[tests]`) or in the environment. Without them these tests are reported as SKIPPED. Their
+  expected files are derived from the game's data and are kept in `tests/expected-local/` (not tracked).
+- `tools/refactor/testexe.py` builds and runs one ad-hoc test while you write it.
+
+About 20 s for the unit tests of both programs; with the integration runs about 100 s.
+<!-- end of tests section -->
+
 ## The loader
 
 Both originals are bound with the DOS/4GW Professional 1.9x run-time: the first 162780 bytes of each file (up to the LE
@@ -202,6 +229,7 @@ Constructs that exist only because they reproduce the original bytes, not becaus
     docs/BSS.md              how WCC386 orders a module's _BSS and how the sources reproduce it
     docs/FILES.md            the evidence for one object file per module
     docs/TYPES.md            the typed data objects and the evidence for each type
+    tests/                   the tests (section "Tests"); tools/refactor/testrun.py, relink.py, coverage.py run them
     expected.sha1, build.cfg, Makefile
 
 ## Ownership
