@@ -181,9 +181,6 @@ void stream_read_rle(unsigned char *dst, int w, int h)
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 
-/* stream_read_raw @ 0003fd3c: copy w * h * 8 raw bytes from the buffered input stream into dst.
-   The loop body is stream_get_byte() expanded one level, so its nested stream_refill call stays a call (recipe 26);
-   written out with the test inline, the module's visible stream_refill was expanded too (kept here for that). */
 /* Copies w * h * 8 raw bytes from the byte stream into dst (one sprite of w x 8h pixels).
    STANDIN: the loop body is stream_get_byte expanded one level, so its nested stream_refill call stays a call. */
 void stream_read_raw(unsigned char *dst, int w, int h)
