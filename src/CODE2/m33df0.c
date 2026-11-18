@@ -380,8 +380,8 @@ int member_hand_usable(int who, int hand)
             { int to2, c2; to2 = r * 0x41; c2 = to2; to2 = c2; c2 = to2; to2 = c2; /* STANDIN: named item offset, copy out and back lifts it above the table base (second pair: B5 tie order) */ if (((struct ITEM *)((char *)ITEMS + to2))->kind == 2) a = 0; }
         }
     }
-    if (M000718e0_iO[who].r10b[0]) a = 0;
-    if (M000718e0_iO[who].r10b[1]) b = 0;
+    if (M000718e0_iO[who].hand_cooldown[0]) a = 0;
+    if (M000718e0_iO[who].hand_cooldown[1]) b = 0;
     if (hand == 0) res = a;
     if (hand == 1) res = b;
     return res;
@@ -1049,7 +1049,7 @@ void item_use_hand(int i, int j, int tgt)
 {
     struct ITEM *tc3, *tb3; int o5, o2, k279, o3, id, type, dir, o4, k, ok, o, o6, to3, k272; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
     clock_state_push(0);
-    { int c; k = i * 0x248; c = k; k = c; } /* STANDIN: named i*0x248, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)M000718e0_iO + k))->r10b[j]) return;
+    { int c; k = i * 0x248; c = k; k = c; } /* STANDIN: named i*0x248, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)M000718e0_iO + k))->hand_cooldown[j]) return;
     id = ((struct party_member *)((char *)M000718e0_iO + k))->inv[14 + j]; /* STANDIN: uses the named offset above */
     type = ITEMS[id].cls;
     if (id == -1) type = 10;

@@ -986,11 +986,11 @@ void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
     if (mode == 0) {
         if (g_party[i].cls[0] != 1) {
             for (k = 0; k < 8; k++) {
-                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[i].ab[8] * 8 + k];
+                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[i].ability[4][1] * 8 + k];
             }
         }
-    } else if (g_mage_max_level_by_int[g_party[i].ab[6]] != 0) {
-        for (k = g_mage_max_level_by_int[g_party[i].ab[6]]; k < 8; k++) g_spell_slots[k] = 0;
+    } else if (g_mage_max_level_by_int[g_party[i].ability[3][1]] != 0) {
+        for (k = g_mage_max_level_by_int[g_party[i].ability[3][1]]; k < 8; k++) g_spell_slots[k] = 0;
     }
 }
 

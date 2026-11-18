@@ -328,7 +328,7 @@ void party_load_npc_template(int who)
 {
     int t = M00063020_bP[g_dialogue_pc++];
     memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)g_npc_member_templates), sizeof(struct party_member));
-    memset((char *)M000718e0_iO[who].r10b, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].r10b);
+    memset((char *)M000718e0_iO[who].hand_cooldown, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].hand_cooldown);
     M000718e0_iO[who].thac0 = advance_thac0(who);
     M000718e0_iO[who].caster = 0;
     if (M000718e0_iO[who].cls[0] == 1) {

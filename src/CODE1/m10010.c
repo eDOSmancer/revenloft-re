@@ -1138,7 +1138,7 @@ extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
 /* chargen_roll_abilities: roll the six ability scores (3d6) of the current character and the exceptional strength percentile */
 #define g_chargen_party_str (*(unsigned char (*)[])((char *)&g_chargen_party + 50)) /* STANDIN: view, g_chargen_party + 0x32 */
 #define g_chargen_party_str_pct (*(unsigned char (*)[])((char *)&g_chargen_party + 62)) /* STANDIN: view, g_chargen_party + 0x3e */
-void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_roll_abilities(void) { int k; memset(&g_chargen_party[g_chargen_slot].f32, 0, 14); for (k = 0; k < 6; k++) g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (g_chargen_party[g_chargen_slot].f32 >= 0x12 && g_chargen_party[g_chargen_slot].race != 2 && (M0003680d_eu[g_chargen_slot * 0x248] == 1 || M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680d_eu[g_chargen_slot * 0x248] == 0 || M0003680e_eu[g_chargen_slot * 0x248] == 0 || g_chargen_party[g_chargen_slot].cls[2] == 0)) g_chargen_party[g_chargen_slot].ab[11] = dice_roll(1, 100, 0, 0); }
+void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_roll_abilities(void) { int k; memset(&g_chargen_party[g_chargen_slot].ability[0][0], 0, 14); for (k = 0; k < 6; k++) g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (g_chargen_party[g_chargen_slot].ability[0][0] >= 0x12 && g_chargen_party[g_chargen_slot].race != 2 && (M0003680d_eu[g_chargen_slot * 0x248] == 1 || M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680d_eu[g_chargen_slot * 0x248] == 0 || M0003680e_eu[g_chargen_slot * 0x248] == 0 || g_chargen_party[g_chargen_slot].cls[2] == 0)) g_chargen_party[g_chargen_slot].ability[6][0] = dice_roll(1, 100, 0, 0); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -1170,12 +1170,12 @@ void chargen_apply_limits(void)
         if (g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] > g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
             g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
     }
-    if (g_chargen_party[g_chargen_slot].f32 == 18 && g_chargen_party[g_chargen_slot].ab[11] == 0)
-        g_chargen_party[g_chargen_slot].ab[11]++;
-    if (g_chargen_party[g_chargen_slot].f32 < 18 || !(g_chargen_party[g_chargen_slot].cls[0] == 1 || g_chargen_party[g_chargen_slot].cls[0] == 2
+    if (g_chargen_party[g_chargen_slot].ability[0][0] == 18 && g_chargen_party[g_chargen_slot].ability[6][0] == 0)
+        g_chargen_party[g_chargen_slot].ability[6][0]++;
+    if (g_chargen_party[g_chargen_slot].ability[0][0] < 18 || !(g_chargen_party[g_chargen_slot].cls[0] == 1 || g_chargen_party[g_chargen_slot].cls[0] == 2
         || g_chargen_party[g_chargen_slot].cls[1] == 2 || M0003680f_eu[g_chargen_slot * 0x248] == 2 || g_chargen_party[g_chargen_slot].cls[0] == 0
         || g_chargen_party[g_chargen_slot].cls[1] == 0 || M0003680f_eu[g_chargen_slot * 0x248] == 0))
-        g_chargen_party[g_chargen_slot].ab[11] = 0;
+        g_chargen_party[g_chargen_slot].ability[6][0] = 0;
     for (k = 0; k < 6; k++)
         for (j = 0; j < 3; j++)
             if (g_chargen_party[g_chargen_slot].cls[j] != -1 && g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] < g_class_ability_min[k * 15 + g_chargen_party[g_chargen_slot].cls[j]])
@@ -1205,7 +1205,7 @@ void chargen_apply_limits(void)
     cls = g_chargen_party[g_chargen_slot].cls[0];
     if (g_chargen_party[g_chargen_slot].cls[1] == 2) cls = 2;
     g_hp_max /= n;
-    con = g_chargen_party[g_chargen_slot].ab[3];
+    con = g_chargen_party[g_chargen_slot].ability[2][0];
     race = cls / 3;
     race = g_chargen_buttons[race][con];
     if (race < 0) race = 0;
@@ -1219,7 +1219,7 @@ void chargen_apply_limits(void)
         { ts2 = g_hp_max; g_chargen_party[g_chargen_slot].hp_max = ts2; } /* STANDIN: 16-bit copy through a named temp: late temp (pre-sort pos 1) becomes an in-block tail node (pos 9) */
     if (g_chargen_party[g_chargen_slot].hp_max == 0)
         g_chargen_party[g_chargen_slot].hp_max = 1;
-    if (g_chargen_party[g_chargen_slot].ab[11] > 100) g_chargen_party[g_chargen_slot].ab[11] = 100;
+    if (g_chargen_party[g_chargen_slot].ability[6][0] > 100) g_chargen_party[g_chargen_slot].ability[6][0] = 100;
 }
 
 #undef g_chargen_buttons
@@ -1248,7 +1248,7 @@ void chargen_roll_hit_points(void)
         sum += dice_roll(*(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2), g_class_hit_die[cls], 0, 0);
     }
     sum /= n;
-    sum += g_chargen_buttons[cls / 3][g_chargen_party[g_chargen_slot].ab[3]];
+    sum += g_chargen_buttons[cls / 3][g_chargen_party[g_chargen_slot].ability[2][0]];
     g_chargen_party[g_chargen_slot].hp_max = sum;
 }
 
@@ -1318,7 +1318,7 @@ void chargen_draw_stat_panel(int y, int x)
     y += 10;
     chargen_text_load(g_chargen_text_buf, ++k + 0x2f);
     text_draw_at(y, x + 1, g_chargen_text_buf, 0);
-    text_draw_right(y, x + 0x2f, str_int_to_dec(M00036813_eu[P] + g_dex_ac_adjust[g_chargen_party[g_chargen_slot].ab[1]]), 0);
+    text_draw_right(y, x + 0x2f, str_int_to_dec(M00036813_eu[P] + g_dex_ac_adjust[g_chargen_party[g_chargen_slot].ability[1][0]]), 0);
     y += 10;
     chargen_text_load(g_chargen_text_buf, ++k + 0x2f);
     k++;
@@ -1376,7 +1376,7 @@ extern short g_cursor_drawn_x;
 #define PG (*(int *)&g_draw_page)
 #define P (g_chargen_slot * 0x248)
 #define ST g_chargen_party_str[P + g_stat_selected * 2]
-#define EX g_chargen_party[g_chargen_slot].ab[11]
+#define EX g_chargen_party[g_chargen_slot].ability[6][0]
 #define C0 M0003680d_eu[P]
 #define HP (*(short *)(M00036816_eu + P))
 void chargen_edit_attributes(void)
@@ -1751,7 +1751,7 @@ void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("R
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 #define M0003680e_eu ((unsigned char *)g_chargen_party_class1)
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].r10b, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].r10b); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ab[k * 2] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == 3) g_chargen_party[p].caster |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == 4) g_chargen_party[p].caster |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
+void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].hand_cooldown, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].hand_cooldown); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ability[k][1] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == 3) g_chargen_party[p].caster |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == 4) g_chargen_party[p].caster |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu

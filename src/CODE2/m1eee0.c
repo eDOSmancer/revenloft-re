@@ -47,7 +47,7 @@ int party_effective_hp(int i)
 {
     int r = g_party[i].hp;
     r += g_party[i].absorb_extra;
-    r += g_party[i].r10b[2];
+    r += g_party[i].temp_hp;
     return r;
 }
 
@@ -149,7 +149,7 @@ int item_is_key(int k)
 /* round 62 second blind rewrite; the copies of party_slot_identified / inventory_show_item_cursor are the module definitions, expanded in line here */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f218.c, f200c8.c) */
 
-unsigned char party_slot_identified(int i, int bit) { return (g_party[i].r10b[8] & (1 << bit)) >> bit; }
+unsigned char party_slot_identified(int i, int bit) { return (g_party[i].identified & (1 << bit)) >> bit; }
 
 /* ---- from build/var/mod/parts/p1f238.c */
 /* party_set_slot_identified @ 0001f238 */
@@ -158,8 +158,8 @@ unsigned char party_slot_identified(int i, int bit) { return (g_party[i].r10b[8]
 void party_set_slot_identified(int i, int bit, int val)
 {
     if (((short *)((char *)&g_member0_inv + i * 0x248))[bit] != -1) {
-        g_party[i].r10b[8] &= ~(1 << bit);
-        g_party[i].r10b[8] |= val << bit;
+        g_party[i].identified &= ~(1 << bit);
+        g_party[i].identified |= val << bit;
     }
 }
 
@@ -486,8 +486,8 @@ int party_carried_weight(int i)
  
 int party_max_carry(int i)
 {
-    int n = g_party[i].f32;
-    int lv = g_party[i].ab[11];
+    int n = g_party[i].ability[0][0];
+    int lv = g_party[i].ability[6][0];
     if (lv >= 1 && lv <= 0x32) n += 1;
     if (lv >= 0x33 && lv <= 0x4b) n += 2;
     if (lv >= 0x4c && lv <= 0x5a) n += 3;
@@ -1119,7 +1119,7 @@ int member_scribe_scroll(int c, int n)
     quest_flag_set(0xba);
     for (cnt = k = 0; k < 10; k++)
         if (M000718e0_iO[c].mage_spell[lvl][k].memorised != 0xf) cnt++;
-    max = g_mage_max_spells_by_int[M000718e0_iO[c].ab[6]];
+    max = g_mage_max_spells_by_int[M000718e0_iO[c].ability[3][1]];
     if (cnt == max) {
         sprintf(g_text_buf, g_scribe_not_understood);
     } else if (M000718e0_iO[c].mage_spell[lvl][idx].memorised == 0xf) {
@@ -1384,7 +1384,7 @@ int member_base_strength(int i)
 #include "chars.h"
  
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
-#define CH35(i)  (g_party[i].ab[2])
+#define CH35(i)  (g_party[i].ability[1][1])
 #define CH1B6(i) (g_party[i].item_strength_saved[0])
 void party_slot14_item_effects(int i, int old, int new)
 {

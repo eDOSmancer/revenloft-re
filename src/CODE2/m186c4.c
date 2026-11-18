@@ -641,7 +641,7 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
     gfx_page_copy_region(g_draw_page, 0x114, y2, 0x20, 0x10);
     if (bit != -1) {
         M000718e0_iO[i].item_effects |= bit;
-        (&M000718e0_iO[i].f1c6)[k] = a * b + clock_game_ticks();
+        M000718e0_iO[i].item_timer[k] = a * b + clock_game_ticks();
     }
     return ret;
 }
@@ -877,7 +877,7 @@ int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, i
                     } else r = spell_apply_cure(spell, i, lvl);
                     if (spell == 0) {
                         M000718e0_iO[i].effect_timer[0] = 0;
-                        M000718e0_iO[i].r10b[3] = party_class_level(4, i) + 8;
+                        M000718e0_iO[i].armour_absorb = party_class_level(4, i) + 8;
                     }
                     done = 1;
                     break;
@@ -1054,11 +1054,11 @@ int spell_pray_boost(int i)
         n = party_class_level(3, i) / 3;
         n++;
         if (CH8(g_party[0].race, i) == 2) {
-            if (CH8(g_party[0].f32, i) + n > 0x11) n = 0x11 - CH8(g_party[0].f32, i);
+            if (CH8(g_party[0].ability[0][0], i) + n > 0x11) n = 0x11 - CH8(g_party[0].ability[0][0], i);
         } else {
-            if (CH8(g_party[0].f32, i) + n > 0x12) n = 0x12 - CH8(g_party[0].f32, i);
+            if (CH8(g_party[0].ability[0][0], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ability[0][0], i);
         }
-        CH(g_party[0].r10b[6], i) = member_add_strength(i, n);
+        CH(g_party[0].strength_boost, i) = member_add_strength(i, n);
         r = 1;
     }
     return r;
@@ -1105,12 +1105,12 @@ int spell_study_boost(int i)
         CH(g_party[0].effect_timer[13], i) = clock_game_ticks() + t;
         n = party_class_level(3, i) / 3 + 1;
         if (CH8(g_party[0].race, i) == 2 || CH8(g_party[0].race, i) == 5) {
-            if (CH8(g_party[0].ab[2], i) + n > 0x13) n = 0x13 - CH8(g_party[0].ab[2], i);
+            if (CH8(g_party[0].ability[1][1], i) + n > 0x13) n = 0x13 - CH8(g_party[0].ability[1][1], i);
         } else {
-            if (CH8(g_party[0].ab[2], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ab[2], i);
+            if (CH8(g_party[0].ability[1][1], i) + n > 0x12) n = 0x12 - CH8(g_party[0].ability[1][1], i);
         }
-        CH(g_party[0].r10b[7], i) = n;
-        CH8(g_party[0].ab[2], i) += n;
+        CH(g_party[0].dex_boost, i) = n;
+        CH8(g_party[0].ability[1][1], i) += n;
         r = 1;
     }
     return r;

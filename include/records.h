@@ -19,20 +19,30 @@ struct party_member {
     unsigned short status;              /* +0x10 MEMBER_* state bits (chars.h): 0x8000 slot empty, 0x4000 dead, ... */
     unsigned char face, sex, race;      /* +0x12 portrait index, +0x13 SEX_*, +0x14 RACE_* */
     signed char cls[3];                 /* +0x15 CLASS_* per class slot, -1 none */
-    unsigned char f18, f19;             /* +0x18 age (one unsigned short; CODE.1 sets it) */
+    unsigned short age;                 /* +0x18 age in years (CODE.1 rolls it) */
     unsigned char alignment;            /* +0x1a ALIGN_* */
     signed char ac_base;                /* +0x1b base armour class (10 at creation) */
     short hp, hp_max;                   /* +0x1c +0x1e */
     short level[3];                     /* +0x20 per class slot */
     int xp[3];                          /* +0x26 per class slot */
-    unsigned char f32;                  /* +0x32 */
-    unsigned char ab[12];               /* +0x33 */
-    unsigned char f3f;                  /* +0x3f */
+#if defined(TEST_CODE1) || defined(TEST_CODE2)
+    unsigned char f32, ab[12], f3f;     /* the earlier view of ability[][] the test drivers use (see the end of this file) */
+#else
+    unsigned char ability[7][2];        /* +0x32 [ABIL_*][0] rolled score, [ABIL_*][1] current score (what the rules read);
+                                           [ABIL_STR_PCT] exceptional strength percentile */
+#endif
     short inv[21];                      /* +0x40 item per SLOT_* (chars.h), -1 empty */
     struct spell_cell mage_spell[8][10];    /* +0x6a [level - 1][index] */
     struct spell_cell priest_spell[8][10];  /* +0xba */
     unsigned char thac0;                /* +0x10a to hit armour class 0 */
-    int r10b[9];                        /* +0x10b the run-time part starts here (CODE.1 and party_load_npc_template clear +0x10b .. end) */
+    /* the run-time part starts here: CODE.1 and party_load_npc_template clear hand_cooldown .. the end */
+    int hand_cooldown[2];               /* +0x10b game tick until which hand 0 / 1 cannot be used, 0 = ready */
+    int temp_hp;                        /* +0x113 temporary hit points (taken before hp) */
+    int armour_absorb;                  /* +0x117 damage the armour spell still absorbs */
+    int unk_11b[2];                     /* +0x11b */
+    int strength_boost;                 /* +0x123 strength added by spell 0x5e, taken back when it ends */
+    int dex_boost;                      /* +0x127 dexterity added by spell 0x5f, taken back when it ends */
+    int identified;                     /* +0x12b bit n: the item in inv[n] is identified */
     signed char spell_level_shown;      /* +0x12f spell panel: level shown */
     unsigned char spell_first_shown;    /* +0x130 spell panel: first line shown */
     unsigned char caster;               /* +0x131 CASTER_* bits (chars.h) */
@@ -43,8 +53,7 @@ struct party_member {
     int item_strength_saved[2];         /* +0x1b6 [0] strength saved while item 0x54 is worn */
     int giant_strength_saved;           /* +0x1be strength saved while the giant strength effect lasts */
     int item_effects;                   /* +0x1c2 bits of the nine effects of the spell items 0x7e..0x86 */
-    int f1c6;                           /* +0x1c6 */
-    char p1ca[0x20];
+    int item_timer[9];                  /* +0x1c6 game tick at which item effect bit n ends */
     int absorb_extra;                   /* +0x1ea second damage absorbing pool (1d8 per effect bit 11) */
     int str_drain_tick;                 /* +0x1ee game tick of the next strength drain recovery */
     int unk_1f2;                        /* +0x1f2 raised by spell 0x20 (effect bit 6) */
@@ -132,6 +141,7 @@ struct CLIPR { short x, y, w, h; };
 #define PC party_member
 #define lvl level
 #define maxhp hp_max
+#define f18 age
 #endif
 
 #endif

@@ -523,7 +523,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     if (m->type == 0xf) {
         for (k = 0; k < 4; k++)
             if (M000718e0_iO[k].status < 0x4000 && !combat_saving_throw(k))
-                combat_damage_member(k, M000718e0_iO[k].hp + M000718e0_iO[k].absorb_extra + M000718e0_iO[k].r10b[2]);
+                combat_damage_member(k, M000718e0_iO[k].hp + M000718e0_iO[k].absorb_extra + M000718e0_iO[k].temp_hp);
         snd_sfx_queue(*(unsigned short *)(def + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
         return;
     }
