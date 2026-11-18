@@ -1,6 +1,6 @@
 /* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.w)
+#define g_vmode_cols (g_vmode.cols)
 #include <i86.h>
 #include <dos.h>
 #include <malloc.h>

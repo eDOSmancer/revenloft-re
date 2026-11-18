@@ -10,8 +10,8 @@ unsigned char g_clock_state_stack[16];
    followed by the members other modules name as scalars (g_held_item / 58602, g_mouse_col / 35 / 37 / 39: -oa memory
    nodes there); this module reads them as records through the first symbol's address, which gives the same code as a
    record declaration (no -oa node) */
-#define CURSV (*(struct CURSOR *)g_cursor)
-#define MOUSEV (*(struct MOUSE *)g_mouse)
+#define CURSV (*(struct cursor_state *)g_cursor)
+#define MOUSEV (*(struct mouse_state *)g_mouse)
 /* ---- from build/var/mod/parts/p29c80.c */
 /* clock_tick_hook @ 00029c80 */
 extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
@@ -62,7 +62,7 @@ extern void cursor_show(void); /* module prototype */
 /* mouse_event_callback @ 00029d18: mouse driver event callback (event mask ev, buttons btn, position x/y or the joystick record p): queue clicks, auto-repeat the map clicks, turn joystick deflection into cursor keys and redraw the cursor (saves every register but eax) */
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)
-extern unsigned char g_mouse[2]; extern struct CLIPR g_last_clip_row;
+extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
 extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
 extern short g_move_panel_active, g_view_zone_active, g_mouse_pointer_mode, g_cursor_busy, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons, g_menu_request, g_cb_saved_clip_x, g_cb_saved_clip_y, g_cb_saved_clip_w, g_cb_saved_clip_h;
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
@@ -171,24 +171,24 @@ extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned
 void mouse_init_cursor(void)
 {
     int k, j; char *p; void *q; short mx, my;
-    CURSV.on = mouse_present();
-    if (CURSV.on) {
+    CURSV.enabled = mouse_present();
+    if (CURSV.enabled) {
         mouse_set_range_y(0, 0x18f);
         mouse_set_range_x(0, 0x27e);
         mouse_set_pos(0xc8, 0xa0);
         p = mouse_read_status();
         MOUSEV.on = 0;
         g_mouse_cb_buttons = 0;
-        MOUSEV.b = 0;
-        CURSV.spr = -1;
-        CURSV.id = -1;
-        CURSV.f = 0;
+        MOUSEV.buttons = 0;
+        CURSV.sprite = -1;
+        CURSV.held_item = -1;
+        CURSV.held_identified = 0;
         mx = *(short *)(p + 6);
         my = *(short *)(p + 4);
         g_mouse_cb_row = mx;
         g_mouse_cb_col = my;
         MOUSEV.y = my;
-        MOUSEV.pg = g_gfx_show_page;
+        MOUSEV.page = g_gfx_show_page;
         MOUSEV.x = mx;
         for (k = 0; k < 2; k++)
             for (j = 0; j < 4; j++) *(short *)((char *)&g_cursor_save_rects + (k * 8 + j * 2)) = -1;
@@ -208,7 +208,7 @@ extern void mouse_reset(void);
 /* mouse_refresh_cursor @ 0002a1d0: refresh the mouse cursor (redraw it when it is shown) */
 void mouse_refresh_cursor(void)
 {
-    if (CURSV.on) {
+    if (CURSV.enabled) {
         if (MOUSEV.on) cursor_hide();
         mouse_reset();
     }
@@ -225,9 +225,9 @@ extern void sys_poll_quit(void);
 int mouse_poll_buttons(void)
 {
     sys_poll_quit();
-    if (CURSV.on) {
+    if (CURSV.enabled) {
         short *p = mouse_read_status();
-        MOUSEV.b = *p;
+        MOUSEV.buttons = *p;
         return *p & 3;
     }
     return 0;
@@ -277,12 +277,12 @@ void cursor_set_held_item(short a, unsigned char b)
 {
     void *p;
     cursor_hide();
-    CURSV.f = 0;
-    CURSV.spr = CURSV.id = a;
+    CURSV.held_identified = 0;
+    CURSV.sprite = CURSV.held_item = a;
     if (a != -1) {
-        CURSV.spr = *(short *)(((char *)g_item_types) + a * 0x41 + 0x2d);
-        CURSV.f = b;
-        p = res_get(CURSV.spr, 1);
+        CURSV.sprite = *(short *)(((char *)g_item_types) + a * 0x41 + 0x2d);
+        CURSV.held_identified = b;
+        p = res_get(CURSV.sprite, 1);
         memmove(g_cursor_item_image, p, 0x20a);
     }
     cursor_show();
@@ -342,22 +342,22 @@ extern short g_cursor_busy;
 void gfx_page_show(int p)
 {
     int x, y;
-    if (CURSV.on && MOUSEV.on >= 1) {
+    if (CURSV.enabled && MOUSEV.on >= 1) {
         g_cursor_busy = 1;
         x = MOUSEV.x;
         MOUSEV.on = 0;
         y = MOUSEV.y;
-        MOUSEV.pg = p;
+        MOUSEV.page = p;
         cursor_show();
         gfx_set_show_page(p);
-        MOUSEV.pg = p ^ 1;
+        MOUSEV.page = p ^ 1;
         cursor_hide_at(x, y);
         MOUSEV.on = 1;
         g_cursor_busy = 0;
     } else {
         gfx_set_show_page(p);
     }
-    MOUSEV.pg = p;
+    MOUSEV.page = p;
 }
 
 /* ---- from build/var/mod/parts/p2a5b0.c */
@@ -381,39 +381,39 @@ extern short g_cursor[2];
 void gfx_page_show_with_item(int pg, short spr, unsigned char c)
 {
     int mx, my; int q; void *img;
-    if (CURSV.on && MOUSEV.on >= 1) {
+    if (CURSV.enabled && MOUSEV.on >= 1) {
         g_cursor_busy = 1;
-        if (spr != CURSV.id) {
-            CURSV.id = spr;
-            CURSV.spr = spr;
+        if (spr != CURSV.held_item) {
+            CURSV.held_item = spr;
+            CURSV.sprite = spr;
             if (spr != -1) {
-                CURSV.spr = *(short *)(((char *)g_item_types) + spr * 0x41 + 0x2d);
-                img = res_get(CURSV.spr, 1);
+                CURSV.sprite = *(short *)(((char *)g_item_types) + spr * 0x41 + 0x2d);
+                img = res_get(CURSV.sprite, 1);
                 memmove(g_cursor_item_image, img, 0x20a);
             }
         }
-        CURSV.f = c;
+        CURSV.held_identified = c;
         mx = MOUSEV.x;
         MOUSEV.on = 0;
         my = MOUSEV.y;
-        MOUSEV.pg = pg;
+        MOUSEV.page = pg;
         cursor_show();
         gfx_set_show_page(pg);
         pagestack_push(pg);
         q = pg ^ 1;
         pf_video_copy_page(q);
-        MOUSEV.pg = pg ^ 1;
+        MOUSEV.page = pg ^ 1;
         memmove(g_cursor_save_under[q], g_cursor_save_under[pg], 0x400);
         cursor_hide_at(mx, my);
         pagestack_pop();
         MOUSEV.on = 1;
         g_cursor_busy = 0;
-        MOUSEV.pg = pg;
+        MOUSEV.page = pg;
     } else {
         gfx_set_show_page(pg);
         pagestack_push(pg);
         pf_video_copy_page(pg ^ 1);
-        MOUSEV.pg = pg ^ 1;
+        MOUSEV.page = pg ^ 1;
         pagestack_pop();
     }
 }
@@ -421,7 +421,7 @@ void gfx_page_show_with_item(int pg, short spr, unsigned char c)
 /* ---- from build/var/mod/parts/p2a724.c */
 extern void cursor_hide_at(int x, int y); /* module prototype */
 extern void cursor_show(void); /* module prototype */
-/* MATCH (round 47, module 0x29c80 -oa): the cursor record (struct CURSOR g_cursor: on, spr, id, f) and the mouse record (struct MOUSE g_mouse: x, y, b, on, pg) as one symbol each (include/records.h). As eight scalars they were eight -oa memory nodes; the grid of round 47 (which of them are members) gives 0 lines for this function and for gfx_page_show_with_item only with all eight as members. No other change; the notes below describe the scalar forms. */
+/* MATCH (round 47, module 0x29c80 -oa): the cursor record (struct cursor_state g_cursor: on, spr, id, f) and the mouse record (struct mouse_state g_mouse: x, y, b, on, pg) as one symbol each (include/records.h). As eight scalars they were eight -oa memory nodes; the grid of round 47 (which of them are members) gives 0 lines for this function and for gfx_page_show_with_item only with all eight as members. No other change; the notes below describe the scalar forms. */
 /* NEAR MISS (round 47) 10 -> 6 instruction lines, 416 -> 420/420 bytes in module 0x29c80: the held item and its flag as one record (struct HELD, as gfx_page_show_with_item which matches with it): spr is in esi at entry as the original and everything equals it except the memmove destination: the original copies q (mov eax,esi; shl eax,0xa; add eax,OFFSET; push eax), ours shifts esi in place. Named with the real trace: the shift temp t36 has EAX and ESI at moves-saved 2 only if the + OFFSET temp t40 was allocated before it (as t32 before t28 in gfx_page_show_with_item); here t36 precedes t40 in the 4-savings tie group. Replay (tw.py): removing mx or my or one of the temps of the image block, or inserting one node of any savings at pre-sort 17..33 (the memory nodes and parameters) gives it. 22 compiles, none: six sibling spellings and their combination, the three final stores in the listing's order, q assigned in the argument, pg ^ 1 in the else branch (all the same 6); 0x585fc / 0x585fe as members of the held record (8-15), the mouse position / state 0x59e31..0x59e39 as one record (8-18). Most likely untested cause: one more global of this function is a scalar memory node in the original (or the held flag is not in the record while the id is), i.e. the exact extent of the 0x585fc.. and 0x59e31.. records. */
 /* NEAR MISS Round 38 (module 0x29c80 with gfx_page_show_with_item's int q, real 10.0a): the whole q / memmove / else tail now equals the original (int q: xor si,1, address through eax); the 86 lines (416/420 bytes) are only the top: spr in EAX/AX here, ESI in the original (gfx_page_show_with_item's spr takes EDX in both), and the encodings that follow from it (cwde vs movsx eax,si, ax vs si stores: the 4 bytes). tietrace class C (no tie order: spr t3 savings 4); 7 sibling spellings from gfx_page_show_with_item (spr != g_cursor_shown_count >= 1, declaration order) neutral. */
 /* NEAR MISS (round 19): 9 lines in module 0x29c80 (-oa). First difference: spr is loaded into esi at entry in the original (ours eax, the g_cursor_shown_count temp then takes esi instead of eax), and the original converts spr with `movsx eax,si` between the two stores g_held_item = spr / DAT_000585fe = spr (the int copy conflicts with spr, so they get two registers); ours stores both and widens in place (cwde). Then the item-table address operand tie of recipe 42. Not explained: what keeps eax..ecx from spr in the original. Tried: DAT_000585fe = g_held_item = spr (9), the DAT_000585fe store moved after the -1 test head (9). 3 real compiles. Round 27 (re-derived, 0 compiles): the original loads pg as a dword into ebx; gfx_set_show_page gets movzx bl (unsigned char parameter), pagestack_push ebx (int), pf_video_copy_page a char-typed value pushed unextended (else: mov eax,ebx; xor al,1); in the if branch q = pg ^ 1 is formed by a 16-bit xor si,1 and used unextended both as the pf_video_copy_page argument and as the g_cursor_save_under index (mov eax,esi; shl eax,10). An index used without movsx/movzx after a 16-bit op is what 10.0a does for a value whose upper half it knows (copy of the dword pg): the candidates are q as a 16-bit view of a copy of pg (e.g. union or q = pg; ((short *)&q)[0] ^= 1), not tested for lack of budget. */
@@ -441,39 +441,39 @@ extern short g_cursor[2];
 void gfx_page_copy_region_with_item(int pg, short spr, unsigned char c, int x, int y, int w, int h)
 {
     void *img; int mx; int my; int q;
-    if (CURSV.on && 1 <= MOUSEV.on) {
+    if (CURSV.enabled && 1 <= MOUSEV.on) {
         g_cursor_busy = 1;
-        if (CURSV.id != spr) {
-            CURSV.id = spr;
-            CURSV.spr = spr;
+        if (CURSV.held_item != spr) {
+            CURSV.held_item = spr;
+            CURSV.sprite = spr;
             if (spr != -1) {
-                CURSV.spr = *(short *)(((char *)g_item_types) + spr * 0x41 + 0x2d);
-                img = res_get(CURSV.spr, 1);
+                CURSV.sprite = *(short *)(((char *)g_item_types) + spr * 0x41 + 0x2d);
+                img = res_get(CURSV.sprite, 1);
                 memmove(g_cursor_item_image, img, 0x20a);
             }
         }
-        CURSV.f = c;
+        CURSV.held_identified = c;
         mx = MOUSEV.x;
         my = MOUSEV.y;
         MOUSEV.on = 0;
-        MOUSEV.pg = pg;
+        MOUSEV.page = pg;
         cursor_show();
         gfx_set_show_page(pg);
         pagestack_push(pg);
         q = pg ^ 1;
         pf_video_copy_rect(q, x, y, x, y, w, h);
-        MOUSEV.pg = 1 ^ pg;
+        MOUSEV.page = 1 ^ pg;
         memmove(g_cursor_save_under[q], g_cursor_save_under[pg], 0x400);
         cursor_hide_at(mx, my);
         pagestack_pop();
-        MOUSEV.pg = pg;
+        MOUSEV.page = pg;
         MOUSEV.on = 1;
         g_cursor_busy = 0;
     } else {
         gfx_set_show_page(pg);
         pagestack_push(pg);
         pf_video_copy_rect(1 ^ pg, x, y, x, y, w, h);
-        MOUSEV.pg = 1 ^ pg;
+        MOUSEV.page = 1 ^ pg;
         pagestack_pop();
     }
 }
@@ -491,21 +491,21 @@ extern short g_cursor_busy; extern unsigned char g_cursor_save_under[][0x400];
 void gfx_page_copy_region(int pg, int x, int y, int w, int h)
 {
     int cx, cy, old;
-    if (CURSV.on && MOUSEV.on >= 1) {
+    if (CURSV.enabled && MOUSEV.on >= 1) {
         cx = MOUSEV.x;
         g_cursor_busy = 1;
         if (cx + 0x20 < x || cx > x + w || (cy = MOUSEV.y) + 0x10 < y || cy > y + h) {
             pf_video_copy_rect(pg ^ 1, x, y, x, y, w, h);
         } else {
-            old = MOUSEV.pg;
+            old = MOUSEV.page;
             MOUSEV.on--;
-            MOUSEV.pg = pg;
+            MOUSEV.page = pg;
             cursor_show();
             pf_video_copy_rect(pg ^ 1, x, y, x, y, w, h);
             memmove(g_cursor_save_under[pg ^ 1], g_cursor_save_under[pg], 0x400);
             cursor_hide_at(cx, cy);
             MOUSEV.on++;
-            MOUSEV.pg = old;
+            MOUSEV.page = old;
         }
         g_cursor_busy = 0;
     } else {
@@ -527,18 +527,18 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 void gfx_page_show_back(void)
 {
     int old;
-    if (CURSV.on && MOUSEV.on >= 1) {
+    if (CURSV.enabled && MOUSEV.on >= 1) {
         g_cursor_busy = 1;
-        old = MOUSEV.pg;
+        old = MOUSEV.page;
         pagestack_push(g_gfx_show_page);
         pf_video_copy_page(g_gfx_show_page ^ 1);
-        MOUSEV.pg = g_gfx_show_page ^ 1;
-        memmove(g_cursor_save_under[MOUSEV.pg], g_cursor_save_under[old], 0x400);
+        MOUSEV.page = g_gfx_show_page ^ 1;
+        memmove(g_cursor_save_under[MOUSEV.page], g_cursor_save_under[old], 0x400);
         cursor_hide();
         pagestack_pop();
         g_cursor_busy = 0;
         MOUSEV.on++;
-        MOUSEV.pg = old;
+        MOUSEV.page = old;
     } else {
         pagestack_push(g_gfx_show_page);
         pf_video_copy_page(g_gfx_show_page ^ 1);
@@ -555,10 +555,10 @@ extern void gfx_put_block(unsigned char *, int, int, int, int);
 /* cursor_hide: hide the mouse cursor (restore the saved background) when the last show is undone */
 void cursor_hide(void)
 {
-    if (!CURSV.on) return;
+    if (!CURSV.enabled) return;
     if (--MOUSEV.on) return;
-    pagestack_push(MOUSEV.pg);
-    gfx_put_block(g_cursor_save_under[MOUSEV.pg], MOUSEV.x, MOUSEV.y, 0x20, 0x10);
+    pagestack_push(MOUSEV.page);
+    gfx_put_block(g_cursor_save_under[MOUSEV.page], MOUSEV.x, MOUSEV.y, 0x20, 0x10);
     pagestack_pop();
 }
 
@@ -570,10 +570,10 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 /* cursor_hide_at: the same at an explicit position */
 void cursor_hide_at(int x, int y)
 {
-    if (!CURSV.on) return;
+    if (!CURSV.enabled) return;
     if (--MOUSEV.on) return;
-    pagestack_push(MOUSEV.pg);
-    gfx_put_block(g_cursor_save_under[MOUSEV.pg], x, y, 0x20, 0x10);
+    pagestack_push(MOUSEV.page);
+    gfx_put_block(g_cursor_save_under[MOUSEV.page], x, y, 0x20, 0x10);
     pagestack_pop();
 }
 
@@ -593,16 +593,16 @@ extern short g_cursor_shapes_enabled;
 void cursor_show(void)
 {
     int r;
-    if (!CURSV.on) return;
+    if (!CURSV.enabled) return;
     if (!MOUSEV.on) {
-        pagestack_push(MOUSEV.pg);
-        mouse_get_clamped(&MOUSEV.x, &MOUSEV.y, &MOUSEV.b);
-        gfx_get_block(g_cursor_save_under[MOUSEV.pg], MOUSEV.x, MOUSEV.y, 0x20, 0x10);
+        pagestack_push(MOUSEV.page);
+        mouse_get_clamped(&MOUSEV.x, &MOUSEV.y, &MOUSEV.buttons);
+        gfx_get_block(g_cursor_save_under[MOUSEV.page], MOUSEV.x, MOUSEV.y, 0x20, 0x10);
         r = view_target_at_cursor(MOUSEV.x, MOUSEV.y);
         if (g_cursor_shapes_enabled) {
             if (r == 2) gfx_draw_image_clipped(1, MOUSEV.x, MOUSEV.y, g_cursor_shapes);
             else if (r == 1) gfx_draw_image_clipped(2, MOUSEV.x, MOUSEV.y, g_cursor_shapes);
-            else if (CURSV.spr != -1) {
+            else if (CURSV.sprite != -1) {
                 gfx_draw_image_clipped(0, MOUSEV.x, MOUSEV.y, g_cursor_shapes);
                 gfx_draw_image_clipped(0, MOUSEV.x, MOUSEV.y, g_cursor_item_image);
             } else if (g_view_zone_active >= 3) gfx_draw_image_clipped(g_view_zone_active, MOUSEV.x, MOUSEV.y, g_cursor_shapes);
@@ -677,14 +677,14 @@ short mickeys_y(void);
 #pragma aux mickeys_y = value [cx];
 void mouse_poll_move_input(void)
 {
-    if (CURSV.on) {
+    if (CURSV.enabled) {
         sys_poll_quit();
-        if (CURSV.on) MOUSEV.b = *mouse_read_status();
+        if (CURSV.enabled) MOUSEV.buttons = *mouse_read_status();
         if (!g_mouse_pointer_mode) {
             g_move_forward = mickeys();
             g_move_turn = mickeys_y();
             g_move_strafe = 0;
-            if (MOUSEV.b & 2) {
+            if (MOUSEV.buttons & 2) {
                 if (!g_mouse_turn_accum) g_mouse_turn_accum = g_move_forward;
                 g_mouse_turn_accum -= 8;
                 g_move_forward = g_mouse_turn_accum;
@@ -696,8 +696,8 @@ void mouse_poll_move_input(void)
         g_move_turn = 0;
         g_move_forward = 0;
         g_move_strafe = 0;
-        if (MOUSEV.b) {
-            if (MOUSEV.b & 1) mouse_click_move(MOUSEV.x, MOUSEV.y);
+        if (MOUSEV.buttons) {
+            if (MOUSEV.buttons & 1) mouse_click_move(MOUSEV.x, MOUSEV.y);
         } else {
             g_move_panel_active = 0;
             if (g_view_zone_active) {

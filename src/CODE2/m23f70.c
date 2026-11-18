@@ -451,7 +451,7 @@ extern int party_find_npc(const char *name); /* module prototype */
 extern void npc_leave_farewell(int c); /* module prototype */
 extern void npc_store_template(int i); /* module prototype */
 extern void dialogue_draw_party_panel(void); /* module prototype */
-/* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct MOUSE g_mouse`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
+/* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct mouse_state g_mouse`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
 /* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * 0x248 in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*0x248 is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
 /* dialogue_choose_member_to_drop @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
@@ -461,7 +461,7 @@ extern void gfx_page_show_back(void), ui_draw_stone_frame(int, int, int, int, in
 extern char *g_drop_member_prompt; extern int g_dialogue_member_greyed[], g_dialogue_id, g_draw_page, g_handover_ident_bits;
 #include "records.h"
 #define M000718e0_iO ((char *)&g_party)
-extern struct MOUSE g_mouse; extern short g_handover_items[22];
+extern struct mouse_state g_mouse; extern short g_handover_items[22];
 #define CF(k) (*(unsigned short *)(M000718e0_iO + (k) * 0x248 + 0x10))
 int dialogue_choose_member_to_drop(void)
 {
@@ -483,7 +483,7 @@ int dialogue_choose_member_to_drop(void)
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (g_mouse.b & 2) continue;
+        if (g_mouse.buttons & 2) continue;
         x = g_mouse.x;
         y = g_mouse.y;
         for (k = 0; k < 4; k = k + 1) {
@@ -655,7 +655,7 @@ void dialogue_remove_answer(void)
 
 /* ---- from src/CODE2/f25280.c */
 /* dialogue_hide_monsters @ 00025280: script op: hide the entity named by the next word (or all 0x18s), show the 0x2a ones; the entity count is
-   B00075618_b1.nent of struct LCNT (recipe 27: not cached under the module's -oa, reloaded per test as in the original) */
+   B00075618_b1.n_monsters of struct LCNT (recipe 27: not cached under the module's -oa, reloaded per test as in the original) */
 #include "world.h"
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 #define g_monster0_hp (*(unsigned short *)((char *)&g_monsters + 18)) /* STANDIN: view, g_monsters + 0x12 */
@@ -671,7 +671,7 @@ void dialogue_hide_monsters(void)
     n = g_dialogue_pc + 1;
     id = g_dialogue_script_word_m1[n];
     g_dialogue_pc = n;
-    for (k = 0; k < B00075618_b1.nent; k++) {
+    for (k = 0; k < B00075618_b1.n_monsters; k++) {
         if (!(ENT_FL(k) & 2)) {
             if (id == 0xffff) {
                 if (ENT_ID(k) == 0x18) ENT_FL(k) |= 2;
@@ -682,7 +682,7 @@ void dialogue_hide_monsters(void)
         }
     }
     if (id == 0x29) {
-        for (k = 0; k < B00075618_b1.nent; k++)
+        for (k = 0; k < B00075618_b1.n_monsters; k++)
             if (!(ENT_FL(k) & 2) && ENT_ID(k) == 0x2a) ENT_FL(k) &= ~2;
     }
 }
@@ -959,7 +959,7 @@ void dialogue_goto_script(int v) { g_dialogue_pc = v; while (!script_step()); }
 /* ---- from src/CODE2/f25e38.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
 extern void dialogue_draw_party_panel(void); /* module prototype */
-/* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct CURSOR g_cursor`, include/records.h; `gfx_page_show_with_item(g_draw_page, g_cursor.id, g_cursor.f)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
+/* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct cursor_state g_cursor`, include/records.h; `gfx_page_show_with_item(g_draw_page, g_cursor.held_item, g_cursor.held_identified)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
 /* NEAR MISS (round 45, module 0x23f70 -oa, 6 lines, 326/326 without filler): the original keeps r in eax (the call's result register) and forms the bound in ecx with `lea ecx,[eax+4]`, and the record offset as `imul eax,edx,0x248`; ours computes r in ecx and adds in place, and multiplies in edx. Tried (5 compiles, all equal): bound as its own variable, r in two statements, unsigned r with either cast. */
 /* Round 42: the flag loop indexes (&g_dialogue_member_greyed)[k] (recipe 127) instead of stepping an offset variable: identical code; the offset variable was a leftover device. `for (k = 0, best = 0; ...)` (round 36's zero-store order, which the file did not carry): 9 -> 6 instruction lines (328/326). Left: the two ties of round 36 (r / shr temp, remainder / product); bound variable, unsigned r, declaration orders (7 more compiles): same 6. */
 /* Round 37 (real 10.0a, module m23f70 -oa, 10 compiles): on the for (k = 0, best = 0; ...) form (5 lines, ties (1) t8 / r and (2) t10 / t9 left) the replay allows only: a node of savings 0..83 inserted at pre-sort 0 or 5 or after t44 (31), one of 202..405 at 18 (among the -oa memory nodes), or a temp moved to 17 / 30. Tried: r = rand() * 6; r = (unsigned)r >> 15 (r109: n 31, 10-13 lines), best = best % 4, r declared in a block around the first loop, the + 4 folded into r (both forms), the index form (&g_dialogue_member_greyed)[k] for the off loop (same code, n 32), 0x248 * (k % 4): all 5 lines. g_draw_page (int scalar, byte and dword reads) gets no memory node. */
@@ -973,7 +973,7 @@ extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)
 #define M000718e0_iO ((struct party_member *)&g_party)
- extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  extern struct CURSOR g_cursor;
+ extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  extern struct cursor_state g_cursor;
 void dialogue_speak_answer(int a)
 {
     int r, k, best;
@@ -993,7 +993,7 @@ void dialogue_speak_answer(int a)
     text_draw_char(0x3a, 1);
     gfx_draw_text_wrapped(0, 0xf6, 0x1f, 0xa, 0x10a, g_dialogue_answer_text[a], 1);
     g_dialogue_speaker = best;
-    gfx_page_show_with_item(g_draw_page, g_cursor.id, g_cursor.f);
+    gfx_page_show_with_item(g_draw_page, g_cursor.held_item, g_cursor.held_identified);
     g_draw_page ^= 1;
     gfx_set_draw_page(g_draw_page);
 }
@@ -1141,14 +1141,14 @@ extern char g_fixtures[];
 void story_dissolve_fixture_4e(void)
 {
     int k;
-    for (k = 0; k < B00075618_b1.ndoor; k++) {
+    for (k = 0; k < B00075618_b1.n_fixtures; k++) {
         if (*(unsigned short *)((char *)&g_fixture0_type + k * 0x16) == 0x4e) {
             floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
-            memmove(g_fixtures + k * 0x16, g_fixtures + (k + 1) * 0x16, (B00075618_b1.ndoor - k + 1) * 0x16);
+            memmove(g_fixtures + k * 0x16, g_fixtures + (k + 1) * 0x16, (B00075618_b1.n_fixtures - k + 1) * 0x16);
             return;
         }
     }
@@ -1266,7 +1266,7 @@ void dialogue_start_encounter(int n)
     gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (n == 0x1f && quest_flag_test(0x3f)) g_level_map[B00075618_b1.w * 0x71 + 0x49].wall = 0;
+    if (n == 0x1f && quest_flag_test(0x3f)) g_level_map[B00075618_b1.width * 0x71 + 0x49].wall = 0;
     if (n == 0x14 && !q && quest_flag_test(0x26) == 1) {
         g_party_col = 0x3c;
         g_party_row = 4;

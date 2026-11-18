@@ -95,7 +95,7 @@ int view_target_at_cursor(int x, int y)
 }
 
 #include "records.h"
-extern struct COL g_view_columns[256]; extern short g_cell_ring1[16], g_cell_ring2[16];
+extern struct view_column g_view_columns[256]; extern short g_cell_ring1[16], g_cell_ring2[16];
 void view_add_light_source(int n, int c)
 {
     int last, j, i, v;
@@ -103,7 +103,7 @@ void view_add_light_source(int n, int c)
     for (i = 0; i < 0x100; i++) {
         if (last != g_view_columns[i].cell) {
             last = g_view_columns[i].cell;
-            v = g_view_columns[i].val;
+            v = g_view_columns[i].shade;
             if (last == c) v += n;
             else {
                 if (n > 1) {
@@ -118,7 +118,7 @@ void view_add_light_source(int n, int c)
                 }
             }
         }
-        g_view_columns[i].val = v;
+        g_view_columns[i].shade = v;
     }
 }
 
@@ -133,7 +133,7 @@ int mon_nearest_hostile_dist(void)
     {
         int i, best, d;
         best = 0xf;
-        for (i = 0; i < B00075618_b1.nent; i++) {
+        for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (g_monsters[i].dead) continue;
             if (g_monsters[i].type == 8) continue;
             if (mon_type_is_hostile(g_monsters[i].type)) {
@@ -222,7 +222,7 @@ int view_collect_monsters(int n)
 {
     int z, i; unsigned char *q; struct DE *e; struct OC *o; struct TY *ty;
     z = 0;
-    for (i = 0; i < B00075618_b1.nent; i++) {
+    for (i = 0; i < B00075618_b1.n_monsters; i++) {
         if (((struct OC *)g_monsters)[i].dead) continue;
         e = (struct DE *)((char *)g_view_draw_list + g_draw_page * 0x2260) + n;
         o = (struct OC *)g_monsters + i;
@@ -294,7 +294,7 @@ int view_collect_monsters(int n)
 int view_collect_fixtures(int n)
 {
     int i; struct DE *e; struct MO *o;
-    for (i = 0; i < B00075618_b1.ndoor; i++) {
+    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         e = (struct DE *)((char *)g_view_draw_list + g_draw_page * 0x2260) + n;
         o = g_fixtures + i;
         if (g_level_map[o->cell].seen) {
@@ -333,7 +333,7 @@ extern struct MOI g_floor_items[];
 int view_collect_floor_items(int n)
 {
     int i; struct DEI *e; struct MOI *o;
-    for (i = 0; i < B00075618_b1.n4; i++) {
+    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
         e = (struct DEI *)((char *)g_view_draw_list + g_draw_page * 0x2260) + n;
         o = g_floor_items + i;
         if (g_level_map[o->cell].seen) {

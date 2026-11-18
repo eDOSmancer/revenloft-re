@@ -14,8 +14,8 @@ char g_chargen_msg[56];
 /* Module: mouse_event_callback, mouse_install_handler, cursor_get_state, cursor_init, cursor_shutdown, cursor_poll_buttons, cursor_flip_page,
    cursor_flip_page_copy, cursor_flip_page_copy_rect, cursor_copy_rect, cursor_sync_pages, cursor_hide, cursor_show */
 #include "vmode.h"
-#define g_vmode_show_page (g_vmode.fe6)
-#define g_vmode_last_rect (*(struct CRECT *)&g_vmode.cx)
+#define g_vmode_show_page (g_vmode.show_page)
+#define g_vmode_last_rect (*(struct CRECT *)&g_vmode.last_x)
 /* ---- from build/var/mod/parts/p150c0.c */
 extern void cursor_hide(void); /* module prototype */
 extern void cursor_show(void); /* module prototype */

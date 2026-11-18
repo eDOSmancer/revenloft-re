@@ -725,9 +725,9 @@ extern void inventory_draw_item_icon(int a, int b, int c, int i); /* module prot
 /* inventory_draw_open_container: draw character c's open container window, part st (1, 2: the frame; 3: the slots with their items) */
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct CONT *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types)
 
-extern struct OPENC g_open_container[];
+extern struct open_container g_open_container[];
 extern int g_panel_y;
 extern void gfx_draw_resource_picture(int, int, int, int), pf_video_fill_rect(int, int, int, int, int);
 void inventory_draw_open_container(int c, int st)
@@ -747,10 +747,10 @@ void inventory_draw_open_container(int c, int st)
         kind += 9;
         gfx_draw_resource_picture(0xce, g_panel_y, kind, 2);
         p = g_container_types[type].slots;
-        for (k = 0; k < g_container_types[type].n; k++) {
-            pf_video_fill_rect(k / g_container_types[type].cols * 0x22 + 0xdb, c * 80 + g_container_types[type].y0 + k % g_container_types[type].cols * 0x12, 0x20, 0x10, 0);
+        for (k = 0; k < g_container_types[type].capacity; k++) {
+            pf_video_fill_rect(k / g_container_types[type].cols * 0x22 + 0xdb, c * 80 + g_container_types[type].col0 + k % g_container_types[type].cols * 0x12, 0x20, 0x10, 0);
             if (p[k] != -1)
-                inventory_draw_item_icon(k / g_container_types[type].cols * 0x22 + 0xdb, c * 80 + g_container_types[type].y0 + k % g_container_types[type].cols * 0x12, ITEMS[p[k]].f2d, p[k]);
+                inventory_draw_item_icon(k / g_container_types[type].cols * 0x22 + 0xdb, c * 80 + g_container_types[type].col0 + k % g_container_types[type].cols * 0x12, ITEMS[p[k]].icon, p[k]);
         }
         break;
     }
@@ -910,7 +910,7 @@ extern int g_draw_page, g_pending_story_event; extern short g_held_item; extern 
 #define g_open_container ((unsigned char *)g_open_container)
 #undef g_open_container0_st
 #define g_open_container0_st ((unsigned char *)g_open_container0_st_signed)
-extern struct CURSOR g_cursor;
+extern struct cursor_state g_cursor;
 void inventory_close_container_anim(int i)
 {
     int a; /* STANDIN: dead helper declared ahead of k - a first-rough-sort entry (savings 23) between t7 and k */
@@ -921,7 +921,7 @@ void inventory_close_container_anim(int i)
         g_open_container0_st[idx] = k;
         inventory_draw_paper_doll(i);
         a = k; b = k; c = k; /* STANDIN: dead stores, one loop reference each (rough +20); deleted by AxeDeadCode */
-        inventory_show_item_cursor_rect(g_cursor.id, g_held_item_flag, 0xc4, base, 100, 0x50);
+        inventory_show_item_cursor_rect(g_cursor.held_item, g_held_item_flag, 0xc4, base, 100, 0x50);
         b = k; c = k; /* STANDIN: second loop reference of b and c (rough 40) */
         k--;
     } while (k >= 0);
@@ -1044,7 +1044,7 @@ int container_accepts_kind(unsigned a, int b)
 /* container_put_item: put item n into slot k of the container held in character c's inventory slot s */
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct CONT *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types)
 #define M000718e0_iO ((struct party_member *)&g_party)
 
 
@@ -1066,19 +1066,19 @@ int container_put_item(int c, int s, int n, int f)
         case 6: if (ITEMS[n].cls != 0xf) return 0; break;
         }
     }
-    if (g_container_types[t].kind >= 2 || n == -1 || !ITEMS[n].kind) {
+    if (g_container_types[t].kind >= 2 || n == -1 || !ITEMS[n].grip) {
         if (n != -1 && ITEMS[n].cls == 1 && n != 0x50 && !container_accepts_kind(g_container_types[t].kind, g_container_types[ITEMS[n].sub].kind)) return 0;
         if (g_container_types[t].kind == 4 && (n == 0x114 || n == 0x115 || n == 0x128)) return 0;
-        for (k = 0; k < g_container_types[t].n; k++)
+        for (k = 0; k < g_container_types[t].capacity; k++)
             if (p[k] == -1) break;
-        if (k == g_container_types[t].n) return 0;
+        if (k == g_container_types[t].capacity) return 0;
         w = item_container_weight(t);
-        w -= ITEMS[t].wt;
+        w -= ITEMS[t].weight;
         if (n != -1) {
             if (ITEMS[n].cls == 1) w += item_container_weight(ITEMS[n].sub);
-            w += ITEMS[n].wt;
+            w += ITEMS[n].weight;
         }
-        if (w > g_container_types[t].maxw * 2) return 0;
+        if (w > g_container_types[t].max_weight * 2) return 0;
         gfx_set_draw_page(g_draw_page);
         p[k] = n;
         container_set_slot_identified(t, k, f);
@@ -1161,7 +1161,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
 
-extern struct CURSOR g_cursor;
+extern struct cursor_state g_cursor;
 extern int g_panel_y;
 extern void gfx_set_draw_page(unsigned char), cursor_set_held_item(short, unsigned char), quest_flag_set(int);
 extern void pf_video_fill_rect(int, int, int, int, int);
@@ -1173,8 +1173,8 @@ void inventory_swap_hand_slot(int i, int s, int mode)
     int hf, f, y, x, r;
     it = M000718e0_iO[i].inv[s];
     f = party_slot_identified(i, s);
-    h = g_cursor.id;
-    hf = g_cursor.f;
+    h = g_cursor.held_item;
+    hf = g_cursor.held_identified;
     if (it >= 0x7e && it <= 0x86) return;
     r = party_wears_ring(i, 0x48);
     if (it == 0xa6) {
@@ -1204,7 +1204,7 @@ void inventory_swap_hand_slot(int i, int s, int mode)
             y = s / 4 * 0x22 + 0x129;
             x = g_panel_y + 5 + s % 4 * 0x12;
             pf_video_fill_rect(y, x, 0x20, 0x10, 0);
-            if (h != -1) inventory_draw_item_icon(y, x, ITEMS[h].f2d, M000718e0_iO[i].inv[s]);
+            if (h != -1) inventory_draw_item_icon(y, x, ITEMS[h].icon, M000718e0_iO[i].inv[s]);
         } else inventory_draw_paper_doll(i);
         inventory_draw_ac_badge(i);
         inventory_describe_item(it, f);
@@ -1231,7 +1231,7 @@ extern int g_pending_story_event, g_draw_page;
 #include "records.h"
 extern void gfx_set_draw_page(unsigned char);
 extern int g_member_sheet_mode[], g_panel_y;
-extern struct CURSOR g_cursor;
+extern struct cursor_state g_cursor;
 void inventory_toggle_sheet(int i, int mode)
 {
     int k, v;
@@ -1248,9 +1248,9 @@ void inventory_toggle_sheet(int i, int mode)
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(i);
     }
-    inventory_describe_item(g_cursor.id, g_cursor.f);
-    if (mode & 2) inventory_show_item_cursor(g_cursor.id, g_cursor.f);
-    else inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0, g_panel_y, 400, 0x50);
+    inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+    if (mode & 2) inventory_show_item_cursor(g_cursor.held_item, g_cursor.held_identified);
+    else inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
 }
 
 /* ---- from build/var/mod/parts/p21c20.c */
@@ -1262,10 +1262,10 @@ extern void inventory_draw_paper_doll(int m); /* module prototype */
 /* inventory_click_container: click at (x, y) in character i's open container window: exchange the item in hand with the slot */
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct CONT *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types)
 
-extern struct OPENC g_open_container[];
-extern struct CURSOR g_cursor;
+extern struct open_container g_open_container[];
+extern struct cursor_state g_cursor;
 extern int g_member_sheet_mode[];
 extern void gfx_set_draw_page(unsigned char);
 
@@ -1281,9 +1281,9 @@ int inventory_click_container(int i, int x, int y, int mode)
     if ((mode & 2) || g_member_sheet_mode[i]) return 0;
     t = g_open_container[i].type;
     p = g_container_types[t].slots;
-    if (y >= g_container_types[t].y0 && y <= g_container_types[t].y0 + g_container_types[t].cols * 0x12) {
-        hf = g_cursor.f;
-        h = g_cursor.id;
+    if (y >= g_container_types[t].col0 && y <= g_container_types[t].col0 + g_container_types[t].cols * 0x12) {
+        hf = g_cursor.held_identified;
+        h = g_cursor.held_item;
         if (h != -1) {
             switch (g_container_types[t].kind) {
             case 3: if (ITEMS[h].cls != 0xd) return 1; break;
@@ -1292,29 +1292,29 @@ int inventory_click_container(int i, int x, int y, int mode)
             case 6: if (ITEMS[h].cls != 0xf) return 1; break;
             }
         }
-        if (g_container_types[t].kind >= 2 || h == -1 || ITEMS[h].kind < 2) {
+        if (g_container_types[t].kind >= 2 || h == -1 || ITEMS[h].grip < 2) {
             if (h == -1 || ITEMS[h].cls != 1 || g_container_types[ITEMS[h].sub].kind != g_container_types[t].kind) {
                 s = (x - 0xdb) / 0x22;
                 s *= g_container_types[t].cols; /* STANDIN: ahead of the row division, the cols load conflicts with the idiv registers so the 0x12 divisor and y take ECX as in the original */
-                row = (y - g_container_types[t].y0) / 0x12;
+                row = (y - g_container_types[t].col0) / 0x12;
                 if (row >= g_container_types[t].cols) return 1; /* STANDIN: an extra def of the return-value temp t9 (savings 16 -> 18, sorted ahead of the t*10 product t21), so EAX is given first and the product takes EAX */
                 {
                     s += row;
-                    if (s < g_container_types[t].n) {
+                    if (s < g_container_types[t].capacity) {
                         o = p[s];
                         of = container_slot_identified(t, s);
                         if (h != -1 || o != -1) {
                             w = item_container_weight(t);
-                            w -= ITEMS[g_open_container[i].item].wt;
+                            w -= ITEMS[g_open_container[i].item].weight;
                             if (o != -1) {
                                 if (ITEMS[o].cls == 1) w -= item_container_weight(ITEMS[o].sub);
-                                w -= ITEMS[o].wt;
+                                w -= ITEMS[o].weight;
                             }
                             if (h != -1) {
                                 if (ITEMS[h].cls == 1) w += item_container_weight(ITEMS[h].sub);
-                                w += ITEMS[h].wt;
+                                w += ITEMS[h].weight;
                             }
-                            if (w <= g_container_types[t].maxw * 2) {
+                            if (w <= g_container_types[t].max_weight * 2) {
                                 gfx_set_draw_page(g_draw_page);
                                 p[s] = h;
                                 container_set_slot_identified(t, s, hf);
@@ -1554,7 +1554,7 @@ void party_swap_members(int a)
             if (g_missile0_state[k].owner == (unsigned short)a) g_missile0_state[k].owner = b;
             else if (g_missile0_state[k].owner == (unsigned short)b) g_missile0_state[k].owner = a;
         }
-        for (k = 0; k < B00075618_b1.n4; k++) {
+        for (k = 0; k < B00075618_b1.n_floor_items; k++) {
             if (g_floor_item0_state[k].owner == (unsigned short)a) g_floor_item0_state[k].owner = b;
             else if (g_floor_item0_state[k].owner == (unsigned short)b) g_floor_item0_state[k].owner = a;
         }
@@ -1583,11 +1583,11 @@ extern void text_draw_centred(int, int, int, char *, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
-extern struct CURSOR g_cursor;
+extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
- extern struct CURSOR g_cursor;
+ extern struct cursor_state g_cursor;
 void inventory_show_effects(int i)
 {
     int k, m, y, n;
@@ -1607,14 +1607,14 @@ void inventory_show_effects(int i)
                 y += 0x12;
             }
         }
-        inventory_describe_item(g_cursor.id, g_cursor.f);
-        inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0x73, i * 0x50, 0x11d, 0x50);
+        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0x73, i * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(i);
-        inventory_describe_item(g_cursor.id, g_cursor.f);
-        inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0, g_panel_y, 400, 0x50);
+        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
         while (mouse_poll_buttons()) ;
         ui_click_flush();
     }
@@ -1640,7 +1640,7 @@ extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
-extern struct CURSOR g_cursor; /* struct CURSOR from records.h as in the module's other files */
+extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
 extern char g_text_buf[];
 void inventory_show_load(int i)
 {
@@ -1661,14 +1661,14 @@ void inventory_show_load(int i)
     text_draw_right(0x96, g_panel_y + 0x45, str_int_to_dec(wt), 1);
     res_string_get(g_text_buf, 0x268 + band);
     text_draw_centred(0xa4, g_panel_y + 6, 0x3c, g_text_buf, 1);
-    inventory_describe_item(g_cursor.id, g_cursor.f);
-    inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0x73, i * 0x50, 0x11d, 0x50);
+    inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+    inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0x73, i * 0x50, 0x11d, 0x50);
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;
     gfx_set_draw_page(g_draw_page);
     inventory_redraw_member(i);
-    inventory_describe_item(g_cursor.id, g_cursor.f);
-    inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0, g_panel_y, 400, 0x50);
+    inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+    inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
     while (mouse_poll_buttons()) ;
     ui_click_flush();
 }
@@ -1689,11 +1689,11 @@ extern void text_draw_centred(int, int, int, char *, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
-extern struct CURSOR g_cursor;
+extern struct cursor_state g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
- extern struct CURSOR g_cursor;
+ extern struct cursor_state g_cursor;
 void inventory_show_ailments(int i)
 {
     int k, m, y;
@@ -1712,14 +1712,14 @@ void inventory_show_ailments(int i)
                 y += 0x12;
             }
         }
-        inventory_describe_item(g_cursor.id, g_cursor.f);
-        inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0x73, i * 0x50, 0x11d, 0x50);
+        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0x73, i * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         gfx_set_draw_page(g_draw_page);
         inventory_redraw_member(i);
-        inventory_describe_item(g_cursor.id, g_cursor.f);
-        inventory_show_item_cursor_rect(g_cursor.id, g_cursor.f, 0, g_panel_y, 400, 0x50);
+        inventory_describe_item(g_cursor.held_item, g_cursor.held_identified);
+        inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
         while (mouse_poll_buttons()) ;
         ui_click_flush();
     }
@@ -1893,7 +1893,7 @@ int g_member_sheet_mode[1] = { 0 };
 int g_member_sheet_mode_1 = 0;   /* type from another module's declaration */
 int g_member_sheet_mode_2 = 0;   /* type from another module's declaration */
 int g_member_sheet_mode_3 = 0;   /* type from another module's declaration */
-struct OPENC g_open_container[4] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
+struct open_container g_open_container[4] = { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
 signed char g_dex_adj_and_slot_store[896] = {
     5, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -2,
     -3, -4, -4, 0, 0x47, 0, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,

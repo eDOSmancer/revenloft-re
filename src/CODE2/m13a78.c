@@ -209,7 +209,7 @@ int rest_area_enclosed(void)
         for (;;) {
             x.v += dx;
             y.v += dy;
-            c = y.s.i * B00075618_b1.w + x.s.i;
+            c = y.s.i * B00075618_b1.width + x.s.i;
             if (MAPC[c].wall) {
                 if (!MAPC[c].door) break;
                 if (level_door_open_state(c) == 0x8000) break;
@@ -252,7 +252,7 @@ int rest_blocked(void)
         g_rest_enclosed = 1;
         return 0;
     }
-    for (k = 0; k < B00075618_b1.nent; k++) {
+    for (k = 0; k < B00075618_b1.n_monsters; k++) {
         if (ENT_FL(k) & 2) continue;
         if (!mon_type_is_hostile(ENT_ID(k))) continue;
         if (*(int *)((char *)&g_level_map + ENT_CELL(k) * 2) & 0x40) return 1;
@@ -281,8 +281,8 @@ int rest_wandering_monster(void)
     int k, i, type, found, oy, ox;
 
     for (k = 0; k < 3; k++) {
-        type = B00075618_b1.aa[k];
-        for (i = 0; i < B00075618_b1.nent; i++) {
+        type = B00075618_b1.unk_292[k];
+        for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (g_monsters[i].dead) continue;
             if (MAPC[g_monsters[i].cell].seen) continue;
             if (g_monsters[i].type != type) continue;
@@ -533,7 +533,7 @@ void rest_party(void)
         }
         if (t >= 0x1e0) done = 1;
         party_expire_effects();
-        if (B00075618_b1.solo != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
+        if (B00075618_b1.sky_set != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
             clock_set(g_game_clock);
             return;
         }
@@ -1248,7 +1248,7 @@ void options_drag_distancing(void)
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
-    v = B00075618_b1.b2;
+    v = B00075618_b1.fog_range;
     v = 0x80 - ((0x80 - v) * g_opt_distancing + 0x40) / 128;
     g_view_fog_limit = v;
 }
@@ -1294,7 +1294,7 @@ void options_screen(void)
             if (x < 0xa8) {
                 g_opt_music ^= 1;
                 snd_music_set_enabled(g_opt_music);
-                if (g_opt_music) snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
+                if (g_opt_music) snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
             }
             break;
         case 8: options_drag_palette(); break;

@@ -21,7 +21,7 @@ int move_hits_monster(unsigned y, unsigned x, int skip)
 {
     {
         int i; int r; unsigned y0; unsigned y1; unsigned x0; unsigned x1;
-        for (i = 0; i < B00075618_b1.nent; i++) {
+        for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
             if (g_monsters[i].dead) continue;
             y1 = g_monsters[i].b;
@@ -49,7 +49,7 @@ int move_point_in_hostile(unsigned y, unsigned x, int skip)
 {
     {
         int i; int r; unsigned y0; unsigned y1; unsigned x0; unsigned x1;
-        for (i = 0; i < B00075618_b1.nent; i++) {
+        for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
             if (!mon_type_is_hostile(M00064d80_ay[i].type)) continue;
             if (M00064d80_ay[i].dead) continue;
@@ -98,7 +98,7 @@ int move_cell_has_exit_gate(int y, int x)
 {
     {
         int i;
-        for (i = 0; i < B00075618_b1.ndoor; i++) {
+        for (i = 0; i < B00075618_b1.n_fixtures; i++) {
             if (g_fixtures[i].type == 0xad) {
                 if (g_fixtures[i].y == y && g_fixtures[i].x == x) return 1;
             }
@@ -185,7 +185,7 @@ extern void view_set_facing(int), level_enter(int);
 int move_fixture_blocks(unsigned y, unsigned x, int who)
 {
     int i; unsigned a, b, c, d; unsigned char *t;
-    for (i = 0; i < B00075618_b1.ndoor; i++) {
+    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         b = M00072238_dL[i].b;
         a = b;
         d = M00072238_dL[i].a;
@@ -305,7 +305,7 @@ int story_mirror_touch(int k)
 {
     int sy, sx, i;
     if (quest_flag_test(0x3e)) {
-        if (B00075618_b1.t0[k] >= 0x242 && B00075618_b1.t0[k] <= 0x247) {
+        if (B00075618_b1.wall_tex0[k] >= 0x242 && B00075618_b1.wall_tex0[k] <= 0x247) {
             if (g_level == 8 || g_level == 0x12 || g_level == 0x17 || g_level == 0x18 || g_level == 0x19 || g_level == 0x1a || g_level == 0x1f) {
                 story_mirror_flight();
                 return 1;
@@ -321,7 +321,7 @@ int story_mirror_touch(int k)
             }
         }
     } else {
-        if (B00075618_b1.t0[k] >= 0x242 && B00075618_b1.t0[k] <= 0x247) {
+        if (B00075618_b1.wall_tex0[k] >= 0x242 && B00075618_b1.wall_tex0[k] <= 0x247) {
             sy = M000755d0_ao;
             sx = M000755d4_ak;
             M000755d0_ao = g_party_prev_col;
@@ -428,7 +428,7 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
     view_set_facing(g_party_facing);
     old = g_level;
     level_enter(lev);
-    for (i = 0; i < B00075618_b1.nent; i++) {
+    for (i = 0; i < B00075618_b1.n_monsters; i++) {
         if (M00064d80_ay[i].dead) continue;
         b = M00064d80_ay[i].b;
         a = b;
@@ -441,7 +441,7 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
         d += r * 2;
         if ((g_party_x >= a && g_party_x <= b) && (g_party_y >= c && g_party_y <= d)) {
             for (y = 0; y < 3; y++) {
-                if (M00064d80_ay[i].type == B00075618_b1.aa[y]) {
+                if (M00064d80_ay[i].type == B00075618_b1.unk_292[y]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }
@@ -489,9 +489,9 @@ short move_can_stand_at(int x, int y, int who)
     for (i = y0; i <= y1; i++) {
         for (j = x0; j <= x1; j++) {
             if (g_party_teleported) continue;
-            cell = B00075618_b1.w * j + i;
-            if (j < 0 || j >= B00075618_b1.h) continue;
-            if (i < 0 || i >= B00075618_b1.w) continue;
+            cell = B00075618_b1.width * j + i;
+            if (j < 0 || j >= B00075618_b1.height) continue;
+            if (i < 0 || i >= B00075618_b1.width) continue;
             if (last != cell) {
                 last = cell;
                 p = level_find_cell_object(i, j);
@@ -661,7 +661,7 @@ void party_move(int dx, int dy)
         }
     }
     if (((short *)&M000755d4_ak)[1] != g_party_last_row || ((short *)&M000755d0_ao)[1] != g_party_last_col) {
-        cell = B00075618_b1.w * g_party_last_row + g_party_last_col;
+        cell = B00075618_b1.width * g_party_last_row + g_party_last_col;
         party_spot_secret_door(cell);
         if (M000698e0_b7[cell].mark) {
             M000698e0_b7[cell].lo = g_party_cell_saved;
@@ -684,7 +684,7 @@ void party_move(int dx, int dy)
         }
         g_party_last_col = ((short *)&M000755d0_ao)[1];
         g_party_last_row = ((short *)&M000755d4_ak)[1];
-        cell = B00075618_b1.w * g_party_last_row + g_party_last_col;
+        cell = B00075618_b1.width * g_party_last_row + g_party_last_col;
         if (M000698e0_b7[cell].mark) {
             snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
             g_party_cell_saved = M000698e0_b7[cell].lo;

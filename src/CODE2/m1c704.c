@@ -157,15 +157,15 @@ void party_drop_pack_inline(int who)
     int k; short c;
     for (k = 0; k < 21; k++) {
         if (M000718e0_iO[who].inv[k] == -1) continue;
-        memmove(g_floor_item1, &g_floor_items, B00075618_b1.n4 * 0x16);
-        c = (short)(g_party_row * B00075618_b1.w);
+        memmove(g_floor_item1, &g_floor_items, B00075618_b1.n_floor_items * 0x16);
+        c = (short)(g_party_row * B00075618_b1.width);
         g_floor_item0_type = M000718e0_iO[who].inv[k];
         g_floor_items = g_party_y;
         g_floor_item0_state.d3 = 0;
         g_floor_item0_state.mid = 0;
         g_floor_item0_col_frac = g_party_x;
         g_floor_item0_cell = c + g_party_col;
-        if (B00075618_b1.n4 < 100) B00075618_b1.n4++;
+        if (B00075618_b1.n_floor_items < 100) B00075618_b1.n_floor_items++;
     }
 }
 
@@ -546,7 +546,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     case 4: case 6: who = ((unsigned)rand() * 2 >> 15) + 1; break;
     }
     first = who;
-    if (B00075618_b1.solo != 0xff) {
+    if (B00075618_b1.sky_set != 0xff) {
         while (combat_member_untargetable(who, def)) {
             who = (who + 3) % 4;
             if (who == first) {
@@ -816,7 +816,7 @@ void level_open_wall_by_monster(struct O *m)
     case 6: c++; break;
     case 7: r++; c++; break;
     }
-    *(unsigned char *)&g_level_map[B00075618_b1.w * r + c] &= 0xc0;
+    *(unsigned char *)&g_level_map[B00075618_b1.width * r + c] &= 0xc0;
 }
 
 /* ---- from src/CODE2/f1e0bc.c */
@@ -829,7 +829,7 @@ void level_open_wall_by_monster(struct O *m)
 int mon_type18_has_company(void)
 {
     int i = 0, n = 0;
-    for (; i < B00075618_b1.nent; i++)
+    for (; i < B00075618_b1.n_monsters; i++)
         if (!(MO_FLAGS(i) & 2) && MO_TYPE(i) == 0x18) n++;
     return n != 1;
 }
@@ -858,16 +858,16 @@ int mon_respawn_random_cell(int i)
 
     rng_seed_from_ticks(pf_ticks());
     for (tries = 0; tries < 3; tries++) {
-        x = ((unsigned)(rand() * (B00075618_b1.w - 2)) >> 15) + 1;
-        y = ((unsigned)(rand() * (B00075618_b1.h - 2)) >> 15) + 1;
-        c = x + B00075618_b1.w * y;
+        x = ((unsigned)(rand() * (B00075618_b1.width - 2)) >> 15) + 1;
+        y = ((unsigned)(rand() * (B00075618_b1.height - 2)) >> 15) + 1;
+        c = x + B00075618_b1.width * y;
         if (MAPC[c].seen) continue;
         if (MAPC[c].wall) continue;
         if (abs(x - ((short *)&g_party_x)[1]) < 15) continue;
         if (abs(y - ((short *)&g_party_y)[1]) < 15) continue;
-        for (k = 0; k < B00075618_b1.nent; k++)
+        for (k = 0; k < B00075618_b1.n_monsters; k++)
             if (!g_monsters[k].ai.dead && g_monsters[k].cell == c) break;
-        if (k >= B00075618_b1.nent) break;
+        if (k >= B00075618_b1.n_monsters) break;
     }
     if (tries != 3) {
         g_monsters[i].x.s.i = x;
@@ -951,13 +951,13 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
         script_run_trigger(0x21);
         snd_music_fade_out(0x9c4);
         snd_music_wait_fade();
-        snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
+        snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
     }
     p = g_monster_types; p += m->type * 0x45;
     if (*(short *)(p + 0x43)) snd_sfx_queue(*(unsigned short *)(p + 0x43) + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
-        if (m->type == B00075618_b1.aa[k] && mon_respawn_random_cell(ctx)) break;
+        if (m->type == B00075618_b1.unk_292[k] && mon_respawn_random_cell(ctx)) break;
     if (k == 3) m->done = 1;
     party_award_xp(*(unsigned short *)(def + 0x23));
     return;
@@ -1021,7 +1021,7 @@ int party_attack(int who, int hand, unsigned wpn, int tgt)
     else t = tgt;
     party_break_invisibility(who);
     { int cq; cq = t; t = cq; } /* STANDIN: copy out and back, +savings on t */
-    if (B00075618_b1.solo == 0xff && t != -1 && (who & 2) && (wpn == -1 || ((struct IT *)g_item_types)[wpn].kind != 2)) t = -1;
+    if (B00075618_b1.sky_set == 0xff && t != -1 && (who & 2) && (wpn == -1 || ((struct IT *)g_item_types)[wpn].kind != 2)) t = -1;
     r = 0;
     if (t != -1) {
         e = &M00064d80_ay[t];

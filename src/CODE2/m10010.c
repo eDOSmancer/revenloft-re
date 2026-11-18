@@ -18,7 +18,7 @@ extern unsigned char g_fixtures[];
 void script_open_door_fixture(int x, int y)
 {
     int i;
-    for (i = 0; i < B00075618_b1.ndoor; i++) {
+    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         if (DR_KIND(i) == 0x54 && DR_X(i) == x && DR_Y(i) == y) {
             DR_ST(i) &= 0xfe3f;
             DR_ST(i) |= 0x40;
@@ -44,7 +44,7 @@ void story_strahd_returns(void)
     int i;
     dialogue_start_encounter(0x1c);
     quest_flag_set(0x3a);
-    for (i = 0; i < B00075618_b1.nent; i++)
+    for (i = 0; i < B00075618_b1.n_monsters; i++)
         if (g_monster_flags[i].type == 8) g_monster_flags[i].flags &= ~2;
     view_render_frame();
 }
@@ -111,7 +111,7 @@ int story_irmgarde_breaks_wall(void)
         k = party_find_npc("IRMGARDE");
         if (k == -1) { g_pending_story_event = 0x4a; return 0; }
         if ((*(unsigned short *)(CHAR_REC(k) + 0x10) & 0x5000) == 0) {
-            r = B00075618_b1.w * 0x12;
+            r = B00075618_b1.width * 0x12;
             ((unsigned short *)&g_map_cell_54)[r] &= 0xffc0;
             quest_flag_set(0x46);
             g_pending_story_event = 0x33;
@@ -183,7 +183,7 @@ void script_run_trigger(int n)
             else o->f0 ^= 1;
             break;
         case 4:
-            t = p[2] * B00075618_b1.w + p[3]; /* product first: sum in edx, stored, then copied to eax (original order) */
+            t = p[2] * B00075618_b1.width + p[3]; /* product first: sum in edx, stored, then copied to eax (original order) */
             g_level_map[t].deco = p[4];
             break;
         case 3:

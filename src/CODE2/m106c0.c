@@ -51,7 +51,7 @@ int automap_find_fixture_at(int x, int y, int i)
 {
     int k;
     if (g_automap_live) {
-        for (k = i; k < B00075618_b1.ndoor; k++)
+        for (k = i; k < B00075618_b1.n_fixtures; k++)
             if (DR_X(k) == x && DR_Y(k) == y) return k;
         return -1;
     } else {
@@ -79,7 +79,7 @@ int automap_find_floor_item_at(int x, int y, int i)
 {
     int k;
     if (g_automap_live) {
-        for (k = i; k < B00075618_b1.n4; k++)
+        for (k = i; k < B00075618_b1.n_floor_items; k++)
             if (OBJ_X(k) == x && OBJ_Y(k) == y) return k;
     }
     return -1;
@@ -99,7 +99,7 @@ int automap_find_floor_item_at(int x, int y, int i)
 int automap_find_secret_door_at(int x, int y, int i)
 {
     int k;
-    for (k = i; k < B00075618_b1.ndoor; k++)
+    for (k = i; k < B00075618_b1.n_fixtures; k++)
         if (DR_KIND(k) == 0x54 && DR_X(k) == x && DR_Y(k) == y) return k;
     return -1;
 }
@@ -138,7 +138,7 @@ int automap_find_monster_at(int x, int y, int i)
 {
     int ok = 0;
     { extern int g_view_param_a; int d; d = g_view_param_a; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    for (; i < B00075618_b1.nent; i++) {
+    for (; i < B00075618_b1.n_monsters; i++) {
         ok = 0;
         if (!(ENT_FL(i) & 2)) {
             if (mon_type_is_hostile(ENT_ID(i)) && ENT_X(i) == x && ENT_Y(i) == y) {
@@ -174,7 +174,7 @@ extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
 int automap_find_ally_at(int x, int y, int i)
 {
     int k;
-    for (k = i; k < B00075618_b1.nent; k++) {
+    for (k = i; k < B00075618_b1.n_monsters; k++) {
         if (!(ENT_FL(k) & 2)) {
             if (mon_type_is_talk_target(ENT_ID(k)) || mon_type_is_bystander(ENT_ID(k))) {
                 if (ENT_X(k) == x && ENT_Y(k) == y) return k;
@@ -258,8 +258,8 @@ void automap_draw_cell(int x, int y, int sx, int sy)
     if (t == 0xff) return;
     if (t < 0x20) t = automap_pick_wall_tile(i, x, y);
     w = M000698e0_b7[i] & 0x3f;
-    g_sprite_colour_a = B00075618_b1.u[w * 2];
-    g_sprite_colour_b = (B00075618_b1.u + 1)[w * 2];
+    g_sprite_colour_a = B00075618_b1.unk_20a[w * 2];
+    g_sprite_colour_b = (B00075618_b1.unk_20a + 1)[w * 2];
     gfx_draw_res(t, sx, sy, g_res_base_hud + 0x34, 0);
     g_sprite_colour_a = 0xb1;
     g_sprite_colour_b = 0xb5;
@@ -476,17 +476,17 @@ void automap_build_cells(void)
 {
     int x, y, i, v;
     struct T *t;
-    W = B00075618_b1.w;
-    H = B00075618_b1.h;
+    W = B00075618_b1.width;
+    H = B00075618_b1.height;
     for (x = 0; x < W; x++)
         for (y = 0; y < H; y++) {
             i = W * y + x;
             v = 0xff;
             t = &M000698e0_b7[i];
             if (y == g_party_row && x == g_party_col) {
-                if (B00075618_b1.solo == 0xff) v = 0x2f; else v = 0x2e;
+                if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
             } else if (t->seen) {
-                if (t->wall && B00075618_b1.t0[t->wall] != 0x93) {
+                if (t->wall && B00075618_b1.wall_tex0[t->wall] != 0x93) {
                     if (t->mark) v = 5;
                     else if (t->door) {
                         if (!level_find_cell_object(x, y)) v = 3;
@@ -494,11 +494,11 @@ void automap_build_cells(void)
                         else v = 2;
                     } else v = 1;
                 } else {
-                    if (B00075618_b1.solo == 0xff) v = 0x2f; else v = 0x2e;
+                    if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
                 }
             } else if (t->wall) {
-                if (B00075618_b1.t0[t->wall] == 0x93) {
-                    if (B00075618_b1.solo == 0xff) v = 0x2f; else v = 0x2e;
+                if (B00075618_b1.wall_tex0[t->wall] == 0x93) {
+                    if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
                 } else {
                     if (x > 0) {
                         if (y > 0 && OPEN(i - 1 - W)) v = 1;
@@ -544,7 +544,7 @@ void automap_draw_screen_frame(void)
     for (y = 0xf0; y < 0x140; y += 8)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
     for (k = 0, x = 0x1a, n = 0xe2; k < 0xd; k++, n++) {
-        if (k == 9 && B00075618_b1.solo != 0xff) continue;
+        if (k == 9 && B00075618_b1.sky_set != 0xff) continue;
         res_string_get(g_automap_text_buf, n);
         gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, g_res_base_hud + 0x34, 0);
         text_draw_at(x, 0xff, g_automap_text_buf, 1);
@@ -1023,7 +1023,7 @@ void automap_print(FILE *fp, FILE *out, int tofile)
             sys_beep();
             return;
         }
-        if (B00075618_b1.h > 0x50) fputc(0xf, fp);
+        if (B00075618_b1.height > 0x50) fputc(0xf, fp);
     }
     ch[0] = 'A';
     ch[1] = ' ';
@@ -1123,7 +1123,7 @@ extern char *automap_notes_tail(void); /* module prototype */
    result in w's register, and with the operands swapped the loads come in the other order. Q1 no; Q2 no; Q3 the
    register of a commutative product (without -oa the original form matches); Q4 -. Tried: operands swapped,
    struct WH for the two shorts (recipe 27). Round 27: matches in the module with the saved map 0x56050/0x56054 as one
-   record (world.h struct SAVM): two zero-savings -oa nodes fewer flip the tie of the two loads (instrument, tiemodel). */
+   record (world.h struct automap_notes): two zero-savings -oa nodes fewer flip the tie of the two loads (instrument, tiemodel). */
 #include "world.h"
 #define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
@@ -1132,10 +1132,10 @@ extern int g_level; extern char g_automap_notes[], g_level_work_path[]; extern u
 int automap_load_level(int lev)
 {
     int fd, n, q, c;
-    if (g_automap_saved_notes.p == 0) {
-        g_automap_saved_notes.n = automap_notes_tail() - g_automap_notes;
-        g_automap_saved_notes.p = mem_alloc(g_automap_saved_notes.n);
-        memmove(g_automap_saved_notes.p, g_automap_notes, g_automap_saved_notes.n);
+    if (g_automap_saved_notes.data == 0) {
+        g_automap_saved_notes.size = automap_notes_tail() - g_automap_notes;
+        g_automap_saved_notes.data = mem_alloc(g_automap_saved_notes.size);
+        memmove(g_automap_saved_notes.data, g_automap_notes, g_automap_saved_notes.size);
     }
     memset(g_automap_cells, 0xff, 0x4000);
     memset(g_automap_notes, 0, 0x800);
@@ -1143,10 +1143,10 @@ int automap_load_level(int lev)
     if (lev == g_level) {
         automap_build_cells();
         memset(g_automap_notes, 0, 0x800);
-        memmove(g_automap_notes, g_automap_saved_notes.p, g_automap_saved_notes.n);
-        g_automap_saved_notes.n = 0;
-        mem_free(g_automap_saved_notes.p);
-        g_automap_saved_notes.p = 0;
+        memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
+        g_automap_saved_notes.size = 0;
+        mem_free(g_automap_saved_notes.data);
+        g_automap_saved_notes.data = 0;
     } else {
         q = lev / 100;
         c = q + '0';
@@ -1380,8 +1380,8 @@ void automap_screen(int unused)
     g_automap_origin_row = g_party_row - 0x18;
     if (g_automap_origin_col < -0x28) g_automap_origin_col = -0x28;
     if (g_automap_origin_row < -0x28) g_automap_origin_row = -0x28;
-    g_automap_width = B00075618_b1.w;
-    g_automap_height = B00075618_b1.h;
+    g_automap_width = B00075618_b1.width;
+    g_automap_height = B00075618_b1.height;
     g_automap_level = g_level;
     g_automap_live = 1;
     memset(g_automap_cells, 0xff, g_automap_width * g_automap_height);
@@ -1398,12 +1398,12 @@ void automap_screen(int unused)
         if (g_mouse_buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
-    if (g_automap_saved_notes.p) {
+    if (g_automap_saved_notes.data) {
         memset(g_automap_notes, 0, 0x800);
-        memmove(g_automap_notes, g_automap_saved_notes.p, g_automap_saved_notes.n);
-        mem_free(g_automap_saved_notes.p);
-        g_automap_saved_notes.p = 0;
-        g_automap_saved_notes.n = 0;
+        memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
+        mem_free(g_automap_saved_notes.data);
+        g_automap_saved_notes.data = 0;
+        g_automap_saved_notes.size = 0;
     }
     if (g_automap_saved_fixtures) {
         mem_free(g_automap_saved_fixtures);
@@ -1443,6 +1443,6 @@ unsigned char g_automap_print_glyphs[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc,
 char *g_automap_saved_fixtures = 0;
 short g_automap_saved_fixture_count = 0;
 unsigned char g_automap_pad_4e[2] = { 0x1a, 1 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-struct SAVM g_automap_saved_notes = { 0 };
+struct automap_notes g_automap_saved_notes = { 0 };
 unsigned char g_automap_title[52] = { 0 };
 /* ---- end of module data _DATA */

@@ -8,10 +8,10 @@ unsigned short g_level_map[128 * 128];   /* the map: one cell word per square */
 char g_sintab_table_dl[640];
 char g_sintab_table_hm[640];
 char *g_tile_data_ptr[256];
-struct OBJR g_floor_items[300];
-struct COL g_view_columns[256];
+struct placed_object g_floor_items[300];
+struct view_column g_view_columns[256];
 int g_view_scale_table[256];
-struct MONR g_monsters[100];
+struct monster g_monsters[100];
 char g_msg_text[2048];
 /* BSS end */
 #define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
@@ -871,7 +871,7 @@ void clock_advance_time(void)
 unsigned char *level_find_cell_object(int x, int y)
 {
     unsigned char *e, *q;
-    if (x >= B00075618_b1.w || y >= B00075618_b1.h) return 0;
+    if (x >= B00075618_b1.width || y >= B00075618_b1.height) return 0;
     e = g_level_col_wall_objects[x];
     if (e) {
         while (1) {
@@ -893,11 +893,11 @@ unsigned char *level_find_cell_object(int x, int y)
  extern unsigned char *g_level_col_doors[];
 unsigned short level_door_open_state(int pos)
 {
-    int w = B00075618_b1.w;
+    int w = B00075618_b1.width;
     int y = pos / w, x = pos % w;
     unsigned char *p, *q;
     if (x >= w) return 0;
-    if (y >= B00075618_b1.h) return 0;
+    if (y >= B00075618_b1.height) return 0;
     q = g_level_col_doors[x];
     if (q) {
         p = q;
@@ -915,10 +915,10 @@ unsigned short level_door_open_state(int pos)
  extern unsigned char *g_level_col_wall_objects[];
 unsigned short level_cell_object_facing(int pos)
 {
-    int w = B00075618_b1.w;
+    int w = B00075618_b1.width;
     int y = pos / w, x = pos % w;
     unsigned char *p;
-    if (x < w && y < B00075618_b1.h && (p = g_level_col_wall_objects[x]) != 0) {
+    if (x < w && y < B00075618_b1.height && (p = g_level_col_wall_objects[x]) != 0) {
         while (1) {
             if (!(p[0] || (*(int *)(p + 1) & 0x10))) break;
             if (p[4] == y) return p[1] & 3;
@@ -1008,38 +1008,38 @@ void level_animate_wall_textures(void)
     for (i = 0; i < 63; i++) {
         done0 = done2 = 0;
         for (j = 0; j < 10; j++) {
-            if (B00075618_b1.t0[i] == g_wall_tex_swap[j].from && !done0) {
-                B00075618_b1.t0[i] = g_wall_tex_swap[j].to;
+            if (B00075618_b1.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
+                B00075618_b1.wall_tex0[i] = g_wall_tex_swap[j].to;
                 done0 = 1;
             }
-            if (B00075618_b1.t2[i] == g_wall_tex_swap[j].from && !done2) {
-                B00075618_b1.t2[i] = g_wall_tex_swap[j].to;
+            if (B00075618_b1.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
+                B00075618_b1.wall_tex2[i] = g_wall_tex_swap[j].to;
                 done2 = 1;
             }
         }
-        if (B00075618_b1.t0[i] >= 0x242 && B00075618_b1.t0[i] <= 0x244) {
-            t = B00075618_b1.t0[i] + 1;
+        if (B00075618_b1.wall_tex0[i] >= 0x242 && B00075618_b1.wall_tex0[i] <= 0x244) {
+            t = B00075618_b1.wall_tex0[i] + 1;
             if (t > 0x244) t = 0x242;
-            B00075618_b1.t0[i] = t;
-            B00075618_b1.t1[i] = t + 6;
+            B00075618_b1.wall_tex0[i] = t;
+            B00075618_b1.wall_tex1[i] = t + 6;
         }
-        if (B00075618_b1.t2[i] >= 0x242 && B00075618_b1.t2[i] <= 0x244) {
-            t = B00075618_b1.t2[i] + 1;
+        if (B00075618_b1.wall_tex2[i] >= 0x242 && B00075618_b1.wall_tex2[i] <= 0x244) {
+            t = B00075618_b1.wall_tex2[i] + 1;
             if (t > 0x244) t = 0x242;
-            B00075618_b1.t2[i] = t;
-            B00075618_b1.t3[i] = t + 6;
+            B00075618_b1.wall_tex2[i] = t;
+            B00075618_b1.wall_tex3[i] = t + 6;
         }
-        if (B00075618_b1.t0[i] >= 0x245 && B00075618_b1.t0[i] <= 0x247) {
-            t = B00075618_b1.t0[i] + 1;
+        if (B00075618_b1.wall_tex0[i] >= 0x245 && B00075618_b1.wall_tex0[i] <= 0x247) {
+            t = B00075618_b1.wall_tex0[i] + 1;
             if (t > 0x247) t = 0x245;
-            B00075618_b1.t0[i] = t;
-            B00075618_b1.t1[i] = t + 6;
+            B00075618_b1.wall_tex0[i] = t;
+            B00075618_b1.wall_tex1[i] = t + 6;
         }
-        if (B00075618_b1.t2[i] >= 0x245 && B00075618_b1.t2[i] <= 0x247) {
-            t = B00075618_b1.t2[i] + 1;
+        if (B00075618_b1.wall_tex2[i] >= 0x245 && B00075618_b1.wall_tex2[i] <= 0x247) {
+            t = B00075618_b1.wall_tex2[i] + 1;
             if (t > 0x247) t = 0x245;
-            B00075618_b1.t2[i] = t;
-            B00075618_b1.t3[i] = t + 6;
+            B00075618_b1.wall_tex2[i] = t;
+            B00075618_b1.wall_tex3[i] = t + 6;
         }
     }
 }
@@ -1133,33 +1133,33 @@ void view_render_frame(void)
         g_plane_row_count = 0x80;
         b = 0;
     }
-    c = B00075618_b1.solo;
+    c = B00075618_b1.sky_set;
     if (c != 0xff) {
-        if (B00075618_b1.b0 == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
+        if (B00075618_b1.ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
         else if (g_opt_sky) view_draw_sky(c);
-        else view_fill_ceiling(B00075618_b1.b0);
+        else view_fill_ceiling(B00075618_b1.ceiling_tex);
     } else if (g_opt_ceiling) {
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.s5 + g_res_base_textures, 4);
+            g_view_side_image = res_get(B00075618_b1.scenery_right + g_res_base_textures, 4);
             g_plane_direction = 1;
             g_plane_row_step = 0x50;
             g_plane_start_offset = 0x148;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_ceiling(B00075618_b1.b0);
+        view_fill_ceiling(B00075618_b1.ceiling_tex);
     }
     if (g_opt_floors) {
         g_plane_row_count = 0x100 - (b + g_plane_row_count);
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.s7 + g_res_base_textures, 4);
+            g_view_side_image = res_get(B00075618_b1.scenery_left + g_res_base_textures, 4);
             g_plane_direction = -1;
             g_plane_row_step = -0x50;
             g_plane_start_offset = 0x50f8;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_floor(B00075618_b1.b1);
+        view_fill_floor(B00075618_b1.floor_tex);
     }
     decal_draw_all();
     world_step();

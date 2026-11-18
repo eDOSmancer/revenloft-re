@@ -3,7 +3,7 @@ volatile unsigned char g_kbd_held_keys[24];
 /* BSS end */
 /* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, irq_keyboard_handler, kbd_empty_stub, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key, pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.w)
+#define g_vmode_cols (g_vmode.cols)
 /* ---- from build/var/mod/parts/p17f50.c */
 /* pf_ticks */
 extern volatile int g_ticks;

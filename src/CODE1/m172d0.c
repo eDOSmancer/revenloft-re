@@ -20,7 +20,7 @@ unsigned char *g_text_font;
 /* BSS end */
 /* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read, stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite, gfx_grab_sprite_into, res_font_load, res_font_free, str_shift_chars, text_width, text_width_n, text_char_width, text_font_height, text_draw_char, text_draw_string, text_draw_string_n, text_set_pos, text_draw_centred, text_get_row, text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.w)
+#define g_vmode_cols (g_vmode.cols)
 /* ---- from build/var/mod/parts/p172d0.c */
 /* stream_set_file */
 extern int g_text_colour;

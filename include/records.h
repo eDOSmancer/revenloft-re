@@ -62,83 +62,119 @@ struct party_member {
 /* each file declares `extern struct party_member g_party[];` itself: tools/mergemod.py turns a file-level declaration that
    differs from an earlier part's into a cast view of the one symbol, which it cannot do for a header's */
 
-/* spell panel line: 2 panels of 90 lines of 0x22 bytes at 0x75900 (0xbf4 per panel); spellpanel_build_list fills, spellpanel_click reads */
-struct SPL { char name[0x1e]; signed char lvl, idx, who, kind; };
+/* spell panel line: 2 panels of 90 lines of 0x22 bytes at g_spell_list (0xbf4 per panel); spellpanel_build_list fills,
+   spellpanel_click reads */
+struct spellpanel_line { char name[0x1e]; signed char level, slot, member, kind; };   /* level - 1, index in the level, member, 0 mage / 1 priest */
 
-/* item record: 0x41 bytes each in the block g_item_types points to (the pointer itself is a scalar, world.h) */
-struct ITEM {
+/* item type: 0x41 bytes each in the block g_item_types points to (OBJECTS.DAT; the pointer itself is a scalar, world.h) */
+struct item_type {
     char name[0x28];                    /* +0x00 */
-    short f28;                          /* +0x28 */
-    unsigned char f2a, f2b, f2c;        /* +0x2a */
-    short f2d;                          /* +0x2d */
-    unsigned char cls, wt;              /* +0x2f class (1 container, 0xc..0xf ...), +0x30 weight */
-    signed char sub;                    /* +0x31 container type / charges */
-    unsigned char p0, p1;               /* +0x32 */
-    signed char acb;                    /* +0x34 */
-    unsigned short kind : 2, speed : 4, rest : 10;      /* +0x35 */
-    unsigned char ac, nd, ds, add, y[6];                /* +0x37 */
+    short sprite;                       /* +0x28 sprite base on the floor and in flight */
+    unsigned char frames, light, unk_2c;    /* +0x2a +0x2b */
+    short icon;                         /* +0x2d inventory icon */
+    unsigned char cls, weight;          /* +0x2f ITEM_CLASS_* (chars.h), +0x30 weight in half pounds (also the throw range) */
+    signed char sub;                    /* +0x31 container type (index of g_container_types) or charges */
+    unsigned char unk_32, unk_33;       /* +0x32 */
+    signed char ac_bonus;               /* +0x34 armour class bonus (shown negated) */
+    unsigned short grip : 2, speed : 4, unk_35_6 : 10;  /* +0x35 grip 2 = two-handed; speed * 9 ticks between blows */
+    unsigned char enchantment, dmg_dice, dmg_sides, dmg_add, unk_3b[6];     /* +0x37 enchantment (added to the damage
+                                           roll and shown when identified), damage dmg_dice d dmg_sides + dmg_add */
 };
-#define ITEMS ((struct ITEM *)g_item_types)      /* world.h leaves struct IT incomplete: unconverted files define their own */
+#define ITEMS ((struct item_type *)g_item_types)    /* world.h leaves struct IT incomplete: unconverted files define their own */
 
-/* monster type: 0x45 bytes each in the block g_monster_types points to (the pointer is a scalar; files declare it char * / unsigned char * / void *) */
-struct MTYPE { char name[0x16]; unsigned short rad; char p18[0x1a]; int imm; char p36[4]; int f3a; char p3e[7]; };
+/* monster type: 0x45 bytes each in the block g_monster_types points to (NPCS.DAT; the pointer is a scalar; files declare
+   it char * / unsigned char * / void *) */
+struct monster_type {
+    char name[0x16];                    /* +0x00 */
+    unsigned short radius;              /* +0x16 */
+    char unk_18[0x1a];                  /* +0x18 direction frames, attack frames, light, ... (lane notes c2e) */
+    int immunity;                       /* +0x32 bits per attack kind */
+    char unk_36[4];
+    int flags;                          /* +0x3a MTYPE_UNDEAD 0x20 */
+    char unk_3e[7];
+};
 
-/* container type: 10 bytes each at 0x57330 */
-struct CONT { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
+/* container type: 10 bytes each at g_container_types */
+struct container_type {
+    unsigned char capacity, cols, max_weight, col0, kind;   /* slots, slots per row, weight limit, first column on screen, kind (3 sling pouch) */
+    short *slots;                       /* +5 the slot list */
+    unsigned char id_mask;              /* +9 */
+};
 
-/* open container of a character: 4 records of 4 bytes at 0x56fa0 (hud_click_hand fills, inventory_draw_open_container / inventory_draw_paper_doll / inventory_click_container read) */
-struct OPENC { signed char kind, type, st, item; };
+/* open container of a member: 4 records of 4 bytes at g_open_container (hud_click_hand fills, inventory_draw_open_container /
+   inventory_draw_paper_doll / inventory_click_container read) */
+struct open_container { signed char kind, type, state, item; };
 
-/* monster / entity: B00075618_b1.nent records of 0x16 bytes at 0x64d80 (position 16.16, cell, type, timer, hit points) */
-struct MONR {
-    int a, b;                           /* +0x00 x, +0x04 y */
-    unsigned char f8, f9, fa;           /* +0x08 */
-    unsigned char fb0 : 1, dead : 1, fb2 : 6;   /* +0x0b */
-    unsigned short s, type;             /* +0x0c cell, +0x0e type (index of struct MTYPE) */
+/* monster: g_level_header.nent records of 0x16 bytes at g_monsters.  The 16.16 coordinates are row (+0) and column (+4):
+   the code compares the high half at +2 with a row and the one at +6 with a column (lane notes c2a). */
+struct monster {
+    int row, col;                       /* +0x00 +0x04 16.16 */
+    unsigned char unk_8, unk_9, unk_a;  /* +0x08 */
+    unsigned char unk_b0 : 1, dead : 1, unk_b2 : 6;     /* +0x0b */
+    unsigned short cell, type;          /* +0x0c map cell, +0x0e type (index of struct monster_type) */
     short timer, hp;                    /* +0x10, +0x12 */
-    unsigned short w14;                 /* +0x14 */
+    unsigned short unk_14;              /* +0x14 */
 };
 
-/* screen column: 256 records of 7 ints (28 bytes) at 0x65a18, filled by the renderer (a42620.asm) per screen column:
-   interact_wall_hit_far reads h (+8), d (+0x10) and the map cell (+0x14), view_add_light_source cell and val (+0x18) for i < 0x100 */
-struct COL { int a, w, h, c, d, cell, val; };
+/* screen column: 256 records of 7 ints (28 bytes) at g_view_columns, filled by the ray caster (a42620.asm) per screen
+   column: interact_wall_hit_far reads tex_wall, tex_col and the cell, view_add_light_source cell and shade */
+struct view_column {
+    int height;                         /* +0x00 projected wall height (0: no hit) */
+    int tex_overlay;                    /* +0x04 texture of the second layer (level header wall_tex3 / wall_tex1) */
+    int tex_wall;                       /* +0x08 texture of the wall (wall_tex2 / wall_tex0; 0x93 sky / nothing) */
+    int see_through;                    /* +0x0c the cell's see-through bit */
+    int tex_col;                        /* +0x10 texture column (0..63) * 64 */
+    int cell;                           /* +0x14 map cell index */
+    int shade;                          /* +0x18 shade class 0..3 of the cell */
+};
 
-/* placed object: 0x16 bytes, the record of the three tables that share the monster record's frame - 300 objects on the
-   floor / in flight at 0x67618, 450 doors and fixtures at 0x72238 (B00075618_b1.ndoor of them go to the level file as
-   n * 0x16 bytes), 150 at 0x748ec.  Position 16.16, cell, type, timer, a count and a state word of bit-fields; the files
-   that need other field cuts of the state word keep their own view of the record (docs/TYPES.md). */
-struct OBJR {
-    int a, b;                           /* +0x00 x, +0x04 y */
-    unsigned char f8, f9, fa, fb;       /* +0x08 */
+/* placed object: 0x16 bytes, the record of the three tables that share the monster record's frame - 300 floor items
+   (lying or thrown) at g_floor_items, 450 fixtures (doors and wall objects) at g_fixtures (g_level_header.ndoor of them
+   go to the level file as n * 0x16 bytes), 150 missiles at g_missiles.  Position 16.16 (row, column as in struct monster),
+   cell, type, timer, a count and a state word of bit-fields; the files that need other field cuts of the state word keep
+   their own view of the record (docs/TYPES.md). */
+struct placed_object {
+    int row, col;                       /* +0x00 +0x04 16.16 */
+    unsigned char unk_8, unk_9, unk_a, unk_b;   /* +0x08 */
     unsigned short cell, type;          /* +0x0c, +0x0e */
-    short timer, w12;                   /* +0x10, +0x12 */
-    unsigned short b0 : 1, st : 2, face : 3, frame : 3, b9 : 1, b10 : 1, own : 3, top : 2;   /* +0x14 */
+    short timer, count;                 /* +0x10, +0x12 */
+    unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bit9 : 1, unk_bit10 : 1, owner : 3, top : 2;   /* +0x14 */
 };
 
-/* sorted draw list: 2 lists (one per page) of 400 entries of 0x16 bytes at 0x77148 (0x2260 per list) */
-struct DRAWE { unsigned short id; char p2[4]; unsigned short mon; short f8; unsigned short ord; char pc[10]; };
+/* sorted draw list: 2 lists (one per page) of 400 entries of 0x16 bytes at g_view_draw_list (0x2260 per list) */
+struct draw_entry {
+    unsigned short col;                 /* +0x00 screen column */
+    char unk_2[4];                      /* +0x02 distance (+0x7d00 once drawn), +0x04 sprite */
+    unsigned short index;               /* +0x06 index in the table of its kind */
+    short kind;                         /* +0x08 0 monster, 1 fixture, 2 floor item, 3 missile */
+    unsigned short order;               /* +0x0a draw order */
+    char unk_c[10];                     /* +0x0c vertical offset, +0x0e click box */
+};
 
-/* cursor record at 0x585fc: cursor enabled, sprite shown, held item and its identified flag (the image buffer at 0x58603
-   follows and stays its own array symbol). Round 47: with on / spr / id / f as members of ONE symbol gfx_page_show_with_item and
-   gfx_page_copy_region_with_item match (as scalars they are four -oa memory nodes that order the allocator's ties); dialogue_speak_answer needs at
-   least id + f in it. */
-struct CURSOR { short on, spr, id; unsigned char f; };
+/* cursor record at g_cursor: cursor enabled, sprite shown, held item and its identified flag (the image buffer that
+   follows stays its own array symbol). Round 47: with the four as members of ONE symbol gfx_page_show_with_item and
+   gfx_page_copy_region_with_item match (as scalars they are four -oa memory nodes that order the allocator's ties);
+   dialogue_speak_answer needs at least held_item + held_identified in it. */
+struct cursor_state { short enabled, sprite, held_item; unsigned char held_identified; };
 
-/* mouse record at 0x59e31: position, buttons, pointer shown, the page it is drawn on (the saved background at 0x59e3a
-   stays its own array symbol). Round 47: dialogue_choose_member_to_drop (x, y, b), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, pg).
+/* mouse record at g_mouse: position (x the row, y the column, as everywhere in the drawing code), buttons, pointer shown,
+   the page it is drawn on (the saved background that follows stays its own array symbol). Round 47:
+   dialogue_choose_member_to_drop (x, y, buttons), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, page).
    struct MS in f1a254 / f195c0 is the first three members. */
-struct MOUSE { short x, y, b, on; unsigned char pg; };
+struct mouse_state { short x, y, buttons, on; unsigned char page; };
 
-/* last clipped draw rectangle at 0x5ef69 (gfx_draw_image_clip writes x, y and the clipped width / height; the mouse callback
-   mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the module 0x29c80 object
-   reproduces the original's record cuts (as four scalars their 14-byte import entries fill the import buffer at 0x29fcd,
-   where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
-struct CLIPR { short x, y, w, h; };
+/* last clipped draw rectangle at g_last_clip_row (gfx_draw_image_clip writes x, y and the clipped width / height; the
+   mouse callback mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the
+   module 0x29c80 object reproduces the original's record cuts (as four scalars their 14-byte import entries fill the
+   import buffer at 0x29fcd, where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
+struct clip_rect { short x, y, w, h; };
 
 /* The drivers of tests/unit still use the earlier tags and member names; they get the new ones when the test runner
    translates tests/ through the symbol database.  Only the test drivers see these (-dTEST_CODE1 / -dTEST_CODE2). */
 #if defined(TEST_CODE1) || defined(TEST_CODE2)
 #define PC party_member
+#define MOUSE mouse_state
+#define CLIPR clip_rect
 #define lvl level
 #define maxhp hp_max
 #define f18 age

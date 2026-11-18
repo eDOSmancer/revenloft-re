@@ -6,13 +6,13 @@ int g_frame_mark_tick;
 /* Module: mouse_present, mouse_is_swift, mouse_button_count, gfx_draw_frame, gfx_remap_picture, gfx_draw_picture_part_clip, gfx_draw_picture_clip, gfx_draw_picture_part, gfx_draw_picture, gfx_draw_resource_picture, gfx_mirror_picture, gfx_flip_picture, pagestack_push, pagestack_pop, sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook, sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files, res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru, res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init, ui_set_msgbox_style, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, ui_msgbox, sys_quit_disable, sys_quit_enable, sys_quit_enabled, sys_poll_quit, sys_request_quit */
 #include "vmode.h"
 #define g_vmode_mode (g_vmode.mode)   /* the object itself is the record */
-#define g_vmode_f6 (g_vmode.f6)
-#define g_vmode_cols (g_vmode.w)
-#define g_vmode_fdf (g_vmode.fdf)
-#define g_vmode_draw_page (g_vmode.fe5)
-#define g_vmode_show_page (g_vmode.fe6)
-#define g_vmode_feb (g_vmode.feb)
-#define g_vmode_f400 (g_vmode.f400)
+#define g_vmode_f6 (g_vmode.unk_6)
+#define g_vmode_cols (g_vmode.cols)
+#define g_vmode_fdf (g_vmode.unk_df)
+#define g_vmode_draw_page (g_vmode.draw_page)
+#define g_vmode_show_page (g_vmode.show_page)
+#define g_vmode_feb (g_vmode.unk_eb)
+#define g_vmode_f400 (g_vmode.unk_400)
 #include <i86.h>
 #include <stdlib.h>
 /* ---- from build/var/mod/parts/p184d0.c */

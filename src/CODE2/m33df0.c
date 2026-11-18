@@ -38,7 +38,7 @@ extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue
 /* party_member_can_act @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 int party_member_can_act(int n)
 {
-    if (B00075618_b1.solo == 0xff && n >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) return 0;
+    if (B00075618_b1.sky_set == 0xff && n >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) return 0;
     return 1;
 }
 
@@ -195,7 +195,7 @@ int member_can_use_item(int p, int it, int *kind)
             }
             if (member_has_class(p, 3) && ((struct IT *)g_item_types)[it].cls == 10) ok = 0;
         }
-        if (B00075618_b1.solo == 0xff && p >= 2 && (M000718e0_iO[0].st != 0x8000 || M000718e0_iO[1].st != 0x8000)) {
+        if (B00075618_b1.sky_set == 0xff && p >= 2 && (M000718e0_iO[0].st != 0x8000 || M000718e0_iO[1].st != 0x8000)) {
             if (it == -1) goto zero;
             if (((struct IT *)g_item_types)[it].fk != 2 && !item_is_throwable(it)) ok = 0;
         }
@@ -240,7 +240,7 @@ int member_hand_can_attack(int i, int k)
     }
     if (!r && item == -1) {
         r = 1;
-        if (B00075618_b1.solo == 0xff && i >= 2 && (M000718f0_hO < 0x4000 || M00071b38_c0 < 0x4000)) ok = 0;
+        if (B00075618_b1.sky_set == 0xff && i >= 2 && (M000718f0_hO < 0x4000 || M00071b38_c0 < 0x4000)) ok = 0;
         else ok = 1;
         if (!ok) r = 0;
     }
@@ -324,60 +324,60 @@ int member_hand_usable(int who, int hand)
     a = member_can_use_item(who, l, &lt);
     b = member_can_use_item(who, r, &rt);
     if (l == -1 && l == r) {
-        { int c, s, cc; if ((s = B00075618_b1.solo, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+        { int c, s, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
     } else if (item_is_hand_spell(l) && item_is_hand_spell(r)) {
         b = a = 1;
-        { int c, x, y, cc; if (B00075618_b1.solo == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+        { int c, x, y, cc; if (B00075618_b1.sky_set == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
     } else {
         if (M000718e0_iO[who].status & 0x7240) { a = 0; b = 0; }
         if (l == -1) {
-            { int c, s, x, y, cc; if ((s = B00075618_b1.solo, cc = s, s = cc, s) == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) a = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+            { int c, s, x, y, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) a = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         }
         if (r == -1) {
-            { int c, s, cc; if ((s = B00075618_b1.solo, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) b = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+            { int c, s, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) b = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         }
-        if (item_is_hand_spell(l)) { int c, s, y, cc; if ((s = B00075618_b1.solo, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; a = c; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+        if (item_is_hand_spell(l)) { int c, s, y, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; a = c; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         if (item_is_hand_spell(r)) b = party_member_can_act(who);
         if (lt && rt) {
-            if (ITEMS[l].kind == ITEMS[r].kind) {
-                if (ITEMS[l].kind == 2) b = a = 0;
-                else if (ITEMS[r].kind == 2) b = a = 0;
+            if (ITEMS[l].grip == ITEMS[r].grip) {
+                if (ITEMS[l].grip == 2) b = a = 0;
+                else if (ITEMS[r].grip == 2) b = a = 0;
                 else if (member_has_class(who, 0) || member_has_class(who, 2) || member_has_class(who, 5) || member_has_class(who, 1)) {
                     if (!item_is_dagger(l) || !item_is_dagger(r)) {
-                        if (ITEMS[r].wt >= ITEMS[l].wt) b = 0;
-                        else if (ITEMS[l].wt >= ITEMS[r].wt) a = 0;
+                        if (ITEMS[r].weight >= ITEMS[l].weight) b = 0;
+                        else if (ITEMS[l].weight >= ITEMS[r].weight) a = 0;
                     }
                 } else {
-                    { struct ITEM *q2, *c2q, *d2q; q2 = ITEMS + r; c2q = q2; d2q = c2q; q2 = d2q; /* STANDIN: named r address, copy out and back lifts it above the l copy; the chain through d2q adds one savings-4 node (B5 tie order) */ if (q2->wt >= ITEMS[l].wt) b = 0;
-                    else { struct ITEM *p2, *c2p; p2 = ITEMS + l; c2p = p2; p2 = c2p; /* STANDIN: named l address, copy out and back lifts it above the r copy */ if (p2->wt >= ITEMS[r].wt) a = 0; } } /* STANDIN: closes the blocks */
+                    { struct item_type *q2, *c2q, *d2q; q2 = ITEMS + r; c2q = q2; d2q = c2q; q2 = d2q; /* STANDIN: named r address, copy out and back lifts it above the l copy; the chain through d2q adds one savings-4 node (B5 tie order) */ if (q2->weight >= ITEMS[l].weight) b = 0;
+                    else { struct item_type *p2, *c2p; p2 = ITEMS + l; c2p = p2; p2 = c2p; /* STANDIN: named l address, copy out and back lifts it above the r copy */ if (p2->weight >= ITEMS[r].weight) a = 0; } } /* STANDIN: closes the blocks */
                 }
-            } else if (ITEMS[l].kind > ITEMS[r].kind) {
-                if (ITEMS[l].kind == 2) { a = 0; b = 0; }
-                else if (ITEMS[r].kind == 2) { a = 0; b = 0; }
+            } else if (ITEMS[l].grip > ITEMS[r].grip) {
+                if (ITEMS[l].grip == 2) { a = 0; b = 0; }
+                else if (ITEMS[r].grip == 2) { a = 0; b = 0; }
                 else if (member_has_class(who, 0) || member_has_class(who, 2) || member_has_class(who, 5) || member_has_class(who, 1)) {
                     if (!item_is_dagger(l) || !item_is_dagger(r)) {
-                        { struct ITEM *q3, *c3; q3 = ITEMS + r; c3 = q3; q3 = c3; /* STANDIN: named r address lifted by a copy out and back */ if (q3->wt >= ITEMS[l].wt) b = 0; }
+                        { struct item_type *q3, *c3; q3 = ITEMS + r; c3 = q3; q3 = c3; /* STANDIN: named r address lifted by a copy out and back */ if (q3->weight >= ITEMS[l].weight) b = 0; }
                     }
                 } else {
-                    { struct ITEM *q4, *c4; q4 = ITEMS + r; c4 = q4; q4 = c4; c4 = q4; q4 = c4; /* STANDIN: named r address, copy out and back puts it first (it takes EBP) */ if (q4->wt >= ITEMS[l].wt) b = 0;
-                    else if (ITEMS[l].wt >= q4->wt) a = 0; } /* STANDIN: closes the block */
+                    { struct item_type *q4, *c4; q4 = ITEMS + r; c4 = q4; q4 = c4; c4 = q4; q4 = c4; /* STANDIN: named r address, copy out and back puts it first (it takes EBP) */ if (q4->weight >= ITEMS[l].weight) b = 0;
+                    else if (ITEMS[l].weight >= q4->weight) a = 0; } /* STANDIN: closes the block */
                 }
             } else {
-                if (ITEMS[l].kind == 2) { a = 0; b = 0; }
-                else if (ITEMS[r].kind == 2) { a = 0; b = 0; }
+                if (ITEMS[l].grip == 2) { a = 0; b = 0; }
+                else if (ITEMS[r].grip == 2) { a = 0; b = 0; }
                 else if (member_has_class(who, 0) || member_has_class(who, 2) || member_has_class(who, 5) || member_has_class(who, 1)) {
                     if (!item_is_dagger(l) || !item_is_dagger(r)) {
-                        { struct ITEM *q5; q5 = ITEMS + l; /* STANDIN: named l address */ if (q5->wt == ITEMS[r].wt) a = 0; }
+                        { struct item_type *q5; q5 = ITEMS + l; /* STANDIN: named l address */ if (q5->weight == ITEMS[r].weight) a = 0; }
                     }
                 } else {
-                    { struct ITEM *p6, *q6, *c6; p6 = ITEMS; q6 = p6 + r; c6 = q6; q6 = c6; p6 += l; /* STANDIN: table base and l address in one local (it takes EBP first) */ if (q6->wt >= p6->wt) b = 0;
-                    else if (p6->wt >= q6->wt) a = 0; } /* STANDIN: closes the block */
+                    { struct item_type *p6, *q6, *c6; p6 = ITEMS; q6 = p6 + r; c6 = q6; q6 = c6; p6 += l; /* STANDIN: table base and l address in one local (it takes EBP first) */ if (q6->weight >= p6->weight) b = 0;
+                    else if (p6->weight >= q6->weight) a = 0; } /* STANDIN: closes the block */
                 }
             }
         } else if (lt) {
-            { struct ITEM *tb1, *tc1; int to1; to1 = l * 0x41; tb1 = ITEMS; tc1 = tb1; tb1 = tc1; /* STANDIN: table base loaded after the product, copy out and back lifts it above the product */ if (((struct ITEM *)((char *)tb1 + to1))->kind == 2) b = 0; }
+            { struct item_type *tb1, *tc1; int to1; to1 = l * 0x41; tb1 = ITEMS; tc1 = tb1; tb1 = tc1; /* STANDIN: table base loaded after the product, copy out and back lifts it above the product */ if (((struct item_type *)((char *)tb1 + to1))->grip == 2) b = 0; }
         } else if (rt) {
-            { int to2, c2; to2 = r * 0x41; c2 = to2; to2 = c2; c2 = to2; to2 = c2; /* STANDIN: named item offset, copy out and back lifts it above the table base (second pair: B5 tie order) */ if (((struct ITEM *)((char *)ITEMS + to2))->kind == 2) a = 0; }
+            { int to2, c2; to2 = r * 0x41; c2 = to2; to2 = c2; c2 = to2; to2 = c2; /* STANDIN: named item offset, copy out and back lifts it above the table base (second pair: B5 tie order) */ if (((struct item_type *)((char *)ITEMS + to2))->grip == 2) a = 0; }
         }
     }
     if (M000718e0_iO[who].hand_cooldown[0]) a = 0;
@@ -645,8 +645,8 @@ void item_shoot_bow(int i)
 #pragma pack()
 /* ---- from build/var/mod/parts/p354d4.c */
 extern void hud_clear_hand(int who, int s); /* module prototype */
-/* MATCH (round 47, module 0x33df0 plain): the mixed form. One symbol each for the character record (`g_party[i].inv[14 + slot]`), the draw list (`g_view_draw_list[page][k].ord`, `rec = &g_view_draw_list[page][k]`: hoists page base + table as the original) and the monster record; the item record is read where it is used (`ITEMS[wid].cls` twice, `ITEMS[wid].sub`) with NO local for the record address or the class (recipe 6): the named `mon` / `c` were two entries of the temp list whose length parity decides how TempAllocBefore's ShellSort leaves the three slotted temps (n / v / item); the container stays on the byte offset `t = n * 10` (struct CONT without t: 9 lines, slots again). Measured in round 47 (cast views in the merged module): draw list alone 16, + inv 13 (slots only), + no mon 2 (item-address tie), + no c 0. */
-/* Round 46: the all-struct form (docs/data/r46/f354d4.struct.c: hands `g_party[i].inv[14 + slot]`, struct ITEM *mon, `g_container_types[n].kind / .n / .slots[k]` without the explicit `t = n * 10`, the draw list `g_view_draw_list[page][k].ord` / `rec->f8 / ->mon / ->id` as struct DRAWE [2][400], `g_monsters[rec->mon].type`) is 496/496 with every instruction equal except frame-slot numbers (9 fdiff lines, worklist 8, all `[esp + N]`: the original has n at [esp+8] where that form has [esp]; item / v / sel permuted likewise); the structural difference of rounds 38 / 45 (table base added in the inner-loop preheader) is gone in it. Not kept as the source because the line count rises (2 -> 8) and no declaration order moves the slots (climb 36 + pair swaps 66); this per-field form stays until the slots are explained. */
+/* MATCH (round 47, module 0x33df0 plain): the mixed form. One symbol each for the character record (`g_party[i].inv[14 + slot]`), the draw list (`g_view_draw_list[page][k].ord`, `rec = &g_view_draw_list[page][k]`: hoists page base + table as the original) and the monster record; the item record is read where it is used (`ITEMS[wid].cls` twice, `ITEMS[wid].sub`) with NO local for the record address or the class (recipe 6): the named `mon` / `c` were two entries of the temp list whose length parity decides how TempAllocBefore's ShellSort leaves the three slotted temps (n / v / item); the container stays on the byte offset `t = n * 10` (struct container_type without t: 9 lines, slots again). Measured in round 47 (cast views in the merged module): draw list alone 16, + inv 13 (slots only), + no mon 2 (item-address tie), + no c 0. */
+/* Round 46: the all-struct form (docs/data/r46/f354d4.struct.c: hands `g_party[i].inv[14 + slot]`, struct item_type *mon, `g_container_types[n].kind / .n / .slots[k]` without the explicit `t = n * 10`, the draw list `g_view_draw_list[page][k].ord` / `rec->f8 / ->mon / ->id` as struct draw_entry [2][400], `g_monsters[rec->mon].type`) is 496/496 with every instruction equal except frame-slot numbers (9 fdiff lines, worklist 8, all `[esp + N]`: the original has n at [esp+8] where that form has [esp]; item / v / sel permuted likewise); the structural difference of rounds 38 / 45 (table base added in the inner-loop preheader) is gone in it. Not kept as the source because the line count rises (2 -> 8) and no declaration order moves the slots (climb 36 + pair swaps 66); this per-field form stays until the slots are explained. */
 /* Round 42: both scan loops index by k (recipes 125 / 127; no offset variable), declaration order re-climbed: the same 3 instruction lines (496/496) as the stepped-offset form. Left: the page base + g_view_draw_list hoisted into edi (rec = g_view_draw_list + page * 0x2260 + k * 0x16 gives it, then the n / v / item slots rotate: climb + 78 pair swaps best 9 lines, not kept). */
 /* Round 39 (real 10.0a, module m33df0 plain): `slot * 2 + i * 0x248` in the wid read gives the original imul eax / [eax + edx*2] (85 -> 82 lines, 496/496). The loop part needs rec = k * 0x16 + ((g_draw_page ^ 1) * 0x2260 + g_view_draw_list) (the page base plus g_view_draw_list hoisted into edi, then add eax, edi, as the original), but then the entry temps flip (152 lines; tietrace class C: t77 3362 / t78 3322, no tie; all 5 wid groupings 149-152): not kept. */
 /* Round 29 (real 10.0a, module m33df0 plain): in module 85 lines; the round-18 rec form g_view_draw_list + page * 0x2260 + k * 0x16 fixes the entry registers but gives 149 (frame slots n/item/v and a 2-byte size change); tietrace on it: first difference is not a register, no forced tie order of 8 groups helps. Not attempted further. */
@@ -659,11 +659,11 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
 #define M000718e0_iO ((struct party_member *)&g_party)
- extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct DRAWE g_view_draw_list[][400]; extern struct MONR g_monsters[];
+ extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; extern struct monster g_monsters[];
 extern char *g_msg_no_stones, *g_msg_need_sling_stone;
 void item_fire_sling(int i, int b, int slot)
 {
-    int item; int j; int v; int sel; int found; int wid; int id; int t; int n; struct DRAWE *rec; int k;
+    int item; int j; int v; int sel; int found; int wid; int id; int t; int n; struct draw_entry *rec; int k;
     sel = -1;
     wid = M000718e0_iO[i].inv[14 + slot];
     if (wid != -1) {
@@ -695,11 +695,11 @@ void item_fire_sling(int i, int b, int slot)
             } else {
                 for (j = g_view_draw_count[g_draw_page ^ 1] - 1; j >= 0; j--) {
                     for (k = 0; k < g_view_draw_count[g_draw_page ^ 1]; k++) {
-                        if (g_view_draw_list[g_draw_page ^ 1][k].ord == j) break;
+                        if (g_view_draw_list[g_draw_page ^ 1][k].order == j) break;
                     }
                     rec = &g_view_draw_list[g_draw_page ^ 1][k];
-                    if (rec->f8 == 0 && g_monsters[rec->mon].type < 0x22) {
-                        thrown_item_throw(item, v, rec->id, i);
+                    if (rec->kind == 0 && g_monsters[rec->index].type < 0x22) {
+                        thrown_item_throw(item, v, rec->col, i);
                         break;
                     }
                 }
@@ -742,12 +742,12 @@ extern unsigned char g_fixtures[];
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
-    for (i = 0; i < B00075618_b1.ndoor; i++) {
+    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         if (DR_KIND(i) == 0x9b && (CELLF(DR_CELL(i)) & 0x40)) {
-            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (B00075618_b1.ndoor - 1 - i) * 0x16);
-            B00075618_b1.ndoor--;
+            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (B00075618_b1.n_fixtures - 1 - i) * 0x16);
+            B00075618_b1.n_fixtures--;
             quest_flag_set(0x30);
-            for (j = 0; j < B00075618_b1.nent; j++) {
+            for (j = 0; j < B00075618_b1.n_monsters; j++) {
                 if (ENT_ID(j) == 0x2c) ENT_FL(j) &= ~2;
                 if (ENT_ID(j) == 0x29) ENT_FL(j) |= 2;
                 if (ENT_ID(j) == 0x2a) ENT_FL(j) &= ~2;
@@ -778,11 +778,11 @@ void story_use_tome_of_evil(void)
 {
     int k, off, j, o2;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
-        for (k = 0, off = 0; k < B00075618_b1.nent; off += 0x16, k++) {
+        for (k = 0, off = 0; k < B00075618_b1.n_monsters; off += 0x16, k++) {
             if (ENT_ID(off) == 0x39 && (CELLF(ENT_CELL(off)) & 0x40)) {
                 quest_flag_set(0x2c);
                 dialogue_start_encounter(0x17);
-                for (j = 0, o2 = 0; j < B00075618_b1.nent; o2 += 0x16, j++) {
+                for (j = 0, o2 = 0; j < B00075618_b1.n_monsters; o2 += 0x16, j++) {
                     if (ENT_ID(o2) == 0x29) ENT_FL(o2) |= 2;
                     if (ENT_ID(o2) == 0x2a) ENT_FL(o2) &= ~2;
                     if (ENT_ID(o2) == 0x39) ENT_FL(o2) |= 2;
@@ -791,11 +791,11 @@ void story_use_tome_of_evil(void)
                 break;
             }
         }
-        if (k == B00075618_b1.nent) g_pending_story_event = 0x19;
+        if (k == B00075618_b1.n_monsters) g_pending_story_event = 0x19;
     } else {
-        k = B00075618_b1.nent;
+        k = B00075618_b1.n_monsters;
     }
-    if (k == B00075618_b1.nent) item_read_document(5, 4, 0x40, 0x37, 0xf);
+    if (k == B00075618_b1.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
 }
 
 #undef ENT_ID
@@ -821,7 +821,7 @@ void story_use_special_scroll(int a, int b, int c)
     if (quest_flag_test(0x27) == 1) return;
     { int t; t = c; c = t; }   /* STANDIN: copy out and back on parameter c: its pass-1 savings 238 -> 236, so b wins the a/b/c tie for EBP */
     found = 0;
-    for (k = 0; k < B00075618_b1.nent; k++) {
+    for (k = 0; k < B00075618_b1.n_monsters; k++) {
         if (ENT_ID(k) == 0x37 && (CELLF(ENT_CELL(k)) & 0x40) && quest_flag_test(0x43) == 1) {
             quest_flag_set(a);
             hud_clear_hand(b, c);
@@ -829,14 +829,14 @@ void story_use_special_scroll(int a, int b, int c)
             if (quest_flag_test(0x32) == 1 && quest_flag_test(0x33) == 1 && quest_flag_test(0x34) == 1) {
                 quest_flag_set(0x27);
                 dialogue_start_encounter(0x15);
-                for (j = 0; j < B00075618_b1.nent; j++) {
+                for (j = 0; j < B00075618_b1.n_monsters; j++) {
                     if (ENT_ID(j) == 0x37) ENT_FL(j) |= 2;
                 }
                 break;
             }
         }
     }
-    if (k == B00075618_b1.nent && found == 0) g_pending_story_event = 0x15;
+    if (k == B00075618_b1.n_monsters && found == 0) g_pending_story_event = 0x15;
 }
 
 #undef ENT_ID
@@ -856,7 +856,7 @@ extern int quest_flag_test(int); extern void dialogue_start_encounter(int), ques
 void story_use_golden_dust(int a, int b)
 {
     int k;
-    for (k = 0; k < B00075618_b1.nent; k++) {
+    for (k = 0; k < B00075618_b1.n_monsters; k++) {
         if (ENT_ID(k) == 0x3b && quest_flag_test(0x35) == 0) {
             if (CELLF(ENT_CELL(k)) & 0x40) {
                 dialogue_start_encounter(0x19);
@@ -1044,10 +1044,10 @@ extern unsigned char g_world_active, g_portrait_dirty[];
 extern signed char g_item_charges[];
 extern short g_detect_enemies_count;
 extern char *g_fmt_no_ointment_needed;
-extern struct MONR g_monsters[];
+extern struct monster g_monsters[];
 void item_use_hand(int i, int j, int tgt)
 {
-    struct ITEM *tc3, *tb3; int o5, o2, k279, o3, id, type, dir, o4, k, ok, o, o6, to3, k272; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
+    struct item_type *tc3, *tb3; int o5, o2, k279, o3, id, type, dir, o4, k, ok, o, o6, to3, k272; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
     clock_state_push(0);
     { int c; k = i * 0x248; c = k; k = c; } /* STANDIN: named i*0x248, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)M000718e0_iO + k))->hand_cooldown[j]) return;
     id = ((struct party_member *)((char *)M000718e0_iO + k))->inv[14 + j]; /* STANDIN: uses the named offset above */
@@ -1158,11 +1158,11 @@ void item_use_hand(int i, int j, int tgt)
         case 0x30:
             item_shoot_bow(i);
             o = id << 6; o += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            hud_set_hand_cooldown(i, j, 0, ((struct ITEM *)((char *)ITEMS + o))->speed * 9); /* STANDIN: uses the named offset above */
+            hud_set_hand_cooldown(i, j, 0, ((struct item_type *)((char *)ITEMS + o))->speed * 9); /* STANDIN: uses the named offset above */
             break;
         case 0x31: case 0x5b:
             item_fire_sling(i, id, j ^ 1);
-            { struct ITEM *tb, *tc; int to; to = id * 0x41; tb = ITEMS; tc = tb; tb = tc; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct ITEM *)((char *)tb + to))->speed * 9); }
+            { struct item_type *tb, *tc; int to; to = id * 0x41; tb = ITEMS; tc = tb; tb = tc; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct item_type *)((char *)tb + to))->speed * 9); }
             break;
         case 0x38:
             item_read_document(2, 1, 0x20, 0x1e, 0xe);
@@ -1233,11 +1233,11 @@ void item_use_hand(int i, int j, int tgt)
             item_read_document(0xd, 0xe, 0x34, 0x1e, 0xe);
             break;
         case 0x4b:
-            to3 = id * 0x41; tb3 = ITEMS; tc3 = tb3; tb3 = tc3; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct ITEM *)((char *)tb3 + to3))->sub]) {
+            to3 = id * 0x41; tb3 = ITEMS; tc3 = tb3; tb3 = tc3; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct item_type *)((char *)tb3 + to3))->sub]) {
                 M000718e0_iO[i].effects |= 0x2000000;
                 { int v, c; v = clock_game_ticks() + 0x708; c = v; v = c; /* STANDIN: copy out and back lifts the sum above i*0x248 */ M000718e0_iO[i].effect_timer[25] = v; }
                 o4 = id << 6; o4 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                { int s = ((struct ITEM *)((char *)ITEMS + o4))->sub; g_detect_enemies_count++; /* STANDIN: the charge index is read before the counter is bumped */
+                { int s = ((struct item_type *)((char *)ITEMS + o4))->sub; g_detect_enemies_count++; /* STANDIN: the charge index is read before the counter is bumped */
                 if (!--g_item_charges[s]) hud_clear_hand(i, j); }
                 automap_screen(0);
             }
@@ -1245,11 +1245,11 @@ void item_use_hand(int i, int j, int tgt)
             break;
         case 0x4e:
             o5 = id << 6; o5 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            if (g_item_charges[((struct ITEM *)((char *)ITEMS + o5))->sub]) { /* STANDIN: uses the named offset above */
+            if (g_item_charges[((struct item_type *)((char *)ITEMS + o5))->sub]) { /* STANDIN: uses the named offset above */
                 { int d2 = spell_pick_direction(1); /* STANDIN: own local for case 0x4e's direction (no store to dir's slot) */
                 missile_launch(6, d2, i, g_party_y, g_party_x); }
                 o2 = id << 6; o2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                if (!--g_item_charges[((struct ITEM *)((char *)ITEMS + o2))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
+                if (!--g_item_charges[((struct item_type *)((char *)ITEMS + o2))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
             }
             hud_set_hand_cooldown(i, j, 0, 0x12);
             break;
@@ -1263,15 +1263,15 @@ void item_use_hand(int i, int j, int tgt)
             break;
         case 0x4f:
             o3 = id << 6; o3 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            if (g_item_charges[((struct ITEM *)((char *)ITEMS + o3))->sub]) { /* STANDIN: uses the named offset above */
+            if (g_item_charges[((struct item_type *)((char *)ITEMS + o3))->sub]) { /* STANDIN: uses the named offset above */
                 type = spell_pick_monster();
                 if (type != -1) {
                     if (g_monsters[type].type != 8) {
-                        g_monsters[type].f8 |= 8;
+                        g_monsters[type].unk_8 |= 8;
                         g_monsters[type].timer = ((unsigned)(rand() * 5) >> 15) * 180;
                     }
                     o6 = id << 6; o6 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                    if (!--g_item_charges[((struct ITEM *)((char *)ITEMS + o6))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
+                    if (!--g_item_charges[((struct item_type *)((char *)ITEMS + o6))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
                 }
             }
             hud_set_hand_cooldown(i, j, 0, 0x12);
@@ -1338,7 +1338,7 @@ void item_use_hand(int i, int j, int tgt)
             dir = spell_pick_direction(1);
             party_break_invisibility(i);
             spell_ray_fan(dir - g_party_facing, dir - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
-            { struct ITEM *tb2, *tc2; int to2; to2 = id * 0x41; tb2 = ITEMS; tc2 = tb2; tb2 = tc2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct ITEM *)((char *)tb2 + to2))->speed * 9); }
+            { struct item_type *tb2, *tc2; int to2; to2 = id * 0x41; tb2 = ITEMS; tc2 = tb2; tb2 = tc2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct item_type *)((char *)tb2 + to2))->speed * 9); }
             break;
         }
     }

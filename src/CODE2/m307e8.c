@@ -19,7 +19,7 @@ int g_snd_base_script;
 char *g_shade_table;
 int g_snd_base_monster;
 int g_snd_base_world;
-struct LEV B00075618_b1;
+struct level_header B00075618_b1;
 int g_snd_base_dialogue;
 int g_ray_aux_offset;
 int g_view_scale;
@@ -38,10 +38,10 @@ unsigned char *g_fixture_types;
 struct IT *g_item_types;
 unsigned char g_party_y[4];
 unsigned char g_party_x[4];
-struct OBJR g_missiles[150];
+struct placed_object g_missiles[150];
 int g_ray_aux_y;
 int g_ray_aux_x;
-struct OBJR g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
+struct placed_object g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
 void *g_missile_types;
 char *g_monster_types;
 int g_msgline_saved_rect;
@@ -96,14 +96,14 @@ struct DIR { unsigned short lo : 3, dir : 3, hi : 10; };
 void mon_snap_to_grid(void)
 {
     int k, x, y;
-    for (k = 0; k < B00075618_b1.nent; k++) {
+    for (k = 0; k < B00075618_b1.n_monsters; k++) {
         if (EF(k) & 2) continue;
         if (!mon_type_is_hostile(EID(k))) continue;
         *(short *)(g_monsters + k * 0x16) = 0x8000;
         *(short *)(g_monsters + k * 0x16 + 4) = 0x8000;
         ED(k).dir &= 6;
     }
-    for (k = 0; k < B00075618_b1.nent; k++) {
+    for (k = 0; k < B00075618_b1.n_monsters; k++) {
         if (EF(k) & 2) continue;
         if (!mon_type_is_hostile(EID(k))) continue;
         x = EX(k);
@@ -149,7 +149,7 @@ void interact_toggle_step_mode(void)
 /* MATCH (round 36, real 10.0a trace + DOSBox match.py alone and modmerge 0x307e8 19 -> 20/27): the cell sum assigned to type first and type reused for the t0 lookup, as the sibling interact_click_switch writes `id = o->x + W * o->y; id = t0[cell[id] & 0x3f];` (type's web then starts at the sum, which takes ECX); that left a pure pass-1 tie (abs temps t10/t11, t14/t15 and the setg index t27/dist at 46/48 savings) that a replay showed flips with one conflict node fewer; `snd += g_snd_base_world;` before the first call (recipe 105, same add edi,[DAT]) is that node. */
 /* Round 31 (real 10.0a, module m307e8 -oa, 48 compiles): a named cell variable placed before, between or after the two abs lines x both abs operand orders x four sum orders: best 3 lines (unchanged); the product still receives the sum. */
 /* Round 29 (real 10.0a, module m307e8 -oa, 35 compiles): 3 lines; the sum takes the product's register (add edx,ebx) where the original adds the product into e[5]'s (movzx ecx,e[5]; add ecx,edx). Tried: 16 operand orders / pointer forms of the cell index, casts on e[5], on the product and on the index, (e[5] & 0xff), *(e + 5), the cell in a named variable (type, k, v, dist, vol, snd; 64-80 lines). The split oracle (docs/data/splitoracle.CODE2.csv) changes nothing. */
-/* NEAR MISS (round 22): 6 lines in module 0x307e8 (was 10). First difference was the cell product: the original loads the map width first and multiplies into its register (`imul edx, ebx` with W in edx), i.e. `B00075618_b1.w * e[4]` (left operand W; with the LEV member the operand order of round 19 no longer gives it). Left (also tried c = e[5]; c += W * e[4]: 177 lines; the party y as the cast view ((short *)&g_party_y)[1] as in automap_find_monster_at/missile_play_sound: 8, with e[4] * W 12): the sum e[5] + product goes to the product's register (edx) here, to e[5]'s (ecx) in the original - a register choice of the sum temp; `W * e[4] + e[5]` is worse (8), the scalar short W (as in module 0x2af90) is worse (10). 3 real compiles. Round 27 (gate STRUCTURE, so no trace; 12 real in module): original block - edx=party x, eax=e[4]-x abs -> [esp]; same for y -> [esp+4] (eax stays live to the compare); edx=W, ebx=e[4], imul edx,ebx; ecx=e[5], add ecx,edx (sum in e[5]'s register, which then carries the t0 index and type). Tested: (unsigned)e[5], parenthesised product, the cell as a bit-field view .lo, *(g_level_map + ...): no change (6); the cell in a named variable (type, dist, k, v, vol, snd reused): the sum goes to ecx as in the original, but the abs operands and the d[] index swap registers (177, +4 bytes). Most likely untested cause: the abs() parts written differently so that the named cell variable keeps them (e.g. differences in variables before abs), or a cell helper the original expanded (-oe parameter copies). */
+/* NEAR MISS (round 22): 6 lines in module 0x307e8 (was 10). First difference was the cell product: the original loads the map width first and multiplies into its register (`imul edx, ebx` with W in edx), i.e. `B00075618_b1.width * e[4]` (left operand W; with the LEV member the operand order of round 19 no longer gives it). Left (also tried c = e[5]; c += W * e[4]: 177 lines; the party y as the cast view ((short *)&g_party_y)[1] as in automap_find_monster_at/missile_play_sound: 8, with e[4] * W 12): the sum e[5] + product goes to the product's register (edx) here, to e[5]'s (ecx) in the original - a register choice of the sum temp; `W * e[4] + e[5]` is worse (8), the scalar short W (as in module 0x2af90) is worse (10). 3 real compiles. Round 27 (gate STRUCTURE, so no trace; 12 real in module): original block - edx=party x, eax=e[4]-x abs -> [esp]; same for y -> [esp+4] (eax stays live to the compare); edx=W, ebx=e[4], imul edx,ebx; ecx=e[5], add ecx,edx (sum in e[5]'s register, which then carries the t0 index and type). Tested: (unsigned)e[5], parenthesised product, the cell as a bit-field view .lo, *(g_level_map + ...): no change (6); the cell in a named variable (type, dist, k, v, vol, snd reused): the sum goes to ecx as in the original, but the abs operands and the d[] index swap registers (177, +4 bytes). Most likely untested cause: the abs() parts written differently so that the named cell variable keeps them (e.g. differences in variables before abs), or a cell helper the original expanded (-oe parameter copies). */
 /* [2026-11-09: declaration order from an automatic sweep, 6 diff lines] */
 /* NEAR MISS 284/284 with -oa, 4 instr: with "e[5] + e[4] * W" the product matches; left: e[5] is loaded into ebx (orig ecx, then add ecx,edx) and the d[] index byte goes through ebp (orig eax). Index local, casts, d[0] < d[1] do not change it */
 /* door_play_sound @ 00030a24: play entity e's ambient sound, its volume falling off with the distance to the party */
@@ -165,8 +165,8 @@ void door_play_sound(unsigned char *e)
     { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
     d[0] = abs(e[4] - g_party_row);
     d[1] = abs(e[5] - g_party_col);
-    type = e[5] + B00075618_b1.w * e[4];
-    type = B00075618_b1.t0[g_level_map[type] & 0x3f];
+    type = e[5] + B00075618_b1.width * e[4];
+    type = B00075618_b1.wall_tex0[g_level_map[type] & 0x3f];
     dist = d[d[1] > d[0]];
     v = 0x40 - dist * 8;
     vol = ((unsigned short)v * 0xff + 0x20) / 0x40;
@@ -189,7 +189,7 @@ void door_anim_step(void)
 {
     int x2, x1, off;
     if (g_doors_moving) {
-        for (x1 = 0; x1 < B00075618_b1.w; x1++) {
+        for (x1 = 0; x1 < B00075618_b1.width; x1++) {
             if (g_level_col_doors[x1]) {
                 off = 0;
             l1: if (g_level_col_doors[x1][off] != 0) {
@@ -204,7 +204,7 @@ void door_anim_step(void)
             }
         }
         if (g_doors_moving == 0) {
-            for (x2 = 0; x2 < B00075618_b1.w; x2++) {
+            for (x2 = 0; x2 < B00075618_b1.width; x2++) {
                 if (g_level_col_doors[x2]) {
                     off = 0;
                 l2: if (g_level_col_doors[x2][off] != 0) {
@@ -386,8 +386,8 @@ int interact_click_switch(int a, int b, unsigned c, struct OBJ *o)
         }
     }
     if (*(unsigned short *)((char *)&g_switch_hit_table + k * 6) == 0xffffffff) goto fail;
-    id = o->x + B00075618_b1.w * o->y;
-    id = B00075618_b1.t0[g_level_map[id] & 0x3f];
+    id = o->x + B00075618_b1.width * o->y;
+    id = B00075618_b1.wall_tex0[g_level_map[id] & 0x3f];
     v = 3;
     for (j = 0, off = 0; off < 0x44; j++, off += 4) {
         if (*(short *)((char *)&g_switch_sound_table + off) == id) break;
@@ -412,7 +412,7 @@ struct IP { unsigned char *p; };
 #include "records.h"
 #define M000718f0_hO ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(int, unsigned char))cursor_set_held_item)
-extern struct CURSOR g_cursor; /* STANDIN: held item g_held_item / g_held_item_flag as CURSOR members .id / .f - removes two -oa memory nodes */
+extern struct cursor_state g_cursor; /* STANDIN: held item g_held_item / g_held_item_flag as CURSOR members .id / .f - removes two -oa memory nodes */
 #pragma pack(1)
 struct BAG { unsigned char n, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
@@ -438,7 +438,7 @@ void hud_click_member(int m, int a, int b, int flags)
         return;
     }
     if (flags & 8) {
-        it = g_cursor.id;
+        it = g_cursor.held_item;
         if (it == -1) return;
         ok = 1;
         if (ITEM(it, 0x2f) == 0xf) {
@@ -448,8 +448,8 @@ void hud_click_member(int m, int a, int b, int flags)
                 for (k = 0; k < pk->n; k++) {
                     v = pk->slots[k];
                     if (v == -1) {
-                        pk->slots[k] = g_cursor.id;
-                        container_set_slot_identified((signed char)ITEM(RS(g_member0_quiver), 0x31), k, g_cursor.f);
+                        pk->slots[k] = g_cursor.held_item;
+                        container_set_slot_identified((signed char)ITEM(RS(g_member0_quiver), 0x31), k, g_cursor.held_identified);
                         cursor_set_held_item(v, 0);
                         ok = 0;
                         break;
@@ -475,8 +475,8 @@ void hud_click_member(int m, int a, int b, int flags)
                 for (k = 0; k < pk->n; k++) {
                     v = pk->slots[k];
                     if (v == -1) {
-                        pk->slots[k] = g_cursor.id;
-                        container_set_slot_identified((signed char)ITEM(*(short *)(g_member0_hand0 + slot * 2 + m * 0x248), 0x31), k, g_cursor.f);
+                        pk->slots[k] = g_cursor.held_item;
+                        container_set_slot_identified((signed char)ITEM(*(short *)(g_member0_hand0 + slot * 2 + m * 0x248), 0x31), k, g_cursor.held_identified);
                         cursor_set_held_item(v, 0);
                         ok = 0;
                         break;
@@ -487,7 +487,7 @@ void hud_click_member(int m, int a, int b, int flags)
         if (ok) {
             for (k = 0; k < 12; k++)
                 if (*(short *)(g_member0_inv + m * 0x248 + k * 2) == -1) {
-                    *(short *)(g_member0_inv + m * 0x248 + k * 2) = g_cursor.id;
+                    *(short *)(g_member0_inv + m * 0x248 + k * 2) = g_cursor.held_item;
                     cursor_set_held_item(-1, 0);
                     break;
                 }
@@ -515,7 +515,7 @@ extern int member_hand_usable(int, int);
 #define g_member0_ready_time ((char *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
 
 #include "records.h"
-extern struct CURSOR g_cursor; /* STANDIN: held item g_held_item / g_held_item_flag as CURSOR members .id / .f - removes two -oa memory nodes */
+extern struct cursor_state g_cursor; /* STANDIN: held item g_held_item / g_held_item_flag as CURSOR members .id / .f - removes two -oa memory nodes */
 extern int g_draw_page;
 #include "world.h"
 #define M000718f0_hO ((char *)&g_member0_flags)
@@ -537,8 +537,8 @@ void hud_click_hand(int m, int s, int flags)
         x = tt;
         it = HAND(m, s);
         if (it >= 0x7e && it <= 0x86) return;
-        n = g_cursor.id;
-        f = g_cursor.f;
+        n = g_cursor.held_item;
+        f = g_cursor.held_identified;
         cls = ITEM(n, 0x2f);
         if (cls == 3 || cls == 4 || cls == 8 || cls == 6 || cls == 7 || cls == 5) return;
         gfx_set_draw_page(g_draw_page);
@@ -588,8 +588,8 @@ extern struct OBJ2 g_floor_items[]; extern short g_held_item; extern int g_pendi
 void floor_item_take(int i)
 {
     cursor_set_held_item(g_floor_items[i].f, g_floor_items[i].b10);
-    memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
-    B00075618_b1.n4--;
+    memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * 0x16);
+    B00075618_b1.n_floor_items--;
     if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
     if (g_held_item == 0x49) g_pending_story_event = 0x25;
     if (g_held_item == 0x9e) g_pending_story_event = 0x36;
@@ -624,7 +624,7 @@ void story_check_seed_puzzle(void)
     if (g_level != 16) return;
     if (quest_flag_test(0x44)) return;
     memset(found, 0, sizeof(found));
-    for (i = 0; i < B00075618_b1.n4; i++) {
+    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
         if (M00067618_e7[i].type == 0x89) {
             for (k = 0; k < 4; k++) {
                 if (M00067618_e7[i].x == cell[k * 2] && M00067618_e7[i].y == cell[k * 2 + 1]) {
@@ -647,7 +647,7 @@ void story_check_seed_puzzle(void)
 extern void story_check_seed_puzzle(void); /* module prototype */
 /* floor_item_drop @ 0003195c: drop object type t at position (px, py) (thrown along the view from screen column sx when thrown), append it to the floor-object list (oldest dropped when full) */
 /* In module 0x307e8 (-ox -oe -oa -ot, 2026-11-10): matches only without -oa. Under -oa the two cell products
-   B00075618_b1.w * y take the other operand order (first: y loaded into eax, width into edx; second: the product in
+   B00075618_b1.width * y take the other operand order (first: y loaded into eax, width into edx; second: the product in
    eax instead of ebx, x added into ebx). Q1 no clobber; Q2 equal; Q3 operand order of a commutative multiply, which
    under -oa depends on the conflict list (the width is a plain global); Q4 -. Tried (with the count as LCNT.n4):
    swapping the first product's operands (fixes the first site), x + W * y, x + y * W, y * W + x at the second
@@ -660,13 +660,13 @@ extern void cursor_set_held_item(short, unsigned char); extern short move_can_st
 extern int g_party_facing; extern unsigned char g_opt_step_movement; 
 
 struct FB { unsigned short lo : 3, z : 6, keep : 1, flag : 1, hi : 5; };
-/* Round 18: inside module 0x307e8 (-oa) this file matches with the two cell sums written `((short *)pos)[3] * B00075618_b1.w +
-   ((short *)pos)[1]` (first) and `((short *)pos)[1] + ((short *)pos)[3] * B00075618_b1.w` (second); alone (default flags) only the orders
+/* Round 18: inside module 0x307e8 (-oa) this file matches with the two cell sums written `((short *)pos)[3] * B00075618_b1.width +
+   ((short *)pos)[1]` (first) and `((short *)pos)[1] + ((short *)pos)[3] * B00075618_b1.width` (second); alone (default flags) only the orders
    below match. Apply the swap when the module is promoted.
    Round 29 (real 10.0a, all 16 operand-order combinations of the two sites in build/var/mod/m307e8.c, then DOSBox
    match.py on that text): in the current module text (world.h declarations) the in-module form is
-   first `cell = ((short *)pos)[3] * B00075618_b1.w + ((short *)pos)[1];`, second
-   `cell = B00075618_b1.w * ((short *)pos)[3] + ((short *)pos)[1];` (the two forms below exchanged): MATCH under
+   first `cell = ((short *)pos)[3] * B00075618_b1.width + ((short *)pos)[1];`, second
+   `cell = B00075618_b1.width * ((short *)pos)[3] + ((short *)pos)[1];` (the two forms below exchanged): MATCH under
    -ox -oe -oa -ot (also `x + y * W` first); the round-18 forms give 3 lines now. Alone under plain -ox this form fails,
    so the file keeps the alone form until module 0x307e8 is turned into a module file or promoted. */
 void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int redraw)
@@ -687,13 +687,13 @@ void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int re
         *(short *)&pos[1] = 0x8000;
         *(short *)&pos[0] = 0x8000;
     }
-    cell = ((short *)pos)[3] * B00075618_b1.w + ((short *)pos)[1];
+    cell = ((short *)pos)[3] * B00075618_b1.width + ((short *)pos)[1];
     if (move_can_stand_at(pos[1], pos[0], 0x190) == 0) {
         pos[1] = py;
         pos[0] = px;
-        cell = ((short *)pos)[3] * B00075618_b1.w + ((short *)pos)[1];
+        cell = ((short *)pos)[3] * B00075618_b1.width + ((short *)pos)[1];
     }
-    n = B00075618_b1.n4;
+    n = B00075618_b1.n_floor_items;
     if (n == 300) {
         memmove(M00067618_e7, M00067618_e7 + 0x16, 0x19b2);
         n = 299;
@@ -705,7 +705,7 @@ void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int re
     *(short *)(M00067618_e7 + o + 0xc) = cell;
     ((struct FB *)(M00067618_e7 + o + 0x14))->z = 0;
     ((struct FB *)(M00067618_e7 + o + 0x14))->flag = flag;
-    B00075618_b1.n4++;
+    B00075618_b1.n_floor_items++;
     if (redraw) cursor_set_held_item(-1, 0);
     if (t == 0x89) story_check_seed_puzzle();
 }
@@ -1083,15 +1083,15 @@ int interact_click_sprites(int x, int y, int fl)
 /* ---- from build/var/mod/parts/p32894.c */
 /* interact_wall_hit_far @ 00032894: hit-test row y of a perspective strip of width r against window win; report the window geometry and the column index; round 21: the map width is the level header member (the old `const short` fit stood in for the module -oa) */
 #include "world.h"
-extern struct COL g_view_columns[256];
+extern struct view_column g_view_columns[256];
 void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *res, int *pcol, int *prow)
 {
-    struct COL *w; int k, s, base;
-    w = (struct COL *)(win * 0x1c + (int)g_view_columns);
-    *ph = w->h;
-    *pd = w->d >> 6;
-    *pcol = w->cell % B00075618_b1.w;
-    *prow = w->cell / B00075618_b1.w;
+    struct view_column *w; int k, s, base;
+    w = (struct view_column *)(win * 0x1c + (int)g_view_columns);
+    *ph = w->tex_wall;
+    *pd = w->tex_col >> 6;
+    *pcol = w->cell % B00075618_b1.width;
+    *prow = w->cell / B00075618_b1.width;
     s = r * 4;
     base = 0x84 - s / 2;
     base += s / 8;
@@ -1120,7 +1120,7 @@ extern void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *
    one-file module emits out of line (32 bytes) right after interact_click - fixed in final/f32ce0.c (macro). */
 struct BOX { short x0, y0, x1, y1; };
 extern struct BOX g_click_boxes[];
-extern struct COL g_view_columns[256];
+extern struct view_column g_view_columns[256];
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
  extern int g_sintab_tile_count;
 extern void party_select_next_hand(void);
@@ -1146,7 +1146,7 @@ void interact_click(int x, int y, int fl)
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {
-                v = g_view_columns[y].a / 8;
+                v = g_view_columns[y].height / 8;
                 if (v >= 0x2d) {
                     if (v >= g_sintab_tile_count) interact_wall_hit_far(v, x, y, &a, &b, &c, &col, &row);
                     else view_pick_wall_point(v, x, y, &a, &b, &c, &col, &row);

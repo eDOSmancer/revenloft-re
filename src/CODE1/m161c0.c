@@ -4,7 +4,7 @@ struct find_t g_find_record;
 /* BSS end */
 /* Module: pf_boot_ticks, pf_dos_print, pf_file_exists, pf_find_first, pf_find_next, pf_find_attr, pf_file_size, pf_file_open_read, pf_file_open_rw, pf_file_create, pf_file_close, pf_file_read, pf_file_write, pf_file_seek, pf_file_seek_entry, pf_file_delete, pf_drive_set, pf_drive_get, pf_drive_count, pf_cwd_save, pf_chdir, pf_dir_make */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.w)
+#define g_vmode_cols (g_vmode.cols)
 #include <dos.h>
 #include <io.h>
 #include <direct.h>

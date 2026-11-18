@@ -242,7 +242,7 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
     nx.v = d0.v + m->a;
     n = move_can_stand_at(nx.v, ny.v, z); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
     if ((short)n) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
-        xs = nx.h.hi * B00075618_b1.w;
+        xs = nx.h.hi * B00075618_b1.width;
         m->cell = ny.h.hi + xs;
         m->b = ny.v;
         m->a = nx.v;
@@ -336,9 +336,9 @@ void mon_think(struct MOB *m, char *z, int n)
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
     if (mon_is_repelled(m->type)) {
-        dx = B00075618_b1.w;
+        dx = B00075618_b1.width;
         dx *= rand();
-        tt = B00075618_b1.h; dy = tt; /* STANDIN: copy through tt (+1 in-block node) */
+        tt = B00075618_b1.height; dy = tt; /* STANDIN: copy through tt (+1 in-block node) */
         dy *= rand();
         dx = CX.w - ((int)((unsigned)dx >> 15) << 16);
         dy = CY.w - ((int)((unsigned)dy >> 15) << 16);
@@ -488,7 +488,7 @@ extern void mon_move_ambient(struct T5_MOB *m, char *mon, char *z); /* module pr
 extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype */
 #define MOB T9_MOB
 /* world_step: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
-   Natural changes against r62aa m2.c: the three list counts as struct LEV members (world.h: B00075618_b1.nent / n4 / ndoor),
+   Natural changes against r62aa m2.c: the three list counts as struct level_header members (world.h: B00075618_b1.n_monsters / n4 / ndoor),
    memmove's destination written &g_floor_items[i] (not m) with the byte count * 0x16.  Stand-ins (tie order only, code unchanged):
    tq (copy of the monster-type record pointer, declared first) and tt (copy of the loop-4 frame remainder). */
 /* world_step: per frame, step every monster, missile, timed object and projectile */
@@ -514,7 +514,7 @@ void world_step(void)
     unsigned char *ot, *o; int i; struct MOB *m; struct MT *t;
     int tt; /* STANDIN: named temp for the copy below (pass-1 tie order) */
     if (g_world_active) {
-        for (i = 0; i < B00075618_b1.nent; i++) {
+        for (i = 0; i < B00075618_b1.n_monsters; i++) {
             m = &g_monsters[i];
             tq = &g_monster_types[m->type]; t = tq; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
             if (m->fl & 0x2000000) continue;
@@ -545,19 +545,19 @@ void world_step(void)
             } else m->s10--;
         }
     }
-    for (i = 0; i < B00075618_b1.ndoor; i++) {
+    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         m = &g_fixtures[i];
         if (m->type != 0x54) {
             ot = g_fixture_types + m->type * 7;
             m->step = (m->step + 1) % ot[5];
         }
     }
-    for (i = 0; i < B00075618_b1.n4; i++) {
+    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
         m = &g_floor_items[i];
         if (m->del && thrown_item_step(m, 1)) {
-            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
+            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * 0x16);
             i--;
-            B00075618_b1.n4--;
+            B00075618_b1.n_floor_items--;
         }
     }
     for (i = 0; i < g_missile_count; i++) {

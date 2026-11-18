@@ -28,7 +28,7 @@ void missile_step(struct PRJ *p, int flag)
     int db, da; short t;
     move_step_vector(&da, &db, 0xc000, p->dir);
     p->a += db;
-    t = ((short *)p)[1] * B00075618_b1.w;
+    t = ((short *)p)[1] * B00075618_b1.width;
     p->b += da;
     p->s = t + ((short *)p)[3];
     if (move_can_stand_at(p->a, p->b, 0x190) == 0) {
@@ -186,7 +186,7 @@ extern void spellpanel_build_list(int m, int lvl); /* module prototype */
 #include <stdio.h>
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
-#define g_spell_list ((struct SPL (*)[90])g_spell_list)
+#define g_spell_list ((struct spellpanel_line (*)[90])g_spell_list)
 
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
@@ -198,7 +198,7 @@ extern void res_string_get(char *, int), hud_msg_post(char *);
 void spellpanel_click(int s, int x, int y)
 {
     int sp, top, b, n, r; /* STANDIN: declaration order (one of 5 of 120 that give the size: y stays in memory) */
-    struct SPL *e;
+    struct spellpanel_line *e;
     if (!s) b = 2;
     else b = 0xd5;
     { int c; c = b; b = c; c = b; b = c; } /* STANDIN: b copied out and back twice: savings 10 -> 18, b sorts ahead of the s*4 temp (EDI) and stays ahead when other ties move */
@@ -228,25 +228,25 @@ void spellpanel_click(int s, int x, int y)
     n = (x - 0x147) / 11;
     n += top;
     if (n >= g_spellpanel_count[s]) return;
-    e = (struct SPL *)(n * 0x22); /* STANDIN: n * 0x22 formed first in e's register (original: mov edi,eax; shl edi,4; ...); = &g_spell_list[s][n] */
-    e = (struct SPL *)((char *)e + (int)g_spell_list[s]); /* STANDIN: row base added second (add eax,base; add edi,eax) */
-    sp = e->lvl * 10; sp += e->idx; sp += e->kind * 0x50; /* STANDIN: three statements: lvl * 10 formed in sp's register (esi) */
+    e = (struct spellpanel_line *)(n * 0x22); /* STANDIN: n * 0x22 formed first in e's register (original: mov edi,eax; shl edi,4; ...); = &g_spell_list[s][n] */
+    e = (struct spellpanel_line *)((char *)e + (int)g_spell_list[s]); /* STANDIN: row base added second (add eax,base; add edi,eax) */
+    sp = e->level * 10; sp += e->slot; sp += e->kind * 0x50; /* STANDIN: three statements: lvl * 10 formed in sp's register (esi) */
     r = spell_cast(sp, g_spellpanel_member[s]);
     if (r == 1) {
-        if (e->kind == 0) { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].mage_spell[0][0])[o + i].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
-        else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->idx; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
-        spellpanel_build_list(e->who, e->lvl);
-        sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->who].name);
+        if (e->kind == 0) { int o, i, c; o = e->member * 0x248 + e->level * 10; i = e->slot; c = i; i = c; (&M000718e0_iO[0].mage_spell[0][0])[o + i].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
+        else { int o, i, c; o = e->member * 0x248 + e->level * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->slot; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
+        spellpanel_build_list(e->member, e->level);
+        sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->member].name);
         res_string_get(g_text_buf + strlen(g_text_buf), sp + 0x42);
         hud_msg_post(g_text_buf);
     } else if (r == 0) {
         hud_msg_post(g_spell_msg_fails);
-        if (e->kind == 0) { int o, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; (&M000718e0_iO[0].mage_spell[0][0])[o + e->idx].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
-        else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
-        spellpanel_build_list(e->who, e->lvl);
+        if (e->kind == 0) { int o, c; o = e->member * 0x248 + e->level * 10; c = o; o = c; (&M000718e0_iO[0].mage_spell[0][0])[o + e->slot].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
+        else { int o, i, c; o = e->member * 0x248 + e->level * 10; i = e->slot; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
+        spellpanel_build_list(e->member, e->level);
     } else if (r == -2) {
-        spellpanel_build_list(e->who, e->lvl);
-        sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->who].name);
+        spellpanel_build_list(e->member, e->level);
+        sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->member].name);
         res_string_get(g_text_buf + strlen(g_text_buf), sp + 0x42);
         hud_msg_post(g_text_buf);
     } else {
@@ -304,7 +304,7 @@ int thrown_item_step(struct O *p, int flag)
     if (p->timer) {
         move_step_vector(&da, &db, 0xc000, p->dir);
         p->a += db;
-        t = ((short *)p)[1] * B00075618_b1.w;
+        t = ((short *)p)[1] * B00075618_b1.width;
         p->b += da;
         p->s = t + ((short *)p)[3];
         if (move_can_stand_at(p->a, p->b, 0x190) == 0) {
@@ -319,7 +319,7 @@ int thrown_item_step(struct O *p, int flag)
             }
             if (g_level_map[(unsigned short)p->s].wall) {
                 p->a -= db;
-                t = ((short *)p)[1] * B00075618_b1.w;
+                t = ((short *)p)[1] * B00075618_b1.width;
                 p->b -= da;
                 p->busy = 0;
                 p->s = t + ((short *)p)[3];
@@ -379,14 +379,14 @@ extern struct FO g_floor_items[];
 void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 {
     struct FO *e;
-    if (B00075618_b1.n4 == 300) {
+    if (B00075618_b1.n_floor_items == 300) {
         memmove(g_floor_items, g_floor_item1, 0x19b2);
-        B00075618_b1.n4 = 299;
+        B00075618_b1.n_floor_items = 299;
     }
-    e = (struct FO *)(B00075618_b1.n4 * 0x16 + (int)g_floor_items);
+    e = (struct FO *)(B00075618_b1.n_floor_items * 0x16 + (int)g_floor_items);
     e->x = x;
     e->y = y;
-    e->cell = (short)(((short *)&x)[1] * B00075618_b1.w) + ((short *)&y)[1];
+    e->cell = (short)(((short *)&x)[1] * B00075618_b1.width) + ((short *)&y)[1];
     e->z = 0;
     e->dir = ang;
     e->fb.mid = 0;
@@ -400,7 +400,7 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
     if (e->pw < 0) e->pw = 0;
     if (who != -1) e->pw = (e->pw * M00071913_a2[who * 0x248] + 9) / 0x12;
     if (*(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xf || *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xd) e->pw = 0x7fff;
-    B00075618_b1.n4++;
+    B00075618_b1.n_floor_items++;
     ang += 0x16;
     e->fb.fly = 1;
     if (ang >= 0x168) ang -= 0x168;
@@ -410,7 +410,7 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
     do {
         if (!move_point_near_party(e->x, e->y)) break;
         if (thrown_item_step(e, 0) == 1) {
-            B00075618_b1.n4--;
+            B00075618_b1.n_floor_items--;
             break;
         }
     } while (e->fb.fly);
