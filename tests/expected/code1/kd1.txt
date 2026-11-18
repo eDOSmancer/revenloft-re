@@ -1,0 +1,94 @@
+# kd1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 965146156d2c
+region m15880.bss known                      1
+search.notree r=-1 work=0,0,0
+grey.random.1 idx=24
+grey.random.2 idx=214
+grey.random.3 idx=29
+grey.greyramp.1 idx=124
+grey.greyramp.2 idx=124
+grey.greyramp.3 idx=124
+grey.const31.1 idx=0
+grey.const31.2 idx=0
+grey.const31.3 idx=0
+grey.rgbmix.1 idx=128
+grey.rgbmix.2 idx=128
+grey.rgbmix.3 idx=128
+grey.ties.1 idx=0
+grey.ties.2 idx=0
+grey.ties.3 idx=0
+grey.bits8.1 idx=85
+grey.bits8.2 idx=37
+grey.bits8.3 idx=170
+grey.zero.1 idx=0
+grey.zero.2 idx=0
+grey.zero.3 idx=0
+grey.twohits idx=17
+grey.allwhite idx=0
+insert.s1 n=41 crc=258e6237 node1=12,46,13 idx=3 l=5 r=2
+insert.s2 n=81 crc=e84efec9 node1=61,55,60 idx=3 l=2 r=9
+insert.s3 n=121 crc=500989bb node1=46,1,43 idx=3 l=5 r=2
+insert.s4 n=161 crc=36b82eff node1=1,0,0 idx=3 l=2 r=3
+insert.s5 n=201 crc=23d637bb node1=2,0,1 idx=3 l=3 r=2
+insert.s6 n=241 crc=140b2f21 node1=0,1,2 idx=3 l=257 r=2
+build.random.1 tree=0f25181f root=-1,257,1,-1 built=1
+search.random.1 queries=400 crc=bd45d5f3 visits=29805 stack=0 palette-entries: exact=100 none=0
+build.random.2 tree=44b4ca4d root=-1,257,1,-1 built=1
+search.random.2 queries=400 crc=e55cf9b7 visits=29225 stack=0 palette-entries: exact=100 none=0
+build.greyramp.1 tree=31b45282 root=-1,257,1,-1 built=1
+search.greyramp.1 queries=400 crc=8c744782 visits=25712 stack=0 palette-entries: exact=100 none=0
+build.greyramp.2 tree=31b45282 root=-1,257,1,-1 built=1
+search.greyramp.2 queries=400 crc=e7158893 visits=25364 stack=0 palette-entries: exact=100 none=0
+build.const31.1 tree=9aea267c root=-1,257,1,-1 built=1
+search.const31.1 queries=400 crc=85fb9616 visits=34172 stack=0 palette-entries: exact=100 none=0
+build.const31.2 tree=9aea267c root=-1,257,1,-1 built=1
+search.const31.2 queries=400 crc=f874a3d1 visits=30866 stack=0 palette-entries: exact=100 none=0
+build.rgbmix.1 tree=755c2db7 root=-1,257,1,-1 built=1
+search.rgbmix.1 queries=400 crc=7a0e9273 visits=29720 stack=0 palette-entries: exact=100 none=0
+build.rgbmix.2 tree=755c2db7 root=-1,257,1,-1 built=1
+search.rgbmix.2 queries=400 crc=cae157a0 visits=29372 stack=0 palette-entries: exact=100 none=0
+build.ties.1 tree=a2b10416 root=-1,257,1,-1 built=1
+search.ties.1 queries=400 crc=d49d9b74 visits=35422 stack=0 palette-entries: exact=100 none=0
+build.ties.2 tree=ec84c8c0 root=-1,257,1,-1 built=1
+search.ties.2 queries=400 crc=2d214ffb visits=34718 stack=0 palette-entries: exact=100 none=0
+build.bits8.1 tree=345a999a root=-1,257,1,-1 built=1
+search.bits8.1 queries=400 crc=2acbf052 visits=7534 stack=0 palette-entries: exact=86 none=0
+build.bits8.2 tree=133889b9 root=-1,257,1,-1 built=1
+search.bits8.2 queries=400 crc=30d0867c visits=8584 stack=0 palette-entries: exact=89 none=0
+build.zero.1 tree=55b50431 root=-1,257,1,-1 built=1
+search.zero.1 queries=400 crc=279aae25 visits=76900 stack=0 palette-entries: exact=100 none=0
+build.zero.2 tree=55b50431 root=-1,257,1,-1 built=1
+search.zero.2 queries=400 crc=e1dc305a visits=76900 stack=0 palette-entries: exact=100 none=0
+build/search: changes outside the tree       0
+one.0.0 -> -1 visited=7
+one.0.1 -> -1 visited=7
+one.0.2 -> -1 visited=7
+one.0.3 -> 241 visited=256
+one.1.0 -> -1 visited=6
+one.1.1 -> 4 visited=8
+one.1.2 -> 4 visited=11
+one.1.3 -> -1 visited=7
+one.2.0 -> -1 visited=9
+one.2.1 -> -1 visited=9
+one.2.2 -> 171 visited=76
+one.2.3 -> -1 visited=7
+one.3.0 -> -1 visited=6
+one.3.1 -> 172 visited=6
+one.3.2 -> 172 visited=18
+one.3.3 -> 166 visited=39
+one.4.0 -> -1 visited=6
+one.4.1 -> -1 visited=6
+one.4.2 -> 128 visited=7
+one.4.3 -> 145 visited=63
+one.5.0 -> -1 visited=9
+one.5.1 -> 99 visited=9
+one.5.2 -> 64 visited=19
+one.5.3 -> 170 visited=62
+one.6.0 -> -1 visited=6
+one.6.1 -> -1 visited=6
+one.6.2 -> -1 visited=6
+one.6.3 -> -1 visited=7
+one.7.0 -> -1 visited=10
+one.7.1 -> -1 visited=10
+one.7.2 -> 247 visited=30
+one.7.3 -> -1 visited=7
+PASSED
