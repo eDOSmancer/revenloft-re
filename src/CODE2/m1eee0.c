@@ -9,7 +9,7 @@ struct HS *B00062c00_hH;
    FUN_00020158, FUN_00020a70, FUN_00020bbc, FUN_00020fac, FUN_000210b4, FUN_0002118c, FUN_00021268,
    FUN_000212ec, container_accepts_kind, container_put_item, member_scribe_scroll, FUN_000217a0, FUN_00021ad8, FUN_00021c20,
    FUN_00021c3c, FUN_00021fb0, member_add_strength, member_base_strength, party_slot14_item_effects, item_is_thief_armour, FUN_00022180,
-   party_swap_members, FUN_00022724, FUN_00022988, FUN_00022c20, FUN_00022e70, FUN_000230a0, FUN_00023118 */
+   party_swap_members, FUN_00022724, FUN_00022988, FUN_00022c20, FUN_00022e70, debug_pick_item, FUN_00023118 */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
 #define DAT_00057334 ((unsigned char *)((char *)DAT_00057330 + 0x4))
 #define VIEW_PTR_DAT_00057335 (*(short * *)((char *)DAT_00057330 + 0x5))
@@ -1799,10 +1799,10 @@ done:
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p230a0.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
-/* FUN_000230a0 @ 000230a0: drag the scroll bar with the mouse until a click; a left click jumps there */
+/* debug_pick_item @ 000230a0: drag the scroll bar with the mouse until a click; a left click jumps there */
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short DAT_00059e33; extern int B000758e8_jC, DAT_0005c050;
-void FUN_000230a0(void)
+void debug_pick_item(void)
 {
     int last, v, r;
     last = -1;
@@ -1823,7 +1823,7 @@ void FUN_000230a0(void)
 extern void FUN_0001f790(int item, int ident); /* module prototype */
 extern void FUN_000212ec(void); /* module prototype */
 /* FUN_00023118 @ 00023118: main loop of the inventory/paperdoll screen (tail-calls clock_state_pop) */
-extern void clock_state_push(int), FUN_0003195c(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
+extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
 extern unsigned DAT_00056da8; extern unsigned char DAT_00056dac, DAT_0005d680[], DAT_00058602; /* STANDIN: DAT_0005d680 as an array, as FUN_000212ec declares it (one declaration for the module) */ extern short DAT_00058600; extern int B000755d0_ao, B000755d4_ak;
 void FUN_00023118(void)
 {
@@ -1833,7 +1833,7 @@ void FUN_00023118(void)
     FUN_000212ec();
     while (DAT_0005d680[0] == 1) {
         if (pf_key_peek() == 0x44 && DAT_00058600 != -1)
-            FUN_0003195c(0x80, DAT_00058600, DAT_00058602, B000755d0_ao, B000755d4_ak, 1, 1);
+            floor_item_drop(0x80, DAT_00058600, DAT_00058602, B000755d0_ao, B000755d4_ak, 1, 1);
         if (DAT_00056dac) {
             if (pf_ticks() > DAT_00056da8) {
                 DAT_00056da8 = 0;

@@ -3,8 +3,8 @@
 int B00062ba4_hh;
 int B00062ba0_hT;
 /* BSS end */
-/* Module: spell_item_expire, spell_effect_expire, party_expire_effects, FUN_00018a80, FUN_00018c88, FUN_00018cf4, FUN_00019070,
-   FUN_00019368, spell_pick_direction, spell_monster_at_point, spell_pick_monster, party_give_item_or_drop, spell_conjure_hand_item, spell_play_fx,
+/* Module: spell_item_expire, spell_effect_expire, party_expire_effects, missile_launch, missile_remove, missile_hit_monsters, missile_hit_party,
+   missile_play_sound, spell_pick_direction, spell_monster_at_point, spell_pick_monster, party_give_item_or_drop, spell_conjure_hand_item, spell_play_fx,
    spell_apply_cure, spell_cast_on_member, ui_hide_side_panels, ui_restore_side_panels, spell_party_buff, spell_invisibility, spell_pray_boost,
    spell_study_boost, spell_lock_door, spell_knock, spell_dispel_magic, spell_wizard_eye, spell_death_spell, spell_ray_fan,
    spell_flame_strike, spell_turn_undead, spell_mark_undead_visible, spell_cast
@@ -146,7 +146,7 @@ void party_expire_effects(void)
 /* Round 18 (module 0x186c4): 9 -> 4 lines: the caster clear stores the record fields first and the redraw flag DAT_0005cf5a[who] last (as the listing does). Left: the sound-call register tie below; levers tried: m declared first, m in the inner block (no change). */
 /* [2026-11-09: declaration order from an automatic sweep, 143 diff lines with -3s -ox -oe -oa -ot -w0] */
 /* NEAR MISS (module 0x186a0.. is -oa, as spell_effect_expire), 1 register: under -3s -ox -oe -oa -ot everything matches except the sound call, where the original loads t into edx and B000758d4_jG into eax (mov eax,[mem], 1 byte shorter), here the other way round. Operand orders, || grouping, declaration order tried */
-/* FUN_00018a80 @ 00018a80: launch projectile type t from (x, y) in direction dir, cast by member who (0..3, or a creature): fill the next missile slot, play its sound when audible, step it out of the caster's square, and for a party caster clear the cast state */
+/* missile_launch @ 00018a80: launch projectile type t from (x, y) in direction dir, cast by member who (0..3, or a creature): fill the next missile slot, play its sound when audible, step it out of the caster's square, and for a party caster clear the cast state */
 #include <stdlib.h>
 #include "world.h"
 #define M000718e0_iO ((struct CHR *)&B000718e0_iO)
@@ -156,9 +156,9 @@ struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 struct CHR { char p0[0x132]; unsigned short st; char p134[0x16]; int f14a; char p14e[0xc]; int f15a; char rest[0xea]; };
 extern struct MS B000748ec_bk[]; extern struct CELL B000698e0_b7[]; 
 extern int DAT_0005c038, B000755d0_ao, B000755d4_ak, B000758d4_jG; extern unsigned char DAT_0005bf38, DAT_0005cf5a; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
-extern void party_break_invisibility(int), snd_sfx_queue(char *, int, int, int), FUN_00032e90(struct MS *, int), clock_state_push(int), view_render_frame(void), hud_draw_view_frame(void), gfx_present_page(void), clock_state_pop(void);
-extern int FUN_0003c9dc(unsigned, unsigned);
-void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
+extern void party_break_invisibility(int), snd_sfx_queue(char *, int, int, int), missile_step(struct MS *, int), clock_state_push(int), view_render_frame(void), hud_draw_view_frame(void), gfx_present_page(void), clock_state_pop(void);
+extern int move_point_near_party(unsigned, unsigned);
+void missile_launch(int t, int dir, int who, union FX x, union FX y)
 {
     int snd[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct MS *m;
     party_break_invisibility(who);
@@ -182,8 +182,8 @@ void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
         if (dir < 0) dir += 0x168;
         m->face = 8 - dir / 0x2d;
         if (t != 8) {
-            while (FUN_0003c9dc(m->a, m->b)) {
-                FUN_00032e90(m, 0);
+            while (move_point_near_party(m->a, m->b)) {
+                missile_step(m, 0);
                 if (m->st) break;
             }
         }
@@ -207,12 +207,12 @@ void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
 #undef M000718e0_iO
 /* ---- from src/CODE2/f18c88.c */
 #define M000748ec_bk ((struct SP *)B000748ec_bk)
-/* FUN_00018c88 @ 00018c88: unload spell slot i */
+/* missile_remove @ 00018c88: unload spell slot i */
 void *memmove(void *, const void *, unsigned);
 extern void sys_fatal(const char *);
 extern char *PTR_s_error_unloading_spell__000566a4; extern int DAT_0005c038;
 struct SP { char b[0x16]; }; 
-void FUN_00018c88(int i)
+void missile_remove(int i)
 {
     if (i >= DAT_0005c038) sys_fatal(PTR_s_error_unloading_spell__000566a4);
     memmove(&M000748ec_bk[i], &M000748ec_bk[i + 1], (DAT_0005c038 - 1 - i) * 0x16);
@@ -227,7 +227,7 @@ void FUN_00018c88(int i)
 /* NEAR MISS (round 23, module 0x186c4 -oa, 91 worklist lines) a. first difference: frame 0x20 vs 0x1c and the record address: ours steps a pointer o (edi), the original multiplies i*0x16 at each use (imul ebx,ebp,0x16); decision: the stepped pointer o is not in the source - the calls take &B00064d80_ay[i]. c. done (1 real): 91 -> 45 lines, size -25 -> -1; left: one extra register copy (mov edx,eax) and registers. 865/889 under -3s -oaimert -oe -s (module 0x186c4 is -oa; without -ol: the original multiplies i*0x16 at every use and keeps i in ebp, no strength reduction; under -ox -oe -oa -ot SHAPE 93/152 lines), SHAPE 27, 130 byte lines (was 903/889, SHAPE 74, 162 under -oimert). Structural round 2026-11-10, from the original: (1) the monster-type flag tests are test byte ptr [t + 0x32], k: the flags are an int (*(int *)(t + 0x32) & k, as in the matched spell_flame_strike; a uchar & k compiles to and/movzx/test) - fixed; (2) d = t[0x16] is read after the type test - fixed. Left: (a) cases 2 and 3 (both & 9) are two code blocks in the original (with eax/edx swapped), ours merges them into one (the 24 bytes); the operand order in case 3 does not separate them; (b) ((unsigned char *)B000755d8_aw) + type * 0x41 is shl/add there, imul here (cost choice under register pressure; &((unsigned char *)B000755d8_aw)[...] same); (c) frame slots of mult/r and register choice in the dice block. */
 /* earlier note: 903/889, 461 lines (first draft, new candidate): flow from the listing (dice of the projectile type, thrower class multiplier, bounding box test with unsigned compares, per-type immunity switch 0..6, thrown item path); left: the original indexes B00064d80_ay by i (ebp, imul i*0x16 each time) and keeps a separate walking pointer at [esp+0x10]; frame 7 slots (type*0x45 temp, mult, r, ylo, o, dice, t); here the loop is strength-reduced */
 /* [2026-11-09: declaration order from an automatic sweep, 440 diff lines with -3s -oimelr -oe -s -w0] */
-/* FUN_00018cf4 @ 00018cf4: projectile p hits the monsters it overlaps: weapon damage (f != 0, rolled from the projectile's dice, multiplied for the thrower's class) or the item's damage; 0 when something was hit */
+/* missile_hit_monsters @ 00018cf4: projectile p hits the monsters it overlaps: weapon damage (f != 0, rolled from the projectile's dice, multiplied for the thrower's class) or the item's damage; 0 when something was hit */
 #include "world.h"
 struct PRJ { int a, b; short c8, ca; unsigned short s, type; short timer, w12; unsigned short lo : 11, owner : 3, st : 2; };
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, hp; unsigned short w14; };
@@ -238,7 +238,7 @@ extern struct O B00064d80_ay[100];  extern unsigned char *B00072230_c4, DAT_0005
 extern int FUN_0002c328(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(void *, unsigned char *, int, int, int);
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 /* Round 54 (10 compiles + trace + forced order): the tail is a tie t149 (the FUN_0002c328 result) / t115 (the p->type reload), both 802; forced t115 first the function matches (build/var/r54/ff.sh). tw.py: insert 803..1887 at 14 / 28 or <= 802 at 93 / 95 (between the named nodes type and dice). Tried: damage into its own variable (block: 9, function: 17), the radius in its own variable rd at eight declaration places (9-32). */
-int FUN_00018cf4(struct PRJ *p, int f)
+int missile_hit_monsters(struct PRJ *p, int f)
 {
     int hit; int d; int xlo; struct MTYPE *t; int yhi; struct ITEM *it; int xhi; int type; int mult; int r; unsigned char *dice; int ylo; int i; int c;
     r = 1;
@@ -311,7 +311,7 @@ int FUN_00018cf4(struct PRJ *p, int f)
 /* Structural round 2026-11-10 (module 0x186c4, -oa; same result under flags.csv): with registers and slots masked the only real difference is the fire-ward test, test byte ptr [ch + 0x134], 8 in the original: an int flag word (recipe 43), *(int *)(B000718e0_iO + i * 0x248 + 0x132) & 0x80000. That form gives the original instruction (SHAPE 16 -> 13) but moves the bound variables to other frame slots (100 -> 108 byte lines, size +4 -> -5), so by the acceptance rule it is not kept; apply it together with the slot fix. The rest is the allocation of x0/y0/x1/y1/mult described below. */
 /* NEAR MISS (733/730): logic and order right; left: register/stack allocation of the bounds (original: y0/x0 spilled to [esp]/[esp+4], mult [esp+8], x1/y1 in ebp/ebx; here x1/y1 in edx/esi and the slots permuted) and the class/level reads (original keeps the owner in eax and rereads through edx) */
 /* Round 52: the resistance flag is bit 0x80000 of the int at +0x132 (the flag word combat_monster_attack tests with 0x4000): the original tests it as `test byte ptr [ebp + 0x71a14], 8` (an int & K narrowed, recipe 43), the char read gave mov al / and al,8 / movzx / test: 764 -> 756/730 (+2 filler), structural lines 35 -> 33. The rest of the gap is frame-slot encoding: y0 [esp] / mult [esp+8] in the original, mult [esp] here (declaration climb: no order moves it, recipe 170: weighted references), i a memory counter at [esp+0x10] in both. */
-/* FUN_00019070 @ 00019070: missile m reaches the party square: spell missiles (kind != 0) roll their dice (scaled by the caster level for level-based spells, weaker against fire resistance), thrown objects roll the item damage; Vladislav is never hit */
+/* missile_hit_party @ 00019070: missile m reaches the party square: spell missiles (kind != 0) roll their dice (scaled by the caster level for level-based spells, weaker against fire resistance), thrown objects roll the item damage; Vladislav is never hit */
 #include "world.h"
 struct MS { unsigned a, b; int dir; unsigned short cell, type; short timer, w12; unsigned short b0 : 1, st : 2, face : 3, fr : 3, hit : 1, b10 : 1, own : 3, b14 : 2; };
 struct DICE { unsigned char n, s, a, mul; };
@@ -331,7 +331,7 @@ extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_thr
 #define B000718f0_hO (*(unsigned short (*)[])((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
  
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
-void FUN_00019070(struct MS *p, int f)
+void missile_hit_party(struct MS *p, int f)
 {
     unsigned char *dice; int off; int c, mult, k, d, w;
     unsigned xlo, xhi, yhi, ylo;
@@ -400,7 +400,7 @@ int abs(int);
 #pragma intrinsic(abs)
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
 
-void FUN_00019368(struct MS *m)
+void missile_play_sound(struct MS *m)
 {
     int dy, dx, snd, d;
     { extern int B000755e0_bo; int d; d = B000755e0_bo; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
@@ -532,7 +532,7 @@ int spell_pick_monster(void)
 /* ---- from src/CODE2/f196e0.c */
 /* party_give_item_or_drop @ 000196e0: give one of two items to party member i */
 #include "chars.h"
-extern void FUN_0003195c(int, int, int, int, int, int, int);
+extern void floor_item_drop(int, int, int, int, int, int, int);
 extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 int party_give_item_or_drop(int a, int b, int c, int d, int flag, int i)
@@ -546,8 +546,8 @@ int party_give_item_or_drop(int a, int b, int c, int d, int flag, int i)
         }
     }
     if (k == 12) {
-        if (flag) { FUN_0003195c(0x80, a, c, B000755d0_ao, B000755d4_ak, 1, 0); r = 0; }
-        else { FUN_0003195c(0x80, b, d, B000755d0_ao, B000755d4_ak, 1, 0); r = 1; }
+        if (flag) { floor_item_drop(0x80, a, c, B000755d0_ao, B000755d4_ak, 1, 0); r = 0; }
+        else { floor_item_drop(0x80, b, d, B000755d0_ao, B000755d4_ak, 1, 0); r = 1; }
     }
     return r;
 }
@@ -1122,7 +1122,7 @@ int spell_study_boost(int i)
 /* spell_lock_door @ 0001abc4 */
 #include "world.h"
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
- extern unsigned char *FUN_0002e8c8(int, int);
+ extern unsigned char *level_find_cell_object(int, int);
 #include "records.h"
 extern struct COL B00065a18_cn[256];
 
@@ -1134,7 +1134,7 @@ void spell_lock_door(int i)
     x = pos % B00075618_b1.w;
     y = pos % B00075618_b1.h;
     snd_sfx_queue(((char *)B000758d4_jG) + 0x49, 0xff, 0, 1);
-    p = FUN_0002e8c8(x, y);
+    p = level_find_cell_object(x, y);
     if (p && p[0] == 1) *(int *)(p + 1) |= 0x40;
 }
 
@@ -1143,10 +1143,10 @@ void spell_lock_door(int i)
 /* spell_knock @ 0001ac2c: use the object in front of entity i (door toggle / lever); compiled with its module's
    -oa, where the natural declaration order x, y gives the original registers (without -oa it needed y before x) */
 #include "world.h"
-#define FUN_0002e8c8 ((struct OBJ *(*)(int, int))FUN_0002e8c8)
+#define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
-extern void FUN_000102a8(int), hud_party_say(int, int);  extern int FUN_00030c0c(int, int, struct OBJ *), FUN_00030cf4(int), party_random_able_member(void);
+extern void script_run_trigger(int), hud_party_say(int, int);  extern int door_try_toggle(int, int, struct OBJ *), interact_lock_key_pickable(int), party_random_able_member(void);
 
 void spell_knock(int i)
 {
@@ -1155,19 +1155,19 @@ void spell_knock(int i)
     x = pos % B00075618_b1.w;
     y = pos % B00075618_b1.h;
     snd_sfx_queue(((char *)B000758d4_jG) + 0x32, 0xff, 0, 1);
-    p = FUN_0002e8c8(x, y);
+    p = level_find_cell_object(x, y);
     if (p) {
         if (p->kind == 1) {
             if (*(int *)((char *)p + 1) & 0x40) *(int *)((char *)p + 1) &= ~0x40;
             else if (p->c6) {
                 saved = p->open;
                 p->open = 1;
-                FUN_00030c0c(x, y, p);
+                door_try_toggle(x, y, p);
                 p->open = saved;
             }
         } else if (p->kind == 4) {
-            if (FUN_00030cf4(p->c6)) {
-                FUN_000102a8(p->c2);
+            if (interact_lock_key_pickable(p->c6)) {
+                script_run_trigger(p->c2);
                 *(int *)((char *)p + 1) &= ~4;
                 return;
             }
@@ -1176,7 +1176,7 @@ void spell_knock(int i)
     }
 }
 
-#undef FUN_0002e8c8
+#undef level_find_cell_object
 #undef snd_sfx_queue
 /* ---- from src/CODE2/f1ad24.c */
 extern void spell_item_expire(int i, int k); /* module prototype */
@@ -1213,7 +1213,7 @@ void spell_dispel_magic(int who)
 /* ---- from src/CODE2/f1ae30.c */
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 /* spell_wizard_eye @ 0001ae30: fly a missile along the view direction until it hits something (the step is an int d[2] array: d[0] = dy, d[1] = dx) */
-extern void FUN_0003df2c(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short FUN_0003d5d0(int, int, int);
+extern void move_step_vector(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short move_can_stand_at(int, int, int);
 extern int B000755d0_ao, B000755d4_ak, DAT_0005c658;
 void spell_wizard_eye(void)
 {
@@ -1222,10 +1222,10 @@ void spell_wizard_eye(void)
     y = B000755d4_ak;
     snd_sfx_queue((*(char **)&B000758d4_jG) + 0x48, 0xff, 0, 1);
     while (1) {
-        FUN_0003df2c(&d[1], &d[0], 0x5000, DAT_0005c658);
+        move_step_vector(&d[1], &d[0], 0x5000, DAT_0005c658);
         B000755d0_ao += d[1];
         B000755d4_ak += d[0];
-        if (FUN_0003d5d0(B000755d4_ak, B000755d0_ao, -2) == 0) break;
+        if (move_can_stand_at(B000755d4_ak, B000755d0_ao, -2) == 0) break;
         view_render_frame();
         gfx_present_page();
     }
@@ -1296,7 +1296,7 @@ struct MCELL { unsigned short lo : 6, seen : 1, door : 1, rest : 8; };
 #define M00064d80_ay ((struct EFL *)B00064d80_ay)
 #define M000698e0_b7 ((struct MCELL *)B000698e0_b7)
 extern int B000758bc_al;
-extern short FUN_0002e930(int);
+extern short level_door_open_state(int);
 void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py)
 {
     union FX x; int r; int a; int cell; int save; int dx; int done; int i; int dy; int k; unsigned char *t; int rr; int ang; /* STANDIN: ray step as two scalars dx = d[1], dy = d[0]; declaration order searched (frame slot order) */
@@ -1310,10 +1310,10 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
         ang = DAT_0005c658 + a;
         while (ang < 0) ang += 360;
         while (ang >= 360) ang -= 360;
-        FUN_0003df2c(&dx, &dy, 0xa000, ang);
+        move_step_vector(&dx, &dy, 0xa000, ang);
         y.v = py;
         x.v = px;
-        while (FUN_0003c9dc(y.v, x.v)) {
+        while (move_point_near_party(y.v, x.v)) {
             y.v += dy;
             x.v += dx;
         }
@@ -1332,7 +1332,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
             if (y.s.i >= B00075618_b1.h || x.s.i >= B00075618_b1.w) continue;
             cell = y.s.i * B00075618_b1.w + x.s.i;
             if (M000698e0_b7[cell].door) {
-                if (FUN_0002e930(cell)) hit = 1;
+                if (level_door_open_state(cell)) hit = 1;
             } else if (M000698e0_b7[cell].lo) hit = 1;
             if (hit) break;
             if (mark) {
@@ -1382,7 +1382,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
     do {
         for (i = 0; i < DAT_0005c038; i++) {
             if (M000748ec_bk[i].type == kind) {
-                FUN_00018c88(i);
+                missile_remove(i);
                 break;
             }
         }
@@ -1396,7 +1396,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
 #undef M000698e0_b7
 
 /* ---- from src/CODE2/f1b410.c */
-extern void FUN_00018c88(int i); /* module prototype */
+extern void missile_remove(int i); /* module prototype */
 /* spell_flame_strike @ 0001b410: a monster dies: record the corpse, spawn loot, play the death animation */
 #include "dice.h"
 #define B00072230_c4 ((char *)B00072230_c4)
@@ -1434,7 +1434,7 @@ void spell_flame_strike(int i)
     view_render_frame();
     gfx_present_page();
     snd_sfx_flush_queue();
-    FUN_00018c88(DAT_0005c038 - 1);
+    missile_remove(DAT_0005c038 - 1);
 }
 
 #undef B00072230_c4
@@ -1516,7 +1516,7 @@ void spell_turn_undead(int i, int evil)
 /* ---- from src/CODE2/f1b6f4.c */
 /* spell_mark_undead_visible @ 0001b6f4: mark every visible entity whose kind has flag 0x20.
    Round 61 (blind rewrite): the entity record's +8..+0xb is one int flag word (the original writes +8 as a dword in mon_respawn_random_cell and
-   FUN_000281b4 too); the word-sized OR constant is the conflict node the byte form (f9 |= 2) lacked. */
+   level_enter too); the word-sized OR constant is the conflict node the byte form (f9 |= 2) lacked. */
 struct MF { int a, b; int fl; unsigned short s, type; short timer, hp; unsigned short w14; };
 #define M00064d80_ay ((struct MF *)B00064d80_ay)
 void spell_mark_undead_visible(void)
@@ -1531,7 +1531,7 @@ void spell_mark_undead_visible(void)
 /* ---- from src/CODE2/wip/f1b950.c */
 /* Round 64 lane AM: MATCH in module context (realcc). */
 /* NEAR MISS (round 23, module 0x186c4 -oa, 27 worklist lines) a. first difference: case 4, f13a = clock_game_ticks() + party_class_level(4, who) * 0x2a30: the multiply temp is edi in ours (orig edx, product into edi only at the end); the same at the next (x+0xa)*7 product; decision: registers of the expanded multiply whose result lives across the call (allocation), not structural; no compile spent. Earlier: 3466/3463 under -3s -ox -oe -ot (module 0x1b950 is this function alone; -ol puts who/r in the original ebx/esi, -oimert swapped them in every case: flags.csv now has the plain module set of the 0x1c6e0 neighbour), SHAPE 110, 271 byte lines (was 3472/3463, 484 lines). Structural round 2026-11-10: (1) case 0x4 adds 0x34 to B000758d4_jG (global first, like every other case) - fixed; (2) case 0x5c had the t == -1 test reversed, so it got its own cmp eax,eax failure stub; in the original it jumps to the stub shared with 0x1a/0x19/0x29 - fixed (same form as the others). Left (allocation): case 0x1 temp in ebx there, edi here; case 0x1a spills the party_class_level result to the frame slot there, keeps it in ebx here; case 0x4 multiply by 0x2a30 uses edi as the scratch there (4 bytes longer); MASK's imul writes eax there, edx here (MASK written as kind * 0x45 + base and as a struct KT array: no change). */
-extern void FUN_00018a80(int t, int dir, int who, union FX x, union FX y); /* module prototype */
+extern void missile_launch(int t, int dir, int who, union FX x, union FX y); /* module prototype */
 extern int spell_pick_direction(int mode); /* module prototype */
 extern int spell_pick_monster(void); /* module prototype */
 extern int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b); /* module prototype */
@@ -1558,7 +1558,7 @@ extern void shade_set_boost(int), hud_draw_party_panels(int), party_set_slot_ide
 extern void hud_party_say(int, int);
 #include "dice.h"
 #define B00072230_c4 ((char *)B00072230_c4)
-#define FUN_00018a80 ((void (*)(int, int, int, int, int))FUN_00018a80)
+#define missile_launch ((void (*)(int, int, int, int, int))missile_launch)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 extern int party_class_level(int, int), clock_game_ticks(void);
 #undef M00064d80_ay
@@ -1794,30 +1794,30 @@ int spell_cast(unsigned sp, int who)
         break;
     case 0x1c:
         d = spell_pick_direction(1);
-        FUN_00018a80(1, d, who, B000755d4_ak, B000755d0_ao);
+        missile_launch(1, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0x15:
         d = spell_pick_direction(1);
-        FUN_00018a80(0, d, who, B000755d4_ak, B000755d0_ao);
+        missile_launch(0, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0xf:
         d = spell_pick_direction(1);
-        FUN_00018a80(2, d, who, B000755d4_ak, B000755d0_ao);
+        missile_launch(2, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0x28:
         d = spell_pick_direction(1);
-        FUN_00018a80(3, d, who, B000755d4_ak, B000755d0_ao);
+        missile_launch(3, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0x16:
         d = spell_pick_direction(1);
-        FUN_00018a80(4, d, who, B000755d4_ak, B000755d0_ao);
+        missile_launch(4, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0x56:
         r = spell_conjure_hand_item(0xa5, who, 0x38, -1, -1, -1, -1);
         break;
     case 5:
         d = spell_pick_direction(1);
-        FUN_00018a80(6, d, who, B000755d4_ak, B000755d0_ao);
+        missile_launch(6, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0x66:
         snd_sfx_queue(B000758d4_jG + 0x3b, 0xff, 0, 1);
@@ -1897,7 +1897,7 @@ int spell_cast(unsigned sp, int who)
 #undef M00064d80_ay
 #undef M000718e0_iO
 #undef B00072230_c4
-#undef FUN_00018a80
+#undef missile_launch
 #undef snd_sfx_queue
 #undef MTF
 

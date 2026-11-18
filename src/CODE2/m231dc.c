@@ -2,11 +2,11 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 int B00062c10_h8;
 /* BSS end */
-/* Module: FUN_000231dc, cine_stream_pos, cine_read_u8, cine_read_u16, cine_read_u32, cine_read_bytes, cine_read_palette,
+/* Module: level_remove_story_door, cine_stream_pos, cine_read_u8, cine_read_u16, cine_read_u32, cine_read_bytes, cine_read_palette,
    cine_decode_rle_frame, cine_draw_delta_picture, cine_step_sequence, cine_run_command, cine_play_frames, cine_open_file, cine_begin,
    cine_end, cine_play */
 /* ---- from build/var/mod/parts/p231dc.c */
-/* FUN_000231dc @ 000231dc: remove the 0x3c door at (13, 31) from the door list.
+/* level_remove_story_door @ 000231dc: remove the 0x3c door at (13, 31) from the door list.
    The door count is the third short of a block of list counts at 0x758a2 (entities, ?, doors; f271fc saves it
    with &DAT_000758a6). Declared as a plain global, -oa makes it
    a register candidate (OW cg conflict.c: N_MEMORY names get conflicts under RELAX_ALIAS) and it is cached in si
@@ -23,7 +23,7 @@ extern unsigned char B00072238_dL[];
 #define DR_KIND(i) (*(unsigned short *)((char *)&B00072246_dJ + (i) * 0x16))
 #define DR_X(i)    (*(short *)((char *)&B0007223e_dx + (i) * 0x16))
 #define DR_Y(i)    (*(short *)((char *)&B0007223a_et + (i) * 0x16))
-void FUN_000231dc(void)
+void level_remove_story_door(void)
 {
     int i;
     for (i = 0; i < B00075618_b1.ndoor; i++) {
@@ -392,12 +392,12 @@ void cine_begin(int *pmode, int *a, int *b, int *c, int *d)
 
 #undef pf_file_seek
 /* ---- from build/var/mod/parts/p23c88.c */
-extern void FUN_000231dc(void); /* module prototype */
+extern void level_remove_story_door(void); /* module prototype */
 #define DAT_00057f84 ((void *)DAT_00057f84)
 /* cine_end @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
 void *memset(void *, int, unsigned);
 extern void mem_free(void *), pf_file_close(int), FUN_0001ec1c(void), snd_sfx_stop(void), snd_music_fade_out(int), gfx_clear_both_pages(void), gfx_set_palette(unsigned char *), cursor_show(void);
-extern void quest_flag_set(int), snd_music_wait_fade(void), snd_music_stop(void), FUN_000281b4(int), party_give_item(int), pal_load(unsigned char *, int, int, char *, int);
+extern void quest_flag_set(int), snd_music_wait_fade(void), snd_music_stop(void), level_enter(int), party_give_item(int), pal_load(unsigned char *, int, int, char *, int);
 extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), clock_state_pop(void);
 extern int snd_music_get_group(void);
  extern int DAT_00057f7c, DAT_0005c658, DAT_0005c034;
@@ -422,15 +422,15 @@ void cine_end(int sc, int s, int v, int f, int p)
     case 1: quest_flag_set(0x2b); break;
     case 2: case 3: case 4: case 5:
         B000755d2_ai = 0x16; B000755d6_ae = 0xd; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0;
-        snd_music_wait_fade(); snd_music_stop(); s = -2; FUN_000281b4(0xc);
+        snd_music_wait_fade(); snd_music_stop(); s = -2; level_enter(0xc);
         break;
     case 6:
         B000755d2_ai = 0x17; B000755d6_ae = 0x17; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0x10e;
-        snd_music_wait_fade(); snd_music_stop(); s = -2; FUN_000281b4(0xc);
+        snd_music_wait_fade(); snd_music_stop(); s = -2; level_enter(0xc);
         break;
     case 7:
         B000755d2_ai = 2; B000755d6_ae = 0x41; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0x10e;
-        snd_music_wait_fade(); snd_music_stop(); FUN_000281b4(0xb); quest_flag_set(0x25); party_give_item(0x6e); s = -2; FUN_000231dc();
+        snd_music_wait_fade(); snd_music_stop(); level_enter(0xb); quest_flag_set(0x25); party_give_item(0x6e); s = -2; level_remove_story_door();
         break;
     case 9:
         B000755d2_ai = 0x15; B000755d6_ae = 0x2b; DAT_0005c658 = 0xb4;

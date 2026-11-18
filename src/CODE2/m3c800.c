@@ -4,20 +4,20 @@ int B0007b638_d2;
 int B0007b634_e6;
 int B0007b630_hz;
 /* BSS end */
-/* Module: FUN_0003c800, FUN_0003c8e4, FUN_0003c9dc, FUN_0003ca5c, FUN_0003cad4, FUN_0003cc88, FUN_0003ceb8,
-   FUN_0003d004, FUN_0003d234, FUN_0003d2f4, FUN_0003d3c4, party_teleport, FUN_0003d5d0, party_elf_vision,
-   party_spot_secret_door, party_move, FUN_0003df2c, party_move_dir, party_motion_update */
+/* Module: move_hits_monster, move_point_in_hostile, move_point_near_party, move_cell_has_exit_gate, story_finale_enter, move_fixture_blocks, story_mirror_flight,
+   story_mirror_touch, story_vladislav_leaves, story_irmgarde_leaves, move_stub_empty, party_teleport, move_can_stand_at, party_elf_vision,
+   party_spot_secret_door, party_move, move_step_vector, party_move_dir, party_motion_update */
 /* One object, compiled as the original module (-3s -ot -d2 -oe -s). Every external has one declaration; where a
    function below sees a symbol with another type, it reads it through a cast view of that one symbol
    (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for calls) instead of a second extern
    name: an extra EXTDEF name fills the object writer's name buffer and moves the LEDATA record cuts
    (recipe 17). TODO types (plan step 2): give each symbol its one real type. */
 /* ---- from build/var/mod/parts/p3c800.c */
-/* FUN_0003c800 @ 0003c800: is (y, x) within reach of a living monster other than skip; unoptimised module */
+/* move_hits_monster @ 0003c800: is (y, x) within reach of a living monster other than skip; unoptimised module */
 #include "world.h"
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
 extern struct O B00064d80_ay[];  extern unsigned char *B00072230_c4;
-int FUN_0003c800(unsigned y, unsigned x, int skip)
+int move_hits_monster(unsigned y, unsigned x, int skip)
 {
     {
         int i; int r; unsigned y0; unsigned y1; unsigned x0; unsigned x1;
@@ -41,11 +41,11 @@ int FUN_0003c800(unsigned y, unsigned x, int skip)
 
 /* ---- from build/var/mod/parts/p3c8e4.c */
 #define O T1_O
-/* FUN_0003c8e4 @ 0003c8e4: is (y, x) inside a living person monster other than skip; unoptimised module */
+/* move_point_in_hostile @ 0003c8e4: is (y, x) inside a living person monster other than skip; unoptimised module */
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
 #define M00064d80_ay ((struct O *)B00064d80_ay)
 extern int mon_type_is_hostile(int);
-int FUN_0003c8e4(unsigned y, unsigned x, int skip)
+int move_point_in_hostile(unsigned y, unsigned x, int skip)
 {
     {
         int i; int r; unsigned y0; unsigned y1; unsigned x0; unsigned x1;
@@ -71,9 +71,9 @@ int FUN_0003c8e4(unsigned y, unsigned x, int skip)
 #undef M00064d80_ay
 #undef O
 /* ---- from build/var/mod/parts/p3c9dc.c */
-/* FUN_0003c9dc @ 0003c9dc: is the point (y, x) within 0x8fa0 of the party on both axes; debug-info module (-3s -d2 -oe -s: -d2 keeps "add [mem],-c" that -od turns into sub; locals in an inner block; first-declared gets the lowest slot) */
+/* move_point_near_party @ 0003c9dc: is the point (y, x) within 0x8fa0 of the party on both axes; debug-info module (-3s -d2 -oe -s: -d2 keeps "add [mem],-c" that -od turns into sub; locals in an inner block; first-declared gets the lowest slot) */
 extern unsigned B000755d0_ao, B000755d4_ak;
-int FUN_0003c9dc(unsigned y, unsigned x)
+int move_point_near_party(unsigned y, unsigned x)
 {
     {
         unsigned x0, x1, y0, y1;
@@ -91,10 +91,10 @@ int FUN_0003c9dc(unsigned y, unsigned x)
 }
 
 /* ---- from build/var/mod/parts/p3ca5c.c */
-/* FUN_0003ca5c @ 0003ca5c: is there a scenery object of type 0xad at map cell (y, x); unoptimised module */
+/* move_cell_has_exit_gate @ 0003ca5c: is there a scenery object of type 0xad at map cell (y, x); unoptimised module */
 struct SO { short xf, x, yf, y; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
 extern struct SO B00072238_dL[]; 
-int FUN_0003ca5c(int y, int x)
+int move_cell_has_exit_gate(int y, int x)
 {
     {
         int i;
@@ -108,16 +108,16 @@ int FUN_0003ca5c(int y, int x)
 }
 
 /* ---- from build/var/mod/parts/p3cad4.c */
-/* FUN_0003cad4 @ 0003cad4: the end: the party is put at the gate and Vladislav, Irmgarde and Tatiana leave; debug-info module */
+/* story_finale_enter @ 0003cad4: the end: the party is put at the gate and Vladislav, Irmgarde and Tatiana leave; debug-info module */
 extern int party_find_npc(char *), quest_flag_test(int);
-extern void FUN_000281b4(int), party_drop_pack(int), quest_flag_clear(int), quest_flag_set(int), party_check_all_down(void);
+extern void level_enter(int), party_drop_pack(int), quest_flag_clear(int), quest_flag_set(int), party_check_all_down(void);
 extern char B000718e0_iO[];
 #define B000718f0_hO ((unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
 extern int DAT_0005c658, DAT_0005bf44;  extern unsigned char DAT_0005cf5a[];
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
 #define CH16(i) (*(unsigned short *)((char *)B000718f0_hO + (i) * 0x248))
-void FUN_0003cad4(void)
+void story_finale_enter(void)
 {
     int vl, ta, ir, i;
     ((short *)&M000755d0_ao)[1] = 0x26;
@@ -125,7 +125,7 @@ void FUN_0003cad4(void)
     ((short *)&M000755d4_ak)[1] = 0x37;
     ((short *)&M000755d4_ak)[0] = 0x8000;
     DAT_0005c658 = 0x5a;
-    FUN_000281b4(0x18);
+    level_enter(0x18);
     DAT_0005bf44 = 0x12;
     vl = party_find_npc("VLADISLAV");
     ir = party_find_npc("IRMGARDE");
@@ -167,10 +167,10 @@ void FUN_0003cad4(void)
 #undef M000755d4_ak
 #undef CH16
 /* ---- from build/var/mod/parts/p3cc88.c */
-extern void FUN_0003cad4(void); /* module prototype */
+extern void story_finale_enter(void); /* module prototype */
 #define O T5_O
 #define SO T5_SO
-/* FUN_0003cc88 @ 0003cc88: does a solid scenery object block (y, x) for mover who (-1: the party, who may pass the two gates and the exit); 2 when the party was moved; debug-info module */
+/* move_fixture_blocks @ 0003cc88: does a solid scenery object block (y, x) for mover who (-1: the party, who may pass the two gates and the exit); 2 when the party was moved; debug-info module */
 struct SO { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
 struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned char rest[0x45 - 0x3a]; };
 struct O { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
@@ -181,8 +181,8 @@ extern unsigned char *B000755dc_aX; extern int DAT_0005c6c8;
 #define B00072230_c4 (*(struct MT **)&B00072230_c4)
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
-extern void view_set_facing(int), FUN_000281b4(int);
-int FUN_0003cc88(unsigned y, unsigned x, int who)
+extern void view_set_facing(int), level_enter(int);
+int move_fixture_blocks(unsigned y, unsigned x, int who)
 {
     int i; unsigned a, b, c, d; unsigned char *t;
     for (i = 0; i < B00075618_b1.ndoor; i++) {
@@ -206,7 +206,7 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
                             ((short *)&M000755d4_ak)[1] = 0xa;
                             ((short *)&M000755d4_ak)[0] = 0x8000;
                             view_set_facing(0xb4);
-                            FUN_000281b4(0x13);
+                            level_enter(0x13);
                             return 2;
                         } else if (DAT_0005c6c8 == 0xa) {
                             ((short *)&M000755d0_ao)[1] = 6;
@@ -214,12 +214,12 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
                             ((short *)&M000755d4_ak)[1] = 0x3e;
                             ((short *)&M000755d4_ak)[0] = 0x8000;
                             view_set_facing(0xb4);
-                            FUN_000281b4(6);
+                            level_enter(6);
                             return 2;
                         }
                     }
                 } else if (M00072238_dL[i].type == 0x7a) {
-                    FUN_0003cad4();
+                    story_finale_enter();
                     return 2;
                 } else return 1;
             } else {
@@ -241,17 +241,17 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
 #undef O
 #undef SO
 /* ---- from build/var/mod/parts/p3ceb8.c */
-/* FUN_0003ceb8 @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
+/* story_mirror_flight @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
 extern int DAT_0005bf30, B0007b630_hz, B0007b634_e6, DAT_0005c050, B000758ec_bl, DAT_0005c658;
 extern void sys_frame_mark(void), gfx_set_draw_page(unsigned char), view_render_frame(void), gfx_draw_resource_picture(int, int, int, int), res_release(int, int);
-extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int); extern int pf_key_peek(void);
+extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), level_enter(int); extern int pf_key_peek(void);
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
 #define XF (((short *)&M000755d0_ao)[0])
 #define XI (((short *)&M000755d0_ao)[1])
 #define YF (((short *)&M000755d4_ak)[0])
 #define YI (((short *)&M000755d4_ak)[1])
-void FUN_0003ceb8(void)
+void story_mirror_flight(void)
 {
     int i;
     DAT_0005bf30 = 2;
@@ -272,7 +272,7 @@ void FUN_0003ceb8(void)
             YI = 0x23;
             DAT_0005c658 = 0xb4;
             XF = YF = 0x8000;
-            FUN_000281b4(0x11);
+            level_enter(0x11);
         }
     }
     DAT_0005bf30 = 0;
@@ -281,7 +281,7 @@ void FUN_0003ceb8(void)
         YI = 0x23;
         DAT_0005c658 = 0xb4;
         XF = YF = 0x8000;
-        FUN_000281b4(0x11);
+        level_enter(0x11);
     }
 }
 
@@ -292,22 +292,22 @@ void FUN_0003ceb8(void)
 #undef YF
 #undef YI
 /* ---- from build/var/mod/parts/p3d004.c */
-extern void FUN_0003ceb8(void); /* module prototype */
-/* FUN_0003d004 @ 0003d004: use of item slot k: the mirror (items 0x242..0x247) ends the game in the castle areas or brings the party out of the crypt, else it hurts everybody and turns the party round; 1 when used; debug-info module */
+extern void story_mirror_flight(void); /* module prototype */
+/* story_mirror_touch @ 0003d004: use of item slot k: the mirror (items 0x242..0x247) ends the game in the castle areas or brings the party out of the crypt, else it hurts everybody and turns the party round; 1 when used; debug-info module */
 extern int quest_flag_test(int), FUN_0002c328(int, int, int, int);
 #pragma aux FUN_0002c328 modify [eax ebx ecx edx];
-extern void FUN_000281b4(int), view_render_frame(void), gfx_present_page(void), combat_damage_member(int, int), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void);
+extern void level_enter(int), view_render_frame(void), gfx_present_page(void), combat_damage_member(int, int), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void);
  extern int DAT_0005c6c8, B0007b630_hz, B0007b634_e6, DAT_0005c658, B000758ec_bl, DAT_0005bf44;
 
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
-int FUN_0003d004(int k)
+int story_mirror_touch(int k)
 {
     int sy, sx, i;
     if (quest_flag_test(0x3e)) {
         if (B00075618_b1.t0[k] >= 0x242 && B00075618_b1.t0[k] <= 0x247) {
             if (DAT_0005c6c8 == 8 || DAT_0005c6c8 == 0x12 || DAT_0005c6c8 == 0x17 || DAT_0005c6c8 == 0x18 || DAT_0005c6c8 == 0x19 || DAT_0005c6c8 == 0x1a || DAT_0005c6c8 == 0x1f) {
-                FUN_0003ceb8();
+                story_mirror_flight();
                 return 1;
             }
             if (DAT_0005c6c8 == 0x10 || DAT_0005c6c8 == 0x11) {
@@ -316,7 +316,7 @@ int FUN_0003d004(int k)
                 ((short *)&M000755d4_ak)[1] = 2;
                 ((short *)&M000755d4_ak)[0] = 0x8000;
                 DAT_0005c658 = 0;
-                FUN_000281b4(0x1f);
+                level_enter(0x1f);
                 return 1;
             }
         }
@@ -352,11 +352,11 @@ int FUN_0003d004(int k)
 #undef M000755d0_ao
 #undef M000755d4_ak
 /* ---- from build/var/mod/parts/p3d234.c */
-/* FUN_0003d234 @ 0003d234: Vladislav leaves the party for good; unoptimised module */
+/* story_vladislav_leaves @ 0003d234: Vladislav leaves the party for good; unoptimised module */
 void *memset(void *, int, unsigned);
-extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), FUN_00024be0(int), quest_flag_clear(int), party_check_all_down(void);
+extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 extern char B000718e0_iO[]; extern unsigned char DAT_0005cf5a[];
-void FUN_0003d234(void)
+void story_vladislav_leaves(void)
 {
     int k;
     k = party_find_npc("VLADISLAV");
@@ -364,7 +364,7 @@ void FUN_0003d234(void)
         hud_party_say(k, 0x2fb);
         party_drop_pack(k);
         memset(B000718e0_iO + k * 0x248 + 0x40, 0, 0x2a);
-        FUN_00024be0(k);
+        npc_store_template(k);
         quest_flag_clear(0xc);
         memset(B000718e0_iO + k * 0x248, 0xff, 0x248);
         *(unsigned short *)(B000718e0_iO + k * 0x248 + 0x10) = 0x8000;
@@ -374,11 +374,11 @@ void FUN_0003d234(void)
 }
 
 /* ---- from build/var/mod/parts/p3d2f4.c */
-/* FUN_0003d2f4 @ 0003d2f4: Irmgarde leaves the party for good unless she is gone already; unoptimised module */
+/* story_irmgarde_leaves @ 0003d2f4: Irmgarde leaves the party for good unless she is gone already; unoptimised module */
 void *memset(void *, int, unsigned);
-extern int party_find_npc(char *); extern void party_drop_pack(int), FUN_00024be0(int), quest_flag_clear(int), party_check_all_down(void);
+extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 extern char B000718e0_iO[]; extern unsigned char DAT_0005cf5a[]; extern int DAT_0005bf44;
-void FUN_0003d2f4(void)
+void story_irmgarde_leaves(void)
 {
     int k;
     k = party_find_npc("IRMGARDE");
@@ -387,7 +387,7 @@ void FUN_0003d2f4(void)
             DAT_0005bf44 = 0x49;
             party_drop_pack(k);
             memset(B000718e0_iO + k * 0x248 + 0x40, 0, 0x2a);
-            FUN_00024be0(k);
+            npc_store_template(k);
             quest_flag_clear(9);
             memset(B000718e0_iO + k * 0x248, 0xff, 0x248);
             *(unsigned short *)(B000718e0_iO + k * 0x248 + 0x10) = 0x8000;
@@ -398,15 +398,15 @@ void FUN_0003d2f4(void)
 }
 
 /* ---- from build/var/mod/parts/p3d3c4.c */
-/* FUN_0003d3c4 @ 0003d3c4: empty stub (debug-info module) */
-void FUN_0003d3c4(void)
+/* move_stub_empty @ 0003d3c4: empty stub (debug-info module) */
+void move_stub_empty(void)
 {
 }
 
 /* ---- from build/var/mod/parts/p3d3d8.c */
-extern int FUN_0003ca5c(int y, int x); /* module prototype */
-extern void FUN_0003d234(void); /* module prototype */
-extern void FUN_0003d2f4(void); /* module prototype */
+extern int move_cell_has_exit_gate(int y, int x); /* module prototype */
+extern void story_vladislav_leaves(void); /* module prototype */
+extern void story_irmgarde_leaves(void); /* module prototype */
 #define O T11_O
 /* party_teleport @ 0003d3d8: teleport the party to map cell (cy, cx) of level lev, turning by dirs * 45 degrees; monsters standing there are pushed away; debug-info module */
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
@@ -414,11 +414,11 @@ struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, 
 
 extern unsigned B000755d0_ao, B000755d4_ak; extern int DAT_0005c658, DAT_0005c6c8;
 extern int mon_respawn_random_cell(int);
-extern void view_set_facing(int), FUN_000281b4(int), snd_sfx_queue(int, int, int, int);
+extern void view_set_facing(int), level_enter(int), snd_sfx_queue(int, int, int, int);
 void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
 {
     int found, old, i, r; unsigned a, b, c, d;
-    found = FUN_0003ca5c(y, x);
+    found = move_cell_has_exit_gate(y, x);
     ((short *)&B000755d0_ao)[1] = cy;
     ((short *)&B000755d0_ao)[0] = 0x8000;
     ((short *)&B000755d4_ak)[1] = cx;
@@ -427,7 +427,7 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
     while (DAT_0005c658 >= 0x168) DAT_0005c658 -= 0x168;
     view_set_facing(DAT_0005c658);
     old = DAT_0005c6c8;
-    FUN_000281b4(lev);
+    level_enter(lev);
     for (i = 0; i < B00075618_b1.nent; i++) {
         if (M00064d80_ay[i].dead) continue;
         b = M00064d80_ay[i].b;
@@ -448,8 +448,8 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
         }
     }
     if (old == DAT_0005c6c8) found = 1;
-    if (old == 5 && DAT_0005c6c8 != 5) FUN_0003d234();
-    if (DAT_0005c6c8 == 0xb && old != 0xb) FUN_0003d2f4();
+    if (old == 5 && DAT_0005c6c8 != 5) story_vladislav_leaves();
+    if (DAT_0005c6c8 == 0xb && old != 0xb) story_irmgarde_leaves();
     if (DAT_0005c6c8 == 0xa && old == 0xa) ;
     if (found) snd_sfx_queue(7, 0xff, 1, 1);
 }
@@ -457,13 +457,13 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
 #undef M00064d80_ay
 #undef O
 /* ---- from build/var/mod/parts/p3d5d0.c */
-extern int FUN_0003c800(unsigned y, unsigned x, int skip); /* module prototype */
-extern int FUN_0003c9dc(unsigned y, unsigned x); /* module prototype */
-extern int FUN_0003cc88(unsigned y, unsigned x, int who); /* module prototype */
-extern int FUN_0003d004(int k); /* module prototype */
+extern int move_hits_monster(unsigned y, unsigned x, int skip); /* module prototype */
+extern int move_point_near_party(unsigned y, unsigned x); /* module prototype */
+extern int move_fixture_blocks(unsigned y, unsigned x, int who); /* module prototype */
+extern int story_mirror_touch(int k); /* module prototype */
 extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev); /* module prototype */
 #define O T12_O
-/* FUN_0003d5d0 @ 0003d5d0: can mover who (-1 party, -2 probe, 0..0x18f a creature, 0x190 missile) stand at (x, y)?  Scans the squares under its bounding box for walls, doors and markers, then tests objects and creatures; 1 free, 0 blocked, -1 hit; debug-info module */
+/* move_can_stand_at @ 0003d5d0: can mover who (-1 party, -2 probe, 0..0x18f a creature, 0x190 missile) stand at (x, y)?  Scans the squares under its bounding box for walls, doors and markers, then tests objects and creatures; 1 free, 0 blocked, -1 hit; debug-info module */
 struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass : 1, rest : 3; };
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 struct O { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
@@ -472,11 +472,11 @@ extern struct CELL B000698e0_b7[];
 #define M00064d80_ay ((struct O *)B00064d80_ay)
 #define B00072230_c4 (*(struct TY **)&B00072230_c4)
  extern int DAT_0005f048;
-extern struct MK *FUN_0002e8c8(int, int);
-extern unsigned short FUN_0002e930(int);
-extern void FUN_00030c0c(int, int, struct MK *);
+extern struct MK *level_find_cell_object(int, int);
+extern unsigned short level_door_open_state(int);
+extern void door_try_toggle(int, int, struct MK *);
 
-short FUN_0003d5d0(int x, int y, int who)
+short move_can_stand_at(int x, int y, int who)
 {
     int x0, y0, x1, y1, blocked, n, last, cell, i, j, r, door, sv, t; struct MK *p;
     t = x; t += -0x5800; x0 = ((short *)&t)[1];
@@ -494,10 +494,10 @@ short FUN_0003d5d0(int x, int y, int who)
             if (i < 0 || i >= B00075618_b1.w) continue;
             if (last != cell) {
                 last = cell;
-                p = FUN_0002e8c8(i, j);
+                p = level_find_cell_object(i, j);
             }
             if (B000698e0_b7[cell].door) {
-                door = FUN_0002e930(cell);
+                door = level_door_open_state(cell);
                 if (door) {
                     if (p && p->kind != 8) {
                         if (door == 0x8000) {
@@ -505,7 +505,7 @@ short FUN_0003d5d0(int x, int y, int who)
                                 if (!p->a7) {
                                     sv = p->on;
                                     p->on = 1;
-                                    FUN_00030c0c(i, j, p);
+                                    door_try_toggle(i, j, p);
                                     p->on = sv;
                                 } else blocked = 1;
                             } else {
@@ -522,7 +522,7 @@ short FUN_0003d5d0(int x, int y, int who)
             if (B000698e0_b7[cell].lo) {
                 if (!B000698e0_b7[cell].mark) {
                     if (!B000698e0_b7[cell].pass) {
-                        if (who == -1 && FUN_0003d004(B000698e0_b7[cell].lo)) return 1;
+                        if (who == -1 && story_mirror_touch(B000698e0_b7[cell].lo)) return 1;
                         blocked = 1;
                     } else {
                         if (p) {
@@ -550,13 +550,13 @@ short FUN_0003d5d0(int x, int y, int who)
         }
     }
     if (who != -2) {
-        if (FUN_0003c800(x, y, who)) return 0;
+        if (move_hits_monster(x, y, who)) return 0;
         if (who != 0x190) {
-            r = FUN_0003cc88(x, y, who);
+            r = move_fixture_blocks(x, y, who);
             if (r == 2) return -1;
             if (r == 1) return 0;
         }
-        if (who >= 0 && FUN_0003c9dc(x, y)) return 0;
+        if (who >= 0 && move_point_near_party(x, y)) return 0;
     }
     return !blocked;
 }
@@ -623,7 +623,7 @@ void party_spot_secret_door(int c)
 #undef M000698e0_b7
 /* ---- from build/var/mod/parts/p3dbac.c */
 extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev); /* module prototype */
-extern short FUN_0003d5d0(int x, int y, int who); /* module prototype */
+extern short move_can_stand_at(int x, int y, int who); /* module prototype */
 extern void party_spot_secret_door(int c); /* module prototype */
 #define CELL T15_CELL
 #define MK T15_MK
@@ -631,9 +631,9 @@ extern void party_spot_secret_door(int c); /* module prototype */
 struct CELL { unsigned short lo : 6, mid : 5, mark : 1, rest : 4; };
 #define M000698e0_b7 ((struct CELL *)B000698e0_b7)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
-extern void FUN_000102a8(int);
+extern void script_run_trigger(int);
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
-#define FUN_0002e8c8 ((struct MK *(*)(int, int))FUN_0002e8c8)
+#define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
 extern int B0007b630_hz, B0007b634_e6, DAT_0005f040, DAT_0005f044, DAT_0005f048, B0007b638_d2, DAT_0005cf6c, DAT_0005c658;
@@ -648,13 +648,13 @@ void party_move(int dx, int dy)
     M000755d4_ak = a + dx;
     M000755d0_ao = b + dy;
     DAT_0005f048 = 0;
-    if (!FUN_0003d5d0(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
+    if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
         M000755d4_ak = a + dx;
         M000755d0_ao = b;
-        if (!FUN_0003d5d0(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
+        if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
             M000755d4_ak = a;
             M000755d0_ao = b + dy;
-            if (!FUN_0003d5d0(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
+            if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
                 M000755d4_ak = a;
                 M000755d0_ao = b;
             }
@@ -668,11 +668,11 @@ void party_move(int dx, int dy)
             snd_sfx_queue(B000758bc_al + 10, 0xff, 1, 4);
         }
         if (DAT_0005f044 != -1 && !DAT_0005f048) {
-            p = FUN_0002e8c8(DAT_0005f040, DAT_0005f044);
+            p = level_find_cell_object(DAT_0005f040, DAT_0005f044);
             if (p) {
                 switch (p->kind) {
                 case 3:
-                    if (p->on) FUN_000102a8(p->a3);
+                    if (p->on) script_run_trigger(p->a3);
                     break;
                 case 6:
                     if (p->on) {
@@ -690,11 +690,11 @@ void party_move(int dx, int dy)
             B0007b638_d2 = M000698e0_b7[cell].lo;
             M000698e0_b7[cell].lo = 0;
         }
-        p = FUN_0002e8c8(((short *)&M000755d0_ao)[1], ((short *)&M000755d4_ak)[1]);
+        p = level_find_cell_object(((short *)&M000755d0_ao)[1], ((short *)&M000755d4_ak)[1]);
         if (p) {
             switch (p->kind) {
             case 3:
-                if (p->on) FUN_000102a8(p->a2);
+                if (p->on) script_run_trigger(p->a2);
                 break;
             case 8:
                 party_teleport(((short *)&M000755d0_ao)[1], ((short *)&M000755d4_ak)[1], p->a7, p->a8, p->a9, p->a6);
@@ -715,15 +715,15 @@ void party_move(int dx, int dy)
 #undef M000698e0_b7
 #undef M000755d0_ao
 #undef M000755d4_ak
-#undef FUN_0002e8c8
+#undef level_find_cell_object
 #undef snd_sfx_queue
 #undef MK
 /* ---- from build/var/mod/parts/p3df2c.c */
-/* FUN_0003df2c @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when DAT_0005c02f is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
+/* move_step_vector @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when DAT_0005c02f is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
 union FX { int v; struct { unsigned short f; short i; } s; };
 extern unsigned char DAT_0005c02f; extern int *DAT_0005c664, *DAT_0005c65c;
 extern int fixed_mul_trig(int, int);
-void FUN_0003df2c(int *py, int *px, union FX dist, int ang)
+void move_step_vector(int *py, int *px, union FX dist, int ang)
 {
     int s;
     if (ang >= 0x168) ang -= 0x168;
@@ -756,7 +756,7 @@ void FUN_0003df2c(int *py, int *px, union FX dist, int ang)
 /* ---- from build/var/mod/parts/p3e0e4.c */
 extern void party_move(int dx, int dy); /* module prototype */
 #define FX T17_FX
-/* party_move_dir, party_motion_update (debug-info module, -3s -d2 -oe -s: party_move_dir is inlined twice into party_motion_update; party_move_dir was missed by the Ghidra export, it sits where Ghidra ended FUN_0003df2c) */
+/* party_move_dir, party_motion_update (debug-info module, -3s -d2 -oe -s: party_move_dir is inlined twice into party_motion_update; party_move_dir was missed by the Ghidra export, it sits where Ghidra ended move_step_vector) */
 union FX { int v; struct { short f, i; } s; };
 
 extern int math_abs(int); /* abs */
@@ -765,7 +765,7 @@ extern int DAT_0005c6e4, DAT_0005c6ec, DAT_0005c658, DAT_0005c6f0, DAT_0005c6e8;
 void party_move_dir(int ang, int dist)
 {
     int px, py;
-    ((void (*)(int *, int *, int, int))FUN_0003df2c)(&py, &px, dist, ang);
+    ((void (*)(int *, int *, int, int))move_step_vector)(&py, &px, dist, ang);
     party_move(px, py);
 }
 
@@ -815,7 +815,7 @@ void party_motion_update(void)
     }
 }
 
-#undef FUN_0003df2c
+#undef move_step_vector
 #undef FX
 
 /* ---- module data _DATA 0005f040-0005f04c (docs/data/dataown.CODE2.csv: certain), generated by tools/data2c.py */

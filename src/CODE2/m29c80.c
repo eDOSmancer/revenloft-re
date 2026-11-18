@@ -63,7 +63,7 @@ extern void cursor_show(void); /* module prototype */
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)
 extern unsigned char DAT_00059e31[2]; extern struct CLIPR DAT_0005ef69;
-extern int mouse_is_swift(void); extern void FUN_0002f820(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
 extern short DAT_0005a6be, DAT_0005a6bc, DAT_0005cf48, DAT_0005a6ba, DAT_0005a6b4, DAT_0005a6b6, DAT_0005a6b8, DAT_0005a6c2, DAT_0005a6c4, DAT_0005a6c6, DAT_0005a6c8, DAT_0005a6ca;
 extern unsigned char DAT_0005d680, DAT_0005a79c, DAT_0005c025; extern unsigned DAT_0005a790; extern int DAT_0005a794, DAT_0005a798, DAT_0005a6cc, DAT_0005a6d0, DAT_0005a6d4, DAT_0005a6d8;
 #pragma aux mouse_event_callback modify exact [eax gs];
@@ -79,7 +79,7 @@ void mouse_event_callback(int ev, int btn, int x, int y, short *p)
     if (!(btn & 3)) {
         DAT_0005a6be = 0;
         DAT_0005a6bc = 0;
-        FUN_0002f820();
+        move_reset_limits();
     }
     if (!DAT_0005d680 && DAT_0005cf48 == 1 && (ev & 8) && y > 0x113) {
         e = ev & ~8;
@@ -290,7 +290,7 @@ void cursor_set_held_item(short a, unsigned char b)
 
 /* ---- from build/var/mod/parts/p2a3b8.c */
 /* mouse_get_clamped @ 0002a3b8: read the mouse position, clamping it to the active region; returns 1 when it was clamped/active */
-extern void mouse_set_pos(int, int), FUN_0002f820(void);
+extern void mouse_set_pos(int, int), move_reset_limits(void);
 extern unsigned char DAT_0005d680; extern short DAT_0005a6be, DAT_0005a6bc, DAT_0005a6b4, DAT_0005a6b6, DAT_0005a6b8;
 int mouse_get_clamped(short *px, short *py, short *pb)
 {
@@ -322,7 +322,7 @@ int mouse_get_clamped(short *px, short *py, short *pb)
     } else {
         DAT_0005a6be = 0;
         DAT_0005a6bc = 0;
-        FUN_0002f820();
+        move_reset_limits();
     }
     *px = DAT_0005a6b4;
     *py = DAT_0005a6b6;
@@ -625,7 +625,7 @@ void mouse_begin_view_click(void) { DAT_0005a6bc = 1; }
 struct R { short x0, y0, x1, y1, dx, dy; };
 extern struct R DAT_0005a6dc[7], DAT_0005a730[8];
 extern short DAT_0005a6bc, DAT_0005a6be, B000758fc_kL, B000758fe_j6;
-extern void FUN_0002f7f8(int, int);
+extern void move_set_limit(int, int);
 void mouse_click_move(int x, int y)
 {
     int i;
@@ -645,14 +645,14 @@ void mouse_click_move(int x, int y)
                 B000758fc_kL = DAT_0005a730[i].dx;
                 B000758fe_j6 = DAT_0005a730[i].dy;
                 switch (i) {
-                case 0: FUN_0002f7f8(0, 0x56 - (x - 4)); FUN_0002f7f8(1, 0x56 - (y - 0x20)); break;
-                case 1: FUN_0002f7f8(0, 0x56 - (x - 4)); break;
-                case 2: FUN_0002f7f8(0, 0x56 - (x - 4)); FUN_0002f7f8(1, 0x56 - (0x120 - y)); break;
-                case 3: FUN_0002f7f8(1, 0x56 - (y - 0x20)); break;
-                case 4: FUN_0002f7f8(1, 0x56 - (0x120 - y)); break;
-                case 5: FUN_0002f7f8(2, 0x56 - y + 0x20); break;
-                case 6: FUN_0002f7f8(0, 0x56 - (0x104 - x)); break;
-                case 7: FUN_0002f7f8(2, 0x56 - (0x120 - y)); break;
+                case 0: move_set_limit(0, 0x56 - (x - 4)); move_set_limit(1, 0x56 - (y - 0x20)); break;
+                case 1: move_set_limit(0, 0x56 - (x - 4)); break;
+                case 2: move_set_limit(0, 0x56 - (x - 4)); move_set_limit(1, 0x56 - (0x120 - y)); break;
+                case 3: move_set_limit(1, 0x56 - (y - 0x20)); break;
+                case 4: move_set_limit(1, 0x56 - (0x120 - y)); break;
+                case 5: move_set_limit(2, 0x56 - y + 0x20); break;
+                case 6: move_set_limit(0, 0x56 - (0x104 - x)); break;
+                case 7: move_set_limit(2, 0x56 - (0x120 - y)); break;
                 }
                 DAT_0005a6bc = i + 3;
                 return;
@@ -668,7 +668,7 @@ extern void mouse_click_move(int x, int y); /* module prototype */
 #define mouse_read_status ((short *(*)(void))mouse_read_status)
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
-extern void sys_poll_quit(void), FUN_0002f820(void); 
+extern void sys_poll_quit(void), move_reset_limits(void); 
 extern short DAT_0005cf48, DAT_0005a6be, DAT_0005a6bc;
 extern int DAT_0005c6e8, DAT_0005c6ec, DAT_0005c6f0, DAT_0005c04c;
 short mickeys(void);
@@ -702,7 +702,7 @@ void mouse_poll_move_input(void)
             DAT_0005a6be = 0;
             if (DAT_0005a6bc) {
                 DAT_0005a6bc = 0;
-                FUN_0002f820();
+                move_reset_limits();
             }
         }
         return;

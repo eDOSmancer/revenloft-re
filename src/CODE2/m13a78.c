@@ -16,7 +16,7 @@ char B00062760_fl[80];
    FUN_00015dd0, FUN_00015e38, FUN_00015eec, FUN_00016008, FUN_000162ac, FUN_00016354, FUN_00016444,
    FUN_00016548, FUN_000166e8, FUN_00016c68, FUN_00017070, FUN_0001719c, FUN_000171b8, FUN_00017378,
    FUN_000173a0, FUN_000175cc, FUN_000177a0, FUN_00017874, FUN_00017938, FUN_000179e0, FUN_00017b94,
-   ui_confirm_dialogue, ui_msg_panel, FUN_000180ac
+   ui_confirm_dialogue, ui_msg_panel, game_menu
    Module file (tools/modfile.py, round 23): not a verified module; the build splices the functions that match here.
    (no function of this module is layout-only any more) */
 /* ---- from src/CODE2/wip/f13a78.c */
@@ -191,9 +191,9 @@ struct CELL { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
 #define MAPC ((struct CELL *)&B000698e0_b7)
 extern int B000755d0_ao, B000755d4_ak;
 extern unsigned short B000698e0_b7;
-extern void FUN_0003df2c(int *, int *, int, int);
-extern unsigned short FUN_0002e930(int);
-extern int FUN_0003c8e4(unsigned y, unsigned x, int skip);
+extern void move_step_vector(int *, int *, int, int);
+extern unsigned short level_door_open_state(int);
+extern int move_point_in_hostile(unsigned y, unsigned x, int skip);
 
 int FUN_00014040(void)
 {
@@ -205,16 +205,16 @@ int FUN_00014040(void)
     for (a = 0; a < 360; a++) {
         x.v = B000755d0_ao;
         y.v = B000755d4_ak;
-        FUN_0003df2c(&dx, &dy, step, a);
+        move_step_vector(&dx, &dy, step, a);
         for (;;) {
             x.v += dx;
             y.v += dy;
             c = y.s.i * B00075618_b1.w + x.s.i;
             if (MAPC[c].wall) {
                 if (!MAPC[c].door) break;
-                if (FUN_0002e930(c) == 0x8000) break;
+                if (level_door_open_state(c) == 0x8000) break;
             }
-            if (FUN_0003c8e4(y.v, x.v, -1)) return 0;
+            if (move_point_in_hostile(y.v, x.v, -1)) return 0;
         }
     }
     return 1;
@@ -274,7 +274,7 @@ struct ENT { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2
 extern struct ENT B00064d80_ay[];
 extern unsigned short B000698e0_b7;
 extern int B000755d0_ao, B000755d4_ak;
-extern short FUN_0003d5d0(int, int, int);
+extern short move_can_stand_at(int, int, int);
 
 int FUN_00014228(void)
 {
@@ -294,16 +294,16 @@ int FUN_00014228(void)
                 B00064d80_ay[i].x.v = B000755d0_ao;
                 B00064d80_ay[i].y.v = B000755d4_ak;
                 B00064d80_ay[i].y.s.i++;
-                if (!FUN_0003d5d0(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
+                if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
                     B00064d80_ay[i].y.v = B000755d4_ak;
                     B00064d80_ay[i].y.s.i--;
-                    if (!FUN_0003d5d0(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
+                    if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
                         B00064d80_ay[i].x.v = B000755d4_ak;
                         B00064d80_ay[i].x.s.i--;
-                        if (!FUN_0003d5d0(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
+                        if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
                             B00064d80_ay[i].x.v = B000755d4_ak;
                             B00064d80_ay[i].x.s.i++;
-                            if (!FUN_0003d5d0(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
+                            if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
                                 B00064d80_ay[i].x.v = ox;
                                 B00064d80_ay[i].y.v = oy;
                             } else found = 1;
@@ -1263,7 +1263,7 @@ extern void FUN_00016444(void); /* module prototype */
 /* FUN_00016548 @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
 #include "world.h"
 extern int mouse_poll_buttons(void);
-extern void FUN_00030994(void), gfx_page_show(int), gfx_page_show_back(void);
+extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
 extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int), snd_music_play_fade(int, int, int), res_sprite_free(void *);
 extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
 extern unsigned char DAT_0005c026, DAT_0005c027, DAT_0005c028, DAT_0005c029, DAT_0005c02b, DAT_0005c02c;
@@ -1298,7 +1298,7 @@ void FUN_00016548(void)
             }
             break;
         case 8: FUN_00016354(); break;
-        case 9: if (x < 0xa8) FUN_00030994(); break;
+        case 9: if (x < 0xa8) interact_toggle_step_mode(); break;
         }
         FUN_00015eec();
         gfx_page_show(DAT_0005c050);
@@ -1450,13 +1450,13 @@ int FUN_000166e8(int slot)
 #pragma pack()
 /* ---- from src/CODE2/f16c68.c */
 /* FUN_00016c68 @ 00016c68 */
-extern unsigned char *FUN_0002e8c8(int, int);
+extern unsigned char *level_find_cell_object(int, int);
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
 #define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
  extern int DAT_0005cf6c;
 void FUN_00016c68(void)
 {
-    unsigned char *p = FUN_0002e8c8(B000755d2_ai, B000755d6_ae);
+    unsigned char *p = level_find_cell_object(B000755d2_ai, B000755d6_ae);
     DAT_0005cf6c = 0;
     if (p && p[0] == 6 && (*(int *)(p + 1) & 4) && p[6]) DAT_0005cf6c = 1;
 }
@@ -1472,7 +1472,7 @@ extern unsigned char DAT_000567ec[], DAT_00056fa0[]; extern int DAT_0005d8a8;
 extern int B000755d0_ao, B000755d4_ak, DAT_0005fd08, DAT_0005cf4c, DAT_00056f90, DAT_00056f94, DAT_00056f98, DAT_00056f9c, DAT_0005c6c8, DAT_0005bf44, DAT_0005c038;
 extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
 extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
-extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), FUN_000281b4(int);
+extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), level_enter(int);
 void *memmove(void *, const void *, unsigned);
 int FUN_00017938(void)
 {
@@ -1543,7 +1543,7 @@ int FUN_00017938(void)
     DAT_00056f98 = 0;
     DAT_00056f9c = 0;
     DAT_0005c6c8 = -1;
-    FUN_000281b4(lv);
+    level_enter(lv);
     DAT_0005bf44 = 9999;
     DAT_0005c038 = no;
     FUN_00016c68();
@@ -1761,13 +1761,13 @@ extern void ui_msg_panel(int a); /* module prototype */
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel)
 /* FUN_000177a0 @ 000177a0: quick save into SAVE00\SAVE.DAT */
 int mkdir(const char *); int chdir(const char *);
-extern void FUN_000271fc(int), hud_msg_post(char *), sys_fatal(char *); 
+extern void level_save_work(int), hud_msg_post(char *), sys_fatal(char *); 
 extern unsigned char DAT_0005a79d; extern int DAT_0005c6c8; extern char DAT_0005668c[], DAT_0005c020[];
 extern char *PTR_s_Game_not_quick_saved_000560b8, *PTR_s_Could_not_quick_save_000560b4, *DAT_000560b0;
 void FUN_000177a0(void)
 {
     DAT_0005a79d = 0;
-    FUN_000271fc(DAT_0005c6c8);
+    level_save_work(DAT_0005c6c8);
     DAT_0005a79d = 1;
     if (FUN_000166e8(0) == 0) {
         DAT_0005668c[4] = '0';
@@ -1998,15 +1998,15 @@ void ui_msg_panel(int a)
 
 /* ---- from src/CODE2/wip/f180ac.c */
 /* Round 64 lane AM: MATCH in module context (realcc): the row height 0x28 as the local w (divisor, argument, product), cur and old one variable in the click block, img declared last. */
-/* FUN_000180ac @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
+/* game_menu @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
 extern void clock_state_push(int), clock_state_pop(void), view_redraw_screen(void), ui_click_flush(void), gfx_draw_image(int, int, int, void *);
 extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void FUN_00013634(int), FUN_000271fc(int), FUN_000305b4(int);
+extern void FUN_00013634(int), level_save_work(int), game_exit(int);
 extern int mouse_poll_buttons(void);
 extern short DAT_00059e31, DAT_00059e33, DAT_0005a6c2, B0006457c_bO; extern unsigned char DAT_0005a79d, DAT_0005d680, DAT_0005cf58;
 extern char *DAT_000560f0[], *DAT_000560c4, *DAT_000560c8, *DAT_000560cc;  extern char *B000758dc_cl;
-void FUN_000180ac(void)
+void game_menu(void)
 {
     int k; int cur; int old; int pb; int redraw; int px; int save; int o; int w; void *img; /* STANDIN: img declared last (frame slot order img, redraw, save) */
 
@@ -2111,7 +2111,7 @@ void FUN_000180ac(void)
             break;
         case 5:
             DAT_0005a79d = 0;
-            FUN_000271fc(DAT_0005c6c8);
+            level_save_work(DAT_0005c6c8);
             DAT_0005a79d = 1;
             if (FUN_000179e0() == 1) ui_msg_panel((int)DAT_000560c8);
             view_redraw_screen();
@@ -2122,7 +2122,7 @@ void FUN_000180ac(void)
             break;
         case 6:
             if (ui_confirm_dialogue(DAT_000560cc)) {
-                FUN_000305b4(-1);
+                game_exit(-1);
                 break;
             }
             view_redraw_screen();

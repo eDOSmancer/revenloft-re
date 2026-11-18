@@ -108,7 +108,7 @@ int FUN_000107e4(int x, int y, int i)
 #undef DR_X
 #undef DR_Y
 /* ---- from build/var/mod/parts/p1083c.c */
-/* MATCH (round 22): alone and in module 0x106c0. The party y in the second distance test is the cast view ((short *)&B000755d4_ak)[1] of the int (more nodes, so it changes the conflict list the way the original's declaration did), the party x stays the short scalar B000755d2_ai - the same split as FUN_00019368 (MODULES.md contradiction 1). 1 real compile. Round 21 note: lost with the shared level header (nent as a member); best was 18 lines. */
+/* MATCH (round 22): alone and in module 0x106c0. The party y in the second distance test is the cast view ((short *)&B000755d4_ak)[1] of the int (more nodes, so it changes the conflict list the way the original's declaration did), the party x stays the short scalar B000755d2_ai - the same split as missile_play_sound (MODULES.md contradiction 1). 1 real compile. Round 21 note: lost with the shared level header (nent as a member); best was 18 lines. */
 /* FUN_0001083c matches in module 0x106c0 (round 15): `int ok = 0;` - the initialiser (a dead store, removed) is a statement
    of its own ahead of the loop, so the parameter loads stay in the entry block in their own order (y, then i) and the
    induction multiply i * 0x16 is scheduled in the next block; without it all three share one block and the bottom-up
@@ -271,13 +271,13 @@ void FUN_00010b6c(int x, int y, int sx, int sy)
    union; the zero stores precede the high-word stores in the original order) */
 /* FUN_00010bfc @ 00010bfc: draw the facing-direction marker on the automap */
 union FIX { int v; struct { short lo, hi; } h; };
-extern void gfx_draw_res(int, int, int, int, int), FUN_0003df2c(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int), move_step_vector(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
 extern int B000758dc_cl, DAT_0005c658;
 void FUN_00010bfc(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
     gfx_draw_res(0x34, x - 2, y, B000758dc_cl + 0x34, 0);
-    FUN_0003df2c(&dx, &dy, 0x10000, DAT_0005c658);
+    move_step_vector(&dx, &dy, 0x10000, DAT_0005c658);
     py.h.lo = 0; px.h.hi = x;
     px.h.lo = 0; py.h.hi = y;
     for (k = 0; k < 8; k++) { px.v += dx; py.v += dy; }
@@ -467,8 +467,8 @@ struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1
 
 
 extern unsigned char DAT_00051760[];
-extern int FUN_0002e8c8(int, int);
-extern unsigned short FUN_0002e930(int);
+extern int level_find_cell_object(int, int);
+extern unsigned short level_door_open_state(int);
 #define W B00062756_ff
 #define H B00062754_gp
 #define OPEN(c) (M000698e0_b7[c].seen && !M000698e0_b7[c].wall)
@@ -489,8 +489,8 @@ void FUN_00011558(void)
                 if (t->wall && B00075618_b1.t0[t->wall] != 0x93) {
                     if (t->mark) v = 5;
                     else if (t->door) {
-                        if (!FUN_0002e8c8(x, y)) v = 3;
-                        else if (FUN_0002e930(i) == 0x8000) v = 4;
+                        if (!level_find_cell_object(x, y)) v = 3;
+                        else if (level_door_open_state(i) == 0x8000) v = 4;
                         else v = 2;
                     } else v = 1;
                 } else {
@@ -521,8 +521,8 @@ void FUN_00011558(void)
 
 
 extern unsigned char DAT_00051760[];
-extern int FUN_0002e8c8(int, int);
-extern unsigned short FUN_0002e930(int);
+extern int level_find_cell_object(int, int);
+extern unsigned short level_door_open_state(int);
 
 /* FUN_00011834 @ 00011834: draw the automap screen frame: backdrop, random floor strip, the 13 legend icons with their labels, the stone border and the fixed decorations */
 int rand(void);
@@ -580,13 +580,13 @@ void FUN_00011834(void)
 
 
 extern unsigned char DAT_00051760[];
-extern int FUN_0002e8c8(int, int);
-extern unsigned short FUN_0002e930(int);
+extern int level_find_cell_object(int, int);
+extern unsigned short level_door_open_state(int);
 
 /* FUN_00011c08, FUN_00011c28: walk a chain of variable-length records at DAT_00055760.
    TODO types: the (int) cast in FUN_00011c08 only lifts its node count from 20 to 21 (tools/nodecount.py), so -oe
    does not expand it into its callers in the module (the original calls it from FUN_00011ce4, FUN_000121d8,
-   FUN_00012ae8 and FUN_000271fc); the original spelling with more than 20 nodes is not known. */
+   FUN_00012ae8 and level_save_work); the original spelling with more than 20 nodes is not known. */
 extern char DAT_00055760[];
 char *FUN_00011c08(void)
 {
@@ -599,8 +599,8 @@ char *FUN_00011c08(void)
 
 
 extern unsigned char DAT_00051760[];
-extern int FUN_0002e8c8(int, int);
-extern unsigned short FUN_0002e930(int);
+extern int level_find_cell_object(int, int);
+extern unsigned short level_door_open_state(int);
 
 int FUN_00011c28(void)
 {
@@ -613,8 +613,8 @@ int FUN_00011c28(void)
 
 
 extern unsigned char DAT_00051760[];
-extern int FUN_0002e8c8(int, int);
-extern unsigned short FUN_0002e930(int);
+extern int level_find_cell_object(int, int);
+extern unsigned short level_door_open_state(int);
 
 extern int text_get_row(void), text_get_col(void); extern void text_set_pos(int, int), text_draw_char(int, int);
 /* gfx_print_counted @ 00011c50: print n characters of s at the text cursor (CR moves down 12 pixels) */

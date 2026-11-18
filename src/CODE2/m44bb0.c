@@ -56,7 +56,7 @@ struct MK { unsigned char kind; unsigned char b0 : 3, b3 : 1, deco : 1, b5 : 3; 
 extern struct SD B0007b7f0_dN[32], B0007b870_hl[32]; extern unsigned char B0007b7b0_bn[32], B0007b7d0_ko[32];
 extern int B000755d0_ao, B000755d4_ak; 
 extern void *memset(void *, int, unsigned), *memmove(void *, const void *, unsigned);
-extern struct MK *FUN_0002e8c8(int, int); extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
+extern struct MK *level_find_cell_object(int, int); extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
 void decal_draw_all(void)
 {
     int ys[4], ds[4], x0, y0, r, c, k, y1; union FX px, py; int x1; struct MK *p; char open;
@@ -76,7 +76,7 @@ void decal_draw_all(void)
     for (r = x0; r < x1; r++) {
         open = 0;
         for (c = y0, k = 0; c < y1; c++, k++) {
-            p = FUN_0002e8c8(r, c);
+            p = level_find_cell_object(r, c);
             if (p) {
                 if (p->deco) {
                     if (p->kind == 3) {

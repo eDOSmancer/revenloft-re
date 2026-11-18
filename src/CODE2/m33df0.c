@@ -1,14 +1,14 @@
 #include "farproc.h"
-/* Module: FUN_00033df0, party_member_can_act, item_is_weapon, member_has_class, item_is_dagger, item_is_hand_spell, item_is_throwable,
+/* Module: story_end_game, party_member_can_act, item_is_weapon, member_has_class, item_is_dagger, item_is_hand_spell, item_is_throwable,
    item_allowed_thief, item_allowed_mage, member_can_use_item, member_hand_can_attack, member_hand_usable, hud_clear_hand, hud_set_hand_cooldown,
-   ui_magnifier_save_rect, ui_magnifier_run, item_read_with_glass, item_read_document, item_shoot_bow, item_fire_sling, FUN_000356c4,
-   FUN_00035798, FUN_000358f8, FUN_00035a10, spell_cast_from_scroll, FUN_00035c38, member_rearm_hand, item_potion_heal,
+   ui_magnifier_save_rect, ui_magnifier_run, item_read_with_glass, item_read_document, item_shoot_bow, item_fire_sling, story_use_rod_of_rebirth,
+   story_use_tome_of_evil, story_use_special_scroll, story_use_golden_dust, spell_cast_from_scroll, story_dig_with_pick, member_rearm_hand, item_potion_heal,
    item_use_hand */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
 #define DAT_00057334 (((struct G *)&DAT_00057330)->kind)
 #define PTR_DAT_00057335 (((struct G *)&DAT_00057330)->slots)
 /* ---- from build/var/mod/parts/p33df0.c */
-/* Module: FUN_00033df0, party_member_can_act, item_is_weapon, member_has_class, item_is_dagger, item_is_hand_spell, item_is_throwable,
+/* Module: story_end_game, party_member_can_act, item_is_weapon, member_has_class, item_is_dagger, item_is_hand_spell, item_is_throwable,
    item_allowed_thief */
 #include "world.h"
 /* ---- from build/var/mod/parts/p33df0.c */
@@ -16,24 +16,24 @@
 #define B000718f0_hO (&B000718e0_iO[0].fl)
 #define B00071b38_c0 (&B000718e0_iO[1].fl)
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
-/* FUN_00033df0 @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
-void FUN_00033df0(void)
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+/* story_end_game @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
+void story_end_game(void)
 {
     DAT_0005bf38 = 0;
     view_render_frame();
     gfx_present_page();
     snd_sfx_flush_queue();
     cine_play(10);
-    FUN_000305b4(0xc);
+    game_exit(0xc);
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 /* party_member_can_act @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 int party_member_can_act(int n)
@@ -43,7 +43,7 @@ int party_member_can_act(int n)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 /* ---- from build/var/mod/parts/p33e58.c */
@@ -65,7 +65,7 @@ int item_is_weapon(unsigned k)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 /* ---- from build/var/mod/parts/p33eac.c */
@@ -79,7 +79,7 @@ int member_has_class(int i, int v)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 /* ---- from build/var/mod/parts/p33ee4.c */
@@ -96,7 +96,7 @@ int item_is_dagger(int v)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 /* ---- from build/var/mod/parts/p33f34.c */
@@ -104,7 +104,7 @@ extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue
 int item_is_hand_spell(unsigned x) { if (x >= 0x7e && x <= 0x86) return 1; return 0; }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 /* ---- from build/var/mod/parts/p33f50.c */
@@ -126,7 +126,7 @@ int item_is_throwable(int k)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 
 /* ---- from build/var/mod/parts/p33fc4.c */
@@ -260,12 +260,12 @@ extern int member_can_use_item(int p, int it, int *kind); /* module prototype */
 #include "world.h"
 /* ---- from build/var/mod/parts/p33df0.c */
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
-/* FUN_00033df0 @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+/* story_end_game @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
 
 
 extern unsigned char DAT_0005bf38; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 
 /* party_member_can_act @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 
@@ -723,7 +723,7 @@ void item_fire_sling(int i, int b, int slot)
 #undef DAT_00057330
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p356c4.c */
-/* FUN_000356c4 @ 000356c4: remove the 0x9b door whose cell flag is set and update the 0x29/0x2a/0x2c entities */
+/* story_use_rod_of_rebirth @ 000356c4: remove the 0x9b door whose cell flag is set and update the 0x29/0x2a/0x2c entities */
  
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
@@ -739,7 +739,7 @@ extern unsigned char B00072238_dL[];
 #define CELLF(c) (*(int *)((char *)&B000698e0_b7 + (c) * 2))
 #define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
 #define ENT_FL(i) (*(int *)((char *)&B00064d8b_a7 + (i) * 0x16))
-void FUN_000356c4(void)
+void story_use_rod_of_rebirth(void)
 {
     int i, j;
     for (i = 0; i < B00075618_b1.ndoor; i++) {
@@ -764,7 +764,7 @@ void FUN_000356c4(void)
 #undef ENT_FL
 /* ---- from build/var/mod/parts/p35798.c */
 extern void item_read_document(int p, int s, int dx, int dy, int m); /* module prototype */
-/* FUN_00035798 @ 00035798: the hidden-switch puzzle: when all switches are set, open the 0x39 doors and lock the others */
+/* story_use_tome_of_evil @ 00035798: the hidden-switch puzzle: when all switches are set, open the 0x39 doors and lock the others */
  
 #include "world.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), FUN_00026524(int);
@@ -774,7 +774,7 @@ extern int quest_flag_test(int); extern void quest_flag_set(int), FUN_00026524(i
 #define ENT_CELL(o) (*(unsigned short *)((char *)&B00064d8c_bX + (o)))
 #define ENT_FL(o) (*(int *)((char *)&B00064d8b_a7 + (o)))
 #define CELLF(c) (*(int *)((char *)&B000698e0_b7 + (c) * 2))
-void FUN_00035798(void)
+void story_use_tome_of_evil(void)
 {
     int k, off, j, o2;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
@@ -815,7 +815,7 @@ extern int quest_flag_test(int); extern void quest_flag_set(int), FUN_00026524(i
 #define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
 #define ENT_FL(i) (*(int *)((char *)&B00064d8b_a7 + (i) * 0x16))
 #define CELLF(c) (*(int *)((char *)&B000698e0_b7 + (c) * 2))
-void FUN_000358f8(int a, int b, int c)
+void story_use_special_scroll(int a, int b, int c)
 {
     int k, j, found;
     if (quest_flag_test(0x27) == 1) return;
@@ -845,7 +845,7 @@ void FUN_000358f8(int a, int b, int c)
 #undef CELLF
 /* ---- from build/var/mod/parts/p35a10.c */
 extern void hud_clear_hand(int who, int s); /* module prototype */
-/* FUN_00035a10 @ 00035a10: open the two secret doors of the map when their switches are set */
+/* story_use_golden_dust @ 00035a10: open the two secret doors of the map when their switches are set */
  
 #include "world.h"
 extern int quest_flag_test(int); extern void FUN_00026524(int), quest_flag_set(int);
@@ -853,7 +853,7 @@ extern int quest_flag_test(int); extern void FUN_00026524(int), quest_flag_set(i
 #define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
 #define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
 #define CELLF(c) (*(int *)((char *)&B000698e0_b7 + (c) * 2))
-void FUN_00035a10(int a, int b)
+void story_use_golden_dust(int a, int b)
 {
     int k;
     for (k = 0; k < B00075618_b1.nent; k++) {
@@ -924,15 +924,15 @@ void spell_cast_from_scroll(char *sp, int who, int slot)
 #undef M000718e0_iO
 #undef res_string_get
 /* ---- from build/var/mod/parts/p35c38.c */
-/* FUN_00035c38 @ 00035c38 */
-extern int quest_flag_test(int); extern void FUN_0003195c(int, int, int, int, int, int, int); extern void quest_flag_set(int);
+/* story_dig_with_pick @ 00035c38 */
+extern int quest_flag_test(int); extern void floor_item_drop(int, int, int, int, int, int, int); extern void quest_flag_set(int);
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
 #define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
 extern int DAT_0005c6c8, B000755d0_ao, B000755d4_ak; 
-void FUN_00035c38(void)
+void story_dig_with_pick(void)
 {
     if (quest_flag_test(0x40) == 0 && DAT_0005c6c8 == 0xb && B000755d2_ai >= 2 && B000755d2_ai <= 4 && B000755d6_ae >= 0x77 && B000755d6_ae <= 0x79) {
-        FUN_0003195c(0x80, 0x71, 0, B000755d0_ao, B000755d4_ak, 1, 0);
+        floor_item_drop(0x80, 0x71, 0, B000755d0_ao, B000755d4_ak, 1, 0);
         quest_flag_set(0x40);
         quest_flag_set(0x9d);
     }
@@ -1000,16 +1000,16 @@ extern void item_read_with_glass(int a, int b, int c, int d, int e); /* module p
 extern void item_read_document(int p, int s, int dx, int dy, int m); /* module prototype */
 extern void item_shoot_bow(int i); /* module prototype */
 extern void item_fire_sling(int i, int b, int slot); /* module prototype */
-extern void FUN_000356c4(void); /* module prototype */
-extern void FUN_00035798(void); /* module prototype */
-extern void FUN_000358f8(int a, int b, int c); /* module prototype */
-extern void FUN_00035a10(int a, int b); /* module prototype */
+extern void story_use_rod_of_rebirth(void); /* module prototype */
+extern void story_use_tome_of_evil(void); /* module prototype */
+extern void story_use_special_scroll(int a, int b, int c); /* module prototype */
+extern void story_use_golden_dust(int a, int b); /* module prototype */
 extern void spell_cast_from_scroll(char *sp, int who, int slot); /* module prototype */
-extern void FUN_00035c38(void); /* module prototype */
+extern void story_dig_with_pick(void); /* module prototype */
 extern void member_rearm_hand(int i, int slot, int item); /* module prototype */
 extern void item_potion_heal(int i, int b, short n); /* module prototype */
 /* lane AY round 65: MATCH unforced under -3s -ox -oe -ot -w0 (real 10.0a emulated). Ties turned into strict orderings: lines marked STANDIN exist only for the bytes. */
-/* (FUN_00033df0, which the original expands in line, is written out as its five calls in case 0x79, as in r62z) */
+/* (story_end_game, which the original expands in line, is written out as its five calls in case 0x79, as in r62z) */
 /* HISTORY (lane AN, round 65; superseded by lane AY, now MATCH): 5070/5071, 38 masked lines under the real sort; INSTRUCTION STREAM IS RIGHT:
    forcing the pass-1 tie order in build/var/r65an/final/f36018.force gives MATCH 5071/5071 with this exact text.
    Stage A fixes (this file vs r62z v6): item_potion_heal declared with its definition's (int, int, short) and called through an
@@ -1034,8 +1034,8 @@ extern void clock_state_push(int), clock_state_pop(void), thrown_item_throw(int,
 extern void party_attack(int, int, int, int);
 
 
-extern void quest_flag_set(int), ui_show_picture(int), view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
-extern void FUN_00018a80(int, int, int, int, int), FUN_00013634(int), party_break_invisibility(int), hud_msg_post(char *), hud_party_say(int, int);
+extern void quest_flag_set(int), ui_show_picture(int), view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+extern void missile_launch(int, int, int, int, int), FUN_00013634(int), party_break_invisibility(int), hud_msg_post(char *), hud_party_say(int, int);
 extern void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py);
 extern int party_has_item(int), spell_pick_direction(int), spell_pick_monster(void), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
 extern unsigned char party_slot_identified(int, int);
@@ -1064,9 +1064,9 @@ void item_use_hand(int i, int j, int tgt)
         break;
     case 0xe:
         switch (id) {
-            case 0x114: FUN_000358f8(0x32, i, j); break;
-            case 0x115: FUN_000358f8(0x33, i, j); break;
-            case 0x128: FUN_000358f8(0x34, i, j); break;
+            case 0x114: story_use_special_scroll(0x32, i, j); break;
+            case 0x115: story_use_special_scroll(0x33, i, j); break;
+            case 0x128: story_use_special_scroll(0x34, i, j); break;
             case 0xa7: spell_cast_from_scroll(0, i, j); break;
             case 0xa8: spell_cast_from_scroll(0x1, i, j); break;
             case 0xa9: spell_cast_from_scroll(0x2, i, j); break;
@@ -1141,7 +1141,7 @@ void item_use_hand(int i, int j, int tgt)
         case 0x4c: case 0x14a: case 0x14b: case 0x14c: case 0x14d:
             if (DAT_000567ec[ITEMS[id].sub]) {
                 dir = spell_pick_direction(1);
-                FUN_00018a80(0, dir, i, B000755d4_ak, B000755d0_ao);
+                missile_launch(0, dir, i, B000755d4_ak, B000755d0_ao);
                 if (!--DAT_000567ec[ITEMS[id].sub]) hud_clear_hand(i, j);
             }
             hud_set_hand_cooldown(i, j, 0, 0x12);
@@ -1150,10 +1150,10 @@ void item_use_hand(int i, int j, int tgt)
             DAT_0005bf44 = 0x1a;
             break;
         case 0x49:
-            FUN_000356c4();
+            story_use_rod_of_rebirth();
             break;
         case 0x35:
-            FUN_00035798();
+            story_use_tome_of_evil();
             break;
         case 0x30:
             item_shoot_bow(i);
@@ -1181,7 +1181,7 @@ void item_use_hand(int i, int j, int tgt)
                 gfx_present_page();
                 snd_sfx_flush_queue();
                 cine_play(0xa);
-                FUN_000305b4(0xc);
+                game_exit(0xc);
             } else DAT_0005bf44 = 0x35;
             break;
         case 0x113:
@@ -1247,7 +1247,7 @@ void item_use_hand(int i, int j, int tgt)
             o5 = id << 6; o5 += id; /* STANDIN: item offset in two statements (product node before the table base) */
             if (DAT_000567ec[((struct ITEM *)((char *)ITEMS + o5))->sub]) { /* STANDIN: uses the named offset above */
                 { int d2 = spell_pick_direction(1); /* STANDIN: own local for case 0x4e's direction (no store to dir's slot) */
-                FUN_00018a80(6, d2, i, B000755d4_ak, B000755d0_ao); }
+                missile_launch(6, d2, i, B000755d4_ak, B000755d0_ao); }
                 o2 = id << 6; o2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                 if (!--DAT_000567ec[((struct ITEM *)((char *)ITEMS + o2))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
             }
@@ -1256,7 +1256,7 @@ void item_use_hand(int i, int j, int tgt)
         case 0x4d: case 0x14e: case 0x14f:
             if (DAT_000567ec[ITEMS[id].sub]) {
                 dir = spell_pick_direction(1);
-                FUN_00018a80(3, dir, i, B000755d4_ak, B000755d0_ao);
+                missile_launch(3, dir, i, B000755d4_ak, B000755d0_ao);
                 if (!--DAT_000567ec[ITEMS[id].sub]) hud_clear_hand(i, j);
             }
             hud_set_hand_cooldown(i, j, 0, 0x12);
@@ -1322,7 +1322,7 @@ void item_use_hand(int i, int j, int tgt)
             DAT_0005cf5a[i] = 1;
             break;
         case 0x7c:
-            FUN_00035a10(i, j);
+            story_use_golden_dust(i, j);
             break;
         case 0x7b:
             snd_sfx_queue(B000758bc_al + 2, 0xff, 1, 1);
@@ -1332,7 +1332,7 @@ void item_use_hand(int i, int j, int tgt)
             hud_party_say(i, 0x31e);
             break;
         case 0x65:
-            FUN_00035c38();
+            story_dig_with_pick();
             break;
         case 0x73:
             dir = spell_pick_direction(1);

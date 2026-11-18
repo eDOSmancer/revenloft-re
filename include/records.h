@@ -82,7 +82,7 @@ struct MONR {
 };
 
 /* screen column: 256 records of 7 ints (28 bytes) at 0x65a18, filled by the renderer (a42620.asm) per screen column:
-   FUN_00032894 reads h (+8), d (+0x10) and the map cell (+0x14), view_add_light_source cell and val (+0x18) for i < 0x100 */
+   interact_wall_hit_far reads h (+8), d (+0x10) and the map cell (+0x14), view_add_light_source cell and val (+0x18) for i < 0x100 */
 struct COL { int a, w, h, c, d, cell, val; };
 
 /* placed object: 0x16 bytes, the record of the three tables that share the monster record's frame - 300 objects on the

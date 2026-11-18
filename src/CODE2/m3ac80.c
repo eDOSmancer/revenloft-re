@@ -7,7 +7,7 @@ short B00077128_fk[16];
 short B00077108_dk[16];
 short B00077100_ds[4];
 /* BSS end */
-/* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for view_draw_sprites's int r[4] = {0}): FUN_0003ac80 .. view_draw_sprites in address order (view_pick_sprite_frame and view_collect_monsters matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines mon_type_is_hostile and FUN_0003ac80 into later functions (only in statement-level ifs) */
+/* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for view_draw_sprites's int r[4] = {0}): fixture_type_is_clickable .. view_draw_sprites in address order (view_pick_sprite_frame and view_collect_monsters matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines mon_type_is_hostile and fixture_type_is_clickable into later functions (only in statement-level ifs) */
 
 #include "world.h"
 struct DE { short f0; unsigned short dist; unsigned short h; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
@@ -25,7 +25,7 @@ extern int math_abs(int); /* abs */
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
 extern struct O B00064d80_ay[];  extern int B000755d0_ao, B000755d4_ak;
 
-int FUN_0003ac80(int t)
+int fixture_type_is_clickable(int t)
 {
     if (t == 0x52) return 1;
     if (t == 0x71) return 1;
@@ -87,7 +87,7 @@ int view_target_at_cursor(int x, int y)
                 if (mon_type_is_hostile(t)) return 1;
             } else if (e[i].kind == 1) {
                 t = ((struct SO2 *)B00072238_dL)[e[i].idx].type;
-                if (FUN_0003ac80(t)) return 2;
+                if (fixture_type_is_clickable(t)) return 2;
             }
         }
     }
@@ -122,7 +122,7 @@ void view_add_light_source(int n, int c)
     }
 }
 
-int FUN_0003b188(int t)
+int fixture_type_is_two_layer(int t)
 {
     if (t >= 0x3c && t <= 0x43) return 1;
     return 0;
@@ -178,7 +178,7 @@ void view_pick_sprite_frame(void *o_p, void *e_p, int k, int t, int nf)
         while (a >= 0x168) a += -0x168;
         while (a < 0) a += 0x168;
         a = a * 10 / 0xe1 % 16;
-        if (k == 1 && FUN_0003b188(t)) {
+        if (k == 1 && fixture_type_is_two_layer(t)) {
             if (a < 8) e->h += a % 8;
             else e->h += 7 - a % 8;
         } else e->h += a % 8;
@@ -307,7 +307,7 @@ int view_collect_fixtures(int n)
             e->f12 = 0;
             e->f14 = 0;
             if (e->dist != 0 && e->dist > DAT_0005c02d) {
-                if (FUN_0003ac80(o->type)) {
+                if (fixture_type_is_clickable(o->type)) {
                     e->dist += 0x7d00;
                     view_sprite_screen_box(e, 0x28);
                     e->f12 += 0x20;
@@ -447,7 +447,7 @@ void view_draw_sprites(void)
                 view_draw_scaled_sprite(e->f0, e->h, (e->dist * 0x78 + 0x6c) / 0xd8, e->f0c, 0, e->dist);
             } else {
                 if (e->kind == 1) {
-                    if (FUN_0003b188(B00072238_dL[e->idx].type)) view_draw_scaled_sprite(e->f0, e->h + 8, e->dist, e->f0c, 0x58, e->dist);
+                    if (fixture_type_is_two_layer(B00072238_dL[e->idx].type)) view_draw_scaled_sprite(e->f0, e->h + 8, e->dist, e->f0c, 0x58, e->dist);
                 }
                 if (e->kind == 2) {
                     if (B0006762c_ey[e->idx].big) view_draw_scaled_sprite(e->f0, e->h, e->dist, e->f0c, 0x3c, e->dist);

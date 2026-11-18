@@ -8,10 +8,10 @@ unsigned char B00063020_bP[4096];
 unsigned char B00062c20_jH[1024];
 /* BSS end */
 /* Module: FUN_00023f70, gfx_draw_text_wrapped, FUN_00024118, FUN_000241b8, FUN_00024218, FUN_0002430c, snd_play_voice,
-   FUN_000246dc, party_load_npc_template, party_find_npc, FUN_00024adc, FUN_00024be0, party_drop_pack, FUN_00024ca4,
+   FUN_000246dc, party_load_npc_template, party_find_npc, npc_leave_farewell, npc_store_template, party_drop_pack, FUN_00024ca4,
    party_receive_handed_items, party_npc_join, party_give_item, item_drop_at_party, FUN_00025168, FUN_0002520c, FUN_00025280,
-   FUN_00025320, item_count_in_container, party_has_all_item_pieces, FUN_00025534, FUN_00025df8, FUN_00025e24, FUN_00025e38,
-   FUN_00026400, FUN_00026034, FUN_0002608c, FUN_0002624c, FUN_0002635c, FUN_000263c4, FUN_00026524
+   FUN_00025320, item_count_in_container, party_has_all_item_pieces, script_step, FUN_00025df8, FUN_00025e24, FUN_00025e38,
+   FUN_00026400, FUN_00026034, FUN_0002608c, story_dissolve_fixture_4e, FUN_0002635c, FUN_000263c4, FUN_00026524
    Verified module (2026-11-17; was a module file from tools/modfile.py, round 61). */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
 extern unsigned char DAT_00057330;
@@ -379,13 +379,13 @@ int party_find_npc(const char *name)
 #undef M000718e0_iO
 /* ---- from src/CODE2/f24adc.c */
 #define M000718e0_iO ((char *)&B000718e0_iO)
-/* FUN_00024adc @ 00024adc: when character c is one of the named NPCs, show its portrait/voice and play its greeting */
+/* npc_leave_farewell @ 00024adc: when character c is one of the named NPCs, show its portrait/voice and play its greeting */
 int strcmp(const char *, const char *);
 struct N { char *name; int pic, voice; };
 extern struct N PTR_s_GLORIANNA_00058104[10];
  extern int DAT_0005bf2c;
 extern void hud_party_say(int, int), quest_flag_clear(int), quest_flag_set(int);
-void FUN_00024adc(int c)
+void npc_leave_farewell(int c)
 {
     int i;
     for (i = 0; i < 10; i++) {
@@ -411,12 +411,12 @@ void FUN_00024adc(int c)
 
 #undef M000718e0_iO
 /* ---- from src/CODE2/f24be0.c */
-/* FUN_00024be0 @ 00024be0: store a party member back into the NPC template it came from */
+/* npc_store_template @ 00024be0: store a party member back into the NPC template it came from */
 #include "chars.h"
 #define DAT_0005a808 ((char *)DAT_0005a808)
 int strcmp(const char *, const char *); void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
 
-void FUN_00024be0(int i)
+void npc_store_template(int i)
 {
     int k; char *p = DAT_0005a808;
     for (k = 0; k < 10; k++, p += 0x248) {
@@ -432,7 +432,7 @@ void FUN_00024be0(int i)
 /* ---- from src/CODE2/f24c40.c */
 /* party_drop_pack @ 00024c40 */
 #include "chars.h"
-extern unsigned char party_slot_identified(int, int); extern void FUN_0003195c(int, int, int, int, int, int, int);
+extern unsigned char party_slot_identified(int, int); extern void floor_item_drop(int, int, int, int, int, int, int);
 extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 void party_drop_pack(int i)
@@ -440,7 +440,7 @@ void party_drop_pack(int i)
     int k;
     for (k = 0; k < 21; k++) {
         if (SLOT(i,k) != -1 && SLOT(i,k) != 0xa6)
-            FUN_0003195c(0x80, SLOT(i,k), party_slot_identified(i, k), B000755d0_ao, B000755d4_ak, 1, 0);
+            floor_item_drop(0x80, SLOT(i,k), party_slot_identified(i, k), B000755d0_ao, B000755d4_ak, 1, 0);
     }
 }
 
@@ -448,8 +448,8 @@ void party_drop_pack(int i)
 /* ---- from src/CODE2/f24ca4.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
 extern int party_find_npc(const char *name); /* module prototype */
-extern void FUN_00024adc(int c); /* module prototype */
-extern void FUN_00024be0(int i); /* module prototype */
+extern void npc_leave_farewell(int c); /* module prototype */
+extern void npc_store_template(int i); /* module prototype */
 extern void FUN_00026400(void); /* module prototype */
 /* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct MOUSE DAT_00059e31`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
 /* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * 0x248 in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
@@ -498,8 +498,8 @@ int FUN_00024ca4(void)
     memmove(B00064064_am, M000718e0_iO + who * 0x248 + 0x40, 0x2a);
     B00064060_aa = *(int *)(M000718e0_iO + who * 0x248 + 0x12b);
     if (CF(who) & 0x80) {
-        FUN_00024adc(who);
-        FUN_00024be0(who);
+        npc_leave_farewell(who);
+        npc_store_template(who);
     }
     gfx_page_show(DAT_0005c050);
     DAT_0005c050 = DAT_0005c050 ^ 1;
@@ -513,7 +513,7 @@ int FUN_00024ca4(void)
 #undef CF
 /* ---- from src/CODE2/f24e9c.c */
 /* party_receive_handed_items @ 00024e9c: hand the found items to party member i (into free slots, else dropped at the party position); the extra 9 are always dropped */
-extern void party_set_slot_identified(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
+extern void party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
 #define B00071920_bM (*(char (*)[])((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
 extern short B00064064_am[22]; extern int B00064060_aa, B000755d0_ao, B000755d4_ak; 
 void party_receive_handed_items(int i)
@@ -528,10 +528,10 @@ void party_receive_handed_items(int i)
                 break;
             }
         }
-        if (j == 0xc) FUN_0003195c(0x80, B00064064_am[k], (B00064060_aa & 1 << k) >> k, B000755d0_ao, B000755d4_ak, 1, 0);
+        if (j == 0xc) floor_item_drop(0x80, B00064064_am[k], (B00064060_aa & 1 << k) >> k, B000755d0_ao, B000755d4_ak, 1, 0);
     }
     for (k = 0xc; k < 0x15; k++)
-        if (B00064064_am[k] != -1) FUN_0003195c(0x80, B00064064_am[k], (B00064060_aa & 1 << k) >> k, B000755d0_ao, B000755d4_ak, 1, 0);
+        if (B00064064_am[k] != -1) floor_item_drop(0x80, B00064064_am[k], (B00064060_aa & 1 << k) >> k, B000755d0_ao, B000755d4_ak, 1, 0);
 }
 
 /* ---- from src/CODE2/f24fc0.c */
@@ -565,7 +565,7 @@ void party_npc_join(void)
 /* ---- from src/CODE2/f25050.c */
 /* party_give_item @ 00025050: script op: give the party an item (into a free pack slot, or into the hand) */
 #include "chars.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int), cursor_set_held_item(short, unsigned char), party_set_slot_identified(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
+extern int quest_flag_test(int); extern void quest_flag_set(int), cursor_set_held_item(short, unsigned char), party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
 extern short DAT_00058600;  extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(off, j) (*(short *)((char *)&B00071920_bM + (off) + (j) * 2))
 void party_give_item(int item)
@@ -592,14 +592,14 @@ void party_give_item(int item)
             }
         }
     }
-    FUN_0003195c(0x80, item, 0, B000755d0_ao, B000755d4_ak, 1, 0);
+    floor_item_drop(0x80, item, 0, B000755d0_ao, B000755d4_ak, 1, 0);
 }
 
 #undef SLOT
 /* ---- from src/CODE2/f25144.c */
 /* item_drop_at_party @ 00025144: drop object type t at the party position */
-extern void FUN_0003195c(int, int, int, int, int, int, int); extern int B000755d0_ao, B000755d4_ak;
-void item_drop_at_party(int t) { FUN_0003195c(0x80, t, 0, B000755d0_ao, B000755d4_ak, 1, 0); }
+extern void floor_item_drop(int, int, int, int, int, int, int); extern int B000755d0_ao, B000755d4_ak;
+void item_drop_at_party(int t) { floor_item_drop(0x80, t, 0, B000755d0_ao, B000755d4_ak, 1, 0); }
 
 /* ---- from src/CODE2/f25168.c */
 extern void FUN_000241b8(void); /* module prototype */
@@ -763,7 +763,7 @@ extern int party_has_all_item_pieces(void); /* module prototype */
 /* Round 50 (trace + 18 forced compiles, build/var/r50/fz.py): the EAX / EDX pairs of equal savings in pass 1 that overlap (17, by instruction range) are not the case fetches: forcing t7 before t6 swaps the DISPATCH (k = PC++ before the switch, 0x25547: right as it is) and the case loads then reuse its PC (149 lines); the other 16 single swaps leave the code as it is (76 unmasked lines), two improve it slightly (t90/t89: 68, t233/t232: 71). So the case fetches are not decided by a pass-1 order of their own pair; next step: name the case-25 temps from the trace (their instruction ids lie after the dispatch's) before any replay. */
 /* Round 49 (1 compile): 50 lines in module, 2244/2241; the first differences are the operand fetch `X = S[PC++]` in cases 25 / 23 / 39 / 3 / 4: the original loads PC into EAX and the word into EDX (`mov eax,[PC]; movzx edx,[eax*2+S]; inc eax`), ours the reverse - the same two-temp tie in every case (one statement shape, many copies), so a node-count change flips all of them together. Not traced this round. */
 /* earlier note: 2261/2241 (normalised sdiff 101): all 42 opcodes written in the layout order (Watcom emits cases in source order and places the post-switch return 0 right after the first breaking case, as in the original). Left: per-case register choice for the pc load (eax vs edx; cases 25, 40 and 33/34 come out the other way round), the operand/index load order in cases 3 and 4. Per-case spellings (S[PC]; PC++, temporaries) tried */
-/* FUN_00025534 @ 00025534: execute one instruction of the event script at B00063020_bP[DAT_00057fec]; 0 = continue, 1/2/3 = stop codes */
+/* script_step @ 00025534: execute one instruction of the event script at B00063020_bP[DAT_00057fec]; 0 = continue, 1/2/3 = stop codes */
 #include <stdlib.h>
 #define DAT_00057fd8 ((struct XY *)DAT_00057fd8)
 #define M00063020_bP ((unsigned short *)B00063020_bP)
@@ -773,7 +773,7 @@ struct TM { int a, b, c; };
  extern int DAT_00057fec, DAT_00057ff4, DAT_00057ff0, DAT_00057ff8, DAT_00057fe8, DAT_00057fd0, DAT_00057fd4;
  extern struct TM B00064024_ck[5]; extern unsigned char DAT_00058101, DAT_00058100, DAT_00058102, DAT_00057fb8; extern int DAT_0005c050;
 extern int B000755d0_ao, B000755d4_ak, B000758cc_fL, B000758c8_as; extern short DAT_0005a6ba;
-extern void FUN_0003195c(int, int, int, int, int, int, int), party_remove_item(int);
+extern void floor_item_drop(int, int, int, int, int, int, int), party_remove_item(int);
 extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char);
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_set_clip(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_mirror_picture(int), gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
@@ -782,7 +782,7 @@ extern int party_has_item(int), quest_flag_test(int); extern unsigned pf_ticks(v
 #define S M00063020_bP
 #define PC DAT_00057fec
 #define RND(n) ((unsigned)((n) * rand()) >> 15)
-int FUN_00025534(void)
+int script_step(void)
 {
     int n; int t; unsigned short v; int k;
     if (DAT_00058101) return 3;
@@ -808,7 +808,7 @@ int FUN_00025534(void)
         break;
     case 5: party_npc_join(); break;
     case 6: party_give_item(S[PC++]); break;
-    case 41: FUN_0003195c(0x80, S[PC++], 0, B000755d0_ao, B000755d4_ak, 1, 0); break;
+    case 41: floor_item_drop(0x80, S[PC++], 0, B000755d0_ao, B000755d4_ak, 1, 0); break;
     case 40: { int pc, c, w; pc = PC; c = pc; pc = c; w = S[pc++]; PC = pc; party_remove_item(w); } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
     case 4:
         v = S[PC++];
@@ -907,7 +907,7 @@ int FUN_00025534(void)
         k = S[PC++];
         t = PC;
         PC = k;
-        while (!FUN_00025534()) ;
+        while (!script_step()) ;
         DAT_00057fb8 = 0;
         PC = t;
         break;
@@ -939,22 +939,22 @@ int FUN_00025534(void)
 #undef PC
 #undef RND
 /* ---- from src/CODE2/f25df8.c */
-extern int FUN_00025534(void); /* module prototype */
-/* FUN_00025df8 @ 00025df8: run FUN_00025534 with the counter set to v until it succeeds, then restore the counter */
+extern int script_step(void); /* module prototype */
+/* FUN_00025df8 @ 00025df8: run script_step with the counter set to v until it succeeds, then restore the counter */
 extern int DAT_00057fec; 
 void FUN_00025df8(int v)
 {
     int o = DAT_00057fec;
     DAT_00057fec = v;
-    while (!FUN_00025534());
+    while (!script_step());
     DAT_00057fec = o;
 }
 
 /* ---- from src/CODE2/f25e24.c */
-extern int FUN_00025534(void); /* module prototype */
-/* FUN_00025e24 @ 00025e24: set the counter and run FUN_00025534 until it reports success */
+extern int script_step(void); /* module prototype */
+/* FUN_00025e24 @ 00025e24: set the counter and run script_step until it reports success */
 extern int DAT_00057fec; 
-void FUN_00025e24(int v) { DAT_00057fec = v; while (!FUN_00025534()); }
+void FUN_00025e24(int v) { DAT_00057fec = v; while (!script_step()); }
 
 /* ---- from src/CODE2/f25e38.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
@@ -1043,7 +1043,7 @@ void FUN_00026400(void)
 #undef M000718e0_iO
 #undef DAT_0005cf70
 /* ---- from src/CODE2/f26034.c */
-extern int FUN_00025534(void); /* module prototype */
+extern int script_step(void); /* module prototype */
 #define TM T28_TM
 /* FUN_00026034 @ 00026034: run due timed scripts */
 struct TM { int script, period, due; };
@@ -1057,7 +1057,7 @@ void FUN_00026034(void)
             if (pf_ticks() > (unsigned)M00064024_ck[k].due) {
                 old = DAT_00057fec;
                 DAT_00057fec = M00064024_ck[k].script;
-                while (FUN_00025534() == 0) ;
+                while (script_step() == 0) ;
                 DAT_00057fec = old;
                 M00064024_ck[k].due = pf_ticks() + M00064024_ck[k].period;
             }
@@ -1070,7 +1070,7 @@ void FUN_00026034(void)
 /* ---- from src/CODE2/f2608c.c */
 extern void FUN_000241b8(void); /* module prototype */
 extern void FUN_00024218(int sel, int all); /* module prototype */
-extern int FUN_00025534(void); /* module prototype */
+extern int script_step(void); /* module prototype */
 extern void FUN_00025e38(int a); /* module prototype */
 extern void FUN_00026400(void); /* module prototype */
 extern void FUN_00026034(void); /* module prototype */
@@ -1113,7 +1113,7 @@ void FUN_0002608c(void)
         if (sel < 0 || sel >= DAT_00057fe8) continue;
         FUN_00025e38(sel);
         DAT_00057fec = DAT_00057fd8[sel][1];
-        while (!FUN_00025534()) ;
+        while (!script_step()) ;
         if (DAT_00058101 || DAT_00058100) break;
         FUN_00026400();
         FUN_00024218(-1, 1);
@@ -1128,26 +1128,26 @@ void FUN_0002608c(void)
 #undef DAT_00057fd8
 #undef gfx_page_show_with_item
 /* ---- from src/CODE2/f2624c.c */
-/* FUN_0002624c @ 0002624c: remove the first entity of type 0x4e from the list, spawning five sparkle effects at its position;
+/* story_dissolve_fixture_4e @ 0002624c: remove the first entity of type 0x4e from the list, spawning five sparkle effects at its position;
    the count is the third short of struct LCNT (recipe 27: a struct member is not cached under the module's -oa) */
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
-extern void FUN_0003195c(int, int, int, int, int, int, int);
+extern void floor_item_drop(int, int, int, int, int, int, int);
 
 #define B00072246_dJ (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
 extern char B00072238_dL[];
 #define B0007223c_dz ((char *)((char *)&B00072238_dL + 4)) /* STANDIN: view, B00072238_dL + 0x4 */
  extern char B00072238_dL[]; 
-void FUN_0002624c(void)
+void story_dissolve_fixture_4e(void)
 {
     int k;
     for (k = 0; k < B00075618_b1.ndoor; k++) {
         if (*(unsigned short *)((char *)&B00072246_dJ + k * 0x16) == 0x4e) {
-            FUN_0003195c(0x80, 0x52, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            FUN_0003195c(0x80, 0x5c, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            FUN_0003195c(0x80, 0x5f, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            FUN_0003195c(0x80, 0x66, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            FUN_0003195c(0x80, 0x69, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x52, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x5c, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x5f, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x66, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x69, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
             memmove(B00072238_dL + k * 0x16, B00072238_dL + (k + 1) * 0x16, (B00075618_b1.ndoor - k + 1) * 0x16);
             return;
         }
@@ -1156,9 +1156,9 @@ void FUN_0002624c(void)
 
 /* ---- from src/CODE2/f2635c.c */
 extern void FUN_00025320(void); /* module prototype */
-extern int FUN_00025534(void); /* module prototype */
+extern int script_step(void); /* module prototype */
 extern void FUN_0002608c(void); /* module prototype */
-extern void FUN_0002624c(void); /* module prototype */
+extern void story_dissolve_fixture_4e(void); /* module prototype */
 /* FUN_0002635c @ 0002635c */
   extern int quest_flag_test(int);
 extern int DAT_00057fec, DAT_00057fd4;
@@ -1166,16 +1166,16 @@ void FUN_0002635c(void)
 {
     int r, saved;
     DAT_00057fec = 0;
-    do { r = FUN_00025534(); } while (r != 2 && r != 3);
+    do { r = script_step(); } while (r != 2 && r != 3);
     if (r != 3) {
         saved = DAT_00057fec;
         FUN_00025320();
         FUN_0002608c();
         DAT_00057fec = saved;
-        do { r = FUN_00025534(); } while (r != 3);
+        do { r = script_step(); } while (r != 3);
     }
     if (DAT_00057fd4 == 0x13) {
-        if (quest_flag_test(0x2e) == 1) FUN_0002624c();
+        if (quest_flag_test(0x2e) == 1) story_dissolve_fixture_4e();
     }
 }
 
@@ -1216,7 +1216,7 @@ struct T { unsigned short wall : 6, rest : 10; };
 struct R12 { int a, b, c; };
 struct W2 { short a, b; };
 extern int snd_music_get_group(void), snd_music_get_song(void), snd_music_get_volume(void), snd_music_get_tempo(void), quest_flag_test(int);
-extern void snd_music_fade_out(int), clock_state_push(int), gfx_set_clip(int, int, int, int), gfx_draw_resource_picture(int, int, int, int), FUN_000281b4(int), quest_flag_clear(int), snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), ui_click_flush(void), clock_state_pop(void);
+extern void snd_music_fade_out(int), clock_state_push(int), gfx_set_clip(int, int, int, int), gfx_draw_resource_picture(int, int, int, int), level_enter(int), quest_flag_clear(int), snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), ui_click_flush(void), clock_state_pop(void);
 extern unsigned char DAT_0005bf38, DAT_00058100, DAT_00058102, DAT_00058101, DAT_00057fb8, DAT_0005d680, DAT_0005801b;
 extern int DAT_00057ff0, DAT_00057ff8, DAT_00057fd0, DAT_00057fd4, B000758cc_fL, DAT_0005c658, DAT_0005bf44;
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
@@ -1274,7 +1274,7 @@ void FUN_00026524(int n)
         *(short *)&B000755d0_ao = 0x8000;
         DAT_0005c658 = 0xb4;
         mus = -1;
-        FUN_000281b4(6);
+        level_enter(6);
     }
     if (n == 0x12 && !quest_flag_test(0x2f)) DAT_0005bf44 = 0x16;
     if (n == 0x20 && quest_flag_test(0x4e) == 1) {

@@ -3,7 +3,7 @@
 unsigned char B00075921_aX[6095];
 char B00075900_a9[33];
 /* BSS end */
-/* Module: party_class_level, FUN_00032e90, hud_draw_caster_icon, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
+/* Module: party_class_level, missile_step, hud_draw_caster_icon, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
    member_give_item, thrown_item_step, thrown_item_launch, thrown_item_throw */
 /* ---- from build/var/mod/parts/p32e40.c */
 /* party_class_level @ 00032e40: level of a character in a given class (three class slots) */
@@ -18,24 +18,24 @@ int party_class_level(int cls, int i)
 }
 
 /* ---- from build/var/mod/parts/p32e90.c */
-/* FUN_00032e90 @ 00032e90: move a projectile one step */
+/* missile_step @ 00032e90: move a projectile one step */
 #include "world.h"
 struct PRJ { int a, b, dir; short s; short pad; int pad2; unsigned short f0 : 1, mode : 2, rest : 13; };
-extern void FUN_0003df2c(int *, int *, int, int), FUN_00019070(struct PRJ *, int), FUN_00019368(struct PRJ *); extern short FUN_0003d5d0(int, int, int); extern int FUN_00018cf4(struct PRJ *, int);
+extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct PRJ *, int), missile_play_sound(struct PRJ *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct PRJ *, int);
 
-void FUN_00032e90(struct PRJ *p, int flag)
+void missile_step(struct PRJ *p, int flag)
 {
     int db, da; short t;
-    FUN_0003df2c(&da, &db, 0xc000, p->dir);
+    move_step_vector(&da, &db, 0xc000, p->dir);
     p->a += db;
     t = ((short *)p)[1] * B00075618_b1.w;
     p->b += da;
     p->s = t + ((short *)p)[3];
-    if (FUN_0003d5d0(p->a, p->b, 0x190) == 0) {
-        if (flag) FUN_00019070(p, 1);
-        p->mode = FUN_00018cf4(p, 1) == 0;
+    if (move_can_stand_at(p->a, p->b, 0x190) == 0) {
+        if (flag) missile_hit_party(p, 1);
+        p->mode = missile_hit_monsters(p, 1) == 0;
         if (flag) p->mode = 1;
-        FUN_00019368(p);
+        missile_play_sound(p);
     }
 }
 
@@ -261,7 +261,7 @@ void FUN_00033438(int s, int x, int y)
 /* ---- from build/var/mod/parts/p337e4.c */
 /* member_give_item @ 000337e4: put an item into the first free pack slot (or a hand) of party member i */
 #include "chars.h"
-extern void party_set_slot_identified(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
+extern void party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
 extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 #define EQUIP(i,k) (*(short *)(CHAR_REC(i) + 0x5c + (k) * 2))
@@ -276,7 +276,7 @@ void member_give_item(int item, int b, int i)
     if (slot != -1) {
         SLOT(i, slot) = item;
         party_set_slot_identified(i, slot, b);
-    } else FUN_0003195c(0x80, item, b, B000755d0_ao, B000755d4_ak, 1, 0);
+    } else floor_item_drop(0x80, item, b, B000755d0_ao, B000755d4_ak, 1, 0);
 }
 
 #undef SLOT
@@ -286,11 +286,11 @@ extern void member_give_item(int item, int b, int i); /* module prototype */
 /* MATCH (round 27): alone and in module 0x32e40. The original reloads p->type before the 0x5a compare: the two compares convert p->type to different types (0x5aU unsigned, 0x58 int), so the cg CSE does not share the CONVERT (the 0x59/0x57 pair, both int, shares it). Earlier: 2 lines in module 0x32e40 (was 4): p->timer * B00071913_a2[...] in this operand order gives the original load order of the multiply. Left: the reload of p->type between the 0x58 and 0x5a compares (ours CSEs it; the 0x59/0x57 test later shares the load in both). Tried this round: (type == 0x58 && hit || type == 0x5a && hit) && st == 1 (3 lines, +7 bytes), the fully written-out disjunction (7 lines). Earlier: NEAR MISS 677/681, 8 lines under the module flags -3s -ox -oe -oa -ot (2026-11-10): returns int, as the callers' code needs (thrown_item_launch compares the result with cmp eax,1, no cwde; with the short definition the module's one prototype made it sign-extend), and the st branch ends in an else instead of an inner return (the int version with the inner return added a mov edx,esi copy). Left: the original reloads p->type (movzx eax,[ebx+0xe]) between the 0x58 and 0x5a compares; here the load is shared (everything after is the 4-byte shift). Q1: no call between the two compares. Q2: the original's first load does not reach the second compare. Q3/Q4: n/a (no register differs). Tried 2026-11-10 (5): int return (16 lines, extra copy), int + else (8), short r (17), type as a 16-bit bitfield (37). Earlier: goto, split ifs, a volatile second read, a repeated condition, ((short *)p)[7] for the second compare (6 lines, movsx, other schedule), unsigned-short spellings, a copy q = p, two && groups (+19), a ?: form (+39). */
 #include "world.h"
 #define M00071913_a2 ((unsigned char *)&B00071913_a2)
-#define FUN_00018cf4 ((int (*)(struct O *, int))FUN_00018cf4)
-#define FUN_00019070 ((void (*)(struct O *, int))FUN_00019070)
+#define missile_hit_monsters ((int (*)(struct O *, int))missile_hit_monsters)
+#define missile_hit_party ((void (*)(struct O *, int))missile_hit_party)
 struct O { int a, b, dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
-extern void FUN_0003df2c(int *, int *, int, int), party_break_invisibility(int), FUN_00018a80(int, int, int, int, int);
-extern short FUN_0003d5d0(int, int, int);
+extern void move_step_vector(int *, int *, int, int), party_break_invisibility(int), missile_launch(int, int, int, int, int);
+extern short move_can_stand_at(int, int, int);
 
 
 struct T { unsigned short wall : 6, rest : 10; };
@@ -302,16 +302,16 @@ int thrown_item_step(struct O *p, int flag)
     short t;
     r = 0;
     if (p->timer) {
-        FUN_0003df2c(&da, &db, 0xc000, p->dir);
+        move_step_vector(&da, &db, 0xc000, p->dir);
         p->a += db;
         t = ((short *)p)[1] * B00075618_b1.w;
         p->b += da;
         p->s = t + ((short *)p)[3];
-        if (FUN_0003d5d0(p->a, p->b, 0x190) == 0) {
+        if (move_can_stand_at(p->a, p->b, 0x190) == 0) {
             hit = 0;
-            if (flag && p->type != 0x59 && p->type != 0x57) FUN_00019070(p, r);
+            if (flag && p->type != 0x59 && p->type != 0x57) missile_hit_party(p, r);
             if (p->busy) {
-                hit = FUN_00018cf4(p, 0) == 0;
+                hit = missile_hit_monsters(p, 0) == 0;
                 if (hit) {
                     party_break_invisibility(p->owner);
                     p->busy = 0;
@@ -327,7 +327,7 @@ int thrown_item_step(struct O *p, int flag)
             if ((flag || hit) && p->type == 0x41) {
                 r = 1;
                 p->busy = 0;
-                FUN_00018a80(8, 0, -1, p->a, p->b);
+                missile_launch(8, 0, -1, p->a, p->b);
             }
             if ((p->type == 0x58 || p->type == 0x5aU) && hit && p->st == 1) { /* TODO types: an unsigned constant (another CONVERT than 0x58's) keeps the original's reload of p->type */
                 r = 1;
@@ -359,8 +359,8 @@ int thrown_item_step(struct O *p, int flag)
 }
 
 #undef M00071913_a2
-#undef FUN_00018cf4
-#undef FUN_00019070
+#undef missile_hit_monsters
+#undef missile_hit_party
 /* ---- from build/var/mod/parts/p33b38.c */
 extern int thrown_item_step(struct O *p, int flag); /* module prototype */
 /* thrown_item_launch @ 00033b38: throw item it from (x, y) (16.16) in direction ang by party member who (-1: none): add a flying object and step it until it stops */
@@ -369,7 +369,7 @@ extern int thrown_item_step(struct O *p, int flag); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
 #define M00071913_a2 ((unsigned char *)&B00071913_a2)
 void *memmove(void *, const void *, unsigned);
-extern int FUN_0003c9dc(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
+extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
 extern struct FO B00067618_e7[];
 #define B0006762e_es ((char *)((char *)&B00067618_e7 + 22)) /* STANDIN: view, B00067618_e7 + 0x16 */
     extern int B000758bc_al;
@@ -408,7 +408,7 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
     if ((it >= 0x24 && it <= 0x25) || (it >= 0xf4 && it <= 0xf7) || it == 0x2a || (it >= 0x100 && it <= 0x101) || it == 0x65 || it == 0x69 || *(unsigned char *)(((char *)B000755d8_aw) + it * 0x41 + 0x2f) == 0xf)
         e->fb.d3 = (e->fb.d3 + 4) & 7;
     do {
-        if (!FUN_0003c9dc(e->x, e->y)) break;
+        if (!move_point_near_party(e->x, e->y)) break;
         if (thrown_item_step(e, 0) == 1) {
             B00075618_b1.n4--;
             break;

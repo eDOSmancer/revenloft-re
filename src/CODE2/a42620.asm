@@ -6,8 +6,8 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn FUN_0002e930:near
-extrn FUN_0002e9a0:near
+extrn level_door_open_state:near
+extrn level_cell_object_facing:near
 extrn res_get:near
 extrn fixed_mul_trig:near
 extrn fixed_mul_frac:near
@@ -645,7 +645,7 @@ L_00042de6:
     push ebx
     push ecx
     push dword ptr [DAT_0005fcdc]
-    call FUN_0002e930
+    call level_door_open_state
     add esp, 4
     db 066h, 08bh, 0d8h    ; mov bx, ax (WASM encodes it differently)
     movsx eax, bx
@@ -693,7 +693,7 @@ L_00042e9d:
     push ebx
     push ecx
     push dword ptr [DAT_0005fcdc]
-    call FUN_0002e930
+    call level_door_open_state
     add esp, 4
     db 066h, 08bh, 0d8h    ; mov bx, ax (WASM encodes it differently)
     movsx eax, bx
@@ -801,7 +801,7 @@ L_00043049:
     push ebx
     push ecx
     push dword ptr [DAT_0005fcdc]
-    call FUN_0002e9a0
+    call level_cell_object_facing
     add esp, 4
     pop ecx
     pop ebx
@@ -908,7 +908,7 @@ L_000431da:
     push ebx
     push ecx
     push dword ptr [DAT_0005fcdc]
-    call FUN_0002e9a0
+    call level_cell_object_facing
     add esp, 4
     pop ecx
     pop ebx

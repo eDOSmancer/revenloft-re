@@ -3,12 +3,12 @@
 int B00064094_eL;
 int B00064090_dP;
 /* BSS end */
-/* Module: FUN_00028d90, FUN_000291c0, FUN_000292cc, FUN_00029378, cursor_reload_shapes, FUN_00029464, FUN_000297b8,
-   FUN_00029888 */
+/* Module: front_manual_word_check, front_animate_title_logo, front_draw_title_screen, front_recolour_cursor, cursor_reload_shapes, front_title_menu, front_play_title_animation,
+   front_intro_and_title */
 /* ---- from build/var/mod/parts/p28d90.c */
 /* Round 18: module 0x28d90 is -j (recipe 60): in module context under -ox -oe -oa -ot -j 7 lines (the round-17 tie), 21 without -j. */
 /* NEAR MISS 1070/1070, 7 lines (module 0x28d90, flags -3s -ox -oe -ot -j -w0). Causes found 2026-11-10: (1) the module is compiled with -j: _IsTable is plain char and the original reads it with movsx; (2) the test is written isspace | isalnum | ispunct (left operand of the first | is isspace; that also gives the panel sprite its frame slot, the old "spill"); (3) redraw = 1 comes before buf[0] = ..., so the q*16 index cannot take ebx. Left: in the ctype test the original evaluates the isalnum term first into ebp and puts isspace in edi (`or edi, ebp`); ours loads isspace first (cl -> edi) and isalnum into ecx. Q1: ecx is free in ours; in the original isalnum is live across the `mov cl` of isspace, so it cannot be ecx - the evaluation order differs. Q2/Q3: all 12 term orders/groupings tried, plus a temporary for the first |, a char copy of key, `!= 0`: none moves isalnum ahead while keeping isspace as the left operand. Declaration order: 400 random orders, no effect  Round 17 (module flags -ox -oe -oa -ot -j): 10.0a's CTYPE.H (tools/watcom/w10a/H, same as 9.5) expands each test to _IsTable[(unsigned char)((key)+1)] & mask; the code generator evaluates the operand with more tree nodes first (cg tree.c TNBinary: left first when left->kids >= rite->kids), and the three terms have equal node counts (isspace's & 2 is demoted to char by ResultType and converted back for the |, isalnum's & 0xe0 converts first), so the left operand is always evaluated first and no spelling of the macros puts isalnum first with isspace as the left operand (instrument micro-tests build/var/ct: casts, key + 0, (char), regrouping, isalpha | isdigit). isalnum(key) | isspace(key) | ispunct(key) gives the original evaluation order and instruction shape (movsx/and 0xe0 first), but 47 lines (10.0a): isalnum's value t108 and isspace's t109 tie at 15362 savings and t108 is allocated first, taking EDI (original: t109 EDI, then isalnum EBP, which also keeps spr out of EBP and in its frame slot); tools/ow1lib.py whatif --first t109 t108 on that source: almost any one-node change of the conflict list flips the pair; 451 declaration orders (instrument, tools/ow1search.py build/var/g28.py): one code. Kept the 7-line form. */
-/* FUN_00028d90 @ 00028d90: the manual word check (once per game): draw the stone panel, then up to three times ask for a word from the manual ("On page %d, under the heading "%s", enter the %s word:"), first letter given; three failures end the game */
+/* front_manual_word_check @ 00028d90: the manual word check (once per game): draw the stone panel, then up to three times ask for a word from the manual ("On page %d, under the heading "%s", enter the %s word:"), first letter given; three failures end the game */
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
@@ -20,8 +20,8 @@ extern int B000758dc_cl; extern char DAT_0005759c[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void cursor_hide(void), gfx_clear_both_pages(void), cursor_show(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int), FUN_000305b4(int);
-void FUN_00028d90(void)
+extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int), game_exit(int);
+void front_manual_word_check(void)
 {
     char buf[30]; int tries, q; void *spr; int x, y, loaded, redraw, key;
     if (DAT_0005f050->asked == 1) return;
@@ -90,18 +90,18 @@ void FUN_00028d90(void)
         tries++;
     } while (tries < 3);
     pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    if (tries == 3) FUN_000305b4(-1);
+    if (tries == 3) game_exit(-1);
 }
 
 /* ---- from build/var/mod/parts/p291c0.c */
 /* matches with -oa only; module 0x28d90 is compiled without -oa (and with -j). Without -oa the sums DAT_00058210[j].x + tx are formed in place (add ecx, [mem]) and ty in the quotient register; the original loads DAT_00058210[j].x into a fresh register. Tried 2026-11-10 without -oa: operands swapped, +=, read-first locals, an output pointer, separate sum temporaries, a struct copy, pointers to the inputs (9 variants) */
-/* FUN_000291c0 @ 000291c0: animate the four title logos sliding into place */
+/* front_animate_title_logo @ 000291c0: animate the four title logos sliding into place */
 int abs(int);
 #pragma intrinsic(abs)
 struct PT { int x, y; };
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_set_show_page(unsigned char);
 extern struct PT DAT_00058210[4], DAT_00058230[4], DAT_00058250[4], DAT_00058270[4]; extern int DAT_0005c050, B000758dc_cl;
-void FUN_000291c0(void)
+void front_animate_title_logo(void)
 {
     int k, j, dx, dy, tx, ty;
     for (k = 1; k < 15; k++) {
@@ -122,10 +122,10 @@ void FUN_000291c0(void)
 }
 
 /* ---- from build/var/mod/parts/p292cc.c */
-/* FUN_000292cc @ 000292cc: draw the title screen */
+/* front_draw_title_screen @ 000292cc: draw the title screen */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_at(int, int, char *, int), gfx_present_page(void), gfx_page_show_back(void);
 extern int DAT_0005c050, B000758dc_cl; extern char s_Ver_1_2a_000582c0[];
-void FUN_000292cc(void)
+void front_draw_title_screen(void)
 {
     gfx_set_draw_page(DAT_0005c050);
     gfx_draw_resource_picture(0, 0, B000758dc_cl + 0x52, 0);
@@ -140,11 +140,11 @@ void FUN_000292cc(void)
 
 /* ---- from build/var/mod/parts/p29378.c */
 #define DAT_0005759c ((unsigned char *)DAT_0005759c)
-/* FUN_00029378 @ 00029378: build the identity palette map with the translucency entries and install it */
+/* front_recolour_cursor @ 00029378: build the identity palette map with the translucency entries and install it */
 extern void gfx_remap_sprite(int, unsigned char *, void *);
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
 extern unsigned char DAT_0005880d[];
-void FUN_00029378(void)
+void front_recolour_cursor(void)
 {
     int k;
     for (k = 0; k < 256; k++) DAT_0005759c[k] = k;
@@ -183,31 +183,31 @@ void cursor_reload_shapes(void)
 
 #undef DAT_0005880d
 /* ---- from build/var/mod/parts/p29464.c */
-extern void FUN_000292cc(void); /* module prototype */
-extern void FUN_00029378(void); /* module prototype */
-/* FUN_00029464 @ 00029464: title menu: highlight the entry under the mouse; on click run it (new game, load, intro, quit) until a game is started */
+extern void front_draw_title_screen(void); /* module prototype */
+extern void front_recolour_cursor(void); /* module prototype */
+/* front_title_menu @ 00029464: title menu: highlight the entry under the mouse; on click run it (new game, load, intro, quit) until a game is started */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 struct ME { int x, y, lim; };
 extern struct ME DAT_00058290[4];
-extern void mouse_init_cursor(void), cursor_show(void), gfx_clear_both_pages(void), cursor_hide(void), FUN_000305b4(int), snd_music_stop(void), gfx_present_page(void);
+extern void mouse_init_cursor(void), cursor_show(void), gfx_clear_both_pages(void), cursor_hide(void), game_exit(int), snd_music_stop(void), gfx_present_page(void);
 extern int mouse_poll_buttons(void), cine_play(int), FUN_00017b94(void); extern void *res_get(int, int);
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_set_palette(unsigned char *);
 extern unsigned char DAT_0005c054[], DAT_0005880d[], DAT_00059e39, DAT_0005c02c, DAT_0005c02b; extern int B00064090_dP, B00064094_eL;
 extern int DAT_0005c050, B000758dc_cl; extern short DAT_00059e31, DAT_00059e33; 
-void FUN_00029464(void)
+void front_title_menu(void)
 {
     int sel, ly, lx, done, n, k; void *p;
     { extern int B000755d0_ao, B000755d4_ak; int d; d = B000755d0_ao; d = B000755d4_ak; } /* STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node) */
     mouse_init_cursor();
-    FUN_00029378();
+    front_recolour_cursor();
     sel = -1;
     done = 0;
     DAT_00059e39 = (unsigned char)DAT_0005c050 ^ 1;
     ly = -1;
     lx = -1;
     cursor_show();
-    FUN_000292cc();
+    front_draw_title_screen();
     do {
         if (mouse_poll_buttons()) {
             switch (sel) {
@@ -217,7 +217,7 @@ void FUN_00029464(void)
                 gfx_set_palette(DAT_0005c054);
                 gfx_clear_both_pages();
                 pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
-                FUN_000292cc();
+                front_draw_title_screen();
                 sel = -1;
                 pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 break;
@@ -240,20 +240,20 @@ void FUN_00029464(void)
                 }
                 pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
-                FUN_00029378();
-                FUN_000292cc();
+                front_recolour_cursor();
+                front_draw_title_screen();
                 pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 break;
             case 2:
                 pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 p = res_get(B000758dc_cl + 0x2f, 0);
                 memmove(DAT_0005880d, p, 0x1614);
-                FUN_000305b4(10);
+                game_exit(10);
                 break;
             case 3:
                 pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 snd_music_stop();
-                FUN_000305b4(0);
+                game_exit(0);
                 break;
             }
         }
@@ -280,11 +280,11 @@ void FUN_00029464(void)
 
 /* ---- from build/var/mod/parts/p297b8.c */
 #define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
-/* FUN_000297b8 @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
+/* front_play_title_animation @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
 extern void gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), sys_frame_mark(void), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
 extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
 extern int DAT_0005c050, B000758dc_cl; extern unsigned char DAT_0005c054[];
-int FUN_000297b8(void)
+int front_play_title_animation(void)
 {
     int k, esc; unsigned t; unsigned char *img;
     gfx_set_draw_page(DAT_0005c050);
@@ -316,12 +316,12 @@ int FUN_000297b8(void)
 
 #undef pf_video_blit
 /* ---- from build/var/mod/parts/p29888.c */
-extern void FUN_000291c0(void); /* module prototype */
-extern void FUN_00029464(void); /* module prototype */
+extern void front_animate_title_logo(void); /* module prototype */
+extern void front_title_menu(void); /* module prototype */
 #define DAT_0005f050 ((unsigned char *)DAT_0005f050)
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
-/* FUN_00029888 @ 00029888: play the intro (logo, title cards with timed waits, ESC skips) unless the config disables it, then restore the palette and start the main menu */
+/* front_intro_and_title @ 00029888: play the intro (logo, title cards with timed waits, ESC skips) unless the config disables it, then restore the palette and start the main menu */
 void *memset(void *, int, unsigned);
 extern void sys_quit_enable(void), gfx_set_palette(unsigned char *), pal_load(unsigned char *, int, int, char *, int), gfx_clear_both_pages(void), snd_music_stop(void), snd_music_play_fade(int, int, int), sys_wait_ticks(unsigned, int), gfx_draw_resource_picture(int, int, int, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), res_load(int, int);
 extern int cine_play(int), pf_key_peek(void);
@@ -330,7 +330,7 @@ extern unsigned char DAT_0005c02c, DAT_0005c02b, DAT_0005c054[];
 extern int B000758dc_cl;
 
 
-void FUN_00029888(void)
+void front_intro_and_title(void)
 {
     int skip;
     unsigned t;
@@ -415,12 +415,12 @@ void FUN_00029888(void)
                     break;
                 }
         }
-        if (!skip) FUN_000291c0();
+        if (!skip) front_animate_title_logo();
         else snd_music_stop();
     }
     pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
     gfx_set_palette(DAT_0005c054);
-    FUN_00029464();
+    front_title_menu();
 }
 
 #undef DAT_0005f050

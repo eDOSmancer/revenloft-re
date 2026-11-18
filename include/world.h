@@ -5,7 +5,7 @@
 #define _WORLD_H
 
 /* the level header: one record of 0x2a4 bytes at 0x75618, written to and read from the level files as a block
-   (FUN_000271fc: write(B00075618_b1, 0x2a4)); map size, four per-level tables, the list counts (entities, 4-byte objects,
+   (level_save_work: write(B00075618_b1, 0x2a4)); map size, four per-level tables, the list counts (entities, 4-byte objects,
    doors) and the solo flag are its members.  Under -oa no member is a register candidate. */
 struct LEV {
     unsigned char f0;
@@ -24,8 +24,8 @@ struct LEV {
 extern struct LEV B00075618_b1;
 
 /* party position (0x755d0 x, 0x755d4 y, 16.16 fixed point): no shared declaration.  The original reads the same bytes as
-   three independent scalars: the int (FUN_00025534 changes shape when it is a member or a cast view), the cell short at
-   +2 (FUN_00030a24, mon_think_type8_stalker: a cast or member raises the node count and swaps the operand order) and the fraction
+   three independent scalars: the int (script_step changes shape when it is a member or a cast view), the cell short at
+   +2 (door_play_sound, mon_think_type8_stalker: a cast or member raises the node count and swaps the operand order) and the fraction
    ushort at +0 (view_render_frame loses its match as a cast view).  Listed as a contradiction in MODULES.md "Shared
    declarations"; each file keeps its own declaration. */
 

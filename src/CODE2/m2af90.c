@@ -10,7 +10,7 @@ short B00064570_dX;
 unsigned char B000640b0_h3[1216];
 /* BSS end */
 /* Module: mon_pick_heading, mon_wander_next_target, mon_think_type8_stalker, mon_think_type15_static, mon_step_toward_party, mon_move_ambient, mon_is_repelled,
-   mon_think, mon_move, FUN_0002bdac */
+   mon_think, mon_move, world_step */
 /* ---- from build/var/mod/parts/p2af90.c */
 /* mon_pick_heading @ 0002af90: rank the four step directions towards (dx, dy) (16.16) and return the direction ranked 4 - n (random when n == 4) */
 /* Round 70 (lane BS): under the module set -oa (was -oimert -s alone): both signs as `s = d < 0 ? -1 : d > 0;`, dx declared before dy,
@@ -70,7 +70,7 @@ int mon_pick_heading(int px, int py, int r, int n)
 /* mon_wander_next_target @ 0002b1c4: advance a monster's wander step and pick a new random target cell */
 union FIX { int v; struct { short lo, hi; } h; };
 struct MOB { int a, b; int pad[3]; unsigned short f0 : 6, step : 3, f9 : 5, top : 2; };
-int rand(void); extern short FUN_0003d5d0(int, int, int);
+int rand(void); extern short move_can_stand_at(int, int, int);
 void mon_wander_next_target(struct MOB *m, int b)
 {
     union FIX pos2, pos;
@@ -81,7 +81,7 @@ void mon_wander_next_target(struct MOB *m, int b)
             pos2.h.lo = (unsigned)(rand() * 0xffff) >> 15;
             pos.h.hi = ((unsigned)(rand() * 14) >> 15) + 0x2d;
             pos.h.lo = (unsigned)(rand() * 0xffff) >> 15;
-        } while (FUN_0003d5d0(pos.v, pos2.v, b) == 0);
+        } while (move_can_stand_at(pos.v, pos2.v, b) == 0);
         m->top = 0;
         m->a = pos.v;
         m->b = pos2.v;
@@ -206,12 +206,12 @@ int abs(int);
 #pragma intrinsic(abs)
 /* struct FIX: defined above */
 struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 1, gone : 1, cb2 : 6; unsigned short cell, type; short s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
-extern void snd_sfx_queue(int, int, int, int), FUN_0003df2c(int *, int *, int, int);
+extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 extern struct T B000698e0_b7[];
 #include "world.h"
-#define FUN_0003d5d0 ((int (*)(int, int, char *))FUN_0003d5d0)
+#define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)
 struct POS { unsigned short f; short i; };
 /* STANDIN: party x/y cells read as record members through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars */
 #define PX (*(struct POS *)((char *)&B00075618_b1 - 0x48))
@@ -237,10 +237,10 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
     else sp = 0;
     ang = (8 - m->dir) * 45;
     if (ang >= 0x168) ang -= 0x168;
-    FUN_0003df2c(&d1.v, &d0.v, sp, ang);
+    move_step_vector(&d1.v, &d0.v, sp, ang);
     ny.v = d1.v + m->b;
     nx.v = d0.v + m->a;
-    n = FUN_0003d5d0(nx.v, ny.v, z); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
+    n = move_can_stand_at(nx.v, ny.v, z); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
     if ((short)n) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
         xs = nx.h.hi * B00075618_b1.w;
         m->cell = ny.h.hi + xs;
@@ -261,7 +261,7 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
     } else m->gone = 1;
 }
 
-#undef FUN_0003d5d0
+#undef move_can_stand_at
 #undef MOB
 #undef PX
 #undef PY
@@ -420,10 +420,10 @@ extern void mon_think(struct T7_MOB *m, char *z, int n); /* module prototype */
 /* history (round 19): the type-9 step is 16-bit (m[3]++; m[6] = xs + m[3]), the success block in mon_move_ambient's sibling order (recipe 61), union FIX locals. */
 /* mon_move @ 0002bbd8: move monster m (kind data mon) until its move flag clears: pick a heading, step, retry up to three times when blocked */
 #include "world.h"
-#define FUN_0003d5d0 ((short (*)(int, int, char *))FUN_0003d5d0)
+#define move_can_stand_at ((short (*)(int, int, char *))move_can_stand_at)
 /* struct FIX: defined above */
 struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
-extern void FUN_0003df2c(int *, int *, int, int); 
+extern void move_step_vector(int *, int *, int, int); 
 #define B00075619_b0 (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
 extern unsigned char DAT_0005c02f; 
 void mon_move(struct MOB *m, char *mon, char *z)
@@ -451,14 +451,14 @@ void mon_move(struct MOB *m, char *mon, char *z)
                 sp = *(unsigned short *)(mon + m->step * 2 + 0x29);
                 ang = (8 - m->dir) * 45;
                 if (ang >= 0x168) ang -= 0x168;
-                FUN_0003df2c(&dy.v, &dx.v, sp, ang);
+                move_step_vector(&dy.v, &dx.v, sp, ang);
                 ny.v = dy.v + m->b;
                 nx.v = dx.v + m->a;
             } else {
                 ny.v = m->b;
                 nx.v = m->a;
             }
-            if (FUN_0003d5d0(nx.v, ny.v, z)) {
+            if (move_can_stand_at(nx.v, ny.v, z)) {
                 xs = nx.h.hi * B00075619_b0;
                 ((short *)m)[6] = ny.h.hi + xs;
                 m->b = ny.v;
@@ -481,17 +481,17 @@ void mon_move(struct MOB *m, char *mon, char *z)
     }
 }
 
-#undef FUN_0003d5d0
+#undef move_can_stand_at
 #undef MOB
 /* ---- from build/var/mod/parts/p2bdac.c */
 extern void mon_move_ambient(struct T5_MOB *m, char *mon, char *z); /* module prototype */
 extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype */
 #define MOB T9_MOB
-/* FUN_0002bdac: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
+/* world_step: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
    Natural changes against r62aa m2.c: the three list counts as struct LEV members (world.h: B00075618_b1.nent / n4 / ndoor),
    memmove's destination written &B00067618_e7[i] (not m) with the byte count * 0x16.  Stand-ins (tie order only, code unchanged):
    tq (copy of the monster-type record pointer, declared first) and tt (copy of the loop-4 frame remainder). */
-/* FUN_0002bdac: per frame, step every monster, missile, timed object and projectile */
+/* world_step: per frame, step every monster, missile, timed object and projectile */
 #include "world.h"
 #define mon_move_ambient ((void (*)(struct MOB *, struct MT *, int))mon_move_ambient)
 #define mon_move ((void (*)(struct MOB *, struct MT *, int))mon_move)
@@ -505,10 +505,10 @@ extern struct MOB B00064d80_ay[], B00072238_dL[], B00067618_e7[], B000748ec_bk[]
 extern int DAT_0005c038;
 extern unsigned char DAT_0005bf38;
 extern void combat_monster_attack(struct MOB *, struct MT *, int);
-extern void FUN_00032e90(struct MOB *, int), FUN_00018c88(int), FUN_00019070(struct MOB *, int);
-extern int thrown_item_step(struct MOB *, int), FUN_00018cf4(struct MOB *, int);
-extern short FUN_0003d5d0(int, int, int);
-void FUN_0002bdac(void)
+extern void missile_step(struct MOB *, int), missile_remove(int), missile_hit_party(struct MOB *, int);
+extern int thrown_item_step(struct MOB *, int), missile_hit_monsters(struct MOB *, int);
+extern short move_can_stand_at(int, int, int);
+void world_step(void)
 {
     struct MT *tq; /* STANDIN: named temp for the copy below, declared first (rough-sort entry position) */
     unsigned char *ot, *o; int i; struct MOB *m; struct MT *t;
@@ -565,23 +565,23 @@ void FUN_0002bdac(void)
         o = B00072234_hx + m->type * 7;
         if (m->type < 8) {
             if (DAT_0005bf38) {
-                FUN_00032e90(m, 1);
+                missile_step(m, 1);
                 if (m->f12) {
-                    FUN_00018c88(i);
+                    missile_remove(i);
                     i--;
                 }
             }
         } else {
             if (DAT_0005bf38) {
-                if (!FUN_0003d5d0(m->a, m->b, 0x190)) {
+                if (!move_can_stand_at(m->a, m->b, 0x190)) {
                     if (m->type != 8 || (m->type == 8 && m->step == 0)) {
-                        FUN_00019070(m, 1);
-                        FUN_00018cf4(m, 1);
+                        missile_hit_party(m, 1);
+                        missile_hit_monsters(m, 1);
                     }
                 }
                 if (m->type == 8) {
                     if (m->s12 == 0) {
-                        FUN_00018c88(i);
+                        missile_remove(i);
                         i--;
                         continue;
                     }

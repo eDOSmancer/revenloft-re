@@ -1,8 +1,8 @@
 #include "farproc.h"
-/* Module: FUN_00010010, FUN_00010074, FUN_000100b8, FUN_000101fc, FUN_000102a8 */
+/* Module: script_open_door_fixture, story_strahd_returns, story_possess_member, story_irmgarde_breaks_wall, script_run_trigger */
 
 /* ---- from build/var/mod/parts/p10010.c */
-/* FUN_00010010 @ 00010010: mark the door at (x, y) */
+/* script_open_door_fixture @ 00010010: mark the door at (x, y) */
  
 #include "world.h"
 #define B00072246_dJ (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
@@ -15,7 +15,7 @@ extern unsigned char B00072238_dL[];
 #define DR_X(i)    (*(short *)((char *)&B0007223e_dx + (i) * 0x16))
 #define DR_Y(i)    (*(short *)((char *)&B0007223a_et + (i) * 0x16))
 #define DR_ST(i)   (*(unsigned short *)((char *)&B0007224c_ez + (i) * 0x16))
-void FUN_00010010(int x, int y)
+void script_open_door_fixture(int x, int y)
 {
     int i;
     for (i = 0; i < B00075618_b1.ndoor; i++) {
@@ -32,14 +32,14 @@ void FUN_00010010(int x, int y)
 #undef DR_Y
 #undef DR_ST
 /* ---- from build/var/mod/parts/p10074.c */
-/* FUN_00010074 @ 00010074 */
+/* story_strahd_returns @ 00010074 */
 #include "world.h"
 struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
 extern unsigned char B00064d80_ay[];
 #define B00064d8b_a7 ((struct R22 *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
  
 extern void FUN_00026524(int); extern void quest_flag_set(int); extern void view_render_frame(void);
-void FUN_00010074(void)
+void story_strahd_returns(void)
 {
     int i;
     FUN_00026524(0x1c);
@@ -52,13 +52,13 @@ void FUN_00010074(void)
 /* ---- from build/var/mod/parts/p100b8.c */
 #include "chars.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
-/* FUN_000100b8: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the 0x248 offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
-/* FUN_000100b8 @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
+/* story_possess_member: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the 0x248 offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
+/* story_possess_member @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
 int strcmp(const char *, const char *);
 extern int quest_flag_test(int); extern void FUN_00026524(int), quest_flag_set(int), quest_flag_clear(int);
 #define B000718f0_hO (B000718e0_iO[0].fl)
  extern unsigned char DAT_0005cf5a; 
-void FUN_000100b8(void)
+void story_possess_member(void)
 {
     int k, off; char *name;
     if (quest_flag_test(0x3d) == 1) return;
@@ -97,14 +97,14 @@ void FUN_000100b8(void)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p101fc.c */
-/* FUN_000101fc @ 000101fc */
+/* story_irmgarde_breaks_wall @ 000101fc */
 #include "chars.h"
 #include "world.h"
 extern int quest_flag_test(int), party_find_npc(char *); extern void quest_flag_set(int);
 extern struct CELL B000698e0_b7[];
 #define B0006994c_hI (*(unsigned short *)((char *)&B000698e0_b7 + 108)) /* STANDIN: view, B000698e0_b7 + 0x6c */
  extern int DAT_0005bf44;  
-int FUN_000101fc(void)
+int story_irmgarde_breaks_wall(void)
 {
     int k, r;
     if (quest_flag_test(0x46) == 0) {
@@ -122,23 +122,23 @@ int FUN_000101fc(void)
 }
 
 /* ---- from build/var/mod/parts/p102a8.c */
-extern void FUN_00010010(int x, int y); /* module prototype */
-extern void FUN_00010074(void); /* module prototype */
-extern void FUN_000100b8(void); /* module prototype */
-extern int FUN_000101fc(void); /* module prototype */
-/* FUN_000102a8 (module 0x10010, -3s -ox -oe -oa -ot -w0): MATCH with stand-ins (round 63 lane AG); see the STANDIN comments */
-/* FUN_000102a8 @ 000102a8: run trigger script n: open/close/toggle doors, set wall decorations, spawn monsters, sounds, music, pictures, end the game */
+extern void script_open_door_fixture(int x, int y); /* module prototype */
+extern void story_strahd_returns(void); /* module prototype */
+extern void story_possess_member(void); /* module prototype */
+extern int story_irmgarde_breaks_wall(void); /* module prototype */
+/* script_run_trigger (module 0x10010, -3s -ox -oe -oa -ot -w0): MATCH with stand-ins (round 63 lane AG); see the STANDIN comments */
+/* script_run_trigger @ 000102a8: run trigger script n: open/close/toggle doors, set wall decorations, spawn monsters, sounds, music, pictures, end the game */
 #include "world.h"
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 union POS { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short deco : 6, rest : 10; };
 extern unsigned char *DAT_0005cf44, DAT_0005759c[]; extern struct CELL B000698e0_b7[]; extern short DAT_00058600; extern unsigned char DAT_00058602;
 extern int DAT_0005c050, DAT_0005bf44;
-extern struct OBJ *FUN_0002e8c8(int, int); extern int FUN_00030c0c(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
-extern void FUN_00018a80(int, int, int, int, int), snd_sfx_queue(int, int, int, int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int);
+extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
+extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int);
 extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char), cursor_hide(void), pf_video_copy_page(int), cursor_show(void), ui_draw_stone_frame(int, int, int, int, int), res_string_get(unsigned char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
-void FUN_000102a8(int n)
+void script_run_trigger(int n)
 {
     unsigned char *s, *p; union POS Y, X; int t; volatile int stop; /* STANDIN: volatile keeps stop a memory variable with its frame slot below t (non-volatile: it is enregistered and the t webs take EBX in case 0); a volatile store keeps its place among the memory accesses, see the block below */ int k, m; struct OBJ *o;
     if (n == -1) return;
@@ -149,7 +149,7 @@ void FUN_000102a8(int n)
         s = b + nn; /* STANDIN: the add after stop = 0 */
     }
     for (k = 0, p = s; k < s[0]; p += 5, k++) {
-        o = FUN_0002e8c8(p[3], p[2]);
+        o = level_find_cell_object(p[3], p[2]);
         switch (p[1]) {
         case 0:
             if (o) {
@@ -157,10 +157,10 @@ void FUN_000102a8(int n)
                     if (!o->c6) break;
                     t = o->open;
                     o->open = 1;
-                    FUN_00030c0c(p[3], p[2], o);
+                    door_try_toggle(p[3], p[2], o);
                     o->open = t;
                 } else o->open = 1;
-            } else FUN_00010010(p[3], p[2]);
+            } else script_open_door_fixture(p[3], p[2]);
             break;
         case 1:
             if (!o) break;
@@ -168,7 +168,7 @@ void FUN_000102a8(int n)
                 if (o->c6) break;
                 t = o->open;
                 o->open = 1;
-                FUN_00030c0c(p[3], p[2], o);
+                door_try_toggle(p[3], p[2], o);
                 o->open = t;
             } else o->open = 0;
             break;
@@ -177,7 +177,7 @@ void FUN_000102a8(int n)
             if (o->kind == 1) {
                 t = o->open;
                 o->open = 1;
-                FUN_00030c0c(p[3], p[2], o);
+                door_try_toggle(p[3], p[2], o);
                 o->open = t;
             } else if (o->kind == 6) o->open ^= 1;
             else o->f0 ^= 1;
@@ -192,12 +192,12 @@ void FUN_000102a8(int n)
             Y.s.i = p[2];
             X.s.f = 0x8000;
             Y.s.f = 0x8000;
-            FUN_00018a80(m, (8 - p[5]) % 8 * 0x2d, 4, Y.v, X.v);
+            missile_launch(m, (8 - p[5]) % 8 * 0x2d, 4, Y.v, X.v);
             break;
         case 11:
-            if (p[4] == 11) FUN_00010074();
-            else if (p[4] == 12) FUN_000100b8();
-            else if (p[4] == 13) { if (FUN_000101fc() && o) o->open = 0; }
+            if (p[4] == 11) story_strahd_returns();
+            else if (p[4] == 12) story_possess_member();
+            else if (p[4] == 13) { if (story_irmgarde_breaks_wall() && o) o->open = 0; }
             else { cine_play(p[4]); stop = 1; }
             break;
         case 5: snd_sfx_queue(*(int *)(p + 4), 0xff, 0, 0); break;

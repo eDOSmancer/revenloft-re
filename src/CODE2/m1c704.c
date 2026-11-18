@@ -1,8 +1,8 @@
 #include "farproc.h"
 /* Module: party_select_next_hand, party_strength_hit_bonus, combat_member_attack_roll, combat_apply_resistance, combat_monster_attack_roll, party_drop_pack_inline, gfx_wipe_random_rows,
-   FUN_0001cbc8, party_check_all_down, combat_damage_member, combat_saving_throw, combat_saving_throw_spell, advance_max_hp, advance_drain_level_hp,
+   game_over_sequence, party_check_all_down, combat_damage_member, combat_saving_throw, combat_saving_throw_spell, advance_max_hp, advance_drain_level_hp,
    advance_drain_level, combat_member_untargetable, combat_monster_attack, combat_find_target_on_side, combat_pick_target, advance_thac0, advance_gain_level_hp,
-   party_award_xp, FUN_0001e028, mon_type18_has_company, mon_respawn_random_cell, combat_damage_monster, party_break_invisibility, party_attack
+   party_award_xp, level_open_wall_by_monster, mon_type18_has_company, mon_respawn_random_cell, combat_damage_monster, party_break_invisibility, party_attack
    Verified module (2026-11-17; was a module file from tools/modfile.py, round 23). */
 /* ---- from src/CODE2/f1c704.c */
 #include "chars.h"
@@ -207,12 +207,12 @@ void gfx_wipe_random_rows(void)
 
 /* ---- from src/CODE2/f1cbc8.c */
 extern void gfx_wipe_random_rows(void); /* module prototype */
-/* FUN_0001cbc8 @ 0001cbc8: play the nine-frame animation (frames from the table, a sound on the first, the extra frame and level step at frame 6), then wait for a key press and continue with screen 0xc */
+/* game_over_sequence @ 0001cbc8: play the nine-frame animation (frames from the table, a sound on the first, the extra frame and level step at frame 6), then wait for a key press and continue with screen 0xc */
 extern int DAT_0005c050, B000758dc_cl, B000758d0_jK;
 extern void view_render_frame(void), gfx_present_page(void), hud_draw_party_panels(int), snd_sfx_flush_queue(void), gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
 extern void sys_frame_mark(void), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void), snd_music_play(int, int), cursor_hide(void), snd_sfx_play(int);
-extern void cursor_show(void), sys_wait_ticks(unsigned, int), FUN_000305b4(int); extern int mouse_poll_buttons(void);
-void FUN_0001cbc8(void)
+extern void cursor_show(void), sys_wait_ticks(unsigned, int), game_exit(int); extern int mouse_poll_buttons(void);
+void game_over_sequence(void)
 {
     int fr[9] = { 0, 1, 0, 1, 0, 2, 3, 4, 5 };
     int i;
@@ -243,11 +243,11 @@ void FUN_0001cbc8(void)
     }
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;
-    FUN_000305b4(0xc);
+    game_exit(0xc);
 }
 
 /* ---- from src/CODE2/f1ccf4.c */
-extern void FUN_0001cbc8(void); /* module prototype */
+extern void game_over_sequence(void); /* module prototype */
 /* party_check_all_down @ 0001ccf4: game over when no party member can act */
 #define B000718f0_hO (B000718e0_iO[0].fl)
 #define B00071b38_c0 (B000718e0_iO[1].fl)
@@ -256,11 +256,11 @@ extern void FUN_0001cbc8(void); /* module prototype */
  
 void party_check_all_down(void)
 {
-    if ((B000718e0_iO[0].fl & 0xd040) && (B000718e0_iO[1].fl & 0xd040) && (B000718e0_iO[2].fl & 0xd040) && (B000718e0_iO[3].fl & 0xd040)) FUN_0001cbc8();
+    if ((B000718e0_iO[0].fl & 0xd040) && (B000718e0_iO[1].fl & 0xd040) && (B000718e0_iO[2].fl & 0xd040) && (B000718e0_iO[3].fl & 0xd040)) game_over_sequence();
 }
 
 /* ---- from src/CODE2/wip/f1cd44.c */
-extern void FUN_0001cbc8(void); /* module prototype */
+extern void game_over_sequence(void); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
 /* Round 18 (module 0x1c704, 2 lines): the load of the dmg copy is scheduled after imul ebx,edi,0x248 (scheduler order of two independent instructions that feed the first store). Tried: int j = 0 / declared first (recipe 50), dmg assigned instead of initialised, `= dmg = dm`, the first store from dm: no change. */
 /* MATCH in module (round 27): no copy of dmg; the all-dead test reads the four flag words through the record array (not four -oa scalar nodes; with one memory node the i/dmg tie goes the original way, tiemodel and instrument, then 10.0a). Earlier: NEAR MISS 416/416, 1 instr placement: a local copy of dmg gives the original registers and one char base for the character record keeps the death-block store order. Left: the copy load mov esi,[esp+0x14] is scheduled after imul ebx,edi,0x248 (original before). Copies of i, both copies and unsigned dmg do not move it */
@@ -318,7 +318,7 @@ void combat_damage_member(int i, int dmg)
         }
         if (i == party_find_npc("IRMGARDE") && quest_flag_test(0x46) == 0) DAT_0005bf44 = 0x6a;
     }
-    if (((*(unsigned short *)(M000718e0_iO + 0 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 1 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 2 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 3 * 0x248 + 0x10)) & 0xd040)) FUN_0001cbc8();
+    if (((*(unsigned short *)(M000718e0_iO + 0 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 1 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 2 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 3 * 0x248 + 0x10)) & 0xd040)) game_over_sequence();
 }
 
 #undef M000718e0_iO
@@ -512,7 +512,7 @@ extern void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int 
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
 extern unsigned pf_ticks(void);
 extern int party_wears_ring(int, int);
-extern void FUN_00018a80(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
+extern void missile_launch(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
 extern char *B00072230_c4, *DAT_000567e0;
 extern int B000758bc_al, B000758c0_kK, DAT_0005c658;
 extern unsigned char DAT_0005687e[];
@@ -531,7 +531,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
         ang = (8 - m->dir) * 45;
         { int cq; cq = ang; ang = cq; } /* STANDIN: copy out and back, +savings on ang (rough-sort order) so the frame slots come out vlad [esp+8] / fl [esp+4] as in the original */
         if (ang >= 360) ang -= 360;
-        FUN_00018a80(0, ang, -1, m->a, m->b);
+        missile_launch(0, ang, -1, m->a, m->b);
         return;
     }
     dx = B000755d0_ao - m->b;
@@ -793,11 +793,11 @@ void party_award_xp(int xp)
 #undef U32
 #undef S8
 /* ---- from src/CODE2/f1e028.c */
-/* FUN_0001e028 @ 0001e028: monster m breaks the wall decoration of the cell it faces (play sound 0xb0, clear the decoration bits) */
+/* level_open_wall_by_monster @ 0001e028: monster m breaks the wall decoration of the cell it faces (play sound 0xb0, clear the decoration bits) */
 #include "world.h"
 struct O { short al, ah, bl, bh; int dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
 extern void quest_flag_set(int);   extern unsigned short B000698e0_b7[];
-void FUN_0001e028(struct O *m)
+void level_open_wall_by_monster(struct O *m)
 {
     int f, c, d, r;
     r = m->ah;
@@ -890,14 +890,14 @@ int mon_respawn_random_cell(int i)
 /* ---- from src/CODE2/wip/f1e284.c */
 /* NEAR MISS (round 22): MATCHES IN MODULE 0x1c704 (module set -oa); alone 72 lines (the m/k register swap of the old note below; something of the module context, a callee's declaration or expansion, decides it). First difference in module was the kind pointer: the original loads B00072230_c4 into eax and adds the product into it (one byte shorter, `mov eax,[mem]`): `p = B00072230_c4; p += m->type * 0x45;` (recipe 30: the compound add evaluates the term first and adds into p); `p = G + t * 0x45` in either operand order adds into the product. 3 real compiles. */
 extern void party_award_xp(int xp); /* module prototype */
-extern void FUN_0001e028(struct O *m); /* module prototype */
+extern void level_open_wall_by_monster(struct O *m); /* module prototype */
 extern int mon_type18_has_company(void); /* module prototype */
 extern int mon_respawn_random_cell(int i); /* module prototype */
 #include "world.h"
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, mid : 11, st : 2; };
 extern int mon_type_is_hostile(int), quest_flag_test(int);
 
-extern void quest_flag_set(int), view_render_frame(void), gfx_present_page(void), FUN_00026524(int), FUN_0003195c(int, int, int, int, int, int, int), FUN_000102a8(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
+extern void quest_flag_set(int), view_render_frame(void), gfx_present_page(void), FUN_00026524(int), floor_item_drop(int, int, int, int, int, int, int), script_run_trigger(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
 extern int DAT_0005c6c8, DAT_0005bf44, B000758bc_al, B000758c0_kK;
 extern unsigned char DAT_0005bf38;
 extern char *B00072230_c4;
@@ -934,21 +934,21 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
             FUN_00026524(1);
             return;
         }
-    } else if (m->type == 0x21) FUN_0001e028(m);
+    } else if (m->type == 0x21) level_open_wall_by_monster(m);
     else if (m->type == 0x12) quest_flag_set(0x20);
     else if (m->type == 9) {
-        FUN_0003195c(0x6e, 0x88, 0, m->b, m->a, 1, 0);
-        FUN_0003195c(0x78, 0x87, 0, m->b, m->a, 1, 0);
-        FUN_0003195c(0x82, 0xe9, 0, m->b, m->a, 1, 0);
-        FUN_0003195c(0x8c, 0x74, 0, m->b, m->a, 1, 0);
+        floor_item_drop(0x6e, 0x88, 0, m->b, m->a, 1, 0);
+        floor_item_drop(0x78, 0x87, 0, m->b, m->a, 1, 0);
+        floor_item_drop(0x82, 0xe9, 0, m->b, m->a, 1, 0);
+        floor_item_drop(0x8c, 0x74, 0, m->b, m->a, 1, 0);
         DAT_0005bf44 = 1;
     } else if (m->type == 0x50) quest_flag_set(0x43);
     else if (m->type == 8) {
         quest_flag_set(0x51);
-        FUN_0003195c(0x80, 0x74, 0, m->b, m->a, 1, 0);
-        FUN_000102a8(0x1f);
-        FUN_000102a8(0x20);
-        FUN_000102a8(0x21);
+        floor_item_drop(0x80, 0x74, 0, m->b, m->a, 1, 0);
+        script_run_trigger(0x1f);
+        script_run_trigger(0x20);
+        script_run_trigger(0x21);
         snd_music_fade_out(0x9c4);
         snd_music_wait_fade();
         snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
