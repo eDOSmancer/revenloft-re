@@ -702,103 +702,107 @@ int gfx_string_width(unsigned char *text, int font)
     return width;
 }
 
-/* ---- from build/var/mod/parts/p11ce4.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* automap_edit_note (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH (round 66 lane BC). The frame slots needed a size-2 register temp created between the 0xd branch's call result and its subtraction: the call is a statement of its own, the test and body sit in an inner block whose short local s holds the old e->len; block-local order ht, ym, nm, wd. */
 #include <ctype.h>
 #include "world.h"
-struct NOTE { short x, y, len; char p[1]; };
+struct automap_note { short x, y, len; char text[1]; };   /* x, y in map pixels */
 extern char g_automap_notes[];
 
 
 extern int pf_key_get(void);
 extern void pf_video_blit(int, int, int, void *);
 
-void automap_edit_note(int x, int y, int n, void *save)
+/* Lets the player type a new note at screen position (screen_x, screen_y).  max_lines is the number of text
+   lines that fit, saved_image the screen area that is restored before each redraw.
+   The new note is appended at the end of the chain of notes (a record with its map-pixel position and its
+   length); it is only started while the chain holds fewer than 0x7ee bytes.  Keys: letters, digits,
+   punctuation and space append (while the text fits the window and the buffer), Backspace deletes the last
+   character, Enter appends a line break (up to max_lines lines), Escape ends the input.  A note left empty is
+   removed again.
+   NOTE (code generation): the frame slots needed a size-2 register temporary created between the call result
+   and the subtraction of the Enter branch; see the STANDIN comments. */
+void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_image)
 {
-    struct NOTE *e;
-    char *p;
+    struct automap_note *note;
+    char *text;
     int key, redraw, lines;
     key = 0;
     redraw = 1;
-    p = g_automap_notes;
+    text = g_automap_notes;
     lines = 0;
-    if (*(short *)(p + 4) != 0)
-        do { p = p + 6 + *(short *)(p + 4); } while (*(short *)(p + 4) != 0);
+    if (*(short *)(text + 4) != 0)
+        do { text = text + 6 + *(short *)(text + 4); } while (*(short *)(text + 4) != 0);
     if (automap_notes_tail() - g_automap_notes < 0x7ee) {
-        e = (struct NOTE *)p;
-        e->x = x + g_automap_origin_col * 8;
-        e->y = y + g_automap_origin_row * 5;
-        e->len = 0;
-        p += 6;
-        p[0] = 0;
+        note = (struct automap_note *)text;
+        note->x = screen_x + g_automap_origin_col * 8;
+        note->y = screen_y + g_automap_origin_row * 5;
+        note->len = 0;
+        text += 6;
+        text[0] = 0;
         if (key != 0x1b) {
-            int ht, ym, nm, wd; /* STANDIN: declaration order decides the nm/wd/ym/ht slot tie */
-            nm = n - 1;
-            ym = y & ~7;
-            wd = 0x140 - y;
-            ht = n * 12;
+            int copy_height, blit_y, newline_limit, copy_width; /* STANDIN: declaration order decides the slot tie of these four temporaries; exists only to reproduce the original code generation */
+            newline_limit = max_lines - 1;
+            blit_y = screen_y & ~7;
+            copy_width = 0x140 - screen_y;
+            copy_height = max_lines * 12;
             do {
                 if (redraw) {
-                    pf_video_blit(0, x, ym, save);
-                    text_set_pos(x, y);
-                    gfx_print_counted(p, 1, e->len);
+                    pf_video_blit(0, screen_x, blit_y, saved_image);
+                    text_set_pos(screen_x, screen_y);
+                    gfx_print_counted(text, 1, note->len);
                     text_draw_char(0x7c, 1);
                     redraw = 0;
-                    gfx_page_copy_region(g_draw_page, x, y, ht, wd);
+                    gfx_page_copy_region(g_draw_page, screen_x, screen_y, copy_height, copy_width);
                 }
                 key = pf_key_get();
                 if (key == 8) {
-                    if (e->len != 0) {
-                        e->len--;
-                        p[e->len] = 0;
+                    if (note->len != 0) {
+                        note->len--;
+                        text[note->len] = 0;
                         redraw = 1;
                     }
                 } else if (key == 0xd) {
-                    char *c; /* STANDIN: call result named so the call temp is made before the inner block */
-                    c = automap_notes_tail(); /* STANDIN: call split from the test (same code) */
-                    { /* STANDIN: inner block so s takes its id after the call temp */
-                        short s; /* STANDIN: size-2 register temp between call and subtraction (frame slot order) */
-                        if (c - g_automap_notes < 0x7ee) {
-                            if (lines < nm) {
-                                s = e->len; /* STANDIN: p[e->len++] = 0xd through s (same code) */
-                                e->len++;
-                                p[s] = 0xd;
+                    char *tail; /* STANDIN: call result named so the call temporary is made before the inner block; exists only to reproduce the original code generation */
+                    tail = automap_notes_tail(); /* STANDIN: call split from the test (same code) */
+                    { /* STANDIN: inner block so old_len takes its id after the call temporary */
+                        short old_len; /* STANDIN: size-2 register temporary between call and subtraction (frame slot order) */
+                        if (tail - g_automap_notes < 0x7ee) {
+                            if (lines < newline_limit) {
+                                old_len = note->len; /* STANDIN: text[note->len++] = 0xd through old_len (same code) */
+                                note->len++;
+                                text[old_len] = 0xd;
                                 redraw = 1;
                                 lines++;
                             } else key = 0x1b;
                         }
                     }
                 } else if ((isalnum(key) || ispunct(key) || key == ' ')
-                           && automap_notes_tail() - g_automap_notes < 0x7ee && gfx_string_width(p, 1) + y < 0xe3) {
-                    p[e->len++] = key;
-                    p[e->len] = 0;
+                           && automap_notes_tail() - g_automap_notes < 0x7ee && gfx_string_width(text, 1) + screen_y < 0xe3) {
+                    text[note->len++] = key;
+                    text[note->len] = 0;
                     redraw = 1;
                 }
             } while (key != 0x1b);
         }
-        if (e->len == 0) {
-            p[0] = 0;
-            e->len = 0;
-            e->x = e->y = e->len;
+        if (note->len == 0) {
+            text[0] = 0;
+            note->len = 0;
+            note->x = note->y = note->len;
         }
-        pf_video_blit(0, x, y & ~7, save);
-        text_set_pos(x, y);
-        gfx_print_counted(p, 1, e->len);
-        gfx_page_copy_region(g_draw_page, x, y, n * 12, 0x140 - y);
+        pf_video_blit(0, screen_x, screen_y & ~7, saved_image);
+        text_set_pos(screen_x, screen_y);
+        gfx_print_counted(text, 1, note->len);
+        gfx_page_copy_region(g_draw_page, screen_x, screen_y, max_lines * 12, 0x140 - screen_y);
     }
 }
 
-/* ---- from build/var/mod/parts/p11f6c.c */
- /* module prototype */
-/* automap_redraw_page @ 00011f6c: draw the random stone border of the automap window */
+/* Redraws the whole automap page: the stone border (random pieces re-seeded with g_automap_border_seed so it
+   looks the same each time), then the window at the current scroll origin (48 x 47 cells), then shows the
+   page and flips the draw page.  with_title is passed on to automap_redraw_window. */
 #include "world.h"
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
-void automap_redraw_page(int a)
+void automap_redraw_page(int with_title)
 {
     int x, y;
     gfx_set_draw_page(g_draw_page);
@@ -811,14 +815,11 @@ void automap_redraw_page(int a)
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 12, x, 0, g_res_base_hud + 0x35, 0);
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, g_res_base_hud + 0x35, 0);
     }
-    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, a);
+    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, with_title);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 }
 
-/* ---- from build/var/mod/parts/p1207c.c */
- /* module prototype */
- /* module prototype */
 
 
 extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char);
@@ -829,10 +830,14 @@ extern short g_mouse, g_mouse_col;
 
 
 
+/* The "add note" mode of the automap: waits for mouse clicks until the note button is clicked again.  A click
+   inside the map window (not on its top line) opens a text input at that position (automap_edit_note) with up
+   to 4 lines, the number of lines being limited by the distance to the window's right edge (12 pixels each);
+   the screen area under the input is saved and restored.  Redraws the page when the mode ends. */
 void automap_note_mode(void)
 {
-    int n, y;
-    void *p;
+    int max_lines, grab_y;
+    void *saved_image;
     while (mouse_poll_buttons()) ;
     automap_redraw_page(0);
     gfx_set_draw_page(g_draw_page);
@@ -845,18 +850,18 @@ void automap_note_mode(void)
             cursor_hide();
             pagestack_push(g_gfx_show_page);
             pf_video_copy_page(g_gfx_show_page ^ 1);
-            n = 0x188 - g_mouse;
-            n /= 12;
-            if (n == 0) {
+            max_lines = 0x188 - g_mouse;
+            max_lines /= 12;
+            if (max_lines == 0) {
                 pagestack_pop();
                 cursor_show();
             } else {
-                if (n > 4) n = 4;
-                y = g_mouse_col & ~7;
-                p = gfx_grab_sprite(g_mouse, y, n * 12, 0x140 - y, 0xff);
+                if (max_lines > 4) max_lines = 4;
+                grab_y = g_mouse_col & ~7;
+                saved_image = gfx_grab_sprite(g_mouse, grab_y, max_lines * 12, 0x140 - grab_y, 0xff);
                 pagestack_pop();
-                automap_edit_note(g_mouse, g_mouse_col, n, p);
-                res_sprite_free(p);
+                automap_edit_note(g_mouse, g_mouse_col, max_lines, saved_image);
+                res_sprite_free(saved_image);
                 cursor_show();
             }
         }
@@ -865,9 +870,6 @@ void automap_note_mode(void)
     ui_click_flush();
 }
 
-/* ---- from build/var/mod/parts/p121d8.c */
- /* module prototype */
- /* module prototype */
 #include "world.h"
 #define text_width_n ((int (*)(short *, int, int))text_width_n)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
@@ -878,39 +880,43 @@ extern short g_mouse, g_mouse_col;
 
 
 extern void gfx_page_show(int);
+/* The "delete note" mode of the automap: waits for mouse clicks until the delete button is clicked again.  A
+   click inside the window deletes the note whose text covers the clicked map pixel (the text is 11 pixels
+   wide and as high as its text width): the record is cut out of the chain, the rest of the chain moves up, the
+   freed bytes are cleared and the window is redrawn. */
 void automap_delete_note_mode(void)
 {
-    short *p, *q, *found;
-    int used, off, mx, my, x, y, px, py, h, size, n;
+    short *note, *next, *found;
+    int used_bytes, after_off, click_x, click_y, map_x, map_y, note_x, note_y, text_height, record_size, tail_bytes;
     while (mouse_poll_buttons()) ;
     for (;;) {
         while (!mouse_poll_buttons()) ;
-        mx = g_mouse;
-        my = g_mouse_col;
-        if (mx >= g_automap_del_btn_x0 && mx < g_automap_del_btn_x1 && my >= g_automap_del_btn_y0 && my < g_automap_del_btn_y1)
+        click_x = g_mouse;
+        click_y = g_mouse_col;
+        if (click_x >= g_automap_del_btn_x0 && click_x < g_automap_del_btn_x1 && click_y >= g_automap_del_btn_y0 && click_y < g_automap_del_btn_y1)
             break;
-        if (mx >= 0x20 && mx <= 0x16f && my >= 0x10 && my <= 0xe3) {
-            q = (short *)g_automap_notes;
-            x = mx + g_automap_origin_col * 8;
-            y = my + g_automap_origin_row * 5;
+        if (click_x >= 0x20 && click_x <= 0x16f && click_y >= 0x10 && click_y <= 0xe3) {
+            next = (short *)g_automap_notes;
+            map_x = click_x + g_automap_origin_col * 8;
+            map_y = click_y + g_automap_origin_row * 5;
             found = 0;
             while (1) {
-                p = q;
-                if (p[2] == 0) break;
-                q += 3;
-                px = p[0];
-                py = p[1];
-                h = text_width_n(q, 1, p[2]);
-                if (px < x && px + 11 > x && py < y && h + py > y) found = p;
-                q = (short *)((char *)q + p[2]);
+                note = next;
+                if (note[2] == 0) break;
+                next += 3;
+                note_x = note[0];
+                note_y = note[1];
+                text_height = text_width_n(next, 1, note[2]);
+                if (note_x < map_x && note_x + 11 > map_x && note_y < map_y && text_height + note_y > map_y) found = note;
+                next = (short *)((char *)next + note[2]);
             }
             if (found) {
-                size = found[2] + 6;
-                used = automap_notes_tail() - g_automap_notes;
-                off = (char *)found + size - g_automap_notes;
-                n = used - off;
-                memmove(found, (char *)found + size, n);
-                memset((char *)found + n, 0, size);
+                record_size = found[2] + 6;
+                used_bytes = automap_notes_tail() - g_automap_notes;
+                after_off = (char *)found + record_size - g_automap_notes;
+                tail_bytes = used_bytes - after_off;
+                memmove(found, (char *)found + record_size, tail_bytes);
+                memset((char *)found + tail_bytes, 0, record_size);
                 automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
                 gfx_page_show(g_draw_page);
                 g_draw_page ^= 1;
@@ -921,102 +927,107 @@ void automap_delete_note_mode(void)
 }
 
 #undef text_width_n
-/* ---- from build/var/mod/parts/p12354.c */
-/* pf_printer_ready @ 00012354: printer ready? (INT 17h, AH=2) */
+/* True when the first printer is ready: BIOS INT 17h function 2 (printer status) reports not busy, not out of
+   paper, selected and no I/O error. */
 #include <i86.h>
 int pf_printer_ready(void)
 {
-    union REGS r;
-    r.w.ax = 0x200;
-    r.w.dx = 0;
-    int386(0x17, &r, &r);
-    if ((r.h.ah & 0x80) && !(r.h.ah & 0x20) && (r.h.ah & 0x10) && !(r.h.ah & 8)) return 1;
+    union REGS regs;
+    regs.w.ax = 0x200;
+    regs.w.dx = 0;
+    int386(0x17, &regs, &regs);
+    if ((regs.h.ah & 0x80) && !(regs.h.ah & 0x20) && (regs.h.ah & 0x10) && !(regs.h.ah & 8)) return 1;
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p123b8.c */
-/* automap_note_label_at @ 000123b8: find the automap note at (x, y) and produce its two-letter label */
-
-int automap_note_label_at(int x, int y, char *out)
+/* Looks for a note placed on map cell (col, row).  Notes are labelled in chain order with two letters: the first
+   letter runs A..Z fastest, the second starts as a space and becomes A, B, ... after each full cycle.  Stores
+   the label of the note found (or the label the next note would get) in out[0..1]; returns 1 when a note was
+   found on the cell, else 0. */
+int automap_note_label_at(int col, int row, char *out)
 {
-    short *p, *q = (short *)g_automap_notes;
-    int found = 0, q1, q2; unsigned char c1 = 'A', c2 = ' ';
+    short *note, *next = (short *)g_automap_notes;
+    int found = 0, note_col, note_row; unsigned char first_letter = 'A', second_letter = ' ';
     while (1) {
-        p = q;
-        q += 3;
-        if (p[2] == 0) break;
-        q1 = p[0] / 8;
-        q2 = p[1] / 5;
-        if (q1 == x && q2 == y) { found = 1; break; }
-        if (c1 == 'Z') {
-            c1 = 'A';
-            if (c2 == ' ') c2 = 'A';
-            else c2++;
-        } else c1++;
-        q = (short *)((char *)q + p[2]);
+        note = next;
+        next += 3;
+        if (note[2] == 0) break;
+        note_col = note[0] / 8;
+        note_row = note[1] / 5;
+        if (note_col == col && note_row == row) { found = 1; break; }
+        if (first_letter == 'Z') {
+            first_letter = 'A';
+            if (second_letter == ' ') second_letter = 'A';
+            else second_letter++;
+        } else first_letter++;
+        next = (short *)((char *)next + note[2]);
     }
-    out[0] = c1;
-    out[1] = c2;
+    out[0] = first_letter;
+    out[1] = second_letter;
     return found;
 }
 
-/* ---- from build/var/mod/parts/p12474.c */
-/* MATCH (round 65, lane AZ): slots of line / i from loop-weighted copy-out-and-back stand-ins (rough savings of i above line's, s raised with it so the register allocation stays); flags -3s -ox -oe -oa -ot -j -w0 */
 #include <stdio.h>
 void *memset(void *, int, unsigned);
 extern char *mem_alloc(int);
 extern void pf_file_write(void *, int, FILE *);
 extern unsigned char g_crlf[];
 extern char g_automap_notes[];
+/* Prints the list of all notes: one text line per note of at most 79 characters, "<label>:" followed by the
+   note text, a carriage return inside a note starts a new line (indented to the text column); an empty line
+   ends each note and a final one ends the list.  With tofile clear the lines go to the stdio stream fp (the
+   printer) with CR LF endings; otherwise they are written to the DOS file out.
+   NOTE (code generation): the copy-out-and-back blocks are STANDIN constructs that weight the loop counter
+   and the text pointer in the register allocator. */
 void automap_print_note_list(FILE *fp, FILE *out, int tofile)
 {
     unsigned char *line, *s;
-    char *p, *q;
-    unsigned char c2, c1;
-    int i, k, col, had;
-    c1 = 'A';
-    c2 = ' ';
-    q = g_automap_notes;
+    char *note, *next;
+    unsigned char second_letter, first_letter;
+    int i, k, col, has_text;
+    first_letter = 'A';
+    second_letter = ' ';
+    next = g_automap_notes;
     line = mem_alloc(0x4f);
     while (1) {
-        p = q;
-        q += 6;
-        had = 0;
-        if (*(short *)(p + 4) == 0) break;
+        note = next;
+        next += 6;
+        has_text = 0;
+        if (*(short *)(note + 4) == 0) break;
         memset(line, ' ', 0x4f);
-        line[0] = c1;
-        line[1] = c2;
+        line[0] = first_letter;
+        line[1] = second_letter;
         line[2] = ':';
-        if (c1 == 'Z') {
-            c1 = 'A';
-            if (c2 == ' ') c2 = 'A';
-            else c2++;
-        } else c1++;
+        if (first_letter == 'Z') {
+            first_letter = 'A';
+            if (second_letter == ' ') second_letter = 'A';
+            else second_letter++;
+        } else first_letter++;
         col = 4;
-        for (i = 0, s = q; i < *(short *)(p + 4); i++, s++) {
+        for (i = 0, s = next; i < *(short *)(note + 4); i++, s++) {
             if (*s == '\r') {
                 if (!tofile) {
                     for (k = 0; k < 0x4f; k++) fputc(line[k], fp);
                     fputc(g_crlf[0], fp);
                     fputc(g_crlf[1], fp);
-                    had = 0;
+                    has_text = 0;
                 } else {
                     pf_file_write(line, 0x4f, out);
                     pf_file_write(g_crlf, 2, out);
-                    had = 0;
+                    has_text = 0;
                 }
                 memset(line, ' ', 0x4f);
-                { int c; c = i; i = c; } /* STANDIN: copy out and back, +2 depth-2 refs of i (rough 1220 -> 2820 with the other one), no code */
-                { unsigned char *c; c = s; s = c; } /* STANDIN: copy out and back, s's savings +800 so s keeps EBP against i, no code */
+                { int c; c = i; i = c; } /* STANDIN: copy out and back; raises the allocation weight of i, generates no code */
+                { unsigned char *c; c = s; s = c; } /* STANDIN: copy out and back; raises the allocation weight of s, generates no code */
                 col = 4;
             } else {
-                { int c; c = i; i = c; } /* STANDIN: copy out and back, +2 depth-2 refs of i (rough 1220 -> 2820 with the other one), no code */
+                { int c; c = i; i = c; } /* STANDIN: copy out and back; raises the allocation weight of i, generates no code */
                 line[col++] = *s;
-                had = 1;
+                has_text = 1;
             }
         }
         if (!tofile) {
-            if (had) {
+            if (has_text) {
                 for (k = 0; k < 0x4f; k++) fputc(line[k], fp);
                 fputc(g_crlf[0], fp);
                 fputc(g_crlf[1], fp);
@@ -1024,14 +1035,14 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
             fputc(g_crlf[0], fp);
             fputc(g_crlf[1], fp);
         } else {
-            if (had) {
+            if (has_text) {
                 pf_file_write(line, 0x4f, out);
                 pf_file_write(g_crlf, 2, out);
             }
             line[0] = '\n';
             pf_file_write(line, 1, out);
         }
-        q += *(short *)(p + 4);
+        next += *(short *)(note + 4);
     }
     if (!tofile) {
         fputc(g_crlf[0], fp);
