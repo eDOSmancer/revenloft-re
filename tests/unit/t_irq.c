@@ -18,6 +18,7 @@
 #include <conio.h>
 #include <i86.h>
 #include "t.h"
+#include "hw.h"                             /* tests/hw.c: PIC, keyboard controller, RTC, PIT */
 /* covers: FUN_00040700 FUN_00040738 FUN_00040bb4 FUN_00040c38 FUN_00040c94 FUN_000408bc FUN_00040abc FUN_00040ac8 FUN_00040b40 LAB_00040708 LAB_000408f8 FUN_00040748 FUN_000407f0 LAB_00040b54 */
 
 extern int FUN_00040700(void); extern void FUN_00040738(int);                 /* ticks, set ticks */
@@ -46,52 +47,14 @@ void soft_int8(void); void soft_int9(void);
 #pragma aux soft_int8 = 0xcd 0x08;         /* int 8, int 9 */
 #pragma aux soft_int9 = 0xcd 0x09;
 static int same(void (__interrupt __far *a)(), void (__interrupt __far *b)()) { return FP_OFF(a) == FP_OFF(b) && FP_SEG(a) == FP_SEG(b); }
-static int rtc_reg(int r) { int v; _disable(); outp(0x70, r); v = inp(0x71); _enable(); return v; }
-static int rtc_sec(void)                    /* seconds (BCD): not during an update, and read twice the same */
-{
-    int a, b;
-    do { while (rtc_reg(0x0a) & 0x80) ; a = rtc_reg(0); b = rtc_reg(0); } while (a != b);
-    return a;
-}
-static long bios(void) { return *(volatile long *)0x46c; }
-
-static void kbc_wait(void) { long k; for (k = 0; k < 200000L && (inp(0x64) & 2); k++) ; }
-static void inject(int sc)                  /* 8042 command D2h: put a byte into the keyboard output buffer */
-{
-    long k;
-    kbc_wait(); outp(0x64, 0xd2); kbc_wait(); outp(0x60, sc);
-    for (k = 0; k < 200000L && !(inp(0x64) & 1); k++) ;
-}
+static long bios(void) { return hw_bios_ticks(); }
+#define inject hw_inject
 static void (__interrupt __far *vec)();     /* a global, called as the game's own handlers call the old vector */
 static void key(int sc)                     /* scan code into port 60h, then the handler through the vector */
 {
     vec = _dos_getvect(9);
     inject(sc); (*vec)();
 }
-static int rtc_elapsed(int s0)              /* seconds since s0; the emulator's RTC flickers by one around a change */
-{
-    int v = rtc_sec(), d = ((v >> 4) * 10 + (v & 15)) - ((s0 >> 4) * 10 + (s0 & 15));
-    if (d < 0) d += 60;
-    return d > 30 ? 0 : d;
-}
-static long ticks_in_seconds(int n)         /* handler ticks counted over n seconds of the real-time clock */
-{
-    int s0 = rtc_sec(); long t0;
-    while (rtc_elapsed(s0) < 1) ;
-    t0 = FUN_00040700();
-    while (rtc_elapsed(s0) < 1 + n) ;
-    return FUN_00040700() - t0;
-}
-static unsigned pit(void) { unsigned lo; _disable(); outp(0x43, 0); lo = inp(0x40); lo |= inp(0x40) << 8; _enable(); return lo; }
-static long wraps_per_ticks(int n)          /* reloads of PIT counter 0 while the handler counts n ticks */
-{
-    long t0 = FUN_00040700(), w = 0; unsigned p0, p;
-    while (FUN_00040700() == t0) ;
-    t0 = FUN_00040700(); p0 = pit();
-    while (FUN_00040700() - t0 < n) { p = pit(); if (p > p0) w++; p0 = p; }
-    return w;
-}
-
 int main(int argc, char **argv)
 {
     void (__interrupt __far *old8)(), (__interrupt __far *old9)(), (__interrupt __far *old0)();
@@ -141,17 +104,17 @@ int main(int argc, char **argv)
     if (mode == 'h') {
     printf("-- timer handler fired by the hardware\n");
     outp(0x21, (inp(0x21) & ~1) | 2);        /* IRQ0 on, IRQ1 still masked */
-    hook_calls = 0; b0 = bios(); t0 = FUN_00040700(); n = ticks_in_seconds(5); r18 = n;
+    hook_calls = 0; b0 = bios(); t0 = FUN_00040700(); n = hw_ticks_in_seconds(FUN_00040700, 5); r18 = n;
     t_measure("ticks in 5 RTC seconds (18.2 Hz)", n, 68, 114);
     t_measure("hook calls = ticks", hook_calls - (FUN_00040700() - t0), 0, 0);
     t_measure("BIOS ticks = handler ticks", (bios() - b0) - hook_calls, -1, 1);
-    t_measure("PIT reloads per 40 ticks (mode 3: 2)", wraps_per_ticks(40), 78, 82);
-    _disable(); outp(0x43, 0x36); outp(0x40, 0x9c); outp(0x40, 0x2e); _enable();     /* divisor 11932: 100 Hz */
-    n = ticks_in_seconds(5);
+    t_measure("PIT reloads per 40 ticks (mode 3: 2)", hw_wraps_per_ticks(FUN_00040700, 40), 78, 82);
+    hw_pit_divisor(11932);     /* divisor 11932: 100 Hz */
+    n = hw_ticks_in_seconds(FUN_00040700, 5);
     t_measure("ticks in 5 RTC seconds (100 Hz)", n, 375, 625);
     t_measure("rate ratio x 100 (65536 / 11932 = 549)", n * 100 / (r18 ? r18 : 1), 440, 660);
-    t_measure("PIT reloads per 200 ticks", wraps_per_ticks(200), 394, 406);
-    _disable(); outp(0x43, 0x36); outp(0x40, 0); outp(0x40, 0); _enable();           /* back to 65536 */
+    t_measure("PIT reloads per 200 ticks", hw_wraps_per_ticks(FUN_00040700, 200), 394, 406);
+    hw_pit_divisor(0);           /* back to 65536 */
     outp(0x21, inp(0x21) | 3);
     }
 
@@ -198,7 +161,7 @@ int main(int argc, char **argv)
     t_check("vector 8 restored", same(_dos_getvect(8), old8), 1);
     t_check("vector 9 restored", same(_dos_getvect(9), old9), 1);
     t_check("vector 0 restored", same(_dos_getvect(0), old0), 1);
-    while (inp(0x64) & 1) inp(0x60);
+    hw_kbc_drain();
     outp(0x21, mask);
     return t_done();
 }

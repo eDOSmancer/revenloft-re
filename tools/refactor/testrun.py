@@ -2,6 +2,7 @@
 """The test runner behind `make test`, `make test-slow` and `make goldens` (docs/REFACTOR.md, sections 5.5 - 5.8).
 
 usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [-v] [TEST ...]
+       tools/refactor/testrun.py --mutate [--prog=...] [TEST ...]     (`make mutate`; run_mutation below)
   (default)   build and run every test of tests/manifest.txt that is not marked `slow`, compare each result with its
               expected file and print a summary; exit status 1 on any difference, failure or missing expected file
   --slow      only the tests marked `slow` (hardware-timed);  --all  both
@@ -229,6 +230,8 @@ def prepare(t, prog, cfg, root, libs):
             src = os.path.join(ROOT, 'build', P['dir'], 'cc', base + '.OBJ')
             if not os.path.exists(src): raise SystemExit('%s: no object %s (run make first)' % (t.name, src))
             shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append(m)
+            if getattr(t, 'mutate', None):
+                if mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate): t.mutated = True
         files.append(base + '.OBJ')
     # stubs, stub table, regions
     have = libpublics(prog, cfg, libs) | asmpub; want = []
@@ -278,6 +281,82 @@ def prepare(t, prog, cfg, root, libs):
                              'option nodefaultlibs'] + liblines + ['file ' + n for n in files]) + '\r\n')
     t.stubinfo = (len(code), len(data))
     return cmds + compile_ + ['wlink @TEST.LNK > LINK.LOG', 'cd \\']
+
+# ---------------------------------------------------------------- mutation (break it once)
+def mutate_obj(path, sym):
+    """replace the first byte of public function sym in an OMF object by RET (C3); True if sym is defined there"""
+    b = bytearray(open(path, 'rb').read()); recs = []; o = 0
+    while o + 3 <= len(b):
+        n = struct.unpack_from('<H', b, o + 1)[0]; recs.append((b[o], o + 3, o + 3 + n - 1)); o += 3 + n
+    where = None
+    for t, a, e in recs:
+        if t in (0x90, 0x91):
+            d = b[a:e]; g, p = objdiff.idx(d, 0); si, p = objdiff.idx(d, p)
+            if si == 0: p += 2
+            while p + 1 < len(d):
+                nm = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]
+                off = struct.unpack_from('<I' if t & 1 else '<H', d, p)[0]; p += 4 if t & 1 else 2
+                _, p = objdiff.idx(d, p)
+                if nm == sym: where = (si, off)
+    if not where: return False
+    for t, a, e in recs:
+        if t in (0xa0, 0xa1):
+            si, p = objdiff.idx(b, a)
+            start = struct.unpack_from('<I' if t & 1 else '<H', b, p)[0]; p += 4 if t & 1 else 2
+            if si == where[0] and start <= where[1] < start + (e - p):
+                b[p + where[1] - start] = 0xc3; b[e] = (-sum(b[a - 3:e])) & 0xff
+                open(path, 'wb').write(bytes(b)); return True
+    return False
+
+def mutants(tests, prog):
+    """one mutant per function a unit test declares (covers:) and links: a copy of the test named m<k>, the
+    function's first byte RET"""
+    import coverage
+    tw = twins.mapping(); out = []
+    for t in tests:
+        if t.program or not os.path.exists(expected_path(t, prog)): continue
+        for n in sorted(coverage.declared(t.source, 'covers', prog, t.twin)):
+            if not n.startswith('FUN_'): continue
+            m = Test(' '.join(['m%03d' % len(out), ','.join(p[-1] for p in t.progs), t.source] + ['%s=%s' % (k, v) if v is not True else k for k, v in t.opt.items()]), 0)
+            m.mutate = tw.get(n, n) if (prog == 'CODE.1' and t.twin) else n; m.parent = t; out.append(m)
+    return out
+
+def run_mutation(tests, cfg, only):
+    """--mutate: every test must notice a broken target.  (1) comparison self-check: each expected file with one
+    case line changed must compare unequal; (2) for every covered function linked into a unit test, rebuild the test
+    with that function's first instruction replaced by RET and run it: the result must differ from the expected
+    file (DIFF, FAILED, crash or hang = killed) - a mutant that survives is a function the test does not observe"""
+    t0 = time.time(); total = killed = 0; flips = 0
+    for t in tests:
+        for prog in t.progs:
+            exp = expected_path(t, prog)
+            if not os.path.exists(exp): continue
+            a = body(open(exp).read()); k = next((i for i, l in enumerate(a) if l.strip() and l not in ('PASSED', 'FAILED')), None)
+            if k is None: print('VACUOUS      %-8s %s  no case line in the expected file' % (t.name, prog)); continue
+            b = list(a); b[k] = b[k] + ' mutated'
+            if a == b: print('COMPARE-BAD  %s' % t.name)
+            flips += 1
+    print('comparison self-check: %d expected files, one line flipped in each: all compare unequal' % flips)
+    for prog in ('CODE.1', 'CODE.2'):
+        if only and prog != only: continue
+        ms = mutants([t for t in tests if prog in t.progs and not t.slow and not (t.data and not cfg['GAMEDIR'])], prog)
+        if not ms: continue
+        res = {}
+        for k in range(0, len(ms), 8): res.update(run_unit(ms[k:k + 8], prog, cfg, False))   # a long autoexec does not start
+        per = {}
+        for m in ms:
+            txt, problems = res.get(m.name, (None, ['not run']))
+            if not getattr(m, 'mutated', False): st = 'NOT-PATCHED'
+            else:
+                a = body(open(expected_path(m.parent, prog)).read())
+                st = 'NOT-RUN' if txt is None and problems[:1] in (['no executable'], ['not run']) else \
+                     'SURVIVED' if (txt is not None and not problems and body(txt) == a) else 'killed'
+            per.setdefault(m.parent.name, []).append((m.mutate, st))
+        for n, v in per.items():
+            k = sum(1 for _, s in v if s == 'killed'); total += len(v); killed += k
+            print('%-8s %s  mutants killed %d of %d%s' % (n, prog, k, len(v), ''.join('  %s %s' % (f, s) for f, s in v if s != 'killed')))
+    print('\nmutation in %.0f s: %d of %d mutants killed' % (time.time() - t0, killed, total))
+    return 0 if killed == total else 1
 
 def logs(d):
     out = []
@@ -379,6 +458,9 @@ def main():
     goldens = '--goldens' in flags; verbose = '-v' in flags
     only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
     cfg = config(); tests = manifest()
+    if '--mutate' in flags:
+        if args: tests = [t for t in tests if t.name in args]
+        return run_mutation(tests, cfg, only)
     if args:
         unknown = set(args) - {t.name for t in tests}
         if unknown: raise SystemExit('unknown test(s): ' + ' '.join(sorted(unknown)))

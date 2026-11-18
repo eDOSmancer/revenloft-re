@@ -47,5 +47,7 @@ goldens:
 	$(PYTHON) tools/refactor/testrun.py --goldens --all
 coverage:
 	$(PYTHON) tools/refactor/coverage.py
-.PHONY: test test-slow goldens coverage
+mutate:
+	$(PYTHON) tools/refactor/testrun.py --mutate
+.PHONY: test test-slow goldens coverage mutate
 # --- end of tests ---------------------------------------------------------------------------------------------
