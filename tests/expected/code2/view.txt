@@ -1,0 +1,71 @@
+# view CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 359befb2312e
+view.s0 room=8x14 ent=0 party=2,11 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s1 room=19x17 ent=1 party=1,6 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s2 room=13x15 ent=2 party=3,2 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=0
+view.s3 room=8x14 ent=3 party=4,4 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=1,1,1,1,1 flag=0
+view.s4 room=15x12 ent=0 party=11,1 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s5 room=13x15 ent=5 party=5,6 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=0
+view.s6 room=8x13 ent=6 party=4,5 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=1,1,1,1,1 flag=0
+view.s7 room=14x11 ent=0 party=7,6 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s8 room=13x10 ent=0 party=6,3 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s9 room=8x12 ent=2 party=4,3 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s10 room=14x11 ent=3 party=2,1 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s11 room=9x9 ent=4 party=4,6 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=0
+view.s12 room=19x8 ent=0 party=7,3 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s13 room=14x10 ent=6 party=3,8 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=0
+view.s14 room=9x9 ent=0 party=4,5 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s15 room=19x11 ent=1 party=7,7 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s16 room=14x10 ent=0 party=2,7 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s17 room=9x12 ent=3 party=4,6 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s18 room=19x19 ent=4 party=4,10 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=1,1,0,1,1 flag=0
+view.s19 room=14x9 ent=5 party=8,7 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=0
+view.s20 room=8x8 ent=0 party=6,5 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s21 room=19x10 ent=0 party=17,8 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s22 room=14x17 ent=1 party=7,11 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s23 room=8x19 ent=2 party=6,14 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s24 room=15x18 ent=0 party=6,3 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s25 room=9x8 ent=4 party=2,6 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=0
+view.s26 room=8x15 ent=5 party=1,6 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=1,1,1,1,1 flag=0
+view.s27 room=15x17 ent=6 party=8,13 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s28 room=13x16 ent=0 party=1,13 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s29 room=16x10 ent=1 party=1,5 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s30 room=14x17 ent=2 party=3,10 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s31 room=13x19 ent=3 party=10,3 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=1,1,1,1,1 flag=0
+view.s32 room=8x18 ent=0 party=2,7 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s33 room=10x8 ent=5 party=6,1 enclosed=0 rest(area 0,5,0xb,0x1d,-1)=1,1,1,1,1 flag=0
+view.s34 room=13x15 ent=6 party=1,6 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.s35 room=19x17 ent=0 party=13,3 enclosed=1 rest(area 0,5,0xb,0x1d,-1)=0,0,0,0,0 flag=1
+view.crc f28cc5bf
+view.r0 room=17x12 party=8,4 enclosed=1 rest=0 flag=1
+view.r1 room=15x10 party=10,1 enclosed=1 rest=0 flag=1
+view.r2 room=10x9 party=1,4 enclosed=1 rest=0 flag=1
+view.r3 room=16x19 party=6,9 enclosed=1 rest=0 flag=1
+view.r4 room=11x10 party=3,5 enclosed=1 rest=0 flag=1
+view.r5 room=10x8 party=8,3 enclosed=1 rest=0 flag=1
+rest area 0x1d x=0x40 -> 0 flag=1
+rest area 0x1d x=0x41 -> 0 flag=1
+rest area 0x1d x=0x42 -> 1 flag=0
+rest area 0x1d x=0x43 -> 1 flag=0
+rest area 0xb x=3 y=6 -> 0 flag=1
+rest area 0xb x=3 y=9 -> 0 flag=1
+rest area 0xb x=3 y=12 -> 0 flag=1
+rest area 0xb x=4 y=6 -> 0 flag=1
+rest area 0xb x=4 y=9 -> 0 flag=0
+rest area 0xb x=4 y=12 -> 0 flag=1
+rest area 0xb x=5 y=6 -> 0 flag=1
+rest area 0xb x=5 y=9 -> 0 flag=0
+rest area 0xb x=5 y=12 -> 0 flag=1
+rest area 0xb x=6 y=6 -> 0 flag=1
+rest area 0xb x=6 y=9 -> 0 flag=0
+rest area 0xb x=6 y=12 -> 0 flag=1
+rest area 0xb x=7 y=6 -> 0 flag=1
+rest area 0xb x=7 y=9 -> 0 flag=0
+rest area 0xb x=7 y=12 -> 0 flag=1
+rest area 0xb x=8 y=6 -> 0 flag=1
+rest area 0xb x=8 y=9 -> 0 flag=1
+rest area 0xb x=8 y=12 -> 0 flag=1
+lectern crc=d72cd0bf hits=16
+lectern outside the map                      0
+lectern no list                              0
+property failures                            0
+PASSED
