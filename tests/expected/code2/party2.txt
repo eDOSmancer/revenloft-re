@@ -1,0 +1,376 @@
+# party2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fb98c1c61c5d
+region m2c0c0.data known                     1
+region m2c0c0.bss known                      1
+pick.s1 crc=4075ca9d picks=1769,1790,1772,1773
+pick.s2 crc=c7e404ea picks=1767,1780,1770,1787
+pick.s3 crc=70a85f29 picks=1758,1760,1794,1792
+pick.all80 first=3
+cond.-2 crc=bc4c7417 none=60 m0=0 m1=0 m2=0 m3=0
+cond.-1 crc=bc4c7417 none=60 m0=0 m1=0 m2=0 m3=0
+cond.0 crc=0ca2557e none=43 m0=4 m1=4 m2=3 m3=6
+cond.1 crc=0bd89526 none=48 m0=3 m1=3 m2=2 m3=4
+cond.2 crc=2783dbbf none=45 m0=3 m1=3 m2=2 m3=7
+cond.3 crc=f7d7743a none=51 m0=2 m1=0 m2=6 m3=1
+cond.4 crc=15e08943 none=42 m0=7 m1=3 m2=3 m3=5
+cond.5 crc=1d46a794 none=43 m0=5 m1=5 m2=3 m3=4
+cond.6 crc=fd9f9e65 none=52 m0=1 m1=3 m2=2 m3=2
+cond.7 crc=7a8c76f9 none=41 m0=4 m1=7 m2=6 m3=2
+cond.8 crc=cd1c2175 none=47 m0=4 m1=4 m2=1 m3=4
+cond.9 crc=d8cef861 none=46 m0=2 m1=3 m2=5 m3=4
+cond.10 crc=30cc08c7 none=54 m0=2 m1=0 m2=3 m3=1
+cond.11 crc=8b5500c8 none=34 m0=5 m1=9 m2=6 m3=6
+cond.12 crc=6bbe8645 none=52 m0=4 m1=2 m2=1 m3=1
+cond.13 crc=16cc2c5d none=46 m0=5 m1=1 m2=5 m3=3
+cond.14 crc=ba78e47e none=50 m0=1 m1=0 m2=2 m3=7
+cond.15 crc=b99df8a9 none=40 m0=6 m1=4 m2=4 m3=6
+cond.16 crc=8becd918 none=47 m0=2 m1=3 m2=3 m3=5
+cond.17 crc=6f61e6d4 none=44 m0=4 m1=2 m2=5 m3=5
+cond.18 crc=561d5c1e none=40 m0=4 m1=5 m2=4 m3=7
+cond.19 crc=c12f922a none=44 m0=3 m1=3 m2=5 m3=5
+cond.20 crc=20169cc5 none=49 m0=5 m1=3 m2=1 m3=2
+cond.21 crc=561cf496 none=48 m0=5 m1=2 m2=3 m3=2
+cond.22 crc=74c6a1c0 none=44 m0=4 m1=5 m2=2 m3=5
+cond.23 crc=d03d7773 none=49 m0=3 m1=1 m2=2 m3=5
+cond.24 crc=95765541 none=19 m0=15 m1=8 m2=9 m3=9
+cond.25 crc=81ad15ab none=31 m0=10 m1=6 m2=6 m3=7
+cond.26 crc=fe118ae2 none=28 m0=7 m1=6 m2=7 m3=12
+cond.27 crc=8b522ca4 none=40 m0=9 m1=6 m2=3 m3=2
+cond.28 crc=6d2ea057 none=37 m0=7 m1=2 m2=7 m3=7
+cond.29 crc=c29d3303 none=29 m0=9 m1=10 m2=6 m3=6
+cond.30 crc=79f7e031 none=32 m0=9 m1=6 m2=7 m3=6
+cond.31 crc=a1c466d3 none=28 m0=12 m1=7 m2=7 m3=6
+cond.32 crc=e1f9a68f none=23 m0=12 m1=8 m2=11 m3=6
+cond.33 crc=bc4c7417 none=60 m0=0 m1=0 m2=0 m3=0
+cond.34 crc=10c7d1ec none=24 m0=13 m1=9 m2=7 m3=7
+cond.35 crc=bc4c7417 none=60 m0=0 m1=0 m2=0 m3=0
+cond.36 crc=bc4c7417 none=60 m0=0 m1=0 m2=0 m3=0
+icon.0.00 bits=0000 -> 2222
+icon.0.01 bits=4000 -> 0000
+icon.0.02 bits=1000 -> 4444
+icon.0.03 bits=5000 -> 0000
+icon.0.04 bits=0040 -> 1111
+icon.0.05 bits=4040 -> 0000
+icon.0.06 bits=1040 -> 4444
+icon.0.07 bits=5040 -> 0000
+icon.0.08 bits=0800 -> 3333
+icon.0.09 bits=4800 -> 0000
+icon.0.0a bits=1800 -> 4444
+icon.0.0b bits=5800 -> 0000
+icon.0.0c bits=0840 -> 1111
+icon.0.0d bits=4840 -> 0000
+icon.0.0e bits=1840 -> 4444
+icon.0.0f bits=5840 -> 0000
+icon.0.10 bits=0400 -> 5555
+icon.0.11 bits=4400 -> 0000
+icon.0.12 bits=1400 -> 4444
+icon.0.13 bits=5400 -> 0000
+icon.0.14 bits=0440 -> 1111
+icon.0.15 bits=4440 -> 0000
+icon.0.16 bits=1440 -> 4444
+icon.0.17 bits=5440 -> 0000
+icon.0.18 bits=0c00 -> 3333
+icon.0.19 bits=4c00 -> 0000
+icon.0.1a bits=1c00 -> 4444
+icon.0.1b bits=5c00 -> 0000
+icon.0.1c bits=0c40 -> 1111
+icon.0.1d bits=4c40 -> 0000
+icon.0.1e bits=1c40 -> 4444
+icon.0.1f bits=5c40 -> 0000
+icon.1.00 bits=a3bf -> 2222
+icon.1.01 bits=e3bf -> 0000
+icon.1.02 bits=b3bf -> 4444
+icon.1.03 bits=f3bf -> 0000
+icon.1.04 bits=a3ff -> 1111
+icon.1.05 bits=e3ff -> 0000
+icon.1.06 bits=b3ff -> 4444
+icon.1.07 bits=f3ff -> 0000
+icon.1.08 bits=abbf -> 3333
+icon.1.09 bits=ebbf -> 0000
+icon.1.0a bits=bbbf -> 4444
+icon.1.0b bits=fbbf -> 0000
+icon.1.0c bits=abff -> 1111
+icon.1.0d bits=ebff -> 0000
+icon.1.0e bits=bbff -> 4444
+icon.1.0f bits=fbff -> 0000
+icon.1.10 bits=a7bf -> 5555
+icon.1.11 bits=e7bf -> 0000
+icon.1.12 bits=b7bf -> 4444
+icon.1.13 bits=f7bf -> 0000
+icon.1.14 bits=a7ff -> 1111
+icon.1.15 bits=e7ff -> 0000
+icon.1.16 bits=b7ff -> 4444
+icon.1.17 bits=f7ff -> 0000
+icon.1.18 bits=afbf -> 3333
+icon.1.19 bits=efbf -> 0000
+icon.1.1a bits=bfbf -> 4444
+icon.1.1b bits=ffbf -> 0000
+icon.1.1c bits=afff -> 1111
+icon.1.1d bits=efff -> 0000
+icon.1.1e bits=bfff -> 4444
+icon.1.1f bits=ffff -> 0000
+expire.s0 clock=100 marks=0110 crc=820b1e87 before=d53f6698 other=same
+expire.s1 clock=110 marks=1111 crc=d4777b3f before=2b00fae7 other=same
+expire.s2 clock=120 marks=1110 crc=b5aa2496 before=091cfaeb other=same
+expire.s3 clock=130 marks=0111 crc=cfcdd49d before=6883fcf7 other=same
+expire.s4 clock=140 marks=1101 crc=9f271af4 before=e4d1daa1 other=same
+expire.s5 clock=150 marks=1001 crc=0826abb1 before=992b0de2 other=same
+expire.s6 clock=160 marks=0101 crc=713bbfbe before=171bb860 other=same
+expire.s7 clock=170 marks=1100 crc=2d0a4f3c before=3ca3d4a3 other=same
+guard 0,0 marks 0,0 -> 0,0 marks 0,0
+guard 0,0 marks 0,1 -> 0,0 marks 0,1
+guard 0,0 marks 0,2 -> 0,0 marks 0,2
+guard 0,0 marks 0,5 -> 0,0 marks 0,5
+guard 0,0 marks 1,0 -> 0,0 marks 1,0
+guard 0,0 marks 1,1 -> 0,0 marks 1,1
+guard 0,0 marks 1,2 -> 0,0 marks 1,2
+guard 0,0 marks 1,5 -> 0,0 marks 1,5
+guard 0,0 marks 2,0 -> 0,0 marks 2,0
+guard 0,0 marks 2,1 -> 0,0 marks 2,1
+guard 0,0 marks 2,2 -> 0,0 marks 2,2
+guard 0,0 marks 2,5 -> 0,0 marks 2,5
+guard 0,0 marks 5,0 -> 0,0 marks 5,0
+guard 0,0 marks 5,1 -> 0,0 marks 5,1
+guard 0,0 marks 5,2 -> 0,0 marks 5,2
+guard 0,0 marks 5,5 -> 0,0 marks 5,5
+guard 0,49 marks 0,0 -> 0,0 marks 0,0
+guard 0,49 marks 0,1 -> 0,0 marks 0,2
+guard 0,49 marks 0,2 -> 0,0 marks 0,2
+guard 0,49 marks 0,5 -> 0,0 marks 0,2
+guard 0,49 marks 1,0 -> 0,0 marks 1,0
+guard 0,49 marks 1,1 -> 0,0 marks 1,2
+guard 0,49 marks 1,2 -> 0,0 marks 1,2
+guard 0,49 marks 1,5 -> 0,0 marks 1,2
+guard 0,49 marks 2,0 -> 0,0 marks 2,0
+guard 0,49 marks 2,1 -> 0,0 marks 2,2
+guard 0,49 marks 2,2 -> 0,0 marks 2,2
+guard 0,49 marks 2,5 -> 0,0 marks 2,2
+guard 0,49 marks 5,0 -> 0,0 marks 5,0
+guard 0,49 marks 5,1 -> 0,0 marks 5,2
+guard 0,49 marks 5,2 -> 0,0 marks 5,2
+guard 0,49 marks 5,5 -> 0,0 marks 5,2
+guard 0,50 marks 0,0 -> 0,0 marks 0,0
+guard 0,50 marks 0,1 -> 0,0 marks 0,2
+guard 0,50 marks 0,2 -> 0,0 marks 0,2
+guard 0,50 marks 0,5 -> 0,0 marks 0,2
+guard 0,50 marks 1,0 -> 0,0 marks 1,0
+guard 0,50 marks 1,1 -> 0,0 marks 1,2
+guard 0,50 marks 1,2 -> 0,0 marks 1,2
+guard 0,50 marks 1,5 -> 0,0 marks 1,2
+guard 0,50 marks 2,0 -> 0,0 marks 2,0
+guard 0,50 marks 2,1 -> 0,0 marks 2,2
+guard 0,50 marks 2,2 -> 0,0 marks 2,2
+guard 0,50 marks 2,5 -> 0,0 marks 2,2
+guard 0,50 marks 5,0 -> 0,0 marks 5,0
+guard 0,50 marks 5,1 -> 0,0 marks 5,2
+guard 0,50 marks 5,2 -> 0,0 marks 5,2
+guard 0,50 marks 5,5 -> 0,0 marks 5,2
+guard 0,51 marks 0,0 -> 0,51 marks 0,0
+guard 0,51 marks 0,1 -> 0,51 marks 0,1
+guard 0,51 marks 0,2 -> 0,51 marks 0,2
+guard 0,51 marks 0,5 -> 0,51 marks 0,5
+guard 0,51 marks 1,0 -> 0,51 marks 1,0
+guard 0,51 marks 1,1 -> 0,51 marks 1,1
+guard 0,51 marks 1,2 -> 0,51 marks 1,2
+guard 0,51 marks 1,5 -> 0,51 marks 1,5
+guard 0,51 marks 2,0 -> 0,51 marks 2,0
+guard 0,51 marks 2,1 -> 0,51 marks 2,1
+guard 0,51 marks 2,2 -> 0,51 marks 2,2
+guard 0,51 marks 2,5 -> 0,51 marks 2,5
+guard 0,51 marks 5,0 -> 0,51 marks 5,0
+guard 0,51 marks 5,1 -> 0,51 marks 5,1
+guard 0,51 marks 5,2 -> 0,51 marks 5,2
+guard 0,51 marks 5,5 -> 0,51 marks 5,5
+guard 49,0 marks 0,0 -> 0,0 marks 0,0
+guard 49,0 marks 0,1 -> 0,0 marks 0,1
+guard 49,0 marks 0,2 -> 0,0 marks 0,2
+guard 49,0 marks 0,5 -> 0,0 marks 0,5
+guard 49,0 marks 1,0 -> 0,0 marks 2,0
+guard 49,0 marks 1,1 -> 0,0 marks 2,1
+guard 49,0 marks 1,2 -> 0,0 marks 2,2
+guard 49,0 marks 1,5 -> 0,0 marks 2,5
+guard 49,0 marks 2,0 -> 0,0 marks 2,0
+guard 49,0 marks 2,1 -> 0,0 marks 2,1
+guard 49,0 marks 2,2 -> 0,0 marks 2,2
+guard 49,0 marks 2,5 -> 0,0 marks 2,5
+guard 49,0 marks 5,0 -> 0,0 marks 2,0
+guard 49,0 marks 5,1 -> 0,0 marks 2,1
+guard 49,0 marks 5,2 -> 0,0 marks 2,2
+guard 49,0 marks 5,5 -> 0,0 marks 2,5
+guard 49,49 marks 0,0 -> 0,0 marks 0,0
+guard 49,49 marks 0,1 -> 0,0 marks 0,2
+guard 49,49 marks 0,2 -> 0,0 marks 0,2
+guard 49,49 marks 0,5 -> 0,0 marks 0,2
+guard 49,49 marks 1,0 -> 0,0 marks 2,0
+guard 49,49 marks 1,1 -> 0,0 marks 2,2
+guard 49,49 marks 1,2 -> 0,0 marks 2,2
+guard 49,49 marks 1,5 -> 0,0 marks 2,2
+guard 49,49 marks 2,0 -> 0,0 marks 2,0
+guard 49,49 marks 2,1 -> 0,0 marks 2,2
+guard 49,49 marks 2,2 -> 0,0 marks 2,2
+guard 49,49 marks 2,5 -> 0,0 marks 2,2
+guard 49,49 marks 5,0 -> 0,0 marks 2,0
+guard 49,49 marks 5,1 -> 0,0 marks 2,2
+guard 49,49 marks 5,2 -> 0,0 marks 2,2
+guard 49,49 marks 5,5 -> 0,0 marks 2,2
+guard 49,50 marks 0,0 -> 0,0 marks 0,0
+guard 49,50 marks 0,1 -> 0,0 marks 0,2
+guard 49,50 marks 0,2 -> 0,0 marks 0,2
+guard 49,50 marks 0,5 -> 0,0 marks 0,2
+guard 49,50 marks 1,0 -> 0,0 marks 2,0
+guard 49,50 marks 1,1 -> 0,0 marks 2,2
+guard 49,50 marks 1,2 -> 0,0 marks 2,2
+guard 49,50 marks 1,5 -> 0,0 marks 2,2
+guard 49,50 marks 2,0 -> 0,0 marks 2,0
+guard 49,50 marks 2,1 -> 0,0 marks 2,2
+guard 49,50 marks 2,2 -> 0,0 marks 2,2
+guard 49,50 marks 2,5 -> 0,0 marks 2,2
+guard 49,50 marks 5,0 -> 0,0 marks 2,0
+guard 49,50 marks 5,1 -> 0,0 marks 2,2
+guard 49,50 marks 5,2 -> 0,0 marks 2,2
+guard 49,50 marks 5,5 -> 0,0 marks 2,2
+guard 49,51 marks 0,0 -> 0,51 marks 0,0
+guard 49,51 marks 0,1 -> 0,51 marks 0,1
+guard 49,51 marks 0,2 -> 0,51 marks 0,2
+guard 49,51 marks 0,5 -> 0,51 marks 0,5
+guard 49,51 marks 1,0 -> 0,51 marks 2,0
+guard 49,51 marks 1,1 -> 0,51 marks 2,1
+guard 49,51 marks 1,2 -> 0,51 marks 2,2
+guard 49,51 marks 1,5 -> 0,51 marks 2,5
+guard 49,51 marks 2,0 -> 0,51 marks 2,0
+guard 49,51 marks 2,1 -> 0,51 marks 2,1
+guard 49,51 marks 2,2 -> 0,51 marks 2,2
+guard 49,51 marks 2,5 -> 0,51 marks 2,5
+guard 49,51 marks 5,0 -> 0,51 marks 2,0
+guard 49,51 marks 5,1 -> 0,51 marks 2,1
+guard 49,51 marks 5,2 -> 0,51 marks 2,2
+guard 49,51 marks 5,5 -> 0,51 marks 2,5
+guard 50,0 marks 0,0 -> 0,0 marks 0,0
+guard 50,0 marks 0,1 -> 0,0 marks 0,1
+guard 50,0 marks 0,2 -> 0,0 marks 0,2
+guard 50,0 marks 0,5 -> 0,0 marks 0,5
+guard 50,0 marks 1,0 -> 0,0 marks 2,0
+guard 50,0 marks 1,1 -> 0,0 marks 2,1
+guard 50,0 marks 1,2 -> 0,0 marks 2,2
+guard 50,0 marks 1,5 -> 0,0 marks 2,5
+guard 50,0 marks 2,0 -> 0,0 marks 2,0
+guard 50,0 marks 2,1 -> 0,0 marks 2,1
+guard 50,0 marks 2,2 -> 0,0 marks 2,2
+guard 50,0 marks 2,5 -> 0,0 marks 2,5
+guard 50,0 marks 5,0 -> 0,0 marks 2,0
+guard 50,0 marks 5,1 -> 0,0 marks 2,1
+guard 50,0 marks 5,2 -> 0,0 marks 2,2
+guard 50,0 marks 5,5 -> 0,0 marks 2,5
+guard 50,49 marks 0,0 -> 0,0 marks 0,0
+guard 50,49 marks 0,1 -> 0,0 marks 0,2
+guard 50,49 marks 0,2 -> 0,0 marks 0,2
+guard 50,49 marks 0,5 -> 0,0 marks 0,2
+guard 50,49 marks 1,0 -> 0,0 marks 2,0
+guard 50,49 marks 1,1 -> 0,0 marks 2,2
+guard 50,49 marks 1,2 -> 0,0 marks 2,2
+guard 50,49 marks 1,5 -> 0,0 marks 2,2
+guard 50,49 marks 2,0 -> 0,0 marks 2,0
+guard 50,49 marks 2,1 -> 0,0 marks 2,2
+guard 50,49 marks 2,2 -> 0,0 marks 2,2
+guard 50,49 marks 2,5 -> 0,0 marks 2,2
+guard 50,49 marks 5,0 -> 0,0 marks 2,0
+guard 50,49 marks 5,1 -> 0,0 marks 2,2
+guard 50,49 marks 5,2 -> 0,0 marks 2,2
+guard 50,49 marks 5,5 -> 0,0 marks 2,2
+guard 50,50 marks 0,0 -> 0,0 marks 0,0
+guard 50,50 marks 0,1 -> 0,0 marks 0,2
+guard 50,50 marks 0,2 -> 0,0 marks 0,2
+guard 50,50 marks 0,5 -> 0,0 marks 0,2
+guard 50,50 marks 1,0 -> 0,0 marks 2,0
+guard 50,50 marks 1,1 -> 0,0 marks 2,2
+guard 50,50 marks 1,2 -> 0,0 marks 2,2
+guard 50,50 marks 1,5 -> 0,0 marks 2,2
+guard 50,50 marks 2,0 -> 0,0 marks 2,0
+guard 50,50 marks 2,1 -> 0,0 marks 2,2
+guard 50,50 marks 2,2 -> 0,0 marks 2,2
+guard 50,50 marks 2,5 -> 0,0 marks 2,2
+guard 50,50 marks 5,0 -> 0,0 marks 2,0
+guard 50,50 marks 5,1 -> 0,0 marks 2,2
+guard 50,50 marks 5,2 -> 0,0 marks 2,2
+guard 50,50 marks 5,5 -> 0,0 marks 2,2
+guard 50,51 marks 0,0 -> 0,51 marks 0,0
+guard 50,51 marks 0,1 -> 0,51 marks 0,1
+guard 50,51 marks 0,2 -> 0,51 marks 0,2
+guard 50,51 marks 0,5 -> 0,51 marks 0,5
+guard 50,51 marks 1,0 -> 0,51 marks 2,0
+guard 50,51 marks 1,1 -> 0,51 marks 2,1
+guard 50,51 marks 1,2 -> 0,51 marks 2,2
+guard 50,51 marks 1,5 -> 0,51 marks 2,5
+guard 50,51 marks 2,0 -> 0,51 marks 2,0
+guard 50,51 marks 2,1 -> 0,51 marks 2,1
+guard 50,51 marks 2,2 -> 0,51 marks 2,2
+guard 50,51 marks 2,5 -> 0,51 marks 2,5
+guard 50,51 marks 5,0 -> 0,51 marks 2,0
+guard 50,51 marks 5,1 -> 0,51 marks 2,1
+guard 50,51 marks 5,2 -> 0,51 marks 2,2
+guard 50,51 marks 5,5 -> 0,51 marks 2,5
+guard 51,0 marks 0,0 -> 51,0 marks 0,0
+guard 51,0 marks 0,1 -> 51,0 marks 0,1
+guard 51,0 marks 0,2 -> 51,0 marks 0,2
+guard 51,0 marks 0,5 -> 51,0 marks 0,5
+guard 51,0 marks 1,0 -> 51,0 marks 1,0
+guard 51,0 marks 1,1 -> 51,0 marks 1,1
+guard 51,0 marks 1,2 -> 51,0 marks 1,2
+guard 51,0 marks 1,5 -> 51,0 marks 1,5
+guard 51,0 marks 2,0 -> 51,0 marks 2,0
+guard 51,0 marks 2,1 -> 51,0 marks 2,1
+guard 51,0 marks 2,2 -> 51,0 marks 2,2
+guard 51,0 marks 2,5 -> 51,0 marks 2,5
+guard 51,0 marks 5,0 -> 51,0 marks 5,0
+guard 51,0 marks 5,1 -> 51,0 marks 5,1
+guard 51,0 marks 5,2 -> 51,0 marks 5,2
+guard 51,0 marks 5,5 -> 51,0 marks 5,5
+guard 51,49 marks 0,0 -> 51,0 marks 0,0
+guard 51,49 marks 0,1 -> 51,0 marks 0,2
+guard 51,49 marks 0,2 -> 51,0 marks 0,2
+guard 51,49 marks 0,5 -> 51,0 marks 0,2
+guard 51,49 marks 1,0 -> 51,0 marks 1,0
+guard 51,49 marks 1,1 -> 51,0 marks 1,2
+guard 51,49 marks 1,2 -> 51,0 marks 1,2
+guard 51,49 marks 1,5 -> 51,0 marks 1,2
+guard 51,49 marks 2,0 -> 51,0 marks 2,0
+guard 51,49 marks 2,1 -> 51,0 marks 2,2
+guard 51,49 marks 2,2 -> 51,0 marks 2,2
+guard 51,49 marks 2,5 -> 51,0 marks 2,2
+guard 51,49 marks 5,0 -> 51,0 marks 5,0
+guard 51,49 marks 5,1 -> 51,0 marks 5,2
+guard 51,49 marks 5,2 -> 51,0 marks 5,2
+guard 51,49 marks 5,5 -> 51,0 marks 5,2
+guard 51,50 marks 0,0 -> 51,0 marks 0,0
+guard 51,50 marks 0,1 -> 51,0 marks 0,2
+guard 51,50 marks 0,2 -> 51,0 marks 0,2
+guard 51,50 marks 0,5 -> 51,0 marks 0,2
+guard 51,50 marks 1,0 -> 51,0 marks 1,0
+guard 51,50 marks 1,1 -> 51,0 marks 1,2
+guard 51,50 marks 1,2 -> 51,0 marks 1,2
+guard 51,50 marks 1,5 -> 51,0 marks 1,2
+guard 51,50 marks 2,0 -> 51,0 marks 2,0
+guard 51,50 marks 2,1 -> 51,0 marks 2,2
+guard 51,50 marks 2,2 -> 51,0 marks 2,2
+guard 51,50 marks 2,5 -> 51,0 marks 2,2
+guard 51,50 marks 5,0 -> 51,0 marks 5,0
+guard 51,50 marks 5,1 -> 51,0 marks 5,2
+guard 51,50 marks 5,2 -> 51,0 marks 5,2
+guard 51,50 marks 5,5 -> 51,0 marks 5,2
+guard 51,51 marks 0,0 -> 51,51 marks 0,0
+guard 51,51 marks 0,1 -> 51,51 marks 0,1
+guard 51,51 marks 0,2 -> 51,51 marks 0,2
+guard 51,51 marks 0,5 -> 51,51 marks 0,5
+guard 51,51 marks 1,0 -> 51,51 marks 1,0
+guard 51,51 marks 1,1 -> 51,51 marks 1,1
+guard 51,51 marks 1,2 -> 51,51 marks 1,2
+guard 51,51 marks 1,5 -> 51,51 marks 1,5
+guard 51,51 marks 2,0 -> 51,51 marks 2,0
+guard 51,51 marks 2,1 -> 51,51 marks 2,1
+guard 51,51 marks 2,2 -> 51,51 marks 2,2
+guard 51,51 marks 2,5 -> 51,51 marks 2,5
+guard 51,51 marks 5,0 -> 51,51 marks 5,0
+guard 51,51 marks 5,1 -> 51,51 marks 5,1
+guard 51,51 marks 5,2 -> 51,51 marks 5,2
+guard 51,51 marks 5,5 -> 51,51 marks 5,5
+property failures                            0
+PASSED

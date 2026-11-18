@@ -1,0 +1,142 @@
+/* PART of the test chgen1 (tests/unit/t_chgen1.c calls part_chgn; the manifest links the parts as test-side files).
+   Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): the small functions of the character generator m10010, from the
+   unmodified object build/CODE1/cc/M10010.OBJ with generated stubs (docs/REFACTOR.md, 5.5).
+     FUN_0001035c  hit test of the screen cards (state DAT_000304d0, the card table DAT_0003087c is the module's own
+                   initialised data): probe points on and around every rectangle edge, for every state 0..7
+     FUN_00011ee4  swap two bytes
+     FUN_00011f24  canonical order of the classes of the current character: every defined class triple
+     FUN_00012198  race / class permission rows, modes 0, 1, 2 (tables DAT_000306d8, DAT_000306fc)
+     FUN_000128e4  which of the six abilities a class set leaves open: all 343 triples of {-1..5}
+     FUN_000144e4  step of a palette / fade counter pair (wraps at 0x18 and -4)
+     FUN_00014b00  identity table of 256 bytes
+   State fixture: DAT_000304cc (current slot) and the record B000367f8_eu; the module's whole uninitialised data is
+   filled with a marker first and "nothing else changed" is checked with t_crc_except.
+   Note FUN_00011f24: for class pairs outside its table (e.g. 0,1) the local k is never assigned and the result
+   depends on stack garbage; those inputs are not probed (the game cannot produce them). */
+#include <stdio.h>
+#include <string.h>
+#include "records.h"
+#include "t.h"
+extern int FUN_0001035c(int x, int y);
+extern void FUN_00011ee4(char *a, char *b);
+extern void FUN_00011f24(void);
+extern int FUN_00012198(int *f, int mode);
+extern void FUN_000128e4(int *f);
+extern void FUN_000144e4(int *a, int *b);
+extern void FUN_00014b00(void);
+extern volatile int DAT_000304d0;           /* screen state */
+extern int DAT_000304cc;                    /* current character slot */
+struct XY { int x, y; };
+extern struct XY DAT_0003087c[];            /* 15 card positions */
+extern struct PC B000367f8_eu[4];
+extern char B000359f8_eu[8];                /* FUN_00014b00 writes 256 bytes from here */
+
+static int xs[200], ys[200], nx, ny;
+static void add(int *a, int *n, int v) { int i; for (i = 0; i < *n; i++) if (a[i] == v) return; a[(*n)++] = v; }
+
+int part_chgn(void)
+{
+    int st, i, j, k, c0, c1, c2, r, mode, f[8], ret, changed = 0, a, b, ra, rb; unsigned long crc, before, after; unsigned char *lo, *hi;
+    t_span ex[2]; struct PC *p; char u, v;
+    t_check("region m10010.bss known", t_region("m10010.bss", &lo, &hi), 1);
+
+    /* FUN_0001035c ---------------------------------------------------------------- */
+    for (i = 0; i < 15; i++) {
+        for (j = -1; j <= 1; j++) { add(xs, &nx, DAT_0003087c[i].x + j); add(xs, &nx, DAT_0003087c[i].x + 0x7a + j);
+                                    add(ys, &ny, DAT_0003087c[i].y + j); add(ys, &ny, DAT_0003087c[i].y + 0x30 + j); }
+    }
+    { static const int ex_[] = { 0x113, 0x114, 0x18d, 0x18e, 0, 0x7fff }, ey_[] = { 0x10b, 0x10c, 0x13b, 0x13c, 0, 0x7fff };
+      for (i = 0; i < 6; i++) { add(xs, &nx, ex_[i]); add(ys, &ny, ey_[i]); add(xs, &nx, -1); add(ys, &ny, -1); } }
+    t_line("hit.points x=%d y=%d", nx, ny);
+    for (i = 0; i < 15; i++) t_line("hit.card%d x=%d y=%d", i, DAT_0003087c[i].x, DAT_0003087c[i].y);
+    for (st = 0; st < 8; st++) {
+        int hist[300]; int ncase = 0; memset(hist, 0, sizeof hist); crc = 0;
+        DAT_000304d0 = st;
+        for (i = 0; i < nx; i++) for (j = 0; j < ny; j++) {
+            r = FUN_0001035c(xs[i], ys[j]); crc = t_crc_long(crc, r); ncase++;
+            hist[r < 0 ? 299 : (r & 0xff)]++;
+        }
+        printf("hit.state%d cases=%d crc=%08lx none=%d", st, ncase, crc, hist[299]);
+        for (k = 0; k < 256; k++) if (hist[k]) printf(" r%d=%d", k, hist[k]);
+        t_line("");
+        /* centre and corner of every card of this state's range: the result as plain lines */
+        for (k = 0; k < 15; k++) {
+            int cx = DAT_0003087c[k].x, cy = DAT_0003087c[k].y;
+            t_line("hit.s%d.k%d tl=%d br=%d out=%d mid=%d", st, k, FUN_0001035c(cx, cy), FUN_0001035c(cx + 0x79, cy + 0x2f),
+                   FUN_0001035c(cx + 0x7a, cy + 0x30), FUN_0001035c(cx + 0x3c, cy + 0x18));
+        }
+    }
+
+    /* FUN_00011ee4 ---------------------------------------------------------------- */
+    u = 1; v = 2; FUN_00011ee4(&u, &v); t_line("swap.12 u=%d v=%d", u, v);
+    u = 250; v = 5; FUN_00011ee4(&u, &v); t_line("swap.250,5 u=%d v=%d", u, v);
+    u = 7; v = 7; FUN_00011ee4(&u, &v); t_line("swap.same u=%d v=%d", u, v);
+
+    /* FUN_00011f24 ---------------------------------------------------------------- */
+    for (c0 = -1; c0 <= 5; c0++) for (c1 = -1; c1 <= 5; c1++) for (c2 = -1; c2 <= 5; c2++) {
+        int defined;
+        if (c0 < 0) continue;                                   /* a class set always has a first class */
+        if (c1 == -1) defined = 1;                              /* single class (c2 is then -1 in the game; try the others too) */
+        else if (c2 != -1) defined = 1;                         /* three classes */
+        else defined = c0 == 2 || (c0 == 0 && (c1 == 5 || c1 == 3 || c1 == 4)) || (c0 == 5 && (c1 == 0 || c1 == 3 || c1 == 4))
+                     || (c0 == 3 && (c1 == 0 || c1 == 5 || c1 == 4 || c1 == 2)) || (c0 == 4 && (c1 == 0 || c1 == 3 || c1 == 5));
+        if (!defined) continue;
+        i = (c0 + c1 + c2 + 3) & 3; p = &B000367f8_eu[i];
+        ex[0].p = p; ex[0].n = sizeof *p;
+        t_fill(lo, hi, 0x5a);
+        p->cls[0] = c0; p->cls[1] = c1; p->cls[2] = c2; DAT_000304cc = i;
+        before = t_crc_except(lo, hi, ex, 1);
+        FUN_00011f24();
+        after = t_crc_except(lo, hi, ex, 1); if (before != after) changed++;
+        t_line("order.%d,%d,%d slot=%d -> %d,%d,%d", c0, c1, c2, i, p->cls[0], p->cls[1], p->cls[2]);
+    }
+    t_check("11f24: cases that changed data outside the record", changed, 0); changed = 0;
+
+    /* FUN_00012198 ---------------------------------------------------------------- */
+    for (mode = 0; mode <= 2; mode++) for (r = 0; r < 6; r++) for (c0 = (mode == 2 ? -1 : 0); c0 <= 5; c0++) for (c1 = (mode == 2 ? -1 : 0); c1 <= (mode == 2 ? 5 : 0); c1++) {
+        if (mode < 2 && c0 < 0) continue;
+        if (mode == 0 && (c0 != 0)) continue;                   /* mode 0 does not look at the class */
+        i = (r + c0 + 3) & 3; p = &B000367f8_eu[i];
+        t_fill(lo, hi, 0x5a); memset(p, 0, sizeof *p);
+        p->race = r; p->cls[0] = c0; p->cls[1] = c1; p->cls[2] = -1; DAT_000304cc = i;
+        for (k = 0; k < 8; k++) f[k] = 0x5555;
+        before = t_crc_except(lo, hi, 0, 0);
+        ret = FUN_00012198(f, mode);
+        after = t_crc_except(lo, hi, 0, 0); if (before != after) changed++;
+        printf("perm.m%d.r%d.c%d,%d ret=%d f=", mode, r, c0, c1, ret); for (k = 0; k < 6; k++) printf("%d,", f[k]); t_line(" tail=%x,%x", f[6], f[7]);
+    }
+    t_check("12198: cases that changed module data", changed, 0); changed = 0;
+
+    /* FUN_000128e4 ---------------------------------------------------------------- */
+    for (c0 = -1; c0 <= 5; c0++) for (c1 = -1; c1 <= 5; c1++) for (c2 = -1; c2 <= 5; c2++) {
+        i = (c0 + c1 + c2 + 3) & 3; p = &B000367f8_eu[i];
+        t_fill(lo, hi, 0x5a);
+        p->cls[0] = c0; p->cls[1] = c1; p->cls[2] = c2; DAT_000304cc = i;
+        for (k = 0; k < 8; k++) f[k] = 0x5555;
+        before = t_crc_except(lo, hi, 0, 0);
+        FUN_000128e4(f);
+        after = t_crc_except(lo, hi, 0, 0); if (before != after) changed++;
+        printf("open.%d,%d,%d f=", c0, c1, c2); for (k = 0; k < 6; k++) printf("%d", f[k]); t_line(" tail=%x,%x", f[6], f[7]);
+    }
+    t_check("128e4: cases that changed module data", changed, 0); changed = 0;
+
+    /* FUN_000144e4 ---------------------------------------------------------------- */
+    for (a = -8; a <= 30; a++) {
+        crc = 0;
+        for (b = -8; b <= 30; b++) { ra = a; rb = b; FUN_000144e4(&ra, &rb); crc = t_crc_long(t_crc_long(crc, ra), rb); }
+        t_line("step.a%d crc=%08lx", a, crc);
+    }
+    { static const int sp[][2] = { {0x14, 4}, {0x16, 2}, {-2, -2}, {-3, -1}, {0x17, 1}, {0, 0}, {0x18, 0}, {-4, 0}, {0x10, 8} };
+      for (i = 0; i < 9; i++) { ra = sp[i][0]; rb = sp[i][1]; FUN_000144e4(&ra, &rb); t_line("step.%d,%d -> %d,%d", sp[i][0], sp[i][1], ra, rb); } }
+
+    /* FUN_00014b00 ---------------------------------------------------------------- */
+    t_fill(lo, hi, 0x5a);
+    ex[0].p = B000359f8_eu; ex[0].n = 256;
+    before = t_crc_except(lo, hi, ex, 1);
+    FUN_00014b00();
+    after = t_crc_except(lo, hi, ex, 1);
+    t_check("14b00: nothing outside the 256 bytes changed", before == after, 1);
+    for (k = 0, j = 1; k < 256; k++) if ((unsigned char)B000359f8_eu[k] != k) j = 0;
+    t_line("ident.table identity=%d crc=%08lx", j, t_crc(0, B000359f8_eu, 256));
+    return 0;
+}
