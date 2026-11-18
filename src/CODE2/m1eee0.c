@@ -14,37 +14,31 @@ struct HS *g_doll_hotspots;
 #include "c2spbook.h"
 #include "c2story.h"
 #include "c2world.h"
-/* Module: party_wears_body_armour, party_effective_hp, item_armour_enchant_bonus, item_armour_ac_value, party_armour_class, item_is_key, party_slot_identified,
-   party_set_slot_identified, container_slot_identified, container_set_slot_identified, item_is_elven_chain, party_wears_ring, inventory_draw_item_icon, party_race_is_medium,
-   item_container_holds, item_container_remove, party_has_item, party_remove_item, item_container_weight, inventory_draw_title_bar, inventory_describe_item,
-   party_carried_weight, party_max_carry, party_encumbrance_level, inventory_draw_ac_badge, inventory_draw_portrait_box, inventory_show_item_cursor, inventory_show_item_cursor_rect,
-   inventory_draw_character_sheet, inventory_draw_open_container, inventory_draw_paper_doll, inventory_open_container_anim, inventory_close_container_anim, inventory_draw_pack_grid, inventory_redraw_member,
-   inventory_enter, container_accepts_kind, container_put_item, member_scribe_scroll, inventory_swap_hand_slot, inventory_toggle_sheet, inventory_mode_is_click,
-   inventory_click_container, inventory_click_pack_grid, member_add_strength, member_base_strength, party_slot14_item_effects, item_is_thief_armour, inventory_click_doll,
-   party_swap_members, inventory_show_effects, inventory_show_load, inventory_show_ailments, inventory_panel_click, debug_pick_item, inventory_loop */
-/* names inside g_container_types (tools/dataview.py): views of the object its module defines */
+/* Inventory screen: the paper doll and item grid of the four party members, the open container windows, the item
+   cursor, moving items between hand, pack, equipment slots and containers, carried weight and encumbrance, armour
+   class, and the item helper predicates (keys, elven chain, thief armour, rings).
+   Main entry points: inventory_enter / inventory_loop (the screen), party_armour_class, party_encumbrance_level,
+   party_has_item / party_remove_item, party_set_slot_identified, container_put_item, member_scribe_scroll. */
+
+/* Views of the first record of g_container_types (record of 10 bytes: container kind +4, slot list pointer +5,
+   identified bits +9), of g_encumbrance_limits and of g_open_container. */
 #define g_container_type0_kind ((unsigned char *)((char *)g_container_types + 0x4))
 #define g_container_type0_slots_v (*(short * *)((char *)g_container_types + 0x5))
 #define g_container_type0_slots_p g_container_type0_slots_v
 #define g_container_type0_idflags (*(unsigned char *)((char *)g_container_types + 0x9))
 #pragma pack(1)
-/* local G: struct container_type */   /* the container-type table at 0x57330 (62 rows) */
 #pragma pack()
 extern struct container_type g_container_types[];
-/* names inside g_encumbrance_limits (tools/dataview.py): views of the object its module defines */
 extern unsigned short g_encumbrance_limits[][5];
 #define g_encumbrance_limit_max0 (*(unsigned short *)((char *)g_encumbrance_limits + 0x8))
-/* names inside g_open_container (tools/dataview.py): views of the object its module defines */
 #define g_open_container0_type ((unsigned char *)((char *)g_open_container + 0x1))
 #define g_open_container0_st_signed ((signed char *)((char *)g_open_container + 0x2))
 #define g_open_container0_st g_open_container0_st_signed
 #define g_open_container0_item ((unsigned char *)((char *)g_open_container + 0x3))
-/* ---- from build/var/mod/parts/p1eee0.c */
-/* party_wears_body_armour and member_scribe_scroll in one file (round 62 lane Z): member_scribe_scroll's auto initialiser range[6][2] is the module's lead data at 0x1eeb0 (the compiler emits it ahead of the first function of the object), so it lands at 0x1eeb0 only when party_wears_body_armour is the first function of the file; replaces src/CODE2/f1eee0.c and src/CODE2/f21630.c, supersedes asmfb/w1eeb0.asm */
-/* party_wears_body_armour @ 0001eee0 */
+/* party_wears_body_armour: 1 when member i wears an item of class ITEM_CLASS_ARMOUR (4) in the body slot (inv[SLOT_BODY]), else 0. */
 #include "world.h"
 #include "chars.h"
- 
+
 int party_wears_body_armour(int i)
 {
     int t = g_party[i].inv[SLOT_BODY];
@@ -52,8 +46,7 @@ int party_wears_body_armour(int i)
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p1ef14.c */
-/* party_effective_hp @ 0001ef14 */
+/* party_effective_hp: Current hit points of member i plus the two absorbing pools (+0x1ea, +0x113): the value shown by the health bars. */
  
 int party_effective_hp(int i)
 {
@@ -63,9 +56,7 @@ int party_effective_hp(int i)
     return r;
 }
 
-/* ---- from build/var/mod/parts/p1ef34.c */
-/* round 22: written with a byte pointer (21 expression nodes, so the module calls it as the original does in all six places; with &((struct IT *)g_item_types)[i] it had 19 and item_armour_ac_value/party_armour_class expanded it, recipe 40). */
-/* item_armour_enchant_bonus @ 0001ef34: magic bonus of item i (minus the enchantment byte for weapon classes 2..8) */
+/* item_armour_enchant_bonus: Armour-class bonus from the enchantment of item i (-byte +0x37) for classes 2..8, 0 for -1. */
 #include "world.h"
 
 int item_armour_enchant_bonus(int i)
@@ -81,14 +72,7 @@ int item_armour_enchant_bonus(int i)
     return r;
 }
 
-/* ---- from build/var/mod/parts/p1ef70.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* (item_armour_ac_value: defined in this module) */
-/* The copy of item_armour_ac_value ahead of the function is the module's own definition (src/CODE2/f1ef70.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
-/* item_armour_ac_value @ 0001ef70: armour bonus of item it (base value plus magic) */
+/* item_armour_ac_value: Total armour value of item it: base value (signed byte +0x34) plus its enchantment bonus. */
 #include "world.h"
  
 int item_armour_ac_value(int it)
@@ -102,13 +86,14 @@ int item_armour_ac_value(int it)
 
  
 
-/* party_armour_class @ 0001efa0: armour class of party member i (base, armour, shield, dexterity, rings, level and conditions) */
+/* party_armour_class: Armour class of member i: base, worn armour, helm, shield, dexterity, encumbrance, armor spell, ring of protection. */
 #include "world.h"
 #define M000718e0_iO ((char *)&g_party)
 
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: 0x56faf = g_dex_adj_and_slot_store - 1 */
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
 
+/* party_armour_class: Armour class of member i: base, worn armour, helm, shield, dexterity, encumbrance, armor spell, ring of protection. */
 int party_armour_class(int i)
 {
     int it, lv, ac, f;
@@ -136,8 +121,7 @@ int party_armour_class(int i)
 
 #undef M000718e0_iO
 #undef CS
-/* ---- from build/var/mod/parts/p1f168.c */
-/* item_is_key @ 0001f168: is item k a key */
+/* item_is_key: 1 for the thirteen key items (6, 0x109, 0x10e, ...). */
 int item_is_key(int k)
 {
     if (k == 6) return 1;
@@ -156,15 +140,10 @@ int item_is_key(int k)
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p1f218.c */
-/* (party_slot_identified, inventory_show_item_cursor: defined in this module) */
-/* round 62 second blind rewrite; the copies of party_slot_identified / inventory_show_item_cursor are the module definitions, expanded in line here */
-/* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f218.c, f200c8.c) */
-
+/* party_slot_identified: Identified flag of inventory slot bit of member i (bit in +0x12b). */
 unsigned char party_slot_identified(int i, int bit) { return (g_party[i].identified & (1 << bit)) >> bit; }
 
-/* ---- from build/var/mod/parts/p1f238.c */
-/* party_set_slot_identified @ 0001f238 */
+/* party_set_slot_identified: Set or clear the identified flag of slot bit of member i, only when the slot holds an item. */
 #define g_member0_inv (*(short *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
  
 void party_set_slot_identified(int i, int bit, int val)
@@ -175,16 +154,11 @@ void party_set_slot_identified(int i, int bit, int val)
     }
 }
 
-/* ---- from build/var/mod/parts/p1f274.c */
-/* (container_slot_identified, container_set_slot_identified, inventory_show_item_cursor, inventory_mode_is_click: defined in this module) */
-/* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f274.c with the unsigned char return of m23f70's
-   declaration, f1f290.c, f200c8.c) */
-
+/* container_slot_identified: Identified flag of slot bit inside container type i (bit of the type mask byte). */
 unsigned char container_slot_identified(int i, int bit) { return (*((unsigned char *)&g_container_type0_idflags + i * 10) & (1 << bit)) >> bit; }
 
-
-
 #define FLAGS(i) (*((unsigned char *)&g_container_type0_idflags + (i) * 10))
+/* container_set_slot_identified: Set or clear the identified bit of slot bit in container type i. */
 void container_set_slot_identified(int i, int bit, int val)
 {
     FLAGS(i) &= ~(1 << bit);
@@ -192,8 +166,8 @@ void container_set_slot_identified(int i, int bit, int val)
 }
 
 #undef FLAGS
-/* ---- from build/var/mod/parts/p1f2b4.c */
 /* item_is_elven_chain and item_is_thief_armour (same module: the first is expanded inline into the second) */
+/* item_is_elven_chain: 1 for items 0x10 and 0x5f, the armour an elven mage may wear and still cast. */
 int item_is_elven_chain(int k)
 {
     if (k == 0x10) return 1;
@@ -201,8 +175,7 @@ int item_is_elven_chain(int k)
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p1f2d4.c */
-/* party_wears_ring @ 0001f2d4 */
+/* party_wears_ring: 1 when member i carries item v in one of the two ring slots (inv[12], inv[13]). */
 
 int party_wears_ring(int i, int v)
 {
@@ -211,11 +184,10 @@ int party_wears_ring(int i, int v)
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p1f308.c */
-/* inventory_draw_item_icon @ 0001f308 */
+/* inventory_draw_item_icon: Draw the icon (sprite c) of item i at (a,b); with detect magic active and a magic item draw it in the magic palette. */
 #include "world.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
-extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie (recipe 244); the element is none, same compare */ extern unsigned char g_status_tint_5[];
+extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
 void inventory_draw_item_icon(int a, int b, int c, int i)
 {
     if (g_detect_magic_count[0]) { /* STANDIN: element 0 of the array view */
@@ -225,20 +197,14 @@ void inventory_draw_item_icon(int a, int b, int c, int i)
     gfx_draw_res(0, a, b, c, 1);
 }
 
-/* ---- from build/var/mod/parts/p1f368.c */
-/* party_race_is_medium @ 0001f368: 0 for a member of class 2, 3 or 4 (the party table byte at +0x14 of the MEMBER_SIZE-byte record), else 1.
-   The table read is written out in each comparison (recipe 6): the code is the same as with one local, but the function then
-   has more than 20 expression nodes, so -oe does not expand it, and the original calls it from inventory_draw_paper_doll and inventory_panel_click
-   (round 16; with `int t = ...` it has 16 nodes and is expanded into both callers). */
-
+/* party_race_is_medium: 0 for the small races (halfling 2, gnome 3, dwarf 4), 1 otherwise: selects the paper-doll variant. */
 int party_race_is_medium(int i)
 {
     if (g_party[i].race == RACE_DWARF || g_party[i].race == RACE_GNOME || g_party[i].race == RACE_HALFLING) return 0;
     return 1;
 }
 
-/* ---- from build/var/mod/parts/p1f390.c */
-/* item_container_holds @ 0001f390: is item b inside container item a (recursive) */
+/* item_container_holds: 1 when container item a is item b or contains it (recursive through nested containers). */
 #include "world.h"
   extern struct container_type g_container_types[];
 int item_container_holds(short a, short b)
@@ -256,15 +222,11 @@ int item_container_holds(short a, short b)
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p1f40c.c */
- /* module prototype */
-/* (container_set_slot_identified: defined in this module) */
-/* The copy of container_set_slot_identified ahead of the function is the module's own definition (src/CODE2/f1f290.c): the original expands it in line here (-oe), which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
-/* container_set_slot_identified @ 0001f290 */
+/* container_set_slot_identified: Set or clear the identified bit of slot bit in container type i. */
 
 #define FLAGS(i) (*((unsigned char *)&g_container_type0_idflags + (i) * 10))
 
-/* item_container_remove @ 0001f40c: remove item b from inside container item a (recursive) */
+/* item_container_remove: Remove item b from inside container item a (recursive) and clear the slot flag. */
 #include "world.h"
   extern struct container_type g_container_types[];
 
@@ -290,9 +252,7 @@ int item_container_remove(short a, short b)
 }
 
 #undef FLAGS
-/* ---- from build/var/mod/parts/p1f4b0.c */
- /* module prototype */
-/* party_has_item @ 0001f4b0: does anyone in the party carry item b (in hand or in any slot) */
+/* party_has_item: 1 when the hand or any slot (also inside containers) of an active member holds item b. */
 #include "chars.h"
 #define g_member0_flags (g_party[0].status)
 
@@ -314,12 +274,8 @@ int party_has_item(short b)
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p1f540.c */
- /* module prototype */
- /* module prototype */
-/* party_remove_item @ 0001f540: remove item from the hand or from any party member's pack (also inside containers) */
+/* party_remove_item: Remove item from the hand or from any member pack or container. */
 #include "chars.h"
-
 
 #define SLOT(off, j) (*(short *)((char *)&g_member0_inv + (off) + (j) * 2))
 void party_remove_item(int item)
@@ -344,13 +300,13 @@ void party_remove_item(int item)
 }
 
 #undef SLOT
-/* ---- from build/var/mod/parts/p1f5f8.c */
-/* item_container_weight @ 0001f5f8: total weight of the contents of container type t (nested containers count) */
+/* item_container_weight: Total weight of the contents of container type t (nested containers included, type 0x14 special). */
 #include "world.h"
 #define g_container_types ((unsigned char *)&g_container_types)
 #undef g_container_type0_slots_p
 #define g_container_type0_slots_p ((char *)&g_container_type0_slots_v)
   
+/* item_container_weight: Total weight of the contents of container type t (nested containers included, type 0x14 special). */
 int item_container_weight(int t)
 {
     unsigned short w = 0; int k; short *p; unsigned char *m;
@@ -371,8 +327,7 @@ int item_container_weight(int t)
 #undef g_container_types
 #undef g_container_type0_slots_p
 #define g_container_type0_slots_p g_container_type0_slots_v
-/* ---- from build/var/mod/parts/p1f66c.c */
-/* inventory_draw_title_bar @ 0001f66c: draw the decorated title bar with centred text s */
+/* inventory_draw_title_bar: Draw the decorated description bar with text s centred. */
 int rand(void);
 extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
 void inventory_draw_title_bar(char *s)
@@ -396,10 +351,7 @@ void inventory_draw_title_bar(char *s)
     text_draw_centred(0x65, 0, 0x140, s, 1);
 }
 
-/* ---- from build/var/mod/parts/p1f790.c */
- /* module prototype */
- /* module prototype */
-/* inventory_describe_item @ 0001f790: show the description of item (name, enchantment when identified, damage or armour class, weight, capacity or charges) */
+/* inventory_describe_item: Show the description line of an item: name, enchantment when identified, damage or AC, weight, capacity or charges. */
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
@@ -408,6 +360,7 @@ struct IT { char name[0x2f]; unsigned char cls, wt; signed char sub; unsigned ch
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
  extern unsigned pf_ticks(void);
+/* inventory_describe_item: Show the description line of an item: name, enchantment when identified, damage or AC, weight, capacity or charges. */
 void inventory_describe_item(int item, int ident)
 {
     int hi; int lo; unsigned short w; char t[4]; unsigned char *p; /* STANDIN: hi declared before lo - the declaration order flips the item-pointer load / sum tie (t86 / t87) under -oa */
@@ -473,9 +426,7 @@ void inventory_describe_item(int item, int ident)
 
 #undef g_container_types
 #pragma pack()
-/* ---- from build/var/mod/parts/p1fd84.c */
- /* module prototype */
-/* party_carried_weight @ 0001fd84: half the total weight of the 21 item slots */
+/* party_carried_weight: Half the sum of the weights of the 21 item slots of member i (containers included). */
 #include "world.h"
   
 #define MON(s,o) (((char *)g_item_types)[(s) * 0x41 + (o)])
@@ -493,8 +444,7 @@ int party_carried_weight(int i)
 }
 
 #undef MON
-/* ---- from build/var/mod/parts/p1fde4.c */
-/* party_max_carry @ 0001fde4: experience table lookup from class index and level */
+/* party_max_carry: Maximum weight member i can carry, from the base strength (+0x32/+0x3e) via the encumbrance table. */
  
 int party_max_carry(int i)
 {
@@ -508,9 +458,7 @@ int party_max_carry(int i)
     return *(unsigned short *)((char *)&g_encumbrance_limit_max0 + (n - 2) * 10);
 }
 
-/* ---- from build/var/mod/parts/p1fe44.c */
- /* module prototype */
-/* party_encumbrance_level @ 0001fe44: experience level band (0..4) of party member i; class 0x12 is split by its sub-value */
+/* party_encumbrance_level: Encumbrance band 0..4 of member i (unencumbered, light, moderate, heavy, severe) from carried weight and strength. */
   extern unsigned short g_encumbrance_limits[][5];
 int party_encumbrance_level(int i)
 {
@@ -530,13 +478,9 @@ int party_encumbrance_level(int i)
     return 4;
 }
 
-/* ---- from build/var/mod/parts/p1fed0.c */
- /* module prototype */
- /* module prototype */
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred)
-/* inventory_draw_ac_badge @ 0001fed0 */
+/* inventory_draw_ac_badge: Draw the AC badge of member a with the encumbrance icon frame and the armour class number. */
  extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
- /* int as in the module's other files (was char *): one declaration for the module */
 void inventory_draw_ac_badge(int a)
 {
     gfx_draw_res(party_encumbrance_level(a), 0x10, g_panel_y + 0x44, 0x11, 2);
@@ -545,16 +489,9 @@ void inventory_draw_ac_badge(int a)
 }
 
 #undef text_draw_centred
-/* ---- from build/var/mod/parts/p1ff3c.c */
- /* module prototype */
 #define M000718e0_iO ((char *)&g_party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap)
-/* Round 53 (module 0x1eee0 plain, 6 compiles + trace): the difference is the r * 0x100 temp t24 taking r's dying ECX (original EDX): t24 and r tie at savings 4; tw.py t24<t8 accepts only an insert of a 0/1-savings node at pre-sort 4/9/21/26 or one of 0/1/4 at 31 (cross-block). y before hp (19), r * 0x100 + base (5), hp in one statement (15), mx before hp (5), hp/mx/bar/y declared in the if block (5). Most likely untested cause: one more cross-block value of one use (a 0-savings node: under -oa a memory node, which is why the function matches without -ol / with other node sets). */
-/* Round 18 (module 0x1eee0, 5 lines): r * 0x100 is formed in a copy in the original (allocation order of r and its product); r declared last, r or r and pic in an inner block, the call nested in the argument list: no change. Round 27: in module 0x1eee0 it MATCHES under -oa (real 10.0a); under plain -ox (module best set, 36/56 vs 32/56) 181 lines (shift; 1 region). Instrument gate IDENTICAL (plain, truncated module): r = t9 (ECX), r*0x100 = t25 ties with r at savings 4 and follows r into ECX by the move bonus; whatif t25 before r: move r's node or insert a zero-savings node at 4/9/21/26/31 (what the -oa global nodes do); all 720 declaration orders of the six locals: one code. So the function decides for -oa unless a source gives plain -ox one cross-block node more; most likely untested cause: a kept value crossing the pic branch (none found that keeps the code). 0 real, 721 instrument. */
-/* inventory_draw_portrait_box @ 0001ff3c: draw party member i's portrait box: frame, name, portrait, health bar and status icons */
-/* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only under -oa. Without it the palette offset r * 0x100 is
-   formed in r's own register (shl ecx,8) instead of a copy (mov edx,ecx; shl edx,8), and the record offset then
-   takes other registers (181 lines). Q2: in the original r stays live (ecx) past that use. Not attempted further. */
+/* inventory_draw_portrait_box: Draw the portrait box of member i: frame, name, portrait (sex, face, possessed variant), health bar, AC badge, effect and ailment icons. */
 extern void text_draw_centred(int, int, int, char *, int);
 
 extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
@@ -562,6 +499,7 @@ extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
 #define CU(i, o) (*(unsigned short *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
 #define CI(i, o) (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
+/* inventory_draw_portrait_box: Draw the portrait box of member i: frame, name, portrait (sex, face, possessed variant), health bar, AC badge, effect and ailment icons. */
 void inventory_draw_portrait_box(int i)
 {
     int r, pic, hp, mx, bar, y;
@@ -593,10 +531,9 @@ void inventory_draw_portrait_box(int i)
 #undef CS
 #undef CU
 #undef CI
-/* ---- from build/var/mod/parts/p200c8.c */
-
 
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
+/* inventory_show_item_cursor: Set the mouse cursor to item sprite spr (flag c) on the current page and flip the page; an item 0xa7..0xc9 raises story event 0x3a. */
 void inventory_show_item_cursor(unsigned spr, unsigned c)
 {
     if (spr >= 0xa7 && spr <= 0xc9) g_pending_story_event = 0x3a;
@@ -604,10 +541,8 @@ void inventory_show_item_cursor(unsigned spr, unsigned c)
     g_draw_page ^= 1;
 }
 
-/* ---- from build/var/mod/parts/p20108.c */
-/* (inventory_show_item_cursor_rect: defined in this module) */
-/* round 61 blind rewrite. The copy of inventory_show_item_cursor_rect ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
+/* inventory_show_item_cursor_rect: Like inventory_show_item_cursor but refreshes only the rectangle (x,y,w,h). */
 void inventory_show_item_cursor_rect(unsigned spr, unsigned c, int x, int y, int w, int h)
 {
     if (spr >= 0xa7 && spr <= 0xc9) g_pending_story_event = 0x3a;
@@ -615,10 +550,7 @@ void inventory_show_item_cursor_rect(unsigned spr, unsigned c, int x, int y, int
     g_draw_page ^= 1;
 }
 
-/* ---- from build/var/mod/parts/p20158.c */
- /* module prototype */
-/* inventory_draw_character_sheet @ 00020158: draw the character sheet of party member who: classes, levels, alignment, race and sex, the six ability scores (current and base), armour class, hit points and experience per class */
-/* MATCH round 65 lane AP (real 10.0a, -3s -ox -oe -ot -w0, module 0x1eee0 plain). From the round-42 draft: first ability loop rewritten with t / q / o (copies) - the old pair t149 410 / t316 404 was a savings gap; o and q as copies of one product tie at 404; declaration order searched (40 random, 2 MATCH). */
+/* inventory_draw_character_sheet: Draw the character sheet of member who: classes, levels, alignment, race, sex, six scores (current and base), AC, hp and per-class XP. */
 #include <stdio.h>
 #include <string.h>
 #define M000718e0_iO ((unsigned char *)&g_party)
@@ -633,6 +565,7 @@ struct PCREC { char b[MEMBER_SIZE]; };
 #define CC(w, o) (*(signed char *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
 #define CW(w, o) (*(short *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
 #define CI(w, o) (*(int *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
+/* inventory_draw_character_sheet: Draw the character sheet of member who: classes, levels, alignment, race, sex, six scores (current and base), AC, hp and per-class XP. */
 void inventory_draw_character_sheet(int who)
 {
     unsigned o; int n; int y; int k; unsigned t; int x; unsigned q; int pct; /* STANDIN: declaration order (searched) decides the 404-savings tie order: q before o in the first ability loop, the +4 before the +1 induction in the class loop */
@@ -732,8 +665,6 @@ void inventory_draw_character_sheet(int who)
 #undef CC
 #undef CW
 #undef CI
-/* ---- from build/var/mod/parts/p20a70.c */
- /* module prototype */
 /* inventory_draw_open_container: draw character c's open container window, part st (1, 2: the frame; 3: the slots with their items) */
 #include "world.h"
 #include "records.h"
@@ -741,7 +672,7 @@ void inventory_draw_character_sheet(int who)
 
 extern struct open_container g_open_container[];
 
-
+/* inventory_draw_open_container: Draw the open container window of member c: lid frame (st 1,2) or the slots with their items (st 3). */
 void inventory_draw_open_container(int c, int st)
 {
     int kind, type, k;
@@ -769,18 +700,6 @@ void inventory_draw_open_container(int c, int st)
 }
 
 #undef g_container_types
-/* ---- from build/var/mod/parts/p20bbc.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* MATCH (round 70 lane BR, module set -3s -ox -oe -oa -ot -w0, real 10.0a): 1005/1005 standalone and in the merged module 0x1eee0. The two -oa memory nodes the plain list lacks are gone: the item-table pointer g_item_types read through the level record (ITEMP, as in m307e8.c) and g_panel_y read through its neighbour g_desc_bar_save's address; with g_res_base_item_icons as an array (lane BQ) the -oa list equals the plain list and the original registers follow (the +2 bytes were the register-choice mov/add). Before: lane BQ 1007/1005, 19 masked lines. */
-/* MATCH round 65 lane AV (plain -3s -ox -oe -ot -w0, real 10.0a): 1005/1005. From lane AP's 7-line draft (r65ap/best/f20bbc.c).
-   The remaining pass-1 ties (class-10 record offsets before the 0x5e m*4 temp and x, the first-block sum, the 0x5c else-arm
-   load/copy pair, the 0x5e tail side*0x12 product in esi) were moved by code-neutral node edits, found with a combination
-   sweep (build/var/r65av/gen.py specs side1,fd1,L64,L5c,X5e,N6,L58,C5e): side in one statement again; first-block sum in
-   named locals a / b; block-local ids in the 0x64, 0x58 and 0x5c-else blocks; the 0x5e else-arm sprite through s6; the 0x5e
-   x argument through x5; the 0x5e compare value named c. */
 #include "world.h"
 #define g_open_container ((signed char *)g_open_container)
 #define M000718e0_iO ((char *)&g_party)
@@ -791,15 +710,14 @@ extern void gfx_mirror_sprite(int, unsigned char *);
 extern int g_res_base_item_icons[];
 
 struct YV { int v; };
-#define g_panel_y (((struct YV *)((char *)&g_desc_bar_save + 4))->v) /* STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node */ /* STANDIN: g_res_base_item_icons declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (recipe 244) */
-
-
+#define g_panel_y (((struct YV *)((char *)&g_desc_bar_save + 4))->v) /* STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node */ /* STANDIN: g_res_base_item_icons declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none */
 
 #define RB(o) ((unsigned char)M000718e0_iO[(o) + m * MEMBER_SIZE])
 #define RS(o) (*(short *)(M000718e0_iO + (o) + m * MEMBER_SIZE))
 struct IP { unsigned char *p; };
 #define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
 #define SPR(i) (*(short *)((ITEMP) + (i) * 0x41 + 0x2d))
+/* inventory_draw_paper_doll: Draw the paper doll of member m: body, then the items in each equipment slot (hands, armour, rings, key, open container). */
 void inventory_draw_paper_doll(int m)
 {
     int side, it, spr, x;
@@ -857,7 +775,7 @@ void inventory_draw_paper_doll(int m)
             if (item_is_key(RS(0x5e))) {
                 spr = SPR(6) + g_res_base_item_icons[0];
                 it = 6;
-                spr++; /* STANDIN (round 44): add, load 6, then inc - the original order of the then-arm */
+                spr++; /* STANDIN: add, load 6, then inc - the original order of the then-arm */
             } else {
                 int s6; it = RS(0x5e);
                 s6 = SPR(it) + g_res_base_item_icons[0]; spr = s6; /* STANDIN: sprite through a block-local */
@@ -878,17 +796,12 @@ void inventory_draw_paper_doll(int m)
 #undef RS
 #undef ITEMP
 #undef SPR
-/* ---- from build/var/mod/parts/p20fac.c */
- /* module prototype */
 #define g_open_container ((unsigned char *)g_open_container)
 #undef g_open_container0_st
 #define g_open_container0_st ((unsigned char *)g_open_container0_st_signed)
-/* (inventory_show_item_cursor_rect: defined in this module) */
-/* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own inventory_show_item_cursor_rect, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of inventory_show_item_cursor_rect ahead of the function is the module's own definition (src/CODE2/f20108.c): it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-/* Round 37 (real 10.0a, module m1eee0 plain): the static show is inventory_show_item_cursor_rect expanded; in the merged module `inventory_show_item_cursor_rect(g_held_item, g_held_item_flag, 0xc4, k * 0x50, 100, 0x50);` (the following ^= 1 is the callee's) leaves every matched function unchanged and moves inventory_draw_paper_doll from 1076 to 1004/1005 bytes (show's copy sat in its extent); this function stays 336/264 (structural). */
-/* inventory_open_container_anim @ 00020fac: start portrait animation of slot k (face a, b, c): preload frames, then play four frames */
+/* inventory_open_container_anim: Start the open-container window of slot k (kind a, type b, item c): preload four frames and play them. */
 extern void *res_get(int, int); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page, g_pending_story_event;
 void inventory_open_container_anim(int k, int a, int b, int c)
@@ -909,13 +822,9 @@ void inventory_open_container_anim(int k, int a, int b, int c)
 #undef g_open_container
 #undef g_open_container0_st
 #define g_open_container0_st g_open_container0_st_signed
-/* ---- from build/var/mod/parts/p210b4.c */
- /* module prototype */
-/* (inventory_show_item_cursor_rect: defined in this module) */
-/* Round 71 lane FC: MATCH under the module set -3s -ox -oe -oa -ot -w0 (standalone and in the scratch merge). The call goes to the module's own inventory_show_item_cursor_rect, expanded in line (the copy below is the module's definition, src/CODE2/f20108.c; it goes away when module 0x1eee0 becomes one module file). The code was right since round 69; left was the savings-122 tie of the expansion's parameter temps (x must be allocated before w, w before y: EDX / ECX / EDI) and, once that is right, the frame order of the three temps without a register (c, spr, h). Both follow from the order in which the FIRST RoughSortTemps leaves the six parameter temps (all rough savings 40): pass 1 takes its cross-block nodes in the reverse of that order, the slot sort takes its input from it. Three dead helper locals (a, b, c below) are entries of that first sort only: their stores survive InsDead (the helper is read by a later store), are counted by RoughSortTemps, and are deleted by AxeDeadCode before pass 1, so they add no node, no slot and no code. Found with a model of both sorts and of the slot sort (build/var/r71fc/m3.py, slot.py; each reproduces the real lists), then compiled once. In that model nothing smaller works: 0-2 such entries with 0-6 -oa memory nodes, memory-node counts 0-29 alone, dead stores to k / base / idx / i alone, entry-block spellings and declaration orders give no order with both the registers and the slots right (14 memory nodes give the registers but the slots c / h / spr rotated - compiled, p14a.c). */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
-/* inventory_close_container_anim @ 000210b4: turn the portrait of party member i through its four frames */
+/* inventory_close_container_anim: Play the open-container frames backwards (3..0) for member i and mark the slot closed (-1). */
 
 extern int g_draw_page, g_pending_story_event; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "records.h"
@@ -923,6 +832,7 @@ extern int g_draw_page, g_pending_story_event; extern short g_held_item; extern 
 #undef g_open_container0_st
 #define g_open_container0_st ((unsigned char *)g_open_container0_st_signed)
 extern struct cursor_state g_cursor;
+/* inventory_close_container_anim: Play the open-container frames backwards (3..0) for member i and mark the slot closed (-1). */
 void inventory_close_container_anim(int i)
 {
     int a; /* STANDIN: dead helper declared ahead of k - a first-rough-sort entry (savings 23) between t7 and k */
@@ -946,20 +856,9 @@ void inventory_close_container_anim(int i)
 #undef g_open_container
 #undef g_open_container0_st
 #define g_open_container0_st g_open_container0_st_signed
-/* ---- from build/var/mod/parts/p2118c.c */
- /* module prototype */
- /* module prototype */
-/* Round 69 lane BQ: matches under the module set -3s -ox -oe -oa -ot -w0 (and plain -ot) with p initialised ahead of the loop. */
-/* inventory_draw_pack_grid @ 0002118c: draw the inventory panel of party member i: the 12 carried items in a 4 x 3 grid */
-/* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only without -ot (file flags -ox -oe). Under -ot the je over the
-   loop body to the increment is a near jump (6 bytes, 224/220); every other byte is equal. The loop has a known
-   count of 12, and with -ot the code generator aligns labels of such loops (cg DepthAlign), so the jump is sized
-   for the worst case. Q1-Q4 do not apply (no register differs). Tried: without the volatile reread (the read is
-   then CSE'd: 217/220), the reread through the record address instead of p (worse). Blocked; the volatile is a
-   workaround (recipe 2) and the cause of the reread is open. */
+/* inventory_draw_pack_grid: Draw the pack panel of member i: the first 12 slots as a 4x3 grid of item icons (spell book icon 0xa6 special). */
 #include "world.h"
 #define M000718e0_iO ((char *)&g_party)
-
 
 void inventory_draw_pack_grid(int i)
 {
@@ -978,11 +877,7 @@ void inventory_draw_pack_grid(int i)
 }
 
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p21268.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* inventory_redraw_member @ 00021268: redraw a party member's portrait area */
+/* inventory_redraw_member: Redraw the whole panel of member i: portrait box plus either the character sheet or the pack grid (by g_member_sheet_mode); highlight if selected. */
 #include "chars.h"
 extern void gfx_draw_resource_picture(int, int, int, int); extern void gfx_draw_frame(int, int, int, int, unsigned char);
 extern int g_member_sheet_mode[];
@@ -997,26 +892,12 @@ void inventory_redraw_member(int i)
     if (i == g_panel_selected) gfx_draw_frame(0, i * 80, 0x190, 0x50, 0x1a);
 }
 
-/* ---- from build/var/mod/parts/p212ec.c */
- /* module prototype */
- /* module prototype */
-/* (inventory_show_item_cursor: defined in this module) */
-/* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own inventory_show_item_cursor, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of inventory_show_item_cursor ahead of the function is the module's own definition (src/CODE2/f200c8.c): it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
 
-/* Round 53 (module 0x1eee0 plain, 6 compiles + trace): with the static H replaced by inventory_show_item_cursor (expanded): 8 lines, the spr / c parameter temps of the expansion exchanged (t10 / t12 at 46): tw.py accepts removing the loop's constant 4, k, t6, t11 or several 46-temps, or inserting at 5-10. k in a block / do-while loop (8), the mem_alloc result in a local p before or after the store (8 / 10), assignment inside the argument (14). */
-/* Round 37 (real 10.0a, module m1eee0 plain): in the merged module the static H is a device: with H removed and the call written as inventory_show_item_cursor(g_held_item, g_held_item_flag) (expanded, recipe 26) inventory_redraw_member matches in the module as well (37 -> 38/56: H's out-of-line copy had shifted it); inventory_enter itself stays at 27 lines (class C: spr's load must take EBX, which k held in the loop; forcing the 46-group, 400 orders: 27). This file keeps H because alone it cannot see inventory_show_item_cursor's body (the module file would). */
-/* inventory_enter @ 000212ec: redraw the four party portraits, rebuild the side panel and show the page */
-/* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): H plus the following `g_draw_page ^= 1` is inventory_show_item_cursor(g_held_item,
-   g_held_item_flag) expanded (recipe 26; inventory_show_item_cursor and inventory_show_item_cursor_rect are never called in the original, only expanded).
-   The static copy H is emitted in the module and shifts its neighbours. With the call to the module's inventory_show_item_cursor
-   and its second parameter `unsigned c` (it still matches alone; with `unsigned char c` the byte is loaded with
-   mov bl) only the registers of spr/c are swapped (original spr ebx, c eax): Q1 no clobber; Q2 equal; Q3 order of
-   the two parameter temporaries of the expansion; Q4 -. Without -oa; with -oa the H form matches. Tried 3
-   (real call, unsigned c, int c). Not changed: needs inventory_show_item_cursor visible, which the file cannot hold alone. */
+/* inventory_enter: Open the inventory screen: redraw the four member panels, allocate the description-bar backup buffer, show the held item description. */
 extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
 extern void *mem_alloc(int);
-extern int g_draw_page, g_panel_y, g_pending_story_event; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none (recipe 244) */
+extern int g_draw_page, g_panel_y, g_pending_story_event; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)
 {
     int k;
@@ -1033,13 +914,9 @@ void inventory_enter(void)
     g_ui_screen[0] = 1; /* STANDIN: element 0 of the array view */
 }
 
-/* ---- from build/var/mod/parts/p213ac.c */
- /* module prototype */
-/* (container_set_slot_identified, container_accepts_kind: defined in this module) */
-/* LAYOUT-ONLY copies of the module's container_set_slot_identified (src/CODE2/f1f290.c, expanded in line) and container_accepts_kind (src/CODE2/f213ac.c: the original's jump table of container_put_item follows it directly) */
-
 #define FLAGS(i) (*((unsigned char *)&g_container_type0_idflags + (i) * 10))
 
+/* container_accepts_kind: Rule table: whether a container of kind a may hold a container of kind b (a 0: b 3 or 5; a 1: not 1,2,6; a 2: not 2). */
 int container_accepts_kind(unsigned a, int b)
 {
     int r = 0;
@@ -1051,18 +928,13 @@ int container_accepts_kind(unsigned a, int b)
     return r;
 }
 
-
-
 /* container_put_item: put item n into slot k of the container held in character c's inventory slot s */
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types)
 #define M000718e0_iO ((struct party_member *)&g_party)
 
-
-
-
-
+/* container_put_item: Put item n (flag f) into the first free slot of the container held in slot s of member c; 0 when class, kind, weight or capacity forbid it. */
 int container_put_item(int c, int s, int n, int f)
 {
     int t, k, w;
@@ -1102,11 +974,9 @@ int container_put_item(int c, int s, int n, int f)
 #undef g_container_types
 #undef M000718e0_iO
 #undef FLAGS
-/* ---- from build/var/mod/parts/p21630.c */
- /* module prototype */
  
 
-/* member_scribe_scroll @ 00021630: character c reads the mage scroll item n: learn the spell into its empty cell, or say why not; 1 when learnt */
+/* member_scribe_scroll: Mage member c reads scroll n: scribe the spell into the empty book cell, refusing when the intelligence limit or a duplicate stops it; 1 when learned. */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
@@ -1117,7 +987,7 @@ extern unsigned pf_ticks(void);
 extern char g_text_buf[];
 extern unsigned char g_mage_max_spells_by_int[];
 
-
+/* member_scribe_scroll: Mage member c reads scroll n: scribe the spell into the empty book cell, refusing when the intelligence limit or a duplicate stops it; 1 when learned. */
 int member_scribe_scroll(int c, int n)
 {
     int range[6][2] = { { 173, 167 }, { 179, 174 }, { 189, 180 }, { 193, 190 }, { 195, 194 }, { 201, 196 } };
@@ -1155,16 +1025,6 @@ int member_scribe_scroll(int c, int n)
 }
 
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p217a0.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-
 
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pending_story_event, g_draw_page;
 
@@ -1175,10 +1035,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
 
 extern struct cursor_state g_cursor;
 
-
-
-
-
+/* inventory_swap_hand_slot: Exchange the item in the hand with slot s of member i (or put it into a held container when mode); handles scroll learning, key item 0x35 pieces, ring effects. */
 void inventory_swap_hand_slot(int i, int s, int mode)
 {
     unsigned it, h;
@@ -1230,20 +1087,14 @@ void inventory_swap_hand_slot(int i, int s, int mode)
 }
 
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p21ad8.c */
- /* module prototype */
- /* module prototype */
-/* (inventory_show_item_cursor, inventory_show_item_cursor_rect: defined in this module) */
-/* round 62 second blind rewrite; the copies of inventory_show_item_cursor / inventory_show_item_cursor_rect are the module definitions, expanded in line here */
-/* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f200c8.c, f20108.c) */
 extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_pending_story_event;
-
 
 #include "records.h"
 
 extern int g_member_sheet_mode[];
 extern struct cursor_state g_cursor;
+/* inventory_toggle_sheet: Toggle member i (all members when mode bit 2) between pack grid and character sheet. */
 void inventory_toggle_sheet(int i, int mode)
 {
     int k, v;
@@ -1265,12 +1116,6 @@ void inventory_toggle_sheet(int i, int mode)
     else inventory_show_item_cursor_rect(g_cursor.held_item, g_cursor.held_identified, 0, g_panel_y, 400, 0x50);
 }
 
-/* ---- from build/var/mod/parts/p21c20.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-
-
 /* inventory_click_container: click at (x, y) in character i's open container window: exchange the item in hand with the slot */
 #include "world.h"
 #include "records.h"
@@ -1280,12 +1125,10 @@ extern struct open_container g_open_container[];
 extern struct cursor_state g_cursor;
 extern int g_member_sheet_mode[];
 
-
-/* layout-only copy of src/CODE2/f21c20.c: the original's jump table of inventory_click_container follows it directly */
+/* inventory_mode_is_click: Returns (mode & 2) == 0; layout copy kept in the source, never called. */
 int inventory_mode_is_click(int mode) { return (mode & 2) == 0; }
 
-
-
+/* inventory_click_container: Click at (x,y) in member i open container window: exchange the item in hand with that slot after kind, weight and capacity checks. */
 int inventory_click_container(int i, int x, int y, int mode)
 {
     int h, of, row, s, t, w, hf, o;
@@ -1345,9 +1188,7 @@ int inventory_click_container(int i, int x, int y, int mode)
 }
 
 #undef g_container_types
-/* ---- from build/var/mod/parts/p21fb0.c */
- /* module prototype */
-/* inventory_click_pack_grid @ 00021fb0: click on the spell grid of member a at (b, c): select the cell (early return 0, the index accumulated as idx = row * 4; idx += col) */
+/* inventory_click_pack_grid: Click on the 4x3 pack grid of member a at (b,c): compute the slot and swap with the hand. */
  extern int g_member_sheet_mode[];
 int inventory_click_pack_grid(int a, int b, int c, int d)
 {
@@ -1359,13 +1200,13 @@ int inventory_click_pack_grid(int a, int b, int c, int d)
     return 1;
 }
 
-/* ---- from build/var/mod/parts/p2202c.c */
-/* member_add_strength @ 0002202c: add n levels/charges, capped at 20 */
+/* member_add_strength: Add n to the strength of member i (capped at 20) and return the change; with item 0x54 worn the change goes to the saved real value. */
 #include "chars.h"
   
 #define CH68(i)  (g_party[i].inv[20])
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * MEMBER_SIZE))
 #define CH1B6(i) (g_party[i].item_strength_saved[0])
+/* member_add_strength: Add n to the strength of member i (capped at 20) and return the change; with item 0x54 worn the change goes to the saved real value. */
 int member_add_strength(int i, int n)
 {
     if (CH68(i) == 0x54) {
@@ -1381,8 +1222,7 @@ int member_add_strength(int i, int n)
 #undef CH68
 #undef CH33
 #undef CH1B6
-/* ---- from build/var/mod/parts/p22098.c */
-/* member_base_strength @ 00022098 */
+/* member_base_strength: Real strength of member i: the saved value when item 0x54 (strength item) overrides it, else the current score. */
   
 int member_base_strength(int i)
 {
@@ -1391,13 +1231,13 @@ int member_base_strength(int i)
     return *((unsigned char *)&g_member0_abilities + i * MEMBER_SIZE);
 }
 
-/* ---- from build/var/mod/parts/p220bc.c */
-/* party_slot14_item_effects @ 000220bc: class change bookkeeping */
+/* party_slot14_item_effects: Apply stat effects when the item in slot 0x14 changes from old to new: item 0x54 sets strength 20 (old value saved), item 0x53 gives +1 dexterity. */
 #include "chars.h"
  
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * MEMBER_SIZE))
 #define CH35(i)  (g_party[i].ability[ABIL_DEX][AB_CUR])
 #define CH1B6(i) (g_party[i].item_strength_saved[0])
+/* party_slot14_item_effects: Apply stat effects when the item in slot 0x14 changes from old to new: item 0x54 sets strength 20 (old value saved), item 0x53 gives +1 dexterity. */
 void party_slot14_item_effects(int i, int old, int new)
 {
     int t;
@@ -1410,23 +1250,14 @@ void party_slot14_item_effects(int i, int old, int new)
 #undef CH33
 #undef CH35
 #undef CH1B6
-/* ---- from build/var/mod/parts/p22128.c */
+/* item_is_thief_armour: 1 for the armour a thief may wear: elven chain 0x10/0x5f plus items 0xc, 0xec, 0xee. */
 int item_is_thief_armour(int k)
 {
     if (item_is_elven_chain(k) || k == 0xc || k == 0xec || k == 0xee) return 1;
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p22180.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* inventory_click_doll @ 00022180: drop the item in hand on character c's paper doll at (x, y), or pick the item under (x, y) when the hand is empty; 1 when a slot was used */
-/* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only under -oa (490 lines without, from the first item-table
-   access on). Not attempted this round. */
+/* inventory_click_doll: Click at (x,y) on the paper doll of member c: put the item in hand into its matching equipment slot, or pick up the item under the cursor; 1 when a slot was used. */
 #include "world.h"
 #define M000718f5_h2 ((signed char *)&g_member0_class0)
 #define M00071920_bM ((short *)&g_member0_inv)
@@ -1439,7 +1270,7 @@ extern struct HS *g_doll_hotspots; extern int g_member_sheet_mode[]; extern shor
 #define g_member0_class1 (*(signed char (*)[])((char *)&g_party + 22)) /* STANDIN: view, g_party + 0x16 */
  
 
-
+/* inventory_click_doll: Click at (x,y) on the paper doll of member c: put the item in hand into its matching equipment slot, or pick up the item under the cursor; 1 when a slot was used. */
 int inventory_click_doll(int c, int x, int y, int mask)
 {
     int s, it, k, v;
@@ -1490,9 +1321,6 @@ int inventory_click_doll(int c, int x, int y, int mask)
 #undef M000718f5_h2
 #undef M00071920_bM
 #pragma pack()
-/* ---- from build/var/mod/parts/p22470.c */
- /* module prototype */
-/* Round 69 lane BQ: converted to the module set -3s -ox -oe -oa -ot -w0 (two copies out and back below). Before: MATCH (round 65 lane AW) party_swap_members, module 0x1eee0 plain -3s -ox -oe -ot -w0, 691/691 (realcc). From the b1 draft (c/e byte tie): t = a * 0x50 copied through t2 (+1 in-block node, t web savings 94 -> 88), the first a * 0x50 argument as (a + a * 4) << 4 (same lea/add/shl, other multiply temps), and the declaration order pb, tmp, b, k, c, pa, u, e, t (t2 last; searched with the r64ak model). */
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container)
 #define M000718e0_iO ((unsigned char *)&g_party)
@@ -1509,6 +1337,7 @@ extern unsigned char g_missiles[];
 extern unsigned char g_floor_items[];
 #define g_floor_item0_state ((struct OB *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
 
+/* party_swap_members: Click on the left strip of member a: wait for the next click and swap the two member records with the one under it (panel state, open containers, item owners). */
 void party_swap_members(int a)
 {
     unsigned char *pb; /* STANDIN: declaration order pb, tmp, b, k, c, pa, u, e, t (pass-1 tie order) */
@@ -1576,18 +1405,8 @@ void party_swap_members(int a)
 
 #undef g_open_container
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p22724.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* (inventory_show_item_cursor_rect: defined in this module) */
-/* round 62 second blind rewrite; the inventory_show_item_cursor_rect copy is the module definition (src/CODE2/f20108.c), expanded in line here as in f22c20.c */
 /* inventory_show_effects: show party member i's condition list (copy of the module's inventory_show_item_cursor_rect ahead, expanded in line) */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
-
 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
@@ -1600,6 +1419,7 @@ extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
  extern struct cursor_state g_cursor;
+/* inventory_show_effects: Show the list of active effects of member i (one line per set bit of f132 with strings 0x24c+k) until a click. */
 void inventory_show_effects(int i)
 {
     int k, m, y, n;
@@ -1633,17 +1453,7 @@ void inventory_show_effects(int i)
 }
 
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p22988.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* (inventory_show_item_cursor_rect: defined in this module) */
-/* round 61 blind rewrite. The copy of inventory_show_item_cursor_rect ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
-
 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
@@ -1654,6 +1464,7 @@ extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_act
 #include "records.h"
 extern struct cursor_state g_cursor; /* struct cursor_state from records.h as in the module's other files */
 extern char g_text_buf[];
+/* inventory_show_load: Show the load screen of member i: "Max:" weight, "Current:" weight and the encumbrance band name until a click. */
 void inventory_show_load(int i)
 {
     int wt, band, xp;
@@ -1685,15 +1496,7 @@ void inventory_show_load(int i)
     ui_click_flush();
 }
 
-/* ---- from build/var/mod/parts/p22c20.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
-
 
 extern void res_string_get(char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
@@ -1706,6 +1509,7 @@ extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
  extern struct cursor_state g_cursor;
+/* inventory_show_ailments: Show the ailments of member i (POSSESSED, HELD, DISEASED, POISONED, PARALYZED) until a click. */
 void inventory_show_ailments(int i)
 {
     int k, m, y;
@@ -1738,31 +1542,17 @@ void inventory_show_ailments(int i)
 }
 
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p22e70.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define g_open_container ((signed char *)g_open_container)
 #define M000718e0_iO ((char *)&g_party)
-/* inventory_panel_click @ 00022e70: click (x, y) on the party side panel: find the member and the region, run its handler; mode bit 2: free the panel and redraw afterwards */
-/* In module 0x1eee0, 2026-11-10: matches alone, not in context: the module defines party_race_is_medium (16 nodes) and
-   -oe expands it here; the original calls it (also from inventory_draw_paper_doll). Every spelling of party_race_is_medium that matches
-   alone has at most 20 nodes (casts 18, CHAR_REC 19, CHAR_REC + (int) 20; tools/nodecount.py); a switch gives
-   other code. Open: the original's party_race_is_medium had more nodes, or lies in another module. Blocked (6 tries). */
-
 
 extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
 /* struct HS: defined above */ extern struct HS *g_doll_hotspots; /* the hot-spot table pointer typed as in inventory_click_doll (was char *): one declaration for the module */  extern void *g_desc_bar_save;
+/* P: local helper of inventory_panel_click: true when bit 1 of the click mode is clear. */
 static int P(int mode)
 {
     return (mode & 2) == 0;
 }
+/* inventory_panel_click: Dispatch a click (x,y) on the party side panel: choose the member by y/0x50, then the region (container, swap strip, sheet toggle, pack grid, doll, load, ailments, effects). */
 void inventory_panel_click(int x, int y, int mode)
 {
     int i;
@@ -1809,9 +1599,7 @@ done:
 
 #undef g_open_container
 #undef M000718e0_iO
-/* ---- from build/var/mod/parts/p230a0.c */
- /* module prototype */
-/* debug_pick_item @ 000230a0: drag the scroll bar with the mouse until a click; a left click jumps there */
+/* debug_pick_item: Debug item picker: the mouse y selects an item id, its description is shown, a left click puts it into the hand. */
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
 void debug_pick_item(void)
@@ -1831,10 +1619,7 @@ void debug_pick_item(void)
     if (r & 1) cursor_set_held_item(v, 0);
 }
 
-/* ---- from build/var/mod/parts/p23118.c */
- /* module prototype */
- /* module prototype */
-/* inventory_loop @ 00023118: main loop of the inventory/paperdoll screen (tail-calls clock_state_pop) */
+/* inventory_loop: Main loop of the inventory screen: runs until the screen mode changes; key 0x44 drops the held item, clears expired description messages. */
 extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int g_party_x, g_party_y;
 void inventory_loop(void)
@@ -1858,7 +1643,7 @@ void inventory_loop(void)
     clock_state_pop();
 }
 
-/* ---- module data _DATA 00056d98-00057f74 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */
+/* Initialised data of the module. */
 char *g_charges_label = "; CHARGES: ";
 char *g_scribe_not_understood = "you do not understand this spell to scribe it.";
 char *g_spell_scribed = " SPELL SCRIBED.";
@@ -2057,4 +1842,3 @@ unsigned short g_encumbrance_limits[22][5] = {
 void *g_desc_bar_save = 0;
 int g_panel_y = 0;
 int g_panel_selected = -1;
-/* ---- end of module data _DATA */
