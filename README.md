@@ -117,7 +117,7 @@ loader.
 |------|-------|------------------------------------------|
 | `link/CODE1/order.txt`, `link/CODE2/order.txt` | 3554, 4445 | The objects in link order with their compiler / assembler options and, for library modules, the library. The order is the order of the code in the image; the original was linked from object files and libraries whose division is not recoverable, so the order is listed instead of being the result of a library search. Module options are what each original module was compiled with (found by matching). |
 | `link/CODE1/options.lnk`, `link/CODE2/options.lnk` | 206, 206 | The WLINK directives: output format, `nodefaultlibs`, module name `code`, stack size (4096 / 8192). |
-| `link/CODE1/alignfix.csv`, `link/CODE2/alignfix.csv` | 853, 3057 | 44 and 160 bytes (address, value) in the string constants of 5 and 19 modules. WCC386 aligns the next string literal by advancing its output position without writing, so these bytes are whatever the compiler's heap held before - in the originals, fragments of the game's own header and source text, which no longer exists. |
+| `link/CODE1/alignfix.csv`, `link/CODE2/alignfix.csv` | 1242, 10459 | 53 and 453 bytes (address, value) in the constants of 5 and 20 C modules: every alignment byte behind a string literal (51, 434) and every data byte of a C module that no object record covers (2, 19). WCC386 aligns the next string literal by advancing its output position, so the bytes in between are whatever its buffer held - in the originals, fragments of the game's own header and source text, which no longer exists. Which of them a build from today's sources happens to reproduce depends on the compiler's memory, so all of them are pinned; `tools/alignpin.py generate` derives the list from a verified build, `check` compares. |
 | stub size 0x1EB8 (`tools/build.py`) | - | see "The loader". |
 | `expected.sha1` | 147 | the three SHA-1 values the build checks. |
 | `build.cfg` | - | locations of the external tools. |
@@ -203,6 +203,53 @@ Constructs that exist only because they reproduce the original bytes, not becaus
     docs/FILES.md            the evidence for one object file per module
     docs/TYPES.md            the typed data objects and the evidence for each type
     expected.sha1, build.cfg, Makefile
+
+<!-- ==== build side of the refactoring (docs/REFACTOR.md 6.1, tasks 0.1-0.5, 0.12) ==== -->
+## Names, fragments and the byte gates
+
+The sources are being turned into maintainable code (`docs/REFACTOR.md`). Three mechanisms let the source tree change
+while the build keeps producing the original bytes:
+
+- **The symbol database** `names/CODE1.csv`, `names/CODE2.csv` (`tools/names.py`): one row per symbol of the sources
+  (703 + 1683: functions, assembler routines and labels, initialised and uninitialised data, views, aliases,
+  file-local names, unused declarations). Columns: `original` (the name the byte-exact build needs), `new` (the
+  name the sources use), `kind`, `module`, `addr`, `type`, `area`, `state`, `confidence`, `proposed` (names
+  proposed by the read-through, appendix B of the plan), `evidence`, `twin` / `twin_status` (the symbol of the other
+  program it corresponds to), `testability`. For now `new` = `original` everywhere. Renaming is: edit `new`, then
+  `tools/names.py apply new` rewrites the tree token-exact (code, `#pragma` strings, comments; never other string
+  literals); `apply original` goes back. `tools/names.py check` (also `make names-check`) proves the database
+  consistent (unique, valid, unreserved new names; twins point at each other) and complete (every generated-shape
+  name in the code is a database name, no renamed original is left); `tools/names.py verify` compares the
+  back-translated code with tag `phase0-base`.
+- **Name translation in the build**: `tools/build.py` translates every database name back to its original when it
+  puts a module together in the work directory, so the compiler sees the original identifiers whatever the sources
+  call them - in particular the fitted `B<address>_xx` names that decide the layout of `_BSS` (`docs/BSS.md`), and
+  12-character names wherever the 10.0a object writer's record cuts depend on name length. An unknown generated
+  name or a renamed original left in the code stops the build. Headers shared by both programs are translated
+  through both databases.
+- **Exact build from fragments**: `link/exact/<PROG>/<module>.lst` lists, in order, the files whose concatenated text
+  is the module's translation unit (paths relative to the repository root, `#` comments). The texts are joined as
+  they are - no `#include`, no `#line` - so a module cut into pieces anywhere in the tree gives the compiler
+  exactly the module's text. Today every list names the one file `src/<PROG>/<module>.c` / `.asm`.
+
+Gates (`docs/REFACTOR.md` 5.2-5.4):
+
+    make                 gate a: both SHA-1 values
+    make names-check     the symbol database and the back-translation (above)
+    make reference       keep the current verified build in build/reference
+    make check-b         gate b: the current build against build/reference (REF=dir, ALLOW=file): every function,
+                         data object and constant equivalent modulo addresses (tools/refactor/lediff.py)
+
+`tools/refactor/lediff.py A B --prog PROG` compares two builds: file (a), loaded image (a'), and per symbol of the
+game's objects (b): code and data bytes with relocations compared by target (symbol+offset in original names; a
+string constant by its content), the unnamed constants as a multiset, the data layout as a separate verdict;
+`--names-a` / `--names-b` read a map's names through a database, `--allow` lists the functions that may differ.
+
+    tools/alignpin.py    the alignment bytes of alignfix.csv, derived from a verified build
+    tools/names.py       the symbol database: check, apply, verify, stats, seed
+    tools/refactor/lediff.py   gates a, a', b
+    names/               the symbol database        link/exact/   the fragment lists of the exact build
+<!-- ==== end of build side ==== -->
 
 ## Ownership
 

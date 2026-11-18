@@ -706,7 +706,7 @@ Experiments, each one a real build with the original compilers in a scratch clon
 | 5 | remove every comment and blank line | all 55 C files (5829 lines removed) | **identical** | includes `m26810.c`, whose `FUN_00026d04` depends on compiler memory (README, Caveats): unaffected in this trial |
 | 6 | rename locals, parameters and members `i j k n fd`, plus #5, plus a 40-line comment at the top of every file | 6238 places, C + headers | **identical** | local names do not reach code, records or layout |
 | 7 | rename module files (`m13810.c` -> `sintab.c`, CODE.1 `m15880.c` -> `kdtree.c`, `order.txt` adjusted) | 2 modules | **identical** | the object and module names appear in the map only. Directory moves are invisible to the compiler: `tools/build.py` copies each source to the work directory |
-| 8 | compile a module from fragments: the module file is a list of `#include "part_n.inc"` | CODE.2 m3c800 (4 parts, `-d2`), m2c0c0 (6 parts, `-oa`); CODE.1 m10010 (5 parts, `-d1+`) | CODE.2 **identical**; CODE.1 **one byte** differs (0x30062, an alignment gap between two string literals), **identical** after adding that byte to `alignfix.csv` | the patch list pins 44 + 160 bytes; other gap bytes matched by coincidence of tool memory. Phase 0 pins all of them |
+| 8 | compile a module from fragments: the module file is a list of `#include "part_n.inc"` | CODE.2 m3c800 (4 parts, `-d2`), m2c0c0 (6 parts, `-oa`); CODE.1 m10010 (5 parts, `-d1+`) | CODE.2 **identical**; CODE.1 **one byte** differs (0x30062, an alignment gap between two string literals), **identical** after adding that byte to `alignfix.csv` | the patch list pinned 44 + 160 bytes; other gap bytes matched by coincidence of tool memory. Phase 0 (0.1) pins all of them: 53 + 453 bytes, 0x30062 among them |
 | 9 | move declarations to the top of the file (header simulation): every `extern` line whose symbols have one declaration text and no macro of the same name | 769 of 1881 distinct lines; compiled: 13 modules (CODE.2 m1c704, m186c4, m33df0, m3c800, m270ac, m106c0, m23f70, m2c0c0, m1eee0; CODE.1 m172d0, m184d0, m10010, m1b060) | **no code change** in any of the 13 (objects equal, or line-number records only) | the order of unambiguous declarations does not matter to the allocator. The obstacle is the other 1112 lines: 411 symbols declared with several types. Two modules (m2af90, CODE.1 m161c0) failed to compile: an early prototype contradicts a later definition that `-w0` tolerated in file order |
 | 10 | split a file into two objects at a function that starts on a 16-byte boundary | CODE.1 m161c0 at `FUN_00016320` | **one byte** differs (0x1631f: the compiler's filler `90` becomes the linker's `00`); functions equivalent (b) | a split is byte-neutral only if the function ahead ends exactly on the paragraph, both parts keep their data order, and no LEDATA record with relocations spans the cut |
 | 11 | split at a function that is not on a 16-byte boundary | CODE.1 m161c0 at `FUN_0001633c` | 9 symbols move by 4 bytes, 359 bytes in 6 pages differ; **functions equivalent (b)** | object files are paragraph-aligned, functions dword-aligned |
@@ -730,12 +730,37 @@ Consequences:
 - **File boundaries and function order** are not free; they need gate b - or the exact build keeps compiling the
   original modules from fragments (experiment 8), which is the basis of phase 2.
 
+**Phase 0, build side (done; tasks 0.1-0.5 of 6.1).** What the implementation showed:
+
+- *Alignment bytes* (0.1). The bytes between a string literal and the next dword-aligned one are not left out of the
+  object records, as assumed above: WCC386 writes them inside its LEDATA records with whatever its output buffer
+  held. `tools/alignpin.py` therefore finds them by content (for every address a relocation points to in an
+  object's segment part: the bytes behind the first NUL in the last four bytes ahead of it, if the item is a string),
+  plus the bytes no record covers (21, all in CONST of C modules; the linker zero-fills those, but a record cut moved
+  by another compile could cover them). It recomputes each object's placement (LINK.LNK order, alignment relative
+  to the segment start - the rule WLINK follows) and checks every other covered byte against the verified image.
+  Result: 53 + 453 bytes in 5 + 20 C modules instead of 44 + 160; 0x30062 of experiment 8 is in the list. Rerun of
+  experiment 8 (m10010, m3c800, m2c0c0 from `#include`d fragments): both SHA-1 OK; m2c0c0 came out with other
+  alignment bytes (objdiff "residue"), which the list patches.
+- *Name translation* (0.2, 0.3). Back-translation is the mechanism, as experiments 2 and 3 said: in a scratch clone
+  680 symbols of every kind (101 + 232 functions, 37 + 17 uninitialised objects, views, labels, an alias whose
+  `#pragma aux` string names the original) got free-length names of 5 to 33 characters (the appendix B proposals
+  among them) through `names.py apply new`; the build translated them back; both SHA-1 OK and every object
+  identical to the reference build. The only text that does not come back is prose in comments: a new name that is
+  also an English word (`ticks`) is left alone in comments, so the work copy's comments may differ, never its
+  code. The check against tag `phase0-base` therefore compares code tokens, not whole texts.
+- *Fragments* (0.5). The build concatenates the fragment texts instead of compiling a file of `#include` lines:
+  the compiler then reads one file whose text is the original module's, `__FILE__` is the module's name and the line
+  numbers are the original ones while the fragments are cut from the module (line numbers only reach the debug
+  records, experiment 5). Trial: m2c0c0 (CODE.2) and m10010 (CODE.1) each cut into three files in three
+  directories, recompiled: both SHA-1 OK, objects identical.
+
 Experiments 15-17 (test executables built from unmodified objects of the exact build) are in section 5.5.
 
 ### 5.3 Gate a': identical loaded image
 
-`tools/refactor/lediff.py` reports it: same object table, same page bytes, same *set* of relocation records per
-page. It certifies a change that only moved LEDATA record cuts (experiment 2): the program in memory after loading
+`tools/refactor/lediff.py` reports it (line `a'`): same object table, same page bytes, same *set* of relocation
+records per page. It certifies a change that only moved LEDATA record cuts (experiment 2): the program in memory after loading
 is bit-identical. It is the fallback if a rename mechanism other than back-translation is ever used, and the check
 that an exact build made on another host or DOSBox version differs "only in record order".
 
@@ -743,23 +768,31 @@ that an exact build made on another host or DOSBox version differs "only in reco
 
 Purpose: prove that a change moved code and data but did not change any of it.
 
-Tool: `tools/refactor/lediff.py EXE_A MAP_A EXE_B MAP_B` (implemented for this investigation; used in experiments
-10-12). Inputs are two bound executables and their WLINK maps. Method:
+Tool: `tools/refactor/lediff.py A B --prog PROG` (two build directories) or `lediff.py EXE_A MAP_A EXE_B MAP_B`;
+`make check-b` runs it on the current build against `build/reference` (`make reference` keeps a verified build
+there). Inputs are two bound executables, their WLINK maps and the linked objects next to the maps. Method:
 
 1. Load both LE images (objects, pages, relocation records); resolve every relocation to its target address.
-2. Take the public symbols of the game modules from map A; for each, its extent is up to the next symbol.
+2. Take the public symbols of the game modules from map A, and the local ones the objects declare (LPUBDEF, placed as
+   WLINK places the objects); for each, its extent is up to the next symbol.
 3. Compare the bytes of the symbol in A and B, where (i) a relocated field compares equal if both targets resolve to
-   the same symbol + offset in their own map; (ii) a differing rel32 field after a `call` / `jmp` / `jcc` opcode
+   the same symbol + offset in their own map, or, for a target in `CONST` / `CONST2`, to a constant of the same
+   content at the same offset; (ii) a differing rel32 field after a `call` / `jmp` / `jcc` opcode
    (calls inside one object carry no relocation) compares equal if both displacements resolve to the same symbol +
    offset; (iii) the same for a rel8 jump into a neighbouring function; (iv) trailing alignment filler is ignored.
 4. Report: equivalent / at another address / different (first difference) / missing.
 
-To be added in phase 0: comparison of string constants and other unnamed `CONST` data by content (today only named
-objects are compared, so a changed literal is seen through the functions that reference it only by offset); the
-uninitialised segment's layout as a separate verdict ("data layout identical": every data symbol at the same
-address); a name-map option so that A and B may use different names; a per-symbol
-allow-list ("these functions are expected to differ") so that phase 3 can assert *everything else* is
-equivalent and the tests only have to carry the listed functions.
+Done in phase 0 (0.4): the unnamed constants (`CONST`, `CONST2`, cut at every relocation target, alignment bytes behind
+a string removed) are compared as a multiset of contents; the data layout is a separate verdict ("every data and
+uninitialised symbol at the same address"; a condition only with `--require-layout`); `--names-a` / `--names-b`
+read a map's names as the `new` names of a symbol database, so A and B may use different names; `--allow FILE`
+lists the symbols that are expected to differ (constants that only those use are left out of the multiset), so that
+phase 3 can assert that *everything else* is equivalent and the tests only have to carry the listed functions.
+Exit status 0 if gate b holds. Verified on real builds: the splits of experiments 10 and 11 and the three swaps of
+experiment 12 give "EQUIVALENT" for functions, data objects and constants; a changed function (`FUN_000411e0`, one
+byte) and a changed string literal fail with the function, the referencing function and both constants named, and
+pass with both functions on the allow-list; a map with 475 names renamed passes with the name table and fails
+without it.
 
 Certifies: file splits, moves between files and directories, link order changes, reordering of functions, merging
 the twins into one source compiled twice - any step after which every function is expected to be the same machine
@@ -1248,11 +1281,11 @@ Entry: this branch. Gate: a (the build stays OK throughout).
 
 | task | detail | size |
 |---|---|---|
-| 0.1 pin every alignment byte | extend `link/*/alignfix.csv` from "bytes that differed" to every padding byte behind a string literal and every `CONST` byte no object record covers (experiment 8); generated from the reference build | 2 files |
-| 0.2 symbol database | `names/CODE1.csv`, `names/CODE2.csv`: original name, new name, kind, type, layer / area, confidence (certain / likely / guess), evidence, twin, testability class. The single source of names. Seeded from the maps (2087 + 311 symbols) and appendix B; the `twin` column from `docs/refactor/twins.csv`, each row marked proposed / confirmed by test | 2 files, ~2400 rows |
-| 0.3 name translation in the build | `tools/build.py`: when copying a source to the work directory, replace database names by original names (token-exact; fail on an unknown or ambiguous token). Check mode: the translated text of every file equals the text at tag `phase0-base`. Test drivers go through the same translation | build.py |
-| 0.4 `lediff.py` completion | 5.4: constants by content, data-layout verdict, name map, allow-list | 1 tool |
-| 0.5 exact build from fragments | `link/exact/<PROG>/<module>.lst`: ordered fragment list; the build concatenates fragments into the module's translation unit (experiment 8). Initially one fragment per module file | build.py |
+| 0.1 pin every alignment byte | extend `link/*/alignfix.csv` from "bytes that differed" to every padding byte behind a string literal and every `CONST` byte no object record covers (experiment 8); generated from the reference build. **Done**: `tools/alignpin.py generate / check`; 53 + 453 bytes (the padding bytes lie inside the records, 5.2); `make` OK, experiment 8 rerun OK | 2 files, 1 tool |
+| 0.2 symbol database | `names/CODE1.csv`, `names/CODE2.csv`: original name, new name, kind, type, layer / area, confidence (certain / likely / guess), evidence, twin, testability class. The single source of names. Seeded from the maps (2087 + 311 symbols) and appendix B; the `twin` column from `docs/refactor/twins.csv`, each row marked proposed / confirmed by test. **Done**: 703 + 1683 rows (every generated-shape name of the code: also views, aliases, file-local names, unused declarations); extra columns `module`, `addr`, `state` (B.3), `proposed` (B.2: 100 names, and 8 of their twins as guesses) and `twin_status`; `new` = `original`. `tools/names.py check / apply / verify / stats / seed` | 2 files, 2386 rows, 1 tool |
+| 0.3 name translation in the build | `tools/build.py`: when copying a source to the work directory, replace database names by original names (token-exact; fail on an unknown or ambiguous token). Check mode: the translated text of every file equals the text at tag `phase0-base`. Test drivers go through the same translation. **Done** (build side): `make names-check` (check mode compares code tokens; comments may keep new names that are plain words, 5.2); trial with 680 free-length names: both SHA-1 OK, objects identical. Test drivers: `names.translator(prog)` is the entry point for the test side | build.py |
+| 0.4 `lediff.py` completion | 5.4: constants by content, data-layout verdict, name map, allow-list. **Done**, verified on experiments 10-12 and a deliberate change (5.4); `make reference`, `make check-b` | 1 tool |
+| 0.5 exact build from fragments | `link/exact/<PROG>/<module>.lst`: ordered fragment list; the build concatenates fragments into the module's translation unit (experiment 8). Initially one fragment per module file. **Done**: 26 + 42 lists, textual concatenation (5.2); a module in three files in three directories builds to the SHA-1 | build.py, 68 lists |
 | 0.6 test framework | `tests/t.h`, `tests/t.c` (C89; CRC, line output, seeded generator, state dump helpers); conventions of 5.5 | 2 files |
 | 0.7 `make test`, `make goldens` | from `tools/refactor/testexe.py`: per test a manifest line (program, objects under test, fakes, stubs yes / no, data files needed); all tests of a program in one DOSBox-X session; results compared with `tests/golden/` and `tests/golden-local/`; `make goldens` refuses to run on anything but the exact build | Makefile, 1 tool |
 | 0.8 stub generator | as prototyped (`--stubs`), plus: the table of stub numbers to names in the failure message; data stubs initialised from the exact image on request (a test that needs a constant table of another module without linking that module) | in the tool |
@@ -1262,7 +1295,7 @@ Entry: this branch. Gate: a (the build stays OK throughout).
 | 0.9 fake platform modules for pre-refactor integration tests | `tests/fake/irq.c`, `file.c`, `mouse.c` per program (5.6): virtual clock, scripted keys and clicks, sound request log; a driver skeleton that runs the game's own start-up with a configuration block; the launcher `launch1.asm` (prototyped) for whole-program runs, and for CODE.1 the relinked program (all objects, `irq` and `mouse` replaced, original `main`) with a click script that creates two characters -> `CHARS` | 3 files per program, ~50 functions each |
 | 0.10 coverage report | `tools/refactor/coverage.py`: `covers:` declarations x `functions.csv` x `testability.csv` -> tested / reached / untested per module and class; `make coverage` | 1 tool |
 | 0.11 first tests | the prototypes of `tests/proto` moved onto the framework (twin tests for both programs, the class 2 fixture test); one integration test per program to prove 0.9 (save round trip; character creation -> `CHARS`) | 8 tests |
-| 0.12 entry points | `make` (a), `make check-b`, `make test`, `make goldens`, `make coverage` | Makefile |
+| 0.12 entry points | `make` (a), `make check-b`, `make test`, `make goldens`, `make coverage`. Build side **done**: `make`, `make names-check`, `make reference`, `make check-b` | Makefile |
 
 Exit / tag `phase0`: `make` OK; `make test` green on the exact build; the save round-trip integration test prints
 the same text on two consecutive runs; coverage report exists.
@@ -1600,6 +1633,12 @@ how many vectors it takes before a deliberate fault in the C unpacker is caught 
   text heuristic, and its handler context comes from the textual call graph (the mouse callback's tree is cut at
   the resource manager).
 - **Running the game headless** (CD image mounted, no display) was not tried; the smoke run of 5.9 is a proposal.
+- **Build side of phase 0** (5.2): the alignment rule finds padding behind items that a relocation points to; a
+  constant nobody references (none is known) or padding behind a non-string item would not be listed. The 680-name
+  trial and the fragment trial were one run each; `m26810.c` was in the rename trial (its names translated back,
+  so its text was the original) but was not cut into fragments. `lediff.py`'s LPUBDEF extents were exercised on
+  CODE.2's one LPUBDEF record only; static functions without one stay inside the extent of the public symbol ahead
+  of them.
 - **Experiment coverage**: each row of 5.2 is one trial. In particular CODE.1 keeping its SHA-1 under free-length
   names (experiment 2) and `m26810.c` surviving text changes (experiments 5, 6) are observations, not rules; short
   names for CODE.2, `m26810.c` from fragments and "another function first in the file" were not tried. Header
