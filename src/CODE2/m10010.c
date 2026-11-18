@@ -40,7 +40,7 @@ extern unsigned char g_fixtures[];
 void script_open_door_fixture(int col, int row)
 {
     int i;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         if (FIXTURE_TYPE(i) == FIXTURE_TYPE_SECRET_DOOR && FIXTURE_COL(i) == col && FIXTURE_ROW(i) == row) {
             FIXTURE_STATE(i) &= 0xfe3f;
             FIXTURE_STATE(i) |= 0x40;
@@ -67,7 +67,7 @@ void story_strahd_returns(void)
     int i;
     dialogue_start_encounter(0x1c);
     quest_flag_set(QUEST_STRAHD_RETURNED);
-    for (i = 0; i < B00075618_b1.n_monsters; i++)
+    for (i = 0; i < g_level_header.n_monsters; i++)
         if (g_monster_flags[i].type == MONSTER_TYPE_STRAHD) g_monster_flags[i].flags &= ~2;
     view_render_frame();
 }
@@ -144,7 +144,7 @@ int story_irmgarde_breaks_wall(void)
         member = party_find_npc("IRMGARDE");
         if (member == -1) { g_pending_story_event = 0x4a; return 0; }
         if ((*(unsigned short *)(CHAR_REC(member) + 0x10) & (MEMBER_PARALYSED | MEMBER_DEAD)) == 0) {
-            row_start = B00075618_b1.width * 0x12;
+            row_start = g_level_header.width * 0x12;
             ((unsigned short *)&g_map_cell_54)[row_start] &= 0xffc0;
             quest_flag_set(QUEST_IRMGARDE_WALL_BROKEN);
             g_pending_story_event = 0x33;
@@ -218,7 +218,7 @@ void script_run_trigger(int script_id)
             else obj->f0 ^= 1;
             break;
         case TRIG_SET_DECORATION:
-            saved_open = op[2] * B00075618_b1.width + op[3]; /* STANDIN: product first (row * width + column); keeps the original evaluation order */
+            saved_open = op[2] * g_level_header.width + op[3]; /* STANDIN: product first (row * width + column); keeps the original evaluation order */
             g_level_map[saved_open].deco = op[4];
             break;
         case TRIG_LAUNCH_MISSILE:

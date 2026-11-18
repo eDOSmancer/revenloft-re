@@ -135,8 +135,8 @@ void hud_msg_expire(void)
 #undef pf_ticks
 int rand(void);
 /* Roll n dice of d sides, each plus b, add bonus and return at least 1 (the game's dice roll). */
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
-int FUN_0002c328(int n, int d, int b, int bonus)
+#pragma aux dice_roll modify [ebx ecx edx];
+int dice_roll(int n, int d, int b, int bonus)
 {
     int t, k;
     t = 0;
@@ -364,7 +364,7 @@ extern int party_has_item(int), party_find_npc(char *);
 #define FLAG(n) ((g_quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
 #define SETF(n) (g_quest_flags[(n) / 32] |= 1 << (n) % 32)
 #define RND(n) ((unsigned)(rand() * (n)) >> 15)
-/* Handles the pending story event id (DAT_0005bf44): a big switch that makes the party comment on the place,
+/* Handles the pending story event id (g_pending_story_event): a big switch that makes the party comment on the place,
    sets quest flags and triggers visions. */
 void story_event_dispatch(void)
 {
@@ -856,7 +856,7 @@ void clock_advance_time(void)
 unsigned char *level_find_cell_object(int col, int row)
 {
     unsigned char *entry, *door_list;
-    if (col >= B00075618_b1.width || row >= B00075618_b1.height) return 0;
+    if (col >= g_level_header.width || row >= g_level_header.height) return 0;
     entry = g_level_col_wall_objects[col];
     if (entry) {
         while (1) {
@@ -878,11 +878,11 @@ unsigned char *level_find_cell_object(int col, int row)
    map. */
 unsigned short level_door_open_state(int pos)
 {
-    int w = B00075618_b1.width;
+    int w = g_level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p, *q;
     if (x >= w) return 0;
-    if (y >= B00075618_b1.height) return 0;
+    if (y >= g_level_header.height) return 0;
     q = g_level_col_doors[x];
     if (q) {
         p = q;
@@ -899,10 +899,10 @@ unsigned short level_door_open_state(int pos)
 /* Returns the low two bits of byte 1 of the wall object record of cell pos, 0 if none. */
 unsigned short level_cell_object_facing(int pos)
 {
-    int w = B00075618_b1.width;
+    int w = g_level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p;
-    if (x < w && y < B00075618_b1.height && (p = g_level_col_wall_objects[x]) != 0) {
+    if (x < w && y < g_level_header.height && (p = g_level_col_wall_objects[x]) != 0) {
         while (1) {
             if (!(p[0] || (*(int *)(p + 1) & 0x10))) break;
             if (p[4] == y) return p[1] & 3;
@@ -992,38 +992,38 @@ void level_animate_wall_textures(void)
     for (i = 0; i < 63; i++) {
         done0 = done2 = 0;
         for (j = 0; j < 10; j++) {
-            if (B00075618_b1.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
-                B00075618_b1.wall_tex0[i] = g_wall_tex_swap[j].to;
+            if (g_level_header.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
+                g_level_header.wall_tex0[i] = g_wall_tex_swap[j].to;
                 done0 = 1;
             }
-            if (B00075618_b1.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
-                B00075618_b1.wall_tex2[i] = g_wall_tex_swap[j].to;
+            if (g_level_header.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
+                g_level_header.wall_tex2[i] = g_wall_tex_swap[j].to;
                 done2 = 1;
             }
         }
-        if (B00075618_b1.wall_tex0[i] >= 0x242 && B00075618_b1.wall_tex0[i] <= 0x244) {
-            t = B00075618_b1.wall_tex0[i] + 1;
+        if (g_level_header.wall_tex0[i] >= 0x242 && g_level_header.wall_tex0[i] <= 0x244) {
+            t = g_level_header.wall_tex0[i] + 1;
             if (t > 0x244) t = 0x242;
-            B00075618_b1.wall_tex0[i] = t;
-            B00075618_b1.wall_tex1[i] = t + 6;
+            g_level_header.wall_tex0[i] = t;
+            g_level_header.wall_tex1[i] = t + 6;
         }
-        if (B00075618_b1.wall_tex2[i] >= 0x242 && B00075618_b1.wall_tex2[i] <= 0x244) {
-            t = B00075618_b1.wall_tex2[i] + 1;
+        if (g_level_header.wall_tex2[i] >= 0x242 && g_level_header.wall_tex2[i] <= 0x244) {
+            t = g_level_header.wall_tex2[i] + 1;
             if (t > 0x244) t = 0x242;
-            B00075618_b1.wall_tex2[i] = t;
-            B00075618_b1.wall_tex3[i] = t + 6;
+            g_level_header.wall_tex2[i] = t;
+            g_level_header.wall_tex3[i] = t + 6;
         }
-        if (B00075618_b1.wall_tex0[i] >= 0x245 && B00075618_b1.wall_tex0[i] <= 0x247) {
-            t = B00075618_b1.wall_tex0[i] + 1;
+        if (g_level_header.wall_tex0[i] >= 0x245 && g_level_header.wall_tex0[i] <= 0x247) {
+            t = g_level_header.wall_tex0[i] + 1;
             if (t > 0x247) t = 0x245;
-            B00075618_b1.wall_tex0[i] = t;
-            B00075618_b1.wall_tex1[i] = t + 6;
+            g_level_header.wall_tex0[i] = t;
+            g_level_header.wall_tex1[i] = t + 6;
         }
-        if (B00075618_b1.wall_tex2[i] >= 0x245 && B00075618_b1.wall_tex2[i] <= 0x247) {
-            t = B00075618_b1.wall_tex2[i] + 1;
+        if (g_level_header.wall_tex2[i] >= 0x245 && g_level_header.wall_tex2[i] <= 0x247) {
+            t = g_level_header.wall_tex2[i] + 1;
             if (t > 0x247) t = 0x245;
-            B00075618_b1.wall_tex2[i] = t;
-            B00075618_b1.wall_tex3[i] = t + 6;
+            g_level_header.wall_tex2[i] = t;
+            g_level_header.wall_tex3[i] = t + 6;
         }
     }
 }
@@ -1113,33 +1113,33 @@ void view_render_frame(void)
         g_plane_row_count = 0x80;
         b = 0;
     }
-    c = B00075618_b1.sky_set;
+    c = g_level_header.sky_set;
     if (c != 0xff) {
-        if (B00075618_b1.ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
+        if (g_level_header.ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
         else if (g_opt_sky) view_draw_sky(c);
-        else view_fill_ceiling(B00075618_b1.ceiling_tex);
+        else view_fill_ceiling(g_level_header.ceiling_tex);
     } else if (g_opt_ceiling) {
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.scenery_right + g_res_base_textures, 4);
+            g_view_side_image = res_get(g_level_header.scenery_right + g_res_base_textures, 4);
             g_plane_direction = 1;
             g_plane_row_step = 0x50;
             g_plane_start_offset = 0x148;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_ceiling(B00075618_b1.ceiling_tex);
+        view_fill_ceiling(g_level_header.ceiling_tex);
     }
     if (g_opt_floors) {
         g_plane_row_count = 0x100 - (b + g_plane_row_count);
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.scenery_left + g_res_base_textures, 4);
+            g_view_side_image = res_get(g_level_header.scenery_left + g_res_base_textures, 4);
             g_plane_direction = -1;
             g_plane_row_step = -0x50;
             g_plane_start_offset = 0x50f8;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_floor(B00075618_b1.floor_tex);
+        view_fill_floor(g_level_header.floor_tex);
     }
     decal_draw_all();
     world_step();
@@ -1682,9 +1682,9 @@ extern void *g_sintab_block_a, *g_sintab_block_b;
 extern int g_quest_flags[8];
 #include "world.h"
 struct party_pos_view { unsigned short frac; short cell; };
-/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (B00075618_b1 - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
-#define PARTY_X (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x48))
-#define PARTY_Y (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x44))
+/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
+#define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
+#define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
 extern int g_party_facing; extern unsigned g_pending_story_event;
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode
    unless code is 10 or 12. */

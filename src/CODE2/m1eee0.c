@@ -775,7 +775,7 @@ struct panel_y_view { int value; };
 #define DOLL_U8(o) ((unsigned char)party_bytes[(o) + member * MEMBER_SIZE])
 #define DOLL_S16(o) (*(short *)(party_bytes + (o) + member * MEMBER_SIZE))
 struct item_table_view { unsigned char *table; };
-#define ITEM_TABLE (((struct item_table_view *)((char *)&B00075618_b1 - 0x40))->table) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
+#define ITEM_TABLE (((struct item_table_view *)((char *)&g_level_header - 0x40))->table) /* STANDIN: the item-table pointer g_item_types read through the level record g_level_header (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
 #define ITEM_ICON(item) (*(short *)((ITEM_TABLE) + (item) * ITEM_TYPE_SIZE + ITEM_OFS_ICON))
 /* inventory_draw_paper_doll: Draw the paper doll of a member: the body picture (picture 5 + sex, 7 + sex for the small
    races), then the icon of the item in each equipment slot at its place on the doll - key slot, body, amulet, head,
@@ -1505,7 +1505,7 @@ void party_swap_members(int member)
             if (g_missile0_state[k].owner == (unsigned short)member) g_missile0_state[k].owner = other;
             else if (g_missile0_state[k].owner == (unsigned short)other) g_missile0_state[k].owner = member;
         }
-        for (k = 0; k < B00075618_b1.n_floor_items; k++) {
+        for (k = 0; k < g_level_header.n_floor_items; k++) {
             if (g_floor_item0_state[k].owner == (unsigned short)member) g_floor_item0_state[k].owner = other;
             else if (g_floor_item0_state[k].owner == (unsigned short)other) g_floor_item0_state[k].owner = member;
         }

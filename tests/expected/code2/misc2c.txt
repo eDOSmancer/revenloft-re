@@ -1,0 +1,80 @@
+# misc2c CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver aacda323198d
+region m2c0c0.data known                     1
+region m2c0c0.bss known                      1
+facing.plain crc=5dbe05ca
+facing.rounded crc=3e6e7343
+facing.rounded step 15: 0 0 0 90 90 90 90 90 90 180 180 180 180 180 180 270 270 270 270 270 270 0 0 0 0
+facing.plain -1 -> -1
+facing.flag=2 100 -> 90
+msg.0 len=0 deadline=90 flag=1 text=d202ef8d tail=77,77
+msg.1 len=1 deadline=1090 flag=1 text=83963f78 tail=77,77
+msg.2 len=2 deadline=85 flag=1 text=870b4d04 tail=77,77
+msg.3 len=31 deadline=97 flag=1 text=69043486 tail=77,77
+msg.4 len=100 deadline=123546 flag=1 text=b06d8ff3 tail=77,77
+msg.5 len=199 deadline=189 flag=1 text=b4617967 tail=77,77
+flag stays 1                                 1
+clock set 0 -> now=0 mark=0
+clock set 1 -> now=1 mark=1
+clock set -1 -> now=-1 mark=-1
+clock set 1080 -> now=1080 mark=1080
+clock set 2147483647 -> now=2147483647 mark=2147483647
+clock set -2147483648 -> now=-2147483648 mark=-2147483648
+limits default 160 80 160 160 80 80
+limits stored 100 103 106 109 112 115 (the value is truncated to 16 bits)
+limit stored negative                        -7
+block cleared 0 0 0 0 0 0
+clamp.axis0 crc=951cd705
+clamp.axis1 crc=951cd705
+clamp.axis2 crc=951cd705
+clamp.axis3 crc=951cd705
+clamp.axis4 crc=951cd705
+clamp.axis5 crc=951cd705
+clamp.limit-3: 3 3 3 3 3 3 -3 -3 -3 -3 -3 -3 -3 -3 -3
+clamp.limit0: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+clamp.limit1: -1 -1 -1 -1 -1 -1 -1 0 1 1 1 1 1 1 1
+clamp.limit5: -5 -5 -5 -5 -5 -4 -1 0 1 4 5 5 5 5 5
+clamp.limit32767: -32767 -32767 -9 -6 -5 -4 -1 0 1 4 5 6 9 32766 32767
+music.area-1 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area0 crc=72b50116 h4=18 h5=19 h12=18 h20=19 h21=18 h22=19
+music.area1 crc=92f72a3a h4=15 h5=15 h12=15 h20=15 h21=15 h22=15
+music.area2 crc=74d58290 h4=16 h5=17 h12=16 h20=17 h21=16 h22=17
+music.area3 crc=72d9117b h4=25 h5=24 h12=24 h20=25 h21=24 h22=25
+music.area4 crc=a24197ca h4=27 h5=26 h12=26 h20=27 h21=26 h22=27
+music.area5 crc=8636b91c h4=41 h5=39 h12=38 h20=39 h21=38 h22=40
+music.area6 crc=3741336a h4=36 h5=35 h12=34 h20=35 h21=37 h22=35
+music.area7 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area8 crc=360ad046 h4=23 h5=20 h12=21 h20=20 h21=23 h22=22
+music.area9 crc=8e1ffc7e h4=5 h5=1 h12=3 h20=1 h21=6 h22=4
+music.area10 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area11 crc=61c38377 h4=12 h5=10 h12=9 h20=7 h21=13 h22=11
+music.area12 crc=8e86be3e h4=28 h5=30 h12=29 h20=30 h21=29 h22=28
+music.area13 crc=4f22d6fd h4=28 h5=30 h12=29 h20=30 h21=29 h22=28
+music.area14 crc=1a4d7932 h4=28 h5=30 h12=29 h20=30 h21=29 h22=30
+music.area15 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area16 crc=e7bf0e9f h4=42 h5=44 h12=43 h20=44 h21=43 h22=45
+music.area17 crc=cc0de1e0 h4=45 h5=44 h12=43 h20=44 h21=42 h22=44
+music.area18 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area19 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area20 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area21 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area22 crc=8bff08f2 h4=0 h5=0 h12=0 h20=0 h21=0 h22=0
+music.area23 crc=4c576f01 h4=5 h5=1 h12=3 h20=1 h21=6 h22=4
+music.area24 crc=2515f050 h4=5 h5=1 h12=3 h20=1 h21=6 h22=4
+music.area25 crc=6248b147 h4=5 h5=3 h12=3 h20=1 h21=5 h22=4
+music.area26 crc=c32b13c1 h4=5 h5=3 h12=3 h20=1 h21=5 h22=4
+music.area27 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area28 crc=0647e8ef h4=32 h5=34 h12=33 h20=34 h21=33 h22=34
+music.area29 crc=b302856e h4=32 h5=34 h12=33 h20=34 h21=33 h22=34
+music.area30 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area31 crc=cc0659b2 h4=6 h5=2 h12=1 h20=2 h21=4 h22=6
+music.area32 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area33 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area34 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area35 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area36 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area37 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area38 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area39 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+music.area40 crc=05ca5f24 h4=-1 h5=-1 h12=-1 h20=-1 h21=-1 h22=-1
+property failures                            0
+PASSED

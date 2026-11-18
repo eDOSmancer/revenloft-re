@@ -4,7 +4,7 @@
 #ifndef _WORLD_H
 #define _WORLD_H
 
-/* the level header: one record of 0x2a4 bytes at g_level_header (B00075618_b1 until the test drivers are translated),
+/* the level header: one record of 0x2a4 bytes at g_level_header (g_level_header until the test drivers are translated),
    written to and read from the level files as a block (level_save_work: write(g_level_header, 0x2a4)); map size, the
    scenery and the four wall texture tables, the list counts (monsters, floor items, fixtures), the sky set, ceiling and
    floor textures, fog range and music.  Under -oa no member is a register candidate. */
@@ -23,7 +23,7 @@ struct level_header {
     short fog_range;                /* +0x29a view distance before the Distancing option (g_view_fog_limit) */
     unsigned char music, unk_29d[0x2a4 - 0x29d];    /* +0x29c level music */
 };
-extern struct level_header B00075618_b1;
+extern struct level_header g_level_header;
 
 /* party position (0x755d0 x, 0x755d4 y, 16.16 fixed point): no shared declaration.  The original reads the same bytes as
    three independent scalars: the int (script_step changes shape when it is a member or a cast view), the cell short at
@@ -51,11 +51,5 @@ extern int g_automap_origin_row, g_automap_origin_col;
    register, 2 give H's); automap_screen unchanged. Only these two functions use them. */
 struct automap_notes { void *data; int size; };
 extern struct automap_notes g_automap_saved_notes;
-
-/* the earlier member names the test drivers use (see the end of records.h) */
-#if defined(TEST_CODE1) || defined(TEST_CODE2)
-#define w width
-#define n4 n_floor_items
-#endif
 
 #endif

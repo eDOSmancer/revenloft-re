@@ -255,7 +255,7 @@ int rest_area_enclosed(void)
         for (;;) {
             pos_x.v += dx;
             pos_y.v += dy;
-            cell = pos_y.s.i * B00075618_b1.width + pos_x.s.i;
+            cell = pos_y.s.i * g_level_header.width + pos_x.s.i;
             if (MAPC[cell].wall) {
                 if (!MAPC[cell].door) break;
                 if (level_door_open_state(cell) == 0x8000) break;
@@ -298,7 +298,7 @@ int rest_blocked(void)
         g_rest_enclosed = 1;
         return 0;
     }
-    for (monster = 0; monster < B00075618_b1.n_monsters; monster++) {
+    for (monster = 0; monster < g_level_header.n_monsters; monster++) {
         if (MONSTER_FLAGS(monster) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MONSTER_TYPE(monster))) continue;
         if (*(int *)((char *)&g_level_map + MONSTER_CELL(monster) * 2) & CELL_IN_VIEW) return 1;
@@ -334,8 +334,8 @@ int rest_wandering_monster(void)
     int type_slot, monster, type, found, old_row, old_col;
 
     for (type_slot = 0; type_slot < 3; type_slot++) {
-        type = B00075618_b1.respawn_types[type_slot];
-        for (monster = 0; monster < B00075618_b1.n_monsters; monster++) {
+        type = g_level_header.respawn_types[type_slot];
+        for (monster = 0; monster < g_level_header.n_monsters; monster++) {
             if (g_monsters[monster].absent) continue;
             if (MAPC[g_monsters[monster].cell].in_view) continue;
             if (g_monsters[monster].type != type) continue;
@@ -587,7 +587,7 @@ void rest_party(void)
         }
         if (minute >= REST_MINUTES_MAX) time_up = 1;
         party_expire_effects();
-        if (B00075618_b1.sky_set != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
+        if (g_level_header.sky_set != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
             clock_set(g_game_clock);
             return;
         }
@@ -1314,7 +1314,7 @@ void options_drag_distancing(void)
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
-    value = B00075618_b1.fog_range;
+    value = g_level_header.fog_range;
     value = 0x80 - ((0x80 - value) * g_opt_distancing + 0x40) / 128;
     g_view_fog_limit = value;
 }
@@ -1359,7 +1359,7 @@ void options_screen(void)
             if (mouse_y < 0xa8) {
                 g_opt_music ^= 1;
                 snd_music_set_enabled(g_opt_music);
-                if (g_opt_music) snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
+                if (g_opt_music) snd_music_play_fade(g_level_header.music, 1, 0x9c4);
             }
             break;
         case OPT_PALETTE: options_drag_palette(); break;

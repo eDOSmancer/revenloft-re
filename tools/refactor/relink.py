@@ -21,7 +21,11 @@ Options (besides those of tools/refactor/testrun.py):
   cmp=A=B,...     the same comparison, reported but not a property (a known difference is characterised)
   report=F,...    text files of the run directory copied into the result (FAKE.LOG always)
   runs=N          run N times (fresh copy each time) and require identical results: the determinism proof
-The result text is made on the host: exit code, the reported files, the CRC lines, PASSED / FAILED."""
+The result text is made on the host: exit code, the reported files, the CRC lines, PASSED / FAILED.
+Scripts and fakes are translated back to the original names (testrun.original_names); in the script every symbol
+of RELINK.MAP becomes @<object>:<offset> (script_text).  With `testrun.py --cover` each test gets one more run with
+COVER.LST (write_cover_list): the C functions that ran go to build/test/<PROG>/cover/<NAME>.txt (coverage.py).
+After the runs the copied game files are removed from the run directory (trim); what the run wrote stays."""
 import sys, os, re, shutil, time, zlib, struct
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -37,7 +41,7 @@ def build_program(t, prog, cfg):
     d = os.path.join(ROOT, 'build', 'test', D, 'relink', t.name.upper()); os.makedirs(os.path.join(d, 'INC'), exist_ok=True)
     for f in os.listdir(d):
         if f.endswith(('.OBJ', '.EXE', '.LOG', '.COM', '.MAP')): os.remove(os.path.join(d, f))
-    for f in os.listdir(os.path.join(ROOT, 'include')): shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(d, 'INC', f))
+    testrun.copy_headers(prog, os.path.join(d, 'INC'))
     for f in os.listdir(os.path.join(TESTS, 'fake')):
         if f.endswith('.h'): shutil.copy(os.path.join(TESTS, 'fake', f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []
@@ -45,11 +49,11 @@ def build_program(t, prog, cfg):
     for item in lst(t, 'fakes'):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if base + '.OBJ' in fake_objs: base = (os.path.basename(os.path.dirname(item))[:3] + base)[:8].upper()
+        src = testrun.original_names(item, open(os.path.join(TESTS, item), errors='replace').read(), prog)
+        open(os.path.join(d, base + ('.ASM' if item.endswith('.asm') else '.C')), 'w').write(src)
         if item.endswith('.asm'):
-            shutil.copy(os.path.join(TESTS, item), os.path.join(d, base + '.ASM'))
             cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base)] + (['set PATH=C:\\BIN'] if asm10 else [])
         else:
-            shutil.copy(os.path.join(TESTS, item), os.path.join(d, base + '.C'))
             cmds.append('wcc386 -3s -s -w3 %s -i=D:\\INC %s.C > %s.LOG' % (define, base, base))
         fake_objs.append(base + '.OBJ')
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
@@ -73,12 +77,51 @@ def build_program(t, prog, cfg):
     open(os.path.join(d, 'RELINK.LNK'), 'w').write('\r\n'.join(lines) + '\r\n')
     cmds.append('wlink @RELINK.LNK > LINK.LOG')
     mounts = [('f', os.path.join(ROOT, 'build', D, 'link'), '')] + ([('e', cfg[build.ASM], '')] if asm10 else [])
-    dt = testrun.session(cfg, prog, d, cmds, 120, mounts)
+    dt = testrun.session(cfg, prog, d, cmds, 120, mounts).dt
     exe = os.path.join(d, 'RELINK.EXE'); bad = testrun.logs(d)
     if not os.path.exists(exe) or not os.path.exists(os.path.join(d, 'LAUNCH.COM')):
         return None, ['relink failed'] + bad[:10]
     testrun.bind(exe, cfg)
     return d, ['build %.1f s' % dt] + [b for b in bad if 'W1027' not in b][:6]
+
+def relink_map(d):
+    """{symbol: (LE object, offset)} of the relinked program (RELINK.MAP)"""
+    out = {}
+    for l in open(os.path.join(d, 'RELINK.MAP'), errors='replace'):
+        m = re.match(r'(000[123]):([0-9a-f]{8})[*+]?\s+(\S+)', l)
+        if m: out[m.group(3)] = (int(m.group(1)), int(m.group(2), 16))
+    return out
+
+def script_text(t, prog, d):
+    """the test's script as the fakes read it: names translated back to the original ones (names/*.csv), every
+    token that is a symbol of RELINK.MAP replaced by @<object>:<offset>, an `anchor` line first (the offsets of
+    fk_anchor and fk_clock, from which tests/fake/script.c finds the run-time base of the code and data objects)"""
+    rel = t.opt['script']; txt = testrun.original_names(rel, open(os.path.join(TESTS, rel)).read(), prog)
+    mp = relink_map(d); out = []
+    for l in txt.splitlines():
+        if l.lstrip().startswith('#'): out.append(l); continue
+        w = l.split()
+        if len(w) > 1 and w[0] == 'call' and w[1] in ('load', 'save', 'savelevel', 'dump', 'exit'): out.append(l); continue
+        out.append(re.sub(r'(?<![@\w])[A-Za-z_]\w*', lambda m: '@%d:%x' % mp[m.group(0)] if m.group(0) in mp and l.split()[0] != m.group(0) else m.group(0), l))
+    return 'anchor @1:%x @2:%x\n' % (mp['fk_anchor'][1], mp['fk_clock'][1]) + '\n'.join(out) + '\n'
+
+def write_cover_list(prog, d, run):
+    """COVER.LST for the executed-function coverage (tests/fake/script.c): the code offsets of the game's C functions
+    (names/<PROG>.csv kind func) in the relinked program, those the fakes define excluded"""
+    import names
+    mp = relink_map(d); fns = {r['original'] for r in names.load(testrun.PDIR[prog]) if r['kind'] == 'func'}
+    fake = set()
+    for f in os.listdir(d):
+        if f.endswith('.C'): fake |= testrun.defined_in_source(open(os.path.join(d, f), errors='replace').read())
+    offs = sorted({mp[n][1] for n in fns if n in mp and mp[n][0] == 1 and n not in fake})
+    open(os.path.join(run, 'COVER.LST'), 'w').write('anchor %x %d\n' % (mp['fk_anchor'][1], len(offs)) + ''.join('%x\n' % o for o in offs))
+
+def covered(prog, d, run):
+    """names of the functions COVER.TXT says ran"""
+    p = os.path.join(run, 'COVER.TXT')
+    if not os.path.exists(p): return None
+    back = {o: n for n, (s, o) in relink_map(d).items() if s == 1}
+    return sorted(back.get(int(x, 16), '?%s' % x) for x in open(p).read().split())
 
 def prepare_run(t, prog, cfg, d, k):
     run = os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper())
@@ -96,7 +139,9 @@ def prepare_run(t, prog, cfg, d, k):
     for e in lst(t, 'block'):
         o, v = e.split(':'); blk[int(o, 16)] = int(v, 16)
     if lst(t, 'block'): open(os.path.join(run, 'LAUNCH.BLK'), 'wb').write(blk)
-    if t.opt.get('script') not in (None, True): shutil.copy(os.path.join(TESTS, t.opt['script']), os.path.join(run, 'SCRIPT.TXT'))
+    if t.opt.get('script') not in (None, True):
+        open(os.path.join(run, 'SCRIPT.TXT'), 'w').write(script_text(t, prog, d))
+    if getattr(t, 'cover', False): write_cover_list(prog, d, run)
     for f in lst(t, 'clear'):
         if os.path.exists(os.path.join(run, f)): os.remove(os.path.join(run, f))
     for e in lst(t, 'setup'):
@@ -106,7 +151,23 @@ def prepare_run(t, prog, cfg, d, k):
         os.makedirs(os.path.dirname(os.path.join(run, b)), exist_ok=True); shutil.copy(src, os.path.join(run, b))
     return run
 
-def one_run(t, prog, cfg, d, k):
+def same_but_data(a, b):
+    """two results equal except the CRC of the whole data segment, which holds the fakes' own data (the coverage
+    run's tables) and heap addresses"""
+    f = lambda r: [re.sub(r'data crc [0-9a-f]+', 'data crc -', l) for l in r]
+    return f(a) == f(b)
+
+def trim(prog, cfg, t):
+    """remove the copied game files from the run directory (about 20 MB); what the run wrote stays (other tests
+    take WORK files from it)"""
+    run = os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper())
+    for f in os.listdir(cfg['GAMEDIR']):
+        p = os.path.join(run, f)
+        if os.path.isfile(p) and os.path.isfile(os.path.join(cfg['GAMEDIR'], f)) and f.upper() not in ('CHARS',) and \
+           os.path.getsize(p) == os.path.getsize(os.path.join(cfg['GAMEDIR'], f)) and os.path.getsize(p) > 4096: os.remove(p)
+
+def one_run(t, prog, cfg, d, k, cover=False):
+    t.cover = cover
     run = prepare_run(t, prog, cfg, d, k)
     cmds = ['LAUNCH RELINK.EXE%s > OUT.TXT' % (' T' if 'freeze' in t.opt else '')]
     pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS'] + ['imgmount e "%s" -t iso > MOUNTE.LOG' % os.path.abspath(cfg['GAMEISO'])] if cfg['GAMEISO'] else []
@@ -153,6 +214,15 @@ def run_test(t, prog, cfg):
             for r in results[1:]:
                 for a, b in zip(results[0], r):
                     if a != b: text.append('  run 1: %s\n  run n: %s' % (a, b)); break
+    if getattr(t, 'want_cover', False):                     # one more run with the coverage armed: same result, functions that ran
+        t0 = time.time(); out, o, dt = one_run(t, prog, cfg, d, 9, cover=True)
+        names_ = covered(prog, d, os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper()))
+        cd = os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'cover'); os.makedirs(cd, exist_ok=True)
+        if names_ is not None: open(os.path.join(cd, t.name + '.txt'), 'w').write(''.join(n + '\n' for n in names_))
+        print('  %s %s: coverage run %.1f s: %s functions ran; result %s the first run\'s' % (prog, t.name, dt,
+              'no COVER.TXT:' if names_ is None else len(names_), 'equal to' if same_but_data(out, results[0]) else 'DIFFERENT from'))
+        t.cover_result = (names_, same_but_data(out, results[0]), dt)
+    trim(prog, cfg, t)
     res = '\n'.join(text + ['PASSED' if ok else 'FAILED']) + '\n'
     open(os.path.join(ROOT, 'build', 'test', testrun.PDIR[prog], 'run', t.name.upper() + '.TXT'), 'w').write(res)
     return res, []

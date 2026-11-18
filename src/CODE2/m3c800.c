@@ -46,7 +46,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
 {
     {
         int i; int reach; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
-        for (i = 0; i < B00075618_b1.n_monsters; i++) {
+        for (i = 0; i < g_level_header.n_monsters; i++) {
             if (i == skip) continue;
             if (g_monsters[i].absent) continue;
             col_hi = g_monsters[i].col;
@@ -73,7 +73,7 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
 {
     {
         int i; int radius; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
-        for (i = 0; i < B00075618_b1.n_monsters; i++) {
+        for (i = 0; i < g_level_header.n_monsters; i++) {
             if (i == skip) continue;
             if (!mon_type_is_hostile(monster_table[i].type)) continue;
             if (monster_table[i].absent) continue;
@@ -120,7 +120,7 @@ int move_cell_has_exit_gate(int col, int row)
 {
     {
         int i;
-        for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+        for (i = 0; i < g_level_header.n_fixtures; i++) {
             if (g_fixtures[i].type == 0xad) {
                 if (g_fixtures[i].y == col && g_fixtures[i].x == row) return 1;
             }
@@ -209,7 +209,7 @@ extern unsigned char *g_fixture_types; extern int g_level;
 int move_fixture_blocks(unsigned row, unsigned col, int who)
 {
     int i; unsigned col_lo, col_hi, row_lo, row_hi; unsigned char *ftype;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         col_hi = fixture_table[i].b;
         col_lo = col_hi;
         row_hi = fixture_table[i].a;
@@ -316,7 +316,7 @@ void story_mirror_flight(void)
 #undef ROW_FRAC
 #undef ROW_INT
 
-#pragma aux FUN_0002c328 modify [eax ebx ecx edx];
+#pragma aux dice_roll modify [eax ebx ecx edx];
 
  extern int g_level, g_pending_story_event;
 
@@ -330,7 +330,7 @@ int story_mirror_touch(int slot)
 {
     int saved_row, saved_col, i;
     if (quest_flag_test(0x3e)) {
-        if (B00075618_b1.wall_tex0[slot] >= 0x242 && B00075618_b1.wall_tex0[slot] <= 0x247) {
+        if (g_level_header.wall_tex0[slot] >= 0x242 && g_level_header.wall_tex0[slot] <= 0x247) {
             if (g_level == 8 || g_level == 0x12 || g_level == 0x17 || g_level == 0x18 || g_level == 0x19 || g_level == 0x1a || g_level == 0x1f) {
                 story_mirror_flight();
                 return 1;
@@ -346,7 +346,7 @@ int story_mirror_touch(int slot)
             }
         }
     } else {
-        if (B00075618_b1.wall_tex0[slot] >= 0x242 && B00075618_b1.wall_tex0[slot] <= 0x247) {
+        if (g_level_header.wall_tex0[slot] >= 0x242 && g_level_header.wall_tex0[slot] <= 0x247) {
             saved_row = party_col_fx;
             saved_col = party_row_fx;
             party_col_fx = g_party_prev_col;
@@ -355,7 +355,7 @@ int story_mirror_touch(int slot)
             gfx_present_page();
             for (i = 0; i < 4; i++) {
                 if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= MEMBER_DEAD) continue;
-                combat_damage_member(i, FUN_0002c328(1, 2, 0, 0));
+                combat_damage_member(i, dice_roll(1, 2, 0, 0));
             }
             view_render_frame();
             gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
@@ -451,7 +451,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     view_set_facing(g_party_facing);
     old_level = g_level;
     level_enter(new_level);
-    for (i = 0; i < B00075618_b1.n_monsters; i++) {
+    for (i = 0; i < g_level_header.n_monsters; i++) {
         if (monster_table[i].absent) continue;
         col_hi = monster_table[i].col;
         col_lo = col_hi;
@@ -464,7 +464,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
         row_hi += radius * 2;
         if ((g_party_x >= col_lo && g_party_x <= col_hi) && (g_party_y >= row_lo && g_party_y <= row_hi)) {
             for (from_col = 0; from_col < 3; from_col++) {
-                if (monster_table[i].type == B00075618_b1.respawn_types[from_col]) {
+                if (monster_table[i].type == g_level_header.respawn_types[from_col]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }
@@ -510,9 +510,9 @@ short move_can_stand_at(int row, int col, int who)
     for (i = col_lo; i <= col_hi; i++) {
         for (j = row_lo; j <= row_hi; j++) {
             if (g_party_teleported) continue;
-            cell = B00075618_b1.width * j + i;
-            if (j < 0 || j >= B00075618_b1.height) continue;
-            if (i < 0 || i >= B00075618_b1.width) continue;
+            cell = g_level_header.width * j + i;
+            if (j < 0 || j >= g_level_header.height) continue;
+            if (i < 0 || i >= g_level_header.width) continue;
             if (last != cell) {
                 last = cell;
                 marker = level_find_cell_object(i, j);
@@ -587,7 +587,7 @@ short move_can_stand_at(int row, int col, int who)
 #undef O
 #define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
  
-extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
+extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* The first member able to act who is an elf has a 1 in 2 chance of a vision (the member says string 0x2cd). */
 void party_elf_vision(void)
 {
@@ -596,7 +596,7 @@ void party_elf_vision(void)
         for (i = 0; i < 4; i++) {
             if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
             if (g_member0_race[i * MEMBER_SIZE] == RACE_ELF) {
-                if (FUN_0002c328(1, 2, 0, 0) == 1) {
+                if (dice_roll(1, 2, 0, 0) == 1) {
                     hud_party_say(i, 0x2cd);
                     break;
                 }
@@ -610,7 +610,7 @@ struct CELL { unsigned short lo : 10, b10 : 1, b11 : 1, rest : 4; };
 #define cell_view ((struct CELL *)g_level_map)
 extern short g_cell_ring1[];
  
-extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
+extern int dice_roll(int, int, int, int); extern void hud_party_say(int, int);
 /* Called when the party enters cell cell: if a neighbouring cell holds a hidden door, the first member able to act
    who is an elf (1 in 6) or a dwarf (4 in 6) spots it and says string 0x2cc. */
 void party_spot_secret_door(int cell)
@@ -622,12 +622,12 @@ void party_spot_secret_door(int cell)
                 for (j = 0; j < 4; j++) {
                     if (*(unsigned short *)((char *)g_member0_flags + j * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
                     if (g_member0_race[j * MEMBER_SIZE] == RACE_ELF) {
-                        if (FUN_0002c328(1, 6, 0, 0) == 1) {
+                        if (dice_roll(1, 6, 0, 0) == 1) {
                             hud_party_say(j, 0x2cc);
                             break;
                         }
                     } else if (g_member0_race[j * MEMBER_SIZE] == RACE_DWARF) {
-                        if (FUN_0002c328(1, 6, 0, 0) <= 4) {
+                        if (dice_roll(1, 6, 0, 0) <= 4) {
                             hud_party_say(j, 0x2cc);
                             break;
                         }
@@ -681,7 +681,7 @@ void party_move(int d_row, int d_col)
         }
     }
     if (((short *)&party_row_fx)[1] != g_party_last_row || ((short *)&party_col_fx)[1] != g_party_last_col) {
-        cell = B00075618_b1.width * g_party_last_row + g_party_last_col;
+        cell = g_level_header.width * g_party_last_row + g_party_last_col;
         party_spot_secret_door(cell);
         if (cell_view[cell].mark) {
             cell_view[cell].lo = g_party_cell_saved;
@@ -704,7 +704,7 @@ void party_move(int d_row, int d_col)
         }
         g_party_last_col = ((short *)&party_col_fx)[1];
         g_party_last_row = ((short *)&party_row_fx)[1];
-        cell = B00075618_b1.width * g_party_last_row + g_party_last_col;
+        cell = g_level_header.width * g_party_last_row + g_party_last_col;
         if (cell_view[cell].mark) {
             snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
             g_party_cell_saved = cell_view[cell].lo;

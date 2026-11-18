@@ -642,7 +642,7 @@ void dialogue_remove_answer(void)
 
 /* dialogue_hide_monsters: script op 22: the next script word is a monster type: every living monster of that type is
    removed from play (flag 2 = dead, hit points 0); 0xffff means all monsters of type 0x18.  Word 0x29 additionally
-   revives (shows again) the monsters of type 0x2a.  The count B00075618_b1.n_monsters is a member of the level header
+   revives (shows again) the monsters of type 0x2a.  The count g_level_header.n_monsters is a member of the level header
    so that it is reloaded for every test, as in the original. */
 #include "world.h"
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
@@ -659,7 +659,7 @@ void dialogue_hide_monsters(void)
     next_pc = g_dialogue_pc + 1;
     type = g_dialogue_script_word_m1[next_pc];
     g_dialogue_pc = next_pc;
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (!(MONSTER_FLAGS(k) & 2)) {
             if (type == 0xffff) {
                 if (MONSTER_TYPE(k) == 0x18) MONSTER_FLAGS(k) |= 2;
@@ -670,7 +670,7 @@ void dialogue_hide_monsters(void)
         }
     }
     if (type == 0x29) {
-        for (k = 0; k < B00075618_b1.n_monsters; k++)
+        for (k = 0; k < g_level_header.n_monsters; k++)
             if (!(MONSTER_FLAGS(k) & 2) && MONSTER_TYPE(k) == 0x2a) MONSTER_FLAGS(k) &= ~2;
     }
 }
@@ -1095,14 +1095,14 @@ extern char g_fixtures[];
 void story_dissolve_fixture_4e(void)
 {
     int k;
-    for (k = 0; k < B00075618_b1.n_fixtures; k++) {
+    for (k = 0; k < g_level_header.n_fixtures; k++) {
         if (*(unsigned short *)((char *)&g_fixture0_type + k * OBJECT_RECORD_SIZE) == 0x4e) {
             floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
             floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
             floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
             floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
             floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
-            memmove(g_fixtures + k * OBJECT_RECORD_SIZE, g_fixtures + (k + 1) * OBJECT_RECORD_SIZE, (B00075618_b1.n_fixtures - k + 1) * OBJECT_RECORD_SIZE);
+            memmove(g_fixtures + k * OBJECT_RECORD_SIZE, g_fixtures + (k + 1) * OBJECT_RECORD_SIZE, (g_level_header.n_fixtures - k + 1) * OBJECT_RECORD_SIZE);
             return;
         }
     }
@@ -1212,7 +1212,7 @@ void dialogue_start_encounter(int encounter)
     gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (encounter == 0x1f && quest_flag_test(0x3f)) g_level_map[B00075618_b1.width * 0x71 + 0x49].wall = 0;
+    if (encounter == 0x1f && quest_flag_test(0x3f)) g_level_map[g_level_header.width * 0x71 + 0x49].wall = 0;
     if (encounter == 0x14 && !was_flag_set && quest_flag_test(0x26) == 1) {
         g_party_col = 0x3c;
         g_party_row = 4;

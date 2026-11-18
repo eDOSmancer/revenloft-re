@@ -56,7 +56,7 @@ void missile_step(struct missile_view *missile, int hits_party)
     int d_row, d_col; short row_offset;
     move_step_vector(&d_col, &d_row, 0xc000, missile->dir);
     missile->row += d_row;
-    row_offset = ((short *)missile)[1] * B00075618_b1.width;
+    row_offset = ((short *)missile)[1] * g_level_header.width;
     missile->col += d_col;
     missile->cell = row_offset + ((short *)missile)[3];
     if (move_can_stand_at(missile->row, missile->col, 0x190) == 0) {
@@ -346,7 +346,7 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
     if (item->timer) {
         move_step_vector(&d_col, &d_row, 0xc000, item->dir);
         item->row += d_row;
-        row_offset = ((short *)item)[1] * B00075618_b1.width;
+        row_offset = ((short *)item)[1] * g_level_header.width;
         item->col += d_col;
         item->cell = row_offset + ((short *)item)[3];
         if (move_can_stand_at(item->row, item->col, 0x190) == 0) {
@@ -361,7 +361,7 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
             }
             if (g_level_map[(unsigned short)item->cell].wall) {
                 item->row -= d_row;
-                row_offset = ((short *)item)[1] * B00075618_b1.width;
+                row_offset = ((short *)item)[1] * g_level_header.width;
                 item->col -= d_col;
                 item->busy = 0;
                 item->cell = row_offset + ((short *)item)[3];
@@ -425,14 +425,14 @@ extern struct floor_item_view g_floor_items[];
 void thrown_item_launch(int item, int identified, int angle, int thrower, int row, int col)
 {
     struct floor_item_view *entry;
-    if (B00075618_b1.n_floor_items == FLOOR_ITEM_MAX) {
+    if (g_level_header.n_floor_items == FLOOR_ITEM_MAX) {
         memmove(g_floor_items, g_floor_item1, 0x19b2);
-        B00075618_b1.n_floor_items = 299;
+        g_level_header.n_floor_items = 299;
     }
-    entry = (struct floor_item_view *)(B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE + (int)g_floor_items);
+    entry = (struct floor_item_view *)(g_level_header.n_floor_items * OBJECT_RECORD_SIZE + (int)g_floor_items);
     entry->row = row;
     entry->col = col;
-    entry->cell = (short)(((short *)&row)[1] * B00075618_b1.width) + ((short *)&col)[1];
+    entry->cell = (short)(((short *)&row)[1] * g_level_header.width) + ((short *)&col)[1];
     entry->z = 0;
     entry->dir = angle;
     entry->state.mid = 0;
@@ -446,7 +446,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     if (entry->range < 0) entry->range = 0;
     if (thrower != -1) entry->range = (entry->range * CURRENT_STRENGTH[thrower * MEMBER_SIZE] + 9) / 0x12;
     if (*(unsigned char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS) == ITEM_CLASS_ARROW || *(unsigned char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS) == ITEM_CLASS_BULLET) entry->range = 0x7fff;
-    B00075618_b1.n_floor_items++;
+    g_level_header.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
     entry->state.flying = 1;
     if (angle >= DEG_360) angle -= DEG_360;
@@ -456,7 +456,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     do {
         if (!move_point_near_party(entry->row, entry->col)) break;
         if (thrown_item_step((struct thrown_view *)entry, 0) == 1) {
-            B00075618_b1.n_floor_items--;
+            g_level_header.n_floor_items--;
             break;
         }
     } while (entry->state.flying);

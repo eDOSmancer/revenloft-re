@@ -45,10 +45,10 @@ extern unsigned char g_fixtures[];
 void level_remove_story_door(void)
 {
     int i;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         if (FIXTURE_ROW(i) == STORY_DOOR_ROW && FIXTURE_COL(i) == STORY_DOOR_COL && FIXTURE_TYPE(i) == STORY_DOOR_TYPE) {
-            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (B00075618_b1.n_fixtures - i - 1) * OBJECT_RECORD_SIZE);
-            B00075618_b1.n_fixtures--;
+            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (g_level_header.n_fixtures - i - 1) * OBJECT_RECORD_SIZE);
+            g_level_header.n_fixtures--;
             return;
         }
     }

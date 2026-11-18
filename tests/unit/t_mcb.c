@@ -1,7 +1,7 @@
 /* TWIN TEST (on CODE.1: a16060, FUN_00016104).
    Interrupt-level test (docs/REFACTOR.md, section 5.8): the mouse driver callback of CODE.2, the stub
-   FUN_00037894 of the unmodified object build/CODE2/cc/A373E7.OBJ, entered through tests/fix/fire_mcb.asm with
-   chosen register values.  The C handler it calls (FUN_00029d18 of m29c80) is the fake below, which records what
+   mouse_callback_stub of the unmodified object build/CODE2/cc/A373E7.OBJ, entered through tests/fix/fire_mcb.asm with
+   chosen register values.  The C handler it calls (mouse_event_callback of m29c80) is the fake below, which records what
    arrives; everything else the object imports is a generated stub (none may be called).
    Checked: the argument mapping, the private stack, the re-entry guard, that the 0x55 bytes of video-module state
    are saved before and put back after the handler, and that every register comes back unchanged. */
@@ -9,21 +9,21 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
-/* covers: FUN_00037894 */
+/* covers: mouse_callback_stub */
 
 extern void fire_mouse(int ax, int bx, int cx, int dx, int si);
 extern int reg_after[7];
-unsigned char DAT_0005efe0[0x55];           /* fake: the video module's state record (clip rectangle, page ...) */
+unsigned char g_vga_state[0x55];           /* fake: the video module's state record (clip rectangle, page ...) */
 
 static int calls, got[5], nested_calls; static char *in_handler_sp, *main_sp; static int state_seen_ok;
 
-void FUN_00029d18(int ev, int btn, int cx, int dx, int si)        /* fake of the game's mouse event handler */
+void mouse_event_callback(int ev, int btn, int cx, int dx, int si)        /* fake of the game's mouse event handler */
 {
     char local; int k, ok = 1;
     calls++; got[0] = ev; got[1] = btn; got[2] = cx; got[3] = dx; got[4] = si; in_handler_sp = &local;
-    for (k = 0; k < 0x55; k++) if (DAT_0005efe0[k] != (unsigned char)(k * 3 + 1)) ok = 0;
+    for (k = 0; k < 0x55; k++) if (g_vga_state[k] != (unsigned char)(k * 3 + 1)) ok = 0;
     state_seen_ok = ok;
-    memset(DAT_0005efe0, 0xee, sizeof DAT_0005efe0);               /* what drawing the cursor would do to the state */
+    memset(g_vga_state, 0xee, sizeof g_vga_state);               /* what drawing the cursor would do to the state */
     if (calls == 1) { fire_mouse(1, 0, 5, 5, 0); nested_calls = calls - 1; }   /* an event during the handler */
 }
 
@@ -31,7 +31,7 @@ int main(void)
 {
     char here; int k, ok; long d;
     t_stub_counting = 1; main_sp = &here;
-    for (k = 0; k < 0x55; k++) DAT_0005efe0[k] = (unsigned char)(k * 3 + 1);
+    for (k = 0; k < 0x55; k++) g_vga_state[k] = (unsigned char)(k * 3 + 1);
     fire_mouse(0x12340002, 0x00050001, 0x00070140, 0x000900c8, 0xabcd1234);
     t_check("handler calls", calls, 1);
     t_check("argument 1 = EAX (event mask)", got[0], 0x12340002);
@@ -43,7 +43,7 @@ int main(void)
     t_check("handler ran outside the 16 KB program stack", d > 0x4000L, 1);
     t_check("event during the handler ignored (guard)", nested_calls, 0);
     t_check("handler saw the state as it was", state_seen_ok, 1);
-    ok = 1; for (k = 0; k < 0x55; k++) if (DAT_0005efe0[k] != (unsigned char)(k * 3 + 1)) ok = 0;
+    ok = 1; for (k = 0; k < 0x55; k++) if (g_vga_state[k] != (unsigned char)(k * 3 + 1)) ok = 0;
     t_check("video state put back after the handler", ok, 1);
     t_check("EAX preserved", reg_after[0], 0x12340002); t_check("EBX preserved", reg_after[1], 0x00050001);
     t_check("ECX preserved", reg_after[2], 0x00070140); t_check("EDX preserved", reg_after[3], 0x000900c8);

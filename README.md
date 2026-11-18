@@ -107,7 +107,11 @@ with the game's loader.
     make test        the tests of tests/manifest.txt: compare with tests/expected/, summary, exit status 1 on any difference
     make test-slow   the hardware-timed ones (real timer and keyboard: about a minute)
     make goldens     rewrite the expected files - refused unless build/CODE.1 and CODE.2 are the exact build
-    make coverage    which functions the tests certify (tested / reached / untested per module and class)
+    make coverage    which functions the tests certify (tested / reached / executed / untested per module and class)
+    make coverage-run  the integration runs once more with every C function instrumented (INT 3 on its first byte,
+                     one trap each), recording which functions ran; then the coverage report
+    make mutate      break it once: every function a unit test declares (`covers:`) is made RET in turn and the
+                     test rerun - it must fail; plus a check that every expected file's comparison is not vacuous
 
 - `tests/t.h`, `tests/t.c`: the framework (C89): one line per case, last line PASSED / FAILED, CRC-32, a seeded
   generator, state dumps, `V(code1, code2)` for twin tests, `covers:` lines.
@@ -119,9 +123,20 @@ with the game's loader.
   game's files and therefore need a copy of the installed game and the CD image: set `GAMEDIR` and `GAMEISO` in
   `build.cfg` (section `[tests]`) or in the environment. Without them these tests are reported as SKIPPED. Their
   expected files are derived from the game's data and are kept in `tests/expected-local/` (not tracked).
+- Integration scripts (`tests/integ/*.txt`, language in `tests/fake/script.h`): clicks, keys, the virtual clock,
+  waits on a game variable, and commands that call game functions, write and hash named state, hash the shown
+  page, reseed the generator. Tests: `chars1` (CODE.1 character creation), `world1` (new game, 200 iterations),
+  `save1` / `save2` (save and level round trips), `levels1` (all 32 levels of LEVELS.DAT loaded, level files
+  written), `res1` (every entry of RES0..RES10, NPCS.DAT, OBJECTS.DAT), `step1` (movement, view click, inventory,
+  rest, save and load menus), `combat1`, `cine1` (the 13 cinematics). Each is run twice and must give identical
+  results.
+- Names: tests may use the original or the new names of `names/*.csv`; the runner translates them back as the
+  build does, and `tools/names.py apply` rewrites the test sources too.
+- Measured values (real time) are printed with `t_measure()`: the compared output says only "within lo..hi", the
+  value goes to `MEASURE.LOG`.
 - `tools/refactor/testexe.py` builds and runs one ad-hoc test while you write it.
 
-About 20 s for the unit tests of both programs; with the integration runs about 100 s.
+About 20 s for the unit tests of both programs; with the integration runs about 5 minutes (`cine1` alone 110 s).
 <!-- end of tests section -->
 
 ## The loader

@@ -235,9 +235,9 @@ extern struct map_cell_bits g_level_map[];
 #include "world.h"
 #define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)   /* STANDIN: prototype cast, reproduces the original call code */
 struct party_pos_view { unsigned short frac; short cell; };
-/* STANDIN: party x/y cells read as record members through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars */
-#define PARTY_X (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x48))
-#define PARTY_Y (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x44))
+/* STANDIN: party x/y cells read as record members through the level record (0x755d0 = g_level_header - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars */
+#define PARTY_X (*(struct party_pos_view *)((char *)&g_level_header - 0x48))
+#define PARTY_Y (*(struct party_pos_view *)((char *)&g_level_header - 0x44))
 /* the map width g_level_map_width read as the level-record member (world.h): no memory node */
 void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char *monster_index)
 {
@@ -264,7 +264,7 @@ void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char 
     new_row.value = step_row.value + monster->row;
     can_move = move_can_stand_at(new_row.value, new_col.value, monster_index); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
     if ((short)can_move) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
-        row_offset = new_row.part.cell * B00075618_b1.width;
+        row_offset = new_row.part.cell * g_level_header.width;
         monster->cell = new_col.part.cell + row_offset;
         monster->col = new_col.value;
         monster->row = new_row.value;
@@ -327,9 +327,9 @@ extern struct snd_base_view g_snd_base_monster; /* STANDIN: record view, -1 memo
 #include "world.h"
 #define mon_think_type8_stalker ((void (*)(struct thinking_monster *, char *))mon_think_type8_stalker)   /* STANDIN: prototype cast, reproduces the original call code */
 union party_pos { int value; struct { unsigned short frac; short cell; } part; };
-/* STANDIN: the party cells read as records through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars */
-#define PARTY_X (*(union party_pos *)((char *)&B00075618_b1 - 0x48))
-#define PARTY_Y (*(union party_pos *)((char *)&B00075618_b1 - 0x44))
+/* STANDIN: the party cells read as records through the level record (0x755d0 = g_level_header - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars */
+#define PARTY_X (*(union party_pos *)((char *)&g_level_header - 0x48))
+#define PARTY_Y (*(union party_pos *)((char *)&g_level_header - 0x44))
 /* the map size as level-record members (world.h), no memory node */
 extern short g_monster_turn_step[];
 
@@ -364,9 +364,9 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
     if (mon_cannot_see_party(monster->type)) {
-        dcol = B00075618_b1.width;
+        dcol = g_level_header.width;
         dcol *= rand();
-        tt = B00075618_b1.height; drow = tt; /* STANDIN: copy through tt (+1 in-block node) */
+        tt = g_level_header.height; drow = tt; /* STANDIN: copy through tt (+1 in-block node) */
         drow *= rand();
         dcol = PARTY_X.value - ((int)((unsigned)dcol >> 15) << 16);
         drow = PARTY_Y.value - ((int)((unsigned)drow >> 15) << 16);
@@ -451,7 +451,7 @@ extern void mon_think(struct thinking_monster *monster, char *monster_index, int
 /* struct FIX: defined above */
 struct moving_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 6, held : 1, flag_b7 : 1; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 extern void move_step_vector(int *, int *, int, int); 
-#define g_level_map_width (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
+#define g_level_map_width (*(short *)((char *)&g_level_header + 1)) /* STANDIN: view, g_level_header + 0x1 */
 
 void mon_move(struct moving_monster *monster, char *monster_type, char *monster_index)
 {
@@ -541,7 +541,7 @@ void world_step(void)
     unsigned char *object_type, *missile_type; int i; struct world_monster *obj; struct monster_type_view *type;
     int tt; /* STANDIN: named temp for the copy below (pass-1 tie order) */
     if (g_world_active) {
-        for (i = 0; i < B00075618_b1.n_monsters; i++) {
+        for (i = 0; i < g_level_header.n_monsters; i++) {
             obj = &g_monsters[i];
             type_ptr = &g_monster_types[obj->type]; type = type_ptr; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
             if (obj->flags & MONSTER_ABSENT) continue;
@@ -572,19 +572,19 @@ void world_step(void)
             } else obj->timer--;
         }
     }
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         obj = &g_fixtures[i];
         if (obj->type != 0x54) {
             object_type = g_fixture_types + obj->type * OBJECT_TYPE_SIZE;
             obj->frame = (obj->frame + 1) % object_type[5];
         }
     }
-    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
+    for (i = 0; i < g_level_header.n_floor_items; i++) {
         obj = &g_floor_items[i];
         if (obj->thrown && thrown_item_step(obj, 1)) {
-            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * OBJECT_RECORD_SIZE);
+            memmove(&g_floor_items[i], &g_floor_items[i + 1], (g_level_header.n_floor_items - 1 - i) * OBJECT_RECORD_SIZE);
             i--;
-            B00075618_b1.n_floor_items--;
+            g_level_header.n_floor_items--;
         }
     }
     for (i = 0; i < g_missile_count; i++) {

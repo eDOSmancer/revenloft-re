@@ -967,6 +967,29 @@ Certifies: stand-in removal, natural C for a function, type unification, C repla
 routine and its C version are two implementations under one test), changed helpers. It certifies what the tests
 exercise and nothing else; see appendix C for what is given up.
 
+**Runner additions (phase 1, test side).**
+- *Sessions*: the commands of a DOSBox-X session go into a batch file called from the configuration's AUTOEXEC.
+  DOSBox-X does not start at all when the AUTOEXEC section exceeds about 4 KB (measured: 190 short lines run, 3.9 KB
+  do not), which broke sessions of more than about 10 tests; with the batch, 40 tests build in one session. The
+  batch writes an end marker (a session that never ran is reported as such), file names carry the process id (two
+  runners in one tree do not collide), `quit warning = false` (a session over its limit is killed, no dialog).
+- *Partial output*: the framework's output functions commit stdout (int 21h 68h) after each line, so a test killed
+  by its time limit keeps what it printed ("timeout: ... output so far kept"); the limit is the manifest's
+  `timeout=`. `t_crc` is table-driven (same values); `t_crc_stubdata()` / `t_stubdata_size()` hash all data stubs
+  of a test (bounds generated in `STUBDATA.ASM`).
+- *Stable goldens for real-time values*: `t_measure()` prints only whether the value is in range; the value goes to
+  `MEASURE.LOG`, which the runner prints and never compares (`irqhw` is now compared in full).
+- *Names*: drivers, linked test files, fakes, fixtures and scripts are translated back to the original names through
+  `names/*.csv` before compiling (lenient: a token that is no database name stays), so tests may be written with
+  either name set; `tools/names.py apply` rewrites the test sources named by the manifest. Trial (scratch clone):
+  200 symbols renamed (120 of them used by tests), `names.py apply new` changed 74 files (18 under `tests/`),
+  `make` both SHA-1 OK, `make test` 22 of 22 green, `make coverage` unchanged.
+- *Break it once* (`make mutate`): for every function a unit test declares and links, the test is rebuilt with that
+  function's first byte replaced by RET (patched in the OMF object) and rerun; the result must differ from the
+  expected file. 76 of 76 mutants killed (both programs, 77 s); plus a comparison self-check over every expected
+  file. Hardware helpers of the interrupt-level tests are in `tests/hw.c` (`tests/include/hw.h`); `init=` is
+  exercised by test `init`.
+
 ### 5.6 Gate d': integration tests through the platform seam
 
 A subsystem is driven through the lowest layer it needs, with that layer replaced by fakes, and its observable
@@ -1090,6 +1113,39 @@ twice against the exact build and must print the same text both times before its
 | (2) scripted creation -> `CHARS`, determinism | `chars1`: 21 clicks at the card centres of the hit-test table `DAT_0003087c`, two names typed, `tick` before each roll | `CHARS` 2336 bytes (two characters, slots 3 and 4 unused), exit 10; **two runs and two separate invocations byte-identical**; 25 s per run (screen fades wait on the emulated retrace) |
 | (3) CODE.2 relinked: new game, N iterations, state and screen | `world1`: the `CHARS` of `chars1`, empty `WORK\`, two clicks (the game waits for a press, then a release-and-press, before the first frame), 200 main-loop iterations, dump | exit 0x4d; state CRCs (party, quest flags, palette, the game's whole data 179704 bytes), four plane CRCs, `WORK\SAVE.DAT` and `WORK\LEV022.DAT`; two runs identical; 4.7 s per run |
 | (4) save round trip | `save1` (the sample save `SAVE01`), `save2` (the save and level file `world1` wrote): loader, then save and level writer, clock stopped, no frame in between | `SAVE.DAT` identical from byte 0x32 on (bytes 0 - 0x31 are the slot name: "TEMP" for slot -1) for both; `LEVnnn.DAT` identical for the produced one; the sample's differs in byte 0 (never written) and in 41 bytes of the automap cell classes (0x15c8 - 0x1787) - reported by `save1`, cause not read yet; 1.7 s per run |
+
+**Phase 1: scripted play beyond the start-up (task 1.12).** The script language grew (`tests/fake/script.h`):
+right clicks, `until` (wait for a game variable), and commands at quiet points - `call` any game function with
+arguments, `set` / `copy` / `val` / `crc` / `crcp` named state, `srand`, `file`, `screen`, `dump`, `res` - with game
+symbols written by name (original or new): `relink.py` resolves them in `RELINK.MAP` to `@object:offset` plus an
+anchor line. Waits the script does not serve are answered by `auto` (a click after 2000 mouse polls without a
+main-loop iteration; a key inside a command), or end the run with a code instead of hanging. Mouse clicks are also
+delivered at the key peek `FUN_00040b40`: the inventory loop polls only the keyboard and the click ring.
+*Executed-function coverage* (`testrun.py --cover`, `make coverage-run`): one extra run per integration test with
+`COVER.LST` present; an XI start-up entry (`tests/fake/cover.asm`, before `main`) replaces the first byte of every C
+function of the game (`names/*.csv` kind func, minus the fakes) by INT 3 and installs a DPMI exception-3 handler
+(int 31h 0203h) that records the function, restores the byte and resumes it - one trap per function, so the run is
+the same run: its result equals the normal run's except the CRC of the whole data segment (which contains the
+fakes' tables; for `res1` also block CRCs that hold heap pointers). It is exact for C functions that ran; it does
+not see assembler routines, static functions, or code that ran before the C library's initialisers.
+
+| test | script | per run | functions that ran | what it pins / found |
+|---|---|---|---|---|
+| `chars1` (CODE.1) | 21 clicks, 2 names, 2 ticks | 25.3 s | 149 | (phase 0) |
+| `world1` | 2 clicks, 200 iterations | 4.5 s | 192 | (phase 0) |
+| `save1`, `save2` | load, save, level write | 1.5 s | 190 | (phase 0) |
+| `levels1` | the 32 levels of `LEVELS.DAT` loaded by `FUN_000281b4` at the quiet point, one iteration and a dump each, the 32 level files written (size, CRC) | 7.4 - 8.2 s | 207 | 7 levels show a message on entry that waits for a click: `auto` |
+| `res1` | every entry of RES0..RES10 made resident by `FUN_0003ecb4` (6739 entries, 42 unused slots of the offset tables skipped - loading one is a fatal "non-resource" error), released again; NPCS.DAT and OBJECTS.DAT reloaded and hashed | 13.8 s | 189 | all of a group do not fit in memory: entries the game had not loaded are released after hashing; block CRCs from the heap's block size minus 30 (no padding byte), pointers inside some blocks make them layout-dependent |
+| `step1` | pinned `srand`; 120 iterations; keypad keys forward 10, turn 6, strafe 4, back 5; a click into the view; inventory (portrait click, right click); rest; save menu slot 0 with Enter on the name; load menu slot 0 | 5.1 s | 243 | movement through the key reader's codes 0x147 - 0x150 (one per iteration); `SAVE01\SAVE.DAT` written |
+| `combat1` | pinned `srand`; monster record 0 moved onto the party; 4 rounds of member 0's left hand (`FUN_000314b8`), 30 iterations each; one spell (`FUN_0001b950(1, 0)`) | 4.5 s | 204 | the monster records change in rounds 0 - 1, the party only after the spell: not a full encounter (not read why) |
+| `cine1` | `FUN_00023ef8(n)` for n = 0..12, 10 last: the game ends after it with exit code 0 | 55 s | 241 | the CD's CINEnn.ANM; timed by the virtual clock |
+
+All measured runs together: CODE.2 294 C functions not covered by unit tests ran in an integration run (`make
+coverage`), CODE.1 134. Not scriptable with polling fakes: loops that wait only on the click ring the mouse
+driver's interrupt fills (the automap `FUN_00013634`, which also flushes the ring on entry) - they need events
+delivered by an interrupt (an IRQ0-driven fake), left for later; dialogue `FUN_00026524(n)` (range of n unknown);
+CODE.1 creation paths other than `chars1`'s and the title to its end (card positions of the other races and classes
+not read).
 
 What this means for phases 3 - 4: subsystem behaviour can be certified on the relinked exact build through the
 fakes, with the shown screen, the state and the files as goldens; no video fake is needed. Limits found: a world
@@ -1292,6 +1348,21 @@ their modules (for zero arguments; the guards are flags the init functions set).
 and its PIT reprogramming are third-party code and are not tested; what the game's handler does on a reprogrammed
 timer is covered by experiment 20.
 
+**Phase 1 additions (task 1.13, `t_irq.c`, both programs).** Every byte 01..ff through port 60h and the handler,
+in order, with the state after each (current key, last keypad key, shift bits, held count, axis, sense, pause, quit
+bits, space latch: 255 lines per program; all 255 differ between the twins, which carry different movement-intent,
+pause and Esc state through the sweep - not compared column by column yet) - this
+takes every branch of the handler: each shift key down and up, each of the 11 keypad codes (0x47..0x51; the six with
+a movement intent and the five without), the hot keys Alt+Q, F9, P, Space, a release of a key that is not held, the
+code 0x80 (taken as a press: `k > 0x80` is the release test), and the E0 prefix (seen as the release of 0x60: the
+current key falls back to the last keypad key). E0-prefixed sequences (cursor keys, right Ctrl / Alt, the fake
+shift) are recorded separately. Held-list overflow: 14 distinct keys through `FUN_000407f0` (the mouse callback's
+joystick path, which has no bound check) give count 14 and write two bytes beyond the 12-byte list; the lookup
+`FUN_000408bc` finds the 13th; removing them all brings the count back to 0 - recorded as today's behaviour in both
+programs. Not done: the multi-step shared-variable hazards of `isr_shared.csv` (a key arriving between the read and
+the clear of the current key or the space latch) - a deterministic demonstration needs the handler fired between two
+given instructions (single-step trap); the fakes of 5.6 deliver events at polls, where the hazard cannot occur.
+
 **What stays untestable: preemption.** No test here makes a handler interrupt other code at a chosen instruction.
 What replaces a test is a review checklist: every data object referenced both from handler context and from the
 rest of the program (`tools/refactor/isrshared.py`, `docs/refactor/isr_shared.csv`: 93 objects - 21 in CODE.1, 72 in
@@ -1414,8 +1485,8 @@ one word per concept (member, monster, fixture, item, missile, cell, level, ques
 | 1.9 formats written down | appendix A grows into `docs/formats/*.md`, each field with the code that reads it | 15 file types |
 | 1.10 unit tests, classes 1 and 2 | every class 1 and class 2 function becomes a declared target of a passing test; order by the early-return table of 5.7 (rules first: dice, combat arithmetic, items, spell slots, character generation; then library helpers) | 343 C functions |
 | 1.11 unit tests, assembler on vectors | LZSS, strip merge, fixed-point, projection; the planar sprite conversions and block copies of the video assembler against a plain memory buffer where the routine takes a pointer | the class 1 / 2 assembler routines and those of 4.7 marked "no" in the first column |
-| 1.13 interrupt-level tests on unmodified code (5.8) | per program: handler module test (install / fire / restore; every branch of the keyboard handler: each shift key down and up, each of the 11 keypad codes, each hot key, the extended prefix E0; tick hook with the double-click timeout pending and not), mouse callback stub test, the C mouse handler as a function of five arguments (event masks: move, each button down / up, double click window, the three joystick masks with values around the +-1000 thresholds, cursor shown / hidden), mouse install call; hardware-fired property runs (timer rate at two divisors, `AUTOTYPE` keys) marked slow and run before tags, not on every `make test`; the checklist `isr_shared.csv` reviewed once and annotated (which accesses are safe and why) | 2 handler modules (19 functions each), 2 callback stubs, 2 C mouse handlers; 93 checklist objects |
-| 1.12 integration tests on unmodified code | the table of 5.6, in its order: formats first (levels, save, resources), then view, world step, screens, combat, dialogue, cinematics, character creation | 12 test groups |
+| 1.13 interrupt-level tests on unmodified code (5.8) | per program: handler module test (install / fire / restore; every branch of the keyboard handler: each shift key down and up, each of the 11 keypad codes, each hot key, the extended prefix E0; tick hook with the double-click timeout pending and not), mouse callback stub test, the C mouse handler as a function of five arguments (event masks: move, each button down / up, double click window, the three joystick masks with values around the +-1000 thresholds, cursor shown / hidden), mouse install call; hardware-fired property runs (timer rate at two divisors, `AUTOTYPE` keys) marked slow and run before tags, not on every `make test`; the checklist `isr_shared.csv` reviewed once and annotated (which accesses are safe and why). **Test side, phase 1:** `t_irq.c` drives every byte 01..ff and E0 sequences through the handler (all branches) and the held-list overflow on both programs (5.8); not done: the C mouse handlers' remaining branches beyond 0.11's 17 events, the tick hook variants, the shared-variable hazards (need a single-step trigger), the checklist review | 2 handler modules (19 functions each), 2 callback stubs, 2 C mouse handlers; 93 checklist objects |
+| 1.12 integration tests on unmodified code | the table of 5.6, in its order: formats first (levels, save, resources), then view, world step, screens, combat, dialogue, cinematics, character creation. **Test side, phase 1:** `levels1`, `res1`, `step1`, `combat1`, `cine1` (5.6), each run twice identically, executed functions measured (`make coverage-run`); views at chosen positions are the per-level dumps of `levels1` and the movement dumps of `step1`; open: automap and other interrupt-fed loops, dialogue, a real encounter, CODE.1 creation paths | 12 test groups |
 
 What remains of phase 1 (after the per-file pass and its follow-up): 1.3 the record splits and members listed in
 `unknowns.md`; 1.4 constants of the remaining literals as their meaning is found; 1.6 the byte-offset party accesses;
@@ -1673,13 +1744,17 @@ how many vectors it takes before a deliberate fault in the C unpacker is caught 
 
 - **Pre-refactor integration tests** (5.6): built and run (0.9) - both programs start, run and exit with the timer /
   keyboard and mouse modules replaced and no interrupt hooked; the emulated VGA is read back headless; two runs
-  give identical results. Not tried: a world step count instead of main-loop iterations; scripted play beyond
-  the start (moving, fighting, menus through clicks); the request log of the sound entry points (the runs are quiet
-  with device 0x71 but nothing records the requests); the sample level file's automap difference (5.6) is not
-  explained.
+  give identical results. Phase 1 (1.12): scripted play beyond the start - all levels, all resources, movement,
+  inventory, rest, save and load menus, a monster moved onto the party with melee and a spell, the cinematics -
+  each run twice with identical results, and the functions that ran measured. Not tried: a world step count instead
+  of main-loop iterations; the automap and other loops that wait only on the interrupt-filled click ring (the
+  polling fakes cannot reach them); a real encounter (the moved monster does not hit back within 120 iterations:
+  not read why); dialogue `FUN_00026524` (argument range unknown); CODE.1 creation paths other than chars1's;
+  the request log of the sound entry points; the sample level file's automap difference (5.6) is not explained.
+  The `res` CRCs include heap pointers inside some loaded blocks: valid while the code is byte-identical.
 - **Unit test mechanism**: in `make test` (0.7): 18 test runs in two sessions per program, 22 s, all bound; a class 2
   test in CODE.2 with other modules' state as data stubs (`t_drop.c`). Not tried: a test linking several large
-  modules; a test that uses `init=` (implemented, not exercised by a committed test).
+  modules. `init=` is exercised by test `init` (phase 1).
 - **Twin table** (`docs/refactor/twins.csv`): function pairs come from an alignment of sizes, data pairs from
   position; 5 module pairs were exercised by a test, and only the symbols those tests name are confirmed (about
   70 of 401 rows; after 0.11, 85 of the 361 paired rows are named by a twin test, `make coverage`). 13 functions have no partner in the table (in `m184d0`, `m1be70`, `a19ca0`, `a1db80`, `m1e190`

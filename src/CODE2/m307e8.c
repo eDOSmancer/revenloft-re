@@ -19,7 +19,7 @@ int g_snd_base_script;
 char *g_shade_table;
 int g_snd_base_monster;
 int g_snd_base_world;
-struct level_header B00075618_b1;
+struct level_header g_level_header;
 int g_snd_base_dialogue;
 int g_ray_aux_offset;
 int g_view_scale;
@@ -134,14 +134,14 @@ struct monster_dir_bits { unsigned short lo : 3, dir : 3, hi : 10; };
 void mon_snap_to_grid(void)
 {
     int mon, row, col;
-    for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
+    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
         *(short *)(g_monsters + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
         *(short *)(g_monsters + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
         MON_DIR(mon).dir &= 6;
     }
-    for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
+    for (mon = 0; mon < g_level_header.n_monsters; mon++) {
         if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
         row = MON_ROW(mon);
@@ -200,8 +200,8 @@ void door_play_sound(unsigned char *door)
     { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of two scalars this function does not use; they only reproduce the original code generation of this function (extra zero-savings memory nodes for the register allocator) */
     delta[0] = abs(door[4] - g_party_row);
     delta[1] = abs(door[5] - g_party_col);
-    wall_type = door[5] + B00075618_b1.width * door[4];
-    wall_type = B00075618_b1.wall_tex0[g_level_map[wall_type] & 0x3f];
+    wall_type = door[5] + g_level_header.width * door[4];
+    wall_type = g_level_header.wall_tex0[g_level_map[wall_type] & 0x3f];
     dist = delta[delta[1] > delta[0]];
     falloff = 0x40 - dist * 8;
     volume = ((unsigned short)falloff * 0xff + 0x20) / 0x40;
@@ -227,7 +227,7 @@ void door_anim_step(void)
 {
     int col_settle, col_step, off;
     if (g_doors_moving) {
-        for (col_step = 0; col_step < B00075618_b1.width; col_step++) {
+        for (col_step = 0; col_step < g_level_header.width; col_step++) {
             if (g_level_col_doors[col_step]) {
                 off = 0;
             next_moving: if (g_level_col_doors[col_step][off] != 0) {
@@ -242,7 +242,7 @@ void door_anim_step(void)
             }
         }
         if (g_doors_moving == 0) {
-            for (col_settle = 0; col_settle < B00075618_b1.width; col_settle++) {
+            for (col_settle = 0; col_settle < g_level_header.width; col_settle++) {
                 if (g_level_col_doors[col_settle]) {
                     off = 0;
                 next_settle: if (g_level_col_doors[col_settle][off] != 0) {
@@ -379,17 +379,17 @@ use:
         if (interact_lock_key_pickable(lock[6])) {
             party_find_thief(&thief, &skill);
             if (thief != -1) {
-                roll = FUN_0002c328(1, 0x14, 0, 0);
+                roll = dice_roll(1, 0x14, 0, 0);
                 skill += 3;
                 if (roll != 0x14 && roll >= skill) {
                     snd_sfx_queue(g_snd_base_world + 6, 0xff, 1, 2);
                     script_run_trigger((signed char)lock[2]);
                     lock[1] &= 0xfb;
-                } else if (FUN_0002c328(1, 0x14, 0, 0) <= 2) {
+                } else if (dice_roll(1, 0x14, 0, 0) <= 2) {
                     cursor_set_held_item(-1, 0);
                     g_pending_story_event = 0x41;
                 } else g_pending_story_event = 0x40;
-            } else if (FUN_0002c328(1, 0x14, 0, 0) <= 2) {
+            } else if (dice_roll(1, 0x14, 0, 0) <= 2) {
                 cursor_set_held_item(-1, 0);
                 g_pending_story_event = 0x41;
             } else g_pending_story_event = 0x40;
@@ -435,8 +435,8 @@ int interact_click_switch(int tex_row, int tex_col, unsigned wall_tex, struct ma
         }
     }
     if (*(unsigned short *)((char *)&g_switch_hit_table + k * 6) == 0xffffffff) goto fail;
-    wall_type = sw->col + B00075618_b1.width * sw->row;
-    wall_type = B00075618_b1.wall_tex0[g_level_map[wall_type] & 0x3f];
+    wall_type = sw->col + g_level_header.width * sw->row;
+    wall_type = g_level_header.wall_tex0[g_level_map[wall_type] & 0x3f];
     sound = SWITCH_SOUND_DEFAULT;
     for (j = 0, table_off = 0; table_off < SWITCH_SOUND_ENTRIES * 4; j++, table_off += 4) {
         if (*(short *)((char *)&g_switch_sound_table + table_off) == wall_type) break;
@@ -452,7 +452,7 @@ fail:
 
 #include "world.h"
 struct item_table_ref { unsigned char *p; };
-#define ITEM_TABLE (((struct item_table_ref *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types, read through the level header record (the pointer lies 0x40 bytes before it: same address and bytes); a record access is no memory node for the -oa register allocator, and the module keeps world.h's one declaration of g_item_types */
+#define ITEM_TABLE (((struct item_table_ref *)((char *)&g_level_header - 0x40))->p) /* STANDIN: the item-table pointer g_item_types, read through the level header record (the pointer lies 0x40 bytes before it: same address and bytes); a record access is no memory node for the -oa register allocator, and the module keeps world.h's one declaration of g_item_types */
 #include "records.h"
 #define MEMBER0_FLAGS ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(int, unsigned char))cursor_set_held_item)
@@ -562,7 +562,7 @@ extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_h
 #include "world.h"
 #define MEMBER0_FLAGS ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(short, int))cursor_set_held_item)
-#define ITEM_TABLE (((struct item_table_ref *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer read through the level header record (see hud_click_member) */
+#define ITEM_TABLE (((struct item_table_ref *)((char *)&g_level_header - 0x40))->p) /* STANDIN: the item-table pointer read through the level header record (see hud_click_member) */
 extern signed char g_open_container[];
 
 #define MEMBER_FLAG_WORD(member) (*(unsigned short *)(MEMBER0_FLAGS + (member) * MEMBER_SIZE))
@@ -638,8 +638,8 @@ extern struct floor_item_rec g_floor_items[]; extern short g_held_item; extern i
 void floor_item_take(int index)
 {
     cursor_set_held_item(g_floor_items[index].item_type, g_floor_items[index].identified);
-    memmove(&g_floor_items[index], &g_floor_items[index + 1], (B00075618_b1.n_floor_items - 1 - index) * OBJECT_RECORD_SIZE);
-    B00075618_b1.n_floor_items--;
+    memmove(&g_floor_items[index], &g_floor_items[index + 1], (g_level_header.n_floor_items - 1 - index) * OBJECT_RECORD_SIZE);
+    g_level_header.n_floor_items--;
     if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
     if (g_held_item == 0x49) g_pending_story_event = 0x25;
     if (g_held_item == 0x9e) g_pending_story_event = 0x36;
@@ -674,7 +674,7 @@ void story_check_seed_puzzle(void)
     if (g_level != LEVEL_SEED_PUZZLE) return;
     if (quest_flag_test(QUEST_SEED_PUZZLE_SOLVED)) return;
     memset(covered, 0, sizeof(covered));
-    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
+    for (i = 0; i < g_level_header.n_floor_items; i++) {
         if (FLOOR_ITEMS_VIEW[i].type == ITEM_PUZZLE_MARKER) {
             for (k = 0; k < 4; k++) {
                 if (FLOOR_ITEMS_VIEW[i].col == goal_cells[k * 2] && FLOOR_ITEMS_VIEW[i].row == goal_cells[k * 2 + 1]) {
@@ -725,13 +725,13 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
         *(short *)&pos[1] = CELL_CENTRE;
         *(short *)&pos[0] = CELL_CENTRE;
     }
-    cell = ((short *)pos)[3] * B00075618_b1.width + ((short *)pos)[1];
+    cell = ((short *)pos)[3] * g_level_header.width + ((short *)pos)[1];
     if (move_can_stand_at(pos[1], pos[0], 0x190) == 0) {
         pos[1] = origin_row;
         pos[0] = origin_col;
-        cell = ((short *)pos)[3] * B00075618_b1.width + ((short *)pos)[1];
+        cell = ((short *)pos)[3] * g_level_header.width + ((short *)pos)[1];
     }
-    count = B00075618_b1.n_floor_items;
+    count = g_level_header.n_floor_items;
     if (count == FLOOR_ITEM_MAX) {
         memmove(FLOOR_ITEMS_BYTES, FLOOR_ITEMS_BYTES + OBJECT_RECORD_SIZE, 0x19b2);
         count = 299;
@@ -743,7 +743,7 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
     *(short *)(FLOOR_ITEMS_BYTES + rec + 0xc) = cell;
     ((struct floor_item_bits *)(FLOOR_ITEMS_BYTES + rec + 0x14))->z = 0;
     ((struct floor_item_bits *)(FLOOR_ITEMS_BYTES + rec + 0x14))->identified = identified;
-    B00075618_b1.n_floor_items++;
+    g_level_header.n_floor_items++;
     if (redraw) cursor_set_held_item(-1, 0);
     if (item_type == ITEM_PUZZLE_MARKER) story_check_seed_puzzle();
 }
@@ -1141,8 +1141,8 @@ void interact_wall_hit_far(int size, int click_v, int column, int *out_wall_tex,
     rec = (struct view_column *)(column * 0x1c + (int)g_view_columns);
     *out_wall_tex = rec->tex_wall;
     *out_tex_col = rec->tex_col >> 6;
-    *out_cell_col = rec->cell % B00075618_b1.width;
-    *out_cell_row = rec->cell / B00075618_b1.width;
+    *out_cell_col = rec->cell % g_level_header.width;
+    *out_cell_row = rec->cell / g_level_header.width;
     span = size * 4;
     base = 0x84 - span / 2;
     base += span / 8;

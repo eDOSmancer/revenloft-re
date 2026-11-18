@@ -1,0 +1,80 @@
+# CODE.2 world step and screens on the unmodified game (task 1.12): from the start of world1 (CHARS of chars1), with
+# the generator pinned (srand), N main-loop iterations, then movement through the main loop's own key reader (keypad
+# codes 0x148 forward, 0x147 turn left, 0x14d strafe right, 0x150 back; one key per iteration), a click into the view
+# (door / object in front), the inventory (left click on member 0's portrait, closed by a right click), and the
+# screens entered through their own functions with `auto` answers for the waits inside them: rest rest_party (Esc), save menu save_screen_save (slot 0, Enter on the name) and load
+# menu save_screen_load (slot 0).  Not here: the automap automap_screen - its loop only drains the click ring, which the
+# mouse driver's interrupt fills (it flushes the ring on entry); the polling fakes cannot deliver into it.  A dump (state CRCs and the shown page) after each part.
+# reaches: game_main_loop view_render_frame world_step party_motion_update ui_click_dispatch interact_click inventory_loop rest_party save_screen_save save_screen_load
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+srand 1234
+frames 20
+dump
+frames 100
+dump
+note forward 10
+key 328
+key 328
+key 328
+key 328
+key 328
+key 328
+key 328
+key 328
+key 328
+key 328
+frames 1
+dump
+note turn left 6
+key 327
+key 327
+key 327
+key 327
+key 327
+key 327
+frames 1
+dump
+note strafe right 4
+key 333
+key 333
+key 333
+key 333
+frames 1
+dump
+note back 5
+key 336
+key 336
+key 336
+key 336
+key 336
+frames 1
+dump
+note click into the view
+click 128 160
+frames 5
+dump
+note inventory
+click 350 28
+screen inventory
+rclick 200 160
+frames 3
+dump
+note rest
+auto 200 160 27
+call rest_party
+frames 1
+dump
+note save menu slot 0
+auto 33 55 13
+call save_screen_save
+frames 1
+dump
+note load menu slot 0
+call save_screen_load
+frames 1
+dump
+file SAVE01\SAVE.DAT
+call exit 77

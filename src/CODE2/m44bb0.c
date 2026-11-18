@@ -95,9 +95,9 @@ void decal_draw_all(void)
     y_first = ((short *)&g_party_y)[1] - DECAL_WINDOW_RADIUS;
     y_end = ((short *)&g_party_y)[1] + DECAL_WINDOW_RADIUS;
     if (x_first < 0) x_first = 0;
-    if (x_end > B00075618_b1.width) x_end = B00075618_b1.width;
+    if (x_end > g_level_header.width) x_end = g_level_header.width;
     if (y_first < 0) y_first = 0;
-    if (y_end > B00075618_b1.height) y_end = B00075618_b1.height;
+    if (y_end > g_level_header.height) y_end = g_level_header.height;
     for (cell_x = x_first; cell_x < x_end; cell_x++) {
         in_run = 0;
         for (cell_y = y_first, k = 0; cell_y < y_end; cell_y++, k++) {

@@ -256,8 +256,8 @@ void sky_hourly_update(void)
     hour = hour % 0x18;
     g_time_of_day = ((unsigned)hour << 16) + (g_time_of_day & 0xffff);
     if (hour != g_sky_last_hour) {
-        if (B00075618_b1.sky_set != 0xff) {
-            sky_object = ((unsigned short **)g_sky_sets)[B00075618_b1.sky_set];
+        if (g_level_header.sky_set != 0xff) {
+            sky_object = ((unsigned short **)g_sky_sets)[g_level_header.sky_set];
             if (g_hour_darkness[hour] < 10) {
                 sky_object[0] = SKY_PIC_SUN;
                 g_sky_night_picture = -1;

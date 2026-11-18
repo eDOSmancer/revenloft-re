@@ -3,7 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2GAME_H
 #define _C2GAME_H
-extern int FUN_0002c328(int,int,int,int);
+extern int dice_roll(int,int,int,int);
 extern void game_exit(int);
 extern void game_init(int);
 extern void game_main_loop(void);

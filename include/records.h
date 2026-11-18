@@ -25,12 +25,8 @@ struct party_member {
     short hp, hp_max;                   /* +0x1c +0x1e */
     short level[3];                     /* +0x20 per class slot */
     int xp[3];                          /* +0x26 per class slot */
-#if defined(TEST_CODE1) || defined(TEST_CODE2)
-    unsigned char f32, ab[12], f3f;     /* the earlier view of ability[][] the test drivers use (see the end of this file) */
-#else
     unsigned char ability[7][2];        /* +0x32 [ABIL_*][0] rolled score, [ABIL_*][1] current score (what the rules read);
                                            [ABIL_STR_PCT] exceptional strength percentile */
-#endif
     short inv[21];                      /* +0x40 item per SLOT_* (chars.h), -1 empty */
     struct spell_cell mage_spell[8][10];    /* +0x6a [level - 1][index] */
     struct spell_cell priest_spell[8][10];  /* +0xba */
@@ -171,16 +167,5 @@ struct mouse_state { short x, y, buttons, on; unsigned char page; };   /* x = ro
    module 0x29c80 object reproduces the original's record cuts (as four scalars their 14-byte import entries fill the
    import buffer at 0x29fcd, where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
 struct clip_rect { short x, y, w, h; };
-
-/* The drivers of tests/unit still use the earlier tags and member names; they get the new ones when the test runner
-   translates tests/ through the symbol database.  Only the test drivers see these (-dTEST_CODE1 / -dTEST_CODE2). */
-#if defined(TEST_CODE1) || defined(TEST_CODE2)
-#define PC party_member
-#define MOUSE mouse_state
-#define CLIPR clip_rect
-#define lvl level
-#define maxhp hp_max
-#define f18 age
-#endif
 
 #endif

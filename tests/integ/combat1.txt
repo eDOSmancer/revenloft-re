@@ -1,0 +1,42 @@
+# CODE.2 combat on the unmodified game: from the start of world1, the generator pinned, monster record 0
+# (g_monsters, 0x16-byte records: 16.16 position first) moved onto the party's position, then rounds of melee by
+# member 0 (hud_click_hand(0, 0): the left hand box, -> item_use_hand -> party_attack) with 30 main-loop iterations
+# each (the monster's turn: FUN_0002bdac -> FUN_0001d550), one spell (FUN_0001b950(1, 0)); a dump and the CRC of the
+# first 16 monster records after each round.
+# reaches: hud_click_hand item_use_hand party_attack world_step combat_monster_attack spell_cast
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+srand 4321
+frames 2
+copy g_monsters g_party_x 8
+frames 1
+dump
+crc monsters g_monsters 352
+note round 0
+call hud_click_hand 0 0
+frames 30
+dump
+crc monsters g_monsters 352
+note round 1
+call hud_click_hand 0 0
+frames 30
+dump
+crc monsters g_monsters 352
+note round 2
+call hud_click_hand 0 0
+frames 30
+dump
+crc monsters g_monsters 352
+note round 3
+call hud_click_hand 0 0
+frames 30
+dump
+crc monsters g_monsters 352
+note spell
+call spell_cast 1 0
+frames 30
+dump
+crc monsters g_monsters 352
+call exit 77

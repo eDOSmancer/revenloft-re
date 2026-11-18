@@ -1,0 +1,6 @@
+# init CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 859910150d3b
+init= object DAT_0005c025 = image value 9    9
+not named by init=: DAT_0005c04c zero        0
+address order kept (c025 before c04c)        1
+distance c025 -> c04c in the stub data 1
+PASSED

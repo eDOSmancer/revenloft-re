@@ -47,7 +47,7 @@ extern short g_cell_ring1[8];
 void level_init_neighbour_offsets(void)
 {
     int map_width, map_width2;
-    map_width = B00075618_b1.width;
+    map_width = g_level_header.width;
     map_width2 = map_width * 2;
     g_cell_ring1[0] = -1;
     g_cell_ring1[1] = 1;
@@ -118,14 +118,14 @@ void level_save_work(int level_no)
     if (file == -1) sys_fatal(g_msg_work_open_error);
     off_header = LEVEL_FILE_HEADER_OFFSET;
     pf_file_seek(LEVEL_FILE_HEADER_OFFSET, 0, file);
-    level_write_checked(((char *)&B00075618_b1), LEVEL_HEADER_SIZE, file);
+    level_write_checked(((char *)&g_level_header), LEVEL_HEADER_SIZE, file);
     off_columns = off_header + LEVEL_HEADER_SIZE;
-    for (count = 0; count < B00075618_b1.height; count++) {
-        level_write_checked(&g_level_map[B00075618_b1.width * count], B00075618_b1.width * sizeof(short), file);
-        off_columns += B00075618_b1.width * 2;
+    for (count = 0; count < g_level_header.height; count++) {
+        level_write_checked(&g_level_map[g_level_header.width * count], g_level_header.width * sizeof(short), file);
+        off_columns += g_level_header.width * 2;
     }
     off_monsters = off_columns;
-    for (col = 0; col < B00075618_b1.width; col++) {
+    for (col = 0; col < g_level_header.width; col++) {
         if (g_level_col_wall_objects[col]) {
             count = 0;
             while (g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE] || *(int *)&g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE + 1] & 0x10) count++;
@@ -143,7 +143,7 @@ void level_save_work(int level_no)
     }
     level_write_checked(&g_doors_moving, 1, file);
     off_monsters++;
-    for (col = 0; col < B00075618_b1.width; col++) {
+    for (col = 0; col < g_level_header.width; col++) {
         if (g_level_col_doors[col]) {
             count = 0;
             while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
@@ -159,19 +159,19 @@ void level_save_work(int level_no)
             off_monsters += 2;
         }
     }
-    level_write_checked(g_monsters, B00075618_b1.n_monsters * OBJECT_RECORD_SIZE, file);
-    off_fixtures = off_monsters + B00075618_b1.n_monsters * OBJECT_RECORD_SIZE;
-    level_write_checked(&B00075618_b1.n_fixtures, 2, file);
-    level_write_checked(g_fixtures, B00075618_b1.n_fixtures * OBJECT_RECORD_SIZE, file);
-    off_floor_items = off_fixtures + B00075618_b1.n_fixtures * OBJECT_RECORD_SIZE + 2;
-    level_write_checked(g_floor_items, B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE, file);
-    off_triggers = off_floor_items + B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE;
+    level_write_checked(g_monsters, g_level_header.n_monsters * OBJECT_RECORD_SIZE, file);
+    off_fixtures = off_monsters + g_level_header.n_monsters * OBJECT_RECORD_SIZE;
+    level_write_checked(&g_level_header.n_fixtures, 2, file);
+    level_write_checked(g_fixtures, g_level_header.n_fixtures * OBJECT_RECORD_SIZE, file);
+    off_floor_items = off_fixtures + g_level_header.n_fixtures * OBJECT_RECORD_SIZE + 2;
+    level_write_checked(g_floor_items, g_level_header.n_floor_items * OBJECT_RECORD_SIZE, file);
+    off_triggers = off_floor_items + g_level_header.n_floor_items * OBJECT_RECORD_SIZE;
     level_write_checked(g_level_trigger_scripts, TRIGGER_SCRIPTS_SIZE, file);
     off_automap = off_triggers + TRIGGER_SCRIPTS_SIZE;
-    level_write_checked(&B00075618_b1.width, 2, file);
-    level_write_checked(&B00075618_b1.height, 2, file);
+    level_write_checked(&g_level_header.width, 2, file);
+    level_write_checked(&g_level_header.height, 2, file);
     automap_build_cells();
-    level_write_checked(g_automap_cells, B00075618_b1.width * B00075618_b1.height, file);
+    level_write_checked(g_automap_cells, g_level_header.width * g_level_header.height, file);
     count = automap_notes_size();
     level_write_checked(&count, 4, file);
     level_write_checked(g_automap_notes, count, file);
@@ -226,7 +226,7 @@ void story_possessed_speaks(void)
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
 
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
+#pragma aux dice_roll modify [ebx ecx edx];
 /* Run the daily possession check, then decide for every monster of the level whether it is present: the
    MONSTER_ABSENT_0B bit is cleared and set again when the monster is a dead hostile (hit points <= 0), when
    its type only shows up at certain hours (types 0, 6, 0x11, 0x15/0x50 and 0x18/0x1a are absent between
@@ -238,7 +238,7 @@ void level_set_monster_presence(void)
 {
     int i, absent, hour;
     story_possessed_speaks();
-    for (i = 0; i < B00075618_b1.n_monsters; i++) {
+    for (i = 0; i < g_level_header.n_monsters; i++) {
         absent = 0;
         ((unsigned char *)&monster_table[i])[0xb] &= ~MONSTER_ABSENT_0B;
         if (mon_type_is_hostile(monster_table[i].type) && monster_table[i].hp <= 0) absent = 1;
@@ -285,7 +285,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     monster_table[i].type = 1;
                     monster_table[i].flags = 0x10000000;
-                    monster_table[i].hp = FUN_0002c328(g_monster_types[monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 8, 0, 0);
+                    monster_table[i].hp = dice_roll(g_monster_types[monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) absent = 1; break;
@@ -330,7 +330,7 @@ extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *);
 
 
-extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), FUN_0002c328(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
+extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
 void level_enter(int level_no)
 {
     int fixture_group; short count; unsigned char *door_scratch; int saved_world_active; int old_level; int file; int k; int file_offset; char levels_file_name[11] = "levels.dat"; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; int from_levels_dat; unsigned char *cursor; int door_count; int out_off;
@@ -358,26 +358,26 @@ void level_enter(int level_no)
         pf_file_seek(file_offset + LEVEL_FILE_HEADER_OFFSET, 0, file);
     }
     g_level = level_no;
-    pf_file_read(((unsigned char *)&B00075618_b1), LEVEL_HEADER_SIZE, file);
-    j = B00075618_b1.music;
+    pf_file_read(((unsigned char *)&g_level_header), LEVEL_HEADER_SIZE, file);
+    j = g_level_header.music;
     if (snd_music_get_group() != j || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
     level_init_neighbour_offsets();
     memset(level_map_words, 0, MAP_BYTES);
-    for (k = 0; k < B00075618_b1.height; k++) pf_file_read(level_map_words + B00075618_b1.width * k, B00075618_b1.width * sizeof(short), file);
+    for (k = 0; k < g_level_header.height; k++) pf_file_read(level_map_words + g_level_header.width * k, g_level_header.width * sizeof(short), file);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
         if (g_level_col_wall_objects[k]) {
             mem_free(g_level_col_wall_objects[k]);
             g_level_col_wall_objects[k] = 0;
         }
     }
-    memset(g_level_col_wall_objects, 0, B00075618_b1.width * 4);
+    memset(g_level_col_wall_objects, 0, g_level_header.width * 4);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
         if (g_level_col_doors[k]) {
             mem_free(g_level_col_doors[k]);
             g_level_col_doors[k] = 0;
         }
     }
-    memset(g_level_col_doors, 0, B00075618_b1.width * 4);
+    memset(g_level_col_doors, 0, g_level_header.width * 4);
     if (g_level_trigger_scripts) {
         mem_free(g_level_trigger_scripts);
         g_level_trigger_scripts = 0;
@@ -385,7 +385,7 @@ void level_enter(int level_no)
     door_count = 0;
     if (from_levels_dat == 1) { struct level_record rec;
         door_scratch = mem_alloc(0x2bc);
-        for (k = door_count; k < B00075618_b1.width; k++) {
+        for (k = door_count; k < g_level_header.width; k++) {
             pf_file_read(&count, 2, file);
             if (count) {
                 g_level_col_wall_objects[k] = mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
@@ -404,7 +404,7 @@ void level_enter(int level_no)
                 }
             }
         }
-        for (k = 0; k < B00075618_b1.width; k++) {
+        for (k = 0; k < g_level_header.width; k++) {
             count = 0;
             for (j = 0; j < door_count; j++) if ((door_scratch + j * COLUMN_ENTRY_SIZE)[5] == k) count++;
             if (count) {
@@ -420,7 +420,7 @@ void level_enter(int level_no)
             }
         }
         mem_free(door_scratch);
-        for (k = 0; B00075618_b1.n_monsters > k; k++) {
+        for (k = 0; g_level_header.n_monsters > k; k++) {
             pf_file_read(&rec, LEVEL_FILE_RECORD_SIZE, file);
             monster_table[k].col_cell = rec.col_cell;
             monster_table[k].col_frac = rec.col_frac;
@@ -433,12 +433,12 @@ void level_enter(int level_no)
             monster_table[k].state = 0;
             monster_table[k].frame = 0;
             monster_table[k].mode = 0;
-            monster_table[k].cell = monster_table[k].row_cell * B00075618_b1.width + monster_table[k].col_cell;
-            if (monster_table[k].flags & 0x30000000) monster_table[k].hp = FUN_0002c328((unsigned char)g_monster_types[(unsigned short)monster_table[k].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 8, 0, 0);
+            monster_table[k].cell = monster_table[k].row_cell * g_level_header.width + monster_table[k].col_cell;
+            if (monster_table[k].flags & 0x30000000) monster_table[k].hp = dice_roll((unsigned char)g_monster_types[(unsigned short)monster_table[k].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 8, 0, 0);
             else monster_table[k].hp = 0;
             if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
         }
-        for (k = 0; k < B00075618_b1.n_fixtures; k++) {
+        for (k = 0; k < g_level_header.n_fixtures; k++) {
             pf_file_read(&rec, LEVEL_FILE_RECORD_SIZE, file);
             fixture_table[k].col_cell = rec.col_cell;
             fixture_table[k].col_frac = rec.col_frac;
@@ -450,9 +450,9 @@ void level_enter(int level_no)
             fixture_table[k].frame = 0;
             fixture_group = (rec.type - 2) / 3;
             if (fixture_group >= 0 && fixture_group < 10) g_view_group_fixture[fixture_group] = k;
-            fixture_table[k].cell = fixture_table[k].row_cell * B00075618_b1.width + fixture_table[k].col_cell;
+            fixture_table[k].cell = fixture_table[k].row_cell * g_level_header.width + fixture_table[k].col_cell;
         }
-        for (k = 0; k < B00075618_b1.n_floor_items; k++) {
+        for (k = 0; k < g_level_header.n_floor_items; k++) {
             pf_file_read(&rec, LEVEL_FILE_RECORD_SIZE, file);
             if (rec.type == 0x54) rec.type = 0x58;
             floor_item_table[k].col_cell = rec.col_cell;
@@ -463,10 +463,10 @@ void level_enter(int level_no)
             floor_item_table[k].timer = 0;
             floor_item_table[k].facing = 0;
             floor_item_table[k].frame = 0;
-            floor_item_table[k].cell = floor_item_table[k].row_cell * B00075618_b1.width + floor_item_table[k].col_cell;
+            floor_item_table[k].cell = floor_item_table[k].row_cell * g_level_header.width + floor_item_table[k].col_cell;
         }
     } else {
-        for (k = door_count; k < B00075618_b1.width; k++) {
+        for (k = door_count; k < g_level_header.width; k++) {
             pf_file_read(&count, 2, file);
             if (count) {
                 g_level_col_wall_objects[k] = mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
@@ -475,7 +475,7 @@ void level_enter(int level_no)
             }
         }
         pf_file_read(&g_doors_moving, 1, file);
-        for (k = 0; k < B00075618_b1.width; k++) {
+        for (k = 0; k < g_level_header.width; k++) {
             pf_file_read(&count, 2, file);
             if (count) {
                 g_level_col_doors[k] = mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
@@ -483,22 +483,22 @@ void level_enter(int level_no)
                 pf_file_read(g_level_col_doors[k], count * COLUMN_ENTRY_SIZE, file);
             }
         }
-        pf_file_read(monster_table, B00075618_b1.n_monsters * OBJECT_RECORD_SIZE, file);
+        pf_file_read(monster_table, g_level_header.n_monsters * OBJECT_RECORD_SIZE, file);
         pf_file_read(&k, 2, file);
-        pf_file_read(fixture_table, B00075618_b1.n_fixtures * OBJECT_RECORD_SIZE, file);
-        pf_file_read(floor_item_table, B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE, file);
+        pf_file_read(fixture_table, g_level_header.n_fixtures * OBJECT_RECORD_SIZE, file);
+        pf_file_read(floor_item_table, g_level_header.n_floor_items * OBJECT_RECORD_SIZE, file);
     }
     level_set_monster_presence();
     if (g_opt_step_movement) mon_snap_to_grid();
     g_level_trigger_scripts = mem_alloc(TRIGGER_SCRIPTS_SIZE);
     pf_file_read(g_level_trigger_scripts, TRIGGER_SCRIPTS_SIZE, file);
     pf_file_seek(4, 1, file);
-    pf_file_read(g_automap_cells, B00075618_b1.width * B00075618_b1.height, file);
+    pf_file_read(g_automap_cells, g_level_header.width * g_level_header.height, file);
     pf_file_read(&k, 4, file);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
     if (k < 0x7ff) pf_file_read(g_automap_notes, k, file);
     pf_file_close(file);
-    if (B00075618_b1.sky_set == 0xff) {
+    if (g_level_header.sky_set == 0xff) {
         shade_set_ambient(g_level_env_light[level_no * 3]);
         shade_set_boost(g_level_env_param3[level_no * 3]);
     }
@@ -506,12 +506,12 @@ void level_enter(int level_no)
     sky_hourly_update();
     clock_state_pop();
     g_missile_count = 0;
-    if (!B00075618_b1.fog_range) B00075618_b1.fog_range = 1;
-    g_view_fog_limit = 0x80 - ((0x80 - B00075618_b1.fog_range) * g_opt_distancing + 0x40) / 0x80;
-    j = B00075618_b1.music;
+    if (!g_level_header.fog_range) g_level_header.fog_range = 1;
+    g_view_fog_limit = 0x80 - ((0x80 - g_level_header.fog_range) * g_opt_distancing + 0x40) / 0x80;
+    j = g_level_header.music;
     if (snd_music_get_group() != j || snd_music_get_song() != 1) {
         snd_music_wait_fade();
-        snd_music_play_fade(B00075618_b1.music, 1, MUSIC_FADE_TIME);
+        snd_music_play_fade(g_level_header.music, 1, MUSIC_FADE_TIME);
     }
     if (!g_level_env_table[level_no * 3] && !g_palette_set) g_palette_set = -1;
     view_set_palette_set(g_level_env_table[level_no * 3]);

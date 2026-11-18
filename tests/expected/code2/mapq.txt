@@ -1,0 +1,31 @@
+# mapq CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 81ab08f578e4
+map.1x1.s1 find=1 crc=8cd04c73 deco=0 crc=a23cbbee obj=1 crc=6b1b6e36
+map.1x1.s2 find=1 crc=7b964105 deco=1 crc=eae791f9 obj=0 crc=ecbb4b55
+map.1x1.s3 find=1 crc=0de05236 deco=1 crc=68c7c093 obj=0 crc=ecbb4b55
+map.3x2.s1 find=3 crc=b37facc9 deco=1 crc=d08233fe obj=1 crc=d78b7112
+map.3x2.s2 find=1 crc=9a06ce8c deco=0 crc=a7bfa48d obj=1 crc=7f7150b0
+map.3x2.s3 find=3 crc=ff36f7e8 deco=1 crc=7147e8c8 obj=1 crc=80171cd8
+map.7x5.s1 find=15 crc=ce2bd5cd deco=5 crc=27e4a3eb obj=11 crc=c203a1cd
+map.7x5.s2 find=12 crc=b489e27f deco=8 crc=8fe1fac0 obj=4 crc=2936cfb7
+map.7x5.s3 find=16 crc=d3e2d9c5 deco=9 crc=9fd347c8 obj=7 crc=b1d9d962
+map.16x9.s1 find=35 crc=3ead4a46 deco=21 crc=094ffc5a obj=15 crc=72b588e5
+map.16x9.s2 find=43 crc=41bde85d deco=16 crc=2683b816 obj=24 crc=d4650754
+map.16x9.s3 find=29 crc=62b86509 deco=9 crc=fe02c1f2 obj=17 crc=070fe4e8
+map.30x30.s1 find=94 crc=d3418f10 deco=37 crc=284c4f73 obj=32 crc=732a7118
+map.30x30.s2 find=107 crc=5652abff deco=46 crc=f5db9ae8 obj=44 crc=85ac7895
+map.30x30.s3 find=100 crc=f13a95dd deco=32 crc=3fded6e0 obj=44 crc=5b678219
+map.32x4.s1 find=72 crc=08855074 deco=31 crc=c4cdd66f obj=33 crc=56379a25
+map.32x4.s2 find=62 crc=a5fc1de9 deco=19 crc=1fe9e770 obj=32 crc=a331f69f
+map.32x4.s3 find=62 crc=751f8279 deco=23 crc=5a6385cd obj=39 crc=3cfe4a2a
+edge e930 2000 8000 0000 0000
+edge e9a0 0000 0000 0000 0000
+e8c8 x outside the width                     0
+e8c8 y outside the height                    0
+tex.s1 crc=f97bafa7 t0[0..3]=241,241,247,248 t2[0..3]=10,247,247,247 others=same
+tex.s2 crc=5ffb9d5e t0[0..3]=1,5,244,241 t2[0..3]=5,241,241,1 others=same
+tex.s3 crc=51f02165 t0[0..3]=248,248,0,10 t2[0..3]=242,242,0,0 others=same
+tex.s4 crc=fab8178c t0[0..3]=248,7fff,7fff,7fff t2[0..3]=248,248,248,7fff others=same
+tex.s5 crc=a7b03e18 t0[0..3]=241,10,10,241 t2[0..3]=10,0,0,10 others=same
+tex.s6 crc=b59d37fc t0[0..3]=5,241,5,248 t2[0..3]=248,5,10,5 others=same
+property failures (entry row, bounds, entry 63, header) 0
+PASSED

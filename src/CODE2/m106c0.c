@@ -72,7 +72,7 @@ int automap_find_fixture_at(int col, int row, int start)
 {
     int k;
     if (g_automap_live) {
-        for (k = start; k < B00075618_b1.n_fixtures; k++)
+        for (k = start; k < g_level_header.n_fixtures; k++)
             if (FIXTURE_COL(k) == col && FIXTURE_ROW(k) == row) return k;
         return -1;
     } else {
@@ -102,7 +102,7 @@ int automap_find_floor_item_at(int col, int row, int start)
 {
     int k;
     if (g_automap_live) {
-        for (k = start; k < B00075618_b1.n_floor_items; k++)
+        for (k = start; k < g_level_header.n_floor_items; k++)
             if (FLOOR_ITEM_COL(k) == col && FLOOR_ITEM_ROW(k) == row) return k;
     }
     return -1;
@@ -123,7 +123,7 @@ int automap_find_floor_item_at(int col, int row, int start)
 int automap_find_secret_door_at(int col, int row, int start)
 {
     int k;
-    for (k = start; k < B00075618_b1.n_fixtures; k++)
+    for (k = start; k < g_level_header.n_fixtures; k++)
         if (FIXTURE_TYPE(k) == FIXTURE_TYPE_SECRET_DOOR && FIXTURE_COL(k) == col && FIXTURE_ROW(k) == row) return k;
     return -1;
 }
@@ -159,7 +159,7 @@ int automap_find_monster_at(int col, int row, int index)
 {
     int found = 0; /* STANDIN: the initialiser is a separate dead store that keeps the parameter loads in the entry block in their original order; exists only to reproduce the original code generation */
     { extern int g_view_param_a; int d; d = g_view_param_a; } /* STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator, exists only to reproduce the original code generation */
-    for (; index < B00075618_b1.n_monsters; index++) {
+    for (; index < g_level_header.n_monsters; index++) {
         found = 0;
         if (!(MONSTER_FLAGS(index) & MONSTER_ABSENT_0B)) {
             if (mon_type_is_hostile(MONSTER_TYPE(index)) && MONSTER_COL(index) == col && MONSTER_ROW(index) == row) {
@@ -195,7 +195,7 @@ int automap_find_monster_at(int col, int row, int index)
 int automap_find_ally_at(int col, int row, int start)
 {
     int k;
-    for (k = start; k < B00075618_b1.n_monsters; k++) {
+    for (k = start; k < g_level_header.n_monsters; k++) {
         if (!(MONSTER_FLAGS(k) & MONSTER_ABSENT_0B)) {
             if (mon_type_is_talk_target(MONSTER_TYPE(k)) || mon_type_is_bystander(MONSTER_TYPE(k))) {
                 if (MONSTER_COL(k) == col && MONSTER_ROW(k) == row) return k;
@@ -285,8 +285,8 @@ void automap_draw_cell(int col, int row, int screen_x, int screen_y)
     if (tile == AUTOMAP_CLASS_NONE) return;
     if (tile < AUTOMAP_CLASS_WALL_LIMIT) tile = automap_pick_wall_tile(cell_index, col, row);
     wall_type = MAP_WORDS[cell_index] & 0x3f;
-    g_sprite_colour_a = B00075618_b1.unk_20a[wall_type * 2];
-    g_sprite_colour_b = (B00075618_b1.unk_20a + 1)[wall_type * 2];
+    g_sprite_colour_a = g_level_header.unk_20a[wall_type * 2];
+    g_sprite_colour_b = (g_level_header.unk_20a + 1)[wall_type * 2];
     gfx_draw_res(tile, screen_x, screen_y, g_res_base_hud + 0x34, 0);
     g_sprite_colour_a = 0xb1;
     g_sprite_colour_b = 0xb5;
@@ -513,17 +513,17 @@ void automap_build_cells(void)
 {
     int col, row, index, class_byte;
     struct map_cell *cell;
-    MAP_COLS = B00075618_b1.width;
-    MAP_ROWS = B00075618_b1.height;
+    MAP_COLS = g_level_header.width;
+    MAP_ROWS = g_level_header.height;
     for (col = 0; col < MAP_COLS; col++)
         for (row = 0; row < MAP_ROWS; row++) {
             index = MAP_COLS * row + col;
             class_byte = AUTOMAP_CLASS_NONE;
             cell = &MAP_CELLS[index];
             if (row == g_party_row && col == g_party_col) {
-                if (B00075618_b1.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+                if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
             } else if (cell->seen) {
-                if (cell->wall && B00075618_b1.wall_tex0[cell->wall] != 0x93) {
+                if (cell->wall && g_level_header.wall_tex0[cell->wall] != 0x93) {
                     if (cell->mark) class_byte = AUTOMAP_CLASS_MARKED_WALL;
                     else if (cell->door) {
                         if (!level_find_cell_object(col, row)) class_byte = AUTOMAP_CLASS_DOOR_NO_OBJECT;
@@ -531,11 +531,11 @@ void automap_build_cells(void)
                         else class_byte = AUTOMAP_CLASS_DOOR;
                     } else class_byte = AUTOMAP_CLASS_WALL;
                 } else {
-                    if (B00075618_b1.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+                    if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
                 }
             } else if (cell->wall) {
-                if (B00075618_b1.wall_tex0[cell->wall] == 0x93) {
-                    if (B00075618_b1.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+                if (g_level_header.wall_tex0[cell->wall] == 0x93) {
+                    if (g_level_header.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
                 } else {
                     if (col > 0) {
                         if (row > 0 && OPEN_FLOOR(index - 1 - MAP_COLS)) class_byte = AUTOMAP_CLASS_WALL;
@@ -588,7 +588,7 @@ void automap_draw_screen_frame(void)
     for (y = 0xf0; y < 0x140; y += 8)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
     for (k = 0, x = 0x1a, string_id = AUTOMAP_LEGEND_STRING_BASE; k < AUTOMAP_LEGEND_ICONS; k++, string_id++) {
-        if (k == AUTOMAP_LEGEND_INDOOR_ONLY && B00075618_b1.sky_set != 0xff) continue;
+        if (k == AUTOMAP_LEGEND_INDOOR_ONLY && g_level_header.sky_set != 0xff) continue;
         res_string_get(g_automap_text_buf, string_id);
         gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, g_res_base_hud + 0x34, 0);
         text_draw_at(x, 0xff, g_automap_text_buf, 1);
@@ -1086,7 +1086,7 @@ void automap_print(FILE *fp, FILE *out, int tofile)
             sys_beep();
             return;
         }
-        if (B00075618_b1.height > 0x50) fputc(0xf, fp);
+        if (g_level_header.height > 0x50) fputc(0xf, fp);
     }
     label[0] = 'A';
     label[1] = ' ';
@@ -1443,8 +1443,8 @@ void automap_screen(int unused)
     g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
     if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
-    g_automap_width = B00075618_b1.width;
-    g_automap_height = B00075618_b1.height;
+    g_automap_width = g_level_header.width;
+    g_automap_height = g_level_header.height;
     g_automap_level = g_level;
     g_automap_live = 1;
     memset(g_automap_cells, AUTOMAP_CLASS_NONE, g_automap_width * g_automap_height);

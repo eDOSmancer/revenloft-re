@@ -57,7 +57,7 @@ void story_end_game(void)
    the two front-rank members (0, 1) is still alive; else 1. */
 int party_member_can_act(int member)
 {
-    if (B00075618_b1.sky_set == SKY_NONE && member >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) return 0;
+    if (g_level_header.sky_set == SKY_NONE && member >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) return 0;
     return 1;
 }
 
@@ -170,7 +170,7 @@ int member_can_use_item(int member, int item, int *kind)
             }
             if (member_has_class(member, CLASS_CLERIC) && ((struct item_view *)g_item_types)[item].cls == ITEM_CLASS_EDGED) ok = 0;
         }
-        if (B00075618_b1.sky_set == SKY_NONE && member >= 2 && (party_view[0].status != MEMBER_GONE || party_view[1].status != MEMBER_GONE)) {
+        if (g_level_header.sky_set == SKY_NONE && member >= 2 && (party_view[0].status != MEMBER_GONE || party_view[1].status != MEMBER_GONE)) {
             if (item == -1) goto deny; /* STANDIN: jump into the final "ok = 0" block of the scroll rules (original control flow) */
             if (((struct item_view *)g_item_types)[item].grip != ITEM_GRIP_TWO_HANDED && !item_is_throwable(item)) ok = 0;
         }
@@ -211,7 +211,7 @@ int member_hand_can_attack(int member, int hand)
     }
     if (!can_attack && item == -1) {
         can_attack = 1;
-        if (B00075618_b1.sky_set == SKY_NONE && member >= 2 && (member0_status < MEMBER_DEAD || member1_status < MEMBER_DEAD)) can_act = 0; /* STANDIN: party_member_can_act written out (original expansion) */
+        if (g_level_header.sky_set == SKY_NONE && member >= 2 && (member0_status < MEMBER_DEAD || member1_status < MEMBER_DEAD)) can_act = 0; /* STANDIN: party_member_can_act written out (original expansion) */
         else can_act = 1;
         if (!can_act) can_attack = 0;
     }
@@ -241,19 +241,19 @@ int member_hand_usable(int who, int hand)
     usable0 = member_can_use_item(who, item0, &weapon0);
     usable1 = member_can_use_item(who, item1, &weapon1);
     if (item0 == -1 && item0 == item1) {
-        { int can_act, sky, copy; if ((sky = B00075618_b1.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) { usable0 = 0; usable1 = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+        { int can_act, sky, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) { usable0 = 0; usable1 = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
     } else if (item_is_hand_spell(item0) && item_is_hand_spell(item1)) {
         usable1 = usable0 = 1;
-        { int can_act, status0, status1, copy; if (B00075618_b1.sky_set == SKY_NONE && who >= 2 && ((status0 = g_member0_flags[0], copy = status0, status0 = copy, status0) < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) { usable0 = 0; usable1 = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+        { int can_act, status0, status1, copy; if (g_level_header.sky_set == SKY_NONE && who >= 2 && ((status0 = g_member0_flags[0], copy = status0, status0 = copy, status0) < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) { usable0 = 0; usable1 = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
     } else {
         if (party_rec[who].status & (MEMBER_DEAD | MEMBER_STATE_2000 | MEMBER_PARALYSED | MEMBER_HELD | MEMBER_STATE_0040)) { usable0 = 0; usable1 = 0; }
         if (item0 == -1) {
-            { int can_act, sky, status0, status1, copy; if ((sky = B00075618_b1.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && ((status0 = g_member0_flags[0], copy = status0, status0 = copy, status0) < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) usable0 = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+            { int can_act, sky, status0, status1, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && ((status0 = g_member0_flags[0], copy = status0, status0 = copy, status0) < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) usable0 = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
         }
         if (item1 == -1) {
-            { int can_act, sky, copy; if ((sky = B00075618_b1.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) usable1 = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+            { int can_act, sky, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || g_member1_flags[0] < MEMBER_DEAD)) can_act = 0; else can_act = 1; if (!can_act) usable1 = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
         }
-        if (item_is_hand_spell(item0)) { int can_act, sky, status1, copy; if ((sky = B00075618_b1.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; usable0 = can_act; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
+        if (item_is_hand_spell(item0)) { int can_act, sky, status1, copy; if ((sky = g_level_header.sky_set, copy = sky, sky = copy, sky) == SKY_NONE && who >= 2 && (g_member0_flags[0] < MEMBER_DEAD || (status1 = g_member1_flags[0], copy = status1, status1 = copy, copy = status1, status1 = copy, status1) < MEMBER_DEAD)) can_act = 0; else can_act = 1; usable0 = can_act; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation) */
         if (item_is_hand_spell(item1)) usable1 = party_member_can_act(who);
         if (weapon0 && weapon1) {
             if (ITEMS[item0].grip == ITEMS[item1].grip) {
@@ -652,12 +652,12 @@ extern unsigned char g_fixtures[];
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         if (FIXTURE_TYPE(i) == 0x9b && (CELL_FLAGS(FIXTURE_CELL(i)) & 0x40)) {
-            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (B00075618_b1.n_fixtures - 1 - i) * OBJECT_RECORD_SIZE);
-            B00075618_b1.n_fixtures--;
+            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (g_level_header.n_fixtures - 1 - i) * OBJECT_RECORD_SIZE);
+            g_level_header.n_fixtures--;
             quest_flag_set(0x30);
-            for (j = 0; j < B00075618_b1.n_monsters; j++) {
+            for (j = 0; j < g_level_header.n_monsters; j++) {
                 if (MONSTER_TYPE(j) == 0x2c) MONSTER_FLAGS(j) &= ~2;
                 if (MONSTER_TYPE(j) == 0x29) MONSTER_FLAGS(j) |= 2;
                 if (MONSTER_TYPE(j) == 0x2a) MONSTER_FLAGS(j) &= ~2;
@@ -691,11 +691,11 @@ void story_use_tome_of_evil(void)
 {
     int mon, mon_off, mon2, mon2_off;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
-        for (mon = 0, mon_off = 0; mon < B00075618_b1.n_monsters; mon_off += 0x16, mon++) {
+        for (mon = 0, mon_off = 0; mon < g_level_header.n_monsters; mon_off += 0x16, mon++) {
             if (MONSTER_TYPE(mon_off) == 0x39 && (CELL_FLAGS(MONSTER_CELL(mon_off)) & 0x40)) {
                 quest_flag_set(0x2c);
                 dialogue_start_encounter(0x17);
-                for (mon2 = 0, mon2_off = 0; mon2 < B00075618_b1.n_monsters; mon2_off += 0x16, mon2++) {
+                for (mon2 = 0, mon2_off = 0; mon2 < g_level_header.n_monsters; mon2_off += 0x16, mon2++) {
                     if (MONSTER_TYPE(mon2_off) == 0x29) MONSTER_FLAGS(mon2_off) |= 2;
                     if (MONSTER_TYPE(mon2_off) == 0x2a) MONSTER_FLAGS(mon2_off) &= ~2;
                     if (MONSTER_TYPE(mon2_off) == 0x39) MONSTER_FLAGS(mon2_off) |= 2;
@@ -704,11 +704,11 @@ void story_use_tome_of_evil(void)
                 break;
             }
         }
-        if (mon == B00075618_b1.n_monsters) g_pending_story_event = 0x19;
+        if (mon == g_level_header.n_monsters) g_pending_story_event = 0x19;
     } else {
-        mon = B00075618_b1.n_monsters;
+        mon = g_level_header.n_monsters;
     }
-    if (mon == B00075618_b1.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
+    if (mon == g_level_header.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
 }
 
 #undef MONSTER_TYPE
@@ -734,7 +734,7 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
     if (quest_flag_test(0x27) == 1) return;
     { int copy; copy = hand; hand = copy; }   /* STANDIN: copy out and back on parameter `hand`: its register-allocation weight drops from 238 to 236, so `member` wins the tie for EBP as in the original */
     found = 0;
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (MONSTER_TYPE(k) == 0x37 && (CELL_FLAGS(MONSTER_CELL(k)) & 0x40) && quest_flag_test(0x43) == 1) {
             quest_flag_set(scroll_flag);
             hud_clear_hand(member, hand);
@@ -742,14 +742,14 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
             if (quest_flag_test(0x32) == 1 && quest_flag_test(0x33) == 1 && quest_flag_test(0x34) == 1) {
                 quest_flag_set(0x27);
                 dialogue_start_encounter(0x15);
-                for (j = 0; j < B00075618_b1.n_monsters; j++) {
+                for (j = 0; j < g_level_header.n_monsters; j++) {
                     if (MONSTER_TYPE(j) == 0x37) MONSTER_FLAGS(j) |= 2;
                 }
                 break;
             }
         }
     }
-    if (k == B00075618_b1.n_monsters && found == 0) g_pending_story_event = 0x15;
+    if (k == g_level_header.n_monsters && found == 0) g_pending_story_event = 0x15;
 }
 
 #undef MONSTER_TYPE
@@ -769,7 +769,7 @@ extern int quest_flag_test(int); extern void dialogue_start_encounter(int), ques
 void story_use_golden_dust(int member, int hand)
 {
     int k;
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (MONSTER_TYPE(k) == 0x3b && quest_flag_test(0x35) == 0) {
             if (CELL_FLAGS(MONSTER_CELL(k)) & 0x40) {
                 dialogue_start_encounter(0x19);
@@ -1183,7 +1183,7 @@ void item_use_hand(int member, int hand, int target)
             /* potion of fire resistance */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             party_rec[member].effects |= EFFECT_FIRE_RESIST;
-            party_rec[member].effect_timer[19] = FUN_0002c328(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS + clock_game_ticks();
+            party_rec[member].effect_timer[19] = dice_roll(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
@@ -1192,7 +1192,7 @@ void item_use_hand(int member, int hand, int target)
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             { int strength, copy; strength = member_add_strength(member, 0x14); copy = strength; strength = copy; /* STANDIN: as above (copy out and back) */ party_rec[member].giant_strength_saved = strength; }
             party_rec[member].effects |= EFFECT_GIANT_STR;
-            strength_ticks = FUN_0002c328(1, 4, 0, 4); strength_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[23] = strength_ticks + clock_game_ticks();
+            strength_ticks = dice_roll(1, 4, 0, 4); strength_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[23] = strength_ticks + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
@@ -1200,17 +1200,17 @@ void item_use_hand(int member, int hand, int target)
             /* potion of speed */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             party_rec[member].effects |= EFFECT_SPEED;
-            speed_ticks = FUN_0002c328(1, 4, 0, 4); speed_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[24] = speed_ticks + clock_game_ticks();
+            speed_ticks = dice_roll(1, 4, 0, 4); speed_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[24] = speed_ticks + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
         case 0x3f:
             /* potion of healing: 2d4 + 2 */
-            ((void (*)(int, int, int))item_potion_heal)(member, hand, FUN_0002c328(2, 4, 2, 0)); /* STANDIN: called as the int-argument callee the original pushes (no cwde); item_potion_heal keeps its short prototype */
+            ((void (*)(int, int, int))item_potion_heal)(member, hand, dice_roll(2, 4, 2, 0)); /* STANDIN: called as the int-argument callee the original pushes (no cwde); item_potion_heal keeps its short prototype */
             break;
         case 0x3c:
             /* potion of extra healing: 3d8 + 3 */
-            ((void (*)(int, int, int))item_potion_heal)(member, hand, FUN_0002c328(3, 8, 3, 0)); /* STANDIN: as above */
+            ((void (*)(int, int, int))item_potion_heal)(member, hand, dice_roll(3, 8, 3, 0)); /* STANDIN: as above */
             break;
         case 0x42:
             /* keoghtom's ointment: cures when the member is hurt or has no disease / poison bit */
@@ -1249,7 +1249,7 @@ void item_use_hand(int member, int hand, int target)
             /* fan of rays (spell_ray_fan, 3d6 damage) in a direction the player picks; breaks invisibility */
             direction = spell_pick_direction(1);
             party_break_invisibility(member);
-            spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
+            spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
             { struct item_type *table, *table_copy2; int item_off; item_off = id * ITEM_TYPE_SIZE; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
             break;
         }
