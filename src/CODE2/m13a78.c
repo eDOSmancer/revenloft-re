@@ -33,6 +33,16 @@ char g_save_name_edit[80];
 #include "c2view.h"
 #include "c2world.h"
 #define MONSTER_RECORD_SIZE 0x16       /* bytes per monster record */
+#define OPT_CLICK_SPEED     0          /* option rows of the options screen (slider 0..9) */
+#define OPT_FLOORS          1
+#define OPT_CEILING         2
+#define OPT_SKY             3
+#define OPT_SPRITE_DITHER   4
+#define OPT_DISTANCING      5          /* slider 0..0x80 */
+#define OPT_SOUND           6
+#define OPT_MUSIC           7
+#define OPT_PALETTE         8          /* slider 0..14 */
+#define OPT_STEP_MOVEMENT   9
 #define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
 #define PRIEST_RELEARN_MINUTES 720     /* minutes a priest needs to relearn prayers */
 /* Spell books, resting, the options screen, the save / load screens and the game menu.
@@ -1087,31 +1097,33 @@ int spellbook_screen_mage(void)
 #undef g_spellbook_rows
 #undef CB
 #undef CW
-/* options_save @ 00015dd0: save GAME.OPT */
+/* Writes the 14 option bytes (g_opt_double_click_speed onwards) to GAME.OPT, replacing the file; shows an error
+   message box when the file cannot be opened. */
 extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
 extern void ui_msgbox(char *, int); extern void pf_file_write(void *, unsigned, int);
 extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
-    int h;
+    int file;
     pf_file_delete(g_game_opt_name);
     pf_file_close(pf_file_create(g_game_opt_name));
-    h = pf_file_open_rw(g_game_opt_name);
-    if (h == -1) { ui_msgbox(g_options_save_failed, 0x36); return; }
-    pf_file_write(&g_opt_double_click_speed, 0xe, h);
-    pf_file_close(h);
+    file = pf_file_open_rw(g_game_opt_name);
+    if (file == -1) { ui_msgbox(g_options_save_failed, 0x36); return; }
+    pf_file_write(&g_opt_double_click_speed, 0xe, file);
+    pf_file_close(file);
 }
 
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
-/* options_load @ 00015e38: load GAME.OPT */
+/* Reads the 14 option bytes from GAME.OPT (if the file exists) and applies them: palette intensity (reloads the
+   palette), sound effects on/off and music on/off. */
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 void options_load(void)
 {
-    int h = pf_file_open_read(g_game_opt_name);
-    if (h != -1) {
-        pf_file_read(&g_opt_double_click_speed, 0xe, h);
-        pf_file_close(h);
+    int file = pf_file_open_read(g_game_opt_name);
+    if (file != -1) {
+        pf_file_read(&g_opt_double_click_speed, 0xe, file);
+        pf_file_close(file);
         g_cfg[0x6c] = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
@@ -1121,34 +1133,39 @@ void options_load(void)
 }
 
 #undef pal_load
-/* options_draw @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
+/* Draws the ten option rows of the options screen on the draw page: for row k its label and the current setting,
+   a slider handle for the click speed, distancing and palette rows (positions scaled by 10, 1 and 10) and an
+   on / off check box for the others. */
 extern void text_draw_at(int, int, char *, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
 extern char *g_option_labels[]; extern char *g_res_base_hud;
 void options_draw(void)
 {
-    int k, ly, y;
+    int row, label_pos, handle_pos;
     gfx_set_draw_page(g_draw_page);
-    k = 0; ly = 0x17; y = 0xf;
+    row = 0; label_pos = 0x17; handle_pos = 0xf;
     do {
-        text_draw_at(ly, 0xf, g_option_labels[k], 1);
-        switch (k) {
-        case 0: gfx_draw_res(0, y, g_opt_double_click_speed * 10 + 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 1: gfx_draw_res(g_opt_floors + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 2: gfx_draw_res(g_opt_ceiling + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 3: gfx_draw_res(g_opt_sky + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 4: gfx_draw_res(g_opt_sprite_dither + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 5: gfx_draw_res(0, y, g_opt_distancing + 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 6: gfx_draw_res(g_opt_sound + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 7: gfx_draw_res(g_opt_music + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 8: gfx_draw_res(0, y, g_opt_palette_intensity * 10 + 0x78, (int)g_res_base_hud + 0x40, 0); break;
-        case 9: gfx_draw_res(g_opt_step_movement + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        text_draw_at(label_pos, 0xf, g_option_labels[row], 1);
+        switch (row) {
+        case OPT_CLICK_SPEED: gfx_draw_res(0, handle_pos, g_opt_double_click_speed * 10 + 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_FLOORS: gfx_draw_res(g_opt_floors + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_CEILING: gfx_draw_res(g_opt_ceiling + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_SKY: gfx_draw_res(g_opt_sky + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_SPRITE_DITHER: gfx_draw_res(g_opt_sprite_dither + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_DISTANCING: gfx_draw_res(0, handle_pos, g_opt_distancing + 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_SOUND: gfx_draw_res(g_opt_sound + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_MUSIC: gfx_draw_res(g_opt_music + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_PALETTE: gfx_draw_res(0, handle_pos, g_opt_palette_intensity * 10 + 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case OPT_STEP_MOVEMENT: gfx_draw_res(g_opt_step_movement + 2, handle_pos, 0x78, (int)g_res_base_hud + 0x40, 0); break;
         }
-        ly += 30; k++; y += 30;
-    } while (k < 10);
+        label_pos += 30; row++; handle_pos += 30;
+    } while (row < 10);
 }
 
-/* options_draw_background @ 00016008: draw the title/character-creation background: random star field, coloured frame lines, the three boxes, then load the ten portraits */
+/* Draws the options screen background: a field of random stone tiles with a random stone border and corner
+   pieces, the three framed slider tracks with their MIN / MAX captions, grabs the strip behind each of the ten
+   handle positions (g_ui_saved_strips, restored while a handle is dragged), draws the rows (options_draw) and
+   shows the page. */
 #include "world.h"
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette)
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res)
@@ -1159,7 +1176,7 @@ extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 void options_draw_background(void)
 {
-    int x, y, k;
+    int x, y, row;
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
@@ -1185,8 +1202,8 @@ void options_draw_background(void)
     text_draw_right(0x17, 0xfc, g_max, 1);
     text_draw_right(0xad, 0x122, g_max, 1);
     text_draw_right(0x107, 0x12d, g_max, 1);
-    for (k = 0, x = 0xf; k < 10; k++, x += 0x1e)
-        g_ui_saved_strips[k] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
+    for (row = 0, x = 0xf; row < 10; row++, x += 0x1e)
+        g_ui_saved_strips[row] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
     options_draw();
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -1199,20 +1216,21 @@ extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max;
 
 extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
-/* options_drag_click_speed: drag the level slider while the button is held */
+/* Drags the double-click speed slider (value 0..9 from the mouse position) while the mouse button is held:
+   stores the value in g_opt_double_click_speed and redraws the handle over the saved strip. */
 void options_drag_click_speed(void)
 {
-    int v;
+    int value;
     while (mouse_poll_buttons()) {
-        v = (g_mouse_col - 0x90) / 10;
-        if (v < 0) v = 0;
-        if (v > 9) v = 9;
-        if (v == g_opt_double_click_speed) continue;
-        g_opt_double_click_speed = v;
-        v *= 10;
+        value = (g_mouse_col - 0x90) / 10;
+        if (value < 0) value = 0;
+        if (value > 9) value = 9;
+        if (value == g_opt_double_click_speed) continue;
+        g_opt_double_click_speed = value;
+        value *= 10;
         gfx_set_draw_page(g_draw_page);
         pf_video_blit(0, 0xf, 0x78, g_ui_saved_strips[0]);
-        gfx_draw_res(1, 0xf, v + 0x78, g_res_base_hud + 0x40, 0);
+        gfx_draw_res(1, 0xf, value + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
 }
@@ -1223,19 +1241,20 @@ extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max;
 
 
 extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
-/* options_drag_palette: drag the brightness slider while the button is held, reloading the palette */
+/* Drags the palette intensity slider (0..14) while the mouse button is held: stores the value, redraws the
+   handle and reloads and installs the palette with the new intensity. */
 void options_drag_palette(void)
 {
-    int v;
+    int value;
     while (mouse_poll_buttons()) {
-        v = (g_mouse_col - 0x90) / 10;
-        if (v < 0) v = 0;
-        if (v > 14) v = 14;
-        if (v == g_opt_palette_intensity) continue;
-        g_opt_palette_intensity = v;
+        value = (g_mouse_col - 0x90) / 10;
+        if (value < 0) value = 0;
+        if (value > 14) value = 14;
+        if (value == g_opt_palette_intensity) continue;
+        g_opt_palette_intensity = value;
         gfx_set_draw_page(g_draw_page);
         pf_video_blit(0, 0xff, 0x78, g_ui_saved_strips[8]);
-        gfx_draw_res(1, 0xff, v * 10 + 0x78, g_res_base_hud + 0x40, 0);
+        gfx_draw_res(1, 0xff, value * 10 + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
         g_cfg[0x6c] = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
@@ -1246,34 +1265,40 @@ void options_drag_palette(void)
 #undef gfx_set_palette
 #undef gfx_draw_res
 #undef pal_load
-/* options_drag_distancing @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
+/* Drags the distancing slider (0..0x80) while the mouse button is held, then recomputes the depth-shading limit
+   g_view_fog_limit from the level header's fog range and the chosen value:
+   limit = 0x80 - ((0x80 - fog_range) * distancing + 0x40) / 128. */
 #include "world.h"
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
 void options_drag_distancing(void)
 {
-    int v;
+    int value;
     { int d; d = g_palette_set; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list; the handle below is element 5 of the 10-entry table (no node), not a variable of its own */
     while (mouse_poll_buttons()) {
-        v = g_mouse_col - 0x90;
-        if (v < 0) v = 0;
-        if (v > 0x80) v = 0x80;
-        if (v != g_opt_distancing) {
-            g_opt_distancing = v;
+        value = g_mouse_col - 0x90;
+        if (value < 0) value = 0;
+        if (value > 0x80) value = 0x80;
+        if (value != g_opt_distancing) {
+            g_opt_distancing = value;
             gfx_set_draw_page(g_draw_page);
             pf_video_blit(0, 0xa5, 0x78, g_ui_saved_strips[5]);
-            gfx_draw_res(1, 0xa5, v + 0x78, (int)g_res_base_hud + 0x40, 0);
+            gfx_draw_res(1, 0xa5, value + 0x78, (int)g_res_base_hud + 0x40, 0);
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
-    v = B00075618_b1.fog_range;
-    v = 0x80 - ((0x80 - v) * g_opt_distancing + 0x40) / 128;
-    g_view_fog_limit = v;
+    value = B00075618_b1.fog_range;
+    value = 0x80 - ((0x80 - value) * g_opt_distancing + 0x40) / 128;
+    g_view_fog_limit = value;
 }
 
 #undef pf_video_blit
-/* options_screen @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
+/* The options screen: draws it, then repeatedly waits for a mouse click and handles the option row under the
+   mouse (click speed, distancing and palette are dragged sliders, the others are toggled when the click is
+   left of column 0xa8; sound and music apply at once, music restarts the level music, step movement is
+   toggled by interact_toggle_step_mode) and redraws, until the right mouse button is pressed.  Frees the
+   saved handle strips on exit. */
 #include "world.h"
 
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
@@ -1283,42 +1308,42 @@ extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern int g_draw_page; extern void *g_ui_saved_strips[10];
 void options_screen(void)
 {
-    int x, y, i;
+    int mouse_y, mouse_x, strip;
     options_draw_background();
     for (;;) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         if (g_mouse_buttons & 2) break;
-        x = g_mouse_col;
-        y = g_mouse;
-        if (x < 0x78) continue;
-        y -= 0xf;
-        if (y % 30 >= 25) continue;
-        y /= 30;
-        switch (y) {
-        case 0: options_drag_click_speed(); break;
-        case 1: if (x < 0xa8) g_opt_floors ^= 1; break;
-        case 2: if (x < 0xa8) g_opt_ceiling ^= 1; break;
-        case 3: if (x < 0xa8) g_opt_sky ^= 1; break;
-        case 4: if (x < 0xa8) g_opt_sprite_dither ^= 1; break;
-        case 5: options_drag_distancing(); break;
-        case 6: if (x < 0xa8) { g_opt_sound ^= 1; snd_sfx_set_enabled(g_opt_sound); } break;
-        case 7:
-            if (x < 0xa8) {
+        mouse_y = g_mouse_col;
+        mouse_x = g_mouse;
+        if (mouse_y < 0x78) continue;
+        mouse_x -= 0xf;
+        if (mouse_x % 30 >= 25) continue;
+        mouse_x /= 30;
+        switch (mouse_x) {
+        case OPT_CLICK_SPEED: options_drag_click_speed(); break;
+        case OPT_FLOORS: if (mouse_y < 0xa8) g_opt_floors ^= 1; break;
+        case OPT_CEILING: if (mouse_y < 0xa8) g_opt_ceiling ^= 1; break;
+        case OPT_SKY: if (mouse_y < 0xa8) g_opt_sky ^= 1; break;
+        case OPT_SPRITE_DITHER: if (mouse_y < 0xa8) g_opt_sprite_dither ^= 1; break;
+        case OPT_DISTANCING: options_drag_distancing(); break;
+        case OPT_SOUND: if (mouse_y < 0xa8) { g_opt_sound ^= 1; snd_sfx_set_enabled(g_opt_sound); } break;
+        case OPT_MUSIC:
+            if (mouse_y < 0xa8) {
                 g_opt_music ^= 1;
                 snd_music_set_enabled(g_opt_music);
                 if (g_opt_music) snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
             }
             break;
-        case 8: options_drag_palette(); break;
-        case 9: if (x < 0xa8) interact_toggle_step_mode(); break;
+        case OPT_PALETTE: options_drag_palette(); break;
+        case OPT_STEP_MOVEMENT: if (mouse_y < 0xa8) interact_toggle_step_mode(); break;
         }
         options_draw();
         gfx_page_show(g_draw_page);
         gfx_page_show_back();
         g_draw_page ^= 1;
     }
-    for (i = 0; i < 9; i++) res_sprite_free(g_ui_saved_strips[i]);
+    for (strip = 0; strip < 9; strip++) res_sprite_free(g_ui_saved_strips[strip]);
 }
 
 /* save_write @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
