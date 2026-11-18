@@ -33,7 +33,7 @@ import sys, os, re, csv, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = ('CODE1', 'CODE2')
 COLUMNS = ['original', 'new', 'kind', 'module', 'addr', 'type', 'area', 'state', 'confidence', 'proposed', 'evidence',
-           'twin', 'twin_status', 'testability']
+           'twin', 'twin_status', 'testability', 'summary']
 KINDS = {'func': 'C function', 'asm': 'assembler routine (public)', 'label': 'assembler label that C code names',
          'data': 'initialised data', 'bss': 'uninitialised data (fitted name, docs/BSS.md)',
          'view': 'macro naming a part of another object (STANDIN view)', 'alias': 'second declaration of a symbol (#pragma aux NAME "original")',
@@ -359,17 +359,31 @@ def apply(direction, progs, dry=False):
     print('names apply %s: %d files %s' % (direction, changed, 'would change' if dry else 'changed'))
 
 # ---- verify ---------------------------------------------------------------------------------------------------------
+CERTIFIED = 'Code-tokens: certified by SHA-1'
+
+def certified(f):
+    """the last commit that changed the code tokens of f on purpose (member names, types, constants, declarations:
+    docs/REFACTOR.md 6.2, tasks 1.3-1.6), each one certified by both SHA-1 values; its message carries the trailer
+    CERTIFIED.  None if there is none."""
+    r = subprocess.run(['git', 'log', '-1', '--format=%H', '--fixed-strings', '--grep=' + CERTIFIED, '--', f], cwd=ROOT,
+                       capture_output=True, text=True).stdout.strip()
+    return r or None
+
 def verify(rev):
-    """the back-translated code tokens of every source equal those of the same file at rev"""
+    """the back-translated code tokens of every source equal those of the same file at rev, or at the last commit
+    that changed them with both SHA-1 values OK (see certified())"""
     if subprocess.run(['git', 'rev-parse', '-q', '--verify', rev + '^{commit}'], cwd=ROOT, capture_output=True).returncode:
         print('names verify: no revision %s - skipped' % rev); return True
     tr = {p: translator(p) for p in PROGS}; bad = []; n = 0
     for f, ps in sorted(all_files().items()):
-        old = subprocess.run(['git', 'show', '%s:%s' % (rev, f)], cwd=ROOT, capture_output=True)
+        base = certified(f) or rev
+        old = subprocess.run(['git', 'show', '%s:%s' % (base, f)], cwd=ROOT, capture_output=True)
         if old.returncode: bad.append(f + ' (not in %s)' % rev); continue
         t = read(os.path.join(ROOT, f)); lang = lang_of(f); n += 1
         if ps: t = tr[sorted(ps)[0]](f, t)
-        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(old.stdout.decode('latin-1'), lang, ('code', 'string'))): bad.append(f)
+        o = old.stdout.decode('latin-1')
+        if base != rev and ps: o = tr[sorted(ps)[0]](f, o)      # a certified commit holds the new names as well
+        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(o, lang, ('code', 'string'))): bad.append(f)
     for b in bad[:20]: print('  differs from %s: %s' % (rev, b))
     print('names verify: %s (%d files back-translated, %d differ from %s outside comments)' % ('OK' if not bad else 'FAILED', n, len(bad), rev))
     return not bad
@@ -407,6 +421,7 @@ def _types(prog):
 def _proposals(text):
     """(program or None, original, proposed name, confidence) from docs/REFACTOR.md appendix B.2"""
     sec = text[text.index('### B.2'):text.index('### B.3')]; out = []
+    if '\nCODE.2 game:' not in sec: return []                                     # B.2 now points to the database itself
     lib, game2, code1 = sec.split('\nCODE.2 game:')[0], sec.split('\nCODE.2 game:')[1].split('\nCODE.1:')[0], sec.split('\nCODE.1:')[1]
     def items(part): return [x.strip() for x in re.sub(r'\s+', ' ', part).split(' · ')]
     for it in items(lib.split('Library (CODE.1 name / CODE.2 twin where known):')[1]):
@@ -474,7 +489,7 @@ def seed(force=False):
             elif n in local: kind = 'local'
             else: kind = 'decl'
             rows.append(dict(original=n, new=n, kind=kind, module=mod, addr=addr, type=types.get(n, ''), area='', state='',
-                             confidence='', proposed='', evidence='', twin='', twin_status='', testability=''))
+                             confidence='', proposed='', evidence='', twin='', twin_status='', testability='', summary=''))
         # code symbols first in address order, then data, then the rest by name
         rank = {'entry': 0, 'func': 0, 'asm': 0, 'label': 0, 'data': 1, 'bss': 2, 'view': 3, 'alias': 4, 'local': 5, 'decl': 6}
         rows.sort(key=lambda r: (rank[r['kind']], r['addr'] or 'z', r['original']))

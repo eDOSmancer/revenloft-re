@@ -18,6 +18,7 @@ declare; other modules may declare only its first member).
 import sys, os, re, glob, struct, shutil, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import names as namedb
 
 # ---- the two symbol hashes ------------------------------------------------------------------------------------------
 def hash10(s):
@@ -64,7 +65,7 @@ def src(prog, f=''): return os.path.join(ROOT, 'src', prog, f)
 def labels(path):
     """[(name, bytes up to the next label)] of a b*.asm file, in file (= address) order"""
     L = []; cur = None
-    for l in open(path):
+    for l in read(path).split('\n'):
         l = l.split(';')[0].strip()
         m = re.match(r'(\w+)\s+label\s+byte', l)
         if m: cur = [m.group(1), 0]; L.append(cur); continue
@@ -80,7 +81,7 @@ def write_asm(path, module, L, note):
     for n, s in L:
         if n: out += ['public ' + n, n + ' label byte']
         out.append('    db %d dup(?)' % s)
-    open(path, 'w').write('\n'.join(out + ['_BSS ends', 'end']) + '\n')
+    write(path, '\n'.join(out + ['_BSS ends', 'end']) + '\n')
 
 def blank_comments(t):
     return re.sub(r'/\*.*?\*/', lambda m: re.sub(r'[^\n]', ' ', m.group(0)), t, flags=re.S)
@@ -171,7 +172,24 @@ def compile_text(prog, module, text):
         print(open(os.path.join(work, 'P.LOG'), errors='replace').read()[-1500:]); return None
     return obj
 
-def read(path): return open(path, encoding='latin1').read()
+def _progs(path):
+    """the programs whose symbol database names the tokens of a source file (None: not a source)"""
+    r = os.path.relpath(os.path.abspath(path), ROOT).replace(os.sep, '/')
+    if r.startswith('src/'): return (r.split('/')[1],)
+    if r.startswith('include/'): return tuple(sorted(namedb.headers().get(os.path.basename(r)) or namedb.PROGS))
+    return None
+
+def read(path):
+    """a source text with the ORIGINAL names (tools/names.py: the sources may use the database's new names; the
+    fitting works on the names the compiler sees)"""
+    t = open(path, encoding='latin1').read(); ps = _progs(path)
+    return namedb.translate(t, namedb.lang_of(path), namedb.Names(ps), 'original', path) if ps else t
+
+def write(path, text):
+    """write a source text given with original names back with the database's new names"""
+    ps = _progs(path)
+    if ps: text = namedb.translate(text, namedb.lang_of(path), namedb.Names(ps), 'new', path)
+    open(path, 'w', encoding='latin1').write(text)
 
 def sizes(prog, module, names):
     """{name: (declaration, size or element size, incomplete?)} for the names the module declares (cached per source text)"""
@@ -291,7 +309,7 @@ def cmd_rename(prog):
     if rx:
         for f in sorted(glob.glob(src(prog, '*.c')) + glob.glob(src(prog, '*.asm')) + glob.glob(os.path.join(ROOT, 'include', '*.h'))):
             t = read(f); t2, k = rx.subn(lambda m: new[m.group(1)], t)
-            if k: open(f, 'w', encoding='latin1').write(t2); count += k
+            if k: write(f, t2); count += k
     print('%s: %d names, %d replacements' % (prog, len(names), count))
 
 BEGIN = '/* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */'
@@ -348,7 +366,7 @@ def cmd_convert(prog, module, first=None, last=None, at=None, dry=False, trim=Fa
         raise SystemExit(1)
     print('%s: %d bytes, %d names, %d fillers; object layout ok%s' % (module, off, sum(1 for n, s in objs if n), sum(1 for n, s in objs if n is None), ' (dry run)' if dry else ''))
     if dry: return
-    open(cpath, 'w', encoding='latin1').write(new)
+    write(cpath, new)
     note = 'part of the module\'s uninitialised data that is not defined in the C file (see docs/BSS.md).'
     if tail: write_asm(path, module, tail, note)
     else: os.remove(path)
@@ -510,13 +528,13 @@ def cmd_views(prog, V):
     hcur = {}; htext = {}; names = set(V) | set(c for c, o in V.values())
     for f in sorted(glob.glob(src(prog, 'm*.c'))):
         text = read(f); new = demacro_text(text, names)
-        if new != text: open(f, 'w', encoding='latin1').write(new)
+        if new != text: write(f, new)
     for h in sorted(glob.glob(os.path.join(ROOT, 'include', '*.h'))):
         text = read(h); new, cur = views_in_text(text, V, {}, os.path.basename(h)); hcur[os.path.basename(h)] = (cur, new)
-        if new != text: open(h, 'w', encoding='latin1').write(new); print('views in', os.path.basename(h))
+        if new != text: write(h, new); print('views in', os.path.basename(h))
     for f in sorted(glob.glob(src(prog, 'm*.c'))):
         text = read(f); new, _ = views_in_text(text, V, hcur, os.path.basename(f))
-        if new != text: open(f, 'w', encoding='latin1').write(new); print('views in', os.path.basename(f))
+        if new != text: write(f, new); print('views in', os.path.basename(f))
     rx = re.compile(r'\b(%s)\b' % '|'.join(V))
     for f in sorted(glob.glob(src(prog, 'a*.asm'))):
         text = read(f)
@@ -529,7 +547,7 @@ def cmd_views(prog, V):
                 if c not in have: have.add(c); out.append('extrn %s:byte' % c)
                 continue
             out.append(rx.sub(lambda m: '%s+%d' % V[m.group(1)], l))
-        open(f, 'w', encoding='latin1').write('\n'.join(out)); print('views in', os.path.basename(f))
+        write(f, '\n'.join(out)); print('views in', os.path.basename(f))
     for f, E in bmap(prog).items():
         if not any(n in V for a, n, s in E): continue
         L = []
@@ -549,7 +567,7 @@ def cmd_selfview(prog, module, sized):
     new, _ = views_in_text(text, {n: (n, 0) for n in S}, {}, module, predeclare=False)
     for n in S: new = new.replace('/* STANDIN: view, %s + 0x0 */' % n, '/* STANDIN: the first bytes of the object */')
     pre = ''.join('extern unsigned char %s[%d];\n' % (n, S[n]) for n in sorted(S, reverse=True))
-    open(f, 'w', encoding='latin1').write(pre + new)
+    write(f, pre + new)
 
 def cmd_contain(prog, cont, size, keep=()):
     """every label inside the `size` bytes of the object `cont` becomes a view of it (not the labels in `keep`: these stay

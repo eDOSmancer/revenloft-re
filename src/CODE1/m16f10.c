@@ -1,52 +1,58 @@
-/* Module: FUN_00016f10, FUN_00016f74, FUN_00016fac, FUN_00016fc0, FUN_00016ff4, FUN_0001705c, FUN_0001709c, FUN_000170fc, FUN_0001713c, FUN_00017184, FUN_000171bc, FUN_000171c8, FUN_00017240 */
+#include "c1chgen.h"
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1lib.h"
+#include "c1pf.h"
+#include "c1res.h"
+/* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include "vmode.h"
-#define DAT_000323d7 (VID_000323d4.w)
+#define g_vmode_cols (g_vmode.cols)
 #include <i86.h>
 #include <dos.h>
 #include <malloc.h>
 #include <stdlib.h>
 #include <string.h>
 /* ---- from build/var/mod/parts/p16f10.c */
-/* FUN_00016f10 */
-int FUN_00016f10(int n, int *seg, short *sel) { union REGS r; volatile union REGS o; r.x.eax = 0x100; r.x.ebx = (n + 0x10) / 16; int386(0x31, &r, (union REGS *)&o); if (o.x.cflag & 1) return 0; *sel = o.x.edx; *seg = o.x.eax << 16; return o.x.eax << 4; }
+/* pf_dosmem_alloc */
+int pf_dosmem_alloc(int n, int *seg, short *sel) { union REGS r; volatile union REGS o; r.x.eax = 0x100; r.x.ebx = (n + 0x10) / 16; int386(0x31, &r, (union REGS *)&o); if (o.x.cflag & 1) return 0; *sel = o.x.edx; *seg = o.x.eax << 16; return o.x.eax << 4; }
 
 /* ---- from build/var/mod/parts/p16f74.c */
-/* FUN_00016f74: free DOS memory selector sel (DPMI 0101h); 0, or -1 on failure */
-int FUN_00016f74(int sel) { union REGS r; volatile union REGS o; r.x.eax = 0x101; r.w.dx = sel; int386(0x31, &r, (union REGS *)&o); return ((o.x.cflag & 1) == 0) - 1; }
+/* pf_dosmem_free: free DOS memory selector sel (DPMI 0101h); 0, or -1 on failure */
+int pf_dosmem_free(int sel) { union REGS r; volatile union REGS o; r.x.eax = 0x101; r.w.dx = sel; int386(0x31, &r, (union REGS *)&o); return ((o.x.cflag & 1) == 0) - 1; }
 
 /* ---- from build/var/mod/parts/p16fac.c */
-extern unsigned char DAT_0003291d, DAT_00032b01; extern int DAT_00032b1c, DAT_00032b18;
-extern void FUN_0001a21c(int), FUN_00019ae8(void), FUN_0001da6c(int);
-/* FUN_00016fac @ 00016fac */
-void FUN_00016fac(unsigned short a) { _dos_freemem(a); }
+extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
+extern void FUN_0001da6c(int);
+/* pf_dosmem_free_seg @ 00016fac */
+void pf_dosmem_free_seg(unsigned short a) { _dos_freemem(a); }
 
 /* ---- from build/var/mod/parts/p16fc0.c */
 struct RF { int fh, n, count; void *tab; };
-extern int DAT_00032b04; extern struct RF *DAT_00032b08;
-extern void FUN_0001df13(int), FUN_000187d8(int, int), FUN_0001df73(void), FUN_000161d0(char *), FUN_0001cbf0(int), FUN_00014dc4(void), FUN_00015014(int);
+extern int g_res_group_count; extern struct RF *g_res_groups;
+extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;
-extern int FUN_00014978(void), FUN_0001da1c(int, union REGS *, union REGS *);
-/* FUN_00016fc0 @ 00016fc0: DPMI 0006h, linear base address of selector sel */
-char *FUN_00016fc0(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax = 6; int386(0x31, &r, &r); return (char *)((r.x.ecx << 16) + r.w.dx); }
+extern int lib_int386(int, union REGS *, union REGS *);
+/* pf_selector_base @ 00016fc0: DPMI 0006h, linear base address of selector sel */
+char *pf_selector_base(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax = 6; int386(0x31, &r, &r); return (char *)((r.x.ecx << 16) + r.w.dx); }
 
 /* ---- from build/var/mod/parts/p16ff4.c */
 struct CB { char b[0x18]; };
-extern struct CB DAT_0003240c[]; extern int DAT_0003246c;
-extern void FUN_0001da18(void), FUN_0001da1a(void), FUN_000163b8(int);
-extern int FUN_00016a04(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), FUN_000163d8(void), FUN_0001d991(int), FUN_0001d9a6(char *);
-extern unsigned char *FUN_0001954c(int, int); extern char *FUN_00016fc0(unsigned short);
-/* FUN_00016ff4 @ 00016ff4: allocate size bytes of DOS memory; returns its linear address (selector stored in the first word) or 0 */
-char *FUN_00016ff4(int size) { unsigned sel; char *p; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (unsigned short *)&sel)) return 0; p = FUN_00016fc0(sel); *(short *)p = sel; *(int *)(p + 2) = 0; return p; }
+extern struct CB g_gfx_rows[]; extern int g_gfx_cols;
+extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
+extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
+extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
+/* pf_dosmem_alloc_hdr @ 00016ff4: allocate size bytes of DOS memory; returns its linear address (selector stored in the first word) or 0 */
+char *pf_dosmem_alloc_hdr(int size) { unsigned sel; char *p; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (unsigned short *)&sel)) return 0; p = pf_selector_base(sel); *(short *)p = sel; *(int *)(p + 2) = 0; return p; }
 
 /* ---- from build/var/mod/parts/p1705c.c */
-extern int FUN_0001da1c(int, union REGS *, union REGS *);
-/* FUN_0001705c @ 0001705c: DPMI 0502h, free the memory block with handle h; 1 on error */
-int FUN_0001705c(int h) { volatile union REGS r; r.w.si = h >> 16; r.w.di = h; r.w.ax = 0x502; int386(0x31, (union REGS *)&r, (union REGS *)&r); return (r.x.cflag & 1) != 0; }
+extern int lib_int386(int, union REGS *, union REGS *);
+/* pf_dpmi_block_free @ 0001705c: DPMI 0502h, free the memory block with handle h; 1 on error */
+int pf_dpmi_block_free(int h) { volatile union REGS r; r.w.si = h >> 16; r.w.di = h; r.w.ax = 0x502; int386(0x31, (union REGS *)&r, (union REGS *)&r); return (r.x.cflag & 1) != 0; }
 
 /* ---- from build/var/mod/parts/p1709c.c */
-extern int FUN_0001da1c(int, union REGS *, union REGS *);
-/* FUN_0001709c @ 0001709c: DPMI 0501h, allocate size bytes; the block starts with a 0 word and the DPMI handle; 0 on error */
-char *FUN_0001709c(int size)
+extern int lib_int386(int, union REGS *, union REGS *);
+/* pf_dpmi_block_alloc @ 0001709c: DPMI 0501h, allocate size bytes; the block starts with a 0 word and the DPMI handle; 0 on error */
+char *pf_dpmi_block_alloc(int size)
 {
     union REGS r; char *p;
     r.w.bx = size >> 16;
@@ -61,34 +67,34 @@ char *FUN_0001709c(int size)
 }
 
 /* ---- from build/var/mod/parts/p170fc.c */
-extern int FUN_0001da1c(int, union REGS *, union REGS *);
-/* FUN_000170fc @ 000170fc: DPMI 0100h with 0xffff paragraphs: the size of the largest DOS block in bytes */
-int FUN_000170fc(void) { volatile union REGS in, out; in.x.eax = 0x100; in.x.ebx = 0xffff; int386(0x31, (union REGS *)&in, (union REGS *)&out); if (out.x.cflag & 1) return out.x.ebx << 4; return 0; }
+extern int lib_int386(int, union REGS *, union REGS *);
+/* pf_dosmem_largest @ 000170fc: DPMI 0100h with 0xffff paragraphs: the size of the largest DOS block in bytes */
+int pf_dosmem_largest(void) { volatile union REGS in, out; in.x.eax = 0x100; in.x.ebx = 0xffff; int386(0x31, (union REGS *)&in, (union REGS *)&out); if (out.x.cflag & 1) return out.x.ebx << 4; return 0; }
 
 /* ---- from build/var/mod/parts/p1713c.c */
-extern unsigned char *FUN_0001954c(int, int); extern void FUN_0001a7e8(int, int, int, unsigned char *, int), FUN_00018960(void);
-extern int FUN_0001da1c(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
-/* FUN_0001713c @ 0001713c: DPMI 0500h, the largest free memory block in bytes */
-int FUN_0001713c(void) { struct SREGS s; union REGS r; int info[12]; r.x.eax = 0x500; memset(&s, 0, sizeof(s)); s.es = FP_SEG(info); r.x.edi = FP_OFF(info); int386x(0x31, &r, &r, &s); return info[0]; }
+extern unsigned char *res_get(int, int); extern void pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern int lib_int386(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
+/* pf_dpmi_free_bytes @ 0001713c: DPMI 0500h, the largest free memory block in bytes */
+int pf_dpmi_free_bytes(void) { struct SREGS s; union REGS r; int info[12]; r.x.eax = 0x500; memset(&s, 0, sizeof(s)); s.es = FP_SEG(info); r.x.edi = FP_OFF(info); int386x(0x31, &r, &r, &s); return info[0]; }
 
 /* ---- from build/var/mod/parts/p17184.c */
-/* FUN_00017184 */
-extern void FUN_000164dc(int), FUN_0001cf98(void), FUN_00018424(void), FUN_000197d4(int);
-void FUN_00017184(void) { FUN_000164dc(0xff); FUN_000161d0("Terminal Error: Trouble in memory management.\n\r"); FUN_0001cf98(); FUN_00018424(); FUN_000197d4(10); }
+/* mem_fatal_error */
+extern void mouse_reset(void);
+void mem_fatal_error(void) { gfx_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
 
 /* ---- from build/var/mod/parts/p171bc.c */
-extern unsigned char DAT_0003291b, DAT_0003291c; extern char B0003892f_eu[]; 
-extern int FUN_0001daa6(void), FUN_000163d8(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), FUN_0001a21c(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), FUN_0001a2b0(int, int);
-/* FUN_000171bc @ 000171bc */
-int FUN_000171bc(void) { return _memmax(); }
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[]; 
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+/* mem_max_block @ 000171bc */
+int mem_max_block(void) { return _memmax(); }
 
 /* ---- from build/var/mod/parts/p171c8.c */
-/* FUN_000171c8: allocate n bytes with a 10-byte guarded header; on failure free caches step by step, then give up */
-extern char *FUN_0001dac9(int); extern int FUN_00019378(int); extern void FUN_000194d0(void), FUN_00019520(void), FUN_00017184(void);
-void *FUN_000171c8(int n) { unsigned char t = 0; char *p = 0; for (; !p; ) { p = malloc(n + 10); if (p) continue; if (FUN_00019378(1)) continue; switch (t) { case 0: FUN_000194d0(); ++t; break; case 1: FUN_00019520(); ++t; break; case 2: FUN_00017184(); break; } } *(int *)(p + 6) = 0x12345678; return p + 10; }
+/* mem_alloc: allocate n bytes with a 10-byte guarded header; on failure free caches step by step, then give up */
+extern char *FUN_0001dac9(int); extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_reload_ui_font(void), mem_fatal_error(void);
+void *mem_alloc(int n) { unsigned char t = 0; char *p = 0; for (; !p; ) { p = malloc(n + 10); if (p) continue; if (res_evict_lru(1)) continue; switch (t) { case 0: res_unlock_all_but_font(); ++t; break; case 1: res_reload_ui_font(); ++t; break; case 2: mem_fatal_error(); break; } } *(int *)(p + 6) = 0x12345678; return p + 10; }
 
 /* ---- from build/var/mod/parts/p17240.c */
-/* FUN_00017240 */
-extern void FUN_00019874(char *, int), FUN_00019814(char *), FUN_0001db4b(void *);
-void FUN_00017240(int p) { char *q = (char *)p - 10; if (!q) { FUN_00019874("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(q + 6) == 0xabcdef98) FUN_00019814("Attempt to free dealloc ptr."); else { if (*(int *)(q + 6) != 0x12345678) { FUN_00019814("Attempt to free unalloc ptr."); return; } *(int *)(q + 6) = 0xabcdef98; free(q); } }
+/* mem_free */
+extern void ui_msgbox(char *, int), FUN_0001db4b(void *);
+void mem_free(int p) { char *q = (char *)p - 10; if (!q) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(q + 6) == 0xabcdef98) sys_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; } *(int *)(q + 6) = 0xabcdef98; free(q); } }
 

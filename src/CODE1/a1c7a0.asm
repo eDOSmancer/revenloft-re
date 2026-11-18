@@ -6,9 +6,9 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn FUN_0001aea8:near
+extrn vga_pixel_address:near
 _DATA segment dword public use32 'DATA'
-DAT_00032f88 label byte
+s_blit_colour_map label byte
     db 000h, 001h, 002h, 003h, 004h, 005h, 006h, 007h, 008h, 009h, 00ah, 00bh, 00ch, 00dh, 00eh, 00fh    ; 00032f88  ................
     db 010h, 011h, 012h, 013h, 014h, 015h, 016h, 017h, 018h, 019h, 01ah, 01bh, 01ch, 01dh, 01eh, 01fh    ; 00032f98  ................
     db 020h, 021h, 022h, 023h, 024h, 025h, 026h, 027h, 028h, 029h, 02ah, 02bh, 02ch, 02dh, 02eh, 02fh    ; 00032fa8   !"#$%&'()*+,-./
@@ -28,11 +28,11 @@ DAT_00032f88 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_0001c7a0
-public FUN_0001c8c4
-public FUN_0001c9d4
-public FUN_0001cacc
-public FUN_0001cbd4
+public gfx_blit_scaled_x_keyed
+public gfx_blit_scaled_x
+public gfx_blit_scaled_xy_keyed
+public gfx_blit_scaled_xy
+public gfx_set_colour_map
     org 042h
     xchg ebx, ebp
     db 032h, 0e4h    ; xor ah, ah (WASM encodes it differently)
@@ -51,14 +51,14 @@ public FUN_0001cbd4
     mov al, byte ptr [esi + 8]
     mov byte ptr [L_0001c858], al
     org 00h
-FUN_0001c7a0:
+gfx_blit_scaled_x_keyed:
     enter 0, 0
     pushad
     mov al, 0x11
     mov byte ptr [L_0001c89b], al
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -159,7 +159,7 @@ L_0001c8a6:
     org 038h
     mov ebx, dword ptr [ebp + 0xc]
     xchg ebx, ebp
-    mov ebx, offset DAT_00032f88
+    mov ebx, offset s_blit_colour_map
     org 010bh
     jmp short L_0001c8ad
 L_0001c8ad:
@@ -173,14 +173,14 @@ L_0001c8ad:
     ret
     xchg ebx, ebx
     nop
-FUN_0001c8c4:
+gfx_blit_scaled_x:
     enter 0, 0
     pushad
     mov al, 0x11
     mov byte ptr [L_0001c9ae], al
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -299,15 +299,15 @@ L_0001c9b9:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001c9d4
-FUN_0001c9d4:
+; ---- gfx_blit_scaled_xy_keyed
+gfx_blit_scaled_xy_keyed:
     enter 0, 0
     pushad
     mov al, 0x11
     mov byte ptr [L_0001caaa], al
     mov edx, dword ptr [ebp + 0x1c]
     mov ecx, dword ptr [ebp + 0x20]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -415,15 +415,15 @@ L_0001cab5:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001cacc
-FUN_0001cacc:
+; ---- gfx_blit_scaled_xy
+gfx_blit_scaled_xy:
     enter 0, 0
     pushad
     mov al, 0x11
     mov byte ptr [L_0001cbac], al
     mov edx, dword ptr [ebp + 0x1c]
     mov ecx, dword ptr [ebp + 0x20]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -483,7 +483,7 @@ L_0001cb66:
 L_0001cb6f:
     db 0dfh
     movzx ebx, byte ptr [esi]
-    mov al, byte ptr [ebx + DAT_00032f88]
+    mov al, byte ptr [ebx + s_blit_colour_map]
 L_0001cb79:
     mov byte ptr [edi], al
     add edi, 0x50
@@ -531,13 +531,13 @@ L_0001cbb7:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001cbd4
-FUN_0001cbd4:
+; ---- gfx_set_colour_map
+gfx_set_colour_map:
     enter 0, 0
     push edi
     push esi
     push ecx
-    mov edi, offset DAT_00032f88
+    mov edi, offset s_blit_colour_map
     mov esi, dword ptr [ebp + 8]
     mov ecx, 0x40
     rep movsd

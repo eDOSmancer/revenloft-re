@@ -1,29 +1,32 @@
-/* Module: FUN_0001be70, FUN_0001bf38, FUN_0001bfe0, FUN_0001c07c, FUN_0001c0b8, FUN_0001c110, FUN_0001c17c, FUN_0001c1b0, FUN_0001c228, FUN_0001c254 */
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1pf.h"
+/* Module: pal_apply_brightness, pal_fade_out, pal_fade_in, pal_copy, pal_fill, pal_blend_toward, pal_blackout, pal_rotate, pal_open_file, pal_load_colours */
 /* ---- from build/var/mod/parts/p1be70.c */
-/* FUN_0001be70 @ 0001be70: brighten the palette by the light level of the current area; (0x3f - max) goes through v first, as in the CODE.2 twin FUN_00042150 (s = 0x3f - max) */
-extern unsigned char *DAT_00032aa0;
-void FUN_0001be70(unsigned char *pal) { int max; unsigned char *q; int k; int v; int c; int lvl; unsigned char *row; int j; lvl = DAT_00032aa0[0x6c]; if (lvl > 0x3f) lvl = 0x3f; if (lvl < 0) lvl = 0; if (lvl) for (k = 0; k <= 0xff; k++) { max = 0; row = pal + k * 3; for (j = 0; j < 3; j++) { v = row[j]; if (v > max) max = v; } v = 0x3f - max; j = (v * lvl + 0x1f) / 0x3f + max; for (c = 0; c < 3; c++) if (j && *(q = row + c)) *q = (*q * j + (max >> 1)) / max; } }
+/* pal_apply_brightness @ 0001be70: brighten the palette by the light level of the current area; (0x3f - max) goes through v first, as in the CODE.2 twin FUN_00042150 (s = 0x3f - max) */
+extern unsigned char *g_cfg;
+void pal_apply_brightness(unsigned char *pal) { int max; unsigned char *q; int k; int v; int c; int lvl; unsigned char *row; int j; lvl = g_cfg[0x6c]; if (lvl > 0x3f) lvl = 0x3f; if (lvl < 0) lvl = 0; if (lvl) for (k = 0; k <= 0xff; k++) { max = 0; row = pal + k * 3; for (j = 0; j < 3; j++) { v = row[j]; if (v > max) max = v; } v = 0x3f - max; j = (v * lvl + 0x1f) / 0x3f + max; for (c = 0; c < 3; c++) if (j && *(q = row + c)) *q = (*q * j + (max >> 1)) / max; } }
 
 /* ---- from build/var/mod/parts/p1bf38.c */
-/* FUN_0001bf38: fade palette entries first..last of pal back from the colour (r, g, b) in seven steps (reverse of FUN_0001bfe0) */
-extern void FUN_0001c07c(unsigned char *, int, unsigned char *, int, int), FUN_0001c110(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), FUN_00019ab4(void); extern unsigned char DAT_00032c48[];
-void FUN_0001bf38(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; FUN_0001c07c(DAT_00032c48, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { FUN_0001c110(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); FUN_0001c07c(DAT_00032c48, first, pal, first, last); } FUN_00019ab4(); }
+/* pal_fade_out: fade palette entries first..last of pal back from the colour (r, g, b) in seven steps (reverse of pal_fade_in) */
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char g_pal_work[];
+void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { pal_blend_toward(g_pal_work, first, last, k, 3, c); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_disable(); }
 
 /* ---- from build/var/mod/parts/p1bfe0.c */
-/* FUN_0001bfe0 */
-extern void FUN_0001c07c(unsigned char *, int, unsigned char *, int, int), FUN_0001c110(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), FUN_00019ac4(void); extern unsigned char DAT_00032c48[];
-void FUN_0001bfe0(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; FUN_0001c07c(DAT_00032c48, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { FUN_0001c110(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); FUN_0001c07c(DAT_00032c48, first, pal, first, last); } FUN_00019ac4(); }
+/* pal_fade_in */
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); extern unsigned char g_pal_work[];
+void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { pal_blend_toward(g_pal_work, first, last, k, 3, c); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_enable(); }
 
 /* ---- from build/var/mod/parts/p1c07c.c */
-/* FUN_0001c07c */
+/* pal_copy */
 void *memcpy(void *, const void *, unsigned);
-void FUN_0001c07c(unsigned char *dst, int i, unsigned char *src, int j, int n) { memcpy(dst + i * 3, src + j * 3, n * 3); }
+void pal_copy(unsigned char *dst, int i, unsigned char *src, int j, int n) { memcpy(dst + i * 3, src + j * 3, n * 3); }
 
 /* ---- from build/var/mod/parts/p1c0b8.c */
 /* palette module gap functions: fill a range with one colour, black out, rotate a range by one entry */
 void *memcpy(void *, const void *, unsigned);
-extern void FUN_00016618(unsigned char *), FUN_00019ab4(void); extern unsigned char DAT_00032c48[];
-void FUN_0001c0b8(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int n)
+extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char g_pal_work[];
+void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int n)
 {
     unsigned char c[3]; int k;
     c[0] = r; c[1] = g; c[2] = b;
@@ -32,19 +35,19 @@ void FUN_0001c0b8(unsigned char *pal, int first, unsigned char r, unsigned char 
 }
 
 /* ---- from build/var/mod/parts/p1c110.c */
-/* FUN_0001c110 */
-void FUN_0001c110(unsigned char *p, int i, int n, int lvl, int shift, unsigned char *tgt) { int j, c; int v; p += i * 3; for (j = 0; j < n; j++) for (c = 0; c < 3; c++, p++) { v = tgt[c] + (((*p - tgt[c]) * lvl) >> shift); *p = v; } }
+/* pal_blend_toward */
+void pal_blend_toward(unsigned char *p, int i, int n, int lvl, int shift, unsigned char *tgt) { int j, c; int v; p += i * 3; for (j = 0; j < n; j++) for (c = 0; c < 3; c++, p++) { v = tgt[c] + (((*p - tgt[c]) * lvl) >> shift); *p = v; } }
 
 /* ---- from build/var/mod/parts/p1c17c.c */
-void FUN_0001c17c(void)
+void pal_blackout(void)
 {
-    FUN_0001c0b8(DAT_00032c48, 0, 0, 0, 0, 0x100);
-    FUN_00016618(DAT_00032c48);
-    FUN_00019ab4();
+    pal_fill(g_pal_work, 0, 0, 0, 0, 0x100);
+    gfx_set_palette(g_pal_work);
+    sys_quit_disable();
 }
 
 /* ---- from build/var/mod/parts/p1c1b0.c */
-void FUN_0001c1b0(unsigned char *pal, int first, int k, int n)
+void pal_rotate(unsigned char *pal, int first, int k, int n)
 {
     unsigned char t[3]; unsigned char *p;
     if (n > 1) {
@@ -57,15 +60,15 @@ void FUN_0001c1b0(unsigned char *pal, int first, int k, int n)
 }
 
 /* ---- from build/var/mod/parts/p1c228.c */
-/* FUN_0001c228 */
-extern int FUN_000162a8(char *); extern void FUN_00019814(char *);
-int FUN_0001c228(char *name) { int fd = FUN_000162a8(name); if (fd == -1) FUN_00019814("Unable to open palette file"); return fd; }
+/* pal_open_file */
+extern int pf_file_open_read(char *); extern void sys_fatal(char *);
+int pal_open_file(char *name) { int fd = pf_file_open_read(name); if (fd == -1) sys_fatal("Unable to open palette file"); return fd; }
 
 /* ---- from build/var/mod/parts/p1c254.c */
-/* FUN_0001c254 */
-extern int FUN_0001c228(char *); extern void FUN_0001633c(int, int, int), FUN_00016304(void *, int, int), FUN_0001be70(unsigned char *), FUN_000162f0(int);
-void FUN_0001c254(unsigned char *dst, int i, int k, char *name, int n) { int fd = FUN_0001c228(name); FUN_0001633c(k * 0x300 + 1, 1, fd); FUN_00016304(dst + i * 3, n * 3, fd); FUN_0001be70(dst); FUN_000162f0(fd); }
+/* pal_load_colours */
+extern int pal_open_file(char *); extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int), pal_apply_brightness(unsigned char *), pf_file_close(int);
+void pal_load_colours(unsigned char *dst, int i, int k, char *name, int n) { int fd = pal_open_file(name); pf_file_seek(k * 0x300 + 1, 1, fd); pf_file_read(dst + i * 3, n * 3, fd); pal_apply_brightness(dst); pf_file_close(fd); }
 
 /* ---- module data _DATA 00032c48-00032f48 (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
-unsigned char DAT_00032c48[768] = { 0 };
+unsigned char g_pal_work[768] = { 0 };
 /* ---- end of module data _DATA */

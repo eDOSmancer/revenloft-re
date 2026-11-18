@@ -1,15 +1,20 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-char B0007b6fb_iP[81];
-unsigned char B0007b6d0_hn[43];
+char g_cwd_saved[81];
+unsigned char g_dos_find_buf[43];
 /* BSS end */
-/* Module: FUN_00040d80, FUN_00040de8, FUN_00040e20, FUN_00040e30, FUN_00040e64, FUN_00040ee0, FUN_00040f1c, FUN_00040f8c, FUN_00040fcc, FUN_00041014, FUN_00041044, FUN_0004104c, FUN_000410b0 */
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2lib.h"
+#include "c2pf.h"
+#include "c2res.h"
+/* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include <dos.h>
 #include <stdlib.h>
 /* ---- from build/var/mod/parts/p40d80.c */
-/* FUN_00040d80 @ 00040d80: DPMI 0100h, allocate DOS memory */
+/* pf_dosmem_alloc @ 00040d80: DPMI 0100h, allocate DOS memory */
 #include <i86.h>
-int FUN_00040d80(int size, int *seg, unsigned short *sel)
+int pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
 {
     union REGS in, out;
     in.x.ebx = (size + 16) / 16;
@@ -22,9 +27,9 @@ int FUN_00040d80(int size, int *seg, unsigned short *sel)
 }
 
 /* ---- from build/var/mod/parts/p40de8.c */
-/* FUN_00040de8 @ 00040de8: DPMI 0101h: free the DOS memory block with selector sel; 0 on success, -1 on error */
+/* pf_dosmem_free @ 00040de8: DPMI 0101h: free the DOS memory block with selector sel; 0 on success, -1 on error */
 #include <i86.h>
-int FUN_00040de8(int sel)
+int pf_dosmem_free(int sel)
 {
     union REGS r, o;
     r.w.dx = sel;
@@ -34,13 +39,13 @@ int FUN_00040de8(int sel)
 }
 
 /* ---- from build/var/mod/parts/p40e20.c */
-/* FUN_00040e20 @ 00040e20: free the DOS memory block of segment v */
-int FUN_00040e20(unsigned short v) { return _dos_freemem(v); }
+/* pf_dosmem_free_seg @ 00040e20: free the DOS memory block of segment v */
+int pf_dosmem_free_seg(unsigned short v) { return _dos_freemem(v); }
 
 /* ---- from build/var/mod/parts/p40e30.c */
-/* FUN_00040e30 @ 00040e30: linear base address of selector sel (DPMI 0006h) */
+/* pf_selector_base @ 00040e30: linear base address of selector sel (DPMI 0006h) */
 #include <i86.h>
-int FUN_00040e30(int sel)
+int pf_selector_base(int sel)
 {
     union REGS r;
     r.w.bx = sel;
@@ -50,9 +55,9 @@ int FUN_00040e30(int sel)
 }
 
 /* ---- from build/var/mod/parts/p40e64.c */
-/* FUN_00040e64 @ 00040e64: allocate n bytes of DOS memory with a 6-byte header (segment) (n is reused for the paragraph count) */
+/* pf_dosmem_alloc_hdr @ 00040e64: allocate n bytes of DOS memory with a 6-byte header (segment) (n is reused for the paragraph count) */
 #include <i86.h>
-char *FUN_00040e64(int n)
+char *pf_dosmem_alloc_hdr(int n)
 {
     union REGS r; unsigned seg; char *p;
     n = (n + 15) / 16;
@@ -70,9 +75,9 @@ char *FUN_00040e64(int n)
 }
 
 /* ---- from build/var/mod/parts/p40ee0.c */
-/* FUN_00040ee0, FUN_00040f1c: free / allocate a DPMI memory block with a 6-byte header (handle) */
+/* pf_dpmi_block_free, pf_dpmi_block_alloc: free / allocate a DPMI memory block with a 6-byte header (handle) */
 #include <i86.h>
-int FUN_00040ee0(int h)
+int pf_dpmi_block_free(int h)
 {
     union REGS r;
     r.w.si = h >> 16;
@@ -83,7 +88,7 @@ int FUN_00040ee0(int h)
 }
 
 /* ---- from build/var/mod/parts/p40f1c.c */
-char *FUN_00040f1c(int size)
+char *pf_dpmi_block_alloc(int size)
 {
     union REGS r; char *p; int h;
     r.w.bx = size >> 16;
@@ -99,9 +104,9 @@ char *FUN_00040f1c(int size)
 }
 
 /* ---- from build/var/mod/parts/p40f8c.c */
-/* FUN_00040f8c @ 00040f8c: size in bytes of the largest free DOS memory block (DPMI 0100h with bx = ffffh) */
+/* pf_dosmem_largest @ 00040f8c: size in bytes of the largest free DOS memory block (DPMI 0100h with bx = ffffh) */
 #include <i86.h>
-int FUN_00040f8c(void)
+int pf_dosmem_largest(void)
 {
     union REGS r, o;
     r.x.eax = 0x100;
@@ -112,10 +117,10 @@ int FUN_00040f8c(void)
 }
 
 /* ---- from build/var/mod/parts/p40fcc.c */
-/* FUN_00040fcc @ 00040fcc: DPMI 0500h free memory information; returns the largest free block in bytes */
+/* pf_dpmi_free_bytes @ 00040fcc: DPMI 0500h free memory information; returns the largest free block in bytes */
 #include <i86.h>
 #include <string.h>
-unsigned FUN_00040fcc(void)
+unsigned pf_dpmi_free_bytes(void)
 {
     unsigned info[12]; union REGS r; struct SREGS s;
     r.x.eax = 0x500;
@@ -127,36 +132,36 @@ unsigned FUN_00040fcc(void)
 }
 
 /* ---- from build/var/mod/parts/p41014.c */
-/* FUN_00041014 @ 00041014 */
-extern void FUN_000390f4(int); extern void FUN_000411e8(const char *); extern void FUN_00043b44(void); extern void FUN_00040c38(void); extern void FUN_0003f540(int);
+/* mem_fatal_error @ 00041014 */
+extern void gfx_set_mode(int); extern void pf_dos_print(const char *); extern void mouse_reset(void); extern void irq_restore(void); extern void sys_exit(int);
 
-void FUN_00041014(void)
+void mem_fatal_error(void)
 {
-    FUN_000390f4(0xff);
-    FUN_000411e8("Terminal Error: Trouble in memory management.\n\r");
-    FUN_00043b44();
-    FUN_00040c38();
-    FUN_0003f540(10);
+    gfx_set_mode(0xff);
+    pf_dos_print("Terminal Error: Trouble in memory management.\n\r");
+    mouse_reset();
+    irq_restore();
+    sys_exit(10);
 }
 
 /* ---- from build/var/mod/parts/p41044.c */
-/* FUN_00041044: tail call to the C library routine at 0x47afc (labelled _memmax in the function list) */
+/* mem_max_block: tail call to the C library routine at 0x47afc (labelled _memmax in the function list) */
 extern unsigned _memmax(void);
-unsigned FUN_00041044(void) { return _memmax(); }
+unsigned mem_max_block(void) { return _memmax(); }
 
 /* ---- from build/var/mod/parts/p4104c.c */
-/* FUN_0004104c @ 0004104c: allocate n bytes behind a 10-byte header; on failure free caches step by step and retry */
-extern int FUN_0003f0b4(int); extern void FUN_0003f1e4(void), FUN_0003e9cc(void), FUN_00041014(void);
-void *FUN_0004104c(int n)
+/* mem_alloc @ 0004104c: allocate n bytes behind a 10-byte header; on failure free caches step by step and retry */
+extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_release_all(void), mem_fatal_error(void);
+void *mem_alloc(int n)
 {
     char *p; unsigned char tries = 0;
     do {
         p = malloc(n + 10);
-        if (p == 0 && FUN_0003f0b4(1) == 0) {
+        if (p == 0 && res_evict_lru(1) == 0) {
             switch (tries) {
-            case 0: FUN_0003f1e4(); tries++; break;
-            case 1: FUN_0003e9cc(); tries++; break;
-            case 2: FUN_00041014(); break;
+            case 0: res_unlock_all_but_font(); tries++; break;
+            case 1: res_release_all(); tries++; break;
+            case 2: mem_fatal_error(); break;
             }
         }
     } while (p == 0);
@@ -165,21 +170,21 @@ void *FUN_0004104c(int n)
 }
 
 /* ---- from build/var/mod/parts/p410b0.c */
-/* FUN_000410b0 @ 000410b0: checked free: the block header (10 bytes before p) carries a magic word */
-extern void FUN_0003f5f4(char *, char *), FUN_0003f580(char *);
-void FUN_000410b0(void *p)
+/* mem_free @ 000410b0: checked free: the block header (10 bytes before p) carries a magic word */
+extern void ui_msgbox(char *, char *), sys_fatal(char *);
+void mem_free(void *p)
 {
     char *q = (char *)p - 10;
-    if (q == 0) { FUN_0003f5f4("Memory Warning: Attempt to free NULL pointer", q); return; }
-    if (*(int *)(q + 6) == 0xabcdef98) { FUN_0003f580("Attempt to free dealloc ptr."); return; }
-    if (*(int *)(q + 6) != 0x12345678) { FUN_0003f580("Attempt to free unalloc ptr."); return; }
+    if (q == 0) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", q); return; }
+    if (*(int *)(q + 6) == 0xabcdef98) { sys_fatal("Attempt to free dealloc ptr."); return; }
+    if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; }
     *(int *)(q + 6) = 0xabcdef98;
     free(q);
 }
 
 
-/* ---- module data _DATA 0005f6f8-0005f6fc: the error code FUN_0003f2e0 (m3e340) stores; no module reads it. It lies after rand.o's
+/* ---- module data _DATA 0005f6f8-0005f6fc: the error code sys_critical_error_handler (m3e340) stores; no module reads it. It lies after rand.o's
    `next` and before __iob, where this module is loaded and has no other _DATA; the owner is inferred (round 76), as for its
    CODE.1 twin DAT_000323d0 in m164b0. */
-unsigned DAT_0005f6f8 = 0;
+unsigned g_dos_error_code = 0;
 /* ---- end of module data _DATA */

@@ -1,252 +1,255 @@
 #include "farproc.h"
-/* Module: FUN_00037d20, FUN_00037ecc, FUN_00037f24, FUN_00037ff0, FUN_00038020, FUN_00038078, FUN_00038098,
-   FUN_000380dc, FUN_000380e8, FUN_00038110, FUN_00038164, FUN_00038168 */
+#include "c2ail.h"
+#include "c2pf.h"
+#include "c2snd.h"
+/* Module: snd_sfx_init, snd_sfx_shutdown, snd_sfx_play, snd_sfx_stop, snd_sfx_read_block, snd_sfx_free_block, snd_sfx_set_enabled,
+   snd_sfx_set_res_type, snd_sfx_is_playing, snd_sfx_queue, snd_sfx_queue_pan_stub, snd_sfx_flush_queue */
 /* ---- from build/var/mod/parts/p37d20.c */
-/* the sound library entry points and FUN_00045a0c are cdecl (ebx not preserved); that decides the register layout */
-/* FUN_00037d20 @ 00037d20: load the digital sound driver file and initialise the sound card; sets DAT_0005ee40 on success */
+/* the sound library entry points and ail_lx_load are cdecl (ebx not preserved); that decides the register layout */
+/* snd_sfx_init @ 00037d20: load the digital sound driver file and initialise the sound card; sets g_snd_sfx_ready on success */
 #include "snd.h"
-extern int FUN_00040d80(void *, void *, void *), FUN_000412a0(char *), FUN_0004127c(char *), FUN_00045a0c(void *, int, int), FUN_000465df(int), FUN_000466bb(int, int, int, int, int); extern void *FUN_0004104c(int);
-extern int FUN_000412ec(void *, unsigned, int); extern void FUN_000412dc(int), FUN_00046254(void), FUN_000462be(int), FUN_000466c5(int, int, int, int, int); extern int *FUN_0004669c(int);
-#pragma aux FUN_00045a0c modify [eax ebx ecx edx];
-#pragma aux FUN_00046254 modify [eax ebx ecx edx];
-#pragma aux FUN_000465df modify [eax ebx ecx edx];
-#pragma aux FUN_0004669c modify [eax ebx ecx edx];
-#pragma aux FUN_000466bb modify [eax ebx ecx edx];
-#pragma aux FUN_000466c5 modify [eax ebx ecx edx];
-#pragma aux FUN_000462be modify [eax ebx ecx edx];
-extern void *DAT_0005ee60; extern int DAT_0005ee64; extern char DAT_00061e68[];
-void FUN_00037d20(char *name, int a, int b, int c, int d)
+extern int pf_dosmem_alloc(void *, void *, void *), pf_file_open_read(char *), pf_file_size(char *), ail_lx_load(void *, int, int), ail_register_driver(int), ail_detect_device(int, int, int, int, int); extern void *mem_alloc(int);
+extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern int *ail_describe_driver(int);
+#pragma aux ail_lx_load modify [eax ebx ecx edx];
+#pragma aux ail_startup modify [eax ebx ecx edx];
+#pragma aux ail_register_driver modify [eax ebx ecx edx];
+#pragma aux ail_describe_driver modify [eax ebx ecx edx];
+#pragma aux ail_detect_device modify [eax ebx ecx edx];
+#pragma aux ail_init_driver modify [eax ebx ecx edx];
+#pragma aux ail_shutdown modify [eax ebx ecx edx];
+extern void *g_snd_sfx_buf; extern int g_snd_sfx_buf_seg; extern char g_snd_sfx_buf_size_decl[];
+void snd_sfx_init(char *name, int a, int b, int c, int d)
 {
     int fd, r; void *buf;
-    if (DAT_0005ee40 == 0) {
-        DAT_0005ee60 = FUN_00040d80(0x61e68, &DAT_0005ee64, &DAT_0005ee68);
-        if (DAT_0005ee60 != 0) {
-            fd = FUN_000412a0(name);
+    if (g_snd_sfx_ready == 0) {
+        g_snd_sfx_buf = pf_dosmem_alloc(0x61e68, &g_snd_sfx_buf_seg, &g_snd_sfx_buf_sel);
+        if (g_snd_sfx_buf != 0) {
+            fd = pf_file_open_read(name);
             if (fd == -1) {
-                FUN_00040de8(DAT_0005ee68);
+                pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            buf = FUN_0004104c(FUN_0004127c(name));
+            buf = mem_alloc(pf_file_size(name));
             if (buf == 0) {
-                FUN_00040de8(DAT_0005ee68);
+                pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            FUN_000412ec(buf, FUN_0004127c(name), fd);
-            FUN_000412dc(fd);
-            r = FUN_00045a0c(buf, 5, 0);
+            pf_file_read(buf, pf_file_size(name), fd);
+            pf_file_close(fd);
+            r = ail_lx_load(buf, 5, 0);
             if (r == 0) {
-                FUN_00040de8(DAT_0005ee68);
-                FUN_000410b0(buf);
+                pf_dosmem_free(g_snd_sfx_buf_sel);
+                mem_free(buf);
                 return;
             }
-            FUN_000410b0(buf);
-            FUN_00046254();
-            DAT_0005ee6c = FUN_000465df(r);
-            if (DAT_0005ee6c == -1) {
-                FUN_00040de8(DAT_0005ee68);
-                FUN_000462be(0);
+            mem_free(buf);
+            ail_startup();
+            g_snd_sfx_driver = ail_register_driver(r);
+            if (g_snd_sfx_driver == -1) {
+                pf_dosmem_free(g_snd_sfx_buf_sel);
+                ail_shutdown(0);
                 return;
             }
-            if (FUN_0004669c(DAT_0005ee6c)[1] != 2) {
-                FUN_000462be(0);
-                FUN_00040de8(DAT_0005ee68);
+            if (ail_describe_driver(g_snd_sfx_driver)[1] != 2) {
+                ail_shutdown(0);
+                pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            if (FUN_000466bb(DAT_0005ee6c, a, b, c, d) == 0) {
-                FUN_000462be(0);
-                FUN_00040de8(DAT_0005ee68);
+            if (ail_detect_device(g_snd_sfx_driver, a, b, c, d) == 0) {
+                ail_shutdown(0);
+                pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;
             }
-            FUN_000466c5(DAT_0005ee6c, a, b, c, d);
-            DAT_0005ee40 = 1;
+            ail_init_driver(g_snd_sfx_driver, a, b, c, d);
+            g_snd_sfx_ready = 1;
         }
     }
 }
 
 /* ---- from build/var/mod/parts/p37ecc.c */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
-extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
-void FUN_00037ecc(void)
+
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+
+void snd_sfx_play(int);
+void snd_sfx_shutdown(void)
 {
-    if (DAT_0005ee40) {
-        FUN_00037ff0();
-        FUN_0004666e(DAT_0005ee6c);
-        FUN_00040de8(DAT_0005ee68);
-        DAT_0005ee40 = 0;
+    if (g_snd_sfx_ready) {
+        snd_sfx_stop();
+        ail_release_driver_handle(g_snd_sfx_driver);
+        pf_dosmem_free(g_snd_sfx_buf_sel);
+        g_snd_sfx_ready = 0;
     }
 }
 
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-extern int DAT_0005ee64, DAT_0005ee44;
 
 
-void FUN_00037f24(int a)
+
+
+void snd_sfx_play(int a)
 {
     int *p; unsigned n; int *d;
-    if (DAT_0005ee40 && DAT_0005ee70) {
-        p = FUN_0003f29c(a, DAT_0005ee44);
+    if (g_snd_sfx_ready && g_snd_sfx_enabled) {
+        p = res_get(a, g_snd_sfx_res_type);
         n = *p; d = p + 1;
-        FUN_00037ff0();
-        memcpy(DAT_0005ee60, d, n);
-        FUN_000467f9(DAT_0005ee6c, DAT_0005ee60, -1);
-        FUN_000467ef(DAT_0005ee6c, DAT_0005ee60, DAT_0005ee64, -1);
-        FUN_0004680d(DAT_0005ee6c);
+        snd_sfx_stop();
+        memcpy(g_snd_sfx_buf, d, n);
+        ail_format_voc_file(g_snd_sfx_driver, g_snd_sfx_buf, -1);
+        ail_register_sound_buffer(g_snd_sfx_driver, g_snd_sfx_buf, g_snd_sfx_buf_seg, -1);
+        ail_start_digital_playback(g_snd_sfx_driver);
     }
 }
 
 
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
-extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
-void FUN_00037ff0(void)
+
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
+
+void snd_sfx_play(int);
+void snd_sfx_stop(void)
 {
-    if (DAT_0005ee40) {
-        if (FUN_00046803(DAT_0005ee6c) == 2) FUN_00046817(DAT_0005ee6c);
+    if (g_snd_sfx_ready) {
+        if (ail_digital_playback_status(g_snd_sfx_driver) == 2) ail_stop_digital_playback(g_snd_sfx_driver);
     }
 }
 
 /* ---- from build/var/mod/parts/p38020.c */
-/* FUN_00038020, FUN_000386c4: read a length-prefixed block from a file into a fresh buffer */
-extern void *FUN_0004104c(int);
-extern int DAT_0005ee40, DAT_0005ee78;
-void *FUN_00038020(int unused, int fd)
+/* snd_sfx_read_block, snd_music_read_block: read a length-prefixed block from a file into a fresh buffer */
+extern void *mem_alloc(int);
+
+void *snd_sfx_read_block(int unused, int fd)
 {
     int n; void *p;
-    if (DAT_0005ee40) {
-        FUN_000412ec(&n, 4, fd);
-        p = FUN_0004104c(n + 4);
+    if (g_snd_sfx_ready) {
+        pf_file_read(&n, 4, fd);
+        p = mem_alloc(n + 4);
         *(int *)p = n;
-        FUN_000412ec((char *)p + 4, n, fd);
+        pf_file_read((char *)p + 4, n, fd);
         return p;
     }
     return 0;
 }
 
 /* ---- from build/var/mod/parts/p38078.c */
-/* FUN_00038078, FUN_0003871c */
-extern void FUN_000410b0(void *);
-extern int DAT_0005ee40, DAT_0005ee78;
-void FUN_00038078(void *p) { if (DAT_0005ee40 && p) FUN_000410b0(p); }
+/* snd_sfx_free_block, snd_music_free_block */
+
+
+void snd_sfx_free_block(void *p) { if (g_snd_sfx_ready && p) mem_free(p); }
 
 /* ---- from build/var/mod/parts/p38098.c */
-extern void FUN_00037f24(int a); /* module prototype */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+ /* module prototype */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
-extern int DAT_0005ee64, DAT_0005ee44;
+
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 
 
-void FUN_00038098(unsigned char on)
+
+void snd_sfx_set_enabled(unsigned char on)
 {
-    DAT_0005ee70 = on;
-    if (DAT_0005ee40 && on == 0) {
-        if (DAT_0005ee40) {
-            if (FUN_00046803(DAT_0005ee6c) == 2) FUN_00046817(DAT_0005ee6c);
+    g_snd_sfx_enabled = on;
+    if (g_snd_sfx_ready && on == 0) {
+        if (g_snd_sfx_ready) {
+            if (ail_digital_playback_status(g_snd_sfx_driver) == 2) ail_stop_digital_playback(g_snd_sfx_driver);
         }
     }
 }
 
 /* ---- from build/var/mod/parts/p380dc.c */
-/* FUN_000380dc @ 000380dc: setter */
-extern int DAT_0005ee44;
-void FUN_000380dc(int v) { DAT_0005ee44 = v; }
+/* snd_sfx_set_res_type @ 000380dc: setter */
+
+void snd_sfx_set_res_type(int v) { g_snd_sfx_res_type = v; }
 
 /* ---- from build/var/mod/parts/p380e8.c */
-extern void FUN_00037f24(int a); /* module prototype */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+ /* module prototype */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
-extern int DAT_0005ee64, DAT_0005ee44;
+
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 
 
-int FUN_000380e8(void)
+
+int snd_sfx_is_playing(void)
 {
-    if (DAT_0005ee40) return FUN_00046803(DAT_0005ee6c) == 2;
+    if (g_snd_sfx_ready) return ail_digital_playback_status(g_snd_sfx_driver) == 2;
     return 0;
 }
 
 /* ---- from build/var/mod/parts/p38110.c */
-/* FUN_00038110, FUN_00038164 @ 00038110: queue sound id on channel ch unless a higher-priority one is pending; then the empty stub it falls into */
+/* snd_sfx_queue, snd_sfx_queue_pan_stub @ 00038110: queue sound id on channel ch unless a higher-priority one is pending; then the empty stub it falls into */
 struct SND { int id, vol, prio; };
-extern int DAT_0005ee40;
-void FUN_00038110(int id, int vol, int ch, int prio)
+
+void snd_sfx_queue(int id, int vol, int ch, int prio)
 {
     int ok;
-    if (!DAT_0005ee40) return;
+    if (!g_snd_sfx_ready) return;
     ok = 1;
-    if (((struct SND *)&DAT_0005ee48)[ch].id != -1 && ((struct SND *)&DAT_0005ee48)[ch].prio < prio) ok = 0;
+    if (((struct SND *)&g_snd_sfx_q0_id)[ch].id != -1 && ((struct SND *)&g_snd_sfx_q0_id)[ch].prio < prio) ok = 0;
     if (ok) {
-        ((struct SND *)&DAT_0005ee48)[ch].id = id;
-        ((struct SND *)&DAT_0005ee48)[ch].vol = vol;
-        ((struct SND *)&DAT_0005ee48)[ch].prio = prio;
+        ((struct SND *)&g_snd_sfx_q0_id)[ch].id = id;
+        ((struct SND *)&g_snd_sfx_q0_id)[ch].vol = vol;
+        ((struct SND *)&g_snd_sfx_q0_id)[ch].prio = prio;
     }
 }
 
-extern int DAT_0005ee40;
 
-void FUN_00038164(int a, int b, unsigned char c) {}
+
+void snd_sfx_queue_pan_stub(int a, int b, unsigned char c) {}
 
 /* ---- from build/var/mod/parts/p38168.c */
-extern void FUN_00037f24(int a); /* module prototype */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+ /* module prototype */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
-extern int DAT_0005ee64, DAT_0005ee44;
+
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 
 
-void FUN_00038168(void)
+
+void snd_sfx_flush_queue(void)
 {
-    if (DAT_0005ee40) {
-        if (DAT_0005ee48 != -1 && DAT_0005ee54 != -1) {
-            if (DAT_0005ee50 < DAT_0005ee5c) FUN_00037f24(DAT_0005ee48);
-            else FUN_00037f24(DAT_0005ee54);
-            DAT_0005ee54 = -1;
-            DAT_0005ee48 = -1;
+    if (g_snd_sfx_ready) {
+        if (g_snd_sfx_q0_id != -1 && g_snd_sfx_q1_id != -1) {
+            if (g_snd_sfx_q0_prio < g_snd_sfx_q1_prio) snd_sfx_play(g_snd_sfx_q0_id);
+            else snd_sfx_play(g_snd_sfx_q1_id);
+            g_snd_sfx_q1_id = -1;
+            g_snd_sfx_q0_id = -1;
             return;
         }
-        if (DAT_0005ee48 != -1) { FUN_00037f24(DAT_0005ee48); DAT_0005ee48 = -1; return; }
-        if (DAT_0005ee54 != -1) { FUN_00037f24(DAT_0005ee54); DAT_0005ee54 = -1; }
+        if (g_snd_sfx_q0_id != -1) { snd_sfx_play(g_snd_sfx_q0_id); g_snd_sfx_q0_id = -1; return; }
+        if (g_snd_sfx_q1_id != -1) { snd_sfx_play(g_snd_sfx_q1_id); g_snd_sfx_q1_id = -1; }
     }
 }
 
 /* ---- module data _DATA 0005ee40-0005ee74 (docs/data/dataown.CODE2.csv: certain (ref; shared by m23f70 m37d20 m38210 m3e340 m43aa0)), generated by tools/data2c.py */
-int DAT_0005ee40 = 0;
-int DAT_0005ee44 = 0;
-int DAT_0005ee48 = -1;
-unsigned char DAT_0005ee4c[4] = { 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
-int DAT_0005ee50 = -1;
-int DAT_0005ee54 = -1;
-unsigned char DAT_0005ee58[4] = { 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
-int DAT_0005ee5c = -1;
-void *DAT_0005ee60 = 0;
-int DAT_0005ee64 = 0;
-unsigned short DAT_0005ee68 = 0;
-unsigned char DAT_0005ee6a[2] = { 0x68, 0x79 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-int DAT_0005ee6c = 0;
-unsigned char DAT_0005ee70 = 1;
+int g_snd_sfx_ready = 0;
+int g_snd_sfx_res_type = 0;
+int g_snd_sfx_q0_id = -1;
+unsigned char g_snd_sfx_q0_vol[4] = { 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
+int g_snd_sfx_q0_prio = -1;
+int g_snd_sfx_q1_id = -1;
+unsigned char g_snd_sfx_q1_vol[4] = { 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
+int g_snd_sfx_q1_prio = -1;
+void *g_snd_sfx_buf = 0;
+int g_snd_sfx_buf_seg = 0;
+unsigned short g_snd_sfx_buf_sel = 0;
+unsigned char g_pad_5ee6a[2] = { 0x68, 0x79 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+int g_snd_sfx_driver = 0;
+unsigned char g_snd_sfx_enabled = 1;
 /* ---- end of module data _DATA */

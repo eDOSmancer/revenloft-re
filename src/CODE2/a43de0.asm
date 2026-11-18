@@ -6,100 +6,100 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn DAT_0005c040:byte
-extrn DAT_0005c044:byte
-extrn DAT_0005c048:byte
-extrn DAT_0005c658:byte
-extrn DAT_0005c65c:byte
-extrn B000693e0_hM:byte
-extrn B00069660_dl:byte
+extrn g_view_side_image:byte
+extrn g_view_subcell_row:byte
+extrn g_view_subcell_col:byte
+extrn g_party_facing:byte
+extrn g_sintab_block_a:byte
+extrn g_sintab_table_hm:byte
+extrn g_sintab_table_dl:byte
 _DATA segment dword public use32 'DATA'
-DAT_0005fd20 label byte
+s_quad_col label byte
     db 000h, 000h, 000h, 000h    ; 0005fd20  ....
-DAT_0005fd24 label byte
+s_quad_right_vertex label byte
     db 000h, 000h, 000h, 000h    ; 0005fd24  ....
-DAT_0005fd28 label byte
+s_quad_left_vertex label byte
     db 000h, 000h, 000h, 000h    ; 0005fd28  ....
-DAT_0005fd2c label byte
+s_quad_vertices label byte
     db 000h, 000h, 000h, 000h    ; 0005fd2c  ....
-DAT_0005fd30 label byte
+s_quad_vertex_cols label byte
     db 124 dup(0)    ; 0005fd30
-DAT_0005fdac label byte
+s_quad_clip_col_max label byte
     db 020h, 001h, 000h, 000h    ; 0005fdac   ...
-DAT_0005fdb0 label byte
+s_quad_clip_col_min label byte
     db 020h, 000h, 000h, 000h    ; 0005fdb0   ...
-public DAT_0005fdb4
-DAT_0005fdb4 label byte
+public g_quad_clip_row_max
+g_quad_clip_row_max label byte
     db 004h, 001h, 000h, 000h    ; 0005fdb4  ....
-public DAT_0005fdb8
-DAT_0005fdb8 label byte
+public g_quad_clip_row_min
+g_quad_clip_row_min label byte
     db 004h, 000h, 000h, 000h    ; 0005fdb8  ....
-public DAT_0005fdbc
-DAT_0005fdbc label byte
+public g_view_page_base
+g_view_page_base label byte
     db 000h, 000h, 000h, 000h    ; 0005fdbc  ....
-public DAT_0005fdc0
-DAT_0005fdc0 label byte
+public g_quad_texture
+g_quad_texture label byte
     db 000h, 000h, 000h, 000h    ; 0005fdc0  ....
-DAT_0005fdc4 label byte
+s_quad_edge_a label byte
     db 000h, 000h, 000h, 000h    ; 0005fdc4  ....
-DAT_0005fdc8 label byte
+s_quad_edge_a_cols label byte
     db 000h, 000h, 000h, 000h    ; 0005fdc8  ....
-DAT_0005fdcc label byte
+s_quad_edge_a_next label byte
     db 000h, 000h, 000h, 000h    ; 0005fdcc  ....
-DAT_0005fdd0 label byte
+s_quad_edge_a_u label byte
     db 000h, 000h, 000h, 000h    ; 0005fdd0  ....
-DAT_0005fdd4 label byte
+s_quad_edge_a_v label byte
     db 000h, 000h, 000h, 000h    ; 0005fdd4  ....
-DAT_0005fdd8 label byte
+s_quad_edge_a_du label byte
     db 000h, 000h, 000h, 000h    ; 0005fdd8  ....
-DAT_0005fddc label byte
+s_quad_edge_a_dv label byte
     db 000h, 000h, 000h, 000h    ; 0005fddc  ....
-DAT_0005fde0 label byte
+s_quad_edge_a_row_frac label byte
     db 000h, 000h    ; 0005fde0  ..
-DAT_0005fde2 label byte
+s_quad_edge_a_row label byte
     db 000h, 000h    ; 0005fde2  ..
-DAT_0005fde4 label byte
+s_quad_edge_a_drow label byte
     db 000h, 000h, 000h, 000h    ; 0005fde4  ....
-DAT_0005fde8 label byte
+s_quad_edge_b label byte
     db 000h, 000h, 000h, 000h    ; 0005fde8  ....
-DAT_0005fdec label byte
+s_quad_edge_b_cols label byte
     db 000h, 000h, 000h, 000h    ; 0005fdec  ....
-DAT_0005fdf0 label byte
+s_quad_edge_b_next label byte
     db 000h, 000h, 000h, 000h    ; 0005fdf0  ....
-DAT_0005fdf4 label byte
+s_quad_edge_b_u label byte
     db 000h, 000h, 000h, 000h    ; 0005fdf4  ....
-DAT_0005fdf8 label byte
+s_quad_edge_b_v label byte
     db 000h, 000h, 000h, 000h    ; 0005fdf8  ....
-DAT_0005fdfc label byte
+s_quad_edge_b_du label byte
     db 000h, 000h, 000h, 000h    ; 0005fdfc  ....
-DAT_0005fe00 label byte
+s_quad_edge_b_dv label byte
     db 000h, 000h, 000h, 000h    ; 0005fe00  ....
-DAT_0005fe04 label byte
+s_quad_edge_b_row_frac label byte
     db 000h, 000h    ; 0005fe04  ..
-DAT_0005fe06 label byte
+s_quad_edge_b_row label byte
     db 000h, 000h    ; 0005fe06  ..
-DAT_0005fe08 label byte
+s_quad_edge_b_drow label byte
     db 000h, 000h, 000h, 000h    ; 0005fe08  ....
-DAT_0005fe0c label byte
+s_quad_span_du label byte
     db 000h, 000h, 000h, 000h    ; 0005fe0c  ....
-DAT_0005fe10 label byte
+s_quad_span_dv label byte
     db 0, 0, 0, 0
-public DAT_0005fe14
-DAT_0005fe14 label byte
+public g_view_row_shade_rev
+g_view_row_shade_rev label byte
     db 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
     db 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h    ; 0005fe20  ................
     db 001h, 001h, 001h, 001h, 001h, 001h, 001h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h    ; 0005fe30  ................
     db 002h, 002h, 002h, 002h, 002h, 003h, 003h, 003h, 003h, 003h, 003h, 003h, 003h, 004h
-public DAT_0005fe4e
-DAT_0005fe4e label byte
+public g_view_row_shade_rev_mid
+g_view_row_shade_rev_mid label byte
     db 004h, 004h
     db 004h, 004h, 004h, 004h, 004h, 004h, 004h, 005h, 005h, 005h, 005h, 005h, 005h, 005h, 006h, 006h    ; 0005fe50  ................
     db 006h, 006h, 006h, 006h, 006h, 007h, 007h, 007h, 007h, 007h, 007h, 007h, 008h, 008h, 008h, 008h    ; 0005fe60  ................
     db 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h    ; 0005fe70  ................
     db 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h    ; 0005fe80  ................
     db 008h, 008h, 008h, 008h    ; 0005fe90  ....
-public DAT_0005fe94
-DAT_0005fe94 label byte
+public g_view_row_shade
+g_view_row_shade label byte
     db 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h    ; 0005fe94  ................
     db 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h    ; 0005fea4  ................
     db 008h, 008h, 008h, 008h, 008h, 008h, 008h, 008h, 007h, 007h, 007h, 007h, 007h, 007h, 007h, 006h    ; 0005feb4  ................
@@ -108,42 +108,42 @@ DAT_0005fe94 label byte
     db 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 002h, 001h, 001h, 001h    ; 0005fee4  ................
     db 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h, 001h    ; 0005fef4  ................
     db 001h, 001h, 001h, 001h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 0005ff04  ................
-DAT_0005ff14 label byte
+s_quad_corner_v label byte
     db 000h, 000h, 000h, 000h    ; 0005ff14  ....
-DAT_0005ff18 label byte
+s_quad_corner_u label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 03fh, 000h, 000h, 000h, 03fh, 000h, 000h, 000h    ; 0005ff18  ........?...?...
     db 03fh, 000h, 000h, 000h, 03fh    ; 0005ff28  ?...?
     db 19 dup(0)    ; 0005ff2d
-DAT_0005ff40 label byte
+s_plane_dst label byte
     db 000h, 000h, 000h, 000h    ; 0005ff40  ....
-public DAT_0005ff44
-DAT_0005ff44 label byte
+public g_plane_row_step
+g_plane_row_step label byte
     db 000h, 000h, 000h, 000h    ; 0005ff44  ....
-public DAT_0005ff48
-DAT_0005ff48 label byte
+public g_plane_start_offset
+g_plane_start_offset label byte
     db 000h, 000h, 000h, 000h    ; 0005ff48  ....
-public DAT_0005ff4c
-DAT_0005ff4c label byte
+public g_plane_direction
+g_plane_direction label byte
     db 000h, 000h, 000h, 000h    ; 0005ff4c  ....
-public DAT_0005ff50
-DAT_0005ff50 label byte
+public g_plane_row_count
+g_plane_row_count label byte
     db 000h, 000h, 000h, 000h    ; 0005ff50  ....
-DAT_0005ff54 label byte
+s_plane_texture label byte
     db 000h, 000h, 000h, 000h    ; 0005ff54  ....
-DAT_0005ff58 label byte
+s_plane_row_table label byte
     db 768 dup(0)    ; 0005ff58
-DAT_00060258 label byte
+s_plane_ret_save label byte
     db 000h, 000h, 000h, 000h    ; 00060258  ....
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_00043de0
-public FUN_00043e28
-public FUN_00043e6c
-public FUN_00044998
-public FUN_00044a74
-; ---- FUN_00043de0
-FUN_00043de0:
+public view_fill_floor
+public view_fill_ceiling
+public view_draw_decal_quad
+public view_build_plane_table
+public view_draw_textured_plane
+; ---- view_fill_floor
+view_fill_floor:
     enter 0, 0
     push esi
     push edi
@@ -153,13 +153,13 @@ FUN_00043de0:
     mov dx, 0x3c4
     mov ax, 0xf02
     out dx, ax
-    mov edi, dword ptr [DAT_0005fdbc]
+    mov edi, dword ptr [g_view_page_base]
     add edi, 0x50f8
     mov ebx, 0x80
     mov ah, byte ptr [ebp + 8]
 L_00043e07:
     db 08ah, 0c4h    ; mov al, ah (WASM encodes it differently)
-    sub al, byte ptr [ebx + DAT_0005fe94]
+    sub al, byte ptr [ebx + g_view_row_shade]
     org $
     mov ecx, 0x40
     rep stosb
@@ -174,8 +174,8 @@ L_00043e07:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00043e28
-FUN_00043e28:
+; ---- view_fill_ceiling
+view_fill_ceiling:
     enter 0, 0
     push esi
     push edi
@@ -185,13 +185,13 @@ FUN_00043e28:
     mov dx, 0x3c4
     mov ax, 0xf02
     out dx, ax
-    mov edi, dword ptr [DAT_0005fdbc]
+    mov edi, dword ptr [g_view_page_base]
     add edi, 0x148
     mov ebx, 0x80
     mov ah, byte ptr [ebp + 8]
 L_00043e4f:
     db 08ah, 0c4h    ; mov al, ah (WASM encodes it differently)
-    sub al, byte ptr [ebx + DAT_0005fe94]
+    sub al, byte ptr [ebx + g_view_row_shade]
     mov ecx, 0x40
     rep stosb
     add edi, 0x10
@@ -205,8 +205,8 @@ L_00043e4f:
     leave
     ret
     nop
-; ---- FUN_00043e6c
-FUN_00043e6c:
+; ---- view_draw_decal_quad
+view_draw_decal_quad:
     enter 0x10, 0
     pushad
     mov dword ptr [ebp - 4], 0x7fffffff
@@ -214,25 +214,25 @@ FUN_00043e6c:
     mov dword ptr [ebp - 0xc], 0x7fffffff
     mov dword ptr [ebp - 0x10], 0x80000001
     mov esi, dword ptr [ebp + 8]
-    mov edi, offset DAT_0005fd2c
+    mov edi, offset s_quad_vertices
     mov ecx, 8
     rep movsd
     mov ecx, 4
     mov esi, 0
     mov ebx, 0
 L_00043eab:
-    mov eax, dword ptr [ebx + DAT_0005fd30]
+    mov eax, dword ptr [ebx + s_quad_vertex_cols]
     cmp eax, dword ptr [ebp - 4]
     jge short L_00043ebf
     mov dword ptr [ebp - 4], eax
-    mov dword ptr [DAT_0005fd28], esi
+    mov dword ptr [s_quad_left_vertex], esi
 L_00043ebf:
     cmp eax, dword ptr [ebp - 8]
     jle short L_00043ecd
     mov dword ptr [ebp - 8], eax
-    mov dword ptr [DAT_0005fd24], esi
+    mov dword ptr [s_quad_right_vertex], esi
 L_00043ecd:
-    mov eax, dword ptr [ebx + DAT_0005fd2c]
+    mov eax, dword ptr [ebx + s_quad_vertices]
     cmp eax, dword ptr [ebp - 0xc]
     jge short L_00043edb
     mov dword ptr [ebp - 0xc], eax
@@ -246,49 +246,49 @@ L_00043ee3:
     dec ecx
     jne short L_00043eab
     mov eax, dword ptr [ebp - 0x10]
-    cmp eax, dword ptr [DAT_0005fdb8]
+    cmp eax, dword ptr [g_quad_clip_row_min]
     jle near ptr L_00043faf
     mov eax, dword ptr [ebp - 0xc]
-    cmp eax, dword ptr [DAT_0005fdb4]
+    cmp eax, dword ptr [g_quad_clip_row_max]
     jge near ptr L_00043faf
     mov eax, dword ptr [ebp - 8]
-    cmp eax, dword ptr [DAT_0005fdb0]
+    cmp eax, dword ptr [s_quad_clip_col_min]
     jle near ptr L_00043faf
     mov eax, dword ptr [ebp - 4]
-    cmp eax, dword ptr [DAT_0005fdac]
+    cmp eax, dword ptr [s_quad_clip_col_max]
     jge near ptr L_00043faf
     cmp eax, dword ptr [ebp - 8]
     jge near ptr L_00043faf
-    mov dword ptr [DAT_0005fd20], eax
-    mov edi, offset DAT_0005fdc4
-    mov dword ptr [DAT_0005fdc4], 1
-    mov esi, dword ptr [DAT_0005fd28]
+    mov dword ptr [s_quad_col], eax
+    mov edi, offset s_quad_edge_a
+    mov dword ptr [s_quad_edge_a], 1
+    mov esi, dword ptr [s_quad_left_vertex]
     call L_0004402c
-    mov edi, offset DAT_0005fde8
-    mov dword ptr [DAT_0005fde8], 3
-    mov esi, dword ptr [DAT_0005fd28]
+    mov edi, offset s_quad_edge_b
+    mov dword ptr [s_quad_edge_b], 3
+    mov esi, dword ptr [s_quad_left_vertex]
     call L_0004402c
-    mov ecx, dword ptr [DAT_0005fdb0]
-    cmp ecx, dword ptr [DAT_0005fd20]
+    mov ecx, dword ptr [s_quad_clip_col_min]
+    cmp ecx, dword ptr [s_quad_col]
     jle short L_00043f8c
-    sub ecx, dword ptr [DAT_0005fd20]
+    sub ecx, dword ptr [s_quad_col]
 L_00043f7c:
     push ecx
     call L_00043fb4
-    inc dword ptr [DAT_0005fd20]
+    inc dword ptr [s_quad_col]
     pop ecx
     dec ecx
     jne short L_00043f7c
 L_00043f8c:
-    mov ecx, dword ptr [DAT_0005fdac]
-    sub ecx, dword ptr [DAT_0005fd20]
+    mov ecx, dword ptr [s_quad_clip_col_max]
+    sub ecx, dword ptr [s_quad_col]
 L_00043f98:
     push ecx
     call L_00044110
     call L_00043fb4
     pop ecx
     jae short L_00043faf
-    inc dword ptr [DAT_0005fd20]
+    inc dword ptr [s_quad_col]
     org $
     dec ecx
     jne short L_00043f98
@@ -299,34 +299,34 @@ L_00043faf:
     xchg ebx, ebx
 ; ---- FUN_00043fb4
 L_00043fb4:
-    dec dword ptr [DAT_0005fdc8]
+    dec dword ptr [s_quad_edge_a_cols]
     jne short L_00043fcf
-    mov esi, dword ptr [DAT_0005fdcc]
-    mov edi, offset DAT_0005fdc4
+    mov esi, dword ptr [s_quad_edge_a_next]
+    mov edi, offset s_quad_edge_a
     call L_0004402c
     jb short L_00043ff0
     ret
 L_00043fcf:
-    mov eax, dword ptr [DAT_0005fdd8]
-    add dword ptr [DAT_0005fdd0], eax
-    mov eax, dword ptr [DAT_0005fddc]
-    add dword ptr [DAT_0005fdd4], eax
-    mov eax, dword ptr [DAT_0005fde4]
-    add dword ptr [DAT_0005fde0], eax
+    mov eax, dword ptr [s_quad_edge_a_du]
+    add dword ptr [s_quad_edge_a_u], eax
+    mov eax, dword ptr [s_quad_edge_a_dv]
+    add dword ptr [s_quad_edge_a_v], eax
+    mov eax, dword ptr [s_quad_edge_a_drow]
+    add dword ptr [s_quad_edge_a_row_frac], eax
 L_00043ff0:
-    dec dword ptr [DAT_0005fdec]
+    dec dword ptr [s_quad_edge_b_cols]
     jne short L_00044009
-    mov esi, dword ptr [DAT_0005fdf0]
-    mov edi, offset DAT_0005fde8
+    mov esi, dword ptr [s_quad_edge_b_next]
+    mov edi, offset s_quad_edge_b
     call L_0004402c
     ret
 L_00044009:
-    mov eax, dword ptr [DAT_0005fdfc]
-    add dword ptr [DAT_0005fdf4], eax
-    mov eax, dword ptr [DAT_0005fe00]
-    add dword ptr [DAT_0005fdf8], eax
-    mov eax, dword ptr [DAT_0005fe08]
-    add dword ptr [DAT_0005fe04], eax
+    mov eax, dword ptr [s_quad_edge_b_du]
+    add dword ptr [s_quad_edge_b_u], eax
+    mov eax, dword ptr [s_quad_edge_b_dv]
+    add dword ptr [s_quad_edge_b_v], eax
+    mov eax, dword ptr [s_quad_edge_b_drow]
+    add dword ptr [s_quad_edge_b_row_frac], eax
     stc
     ret
 ; ---- FUN_0004402c
@@ -335,7 +335,7 @@ L_0004402c:
     mov dword ptr [ebp - 4], esi
 L_00044033:
     mov esi, dword ptr [ebp - 4]
-    cmp esi, dword ptr [DAT_0005fd24]
+    cmp esi, dword ptr [s_quad_right_vertex]
     jne short L_00044041
     clc
     leave
@@ -347,8 +347,8 @@ L_00044041:
     mov dword ptr [ebp - 8], ebx
     shl ebx, 3
     shl esi, 3
-    mov eax, dword ptr [ebx + DAT_0005fd30]
-    sub eax, dword ptr [esi + DAT_0005fd30]
+    mov eax, dword ptr [ebx + s_quad_vertex_cols]
+    sub eax, dword ptr [esi + s_quad_vertex_cols]
     mov dword ptr [edi + 4], eax
     cmp eax, 0
     jne short L_0004406d
@@ -360,13 +360,13 @@ L_0004406d:
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     mov eax, dword ptr [ebp - 8]
     mov dword ptr [edi + 8], eax
-    mov eax, dword ptr [esi + DAT_0005ff18]
+    mov eax, dword ptr [esi + s_quad_corner_u]
     shl eax, 0x10
     mov dword ptr [edi + 0xc], eax
-    mov eax, dword ptr [esi + DAT_0005ff14]
+    mov eax, dword ptr [esi + s_quad_corner_v]
     shl eax, 0x10
     mov dword ptr [edi + 0x10], eax
-    mov eax, dword ptr [ebx + DAT_0005ff18]
+    mov eax, dword ptr [ebx + s_quad_corner_u]
     shl eax, 0x10
     sub eax, dword ptr [edi + 0xc]
     mov edx, 0
@@ -376,7 +376,7 @@ L_0004406d:
     xchg dx, ax
     idiv ecx
     mov dword ptr [edi + 0x14], eax
-    mov eax, dword ptr [ebx + DAT_0005ff14]
+    mov eax, dword ptr [ebx + s_quad_corner_v]
     shl eax, 0x10
     sub eax, dword ptr [edi + 0x10]
     mov edx, 0
@@ -386,11 +386,11 @@ L_0004406d:
     xchg dx, ax
     idiv ecx
     mov dword ptr [edi + 0x18], eax
-    mov eax, dword ptr [esi + DAT_0005fd2c]
+    mov eax, dword ptr [esi + s_quad_vertices]
     shl eax, 0x10
     mov dword ptr [edi + 0x1c], eax
-    mov eax, dword ptr [ebx + DAT_0005fd2c]
-    sub eax, dword ptr [esi + DAT_0005fd2c]
+    mov eax, dword ptr [ebx + s_quad_vertices]
+    sub eax, dword ptr [esi + s_quad_vertices]
     org $
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     mov ebx, dword ptr [edi + 4]
@@ -414,12 +414,12 @@ L_0004410c:
 ; ---- FUN_00044110
 L_00044110:
     enter 8, 0
-    movsx ebx, word ptr [DAT_0005fde2]
-    cmp ebx, dword ptr [DAT_0005fdb4]
+    movsx ebx, word ptr [s_quad_edge_a_row]
+    cmp ebx, dword ptr [g_quad_clip_row_max]
     jge short L_0004410c
     mov dword ptr [ebp - 4], ebx
-    movsx eax, word ptr [DAT_0005fe06]
-    cmp eax, dword ptr [DAT_0005fdb8]
+    movsx eax, word ptr [s_quad_edge_b_row]
+    cmp eax, dword ptr [g_quad_clip_row_min]
     jle short L_0004410c
     mov dword ptr [ebp - 8], eax
     db 02bh, 0c3h    ; sub eax, ebx (WASM encodes it differently)
@@ -428,68 +428,68 @@ L_00044110:
     je short L_0004410c
     shl eax, 0x10
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
-    mov eax, dword ptr [DAT_0005fdf4]
-    sub eax, dword ptr [DAT_0005fdd0]
+    mov eax, dword ptr [s_quad_edge_b_u]
+    sub eax, dword ptr [s_quad_edge_a_u]
     rol eax, 0x10
     cwd
     shl edx, 0x10
     xchg dx, ax
     idiv ebx
-    mov dword ptr [DAT_0005fe0c], eax
+    mov dword ptr [s_quad_span_du], eax
     sar eax, 1
-    add eax, dword ptr [DAT_0005fdd0]
+    add eax, dword ptr [s_quad_edge_a_u]
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
-    mov eax, dword ptr [DAT_0005fdf8]
-    sub eax, dword ptr [DAT_0005fdd4]
+    mov eax, dword ptr [s_quad_edge_b_v]
+    sub eax, dword ptr [s_quad_edge_a_v]
     rol eax, 0x10
     cwd
     shl edx, 0x10
     xchg dx, ax
     idiv ebx
-    mov dword ptr [DAT_0005fe10], eax
+    mov dword ptr [s_quad_span_dv], eax
     sar eax, 1
-    add eax, dword ptr [DAT_0005fdd4]
+    add eax, dword ptr [s_quad_edge_a_v]
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
-    mov eax, dword ptr [DAT_0005fdb4]
+    mov eax, dword ptr [g_quad_clip_row_max]
     cmp dword ptr [ebp - 8], eax
     jle short L_0004419e
     mov dword ptr [ebp - 8], eax
 L_0004419e:
     mov eax, dword ptr [ebp - 4]
-    cmp eax, dword ptr [DAT_0005fdb8]
+    cmp eax, dword ptr [g_quad_clip_row_min]
     jge short L_000441dc
     mov eax, 0
-    mov eax, dword ptr [DAT_0005fdb8]
+    mov eax, dword ptr [g_quad_clip_row_min]
     sub eax, dword ptr [ebp - 4]
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
-    mov eax, dword ptr [DAT_0005fe0c]
+    mov eax, dword ptr [s_quad_span_du]
     mov edx, 0
     imul ebx
     db 003h, 0f0h    ; add esi, eax (WASM encodes it differently)
-    mov eax, dword ptr [DAT_0005fe10]
+    mov eax, dword ptr [s_quad_span_dv]
     mov edx, 0
     imul ebx
     db 003h, 0f8h    ; add edi, eax (WASM encodes it differently)
-    mov eax, dword ptr [DAT_0005fdb8]
+    mov eax, dword ptr [g_quad_clip_row_min]
     mov dword ptr [ebp - 4], eax
 L_000441dc:
     db 08bh, 0d6h    ; mov edx, esi (WASM encodes it differently)
     shl edi, 6
-    shl dword ptr [DAT_0005fe10], 6
+    shl dword ptr [s_quad_span_dv], 6
     db 08bh, 0f7h    ; mov esi, edi (WASM encodes it differently)
     and esi, 0xffc00000
     db 003h, 0f2h    ; add esi, edx (WASM encodes it differently)
     sar esi, 0x10
-    add esi, dword ptr [DAT_0005fdc0]
+    add esi, dword ptr [g_quad_texture]
     push edx
     db 06bh, 045h, 0fch, 050h    ; imul eax, dword ptr [ebp - 4], 0x50 (WASM encodes it differently)
-    mov ebx, dword ptr [DAT_0005fd20]
+    mov ebx, dword ptr [s_quad_col]
     shr ebx, 2
     db 003h, 0d8h    ; add ebx, eax (WASM encodes it differently)
-    add ebx, dword ptr [DAT_0005fdbc]
+    add ebx, dword ptr [g_view_page_base]
     mov edx, 0x3c4
     mov eax, 0x102
-    mov ecx, dword ptr [DAT_0005fd20]
+    mov ecx, dword ptr [s_quad_col]
     and ecx, 3
     shl ah, cl
     out dx, ax
@@ -501,16 +501,16 @@ L_000441dc:
     mov ebp, dword ptr [ebp - 4]
 L_00044234:
     mov al, byte ptr [esi]
-    sub al, byte ptr ds:[ebp + DAT_0005fe10]
+    sub al, byte ptr ds:[ebp + s_quad_span_dv]
     inc ebp
     mov byte ptr [ebx], al
-    add edx, dword ptr [DAT_0005fe0c]
-    add edi, dword ptr [DAT_0005fe10]
+    add edx, dword ptr [s_quad_span_du]
+    add edi, dword ptr [s_quad_span_dv]
     db 08bh, 0f7h    ; mov esi, edi (WASM encodes it differently)
     and esi, 0xffc00000
     db 003h, 0f2h    ; add esi, edx (WASM encodes it differently)
     sar esi, 0x10
-    add esi, dword ptr [DAT_0005fdc0]
+    add esi, dword ptr [g_quad_texture]
     org $
     add ebx, 0x50
     dec ecx
@@ -568,8 +568,8 @@ L_000442e1:
     xchg ebx, ebx
 ; ---- FUN_000442e4
 L_000442e4:
-    pop dword ptr [DAT_00060258]
-    mov edi, dword ptr [DAT_0005ff40]
+    pop dword ptr [s_plane_ret_save]
+    mov edi, dword ptr [s_plane_dst]
     mov dx, 0x3c4
     mov ax, 0x802
     out dx, ax
@@ -578,27 +578,27 @@ L_000442e4:
     shl ebp, 2
     shl ebx, 2
     call L_00044350
-    mov edi, dword ptr [DAT_0005ff40]
+    mov edi, dword ptr [s_plane_dst]
     mov dx, 0x3c4
     mov ax, 0x402
     out dx, ax
     pop edx
     pop eax
     call L_00044350
-    mov edi, dword ptr [DAT_0005ff40]
+    mov edi, dword ptr [s_plane_dst]
     mov dx, 0x3c4
     mov ax, 0x202
     out dx, ax
     pop edx
     pop eax
     call L_00044350
-    mov edi, dword ptr [DAT_0005ff40]
+    mov edi, dword ptr [s_plane_dst]
     mov dx, 0x3c4
     mov ax, 0x102
     out dx, ax
     pop edx
     pop eax
-    push dword ptr [DAT_00060258]
+    push dword ptr [s_plane_ret_save]
     org $
     xchg ebx, ebx
     nop
@@ -609,7 +609,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -618,7 +618,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -627,7 +627,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -636,7 +636,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -645,7 +645,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -654,7 +654,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -663,7 +663,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -672,7 +672,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -681,7 +681,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -690,7 +690,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -699,7 +699,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -708,7 +708,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -717,7 +717,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -726,7 +726,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -735,7 +735,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -744,7 +744,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -753,7 +753,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -762,7 +762,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -771,7 +771,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -780,7 +780,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -789,7 +789,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -798,7 +798,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -807,7 +807,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -816,7 +816,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -825,7 +825,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -834,7 +834,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -843,7 +843,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -852,7 +852,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -861,7 +861,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -870,7 +870,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -879,7 +879,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -888,7 +888,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -897,7 +897,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -906,7 +906,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -915,7 +915,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -924,7 +924,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -933,7 +933,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -942,7 +942,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -951,7 +951,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -960,7 +960,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -969,7 +969,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     org $
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
@@ -979,7 +979,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -988,7 +988,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -997,7 +997,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1006,7 +1006,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1015,7 +1015,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1024,7 +1024,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1033,7 +1033,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1042,7 +1042,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1051,7 +1051,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1060,7 +1060,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1069,7 +1069,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1078,7 +1078,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1087,7 +1087,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1096,7 +1096,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1105,7 +1105,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1114,7 +1114,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1123,7 +1123,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1132,7 +1132,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1141,7 +1141,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1150,7 +1150,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1159,7 +1159,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1168,7 +1168,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
     stosb
@@ -1177,7 +1177,7 @@ L_00044350:
     db 003h, 0c5h    ; add eax, ebp (WASM encodes it differently)
     shld esi, edx, 6
     shld esi, eax, 6
-    add esi, dword ptr [DAT_0005ff54]
+    add esi, dword ptr [s_plane_texture]
     org $
     lodsb
     db 02ah, 0c4h    ; sub al, ah (WASM encodes it differently)
@@ -1187,8 +1187,8 @@ L_00044350:
     nop
 ; ---- FUN_00044954
 L_00044954:
-    pop dword ptr [DAT_00060258]
-    mov edi, dword ptr [DAT_0005ff40]
+    pop dword ptr [s_plane_ret_save]
+    mov edi, dword ptr [s_plane_dst]
     mov dx, 0x3c4
     mov ax, 0xc02
     out dx, ax
@@ -1197,19 +1197,19 @@ L_00044954:
     shl ebp, 2
     shl ebx, 2
     call L_00044350
-    mov edi, dword ptr [DAT_0005ff40]
+    mov edi, dword ptr [s_plane_dst]
     mov dx, 0x3c4
     mov ax, 0x302
     out dx, ax
     pop edx
     pop eax
     call L_00044350
-    push dword ptr [DAT_00060258]
+    push dword ptr [s_plane_ret_save]
     org 0d5fh
     dec ecx
     jne short L_00044ae5
     mov byte ptr [L_00044b77], al
-    mov ecx, dword ptr [DAT_0005ff50]
+    mov ecx, dword ptr [g_plane_row_count]
     sub ecx, 0x50
     cmp ecx, 0
     jle short L_00044baa
@@ -1246,10 +1246,10 @@ L_00044b77:
     pop esi
     pop edi
     pop ecx
-    sub edi, dword ptr [DAT_0005ff4c]
+    sub edi, dword ptr [g_plane_direction]
     add esi, 6
-    mov eax, dword ptr [DAT_0005ff44]
-    add dword ptr [DAT_0005ff40], eax
+    mov eax, dword ptr [g_plane_row_step]
+    add dword ptr [s_plane_dst], eax
     mov al, byte ptr [edi]
     mov byte ptr [L_00044b77], al
     dec ecx
@@ -1333,61 +1333,61 @@ L_00044b07:
     pop esi
     pop edi
     pop ecx
-    sub edi, dword ptr [DAT_0005ff4c]
+    sub edi, dword ptr [g_plane_direction]
     add esi, 6
-    mov eax, dword ptr [DAT_0005ff44]
-    add dword ptr [DAT_0005ff40], eax
+    mov eax, dword ptr [g_plane_row_step]
+    add dword ptr [s_plane_dst], eax
     mov al, byte ptr [edi]
     mov byte ptr [L_00044b07], al
     org 0cb7h
-    mov eax, dword ptr [DAT_0005ff48]
-    add eax, dword ptr [DAT_0005fdbc]
-    mov dword ptr [DAT_0005ff40], eax
-    mov eax, dword ptr [DAT_0005c040]
+    mov eax, dword ptr [g_plane_start_offset]
+    add eax, dword ptr [g_view_page_base]
+    mov dword ptr [s_plane_dst], eax
+    mov eax, dword ptr [g_view_side_image]
     add eax, 2
-    mov dword ptr [DAT_0005ff54], eax
-    mov esi, offset DAT_0005ff58
-    mov ecx, dword ptr [DAT_0005ff50]
+    mov dword ptr [s_plane_texture], eax
+    mov esi, offset s_plane_row_table
+    mov ecx, dword ptr [g_plane_row_count]
     cmp ecx, 0x50
     jl short L_00044ac9
     mov ecx, 0x50
 L_00044ac9:
     mov eax, 0x7f
-    imul eax, dword ptr [DAT_0005ff4c]
-    mov edi, offset DAT_0005fe94
+    imul eax, dword ptr [g_plane_direction]
+    mov edi, offset g_view_row_shade
     org 0ca8h
-    mov al, byte ptr [DAT_0005c048]
+    mov al, byte ptr [g_view_subcell_col]
     org 0c1eh
     mov esi, 0
-    mov edi, offset DAT_0005ff58
+    mov edi, offset s_plane_row_table
     mov ecx, 0x80
     jmp short L_00044a0f
 L_00044a0f:
     db 066h, 0b8h
 L_00044a11:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B000693e0_hM]
+    mov dx, word ptr [esi + g_sintab_table_hm]
     imul dx
     shld dx, ax, 3
     mov byte ptr [edi + 5], dl
     db 066h, 0b8h
 L_00044a27:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B000693e0_hM]
+    mov dx, word ptr [esi + g_sintab_table_hm]
     imul dx
     shld dx, ax, 3
     mov byte ptr [edi + 4], dl
     db 066h, 0b8h
 L_00044a3d:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B00069660_dl]
+    mov dx, word ptr [esi + g_sintab_table_dl]
     imul dx
     shld dx, ax, 3
     mov word ptr [edi + 2], dx
     db 066h, 0b8h
 L_00044a54:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B00069660_dl]
+    mov dx, word ptr [esi + g_sintab_table_dl]
     imul dx
     shld dx, ax, 3
     mov word ptr [edi], dx
@@ -1398,22 +1398,22 @@ L_00044a54:
     popad
     leave
     ret
-; ---- FUN_00044a74
-FUN_00044a74:
+; ---- view_draw_textured_plane
+view_draw_textured_plane:
     enter 0, 0
     pushad
-    mov al, byte ptr [DAT_0005c044]
+    mov al, byte ptr [g_view_subcell_row]
     org 0bb4h
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00044998
-FUN_00044998:
+; ---- view_build_plane_table
+view_build_plane_table:
     enter 0, 0
     pushad
     mov ebx, 0
-    mov ebx, dword ptr [DAT_0005c65c]
+    mov ebx, dword ptr [g_sintab_block_a]
     mov eax, 0x168
-    sub eax, dword ptr [DAT_0005c658]
+    sub eax, dword ptr [g_party_facing]
 _TEXT ends
 end

@@ -7,84 +7,84 @@ DGROUP group _DATA
 _TEXT segment dword public use32 'CODE'
 _TEXT ends
 _DATA segment dword public use32 'DATA'
-DAT_0003510c label byte
+s_ail_timer_count label byte
     db 000h, 000h    ; 0003510c  ..
-DAT_0003510e label byte
+s_ail_timer_busy label byte
     db 000h, 000h    ; 0003510e  ..
-DAT_00035110 label byte
+s_ail_timer_callback label byte
     db 64 dup(0)    ; 00035110
-DAT_00035150 label byte
+s_ail_isr_chain label byte
     db 000h, 000h, 000h, 000h    ; 00035150  ....
-DAT_00035154 label byte
+s_ail_timer_state label byte
     db 32 dup(0)    ; 00035154
-DAT_00035174 label byte
+s_ail_timer_hooked label byte
     db 000h, 000h    ; 00035174  ..
-DAT_00035176 label byte
+s_ail_timer_accum label byte
     db 68 dup(0)    ; 00035176
-DAT_000351ba label byte
+s_ail_timer_period label byte
     db 68 dup(0)    ; 000351ba
-DAT_000351fe label byte
+s_ail_timer_quantum label byte
     db 000h, 000h, 000h, 000h    ; 000351fe  ....
-DAT_00035202 label byte
+s_ail_old_int8_off label byte
     db 000h, 000h, 000h, 000h    ; 00035202  ....
-DAT_00035206 label byte
+s_ail_old_int8_sel label byte
     db 000h, 000h, 000h, 000h    ; 00035206  ....
-DAT_0003520a label byte
+s_ail_timer_index label byte
     db 000h, 000h, 000h, 000h    ; 0003520a  ....
-DAT_0003520e label byte
+s_ail_min_period label byte
     db 000h, 000h, 000h, 000h    ; 0003520e  ....
-DAT_00035212 label byte
+s_ail_pit_divisor label byte
     db 000h, 000h, 000h, 000h    ; 00035212  ....
-DAT_00035216 label byte
+s_ail_driver_image label byte
     db 64 dup(0)    ; 00035216
-DAT_00035256 label byte
+s_ail_driver_timer label byte
     db 64 dup(0)    ; 00035256
-DAT_00035296 label byte
+s_ail_driver_inited label byte
     db 68 dup(0)    ; 00035296
-DAT_000352da label byte
+s_ail_loop_index label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 000352da  ........
-DAT_000352e2 label byte
+s_ail_service_timer label byte
     db 000h, 000h, 000h, 000h    ; 000352e2  ....
-DAT_000352e6 label byte
+s_ail_ds_selector label byte
     db 000h, 000h    ; 000352e6  ..
-DAT_000352e8 label byte
+s_ail_max_drvr_size label byte
     db 0d7h, 000h, 000h, 000h    ; 000352e8  ....
 _DATA ends
 _TEXT segment dword public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_0001e680
-public FUN_0001e6ea
-public FUN_0001ea0b
-public FUN_0001ea9a
-public FUN_0001eac8
-public FUN_0001eae7
-public FUN_0001eaf1
-public FUN_0001ec1b
-public FUN_0001ec25
-public FUN_0001ec2f
-public FUN_0001ec39
-public FUN_0001ec43
-public FUN_0001ec89
-public FUN_0001ec93
-public FUN_0001ec9d
-public FUN_0001eca7
-public FUN_0001ecb1
-public FUN_0001ecbb
-public FUN_0001ecc5
-public FUN_0001eced
-public FUN_0001ecf7
-public FUN_0001ed01
-public FUN_0001ed0b
-public FUN_0001ed15
-public FUN_0001ed29
-public FUN_0001ed33
+public ail_startup
+public ail_shutdown
+public ail_register_driver
+public ail_release_driver_handle
+public ail_describe_driver
+public ail_detect_device
+public ail_init_driver
+public ail_register_sound_buffer
+public ail_format_voc_file
+public ail_digital_playback_status
+public ail_start_digital_playback
+public ail_stop_digital_playback
+public ail_state_table_size
+public ail_register_sequence
+public ail_release_sequence_handle
+public ail_default_timbre_cache_size
+public ail_define_timbre_cache
+public ail_timbre_request
+public ail_install_timbre
+public ail_start_sequence
+public ail_stop_sequence
+public ail_resume_sequence
+public ail_sequence_status
+public ail_sequence_volume
+public ail_set_sequence_volume
+public ail_set_sequence_tempo
 ; ---- FUN_0001e3b4
 L_0001e3b4:
     cmp ebx, 0x10
     jae short L_0001e3d6
     shl ebx, 1
     shl ebx, 1
-    mov ebx, dword ptr [ebx + DAT_00035216]
+    mov ebx, dword ptr [ebx + s_ail_driver_image]
     cmp ebx, 0
     je short L_0001e3d6
 L_0001e3c8:
@@ -118,39 +118,39 @@ L_0001e3f2:
     push gs
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     cld
-    mov ds, word ptr cs:[DAT_000352e6]
-    mov es, word ptr cs:[DAT_000352e6]
-    cmp word ptr [DAT_0003510e], 0
+    mov ds, word ptr cs:[s_ail_ds_selector]
+    mov es, word ptr cs:[s_ail_ds_selector]
+    cmp word ptr [s_ail_timer_busy], 0
     je short L_0001e418
     jmp short L_0001e497
 L_0001e418:
-    mov word ptr [DAT_0003510e], 1
-    mov dword ptr [DAT_0003520a], 0
+    mov word ptr [s_ail_timer_busy], 1
+    mov dword ptr [s_ail_timer_index], 0
 L_0001e42b:
-    mov esi, dword ptr [DAT_0003520a]
+    mov esi, dword ptr [s_ail_timer_index]
     shl esi, 1
-    cmp word ptr [esi + DAT_00035154], 2
+    cmp word ptr [esi + s_ail_timer_state], 2
     jne short L_0001e47f
     shl esi, 1
-    mov eax, dword ptr [esi + DAT_00035176]
-    add eax, dword ptr [DAT_000351fe]
-    cmp eax, dword ptr [esi + DAT_000351ba]
+    mov eax, dword ptr [esi + s_ail_timer_accum]
+    add eax, dword ptr [s_ail_timer_quantum]
+    cmp eax, dword ptr [esi + s_ail_timer_period]
     jae short L_0001e45b
-    mov dword ptr [esi + DAT_00035176], eax
+    mov dword ptr [esi + s_ail_timer_accum], eax
     jmp short L_0001e47f
 L_0001e45b:
-    sub eax, dword ptr [esi + DAT_000351ba]
-    mov dword ptr [esi + DAT_00035176], eax
-    cmp dword ptr [DAT_0003520a], 0x10
+    sub eax, dword ptr [esi + s_ail_timer_period]
+    mov dword ptr [esi + s_ail_timer_accum], eax
+    cmp dword ptr [s_ail_timer_index], 0x10
     jb short L_0001e479
-    mov word ptr [DAT_0003510e], 0
+    mov word ptr [s_ail_timer_busy], 0
 L_0001e479:
-    call dword ptr [esi + DAT_00035110]
+    call dword ptr [esi + s_ail_timer_callback]
 L_0001e47f:
-    inc dword ptr [DAT_0003520a]
-    cmp dword ptr [DAT_0003520a], 0x10
+    inc dword ptr [s_ail_timer_index]
+    cmp dword ptr [s_ail_timer_index], 0x10
     jbe short L_0001e42b
-    mov word ptr [DAT_0003510e], 0
+    mov word ptr [s_ail_timer_busy], 0
 L_0001e497:
     db 08bh, 0e5h    ; mov esp, ebp (WASM encodes it differently)
     pop gs
@@ -164,8 +164,8 @@ L_0001e497:
     pop eax
     iretd
 L_0001e4a7:
-    mov ecx, dword ptr [DAT_00035202]
-    mov eax, dword ptr [DAT_00035206]
+    mov ecx, dword ptr [s_ail_old_int8_off]
+    mov eax, dword ptr [s_ail_old_int8_sel]
     db 08bh, 0e5h    ; mov esp, ebp (WASM encodes it differently)
     xchg dword ptr [ebp + 0x28], ecx
     xchg dword ptr [ebp + 0x2c], eax
@@ -190,15 +190,15 @@ L_0001e4c7:
     push ds
     pop es
     cld
-    mov dword ptr [DAT_000351fe], 0xffffffff
-    mov edi, offset DAT_00035154
+    mov dword ptr [s_ail_timer_quantum], 0xffffffff
+    mov edi, offset s_ail_timer_state
     mov ecx, 0x11
     mov eax, 0
     rep stosw
-    mov edi, offset DAT_00035176
+    mov edi, offset s_ail_timer_accum
     mov ecx, 0x11
     rep stosd
-    mov edi, offset DAT_000351ba
+    mov edi, offset s_ail_timer_period
     mov ecx, 0x11
     rep stosd
     push ebp
@@ -226,10 +226,10 @@ L_0001e514:
     int 0x21
     mov dx, es
     pop es
-    mov dword ptr [DAT_00035202], ebx
-    mov dword ptr [DAT_00035206], edx
+    mov dword ptr [s_ail_old_int8_off], ebx
+    mov dword ptr [s_ail_old_int8_sel], edx
     mov ebx, offset L_0001e4a7
-    mov dword ptr [DAT_00035150], ebx
+    mov dword ptr [s_ail_isr_chain], ebx
     mov eax, 8
     mov edx, offset L_0001e3f2
     mov bx, cs
@@ -256,10 +256,10 @@ L_0001e563:
     push edi
     pushfd
     cli
-    mov dword ptr [DAT_0003520a], 0xffffffff
+    mov dword ptr [s_ail_timer_index], 0xffffffff
     mov eax, 8
-    mov edx, dword ptr [DAT_00035202]
-    mov ebx, dword ptr [DAT_00035206]
+    mov edx, dword ptr [s_ail_old_int8_off]
+    mov ebx, dword ptr [s_ail_old_int8_sel]
     mov ah, 0x25
     push ds
     db 066h, 08eh, 0dbh    ; mov ds, bx (WASM encodes it differently)
@@ -288,7 +288,7 @@ L_0001e59b:
     mov al, 0x36
     out 0x43, al
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [DAT_00035212], eax
+    mov dword ptr [s_ail_pit_divisor], eax
     jmp short L_0001e5b0
 L_0001e5b0:
     out 0x40, al
@@ -339,30 +339,30 @@ L_0001e5fa:
     pushfd
     cli
     cld
-    mov dword ptr [DAT_0003520e], 0xffffffff
+    mov dword ptr [s_ail_min_period], 0xffffffff
     mov esi, 0
 L_0001e60f:
     db 08bh, 0deh    ; mov ebx, esi (WASM encodes it differently)
     shl ebx, 1
-    cmp word ptr [ebx + DAT_00035154], 0
+    cmp word ptr [ebx + s_ail_timer_state], 0
     je short L_0001e631
-    mov eax, dword ptr [ebx*2 + DAT_000351ba]
-    cmp eax, dword ptr [DAT_0003520e]
+    mov eax, dword ptr [ebx*2 + s_ail_timer_period]
+    cmp eax, dword ptr [s_ail_min_period]
     jae short L_0001e631
-    mov dword ptr [DAT_0003520e], eax
+    mov dword ptr [s_ail_min_period], eax
 L_0001e631:
     inc esi
     cmp esi, 0x10
     jbe short L_0001e60f
-    mov eax, dword ptr [DAT_0003520e]
-    cmp eax, dword ptr [DAT_000351fe]
+    mov eax, dword ptr [s_ail_min_period]
+    cmp eax, dword ptr [s_ail_timer_quantum]
     je short L_0001e66f
-    mov dword ptr [DAT_0003520a], 0xffffffff
-    mov dword ptr [DAT_000351fe], eax
+    mov dword ptr [s_ail_timer_index], 0xffffffff
+    mov dword ptr [s_ail_timer_quantum], eax
     push eax
     call L_0001e5c9
     add esp, 4
-    mov edi, offset DAT_00035176
+    mov edi, offset s_ail_timer_accum
     mov ecx, 0x11
     mov eax, 0
     push ds
@@ -382,27 +382,27 @@ L_0001e67a:
     pop edi
     pop esi
     ret
-; ---- FUN_0001e680
-FUN_0001e680:
+; ---- ail_startup
+ail_startup:
     push esi
     push edi
     push es
     pushfd
     cli
-    mov word ptr [DAT_000352e6], ds
-    mov es, word ptr [DAT_000352e6]
-    mov word ptr [DAT_0003510c], 0
-    mov word ptr [DAT_0003510e], 0
+    mov word ptr [s_ail_ds_selector], ds
+    mov es, word ptr [s_ail_ds_selector]
+    mov word ptr [s_ail_timer_count], 0
+    mov word ptr [s_ail_timer_busy], 0
     cld
-    mov edi, offset DAT_00035216
+    mov edi, offset s_ail_driver_image
     mov ecx, 0x10
     mov eax, 0
     rep stosd
-    mov edi, offset DAT_00035256
+    mov edi, offset s_ail_driver_timer
     mov ecx, 0x10
     mov eax, 0xffffffff
     rep stosd
-    mov edi, offset DAT_00035296
+    mov edi, offset s_ail_driver_inited
     mov ecx, 0x10
     mov eax, 0
     rep stosd
@@ -419,20 +419,20 @@ L_0001e6e4:
     pop edi
     pop esi
     ret
-; ---- FUN_0001e6ea
-FUN_0001e6ea:
+; ---- ail_shutdown
+ail_shutdown:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
     push edi
     pushfd
     cli
-    mov dword ptr [DAT_000352da], 0
+    mov dword ptr [s_ail_loop_index], 0
 L_0001e6fb:
-    mov esi, dword ptr [DAT_000352da]
+    mov esi, dword ptr [s_ail_loop_index]
     shl esi, 2
-    mov edx, dword ptr [esi + DAT_00035256]
-    mov eax, dword ptr [esi + DAT_00035216]
+    mov edx, dword ptr [esi + s_ail_driver_timer]
+    mov eax, dword ptr [esi + s_ail_driver_image]
     cmp eax, 0
     je short L_0001e734
     cmp edx, -1
@@ -442,12 +442,12 @@ L_0001e6fb:
     add esp, 4
 L_0001e723:
     push dword ptr [ebp + 8]
-    push dword ptr [DAT_000352da]
+    push dword ptr [s_ail_loop_index]
     call L_0001ebb6
     add esp, 8
 L_0001e734:
-    inc dword ptr [DAT_000352da]
-    cmp dword ptr [DAT_000352da], 0x10
+    inc dword ptr [s_ail_loop_index]
+    cmp dword ptr [s_ail_loop_index], 0x10
     jne short L_0001e6fb
     call L_0001e856
     push ebp
@@ -473,7 +473,7 @@ L_0001e759:
     cli
     mov ebx, 0
 L_0001e765:
-    cmp word ptr [ebx + DAT_00035154], 0
+    cmp word ptr [ebx + s_ail_timer_state], 0
     je short L_0001e77e
     add ebx, 2
     cmp ebx, 0x20
@@ -483,18 +483,18 @@ L_0001e765:
 L_0001e77e:
     db 08bh, 0c3h    ; mov eax, ebx (WASM encodes it differently)
     shr eax, 1
-    mov word ptr [ebx + DAT_00035154], 1
+    mov word ptr [ebx + s_ail_timer_state], 1
     mov esi, dword ptr [ebp + 8]
     shl ebx, 1
-    mov dword ptr [ebx + DAT_00035110], esi
-    mov dword ptr [ebx + DAT_000351ba], 0xffffffff
-    inc word ptr [DAT_0003510c]
+    mov dword ptr [ebx + s_ail_timer_callback], esi
+    mov dword ptr [ebx + s_ail_timer_period], 0xffffffff
+    inc word ptr [s_ail_timer_count]
     org $
-    cmp word ptr [DAT_0003510c], 1
+    cmp word ptr [s_ail_timer_count], 1
     jne short L_0001e7f8
     push eax
     call L_0001e4c7
-    mov word ptr [DAT_00035174], 1
+    mov word ptr [s_ail_timer_hooked], 1
     call L_0001e514
     push 0xd68d
     push 0x10
@@ -506,9 +506,9 @@ L_0001e77e:
     pop eax
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
     shl ebx, 1
-    mov word ptr [ebx + DAT_00035154], 1
+    mov word ptr [ebx + s_ail_timer_state], 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_000351ba], 0xffffffff
+    mov dword ptr [ebx + s_ail_timer_period], 0xffffffff
 L_0001e7f8:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -535,10 +535,10 @@ L_0001e809:
     cmp ebx, -1
     je short L_0001e845
     shl ebx, 1
-    cmp word ptr [ebx + DAT_00035154], 0
+    cmp word ptr [ebx + s_ail_timer_state], 0
     je short L_0001e845
-    mov word ptr [ebx + DAT_00035154], 0
-    dec word ptr [DAT_0003510c]
+    mov word ptr [ebx + s_ail_timer_state], 0
+    dec word ptr [s_ail_timer_count]
     jne short L_0001e845
     push 0
     call L_0001e59b
@@ -593,9 +593,9 @@ L_0001e87b:
     cli
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    cmp word ptr [ebx + DAT_00035154], 1
+    cmp word ptr [ebx + s_ail_timer_state], 1
     jne short L_0001e89a
-    mov word ptr [ebx + DAT_00035154], 2
+    mov word ptr [ebx + s_ail_timer_state], 2
 L_0001e89a:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -642,9 +642,9 @@ L_0001e8d0:
     cli
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    cmp word ptr [ebx + DAT_00035154], 2
+    cmp word ptr [ebx + s_ail_timer_state], 2
     jne short L_0001e8ef
-    mov word ptr [ebx + DAT_00035154], 1
+    mov word ptr [ebx + s_ail_timer_state], 1
 L_0001e8ef:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -692,18 +692,18 @@ L_0001e925:
     cli
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    movzx eax, word ptr [ebx + DAT_00035154]
+    movzx eax, word ptr [ebx + s_ail_timer_state]
     push eax
-    mov word ptr [ebx + DAT_00035154], 1
+    mov word ptr [ebx + s_ail_timer_state], 1
     shl ebx, 1
     mov eax, dword ptr [ebp + 0xc]
-    mov dword ptr [ebx + DAT_000351ba], eax
-    mov dword ptr [ebx + DAT_00035176], 0
+    mov dword ptr [ebx + s_ail_timer_period], eax
+    mov dword ptr [ebx + s_ail_timer_accum], 0
     call L_0001e5fa
     pop eax
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    mov word ptr [ebx + DAT_00035154], ax
+    mov word ptr [ebx + s_ail_timer_state], ax
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     test byte ptr [ebp + 5], 2
@@ -785,7 +785,7 @@ L_0001e9f2:
     push edi
     pushfd
     cli
-    mov eax, dword ptr [DAT_00035212]
+    mov eax, dword ptr [s_ail_pit_divisor]
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     test byte ptr [ebp + 5], 2
@@ -798,24 +798,24 @@ L_0001ea06:
     pop edi
     pop esi
     ret
-; ---- FUN_0001ea0b
-FUN_0001ea0b:
+; ---- ail_register_driver
+ail_register_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
     push edi
     pushfd
     cli
-    mov dword ptr [DAT_000352da], 0
+    mov dword ptr [s_ail_loop_index], 0
 L_0001ea1c:
-    mov esi, dword ptr [DAT_000352da]
+    mov esi, dword ptr [s_ail_loop_index]
     shl esi, 1
     shl esi, 1
-    mov eax, dword ptr [esi + DAT_00035216]
+    mov eax, dword ptr [esi + s_ail_driver_image]
     cmp eax, 0
     je short L_0001ea47
-    inc dword ptr [DAT_000352da]
-    cmp dword ptr [DAT_000352da], 0x10
+    inc dword ptr [s_ail_loop_index]
+    cmp dword ptr [s_ail_loop_index], 0x10
     jne short L_0001ea1c
     mov eax, 0xffffffff
     jmp short L_0001ea89
@@ -825,8 +825,8 @@ L_0001ea47:
     cmp dword ptr [edi + 4], 0x79706f43
     jne short L_0001ea89
     mov edi, dword ptr [edi]
-    mov dword ptr [esi + DAT_00035216], edi
-    push dword ptr [DAT_000352da]
+    mov dword ptr [esi + s_ail_driver_image], edi
+    push dword ptr [s_ail_loop_index]
     call L_0001eac8
     add esp, 4
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -834,9 +834,9 @@ L_0001ea47:
     mov eax, 0xffffffff
     je short L_0001ea89
     mov edx, dword ptr [edi]
-    cmp edx, dword ptr [DAT_000352e8]
+    cmp edx, dword ptr [s_ail_max_drvr_size]
     ja short L_0001ea89
-    mov eax, dword ptr [DAT_000352da]
+    mov eax, dword ptr [s_ail_loop_index]
 L_0001ea89:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -851,8 +851,8 @@ L_0001ea94:
     pop esi
     leave
     ret
-; ---- FUN_0001ea9a
-FUN_0001ea9a:
+; ---- ail_release_driver_handle
+ail_release_driver_handle:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -864,7 +864,7 @@ FUN_0001ea9a:
     jae short L_0001eab7
     shl ebx, 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_00035216], 0
+    mov dword ptr [ebx + s_ail_driver_image], 0
 L_0001eab7:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -879,9 +879,9 @@ L_0001eac2:
     pop esi
     leave
     ret
-; ---- FUN_0001eac8
+; ---- ail_describe_driver
 L_0001eac8:
-FUN_0001eac8:
+ail_describe_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -896,12 +896,12 @@ FUN_0001eac8:
     pop esi
     leave
     ret
-; ---- FUN_0001eae7
-FUN_0001eae7:
+; ---- ail_detect_device
+ail_detect_device:
     mov eax, 0x65
     jmp near ptr L_0001e3e0
-; ---- FUN_0001eaf1
-FUN_0001eaf1:
+; ---- ail_init_driver
+ail_init_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -910,7 +910,7 @@ FUN_0001eaf1:
     cli
     cmp dword ptr [ebp + 8], 0x10
     jae near ptr L_0001eba5
-    mov dword ptr [DAT_000352e2], 0xffffffff
+    mov dword ptr [s_ail_service_timer], 0xffffffff
     push dword ptr [ebp + 8]
     call L_0001eac8
     add esp, 4
@@ -931,10 +931,10 @@ FUN_0001eaf1:
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_00035256], eax
-    mov dword ptr [DAT_000352e2], eax
+    mov dword ptr [ebx + s_ail_driver_timer], eax
+    mov dword ptr [s_ail_service_timer], eax
     push esi
-    push dword ptr [DAT_000352e2]
+    push dword ptr [s_ail_service_timer]
     call L_0001e97a
     add esp, 8
 L_0001eb61:
@@ -949,10 +949,10 @@ L_0001eb61:
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_00035296], 1
-    cmp dword ptr [DAT_000352e2], -1
+    mov dword ptr [ebx + s_ail_driver_inited], 1
+    cmp dword ptr [s_ail_service_timer], -1
     je short L_0001eba5
-    push dword ptr [DAT_000352e2]
+    push dword ptr [s_ail_service_timer]
     org $
     call L_0001e87b
     add esp, 4
@@ -979,10 +979,10 @@ L_0001ebb6:
     shl ebx, 1
     shl ebx, 1
     mov edx, 0
-    xchg dword ptr [ebx + DAT_00035296], edx
+    xchg dword ptr [ebx + s_ail_driver_inited], edx
     cmp edx, 0
     je short L_0001ebf2
-    mov edx, dword ptr [ebx + DAT_00035256]
+    mov edx, dword ptr [ebx + s_ail_driver_timer]
     cmp edx, -1
     je short L_0001ebe8
     push edx
@@ -1001,24 +1001,24 @@ L_0001ebf2:
     jmp near ptr L_0001e3e0
     mov eax, 0x7a
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec1b
-FUN_0001ec1b:
+; ---- ail_register_sound_buffer
+ail_register_sound_buffer:
     mov eax, 0x7b
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec25
-FUN_0001ec25:
+; ---- ail_format_voc_file
+ail_format_voc_file:
     mov eax, 0x85
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec2f
-FUN_0001ec2f:
+; ---- ail_digital_playback_status
+ail_digital_playback_status:
     mov eax, 0x7c
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec39
-FUN_0001ec39:
+; ---- ail_start_digital_playback
+ail_start_digital_playback:
     mov eax, 0x7d
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec43
-FUN_0001ec43:
+; ---- ail_stop_digital_playback
+ail_stop_digital_playback:
     mov eax, 0x7e
     jmp near ptr L_0001e3e0
     mov eax, 0x7f
@@ -1033,32 +1033,32 @@ FUN_0001ec43:
     jmp near ptr L_0001e3e0
     mov eax, 0x84
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec89
-FUN_0001ec89:
+; ---- ail_state_table_size
+ail_state_table_size:
     mov eax, 0x96
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec93
-FUN_0001ec93:
+; ---- ail_register_sequence
+ail_register_sequence:
     mov eax, 0x97
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec9d
-FUN_0001ec9d:
+; ---- ail_release_sequence_handle
+ail_release_sequence_handle:
     mov eax, 0x98
     jmp near ptr L_0001e3e0
-; ---- FUN_0001eca7
-FUN_0001eca7:
+; ---- ail_default_timbre_cache_size
+ail_default_timbre_cache_size:
     mov eax, 0x99
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecb1
-FUN_0001ecb1:
+; ---- ail_define_timbre_cache
+ail_define_timbre_cache:
     mov eax, 0x9a
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecbb
-FUN_0001ecbb:
+; ---- ail_timbre_request
+ail_timbre_request:
     mov eax, 0x9b
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecc5
-FUN_0001ecc5:
+; ---- ail_install_timbre
+ail_install_timbre:
     mov eax, 0x9c
     jmp near ptr L_0001e3e0
     mov eax, 0x9d
@@ -1067,33 +1067,33 @@ FUN_0001ecc5:
     jmp near ptr L_0001e3e0
     mov eax, 0x9f
     jmp near ptr L_0001e3e0
-; ---- FUN_0001eced
-FUN_0001eced:
+; ---- ail_start_sequence
+ail_start_sequence:
     mov eax, 0xaa
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecf7
-FUN_0001ecf7:
+; ---- ail_stop_sequence
+ail_stop_sequence:
     mov eax, 0xab
     jmp near ptr L_0001e3e0
-FUN_0001ed01:
+ail_resume_sequence:
     mov eax, 0xad
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed0b
-FUN_0001ed0b:
+; ---- ail_sequence_status
+ail_sequence_status:
     mov eax, 0xae
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed15
-FUN_0001ed15:
+; ---- ail_sequence_volume
+ail_sequence_volume:
     mov eax, 0xaf
     jmp near ptr L_0001e3e0
     mov eax, 0xb0
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed29
-FUN_0001ed29:
+; ---- ail_set_sequence_volume
+ail_set_sequence_volume:
     mov eax, 0xb1
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed33
-FUN_0001ed33:
+; ---- ail_set_sequence_tempo
+ail_set_sequence_tempo:
     mov eax, 0xb2
     jmp near ptr L_0001e3e0
     mov eax, 0xb3

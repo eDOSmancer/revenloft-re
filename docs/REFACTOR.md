@@ -1474,8 +1474,8 @@ one word per concept (member, monster, fixture, item, missile, cell, level, ques
 
 | task | detail | size |
 |---|---|---|
-| 1.1 function names | database rows; sources rewritten from the database by script (`names apply`) | 1018 C functions, 142 assembler routines |
-| 1.2 data names | initialised data, uninitialised data (the compiler keeps seeing the fitted `B..._xx` names through 0.3), string and pointer tables | 794 referenced objects (+ unreferenced ones in the maps) |
+| 1.1 function names | database rows; sources rewritten from the database by script (`names apply`). **Done**: 1010 of 1011 C functions, 132 assembler routines, 5 labels, 2 aliases renamed (all but `main` and `FUN_0002c328`, held for the test drivers); `docs/refactor/naming-review.md` | 1018 C functions, 142 assembler routines |
+| 1.2 data names | initialised data, uninitialised data (the compiler keeps seeing the fitted `B..._xx` names through 0.3), string and pointer tables. **Done**: 657 initialised, 211 uninitialised (all but `B00075618_b1`, held for the test drivers), 148 views, 179 file-private; together with 1.1: 2359 of 2386 rows renamed - certain 1078, likely 965, guess 316 - 23 declarations of undefined symbols left | 794 referenced objects (+ unreferenced ones in the maps) |
 | 1.3 locals, parameters, struct members, tags | free under gate a (experiment 6); done per function when it is read | all files |
 | 1.4 constants and enums | `0x248` -> `sizeof(struct PC)`, opcode numbers, screen modes, effect bits, resource types, key codes; each accepted by the SHA-1 test | per area |
 | 1.5 declarations into headers | per area one header with the single-type symbols (experiment 9: no code change); the 411 multi-type symbols stay declared locally and are listed as phase 4 work; static assertions on record sizes. The headers are what test drivers include | ~770 of 1881 `extern` lines now, the rest in phase 4 |
@@ -1864,6 +1864,8 @@ direction} that the loader expands to 22 bytes (rolling hit points while doing s
 
 ### B.1 Vocabulary
 
+(The table with the words not to use is in `names/README.md`.)
+
 member (one of the four party records, `struct PC`, 0x248 bytes) · monster (`MONR`, 22 bytes, 100) · fixture / door
 (`OBJR`, 450) · floor item (`OBJR`, 300) · missile (`OBJR`, 150) · cell (map word; bit 6 in view, bit 10 seen) ·
 column record (`struct COL`, 28 bytes, one per screen column) · draw list (sorted sprites of one page) · quest flag
@@ -1871,37 +1873,12 @@ column record (`struct COL`, 28 bytes, one per screen column) · draw list (sort
 VGA pages) · resource (entry of a `RESn` file) · trigger script (26 bytes, 5-byte operations) · dialogue script
 (interpreter of `m23f70.c`) · item type (`OBJECTS.DAT` record) · monster type (`NPCS.DAT` record).
 
-### B.2 Function names proposed by the read-through (selection; the full list goes into the database in 0.2)
+### B.2 Names
 
-Library (CODE.1 name / CODE.2 twin where known): `FUN_000162a8` / `FUN_000412a0` file_open_read ·
-`FUN_00016304` / `FUN_000412ec` file_read · `FUN_00016320` / `FUN_00041304` file_write · `FUN_0001633c` /
-`FUN_0004131c` file_seek · `FUN_000161c0` / `FUN_000411e0` bios_ticks · `FUN_000171c8` / `FUN_0004104c` mem_alloc ·
-`FUN_00017240` / `FUN_000410b0` mem_free · `FUN_00017f50` / `FUN_00040700` ticks · `FUN_0001831c` /
-`FUN_00040b40` key_peek · `FUN_000182c0` / `FUN_00040aec` key_get · `FUN_0001954c` / `FUN_0003f29c` res_get ·
-`FUN_00018e3c` res_load · `FUN_00019378` res_evict_lru · `FUN_000195bc` / `FUN_0003f2ec` sys_init ·
-`FUN_00019814` / `FUN_0003f580` fatal · `FUN_0001767c` sprite_load · `FUN_00017c0c` draw_string ·
-`FUN_00016bc0` set_clip · `FUN_00016588` / `FUN_000391b0` set_draw_page · `FUN_00016618` / `FUN_00039234`
-set_palette · `FUN_0001db80` / `FUN_00047700` lzss_unpack · `FUN_0001b76c` song_start · `FUN_0001c4e0` /
-`FUN_00037f24` sfx_play.
-
-CODE.2 game: `FUN_0002fc14` main_loop · `FUN_00030440` game_init · `FUN_000305b4` game_exit · `FUN_0002f1c8`
-render_frame · `FUN_0002bdac` world_step · `FUN_0002c328` roll_dice · `FUN_0002c124` / `c160` / `c1a0` / `c1dc`
-quest_flag set / clear / toggle / test · `FUN_0002ce68` story_event_dispatch · `FUN_0003e120` party_motion_update ·
-`FUN_0003dbac` party_move · `FUN_0003d5d0` can_stand_at · `FUN_0002b760` monster_think · `FUN_0002bbd8`
-monster_move · `FUN_0001e5f0` party_attack · `FUN_0001d550` monster_attacks_party · `FUN_0001e284` damage_monster ·
-`FUN_0001cd44` damage_member · `FUN_0001cee4` saving_throw · `FUN_0001dda4` award_xp · `FUN_0001b950` cast_spell ·
-`FUN_00018a80` launch_missile · `FUN_0001893c` expire_timed_effects · `FUN_00036018` use_hand · `FUN_0001efa0`
-armour_class · `FUN_00023118` inventory_loop · `FUN_000102a8` run_trigger_script · `FUN_00025534` script_step ·
-`FUN_00026524` start_encounter · `FUN_000281b4` level_enter · `FUN_000271fc` level_save_work · `FUN_000166e8`
-save_write · `FUN_00017938` save_read · `FUN_000180ac` game_menu · `FUN_0001461c` rest_party · `FUN_00013634`
-automap_screen · `FUN_00023ef8` play_cinematic · `FUN_00029888` intro_and_title · `FUN_00028d90` manual_word_check ·
-`FUN_000434c4` view_cast · `FUN_000435dc` view_draw_walls · `FUN_0003c294` draw_view_sprites · `FUN_00046cec`
-draw_scaled_sprite · `FUN_000414b0` draw_sky · `FUN_00029c80` tick_hook · `FUN_00029cc4` game_ticks ·
-`FUN_0002a510` page_show · `FUN_0002a1f4` mouse_buttons · `FUN_0003e608` / `FUN_0003e614` frame_mark / wait_ticks.
-
-CODE.1: `FUN_00014dc4` game_init · `FUN_00014978` creation_loop · `FUN_000145fc` title_animation · `FUN_00013884`
-roll_character · `FUN_00014ef0` write_chars · `FUN_00015014` finish_and_exit · `FUN_00015f4c`
-assign_start_equipment · `FUN_00015b64` kd_nearest.
+The names are in the symbol database `names/CODE1.csv`, `names/CODE2.csv` (`new`, with `confidence`, `area`,
+`evidence` and a one-line `summary` per symbol); the scheme, the area words and the vocabulary of B.1 in full are in
+`names/README.md`; the decisions of the consolidation (tasks 1.1, 1.2) in `docs/refactor/naming-review.md`. The
+selection that stood here seeded the database in 0.2 and is in the git history (tag `phase0`).
 
 ### B.3 State classification of the most shared objects of CODE.2
 
