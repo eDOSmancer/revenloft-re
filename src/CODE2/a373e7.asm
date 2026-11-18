@@ -615,10 +615,10 @@ L_0003784c:
 ; mouse_callback_stub - real-mode mouse callback thunk (int 33h function 0Ch handler), installed by
 ; mouse_install_handler.
 ; Called by the DOS extender with the mouse driver registers: eax = event mask, ebx = buttons, ecx = x, edx = y, esi
-; = pointer segment value. It saves all registers and segment registers, reloads DS with __GETDS, and if not already
+; = real-mode segment (si << 4 gives the linear address passed as p). It saves all registers and segment registers, reloads DS with __GETDS, and if not already
 ; running (s_mouse_cb_busy re-entrancy flag) switches to a private stack (s_mouse_cb_stack), saves the VGA register
 ; image and the sequencer / graphics controller index, mask and mode registers (so that the interrupted drawing code
-; is not disturbed), calls mouse_event_callback(event, buttons, x, y, p) and restores everything. Ends with RETF as
+; is not disturbed), calls mouse_event_callback(event, buttons, x, y, p) with p the linear address derived from esi and restores everything. Ends with RETF as
 ; the callback must.
 ; The 4 KB stack and the saved SS:ESP live in the data block above (s_mouse_cb_*).
 mouse_callback_stub:
