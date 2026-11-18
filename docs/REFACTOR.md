@@ -15,8 +15,8 @@ exits with code 10. `CODE.2` is the game. Both are started by the launcher `R.EX
 a shared configuration block as a decimal number on the command line. Both programs link the same in-house library
 (video, drawing, resources, sprites, text, palette, memory, files, timer / keyboard, mouse, music, sound effects):
 12 C modules and 3 assembler files of CODE.1 have a twin in CODE.2 with the same function list, and three more
-correspond to parts of CODE.2 files. The library uses the
-Miles AIL/32 sound system (assembler, third party) and unchained VGA ("mode X", 320x400).
+correspond to parts of CODE.2 files. The library uses the Miles AIL/32 sound system (assembler, third party) and
+unchained VGA ("mode X", 320x400).
 
 **Layers (target).** Dependencies point down only:
 
@@ -26,7 +26,7 @@ Miles AIL/32 sound system (assembler, third party) and unchained VGA ("mode X", 
                               frame loop, save/load framework
     res                       file formats: RESn archives, sprites, LZSS, palettes, strings, level and save formats
     platform                  video surface / pages / palette, input events, timer, audio device, files, memory
-                              (backends: dos; later: test/headless, a modern one)
+                              (backends: dos; fake (for tests); later a modern one)
 
 **Where the layers are entangled today** (section 3): the timer and keyboard interrupt handlers write game variables;
 the world simulation step is called from inside the frame renderer; the ray caster (assembler) sets the "seen" bits
@@ -35,41 +35,60 @@ inside monster AI, sprite collection and sky drawing; save files are raw dumps o
 101 of 398 game functions of CODE.2 call drawing modules directly, 75 call platform modules directly; the mouse driver
 callback draws the cursor from interrupt context.
 
-**Oracles** (section 5). A step is allowed only if one of these certifies it:
+**How a step is certified** (section 5). While the bytes do not change, by comparing bytes; once function bodies
+change, by a test suite whose expected values were captured from the byte-exact build (owner decision: unit and
+integration tests are preferred to emulated differential execution and session replay; those are described in
+appendix C as considered and not chosen).
 
-| | oracle | certifies |
+| | gate | certifies |
 |---|---|---|
 | a | SHA-1 of both executables (`make`) | renames, comments, formatting, local names, file names, files assembled from fragments |
 | a' | identical loaded image (`tools/refactor/lediff.py`) | the same, where only the order of relocation records moved |
-| b | every function and data object byte-equal modulo addresses (`lediff.py`) | splitting and reordering files, new link order |
-| c | differential execution of old and new function under an emulator | rewritten function bodies (stand-in removal, C for assembler, interface changes) |
-| d | record / replay of whole sessions with frame, state and save-file hashes | changes of structure across functions (state struct, main loop, platform API) |
-| e | the same suites on another compiler / platform | compiler and platform independence |
+| b | every function and data object byte-equal modulo addresses (`lediff.py`) | splitting and reordering files, new link order; and, later, "nothing but the listed functions changed" |
+| c' | unit tests: characterisation tests per function or small cluster, expected output captured once from the exact build's own objects | rewritten function bodies (stand-in removal, C for assembler, types) |
+| d' | integration tests: subsystems driven through fakes of the platform modules (virtual clock, scripted input, files in a test directory, video read back), expected output from the exact build | changes across functions: interfaces, state struct, save / level formats, frame order |
+| e | the same suites built with another compiler / for another platform | compiler and platform independence |
 
-**Measured** (section 5.2, 14 experiments with the real build): renaming all 2087 functions and initialised objects
-keeps both SHA-1 values if the names keep their length; with free-length names CODE.1 still matches and CODE.2 keeps
-an identical loaded image but 12 of 78 pages have their relocation records in another order (the object writer cuts
-records by the length of external names). Removing every comment and blank line, renaming locals at 6238 places,
-renaming module files, and compiling a module from `#include`d fragments keep the SHA-1. Splitting a file or swapping
-two functions keeps every function byte-equal (oracle b) but not the file. So: **a build mode that translates names
-back and concatenates fragments in the original order reproduces the SHA-1 from a reorganised tree**, and oracle a
-can stay alive until function bodies change.
+The rule that replaces "no step without an oracle": **a function may not be changed until tests that name it pass
+against the unmodified exact build**; tests are written first, on unmodified code, and the exact build stays
+buildable as the source of expected values.
 
-**Phases** (section 6): 0 tooling and safety nets; 1 names and types (oracle a); 2 new directory tree with two build
-configurations, "exact" and "modular" (a + b); 3 interfaces: platform API, resource loaders, explicit game state,
-save format decoupled from memory (c + d); 4 stand-in removal and natural C (c + d); 5 second backend and modern
-compiler (d + e); 6 improvements, each behind a default-off switch.
+**Measured** (sections 5.2 and 5.5; 17 experiments with the real tools).
+- Renaming all 2087 functions and initialised objects keeps both SHA-1 values if the names keep their length; with
+  free-length names CODE.1 still matches and CODE.2 keeps an identical loaded image but 12 of 78 pages have their
+  relocation records in another order. Removing every comment and blank line, renaming locals at 6238 places,
+  renaming module files, and compiling a module from `#include`d fragments keep the SHA-1. Splitting a file or
+  swapping two functions keeps every function byte-equal (gate b) but not the file. So a build mode that translates
+  names back and concatenates fragments in the original order reproduces the SHA-1 from a reorganised tree.
+- A DOS test executable that links an **unmodified object of the exact build** with a test driver and generated
+  stubs is compiled, linked and run in one headless DOSBox-X run of **1.3 to 1.5 s** (dice roll and quest flags
+  inside the 18 KB module that holds `main`, with 107 function stubs and 62 data stubs generated; the same with the
+  9.5b tools for CODE.1); 21 round-trip vectors through the assembler LZSS unpacker take 14.6 s, nearly all of it
+  the test's own brute-force compressor under emulation. Functions can therefore be tested before any byte changes.
+- Testability (section 5.7, `docs/refactor/testability.csv`): of the 1018 C functions 232 are pure or nearly pure,
+  111 transform game state without touching hardware (together 343, 34%, but only 19% of the code bytes), 575 reach
+  drawing, input, files, timer or sound through their callees and need the platform seam, 100 are hardware
+  functions themselves. Three quarters of the code can only be tested through fakes: the integration level carries
+  most of the weight.
+
+**Phases** (section 6): 0 test infrastructure (framework, `make test`, stub generator, capture of expected values
+from the exact build, fake platform modules, coverage report); 1 names and types, with unit tests written alongside
+(gate a for the sources, tests green on the exact build); 2 new directory tree with two build configurations,
+"exact" and "modular" (a + b, tests green on both); 3 interfaces: platform API and the fake backend, resource
+loaders, explicit game state, save format decoupled from memory (c' + d'); 4 stand-in removal and natural C (c');
+5 second backend and modern compiler, tests run natively (e); 6 improvements, each behind a default-off switch.
 
 **Decisions for the owner** (section 7), with recommendations: keep two programs but one shared library; keep the
-exact build mode until the end of phase 2 as a gate and afterwards as the frozen reference; name completely before
-splitting; C reference implementations for all assembler except the AIL library; Open Watcom 2 as the first new
-compiler, then a 32-bit gcc/clang build, 64-bit last; bug fixes only behind switches.
+exact build buildable to the end of phase 4 as the source of expected values; name completely before splitting;
+C reference implementations for all assembler except the AIL library; expected values made from synthetic vectors
+are committed, those derived from the game's data files are generated locally and never committed; coverage gate
+per function; Open Watcom 2 as the first new compiler; bug fixes only behind switches.
 
-**Pilot** (section 8): the LZSS unpacker with the packed-blob resource loader and its file access — the smallest cut
-that touches platform, resource and engine code in both programs and exercises oracles a, b, c and d.
+**Pilot** (section 8): the LZSS unpacker with the packed-blob resource loader and its file access, test first.
 
-Contents: 1 method and tools · 2 inventory · 3 entanglement · 4 target architecture · 5 lossless: oracles and
-experiments · 6 phased plan · 7 decisions · 8 pilot · 9 unverified · appendix A file formats · appendix B glossary seed.
+Contents: 1 method and tools · 2 inventory · 3 entanglement · 4 target architecture · 5 lossless: gates, experiments,
+tests, testability · 6 phased plan · 7 decisions · 8 pilot · 9 unverified · appendix A file formats · appendix B
+glossary seed · appendix C considered and not chosen.
 
 ## 1. Method and tools
 
@@ -84,6 +103,8 @@ experiments · 6 phased plan · 7 decisions · 8 pilot · 9 unverified · append
 | `tools/refactor/objdiff.py` | compares the objects of two builds and classifies each difference (names / debug / record cuts / relocations / data / code) |
 | `tools/refactor/lediff.py` | compares two executables at the levels a, a', b of section 5 |
 | `tools/refactor/experiments/` | the source transformations and runners of the experiments in section 5.2 |
+| `tools/refactor/testexe.py`, `tests/proto/` | prototype of `make test`: builds a DOS test executable from a driver, unmodified objects of the exact build and generated stubs, and runs it in one DOSBox-X run (section 5.5, experiments 15-17) |
+| `tools/refactor/testability.py`, `docs/refactor/testability.csv` | testability class of every function with the reason (section 5.7) |
 
 How the call graph is derived: a C function definition is `name(...) {` at brace depth 0; every `FUN_` name in its
 body (through the macros of the file and of `include/`) is an edge, so calls that `-oe` expanded inline are included.
@@ -397,7 +418,7 @@ does not compile, because the second half relies on declarations made in the fir
         |      |
         +--> platform (interface)            res may call platform (files, memory) only
                |
-            platform/dos | platform/test | platform/<modern>      a backend implements the interface, calls nothing above
+            platform/dos | platform/fake | platform/<modern>      a backend implements the interface, calls nothing above
         core: fixed-point, byte-order readers, RNG, record types shared by all (no I/O, no state)
 
 Rules:
@@ -425,8 +446,7 @@ Rule 6 and 7 change the order of operations inside a frame; they are behaviour-p
       core/            fixed.h (16.16), bytes.h (le16 / le32 readers), rng.c, types.h
       platform/
         platform.h     the interface of 4.3 (one header, split by topic: pf_video.h, pf_input.h, pf_time.h, ...)
-        dos/           file.c mem.c irq.c mouse.c mouse_cb.asm vga_modex.asm speaker.c
-        test/          headless backend: recording / replay, frame hashing (phase 0 and 3)
+        dos/           file.c mem.c irq.c mouse.c mouse_cb.asm vga_modex.asm speaker.c        fake/          backend for tests: memory surface, scripted input, virtual clock, test directory, audio log (phase 3)
       res/             resfile.c stream.c lzss.c sprite.c font.c palette.c strings.c sintab.c
                        gamedata.c (NPCS / OBJECTS / INIT / CHARS)  level_fmt.c  save_fmt.c  anm.c
       engine/
@@ -604,7 +624,7 @@ Module-level mapping is the column `target` of `docs/refactor/modules.csv`. The 
 | file | stays in assembler | C reference implementation | note |
 |---|---|---|---|
 | a19ca0 / a39922 (mode X) | yes, as `platform/dos/vga_modex.asm` behind `pf_video_*` and the blit calls | all 25 routines over a 4-plane or linear surface model | one path of the horizontal scroll copies stale latches (*inferred* original defect); the reference has to reproduce it or the path be shown unreachable |
-| a1c7a0 (scaled blits, CODE.1) | optional fast path | yes (nearest neighbour) | three self-modifying patches are off by one byte in the original; oracle c decides what the observable behaviour is |
+| a1c7a0 (scaled blits, CODE.1) | optional fast path | yes (nearest neighbour) | three self-modifying patches are off by one byte in the original; the goldens taken from the assembler decide what the observable behaviour is |
 | a1db80 / a476f0 (LZSS, strip merge) | no | yes | trivial; the pilot |
 | a16060, mouse stub of a373e7 | yes (driver callback, stack switch) | none needed | DOS backend only |
 | a373e7 rest (compass, animation decoders) | no | yes | the screenshot writer is unreferenced: drop after phase 2 |
@@ -615,8 +635,8 @@ Module-level mapping is the column `target` of `docs/refactor/modules.csv`. The 
 | a1e3b4 / AIL part of a45680, m1f750 | yes, unchanged, as `thirdparty/ail` | no; other backends implement `pf_audio.h` instead | the drivers are x86 DLLs |
 
 Wherever a C reference exists, the assembler is kept as an alternative implementation of the same function, and
-oracle c runs the two against each other permanently. That turns the assembler from a porting obstacle into a test
-vector generator.
+the same unit tests run against both: the expected values are captured from the assembler object (5.5). That turns
+the assembler from a porting obstacle into the source of test vectors.
 
 ## 5. Lossless
 
@@ -635,7 +655,13 @@ work (the 15-byte write of a 14-byte object is preserved as a file format fact, 
 A step that changes observable behaviour on purpose is an *improvement* (phase 6) and is never mixed with a
 lossless step.
 
-### 5.2 Oracle a: byte-identical executables - what keeps the SHA-1
+How it is established: by comparing bytes as long as the bytes can stay (gates a, a', b), and afterwards by a test
+suite whose expected values were captured from the byte-exact build (gates c', d'). The second is weaker than the
+definition: it shows equality on the inputs the tests use. The plan compensates by keeping the byte gates alive as
+long as possible, by bounding each later step with gate b ("only the listed functions changed"), and by the rule
+that tests exist and pass on unmodified code before that code is changed. Appendix C says what is given up.
+
+### 5.2 Gate a: byte-identical executables - what keeps the SHA-1
 
 Experiments, each one a real build with the original compilers in a scratch clone (`tools/refactor/experiments/`;
 `xform.py` and `split.py` apply the transformations, `hoisttest.py` and `roundtrip.py` run experiments 9 and 3,
@@ -664,7 +690,7 @@ direction); `m26810.c` built from fragments; a reorder that puts another functio
 
 Consequences:
 
-- **Renaming** is safe for oracle a if the compiler keeps seeing 12-character linker names. The mechanism is
+- **Renaming** is safe for gate a if the compiler keeps seeing 12-character linker names. The mechanism is
   experiment 3: the repository holds meaningful names, and the exact build translates them back through the symbol
   database when it copies each file into the work directory (a pure token substitution; `tools/build.py` already
   copies every source). No fitting, no risk from compiler memory, and the uninitialised names keep their fitted
@@ -672,17 +698,19 @@ Consequences:
 - **Comments, layout of the text, local names, file names and directories** are free.
 - **Declarations** can be collected into headers where a symbol has one type. The 411 symbols with several types need
   the type work of phase 1 / 4 first.
-- **File boundaries and function order** are not free; they need oracle b - or the exact build keeps compiling the
+- **File boundaries and function order** are not free; they need gate b - or the exact build keeps compiling the
   original modules from fragments (experiment 8), which is the basis of phase 2.
 
-### 5.3 Oracle a': identical loaded image
+Experiments 15-17 (test executables built from unmodified objects of the exact build) are in section 5.5.
+
+### 5.3 Gate a': identical loaded image
 
 `tools/refactor/lediff.py` reports it: same object table, same page bytes, same *set* of relocation records per
 page. It certifies a change that only moved LEDATA record cuts (experiment 2): the program in memory after loading
 is bit-identical. It is the fallback if a rename mechanism other than back-translation is ever used, and the check
 that an exact build made on another host or DOSBox version differs "only in record order".
 
-### 5.4 Oracle b: function-level equivalence after relinking
+### 5.4 Gate b: function-level equivalence after relinking
 
 Purpose: prove that a change moved code and data but did not change any of it.
 
@@ -700,112 +728,251 @@ Tool: `tools/refactor/lediff.py EXE_A MAP_A EXE_B MAP_B` (implemented for this i
 To be added in phase 0: comparison of string constants and other unnamed `CONST` data by content (today only named
 objects are compared, so a changed literal is seen through the functions that reference it only by offset); the
 uninitialised segment's layout as a separate verdict ("data layout identical": every data symbol at the same
-address - needed by oracle c, 5.5); a name-map option so that A and B may use different names; a per-symbol
-allow-list ("these functions are expected to differ") so that phases 3 and 4 can assert *everything else* is
-equivalent.
+address); a name-map option so that A and B may use different names; a per-symbol
+allow-list ("these functions are expected to differ") so that phase 3 can assert *everything else* is
+equivalent and the tests only have to carry the listed functions.
 
 Certifies: file splits, moves between files and directories, link order changes, reordering of functions, merging
 the twins into one source compiled twice - any step after which every function is expected to be the same machine
 code. A function that does come out different (first-of-file effect, lost inline expansion, another declaration
-context) is reported by name and has to be fixed or passed to oracle c.
+context) is reported by name and has to be fixed, or shown unchanged in behaviour by its unit tests.
 
-### 5.5 Oracle c: differential execution of one function
+### 5.5 Gate c': unit tests (characterisation tests)
 
-For a function whose body was rewritten: run the old and the new machine code on the same machine state and compare
-everything they do.
+A unit test fixes what a function does today. Its expected output is not written by hand: it is **captured once
+from the byte-exact build's own code** by running the test against it, and every later version of the function has
+to produce the same output. The tests are written before the function is touched.
 
-Harness (to build in phase 0; Unicorn 2.1 is installed with the analysis project's compiler-tracing tools, which
-already run 32-bit DOS-extender code under it):
+**Seam: how a function is tested without changing a byte of it.** Every function of both programs is a public
+symbol of its module object (one static helper excepted), so a test executable can link the objects of the exact
+build as they are:
 
-1. **Images.** Load reference image A (the exact build) and candidate image B at their link addresses (code object
-   0x10000, data object 0x30000 / 0x50000) in two emulator instances. Requirement: B has the *same data layout* as A
-   (oracle b's data-layout verdict), so one memory snapshot fits both. Function pointers stored in data are
-   translated through the two maps (they are known: relocation records whose target is in the code object, plus the
-   handful of run-time callback variables).
-2. **State.** A snapshot is the data object and the heap blocks of a running game. Source: memory dumps from
-   DOSBox-X taken at chosen points of a session of the exact build (title, in a level, in combat, inventory open,
-   dialogue, after a level change), rebased to link addresses with the load delta. A small corpus (tens of
-   snapshots) covers the global state space far better than synthetic state.
-3. **Call.** Set up the Watcom stack convention (`-3s`: arguments on the stack, right to left, caller removes them;
-   result in EAX; EAX, ECX, EDX scratch, plus EBX for the assembler routines declared `modify [eax ebx ecx edx]`),
-   push a return sentinel, run until the sentinel.
-4. **Environment.** Calls leaving the function are either executed (both sides run their own callee: tests a whole
-   subtree) or intercepted (logged with arguments and answered from a script: isolates the function). Port I/O
-   (`in`, `out`), software interrupts and reads of absolute addresses (0x46C, 0xA0000) are hooked: logged, answered
-   from a model (a VGA plane model for the drawing code, a constant tick). `rand` is the library's own code, so its
-   state is in the snapshot.
-5. **Compare.** Return value; every byte of data, heap and the VGA model written by either side (compared per symbol
-   through the maps, so a difference is reported as "member X of object Y"); the ordered trace of intercepted calls,
-   port writes and interrupts; registers the convention says are preserved. Stack contents below the frame are not
-   compared.
-6. **Inputs.** (i) Recorded: the phase 0 record build logs arguments at function entry for a play session; (ii)
-   generated: for pure functions (dice arithmetic aside from `rand`, armour class, weights, level tables, LZSS, RLE,
-   fixed-point, colour matching, blits) exhaustive or random arguments over the declared ranges, on every snapshot.
+    test driver (C)  +  module object(s) under test, unmodified (build/<PROG>/cc/*.OBJ)
+                     +  fakes: hand-written replacements for what lies below (a byte source, a file, the tick function)
+                     +  stubs: generated definitions for every other symbol the objects import
+                     +  the same C library
 
-Certifies: stand-in removal (the function is recompiled from natural C: any difference in observable effect is a
-bug), type and interface changes inside a function, C replacing assembler, changed register conventions. It does
-not certify changes of *when* a function is called - that is oracle d.
+- *Stubs* are generated from the import records of the objects under test (`tools/refactor/testexe.py --stubs`):
+  each missing function becomes a stub that reports "unexpected call" and fails the test, each missing data object
+  a zero-filled object of the size the program's map gives. A test that needs one of them real links that module's
+  object too, or supplies a fake.
+- *Fakes* are link-time substitutions: a test-side object that defines the same symbols as a module of the game.
+  Nothing in the game source is conditional on being tested.
+- The module that defines `main` can be linked as well: the driver comes first in the link and WLINK ignores the
+  second `main` (warning 1027). Verified below.
+- A function's intra-module callees are the real ones (calls inside one object are not symbols); that is intended:
+  the unit is "the function with its module-internal helpers".
+- `rand` is the library's; a test pins it with `srand(constant)` before each case.
 
-A cheaper variant applies in phase 4: if the natural C compiles, with the original compiler, to the same bytes as
-the stand-in version except for register names and operand order, a symbolic comparison is enough (the analysis
-project's `tools/semdiff.py` did this for its "semantic audit"); it is a filter in front of the emulator, not a
-replacement.
+**Experiment** (three more real runs; scripts and sources in `tools/refactor/testexe.py`, `tests/proto/`):
 
-### 5.6 Oracle d: whole-program determinism
+| # | test | objects of the exact build | generated | result | one DOSBox-X run: compile driver + stubs, link, execute |
+|---|---|---|---|---|---|
+| 15 | `t_dice.c`: dice roll `FUN_0002c328`, 2340 calls over 9 die sizes with range property; quest flags `FUN_0002c124` / `c160` / `c1a0` / `c1dc`, exhaustive over 256 bits | CODE.2 `M2C0C0.OBJ` (the 18 KB module with `main` and the main loop) | 107 function stubs, 62 data stubs | PASSED | **1.4 - 1.5 s** (three runs) |
+| 16 | `t_dice1.c`: the dice roll of the character generator `FUN_00010010` | CODE.1 `M10010.OBJ`, Watcom 9.5b tools | stubs | PASSED | **1.3 s** |
+| 17 | `t_lzss.c`: the assembler LZSS unpacker `FUN_00047700` on 21 vectors made by a compressor in the test (fill, ramp, text with overlapping matches, literal-only, lengths 17 / 18 / 19, 12 seeded random alphabets, truncated input) | CODE.2 `A476F0.OBJ` | none; 3 fakes (byte source, byte sink, "done" flag) | PASSED, output equals the plain text in all 20 complete cases | **14.6 s**, nearly all of it the test's brute-force compressor under emulation |
 
-Sources of non-determinism found in the code, and how each is pinned:
+What the first run already showed: the flag test `FUN_0002c1dc` returns -1, not 1, for bit 31 of each flag word
+(a signed shift); the test records it as found. That is the purpose of characterisation - the expected values come
+from the code, not from what one assumes the code does.
 
-| source | where | pinned by |
+Turnaround, for comparison: `make` of both programs is about 70 s; a test executable is about 1.4 s plus its own
+run time. Several drivers can be compiled, linked and run in one DOSBox-X session; start-up is the larger part of
+the 1.4 s, so a suite of a hundred small executables is estimated at well under a minute (not measured).
+
+**Framework.** Plain C89, no dependencies, 8.3 file names, one header `tests/t.h` and one source `tests/t.c`
+(CRC-32, a line printer, a seeded generator independent of `rand`). It has to compile with Watcom 9.5b and 10.0a
+now and with Open Watcom 2 and gcc / clang later. A test is a `main` that prints one line per case:
+
+    <case id> <key>=<value> ...        for example   dice.d20.n3 crc=584824a2
+
+and a last line `PASSED` or `FAILED` (property checks inside the test). The printed text is the result. There are
+no hand-written expected values except properties (ranges, round trips, invariants).
+
+**Expected values ("goldens").**
+- `make goldens` builds each test against the exact objects, runs it and stores the output as
+  `tests/golden/<prog>/<test>.txt`. `make test` builds the same driver against the objects of the configuration
+  under test (exact, modular, later the refactored tree) and compares text. A difference names the case.
+- A golden is regenerated only from the exact build and only when the *test* changed; the file's header records the
+  SHA-1 of the test driver and of the two executables of the build it came from.
+- Goldens whose input is synthetic (vectors made in the test, tables written in the test) are committed. Goldens
+  whose input is the game's data files (resource archives, level and save files) are written to
+  `tests/golden-local/` (ignored by git) and generated on each developer's machine from that machine's game files;
+  the header records the SHA-1 of every data file read, so that goldens of different game releases cannot be mixed
+  up (decision 7.10).
+
+**Choosing inputs.**
+1. *Exhaustive* where the domain is small: all 256 quest flags; every item type id (336) and monster type id (83)
+   for functions of an id; every class / race / level combination for table lookups; all die sizes and counts in use.
+2. *Table-driven from the game's own data*: every entry of the spell tables, the XP tables, the container types
+   `DAT_00057330[62]`, every record of `OBJECTS.DAT` / `NPCS.DAT` (local goldens), every resource of a type.
+3. *Boundary values*: 0, 1, maxima, the values around every comparison constant in the function (hit point limits,
+   level caps, array ends such as party index 3 and inventory slot counts).
+4. *Seeded pseudo-random* for the rest: state fixtures with randomised members inside their legal ranges, N cases
+   per function, with the seed in the case id.
+5. *Round trips* for formats: pack / unpack, write / read / write.
+
+**State fixtures.** A class 2 function reads and writes globals. The test sets them by name (in the exact build
+the globals are the module's public data: the driver declares them `extern`; after phase 3 they are members of the
+state struct, and the same fixture code goes through one header of accessor macros, `tests/state.h`, that has a
+version per configuration). The result is printed as a CRC per object the function is allowed to touch plus one
+CRC over everything else in the module's data ("nothing else changed").
+
+**Coverage and the gate.**
+- Each test declares its targets: `/* covers: FUN_0002c328 FUN_0002c124 ... */`. `tools/refactor/coverage.py`
+  (phase 0) joins the declarations with `docs/refactor/functions.csv` and `testability.csv` and reports per module
+  and class: tested (a declared target of a test that passes on the exact build), reached only (called by a
+  tested function inside the same link), untested.
+- **Gate:** a change to a function's body is accepted only if the function is "tested" at the commit before the
+  change and the same tests pass after it. For class 3 glue (a screen loop, a menu) "reached by an integration test
+  whose output depends on it" is accepted with a note in the commit; for class 1 and 2 it is not.
+- A cheap check that a test constrains its target is part of writing it: the author breaks the function once in a
+  scratch copy (a changed constant, a swapped branch) and sees the test fail. Mutation testing as a tool is not
+  planned.
+
+**Where tests run.** Phases 0 to 4: as DOS executables under headless DOSBox-X, started by `make test`, results
+written to files and compared on the host (the mechanism of experiment 15). Phase 5: the same drivers compiled on
+the host against the same goldens.
+
+Certifies: stand-in removal, natural C for a function, type unification, C replacing assembler (the assembler
+routine and its C version are two implementations under one test), changed helpers. It certifies what the tests
+exercise and nothing else; see appendix C for what is given up.
+
+### 5.6 Gate d': integration tests through the platform seam
+
+A subsystem is driven through the lowest layer it needs, with that layer replaced by fakes, and its observable
+result is compared with a golden captured from the exact build running the same test through the same fakes.
+
+**Before the platform interface exists** (phases 0 to 2) the seam is the set of twin library modules, replaced at
+link time. The integration test executable is: test driver (its own `main`) + **all** game objects of the exact
+build + fakes for the modules below. Under DOSBox-X most of the real platform code can stay, because the emulated
+machine is there:
+
+| platform piece | in a pre-refactor integration test | why |
 |---|---|---|
-| raw tick counter, incremented by int 8 | `LAB_00040708`, read by 25 functions in 12 modules, saved in `SAVE.DAT` | virtual clock: in test mode the counter advances only in `pf_sleep_until` / the frame limiter, by exactly the ticks waited |
-| game clock | `FUN_00029c80` from the timer handler | driven by the same virtual tick |
-| BIOS tick count as `srand` seed | `FUN_000411e0` -> `FUN_000390d0`: start-up, twice per monster decision, front end | `pf_boot_ticks` returns the virtual tick |
-| `rand` state | C library | follows once every `srand` argument is deterministic |
-| keyboard state set in the handler; movement intent | `m40700.c` | recorded input: (frame, event) pairs injected at frame boundaries |
-| mouse position, buttons, motion counters; click queue filled from the driver callback | `m29c80.c`, `m43aa0.c` | same |
-| frame pacing: wait for 2 ticks, retrace waits | `FUN_0003e614`, `a39922.asm` | virtual clock; retrace wait returns at once |
-| sound status polled in wait loops ("until the voice ends") | `m23f70.c:289-312`, `m1b060.c:340` | test audio backend with a deterministic model: a sample lasts a fixed number of ticks derived from its length |
-| driver callback drawing the cursor at arbitrary times | `FUN_00029d18` | test backend delivers mouse events synchronously at frame boundaries |
-| disk state: `WORK\`, save slots, `GAME.OPT` | `m13a78.c`, `m270ac.c` | each run starts from a fixed directory image |
-| compiler memory (build only) | `m26810.c` | not a run-time issue |
+| timer / keyboard handlers `m40700` (CODE.1 `m17f50`), 19 functions | **replaced** by `tests/fake/irq.c`: no interrupt is hooked; `FUN_00040700` (ticks) is a virtual clock that advances by one on every N-th read, so busy-waits (`FUN_0003e614`, 13 callers) terminate deterministically; key functions answer from a script; the hooks `FUN_00029c80` are called from the fake at tick boundaries | the real handlers make timing non-deterministic |
+| BIOS tick read `FUN_000411e0` (CODE.1 `FUN_000161c0`), in the file module `m411e0` / `m161c0` (22 functions) | **replaced** module: the file wrappers copied unchanged, the tick function returns the virtual clock | seed of `srand` |
+| mouse `m43aa0` (CODE.1 `m1cef0`), 9 functions | **replaced** by `tests/fake/mouse.c`: position and buttons from the script; clicks are pushed into the game's own click queue by calling its callback `FUN_00029d18` between frames | no driver events in a headless run |
+| video `a39922` / `a19ca0` and the renderer assembler | **real**, on the emulated VGA; the driver reads the shown page back through the game's own block-read routine and prints a CRC; retrace waits work in the emulator | lets every drawing function be tested before a software surface exists |
+| files | **real** DOS files in the test's directory (a copy of the needed game files plus `WORK\`, `SAVEnn\`), compared on the host | - |
+| memory `m40d80` / `m16f10` | **real** (DPMI of the emulator) | - |
+| sound `m37d20`, `m38210`, AIL | **real code, no device**: the configuration block says "none" (device 0x71), so no driver is loaded and the play calls return early; what was asked for is logged by wrapping the entry points in the fake (`FUN_00038110` play sound, `FUN_00038e58` play music) | audio is compared as a list of requests |
+| start-up `FUN_0003f2ec` / `FUN_00030440` | **real**, with a configuration block made by the driver (the `argv[1]` contract) | initialises resources and tables the subsystems need |
 
-Design:
+That is three fake modules per program (about 50 small functions each), written once, and it makes these tests
+possible on unmodified code:
 
-- **Reference build R.** The original executable cannot be given a virtual clock. R is the exact source tree with
-  only the platform-facing functions replaced by test versions (the handlers and tick functions of `m40700`,
-  `FUN_000411e0`, the mouse entry points of `m43aa0` / `m29c80`, the waits of `m3e340`, the sound status calls).
-  Oracle b certifies that every *other* function of R is byte-equivalent to the original. The chain is:
-  original =(b)= R =(d)= refactored build.
-- **Record.** A session is a file of events per frame, produced by playing R (or the original with a recording TSR;
-  not needed if R is used). A frame is one pass of the main loop or of any wait loop that polls input.
-- **Replay and log.** In replay mode the test backend feeds the events and writes a log: per frame the CRC of the
-  shown page and of the palette; every audio command with its arguments; every file written (name, CRC); every N
-  frames the CRC of the game state ranges, enumerated per object by the same list the save writer uses (appendix
-  A.1, A.2) plus the transient objects of appendix B.3; and the `rand` state. Two builds are equivalent on a session
-  if their logs are equal. A difference is located by frame and by object.
-- **Sessions.** A set covering: new game through CODE.1 into CODE.2, every screen (inventory, sheet, spell books,
-  automap, options, save / load / quick save, dialogue, cinematics), combat with each attack kind, each spell and
-  item use (the debug start variables `ALSIU` etc. and prepared save games make targeted sessions short), level
-  changes, rest, death, both endings. Coverage is measured per function by the record build; a function no session
-  reaches is listed and needs oracle c or a new session before it may be changed.
-- **Running.** Headless under DOSBox-X as the build already does (the game needs the CD image mounted for `RES9` /
-  `RES10`), later natively with the test backend - which then runs the same sessions in seconds and becomes the
-  permanent regression suite.
+| test | drives | golden |
+|---|---|---|
+| level load | `FUN_000281b4(level)` for all 32 levels from `LEVELS.DAT`, then `FUN_000271fc` | bytes of each `WORK\LEVnnn.DAT` written (local) |
+| level round trip | load a written level file, write it again | the two files are equal (no golden needed) |
+| save round trip | copy the sample `SAVEnn\*` to `WORK\`, `FUN_00017938`, `FUN_000166e8` | the written `SAVE.DAT` equals the one read, for every sample save (no golden needed); plus the bytes for a state made by the test (local) |
+| new party | `FUN_00026adc` after loading a `CHARS` made by the test | CRC of the party table and of the save file |
+| character creation (CODE.1) | the creation loop with a scripted click list and pinned generator | bytes of `CHARS` |
+| world step | N calls of `FUN_0002bdac` from a loaded level with `srand(k)` | level file bytes after the steps (the save writer is the canonical state dump) |
+| view | `FUN_0002f1c8` at a list of (level, position, facing) | CRC of the page, of the column records and of the draw list; and the map's seen bits |
+| screens | inventory, sheet, spell books, automap, options, save / load menu: open, a scripted click list, close | page CRC after each click, state CRC at the end |
+| combat round | `FUN_0001e5f0`, `FUN_0001d550` on a fixture with a monster in front, pinned generator | messages posted (text), state CRC |
+| dialogue | `FUN_00026524(n)` for every script with a scripted answer list | text lines shown, flags changed, items given |
+| cinematic | `FUN_00023ef8(n)` to its end | page CRC every 10th frame, requests to the sound functions |
+| resources | `FUN_0003f29c` for every entry of every `RESn` | CRC of the loaded block per entry (local) |
 
-Certifies: everything oracle c cannot - reordering inside the frame (rules 6 and 7), the event queue replacing
-handler-written globals, the state struct, the save format decoupling (logs include the save files byte for byte),
-the platform interface, C renderers (frame CRCs), and the other compilers and backends of phase 5.
+**After the platform interface exists** (phase 3, step 3.1) the fakes become a backend, `src/platform/fake/`:
+an in-memory video surface with palette and pages, a scripted input queue, a virtual clock, a file system rooted in
+a temporary directory (or in memory), and an audio backend that logs commands. The integration tests move from
+"replace three modules" to "link the fake backend" without changing their drivers' logic; their goldens stay the
+ones captured from the exact build, because the drivers print the same things. In phase 5 the fake backend is what
+lets the whole suite run natively on the host.
 
-Limits: it shows equality on the recorded sessions only. That is why changes are kept small and why oracle b's
-allow-list bounds what each step may have touched.
+What integration goldens depend on, and therefore what a test must pin: the virtual clock (every wait and every
+`srand(ticks)`), the generator seed, the script of input, the starting files. A test that calls into code which
+polls real time or the real mouse without going through the three replaced modules hangs or varies; the stub
+generator's "unexpected call" does not apply here (everything is linked), so each new integration test is first run
+twice against the exact build and must print the same text both times before its golden is accepted.
 
-### 5.7 Oracle e: compiler and platform independence
+Certifies: the steps that move behaviour between functions - input events instead of handler-written globals, one
+clock, the world step leaving the renderer, view results instead of map side effects, the state struct, the
+field-by-field save and level formats, resource loaders without drawing - and, in phase 5, other compilers and
+backends.
+
+### 5.7 Testability of the code as it is
+
+`tools/refactor/testability.py` classifies every function from the call graph and the service columns of the
+inventory (`docs/refactor/testability.csv`, with the reason per function):
+
+| class | meaning | rule |
+|---|---|---|
+| 1 | pure or nearly pure: arguments and at most two data objects in the whole call tree | no hardware reachable |
+| 2 | state transforming: reads / writes game globals | no hardware reachable; more than two data objects in the call tree |
+| 3 | needs the platform seam | its callees reach a class 4 function or a blocking wait: it draws, reads input, opens files, waits, plays sound |
+| 4 | hardware | uses int 31h / 33h / 21h / 10h, ports, cli / sti, vectors, video memory, a DOS or file call of the C library; interrupt handlers; the AIL run-time |
+
+Calls into the fatal-error functions are not followed (a test replaces them by "fail"); reading a platform-owned
+variable (tick counter, key state, mouse record) does not count as hardware, a test sets the variable.
+
+| | class 1 | class 2 | class 3 | class 4 | total |
+|---|---|---|---|---|---|
+| CODE.1, C functions | 78 | 20 | 164 | 48 | 310 |
+| CODE.2, C functions | 154 | 91 | 411 | 52 | 708 |
+| **C functions** | **232** | **111** | **575** | **100** | **1018** |
+| code bytes, C (both programs) | 16696 | 31571 | 192944 | 12261 | 253472 |
+| CODE.1, assembler routines | 10 | 0 | 1 | 48 | 59 |
+| CODE.2, assembler routines | 13 | 4 | 4 | 62 | 83 |
+
+By layer, CODE.2 C functions (class 1 / 2 / 3 / 4): game 77 / 64 / 246 / 11; engine 55 / 20 / 117 / 5; resource
+9 / 1 / 40 / 0; platform 13 / 6 / 8 / 36. CODE.1: game + app 11 / 9 / 32 / 2; engine 46 / 6 / 90 / 9; resource
+7 / 0 / 32 / 0; platform 14 / 5 / 10 / 34.
+
+Reading of the numbers:
+
+- 343 C functions (34%) can have unit tests today with nothing but stubs. They are small: 19% of the code bytes.
+- 575 functions (56%, 76% of the bytes) reach hardware through their callees. For most of them the path is one of a
+  few functions - a draw wrapper, the mouse poll, the message box, the wait, the file read, program exit - which is
+  what the three fake modules and the emulated VGA of 5.6 cover. The large rule functions (cast spell, use item,
+  attack, level enter, script step) are all in this class, because they draw and wait inside (section 3.8). They
+  get integration tests first; unit tests become possible function by function as phase 3 (step 3.11) separates
+  rule from UI, and that separation is itself certified by the integration tests.
+- 180 C functions use the random generator somewhere in their call tree (10 in CODE.1, 170 in CODE.2, 148 of those in class 3): every
+  test pins the seed, and step 3.4 keeps the sequence.
+- The assembler classification is by text and weak (a routine that writes video memory through a pointer without
+  port I/O counts as class 1 or 2). For assembler, 4.7 is the plan: one test per routine on vectors, run first
+  against the assembler object (golden) and then against the C reference.
+
+Best early return (class 1 + 2 per module; these give tests before any fake exists):
+
+| area | module | class 1 + 2 of functions | examples |
+|---|---|---|---|
+| dice, quest flags, clocks, limits | CODE.2 m2c0c0 | 22 of 48 | `FUN_0002c328`, `FUN_0002c124`.., `FUN_0002c924`, `FUN_0002e4a0` |
+| combat arithmetic and advancement | CODE.2 m1c704 | 20 of 28 | to-hit `FUN_0001c80c`, saving throw `FUN_0001cee4`, XP `FUN_0001dda4`, level drain `FUN_0001d1e0` |
+| item rules | CODE.2 m1eee0, m33df0 | 28 of 57, 13 of 29 | armour class `FUN_0001efa0`, weights, containers, XP table `FUN_0001fde4`, `FUN_000340a8` can-use |
+| spell slots and rest conditions | CODE.2 m13a78 | 11 of 45 | `FUN_00013a78`, `FUN_00013c04`, `FUN_00015bdc`, `FUN_00014100` |
+| monsters, movement tests, predicates | CODE.2 m2af90, m3c800, m3ac80, m307e8 | 4 of 10, 6 of 19, 9 of 15, 9 of 27 | direction helpers, proximity tests, monster type predicates |
+| automap cell classification | CODE.2 m106c0 | 11 of 33 | `FUN_00011558` |
+| character generation | CODE.1 m10010, m15d90 | 16 of 50, 2 of 2 | `FUN_00010010`, `FUN_0001334c` abilities, `FUN_00013884` roll character, starting equipment |
+| colour matching | CODE.1 m15880 | 4 of 4 | k-d tree build and nearest |
+| formats | a476f0 / a1db80 (LZSS), RLE readers and stream of m3f960 / m172d0 (with a fake file), palette arithmetic m42150 / m1be70 (5 of 10) | - | section 8 |
+| library helpers | m3e340 / m184d0 (25 / 26 of 53), m40700 / m17f50 key tables (11 of 19) | - | page stack, number formatting, cache bookkeeping |
+
+The save and level (de)serialisers are class 3 today (they call the file wrappers): they are the first integration
+tests (5.6), and become unit tests on memory buffers when step 3.5 separates format from file.
+
+### 5.8 Smoke run (not a gate)
+
+Before each tag someone starts the built programs under DOSBox-X with the game's files and plays a fixed short
+route (new party in CODE.1, into the first level, one fight, inventory, save, quit, load). It can be automated as
+far as "the program reaches the main loop and exits with the expected code when the quit key is injected". It
+catches gross integration faults of the real platform backend (interrupts, the real mouse, sound hardware), which
+the fakes by construction do not exercise. It certifies nothing and no step waits for it.
+
+### 5.9 Gate e: compiler and platform independence
+
+The same test suites, built with another compiler or for another platform, against the same goldens.
 
 | step | what leaves | what breaks, and how it is found |
 |---|---|---|
-| Open Watcom 2, same flags, DOS | the exact compilers | nothing in the source (same dialect, `-3s`, pragmas, `__interrupt`, `int386`); all code differs, so a and b end; c and d apply unchanged (same calling convention, 32-bit DOS image) |
-| 32-bit gcc / clang, DOS (DJGPP) or native with the test backend | Watcom dialect | `#pragma aux` (161 lines, 16 of them inline machine code, the rest register lists for the assembler interface), 33 `#pragma pack(1)` regions, `__interrupt __far`, `int386`, `<i86.h>`, `#pragma pack` spelling, WASM syntax of the assembler kept as fast paths, `_argc` / `_argv`; struct layout is equal if packing is spelled per compiler; `int` / pointer still 32 bits. Found by compiling; behaviour by d |
-| 64-bit | `sizeof(void *) == sizeof(int)` | pointers stored in `int` or in saved records (3.9); `struct CONT` and the 10-byte record that hold pointers; resource ids in `char *`; the 9-byte cache entry; `SINTAB` scaler code (x86-32 machine code as data) and all remaining assembler; the AIL drivers. Requires the save / level formats to be serialised field by field (step 3.5) and the C scalers (4.7). Found by `-Wpointer-to-int-cast`-class warnings, static asserts on every record size, and d |
+| Open Watcom 2, same flags, DOS | the exact compilers | nothing in the source (same dialect, `-3s`, pragmas, `__interrupt`, `int386`); all code differs, so a and b end; the test executables are built with the new compiler and run under DOSBox-X as before |
+| 32-bit gcc / clang, DOS (DJGPP) or native with the fake backend | Watcom dialect | `#pragma aux` (161 lines, 16 of them inline machine code, the rest register lists for the assembler interface), 33 `#pragma pack(1)` regions, `__interrupt __far`, `int386`, `<i86.h>`, `#pragma pack` spelling, WASM syntax of the assembler kept as fast paths, `_argc` / `_argv`; struct layout is equal if packing is spelled per compiler; `int` / pointer still 32 bits. Found by compiling; behaviour by the suite, now run natively |
+| 64-bit | `sizeof(void *) == sizeof(int)` | pointers stored in `int` or in saved records (3.9); `struct CONT` and the 10-byte record that hold pointers; resource ids in `char *`; the 9-byte cache entry; `SINTAB` scaler code (x86-32 machine code as data) and all remaining assembler; the AIL drivers. Requires the save / level formats to be serialised field by field (step 3.5) and the C scalers (4.7). Found by `-Wpointer-to-int-cast`-class warnings, static asserts on every record size, and the suite |
 | big-endian | byte order | every raw `read` into a struct; fixed by the `le16` / `le32` readers of `res` (not a goal; falls out of step 3.5) |
 
 A static assertion per file-format record (`sizeof(struct PC) == 0x248`, `sizeof(struct LEV) == 0x2a4`, 22, 10, 0x41,
@@ -813,36 +980,46 @@ A static assertion per file-format record (`sizeof(struct PC) == 0x248`, `sizeof
 
 ## 6. The plan
 
-Order: everything that oracle a certifies first, then what b certifies, then c and d. Each phase ends in a tag on
-a state where its oracle passed on both programs. A step names its oracle; a step without one is not done.
+Order: everything the byte gates certify first (a, then b), then what tests certify. Each phase ends in a tag on a
+state where its gates passed on both programs. Tests are written before the code they protect is changed, against
+the unmodified exact build; a step that would change a function without tests is not done.
 
-### 6.1 Phase 0 - tooling and safety nets (no source change that the compiler sees)
+The exact build is the reference for bytes (a, b) and the source of every golden. It has to stay buildable for as
+long as new tests are written against original behaviour: **to the end of phase 4**. In phases 3 and 4 it is built
+from the tag `phase2` (kept as a second checkout or worktree by `make goldens`), since the working tree no longer
+produces it. After phase 4 the goldens are frozen files and the exact build is history.
 
-Entry: this branch. Oracle: a (the build must stay OK throughout).
+### 6.1 Phase 0 - test infrastructure and build safety nets (no source change that the compiler sees)
+
+Entry: this branch. Gate: a (the build stays OK throughout).
 
 | task | detail | size |
 |---|---|---|
 | 0.1 pin every alignment byte | extend `link/*/alignfix.csv` from "bytes that differed" to every padding byte behind a string literal and every `CONST` byte no object record covers (experiment 8); generated from the reference build | 2 files |
-| 0.2 symbol database | `names/CODE1.csv`, `names/CODE2.csv`: original name, new name, kind, type, layer / area, confidence (certain / likely / guess), evidence, twin. The single source of names. Seeded from the maps (2087 + 311 symbols) and appendix B | 2 files, ~2400 rows |
-| 0.3 name translation in the build | `tools/build.py`: when copying a source to the work directory, replace database names by original names (token-exact; fail on an unknown or ambiguous token). Check mode: the translated text of every file equals the text at tag `phase0-base` | build.py |
+| 0.2 symbol database | `names/CODE1.csv`, `names/CODE2.csv`: original name, new name, kind, type, layer / area, confidence (certain / likely / guess), evidence, twin, testability class. The single source of names. Seeded from the maps (2087 + 311 symbols) and appendix B | 2 files, ~2400 rows |
+| 0.3 name translation in the build | `tools/build.py`: when copying a source to the work directory, replace database names by original names (token-exact; fail on an unknown or ambiguous token). Check mode: the translated text of every file equals the text at tag `phase0-base`. Test drivers go through the same translation | build.py |
 | 0.4 `lediff.py` completion | 5.4: constants by content, data-layout verdict, name map, allow-list | 1 tool |
 | 0.5 exact build from fragments | `link/exact/<PROG>/<module>.lst`: ordered fragment list; the build concatenates fragments into the module's translation unit (experiment 8). Initially one fragment per module file | build.py |
-| 0.6 emulator harness for oracle c | 5.5: image loader, snapshot loader, call set-up, hooks, per-symbol memory diff | new tool |
-| 0.7 snapshots | procedure and script to take memory dumps of a running exact build under DOSBox-X and rebase them | script + corpus outside the repository (game data) |
-| 0.8 reference build R and the test backend, DOS flavour | replacement functions for timer, input, waits, sound status with record / replay and logging (5.6); `make reference` | ~40 functions in 5 modules |
-| 0.9 session corpus and coverage | recorded sessions; per-function coverage report against `functions.csv` | outside the repository |
-| 0.10 CI entry points | `make` (a), `make check-b`, `make check-c FUNC=...`, `make check-d` | Makefile |
+| 0.6 test framework | `tests/t.h`, `tests/t.c` (C89; CRC, line output, seeded generator, state dump helpers); conventions of 5.5 | 2 files |
+| 0.7 `make test`, `make goldens` | from `tools/refactor/testexe.py`: per test a manifest line (program, objects under test, fakes, stubs yes / no, data files needed); all tests of a program in one DOSBox-X session; results compared with `tests/golden/` and `tests/golden-local/`; `make goldens` refuses to run on anything but the exact build | Makefile, 1 tool |
+| 0.8 stub generator | as prototyped (`--stubs`), plus: the table of stub numbers to names in the failure message; data stubs initialised from the exact image on request (a test that needs a constant table of another module without linking that module) | in the tool |
+| 0.9 fake platform modules for pre-refactor integration tests | `tests/fake/irq.c`, `file.c`, `mouse.c` per program (5.6): virtual clock, scripted keys and clicks, sound request log; a driver skeleton that runs the game's own start-up with a configuration block | 3 files per program, ~50 functions each |
+| 0.10 coverage report | `tools/refactor/coverage.py`: `covers:` declarations x `functions.csv` x `testability.csv` -> tested / reached / untested per module and class; `make coverage` | 1 tool |
+| 0.11 first tests | the prototypes of `tests/proto` moved onto the framework; one integration test (save round trip) to prove 0.9 | 4 tests |
+| 0.12 entry points | `make` (a), `make check-b`, `make test`, `make goldens`, `make coverage` | Makefile |
 
-Exit / tag `phase0`: `make` OK; R replays every session with equal logs twice in a row (determinism of the oracle
-itself); R is b-equivalent to the exact build outside the replaced functions; coverage report exists.
-Risks: DOSBox-X determinism for R (if two replays of R differ, find the remaining source before going on - this is
-the main schedule risk of the whole plan); taking usable snapshots. Parallel: 0.1-0.5 (build side), 0.6-0.7
-(emulator), 0.8-0.9 (replay) are three independent lines of work.
+Exit / tag `phase0`: `make` OK; `make test` green on the exact build; the save round-trip integration test prints
+the same text on two consecutive runs; coverage report exists.
+Risks: 0.9 - whether the game's start-up and a frame can run with the three modules replaced and no interrupt
+hooked has not been tried (section 9); if the emulated VGA path turns out unreliable headless, the video module is
+faked too (then page CRCs come from a memory model and drawing assembler is tested only on vectors).
+Parallel: 0.1-0.5 (build side) and 0.6-0.11 (test side) are independent.
 
-### 6.2 Phase 1 - names, types, comments (oracle a)
+### 6.2 Phase 1 - names, types, comments; unit tests for classes 1 and 2 (gate a; tests green on the exact build)
 
 Entry: `phase0`. Every commit builds with both SHA-1 OK. Nothing here changes what the compiler sees after name
 translation, except 1.4-1.6, which the SHA-1 test accepts or rejects one by one (the method of `docs/TYPES.md`).
+Reading a function to name it is the moment its test is written: the two go together.
 
 Naming method (how a name is derived, in order of strength of evidence):
 
@@ -856,38 +1033,50 @@ Naming method (how a name is derived, in order of strength of evidence):
 5. **Game rules**: AD&D second edition terms where the arithmetic matches (THAC0, saving throw, armour class), the
    game manual's vocabulary for screens and spells.
 6. **Call position**: remaining helpers by caller (`combat_...` if only combat calls it).
+7. **Tests**: a characterisation test's output confirms or refutes a name (a function named "armour class" whose
+   value does not move with armour is misnamed).
 
 Confidence is recorded per row; "guess" names are allowed (a guessed name is better than an address) and are
-revised freely, because renaming costs nothing under oracle a. The glossary (appendix B) fixes the vocabulary:
+revised freely, because renaming costs nothing under gate a. The glossary (appendix B) fixes the vocabulary:
 one word per concept (member, monster, fixture, item, missile, cell, level, quest flag, tick, page).
 
 | task | detail | size |
 |---|---|---|
 | 1.1 function names | database rows; sources rewritten from the database by script (`names apply`) | 1018 C functions, 142 assembler routines |
 | 1.2 data names | initialised data, uninitialised data (the compiler keeps seeing the fitted `B..._xx` names through 0.3), string and pointer tables | 794 referenced objects (+ unreferenced ones in the maps) |
-| 1.3 locals, parameters, struct members, tags | free under oracle a (experiment 6); done per function when it is read | all files |
+| 1.3 locals, parameters, struct members, tags | free under gate a (experiment 6); done per function when it is read | all files |
 | 1.4 constants and enums | `0x248` -> `sizeof(struct PC)`, opcode numbers, screen modes, effect bits, resource types, key codes; each accepted by the SHA-1 test | per area |
-| 1.5 declarations into headers | per area one header with the single-type symbols (experiment 9: no code change); the 411 multi-type symbols stay declared locally and are listed as phase 4 work; static assertions on record sizes | ~770 of 1881 `extern` lines now, the rest in phase 4 |
+| 1.5 declarations into headers | per area one header with the single-type symbols (experiment 9: no code change); the 411 multi-type symbols stay declared locally and are listed as phase 4 work; static assertions on record sizes. The headers are what test drivers include | ~770 of 1881 `extern` lines now, the rest in phase 4 |
 | 1.6 record types unified where neutral | continue `docs/TYPES.md`: one member access at a time, kept if the SHA-1 holds | 81 byte-offset party accesses, the per-function 22-byte record types |
 | 1.7 comments | history comments (rounds, tool paths) removed from the sources and kept in git history; each function gets a comment saying what it does; each `STANDIN` keeps its mark with the reason | 55 files |
 | 1.8 fragment markers | each function (with its private declarations) becomes a named fragment; the fragment list of 0.5 is generated | 1018 fragments |
 | 1.9 formats written down | appendix A grows into `docs/formats/*.md`, each field with the code that reads it | 15 file types |
+| 1.10 unit tests, classes 1 and 2 | every class 1 and class 2 function becomes a declared target of a passing test; order by the early-return table of 5.7 (rules first: dice, combat arithmetic, items, spell slots, character generation; then library helpers) | 343 C functions |
+| 1.11 unit tests, assembler on vectors | LZSS, strip merge, fixed-point, projection; the planar sprite conversions and block copies of the video assembler against a plain memory buffer where the routine takes a pointer | the class 1 / 2 assembler routines and those of 4.7 marked "no" in the first column |
+| 1.12 integration tests on unmodified code | the table of 5.6, in its order: formats first (levels, save, resources), then view, world step, screens, combat, dialogue, cinematics, character creation | 12 test groups |
 
 Exit / tag `phase1`: `make` OK; no `FUN_` / `DAT_` name left in the sources except in the database; every function
-has a name, a layer / area and a one-line description in the database; `functions.csv` regenerated with names.
-Size: all 66 files, mechanically. Risk: low (oracle a); the risk is wrong names, which is why confidence is
-recorded. Parallel: fully - by module or area, any number of workers, conflicts only in the database rows.
+has a name, a layer / area and a one-line description in the database; `make test` green on the exact build;
+coverage: all class 1 and 2 functions tested; every class 3 function reached by an integration test or listed with
+the reason it is not (the list is the phase 3 worklist for step 3.11).
+Size: all 66 files, mechanically, plus the tests: on the order of 150 unit test files (several functions each) and
+12 integration groups. This is now the largest phase. Risk for the sources: low (gate a). Risk for the tests: tests
+that pass for the wrong reason (5.5, the break-it-once check) and class 3 functions that no script reaches.
+Parallel: fully - naming and tests by module or area, any number of workers; conflicts only in database rows.
 
-### 6.3 Phase 2 - layout only: the new tree, two build configurations (oracles a and b)
+### 6.3 Phase 2 - layout only: the new tree, two build configurations (gates a and b; tests green on both)
 
 Entry: `phase1`. Decision recorded here (7.2): **the byte-exact build is kept as a second configuration.**
 
 - `make exact`: for each original module, the build concatenates that module's fragments in original order (the
-  `.lst` files), translates names, compiles with the original flags and links in the original order. Oracle a.
+  `.lst` files), translates names, compiles with the original flags and links in the original order. Gate a.
   Feasibility: experiments 3, 5, 7, 8 - name translation, comments, file names and fragment inclusion all keep the
   SHA-1; the one byte that moved is pinned by 0.1.
 - `make modular`: each new source file is one object, compiled with the flags of the module its fragments come
-  from, linked in the new order. Oracle b against the exact build: every function and data object equivalent.
+  from, linked in the new order. Gate b against the exact build: every function and data object equivalent.
+- `make test CONFIG=modular`: the whole suite against the modular objects, same goldens. It has to be green if b
+  is; running it anyway tests the test set-up against a second object layout (the manifests name functions, not
+  module objects, from here on: the tool finds the object that defines a target).
 
 So the same files serve both: a fragment is a region of a new file. The fragments of one new file may come from
 several original modules only if those modules share flags; otherwise the file is split by flags (the four `-d2`
@@ -897,189 +1086,231 @@ modules and the `-oa` / non-`-oa` distinction of `link/CODE2/order.txt`).
 |---|---|---|
 | 2.1 make fragments self-sufficient | each fragment declares (through its area headers) what it uses, so that any subset compiles alone; experiment 14 shows this is not the case today | the 1112 `extern` lines left by 1.5 |
 | 2.2 move fragments into the tree of 4.2 | by the `target` column and the cut table of 4.6; the twins become one file used by both programs where their text is equal after naming, two files where it differs | 55 C files -> about 120 |
-| 2.3 uninitialised data | each object's definition stays in a per-module "definitions" fragment that the exact build places first (the `/* BSS */` block); the modular build links those blocks as their own objects in the original order, so the data layout stays identical (needed by oracle c) | 32 blocks |
-| 2.4 keep-together constraints | the three inline-expansion groups stay in one file, callee first; functions that compile differently at the start of a file (reported by oracle b) get a neighbour or are noted on the allow-list with a c certificate | measured by the tool |
+| 2.3 uninitialised data | each object's definition stays in a per-module "definitions" fragment that the exact build places first (the `/* BSS */` block); the modular build links those blocks as their own objects in the original order, so the data layout stays identical | 32 blocks |
+| 2.4 keep-together constraints | the three inline-expansion groups stay in one file, callee first; functions that compile differently at the start of a file (reported by gate b) get a neighbour, or go on the allow-list if their unit tests pass | measured by the tool |
 | 2.5 assembler | files move to `platform/dos`, `thirdparty/ail`, `engine/*/x86`; content unchanged; a45680 and a373e7 are *not* split in the exact configuration (record order), only in the modular one | 11 files |
 | 2.6 link scripts | `link/modular/<PROG>/order.txt` by layer: platform, res, engine, game, app | 2 files |
+| 2.7 tests follow the tree | `tests/<layer>/<area>/`, mirroring `src/`; the fakes of 0.9 become `tests/fake/<module>` per platform topic | moves only |
 
 Exit / tag `phase2`: `make exact` OK (a); `make modular` b-equivalent with an empty allow-list or one where every
-entry has a c certificate; data layout identical; the modular build passes the d sessions (it must: same code).
+entry is a tested function whose tests pass; data layout identical; `make test` green on both configurations.
 Risks: functions that change when their file context changes (carried compiler state: the analysis project measured
 the effect only near the start of a file); the `-oe` expansions; `m26810.c`'s `FUN_00026d04`, which may come out
-different in the modular build - acceptable there, it only has to stay exact in the exact build.
+different in the modular build - acceptable there if its tests pass, it only has to stay exact in the exact build.
 Parallel: by area after 2.1; 2.1 itself by module.
 
-From here on the modular build is the product and the exact build is the reference.
+From here on the modular build is the product and the exact build (tag `phase2`) is the reference.
 
-### 6.4 Phase 3 - interfaces (oracles c and d; b for everything not on the allow-list)
+### 6.4 Phase 3 - interfaces (gates c' and d'; b for everything not on the allow-list)
 
 Entry: `phase2`. Function bodies change now. Each step lists the functions it may change (allow-list); `lediff.py`
-asserts that all others are still b-equivalent to the exact build; the changed ones pass c where a single function's
-effect is preserved, and the whole passes d. The exact configuration stops building these files (it stays buildable
-at tag `phase2` as the frozen reference).
+asserts that all others are still b-equivalent to the exact build - so the tests only have to carry the listed
+functions. For each step the table says which tests must exist and be green **before** (on the exact build) and
+stay green **after**.
 
-| step | change | oracle | size (from the inventory) |
+| step | change | tests required before = after | size (from the inventory) |
 |---|---|---|---|
-| 3.1 platform header over the existing code | `pf_*` names for the present wrappers; game and engine code calls them instead of `open` / `read` / `int386` / `inp` directly | b (pure renames and moved calls), c for wrappers that gain a parameter | 52 + 56 functions with direct services; 75 game functions calling platform modules |
-| 3.2 input events | handlers post events; movement intent, pause, quit request and the space latch are set by an engine function that drains the queue at the points where the globals are read today | d | `m40700.c` (19 functions), `m29c80.c` click queue, 13 + 9 + 30 callers of key / mouse polls |
-| 3.3 time | one engine clock module: raw ticks, game clock, frame mark, wait; `FUN_00029c80` leaves the interrupt handler | d | 25 + 17 + 13 + 9 call sites |
-| 3.4 random numbers | `core/rng.c` with the library's generator reimplemented (same sequence; c against `rand`); every `srand` site keeps its seed expression but goes through one function, so the test backend can log it | c, d | 32 + 6 functions |
-| 3.5 save and level formats | `res/save_fmt.c`, `res/level_fmt.c`: field-by-field readers / writers into `struct save_image` / `struct level_image`; the game copies between image and globals. Certificate: for every save and level file of the session corpus, read -> write reproduces the file byte for byte, and files written by the new code equal those written by R in the same session | c on the writer functions with a file model; d | `FUN_000166e8`, `FUN_00017938`, `FUN_000271fc`, `FUN_000281b4`, `m26810.c`, `FUN_00014ef0` |
-| 3.6 world step out of the renderer | `FUN_0002bdac` is called by the caller of `FUN_0002f1c8` at the same point in the sequence (a wrapper "step and render" keeps the 14 call sites identical in effect); only then are the sites that need "render without step" identified, and none is changed in this phase | d | 14 call sites |
-| 3.7 view results instead of side effects | the ray caster returns the cells it crossed; game code applies bits 6 and 10 after the cast, before the world step, which is where the assembler does it today. Needs the C ray caster (3.9) or a minimal patch of the assembler | c (the cast against the assembler: same columns, same cell set), d | `a42620.asm`, `m2af90.c`, `m106c0.c` |
-| 3.8 resource loaders | `res_sprite_load` without quit poll and planar conversion; font fetched by the caller; allocator eviction through a callback | c, d | `m172d0` / `m3f960` (33), `m184d0` / `m3e340` (53), `m16f10` / `m40d80` (13) |
-| 3.9 C reference implementations of the assembler | per 4.7, each run against its assembler original by c with generated inputs over the VGA model, then by d (frame CRCs) | c, d | 142 routines minus AIL; 13725 lines |
-| 3.10 game state struct | globals become members of `struct game_state` / `struct view_state`, one group at a time (party, level tables, clock, flags); accesses keep their form (`g->party[i].hp`). The data layout changes, so snapshots are translated per symbol through the database from now on | d; b no longer applies to the touched functions | 140 cross-layer objects, 48 used by 5 or more modules |
-| 3.11 UI out of rules | rule functions return a result or request (message id, "need target") and the UI part moves to `game/ui`; one function pair at a time | d | section 3.8 lists the worst: rest, target pickers, script opcodes, mirror, item use |
-| 3.12 engine does not call game | cinematic end, cursor shape, sprite pass predicates, decals become callbacks or scene data | d | 21 upward edges of 2.3 |
+| 3.1 platform header and the fake backend | `pf_*` names for the present wrappers; game and engine code calls them instead of `open` / `read` / `int386` / `inp` directly; `src/platform/fake/` implements the same header from the fakes of 0.9 | b for the wrappers (renamed only); unit tests of the wrappers' callers that change; the whole integration suite, now linked against the fake backend, with unchanged goldens | 52 + 56 functions with direct services; 75 game functions calling platform modules |
+| 3.2 input events | handlers post events; movement intent, pause, quit request and the space latch are set by an engine function that drains the queue at the points where the globals are read today | new before the step: unit tests of the key translation and held-key functions (class 1 / 2 of `m40700`: 11 of 19); integration "scripted keys -> party position after N frames", "pause", "quit request", for each key the main loop handles; screens tests (they poll keys and mouse) | `m40700.c` (19 functions), `m29c80.c` click queue, 13 + 9 + 30 callers of key / mouse polls |
+| 3.3 time | one engine clock module: raw ticks, game clock, frame mark, wait; `FUN_00029c80` leaves the interrupt handler | unit tests of the clock functions on the virtual clock (hour roll-over at 0x438, poison period, effect expiry `FUN_0001893c`, `FUN_0002e4a0`); integration "N frames -> clock values, time of day, expired effects"; save round trip (the raw tick is in the file) | 25 + 17 + 13 + 9 call sites |
+| 3.4 random numbers | `core/rng.c` with the library's generator reimplemented; every `srand` site keeps its seed expression but goes through one function | unit: the first 100000 values of `rng` equal the library's `rand` for a set of seeds (golden committed: synthetic); all tests of the 180 functions that use the generator stay green without new goldens | 32 + 6 functions |
+| 3.5 save and level formats | `res/save_fmt.c`, `res/level_fmt.c`: field-by-field readers / writers into `struct save_image` / `struct level_image`; the game copies between image and globals | integration (5.6): level load for all 32 levels, level round trip, save round trip on every sample save and on fixtures made by the test with every optional block present / absent and N > 0 missiles; after the step additionally unit tests of the serialisers on memory buffers, with the files written before the step as vectors (local goldens) | `FUN_000166e8`, `FUN_00017938`, `FUN_000271fc`, `FUN_000281b4`, `m26810.c`, `FUN_00014ef0` |
+| 3.6 world step out of the renderer | `FUN_0002bdac` is called by the caller of `FUN_0002f1c8` at the same point in the sequence (a wrapper "step and render" keeps the 14 call sites identical in effect); the sites that need "render without step" are identified, none is changed in this phase | integration: world step (state after N steps, pinned seed) and view (page, columns, draw list) separately; "step and render" for N frames -> state and page CRC; one test per call site of `FUN_0002f1c8` in rule code (spell effect, item use, mirror, end-game walk) showing the world advanced by exactly one step | 14 call sites |
+| 3.7 view results instead of side effects | the ray caster returns the cells it crossed; game code applies bits 6 and 10 after the cast, before the world step | integration: view test extended with the map's bit 6 / bit 10 planes after the cast, at positions chosen so that doors, corners and map edges are in view; monster wake-up test (a sleeper in and out of view); automap cells after a walk | `a42620.asm`, `m2af90.c`, `m106c0.c` |
+| 3.8 resource loaders | `res_sprite_load` without quit poll and planar conversion; font fetched by the caller; allocator eviction through a callback | unit: stream reader, RLE and LZSS readers on vectors; sprite set loader on synthetic sprite sets of every compression kind and flag (committed) and on every sprite resource of the game (local); integration: resources test, cache eviction under a small memory limit set by the fake | `m172d0` / `m3f960` (33), `m184d0` / `m3e340` (53), `m16f10` / `m40d80` (13) |
+| 3.9 C reference implementations of the assembler | per 4.7; assembler and C are two implementations behind one function name | unit, per routine, on vectors run first against the assembler object (golden): blits and fills over every clip case, plane alignment 0..3, widths 1..9 and full width, key colour on / off, both page sizes; scaled blits over a range of scale factors; ray caster and floor routines through the view integration test at the position list of 3.7 | 142 routines minus AIL; 13725 lines |
+| 3.10 game state struct | globals become members of `struct game_state` / `struct view_state`, one group at a time (party, level tables, clock, flags); accesses keep their form (`g->party[i].hp`) | all unit tests of the functions that use the group (their fixtures go through `tests/state.h`, which gets its second version in this step; the printed CRCs are per object, so the goldens do not change); save and level round trips; b no longer applies to the touched functions, so from here the allow-list grows to "all users of the group" | 140 cross-layer objects, 48 used by 5 or more modules |
+| 3.11 UI out of rules | rule functions return a result or request (message id, "need target") and the UI part moves to `game/ui`; one function at a time | before: the integration test that reaches the function (screens, combat, dialogue, rest); after: the same test green, plus new unit tests of the extracted rule function, whose goldens are taken from the integration test's state CRCs for the same inputs (the one place where a golden does not come directly from the exact build: the chain is exact build -> integration golden -> unit golden, and the commit says so) | section 3.8 lists the worst: rest, target pickers, script opcodes, mirror, item use; the class 3 game functions: 246 in CODE.2, 32 in CODE.1 |
+| 3.12 engine does not call game | cinematic end, cursor shape, sprite pass predicates, decals become callbacks or scene data | cinematic test (state after the end of each cinematic), cursor shape test (cursor id over a list of screen positions with monsters and fixtures in view), view test | 21 upward edges of 2.3 |
 
 Exit / tag `phase3`: no upward call (`tools/refactor/layers.py` reports 0); `game` includes no platform header;
-`res` calls no draw function; all sessions equal; original save games load and re-save identically.
-Risks: 3.6 / 3.7 (order inside a frame; `rand` consumption order), 3.10 (large, mechanical, but ends oracle b), 3.9
-(self-modifying loops and the two suspected original defects of 4.7: the reference must reproduce what the original
-does, including the defect, until phase 6). Parallel: 3.1-3.5 and 3.8-3.9 are independent of each other; 3.6, 3.7,
-3.10-3.12 touch the same functions and go in sequence.
+`res` calls no draw function; `make test` green with the DOS objects under DOSBox-X; original save games load and
+re-save identically; coverage: every function changed in this phase was "tested" before its change (checked from
+the git history by `coverage.py --since phase2`).
+Risks: 3.6 / 3.7 (order inside a frame; `rand` consumption order - visible only in tests that run whole frames);
+3.10 (large, mechanical, ends gate b for most of the game); 3.9 (self-modifying loops and the two suspected
+original defects of 4.7: the reference must reproduce what the assembler does on the vectors, defect included);
+3.11 (the weakest certificate of the plan: an integration script only shows the paths it walks).
+Parallel: 3.1-3.5 and 3.8-3.9 are independent of each other; 3.6, 3.7, 3.10-3.12 touch the same functions and go
+in sequence.
 
-### 6.5 Phase 4 - stand-ins out, natural C (oracles c and d)
+### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
 views by members, pointer / int casts by typed pointers or handles, per-function record types by the shared ones.
+Before a function is rewritten its unit tests are reviewed against the function's branches (every `if` and `case`
+of the original has a case that takes it; the review is recorded in the test's header). This is the phase where
+the gate "tested before changed" does the most work.
 
 | class (README, "Stand-ins") | count | treatment |
 |---|---|---|
-| expression forms and temporaries | 389 | rewrite naturally; c per function |
-| views (cast macros on symbol names) | 168 (+ the 520 name macros of 3.11) | member access; c |
-| dead reads | 12 | delete; c shows no effect |
-| `farproc.h`, `xib.asm`, fitted `_BSS` names and blocks, `db` / `org` lines in assembler | - | delete; d |
-| 411 multi-type symbols | 411 | one declaration in the area header; c per using function |
+| expression forms and temporaries | 389 | rewrite naturally; unit tests of the function |
+| views (cast macros on symbol names) | 168 (+ the 520 name macros of section 3.11) | member access; unit tests |
+| dead reads | 12 | delete; unit tests |
+| `farproc.h`, `xib.asm`, fitted `_BSS` names and blocks, `db` / `org` lines in assembler | - | delete; whole suite |
+| 411 multi-type symbols | 411 | one declaration in the area header; unit tests of each using function |
 
 Exit / tag `phase4`: no `STANDIN` mark; no cast view; compiles without warnings at the compiler's highest level
-under the original compiler and Open Watcom 2; sessions equal. Size: the 47 files with marks; in practice every
-function of the 16 game modules is read once more. Risk: per function small, total volume large; a stand-in that
-hides a real behaviour (a `volatile` that stood for a hardware read order) - c with the port trace catches it.
-Parallel: fully, by function; the allow-list keeps workers from colliding.
+under the original compiler and Open Watcom 2; `make test` green; coverage report: no untested function among those
+changed. Size: the 47 files with marks; in practice every function of the 16 game modules is read once more.
+Risk: per function small, total volume large; a stand-in that hides a real behaviour (a `volatile` that stood for a
+hardware read order) in a class 4 function, where only the fake sees the order - those are listed and reviewed by
+hand. Parallel: fully, by function.
 
-### 6.6 Phase 5 - portability (oracles d and e)
+After this tag the exact build is no longer needed: no new golden is taken from original code.
 
-Entry: `phase4`. Steps in the order of 5.7: Open Watcom 2 (DOS); native test backend (32-bit host build, sessions
-run without DOSBox); a real modern backend (video surface, input, audio through `pf_audio.h` with an XMIDI player
-and a VOC mixer replacing AIL; files; the launcher's role taken over by `app/`); 64-bit. Exit / tag per step: all
-sessions equal on that configuration (frame CRCs equal where the backend renders through the engine's software
-path; audio equal as command streams). Risks: AIL replacement (sound is compared as commands, not as samples -
-what the player hears is outside every oracle here), `SINTAB` code blobs, the launcher contract (the configuration
-block address in `argv`).
+### 6.6 Phase 5 - portability (gate e)
+
+Entry: `phase4`. Steps in the order of 5.9: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
+of everything above the platform interface with the fake backend (the suite runs natively, in seconds, and the
+goldens captured under DOSBox-X must match - the first time the tests check the *compiler* rather than a change);
+a real modern backend (video surface, input, audio through `pf_audio.h` with an XMIDI player and a VOC mixer
+replacing AIL; files; the launcher's role taken over by `app/`); 64-bit. Exit / tag per step: `make test` green on
+that configuration. New tests written from here take their goldens from the build of tag `phase4`.
+Risks: AIL replacement (sound is tested as a list of requests, not as samples - what the player hears is outside
+every gate here), `SINTAB` code blobs, the launcher contract, and everything the fake does not model: a real
+backend is exercised only by the smoke run (5.8) and by play.
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
 Policy: one switch per change (`FIX_xxx` in one header, default off), a note in `docs/fixes.md` (what the original
-does, evidence, what the fix does, which sessions change), and the default configuration keeps passing every
-session. A fix is turned on by default only by an explicit decision, after which the affected sessions are
-re-recorded and the old logs kept under the previous tag. Candidates seen in this investigation: frame-rate-bound
-simulation (3.3), reseeding of `rand` in render code (3.5), the 15-byte write (3.6), the latch copy in horizontal
-scrolling and the off-by-one patches of the scaled blits (4.7), `NPCS.DAT` / `OBJECTS.DAT` handles left open when the
-count is zero, the early prototypes that contradict definitions (experiment 9).
+does, evidence, what the fix does, which tests change), and the default configuration keeps passing the whole
+suite. A fix comes with its own tests, whose expected values are written by hand and reviewed (they cannot come
+from the original, which has the bug); with the switch on, the characterisation tests that pin the old behaviour
+are listed as expected failures. Candidates seen in this investigation: frame-rate-bound simulation (section 3.3),
+reseeding of `rand` in render code (section 3.5), the 15-byte write (section 3.6), the flag test returning -1 for bit 31
+(experiment 15), the latch copy in horizontal scrolling and the off-by-one patches of the scaled blits (4.7),
+`NPCS.DAT` / `OBJECTS.DAT` handles left open when the count is zero, the early prototypes that contradict
+definitions (experiment 9).
 
-### 6.8 Summary of oracles per step
+### 6.8 Summary of gates per step
 
-| phase / step | a | a' | b | c | d | e |
+| phase / step | a | a' | b | c' unit | d' integration | e |
 |---|---|---|---|---|---|---|
-| 0 tooling | x | | x (R) | | x (R twice) | |
+| 0 infrastructure | x | | | first tests green on exact | save round trip green twice | |
 | 1.1-1.3, 1.7-1.9 names, comments, fragments | x | | | | | |
 | 1.4-1.6 constants, headers, types | x | | | | | |
-| 2 tree, exact configuration | x | | | | | |
-| 2 tree, modular configuration | | | x | (c for allow-list entries) | x | |
-| 3.1 platform names | | | x | x | x | |
-| 3.2, 3.3, 3.6, 3.10-3.12 structure | | | x (untouched functions) | | x | |
-| 3.4, 3.5, 3.7-3.9 function-local | | | x (untouched) | x | x | |
-| 4 stand-ins | | | x (untouched) | x | x | |
-| 5 compilers, backends | | | | x (same-convention builds) | x | x |
-| 6 improvements | | | | | x (default off) | |
+| 1.10-1.12 writing tests | (sources untouched) | | | green on exact | green on exact | |
+| 2 tree, exact configuration | x | | | green | green | |
+| 2 tree, modular configuration | | | x | green | green | |
+| 3.1 platform names, fake backend | | | x | x | x | |
+| 3.2, 3.3, 3.6, 3.7, 3.12 structure | | | x (untouched functions) | x (helpers) | x | |
+| 3.4, 3.5, 3.8, 3.9 function-local | | | x (untouched) | x | x | |
+| 3.10, 3.11 state struct, UI out of rules | | | shrinking | x | x | |
+| 4 stand-ins | | | | x | x | |
+| 5 compilers, backends | | | | x | x | x |
+| 6 improvements | | | | x (default off) | x (default off) | |
 
 ## 7. Decisions for the owner
+
+Taken: **certification by unit and integration tests, not by emulated differential execution and session replay**
+(appendix C records what that choice gives up). The remaining decisions, each with a recommendation:
 
 1. **Two programs or one?** CODE.1 and CODE.2 share a library but nothing above it; CODE.1 is 54 game functions.
    *Recommendation:* keep two programs and the launcher contract through phase 4 (it is part of the observable
    behaviour: `CHARS`, exit codes); share the library as one source from phase 2; merge into one executable as a
    phase 5 backend decision, when the launcher is replaced anyway.
-2. **How long does the byte-exact mode live?** *Recommendation:* as a live build configuration to the end of phase 2
-   (experiments 3, 5, 7, 8 show it is cheap); from phase 3 as the frozen tag `phase2` that produces the reference
-   executables and R. Keeping it alive through phase 3 would mean two versions of every changed function.
+2. **How long does the byte-exact build live?** It is now also the source of every expected value. *Recommendation:*
+   a live build configuration to the end of phase 2; from phase 3 built from the tag `phase2` by `make goldens`; no
+   longer needed after phase 4. The cost is keeping the original compilers and the DOSBox-X build working until then.
 3. **How far to rename before splitting?** *Recommendation:* completely (phase 1 exit), because renames cost
-   nothing while oracle a holds, and a split made with wrong names puts code in the wrong directory.
+   nothing while gate a holds, and a split made with wrong names puts code in the wrong directory.
 4. **Name mechanism.** Back-translation in the build (experiment 3) against same-length names (experiment 1)
-   against accepting oracle a' for CODE.2 (experiment 2). *Recommendation:* back-translation: free names, exact
+   against accepting gate a' for CODE.2 (experiment 2). *Recommendation:* back-translation: free names, exact
    bytes, and the uninitialised names stay fitted without appearing in the sources.
 5. **Are the assembler routines rewritten in C?** *Recommendation:* yes, a C reference for everything except AIL and
-   the driver callback stub; the assembler stays as the DOS fast path and as the test vector generator (4.7).
+   the driver callback stub; the assembler stays as the DOS fast path and as the second implementation under the
+   same unit tests (4.7).
 6. **Video interface shape.** Planar primitives behind the platform interface (i) or a linear back buffer copied on
-   flip (ii) (4.3). *Recommendation:* (i) in phase 3, (ii) as an option in phase 5.
+   flip (ii) (4.3). *Recommendation:* (i) in phase 3, (ii) as an option in phase 5. Note for the tests: under (i)
+   the fake backend needs a model of the planes, or the engine's C reference blits; page CRCs are defined on the
+   8-bit pixels read back, so they do not depend on the choice.
 7. **Target compilers and platforms.** *Recommendation:* Open Watcom 2 / DOS first (smallest step, same dialect),
-   then a 32-bit host build with the test backend (makes the regression suite fast), then a modern backend, 64-bit
-   last. Which modern platform layer (for example SDL) is open.
+   then a 32-bit host build with the fake backend (makes the suite fast), then a modern backend, 64-bit last.
+   Which modern platform layer (for example SDL) is open.
 8. **Save compatibility.** Must saves of the original load for ever, and must new saves stay loadable by the
-   original? *Recommendation:* read and write the original format bit-exactly as format version 0 (it is the
-   oracle); any new field goes into a versioned extension that the original ignores or a separate file.
-9. **Bug policy.** *Recommendation:* 6.7 - default off, one switch each, never inside a lossless step.
-10. **Where the test data lives.** Sessions, snapshots and logs contain game data and cannot go into this
-    repository. *Recommendation:* a private companion directory referenced by a path in `build.cfg`; the repository
-    holds the tools and the expected log hashes only.
-11. **Dead and debug code** (unreferenced screenshot writer in `a373e7.asm`, the environment-variable start, the
+   original? *Recommendation:* read and write the original format bit-exactly as format version 0 (the round-trip
+   tests depend on it); any new field goes into a versioned extension that the original ignores or a separate file.
+9. **Bug policy.** *Recommendation:* 6.7 - default off, one switch each, own tests with hand-written expectations,
+   never inside a lossless step.
+10. **Fixture policy: which expected values go into the repository.** The game's data cannot be redistributed.
+    *Recommendation:*
+    - committed (`tests/golden/`): goldens of tests whose inputs are made in the test - synthetic vectors (LZSS, RLE,
+      sprite sets, palettes), state fixtures built field by field, tables typed into the test, generator sequences;
+    - local only (`tests/golden-local/`, ignored by git; `make goldens` creates them from the owner's game files and
+      the exact build): everything whose input is a game file - resources, `LEVELS.DAT`, `OBJECTS.DAT`, `NPCS.DAT`,
+      `INIT`, `COLORS`, sample saves - including CRC-only outputs. A CRC does not disclose the data, so committing
+      CRC-only goldens keyed by the data file's SHA-1 would be possible and would let a fresh checkout verify itself
+      against a matching game release; this is the open part of the decision. The conservative default is local.
+    - never committed: copies or excerpts of game files, page dumps, level or save files.
+    Consequence of "local": a contributor without the game files can run only the committed part of the suite, and
+    CI needs the game files provided privately.
+11. **How strict is the coverage gate?** *Recommendation:* strict for classes 1, 2 and 4-with-fake ("declared
+    target of a passing test before the change"); for class 3 UI glue "reached by an integration test" with a note.
+    Line or branch coverage is not measured by a tool in phases 0-4 (no such tool for the original compilers); the
+    branch review of phase 4 is by hand. From phase 5 a host compiler's coverage tool can measure it.
+12. **Tests for the interrupt-level code.** The real handlers, the driver callback and the AIL timer are not
+    exercised by any test (the fakes replace them). *Recommendation:* accept; keep them unchanged as long as
+    possible (they move, they are not rewritten), and rely on the smoke run for them.
+13. **Dead and debug code** (unreferenced screenshot writer in `a373e7.asm`, the environment-variable start, the
     "LZW not active" path, 17 unreferenced variables). *Recommendation:* keep through phase 2 (they are bytes of the
-    image), remove in phase 4 with a note; keep the debug start, it makes short test sessions possible.
-12. **Legal.** The repository is reverse-engineered source of a commercial game under an MIT licence file, without
+    image), remove in phase 4 with a note; keep the debug start, it makes short test set-ups possible.
+14. **Legal.** The repository is reverse-engineered source of a commercial game under an MIT licence file, without
     original binaries. The refactored source remains a derivative of the original program; nothing in this plan
-    changes that, and the plan adds no third-party material to the repository. AIL stays third-party code that is
-    present only as transcribed assembler. This is a statement of fact for the owner's attention, not legal advice.
+    changes that. The test suite adds no game data under decision 10. AIL stays third-party code that is present
+    only as transcribed assembler. This is a statement of fact for the owner's attention, not legal advice.
 
-## 8. Pilot: LZSS unpacker + packed-blob loader + file access
+## 8. Pilot: LZSS unpacker + packed-blob loader + file access, test first
 
-The smallest vertical cut that exists in both programs, crosses three layers and exercises every oracle.
+The smallest vertical cut that exists in both programs, crosses three layers, and takes one function from "tested
+as found" to "rewritten and still green".
 
 Code: `a1db80.asm` `FUN_0001db80` / `a476f0.asm` `FUN_00047700` (LZSS: 4096-byte ring pre-filled with 0xFE, start
 0xFEE, flag bits LSB first, 1 = literal, match = 12-bit position + 4-bit length + 3); its byte source
 `FUN_00017360` / `FUN_0003f9e4` (1 KB buffered reader on the current file) and sink `FUN_0001738c` /
 `FUN_0003fa30`; the start function `FUN_0001746c` / `FUN_0003fb04`; the type 6 / 7 resource loader `m1e190.c` /
 `m47590.c` (u16 unpacked size + LZSS stream); the file wrappers `m161c0.c` / `m411e0.c` it reads through. About 12
-functions per program. Data to test with: `RES3` and `RES4` hold only such resources.
+functions per program. Game data to test with: `RES3` and `RES4` hold only such resources.
 
-Steps:
+| step | what | gate | expected turnaround |
+|---|---|---|---|
+| 1 | Framework: `tests/t.h`, `tests/t.c`; `make test` / `make goldens` from `testexe.py`; move `tests/proto/t_lzss.c` onto it; move its compressor to the host (a Python generator writes the vectors as a C table) so the DOS run only unpacks | a (`make` unchanged) | DOSBox-X run about 2 s instead of 14.6 s (estimate) |
+| 2 | Unit tests on the **unmodified** objects, both programs. (a) unpacker `A476F0.OBJ` / `A1DB80.OBJ` with fake source and sink: the 21 vectors of experiment 17 plus: every match length 3..18 at every ring alignment that wraps position 0xFFF, matches that read the 0xFE fill, a match overlapping its own output by 1..17, input ending inside a flag group / inside a match pair, sink raising "done" in the middle of a match, output sizes 0, 1, 4095, 4096, 4097; golden = output CRC, source calls, sink calls per case. (b) stream reader `FUN_0003f96c`.. of `M3F960.OBJ` with a fake `read` (class 3 -> testable with one fake): buffer refills at 1 KB boundaries, short reads, end of file. (c) strip merge `FUN_0001dc90` on synthetic one-row frames | goldens captured from the exact build; committed (synthetic) | 1.5 s per test executable; `make goldens` once |
+| 3 | Local-data unit test: unpack every type 6 / 7 entry of `RES3` and `RES4` through loader + stream + unpacker objects with the real file wrappers; golden = per entry: unpacked size, CRC, number of `read` calls | local golden, keyed by the SHA-1 of `RES3` / `RES4` | a few seconds (5.2 MB + 2.0 MB read under emulation; not measured) |
+| 4 | Integration test (needs the fakes of 0.9): the game's own start-up with the configuration block, `FUN_0003f29c` (resource get) for every entry of `RES3` / `RES4` through the cache, with a memory limit that forces eviction; golden = CRC per entry and the order of evictions | local golden; printed twice identical before acceptance | start-up + run: tens of seconds (not measured) |
+| 5 | Names and comments for the 12 + 12 functions, their locals, the stream state variables (symbol database + back-translation); `docs/formats/res-packed.md`; `covers:` lines in the tests | a; tests green | `make` 70 s |
+| 6 | Fragments and tree: `src/res/lzss.asm` (from the two assembler twins: check that their text is equal after naming, else keep two), `src/res/stream.c`, `src/res/packed.c`, `src/platform/dos/file.c`; exact configuration from fragment lists; modular configuration with these as separate objects | a (`make exact`); b (`lediff.py`: all functions equivalent, the moved ones "at another address"); tests green on both configurations | 70 s + tests |
+| 7 | C reference `src/res/lzss.c` with the interface of 4.4, compiled with the original compiler into the modular build in place of the assembler | c': the unit tests of step 2 (a) and 3 with unchanged goldens; b for every other function | 1.5 s per iteration while writing it |
+| 8 | The loader calls the unpacker through a function pointer pair instead of the fixed globals; loader and stream reader call `pf_file_read` / `pf_file_seek` | c' (steps 2 b, 3), d' (step 4); b for the wrappers (renamed only) | as above |
+| 9 | Host build: compile `lzss.c`, `stream.c`, `packed.c`, the tests and a small file backend with gcc or clang; run the committed and the local goldens natively | e, for this slice | under a second |
+| 10 | Write down what each step cost and what broke; adjust sections 5 and 6 | - | - |
 
-1. *Phase 0 subset.* Pin the alignment bytes (0.1). Seed the symbol database with these functions and their data;
-   add name translation to the build (0.3). **Oracle a**: `make` OK with the new names in the sources.
-2. *Names and comments* for the 12 + 12 functions, their locals, the stream state variables; write
-   `docs/formats/res-packed.md`. **Oracle a.**
-3. *Fragments and tree.* Mark the functions as fragments; create `src/res/lzss.asm` (from the two assembler twins:
-   check that their text is equal after naming, else keep two), `src/res/stream.c`, `src/res/packed.c`,
-   `src/platform/dos/file.c`; exact configuration from fragment lists. **Oracle a** (`make exact`). Modular
-   configuration with these as separate objects. **Oracle b** (`lediff.py`: all functions equivalent; expect the
-   moved ones "at another address").
-4. *Harness.* Build the oracle c harness far enough to call `FUN_00047700` with a scripted byte source and sink
-   (intercepted calls). Inputs: every type 6 / 7 entry of `RES3` / `RES4`, plus generated streams (random flags and
-   matches, truncated input, matches reaching back over the 0xFE fill, the sink's "done" flag raised mid-match).
-5. *C reference.* `src/res/lzss.c` with the interface of 4.4; compiled with the original compiler into the modular
-   build in place of the assembler. **Oracle c**: same output bytes, same number of source calls, same sink calls
-   and stop position as the assembler on all inputs. Then the loader calls it through a function pointer pair
-   instead of the fixed globals. **Oracle c** on the loader (file reads intercepted, compared as a trace).
-6. *Platform call.* The loader and the stream reader call `pf_file_read` / `pf_file_seek`. **Oracle b** for the
-   wrappers (renamed only), **c** for the two changed callers.
-7. *Whole program.* Reference build R with the virtual clock; record one session per program that loads packed
-   resources (CODE.2: enter a level and open a screen that uses `RES3`; CODE.1: the title sequence). Replay on R
-   and on the modular build with the C unpacker. **Oracle d**: equal logs.
-8. *Second compiler.* Compile `lzss.c`, `stream.c`, `packed.c` and a file backend on the host with gcc or clang and
-   unpack all of `RES3` / `RES4`; compare with the bytes the emulated original produced in step 4. **Oracle e**
-   (for this slice).
-9. Write down what each step cost and what broke; adjust sections 5 and 6.
+Exit: tag `pilot`; both programs load packed resources through `res/` and `platform/` code in the modular build;
+the exact build still gives both SHA-1 values; the suite has about 8 test executables, all green on exact, modular
+and (for the slice) the host; the coverage report shows the 24 functions "tested".
 
-Exit: tag `pilot`; both programs load packed resources through `res/` and `platform/` code in the modular build; the
-exact build still gives both SHA-1 values.
+What the pilot will tell: the real cost of writing fakes for a start-up (step 4); whether goldens survive the move
+from DOSBox-X to the host (step 9: integer widths, `char` signedness, struct packing in the test code itself);
+how many vectors it takes before a deliberate fault in the C unpacker is caught (step 7, break-it-once).
 
 ## 9. Not verified
 
-- **DOSBox-X determinism for oracle d** was not tested; no record / replay run was made. The pinning table of 5.6
-  comes from reading the code. If a source of non-determinism is missing, R's two replays will differ in phase 0.
-- **Running the game headless** (CD image mounted, no display) was not tried.
-- **Oracle c** is specified, not built. Unicorn is installed and runs 32-bit extender code in the analysis
-  project's compiler tracing; calling game functions on memory snapshots was not tried, nor was taking snapshots.
+- **Pre-refactor integration tests** (5.6) are a design. Not tried: running the game's start-up and a frame with
+  the timer / keyboard, file and mouse modules replaced and no interrupt hooked; reading the emulated VGA back
+  headless; whether "no sound device" in the configuration block really keeps all sound code quiet; whether two
+  runs print identical text. The sound entry point names used in 5.6 are from the read-through.
+- **Unit test mechanism**: verified on three functions groups in two modules of CODE.2 and one of CODE.1
+  (experiments 15-17). Not tried: a class 2 test with a state fixture; a test linking several large modules; data
+  stubs initialised from the image; many drivers in one DOSBox-X session (the "under a minute for a hundred tests"
+  figure is an estimate from one measurement of 1.3-1.5 s per session).
+- **Testability classes** (5.7) come from the textual call graph: calls through function pointers are missing
+  (state tables, hooks), so some class 1 / 2 functions may reach hardware after all; conversely a function is class
+  3 if *any* path reaches hardware, even one a test would never take. The assembler classification is weak. The
+  counts are an estimate of effort, not a guarantee per function.
+- **What tests do not cover**, by construction: behaviour nobody wrote a test for; the real interrupt handlers,
+  driver callback and AIL timer; real-time interleaving (a click arriving in the middle of a frame); sound as
+  heard. Appendix C.
+- **Running the game headless** (CD image mounted, no display) was not tried; the smoke run of 5.8 is a proposal.
 - **Experiment coverage**: each row of 5.2 is one trial. In particular CODE.1 keeping its SHA-1 under free-length
   names (experiment 2) and `m26810.c` surviving text changes (experiments 5, 6) are observations, not rules; short
   names for CODE.2, `m26810.c` from fragments and "another function first in the file" were not tried. Header
@@ -1221,3 +1452,46 @@ assign_start_equipment · `FUN_00015b64` kd_nearest.
 - **Platform state**: raw ticks `DAT_0005f58c` (also saved: A.1), key state `DAT_0005f570`..`DAT_0005f590`, mouse
   record `DAT_00059e31`, click queue `DAT_0005a63a`, configuration block pointer `DAT_0005f050`, VGA page address
   `DAT_0005fdbc`, DOS find record `B0007b6d0`.
+
+## Appendix C. Considered and not chosen
+
+The first version of this plan certified phases 3 and later with two mechanisms that the owner decided against in
+favour of unit and integration tests. They are recorded here with what they would have covered, so that the
+difference is known.
+
+**C.1 Differential execution of one function under an emulator.** Load the exact image and the candidate image in
+two emulator instances (Unicorn), put the same memory snapshot of a running game under both (data layout kept
+identical; snapshots taken from DOSBox-X), call the old and the new function with the same arguments, intercept
+port I/O, interrupts and outgoing calls, and compare return value, every written byte per symbol, and the trace of
+calls and port writes. Inputs: arguments recorded in play sessions, generated arguments for pure functions.
+
+**C.2 Record / replay of whole sessions.** A reference build with a virtual clock and recorded input (only the
+platform-facing functions replaced, the rest byte-equivalent to the original), replayed against each refactored
+build; per frame the CRC of page and palette, the audio commands, the files written, and periodically the CRC of
+the game state objects; equal logs = equivalent on that session.
+
+**Reason not chosen:** owner preference for a conventional test suite - tests are readable, live in the repository,
+name what they check, run in seconds per function, and remain the regression suite for later development, whereas
+the harness and the replay corpus are special-purpose infrastructure that would be discarded after the refactoring.
+
+**What they would have covered that tests do not:**
+- *Behaviour nobody wrote a test for.* Differential execution compares everything a function writes on real game
+  states without anyone deciding what to look at; replay exercises every function a play session reaches,
+  including paths the author of a test would not think of. A characterisation test covers the inputs its author
+  chose and compares the outputs its author printed.
+- *Realistic state.* Snapshots and sessions bring states that occur in play (a party mid-dungeon with effects
+  running); fixtures are constructed and tend to be simpler than reality.
+- *Sequencing across the whole program*: the order of generator use, of drawing and of state changes over
+  thousands of frames. Integration tests cover the sequences they script (tens of frames).
+
+**What the chosen approach covers better:** boundary cases that never occur in a recorded session; a precise
+statement of what each function is supposed to do, which survives the refactoring; fast turnaround while rewriting
+a function; independence from emulator determinism.
+
+**Mitigations kept in the plan:** gate b's allow-list (everything not deliberately changed is proven byte-equal,
+so tests only carry the changed functions) through phase 3; goldens taken from the original code rather than
+written by hand; local-data tests over *all* game files of a kind (every level, every resource, every item id),
+which approximate "realistic state" for the format and table code; whole-frame integration tests with a pinned
+generator for the sequencing steps (3.6, 3.7); the break-it-once check; the smoke run. If a class of faults slips
+through in the pilot or in phase 3, C.1 for single functions is the cheaper of the two to add later: it needs no
+session corpus, only the exact image and a memory dump.
