@@ -1,4 +1,4 @@
-# mres CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 8bfb6cf05510
+# mres CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c7bf658048df
 rec.0 e340=0 e34c=0 e360=0
 rec.1 e340=111 e34c=1 e360=4
 rec.2 e340=222 e34c=0 e360=11
@@ -96,5 +96,11 @@ flags.2 start=80 clear=0
 flags.2 set,clr=8000 clear=1
 flags.3 start=7f clear=1
 flags.3 set,clr=ff7f clear=1
+harderr.0 ret=0 stored=0
+harderr.1 ret=0 stored=1
+harderr.2 ret=0 stored=2
+harderr.3 ret=0 stored=c
+harderr.4 ret=0 stored=ffff
+harderr.5 ret=0 stored=12345
 stubs hit total=0
 PASSED

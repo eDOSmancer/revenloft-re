@@ -5,11 +5,13 @@
    (FUN_0003e608, fake FUN_00040700), decimal strings (FUN_0003e6f0 / e70c), sign (FUN_0003e728), hooks
    (FUN_0003e740 / e74c / e758), menu entry records (FUN_0003ea28, eb28, ec74, ec84, f184, f1b4, f1e4 over the record
    table DAT_0005f0b8 / count DAT_0005f0b4 / current entry DAT_0005f0c0) and the display flag bits (FUN_0003f83c /
-   f844 / f84c on DAT_0005f0b1).  The error exits (page stack over / underflow -> FUN_0003f580) are not driven. */
+   f844 / f84c on DAT_0005f0b1) and the critical-error handler FUN_0003f2e0 (stores the error code; its variable
+   is DAT_0005f6f8 in CODE.2, DAT_000323d0 in CODE.1: twins.csv has no pair for it).  The error exits (page stack over / underflow -> FUN_0003f580) are not driven. */
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: FUN_0003e340 FUN_0003e34c FUN_0003e360 FUN_0003e538 FUN_0003e564 FUN_0003e590 FUN_0003e5d4 FUN_0003e608 FUN_0003e6f0 FUN_0003e70c FUN_0003e728 FUN_0003e740 FUN_0003e74c FUN_0003e758 FUN_0003ea28 FUN_0003eb28 FUN_0003ec74 FUN_0003ec84 FUN_0003f184 FUN_0003f1b4 FUN_0003f1e4 FUN_0003f83c FUN_0003f844 FUN_0003f84c */
+/* covers: FUN_0003e340 FUN_0003e34c FUN_0003e360 FUN_0003e538 FUN_0003e564 FUN_0003e590 FUN_0003e5d4 FUN_0003e608 FUN_0003e6f0 FUN_0003e70c FUN_0003e728 FUN_0003e740 FUN_0003e74c FUN_0003e758 FUN_0003ea28 FUN_0003eb28 FUN_0003ec74 FUN_0003ec84 FUN_0003f184 FUN_0003f1b4 FUN_0003f1e4 FUN_0003f83c FUN_0003f844 FUN_0003f84c FUN_0003f2e0 */
+extern int __far FUN_0003f2e0(unsigned deverr, unsigned errcode, unsigned __far *devhdr);
 extern int FUN_0003e340(void), FUN_0003e34c(void), FUN_0003e360(void), FUN_0003e728(int), FUN_0003eb28(void), FUN_0003ec74(int), FUN_0003ec84(int), FUN_0003f84c(void);
 extern void FUN_0003e538(char *), FUN_0003e564(unsigned short *), FUN_0003e590(unsigned char), FUN_0003e5d4(void), FUN_0003e608(void);
 extern char *FUN_0003e6f0(int), *FUN_0003e70c(int);
@@ -22,7 +24,11 @@ extern void (*DAT_0005f0cc)(int, int); extern void (*DAT_0005f0c8)(void);
 /* the current page byte: CODE.1 reaches it as byte 0x11 of the video state object VID_000323d4, CODE.2 as its own symbol */
 extern unsigned char VID_000323d4[];
 #define CURPAGE VID_000323d4[0x11]
+extern unsigned DAT_000323d0;
+#define HARDERR DAT_000323d0
 #else
+extern unsigned DAT_0005f6f8;
+#define HARDERR DAT_0005f6f8
 extern unsigned char DAT_0005ef4d;
 #define CURPAGE DAT_0005ef4d
 #endif
@@ -102,6 +108,9 @@ int main(void)
         c = DAT_0005f0b1; t_line("flags.%d start=%02x clear=%d", i, DAT_0005f0b1, FUN_0003f84c());
         FUN_0003f83c(); c = c * 256 + DAT_0005f0b1; FUN_0003f844(); c = c * 256 + DAT_0005f0b1; t_line("flags.%d set,clr=%04lx clear=%d", i, c & 0xffff, FUN_0003f84c());
     }
+    /* critical-error handler: stores the code, returns 0 (ignore) */
+    for (i = 0; i < 6; i++) { static const unsigned codes[] = { 0, 1, 2, 12, 0xffff, 0x12345 }; HARDERR = 0xdead;
+        k = FUN_0003f2e0(0x8000 + i, codes[i], (unsigned __far *)0); t_line("harderr.%d ret=%d stored=%x", i, k, HARDERR); }
     t_line("stubs hit total=%d", t_stub_report());
     return t_done();
 }
