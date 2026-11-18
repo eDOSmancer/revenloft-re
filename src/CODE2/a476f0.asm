@@ -1,4 +1,9 @@
-; a476f0.asm - assembler module of CODE.2 (616 bytes of code)
+; a476f0.asm - CODE.2 assembler module: the LZSS unpacker and the sprite strip merger of the resource loader (616
+; bytes of code).
+; Entry points: lzss_unpack (called from lzss_unpack_start), res_sprite_merge_strips (called from res_sprite_load),
+; app_exit_hook (empty exit hook called by sys_exit and sys_fatal).
+; The 4 KB ring buffer s_lzss_ring (with a 12-byte pad in front) is also used as scratch table by
+; res_sprite_merge_strips.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
 ; of the object records, so the code is laid out in the record order of the original object.
@@ -20,10 +25,19 @@ assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 public app_exit_hook
 public lzss_unpack
 public res_sprite_merge_strips
-; ---- app_exit_hook
+; app_exit_hook - exit hook that does nothing (a bare ret followed by padding). Called before exit() by sys_exit and
+; sys_fatal; the original build probably once linked a cleanup routine here.
 app_exit_hook:
     ret
     db 15 dup(0)
+; lzss_unpack - streaming LZSS decoder for the packed resource files.
+; Classic Okumura LZSS: a 4096-byte ring buffer (s_lzss_ring) pre-filled with 0xFE, write position starting at
+; 0xFEE; a flag byte (kept in si, refilled with 0xFF in the high byte as an eight-items-left marker) is consumed LSB
+; first; flag bit 1 = literal byte, bit 0 = match coded as two bytes: b1 + the high nibble of b2 form a 12-bit ring
+; position, the low nibble of b2 + 3 is the match length (3..18).
+; Input bytes come from stream_get_byte(), every output byte goes to lzss_put_byte(c) and is also stored in the
+; ring. Decoding ends when g_lzss_done becomes 1 (checked before every input byte).
+; No args, no result; uses its own frame for the ring position and the match state. Caller: lzss_unpack_start.
 lzss_unpack:
     enter 6, 0
     pushad
@@ -108,7 +122,15 @@ L_0004780a:
     ret
     xchg ebx, ebx
     nop
-; ---- res_sprite_merge_strips
+; res_sprite_merge_strips - converts a sprite stored as separate one-row strips into one sprite, in place.
+; Arg (stack): pointer to the sprite resource. Header as used here: word +0 data size, +2 strip count n, +4 strip-
+; mode flag, byte +6 row width in units of 8 pixels, byte +7 flags (bit 7 adds one byte to the header). Does nothing
+; unless the word at +4 is 1.
+; It builds a permutation table of 4*n words in the ring buffer area (stride 8 bytes, wrapping by 2), then follows
+; the permutation by swapping rows pairwise (repne scasw finds the source slot) and copying each placed row back,
+; which reorders the plane-major strip rows. Finally the header is rewritten: word +4 = n, word +2 = 1 (one sprite),
+; size = n * width * 8.
+; Caller: res_sprite_load (when the strip flag is set).
 res_sprite_merge_strips:
     enter 0x24, 0
     pushad
