@@ -6,13 +6,13 @@ void pal_apply_brightness(unsigned char *pal) { int max; unsigned char *q; int k
 
 /* ---- from build/var/mod/parts/p1bf38.c */
 /* pal_fade_out: fade palette entries first..last of pal back from the colour (r, g, b) in seven steps (reverse of pal_fade_in) */
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), sys_quit_disable(void); extern unsigned char DAT_00032c48[];
-void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(DAT_00032c48, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { pal_blend_toward(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); pal_copy(DAT_00032c48, first, pal, first, last); } sys_quit_disable(); }
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char DAT_00032c48[];
+void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(DAT_00032c48, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { pal_blend_toward(DAT_00032c48, first, last, k, 3, c); gfx_set_palette(DAT_00032c48); pal_copy(DAT_00032c48, first, pal, first, last); } sys_quit_disable(); }
 
 /* ---- from build/var/mod/parts/p1bfe0.c */
 /* pal_fade_in */
-extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), sys_quit_enable(void); extern unsigned char DAT_00032c48[];
-void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(DAT_00032c48, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { pal_blend_toward(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); pal_copy(DAT_00032c48, first, pal, first, last); } sys_quit_enable(); }
+extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); extern unsigned char DAT_00032c48[];
+void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(DAT_00032c48, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { pal_blend_toward(DAT_00032c48, first, last, k, 3, c); gfx_set_palette(DAT_00032c48); pal_copy(DAT_00032c48, first, pal, first, last); } sys_quit_enable(); }
 
 /* ---- from build/var/mod/parts/p1c07c.c */
 /* pal_copy */
@@ -22,7 +22,7 @@ void pal_copy(unsigned char *dst, int i, unsigned char *src, int j, int n) { mem
 /* ---- from build/var/mod/parts/p1c0b8.c */
 /* palette module gap functions: fill a range with one colour, black out, rotate a range by one entry */
 void *memcpy(void *, const void *, unsigned);
-extern void FUN_00016618(unsigned char *), sys_quit_disable(void); extern unsigned char DAT_00032c48[];
+extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char DAT_00032c48[];
 void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int n)
 {
     unsigned char c[3]; int k;
@@ -39,7 +39,7 @@ void pal_blend_toward(unsigned char *p, int i, int n, int lvl, int shift, unsign
 void pal_blackout(void)
 {
     pal_fill(DAT_00032c48, 0, 0, 0, 0, 0x100);
-    FUN_00016618(DAT_00032c48);
+    gfx_set_palette(DAT_00032c48);
     sys_quit_disable();
 }
 

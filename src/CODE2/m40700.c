@@ -215,10 +215,10 @@ int pf_key_peek(void) { sys_poll_quit(); return DAT_0005f590[DAT_0005f572]; }
 /* irq_divide_handler @ 00040b54: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
 #include <dos.h>
 extern void (__interrupt __far *DAT_0005f576)(), (__interrupt __far *DAT_0005f582)(), (__interrupt __far *DAT_0005f57c)();
-extern void FUN_000390f4(int), mouse_reset(void);
+extern void gfx_set_mode(int), mouse_reset(void);
 void __interrupt __far irq_divide_handler(void)
 {
-    FUN_000390f4(0xff);
+    gfx_set_mode(0xff);
     mouse_reset();
     _dos_setvect(9, DAT_0005f576);
     _dos_setvect(8, DAT_0005f582);

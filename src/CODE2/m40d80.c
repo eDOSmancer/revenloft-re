@@ -128,11 +128,11 @@ unsigned pf_dpmi_free_bytes(void)
 
 /* ---- from build/var/mod/parts/p41014.c */
 /* mem_fatal_error @ 00041014 */
-extern void FUN_000390f4(int); extern void pf_dos_print(const char *); extern void mouse_reset(void); extern void irq_restore(void); extern void sys_exit(int);
+extern void gfx_set_mode(int); extern void pf_dos_print(const char *); extern void mouse_reset(void); extern void irq_restore(void); extern void sys_exit(int);
 
 void mem_fatal_error(void)
 {
-    FUN_000390f4(0xff);
+    gfx_set_mode(0xff);
     pf_dos_print("Terminal Error: Trouble in memory management.\n\r");
     mouse_reset();
     irq_restore();
@@ -166,11 +166,11 @@ void *mem_alloc(int n)
 
 /* ---- from build/var/mod/parts/p410b0.c */
 /* mem_free @ 000410b0: checked free: the block header (10 bytes before p) carries a magic word */
-extern void FUN_0003f5f4(char *, char *), sys_fatal(char *);
+extern void ui_msgbox(char *, char *), sys_fatal(char *);
 void mem_free(void *p)
 {
     char *q = (char *)p - 10;
-    if (q == 0) { FUN_0003f5f4("Memory Warning: Attempt to free NULL pointer", q); return; }
+    if (q == 0) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", q); return; }
     if (*(int *)(q + 6) == 0xabcdef98) { sys_fatal("Attempt to free dealloc ptr."); return; }
     if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; }
     *(int *)(q + 6) = 0xabcdef98;

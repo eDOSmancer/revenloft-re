@@ -33,7 +33,7 @@ char *pf_selector_base(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax 
 struct CB { char b[0x18]; };
 extern struct CB DAT_0003240c[]; extern int DAT_0003246c;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int FUN_00016a04(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(char *);
+extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(char *);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
 /* pf_dosmem_alloc_hdr @ 00016ff4: allocate size bytes of DOS memory; returns its linear address (selector stored in the first word) or 0 */
 char *pf_dosmem_alloc_hdr(int size) { unsigned sel; char *p; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (unsigned short *)&sel)) return 0; p = pf_selector_base(sel); *(short *)p = sel; *(int *)(p + 2) = 0; return p; }
@@ -73,8 +73,8 @@ int pf_dpmi_free_bytes(void) { struct SREGS s; union REGS r; int info[12]; r.x.e
 
 /* ---- from build/var/mod/parts/p17184.c */
 /* mem_fatal_error */
-extern void FUN_000164dc(int), mouse_reset(void), irq_restore(void), sys_exit(int);
-void mem_fatal_error(void) { FUN_000164dc(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
+extern void gfx_set_mode(int), mouse_reset(void), irq_restore(void), sys_exit(int);
+void mem_fatal_error(void) { gfx_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
 
 /* ---- from build/var/mod/parts/p171bc.c */
 extern unsigned char DAT_0003291b, DAT_0003291c; extern char B0003892f_eu[]; 
@@ -89,6 +89,6 @@ void *mem_alloc(int n) { unsigned char t = 0; char *p = 0; for (; !p; ) { p = ma
 
 /* ---- from build/var/mod/parts/p17240.c */
 /* mem_free */
-extern void FUN_00019874(char *, int), sys_fatal(char *), FUN_0001db4b(void *);
-void mem_free(int p) { char *q = (char *)p - 10; if (!q) { FUN_00019874("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(q + 6) == 0xabcdef98) sys_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; } *(int *)(q + 6) = 0xabcdef98; free(q); } }
+extern void ui_msgbox(char *, int), sys_fatal(char *), FUN_0001db4b(void *);
+void mem_free(int p) { char *q = (char *)p - 10; if (!q) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(q + 6) == 0xabcdef98) sys_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; } *(int *)(q + 6) = 0xabcdef98; free(q); } }
 

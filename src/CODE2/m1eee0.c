@@ -202,15 +202,15 @@ int FUN_0001f2d4(int i, int v)
 /* ---- from build/var/mod/parts/p1f308.c */
 /* FUN_0001f308 @ 0001f308 */
 #include "world.h"
-extern void FUN_000398f0(int, int, int, int, int, void *); extern void FUN_0003975c(int, int, int, int, int);
+extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
 extern short DAT_00056dae[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie (recipe 244); the element is none, same compare */ extern unsigned char DAT_0005d470[];
 void FUN_0001f308(int a, int b, int c, int i)
 {
     if (DAT_00056dae[0]) { /* STANDIN: element 0 of the array view */
         unsigned char *m = ((unsigned char *)B000755d8_aw) + i * 0x41;
-        if (m[0x37] || *(short *)(m + 0x32)) { FUN_000398f0(0, a, b, c, 1, DAT_0005d470); return; }
+        if (m[0x37] || *(short *)(m + 0x32)) { gfx_draw_res_remap(0, a, b, c, 1, DAT_0005d470); return; }
     }
-    FUN_0003975c(0, a, b, c, 1);
+    gfx_draw_res(0, a, b, c, 1);
 }
 
 /* ---- from build/var/mod/parts/p1f368.c */
@@ -307,14 +307,14 @@ extern void FUN_0001f238(int i, int bit, int val); /* module prototype */
 extern int FUN_0001f40c(short a, short b); /* module prototype */
 /* FUN_0001f540 @ 0001f540: remove item from the hand or from any party member's pack (also inside containers) */
 #include "chars.h"
-extern void FUN_0002a344(short, unsigned char); 
+extern void cursor_set_held_item(short, unsigned char); 
 extern short DAT_00058600; 
 #define SLOT(off, j) (*(short *)((char *)&B00071920_bM + (off) + (j) * 2))
 void FUN_0001f540(int item)
 {
     int k, j, off;
     if (DAT_00058600 != -1) {
-        if (DAT_00058600 == item) { FUN_0002a344(-1, 0); return; }
+        if (DAT_00058600 == item) { cursor_set_held_item(-1, 0); return; }
         if (FUN_0001f40c(DAT_00058600, item)) return;
     }
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
@@ -362,11 +362,11 @@ int FUN_0001f5f8(int t)
 /* ---- from build/var/mod/parts/p1f66c.c */
 /* FUN_0001f66c @ 0001f66c: draw the decorated title bar with centred text s */
 int rand(void);
-extern int FUN_00040288(char *, int); extern void FUN_0003975c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int);
+extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
 void FUN_0001f66c(char *s)
 {
     int w, x, x4, lim, lim2;
-    w = FUN_00040288(s, 1) + 16;
+    w = text_width(s, 1) + 16;
     w = w / 2 + 3;
     w &= 0xfffc;
     w = 0xa0 - w;
@@ -375,13 +375,13 @@ void FUN_0001f66c(char *s)
     lim = 0x138 - w;
     lim2 = 0x140 - w;
     for (x = w, x4 = w + 4; x < lim2; x += 8, x4 += 8) {
-        if (x == w) FUN_0003975c(0, 0x62, x, 3, 2);
+        if (x == w) gfx_draw_res(0, 0x62, x, 3, 2);
         else if (x < lim) {
-            if (x4 % 0x50 == 0) FUN_0003975c(1, 0x62, x, 3, 2);
-            else FUN_0003975c(((unsigned)(rand() * 3) >> 15) + 2, 0x62, x, 3, 2);
-        } else FUN_0003975c(5, 0x62, x, 3, 2);
+            if (x4 % 0x50 == 0) gfx_draw_res(1, 0x62, x, 3, 2);
+            else gfx_draw_res(((unsigned)(rand() * 3) >> 15) + 2, 0x62, x, 3, 2);
+        } else gfx_draw_res(5, 0x62, x, 3, 2);
     }
-    FUN_00040508(0x65, 0, 0x140, s, 1);
+    text_draw_centred(0x65, 0, 0x140, s, 1);
 }
 
 /* ---- from build/var/mod/parts/p1f790.c */
@@ -394,12 +394,12 @@ extern void FUN_0001f66c(char *s); /* module prototype */
 #define DAT_00057330 ((struct G *)&DAT_00057330)
 struct IT { char name[0x2f]; unsigned char cls, wt; signed char sub; unsigned char p0, p1; signed char acb; unsigned short fl; unsigned char ac, d[6], y[3]; };
   extern char DAT_0005759c[], *DAT_00056d98; extern unsigned char DAT_00056dac, DAT_000567ec[]; extern void *DAT_00057f68; /* void * as in the module's other files (was int) */
-extern void FUN_0003932c(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
  extern unsigned pf_ticks(void);
 void FUN_0001f790(int item, int ident)
 {
     int hi; int lo; unsigned short w; char t[4]; unsigned char *p; /* STANDIN: hi declared before lo - the declaration order flips the item-pointer load / sum tie (t86 / t87) under -oa */
-    FUN_0003932c((int)DAT_00057f68, 0x62, 0, 0x10, 0x140);
+    gfx_put_block((int)DAT_00057f68, 0x62, 0, 0x10, 0x140);
     if (DAT_00056dac) {
         FUN_0001f66c(DAT_0005759c);
         return;
@@ -521,29 +521,29 @@ int FUN_0001fe44(int i)
 /* ---- from build/var/mod/parts/p1fed0.c */
 extern int FUN_0001efa0(int i); /* module prototype */
 extern int FUN_0001fe44(int i); /* module prototype */
-#define FUN_00040508 ((void (*)(int, int, int, void *, int))FUN_00040508)
+#define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred)
 /* FUN_0001fed0 @ 0001fed0 */
- extern void FUN_0003975c(int, int, int, int, int);  extern void *str_int_to_dec(int); 
+ extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
 extern int DAT_00057f6c; /* int as in the module's other files (was char *): one declaration for the module */
 void FUN_0001fed0(int a)
 {
-    FUN_0003975c(FUN_0001fe44(a), 0x10, DAT_00057f6c + 0x44, 0x11, 2);
-    FUN_0003975c(0, 0x10, DAT_00057f6c + 0x38, 0x10, 2);
-    FUN_00040508(0x16, DAT_00057f6c + 0x38, 0xe, str_int_to_dec(FUN_0001efa0(a)), 0);
+    gfx_draw_res(FUN_0001fe44(a), 0x10, DAT_00057f6c + 0x44, 0x11, 2);
+    gfx_draw_res(0, 0x10, DAT_00057f6c + 0x38, 0x10, 2);
+    text_draw_centred(0x16, DAT_00057f6c + 0x38, 0xe, str_int_to_dec(FUN_0001efa0(a)), 0);
 }
 
-#undef FUN_00040508
+#undef text_draw_centred
 /* ---- from build/var/mod/parts/p1ff3c.c */
 extern void FUN_0001fed0(int a); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
-#define FUN_000398f0 ((void (*)(int, int, int, int, int, unsigned char *))FUN_000398f0)
+#define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap)
 /* Round 53 (module 0x1eee0 plain, 6 compiles + trace): the difference is the r * 0x100 temp t24 taking r's dying ECX (original EDX): t24 and r tie at savings 4; tw.py t24<t8 accepts only an insert of a 0/1-savings node at pre-sort 4/9/21/26 or one of 0/1/4 at 31 (cross-block). y before hp (19), r * 0x100 + base (5), hp in one statement (15), mx before hp (5), hp/mx/bar/y declared in the if block (5). Most likely untested cause: one more cross-block value of one use (a 0-savings node: under -oa a memory node, which is why the function matches without -ol / with other node sets). */
 /* Round 18 (module 0x1eee0, 5 lines): r * 0x100 is formed in a copy in the original (allocation order of r and its product); r declared last, r or r and pic in an inner block, the call nested in the argument list: no change. Round 27: in module 0x1eee0 it MATCHES under -oa (real 10.0a); under plain -ox (module best set, 36/56 vs 32/56) 181 lines (shift; 1 region). Instrument gate IDENTICAL (plain, truncated module): r = t9 (ECX), r*0x100 = t25 ties with r at savings 4 and follows r into ECX by the move bonus; whatif t25 before r: move r's node or insert a zero-savings node at 4/9/21/26/31 (what the -oa global nodes do); all 720 declaration orders of the six locals: one code. So the function decides for -oa unless a source gives plain -ox one cross-block node more; most likely untested cause: a kept value crossing the pic branch (none found that keeps the code). 0 real, 721 instrument. */
 /* FUN_0001ff3c @ 0001ff3c: draw party member i's portrait box: frame, name, portrait, health bar and status icons */
 /* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only under -oa. Without it the palette offset r * 0x100 is
    formed in r's own register (shl ecx,8) instead of a copy (mov edx,ecx; shl edx,8), and the record offset then
    takes other registers (181 lines). Q2: in the original r stays live (ecx) past that use. Not attempted further. */
-extern void FUN_0003e510(int, int, int, int), FUN_00040508(int, int, int, char *, int), pf_video_fill_rect(int, int, int, int, int), FUN_0003975c(int, int, int, int, int);
+extern void gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), pf_video_fill_rect(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
 extern int FUN_0002f3fc(int);
 extern int DAT_00057f6c, B000758e4_h7;  extern unsigned char DAT_0005cf70[];
 #define CB(i, o) (*(unsigned char *)(M000718e0_iO + (i) * 0x248 + (o)))
@@ -553,12 +553,12 @@ extern int DAT_00057f6c, B000758e4_h7;  extern unsigned char DAT_0005cf70[];
 void FUN_0001ff3c(int i)
 {
     int r, pic, hp, mx, bar, y;
-    FUN_0003e510(0, DAT_00057f6c, 0, 2);
-    FUN_00040508(2, DAT_00057f6c, 0x50, M000718e0_iO + i * 0x248, 1);
+    gfx_draw_resource_picture(0, DAT_00057f6c, 0, 2);
+    text_draw_centred(2, DAT_00057f6c, 0x50, M000718e0_iO + i * 0x248, 1);
     r = FUN_0002f3fc(i);
     pic = CB(i, 0x13) * 0x17 + B000758e4_h7 + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
     if (CU(i, 0x10) & 0x100) pic += 0x2e;
-    FUN_000398f0(0, 0x10, DAT_00057f6c + 3, pic, 1, DAT_0005cf70 + r * 0x100);
+    gfx_draw_res_remap(0, 0x10, DAT_00057f6c + 3, pic, 1, DAT_0005cf70 + r * 0x100);
     if (!(CU(i, 0x10) & 0x4000)) {
         hp = CS(i, 0x1c);
         hp += CI(i, 0x1ea);
@@ -571,12 +571,12 @@ void FUN_0001ff3c(int i)
         else pf_video_fill_rect(0x50 - bar + 0x10, y, bar, 4, 0x57);
     }
     FUN_0001fed0(i);
-    if (CI(i, 0x132)) FUN_0003975c(0, 0x2a, DAT_00057f6c + 0x44, 0x13, 2);
-    if (CU(i, 0x10) & 0x1f00) FUN_0003975c(0, 0x2a, DAT_00057f6c + 0x38, 0x12, 2);
+    if (CI(i, 0x132)) gfx_draw_res(0, 0x2a, DAT_00057f6c + 0x44, 0x13, 2);
+    if (CU(i, 0x10) & 0x1f00) gfx_draw_res(0, 0x2a, DAT_00057f6c + 0x38, 0x12, 2);
 }
 
 #undef M000718e0_iO
-#undef FUN_000398f0
+#undef gfx_draw_res_remap
 #undef CB
 #undef CS
 #undef CU
@@ -584,22 +584,22 @@ void FUN_0001ff3c(int i)
 /* ---- from build/var/mod/parts/p200c8.c */
 
 
-extern void FUN_0002a5b0(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
 void FUN_000200c8(unsigned spr, unsigned c)
 {
     if (spr >= 0xa7 && spr <= 0xc9) DAT_0005bf44 = 0x3a;
-    FUN_0002a5b0(DAT_0005c050, spr, c);
+    gfx_page_show_with_item(DAT_0005c050, spr, c);
     DAT_0005c050 ^= 1;
 }
 
 /* ---- from build/var/mod/parts/p20108.c */
 /* (FUN_00020108: defined in this module) */
 /* round 61 blind rewrite. The copy of FUN_00020108 ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
-extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 void FUN_00020108(unsigned spr, unsigned c, int x, int y, int w, int h)
 {
     if (spr >= 0xa7 && spr <= 0xc9) DAT_0005bf44 = 0x3a;
-    FUN_0002a724(DAT_0005c050, spr, c, x, y, w, h);
+    gfx_page_copy_region_with_item(DAT_0005c050, spr, c, x, y, w, h);
     DAT_0005c050 ^= 1;
 }
 
@@ -612,9 +612,9 @@ extern int FUN_0001efa0(int i); /* module prototype */
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
 extern char DAT_0005759c[]; extern int DAT_00057f6c; extern unsigned char DAT_00056dac; extern unsigned short DAT_00057d9c[][20];
 
-extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int), FUN_00040508(int, int, int, char *, int), FUN_0004060c(int, int, char *, int);
-extern void FUN_0003e404(char *, int), FUN_000405a8(int, int, char *, int), FUN_0004059c(char *), FUN_000403c8(char *, int);
-extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), FUN_00040288(char *, int);
+extern void gfx_draw_res(int, int, int, int, int), res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
+extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
+extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
 #define CB(w, o) (*(unsigned char *)(M000718e0_iO + (w) * 0x248 + (o)))
 struct PCREC { char b[0x248]; };
 #define CBS(w, o) (*(unsigned char *)(M000718e0_iO + (w) * sizeof(struct PCREC) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its who * 0x248 with the HP section (round 42) */
@@ -624,12 +624,12 @@ struct PCREC { char b[0x248]; };
 void FUN_00020158(int who)
 {
     unsigned o; int n; int y; int k; unsigned t; int x; unsigned q; int pct; /* STANDIN: declaration order (searched) decides the 404-savings tie order: q before o in the first ability loop, the +4 before the +1 induction in the class loop */
-    FUN_0003975c(0, 0x45, DAT_00057f6c + 0x38, 0x24, 2);
+    gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 0x24, 2);
     DAT_00056dac = 0;
     res_string_get(DAT_0005759c, 0x3a);
-    FUN_00040508(0x126, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0x126, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, 0x3b);
-    FUN_00040508(0x15b, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0x15b, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, CC(who, 0x15) + 0x15);
     if (CC(who, 0x16) >= 0) {
         strcat(DAT_0005759c, "/");
@@ -639,7 +639,7 @@ void FUN_00020158(int who)
         strcat(DAT_0005759c, "/");
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), CC(who, 0x17) + 0x15);
     }
-    FUN_00040508(0x7b, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0x7b, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, 0x3c);
     strcat(DAT_0005759c, "  ");
     strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x20)));
@@ -651,66 +651,66 @@ void FUN_00020158(int who)
         strcat(DAT_0005759c, "/");
         strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x24)));
     }
-    FUN_00040508(0x88, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0x88, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, CB(who, 0x1a) + 0x1d);
-    FUN_00040508(0x95, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0x95, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, CB(who, 0x14) + 0xf);
     strcat(DAT_0005759c, " ");
     res_string_get(DAT_0005759c + strlen(DAT_0005759c), CB(who, 0x13) + 0x1b);
-    FUN_00040508(0xa2, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0xa2, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     for (k = 0x2f, y = 0xb8; k != 0x35; k++, y += 0xc) {
         res_string_get(DAT_0005759c, k);
-        FUN_0004060c(y, DAT_00057f6c + 0xc, DAT_0005759c, 1);
+        text_draw_at(y, DAT_00057f6c + 0xc, DAT_0005759c, 1);
     }
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
     DAT_0005759c[0x1b] = 0x45;
-    FUN_0003e404(DAT_0005759c, *res_get(1, 0));
+    gfx_remap_picture(DAT_0005759c, *res_get(1, 0));
     t = who * sizeof(struct PCREC); q = t; o = t; /* STANDIN: o and q both copies of t (q first) give record offset and stepped offset equal savings 404, so q is allocated first (esi) and t coalesces with o (edi) as in the original */
     for (k = 0, y = 0xb8; k < 6; k++, y += 0xc) {
         if (k == 0 && M000718e0_iO[o + 0x33] == 0x12 && M000718e0_iO[o + 0x3f]) sprintf(DAT_0005759c, "%02d/%02d", M000718e0_iO[q + 0x33], M000718e0_iO[o + 0x3f] % 100);
         else sprintf(DAT_0005759c, "%02d", M000718e0_iO[q + 0x33]);
         q += 2; /* STANDIN: explicit stepped record offset q instead of [who].ab[k] (the strength-reduced induction) */
-        FUN_000405a8(y, DAT_00057f6c + 0x2c, DAT_0005759c, 1);
+        text_draw_right(y, DAT_00057f6c + 0x2c, DAT_0005759c, 1);
     }
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
     DAT_0005759c[0x45] = 0x1b;
-    FUN_0003e404(DAT_0005759c, *res_get(1, 0));
+    gfx_remap_picture(DAT_0005759c, *res_get(1, 0));
     for (k = 0, y = 0xb8; k < 6; k++, y += 0xc) {
         if (k == 0 && CBS(who, 0x3e)) sprintf(DAT_0005759c, "%02d/%02d", CBS(who, 0x32 + k * 2), CBS(who, 0x3e) % 100);
         else sprintf(DAT_0005759c, "%02d", CBS(who, 0x32 + k * 2));
-        FUN_000405a8(y, DAT_00057f6c + 0x43, DAT_0005759c, 1);
+        text_draw_right(y, DAT_00057f6c + 0x43, DAT_0005759c, 1);
     }
     res_string_get(DAT_0005759c, 0x36);
     strcat(DAT_0005759c, " ");
     strcat(DAT_0005759c, str_int_to_dec(FUN_0001efa0(who)));
-    FUN_00040508(0x104, DAT_00057f6c, 0x50, DAT_0005759c, 1);
+    text_draw_centred(0x104, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, 0x39);
     strcat(DAT_0005759c, " ");
     strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x1c)));
     strcat(DAT_0005759c, "/");
     strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x1e)));
-    x = DAT_00057f6c + 0x28 - FUN_00040288(DAT_0005759c, 1) / 2;
+    x = DAT_00057f6c + 0x28 - text_width(DAT_0005759c, 1) / 2;
     res_string_get(DAT_0005759c, 0x39);
     strcat(DAT_0005759c, " ");
-    FUN_0004060c(0x112, x, DAT_0005759c, 1);
+    text_draw_at(0x112, x, DAT_0005759c, 1);
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
     pct = CW(who, 0x1c) + CI(who, 0x1ea) + CI(who, 0x113); pct = (pct * 80 + (CW(who, 0x1e) >> 1)) / CW(who, 0x1e);
     if (pct > 0x50) DAT_0005759c[0x1b] = 0x1b;
     else DAT_0005759c[0x1b] = 0x43;
-    FUN_0004059c(DAT_0005759c);
-    FUN_000403c8(str_int_to_dec(CW(who, 0x1c)), 1);
-    FUN_0004059c(0);
-    FUN_000403c8("/", 1);
-    FUN_000403c8(str_int_to_dec(CW(who, 0x1e)), 1);
+    text_set_colour(DAT_0005759c);
+    text_draw_string(str_int_to_dec(CW(who, 0x1c)), 1);
+    text_set_colour(0);
+    text_draw_string("/", 1);
+    text_draw_string(str_int_to_dec(CW(who, 0x1e)), 1);
     n = 0;
     for (k = 0; k < 3; k++) if (CC(who, 0x15 + k) >= 0) n++;
     y = 0x145 - n * 0xb / 2;
     for (k = 0; k < n; k++, y += 0xb) {
         res_string_get(DAT_0005759c, CC(who, 0x15 + k) + 0x15);
-        FUN_000405a8(y, DAT_00057f6c + 0x22, DAT_0005759c, 1);
-        FUN_000405a8(y + 0x35, DAT_00057f6c + 0x22, DAT_0005759c, 1);
-        FUN_000405a8(y, DAT_00057f6c + 0x43, str_long_to_dec(CI(who, 0x26 + k * 4)), 1);
-        FUN_000405a8(y + 0x35, DAT_00057f6c + 0x43, str_long_to_dec(DAT_00057d9c[CC(who, 0x15 + k)][CW(who, 0x20 + k * 2)] * 1000 - CI(who, 0x26 + k * 4)), 1);
+        text_draw_right(y, DAT_00057f6c + 0x22, DAT_0005759c, 1);
+        text_draw_right(y + 0x35, DAT_00057f6c + 0x22, DAT_0005759c, 1);
+        text_draw_right(y, DAT_00057f6c + 0x43, str_long_to_dec(CI(who, 0x26 + k * 4)), 1);
+        text_draw_right(y + 0x35, DAT_00057f6c + 0x43, str_long_to_dec(DAT_00057d9c[CC(who, 0x15 + k)][CW(who, 0x20 + k * 2)] * 1000 - CI(who, 0x26 + k * 4)), 1);
     }
 }
 
@@ -729,7 +729,7 @@ extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
 
 extern struct OPENC DAT_00056fa0[];
 extern int DAT_00057f6c;
-extern void FUN_0003e510(int, int, int, int), pf_video_fill_rect(int, int, int, int, int);
+extern void gfx_draw_resource_picture(int, int, int, int), pf_video_fill_rect(int, int, int, int, int);
 void FUN_00020a70(int c, int st)
 {
     int kind, type, k;
@@ -741,11 +741,11 @@ void FUN_00020a70(int c, int st)
     switch (st) {
     case 1:
     case 2:
-        FUN_0003e510(0xc4, DAT_00057f6c, kind * 2 + 0x14 + st - 1, 2);
+        gfx_draw_resource_picture(0xc4, DAT_00057f6c, kind * 2 + 0x14 + st - 1, 2);
         break;
     case 3:
         kind += 9;
-        FUN_0003e510(0xce, DAT_00057f6c, kind, 2);
+        gfx_draw_resource_picture(0xce, DAT_00057f6c, kind, 2);
         p = DAT_00057330[type].slots;
         for (k = 0; k < DAT_00057330[type].n; k++) {
             pf_video_fill_rect(k / DAT_00057330[type].cols * 0x22 + 0xdb, c * 80 + DAT_00057330[type].y0 + k % DAT_00057330[type].cols * 0x12, 0x20, 0x10, 0);
@@ -774,7 +774,7 @@ extern void FUN_00020a70(int c, int st); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 
-extern void FUN_0003e510(int, int, int, int), FUN_0003a258(int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
+extern void gfx_draw_resource_picture(int, int, int, int), gfx_mirror_sprite(int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 
 extern int DAT_00057f6c, B000758d8_j3[];
 extern void *DAT_00057f68;
@@ -793,7 +793,7 @@ void FUN_00020bbc(int m)
     int side, it, spr, x;
     unsigned char *g;
     side = FUN_0001f368(m) ^ 1;
-    { int a, b; a = side * 2; a += 5; b = RB(0x13); b += a; FUN_0003e510(0x72, DAT_00057f6c, b, 2); } /* STANDIN: first-block sum built in named locals */
+    { int a, b; a = side * 2; a += 5; b = RB(0x13); b += a; gfx_draw_resource_picture(0x72, DAT_00057f6c, b, 2); } /* STANDIN: first-block sum built in named locals */
     if (RS(0x66) >= 0) FUN_0001f308(side * 0x15 + 0x72, DAT_00057f6c, SPR(6) + B000758d8_j3[0], 6);
     if (RS(0x60) >= 0) {
         it = RS(0x60);
@@ -814,9 +814,9 @@ void FUN_00020bbc(int m)
         g = res_get(spr, 1);
         x3 = side * 0x12 + 0x72;
         FUN_0001f308(x3, DAT_00057f6c, spr, i2);
-        FUN_0003a258(0, g);
+        gfx_mirror_sprite(0, g);
         FUN_0001f308(x3, 0x50 - g[6] * 8 + DAT_00057f6c, spr, i2);
-        FUN_0003a258(0, g);
+        gfx_mirror_sprite(0, g);
     }
     if (RS(0x58) >= 0) {
         pf_video_fill_rect(0xf8, DAT_00057f6c + 3, 0x20, 0x10, 0);
@@ -851,9 +851,9 @@ void FUN_00020bbc(int m)
                 s6 = SPR(it) + B000758d8_j3[0]; spr = s6; /* STANDIN: sprite through a block-local */
             }
             g = res_get(spr, 1);
-            FUN_0003a258(0, g);
+            gfx_mirror_sprite(0, g);
             { int x5; x5 = side * 0x12 + 0x72; FUN_0001f308(x5, 0x4f - g[6] * 8 + DAT_00057f6c, spr, it); } /* STANDIN: named x */
-            FUN_0003a258(0, g);
+            gfx_mirror_sprite(0, g);
         }
     }
 }
@@ -873,11 +873,11 @@ extern void FUN_00020bbc(int m); /* module prototype */
 #define DAT_00056fa2 ((unsigned char *)VIEW_DAT_00056fa2)
 /* (FUN_00020108: defined in this module) */
 /* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own FUN_00020108, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of FUN_00020108 ahead of the function is the module's own definition (src/CODE2/f20108.c): it goes away when module 0x1eee0 becomes one module file. */
-extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 /* Round 37 (real 10.0a, module m1eee0 plain): the static show is FUN_00020108 expanded; in the merged module `FUN_00020108(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);` (the following ^= 1 is the callee's) leaves every matched function unchanged and moves FUN_00020bbc from 1076 to 1004/1005 bytes (show's copy sat in its extent); this function stays 336/264 (structural). */
 /* FUN_00020fac @ 00020fac: start portrait animation of slot k (face a, b, c): preload frames, then play four frames */
-extern void *res_get(int, int); extern void FUN_000391b0(unsigned char), FUN_0002a724(int, short, unsigned char, int, int, int, int);
+extern void *res_get(int, int); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char DAT_00058602; extern short DAT_00058600; extern int DAT_0005c050, DAT_0005bf44;
 void FUN_00020fac(int k, int a, int b, int c)
 {
@@ -887,7 +887,7 @@ void FUN_00020fac(int k, int a, int b, int c)
     DAT_00056fa3[k * 4] = c;
     for (r = 0; r < 4; r++) res_get(a * 2 + 0x14 + r, 2);
     for (i = 0; i <= 3; i++) {
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         DAT_00056fa2[k * 4] = i;
         FUN_00020bbc(k);
         FUN_00020108(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);
@@ -901,10 +901,10 @@ void FUN_00020fac(int k, int a, int b, int c)
 extern void FUN_00020bbc(int m); /* module prototype */
 /* (FUN_00020108: defined in this module) */
 /* Round 71 lane FC: MATCH under the module set -3s -ox -oe -oa -ot -w0 (standalone and in the scratch merge). The call goes to the module's own FUN_00020108, expanded in line (the copy below is the module's definition, src/CODE2/f20108.c; it goes away when module 0x1eee0 becomes one module file). The code was right since round 69; left was the savings-122 tie of the expansion's parameter temps (x must be allocated before w, w before y: EDX / ECX / EDI) and, once that is right, the frame order of the three temps without a register (c, spr, h). Both follow from the order in which the FIRST RoughSortTemps leaves the six parameter temps (all rough savings 40): pass 1 takes its cross-block nodes in the reverse of that order, the slot sort takes its input from it. Three dead helper locals (a, b, c below) are entries of that first sort only: their stores survive InsDead (the helper is read by a later store), are counted by RoughSortTemps, and are deleted by AxeDeadCode before pass 1, so they add no node, no slot and no code. Found with a model of both sorts and of the slot sort (build/var/r71fc/m3.py, slot.py; each reproduces the real lists), then compiled once. In that model nothing smaller works: 0-2 such entries with 0-6 -oa memory nodes, memory-node counts 0-29 alone, dead stores to k / base / idx / i alone, entry-block spellings and declaration orders give no order with both the registers and the slots right (14 memory nodes give the registers but the slots c / h / spr rotated - compiled, p14a.c). */
-extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 /* FUN_000210b4 @ 000210b4: turn the portrait of party member i through its four frames */
-extern void FUN_000391b0(unsigned char), FUN_0002a724(int, short, unsigned char, int, int, int, int);
+extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern int DAT_0005c050, DAT_0005bf44; extern short DAT_00058600; extern unsigned char DAT_00058602;
 #include "records.h"
 #define DAT_00056fa0 ((unsigned char *)DAT_00056fa0)
@@ -917,7 +917,7 @@ void FUN_000210b4(int i)
     int k = 3, base = i * 80, idx = i * 4;
     int b, c; /* STANDIN: dead helpers declared after idx - two first-rough-sort entries (savings 41 each) between idx and i */
     do {
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         DAT_00056fa2[idx] = k;
         FUN_00020bbc(i);
         a = k; b = k; c = k; /* STANDIN: dead stores, one loop reference each (rough +20); deleted by AxeDeadCode */
@@ -947,18 +947,18 @@ extern void FUN_00020bbc(int m); /* module prototype */
    workaround (recipe 2) and the cause of the reread is open. */
 #include "world.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
-extern void FUN_0003975c(int, int, int, int, int), FUN_0003e510(int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int DAT_00057f6c; 
 void FUN_0002118c(int i)
 {
     short *p; int k, m;
-    FUN_0003975c(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
-    FUN_0003e510(0x128, DAT_00057f6c, 4, 2);
+    gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
+    gfx_draw_resource_picture(0x128, DAT_00057f6c, 4, 2);
     p = (short *)(M000718e0_iO + i * 0x248 + 0x40); /* STANDIN: p set ahead of the for, not in its init - with -ot the skip jump to the increment is then sized short as in the original */
     for (k = 0; k < 0xc; k++, p++) {
         if (*p != -1) {
             m = *p * 0x41;
-            if (*(volatile short *)p == 0xa6) FUN_0003975c(0, 0x127, DAT_00057f6c, *(short *)(((char *)B000755d8_aw) + m + 0x2d), 1);
+            if (*(volatile short *)p == 0xa6) gfx_draw_res(0, 0x127, DAT_00057f6c, *(short *)(((char *)B000755d8_aw) + m + 0x2d), 1);
             else FUN_0001f308(k / 4 * 0x22 + 0x129, DAT_00057f6c + 5 + k % 4 * 0x12, *(short *)(((char *)B000755d8_aw) + m + 0x2d), *p);
         }
     }
@@ -972,17 +972,17 @@ extern void FUN_00020158(int who); /* module prototype */
 extern void FUN_0002118c(int i); /* module prototype */
 /* FUN_00021268 @ 00021268: redraw a party member's portrait area */
 #include "chars.h"
-extern void FUN_0003e510(int, int, int, int); extern void FUN_0003e374(int, int, int, int, unsigned char);
+extern void gfx_draw_resource_picture(int, int, int, int); extern void gfx_draw_frame(int, int, int, int, unsigned char);
 extern int DAT_00056f90[], DAT_00057f6c, DAT_00057f70;
 void FUN_00021268(int i)
 {
-    if (*(unsigned short *)(CHAR_REC(i) + 0x10) & 0x8000) FUN_0003e510(0, DAT_00057f6c, 2, 2);
+    if (*(unsigned short *)(CHAR_REC(i) + 0x10) & 0x8000) gfx_draw_resource_picture(0, DAT_00057f6c, 2, 2);
     else {
         FUN_0001ff3c(i);
         if (DAT_00056f90[i]) FUN_00020158(i);
         else FUN_0002118c(i);
     }
-    if (i == DAT_00057f70) FUN_0003e374(0, i * 80, 0x190, 0x50, 0x1a);
+    if (i == DAT_00057f70) gfx_draw_frame(0, i * 80, 0x190, 0x50, 0x1a);
 }
 
 /* ---- from build/var/mod/parts/p212ec.c */
@@ -990,7 +990,7 @@ extern void FUN_0001f790(int item, int ident); /* module prototype */
 extern void FUN_00021268(int i); /* module prototype */
 /* (FUN_000200c8: defined in this module) */
 /* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own FUN_000200c8, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of FUN_000200c8 ahead of the function is the module's own definition (src/CODE2/f200c8.c): it goes away when module 0x1eee0 becomes one module file. */
-extern void FUN_0002a5b0(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
 
 /* Round 53 (module 0x1eee0 plain, 6 compiles + trace): with the static H replaced by FUN_000200c8 (expanded): 8 lines, the spr / c parameter temps of the expansion exchanged (t10 / t12 at 46): tw.py accepts removing the loop's constant 4, k, t6, t11 or several 46-temps, or inserting at 5-10. k in a block / do-while loop (8), the mem_alloc result in a local p before or after the store (8 / 10), assignment inside the argument (14). */
 /* Round 37 (real 10.0a, module m1eee0 plain): in the merged module the static H is a device: with H removed and the call written as FUN_000200c8(DAT_00058600, DAT_00058602) (expanded, recipe 26) FUN_00021268 matches in the module as well (37 -> 38/56: H's out-of-line copy had shifted it); FUN_000212ec itself stays at 27 lines (class C: spr's load must take EBX, which k held in the loop; forcing the 46-group, 400 orders: 27). This file keeps H because alone it cannot see FUN_000200c8's body (the module file would). */
@@ -1002,22 +1002,22 @@ extern void FUN_0002a5b0(int, short, unsigned char); extern int DAT_0005bf44, DA
    mov bl) only the registers of spr/c are swapped (original spr ebx, c eax): Q1 no clobber; Q2 equal; Q3 order of
    the two parameter temporaries of the expansion; Q4 -. Without -oa; with -oa the H form matches. Tried 3
    (real call, unsigned c, int c). Not changed: needs FUN_000200c8 visible, which the file cannot hold alone. */
-extern void FUN_000391b0(unsigned char), FUN_000392bc(void *, int, int, int, int), FUN_0002a5b0(int, short, unsigned char), FUN_00032d70(void);
+extern void gfx_set_draw_page(unsigned char), gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void);
 extern void *mem_alloc(int);
 extern int DAT_0005c050, DAT_00057f6c, DAT_0005bf44; extern void *DAT_00057f68; extern short DAT_00058600; extern unsigned char DAT_00058602, DAT_0005d680[]; /* STANDIN: DAT_0005d680 declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none (recipe 244) */
 void FUN_000212ec(void)
 {
     int k;
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     for (k = 0; k < 4; k++) {
         DAT_00057f6c = k * 0x50;
         FUN_00021268(k);
     }
     DAT_00057f68 = mem_alloc(0x1400);
-    FUN_000392bc(DAT_00057f68, 0x62, 0, 0x10, 0x140);
+    gfx_get_block(DAT_00057f68, 0x62, 0, 0x10, 0x140);
     FUN_0001f790(DAT_00058600, DAT_00058602);
     FUN_000200c8(DAT_00058600, DAT_00058602);
-    FUN_00032d70();
+    ui_click_flush();
     DAT_0005d680[0] = 1; /* STANDIN: element 0 of the array view */
 }
 
@@ -1048,7 +1048,7 @@ int FUN_000213ac(unsigned a, int b)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 
 
-extern void FUN_000391b0(unsigned char);
+extern void gfx_set_draw_page(unsigned char);
 extern int FUN_000213ac(unsigned, int);
 extern int DAT_0005c050;
 int FUN_00021404(int c, int s, int n, int f)
@@ -1079,7 +1079,7 @@ int FUN_00021404(int c, int s, int n, int f)
             w += ITEMS[n].wt;
         }
         if (w > DAT_00057330[t].maxw * 2) return 0;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         p[k] = n;
         FUN_0001f290(t, k, f);
         return 1;
@@ -1154,7 +1154,7 @@ extern int FUN_00021404(int c, int s, int n, int f); /* module prototype */
 extern int FUN_00021630(int c, int n); /* module prototype */
 
 
-extern void FUN_0002a5b0(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
 
 /* FUN_000217a0: exchange the item in hand with character i's inventory slot s */
 #include "world.h"
@@ -1163,7 +1163,7 @@ extern void FUN_0002a5b0(int, short, unsigned char); extern int DAT_0005bf44, DA
 
 extern struct CURSOR DAT_000585fc;
 extern int DAT_00057f6c;
-extern void FUN_000391b0(unsigned char), FUN_0002a344(short, unsigned char), FUN_0002c124(int);
+extern void gfx_set_draw_page(unsigned char), cursor_set_held_item(short, unsigned char), FUN_0002c124(int);
 extern void pf_video_fill_rect(int, int, int, int, int);
 extern void FUN_00013a78(int, int);
 extern int FUN_000150dc(int, int);
@@ -1179,19 +1179,19 @@ void FUN_000217a0(int i, int s, int mode)
     r = FUN_0001f2d4(i, 0x48);
     if (it == 0xa6) {
         if (h >= 0xa7 && h <= 0xc9 && FUN_00021630(i, h)) {
-            FUN_0002a344(-1, 0);
+            cursor_set_held_item(-1, 0);
             FUN_0001f790(-1, 0);
         }
         return;
     }
     if (it == 0x35 && h >= 0x61 && h <= 0x64) {
         FUN_0002c124(h - 0x61);
-        FUN_0002a344(-1, 0);
+        cursor_set_held_item(-1, 0);
         FUN_0001f790(-1, 0);
         return;
     }
     if (h != -1 || it != -1) {
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         if (h != -1 && it != -1 && ITEMS[it].cls == 1 && mode && FUN_00021404(i, s, h, hf)) {
             FUN_0001fed0(i);
             FUN_0001f790(-1, 0);
@@ -1224,12 +1224,12 @@ extern void FUN_00021268(int i); /* module prototype */
 /* (FUN_000200c8, FUN_00020108: defined in this module) */
 /* round 62 second blind rewrite; the copies of FUN_000200c8 / FUN_00020108 are the module definitions, expanded in line here */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f200c8.c, f20108.c) */
-extern void FUN_0002a5b0(int, short, unsigned char), FUN_0002a724(int, short, unsigned char, int, int, int, int);
+extern void gfx_page_show_with_item(int, short, unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern int DAT_0005bf44, DAT_0005c050;
 
 
 #include "records.h"
-extern void FUN_000391b0(unsigned char);
+extern void gfx_set_draw_page(unsigned char);
 extern int DAT_00056f90[], DAT_00057f6c;
 extern struct CURSOR DAT_000585fc;
 void FUN_00021ad8(int i, int mode)
@@ -1237,7 +1237,7 @@ void FUN_00021ad8(int i, int mode)
     int k, v;
     if (mode & 2) {
         v = DAT_00056f90[i] ^ 1;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         for (k = 0; k < 4; k++) {
             DAT_00057f6c = k * 0x50;
             DAT_00056f90[k] = v;
@@ -1245,7 +1245,7 @@ void FUN_00021ad8(int i, int mode)
         }
     } else {
         DAT_00056f90[i] ^= 1;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_00021268(i);
     }
     FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
@@ -1267,7 +1267,7 @@ extern void FUN_00020bbc(int m); /* module prototype */
 extern struct OPENC DAT_00056fa0[];
 extern struct CURSOR DAT_000585fc;
 extern int DAT_00056f90[];
-extern void FUN_000391b0(unsigned char);
+extern void gfx_set_draw_page(unsigned char);
 
 /* layout-only copy of src/CODE2/f21c20.c: the original's jump table of FUN_00021c3c follows it directly */
 int FUN_00021c20(int mode) { return (mode & 2) == 0; }
@@ -1315,7 +1315,7 @@ int FUN_00021c3c(int i, int x, int y, int mode)
                                 w += ITEMS[h].wt;
                             }
                             if (w <= DAT_00057330[t].maxw * 2) {
-                                FUN_000391b0(DAT_0005c050);
+                                gfx_set_draw_page(DAT_0005c050);
                                 p[s] = h;
                                 FUN_0001f290(t, s, hf);
                                 FUN_00020bbc(i);
@@ -1486,7 +1486,7 @@ extern void FUN_00021268(int i); /* module prototype */
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
 void *memmove(void *, const void *, unsigned);
 struct OB { unsigned short lo : 11, owner : 3, hi : 2; char rest[0x14]; };
-extern void FUN_0002a8c8(int, int, int, int, int), mem_free(void *), FUN_00032d70(void); extern void FUN_000391b0(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
 extern int mouse_poll_buttons(void);
 extern void *mem_alloc(int);
 extern int DAT_0005c050; extern unsigned char DAT_0005d681, DAT_0005d682;
@@ -1509,17 +1509,17 @@ void FUN_00022470(int a)
     unsigned char e;
     int t;
     int t2; /* STANDIN: copy-through temp for t */
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     DAT_00057f70 = a;
     FUN_00021268(a);
-    FUN_0002a8c8(DAT_0005c050, 0, (a + a * 4) << 4, 0x190, 0x50); /* STANDIN: a * 0x50 spelled as its lea/add/shl expansion (other temps) */
+    gfx_page_copy_region(DAT_0005c050, 0, (a + a * 4) << 4, 0x190, 0x50); /* STANDIN: a * 0x50 spelled as its lea/add/shl expansion (other temps) */
     while (mouse_poll_buttons());
     while (!mouse_poll_buttons());
     b = DAT_00059e33 / 0x50;
     DAT_00057f70 = -1;
     if (b == a) {
         FUN_00021268(a);
-        FUN_0002a8c8(DAT_0005c050, 0, a * 0x50, 0x190, 0x50);
+        gfx_page_copy_region(DAT_0005c050, 0, a * 0x50, 0x190, 0x50);
     } else {
         DAT_0005d681 = 0;
         DAT_0005d682 = 0;
@@ -1545,11 +1545,11 @@ void FUN_00022470(int a)
         t2 = a * 0x50; t = t2; /* STANDIN: copy through t2 (+1 in-block node) */
         DAT_00057f6c = t;
         FUN_00021268(a);
-        FUN_0002a8c8(DAT_0005c050, 0, t, 0x190, 0x50);
+        gfx_page_copy_region(DAT_0005c050, 0, t, 0x190, 0x50);
         t = b * 0x50;
         DAT_00057f6c = t;
         FUN_00021268(b);
-        FUN_0002a8c8(DAT_0005c050, 0, t, 0x190, 0x50);
+        gfx_page_copy_region(DAT_0005c050, 0, t, 0x190, 0x50);
         for (k = 0; k < DAT_0005c038; k++) {
             if (B00074900_bn[k].owner == (unsigned short)a) B00074900_bn[k].owner = b;
             else if (B00074900_bn[k].owner == (unsigned short)b) B00074900_bn[k].owner = a;
@@ -1559,7 +1559,7 @@ void FUN_00022470(int a)
             else if (B0006762c_ey[k].owner == (unsigned short)b) B0006762c_ey[k].owner = a;
         }
     }
-    FUN_00032d70();
+    ui_click_flush();
 }
 
 #undef DAT_00056fa0
@@ -1574,12 +1574,12 @@ extern void FUN_00021268(int i); /* module prototype */
 /* (FUN_00020108: defined in this module) */
 /* round 62 second blind rewrite; the FUN_00020108 copy is the module definition (src/CODE2/f20108.c), expanded in line here as in f22c20.c */
 /* FUN_00022724: show party member i's condition list (copy of the module's FUN_00020108 ahead, expanded in line) */
-extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
-extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int);
-extern void FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int);
-extern void FUN_00040508(int, int, int, char *, int), FUN_00032d70(void);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int), res_string_get(char *, int);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
+extern void text_draw_centred(int, int, int, char *, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int DAT_00057f6c, DAT_00056f90[]; extern unsigned char DAT_00056dac;
@@ -1593,16 +1593,16 @@ void FUN_00022724(int i)
     int k, m, y, n;
     DAT_00056dac = 0;
     if (M000718e0_iO[i].f132) {
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_0001ff3c(i);
-        FUN_0003e510(0x73, DAT_00057f6c, 0x25, 2);
-        if (!DAT_00056f90[i]) FUN_0003975c(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
+        gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
+        if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
         y = 0x88;
         for (k = 0, n = 0, m = 1; m <= 0x2000000 && n < 14; k++, m <<= 1) {
             if (M000718e0_iO[i].f132 & m) {
                 res_string_get(DAT_0005759c, 0x24c + k);
-                FUN_0003975c(2 + k, y, DAT_00057f6c + 7, B000758dc_cl + 0x4d, 0);
-                FUN_0004060c(y + 4, DAT_00057f6c + 0x10, DAT_0005759c, 1);
+                gfx_draw_res(2 + k, y, DAT_00057f6c + 7, B000758dc_cl + 0x4d, 0);
+                text_draw_at(y + 4, DAT_00057f6c + 0x10, DAT_0005759c, 1);
                 n++;
                 y += 0x12;
             }
@@ -1611,12 +1611,12 @@ void FUN_00022724(int i)
         FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_00021268(i);
         FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
         FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
         while (mouse_poll_buttons()) ;
-        FUN_00032d70();
+        ui_click_flush();
     }
 }
 
@@ -1630,12 +1630,12 @@ extern void FUN_0001ff3c(int i); /* module prototype */
 extern void FUN_00021268(int i); /* module prototype */
 /* (FUN_00020108: defined in this module) */
 /* round 61 blind rewrite. The copy of FUN_00020108 ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
-extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
-extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int);
-extern void FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int);
-extern void FUN_00040508(int, int, int, char *, int), FUN_00032d70(void);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int), res_string_get(char *, int);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
+extern void text_draw_centred(int, int, int, char *, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int DAT_00057f6c, DAT_00056f90[]; extern unsigned char DAT_00056dac;
@@ -1646,31 +1646,31 @@ void FUN_00022988(int i)
 {
     int wt, band, xp;
     DAT_00056dac = 0;
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     FUN_0001ff3c(i);
-    FUN_0003e510(0x73, DAT_00057f6c, 0x25, 2);
-    if (!DAT_00056f90[i]) FUN_0003975c(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
+    gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
+    if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
     wt = FUN_0001fd84(i);
     band = FUN_0001fe44(i);
     xp = FUN_0001fde4(i);
     res_string_get(DAT_0005759c, 0x266);
-    FUN_0004060c(0x88, DAT_00057f6c + 7, DAT_0005759c, 1);
-    FUN_000405a8(0x88, DAT_00057f6c + 0x45, str_int_to_dec(xp), 1);
+    text_draw_at(0x88, DAT_00057f6c + 7, DAT_0005759c, 1);
+    text_draw_right(0x88, DAT_00057f6c + 0x45, str_int_to_dec(xp), 1);
     res_string_get(DAT_0005759c, 0x267);
-    FUN_0004060c(0x96, DAT_00057f6c + 7, DAT_0005759c, 1);
-    FUN_000405a8(0x96, DAT_00057f6c + 0x45, str_int_to_dec(wt), 1);
+    text_draw_at(0x96, DAT_00057f6c + 7, DAT_0005759c, 1);
+    text_draw_right(0x96, DAT_00057f6c + 0x45, str_int_to_dec(wt), 1);
     res_string_get(DAT_0005759c, 0x268 + band);
-    FUN_00040508(0xa4, DAT_00057f6c + 6, 0x3c, DAT_0005759c, 1);
+    text_draw_centred(0xa4, DAT_00057f6c + 6, 0x3c, DAT_0005759c, 1);
     FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
     FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     FUN_00021268(i);
     FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
     FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
     while (mouse_poll_buttons()) ;
-    FUN_00032d70();
+    ui_click_flush();
 }
 
 /* ---- from build/var/mod/parts/p22c20.c */
@@ -1680,12 +1680,12 @@ extern int FUN_0001fde4(int i); /* module prototype */
 extern int FUN_0001fe44(int i); /* module prototype */
 extern void FUN_0001ff3c(int i); /* module prototype */
 extern void FUN_00021268(int i); /* module prototype */
-extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
-extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int);
-extern void FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int);
-extern void FUN_00040508(int, int, int, char *, int), FUN_00032d70(void);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int), res_string_get(char *, int);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
+extern void text_draw_centred(int, int, int, char *, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int DAT_00057f6c, DAT_00056f90[]; extern unsigned char DAT_00056dac;
@@ -1699,16 +1699,16 @@ void FUN_00022c20(int i)
     int k, m, y;
     DAT_00056dac = 0;
     if (M000718e0_iO[i].fl & 0x1f00) {
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_0001ff3c(i);
-        FUN_0003e510(0x73, DAT_00057f6c, 0x25, 2);
-        if (!DAT_00056f90[i]) FUN_0003975c(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
+        gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
+        if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
         y = 0x88;
         for (k = 0, m = 0x100; m <= 0x1000; k++, m <<= 1) {
             if (M000718e0_iO[i].fl & m) {
                 res_string_get(DAT_0005759c, 0x28d + k);
-                FUN_0003975c(0x1c + k, y, DAT_00057f6c + 7, B000758dc_cl + 0x4d, 0);
-                FUN_0004060c(y + 4, DAT_00057f6c + 0x10, DAT_0005759c, 1);
+                gfx_draw_res(0x1c + k, y, DAT_00057f6c + 7, B000758dc_cl + 0x4d, 0);
+                text_draw_at(y + 4, DAT_00057f6c + 0x10, DAT_0005759c, 1);
                 y += 0x12;
             }
         }
@@ -1716,12 +1716,12 @@ void FUN_00022c20(int i)
         FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_00021268(i);
         FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
         FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
         while (mouse_poll_buttons()) ;
-        FUN_00032d70();
+        ui_click_flush();
     }
 }
 
@@ -1744,7 +1744,7 @@ extern void FUN_00022c20(int i); /* module prototype */
    alone has at most 20 nodes (casts 18, CHAR_REC 19, CHAR_REC + (int) 20; tools/nodecount.py); a switch gives
    other code. Open: the original's FUN_0001f368 had more nodes, or lies in another module. Blocked (6 tries). */
 
-extern void mem_free(void *), FUN_0002f8fc(void), mouse_poll_move_input(void);
+extern void mem_free(void *), view_redraw_screen(void), mouse_poll_move_input(void);
 extern int DAT_00057f6c; extern char DAT_00056ea0[], DAT_00056db0[];
 /* struct HS: defined above */ extern struct HS *B00062c00_hH; /* the hot-spot table pointer typed as in FUN_00022180 (was char *): one declaration for the module */  extern void *DAT_00057f68;
 static int P(int mode)
@@ -1790,7 +1790,7 @@ void FUN_00022e70(int x, int y, int mode)
 done:
     if (mode & 2) {
         mem_free(DAT_00057f68);
-        FUN_0002f8fc();
+        view_redraw_screen();
         mouse_poll_move_input();
     }
 }
@@ -1800,7 +1800,7 @@ done:
 /* ---- from build/var/mod/parts/p230a0.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
 /* FUN_000230a0 @ 000230a0: drag the scroll bar with the mouse until a click; a left click jumps there */
-extern int mouse_poll_buttons(void); extern void FUN_000391b0(unsigned char), FUN_0002a8c8(int, int, int, int, int), FUN_0002a344(short, unsigned char);
+extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short DAT_00059e33; extern int B000758e8_jC, DAT_0005c050;
 void FUN_000230a0(void)
 {
@@ -1811,19 +1811,19 @@ void FUN_000230a0(void)
         v = DAT_00059e33;
         if (v == last) continue;
         if (v > B000758e8_jC) v = B000758e8_jC;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_0001f790(v, 0);
         last = v;
-        FUN_0002a8c8(DAT_0005c050, 0x62, 0, 0x10, 0x140);
+        gfx_page_copy_region(DAT_0005c050, 0x62, 0, 0x10, 0x140);
     }
-    if (r & 1) FUN_0002a344(v, 0);
+    if (r & 1) cursor_set_held_item(v, 0);
 }
 
 /* ---- from build/var/mod/parts/p23118.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
 extern void FUN_000212ec(void); /* module prototype */
 /* FUN_00023118 @ 00023118: main loop of the inventory/paperdoll screen (tail-calls FUN_00029cf4) */
-extern void FUN_00029ccc(int), FUN_0003195c(int, int, int, int, int, int, int), FUN_00032d8c(void), FUN_00029cf4(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
+extern void FUN_00029ccc(int), FUN_0003195c(int, int, int, int, int, int, int), ui_click_dispatch(void), FUN_00029cf4(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
 extern unsigned DAT_00056da8; extern unsigned char DAT_00056dac, DAT_0005d680[], DAT_00058602; /* STANDIN: DAT_0005d680 as an array, as FUN_000212ec declares it (one declaration for the module) */ extern short DAT_00058600; extern int B000755d0_ao, B000755d4_ak;
 void FUN_00023118(void)
 {
@@ -1841,7 +1841,7 @@ void FUN_00023118(void)
                 FUN_0001f790(DAT_00058600, DAT_00058602);
             }
         }
-        FUN_00032d8c();
+        ui_click_dispatch();
     }
     FUN_00029cf4();
 }

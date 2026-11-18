@@ -7,7 +7,7 @@ short B00077128_fk[16];
 short B00077108_dk[16];
 short B00077100_ds[4];
 /* BSS end */
-/* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for FUN_0003c294's int r[4] = {0}): FUN_0003ac80 .. FUN_0003c294 in address order (FUN_0003b2f4 and FUN_0003b6d0 matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines FUN_0003acdc and FUN_0003ac80 into later functions (only in statement-level ifs) */
+/* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for view_draw_sprites's int r[4] = {0}): FUN_0003ac80 .. view_draw_sprites in address order (view_pick_sprite_frame and view_collect_monsters matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines FUN_0003acdc and FUN_0003ac80 into later functions (only in statement-level ifs) */
 
 #include "world.h"
 struct DE { short f0; unsigned short dist; unsigned short h; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
@@ -15,7 +15,7 @@ struct MO { int a, b; unsigned char f8, f9, fa, fb; unsigned short cell, type; s
 struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 extern struct DE B00077148_eJ[800]; extern void *B00072230_c4; extern struct MO B00072238_dL[]; extern struct CELL B000698e0_b7[];
  extern int DAT_0005c050; extern unsigned char DAT_0005c02d;
-extern void FUN_00045798(int, int, void *, unsigned short *), FUN_0003b2f4(void *, void *, int, int, int), FUN_0003b088(int, int), FUN_00031bf0(void *, int);
+extern void view_project_point(int, int, void *, unsigned short *), view_pick_sprite_frame(void *, void *, int, int, int), view_add_light_source(int, int), view_sprite_screen_box(void *, int);
 int rand(void);
 extern short B00077100_ds[4];
 #define B00077106_dq (*(short *)((char *)&B00077100_ds + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into B00077100_ds */
@@ -68,8 +68,8 @@ extern unsigned char DAT_0005d680; extern unsigned short DAT_0005f038[];
 extern int FUN_0003ad18(int), FUN_0003ade0(int);
 struct DE2 { short f0; unsigned short dist; unsigned short h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
 struct SO2 { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
-/* FUN_0003ae30 @ 0003ae30: what the cursor at (x, y) in the 3-D view points at: 2 talk/attack target, 1 person, 0 nothing */
-int FUN_0003ae30(int x, int y)
+/* view_target_at_cursor @ 0003ae30: what the cursor at (x, y) in the 3-D view points at: 2 talk/attack target, 1 person, 0 nothing */
+int view_target_at_cursor(int x, int y)
 {
     int i, t; struct DE2 *e;
     if (DAT_0005d680) return 0;
@@ -96,7 +96,7 @@ int FUN_0003ae30(int x, int y)
 
 #include "records.h"
 extern struct COL B00065a18_cn[256]; extern short B00077108_dk[16], B00077128_fk[16];
-void FUN_0003b088(int n, int c)
+void view_add_light_source(int n, int c)
 {
     int last, j, i, v;
     last = -1;
@@ -150,8 +150,8 @@ int FUN_0003b1bc(void)
 struct OB { int a, b; unsigned char f8, f9, fa, fb; unsigned short cell, type; short timer, w12; unsigned short lo1 : 1, st : 2, face : 3, rest : 10; };
 struct DE3 { unsigned short f0, dist, h; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
 extern short B0007b608_e2[10], B0007b61c_dd[10], B00077100_ds[4]; extern int DAT_0005c6d0, DAT_0005c658;
-/* FUN_0003b2f4 @ 0003b2f4: choose the frame of sprite e for object o of draw kind k, type t, with nf direction frames (groups of three scenery pieces share one direction) */
-void FUN_0003b2f4(void *o_p, void *e_p, int k, int t, int nf)
+/* view_pick_sprite_frame @ 0003b2f4: choose the frame of sprite e for object o of draw kind k, type t, with nf direction frames (groups of three scenery pieces share one direction) */
+void view_pick_sprite_frame(void *o_p, void *e_p, int k, int t, int nf)
 {
 #define o ((struct OB *)o_p)
 #define e ((struct DE3 *)e_p)
@@ -217,8 +217,8 @@ struct TY { unsigned char p0[0x14]; unsigned short w14; unsigned char p16[2]; un
 #define B00072230_c4 (*(struct TY **)&B00072230_c4)
 extern short B00077100_ds[4];
 int rand(void); void srand(unsigned); extern unsigned pf_ticks(void);
-/* FUN_0003b6d0 @ 0003b6d0: put the visible creatures into draw list slot n onwards (frame from type, state and animation), return the next free slot */
-int FUN_0003b6d0(int n)
+/* view_collect_monsters @ 0003b6d0: put the visible creatures into draw list slot n onwards (frame from type, state and animation), return the next free slot */
+int view_collect_monsters(int n)
 {
     int z, i; unsigned char *q; struct DE *e; struct OC *o; struct TY *ty;
     z = 0;
@@ -261,7 +261,7 @@ int FUN_0003b6d0(int n)
                 if (o->type == 0x51) e->h += (ty->f19 * o->top + o->fr);
                 else e->h += ty->f18 * o->fr;
             } else e->h += ty->f18 * o->fr;
-            FUN_00045798(o->a, o->b, e, &e->dist);
+            view_project_point(o->a, o->b, e, &e->dist);
             e->f0e = 0;
             e->f10 = 0;
             e->f12 = 0;
@@ -274,12 +274,12 @@ int FUN_0003b6d0(int n)
                 e->f0c = ty->w27;
                 if (e->dist != 0) {
                     if (n != 400) n++;
-                    if (o->st != 3) FUN_0003b2f4(o, e, 0, o->type, ty->f18);
-                    if (ty->f1b) FUN_0003b088(ty->f1b, o->cell);
+                    if (o->st != 3) view_pick_sprite_frame(o, e, 0, o->type, ty->f18);
+                    if (ty->f1b) view_add_light_source(ty->f1b, o->cell);
                     e->kind = 0;
                     e->idx = i;
                     e->dist += 0x7d00;
-                    FUN_00031bf0(e, 0x28);
+                    view_sprite_screen_box(e, 0x28);
                     e->f12 += 0x20;
                     e->f14 += 0x20;
                     e->dist -= 0x7d00;
@@ -291,7 +291,7 @@ int FUN_0003b6d0(int n)
 }
 #undef B00072230_c4
 
-int FUN_0003bba0(int n)
+int view_collect_fixtures(int n)
 {
     int i; struct DE *e; struct MO *o;
     for (i = 0; i < B00075618_b1.ndoor; i++) {
@@ -301,7 +301,7 @@ int FUN_0003bba0(int n)
             e->h = B000755dc_aX[o->type * 7 + 4] * o->frame;
             e->h += *(unsigned short *)(B000755dc_aX + o->type * 7);
             e->f0c = 0;
-            FUN_00045798(o->a, o->b, e, &e->dist);
+            view_project_point(o->a, o->b, e, &e->dist);
             e->f0e = 0;
             e->f10 = 0;
             e->f12 = 0;
@@ -309,14 +309,14 @@ int FUN_0003bba0(int n)
             if (e->dist != 0 && e->dist > DAT_0005c02d) {
                 if (FUN_0003ac80(o->type)) {
                     e->dist += 0x7d00;
-                    FUN_00031bf0(e, 0x28);
+                    view_sprite_screen_box(e, 0x28);
                     e->f12 += 0x20;
                     e->f14 += 0x20;
                     e->dist -= 0x7d00;
                 }
                 if (n != 400) n++;
-                FUN_0003b2f4(o, e, 1, o->type, B000755dc_aX[o->type * 7 + 4]);
-                if (B000755dc_aX[o->type * 7 + 6]) FUN_0003b088(B000755dc_aX[o->type * 7 + 6], o->cell);
+                view_pick_sprite_frame(o, e, 1, o->type, B000755dc_aX[o->type * 7 + 4]);
+                if (B000755dc_aX[o->type * 7 + 6]) view_add_light_source(B000755dc_aX[o->type * 7 + 6], o->cell);
                 e->kind = 1;
                 e->idx = i;
             }
@@ -325,12 +325,12 @@ int FUN_0003bba0(int n)
     return n;
 }
 
-/* FUN_0003bdf4 @ 0003bdf4: add the visible items lying on the floor to the draw list from entry n on; returns the next free entry; debug-info module */
+/* view_collect_floor_items @ 0003bdf4: add the visible items lying on the floor to the draw list from entry n on; returns the next free entry; debug-info module */
 struct DEI { short f0; unsigned short dist; short h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
 struct MOI { int a, b; unsigned char f8, f9, fa, fb; unsigned short cell, item; short timer, w12; unsigned short lo : 6, frame : 3, rest : 7; };
 extern struct MOI B00067618_e7[];
  
-int FUN_0003bdf4(int n)
+int view_collect_floor_items(int n)
 {
     int i; struct DEI *e; struct MOI *o;
     for (i = 0; i < B00075618_b1.n4; i++) {
@@ -340,19 +340,19 @@ int FUN_0003bdf4(int n)
             e->h = ((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2a] * o->frame;
             e->h += *(short *)(((unsigned char *)B000755d8_aw) + o->item * 0x41 + 0x28);
             e->f0c = 0;
-            FUN_00045798(o->a, o->b, e, &e->dist);
+            view_project_point(o->a, o->b, e, &e->dist);
             e->f0e = 0;
             e->f10 = 0;
             e->f12 = 0;
             e->f14 = 0;
             if (e->dist != 0 && e->dist > DAT_0005c02d) {
                 if (n != 400) n++;
-                FUN_0003b2f4(o, e, 2, o->item, ((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2a]);
-                if (((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2b]) FUN_0003b088(((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2b], o->cell);
+                view_pick_sprite_frame(o, e, 2, o->item, ((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2a]);
+                if (((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2b]) view_add_light_source(((unsigned char *)B000755d8_aw)[o->item * 0x41 + 0x2b], o->cell);
                 e->kind = 2;
                 e->idx = i;
                 e->dist += 0x7d00;
-                FUN_00031bf0(e, 0x28);
+                view_sprite_screen_box(e, 0x28);
                 e->f12 += 0x20;
                 e->f14 += 0x20;
                 e->dist -= 0x7d00;
@@ -362,10 +362,10 @@ int FUN_0003bdf4(int n)
     return n;
 }
 
-/* FUN_0003bfec @ 0003bfec: add the visible projectiles to the draw list from entry n on (flames flicker); returns the next free entry; debug-info module */
+/* view_collect_missiles @ 0003bfec: add the visible projectiles to the draw list from entry n on (flames flicker); returns the next free entry; debug-info module */
 extern struct MO B000748ec_bk[];
 extern int DAT_0005c038; extern unsigned char *B00072234_hx;
-int FUN_0003bfec(int n)
+int view_collect_missiles(int n)
 {
     int i; struct DE *e; struct MO *o;
     for (i = 0; i < DAT_0005c038; i++) {
@@ -375,16 +375,16 @@ int FUN_0003bfec(int n)
             e->h = B00072234_hx[o->type * 7 + 4] * o->frame;
             e->h += *(unsigned short *)(B00072234_hx + o->type * 7);
             e->f0c = 0;
-            FUN_00045798(o->a, o->b, e, &e->dist);
+            view_project_point(o->a, o->b, e, &e->dist);
             if (e->dist != 0 && e->dist > DAT_0005c02d) {
                 if (n != 400) n++;
-                FUN_0003b2f4(o, e, 3, o->type, B00072234_hx[o->type * 7 + 4]);
+                view_pick_sprite_frame(o, e, 3, o->type, B00072234_hx[o->type * 7 + 4]);
                 if (o->type == 0 || o->type == 3 || o->type == 4 || o->type == 7) {
                     if (e->h == *(unsigned short *)(B00072234_hx + o->type * 7) + 4 + B00077106_dq) {
                         if ((int)((unsigned)rand() * 10 >> 15) > 5) e->h = *(unsigned short *)(B00072234_hx + o->type * 7) + 8 + B00077106_dq + ((unsigned)rand() * 2 >> 15);
                     }
                 }
-                if (B00072234_hx[o->type * 7 + 6]) FUN_0003b088(B00072234_hx[o->type * 7 + 6], o->cell);
+                if (B00072234_hx[o->type * 7 + 6]) view_add_light_source(B00072234_hx[o->type * 7 + 6], o->cell);
                 e->kind = 3;
                 e->idx = i;
             }
@@ -393,8 +393,8 @@ int FUN_0003bfec(int n)
     return n;
 }
 
-/* FUN_0003c230 @ 0003c230: screen x of a creature label for distance d (only inlined, the copy stays) */
-int FUN_0003c230(int d)
+/* view_label_row @ 0003c230: screen x of a creature label for distance d (only inlined, the copy stays) */
+int view_label_row(int d)
 {
     int r;
     d /= 2;
@@ -410,24 +410,24 @@ struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigne
 #define B0006762c_ey ((struct IT5 *)((char *)&B00067618_e7 + 20)) /* STANDIN: view, B00067618_e7 + 0x14 */
  extern char *B000758dc_cl; extern short DAT_0005f03c, DAT_0005f03e;
 extern void *memset(void *, int, unsigned);
-extern void FUN_000435dc(void), FUN_00039738(int *), FUN_000396c0(int, int, int, int), FUN_00046cec(int, int, int, int, int, int), FUN_0003978c(int, int, int, int, int);
-/* FUN_0003c294 @ 0003c294: build and draw the 3-D view list: collect creatures, objects, items and missiles, then draw them farthest first (creature labels in the debug views) */
-extern int FUN_0003b6d0(int);
-void FUN_0003c294(void)
+extern void view_draw_walls(void), gfx_get_clip(int *), gfx_set_clip(int, int, int, int), view_draw_scaled_sprite(int, int, int, int, int, int), gfx_draw_res_clip(int, int, int, int, int);
+/* view_draw_sprites @ 0003c294: build and draw the 3-D view list: collect creatures, objects, items and missiles, then draw them farthest first (creature labels in the debug views) */
+extern int view_collect_monsters(int);
+void view_draw_sprites(void)
 {
     int r[4] = { 0 };
     int best, k, bi; struct DE5 *e; int j;
     memset((char *)B00077148_eJ + DAT_0005c050 * 0x2260, 0, 0x1130);
     DAT_0005f038[DAT_0005c050] = 0;
-    DAT_0005f038[DAT_0005c050] = FUN_0003b6d0(DAT_0005f038[DAT_0005c050]);
-    DAT_0005f038[DAT_0005c050] = FUN_0003bba0(DAT_0005f038[DAT_0005c050]);
-    DAT_0005f038[DAT_0005c050] = FUN_0003bdf4(DAT_0005f038[DAT_0005c050]);
-    DAT_0005f038[DAT_0005c050] = FUN_0003bfec(DAT_0005f038[DAT_0005c050]);
-    FUN_000435dc();
+    DAT_0005f038[DAT_0005c050] = view_collect_monsters(DAT_0005f038[DAT_0005c050]);
+    DAT_0005f038[DAT_0005c050] = view_collect_fixtures(DAT_0005f038[DAT_0005c050]);
+    DAT_0005f038[DAT_0005c050] = view_collect_floor_items(DAT_0005f038[DAT_0005c050]);
+    DAT_0005f038[DAT_0005c050] = view_collect_missiles(DAT_0005f038[DAT_0005c050]);
+    view_draw_walls();
     if (DAT_0005f038[DAT_0005c050]) {
         if (DAT_0005f03c || DAT_0005f03e) {
-            FUN_00039738(r);
-            FUN_000396c0(4, 0x20, 0x103, 0x11f);
+            gfx_get_clip(r);
+            gfx_set_clip(4, 0x20, 0x103, 0x11f);
         }
         for (k = 0; k < DAT_0005f038[DAT_0005c050]; k++) {
             best = 0x7d00;
@@ -443,26 +443,26 @@ void FUN_0003c294(void)
             }
             e = (struct DE5 *)((char *)B00077148_eJ + DAT_0005c050 * 0x2260) + bi;
             if (e->kind == 0 && B00064d80_ay[e->idx].type == 8) {
-                FUN_00046cec(e->f0, e->h + 0x12, (e->dist * 0x78 + 0x6c) / 0xd8, e->f0c, 0x58, e->dist);
-                FUN_00046cec(e->f0, e->h, (e->dist * 0x78 + 0x6c) / 0xd8, e->f0c, 0, e->dist);
+                view_draw_scaled_sprite(e->f0, e->h + 0x12, (e->dist * 0x78 + 0x6c) / 0xd8, e->f0c, 0x58, e->dist);
+                view_draw_scaled_sprite(e->f0, e->h, (e->dist * 0x78 + 0x6c) / 0xd8, e->f0c, 0, e->dist);
             } else {
                 if (e->kind == 1) {
-                    if (FUN_0003b188(B00072238_dL[e->idx].type)) FUN_00046cec(e->f0, e->h + 8, e->dist, e->f0c, 0x58, e->dist);
+                    if (FUN_0003b188(B00072238_dL[e->idx].type)) view_draw_scaled_sprite(e->f0, e->h + 8, e->dist, e->f0c, 0x58, e->dist);
                 }
                 if (e->kind == 2) {
-                    if (B0006762c_ey[e->idx].big) FUN_00046cec(e->f0, e->h, e->dist, e->f0c, 0x3c, e->dist);
-                    else FUN_00046cec(e->f0, e->h, e->dist, e->f0c, 0, e->dist);
-                } else FUN_00046cec(e->f0, e->h, e->dist, e->f0c, 0, e->dist);
+                    if (B0006762c_ey[e->idx].big) view_draw_scaled_sprite(e->f0, e->h, e->dist, e->f0c, 0x3c, e->dist);
+                    else view_draw_scaled_sprite(e->f0, e->h, e->dist, e->f0c, 0, e->dist);
+                } else view_draw_scaled_sprite(e->f0, e->h, e->dist, e->f0c, 0, e->dist);
             }
             if (e->kind == 0) {
-                if (((struct O5 *)B00064d80_ay)[e->idx].glow) FUN_00046cec(e->f0, B00077106_dq + 0x41, e->dist, e->f0c, 0, e->dist);
+                if (((struct O5 *)B00064d80_ay)[e->idx].glow) view_draw_scaled_sprite(e->f0, B00077106_dq + 0x41, e->dist, e->f0c, 0, e->dist);
             }
             if (DAT_0005f03c || DAT_0005f03e) if (e->kind == 0) if (B00064d80_ay[e->idx].type < 0x22) if (DAT_0005f03e || !((struct TY5 *)B00072230_c4)[B00064d80_ay[e->idx].type].nolabel)
-                FUN_0003978c(0, FUN_0003c230(e->dist), e->f0 + 0x18, (int)(B000758dc_cl + 0x48), 0);
+                gfx_draw_res_clip(0, view_label_row(e->dist), e->f0 + 0x18, (int)(B000758dc_cl + 0x48), 0);
             e->fa = k;
             e->dist += 0x7d00;
         }
-        if (DAT_0005f03c || DAT_0005f03e) FUN_000396c0(r[0], r[2], r[1], r[3]);
+        if (DAT_0005f03c || DAT_0005f03e) gfx_set_clip(r[0], r[2], r[1], r[3]);
     }
 }
 

@@ -137,13 +137,13 @@ DAT_00060258 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_00043de0
-public FUN_00043e28
-public FUN_00043e6c
-public FUN_00044998
-public FUN_00044a74
-; ---- FUN_00043de0
-FUN_00043de0:
+public view_fill_floor
+public view_fill_ceiling
+public view_draw_decal_quad
+public view_build_plane_table
+public view_draw_textured_plane
+; ---- view_fill_floor
+view_fill_floor:
     enter 0, 0
     push esi
     push edi
@@ -174,8 +174,8 @@ L_00043e07:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00043e28
-FUN_00043e28:
+; ---- view_fill_ceiling
+view_fill_ceiling:
     enter 0, 0
     push esi
     push edi
@@ -205,8 +205,8 @@ L_00043e4f:
     leave
     ret
     nop
-; ---- FUN_00043e6c
-FUN_00043e6c:
+; ---- view_draw_decal_quad
+view_draw_decal_quad:
     enter 0x10, 0
     pushad
     mov dword ptr [ebp - 4], 0x7fffffff
@@ -1398,8 +1398,8 @@ L_00044a54:
     popad
     leave
     ret
-; ---- FUN_00044a74
-FUN_00044a74:
+; ---- view_draw_textured_plane
+view_draw_textured_plane:
     enter 0, 0
     pushad
     mov al, byte ptr [DAT_0005c044]
@@ -1407,8 +1407,8 @@ FUN_00044a74:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00044998
-FUN_00044998:
+; ---- view_build_plane_table
+view_build_plane_table:
     enter 0, 0
     pushad
     mov ebx, 0

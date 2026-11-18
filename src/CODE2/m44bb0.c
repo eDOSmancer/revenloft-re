@@ -5,16 +5,16 @@ struct SD B0007b7f0_dN[32];
 unsigned char B0007b7d0_ko[32];
 unsigned char B0007b7b0_bn[32];
 /* BSS end */
-/* Module: FUN_00044bb0, FUN_00044de8 */
+/* Module: decal_draw_square, decal_draw_all */
 /* ---- from build/var/mod/parts/p44bb0.c */
-/* FUN_00044bb0 @ 00044bb0: draw a wall decoration polygon for the four corner rows ys and distances ds (in 1/8 steps): front face, or the mirrored face when the decoration faces the other way */
+/* decal_draw_square @ 00044bb0: draw a wall decoration polygon for the four corner rows ys and distances ds (in 1/8 steps): front face, or the mirrored face when the decoration faces the other way */
 #include "world.h"
 struct PT { int x, y; };
 struct WD { unsigned char f0; unsigned char b0 : 5, back : 1, b6 : 2; unsigned char f2[7]; unsigned char pic; };
 extern int DAT_0005c738, B00065618_e1[], B000758f8_h3, DAT_0005fdb8, DAT_0005fdb4; extern char *DAT_0005fdc0;
 extern unsigned char DAT_0005c026, DAT_0005c027;
-extern char *res_get(int, int); extern void FUN_00043e6c(struct PT *);
-void FUN_00044bb0(int *ys, int *ds, struct WD *w)
+extern char *res_get(int, int); extern void view_draw_decal_quad(struct PT *);
+void decal_draw_square(int *ys, int *ds, struct WD *w)
 {
     struct PT p1[4], p2[4]; int i, h, c;
     for (i = 0; i < 4; i++) {
@@ -37,27 +37,27 @@ void FUN_00044bb0(int *ys, int *ds, struct WD *w)
             DAT_0005fdc0 += 2;
             DAT_0005fdb8 = 0x84;
             DAT_0005fdb4 = 0x103;
-            FUN_00043e6c(p1);
+            view_draw_decal_quad(p1);
         }
     } else if (DAT_0005c027) {
         DAT_0005fdc0 = res_get(w->pic + B000758f8_h3, 4);
         DAT_0005fdc0 += 2;
         DAT_0005fdb8 = 4;
         DAT_0005fdb4 = 0x83;
-        FUN_00043e6c(p2);
+        view_draw_decal_quad(p2);
     }
 }
 
 /* ---- from build/var/mod/parts/p44de8.c */
-/* FUN_00044de8 @ 00044de8: draw the wall decorations around the party (30x30 squares): project the square corners row by row (two corner rows cached in B0007b7f0_dN/B0007b870_hl) and draw each decorated wall marker */
+/* decal_draw_all @ 00044de8: draw the wall decorations around the party (30x30 squares): project the square corners row by row (two corner rows cached in B0007b7f0_dN/B0007b870_hl) and draw each decorated wall marker */
 union FX { int v; struct { unsigned short f; short i; } s; };
 struct SD { short y; unsigned short d; };
 struct MK { unsigned char kind; unsigned char b0 : 3, b3 : 1, deco : 1, b5 : 3; };
 extern struct SD B0007b7f0_dN[32], B0007b870_hl[32]; extern unsigned char B0007b7b0_bn[32], B0007b7d0_ko[32];
 extern int B000755d0_ao, B000755d4_ak; 
 extern void *memset(void *, int, unsigned), *memmove(void *, const void *, unsigned);
-extern struct MK *FUN_0002e8c8(int, int); extern void FUN_00045798(int, int, short *, unsigned short *), FUN_00044bb0(int *, int *, void *);
-void FUN_00044de8(void)
+extern struct MK *FUN_0002e8c8(int, int); extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
+void decal_draw_all(void)
 {
     int ys[4], ds[4], x0, y0, r, c, k, y1; union FX px, py; int x1; struct MK *p; char open;
     memset(B0007b7f0_dN, 0, 0x80);
@@ -87,26 +87,26 @@ void FUN_00044de8(void)
                         if (!B0007b7b0_bn[k]) {
                             px.s.i = c;
                             py.s.i = r;
-                            FUN_00045798(px.v, py.v, &B0007b7f0_dN[k].y, &B0007b7f0_dN[k].d);
+                            view_project_point(px.v, py.v, &B0007b7f0_dN[k].y, &B0007b7f0_dN[k].d);
                             B0007b7f0_dN[k].y += 0x20;
                             B0007b7b0_bn[k] = 1;
                         }
                         px.s.i = c;
                         py.s.i = r + 1;
-                        FUN_00045798(px.v, py.v, &B0007b870_hl[k].y, &B0007b870_hl[k].d);
+                        view_project_point(px.v, py.v, &B0007b870_hl[k].y, &B0007b870_hl[k].d);
                         B0007b870_hl[k].y += 0x20;
                         B0007b7d0_ko[k] = 1;
                     }
                     if (!B0007b7b0_bn[k + 1]) {
                         px.s.i = c + 1;
                         py.s.i = r;
-                        FUN_00045798(px.v, py.v, &B0007b7f0_dN[k + 1].y, &B0007b7f0_dN[k + 1].d);
+                        view_project_point(px.v, py.v, &B0007b7f0_dN[k + 1].y, &B0007b7f0_dN[k + 1].d);
                         B0007b7f0_dN[k + 1].y += 0x20;
                         B0007b7b0_bn[k + 1] = 1;
                     }
                     px.s.i = c + 1;
                     py.s.i = r + 1;
-                    FUN_00045798(px.v, py.v, &B0007b870_hl[k + 1].y, &B0007b870_hl[k + 1].d);
+                    view_project_point(px.v, py.v, &B0007b870_hl[k + 1].y, &B0007b870_hl[k + 1].d);
                     B0007b870_hl[k + 1].y += 0x20;
                     B0007b7d0_ko[k + 1] = 1;
                     if (B0007b7f0_dN[k].d && B0007b7f0_dN[k + 1].d && B0007b870_hl[k].d && B0007b870_hl[k + 1].d) {
@@ -118,7 +118,7 @@ void FUN_00044de8(void)
                         ds[2] = B0007b870_hl[k + 1].d;
                         ys[3] = B0007b870_hl[k].y;
                         ds[3] = B0007b870_hl[k].d;
-                        FUN_00044bb0(ys, ds, p);
+                        decal_draw_square(ys, ds, p);
                     }
                 } else open = 0;
             } else open = 0;

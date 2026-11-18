@@ -38,7 +38,7 @@ void FUN_0001ead8(int n)
 /* ---- from build/var/mod/parts/p1eb3c.c */
 /* FUN_0001eb3c: y is computed from k in each iteration (with the start value set before the loop), which keeps y + 12 from becoming a separate induction variable */
 /* FUN_0001eb3c @ 0001eb3c: scroll and redraw the seventeen message lines */
-extern void FUN_0001ead8(int), FUN_0004060c(int, int, char *, int), pf_video_draw_line(int, int, int, int, int); extern int FUN_00040288(char *, int);
+extern void FUN_0001ead8(int), text_draw_at(int, int, char *, int), pf_video_draw_line(int, int, int, int, int); extern int text_width(char *, int);
 extern char *B00062bb0_hD[17]; extern unsigned char DAT_00056cd8[];
 void FUN_0001eb3c(int n, int flag)
 {
@@ -48,10 +48,10 @@ void FUN_0001eb3c(int n, int flag)
         y = 0x52 - n % 16;
         line = n / 16;
         for (k = 0; k < 17; k++) {
-            w = FUN_00040288(B00062bb0_hD[k], 5) / 2;
+            w = text_width(B00062bb0_hD[k], 5) / 2;
             xl = 0xa0 - w;
             y = 0x52 - n % 16 + k * 16;
-            FUN_0004060c(y, xl, B00062bb0_hD[k], 5);
+            text_draw_at(y, xl, B00062bb0_hD[k], 5);
             if (DAT_00056cd8[line % 0xc0]) { yb = y + 12; pf_video_draw_line(yb, xl, yb, w + 0xa0, 0x1b); }
             line++;
         }
@@ -61,36 +61,36 @@ void FUN_0001eb3c(int n, int flag)
 /* ---- from build/var/mod/parts/p1ec1c.c */
 /* FUN_0001ec1c @ 0001ec1c: the end-game credits scroll: fade the COLORS palette in, scroll the text until a click or key, then clean up */
 #include "snd.h"
-extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), pal_load(unsigned char *, int, int, char *, int), pal_fill(char *, int, char, char, char, int), FUN_00039234(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0001ea90(void), sys_frame_mark(void), FUN_0001eb3c(int, int), pf_video_copy_rect(int, int, int, int, int, int, int), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00030294(void), FUN_000305b4(int);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), pal_load(unsigned char *, int, int, char *, int), pal_fill(char *, int, char, char, char, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0001ea90(void), sys_frame_mark(void), FUN_0001eb3c(int, int), pf_video_copy_rect(int, int, int, int, int, int, int), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), gfx_clear_both_pages(void), FUN_000305b4(int);
 extern int mouse_poll_buttons(void), pf_key_peek(void);
 extern int DAT_0005c050, B000758dc_cl, B000758d0_jK; extern unsigned char DAT_0005c054[]; extern void *B00062bb0_hD[17];
 void FUN_0001ec1c(void)
 {
     int t, k;
-    FUN_000391b0(DAT_0005c050);
-    FUN_0003975c(0, 0, 0, B000758dc_cl + 0x65, 0);
-    FUN_0003975c(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
+    gfx_set_draw_page(DAT_0005c050);
+    gfx_draw_res(0, 0, 0, B000758dc_cl + 0x65, 0);
+    gfx_draw_res(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
     pf_video_fill_rect(0xec, 0x53, 0xa0, 0x78, 0);
     pf_video_copy_page(DAT_0005c050 ^ 1);
     DAT_0005c050 ^= 1;
     pal_load(DAT_0005c054, 0, 0xd, "COLORS", 0x100);
     pal_fill(DAT_0005c054, 0x90, 0, 0, 0, 0x6f);
-    FUN_00039234(DAT_0005c054);
+    gfx_set_palette(DAT_0005c054);
     pal_load(DAT_0005c054, 0, 0xd, "COLORS", 0x100);
-    FUN_000391b0(DAT_0005c050);
-    FUN_0003975c(0, 0, 0, B000758dc_cl + 0x65, 0);
-    FUN_0003975c(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
+    gfx_set_draw_page(DAT_0005c050);
+    gfx_draw_res(0, 0, 0, B000758dc_cl + 0x65, 0);
+    gfx_draw_res(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
     pf_video_copy_page(DAT_0005c050 ^ 1);
     DAT_0005c050 ^= 1;
-    FUN_00037f24(B000758d0_jK + 0x11);
+    snd_sfx_play(B000758d0_jK + 0x11);
     pal_fade_in(DAT_0005c054, 0x90, 0xff, 0, 0, 0);
     t = 0xaf0;
     FUN_0001ea90();
     while (!mouse_poll_buttons() && !pf_key_peek()) {
         sys_frame_mark();
-        FUN_000391b0(DAT_0005c050);
-        FUN_0003975c(0, 0, 0, B000758dc_cl + 0x65, 0);
-        FUN_0003975c(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
+        gfx_set_draw_page(DAT_0005c050);
+        gfx_draw_res(0, 0, 0, B000758dc_cl + 0x65, 0);
+        gfx_draw_res(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
         FUN_0001eb3c(t, 1);
         t++;
         pf_video_copy_rect(DAT_0005c050 ^ 1, 0x52, 0, 0x52, 0, 0xec, 0x140);
@@ -101,11 +101,11 @@ void FUN_0001ec1c(void)
         sys_wait_ticks(1, 0);
     }
     for (k = 0; k < 0x11; k++) mem_free(B00062bb0_hD[k]);
-    FUN_00038dcc(0x9c4);
+    snd_music_fade_out(0x9c4);
     pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    FUN_00038ef0();
-    FUN_00038ce8();
-    FUN_00030294();
+    snd_music_wait_fade();
+    snd_music_stop();
+    gfx_clear_both_pages();
     FUN_000305b4(0);
 }
 

@@ -1,5 +1,5 @@
 #include "farproc.h"
-/* Module: FUN_0001c704, FUN_0001c7c4, FUN_0001c80c, FUN_0001c910, FUN_0001c9a0, FUN_0001ca38, FUN_0001cadc,
+/* Module: FUN_0001c704, FUN_0001c7c4, FUN_0001c80c, FUN_0001c910, FUN_0001c9a0, FUN_0001ca38, gfx_wipe_random_rows,
    FUN_0001cbc8, FUN_0001ccf4, FUN_0001cd44, FUN_0001cee4, FUN_0001cf2c, FUN_0001cf88, FUN_0001d0b0,
    FUN_0001d1e0, FUN_0001d4e8, FUN_0001d550, FUN_0001dacc, FUN_0001db94, FUN_0001dbd4, FUN_0001dc7c,
    FUN_0001dda4, FUN_0001e028, FUN_0001e0bc, FUN_0001e0f8, FUN_0001e284, FUN_0001e578, FUN_0001e5f0
@@ -171,15 +171,15 @@ void FUN_0001ca38(int who)
 
 #undef M000718e0_iO
 /* ---- from src/CODE2/f1cadc.c */
-/* FUN_0001cadc @ 0001cadc: the 400 falling raindrops/stars animation */
+/* gfx_wipe_random_rows @ 0001cadc: the 400 falling raindrops/stars animation */
 int rand(void);
-extern void *mem_alloc(int); extern void FUN_000391b0(unsigned char), pf_video_copy_rect(int, int, int, int, int, int, int), mem_free(void *);
+extern void *mem_alloc(int); extern void gfx_set_draw_page(unsigned char), pf_video_copy_rect(int, int, int, int, int, int, int), mem_free(void *);
 extern int DAT_0005c050;
-void FUN_0001cadc(void)
+void gfx_wipe_random_rows(void)
 {
     char *p, *q; int k, done;
     p = mem_alloc(3600);
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     for (k = 0; k < 400; k++) {
         *(int *)(p + k * 9) = 0;
         *(int *)(p + k * 9 + 4) = ((unsigned)(rand() * 15) >> 15) + 10;
@@ -192,9 +192,9 @@ void FUN_0001cadc(void)
             if (q[8] == 0) {
                 if (*(int *)(q + 4) == 0) {
                     *(int *)(q + 4) = (unsigned)(rand() * 5) >> 15;
-                    FUN_000391b0(DAT_0005c050);
+                    gfx_set_draw_page(DAT_0005c050);
                     pf_video_copy_rect(DAT_0005c050 ^ 1, k, *(int *)q, k, *(int *)q, 1, 4);
-                    FUN_000391b0(DAT_0005c050 ^ 1);
+                    gfx_set_draw_page(DAT_0005c050 ^ 1);
                     *(int *)q += 4;
                     if (*(int *)q >= 0x140) { done++; q[8] = 1; }
                 } else (*(int *)(q + 4))--;
@@ -206,39 +206,39 @@ void FUN_0001cadc(void)
 }
 
 /* ---- from src/CODE2/f1cbc8.c */
-extern void FUN_0001cadc(void); /* module prototype */
+extern void gfx_wipe_random_rows(void); /* module prototype */
 /* FUN_0001cbc8 @ 0001cbc8: play the nine-frame animation (frames from the table, a sound on the first, the extra frame and level step at frame 6), then wait for a key press and continue with screen 0xc */
 extern int DAT_0005c050, B000758dc_cl, B000758d0_jK;
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_0002f494(int), FUN_00038168(void), FUN_0002a9f8(void), FUN_000391b0(unsigned char);
-extern void sys_frame_mark(void), FUN_0003e510(int, int, int, int), FUN_0002ea04(void), FUN_00038c54(int, int), FUN_0002aacc(void), FUN_00037f24(int);
-extern void FUN_0002a288(void), sys_wait_ticks(unsigned, int), FUN_000305b4(int); extern int mouse_poll_buttons(void);
+extern void view_render_frame(void), gfx_present_page(void), hud_draw_party_panels(int), snd_sfx_flush_queue(void), gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
+extern void sys_frame_mark(void), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void), snd_music_play(int, int), cursor_hide(void), snd_sfx_play(int);
+extern void cursor_show(void), sys_wait_ticks(unsigned, int), FUN_000305b4(int); extern int mouse_poll_buttons(void);
 void FUN_0001cbc8(void)
 {
     int fr[9] = { 0, 1, 0, 1, 0, 2, 3, 4, 5 };
     int i;
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_0002f494(1);
-    FUN_00038168();
-    FUN_0002a9f8();
-    FUN_000391b0(DAT_0005c050);
-    FUN_0002f494(0);
+    view_render_frame();
+    gfx_present_page();
+    hud_draw_party_panels(1);
+    snd_sfx_flush_queue();
+    gfx_page_show_back();
+    gfx_set_draw_page(DAT_0005c050);
+    hud_draw_party_panels(0);
     for (i = 0; i < 9; i++) {
         sys_frame_mark();
-        FUN_000391b0(DAT_0005c050);
-        FUN_0003e510(4, 0x20, B000758dc_cl + 0x5d + fr[i], 0);
-        FUN_0002ea04();
-        if (!i) FUN_00038c54(0x11, 1);
-        FUN_0002ea78();
+        gfx_set_draw_page(DAT_0005c050);
+        gfx_draw_resource_picture(4, 0x20, B000758dc_cl + 0x5d + fr[i], 0);
+        hud_draw_view_frame();
+        if (!i) snd_music_play(0x11, 1);
+        gfx_present_page();
         if (i == 6) {
-            FUN_000391b0(DAT_0005c050);
-            FUN_0003e510(4, 0x20, fr[i + 1] + (B000758dc_cl + 0x5d), 0);
-            FUN_0002ea04();
-            FUN_0002aacc();
-            FUN_00037f24(B000758d0_jK + 1);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_resource_picture(4, 0x20, fr[i + 1] + (B000758dc_cl + 0x5d), 0);
+            hud_draw_view_frame();
+            cursor_hide();
+            snd_sfx_play(B000758d0_jK + 1);
             i++;
-            FUN_0001cadc();
-            FUN_0002a288();
+            gfx_wipe_random_rows();
+            cursor_show();
         } else sys_wait_ticks(0x12, 0);
     }
     while (mouse_poll_buttons()) ;
@@ -428,7 +428,7 @@ extern char DAT_0005759c[], *PTR_s__s_loses_a_level__000567dc;
 extern int DAT_0005d8a8[];
 extern unsigned short DAT_00057d9a[][20], DAT_00057d9c[][20];
 extern unsigned char DAT_0005cf5a[];
-extern void FUN_00013c04(int, int), FUN_00013a78(int, int), FUN_0002c21c(char *);
+extern void FUN_00013c04(int, int), FUN_00013a78(int, int), hud_msg_post(char *);
 #define LV(p, c) (*(short *)(M000718e0_iO + 0x20 + (c) * 2 + (p) * 0x248))
 #define L0 (*(short *)(M000718e0_iO + 0x20 + p * 0x248))
 #define L1 (*(short *)(M000718e0_iO + 0x22 + p * 0x248))
@@ -461,7 +461,7 @@ void FUN_0001d1e0(int p)
         DAT_0005cf5a[p] = 1;
         if (DAT_0005d681[p / 2] && DAT_0005d8a8[p / 2] == p) DAT_0005d681[p / 2] = 2;
         sprintf(DAT_0005759c, PTR_s__s_loses_a_level__000567dc, M000718e0_iO + p * 0x248);
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
         FUN_0001d0b0(p, CB(0x15, c + p * 0x248), lv);
         return;
     }
@@ -512,7 +512,7 @@ extern void FUN_0001e284(struct M *m, unsigned char *def, int ctx, int dmg, int 
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
 extern unsigned pf_ticks(void);
 extern int FUN_0001f2d4(int, int);
-extern void FUN_00018a80(int, int, int, int, int), FUN_0002202c(int, int), FUN_00038110(int, int, int, int);
+extern void FUN_00018a80(int, int, int, int, int), FUN_0002202c(int, int), snd_sfx_queue(int, int, int, int);
 extern char *B00072230_c4, *DAT_000567e0;
 extern int B000758bc_al, B000758c0_kK, DAT_0005c658;
 extern unsigned char DAT_0005687e[];
@@ -524,7 +524,7 @@ void FUN_0001d550(struct M *m, unsigned char *def, int ctx)
         for (k = 0; k < 4; k++)
             if (M000718e0_iO[k].fl < 0x4000 && !FUN_0001cee4(k))
                 FUN_0001cd44(k, M000718e0_iO[k].hp + M000718e0_iO[k].f1ea + M000718e0_iO[k].r10b[2]);
-        FUN_00038110(*(unsigned short *)(def + 0x3f) + B000758c0_kK, 0xff, 0, 1);
+        snd_sfx_queue(*(unsigned short *)(def + 0x3f) + B000758c0_kK, 0xff, 0, 1);
         return;
     }
     if (m->type == 8 && m->st == 2) {
@@ -550,7 +550,7 @@ void FUN_0001d550(struct M *m, unsigned char *def, int ctx)
         while (FUN_0001d4e8(who, def)) {
             who = (who + 3) % 4;
             if (who == first) {
-                FUN_00038110(B000758bc_al + 9, 0xff, 0, 1);
+                snd_sfx_queue(B000758bc_al + 9, 0xff, 0, 1);
                 return;
             }
         }
@@ -559,7 +559,7 @@ void FUN_0001d550(struct M *m, unsigned char *def, int ctx)
         if (FUN_0001d4e8(who, def)) {
             k = who ^ 1;
             if (FUN_0001d4e8(k, def)) {
-                FUN_00038110(B000758bc_al + 9, 0xff, 0, 1);
+                snd_sfx_queue(B000758bc_al + 9, 0xff, 0, 1);
                 return;
             }
             who = k;
@@ -611,13 +611,13 @@ void FUN_0001d550(struct M *m, unsigned char *def, int ctx)
             M000718e0_iO[who].f132 &= ~0x4000;
         }
         DAT_0005cf5a[who] = 1;
-        FUN_00038110(*(unsigned short *)(def + 0x3f) + B000758c0_kK, 0xff, 0, 1);
+        snd_sfx_queue(*(unsigned short *)(def + 0x3f) + B000758c0_kK, 0xff, 0, 1);
         FUN_0001ccf4();
         return;
     }
     sprintf(DAT_0005759c, DAT_000567e0, m->type * 0x45 + B00072230_c4);
-    FUN_0002c21c(DAT_0005759c);
-    FUN_00038110(B000758bc_al + 9, 0xff, 0, 1);
+    hud_msg_post(DAT_0005759c);
+    snd_sfx_queue(B000758bc_al + 9, 0xff, 0, 1);
 }
 
 #undef M000718e0_iO
@@ -736,7 +736,7 @@ extern void FUN_0001dc7c(int c, int k, int l); /* module prototype */
 #define M000719ea_cm ((unsigned char *)&B000719ea_cm)
 /* FUN_0001dda4 @ 0001dda4: share xp among the active party members and their classes; announce and apply level gains */
 int sprintf(char *, const char *, ...);
-extern int FUN_000150dc(int, int);  extern void FUN_00013ea4(int, int), FUN_00013de4(int, int), FUN_0002c21c(char *);
+extern int FUN_000150dc(int, int);  extern void FUN_00013ea4(int, int), FUN_00013de4(int, int), hud_msg_post(char *);
 extern char DAT_0005759c[], *PTR_s__s_gains_a__000567e4; extern unsigned short DAT_00057d9c[][20];
  
 #define U16(a, o) (*(unsigned short *)((a) + (o)))
@@ -771,7 +771,7 @@ void FUN_0001dda4(int xp)
                     else FUN_00013de4(who, lvl);
                 }
                 sprintf(DAT_0005759c, PTR_s__s_gains_a__000567e4, M000718e0_iO + who * 0x248);
-                FUN_0002c21c(DAT_0005759c);
+                hud_msg_post(DAT_0005759c);
                 FUN_0001dc7c(who, c, lvl);
             }
             if (S16(M00071900_bm, who * 0x248 + c * 2) > S16(M00071900_bm, best * 2 + who * 0x248)) best = c;
@@ -897,7 +897,7 @@ extern int FUN_0001e0f8(int i); /* module prototype */
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, mid : 11, st : 2; };
 extern int FUN_0003acdc(int), FUN_0002c1dc(int);
 
-extern void FUN_0002c124(int), FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00026524(int), FUN_0003195c(int, int, int, int, int, int, int), FUN_000102a8(int), FUN_00038dcc(int), FUN_00038ef0(void), FUN_00038e58(int, int, int), FUN_00038110(int, int, int, int);
+extern void FUN_0002c124(int), view_render_frame(void), gfx_present_page(void), FUN_00026524(int), FUN_0003195c(int, int, int, int, int, int, int), FUN_000102a8(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
 extern int DAT_0005c6c8, DAT_0005bf44, B000758bc_al, B000758c0_kK;
 extern unsigned char DAT_0005bf38;
 extern char *B00072230_c4;
@@ -928,8 +928,8 @@ void FUN_0001e284(struct M *m, unsigned char *def, int ctx, int dmg, int mode)
             m->hp = FUN_0002c328(1, 3, 0, 0);
             FUN_0002c124(0x3b);
             DAT_0005bf38 = 0;
-            FUN_0002f1c8();
-            FUN_0002ea78();
+            view_render_frame();
+            gfx_present_page();
             DAT_0005bf38 = 1;
             FUN_00026524(1);
             return;
@@ -949,20 +949,20 @@ void FUN_0001e284(struct M *m, unsigned char *def, int ctx, int dmg, int mode)
         FUN_000102a8(0x1f);
         FUN_000102a8(0x20);
         FUN_000102a8(0x21);
-        FUN_00038dcc(0x9c4);
-        FUN_00038ef0();
-        FUN_00038e58(B00075618_b1.b4, 1, 0x9c4);
+        snd_music_fade_out(0x9c4);
+        snd_music_wait_fade();
+        snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
     }
     p = B00072230_c4; p += m->type * 0x45;
-    if (*(short *)(p + 0x43)) FUN_00038110(*(unsigned short *)(p + 0x43) + B000758bc_al, 0xff, 0, 1);
-    else FUN_00038110(B000758bc_al, 0xff, 0, 1);
+    if (*(short *)(p + 0x43)) snd_sfx_queue(*(unsigned short *)(p + 0x43) + B000758bc_al, 0xff, 0, 1);
+    else snd_sfx_queue(B000758bc_al, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
         if (m->type == B00075618_b1.aa[k] && FUN_0001e0f8(ctx)) break;
     if (k == 3) m->done = 1;
     FUN_0001dda4(*(unsigned short *)(def + 0x23));
     return;
 alive:
-    FUN_00038110(*(unsigned short *)(def + 0x41) + B000758c0_kK, 0xff, 0, 1);
+    snd_sfx_queue(*(unsigned short *)(def + 0x41) + B000758c0_kK, 0xff, 0, 1);
 }
 
 /* ---- from src/CODE2/f1e578.c */
@@ -1011,7 +1011,7 @@ extern unsigned char DAT_000567ec[]; extern signed char DAT_0005684b[];
 #define B00071a8a_eK ((int *)((char *)&B000718e0_iO + 426)) /* STANDIN: view, B000718e0_iO + 0x1aa */
 extern int B000758d4_jG, B000758bc_al;
 extern int FUN_00033eac(int, int), FUN_00032e40(int, int), FUN_00029cc4(void);
-extern void FUN_00038110(int, int, int, int), FUN_0002c21c(char *), FUN_00034b48(int, int, int, int);
+extern void snd_sfx_queue(int, int, int, int), hud_msg_post(char *), hud_set_hand_cooldown(int, int, int, int);
 /* Round 54 (4 compiles + trace): a block pointer `it` at the dice call (41) or function-wide (65), `.add + bonus` (8), braces on the solo test (8). The trace shows the -oa memory nodes at the end of the pre-sort list (75-79), so the 0..1-savings insert at 58 of round 49 is not a memory node. */
 int FUN_0001e5f0(int who, int hand, unsigned wpn, int tgt)
 {
@@ -1061,7 +1061,7 @@ int FUN_0001e5f0(int who, int hand, unsigned wpn, int tgt)
             } else dmg = FUN_0002c328(((struct IT *)B000755d8_aw)[wpn].nd, ((struct IT *)B000755d8_aw)[wpn].ds, bonus + ((struct IT *)B000755d8_aw)[wpn].add, n);
             if (snd != -1) {
                 q = B000758d4_jG; /* STANDIN: sound base through a named local (rough-sort entry moved) */
-                FUN_00038110(q + snd, 0xff, 0, 0);
+                snd_sfx_queue(q + snd, 0xff, 0, 0);
             }
             if (wpn == 0x4a) {
                 if (e->kind == 0x17 || e->kind == 0x1f) {
@@ -1082,9 +1082,9 @@ int FUN_0001e5f0(int who, int hand, unsigned wpn, int tgt)
             goto timing;
         }
         sprintf(DAT_0005759c, DAT_000567e8, M000718e0_iO + who * 0x248, e->kind * 0x45 + B00072230_c4);
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
     }
-    FUN_00038110(B000758bc_al + 9, 0xff, 1, 1);
+    snd_sfx_queue(B000758bc_al + 9, 0xff, 1, 1);
 timing:
     if (wpn == -1 || (0x7e <= wpn && wpn <= 0x86)) delay = 0x12;
     else delay = ((struct IT *)B000755d8_aw)[wpn].speed * 9;
@@ -1093,7 +1093,7 @@ timing:
         *(int *)((char *)B00071a7e_dD + hand * 4 + who * 0x248) = FUN_00029cc4() + delay / 2;
         *(int *)((char *)B00071a8a_eK + hand * 4 + who * 0x248) = dmg;
     }
-    FUN_00034b48(who, hand, 0, delay);
+    hud_set_hand_cooldown(who, hand, 0, delay);
     return r;
 }
 

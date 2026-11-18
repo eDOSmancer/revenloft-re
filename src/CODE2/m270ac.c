@@ -149,7 +149,7 @@ void FUN_000271fc(int lvl)
 /* FUN_00027838 @ 00027838: per-day check: a party member who slept badly may fall ill unless the area is safe (branch 1: "{ r = 0; goto roll; }" keeps the original je continue; jmp roll, a bare goto would be folded into the test) */
 /* FUN_00027838 @ 00027838: per-day check: a party member who slept badly may fall ill unless the area is safe */
 int rand(void);
-extern int FUN_0002c1dc(int); extern void FUN_0002c77c(int, int);
+extern int FUN_0002c1dc(int); extern void hud_party_say(int, int);
 extern unsigned char B000718e0_iO[];
 #define B000718f0_hO (*(unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
  extern int DAT_0005c6c8, DAT_0005bf2c;
@@ -169,7 +169,7 @@ void FUN_00027838(void)
         roll:
             r = (unsigned)(rand() * 4) >> 15;
             DAT_0005bf2c = r + 0x32;
-            FUN_0002c77c(k, r + 0x15f);
+            hud_party_say(k, r + 0x15f);
             CH16(off) |= 0x40;
         }
     }
@@ -272,10 +272,10 @@ extern unsigned char DAT_0005bf38, DAT_0005c02f, DAT_0005c02a, DAT_0005c02d, DAT
 extern unsigned char DAT_0005cf50, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_00051760[], DAT_00055760[];
 extern short B0007b61c_dd[];
 extern unsigned char *DAT_0005cb3c[], *DAT_0005cd3c[];  
-extern void FUN_0002c124(int), FUN_00029ccc(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), FUN_00038dcc(int);
-extern void mem_free(void *), FUN_00030850(void), pf_file_close(int), FUN_00041edc(int), FUN_00041f38(int), FUN_00041f94(void);
-extern void FUN_00029cf4(void), FUN_00038ef0(void), FUN_00038e58(int, int, int), FUN_0002f8e0(int), FUN_000100b8(void), FUN_0002c160(int), FUN_00010010(int, int), FUN_0001ccf4(void);
-extern int pf_file_open_read(char *), FUN_00039050(void), FUN_00039048(void), FUN_0002c328(int, int, int, int), FUN_0002c1dc(int), FUN_000253fc(void); extern void *mem_alloc(int);
+extern void FUN_0002c124(int), FUN_00029ccc(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), snd_music_fade_out(int);
+extern void mem_free(void *), FUN_00030850(void), pf_file_close(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void);
+extern void FUN_00029cf4(void), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), view_set_palette_set(int), FUN_000100b8(void), FUN_0002c160(int), FUN_00010010(int, int), FUN_0001ccf4(void);
+extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), FUN_0002c328(int, int, int, int), FUN_0002c1dc(int), FUN_000253fc(void); extern void *mem_alloc(int);
 void FUN_000281b4(int lvl)
 {
     int t; short n; unsigned char *tmp; int saved; int old; int fh; int k; int off; char name[11] = "levels.dat"; unsigned char it[10]; int j; int from; unsigned char *p; int cnt; int o;
@@ -305,7 +305,7 @@ void FUN_000281b4(int lvl)
     DAT_0005c6c8 = lvl;
     pf_file_read(((unsigned char *)&B00075618_b1), 0x2a4, fh);
     j = B00075618_b1.b4;
-    if (FUN_00039050() != j || FUN_00039048() != 1) FUN_00038dcc(0x9c4);
+    if (snd_music_get_group() != j || snd_music_get_song() != 1) snd_music_fade_out(0x9c4);
     FUN_000270ac();
     memset(M000698e0_b7, 0, 0x8000);
     for (k = 0; k < B00075618_b1.h; k++) pf_file_read(M000698e0_b7 + B00075618_b1.w * k, B00075618_b1.w * sizeof(short), fh);
@@ -444,22 +444,22 @@ void FUN_000281b4(int lvl)
     if (k < 0x7ff) pf_file_read(DAT_00055760, k, fh);
     pf_file_close(fh);
     if (B00075618_b1.solo == 0xff) {
-        FUN_00041edc(DAT_000581ad[lvl * 3]);
-        FUN_00041f38(DAT_000581ae[lvl * 3]);
+        shade_set_ambient(DAT_000581ad[lvl * 3]);
+        shade_set_boost(DAT_000581ae[lvl * 3]);
     }
     DAT_0005f9cc = -1;
-    FUN_00041f94();
+    sky_hourly_update();
     FUN_00029cf4();
     DAT_0005c038 = 0;
     if (!B00075618_b1.b2) B00075618_b1.b2 = 1;
     DAT_0005c02d = 0x80 - ((0x80 - B00075618_b1.b2) * DAT_0005c02a + 0x40) / 0x80;
     j = B00075618_b1.b4;
-    if (FUN_00039050() != j || FUN_00039048() != 1) {
-        FUN_00038ef0();
-        FUN_00038e58(B00075618_b1.b4, 1, 0x9c4);
+    if (snd_music_get_group() != j || snd_music_get_song() != 1) {
+        snd_music_wait_fade();
+        snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
     }
     if (!DAT_000581ac[lvl * 3] && !DAT_0005c034) DAT_0005c034 = -1;
-    FUN_0002f8e0(DAT_000581ac[lvl * 3]);
+    view_set_palette_set(DAT_000581ac[lvl * 3]);
     if (lvl == 0x17) DAT_0005bf44 = 4;
     if (lvl == 0x15) DAT_0005bf44 = 0xc;
     if (lvl == 0xb) DAT_0005bf44 = 0x3d;

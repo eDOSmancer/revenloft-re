@@ -5,13 +5,13 @@ char B0007b64e_bV[34];
 unsigned char B0007b644_dg[10];
 unsigned B0007b640_gk;
 /* BSS end */
-/* Module: mouse_present, mouse_is_swift, mouse_button_count, FUN_0003e374, FUN_0003e404, FUN_0003e438, FUN_0003e488,
-   FUN_0003e4a4, FUN_0003e4f4, FUN_0003e510, FUN_0003e538, FUN_0003e564, FUN_0003e590, FUN_0003e5d4,
+/* Module: mouse_present, mouse_is_swift, mouse_button_count, gfx_draw_frame, gfx_remap_picture, gfx_draw_picture_part_clip, gfx_draw_picture_clip,
+   gfx_draw_picture_part, gfx_draw_picture, gfx_draw_resource_picture, gfx_mirror_picture, gfx_flip_picture, pagestack_push, pagestack_pop,
    sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook,
    sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files,
    res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru,
    res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init,
-   FUN_0003f468, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, FUN_0003f5f4, sys_quit_disable,
+   ui_set_msgbox_style, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, ui_msgbox, sys_quit_disable,
    sys_quit_enable, sys_quit_enabled, sys_request_quit, sys_poll_quit */
 /* ---- from build/var/mod/parts/p3e340.c */
 /* mouse_present @ 0003e340: value behind a short pointer */
@@ -29,29 +29,29 @@ extern short *DAT_0005f04c;
 int mouse_button_count(void) { if (*DAT_0005f04c) return DAT_0005f04c[1]; return 0; }
 
 /* ---- from build/var/mod/parts/p3e374.c */
-/* FUN_0003e374 @ 0003e374: draw a w x h frame at (x, y) in colour col */
-extern void FUN_000391e0(int, int, int, unsigned char), FUN_00039208(int, int, int, unsigned char);
-void FUN_0003e374(int x, int y, int w, int h, unsigned char col)
+/* gfx_draw_frame @ 0003e374: draw a w x h frame at (x, y) in colour col */
+extern void gfx_vline(int, int, int, unsigned char), gfx_hline(int, int, int, unsigned char);
+void gfx_draw_frame(int x, int y, int w, int h, unsigned char col)
 {
-    FUN_000391e0(x, y, h, col);
-    if (w > 2) FUN_00039208(x + 1, y, w - 2, col);
-    if (w > 1) FUN_000391e0(x + w - 1, y, h, col);
-    if (w > 2 && h > 1) FUN_00039208(x + 1, y + h - 1, w - 2, col);
+    gfx_vline(x, y, h, col);
+    if (w > 2) gfx_hline(x + 1, y, w - 2, col);
+    if (w > 1) gfx_vline(x + w - 1, y, h, col);
+    if (w > 2 && h > 1) gfx_hline(x + 1, y + h - 1, w - 2, col);
 }
 
 /* ---- from build/var/mod/parts/p3e404.c */
-/* FUN_0003e404 @ 0003e404 */
-extern void FUN_0003aa9c(int, int, char *);
-void FUN_0003e404(int a, char *p)
+/* gfx_remap_picture @ 0003e404 */
+extern void gfx_remap_sprite(int, int, char *);
+void gfx_remap_picture(int a, char *p)
 {
     int i;
-    for (i = 0; i < *(unsigned short *)(p + 2); i++) FUN_0003aa9c(i, a, p);
+    for (i = 0; i < *(unsigned short *)(p + 2); i++) gfx_remap_sprite(i, a, p);
 }
 
 /* ---- from build/var/mod/parts/p3e438.c */
-/* FUN_0003e438 @ 0003e438: draw rows first..last of an image, one strip per row, stepping y by the image row height */
-extern void FUN_00039804(int, int, int, unsigned short *);
-void FUN_0003e438(int y, int x, int first, int last, unsigned short *img)
+/* gfx_draw_picture_part_clip @ 0003e438: draw rows first..last of an image, one strip per row, stepping y by the image row height */
+extern void gfx_draw_image_clipped(int, int, int, unsigned short *);
+void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img)
 {
     int k, step;
     if (last == -1) last = img[1];
@@ -59,24 +59,24 @@ void FUN_0003e438(int y, int x, int first, int last, unsigned short *img)
     k = first;
     step = img[2];
     for (; k < last; k++) {
-        FUN_00039804(k, y, x, img);
+        gfx_draw_image_clipped(k, y, x, img);
         y += step;
     }
 }
 
 /* ---- from build/var/mod/parts/p3e488.c */
-extern void FUN_0003e438(int y, int x, int first, int last, unsigned short *img); /* module prototype */
-extern void FUN_0003e4a4(int y, int x, int first, int last, unsigned short *img); /* module prototype */
-#define FUN_0003e438 ((void (*)(int, int, int, int, int))FUN_0003e438)
-/* FUN_0003e488, FUN_0003e4f4 */
+extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img); /* module prototype */
+extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img); /* module prototype */
+#define gfx_draw_picture_part_clip ((void (*)(int, int, int, int, int))gfx_draw_picture_part_clip)
+/* gfx_draw_picture_clip, gfx_draw_picture */
  
-void FUN_0003e488(int a, int b, int c) { FUN_0003e438(a, b, 0, -1, c); }
+void gfx_draw_picture_clip(int a, int b, int c) { gfx_draw_picture_part_clip(a, b, 0, -1, c); }
 
-#undef FUN_0003e438
+#undef gfx_draw_picture_part_clip
 /* ---- from build/var/mod/parts/p3e4a4.c */
-/* FUN_0003e4a4 @ 0003e4a4: draw rows (masked) first..last of an image, one strip per row, stepping y by the image row height */
-extern void FUN_0003939c(int, int, int, unsigned short *);
-void FUN_0003e4a4(int y, int x, int first, int last, unsigned short *img)
+/* gfx_draw_picture_part @ 0003e4a4: draw rows (masked) first..last of an image, one strip per row, stepping y by the image row height */
+extern void gfx_draw_image(int, int, int, unsigned short *);
+void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img)
 {
     int k, step;
     if (last == -1) last = img[1];
@@ -84,69 +84,69 @@ void FUN_0003e4a4(int y, int x, int first, int last, unsigned short *img)
     k = first;
     step = img[2];
     for (; k < last; k++) {
-        FUN_0003939c(k, y, x, img);
+        gfx_draw_image(k, y, x, img);
         y += step;
     }
 }
 
 /* ---- from build/var/mod/parts/p3e4f4.c */
-extern void FUN_0003e438(int y, int x, int first, int last, unsigned short *img); /* module prototype */
-extern void FUN_0003e4a4(int y, int x, int first, int last, unsigned short *img); /* module prototype */
-#define FUN_0003e4a4 ((void (*)(int, int, int, int, int))FUN_0003e4a4)
+extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img); /* module prototype */
+extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img); /* module prototype */
+#define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
  
 
-void FUN_0003e4f4(int a, int b, int c) { FUN_0003e4a4(a, b, 0, -1, c); }
+void gfx_draw_picture(int a, int b, int c) { gfx_draw_picture_part(a, b, 0, -1, c); }
 
-#undef FUN_0003e4a4
+#undef gfx_draw_picture_part
 /* ---- from build/var/mod/parts/p3e510.c */
-extern void FUN_0003e4a4(int y, int x, int first, int last, unsigned short *img); /* module prototype */
+extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img); /* module prototype */
 extern int *res_get(int a, int b); /* module prototype */
-#define FUN_0003e4a4 ((void (*)(int, int, int, int, int))FUN_0003e4a4)
+#define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
 #define res_get ((int (*)(int, int))res_get)
-/* FUN_0003e510 @ 0003e510 */
+/* gfx_draw_resource_picture @ 0003e510 */
  
-void FUN_0003e510(int a, int b, int c, int d) { int r = res_get(c, d); FUN_0003e4a4(a, b, 0, -1, r); }
+void gfx_draw_resource_picture(int a, int b, int c, int d) { int r = res_get(c, d); gfx_draw_picture_part(a, b, 0, -1, r); }
 
-#undef FUN_0003e4a4
+#undef gfx_draw_picture_part
 #undef res_get
 /* ---- from build/var/mod/parts/p3e538.c */
-/* FUN_0003e538 @ 0003e538 */
-extern void FUN_0003a258(int, char *);
-void FUN_0003e538(char *p)
+/* gfx_mirror_picture @ 0003e538 */
+extern void gfx_mirror_sprite(int, char *);
+void gfx_mirror_picture(char *p)
 {
     int i;
-    for (i = 0; i < *(unsigned short *)(p + 2); i++) FUN_0003a258(i, p);
+    for (i = 0; i < *(unsigned short *)(p + 2); i++) gfx_mirror_sprite(i, p);
 }
 
 /* ---- from build/var/mod/parts/p3e564.c */
-/* FUN_0003e564 @ 0003e564: draw every row of image img */
-extern void FUN_0003a308(int, unsigned short *);
-void FUN_0003e564(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) FUN_0003a308(k, img); }
+/* gfx_flip_picture @ 0003e564: draw every row of image img */
+extern void gfx_flip_sprite(int, unsigned short *);
+void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) gfx_flip_sprite(k, img); }
 
 /* ---- from build/var/mod/parts/p3e590.c */
 extern void sys_fatal(char *msg); /* module prototype */
-/* FUN_0003e590 @ 0003e590: push the page stack (the post-increment index form also compiles like the original under the module's -oa; n = count, count = n + 1 does not) */
- extern void FUN_000391b0(unsigned char);
+/* pagestack_push @ 0003e590: push the page stack (the post-increment index form also compiles like the original under the module's -oa; n = count, count = n + 1 does not) */
+ extern void gfx_set_draw_page(unsigned char);
 extern unsigned char DAT_0005f0d0, B0007b644_dg[10], DAT_0005ef4d;
 
-void FUN_0003e590(unsigned char page)
+void pagestack_push(unsigned char page)
 {
     if (DAT_0005f0d0 == 10) sys_fatal("Page Stack Overflow");
     B0007b644_dg[DAT_0005f0d0++] = DAT_0005ef4d;
-    FUN_000391b0(page);
+    gfx_set_draw_page(page);
 }
 
 /* ---- from build/var/mod/parts/p3e5d4.c */
 extern void sys_fatal(char *msg); /* module prototype */
-/* FUN_0003e5d4 @ 0003e5d4: pop the page stack */
- extern void FUN_000391b0(unsigned char);
+/* pagestack_pop @ 0003e5d4: pop the page stack */
+ extern void gfx_set_draw_page(unsigned char);
 extern unsigned char DAT_0005f0d0, B0007b644_dg[10];
 
-void FUN_0003e5d4(void)
+void pagestack_pop(void)
 {
     if (DAT_0005f0d0 == 0) sys_fatal("Page Stack Underflow");
     DAT_0005f0d0--;
-    FUN_000391b0(B0007b644_dg[DAT_0005f0d0]);
+    gfx_set_draw_page(B0007b644_dg[DAT_0005f0d0]);
 }
 
 /* ---- from build/var/mod/parts/p3e608.c */
@@ -436,7 +436,7 @@ struct GRP { int fh, nloaded, n; struct REC *rec; };
  extern void (*DAT_0005f0cc)(int, int); extern struct RES B0007b670_fk;
 extern void mem_free(void *);
  
-extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *FUN_000386c4(struct RES *, int), *FUN_00038020(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *ALT_00047590(struct RES *, int);
+extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *ALT_00047590(struct RES *, int);
 /* the second name of the type-7 loader is an object-level alias of res_load_packed_blob (one function, two C names, so the
    compiler keeps the two cases apart as in the original); the object references res_load_packed_blob for both (round 18) */
 #pragma aux ALT_00047590 "res_load_packed_blob";
@@ -456,8 +456,8 @@ void res_load(int idx, int grp)
         switch (B0007b670_fk.k) {
         case 1: DAT_0005f0b8[grp].rec[idx].data = res_sprite_load(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 2: DAT_0005f0b8[grp].rec[idx].data = res_font_load(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 3: DAT_0005f0b8[grp].rec[idx].data = FUN_000386c4(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 4: DAT_0005f0b8[grp].rec[idx].data = FUN_00038020(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 3: DAT_0005f0b8[grp].rec[idx].data = snd_music_read_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 4: DAT_0005f0b8[grp].rec[idx].data = snd_sfx_read_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 5: DAT_0005f0b8[grp].rec[idx].data = res_load_sound_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 6: DAT_0005f0b8[grp].rec[idx].data = res_load_packed_blob(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 7: DAT_0005f0b8[grp].rec[idx].data = ALT_00047590(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
@@ -477,14 +477,14 @@ void res_load(int idx, int grp)
 #pragma pack()
 /* ---- from build/var/mod/parts/p3efd0.c */
 #define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
-/* Round 18: MATCH in module 0x3e340 with d declared in an inner block after the head test (lever catalogue: inner-block scope reorders the cross-block nodes; the b*16+g / a*9 tie flips to the original). Earlier note: NEAR MISS 226/226 with -oa, 16 lines: case 7 calls the same address as case 6 under another name (ALT_000475f0; in CODE.1 the two cases call different functions, FUN_0001e1f4 and FUN_0001e26c), which keeps the compiler from merging the two tails; left: the entry address takes ebx for g + b * 16 and edx for a * 9 (original edx and ebx: "b * 16 + g" operand order); index spellings, casts, pointer locals and parameter types do not change it tried 2026-11-10: the rest of the function matches; only the two index temporaries swap (orig b*16 in edx, a*9 in ebx which the switch value reuses). Without the switch our compile gives the original registers. Switching on a local k gives ebx right but k as int moves the movzx (as unsigned short/short +2 bytes); .n-- forms, store order, b[DAT] and *(DAT+b) spellings change nothing. 2026-11-10 (module round): Q1 no clobber, Q2 no live-range difference, Q3 an allocation tie (recipe 28): the head computes b*16/a*9 in the form res_lock/f1b4/f29c have alone, the original in the form of its own tail; in FUN_0003f468 the same two forms flip between blocks with the spelling of the other block. Q4 no. Tried: the head test as two returns, the body under the inverted test (both unchanged, 16 lines). Tie round 3 (2026-11-11, gate IDENTICAL in module 0x3e340): (a) b*16+g (t8) and a (t88) tie at savings 6, t88 first; tiemodel: removing one of DAT_0005f0b8's, a's, the type bit-field's or a head temp's node, or one more zero-savings node at positions 0-7, flips it. 600 instrument variants (parameter types of a, b and d, head test forms, n-- forms, (DAT+b)-> and (t+a)-> spellings): none closer; no 10.0a compile. Tie round 4 (2026-11-11, instrument with the reversed declaration chain, gate IDENTICAL): (a) b*16+g (t9) and a*9 (t89) tie at 6; whatif: move a's parameter node, remove DAT_0005f0b8's -oa node or a block-local temp, or one more node at the list front. Levers of the catalogue tried (ALLOCATOR.md "Lever catalogue"): parameter types of a, b and d with the module prototypes (192, int/unsigned/long one code, char/short change the code), tail forms with e/s pointers and n-- spellings (20); DAT_0005f0b8 cannot be a structure member (res_unlock_all_but_font caches its neighbours DAT_0005f0b4/DAT_0005f0c0 as scalars). No match; no 10.0a compile. */
+/* Round 18: MATCH in module 0x3e340 with d declared in an inner block after the head test (lever catalogue: inner-block scope reorders the cross-block nodes; the b*16+g / a*9 tie flips to the original). Earlier note: NEAR MISS 226/226 with -oa, 16 lines: case 7 calls the same address as case 6 under another name (ALT_000475f0; in CODE.1 the two cases call different functions, FUN_0001e1f4 and FUN_0001e26c), which keeps the compiler from merging the two tails; left: the entry address takes ebx for g + b * 16 and edx for a * 9 (original edx and ebx: "b * 16 + g" operand order); index spellings, casts, pointer locals and parameter types do not change it tried 2026-11-10: the rest of the function matches; only the two index temporaries swap (orig b*16 in edx, a*9 in ebx which the switch value reuses). Without the switch our compile gives the original registers. Switching on a local k gives ebx right but k as int moves the movzx (as unsigned short/short +2 bytes); .n-- forms, store order, b[DAT] and *(DAT+b) spellings change nothing. 2026-11-10 (module round): Q1 no clobber, Q2 no live-range difference, Q3 an allocation tie (recipe 28): the head computes b*16/a*9 in the form res_lock/f1b4/f29c have alone, the original in the form of its own tail; in ui_set_msgbox_style the same two forms flip between blocks with the spelling of the other block. Q4 no. Tried: the head test as two returns, the body under the inverted test (both unchanged, 16 lines). Tie round 3 (2026-11-11, gate IDENTICAL in module 0x3e340): (a) b*16+g (t8) and a (t88) tie at savings 6, t88 first; tiemodel: removing one of DAT_0005f0b8's, a's, the type bit-field's or a head temp's node, or one more zero-savings node at positions 0-7, flips it. 600 instrument variants (parameter types of a, b and d, head test forms, n-- forms, (DAT+b)-> and (t+a)-> spellings): none closer; no 10.0a compile. Tie round 4 (2026-11-11, instrument with the reversed declaration chain, gate IDENTICAL): (a) b*16+g (t9) and a*9 (t89) tie at 6; whatif: move a's parameter node, remove DAT_0005f0b8's -oa node or a block-local temp, or one more node at the list front. Levers of the catalogue tried (ALLOCATOR.md "Lever catalogue"): parameter types of a, b and d with the module prototypes (192, int/unsigned/long one code, char/short change the code), tail forms with e/s pointers and n-- spellings (20); DAT_0005f0b8 cannot be a structure member (res_unlock_all_but_font caches its neighbours DAT_0005f0b4/DAT_0005f0c0 as scalars). No match; no 10.0a compile. */
 /* res_release @ 0003efd0: release entry a of menu group b: free what it holds by type, then clear it and count it out of the group */
 #pragma pack(1)
 struct E { unsigned short type : 4, off : 1, rest : 11; unsigned char g; unsigned short pr; int data; };
 #pragma pack()
 struct S { int a, n, c; struct E *t; };
 
-extern void res_sprite_free(int), res_font_free(int), FUN_0003871c(int), FUN_00038078(int), res_free_sound_block(int), res_free_packed_blob(int), ALT_000475f0(int);
+extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob(int), ALT_000475f0(int);
 /* the type-7 free under its second name: an object-level alias of res_free_packed_blob (see f3ecb4.c) */
 #pragma aux ALT_000475f0 "res_free_packed_blob";
 void res_release(int a, int b)
@@ -496,8 +496,8 @@ void res_release(int a, int b)
     switch (DAT_0005f0b8[b].t[a].type) {
     case 1: if (DAT_0005f0b8[b].t[a].g == 1) res_sprite_free(d); break;
     case 2: res_font_free(d); break;
-    case 3: FUN_0003871c(d); break;
-    case 4: FUN_00038078(d); break;
+    case 3: snd_music_free_block(d); break;
+    case 4: snd_sfx_free_block(d); break;
     case 5: res_free_sound_block(d); break;
     case 6: if (DAT_0005f0b8[b].t[a].g == 1) res_free_packed_blob(d); break;
     case 7: if (DAT_0005f0b8[b].t[a].g == 1) ALT_000475f0(d); break;
@@ -631,7 +631,7 @@ extern void res_open_files(char *name, int n); /* module prototype */
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
 extern char *DAT_0005f050;
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), FUN_00037d20(char *, int, int, int, int), FUN_000382bc(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
 #define SW(o) (*(short *)(p + (o)))
 /* sys_critical_error_handler @ 0003f2e0: _harderr handler: remember the error code, ignore the error */
@@ -643,7 +643,7 @@ int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned
 
 extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
 extern char *DAT_0005f050;
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), FUN_00037d20(char *, int, int, int, int), FUN_000382bc(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
 
 /* sys_init @ 0003f2ec */
@@ -676,8 +676,8 @@ void sys_init(int a, int b)
             outp(SW(0xa) + 4, 0x83);
             outp(SW(0xa) + 5, 0xb);
         }
-        if (SW(0x14)) FUN_00037d20(p + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
-        FUN_000382bc(p + 0x16, SW(0), SW(2), SW(4), SW(6));
+        if (SW(0x14)) snd_sfx_init(p + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
+        snd_music_init(p + 0x16, SW(0), SW(2), SW(4), SW(6));
     }
     mouse_set_range_x(0, 0x27e);
     mouse_set_range_y(0, 0xc7);
@@ -689,14 +689,14 @@ void sys_init(int a, int b)
 #undef SW
 /* ---- from build/var/mod/parts/p3f468.c */
 extern void res_load(int idx, int grp); /* module prototype */
-/* FUN_0003f468 @ 0003f468: select menu entry b of the current menu */
+/* ui_set_msgbox_style @ 0003f468: select menu entry b of the current menu */
 #pragma pack(1)
 /* struct RE: defined above */
 #pragma pack()
 /* struct RF: defined above */
 
 extern int DAT_0005f0c0; extern char *DAT_0005f0bc; extern struct RF *DAT_0005f0b8; extern unsigned char DAT_0005f0c4;
-void FUN_0003f468(char *a, int b, char c)
+void ui_set_msgbox_style(char *a, int b, char c)
 {
     if (DAT_0005f0c0 != -1) { if (DAT_0005f0b8->tab[DAT_0005f0c0].f2) DAT_0005f0b8->tab[DAT_0005f0c0].ld = 0; }
     DAT_0005f0c0 = b;
@@ -711,7 +711,7 @@ void FUN_0003f468(char *a, int b, char c)
 extern void res_close_files(void); /* module prototype */
 /* sys_shutdown_devices @ 0003f4e0: shut down sound, video and input */
 #include "snd.h"
-extern short *mouse_reset(void); extern void FUN_000385d4(void), FUN_00037ecc(void), irq_restore(void);
+extern short *mouse_reset(void); extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
 extern int DAT_0005ee78, DAT_0005ee40; extern struct RF *DAT_0005f0b8; extern char *DAT_0005f050;
 void sys_shutdown_devices(void)
 {
@@ -720,8 +720,8 @@ void sys_shutdown_devices(void)
     p = DAT_0005f050;
     snd = DAT_0005ee78 | DAT_0005ee40;
     if (*(short *)(p + 8) != 0x71) {
-        FUN_000385d4();
-        if (*(short *)(p + 0x14)) FUN_00037ecc();
+        snd_music_shutdown();
+        if (*(short *)(p + 0x14)) snd_sfx_shutdown();
         if (snd) ail_shutdown(0);
     }
     if (DAT_0005f0b8) res_close_files();
@@ -730,13 +730,13 @@ void sys_shutdown_devices(void)
 
 /* ---- from build/var/mod/parts/p3f540.c */
 extern void sys_shutdown_devices(void); /* module prototype */
-extern int FUN_0003f5f4(char *msg, int mode); /* module prototype */
+extern int ui_msgbox(char *msg, int mode); /* module prototype */
 /* sys_exit @ 0003f540, sys_shutdown @ 0003f554, sys_request_quit @ 0003f860, sys_poll_quit @ 0003f868: shutdown
    and the quit key.  One file because sys_poll_quit calls sys_shutdown(1), which 10.0a expands one level: the
    nested sys_exit call stays a call (recipe 26), while sys_shutdown itself expands sys_exit. */
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
-extern void FUN_000390f4(int);
+extern void gfx_set_mode(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
@@ -744,7 +744,7 @@ extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0
 void sys_exit(int code) { app_exit_hook(); exit(code); }
 
 extern void app_exit_hook(void); void exit(int);
-extern void FUN_000390f4(int);
+extern void gfx_set_mode(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
@@ -752,27 +752,27 @@ extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0
 /* sys_shutdown: shut the display down; with quit set also exit to DOS */
 void sys_shutdown(int quit)
 {
-    FUN_000390f4(0xff);
+    gfx_set_mode(0xff);
     sys_shutdown_devices();
     if (quit) sys_exit(1);
 }
 
 /* ---- from build/var/mod/parts/p3f580.c */
 extern void sys_shutdown_devices(void); /* module prototype */
-extern int FUN_0003f5f4(char *msg, int mode); /* module prototype */
+extern int ui_msgbox(char *msg, int mode); /* module prototype */
 /* sys_fatal @ 0003f580: fatal error: show msg in the game's own box when possible, shut down, print it and exit(1) */
- extern void FUN_000390f4(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
+ extern void gfx_set_mode(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
 extern int DAT_0005f0c0; extern unsigned char DAT_0005f0b1;
 void sys_fatal(char *msg)
 {
     int k;
     if (DAT_0005f0c0 != -1 && !(DAT_0005f0b1 & 0x80)) {
-        k = FUN_0003f5f4(msg, 0);
-        FUN_000390f4(0xff);
+        k = ui_msgbox(msg, 0);
+        gfx_set_mode(0xff);
         sys_shutdown_devices();
         if (k == 0x54) pf_dos_print(msg);
     } else {
-        FUN_000390f4(0xff);
+        gfx_set_mode(0xff);
         sys_shutdown_devices();
         pf_dos_print(msg);
     }
@@ -782,32 +782,32 @@ void sys_fatal(char *msg)
 
 /* ---- from build/var/mod/parts/p3f5f4.c */
 extern int sys_wait_ticks(unsigned t, int flags); /* module prototype */
-#define FUN_000391b0 ((void (*)(unsigned char))FUN_000391b0)
-/* FUN_0003f5f4 @ 0003f5f4: message box: save the top strip, print msg centred, wait (mode > 1: timed, 1: Y/N, 0: space or T), restore; returns the key (module 0x3e340 is -oa. Frame slots of pg/lim: no register is involved (Q1 no clobber, Q2 equal live ranges, Q4 both stay in memory across the calls); Q3 the slot order follows the order of the conflict list, which -oa extends by the globals; declaration order fitted with tools/modclimb.py under -oa, 14 compiles) */
-extern void pf_dos_print(char *), FUN_000392bc(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), FUN_000404f4(int, int), FUN_000403c8(char *, int), pf_video_set_split_row(int), FUN_0003932c(void *, int, int, int, int), mem_free(void *);
-extern int FUN_0004058c(void), FUN_00040594(void), FUN_00040288(char *, int), pf_key_get(void); extern void *mem_alloc(int);
+#define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
+/* ui_msgbox @ 0003f5f4: message box: save the top strip, print msg centred, wait (mode > 1: timed, 1: Y/N, 0: space or T), restore; returns the key (module 0x3e340 is -oa. Frame slots of pg/lim: no register is involved (Q1 no clobber, Q2 equal live ranges, Q4 both stay in memory across the calls); Q3 the slot order follows the order of the conflict list, which -oa extends by the globals; declaration order fitted with tools/modclimb.py under -oa, 14 compiles) */
+extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), text_set_pos(int, int), text_draw_string(char *, int), pf_video_set_split_row(int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
+extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void); extern void *mem_alloc(int);
 extern unsigned char DAT_0005ef3c, DAT_0005ef4d, DAT_0005ef4e, DAT_0005ef3e, DAT_0005f0c4; extern int DAT_0005f0c0; extern short DAT_0005ef47;
-int FUN_0003f5f4(char *msg, int mode)
+int ui_msgbox(char *msg, int mode)
 {
     int oy; unsigned char pg; int ox; int key, w, k, h; unsigned char lim; void *save;
     if (DAT_0005ef3c != 0xff) {
     lim = 0xff;
     pg = DAT_0005ef4d;
-    ox = FUN_0004058c();
-    oy = FUN_00040594();
+    ox = text_get_row();
+    oy = text_get_col();
     w = 0x140;
-    if (DAT_0005ef3c != 5 && DAT_0005ef4d != DAT_0005ef4e) FUN_000391b0(DAT_0005ef4e);
+    if (DAT_0005ef3c != 5 && DAT_0005ef4d != DAT_0005ef4e) gfx_set_draw_page(DAT_0005ef4e);
     else if (DAT_0005ef3c == 5) {
-        FUN_000391b0(0);
+        gfx_set_draw_page(0);
         w -= 8;
     }
     save = mem_alloc(DAT_0005ef3e * 0x140);
     w--;
-    FUN_000392bc(save, 0, 0, DAT_0005ef3e, 0x140);
+    gfx_get_block(save, 0, 0, DAT_0005ef3e, 0x140);
     for (k = 0; k < DAT_0005ef3e; k++) pf_video_draw_line(k, 0, k, w, DAT_0005f0c4 - k);
     if (DAT_0005f0c0 != -1 && msg) {
-        FUN_000404f4(0, 0xa0 - FUN_00040288(msg, DAT_0005f0c0) / 2);
-        FUN_000403c8(msg, DAT_0005f0c0);
+        text_set_pos(0, 0xa0 - text_width(msg, DAT_0005f0c0) / 2);
+        text_draw_string(msg, DAT_0005f0c0);
     }
     if (DAT_0005ef3c == 5 && DAT_0005ef4e) {
         lim = DAT_0005ef47;
@@ -821,10 +821,10 @@ int FUN_0003f5f4(char *msg, int mode)
     } else {
         do key = pf_key_get(); while (key != 0x20 && key != 0x54);
     }
-    FUN_0003932c(save, 0, 0, DAT_0005ef3e, 0x140);
+    gfx_put_block(save, 0, 0, DAT_0005ef3e, 0x140);
     mem_free(save);
-    FUN_000391b0(pg);
-    FUN_000404f4(ox, oy);
+    gfx_set_draw_page(pg);
+    text_set_pos(ox, oy);
     if (DAT_0005ef3c == 5 && lim != 0xff && DAT_0005ef4e) pf_video_set_split_row(lim);
     return key;
     }
@@ -832,7 +832,7 @@ int FUN_0003f5f4(char *msg, int mode)
     return 0;
 }
 
-#undef FUN_000391b0
+#undef gfx_set_draw_page
 /* ---- from build/var/mod/parts/p3f83c.c */
 /* sys_quit_disable @ 0003f83c: set the top bit of the display flags */
 extern unsigned char DAT_0005f0b1;
@@ -850,9 +850,9 @@ int sys_quit_enabled(void) { return (DAT_0005f0b1 & 0x80) == 0; }
 
 /* ---- from build/var/mod/parts/p3f860.c */
 extern void sys_shutdown_devices(void); /* module prototype */
-extern int FUN_0003f5f4(char *msg, int mode); /* module prototype */
+extern int ui_msgbox(char *msg, int mode); /* module prototype */
 extern void app_exit_hook(void); void exit(int);
-extern void FUN_000390f4(int);
+extern void gfx_set_mode(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
@@ -863,7 +863,7 @@ void sys_poll_quit(void);
 void sys_request_quit(void) { DAT_0005f0b1 |= 1; sys_poll_quit(); }
 
 extern void app_exit_hook(void); void exit(int);
-extern void FUN_000390f4(int);
+extern void gfx_set_mode(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
@@ -877,7 +877,7 @@ void sys_poll_quit(void)
         strcpy(buf, "Quit ");
         if (DAT_0005f0bc) strcat(buf, DAT_0005f0bc);
         strcat(buf, " (Y/N) ?");
-        if (FUN_0003f5f4(buf, 1) == 'Y') sys_shutdown(1);
+        if (ui_msgbox(buf, 1) == 'Y') sys_shutdown(1);
         DAT_0005f0b2 = 0;
         DAT_0005f0b1 = 0;
     }

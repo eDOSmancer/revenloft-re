@@ -26,11 +26,11 @@ extern struct LEV B00075618_b1;
 /* party position (0x755d0 x, 0x755d4 y, 16.16 fixed point): no shared declaration.  The original reads the same bytes as
    three independent scalars: the int (FUN_00025534 changes shape when it is a member or a cast view), the cell short at
    +2 (FUN_00030a24, FUN_0002b27c: a cast or member raises the node count and swaps the operand order) and the fraction
-   ushort at +0 (FUN_0002f1c8 loses its match as a cast view).  Listed as a contradiction in MODULES.md "Shared
+   ushort at +0 (view_render_frame loses its match as a cast view).  Listed as a contradiction in MODULES.md "Shared
    declarations"; each file keeps its own declaration. */
 
 /* the loaded tables: item records (0x41 bytes each) and object types (7 bytes each).  Both pointers are scalars: under
-   -oa FUN_00022180 and FUN_0002ea90 keep the item pointer in a register (as a structure member they reload it at every use
+   -oa FUN_00022180 and hud_draw_hand_button keep the item pointer in a register (as a structure member they reload it at every use
    and grow by 27 and 3 bytes).  struct IT is completed where its fields are used: the files still define different layouts,
    so they read the table through a cast to their own view. */
 struct IT;

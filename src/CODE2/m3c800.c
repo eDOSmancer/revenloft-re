@@ -181,7 +181,7 @@ extern unsigned char *B000755dc_aX; extern int DAT_0005c6c8;
 #define B00072230_c4 (*(struct MT **)&B00072230_c4)
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
-extern void FUN_0002c0c0(int), FUN_000281b4(int);
+extern void view_set_facing(int), FUN_000281b4(int);
 int FUN_0003cc88(unsigned y, unsigned x, int who)
 {
     int i; unsigned a, b, c, d; unsigned char *t;
@@ -205,7 +205,7 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
                             ((short *)&M000755d0_ao)[0] = 0x8000;
                             ((short *)&M000755d4_ak)[1] = 0xa;
                             ((short *)&M000755d4_ak)[0] = 0x8000;
-                            FUN_0002c0c0(0xb4);
+                            view_set_facing(0xb4);
                             FUN_000281b4(0x13);
                             return 2;
                         } else if (DAT_0005c6c8 == 0xa) {
@@ -213,7 +213,7 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
                             ((short *)&M000755d0_ao)[0] = 0x8000;
                             ((short *)&M000755d4_ak)[1] = 0x3e;
                             ((short *)&M000755d4_ak)[0] = 0x8000;
-                            FUN_0002c0c0(0xb4);
+                            view_set_facing(0xb4);
                             FUN_000281b4(6);
                             return 2;
                         }
@@ -243,8 +243,8 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
 /* ---- from build/var/mod/parts/p3ceb8.c */
 /* FUN_0003ceb8 @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
 extern int DAT_0005bf30, B0007b630_hz, B0007b634_e6, DAT_0005c050, B000758ec_bl, DAT_0005c658;
-extern void sys_frame_mark(void), FUN_000391b0(unsigned char), FUN_0002f1c8(void), FUN_0003e510(int, int, int, int), res_release(int, int);
-extern void FUN_0002ea04(void), FUN_0002ea78(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int); extern int pf_key_peek(void);
+extern void sys_frame_mark(void), gfx_set_draw_page(unsigned char), view_render_frame(void), gfx_draw_resource_picture(int, int, int, int), res_release(int, int);
+extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int); extern int pf_key_peek(void);
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
 #define XF (((short *)&M000755d0_ao)[0])
@@ -259,12 +259,12 @@ void FUN_0003ceb8(void)
     M000755d4_ak = B0007b630_hz;
     for (i = 0; i < 0x47; i++) {
         sys_frame_mark();
-        FUN_000391b0(DAT_0005c050);
-        if (i < 0xb || i > 0x44) FUN_0002f1c8();
-        FUN_0003e510(4, 0x20, B000758ec_bl + i, 9);
+        gfx_set_draw_page(DAT_0005c050);
+        if (i < 0xb || i > 0x44) view_render_frame();
+        gfx_draw_resource_picture(4, 0x20, B000758ec_bl + i, 9);
         res_release(B000758ec_bl + i, 9);
-        FUN_0002ea04();
-        FUN_0002ea78();
+        hud_draw_view_frame();
+        gfx_present_page();
         sys_wait_ticks(6, 0);
         if (pf_key_peek() == 0x1b) break;
         if (i == 0xe) {
@@ -296,7 +296,7 @@ extern void FUN_0003ceb8(void); /* module prototype */
 /* FUN_0003d004 @ 0003d004: use of item slot k: the mirror (items 0x242..0x247) ends the game in the castle areas or brings the party out of the crypt, else it hurts everybody and turns the party round; 1 when used; debug-info module */
 extern int FUN_0002c1dc(int), FUN_0002c328(int, int, int, int);
 #pragma aux FUN_0002c328 modify [eax ebx ecx edx];
-extern void FUN_000281b4(int), FUN_0002f1c8(void), FUN_0002ea78(void), FUN_0001cd44(int, int), FUN_0003e510(int, int, int, int), FUN_0002ea04(void);
+extern void FUN_000281b4(int), view_render_frame(void), gfx_present_page(void), FUN_0001cd44(int, int), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void);
  extern int DAT_0005c6c8, B0007b630_hz, B0007b634_e6, DAT_0005c658, B000758ec_bl, DAT_0005bf44;
 
 #define M000755d0_ao (*(int *)&B000755d0_ao)
@@ -326,22 +326,22 @@ int FUN_0003d004(int k)
             sx = M000755d4_ak;
             M000755d0_ao = B0007b634_e6;
             M000755d4_ak = B0007b630_hz;
-            FUN_0002f1c8();
-            FUN_0002ea78();
+            view_render_frame();
+            gfx_present_page();
             for (i = 0; i < 4; i++) {
                 if (*(unsigned short *)((char *)B000718f0_hO + i * 0x248) >= 0x4000) continue;
                 FUN_0001cd44(i, FUN_0002c328(1, 2, 0, 0));
             }
-            FUN_0002f1c8();
-            FUN_0003e510(4, 0x20, B000758ec_bl, 9);
-            FUN_0002ea04();
-            FUN_0002ea78();
+            view_render_frame();
+            gfx_draw_resource_picture(4, 0x20, B000758ec_bl, 9);
+            hud_draw_view_frame();
+            gfx_present_page();
             DAT_0005c658 += 0xb4;
             DAT_0005c658 %= 0x168;
-            FUN_0002f1c8();
-            FUN_0003e510(4, 0x20, B000758ec_bl, 9);
-            FUN_0002ea04();
-            FUN_0002ea78();
+            view_render_frame();
+            gfx_draw_resource_picture(4, 0x20, B000758ec_bl, 9);
+            hud_draw_view_frame();
+            gfx_present_page();
             DAT_0005bf44 = 0x2e;
             return 1;
         }
@@ -354,14 +354,14 @@ int FUN_0003d004(int k)
 /* ---- from build/var/mod/parts/p3d234.c */
 /* FUN_0003d234 @ 0003d234: Vladislav leaves the party for good; unoptimised module */
 void *memset(void *, int, unsigned);
-extern int FUN_00024a60(char *); extern void FUN_0002c77c(int, int), FUN_00024c40(int), FUN_00024be0(int), FUN_0002c160(int), FUN_0001ccf4(void);
+extern int FUN_00024a60(char *); extern void hud_party_say(int, int), FUN_00024c40(int), FUN_00024be0(int), FUN_0002c160(int), FUN_0001ccf4(void);
 extern char B000718e0_iO[]; extern unsigned char DAT_0005cf5a[];
 void FUN_0003d234(void)
 {
     int k;
     k = FUN_00024a60("VLADISLAV");
     if (k != -1) {
-        FUN_0002c77c(k, 0x2fb);
+        hud_party_say(k, 0x2fb);
         FUN_00024c40(k);
         memset(B000718e0_iO + k * 0x248 + 0x40, 0, 0x2a);
         FUN_00024be0(k);
@@ -414,7 +414,7 @@ struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, 
 
 extern unsigned B000755d0_ao, B000755d4_ak; extern int DAT_0005c658, DAT_0005c6c8;
 extern int FUN_0001e0f8(int);
-extern void FUN_0002c0c0(int), FUN_000281b4(int), FUN_00038110(int, int, int, int);
+extern void view_set_facing(int), FUN_000281b4(int), snd_sfx_queue(int, int, int, int);
 void FUN_0003d3d8(int y, int x, int cy, int cx, int dirs, int lev)
 {
     int found, old, i, r; unsigned a, b, c, d;
@@ -425,7 +425,7 @@ void FUN_0003d3d8(int y, int x, int cy, int cx, int dirs, int lev)
     ((short *)&B000755d4_ak)[0] = 0x8000;
     DAT_0005c658 += dirs * 0x2d;
     while (DAT_0005c658 >= 0x168) DAT_0005c658 -= 0x168;
-    FUN_0002c0c0(DAT_0005c658);
+    view_set_facing(DAT_0005c658);
     old = DAT_0005c6c8;
     FUN_000281b4(lev);
     for (i = 0; i < B00075618_b1.nent; i++) {
@@ -451,7 +451,7 @@ void FUN_0003d3d8(int y, int x, int cy, int cx, int dirs, int lev)
     if (old == 5 && DAT_0005c6c8 != 5) FUN_0003d234();
     if (DAT_0005c6c8 == 0xb && old != 0xb) FUN_0003d2f4();
     if (DAT_0005c6c8 == 0xa && old == 0xa) ;
-    if (found) FUN_00038110(7, 0xff, 1, 1);
+    if (found) snd_sfx_queue(7, 0xff, 1, 1);
 }
 
 #undef M00064d80_ay
@@ -568,7 +568,7 @@ short FUN_0003d5d0(int x, int y, int who)
 /* FUN_0003d9fc @ 0003d9fc: the first able elf in the party may get a vision (1 in 2) */
 #define B000718f4_h3 ((unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
  
-extern int FUN_0002c328(int, int, int, int); extern void FUN_0002c77c(int, int);
+extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
 void FUN_0003d9fc(void)
 {
     {
@@ -577,7 +577,7 @@ void FUN_0003d9fc(void)
             if (*(unsigned short *)((char *)B000718f0_hO + i * 0x248) & 0xf240) continue;
             if (B000718f4_h3[i * 0x248] == 5) {
                 if (FUN_0002c328(1, 2, 0, 0) == 1) {
-                    FUN_0002c77c(i, 0x2cd);
+                    hud_party_say(i, 0x2cd);
                     break;
                 }
             }
@@ -592,7 +592,7 @@ struct CELL { unsigned short lo : 10, b10 : 1, b11 : 1, rest : 4; };
 #define M000698e0_b7 ((struct CELL *)B000698e0_b7)
 extern short B00077108_dk[];
  
-extern int FUN_0002c328(int, int, int, int); extern void FUN_0002c77c(int, int);
+extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
 void FUN_0003da7c(int c)
 {
     int i; int j;
@@ -603,12 +603,12 @@ void FUN_0003da7c(int c)
                     if (*(unsigned short *)((char *)B000718f0_hO + j * 0x248) & 0xf240) continue;
                     if (B000718f4_h3[j * 0x248] == 5) {
                         if (FUN_0002c328(1, 6, 0, 0) == 1) {
-                            FUN_0002c77c(j, 0x2cc);
+                            hud_party_say(j, 0x2cc);
                             break;
                         }
                     } else if (B000718f4_h3[j * 0x248] == 4) {
                         if (FUN_0002c328(1, 6, 0, 0) <= 4) {
-                            FUN_0002c77c(j, 0x2cc);
+                            hud_party_say(j, 0x2cc);
                             break;
                         }
                     }
@@ -630,7 +630,7 @@ extern void FUN_0003da7c(int c); /* module prototype */
 /* FUN_0003dbac @ 0003dbac: move the party by (dx, dy), sliding along walls; on entering a new square handle its markers (wall plate light, teleport/trap/turn objects); debug-info module */
 struct CELL { unsigned short lo : 6, mid : 5, mark : 1, rest : 4; };
 #define M000698e0_b7 ((struct CELL *)B000698e0_b7)
-#define FUN_00038110 ((void (*)(void *, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 extern void FUN_000102a8(int);
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #define FUN_0002e8c8 ((struct MK *(*)(int, int))FUN_0002e8c8)
@@ -665,7 +665,7 @@ void FUN_0003dbac(int dx, int dy)
         FUN_0003da7c(cell);
         if (M000698e0_b7[cell].mark) {
             M000698e0_b7[cell].lo = B0007b638_d2;
-            FUN_00038110(B000758bc_al + 10, 0xff, 1, 4);
+            snd_sfx_queue(B000758bc_al + 10, 0xff, 1, 4);
         }
         if (DAT_0005f044 != -1 && !DAT_0005f048) {
             p = FUN_0002e8c8(DAT_0005f040, DAT_0005f044);
@@ -686,7 +686,7 @@ void FUN_0003dbac(int dx, int dy)
         DAT_0005f044 = ((short *)&M000755d4_ak)[1];
         cell = B00075618_b1.w * DAT_0005f044 + DAT_0005f040;
         if (M000698e0_b7[cell].mark) {
-            FUN_00038110(B000758bc_al + 10, 0xff, 1, 4);
+            snd_sfx_queue(B000758bc_al + 10, 0xff, 1, 4);
             B0007b638_d2 = M000698e0_b7[cell].lo;
             M000698e0_b7[cell].lo = 0;
         }
@@ -716,7 +716,7 @@ void FUN_0003dbac(int dx, int dy)
 #undef M000755d0_ao
 #undef M000755d4_ak
 #undef FUN_0002e8c8
-#undef FUN_00038110
+#undef snd_sfx_queue
 #undef MK
 /* ---- from build/var/mod/parts/p3df2c.c */
 /* FUN_0003df2c @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when DAT_0005c02f is set; debug-info module, built with -ot before -d2 (lea for index scaling) */

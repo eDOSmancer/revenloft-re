@@ -3,7 +3,7 @@ char B000389f6_eu[34];
 unsigned char B000389ec_eu[10];
 int B000389e8_eu;
 /* BSS end */
-/* Module: mouse_present, mouse_is_swift, mouse_button_count, FUN_00018514, FUN_000185a8, FUN_000185d4, FUN_0001862c, FUN_0001864c, FUN_000186a4, FUN_000186c4, FUN_000186f0, FUN_00018718, FUN_00018740, FUN_00018788, sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook, sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files, res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru, res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init, FUN_00019724, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, FUN_00019874, sys_quit_disable, sys_quit_enable, sys_quit_enabled, sys_poll_quit, sys_request_quit */
+/* Module: mouse_present, mouse_is_swift, mouse_button_count, gfx_draw_frame, gfx_remap_picture, gfx_draw_picture_part_clip, gfx_draw_picture_clip, gfx_draw_picture_part, gfx_draw_picture, gfx_draw_resource_picture, gfx_mirror_picture, gfx_flip_picture, pagestack_push, pagestack_pop, sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook, sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files, res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru, res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init, ui_set_msgbox_style, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, ui_msgbox, sys_quit_disable, sys_quit_enable, sys_quit_enabled, sys_poll_quit, sys_request_quit */
 #include "vmode.h"
 #define DAT_000323d4 (VID_000323d4.mode)   /* the object itself is the record */
 #define DAT_000323d6 (VID_000323d4.f6)
@@ -39,31 +39,31 @@ struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
 extern struct PC B000367f8_eu[4];
 extern int DAT_000304cc, DAT_000304d0; 
-extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_000165c0(int, int, int, int), FUN_000165e8(int, int, int, int);
+extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned FUN_0001043c(void);
-/* FUN_00018514 @ 00018514: outline of a w x h box at (x, y) in colour col */
-void FUN_00018514(int x, int y, int w, int h, unsigned char col) { FUN_000165c0(x, y, h, col); if (w > 2) FUN_000165e8(x + 1, y, w - 2, col); if (w > 1) FUN_000165c0(x + w - 1, y, h, col); if (w > 2 && h > 1) FUN_000165e8(x + 1, y + h - 1, w - 2, col); }
+/* gfx_draw_frame @ 00018514: outline of a w x h box at (x, y) in colour col */
+void gfx_draw_frame(int x, int y, int w, int h, unsigned char col) { gfx_vline(x, y, h, col); if (w > 2) gfx_hline(x + 1, y, w - 2, col); if (w > 1) gfx_vline(x + w - 1, y, h, col); if (w > 2 && h > 1) gfx_hline(x + 1, y + h - 1, w - 2, col); }
 
 #undef SR
 /* ---- from build/var/mod/parts/p185a8.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_00032930, DAT_00032919, DAT_0003291a, DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
-/* FUN_000185a8 @ 000185a8 */
-void FUN_000185a8(int a, struct SB *r) { int i; for (i = 0; i < r->n; i++) FUN_0001ae0c(i, a, r); }
+/* gfx_remap_picture @ 000185a8 */
+void gfx_remap_picture(int a, struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_remap_sprite(i, a, r); }
 
 /* ---- from build/var/mod/parts/p185d4.c */
-/* FUN_000185d4 @ 000185d4: draw frames first .. first+n-1 of strip img side by side from (x, y); n = -1 draws them all */
-extern void FUN_00016d54(int, int, int, unsigned short *);
-void FUN_000185d4(int x, int y, int first, int n, unsigned short *img)
+/* gfx_draw_picture_part_clip @ 000185d4: draw frames first .. first+n-1 of strip img side by side from (x, y); n = -1 draws them all */
+extern void gfx_draw_image_clipped(int, int, int, unsigned short *);
+void gfx_draw_picture_part_clip(int x, int y, int first, int n, unsigned short *img)
 {
     int k, w;
     if (n == -1) n = img[1];
     else n += first;
     k = first;
     w = img[2];
-    for (; k < n; k++, x += w) FUN_00016d54(k, x, y, img);
+    for (; k < n; k++, x += w) gfx_draw_image_clipped(k, x, y, img);
 }
 
 /* ---- from build/var/mod/parts/p1862c.c */
@@ -72,14 +72,14 @@ extern short *DAT_00032a9c; extern unsigned short **B00038988_eu; extern char B0
 extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
 extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
-/* FUN_0001862c @ 0001862c */
-void FUN_0001862c(int a, int b, int c) { FUN_000185d4(a, b, 0, -1, c); }
+/* gfx_draw_picture_clip @ 0001862c */
+void gfx_draw_picture_clip(int a, int b, int c) { gfx_draw_picture_part_clip(a, b, 0, -1, c); }
 
 #undef SR
 /* ---- from build/var/mod/parts/p1864c.c */
-/* FUN_0001864c */
-extern void FUN_000167c8(int, int, int, int);
-void FUN_0001864c(int x, int y, int from, int to, unsigned short *img) { int k, w; if (to == -1) to = img[1]; else to += from; for (k = from, w = img[2]; k < to; k++, x += w) FUN_000167c8(k, x, y, (int)img); }
+/* gfx_draw_picture_part */
+extern void gfx_draw_image(int, int, int, int);
+void gfx_draw_picture_part(int x, int y, int from, int to, unsigned short *img) { int k, w; if (to == -1) to = img[1]; else to += from; for (k = from, w = img[2]; k < to; k++, x += w) gfx_draw_image(k, x, y, (int)img); }
 
 /* ---- from build/var/mod/parts/p186a4.c */
 #define SR T8_SR
@@ -87,44 +87,44 @@ extern short *DAT_00032a9c; extern unsigned short **B00038988_eu; extern char B0
 extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
 extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
-/* FUN_000186a4 @ 000186a4 */
-void FUN_000186a4(int a, int b, int c) { FUN_0001864c(a, b, 0, -1, c); }
+/* gfx_draw_picture @ 000186a4 */
+void gfx_draw_picture(int a, int b, int c) { gfx_draw_picture_part(a, b, 0, -1, c); }
 
 #undef SR
 /* ---- from build/var/mod/parts/p186c4.c */
-/* FUN_000186c4 */
+/* gfx_draw_resource_picture */
  
-void FUN_000186c4(int a, int b, int c, int d) { FUN_0001864c(a, b, 0, -1, res_get(c, d)); }
+void gfx_draw_resource_picture(int a, int b, int c, int d) { gfx_draw_picture_part(a, b, 0, -1, res_get(c, d)); }
 
 /* ---- from build/var/mod/parts/p186f0.c */
 #define SB T10_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_00032930, DAT_00032919, DAT_0003291a, DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
-/* FUN_000186f0 @ 000186f0 */
-void FUN_000186f0(struct SB *r) { int i; for (i = 0; i < r->n; i++) FUN_0001a5c8(i, r); }
+/* gfx_mirror_picture @ 000186f0 */
+void gfx_mirror_picture(struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_mirror_sprite(i, r); }
 
 #undef SB
 /* ---- from build/var/mod/parts/p18718.c */
 #define SB T11_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_00032930, DAT_00032919, DAT_0003291a, DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
-/* FUN_00018718 @ 00018718 */
-void FUN_00018718(struct SB *r) { int i; for (i = 0; i < r->n; i++) FUN_0001a678(i, r); }
+/* gfx_flip_picture @ 00018718 */
+void gfx_flip_picture(struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_flip_sprite(i, r); }
 
 #undef SB
 /* ---- from build/var/mod/parts/p18740.c */
-/* FUN_00018740 */
-extern void sys_fatal(char *), FUN_00016588(int); extern unsigned char DAT_00032b20, B000389ec_eu[];
-void FUN_00018740(unsigned char c) { if (DAT_00032b20 == 10) sys_fatal("Page Stack Overflow"); B000389ec_eu[DAT_00032b20++] = DAT_000323e5; FUN_00016588(c); }
+/* pagestack_push */
+extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char DAT_00032b20, B000389ec_eu[];
+void pagestack_push(unsigned char c) { if (DAT_00032b20 == 10) sys_fatal("Page Stack Overflow"); B000389ec_eu[DAT_00032b20++] = DAT_000323e5; gfx_set_draw_page(c); }
 
 /* ---- from build/var/mod/parts/p18788.c */
-/* FUN_00018788 */
-extern void sys_fatal(char *), FUN_00016588(int); extern unsigned char DAT_00032b20, B000389ec_eu[];
-void FUN_00018788(void) { if (!DAT_00032b20) sys_fatal("Page Stack Underflow"); DAT_00032b20--; FUN_00016588(B000389ec_eu[DAT_00032b20]); }
+/* pagestack_pop */
+extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char DAT_00032b20, B000389ec_eu[];
+void pagestack_pop(void) { if (!DAT_00032b20) sys_fatal("Page Stack Underflow"); DAT_00032b20--; gfx_set_draw_page(B000389ec_eu[DAT_00032b20]); }
 
 /* ---- from build/var/mod/parts/p187c4.c */
 /* sys_frame_mark */
@@ -160,7 +160,7 @@ char *str_long_to_dec(int v) { ltoa(v, B000389f6_eu, 10); return B000389f6_eu; }
 #define SB T19_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_00032930, DAT_00032919, DAT_0003291a, DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* math_sign @ 00018918: sign of v */
 int math_sign(int v) { if (v < 0) return -1; if (v > 0) return 1; return 0; }
@@ -322,7 +322,7 @@ struct GRP { int fh, nloaded, n; struct REC *rec; };
 
 extern void res_read_entry(struct RES *, int, int, int), sys_fatal(char *), mem_free(void *);
 extern char *str_int_to_dec(int), *str_long_to_dec(int);
-extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *FUN_0001b51c(struct RES *, int), *FUN_0001c5b0(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *res_load_packed_blob_t7(struct RES *, int);
+extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *res_load_packed_blob_t7(struct RES *, int);
 void res_load(int idx, int grp)
 {
     char buf[80]; struct RES h;
@@ -339,8 +339,8 @@ void res_load(int idx, int grp)
         switch (h.k) {
         case 1: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_sprite_load(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         case 2: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_font_load(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
-        case 3: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001b51c(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
-        case 4: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001c5b0(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 3: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = snd_music_read_block(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 4: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = snd_sfx_read_block(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         case 5: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_load_sound_block(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         case 6: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_load_packed_blob(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         case 7: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_load_packed_blob_t7(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
@@ -366,7 +366,7 @@ struct E { unsigned short type : 4, off : 1, rest : 11; unsigned char g; unsigne
 #pragma pack()
 struct S { int a, n, c; struct E *t; };
 
-extern void res_sprite_free(int), res_font_free(int), FUN_0001b574(int), FUN_0001c608(int), res_free_sound_block(int), res_free_packed_blob_t6(int), res_free_packed_blob(int);
+extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob_t6(int), res_free_packed_blob(int);
 void res_release(int a, int b)
 {
     int d;
@@ -375,8 +375,8 @@ void res_release(int a, int b)
     switch (((struct S *)DAT_00032b08)[b].t[a].type) {
     case 1: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) res_sprite_free(d); break;
     case 2: res_font_free(d); break;
-    case 3: FUN_0001b574(d); break;
-    case 4: FUN_0001c608(d); break;
+    case 3: snd_music_free_block(d); break;
+    case 4: snd_sfx_free_block(d); break;
     case 5: res_free_sound_block(d); break;
     case 6: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) res_free_packed_blob_t6(d); break;
     case 7: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) res_free_packed_blob(d); break;
@@ -456,7 +456,7 @@ int atoi(const char *);
 extern int DAT_00032b10, DAT_000323d0;
 extern int _argc; extern char **_argv;
 extern unsigned char *DAT_00032aa0;
-extern void irq_install(void), rng_seed_from_ticks(int), pf_file_close(int), FUN_0001c2d0(void *, int, int, int, int), FUN_0001b0f8(void *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void irq_install(void), rng_seed_from_ticks(int), pf_file_close(int), snd_sfx_init(void *, int, int, int, int), snd_music_init(void *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 extern void *mem_alloc(int);
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int), mouse_reset(void);
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
@@ -492,8 +492,8 @@ void sys_init(int a, int b)
     DAT_00032a9c = mouse_reset();
     p = (short *)DAT_00032aa0;
     if (p[4] != 0x71) {
-        if (p[10]) FUN_0001c2d0(p + 0x12, p[5], p[6], p[7], p[8]);
-        FUN_0001b0f8((char *)p + 0x16, p[0], p[1], p[2], p[3]);
+        if (p[10]) snd_sfx_init(p + 0x12, p[5], p[6], p[7], p[8]);
+        snd_music_init((char *)p + 0x16, p[0], p[1], p[2], p[3]);
     }
     mouse_set_range_x(0, 0x27e);
     mouse_set_range_y(0, 0xc7);
@@ -501,14 +501,14 @@ void sys_init(int a, int b)
 }
 
 /* ---- from build/var/mod/parts/p19724.c */
-/* FUN_00019724 */
+/* ui_set_msgbox_style */
 extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int DAT_00032b10, DAT_00032b0c; extern unsigned char DAT_00032b14;
-void FUN_00019724(int a, int b, unsigned char c) { if (DAT_00032b10 != -1) res_unlock(DAT_00032b10, 0); DAT_00032b10 = b; res_load(DAT_00032b10, 0); res_lock(DAT_00032b10, 0); DAT_00032b0c = a; DAT_00032b14 = c; }
+void ui_set_msgbox_style(int a, int b, unsigned char c) { if (DAT_00032b10 != -1) res_unlock(DAT_00032b10, 0); DAT_00032b10 = b; res_load(DAT_00032b10, 0); res_lock(DAT_00032b10, 0); DAT_00032b0c = a; DAT_00032b14 = c; }
 
 /* ---- from build/var/mod/parts/p19778.c */
 /* sys_shutdown_devices @ 00019778: shut down sound and music on exit (module compiled for a 486/Pentium target, -5s) */
-extern void mouse_reset(void), FUN_0001b430(void), FUN_0001c4a0(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *DAT_00032aa0; extern int DAT_00032b84, DAT_00032f48;
-void sys_shutdown_devices(void) { char *p; int f; mouse_reset(); p = DAT_00032aa0; f = DAT_00032b84 | DAT_00032f48; if (*(short *)(p + 8) != 0x71) { FUN_0001b430(); if (*(short *)(p + 0x14)) FUN_0001c4a0(); if (f) ail_shutdown(0); } if (((int)DAT_00032b08)) res_close_files(); irq_restore(); }
+extern void mouse_reset(void), snd_music_shutdown(void), snd_sfx_shutdown(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *DAT_00032aa0; extern int DAT_00032b84, DAT_00032f48;
+void sys_shutdown_devices(void) { char *p; int f; mouse_reset(); p = DAT_00032aa0; f = DAT_00032b84 | DAT_00032f48; if (*(short *)(p + 8) != 0x71) { snd_music_shutdown(); if (*(short *)(p + 0x14)) snd_sfx_shutdown(); if (f) ail_shutdown(0); } if (((int)DAT_00032b08)) res_close_files(); irq_restore(); }
 
 /* ---- from build/var/mod/parts/p197d4.c */
 /* sys_exit @ 000197d4: shut down and exit with code c */
@@ -521,41 +521,41 @@ void sys_exit(int c)
 
 /* ---- from build/var/mod/parts/p197e8.c */
 /* sys_shutdown */
-extern void FUN_000164dc(int), sys_shutdown_devices(void), sys_exit(int);
-void sys_shutdown(int quit) { FUN_000164dc(0xff); sys_shutdown_devices(); if (quit) sys_exit(1); }
+extern void gfx_set_mode(int), sys_shutdown_devices(void), sys_exit(int);
+void sys_shutdown(int quit) { gfx_set_mode(0xff); sys_shutdown_devices(); if (quit) sys_exit(1); }
 
 /* ---- from build/var/mod/parts/p19814.c */
 /* sys_fatal */
-extern int FUN_00019874(char *, int); extern void pf_dos_print(char *); extern int DAT_00032b10; extern unsigned char DAT_00032b01;
-void sys_fatal(char *msg) { int r; if (DAT_00032b10 != -1 && !(DAT_00032b01 & 0x80)) { r = FUN_00019874(msg, 0); sys_shutdown(0); if (r != 0x54) goto out; } else sys_shutdown(0); pf_dos_print(msg); out: sys_exit(1); }
+extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int DAT_00032b10; extern unsigned char DAT_00032b01;
+void sys_fatal(char *msg) { int r; if (DAT_00032b10 != -1 && !(DAT_00032b01 & 0x80)) { r = ui_msgbox(msg, 0); sys_shutdown(0); if (r != 0x54) goto out; } else sys_shutdown(0); pf_dos_print(msg); out: sys_exit(1); }
 
 /* ---- from build/var/mod/parts/p19874.c */
-extern int FUN_00017ddc(void), FUN_00017de8(void), FUN_00017ab4(char *, int), pf_key_get(void);
-extern void FUN_00016588(int), FUN_000166c0(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), FUN_00017d68(int, int), FUN_00017c0c(char *, int), pf_video_set_split_row(int), FUN_00016744(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), text_set_pos(int, int), text_draw_string(char *, int), pf_video_set_split_row(int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
 extern void *mem_alloc(int);
 extern unsigned char DAT_00032b14;
 extern int DAT_00032b10;
 
-int FUN_00019874(char *msg, int mode)
+int ui_msgbox(char *msg, int mode)
 {
     unsigned char sv; int cy; int k; void *buf; int cx; int w; unsigned char pg; int key;
     if (DAT_000323d4 != 0xff) {
         sv = 0xff;
         w = 0x140;
         pg = DAT_000323e5;
-        cx = FUN_00017ddc();
-        cy = FUN_00017de8();
-        if (DAT_000323d4 != 5 && DAT_000323e5 != DAT_000323e6) FUN_00016588(DAT_000323e6);
+        cx = text_get_row();
+        cy = text_get_col();
+        if (DAT_000323d4 != 5 && DAT_000323e5 != DAT_000323e6) gfx_set_draw_page(DAT_000323e6);
         else if (DAT_000323d4 == 5) {
-            FUN_00016588(0);
+            gfx_set_draw_page(0);
             w -= 8;
         }
         buf = mem_alloc(DAT_000323d6 * 0x140);
-        FUN_000166c0(buf, 0, 0, DAT_000323d6, 0x140);
+        gfx_get_block(buf, 0, 0, DAT_000323d6, 0x140);
         for (k = 0; k < DAT_000323d6; k++) pf_video_draw_line(k, 0, k, w - 1, DAT_00032b14 - k);
         if (DAT_00032b10 != -1 && msg) {
-            FUN_00017d68(0, 0xa0 - FUN_00017ab4(msg, DAT_00032b10) / 2);
-            FUN_00017c0c(msg, DAT_00032b10);
+            text_set_pos(0, 0xa0 - text_width(msg, DAT_00032b10) / 2);
+            text_draw_string(msg, DAT_00032b10);
         }
         if (DAT_000323d4 == 5 && DAT_000323e6) {
             sv = *(unsigned char *)&DAT_000323df;
@@ -568,10 +568,10 @@ int FUN_00019874(char *msg, int mode)
         } else {
             do key = pf_key_get(); while (key != ' ' && key != 'T');
         }
-        FUN_00016744(buf, 0, 0, DAT_000323d6, 0x140);
+        gfx_put_block(buf, 0, 0, DAT_000323d6, 0x140);
         mem_free(buf);
-        FUN_00016588(pg);
-        FUN_00017d68(cx, cy);
+        gfx_set_draw_page(pg);
+        text_set_pos(cx, cy);
         if (DAT_000323d4 == 5 && sv != 0xff && DAT_000323e6) pf_video_set_split_row(sv);
         return key;
     }
@@ -598,7 +598,7 @@ int sys_quit_enabled(void) { return (DAT_00032b01 & 0x80) == 0; }
 /* sys_poll_quit @ 00019ae8: poll the keyboard hooks: Ctrl-Break-style request 2 runs FUN_00015014(10); the quit request asks "Quit <name> (Y/N) ?" and exits on Y (CODE.1 copy of CODE.2 FUN_0003f868) */
 #include <string.h>
 extern unsigned char DAT_00032b01, DAT_00032b02;
-extern void sys_idle(void), FUN_00015014(int), sys_shutdown(int); extern int FUN_00019874(char *, int);
+extern void sys_idle(void), FUN_00015014(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
 void sys_poll_quit(void)
 {
     char buf[80];
@@ -614,7 +614,7 @@ void sys_poll_quit(void)
         strcpy(buf, "Quit ");
         if (((char *)DAT_00032b0c)) strcat(buf, ((char *)DAT_00032b0c));
         strcat(buf, " (Y/N) ?");
-        if (FUN_00019874(buf, 1) == 'Y') sys_shutdown(1);
+        if (ui_msgbox(buf, 1) == 'Y') sys_shutdown(1);
         DAT_00032b02 = 0;
         DAT_00032b01 = 0;
     }

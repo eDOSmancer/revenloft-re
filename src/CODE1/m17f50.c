@@ -120,7 +120,7 @@ int pf_key_get(void) { int r; while (!DAT_0003291a) sys_poll_quit(); r = DAT_000
 /* ---- from build/var/mod/parts/p182ec.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* kbd_clear_held @ 000182ec */
 void kbd_clear_held(void) { DAT_00032930 = 0; DAT_00032919 = 0; }
@@ -129,7 +129,7 @@ void kbd_clear_held(void) { DAT_00032930 = 0; DAT_00032919 = 0; }
 #define SB T13_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* kbd_restore_last_key @ 00018304 */
 void kbd_restore_last_key(void) { DAT_0003291a = DAT_00032919; DAT_0003291c = 0; }
@@ -144,10 +144,10 @@ int pf_key_peek(void) { sys_poll_quit(); return DAT_00032938[DAT_0003291a]; }
 /* irq_divide_handler @ 00018338: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
 #include <dos.h>
 extern void (__interrupt __far *DAT_0003291e)(), (__interrupt __far *DAT_0003292a)(), (__interrupt __far *DAT_00032924)();
-extern void FUN_000164dc(int), mouse_reset(void);
+extern void gfx_set_mode(int), mouse_reset(void);
 void __interrupt __far irq_divide_handler(void)
 {
-    FUN_000164dc(0xff);
+    gfx_set_mode(0xff);
     mouse_reset();
     _dos_setvect(9, DAT_0003291e);
     _dos_setvect(8, DAT_0003292a);

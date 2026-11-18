@@ -40,13 +40,13 @@ int pf_file_exists(int a, unsigned short b) { return access((char *)a, b) == 0; 
 /* ---- from build/var/mod/parts/p16220.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_00032930, DAT_00032919, DAT_0003291a, DAT_0003291c; extern struct find_t B00038904_eu;
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 /* pf_find_first @ 00016220 */
 char *pf_find_first(int a, unsigned short b) { if (_dos_findfirst((char *)a, b, &B00038904_eu)) return 0; return B00038904_eu.name; }
 
 /* ---- from build/var/mod/parts/p1624c.c */
 extern short *DAT_00032a9c; extern unsigned short **B00038988_eu;
-extern void FUN_000185d4(int, int, int, int, int), FUN_0001864c(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
+extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
 extern unsigned short **res_get(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* pf_find_next @ 0001624c */
@@ -137,7 +137,7 @@ void pf_cwd_save(void) { getcwd(B0003892f_eu, 0x50); }
 struct CB { char b[0x18]; };
 extern struct CB DAT_0003240c[]; extern int DAT_0003246c;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int FUN_00016a04(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(signed char *);
+extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(signed char *);
  extern char *pf_selector_base(unsigned short);
 /* pf_chdir @ 00016424: change to drive and directory path ("X:dir"); restores the drive on failure */
 int pf_chdir(signed char *path) { int d, cur, r; cur = pf_drive_get(); if (path[1] == ':') { d = toupper(path[0]) - 'A'; pf_drive_set(d); if (pf_drive_get() != d) return -1; path += 2; } r = chdir((char *)path); if (r == -1) pf_drive_set(cur); return r; }

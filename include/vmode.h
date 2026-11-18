@@ -10,7 +10,7 @@ struct VMODE {
     unsigned char fe5, fe6;                 /* 0x323e5: current page, display page */
     unsigned char fe7[4];
     short feb;
-    int l, r, t, b;                         /* 0x323ed: clip rectangle (FUN_00016bc0, FUN_00016c44) */
+    int l, r, t, b;                         /* 0x323ed: clip rectangle (gfx_set_clip, gfx_get_clip) */
     unsigned char ffd[3];
     unsigned char f400;
     short cx, cy, cw, ch;                   /* 0x32401: cursor rectangle (m150c0 struct CRECT) */

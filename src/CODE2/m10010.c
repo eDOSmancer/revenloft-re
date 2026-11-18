@@ -38,7 +38,7 @@ struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17
 extern unsigned char B00064d80_ay[];
 #define B00064d8b_a7 ((struct R22 *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
  
-extern void FUN_00026524(int); extern void FUN_0002c124(int); extern void FUN_0002f1c8(void);
+extern void FUN_00026524(int); extern void FUN_0002c124(int); extern void view_render_frame(void);
 void FUN_00010074(void)
 {
     int i;
@@ -46,7 +46,7 @@ void FUN_00010074(void)
     FUN_0002c124(0x3a);
     for (i = 0; i < B00075618_b1.nent; i++)
         if (B00064d8b_a7[i].type == 8) B00064d8b_a7[i].flags &= ~2;
-    FUN_0002f1c8();
+    view_render_frame();
 }
 
 /* ---- from build/var/mod/parts/p100b8.c */
@@ -134,10 +134,10 @@ union POS { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short deco : 6, rest : 10; };
 extern unsigned char *DAT_0005cf44, DAT_0005759c[]; extern struct CELL B000698e0_b7[]; extern short DAT_00058600; extern unsigned char DAT_00058602;
 extern int DAT_0005c050, DAT_0005bf44;
-extern struct OBJ *FUN_0002e8c8(int, int); extern int FUN_00030c0c(int, int, struct OBJ *), FUN_00023ef8(int), mouse_poll_buttons(void);
-extern void FUN_00018a80(int, int, int, int, int), FUN_00038110(int, int, int, int), FUN_00038dcc(int), FUN_00038ef0(void), FUN_00038c54(int, int);
-extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), FUN_000391b0(unsigned char), FUN_0002aacc(void), pf_video_copy_page(int), FUN_0002a288(void), FUN_0002c40c(int, int, int, int, int), res_string_get(unsigned char *, int);
-extern int FUN_00023fd4(int, int, int, int, int, unsigned char *, int); extern void FUN_0002a510(int); extern void FUN_0002a5b0(int, short, unsigned char);
+extern struct OBJ *FUN_0002e8c8(int, int); extern int FUN_00030c0c(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
+extern void FUN_00018a80(int, int, int, int, int), snd_sfx_queue(int, int, int, int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int);
+extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), gfx_set_draw_page(unsigned char), cursor_hide(void), pf_video_copy_page(int), cursor_show(void), ui_draw_stone_frame(int, int, int, int, int), res_string_get(unsigned char *, int);
+extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
 void FUN_000102a8(int n)
 {
     unsigned char *s, *p; union POS Y, X; int t; volatile int stop; /* STANDIN: volatile keeps stop a memory variable with its frame slot below t (non-volatile: it is enregistered and the t webs take EBX in case 0); a volatile store keeps its place among the memory accesses, see the block below */ int k, m; struct OBJ *o;
@@ -198,28 +198,28 @@ void FUN_000102a8(int n)
             if (p[4] == 11) FUN_00010074();
             else if (p[4] == 12) FUN_000100b8();
             else if (p[4] == 13) { if (FUN_000101fc() && o) o->open = 0; }
-            else { FUN_00023ef8(p[4]); stop = 1; }
+            else { cine_play(p[4]); stop = 1; }
             break;
-        case 5: FUN_00038110(*(int *)(p + 4), 0xff, 0, 0); break;
-        case 6: FUN_00038dcc(0x9c4); FUN_00038ef0(); FUN_00038c54(*(int *)(p + 4), 1); break;
+        case 5: snd_sfx_queue(*(int *)(p + 4), 0xff, 0, 0); break;
+        case 6: snd_music_fade_out(0x9c4); snd_music_wait_fade(); snd_music_play(*(int *)(p + 4), 1); break;
         case 8: FUN_0002c124(p[4]); break;
         case 9: FUN_0002c160(p[4]); break;
         case 10: FUN_0002c1a0(p[4]); break;
         case 7:
-            FUN_000391b0(DAT_0005c050 ^ 1);
-            FUN_0002aacc();
+            gfx_set_draw_page(DAT_0005c050 ^ 1);
+            cursor_hide();
             pf_video_copy_page(DAT_0005c050);
-            FUN_0002a288();
-            FUN_000391b0(DAT_0005c050);
-            FUN_0002c40c(DAT_0005c050, 0x10, 0x30, 0xc8, 0xc8);
+            cursor_show();
+            gfx_set_draw_page(DAT_0005c050);
+            ui_draw_stone_frame(DAT_0005c050, 0x10, 0x30, 0xc8, 0xc8);
             res_string_get(DAT_0005759c, p[4]);
-            FUN_00023fd4(0, 0x10, 0x30, 10, 0xc8, DAT_0005759c, 1);
-            FUN_0002a510(DAT_0005c050);
+            gfx_draw_text_wrapped(0, 0x10, 0x30, 10, 0xc8, DAT_0005759c, 1);
+            gfx_page_show(DAT_0005c050);
             DAT_0005c050 ^= 1;
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
             while (mouse_poll_buttons()) ;
-            FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
+            gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
             DAT_0005c050 ^= 1;
             break;
         case 12: DAT_0005bf44 = p[4]; break;

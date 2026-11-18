@@ -10,7 +10,7 @@ int B00062740_gK;
 /* BSS end */
 /* Module: FUN_000106c0, FUN_00010700, FUN_00010794, FUN_000107e4, FUN_0001083c, FUN_00010934, FUN_000109b0,
    FUN_00010b6c, FUN_00010bfc, FUN_00010cb0, FUN_000110c4, FUN_000111a8, FUN_00011228, FUN_0001139c,
-   FUN_00011558, FUN_00011834, FUN_00011c08, FUN_00011c28, FUN_00011c50, FUN_00011ca8, FUN_00011ce4,
+   FUN_00011558, FUN_00011834, FUN_00011c08, FUN_00011c28, gfx_print_counted, gfx_string_width, FUN_00011ce4,
    FUN_00011f6c, FUN_0001207c, FUN_000121d8, pf_printer_ready, FUN_000123b8, FUN_00012474, FUN_000126e8,
    FUN_00012a34, FUN_00012ae8, FUN_00012db0, FUN_000134b0, FUN_00013634 */
 /* ---- from build/var/mod/parts/p106c0.c */
@@ -246,7 +246,7 @@ extern unsigned FUN_000109b0(int p, int x, int y); /* module prototype */
 /* FUN_00010b6c @ 00010b6c: draw automap cell (x, y) at screen (sx, sy) with the colours of its wall type */
 #include "world.h"
 #define M000698e0_b7 ((unsigned short *)&B000698e0_b7)
- extern void FUN_0003975c(int, int, int, int, int);
+ extern void gfx_draw_res(int, int, int, int, int);
 extern unsigned char DAT_00051760[], DAT_0005764d, DAT_00057651;
   extern int B000758dc_cl;
 void FUN_00010b6c(int x, int y, int sx, int sy)
@@ -260,7 +260,7 @@ void FUN_00010b6c(int x, int y, int sx, int sy)
     w = M000698e0_b7[i] & 0x3f;
     DAT_0005764d = B00075618_b1.u[w * 2];
     DAT_00057651 = (B00075618_b1.u + 1)[w * 2];
-    FUN_0003975c(t, sx, sy, B000758dc_cl + 0x34, 0);
+    gfx_draw_res(t, sx, sy, B000758dc_cl + 0x34, 0);
     DAT_0005764d = 0xb1;
     DAT_00057651 = 0xb5;
 }
@@ -271,12 +271,12 @@ void FUN_00010b6c(int x, int y, int sx, int sy)
    union; the zero stores precede the high-word stores in the original order) */
 /* FUN_00010bfc @ 00010bfc: draw the facing-direction marker on the automap */
 union FIX { int v; struct { short lo, hi; } h; };
-extern void FUN_0003975c(int, int, int, int, int), FUN_0003df2c(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int), FUN_0003df2c(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
 extern int B000758dc_cl, DAT_0005c658;
 void FUN_00010bfc(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
-    FUN_0003975c(0x34, x - 2, y, B000758dc_cl + 0x34, 0);
+    gfx_draw_res(0x34, x - 2, y, B000758dc_cl + 0x34, 0);
     FUN_0003df2c(&dx, &dy, 0x10000, DAT_0005c658);
     py.h.lo = 0; px.h.hi = x;
     px.h.lo = 0; py.h.hi = y;
@@ -293,7 +293,7 @@ extern int FUN_00010934(int x, int y, int i); /* module prototype */
 extern void FUN_00010bfc(int x, int y); /* module prototype */
 /* FUN_00010cb0 (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH with stand-ins (round 63 lane AG): the k loop written as a guarded do-while with the hoisted px - 1 as a block-scoped local qk; see the STANDIN comments */
 #include "world.h"
-extern void FUN_0003975c(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int);
 
 extern volatile unsigned char DAT_00055fcb;
 extern unsigned char DAT_00051760[];
@@ -316,29 +316,29 @@ void FUN_00010cb0(int x, int y, int px, int py)
                 if (IT(B00072246_dJ, i) >= 0x3c && IT(B00072246_dJ, i) <= 0x43) s1 = 0x35;
                 else if (IT(B00072246_dJ, i) == 0xad) s1 = 0x31;
                 else s1 = 0x38;
-                FUN_0003975c(s1, px - 1 + IT(B0007223c_dz, i) / 0x2000, IT(B00072238_dL, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+                gfx_draw_res(s1, px - 1 + IT(B0007223c_dz, i) / 0x2000, IT(B00072238_dL, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
             } else {
                 if (PT(0xe, i) >= 0x3c && PT(0xe, i) <= 0x43) s2 = 0x35;
                 else if (IT(B00072246_dJ, i) == 0xad) s2 = 0x31;
                 else s2 = 0x38;
-                FUN_0003975c(s2, px - 1 + PT(4, i) / 0x2000, PT(0, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+                gfx_draw_res(s2, px - 1 + PT(4, i) / 0x2000, PT(0, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
             }
         }
         if (DAT_00055fcb)
             for (j = FUN_00010794(x, y, 0); j != -1; j = FUN_00010794(x, y, j + 1))
-                FUN_0003975c(0x32, px - 1 + IT(B00064d84_aE, j) / 0x2000, IT(B00064d80_ay, j) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+                gfx_draw_res(0x32, px - 1 + IT(B00064d84_aE, j) / 0x2000, IT(B00064d80_ay, j) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
         if (DAT_00055fcb)
             if ((k = FUN_000107e4(x, y, 0)) != -1) { /* STANDIN: the k loop as guard + do-while (same as the for) so qk can sit in the preheader */
                 int qk = px - 1; /* STANDIN: the hoisted px - 1 of the k loop as a block-scoped local: its id comes after the compiler's own temps, which moves it (and k) in the RoughSortTemps order - frame slots k/n (0x18/0x14) and the k/n-loop px - 1 temps (0xc/8) as in the original */
-                do FUN_0003975c(0x30, qk + IT(B0007223c_dz, k) / 0x2000, IT(B00072238_dL, k) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0); /* STANDIN: qk for px - 1 */
+                do gfx_draw_res(0x30, qk + IT(B0007223c_dz, k) / 0x2000, IT(B00072238_dL, k) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0); /* STANDIN: qk for px - 1 */
                 while ((k = FUN_000107e4(x, y, k + 1)) != -1); /* STANDIN: do-while half of the guarded loop */
             }
         for (m = FUN_00010934(x, y, 0); m != -1; m = FUN_00010934(x, y, m + 1))
-            FUN_0003975c(0x37, px - 1 + IT(B00064d84_aE, m) / 0x2000, IT(B00064d80_ay, m) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+            gfx_draw_res(0x37, px - 1 + IT(B00064d84_aE, m) / 0x2000, IT(B00064d80_ay, m) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
     }
     if (DAT_00055fcb)
         for (n = FUN_0001083c(x, y, 0); n != -1; n = FUN_0001083c(x, y, n + 1))
-            FUN_0003975c(0x36, px - 1 + IT(B00064d84_aE, n) / 0x2000, IT(B00064d80_ay, n) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+            gfx_draw_res(0x36, px - 1 + IT(B00064d84_aE, n) / 0x2000, IT(B00064d80_ay, n) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
     if (DAT_00055fcb && B000755d2_ai == x && B000755d6_ae == y)
         FUN_00010bfc(px + B000755d0_ao / 0x2000, B000755d4_ak / 0x3333 + py);
 }
@@ -347,39 +347,39 @@ void FUN_00010cb0(int x, int y, int px, int py)
 #undef PT
 /* ---- from build/var/mod/parts/p110c4.c */
 /* FUN_000110c4 @ 000110c4: draw the eight compass/frame pieces of the main view */
-extern void FUN_0003975c(int, int, int, int, int); extern int B000758dc_cl;
+extern void gfx_draw_res(int, int, int, int, int); extern int B000758dc_cl;
 void FUN_000110c4(void)
 {
-    FUN_0003975c(0, 0, 0x67, B000758dc_cl + 0x3c, 0);
-    FUN_0003975c(1, 0x170, 0x67, B000758dc_cl + 0x3c, 0);
-    FUN_0003975c(0, 0xa4, 0, B000758dc_cl + 0x3d, 0);
-    FUN_0003975c(1, 0xa4, 0xe4, B000758dc_cl + 0x3d, 0);
-    FUN_0003975c(0, 8, 0x75, B000758dc_cl + 0x36, 0);
-    FUN_0003975c(1, 0x17a, 0x75, B000758dc_cl + 0x36, 0);
-    FUN_0003975c(2, 0xc0, 4, B000758dc_cl + 0x36, 0);
-    FUN_0003975c(3, 0xc0, 0xe9, B000758dc_cl + 0x36, 0);
+    gfx_draw_res(0, 0, 0x67, B000758dc_cl + 0x3c, 0);
+    gfx_draw_res(1, 0x170, 0x67, B000758dc_cl + 0x3c, 0);
+    gfx_draw_res(0, 0xa4, 0, B000758dc_cl + 0x3d, 0);
+    gfx_draw_res(1, 0xa4, 0xe4, B000758dc_cl + 0x3d, 0);
+    gfx_draw_res(0, 8, 0x75, B000758dc_cl + 0x36, 0);
+    gfx_draw_res(1, 0x17a, 0x75, B000758dc_cl + 0x36, 0);
+    gfx_draw_res(2, 0xc0, 4, B000758dc_cl + 0x36, 0);
+    gfx_draw_res(3, 0xc0, 0xe9, B000758dc_cl + 0x36, 0);
 }
 
 /* ---- from build/var/mod/parts/p111a8.c */
 /* FUN_000111a8 @ 000111a8 */
-extern void FUN_000396c0(int, int, int, int); extern void FUN_000391b0(unsigned char); extern void FUN_0003978c(int, int, int, int, int);
+extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
 extern int DAT_0005c050, B000758dc_cl;
 void FUN_000111a8(void)
 {
     int k;
-    FUN_000396c0(6, 4, 0x189, 0xef);
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_clip(6, 4, 0x189, 0xef);
+    gfx_set_draw_page(DAT_0005c050);
     for (k = 0; k < 3; k++) {
-        FUN_0003978c(0, 0, k * 0x60, B000758dc_cl + 0x3e, 0);
-        FUN_0003978c(0, 0xc8, k * 0x60, B000758dc_cl + 0x3e, 0);
+        gfx_draw_res_clip(0, 0, k * 0x60, B000758dc_cl + 0x3e, 0);
+        gfx_draw_res_clip(0, 0xc8, k * 0x60, B000758dc_cl + 0x3e, 0);
     }
-    FUN_000396c0(0, 0, 0x18f, 0x13f);
+    gfx_set_clip(0, 0, 0x18f, 0x13f);
 }
 
 /* ---- from build/var/mod/parts/p11228.c */
 /* FUN_00011228 @ 00011228: draw the scroll text records that fall inside the visible window (vertical text, CR = next column) */
 struct REC { short x, y, n; };
-extern char *res_get(int, int); extern void FUN_000396c0(int, int, int, int), FUN_00039804(int, int, int, int); extern int FUN_000402cc(char *, int, int);
+extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
 extern char DAT_00055760[];
 void FUN_00011228(int a, int b)
 {
@@ -390,7 +390,7 @@ void FUN_00011228(int a, int b)
     y1 = b5 + 0xec;
     p = DAT_00055760;
     font = res_get(1, 0);
-    FUN_000396c0(6, 4, 0x189, 0xef);
+    gfx_set_clip(6, 4, 0x189, 0xef);
     while (1) {
         q = (struct REC *)p;
         p += 6;
@@ -399,7 +399,7 @@ void FUN_00011228(int a, int b)
         xs = x;
         y = q->y;
         ys = y;
-        h = FUN_000402cc(p, 1, q->n);
+        h = text_width_n(p, 1, q->n);
         if (x >= x0 && x <= x1 && ((b5 <= y && y1 >= y) || (y + h >= b5 && y + h <= y1))) {
             y -= b5;
             x -= x0;
@@ -411,14 +411,14 @@ void FUN_00011228(int a, int b)
                     y = ys;
                     x = xs;
                 } else {
-                    FUN_00039804(*c, x, y, *(int *)font);
+                    gfx_draw_image_clipped(*c, x, y, *(int *)font);
                     y += (unsigned char)font[*c + 4];
                 }
             }
         }
         p += q->n;
     }
-    FUN_000396c0(0, 0, 0x18f, 0x13f);
+    gfx_set_clip(0, 0, 0x18f, 0x13f);
 }
 
 /* ---- from build/var/mod/parts/p1139c.c */
@@ -429,7 +429,7 @@ extern void FUN_000111a8(void); /* module prototype */
 extern void FUN_00011228(int a, int b); /* module prototype */
 /* FUN_0001139c @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
 #include "world.h"
-extern void res_string_get(unsigned char *, int), FUN_00040508(int, int, int, unsigned char *, int);
+extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
  extern unsigned char DAT_00055fd9, DAT_00056058[]; extern int B0006274c_dc;
 void FUN_0001139c(int x0, int y0, int w, int h, int t)
 {
@@ -452,13 +452,13 @@ void FUN_0001139c(int x0, int y0, int w, int h, int t)
     if (DAT_00055fd9) FUN_00011228(x0, y0);
     if (t) {
         if (!DAT_00056058[0]) res_string_get(DAT_00056058, B0006274c_dc + 0x26d);
-        FUN_00040508(0x26, 4, 0xec, DAT_00056058, 1);
+        text_draw_centred(0x26, 4, 0xec, DAT_00056058, 1);
     }
     if (t) FUN_000110c4();
 }
 
 /* ---- from build/var/mod/parts/p11558.c */
-/* module FUN_00011558 .. FUN_00011c50 (one -oa file: FUN_00011c50's exits jump to FUN_00011558's epilogue) */
+/* module FUN_00011558 .. gfx_print_counted (one -oa file: gfx_print_counted's exits jump to FUN_00011558's epilogue) */
 /* FUN_00011558 @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into DAT_00051760 */
 #include "world.h"
 #define M000698e0_b7 ((struct T *)&B000698e0_b7)
@@ -526,7 +526,7 @@ extern unsigned short FUN_0002e930(int);
 
 /* FUN_00011834 @ 00011834: draw the automap screen frame: backdrop, random floor strip, the 13 legend icons with their labels, the stone border and the fixed decorations */
 int rand(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0004060c(int, int, char *, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int pf_ticks(void);
 extern unsigned char DAT_00055fcc[], DAT_00055fd9;
 extern int B000758dc_cl, B00062748_f3, B00062750_gl;
@@ -534,47 +534,47 @@ extern char DAT_0005769c[];
 void FUN_00011834(void)
 {
     int y, x, k, n;
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     for (y = 0; y != 0x120; y += 0x60) {
-        FUN_0003975c(0, 0, y, B000758dc_cl + 0x3e, 0);
-        FUN_0003975c(0, 0xc8, y, B000758dc_cl + 0x3e, 0);
+        gfx_draw_res(0, 0, y, B000758dc_cl + 0x3e, 0);
+        gfx_draw_res(0, 0xc8, y, B000758dc_cl + 0x3e, 0);
     }
     B00062748_f3 = pf_ticks();
     rng_seed_from_ticks(B00062748_f3);
     for (y = 0xf0; y < 0x140; y += 8)
-        for (x = 0; x < 0x190; x += 0x10) FUN_0003975c((unsigned)rand() * 4 >> 15, x, y, B000758dc_cl + 0x35, 0);
+        for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, B000758dc_cl + 0x35, 0);
     for (k = 0, x = 0x1a, n = 0xe2; k < 0xd; k++, n++) {
         if (k == 9 && B00075618_b1.solo != 0xff) continue;
         res_string_get(DAT_0005769c, n);
-        FUN_0003975c(DAT_00055fcc[k], x, 0xf6, B000758dc_cl + 0x34, 0);
-        FUN_0004060c(x, 0xff, DAT_0005769c, 1);
+        gfx_draw_res(DAT_00055fcc[k], x, 0xf6, B000758dc_cl + 0x34, 0);
+        text_draw_at(x, 0xff, DAT_0005769c, 1);
         x += 10;
     }
     B00062750_gl = pf_ticks();
     rng_seed_from_ticks(B00062750_gl);
     for (y = 8; y < 0x138; y += 8) {
-        FUN_0003975c(((unsigned)rand() * 2 >> 15) + 9, 0, y, B000758dc_cl + 0x35, 0);
-        FUN_0003975c(((unsigned)rand() * 2 >> 15) + 5, 0x180, y, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, y, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, y, B000758dc_cl + 0x35, 0);
     }
     for (x = 0x10; x < 0x180; x += 0x10) {
-        FUN_0003975c(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, B000758dc_cl + 0x35, 0);
-        FUN_0003975c(((unsigned)rand() * 2 >> 15) + 0x12, x, 0xf0, B000758dc_cl + 0x35, 0);
-        FUN_0003975c(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0x12, x, 0xf0, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, B000758dc_cl + 0x35, 0);
     }
-    FUN_0003975c(8, 0, 0, B000758dc_cl + 0x35, 0);
-    FUN_0003975c(0xb, 0, 0x138, B000758dc_cl + 0x35, 0);
-    FUN_0003975c(4, 0x180, 0, B000758dc_cl + 0x35, 0);
-    FUN_0003975c(7, 0x180, 0x138, B000758dc_cl + 0x35, 0);
-    FUN_0003975c(0x10, 0, 0xf0, B000758dc_cl + 0x35, 0);
-    FUN_0003975c(0x11, 0x180, 0xf0, B000758dc_cl + 0x35, 0);
-    FUN_0003975c(0, 0x11d, 0xf0, B000758dc_cl + 0x37, 0);
-    FUN_0003975c(1, 0x11d, 0x130, B000758dc_cl + 0x37, 0);
-    FUN_0003975c(DAT_00055fd9, 0x11a, 0x100, B000758dc_cl + 0x38, 0);
-    for (k = 2, x = 0x136; k != 8; k += 2, x += 0x1c) FUN_0003975c(k, x, 0x100, B000758dc_cl + 0x38, 0);
-    FUN_0003975c(0, 3, 0xf3, B000758dc_cl + 0x39, 0);
-    FUN_0003975c(0, 0xae, 0x120, B000758dc_cl + 0x3a, 0);
-    FUN_0003975c(0, 0xa8, 0xf8, B000758dc_cl + 0x3b, 0);
-    FUN_0003975c(0, 0xf3, 0xf5, B000758dc_cl + 0x3f, 0);
+    gfx_draw_res(8, 0, 0, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(0x10, 0, 0xf0, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(0x11, 0x180, 0xf0, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(0, 0x11d, 0xf0, B000758dc_cl + 0x37, 0);
+    gfx_draw_res(1, 0x11d, 0x130, B000758dc_cl + 0x37, 0);
+    gfx_draw_res(DAT_00055fd9, 0x11a, 0x100, B000758dc_cl + 0x38, 0);
+    for (k = 2, x = 0x136; k != 8; k += 2, x += 0x1c) gfx_draw_res(k, x, 0x100, B000758dc_cl + 0x38, 0);
+    gfx_draw_res(0, 3, 0xf3, B000758dc_cl + 0x39, 0);
+    gfx_draw_res(0, 0xae, 0x120, B000758dc_cl + 0x3a, 0);
+    gfx_draw_res(0, 0xa8, 0xf8, B000758dc_cl + 0x3b, 0);
+    gfx_draw_res(0, 0xf3, 0xf5, B000758dc_cl + 0x3f, 0);
 }
 
 
@@ -616,19 +616,19 @@ extern unsigned char DAT_00051760[];
 extern int FUN_0002e8c8(int, int);
 extern unsigned short FUN_0002e930(int);
 
-extern int FUN_0004058c(void), FUN_00040594(void); extern void FUN_000404f4(int, int), FUN_00040354(int, int);
-/* FUN_00011c50 @ 00011c50: print n characters of s at the text cursor (CR moves down 12 pixels) */
-void FUN_00011c50(char *s, int c, int n)
+extern int text_get_row(void), text_get_col(void); extern void text_set_pos(int, int), text_draw_char(int, int);
+/* gfx_print_counted @ 00011c50: print n characters of s at the text cursor (CR moves down 12 pixels) */
+void gfx_print_counted(char *s, int c, int n)
 {
     int x, y;
-    x = FUN_0004058c();
-    y = FUN_00040594();
+    x = text_get_row();
+    y = text_get_col();
     if (s == 0) return;
     while (1) {
         if (*s == 0) return;
         if (n == 0) return;
-        if (*s == 0xd) FUN_000404f4(x += 0xc, y);
-        else FUN_00040354(*s, c);
+        if (*s == 0xd) text_set_pos(x += 0xc, y);
+        else text_draw_char(*s, c);
         s++;
         n--;
     }
@@ -640,16 +640,16 @@ void FUN_00011c50(char *s, int c, int n)
 #undef H
 #undef OPEN
 /* ---- from build/var/mod/parts/p11ca8.c */
-/* FUN_00011ca8 @ 00011ca8: pixel width of a string (while(1)/break keeps the loop top-tested) */
-extern int FUN_00040318(char, int);
-int FUN_00011ca8(unsigned char *s, int font)
+/* gfx_string_width @ 00011ca8: pixel width of a string (while(1)/break keeps the loop top-tested) */
+extern int text_char_width(char, int);
+int gfx_string_width(unsigned char *s, int font)
 {
     int w = 0;
     if (s) {
         while (1) {
             if (*s == 0) break;
             if (*s == '\r') w = 0;
-            else w += FUN_00040318(*s, font);
+            else w += text_char_width(*s, font);
             s++;
         }
     }
@@ -658,8 +658,8 @@ int FUN_00011ca8(unsigned char *s, int font)
 
 /* ---- from build/var/mod/parts/p11ce4.c */
 extern char *FUN_00011c08(void); /* module prototype */
-extern void FUN_00011c50(char *s, int c, int n); /* module prototype */
-extern int FUN_00011ca8(unsigned char *s, int font); /* module prototype */
+extern void gfx_print_counted(char *s, int c, int n); /* module prototype */
+extern int gfx_string_width(unsigned char *s, int font); /* module prototype */
 /* FUN_00011ce4 (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH (round 66 lane BC). The frame slots needed a size-2 register temp created between the 0xd branch's call result and its subtraction: the call is a statement of its own, the test and body sit in an inner block whose short local s holds the old e->len; block-local order ht, ym, nm, wd. */
 #include <ctype.h>
 #include "world.h"
@@ -668,8 +668,8 @@ extern char DAT_00055760[];
 extern int DAT_0005c050;
 
 extern int pf_key_get(void);
-extern void pf_video_blit(int, int, int, void *), FUN_000404f4(int, int), FUN_00040354(int, int);
-extern void FUN_0002a8c8(int, int, int, int, int);
+extern void pf_video_blit(int, int, int, void *), text_set_pos(int, int), text_draw_char(int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
 void FUN_00011ce4(int x, int y, int n, void *save)
 {
     struct NOTE *e;
@@ -697,11 +697,11 @@ void FUN_00011ce4(int x, int y, int n, void *save)
             do {
                 if (redraw) {
                     pf_video_blit(0, x, ym, save);
-                    FUN_000404f4(x, y);
-                    FUN_00011c50(p, 1, e->len);
-                    FUN_00040354(0x7c, 1);
+                    text_set_pos(x, y);
+                    gfx_print_counted(p, 1, e->len);
+                    text_draw_char(0x7c, 1);
                     redraw = 0;
-                    FUN_0002a8c8(DAT_0005c050, x, y, ht, wd);
+                    gfx_page_copy_region(DAT_0005c050, x, y, ht, wd);
                 }
                 key = pf_key_get();
                 if (key == 8) {
@@ -726,7 +726,7 @@ void FUN_00011ce4(int x, int y, int n, void *save)
                         }
                     }
                 } else if ((isalnum(key) || ispunct(key) || key == ' ')
-                           && FUN_00011c08() - DAT_00055760 < 0x7ee && FUN_00011ca8(p, 1) + y < 0xe3) {
+                           && FUN_00011c08() - DAT_00055760 < 0x7ee && gfx_string_width(p, 1) + y < 0xe3) {
                     p[e->len++] = key;
                     p[e->len] = 0;
                     redraw = 1;
@@ -739,9 +739,9 @@ void FUN_00011ce4(int x, int y, int n, void *save)
             e->x = e->y = e->len;
         }
         pf_video_blit(0, x, y & ~7, save);
-        FUN_000404f4(x, y);
-        FUN_00011c50(p, 1, e->len);
-        FUN_0002a8c8(DAT_0005c050, x, y, n * 12, 0x140 - y);
+        text_set_pos(x, y);
+        gfx_print_counted(p, 1, e->len);
+        gfx_page_copy_region(DAT_0005c050, x, y, n * 12, 0x140 - y);
     }
 }
 
@@ -750,23 +750,23 @@ extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototy
 /* FUN_00011f6c @ 00011f6c: draw the random stone border of the automap window */
 #include "world.h"
 int rand(void);
-extern unsigned short rng_seed_from_ticks(unsigned short); extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a510(int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int DAT_0005c050, B000758dc_cl;
 void FUN_00011f6c(int a)
 {
     int x, y;
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     rng_seed_from_ticks(B00062750_gl);
     for (y = 8; y < 0xb8; y += 8) {
-        FUN_0003975c(((unsigned)(rand() * 2) >> 15) + 9, 0, y, B000758dc_cl + 0x35, 0);
-        FUN_0003975c(((unsigned)(rand() * 2) >> 15) + 5, 0x180, y, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 9, 0, y, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 5, 0x180, y, B000758dc_cl + 0x35, 0);
     }
     for (x = 0x10; x < 0x180; x += 0x10) {
-        FUN_0003975c(((unsigned)(rand() * 2) >> 15) + 12, x, 0, B000758dc_cl + 0x35, 0);
-        FUN_0003975c(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 12, x, 0, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, B000758dc_cl + 0x35, 0);
     }
     FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, a);
-    FUN_0002a510(DAT_0005c050);
+    gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
 }
 
@@ -774,9 +774,9 @@ void FUN_00011f6c(int a)
 extern void FUN_00011ce4(int x, int y, int n, void *save); /* module prototype */
 extern void FUN_00011f6c(int a); /* module prototype */
 extern int mouse_poll_buttons(void);
-extern void FUN_000391b0(unsigned char), FUN_00032d70(void), FUN_0002aacc(void);
-extern void FUN_0003e590(unsigned char), pf_video_copy_page(unsigned char), FUN_0003e5d4(void), FUN_0002a288(void);
-extern void *FUN_00040070(int, int, int, int, int);
+extern void gfx_set_draw_page(unsigned char), ui_click_flush(void), cursor_hide(void);
+extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char), pagestack_pop(void), cursor_show(void);
+extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void res_sprite_free(void *);
 
 extern short DAT_00059e31, DAT_00059e33;
@@ -789,41 +789,41 @@ void FUN_0001207c(void)
     void *p;
     while (mouse_poll_buttons()) ;
     FUN_00011f6c(0);
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     for (;;) {
         while (!mouse_poll_buttons()) ;
         if (DAT_00059e31 >= DAT_00055f82 && DAT_00059e31 < DAT_00055f86
             && DAT_00059e33 >= DAT_00055f84 && DAT_00059e33 < DAT_00055f88)
             break;
         if (DAT_00059e31 >= 8 && DAT_00059e31 <= 0x188 && DAT_00059e33 >= 4 && DAT_00059e33 <= 0xce) {
-            FUN_0002aacc();
-            FUN_0003e590(DAT_0005ef4e);
+            cursor_hide();
+            pagestack_push(DAT_0005ef4e);
             pf_video_copy_page(DAT_0005ef4e ^ 1);
             n = 0x188 - DAT_00059e31;
             n /= 12;
             if (n == 0) {
-                FUN_0003e5d4();
-                FUN_0002a288();
+                pagestack_pop();
+                cursor_show();
             } else {
                 if (n > 4) n = 4;
                 y = DAT_00059e33 & ~7;
-                p = FUN_00040070(DAT_00059e31, y, n * 12, 0x140 - y, 0xff);
-                FUN_0003e5d4();
+                p = gfx_grab_sprite(DAT_00059e31, y, n * 12, 0x140 - y, 0xff);
+                pagestack_pop();
                 FUN_00011ce4(DAT_00059e31, DAT_00059e33, n, p);
                 res_sprite_free(p);
-                FUN_0002a288();
+                cursor_show();
             }
         }
     }
     FUN_00011f6c(1);
-    FUN_00032d70();
+    ui_click_flush();
 }
 
 /* ---- from build/var/mod/parts/p121d8.c */
 extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototype */
 extern char *FUN_00011c08(void); /* module prototype */
 #include "world.h"
-#define FUN_000402cc ((int (*)(short *, int, int))FUN_000402cc)
+#define text_width_n ((int (*)(short *, int, int))text_width_n)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern short DAT_00055f8a, DAT_00055f8c, DAT_00055f8e, DAT_00055f90;
 extern short DAT_00059e31, DAT_00059e33;
@@ -831,7 +831,7 @@ extern short DAT_00059e31, DAT_00059e33;
 extern int DAT_0005c050;
 extern int mouse_poll_buttons(void);
 
-extern void FUN_00032d70(void), FUN_0002a510(int);
+extern void ui_click_flush(void), gfx_page_show(int);
 void FUN_000121d8(void)
 {
     short *p, *q, *found;
@@ -854,7 +854,7 @@ void FUN_000121d8(void)
                 q += 3;
                 px = p[0];
                 py = p[1];
-                h = FUN_000402cc(q, 1, p[2]);
+                h = text_width_n(q, 1, p[2]);
                 if (px < x && px + 11 > x && py < y && h + py > y) found = p;
                 q = (short *)((char *)q + p[2]);
             }
@@ -866,15 +866,15 @@ void FUN_000121d8(void)
                 memmove(found, (char *)found + size, n);
                 memset((char *)found + n, 0, size);
                 FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-                FUN_0002a510(DAT_0005c050);
+                gfx_page_show(DAT_0005c050);
                 DAT_0005c050 ^= 1;
             }
         }
     }
-    FUN_00032d70();
+    ui_click_flush();
 }
 
-#undef FUN_000402cc
+#undef text_width_n
 /* ---- from build/var/mod/parts/p12354.c */
 /* pf_printer_ready @ 00012354: printer ready? (INT 17h, AH=2) */
 #include <i86.h>
@@ -1194,8 +1194,8 @@ struct B { short x0, y0, x1, y1; };
 extern struct B DAT_00055f62[];
 extern volatile unsigned char DAT_00055fcb; extern unsigned char DAT_00055fca, DAT_00055fd9, DAT_0005d370[];
 extern int B0006274c_dc, DAT_0005c6c8, DAT_0005c050, B000758dc_cl; 
-extern void FUN_000391b0(unsigned char), FUN_000398f0(int, int, int, int, int, unsigned char *), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int);
-extern void FUN_0002a510(int), FUN_0002f8fc(void), mouse_poll_move_input(void);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_show(int), view_redraw_screen(void), mouse_poll_move_input(void);
 
 void FUN_00012db0(int x, int y, int m)
 {
@@ -1216,24 +1216,24 @@ void FUN_00012db0(int x, int y, int m)
     case 12: case 13: case 14: case 15: DAT_00055fca = 1 << (k - 8); break;
     case 4:
         if (DAT_00055fd9 && DAT_00055fcb) {
-            FUN_000391b0(DAT_0005c050);
-            FUN_000398f0(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0, DAT_0005d370);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_res_remap(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0, DAT_0005d370);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
             FUN_0001207c();
-            FUN_000391b0(DAT_0005c050);
-            FUN_0003975c(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_res(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
         }
         break;
     case 5:
         if (DAT_00055fd9 && DAT_00055fcb) {
-            FUN_000391b0(DAT_0005c050);
-            FUN_000398f0(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0, DAT_0005d370);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_res_remap(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0, DAT_0005d370);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
             FUN_000121d8();
-            FUN_000391b0(DAT_0005c050);
-            FUN_0003975c(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_res(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
         }
         break;
     case 6:
@@ -1250,9 +1250,9 @@ void FUN_00012db0(int x, int y, int m)
                 B00062744_fp = -4;
             }
         } while (!FUN_00012ae8(B0006274c_dc));
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-        FUN_0002a510(DAT_0005c050);
+        gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         break;
     case 7:
@@ -1269,46 +1269,46 @@ void FUN_00012db0(int x, int y, int m)
                 B00062744_fp = -4;
             }
         } while (!FUN_00012ae8(B0006274c_dc));
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-        FUN_0002a510(DAT_0005c050);
+        gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         break;
     case 8:
         DAT_00055fd9 ^= 1;
-        FUN_000391b0(DAT_0005c050);
-        FUN_0003975c(DAT_00055fd9, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-        FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+        gfx_set_draw_page(DAT_0005c050);
+        gfx_draw_res(DAT_00055fd9, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
+        gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
         FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-        FUN_0002a510(DAT_0005c050);
+        gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         break;
     case 9:
         if (DAT_00055fcb) {
-            FUN_000391b0(DAT_0005c050);
-            FUN_0003975c(3, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_res(3, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
             FUN_000126e8(stdprn, 0, 0);
-            FUN_0003975c(2, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+            gfx_draw_res(2, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
         }
         break;
     case 10:
         if (DAT_00055fcb) {
-            FUN_000391b0(DAT_0005c050);
-            FUN_0003975c(5, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+            gfx_set_draw_page(DAT_0005c050);
+            gfx_draw_res(5, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
             FUN_00012a34(DAT_0005c6c8);
-            FUN_0003975c(4, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+            gfx_draw_res(4, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
         }
         break;
     case 11:
-        FUN_000391b0(DAT_0005c050);
-        FUN_0003975c(7, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-        FUN_0002a8c8(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+        gfx_set_draw_page(DAT_0005c050);
+        gfx_draw_res(7, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
+        gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
         DAT_00055fca = 0;
-        FUN_0002f8fc();
+        view_redraw_screen();
         mouse_poll_move_input();
         break;
     }
@@ -1327,7 +1327,7 @@ extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototy
 /* NEAR MISS (round 23, module 0x106c0 -oa, 68 worklist lines: a. first difference: the original caches the automap row B00062740_gK in ebx (load at entry, store back) where world.h's element form keeps it in memory; decision: contradiction 2 of "Shared declarations" (FUN_000106c0 needs the element form); no compile spent) 385/385 with -oa (-3s -ox -oe -oa -ot): the two cached globals swap registers (orig B00062740_gK in ebx, B00062744_fp in esi); automap module is -oa; 2026-11-08: extern order, symbol names and the module context (after FUN_00012db0, which matches with the same caching) do not change the cache registers; explicit locals y = B00062740_gK, x = B00062744_fp get ebx/esi right but lose the reloads at the FUN_0001139c call (29 lines) */
 /* FUN_000134b0 @ 000134b0: scroll the automap by the arrow/page keys and redraw it */
 #include "world.h"
-extern void FUN_000391b0(unsigned char), FUN_0002a510(int);
+extern void gfx_set_draw_page(unsigned char), gfx_page_show(int);
 extern unsigned char DAT_00055fca; extern int DAT_0005c050; 
 void FUN_000134b0(void)
 {
@@ -1352,9 +1352,9 @@ void FUN_000134b0(void)
         B00062744_fp += 0x28;
         if (B00062744_fp > B00062756_ff - 0x30) B00062744_fp = B00062756_ff - 0x30;
     }
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-    FUN_0002a510(DAT_0005c050);
+    gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
 }
 
@@ -1366,7 +1366,7 @@ extern void FUN_000134b0(void); /* module prototype */
 /* FUN_00013634 @ 00013634: the automap screen: build the map, run the scroll/click loop, then free the note buffers */
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern void FUN_00029ccc(int), FUN_0002a9f8(void), FUN_000391b0(unsigned char), FUN_0002a5b0(int, short, unsigned char), FUN_00032d70(void), FUN_00032d8c(void), mem_free(void *), FUN_00029cf4(void);
+extern void FUN_00029ccc(int), gfx_page_show_back(void), gfx_set_draw_page(unsigned char), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), ui_click_dispatch(void), mem_free(void *), FUN_00029cf4(void);
 extern unsigned char DAT_0005759c[], DAT_0005d680; extern volatile unsigned char DAT_00055fcb; extern unsigned char DAT_00058602, DAT_00051760[]; extern int B0006274c_dc, DAT_0005c6c8, DAT_0005c050; extern short DAT_00058600, DAT_00059e35, DAT_0005604c; extern char DAT_00055760[];
 void FUN_00013634(int unused)
 {
@@ -1374,8 +1374,8 @@ void FUN_00013634(int unused)
     FUN_00029ccc(0);
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
     DAT_00056058[0] = 0;
-    FUN_0002a9f8();
-    FUN_000391b0(DAT_0005c050);
+    gfx_page_show_back();
+    gfx_set_draw_page(DAT_0005c050);
     B00062744_fp = B000755d2_ai - 0x18;
     B00062740_gK = B000755d6_ae - 0x18;
     if (B00062744_fp < -0x28) B00062744_fp = -0x28;
@@ -1388,15 +1388,15 @@ void FUN_00013634(int unused)
     FUN_00011558();
     FUN_00011834();
     FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-    FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
+    gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
-    FUN_00032d70();
+    ui_click_flush();
     DAT_0005d680 = 4;
     while (1) {
         if (DAT_0005d680 != 4) break;
         if ((*(volatile unsigned char *)&DAT_00055fca)) FUN_000134b0();
         if (DAT_00059e35 == 0) DAT_00055fca = 0;
-        FUN_00032d8c();
+        ui_click_dispatch();
     }
     if (DAT_00056050.p) {
         memset(DAT_00055760, 0, 0x800);

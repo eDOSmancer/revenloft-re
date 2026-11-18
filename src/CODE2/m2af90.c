@@ -206,7 +206,7 @@ int abs(int);
 #pragma intrinsic(abs)
 /* struct FIX: defined above */
 struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 1, gone : 1, cb2 : 6; unsigned short cell, type; short s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
-extern void FUN_00038110(int, int, int, int), FUN_0003df2c(int *, int *, int, int);
+extern void snd_sfx_queue(int, int, int, int), FUN_0003df2c(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 extern struct T B000698e0_b7[];
@@ -227,8 +227,8 @@ void FUN_0002b4f8(struct MOB *m, char *mon, char *z)
             if (dx <= 4 && dy <= 4) {
                 m->f0 = 1;
                 m->step = 0;
-                if (m->type == 0x4c) FUN_00038110(0x30, 0xff, 0, 1);
-                else if (m->type == 0x4b) FUN_00038110(0x2e, 0xff, 0, 1);
+                if (m->type == 0x4c) snd_sfx_queue(0x30, 0xff, 0, 1);
+                else if (m->type == 0x4b) snd_sfx_queue(0x2e, 0xff, 0, 1);
             }
         }
         return;
@@ -315,7 +315,7 @@ union CELL { int w; struct { unsigned short f; short i; } h; };
 /* the map size as level-record members (world.h), no memory node */
 extern short DAT_0005a7f8[];
 extern int pf_boot_ticks(void);
-extern void rng_seed_from_ticks(int), FUN_00038110(int, int, int, int);
+extern void rng_seed_from_ticks(int), snd_sfx_queue(int, int, int, int);
 void FUN_0002b760(struct MOB *m, char *z, int n)
 {
     int dy, dx, d;
@@ -361,7 +361,7 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
         if (!(m->fl & 0x10)) {
             m->top = 0;
             if ((int)((unsigned)(rand() * 1000) >> 15) > 0x3de)
-                FUN_00038110(B00072200_ew.p[m->type].snd + B000758c0_kK.v, 0xff, 0, 1);
+                snd_sfx_queue(B00072200_ew.p[m->type].snd + B000758c0_kK.v, 0xff, 0, 1);
             if (abs(dx) <= 0x15000 && abs(dy) <= 0x15000 && n == 0 && m->dir == d) {
                 m->f12 = 1;
                 m->fl &= ~0x30000000;

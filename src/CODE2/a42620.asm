@@ -11,7 +11,7 @@ extrn FUN_0002e9a0:near
 extrn res_get:near
 extrn fixed_mul_trig:near
 extrn fixed_mul_frac:near
-extrn FUN_00045730:near
+extrn view_hit_column_height:near
 extrn DAT_0005bf34:byte
 extrn DAT_0005c658:byte
 extrn DAT_0005c65c:byte
@@ -84,9 +84,9 @@ DAT_0005fd0c label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_000434c4
-public FUN_000435dc
-public FUN_00043808
+public view_cast
+public view_draw_walls
+public view_pick_wall_point
 public pf_video_set_plane_mask
 ; ---- FUN_00042620
 L_00042620:
@@ -761,7 +761,7 @@ L_00042f8c:
     mov dword ptr [ebp - 4], eax
     inc word ptr [B000755f0_co+2]
 L_00042fc2:
-    call FUN_00045730
+    call view_hit_column_height
     mov dword ptr [ebp - 8], eax
     mov eax, dword ptr [DAT_0005c6f4 + 0ch]
     mov dword ptr [ebp - 0xc], eax
@@ -870,7 +870,7 @@ L_00043152:
     db 02bh, 0c6h    ; sub eax, esi (WASM encodes it differently)
     mov dword ptr [ebp - 4], eax
 L_0004315c:
-    call FUN_00045730
+    call view_hit_column_height
     mov dword ptr [ebp - 8], eax
     mov eax, dword ptr [DAT_0005c6f4 + 0ch]
     mov dword ptr [ebp - 0xc], eax
@@ -986,7 +986,7 @@ L_000432f6:
     and eax, 0xc000
     shr eax, 0xe
     push eax
-    call FUN_00045730
+    call view_hit_column_height
     push eax
     mov eax, dword ptr [DAT_0005c6f4 + 08h]
     mov edx, 0x1c
@@ -1057,7 +1057,7 @@ L_000433fe:
     and eax, 0xc000
     shr eax, 0xe
     push eax
-    call FUN_00045730
+    call view_hit_column_height
     push eax
     mov eax, dword ptr [DAT_0005c6f4 + 08h]
     mov edx, 0x1c
@@ -1098,8 +1098,8 @@ L_000434bd:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_000434c4
-FUN_000434c4:
+; ---- view_cast
+view_cast:
     enter 0, 0
     push ebx
     push edi
@@ -1168,8 +1168,8 @@ L_000434ec:
     pop ebx
     leave
     ret
-; ---- FUN_000435dc
-FUN_000435dc:
+; ---- view_draw_walls
+view_draw_walls:
     enter 0, 0
     pushad
     mov esi, offset B00065a18_cn
@@ -1328,8 +1328,8 @@ L_000437fe:
     leave
     ret
     nop
-; ---- FUN_00043808
-FUN_00043808:
+; ---- view_pick_wall_point
+view_pick_wall_point:
     enter 0, 0
     pushad
     mov eax, dword ptr [ebp + 0x10]

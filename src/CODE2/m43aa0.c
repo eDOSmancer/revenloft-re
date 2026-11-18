@@ -52,7 +52,7 @@ extern int DAT_0005ee78, DAT_0005ee40;
 extern struct CFG { char pad[8]; short f8; char pad2[0xa]; short f14; } *DAT_0005f050;
 extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dos_print(char *);
 extern int mouse_query_swift(void), mouse_present(void);
-extern void FUN_00037ecc(void), FUN_000385d4(void), ail_shutdown(int), irq_restore(void);
+extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xfc 0xff 0xff 0xff 0x89 0x9d 0xf8 0xff 0xff 0xff modify [eax ebx esp];
 
@@ -76,8 +76,8 @@ short *mouse_reset(void)
         cfg = DAT_0005f050;
         ax = DAT_0005ee78 | DAT_0005ee40;
         if (cfg->f8 != 0x71) {
-            if (cfg->f14) FUN_00037ecc();
-            FUN_000385d4();
+            if (cfg->f14) snd_sfx_shutdown();
+            snd_music_shutdown();
             if (ax) ail_shutdown(0);
         }
         irq_restore();

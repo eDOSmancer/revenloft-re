@@ -28,11 +28,11 @@ DAT_00032f88 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_0001c7a0
-public FUN_0001c8c4
-public FUN_0001c9d4
-public FUN_0001cacc
-public FUN_0001cbd4
+public gfx_blit_scaled_x_keyed
+public gfx_blit_scaled_x
+public gfx_blit_scaled_xy_keyed
+public gfx_blit_scaled_xy
+public gfx_set_colour_map
     org 042h
     xchg ebx, ebp
     db 032h, 0e4h    ; xor ah, ah (WASM encodes it differently)
@@ -51,7 +51,7 @@ public FUN_0001cbd4
     mov al, byte ptr [esi + 8]
     mov byte ptr [L_0001c858], al
     org 00h
-FUN_0001c7a0:
+gfx_blit_scaled_x_keyed:
     enter 0, 0
     pushad
     mov al, 0x11
@@ -173,7 +173,7 @@ L_0001c8ad:
     ret
     xchg ebx, ebx
     nop
-FUN_0001c8c4:
+gfx_blit_scaled_x:
     enter 0, 0
     pushad
     mov al, 0x11
@@ -299,8 +299,8 @@ L_0001c9b9:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001c9d4
-FUN_0001c9d4:
+; ---- gfx_blit_scaled_xy_keyed
+gfx_blit_scaled_xy_keyed:
     enter 0, 0
     pushad
     mov al, 0x11
@@ -415,8 +415,8 @@ L_0001cab5:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001cacc
-FUN_0001cacc:
+; ---- gfx_blit_scaled_xy
+gfx_blit_scaled_xy:
     enter 0, 0
     pushad
     mov al, 0x11
@@ -531,8 +531,8 @@ L_0001cbb7:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001cbd4
-FUN_0001cbd4:
+; ---- gfx_set_colour_map
+gfx_set_colour_map:
     enter 0, 0
     push edi
     push esi

@@ -18,7 +18,7 @@ int B00038990_eu;
 int B0003898c_eu;
 unsigned char *B00038988_eu;
 /* BSS end */
-/* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read, stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, FUN_00017844, FUN_00017868, FUN_00017944, res_font_load, res_font_free, str_shift_chars, FUN_00017ab4, FUN_00017afc, FUN_00017b50, FUN_00017b74, FUN_00017b94, FUN_00017c0c, FUN_00017cb0, FUN_00017d68, FUN_00017d80, FUN_00017ddc, FUN_00017de8, FUN_00017df4, FUN_00017e04, FUN_00017e44, FUN_00017e6c */
+/* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read, stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite, gfx_grab_sprite_into, res_font_load, res_font_free, str_shift_chars, text_width, text_width_n, text_char_width, text_font_height, text_draw_char, text_draw_string, text_draw_string_n, text_set_pos, text_draw_centred, text_get_row, text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 #include "vmode.h"
 #define DAT_000323d7 (VID_000323d4.w)
 /* ---- from build/var/mod/parts/p172d0.c */
@@ -43,8 +43,8 @@ unsigned short stream_get_byte(void) { unsigned char *p; unsigned short c; if (!
 
 /* ---- from build/var/mod/parts/p1738c.c */
 /* lzss_put_byte */
-extern void sys_poll_quit(void), FUN_0001a57c(int, int, unsigned char *, void *, int); extern volatile unsigned char B000389cf_eu; extern unsigned char B000389ce_eu; extern char *B000389c8_eu, *B000389c4_eu; extern int B000389b8_eu, B000389a4_eu, B000389b4_eu, B0003899c_eu; extern unsigned char *B00038994_eu;
-void lzss_put_byte(char c) { if (B000389cf_eu) { if (!B000389ce_eu) { B000389c8_eu[B000389b8_eu] = c; B000389b8_eu++; if (B000389b8_eu >= B000389a4_eu) { sys_poll_quit(); FUN_0001a57c(B000389b4_eu, B000389a4_eu, (unsigned char *)B000389c8_eu, (void *)B0003899c_eu, B00038994_eu[5]); B000389b8_eu = 0; B000389b4_eu++; } if (*(short *)B00038994_eu <= B000389b4_eu) B000389ce_eu = 1; } } else if (!B000389ce_eu) { B000389c4_eu[B000389b8_eu] = c; B000389b8_eu++; if (B000389b8_eu >= B000389a4_eu) { sys_poll_quit(); B000389b8_eu = 0; B000389ce_eu = 1; } } }
+extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, void *, int); extern volatile unsigned char B000389cf_eu; extern unsigned char B000389ce_eu; extern char *B000389c8_eu, *B000389c4_eu; extern int B000389b8_eu, B000389a4_eu, B000389b4_eu, B0003899c_eu; extern unsigned char *B00038994_eu;
+void lzss_put_byte(char c) { if (B000389cf_eu) { if (!B000389ce_eu) { B000389c8_eu[B000389b8_eu] = c; B000389b8_eu++; if (B000389b8_eu >= B000389a4_eu) { sys_poll_quit(); gfx_sprite_store_chunky(B000389b4_eu, B000389a4_eu, (unsigned char *)B000389c8_eu, (void *)B0003899c_eu, B00038994_eu[5]); B000389b8_eu = 0; B000389b4_eu++; } if (*(short *)B00038994_eu <= B000389b4_eu) B000389ce_eu = 1; } } else if (!B000389ce_eu) { B000389c4_eu[B000389b8_eu] = c; B000389b8_eu++; if (B000389b8_eu >= B000389a4_eu) { sys_poll_quit(); B000389b8_eu = 0; B000389ce_eu = 1; } } }
 
 /* ---- from build/var/mod/parts/p1746c.c */
 /* lzss_unpack_start */
@@ -80,14 +80,14 @@ struct SR { short size, n, w; unsigned char h, f; };
 extern int DAT_00032904;
 extern void sys_fatal(char *), stream_begin(void), sys_poll_quit(void), stream_read_raw(unsigned char *, int, int), stream_read_rle(unsigned char *, int, int);
 extern void mem_free(void *), res_sprite_merge_strips(struct SR *);
-extern int FUN_0001a558(int, int, int, int, int); extern void *mem_alloc(int);
+extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int);
 struct SR *res_sprite_load(char *res, int fd)
 {
     int sz; unsigned char *buf; struct SH *h; struct SR *r; int i; int k; int len;
     DAT_00032904 = fd;
     h = *(struct SH **)(res + 5);
     if (h->n == 0) sys_fatal("Sprite file has no sprites in it");
-    sz = FUN_0001a558(h->n, h->w, h->h, 8, h->f);
+    sz = gfx_sprite_data_size(h->n, h->w, h->h, 8, h->f);
     r = mem_alloc(sz + 8);
     r->size = sz / h->n;
     r->w = h->w;
@@ -103,14 +103,14 @@ struct SR *res_sprite_load(char *res, int fd)
         for (i = 0; i < h->n; i++) {
             sys_poll_quit();
             stream_read_raw(buf, h->w, h->h);
-            FUN_0001a57c(i, len, buf, r, h->f);
+            gfx_sprite_store_chunky(i, len, buf, r, h->f);
         }
         break;
     case 1:
         for (k = 0; k < h->n; k++) {
             sys_poll_quit();
             stream_read_rle(buf, h->w, h->h);
-            FUN_0001a57c(k, len, buf, r, h->f);
+            gfx_sprite_store_chunky(k, len, buf, r, h->f);
         }
         break;
     case 2:
@@ -135,15 +135,15 @@ void res_sprite_free(int a) { mem_free((void *)a); }
 
 /* ---- from build/var/mod/parts/p17844.c */
 #define SH T12_SH
-/* FUN_00017844 @ 00017844: byte size of a sprite: w * h + 8 header bytes, one more when the flag bit 7 of byte 7 is set */
+/* sprite_set_size @ 00017844: byte size of a sprite: w * h + 8 header bytes, one more when the flag bit 7 of byte 7 is set */
 struct SH { short w, h; char pad[3]; unsigned char f; };
-short FUN_00017844(struct SH *p) { short n = p->w * p->h + 8; if (p->f & 0x80) n++; return n; }
+short sprite_set_size(struct SH *p) { short n = p->w * p->h + 8; if (p->f & 0x80) n++; return n; }
 
 #undef SH
 /* ---- from build/var/mod/parts/p17868.c */
 struct S { unsigned short n, one, w; unsigned char h, key; };
-extern void sys_fatal(char *), FUN_000166c0(unsigned char *, int, int, int, int); extern void *mem_alloc(int);
-struct S *FUN_00017868(int pg, int x, int y, int w, int key) { unsigned short n; struct S *h; if ((x & 3) || (w & 7)) sys_fatal("Invalid params passed into GrabSprite"); n = FUN_0001a558(1, y, w / 8, 8, key); h = mem_alloc(n + 8); h->n = n; h->w = y; h->h = w / 8; h->one = 1; h->key = (key != 0xff) << 7; FUN_000166c0((unsigned char *)(h + 1) + (key != 0xff), pg, x, y, w); if (key != 0xff) *(unsigned char *)(h + 1) = key; return h; }
+extern void sys_fatal(char *), gfx_get_block(unsigned char *, int, int, int, int); extern void *mem_alloc(int);
+struct S *gfx_grab_sprite(int pg, int x, int y, int w, int key) { unsigned short n; struct S *h; if ((x & 3) || (w & 7)) sys_fatal("Invalid params passed into GrabSprite"); n = gfx_sprite_data_size(1, y, w / 8, 8, key); h = mem_alloc(n + 8); h->n = n; h->w = y; h->h = w / 8; h->one = 1; h->key = (key != 0xff) << 7; gfx_get_block((unsigned char *)(h + 1) + (key != 0xff), pg, x, y, w); if (key != 0xff) *(unsigned char *)(h + 1) = key; return h; }
 
 /* ---- from build/var/mod/parts/p17944.c */
 #define SR T14_SR
@@ -151,10 +151,10 @@ struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
 extern struct PC B000367f8_eu[4];
 extern int DAT_000304cc, DAT_000304d0; 
-extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int), FUN_000166c0(unsigned char *, int, int, int, int), FUN_000165c0(int, int, int, int), FUN_000165e8(int, int, int, int);
+extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned FUN_0001043c(void);
-/* FUN_00017944 @ 00017944: fill in the sprite header at s (size, one frame, width, height/8, key flag) and grab the w x h image at (b, c) into it */
-struct SR *FUN_00017944(struct SR *s0, int a, int b, int c, int w, int h, int key) { struct SR *s = s0; s->size = a; s->w = w; s->hb = h / 8; s->n = 1; s->flag = (key != 0xff) << 7; FUN_000166c0(s->data + (key != 0xff), b, c, w, h); if (key != 0xff) s->data[0] = key; return s; }
+/* gfx_grab_sprite_into @ 00017944: fill in the sprite header at s (size, one frame, width, height/8, key flag) and grab the w x h image at (b, c) into it */
+struct SR *gfx_grab_sprite_into(struct SR *s0, int a, int b, int c, int w, int h, int key) { struct SR *s = s0; s->size = a; s->w = w; s->hb = h / 8; s->n = 1; s->flag = (key != 0xff) << 7; gfx_get_block(s->data + (key != 0xff), b, c, w, h); if (key != 0xff) s->data[0] = key; return s; }
 
 #undef SR
 /* ---- from build/var/mod/parts/p179c8.c */
@@ -194,9 +194,9 @@ extern int FUN_00014978(void), lib_int386(int, union REGS *, union REGS *);
 char *str_shift_chars(char *s, char k) { char *r; r = s; if (s) while (*s) { *s += k; s++; } return r; }
 
 /* ---- from build/var/mod/parts/p17ab4.c */
-/* FUN_00017ab4 @ 00017ab4: pixel width of string s in font font (module compiled with -os) */
+/* text_width @ 00017ab4: pixel width of string s in font font (module compiled with -os) */
 extern unsigned char *res_get(int, int); extern unsigned char *B00038988_eu;
-int FUN_00017ab4(signed char *s, int font) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s) { w += (B00038988_eu + 4)[*s]; s++; } return w; }
+int text_width(signed char *s, int font) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s) { w += (B00038988_eu + 4)[*s]; s++; } return w; }
 
 /* ---- from build/var/mod/parts/p17afc.c */
 #define RF T19_RF
@@ -205,49 +205,49 @@ struct RE { unsigned char lo, f1, f2; unsigned short f3; int f5; };
 #pragma pack()
 struct RF { int fh, n, count; struct RE *tab; };
 extern int DAT_0003246c, DAT_00032b04;
-extern unsigned char *res_get(int, int); extern void FUN_0001da18(void), FUN_0001da1a(void), FUN_0001862c(int, int, unsigned char *);
-/* FUN_00017afc @ 00017afc: pixel width of the first n characters of s in font font */
-int FUN_00017afc(signed char *s, int font, int n) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s && n) { w += (B00038988_eu + 4)[*s]; s++; n--; } return w; }
+extern unsigned char *res_get(int, int); extern void FUN_0001da18(void), FUN_0001da1a(void), gfx_draw_picture_clip(int, int, unsigned char *);
+/* text_width_n @ 00017afc: pixel width of the first n characters of s in font font */
+int text_width_n(signed char *s, int font, int n) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s && n) { w += (B00038988_eu + 4)[*s]; s++; n--; } return w; }
 
 #undef RF
 #pragma pack()
 /* ---- from build/var/mod/parts/p17b50.c */
-/* FUN_00017b50 */
+/* text_char_width */
 extern unsigned char *res_get(int, int);
-int FUN_00017b50(signed char c, int id) { unsigned char *p = res_get(id, 0); B00038988_eu = p; return p[c + 4]; }
+int text_char_width(signed char c, int id) { unsigned char *p = res_get(id, 0); B00038988_eu = p; return p[c + 4]; }
 
 /* ---- from build/var/mod/parts/p17b74.c */
 #define SR T21_SR
 extern short *DAT_00032a9c;
-extern void FUN_000185d4(int, int, int, int, int), FUN_0001864c(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
+extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
-/* FUN_00017b74 @ 00017b74: select font n and return its height */
-int FUN_00017b74(int n) { B00038988_eu = res_get(n, 0); return (*(unsigned short **)B00038988_eu)[2]; }
+/* text_font_height @ 00017b74: select font n and return its height */
+int text_font_height(int n) { B00038988_eu = res_get(n, 0); return (*(unsigned short **)B00038988_eu)[2]; }
 
 #undef SR
 /* ---- from build/var/mod/parts/p17b94.c */
 struct CHR { char b[0x248]; };
 extern int DAT_00032908, B0003898c_eu, B00038990_eu, DAT_000304cc, DAT_000304d0; 
-extern unsigned char *res_get(int, int); extern void FUN_00016824(int, int, int, int, int), FUN_000167c8(int, int, int, int);
+extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int);
-/* FUN_00017b94 @ 00017b94: draw character c in font font at the text cursor and advance it (CODE.1 copy of CODE.2 FUN_00040354) */
-void FUN_00017b94(int c, int font) { B00038988_eu = res_get(font, 0); if (DAT_00032908) FUN_00016824((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else FUN_000167c8((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += *(B00038988_eu + 4 + (signed char)c); }
+/* text_draw_char @ 00017b94: draw character c in font font at the text cursor and advance it (CODE.1 copy of CODE.2 FUN_00040354) */
+void text_draw_char(int c, int font) { B00038988_eu = res_get(font, 0); if (DAT_00032908) gfx_draw_image_remap((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else gfx_draw_image((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += *(B00038988_eu + 4 + (signed char)c); }
 
 /* ---- from build/var/mod/parts/p17c0c.c */
-/* FUN_00017c0c */
-extern unsigned char *res_get(int, int); extern void FUN_00016824(int, int, int, int, int), FUN_000167c8(int, int, int, int); extern int DAT_00032908, B0003898c_eu, B00038990_eu;
-void FUN_00017c0c(signed char *s, int font) { B00038988_eu = res_get(font, 0); if (s) while (*s) { if (DAT_00032908) FUN_00016824(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else FUN_000167c8(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += (B00038988_eu + 4)[*s]; s++; } }
+/* text_draw_string */
+extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int); extern int DAT_00032908, B0003898c_eu, B00038990_eu;
+void text_draw_string(signed char *s, int font) { B00038988_eu = res_get(font, 0); if (s) while (*s) { if (DAT_00032908) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += (B00038988_eu + 4)[*s]; s++; } }
 
 /* ---- from build/var/mod/parts/p17cb0.c */
 extern int DAT_00032908, B0003898c_eu, B00038990_eu;
-extern unsigned char *res_get(int, int); extern void FUN_00016824(int, int, int, int, int), FUN_000167c8(int, int, int, int);
-/* FUN_00017cb0 @ 00017cb0: draw at most n characters of s in font font at the text cursor (CODE.1 copy of CODE.2 FUN_00040458) */
-void FUN_00017cb0(signed char *s, int font, int n)
+extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
+/* text_draw_string_n @ 00017cb0: draw at most n characters of s in font font at the text cursor (CODE.1 copy of CODE.2 FUN_00040458) */
+void text_draw_string_n(signed char *s, int font, int n)
 {
     B00038988_eu = res_get(font, 0);
     if (s) while (*s && n) {
-        if (DAT_00032908) FUN_00016824(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908);
-        else FUN_000167c8(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
+        if (DAT_00032908) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908);
+        else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
         B0003898c_eu += *(B00038988_eu + 4 + *s);
         s++;
         n--;
@@ -255,53 +255,53 @@ void FUN_00017cb0(signed char *s, int font, int n)
 }
 
 /* ---- from build/var/mod/parts/p17d68.c */
-/* FUN_00017d68 */
+/* text_set_pos */
 extern int B00038990_eu, B0003898c_eu;
-void FUN_00017d68(int a, int b) { B00038990_eu = a; B0003898c_eu = b; }
+void text_set_pos(int a, int b) { B00038990_eu = a; B0003898c_eu = b; }
 
 /* ---- from build/var/mod/parts/p17d80.c */
-/* FUN_00017d80 */
-extern unsigned char *res_get(int, int); extern int FUN_00017ab4(char *, int); extern void FUN_00017c0c(char *, int); extern int B00038990_eu, B0003898c_eu;
-void FUN_00017d80(int x, int y, int w, char *s, int font) { if (s) { B00038988_eu = res_get(font, 0); B00038990_eu = x; B0003898c_eu = y + ((w - FUN_00017ab4(s, font)) >> 1); FUN_00017c0c(s, font); } }
+/* text_draw_centred */
+extern unsigned char *res_get(int, int); extern int text_width(char *, int); extern void text_draw_string(char *, int); extern int B00038990_eu, B0003898c_eu;
+void text_draw_centred(int x, int y, int w, char *s, int font) { if (s) { B00038988_eu = res_get(font, 0); B00038990_eu = x; B0003898c_eu = y + ((w - text_width(s, font)) >> 1); text_draw_string(s, font); } }
 
 /* ---- from build/var/mod/parts/p17ddc.c */
-/* FUN_00017ddc */
+/* text_get_row */
 extern int B00038990_eu;
-int FUN_00017ddc(void) { return B00038990_eu; }
+int text_get_row(void) { return B00038990_eu; }
 
 /* ---- from build/var/mod/parts/p17de8.c */
-/* FUN_00017de8 */
+/* text_get_col */
 extern int B0003898c_eu;
-int FUN_00017de8(void) { return B0003898c_eu; }
+int text_get_col(void) { return B0003898c_eu; }
 
 /* ---- from build/var/mod/parts/p17df4.c */
-/* FUN_00017df4 */
+/* text_set_colour */
 extern int DAT_00032908;
-void FUN_00017df4(int v) { DAT_00032908 = v; }
+void text_set_colour(int v) { DAT_00032908 = v; }
 
 /* ---- from build/var/mod/parts/p17e04.c */
-/* FUN_00017e04 */
+/* text_draw_right */
  
-void FUN_00017e04(int a, int b, int c, int d) { if (c) { FUN_00017d68(a, b - FUN_00017ab4(c, d)); FUN_00017c0c(c, d); } }
+void text_draw_right(int a, int b, int c, int d) { if (c) { text_set_pos(a, b - text_width(c, d)); text_draw_string(c, d); } }
 
 /* ---- from build/var/mod/parts/p17e44.c */
-/* FUN_00017e44 */
+/* text_draw_at */
 
-void FUN_00017e44(int a, int b, int c, int d) { FUN_00017d68(a, b); FUN_00017c0c(c, d); }
+void text_draw_at(int a, int b, int c, int d) { text_set_pos(a, b); text_draw_string(c, d); }
 
 /* ---- from build/var/mod/parts/p17e6c.c */
 extern int DAT_00032908, B0003898c_eu, B00038990_eu;
-extern unsigned char *res_get(int, int); extern void FUN_00017d68(int, int), FUN_00016824(int, int, int, int, int), FUN_000167c8(int, int, int, int);
-/* FUN_00017e6c @ 00017e6c: draw s in font font from (x, y) while it fits in w pixels */
-void FUN_00017e6c(int x, int y, unsigned char *s, int font, int w)
+extern unsigned char *res_get(int, int); extern void text_set_pos(int, int), gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
+/* text_draw_clipped @ 00017e6c: draw s in font font from (x, y) while it fits in w pixels */
+void text_draw_clipped(int x, int y, unsigned char *s, int font, int w)
 {
-    FUN_00017d68(x, y);
+    text_set_pos(x, y);
     B00038988_eu = res_get(font, 0);
     if (s) {
         w -= B00038988_eu[*s + 4];
         while (*s && w > 0) {
-            if (DAT_00032908) FUN_00016824(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908);
-            else FUN_000167c8(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
+            if (DAT_00032908) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908);
+            else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
             B0003898c_eu += (B00038988_eu + 4)[*s];
             s++;
             w -= B00038988_eu[*s + 4];

@@ -3,7 +3,7 @@
 unsigned char B00075921_aX[6095];
 char B00075900_a9[33];
 /* BSS end */
-/* Module: FUN_00032e40, FUN_00032e90, FUN_00032f40, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
+/* Module: FUN_00032e40, FUN_00032e90, hud_draw_caster_icon, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
    FUN_000337e4, FUN_0003388c, FUN_00033b38, FUN_00033d84 */
 /* ---- from build/var/mod/parts/p32e40.c */
 /* FUN_00032e40 @ 00032e40: level of a character in a given class (three class slots) */
@@ -40,13 +40,13 @@ void FUN_00032e90(struct PRJ *p, int flag)
 }
 
 /* ---- from build/var/mod/parts/p32f40.c */
-/* FUN_00032f40 @ 00032f40: draw the class icon of party member i on the status bar in palette row c (the x position goes through a local) */
+/* hud_draw_caster_icon @ 00032f40: draw the class icon of party member i on the status bar in palette row c (the x position goes through a local) */
 #include "chars.h"
-extern void FUN_000398f0(int, int, int, int, int, void *);
+extern void gfx_draw_res_remap(int, int, int, int, int, void *);
 #define B000718f0_hO (B000718e0_iO[0].fl)
  extern unsigned char DAT_0005cf70[]; extern int B000758dc_cl, DAT_0005c034;
 #define CB(i) (B000718e0_iO[i].sp)
-void FUN_00032f40(int i, int c)
+void hud_draw_caster_icon(int i, int c)
 {
     int r = -1, x;
     if (!(*(unsigned short *)((char *)&B000718f0_hO + i * 0x248) & 0x8000)) {
@@ -56,16 +56,16 @@ void FUN_00032f40(int i, int c)
         if (CB(i) == 4) r = 3;
         if (r != -1) {
             x = (i % 2) * 53 + (i / 2) * 211;
-            FUN_000398f0(r, 0x113, x + 0x15, B000758dc_cl + 0x1f + DAT_0005c034, 0, DAT_0005cf70 + (c << 8));
+            gfx_draw_res_remap(r, 0x113, x + 0x15, B000758dc_cl + 0x1f + DAT_0005c034, 0, DAT_0005cf70 + (c << 8));
         }
     }
 }
 
 #undef CB
 /* ---- from build/var/mod/parts/p33024.c */
-extern void FUN_00032f40(int i, int c); /* module prototype */
+extern void hud_draw_caster_icon(int i, int c); /* module prototype */
 /* FUN_00033024 @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
-extern void FUN_0003e510(int, int, int, int), FUN_0003975c(int, int, int, int, int), FUN_0004059c(unsigned char *), FUN_0004060c(int, int, char *, int), FUN_0002a8c8(int, int, int, int, int);
+extern void gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_set_colour(unsigned char *), text_draw_at(int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
 extern int FUN_0002f3fc(int);
 extern int DAT_0005d8a8[], DAT_0005d8b0[], DAT_0005d8b8[], B000758dc_cl, DAT_0005c034, DAT_0005c050;
 #define B00071a0f_bd ((unsigned char *)((char *)&B000718e0_iO + 303)) /* STANDIN: view, B000718e0_iO + 0x12f */
@@ -84,21 +84,21 @@ void FUN_00033024(int s, int flip)
     who = DAT_0005d8a8[s];
     c = B00071a0f_bd[who * 0x248];
     top = B00071a10_dz[who * 0x248];
-    FUN_00032f40(who, 4);
+    hud_draw_caster_icon(who, 4);
     who ^= 1;
-    FUN_00032f40(who, FUN_0002f3fc(who));
-    FUN_0003e510(a, b, B000758dc_cl + 0x15 + DAT_0005c034, 0);
-    FUN_0003975c(c, a + 3, c * 16 + (b + 8), B000758dc_cl + 0x1a + DAT_0005c034, 0);
+    hud_draw_caster_icon(who, FUN_0002f3fc(who));
+    gfx_draw_resource_picture(a, b, B000758dc_cl + 0x15 + DAT_0005c034, 0);
+    gfx_draw_res(c, a + 3, c * 16 + (b + 8), B000758dc_cl + 0x1a + DAT_0005c034, 0);
     a += 0x11;
     for (k = 0; k < 6; k++) {
         if (top + k == DAT_0005d8b0[s]) break;
-        if (DAT_0005d8b8[s]) FUN_0004059c(DAT_0005cf70);
-        else if (!B00075921_aX[(top + k) * 0x22 + s * 0xbf4]) FUN_0004059c(DAT_0005d270);
-        FUN_0004060c(a, b + 10, B00075900_a9 + s * 0xbf4 + (top + k) * 0x22, 1);
+        if (DAT_0005d8b8[s]) text_set_colour(DAT_0005cf70);
+        else if (!B00075921_aX[(top + k) * 0x22 + s * 0xbf4]) text_set_colour(DAT_0005d270);
+        text_draw_at(a, b + 10, B00075900_a9 + s * 0xbf4 + (top + k) * 0x22, 1);
         a += 0xb;
-        FUN_0004059c(0);
+        text_set_colour(0);
     }
-    if (flip) FUN_0002a8c8(DAT_0005c050, 0x113, b, 0x78, 0x70);
+    if (flip) gfx_page_copy_region(DAT_0005c050, 0x113, b, 0x78, 0x70);
     DAT_0005d681[s] = 1;
 }
 
@@ -193,7 +193,7 @@ extern int DAT_0005d8a8[], DAT_0005d8b0[], DAT_0005d8b8[];
 extern unsigned char DAT_0005d681[];
 extern char DAT_0005759c[], *DAT_0005d89c, *DAT_0005d8a0, *DAT_0005d8a4;
 extern int FUN_0001b950(int, int), FUN_00029cc4(void);
-extern void res_string_get(char *, int), FUN_0002c21c(char *);
+extern void res_string_get(char *, int), hud_msg_post(char *);
 
 void FUN_00033438(int s, int x, int y)
 {
@@ -238,9 +238,9 @@ void FUN_00033438(int s, int x, int y)
         FUN_000331c0(e->who, e->lvl);
         sprintf(DAT_0005759c, DAT_0005d89c, M000718e0_iO[e->who].name);
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
     } else if (r == 0) {
-        FUN_0002c21c(DAT_0005d8a0);
+        hud_msg_post(DAT_0005d8a0);
         if (e->kind == 0) { int o, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; (&M000718e0_iO[0].mage[0][0])[o + e->idx].hi--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
         else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
         FUN_000331c0(e->who, e->lvl);
@@ -248,9 +248,9 @@ void FUN_00033438(int s, int x, int y)
         FUN_000331c0(e->who, e->lvl);
         sprintf(DAT_0005759c, DAT_0005d89c, M000718e0_iO[e->who].name);
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
     } else {
-        FUN_0002c21c(DAT_0005d8a4);
+        hud_msg_post(DAT_0005d8a4);
     }
     DAT_0005d8b8[s] = FUN_00029cc4() + 0x40;
     DAT_0005d681[s] = 2;
@@ -369,7 +369,7 @@ extern int FUN_0003388c(struct O *p, int flag); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
 #define M00071913_a2 ((unsigned char *)&B00071913_a2)
 void *memmove(void *, const void *, unsigned);
-extern int FUN_0003c9dc(unsigned, unsigned); extern void FUN_00038110(int, int, int, int);
+extern int FUN_0003c9dc(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
 extern struct FO B00067618_e7[];
 #define B0006762e_es ((char *)((char *)&B00067618_e7 + 22)) /* STANDIN: view, B00067618_e7 + 0x16 */
     extern int B000758bc_al;
@@ -414,7 +414,7 @@ void FUN_00033b38(int it, int flag, int ang, int who, int x, int y)
             break;
         }
     } while (e->fb.fly);
-    FUN_00038110(B000758bc_al + 1, 0xff, 1, 3);
+    snd_sfx_queue(B000758bc_al + 1, 0xff, 1, 3);
 }
 
 #undef M000718e0_iO

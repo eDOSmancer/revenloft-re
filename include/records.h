@@ -68,7 +68,7 @@ struct MTYPE { char name[0x16]; unsigned short rad; char p18[0x1a]; int imm; cha
 /* container type: 10 bytes each at 0x57330 */
 struct CONT { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
 
-/* open container of a character: 4 records of 4 bytes at 0x56fa0 (FUN_000314b8 fills, FUN_00020a70 / FUN_00020bbc / FUN_00021c3c read) */
+/* open container of a character: 4 records of 4 bytes at 0x56fa0 (hud_click_hand fills, FUN_00020a70 / FUN_00020bbc / FUN_00021c3c read) */
 struct OPENC { signed char kind, type, st, item; };
 
 /* monster / entity: B00075618_b1.nent records of 0x16 bytes at 0x64d80 (position 16.16, cell, type, timer, hit points) */
@@ -82,7 +82,7 @@ struct MONR {
 };
 
 /* screen column: 256 records of 7 ints (28 bytes) at 0x65a18, filled by the renderer (a42620.asm) per screen column:
-   FUN_00032894 reads h (+8), d (+0x10) and the map cell (+0x14), FUN_0003b088 cell and val (+0x18) for i < 0x100 */
+   FUN_00032894 reads h (+8), d (+0x10) and the map cell (+0x14), view_add_light_source cell and val (+0x18) for i < 0x100 */
 struct COL { int a, w, h, c, d, cell, val; };
 
 /* placed object: 0x16 bytes, the record of the three tables that share the monster record's frame - 300 objects on the
@@ -101,17 +101,17 @@ struct OBJR {
 struct DRAWE { unsigned short id; char p2[4]; unsigned short mon; short f8; unsigned short ord; char pc[10]; };
 
 /* cursor record at 0x585fc: cursor enabled, sprite shown, held item and its identified flag (the image buffer at 0x58603
-   follows and stays its own array symbol). Round 47: with on / spr / id / f as members of ONE symbol FUN_0002a5b0 and
-   FUN_0002a724 match (as scalars they are four -oa memory nodes that order the allocator's ties); FUN_00025e38 needs at
+   follows and stays its own array symbol). Round 47: with on / spr / id / f as members of ONE symbol gfx_page_show_with_item and
+   gfx_page_copy_region_with_item match (as scalars they are four -oa memory nodes that order the allocator's ties); FUN_00025e38 needs at
    least id + f in it. */
 struct CURSOR { short on, spr, id; unsigned char f; };
 
 /* mouse record at 0x59e31: position, buttons, pointer shown, the page it is drawn on (the saved background at 0x59e3a
-   stays its own array symbol). Round 47: FUN_00024ca4 (x, y, b), FUN_0002a5b0 / FUN_0002a724 (x, y, on, pg).
+   stays its own array symbol). Round 47: FUN_00024ca4 (x, y, b), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, pg).
    struct MS in f1a254 / f195c0 is the first three members. */
 struct MOUSE { short x, y, b, on; unsigned char pg; };
 
-/* last clipped draw rectangle at 0x5ef69 (FUN_00039414 writes x, y and the clipped width / height; the mouse callback
+/* last clipped draw rectangle at 0x5ef69 (gfx_draw_image_clip writes x, y and the clipped width / height; the mouse callback
    mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the module 0x29c80 object
    reproduces the original's record cuts (as four scalars their 14-byte import entries fill the import buffer at 0x29fcd,
    where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */

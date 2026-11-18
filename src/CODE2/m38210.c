@@ -2,19 +2,19 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 char *B000770f0_a0;
 /* BSS end */
-/* Module: FUN_00038210, FUN_000382bc, FUN_000385d4, FUN_00038670, FUN_000386c4, FUN_0003871c, FUN_0003873c,
-   FUN_0003878c, FUN_0003885c, FUN_00038884, FUN_000388e4, FUN_000388f0, FUN_000388fc, FUN_000389e4,
-   FUN_00038ae0, FUN_00038c54, FUN_00038ce8, FUN_00038dcc, FUN_00038e30, FUN_00038e58, FUN_00038ef0,
-   FUN_00038f58, FUN_00039008, FUN_00039048, FUN_00039050, FUN_00039058, FUN_00039098, FUN_000390a0,
-   FUN_000390a8 */
+/* Module: snd_music_load_timbres, snd_music_init, snd_music_shutdown, snd_music_find_timbre, snd_music_read_block, snd_music_free_block, snd_music_volume_scaled,
+   snd_music_load_song, snd_music_release_song, snd_music_release_all, snd_music_set_res_type, snd_music_set_alt_offset, snd_music_start, snd_music_start_fade_in,
+   snd_music_switch, snd_music_play, snd_music_stop, snd_music_fade_out, snd_music_fade_to_song, snd_music_play_fade, snd_music_wait_fade,
+   snd_music_set_volume, snd_music_set_tempo, snd_music_get_song, snd_music_get_group, snd_music_is_active, snd_music_get_tempo, snd_music_get_volume,
+   snd_music_set_enabled */
 /* ---- from build/var/mod/parts/p38210.c */
-/* FUN_00038210 @ 00038210: load the digital sample file SAMPLE.AD into memory (DAT_0005ee8c) and mark sound as loaded */
+/* snd_music_load_timbres @ 00038210: load the digital sample file SAMPLE.AD into memory (DAT_0005ee8c) and mark sound as loaded */
 #include <string.h>
 #include <stdio.h>
 extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
 extern void sys_fatal(char *), pf_file_close(int); extern int pf_file_read(void *, unsigned, int);
 extern void *DAT_0005ee8c; extern unsigned char DAT_0005ee88;
-void FUN_00038210(void)
+void snd_music_load_timbres(void)
 {
     char msg[256]; char name[32]; int size; int fh;
     strcpy(name, "SAMPLE.AD");
@@ -31,8 +31,8 @@ void FUN_00038210(void)
 }
 
 /* ---- from build/var/mod/parts/p382bc.c */
-extern void FUN_00038210(void); /* module prototype */
-/* FUN_000382bc @ 000382bc: load the digital sound driver and allocate its buffers. The sound library entry points are cdecl (ebx not preserved). The second cleanup loop indexes with `i`, which is never assigned (bug in the game; the original reads whatever is in esi) */
+extern void snd_music_load_timbres(void); /* module prototype */
+/* snd_music_init @ 000382bc: load the digital sound driver and allocate its buffers. The sound library entry points are cdecl (ebx not preserved). The second cleanup loop indexes with `i`, which is never assigned (bug in the game; the original reads whatever is in esi) */
 extern int pf_dosmem_free(int);
 struct DRVINFO { int a, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
@@ -54,7 +54,7 @@ extern char *DAT_0005f050, *B000770f0_a0;
 #pragma aux (cdecl) ail_state_table_size_decl;
 #pragma aux (cdecl) ail_timbre_cache_size_decl;
 #pragma aux (cdecl) ail_define_timbre_cache_decl;
-void FUN_000382bc(char *name, int a, int b, int c, int d)
+void snd_music_init(char *name, int a, int b, int c, int d)
 {
     int fd; int k; int j; int i; void *buf; void *h;
     if (DAT_0005ee78) return;
@@ -116,12 +116,12 @@ void FUN_000382bc(char *name, int a, int b, int c, int d)
         ail_define_timbre_cache_decl(DAT_0005ee84, DAT_0005eeec, DAT_0005ee80);
     }
     B000770f0_a0 = DAT_0005f050;
-    if (((struct SNDCFG *)B000770f0_a0)->mode && ((struct SNDCFG *)B000770f0_a0)->mode != 3) FUN_00038210();
+    if (((struct SNDCFG *)B000770f0_a0)->mode && ((struct SNDCFG *)B000770f0_a0)->mode != 3) snd_music_load_timbres();
     DAT_0005ee78 = 1;
 }
 
 /* ---- from build/var/mod/parts/p385d4.c */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
 extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
@@ -129,14 +129,14 @@ extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buff
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
+void snd_sfx_play(int);
 
-void FUN_000385d4(void)
+void snd_music_shutdown(void)
 {
     int k;
     if (DAT_0005ee78) {
-        FUN_00038ce8();
-        FUN_00038884();
+        snd_music_stop();
+        snd_music_release_all();
         ail_release_driver_handle(DAT_0005ee84);
         if (DAT_0005ee80) pf_dosmem_free(DAT_0005eef4);
         if (DAT_0005eef8) for (k = 0; k < 8; k++) pf_dosmem_free(DAT_0005eedc[k]);
@@ -147,9 +147,9 @@ void FUN_000385d4(void)
 }
 
 /* ---- from build/var/mod/parts/p38670.c */
-/* FUN_00038670 @ 00038670: look up a (b, a) entry in the resource directory at DAT_0005ee8c */
+/* snd_music_find_timbre @ 00038670: look up a (b, a) entry in the resource directory at DAT_0005ee8c */
 
-char *FUN_00038670(unsigned short a, unsigned short b)
+char *snd_music_find_timbre(unsigned short a, unsigned short b)
 {
     signed char *p;
     for (p = ((signed char *)DAT_0005ee8c); p[1] != -1; p += 6)
@@ -158,10 +158,10 @@ char *FUN_00038670(unsigned short a, unsigned short b)
 }
 
 /* ---- from build/var/mod/parts/p386c4.c */
-/* FUN_000386c4: read a length-prefixed block from a file into a fresh buffer (twin of FUN_00038020) */
+/* snd_music_read_block: read a length-prefixed block from a file into a fresh buffer (twin of snd_sfx_read_block) */
 extern void *mem_alloc(int);
 extern int DAT_0005ee78;
-void *FUN_000386c4(int unused, int fd)
+void *snd_music_read_block(int unused, int fd)
 {
     int n; void *p;
     if (DAT_0005ee78) {
@@ -175,15 +175,15 @@ void *FUN_000386c4(int unused, int fd)
 }
 
 /* ---- from build/var/mod/parts/p3871c.c */
-/* FUN_0003871c: free a block if the digital driver is loaded (twin of FUN_00038078) */
+/* snd_music_free_block: free a block if the digital driver is loaded (twin of snd_sfx_free_block) */
 extern void mem_free(void *);
 extern int DAT_0005ee78;
-void FUN_0003871c(void *p) { if (DAT_0005ee78 && p) mem_free(p); }
+void snd_music_free_block(void *p) { if (DAT_0005ee78 && p) mem_free(p); }
 
 /* ---- from build/var/mod/parts/p3873c.c */
-/* FUN_0003873c @ 0003873c: music volume for the driver (90% on driver type 3) */
+/* snd_music_volume_scaled @ 0003873c: music volume for the driver (90% on driver type 3) */
 extern int DAT_0005ef30;
-int FUN_0003873c(void)
+int snd_music_volume_scaled(void)
 {
     B000770f0_a0 = DAT_0005f050;
     if (*(short *)(DAT_0005f050 + 0x32) == 3) return (DAT_0005ef30 * 0x5a + 0x32) / 100;
@@ -191,9 +191,9 @@ int FUN_0003873c(void)
 }
 
 /* ---- from build/var/mod/parts/p3878c.c */
-/* FUN_0003878c @ 0003878c: load sound effect k into the driver and register its sub-samples */
+/* snd_music_load_song @ 0003878c: load sound effect k into the driver and register its sub-samples */
 #include "snd.h"
-void FUN_0003878c(int k)
+void snd_music_load_song(int k)
 {
     unsigned short hi, lo; int v, r;
     if (DAT_0005ee78 && DAT_0005ef1c[k] == 0) {
@@ -203,7 +203,7 @@ void FUN_0003878c(int k)
                 while ((v = (unsigned short)ail_timbre_request(DAT_0005ee84, DAT_0005eefc[k])) != 0xffff) {
                     hi = v / 256;
                     lo = v % 256;
-                    r = FUN_00038670(hi, lo);
+                    r = snd_music_find_timbre(hi, lo);
                     if (r == 0) return;
                     ail_install_timbre(DAT_0005ee84, hi, lo, r);
                 }
@@ -214,12 +214,12 @@ void FUN_0003878c(int k)
 }
 
 /* ---- from build/var/mod/parts/p3885c.c */
-/* FUN_0003885c @ 0003885c: release song k from the music driver */
+/* snd_music_release_song @ 0003885c: release song k from the music driver */
 #include "snd.h"
-void FUN_0003885c(int k) { if (DAT_0005ee78) ail_release_sequence_handle(DAT_0005ee84, DAT_0005eefc[k]); }
+void snd_music_release_song(int k) { if (DAT_0005ee78) ail_release_sequence_handle(DAT_0005ee84, DAT_0005eefc[k]); }
 
 /* ---- from build/var/mod/parts/p38884.c */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
 extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
@@ -227,9 +227,9 @@ extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buff
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
+void snd_sfx_play(int);
 
-void FUN_00038884(void)
+void snd_music_release_all(void)
 {
     int k;
     if (DAT_0005ee78) {
@@ -244,19 +244,19 @@ void FUN_00038884(void)
 }
 
 /* ---- from build/var/mod/parts/p388e4.c */
-/* FUN_000388e4 @ 000388e4: setter */
+/* snd_music_set_res_type @ 000388e4: setter */
 extern int DAT_0005ee74;
-void FUN_000388e4(int v) { DAT_0005ee74 = v; }
+void snd_music_set_res_type(int v) { DAT_0005ee74 = v; }
 
 /* ---- from build/var/mod/parts/p388f0.c */
-/* FUN_000388f0 @ 000388f0: setter */
+/* snd_music_set_alt_offset @ 000388f0: setter */
 extern int DAT_0005ee7c;
-void FUN_000388f0(int v) { DAT_0005ee7c = v; }
+void snd_music_set_alt_offset(int v) { DAT_0005ee7c = v; }
 
 /* ---- from build/var/mod/parts/p388fc.c */
-extern void FUN_0003878c(int k); /* module prototype */
-extern void FUN_00038ce8(void); /* module prototype */
-/* FUN_000388fc @ 000388fc: start song k at the music volume (90% on driver type 3) */
+extern void snd_music_load_song(int k); /* module prototype */
+extern void snd_music_stop(void); /* module prototype */
+/* snd_music_start @ 000388fc: start song k at the music volume (90% on driver type 3) */
 extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_stop_sequence modify [eax ebx ecx edx];
@@ -265,12 +265,12 @@ extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84, DAT_0005ef34, DAT_0005ef30, DAT_0005eefc[];
 extern unsigned char DAT_0005ef38;
-void FUN_000388fc(int k)
+void snd_music_start(int k)
 {
     int vol;
     if (!DAT_0005ee78 || !DAT_0005ef38 || k == DAT_0005ef2c) return;
-    FUN_00038ce8();
-    FUN_0003878c(k);
+    snd_music_stop();
+    snd_music_load_song(k);
     DAT_0005ef2c = k;
     DAT_0005ef24 = DAT_0005eefc[k];
     if (DAT_0005ef24 == -1 || k == -1) return;
@@ -283,9 +283,9 @@ void FUN_000388fc(int k)
 }
 
 /* ---- from build/var/mod/parts/p389e4.c */
-extern void FUN_0003878c(int k); /* module prototype */
-extern void FUN_00038ce8(void); /* module prototype */
-/* FUN_000389e4 @ 000389e4: start song k silently and fade it in to the music volume over t */
+extern void snd_music_load_song(int k); /* module prototype */
+extern void snd_music_stop(void); /* module prototype */
+/* snd_music_start_fade_in @ 000389e4: start song k silently and fade it in to the music volume over t */
 extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_stop_sequence modify [eax ebx ecx edx];
@@ -294,12 +294,12 @@ extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84, DAT_0005ef34, DAT_0005ef30, DAT_0005eefc[];
 extern unsigned char DAT_0005ef38;
-void FUN_000389e4(int k, int t)
+void snd_music_start_fade_in(int k, int t)
 {
     int vol;
     if (!DAT_0005ee78 || !DAT_0005ef38 || k == DAT_0005ef2c) return;
-    FUN_00038ce8();
-    FUN_0003878c(k);
+    snd_music_stop();
+    snd_music_load_song(k);
     DAT_0005ef2c = k;
     DAT_0005ef24 = DAT_0005eefc[k];
     if (DAT_0005ef24 == -1 || k == -1) return;
@@ -313,21 +313,21 @@ void FUN_000389e4(int k, int t)
 }
 
 /* ---- from build/var/mod/parts/p38ae0.c */
-/* FUN_00038ae0 @ 00038ae0: switch to song k: unloaded songs fade in through FUN_000389e4; loaded ones start at the music volume, or from silence fading in over t */
+/* snd_music_switch @ 00038ae0: switch to song k: unloaded songs fade in through snd_music_start_fade_in; loaded ones start at the music volume, or from silence fading in over t */
 #include "snd.h"
 extern void ail_resume_sequence(int, int);
 #pragma aux ail_resume_sequence modify [eax ebx ecx edx];
 extern int DAT_0005ef30;
-void FUN_00038ae0(int k, int t)
+void snd_music_switch(int k, int t)
 {
     int vol;
     if (!DAT_0005ee78 || !DAT_0005ef38 || k == DAT_0005ef2c) return;
-    FUN_00038ce8();
+    snd_music_stop();
     DAT_0005ef2c = k;
     DAT_0005ef24 = DAT_0005eefc[k];
     if (DAT_0005ef24 == -1 || k == -1) return;
     if (!DAT_0005ef1c[k]) {
-        FUN_000389e4(k, t);
+        snd_music_start_fade_in(k, t);
         return;
     }
     B000770f0_a0 = DAT_0005f050;
@@ -347,27 +347,27 @@ void FUN_00038ae0(int k, int t)
 }
 
 /* ---- from build/var/mod/parts/p38c54.c */
-/* FUN_00038c54, FUN_00038e58 @ 00038c54: switch the music/ambient sequence (module compiled without -ot) */
+/* snd_music_play, snd_music_play_fade @ 00038c54: switch the music/ambient sequence (module compiled without -ot) */
 #include "snd.h"
-void FUN_00038c54(int a, int b)
+void snd_music_play(int a, int b)
 {
     int *p;
     if (DAT_0005ee78 && DAT_0005ef38) {
-        FUN_00038ce8();
-        FUN_00038884();
+        snd_music_stop();
+        snd_music_release_all();
         if (DAT_0005ef28 != a) {
             if (*(short *)(DAT_0005f050 + 0x32) == 3 || *(short *)(DAT_0005f050 + 0x32) == 4) p = res_get(a + DAT_0005ee7c, DAT_0005ee74);
             else p = res_get(a, DAT_0005ee74);
             memmove(DAT_0005ee90, p + 1, *p);
             DAT_0005ef28 = a;
         }
-        FUN_000388fc(b);
+        snd_music_start(b);
     }
 }
 
 /* ---- from build/var/mod/parts/p38ce8.c */
-extern void FUN_0003878c(int k); /* module prototype */
-/* FUN_00038ce8 @ 00038ce8: stop the current song: halt it, switch to the silent sequence 0 and wait until it has started */
+extern void snd_music_load_song(int k); /* module prototype */
+/* snd_music_stop @ 00038ce8: stop the current song: halt it, switch to the silent sequence 0 and wait until it has started */
 extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_stop_sequence modify [eax ebx ecx edx];
@@ -375,13 +375,13 @@ extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84, DAT_0005ef34, DAT_0005ef30, DAT_0005eefc[];
-void FUN_00038ce8(void)
+void snd_music_stop(void)
 {
     int st;
     if (!DAT_0005ee78 || DAT_0005ef2c == -1) return;
     st = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
     if (st != 0 && st != 2) ail_stop_sequence(DAT_0005ee84, DAT_0005ef24);
-    FUN_0003878c(0);
+    snd_music_load_song(0);
     DAT_0005ef2c = 0;
     DAT_0005ef24 = DAT_0005eefc[0];
     if (DAT_0005ef24 != -1) {
@@ -395,7 +395,7 @@ void FUN_00038ce8(void)
 }
 
 /* ---- from build/var/mod/parts/p38dcc.c */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
 extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
@@ -403,9 +403,9 @@ extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buff
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
+void snd_sfx_play(int);
 
-void FUN_00038dcc(int a)
+void snd_music_fade_out(int a)
 {
     if (DAT_0005ee78 && DAT_0005ef2c != -1) {
         int st = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
@@ -415,37 +415,37 @@ void FUN_00038dcc(int a)
 }
 
 /* ---- from build/var/mod/parts/p38e30.c */
-extern void FUN_000389e4(int k, int t); /* module prototype */
-extern void FUN_00038ce8(void); /* module prototype */
-/* FUN_00038e30 @ 00038e30: stop the current song and fade in song k over t */
+extern void snd_music_start_fade_in(int k, int t); /* module prototype */
+extern void snd_music_stop(void); /* module prototype */
+/* snd_music_fade_to_song @ 00038e30: stop the current song and fade in song k over t */
 extern int DAT_0005ee78; extern unsigned char DAT_0005ef38; 
-void FUN_00038e30(int k, int t)
+void snd_music_fade_to_song(int k, int t)
 {
     if (DAT_0005ee78 && DAT_0005ef38) {
-        FUN_00038ce8();
-        FUN_000389e4(k, t);
+        snd_music_stop();
+        snd_music_start_fade_in(k, t);
     }
 }
 
 /* ---- from build/var/mod/parts/p38e58.c */
-void FUN_00038e58(int a, int b, int c)
+void snd_music_play_fade(int a, int b, int c)
 {
     int *p;
     if (DAT_0005ee78 && DAT_0005ef38) {
-        FUN_00038ce8();
-        FUN_00038884();
+        snd_music_stop();
+        snd_music_release_all();
         if (DAT_0005ef28 != a) {
             if (*(short *)(DAT_0005f050 + 0x32) == 3 || *(short *)(DAT_0005f050 + 0x32) == 4) p = res_get(a + DAT_0005ee7c, DAT_0005ee74);
             else p = res_get(a, DAT_0005ee74);
             memmove(DAT_0005ee90, p + 1, *p);
             DAT_0005ef28 = a;
         }
-        FUN_000389e4(b, c);
+        snd_music_start_fade_in(b, c);
     }
 }
 
 /* ---- from build/var/mod/parts/p38ef0.c */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
 extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
@@ -453,23 +453,23 @@ extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buff
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
+void snd_sfx_play(int);
 
-void FUN_00038ef0(void)
+void snd_music_wait_fade(void)
 {
     if (DAT_0005ee78 && DAT_0005ef2c != -1) {
         int st = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
         if (st == 0 || st == 2) { DAT_0005ef2c = -1; DAT_0005ef24 = -1; return; }
         while (ail_sequence_volume(DAT_0005ee84, DAT_0005ef24)) ;
-        FUN_00038ce8();
+        snd_music_stop();
     }
 }
 
 /* ---- from build/var/mod/parts/p38f58.c */
-/* FUN_00038f58 @ 00038f58: set the music volume v; tell the driver when music is playing (scaled to 90% on driver type 3) */
+/* snd_music_set_volume @ 00038f58: set the music volume v; tell the driver when music is playing (scaled to 90% on driver type 3) */
 #include "snd.h"
 extern int DAT_0005ef30, DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84;
-void FUN_00038f58(int v)
+void snd_music_set_volume(int v)
 {
     int vol;
     if (DAT_0005ef30 == v) return;
@@ -483,7 +483,7 @@ void FUN_00038f58(int v)
 }
 
 /* ---- from build/var/mod/parts/p39008.c */
-/* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
+/* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
 extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
@@ -491,9 +491,9 @@ extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buff
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
-void FUN_00037f24(int);
+void snd_sfx_play(int);
 
-void FUN_00039008(int v)
+void snd_music_set_tempo(int v)
 {
     if (v != DAT_0005ef34) {
         DAT_0005ef34 = v;
@@ -502,19 +502,19 @@ void FUN_00039008(int v)
 }
 
 /* ---- from build/var/mod/parts/p39048.c */
-/* FUN_00039048 @ 00039048: getter */
+/* snd_music_get_song @ 00039048: getter */
 extern int DAT_0005ef2c;
-int FUN_00039048(void) { return DAT_0005ef2c; }
+int snd_music_get_song(void) { return DAT_0005ef2c; }
 
 /* ---- from build/var/mod/parts/p39050.c */
-/* FUN_00039050 @ 00039050: getter */
+/* snd_music_get_group @ 00039050: getter */
 extern int DAT_0005ef28;
-int FUN_00039050(void) { return DAT_0005ef28; }
+int snd_music_get_group(void) { return DAT_0005ef28; }
 
 /* ---- from build/var/mod/parts/p39058.c */
-/* FUN_00039058 @ 00039058: 1 while the current song is playing or paused */
+/* snd_music_is_active @ 00039058: 1 while the current song is playing or paused */
 #include "snd.h"
-int FUN_00039058(void)
+int snd_music_is_active(void)
 {
     int r = 0;
     if (DAT_0005ee78 && DAT_0005ef2c != -1) {
@@ -525,20 +525,20 @@ int FUN_00039058(void)
 }
 
 /* ---- from build/var/mod/parts/p39098.c */
-/* FUN_00039098 @ 00039098: getter */
+/* snd_music_get_tempo @ 00039098: getter */
 extern int DAT_0005ef34;
-int FUN_00039098(void) { return DAT_0005ef34; }
+int snd_music_get_tempo(void) { return DAT_0005ef34; }
 
 /* ---- from build/var/mod/parts/p390a0.c */
-/* FUN_000390a0 @ 000390a0: getter */
+/* snd_music_get_volume @ 000390a0: getter */
 extern int DAT_0005ef30;
-int FUN_000390a0(void) { return DAT_0005ef30; }
+int snd_music_get_volume(void) { return DAT_0005ef30; }
 
 /* ---- from build/var/mod/parts/p390a8.c */
-extern void FUN_00038ce8(void); /* module prototype */
-/* FUN_000390a8 @ 000390a8: set the music flag; stop the music when it is switched off while playing */
+extern void snd_music_stop(void); /* module prototype */
+/* snd_music_set_enabled @ 000390a8: set the music flag; stop the music when it is switched off while playing */
 extern unsigned char DAT_0005ef38; extern int DAT_0005ee78; 
-void FUN_000390a8(int on) { DAT_0005ef38 = on; if (DAT_0005ee78 && !(unsigned char)on) FUN_00038ce8(); }
+void snd_music_set_enabled(int on) { DAT_0005ef38 = on; if (DAT_0005ee78 && !(unsigned char)on) snd_music_stop(); }
 
 /* ---- module data _DATA 0005ee74-0005ef3c (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */
 int DAT_0005ee74 = 0;

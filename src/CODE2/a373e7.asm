@@ -7,8 +7,8 @@ DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
 extrn mouse_event_callback:near
-extrn FUN_000396c0:near
-extrn FUN_00039804:near
+extrn gfx_set_clip:near
+extrn gfx_draw_image_clipped:near
 extrn res_get:near
 extrn __GETDS:near
 extrn DAT_0005759c:byte
@@ -72,12 +72,12 @@ DAT_0005ee31 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_000374a4
+public view_draw_compass
 public mouse_callback_stub
-public FUN_00037a90
-public FUN_00037aec
-public FUN_00037b84
-public FUN_00037bd8
+public gfx_put_linear_row
+public cine_apply_column_delta
+public cine_copy_planar_picture
+public cine_unpack_rle_frame
 L_000373f0:
     db 0c8h
     add byte ptr [eax], al
@@ -162,8 +162,8 @@ L_0003748e:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_000374a4
-FUN_000374a4:
+; ---- view_draw_compass
+view_draw_compass:
     enter 4, 0
     pushad
     mov eax, dword ptr [DAT_0005c658]
@@ -193,7 +193,7 @@ L_000374e4:
     push 0x121
     push 0x8e
     push 0x114
-    call FUN_000396c0
+    call gfx_set_clip
     add esp, 0x10
     push 0
     mov eax, dword ptr [B000758dc_cl]
@@ -208,21 +208,21 @@ L_000374e4:
     push eax
     push 0x114
     push 0
-    call FUN_00039804
+    call gfx_draw_image_clipped
     add esp, 8
     pop eax
     add eax, 0xc0
     push eax
     push 0x114
     push 0
-    call FUN_00039804
+    call gfx_draw_image_clipped
     add esp, 0x10
     call L_000373f0
     push 0x13f
     push 0x18f
     push 0
     push 0
-    call FUN_000396c0
+    call gfx_set_clip
     add esp, 0x10
 L_0003757b:
     popad
@@ -762,9 +762,9 @@ L_00037a78:
     org $
     ret
     xchg ebx, ebx
-; ---- FUN_00037a90
+; ---- gfx_put_linear_row
 L_00037a90:
-FUN_00037a90:
+gfx_put_linear_row:
     enter 0, 0
     push ebx
     push edi
@@ -809,8 +809,8 @@ L_00037ad4:
     pop ebx
     leave
     ret
-; ---- FUN_00037aec
-FUN_00037aec:
+; ---- cine_apply_column_delta
+cine_apply_column_delta:
     enter 0x10, 0
     push ebx
     push esi
@@ -869,8 +869,8 @@ L_00037b7e:
     leave
     ret
     nop
-; ---- FUN_00037b84
-FUN_00037b84:
+; ---- cine_copy_planar_picture
+cine_copy_planar_picture:
     enter 8, 0
     push ebx
     push edi
@@ -905,8 +905,8 @@ L_00037baf:
     pop ebx
     leave
     ret
-; ---- FUN_00037bd8
-FUN_00037bd8:
+; ---- cine_unpack_rle_frame
+cine_unpack_rle_frame:
     enter 0xc, 0
     push ecx
     push ebx

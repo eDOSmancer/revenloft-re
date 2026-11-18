@@ -70,16 +70,16 @@ public pf_video_copy_rect
 public pf_video_set_split_row
 public pf_video_read_rect
 public pf_video_write_rect
-public FUN_0003a1e8
-public FUN_0003a20c
-public FUN_0003a258
-public FUN_0003a308
+public gfx_sprite_data_size
+public gfx_sprite_store_chunky
+public gfx_mirror_sprite
+public gfx_flip_sprite
 public pf_video_blit
 public pf_video_blit_shaded
 public pf_video_blit_remap
 public pf_video_blit_clip
 public pf_video_blit_shaded_clip
-public FUN_0003aa9c
+public gfx_remap_sprite
 ; ---- pf_video_set_mode
 pf_video_set_mode:
     enter 0, 0
@@ -1482,8 +1482,8 @@ L_0003a1c2:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0003a1e8
-FUN_0003a1e8:
+; ---- gfx_sprite_data_size
+gfx_sprite_data_size:
     enter 0, 0
     push edx
     mov eax, dword ptr [ebp + 0xc]
@@ -1499,8 +1499,8 @@ L_0003a209:
     pop edx
     leave
     ret
-; ---- FUN_0003a20c
-FUN_0003a20c:
+; ---- gfx_sprite_store_chunky
+gfx_sprite_store_chunky:
     enter 0, 0
     push esi
     push edi
@@ -1546,8 +1546,8 @@ L_0003a23b:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0003a258
-FUN_0003a258:
+; ---- gfx_mirror_sprite
+gfx_mirror_sprite:
     enter 0, 0
     push esi
     push edi
@@ -1639,7 +1639,7 @@ L_0003a2e8:
     ret
     xchg ebx, ebx
     nop
-FUN_0003a308:
+gfx_flip_sprite:
     enter 0x10, 0
     push esi
     push edi
@@ -2167,8 +2167,8 @@ L_0003aa93:
     leave
     ret
     nop
-; ---- FUN_0003aa9c
-FUN_0003aa9c:
+; ---- gfx_remap_sprite
+gfx_remap_sprite:
     enter 0, 0
     push esi
     push edi

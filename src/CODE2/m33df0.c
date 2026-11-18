@@ -1,7 +1,7 @@
 #include "farproc.h"
 /* Module: FUN_00033df0, FUN_00033e1c, FUN_00033e58, FUN_00033eac, FUN_00033ee4, FUN_00033f34, FUN_00033f50,
-   FUN_00033fc4, FUN_00034060, FUN_000340a8, FUN_000343e0, FUN_00034478, FUN_00034a9c, FUN_00034b48,
-   FUN_00034bf4, FUN_00034cc8, FUN_00034f60, FUN_000351a0, FUN_000353f8, FUN_000354d4, FUN_000356c4,
+   FUN_00033fc4, FUN_00034060, FUN_000340a8, FUN_000343e0, FUN_00034478, hud_clear_hand, hud_set_hand_cooldown,
+   ui_magnifier_save_rect, ui_magnifier_run, FUN_00034f60, FUN_000351a0, FUN_000353f8, FUN_000354d4, FUN_000356c4,
    FUN_00035798, FUN_000358f8, FUN_00035a10, FUN_00035acc, FUN_00035c38, FUN_00035cac, FUN_00035d24,
    FUN_00036018 */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
@@ -16,24 +16,24 @@
 #define B000718f0_hO (&B000718e0_iO[0].fl)
 #define B00071b38_c0 (&B000718e0_iO[1].fl)
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 /* FUN_00033df0 @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
 void FUN_00033df0(void)
 {
     DAT_0005bf38 = 0;
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_00038168();
-    FUN_00023ef8(10);
+    view_render_frame();
+    gfx_present_page();
+    snd_sfx_flush_queue();
+    cine_play(10);
     FUN_000305b4(0xc);
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 /* FUN_00033e1c @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 int FUN_00033e1c(int n)
@@ -43,7 +43,7 @@ int FUN_00033e1c(int n)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 /* ---- from build/var/mod/parts/p33e58.c */
@@ -65,7 +65,7 @@ int FUN_00033e58(unsigned k)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 /* ---- from build/var/mod/parts/p33eac.c */
@@ -79,7 +79,7 @@ int FUN_00033eac(int i, int v)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 /* ---- from build/var/mod/parts/p33ee4.c */
@@ -96,7 +96,7 @@ int FUN_00033ee4(int v)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 /* ---- from build/var/mod/parts/p33f34.c */
@@ -104,7 +104,7 @@ extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_0002
 int FUN_00033f34(unsigned x) { if (x >= 0x7e && x <= 0x86) return 1; return 0; }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 /* ---- from build/var/mod/parts/p33f50.c */
@@ -126,7 +126,7 @@ int FUN_00033f50(int k)
 }
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 
 /* ---- from build/var/mod/parts/p33fc4.c */
@@ -260,12 +260,12 @@ extern int FUN_000340a8(int p, int it, int *kind); /* module prototype */
 #include "world.h"
 /* ---- from build/var/mod/parts/p33df0.c */
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 /* FUN_00033df0 @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
 
 
 extern unsigned char DAT_0005bf38; 
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
 
 /* FUN_00033e1c @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 
@@ -390,42 +390,42 @@ int FUN_00034478(int who, int hand)
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p34a9c.c */
 #define M0007193c_aB ((char *)&B0007193c_aB)
-/* FUN_00034a9c @ 00034a9c: empty inventory slot s of party member who and redraw it on the panel */
-extern void FUN_0001f238(int, int, int), FUN_000391b0(unsigned char), FUN_0002ea90(int, int, int), FUN_0002a8c8(int, int, int, int, int);
+/* hud_clear_hand @ 00034a9c: empty inventory slot s of party member who and redraw it on the panel */
+extern void FUN_0001f238(int, int, int), gfx_set_draw_page(unsigned char), hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern int DAT_0005c050; 
-void FUN_00034a9c(int who, int s)
+void hud_clear_hand(int who, int s)
 {
     int o, x;
     o = s * 0x21;
     x = o + 4 + who % 2 * 0x35 + who / 2 * 0xd3;
     *(short *)(M0007193c_aB + who * 0x248 + s * 2) = -1;
     FUN_0001f238(who, s + 0xe, 0);
-    FUN_000391b0(DAT_0005c050);
-    FUN_0002ea90(who, s, -1);
-    FUN_0002a8c8(DAT_0005c050, 0x113, x, 0x7d, 0x35);
+    gfx_set_draw_page(DAT_0005c050);
+    hud_draw_hand_button(who, s, -1);
+    gfx_page_copy_region(DAT_0005c050, 0x113, x, 0x7d, 0x35);
 }
 
 #undef M0007193c_aB
 /* ---- from build/var/mod/parts/p34b48.c */
-/* FUN_00034b48 @ 00034b48: show a status icon for party member i and arm its timer */
+/* hud_set_hand_cooldown @ 00034b48: show a status icon for party member i and arm its timer */
 #include "chars.h"
-extern void FUN_000391b0(unsigned char), FUN_0002ea90(int, int, int), FUN_0002a8c8(int, int, int, int, int); extern int FUN_00029cc4(void);
+extern void gfx_set_draw_page(unsigned char), hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int FUN_00029cc4(void);
 #define B000719eb_cp (*(int *)((char *)&B000718e0_iO + 267)) /* STANDIN: view, B000718e0_iO + 0x10b */
 extern int DAT_0005c050;
-void FUN_00034b48(int i, int k, int c, int dur)
+void hud_set_hand_cooldown(int i, int k, int c, int dur)
 {
     int idx = k * 33 + 4 + (i % 2) * 53 + (i / 2) * 211;
-    FUN_000391b0(DAT_0005c050);
-    FUN_0002ea90(i, k, c);
-    FUN_0002a8c8(DAT_0005c050, 0x114, idx, 0x20, 0x10);
+    gfx_set_draw_page(DAT_0005c050);
+    hud_draw_hand_button(i, k, c);
+    gfx_page_copy_region(DAT_0005c050, 0x114, idx, 0x20, 0x10);
     if (dur) ((int *)((char *)&B000719eb_cp + i * 0x248))[k] = dur + FUN_00029cc4();
 }
 
 /* ---- from build/var/mod/parts/p34bf4.c */
-/* FUN_00034bf4 @ 00034bf4: compute and save the screen rectangle behind a portrait popup */
-extern void FUN_000391b0(unsigned char); extern int FUN_00040070(int, int, int, int, int);
+/* ui_magnifier_save_rect @ 00034bf4: compute and save the screen rectangle behind a portrait popup */
+extern void gfx_set_draw_page(unsigned char); extern int gfx_grab_sprite(int, int, int, int, int);
 extern int DAT_0005c050;
-int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph)
+int ui_magnifier_save_rect(int x, int y, int *px, int *py, int *pw, int *ph)
 {
     int x0 = x - 7, y0 = y - 0x1d, w = 0x55, h = 0xa0, t, r;
     if (x0 < 0) { w += x0; x0 = 0; }
@@ -435,8 +435,8 @@ int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph)
     if (x0 + w > 400) w = 400 - x0;
     if (y0 + h > 0x140) h = 0x140 - y0;
     if (h & 7) { y0 -= h & 7; h = (h + 7) & ~7; }
-    FUN_000391b0(DAT_0005c050);
-    r = FUN_00040070(x0, y0, w, h, 0xff);
+    gfx_set_draw_page(DAT_0005c050);
+    r = gfx_grab_sprite(x0, y0, w, h, 0xff);
     *px = x0;
     *py = y0;
     *pw = w;
@@ -445,27 +445,27 @@ int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph)
 }
 
 /* ---- from build/var/mod/parts/p34cc8.c */
-extern int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph); /* module prototype */
-/* FUN_00034cc8: magnifying glass over the picture on screen: grab the screen in columns, then follow the mouse with a
+extern int ui_magnifier_save_rect(int x, int y, int *px, int *py, int *pw, int *ph); /* module prototype */
+/* ui_magnifier_run: magnifying glass over the picture on screen: grab the screen in columns, then follow the mouse with a
    lens window (the background behind it saved and restored on each of the two pages) until a button is pressed */
 extern void *mem_alloc(int); extern void mem_free(void *);
-extern void FUN_000391b0(unsigned char), FUN_0002a9f8(void), FUN_0003939c(int, int, int, int), res_sprite_free(int);
-extern void FUN_00039738(int *), FUN_000396c0(int, int, int, int), FUN_00039804(int, int, int, int);
-extern void FUN_0003978c(int, int, int, int, int), FUN_0002a510(int), sys_poll_quit(void);
+extern void gfx_set_draw_page(unsigned char), gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
+extern void gfx_get_clip(int *), gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int);
+extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int), sys_poll_quit(void);
 extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern int FUN_00040070(int, int, int, int, int);
+extern int gfx_grab_sprite(int, int, int, int, int);
 extern int DAT_0005c050, DAT_0005a6c0, B000758dc_cl;
 extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
 extern unsigned char DAT_0005c054[];
-void FUN_00034cc8(void)
+void ui_magnifier_run(void)
 {
     int *col, k;
     int clip[4], save[2], sx[2], used[2], sw[2], sy[2], sh[2];
     int wait, i, my, mx, x, y;
     col = mem_alloc(400 * sizeof(int));
-    FUN_000391b0(DAT_0005c050);
-    for (k = 0; k < 400; k++) col[k] = FUN_00040070(k, 0, 1, 0x140, 0xff);
-    FUN_0002a9f8();
+    gfx_set_draw_page(DAT_0005c050);
+    for (k = 0; k < 400; k++) col[k] = gfx_grab_sprite(k, 0, 1, 0x140, 0xff);
+    gfx_page_show_back();
     wait = 2;
     used[1] = 0;
     used[0] = 0;
@@ -474,22 +474,22 @@ void FUN_00034cc8(void)
     my = DAT_00059e33;
     while (DAT_00059e35 == 0) {
         y = my & ~3;
-        FUN_000391b0(DAT_0005c050);
+        gfx_set_draw_page(DAT_0005c050);
         x = mx;
         if (wait == 0) {
-            FUN_0003939c(0, sx[DAT_0005c050], sy[DAT_0005c050], save[DAT_0005c050]);
+            gfx_draw_image(0, sx[DAT_0005c050], sy[DAT_0005c050], save[DAT_0005c050]);
             res_sprite_free(save[DAT_0005c050]);
         } else wait--;
-        save[DAT_0005c050] = FUN_00034bf4(x, y, &sx[DAT_0005c050], &sy[DAT_0005c050], &sw[DAT_0005c050], &sh[DAT_0005c050]);
+        save[DAT_0005c050] = ui_magnifier_save_rect(x, y, &sx[DAT_0005c050], &sy[DAT_0005c050], &sw[DAT_0005c050], &sh[DAT_0005c050]);
         used[DAT_0005c050] = 1;
-        FUN_00039738(clip);
-        FUN_000396c0(x, y, x + 0x27, y + 0x63);
+        gfx_get_clip(clip);
+        gfx_set_clip(x, y, x + 0x27, y + 0x63);
         for (i = 0; i < 0x28; i++) {
-            if (x + i < 400) FUN_00039804(0, x + i, 0, col[x + i]);
+            if (x + i < 400) gfx_draw_image_clipped(0, x + i, 0, col[x + i]);
         }
-        FUN_000396c0(clip[0], clip[2], clip[1], clip[3]);
-        FUN_0003978c(0, x - 7, y - 0x1d, B000758dc_cl + 0x4c, 0);
-        FUN_0002a510(DAT_0005c050);
+        gfx_set_clip(clip[0], clip[2], clip[1], clip[3]);
+        gfx_draw_res_clip(0, x - 7, y - 0x1d, B000758dc_cl + 0x4c, 0);
+        gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         if (wait == 1) pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
         while (x == mx && (my & ~3) == y) {
@@ -508,21 +508,21 @@ void FUN_00034cc8(void)
 }
 
 /* ---- from build/var/mod/parts/p34f60.c */
-extern void FUN_00034cc8(void); /* module prototype */
-/* Round 54: MATCH in module 0x33df0 (-3s -ox -oe -ot): two source errors fixed from the listing - the text box position is (c + sx, d + sy) and the decremented parameter is b (the string id: dec [esp+0x30] runs before the call's add esp, 8, so it addresses b), not d; tx / ty / ww assigned inside the FUN_00023fd4 argument list (the values are pushed from registers and stored to their slots after the push); b-- as a statement before the res_get call (its scheduled place follows); declarations climbed (ww last, sy before sx). Earlier notes: d-- / ww / tx-ty differences were read as scheduling and registers (rounds 22, structural round). */
+extern void ui_magnifier_run(void); /* module prototype */
+/* Round 54: MATCH in module 0x33df0 (-3s -ox -oe -ot): two source errors fixed from the listing - the text box position is (c + sx, d + sy) and the decremented parameter is b (the string id: dec [esp+0x30] runs before the call's add esp, 8, so it addresses b), not d; tx / ty / ww assigned inside the gfx_draw_text_wrapped argument list (the values are pushed from registers and stored to their slots after the push); b-- as a statement before the res_get call (its scheduled place follows); declarations climbed (ww last, sy before sx). Earlier notes: d-- / ww / tx-ty differences were read as scheduling and registers (rounds 22, structural round). */
 /* [2026-11-09: declaration order from an automatic sweep, 191 diff lines with -3s -oimert -oe -s -w0] */
 /* FUN_00034f60 @ 00034f60: show a full-screen picture with a text box (a scroll/letter): fade in, wait, fade out */
 #include "snd.h"
-extern int FUN_00039050(void), FUN_00039048(void); extern void FUN_000391b0(unsigned char), pf_video_fill_rect(int, int, int, int, int), FUN_0003e4f4(int, int, unsigned char *), res_string_get(void *, int), FUN_00023fd4(int, int, int, int, int, unsigned char *, int), FUN_0002a510(int), FUN_0003e404(unsigned char *, unsigned char *), FUN_0004059c(unsigned char *), res_release(int, int), FUN_0002f8fc(void), FUN_00032d70(void); extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_set_draw_page(unsigned char), pf_video_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int), gfx_page_show(int), gfx_remap_picture(unsigned char *, unsigned char *), text_set_colour(unsigned char *), res_release(int, int), view_redraw_screen(void), ui_click_flush(void); extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern unsigned char DAT_0005c054[], DAT_0005759c[], DAT_0005d470[]; extern int DAT_0005c050;
 void FUN_00034f60(int a, int b, int c, int d, int e)
 {
     int w8; int v; int tx; unsigned char *img; int sy; int sx; int saved; int wd; int ty; int ww;
-    saved = FUN_00039050();
-    v = FUN_00039048();
-    FUN_00038dcc(0x9c4);
-    FUN_00038ef0();
-    FUN_00038e58(e, 1, 0x9c4);
+    saved = snd_music_get_group();
+    v = snd_music_get_song();
+    snd_music_fade_out(0x9c4);
+    snd_music_wait_fade();
+    snd_music_play_fade(e, 1, 0x9c4);
     b--;
     img = (unsigned char *)res_get(a + 0xc, 9);
     wd = *(unsigned short *)(img + 2);
@@ -532,48 +532,48 @@ void FUN_00034f60(int a, int b, int c, int d, int e)
     if (sx < 0) sx = 0;
     if (sy < 0) sy = 0;
     pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    FUN_000391b0(DAT_0005c050);
+    gfx_set_draw_page(DAT_0005c050);
     pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
-    FUN_0003e4f4(sx, sy, img);
+    gfx_draw_picture(sx, sy, img);
     res_string_get(DAT_0005759c, b + 0x360);
-    FUN_00023fd4(0, tx = c + sx, ty = d + sy, 0x12, ww = w8 - d * 2, DAT_0005759c, 4);
-    FUN_0002a510(DAT_0005c050);
+    gfx_draw_text_wrapped(0, tx = c + sx, ty = d + sy, 0x12, ww = w8 - d * 2, DAT_0005759c, 4);
+    gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
-    FUN_0003e404(DAT_0005d470, img);
-    FUN_0004059c(DAT_0005d470);
-    FUN_000391b0(DAT_0005c050);
+    gfx_remap_picture(DAT_0005d470, img);
+    text_set_colour(DAT_0005d470);
+    gfx_set_draw_page(DAT_0005c050);
     pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
-    FUN_0003e4f4(sx, sy, img);
-    FUN_00023fd4(0, tx, ty, 0x12, ww, DAT_0005759c, 3);
-    FUN_0004059c(0);
-    FUN_00034cc8();
+    gfx_draw_picture(sx, sy, img);
+    gfx_draw_text_wrapped(0, tx, ty, 0x12, ww, DAT_0005759c, 3);
+    text_set_colour(0);
+    ui_magnifier_run();
     res_release(a + 0xc, 9);
-    FUN_00038dcc(0x9c4);
+    snd_music_fade_out(0x9c4);
     pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    FUN_0002f8fc();
-    FUN_00032d70();
+    view_redraw_screen();
+    ui_click_flush();
     pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    FUN_00038ef0();
-    if (saved != -1) FUN_00038c54(saved, v);
+    snd_music_wait_fade();
+    if (saved != -1) snd_music_play(saved, v);
 }
 
 /* ---- from build/var/mod/parts/p351a0.c */
-#define FUN_00023fd4 ((int (*)(int, int, int, int, int, unsigned char *, int))FUN_00023fd4)
+#define gfx_draw_text_wrapped ((int (*)(int, int, int, int, int, unsigned char *, int))gfx_draw_text_wrapped)
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 /* FUN_000351a0 @ 000351a0: show picture p (with caption string s and music m), marks on the map picture (5), wait for a click, then restore the music */
-extern int FUN_00039050(void), FUN_00039048(void), FUN_0002c1dc(int), mouse_poll_buttons(void), pf_key_peek(void);
-extern void FUN_00038dcc(int), FUN_00038ef0(void), FUN_00038c54(int, int), FUN_000391b0(unsigned char), FUN_0003e4f4(int, int, unsigned char *);
-extern void FUN_0003e510(int, int, int, int), FUN_0002a510(int), sys_poll_quit(void), FUN_0002a5b0(int, short, unsigned char), FUN_00032d70(void); 
+extern int snd_music_get_group(void), snd_music_get_song(void), FUN_0002c1dc(int), mouse_poll_buttons(void), pf_key_peek(void);
+extern void snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int), gfx_set_draw_page(unsigned char), gfx_draw_picture(int, int, unsigned char *);
+extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_show(int), sys_poll_quit(void), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void); 
 extern int DAT_0005c050; extern unsigned char DAT_0005759c[], DAT_00058602; extern short DAT_00058600;
 void FUN_000351a0(int p, int s, int dx, int dy, int m)
 {
     int song, pos, x, y, h, lines; unsigned char *img;
-    pos = FUN_00039050();
-    song = FUN_00039048();
-    FUN_00038dcc(0x9c4);
-    FUN_00038ef0();
-    FUN_00038c54(m, 1);
+    pos = snd_music_get_group();
+    song = snd_music_get_song();
+    snd_music_fade_out(0x9c4);
+    snd_music_wait_fade();
+    snd_music_play(m, 1);
     img = res_get(p + 0xc, 9);
     h = img[6] * 8;
     x = 0x84 - *(unsigned short *)(img + 2) * *(unsigned short *)(img + 4) / 2;
@@ -581,34 +581,34 @@ void FUN_000351a0(int p, int s, int dx, int dy, int m)
     s--;
     if (x < 0) x = 0;
     if (y < 0) y = 0;
-    FUN_000391b0(DAT_0005c050);
-    FUN_0003e4f4(x, y, res_get(p + 0xc, 9));
+    gfx_set_draw_page(DAT_0005c050);
+    gfx_draw_picture(x, y, res_get(p + 0xc, 9));
     lines = 3;
     if (s == 5 || s == 2) lines = 4;
     if (s != -1) {
         res_string_get(DAT_0005759c, s + 0x360);
-        FUN_00023fd4(0, x + dx, y + dy, 0x12, h - dy * 2, DAT_0005759c, lines);
+        gfx_draw_text_wrapped(0, x + dx, y + dy, 0x12, h - dy * 2, DAT_0005759c, lines);
     }
     if (p == 5) {
-        if (FUN_0002c1dc(0)) FUN_0003e510(3, 0x26, 0x1b, 9);
-        if (FUN_0002c1dc(1)) FUN_0003e510(4, 0x5c, 0x1c, 9);
-        if (FUN_0002c1dc(2)) FUN_0003e510(0x81, 0x1b, 0x1d, 9);
-        if (FUN_0002c1dc(3)) FUN_0003e510(0x10d, 0x37, 0x1e, 9);
+        if (FUN_0002c1dc(0)) gfx_draw_resource_picture(3, 0x26, 0x1b, 9);
+        if (FUN_0002c1dc(1)) gfx_draw_resource_picture(4, 0x5c, 0x1c, 9);
+        if (FUN_0002c1dc(2)) gfx_draw_resource_picture(0x81, 0x1b, 0x1d, 9);
+        if (FUN_0002c1dc(3)) gfx_draw_resource_picture(0x10d, 0x37, 0x1e, 9);
     }
-    FUN_0002a510(DAT_0005c050);
+    gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
     while (mouse_poll_buttons()) sys_poll_quit();
     while (!mouse_poll_buttons() && !pf_key_peek()) sys_poll_quit();
     while (mouse_poll_buttons() || pf_key_peek()) sys_poll_quit();
-    FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
+    gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
-    FUN_00032d70();
-    FUN_00038dcc(0x9c4);
-    FUN_00038ef0();
-    if (pos != -1) FUN_00038c54(pos, song);
+    ui_click_flush();
+    snd_music_fade_out(0x9c4);
+    snd_music_wait_fade();
+    if (pos != -1) snd_music_play(pos, song);
 }
 
-#undef FUN_00023fd4
+#undef gfx_draw_text_wrapped
 #undef res_string_get
 #undef res_get
 /* ---- from build/var/mod/parts/p353f8.c */
@@ -618,7 +618,7 @@ void FUN_000351a0(int p, int s, int dx, int dy, int m)
    alone and in the merged module. */
 #include "chars.h"
 #include "world.h"
-extern void FUN_0002c21c(char *), FUN_00038110(void *, int, int, int), FUN_00033d84(int, int, int, int), FUN_0001f290(int, int, int); extern unsigned char FUN_0001f274(int, int);
+extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int), FUN_00033d84(int, int, int, int), FUN_0001f290(int, int, int); extern unsigned char FUN_0001f274(int, int);
 extern char *PTR_s_YOU_DO_NOT_HAVE_A_QUIVER_0005d8c0, *PTR_s_YOU_DO_NOT_HAVE_ANY_ARROWS_0005d8c4, *B000758bc_al;
 #pragma pack(1)
 struct G { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
@@ -628,23 +628,23 @@ void FUN_000353f8(int i)
 {
     int t, k, q;
     q = *(short *)(CHAR_REC(i) + 0x66);
-    if (q == -1) { FUN_0002c21c(PTR_s_YOU_DO_NOT_HAVE_A_QUIVER_0005d8c0); return; }
+    if (q == -1) { hud_msg_post(PTR_s_YOU_DO_NOT_HAVE_A_QUIVER_0005d8c0); return; }
     t = *(signed char *)(q * 0x41 + ((int)B000755d8_aw) + 0x31);
     for (k = 0; k < DAT_00057330[t].n; k++) {
         if (DAT_00057330[t].slots[k] != -1) {
-            FUN_00038110(B000758bc_al + 8, 0xff, 1, 2);
+            snd_sfx_queue(B000758bc_al + 8, 0xff, 1, 2);
             FUN_00033d84(DAT_00057330[t].slots[k], FUN_0001f274(t, k), 0x80, i);
             DAT_00057330[t].slots[k] = -1;
             FUN_0001f290(t, k, 0);
             break;
         }
     }
-    if (k == DAT_00057330[t].n) FUN_0002c21c(PTR_s_YOU_DO_NOT_HAVE_ANY_ARROWS_0005d8c4);
+    if (k == DAT_00057330[t].n) hud_msg_post(PTR_s_YOU_DO_NOT_HAVE_ANY_ARROWS_0005d8c4);
 }
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p354d4.c */
-extern void FUN_00034a9c(int who, int s); /* module prototype */
+extern void hud_clear_hand(int who, int s); /* module prototype */
 /* MATCH (round 47, module 0x33df0 plain): the mixed form. One symbol each for the character record (`B000718e0_iO[i].inv[14 + slot]`), the draw list (`B00077148_eJ[page][k].ord`, `rec = &B00077148_eJ[page][k]`: hoists page base + table as the original) and the monster record; the item record is read where it is used (`ITEMS[wid].cls` twice, `ITEMS[wid].sub`) with NO local for the record address or the class (recipe 6): the named `mon` / `c` were two entries of the temp list whose length parity decides how TempAllocBefore's ShellSort leaves the three slotted temps (n / v / item); the container stays on the byte offset `t = n * 10` (struct CONT without t: 9 lines, slots again). Measured in round 47 (cast views in the merged module): draw list alone 16, + inv 13 (slots only), + no mon 2 (item-address tie), + no c 0. */
 /* Round 46: the all-struct form (docs/data/r46/f354d4.struct.c: hands `B000718e0_iO[i].inv[14 + slot]`, struct ITEM *mon, `DAT_00057330[n].kind / .n / .slots[k]` without the explicit `t = n * 10`, the draw list `B00077148_eJ[page][k].ord` / `rec->f8 / ->mon / ->id` as struct DRAWE [2][400], `B00064d80_ay[rec->mon].type`) is 496/496 with every instruction equal except frame-slot numbers (9 fdiff lines, worklist 8, all `[esp + N]`: the original has n at [esp+8] where that form has [esp]; item / v / sel permuted likewise); the structural difference of rounds 38 / 45 (table base added in the inner-loop preheader) is gone in it. Not kept as the source because the line count rises (2 -> 8) and no declaration order moves the slots (climb 36 + pair swaps 66); this per-field form stays until the slots are explained. */
 /* Round 42: both scan loops index by k (recipes 125 / 127; no offset variable), declaration order re-climbed: the same 3 instruction lines (496/496) as the stepped-offset form. Left: the page base + B00077148_eJ hoisted into edi (rec = B00077148_eJ + page * 0x2260 + k * 0x16 gives it, then the n / v / item slots rotate: climb + 78 pair swaps best 9 lines, not kept). */
@@ -655,7 +655,7 @@ extern void FUN_00034a9c(int who, int s); /* module prototype */
 /* NEAR MISS 494/496: declaration order from a sweep, both scan loops step offset before counter, and FUN_0001f274 takes n (the signed byte at mon + 0x31) as its first argument, not i; left: the spill slots of n and the other spilled locals ([esp+8] in the original) */
 /* FUN_000354d4 @ 000354d4: fire the held sling (slot) of party member i at the monster under the cursor; needs a sling and stones */
 #include "world.h"
-extern unsigned char FUN_0001f218(int, int), FUN_0001f274(int, int); extern void FUN_00033d84(int, int, int, int), FUN_0001f290(int, int, int), FUN_0002c21c(char *);
+extern unsigned char FUN_0001f218(int, int), FUN_0001f274(int, int); extern void FUN_00033d84(int, int, int, int), FUN_0001f290(int, int, int), hud_msg_post(char *);
 #include "records.h"
 #define DAT_00057330 (*(unsigned char *)&DAT_00057330)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
@@ -706,7 +706,7 @@ void FUN_000354d4(int i, int b, int slot)
                 if (j == -1) sel = -1;
             }
             if (sel == 99) {
-                FUN_00034a9c(i, slot);
+                hud_clear_hand(i, slot);
                 return;
             }
             if (sel == -1) return;
@@ -714,10 +714,10 @@ void FUN_000354d4(int i, int b, int slot)
             FUN_0001f290(n, sel, 0);
             return;
         }
-        FUN_0002c21c(PTR_s_YOU_HAVE_NO_STONES_IN_YO_0005d8c8);
+        hud_msg_post(PTR_s_YOU_HAVE_NO_STONES_IN_YO_0005d8c8);
         return;
     }
-    FUN_0002c21c(PTR_s_YOU_MUST_HOLD_A_SLING_ST_0005d8cc);
+    hud_msg_post(PTR_s_YOU_MUST_HOLD_A_SLING_ST_0005d8cc);
 }
 
 #undef DAT_00057330
@@ -803,7 +803,7 @@ void FUN_00035798(void)
 #undef ENT_FL
 #undef CELLF
 /* ---- from build/var/mod/parts/p358f8.c */
-extern void FUN_00034a9c(int who, int s); /* module prototype */
+extern void hud_clear_hand(int who, int s); /* module prototype */
 /* Round 53 (module 0x33df0 plain, 2 compiles): body under `if (FUN_0002c1dc(0x27) != 1) { ... }` instead of the early return (3, identical) and j declared in the lever block (3, identical). The replay (remove any node at 1-22 / insert 0..209 at 0-12) stands; the function matches under -oa (module flag question). */
 /* r69bp: module 0x33df0 plain set (-3s -ox -oe -ot -w0). Under plain a, b and c tie at savings 238 and c took EBP
    (under -oa the memory node DAT_0005bf44 flipped the sort); one copy out and back on the parameter c lowers its pass-1
@@ -824,7 +824,7 @@ void FUN_000358f8(int a, int b, int c)
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (ENT_ID(k) == 0x37 && (CELLF(ENT_CELL(k)) & 0x40) && FUN_0002c1dc(0x43) == 1) {
             FUN_0002c124(a);
-            FUN_00034a9c(b, c);
+            hud_clear_hand(b, c);
             found = 1;
             if (FUN_0002c1dc(0x32) == 1 && FUN_0002c1dc(0x33) == 1 && FUN_0002c1dc(0x34) == 1) {
                 FUN_0002c124(0x27);
@@ -844,7 +844,7 @@ void FUN_000358f8(int a, int b, int c)
 #undef ENT_FL
 #undef CELLF
 /* ---- from build/var/mod/parts/p35a10.c */
-extern void FUN_00034a9c(int who, int s); /* module prototype */
+extern void hud_clear_hand(int who, int s); /* module prototype */
 /* FUN_00035a10 @ 00035a10: open the two secret doors of the map when their switches are set */
  
 #include "world.h"
@@ -861,13 +861,13 @@ void FUN_00035a10(int a, int b)
             if (CELLF(ENT_CELL(k)) & 0x40) {
                 FUN_00026524(0x19);
                 FUN_0002c124(0x35);
-                FUN_00034a9c(a, b);
+                hud_clear_hand(a, b);
             }
         } else if (ENT_ID(k) == 0x3c && FUN_0002c1dc(0x36) == 0) {
             if (CELLF(ENT_CELL(k)) & 0x40) {
                 FUN_00026524(0x1a);
                 FUN_0002c124(0x36);
-                FUN_00034a9c(a, b);
+                hud_clear_hand(a, b);
             }
         }
     }
@@ -890,7 +890,7 @@ void FUN_00035a10(int a, int b)
 #define res_string_get ((void (*)(char *, char *))res_string_get)
 struct CHR { char name[0x5c]; short mem[0xf6]; };
  extern char *DAT_0005d89c, *DAT_0005d8a0, *DAT_0005d8a4; extern unsigned char DAT_0005cf5a[];
-extern unsigned char FUN_0001f218(int, int); extern void FUN_0001f238(int, int, int), FUN_0002c21c(char *); extern int FUN_0001b950(char *, int);
+extern unsigned char FUN_0001f218(int, int); extern void FUN_0001f238(int, int, int), hud_msg_post(char *); extern int FUN_0001b950(char *, int);
 void FUN_00035acc(char *sp, int who, int slot)
 {
     int t; char *cn; char *nm; int saved; int r;
@@ -904,15 +904,15 @@ void FUN_00035acc(char *sp, int who, int slot)
     if (r == 1) {
         sprintf(DAT_0005759c, DAT_0005d89c, cn);
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), nm);
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
     } else if (r == 0) {
-        FUN_0002c21c(DAT_0005d8a0);
+        hud_msg_post(DAT_0005d8a0);
     } else if (r == -2) {
         sprintf(DAT_0005759c, DAT_0005d89c, cn);
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), nm);
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
     } else {
-        FUN_0002c21c(DAT_0005d8a4);
+        hud_msg_post(DAT_0005d8a4);
         M000718e0_iO[who].mem[slot] = saved;
         FUN_0001f238(who, slot + 0xe, t);
     }
@@ -964,38 +964,38 @@ void FUN_00035cac(int i, int slot, int item)
 #undef SLOT
 #undef EQUIP
 /* ---- from build/var/mod/parts/p35d24.c */
-extern void FUN_00034a9c(int who, int s); /* module prototype */
-extern void FUN_00034b48(int i, int k, int c, int dur); /* module prototype */
+extern void hud_clear_hand(int who, int s); /* module prototype */
+extern void hud_set_hand_cooldown(int i, int k, int c, int dur); /* module prototype */
 /* FUN_00035d24 @ 00035d24: heal party member i by n hit points (n is a short parameter) */
 #include "chars.h"
 #define DAT_0005759c ((char *)DAT_0005759c)
 int sprintf(char *, const char *, ...);
-extern void FUN_0002c21c(char *), FUN_00038110(void *, int, int, int);
+extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int);
 extern char *PTR_s_does_not_need_healing_0005d8d0, *PTR_s_feels_better_0005d8d4, *B000758bc_al; extern unsigned char DAT_0005cf5a[];
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
 void FUN_00035d24(int i, int b, short n)
 {
     if (CW(i, 0x1c) == CW(i, 0x1e)) {
         sprintf(DAT_0005759c, PTR_s_does_not_need_healing_0005d8d0, CHAR_REC(i));
-        FUN_0002c21c(DAT_0005759c);
+        hud_msg_post(DAT_0005759c);
         return;
     }
-    FUN_00038110(B000758bc_al + 2, 0xff, 1, 1);
+    snd_sfx_queue(B000758bc_al + 2, 0xff, 1, 1);
     sprintf(DAT_0005759c, PTR_s_feels_better_0005d8d4, CHAR_REC(i));
-    FUN_0002c21c(DAT_0005759c);
+    hud_msg_post(DAT_0005759c);
     CW(i, 0x1c) += n;
     if (CW(i, 0x1c) > CW(i, 0x1e)) CW(i, 0x1c) = CW(i, 0x1e);
-    FUN_00034a9c(i, b);
+    hud_clear_hand(i, b);
     DAT_0005cf5a[i] = 1;
-    FUN_00034b48(i, b, 0, 10);
+    hud_set_hand_cooldown(i, b, 0, 10);
 }
 
 #undef DAT_0005759c
 #undef CW
 /* ---- from build/var/mod/parts/p36018.c */
 extern int FUN_00033f50(int k); /* module prototype */
-extern void FUN_00034a9c(int who, int s); /* module prototype */
-extern void FUN_00034b48(int i, int k, int c, int dur); /* module prototype */
+extern void hud_clear_hand(int who, int s); /* module prototype */
+extern void hud_set_hand_cooldown(int i, int k, int c, int dur); /* module prototype */
 extern void FUN_00034f60(int a, int b, int c, int d, int e); /* module prototype */
 extern void FUN_000351a0(int p, int s, int dx, int dy, int m); /* module prototype */
 extern void FUN_000353f8(int i); /* module prototype */
@@ -1027,15 +1027,15 @@ extern void FUN_00035d24(int i, int b, short n); /* module prototype */
 #define DAT_0005759c ((char *)DAT_0005759c)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define B000758bc_al (*(int *)&B000758bc_al)
-#define FUN_00038110 ((void (*)(int, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
 int rand(void);
 extern void FUN_00029ccc(int), FUN_00029cf4(void), FUN_00033d84(int, int, int, int);
 extern void FUN_0001e5f0(int, int, int, int);
 
 
-extern void FUN_0002c124(int), FUN_00031db4(int), FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void), FUN_00023ef8(int), FUN_000305b4(int);
-extern void FUN_00018a80(int, int, int, int, int), FUN_00013634(int), FUN_0001e578(int), FUN_0002c21c(char *), FUN_0002c77c(int, int);
+extern void FUN_0002c124(int), ui_show_picture(int), view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), FUN_000305b4(int);
+extern void FUN_00018a80(int, int, int, int, int), FUN_00013634(int), FUN_0001e578(int), hud_msg_post(char *), hud_party_say(int, int);
 extern void FUN_0001b02c(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py);
 extern int FUN_0001f4b0(int), FUN_00019418(int), FUN_000195c0(void), FUN_00029cc4(void), FUN_0002202c(int, int), FUN_00019d90(int, int, int);
 extern unsigned char FUN_0001f218(int, int);
@@ -1055,9 +1055,9 @@ void FUN_00036018(int i, int j, int tgt)
     if (id == -1) type = 10;
     if (FUN_00033f50(id)) {
         FUN_00033d84(id, FUN_0001f218(i, j + 0xe), 0x80, i);
-        FUN_00034a9c(i, j);
+        hud_clear_hand(i, j);
         FUN_00035cac(i, j, id);
-        FUN_00034b48(i, j, 0, 0x12);
+        hud_set_hand_cooldown(i, j, 0, 0x12);
     } else switch (type) {
     case 9: case 10: case 11:
         FUN_0001e5f0(i, j, id, tgt);
@@ -1135,16 +1135,16 @@ void FUN_00036018(int i, int j, int tgt)
         switch (id) {
         case 0x7f: case 0x81: case 0x82: case 0x83: case 0x84:
             FUN_0001e5f0(i, j, id, tgt);
-            FUN_00034a9c(i, j);
+            hud_clear_hand(i, j);
             DAT_0005cf5a[i] = 1;
             break;
         case 0x4c: case 0x14a: case 0x14b: case 0x14c: case 0x14d:
             if (DAT_000567ec[ITEMS[id].sub]) {
                 dir = FUN_00019418(1);
                 FUN_00018a80(0, dir, i, B000755d4_ak, B000755d0_ao);
-                if (!--DAT_000567ec[ITEMS[id].sub]) FUN_00034a9c(i, j);
+                if (!--DAT_000567ec[ITEMS[id].sub]) hud_clear_hand(i, j);
             }
-            FUN_00034b48(i, j, 0, 0x12);
+            hud_set_hand_cooldown(i, j, 0, 0x12);
             break;
         case 0x61: case 0x62: case 0x63: case 0x64:
             DAT_0005bf44 = 0x1a;
@@ -1158,18 +1158,18 @@ void FUN_00036018(int i, int j, int tgt)
         case 0x30:
             FUN_000353f8(i);
             o = id << 6; o += id; /* STANDIN: item offset in two statements (product node before the table base) */
-            FUN_00034b48(i, j, 0, ((struct ITEM *)((char *)ITEMS + o))->speed * 9); /* STANDIN: uses the named offset above */
+            hud_set_hand_cooldown(i, j, 0, ((struct ITEM *)((char *)ITEMS + o))->speed * 9); /* STANDIN: uses the named offset above */
             break;
         case 0x31: case 0x5b:
             FUN_000354d4(i, id, j ^ 1);
-            { struct ITEM *tb, *tc; int to; to = id * 0x41; tb = ITEMS; tc = tb; tb = tc; /* STANDIN: table base loaded after the product, in a block local */ FUN_00034b48(i, j, 0, ((struct ITEM *)((char *)tb + to))->speed * 9); }
+            { struct ITEM *tb, *tc; int to; to = id * 0x41; tb = ITEMS; tc = tb; tb = tc; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct ITEM *)((char *)tb + to))->speed * 9); }
             break;
         case 0x38:
             FUN_000351a0(2, 1, 0x20, 0x1e, 0xe);
             FUN_0002c124(0x53);
             break;
         case 0x126:
-            FUN_00031db4(0x1f);
+            ui_show_picture(0x1f);
             break;
         case 0x78:
             FUN_000351a0(3, 2, 0x34, 0xf, 0xe);
@@ -1177,10 +1177,10 @@ void FUN_00036018(int i, int j, int tgt)
         case 0x79:
             if (FUN_0001f4b0(0x74) && FUN_0001f4b0(0x5c) && FUN_0001f4b0(0x76) && FUN_0001f4b0(0x8b) && FUN_0001f4b0(0x77)) {
                 DAT_0005bf38 = 0;
-                FUN_0002f1c8();
-                FUN_0002ea78();
-                FUN_00038168();
-                FUN_00023ef8(0xa);
+                view_render_frame();
+                gfx_present_page();
+                snd_sfx_flush_queue();
+                cine_play(0xa);
                 FUN_000305b4(0xc);
             } else DAT_0005bf44 = 0x35;
             break;
@@ -1238,10 +1238,10 @@ void FUN_00036018(int i, int j, int tgt)
                 { int v, c; v = FUN_00029cc4() + 0x708; c = v; v = c; /* STANDIN: copy out and back lifts the sum above i*0x248 */ M000718e0_iO[i].t[25] = v; }
                 o4 = id << 6; o4 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                 { int s = ((struct ITEM *)((char *)ITEMS + o4))->sub; DAT_0005f03e++; /* STANDIN: the charge index is read before the counter is bumped */
-                if (!--DAT_000567ec[s]) FUN_00034a9c(i, j); }
+                if (!--DAT_000567ec[s]) hud_clear_hand(i, j); }
                 FUN_00013634(0);
             }
-            FUN_00034b48(i, j, 0, 0x12);
+            hud_set_hand_cooldown(i, j, 0, 0x12);
             break;
         case 0x4e:
             o5 = id << 6; o5 += id; /* STANDIN: item offset in two statements (product node before the table base) */
@@ -1249,17 +1249,17 @@ void FUN_00036018(int i, int j, int tgt)
                 { int d2 = FUN_00019418(1); /* STANDIN: own local for case 0x4e's direction (no store to dir's slot) */
                 FUN_00018a80(6, d2, i, B000755d4_ak, B000755d0_ao); }
                 o2 = id << 6; o2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                if (!--DAT_000567ec[((struct ITEM *)((char *)ITEMS + o2))->sub]) FUN_00034a9c(i, j); /* STANDIN: uses the named offset above */
+                if (!--DAT_000567ec[((struct ITEM *)((char *)ITEMS + o2))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
             }
-            FUN_00034b48(i, j, 0, 0x12);
+            hud_set_hand_cooldown(i, j, 0, 0x12);
             break;
         case 0x4d: case 0x14e: case 0x14f:
             if (DAT_000567ec[ITEMS[id].sub]) {
                 dir = FUN_00019418(1);
                 FUN_00018a80(3, dir, i, B000755d4_ak, B000755d0_ao);
-                if (!--DAT_000567ec[ITEMS[id].sub]) FUN_00034a9c(i, j);
+                if (!--DAT_000567ec[ITEMS[id].sub]) hud_clear_hand(i, j);
             }
-            FUN_00034b48(i, j, 0, 0x12);
+            hud_set_hand_cooldown(i, j, 0, 0x12);
             break;
         case 0x4f:
             o3 = id << 6; o3 += id; /* STANDIN: item offset in two statements (product node before the table base) */
@@ -1271,31 +1271,31 @@ void FUN_00036018(int i, int j, int tgt)
                         B00064d80_ay[type].timer = ((unsigned)(rand() * 5) >> 15) * 180;
                     }
                     o6 = id << 6; o6 += id; /* STANDIN: item offset in two statements (product node before the table base) */
-                    if (!--DAT_000567ec[((struct ITEM *)((char *)ITEMS + o6))->sub]) FUN_00034a9c(i, j); /* STANDIN: uses the named offset above */
+                    if (!--DAT_000567ec[((struct ITEM *)((char *)ITEMS + o6))->sub]) hud_clear_hand(i, j); /* STANDIN: uses the named offset above */
                 }
             }
-            FUN_00034b48(i, j, 0, 0x12);
+            hud_set_hand_cooldown(i, j, 0, 0x12);
             break;
         case 0x3d:
-            FUN_00038110(B000758bc_al + 2, 0xff, 1, 1);
+            snd_sfx_queue(B000758bc_al + 2, 0xff, 1, 1);
             M000718e0_iO[i].f132 |= 0x80000;
             M000718e0_iO[i].t[19] = FUN_0002c328(1, 4, 0, 4) * 0x2a30 + FUN_00029cc4();
-            FUN_00034a9c(i, j);
+            hud_clear_hand(i, j);
             DAT_0005cf5a[i] = 1;
             break;
         case 0x3e:
-            FUN_00038110(B000758bc_al + 2, 0xff, 1, 1);
+            snd_sfx_queue(B000758bc_al + 2, 0xff, 1, 1);
             { int v2, c2; v2 = FUN_0002202c(i, 0x14); c2 = v2; v2 = c2; /* STANDIN: as above */ M000718e0_iO[i].f1be = v2; }
             M000718e0_iO[i].f132 |= 0x800000;
             k272 = FUN_0002c328(1, 4, 0, 4); k272 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].t[23] = k272 + FUN_00029cc4();
-            FUN_00034a9c(i, j);
+            hud_clear_hand(i, j);
             DAT_0005cf5a[i] = 1;
             break;
         case 0x40:
-            FUN_00038110(B000758bc_al + 2, 0xff, 1, 1);
+            snd_sfx_queue(B000758bc_al + 2, 0xff, 1, 1);
             M000718e0_iO[i].f132 |= 0x1000000;
             k279 = FUN_0002c328(1, 4, 0, 4); k279 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].t[24] = k279 + FUN_00029cc4();
-            FUN_00034a9c(i, j);
+            hud_clear_hand(i, j);
             DAT_0005cf5a[i] = 1;
             break;
         case 0x3f:
@@ -1307,7 +1307,7 @@ void FUN_00036018(int i, int j, int tgt)
         case 0x42:
             ok = 0;
             if (M000718e0_iO[i].hp != M000718e0_iO[i].maxhp || !(M000718e0_iO[i].fl & 0xc00)) {
-                FUN_00034a9c(i, j);
+                hud_clear_hand(i, j);
                 FUN_00019d90(-1, i, i);
                 ok = 1;
                 DAT_0005cf5a[i] = 1;
@@ -1315,7 +1315,7 @@ void FUN_00036018(int i, int j, int tgt)
             { int c; c = ok; ok = c; } /* STANDIN: copy out and back lifts ok above the party-record temps */
             if (ok) sprintf(DAT_0005759c, PTR_s_feels_better_0005d8d4, M000718e0_iO[i].name);
             else sprintf(DAT_0005759c, DAT_0005d8d8, M000718e0_iO[i].name);
-            FUN_0002c21c(DAT_0005759c);
+            hud_msg_post(DAT_0005759c);
             break;
         case 0x7e: case 0x80: case 0x85: case 0x86:
             FUN_0001e5f0(i, j, id, tgt);
@@ -1325,11 +1325,11 @@ void FUN_00036018(int i, int j, int tgt)
             FUN_00035a10(i, j);
             break;
         case 0x7b:
-            FUN_00038110(B000758bc_al + 2, 0xff, 1, 1);
-            FUN_00034a9c(i, j);
+            snd_sfx_queue(B000758bc_al + 2, 0xff, 1, 1);
+            hud_clear_hand(i, j);
             DAT_0005cf5a[i] = 1;
             FUN_0002c124(0x3e);
-            FUN_0002c77c(i, 0x31e);
+            hud_party_say(i, 0x31e);
             break;
         case 0x65:
             FUN_00035c38();
@@ -1338,7 +1338,7 @@ void FUN_00036018(int i, int j, int tgt)
             dir = FUN_00019418(1);
             FUN_0001e578(i);
             FUN_0001b02c(dir - DAT_0005c658, dir - DAT_0005c658, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 0xb, 0, B000755d0_ao, B000755d4_ak);
-            { struct ITEM *tb2, *tc2; int to2; to2 = id * 0x41; tb2 = ITEMS; tc2 = tb2; tb2 = tc2; /* STANDIN: table base loaded after the product, in a block local */ FUN_00034b48(i, j, 0, ((struct ITEM *)((char *)tb2 + to2))->speed * 9); }
+            { struct ITEM *tb2, *tc2; int to2; to2 = id * 0x41; tb2 = ITEMS; tc2 = tb2; tb2 = tc2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct ITEM *)((char *)tb2 + to2))->speed * 9); }
             break;
         }
     }
@@ -1348,7 +1348,7 @@ void FUN_00036018(int i, int j, int tgt)
 #undef DAT_0005759c
 #undef M000718e0_iO
 #undef B000758bc_al
-#undef FUN_00038110
+#undef snd_sfx_queue
 
 /* ---- module data _DATA 0005d8c0-0005d8e0 (docs/data/dataown.CODE2.csv: certain), generated by tools/data2c.py */
 char *PTR_s_YOU_DO_NOT_HAVE_A_QUIVER_0005d8c0 = "YOU DO NOT HAVE A QUIVER EQUIPPED";

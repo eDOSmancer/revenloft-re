@@ -42,7 +42,7 @@ extern short B00038a5a_eu, B00038a5c_eu, B00038a5e_eu, B00038a60_eu, B00038a64_e
 extern int DAT_00032b84, DAT_00032f48;
 extern struct SNDCFG { char pad[8]; short f8; char pad2[0xa]; short f14; } *DAT_00032aa0;
 extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dosmem_free(int), pf_dos_print(char *);
-extern int mouse_query_swift(void); extern void FUN_0001c4a0(void), FUN_0001b430(void), ail_shutdown(int), irq_restore(void);
+extern int mouse_query_swift(void); extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
 extern int mouse_present(void); extern void sys_idle(void), kbd_clear_held(void), kbd_restore_last_key(void), pf_key_get(void); extern int pf_key_pending(void);
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xf8 0xff 0xff 0xff 0x89 0x9d 0xf4 0xff 0xff 0xff modify [eax ebx];
@@ -73,8 +73,8 @@ short *mouse_reset(void)
         cfg = DAT_00032aa0;
         ax = DAT_00032b84 | DAT_00032f48;
         if (cfg->f8 != 0x71) {
-            if (cfg->f14) FUN_0001c4a0();
-            FUN_0001b430();
+            if (cfg->f14) snd_sfx_shutdown();
+            snd_music_shutdown();
             if (ax) ail_shutdown(0);
         }
         irq_restore();

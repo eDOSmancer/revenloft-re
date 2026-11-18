@@ -27,7 +27,7 @@ extern void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int 
 /* pal_fade_out: matched 2026-11-10 (s = 7 before the length/offset temporaries: the counter is live there in the original, so ebx is taken and the temporaries get ebp) */
 #include <string.h>
 extern unsigned char DAT_0005f9d0[];
-extern void FUN_00039234(unsigned char *), sys_quit_disable(void), sys_quit_enable(void);
+extern void gfx_set_palette(unsigned char *), sys_quit_disable(void), sys_quit_enable(void);
 /* pal_fade_out @ 00042220: fade palette entries from..to of pal towards the colour (r, g, b) in eight steps */
 void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b)
 {
@@ -43,7 +43,7 @@ void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigne
     src = pal + from * 3;
     for (;0 <=  s; s--) {
         pal_blend_toward(DAT_0005f9d0, from, to, s, 3, c);
-        FUN_00039234(DAT_0005f9d0);
+        gfx_set_palette(DAT_0005f9d0);
         memcpy(dst, src, n3);
     }
     sys_quit_disable();
@@ -55,7 +55,7 @@ extern void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int 
 /* pal_fade_in @ 000422ec: flash palette entries first..last towards colour (r, g, b) in 8 steps, restoring them after each step */
 #include <string.h>
 extern unsigned char DAT_0005f9d0[0x300];
-extern void FUN_00039234(unsigned char *), sys_quit_enable(void);
+extern void gfx_set_palette(unsigned char *), sys_quit_enable(void);
 void pal_fade_in(unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b)
 {
     unsigned char col[3]; int k; unsigned char *src; int len; unsigned char *dst;
@@ -70,7 +70,7 @@ void pal_fade_in(unsigned char *pal, int first, int n, unsigned char r, unsigned
     src = pal + first * 3;
     for (;k <= 8; k =k + 1) {
         pal_blend_toward(DAT_0005f9d0, first, n, k, 3, col);
-        FUN_00039234(DAT_0005f9d0);
+        gfx_set_palette(DAT_0005f9d0);
         memcpy(dst, src, len);
     }
     sys_quit_enable();
@@ -114,12 +114,12 @@ void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int sh, uns
 extern void pal_fill(char *pal, int start, char r, char g, char b, int n); /* module prototype */
 #include <string.h>
 extern unsigned char DAT_0005f9d0[];
-extern void FUN_00039234(unsigned char *), sys_quit_disable(void);
+extern void gfx_set_palette(unsigned char *), sys_quit_disable(void);
 /* pal_blackout @ 000424cc: black out the whole working palette and show it */
 void pal_blackout(void)
 {
     pal_fill(DAT_0005f9d0, 0, 0, 0, 0, 0x100);
-    FUN_00039234(DAT_0005f9d0);
+    gfx_set_palette(DAT_0005f9d0);
     sys_quit_disable();
 }
 

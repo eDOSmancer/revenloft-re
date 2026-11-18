@@ -109,8 +109,8 @@ _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 public fixed_mul_trig
 public fixed_mul_frac
-public FUN_00045730
-public FUN_00045798
+public view_hit_column_height
+public view_project_point
 public ail_lx_load
 public ail_startup
 public ail_shutdown
@@ -136,7 +136,7 @@ public ail_sequence_volume
 public ail_set_sequence_volume
 public ail_set_sequence_tempo
 public math_abs
-public FUN_00046cec
+public view_draw_scaled_sprite
 public _ail_lx_load
 public _ail_startup
 public _ail_shutdown
@@ -214,8 +214,8 @@ L_00045721:
     pop bx
     leave
     ret
-; ---- FUN_00045730
-FUN_00045730:
+; ---- view_hit_column_height
+view_hit_column_height:
     enter 0, 0
     push ecx
     push ebx
@@ -250,8 +250,8 @@ L_0004577d:
     leave
     ret
     nop
-; ---- FUN_00045798
-FUN_00045798:
+; ---- view_project_point
+view_project_point:
     enter 0x10, 0
     pushad
     mov esi, dword ptr [ebp + 0x10]
@@ -2238,8 +2238,8 @@ L_00046ce3:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00046cec
-FUN_00046cec:
+; ---- view_draw_scaled_sprite
+view_draw_scaled_sprite:
     enter 0x20, 0
     pushad
     mov eax, dword ptr [ebp + 0x10]

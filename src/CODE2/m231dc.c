@@ -2,9 +2,9 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 int B00062c10_h8;
 /* BSS end */
-/* Module: FUN_000231dc, FUN_00023248, FUN_00023268, FUN_00023284, FUN_0002329c, FUN_000232b4, FUN_000232dc,
-   FUN_0002330c, FUN_000233cc, FUN_00023488, FUN_000235c4, FUN_00023834, FUN_000239ac, FUN_00023ad8,
-   FUN_00023c88, FUN_00023ef8 */
+/* Module: FUN_000231dc, cine_stream_pos, cine_read_u8, cine_read_u16, cine_read_u32, cine_read_bytes, cine_read_palette,
+   cine_decode_rle_frame, cine_draw_delta_picture, cine_step_sequence, cine_run_command, cine_play_frames, cine_open_file, cine_begin,
+   cine_end, cine_play */
 /* ---- from build/var/mod/parts/p231dc.c */
 /* FUN_000231dc @ 000231dc: remove the 0x3c door at (13, 31) from the door list.
    The door count is the third short of a block of list counts at 0x758a2 (entities, ?, doors; f271fc saves it
@@ -39,35 +39,35 @@ void FUN_000231dc(void)
 #undef DR_X
 #undef DR_Y
 /* ---- from build/var/mod/parts/p23248.c */
-/* FUN_00023248..FUN_000235c4: the cut-scene stream readers and the script step/command functions of module 0x231dc, in one
-   file as in the module (recipe 26): FUN_000233cc and FUN_00023488 expand the readers FUN_00023284/FUN_0002329c, and
-   FUN_000235c4 expands FUN_000232dc and FUN_00023488. */
+/* cine_stream_pos..cine_run_command: the cut-scene stream readers and the script step/command functions of module 0x231dc, in one
+   file as in the module (recipe 26): cine_draw_delta_picture and cine_step_sequence expand the readers cine_read_u16/cine_read_u32, and
+   cine_run_command expands cine_read_palette and cine_step_sequence. */
 /* DAT_00057f98: the picture sequence is running; DAT_00057f9c: frames left in it. As two members of one structure they are
-   not -oa register candidates; as two plain globals FUN_00023488's conflict list has two more memory nodes and the
+   not -oa register candidates; as two plain globals cine_step_sequence's conflict list has two more memory nodes and the
    allocation tie (ShellSort of equal savings) puts the long read's address into the stream pointer's register (found with
    the 2002 instrument tools/ow1cc.sh, tie round 2026-11-11; confirmed with 10.0a). */
 struct CSEQ { int on, left; };
 extern struct CSEQ DAT_00057f98;
-/* FUN_00023248 @ 00023248: current read position in the resource file */
+/* cine_stream_pos @ 00023248: current read position in the resource file */
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
-int FUN_00023248(void) { return pf_file_seek(0, 1, DAT_00057f7c) - 0x1f400 + DAT_00057f88; }
+int cine_stream_pos(void) { return pf_file_seek(0, 1, DAT_00057f7c) - 0x1f400 + DAT_00057f88; }
 
 extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_00023268 @ 00023268 */
+/* cine_read_u8 @ 00023268 */
 extern unsigned char *DAT_00057f84;
 extern int DAT_00057f88;
-unsigned char FUN_00023268(void) { int i = DAT_00057f88++; return DAT_00057f84[i]; }
+unsigned char cine_read_u8(void) { int i = DAT_00057f88++; return DAT_00057f84[i]; }
 
 extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_00023284, FUN_0002329c: read a 16-bit / 32-bit value from the resource stream */
+/* cine_read_u16, cine_read_u32: read a 16-bit / 32-bit value from the resource stream */
 extern int DAT_00057f88;
-unsigned short FUN_00023284(void) { unsigned short *p = (unsigned short *)(DAT_00057f84 + DAT_00057f88); DAT_00057f88 += 2; return *p; }
+unsigned short cine_read_u16(void) { unsigned short *p = (unsigned short *)(DAT_00057f84 + DAT_00057f88); DAT_00057f88 += 2; return *p; }
 
 extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
@@ -75,18 +75,18 @@ extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 extern int DAT_00057f88;
 
-int FUN_0002329c(void) { int *p = (int *)(DAT_00057f84 + DAT_00057f88); DAT_00057f88 += 4; return *p; }
+int cine_read_u32(void) { int *p = (int *)(DAT_00057f84 + DAT_00057f88); DAT_00057f88 += 4; return *p; }
 
 extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_000232b4 @ 000232b4: copy n bytes from the resource stream */
-/* FUN_000232dc @ 000232dc: take the 768-byte palette from the resource stream. It calls FUN_000232b4, which is expanded here; where
-   FUN_000232dc itself is expanded (FUN_000235c4, case 0) the nested call stays a call: 10.0a expands one level only */
+/* cine_read_bytes @ 000232b4: copy n bytes from the resource stream */
+/* cine_read_palette @ 000232dc: take the 768-byte palette from the resource stream. It calls cine_read_bytes, which is expanded here; where
+   cine_read_palette itself is expanded (cine_run_command, case 0) the nested call stays a call: 10.0a expands one level only */
 void *memmove(void *, const void *, unsigned);
 extern unsigned char *DAT_00057f84, DAT_0005c355[], DAT_00057f8c; extern int DAT_00057f88;
-void FUN_000232b4(void *dst, int n) { memmove(dst, DAT_00057f84 + DAT_00057f88, n); DAT_00057f88 += n; }
+void cine_read_bytes(void *dst, int n) { memmove(dst, DAT_00057f84 + DAT_00057f88, n); DAT_00057f88 += n; }
 
 extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
@@ -94,9 +94,9 @@ extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 extern unsigned char *DAT_00057f84, DAT_0005c355[], DAT_00057f8c; extern int DAT_00057f88;
 
-void FUN_000232dc(void)
+void cine_read_palette(void)
 {
-    FUN_000232b4(DAT_0005c355, 0x300);
+    cine_read_bytes(DAT_0005c355, 0x300);
     DAT_00057f8c = 1;
 }
 
@@ -104,10 +104,10 @@ extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_0002330c @ 0002330c: decode the 400 run-length coded 320-pixel rows of the resource stream to the screen */
-void *memmove(void *, const void *, unsigned); extern void FUN_00037a90(unsigned char *, int, int, int, int);
+/* cine_decode_rle_frame @ 0002330c: decode the 400 run-length coded 320-pixel rows of the resource stream to the screen */
+void *memmove(void *, const void *, unsigned); extern void gfx_put_linear_row(unsigned char *, int, int, int, int);
 extern unsigned char *DAT_00057f84, DAT_0005759c[]; extern int DAT_00057f88, DAT_0005c050;
-void FUN_0002330c(void)
+void cine_decode_rle_frame(void)
 {
     int row, x, n; unsigned char c, *dst, v;
     for (row = 0; row < 400; row++) {
@@ -131,7 +131,7 @@ void FUN_0002330c(void)
                 }
             }
         } while (x < 0x140);
-        FUN_00037a90(DAT_0005759c, row, 0, 0x50, DAT_0005c050);
+        gfx_put_linear_row(DAT_0005759c, row, 0, 0x50, DAT_0005c050);
     }
 }
 
@@ -139,23 +139,23 @@ extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_000233cc @ 000233cc: draw a run-length encoded picture from the script data (-oa: the script read offset DAT_00057f88 is cached in ebp; words come through an inlined reader) */
-extern void FUN_000391b0(unsigned char), pf_video_put_pixel(int, int, int); 
+/* cine_draw_delta_picture @ 000233cc: draw a run-length encoded picture from the script data (-oa: the script read offset DAT_00057f88 is cached in ebp; words come through an inlined reader) */
+extern void gfx_set_draw_page(unsigned char), pf_video_put_pixel(int, int, int); 
 extern int DAT_00057f88;
-void FUN_000233cc(int c)
+void cine_draw_delta_picture(int c)
 {
     int n, m, cnt, x, y;
-    FUN_000391b0(c);
-    n = FUN_00023284();
+    gfx_set_draw_page(c);
+    n = cine_read_u16();
     x = 0;
     for (; n != 0; n--) {
-        x += FUN_00023284();
-        m = FUN_00023284();
+        x += cine_read_u16();
+        m = cine_read_u16();
         y = 0;
         for (; m != 0; m--) {
-            y += FUN_00023284();
-            cnt = FUN_00023284();
-            while (cnt--) pf_video_put_pixel(y++, x, FUN_00023268());
+            y += cine_read_u16();
+            cnt = cine_read_u16();
+            while (cnt--) pf_video_put_pixel(y++, x, cine_read_u8());
         }
     }
 }
@@ -164,10 +164,10 @@ extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_00023488 @ 00023488: step the scripted picture sequence (one frame per call) */
+/* cine_step_sequence @ 00023488: step the scripted picture sequence (one frame per call) */
  extern int pf_file_seek(int, int, int);
 extern int DAT_00057f88, DAT_00057fa0, DAT_00057fac, DAT_00057fb0, DAT_00057f7c, DAT_00057f94, DAT_0005c050;
-void FUN_00023488(void)
+void cine_step_sequence(void)
 {
     if (DAT_00057f98.on) {
         if (--DAT_00057f98.left == 0) {
@@ -178,14 +178,14 @@ void FUN_00023488(void)
             return;
         }
         DAT_00057f88 += 6;
-        FUN_000233cc(DAT_0005c050);
+        cine_draw_delta_picture(DAT_0005c050);
         pf_file_seek(DAT_00057fa0, 0, DAT_00057f7c);
         DAT_00057f88 = 0x1f400;
     } else {
-        DAT_00057f98.left = FUN_00023284();
-        DAT_00057fa0 = FUN_0002329c() + DAT_00057fac;
-        FUN_000233cc(DAT_0005c050);
-        DAT_00057fb0 = FUN_00023248();
+        DAT_00057f98.left = cine_read_u16();
+        DAT_00057fa0 = cine_read_u32() + DAT_00057fac;
+        cine_draw_delta_picture(DAT_0005c050);
+        DAT_00057fb0 = cine_stream_pos();
         pf_file_seek(DAT_00057fa0, 0, DAT_00057f7c);
         DAT_00057f88 = 0x1f400;
         DAT_00057f98.on = 1;
@@ -196,14 +196,14 @@ extern struct CSEQ DAT_00057f98;
 extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 
 
-/* FUN_000235c4 @ 000235c4: read and run one command of the cut-scene script: palette, clear, fades, sounds, music, text */
+/* cine_run_command @ 000235c4: read and run one command of the cut-scene script: palette, clear, fades, sounds, music, text */
 void *memset(void *, int, unsigned);
-extern void pf_file_read(void *, unsigned, int), pf_video_fill_rect(int, int, int, int, int), FUN_00039234(unsigned char *);
-extern void FUN_00037bd8(int), FUN_00037aec(int), FUN_00037b84(int), FUN_00038dcc(int), FUN_00038ef0(void), FUN_00039008(int), FUN_00038f58(int), FUN_00038e58(int, int, int);
-extern void FUN_00038110(int, int, int, int), FUN_000246b8(int), res_string_get(void *, int);
+extern void pf_file_read(void *, unsigned, int), pf_video_fill_rect(int, int, int, int, int), gfx_set_palette(unsigned char *);
+extern void cine_unpack_rle_frame(int), cine_apply_column_delta(int), cine_copy_planar_picture(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int);
+extern void snd_sfx_queue(int, int, int, int), snd_play_voice(int), res_string_get(void *, int);
 extern int DAT_00057f7c, DAT_00057f88, DAT_00057f78, DAT_00057fa4, DAT_00057fa8, DAT_0005c050, B000758d0_jK;
 extern unsigned char DAT_00057f80, DAT_00057f8c, DAT_0005c355[], DAT_0005759c[];
-void FUN_000235c4(void)
+void cine_run_command(void)
 {
     int len; unsigned short type; short b, a, x; short *q;
     pf_file_read(&type, 2, DAT_00057f7c);
@@ -211,12 +211,12 @@ void FUN_000235c4(void)
     pf_file_read(DAT_00057f84, len, DAT_00057f7c);
     DAT_00057f88 = 0;
     switch (type) {
-    case 0: FUN_000232dc(); break;
-    case 1: pf_video_fill_rect(0, 0, 0x190, 0x140, 0); memset(DAT_0005c355, 0, 0x300); FUN_00039234(DAT_0005c355); break;
-    case 2: FUN_00037bd8(DAT_0005c050); break;
-    case 3: DAT_00057f80 = 1; FUN_00037aec(DAT_0005c050); break;
-    case 4: FUN_00023488(); break;
-    case 8: DAT_00057f80 = 1; FUN_00037b84(DAT_0005c050); break;
+    case 0: cine_read_palette(); break;
+    case 1: pf_video_fill_rect(0, 0, 0x190, 0x140, 0); memset(DAT_0005c355, 0, 0x300); gfx_set_palette(DAT_0005c355); break;
+    case 2: cine_unpack_rle_frame(DAT_0005c050); break;
+    case 3: DAT_00057f80 = 1; cine_apply_column_delta(DAT_0005c050); break;
+    case 4: cine_step_sequence(); break;
+    case 8: DAT_00057f80 = 1; cine_copy_planar_picture(DAT_0005c050); break;
     case 5:
         q = (short *)DAT_00057f84;
         x = *q++;
@@ -224,22 +224,22 @@ void FUN_000235c4(void)
         b = *q;
         a = x;
         if (x == 0x15 && DAT_00057f78 == 0xb) a = 0x30;
-        FUN_00038dcc(0x9c4);
-        FUN_00038ef0();
-        FUN_00039008(100);
-        FUN_00038f58(100);
-        FUN_00038e58(a, b + 1, 0x9c4);
+        snd_music_fade_out(0x9c4);
+        snd_music_wait_fade();
+        snd_music_set_tempo(100);
+        snd_music_set_volume(100);
+        snd_music_play_fade(a, b + 1, 0x9c4);
         break;
     case 6:
         a = ((short *)DAT_00057f84)[0];
         DAT_00057f88 = 2;
         if (a == 3 || a == 0xf || a == 0x88) break;
-        FUN_00038110(a + B000758d0_jK, 0xff, 0, 1);
+        snd_sfx_queue(a + B000758d0_jK, 0xff, 0, 1);
         break;
     case 9:
         a = ((short *)DAT_00057f84)[0];
         DAT_00057f88 = 2;
-        FUN_000246b8(a);
+        snd_play_voice(a);
         break;
     case 7:
         q = (short *)DAT_00057f84;
@@ -259,39 +259,39 @@ void FUN_000235c4(void)
 }
 
 /* ---- from build/var/mod/parts/p23834.c */
-extern void FUN_000235c4(void); /* module prototype */
+extern void cine_run_command(void); /* module prototype */
 #define DAT_0005759c ((char *)DAT_0005759c)
-/* FUN_00023834 @ 00023834: play the frames of the current cut scene from the script file; 1 when aborted with Esc (the frame source is an if/else of two calls: a ?: argument would force an ebp frame) */
-extern void pf_file_read(void *, unsigned, int), FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), sys_frame_mark(void), pf_ticks(void), sys_poll_quit(void);
-extern void pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), FUN_00038168(void), FUN_00039234(unsigned char *), sys_wait_ticks(unsigned, int);
-extern int FUN_00023fd4(int, int, int, int, int, char *, int), pf_key_peek(void);
+/* cine_play_frames @ 00023834: play the frames of the current cut scene from the script file; 1 when aborted with Esc (the frame source is an if/else of two calls: a ?: argument would force an ebp frame) */
+extern void pf_file_read(void *, unsigned, int), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), sys_frame_mark(void), pf_ticks(void), sys_poll_quit(void);
+extern void pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), snd_sfx_flush_queue(void), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
+extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int), pf_key_peek(void);
 extern int DAT_00057f7c, DAT_00057f90, DAT_00057fa4, DAT_00057fa8, DAT_0005c050, B00062c10_h8, DAT_00057f94; extern unsigned char DAT_00057f80, DAT_00057f8c, DAT_0005c355[]; 
-int FUN_00023834(void)
+int cine_play_frames(void)
 {
     unsigned short nfr, n, k, j; int r;
     r = 0;
     DAT_00057f90 = 0;
     pf_file_read(&nfr, 2, DAT_00057f7c);
     pf_file_read(&DAT_00057f90, 2, DAT_00057f7c);
-    FUN_000391b0(DAT_0005c050);
-    FUN_000391c8(DAT_0005c050 ^ 1);
+    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_show_page(DAT_0005c050 ^ 1);
     for (k = 0; k < nfr; k++) {
         sys_frame_mark();
         pf_ticks();
         DAT_00057f80 = 0;
         pf_file_read(&n, 2, DAT_00057f7c);
         for (j = 0; j < n; j++) {
-            FUN_000235c4();
+            cine_run_command();
             sys_poll_quit();
         }
         if (DAT_00057fa4) {
             pf_video_fill_rect(0x140, 0, 0x50, 0x140, 0);
-            FUN_00023fd4(1, 0x140, 0, 0x10, 0x140, DAT_0005759c, DAT_00057fa8);
+            gfx_draw_text_wrapped(1, 0x140, 0, 0x10, 0x140, DAT_0005759c, DAT_00057fa8);
         }
         pf_video_copy_page(DAT_0005c050 ^ 1);
-        FUN_00038168();
+        snd_sfx_flush_queue();
         if (DAT_00057f8c) {
-            FUN_00039234(DAT_0005c355);
+            gfx_set_palette(DAT_0005c355);
             DAT_00057f8c = 0;
         }
         if (DAT_00057f80) sys_wait_ticks(B00062c10_h8, 0); else sys_wait_ticks(DAT_00057f90, 0);
@@ -307,12 +307,12 @@ int FUN_00023834(void)
 
 #undef DAT_0005759c
 /* ---- from build/var/mod/parts/p239ac.c */
-/* FUN_000239ac @ 000239ac: open cutscene file n (path\CINEnn.ANM); if it is missing restore the palette and abort with "<path>...Cannot Find"; returns the handle, rewound */
+/* cine_open_file @ 000239ac: open cutscene file n (path\CINEnn.ANM); if it is missing restore the palette and abort with "<path>...Cannot Find"; returns the handle, rewound */
 #include <string.h>
 #define DAT_0005759c ((char *)DAT_0005759c)
 extern char DAT_0005f061[], *DAT_00057f74; extern unsigned char DAT_0005c054[];
-extern int pf_file_open_read(char *); extern void pal_load(unsigned char *, int, int, char *, int), FUN_00039234(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
-int FUN_000239ac(int n)
+extern int pf_file_open_read(char *); extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
+int cine_open_file(int n)
 {
     char name[11] = "CINE00.ANM"; int fh;
     name[4] = n / 10 + '0';
@@ -323,7 +323,7 @@ int FUN_000239ac(int n)
     fh = pf_file_open_read(DAT_0005759c);
     if (fh == -1) {
         pal_load(DAT_0005c054, 0, 0, "COLORS", 0x100);
-        FUN_00039234(DAT_0005c054);
+        gfx_set_palette(DAT_0005c054);
         strcat(DAT_0005759c, DAT_00057f74);
         sys_fatal(DAT_0005759c);
     }
@@ -333,32 +333,32 @@ int FUN_000239ac(int n)
 
 #undef DAT_0005759c
 /* ---- from build/var/mod/parts/p23ad8.c */
-extern int FUN_000239ac(int n); /* module prototype */
+extern int cine_open_file(int n); /* module prototype */
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)
-/* FUN_00023ad8 @ 00023ad8: set up scene *mode: save the audio state (except mode 12), adjust the mode to the party, open its data stream */
-extern void FUN_00029ccc(int), FUN_00038dcc(int), FUN_0002aacc(void); extern int FUN_00039048(void), FUN_00039050(void), FUN_00039098(void), FUN_000390a0(void); extern void *mem_alloc(int);
+/* cine_begin @ 00023ad8: set up scene *mode: save the audio state (except mode 12), adjust the mode to the party, open its data stream */
+extern void FUN_00029ccc(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
 extern unsigned char B000718e0_iO[];
 #define B000718f0_hO ((char *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
  extern int B00062c10_h8, DAT_00057f78, DAT_00057f88, DAT_00057f94, DAT_00057fa4, DAT_00057fa0, DAT_00057fb0, DAT_00057f7c, DAT_00057fac;
 extern unsigned char DAT_00057f8c;
 /* struct CSEQ: defined above */   /* DAT_00057f98, DAT_00057f9c: see f23248.c */
 extern struct CSEQ DAT_00057f98;
-void FUN_00023ad8(int *pmode, int *a, int *b, int *c, int *d)
+void cine_begin(int *pmode, int *a, int *b, int *c, int *d)
 {
     int v4, v2, v1, v3, mode, n, k, fd;
     mode = *pmode;
     FUN_00029ccc(0);
     if (mode != 0xc) {
-        v1 = FUN_00039048();
-        v2 = FUN_00039050();
-        v3 = FUN_00039098();
-        v4 = FUN_000390a0();
-        FUN_00038dcc(0x9c4);
+        v1 = snd_music_get_song();
+        v2 = snd_music_get_group();
+        v3 = snd_music_get_tempo();
+        v4 = snd_music_get_volume();
+        snd_music_fade_out(0x9c4);
         B00062c10_h8 = 6;
     } else {
         B00062c10_h8 = 2;
     }
-    FUN_0002aacc();
+    cursor_hide();
     if (mode == 2) {
         n = 0;
         for (k = 0; k < 4; k++) if (!(*(unsigned short *)(B000718f0_hO + k * 0x248) & 0x8000)) n++;
@@ -371,7 +371,7 @@ void FUN_00023ad8(int *pmode, int *a, int *b, int *c, int *d)
         if (!n) mode = 0xb;
     }
     DAT_00057f78 = mode;
-    fd = FUN_000239ac(mode);
+    fd = cine_open_file(mode);
     DAT_00057f88 = 0x1f400;
     DAT_00057f8c = 0;
     DAT_00057f94 = 1;
@@ -394,12 +394,12 @@ void FUN_00023ad8(int *pmode, int *a, int *b, int *c, int *d)
 /* ---- from build/var/mod/parts/p23c88.c */
 extern void FUN_000231dc(void); /* module prototype */
 #define DAT_00057f84 ((void *)DAT_00057f84)
-/* FUN_00023c88 @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
+/* cine_end @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
 void *memset(void *, int, unsigned);
-extern void mem_free(void *), pf_file_close(int), FUN_0001ec1c(void), FUN_00037ff0(void), FUN_00038dcc(int), FUN_00030294(void), FUN_00039234(unsigned char *), FUN_0002a288(void);
-extern void FUN_0002c124(int), FUN_00038ef0(void), FUN_00038ce8(void), FUN_000281b4(int), FUN_00025050(int), pal_load(unsigned char *, int, int, char *, int);
-extern void FUN_00039008(int), FUN_00038f58(int), FUN_00038e58(int, int, int), FUN_0002f8fc(void), FUN_00029cf4(void);
-extern int FUN_00039050(void);
+extern void mem_free(void *), pf_file_close(int), FUN_0001ec1c(void), snd_sfx_stop(void), snd_music_fade_out(int), gfx_clear_both_pages(void), gfx_set_palette(unsigned char *), cursor_show(void);
+extern void FUN_0002c124(int), snd_music_wait_fade(void), snd_music_stop(void), FUN_000281b4(int), FUN_00025050(int), pal_load(unsigned char *, int, int, char *, int);
+extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), FUN_00029cf4(void);
+extern int snd_music_get_group(void);
  extern int DAT_00057f7c, DAT_0005c658, DAT_0005c034;
 extern short B000755d0_ao;
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
@@ -407,30 +407,30 @@ extern short B000755d4_ak;
 #define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
 extern short B000755d0_ao, B000755d4_ak;
 extern unsigned char DAT_0005c054[];
-void FUN_00023c88(int sc, int s, int v, int f, int p)
+void cine_end(int sc, int s, int v, int f, int p)
 {
     mem_free(DAT_00057f84);
     pf_file_close(DAT_00057f7c);
     if (sc == 10 || sc == 11) FUN_0001ec1c();
-    FUN_00037ff0();
-    FUN_00038dcc(0x9c4);
-    FUN_00030294();
+    snd_sfx_stop();
+    snd_music_fade_out(0x9c4);
+    gfx_clear_both_pages();
     memset(DAT_0005c054, 0, 0x300);
-    FUN_00039234(DAT_0005c054);
-    FUN_0002a288();
+    gfx_set_palette(DAT_0005c054);
+    cursor_show();
     switch (sc) {
     case 1: FUN_0002c124(0x2b); break;
     case 2: case 3: case 4: case 5:
         B000755d2_ai = 0x16; B000755d6_ae = 0xd; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0;
-        FUN_00038ef0(); FUN_00038ce8(); s = -2; FUN_000281b4(0xc);
+        snd_music_wait_fade(); snd_music_stop(); s = -2; FUN_000281b4(0xc);
         break;
     case 6:
         B000755d2_ai = 0x17; B000755d6_ae = 0x17; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0x10e;
-        FUN_00038ef0(); FUN_00038ce8(); s = -2; FUN_000281b4(0xc);
+        snd_music_wait_fade(); snd_music_stop(); s = -2; FUN_000281b4(0xc);
         break;
     case 7:
         B000755d2_ai = 2; B000755d6_ae = 0x41; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0x10e;
-        FUN_00038ef0(); FUN_00038ce8(); FUN_000281b4(0xb); FUN_0002c124(0x25); FUN_00025050(0x6e); s = -2; FUN_000231dc();
+        snd_music_wait_fade(); snd_music_stop(); FUN_000281b4(0xb); FUN_0002c124(0x25); FUN_00025050(0x6e); s = -2; FUN_000231dc();
         break;
     case 9:
         B000755d2_ai = 0x15; B000755d6_ae = 0x2b; DAT_0005c658 = 0xb4;
@@ -438,38 +438,38 @@ void FUN_00023c88(int sc, int s, int v, int f, int p)
     }
     if (sc != 0 && sc != 12) {
         pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
-        FUN_00039234(DAT_0005c054);
+        gfx_set_palette(DAT_0005c054);
         if (s != -2) {
-            if (FUN_00039050() != -1) { FUN_00038dcc(0x9c4); FUN_00038ef0(); }
+            if (snd_music_get_group() != -1) { snd_music_fade_out(0x9c4); snd_music_wait_fade(); }
             if (s != -1) {
-                FUN_00038ce8();
-                FUN_00039008(f);
-                FUN_00038f58(p);
-                FUN_00038e58(s, v, 0x9c4);
+                snd_music_stop();
+                snd_music_set_tempo(f);
+                snd_music_set_volume(p);
+                snd_music_play_fade(s, v, 0x9c4);
             }
         }
-        FUN_0002f8fc();
+        view_redraw_screen();
         FUN_00029cf4();
     } else {
-        if (FUN_00039050() != -1) { FUN_00038dcc(0x9c4); FUN_00038ef0(); }
+        if (snd_music_get_group() != -1) { snd_music_fade_out(0x9c4); snd_music_wait_fade(); }
         FUN_00029cf4();
     }
 }
 
 #undef DAT_00057f84
 /* ---- from build/var/mod/parts/p23ef8.c */
-extern int FUN_00023834(void); /* module prototype */
-extern void FUN_00023ad8(int *pmode, int *a, int *b, int *c, int *d); /* module prototype */
-extern void FUN_00023c88(int sc, int s, int v, int f, int p); /* module prototype */
-/* FUN_00023ef8 @ 00023ef8 */
+extern int cine_play_frames(void); /* module prototype */
+extern void cine_begin(int *pmode, int *a, int *b, int *c, int *d); /* module prototype */
+extern void cine_end(int sc, int s, int v, int f, int p); /* module prototype */
+/* cine_play @ 00023ef8 */
 extern int FUN_0002c1dc(int);   
-int FUN_00023ef8(int a)
+int cine_play(int a)
 {
     int l0, l1, l2, l3, r;
     if (a == 7) { if (FUN_0002c1dc(0x25) == 1) return 0; }
-    FUN_00023ad8(&a, &l0, &l1, &l2, &l3);
-    r = FUN_00023834();
-    FUN_00023c88(a, l0, l1, l2, l3);
+    cine_begin(&a, &l0, &l1, &l2, &l3);
+    r = cine_play_frames();
+    cine_end(a, l0, l1, l2, l3);
     return r;
 }
 

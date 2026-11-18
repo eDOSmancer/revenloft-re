@@ -5,7 +5,7 @@ int B00062ba0_hT;
 /* BSS end */
 /* Module: FUN_000186c4, FUN_0001871c, FUN_0001893c, FUN_00018a80, FUN_00018c88, FUN_00018cf4, FUN_00019070,
    FUN_00019368, FUN_00019418, FUN_000194e0, FUN_000195c0, FUN_000196e0, FUN_00019790, FUN_00019b4c,
-   FUN_00019d90, FUN_0001a254, FUN_0001a5bc, FUN_0001a60c, FUN_0001a668, FUN_0001a794, FUN_0001a8a0,
+   FUN_00019d90, FUN_0001a254, ui_hide_side_panels, ui_restore_side_panels, FUN_0001a668, FUN_0001a794, FUN_0001a8a0,
    FUN_0001aa30, FUN_0001abc4, FUN_0001ac2c, FUN_0001ad24, FUN_0001ae30, FUN_0001aed8, FUN_0001b02c,
    FUN_0001b410, FUN_0001b518, FUN_0001b6f4, FUN_0001b950
    Module file (tools/modfile.py, round 23): not a verified module; the build splices the functions that match here.
@@ -16,11 +16,11 @@ int B00062ba0_hT;
 #define B0007193c_aB (*(short *)((char *)&B000718e0_iO + 92)) /* STANDIN: view, B000718e0_iO + 0x5c */
 #define B0007193e_bP (*(short *)((char *)&B000718e0_iO + 94)) /* STANDIN: view, B000718e0_iO + 0x5e */
 extern short DAT_000567ca[];
-extern void FUN_00034a9c(int, int);
+extern void hud_clear_hand(int, int);
 void FUN_000186c4(int i, int k)
 {
-    if (B000718e0_iO[i].inv[14] == DAT_000567ca[k]) FUN_00034a9c(i, 0);
-    if (B000718e0_iO[i].inv[15] == DAT_000567ca[k]) FUN_00034a9c(i, 1);
+    if (B000718e0_iO[i].inv[14] == DAT_000567ca[k]) hud_clear_hand(i, 0);
+    if (B000718e0_iO[i].inv[15] == DAT_000567ca[k]) hud_clear_hand(i, 1);
 }
 
 /* ---- from src/CODE2/f1871c.c */
@@ -31,22 +31,22 @@ void FUN_000186c4(int i, int k)
 #pragma pack(1)
 struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int f123; unsigned char f127; char p128[0xa]; int fx; int dur[0x22]; int f1be; char p1c2[0x28]; int f1ea; char p1ee[4]; int f1f2; char rest[0x52]; };
 #pragma pack()
- extern char DAT_0005759c[], *DAT_0005669c, *DAT_000566a0; extern unsigned char DAT_0005cf5a; /* STANDIN: DAT_0005cf5a (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&DAT_0005cf5a)[k]: under -oa a function that stores it only as a scalar (FUN_0001a5bc, FUN_0001a60c, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
+ extern char DAT_0005759c[], *DAT_0005669c, *DAT_000566a0; extern unsigned char DAT_0005cf5a; /* STANDIN: DAT_0005cf5a (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&DAT_0005cf5a)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int DAT_0005f91c, DAT_0005fd08; extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
-extern void res_string_get(char *, int), FUN_0002c21c(char *), FUN_00041f38(int), FUN_0002202c(int, int);
+extern void res_string_get(char *, int), hud_msg_post(char *), shade_set_boost(int), FUN_0002202c(int, int);
 void FUN_0001871c(int who, unsigned e)
 {
     M000718e0_iO[who].fx ^= 1 << e;
     sprintf(DAT_0005759c, DAT_0005669c, M000718e0_iO[who].name);
     res_string_get(DAT_0005759c + strlen(DAT_0005759c), e + 0x24c);
     strcat(DAT_0005759c, DAT_000566a0);
-    FUN_0002c21c(DAT_0005759c);
+    hud_msg_post(DAT_0005759c);
     (&DAT_0005cf5a)[who] = 1;
     M000718e0_iO[who].dur[e] = 0;
     switch (e) {
     case 1:
     case 10:
-        FUN_00041f38(DAT_0005f91c);
+        shade_set_boost(DAT_0005f91c);
         break;
     case 6:
         M000718e0_iO[who].f1f2--;
@@ -156,7 +156,7 @@ struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 struct CHR { char p0[0x132]; unsigned short st; char p134[0x16]; int f14a; char p14e[0xc]; int f15a; char rest[0xea]; };
 extern struct MS B000748ec_bk[]; extern struct CELL B000698e0_b7[]; 
 extern int DAT_0005c038, B000755d0_ao, B000755d4_ak, B000758d4_jG; extern unsigned char DAT_0005bf38, DAT_0005cf5a; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
-extern void FUN_0001e578(int), FUN_00038110(char *, int, int, int), FUN_00032e90(struct MS *, int), FUN_00029ccc(int), FUN_0002f1c8(void), FUN_0002ea04(void), FUN_0002ea78(void), FUN_00029cf4(void);
+extern void FUN_0001e578(int), snd_sfx_queue(char *, int, int, int), FUN_00032e90(struct MS *, int), FUN_00029ccc(int), view_render_frame(void), hud_draw_view_frame(void), gfx_present_page(void), FUN_00029cf4(void);
 extern int FUN_0003c9dc(unsigned, unsigned);
 void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
 {
@@ -176,7 +176,7 @@ void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
         DAT_0005c038++;
         m->st = 0;
         if ((who >= 0 && who < 4) || B000698e0_b7[m->cell].seen || (abs(m->a - B000755d4_ak) < 10 && abs(m->b - B000755d0_ao) < 10))
-            FUN_00038110((char *)(B000758d4_jG + snd[t]), 0xff, 0, 1);
+            snd_sfx_queue((char *)(B000758d4_jG + snd[t]), 0xff, 0, 1);
         dir += 0x16;
         if (dir >= 0x168) dir -= 0x168;
         if (dir < 0) dir += 0x168;
@@ -191,9 +191,9 @@ void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
             FUN_00029ccc(0);
             dir = DAT_0005bf38;
             DAT_0005bf38 = 0;
-            FUN_0002f1c8();
-            FUN_0002ea04();
-            FUN_0002ea78();
+            view_render_frame();
+            hud_draw_view_frame();
+            gfx_present_page();
             DAT_0005bf38 = dir;
             FUN_00029cf4();
         }
@@ -417,21 +417,21 @@ void FUN_00019368(struct MS *m)
     case 6: snd = 0x39; break;
     }
     if (m->own >= 4 && !B000698e0_b7[m->cell].seen && (dy >= 10 || dx >= 10)) return;
-    if (snd != -1) FUN_00038110((char *)(B000758d4_jG + snd), 0xff, 1, 1);
+    if (snd != -1) snd_sfx_queue((char *)(B000758d4_jG + snd), 0xff, 1, 1);
 }
 
 
 /* ---- from src/CODE2/f19418.c */
 /* FUN_00019418 @ 00019418: ask for a casting direction with the mouse */
-extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_0002a9f8(void), FUN_0002c2cc(void), FUN_00032d70(void); extern int mouse_poll_buttons(void);
+extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
 extern unsigned char DAT_0005c02f; extern char *PTR_s_where_do_you_wish_to_cast_000566a8; extern short DAT_00059e31, DAT_00059e33; extern int DAT_0005c658;
 int FUN_00019418(int mode)
 {
     int x, y, r;
     if (DAT_0005c02f == 0) {
-        FUN_0002c21c(PTR_s_where_do_you_wish_to_cast_000566a8);
-        FUN_0002c258();
-        FUN_0002a9f8();
+        hud_msg_post(PTR_s_where_do_you_wish_to_cast_000566a8);
+        hud_msg_draw();
+        gfx_page_show_back();
         do {
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
@@ -443,8 +443,8 @@ int FUN_00019418(int mode)
             if (r < 0) r += 360;
             if (r >= 360) r -= 360;
         } else r = y - 0x20;
-        FUN_0002c2cc();
-        FUN_00032d70();
+        hud_msg_expire();
+        ui_click_flush();
     } else if (mode) r = DAT_0005c658;
     else r = 0x80;
     return r;
@@ -457,7 +457,7 @@ int FUN_00019418(int mode)
 /* Round 28 (real trace): class A. x (t1) and y (t3) tie at 958; forcing x first gives 0 lines (x EDI, y EBP). tiewhat: y's node created later (pre-sort 28 -> 0..14) or one node more at several positions. Real compiles: all declaration orders of n,k,off,b and a named p = DAT_0005c050 ^ 1 (outside and inside the loop): no change (15) or worse. */
 /* FUN_000194e0 near miss (221/221): only the registers of the two parameters are swapped (original x=EDI, y=EBP); declaration orders of the locals do not change it; 2026-11-09: all 32 comparison spellings in both x/y orders (y-first gives 6 lines), continue-style tests, param copies tried */
 /* FUN_000194e0 @ 000194e0: find the topmost visible button of the current page under (x, y) */
-extern int FUN_0003acdc(int), FUN_00031bf0(void *, int);
+extern int FUN_0003acdc(int), view_sprite_screen_box(void *, int);
 extern unsigned short B00077148_eJ;
 #define B00077152_el (*(unsigned short *)((char *)&B00077148_eJ + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into B00077148_eJ */
 extern int DAT_0005c050; extern unsigned short DAT_0005f038[], B00077148_eJ;
@@ -472,7 +472,7 @@ int FUN_000194e0(int x, int y)
             if (*(unsigned short *)((char *)&B00077152_el + (DAT_0005c050 ^ 1) * 0x2260 + k * 0x16) == n) break;
         }
         b = BTN(DAT_0005c050 ^ 1, k * 0x16);
-        if (*(unsigned short *)(b + 8) == 0 && FUN_0003acdc(B00064d80_ay[*(unsigned short *)(b + 6)].type) && FUN_00031bf0(b, 0)
+        if (*(unsigned short *)(b + 8) == 0 && FUN_0003acdc(B00064d80_ay[*(unsigned short *)(b + 6)].type) && view_sprite_screen_box(b, 0)
             && x >= *(unsigned short *)(b + 0xe) && x < *(unsigned short *)(b + 0x10) && y >= *(unsigned short *)(b + 0x12) && y < *(unsigned short *)(b + 0x14))
             return *(unsigned short *)(b + 6);
     }
@@ -485,7 +485,7 @@ extern int FUN_000194e0(int x, int y); /* module prototype */
 #define MS T10_MS
 /* Round 36 (FUN_000194e0 in module 0x186c4, real 10.0a, 8 compiles + replay): x / y tie at 958 (two compares each, as in the original); no single removal flips it; inserts at many places, or the cross-block temp t5 moved behind b; local declaration orders (120) do not. A return variable r (8 forms) changes the code (77-78 lines). */
 /* FUN_000195c0 @ 000195c0: let the player pick a visible creature with the mouse; -1 when none or cancelled (the mouse is struct MS at DAT_00059e31, recipe 27: under the module's -oa separate shorts joined the conflict list and swapped x/y) */
-extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_0002a9f8(void), FUN_0002c2cc(void), FUN_00032d70(void);
+extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void);
 extern int mouse_poll_buttons(void), pf_key_peek(void);
 #define B00077150_dR (*(short *)((char *)&B00077148_eJ + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into B00077148_eJ */
 extern int DAT_0005c050; extern unsigned short DAT_0005f038[];  struct MS { short x, y, b; };
@@ -497,15 +497,15 @@ int FUN_000195c0(void)
         if (*(short *)((char *)&B00077150_dR + (DAT_0005c050 ^ 1) * 0x2260 + off) == 0) break;
     }
     if (k == DAT_0005f038[DAT_0005c050 ^ 1]) {
-        FUN_0002c21c(PTR_s_no_visible_creatures_upo_000566ac);
-        FUN_0002c258();
+        hud_msg_post(PTR_s_no_visible_creatures_upo_000566ac);
+        hud_msg_draw();
         return -1;
     }
-    FUN_0002c21c(PTR_s_upon_which_creature_is_t_000566b0);
+    hud_msg_post(PTR_s_upon_which_creature_is_t_000566b0);
     r = -1;
     done = 0;
-    FUN_0002c258();
-    FUN_0002a9f8();
+    hud_msg_draw();
+    gfx_page_show_back();
     do {
         while (mouse_poll_buttons()) {
             if (pf_key_peek() == 0x1b) { done = 1; break; }
@@ -523,8 +523,8 @@ int FUN_000195c0(void)
             if (r != -1) break;
         }
     } while (r == -1);
-    FUN_0002c2cc();
-    FUN_00032d70();
+    hud_msg_expire();
+    ui_click_flush();
     return r;
 }
 
@@ -563,7 +563,7 @@ int FUN_000196e0(int a, int b, int c, int d, int flag, int i)
    MATCH in the real 10.0a).  Two copies (13) win ok2 a register (90 lines). */
 /* FUN_00019790 @ 00019790: party member i readies item `it` (a two-handed weapon 0x80, a shield 0xa5, else one hand): drop what the hands hold, set the hand slots, redraw both hand boxes and start the item's timer */
 extern unsigned char FUN_0001f218(int, int);
-extern void FUN_0001f238(int, int, int), FUN_0002ea90(int, int, int);
+extern void FUN_0001f238(int, int, int), hud_draw_hand_button(int, int, int);
 extern struct OPENC DAT_00056fa0[];
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 int FUN_00019790(int it, int i, int snd, int bit, int k, int a, int b)
@@ -629,16 +629,16 @@ int FUN_00019790(int it, int i, int snd, int bit, int k, int a, int b)
         FUN_0001f238(i, w + 0xe, 0);
         ret = 1;
     }
-    FUN_0002ea90(i, w, -1);
-    FUN_0002ea90(i, w ^ 1, -1);
+    hud_draw_hand_button(i, w, -1);
+    hud_draw_hand_button(i, w ^ 1, -1);
     if (snd >= 0) {
-        FUN_00038110((char *)(B000758d4_jG + snd), 0xff, 0, 1);
-        FUN_00038168();
+        snd_sfx_queue((char *)(B000758d4_jG + snd), 0xff, 0, 1);
+        snd_sfx_flush_queue();
     }
     y = w * 33 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
-    FUN_0002a8c8(DAT_0005c050, 0x114, y, 0x20, 0x10);
+    gfx_page_copy_region(DAT_0005c050, 0x114, y, 0x20, 0x10);
     y2 = (w ^ 1) * 33 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
-    FUN_0002a8c8(DAT_0005c050, 0x114, y2, 0x20, 0x10);
+    gfx_page_copy_region(DAT_0005c050, 0x114, y2, 0x20, 0x10);
     if (bit != -1) {
         M000718e0_iO[i].f1c2 |= bit;
         (&M000718e0_iO[i].f1c6)[k] = a * b + FUN_00029cc4();
@@ -651,7 +651,7 @@ int FUN_00019790(int it, int i, int snd, int bit, int k, int a, int b)
 #define FX T13_FX
 /* FUN_00019b4c @ 00019b4c: play spell effect fx over the portrait of party member who, or over every standing member when all is set */
 struct FX { int img, x, y; unsigned char n, fr[20]; };
-extern void sys_frame_mark(void), FUN_0002f494(int), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), FUN_00038168(void), sys_wait_ticks(unsigned, int);
+extern void sys_frame_mark(void), hud_draw_party_panels(int), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), snd_sfx_flush_queue(void), sys_wait_ticks(unsigned, int);
 extern struct FX DAT_000566ec[]; extern unsigned char DAT_0005cf5a;  extern int B000758dc_cl, DAT_0005c050; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
 void FUN_00019b4c(int who, int fx, int all)
 {
@@ -663,11 +663,11 @@ void FUN_00019b4c(int who, int fx, int all)
         for (k = 0; k < e->n; k++) {
             sys_frame_mark();
             (&DAT_0005cf5a)[who] = 1;
-            FUN_0002f494(0);
-            FUN_0003975c(*f, e->x, y + e->y, B000758dc_cl + e->img, 0);
-            if (fx == 5) FUN_0003975c(*f, e->x, y + 0x21 + e->y, B000758dc_cl + e->img, 0);
-            FUN_0002a8c8(DAT_0005c050, 0x113, y, 0x7d, 0x35);
-            FUN_00038168();
+            hud_draw_party_panels(0);
+            gfx_draw_res(*f, e->x, y + e->y, B000758dc_cl + e->img, 0);
+            if (fx == 5) gfx_draw_res(*f, e->x, y + 0x21 + e->y, B000758dc_cl + e->img, 0);
+            gfx_page_copy_region(DAT_0005c050, 0x113, y, 0x7d, 0x35);
+            snd_sfx_flush_queue();
             f++;
             sys_wait_ticks(3, 0);
         }
@@ -679,19 +679,19 @@ void FUN_00019b4c(int who, int fx, int all)
                 if (B000718f0_hO[p * 0x124] < 0x4000) {
                     y = p % 2 * 0x35 + p / 2 * 0xd3;
                     (&DAT_0005cf5a)[p] = 1;
-                    FUN_0002f494(0);
-                    FUN_0003975c(*h, e->x, y + e->y, B000758dc_cl + e->img, 0);
-                    if (fx == 5) FUN_0003975c(*h, e->x, y + 0x21 + e->y, B000758dc_cl + e->img, 0);
+                    hud_draw_party_panels(0);
+                    gfx_draw_res(*h, e->x, y + e->y, B000758dc_cl + e->img, 0);
+                    if (fx == 5) gfx_draw_res(*h, e->x, y + 0x21 + e->y, B000758dc_cl + e->img, 0);
                 }
             }
-            FUN_0002a8c8(DAT_0005c050, 0x113, 0, 0x7d, 0x140);
-            FUN_00038168();
+            gfx_page_copy_region(DAT_0005c050, 0x113, 0, 0x7d, 0x140);
+            snd_sfx_flush_queue();
             sys_wait_ticks(3, 0);
         }
     }
     (&DAT_0005cf5a)[who] = 1;
-    FUN_0002f494(0);
-    FUN_0002a8c8(DAT_0005c050, 0x113, y, 0x7d, 0x35);
+    hud_draw_party_panels(0);
+    gfx_page_copy_region(DAT_0005c050, 0x113, y, 0x7d, 0x35);
 }
 
 #undef FX
@@ -701,7 +701,7 @@ void FUN_00019b4c(int who, int fx, int all)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 int sprintf(char *, const char *, ...);
 extern int FUN_0002c328(int, int, int, int), FUN_00032e40(int, int);
-extern void FUN_0002c21c(char *);
+extern void hud_msg_post(char *);
 struct PC { char name[0x10]; unsigned short flags; char p12[2]; unsigned char race; char p15[7]; short hp, maxhp, lv[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[0x248 - 0x136]; };
 
 extern char DAT_0005759c[];
@@ -723,14 +723,14 @@ int FUN_00019d90(int spell, int m, int c)
         if (!(M000718e0_iO[m].flags & 0x4000)) {
             sprintf(DAT_0005759c, PTR_s__s_is_still_alive__000566c4, M000718e0_iO[m].name);
             r = 0;
-            FUN_0002c21c(DAT_0005759c);
+            hud_msg_post(DAT_0005759c);
             break;
         }
         if (M000718e0_iO[m].flags & 0x8000) break;
         if (M000718e0_iO[m].race != 5) {
             if (M000718e0_iO[m].lv[0] == 0 || M000718e0_iO[m].lv[1] == 0 || M000718e0_iO[m].lv[2] == 0) {
                 sprintf(DAT_0005759c, PTR_s__s_cannot_be_resurrected__000566b8, M000718e0_iO[m].name);
-                FUN_0002c21c(DAT_0005759c);
+                hud_msg_post(DAT_0005759c);
                 r = 0;
             } else if (M000718e0_iO[m].b37 && M000718e0_iO[m].b37 - M000718e0_iO[m].b36 < 5) {
                 M000718e0_iO[m].hp = 1;
@@ -739,14 +739,14 @@ int FUN_00019d90(int spell, int m, int c)
                 M000718e0_iO[m].b37--;
                 sprintf(DAT_0005759c, PTR_s__s_is_resurrected__000566b4, M000718e0_iO[m].name);
                 r = 1;
-                FUN_0002c21c(DAT_0005759c);
+                hud_msg_post(DAT_0005759c);
             } else {
                 sprintf(DAT_0005759c, PTR_s__s_cannot_be_resurrected__000566b8, M000718e0_iO[m].name);
                 r = 0;
-                FUN_0002c21c(DAT_0005759c);
+                hud_msg_post(DAT_0005759c);
             }
         } else {
-            FUN_0002c21c(PTR_s_you_cannot_resurrect_an_elf__000566bc);
+            hud_msg_post(PTR_s_you_cannot_resurrect_an_elf__000566bc);
             r = 0;
         }
         break;
@@ -812,10 +812,10 @@ extern int FUN_00019d90(int spell, int m, int c); /*-*/
 /*-*/
 /*-*/
 /*-*/
-extern void FUN_0002f494(int), FUN_0002c21c(char *), FUN_0002c258(void), FUN_0002c2cc(void), FUN_00032d70(void);
+extern void hud_draw_party_panels(int), hud_msg_post(char *), hud_msg_draw(void), hud_msg_expire(void), ui_click_flush(void);
 #include "dice.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
-#define FUN_00038110 ((void (*)(int, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 extern int mouse_poll_buttons(void), FUN_00029cc4(void), FUN_00032e40(int, int);
 extern unsigned char DAT_0005cf5a, DAT_0005d681, DAT_0005d682; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
 extern char *PTR_s_cast_spell_on_which_character_000566c0;
@@ -837,9 +837,9 @@ int FUN_0001a254(int eff, int spell, int a, int dur, int snd, int lvl, int flag,
     DAT_0005d681 = 0;
     s2 = DAT_0005d682;
     DAT_0005d682 = 0;
-    FUN_0002f494(1);
-    FUN_0002c21c(PTR_s_cast_spell_on_which_character_000566c0);
-    FUN_0002c258();
+    hud_draw_party_panels(1);
+    hud_msg_post(PTR_s_cast_spell_on_which_character_000566c0);
+    hud_msg_draw();
     done = 0;
     r = 1;
     while (!done) {
@@ -865,7 +865,7 @@ int FUN_0001a254(int eff, int spell, int a, int dur, int snd, int lvl, int flag,
                     } else if (spell == 0x64) {
                         if (!(M000718e0_iO[i].fl & 0x400)) break;
                     } else if (M000718e0_iO[i].fl >= 0x4000) break;
-                    if (snd >= 0) FUN_00038110(B000758d4_jG + snd, 0xff, 0, 1);
+                    if (snd >= 0) snd_sfx_queue(B000758d4_jG + snd, 0xff, 0, 1);
                     if (a >= 0) {
                         FUN_00019b4c(i, a, 0);
                         if (!flag) {
@@ -885,7 +885,7 @@ int FUN_0001a254(int eff, int spell, int a, int dur, int snd, int lvl, int flag,
             }
         }
     }
-    FUN_0002c2cc();
+    hud_msg_expire();
     DAT_0005d681 = s1;
     DAT_0005d682 = s2;
     (&DAT_0005cf5a)[0] = 1;
@@ -894,19 +894,19 @@ int FUN_0001a254(int eff, int spell, int a, int dur, int snd, int lvl, int flag,
     (&DAT_0005cf5a)[3] = 1;
     if (DAT_0005d681) DAT_0005d681 = 2;
     if (DAT_0005d682) DAT_0005d682 = 2;
-    FUN_0002f494(1);
-    FUN_00032d70();
+    hud_draw_party_panels(1);
+    ui_click_flush();
     return r;
 }
 
 #undef M000718e0_iO
-#undef FUN_00038110
+#undef snd_sfx_queue
 #undef MS
 #undef DAT_0005d684
 /* ---- from src/CODE2/f1a5bc.c */
-/* FUN_0001a5bc @ 0001a5bc: mark the four portraits and remember/clear the two side panels, then redraw */
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh; extern void FUN_0002f494(int);
-void FUN_0001a5bc(void)
+/* ui_hide_side_panels @ 0001a5bc: mark the four portraits and remember/clear the two side panels, then redraw */
+extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh; extern void hud_draw_party_panels(int);
+void ui_hide_side_panels(void)
 {
     DAT_0005cf5a = 1;
     DAT_0005cf5b = 1;
@@ -916,13 +916,13 @@ void FUN_0001a5bc(void)
     DAT_0005d681 = 0;
     B00062ba4_hh = DAT_0005d682;
     DAT_0005d682 = 0;
-    FUN_0002f494(1);
+    hud_draw_party_panels(1);
 }
 
 /* ---- from src/CODE2/f1a60c.c */
-/* FUN_0001a60c @ 0001a60c: restore the two side panels saved by FUN_0001a5bc and redraw */
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh; extern void FUN_0002f494(int);
-void FUN_0001a60c(void)
+/* ui_restore_side_panels @ 0001a60c: restore the two side panels saved by ui_hide_side_panels and redraw */
+extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh; extern void hud_draw_party_panels(int);
+void ui_restore_side_panels(void)
 {
     DAT_0005d681 = B00062ba0_hT;
     DAT_0005d682 = B00062ba4_hh;
@@ -932,19 +932,19 @@ void FUN_0001a60c(void)
     DAT_0005cf5b = 1;
     DAT_0005cf5c = 1;
     DAT_0005cf5d = 1;
-    FUN_0002f494(1);
+    hud_draw_party_panels(1);
 }
 
 /* ---- from src/CODE2/f1a668.c */
 extern void FUN_00019b4c(int who, int fx, int all); /* module prototype */
 /* FUN_0001a668 @ 0001a668: camp overnight: fade, run the night, restore the party flags and set the wake-up timers */
-extern void FUN_00038110(char *, int, int, int), FUN_0002f494(int); extern int FUN_00032e40(int, int), FUN_00029cc4(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int FUN_00032e40(int, int), FUN_00029cc4(void);
 #define B00071a6a_fy (*(int *)((char *)&B000718e0_iO + 394)) /* STANDIN: view, B000718e0_iO + 0x18a */
 extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
 void FUN_0001a668(int i)
 {
     int k, off, t;
-    FUN_00038110(((char *)B000758d4_jG) + 0x3e, 0xff, 0, 1);
+    snd_sfx_queue(((char *)B000758d4_jG) + 0x3e, 0xff, 0, 1);
     DAT_0005cf5a = 1;
     DAT_0005cf5b = 1;
     DAT_0005cf5c = 1;
@@ -953,7 +953,7 @@ void FUN_0001a668(int i)
     DAT_0005d681 = 0;
     B00062ba4_hh = DAT_0005d682;
     DAT_0005d682 = 0;
-    FUN_0002f494(1);
+    hud_draw_party_panels(1);
     FUN_00019b4c(i, 2, 1);
     DAT_0005d681 = B00062ba0_hT;
     DAT_0005d682 = B00062ba4_hh;
@@ -963,7 +963,7 @@ void FUN_0001a668(int i)
     DAT_0005cf5b = 1;
     DAT_0005cf5c = 1;
     DAT_0005cf5d = 1;
-    FUN_0002f494(1);
+    hud_draw_party_panels(1);
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
         if (!(*(unsigned short *)((char *)&(*(unsigned short *)&B000718f0_hO) + off) & 0x8000)) {
             (&DAT_0005cf5a)[k] = 1;
@@ -978,13 +978,13 @@ void FUN_0001a668(int i)
 extern void FUN_00019b4c(int who, int fx, int all); /* module prototype */
 /* FUN_0001a794 @ 0001a794: rest/camp: run the two-phase screen fade with the party status flags set */
 #include "chars.h"
-#define FUN_00038110 ((void (*)(void *, int, int, int))FUN_00038110)
-extern void FUN_0002f494(int);
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
+extern void hud_draw_party_panels(int);
 extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
 void FUN_0001a794(int i)
 {
     int k, off;
-    FUN_00038110(((char *)B000758d4_jG) + 0x30, 0xff, 0, 1);
+    snd_sfx_queue(((char *)B000758d4_jG) + 0x30, 0xff, 0, 1);
     DAT_0005cf5a = 1;
     DAT_0005cf5b = 1;
     DAT_0005cf5c = 1;
@@ -993,7 +993,7 @@ void FUN_0001a794(int i)
     DAT_0005d681 = 0;
     B00062ba4_hh = DAT_0005d682;
     DAT_0005d682 = 0;
-    FUN_0002f494(1);
+    hud_draw_party_panels(1);
     FUN_00019b4c(i, 2, 1);
     DAT_0005d681 = B00062ba0_hT;
     DAT_0005d682 = B00062ba4_hh;
@@ -1003,7 +1003,7 @@ void FUN_0001a794(int i)
     DAT_0005cf5b = 1;
     DAT_0005cf5c = 1;
     DAT_0005cf5d = 1;
-    FUN_0002f494(1);
+    hud_draw_party_panels(1);
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
         if (!(*(unsigned short *)((char *)&(*(unsigned short *)&B000718f0_hO) + off) & 0x8000)) {
             (&DAT_0005cf5a)[k] = 1;
@@ -1012,12 +1012,12 @@ void FUN_0001a794(int i)
     }
 }
 
-#undef FUN_00038110
+#undef snd_sfx_queue
 /* ---- from src/CODE2/f1a8a0.c */
 extern void FUN_00019b4c(int who, int fx, int all); /* module prototype */
 #define FUN_0002202c ((int (*)(int, int))FUN_0002202c)
 /* FUN_0001a8a0 @ 0001a8a0: party member i prays/meditates: fade, run the time, set the next prayer time and memorise spells; 0 when already done (n = q; n++ keeps n in the register of the quotient as in the original under the module's -oa; n = q + 1 put it in a new one) */
-extern void FUN_00038110(char *, int, int, int), FUN_0002f494(int); extern int FUN_00032e40(int, int), FUN_00029cc4(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int FUN_00032e40(int, int), FUN_00029cc4(void);
 #define B00071a13_eo (*(int *)((char *)&B000718e0_iO + 307)) /* STANDIN: view, B000718e0_iO + 0x133 */
 extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
 #define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
@@ -1028,7 +1028,7 @@ int FUN_0001a8a0(int i)
     if (CH(B00071a13_eo, i) & 0x10) {
         r = 0;
     } else {
-        FUN_00038110(((char *)B000758d4_jG) + 0x1a, 0xff, 0, 1);
+        snd_sfx_queue(((char *)B000758d4_jG) + 0x1a, 0xff, 0, 1);
         DAT_0005cf5a = 1;
         DAT_0005cf5b = 1;
         DAT_0005cf5c = 1;
@@ -1037,7 +1037,7 @@ int FUN_0001a8a0(int i)
         DAT_0005d681 = 0;
         B00062ba4_hh = DAT_0005d682;
         DAT_0005d682 = 0;
-        FUN_0002f494(1);
+        hud_draw_party_panels(1);
         FUN_00019b4c(i, 2, 0);
         DAT_0005d681 = B00062ba0_hT;
         DAT_0005d682 = B00062ba4_hh;
@@ -1047,7 +1047,7 @@ int FUN_0001a8a0(int i)
         DAT_0005cf5b = 1;
         DAT_0005cf5c = 1;
         DAT_0005cf5d = 1;
-        FUN_0002f494(1);
+        hud_draw_party_panels(1);
         CH(B00071a13_eo, i) |= 0x10;
         t = FUN_00032e40(3, i) * 0x438;
         CH(B000718e0_iO[0].t[12], i) = FUN_00029cc4() + t;
@@ -1070,7 +1070,7 @@ int FUN_0001a8a0(int i)
 /* ---- from src/CODE2/f1aa30.c */
 extern void FUN_00019b4c(int who, int fx, int all); /* module prototype */
 /* FUN_0001aa30 @ 0001aa30: party member i studies the spell book: fade, run the time, set the next study time and learn spells; 0 when already done */
-extern void FUN_00038110(char *, int, int, int), FUN_0002f494(int); extern int FUN_00032e40(int, int), FUN_00029cc4(void);
+extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int FUN_00032e40(int, int), FUN_00029cc4(void);
 extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
 #define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
 #define CH8(sym, i) (*((unsigned char *)&sym + (i) * 0x248))
@@ -1080,7 +1080,7 @@ int FUN_0001aa30(int i)
     if (CH(B00071a13_eo, i) & 0x20) {
         r = 0;
     } else {
-        FUN_00038110(((char *)B000758d4_jG) + 0x19, 0xff, 0, 1);
+        snd_sfx_queue(((char *)B000758d4_jG) + 0x19, 0xff, 0, 1);
         DAT_0005cf5a = 1;
         DAT_0005cf5b = 1;
         DAT_0005cf5c = 1;
@@ -1089,7 +1089,7 @@ int FUN_0001aa30(int i)
         DAT_0005d681 = 0;
         B00062ba4_hh = DAT_0005d682;
         DAT_0005d682 = 0;
-        FUN_0002f494(1);
+        hud_draw_party_panels(1);
         FUN_00019b4c(i, 2, 0);
         DAT_0005d681 = B00062ba0_hT;
         DAT_0005d682 = B00062ba4_hh;
@@ -1099,7 +1099,7 @@ int FUN_0001aa30(int i)
         DAT_0005cf5b = 1;
         DAT_0005cf5c = 1;
         DAT_0005cf5d = 1;
-        FUN_0002f494(1);
+        hud_draw_party_panels(1);
         CH(B00071a13_eo, i) |= 0x20;
         t = FUN_00032e40(3, i) * 0x438;
         CH(B000718e0_iO[0].t[13], i) = FUN_00029cc4() + t;
@@ -1121,7 +1121,7 @@ int FUN_0001aa30(int i)
 /* ---- from src/CODE2/f1abc4.c */
 /* FUN_0001abc4 @ 0001abc4 */
 #include "world.h"
-#define FUN_00038110 ((void (*)(void *, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
  extern unsigned char *FUN_0002e8c8(int, int);
 #include "records.h"
 extern struct COL B00065a18_cn[256];
@@ -1133,20 +1133,20 @@ void FUN_0001abc4(int i)
     unsigned char *p;
     x = pos % B00075618_b1.w;
     y = pos % B00075618_b1.h;
-    FUN_00038110(((char *)B000758d4_jG) + 0x49, 0xff, 0, 1);
+    snd_sfx_queue(((char *)B000758d4_jG) + 0x49, 0xff, 0, 1);
     p = FUN_0002e8c8(x, y);
     if (p && p[0] == 1) *(int *)(p + 1) |= 0x40;
 }
 
-#undef FUN_00038110
+#undef snd_sfx_queue
 /* ---- from src/CODE2/f1ac2c.c */
 /* FUN_0001ac2c @ 0001ac2c: use the object in front of entity i (door toggle / lever); compiled with its module's
    -oa, where the natural declaration order x, y gives the original registers (without -oa it needed y before x) */
 #include "world.h"
 #define FUN_0002e8c8 ((struct OBJ *(*)(int, int))FUN_0002e8c8)
-#define FUN_00038110 ((void (*)(void *, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
-extern void FUN_000102a8(int), FUN_0002c77c(int, int);  extern int FUN_00030c0c(int, int, struct OBJ *), FUN_00030cf4(int), FUN_0002c924(void);
+extern void FUN_000102a8(int), hud_party_say(int, int);  extern int FUN_00030c0c(int, int, struct OBJ *), FUN_00030cf4(int), FUN_0002c924(void);
 
 void FUN_0001ac2c(int i)
 {
@@ -1154,7 +1154,7 @@ void FUN_0001ac2c(int i)
     int x, y, saved; struct OBJ *p;
     x = pos % B00075618_b1.w;
     y = pos % B00075618_b1.h;
-    FUN_00038110(((char *)B000758d4_jG) + 0x32, 0xff, 0, 1);
+    snd_sfx_queue(((char *)B000758d4_jG) + 0x32, 0xff, 0, 1);
     p = FUN_0002e8c8(x, y);
     if (p) {
         if (p->kind == 1) {
@@ -1171,13 +1171,13 @@ void FUN_0001ac2c(int i)
                 *(int *)((char *)p + 1) &= ~4;
                 return;
             }
-            FUN_0002c77c(FUN_0002c924(), 0x320);
+            hud_party_say(FUN_0002c924(), 0x320);
         }
     }
 }
 
 #undef FUN_0002e8c8
-#undef FUN_00038110
+#undef snd_sfx_queue
 /* ---- from src/CODE2/f1ad24.c */
 extern void FUN_000186c4(int i, int k); /* module prototype */
 extern void FUN_0001871c(int who, unsigned e); /* module prototype */
@@ -1211,31 +1211,31 @@ void FUN_0001ad24(int who)
 
 #undef CH
 /* ---- from src/CODE2/f1ae30.c */
-#define FUN_00038110 ((void (*)(void *, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 /* FUN_0001ae30 @ 0001ae30: fly a missile along the view direction until it hits something (the step is an int d[2] array: d[0] = dy, d[1] = dx) */
-extern void FUN_0003df2c(int *, int *, int, int), FUN_0002f1c8(void), FUN_0002ea78(void); extern short FUN_0003d5d0(int, int, int);
+extern void FUN_0003df2c(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short FUN_0003d5d0(int, int, int);
 extern int B000755d0_ao, B000755d4_ak, DAT_0005c658;
 void FUN_0001ae30(void)
 {
     int x, y, d[2];
     x = B000755d0_ao;
     y = B000755d4_ak;
-    FUN_00038110((*(char **)&B000758d4_jG) + 0x48, 0xff, 0, 1);
+    snd_sfx_queue((*(char **)&B000758d4_jG) + 0x48, 0xff, 0, 1);
     while (1) {
         FUN_0003df2c(&d[1], &d[0], 0x5000, DAT_0005c658);
         B000755d0_ao += d[1];
         B000755d4_ak += d[0];
         if (FUN_0003d5d0(B000755d4_ak, B000755d0_ao, -2) == 0) break;
-        FUN_0002f1c8();
-        FUN_0002ea78();
+        view_render_frame();
+        gfx_present_page();
     }
     B000755d0_ao = x;
     B000755d4_ak = y;
-    FUN_0002f1c8();
-    FUN_0002ea78();
+    view_render_frame();
+    gfx_present_page();
 }
 
-#undef FUN_00038110
+#undef snd_sfx_queue
 /* ---- from src/CODE2/f1aed8.c (round 62 second blind rewrite) */
 #include "world.h"
 #define M00064d80_ay ((struct ENT *)B00064d80_ay)
@@ -1252,7 +1252,7 @@ void FUN_0001aed8(int who)
     n = FUN_0002c328(4, 20, 0, 0);
     x0 = B000755d2_ai - 1;
     y0 = B000755d6_ae - 1;
-    FUN_00038110((char *)(B000758d4_jG + 0x12), 0xff, 0, 1);
+    snd_sfx_queue((char *)(B000758d4_jG + 0x12), 0xff, 0, 1);
     for (j = 0; j < 2; j++) {
         if (y0 + j >= 0 && y0 + j < B00075618_b1.h) {
             y = y0 + j;
@@ -1367,17 +1367,17 @@ void FUN_0001b02c(int a0, int a1, int range, int dmg, int mask, int mark, int ki
             }
         }
     }} /* STANDIN: closes the break-form a-loop */
-    if (kind == 8 || kind == 0) FUN_00038110((char *)(B000758bc_al + 0x19), 0xff, 0, 1);
-    else FUN_00038110((char *)(B000758d4_jG + snd), 0xff, 0, 1);
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_00038168();
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_0002f1c8();
-    FUN_0002ea78();
+    if (kind == 8 || kind == 0) snd_sfx_queue((char *)(B000758bc_al + 0x19), 0xff, 0, 1);
+    else snd_sfx_queue((char *)(B000758d4_jG + snd), 0xff, 0, 1);
+    view_render_frame();
+    gfx_present_page();
+    snd_sfx_flush_queue();
+    view_render_frame();
+    gfx_present_page();
+    view_render_frame();
+    gfx_present_page();
+    view_render_frame();
+    gfx_present_page();
     done = 0;
     do {
         for (i = 0; i < DAT_0005c038; i++) {
@@ -1401,8 +1401,8 @@ extern void FUN_00018c88(int i); /* module prototype */
 #include "dice.h"
 #define B00072230_c4 ((char *)B00072230_c4)
 #define FUN_0001e284 ((void (*)(void *, int, int, int, int))FUN_0001e284)
-#define FUN_00038110 ((void (*)(void *, int, int, int))FUN_00038110)
-extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_00038168(void);
+#define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
+extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void);
 #define B00064d8c_bX (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
 #define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
 #define B00064d84_aE (*(int *)((char *)&B00064d80_ay + 4)) /* STANDIN: view, B00064d80_ay + 0x4 */
@@ -1420,26 +1420,26 @@ void FUN_0001b410(int i)
     r = FUN_0002c328(6, 8, 0, 0);
     mon = B00072230_c4 + *(unsigned short *)((char *)&B00064d8e_a6 + i * 0x16) * 0x45;
     if (!(*(int *)(mon + 0x32) & 0x21)) FUN_0001e284((char *)&(*(int *)&B00064d80_ay) + i * 0x16, (int)mon, i, r, 0);
-    FUN_00038110(((char *)B000758d4_jG) + 0x20, 0xff, 0, 1);
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_00038168();
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_00038110(((char *)B000758d4_jG) + 0x21, 0xff, 0, 1);
-    FUN_00038168();
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_00038168();
-    FUN_0002f1c8();
-    FUN_0002ea78();
-    FUN_00038168();
+    snd_sfx_queue(((char *)B000758d4_jG) + 0x20, 0xff, 0, 1);
+    view_render_frame();
+    gfx_present_page();
+    snd_sfx_flush_queue();
+    view_render_frame();
+    gfx_present_page();
+    snd_sfx_queue(((char *)B000758d4_jG) + 0x21, 0xff, 0, 1);
+    snd_sfx_flush_queue();
+    view_render_frame();
+    gfx_present_page();
+    snd_sfx_flush_queue();
+    view_render_frame();
+    gfx_present_page();
+    snd_sfx_flush_queue();
     FUN_00018c88(DAT_0005c038 - 1);
 }
 
 #undef B00072230_c4
 #undef FUN_0001e284
-#undef FUN_00038110
+#undef snd_sfx_queue
 #undef CORPSE
 /* ---- from src/CODE2/wip/f1b518.c */
 /* NEAR MISS (round 23, module 0x186c4 -oa, 17 worklist lines) a. first differences: roll/lv/k frame slots rotated, then the two party distances: the original computes both differences (eax = y - e[0], ebp = x - e[4]) before the first abs test; decision: the source keeps both differences in variables ahead of the two tests (ours computes each inside its test). b. read from the listing: dy, dx assigned, then if (abs(dy) >= K) continue; if (abs(dx) >= K) continue. c. both differences in variables first: 17 -> 12 lines (STRUCT -> REG; 3 real; size +3 from the register encodings, was -1 with the other shape). Left: dx in ebx (orig ebp, which later holds hd: dx as hd gives the same), and the roll/lv/k slot rotation (declaration order roll, lv, k: no change). Earlier: 58 instr (3 bytes): plain indexed loop gives the right frame; the three spilled scalars land in rotated slots (orig roll 0x1c, lv 0x18, k 0x14; declaration order has no effect with the cnt[5] array) and the monster record pointer is ebx instead of edx */
@@ -1554,12 +1554,12 @@ extern void FUN_0001b518(int i, int evil); /* module prototype */
 extern int B000755d0_ao, B000755d4_ak, DAT_0005c658, B000758d4_jG, DAT_0005f91c, DAT_0005fd08, B00062ba0_hT, B00062ba4_hh;
 extern unsigned char DAT_0005bf38, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern short DAT_0005f03c, DAT_00056dae; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
 extern void FUN_00029ccc(int), FUN_00029cf4(void), FUN_0001e578(int);
-extern void FUN_00041f38(int), FUN_0002f494(int), FUN_0001f238(int, int, int);
-extern void FUN_0002c77c(int, int);
+extern void shade_set_boost(int), hud_draw_party_panels(int), FUN_0001f238(int, int, int);
+extern void hud_party_say(int, int);
 #include "dice.h"
 #define B00072230_c4 ((char *)B00072230_c4)
 #define FUN_00018a80 ((void (*)(int, int, int, int, int))FUN_00018a80)
-#define FUN_00038110 ((void (*)(int, int, int, int))FUN_00038110)
+#define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 extern int FUN_00032e40(int, int), FUN_00029cc4(void);
 #undef M00064d80_ay
 #undef M000718e0_iO
@@ -1568,7 +1568,7 @@ extern int FUN_00032e40(int, int), FUN_00029cc4(void);
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define M00064d80_ay ((struct MF *)B00064d80_ay)
 #define MTF(t, o) (*(int *)(B00072230_c4 + M00064d80_ay[t].type * 0x45 + (o)))
-#define PF ((unsigned char *)DAT_0005d684 - 0x72a) /* STANDIN: the portrait flags DAT_0005cf5a[] addressed through the neighbouring array DAT_0005d684, so that this function takes no address of DAT_0005cf5a: the scalar store of the inlined FUN_0001a60c keeps its -oa memory node (pass-1 list as with the old alias) */
+#define PF ((unsigned char *)DAT_0005d684 - 0x72a) /* STANDIN: the portrait flags DAT_0005cf5a[] addressed through the neighbouring array DAT_0005d684, so that this function takes no address of DAT_0005cf5a: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory node (pass-1 list as with the old alias) */
 /* FUN_0001b950 @ 0001b950: cast spell sp for character who */
 int FUN_0001b950(unsigned sp, int who)
 {
@@ -1613,8 +1613,8 @@ int FUN_0001b950(unsigned sp, int who)
         d = t; /* STANDIN: the product copied to a local for the sum (sum in a fresh register, lea edx,[eax+edi]) */
         M000718e0_iO[who].t[1] = FUN_00029cc4() + d;
         PF[who] = 1; /* STANDIN: PF view */
-        FUN_00038110(B000758d4_jG + 0x34, 0xff, 0, 1);
-        FUN_00041f38(DAT_0005f91c);
+        snd_sfx_queue(B000758d4_jG + 0x34, 0xff, 0, 1);
+        shade_set_boost(DAT_0005f91c);
         break;
     case 0x55:
         M000718e0_iO[who].f132 |= 0x400;
@@ -1622,20 +1622,20 @@ int FUN_0001b950(unsigned sp, int who)
         t *= 0x2a30;
         M000718e0_iO[who].t[10] = t + FUN_00029cc4();
         PF[who] = 1; /* STANDIN: PF view */
-        FUN_00038110(B000758d4_jG + 0x35, 0xff, 0, 1);
-        FUN_00041f38(DAT_0005f91c);
+        snd_sfx_queue(B000758d4_jG + 0x35, 0xff, 0, 1);
+        shade_set_boost(DAT_0005f91c);
         break;
     case 3:
         M000718e0_iO[who].f132 |= 0x40000;
         M000718e0_iO[who].t[18] = FUN_00029cc4() + 0x438;
         DAT_0005f03c++;
         PF[who] = 1; /* STANDIN: PF view */
-        FUN_00038110(B000758d4_jG + 0x14, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x14, 0xff, 0, 1);
         break;
     case 0x70:
         M000718e0_iO[who].f132 |= 0x8000;
         PF[who] = 1; /* STANDIN: PF view */
-        FUN_00038110(B000758d4_jG + 0x22, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x22, 0xff, 0, 1);
         break;
     case 6:
         r = FUN_0001a254(4, 2, 0, FUN_00032e40(4, who) * 5, 0x42, who, 0, 0x438);
@@ -1668,7 +1668,7 @@ int FUN_0001b950(unsigned sp, int who)
         r = FUN_0001a254(0x800, 0xb, 3, FUN_00032e40(3, who) + 1, 2, who, 0, 0x438);
         break;
     case 0xc:
-        FUN_00038110(B000758d4_jG + 0x2d, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x2d, 0xff, 0, 1);
         PF[0] = 1; /* STANDIN: PF view */
         PF[1] = 1; /* STANDIN: PF view */
         PF[2] = 1; /* STANDIN: PF view */
@@ -1676,9 +1676,9 @@ int FUN_0001b950(unsigned sp, int who)
         B00062ba0_hT = DAT_0005d681;
         B00062ba4_hh = DAT_0005d682;
         DAT_0005d681 = DAT_0005d682 = 0;
-        FUN_0002f494(1);
+        hud_draw_party_panels(1);
         FUN_00019b4c(who, 5, 0);
-        FUN_0001a60c();
+        ui_restore_side_panels();
         for (k = 0; k < 0x15; k++) FUN_0001f238(who, k, 1);
         PF[who] = 1; /* STANDIN: PF view */
         r = 1;
@@ -1734,7 +1734,7 @@ int FUN_0001b950(unsigned sp, int who)
     case 0x18:
         t = FUN_000195c0();
         if (t != -1) {
-            FUN_00038110(B000758d4_jG + 0x43, 0xff, 0, 1);
+            snd_sfx_queue(B000758d4_jG + 0x43, 0xff, 0, 1);
             if (!(MTF(t, 0x32) & 1)) M00064d80_ay[t].fl |= 0x80;
         } else {
             if (t == -1) r = -1; else r = 0; /* STANDIN: a second test of t on the shared t == -1 path - the dead cmp eax,eax / jne the original keeps there */
@@ -1743,7 +1743,7 @@ int FUN_0001b950(unsigned sp, int who)
     case 0x1a:
         t = FUN_000195c0();
         if (t != -1) {
-            FUN_00038110(B000758d4_jG + 0x2a, 0xff, 0, 1);
+            snd_sfx_queue(B000758d4_jG + 0x2a, 0xff, 0, 1);
             if (!(MTF(t, 0x31) & 0x102)) {
                 M00064d80_ay[t].fl |= 8;
                 M00064d80_ay[t].timer = (FUN_00032e40(4, who) + FUN_0002c328(1, 4, 0, 0)) * 0x438;
@@ -1755,7 +1755,7 @@ int FUN_0001b950(unsigned sp, int who)
     case 0x19:
         t = FUN_000195c0();
         if (t != -1) {
-            FUN_00038110(B000758d4_jG + 0x27, 0xff, 0, 1);
+            snd_sfx_queue(B000758d4_jG + 0x27, 0xff, 0, 1);
             if (!(MTF(t, 0x31) & 0x108)) {
                 M00064d80_ay[t].fl |= 8;
                 M00064d80_ay[t].timer = FUN_00032e40(4, who) * 0x870;
@@ -1767,7 +1767,7 @@ int FUN_0001b950(unsigned sp, int who)
     case 0x5c:
         t = FUN_000195c0();
         if (t != -1) {
-            FUN_00038110(B000758d4_jG + 0x28, 0xff, 0, 1);
+            snd_sfx_queue(B000758d4_jG + 0x28, 0xff, 0, 1);
             if (!(MTF(t, 0x31) & 0x108)) {
                 M00064d80_ay[t].fl |= 8;
                 M00064d80_ay[t].timer = FUN_00032e40(3, who) * 0x870;
@@ -1779,7 +1779,7 @@ int FUN_0001b950(unsigned sp, int who)
     case 0x29:
         t = FUN_000195c0();
         if (t != -1) {
-            FUN_00038110(B000758d4_jG + 0x29, 0xff, 0, 1);
+            snd_sfx_queue(B000758d4_jG + 0x29, 0xff, 0, 1);
             if (!(MTF(t, 0x31) & 0x110)) {
                 M00064d80_ay[t].fl |= 8;
                 M00064d80_ay[t].timer = FUN_00032e40(4, who) * 0x438;
@@ -1820,11 +1820,11 @@ int FUN_0001b950(unsigned sp, int who)
         FUN_00018a80(6, d, who, B000755d4_ak, B000755d0_ao);
         break;
     case 0x66:
-        FUN_00038110(B000758d4_jG + 0x3b, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x3b, 0xff, 0, 1);
         r = FUN_0001a254(0x4000, 0xe, 2, 0, 0x42, who, 0, 0);
         break;
     case 0x7b:
-        FUN_00038110(B000758d4_jG + 0x3f, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x3f, 0xff, 0, 1);
         r = FUN_0001a254(0x7b, 0x7b, 1, 0, 0x42, who, 1, 0);
         break;
     case 0xe:
@@ -1834,13 +1834,13 @@ int FUN_0001b950(unsigned sp, int who)
         FUN_0001ac2c(FUN_00019418(0));
         break;
     case 0x14:
-        FUN_00038110(B000758d4_jG + 0x16, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x16, 0xff, 0, 1);
         FUN_0001ad24(-1);
         break;
     case 0x65:
         t = B000758d4_jG; /* STANDIN: sound number built in a local */
         t += 0x17; /* STANDIN: (with the line above) lifts the sum temp's savings; flips the case-0x18 type*0x45 / base tie */
-        FUN_00038110(t, 0xff, 0, 1);
+        snd_sfx_queue(t, 0xff, 0, 1);
         FUN_0001ad24(-1);
         break;
     case 0x57:
@@ -1848,7 +1848,7 @@ int FUN_0001b950(unsigned sp, int who)
         break;
     case 0x36:
         if (!(M000718e0_iO[who].f132 & 0x20000)) DAT_0005fd08++;
-        FUN_00038110(B000758d4_jG + 0x46, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x46, 0xff, 0, 1);
         M000718e0_iO[who].f132 |= 0x20000;
         t = FUN_00032e40(3, who) * 0x438;
         M000718e0_iO[who].t[17] = FUN_00029cc4() + t;
@@ -1861,12 +1861,12 @@ int FUN_0001b950(unsigned sp, int who)
         FUN_0001aed8(who);
         break;
     case 0x1e:
-        FUN_00038110(B000758d4_jG + 0x15, 0xff, 0, 1);
-        FUN_0002c77c(who, 0x31d);
+        snd_sfx_queue(B000758d4_jG + 0x15, 0xff, 0, 1);
+        hud_party_say(who, 0x31d);
         break;
     case 0x53:
         if (!(M000718e0_iO[who].f132 & 0x100000)) DAT_00056dae++;
-        FUN_00038110(B000758d4_jG + 0x13, 0xff, 0, 1);
+        snd_sfx_queue(B000758d4_jG + 0x13, 0xff, 0, 1);
         M000718e0_iO[who].f132 |= 0x100000;
         M000718e0_iO[who].t[20] = FUN_00029cc4() + 0x2a30;
         PF[0] = 1; /* STANDIN: PF view */
@@ -1898,7 +1898,7 @@ int FUN_0001b950(unsigned sp, int who)
 #undef M000718e0_iO
 #undef B00072230_c4
 #undef FUN_00018a80
-#undef FUN_00038110
+#undef snd_sfx_queue
 #undef MTF
 
 /* ---- module data _DATA 0005669c-000567dc (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
