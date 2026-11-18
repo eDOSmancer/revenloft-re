@@ -1,0 +1,302 @@
+# mlib2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b87fc980dc6f
+== spr
+size.0.0.0 crc=7bd5c66f first=0
+size.0.0.1 crc=7bd5c66f first=0
+size.0.0.2 crc=7bd5c66f first=0
+size.0.0.3 crc=7bd5c66f first=0
+size.0.1.0 crc=7bd5c66f first=0
+size.0.1.1 crc=7bd5c66f first=0
+size.0.1.2 crc=7bd5c66f first=0
+size.0.1.3 crc=7bd5c66f first=0
+size.0.2.0 crc=7bd5c66f first=0
+size.0.2.1 crc=7bd5c66f first=0
+size.0.2.2 crc=7bd5c66f first=0
+size.0.2.3 crc=7bd5c66f first=0
+size.0.3.0 crc=7bd5c66f first=0
+size.0.3.1 crc=7bd5c66f first=0
+size.0.3.2 crc=7bd5c66f first=0
+size.0.3.3 crc=7bd5c66f first=0
+size.1.0.0 crc=2cda8a9e first=1
+size.1.0.1 crc=7df2d9aa first=41
+size.1.0.2 crc=8e8a2cf6 first=81
+size.1.0.3 crc=dfa27fc2 first=121
+size.1.1.0 crc=2cda8a9e first=1
+size.1.1.1 crc=b30ac00f first=161
+size.1.1.2 crc=c80b19fd first=321
+size.1.1.3 crc=57db536c first=481
+size.1.2.0 crc=2cda8a9e first=1
+size.1.2.1 crc=7a06fa31 first=281
+size.1.2.2 crc=81626bc0 first=561
+size.1.2.3 crc=142120df first=841
+size.1.3.0 crc=2cda8a9e first=1
+size.1.3.1 crc=b4fee394 first=401
+size.1.3.2 crc=c7e35ecb first=801
+size.1.3.3 crc=d02fb40a first=1201
+size.2.0.0 crc=058826f9 first=7
+size.2.0.1 crc=53545656 first=287
+size.2.0.2 crc=a830c7a7 first=567
+size.2.0.3 crc=3d738cb8 first=847
+size.2.1.0 crc=058826f9 first=7
+size.2.1.1 crc=8588e204 first=1127
+size.2.1.2 crc=def8a942 first=2247
+size.2.1.3 crc=e6668ffd first=3367
+size.2.2.0 crc=058826f9 first=7
+size.2.2.1 crc=63d61444 first=1967
+size.2.2.2 crc=c9344383 first=3927
+size.2.2.3 crc=72b3f71a first=5887
+size.2.3.0 crc=058826f9 first=7
+size.2.3.1 crc=7340481c first=2807
+size.2.3.2 crc=e818fb33 first=5607
+size.2.3.3 crc=08112c3b first=8407
+size.3.0.0 crc=05d26706 first=320
+size.3.0.1 crc=6dc7105e first=13120
+size.3.0.2 crc=d5f889b6 first=25920
+size.3.0.3 crc=41f6db55 first=38720
+size.3.1.0 crc=05d26706 first=320
+size.3.1.1 crc=7ef6bc27 first=51520
+size.3.1.2 crc=f39bd144 first=102720
+size.3.1.3 crc=ce31900b first=153920
+size.3.2.0 crc=05d26706 first=320
+size.3.2.1 crc=075789ae first=89920
+size.3.2.2 crc=00d9ba56 first=179520
+size.3.2.3 crc=6d823907 first=269120
+size.3.3.0 crc=05d26706 first=320
+size.3.3.1 crc=23b13ff4 first=128320
+size.3.3.2 crc=4914d6e2 first=256320
+size.3.3.3 crc=23f416ad first=384320
+size.4.0.0 crc=e38a6876 first=65535
+size.4.0.1 crc=e7ec6f12 first=2686935
+size.4.0.2 crc=eb4666be first=5308335
+size.4.0.3 crc=4a9d1a91 first=7929735
+size.4.1.0 crc=e38a6876 first=65535
+size.4.1.1 crc=f21275e6 first=10551135
+size.4.1.2 crc=c0ba5356 first=21036735
+size.4.1.3 crc=2a44a929 first=31522335
+size.4.2.0 crc=e38a6876 first=65535
+size.4.2.1 crc=0ecbf28a first=18415335
+size.4.2.2 crc=e2785bcf first=36765135
+size.4.2.3 crc=d5f5e145 first=55114935
+size.4.3.0 crc=e38a6876 first=65535
+size.4.3.1 crc=2e8363e2 first=26279535
+size.4.3.2 crc=a2e9791f first=52493535
+size.4.3.3 crc=653a2888 first=78707535
+spread.w8.k0.r0 changed=8 crc=0d00dd11
+spread.w8.k0.r1 changed=8 crc=8245d6a4
+spread.w8.k0.r2 changed=8 crc=03c063cb
+spread.w8.k1.r0 changed=9 crc=9b9cf87a
+spread.w8.k1.r1 changed=9 crc=e19feec9
+spread.w8.k1.r2 changed=9 crc=95a09a23
+spread.w16.k0.r0 changed=16 crc=2cb72b49
+spread.w16.k0.r1 changed=16 crc=a4013bb8
+spread.w16.k0.r2 changed=16 crc=a42e1639
+spread.w16.k1.r0 changed=17 crc=2fcc8150
+spread.w16.k1.r1 changed=17 crc=c9c66680
+spread.w16.k1.r2 changed=17 crc=5d59cfd6
+spread.w24.k0.r0 changed=24 crc=e62d0809
+spread.w24.k0.r1 changed=24 crc=59a2ad61
+spread.w24.k0.r2 changed=23 crc=548f5bc9
+spread.w24.k1.r0 changed=25 crc=a492dff9
+spread.w24.k1.r1 changed=25 crc=c5867ba7
+spread.w24.k1.r2 changed=25 crc=726c1429
+spread.w32.k0.r0 changed=32 crc=d5269188
+spread.w32.k0.r1 changed=32 crc=db7beb72
+spread.w32.k0.r2 changed=32 crc=cf52e3dd
+spread.w32.k1.r0 changed=33 crc=9db5d09b
+spread.w32.k1.r1 changed=33 crc=835bac11
+spread.w32.k1.r2 changed=33 crc=9bcbd2c1
+spread.w48.k0.r0 changed=48 crc=4da847bc
+spread.w48.k0.r1 changed=48 crc=7e5458fd
+spread.w48.k0.r2 changed=48 crc=4301e081
+spread.w48.k1.r0 changed=49 crc=78465400
+spread.w48.k1.r1 changed=49 crc=24caf052
+spread.w48.k1.r2 changed=49 crc=d349187c
+flip1.w2.hb1.k0.b0 stride=16 changed=16 beyond=0 crc=2e093e09
+flip2.w2.hb1.k0.b0 stride=16 changed=16 beyond=0 crc=74891dcf
+flip1.w2.hb1.k0.b1 stride=16 changed=16 beyond=0 crc=59be4e0d
+flip2.w2.hb1.k0.b1 stride=16 changed=16 beyond=0 crc=1bca4beb
+flip1.w2.hb1.k0.b2 stride=16 changed=16 beyond=0 crc=2b43f9d0
+flip2.w2.hb1.k0.b2 stride=16 changed=16 beyond=0 crc=8c73167b
+flip1.w2.hb1.k1.b0 stride=17 changed=16 beyond=0 crc=589e4c83
+flip2.w2.hb1.k1.b0 stride=17 changed=16 beyond=0 crc=3e006860
+flip1.w2.hb1.k1.b1 stride=17 changed=16 beyond=0 crc=9e20a1ad
+flip2.w2.hb1.k1.b1 stride=17 changed=16 beyond=0 crc=45e82fa2
+flip1.w2.hb1.k1.b2 stride=17 changed=16 beyond=0 crc=bb0a1958
+flip2.w2.hb1.k1.b2 stride=17 changed=16 beyond=0 crc=27049d7d
+flip1.w4.hb1.k0.b0 stride=32 changed=32 beyond=0 crc=08d48e46
+flip2.w4.hb1.k0.b0 stride=32 changed=32 beyond=0 crc=1894a784
+flip1.w4.hb1.k0.b1 stride=32 changed=32 beyond=0 crc=f5efddac
+flip2.w4.hb1.k0.b1 stride=32 changed=32 beyond=0 crc=cffb5880
+flip1.w4.hb1.k0.b2 stride=32 changed=32 beyond=0 crc=983678d2
+flip2.w4.hb1.k0.b2 stride=32 changed=32 beyond=0 crc=f0c51c21
+flip1.w4.hb1.k1.b0 stride=33 changed=32 beyond=0 crc=cf382b74
+flip2.w4.hb1.k1.b0 stride=33 changed=30 beyond=0 crc=a36e6c1c
+flip1.w4.hb1.k1.b1 stride=33 changed=32 beyond=0 crc=6d852126
+flip2.w4.hb1.k1.b1 stride=33 changed=32 beyond=0 crc=3ae4a988
+flip1.w4.hb1.k1.b2 stride=33 changed=32 beyond=0 crc=87a758ec
+flip2.w4.hb1.k1.b2 stride=33 changed=32 beyond=0 crc=18f36822
+flip1.w6.hb1.k0.b0 stride=48 changed=48 beyond=0 crc=cb4ca3cf
+flip2.w6.hb1.k0.b0 stride=48 changed=48 beyond=0 crc=1a484d2c
+flip1.w6.hb1.k0.b1 stride=48 changed=46 beyond=0 crc=8dcc0811
+flip2.w6.hb1.k0.b1 stride=48 changed=48 beyond=0 crc=b198db36
+flip1.w6.hb1.k0.b2 stride=48 changed=46 beyond=0 crc=8e53c540
+flip2.w6.hb1.k0.b2 stride=48 changed=46 beyond=0 crc=e6e7e3d0
+flip1.w6.hb1.k1.b0 stride=49 changed=48 beyond=0 crc=964fb63f
+flip2.w6.hb1.k1.b0 stride=49 changed=48 beyond=0 crc=816ca54c
+flip1.w6.hb1.k1.b1 stride=49 changed=48 beyond=0 crc=93a9a7a2
+flip2.w6.hb1.k1.b1 stride=49 changed=48 beyond=0 crc=5c38096a
+flip1.w6.hb1.k1.b2 stride=49 changed=48 beyond=0 crc=d9943692
+flip2.w6.hb1.k1.b2 stride=49 changed=48 beyond=0 crc=e721f608
+flip1.w8.hb1.k0.b0 stride=64 changed=64 beyond=0 crc=bc256be4
+flip2.w8.hb1.k0.b0 stride=64 changed=64 beyond=0 crc=163c9003
+flip1.w8.hb1.k0.b1 stride=64 changed=64 beyond=0 crc=ff7b6db9
+flip2.w8.hb1.k0.b1 stride=64 changed=62 beyond=0 crc=53e5979e
+flip1.w8.hb1.k0.b2 stride=64 changed=64 beyond=0 crc=28d280af
+flip2.w8.hb1.k0.b2 stride=64 changed=64 beyond=0 crc=82e2f260
+flip1.w8.hb1.k1.b0 stride=65 changed=62 beyond=0 crc=d6123f52
+flip2.w8.hb1.k1.b0 stride=65 changed=62 beyond=0 crc=249fdb0e
+flip1.w8.hb1.k1.b1 stride=65 changed=64 beyond=0 crc=f0e61d4a
+flip2.w8.hb1.k1.b1 stride=65 changed=64 beyond=0 crc=f2b6f601
+flip1.w8.hb1.k1.b2 stride=65 changed=64 beyond=0 crc=3bbc8bb1
+flip2.w8.hb1.k1.b2 stride=65 changed=64 beyond=0 crc=c27091d4
+flip1.w12.hb1.k0.b0 stride=96 changed=94 beyond=0 crc=4d381cd1
+flip2.w12.hb1.k0.b0 stride=96 changed=96 beyond=0 crc=285b76ce
+flip1.w12.hb1.k0.b1 stride=96 changed=96 beyond=0 crc=8c530069
+flip2.w12.hb1.k0.b1 stride=96 changed=96 beyond=0 crc=cfd89318
+flip1.w12.hb1.k0.b2 stride=96 changed=96 beyond=0 crc=86ebce6d
+flip2.w12.hb1.k0.b2 stride=96 changed=96 beyond=0 crc=f85588a9
+flip1.w12.hb1.k1.b0 stride=97 changed=96 beyond=0 crc=cbf19850
+flip2.w12.hb1.k1.b0 stride=97 changed=96 beyond=0 crc=8583d8ac
+flip1.w12.hb1.k1.b1 stride=97 changed=96 beyond=0 crc=80e09624
+flip2.w12.hb1.k1.b1 stride=97 changed=96 beyond=0 crc=13509f43
+flip1.w12.hb1.k1.b2 stride=97 changed=96 beyond=0 crc=1841df0f
+flip2.w12.hb1.k1.b2 stride=97 changed=96 beyond=0 crc=511ce893
+flip1.w2.hb2.k0.b0 stride=32 changed=32 beyond=0 crc=b9349253
+flip2.w2.hb2.k0.b0 stride=32 changed=32 beyond=0 crc=33bdfdf9
+flip1.w2.hb2.k0.b1 stride=32 changed=32 beyond=0 crc=6ebcdbf3
+flip2.w2.hb2.k0.b1 stride=32 changed=32 beyond=0 crc=5ce287bc
+flip1.w2.hb2.k0.b2 stride=32 changed=32 beyond=0 crc=25140615
+flip2.w2.hb2.k0.b2 stride=32 changed=32 beyond=0 crc=4325edc8
+flip1.w2.hb2.k1.b0 stride=33 changed=32 beyond=0 crc=2597ece6
+flip2.w2.hb2.k1.b0 stride=33 changed=32 beyond=0 crc=c8544292
+flip1.w2.hb2.k1.b1 stride=33 changed=32 beyond=0 crc=1c9f6ecc
+flip2.w2.hb2.k1.b1 stride=33 changed=32 beyond=0 crc=1a8a1408
+flip1.w2.hb2.k1.b2 stride=33 changed=32 beyond=0 crc=2916f460
+flip2.w2.hb2.k1.b2 stride=33 changed=32 beyond=0 crc=683776d3
+flip1.w4.hb2.k0.b0 stride=64 changed=64 beyond=0 crc=52b6beab
+flip2.w4.hb2.k0.b0 stride=64 changed=64 beyond=0 crc=aaa61eab
+flip1.w4.hb2.k0.b1 stride=64 changed=64 beyond=0 crc=95ae45bd
+flip2.w4.hb2.k0.b1 stride=64 changed=64 beyond=0 crc=e74b0ce2
+flip1.w4.hb2.k0.b2 stride=64 changed=64 beyond=0 crc=f500407b
+flip2.w4.hb2.k0.b2 stride=64 changed=64 beyond=0 crc=84224134
+flip1.w4.hb2.k1.b0 stride=65 changed=64 beyond=0 crc=9a029f8a
+flip2.w4.hb2.k1.b0 stride=65 changed=64 beyond=0 crc=da02fad8
+flip1.w4.hb2.k1.b1 stride=65 changed=64 beyond=0 crc=5b825f6c
+flip2.w4.hb2.k1.b1 stride=65 changed=64 beyond=0 crc=b1fa3897
+flip1.w4.hb2.k1.b2 stride=65 changed=62 beyond=0 crc=fe403e07
+flip2.w4.hb2.k1.b2 stride=65 changed=64 beyond=0 crc=6b110edb
+flip1.w6.hb2.k0.b0 stride=96 changed=96 beyond=0 crc=0f813d61
+flip2.w6.hb2.k0.b0 stride=96 changed=96 beyond=0 crc=e3fb886c
+flip1.w6.hb2.k0.b1 stride=96 changed=96 beyond=0 crc=35d3f961
+flip2.w6.hb2.k0.b1 stride=96 changed=96 beyond=0 crc=bd983d5f
+flip1.w6.hb2.k0.b2 stride=96 changed=94 beyond=0 crc=edb65020
+flip2.w6.hb2.k0.b2 stride=96 changed=96 beyond=0 crc=0d7975c3
+flip1.w6.hb2.k1.b0 stride=97 changed=96 beyond=0 crc=e16af2a2
+flip2.w6.hb2.k1.b0 stride=97 changed=96 beyond=0 crc=a9b75fed
+flip1.w6.hb2.k1.b1 stride=97 changed=96 beyond=0 crc=828e55b3
+flip2.w6.hb2.k1.b1 stride=97 changed=96 beyond=0 crc=a7e3c939
+flip1.w6.hb2.k1.b2 stride=97 changed=96 beyond=0 crc=dfa6ee8d
+flip2.w6.hb2.k1.b2 stride=97 changed=96 beyond=0 crc=694ce8f0
+flip1.w8.hb2.k0.b0 stride=128 changed=128 beyond=0 crc=b40512c4
+flip2.w8.hb2.k0.b0 stride=128 changed=128 beyond=0 crc=8a0340ee
+flip1.w8.hb2.k0.b1 stride=128 changed=126 beyond=0 crc=7382daee
+flip2.w8.hb2.k0.b1 stride=128 changed=128 beyond=0 crc=afb36d88
+flip1.w8.hb2.k0.b2 stride=128 changed=128 beyond=0 crc=1ed99d4c
+flip2.w8.hb2.k0.b2 stride=128 changed=128 beyond=0 crc=752e2f8e
+flip1.w8.hb2.k1.b0 stride=129 changed=128 beyond=0 crc=fa2612ac
+flip2.w8.hb2.k1.b0 stride=129 changed=126 beyond=0 crc=9d858df1
+flip1.w8.hb2.k1.b1 stride=129 changed=126 beyond=0 crc=4564a8a3
+flip2.w8.hb2.k1.b1 stride=129 changed=128 beyond=0 crc=a65fa7ee
+flip1.w8.hb2.k1.b2 stride=129 changed=126 beyond=0 crc=4ee5f9e4
+flip2.w8.hb2.k1.b2 stride=129 changed=128 beyond=0 crc=182febf6
+flip1.w12.hb2.k0.b0 stride=192 changed=192 beyond=0 crc=bf40f801
+flip2.w12.hb2.k0.b0 stride=192 changed=192 beyond=0 crc=3695c973
+flip1.w12.hb2.k0.b1 stride=192 changed=192 beyond=0 crc=0df9acb4
+flip2.w12.hb2.k0.b1 stride=192 changed=192 beyond=0 crc=b9fc1474
+flip1.w12.hb2.k0.b2 stride=192 changed=192 beyond=0 crc=c82a3003
+flip2.w12.hb2.k0.b2 stride=192 changed=188 beyond=0 crc=e6a961b2
+flip1.w12.hb2.k1.b0 stride=193 changed=190 beyond=0 crc=2a00ebcf
+flip2.w12.hb2.k1.b0 stride=193 changed=192 beyond=0 crc=c8550361
+flip1.w12.hb2.k1.b1 stride=193 changed=192 beyond=0 crc=65a9ba1b
+flip2.w12.hb2.k1.b1 stride=193 changed=192 beyond=0 crc=3f3cfed7
+flip1.w12.hb2.k1.b2 stride=193 changed=192 beyond=0 crc=d9921847
+flip2.w12.hb2.k1.b2 stride=193 changed=192 beyond=0 crc=03784610
+flip1.w2.hb3.k0.b0 stride=48 changed=48 beyond=0 crc=5bfcdf9f
+flip2.w2.hb3.k0.b0 stride=48 changed=48 beyond=0 crc=c1766da2
+flip1.w2.hb3.k0.b1 stride=48 changed=48 beyond=0 crc=5e17f984
+flip2.w2.hb3.k0.b1 stride=48 changed=48 beyond=0 crc=c4308242
+flip1.w2.hb3.k0.b2 stride=48 changed=48 beyond=0 crc=20caa188
+flip2.w2.hb3.k0.b2 stride=48 changed=48 beyond=0 crc=0530f231
+flip1.w2.hb3.k1.b0 stride=49 changed=48 beyond=0 crc=51d48d53
+flip2.w2.hb3.k1.b0 stride=49 changed=48 beyond=0 crc=feabef7c
+flip1.w2.hb3.k1.b1 stride=49 changed=48 beyond=0 crc=7f81e0ff
+flip2.w2.hb3.k1.b1 stride=49 changed=48 beyond=0 crc=e7a152d8
+flip1.w2.hb3.k1.b2 stride=49 changed=48 beyond=0 crc=190c3889
+flip2.w2.hb3.k1.b2 stride=49 changed=48 beyond=0 crc=b439f91d
+flip1.w4.hb3.k0.b0 stride=96 changed=96 beyond=0 crc=edb574fa
+flip2.w4.hb3.k0.b0 stride=96 changed=96 beyond=0 crc=842110ef
+flip1.w4.hb3.k0.b1 stride=96 changed=96 beyond=0 crc=15e17353
+flip2.w4.hb3.k0.b1 stride=96 changed=94 beyond=0 crc=5e429c3a
+flip1.w4.hb3.k0.b2 stride=96 changed=96 beyond=0 crc=cac965ac
+flip2.w4.hb3.k0.b2 stride=96 changed=94 beyond=0 crc=3b89fbde
+flip1.w4.hb3.k1.b0 stride=97 changed=96 beyond=0 crc=0f56f304
+flip2.w4.hb3.k1.b0 stride=97 changed=96 beyond=0 crc=9b483536
+flip1.w4.hb3.k1.b1 stride=97 changed=96 beyond=0 crc=e34efaa3
+flip2.w4.hb3.k1.b1 stride=97 changed=96 beyond=0 crc=557c5681
+flip1.w4.hb3.k1.b2 stride=97 changed=96 beyond=0 crc=10a06281
+flip2.w4.hb3.k1.b2 stride=97 changed=96 beyond=0 crc=2b16c17f
+flip1.w6.hb3.k0.b0 stride=144 changed=144 beyond=0 crc=eb7fbc85
+flip2.w6.hb3.k0.b0 stride=144 changed=144 beyond=0 crc=35dd4d5e
+flip1.w6.hb3.k0.b1 stride=144 changed=144 beyond=0 crc=8e23e054
+flip2.w6.hb3.k0.b1 stride=144 changed=142 beyond=0 crc=d11c6995
+flip1.w6.hb3.k0.b2 stride=144 changed=144 beyond=0 crc=4d672189
+flip2.w6.hb3.k0.b2 stride=144 changed=144 beyond=0 crc=5f5cec3a
+flip1.w6.hb3.k1.b0 stride=145 changed=144 beyond=0 crc=aa386967
+flip2.w6.hb3.k1.b0 stride=145 changed=142 beyond=0 crc=ab44a441
+flip1.w6.hb3.k1.b1 stride=145 changed=142 beyond=0 crc=757d8d3e
+flip2.w6.hb3.k1.b1 stride=145 changed=144 beyond=0 crc=26875ef0
+flip1.w6.hb3.k1.b2 stride=145 changed=144 beyond=0 crc=a3a5ba4f
+flip2.w6.hb3.k1.b2 stride=145 changed=142 beyond=0 crc=10878771
+flip1.w8.hb3.k0.b0 stride=192 changed=190 beyond=0 crc=a431e17f
+flip2.w8.hb3.k0.b0 stride=192 changed=192 beyond=0 crc=4f7bec01
+flip1.w8.hb3.k0.b1 stride=192 changed=192 beyond=0 crc=af230e9c
+flip2.w8.hb3.k0.b1 stride=192 changed=192 beyond=0 crc=eb23e524
+flip1.w8.hb3.k0.b2 stride=192 changed=192 beyond=0 crc=556967b6
+flip2.w8.hb3.k0.b2 stride=192 changed=192 beyond=0 crc=bb49e370
+flip1.w8.hb3.k1.b0 stride=193 changed=192 beyond=0 crc=75a08b13
+flip2.w8.hb3.k1.b0 stride=193 changed=192 beyond=0 crc=daebcdaf
+flip1.w8.hb3.k1.b1 stride=193 changed=192 beyond=0 crc=54bae846
+flip2.w8.hb3.k1.b1 stride=193 changed=188 beyond=0 crc=e2b45c35
+flip1.w8.hb3.k1.b2 stride=193 changed=190 beyond=0 crc=66cdad56
+flip2.w8.hb3.k1.b2 stride=193 changed=190 beyond=0 crc=07aefb8b
+flip1.w12.hb3.k0.b0 stride=288 changed=286 beyond=0 crc=a251cd2d
+flip2.w12.hb3.k0.b0 stride=288 changed=286 beyond=0 crc=5e294030
+flip1.w12.hb3.k0.b1 stride=288 changed=288 beyond=0 crc=aa26fc95
+flip2.w12.hb3.k0.b1 stride=288 changed=286 beyond=0 crc=8db10211
+flip1.w12.hb3.k0.b2 stride=288 changed=288 beyond=0 crc=a74a5855
+flip2.w12.hb3.k0.b2 stride=288 changed=288 beyond=0 crc=c4316712
+flip1.w12.hb3.k1.b0 stride=289 changed=286 beyond=0 crc=c4453d3b
+flip2.w12.hb3.k1.b0 stride=289 changed=286 beyond=0 crc=0784c6de
+flip1.w12.hb3.k1.b1 stride=289 changed=288 beyond=0 crc=a1148ef6
+flip2.w12.hb3.k1.b1 stride=289 changed=284 beyond=0 crc=3bc1b83e
+flip1.w12.hb3.k1.b2 stride=289 changed=288 beyond=0 crc=aa2e6529
+flip2.w12.hb3.k1.b2 stride=289 changed=288 beyond=0 crc=a537d932
+bytes written beyond the 3 blocks            0
+== mmouse
+nomouse: ret=&buttons data=11,22,33
+nomouse release: idle=0
+nomouse click-or-key: idle=0 key-wait=1 b1c=0 b2c=0 ad8=0
+mouse: ret=&buttons buttons=0
+mouse release: idle=1
+mouse + key: b1c=1 b2c=1
+stubs hit total=0
+PASSED
