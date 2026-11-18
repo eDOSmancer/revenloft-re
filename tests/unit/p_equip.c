@@ -1,4 +1,5 @@
-/* Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): starting equipment of m15d90 with the character records of m10010
+/* PART of the test chgen1 (tests/unit/t_chgen1.c calls part_equip; the manifest links the parts as test-side files).
+   Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): starting equipment of m15d90 with the character records of m10010
    (both unmodified objects of the build, generated stubs for the rest).
      FUN_00015d90(p)  class combination index (0..14) of character p from its three classes
      FUN_00015f4c()   fills the item slots inv[0..17] of characters 0 and 1 from the module's table DAT_00030988[index][race];
@@ -11,7 +12,6 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
-/* covers: FUN_00015d90 FUN_00015f4c */
 extern int FUN_00015d90(int p);
 extern void FUN_00015f4c(void);
 extern struct PC B000367f8_eu[4];
@@ -25,7 +25,7 @@ static const signed char SET[][3] = {
 #define NSET (sizeof SET / sizeof SET[0])
 static unsigned char block[0x41 * 0x150 + 0x41];
 
-int main(void)
+int part_equip(void)
 {
     int a, b, race0, race1, k, m, changed = 0; unsigned char *lo, *hi; t_span ex[1]; unsigned long before, after, crc, lines = 0;
     t_check("region m10010.bss known", t_region("m10010.bss", &lo, &hi), 1);
@@ -77,5 +77,5 @@ int main(void)
         printf(" inv1="); for (m = 0; m < 12; m++) printf("%d,", B000367f8_eu[1].inv[m]); t_line("");
     }
     t_check("cases that changed data outside the records 0 and 1", changed, 0);
-    return t_done();
+    return 0;
 }

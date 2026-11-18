@@ -11,7 +11,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: FUN_00014a0c FUN_00014b18 */
 extern void FUN_00014a0c(void);
 extern void FUN_00014b18(void);
 extern unsigned char B000364f8_eu[768];
@@ -35,7 +34,7 @@ static void mkpal(int kind, int seed)
     }
 }
 
-int main(void)
+int part_palmap(void)
 {
     int kind, seed, changed = 0; unsigned char *lo, *hi; t_span ex[1]; unsigned long before, after;
     t_check("region m10010.bss known", t_region("m10010.bss", &lo, &hi), 1);
@@ -58,5 +57,5 @@ int main(void)
                fake_calls, fake_arg == (void *)B00035af8_eu, fake_crc);
     }
     t_check("cases that changed data outside the output tables", changed, 0);
-    return t_done();
+    return 0;
 }

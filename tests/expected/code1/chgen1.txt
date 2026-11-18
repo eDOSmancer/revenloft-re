@@ -1,4 +1,98 @@
-# chgn1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 15e1fedced6b
+# chgen1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver bd96c59fb17f
+== kd
+region m15880.bss known                      1
+search.notree r=-1 work=0,0,0
+grey.random.1 idx=24
+grey.random.2 idx=214
+grey.random.3 idx=29
+grey.greyramp.1 idx=124
+grey.greyramp.2 idx=124
+grey.greyramp.3 idx=124
+grey.const31.1 idx=0
+grey.const31.2 idx=0
+grey.const31.3 idx=0
+grey.rgbmix.1 idx=128
+grey.rgbmix.2 idx=128
+grey.rgbmix.3 idx=128
+grey.ties.1 idx=0
+grey.ties.2 idx=0
+grey.ties.3 idx=0
+grey.bits8.1 idx=85
+grey.bits8.2 idx=37
+grey.bits8.3 idx=170
+grey.zero.1 idx=0
+grey.zero.2 idx=0
+grey.zero.3 idx=0
+grey.twohits idx=17
+grey.allwhite idx=0
+insert.s1 n=41 crc=258e6237 node1=12,46,13 idx=3 l=5 r=2
+insert.s2 n=81 crc=e84efec9 node1=61,55,60 idx=3 l=2 r=9
+insert.s3 n=121 crc=500989bb node1=46,1,43 idx=3 l=5 r=2
+insert.s4 n=161 crc=36b82eff node1=1,0,0 idx=3 l=2 r=3
+insert.s5 n=201 crc=23d637bb node1=2,0,1 idx=3 l=3 r=2
+insert.s6 n=241 crc=140b2f21 node1=0,1,2 idx=3 l=257 r=2
+build.random.1 tree=0f25181f root=-1,257,1,-1 built=1
+search.random.1 queries=400 crc=bd45d5f3 visits=29805 stack=0 palette-entries: exact=100 none=0
+build.random.2 tree=44b4ca4d root=-1,257,1,-1 built=1
+search.random.2 queries=400 crc=e55cf9b7 visits=29225 stack=0 palette-entries: exact=100 none=0
+build.greyramp.1 tree=31b45282 root=-1,257,1,-1 built=1
+search.greyramp.1 queries=400 crc=8c744782 visits=25712 stack=0 palette-entries: exact=100 none=0
+build.greyramp.2 tree=31b45282 root=-1,257,1,-1 built=1
+search.greyramp.2 queries=400 crc=e7158893 visits=25364 stack=0 palette-entries: exact=100 none=0
+build.const31.1 tree=9aea267c root=-1,257,1,-1 built=1
+search.const31.1 queries=400 crc=85fb9616 visits=34172 stack=0 palette-entries: exact=100 none=0
+build.const31.2 tree=9aea267c root=-1,257,1,-1 built=1
+search.const31.2 queries=400 crc=f874a3d1 visits=30866 stack=0 palette-entries: exact=100 none=0
+build.rgbmix.1 tree=755c2db7 root=-1,257,1,-1 built=1
+search.rgbmix.1 queries=400 crc=7a0e9273 visits=29720 stack=0 palette-entries: exact=100 none=0
+build.rgbmix.2 tree=755c2db7 root=-1,257,1,-1 built=1
+search.rgbmix.2 queries=400 crc=cae157a0 visits=29372 stack=0 palette-entries: exact=100 none=0
+build.ties.1 tree=a2b10416 root=-1,257,1,-1 built=1
+search.ties.1 queries=400 crc=d49d9b74 visits=35422 stack=0 palette-entries: exact=100 none=0
+build.ties.2 tree=ec84c8c0 root=-1,257,1,-1 built=1
+search.ties.2 queries=400 crc=2d214ffb visits=34718 stack=0 palette-entries: exact=100 none=0
+build.bits8.1 tree=345a999a root=-1,257,1,-1 built=1
+search.bits8.1 queries=400 crc=2acbf052 visits=7534 stack=0 palette-entries: exact=86 none=0
+build.bits8.2 tree=133889b9 root=-1,257,1,-1 built=1
+search.bits8.2 queries=400 crc=30d0867c visits=8584 stack=0 palette-entries: exact=89 none=0
+build.zero.1 tree=55b50431 root=-1,257,1,-1 built=1
+search.zero.1 queries=400 crc=279aae25 visits=76900 stack=0 palette-entries: exact=100 none=0
+build.zero.2 tree=55b50431 root=-1,257,1,-1 built=1
+search.zero.2 queries=400 crc=e1dc305a visits=76900 stack=0 palette-entries: exact=100 none=0
+build/search: changes outside the tree       0
+one.0.0 -> -1 visited=7
+one.0.1 -> -1 visited=7
+one.0.2 -> -1 visited=7
+one.0.3 -> 241 visited=256
+one.1.0 -> -1 visited=6
+one.1.1 -> 4 visited=8
+one.1.2 -> 4 visited=11
+one.1.3 -> -1 visited=7
+one.2.0 -> -1 visited=9
+one.2.1 -> -1 visited=9
+one.2.2 -> 171 visited=76
+one.2.3 -> -1 visited=7
+one.3.0 -> -1 visited=6
+one.3.1 -> 172 visited=6
+one.3.2 -> 172 visited=18
+one.3.3 -> 166 visited=39
+one.4.0 -> -1 visited=6
+one.4.1 -> -1 visited=6
+one.4.2 -> 128 visited=7
+one.4.3 -> 145 visited=63
+one.5.0 -> -1 visited=9
+one.5.1 -> 99 visited=9
+one.5.2 -> 64 visited=19
+one.5.3 -> 170 visited=62
+one.6.0 -> -1 visited=6
+one.6.1 -> -1 visited=6
+one.6.2 -> -1 visited=6
+one.6.3 -> -1 visited=7
+one.7.0 -> -1 visited=10
+one.7.1 -> -1 visited=10
+one.7.2 -> 247 visited=30
+one.7.3 -> -1 visited=7
+== chgn
 region m10010.bss known                      1
 hit.points x=27 y=57
 hit.card0 x=13 y=3
@@ -1156,4 +1250,208 @@ step.-4,0 -> 0,2
 step.16,8 -> 20,-2
 14b00: nothing outside the 256 bytes changed 1
 ident.table identity=1 crc=29058c73
+== palmap
+region m10010.bss known                      1
+fade.k0.s1 crc=8d389923 lv0=000102 lv4=363636
+grey.k0.s1 crc=6f92ff42 t0=255,255,255,255,255,255,255,255 calls=1 arg_is_table=1 crc_at_call=6f92ff42
+fade.k0.s2 crc=3829fdb6 lv0=000102 lv4=a1a1a1
+grey.k0.s2 crc=3bbb4c59 t0=255,255,255,255,255,255,255,255 calls=1 arg_is_table=1 crc_at_call=3bbb4c59
+fade.k0.s3 crc=fb120039 lv0=000102 lv4=ebebeb
+grey.k0.s3 crc=5c42ec6a t0=0,0,0,0,3,0,0,0 calls=1 arg_is_table=1 crc_at_call=5c42ec6a
+fade.k0.s4 crc=22e39bd4 lv0=000102 lv4=292929
+grey.k0.s4 crc=dec610c6 t0=0,0,255,0,0,255,255,0 calls=1 arg_is_table=1 crc_at_call=dec610c6
+fade.k1.s1 crc=98352ca9 lv0=030303 lv4=fcfcfc
+grey.k1.s1 crc=71bd6191 t0=3,3,3,3,27,27,27,27 calls=1 arg_is_table=1 crc_at_call=71bd6191
+fade.k2.s1 crc=d68de5e5 lv0=030303 lv4=030303
+grey.k2.s1 crc=7d4a84b0 t0=255,255,255,255,255,255,255,255 calls=1 arg_is_table=1 crc_at_call=7d4a84b0
+fade.k3.s1 crc=e43c829f lv0=000102 lv4=c9c9c9
+grey.k3.s1 crc=d3617ac1 t0=0,0,1,2,3,21,24,12 calls=1 arg_is_table=1 crc_at_call=d3617ac1
+fade.k4.s1 crc=fcc39d65 lv0=000000 lv4=000000
+grey.k4.s1 crc=ddcda1da t0=255,255,255,255,255,255,255,27 calls=1 arg_is_table=1 crc_at_call=ddcda1da
+fade.k5.s1 crc=ab4ccdbf lv0=000000 lv4=ffffff
+grey.k5.s1 crc=59ebc65e t0=27,27,27,27,27,27,27,27 calls=1 arg_is_table=1 crc_at_call=59ebc65e
+fade.k6.s1 crc=5250f53f lv0=000102 lv4=969696
+grey.k6.s1 crc=d1ba528b t0=0,0,0,0,0,0,0,0 calls=1 arg_is_table=1 crc_at_call=d1ba528b
+cases that changed data outside the output tables 0
+== equip
+region m10010.bss known                      1
+index.0,-1,-1 p0=0 p1=1 p2=2 p3=3
+index.1,-1,-1 p0=1 p1=2 p2=3 p3=4
+index.2,-1,-1 p0=2 p1=3 p2=4 p3=5
+index.3,-1,-1 p0=3 p1=4 p2=5 p3=6
+index.4,-1,-1 p0=4 p1=5 p2=6 p3=7
+index.5,-1,-1 p0=5 p1=6 p2=7 p3=8
+index.0,5,-1 p0=6 p1=7 p2=8 p3=6
+index.0,3,-1 p0=7 p1=8 p2=6 p3=9
+index.0,4,-1 p0=8 p1=6 p2=9 p3=12
+index.5,0,-1 p0=6 p1=9 p2=12 p3=10
+index.5,3,-1 p0=9 p1=12 p2=10 p3=10
+index.5,4,-1 p0=12 p1=10 p2=10 p3=10
+index.2,0,-1 p0=10 p1=10 p2=10 p3=7
+index.2,3,-1 p0=10 p1=10 p2=7 p3=9
+index.2,5,-1 p0=10 p1=7 p2=9 p3=11
+index.3,0,-1 p0=7 p1=9 p2=11 p3=10
+index.3,5,-1 p0=9 p1=11 p2=10 p3=8
+index.3,4,-1 p0=11 p1=10 p2=8 p3=11
+index.3,2,-1 p0=10 p1=8 p2=11 p3=12
+index.4,0,-1 p0=8 p1=11 p2=12 p3=14
+index.4,3,-1 p0=11 p1=12 p2=14 p3=13
+index.4,5,-1 p0=12 p1=14 p2=13 p3=14
+index.0,3,4 p0=14 p1=13 p2=14 p3=14
+index.0,4,5 p0=13 p1=14 p2=14 p3=0
+index.1,2,3 p0=14 p1=14 p2=0 p3=1
+index.2,1,0 p0=14 p1=0 p2=1 p3=2
+equip.set0 crc=d5e1acda
+equip.set1 crc=13cb4962
+equip.set2 crc=1cd1d503
+equip.set3 crc=78944b94
+equip.set4 crc=af56f4d9
+equip.set5 crc=11660b18
+equip.set6 crc=e197c0c8
+equip.set7 crc=e74d371c
+equip.set8 crc=39beed45
+equip.set9 crc=3277784d
+equip.set10 crc=7cfa47ac
+equip.set11 crc=1fdd0ac8
+equip.set12 crc=4ef5724c
+equip.set13 crc=312aeb9b
+equip.set14 crc=7323953e
+equip.set15 crc=d2c63389
+equip.set16 crc=114b3bb8
+equip.set17 crc=14e6cb23
+equip.set18 crc=115b4066
+equip.set19 crc=a13475eb
+equip.set20 crc=821d6fcf
+equip.set21 crc=b9804db2
+equip.set22 crc=22f9f012
+equip.set23 crc=79dafe4d
+equip.set24 crc=c2495d29
+equip.set25 crc=2bdf3491
+equip.cases=2782
+equip.set0.race0 inv=43,302,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,252,-1,14,27,32382,32382,32382,
+equip.set0.race5 inv=43,48,305,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,252,-1,14,28,32382,32382,32382,
+equip.set1.race0 inv=307,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,254,34,14,30,32382,32382,32382,
+equip.set1.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set2.race0 inv=39,48,308,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,252,33,236,26,32382,32382,32382,
+equip.set2.race5 inv=258,48,309,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,252,34,12,26,32382,32382,32382,
+equip.set3.race0 inv=220,223,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,34,37,93,27,32382,32382,32382,
+equip.set3.race5 inv=217,220,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,248,34,93,28,32382,32382,32382,
+equip.set4.race0 inv=166,70,81,258,167,174,60,-1,-1,-1,32382,32382,32382,32382,-1,-1,10,-1,32382,32382,32382,
+equip.set4.race5 inv=166,81,43,187,60,314,-1,-1,-1,-1,32382,32382,32382,32382,248,-1,10,-1,32382,32382,32382,
+equip.set5.race0 inv=248,50,64,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,39,-1,236,240,32382,32382,32382,
+equip.set5.race5 inv=81,70,250,43,50,315,-1,-1,-1,-1,32382,32382,32382,32382,48,-1,12,-1,32382,32382,32382,
+equip.set6.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set6.race5 inv=43,48,70,50,317,-1,-1,-1,-1,-1,32382,32382,32382,32382,252,-1,236,-1,32382,32382,32382,
+equip.set7.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set7.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set8.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set8.race5 inv=166,48,187,63,321,322,81,70,-1,-1,32382,32382,32382,32382,252,-1,10,-1,32382,32382,32382,
+equip.set9.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set9.race5 inv=43,48,70,50,317,-1,-1,-1,-1,-1,32382,32382,32382,32382,252,-1,236,-1,32382,32382,32382,
+equip.set10.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set10.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set11.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set11.race5 inv=166,187,60,250,48,50,328,326,-1,-1,32382,32382,32382,32382,43,-1,236,-1,32382,32382,32382,
+equip.set12.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set12.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set13.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set13.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set14.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set14.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set15.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set15.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set16.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set16.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set17.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set17.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set18.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set18.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set19.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set19.race5 inv=166,48,187,63,321,322,81,70,-1,-1,32382,32382,32382,32382,252,-1,10,-1,32382,32382,32382,
+equip.set20.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set20.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set21.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set21.race5 inv=166,187,60,250,48,50,328,326,-1,-1,32382,32382,32382,32382,43,-1,236,-1,32382,32382,32382,
+equip.set22.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set22.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set23.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set23.race5 inv=166,43,48,187,60,50,327,81,-1,-1,32382,32382,32382,32382,-1,252,93,-1,32382,32382,32382,
+equip.set24.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set24.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set25.race0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.set25.race5 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,32382,32382,-1,-1,-1,-1,32382,32382,32382,
+equip.dup0 inv0=60,306,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382, inv1=60,306,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,
+equip.dup5 inv0=50,60,62,-1,-1,-1,-1,-1,-1,-1,32382,32382, inv1=50,60,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,
+equip.dup10 inv0=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382, inv1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,
+equip.dup15 inv0=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382, inv1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,
+equip.dup20 inv0=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382, inv1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,
+equip.dup25 inv0=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382, inv1=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32382,32382,
+cases that changed data outside the records 0 and 1 0
+== curpos
+region m150c0.bss known                      1
+curpos.x0.y0 a=0 b=0 c=0
+curpos.x0.y1 a=0 b=1 c=1
+curpos.x0.y-1 a=0 b=-1 c=-1
+curpos.x0.y32767 a=0 b=32767 c=32767
+curpos.x0.y-32768 a=0 b=-32768 c=-32768
+curpos.x0.y319 a=0 b=319 c=319
+curpos.x0.y399 a=0 b=399 c=399
+curpos.x0.y4660 a=0 b=4660 c=4660
+curpos.x1.y0 a=1 b=0 c=1
+curpos.x1.y1 a=1 b=1 c=-1
+curpos.x1.y-1 a=1 b=-1 c=32767
+curpos.x1.y32767 a=1 b=32767 c=-32768
+curpos.x1.y-32768 a=1 b=-32768 c=319
+curpos.x1.y319 a=1 b=319 c=399
+curpos.x1.y399 a=1 b=399 c=4660
+curpos.x1.y4660 a=1 b=4660 c=0
+curpos.x-1.y0 a=-1 b=0 c=-1
+curpos.x-1.y1 a=-1 b=1 c=32767
+curpos.x-1.y-1 a=-1 b=-1 c=-32768
+curpos.x-1.y32767 a=-1 b=32767 c=319
+curpos.x-1.y-32768 a=-1 b=-32768 c=399
+curpos.x-1.y319 a=-1 b=319 c=4660
+curpos.x-1.y399 a=-1 b=399 c=0
+curpos.x-1.y4660 a=-1 b=4660 c=1
+curpos.x32767.y0 a=32767 b=0 c=32767
+curpos.x32767.y1 a=32767 b=1 c=-32768
+curpos.x32767.y-1 a=32767 b=-1 c=319
+curpos.x32767.y32767 a=32767 b=32767 c=399
+curpos.x32767.y-32768 a=32767 b=-32768 c=4660
+curpos.x32767.y319 a=32767 b=319 c=0
+curpos.x32767.y399 a=32767 b=399 c=1
+curpos.x32767.y4660 a=32767 b=4660 c=-1
+curpos.x-32768.y0 a=-32768 b=0 c=-32768
+curpos.x-32768.y1 a=-32768 b=1 c=319
+curpos.x-32768.y-1 a=-32768 b=-1 c=399
+curpos.x-32768.y32767 a=-32768 b=32767 c=4660
+curpos.x-32768.y-32768 a=-32768 b=-32768 c=0
+curpos.x-32768.y319 a=-32768 b=319 c=1
+curpos.x-32768.y399 a=-32768 b=399 c=-1
+curpos.x-32768.y4660 a=-32768 b=4660 c=32767
+curpos.x319.y0 a=319 b=0 c=319
+curpos.x319.y1 a=319 b=1 c=399
+curpos.x319.y-1 a=319 b=-1 c=4660
+curpos.x319.y32767 a=319 b=32767 c=0
+curpos.x319.y-32768 a=319 b=-32768 c=1
+curpos.x319.y319 a=319 b=319 c=-1
+curpos.x319.y399 a=319 b=399 c=32767
+curpos.x319.y4660 a=319 b=4660 c=-32768
+curpos.x399.y0 a=399 b=0 c=399
+curpos.x399.y1 a=399 b=1 c=4660
+curpos.x399.y-1 a=399 b=-1 c=0
+curpos.x399.y32767 a=399 b=32767 c=1
+curpos.x399.y-32768 a=399 b=-32768 c=-1
+curpos.x399.y319 a=399 b=319 c=32767
+curpos.x399.y399 a=399 b=399 c=-32768
+curpos.x399.y4660 a=399 b=4660 c=319
+curpos.x4660.y0 a=4660 b=0 c=4660
+curpos.x4660.y1 a=4660 b=1 c=0
+curpos.x4660.y-1 a=4660 b=-1 c=1
+curpos.x4660.y32767 a=4660 b=32767 c=-1
+curpos.x4660.y-32768 a=4660 b=-32768 c=32767
+curpos.x4660.y319 a=4660 b=319 c=-32768
+curpos.x4660.y399 a=4660 b=399 c=319
+curpos.x4660.y4660 a=4660 b=4660 c=399
+cases that changed data outside the cursor record's first 8 bytes 0
 PASSED

@@ -1,4 +1,5 @@
-/* Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): the colour search of m15880 (k-d tree over a 256-colour palette), from
+/* PART of the test chgen1 (tests/unit/t_chgen1.c calls part_kd; the manifest links the parts as test-side files).
+   Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): the colour search of m15880 (k-d tree over a 256-colour palette), from
    the unmodified object build/CODE1/cc/M15880.OBJ with generated stubs (docs/REFACTOR.md, 5.5).
      FUN_00015880  insert colour v as node n (axis cycles g?, r, b as the module numbers them; ties go right)
      FUN_000159ac  palette index closest to (31,31,31) - 16 bit arithmetic, first minimum wins
@@ -12,7 +13,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: FUN_00015880 FUN_000159ac FUN_00015a34 FUN_00015b64 */
 #pragma pack(1)
 struct KD { unsigned char c[3]; short idx; short left, right; };
 #pragma pack()
@@ -40,7 +40,7 @@ static void mkpal(int kind, int seed)
     }
 }
 
-int main(void)
+int part_kd(void)
 {
     static const char *kn[] = { "random", "greyramp", "const31", "rgbmix", "ties", "bits8", "zero" };
     int kind, seed, i, n, q, nq; unsigned char *lo, *hi; unsigned long qcrc, before, after; short best, r;
@@ -106,5 +106,5 @@ int main(void)
         static const short dd[4] = { 0, 1, 8, 0x7fff };
         for (i = 0; i < 4; i++) { best = FUN_00015b64(c[q][0], c[q][1], c[q][2], dd[i]); t_line("one.%d.%d -> %d visited=%d", q, i, best, DAT_00030984); }
     }
-    return t_done();
+    return 0;
 }

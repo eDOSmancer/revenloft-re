@@ -1,14 +1,14 @@
-/* Class 1 unit test, CODE.1 (Watcom 9.5b): FUN_0001527c of m150c0 reads the cursor record (x, y, shape) into three
+/* PART of the test chgen1 (tests/unit/t_chgen1.c calls part_curpos).
+   Class 1 unit test, CODE.1 (Watcom 9.5b): FUN_0001527c of m150c0 reads the cursor record (x, y, shape) into three
    caller variables.  Unmodified object build/CODE1/cc/M150C0.OBJ, generated stubs.  Fixture: the cursor record
    B000371d4_eu (struct MCUR as in t_mhand1.c); the module's uninitialised data is marked and shown unchanged. */
 #include <stdio.h>
 #include "t.h"
-/* covers: FUN_0001527c */
 extern void FUN_0001527c(short *a, short *b, short *c);
 struct MCUR { short shape, y, x, on; char img[522]; };
 extern struct MCUR B000371d4_eu;
 
-int main(void)
+int part_curpos(void)
 {
     static const short v[] = { 0, 1, -1, 0x7fff, -0x8000, 319, 399, 0x1234 };
     int i, j, changed = 0; short a, b, c; unsigned char *lo, *hi; unsigned long before, after; t_span ex[1];
@@ -24,5 +24,5 @@ int main(void)
         t_line("curpos.x%d.y%d a=%d b=%d c=%d", v[i], v[j], a, b, c);
     }
     t_check("cases that changed data outside the cursor record's first 8 bytes", changed, 0);
-    return t_done();
+    return 0;
 }

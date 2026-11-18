@@ -1,4 +1,5 @@
-/* Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): the small functions of the character generator m10010, from the
+/* PART of the test chgen1 (tests/unit/t_chgen1.c calls part_chgn; the manifest links the parts as test-side files).
+   Class 1 / 2 unit test, CODE.1 (Watcom 9.5b): the small functions of the character generator m10010, from the
    unmodified object build/CODE1/cc/M10010.OBJ with generated stubs (docs/REFACTOR.md, 5.5).
      FUN_0001035c  hit test of the screen cards (state DAT_000304d0, the card table DAT_0003087c is the module's own
                    initialised data): probe points on and around every rectangle edge, for every state 0..7
@@ -16,7 +17,6 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
-/* covers: FUN_0001035c FUN_00011ee4 FUN_00011f24 FUN_00012198 FUN_000128e4 FUN_000144e4 FUN_00014b00 */
 extern int FUN_0001035c(int x, int y);
 extern void FUN_00011ee4(char *a, char *b);
 extern void FUN_00011f24(void);
@@ -34,7 +34,7 @@ extern char B000359f8_eu[8];                /* FUN_00014b00 writes 256 bytes fro
 static int xs[200], ys[200], nx, ny;
 static void add(int *a, int *n, int v) { int i; for (i = 0; i < *n; i++) if (a[i] == v) return; a[(*n)++] = v; }
 
-int main(void)
+int part_chgn(void)
 {
     int st, i, j, k, c0, c1, c2, r, mode, f[8], ret, changed = 0, a, b, ra, rb; unsigned long crc, before, after; unsigned char *lo, *hi;
     t_span ex[2]; struct PC *p; char u, v;
@@ -138,5 +138,5 @@ int main(void)
     t_check("14b00: nothing outside the 256 bytes changed", before == after, 1);
     for (k = 0, j = 1; k < 256; k++) if ((unsigned char)B000359f8_eu[k] != k) j = 0;
     t_line("ident.table identity=%d crc=%08lx", j, t_crc(0, B000359f8_eu, 256));
-    return t_done();
+    return 0;
 }
