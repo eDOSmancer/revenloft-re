@@ -1346,7 +1346,14 @@ void options_screen(void)
     for (strip = 0; strip < 9; strip++) res_sprite_free(g_ui_saved_strips[strip]);
 }
 
-/* save_write @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
+/* Writes the game state to SAVE.DAT in the work directory (replacing the file).  slot is the save slot whose name
+   is stored first (-1 = the name TEMP).  Blocks in file order: slot name (0x32 bytes), quest flags (0x20),
+   level, party x, y and facing (4 each), detect-undead, detect-enemies counts (2 each), see-illusions (4),
+   detect-magic (2), raw tick count (4), time of day (4), held item (2) and its flag (1), the four party
+   members (0x920), missile count (4) and the missile records (0x16 each), the spell panel members (8), the game
+   clock (4), the 0x3e container types (slot array of capacity * 2 bytes plus the identified mask byte),
+   ambient light level and light boost (4 each), item charges (0xf), the NPC member templates (0x16d0) and the
+   open container (0x10).  Returns 1 when the file cannot be created or a write comes up short, else 0. */
 #include <string.h>
 #define g_spellpanel_member ((int *)&g_spellpanel_member)
 #define M000718e0_iO ((char *)&g_party)
@@ -1360,124 +1367,124 @@ extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
 int save_write(int slot)
 {
-    int fh; int t;
+    int file; int tmp;
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
     pf_file_delete(g_save_path);
     pf_file_close(pf_file_create(g_save_path));
-    fh = pf_file_open_rw(g_save_path);
-    if (fh == -1) return 1;
+    file = pf_file_open_rw(g_save_path);
+    if (file == -1) return 1;
     if (slot == -1) strcpy(g_save_path, "TEMP");
     else strcpy(g_save_path, g_save_slot_names + slot * 0x32);
-    if (pf_file_write(g_save_path, 0x32, fh) != 0x32) {
-        pf_file_close(fh);
+    if (pf_file_write(g_save_path, 0x32, file) != 0x32) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_quest_flags, 0x20, fh) != 0x20) {
-        pf_file_close(fh);
+    if (pf_file_write(g_quest_flags, 0x20, file) != 0x20) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_level, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_level, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_party_x, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_party_x, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_party_y, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_party_y, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_party_facing, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_party_facing, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_detect_undead_count, 2, fh) != 2) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_detect_undead_count, 2, file) != 2) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_detect_enemies_count, 2, fh) != 2) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_detect_enemies_count, 2, file) != 2) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_see_illusions_count, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_see_illusions_count, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_detect_magic_count, 2, fh) != 2) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_detect_magic_count, 2, file) != 2) {
+        pf_file_close(file);
         return 1;
     }
-    t = pf_ticks();
-    if (pf_file_write(&t, 4, fh) != 4) {
-        pf_file_close(fh);
+    tmp = pf_ticks();
+    if (pf_file_write(&tmp, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_time_of_day, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_time_of_day, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_held_item, 2, fh) != 2) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_held_item, 2, file) != 2) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_held_item_flag, 1, fh) != 1) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_held_item_flag, 1, file) != 1) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(M000718e0_iO, 0x920, fh) != 0x920) {
-        pf_file_close(fh);
+    if (pf_file_write(M000718e0_iO, 0x920, file) != 0x920) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_missile_count, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_missile_count, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_missiles, g_missile_count * 0x16, fh) != g_missile_count * 0x16) {
-        pf_file_close(fh);
+    if (pf_file_write(g_missiles, g_missile_count * 0x16, file) != g_missile_count * 0x16) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_spellpanel_member, 8, fh) != 8) {
-        pf_file_close(fh);
+    if (pf_file_write(g_spellpanel_member, 8, file) != 8) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_game_clock, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_game_clock, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    for (t = 0; t < 0x3e; t++) {
-        if (pf_file_write(g_container_types[t].slots, g_container_types[t].capacity * 2, fh) != g_container_types[t].capacity * 2) {
-            pf_file_close(fh);
+    for (tmp = 0; tmp < 0x3e; tmp++) {
+        if (pf_file_write(g_container_types[tmp].slots, g_container_types[tmp].capacity * 2, file) != g_container_types[tmp].capacity * 2) {
+            pf_file_close(file);
             return 1;
         }
-        if (pf_file_write(&g_container_types[t].id_mask, 1, fh) != 1) {
-            pf_file_close(fh);
+        if (pf_file_write(&g_container_types[tmp].id_mask, 1, file) != 1) {
+            pf_file_close(file);
             return 1;
         }
     }
-    if (pf_file_write(&g_ambient_level, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_ambient_level, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(&g_light_boost, 4, fh) != 4) {
-        pf_file_close(fh);
+    if (pf_file_write(&g_light_boost, 4, file) != 4) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_item_charges, 0xf, fh) != 0xf) {
-        pf_file_close(fh);
+    if (pf_file_write(g_item_charges, 0xf, file) != 0xf) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_npc_member_templates, 0x16d0, fh) != 0x16d0) {
-        pf_file_close(fh);
+    if (pf_file_write(g_npc_member_templates, 0x16d0, file) != 0x16d0) {
+        pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_open_container, 0x10, fh) != 0x10) {
-        pf_file_close(fh);
+    if (pf_file_write(g_open_container, 0x10, file) != 0x10) {
+        pf_file_close(file);
         return 1;
     }
-    pf_file_close(fh);
+    pf_file_close(file);
     return 0;
 }
 
@@ -1485,21 +1492,29 @@ int save_write(int slot)
 #undef M000718e0_iO
 #undef pf_file_write
 #pragma pack()
-/* save_update_fixture_flag @ 00016c68 */
+/* Sets g_view_spin to 1 when the party stands on a cell object of kind 6 whose flag word has bit 2 set and whose
+   byte at +6 is non-zero (an object that spins the view); otherwise clears it.  Called after loading. */
 extern unsigned char *level_find_cell_object(int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 
 void save_update_fixture_flag(void)
 {
-    unsigned char *p = level_find_cell_object(g_party_col, g_party_row);
+    unsigned char *object = level_find_cell_object(g_party_col, g_party_row);
     g_view_spin = 0;
-    if (p && p[0] == 6 && (*(int *)(p + 1) & 4) && p[6]) g_view_spin = 1;
+    if (object && object[0] == 6 && (*(int *)(object + 1) & 4) && object[6]) g_view_spin = 1;
 }
 
-/* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
+/* Loads the game from SAVE.DAT of the work directory (the inverse of save_write, after the 0x32-byte slot
+   name): quest flags, level number, party position and facing (step-movement mode centres the party in its
+   cell), spell effect counters, clock and tick count, the held item, the party members (class bits for
+   paladin / mage / priest casters are recomputed), the missile records, the spell panel members, the game
+   clock, the container contents, ambient light and boost, item charges, NPC templates and the open
+   container.  Then marks all portraits for redraw, clears the member sheet modes, re-enters the level
+   (g_level is set to -1 just before) and resets the pending story event.
+   Returns 1 when the file cannot be opened, else 0. */
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g_party)
 extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
 extern char g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
@@ -1510,110 +1525,112 @@ extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
 void *memmove(void *, const void *, unsigned);
 int save_read(void)
 {
-    int t; int lv; int no; int sw; int sv; int pos; short held; unsigned char h2;
-    int fh; int r; int i; void *p;
+    int tmp; int level_number; int missile_count; int ambient_level; int light_boost; int facing; short held_item; unsigned char held_flag;
+    int file; int count_read; int member; void *buffer;
     g_spellpanel_open = 0;
     g_spellpanel_open_1 = 0;
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
-    fh = pf_file_open_read(g_save_path);
-    if (fh == -1) return 1;
-    pf_file_seek(0x32, 0, fh);
-    pf_file_read(g_quest_flags, 0x20, fh);
-    pf_file_read(&lv, 4, fh);
-    pf_file_read(&g_party_x, 4, fh);
-    pf_file_read(&g_party_y, 4, fh);
-    pf_file_read(&pos, 4, fh);
-    view_set_facing(pos);
+    file = pf_file_open_read(g_save_path);
+    if (file == -1) return 1;
+    pf_file_seek(0x32, 0, file);
+    pf_file_read(g_quest_flags, 0x20, file);
+    pf_file_read(&level_number, 4, file);
+    pf_file_read(&g_party_x, 4, file);
+    pf_file_read(&g_party_y, 4, file);
+    pf_file_read(&facing, 4, file);
+    view_set_facing(facing);
     if (g_opt_step_movement) {
         *(unsigned short *)&g_party_x = 0x8000;
         *(unsigned short *)&g_party_y = 0x8000;
     }
-    pf_file_read(&g_detect_undead_count, 2, fh);
-    pf_file_read(&g_detect_enemies_count, 2, fh);
-    pf_file_read(&g_see_illusions_count, 4, fh);
-    pf_file_read(&g_detect_magic_count, 2, fh);
-    pf_file_read(&t, 4, fh);
-    pf_ticks_set(t);
-    pf_file_read(&g_time_of_day, 4, fh);
-    pf_file_read(&held, 2, fh);
-    pf_file_read(&h2, 1, fh);
-    cursor_set_held_item(held, h2);
-    pf_file_read(M000718e0_iO, 0x920, fh);
-    pf_file_read(&no, 4, fh);
-    pf_file_read(g_missiles, no * 0x16, fh);
-    for (i = 0; i < 4; i++) {
-        if (M000718e0_iO[i].status & MEMBER_GONE) continue;
-        if (M000718e0_iO[i].cls[0] == CLASS_PALADIN) M000718e0_iO[i].caster |= CASTER_PALADIN;
-        if (M000718e0_iO[i].cls[0] == CLASS_MAGE || M000718e0_iO[i].cls[1] == CLASS_MAGE || M000718e0_iO[i].cls[2] == CLASS_MAGE) M000718e0_iO[i].caster |= CASTER_MAGE;
-        if (M000718e0_iO[i].cls[0] == CLASS_CLERIC || M000718e0_iO[i].cls[1] == CLASS_CLERIC || M000718e0_iO[i].cls[2] == CLASS_CLERIC) M000718e0_iO[i].caster |= CASTER_PRIEST;
+    pf_file_read(&g_detect_undead_count, 2, file);
+    pf_file_read(&g_detect_enemies_count, 2, file);
+    pf_file_read(&g_see_illusions_count, 4, file);
+    pf_file_read(&g_detect_magic_count, 2, file);
+    pf_file_read(&tmp, 4, file);
+    pf_ticks_set(tmp);
+    pf_file_read(&g_time_of_day, 4, file);
+    pf_file_read(&held_item, 2, file);
+    pf_file_read(&held_flag, 1, file);
+    cursor_set_held_item(held_item, held_flag);
+    pf_file_read(PARTY_MEMBERS, 0x920, file);
+    pf_file_read(&missile_count, 4, file);
+    pf_file_read(g_missiles, missile_count * 0x16, file);
+    for (member = 0; member < 4; member++) {
+        if (PARTY_MEMBERS[member].status & MEMBER_GONE) continue;
+        if (PARTY_MEMBERS[member].cls[0] == CLASS_PALADIN) PARTY_MEMBERS[member].caster |= CASTER_PALADIN;
+        if (PARTY_MEMBERS[member].cls[0] == CLASS_MAGE || PARTY_MEMBERS[member].cls[1] == CLASS_MAGE || PARTY_MEMBERS[member].cls[2] == CLASS_MAGE) PARTY_MEMBERS[member].caster |= CASTER_MAGE;
+        if (PARTY_MEMBERS[member].cls[0] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[1] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[2] == CLASS_CLERIC) PARTY_MEMBERS[member].caster |= CASTER_PRIEST;
     }
-    pf_file_read(&g_spellpanel_member, 8, fh);
-    pf_file_read(&t, 4, fh);
-    clock_set(t);
-    for (t = 0; t < 0x3e; t++) {
-        pf_file_read(g_container_types[t].slots, g_container_types[t].capacity * 2, fh);
-        pf_file_read(&g_container_types[t].id_mask, 1, fh);
+    pf_file_read(&g_spellpanel_member, 8, file);
+    pf_file_read(&tmp, 4, file);
+    clock_set(tmp);
+    for (tmp = 0; tmp < 0x3e; tmp++) {
+        pf_file_read(g_container_types[tmp].slots, g_container_types[tmp].capacity * 2, file);
+        pf_file_read(&g_container_types[tmp].id_mask, 1, file);
     }
-    pf_file_read(&sw, 4, fh);
-    pf_file_read(&sv, 4, fh);
-    if ((r = pf_file_read(g_save_path, 0xf, fh)) == 0xf) memmove(g_item_charges, g_save_path, r);
-    p = mem_alloc(MEMBER_SIZE);
-    for (t = 0; t < 10; t++) {
-        if ((r = pf_file_read(p, MEMBER_SIZE, fh)) == MEMBER_SIZE) memmove(g_npc_member_templates + r * t, p, r);
+    pf_file_read(&ambient_level, 4, file);
+    pf_file_read(&light_boost, 4, file);
+    if ((count_read = pf_file_read(g_save_path, 0xf, file)) == 0xf) memmove(g_item_charges, g_save_path, count_read);
+    buffer = mem_alloc(MEMBER_SIZE);
+    for (tmp = 0; tmp < 10; tmp++) {
+        if ((count_read = pf_file_read(buffer, MEMBER_SIZE, file)) == MEMBER_SIZE) memmove(g_npc_member_templates + count_read * tmp, buffer, count_read);
     }
-    if ((r = pf_file_read(p, 0x10, fh)) == 0x10) memmove(g_open_container, p, r);
-    mem_free(p);
-    pf_file_close(fh);
+    if ((count_read = pf_file_read(buffer, 0x10, file)) == 0x10) memmove(g_open_container, buffer, count_read);
+    mem_free(buffer);
+    pf_file_close(file);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
-    shade_set_ambient(sw);
-    shade_set_boost(sv);
+    shade_set_ambient(ambient_level);
+    shade_set_boost(light_boost);
     g_member_sheet_mode = 0;
     g_member_sheet_mode_1 = 0;
     g_member_sheet_mode_2 = 0;
     g_member_sheet_mode_3 = 0;
     g_level = -1;
-    level_enter(lv);
+    level_enter(level_number);
     g_pending_story_event = 9999;
-    g_missile_count = no;
+    g_missile_count = missile_count;
     save_update_fixture_flag();
     return 0;
 }
-#undef M000718e0_iO
+#undef PARTY_MEMBERS
 
 
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite)
 #define pf_file_read ((void (*)(char *, int, int))pf_file_read)
-/* save_list_slots @ 00017070: list the ten save-game slots: read each slot name (or EMPTY) and draw the buttons */
+/* Reads the name of each of the ten save slots (the first 0x32 bytes of SAVEnn\SAVE.DAT, or "EMPTY" when the
+   file does not exist) into g_save_slot_names, grabs the screen strip under each name (g_ui_saved_strips) and
+   draws the ten slot buttons (picture resource button_res + slot) with the names. */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern char g_save_slot_names[], g_save_dir_template[];
-void save_list_slots(int a)
+void save_list_slots(int button_res)
 {
-    int n, k, fd;
-    k = 0;
+    int slot_number, slot, file;
+    slot = 0;
     do {
-        n = k + 1;
-        g_save_dir_template[4] = n / 10 + '0';
-        g_save_dir_template[5] = n % 10 + '0';
-        fd = pf_file_open_read(g_save_dir_template);
-        if (fd == -1) {
-            strcpy(g_save_slot_names + (k + 1) * 0x32, g_save_slot_empty);
+        slot_number = slot + 1;
+        g_save_dir_template[4] = slot_number / 10 + '0';
+        g_save_dir_template[5] = slot_number % 10 + '0';
+        file = pf_file_open_read(g_save_dir_template);
+        if (file == -1) {
+            strcpy(g_save_slot_names + (slot + 1) * 0x32, g_save_slot_empty);
         } else {
-            pf_file_read(g_save_slot_names + (k + 1) * 0x32, 0x32, fd);
-            pf_file_close(fd);
+            pf_file_read(g_save_slot_names + (slot + 1) * 0x32, 0x32, file);
+            pf_file_close(file);
         }
-        g_ui_saved_strips[k] = gfx_grab_sprite(k * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
-        gfx_draw_res(k * 2, k * 0x25 + 0x15, 0x14, a, 0);
-        text_draw_at(k * 0x25 + 0x1d, 0x64, g_save_slot_names + (k + 1) * 0x32, 1);
-        k++;
-    } while (k < 10);
+        g_ui_saved_strips[slot] = gfx_grab_sprite(slot * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
+        gfx_draw_res(slot * 2, slot * 0x25 + 0x15, 0x14, button_res, 0);
+        text_draw_at(slot * 0x25 + 0x1d, 0x64, g_save_slot_names + (slot + 1) * 0x32, 1);
+        slot++;
+    } while (slot < 10);
 }
 
 #undef g_ui_saved_strips
@@ -1621,7 +1638,7 @@ void save_list_slots(int a)
 #undef pf_file_read
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
-/* save_free_slot_images @ 0001719c: free the ten sprite handles */
+/* Frees the ten saved screen strips of the slot list. */
  
 void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]); }
 
