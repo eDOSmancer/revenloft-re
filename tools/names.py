@@ -33,7 +33,7 @@ import sys, os, re, csv, subprocess
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = ('CODE1', 'CODE2')
 COLUMNS = ['original', 'new', 'kind', 'module', 'addr', 'type', 'area', 'state', 'confidence', 'proposed', 'evidence',
-           'twin', 'twin_status', 'testability']
+           'twin', 'twin_status', 'testability', 'summary']
 KINDS = {'func': 'C function', 'asm': 'assembler routine (public)', 'label': 'assembler label that C code names',
          'data': 'initialised data', 'bss': 'uninitialised data (fitted name, docs/BSS.md)',
          'view': 'macro naming a part of another object (STANDIN view)', 'alias': 'second declaration of a symbol (#pragma aux NAME "original")',
@@ -439,7 +439,7 @@ def seed(force=False):
             elif n in local: kind = 'local'
             else: kind = 'decl'
             rows.append(dict(original=n, new=n, kind=kind, module=mod, addr=addr, type=types.get(n, ''), area='', state='',
-                             confidence='', proposed='', evidence='', twin='', twin_status='', testability=''))
+                             confidence='', proposed='', evidence='', twin='', twin_status='', testability='', summary=''))
         # code symbols first in address order, then data, then the rest by name
         rank = {'entry': 0, 'func': 0, 'asm': 0, 'label': 0, 'data': 1, 'bss': 2, 'view': 3, 'alias': 4, 'local': 5, 'decl': 6}
         rows.sort(key=lambda r: (rank[r['kind']], r['addr'] or 'z', r['original']))
