@@ -53,7 +53,7 @@ The rule that replaces "no step without an oracle": **a function may not be chan
 against the unmodified exact build**; tests are written first, on unmodified code, and the exact build stays
 buildable as the source of expected values.
 
-**Measured** (sections 5.2 and 5.5; 17 experiments with the real tools).
+**Measured** (sections 5.2, 5.5 and 5.8; 23 experiments with the real tools).
 - Renaming all 2087 functions and initialised objects keeps both SHA-1 values if the names keep their length; with
   free-length names CODE.1 still matches and CODE.2 keeps an identical loaded image but 12 of 78 pages have their
   relocation records in another order. Removing every comment and blank line, renaming locals at 6238 places,
@@ -70,12 +70,18 @@ buildable as the source of expected values.
   drawing, input, files, timer or sound through their callees and need the platform seam, 100 are hardware
   functions themselves. Three quarters of the code can only be tested through fakes: the integration level carries
   most of the weight.
+- Interrupt-level code is testable too (section 5.8, experiments 18-23): the unmodified timer / keyboard module
+  installs its handlers in a test executable, the handlers are fired by software (through the vector and with
+  `int 8` / `int 9`) and by the emulated timer, scan codes are put into port 60h with keyboard controller command
+  D2h, the mouse driver callback is entered through an assembler thunk; 44 deterministic checks run in 1.5 s. What
+  no test shows is a handler preempting other code: for that there is a checklist of the 93 data objects shared
+  between handler context and the rest (`docs/refactor/isr_shared.csv`).
 
 **Phases** (section 6): 0 test infrastructure (framework, `make test`, stub generator, capture of expected values
 from the exact build, fake platform modules, coverage report); 1 names and types, with unit tests written alongside
 (gate a for the sources, tests green on the exact build); 2 new directory tree with two build configurations,
-"exact" and "modular" (a + b, tests green on both); 3 interfaces: platform API and the fake backend, resource
-loaders, explicit game state, save format decoupled from memory (c' + d'); 4 stand-in removal and natural C (c');
+"exact" and "modular" (a + b, tests green on both); 3 interfaces: platform API and the fake backend, handlers split into a hardware shell and a plain logic function,
+resource loaders, explicit game state, save format decoupled from memory (c' + d'); 4 stand-in removal and natural C (c');
 5 second backend and modern compiler, tests run natively (e); 6 improvements, each behind a default-off switch.
 
 **Decisions for the owner** (section 7), with recommendations: keep two programs but one shared library; keep the
@@ -105,6 +111,7 @@ glossary seed · appendix C considered and not chosen.
 | `tools/refactor/experiments/` | the source transformations and runners of the experiments in section 5.2 |
 | `tools/refactor/testexe.py`, `tests/proto/` | prototype of `make test`: builds a DOS test executable from a driver, unmodified objects of the exact build and generated stubs, and runs it in one DOSBox-X run (section 5.5, experiments 15-17) |
 | `tools/refactor/testability.py`, `docs/refactor/testability.csv` | testability class of every function with the reason (section 5.7) |
+| `tools/refactor/isrshared.py`, `docs/refactor/isr_shared.csv` | data objects shared between interrupt-level code and the rest: the preemption review checklist (section 5.8) |
 
 How the call graph is derived: a C function definition is `name(...) {` at brace depth 0; every `FUN_` name in its
 body (through the macros of the file and of `include/`) is an edge, so calls that `-oe` expanded inline are included.
@@ -850,13 +857,13 @@ machine is there:
 
 | platform piece | in a pre-refactor integration test | why |
 |---|---|---|
-| timer / keyboard handlers `m40700` (CODE.1 `m17f50`), 19 functions | **replaced** by `tests/fake/irq.c`: no interrupt is hooked; `FUN_00040700` (ticks) is a virtual clock that advances by one on every N-th read, so busy-waits (`FUN_0003e614`, 13 callers) terminate deterministically; key functions answer from a script; the hooks `FUN_00029c80` are called from the fake at tick boundaries | the real handlers make timing non-deterministic |
+| timer / keyboard handlers `m40700` (CODE.1 `m17f50`), 19 functions | **replaced** by `tests/fake/irq.c`: no interrupt is hooked; `FUN_00040700` (ticks) is a virtual clock that advances by one on every N-th read, so busy-waits (`FUN_0003e614`, 13 callers) terminate deterministically; key functions answer from a script; the hooks `FUN_00029c80` are called from the fake at tick boundaries | the real handlers make timing non-deterministic; the handlers themselves are tested separately (5.8) |
 | BIOS tick read `FUN_000411e0` (CODE.1 `FUN_000161c0`), in the file module `m411e0` / `m161c0` (22 functions) | **replaced** module: the file wrappers copied unchanged, the tick function returns the virtual clock | seed of `srand` |
 | mouse `m43aa0` (CODE.1 `m1cef0`), 9 functions | **replaced** by `tests/fake/mouse.c`: position and buttons from the script; clicks are pushed into the game's own click queue by calling its callback `FUN_00029d18` between frames | no driver events in a headless run |
 | video `a39922` / `a19ca0` and the renderer assembler | **real**, on the emulated VGA; the driver reads the shown page back through the game's own block-read routine and prints a CRC; retrace waits work in the emulator | lets every drawing function be tested before a software surface exists |
 | files | **real** DOS files in the test's directory (a copy of the needed game files plus `WORK\`, `SAVEnn\`), compared on the host | - |
 | memory `m40d80` / `m16f10` | **real** (DPMI of the emulator) | - |
-| sound `m37d20`, `m38210`, AIL | **real code, no device**: the configuration block says "none" (device 0x71), so no driver is loaded and the play calls return early; what was asked for is logged by wrapping the entry points in the fake (`FUN_00038110` play sound, `FUN_00038e58` play music) | audio is compared as a list of requests |
+| sound `m37d20`, `m38210`, AIL | **real code, no device**: the configuration block says "none" (device 0x71), so no driver is loaded and the play calls return early (checked for the two sound modules in experiment 23); what was asked for is logged by wrapping the entry points in the fake (`FUN_00038110` play sound, `FUN_00038e58` play music) | audio is compared as a list of requests |
 | start-up `FUN_0003f2ec` / `FUN_00030440` | **real**, with a configuration block made by the driver (the `argv[1]` contract) | initialises resources and tables the subsystems need |
 
 That is three fake modules per program (about 50 small functions each), written once, and it makes these tests
@@ -923,6 +930,17 @@ By layer, CODE.2 C functions (class 1 / 2 / 3 / 4): game 77 / 64 / 246 / 11; eng
 9 / 1 / 40 / 0; platform 13 / 6 / 8 / 36. CODE.1: game + app 11 / 9 / 32 / 2; engine 46 / 6 / 90 / 9; resource
 7 / 0 / 32 / 0; platform 14 / 5 / 10 / 34.
 
+Class 4 by the way it can be tested (column `sub` of the CSV; C functions + assembler routines, both programs):
+
+| kind | C | assembler | how |
+|---|---|---|---|
+| handler: the three interrupt handlers, install, restore and tick-set routines of `m40700` / `m17f50` | 10 | 0 | fired by software in a test executable (5.8, experiments 18-20); the other 28 functions of the two modules are class 1-3 and are covered by the same test |
+| callback: the mouse driver callback stub and its install call | 2 | 2 | entered through an assembler thunk (experiment 22) |
+| device: talks to a device or to DOS - video ports and memory, DPMI, int 33h polls, file and directory calls, speaker, printer | 85 | 48 | runs for real on the emulated machine inside a DOS test executable (the emulated VGA, DPMI host, mouse driver and DOS are there); results read back |
+| third party: the AIL run-time and its driver loader | 3 | 60 | not tested; kept quiet by not initialising it (experiment 23) |
+
+So no class is "move only, untested" any more except the third-party sound library.
+
 Reading of the numbers:
 
 - 343 C functions (34%) can have unit tests today with nothing but stubs. They are small: 19% of the code bytes.
@@ -956,15 +974,117 @@ Best early return (class 1 + 2 per module; these give tests before any fake exis
 The save and level (de)serialisers are class 3 today (they call the file wrappers): they are the first integration
 tests (5.6), and become unit tests on memory buffers when step 3.5 separates format from file.
 
-### 5.8 Smoke run (not a gate)
+### 5.8 Interrupt-level code: handler, callback and hardware-fired tests
+
+The interrupt handlers, the mouse driver callback and their install routines are tested like the rest: on the
+unmodified objects of the exact build, before any change. Three kinds of test, by what fires the code.
+
+**What the code hooks** (read in `m40700.c` / `m17f50.c`, `m29c80.c` / `m150c0.c`, `a373e7.asm` / `a16060.asm`):
+
+| | vector / entry | installed by | handler | chains / acknowledges |
+|---|---|---|---|---|
+| timer | int 8, protected-mode vector through the C library (`_dos_getvect` / `_dos_setvect`, DOS 35h / 25h under the extender); old vector saved as a 16:32 far pointer in `DAT_0005f582` | `FUN_00040bb4` (CODE.1 `FUN_00018398`), undone by `FUN_00040c38` (`FUN_00018424`); guard flag `DAT_0005f575` | `LAB_00040708`: `DAT_0005f58c++`, calls `FUN_00029c80` (CODE.1: the empty `FUN_0001dde0`) | calls the old handler on **every** tick (`pushfd` + far call); sends no EOI itself; never touches the PIT |
+| keyboard | int 9, same mechanism; old vector in `DAT_0005f576` | same routines | `LAB_000408f8`: reads port 60h, acknowledges on port 61h, updates shift bits, held-key list, current key, movement intent, pause, quit and space latches | does **not** chain; EOI `out 20h, 20h` |
+| divide error | int 0; old vector in `DAT_0005f57c` | same routines | `LAB_00040b54`: text mode, mouse reset, restores vectors 9 and 8 | chains to the old handler |
+| mouse | int 33h function 0Ch (`int386x`, CX = event mask, ES:EDX = far address of the stub) | `FUN_0002a064` (CODE.1 `FUN_00015230`) | assembler stub `FUN_00037894` (CODE.1 `FUN_00016104`): far entry with AX = event mask, BX = buttons, CX / DX = position, SI = extra word; re-entry guard `DAT_0005d910`; switches to a private stack of about 4 KB; saves the VGA sequencer / graphics registers and 0x55 bytes of the video module's state; calls the C handler `FUN_00029d18(eax, ebx, ecx, edx, (si & 0xffff) << 4)`; restores; `retf` | - |
+| AIL timer | int 8 through DOS 3508h / 2508h inside the sound library; reprograms the PIT | the library's start-up, reached only from the two sound init functions | third party | divides down to the old rate when chaining (*inferred*) |
+
+**1. Software-triggered handler tests (deterministic, unit level).** The test executable links the handler
+module's object, calls the module's own install routine and checks the vectors and the saved old vectors; masks
+IRQ0 and IRQ1 at the interrupt controller so that no real interrupt interferes; fires the handler and inspects every
+variable it writes and every call it makes into game code (fakes that count); calls the restore routine and checks
+the vectors again. Two ways to fire, both verified: through the vector (`pushfd` + far call to the address
+`_dos_getvect` returns - the same sequence the handlers use to chain) and with the instruction `int 8` / `int 9`.
+
+Two things had to be found out (each a failed run first):
+- While the handler is fired by software, the saved old timer vector must point to a test function that counts the
+  chained calls. With the extender's own handler still chained, DOS/4GW stops the program with "fatal error (1001):
+  error in interrupt chain" (and, in the first attempt, with a general protection fault): its handler cannot be
+  entered outside a real interrupt. The saved vector is the module's public variable, so the test sets it after
+  the install and puts the real one back before the restore is checked.
+- Test code that runs in handler context must be compiled without stack checks (`-s`, as the game is): a fake called
+  on the callback's private stack otherwise ends the program silently in the compiler's stack overflow check.
+
+**2. The keyboard data port.** The handler takes the scan code from port 60h. Under DOSBox-X the keyboard
+controller command D2h ("write keyboard output buffer": `out 64h, D2h`; `out 60h, code`) puts a chosen byte there:
+verified, a following `in 60h` returns it. With IRQ1 masked the test injects a code and fires the handler by
+software, so every path of the handler is reachable with exact inputs: press and release, the four shift keys, the
+keypad keys with the held-key list, Alt+Q, P, Space, F9.
+
+**3. Direct callback tests.** The mouse callback stub is entered through a small assembler thunk
+(`tests/proto/fire_mcb.asm`: load the registers, `push cs`, near call - what the driver's far call looks like to
+the stub) with the C handler replaced by a fake that records what arrives. The C handler `FUN_00029d18` itself is
+an ordinary function of five arguments and is tested as such, with the draw wrappers and the click queue push
+replaced by counting fakes (not run in this investigation).
+
+**4. Hardware-fired property tests.** The same executable with the interrupts unmasked and the real old handler
+chained: the emulated timer fires the handler. Assertions are ranges and ratios, never exact counts: ticks per
+second of the real-time clock, handler ticks equal to BIOS ticks (the old handler is chained every time), two
+reloads of PIT counter 0 per tick (mode 3), and the same after the test reprograms the PIT to another divisor (which
+is what the sound library does to the machine). Keys from outside: DOSBox-X's `AUTOTYPE` types into the emulated
+keyboard while the test runs, so the scan codes arrive through the controller and the real IRQ1.
+
+**Experiments** (real runs in the scratch clone; `tools/refactor/testexe.py`, sources in `tests/proto/`; time =
+one headless DOSBox-X run: compile, assemble, link, execute):
+
+| # | what was linked | what was asserted | result | time |
+|---|---|---|---|---|
+| 18 | `t_irq.c` + `adj_irq.asm` + CODE.2 `M40700.OBJ` unmodified; the module's 6 imports are fakes in the driver | install: flag, vectors 8 / 9 / 0 point at the three handlers, three old vectors saved, second install is a no-op. Timer handler fired 100 times through the vector with IRQ0 masked: tick counter +100, game hook `FUN_00029c80` called 100 times, old handler (counting stand-in) chained 100 times, BIOS tick count unchanged. Restore: flag, three vectors back | PASSED (part of 44 checks) | 1.5 s |
+| 18b | the same, mode `int` | the same with 50 x `int 8` and one `int 9` instruction | PASSED (48 checks) | 1.6 s |
+| 19 | the same executable | port 60h returns the injected byte (2 values); then 14 key events through injection + handler: current key, table translation `FUN_00040b40` (and its call of the idle poll), release, keypad Up / Right with axis and sense in `B000758fc` / `B000758fe`, held list and count, fall-back of the current key to the remaining held key, Alt bits, Alt+Q -> quit bit and key swallowed, Shift + Ctrl bits, P -> pause flag, Space -> latch read and cleared, F9 swallowed | PASSED (same 44 checks) | in the 1.5 s |
+| 20 | the same, mode `hw`, interrupts unmasked, real old handler chained | 91 ticks in 5 real-time-clock seconds (allowed 68..114); hook calls = ticks; BIOS ticks = handler ticks; 80 PIT reloads per 40 ticks; after reprogramming to divisor 11932: 500 ticks in 5 s (375..625), rate ratio 5.49 (4.4..6.6), 399 reloads per 200 ticks (394..406) | PASSED (7 range checks) | 17.1 s, 12 s of it waiting on the clock |
+| 21 | the same, mode `auto`, started after `Z:\BIN\AUTOTYPE -w 1 -p 0.4 a s d up f9 space p` | the handler sees 1e 1f 20 48 48 39 19 within 4 s: the seven keys with F9 swallowed, as the handler does (Up arrives as E0 48 and is seen twice) | PASSED; `AUTOTYPE` exists in DOSBox-X 2026.10.01 and works headless; it is not on the build's `PATH`, the full path is needed | 6.0 s |
+| 22 | `t_mcb.c` + `fire_mcb.asm` + CODE.2 `A373E7.OBJ` unmodified + 3 function and 7 data stubs; fake C handler | handler called once per event; arguments = EAX, EBX, ECX, EDX, (SI & 0xffff) << 4; it runs outside the program stack; an event fired from inside the handler is ignored (guard); the handler sees the video state as it was, and its changes to the 0x55 bytes are undone on return; EAX, EBX, ECX, EDX, ESI, EDI, EBP come back unchanged; no other stub is called | PASSED (21 checks) | 1.6 s |
+| 23 | `t_sndq.c` + CODE.2 `M37D20.OBJ` + `M38210.OBJ` unmodified + 44 function stubs that count | "no sound device keeps the sound code quiet": with the two init functions not called (the start-up skips both when the device word is 0x71), each of the other 39 functions of the two modules called once with zero arguments | PASSED: 38 reach nothing outside the modules, one (`FUN_00038210`, load `SAMPLE.AD`) reaches the file wrappers and the allocator, **none reaches the sound library** | 1.7 s |
+
+Found on the way, both relevant to every later test of this module:
+- `FUN_00040748` reads the last held key as `B0007b6c3_dR[count]`, where `B0007b6c3_dR` is the last byte of the
+  module linked *before* `m40700` (`m3f960`'s flag byte) and the list `B0007b6c4_dQ` is `m40700`'s first object. The
+  code depends on the two modules being adjacent in the link. A test that links `m40700` alone has to supply that
+  byte directly ahead of the module's data (`tests/proto/adj_irq.asm`); phase 4 turns it into `list[count - 1]`.
+- The real-time clock has to be read with interrupts off and outside its update, or the "seconds" are garbage
+  (first attempts measured 4 and 2 ticks in "3 seconds").
+
+**AIL and the sound code.** The handler paths do not reach it: the timer handler's call tree is 3 functions
+(`FUN_00029c80`, `FUN_00040700`, the click queue push `FUN_00032ce0`), the keyboard handler's 2 (both in its own
+module); the mouse callback's tree reaches the sound modules only through the resource loader and the fatal-error
+exit (textual call graph). Tests keep the library out by never calling the two init functions - the game's own
+start-up does the same for device 0x71 - and experiment 23 shows that the other sound functions then stay inside
+their modules (for zero arguments; the guards are flags the init functions set). The library's own timer handler
+and its PIT reprogramming are third-party code and are not tested; what the game's handler does on a reprogrammed
+timer is covered by experiment 20.
+
+**What stays untestable: preemption.** No test here makes a handler interrupt other code at a chosen instruction.
+What replaces a test is a review checklist: every data object referenced both from handler context and from the
+rest of the program (`tools/refactor/isrshared.py`, `docs/refactor/isr_shared.csv`: 93 objects - 21 in CODE.1, 72 in
+CODE.2; per handler in CODE.2: timer 10, keyboard 11, mouse callback 65; in CODE.1: 2, 6, 13). The file gives for
+each object the functions on both sides, whether each side writes it (text heuristic), and whether an access is a
+single step on this CPU (a scalar of at most 4 bytes: one store or one read-modify-write instruction cannot be
+split by an interrupt) or multi-step. The multi-step ones are the real hazards; those found by reading:
+
+| object | hazard today |
+|---|---|
+| click queue `DAT_0005a63a` (122 bytes: ring and indices) | pushed by `FUN_00032ce0` from the timer handler, from the mouse callback and from main code; popped in main code (`FUN_00032d8c`) without masking |
+| held-key list `B0007b6c4_dQ` + count `DAT_0005f588` | changed by `FUN_00040748` / `FUN_000407f0` from the keyboard handler (interrupts off) **and** from the mouse callback (joystick mapping in `FUN_00029d18`), read by `FUN_000408bc` in main code |
+| current key `DAT_0005f572`, space latch `DAT_0005f574` | read-then-clear in two instructions (`FUN_00040aec`, `FUN_00040ac8`): a key arriving in between is lost |
+| double-click state `DAT_0005a790` / `94` / `98` / `9c` | written as a group by the mouse callback, read as a group by the timer hook |
+| video state record `DAT_0005efe0` (0x55 bytes), clip record `DAT_0005ef69`, cursor record | changed by cursor drawing inside the callback while main code draws; the stub's save / restore of the 0x55 bytes is what makes it work |
+| raw tick counter `DAT_0005f58c`, game clock `DAT_0005a7e4` | single step on both sides (`inc`, `add`); `FUN_00040738` sets the counter with interrupts off |
+| saved old vectors (6 bytes each) | written only during install / restore |
+
+After the handler split (6.4, step 3.2a) the logic runs where the platform delivers the event; on the DOS backend
+that is still interrupt context, so the checklist stays valid there and is re-reviewed in that step, object by
+object. The fake backend calls the logic functions between frames, where the question does not arise.
+
+### 5.9 Smoke run (not a gate)
 
 Before each tag someone starts the built programs under DOSBox-X with the game's files and plays a fixed short
 route (new party in CODE.1, into the first level, one fight, inventory, save, quit, load). It can be automated as
-far as "the program reaches the main loop and exits with the expected code when the quit key is injected". It
-catches gross integration faults of the real platform backend (interrupts, the real mouse, sound hardware), which
-the fakes by construction do not exercise. It certifies nothing and no step waits for it.
+far as "the program reaches the main loop and exits with the expected code when the quit key is injected". It catches gross integration faults of the real platform backend that no test above reaches: the real mouse
+driver calling back at arbitrary moments, sound hardware and the sound library's timer, a handler preempting a
+frame (5.8). It certifies nothing and no step waits for it.
 
-### 5.9 Gate e: compiler and platform independence
+### 5.10 Gate e: compiler and platform independence
 
 The same test suites, built with another compiler or for another platform, against the same goldens.
 
@@ -1003,6 +1123,7 @@ Entry: this branch. Gate: a (the build stays OK throughout).
 | 0.6 test framework | `tests/t.h`, `tests/t.c` (C89; CRC, line output, seeded generator, state dump helpers); conventions of 5.5 | 2 files |
 | 0.7 `make test`, `make goldens` | from `tools/refactor/testexe.py`: per test a manifest line (program, objects under test, fakes, stubs yes / no, data files needed); all tests of a program in one DOSBox-X session; results compared with `tests/golden/` and `tests/golden-local/`; `make goldens` refuses to run on anything but the exact build | Makefile, 1 tool |
 | 0.8 stub generator | as prototyped (`--stubs`), plus: the table of stub numbers to names in the failure message; data stubs initialised from the exact image on request (a test that needs a constant table of another module without linking that module) | in the tool |
+| 0.8b interrupt-level test support | as prototyped: assembler fixtures and thunks in a test link, drivers and stubs compiled with `-s`, stub numbers as `STUBS.H`, a DOS command before the test (`AUTOTYPE`), test modes; a shared helper file for: mask / unmask IRQs, fire through a vector, inject a scan code (controller command D2h), read the real-time clock safely, count PIT reloads | in the tool, 1 helper |
 | 0.9 fake platform modules for pre-refactor integration tests | `tests/fake/irq.c`, `file.c`, `mouse.c` per program (5.6): virtual clock, scripted keys and clicks, sound request log; a driver skeleton that runs the game's own start-up with a configuration block | 3 files per program, ~50 functions each |
 | 0.10 coverage report | `tools/refactor/coverage.py`: `covers:` declarations x `functions.csv` x `testability.csv` -> tested / reached / untested per module and class; `make coverage` | 1 tool |
 | 0.11 first tests | the prototypes of `tests/proto` moved onto the framework; one integration test (save round trip) to prove 0.9 | 4 tests |
@@ -1053,12 +1174,14 @@ one word per concept (member, monster, fixture, item, missile, cell, level, ques
 | 1.9 formats written down | appendix A grows into `docs/formats/*.md`, each field with the code that reads it | 15 file types |
 | 1.10 unit tests, classes 1 and 2 | every class 1 and class 2 function becomes a declared target of a passing test; order by the early-return table of 5.7 (rules first: dice, combat arithmetic, items, spell slots, character generation; then library helpers) | 343 C functions |
 | 1.11 unit tests, assembler on vectors | LZSS, strip merge, fixed-point, projection; the planar sprite conversions and block copies of the video assembler against a plain memory buffer where the routine takes a pointer | the class 1 / 2 assembler routines and those of 4.7 marked "no" in the first column |
+| 1.13 interrupt-level tests on unmodified code (5.8) | per program: handler module test (install / fire / restore; every branch of the keyboard handler: each shift key down and up, each of the 11 keypad codes, each hot key, the extended prefix E0; tick hook with the double-click timeout pending and not), mouse callback stub test, the C mouse handler as a function of five arguments (event masks: move, each button down / up, double click window, the three joystick masks with values around the +-1000 thresholds, cursor shown / hidden), mouse install call; hardware-fired property runs (timer rate at two divisors, `AUTOTYPE` keys) marked slow and run before tags, not on every `make test`; the checklist `isr_shared.csv` reviewed once and annotated (which accesses are safe and why) | 2 handler modules (19 functions each), 2 callback stubs, 2 C mouse handlers; 93 checklist objects |
 | 1.12 integration tests on unmodified code | the table of 5.6, in its order: formats first (levels, save, resources), then view, world step, screens, combat, dialogue, cinematics, character creation | 12 test groups |
 
 Exit / tag `phase1`: `make` OK; no `FUN_` / `DAT_` name left in the sources except in the database; every function
 has a name, a layer / area and a one-line description in the database; `make test` green on the exact build;
-coverage: all class 1 and 2 functions tested; every class 3 function reached by an integration test or listed with
-the reason it is not (the list is the phase 3 worklist for step 3.11).
+coverage: all class 1 and 2 functions tested; the class 4 handler and callback functions tested (5.8); every class 3
+function reached by an integration test or listed with the reason it is not (the list is the phase 3 worklist for
+step 3.11).
 Size: all 66 files, mechanically, plus the tests: on the order of 150 unit test files (several functions each) and
 12 integration groups. This is now the largest phase. Risk for the sources: low (gate a). Risk for the tests: tests
 that pass for the wrong reason (5.5, the break-it-once check) and class 3 functions that no script reaches.
@@ -1111,8 +1234,9 @@ stay green **after**.
 | step | change | tests required before = after | size (from the inventory) |
 |---|---|---|---|
 | 3.1 platform header and the fake backend | `pf_*` names for the present wrappers; game and engine code calls them instead of `open` / `read` / `int386` / `inp` directly; `src/platform/fake/` implements the same header from the fakes of 0.9 | b for the wrappers (renamed only); unit tests of the wrappers' callers that change; the whole integration suite, now linked against the fake backend, with unchanged goldens | 52 + 56 functions with direct services; 75 game functions calling platform modules |
-| 3.2 input events | handlers post events; movement intent, pause, quit request and the space latch are set by an engine function that drains the queue at the points where the globals are read today | new before the step: unit tests of the key translation and held-key functions (class 1 / 2 of `m40700`: 11 of 19); integration "scripted keys -> party position after N frames", "pause", "quit request", for each key the main loop handles; screens tests (they poll keys and mouse) | `m40700.c` (19 functions), `m29c80.c` click queue, 13 + 9 + 30 callers of key / mouse polls |
-| 3.3 time | one engine clock module: raw ticks, game clock, frame mark, wait; `FUN_00029c80` leaves the interrupt handler | unit tests of the clock functions on the virtual clock (hour roll-over at 0x438, poison period, effect expiry `FUN_0001893c`, `FUN_0002e4a0`); integration "N frames -> clock values, time of day, expired effects"; save round trip (the raw tick is in the file) | 25 + 17 + 13 + 9 call sites |
+| 3.2a handler split: hardware shell + logic function | each handler becomes a thin shell that only does what needs the machine, and a plain function with everything else: timer shell (chain to the old handler) + `on_tick()` (count, clock hook); keyboard shell (read port 60h, acknowledge on 61h, EOI) + `on_key(scancode)` (shift bits, held list, current key, hot keys); mouse stub (registers, stack switch, save / restore of video state) + `on_mouse(event, buttons, row, col, extra)`. The logic functions take no hardware input, so they are ordinary class 1 / 2 code; the fake backend delivers events by calling them. The shells stay in `platform/dos` and do not change again | before: the handler tests of 1.13, green on the exact build. After: the **same** tests, unchanged, green on the split module (they fire the shell, so they certify shell + logic together); new unit tests that call `on_tick` / `on_key` / `on_mouse` directly, whose expected values are the same check lists (no hardware needed: these run in the fast suite and, from phase 5, natively); the hardware-fired property runs once before the step's tag; `isr_shared.csv` regenerated and compared: the split must not add an object shared with handler context | `m40700` / `m17f50` 3 handlers each, `a373e7` / `a16060` stubs, `FUN_00029d18` / `FUN_000150c0` |
+| 3.2b input events | handlers post events; movement intent, pause, quit request and the space latch are set by an engine function that drains the queue at the points where the globals are read today | the direct `on_key` / `on_mouse` unit tests of 3.2a; unit tests of the key translation and held-key functions (class 1 / 2 of `m40700`: 11 of 19); integration "scripted keys -> party position after N frames", "pause", "quit request", for each key the main loop handles; screens tests (they poll keys and mouse) | `m40700.c` (19 functions), `m29c80.c` click queue, 13 + 9 + 30 callers of key / mouse polls |
+| 3.3 time | one engine clock module: raw ticks, game clock, frame mark, wait; `on_tick()` of 3.2a becomes the engine clock's entry and the game hook `FUN_00029c80` is registered with it instead of being called by name | the timer handler test and the `on_tick` unit tests of 3.2a; unit tests of the clock functions on the virtual clock (hour roll-over at 0x438, poison period, effect expiry `FUN_0001893c`, `FUN_0002e4a0`); integration "N frames -> clock values, time of day, expired effects"; save round trip (the raw tick is in the file) | 25 + 17 + 13 + 9 call sites |
 | 3.4 random numbers | `core/rng.c` with the library's generator reimplemented; every `srand` site keeps its seed expression but goes through one function | unit: the first 100000 values of `rng` equal the library's `rand` for a set of seeds (golden committed: synthetic); all tests of the 180 functions that use the generator stay green without new goldens | 32 + 6 functions |
 | 3.5 save and level formats | `res/save_fmt.c`, `res/level_fmt.c`: field-by-field readers / writers into `struct save_image` / `struct level_image`; the game copies between image and globals | integration (5.6): level load for all 32 levels, level round trip, save round trip on every sample save and on fixtures made by the test with every optional block present / absent and N > 0 missiles; after the step additionally unit tests of the serialisers on memory buffers, with the files written before the step as vectors (local goldens) | `FUN_000166e8`, `FUN_00017938`, `FUN_000271fc`, `FUN_000281b4`, `m26810.c`, `FUN_00014ef0` |
 | 3.6 world step out of the renderer | `FUN_0002bdac` is called by the caller of `FUN_0002f1c8` at the same point in the sequence (a wrapper "step and render" keeps the 14 call sites identical in effect); the sites that need "render without step" are identified, none is changed in this phase | integration: world step (state after N steps, pinned seed) and view (page, columns, draw list) separately; "step and render" for N frames -> state and page CRC; one test per call site of `FUN_0002f1c8` in rule code (spell effect, item use, mirror, end-game walk) showing the world advanced by exactly one step | 14 call sites |
@@ -1131,7 +1255,7 @@ Risks: 3.6 / 3.7 (order inside a frame; `rand` consumption order - visible only 
 3.10 (large, mechanical, ends gate b for most of the game); 3.9 (self-modifying loops and the two suspected
 original defects of 4.7: the reference must reproduce what the assembler does on the vectors, defect included);
 3.11 (the weakest certificate of the plan: an integration script only shows the paths it walks).
-Parallel: 3.1-3.5 and 3.8-3.9 are independent of each other; 3.6, 3.7, 3.10-3.12 touch the same functions and go
+Parallel: 3.1, 3.2a, 3.4, 3.5 and 3.8-3.9 are independent of each other; 3.2b and 3.3 follow 3.2a; 3.6, 3.7, 3.10-3.12 touch the same functions and go
 in sequence.
 
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
@@ -1154,22 +1278,21 @@ Exit / tag `phase4`: no `STANDIN` mark; no cast view; compiles without warnings 
 under the original compiler and Open Watcom 2; `make test` green; coverage report: no untested function among those
 changed. Size: the 47 files with marks; in practice every function of the 16 game modules is read once more.
 Risk: per function small, total volume large; a stand-in that hides a real behaviour (a `volatile` that stood for a
-hardware read order) in a class 4 function, where only the fake sees the order - those are listed and reviewed by
-hand. Parallel: fully, by function.
+hardware read order) in a device-level class 4 function - there the test reads the result back from the emulated device, which shows
+the effect but not always the order; those functions are listed and reviewed by hand. Parallel: fully, by function.
 
 After this tag the exact build is no longer needed: no new golden is taken from original code.
 
 ### 6.6 Phase 5 - portability (gate e)
 
-Entry: `phase4`. Steps in the order of 5.9: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
+Entry: `phase4`. Steps in the order of 5.10: Open Watcom 2 (DOS; the suite still runs under DOSBox-X); a host build
 of everything above the platform interface with the fake backend (the suite runs natively, in seconds, and the
 goldens captured under DOSBox-X must match - the first time the tests check the *compiler* rather than a change);
 a real modern backend (video surface, input, audio through `pf_audio.h` with an XMIDI player and a VOC mixer
 replacing AIL; files; the launcher's role taken over by `app/`); 64-bit. Exit / tag per step: `make test` green on
 that configuration. New tests written from here take their goldens from the build of tag `phase4`.
 Risks: AIL replacement (sound is tested as a list of requests, not as samples - what the player hears is outside
-every gate here), `SINTAB` code blobs, the launcher contract, and everything the fake does not model: a real
-backend is exercised only by the smoke run (5.8) and by play.
+every gate here), `SINTAB` code blobs, the launcher contract, and everything the fake does not model: a real backend is exercised only by the handler tests of 5.8 (on DOS), the smoke run (5.9) and by play.
 
 ### 6.7 Phase 6 - improvements (not lossless, by definition)
 
@@ -1194,7 +1317,8 @@ definitions (experiment 9).
 | 2 tree, exact configuration | x | | | green | green | |
 | 2 tree, modular configuration | | | x | green | green | |
 | 3.1 platform names, fake backend | | | x | x | x | |
-| 3.2, 3.3, 3.6, 3.7, 3.12 structure | | | x (untouched functions) | x (helpers) | x | |
+| 3.2a handler split | | | x (untouched functions) | x (handler tests unchanged + direct calls) | | |
+| 3.2b, 3.3, 3.6, 3.7, 3.12 structure | | | x (untouched functions) | x (helpers) | x | |
 | 3.4, 3.5, 3.8, 3.9 function-local | | | x (untouched) | x | x | |
 | 3.10, 3.11 state struct, UI out of rules | | | shrinking | x | x | |
 | 4 stand-ins | | | | x | x | |
@@ -1249,9 +1373,16 @@ Taken: **certification by unit and integration tests, not by emulated differenti
     target of a passing test before the change"); for class 3 UI glue "reached by an integration test" with a note.
     Line or branch coverage is not measured by a tool in phases 0-4 (no such tool for the original compilers); the
     branch review of phase 4 is by hand. From phase 5 a host compiler's coverage tool can measure it.
-12. **Tests for the interrupt-level code.** The real handlers, the driver callback and the AIL timer are not
-    exercised by any test (the fakes replace them). *Recommendation:* accept; keep them unchanged as long as
-    possible (they move, they are not rewritten), and rely on the smoke run for them.
+12. **Interrupt-level code: tested, then split.** (Replaces the earlier "accept as untested, move only".) The
+    handlers and the mouse callback get tests on unmodified code in phase 1 (5.8: software-fired, callback thunk,
+    hardware-fired properties) and are split in step 3.2a into a hardware shell and a logic function, certified by
+    those tests. Open points for the owner: (a) *how much of the shell may change later* - recommendation: nothing
+    after 3.2a on the DOS backend; (b) *the preemption checklist* (93 shared objects) is a review, not a test -
+    recommendation: accept, annotate it once in phase 1, re-review in 3.2a, and treat every multi-step entry as a
+    candidate improvement for phase 6 (masking or an event queue), not as something to fix during lossless steps;
+    (c) *slow tests* - the hardware-fired runs take 6 to 17 s each and assert ranges; recommendation: run them before
+    tags, keep them out of the default `make test`; (d) *the sound library's timer* stays untested third-party code -
+    recommendation: accept, with the smoke run as its only check.
 13. **Dead and debug code** (unreferenced screenshot writer in `a373e7.asm`, the environment-variable start, the
     "LZW not active" path, 17 unreferenced variables). *Recommendation:* keep through phase 2 (they are bytes of the
     image), remove in phase 4 with a note; keep the debug start, it makes short test set-ups possible.
@@ -1307,10 +1438,18 @@ how many vectors it takes before a deliberate fault in the C unpacker is caught 
   (state tables, hooks), so some class 1 / 2 functions may reach hardware after all; conversely a function is class
   3 if *any* path reaches hardware, even one a test would never take. The assembler classification is weak. The
   counts are an estimate of effort, not a guarantee per function.
-- **What tests do not cover**, by construction: behaviour nobody wrote a test for; the real interrupt handlers,
-  driver callback and AIL timer; real-time interleaving (a click arriving in the middle of a frame); sound as
-  heard. Appendix C.
-- **Running the game headless** (CD image mounted, no display) was not tried; the smoke run of 5.8 is a proposal.
+- **What tests do not cover**, by construction: behaviour nobody wrote a test for; a handler preempting other code
+  (replaced by the review checklist of 5.8); the sound library's own timer handler; the real mouse driver's timing;
+  sound as heard. Appendix C.
+- **Interrupt-level tests** (5.8): run for CODE.2 only; the CODE.1 twins (`m17f50`, `a16060`) were not run (same
+  source, other compiler; the test needs its names and its own adjacency fixture, and WASM for a CODE.1 link, which
+  the prototype tool takes from the same installation as the compiler). Not run: the divide-error handler; the C
+  mouse handler `FUN_00029d18` with counting fakes; the mouse install call checked against the emulator's driver.
+  The sound-quiet check used zero arguments only. The controller command D2h and `AUTOTYPE` were verified on
+  DOSBox-X 2026.10.01; another emulator or version may differ. The write / read columns of `isr_shared.csv` are a
+  text heuristic, and its handler context comes from the textual call graph (the mouse callback's tree is cut at
+  the resource manager).
+- **Running the game headless** (CD image mounted, no display) was not tried; the smoke run of 5.9 is a proposal.
 - **Experiment coverage**: each row of 5.2 is one trial. In particular CODE.1 keeping its SHA-1 under free-length
   names (experiment 2) and `m26810.c` surviving text changes (experiments 5, 6) are observations, not rules; short
   names for CODE.2, `m26810.c` from fragments and "another function first in the file" were not tried. Header
@@ -1483,6 +1622,8 @@ the harness and the replay corpus are special-purpose infrastructure that would 
   running); fixtures are constructed and tend to be simpler than reality.
 - *Sequencing across the whole program*: the order of generator use, of drawing and of state changes over
   thousands of frames. Integration tests cover the sequences they script (tens of frames).
+- Neither mechanism would have covered preemption by interrupt handlers either; that gap is the same in both
+  approaches and is handled by the checklist of 5.8.
 
 **What the chosen approach covers better:** boundary cases that never occur in a recorded session; a precise
 statement of what each function is supposed to do, which survives the refactoring; fast turnaround while rewriting

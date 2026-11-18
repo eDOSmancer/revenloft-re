@@ -15,7 +15,14 @@ textual (calls through function pointers are missing), and reading a platform-ow
 state, mouse record) is not "hardware": a test sets the variable.  Column `rand` says whether the call tree uses the
 random generator (the test pins it with srand).  Assembler routines are classified by the same text rules, which
 is weak for them (a routine that writes video memory through a pointer without port I/O counts as class 1 or 2);
-the AIL run-time and driver loader (a1e3b4, m1f750, lines 338-1902 of a45680.asm) are class 4 as a whole."""
+the AIL run-time and driver loader (a1e3b4, m1f750, lines 338-1902 of a45680.asm) are class 4 as a whole.
+
+Class 4 is split by the way it can be tested (column `sub`):
+  handler     interrupt handlers and their install / restore / state functions (m40700, m17f50): fired by software
+  callback    the mouse driver callback stub and its install call: entered through an assembler thunk
+  device      talks to a device or to DOS (video ports and memory, DPMI, int 33h polls, file calls): runs for real on
+              the emulated machine inside a DOS test executable
+  thirdparty  the AIL sound library: not tested; kept quiet by configuration"""
 import csv, os, collections
 D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'docs', 'refactor')
 MAXPURE = 2
@@ -62,10 +69,16 @@ for prog in ('CODE1', 'CODE2'):
             if via: k = 3; why = 'reaches %s (%s: %s)' % (via, fs[via]['module'], hard[via])
             elif nobj > MAXPURE: k = 2; why = '%d data object references in the call tree' % nobj
             else: k = 1; why = '%d data object references' % nobj
-        rows.append(dict(prog=prog, module=f['module'], kind=f['kind'], name=n, size=f['size'], cls=k, rand=int(rand), calltree=len(cl) - 1, why=why, layer=M[(prog, f['module'])]['layer']))
+        sub = ''
+        if k == 4:                                   # how a class 4 function can be tested (docs/REFACTOR.md, section 5.8)
+            if why.startswith('sound driver'): sub = 'thirdparty'
+            elif f['module'] in ('m40700', 'm17f50'): sub = 'handler'
+            elif n in ('FUN_00037894', 'FUN_00016104', 'FUN_0002a064', 'FUN_00015230'): sub = 'callback'
+            else: sub = 'device'
+        rows.append(dict(prog=prog, module=f['module'], kind=f['kind'], name=n, size=f['size'], cls=k, sub=sub, rand=int(rand), calltree=len(cl) - 1, why=why, layer=M[(prog, f['module'])]['layer']))
 with open(os.path.join(D, 'testability.csv'), 'w', newline='') as f:
-    w = csv.writer(f, lineterminator='\n'); w.writerow('prog module kind name size class rand calltree why'.split())
-    for r in rows: w.writerow([r['prog'], r['module'], r['kind'], r['name'], r['size'], r['cls'], r['rand'], r['calltree'], r['why']])
+    w = csv.writer(f, lineterminator='\n'); w.writerow('prog module kind name size class sub rand calltree why'.split())
+    for r in rows: w.writerow([r['prog'], r['module'], r['kind'], r['name'], r['size'], r['cls'], r['sub'], r['rand'], r['calltree'], r['why']])
 for kind in ('c', 'asm'):
     for prog in ('CODE1', 'CODE2'):
         c = collections.Counter(r['cls'] for r in rows if r['prog'] == prog and r['kind'] == kind)
@@ -79,6 +92,9 @@ for prog in ('CODE1', 'CODE2'):
         if c: print('%s C functions of layer %-10s class 1..4: %s' % (prog, lay, ' '.join('%4d' % c[k] for k in (1, 2, 3, 4))))
     c = collections.Counter(r['cls'] for r in rows if r['prog'] == prog and r['kind'] == 'c' and r['rand'])
     print('%s C functions whose call tree uses rand/srand, class 1..4: %s' % (prog, ' '.join('%4d' % c[k] for k in (1, 2, 3, 4))))
+for prog in ('CODE1', 'CODE2'):
+    c = collections.Counter((r['kind'], r['sub']) for r in rows if r['prog'] == prog and r['cls'] == 4)
+    print('%s class 4 by way of testing (C / asm): %s' % (prog, ', '.join('%s %d / %d' % (x, c[('c', x)], c[('asm', x)]) for x in ('handler', 'callback', 'device', 'thirdparty'))))
 print('per module (class 1 / 2 / 3 / 4):')
 for (prog, mod), m in M.items():
     c = collections.Counter(r['cls'] for r in rows if r['prog'] == prog and r['module'] == mod)

@@ -1,1161 +1,1161 @@
-prog,module,kind,name,size,class,rand,calltree,why
-CODE1,m10010,c,FUN_00010010,60,1,1,0,0 data object references
-CODE1,m10010,c,FUN_0001004c,160,3,0,2,reaches FUN_00016304 (m161c0: read)
-CODE1,m10010,c,FUN_000100ec,624,3,0,131,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_0001035c,224,1,0,0,2 data object references
-CODE1,m10010,c,FUN_0001043c,116,3,0,131,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000104b0,412,3,0,136,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_0001064c,408,3,0,133,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000107e4,2240,3,0,147,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000110a4,960,3,0,143,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011464,332,3,0,155,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000115b0,1108,3,0,147,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011a04,464,3,0,134,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011bd4,252,3,0,160,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011cd0,264,3,0,168,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011dd8,140,3,0,164,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011e64,128,3,0,164,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00011ee4,64,1,0,0,0 data object references
-CODE1,m10010,c,FUN_00011f24,628,1,0,1,2 data object references
-CODE1,m10010,c,FUN_00012198,828,2,0,0,4 data object references in the call tree
-CODE1,m10010,c,FUN_000124d4,408,3,0,131,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_0001266c,632,3,0,168,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000128e4,176,1,0,0,2 data object references
-CODE1,m10010,c,FUN_00012994,208,3,0,165,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00012a64,920,3,0,162,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00012dfc,548,3,0,139,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00013020,280,3,0,166,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00013138,208,3,0,170,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00013208,236,2,0,0,3 data object references in the call tree
-CODE1,m10010,c,FUN_000132f4,88,2,1,1,5 data object references in the call tree
-CODE1,m10010,c,FUN_0001334c,184,1,1,1,2 data object references
-CODE1,m10010,c,FUN_00013404,956,2,0,0,10 data object references in the call tree
-CODE1,m10010,c,FUN_000137c0,196,2,1,1,4 data object references in the call tree
-CODE1,m10010,c,FUN_00013884,32,2,1,6,24 data object references in the call tree
-CODE1,m10010,c,FUN_000138a4,948,3,0,133,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00013c58,1188,3,0,161,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000140fc,1000,3,1,179,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000144e4,60,1,0,0,0 data object references
-CODE1,m10010,c,FUN_00014520,220,3,0,133,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_000145fc,892,3,0,152,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00014978,148,3,0,161,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00014a0c,244,2,0,4,10 data object references in the call tree
-CODE1,m10010,c,FUN_00014b00,24,1,0,0,1 data object references
-CODE1,m10010,c,FUN_00014b18,360,2,0,1,3 data object references in the call tree
-CODE1,m10010,c,FUN_00014c80,48,3,0,2,reaches FUN_00016304 (m161c0: read)
-CODE1,m10010,c,FUN_00014cb0,164,3,0,7,reaches FUN_000162a8 (m161c0: open)
-CODE1,m10010,c,FUN_00014d54,112,3,0,129,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00014dc4,300,3,1,186,reaches FUN_00015014 (m10010: exit)
-CODE1,m10010,c,FUN_00014ef0,292,3,0,5,reaches FUN_000162c0 (m161c0: open)
-CODE1,m10010,c,FUN_00015014,120,4,0,127,exit
-CODE1,m10010,c,main,52,4,1,210,exit
-CODE1,m150c0,c,FUN_000150c0,368,3,0,19,reaches FUN_00016d54 (m164b0: cli/sti)
-CODE1,m150c0,c,FUN_00015230,76,4,0,21,int386(0x33)
-CODE1,m150c0,c,FUN_0001527c,48,1,0,0,1 data object references
-CODE1,m150c0,c,FUN_000152ac,224,3,0,141,reaches FUN_00015014 (m10010: exit)
-CODE1,m150c0,c,FUN_0001538c,40,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m150c0,c,FUN_000153b4,48,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m150c0,c,FUN_00015454,184,3,0,134,reaches FUN_00015014 (m10010: exit)
-CODE1,m150c0,c,FUN_0001550c,208,3,0,134,reaches FUN_00015014 (m10010: exit)
-CODE1,m150c0,c,FUN_000155dc,256,3,0,17,reaches FUN_00016d54 (m164b0: cli/sti)
-CODE1,m150c0,c,FUN_000156dc,164,3,0,8,reaches FUN_0001a390 (a19ca0: out)
-CODE1,m150c0,c,FUN_00015780,92,3,0,6,reaches FUN_0001a4e8 (a19ca0: out)
-CODE1,m150c0,c,FUN_000157dc,164,3,0,12,reaches FUN_00016d54 (m164b0: cli/sti)
-CODE1,m15880,c,FUN_00015880,300,1,0,0,1 data object references
-CODE1,m15880,c,FUN_000159ac,136,1,0,0,0 data object references
-CODE1,m15880,c,FUN_00015a34,304,2,0,2,3 data object references in the call tree
-CODE1,m15880,c,FUN_00015b64,556,2,0,0,5 data object references in the call tree
-CODE1,m15d90,c,FUN_00015d90,444,1,0,0,1 data object references
-CODE1,m15d90,c,FUN_00015f4c,440,2,0,1,4 data object references in the call tree
-CODE1,a16060,asm,FUN_00016104,134,4,0,20,cli/sti
-CODE1,m161c0,c,FUN_000161c0,16,1,0,0,0 data object references
-CODE1,m161c0,c,FUN_000161d0,48,1,0,0,0 data object references
-CODE1,m161c0,c,FUN_00016200,32,4,0,0,access
-CODE1,m161c0,c,FUN_00016220,44,4,0,0,_dos_findfirst
-CODE1,m161c0,c,FUN_0001624c,36,4,0,0,_dos_findnext
-CODE1,m161c0,c,FUN_00016270,12,1,0,0,1 data object references
-CODE1,m161c0,c,FUN_0001627c,44,4,0,0,_dos_findfirst
-CODE1,m161c0,c,FUN_000162a8,24,4,0,0,open
-CODE1,m161c0,c,FUN_000162c0,24,4,0,0,open
-CODE1,m161c0,c,FUN_000162d8,24,4,0,0,creat
-CODE1,m161c0,c,FUN_000162f0,20,4,0,0,close
-CODE1,m161c0,c,FUN_00016304,28,4,0,0,read
-CODE1,m161c0,c,FUN_00016320,28,4,0,0,write
-CODE1,m161c0,c,FUN_0001633c,28,4,0,0,lseek
-CODE1,m161c0,c,FUN_00016358,76,3,0,2,reaches FUN_00016304 (m161c0: read)
-CODE1,m161c0,c,FUN_000163a4,20,4,0,0,unlink
-CODE1,m161c0,c,FUN_000163b8,32,4,0,0,_dos_setdrive
-CODE1,m161c0,c,FUN_000163d8,28,4,0,0,_dos_getdrive
-CODE1,m161c0,c,FUN_000163f4,24,3,0,2,reaches FUN_000163b8 (m161c0: _dos_setdrive)
-CODE1,m161c0,c,FUN_0001640c,24,4,0,0,getcwd
-CODE1,m161c0,c,FUN_00016424,108,4,0,2,chdir
-CODE1,m161c0,c,FUN_00016490,32,4,0,0,mkdir
-CODE1,m164b0,c,FUN_000164b0,44,1,1,0,0 data object references
-CODE1,m164b0,c,FUN_000164dc,172,3,0,8,reaches FUN_00019ca0 (a19ca0: 0xA0000)
-CODE1,m164b0,c,FUN_00016588,28,1,0,1,1 data object references
-CODE1,m164b0,c,FUN_000165a4,28,1,0,1,2 data object references
-CODE1,m164b0,c,FUN_000165c0,40,3,0,1,reaches FUN_0001a05c (a19ca0: out)
-CODE1,m164b0,c,FUN_000165e8,48,3,0,1,reaches FUN_0001a05c (a19ca0: out)
-CODE1,m164b0,c,FUN_00016618,28,3,0,1,reaches FUN_0001a010 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016634,32,3,0,1,reaches FUN_0001a010 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016654,32,3,0,1,reaches FUN_0001a2b0 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016674,32,3,0,1,reaches FUN_0001a2b0 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016694,20,3,0,1,reaches FUN_0001a21c (a19ca0: out)
-CODE1,m164b0,c,FUN_000166a8,24,3,0,1,reaches FUN_0001a21c (a19ca0: out)
-CODE1,m164b0,c,FUN_000166c0,132,3,0,1,reaches FUN_0001a484 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016744,132,3,0,1,reaches FUN_0001a4e8 (a19ca0: out)
-CODE1,m164b0,c,FUN_000167c8,44,3,0,2,reaches FUN_0001a6f0 (a19ca0: out)
-CODE1,m164b0,c,FUN_000167f4,48,3,0,2,reaches FUN_0001a7e8 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016824,48,3,0,2,reaches FUN_0001a8f4 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016854,432,3,0,3,reaches FUN_0001a6f0 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016a04,444,3,0,3,reaches FUN_0001a7e8 (a19ca0: out)
-CODE1,m164b0,c,FUN_00016bc0,132,1,0,0,1 data object references
-CODE1,m164b0,c,FUN_00016c44,28,1,0,0,1 data object references
-CODE1,m164b0,c,FUN_00016c60,56,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m164b0,c,FUN_00016c98,104,4,0,130,cli/sti
-CODE1,m164b0,c,FUN_00016d00,84,4,0,133,cli/sti
-CODE1,m164b0,c,FUN_00016d54,88,4,0,4,cli/sti
-CODE1,m164b0,c,FUN_00016dac,60,3,0,129,reaches FUN_00015014 (m10010: exit)
-CODE1,m164b0,c,FUN_00016de8,104,4,0,131,cli/sti
-CODE1,m164b0,c,FUN_00016e50,96,4,0,4,cli/sti
-CODE1,m164b0,c,FUN_00016eb0,57,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m16f10,c,FUN_00016f10,100,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_00016f74,56,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_00016fac,20,4,0,0,dosmem
-CODE1,m16f10,c,FUN_00016fc0,52,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_00016ff4,104,4,0,1,dosmem
-CODE1,m16f10,c,FUN_0001705c,64,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_0001709c,96,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_000170fc,64,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_0001713c,72,4,0,0,int386(0x31)
-CODE1,m16f10,c,FUN_00017184,56,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m16f10,c,FUN_000171bc,12,4,0,0,_memmax
-CODE1,m16f10,c,FUN_000171c8,120,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m16f10,c,FUN_00017240,96,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_000172d0,16,1,0,0,1 data object references
-CODE1,m172d0,c,FUN_000172e0,72,3,0,2,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_00017328,56,3,0,1,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_00017360,44,3,0,2,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_0001738c,224,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_0001746c,100,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_000174d0,156,3,0,2,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_0001756c,132,3,0,4,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_000175f0,60,3,0,5,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_0001762c,80,3,0,3,reaches FUN_00016304 (m161c0: read)
-CODE1,m172d0,c,FUN_0001767c,436,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017830,20,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017844,36,1,0,0,0 data object references
-CODE1,m172d0,c,FUN_00017868,220,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017944,132,3,0,2,reaches FUN_0001a484 (a19ca0: out)
-CODE1,m172d0,c,FUN_000179c8,156,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017a64,32,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017a84,48,1,0,0,0 data object references
-CODE1,m172d0,c,FUN_00017ab4,72,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017afc,84,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017b50,36,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017b74,32,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017b94,120,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017c0c,164,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017cb0,184,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017d68,24,1,0,0,2 data object references
-CODE1,m172d0,c,FUN_00017d80,92,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017ddc,12,1,0,0,1 data object references
-CODE1,m172d0,c,FUN_00017de8,12,1,0,0,1 data object references
-CODE1,m172d0,c,FUN_00017df4,16,1,0,0,1 data object references
-CODE1,m172d0,c,FUN_00017e04,64,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017e44,40,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m172d0,c,FUN_00017e6c,228,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m17f50,c,FUN_00017f50,12,1,0,0,1 data object references
-CODE1,m17f50,c,LAB_00017f5c,48,1,0,1,2 data object references
-CODE1,m17f50,c,FUN_00017f8c,28,4,0,0,cli/sti
-CODE1,m17f50,c,FUN_00017fa8,132,2,0,0,5 data object references in the call tree
-CODE1,m17f50,c,FUN_0001802c,96,2,0,1,9 data object references in the call tree
-CODE1,m17f50,c,FUN_0001808c,48,1,0,0,2 data object references
-CODE1,m17f50,c,FUN_000180bc,436,4,0,2,cli/sti
-CODE1,m17f50,c,FUN_00018270,8,1,0,0,0 data object references
-CODE1,m17f50,c,FUN_00018278,20,1,0,0,1 data object references
-CODE1,m17f50,c,FUN_0001828c,24,1,0,0,1 data object references
-CODE1,m17f50,c,FUN_000182a4,28,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m17f50,c,FUN_000182c0,44,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m17f50,c,FUN_000182ec,24,1,0,0,2 data object references
-CODE1,m17f50,c,FUN_00018304,24,2,0,0,3 data object references in the call tree
-CODE1,m17f50,c,FUN_0001831c,28,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m17f50,c,LAB_00018338,96,4,0,128,setvect
-CODE1,m17f50,c,FUN_00018398,140,4,0,3,getvect
-CODE1,m17f50,c,FUN_00018424,96,4,0,0,setvect
-CODE1,m17f50,c,FUN_00018484,28,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_000184d0,16,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_000184e0,24,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_000184f8,28,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018514,148,3,0,3,reaches FUN_0001a05c (a19ca0: out)
-CODE1,m184d0,c,FUN_000185a8,44,1,0,1,0 data object references
-CODE1,m184d0,c,FUN_000185d4,88,3,0,5,reaches FUN_00016d54 (m164b0: cli/sti)
-CODE1,m184d0,c,FUN_0001862c,32,3,0,6,reaches FUN_00016d54 (m164b0: cli/sti)
-CODE1,m184d0,c,FUN_0001864c,88,3,0,3,reaches FUN_0001a6f0 (a19ca0: out)
-CODE1,m184d0,c,FUN_000186a4,32,3,0,4,reaches FUN_0001a6f0 (a19ca0: out)
-CODE1,m184d0,c,FUN_000186c4,44,3,0,129,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_000186f0,40,1,0,1,0 data object references
-CODE1,m184d0,c,FUN_00018718,40,1,0,1,0 data object references
-CODE1,m184d0,c,FUN_00018740,72,2,0,2,4 data object references in the call tree
-CODE1,m184d0,c,FUN_00018788,60,2,0,2,3 data object references in the call tree
-CODE1,m184d0,c,FUN_000187c4,20,1,0,1,2 data object references
-CODE1,m184d0,c,FUN_000187d8,216,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_000188b0,40,4,0,128,sound()
-CODE1,m184d0,c,FUN_000188d8,32,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_000188f8,32,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018918,40,1,0,0,0 data object references
-CODE1,m184d0,c,FUN_00018940,16,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018950,16,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018960,24,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018978,140,3,0,3,reaches FUN_000162a8 (m161c0: open)
-CODE1,m184d0,c,FUN_00018a04,400,3,0,130,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00018b94,80,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00018be4,92,1,0,0,2 data object references
-CODE1,m184d0,c,FUN_00018c40,148,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00018cd4,56,1,0,0,2 data object references
-CODE1,m184d0,c,FUN_00018d0c,228,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00018df0,24,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018e08,52,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00018e3c,924,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_000191d8,416,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019378,200,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019440,72,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00019488,72,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_000194d0,80,2,0,1,4 data object references in the call tree
-CODE1,m184d0,c,FUN_00019520,44,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_0001954c,92,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_000195a8,20,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_000195bc,360,4,1,154,_harderr
-CODE1,m184d0,c,FUN_00019724,84,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019778,92,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_000197d4,20,4,0,1,exit
-CODE1,m184d0,c,FUN_000197e8,44,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019814,96,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019874,576,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019ab4,16,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00019ac4,16,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00019ad4,20,1,0,0,1 data object references
-CODE1,m184d0,c,FUN_00019ae8,220,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m184d0,c,FUN_00019bc4,28,3,0,128,reaches FUN_00015014 (m10010: exit)
-CODE1,m19be0,c,FUN_00019be0,100,3,0,8,reaches FUN_0001a6f0 (a19ca0: out)
-CODE1,m19be0,c,FUN_00019c44,92,3,0,3,reaches FUN_0001aea8 (a19ca0: 0xA0000)
-CODE1,a19ca0,asm,FUN_00019ca0,340,4,0,0,0xA0000
-CODE1,a19ca0,asm,FUN_00019df4,188,4,0,0,int
-CODE1,a19ca0,asm,FUN_00019eb0,352,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a010,76,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a05c,448,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a21c,148,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a2b0,172,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a35c,16,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001a36c,36,1,0,0,1 data object references
-CODE1,a19ca0,asm,FUN_0001a390,88,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a3e8,140,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a474,16,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001a484,100,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a4e8,112,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a8f4,300,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001aa20,496,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a7e8,268,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001a558,36,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001a57c,76,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001a5c8,176,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001a678,120,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001a6f0,248,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001ac10,508,4,0,0,out
-CODE1,a19ca0,asm,FUN_0001ae0c,156,1,0,0,0 data object references
-CODE1,a19ca0,asm,FUN_0001aea8,326,4,0,0,0xA0000
-CODE1,m1b060,c,FUN_0001b060,152,3,0,130,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001b0f8,824,3,0,142,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001b430,164,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001b4d4,72,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001b51c,88,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001b574,36,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001b598,76,2,0,0,3 data object references in the call tree
-CODE1,m1b060,c,FUN_0001b5e4,220,3,0,4,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001b6c0,44,3,0,1,reaches FUN_0001ec9d (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001b6ec,96,3,0,2,reaches FUN_0001ec9d (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001b74c,16,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001b75c,16,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001b76c,184,3,0,12,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001b824,208,3,0,12,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001b8f4,272,3,0,14,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001ba04,148,3,0,130,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001ba98,232,3,0,10,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001bb80,108,3,0,2,reaches FUN_0001ed0b (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001bbec,48,3,0,13,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001bc1c,152,3,0,130,reaches FUN_00015014 (m10010: exit)
-CODE1,m1b060,c,FUN_0001bcb4,108,3,0,12,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001bd20,100,3,0,3,reaches FUN_0001ed15 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001bd84,72,3,0,1,reaches FUN_0001ed33 (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001bdcc,12,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001bdd8,12,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001bde4,68,3,0,1,reaches FUN_0001ed0b (a1e3b4: sound driver (AIL))
-CODE1,m1b060,c,FUN_0001be28,12,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001be34,12,1,0,0,1 data object references
-CODE1,m1b060,c,FUN_0001be40,48,3,0,11,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
-CODE1,m1be70,c,FUN_0001be70,200,1,0,0,1 data object references
-CODE1,m1be70,c,FUN_0001bf38,168,3,0,5,reaches FUN_0001a010 (a19ca0: out)
-CODE1,m1be70,c,FUN_0001bfe0,156,3,0,5,reaches FUN_0001a010 (a19ca0: out)
-CODE1,m1be70,c,FUN_0001c07c,60,1,0,0,0 data object references
-CODE1,m1be70,c,FUN_0001c0b8,88,1,0,0,0 data object references
-CODE1,m1be70,c,FUN_0001c110,108,1,0,0,0 data object references
-CODE1,m1be70,c,FUN_0001c17c,52,3,0,4,reaches FUN_0001a010 (a19ca0: out)
-CODE1,m1be70,c,FUN_0001c1b0,120,1,0,0,0 data object references
-CODE1,m1be70,c,FUN_0001c228,44,3,0,1,reaches FUN_000162a8 (m161c0: open)
-CODE1,m1be70,c,FUN_0001c254,124,3,0,6,reaches FUN_000162a8 (m161c0: open)
-CODE1,m1c2d0,c,FUN_0001c2d0,464,3,0,138,reaches FUN_00015014 (m10010: exit)
-CODE1,m1c2d0,c,FUN_0001c4a0,64,3,0,5,reaches FUN_00016f74 (m16f10: int386(0x31))
-CODE1,m1c2d0,c,FUN_0001c4e0,156,3,0,131,reaches FUN_00015014 (m10010: exit)
-CODE1,m1c2d0,c,FUN_0001c57c,52,3,0,2,reaches FUN_0001ec2f (a1e3b4: sound driver (AIL))
-CODE1,m1c2d0,c,FUN_0001c5b0,88,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1c2d0,c,FUN_0001c608,36,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1c2d0,c,FUN_0001c62c,36,3,0,3,reaches FUN_0001ec2f (a1e3b4: sound driver (AIL))
-CODE1,m1c2d0,c,FUN_0001c650,16,1,0,0,1 data object references
-CODE1,m1c2d0,c,FUN_0001c660,48,3,0,1,reaches FUN_0001ec2f (a1e3b4: sound driver (AIL))
-CODE1,m1c2d0,c,FUN_0001c690,96,1,0,0,2 data object references
-CODE1,m1c2d0,c,FUN_0001c6f0,8,1,0,0,0 data object references
-CODE1,m1c2d0,c,FUN_0001c6f8,168,3,0,132,reaches FUN_00015014 (m10010: exit)
-CODE1,a1c7a0,asm,FUN_0001c7a0,292,4,0,1,out
-CODE1,a1c7a0,asm,FUN_0001c8c4,272,4,0,1,out
-CODE1,a1c7a0,asm,FUN_0001c9d4,248,4,0,1,out
-CODE1,a1c7a0,asm,FUN_0001cacc,264,4,0,1,out
-CODE1,a1c7a0,asm,FUN_0001cbd4,27,1,0,0,1 data object references
-CODE1,m1cef0,c,FUN_0001cef0,84,4,0,0,int386(0x31)
-CODE1,m1cef0,c,FUN_0001cf44,84,3,0,1,reaches FUN_0001cef0 (m1cef0: int386(0x31))
-CODE1,m1cef0,c,FUN_0001cf98,244,4,0,127,exit
-CODE1,m1cef0,c,FUN_0001d08c,40,1,0,1,1 data object references
-CODE1,m1cef0,c,FUN_0001d0b4,88,2,0,1,4 data object references in the call tree
-CODE1,m1cef0,c,FUN_0001d10c,36,1,0,1,1 data object references
-CODE1,m1cef0,c,FUN_0001d130,36,1,0,1,1 data object references
-CODE1,m1cef0,c,FUN_0001d154,40,2,0,3,5 data object references in the call tree
-CODE1,m1cef0,c,FUN_0001d17c,108,3,0,130,reaches FUN_00015014 (m10010: exit)
-CODE1,a1db80,asm,FUN_0001db80,272,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,a1db80,asm,FUN_0001dc90,336,1,0,0,1 data object references
-CODE1,m1dde0,c,FUN_0001dde0,7,1,0,0,0 data object references
-CODE1,m1e0d0,c,FUN_0001e0d0,164,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1e0d0,c,FUN_0001e174,28,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1e190,c,FUN_0001e190,100,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1e190,c,FUN_0001e1f4,20,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1e190,c,FUN_0001e208,100,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,m1e190,c,FUN_0001e26c,20,3,0,127,reaches FUN_00015014 (m10010: exit)
-CODE1,a1e3b4,asm,FUN_0001e680,106,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001e6ea,801,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ea0b,143,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ea9a,46,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001eac8,31,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001eae7,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001eaf1,298,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec1b,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec25,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec2f,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec39,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec43,70,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec89,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec93,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ec9d,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001eca7,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ecb1,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ecbb,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ecc5,40,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001eced,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ecf7,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ed01,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ed0b,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ed15,20,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ed29,10,4,0,0,sound driver (AIL)
-CODE1,a1e3b4,asm,FUN_0001ed33,173,4,0,0,sound driver (AIL)
-CODE1,m1ede0,c,FUN_0001ede0,7,1,0,0,0 data object references
-CODE1,m1f750,c,FUN_0001f750,104,4,0,0,sound driver (AIL)
-CODE1,m1f750,c,FUN_0001f7b8,268,4,0,1,sound driver (AIL)
-CODE1,m1f750,c,FUN_0001f8c4,980,4,0,130,sound driver (AIL)
-CODE2,m10010,c,FUN_00010010,100,1,0,0,2 data object references
-CODE2,m10010,c,FUN_00010074,68,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m10010,c,FUN_000100b8,324,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m10010,c,FUN_000101fc,172,2,0,3,7 data object references in the call tree
-CODE2,m10010,c,FUN_000102a8,1048,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m106c0,c,FUN_000106c0,64,2,0,0,4 data object references in the call tree
-CODE2,m106c0,c,FUN_00010700,148,2,0,0,5 data object references in the call tree
-CODE2,m106c0,c,FUN_00010794,80,2,0,0,3 data object references in the call tree
-CODE2,m106c0,c,FUN_000107e4,88,1,0,0,2 data object references
-CODE2,m106c0,c,FUN_0001083c,248,2,0,1,9 data object references in the call tree
-CODE2,m106c0,c,FUN_00010934,124,2,0,3,3 data object references in the call tree
-CODE2,m106c0,c,FUN_000109b0,444,2,0,0,4 data object references in the call tree
-CODE2,m106c0,c,FUN_00010b6c,144,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00010bfc,180,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00010cb0,1044,3,0,118,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_000110c4,228,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_000111a8,128,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00011228,372,3,0,109,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_0001139c,444,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00011558,732,2,0,2,12 data object references in the call tree
-CODE2,m106c0,c,FUN_00011834,980,3,1,109,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00011c08,32,1,0,0,1 data object references
-CODE2,m106c0,c,FUN_00011c28,40,1,0,0,1 data object references
-CODE2,m106c0,c,FUN_00011c50,88,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00011ca8,60,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00011ce4,648,3,0,128,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00011f6c,272,3,1,144,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_0001207c,348,3,1,158,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_000121d8,380,3,0,146,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00012354,100,4,0,0,int386(0x17)
-CODE2,m106c0,c,FUN_000123b8,188,1,0,0,1 data object references
-CODE2,m106c0,c,FUN_00012474,628,4,0,106,fputc
-CODE2,m106c0,c,FUN_000126e8,844,4,0,112,fflush
-CODE2,m106c0,c,FUN_00012a34,180,3,0,116,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m106c0,c,FUN_00012ae8,712,3,0,111,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00012db0,1792,3,1,458,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m106c0,c,FUN_000134b0,388,3,0,143,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m106c0,c,FUN_00013634,476,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m13810,c,FUN_00013810,16,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13810,c,FUN_00013820,24,1,0,0,1 data object references
-CODE2,m13810,c,FUN_00013838,576,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00013a78,396,2,0,1,9 data object references in the call tree
-CODE2,m13a78,c,FUN_00013c04,480,2,0,1,10 data object references in the call tree
-CODE2,m13a78,c,FUN_00013de4,192,2,0,0,3 data object references in the call tree
-CODE2,m13a78,c,FUN_00013ea4,212,2,0,0,3 data object references in the call tree
-CODE2,m13a78,c,FUN_00013f78,200,3,1,130,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00014040,192,2,0,5,12 data object references in the call tree
-CODE2,m13a78,c,FUN_00014100,296,2,0,6,19 data object references in the call tree
-CODE2,m13a78,c,FUN_00014228,460,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m13a78,c,FUN_000143f4,220,1,0,1,2 data object references
-CODE2,m13a78,c,FUN_000144d0,332,3,1,156,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_0001461c,2752,3,1,439,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m13a78,c,FUN_000150dc,176,1,0,0,1 data object references
-CODE2,m13a78,c,FUN_0001518c,1004,3,0,143,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015578,288,3,0,7,reaches FUN_00039ca0 (a39922: out)
-CODE2,m13a78,c,FUN_00015698,748,3,0,127,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015984,144,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015a14,144,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015aa4,312,3,0,153,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015bdc,168,2,0,0,5 data object references in the call tree
-CODE2,m13a78,c,FUN_00015c84,176,3,0,155,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015d34,156,3,0,156,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015dd0,104,3,0,109,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00015e38,180,3,0,24,reaches FUN_00039ca0 (a39922: out)
-CODE2,m13a78,c,FUN_00015eec,284,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00016008,676,3,1,134,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_000162ac,168,3,0,125,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00016354,240,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00016444,260,3,0,125,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00016548,416,3,1,436,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m13a78,c,FUN_000166e8,1408,3,0,6,reaches FUN_000412b4 (m411e0: open)
-CODE2,m13a78,c,FUN_00016c68,1032,2,0,1,6 data object references in the call tree
-CODE2,m13a78,c,FUN_00017938,168,3,1,430,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m13a78,c,FUN_00017070,300,3,0,109,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_0001719c,28,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_000171b8,448,3,1,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_00017378,40,1,0,0,1 data object references
-CODE2,m13a78,c,FUN_000173a0,556,4,0,111,_dos_findfirst
-CODE2,m13a78,c,FUN_000175cc,468,3,0,125,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_000177a0,212,4,1,149,chdir
-CODE2,m13a78,c,FUN_00017874,196,4,1,434,chdir
-CODE2,m13a78,c,FUN_000179e0,436,4,1,145,chdir
-CODE2,m13a78,c,FUN_00017b94,432,4,1,436,chdir
-CODE2,m13a78,c,FUN_00017d44,760,3,1,129,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_0001803c,112,3,1,132,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m13a78,c,FUN_000180ac,1560,3,1,617,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m186c4,c,FUN_000186c4,88,3,0,145,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001871c,544,3,0,9,reaches FUN_000412ec (m411e0: read)
-CODE2,m186c4,c,FUN_0001893c,324,3,1,155,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_00018a80,520,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_00018c88,108,2,0,0,3 data object references in the call tree
-CODE2,m186c4,c,FUN_00018cf4,892,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_00019070,760,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_00019368,176,2,0,1,7 data object references in the call tree
-CODE2,m186c4,c,FUN_00019418,200,3,0,132,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_000194e0,224,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_000195c0,288,3,0,135,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_000196e0,176,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_00019790,956,3,1,428,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_00019b4c,580,3,0,158,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_00019d90,1220,2,1,4,12 data object references in the call tree
-CODE2,m186c4,c,FUN_0001a254,872,3,1,168,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001a5bc,80,3,0,152,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001a60c,92,3,0,152,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001a668,300,3,0,161,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001a794,268,3,0,160,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001a8a0,400,3,0,162,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001aa30,404,3,0,161,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001abc4,104,2,0,2,8 data object references in the call tree
-CODE2,m186c4,c,FUN_0001ac2c,248,3,1,429,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_0001ad24,268,3,1,156,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m186c4,c,FUN_0001ae30,168,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_0001aed8,340,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_0001b02c,996,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_0001b410,264,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_0001b518,476,3,1,428,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m186c4,c,FUN_0001b6f4,604,2,0,0,3 data object references in the call tree
-CODE2,m186c4,c,FUN_0001b950,3508,3,1,452,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1c704,c,FUN_0001c704,192,2,0,10,14 data object references in the call tree
-CODE2,m1c704,c,FUN_0001c7c4,72,1,0,0,2 data object references
-CODE2,m1c704,c,FUN_0001c80c,260,2,1,5,10 data object references in the call tree
-CODE2,m1c704,c,FUN_0001c910,144,1,0,0,1 data object references
-CODE2,m1c704,c,FUN_0001c9a0,152,3,1,29,reaches FUN_000412ec (m411e0: read)
-CODE2,m1c704,c,FUN_0001ca38,164,2,0,0,5 data object references in the call tree
-CODE2,m1c704,c,FUN_0001cadc,236,3,1,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1c704,c,FUN_0001cbc8,300,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1c704,c,FUN_0001ccf4,80,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1c704,c,FUN_0001cd44,416,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1c704,c,FUN_0001cee4,72,1,1,1,2 data object references
-CODE2,m1c704,c,FUN_0001cf2c,92,1,1,1,2 data object references
-CODE2,m1c704,c,FUN_0001cf88,296,2,0,0,3 data object references in the call tree
-CODE2,m1c704,c,FUN_0001d0b0,304,2,1,2,6 data object references in the call tree
-CODE2,m1c704,c,FUN_0001d1e0,776,2,1,8,32 data object references in the call tree
-CODE2,m1c704,c,FUN_0001d4e8,104,1,0,0,1 data object references
-CODE2,m1c704,c,FUN_0001d550,1404,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1c704,c,FUN_0001dacc,200,2,0,0,4 data object references in the call tree
-CODE2,m1c704,c,FUN_0001db94,64,2,0,1,4 data object references in the call tree
-CODE2,m1c704,c,FUN_0001dbd4,168,1,0,0,2 data object references
-CODE2,m1c704,c,FUN_0001dc7c,296,2,1,1,3 data object references in the call tree
-CODE2,m1c704,c,FUN_0001dda4,644,2,1,8,20 data object references in the call tree
-CODE2,m1c704,c,FUN_0001e028,148,2,0,1,3 data object references in the call tree
-CODE2,m1c704,c,FUN_0001e0bc,60,1,0,0,2 data object references
-CODE2,m1c704,c,FUN_0001e0f8,396,2,1,3,7 data object references in the call tree
-CODE2,m1c704,c,FUN_0001e284,756,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1c704,c,FUN_0001e578,120,1,0,0,2 data object references
-CODE2,m1c704,c,FUN_0001e5f0,1184,3,1,434,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1ea90,c,FUN_0001ea90,44,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1ea90,c,FUN_0001eabc,28,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1ea90,c,FUN_0001ead8,100,3,0,3,reaches FUN_000412ec (m411e0: read)
-CODE2,m1ea90,c,FUN_0001eb3c,224,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1ea90,c,FUN_0001ec1c,708,3,0,141,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1eee0,c,FUN_0001eee0,52,1,0,0,2 data object references
-CODE2,m1eee0,c,FUN_0001ef14,32,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001ef34,60,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001ef70,48,1,0,1,2 data object references
-CODE2,m1eee0,c,FUN_0001efa0,456,2,0,17,24 data object references in the call tree
-CODE2,m1eee0,c,FUN_0001f168,176,1,0,0,0 data object references
-CODE2,m1eee0,c,FUN_0001f218,32,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001f238,60,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001f274,28,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001f290,36,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001f2b4,32,1,0,0,0 data object references
-CODE2,m1eee0,c,FUN_0001f2d4,52,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001f308,96,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0001f368,40,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_0001f390,124,1,0,0,2 data object references
-CODE2,m1eee0,c,FUN_0001f40c,164,2,0,1,3 data object references in the call tree
-CODE2,m1eee0,c,FUN_0001f4b0,144,2,0,1,4 data object references in the call tree
-CODE2,m1eee0,c,FUN_0001f540,184,3,0,125,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0001f5f8,116,1,0,0,2 data object references
-CODE2,m1eee0,c,FUN_0001f66c,292,3,1,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0001f790,1524,3,1,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0001fd84,96,2,0,1,4 data object references in the call tree
-CODE2,m1eee0,c,FUN_0001fde4,96,1,0,0,2 data object references
-CODE2,m1eee0,c,FUN_0001fe44,140,2,0,2,6 data object references in the call tree
-CODE2,m1eee0,c,FUN_0001fed0,108,3,0,125,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0001ff3c,396,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_000200c8,64,3,0,124,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00020108,80,3,0,124,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00020158,2328,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00020a70,332,3,0,111,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00020bbc,1008,3,0,115,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00020fac,264,3,0,136,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_000210b4,216,3,0,136,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0002118c,220,3,0,116,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00021268,132,3,0,149,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_000212ec,192,3,1,173,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_000213ac,88,1,0,0,0 data object references
-CODE2,m1eee0,c,FUN_00021404,556,2,0,5,8 data object references in the call tree
-CODE2,m1eee0,c,FUN_00021630,368,3,1,112,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_000217a0,824,3,1,171,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00021ad8,328,3,1,175,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00021c20,28,1,0,0,0 data object references
-CODE2,m1eee0,c,FUN_00021c3c,884,3,1,143,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00021fb0,124,3,1,172,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_0002202c,108,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_00022098,36,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_000220bc,108,1,0,0,1 data object references
-CODE2,m1eee0,c,FUN_00022128,88,1,0,1,0 data object references
-CODE2,m1eee0,c,FUN_00022180,752,3,1,180,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00022470,692,3,0,170,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00022724,612,3,1,174,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00022988,664,3,1,175,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00022c20,592,3,1,174,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,P,,1,0,0,0 data object references
-CODE2,m1eee0,c,FUN_00022e70,560,3,1,467,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m1eee0,c,FUN_000230a0,120,3,1,132,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m1eee0,c,FUN_00023118,196,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m231dc,c,FUN_000231dc,108,1,0,0,2 data object references
-CODE2,m231dc,c,FUN_00023248,32,3,0,1,reaches FUN_0004131c (m411e0: lseek)
-CODE2,m231dc,c,FUN_00023268,28,1,0,0,2 data object references
-CODE2,m231dc,c,FUN_00023284,24,1,0,0,2 data object references
-CODE2,m231dc,c,FUN_0002329c,24,1,0,0,2 data object references
-CODE2,m231dc,c,FUN_000232b4,40,1,0,0,2 data object references
-CODE2,m231dc,c,FUN_000232dc,48,2,0,1,4 data object references in the call tree
-CODE2,m231dc,c,FUN_0002330c,192,3,0,1,reaches FUN_00037a90 (a373e7: out)
-CODE2,m231dc,c,FUN_000233cc,188,3,0,5,reaches FUN_00039aa4 (a39922: out)
-CODE2,m231dc,c,FUN_00023488,316,3,0,9,reaches FUN_00039aa4 (a39922: out)
-CODE2,m231dc,c,FUN_000235c4,624,3,0,135,reaches FUN_00037aec (a373e7: 0xA0000)
-CODE2,m231dc,c,FUN_00023834,376,3,0,145,reaches FUN_00037aec (a373e7: 0xA0000)
-CODE2,m231dc,c,FUN_000239ac,300,3,0,9,reaches FUN_00039ca0 (a39922: out)
-CODE2,m231dc,c,FUN_00023ad8,432,3,0,121,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m231dc,c,FUN_00023c88,624,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m231dc,c,FUN_00023ef8,120,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00023f70,100,3,0,3,reaches FUN_000412ec (m411e0: read)
-CODE2,m23f70,c,FUN_00023fd4,324,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_00024118,160,1,0,0,1 data object references
-CODE2,m23f70,c,FUN_000241b8,96,3,0,4,reaches FUN_000412ec (m411e0: read)
-CODE2,m23f70,c,FUN_00024218,244,3,0,113,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_0002430c,940,2,0,0,4 data object references in the call tree
-CODE2,m23f70,c,FUN_000246b8,36,3,0,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_000246dc,532,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_000248f0,368,2,0,3,12 data object references in the call tree
-CODE2,m23f70,c,FUN_00024a60,124,1,0,0,1 data object references
-CODE2,m23f70,c,FUN_00024adc,260,3,1,146,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_00024be0,96,1,0,0,2 data object references
-CODE2,m23f70,c,FUN_00024c40,100,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00024ca4,504,3,1,156,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_00024e9c,292,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00024fc0,144,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00025050,244,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00025144,36,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00025168,164,3,0,5,reaches FUN_000412ec (m411e0: read)
-CODE2,m23f70,c,FUN_0002520c,116,3,0,5,reaches FUN_000412ec (m411e0: read)
-CODE2,m23f70,c,FUN_00025280,160,2,0,0,5 data object references in the call tree
-CODE2,m23f70,c,FUN_00025320,108,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_0002538c,112,2,0,0,3 data object references in the call tree
-CODE2,m23f70,c,FUN_000253fc,312,2,0,2,8 data object references in the call tree
-CODE2,m23f70,c,FUN_00025534,2244,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00025df8,44,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00025e24,20,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_00025e38,508,3,1,137,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_00026400,292,3,0,112,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_00026034,88,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_0002608c,448,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_0002624c,272,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_0002635c,104,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m23f70,c,FUN_000263c4,60,3,0,113,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m23f70,c,FUN_00026524,748,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m26810,c,FUN_00026810,92,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m26810,c,FUN_0002686c,92,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m26810,c,FUN_000268c8,108,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m26810,c,FUN_00026934,92,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m26810,c,FUN_00026990,200,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m26810,c,FUN_00026a58,48,3,0,2,reaches FUN_000412ec (m411e0: read)
-CODE2,m26810,c,FUN_00026a88,84,1,0,0,2 data object references
-CODE2,m26810,c,FUN_00026adc,500,2,0,4,11 data object references in the call tree
-CODE2,m26810,c,FUN_00026cd0,52,3,0,8,reaches FUN_000412a0 (m411e0: open)
-CODE2,m26810,c,FUN_00026d04,936,3,0,115,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m270ac,c,FUN_000270ac,292,2,0,0,3 data object references in the call tree
-CODE2,m270ac,c,FUN_000271d0,44,3,0,1,reaches FUN_00041304 (m411e0: write)
-CODE2,m270ac,c,FUN_000271fc,1596,3,0,11,reaches FUN_000412b4 (m411e0: open)
-CODE2,m270ac,c,FUN_00027838,560,3,1,144,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m270ac,c,FUN_00027a68,1868,3,1,146,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m270ac,c,FUN_000281b4,3036,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m28d90,c,FUN_00028d90,1072,3,1,145,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m28d90,c,FUN_000291c0,268,3,0,114,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m28d90,c,FUN_000292cc,172,3,0,130,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m28d90,c,FUN_00029378,180,3,0,1,reaches FUN_0003aa9c (a39922: 0xA0000)
-CODE2,m28d90,c,FUN_0002942c,56,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m28d90,c,FUN_00029464,852,3,1,450,reaches FUN_000173a0 (m13a78: _dos_findfirst)
-CODE2,m28d90,c,FUN_000297b8,208,3,0,113,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m28d90,c,FUN_00029888,1016,3,1,452,reaches FUN_000173a0 (m13a78: _dos_findfirst)
-CODE2,m29c80,c,FUN_00029c80,68,2,0,2,9 data object references in the call tree
-CODE2,m29c80,c,FUN_00029cc4,8,1,0,0,1 data object references
-CODE2,m29c80,c,FUN_00029ccc,40,2,0,0,3 data object references in the call tree
-CODE2,m29c80,c,FUN_00029cf4,36,2,0,0,3 data object references in the call tree
-CODE2,m29c80,c,FUN_00029d18,844,3,0,32,reaches FUN_0003a114 (a39922: out)
-CODE2,m29c80,c,FUN_0002a064,76,4,0,34,int386(0x33)
-CODE2,m29c80,c,FUN_0002a0b0,288,3,0,131,reaches FUN_0002a064 (m29c80: int386(0x33))
-CODE2,m29c80,c,FUN_0002a1d0,36,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m29c80,c,FUN_0002a1f4,44,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m29c80,c,FUN_0002a220,104,3,0,25,reaches FUN_0003a114 (a39922: out)
-CODE2,m29c80,c,FUN_0002a344,116,3,0,121,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m29c80,c,FUN_0002a3b8,344,2,0,3,13 data object references in the call tree
-CODE2,m29c80,c,FUN_0002a510,160,3,0,27,reaches FUN_0003a114 (a39922: out)
-CODE2,m29c80,c,FUN_0002a5b0,372,3,0,123,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m29c80,c,FUN_0002a724,420,3,0,123,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m29c80,c,FUN_0002a8c8,304,3,0,26,reaches FUN_0003a078 (a39922: out)
-CODE2,m29c80,c,FUN_0002a9f8,212,3,0,8,reaches FUN_0003a020 (a39922: out)
-CODE2,m29c80,c,FUN_0002aacc,84,3,0,6,reaches FUN_0003a178 (a39922: out)
-CODE2,m29c80,c,FUN_0002ab20,236,3,0,6,reaches FUN_0003a178 (a39922: out)
-CODE2,m29c80,c,FUN_0002a288,188,3,0,21,reaches FUN_0003a114 (a39922: out)
-CODE2,m29c80,c,FUN_0002ac0c,44,1,0,0,1 data object references
-CODE2,m29c80,c,FUN_0002ac38,504,2,0,1,7 data object references in the call tree
-CODE2,m29c80,c,FUN_0002ae30,352,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2af90,c,FUN_0002af90,564,1,1,0,1 data object references
-CODE2,m2af90,c,FUN_0002b1c4,184,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2af90,c,FUN_0002b27c,280,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2af90,c,FUN_0002b394,100,1,1,0,1 data object references
-CODE2,m2af90,c,FUN_0002b3f8,256,1,0,0,2 data object references
-CODE2,m2af90,c,FUN_0002b4f8,500,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2af90,c,FUN_0002b6ec,116,1,0,0,2 data object references
-CODE2,m2af90,c,FUN_0002b760,1144,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2af90,c,FUN_0002bbd8,468,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2af90,c,FUN_0002bdac,788,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002c0c0,100,1,0,0,2 data object references
-CODE2,m2c0c0,c,FUN_0002c124,60,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002c160,64,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002c1a0,60,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002c1dc,64,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002c21c,60,2,0,1,4 data object references in the call tree
-CODE2,m2c0c0,c,FUN_0002c258,108,3,0,124,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002c2c4,8,3,0,126,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002c2cc,92,3,0,29,reaches FUN_0003a078 (a39922: out)
-CODE2,m2c0c0,c,FUN_0002c328,64,1,1,0,0 data object references
-CODE2,m2c0c0,c,FUN_0002c368,164,3,0,2,reaches FUN_000412ec (m411e0: read)
-CODE2,m2c0c0,c,FUN_0002c40c,880,3,1,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002c77c,424,3,1,143,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002c924,264,1,1,0,0 data object references
-CODE2,m2c0c0,c,FUN_0002ca2c,796,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002cd48,288,3,1,146,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002ce68,5688,3,1,153,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002e4a0,148,2,0,1,3 data object references in the call tree
-CODE2,m2c0c0,c,FUN_0002e534,96,2,0,1,5 data object references in the call tree
-CODE2,m2c0c0,c,FUN_0002e594,440,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002e74c,16,1,0,0,2 data object references
-CODE2,m2c0c0,c,FUN_0002e75c,364,3,1,428,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002e8c8,104,2,0,0,3 data object references in the call tree
-CODE2,m2c0c0,c,FUN_0002e930,112,1,0,0,2 data object references
-CODE2,m2c0c0,c,FUN_0002e9a0,100,1,0,0,2 data object references
-CODE2,m2c0c0,c,FUN_0002ea04,116,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002ea78,24,3,0,28,reaches FUN_0003a114 (a39922: out)
-CODE2,m2c0c0,c,FUN_0002ea90,796,3,0,124,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002edac,464,1,0,0,2 data object references
-CODE2,m2c0c0,c,FUN_0002ef7c,420,2,1,1,4 data object references in the call tree
-CODE2,m2c0c0,c,FUN_0002f120,168,3,1,25,reaches FUN_0004395c (a42620: out)
-CODE2,m2c0c0,c,FUN_0002f1c8,564,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002f3fc,152,1,0,0,0 data object references
-CODE2,m2c0c0,c,FUN_0002f494,796,3,0,151,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002f7b0,72,1,0,0,2 data object references
-CODE2,m2c0c0,c,FUN_0002f7f8,20,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002f80c,20,1,0,0,1 data object references
-CODE2,m2c0c0,c,FUN_0002f820,76,2,0,0,6 data object references in the call tree
-CODE2,m2c0c0,c,FUN_0002f86c,116,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002f8e0,28,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002f8fc,644,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m2c0c0,c,FUN_0002fb80,148,3,0,129,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m2c0c0,c,FUN_0002fc14,1664,3,1,638,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m2c0c0,c,FUN_00030294,92,3,0,5,reaches FUN_00039b40 (a39922: out)
-CODE2,m2c0c0,c,FUN_000302f0,336,4,0,105,_dos_getdiskfree
-CODE2,m2c0c0,c,FUN_00030440,372,3,1,488,reaches FUN_000173a0 (m13a78: _dos_findfirst)
-CODE2,m2c0c0,c,FUN_000305b4,84,4,0,110,exit
-CODE2,m2c0c0,c,main,480,4,1,688,getenv
-CODE2,m307e8,c,FUN_000307e8,104,2,0,2,4 data object references in the call tree
-CODE2,m307e8,c,FUN_00030850,324,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_00030994,144,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_00030a24,284,2,0,2,10 data object references in the call tree
-CODE2,m307e8,c,FUN_00030b40,204,2,0,0,3 data object references in the call tree
-CODE2,m307e8,c,FUN_00030c0c,232,2,0,7,19 data object references in the call tree
-CODE2,m307e8,c,FUN_00030cf4,136,1,0,0,0 data object references
-CODE2,m307e8,c,FUN_00030d7c,140,1,0,0,1 data object references
-CODE2,m307e8,c,FUN_00030e08,680,3,1,429,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_000310b0,296,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_000311d8,736,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m307e8,c,FUN_000314b8,588,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m307e8,c,FUN_00031704,380,3,0,125,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m307e8,c,FUN_00031880,220,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_0003195c,384,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_00031adc,104,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_00031b44,172,3,1,147,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m307e8,c,FUN_00031bf0,452,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m307e8,c,FUN_00031db4,360,3,0,136,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m307e8,c,FUN_00031f1c,84,3,0,138,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m307e8,c,FUN_00031f70,1156,3,1,430,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m307e8,c,FUN_000323f4,1184,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m307e8,c,FUN_00032894,312,1,0,0,2 data object references
-CODE2,m307e8,c,FUN_000329cc,788,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m307e8,c,FUN_00032ce0,144,1,0,0,2 data object references
-CODE2,m307e8,c,FUN_00032d70,28,2,0,0,3 data object references in the call tree
-CODE2,m307e8,c,FUN_00032d8c,180,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,m32e40,c,FUN_00032e40,80,1,0,0,1 data object references
-CODE2,m32e40,c,FUN_00032e90,176,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m32e40,c,FUN_00032f40,228,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m32e40,c,FUN_00033024,412,3,0,131,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m32e40,c,FUN_000331c0,488,3,0,5,reaches FUN_000412ec (m411e0: read)
-CODE2,m32e40,c,FUN_000333a8,144,3,0,6,reaches FUN_000412ec (m411e0: read)
-CODE2,m32e40,c,FUN_00033438,940,3,1,455,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m32e40,c,FUN_000337e4,168,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m32e40,c,FUN_0003388c,684,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m32e40,c,FUN_00033b38,588,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m32e40,c,FUN_00033d84,108,3,1,428,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_00033df0,44,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_00033e1c,60,1,0,0,2 data object references
-CODE2,m33df0,c,FUN_00033e58,84,1,0,0,1 data object references
-CODE2,m33df0,c,FUN_00033eac,56,1,0,0,1 data object references
-CODE2,m33df0,c,FUN_00033ee4,80,1,0,0,0 data object references
-CODE2,m33df0,c,FUN_00033f34,28,1,0,0,0 data object references
-CODE2,m33df0,c,FUN_00033f50,116,1,0,0,1 data object references
-CODE2,m33df0,c,FUN_00033fc4,156,1,0,2,1 data object references
-CODE2,m33df0,c,FUN_00034060,72,1,0,1,0 data object references
-CODE2,m33df0,c,FUN_000340a8,824,2,0,6,6 data object references in the call tree
-CODE2,m33df0,c,FUN_000343e0,152,2,0,2,4 data object references in the call tree
-CODE2,m33df0,c,FUN_00034478,1572,2,0,9,11 data object references in the call tree
-CODE2,m33df0,c,FUN_00034a9c,172,3,0,144,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m33df0,c,FUN_00034b48,172,3,0,143,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m33df0,c,FUN_00034bf4,212,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m33df0,c,FUN_00034cc8,664,3,0,134,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m33df0,c,FUN_00034f60,576,3,1,432,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_000351a0,600,3,0,143,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m33df0,c,FUN_000353f8,220,3,1,430,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_000354d4,496,3,1,430,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_000356c4,212,2,0,1,5 data object references in the call tree
-CODE2,m33df0,c,FUN_00035798,352,3,1,429,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_000358f8,280,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_00035a10,188,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_00035acc,364,3,1,453,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_00035c38,116,3,1,427,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m33df0,c,FUN_00035cac,120,2,0,2,3 data object references in the call tree
-CODE2,m33df0,c,FUN_00035d24,756,3,0,148,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m33df0,c,FUN_00036018,5260,3,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
-CODE2,a373e7,asm,FUN_000374a4,1008,4,0,108,in
-CODE2,a373e7,asm,FUN_00037894,508,4,0,33,int
-CODE2,a373e7,asm,FUN_00037a90,92,4,0,0,out
-CODE2,a373e7,asm,FUN_00037aec,152,4,0,0,0xA0000
-CODE2,a373e7,asm,FUN_00037b84,84,4,0,0,0xA0000
-CODE2,a373e7,asm,FUN_00037bd8,152,2,0,0,3 data object references in the call tree
-CODE2,m37d20,c,FUN_00037d20,428,3,0,113,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m37d20,c,FUN_00037ecc,88,3,0,5,reaches FUN_00040de8 (m40d80: int386(0x31))
-CODE2,m37d20,c,FUN_00037f24,204,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m37d20,c,FUN_00037ff0,48,3,0,2,reaches FUN_00046803 (a45680: sound driver (AIL))
-CODE2,m37d20,c,FUN_00038020,88,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m37d20,c,FUN_00038078,32,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m37d20,c,FUN_00038098,68,3,0,2,reaches FUN_00046803 (a45680: sound driver (AIL))
-CODE2,m37d20,c,FUN_000380dc,12,1,0,0,1 data object references
-CODE2,m37d20,c,FUN_000380e8,40,3,0,1,reaches FUN_00046803 (a45680: sound driver (AIL))
-CODE2,m37d20,c,FUN_00038110,84,1,0,0,2 data object references
-CODE2,m37d20,c,FUN_00038164,4,1,0,0,0 data object references
-CODE2,m37d20,c,FUN_00038168,168,3,0,109,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_00038210,172,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_000382bc,792,3,0,114,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_000385d4,156,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_00038670,84,1,0,0,1 data object references
-CODE2,m38210,c,FUN_000386c4,88,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_0003871c,32,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_0003873c,80,2,0,0,3 data object references in the call tree
-CODE2,m38210,c,FUN_0003878c,208,3,0,4,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_0003885c,40,3,0,1,reaches FUN_00046871 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038884,96,3,0,2,reaches FUN_00046871 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_000388e4,12,1,0,0,1 data object references
-CODE2,m38210,c,FUN_000388f0,12,1,0,0,1 data object references
-CODE2,m38210,c,FUN_000388fc,232,3,0,11,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_000389e4,252,3,0,11,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038ae0,372,3,0,13,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038c54,148,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_00038ce8,228,3,0,10,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038dcc,100,3,0,2,reaches FUN_000468df (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038e30,40,3,0,12,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038e58,152,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m38210,c,FUN_00038ef0,104,3,0,12,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00038f58,176,3,0,2,reaches FUN_000468e9 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00039008,64,3,0,1,reaches FUN_00046907 (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00039048,8,1,0,0,1 data object references
-CODE2,m38210,c,FUN_00039050,8,1,0,0,1 data object references
-CODE2,m38210,c,FUN_00039058,64,3,0,1,reaches FUN_000468df (a45680: sound driver (AIL))
-CODE2,m38210,c,FUN_00039098,8,1,0,0,1 data object references
-CODE2,m38210,c,FUN_000390a0,8,1,0,0,1 data object references
-CODE2,m38210,c,FUN_000390a8,40,3,0,11,reaches FUN_00046867 (a45680: sound driver (AIL))
-CODE2,m390d0,c,FUN_000390d0,36,1,1,0,0 data object references
-CODE2,m390d0,c,FUN_000390f4,188,3,0,6,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m390d0,c,FUN_000391b0,24,1,0,1,1 data object references
-CODE2,m390d0,c,FUN_000391c8,24,1,0,1,2 data object references
-CODE2,m390d0,c,FUN_000391e0,40,3,0,1,reaches FUN_00039cec (a39922: out)
-CODE2,m390d0,c,FUN_00039208,44,3,0,1,reaches FUN_00039cec (a39922: out)
-CODE2,m390d0,c,FUN_00039234,20,3,0,1,reaches FUN_00039ca0 (a39922: out)
-CODE2,m390d0,c,FUN_00039248,28,3,0,1,reaches FUN_00039ca0 (a39922: out)
-CODE2,m390d0,c,FUN_00039264,28,3,0,1,reaches FUN_00039f40 (a39922: out)
-CODE2,m390d0,c,FUN_00039280,28,3,0,1,reaches FUN_00039f40 (a39922: out)
-CODE2,m390d0,c,FUN_0003929c,16,3,0,1,reaches FUN_00039eac (a39922: out)
-CODE2,m390d0,c,FUN_000392ac,16,3,0,1,reaches FUN_00039eac (a39922: out)
-CODE2,m390d0,c,FUN_000392bc,112,3,0,1,reaches FUN_0003a114 (a39922: out)
-CODE2,m390d0,c,FUN_0003932c,112,3,0,1,reaches FUN_0003a178 (a39922: out)
-CODE2,m390d0,c,FUN_0003939c,36,3,0,2,reaches FUN_0003a380 (a39922: out)
-CODE2,m390d0,c,FUN_000393c0,44,3,0,2,reaches FUN_0003a478 (a39922: out)
-CODE2,m390d0,c,FUN_000393ec,40,3,0,2,reaches FUN_0003a584 (a39922: out)
-CODE2,m390d0,c,FUN_00039414,336,3,0,3,reaches FUN_0003a380 (a39922: out)
-CODE2,m390d0,c,FUN_00039564,348,3,0,3,reaches FUN_0003a478 (a39922: out)
-CODE2,m390d0,c,FUN_000396c0,120,2,0,0,6 data object references in the call tree
-CODE2,m390d0,c,FUN_00039738,36,1,0,0,1 data object references
-CODE2,m390d0,c,FUN_0003975c,48,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m390d0,c,FUN_0003978c,68,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m390d0,c,FUN_000397d0,52,3,0,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m390d0,c,FUN_00039804,52,3,0,4,reaches FUN_0003a380 (a39922: out)
-CODE2,m390d0,c,FUN_00039838,52,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m390d0,c,FUN_0003986c,72,3,0,108,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m390d0,c,FUN_000398b4,60,3,0,4,reaches FUN_0003a478 (a39922: out)
-CODE2,m390d0,c,FUN_000398f0,64,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,a39922,asm,FUN_00039930,340,4,0,0,0xA0000
-CODE2,a39922,asm,FUN_00039a84,32,4,0,0,int
-CODE2,a39922,asm,FUN_00039aa4,156,4,0,0,out
-CODE2,a39922,asm,FUN_00039b40,352,4,0,0,out
-CODE2,a39922,asm,FUN_00039ca0,76,4,0,0,out
-CODE2,a39922,asm,FUN_00039cec,448,4,0,0,out
-CODE2,a39922,asm,FUN_00039eac,148,4,0,0,out
-CODE2,a39922,asm,FUN_00039f40,172,4,0,0,out
-CODE2,a39922,asm,FUN_00039fec,16,1,0,0,0 data object references
-CODE2,a39922,asm,FUN_00039ffc,36,1,0,0,1 data object references
-CODE2,a39922,asm,FUN_0003a020,88,4,0,0,out
-CODE2,a39922,asm,FUN_0003a078,140,4,0,0,out
-CODE2,a39922,asm,FUN_0003a104,16,1,0,0,0 data object references
-CODE2,a39922,asm,FUN_0003a114,100,4,0,0,out
-CODE2,a39922,asm,FUN_0003a178,112,4,0,0,out
-CODE2,a39922,asm,FUN_0003a584,300,4,0,0,out
-CODE2,a39922,asm,FUN_0003a6b0,496,4,0,0,out
-CODE2,a39922,asm,FUN_0003a478,268,4,0,0,out
-CODE2,a39922,asm,FUN_0003a1e8,36,1,0,0,0 data object references
-CODE2,a39922,asm,FUN_0003a20c,76,1,0,0,0 data object references
-CODE2,a39922,asm,FUN_0003a258,176,1,0,0,0 data object references
-CODE2,a39922,asm,FUN_0003a308,120,1,0,0,0 data object references
-CODE2,a39922,asm,FUN_0003a380,248,4,0,0,out
-CODE2,a39922,asm,FUN_0003a8a0,508,4,0,0,out
-CODE2,a39922,asm,FUN_0003aa9c,484,4,0,0,0xA0000
-CODE2,m3ac80,c,FUN_0003ac80,92,1,0,0,0 data object references
-CODE2,m3ac80,c,FUN_0003acdc,60,1,0,0,0 data object references
-CODE2,m3ac80,c,FUN_0003ad18,200,1,0,1,1 data object references
-CODE2,m3ac80,c,FUN_0003ade0,80,1,0,0,0 data object references
-CODE2,m3ac80,c,FUN_0003ae30,600,2,0,5,7 data object references in the call tree
-CODE2,m3ac80,c,FUN_0003b088,256,2,0,0,3 data object references in the call tree
-CODE2,m3ac80,c,FUN_0003b188,52,1,0,0,0 data object references
-CODE2,m3ac80,c,FUN_0003b1bc,312,3,0,3,reaches FUN_0004395c (a42620: out)
-CODE2,m3ac80,c,FUN_0003b2f4,988,2,0,1,6 data object references in the call tree
-CODE2,m3ac80,c,FUN_0003b6d0,1232,3,1,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3ac80,c,FUN_0003bba0,596,3,0,111,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3ac80,c,FUN_0003bdf4,504,3,0,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3ac80,c,FUN_0003bfec,580,3,1,4,reaches FUN_00045798 (a45680: close)
-CODE2,m3ac80,c,FUN_0003c230,100,1,0,0,0 data object references
-CODE2,m3ac80,c,FUN_0003c294,1388,3,1,122,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3c800,c,FUN_0003c800,228,2,0,0,3 data object references in the call tree
-CODE2,m3c800,c,FUN_0003c8e4,248,2,0,1,3 data object references in the call tree
-CODE2,m3c800,c,FUN_0003c9dc,128,1,0,0,2 data object references
-CODE2,m3c800,c,FUN_0003ca5c,120,1,0,0,2 data object references
-CODE2,m3c800,c,FUN_0003cad4,436,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003cc88,560,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003ceb8,332,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003d004,560,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003d234,192,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003d2f4,208,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003d3c4,20,1,0,0,0 data object references
-CODE2,m3c800,c,FUN_0003d3d8,504,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003d5d0,1068,3,1,426,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003d9fc,128,3,1,145,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3c800,c,FUN_0003da7c,304,3,1,145,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3c800,c,FUN_0003dbac,896,3,1,428,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003df2c,440,2,0,1,3 data object references in the call tree
-CODE2,m3c800,c,FUN_0003e0e4,60,3,1,429,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3c800,c,FUN_0003e120,544,3,1,430,reaches FUN_000305b4 (m2c0c0: exit)
-CODE2,m3e340,c,FUN_0003e340,12,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e34c,20,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e360,20,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e374,144,3,0,3,reaches FUN_00039cec (a39922: out)
-CODE2,m3e340,c,FUN_0003e404,52,3,0,1,reaches FUN_0003aa9c (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003e438,80,3,0,5,reaches FUN_0003a380 (a39922: out)
-CODE2,m3e340,c,FUN_0003e488,28,3,0,6,reaches FUN_0003a380 (a39922: out)
-CODE2,m3e340,c,FUN_0003e4a4,80,3,0,3,reaches FUN_0003a380 (a39922: out)
-CODE2,m3e340,c,FUN_0003e4f4,28,3,0,4,reaches FUN_0003a380 (a39922: out)
-CODE2,m3e340,c,FUN_0003e510,40,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003e538,44,1,0,1,0 data object references
-CODE2,m3e340,c,FUN_0003e564,44,1,0,1,0 data object references
-CODE2,m3e340,c,FUN_0003e590,68,2,0,2,4 data object references in the call tree
-CODE2,m3e340,c,FUN_0003e5d4,52,2,0,2,3 data object references in the call tree
-CODE2,m3e340,c,FUN_0003e608,12,1,0,1,2 data object references
-CODE2,m3e340,c,FUN_0003e614,188,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003e6d0,32,4,0,105,sound()
-CODE2,m3e340,c,FUN_0003e6f0,28,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e70c,28,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e728,24,1,0,0,0 data object references
-CODE2,m3e340,c,FUN_0003e740,12,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e74c,12,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e758,16,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003e768,136,3,0,3,reaches FUN_000412a0 (m411e0: open)
-CODE2,m3e340,c,FUN_0003e7f0,476,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003e9cc,92,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003ea28,116,1,0,0,2 data object references
-CODE2,m3e340,c,FUN_0003ea9c,140,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003eb28,56,1,0,0,2 data object references
-CODE2,m3e340,c,FUN_0003eb60,276,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003ec74,16,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003ec84,48,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003ecb4,796,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003efd0,228,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f0b4,208,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f184,48,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003f1b4,48,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003f1e4,124,2,0,0,3 data object references in the call tree
-CODE2,m3e340,c,FUN_0003f260,60,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f29c,68,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f2e0,12,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003f2ec,380,4,1,123,outp
-CODE2,m3e340,c,FUN_0003f468,120,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f4e0,96,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f540,20,4,0,1,exit
-CODE2,m3e340,c,FUN_0003f554,44,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f580,116,4,0,105,exit
-CODE2,m3e340,c,FUN_0003f5f4,584,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f83c,8,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003f844,8,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003f84c,20,1,0,0,1 data object references
-CODE2,m3e340,c,FUN_0003f860,8,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3e340,c,FUN_0003f868,248,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0003f960,12,1,0,0,1 data object references
-CODE2,m3f960,c,FUN_0003f96c,68,3,0,2,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003f9b0,52,3,0,1,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003f9e4,76,3,0,2,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003fa30,212,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0003fb04,100,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0003fb68,224,3,0,1,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003fc48,196,3,0,4,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003fd0c,48,3,0,5,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003fd3c,96,3,0,3,reaches FUN_000412ec (m411e0: read)
-CODE2,m3f960,c,FUN_0003fd9c,676,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040040,16,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040050,32,1,0,0,0 data object references
-CODE2,m3f960,c,FUN_00040070,188,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0004012c,124,3,0,2,reaches FUN_0003a114 (a39922: out)
-CODE2,m3f960,c,FUN_000401a8,164,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0004024c,28,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040268,32,1,0,0,0 data object references
-CODE2,m3f960,c,FUN_00040288,68,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_000402cc,76,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040318,32,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040338,28,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040354,116,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_000403c8,144,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040458,156,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_000404f4,20,1,0,0,2 data object references
-CODE2,m3f960,c,FUN_00040508,132,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0004058c,8,1,0,0,1 data object references
-CODE2,m3f960,c,FUN_00040594,8,1,0,0,1 data object references
-CODE2,m3f960,c,FUN_0004059c,12,1,0,0,1 data object references
-CODE2,m3f960,c,FUN_000405a8,100,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_0004060c,36,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m3f960,c,FUN_00040630,208,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m40700,c,FUN_00040700,8,1,0,0,1 data object references
-CODE2,m40700,c,LAB_00040708,48,2,0,3,11 data object references in the call tree
-CODE2,m40700,c,FUN_00040738,16,4,0,0,cli/sti
-CODE2,m40700,c,FUN_00040748,168,2,0,0,5 data object references in the call tree
-CODE2,m40700,c,FUN_000407f0,204,2,0,1,11 data object references in the call tree
-CODE2,m40700,c,FUN_000408bc,56,1,0,0,2 data object references
-CODE2,m40700,c,FUN_000408f4,4,1,0,0,0 data object references
-CODE2,m40700,c,LAB_000408f8,452,4,0,2,cli/sti
-CODE2,m40700,c,FUN_00040abc,12,1,0,0,1 data object references
-CODE2,m40700,c,FUN_00040ac8,16,1,0,0,1 data object references
-CODE2,m40700,c,FUN_00040ad8,20,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m40700,c,FUN_00040aec,48,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m40700,c,FUN_00040b1c,16,1,0,0,2 data object references
-CODE2,m40700,c,FUN_00040b2c,20,2,0,0,3 data object references in the call tree
-CODE2,m40700,c,FUN_00040b40,20,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m40700,c,LAB_00040b54,96,4,0,105,setvect
-CODE2,m40700,c,FUN_00040bb4,132,4,0,0,getvect
-CODE2,m40700,c,FUN_00040c38,92,4,0,0,setvect
-CODE2,m40700,c,FUN_00040c94,14,1,0,0,1 data object references
-CODE2,m40d80,c,FUN_00040d80,104,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00040de8,56,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00040e20,16,4,0,0,dosmem
-CODE2,m40d80,c,FUN_00040e30,52,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00040e64,124,4,0,0,dosmem
-CODE2,m40d80,c,FUN_00040ee0,60,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00040f1c,112,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00040f8c,64,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00040fcc,72,4,0,0,int386(0x31)
-CODE2,m40d80,c,FUN_00041014,48,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m40d80,c,FUN_00041044,8,4,0,0,_memmax
-CODE2,m40d80,c,FUN_0004104c,100,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m40d80,c,FUN_000410b0,87,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m411e0,c,FUN_000411e0,8,1,0,0,0 data object references
-CODE2,m411e0,c,FUN_000411e8,48,1,0,0,0 data object references
-CODE2,m411e0,c,FUN_00041218,28,4,0,0,access
-CODE2,m411e0,c,FUN_00041234,36,4,0,0,_dos_findfirst
-CODE2,m411e0,c,FUN_00041258,28,4,0,0,_dos_findnext
-CODE2,m411e0,c,FUN_00041274,8,1,0,0,1 data object references
-CODE2,m411e0,c,FUN_0004127c,36,4,0,0,_dos_findfirst
-CODE2,m411e0,c,FUN_000412a0,20,4,0,0,open
-CODE2,m411e0,c,FUN_000412b4,20,4,0,0,open
-CODE2,m411e0,c,FUN_000412c8,20,4,0,0,creat
-CODE2,m411e0,c,FUN_000412dc,16,4,0,0,close
-CODE2,m411e0,c,FUN_000412ec,24,4,0,0,read
-CODE2,m411e0,c,FUN_00041304,24,4,0,0,write
-CODE2,m411e0,c,FUN_0004131c,24,4,0,0,lseek
-CODE2,m411e0,c,FUN_00041334,76,4,0,0,lseek
-CODE2,m411e0,c,FUN_00041380,16,4,0,0,unlink
-CODE2,m411e0,c,FUN_00041390,28,4,0,0,_dos_setdrive
-CODE2,m411e0,c,FUN_000413ac,24,4,0,0,_dos_getdrive
-CODE2,m411e0,c,FUN_000413c4,40,4,0,0,_dos_getdrive
-CODE2,m411e0,c,FUN_000413ec,16,4,0,0,getcwd
-CODE2,m411e0,c,FUN_000413fc,136,4,0,0,_dos_getdrive
-CODE2,m411e0,c,FUN_00041484,13,4,0,0,mkdir
-CODE2,m414b0,c,FUN_000414b0,1028,3,1,110,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m414b0,c,FUN_000418b4,352,2,0,0,7 data object references in the call tree
-CODE2,m414b0,c,FUN_00041a14,580,2,0,0,8 data object references in the call tree
-CODE2,m414b0,c,FUN_00041c58,540,2,0,0,6 data object references in the call tree
-CODE2,m414b0,c,FUN_00041e74,104,1,0,0,1 data object references
-CODE2,m414b0,c,FUN_00041edc,92,2,0,2,11 data object references in the call tree
-CODE2,m414b0,c,FUN_00041f38,92,2,0,2,11 data object references in the call tree
-CODE2,m414b0,c,FUN_00041f94,379,2,1,3,21 data object references in the call tree
-CODE2,m42150,c,FUN_00042150,208,1,0,0,1 data object references
-CODE2,m42150,c,FUN_00042220,204,3,0,4,reaches FUN_00039ca0 (a39922: out)
-CODE2,m42150,c,FUN_000422ec,208,3,0,4,reaches FUN_00039ca0 (a39922: out)
-CODE2,m42150,c,FUN_000423bc,72,1,0,0,0 data object references
-CODE2,m42150,c,FUN_00042404,100,1,0,0,0 data object references
-CODE2,m42150,c,FUN_00042468,100,1,0,0,0 data object references
-CODE2,m42150,c,FUN_000424cc,44,3,0,4,reaches FUN_00039ca0 (a39922: out)
-CODE2,m42150,c,FUN_000424f8,144,1,0,0,0 data object references
-CODE2,m42150,c,FUN_00042588,40,3,0,1,reaches FUN_000412a0 (m411e0: open)
-CODE2,m42150,c,FUN_000425b0,3860,3,0,6,reaches FUN_000412a0 (m411e0: open)
-CODE2,a42620,asm,FUN_000434c4,280,2,0,1,14 data object references in the call tree
-CODE2,a42620,asm,FUN_000435dc,556,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,a42620,asm,FUN_00043808,340,2,0,0,5 data object references in the call tree
-CODE2,a42620,asm,FUN_0004395c,21,4,0,0,out
-CODE2,m43aa0,c,FUN_00043aa0,84,4,0,0,int386(0x31)
-CODE2,m43aa0,c,FUN_00043af4,80,3,0,1,reaches FUN_00043aa0 (m43aa0: int386(0x31))
-CODE2,m43aa0,c,FUN_00043b44,332,4,0,104,exit
-CODE2,m43aa0,c,FUN_00043c90,32,1,0,1,1 data object references
-CODE2,m43aa0,c,FUN_00043cb0,104,2,0,1,4 data object references in the call tree
-CODE2,m43aa0,c,FUN_00043d18,32,1,0,1,1 data object references
-CODE2,m43aa0,c,FUN_00043d38,32,1,0,1,1 data object references
-CODE2,m43aa0,c,FUN_00043d58,32,2,0,3,5 data object references in the call tree
-CODE2,m43aa0,c,FUN_00043d78,104,3,0,107,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,a43de0,asm,FUN_00043de0,72,4,0,0,out
-CODE2,a43de0,asm,FUN_00043e28,68,4,0,0,out
-CODE2,a43de0,asm,FUN_00043e6c,2860,4,0,0,out
-CODE2,a43de0,asm,FUN_00044a74,316,1,0,0,1 data object references
-CODE2,a43de0,asm,FUN_00044998,220,1,0,0,2 data object references
-CODE2,m44bb0,c,FUN_00044bb0,568,3,0,106,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m44bb0,c,FUN_00044de8,1182,3,0,109,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,a45680,asm,FUN_00045680,88,1,0,0,0 data object references
-CODE2,a45680,asm,FUN_000456d8,88,1,0,0,0 data object references
-CODE2,a45680,asm,FUN_00045730,104,2,0,0,7 data object references in the call tree
-CODE2,a45680,asm,FUN_00045798,628,4,0,0,close
-CODE2,a45680,asm,FUN_00045a0c,2120,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_00045a0c,2120,4,0,105,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046254,106,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_00046254,106,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000462be,801,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_000462be,801,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000465df,143,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_000465df,143,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_0004666e,46,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_0004669c,31,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_0004669c,31,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000466bb,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_000466bb,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000466c5,298,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_000466c5,298,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000467ef,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000467f9,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046803,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_0004680d,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046817,70,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_0004685d,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046867,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046871,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_0004687b,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,_FUN_00046885,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_0004688f,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046899,40,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000468c1,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000468cb,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000468d5,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000468df,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000468e9,20,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000468fd,10,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_00046907,160,4,0,0,sound driver (AIL)
-CODE2,a45680,asm,FUN_000469a7,837,3,0,1,reaches FUN_0004395c (a42620: out)
-CODE2,a45680,asm,FUN_00046cec,1546,3,0,105,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m474e0,c,FUN_000474e0,156,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m474e0,c,FUN_0004757c,20,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m47590,c,FUN_00047590,96,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,m47590,c,FUN_000475f0,14,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,a476f0,asm,FUN_000476f0,16,1,0,0,0 data object references
-CODE2,a476f0,asm,FUN_00047700,272,3,0,104,reaches FUN_00039930 (a39922: 0xA0000)
-CODE2,a476f0,asm,FUN_00047810,328,1,0,0,1 data object references
+prog,module,kind,name,size,class,sub,rand,calltree,why
+CODE1,m10010,c,FUN_00010010,60,1,,1,0,0 data object references
+CODE1,m10010,c,FUN_0001004c,160,3,,0,2,reaches FUN_00016304 (m161c0: read)
+CODE1,m10010,c,FUN_000100ec,624,3,,0,131,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_0001035c,224,1,,0,0,2 data object references
+CODE1,m10010,c,FUN_0001043c,116,3,,0,131,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000104b0,412,3,,0,136,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_0001064c,408,3,,0,133,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000107e4,2240,3,,0,147,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000110a4,960,3,,0,143,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011464,332,3,,0,155,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000115b0,1108,3,,0,147,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011a04,464,3,,0,134,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011bd4,252,3,,0,160,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011cd0,264,3,,0,168,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011dd8,140,3,,0,164,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011e64,128,3,,0,164,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00011ee4,64,1,,0,0,0 data object references
+CODE1,m10010,c,FUN_00011f24,628,1,,0,1,2 data object references
+CODE1,m10010,c,FUN_00012198,828,2,,0,0,4 data object references in the call tree
+CODE1,m10010,c,FUN_000124d4,408,3,,0,131,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_0001266c,632,3,,0,168,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000128e4,176,1,,0,0,2 data object references
+CODE1,m10010,c,FUN_00012994,208,3,,0,165,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00012a64,920,3,,0,162,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00012dfc,548,3,,0,139,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00013020,280,3,,0,166,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00013138,208,3,,0,170,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00013208,236,2,,0,0,3 data object references in the call tree
+CODE1,m10010,c,FUN_000132f4,88,2,,1,1,5 data object references in the call tree
+CODE1,m10010,c,FUN_0001334c,184,1,,1,1,2 data object references
+CODE1,m10010,c,FUN_00013404,956,2,,0,0,10 data object references in the call tree
+CODE1,m10010,c,FUN_000137c0,196,2,,1,1,4 data object references in the call tree
+CODE1,m10010,c,FUN_00013884,32,2,,1,6,24 data object references in the call tree
+CODE1,m10010,c,FUN_000138a4,948,3,,0,133,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00013c58,1188,3,,0,161,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000140fc,1000,3,,1,179,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000144e4,60,1,,0,0,0 data object references
+CODE1,m10010,c,FUN_00014520,220,3,,0,133,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_000145fc,892,3,,0,152,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00014978,148,3,,0,161,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00014a0c,244,2,,0,4,10 data object references in the call tree
+CODE1,m10010,c,FUN_00014b00,24,1,,0,0,1 data object references
+CODE1,m10010,c,FUN_00014b18,360,2,,0,1,3 data object references in the call tree
+CODE1,m10010,c,FUN_00014c80,48,3,,0,2,reaches FUN_00016304 (m161c0: read)
+CODE1,m10010,c,FUN_00014cb0,164,3,,0,7,reaches FUN_000162a8 (m161c0: open)
+CODE1,m10010,c,FUN_00014d54,112,3,,0,129,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00014dc4,300,3,,1,186,reaches FUN_00015014 (m10010: exit)
+CODE1,m10010,c,FUN_00014ef0,292,3,,0,5,reaches FUN_000162c0 (m161c0: open)
+CODE1,m10010,c,FUN_00015014,120,4,device,0,127,exit
+CODE1,m10010,c,main,52,4,device,1,210,exit
+CODE1,m150c0,c,FUN_000150c0,368,3,,0,19,reaches FUN_00016d54 (m164b0: cli/sti)
+CODE1,m150c0,c,FUN_00015230,76,4,callback,0,21,int386(0x33)
+CODE1,m150c0,c,FUN_0001527c,48,1,,0,0,1 data object references
+CODE1,m150c0,c,FUN_000152ac,224,3,,0,141,reaches FUN_00015014 (m10010: exit)
+CODE1,m150c0,c,FUN_0001538c,40,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m150c0,c,FUN_000153b4,48,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m150c0,c,FUN_00015454,184,3,,0,134,reaches FUN_00015014 (m10010: exit)
+CODE1,m150c0,c,FUN_0001550c,208,3,,0,134,reaches FUN_00015014 (m10010: exit)
+CODE1,m150c0,c,FUN_000155dc,256,3,,0,17,reaches FUN_00016d54 (m164b0: cli/sti)
+CODE1,m150c0,c,FUN_000156dc,164,3,,0,8,reaches FUN_0001a390 (a19ca0: out)
+CODE1,m150c0,c,FUN_00015780,92,3,,0,6,reaches FUN_0001a4e8 (a19ca0: out)
+CODE1,m150c0,c,FUN_000157dc,164,3,,0,12,reaches FUN_00016d54 (m164b0: cli/sti)
+CODE1,m15880,c,FUN_00015880,300,1,,0,0,1 data object references
+CODE1,m15880,c,FUN_000159ac,136,1,,0,0,0 data object references
+CODE1,m15880,c,FUN_00015a34,304,2,,0,2,3 data object references in the call tree
+CODE1,m15880,c,FUN_00015b64,556,2,,0,0,5 data object references in the call tree
+CODE1,m15d90,c,FUN_00015d90,444,1,,0,0,1 data object references
+CODE1,m15d90,c,FUN_00015f4c,440,2,,0,1,4 data object references in the call tree
+CODE1,a16060,asm,FUN_00016104,134,4,callback,0,20,cli/sti
+CODE1,m161c0,c,FUN_000161c0,16,1,,0,0,0 data object references
+CODE1,m161c0,c,FUN_000161d0,48,1,,0,0,0 data object references
+CODE1,m161c0,c,FUN_00016200,32,4,device,0,0,access
+CODE1,m161c0,c,FUN_00016220,44,4,device,0,0,_dos_findfirst
+CODE1,m161c0,c,FUN_0001624c,36,4,device,0,0,_dos_findnext
+CODE1,m161c0,c,FUN_00016270,12,1,,0,0,1 data object references
+CODE1,m161c0,c,FUN_0001627c,44,4,device,0,0,_dos_findfirst
+CODE1,m161c0,c,FUN_000162a8,24,4,device,0,0,open
+CODE1,m161c0,c,FUN_000162c0,24,4,device,0,0,open
+CODE1,m161c0,c,FUN_000162d8,24,4,device,0,0,creat
+CODE1,m161c0,c,FUN_000162f0,20,4,device,0,0,close
+CODE1,m161c0,c,FUN_00016304,28,4,device,0,0,read
+CODE1,m161c0,c,FUN_00016320,28,4,device,0,0,write
+CODE1,m161c0,c,FUN_0001633c,28,4,device,0,0,lseek
+CODE1,m161c0,c,FUN_00016358,76,3,,0,2,reaches FUN_00016304 (m161c0: read)
+CODE1,m161c0,c,FUN_000163a4,20,4,device,0,0,unlink
+CODE1,m161c0,c,FUN_000163b8,32,4,device,0,0,_dos_setdrive
+CODE1,m161c0,c,FUN_000163d8,28,4,device,0,0,_dos_getdrive
+CODE1,m161c0,c,FUN_000163f4,24,3,,0,2,reaches FUN_000163b8 (m161c0: _dos_setdrive)
+CODE1,m161c0,c,FUN_0001640c,24,4,device,0,0,getcwd
+CODE1,m161c0,c,FUN_00016424,108,4,device,0,2,chdir
+CODE1,m161c0,c,FUN_00016490,32,4,device,0,0,mkdir
+CODE1,m164b0,c,FUN_000164b0,44,1,,1,0,0 data object references
+CODE1,m164b0,c,FUN_000164dc,172,3,,0,8,reaches FUN_00019ca0 (a19ca0: 0xA0000)
+CODE1,m164b0,c,FUN_00016588,28,1,,0,1,1 data object references
+CODE1,m164b0,c,FUN_000165a4,28,1,,0,1,2 data object references
+CODE1,m164b0,c,FUN_000165c0,40,3,,0,1,reaches FUN_0001a05c (a19ca0: out)
+CODE1,m164b0,c,FUN_000165e8,48,3,,0,1,reaches FUN_0001a05c (a19ca0: out)
+CODE1,m164b0,c,FUN_00016618,28,3,,0,1,reaches FUN_0001a010 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016634,32,3,,0,1,reaches FUN_0001a010 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016654,32,3,,0,1,reaches FUN_0001a2b0 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016674,32,3,,0,1,reaches FUN_0001a2b0 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016694,20,3,,0,1,reaches FUN_0001a21c (a19ca0: out)
+CODE1,m164b0,c,FUN_000166a8,24,3,,0,1,reaches FUN_0001a21c (a19ca0: out)
+CODE1,m164b0,c,FUN_000166c0,132,3,,0,1,reaches FUN_0001a484 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016744,132,3,,0,1,reaches FUN_0001a4e8 (a19ca0: out)
+CODE1,m164b0,c,FUN_000167c8,44,3,,0,2,reaches FUN_0001a6f0 (a19ca0: out)
+CODE1,m164b0,c,FUN_000167f4,48,3,,0,2,reaches FUN_0001a7e8 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016824,48,3,,0,2,reaches FUN_0001a8f4 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016854,432,3,,0,3,reaches FUN_0001a6f0 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016a04,444,3,,0,3,reaches FUN_0001a7e8 (a19ca0: out)
+CODE1,m164b0,c,FUN_00016bc0,132,1,,0,0,1 data object references
+CODE1,m164b0,c,FUN_00016c44,28,1,,0,0,1 data object references
+CODE1,m164b0,c,FUN_00016c60,56,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m164b0,c,FUN_00016c98,104,4,device,0,130,cli/sti
+CODE1,m164b0,c,FUN_00016d00,84,4,device,0,133,cli/sti
+CODE1,m164b0,c,FUN_00016d54,88,4,device,0,4,cli/sti
+CODE1,m164b0,c,FUN_00016dac,60,3,,0,129,reaches FUN_00015014 (m10010: exit)
+CODE1,m164b0,c,FUN_00016de8,104,4,device,0,131,cli/sti
+CODE1,m164b0,c,FUN_00016e50,96,4,device,0,4,cli/sti
+CODE1,m164b0,c,FUN_00016eb0,57,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m16f10,c,FUN_00016f10,100,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_00016f74,56,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_00016fac,20,4,device,0,0,dosmem
+CODE1,m16f10,c,FUN_00016fc0,52,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_00016ff4,104,4,device,0,1,dosmem
+CODE1,m16f10,c,FUN_0001705c,64,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_0001709c,96,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_000170fc,64,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_0001713c,72,4,device,0,0,int386(0x31)
+CODE1,m16f10,c,FUN_00017184,56,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m16f10,c,FUN_000171bc,12,4,device,0,0,_memmax
+CODE1,m16f10,c,FUN_000171c8,120,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m16f10,c,FUN_00017240,96,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_000172d0,16,1,,0,0,1 data object references
+CODE1,m172d0,c,FUN_000172e0,72,3,,0,2,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_00017328,56,3,,0,1,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_00017360,44,3,,0,2,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_0001738c,224,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_0001746c,100,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_000174d0,156,3,,0,2,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_0001756c,132,3,,0,4,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_000175f0,60,3,,0,5,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_0001762c,80,3,,0,3,reaches FUN_00016304 (m161c0: read)
+CODE1,m172d0,c,FUN_0001767c,436,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017830,20,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017844,36,1,,0,0,0 data object references
+CODE1,m172d0,c,FUN_00017868,220,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017944,132,3,,0,2,reaches FUN_0001a484 (a19ca0: out)
+CODE1,m172d0,c,FUN_000179c8,156,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017a64,32,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017a84,48,1,,0,0,0 data object references
+CODE1,m172d0,c,FUN_00017ab4,72,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017afc,84,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017b50,36,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017b74,32,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017b94,120,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017c0c,164,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017cb0,184,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017d68,24,1,,0,0,2 data object references
+CODE1,m172d0,c,FUN_00017d80,92,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017ddc,12,1,,0,0,1 data object references
+CODE1,m172d0,c,FUN_00017de8,12,1,,0,0,1 data object references
+CODE1,m172d0,c,FUN_00017df4,16,1,,0,0,1 data object references
+CODE1,m172d0,c,FUN_00017e04,64,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017e44,40,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m172d0,c,FUN_00017e6c,228,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m17f50,c,FUN_00017f50,12,1,,0,0,1 data object references
+CODE1,m17f50,c,LAB_00017f5c,48,1,,0,1,2 data object references
+CODE1,m17f50,c,FUN_00017f8c,28,4,handler,0,0,cli/sti
+CODE1,m17f50,c,FUN_00017fa8,132,2,,0,0,5 data object references in the call tree
+CODE1,m17f50,c,FUN_0001802c,96,2,,0,1,9 data object references in the call tree
+CODE1,m17f50,c,FUN_0001808c,48,1,,0,0,2 data object references
+CODE1,m17f50,c,FUN_000180bc,436,4,handler,0,2,cli/sti
+CODE1,m17f50,c,FUN_00018270,8,1,,0,0,0 data object references
+CODE1,m17f50,c,FUN_00018278,20,1,,0,0,1 data object references
+CODE1,m17f50,c,FUN_0001828c,24,1,,0,0,1 data object references
+CODE1,m17f50,c,FUN_000182a4,28,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m17f50,c,FUN_000182c0,44,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m17f50,c,FUN_000182ec,24,1,,0,0,2 data object references
+CODE1,m17f50,c,FUN_00018304,24,2,,0,0,3 data object references in the call tree
+CODE1,m17f50,c,FUN_0001831c,28,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m17f50,c,LAB_00018338,96,4,handler,0,128,setvect
+CODE1,m17f50,c,FUN_00018398,140,4,handler,0,3,getvect
+CODE1,m17f50,c,FUN_00018424,96,4,handler,0,0,setvect
+CODE1,m17f50,c,FUN_00018484,28,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_000184d0,16,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_000184e0,24,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_000184f8,28,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018514,148,3,,0,3,reaches FUN_0001a05c (a19ca0: out)
+CODE1,m184d0,c,FUN_000185a8,44,1,,0,1,0 data object references
+CODE1,m184d0,c,FUN_000185d4,88,3,,0,5,reaches FUN_00016d54 (m164b0: cli/sti)
+CODE1,m184d0,c,FUN_0001862c,32,3,,0,6,reaches FUN_00016d54 (m164b0: cli/sti)
+CODE1,m184d0,c,FUN_0001864c,88,3,,0,3,reaches FUN_0001a6f0 (a19ca0: out)
+CODE1,m184d0,c,FUN_000186a4,32,3,,0,4,reaches FUN_0001a6f0 (a19ca0: out)
+CODE1,m184d0,c,FUN_000186c4,44,3,,0,129,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_000186f0,40,1,,0,1,0 data object references
+CODE1,m184d0,c,FUN_00018718,40,1,,0,1,0 data object references
+CODE1,m184d0,c,FUN_00018740,72,2,,0,2,4 data object references in the call tree
+CODE1,m184d0,c,FUN_00018788,60,2,,0,2,3 data object references in the call tree
+CODE1,m184d0,c,FUN_000187c4,20,1,,0,1,2 data object references
+CODE1,m184d0,c,FUN_000187d8,216,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_000188b0,40,4,device,0,128,sound()
+CODE1,m184d0,c,FUN_000188d8,32,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_000188f8,32,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018918,40,1,,0,0,0 data object references
+CODE1,m184d0,c,FUN_00018940,16,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018950,16,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018960,24,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018978,140,3,,0,3,reaches FUN_000162a8 (m161c0: open)
+CODE1,m184d0,c,FUN_00018a04,400,3,,0,130,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00018b94,80,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00018be4,92,1,,0,0,2 data object references
+CODE1,m184d0,c,FUN_00018c40,148,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00018cd4,56,1,,0,0,2 data object references
+CODE1,m184d0,c,FUN_00018d0c,228,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00018df0,24,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018e08,52,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00018e3c,924,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_000191d8,416,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019378,200,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019440,72,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00019488,72,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_000194d0,80,2,,0,1,4 data object references in the call tree
+CODE1,m184d0,c,FUN_00019520,44,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_0001954c,92,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_000195a8,20,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_000195bc,360,4,device,1,154,_harderr
+CODE1,m184d0,c,FUN_00019724,84,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019778,92,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_000197d4,20,4,device,0,1,exit
+CODE1,m184d0,c,FUN_000197e8,44,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019814,96,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019874,576,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019ab4,16,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00019ac4,16,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00019ad4,20,1,,0,0,1 data object references
+CODE1,m184d0,c,FUN_00019ae8,220,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m184d0,c,FUN_00019bc4,28,3,,0,128,reaches FUN_00015014 (m10010: exit)
+CODE1,m19be0,c,FUN_00019be0,100,3,,0,8,reaches FUN_0001a6f0 (a19ca0: out)
+CODE1,m19be0,c,FUN_00019c44,92,3,,0,3,reaches FUN_0001aea8 (a19ca0: 0xA0000)
+CODE1,a19ca0,asm,FUN_00019ca0,340,4,device,0,0,0xA0000
+CODE1,a19ca0,asm,FUN_00019df4,188,4,device,0,0,int
+CODE1,a19ca0,asm,FUN_00019eb0,352,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a010,76,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a05c,448,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a21c,148,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a2b0,172,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a35c,16,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001a36c,36,1,,0,0,1 data object references
+CODE1,a19ca0,asm,FUN_0001a390,88,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a3e8,140,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a474,16,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001a484,100,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a4e8,112,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a8f4,300,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001aa20,496,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a7e8,268,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001a558,36,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001a57c,76,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001a5c8,176,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001a678,120,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001a6f0,248,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001ac10,508,4,device,0,0,out
+CODE1,a19ca0,asm,FUN_0001ae0c,156,1,,0,0,0 data object references
+CODE1,a19ca0,asm,FUN_0001aea8,326,4,device,0,0,0xA0000
+CODE1,m1b060,c,FUN_0001b060,152,3,,0,130,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001b0f8,824,3,,0,142,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001b430,164,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001b4d4,72,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001b51c,88,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001b574,36,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001b598,76,2,,0,0,3 data object references in the call tree
+CODE1,m1b060,c,FUN_0001b5e4,220,3,,0,4,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001b6c0,44,3,,0,1,reaches FUN_0001ec9d (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001b6ec,96,3,,0,2,reaches FUN_0001ec9d (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001b74c,16,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001b75c,16,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001b76c,184,3,,0,12,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001b824,208,3,,0,12,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001b8f4,272,3,,0,14,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001ba04,148,3,,0,130,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001ba98,232,3,,0,10,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001bb80,108,3,,0,2,reaches FUN_0001ed0b (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001bbec,48,3,,0,13,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001bc1c,152,3,,0,130,reaches FUN_00015014 (m10010: exit)
+CODE1,m1b060,c,FUN_0001bcb4,108,3,,0,12,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001bd20,100,3,,0,3,reaches FUN_0001ed15 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001bd84,72,3,,0,1,reaches FUN_0001ed33 (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001bdcc,12,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001bdd8,12,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001bde4,68,3,,0,1,reaches FUN_0001ed0b (a1e3b4: sound driver (AIL))
+CODE1,m1b060,c,FUN_0001be28,12,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001be34,12,1,,0,0,1 data object references
+CODE1,m1b060,c,FUN_0001be40,48,3,,0,11,reaches FUN_0001ec93 (a1e3b4: sound driver (AIL))
+CODE1,m1be70,c,FUN_0001be70,200,1,,0,0,1 data object references
+CODE1,m1be70,c,FUN_0001bf38,168,3,,0,5,reaches FUN_0001a010 (a19ca0: out)
+CODE1,m1be70,c,FUN_0001bfe0,156,3,,0,5,reaches FUN_0001a010 (a19ca0: out)
+CODE1,m1be70,c,FUN_0001c07c,60,1,,0,0,0 data object references
+CODE1,m1be70,c,FUN_0001c0b8,88,1,,0,0,0 data object references
+CODE1,m1be70,c,FUN_0001c110,108,1,,0,0,0 data object references
+CODE1,m1be70,c,FUN_0001c17c,52,3,,0,4,reaches FUN_0001a010 (a19ca0: out)
+CODE1,m1be70,c,FUN_0001c1b0,120,1,,0,0,0 data object references
+CODE1,m1be70,c,FUN_0001c228,44,3,,0,1,reaches FUN_000162a8 (m161c0: open)
+CODE1,m1be70,c,FUN_0001c254,124,3,,0,6,reaches FUN_000162a8 (m161c0: open)
+CODE1,m1c2d0,c,FUN_0001c2d0,464,3,,0,138,reaches FUN_00015014 (m10010: exit)
+CODE1,m1c2d0,c,FUN_0001c4a0,64,3,,0,5,reaches FUN_00016f74 (m16f10: int386(0x31))
+CODE1,m1c2d0,c,FUN_0001c4e0,156,3,,0,131,reaches FUN_00015014 (m10010: exit)
+CODE1,m1c2d0,c,FUN_0001c57c,52,3,,0,2,reaches FUN_0001ec2f (a1e3b4: sound driver (AIL))
+CODE1,m1c2d0,c,FUN_0001c5b0,88,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1c2d0,c,FUN_0001c608,36,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1c2d0,c,FUN_0001c62c,36,3,,0,3,reaches FUN_0001ec2f (a1e3b4: sound driver (AIL))
+CODE1,m1c2d0,c,FUN_0001c650,16,1,,0,0,1 data object references
+CODE1,m1c2d0,c,FUN_0001c660,48,3,,0,1,reaches FUN_0001ec2f (a1e3b4: sound driver (AIL))
+CODE1,m1c2d0,c,FUN_0001c690,96,1,,0,0,2 data object references
+CODE1,m1c2d0,c,FUN_0001c6f0,8,1,,0,0,0 data object references
+CODE1,m1c2d0,c,FUN_0001c6f8,168,3,,0,132,reaches FUN_00015014 (m10010: exit)
+CODE1,a1c7a0,asm,FUN_0001c7a0,292,4,device,0,1,out
+CODE1,a1c7a0,asm,FUN_0001c8c4,272,4,device,0,1,out
+CODE1,a1c7a0,asm,FUN_0001c9d4,248,4,device,0,1,out
+CODE1,a1c7a0,asm,FUN_0001cacc,264,4,device,0,1,out
+CODE1,a1c7a0,asm,FUN_0001cbd4,27,1,,0,0,1 data object references
+CODE1,m1cef0,c,FUN_0001cef0,84,4,device,0,0,int386(0x31)
+CODE1,m1cef0,c,FUN_0001cf44,84,3,,0,1,reaches FUN_0001cef0 (m1cef0: int386(0x31))
+CODE1,m1cef0,c,FUN_0001cf98,244,4,device,0,127,exit
+CODE1,m1cef0,c,FUN_0001d08c,40,1,,0,1,1 data object references
+CODE1,m1cef0,c,FUN_0001d0b4,88,2,,0,1,4 data object references in the call tree
+CODE1,m1cef0,c,FUN_0001d10c,36,1,,0,1,1 data object references
+CODE1,m1cef0,c,FUN_0001d130,36,1,,0,1,1 data object references
+CODE1,m1cef0,c,FUN_0001d154,40,2,,0,3,5 data object references in the call tree
+CODE1,m1cef0,c,FUN_0001d17c,108,3,,0,130,reaches FUN_00015014 (m10010: exit)
+CODE1,a1db80,asm,FUN_0001db80,272,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,a1db80,asm,FUN_0001dc90,336,1,,0,0,1 data object references
+CODE1,m1dde0,c,FUN_0001dde0,7,1,,0,0,0 data object references
+CODE1,m1e0d0,c,FUN_0001e0d0,164,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1e0d0,c,FUN_0001e174,28,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1e190,c,FUN_0001e190,100,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1e190,c,FUN_0001e1f4,20,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1e190,c,FUN_0001e208,100,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,m1e190,c,FUN_0001e26c,20,3,,0,127,reaches FUN_00015014 (m10010: exit)
+CODE1,a1e3b4,asm,FUN_0001e680,106,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001e6ea,801,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ea0b,143,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ea9a,46,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001eac8,31,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001eae7,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001eaf1,298,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec1b,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec25,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec2f,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec39,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec43,70,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec89,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec93,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ec9d,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001eca7,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ecb1,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ecbb,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ecc5,40,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001eced,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ecf7,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ed01,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ed0b,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ed15,20,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ed29,10,4,thirdparty,0,0,sound driver (AIL)
+CODE1,a1e3b4,asm,FUN_0001ed33,173,4,thirdparty,0,0,sound driver (AIL)
+CODE1,m1ede0,c,FUN_0001ede0,7,1,,0,0,0 data object references
+CODE1,m1f750,c,FUN_0001f750,104,4,thirdparty,0,0,sound driver (AIL)
+CODE1,m1f750,c,FUN_0001f7b8,268,4,thirdparty,0,1,sound driver (AIL)
+CODE1,m1f750,c,FUN_0001f8c4,980,4,thirdparty,0,130,sound driver (AIL)
+CODE2,m10010,c,FUN_00010010,100,1,,0,0,2 data object references
+CODE2,m10010,c,FUN_00010074,68,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m10010,c,FUN_000100b8,324,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m10010,c,FUN_000101fc,172,2,,0,3,7 data object references in the call tree
+CODE2,m10010,c,FUN_000102a8,1048,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m106c0,c,FUN_000106c0,64,2,,0,0,4 data object references in the call tree
+CODE2,m106c0,c,FUN_00010700,148,2,,0,0,5 data object references in the call tree
+CODE2,m106c0,c,FUN_00010794,80,2,,0,0,3 data object references in the call tree
+CODE2,m106c0,c,FUN_000107e4,88,1,,0,0,2 data object references
+CODE2,m106c0,c,FUN_0001083c,248,2,,0,1,9 data object references in the call tree
+CODE2,m106c0,c,FUN_00010934,124,2,,0,3,3 data object references in the call tree
+CODE2,m106c0,c,FUN_000109b0,444,2,,0,0,4 data object references in the call tree
+CODE2,m106c0,c,FUN_00010b6c,144,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00010bfc,180,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00010cb0,1044,3,,0,118,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_000110c4,228,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_000111a8,128,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00011228,372,3,,0,109,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_0001139c,444,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00011558,732,2,,0,2,12 data object references in the call tree
+CODE2,m106c0,c,FUN_00011834,980,3,,1,109,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00011c08,32,1,,0,0,1 data object references
+CODE2,m106c0,c,FUN_00011c28,40,1,,0,0,1 data object references
+CODE2,m106c0,c,FUN_00011c50,88,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00011ca8,60,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00011ce4,648,3,,0,128,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00011f6c,272,3,,1,144,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_0001207c,348,3,,1,158,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_000121d8,380,3,,0,146,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00012354,100,4,device,0,0,int386(0x17)
+CODE2,m106c0,c,FUN_000123b8,188,1,,0,0,1 data object references
+CODE2,m106c0,c,FUN_00012474,628,4,device,0,106,fputc
+CODE2,m106c0,c,FUN_000126e8,844,4,device,0,112,fflush
+CODE2,m106c0,c,FUN_00012a34,180,3,,0,116,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m106c0,c,FUN_00012ae8,712,3,,0,111,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00012db0,1792,3,,1,458,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m106c0,c,FUN_000134b0,388,3,,0,143,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m106c0,c,FUN_00013634,476,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m13810,c,FUN_00013810,16,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13810,c,FUN_00013820,24,1,,0,0,1 data object references
+CODE2,m13810,c,FUN_00013838,576,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00013a78,396,2,,0,1,9 data object references in the call tree
+CODE2,m13a78,c,FUN_00013c04,480,2,,0,1,10 data object references in the call tree
+CODE2,m13a78,c,FUN_00013de4,192,2,,0,0,3 data object references in the call tree
+CODE2,m13a78,c,FUN_00013ea4,212,2,,0,0,3 data object references in the call tree
+CODE2,m13a78,c,FUN_00013f78,200,3,,1,130,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00014040,192,2,,0,5,12 data object references in the call tree
+CODE2,m13a78,c,FUN_00014100,296,2,,0,6,19 data object references in the call tree
+CODE2,m13a78,c,FUN_00014228,460,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m13a78,c,FUN_000143f4,220,1,,0,1,2 data object references
+CODE2,m13a78,c,FUN_000144d0,332,3,,1,156,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_0001461c,2752,3,,1,439,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m13a78,c,FUN_000150dc,176,1,,0,0,1 data object references
+CODE2,m13a78,c,FUN_0001518c,1004,3,,0,143,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015578,288,3,,0,7,reaches FUN_00039ca0 (a39922: out)
+CODE2,m13a78,c,FUN_00015698,748,3,,0,127,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015984,144,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015a14,144,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015aa4,312,3,,0,153,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015bdc,168,2,,0,0,5 data object references in the call tree
+CODE2,m13a78,c,FUN_00015c84,176,3,,0,155,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015d34,156,3,,0,156,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015dd0,104,3,,0,109,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00015e38,180,3,,0,24,reaches FUN_00039ca0 (a39922: out)
+CODE2,m13a78,c,FUN_00015eec,284,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00016008,676,3,,1,134,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_000162ac,168,3,,0,125,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00016354,240,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00016444,260,3,,0,125,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00016548,416,3,,1,436,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m13a78,c,FUN_000166e8,1408,3,,0,6,reaches FUN_000412b4 (m411e0: open)
+CODE2,m13a78,c,FUN_00016c68,1032,2,,0,1,6 data object references in the call tree
+CODE2,m13a78,c,FUN_00017938,168,3,,1,430,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m13a78,c,FUN_00017070,300,3,,0,109,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_0001719c,28,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_000171b8,448,3,,1,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_00017378,40,1,,0,0,1 data object references
+CODE2,m13a78,c,FUN_000173a0,556,4,device,0,111,_dos_findfirst
+CODE2,m13a78,c,FUN_000175cc,468,3,,0,125,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_000177a0,212,4,device,1,149,chdir
+CODE2,m13a78,c,FUN_00017874,196,4,device,1,434,chdir
+CODE2,m13a78,c,FUN_000179e0,436,4,device,1,145,chdir
+CODE2,m13a78,c,FUN_00017b94,432,4,device,1,436,chdir
+CODE2,m13a78,c,FUN_00017d44,760,3,,1,129,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_0001803c,112,3,,1,132,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m13a78,c,FUN_000180ac,1560,3,,1,617,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m186c4,c,FUN_000186c4,88,3,,0,145,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001871c,544,3,,0,9,reaches FUN_000412ec (m411e0: read)
+CODE2,m186c4,c,FUN_0001893c,324,3,,1,155,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_00018a80,520,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_00018c88,108,2,,0,0,3 data object references in the call tree
+CODE2,m186c4,c,FUN_00018cf4,892,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_00019070,760,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_00019368,176,2,,0,1,7 data object references in the call tree
+CODE2,m186c4,c,FUN_00019418,200,3,,0,132,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_000194e0,224,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_000195c0,288,3,,0,135,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_000196e0,176,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_00019790,956,3,,1,428,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_00019b4c,580,3,,0,158,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_00019d90,1220,2,,1,4,12 data object references in the call tree
+CODE2,m186c4,c,FUN_0001a254,872,3,,1,168,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001a5bc,80,3,,0,152,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001a60c,92,3,,0,152,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001a668,300,3,,0,161,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001a794,268,3,,0,160,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001a8a0,400,3,,0,162,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001aa30,404,3,,0,161,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001abc4,104,2,,0,2,8 data object references in the call tree
+CODE2,m186c4,c,FUN_0001ac2c,248,3,,1,429,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_0001ad24,268,3,,1,156,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m186c4,c,FUN_0001ae30,168,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_0001aed8,340,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_0001b02c,996,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_0001b410,264,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_0001b518,476,3,,1,428,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m186c4,c,FUN_0001b6f4,604,2,,0,0,3 data object references in the call tree
+CODE2,m186c4,c,FUN_0001b950,3508,3,,1,452,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1c704,c,FUN_0001c704,192,2,,0,10,14 data object references in the call tree
+CODE2,m1c704,c,FUN_0001c7c4,72,1,,0,0,2 data object references
+CODE2,m1c704,c,FUN_0001c80c,260,2,,1,5,10 data object references in the call tree
+CODE2,m1c704,c,FUN_0001c910,144,1,,0,0,1 data object references
+CODE2,m1c704,c,FUN_0001c9a0,152,3,,1,29,reaches FUN_000412ec (m411e0: read)
+CODE2,m1c704,c,FUN_0001ca38,164,2,,0,0,5 data object references in the call tree
+CODE2,m1c704,c,FUN_0001cadc,236,3,,1,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1c704,c,FUN_0001cbc8,300,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1c704,c,FUN_0001ccf4,80,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1c704,c,FUN_0001cd44,416,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1c704,c,FUN_0001cee4,72,1,,1,1,2 data object references
+CODE2,m1c704,c,FUN_0001cf2c,92,1,,1,1,2 data object references
+CODE2,m1c704,c,FUN_0001cf88,296,2,,0,0,3 data object references in the call tree
+CODE2,m1c704,c,FUN_0001d0b0,304,2,,1,2,6 data object references in the call tree
+CODE2,m1c704,c,FUN_0001d1e0,776,2,,1,8,32 data object references in the call tree
+CODE2,m1c704,c,FUN_0001d4e8,104,1,,0,0,1 data object references
+CODE2,m1c704,c,FUN_0001d550,1404,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1c704,c,FUN_0001dacc,200,2,,0,0,4 data object references in the call tree
+CODE2,m1c704,c,FUN_0001db94,64,2,,0,1,4 data object references in the call tree
+CODE2,m1c704,c,FUN_0001dbd4,168,1,,0,0,2 data object references
+CODE2,m1c704,c,FUN_0001dc7c,296,2,,1,1,3 data object references in the call tree
+CODE2,m1c704,c,FUN_0001dda4,644,2,,1,8,20 data object references in the call tree
+CODE2,m1c704,c,FUN_0001e028,148,2,,0,1,3 data object references in the call tree
+CODE2,m1c704,c,FUN_0001e0bc,60,1,,0,0,2 data object references
+CODE2,m1c704,c,FUN_0001e0f8,396,2,,1,3,7 data object references in the call tree
+CODE2,m1c704,c,FUN_0001e284,756,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1c704,c,FUN_0001e578,120,1,,0,0,2 data object references
+CODE2,m1c704,c,FUN_0001e5f0,1184,3,,1,434,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1ea90,c,FUN_0001ea90,44,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1ea90,c,FUN_0001eabc,28,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1ea90,c,FUN_0001ead8,100,3,,0,3,reaches FUN_000412ec (m411e0: read)
+CODE2,m1ea90,c,FUN_0001eb3c,224,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1ea90,c,FUN_0001ec1c,708,3,,0,141,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1eee0,c,FUN_0001eee0,52,1,,0,0,2 data object references
+CODE2,m1eee0,c,FUN_0001ef14,32,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001ef34,60,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001ef70,48,1,,0,1,2 data object references
+CODE2,m1eee0,c,FUN_0001efa0,456,2,,0,17,24 data object references in the call tree
+CODE2,m1eee0,c,FUN_0001f168,176,1,,0,0,0 data object references
+CODE2,m1eee0,c,FUN_0001f218,32,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001f238,60,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001f274,28,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001f290,36,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001f2b4,32,1,,0,0,0 data object references
+CODE2,m1eee0,c,FUN_0001f2d4,52,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001f308,96,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0001f368,40,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_0001f390,124,1,,0,0,2 data object references
+CODE2,m1eee0,c,FUN_0001f40c,164,2,,0,1,3 data object references in the call tree
+CODE2,m1eee0,c,FUN_0001f4b0,144,2,,0,1,4 data object references in the call tree
+CODE2,m1eee0,c,FUN_0001f540,184,3,,0,125,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0001f5f8,116,1,,0,0,2 data object references
+CODE2,m1eee0,c,FUN_0001f66c,292,3,,1,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0001f790,1524,3,,1,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0001fd84,96,2,,0,1,4 data object references in the call tree
+CODE2,m1eee0,c,FUN_0001fde4,96,1,,0,0,2 data object references
+CODE2,m1eee0,c,FUN_0001fe44,140,2,,0,2,6 data object references in the call tree
+CODE2,m1eee0,c,FUN_0001fed0,108,3,,0,125,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0001ff3c,396,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_000200c8,64,3,,0,124,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00020108,80,3,,0,124,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00020158,2328,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00020a70,332,3,,0,111,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00020bbc,1008,3,,0,115,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00020fac,264,3,,0,136,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_000210b4,216,3,,0,136,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0002118c,220,3,,0,116,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00021268,132,3,,0,149,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_000212ec,192,3,,1,173,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_000213ac,88,1,,0,0,0 data object references
+CODE2,m1eee0,c,FUN_00021404,556,2,,0,5,8 data object references in the call tree
+CODE2,m1eee0,c,FUN_00021630,368,3,,1,112,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_000217a0,824,3,,1,171,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00021ad8,328,3,,1,175,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00021c20,28,1,,0,0,0 data object references
+CODE2,m1eee0,c,FUN_00021c3c,884,3,,1,143,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00021fb0,124,3,,1,172,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_0002202c,108,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_00022098,36,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_000220bc,108,1,,0,0,1 data object references
+CODE2,m1eee0,c,FUN_00022128,88,1,,0,1,0 data object references
+CODE2,m1eee0,c,FUN_00022180,752,3,,1,180,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00022470,692,3,,0,170,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00022724,612,3,,1,174,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00022988,664,3,,1,175,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00022c20,592,3,,1,174,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,P,,1,,0,0,0 data object references
+CODE2,m1eee0,c,FUN_00022e70,560,3,,1,467,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m1eee0,c,FUN_000230a0,120,3,,1,132,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m1eee0,c,FUN_00023118,196,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m231dc,c,FUN_000231dc,108,1,,0,0,2 data object references
+CODE2,m231dc,c,FUN_00023248,32,3,,0,1,reaches FUN_0004131c (m411e0: lseek)
+CODE2,m231dc,c,FUN_00023268,28,1,,0,0,2 data object references
+CODE2,m231dc,c,FUN_00023284,24,1,,0,0,2 data object references
+CODE2,m231dc,c,FUN_0002329c,24,1,,0,0,2 data object references
+CODE2,m231dc,c,FUN_000232b4,40,1,,0,0,2 data object references
+CODE2,m231dc,c,FUN_000232dc,48,2,,0,1,4 data object references in the call tree
+CODE2,m231dc,c,FUN_0002330c,192,3,,0,1,reaches FUN_00037a90 (a373e7: out)
+CODE2,m231dc,c,FUN_000233cc,188,3,,0,5,reaches FUN_00039aa4 (a39922: out)
+CODE2,m231dc,c,FUN_00023488,316,3,,0,9,reaches FUN_00039aa4 (a39922: out)
+CODE2,m231dc,c,FUN_000235c4,624,3,,0,135,reaches FUN_00037aec (a373e7: 0xA0000)
+CODE2,m231dc,c,FUN_00023834,376,3,,0,145,reaches FUN_00037aec (a373e7: 0xA0000)
+CODE2,m231dc,c,FUN_000239ac,300,3,,0,9,reaches FUN_00039ca0 (a39922: out)
+CODE2,m231dc,c,FUN_00023ad8,432,3,,0,121,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m231dc,c,FUN_00023c88,624,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m231dc,c,FUN_00023ef8,120,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00023f70,100,3,,0,3,reaches FUN_000412ec (m411e0: read)
+CODE2,m23f70,c,FUN_00023fd4,324,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_00024118,160,1,,0,0,1 data object references
+CODE2,m23f70,c,FUN_000241b8,96,3,,0,4,reaches FUN_000412ec (m411e0: read)
+CODE2,m23f70,c,FUN_00024218,244,3,,0,113,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_0002430c,940,2,,0,0,4 data object references in the call tree
+CODE2,m23f70,c,FUN_000246b8,36,3,,0,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_000246dc,532,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_000248f0,368,2,,0,3,12 data object references in the call tree
+CODE2,m23f70,c,FUN_00024a60,124,1,,0,0,1 data object references
+CODE2,m23f70,c,FUN_00024adc,260,3,,1,146,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_00024be0,96,1,,0,0,2 data object references
+CODE2,m23f70,c,FUN_00024c40,100,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00024ca4,504,3,,1,156,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_00024e9c,292,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00024fc0,144,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00025050,244,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00025144,36,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00025168,164,3,,0,5,reaches FUN_000412ec (m411e0: read)
+CODE2,m23f70,c,FUN_0002520c,116,3,,0,5,reaches FUN_000412ec (m411e0: read)
+CODE2,m23f70,c,FUN_00025280,160,2,,0,0,5 data object references in the call tree
+CODE2,m23f70,c,FUN_00025320,108,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_0002538c,112,2,,0,0,3 data object references in the call tree
+CODE2,m23f70,c,FUN_000253fc,312,2,,0,2,8 data object references in the call tree
+CODE2,m23f70,c,FUN_00025534,2244,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00025df8,44,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00025e24,20,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_00025e38,508,3,,1,137,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_00026400,292,3,,0,112,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_00026034,88,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_0002608c,448,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_0002624c,272,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_0002635c,104,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m23f70,c,FUN_000263c4,60,3,,0,113,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m23f70,c,FUN_00026524,748,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m26810,c,FUN_00026810,92,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m26810,c,FUN_0002686c,92,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m26810,c,FUN_000268c8,108,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m26810,c,FUN_00026934,92,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m26810,c,FUN_00026990,200,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m26810,c,FUN_00026a58,48,3,,0,2,reaches FUN_000412ec (m411e0: read)
+CODE2,m26810,c,FUN_00026a88,84,1,,0,0,2 data object references
+CODE2,m26810,c,FUN_00026adc,500,2,,0,4,11 data object references in the call tree
+CODE2,m26810,c,FUN_00026cd0,52,3,,0,8,reaches FUN_000412a0 (m411e0: open)
+CODE2,m26810,c,FUN_00026d04,936,3,,0,115,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m270ac,c,FUN_000270ac,292,2,,0,0,3 data object references in the call tree
+CODE2,m270ac,c,FUN_000271d0,44,3,,0,1,reaches FUN_00041304 (m411e0: write)
+CODE2,m270ac,c,FUN_000271fc,1596,3,,0,11,reaches FUN_000412b4 (m411e0: open)
+CODE2,m270ac,c,FUN_00027838,560,3,,1,144,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m270ac,c,FUN_00027a68,1868,3,,1,146,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m270ac,c,FUN_000281b4,3036,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m28d90,c,FUN_00028d90,1072,3,,1,145,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m28d90,c,FUN_000291c0,268,3,,0,114,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m28d90,c,FUN_000292cc,172,3,,0,130,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m28d90,c,FUN_00029378,180,3,,0,1,reaches FUN_0003aa9c (a39922: 0xA0000)
+CODE2,m28d90,c,FUN_0002942c,56,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m28d90,c,FUN_00029464,852,3,,1,450,reaches FUN_000173a0 (m13a78: _dos_findfirst)
+CODE2,m28d90,c,FUN_000297b8,208,3,,0,113,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m28d90,c,FUN_00029888,1016,3,,1,452,reaches FUN_000173a0 (m13a78: _dos_findfirst)
+CODE2,m29c80,c,FUN_00029c80,68,2,,0,2,9 data object references in the call tree
+CODE2,m29c80,c,FUN_00029cc4,8,1,,0,0,1 data object references
+CODE2,m29c80,c,FUN_00029ccc,40,2,,0,0,3 data object references in the call tree
+CODE2,m29c80,c,FUN_00029cf4,36,2,,0,0,3 data object references in the call tree
+CODE2,m29c80,c,FUN_00029d18,844,3,,0,32,reaches FUN_0003a114 (a39922: out)
+CODE2,m29c80,c,FUN_0002a064,76,4,callback,0,34,int386(0x33)
+CODE2,m29c80,c,FUN_0002a0b0,288,3,,0,131,reaches FUN_0002a064 (m29c80: int386(0x33))
+CODE2,m29c80,c,FUN_0002a1d0,36,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m29c80,c,FUN_0002a1f4,44,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m29c80,c,FUN_0002a220,104,3,,0,25,reaches FUN_0003a114 (a39922: out)
+CODE2,m29c80,c,FUN_0002a344,116,3,,0,121,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m29c80,c,FUN_0002a3b8,344,2,,0,3,13 data object references in the call tree
+CODE2,m29c80,c,FUN_0002a510,160,3,,0,27,reaches FUN_0003a114 (a39922: out)
+CODE2,m29c80,c,FUN_0002a5b0,372,3,,0,123,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m29c80,c,FUN_0002a724,420,3,,0,123,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m29c80,c,FUN_0002a8c8,304,3,,0,26,reaches FUN_0003a078 (a39922: out)
+CODE2,m29c80,c,FUN_0002a9f8,212,3,,0,8,reaches FUN_0003a020 (a39922: out)
+CODE2,m29c80,c,FUN_0002aacc,84,3,,0,6,reaches FUN_0003a178 (a39922: out)
+CODE2,m29c80,c,FUN_0002ab20,236,3,,0,6,reaches FUN_0003a178 (a39922: out)
+CODE2,m29c80,c,FUN_0002a288,188,3,,0,21,reaches FUN_0003a114 (a39922: out)
+CODE2,m29c80,c,FUN_0002ac0c,44,1,,0,0,1 data object references
+CODE2,m29c80,c,FUN_0002ac38,504,2,,0,1,7 data object references in the call tree
+CODE2,m29c80,c,FUN_0002ae30,352,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2af90,c,FUN_0002af90,564,1,,1,0,1 data object references
+CODE2,m2af90,c,FUN_0002b1c4,184,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2af90,c,FUN_0002b27c,280,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2af90,c,FUN_0002b394,100,1,,1,0,1 data object references
+CODE2,m2af90,c,FUN_0002b3f8,256,1,,0,0,2 data object references
+CODE2,m2af90,c,FUN_0002b4f8,500,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2af90,c,FUN_0002b6ec,116,1,,0,0,2 data object references
+CODE2,m2af90,c,FUN_0002b760,1144,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2af90,c,FUN_0002bbd8,468,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2af90,c,FUN_0002bdac,788,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002c0c0,100,1,,0,0,2 data object references
+CODE2,m2c0c0,c,FUN_0002c124,60,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002c160,64,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002c1a0,60,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002c1dc,64,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002c21c,60,2,,0,1,4 data object references in the call tree
+CODE2,m2c0c0,c,FUN_0002c258,108,3,,0,124,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002c2c4,8,3,,0,126,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002c2cc,92,3,,0,29,reaches FUN_0003a078 (a39922: out)
+CODE2,m2c0c0,c,FUN_0002c328,64,1,,1,0,0 data object references
+CODE2,m2c0c0,c,FUN_0002c368,164,3,,0,2,reaches FUN_000412ec (m411e0: read)
+CODE2,m2c0c0,c,FUN_0002c40c,880,3,,1,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002c77c,424,3,,1,143,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002c924,264,1,,1,0,0 data object references
+CODE2,m2c0c0,c,FUN_0002ca2c,796,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002cd48,288,3,,1,146,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002ce68,5688,3,,1,153,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002e4a0,148,2,,0,1,3 data object references in the call tree
+CODE2,m2c0c0,c,FUN_0002e534,96,2,,0,1,5 data object references in the call tree
+CODE2,m2c0c0,c,FUN_0002e594,440,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002e74c,16,1,,0,0,2 data object references
+CODE2,m2c0c0,c,FUN_0002e75c,364,3,,1,428,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002e8c8,104,2,,0,0,3 data object references in the call tree
+CODE2,m2c0c0,c,FUN_0002e930,112,1,,0,0,2 data object references
+CODE2,m2c0c0,c,FUN_0002e9a0,100,1,,0,0,2 data object references
+CODE2,m2c0c0,c,FUN_0002ea04,116,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002ea78,24,3,,0,28,reaches FUN_0003a114 (a39922: out)
+CODE2,m2c0c0,c,FUN_0002ea90,796,3,,0,124,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002edac,464,1,,0,0,2 data object references
+CODE2,m2c0c0,c,FUN_0002ef7c,420,2,,1,1,4 data object references in the call tree
+CODE2,m2c0c0,c,FUN_0002f120,168,3,,1,25,reaches FUN_0004395c (a42620: out)
+CODE2,m2c0c0,c,FUN_0002f1c8,564,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002f3fc,152,1,,0,0,0 data object references
+CODE2,m2c0c0,c,FUN_0002f494,796,3,,0,151,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002f7b0,72,1,,0,0,2 data object references
+CODE2,m2c0c0,c,FUN_0002f7f8,20,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002f80c,20,1,,0,0,1 data object references
+CODE2,m2c0c0,c,FUN_0002f820,76,2,,0,0,6 data object references in the call tree
+CODE2,m2c0c0,c,FUN_0002f86c,116,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002f8e0,28,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002f8fc,644,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m2c0c0,c,FUN_0002fb80,148,3,,0,129,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m2c0c0,c,FUN_0002fc14,1664,3,,1,638,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m2c0c0,c,FUN_00030294,92,3,,0,5,reaches FUN_00039b40 (a39922: out)
+CODE2,m2c0c0,c,FUN_000302f0,336,4,device,0,105,_dos_getdiskfree
+CODE2,m2c0c0,c,FUN_00030440,372,3,,1,488,reaches FUN_000173a0 (m13a78: _dos_findfirst)
+CODE2,m2c0c0,c,FUN_000305b4,84,4,device,0,110,exit
+CODE2,m2c0c0,c,main,480,4,device,1,688,getenv
+CODE2,m307e8,c,FUN_000307e8,104,2,,0,2,4 data object references in the call tree
+CODE2,m307e8,c,FUN_00030850,324,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_00030994,144,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_00030a24,284,2,,0,2,10 data object references in the call tree
+CODE2,m307e8,c,FUN_00030b40,204,2,,0,0,3 data object references in the call tree
+CODE2,m307e8,c,FUN_00030c0c,232,2,,0,7,19 data object references in the call tree
+CODE2,m307e8,c,FUN_00030cf4,136,1,,0,0,0 data object references
+CODE2,m307e8,c,FUN_00030d7c,140,1,,0,0,1 data object references
+CODE2,m307e8,c,FUN_00030e08,680,3,,1,429,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_000310b0,296,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_000311d8,736,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m307e8,c,FUN_000314b8,588,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m307e8,c,FUN_00031704,380,3,,0,125,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m307e8,c,FUN_00031880,220,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_0003195c,384,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_00031adc,104,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_00031b44,172,3,,1,147,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m307e8,c,FUN_00031bf0,452,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m307e8,c,FUN_00031db4,360,3,,0,136,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m307e8,c,FUN_00031f1c,84,3,,0,138,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m307e8,c,FUN_00031f70,1156,3,,1,430,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m307e8,c,FUN_000323f4,1184,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m307e8,c,FUN_00032894,312,1,,0,0,2 data object references
+CODE2,m307e8,c,FUN_000329cc,788,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m307e8,c,FUN_00032ce0,144,1,,0,0,2 data object references
+CODE2,m307e8,c,FUN_00032d70,28,2,,0,0,3 data object references in the call tree
+CODE2,m307e8,c,FUN_00032d8c,180,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,m32e40,c,FUN_00032e40,80,1,,0,0,1 data object references
+CODE2,m32e40,c,FUN_00032e90,176,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m32e40,c,FUN_00032f40,228,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m32e40,c,FUN_00033024,412,3,,0,131,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m32e40,c,FUN_000331c0,488,3,,0,5,reaches FUN_000412ec (m411e0: read)
+CODE2,m32e40,c,FUN_000333a8,144,3,,0,6,reaches FUN_000412ec (m411e0: read)
+CODE2,m32e40,c,FUN_00033438,940,3,,1,455,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m32e40,c,FUN_000337e4,168,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m32e40,c,FUN_0003388c,684,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m32e40,c,FUN_00033b38,588,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m32e40,c,FUN_00033d84,108,3,,1,428,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_00033df0,44,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_00033e1c,60,1,,0,0,2 data object references
+CODE2,m33df0,c,FUN_00033e58,84,1,,0,0,1 data object references
+CODE2,m33df0,c,FUN_00033eac,56,1,,0,0,1 data object references
+CODE2,m33df0,c,FUN_00033ee4,80,1,,0,0,0 data object references
+CODE2,m33df0,c,FUN_00033f34,28,1,,0,0,0 data object references
+CODE2,m33df0,c,FUN_00033f50,116,1,,0,0,1 data object references
+CODE2,m33df0,c,FUN_00033fc4,156,1,,0,2,1 data object references
+CODE2,m33df0,c,FUN_00034060,72,1,,0,1,0 data object references
+CODE2,m33df0,c,FUN_000340a8,824,2,,0,6,6 data object references in the call tree
+CODE2,m33df0,c,FUN_000343e0,152,2,,0,2,4 data object references in the call tree
+CODE2,m33df0,c,FUN_00034478,1572,2,,0,9,11 data object references in the call tree
+CODE2,m33df0,c,FUN_00034a9c,172,3,,0,144,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m33df0,c,FUN_00034b48,172,3,,0,143,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m33df0,c,FUN_00034bf4,212,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m33df0,c,FUN_00034cc8,664,3,,0,134,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m33df0,c,FUN_00034f60,576,3,,1,432,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_000351a0,600,3,,0,143,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m33df0,c,FUN_000353f8,220,3,,1,430,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_000354d4,496,3,,1,430,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_000356c4,212,2,,0,1,5 data object references in the call tree
+CODE2,m33df0,c,FUN_00035798,352,3,,1,429,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_000358f8,280,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_00035a10,188,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_00035acc,364,3,,1,453,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_00035c38,116,3,,1,427,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m33df0,c,FUN_00035cac,120,2,,0,2,3 data object references in the call tree
+CODE2,m33df0,c,FUN_00035d24,756,3,,0,148,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m33df0,c,FUN_00036018,5260,3,,1,577,reaches FUN_00012354 (m106c0: int386(0x17))
+CODE2,a373e7,asm,FUN_000374a4,1008,4,device,0,108,in
+CODE2,a373e7,asm,FUN_00037894,508,4,callback,0,33,int
+CODE2,a373e7,asm,FUN_00037a90,92,4,device,0,0,out
+CODE2,a373e7,asm,FUN_00037aec,152,4,device,0,0,0xA0000
+CODE2,a373e7,asm,FUN_00037b84,84,4,device,0,0,0xA0000
+CODE2,a373e7,asm,FUN_00037bd8,152,2,,0,0,3 data object references in the call tree
+CODE2,m37d20,c,FUN_00037d20,428,3,,0,113,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m37d20,c,FUN_00037ecc,88,3,,0,5,reaches FUN_00040de8 (m40d80: int386(0x31))
+CODE2,m37d20,c,FUN_00037f24,204,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m37d20,c,FUN_00037ff0,48,3,,0,2,reaches FUN_00046803 (a45680: sound driver (AIL))
+CODE2,m37d20,c,FUN_00038020,88,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m37d20,c,FUN_00038078,32,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m37d20,c,FUN_00038098,68,3,,0,2,reaches FUN_00046803 (a45680: sound driver (AIL))
+CODE2,m37d20,c,FUN_000380dc,12,1,,0,0,1 data object references
+CODE2,m37d20,c,FUN_000380e8,40,3,,0,1,reaches FUN_00046803 (a45680: sound driver (AIL))
+CODE2,m37d20,c,FUN_00038110,84,1,,0,0,2 data object references
+CODE2,m37d20,c,FUN_00038164,4,1,,0,0,0 data object references
+CODE2,m37d20,c,FUN_00038168,168,3,,0,109,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_00038210,172,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_000382bc,792,3,,0,114,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_000385d4,156,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_00038670,84,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_000386c4,88,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_0003871c,32,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_0003873c,80,2,,0,0,3 data object references in the call tree
+CODE2,m38210,c,FUN_0003878c,208,3,,0,4,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_0003885c,40,3,,0,1,reaches FUN_00046871 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038884,96,3,,0,2,reaches FUN_00046871 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_000388e4,12,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_000388f0,12,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_000388fc,232,3,,0,11,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_000389e4,252,3,,0,11,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038ae0,372,3,,0,13,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038c54,148,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_00038ce8,228,3,,0,10,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038dcc,100,3,,0,2,reaches FUN_000468df (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038e30,40,3,,0,12,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038e58,152,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m38210,c,FUN_00038ef0,104,3,,0,12,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00038f58,176,3,,0,2,reaches FUN_000468e9 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00039008,64,3,,0,1,reaches FUN_00046907 (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00039048,8,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_00039050,8,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_00039058,64,3,,0,1,reaches FUN_000468df (a45680: sound driver (AIL))
+CODE2,m38210,c,FUN_00039098,8,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_000390a0,8,1,,0,0,1 data object references
+CODE2,m38210,c,FUN_000390a8,40,3,,0,11,reaches FUN_00046867 (a45680: sound driver (AIL))
+CODE2,m390d0,c,FUN_000390d0,36,1,,1,0,0 data object references
+CODE2,m390d0,c,FUN_000390f4,188,3,,0,6,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m390d0,c,FUN_000391b0,24,1,,0,1,1 data object references
+CODE2,m390d0,c,FUN_000391c8,24,1,,0,1,2 data object references
+CODE2,m390d0,c,FUN_000391e0,40,3,,0,1,reaches FUN_00039cec (a39922: out)
+CODE2,m390d0,c,FUN_00039208,44,3,,0,1,reaches FUN_00039cec (a39922: out)
+CODE2,m390d0,c,FUN_00039234,20,3,,0,1,reaches FUN_00039ca0 (a39922: out)
+CODE2,m390d0,c,FUN_00039248,28,3,,0,1,reaches FUN_00039ca0 (a39922: out)
+CODE2,m390d0,c,FUN_00039264,28,3,,0,1,reaches FUN_00039f40 (a39922: out)
+CODE2,m390d0,c,FUN_00039280,28,3,,0,1,reaches FUN_00039f40 (a39922: out)
+CODE2,m390d0,c,FUN_0003929c,16,3,,0,1,reaches FUN_00039eac (a39922: out)
+CODE2,m390d0,c,FUN_000392ac,16,3,,0,1,reaches FUN_00039eac (a39922: out)
+CODE2,m390d0,c,FUN_000392bc,112,3,,0,1,reaches FUN_0003a114 (a39922: out)
+CODE2,m390d0,c,FUN_0003932c,112,3,,0,1,reaches FUN_0003a178 (a39922: out)
+CODE2,m390d0,c,FUN_0003939c,36,3,,0,2,reaches FUN_0003a380 (a39922: out)
+CODE2,m390d0,c,FUN_000393c0,44,3,,0,2,reaches FUN_0003a478 (a39922: out)
+CODE2,m390d0,c,FUN_000393ec,40,3,,0,2,reaches FUN_0003a584 (a39922: out)
+CODE2,m390d0,c,FUN_00039414,336,3,,0,3,reaches FUN_0003a380 (a39922: out)
+CODE2,m390d0,c,FUN_00039564,348,3,,0,3,reaches FUN_0003a478 (a39922: out)
+CODE2,m390d0,c,FUN_000396c0,120,2,,0,0,6 data object references in the call tree
+CODE2,m390d0,c,FUN_00039738,36,1,,0,0,1 data object references
+CODE2,m390d0,c,FUN_0003975c,48,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m390d0,c,FUN_0003978c,68,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m390d0,c,FUN_000397d0,52,3,,0,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m390d0,c,FUN_00039804,52,3,,0,4,reaches FUN_0003a380 (a39922: out)
+CODE2,m390d0,c,FUN_00039838,52,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m390d0,c,FUN_0003986c,72,3,,0,108,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m390d0,c,FUN_000398b4,60,3,,0,4,reaches FUN_0003a478 (a39922: out)
+CODE2,m390d0,c,FUN_000398f0,64,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,a39922,asm,FUN_00039930,340,4,device,0,0,0xA0000
+CODE2,a39922,asm,FUN_00039a84,32,4,device,0,0,int
+CODE2,a39922,asm,FUN_00039aa4,156,4,device,0,0,out
+CODE2,a39922,asm,FUN_00039b40,352,4,device,0,0,out
+CODE2,a39922,asm,FUN_00039ca0,76,4,device,0,0,out
+CODE2,a39922,asm,FUN_00039cec,448,4,device,0,0,out
+CODE2,a39922,asm,FUN_00039eac,148,4,device,0,0,out
+CODE2,a39922,asm,FUN_00039f40,172,4,device,0,0,out
+CODE2,a39922,asm,FUN_00039fec,16,1,,0,0,0 data object references
+CODE2,a39922,asm,FUN_00039ffc,36,1,,0,0,1 data object references
+CODE2,a39922,asm,FUN_0003a020,88,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a078,140,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a104,16,1,,0,0,0 data object references
+CODE2,a39922,asm,FUN_0003a114,100,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a178,112,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a584,300,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a6b0,496,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a478,268,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a1e8,36,1,,0,0,0 data object references
+CODE2,a39922,asm,FUN_0003a20c,76,1,,0,0,0 data object references
+CODE2,a39922,asm,FUN_0003a258,176,1,,0,0,0 data object references
+CODE2,a39922,asm,FUN_0003a308,120,1,,0,0,0 data object references
+CODE2,a39922,asm,FUN_0003a380,248,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003a8a0,508,4,device,0,0,out
+CODE2,a39922,asm,FUN_0003aa9c,484,4,device,0,0,0xA0000
+CODE2,m3ac80,c,FUN_0003ac80,92,1,,0,0,0 data object references
+CODE2,m3ac80,c,FUN_0003acdc,60,1,,0,0,0 data object references
+CODE2,m3ac80,c,FUN_0003ad18,200,1,,0,1,1 data object references
+CODE2,m3ac80,c,FUN_0003ade0,80,1,,0,0,0 data object references
+CODE2,m3ac80,c,FUN_0003ae30,600,2,,0,5,7 data object references in the call tree
+CODE2,m3ac80,c,FUN_0003b088,256,2,,0,0,3 data object references in the call tree
+CODE2,m3ac80,c,FUN_0003b188,52,1,,0,0,0 data object references
+CODE2,m3ac80,c,FUN_0003b1bc,312,3,,0,3,reaches FUN_0004395c (a42620: out)
+CODE2,m3ac80,c,FUN_0003b2f4,988,2,,0,1,6 data object references in the call tree
+CODE2,m3ac80,c,FUN_0003b6d0,1232,3,,1,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3ac80,c,FUN_0003bba0,596,3,,0,111,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3ac80,c,FUN_0003bdf4,504,3,,0,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3ac80,c,FUN_0003bfec,580,3,,1,4,reaches FUN_00045798 (a45680: close)
+CODE2,m3ac80,c,FUN_0003c230,100,1,,0,0,0 data object references
+CODE2,m3ac80,c,FUN_0003c294,1388,3,,1,122,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3c800,c,FUN_0003c800,228,2,,0,0,3 data object references in the call tree
+CODE2,m3c800,c,FUN_0003c8e4,248,2,,0,1,3 data object references in the call tree
+CODE2,m3c800,c,FUN_0003c9dc,128,1,,0,0,2 data object references
+CODE2,m3c800,c,FUN_0003ca5c,120,1,,0,0,2 data object references
+CODE2,m3c800,c,FUN_0003cad4,436,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003cc88,560,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003ceb8,332,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003d004,560,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003d234,192,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003d2f4,208,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003d3c4,20,1,,0,0,0 data object references
+CODE2,m3c800,c,FUN_0003d3d8,504,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003d5d0,1068,3,,1,426,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003d9fc,128,3,,1,145,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3c800,c,FUN_0003da7c,304,3,,1,145,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3c800,c,FUN_0003dbac,896,3,,1,428,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003df2c,440,2,,0,1,3 data object references in the call tree
+CODE2,m3c800,c,FUN_0003e0e4,60,3,,1,429,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3c800,c,FUN_0003e120,544,3,,1,430,reaches FUN_000305b4 (m2c0c0: exit)
+CODE2,m3e340,c,FUN_0003e340,12,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e34c,20,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e360,20,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e374,144,3,,0,3,reaches FUN_00039cec (a39922: out)
+CODE2,m3e340,c,FUN_0003e404,52,3,,0,1,reaches FUN_0003aa9c (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003e438,80,3,,0,5,reaches FUN_0003a380 (a39922: out)
+CODE2,m3e340,c,FUN_0003e488,28,3,,0,6,reaches FUN_0003a380 (a39922: out)
+CODE2,m3e340,c,FUN_0003e4a4,80,3,,0,3,reaches FUN_0003a380 (a39922: out)
+CODE2,m3e340,c,FUN_0003e4f4,28,3,,0,4,reaches FUN_0003a380 (a39922: out)
+CODE2,m3e340,c,FUN_0003e510,40,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003e538,44,1,,0,1,0 data object references
+CODE2,m3e340,c,FUN_0003e564,44,1,,0,1,0 data object references
+CODE2,m3e340,c,FUN_0003e590,68,2,,0,2,4 data object references in the call tree
+CODE2,m3e340,c,FUN_0003e5d4,52,2,,0,2,3 data object references in the call tree
+CODE2,m3e340,c,FUN_0003e608,12,1,,0,1,2 data object references
+CODE2,m3e340,c,FUN_0003e614,188,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003e6d0,32,4,device,0,105,sound()
+CODE2,m3e340,c,FUN_0003e6f0,28,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e70c,28,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e728,24,1,,0,0,0 data object references
+CODE2,m3e340,c,FUN_0003e740,12,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e74c,12,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e758,16,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003e768,136,3,,0,3,reaches FUN_000412a0 (m411e0: open)
+CODE2,m3e340,c,FUN_0003e7f0,476,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003e9cc,92,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003ea28,116,1,,0,0,2 data object references
+CODE2,m3e340,c,FUN_0003ea9c,140,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003eb28,56,1,,0,0,2 data object references
+CODE2,m3e340,c,FUN_0003eb60,276,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003ec74,16,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003ec84,48,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003ecb4,796,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003efd0,228,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f0b4,208,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f184,48,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003f1b4,48,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003f1e4,124,2,,0,0,3 data object references in the call tree
+CODE2,m3e340,c,FUN_0003f260,60,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f29c,68,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f2e0,12,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003f2ec,380,4,device,1,123,outp
+CODE2,m3e340,c,FUN_0003f468,120,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f4e0,96,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f540,20,4,device,0,1,exit
+CODE2,m3e340,c,FUN_0003f554,44,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f580,116,4,device,0,105,exit
+CODE2,m3e340,c,FUN_0003f5f4,584,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f83c,8,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003f844,8,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003f84c,20,1,,0,0,1 data object references
+CODE2,m3e340,c,FUN_0003f860,8,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3e340,c,FUN_0003f868,248,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0003f960,12,1,,0,0,1 data object references
+CODE2,m3f960,c,FUN_0003f96c,68,3,,0,2,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003f9b0,52,3,,0,1,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003f9e4,76,3,,0,2,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003fa30,212,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0003fb04,100,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0003fb68,224,3,,0,1,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003fc48,196,3,,0,4,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003fd0c,48,3,,0,5,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003fd3c,96,3,,0,3,reaches FUN_000412ec (m411e0: read)
+CODE2,m3f960,c,FUN_0003fd9c,676,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040040,16,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040050,32,1,,0,0,0 data object references
+CODE2,m3f960,c,FUN_00040070,188,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0004012c,124,3,,0,2,reaches FUN_0003a114 (a39922: out)
+CODE2,m3f960,c,FUN_000401a8,164,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0004024c,28,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040268,32,1,,0,0,0 data object references
+CODE2,m3f960,c,FUN_00040288,68,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_000402cc,76,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040318,32,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040338,28,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040354,116,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_000403c8,144,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040458,156,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_000404f4,20,1,,0,0,2 data object references
+CODE2,m3f960,c,FUN_00040508,132,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0004058c,8,1,,0,0,1 data object references
+CODE2,m3f960,c,FUN_00040594,8,1,,0,0,1 data object references
+CODE2,m3f960,c,FUN_0004059c,12,1,,0,0,1 data object references
+CODE2,m3f960,c,FUN_000405a8,100,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_0004060c,36,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m3f960,c,FUN_00040630,208,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m40700,c,FUN_00040700,8,1,,0,0,1 data object references
+CODE2,m40700,c,LAB_00040708,48,2,,0,3,11 data object references in the call tree
+CODE2,m40700,c,FUN_00040738,16,4,handler,0,0,cli/sti
+CODE2,m40700,c,FUN_00040748,168,2,,0,0,5 data object references in the call tree
+CODE2,m40700,c,FUN_000407f0,204,2,,0,1,11 data object references in the call tree
+CODE2,m40700,c,FUN_000408bc,56,1,,0,0,2 data object references
+CODE2,m40700,c,FUN_000408f4,4,1,,0,0,0 data object references
+CODE2,m40700,c,LAB_000408f8,452,4,handler,0,2,cli/sti
+CODE2,m40700,c,FUN_00040abc,12,1,,0,0,1 data object references
+CODE2,m40700,c,FUN_00040ac8,16,1,,0,0,1 data object references
+CODE2,m40700,c,FUN_00040ad8,20,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m40700,c,FUN_00040aec,48,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m40700,c,FUN_00040b1c,16,1,,0,0,2 data object references
+CODE2,m40700,c,FUN_00040b2c,20,2,,0,0,3 data object references in the call tree
+CODE2,m40700,c,FUN_00040b40,20,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m40700,c,LAB_00040b54,96,4,handler,0,105,setvect
+CODE2,m40700,c,FUN_00040bb4,132,4,handler,0,0,getvect
+CODE2,m40700,c,FUN_00040c38,92,4,handler,0,0,setvect
+CODE2,m40700,c,FUN_00040c94,14,1,,0,0,1 data object references
+CODE2,m40d80,c,FUN_00040d80,104,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00040de8,56,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00040e20,16,4,device,0,0,dosmem
+CODE2,m40d80,c,FUN_00040e30,52,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00040e64,124,4,device,0,0,dosmem
+CODE2,m40d80,c,FUN_00040ee0,60,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00040f1c,112,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00040f8c,64,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00040fcc,72,4,device,0,0,int386(0x31)
+CODE2,m40d80,c,FUN_00041014,48,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m40d80,c,FUN_00041044,8,4,device,0,0,_memmax
+CODE2,m40d80,c,FUN_0004104c,100,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m40d80,c,FUN_000410b0,87,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m411e0,c,FUN_000411e0,8,1,,0,0,0 data object references
+CODE2,m411e0,c,FUN_000411e8,48,1,,0,0,0 data object references
+CODE2,m411e0,c,FUN_00041218,28,4,device,0,0,access
+CODE2,m411e0,c,FUN_00041234,36,4,device,0,0,_dos_findfirst
+CODE2,m411e0,c,FUN_00041258,28,4,device,0,0,_dos_findnext
+CODE2,m411e0,c,FUN_00041274,8,1,,0,0,1 data object references
+CODE2,m411e0,c,FUN_0004127c,36,4,device,0,0,_dos_findfirst
+CODE2,m411e0,c,FUN_000412a0,20,4,device,0,0,open
+CODE2,m411e0,c,FUN_000412b4,20,4,device,0,0,open
+CODE2,m411e0,c,FUN_000412c8,20,4,device,0,0,creat
+CODE2,m411e0,c,FUN_000412dc,16,4,device,0,0,close
+CODE2,m411e0,c,FUN_000412ec,24,4,device,0,0,read
+CODE2,m411e0,c,FUN_00041304,24,4,device,0,0,write
+CODE2,m411e0,c,FUN_0004131c,24,4,device,0,0,lseek
+CODE2,m411e0,c,FUN_00041334,76,4,device,0,0,lseek
+CODE2,m411e0,c,FUN_00041380,16,4,device,0,0,unlink
+CODE2,m411e0,c,FUN_00041390,28,4,device,0,0,_dos_setdrive
+CODE2,m411e0,c,FUN_000413ac,24,4,device,0,0,_dos_getdrive
+CODE2,m411e0,c,FUN_000413c4,40,4,device,0,0,_dos_getdrive
+CODE2,m411e0,c,FUN_000413ec,16,4,device,0,0,getcwd
+CODE2,m411e0,c,FUN_000413fc,136,4,device,0,0,_dos_getdrive
+CODE2,m411e0,c,FUN_00041484,13,4,device,0,0,mkdir
+CODE2,m414b0,c,FUN_000414b0,1028,3,,1,110,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m414b0,c,FUN_000418b4,352,2,,0,0,7 data object references in the call tree
+CODE2,m414b0,c,FUN_00041a14,580,2,,0,0,8 data object references in the call tree
+CODE2,m414b0,c,FUN_00041c58,540,2,,0,0,6 data object references in the call tree
+CODE2,m414b0,c,FUN_00041e74,104,1,,0,0,1 data object references
+CODE2,m414b0,c,FUN_00041edc,92,2,,0,2,11 data object references in the call tree
+CODE2,m414b0,c,FUN_00041f38,92,2,,0,2,11 data object references in the call tree
+CODE2,m414b0,c,FUN_00041f94,379,2,,1,3,21 data object references in the call tree
+CODE2,m42150,c,FUN_00042150,208,1,,0,0,1 data object references
+CODE2,m42150,c,FUN_00042220,204,3,,0,4,reaches FUN_00039ca0 (a39922: out)
+CODE2,m42150,c,FUN_000422ec,208,3,,0,4,reaches FUN_00039ca0 (a39922: out)
+CODE2,m42150,c,FUN_000423bc,72,1,,0,0,0 data object references
+CODE2,m42150,c,FUN_00042404,100,1,,0,0,0 data object references
+CODE2,m42150,c,FUN_00042468,100,1,,0,0,0 data object references
+CODE2,m42150,c,FUN_000424cc,44,3,,0,4,reaches FUN_00039ca0 (a39922: out)
+CODE2,m42150,c,FUN_000424f8,144,1,,0,0,0 data object references
+CODE2,m42150,c,FUN_00042588,40,3,,0,1,reaches FUN_000412a0 (m411e0: open)
+CODE2,m42150,c,FUN_000425b0,3860,3,,0,6,reaches FUN_000412a0 (m411e0: open)
+CODE2,a42620,asm,FUN_000434c4,280,2,,0,1,14 data object references in the call tree
+CODE2,a42620,asm,FUN_000435dc,556,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,a42620,asm,FUN_00043808,340,2,,0,0,5 data object references in the call tree
+CODE2,a42620,asm,FUN_0004395c,21,4,device,0,0,out
+CODE2,m43aa0,c,FUN_00043aa0,84,4,device,0,0,int386(0x31)
+CODE2,m43aa0,c,FUN_00043af4,80,3,,0,1,reaches FUN_00043aa0 (m43aa0: int386(0x31))
+CODE2,m43aa0,c,FUN_00043b44,332,4,device,0,104,exit
+CODE2,m43aa0,c,FUN_00043c90,32,1,,0,1,1 data object references
+CODE2,m43aa0,c,FUN_00043cb0,104,2,,0,1,4 data object references in the call tree
+CODE2,m43aa0,c,FUN_00043d18,32,1,,0,1,1 data object references
+CODE2,m43aa0,c,FUN_00043d38,32,1,,0,1,1 data object references
+CODE2,m43aa0,c,FUN_00043d58,32,2,,0,3,5 data object references in the call tree
+CODE2,m43aa0,c,FUN_00043d78,104,3,,0,107,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,a43de0,asm,FUN_00043de0,72,4,device,0,0,out
+CODE2,a43de0,asm,FUN_00043e28,68,4,device,0,0,out
+CODE2,a43de0,asm,FUN_00043e6c,2860,4,device,0,0,out
+CODE2,a43de0,asm,FUN_00044a74,316,1,,0,0,1 data object references
+CODE2,a43de0,asm,FUN_00044998,220,1,,0,0,2 data object references
+CODE2,m44bb0,c,FUN_00044bb0,568,3,,0,106,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m44bb0,c,FUN_00044de8,1182,3,,0,109,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,a45680,asm,FUN_00045680,88,1,,0,0,0 data object references
+CODE2,a45680,asm,FUN_000456d8,88,1,,0,0,0 data object references
+CODE2,a45680,asm,FUN_00045730,104,2,,0,0,7 data object references in the call tree
+CODE2,a45680,asm,FUN_00045798,628,4,device,0,0,close
+CODE2,a45680,asm,FUN_00045a0c,2120,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_00045a0c,2120,4,thirdparty,0,105,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046254,106,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_00046254,106,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000462be,801,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_000462be,801,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000465df,143,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_000465df,143,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_0004666e,46,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_0004669c,31,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_0004669c,31,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000466bb,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_000466bb,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000466c5,298,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_000466c5,298,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000467ef,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000467f9,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046803,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_0004680d,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046817,70,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_0004685d,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046867,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046871,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_0004687b,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,_FUN_00046885,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_0004688f,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046899,40,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000468c1,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000468cb,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000468d5,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000468df,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000468e9,20,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000468fd,10,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_00046907,160,4,thirdparty,0,0,sound driver (AIL)
+CODE2,a45680,asm,FUN_000469a7,837,3,,0,1,reaches FUN_0004395c (a42620: out)
+CODE2,a45680,asm,FUN_00046cec,1546,3,,0,105,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m474e0,c,FUN_000474e0,156,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m474e0,c,FUN_0004757c,20,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m47590,c,FUN_00047590,96,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,m47590,c,FUN_000475f0,14,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,a476f0,asm,FUN_000476f0,16,1,,0,0,0 data object references
+CODE2,a476f0,asm,FUN_00047700,272,3,,0,104,reaches FUN_00039930 (a39922: 0xA0000)
+CODE2,a476f0,asm,FUN_00047810,328,1,,0,0,1 data object references
