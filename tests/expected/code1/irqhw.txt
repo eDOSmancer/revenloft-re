@@ -1,4 +1,4 @@
-# irqhw CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver cc1388fc49ae
+# irqhw CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0ddb60a3b4ae
 -- install
 installed flag                               1
 vector 8 = timer handler                     1
@@ -21,7 +21,7 @@ BIOS ticks = handler ticks                   0  (allowed -1..1)
 PIT reloads per 40 ticks (mode 3: 2)         80  (allowed 78..82)
 ticks in 5 RTC seconds (100 Hz)              500  (allowed 375..625)
 rate ratio x 100 (65536 / 11932 = 549)       549  (allowed 440..660)
-PIT reloads per 200 ticks                    400  (allowed 394..406)
+PIT reloads per 200 ticks                    399  (allowed 394..406)
 -- keyboard handler: scan code through the controller (command D2h), handler via the vector
 port 60h after injecting 1e                  30
 port 60h after injecting 9e                  158
@@ -55,6 +55,15 @@ Esc: key stays                               1
 keypad Ins (52): held count                  0
 held count after 11 keypad keys + 2 repeats  11
 held count after releases                    0
+-- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)
+video module called (text mode)              1
+  with mode                                  255
+mouse reset calls                            1
+vector 9 back to the old one                 1
+vector 8 back to the old one                 1
+vector 0 still the divide handler            1
+chained to the old divide handler            1
+installed flag unchanged                     1
 -- restore
 installed flag                               0
 vector 8 restored                            1

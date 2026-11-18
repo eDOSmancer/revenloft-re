@@ -18,7 +18,7 @@
 #include <conio.h>
 #include <i86.h>
 #include "t.h"
-/* covers: FUN_00040700 FUN_00040738 FUN_00040bb4 FUN_00040c38 FUN_00040c94 FUN_000408bc FUN_00040abc FUN_00040ac8 FUN_00040b40 LAB_00040708 LAB_000408f8 FUN_00040748 FUN_000407f0 */
+/* covers: FUN_00040700 FUN_00040738 FUN_00040bb4 FUN_00040c38 FUN_00040c94 FUN_000408bc FUN_00040abc FUN_00040ac8 FUN_00040b40 LAB_00040708 LAB_000408f8 FUN_00040748 FUN_000407f0 LAB_00040b54 */
 
 extern int FUN_00040700(void); extern void FUN_00040738(int);                 /* ticks, set ticks */
 extern void FUN_00040bb4(void), FUN_00040c38(void); extern int FUN_00040c94(void);   /* install, restore, installed? */
@@ -35,9 +35,11 @@ volatile short B0006457c_bO;                /* pause request */
 unsigned char DAT_0005f0b1;                 /* quit request bits */
 static volatile int hook_calls;  void FUN_00029c80(void) { hook_calls++; }     /* the game's per-tick routine */
 static int idle_calls;           void FUN_0003f868(void) { idle_calls++; }     /* idle poll of the key readers */
-void FUN_000390f4(int m) { m = m; }  int FUN_00043b44(void) { return 0; }      /* divide handler's shutdown calls (not fired) */
+static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */
+void FUN_000390f4(int m) { video_mode = m; video_calls++; }  int FUN_00043b44(void) { mouse_resets++; return 0; }
 
-static volatile int chain_calls;             /* stands in for the old timer handler while the handler is fired by software: */
+static volatile int chain_calls, chain0_calls;
+static void __interrupt __far fake_old0(void) { chain0_calls++; }   /* stands in for the old divide-error handler */             /* stands in for the old timer handler while the handler is fired by software: */
 static void __interrupt __far fake_old8(void) { chain_calls++; }   /* the extender's own handler aborts ("error in interrupt chain") when it is called outside a real interrupt */
 
 void soft_int8(void); void soft_int9(void);
@@ -177,6 +179,18 @@ int main(int argc, char **argv)
     for (k = 0; k < 13; k++) key(0x47 + (k % 11)); t_check("held count after 11 keypad keys + 2 repeats", DAT_0005f588, 11); for (k = 0; k < 11; k++) key(0xc7 + k);
     t_check("held count after releases", DAT_0005f588, 0);
     if (mode == 'i') { inject(0x1f); soft_int9(); t_check("int 9 instruction: current key", DAT_0005f572, 0x1f); }
+
+    printf("-- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)\n");
+    DAT_0005f57c = fake_old0; video_calls = mouse_resets = chain0_calls = 0;
+    vec = _dos_getvect(0); (*vec)();
+    t_check("video module called (text mode)", video_calls, 1); t_check("  with mode", video_mode, 0xff);
+    t_check("mouse reset calls", mouse_resets, 1);
+    t_check("vector 9 back to the old one", same(_dos_getvect(9), old9), 1);
+    t_check("vector 8 back to the old one", same(_dos_getvect(8), old8), 1);
+    t_check("vector 0 still the divide handler", same(_dos_getvect(0), LAB_00040b54), 1);
+    t_check("chained to the old divide handler", chain0_calls, 1);
+    t_check("installed flag unchanged", FUN_00040c94(), 1);
+    DAT_0005f57c = old0;
 
     printf("-- restore\n");
     FUN_00040c38();

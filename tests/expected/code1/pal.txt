@@ -1,0 +1,22 @@
+# pal CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d88f84c41830
+brighten.l0 crc=7b8b211a
+brighten.l10 crc=13327232
+brighten.l20 crc=f8087280
+brighten.l30 crc=4c654081
+brighten.l40 crc=9893cb20
+brighten.l50 crc=c4fdd6f6
+brighten.l60 crc=46014dca
+brighten.l70 crc=eec8b805
+brighten at level 0 changes nothing          0
+copy: 5 entries from 100 to 10               1
+set: 4 entries from 7 to (1,2,3)             1
+blend.m0 crc=0bd0b841
+blend.m2 crc=4cc060b2
+blend.m4 crc=5ac015bb
+blend.m6 crc=b32d710f
+blend.m8 crc=72027d84
+blend with factor 0 gives the target         1
+rotate crc=06c14958
+rotate: 8 entries, the set is unchanged      1
+stubs hit:
+PASSED

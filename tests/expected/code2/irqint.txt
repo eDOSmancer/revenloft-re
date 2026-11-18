@@ -1,4 +1,4 @@
-# irqint CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver cc1388fc49ae
+# irqint CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0ddb60a3b4ae
 -- install
 installed flag                               1
 vector 8 = timer handler                     1
@@ -51,6 +51,15 @@ keypad Ins (52): held count                  0
 held count after 11 keypad keys + 2 repeats  11
 held count after releases                    0
 int 9 instruction: current key               31
+-- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)
+video module called (text mode)              1
+  with mode                                  255
+mouse reset calls                            1
+vector 9 back to the old one                 1
+vector 8 back to the old one                 1
+vector 0 still the divide handler            1
+chained to the old divide handler            1
+installed flag unchanged                     1
 -- restore
 installed flag                               0
 vector 8 restored                            1
