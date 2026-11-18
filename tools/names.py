@@ -224,6 +224,34 @@ def translate(text, lang, names, direction='original', where=''):
         u = sorted(set(errs)); raise SystemExit('%s: %d name error(s):\n  %s' % (where or 'translate', len(u), '\n  '.join(u[:20])))
     return ''.join(out)
 
+class Lenient(Names):
+    """Names for test sources (tests/): a token that is no name of the database (a test's own name, a name of the
+    other set) is left as it is instead of being an error, so tests may use original and new names alike"""
+    def to_original(self, t):
+        try: return Names.to_original(self, t)
+        except NameError: return None
+    def to_new(self, t):
+        try: return Names.to_new(self, t)
+        except NameError: return None
+
+def test_files():
+    """{path: (program,)} of the test sources that name game symbols, from tests/manifest.txt: a test's driver, its
+    linked .c / .asm files, its fakes and its script.  Twin tests (PROGS 1,2) are written with CODE.2's names"""
+    out = {}; mf = os.path.join(ROOT, 'tests', 'manifest.txt')
+    if not os.path.exists(mf): return {}
+    for l in open(mf):
+        f = l.split('#')[0].split()
+        if len(f) < 3: continue
+        prog = 'CODE1' if f[1] == '1' else 'CODE2'
+        items = [] if f[2] == 'program' else [f[2]]
+        for o in f[3:]:
+            k, _, v = o.partition('=')
+            if k in ('link', 'fakes'): items += [x for x in v.split(',') if x.endswith(('.c', '.asm', '.h'))]
+            elif k == 'script': items.append(v)
+        for x in items:
+            if os.path.exists(os.path.join(ROOT, 'tests', x)): out.setdefault('tests/' + x, set()).add(prog)
+    return {k: tuple(sorted(v)) for k, v in out.items()}
+
 _cache = {}
 def translator(prog):
     """for tools/build.py: a function (repository-relative path, text) -> text with original names for the build of prog"""
@@ -304,13 +332,20 @@ def check(progs, quiet=False):
 
 # ---- apply ----------------------------------------------------------------------------------------------------------
 def apply(direction, progs, dry=False):
-    """rewrite every source file of the given programs and the tool tables that name symbols (link/*/order.txt)"""
+    """rewrite every source file of the given programs, the tool tables that name symbols (link/*/order.txt) and the
+    test sources of tests/manifest.txt (test_files)"""
     files = all_files(); changed = 0
     for f, ps in sorted(files.items()):
         if not set(ps) & set(progs): continue
         n = Names(tuple(sorted(ps)))
         s = read(os.path.join(ROOT, f))
         t = translate(s, lang_of(f), n, direction, f)
+        if t != s:
+            changed += 1
+            if not dry: write(os.path.join(ROOT, f), t)
+    for f, ps in sorted(test_files().items()):                              # the tests (tests/manifest.txt)
+        if not set(ps) & set(progs): continue
+        s = read(os.path.join(ROOT, f)); t = translate(s, 'asm' if f.endswith(('.asm', '.txt')) else 'c', Lenient(ps), direction, f)
         if t != s:
             changed += 1
             if not dry: write(os.path.join(ROOT, f), t)

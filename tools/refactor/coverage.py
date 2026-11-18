@@ -23,8 +23,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import testrun, twins
 D = os.path.join(ROOT, 'docs', 'refactor')
 
-def declared(path, key):
-    t = open(path, errors='replace').read()
+def source(rel, prog='CODE.2', twin=False):
+    """a test file (relative to tests/) with the original names (new names of names/*.csv translated back)"""
+    return testrun.original_names(rel, open(os.path.join(testrun.TESTS, rel), errors='replace').read(), prog, twin)
+
+def declared(rel, key, prog='CODE.2', twin=False):
+    t = source(rel, prog, twin)
     return set(n for m in re.finditer(r'\b%s:([^\n*]*)' % key, t) for n in re.findall(r'\b(?:(?:FUN|LAB)_[0-9a-f]{8}|main)\b', m.group(1)))
 
 def main():
@@ -35,10 +39,10 @@ def main():
         progs = [testrun.PDIR[p] for p in t.progs]; ntests += 1
         if t.program:
             s = t.opt.get('script')
-            names = declared(os.path.join(testrun.TESTS, s), 'reaches') if s not in (None, True) else set()
+            names = declared(s, 'reaches', t.progs[0]) if s not in (None, True) else set()
             for p in progs: entry[p] |= names
             continue
-        names = declared(os.path.join(testrun.TESTS, t.source), 'covers')
+        names = declared(t.source, 'covers', t.progs[0], t.twin)
         if 'CODE2' in progs: tested['CODE2'] |= names
         if 'CODE1' in progs: tested['CODE1'] |= {tw.get(n, n) for n in names} if t.twin else names
         mods = [i.lower() for i in t.link if not i.endswith(('.c', '.asm'))]
@@ -47,7 +51,7 @@ def main():
             linked.append((p, {tw.get(n, n) for n in names} if (p == 'CODE1' and t.twin) else names, ms))
         if t.twin:                                       # every symbol the driver and its fixtures name: functions and data
             for f in [t.source] + [i for i in t.link if i.endswith(('.c', '.asm'))]:
-                twin_named |= set(re.findall(r'\b(?:FUN|LAB|DAT|PTR)_[0-9a-f]{8}\b|\bB[0-9a-f]{8}_\w\w\b', open(os.path.join(testrun.TESTS, f), errors='replace').read()))
+                twin_named |= set(re.findall(r'\b(?:FUN|LAB|DAT|PTR)_[0-9a-f]{8}\b|\bB[0-9a-f]{8}_\w\w\b', source(f, 'CODE.2', True)))
     F = {}; mod = {}
     for r in csv.DictReader(open(os.path.join(D, 'functions.csv'))): F[r['prog'], r['name']] = r; mod[r['prog'], r['name']] = r['module']
     cls = {(r['prog'], r['name']): r['class'] for r in csv.DictReader(open(os.path.join(D, 'testability.csv')))}

@@ -45,11 +45,11 @@ def build_program(t, prog, cfg):
     for item in lst(t, 'fakes'):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if base + '.OBJ' in fake_objs: base = (os.path.basename(os.path.dirname(item))[:3] + base)[:8].upper()
+        src = testrun.original_names(item, open(os.path.join(TESTS, item), errors='replace').read(), prog)
+        open(os.path.join(d, base + ('.ASM' if item.endswith('.asm') else '.C')), 'w').write(src)
         if item.endswith('.asm'):
-            shutil.copy(os.path.join(TESTS, item), os.path.join(d, base + '.ASM'))
             cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base)] + (['set PATH=C:\\BIN'] if asm10 else [])
         else:
-            shutil.copy(os.path.join(TESTS, item), os.path.join(d, base + '.C'))
             cmds.append('wcc386 -3s -s -w3 %s -i=D:\\INC %s.C > %s.LOG' % (define, base, base))
         fake_objs.append(base + '.OBJ')
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
@@ -96,7 +96,8 @@ def prepare_run(t, prog, cfg, d, k):
     for e in lst(t, 'block'):
         o, v = e.split(':'); blk[int(o, 16)] = int(v, 16)
     if lst(t, 'block'): open(os.path.join(run, 'LAUNCH.BLK'), 'wb').write(blk)
-    if t.opt.get('script') not in (None, True): shutil.copy(os.path.join(TESTS, t.opt['script']), os.path.join(run, 'SCRIPT.TXT'))
+    if t.opt.get('script') not in (None, True):
+        open(os.path.join(run, 'SCRIPT.TXT'), 'w').write(testrun.original_names(t.opt['script'], open(os.path.join(TESTS, t.opt['script'])).read(), prog))
     for f in lst(t, 'clear'):
         if os.path.exists(os.path.join(run, f)): os.remove(os.path.join(run, f))
     for e in lst(t, 'setup'):

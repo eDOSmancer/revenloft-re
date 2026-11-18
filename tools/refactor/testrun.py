@@ -163,6 +163,18 @@ def translator(prog, twin):
     rx = re.compile(r'(?<![A-Za-z0-9_])_?(%s)_?(?![A-Za-z0-9_])' % '|'.join(map(re.escape, sorted(tw, key=len, reverse=True))))
     return (lambda t: rx.sub(lambda m: m.group(0).replace(m.group(1), tw[m.group(1)]), t)), twins.modules()
 
+_names = {}
+def original_names(rel, text, prog, twin=False):
+    """a test file's text with every new name of the symbol database (names/*.csv) translated back to its original,
+    as tools/build.py does for the game's sources: tests, fakes, fixtures and scripts may use either name set
+    (tools/names.py apply rewrites them too).  The database is the one of the program(s) the file is written for
+    (names.test_files(); twin tests: CODE.2's); names it does not know are left as they are."""
+    import names
+    if 'files' not in _names: _names['files'] = names.test_files()
+    progs = _names['files'].get('tests/' + rel) or (('CODE2',) if twin else (PDIR[prog],))
+    if progs not in _names: _names[progs] = names.Lenient(progs)
+    return names.translate(text, 'asm' if rel.endswith(('.asm', '.txt')) else 'c', _names[progs], 'original', 'tests/' + rel)
+
 def defined_in_source(text):
     """names a C source defines at file scope (functions and objects; not what it only declares `extern` or calls):
     identifiers at brace and parenthesis depth 0 followed by one of [ ; , = ( in a statement not starting with
@@ -196,7 +208,7 @@ def prepare(t, prog, cfg, root, libs):
     for f in os.listdir(d):
         if f.endswith(('.OBJ', '.EXE', '.TXT', '.LOG', '.ERR')) and os.path.isfile(os.path.join(d, f)): os.remove(os.path.join(d, f))
     def copy(src, dst):
-        txt = open(os.path.join(TESTS, src), errors='replace').read()
+        txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
         open(os.path.join(d, dst), 'w').write(txt); return txt
     define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % define
