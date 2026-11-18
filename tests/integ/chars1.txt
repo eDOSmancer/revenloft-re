@@ -1,0 +1,32 @@
+# CODE.1 character creation through the fake mouse and keyboard (tests/fake/script.h): two characters in slots 1
+# and 2, then "back" on the menu, which writes CHARS and exits with code 10.  Positions are the game's (x = row,
+# y = column) at the centres of the cards of the hit-test table DAT_0003087c (m10010).
+# slot 1: menu card 2 (empty slot 0) / sex card 2 / race card 0 / class card 0 / alignment card 0
+click 152 133
+click 152 133
+click 74 27
+click 74 27
+click 74 27
+# portrait card 0; the roll screen seeds srand with the clock on entry
+tick 7000
+click 74 27
+# accept (card 7), keep (card 2), name
+click 152 160
+click 152 133
+keys AB
+enter
+# slot 2: menu card 3
+click 152 186
+click 152 133
+click 74 27
+click 74 27
+click 74 27
+tick 9000
+# portrait card 1 (card 0 is taken by slot 1)
+click 128 80
+click 152 160
+click 152 133
+keys CD
+enter
+# back on the menu: CHARS written, exit 10
+click 337 292
