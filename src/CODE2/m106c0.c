@@ -161,7 +161,7 @@ extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned shor
    party in both axes. */
 int automap_find_monster_at(int col, int row, int index)
 {
-    int found = 0;
+    int found = 0; /* STANDIN: the initialiser is a separate dead store that keeps the parameter loads in the entry block in their original order; exists only to reproduce the original code generation */
     { extern int g_view_param_a; int d; d = g_view_param_a; } /* STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator, exists only to reproduce the original code generation */
     for (; index < B00075618_b1.n_monsters; index++) {
         found = 0;

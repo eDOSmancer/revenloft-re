@@ -43,6 +43,15 @@ char g_save_name_edit[80];
 #define OPT_MUSIC           7
 #define OPT_PALETTE         8          /* slider 0..14 */
 #define OPT_STEP_MOVEMENT   9
+#define MENU_ROW_HEIGHT     0x28       /* height of a game menu entry */
+#define MENU_REST           0          /* game menu entries */
+#define MENU_PRAY           1
+#define MENU_MEMORIZE       2
+#define MENU_AUTOMAP        3
+#define MENU_LOAD           4
+#define MENU_SAVE           5
+#define MENU_QUIT           6
+#define MENU_OPTIONS        7
 #define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
 #define PRIEST_RELEARN_MINUTES 720     /* minutes a priest needs to relearn prayers */
 /* Spell books, resting, the options screen, the save / load screens and the game menu.
@@ -473,9 +482,9 @@ void rest_party(void)
     int mage_levels_ready;
     int mage_last_minute[4];
     int time_up;
-    struct party_member *member; /* STANDIN: declaration order spell_number told_poison spell_level hurt_count mage_pending priest_pending priest_ready_minute minute told_disease any_pending member_index heal_wanted step mage_levels_ready mage_last_minute time_up member (frame-slot sort input: the memory scalars relabelled onto the handout ranks, code unchanged) */
-    int scratch; /* STANDIN: dead stores below create the function'spell_number constant names in this order (ConstToTemp walks Names[N_CONSTANT]; the per-loop CONST_TEMP ids, the rough-sort tie order of the constant temps and through it the frame-slot shell sort follow it); no code */
-    scratch = 0x1e0; scratch = 0x800; scratch = 0xa; scratch = -1; scratch = 0x42; scratch = 0; scratch = 0x6e; scratch = 0x50; scratch = 0x920; scratch = 0x438; scratch = MEMBER_SIZE; scratch = 0x1000; scratch = 0xff; scratch = 0x92; scratch = 0x5a0; scratch = 0x8000; scratch = 0xc000; scratch = 0xf; scratch = 0x78; scratch = -241; scratch = 0xef; scratch = 0x64; scratch = 0x11; scratch = 0x1b; scratch = 2; scratch = -256; /* STANDIN: constant-name creation order (see scratch) */
+    struct party_member *member; /* STANDIN: declaration order of the locals; it fixes the frame-slot order and exists only to reproduce the original code generation */
+    int scratch; /* STANDIN: the dead stores below only create the constants of the function in a chosen order; no code, exists only to reproduce the original code generation */
+    scratch = 0x1e0; scratch = 0x800; scratch = 0xa; scratch = -1; scratch = 0x42; scratch = 0; scratch = 0x6e; scratch = 0x50; scratch = 0x920; scratch = 0x438; scratch = MEMBER_SIZE; scratch = 0x1000; scratch = 0xff; scratch = 0x92; scratch = 0x5a0; scratch = 0x8000; scratch = 0xc000; scratch = 0xf; scratch = 0x78; scratch = -241; scratch = 0xef; scratch = 0x64; scratch = 0x11; scratch = 0x1b; scratch = 2; scratch = -256; /* STANDIN: constant creation order (see scratch) */
     time_up = 0;
     if (rest_blocked()) {
         strcpy(g_text_buf, g_rest_too_many_monsters);
@@ -491,7 +500,7 @@ void rest_party(void)
             ((unsigned char *)&PARTY_MEMBERS[member_index].status)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
         }
     }
-    told_poison = told_disease = 0; /* STANDIN: told_disease'spell_number store first ([esp+0x30] before [esp+0x34]) */
+    told_poison = told_disease = 0; /* STANDIN: told_disease is stored first; exists only to reproduce the original code generation */
     for (member_index = 0; member_index < 4; member_index -= -1) { /* STANDIN: SUB -1 instead of member_index++ (constant temp -1 in loop 1 and its chain) */
         member = &PARTY_MEMBERS[member_index];
         if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && member->hp != member->hp_max) hurt_count++;
@@ -651,7 +660,7 @@ void rest_party(void)
                             for (step = 0; step < 10; step++) {
                                 if (member->priest_spell[spell_level][step].memorised != 0xf && member->priest_spell[spell_level][step].left != member->priest_spell[spell_level][step].memorised) {
                                     member->priest_spell[spell_level][step].left = member->priest_spell[spell_level][step].memorised;
-                                    sprintf(g_text_buf, g_rest_learned_fmt, PARTY_MEMBERS[member_index].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), priest_ready_minute/mage_last_minute slots and ESI/EBP of the priest-learn loop */
+                                    sprintf(g_text_buf, g_rest_learned_fmt, PARTY_MEMBERS[member_index].name); /* STANDIN: the member name goes through its own hoisted slot; exists only to reproduce the original code generation */
                                     res_string_get(g_text_buf + strlen(g_text_buf), spell_level * 10 + 0x92 + step);
                                     hud_msg_post(g_text_buf);
                                     hud_msg_draw();
@@ -670,7 +679,7 @@ void rest_party(void)
                             for (step = 0; step < 10; step++) {
                                 if (member->mage_spell[spell_level][step].memorised != 0xf && member->mage_spell[spell_level][step].left != member->mage_spell[spell_level][step].memorised) {
                                     member->mage_spell[spell_level][step].left++;
-                                    spell_number = spell_level * 10 + 0x42 + step; /* STANDIN: named spell number: add 0x42 in place in ESI before the call, mage_last_minute[member_index] store before the call, loop-1 mage nibble dl/dh */
+                                    spell_number = spell_level * 10 + 0x42 + step; /* STANDIN: named spell number computed in place before the call; exists only to reproduce the original code generation */
                                     mage_last_minute[member_index] = minute;
                                     sprintf(g_text_buf, g_rest_learned_fmt, PARTY_MEMBERS[member_index].name);
                                     res_string_get(g_text_buf + strlen(g_text_buf), spell_number);
@@ -753,14 +762,14 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
-extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
+extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation */
 extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int kind, int selected, int picture_res, int palette_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     unsigned char black[3] = { 0, 0, 0 };
     int cell_base;
-    int h0; /* STANDIN: helper that exists only in the first RoughSortTemps input (savings 860, id between cell_base and list_x): permutes the equal-savings ties there (spell / column*2, list_y + 2 / + 0x19 / + 0x20, the 61 group) and with them the slot-sort input; its stores are deleted by AxeDeadCode: no pass-1 node, no slot, no code */
+    int h0; /* STANDIN: helper whose only role is to perturb the compiler's temporary ordering; its stores are deleted as dead code; exists only to reproduce the original code generation */
     int list_x;
     int spell;
     int column;
@@ -790,7 +799,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
         h0 = list_x; h0 = level; /* STANDIN: two depth-1 stores of the helper (+20 each for h0, list_x, level in the first rough sort only) */
         sprintf(g_text_buf, g_spell_level_fmt, level + 1);
         text_draw_centred(list_x + 2, list_y, 0x64, g_text_buf, 1);
-        sprintf(g_text_buf, g_spell_max_fmt, *(unsigned char *)((int)level_points + level)); /* STANDIN: int-class sum for level_points[level]: IncAndInit keeps the initialisation temp of the level_points + level accumulator as a 4-byte entry ahead of the SetOnCondition byte temps (12 entries between cell_base and the first of them, list length 131) */
+        sprintf(g_text_buf, g_spell_max_fmt, *(unsigned char *)((int)level_points + level)); /* STANDIN: the int-class sum for level_points[level] steers the temporary ordering; exists only to reproduce the original code generation */
         text_draw_centred(list_x + 0xe, list_y, 0x64, g_text_buf, 1);
         list_x += 0x2d;
         for (spell = column = 0; spell < g_priest_spells_per_level[kind][level]; spell++) {
@@ -804,7 +813,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
             g_spellbook_rows[level][column].cnt = cells[cell_base + spell].memorised;
             column++;
         }
-        list_x = h0; list_y = spell; list_y = level; /* STANDIN: dead stores (list_x and list_y are reloaded at the loop top): the read keeps h0 through InsDead, +20 each for list_x, list_y, spell, level in the first rough sort only; deleted by AxeDeadCode */
+        list_x = h0; list_y = spell; list_y = level; /* STANDIN: dead stores (list_x and list_y are reloaded at the loop top) that steer the temporary ordering; exists only to reproduce the original code generation */
     }
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
     pal_load(g_palette, 0, (char *)palette_res, "COLORS.", 0x100);
@@ -1275,7 +1284,7 @@ extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limi
 void options_drag_distancing(void)
 {
     int value;
-    { int d; d = g_palette_set; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list; the handle below is element 5 of the 10-entry table (no node), not a variable of its own */
+    { int d; d = g_palette_set; } /* STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator; exists only to reproduce the original code generation */
     while (mouse_poll_buttons()) {
         value = g_mouse_col - 0x90;
         if (value < 0) value = 0;
@@ -1495,8 +1504,8 @@ int save_write(int slot)
 /* Sets g_view_spin to 1 when the party stands on a cell object of kind 6 whose flag word has bit 2 set and whose
    byte at +6 is non-zero (an object that spins the view); otherwise clears it.  Called after loading. */
 extern unsigned char *level_find_cell_object(int, int);
-#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
-#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
+#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of the party column (high half of the x position), exists only to reproduce the original code generation */
+#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view of the party row (high half of the y position), exists only to reproduce the original code generation */
 
 void save_update_fixture_flag(void)
 {
@@ -1645,13 +1654,15 @@ void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_fr
 #undef g_ui_saved_strips
 #undef res_sprite_free
 #define gfx_grab_sprite ((void *(*)(int, int, int, int, int))gfx_grab_sprite)
-/* save_draw_slot_screen @ 000171b8: redraw the character-creation background (star field and frame) and the panel of party member m */
+/* Redraws the background of the save / load screens: a field of random stone tiles with a random stone border and
+   corner pieces (the same look as the options screen), the ten slot buttons with their names (save_list_slots,
+   button picture resource m) and shows the page. */
 int rand(void);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
 extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
 
-void save_draw_slot_screen(int m)
+void save_draw_slot_screen(int button_res)
 {
     int x, y;
     gfx_set_draw_page(g_draw_page);
@@ -1670,7 +1681,7 @@ void save_draw_slot_screen(int m)
     gfx_draw_res(0xb, 0, 0x138, (int)g_res_base_hud + 0x35, 0);
     gfx_draw_res(4, 0x180, 0, (int)g_res_base_hud + 0x35, 0);
     gfx_draw_res(7, 0x180, 0x138, (int)g_res_base_hud + 0x35, 0);
-    save_list_slots(m);
+    save_list_slots(button_res);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     gfx_page_show_back();
@@ -1678,7 +1689,8 @@ void save_draw_slot_screen(int m)
 }
 
 #undef gfx_grab_sprite
-/* save_delete_dir_files @ 00017378: delete all files of the current directory through an FCB ("???????????", DOS 13h) */
+/* Deletes all files of the current directory: builds the DOS FCB wildcard "???????????" (drive 0 = current) and
+   calls the DOS delete-file-through-FCB function (INT 21h, AH=13h). */
 #include <string.h>
 
 void fcb_delete(char *fcb);
@@ -1690,7 +1702,9 @@ void save_delete_dir_files(void)
     fcb_delete(g_fcb_wildcard);
 }
 
-/* save_copy_dir @ 000173a0: copy every file of directory src into directory dst (save-game slots); 1 on a read/write error, 0 when done or the directory is empty */
+/* Copies every file of directory src into directory dst (the work directory <-> a save slot directory): each
+   file is read completely into memory, the destination file is replaced and written.  Returns 1 when a file
+   cannot be read or written, 0 when done or when the source directory is empty. */
 #include <string.h>
 #include <dos.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
@@ -1700,44 +1714,47 @@ extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char 
 extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
 int save_copy_dir(char *src, char *dst)
 {
-    struct find_t ff; int size, fh; void *buf;
+    struct find_t found; int size, file; void *buffer;
     strcpy(g_copy_dir_mask, src);
     strcat(g_copy_dir_mask, "\\*.*");
-    if (_dos_findfirst(g_copy_dir_mask, 0, &ff)) return 0;
+    if (_dos_findfirst(g_copy_dir_mask, 0, &found)) return 0;
     do {
         strcpy(g_copy_src_path, src);
         strcat(g_copy_src_path, "\\");
-        strcat(g_copy_src_path, ff.name);
+        strcat(g_copy_src_path, found.name);
         size = pf_file_size(g_copy_src_path);
-        fh = pf_file_open_read(g_copy_src_path);
-        if (fh == -1) return 1;
-        buf = mem_alloc(size);
-        pf_file_read(buf, size, fh);
-        pf_file_close(fh);
+        file = pf_file_open_read(g_copy_src_path);
+        if (file == -1) return 1;
+        buffer = mem_alloc(size);
+        pf_file_read(buffer, size, file);
+        pf_file_close(file);
         strcpy(g_copy_dst_path, dst);
         strcat(g_copy_dst_path, "\\");
-        strcat(g_copy_dst_path, ff.name);
+        strcat(g_copy_dst_path, found.name);
         pf_file_delete(g_copy_dst_path);
         pf_file_close(pf_file_create(g_copy_dst_path));
-        fh = pf_file_open_rw(g_copy_dst_path);
-        if (fh == -1) {
-            mem_free(buf);
+        file = pf_file_open_rw(g_copy_dst_path);
+        if (file == -1) {
+            mem_free(buffer);
             return 1;
         }
-        if (pf_file_write(buf, size, fh) != size) {
-            mem_free(buf);
-            pf_file_close(fh);
+        if (pf_file_write(buffer, size, file) != size) {
+            mem_free(buffer);
+            pf_file_close(file);
             return 1;
         }
-        pf_file_close(fh);
-        mem_free(buf);
-    } while (!_dos_findnext(&ff));
+        pf_file_close(file);
+        mem_free(buffer);
+    } while (!_dos_findnext(&found));
     return 0;
 }
 
 #undef pf_file_read
 #undef pf_file_write
-/* save_edit_slot_name @ 000175cc: edit the text line of row row (save-game name): Esc returns 0, Enter copies the edited text back and returns 1; backspace deletes, printable keys append while the text fits (49 chars, 210 pixels); the first key replaces the old text */
+/* Line editor for the name of save slot `row` (0-9), shown in the slot's button strip: starts from `text`; the
+   first typed character replaces the old name; letters, digits, spaces and punctuation append while the name is
+   shorter than 0x31 characters and narrower than 210 pixels; Backspace deletes the last character.  Enter
+   copies the edited name back into text and returns 1; Escape returns 0 and leaves text unchanged. */
 #include <string.h>
 #include <ctype.h>
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
@@ -1748,19 +1765,19 @@ extern void text_draw_at(int, int, char *, int);
 extern int text_width(char *, int);
 int save_edit_slot_name(char *text, int row)
 {
-    int key, y, first, redraw;
+    int key, strip_y, first, redraw;
     gfx_set_draw_page(g_draw_page);
     strcpy(g_save_name_edit, text);
-    y = row * 0x25 + 0x1d;
+    strip_y = row * 0x25 + 0x1d;
     first = 1;
     redraw = first;
     key = 0;
     while (key != 0xd) {
         if (redraw) {
-            pf_video_blit(0, y, 0x64, g_ui_saved_strips[row]);
-            text_draw_at(y, 0x64, g_save_name_edit, 1);
+            pf_video_blit(0, strip_y, 0x64, g_ui_saved_strips[row]);
+            text_draw_at(strip_y, 0x64, g_save_name_edit, 1);
             text_draw_char(0x7c, 1);
-            gfx_page_copy_region(g_draw_page, y, 0x64, 0xa, 0xd8);
+            gfx_page_copy_region(g_draw_page, strip_y, 0x64, 0xa, 0xd8);
             redraw = 0;
         }
         key = pf_key_get();
@@ -1789,7 +1806,9 @@ int save_edit_slot_name(char *text, int row)
 #undef pf_video_blit
 #undef pf_key_get
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel)
-/* save_quick_save @ 000177a0: quick save into SAVE00\SAVE.DAT */
+/* Quick save (slot 0, directory SAVE00): saves the current level into the work directory, writes SAVE.DAT with
+   save_write(0), then replaces the contents of SAVE00 by a copy of the work directory.  Posts a failure message
+   when the directory or the copy fails, a "no space" panel when SAVE.DAT cannot be written. */
 int mkdir(const char *); int chdir(const char *);
 extern void hud_msg_post(char *), sys_fatal(char *);
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
@@ -1813,7 +1832,9 @@ void save_quick_save(void)
 }
 
 #undef ui_msg_panel
-/* save_quick_load @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with save_read (tail call, falls through). save_read is defined after save_update_fixture_flag (round 50) */
+/* Quick load: replaces the contents of the work directory by a copy of SAVE00 (reporting a failure message when
+   SAVE00 or the work directory does not exist, and a fatal error when the copy runs out of space), then loads
+   the game with save_read. */
 #include <direct.h>
 #include <string.h>
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
@@ -1843,107 +1864,117 @@ void save_quick_load(void)
 
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
-/* save_screen_save @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
+/* The save-game screen: shows the ten slots; a click on a slot button edits its name (save_edit_slot_name) and, on
+   Enter, writes the game (save_write for that slot), creates / empties the directory SAVEnn and copies the work
+   directory into it.  Returns 0 on success (or when the name edit is cancelled), 1 on a write or directory
+   error, 2 when the right mouse button is pressed.
+   NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
 int mkdir(const char *); int chdir(const char *);
 extern void sys_fatal(char *);
 
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;
 int save_screen_save(void)
 {
-    int x, y, cx, r, n, k;
-    r = 0;
+    int slot_x, mouse_y, button_x, result, slot_number, strip;
+    result = 0;
     save_draw_slot_screen((int)g_res_base_hud + 0x41);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        x = g_mouse;
-        y = g_mouse_col;
+        slot_x = g_mouse;
+        mouse_y = g_mouse_col;
         if (g_mouse_buttons & 2) return 2;
-        if (x < 0x15 || x >= 0x17b || y < 0x14 || y >= 0x5c) continue;
-        x -= 0x15;
-        if (x % 0x25 > 0x19) continue;
-        x /= 0x25;
+        if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
+        slot_x -= 0x15;
+        if (slot_x % 0x25 > 0x19) continue;
+        slot_x /= 0x25;
         gfx_set_draw_page(g_draw_page);
-        cx = x * 0x25 + 0x15;
-        gfx_draw_res(x * 2 + 1, cx, 0x14, (int)g_res_base_hud + 0x41, 0);
-        gfx_page_copy_region(g_draw_page, cx, 0x14, 0x19, 0x48);
-        if (save_edit_slot_name(g_save_slot_names + (x + 1) * 0x32, x)) {
-            n = x + 1;
-            if (save_write(n) == 0) {
-                g_save_dir_template[4] = n / 10 + '0';
-                g_save_dir_template[5] = n % 10 + '0';
+        button_x = slot_x * 0x25 + 0x15;
+        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, (int)g_res_base_hud + 0x41, 0);
+        gfx_page_copy_region(g_draw_page, button_x, 0x14, 0x19, 0x48);
+        if (save_edit_slot_name(g_save_slot_names + (slot_x + 1) * 0x32, slot_x)) {
+            slot_number = slot_x + 1;
+            if (save_write(slot_number) == 0) {
+                g_save_dir_template[4] = slot_number / 10 + '0';
+                g_save_dir_template[5] = slot_number % 10 + '0';
                 g_save_dir_template[6] = 0;
                 mkdir(g_save_dir_template);
                 if (chdir(g_save_dir_template) == 0) {
                     save_delete_dir_files();
                     if (chdir("..")) sys_fatal(g_dos_dir_error);
-                    r = save_copy_dir(g_dir_work, g_save_dir_template);
+                    result = save_copy_dir(g_dir_work, g_save_dir_template);
                     g_save_dir_template[6] = '\\';
                 } else {
-                    r = 1;
+                    result = 1;
                 }
             } else {
-                r = 1;
+                result = 1;
             }
         }
         break;
     }
-    for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]);
-    return r;
+    for (strip = 0; strip < 10; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+    return result;
 }
 
 #undef g_ui_saved_strips
 #undef res_sprite_free
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
-/* save_screen_load @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
+/* The load-game screen: shows the ten slots; a click on a slot button copies the slot's directory SAVEnn into the
+   work directory (emptying it first; a fatal error when the copy runs out of space) and loads it with save_read.
+   Returns save_read's result on success, 1 when the work directory is missing, 2 when the right mouse button is
+   pressed.
+   NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
 int chdir(const char *);
 extern void sys_fatal(char *);
 
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
 int save_screen_load(void)
 {
-    int x, y, cx, r, n, k;
+    int slot_x, mouse_y, button_x, result, slot_number, strip;
     save_draw_slot_screen((int)g_res_base_hud + 0x64);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        x = g_mouse;
-        y = g_mouse_col;
+        slot_x = g_mouse;
+        mouse_y = g_mouse_col;
         if (g_mouse_buttons & 2) return 2;
-        if (x < 0x15 || x >= 0x17b || y < 0x14 || y >= 0x5c) continue;
-        x -= 0x15;
-        if (x % 0x25 > 0x19) continue;
-        x /= 0x25;
+        if (slot_x < 0x15 || slot_x >= 0x17b || mouse_y < 0x14 || mouse_y >= 0x5c) continue;
+        slot_x -= 0x15;
+        if (slot_x % 0x25 > 0x19) continue;
+        slot_x /= 0x25;
         gfx_set_draw_page(g_draw_page);
-        cx = x * 0x25 + 0x15;
-        gfx_draw_res(x * 2 + 1, cx, 0x14, (int)g_res_base_hud + 0x64, 0);
-        n = x + 1;
-        gfx_page_copy_region(g_draw_page, cx, 0x14, 0x19, 0x48);
-        g_save_dir_template[4] = n / 10 + '0';
-        g_save_dir_template[5] = n % 10 + '0';
+        button_x = slot_x * 0x25 + 0x15;
+        gfx_draw_res(slot_x * 2 + 1, button_x, 0x14, (int)g_res_base_hud + 0x64, 0);
+        slot_number = slot_x + 1;
+        gfx_page_copy_region(g_draw_page, button_x, 0x14, 0x19, 0x48);
+        g_save_dir_template[4] = slot_number / 10 + '0';
+        g_save_dir_template[5] = slot_number % 10 + '0';
         g_save_dir_template[6] = 0;
         if (chdir(g_dir_work) != 0) break;
         save_delete_dir_files();
         if (chdir("..")) sys_fatal(g_dos_dir_error);
-        r = save_copy_dir(g_save_dir_template, g_dir_work);
+        result = save_copy_dir(g_save_dir_template, g_dir_work);
         g_save_dir_template[6] = '\\';
-        if (r != 1) {
-            r = save_read();
-            for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]);
-            return r;
+        if (result != 1) {
+            result = save_read();
+            for (strip = 0; strip < 10; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+            return result;
         }
         sys_fatal(g_restore_no_space);
     }
-    r = 1;
-    for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]);
-    return r;
+    result = 1;
+    for (strip = 0; strip < 10; strip++) res_sprite_free(g_ui_saved_strips[strip]);
+    return result;
 }
 
 #undef g_ui_saved_strips
 #undef res_sprite_free
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
-/* ui_confirm_dialogue @ 00017d44: yes/no dialog: draw a stone frame from random tiles, the message and the two buttons, then wait for a click on YES (0) or NO (1) */
+/* Yes / no dialogue: draws a stone frame (random tiles) with the text `msg` and two buttons, shows it and waits
+   for a click on one of them (the button is drawn pressed).  Returns 1 for the lower button (YES), 0 for the
+   upper one (NO). */
 int rand(void);
 extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
@@ -1997,20 +2028,27 @@ int ui_confirm_dialogue(char *msg)
 }
 
 #undef gfx_set_draw_page
-/* ui_msg_panel @ 0001803c */
+/* Shows the message text `text` in a small stone-framed panel at the left of the view (wrapped to the panel
+   width) and flips the pages. */
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
 extern void gfx_draw_text_wrapped(int, int, int, int, int, int, int); extern void gfx_page_show(int);
 
-void ui_msg_panel(int a)
+void ui_msg_panel(int text)
 {
     gfx_page_show_back();
     ui_draw_stone_frame(g_draw_page, 0xf, 0x40, 0x32, 0xc0);
-    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, a, 1);
+    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, text, 1);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 }
 
-/* game_menu @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
+/* The game menu: a column of eight entries at the left edge of the screen (rest, pray, memorize, automap, load,
+   save, quit, options), opened when the mouse is at the left edge.  The clock is stopped and the strip under the
+   menu is saved.  The entry under the mouse is highlighted; a click runs it: rest (rest_party), the priest
+   (pray) and mage (memorize) spell screens, the automap, the load and save screens (a failure shows a message
+   panel; saving first stores the level into the work directory), quit (after a yes / no confirmation) and the
+   options screen (the options are saved afterwards).  The view is redrawn after every screen.  The menu stays
+   until the mouse leaves its strip; on exit the saved strip is restored. */
 extern void gfx_draw_image(int, int, int, void *);
 extern void text_draw_centred(int, int, int, char *, int);
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
@@ -2020,7 +2058,7 @@ extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern uns
 extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 void game_menu(void)
 {
-    int k; int cur; int old; int pb; int redraw; int px; int save; int o; int w; void *img; /* STANDIN: img declared last (frame slot order img, redraw, save) */
+    int entry; int hover_entry; int highlighted; int held_flag_saved; int redraw; int held_item_saved; int saved_screen; int previous_entry; int row_height; void *menu_strip; /* STANDIN: menu_strip declared last (it fixes the frame-slot order); exists only to reproduce the original code generation */
 
     if (g_mouse >= 0x40) {
         g_menu_request = 0;
@@ -2029,143 +2067,145 @@ void game_menu(void)
     g_level_save_inhibit = 1;
     clock_state_push(0);
     gfx_page_show_back();
-    save = g_ui_screen;
+    saved_screen = g_ui_screen;
     g_ui_screen = 3;
     gfx_set_draw_page(g_draw_page);
     redraw = 1;
-    img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+    menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
     while (g_mouse < 0x40) {
         if (redraw) {
             gfx_set_draw_page(g_draw_page);
-            old = g_mouse_col / 0x28;
-            for (k = 0; k < 8; k++) {
-                gfx_draw_res(old == k, 0, k * 0x28, (int)g_res_base_hud + 0x49, 0);
-                text_draw_centred(0x1b, k * 0x28, 0x28, g_menu_entries[k], 1);
+            highlighted = g_mouse_col / MENU_ROW_HEIGHT;
+            for (entry = 0; entry < 8; entry++) {
+                gfx_draw_res(highlighted == entry, 0, entry * MENU_ROW_HEIGHT, (int)g_res_base_hud + 0x49, 0);
+                text_draw_centred(0x1b, entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[entry], 1);
             }
             redraw = 0;
             gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
         }
         while (!mouse_poll_buttons() && g_mouse < 0x40) {
-            cur = g_mouse_col / 0x28;
-            if (cur == old) continue;
-            o = old;
-            old = cur;
+            hover_entry = g_mouse_col / MENU_ROW_HEIGHT;
+            if (hover_entry == highlighted) continue;
+            previous_entry = highlighted;
+            highlighted = hover_entry;
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, 0, o * 0x28, (int)g_res_base_hud + 0x49, 0);
-            text_draw_centred(0x1b, o * 0x28, 0x28, g_menu_entries[o], 1);
-            gfx_draw_res(1, 0, cur * 0x28, (int)g_res_base_hud + 0x49, 0);
-            text_draw_centred(0x1b, cur * 0x28, 0x28, g_menu_entries[cur], 1);
-            gfx_page_copy_region(g_draw_page, 0, o * 0x28, 0x40, 0x28);
-            gfx_page_copy_region(g_draw_page, 0, cur * 0x28, 0x40, 0x28);
+            gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, (int)g_res_base_hud + 0x49, 0);
+            text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[previous_entry], 1);
+            gfx_draw_res(1, 0, hover_entry * MENU_ROW_HEIGHT, (int)g_res_base_hud + 0x49, 0);
+            text_draw_centred(0x1b, hover_entry * MENU_ROW_HEIGHT, MENU_ROW_HEIGHT, g_menu_entries[hover_entry], 1);
+            gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
+            gfx_page_copy_region(g_draw_page, 0, hover_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
         }
         if (!mouse_poll_buttons()) continue;
-        w = 0x28; /* STANDIN: the row height as a named local, reused as the divisor, an argument and the product */
-        o = old;
-        old = g_mouse_col / w;
+        row_height = MENU_ROW_HEIGHT; /* STANDIN: the row height as a named local, reused as the divisor, an argument and the product */
+        previous_entry = highlighted;
+        highlighted = g_mouse_col / row_height;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(0, 0, o * 0x28, (int)g_res_base_hud + 0x49, 0);
-        text_draw_centred(0x1b, o * 0x28, w, g_menu_entries[o], 1);
-        w *= old;
-        gfx_draw_res(2, 0, w, (int)g_res_base_hud + 0x49, 0);
-        text_draw_centred(0x1b, w, 0x28, g_menu_entries[old], 1);
-        gfx_page_copy_region(g_draw_page, 0, o * 0x28, 0x40, 0x28);
-        gfx_page_copy_region(g_draw_page, 0, w, 0x40, 0x28);
-        switch (g_mouse_col / 0x28) {
-        case 0:
+        gfx_draw_res(0, 0, previous_entry * MENU_ROW_HEIGHT, (int)g_res_base_hud + 0x49, 0);
+        text_draw_centred(0x1b, previous_entry * MENU_ROW_HEIGHT, row_height, g_menu_entries[previous_entry], 1);
+        row_height *= highlighted;
+        gfx_draw_res(2, 0, row_height, (int)g_res_base_hud + 0x49, 0);
+        text_draw_centred(0x1b, row_height, MENU_ROW_HEIGHT, g_menu_entries[highlighted], 1);
+        gfx_page_copy_region(g_draw_page, 0, previous_entry * MENU_ROW_HEIGHT, 0x40, MENU_ROW_HEIGHT);
+        gfx_page_copy_region(g_draw_page, 0, row_height, 0x40, MENU_ROW_HEIGHT);
+        switch (g_mouse_col / MENU_ROW_HEIGHT) {
+        case MENU_REST:
             rest_party();
             while (mouse_poll_buttons()) ;
             break;
-        case 1:
+        case MENU_PRAY:
             g_spellbook_palette_bright = 0;
-            px = g_held_item;
-            pb = g_held_item_flag;
+            held_item_saved = g_held_item;
+            held_flag_saved = g_held_item_flag;
             cursor_set_held_item(-1, 0);
             if (spellbook_screen_priest()) {
                 g_frame_recapture = 0;
                 view_redraw_screen();
                 gfx_set_draw_page(g_draw_page);
-                res_sprite_free(img);
-                img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+                res_sprite_free(menu_strip);
+                menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
                 pal_load(g_palette, 0, (char *)g_palette_set, "COLORS", 0x100);
                 redraw = 1;
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }
-            cursor_set_held_item(px, pb);
+            cursor_set_held_item(held_item_saved, held_flag_saved);
             break;
-        case 2:
+        case MENU_MEMORIZE:
             g_spellbook_palette_bright = 0;
-            px = g_held_item;
-            pb = g_held_item_flag;
+            held_item_saved = g_held_item;
+            held_flag_saved = g_held_item_flag;
             cursor_set_held_item(-1, 0);
             if (spellbook_screen_mage()) {
                 g_frame_recapture = 0;
                 view_redraw_screen();
                 gfx_set_draw_page(g_draw_page);
-                res_sprite_free(img);
-                img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+                res_sprite_free(menu_strip);
+                menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
                 pal_load(g_palette, 0, (char *)g_palette_set, "COLORS", 0x100);
                 redraw = 1;
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }
-            cursor_set_held_item(px, pb);
+            cursor_set_held_item(held_item_saved, held_flag_saved);
             break;
-        case 3:
+        case MENU_AUTOMAP:
             redraw = 1;
             automap_screen(0);
             break;
-        case 4:
+        case MENU_LOAD:
             if (save_screen_load() == 1) ui_msg_panel((int)g_restore_failed);
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
-            res_sprite_free(img);
-            img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+            res_sprite_free(menu_strip);
+            menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
-        case 5:
+        case MENU_SAVE:
             g_level_save_inhibit = 0;
             level_save_work(g_level);
             g_level_save_inhibit = 1;
             if (save_screen_save() == 1) ui_msg_panel((int)g_save_no_space);
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
-            res_sprite_free(img);
-            img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+            res_sprite_free(menu_strip);
+            menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
-        case 6:
+        case MENU_QUIT:
             if (ui_confirm_dialogue(g_quit_prompt)) {
                 game_exit(-1);
                 break;
             }
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
-            res_sprite_free(img);
-            img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+            res_sprite_free(menu_strip);
+            menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
-        case 7:
+        case MENU_OPTIONS:
             options_screen();
             options_save();
             view_redraw_screen();
             gfx_set_draw_page(g_draw_page);
-            res_sprite_free(img);
-            img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
+            res_sprite_free(menu_strip);
+            menu_strip = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
         }
     }
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_image(0, 0, 0, img);
-    res_sprite_free(img);
+    gfx_draw_image(0, 0, 0, menu_strip);
+    res_sprite_free(menu_strip);
     gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
     ui_click_flush();
     g_level_save_inhibit = 0;
     g_menu_request = 0;
-    g_ui_screen = save;
+    g_ui_screen = saved_screen;
     clock_state_pop();
     g_pause_requested = 0;
 }
 
+/* Initialised data of the module: message and prompt strings, option labels, the game menu entries, the mage and
+   priest slot tables and the spell slot buffer. */
 char *g_rest_learned_fmt = "%s LEARNED ";
 char *g_rest_hours_fmt = "RESTED %d HOURS %d MINUTES";
 char *g_rest_minutes_fmt = "RESTED %d MINUTES";
@@ -2193,7 +2233,7 @@ char *g_option_labels[10] = {
     "Double Click Speed", "Floors", "Ceiling", "Sky", "Sprite Dithering", "Distancing", "Sound", "Music", "Palette Intensity", "Step Movement"
 };
 char *g_game_opt_name = "GAME.OPT";
-unsigned char g_pad_0005613c[3] = { 0, 0, 0 };   /* no name in the sources */
+unsigned char g_pad_0005613c[3] = { 0, 0, 0 };   /* unnamed data */
 unsigned char g_mage_max_level_by_int[20] = { 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9 };
 unsigned char g_mage_max_spells_by_int[13] = { 9, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7 };   /* only other modules name it: bytes */
 unsigned char g_priest_bonus_by_wis[168] = {
@@ -2211,7 +2251,7 @@ unsigned char g_priest_bonus_by_wis[168] = {
 };
 unsigned char g_spell_slots[2] = { 0 };
 unsigned char g_spell_slots_l3 = 0;
-unsigned char g_spell_slots_tail[5] = { 0, 0, 0, 0, 0 };   /* no name in the sources */
+unsigned char g_spell_slots_tail[5] = { 0, 0, 0, 0, 0 };   /* unnamed data */
 unsigned char g_mage_slots[160] = {
     1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
     2, 1, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0,

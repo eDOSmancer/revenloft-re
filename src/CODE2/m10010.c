@@ -17,7 +17,7 @@
 #define TRIGGER_SCRIPT_SIZE 0x1a        /* bytes per trigger script */
 #define TRIGGER_OP_SIZE     5           /* bytes per operation */
 #define FIXTURE_RECORD_SIZE 0x16        /* bytes per fixture (door) record */
-#define FIXTURE_TYPE_DOOR   0x54        /* fixture type that script_open_door_fixture opens */
+#define FIXTURE_TYPE_SECRET_DOOR   0x54        /* fixture type of a secret door (the doors the "open" trigger operation acts on) */
 #define MONSTER_TYPE_STRAHD 8           /* monster type revived by story_strahd_returns */
 
 /* quest flags (file-local; the numbers are the bit indices of the 256 quest flags) */
@@ -65,7 +65,7 @@ void script_open_door_fixture(int col, int row)
 {
     int i;
     for (i = 0; i < B00075618_b1.n_fixtures; i++) {
-        if (FIXTURE_TYPE(i) == FIXTURE_TYPE_DOOR && FIXTURE_COL(i) == col && FIXTURE_ROW(i) == row) {
+        if (FIXTURE_TYPE(i) == FIXTURE_TYPE_SECRET_DOOR && FIXTURE_COL(i) == col && FIXTURE_ROW(i) == row) {
             FIXTURE_STATE(i) &= 0xfe3f;
             FIXTURE_STATE(i) |= 0x40;
             return;
