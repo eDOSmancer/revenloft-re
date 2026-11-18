@@ -28,6 +28,11 @@ int g_automap_origin_row;
 #define MONSTER_TYPE_SIZE     0x45     /* bytes per monster type record */
 #define MONSTER_TYPE_FLAGS_OFFSET 0x3a /* flag word inside a monster type record (MTYPE_* bits) */
 #define AUTOMAP_NOTES_SIZE         0x800  /* bytes of the notes buffer g_automap_notes */
+#define AUTOMAP_LAST_LEVEL        0x1f
+#define AUTOMAP_WINDOW_COLS       0x30    /* cells shown across */
+#define AUTOMAP_WINDOW_ROWS       0x2f    /* cells shown down */
+#define AUTOMAP_ORIGIN_MIN        (-0x28) /* smallest scroll origin (cells) */
+#define AUTOMAP_CENTRE_OFFSET     0x18    /* origin = party cell - 24 centres the party */
 #define AUTOMAP_CLASS_NONE         0xff   /* class byte: cell not shown */
 #define AUTOMAP_CLASS_WALL_LIMIT   0x20   /* class bytes below this are wall-like classes */
 #define AUTOMAP_CLASS_WALL         1      /* plain wall */
@@ -48,10 +53,10 @@ int g_automap_origin_row;
 extern unsigned short g_party_x, g_party_y;
 void automap_centre_on_party(void)
 {
-    g_automap_origin_col = ((short *)&g_party_x)[1] - 0x18;
-    g_automap_origin_row = ((short *)&g_party_y)[1] - 0x18;
-    if (g_automap_origin_col < -0x28) g_automap_origin_col = -0x28;
-    if (g_automap_origin_row < -0x28) g_automap_origin_row = -0x28;
+    g_automap_origin_col = ((short *)&g_party_x)[1] - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_row = ((short *)&g_party_y)[1] - AUTOMAP_CENTRE_OFFSET;
+    if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
+    if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
 }
 
 #include "world.h"
@@ -816,7 +821,7 @@ void automap_redraw_page(int with_title)
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 12, x, 0, g_res_base_hud + 0x35, 0);
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, g_res_base_hud + 0x35, 0);
     }
-    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, with_title);
+    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, with_title);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 }
@@ -918,7 +923,7 @@ void automap_delete_note_mode(void)
                 tail_bytes = used_bytes - after_off;
                 memmove(found, (char *)found + record_size, tail_bytes);
                 memset((char *)found + tail_bytes, 0, record_size);
-                automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
+                automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
                 gfx_page_show(g_draw_page);
                 g_draw_page ^= 1;
             }
@@ -1242,132 +1247,142 @@ int automap_load_level(int level)
 }
 
 #undef g_automap_cells
-/* ---- from build/var/mod/parts/p12db0.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype */
- /* module prototype */
- /* module prototype */
-/* automap_click @ 00012db0: automap screen: button under (x, y) with mouse buttons m: zoom level, notes, previous/next level, marks, exit */
+#define AUTOMAP_BTN_ADD_NOTE      4
+#define AUTOMAP_BTN_DELETE_NOTE   5
+#define AUTOMAP_BTN_NEXT_LEVEL    6
+#define AUTOMAP_BTN_PREV_LEVEL    7
+#define AUTOMAP_BTN_TOGGLE_NOTES  8
+#define AUTOMAP_BTN_PRINT         9
+#define AUTOMAP_BTN_SAVE_FILE     10
+#define AUTOMAP_BTN_EXIT          11
+#define AUTOMAP_BTN_PAGE_FIRST    12      /* 12-15: the four scroll buttons used with the right mouse button */
+
+/* Handles a mouse click at screen position (mouse_x, mouse_y) on the automap screen.  buttons holds the mouse
+   button bits (2 = right button).  The button rectangles are in g_automap_buttons.  A left click on one of the
+   four scroll arrows (buttons 0-3) sets the one-step scroll command, a right click on one sets the page-scroll
+   command (buttons 12-15); a right click anywhere else leaves the screen.
+   Other buttons: add note (only when notes are shown and the level is the live one), delete note (same
+   conditions), next and previous level that has a map (wrapping over levels 0-0x1f; the origin is centred on
+   the party for the live level, else -4/-4), show/hide notes, print to the printer (live level only), save to
+   a file (live level only), and leave the automap.  A button is drawn pressed while its action runs. */
 #include "world.h"
-struct B { short x0, y0, x1, y1; };
-extern struct B g_automap_buttons[];
+struct automap_button { short x0, y0, x1, y1; };
+extern struct automap_button g_automap_buttons[];
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
 extern int g_level, g_res_base_hud;
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 extern void gfx_page_show(int);
 
-void automap_click(int x, int y, int m)
+void automap_click(int mouse_x, int mouse_y, int buttons)
 {
-    int k;
-    { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    for (k = 0; g_automap_buttons[k].x0 != -1; k++) {
-        if (x >= g_automap_buttons[k].x0 && x <= g_automap_buttons[k].x1 && y >= g_automap_buttons[k].y0 && y <= g_automap_buttons[k].y1) break;
+    int button;
+    { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use; zero-savings memory nodes that steer the register allocator, exist only to reproduce the original code generation */
+    for (button = 0; g_automap_buttons[button].x0 != -1; button++) {
+        if (mouse_x >= g_automap_buttons[button].x0 && mouse_x <= g_automap_buttons[button].x1 && mouse_y >= g_automap_buttons[button].y0 && mouse_y <= g_automap_buttons[button].y1) break;
     }
-    if (g_automap_buttons[k].x0 == -1) {
-        if (!(m & 2)) return;
-        k = 11;
-    } else if (m & 2) {
-        if (k < 0 || k > 3) k = 11;
-        else k += 12;
+    if (g_automap_buttons[button].x0 == -1) {
+        if (!(buttons & 2)) return;
+        button = AUTOMAP_BTN_EXIT;
+    } else if (buttons & 2) {
+        if (button < 0 || button > 3) button = AUTOMAP_BTN_EXIT;
+        else button += AUTOMAP_BTN_PAGE_FIRST;
     }
-    switch (k) {
-    case 0: case 1: case 2: case 3: g_automap_scroll_cmd = 1 << k; break;
-    case 12: case 13: case 14: case 15: g_automap_scroll_cmd = 1 << (k - 8); break;
-    case 4:
+    switch (button) {
+    case 0: case 1: case 2: case 3: g_automap_scroll_cmd = 1 << button; break;
+    case 12: case 13: case 14: case 15: g_automap_scroll_cmd = 1 << (button - 8); break;
+    case AUTOMAP_BTN_ADD_NOTE:
         if (g_automap_show_notes && g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res_remap(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x3b, 0, g_status_tint_4);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x3f, 0x28);
+            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3b, 0, g_status_tint_4);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x3f, 0x28);
             automap_note_mode();
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x3b, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x3f, 0x28);
+            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3b, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x3f, 0x28);
         }
         break;
-    case 5:
+    case AUTOMAP_BTN_DELETE_NOTE:
         if (g_automap_show_notes && g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res_remap(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x3f, 0, g_status_tint_4);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x1a, 0x28);
+            gfx_draw_res_remap(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3f, 0, g_status_tint_4);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x1a, 0x28);
             automap_delete_note_mode();
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x3f, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x1a, 0x28);
+            gfx_draw_res(0, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x3f, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x1a, 0x28);
         }
         break;
-    case 6:
+    case AUTOMAP_BTN_NEXT_LEVEL:
         do {
-            if (++g_automap_level > 0x1f) g_automap_level = 0;
+            if (++g_automap_level > AUTOMAP_LAST_LEVEL) g_automap_level = 0;
             g_automap_live = g_automap_level == g_level;
             if (g_automap_live) {
-                g_automap_origin_col = g_party_col - 0x18;
-                g_automap_origin_row = g_party_row - 0x18;
-                if (g_automap_origin_col < -40) g_automap_origin_col = -40;
-                if (g_automap_origin_row < -40) g_automap_origin_row = -40;
+                g_automap_origin_col = g_party_col - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
+                if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
+                if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
             } else {
                 g_automap_origin_row = -4;
                 g_automap_origin_col = -4;
             }
         } while (!automap_load_level(g_automap_level));
         gfx_set_draw_page(g_draw_page);
-        automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
+        automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         break;
-    case 7:
+    case AUTOMAP_BTN_PREV_LEVEL:
         do {
-            if (--g_automap_level < 0) g_automap_level = 0x1f;
+            if (--g_automap_level < 0) g_automap_level = AUTOMAP_LAST_LEVEL;
             g_automap_live = g_automap_level == g_level;
             if (g_automap_live) {
-                g_automap_origin_col = g_party_col - 0x18;
-                g_automap_origin_row = g_party_row - 0x18;
-                if (g_automap_origin_col < -40) g_automap_origin_col = -40;
-                if (g_automap_origin_row < -40) g_automap_origin_row = -40;
+                g_automap_origin_col = g_party_col - AUTOMAP_CENTRE_OFFSET;
+                g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
+                if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
+                if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
             } else {
                 g_automap_origin_row = -4;
                 g_automap_origin_col = -4;
             }
         } while (!automap_load_level(g_automap_level));
         gfx_set_draw_page(g_draw_page);
-        automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
+        automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         break;
-    case 8:
+    case AUTOMAP_BTN_TOGGLE_NOTES:
         g_automap_show_notes ^= 1;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(g_automap_show_notes, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x38, 0);
-        gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
-        automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
+        gfx_draw_res(g_automap_show_notes, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+        gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
+        automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         break;
-    case 9:
+    case AUTOMAP_BTN_PRINT:
         if (g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(3, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+            gfx_draw_res(3, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
             automap_print(stdprn, 0, 0);
-            gfx_draw_res(2, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+            gfx_draw_res(2, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         }
         break;
-    case 10:
+    case AUTOMAP_BTN_SAVE_FILE:
         if (g_automap_live) {
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(5, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+            gfx_draw_res(5, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
             automap_save_file(g_level);
-            gfx_draw_res(4, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x38, 0);
-            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+            gfx_draw_res(4, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         }
         break;
-    case 11:
+    case AUTOMAP_BTN_EXIT:
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(7, g_automap_buttons[k].x0, g_automap_buttons[k].y0, g_res_base_hud + 0x38, 0);
-        gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+        gfx_draw_res(7, g_automap_buttons[button].x0, g_automap_buttons[button].y0, g_res_base_hud + 0x38, 0);
+        gfx_page_copy_region(g_draw_page, g_automap_buttons[button].x0, g_automap_buttons[button].y0, 0x20, 0x30);
         g_automap_scroll_cmd = 0;
         view_redraw_screen();
         mouse_poll_move_input();
@@ -1375,80 +1390,71 @@ void automap_click(int x, int y, int m)
     }
 }
 
-/* ---- from build/var/mod/parts/p134b0.c */
- /* module prototype */
-/* MATCH (round 60, module 0x106c0 -3s -ox -oe -oa -ot): the row g_automap_origin_row a plain scalar as the original's store-back / dead reload
-   show (world.h, every file of the module), and the two clamps written without the `lim` local (its cross-block node, savings 6, put
-   the column ahead of the row in the savings-8 tie: tietrace class A, row first needed). */
-/* Round 57 (real gap +29, 6 compiles + trace): with the row a scalar in the whole module (world.h `int g_automap_origin_row`) this function is
-   385/385 (61 lines: row / column EBX / ESI swapped, extern order no help) and only automap_centre_on_party is lost: its row and column tie at
-   savings 4 and the row wins; tw.py: removing the g_party_col memory node fixes it, and with the party position 0x755d0..0x755d7 as one
-   record (unsigned short fx; short x; unsigned short fy; short y) automap_centre_on_party matches, but automap_find_monster_at and automap_click then flip
-   their ties (contradiction 1). Not changed. */
-/* NEAR MISS (round 23, module 0x106c0 -oa, 68 worklist lines: a. first difference: the original caches the automap row g_automap_origin_row in ebx (load at entry, store back) where world.h's element form keeps it in memory; decision: contradiction 2 of "Shared declarations" (automap_centre_on_party needs the element form); no compile spent) 385/385 with -oa (-3s -ox -oe -oa -ot): the two cached globals swap registers (orig g_automap_origin_row in ebx, g_automap_origin_col in esi); automap module is -oa; 2026-11-08: extern order, symbol names and the module context (after automap_click, which matches with the same caching) do not change the cache registers; explicit locals y = g_automap_origin_row, x = g_automap_origin_col get ebx/esi right but lose the reloads at the automap_redraw_window call (29 lines) */
-/* automap_scroll @ 000134b0: scroll the automap by the arrow/page keys and redraw it */
+/* Applies the pending scroll command g_automap_scroll_cmd (bit 0 up, 1 down, 2 left, 3 right: 4 cells; bits 4-7
+   the same by a page of 40 cells) to the automap origin, within the map limits, and redraws the window.
+   NOTE (code generation): the origin row is a plain scalar here, and the clamps are written without a limit
+   local, as the original's register allocation requires. */
 #include "world.h"
 extern void gfx_page_show(int);
 extern unsigned char g_automap_scroll_cmd; extern int g_draw_page; 
 void automap_scroll(void)
 {
     if (g_automap_scroll_cmd & 1) {
-        if (g_automap_origin_row > -0x28) g_automap_origin_row -= 4;
+        if (g_automap_origin_row > AUTOMAP_ORIGIN_MIN) g_automap_origin_row -= 4;
     } else if (g_automap_scroll_cmd & 2) {
         if (g_automap_origin_row < g_automap_height - 0x2b || g_automap_origin_row < -4) g_automap_origin_row += 4;
     } else if (g_automap_scroll_cmd & 4) {
-        if (g_automap_origin_col > -0x28) g_automap_origin_col -= 4;
+        if (g_automap_origin_col > AUTOMAP_ORIGIN_MIN) g_automap_origin_col -= 4;
     } else if (g_automap_scroll_cmd & 8) {
         if (g_automap_origin_col < g_automap_width - 0x2c || g_automap_origin_col < -4) g_automap_origin_col += 4;
     } else if (g_automap_scroll_cmd & 0x10) {
         g_automap_origin_row -= 0x28;
-        if (g_automap_origin_row < -0x28) g_automap_origin_row = -0x28;
+        if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
     } else if (g_automap_scroll_cmd & 0x20) {
         g_automap_origin_row += 0x28;
         if (g_automap_origin_row > g_automap_height - 0x2f) g_automap_origin_row = g_automap_height - 0x2f;
     } else if (g_automap_scroll_cmd & 0x40) {
         g_automap_origin_col -= 0x28;
-        if (g_automap_origin_col < -0x28) g_automap_origin_col = -0x28;
+        if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
     } else if (g_automap_scroll_cmd & 0x80) {
         g_automap_origin_col += 0x28;
         if (g_automap_origin_col > g_automap_width - 0x30) g_automap_origin_col = g_automap_width - 0x30;
     }
     gfx_set_draw_page(g_draw_page);
-    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
+    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
 }
 
-/* ---- from build/var/mod/parts/p13634.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* automap_screen @ 00013634: the automap screen: build the map, run the scroll/click loop, then free the note buffers */
+/* The automap screen: builds the map of the current level from the live data, draws the screen, then runs the
+   scroll / click loop until another screen is selected (g_ui_screen leaves 4).  A held mouse button keeps the
+   scroll command running; releasing it clears the command.  Afterwards restores the live notes, frees the
+   saved-level fixture table and restores the game clock (unused is not read).
+   Also fills g_text_buf with the identity table 0..255. */
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern void gfx_page_show_back(void), gfx_page_show_with_item(int, short, unsigned char);
 extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag, g_automap_cells[]; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count; extern char g_automap_notes[];
 void automap_screen(int unused)
 {
-    int k;
+    int i;
     clock_state_push(0);
-    for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
+    for (i = 0; i < 0x100; i++) g_text_buf[i] = i;
     g_automap_title[0] = 0;
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
-    g_automap_origin_col = g_party_col - 0x18;
-    g_automap_origin_row = g_party_row - 0x18;
-    if (g_automap_origin_col < -0x28) g_automap_origin_col = -0x28;
-    if (g_automap_origin_row < -0x28) g_automap_origin_row = -0x28;
+    g_automap_origin_col = g_party_col - AUTOMAP_CENTRE_OFFSET;
+    g_automap_origin_row = g_party_row - AUTOMAP_CENTRE_OFFSET;
+    if (g_automap_origin_col < AUTOMAP_ORIGIN_MIN) g_automap_origin_col = AUTOMAP_ORIGIN_MIN;
+    if (g_automap_origin_row < AUTOMAP_ORIGIN_MIN) g_automap_origin_row = AUTOMAP_ORIGIN_MIN;
     g_automap_width = B00075618_b1.width;
     g_automap_height = B00075618_b1.height;
     g_automap_level = g_level;
     g_automap_live = 1;
-    memset(g_automap_cells, 0xff, g_automap_width * g_automap_height);
+    memset(g_automap_cells, AUTOMAP_CLASS_NONE, g_automap_width * g_automap_height);
     automap_build_cells();
     automap_draw_screen_frame();
-    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, 0x30, 0x2f, 1);
+    automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, 1);
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     ui_click_flush();
@@ -1460,7 +1466,7 @@ void automap_screen(int unused)
         ui_click_dispatch();
     }
     if (g_automap_saved_notes.data) {
-        memset(g_automap_notes, 0, 0x800);
+        memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
         memmove(g_automap_notes, g_automap_saved_notes.data, g_automap_saved_notes.size);
         mem_free(g_automap_saved_notes.data);
         g_automap_saved_notes.data = 0;
@@ -1474,11 +1480,13 @@ void automap_screen(int unused)
     clock_state_pop();
 }
 
-/* ---- module data _DATA 00051760-0005608c (docs/data/dataown.CODE2.csv: range given by hand, see docs/MODULES.md Data round), generated by tools/data2c.py */
+/* Initialised data of the module: the map class bytes, the notes buffer, the button rectangles, the legend
+   tiles, the file name template AUTOMAPS\AUTO???.MAP, the wall tile and printer glyph tables and the saved-level
+   state. */
 unsigned char g_automap_cells[16384] = { 0 };
 char g_automap_notes[2048] = { 0 };
 unsigned char g_crlf[2] = { 0xd, 10 };
-struct B g_automap_buttons[4] = { 0xb4, 3, 0xda, 0xc, 0xb4, 0xe7, 0xda, 0xf0, 6, 0x6e, 0x18, 0x84, 0x177, 0x6e, 0x18a, 0x84 };
+struct automap_button g_automap_buttons[4] = { 0xb4, 3, 0xda, 0xc, 0xb4, 0xe7, 0xda, 0xf0, 6, 0x6e, 0x18, 0x84, 0x177, 0x6e, 0x18a, 0x84 };
 short g_automap_note_btn_x0 = 0xa8;
 short g_automap_note_btn_y0 = 0xf8;
 short g_automap_note_btn_x1 = 0xe5;
@@ -1487,7 +1495,7 @@ short g_automap_del_btn_x0 = 0xf3;
 short g_automap_del_btn_y0 = 0xf5;
 short g_automap_del_btn_x1 = 0x10e;
 short g_automap_del_btn_y1 = 0x11e;
-unsigned char g_automap_buttons_rest[56] = { 0xae, 0, 0x24, 1, 0xbb, 0, 0x2e, 1, 0xf3, 0, 0x24, 1, 0, 1, 0x2e, 1, 0x1a, 1, 0, 1, 0x32, 1, 0x2f, 1, 0x36, 1, 0, 1, 0x4e, 1, 0x2f, 1, 0x52, 1, 0, 1, 0x6a, 1, 0x2f, 1, 0x6e, 1, 0, 1, 0x86, 1, 0x2f, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
+unsigned char g_automap_buttons_rest[56] = { 0xae, 0, 0x24, 1, 0xbb, 0, 0x2e, 1, 0xf3, 0, 0x24, 1, 0, 1, 0x2e, 1, 0x1a, 1, 0, 1, 0x32, 1, 0x2f, 1, 0x36, 1, 0, 1, 0x4e, 1, 0x2f, 1, 0x52, 1, 0, 1, 0x6a, 1, 0x2f, 1, 0x6e, 1, 0, 1, 0x86, 1, 0x2f, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };   /* unnamed data */
 unsigned char g_automap_scroll_cmd = 0;
 volatile unsigned char g_automap_live = 1;
 unsigned char g_automap_legend_tiles[13] = { 6, 0x22, 0x2a, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38 };
@@ -1497,13 +1505,13 @@ char g_automap_file_name[22] = {
     0x2e, 0x4d, 0x41, 0x50, 0, 0x6f
 };
 unsigned g_automap_wall_tiles[8] = { 6, 0xf, 0xe, 5, 0xc, 4, 0, 10 };
-unsigned char g_automap_pad_0d[1] = { 0xd };   /* no name in the sources */
+unsigned char g_automap_pad_0d[1] = { 0xd };   /* unnamed data */
 unsigned char g_automap_print_glyphs_low[31] = { 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 9, 0, 0, 0, 2, 0, 0, 0, 7, 0, 0, 0, 8, 0, 0, 0, 0xb };
 unsigned char g_automap_print_glyph_solid = 0xdb;
-unsigned char g_automap_print_glyphs[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc, 0xdd, 0xde, 0xcd, 0xcd, 0xba, 0xba, 0xfa, 0xfa, 0xfa, 0xfa, 0xe9, 0xb0, 9, 0xb2, 1, 0xf3, 0 };   /* no name in the sources */
+unsigned char g_automap_print_glyphs[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc, 0xdd, 0xde, 0xcd, 0xcd, 0xba, 0xba, 0xfa, 0xfa, 0xfa, 0xfa, 0xe9, 0xb0, 9, 0xb2, 1, 0xf3, 0 };   /* unnamed data */
 char *g_automap_saved_fixtures = 0;
 short g_automap_saved_fixture_count = 0;
-unsigned char g_automap_pad_4e[2] = { 0x1a, 1 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_automap_pad_4e[2] = { 0x1a, 1 };   /* STANDIN: bytes before the next name; alignment filler in the original (compiler buffer contents), reproduced only to keep the data layout */
 struct automap_notes g_automap_saved_notes = { 0 };
 unsigned char g_automap_title[52] = { 0 };
-/* ---- end of module data _DATA */
+
