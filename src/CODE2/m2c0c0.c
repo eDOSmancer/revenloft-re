@@ -44,10 +44,10 @@ char g_msg_text[2048];
    game loop (game_main_loop), game start-up (game_init, main) and shut-down (game_exit). */
 extern unsigned char g_opt_step_movement; extern int g_party_facing;
 /* Sets the facing angle in degrees; in step movement mode snaps it to one of the four compass directions. */
-void view_set_facing(int a)
+void view_set_facing(int degrees)
 {
-    if (g_opt_step_movement) g_party_facing = (((a / 45 + 1) % 8) / 2) * 90;
-    else g_party_facing = a;
+    if (g_opt_step_movement) g_party_facing = (((degrees / 45 + 1) % 8) / 2) * 90;
+    else g_party_facing = degrees;
 }
 
 /* NOTE: in story_event_dispatch each quest-flag test is written either as the FLAG macro or as a call of
@@ -88,10 +88,10 @@ extern int pf_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
 /* Posts a one-line message: copies it to the message buffer, sets its expiry 90 ticks ahead and marks it
    pending. */
-void hud_msg_post(const char *s)
+void hud_msg_post(const char *text)
 {
     g_msg_expire_tick = pf_ticks() + 0x5a;
-    strcpy(g_msg_text, s);
+    strcpy(g_msg_text, text);
     g_msg_pending = 1;
 }
 
@@ -152,16 +152,16 @@ int FUN_0002c328(int n, int d, int b, int bonus)
 extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
 /* Reads string n from the open text file t into buf: offset table at n*4+4, 16-bit length, bytes stored XOR
    0xdc. */
-void res_string_get(unsigned char *buf, int n)
+void res_string_get(unsigned char *buf, int string_no)
 {
-    int off; unsigned short len;
-    pf_file_seek(n * 4 + 4, 0, g_text_fd);
-    pf_file_read(&off, 4, g_text_fd);
-    pf_file_seek(off, 0, g_text_fd);
-    pf_file_read(&len, 2, g_text_fd);
-    pf_file_read(buf, len, g_text_fd);
-    buf[len] = 0;
-    if (len) do buf[len - 1] ^= 0xdc; while (--len);
+    int offset; unsigned short length;
+    pf_file_seek(string_no * 4 + 4, 0, g_text_fd);
+    pf_file_read(&offset, 4, g_text_fd);
+    pf_file_seek(offset, 0, g_text_fd);
+    pf_file_read(&length, 2, g_text_fd);
+    pf_file_read(buf, length, g_text_fd);
+    buf[length] = 0;
+    if (length) do buf[length - 1] ^= 0xdc; while (--length);
 }
 
 int rand(void);
@@ -169,7 +169,7 @@ extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
    rounded to 32 x 16 units on page win. */
-void ui_draw_stone_frame(int win, int x, int y, int w, int h)
+void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 {
     int i, j, k, e;
     if (w < 0x40) w = 0x40;
@@ -179,7 +179,7 @@ void ui_draw_stone_frame(int win, int x, int y, int w, int h)
     res_load(g_res_base_hud + 0x29, 0);
     res_load(g_res_base_hud + 0x2a, 0);
     res_load(g_res_base_hud + 0x2b, 0);
-    pagestack_push(win);
+    pagestack_push(page);
     gfx_draw_res_clip(8, x - 0x10, y - 8, g_res_base_hud + 0x29, 0);
     gfx_draw_res_clip(4, x + w, y - 8, g_res_base_hud + 0x29, 0);
     gfx_draw_res_clip(7, x + w, y + h, g_res_base_hud + 0x29, 0);
@@ -213,22 +213,22 @@ extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern v
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
    waits for a click. */
-void hud_party_say(int i, int s)
+void hud_party_say(int member, int string_no)
 {
-    char *buf; int n, pic;
-    buf = mem_alloc(0x800);
-    memset(buf, 0, 0x800);
+    char *text; int lines, portrait;
+    text = mem_alloc(0x800);
+    memset(text, 0, 0x800);
     gfx_page_show_back();
     gfx_set_draw_page(g_draw_page);
-    res_string_get(g_text_buf, s);
-    dialogue_expand_alternatives(g_text_buf, buf, 0x800);
-    n = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
-    n++;
-    pic = *(unsigned char *)(M000718e0_iO + i * MEMBER_SIZE + 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * MEMBER_SIZE + 0x12);
-    if (*(unsigned short *)(M000718e0_iO + i * MEMBER_SIZE + 0x10) & 0x100) pic += 0x2e;
-    ui_draw_stone_frame(g_draw_page, 0x20, 0x50, n * 0xc + 0x5e, 0xa0);
-    gfx_draw_res(0, 0x24, 0x86, pic, 1);
-    gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
+    res_string_get(g_text_buf, string_no);
+    dialogue_expand_alternatives(g_text_buf, text, 0x800);
+    lines = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
+    lines++;
+    portrait = *(unsigned char *)(M000718e0_iO + member * MEMBER_SIZE + 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + member * MEMBER_SIZE + 0x12);
+    if (*(unsigned short *)(M000718e0_iO + member * MEMBER_SIZE + 0x10) & 0x100) portrait += 0x2e;
+    ui_draw_stone_frame(g_draw_page, 0x20, 0x50, lines * 0xc + 0x5e, 0xa0);
+    gfx_draw_res(0, 0x24, 0x86, portrait, 1);
+    gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, text, 1);
     if (g_speech_voice) snd_play_voice(g_snd_base_dialogue + g_speech_voice);
     gfx_page_show(g_draw_page);
     g_move_panel_active = 0;
@@ -246,7 +246,7 @@ void hud_party_say(int i, int s)
         snd_sfx_stop();
         g_speech_voice = 0;
     }
-    mem_free(buf);
+    mem_free(text);
 }
 
 #undef M000718e0_iO
@@ -258,15 +258,15 @@ int rand(void);
 /* Returns a random member that can act, preferring members without flag 0x80 (guest NPCs). */
 int party_random_able_member(void)
 {
-    int k, start;
+    int member, start;
     start = ((unsigned)rand() << 2) >> 15;
-    k = start;
+    member = start;
     do {
-        if (!(CH10(k) & 0x80) && !(CH10(k) & 0xf240)) break;
-        k = (k + 1) % 4;
-    } while (k != start);
-    while (CH10(k) & 0xf240) k = (k + 1) % 4;
-    return k;
+        if (!(CH10(member) & 0x80) && !(CH10(member) & 0xf240)) break;
+        member = (member + 1) % 4;
+    } while (member != start);
+    while (CH10(member) & 0xf240) member = (member + 1) % 4;
+    return member;
 }
 
 #undef CH10
@@ -275,52 +275,52 @@ int party_random_able_member(void)
 
 /* Returns the first able member meeting story condition n (alignment, high or low ability, race, sex, class,
    guest), or -1. */
-int party_find_by_condition(int n)
+int party_find_by_condition(int condition)
 {
-    int r, i; struct party_member *p, *q;
-    r = -1;
-    for (i = 0; i < 4 && r == -1; i++) {
-        p = &M000718e0_iO[i];
-        q = p;
-        if (p->status & MEMBER_CANNOT_ACT) continue;
-        switch (n) {
-        case 34: if (q->status & MEMBER_GUEST) r = i; break;
-        case 0: if (q->alignment == ALIGN_LG) r = i; break;
-        case 1: if (q->alignment == ALIGN_NG) r = i; break;
-        case 2: if (q->alignment == ALIGN_CG) r = i; break;
-        case 3: if (q->alignment == ALIGN_LN) r = i; break;
-        case 4: if (q->alignment == ALIGN_TN) r = i; break;
-        case 5: if (q->alignment == ALIGN_CN) r = i; break;
-        case 6: if (q->ability[ABIL_CHA][AB_CUR] > 16) r = i; break;
-        case 7: if (q->ability[ABIL_CHA][AB_CUR] < 10) r = i; break;
-        case 8: if (q->ability[ABIL_STR][AB_CUR] > 16) r = i; break;
-        case 9: if (q->ability[ABIL_STR][AB_CUR] < 10) r = i; break;
-        case 10: if (q->ability[ABIL_INT][AB_CUR] > 16) r = i; break;
-        case 11: if (q->ability[ABIL_INT][AB_CUR] < 10) r = i; break;
-        case 12: if (q->ability[ABIL_DEX][AB_CUR] > 16) r = i; break;
-        case 13: if (q->ability[ABIL_DEX][AB_CUR] < 10) r = i; break;
-        case 14: if (q->ability[ABIL_CON][AB_CUR] > 16) r = i; break;
-        case 15: if (q->ability[ABIL_CON][AB_CUR] < 10) r = i; break;
-        case 16: if (q->ability[ABIL_WIS][AB_CUR] > 16) r = i; break;
-        case 17: if (q->ability[ABIL_WIS][AB_CUR] < 10) r = i; break;
-        case 18: if (q->race == RACE_HUMAN) r = i; break;
-        case 19: if (q->race == RACE_ELF) r = i; break;
-        case 20: if (q->race == RACE_HALF_ELF) r = i; break;
-        case 21: if (q->race == RACE_DWARF) r = i; break;
-        case 22: if (q->race == RACE_GNOME) r = i; break;
-        case 23: if (q->race == RACE_HALFLING) r = i; break;
-        case 24: if (q->race != RACE_HUMAN && q->race != RACE_HALF_ELF) r = i; break;
-        case 31: if (q->sex == 0) r = i; break;
-        case 32: if (q->sex == 1) r = i; break;
-        case 27: if (q->cls[0] == CLASS_PALADIN) r = i; break;
-        case 25: if (q->cls[0] == CLASS_FIGHTER || q->cls[1] == CLASS_FIGHTER || q->cls[2] == CLASS_FIGHTER) r = i; break;
-        case 26: if (q->cls[0] == CLASS_RANGER || q->cls[1] == CLASS_RANGER || q->cls[2] == CLASS_RANGER) r = i; break;
-        case 30: if (q->cls[0] == CLASS_THIEF || q->cls[1] == CLASS_THIEF || q->cls[2] == CLASS_THIEF) r = i; break;
-        case 29: if (q->cls[0] == CLASS_CLERIC || q->cls[1] == CLASS_CLERIC || q->cls[2] == CLASS_CLERIC) r = i; break;
-        case 28: if (q->cls[0] == CLASS_MAGE || q->cls[1] == CLASS_MAGE || q->cls[2] == CLASS_MAGE) r = i; break;
+    int found, i; struct party_member *slot, *member;
+    found = -1;
+    for (i = 0; i < 4 && found == -1; i++) {
+        slot = &M000718e0_iO[i];
+        member = slot;
+        if (slot->status & MEMBER_CANNOT_ACT) continue;
+        switch (condition) {
+        case 34: if (member->status & MEMBER_GUEST) found = i; break;
+        case 0: if (member->alignment == ALIGN_LG) found = i; break;
+        case 1: if (member->alignment == ALIGN_NG) found = i; break;
+        case 2: if (member->alignment == ALIGN_CG) found = i; break;
+        case 3: if (member->alignment == ALIGN_LN) found = i; break;
+        case 4: if (member->alignment == ALIGN_TN) found = i; break;
+        case 5: if (member->alignment == ALIGN_CN) found = i; break;
+        case 6: if (member->ability[ABIL_CHA][AB_CUR] > 16) found = i; break;
+        case 7: if (member->ability[ABIL_CHA][AB_CUR] < 10) found = i; break;
+        case 8: if (member->ability[ABIL_STR][AB_CUR] > 16) found = i; break;
+        case 9: if (member->ability[ABIL_STR][AB_CUR] < 10) found = i; break;
+        case 10: if (member->ability[ABIL_INT][AB_CUR] > 16) found = i; break;
+        case 11: if (member->ability[ABIL_INT][AB_CUR] < 10) found = i; break;
+        case 12: if (member->ability[ABIL_DEX][AB_CUR] > 16) found = i; break;
+        case 13: if (member->ability[ABIL_DEX][AB_CUR] < 10) found = i; break;
+        case 14: if (member->ability[ABIL_CON][AB_CUR] > 16) found = i; break;
+        case 15: if (member->ability[ABIL_CON][AB_CUR] < 10) found = i; break;
+        case 16: if (member->ability[ABIL_WIS][AB_CUR] > 16) found = i; break;
+        case 17: if (member->ability[ABIL_WIS][AB_CUR] < 10) found = i; break;
+        case 18: if (member->race == RACE_HUMAN) found = i; break;
+        case 19: if (member->race == RACE_ELF) found = i; break;
+        case 20: if (member->race == RACE_HALF_ELF) found = i; break;
+        case 21: if (member->race == RACE_DWARF) found = i; break;
+        case 22: if (member->race == RACE_GNOME) found = i; break;
+        case 23: if (member->race == RACE_HALFLING) found = i; break;
+        case 24: if (member->race != RACE_HUMAN && member->race != RACE_HALF_ELF) found = i; break;
+        case 31: if (member->sex == 0) found = i; break;
+        case 32: if (member->sex == 1) found = i; break;
+        case 27: if (member->cls[0] == CLASS_PALADIN) found = i; break;
+        case 25: if (member->cls[0] == CLASS_FIGHTER || member->cls[1] == CLASS_FIGHTER || member->cls[2] == CLASS_FIGHTER) found = i; break;
+        case 26: if (member->cls[0] == CLASS_RANGER || member->cls[1] == CLASS_RANGER || member->cls[2] == CLASS_RANGER) found = i; break;
+        case 30: if (member->cls[0] == CLASS_THIEF || member->cls[1] == CLASS_THIEF || member->cls[2] == CLASS_THIEF) found = i; break;
+        case 29: if (member->cls[0] == CLASS_CLERIC || member->cls[1] == CLASS_CLERIC || member->cls[2] == CLASS_CLERIC) found = i; break;
+        case 28: if (member->cls[0] == CLASS_MAGE || member->cls[1] == CLASS_MAGE || member->cls[2] == CLASS_MAGE) found = i; break;
         }
     }
-    return r;
+    return found;
 }
 
 #undef M000718e0_iO
@@ -328,31 +328,31 @@ int party_find_by_condition(int n)
 extern int g_quest_flags[8];
 /* Unless one-shot flag f+0x80 is set: says the first of up to four (condition, string) lines whose condition
    is met (33 = any member), then sets the flag. */
-void story_party_remark(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4)
+void story_party_remark(int once_flag, int cond1, int line1, int cond2, int line2, int cond3, int line3, int cond4, int line4)
 {
-    int r, s;
-    if (f != -1) f += 0x80;
-    if (f == -1 || !quest_flag_test(f)) {
-        s = s1 + 0x292;
-        if (t1 == 0x21) hud_party_say(party_random_able_member(), s);
-        else if ((r = party_find_by_condition(t1)) != -1) hud_party_say(r, s);
+    int found, string_no;
+    if (once_flag != -1) once_flag += 0x80;
+    if (once_flag == -1 || !quest_flag_test(once_flag)) {
+        string_no = line1 + 0x292;
+        if (cond1 == 0x21) hud_party_say(party_random_able_member(), string_no);
+        else if ((found = party_find_by_condition(cond1)) != -1) hud_party_say(found, string_no);
         else {
-            s = s2 + 0x292;
-            if (t2 == 0x21) hud_party_say(party_random_able_member(), s);
-            else if ((r = party_find_by_condition(t2)) != -1) hud_party_say(r, s);
+            string_no = line2 + 0x292;
+            if (cond2 == 0x21) hud_party_say(party_random_able_member(), string_no);
+            else if ((found = party_find_by_condition(cond2)) != -1) hud_party_say(found, string_no);
             else {
-                s = s3 + 0x292;
-                if (t3 == 0x21) hud_party_say(party_random_able_member(), s);
-                else if ((r = party_find_by_condition(t3)) != -1) hud_party_say(r, s);
+                string_no = line3 + 0x292;
+                if (cond3 == 0x21) hud_party_say(party_random_able_member(), string_no);
+                else if ((found = party_find_by_condition(cond3)) != -1) hud_party_say(found, string_no);
                 else {
-                    s = s4 + 0x292;
-                    if (t4 == 0x21) hud_party_say(party_random_able_member(), s);
-                    else if ((r = party_find_by_condition(t4)) != -1) hud_party_say(r, s);
+                    string_no = line4 + 0x292;
+                    if (cond4 == 0x21) hud_party_say(party_random_able_member(), string_no);
+                    else if ((found = party_find_by_condition(cond4)) != -1) hud_party_say(found, string_no);
                 }
             }
         }
     }
-    if (f != -1) g_quest_flags[f / 32] |= 1 << f % 32;
+    if (once_flag != -1) g_quest_flags[once_flag / 32] |= 1 << once_flag % 32;
 }
 
 extern int g_quest_flags[8];
@@ -728,15 +728,15 @@ extern unsigned clock_game_ticks(void);
    redraw. */
 void party_expire_hand_timers(void)
 {
-    unsigned t = clock_game_ticks();
-    int k, j;
-    for (k = 0; k < 4; k++) {
-        if (!(*(unsigned short *)((char *)&M000718f0_hO + k * MEMBER_SIZE) & 0x8000)) {
-            for (j = 0; j < 2; j++) {
-                if (*(unsigned *)((char *)&g_member0_runtime + (k * MEMBER_SIZE + j * 4)) != 0 && *(unsigned *)((char *)&g_member0_runtime + (k * MEMBER_SIZE + j * 4)) <= t) { g_portrait_dirty[k] = 1; *(unsigned *)((char *)&g_member0_runtime + (k * MEMBER_SIZE + j * 4)) = 0; }
+    unsigned now = clock_game_ticks();
+    int member, slot;
+    for (member = 0; member < 4; member++) {
+        if (!(*(unsigned short *)((char *)&M000718f0_hO + member * MEMBER_SIZE) & 0x8000)) {
+            for (slot = 0; slot < 2; slot++) {
+                if (*(unsigned *)((char *)&g_member0_runtime + (member * MEMBER_SIZE + slot * 4)) != 0 && *(unsigned *)((char *)&g_member0_runtime + (member * MEMBER_SIZE + slot * 4)) <= now) { g_portrait_dirty[member] = 1; *(unsigned *)((char *)&g_member0_runtime + (member * MEMBER_SIZE + slot * 4)) = 0; }
             }
-            for (j = 0; j < 3; j++) {
-                if (*(unsigned *)((char *)&g_member0_ready_time + (k * MEMBER_SIZE + j * 4)) != 0 && *(unsigned *)((char *)&g_member0_ready_time + (k * MEMBER_SIZE + j * 4)) <= t) { g_portrait_dirty[k] = 1; *(unsigned *)((char *)&g_member0_ready_time + (k * MEMBER_SIZE + j * 4)) = 0; }
+            for (slot = 0; slot < 3; slot++) {
+                if (*(unsigned *)((char *)&g_member0_ready_time + (member * MEMBER_SIZE + slot * 4)) != 0 && *(unsigned *)((char *)&g_member0_ready_time + (member * MEMBER_SIZE + slot * 4)) <= now) { g_portrait_dirty[member] = 1; *(unsigned *)((char *)&g_member0_ready_time + (member * MEMBER_SIZE + slot * 4)) = 0; }
             }
         }
     }
@@ -747,9 +747,9 @@ extern unsigned g_spellpanel_busy_until, g_spellpanel_busy_until_1; extern unsig
 /* Clears the two spell panel deadlines when they pass and sets the panel state to redraw. */
 void hud_expire_spell_panels(void)
 {
-    unsigned t = clock_game_ticks();
-    if (g_spellpanel_busy_until && t >= g_spellpanel_busy_until) { g_spellpanel_busy_until = 0; if (g_spellpanel_open) g_spellpanel_open = 2; }
-    if (g_spellpanel_busy_until_1 && t >= g_spellpanel_busy_until_1) { g_spellpanel_busy_until_1 = 0; if (g_spellpanel_open_1) g_spellpanel_open_1 = 2; }
+    unsigned now = clock_game_ticks();
+    if (g_spellpanel_busy_until && now >= g_spellpanel_busy_until) { g_spellpanel_busy_until = 0; if (g_spellpanel_open) g_spellpanel_open = 2; }
+    if (g_spellpanel_busy_until_1 && now >= g_spellpanel_busy_until_1) { g_spellpanel_busy_until_1 = 0; if (g_spellpanel_open_1) g_spellpanel_open_1 = 2; }
 }
 
 #include <string.h>
@@ -761,13 +761,13 @@ struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char 
 
 /* Applies poison (1 damage) and disease (3 damage) to living members and posts "<name> FEELS THE EFFECT OF
    POISON/DISEASE."; slow-poison members only every fourth tick. */
-void party_poison_disease_tick(int t)
+void party_poison_disease_tick(int tick)
 {
     int i;
     for (i = 0; i < 4; i++) {
         if (M000718e0_iO[i].st & 0xc000) continue;
         if (M000718e0_iO[i].st & 0x800) {
-            if (M000718e0_iO[i].slow && t % 4) return;
+            if (M000718e0_iO[i].slow && tick % 4) return;
             combat_damage_member(i, 1);
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_poison);
@@ -791,7 +791,7 @@ void party_poison_disease_tick(int t)
 #undef pf_ticks
 
 /* Sets the game clock and the hour mark to t. */
-void clock_set(int t) { g_game_clock = t; g_clock_hour_mark = t; }
+void clock_set(int ticks) { g_game_clock = ticks; g_clock_hour_mark = ticks; }
 
 struct ST { unsigned char f : 8; };
 extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
@@ -807,34 +807,34 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
    every 0x21c ticks one poison and disease tick. */
 void clock_advance_time(void)
 {
-    int d, k, off;
+    int elapsed, member, member_off;
     if (g_effect_tick_phase == -1) {
         g_effect_tick_phase = 0;
         g_clock_hour_mark = g_game_clock;
         g_clock_effect_mark = g_game_clock;
     }
     if (g_game_clock - g_clock_hour_mark >= 0x438) {
-        d = g_game_clock - g_clock_hour_mark;
+        elapsed = g_game_clock - g_clock_hour_mark;
         g_clock_hour_mark = g_game_clock;
-        while (d >= 0x438) {
+        while (elapsed >= 0x438) {
             g_time_of_day += 0x10000;
             sky_hourly_update();
-            d -= 0x438;
+            elapsed -= 0x438;
             if ((g_time_of_day & 0xffff0000) == 0) {
-                for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
-                    if (CH16(off) < 0x4000) {
-                        if (*((signed char *)&g_member0_class0 + off) == 1) ((struct ST *)((char *)&g_member0_priest_slot + off))->f = 0x11;
-                        if (HP(off) < MAXHP(off)) {
-                            g_portrait_dirty[k] = 1;
-                            HP(off)++;
+                for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
+                    if (CH16(member_off) < 0x4000) {
+                        if (*((signed char *)&g_member0_class0 + member_off) == 1) ((struct ST *)((char *)&g_member0_priest_slot + member_off))->f = 0x11;
+                        if (HP(member_off) < MAXHP(member_off)) {
+                            g_portrait_dirty[member] = 1;
+                            HP(member_off)++;
                         }
                     }
                 }
             }
-            for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
-                if ((CH16(off) < 0x4000 || *((unsigned char *)&g_member0_race + off) != 5) && party_wears_ring(k, 0x47) && HP(off) < MAXHP(off)) {
-                    g_portrait_dirty[k] = 1;
-                    HP(off)++;
+            for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
+                if ((CH16(member_off) < 0x4000 || *((unsigned char *)&g_member0_race + member_off) != 5) && party_wears_ring(member, 0x47) && HP(member_off) < MAXHP(member_off)) {
+                    g_portrait_dirty[member] = 1;
+                    HP(member_off)++;
                 }
             }
         }
@@ -853,21 +853,21 @@ void clock_advance_time(void)
  extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 /* Finds the 10-byte wall object record of map cell (col,row) in the per-column object list, then in the door
    list; 0 when none. */
-unsigned char *level_find_cell_object(int x, int y)
+unsigned char *level_find_cell_object(int col, int row)
 {
-    unsigned char *e, *q;
-    if (x >= B00075618_b1.width || y >= B00075618_b1.height) return 0;
-    e = g_level_col_wall_objects[x];
-    if (e) {
+    unsigned char *entry, *door_list;
+    if (col >= B00075618_b1.width || row >= B00075618_b1.height) return 0;
+    entry = g_level_col_wall_objects[col];
+    if (entry) {
         while (1) {
-            if (*e == 0 && !(*(int *)(e + 1) & 0x10)) break;
-            if (e[4] == y) return e;
-            e += 10;
+            if (*entry == 0 && !(*(int *)(entry + 1) & 0x10)) break;
+            if (entry[4] == row) return entry;
+            entry += 10;
         }
     }
-    q = g_level_col_doors[x];
-    if (q) {
-        for (e = q; *e; e += 10) if (e[4] == y) return e;
+    door_list = g_level_col_doors[col];
+    if (door_list) {
+        for (entry = door_list; *entry; entry += 10) if (entry[4] == row) return entry;
     }
     return 0;
 }
@@ -1681,10 +1681,10 @@ extern void *g_sintab_block_a, *g_sintab_block_b;
 
 extern int g_quest_flags[8];
 #include "world.h"
-struct POS { unsigned short f; short i; };
+struct party_pos_view { unsigned short frac; short cell; };
 /* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (B00075618_b1 - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
-#define PX (*(struct POS *)((char *)&B00075618_b1 - 0x48))
-#define PY (*(struct POS *)((char *)&B00075618_b1 - 0x44))
+#define PARTY_X (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x48))
+#define PARTY_Y (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x44))
 extern int g_party_facing; extern unsigned g_pending_story_event;
 /* Shuts down: hides cursor, frees tables, shuts down sound and input and calls exit(code), restoring text mode
    unless code is 10 or 12. */
@@ -1707,18 +1707,23 @@ extern void *g_sintab_block_a, *g_sintab_block_b;
 extern int g_quest_flags[8];
 extern int g_party_facing; extern unsigned g_pending_story_event;
 
+/* Program entry (CODE.2).  Clears the view and ray-caster state and the first four quest flag words, puts the party
+   at the centre of cell (start_x, start_y) facing start_facing in level start_level, and starts the game.  The
+   defaults are level 0x16, cell (4, 4), facing 270 degrees; four environment variables of obscured names
+   (ALSIU, KHSSDKJ, CANLW, SEPVON: level, x, y, facing) override them (a developer start-up hook).  Then game_init loads
+   everything, the pending story event 9999 (0x270f) runs, and the main loop runs until the game exits. */
 void main(void)
 {
-    int level, x, y, n;
-    level = 0x16;
-    x = 4;
-    y = 4;
-    n = 0x10e;
+    int start_level, start_x, start_y, start_facing;
+    start_level = 0x16;
+    start_x = 4;
+    start_y = 4;
+    start_facing = 0x10e;
     if (getenv("ALSIU")) {
-        level = atoi(getenv("ALSIU"));
-        x = atoi(getenv("KHSSDKJ"));
-        y = atoi(getenv("CANLW"));
-        n = atoi(getenv("SEPVON"));
+        start_level = atoi(getenv("ALSIU"));
+        start_x = atoi(getenv("KHSSDKJ"));
+        start_y = atoi(getenv("CANLW"));
+        start_facing = atoi(getenv("SEPVON"));
     }
     g_view_param_a = 0;
     g_view_scale = 0;
@@ -1739,19 +1744,19 @@ void main(void)
     g_quest_flags[1] = 0;
     g_quest_flags[2] = 0;
     g_quest_flags[3] = 0;
-    PX.f = 0x8000;
-    PY.f = 0x8000;
-    PX.i = x;
-    PY.i = y;
-    g_party_facing = n;
-    game_init(level);
+    PARTY_X.frac = 0x8000;
+    PARTY_Y.frac = 0x8000;
+    PARTY_X.cell = start_x;
+    PARTY_Y.cell = start_y;
+    g_party_facing = start_facing;
+    game_init(start_level);
     g_pending_story_event = 0x270f;
     game_main_loop();
     game_exit(-1);
 }
 
-#undef PX
-#undef PY
+#undef PARTY_X
+#undef PARTY_Y
 
 /* ---- module data _DATA 0005bed8-0005d670 (docs/data/dataown.CODE2.csv: inferred (ref; some shared)), generated by tools/data2c.py */
 char *g_msg_poison = " FEELS THE EFFECT OF POISON.";
