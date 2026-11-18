@@ -9,8 +9,8 @@ _TEXT ends
 extrn strcmp:near
 extrn FUN_0003f29c:near
 extrn memset:near
-extrn FUN_0004104c:near
-extrn FUN_0004395c:near
+extrn mem_alloc:near
+extrn pf_video_set_plane_mask:near
 extrn open:near
 extrn close:near
 extrn read:near
@@ -107,49 +107,49 @@ DAT_000605e7 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_00045680
-public FUN_000456d8
+public fixed_mul_trig
+public fixed_mul_frac
 public FUN_00045730
 public FUN_00045798
-public FUN_00045a0c
-public FUN_00046254
-public FUN_000462be
-public FUN_000465df
-public FUN_0004666e
-public FUN_0004669c
-public FUN_000466bb
-public FUN_000466c5
-public FUN_000467ef
-public FUN_000467f9
-public FUN_00046803
-public FUN_0004680d
-public FUN_00046817
-public FUN_00046867
-public FUN_00046871
-public FUN_0004688f
-public FUN_00046899
-public FUN_000468c1
-public FUN_000468cb
-public FUN_000468d5
-public FUN_000468df
-public FUN_000468e9
-public FUN_000468fd
-public FUN_00046907
-public FUN_000469a7
+public ail_lx_load
+public ail_startup
+public ail_shutdown
+public ail_register_driver
+public ail_release_driver_handle
+public ail_describe_driver
+public ail_detect_device
+public ail_init_driver
+public ail_register_sound_buffer
+public ail_format_voc_file
+public ail_digital_playback_status
+public ail_start_digital_playback
+public ail_stop_digital_playback
+public ail_register_sequence
+public ail_release_sequence_handle
+public ail_timbre_request
+public ail_install_timbre
+public ail_start_sequence
+public ail_stop_sequence
+public ail_resume_sequence
+public ail_sequence_status
+public ail_sequence_volume
+public ail_set_sequence_volume
+public ail_set_sequence_tempo
+public math_abs
 public FUN_00046cec
-public _FUN_00045a0c
-public _FUN_00046254
-public _FUN_000462be
-public _FUN_000465df
-public _FUN_0004669c
-public _FUN_000466bb
-public _FUN_000466c5
-public _FUN_0004685d
-public _FUN_0004687b
-public _FUN_00046885
-; ---- FUN_00045680
+public _ail_lx_load
+public _ail_startup
+public _ail_shutdown
+public _ail_register_driver
+public _ail_describe_driver
+public _ail_detect_device
+public _ail_init_driver
+public _ail_state_table_size_decl
+public _ail_timbre_cache_size_decl
+public _ail_define_timbre_cache_decl
+; ---- fixed_mul_trig
 L_00045680:
-FUN_00045680:
+fixed_mul_trig:
     enter 0, 0
     push bx
     push si
@@ -181,8 +181,8 @@ L_000456c9:
     pop bx
     leave
     ret
-; ---- FUN_000456d8
-FUN_000456d8:
+; ---- fixed_mul_frac
+fixed_mul_frac:
     enter 0, 0
     push bx
     push si
@@ -475,9 +475,9 @@ L_000459ff:
     pop esi
     ret
     db 08dh, 040h, 000h    ; lea eax, [eax] (WASM encodes it differently)
-; ---- FUN_00045a0c
-FUN_00045a0c:
-_FUN_00045a0c:
+; ---- ail_lx_load
+ail_lx_load:
+_ail_lx_load:
     push esi
     push edi
     push ebp
@@ -510,7 +510,7 @@ L_00045a5d:
     test byte ptr [esp + 0x2e4], 4
     je short L_00045aac
     push eax
-    call FUN_0004104c
+    call mem_alloc
     add esp, 4
     mov dword ptr [esp + 0x2e8], eax
     test eax, eax
@@ -1147,9 +1147,9 @@ L_0004624e:
     pop edi
     pop esi
     ret
-; ---- FUN_00046254
-FUN_00046254:
-_FUN_00046254:
+; ---- ail_startup
+ail_startup:
+_ail_startup:
     push esi
     push edi
     push es
@@ -1185,9 +1185,9 @@ L_000462b8:
     pop edi
     pop esi
     ret
-; ---- FUN_000462be
-FUN_000462be:
-_FUN_000462be:
+; ---- ail_shutdown
+ail_shutdown:
+_ail_shutdown:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1565,9 +1565,9 @@ L_000465da:
     pop edi
     pop esi
     ret
-; ---- FUN_000465df
-FUN_000465df:
-_FUN_000465df:
+; ---- ail_register_driver
+ail_register_driver:
+_ail_register_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1619,8 +1619,8 @@ L_00046668:
     pop esi
     leave
     ret
-; ---- FUN_0004666e
-FUN_0004666e:
+; ---- ail_release_driver_handle
+ail_release_driver_handle:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1647,10 +1647,10 @@ L_00046696:
     pop esi
     leave
     ret
-; ---- FUN_0004669c
+; ---- ail_describe_driver
 L_0004669c:
-FUN_0004669c:
-_FUN_0004669c:
+ail_describe_driver:
+_ail_describe_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1665,14 +1665,14 @@ _FUN_0004669c:
     pop esi
     leave
     ret
-; ---- FUN_000466bb
-FUN_000466bb:
-_FUN_000466bb:
+; ---- ail_detect_device
+ail_detect_device:
+_ail_detect_device:
     mov eax, 0x65
     jmp near ptr L_00045fb4
-; ---- FUN_000466c5
-FUN_000466c5:
-_FUN_000466c5:
+; ---- ail_init_driver
+ail_init_driver:
+_ail_init_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1773,24 +1773,24 @@ L_000467c6:
     jmp near ptr L_00045fb4
     mov eax, 0x7a
     jmp near ptr L_00045fb4
-; ---- FUN_000467ef
-FUN_000467ef:
+; ---- ail_register_sound_buffer
+ail_register_sound_buffer:
     mov eax, 0x7b
     jmp near ptr L_00045fb4
-; ---- FUN_000467f9
-FUN_000467f9:
+; ---- ail_format_voc_file
+ail_format_voc_file:
     mov eax, 0x85
     jmp near ptr L_00045fb4
-; ---- FUN_00046803
-FUN_00046803:
+; ---- ail_digital_playback_status
+ail_digital_playback_status:
     mov eax, 0x7c
     jmp near ptr L_00045fb4
-; ---- FUN_0004680d
-FUN_0004680d:
+; ---- ail_start_digital_playback
+ail_start_digital_playback:
     mov eax, 0x7d
     jmp near ptr L_00045fb4
-; ---- FUN_00046817
-FUN_00046817:
+; ---- ail_stop_digital_playback
+ail_stop_digital_playback:
     mov eax, 0x7e
     jmp near ptr L_00045fb4
     mov eax, 0x7f
@@ -1805,32 +1805,32 @@ FUN_00046817:
     jmp near ptr L_00045fb4
     mov eax, 0x84
     jmp near ptr L_00045fb4
-; ---- FUN_0004685d
-_FUN_0004685d:
+; ---- ail_state_table_size_decl
+_ail_state_table_size_decl:
     mov eax, 0x96
     jmp near ptr L_00045fb4
-; ---- FUN_00046867
-FUN_00046867:
+; ---- ail_register_sequence
+ail_register_sequence:
     mov eax, 0x97
     jmp near ptr L_00045fb4
-; ---- FUN_00046871
-FUN_00046871:
+; ---- ail_release_sequence_handle
+ail_release_sequence_handle:
     mov eax, 0x98
     jmp near ptr L_00045fb4
-; ---- FUN_0004687b
-_FUN_0004687b:
+; ---- ail_timbre_cache_size_decl
+_ail_timbre_cache_size_decl:
     mov eax, 0x99
     jmp near ptr L_00045fb4
-; ---- FUN_00046885
-_FUN_00046885:
+; ---- ail_define_timbre_cache_decl
+_ail_define_timbre_cache_decl:
     mov eax, 0x9a
     jmp near ptr L_00045fb4
-; ---- FUN_0004688f
-FUN_0004688f:
+; ---- ail_timbre_request
+ail_timbre_request:
     mov eax, 0x9b
     jmp near ptr L_00045fb4
-; ---- FUN_00046899
-FUN_00046899:
+; ---- ail_install_timbre
+ail_install_timbre:
     mov eax, 0x9c
     jmp near ptr L_00045fb4
     mov eax, 0x9d
@@ -1839,34 +1839,34 @@ FUN_00046899:
     jmp near ptr L_00045fb4
     mov eax, 0x9f
     jmp near ptr L_00045fb4
-; ---- FUN_000468c1
-FUN_000468c1:
+; ---- ail_start_sequence
+ail_start_sequence:
     mov eax, 0xaa
     jmp near ptr L_00045fb4
-; ---- FUN_000468cb
-FUN_000468cb:
+; ---- ail_stop_sequence
+ail_stop_sequence:
     mov eax, 0xab
     jmp near ptr L_00045fb4
-; ---- FUN_000468d5
-FUN_000468d5:
+; ---- ail_resume_sequence
+ail_resume_sequence:
     mov eax, 0xad
     jmp near ptr L_00045fb4
-; ---- FUN_000468df
-FUN_000468df:
+; ---- ail_sequence_status
+ail_sequence_status:
     mov eax, 0xae
     jmp near ptr L_00045fb4
-; ---- FUN_000468e9
-FUN_000468e9:
+; ---- ail_sequence_volume
+ail_sequence_volume:
     mov eax, 0xaf
     jmp near ptr L_00045fb4
     mov eax, 0xb0
     jmp near ptr L_00045fb4
-; ---- FUN_000468fd
-FUN_000468fd:
+; ---- ail_set_sequence_volume
+ail_set_sequence_volume:
     mov eax, 0xb1
     jmp near ptr L_00045fb4
-; ---- FUN_00046907
-FUN_00046907:
+; ---- ail_set_sequence_tempo
+ail_set_sequence_tempo:
     mov eax, 0xb2
     jmp near ptr L_00045fb4
     mov eax, 0xb3
@@ -1899,8 +1899,8 @@ FUN_00046907:
     jmp near ptr L_00045fb4
     mov eax, 0xc2
     jmp near ptr L_00045fb4
-; ---- FUN_000469a7
-FUN_000469a7:
+; ---- math_abs
+math_abs:
     mov eax, dword ptr [esp + 4]
     test eax, eax
     jge short L_000469b1
@@ -1982,7 +1982,7 @@ L_00046a5b:
     add edi, 6
     mov al, byte ptr [DAT_000605d4]
     push eax
-    call FUN_0004395c
+    call pf_video_set_plane_mask
     add esp, 4
     push dword ptr [ebp - 4]
     push dword ptr [ebp - 0xc]
@@ -1994,7 +1994,7 @@ L_00046a5b:
     cmp al, 0
     je short L_00046ad7
     push eax
-    call FUN_0004395c
+    call pf_video_set_plane_mask
     add esp, 4
     mov eax, dword ptr [ebp - 4]
     inc eax
@@ -2009,7 +2009,7 @@ L_00046ad7:
     cmp al, 0
     je short L_00046aff
     push eax
-    call FUN_0004395c
+    call pf_video_set_plane_mask
     add esp, 4
     mov eax, dword ptr [ebp - 4]
     add eax, 2

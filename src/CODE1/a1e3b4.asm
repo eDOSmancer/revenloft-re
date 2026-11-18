@@ -52,32 +52,32 @@ DAT_000352e8 label byte
 _DATA ends
 _TEXT segment dword public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_0001e680
-public FUN_0001e6ea
-public FUN_0001ea0b
-public FUN_0001ea9a
-public FUN_0001eac8
-public FUN_0001eae7
-public FUN_0001eaf1
-public FUN_0001ec1b
-public FUN_0001ec25
-public FUN_0001ec2f
-public FUN_0001ec39
-public FUN_0001ec43
-public FUN_0001ec89
-public FUN_0001ec93
-public FUN_0001ec9d
-public FUN_0001eca7
-public FUN_0001ecb1
-public FUN_0001ecbb
-public FUN_0001ecc5
-public FUN_0001eced
-public FUN_0001ecf7
-public FUN_0001ed01
-public FUN_0001ed0b
-public FUN_0001ed15
-public FUN_0001ed29
-public FUN_0001ed33
+public ail_startup
+public ail_shutdown
+public ail_register_driver
+public ail_release_driver_handle
+public ail_describe_driver
+public ail_detect_device
+public ail_init_driver
+public ail_register_sound_buffer
+public ail_format_voc_file
+public ail_digital_playback_status
+public ail_start_digital_playback
+public ail_stop_digital_playback
+public ail_state_table_size
+public ail_register_sequence
+public ail_release_sequence_handle
+public ail_default_timbre_cache_size
+public ail_define_timbre_cache
+public ail_timbre_request
+public ail_install_timbre
+public ail_start_sequence
+public ail_stop_sequence
+public ail_resume_sequence
+public ail_sequence_status
+public ail_sequence_volume
+public ail_set_sequence_volume
+public ail_set_sequence_tempo
 ; ---- FUN_0001e3b4
 L_0001e3b4:
     cmp ebx, 0x10
@@ -382,8 +382,8 @@ L_0001e67a:
     pop edi
     pop esi
     ret
-; ---- FUN_0001e680
-FUN_0001e680:
+; ---- ail_startup
+ail_startup:
     push esi
     push edi
     push es
@@ -419,8 +419,8 @@ L_0001e6e4:
     pop edi
     pop esi
     ret
-; ---- FUN_0001e6ea
-FUN_0001e6ea:
+; ---- ail_shutdown
+ail_shutdown:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -798,8 +798,8 @@ L_0001ea06:
     pop edi
     pop esi
     ret
-; ---- FUN_0001ea0b
-FUN_0001ea0b:
+; ---- ail_register_driver
+ail_register_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -851,8 +851,8 @@ L_0001ea94:
     pop esi
     leave
     ret
-; ---- FUN_0001ea9a
-FUN_0001ea9a:
+; ---- ail_release_driver_handle
+ail_release_driver_handle:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -879,9 +879,9 @@ L_0001eac2:
     pop esi
     leave
     ret
-; ---- FUN_0001eac8
+; ---- ail_describe_driver
 L_0001eac8:
-FUN_0001eac8:
+ail_describe_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -896,12 +896,12 @@ FUN_0001eac8:
     pop esi
     leave
     ret
-; ---- FUN_0001eae7
-FUN_0001eae7:
+; ---- ail_detect_device
+ail_detect_device:
     mov eax, 0x65
     jmp near ptr L_0001e3e0
-; ---- FUN_0001eaf1
-FUN_0001eaf1:
+; ---- ail_init_driver
+ail_init_driver:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     push esi
@@ -1001,24 +1001,24 @@ L_0001ebf2:
     jmp near ptr L_0001e3e0
     mov eax, 0x7a
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec1b
-FUN_0001ec1b:
+; ---- ail_register_sound_buffer
+ail_register_sound_buffer:
     mov eax, 0x7b
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec25
-FUN_0001ec25:
+; ---- ail_format_voc_file
+ail_format_voc_file:
     mov eax, 0x85
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec2f
-FUN_0001ec2f:
+; ---- ail_digital_playback_status
+ail_digital_playback_status:
     mov eax, 0x7c
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec39
-FUN_0001ec39:
+; ---- ail_start_digital_playback
+ail_start_digital_playback:
     mov eax, 0x7d
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec43
-FUN_0001ec43:
+; ---- ail_stop_digital_playback
+ail_stop_digital_playback:
     mov eax, 0x7e
     jmp near ptr L_0001e3e0
     mov eax, 0x7f
@@ -1033,32 +1033,32 @@ FUN_0001ec43:
     jmp near ptr L_0001e3e0
     mov eax, 0x84
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec89
-FUN_0001ec89:
+; ---- ail_state_table_size
+ail_state_table_size:
     mov eax, 0x96
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec93
-FUN_0001ec93:
+; ---- ail_register_sequence
+ail_register_sequence:
     mov eax, 0x97
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ec9d
-FUN_0001ec9d:
+; ---- ail_release_sequence_handle
+ail_release_sequence_handle:
     mov eax, 0x98
     jmp near ptr L_0001e3e0
-; ---- FUN_0001eca7
-FUN_0001eca7:
+; ---- ail_default_timbre_cache_size
+ail_default_timbre_cache_size:
     mov eax, 0x99
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecb1
-FUN_0001ecb1:
+; ---- ail_define_timbre_cache
+ail_define_timbre_cache:
     mov eax, 0x9a
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecbb
-FUN_0001ecbb:
+; ---- ail_timbre_request
+ail_timbre_request:
     mov eax, 0x9b
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecc5
-FUN_0001ecc5:
+; ---- ail_install_timbre
+ail_install_timbre:
     mov eax, 0x9c
     jmp near ptr L_0001e3e0
     mov eax, 0x9d
@@ -1067,33 +1067,33 @@ FUN_0001ecc5:
     jmp near ptr L_0001e3e0
     mov eax, 0x9f
     jmp near ptr L_0001e3e0
-; ---- FUN_0001eced
-FUN_0001eced:
+; ---- ail_start_sequence
+ail_start_sequence:
     mov eax, 0xaa
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ecf7
-FUN_0001ecf7:
+; ---- ail_stop_sequence
+ail_stop_sequence:
     mov eax, 0xab
     jmp near ptr L_0001e3e0
-FUN_0001ed01:
+ail_resume_sequence:
     mov eax, 0xad
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed0b
-FUN_0001ed0b:
+; ---- ail_sequence_status
+ail_sequence_status:
     mov eax, 0xae
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed15
-FUN_0001ed15:
+; ---- ail_sequence_volume
+ail_sequence_volume:
     mov eax, 0xaf
     jmp near ptr L_0001e3e0
     mov eax, 0xb0
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed29
-FUN_0001ed29:
+; ---- ail_set_sequence_volume
+ail_set_sequence_volume:
     mov eax, 0xb1
     jmp near ptr L_0001e3e0
-; ---- FUN_0001ed33
-FUN_0001ed33:
+; ---- ail_set_sequence_tempo
+ail_set_sequence_tempo:
     mov eax, 0xb2
     jmp near ptr L_0001e3e0
     mov eax, 0xb3

@@ -17,11 +17,11 @@ DAT_00060610 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_000476f0
+public app_exit_hook
 public FUN_00047700
 public FUN_00047810
-; ---- FUN_000476f0
-FUN_000476f0:
+; ---- app_exit_hook
+app_exit_hook:
     ret
     db 15 dup(0)
 FUN_00047700:

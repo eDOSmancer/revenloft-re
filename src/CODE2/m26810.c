@@ -6,83 +6,83 @@
    instruction id), whose values differ between DOSBox-X (the build route) and the Unicorn emulator for this file: this form
    matches under DOSBox (tools/match.py); the emulated 10.0a (tools/realcc.py) reports FUN_00026d04 DIFF. */
 /* FUN_00026810 @ 00026810: load NPCS.DAT */
-extern int FUN_000412a0(const char *); extern int FUN_000412ec(void *, unsigned, int); extern void FUN_000412dc(int); extern void *FUN_0004104c(int);
+extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void *mem_alloc(int);
  extern int B000758f4_hG; extern void *B00072230_c4;
 void FUN_00026810(void)
 {
-    int h = FUN_000412a0("NPCS.DAT");
-    FUN_000412ec(&B000758f4_hG, 4, h);
+    int h = pf_file_open_read("NPCS.DAT");
+    pf_file_read(&B000758f4_hG, 4, h);
     if (B000758f4_hG) {
-        B00072230_c4 = FUN_0004104c(B000758f4_hG * 0x45);
-        FUN_000412ec(B00072230_c4, B000758f4_hG * 0x45, h);
-        FUN_000412dc(h);
+        B00072230_c4 = mem_alloc(B000758f4_hG * 0x45);
+        pf_file_read(B00072230_c4, B000758f4_hG * 0x45, h);
+        pf_file_close(h);
     }
 }
 
 /* FUN_0002686c, FUN_00026934: load a counted table of 7-byte records */
 #include "world.h"
-extern int FUN_000412ec(void *, unsigned, int); extern void *FUN_0004104c(int);
+extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
 extern int B000758e0_iK, B000758f0_hK; extern void *B00072234_hx;
 void FUN_0002686c(int fd)
 {
-    FUN_000412ec(&B000758e0_iK, 2, fd);
+    pf_file_read(&B000758e0_iK, 2, fd);
     if (B000758e0_iK) {
-        B000755dc_aX = FUN_0004104c(B000758e0_iK * 7);
-        FUN_000412ec(B000755dc_aX, B000758e0_iK * 7, fd);
+        B000755dc_aX = mem_alloc(B000758e0_iK * 7);
+        pf_file_read(B000755dc_aX, B000758e0_iK * 7, fd);
     }
 }
 
 /* FUN_000268c8 @ 000268c8: load OBJECTS.DAT (monster table, 0x41-byte records) */
 #include "world.h"
-extern int FUN_000412a0(char *); extern int FUN_000412ec(void *, unsigned, int); extern void *FUN_0004104c(int); extern void FUN_000412dc(int);
+extern int pf_file_open_read(char *); extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int); extern void pf_file_close(int);
  extern int B000758e8_jC;
 void FUN_000268c8(void)
 {
-    int h = FUN_000412a0("OBJECTS.DAT");
-    FUN_000412ec(&B000758e8_jC, 4, h);
+    int h = pf_file_open_read("OBJECTS.DAT");
+    pf_file_read(&B000758e8_jC, 4, h);
     if (B000758e8_jC) {
-        B000755d8_aw = (struct IT *)FUN_0004104c(B000758e8_jC * 0x41);
-        FUN_000412ec(B000755d8_aw, B000758e8_jC * 0x41, h);
-        FUN_000412dc(h);
+        B000755d8_aw = (struct IT *)mem_alloc(B000758e8_jC * 0x41);
+        pf_file_read(B000755d8_aw, B000758e8_jC * 0x41, h);
+        pf_file_close(h);
     }
 }
 
 void FUN_00026934(int fd)
 {
-    FUN_000412ec(&B000758f0_hK, 2, fd);
+    pf_file_read(&B000758f0_hK, 2, fd);
     if (B000758f0_hK) {
-        B00072234_hx = FUN_0004104c(B000758f0_hK * 7);
-        FUN_000412ec(B00072234_hx, B000758f0_hK * 7, fd);
+        B00072234_hx = mem_alloc(B000758f0_hK * 7);
+        pf_file_read(B00072234_hx, B000758f0_hK * 7, fd);
     }
 }
 
 /* FUN_00026990 @ 00026990: load the counted list of 8-byte record tables */
-extern int FUN_000412ec(void *, unsigned, int); extern void *FUN_0004104c(int);
+extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
 extern unsigned short B0007b750_el[]; extern void **B0007b764_fp;
 void FUN_00026990(int h)
 {
     short n; int k, cnt;
-    FUN_000412ec(&n, 2, h);
+    pf_file_read(&n, 2, h);
     if (n) {
-        B0007b764_fp = FUN_0004104c(n * 4);
+        B0007b764_fp = mem_alloc(n * 4);
         for (k = 0; k < n; k++) {
             B0007b750_el[k] = 0;
             cnt = 0;
-            FUN_000412ec(&B0007b750_el[k], 2, h);
-            FUN_000412ec(&cnt, 2, h);
-            B0007b764_fp[k] = FUN_0004104c(cnt * 8);
-            FUN_000412ec(B0007b764_fp[k], cnt * 8, h);
+            pf_file_read(&B0007b750_el[k], 2, h);
+            pf_file_read(&cnt, 2, h);
+            B0007b764_fp[k] = mem_alloc(cnt * 8);
+            pf_file_read(B0007b764_fp[k], cnt * 8, h);
         }
     }
 }
 
 /* FUN_00026a58 @ 00026a58: read the 16-bit entry k of the open table file f */
-extern void FUN_0004131c(int, int, int);
+extern void pf_file_seek(int, int, int);
 int FUN_00026a58(int k, int f)
 {
     int r;
-    FUN_0004131c(k * 2, 0, f);
-    FUN_000412ec(&f, 2, f);
+    pf_file_seek(k * 2, 0, f);
+    pf_file_read(&f, 2, f);
     r = f;
     return r;
 }
@@ -165,18 +165,18 @@ void FUN_00026adc(void)
 }
 
 /* FUN_00026cd0 @ 00026cd0 */
-extern int FUN_000412a0(const char *); extern int FUN_000412ec(void *, unsigned, int); extern void FUN_000412dc(int); extern void FUN_00026adc(void);
+extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void FUN_00026adc(void);
 
 void FUN_00026cd0(void)
 {
-    int h = FUN_000412a0("CHARS");
-    FUN_000412ec(M000718e0_iO, 0x920, h);
-    FUN_000412dc(h);
+    int h = pf_file_open_read("CHARS");
+    pf_file_read(M000718e0_iO, 0x920, h);
+    pf_file_close(h);
     FUN_00026adc();
 }
 
 
-extern int FUN_000412a0(const char *); extern void FUN_000412dc(int);
+extern int pf_file_open_read(const char *); extern void pf_file_close(int);
 extern void FUN_00026810(void), FUN_000268c8(void), FUN_0002686c(int), FUN_00026934(int), FUN_00026990(int);
 extern void FUN_000380dc(int), FUN_000388e4(int), FUN_000388f0(int);
 extern int B000758dc_cl, B000758d8_j3, B000758e4_h7, B000758f8_h3, B000758d0_jK, B000758c0_kK, B000758bc_al;
@@ -188,7 +188,7 @@ void FUN_00026d04(void)
     int f, m;
     FUN_00026810();
     FUN_000268c8();
-    f = FUN_000412a0("INIT");
+    f = pf_file_open_read("INIT");
     { /* STANDIN: copy chain (2 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
         int t0 = FUN_00026a58(0, f); /* STANDIN */
         int t1 = t0; /* STANDIN */
@@ -230,7 +230,7 @@ void FUN_00026d04(void)
     FUN_0002686c(f);
     FUN_00026934(f);
     FUN_00026990(f);
-    FUN_000412dc(f);
+    pf_file_close(f);
     FUN_000380dc(6);
     FUN_000388e4(5);
     FUN_000388f0(m);

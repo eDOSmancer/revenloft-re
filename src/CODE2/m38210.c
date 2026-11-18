@@ -11,109 +11,109 @@ char *B000770f0_a0;
 /* FUN_00038210 @ 00038210: load the digital sample file SAMPLE.AD into memory (DAT_0005ee8c) and mark sound as loaded */
 #include <string.h>
 #include <stdio.h>
-extern int FUN_0004127c(char *), FUN_000412a0(char *); extern void *FUN_0004104c(int);
-extern void FUN_0003f580(char *), FUN_000412dc(int); extern int FUN_000412ec(void *, unsigned, int);
+extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
+extern void sys_fatal(char *), pf_file_close(int); extern int pf_file_read(void *, unsigned, int);
 extern void *DAT_0005ee8c; extern unsigned char DAT_0005ee88;
 void FUN_00038210(void)
 {
     char msg[256]; char name[32]; int size; int fh;
     strcpy(name, "SAMPLE.AD");
-    size = FUN_0004127c(name);
-    DAT_0005ee8c = FUN_0004104c(size);
-    fh = FUN_000412a0(name);
+    size = pf_file_size(name);
+    DAT_0005ee8c = mem_alloc(size);
+    fh = pf_file_open_read(name);
     if (fh == -1) {
         sprintf(msg, "Timber file \"%s\" not found\n", name);
-        FUN_0003f580(msg);
+        sys_fatal(msg);
     }
-    FUN_000412ec(DAT_0005ee8c, size, fh);
-    FUN_000412dc(fh);
+    pf_file_read(DAT_0005ee8c, size, fh);
+    pf_file_close(fh);
     DAT_0005ee88 = 1;
 }
 
 /* ---- from build/var/mod/parts/p382bc.c */
 extern void FUN_00038210(void); /* module prototype */
 /* FUN_000382bc @ 000382bc: load the digital sound driver and allocate its buffers. The sound library entry points are cdecl (ebx not preserved). The second cleanup loop indexes with `i`, which is never assigned (bug in the game; the original reads whatever is in esi) */
-extern int FUN_00040de8(int);
+extern int pf_dosmem_free(int);
 struct DRVINFO { int a, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *FUN_00040d80(int, int *, unsigned short *), *FUN_0004104c(int), *FUN_00045a0c(void *, int, int);
-extern int FUN_000412a0(char *), FUN_0004127c(char *), FUN_000465df(void *), FUN_000466bb(int, int, int, int, int), FUN_0004685d(int), FUN_0004687b(int);
-extern struct DRVINFO *FUN_0004669c(int);
-extern int FUN_000412ec(void *, unsigned, int); extern void FUN_000412dc(int), FUN_000410b0(void *), FUN_00046254(void), FUN_000462be(int), FUN_000466c5(int, int, int, int, int), FUN_00046885(int, void *, int);
+extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *ail_lx_load(void *, int, int);
+extern int pf_file_open_read(char *), pf_file_size(char *), ail_register_driver(void *), ail_detect_device(int, int, int, int, int), ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
+extern struct DRVINFO *ail_describe_driver(int);
+extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache_decl(int, void *, int);
 extern int DAT_0005ee78, DAT_0005ee94, DAT_0005ee40, DAT_0005ee84, DAT_0005eef8, DAT_0005eebc[], DAT_0005ee80, DAT_0005eef0;
 extern unsigned short DAT_0005ee98, DAT_0005eedc[], DAT_0005eef4;
 extern void *DAT_0005ee90, *DAT_0005ee9c[], *DAT_0005eeec;
 extern char *DAT_0005f050, *B000770f0_a0;
-#pragma aux (cdecl) FUN_00045a0c;
-#pragma aux (cdecl) FUN_00046254;
-#pragma aux (cdecl) FUN_000462be;
-#pragma aux (cdecl) FUN_000465df;
-#pragma aux (cdecl) FUN_0004669c;
-#pragma aux (cdecl) FUN_000466bb;
-#pragma aux (cdecl) FUN_000466c5;
-#pragma aux (cdecl) FUN_0004685d;
-#pragma aux (cdecl) FUN_0004687b;
-#pragma aux (cdecl) FUN_00046885;
+#pragma aux (cdecl) ail_lx_load;
+#pragma aux (cdecl) ail_startup;
+#pragma aux (cdecl) ail_shutdown;
+#pragma aux (cdecl) ail_register_driver;
+#pragma aux (cdecl) ail_describe_driver;
+#pragma aux (cdecl) ail_detect_device;
+#pragma aux (cdecl) ail_init_driver;
+#pragma aux (cdecl) ail_state_table_size_decl;
+#pragma aux (cdecl) ail_timbre_cache_size_decl;
+#pragma aux (cdecl) ail_define_timbre_cache_decl;
 void FUN_000382bc(char *name, int a, int b, int c, int d)
 {
     int fd; int k; int j; int i; void *buf; void *h;
     if (DAT_0005ee78) return;
-    if ((DAT_0005ee90 = FUN_00040d80(0xc800, &DAT_0005ee94, &DAT_0005ee98)) == 0) return;
-    fd = FUN_000412a0(name);
+    if ((DAT_0005ee90 = pf_dosmem_alloc(0xc800, &DAT_0005ee94, &DAT_0005ee98)) == 0) return;
+    fd = pf_file_open_read(name);
     if (fd == -1) {
-        FUN_00040de8(DAT_0005ee98);
+        pf_dosmem_free(DAT_0005ee98);
         return;
     }
-    buf = FUN_0004104c(FUN_0004127c(name));
+    buf = mem_alloc(pf_file_size(name));
     if (!buf) {
-        FUN_00040de8(DAT_0005ee98);
+        pf_dosmem_free(DAT_0005ee98);
         return;
     }
-    FUN_000412ec(buf, FUN_0004127c(name), fd);
-    FUN_000412dc(fd);
-    h = FUN_00045a0c(buf, 5, 0);
+    pf_file_read(buf, pf_file_size(name), fd);
+    pf_file_close(fd);
+    h = ail_lx_load(buf, 5, 0);
     if (!h) {
-        FUN_00040de8(DAT_0005ee98);
-        FUN_000410b0(buf);
+        pf_dosmem_free(DAT_0005ee98);
+        mem_free(buf);
         return;
     }
-    FUN_000410b0(buf);
-    if (!DAT_0005ee40) FUN_00046254();
-    DAT_0005ee84 = FUN_000465df(h);
+    mem_free(buf);
+    if (!DAT_0005ee40) ail_startup();
+    DAT_0005ee84 = ail_register_driver(h);
     if (DAT_0005ee84 == -1) {
-        if (!DAT_0005ee40) FUN_000462be(0);
-        FUN_00040de8(DAT_0005ee98);
+        if (!DAT_0005ee40) ail_shutdown(0);
+        pf_dosmem_free(DAT_0005ee98);
         return;
     }
-    if (FUN_0004669c(DAT_0005ee84)->type != 3) {
-        if (!DAT_0005ee40) FUN_000462be(0);
-        FUN_00040de8(DAT_0005ee98);
+    if (ail_describe_driver(DAT_0005ee84)->type != 3) {
+        if (!DAT_0005ee40) ail_shutdown(0);
+        pf_dosmem_free(DAT_0005ee98);
         return;
     }
-    if (!FUN_000466bb(DAT_0005ee84, a, b, c, d)) {
-        if (!DAT_0005ee40) FUN_000462be(0);
-        FUN_00040de8(DAT_0005ee98);
+    if (!ail_detect_device(DAT_0005ee84, a, b, c, d)) {
+        if (!DAT_0005ee40) ail_shutdown(0);
+        pf_dosmem_free(DAT_0005ee98);
         return;
     }
-    FUN_000466c5(DAT_0005ee84, a, b, c, d);
-    DAT_0005eef8 = FUN_0004685d(DAT_0005ee84);
+    ail_init_driver(DAT_0005ee84, a, b, c, d);
+    DAT_0005eef8 = ail_state_table_size_decl(DAT_0005ee84);
     if (DAT_0005eef8)
         for (k = 0; k < 8; k++)
-            if ((DAT_0005ee9c[k] = FUN_00040d80(DAT_0005eef8, &DAT_0005eebc[k], &DAT_0005eedc[k])) == 0) {
-                if (!DAT_0005ee40) FUN_000462be(0);
-                for (j = 0; j < k; j++) FUN_00040de8(DAT_0005eedc[j]);
-                FUN_00040de8(DAT_0005ee98);
+            if ((DAT_0005ee9c[k] = pf_dosmem_alloc(DAT_0005eef8, &DAT_0005eebc[k], &DAT_0005eedc[k])) == 0) {
+                if (!DAT_0005ee40) ail_shutdown(0);
+                for (j = 0; j < k; j++) pf_dosmem_free(DAT_0005eedc[j]);
+                pf_dosmem_free(DAT_0005ee98);
                 return;
             }
-    DAT_0005ee80 = FUN_0004687b(DAT_0005ee84);
+    DAT_0005ee80 = ail_timbre_cache_size_decl(DAT_0005ee84);
     if (DAT_0005ee80) {
-        if ((DAT_0005eeec = FUN_00040d80(DAT_0005ee80, &DAT_0005eef0, &DAT_0005eef4)) == 0) {
-            if (!DAT_0005ee40) FUN_000462be(0);
-            for (j = 0; j < 8; j++) FUN_00040de8(DAT_0005eedc[i]);
-            FUN_00040de8(DAT_0005ee98);
+        if ((DAT_0005eeec = pf_dosmem_alloc(DAT_0005ee80, &DAT_0005eef0, &DAT_0005eef4)) == 0) {
+            if (!DAT_0005ee40) ail_shutdown(0);
+            for (j = 0; j < 8; j++) pf_dosmem_free(DAT_0005eedc[i]);
+            pf_dosmem_free(DAT_0005ee98);
             return;
         }
-        FUN_00046885(DAT_0005ee84, DAT_0005eeec, DAT_0005ee80);
+        ail_define_timbre_cache_decl(DAT_0005ee84, DAT_0005eeec, DAT_0005ee80);
     }
     B000770f0_a0 = DAT_0005f050;
     if (((struct SNDCFG *)B000770f0_a0)->mode && ((struct SNDCFG *)B000770f0_a0)->mode != 3) FUN_00038210();
@@ -124,10 +124,10 @@ void FUN_000382bc(char *name, int a, int b, int c, int d)
 /* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
+extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
 void FUN_00037f24(int);
 
@@ -137,11 +137,11 @@ void FUN_000385d4(void)
     if (DAT_0005ee78) {
         FUN_00038ce8();
         FUN_00038884();
-        FUN_0004666e(DAT_0005ee84);
-        if (DAT_0005ee80) FUN_00040de8(DAT_0005eef4);
-        if (DAT_0005eef8) for (k = 0; k < 8; k++) FUN_00040de8(DAT_0005eedc[k]);
-        FUN_00040de8(DAT_0005ee98);
-        if (DAT_0005ee88) { FUN_000410b0(DAT_0005ee8c); DAT_0005ee88 = 0; }
+        ail_release_driver_handle(DAT_0005ee84);
+        if (DAT_0005ee80) pf_dosmem_free(DAT_0005eef4);
+        if (DAT_0005eef8) for (k = 0; k < 8; k++) pf_dosmem_free(DAT_0005eedc[k]);
+        pf_dosmem_free(DAT_0005ee98);
+        if (DAT_0005ee88) { mem_free(DAT_0005ee8c); DAT_0005ee88 = 0; }
         DAT_0005ee78 = 0;
     }
 }
@@ -159,16 +159,16 @@ char *FUN_00038670(unsigned short a, unsigned short b)
 
 /* ---- from build/var/mod/parts/p386c4.c */
 /* FUN_000386c4: read a length-prefixed block from a file into a fresh buffer (twin of FUN_00038020) */
-extern void *FUN_0004104c(int);
+extern void *mem_alloc(int);
 extern int DAT_0005ee78;
 void *FUN_000386c4(int unused, int fd)
 {
     int n; void *p;
     if (DAT_0005ee78) {
-        FUN_000412ec(&n, 4, fd);
-        p = FUN_0004104c(n + 4);
+        pf_file_read(&n, 4, fd);
+        p = mem_alloc(n + 4);
         *(int *)p = n;
-        FUN_000412ec((char *)p + 4, n, fd);
+        pf_file_read((char *)p + 4, n, fd);
         return p;
     }
     return 0;
@@ -176,9 +176,9 @@ void *FUN_000386c4(int unused, int fd)
 
 /* ---- from build/var/mod/parts/p3871c.c */
 /* FUN_0003871c: free a block if the digital driver is loaded (twin of FUN_00038078) */
-extern void FUN_000410b0(void *);
+extern void mem_free(void *);
 extern int DAT_0005ee78;
-void FUN_0003871c(void *p) { if (DAT_0005ee78 && p) FUN_000410b0(p); }
+void FUN_0003871c(void *p) { if (DAT_0005ee78 && p) mem_free(p); }
 
 /* ---- from build/var/mod/parts/p3873c.c */
 /* FUN_0003873c @ 0003873c: music volume for the driver (90% on driver type 3) */
@@ -197,15 +197,15 @@ void FUN_0003878c(int k)
 {
     unsigned short hi, lo; int v, r;
     if (DAT_0005ee78 && DAT_0005ef1c[k] == 0) {
-        DAT_0005eefc[k] = FUN_00046867(DAT_0005ee84, DAT_0005ee90, k, DAT_0005ee9c[k], 0);
+        DAT_0005eefc[k] = ail_register_sequence(DAT_0005ee84, DAT_0005ee90, k, DAT_0005ee9c[k], 0);
         if (DAT_0005eefc[k] != -1) {
             if (DAT_0005ee88) {
-                while ((v = (unsigned short)FUN_0004688f(DAT_0005ee84, DAT_0005eefc[k])) != 0xffff) {
+                while ((v = (unsigned short)ail_timbre_request(DAT_0005ee84, DAT_0005eefc[k])) != 0xffff) {
                     hi = v / 256;
                     lo = v % 256;
                     r = FUN_00038670(hi, lo);
                     if (r == 0) return;
-                    FUN_00046899(DAT_0005ee84, hi, lo, r);
+                    ail_install_timbre(DAT_0005ee84, hi, lo, r);
                 }
             }
             DAT_0005ef1c[k] = 1;
@@ -216,16 +216,16 @@ void FUN_0003878c(int k)
 /* ---- from build/var/mod/parts/p3885c.c */
 /* FUN_0003885c @ 0003885c: release song k from the music driver */
 #include "snd.h"
-void FUN_0003885c(int k) { if (DAT_0005ee78) FUN_00046871(DAT_0005ee84, DAT_0005eefc[k]); }
+void FUN_0003885c(int k) { if (DAT_0005ee78) ail_release_sequence_handle(DAT_0005ee84, DAT_0005eefc[k]); }
 
 /* ---- from build/var/mod/parts/p38884.c */
 /* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
+extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
 void FUN_00037f24(int);
 
@@ -235,8 +235,8 @@ void FUN_00038884(void)
     if (DAT_0005ee78) {
         for (k = 0; k < 8; k++) {
             if (DAT_0005ef1c[k]) {
-                int st = FUN_000468df(DAT_0005ee84, DAT_0005eefc[k]);
-                if (st == 0 || st == 2) FUN_00046871(DAT_0005ee84, DAT_0005eefc[k]);
+                int st = ail_sequence_status(DAT_0005ee84, DAT_0005eefc[k]);
+                if (st == 0 || st == 2) ail_release_sequence_handle(DAT_0005ee84, DAT_0005eefc[k]);
                 DAT_0005ef1c[k] = 0;
             }
         }
@@ -257,12 +257,12 @@ void FUN_000388f0(int v) { DAT_0005ee7c = v; }
 extern void FUN_0003878c(int k); /* module prototype */
 extern void FUN_00038ce8(void); /* module prototype */
 /* FUN_000388fc @ 000388fc: start song k at the music volume (90% on driver type 3) */
-extern int FUN_000468df(int, int); extern void FUN_000468cb(int, int), FUN_000468c1(int, int), FUN_000468fd(int, int, int, int), FUN_00046907(int, int, int, int);
-#pragma aux FUN_000468df modify [eax ebx ecx edx];
-#pragma aux FUN_000468cb modify [eax ebx ecx edx];
-#pragma aux FUN_000468c1 modify [eax ebx ecx edx];
-#pragma aux FUN_000468fd modify [eax ebx ecx edx];
-#pragma aux FUN_00046907 modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int);
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+#pragma aux ail_stop_sequence modify [eax ebx ecx edx];
+#pragma aux ail_start_sequence modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84, DAT_0005ef34, DAT_0005ef30, DAT_0005eefc[];
 extern unsigned char DAT_0005ef38;
 void FUN_000388fc(int k)
@@ -277,21 +277,21 @@ void FUN_000388fc(int k)
     B000770f0_a0 = DAT_0005f050;
     if (*(short *)(DAT_0005f050 + 0x32) == 3) vol = (DAT_0005ef30 * 0x5a + 0x32) / 100;
     else vol = DAT_0005ef30;
-    FUN_000468fd(DAT_0005ee84, DAT_0005ef24, vol, 0);
-    FUN_00046907(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
-    FUN_000468c1(DAT_0005ee84, DAT_0005ef24);
+    ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, vol, 0);
+    ail_set_sequence_tempo(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
+    ail_start_sequence(DAT_0005ee84, DAT_0005ef24);
 }
 
 /* ---- from build/var/mod/parts/p389e4.c */
 extern void FUN_0003878c(int k); /* module prototype */
 extern void FUN_00038ce8(void); /* module prototype */
 /* FUN_000389e4 @ 000389e4: start song k silently and fade it in to the music volume over t */
-extern int FUN_000468df(int, int); extern void FUN_000468cb(int, int), FUN_000468c1(int, int), FUN_000468fd(int, int, int, int), FUN_00046907(int, int, int, int);
-#pragma aux FUN_000468df modify [eax ebx ecx edx];
-#pragma aux FUN_000468cb modify [eax ebx ecx edx];
-#pragma aux FUN_000468c1 modify [eax ebx ecx edx];
-#pragma aux FUN_000468fd modify [eax ebx ecx edx];
-#pragma aux FUN_00046907 modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int);
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+#pragma aux ail_stop_sequence modify [eax ebx ecx edx];
+#pragma aux ail_start_sequence modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84, DAT_0005ef34, DAT_0005ef30, DAT_0005eefc[];
 extern unsigned char DAT_0005ef38;
 void FUN_000389e4(int k, int t)
@@ -303,20 +303,20 @@ void FUN_000389e4(int k, int t)
     DAT_0005ef2c = k;
     DAT_0005ef24 = DAT_0005eefc[k];
     if (DAT_0005ef24 == -1 || k == -1) return;
-    FUN_00046907(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
-    FUN_000468c1(DAT_0005ee84, DAT_0005ef24);
-    FUN_000468fd(DAT_0005ee84, DAT_0005ef24, 0, 0);
+    ail_set_sequence_tempo(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
+    ail_start_sequence(DAT_0005ee84, DAT_0005ef24);
+    ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, 0, 0);
     B000770f0_a0 = DAT_0005f050;
     if (*(short *)(DAT_0005f050 + 0x32) == 3) vol = (DAT_0005ef30 * 0x5a + 0x32) / 100;
     else vol = DAT_0005ef30;
-    FUN_000468fd(DAT_0005ee84, DAT_0005ef24, vol, t);
+    ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, vol, t);
 }
 
 /* ---- from build/var/mod/parts/p38ae0.c */
 /* FUN_00038ae0 @ 00038ae0: switch to song k: unloaded songs fade in through FUN_000389e4; loaded ones start at the music volume, or from silence fading in over t */
 #include "snd.h"
-extern void FUN_000468d5(int, int);
-#pragma aux FUN_000468d5 modify [eax ebx ecx edx];
+extern void ail_resume_sequence(int, int);
+#pragma aux ail_resume_sequence modify [eax ebx ecx edx];
 extern int DAT_0005ef30;
 void FUN_00038ae0(int k, int t)
 {
@@ -333,17 +333,17 @@ void FUN_00038ae0(int k, int t)
     B000770f0_a0 = DAT_0005f050;
     if (*(short *)(DAT_0005f050 + 0x32) == 3) vol = (DAT_0005ef30 * 0x5a + 0x32) / 100;
     else vol = DAT_0005ef30;
-    FUN_000468fd(DAT_0005ee84, DAT_0005ef24, vol, 0);
-    FUN_000468d5(DAT_0005ee84, DAT_0005ef24);
+    ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, vol, 0);
+    ail_resume_sequence(DAT_0005ee84, DAT_0005ef24);
     if (t) {
-        FUN_000468fd(DAT_0005ee84, DAT_0005ef24, 0, 0);
+        ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, 0, 0);
         B000770f0_a0 = DAT_0005f050;
         if (*(short *)(DAT_0005f050 + 0x32) == 3) vol = (DAT_0005ef30 * 0x5a + 0x32) / 100;
         else vol = DAT_0005ef30;
-        FUN_000468fd(DAT_0005ee84, DAT_0005ef24, vol, t);
+        ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, vol, t);
         return;
     }
-    FUN_00046907(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
+    ail_set_sequence_tempo(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
 }
 
 /* ---- from build/var/mod/parts/p38c54.c */
@@ -368,27 +368,27 @@ void FUN_00038c54(int a, int b)
 /* ---- from build/var/mod/parts/p38ce8.c */
 extern void FUN_0003878c(int k); /* module prototype */
 /* FUN_00038ce8 @ 00038ce8: stop the current song: halt it, switch to the silent sequence 0 and wait until it has started */
-extern int FUN_000468df(int, int); extern void FUN_000468cb(int, int), FUN_000468c1(int, int), FUN_000468fd(int, int, int, int), FUN_00046907(int, int, int, int);
-#pragma aux FUN_000468df modify [eax ebx ecx edx];
-#pragma aux FUN_000468cb modify [eax ebx ecx edx];
-#pragma aux FUN_000468c1 modify [eax ebx ecx edx];
-#pragma aux FUN_000468fd modify [eax ebx ecx edx];
-#pragma aux FUN_00046907 modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int);
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+#pragma aux ail_stop_sequence modify [eax ebx ecx edx];
+#pragma aux ail_start_sequence modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_0005ee78, DAT_0005ef2c, DAT_0005ef24, DAT_0005ee84, DAT_0005ef34, DAT_0005ef30, DAT_0005eefc[];
 void FUN_00038ce8(void)
 {
     int st;
     if (!DAT_0005ee78 || DAT_0005ef2c == -1) return;
-    st = FUN_000468df(DAT_0005ee84, DAT_0005ef24);
-    if (st != 0 && st != 2) FUN_000468cb(DAT_0005ee84, DAT_0005ef24);
+    st = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
+    if (st != 0 && st != 2) ail_stop_sequence(DAT_0005ee84, DAT_0005ef24);
     FUN_0003878c(0);
     DAT_0005ef2c = 0;
     DAT_0005ef24 = DAT_0005eefc[0];
     if (DAT_0005ef24 != -1) {
-        FUN_000468fd(DAT_0005ee84, DAT_0005ef24, 0, 0);
-        FUN_00046907(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
-        FUN_000468c1(DAT_0005ee84, DAT_0005ef24);
-        while (FUN_000468df(DAT_0005ee84, DAT_0005ef24) != 2) ;
+        ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, 0, 0);
+        ail_set_sequence_tempo(DAT_0005ee84, DAT_0005ef24, DAT_0005ef34, 0);
+        ail_start_sequence(DAT_0005ee84, DAT_0005ef24);
+        while (ail_sequence_status(DAT_0005ee84, DAT_0005ef24) != 2) ;
     }
     DAT_0005ef2c = -1;
     DAT_0005ef24 = -1;
@@ -398,19 +398,19 @@ void FUN_00038ce8(void)
 /* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
+extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
 void FUN_00037f24(int);
 
 void FUN_00038dcc(int a)
 {
     if (DAT_0005ee78 && DAT_0005ef2c != -1) {
-        int st = FUN_000468df(DAT_0005ee84, DAT_0005ef24);
+        int st = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
         if (st == 0 || st == 2) { DAT_0005ef24 = -1; DAT_0005ef2c = -1; }
-        else FUN_000468fd(DAT_0005ee84, DAT_0005ef24, 0, a);
+        else ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, 0, a);
     }
 }
 
@@ -448,19 +448,19 @@ void FUN_00038e58(int a, int b, int c)
 /* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
+extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
 void FUN_00037f24(int);
 
 void FUN_00038ef0(void)
 {
     if (DAT_0005ee78 && DAT_0005ef2c != -1) {
-        int st = FUN_000468df(DAT_0005ee84, DAT_0005ef24);
+        int st = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
         if (st == 0 || st == 2) { DAT_0005ef2c = -1; DAT_0005ef24 = -1; return; }
-        while (FUN_000468e9(DAT_0005ee84, DAT_0005ef24)) ;
+        while (ail_sequence_volume(DAT_0005ee84, DAT_0005ef24)) ;
         FUN_00038ce8();
     }
 }
@@ -474,11 +474,11 @@ void FUN_00038f58(int v)
     int vol;
     if (DAT_0005ef30 == v) return;
     DAT_0005ef30 = v;
-    if (DAT_0005ee78 && DAT_0005ef2c != -1 && FUN_000468e9(DAT_0005ee84, DAT_0005ef24) == 0x64) {
+    if (DAT_0005ee78 && DAT_0005ef2c != -1 && ail_sequence_volume(DAT_0005ee84, DAT_0005ef24) == 0x64) {
         B000770f0_a0 = DAT_0005f050;
         if (*(short *)(DAT_0005f050 + 0x32) == 3) vol = (DAT_0005ef30 * 0x5a + 0x32) / 100;
         else vol = DAT_0005ef30;
-        FUN_000468fd(DAT_0005ee84, DAT_0005ef24, vol, 0);
+        ail_set_sequence_volume(DAT_0005ee84, DAT_0005ef24, vol, 0);
     }
 }
 
@@ -486,10 +486,10 @@ void FUN_00038f58(int v)
 /* Sound interface wrappers: FUN_00037ecc, FUN_00037ff0, FUN_000380e8, FUN_00038098, FUN_00039008, FUN_00037f24 (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, FUN_00037ff0 expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void FUN_000467f9(int, void __far *, int), FUN_000467ef(int, void __far *, int, int), FUN_0004680d(int);
-#pragma aux FUN_000467f9 modify [eax ebx ecx edx];
-#pragma aux FUN_000467ef modify [eax ebx ecx edx];
-#pragma aux FUN_0004680d modify [eax ebx ecx edx];
+extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+#pragma aux ail_format_voc_file modify [eax ebx ecx edx];
+#pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
+#pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
 extern void *DAT_0005ee60; extern int DAT_0005ee64, DAT_0005ee44;
 void FUN_00037f24(int);
 
@@ -497,7 +497,7 @@ void FUN_00039008(int v)
 {
     if (v != DAT_0005ef34) {
         DAT_0005ef34 = v;
-        if (DAT_0005ee78 && DAT_0005ef2c != -1) FUN_00046907(DAT_0005ee84, DAT_0005ef24, v, 0);
+        if (DAT_0005ee78 && DAT_0005ef2c != -1) ail_set_sequence_tempo(DAT_0005ee84, DAT_0005ef24, v, 0);
     }
 }
 
@@ -518,7 +518,7 @@ int FUN_00039058(void)
 {
     int r = 0;
     if (DAT_0005ee78 && DAT_0005ef2c != -1) {
-        r = FUN_000468df(DAT_0005ee84, DAT_0005ef24);
+        r = ail_sequence_status(DAT_0005ee84, DAT_0005ef24);
         if (r == 0 || r == 2) r = 1;
     }
     return r;

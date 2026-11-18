@@ -243,8 +243,8 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
 /* ---- from build/var/mod/parts/p3ceb8.c */
 /* FUN_0003ceb8 @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
 extern int DAT_0005bf30, B0007b630_hz, B0007b634_e6, DAT_0005c050, B000758ec_bl, DAT_0005c658;
-extern void FUN_0003e608(void), FUN_000391b0(unsigned char), FUN_0002f1c8(void), FUN_0003e510(int, int, int, int), FUN_0003efd0(int, int);
-extern void FUN_0002ea04(void), FUN_0002ea78(void), FUN_0003e614(unsigned, int), FUN_000281b4(int); extern int FUN_00040b40(void);
+extern void sys_frame_mark(void), FUN_000391b0(unsigned char), FUN_0002f1c8(void), FUN_0003e510(int, int, int, int), FUN_0003efd0(int, int);
+extern void FUN_0002ea04(void), FUN_0002ea78(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int); extern int pf_key_peek(void);
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
 #define XF (((short *)&M000755d0_ao)[0])
@@ -258,15 +258,15 @@ void FUN_0003ceb8(void)
     M000755d0_ao = B0007b634_e6;
     M000755d4_ak = B0007b630_hz;
     for (i = 0; i < 0x47; i++) {
-        FUN_0003e608();
+        sys_frame_mark();
         FUN_000391b0(DAT_0005c050);
         if (i < 0xb || i > 0x44) FUN_0002f1c8();
         FUN_0003e510(4, 0x20, B000758ec_bl + i, 9);
         FUN_0003efd0(B000758ec_bl + i, 9);
         FUN_0002ea04();
         FUN_0002ea78();
-        FUN_0003e614(6, 0);
-        if (FUN_00040b40() == 0x1b) break;
+        sys_wait_ticks(6, 0);
+        if (pf_key_peek() == 0x1b) break;
         if (i == 0xe) {
             XI = 0xd;
             YI = 0x23;
@@ -722,7 +722,7 @@ void FUN_0003dbac(int dx, int dy)
 /* FUN_0003df2c @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when DAT_0005c02f is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
 union FX { int v; struct { unsigned short f; short i; } s; };
 extern unsigned char DAT_0005c02f; extern int *DAT_0005c664, *DAT_0005c65c;
-extern int FUN_00045680(int, int);
+extern int fixed_mul_trig(int, int);
 void FUN_0003df2c(int *py, int *px, union FX dist, int ang)
 {
     int s;
@@ -736,9 +736,9 @@ void FUN_0003df2c(int *py, int *px, union FX dist, int ang)
             }
         }
         s = DAT_0005c664[ang];
-        *px = FUN_00045680(dist.v, s);
+        *px = fixed_mul_trig(dist.v, s);
         s = DAT_0005c65c[ang];
-        *py = -FUN_00045680(dist.v, s);
+        *py = -fixed_mul_trig(dist.v, s);
     } else {
         switch (ang / 45) {
         case 0: *px = 0x10000; *py = 0; break;
@@ -759,7 +759,7 @@ extern void FUN_0003dbac(int dx, int dy); /* module prototype */
 /* FUN_0003e0e4, FUN_0003e120 (debug-info module, -3s -d2 -oe -s: FUN_0003e0e4 is inlined twice into FUN_0003e120; FUN_0003e0e4 was missed by the Ghidra export, it sits where Ghidra ended FUN_0003df2c) */
 union FX { int v; struct { short f, i; } s; };
 
-extern int FUN_000469a7(int); /* abs */
+extern int math_abs(int); /* abs */
 extern int DAT_0005c6e4, DAT_0005c6ec, DAT_0005c658, DAT_0005c6f0, DAT_0005c6e8; extern unsigned char DAT_0005c02f;
 /* FUN_0003e0e4 @ 0003e0e4: move the party by dist in direction ang */
 void FUN_0003e0e4(int ang, int dist)
@@ -770,7 +770,7 @@ void FUN_0003e0e4(int ang, int dist)
 }
 
 
-extern int FUN_000469a7(int); 
+extern int math_abs(int); 
 extern int DAT_0005c6e4, DAT_0005c6ec, DAT_0005c658, DAT_0005c6f0, DAT_0005c6e8; extern unsigned char DAT_0005c02f;
 
 /* FUN_0003e120 @ 0003e120: per-frame movement: turn by the accumulated turn speed, then walk forward/back or sidestep */
@@ -793,7 +793,7 @@ void FUN_0003e120(void)
     }
     a = DAT_0005c658;
     if (DAT_0005c6f0) {
-        DAT_0005c6e8 = FUN_000469a7(DAT_0005c6f0);
+        DAT_0005c6e8 = math_abs(DAT_0005c6f0);
         if (DAT_0005c6f0 < 0) a += -0x5a;
         else a += 0x5a;
         if (a >= 0x168) a += -0x168;

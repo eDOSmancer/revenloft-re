@@ -1,20 +1,20 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 unsigned char B0007b6c4_dQ[12];
 /* BSS end */
-/* Module: FUN_00040700, LAB_00040708, FUN_00040738, FUN_00040748, FUN_000407f0, FUN_000408bc, FUN_000408f4,
-   LAB_000408f8, FUN_00040abc, FUN_00040ac8, FUN_00040ad8, FUN_00040aec, FUN_00040b1c, FUN_00040b2c,
-   FUN_00040b40, LAB_00040b54, FUN_00040bb4, FUN_00040c38, FUN_00040c94 */
+/* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, kbd_empty_stub,
+   irq_keyboard_handler, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key,
+   pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
 /* ---- from build/var/mod/parts/p40700.c */
-/* FUN_00040700 @ 00040700: getter */
+/* pf_ticks @ 00040700: getter */
 extern volatile int DAT_0005f58c;
-int FUN_00040700(void) { return DAT_0005f58c; }
+int pf_ticks(void) { return DAT_0005f58c; }
 
 /* ---- from build/var/mod/parts/p40708.c */
-/* LAB_00040708 @ 00040708: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
+/* irq_timer_handler @ 00040708: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
 extern volatile int DAT_0005f58c;
 extern void (__interrupt __far *DAT_0005f582)();
 extern void FUN_00029c80(void);
-void __interrupt __far LAB_00040708(void)
+void __interrupt __far irq_timer_handler(void)
 {
     DAT_0005f58c++;
     FUN_00029c80();
@@ -22,17 +22,17 @@ void __interrupt __far LAB_00040708(void)
 }
 
 /* ---- from build/var/mod/parts/p40738.c */
-/* FUN_00040738 @ 00040738: set DAT_0005f58c with interrupts disabled (_enable emits sti; cld) */
+/* pf_ticks_set @ 00040738: set DAT_0005f58c with interrupts disabled (_enable emits sti; cld) */
 #include <i86.h>
 extern volatile int DAT_0005f58c;
-void FUN_00040738(int v) { _disable(); DAT_0005f58c = v; _enable(); }
+void pf_ticks_set(int v) { _disable(); DAT_0005f58c = v; _enable(); }
 
 /* ---- from build/var/mod/parts/p40748.c */
-/* FUN_00040748, FUN_000407f0: remove / add a key in the pressed-key list (the key count and the current key are volatile: the keyboard interrupt updates them); FUN_000407f0 also turns cursor keys into a move direction */
+/* kbd_held_remove, kbd_held_add: remove / add a key in the pressed-key list (the key count and the current key are volatile: the keyboard interrupt updates them); kbd_held_add also turns cursor keys into a move direction */
 void *memmove(void *, const void *, unsigned);
 extern volatile unsigned char DAT_0005f588;
 extern volatile unsigned char DAT_0005f572; extern unsigned char DAT_0005f571, B0007b6c4_dQ[12], B0007b6c3_dR[];
-void FUN_00040748(int key)
+void kbd_held_remove(int key)
 {
     int k;
     for (k = 0; k < DAT_0005f588; k++) {
@@ -51,13 +51,13 @@ extern volatile unsigned char DAT_0005f588;
 extern volatile unsigned char DAT_0005f572; extern unsigned char DAT_0005f571, B0007b6c4_dQ[12], B0007b6c3_dR[];
 
 extern short B000758fc_kL, B000758fe_j6;
-/* FUN_000407f0 @ 000407f0: add a key to the pressed-key list and turn cursor keys into a move direction (fc) and sense (fe) */
-void FUN_000407f0(int key)
+/* kbd_held_add @ 000407f0: add a key to the pressed-key list and turn cursor keys into a move direction (fc) and sense (fe) */
+void kbd_held_add(int key)
 {
     int k;
     for (k = 0; k < DAT_0005f588; k++) {
         if (B0007b6c4_dQ[k] == key) {
-            FUN_00040748(key);
+            kbd_held_remove(key);
             break;
         }
     }
@@ -77,11 +77,11 @@ void FUN_000407f0(int key)
 
 /* ---- from build/var/mod/parts/p408bc.c */
 #define DAT_0005f588 (*(unsigned char *)&DAT_0005f588)
-/* FUN_000408bc @ 000408bc, FUN_000408f4 @ 000408f4 (round 15: the original's `pop ebx; nop; ret` is FUN_000408bc's exit
-   falling through the 4-byte procedure alignment into the empty function FUN_000408f4, whose `ret` it shares: 10.0a's
-   peephole drops a jump to an identical return sequence that follows; FUN_000408f4 is referenced nowhere in the program) */
+/* pf_key_is_down @ 000408bc, kbd_empty_stub @ 000408f4 (round 15: the original's `pop ebx; nop; ret` is pf_key_is_down's exit
+   falling through the 4-byte procedure alignment into the empty function kbd_empty_stub, whose `ret` it shares: 10.0a's
+   peephole drops a jump to an identical return sequence that follows; kbd_empty_stub is referenced nowhere in the program) */
 extern unsigned char B0007b6c4_dQ[];
-int FUN_000408bc(int v)
+int pf_key_is_down(int v)
 {
     int i;
     for (i = 0; i < DAT_0005f588; i++) if (B0007b6c4_dQ[i] == v) return 1;
@@ -91,21 +91,21 @@ int FUN_000408bc(int v)
 extern unsigned char B0007b6c4_dQ[12];
 
 
-void FUN_000408f4(void)
+void kbd_empty_stub(void)
 {
 }
 
 #undef DAT_0005f588
 /* ---- from build/var/mod/parts/p408f8.c */
-extern void FUN_00040748(int key); /* module prototype */
-extern void FUN_000407f0(int key); /* module prototype */
-/* LAB_000408f8 @ 000408f8: keyboard interrupt (IRQ1) handler: read the scan code, acknowledge it on port 0x61, track shift/ctrl/alt state, keypad keys, the last key, and the Alt+Q / F9 / P / Space hot keys */
+extern void kbd_held_remove(int key); /* module prototype */
+extern void kbd_held_add(int key); /* module prototype */
+/* irq_keyboard_handler @ 000408f8: keyboard interrupt (IRQ1) handler: read the scan code, acknowledge it on port 0x61, track shift/ctrl/alt state, keypad keys, the last key, and the Alt+Q / F9 / P / Space hot keys */
 #include <conio.h>
 #include <i86.h>
 extern volatile unsigned char DAT_0005f570; extern volatile unsigned char DAT_0005f572; extern unsigned char DAT_0005f571, DAT_0005f573, DAT_0005f0b1; extern volatile unsigned char DAT_0005f574;
 extern volatile short B0006457c_bO;
 
-void __interrupt __far LAB_000408f8(void)
+void __interrupt __far irq_keyboard_handler(void)
 {
     int k;
     k = inp(0x60);
@@ -123,7 +123,7 @@ void __interrupt __far LAB_000408f8(void)
         else if (k == 0x36) DAT_0005f573 &= ~2;
         else if (k == 0x38) DAT_0005f573 &= ~4;
         else if (k == 0x1d) DAT_0005f573 &= ~8;
-        else if (k >= 0x47 && k <= 0x51) FUN_00040748(k);
+        else if (k >= 0x47 && k <= 0x51) kbd_held_remove(k);
         else DAT_0005f572 = DAT_0005f571;
     } else {
         if (k == 0x2a) DAT_0005f573 |= 1;
@@ -132,7 +132,7 @@ void __interrupt __far LAB_000408f8(void)
         else if (k == 0x1d) DAT_0005f573 |= 8;
         else {
             if (k >= 0x47 && k <= 0x51) {
-                FUN_000407f0(k);
+                kbd_held_add(k);
                 DAT_0005f571 = k;
             }
             DAT_0005f572 = k;
@@ -157,31 +157,31 @@ void __interrupt __far LAB_000408f8(void)
 }
 
 /* ---- from build/var/mod/parts/p40abc.c */
-/* FUN_00040abc @ 00040abc: test bits of the shift-state byte */
+/* pf_shift_state @ 00040abc: test bits of the shift-state byte */
 extern unsigned char DAT_0005f573;
-int FUN_00040abc(int m) { return DAT_0005f573 & m; }
+int pf_shift_state(int m) { return DAT_0005f573 & m; }
 
 /* ---- from build/var/mod/parts/p40ac8.c */
-/* FUN_00040ac8 @ 00040ac8: read and clear the pending mouse click */
+/* kbd_take_space @ 00040ac8: read and clear the pending mouse click */
 extern volatile unsigned char DAT_0005f574;
-int FUN_00040ac8(void) { int r = DAT_0005f574; DAT_0005f574 = 0; return r; }
+int kbd_take_space(void) { int r = DAT_0005f574; DAT_0005f574 = 0; return r; }
 
 /* ---- from build/var/mod/parts/p40ad8.c */
 #define DAT_0005f572 (*(unsigned char *)&DAT_0005f572)
-/* FUN_00040ad8 @ 00040ad8: poll input and report whether a key is waiting */
-extern void FUN_0003f868(void); 
-int FUN_00040ad8(void) { FUN_0003f868(); return DAT_0005f572 != 0; }
+/* pf_key_pending @ 00040ad8: poll input and report whether a key is waiting */
+extern void sys_poll_quit(void); 
+int pf_key_pending(void) { sys_poll_quit(); return DAT_0005f572 != 0; }
 
 #undef DAT_0005f572
 /* ---- from build/var/mod/parts/p40aec.c */
 #define DAT_0005f572 (*(unsigned char *)&DAT_0005f572)
-/* FUN_00040aec @ 00040aec: wait for a key and return its code from the table that follows the key byte (one base symbol, so the load stays before the clear) */
-extern void FUN_0003f868(void);
+/* pf_key_get @ 00040aec: wait for a key and return its code from the table that follows the key byte (one base symbol, so the load stays before the clear) */
+extern void sys_poll_quit(void);
  
-int FUN_00040aec(void)
+int pf_key_get(void)
 {
     int v;
-    while (DAT_0005f572 == 0) FUN_0003f868();
+    while (DAT_0005f572 == 0) sys_poll_quit();
     v = ((int *)((char *)&DAT_0005f572 + 0x1e))[DAT_0005f572];
     DAT_0005f572 = 0;
     return v;
@@ -190,71 +190,71 @@ int FUN_00040aec(void)
 #undef DAT_0005f572
 /* ---- from build/var/mod/parts/p40b1c.c */
 #define DAT_0005f588 (*(unsigned char *)&DAT_0005f588)
-/* FUN_00040b1c @ 00040b1c: clear the keyboard buffer */
+/* kbd_clear_held @ 00040b1c: clear the keyboard buffer */
 extern unsigned char DAT_0005f571;
-void FUN_00040b1c(void) { DAT_0005f588 = 0; DAT_0005f571 = 0; }
+void kbd_clear_held(void) { DAT_0005f588 = 0; DAT_0005f571 = 0; }
 
 #undef DAT_0005f588
 /* ---- from build/var/mod/parts/p40b2c.c */
 #define DAT_0005f572 (*(unsigned char *)&DAT_0005f572)
-/* FUN_00040b2c @ 00040b2c: copy the last key into the key byte and clear the click */
+/* kbd_restore_last_key @ 00040b2c: copy the last key into the key byte and clear the click */
 extern unsigned char DAT_0005f571; extern volatile unsigned char DAT_0005f574;
-void FUN_00040b2c(void) { DAT_0005f572 = DAT_0005f571; DAT_0005f574 = 0; }
+void kbd_restore_last_key(void) { DAT_0005f572 = DAT_0005f571; DAT_0005f574 = 0; }
 
 #undef DAT_0005f572
 /* ---- from build/var/mod/parts/p40b40.c */
 #define DAT_0005f572 (*(unsigned char *)&DAT_0005f572)
-/* FUN_00040b40 @ 00040b40 */
-extern void FUN_0003f868(void);
+/* pf_key_peek @ 00040b40 */
+extern void sys_poll_quit(void);
 
 extern int DAT_0005f590[];
-int FUN_00040b40(void) { FUN_0003f868(); return DAT_0005f590[DAT_0005f572]; }
+int pf_key_peek(void) { sys_poll_quit(); return DAT_0005f590[DAT_0005f572]; }
 
 #undef DAT_0005f572
 /* ---- from build/var/mod/parts/p40b54.c */
-/* LAB_00040b54 @ 00040b54: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
+/* irq_divide_handler @ 00040b54: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
 #include <dos.h>
 extern void (__interrupt __far *DAT_0005f576)(), (__interrupt __far *DAT_0005f582)(), (__interrupt __far *DAT_0005f57c)();
-extern void FUN_000390f4(int), FUN_00043b44(void);
-void __interrupt __far LAB_00040b54(void)
+extern void FUN_000390f4(int), mouse_reset(void);
+void __interrupt __far irq_divide_handler(void)
 {
     FUN_000390f4(0xff);
-    FUN_00043b44();
+    mouse_reset();
     _dos_setvect(9, DAT_0005f576);
     _dos_setvect(8, DAT_0005f582);
     (*DAT_0005f57c)();
 }
 
 /* ---- from build/var/mod/parts/p40bb4.c */
-extern void __interrupt __far LAB_00040708(void); /* module prototype */
-extern void __interrupt __far LAB_000408f8(void); /* module prototype */
-extern void __interrupt __far LAB_00040b54(void); /* module prototype */
-/* FUN_00040bb4 @ 00040bb4: install the keyboard, timer and divide interrupt handlers (old vectors saved) */
+extern void __interrupt __far irq_timer_handler(void); /* module prototype */
+extern void __interrupt __far irq_keyboard_handler(void); /* module prototype */
+extern void __interrupt __far irq_divide_handler(void); /* module prototype */
+/* irq_install @ 00040bb4: install the keyboard, timer and divide interrupt handlers (old vectors saved) */
 #include <dos.h>
 extern unsigned char DAT_0005f575;
 extern void (__interrupt __far *DAT_0005f576)(), (__interrupt __far *DAT_0005f582)(), (__interrupt __far *DAT_0005f57c)();
 /* extern void __interrupt __far; (declared above) */
 /* extern void __interrupt __far; (declared above) */
 /* extern void __interrupt __far; (declared above) */
-void FUN_00040bb4(void)
+void irq_install(void)
 {
     if (!DAT_0005f575) {
         DAT_0005f576 = _dos_getvect(9);
-        _dos_setvect(9, LAB_000408f8);
+        _dos_setvect(9, irq_keyboard_handler);
         DAT_0005f582 = _dos_getvect(8);
-        _dos_setvect(8, LAB_00040708);
+        _dos_setvect(8, irq_timer_handler);
         DAT_0005f57c = _dos_getvect(0);
-        _dos_setvect(0, LAB_00040b54);
+        _dos_setvect(0, irq_divide_handler);
         DAT_0005f575 = 1;
     }
 }
 
 /* ---- from build/var/mod/parts/p40c38.c */
-/* FUN_00040c38 @ 00040c38: restore the keyboard, timer and divide interrupt vectors */
+/* irq_restore @ 00040c38: restore the keyboard, timer and divide interrupt vectors */
 #include <dos.h>
 extern unsigned char DAT_0005f575;
 extern void (__interrupt __far *DAT_0005f576)(), (__interrupt __far *DAT_0005f582)(), (__interrupt __far *DAT_0005f57c)();
-void FUN_00040c38(void)
+void irq_restore(void)
 {
     if (DAT_0005f575) {
         _dos_setvect(9, DAT_0005f576);
@@ -269,8 +269,8 @@ void FUN_00040c38(void)
 #include <direct.h>
 #include <ctype.h>
 extern unsigned char DAT_0005f575; extern char B0007b6fb_iP[];
-/* FUN_00040c94 @ 00040c94 */
-int FUN_00040c94(void) { return DAT_0005f575; }
+/* irq_installed @ 00040c94 */
+int irq_installed(void) { return DAT_0005f575; }
 
 /* ---- module data _DATA 0005f570-0005f6f4 (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
 volatile unsigned char DAT_0005f570 = 0;

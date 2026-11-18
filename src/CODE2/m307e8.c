@@ -797,7 +797,7 @@ extern void FUN_00032d70(void); /* module prototype */
 /* FUN_00031db4 @ 00031db4: show picture id centred on screen (picture 4 gets its caption), wait for a click or key */
  extern void FUN_000391b0(unsigned char), FUN_0003e4f4(int, int, unsigned char *), FUN_0002c368(unsigned char *, int);
 extern int FUN_00023fd4(int, int, int, int, int, unsigned char *, int); extern void FUN_0002ea04(void), FUN_0002a510(int), FUN_0002a5b0(int, int, int);
-extern int FUN_0002a1f4(void), FUN_00040b40(void); 
+extern int mouse_poll_buttons(void), pf_key_peek(void); 
 extern unsigned char DAT_0005d680, DAT_0005759c[], DAT_00058602, DAT_0005cf4a; extern int DAT_0005c050; extern short DAT_00058600, DAT_0005a6ba;
 void FUN_00031db4(int id)
 {
@@ -820,9 +820,9 @@ void FUN_00031db4(int id)
     if (w == 0x100 && h == 0x100) FUN_0002ea04();
     FUN_0002a510(DAT_0005c050);
     DAT_0005c050 ^= 1;
-    while (FUN_0002a1f4()) ;
-    while (!FUN_0002a1f4() && !FUN_00040b40()) ;
-    while (FUN_0002a1f4() || FUN_00040b40()) ;
+    while (mouse_poll_buttons()) ;
+    while (!mouse_poll_buttons() && !pf_key_peek()) ;
+    while (mouse_poll_buttons() || pf_key_peek()) ;
     FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
     FUN_00032d70();
     DAT_0005c050 ^= 1;
@@ -846,7 +846,7 @@ void FUN_00031f1c(int k)
 #define FUN_00038110 ((void (*)(char *, int, int, int))FUN_00038110)
 /* FUN_00031f70: end-game walk: turn the party to face the exit and step to row 0x17 / column 7, turn again, play the closing animation and scroll the final text */
 extern void FUN_00029ccc(int), FUN_0002f1c8(void), FUN_0002ea78(void), FUN_0002cd48(int, int, int, int, int, int, int, int, int), FUN_00041f94(void);
-extern void FUN_000380e8(void), FUN_0003e608(void), FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0002ea04(void), FUN_00038168(void), FUN_0003e614(unsigned, int), FUN_000281b4(int), FUN_0001f540(int), FUN_00029cf4(void);
+extern void FUN_000380e8(void), sys_frame_mark(void), FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0002ea04(void), FUN_00038168(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int), FUN_0001f540(int), FUN_00029cf4(void);
 extern int DAT_0005c658;
 extern int DAT_0005bf30;
 
@@ -981,13 +981,13 @@ void FUN_00031f70(void)
     }
     for (i = 0; i < 0x16; i++) {
         if (!FUN_000380e8) FUN_00038110(B000758d0_jK + 5, 0xff, 0, 1);
-        FUN_0003e608();
+        sys_frame_mark();
         FUN_000391b0(((unsigned char)DAT_0005c050));
         FUN_0003e510(4, 0x20, (int)(B000758dc_cl + 0x67 + i), 0);
         FUN_0002ea04();
         FUN_0002ea78();
         FUN_00038168();
-        FUN_0003e614(9, 0);
+        sys_wait_ticks(9, 0);
         if (i == 0x14) {
             B000755d2_ai = 9;
             B000755d6_ae = 0x3a;
@@ -1025,7 +1025,7 @@ extern unsigned char DAT_00058602, DAT_0005cf68;
 extern int FUN_0003ac80(int), FUN_0001f4b0(short), FUN_0002c1dc(int), FUN_0003ad18(int), FUN_0003ade0(int), FUN_0003acdc(int);
 extern int FUN_00034478(int, int), FUN_000343e0(int, int);
 extern void FUN_0002c21c(char *), FUN_00036018(int, int, int), FUN_0001c704(void);
-extern char *FUN_0003e6f0(int);
+extern char *str_int_to_dec(int);
 #define BW(b, o) (*(unsigned short *)((b) + (o)))
 int FUN_000323f4(int x, int y, int fl)
 {
@@ -1048,7 +1048,7 @@ int FUN_000323f4(int x, int y, int fl)
             strcat(DAT_0005759c, ((char *)B000755d8_aw) + item * 0x41);
             if (DAT_00058602 && ((char *)B000755d8_aw)[item * 0x41 + 0x37]) {
                 strcat(DAT_0005759c, " +");
-                strcat(DAT_0005759c, FUN_0003e6f0((unsigned char)((char *)B000755d8_aw)[item * 0x41 + 0x37]));
+                strcat(DAT_0005759c, str_int_to_dec((unsigned char)((char *)B000755d8_aw)[item * 0x41 + 0x37]));
             }
             FUN_0002c21c(DAT_0005759c);
             if ((item == 0x87 && FUN_0001f4b0(0x88) && FUN_0001f4b0(0x74) && FUN_0001f4b0(0xe9))
@@ -1128,7 +1128,7 @@ extern void FUN_0001c704(void);
 extern void FUN_00043808(int, int, int, int *, int *, int *, int *, int *);
 extern unsigned char *FUN_0002e8c8(int, int);
 
-extern void FUN_00033d84(int, int, int, int), FUN_0002a344(short, unsigned char), FUN_0002ac0c(void), FUN_0002ac38(int, int);
+extern void FUN_00033d84(int, int, int, int), FUN_0002a344(short, unsigned char), mouse_begin_view_click(void), mouse_click_move(int, int);
 extern void FUN_000333a8(int), FUN_00033438(int, int, int);
 void FUN_000329cc(int x, int y, int fl)
 {
@@ -1169,8 +1169,8 @@ void FUN_000329cc(int x, int y, int fl)
             ok = 0;
         }
         if (ok) {
-            FUN_0002ac0c();
-            FUN_0002ac38(x, y);
+            mouse_begin_view_click();
+            mouse_click_move(x, y);
         }
         break;
     case 1: case 5: case 9: case 13: FUN_000314b8((i - 1) / 4, 0, fl); break;
@@ -1180,7 +1180,7 @@ void FUN_000329cc(int x, int y, int fl)
     case 17: if (DAT_0005d681[0]) FUN_00033438(0, x, y); break;
     case 18: if (DAT_0005d682) FUN_00033438(1, x, y); break;
     case 19: FUN_00030994(); break;
-    case 20: FUN_0002ac38(x, y); break;
+    case 20: mouse_click_move(x, y); break;
     }
 }
 
@@ -1213,13 +1213,13 @@ void FUN_00032d70(void) { DAT_0005cf4a = 0; DAT_0005a6ba = 0; DAT_0005a63a.tail 
 extern unsigned char DAT_0005d680; extern struct EQ DAT_0005a63a;
 
 /* FUN_00032d8c @ 00032d8c: process the queued sound events */
-extern void FUN_0003f868(void), FUN_00022e70(int, int, int), FUN_00012db0(int, int, int);
+extern void sys_poll_quit(void), FUN_00022e70(int, int, int), FUN_00012db0(int, int, int);
 extern short DAT_00059e21, DAT_00059e23, DAT_00059e25, DAT_00059e27;
 void FUN_00032d8c(void)
 {
     int z, x, y, k, again; /* STANDIN: declaration order (x before y: the x / y load tie at the ring read, ESI for x as in the original) */
     do {
-        FUN_0003f868();
+        sys_poll_quit();
         again = 0;
         if (DAT_0005a63a.tail != DAT_0005a63a.head) {
             k = DAT_0005a63a.tail;

@@ -167,7 +167,7 @@ void FUN_00013ea4(int who, int n)
 /* ---- from src/CODE2/f13f78.c */
 /* FUN_00013f78 @ 00013f78: show a two-line message box and wait for a click or key */
 extern void FUN_000391b0(unsigned char), FUN_0002c40c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int), FUN_0002a510(int), FUN_0002a5b0(int, short, unsigned char);
-extern int FUN_0002a1f4(void), FUN_00040b40(void); extern int DAT_0005c050; extern short DAT_00058600; extern unsigned char DAT_00058602;
+extern int mouse_poll_buttons(void), pf_key_peek(void); extern int DAT_0005c050; extern short DAT_00058600; extern unsigned char DAT_00058602;
 void FUN_00013f78(char *a, char *b)
 {
     FUN_000391b0(DAT_0005c050);
@@ -176,9 +176,9 @@ void FUN_00013f78(char *a, char *b)
     FUN_00040508(0xce, 0x50, 0xa0, b, 1);
     FUN_0002a510(DAT_0005c050);
     DAT_0005c050 ^= 1;
-    while (FUN_0002a1f4());
-    while (!FUN_0002a1f4() && !FUN_00040b40());
-    while (FUN_0002a1f4() || FUN_00040b40());
+    while (mouse_poll_buttons());
+    while (!mouse_poll_buttons() && !pf_key_peek());
+    while (mouse_poll_buttons() || pf_key_peek());
     FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
 }
@@ -414,7 +414,7 @@ int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define DAT_0005cf5a ((unsigned char *)&DAT_0005cf5a)
 int rand(void);
-extern int FUN_00014100(void), FUN_00033eac(int, int), FUN_00017d44(char *msg), FUN_00014228(void), FUN_00040b40(void), FUN_00040aec(void);
+extern int FUN_00014100(void), FUN_00033eac(int, int), FUN_00017d44(char *msg), FUN_00014228(void), pf_key_peek(void), pf_key_get(void);
 extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_00041f94(void), FUN_0001893c(void), FUN_0001cd44(int, int);
 extern void FUN_0002e74c(int t), FUN_000331c0(int, int), FUN_0002c368(char *, int);
 extern char DAT_0005759c[], *DAT_000560ac, *DAT_000560d0, *DAT_000560d4, *DAT_000560d8, *DAT_00056098, *DAT_0005609c, *DAT_000560a0;
@@ -651,8 +651,8 @@ void FUN_0001461c(void)
                 }
             }
         }
-    } while (FUN_00040b40() != 0x1b);
-    if (FUN_00040b40()) FUN_00040aec();
+    } while (pf_key_peek() != 0x1b);
+    if (pf_key_peek()) pf_key_get();
     if (any) {
         if (DAT_0005d681) {
             DAT_0005d681 = 2;
@@ -708,7 +708,7 @@ extern void FUN_0004059c(unsigned char *), FUN_00042220(unsigned char *, int, in
 extern void FUN_000425b0(unsigned char *, int, char *, char *, int), FUN_00042468(unsigned char *, int, int, int, int, unsigned char *);
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0003975c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int);
 extern void FUN_0004060c(int, int, char *, int), FUN_00040630(int, int, char *, int, int), FUN_0002c368(char *, int), FUN_0003aa9c(int, unsigned char *, unsigned char *);
-extern void FUN_0002a5b0(int, short, unsigned char); extern char *FUN_0003e6f0(int);
+extern void FUN_0002a5b0(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux FUN_0003aa9c modify [eax ebx ecx edx esi edi];
 extern struct LSP *B00062b58_ap[6];
 extern struct LBOX DAT_000563f0[];
@@ -756,7 +756,7 @@ void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char 
             h0 = lev; h0 = ty; /* STANDIN: two depth-2 stores of the helper (+400 each for h0, lev, ty in the first rough sort only) */
             if (sk[m + n].lo == 0xf) continue;
             FUN_0004060c(x + j * 0xc, ty + 2, "[-] [+]", 1);
-            FUN_0004060c(x + j * 0xc, ty + 0x19, FUN_0003e6f0(sk[m + n].lo), 1);
+            FUN_0004060c(x + j * 0xc, ty + 0x19, str_int_to_dec(sk[m + n].lo), 1);
             FUN_0002c368(DAT_0005759c, nm + lev * 10 + n);
             FUN_00040630(x + j * 0xc, ty + 0x20, DAT_0005759c, 1, 0x44);
             B00062b58_ap[lev][j].id = n;
@@ -868,7 +868,7 @@ void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned cha
         else FUN_0003e438(x, 0, x - 0xc8, 0xc, FUN_0003f29c(font + 1, 0));
         FUN_000396c0(0, 0, 0x18f, 0x13f);
         FUN_0004060c(x, y + 2, "[-] [+]", 1);
-        FUN_0004060c(x, y + 0x19, FUN_0003e6f0(B00062b58_ap[lev][row].cnt), 1);
+        FUN_0004060c(x, y + 0x19, str_int_to_dec(B00062b58_ap[lev][row].cnt), 1);
         FUN_0002c368(DAT_0005759c, names + m + B00062b58_ap[lev][row].id);
         FUN_00040630(x, y + 0x20, DAT_0005759c, 1, 0x44);
         base[m + B00062b58_ap[lev][row].id].lo = B00062b58_ap[lev][row].cnt;
@@ -938,16 +938,16 @@ extern void FUN_00015a14(int f); /* module prototype */
 #define FUN_0001518c ((void (*)(int, int, int, int, int, int, int))FUN_0001518c)
 #define FUN_00015698 ((void (*)(int, int, int, int, int, int, int))FUN_00015698)
 /* FUN_00015aa4 @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
-extern void *FUN_0004104c(int); extern void FUN_000410b0(void *);
-extern int FUN_0002a1f4(void);
+extern void *mem_alloc(int); extern void mem_free(void *);
+extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
 int FUN_00015aa4(int m, int cur, int a, int b, int c, int d, int e)
 {
     int k, sel, y, r, x;
-    for (k = 0; k < 6; k++) B00062b58_ap[k] = FUN_0004104c(0x14);
+    for (k = 0; k < 6; k++) B00062b58_ap[k] = mem_alloc(0x14);
     FUN_0001518c(m, cur, a, b, c, d, e);
     for (;;) {
-        if (!FUN_0002a1f4()) {
+        if (!mouse_poll_buttons()) {
             if (DAT_00059e33 == 0x13f || DAT_00059e31 == 0x18f) FUN_00015984(a, b);
             else FUN_00015a14(b);
             continue;
@@ -964,10 +964,10 @@ int FUN_00015aa4(int m, int cur, int a, int b, int c, int d, int e)
         }
         x = DAT_00059e31;
         FUN_00015698(m, x, DAT_00059e33, a, c, d, e);
-        while (FUN_0002a1f4()) ;
+        while (mouse_poll_buttons()) ;
     }
     FUN_00015578();
-    for (k = 0; k < 6; k++) FUN_000410b0(B00062b58_ap[k]);
+    for (k = 0; k < 6; k++) mem_free(B00062b58_ap[k]);
     return sel;
 }
 
@@ -1006,8 +1006,8 @@ extern void FUN_00015a14(int f); /* module prototype */
 #include "chars.h"
 #define B00062b58_ap ((void **)B00062b58_ap)
 /* FUN_00015aa4 @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
-extern void *FUN_0004104c(int); extern void FUN_000410b0(void *);
-extern int FUN_0002a1f4(void);
+extern void *mem_alloc(int); extern void mem_free(void *);
+extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
 
 /* FUN_00015bdc @ 00015bdc: build the spell-slot table for a character */
@@ -1035,8 +1035,8 @@ int FUN_00015c84(void)
     return ok;
 }
 
-extern void *FUN_0004104c(int); extern void FUN_000410b0(void *);
-extern int FUN_0002a1f4(void);
+extern void *mem_alloc(int); extern void mem_free(void *);
+extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
 
 extern int FUN_0001f2d4(int, int); extern unsigned char DAT_00056210[], DAT_0005620a;
@@ -1063,31 +1063,31 @@ int FUN_00015d34(void)
 #undef CW
 /* ---- from src/CODE2/f15dd0.c */
 /* FUN_00015dd0 @ 00015dd0: save GAME.OPT */
-extern void FUN_00041380(char *); extern int FUN_000412c8(char *); extern void FUN_000412dc(int); extern int FUN_000412b4(char *);
-extern void FUN_0003f5f4(char *, int); extern void FUN_00041304(void *, unsigned, int);
+extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
+extern void FUN_0003f5f4(char *, int); extern void pf_file_write(void *, unsigned, int);
 extern char *PTR_s_GAME_OPT_00056138, *PTR_s_cannot_save_game_options_000560dc; extern unsigned char DAT_0005c025;
 void FUN_00015dd0(void)
 {
     int h;
-    FUN_00041380(PTR_s_GAME_OPT_00056138);
-    FUN_000412dc(FUN_000412c8(PTR_s_GAME_OPT_00056138));
-    h = FUN_000412b4(PTR_s_GAME_OPT_00056138);
+    pf_file_delete(PTR_s_GAME_OPT_00056138);
+    pf_file_close(pf_file_create(PTR_s_GAME_OPT_00056138));
+    h = pf_file_open_rw(PTR_s_GAME_OPT_00056138);
     if (h == -1) { FUN_0003f5f4(PTR_s_cannot_save_game_options_000560dc, 0x36); return; }
-    FUN_00041304(&DAT_0005c025, 0xe, h);
-    FUN_000412dc(h);
+    pf_file_write(&DAT_0005c025, 0xe, h);
+    pf_file_close(h);
 }
 
 /* ---- from src/CODE2/f15e38.c */
 #define FUN_000425b0 ((void (*)(void *, int, int, char *, int))FUN_000425b0)
 /* FUN_00015e38 @ 00015e38: load GAME.OPT */
-extern int FUN_000412a0(char *), FUN_000412ec(void *, unsigned, int); extern void FUN_000412dc(int), FUN_00039234(void *), FUN_00038098(unsigned char), FUN_000390a8(int);
+extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), FUN_00039234(void *), FUN_00038098(unsigned char), FUN_000390a8(int);
 extern char *PTR_s_GAME_OPT_00056138; extern unsigned char DAT_0005c025, DAT_0005c02b, DAT_0005c02c, DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; extern char *DAT_0005f050;
 void FUN_00015e38(void)
 {
-    int h = FUN_000412a0(PTR_s_GAME_OPT_00056138);
+    int h = pf_file_open_read(PTR_s_GAME_OPT_00056138);
     if (h != -1) {
-        FUN_000412ec(&DAT_0005c025, 0xe, h);
-        FUN_000412dc(h);
+        pf_file_read(&DAT_0005c025, 0xe, h);
+        pf_file_close(h);
         DAT_0005f050[0x6c] = DAT_0005c02e;
         FUN_000425b0(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
         FUN_00039234(DAT_0005c054);
@@ -1176,13 +1176,13 @@ extern void FUN_000391b0(unsigned char), FUN_0003e374(int, int, int, int, unsign
 extern void *FUN_00040070(int, int, int, int, int);
 extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10];
 
-extern int FUN_0002a1f4(void); extern void FUN_0003a380(int, int, int, void *), FUN_0002a8c8(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), FUN_0002a8c8(int, int, int, int, int);
 extern short DAT_00059e33; extern unsigned char DAT_0005c025;
 /* FUN_000162ac: drag the level slider while the button is held */
 void FUN_000162ac(void)
 {
     int v;
-    while (FUN_0002a1f4()) {
+    while (mouse_poll_buttons()) {
         v = (DAT_00059e33 - 0x90) / 10;
         if (v < 0) v = 0;
         if (v > 9) v = 9;
@@ -1190,7 +1190,7 @@ void FUN_000162ac(void)
         DAT_0005c025 = v;
         v *= 10;
         FUN_000391b0(DAT_0005c050);
-        FUN_0003a380(0, 0xf, 0x78, B00062b30_k9[0]);
+        pf_video_blit(0, 0xf, 0x78, B00062b30_k9[0]);
         FUN_0003975c(1, 0xf, v + 0x78, B000758dc_cl + 0x40, 0);
         FUN_0002a8c8(DAT_0005c050, 0xf, 0x78, 0x19, 0xc8);
     }
@@ -1206,14 +1206,14 @@ extern unsigned char DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; exte
 void FUN_00016354(void)
 {
     int v;
-    while (FUN_0002a1f4()) {
+    while (mouse_poll_buttons()) {
         v = (DAT_00059e33 - 0x90) / 10;
         if (v < 0) v = 0;
         if (v > 14) v = 14;
         if (v == DAT_0005c02e) continue;
         DAT_0005c02e = v;
         FUN_000391b0(DAT_0005c050);
-        FUN_0003a380(0, 0xff, 0x78, B00062b30_k9[8]);
+        pf_video_blit(0, 0xff, 0x78, B00062b30_k9[8]);
         FUN_0003975c(1, 0xff, v * 10 + 0x78, B000758dc_cl + 0x40, 0);
         FUN_0002a8c8(DAT_0005c050, 0xff, 0x78, 0x19, 0xc8);
         DAT_0005f050[0x6c] = DAT_0005c02e;
@@ -1229,21 +1229,21 @@ void FUN_00016354(void)
 /* ROUND 22: matches alone under the module set (-oa -j, flags.csv) and in module 0x13a78: `(0x80 - v) * DAT_0005c02a` (the product into the register of 0x80 - v, as in the original); round 21 had lost it in module with the operands the other way. */
 /* FUN_00016444 @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
 #include "world.h"
-#define FUN_0003a380 ((void (*)(int, int, int, int))FUN_0003a380)
-extern int FUN_0002a1f4(void); extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int);
+#define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
+extern int mouse_poll_buttons(void); extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int);
 extern short DAT_00059e33; extern unsigned char DAT_0005c02a, DAT_0005c02d; extern int DAT_0005c050; extern char *B000758dc_cl;
 void FUN_00016444(void)
 {
     int v;
     { int d; d = DAT_0005c034; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list; the handle below is element 5 of the 10-entry table (no node), not a variable of its own */
-    while (FUN_0002a1f4()) {
+    while (mouse_poll_buttons()) {
         v = DAT_00059e33 - 0x90;
         if (v < 0) v = 0;
         if (v > 0x80) v = 0x80;
         if (v != DAT_0005c02a) {
             DAT_0005c02a = v;
             FUN_000391b0(DAT_0005c050);
-            FUN_0003a380(0, 0xa5, 0x78, B00062b30_k9[5]);
+            pf_video_blit(0, 0xa5, 0x78, B00062b30_k9[5]);
             FUN_0003975c(1, 0xa5, v + 0x78, (int)B000758dc_cl + 0x40, 0);
             FUN_0002a8c8(DAT_0005c050, 0xa5, 0x78, 0x19, 0xc8);
         }
@@ -1253,7 +1253,7 @@ void FUN_00016444(void)
     DAT_0005c02d = v;
 }
 
-#undef FUN_0003a380
+#undef pf_video_blit
 /* ---- from src/CODE2/f16548.c */
 extern void FUN_00015eec(void); /* module prototype */
 extern void FUN_00016008(void); /* module prototype */
@@ -1262,7 +1262,7 @@ extern void FUN_00016354(void); /* module prototype */
 extern void FUN_00016444(void); /* module prototype */
 /* FUN_00016548 @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
 #include "world.h"
-extern int FUN_0002a1f4(void);
+extern int mouse_poll_buttons(void);
 extern void FUN_00030994(void), FUN_0002a510(int), FUN_0002a9f8(void);
 extern void FUN_00038098(unsigned char), FUN_000390a8(int), FUN_00038e58(int, int, int), FUN_00040040(void *);
 extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
@@ -1273,8 +1273,8 @@ void FUN_00016548(void)
     int x, y, i;
     FUN_00016008();
     for (;;) {
-        while (FUN_0002a1f4()) ;
-        while (!FUN_0002a1f4()) ;
+        while (mouse_poll_buttons()) ;
+        while (!mouse_poll_buttons()) ;
         if (DAT_00059e35 & 2) break;
         x = DAT_00059e33;
         y = DAT_00059e31;
@@ -1313,140 +1313,140 @@ void FUN_00016548(void)
 #include <string.h>
 #define DAT_0005d8a8 ((int *)&DAT_0005d8a8)
 #define M000718e0_iO ((char *)&B000718e0_iO)
-#define FUN_00041304 ((int (*)(void *, int, int))FUN_00041304)
+#define pf_file_write ((int (*)(void *, int, int))pf_file_write)
 #pragma pack(1)
 struct G { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
 #pragma pack()
 extern char DAT_0005c020[], B00062990_ll[160], B00072200_ew[], DAT_00056461[], B000748ec_bk[], DAT_0005a808[];
 extern int DAT_0005c6c8, B000755d0_ao, B000755d4_ak, DAT_0005c658, DAT_0005fd08, DAT_0005cf4c, DAT_0005c038, DAT_0005a7e4, DAT_0005f920, DAT_0005f91c;
 extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae, DAT_00058600; extern unsigned char DAT_00058602, DAT_000567ec[], DAT_00056fa0[]; extern struct G DAT_00057330[];
-extern int FUN_000412c8(char *), FUN_000412b4(char *); extern void FUN_00041380(char *), FUN_000412dc(int); extern unsigned FUN_00040700(void);
+extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
 int FUN_000166e8(int slot)
 {
     int fh; int t;
     strcpy(B00062990_ll, DAT_0005c020);
     strcat(B00062990_ll, "\\");
     strcat(B00062990_ll, "SAVE.DAT");
-    FUN_00041380(B00062990_ll);
-    FUN_000412dc(FUN_000412c8(B00062990_ll));
-    fh = FUN_000412b4(B00062990_ll);
+    pf_file_delete(B00062990_ll);
+    pf_file_close(pf_file_create(B00062990_ll));
+    fh = pf_file_open_rw(B00062990_ll);
     if (fh == -1) return 1;
     if (slot == -1) strcpy(B00062990_ll, "TEMP");
     else strcpy(B00062990_ll, DAT_00056461 + slot * 0x32);
-    if (FUN_00041304(B00062990_ll, 0x32, fh) != 0x32) {
-        FUN_000412dc(fh);
+    if (pf_file_write(B00062990_ll, 0x32, fh) != 0x32) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(B00072200_ew, 0x20, fh) != 0x20) {
-        FUN_000412dc(fh);
+    if (pf_file_write(B00072200_ew, 0x20, fh) != 0x20) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005c6c8, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005c6c8, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&B000755d0_ao, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&B000755d0_ao, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&B000755d4_ak, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&B000755d4_ak, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005c658, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005c658, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005f03c, 2, fh) != 2) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005f03c, 2, fh) != 2) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005f03e, 2, fh) != 2) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005f03e, 2, fh) != 2) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005fd08, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005fd08, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_00056dae, 2, fh) != 2) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_00056dae, 2, fh) != 2) {
+        pf_file_close(fh);
         return 1;
     }
-    t = FUN_00040700();
-    if (FUN_00041304(&t, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    t = pf_ticks();
+    if (pf_file_write(&t, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005cf4c, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005cf4c, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_00058600, 2, fh) != 2) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_00058600, 2, fh) != 2) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_00058602, 1, fh) != 1) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_00058602, 1, fh) != 1) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(M000718e0_iO, 0x920, fh) != 0x920) {
-        FUN_000412dc(fh);
+    if (pf_file_write(M000718e0_iO, 0x920, fh) != 0x920) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005c038, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005c038, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(B000748ec_bk, DAT_0005c038 * 0x16, fh) != DAT_0005c038 * 0x16) {
-        FUN_000412dc(fh);
+    if (pf_file_write(B000748ec_bk, DAT_0005c038 * 0x16, fh) != DAT_0005c038 * 0x16) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(DAT_0005d8a8, 8, fh) != 8) {
-        FUN_000412dc(fh);
+    if (pf_file_write(DAT_0005d8a8, 8, fh) != 8) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005a7e4, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005a7e4, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
     for (t = 0; t < 0x3e; t++) {
-        if (FUN_00041304(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh) != DAT_00057330[t].n * 2) {
-            FUN_000412dc(fh);
+        if (pf_file_write(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh) != DAT_00057330[t].n * 2) {
+            pf_file_close(fh);
             return 1;
         }
-        if (FUN_00041304(&DAT_00057330[t].mask, 1, fh) != 1) {
-            FUN_000412dc(fh);
+        if (pf_file_write(&DAT_00057330[t].mask, 1, fh) != 1) {
+            pf_file_close(fh);
             return 1;
         }
     }
-    if (FUN_00041304(&DAT_0005f920, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005f920, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(&DAT_0005f91c, 4, fh) != 4) {
-        FUN_000412dc(fh);
+    if (pf_file_write(&DAT_0005f91c, 4, fh) != 4) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(DAT_000567ec, 0xf, fh) != 0xf) {
-        FUN_000412dc(fh);
+    if (pf_file_write(DAT_000567ec, 0xf, fh) != 0xf) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(DAT_0005a808, 0x16d0, fh) != 0x16d0) {
-        FUN_000412dc(fh);
+    if (pf_file_write(DAT_0005a808, 0x16d0, fh) != 0x16d0) {
+        pf_file_close(fh);
         return 1;
     }
-    if (FUN_00041304(DAT_00056fa0, 0x10, fh) != 0x10) {
-        FUN_000412dc(fh);
+    if (pf_file_write(DAT_00056fa0, 0x10, fh) != 0x10) {
+        pf_file_close(fh);
         return 1;
     }
-    FUN_000412dc(fh);
+    pf_file_close(fh);
     return 0;
 }
 
 #undef DAT_0005d8a8
 #undef M000718e0_iO
-#undef FUN_00041304
+#undef pf_file_write
 #pragma pack()
 /* ---- from src/CODE2/f16c68.c */
 /* FUN_00016c68 @ 00016c68 */
@@ -1471,8 +1471,8 @@ extern char B00062990_ll[160], DAT_0005c020[], B00072200_ew[], B000748ec_bk[], D
 extern unsigned char DAT_000567ec[], DAT_00056fa0[]; extern int DAT_0005d8a8;
 extern int B000755d0_ao, B000755d4_ak, DAT_0005fd08, DAT_0005cf4c, DAT_00056f90, DAT_00056f94, DAT_00056f98, DAT_00056f9c, DAT_0005c6c8, DAT_0005bf44, DAT_0005c038;
 extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
-extern int FUN_000412a0(char *); extern long FUN_0004131c(long, int, int);
-extern void FUN_0002c0c0(int), FUN_00040738(int), FUN_0002a344(short, unsigned char), FUN_0002e74c(int), FUN_00041edc(int), FUN_00041f38(int), FUN_000281b4(int);
+extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
+extern void FUN_0002c0c0(int), pf_ticks_set(int), FUN_0002a344(short, unsigned char), FUN_0002e74c(int), FUN_00041edc(int), FUN_00041f38(int), FUN_000281b4(int);
 void *memmove(void *, const void *, unsigned);
 int FUN_00017938(void)
 {
@@ -1483,55 +1483,55 @@ int FUN_00017938(void)
     strcpy(B00062990_ll, DAT_0005c020);
     strcat(B00062990_ll, "\\");
     strcat(B00062990_ll, "SAVE.DAT");
-    fh = FUN_000412a0(B00062990_ll);
+    fh = pf_file_open_read(B00062990_ll);
     if (fh == -1) return 1;
-    FUN_0004131c(0x32, 0, fh);
-    FUN_000412ec(B00072200_ew, 0x20, fh);
-    FUN_000412ec(&lv, 4, fh);
-    FUN_000412ec(&B000755d0_ao, 4, fh);
-    FUN_000412ec(&B000755d4_ak, 4, fh);
-    FUN_000412ec(&pos, 4, fh);
+    pf_file_seek(0x32, 0, fh);
+    pf_file_read(B00072200_ew, 0x20, fh);
+    pf_file_read(&lv, 4, fh);
+    pf_file_read(&B000755d0_ao, 4, fh);
+    pf_file_read(&B000755d4_ak, 4, fh);
+    pf_file_read(&pos, 4, fh);
     FUN_0002c0c0(pos);
     if (DAT_0005c02f) {
         *(unsigned short *)&B000755d0_ao = 0x8000;
         *(unsigned short *)&B000755d4_ak = 0x8000;
     }
-    FUN_000412ec(&DAT_0005f03c, 2, fh);
-    FUN_000412ec(&DAT_0005f03e, 2, fh);
-    FUN_000412ec(&DAT_0005fd08, 4, fh);
-    FUN_000412ec(&DAT_00056dae, 2, fh);
-    FUN_000412ec(&t, 4, fh);
-    FUN_00040738(t);
-    FUN_000412ec(&DAT_0005cf4c, 4, fh);
-    FUN_000412ec(&held, 2, fh);
-    FUN_000412ec(&h2, 1, fh);
+    pf_file_read(&DAT_0005f03c, 2, fh);
+    pf_file_read(&DAT_0005f03e, 2, fh);
+    pf_file_read(&DAT_0005fd08, 4, fh);
+    pf_file_read(&DAT_00056dae, 2, fh);
+    pf_file_read(&t, 4, fh);
+    pf_ticks_set(t);
+    pf_file_read(&DAT_0005cf4c, 4, fh);
+    pf_file_read(&held, 2, fh);
+    pf_file_read(&h2, 1, fh);
     FUN_0002a344(held, h2);
-    FUN_000412ec(M000718e0_iO, 0x920, fh);
-    FUN_000412ec(&no, 4, fh);
-    FUN_000412ec(B000748ec_bk, no * 0x16, fh);
+    pf_file_read(M000718e0_iO, 0x920, fh);
+    pf_file_read(&no, 4, fh);
+    pf_file_read(B000748ec_bk, no * 0x16, fh);
     for (i = 0; i < 4; i++) {
         if (M000718e0_iO[i].fl & 0x8000) continue;
         if (M000718e0_iO[i].cls[0] == 1) M000718e0_iO[i].sp |= 4;
         if (M000718e0_iO[i].cls[0] == 4 || M000718e0_iO[i].cls[1] == 4 || M000718e0_iO[i].cls[2] == 4) M000718e0_iO[i].sp |= 2;
         if (M000718e0_iO[i].cls[0] == 3 || M000718e0_iO[i].cls[1] == 3 || M000718e0_iO[i].cls[2] == 3) M000718e0_iO[i].sp |= 1;
     }
-    FUN_000412ec(&DAT_0005d8a8, 8, fh);
-    FUN_000412ec(&t, 4, fh);
+    pf_file_read(&DAT_0005d8a8, 8, fh);
+    pf_file_read(&t, 4, fh);
     FUN_0002e74c(t);
     for (t = 0; t < 0x3e; t++) {
-        FUN_000412ec(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh);
-        FUN_000412ec(&DAT_00057330[t].mask, 1, fh);
+        pf_file_read(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh);
+        pf_file_read(&DAT_00057330[t].mask, 1, fh);
     }
-    FUN_000412ec(&sw, 4, fh);
-    FUN_000412ec(&sv, 4, fh);
-    if ((r = FUN_000412ec(B00062990_ll, 0xf, fh)) == 0xf) memmove(DAT_000567ec, B00062990_ll, r);
-    p = FUN_0004104c(0x248);
+    pf_file_read(&sw, 4, fh);
+    pf_file_read(&sv, 4, fh);
+    if ((r = pf_file_read(B00062990_ll, 0xf, fh)) == 0xf) memmove(DAT_000567ec, B00062990_ll, r);
+    p = mem_alloc(0x248);
     for (t = 0; t < 10; t++) {
-        if ((r = FUN_000412ec(p, 0x248, fh)) == 0x248) memmove(DAT_0005a808 + r * t, p, r);
+        if ((r = pf_file_read(p, 0x248, fh)) == 0x248) memmove(DAT_0005a808 + r * t, p, r);
     }
-    if ((r = FUN_000412ec(p, 0x10, fh)) == 0x10) memmove(DAT_00056fa0, p, r);
-    FUN_000410b0(p);
-    FUN_000412dc(fh);
+    if ((r = pf_file_read(p, 0x10, fh)) == 0x10) memmove(DAT_00056fa0, p, r);
+    mem_free(p);
+    pf_file_close(fh);
     DAT_0005cf5a = 1;
     DAT_0005cf5b = 1;
     DAT_0005cf5c = 1;
@@ -1555,7 +1555,7 @@ int FUN_00017938(void)
 /* ---- from src/CODE2/wip/f17070.c */
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define FUN_00040070 ((int (*)(int, int, int, int, int))FUN_00040070)
-#define FUN_000412ec ((void (*)(char *, int, int))FUN_000412ec)
+#define pf_file_read ((void (*)(char *, int, int))pf_file_read)
 /* FUN_00017070 matches in module 0x13a78 (round 15): the button coordinates, x = k * 2, y = k * 0x25 + 0x15, y2 = k * 0x25 + 0x1d
    and the table slot B00062b30_k9[k], are written from the counter, not kept as variables: the loop optimiser makes them
    induction variables and puts their initial stores after the name pointer's (the original order k, ebp, x, y, off, y2);
@@ -1563,7 +1563,7 @@ int FUN_00017938(void)
 /* FUN_00017070 @ 00017070: list the ten save-game slots: read each slot name (or EMPTY) and draw the buttons */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int FUN_000412a0(char *); extern void FUN_000412dc(int), FUN_0003975c(int, int, int, int, int), FUN_0004060c(int, int, char *, int);
+extern int pf_file_open_read(char *); extern void pf_file_close(int), FUN_0003975c(int, int, int, int, int), FUN_0004060c(int, int, char *, int);
 extern char DAT_00056461[], DAT_0005668c[], *PTR_s_EMPTY_000560ec; 
 void FUN_00017070(int a)
 {
@@ -1573,12 +1573,12 @@ void FUN_00017070(int a)
         n = k + 1;
         DAT_0005668c[4] = n / 10 + '0';
         DAT_0005668c[5] = n % 10 + '0';
-        fd = FUN_000412a0(DAT_0005668c);
+        fd = pf_file_open_read(DAT_0005668c);
         if (fd == -1) {
             strcpy(DAT_00056461 + (k + 1) * 0x32, PTR_s_EMPTY_000560ec);
         } else {
-            FUN_000412ec(DAT_00056461 + (k + 1) * 0x32, 0x32, fd);
-            FUN_000412dc(fd);
+            pf_file_read(DAT_00056461 + (k + 1) * 0x32, 0x32, fd);
+            pf_file_close(fd);
         }
         B00062b30_k9[k] = FUN_00040070(k * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
         FUN_0003975c(k * 2, k * 0x25 + 0x15, 0x14, a, 0);
@@ -1589,7 +1589,7 @@ void FUN_00017070(int a)
 
 #undef B00062b30_k9
 #undef FUN_00040070
-#undef FUN_000412ec
+#undef pf_file_read
 /* ---- from src/CODE2/f1719c.c */
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define FUN_00040040 ((void (*)(int))FUN_00040040)
@@ -1653,11 +1653,11 @@ void FUN_00017378(void)
 /* FUN_000173a0 @ 000173a0: copy every file of directory src into directory dst (save-game slots); 1 on a read/write error, 0 when done or the directory is empty */
 #include <string.h>
 #include <dos.h>
-#define FUN_000412ec ((void (*)(void *, int, int))FUN_000412ec)
-#define FUN_00041304 ((int (*)(void *, int, int))FUN_00041304)
+#define pf_file_read ((void (*)(void *, int, int))pf_file_read)
+#define pf_file_write ((int (*)(void *, int, int))pf_file_write)
 extern char B000628f0_jm[160], B00062850_hl[160], B000627b0_dn[160];
-extern int FUN_0004127c(char *), FUN_000412a0(char *), FUN_000412c8(char *), FUN_000412b4(char *);
-extern void *FUN_0004104c(int); extern void FUN_000412dc(int), FUN_00041380(char *), FUN_000410b0(void *);
+extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
+extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
 int FUN_000173a0(char *src, char *dst)
 {
     struct find_t ff; int size, fh; void *buf;
@@ -1668,35 +1668,35 @@ int FUN_000173a0(char *src, char *dst)
         strcpy(B00062850_hl, src);
         strcat(B00062850_hl, "\\");
         strcat(B00062850_hl, ff.name);
-        size = FUN_0004127c(B00062850_hl);
-        fh = FUN_000412a0(B00062850_hl);
+        size = pf_file_size(B00062850_hl);
+        fh = pf_file_open_read(B00062850_hl);
         if (fh == -1) return 1;
-        buf = FUN_0004104c(size);
-        FUN_000412ec(buf, size, fh);
-        FUN_000412dc(fh);
+        buf = mem_alloc(size);
+        pf_file_read(buf, size, fh);
+        pf_file_close(fh);
         strcpy(B000627b0_dn, dst);
         strcat(B000627b0_dn, "\\");
         strcat(B000627b0_dn, ff.name);
-        FUN_00041380(B000627b0_dn);
-        FUN_000412dc(FUN_000412c8(B000627b0_dn));
-        fh = FUN_000412b4(B000627b0_dn);
+        pf_file_delete(B000627b0_dn);
+        pf_file_close(pf_file_create(B000627b0_dn));
+        fh = pf_file_open_rw(B000627b0_dn);
         if (fh == -1) {
-            FUN_000410b0(buf);
+            mem_free(buf);
             return 1;
         }
-        if (FUN_00041304(buf, size, fh) != size) {
-            FUN_000410b0(buf);
-            FUN_000412dc(fh);
+        if (pf_file_write(buf, size, fh) != size) {
+            mem_free(buf);
+            pf_file_close(fh);
             return 1;
         }
-        FUN_000412dc(fh);
-        FUN_000410b0(buf);
+        pf_file_close(fh);
+        mem_free(buf);
     } while (!_dos_findnext(&ff));
     return 0;
 }
 
-#undef FUN_000412ec
-#undef FUN_00041304
+#undef pf_file_read
+#undef pf_file_write
 /* ---- from src/CODE2/wip/f175cc.c */
 /* Round 54: MATCH in module context: the loop as `key = 0; while (key != 0xd) { ... }` (the do-while had the same code but one temp fewer in the slot sort input, which put key and the hoisted row*4 in each other's slots; sw.py: any single insert at 0-9 / 39-49). */
 /* Round 50 (real 10.0a, 16 compiles + slot trace): the only difference is the frame slots of key (t9) and the hoisted row*4 (t17): sw.py on the trace gives the original order after removing any one of 15 later temps of the slot input (t40 .. t62, among them the loop constants 1 / 0x64 / 0xd / 2 and OFFSET B00062760_fl) or inserting one at input 0..9 / 39..49 (a parity question). Code-neutral rewrites tried, all unchanged (7 lines): first = 1; redraw = 1 / redraw = first = 1 / y in two statements / 0x1d + row*0x25 / != 0 / continue for the Enter test / '\r' / block-scope key / first != 0 / an unused n / a block around the loop / (char)key / strlen into n at either site / the length test as two ifs / the call inside the condition / first set before strcpy / no int* or prototype cast views. This function's 4 extra bytes ([esp+4] for key) are also what keeps FUN_00017938's head off: its jne into the body crosses this function. */
@@ -1706,8 +1706,8 @@ int FUN_000173a0(char *src, char *dst)
 #include <string.h>
 #include <ctype.h>
 #define B00062b30_k9 ((int *)B00062b30_k9)
-#define FUN_0003a380 ((void (*)(int, int, int, int))FUN_0003a380)
-#define FUN_00040aec ((int (*)(void))FUN_00040aec)
+#define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
+#define pf_key_get ((int (*)(void))pf_key_get)
 extern char B00062760_fl[80]; extern int DAT_0005c050;
 extern void FUN_000391b0(unsigned char), FUN_0004060c(int, int, char *, int), FUN_00040354(int, int), FUN_0002a8c8(int, int, int, int, int);
 extern int FUN_00040288(char *, int);
@@ -1722,13 +1722,13 @@ int FUN_000175cc(char *text, int row)
     key = 0;
     while (key != 0xd) {
         if (redraw) {
-            FUN_0003a380(0, y, 0x64, B00062b30_k9[row]);
+            pf_video_blit(0, y, 0x64, B00062b30_k9[row]);
             FUN_0004060c(y, 0x64, B00062760_fl, 1);
             FUN_00040354(0x7c, 1);
             FUN_0002a8c8(DAT_0005c050, y, 0x64, 0xa, 0xd8);
             redraw = 0;
         }
-        key = FUN_00040aec();
+        key = pf_key_get();
         if (key == 0x1b) return 0;
         if (key != 0xd) {
             if (key == 8) {
@@ -1751,8 +1751,8 @@ int FUN_000175cc(char *text, int row)
 }
 
 #undef B00062b30_k9
-#undef FUN_0003a380
-#undef FUN_00040aec
+#undef pf_video_blit
+#undef pf_key_get
 /* ---- from src/CODE2/f177a0.c */
 extern int FUN_000166e8(int slot); /* module prototype */
 extern void FUN_00017378(void); /* module prototype */
@@ -1761,7 +1761,7 @@ extern void FUN_0001803c(int a); /* module prototype */
 #define FUN_0001803c ((void (*)(char *))FUN_0001803c)
 /* FUN_000177a0 @ 000177a0: quick save into SAVE00\SAVE.DAT */
 int mkdir(const char *); int chdir(const char *);
-extern void FUN_000271fc(int), FUN_0002c21c(char *), FUN_0003f580(char *); 
+extern void FUN_000271fc(int), FUN_0002c21c(char *), sys_fatal(char *); 
 extern unsigned char DAT_0005a79d; extern int DAT_0005c6c8; extern char DAT_0005668c[], DAT_0005c020[];
 extern char *PTR_s_Game_not_quick_saved_000560b8, *PTR_s_Could_not_quick_save_000560b4, *DAT_000560b0;
 void FUN_000177a0(void)
@@ -1776,7 +1776,7 @@ void FUN_000177a0(void)
         mkdir(DAT_0005668c);
         if (chdir(DAT_0005668c)) { FUN_0002c21c(PTR_s_Could_not_quick_save_000560b4); return; }
         FUN_00017378();
-        if (chdir("..")) FUN_0003f580(DAT_000560b0);
+        if (chdir("..")) sys_fatal(DAT_000560b0);
         if (FUN_000173a0(DAT_0005c020, DAT_0005668c) == 1) { FUN_0002c21c(PTR_s_Could_not_quick_save_000560b4); return; }
         DAT_0005668c[6] = '\\';
     } else FUN_0001803c(PTR_s_Game_not_quick_saved_000560b8);
@@ -1789,8 +1789,8 @@ extern int FUN_000173a0(char *src, char *dst); /* module prototype */
 /* FUN_00017874 @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with FUN_00017938 (tail call, falls through). FUN_00017938 is defined after FUN_00016c68 (round 50) */
 #include <direct.h>
 #include <string.h>
-extern unsigned char DAT_0005d681, DAT_0005d682; extern int FUN_000412a0(char *); extern char B00062990_ll[160], DAT_0005668c[], DAT_0005c020[], *DAT_000560bc, *DAT_000560b0, *DAT_000560c0;
-extern void FUN_0002c21c(char *), FUN_0003f580(char *); extern int FUN_00017938(void);
+extern unsigned char DAT_0005d681, DAT_0005d682; extern int pf_file_open_read(char *); extern char B00062990_ll[160], DAT_0005668c[], DAT_0005c020[], *DAT_000560bc, *DAT_000560b0, *DAT_000560c0;
+extern void FUN_0002c21c(char *), sys_fatal(char *); extern int FUN_00017938(void);
 void FUN_00017874(void)
 {
     DAT_0005668c[4] = '0';
@@ -1800,14 +1800,14 @@ void FUN_00017874(void)
         FUN_0002c21c(DAT_000560bc);
         return;
     }
-    if (chdir("..")) FUN_0003f580(DAT_000560b0);
+    if (chdir("..")) sys_fatal(DAT_000560b0);
     if (chdir(DAT_0005c020)) {
         FUN_0002c21c(DAT_000560bc);
         return;
     }
     FUN_00017378();
-    if (chdir("..")) FUN_0003f580(DAT_000560b0);
-    if (FUN_000173a0(DAT_0005668c, DAT_0005c020) == 1) FUN_0003f580(DAT_000560c0);
+    if (chdir("..")) sys_fatal(DAT_000560b0);
+    if (FUN_000173a0(DAT_0005668c, DAT_0005c020) == 1) sys_fatal(DAT_000560c0);
     DAT_0005668c[6] = '\\';
     FUN_00017938();
 }
@@ -1824,8 +1824,8 @@ extern int FUN_000175cc(char *text, int row); /* module prototype */
 #define FUN_00040040 ((void (*)(int))FUN_00040040)
 /* FUN_000179e0 @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
 int mkdir(const char *); int chdir(const char *);
-extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), FUN_0003f580(char *);
-extern int FUN_0002a1f4(void);
+extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), sys_fatal(char *);
+extern int mouse_poll_buttons(void);
 extern int DAT_0005c050; extern short DAT_00059e31, DAT_00059e33, DAT_00059e35; extern char DAT_00056461[], DAT_0005668c[], DAT_0005c020[], *DAT_000560b0; extern char *B000758dc_cl;
 int FUN_000179e0(void)
 {
@@ -1833,8 +1833,8 @@ int FUN_000179e0(void)
     r = 0;
     FUN_000171b8((int)B000758dc_cl + 0x41);
     while (1) {
-        while (FUN_0002a1f4()) ;
-        while (!FUN_0002a1f4()) ;
+        while (mouse_poll_buttons()) ;
+        while (!mouse_poll_buttons()) ;
         x = DAT_00059e31;
         y = DAT_00059e33;
         if (DAT_00059e35 & 2) return 2;
@@ -1855,7 +1855,7 @@ int FUN_000179e0(void)
                 mkdir(DAT_0005668c);
                 if (chdir(DAT_0005668c) == 0) {
                     FUN_00017378();
-                    if (chdir("..")) FUN_0003f580(DAT_000560b0);
+                    if (chdir("..")) sys_fatal(DAT_000560b0);
                     r = FUN_000173a0(DAT_0005c020, DAT_0005668c);
                     DAT_0005668c[6] = '\\';
                 } else {
@@ -1882,16 +1882,16 @@ extern int FUN_00017938(void); /* module prototype */
 #define FUN_00040040 ((void (*)(int))FUN_00040040)
 /* FUN_00017b94 @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
 int chdir(const char *);
-extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), FUN_0003f580(char *);
-extern int FUN_0002a1f4(void);
+extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), sys_fatal(char *);
+extern int mouse_poll_buttons(void);
 extern int DAT_0005c050; extern short DAT_00059e31, DAT_00059e33, DAT_00059e35; extern char DAT_0005668c[], DAT_0005c020[], *DAT_000560b0, *DAT_000560c0; extern char *B000758dc_cl;
 int FUN_00017b94(void)
 {
     int x, y, cx, r, n, k;
     FUN_000171b8((int)B000758dc_cl + 0x64);
     while (1) {
-        while (FUN_0002a1f4()) ;
-        while (!FUN_0002a1f4()) ;
+        while (mouse_poll_buttons()) ;
+        while (!mouse_poll_buttons()) ;
         x = DAT_00059e31;
         y = DAT_00059e33;
         if (DAT_00059e35 & 2) return 2;
@@ -1909,7 +1909,7 @@ int FUN_00017b94(void)
         DAT_0005668c[6] = 0;
         if (chdir(DAT_0005c020) != 0) break;
         FUN_00017378();
-        if (chdir("..")) FUN_0003f580(DAT_000560b0);
+        if (chdir("..")) sys_fatal(DAT_000560b0);
         r = FUN_000173a0(DAT_0005668c, DAT_0005c020);
         DAT_0005668c[6] = '\\';
         if (r != 1) {
@@ -1917,7 +1917,7 @@ int FUN_00017b94(void)
             for (k = 0; k < 10; k++) FUN_00040040(B00062b30_k9[k]);
             return r;
         }
-        FUN_0003f580(DAT_000560c0);
+        sys_fatal(DAT_000560c0);
     }
     r = 1;
     for (k = 0; k < 10; k++) FUN_00040040(B00062b30_k9[k]);
@@ -1931,7 +1931,7 @@ int FUN_00017b94(void)
 /* FUN_00017d44 @ 00017d44: yes/no dialog: draw a stone frame from random tiles, the message and the two buttons, then wait for a click on YES (0) or NO (1) */
 int rand(void);
 extern void FUN_0003975c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int), FUN_0002a510(int), FUN_0002a9f8(void);
-extern int FUN_0002a1f4(void);
+extern int mouse_poll_buttons(void);
  extern char *B000758dc_cl;
 extern short DAT_00059e31, DAT_00059e33;
 int FUN_00017d44(char *msg)
@@ -1961,8 +1961,8 @@ int FUN_00017d44(char *msg)
     FUN_0002a9f8();
     FUN_000391b0(*(unsigned char *)&DAT_0005c050);
     for (;;) {
-        while (FUN_0002a1f4());
-        while (!FUN_0002a1f4());
+        while (mouse_poll_buttons());
+        while (!mouse_poll_buttons());
         if (DAT_00059e31 < 0xc8 || DAT_00059e31 > 0xe0) continue;
         if (DAT_00059e33 >= 0x60 && DAT_00059e33 < 0x90) {
             FUN_0003975c(1, 0xc8, 0x60, (int)B000758dc_cl + 0x63, 0);
@@ -2003,7 +2003,7 @@ extern void FUN_00029ccc(int), FUN_00029cf4(void), FUN_0002f8fc(void), FUN_00032
 extern void FUN_0003975c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int), FUN_0002a8c8(int, int, int, int, int);
 extern void FUN_000422ec(unsigned char *, int, int, int, int, int);
 extern void FUN_00013634(int), FUN_000271fc(int), FUN_000305b4(int);
-extern int FUN_0002a1f4(void);
+extern int mouse_poll_buttons(void);
 extern short DAT_00059e31, DAT_00059e33, DAT_0005a6c2, B0006457c_bO; extern unsigned char DAT_0005a79d, DAT_0005d680, DAT_0005cf58;
 extern char *DAT_000560f0[], *DAT_000560c4, *DAT_000560c8, *DAT_000560cc;  extern char *B000758dc_cl;
 void FUN_000180ac(void)
@@ -2033,7 +2033,7 @@ void FUN_000180ac(void)
             redraw = 0;
             FUN_0002a8c8(DAT_0005c050, 0, 0, 0x40, 0x140);
         }
-        while (!FUN_0002a1f4() && DAT_00059e31 < 0x40) {
+        while (!mouse_poll_buttons() && DAT_00059e31 < 0x40) {
             cur = DAT_00059e33 / 0x28;
             if (cur == old) continue;
             o = old;
@@ -2046,7 +2046,7 @@ void FUN_000180ac(void)
             FUN_0002a8c8(DAT_0005c050, 0, o * 0x28, 0x40, 0x28);
             FUN_0002a8c8(DAT_0005c050, 0, cur * 0x28, 0x40, 0x28);
         }
-        if (!FUN_0002a1f4()) continue;
+        if (!mouse_poll_buttons()) continue;
         w = 0x28; /* STANDIN: the row height as a named local, reused as the divisor, an argument and the product */
         o = old;
         old = DAT_00059e33 / w;
@@ -2061,7 +2061,7 @@ void FUN_000180ac(void)
         switch (DAT_00059e33 / 0x28) {
         case 0:
             FUN_0001461c();
-            while (FUN_0002a1f4()) ;
+            while (mouse_poll_buttons()) ;
             break;
         case 1:
             DAT_00056460 = 0;

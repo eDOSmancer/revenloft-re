@@ -17,22 +17,22 @@ struct QZ { int page; char *head, *nth, *ans; };
 struct GS { char p0[0x72]; unsigned char asked; };
 extern struct QZ DAT_000582cc[]; extern struct GS *DAT_0005f050; extern int DAT_0005c050; extern unsigned char DAT_0005c054[];
 extern int B000758dc_cl; extern char DAT_0005759c[];
-extern unsigned short FUN_000390d0(unsigned short); extern int FUN_000411e0(void), FUN_00040aec(void); int strcmp(const char *, const char *); extern void *FUN_00040070(int, int, int, int, int);
-extern void FUN_0002aacc(void), FUN_00030294(void), FUN_0002a288(void), FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), FUN_00039b40(int, int, int, int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *FUN_00040070(int, int, int, int, int);
+extern void FUN_0002aacc(void), FUN_00030294(void), FUN_0002a288(void), FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), pf_video_fill_rect(int, int, int, int, int);
 extern void FUN_0003975c(int, int, int, int, int), FUN_000425b0(unsigned char *, int, int, char *, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void FUN_0003a380(int, int, int, void *), FUN_00040508(int, int, int, char *, int), FUN_00040354(int, int), FUN_0002a8c8(int, int, int, int, int), FUN_000305b4(int);
+extern void pf_video_blit(int, int, int, void *), FUN_00040508(int, int, int, char *, int), FUN_00040354(int, int), FUN_0002a8c8(int, int, int, int, int), FUN_000305b4(int);
 void FUN_00028d90(void)
 {
     char buf[30]; int tries, q; void *spr; int x, y, loaded, redraw, key;
     if (DAT_0005f050->asked == 1) return;
     DAT_0005f050->asked = 1;
-    FUN_000390d0(FUN_000411e0());
+    rng_seed_from_ticks(pf_boot_ticks());
     FUN_0002aacc();
     FUN_00030294();
     FUN_0002a288();
     FUN_000391b0(DAT_0005c050);
     FUN_000391c8(DAT_0005c050 ^ 1);
-    FUN_00039b40(0, 0, 0x190, 0x140, 0);
+    pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0; y < 0x140; y += 8) FUN_0003975c((unsigned)rand() * 4 >> 15, x, y, B000758dc_cl + 0x35, 0);
     for (y = 0; y < 0x140; y += 8) {
@@ -64,14 +64,14 @@ void FUN_00028d90(void)
                     loaded = 1;
                 }
                 FUN_000391b0(DAT_0005c050);
-                FUN_0003a380(0, 0xa0, 0, spr);
+                pf_video_blit(0, 0xa0, 0, spr);
                 FUN_00040508(0xaa, 0, 0x140, DAT_0005759c, 1);
                 FUN_00040508(0xbe, 0, 0x140, buf, 1);
                 FUN_00040354(0x7c, 1);
                 FUN_0002a8c8(DAT_0005c050, 0xa0, 0, 0x50, 0x140);
                 redraw = 0;
             }
-            key = FUN_00040aec();
+            key = pf_key_get();
             if (key != 0xd) {
                 if (key == 8) {
                     if (strlen(buf) > 0) {
@@ -189,8 +189,8 @@ extern void FUN_00029378(void); /* module prototype */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 struct ME { int x, y, lim; };
 extern struct ME DAT_00058290[4];
-extern void FUN_0002a0b0(void), FUN_0002a288(void), FUN_00030294(void), FUN_0002aacc(void), FUN_000305b4(int), FUN_00038ce8(void), FUN_0002ea78(void);
-extern int FUN_0002a1f4(void), FUN_00023ef8(int), FUN_00017b94(void); extern void *FUN_0003f29c(int, int);
+extern void mouse_init_cursor(void), FUN_0002a288(void), FUN_00030294(void), FUN_0002aacc(void), FUN_000305b4(int), FUN_00038ce8(void), FUN_0002ea78(void);
+extern int mouse_poll_buttons(void), FUN_00023ef8(int), FUN_00017b94(void); extern void *FUN_0003f29c(int, int);
 extern void FUN_000425b0(unsigned char *, int, int, char *, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_00039234(unsigned char *);
 extern unsigned char DAT_0005c054[], DAT_0005880d[], DAT_00059e39, DAT_0005c02c, DAT_0005c02b; extern int B00064090_dP, B00064094_eL;
@@ -199,7 +199,7 @@ void FUN_00029464(void)
 {
     int sel, ly, lx, done, n, k; void *p;
     { extern int B000755d0_ao, B000755d4_ak; int d; d = B000755d0_ao; d = B000755d4_ak; } /* STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node) */
-    FUN_0002a0b0();
+    mouse_init_cursor();
     FUN_00029378();
     sel = -1;
     done = 0;
@@ -209,7 +209,7 @@ void FUN_00029464(void)
     FUN_0002a288();
     FUN_000292cc();
     do {
-        if (FUN_0002a1f4()) {
+        if (mouse_poll_buttons()) {
             switch (sel) {
             case 0:
                 FUN_00023ef8(0);
@@ -279,10 +279,10 @@ void FUN_00029464(void)
 }
 
 /* ---- from build/var/mod/parts/p297b8.c */
-#define FUN_0003a380 ((void (*)(int, int, int, unsigned char *))FUN_0003a380)
+#define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
 /* FUN_000297b8 @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
-extern void FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), FUN_0003e608(void), FUN_0003e614(unsigned, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0003a020(int);
-extern unsigned FUN_00040700(void); extern int FUN_00040b40(void); extern unsigned char *FUN_0003f29c(int, int);
+extern void FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), sys_frame_mark(void), sys_wait_ticks(unsigned, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
+extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *FUN_0003f29c(int, int);
 extern int DAT_0005c050, B000758dc_cl; extern unsigned char DAT_0005c054[];
 int FUN_000297b8(void)
 {
@@ -291,20 +291,20 @@ int FUN_000297b8(void)
     FUN_000391c8(DAT_0005c050 ^ 1);
     esc = 0;
     for (k = 0; k < 0x52; k++) {
-        FUN_0003e608();
-        t = FUN_00040700() + 0x12;
+        sys_frame_mark();
+        t = pf_ticks() + 0x12;
         img = FUN_0003f29c(B000758dc_cl + 0x7e + k, 0);
         if (k == 0) {
-            FUN_0003a380(0, 0, 0, img);
-            FUN_0003e614(0x12, 0);
+            pf_video_blit(0, 0, 0, img);
+            sys_wait_ticks(0x12, 0);
             FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
         } else {
             img[8] = 0xff;
-            FUN_0003a380(0, 0, 0, img);
+            pf_video_blit(0, 0, 0, img);
         }
-        FUN_0003a020(DAT_0005c050 ^ 1);
-        while (t > FUN_00040700()) {
-            if (FUN_00040b40() == 0x1b) {
+        pf_video_copy_page(DAT_0005c050 ^ 1);
+        while (t > pf_ticks()) {
+            if (pf_key_peek() == 0x1b) {
                 esc = 1;
                 break;
             }
@@ -314,7 +314,7 @@ int FUN_000297b8(void)
     return esc;
 }
 
-#undef FUN_0003a380
+#undef pf_video_blit
 /* ---- from build/var/mod/parts/p29888.c */
 extern void FUN_000291c0(void); /* module prototype */
 extern void FUN_00029464(void); /* module prototype */
@@ -323,9 +323,9 @@ extern void FUN_00029464(void); /* module prototype */
 #define FUN_000391c8 ((void (*)(int))FUN_000391c8)
 /* FUN_00029888 @ 00029888: play the intro (logo, title cards with timed waits, ESC skips) unless the config disables it, then restore the palette and start the main menu */
 void *memset(void *, int, unsigned);
-extern void FUN_0003f844(void), FUN_00039234(unsigned char *), FUN_000425b0(unsigned char *, int, int, char *, int), FUN_00030294(void), FUN_00038ce8(void), FUN_00038e58(int, int, int), FUN_0003e614(unsigned, int), FUN_0003e510(int, int, int, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0003ecb4(int, int);
-extern int FUN_00023ef8(int), FUN_00040b40(void);
-extern unsigned FUN_00040700(void);
+extern void sys_quit_enable(void), FUN_00039234(unsigned char *), FUN_000425b0(unsigned char *, int, int, char *, int), FUN_00030294(void), FUN_00038ce8(void), FUN_00038e58(int, int, int), sys_wait_ticks(unsigned, int), FUN_0003e510(int, int, int, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0003ecb4(int, int);
+extern int FUN_00023ef8(int), pf_key_peek(void);
+extern unsigned pf_ticks(void);
 extern unsigned char DAT_0005c02c, DAT_0005c02b, DAT_0005c054[];
 extern int B000758dc_cl;
 
@@ -334,7 +334,7 @@ void FUN_00029888(void)
 {
     int skip;
     unsigned t;
-    FUN_0003f844();
+    sys_quit_enable();
     B00064090_dP = DAT_0005c02c;
     B00064094_eL = DAT_0005c02b;
     DAT_0005c02c = 1;
@@ -361,15 +361,15 @@ void FUN_00029888(void)
         }
         if (!skip) {
             FUN_00038e58(0x2c, 1, 0x9c4);
-            FUN_0003e614(0x78, 0);
+            sys_wait_ticks(0x78, 0);
             FUN_00030294();
             FUN_000425b0(DAT_0005c054, 0, 0xe, "COLORS.", 0x100);
-            t = FUN_00040700() + 0x78;
+            t = pf_ticks() + 0x78;
             FUN_0003e510(0x8f, 0x28, B000758dc_cl + 0x4f, 0);
             FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_0003ecb4(B000758dc_cl + 0x50, 0);
-            while (t > FUN_00040700())
-                if (FUN_00040b40() == 0x1b) {
+            while (t > pf_ticks())
+                if (pf_key_peek() == 0x1b) {
                     skip = 1;
                     break;
                 }
@@ -377,12 +377,12 @@ void FUN_00029888(void)
         if (!skip) {
             FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_00030294();
-            t = FUN_00040700() + 0x6a;
+            t = pf_ticks() + 0x6a;
             FUN_0003e510(0x8a, 0x24, B000758dc_cl + 0x50, 0);
             FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_0003ecb4(B000758dc_cl + 0x51, 0);
-            while (t > FUN_00040700())
-                if (FUN_00040b40() == 0x1b) {
+            while (t > pf_ticks())
+                if (pf_key_peek() == 0x1b) {
                     skip = 1;
                     break;
                 }
@@ -390,13 +390,13 @@ void FUN_00029888(void)
         if (!skip) {
             FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_00030294();
-            t = FUN_00040700() + 0x79;
+            t = pf_ticks() + 0x79;
             FUN_000425b0(DAT_0005c054, 0, 9, "COLORS", 0x100);
             FUN_0003e510(0, 0, B000758dc_cl + 0x51, 0);
             FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_0003ecb4(B000758dc_cl + 0x52, 0);
-            while (t > FUN_00040700())
-                if (FUN_00040b40() == 0x1b) {
+            while (t > pf_ticks())
+                if (pf_key_peek() == 0x1b) {
                     skip = 1;
                     break;
                 }
@@ -405,12 +405,12 @@ void FUN_00029888(void)
         FUN_00030294();
         FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
         if (!skip) {
-            t = FUN_00040700() + 0x37;
+            t = pf_ticks() + 0x37;
             FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
             FUN_0003e510(0, 0, B000758dc_cl + 0x52, 0);
             FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
-            while (t > FUN_00040700())
-                if (FUN_00040b40() == 0x1b) {
+            while (t > pf_ticks())
+                if (pf_key_peek() == 0x1b) {
                     skip = 1;
                     break;
                 }

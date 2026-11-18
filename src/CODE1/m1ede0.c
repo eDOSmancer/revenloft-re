@@ -1,7 +1,7 @@
-/* Module: FUN_0001ede0 */
+/* Module: app_exit_hook */
 /* ---- from build/var/mod/parts/p1ede0.c */
-/* Module: FUN_0001ede0 */
+/* Module: app_exit_hook */
 /* ---- from build/var/mod/parts/p1ede0.c */
-/* FUN_0001ede0 */
-void FUN_0001ede0(void) {}
+/* app_exit_hook */
+void app_exit_hook(void) {}
 

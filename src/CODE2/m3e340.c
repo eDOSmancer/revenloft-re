@@ -5,28 +5,28 @@ char B0007b64e_bV[34];
 unsigned char B0007b644_dg[10];
 unsigned B0007b640_gk;
 /* BSS end */
-/* Module: FUN_0003e340, FUN_0003e34c, FUN_0003e360, FUN_0003e374, FUN_0003e404, FUN_0003e438, FUN_0003e488,
+/* Module: mouse_present, mouse_is_swift, mouse_button_count, FUN_0003e374, FUN_0003e404, FUN_0003e438, FUN_0003e488,
    FUN_0003e4a4, FUN_0003e4f4, FUN_0003e510, FUN_0003e538, FUN_0003e564, FUN_0003e590, FUN_0003e5d4,
-   FUN_0003e608, FUN_0003e614, FUN_0003e6d0, FUN_0003e6f0, FUN_0003e70c, FUN_0003e728, FUN_0003e740,
-   FUN_0003e74c, FUN_0003e758, FUN_0003e768, FUN_0003e7f0, FUN_0003e9cc, FUN_0003ea28, FUN_0003ea9c,
+   sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, FUN_0003e740,
+   sys_set_idle_hook, sys_idle, FUN_0003e768, FUN_0003e7f0, FUN_0003e9cc, FUN_0003ea28, FUN_0003ea9c,
    FUN_0003eb28, FUN_0003eb60, FUN_0003ec74, FUN_0003ec84, FUN_0003ecb4, FUN_0003efd0, FUN_0003f0b4,
-   FUN_0003f184, FUN_0003f1b4, FUN_0003f1e4, FUN_0003f260, FUN_0003f29c, FUN_0003f2e0, FUN_0003f2ec,
-   FUN_0003f468, FUN_0003f4e0, FUN_0003f540, FUN_0003f554, FUN_0003f580, FUN_0003f5f4, FUN_0003f83c,
-   FUN_0003f844, FUN_0003f84c, FUN_0003f860, FUN_0003f868 */
+   FUN_0003f184, FUN_0003f1b4, FUN_0003f1e4, FUN_0003f260, FUN_0003f29c, sys_critical_error_handler, sys_init,
+   FUN_0003f468, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, FUN_0003f5f4, sys_quit_disable,
+   sys_quit_enable, sys_quit_enabled, sys_request_quit, sys_poll_quit */
 /* ---- from build/var/mod/parts/p3e340.c */
-/* FUN_0003e340 @ 0003e340: value behind a short pointer */
+/* mouse_present @ 0003e340: value behind a short pointer */
 extern short *DAT_0005f04c;
-int FUN_0003e340(void) { return *DAT_0005f04c; }
+int mouse_present(void) { return *DAT_0005f04c; }
 
 /* ---- from build/var/mod/parts/p3e34c.c */
-/* FUN_0003e34c @ 0003e34c: true when the current font record says mode 1 */
+/* mouse_is_swift @ 0003e34c: true when the current font record says mode 1 */
 extern short *DAT_0005f04c;
-int FUN_0003e34c(void) { return DAT_0005f04c[2] == 1; }
+int mouse_is_swift(void) { return DAT_0005f04c[2] == 1; }
 
 /* ---- from build/var/mod/parts/p3e360.c */
-/* FUN_0003e360 @ 0003e360: second word of the current record, 0 when it is empty */
+/* mouse_button_count @ 0003e360: second word of the current record, 0 when it is empty */
 extern short *DAT_0005f04c;
-int FUN_0003e360(void) { if (*DAT_0005f04c) return DAT_0005f04c[1]; return 0; }
+int mouse_button_count(void) { if (*DAT_0005f04c) return DAT_0005f04c[1]; return 0; }
 
 /* ---- from build/var/mod/parts/p3e374.c */
 /* FUN_0003e374 @ 0003e374: draw a w x h frame at (x, y) in colour col */
@@ -124,60 +124,60 @@ extern void FUN_0003a308(int, unsigned short *);
 void FUN_0003e564(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) FUN_0003a308(k, img); }
 
 /* ---- from build/var/mod/parts/p3e590.c */
-extern void FUN_0003f580(char *msg); /* module prototype */
+extern void sys_fatal(char *msg); /* module prototype */
 /* FUN_0003e590 @ 0003e590: push the page stack (the post-increment index form also compiles like the original under the module's -oa; n = count, count = n + 1 does not) */
  extern void FUN_000391b0(unsigned char);
 extern unsigned char DAT_0005f0d0, B0007b644_dg[10], DAT_0005ef4d;
 
 void FUN_0003e590(unsigned char page)
 {
-    if (DAT_0005f0d0 == 10) FUN_0003f580("Page Stack Overflow");
+    if (DAT_0005f0d0 == 10) sys_fatal("Page Stack Overflow");
     B0007b644_dg[DAT_0005f0d0++] = DAT_0005ef4d;
     FUN_000391b0(page);
 }
 
 /* ---- from build/var/mod/parts/p3e5d4.c */
-extern void FUN_0003f580(char *msg); /* module prototype */
+extern void sys_fatal(char *msg); /* module prototype */
 /* FUN_0003e5d4 @ 0003e5d4: pop the page stack */
  extern void FUN_000391b0(unsigned char);
 extern unsigned char DAT_0005f0d0, B0007b644_dg[10];
 
 void FUN_0003e5d4(void)
 {
-    if (DAT_0005f0d0 == 0) FUN_0003f580("Page Stack Underflow");
+    if (DAT_0005f0d0 == 0) sys_fatal("Page Stack Underflow");
     DAT_0005f0d0--;
     FUN_000391b0(B0007b644_dg[DAT_0005f0d0]);
 }
 
 /* ---- from build/var/mod/parts/p3e608.c */
-/* FUN_0003e608 @ 0003e608: remember the current timer value */
-extern unsigned FUN_00040700(void); extern unsigned B0007b640_gk;
-void FUN_0003e608(void) { B0007b640_gk = FUN_00040700(); }
+/* sys_frame_mark @ 0003e608: remember the current timer value */
+extern unsigned pf_ticks(void); extern unsigned B0007b640_gk;
+void sys_frame_mark(void) { B0007b640_gk = pf_ticks(); }
 
 /* ---- from build/var/mod/parts/p3e614.c */
-extern int FUN_0003e340(void); /* module prototype */
-extern void FUN_0003f868(void); /* module prototype */
-#define FUN_00040700 ((int (*)(void))FUN_00040700)
-/* FUN_0003e614 @ 0003e614: wait up to t ticks for input (flags: 1 key, 2 mouse button, 4 return at once); returns the key, 0x1f8 + button, 0x1f0 or 0 */
-extern int FUN_00040ad8(void), FUN_00040aec(void); extern short *FUN_00043cb0(void); 
+extern int mouse_present(void); /* module prototype */
+extern void sys_poll_quit(void); /* module prototype */
+#define pf_ticks ((int (*)(void))pf_ticks)
+/* sys_wait_ticks @ 0003e614: wait up to t ticks for input (flags: 1 key, 2 mouse button, 4 return at once); returns the key, 0x1f8 + button, 0x1f0 or 0 */
+extern int pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); 
 extern unsigned B0007b640_gk;
-int FUN_0003e614(unsigned t, int flags)
+int sys_wait_ticks(unsigned t, int flags)
 {
     unsigned end; int k; short *p;
     if (B0007b640_gk) end = B0007b640_gk + t;
-    else end = t + FUN_00040700();
+    else end = t + pf_ticks();
     if (flags & 4) flags &= ~4;
     do {
-        FUN_0003f868();
-        if ((flags & 1) && FUN_00040ad8()) {
+        sys_poll_quit();
+        if ((flags & 1) && pf_key_pending()) {
             B0007b640_gk = 0;
-            return FUN_00040aec();
+            return pf_key_get();
         }
-        if ((flags & 2) && FUN_0003e340()) {
-            p = FUN_00043cb0();
+        if ((flags & 2) && mouse_present()) {
+            p = mouse_read_status();
             if (*p) {
                 k = *p;
-                while (*FUN_00043cb0()) ;
+                while (*mouse_read_status()) ;
                 B0007b640_gk = 0;
                 return k + 0x1f8;
             }
@@ -186,33 +186,33 @@ int FUN_0003e614(unsigned t, int flags)
             B0007b640_gk = 0;
             return 0x1f0;
         }
-    } while (FUN_00040700() < end);
+    } while (pf_ticks() < end);
     B0007b640_gk = 0;
     return 0;
 }
 
-#undef FUN_00040700
+#undef pf_ticks
 /* ---- from build/var/mod/parts/p3e6d0.c */
-extern int FUN_0003e614(unsigned t, int flags); /* module prototype */
-/* FUN_0003e6d0 @ 0003e6d0 */
+extern int sys_wait_ticks(unsigned t, int flags); /* module prototype */
+/* sys_beep @ 0003e6d0 */
 void sound(unsigned); void nosound(void); 
-void FUN_0003e6d0(void) { sound(0x416); FUN_0003e614(6, 0); nosound(); }
+void sys_beep(void) { sound(0x416); sys_wait_ticks(6, 0); nosound(); }
 
 /* ---- from build/var/mod/parts/p3e6f0.c */
-/* FUN_0003e6f0 @ 0003e6f0: a as a decimal string (itoa, the library function at 0x473bf) */
+/* str_int_to_dec @ 0003e6f0: a as a decimal string (itoa, the library function at 0x473bf) */
 extern char *itoa(int, char *, int);
 extern char B0007b64e_bV[34];
-char *FUN_0003e6f0(int a) { itoa(a, B0007b64e_bV, 10); return B0007b64e_bV; }
+char *str_int_to_dec(int a) { itoa(a, B0007b64e_bV, 10); return B0007b64e_bV; }
 
 /* ---- from build/var/mod/parts/p3e70c.c */
-/* FUN_0003e70c @ 0003e70c: a as a decimal string (ltoa, the library function at 0x47483) */
+/* str_long_to_dec @ 0003e70c: a as a decimal string (ltoa, the library function at 0x47483) */
 extern char *ltoa(long, char *, int);
 extern char B0007b64e_bV[34];
-char *FUN_0003e70c(int a) { ltoa(a, B0007b64e_bV, 10); return B0007b64e_bV; }
+char *str_long_to_dec(int a) { ltoa(a, B0007b64e_bV, 10); return B0007b64e_bV; }
 
 /* ---- from build/var/mod/parts/p3e728.c */
-/* FUN_0003e728 @ 0003e728: sign of v (-1, 0, 1) */
-int FUN_0003e728(int v)
+/* math_sign @ 0003e728: sign of v (-1, 0, 1) */
+int math_sign(int v)
 {
     if (v < 0) return -1;
     if (v > 0) return 1;
@@ -226,38 +226,38 @@ extern void (*DAT_0005f0cc)(int, int);
 void FUN_0003e740(void (*c)(int, int)) { DAT_0005f0cc = c; }
 
 /* ---- from build/var/mod/parts/p3e74c.c */
-/* FUN_0003e74c @ 0003e74c: install the idle/redraw hook that FUN_0003e758 and FUN_0003f868 call (round 18: declared as they call it) */
+/* sys_set_idle_hook @ 0003e74c: install the idle/redraw hook that sys_idle and sys_poll_quit call (round 18: declared as they call it) */
 extern void (*DAT_0005f0c8)(void);
-void FUN_0003e74c(void (*c)(void)) { DAT_0005f0c8 = c; }
+void sys_set_idle_hook(void (*c)(void)) { DAT_0005f0c8 = c; }
 
 /* ---- from build/var/mod/parts/p3e758.c */
-/* FUN_0003e758 @ 0003e758: call the redraw hook if one is installed */
+/* sys_idle @ 0003e758: call the redraw hook if one is installed */
 extern void (*DAT_0005f0c8)(void);
-void FUN_0003e758(void) { if (DAT_0005f0c8) DAT_0005f0c8(); }
+void sys_idle(void) { if (DAT_0005f0c8) DAT_0005f0c8(); }
 
 /* ---- from build/var/mod/parts/p3e768.c */
-extern void FUN_0003f580(char *msg); /* module prototype */
+extern void sys_fatal(char *msg); /* module prototype */
 /* FUN_0003e768 @ 0003e768: read INFO.DAT */
 void *memset(void *, int, unsigned);
-extern int FUN_000412a0(char *), FUN_000412ec(void *, unsigned, int); extern void FUN_000412dc(int);
+extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
  extern unsigned char DAT_0005f054[13], DAT_0005f061[];
 void FUN_0003e768(void)
 {
     int k; short n;
-    int h = FUN_000412a0("INFO.DAT");
-    if (h == -1) FUN_0003f580("Cannot Find INFO.DAT, rerun INSTALL.EXE");
-    FUN_000412ec(DAT_0005f054, 13, h);
+    int h = pf_file_open_read("INFO.DAT");
+    if (h == -1) sys_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE");
+    pf_file_read(DAT_0005f054, 13, h);
     memset(DAT_0005f061, 0, 0x50);
     for (k = 0; k < 13; k++) DAT_0005f054[k] -= 0x30;
-    FUN_000412ec(&n, 2, h);
-    FUN_000412ec(DAT_0005f061, n, h);
-    FUN_000412dc(h);
+    pf_file_read(&n, 2, h);
+    pf_file_read(DAT_0005f061, n, h);
+    pf_file_close(h);
 }
 
 /* ---- from build/var/mod/parts/p3e7f0.c */
-extern char *FUN_0003e6f0(int a); /* module prototype */
+extern char *str_int_to_dec(int a); /* module prototype */
 extern void FUN_0003e768(void); /* module prototype */
-extern void FUN_0003f580(char *msg); /* module prototype */
+extern void sys_fatal(char *msg); /* module prototype */
 /* FUN_0003e7f0 @ 0003e7f0: open the n resource files <path\>name<k> (path only for those flagged in DAT_0005f054), read each one's entry count and allocate its 9-byte entry table, all marked not loaded */
 #include <string.h>
 #define DAT_0005f061 ((char *)DAT_0005f061)
@@ -266,12 +266,12 @@ struct RE { unsigned short lo : 4, ld : 1, b5 : 3, f1 : 8; unsigned char f2; uns
 #pragma pack()
 struct RF { int fh, f4, count; struct RE *tab; };
 extern struct RF *DAT_0005f0b8; extern int DAT_0005f0b4; extern unsigned char DAT_0005f054[]; 
- extern void *FUN_0004104c(int);  extern int FUN_000412a0(char *), FUN_000412ec(void *, unsigned, int);
+ extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
 void FUN_0003e7f0(char *name, int n)
 {
     char path[80]; int i, k, off; struct RF *f;
     FUN_0003e768();
-    DAT_0005f0b8 = FUN_0004104c(n << 4);
+    DAT_0005f0b8 = mem_alloc(n << 4);
     DAT_0005f0b4 = n;
     for (i = 0; i < n; i++) {
         if (DAT_0005f054[i]) {
@@ -279,12 +279,12 @@ void FUN_0003e7f0(char *name, int n)
             strcat(path, "\\");
             strcat(path, name);
         } else strcpy(path, name);
-        strcat(path, FUN_0003e6f0(i));
-        if ((DAT_0005f0b8[i].fh = FUN_000412a0(path)) == -1) FUN_0003f580("Unable to open resource file");
-        FUN_000412ec(&DAT_0005f0b8[i].count, 4, DAT_0005f0b8[i].fh);
+        strcat(path, str_int_to_dec(i));
+        if ((DAT_0005f0b8[i].fh = pf_file_open_read(path)) == -1) sys_fatal("Unable to open resource file");
+        pf_file_read(&DAT_0005f0b8[i].count, 4, DAT_0005f0b8[i].fh);
         DAT_0005f0b8[i].f4 = 0;
         off = 0;
-        DAT_0005f0b8[i].tab = FUN_0004104c(DAT_0005f0b8[i].count * 9);
+        DAT_0005f0b8[i].tab = mem_alloc(DAT_0005f0b8[i].count * 9);
         for (k = 0; k < (f = &DAT_0005f0b8[i])->count; k++, off += 9) {
             ((struct RE *)((char *)f->tab + off))->lo = -1;
             ((struct RE *)((char *)f->tab + off))->ld = 0;
@@ -341,7 +341,7 @@ extern void FUN_0003e9cc(void); /* module prototype */
 /* struct RE: defined above */
 #pragma pack()
 /* struct RF: defined above */
-extern void FUN_000412dc(int), FUN_000410b0(void *);
+extern void pf_file_close(int), mem_free(void *);
 extern int DAT_0005f0b4; extern struct RF *DAT_0005f0b8;
 void FUN_0003ea9c(void)
 {
@@ -349,16 +349,16 @@ void FUN_0003ea9c(void)
     FUN_0003e9cc();
     for (g = 0; g < DAT_0005f0b4; g++) {
         if (DAT_0005f0b8[g].fh) {
-            FUN_000412dc(DAT_0005f0b8[g].fh);
+            pf_file_close(DAT_0005f0b8[g].fh);
             DAT_0005f0b8[g].fh = 0;
             DAT_0005f0b8[g].count = 0;
         }
         if (DAT_0005f0b8[g].tab) {
-            FUN_000410b0(DAT_0005f0b8[g].tab);
+            mem_free(DAT_0005f0b8[g].tab);
             DAT_0005f0b8[g].tab = 0;
         }
     }
-    FUN_000410b0(DAT_0005f0b8);
+    mem_free(DAT_0005f0b8);
     DAT_0005f0b8 = 0;
 }
 
@@ -376,31 +376,31 @@ int FUN_0003eb28(void)
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3eb60.c */
-extern char *FUN_0003e6f0(int a); /* module prototype */
-extern char *FUN_0003e70c(int a); /* module prototype */
-extern void FUN_0003f580(char *msg); /* module prototype */
+extern char *str_int_to_dec(int a); /* module prototype */
+extern char *str_long_to_dec(int a); /* module prototype */
+extern void sys_fatal(char *msg); /* module prototype */
 /* FUN_0003eb60 @ 0003eb60: read the resource at offset pos of file fh into r (5-byte header, then the data in a new buffer); abort with "Attempt to load non-resource file: <file>/<n>" when the magic is not "EH" */
 #include <string.h>
 #pragma pack(1)
 struct RES { unsigned short magic; unsigned char k; short len; char *data; };
 #pragma pack()
-extern void FUN_00041334(int, int); extern int FUN_000412ec(void *, unsigned, int);
-extern char *FUN_0004104c(int);
+extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
+extern char *mem_alloc(int);
 void FUN_0003eb60(struct RES *r, int pos, int fh, int n)
 {
     char buf[80];
-    FUN_00041334(pos, fh);
-    FUN_000412ec(r, 5, fh);
+    pf_file_seek_entry(pos, fh);
+    pf_file_read(r, 5, fh);
     if (r->len) {
-        r->data = FUN_0004104c(r->len);
-        FUN_000412ec(r->data, r->len, fh);
+        r->data = mem_alloc(r->len);
+        pf_file_read(r->data, r->len, fh);
     } else r->data = 0;
     if (r->magic != 0x4845) {
         strcpy(buf, "Attempt to load non-resource file: ");
-        strcat(buf, FUN_0003e6f0(pos));
+        strcat(buf, str_int_to_dec(pos));
         strcat(buf, "/");
-        strcat(buf, FUN_0003e70c(n));
-        FUN_0003f580(buf);
+        strcat(buf, str_long_to_dec(n));
+        sys_fatal(buf);
     }
 }
 
@@ -420,21 +420,21 @@ int FUN_0003ec84(int n) { return *(int *)(DAT_0005f0b8 + n * 16 + 8); }
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3ecb4.c */
-extern char *FUN_0003e6f0(int a); /* module prototype */
-extern char *FUN_0003e70c(int a); /* module prototype */
+extern char *str_int_to_dec(int a); /* module prototype */
+extern char *str_long_to_dec(int a); /* module prototype */
 extern void FUN_0003eb60(struct RES *r, int pos, int fh, int n); /* module prototype */
-extern void FUN_0003f580(char *msg); /* module prototype */
+extern void sys_fatal(char *msg); /* module prototype */
 /* FUN_0003ecb4 @ 0003ecb4 (-oa): types 6 and 7 call the same address under two names (ALT_00047590), so the cases are not merged. Make resource idx of group grp resident: load it through the loader for its type, mark it loaded and stamp its last use */
 #include <string.h>
 #define DAT_0005f0b8 ((struct GRP *)DAT_0005f0b8)
-#define FUN_00040700 ((unsigned (*)(void))FUN_00040700)
+#define pf_ticks ((unsigned (*)(void))pf_ticks)
 #pragma pack(1)
 /* struct RES: defined above */
 struct REC { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; void *data; };
 #pragma pack()
 struct GRP { int fh, nloaded, n; struct REC *rec; };
  extern void (*DAT_0005f0cc)(int, int); extern struct RES B0007b670_fk;
-extern void FUN_000410b0(void *);
+extern void mem_free(void *);
  
 extern void *FUN_0003fd9c(struct RES *, int), *FUN_000401a8(struct RES *, int), *FUN_000386c4(struct RES *, int), *FUN_00038020(struct RES *, int), *FUN_000474e0(struct RES *, int), *FUN_00047590(struct RES *, int), *ALT_00047590(struct RES *, int);
 /* the second name of the type-7 loader is an object-level alias of FUN_00047590 (one function, two C names, so the
@@ -445,10 +445,10 @@ void FUN_0003ecb4(int idx, int grp)
     char buf[80];
     if (idx < 0 || idx >= DAT_0005f0b8[grp].n) {
         strcpy(buf, "Attempt to load out-of-range: ");
-        strcat(buf, FUN_0003e6f0(idx));
+        strcat(buf, str_int_to_dec(idx));
         strcat(buf, "/");
-        strcat(buf, FUN_0003e70c(grp));
-        FUN_0003f580(buf);
+        strcat(buf, str_long_to_dec(grp));
+        sys_fatal(buf);
     }
     if (!DAT_0005f0b8[grp].rec[idx].loaded) {
         if (DAT_0005f0cc) DAT_0005f0cc(idx, grp);
@@ -461,19 +461,19 @@ void FUN_0003ecb4(int idx, int grp)
         case 5: DAT_0005f0b8[grp].rec[idx].data = FUN_000474e0(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 6: DAT_0005f0b8[grp].rec[idx].data = FUN_00047590(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 7: DAT_0005f0b8[grp].rec[idx].data = ALT_00047590(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        default: FUN_0003f580("Unknown resource type");
+        default: sys_fatal("Unknown resource type");
         }
         DAT_0005f0b8[grp].rec[idx].loaded = 1;
         DAT_0005f0b8[grp].rec[idx].type = B0007b670_fk.k;
         DAT_0005f0b8[grp].rec[idx].locked = 0;
-        if (B0007b670_fk.data) FUN_000410b0(B0007b670_fk.data);
+        if (B0007b670_fk.data) mem_free(B0007b670_fk.data);
         DAT_0005f0b8[grp].nloaded++;
     }
-    DAT_0005f0b8[grp].rec[idx].used = FUN_00040700() >> 5;
+    DAT_0005f0b8[grp].rec[idx].used = pf_ticks() >> 5;
 }
 
 #undef DAT_0005f0b8
-#undef FUN_00040700
+#undef pf_ticks
 #pragma pack()
 /* ---- from build/var/mod/parts/p3efd0.c */
 #define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
@@ -622,20 +622,20 @@ int *FUN_0003f29c(int a, int b)
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3f2e0.c */
 extern void FUN_0003e7f0(char *name, int n); /* module prototype */
-/* FUN_0003f2e0, FUN_0003f2ec: critical-error handler and game start-up (error handler, timer, sound config, mouse, sound driver) */
+/* sys_critical_error_handler, sys_init: critical-error handler and game start-up (error handler, timer, sound config, mouse, sound driver) */
 #include <dos.h>
 #include <conio.h>
 #include <string.h>
 #include <stdlib.h>
 #define FUN_0003e7f0 ((void (*)(int, int))FUN_0003e7f0)
-#define FUN_000412ec ((void (*)(void *, int, int))FUN_000412ec)
+#define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
 extern char *DAT_0005f050;
-extern unsigned short FUN_000390d0(unsigned short); extern void FUN_00040bb4(void), FUN_000412dc(int), FUN_00037d20(char *, int, int, int, int), FUN_000382bc(char *, int, int, int, int), FUN_00043d18(int, int), FUN_00043d38(int, int);
-extern void *FUN_0004104c(int); extern int FUN_000412a0(char *); extern short *FUN_00043b44(void);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), FUN_00037d20(char *, int, int, int, int), FUN_000382bc(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
 #define SW(o) (*(short *)(p + (o)))
-/* FUN_0003f2e0 @ 0003f2e0: _harderr handler: remember the error code, ignore the error */
-int __far FUN_0003f2e0(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
+/* sys_critical_error_handler @ 0003f2e0: _harderr handler: remember the error code, ignore the error */
+int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     DAT_0005f6f8 = errcode;
     return 0;
@@ -643,11 +643,11 @@ int __far FUN_0003f2e0(unsigned deverr, unsigned errcode, unsigned __far *devhdr
 
 extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
 extern char *DAT_0005f050;
-extern unsigned short FUN_000390d0(unsigned short); extern void FUN_00040bb4(void), FUN_000412dc(int), FUN_00037d20(char *, int, int, int, int), FUN_000382bc(char *, int, int, int, int), FUN_00043d18(int, int), FUN_00043d38(int, int);
-extern void *FUN_0004104c(int); extern int FUN_000412a0(char *); extern short *FUN_00043b44(void);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), FUN_00037d20(char *, int, int, int, int), FUN_000382bc(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
 
-/* FUN_0003f2ec @ 0003f2ec */
-void FUN_0003f2ec(int a, int b)
+/* sys_init @ 0003f2ec */
+void sys_init(int a, int b)
 {
     char *p; int f;
     DAT_0005ef53 = 0x182;
@@ -655,21 +655,21 @@ void FUN_0003f2ec(int a, int b)
     DAT_0005ef68 = 1;
     DAT_0005ef3c = 0xff;
     DAT_0005f0c0 = -1;
-    _harderr(FUN_0003f2e0);
-    FUN_00040bb4();
-    FUN_000390d0(0);
+    _harderr(sys_critical_error_handler);
+    irq_install();
+    rng_seed_from_ticks(0);
     if (_argc != 2) {
-        DAT_0005f050 = FUN_0004104c(0x100);
+        DAT_0005f050 = mem_alloc(0x100);
         memset(DAT_0005f050, 0, 0x100);
     } else DAT_0005f050 = (char *)atoi(_argv[1]);
     if (!DAT_0005f050[0x64]) {
-        f = FUN_000412a0("sound.cfg");
-        FUN_000412ec(DAT_0005f050, 0x3b, f);
-        FUN_000412dc(f);
+        f = pf_file_open_read("sound.cfg");
+        pf_file_read(DAT_0005f050, 0x3b, f);
+        pf_file_close(f);
         DAT_0005f050[0x64] = 1;
         DAT_0005f050[0x66] = 1;
     }
-    DAT_0005f04c = FUN_00043b44();
+    DAT_0005f04c = mouse_reset();
     p = DAT_0005f050;
     if (SW(8) != 0x71) {
         if (SW(8) == 0x79) {
@@ -679,13 +679,13 @@ void FUN_0003f2ec(int a, int b)
         if (SW(0x14)) FUN_00037d20(p + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
         FUN_000382bc(p + 0x16, SW(0), SW(2), SW(4), SW(6));
     }
-    FUN_00043d18(0, 0x27e);
-    FUN_00043d38(0, 0xc7);
+    mouse_set_range_x(0, 0x27e);
+    mouse_set_range_y(0, 0xc7);
     if (a) FUN_0003e7f0(a, b);
 }
 
 #undef FUN_0003e7f0
-#undef FUN_000412ec
+#undef pf_file_read
 #undef SW
 /* ---- from build/var/mod/parts/p3f468.c */
 extern void FUN_0003ecb4(int idx, int grp); /* module prototype */
@@ -709,83 +709,83 @@ void FUN_0003f468(char *a, int b, char c)
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f4e0.c */
 extern void FUN_0003ea9c(void); /* module prototype */
-/* FUN_0003f4e0 @ 0003f4e0: shut down sound, video and input */
+/* sys_shutdown_devices @ 0003f4e0: shut down sound, video and input */
 #include "snd.h"
-extern short *FUN_00043b44(void); extern void FUN_000385d4(void), FUN_00037ecc(void), FUN_00040c38(void);
+extern short *mouse_reset(void); extern void FUN_000385d4(void), FUN_00037ecc(void), irq_restore(void);
 extern int DAT_0005ee78, DAT_0005ee40; extern struct RF *DAT_0005f0b8; extern char *DAT_0005f050;
-void FUN_0003f4e0(void)
+void sys_shutdown_devices(void)
 {
     int snd; char *p;
-    FUN_00043b44();
+    mouse_reset();
     p = DAT_0005f050;
     snd = DAT_0005ee78 | DAT_0005ee40;
     if (*(short *)(p + 8) != 0x71) {
         FUN_000385d4();
         if (*(short *)(p + 0x14)) FUN_00037ecc();
-        if (snd) FUN_000462be(0);
+        if (snd) ail_shutdown(0);
     }
     if (DAT_0005f0b8) FUN_0003ea9c();
-    FUN_00040c38();
+    irq_restore();
 }
 
 /* ---- from build/var/mod/parts/p3f540.c */
-extern void FUN_0003f4e0(void); /* module prototype */
+extern void sys_shutdown_devices(void); /* module prototype */
 extern int FUN_0003f5f4(char *msg, int mode); /* module prototype */
-/* FUN_0003f540 @ 0003f540, FUN_0003f554 @ 0003f554, FUN_0003f860 @ 0003f860, FUN_0003f868 @ 0003f868: shutdown
-   and the quit key.  One file because FUN_0003f868 calls FUN_0003f554(1), which 10.0a expands one level: the
-   nested FUN_0003f540 call stays a call (recipe 26), while FUN_0003f554 itself expands FUN_0003f540. */
+/* sys_exit @ 0003f540, sys_shutdown @ 0003f554, sys_request_quit @ 0003f860, sys_poll_quit @ 0003f868: shutdown
+   and the quit key.  One file because sys_poll_quit calls sys_shutdown(1), which 10.0a expands one level: the
+   nested sys_exit call stays a call (recipe 26), while sys_shutdown itself expands sys_exit. */
 #include <string.h>
-extern void FUN_000476f0(void); void exit(int);
+extern void app_exit_hook(void); void exit(int);
 extern void FUN_000390f4(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
-/* FUN_0003f540: shut the video down and exit */
-void FUN_0003f540(int code) { FUN_000476f0(); exit(code); }
+/* sys_exit: shut the video down and exit */
+void sys_exit(int code) { app_exit_hook(); exit(code); }
 
-extern void FUN_000476f0(void); void exit(int);
+extern void app_exit_hook(void); void exit(int);
 extern void FUN_000390f4(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
 
-/* FUN_0003f554: shut the display down; with quit set also exit to DOS */
-void FUN_0003f554(int quit)
+/* sys_shutdown: shut the display down; with quit set also exit to DOS */
+void sys_shutdown(int quit)
 {
     FUN_000390f4(0xff);
-    FUN_0003f4e0();
-    if (quit) FUN_0003f540(1);
+    sys_shutdown_devices();
+    if (quit) sys_exit(1);
 }
 
 /* ---- from build/var/mod/parts/p3f580.c */
-extern void FUN_0003f4e0(void); /* module prototype */
+extern void sys_shutdown_devices(void); /* module prototype */
 extern int FUN_0003f5f4(char *msg, int mode); /* module prototype */
-/* FUN_0003f580 @ 0003f580: fatal error: show msg in the game's own box when possible, shut down, print it and exit(1) */
- extern void FUN_000390f4(int), FUN_000411e8(char *), FUN_000476f0(void); void exit(int);
+/* sys_fatal @ 0003f580: fatal error: show msg in the game's own box when possible, shut down, print it and exit(1) */
+ extern void FUN_000390f4(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
 extern int DAT_0005f0c0; extern unsigned char DAT_0005f0b1;
-void FUN_0003f580(char *msg)
+void sys_fatal(char *msg)
 {
     int k;
     if (DAT_0005f0c0 != -1 && !(DAT_0005f0b1 & 0x80)) {
         k = FUN_0003f5f4(msg, 0);
         FUN_000390f4(0xff);
-        FUN_0003f4e0();
-        if (k == 0x54) FUN_000411e8(msg);
+        sys_shutdown_devices();
+        if (k == 0x54) pf_dos_print(msg);
     } else {
         FUN_000390f4(0xff);
-        FUN_0003f4e0();
-        FUN_000411e8(msg);
+        sys_shutdown_devices();
+        pf_dos_print(msg);
     }
-    FUN_000476f0();
+    app_exit_hook();
     exit(1);
 }
 
 /* ---- from build/var/mod/parts/p3f5f4.c */
-extern int FUN_0003e614(unsigned t, int flags); /* module prototype */
+extern int sys_wait_ticks(unsigned t, int flags); /* module prototype */
 #define FUN_000391b0 ((void (*)(unsigned char))FUN_000391b0)
 /* FUN_0003f5f4 @ 0003f5f4: message box: save the top strip, print msg centred, wait (mode > 1: timed, 1: Y/N, 0: space or T), restore; returns the key (module 0x3e340 is -oa. Frame slots of pg/lim: no register is involved (Q1 no clobber, Q2 equal live ranges, Q4 both stay in memory across the calls); Q3 the slot order follows the order of the conflict list, which -oa extends by the globals; declaration order fitted with tools/modclimb.py under -oa, 14 compiles) */
-extern void FUN_000411e8(char *), FUN_000392bc(void *, int, int, int, int), FUN_00039cec(int, int, int, int, int), FUN_000404f4(int, int), FUN_000403c8(char *, int), FUN_0003a104(int), FUN_0003932c(void *, int, int, int, int), FUN_000410b0(void *);
-extern int FUN_0004058c(void), FUN_00040594(void), FUN_00040288(char *, int), FUN_00040aec(void); extern void *FUN_0004104c(int);
+extern void pf_dos_print(char *), FUN_000392bc(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), FUN_000404f4(int, int), FUN_000403c8(char *, int), pf_video_set_split_row(int), FUN_0003932c(void *, int, int, int, int), mem_free(void *);
+extern int FUN_0004058c(void), FUN_00040594(void), FUN_00040288(char *, int), pf_key_get(void); extern void *mem_alloc(int);
 extern unsigned char DAT_0005ef3c, DAT_0005ef4d, DAT_0005ef4e, DAT_0005ef3e, DAT_0005f0c4; extern int DAT_0005f0c0; extern short DAT_0005ef47;
 int FUN_0003f5f4(char *msg, int mode)
 {
@@ -801,10 +801,10 @@ int FUN_0003f5f4(char *msg, int mode)
         FUN_000391b0(0);
         w -= 8;
     }
-    save = FUN_0004104c(DAT_0005ef3e * 0x140);
+    save = mem_alloc(DAT_0005ef3e * 0x140);
     w--;
     FUN_000392bc(save, 0, 0, DAT_0005ef3e, 0x140);
-    for (k = 0; k < DAT_0005ef3e; k++) FUN_00039cec(k, 0, k, w, DAT_0005f0c4 - k);
+    for (k = 0; k < DAT_0005ef3e; k++) pf_video_draw_line(k, 0, k, w, DAT_0005f0c4 - k);
     if (DAT_0005f0c0 != -1 && msg) {
         FUN_000404f4(0, 0xa0 - FUN_00040288(msg, DAT_0005f0c0) / 2);
         FUN_000403c8(msg, DAT_0005f0c0);
@@ -812,62 +812,62 @@ int FUN_0003f5f4(char *msg, int mode)
     if (DAT_0005ef3c == 5 && DAT_0005ef4e) {
         lim = DAT_0005ef47;
         h = 0xc8 - DAT_0005ef3e;
-        if (DAT_0005ef47 > h) FUN_0003a104(h);
+        if (DAT_0005ef47 > h) pf_video_set_split_row(h);
     }
-    if (mode > 1) FUN_0003e614(mode, 0);
+    if (mode > 1) sys_wait_ticks(mode, 0);
     else if (mode == 1) {
-        do key = FUN_00040aec(); while (key != 0x4e && key != 0x59 && key != 0x53);
+        do key = pf_key_get(); while (key != 0x4e && key != 0x59 && key != 0x53);
         if (key == 0x53) key = 0x59;
     } else {
-        do key = FUN_00040aec(); while (key != 0x20 && key != 0x54);
+        do key = pf_key_get(); while (key != 0x20 && key != 0x54);
     }
     FUN_0003932c(save, 0, 0, DAT_0005ef3e, 0x140);
-    FUN_000410b0(save);
+    mem_free(save);
     FUN_000391b0(pg);
     FUN_000404f4(ox, oy);
-    if (DAT_0005ef3c == 5 && lim != 0xff && DAT_0005ef4e) FUN_0003a104(lim);
+    if (DAT_0005ef3c == 5 && lim != 0xff && DAT_0005ef4e) pf_video_set_split_row(lim);
     return key;
     }
-    FUN_000411e8(msg);
+    pf_dos_print(msg);
     return 0;
 }
 
 #undef FUN_000391b0
 /* ---- from build/var/mod/parts/p3f83c.c */
-/* FUN_0003f83c @ 0003f83c: set the top bit of the display flags */
+/* sys_quit_disable @ 0003f83c: set the top bit of the display flags */
 extern unsigned char DAT_0005f0b1;
-void FUN_0003f83c(void) { DAT_0005f0b1 |= 0x80; }
+void sys_quit_disable(void) { DAT_0005f0b1 |= 0x80; }
 
 /* ---- from build/var/mod/parts/p3f844.c */
-/* FUN_0003f844 @ 0003f844: clear the top bit of the display flags */
+/* sys_quit_enable @ 0003f844: clear the top bit of the display flags */
 extern unsigned char DAT_0005f0b1;
-void FUN_0003f844(void) { DAT_0005f0b1 &= 0x7f; }
+void sys_quit_enable(void) { DAT_0005f0b1 &= 0x7f; }
 
 /* ---- from build/var/mod/parts/p3f84c.c */
-/* FUN_0003f84c @ 0003f84c: true when the top display flag is clear */
+/* sys_quit_enabled @ 0003f84c: true when the top display flag is clear */
 extern unsigned char DAT_0005f0b1;
-int FUN_0003f84c(void) { return (DAT_0005f0b1 & 0x80) == 0; }
+int sys_quit_enabled(void) { return (DAT_0005f0b1 & 0x80) == 0; }
 
 /* ---- from build/var/mod/parts/p3f860.c */
-extern void FUN_0003f4e0(void); /* module prototype */
+extern void sys_shutdown_devices(void); /* module prototype */
 extern int FUN_0003f5f4(char *msg, int mode); /* module prototype */
-extern void FUN_000476f0(void); void exit(int);
+extern void app_exit_hook(void); void exit(int);
 extern void FUN_000390f4(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
 
-/* FUN_0003f868: poll the quit key: run the idle hook, and when the quit request is pending ask "Quit <name> (Y/N) ?";
+/* sys_poll_quit: poll the quit key: run the idle hook, and when the quit request is pending ask "Quit <name> (Y/N) ?";
    on Y shut down and exit */
-void FUN_0003f868(void);
-void FUN_0003f860(void) { DAT_0005f0b1 |= 1; FUN_0003f868(); }
+void sys_poll_quit(void);
+void sys_request_quit(void) { DAT_0005f0b1 |= 1; sys_poll_quit(); }
 
-extern void FUN_000476f0(void); void exit(int);
+extern void app_exit_hook(void); void exit(int);
 extern void FUN_000390f4(int);
 extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
 
 
-void FUN_0003f868(void)
+void sys_poll_quit(void)
 {
     char buf[80];
     if (DAT_0005f0c8) DAT_0005f0c8();
@@ -877,7 +877,7 @@ void FUN_0003f868(void)
         strcpy(buf, "Quit ");
         if (DAT_0005f0bc) strcat(buf, DAT_0005f0bc);
         strcat(buf, " (Y/N) ?");
-        if (FUN_0003f5f4(buf, 1) == 'Y') FUN_0003f554(1);
+        if (FUN_0003f5f4(buf, 1) == 'Y') sys_shutdown(1);
         DAT_0005f0b2 = 0;
         DAT_0005f0b1 = 0;
     }

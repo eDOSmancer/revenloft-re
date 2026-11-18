@@ -42,8 +42,8 @@ void FUN_000270ac(void)
 /* ---- from build/var/mod/parts/p271d0.c */
 /* FUN_000271d0 (write len bytes or report the error) and FUN_000271fc: save the current level state to work\levNNN.dat: header, map rows, the two per-column object lists, monsters, items, doors, event table, map size, automap and the variable block, then the section offset table at offset 1 */
 #include "world.h"
-extern void FUN_00041380(char *), FUN_000412dc(int), FUN_0003f580(char *), FUN_00011558(void);
-extern int FUN_000412c8(char *), FUN_000412b4(char *), FUN_0004131c(int, int, int), FUN_00041304(void *, unsigned, int), FUN_00011c28(void);
+extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), FUN_00011558(void);
+extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), FUN_00011c28(void);
 extern unsigned char DAT_0005a79d, DAT_0005cf50, DAT_00051760[], DAT_00055760[];
 extern char DAT_0005819c[], *DAT_00058190, *DAT_00058194;
 
@@ -53,11 +53,11 @@ extern unsigned char *DAT_0005cb3c[], *DAT_0005cd3c[];
 extern char B00064d80_ay[], B00072238_dL[2], B00067618_e7[], *DAT_0005cf44;
 void FUN_000271d0(void *p, int len, int fd)
 {
-    if (FUN_00041304(p, len, fd) != len) FUN_0003f580(DAT_00058190);
+    if (pf_file_write(p, len, fd) != len) sys_fatal(DAT_00058190);
 }
 
-extern void FUN_00041380(char *), FUN_000412dc(int), FUN_0003f580(char *), FUN_00011558(void);
-extern int FUN_000412c8(char *), FUN_000412b4(char *), FUN_0004131c(int, int, int), FUN_00041304(void *, unsigned, int), FUN_00011c28(void);
+extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), FUN_00011558(void);
+extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), FUN_00011c28(void);
 extern unsigned char DAT_0005a79d, DAT_0005cf50, DAT_00051760[], DAT_00055760[];
 extern char DAT_0005819c[], *DAT_00058190, *DAT_00058194;
 extern unsigned short B000698e0_b7[];
@@ -71,12 +71,12 @@ void FUN_000271fc(int lvl)
     DAT_000581a4 = lvl / 100 + '0';
     DAT_000581a6 = lvl % 10 + '0';
     DAT_000581a5 = (lvl - lvl / 100 * 100) / 10 + '0';
-    FUN_00041380(DAT_0005819c);
-    FUN_000412dc(FUN_000412c8(DAT_0005819c));
-    fd = FUN_000412b4(DAT_0005819c);
-    if (fd == -1) FUN_0003f580(DAT_00058194);
+    pf_file_delete(DAT_0005819c);
+    pf_file_close(pf_file_create(DAT_0005819c));
+    fd = pf_file_open_rw(DAT_0005819c);
+    if (fd == -1) sys_fatal(DAT_00058194);
     o0 = 0x1d;
-    FUN_0004131c(0x1d, 0, fd);
+    pf_file_seek(0x1d, 0, fd);
     FUN_000271d0(((char *)&B00075618_b1), 0x2a4, fd);
     o1 = o0 + 0x2a4;
     for (n = 0; n < B00075618_b1.h; n++) {
@@ -134,7 +134,7 @@ void FUN_000271fc(int lvl)
     n = FUN_00011c28();
     FUN_000271d0(&n, 4, fd);
     FUN_000271d0(DAT_00055760, n, fd);
-    FUN_0004131c(1, 0, fd);
+    pf_file_seek(1, 0, fd);
     FUN_000271d0(&o0, 4, fd);
     FUN_000271d0(&o1, 4, fd);
     FUN_000271d0(&o2, 4, fd);
@@ -142,7 +142,7 @@ void FUN_000271fc(int lvl)
     FUN_000271d0(&o4, 4, fd);
     FUN_000271d0(&o5, 4, fd);
     FUN_000271d0(&o6, 4, fd);
-    FUN_000412dc(fd);
+    pf_file_close(fd);
 }
 
 /* ---- from build/var/mod/parts/p27838.c */
@@ -272,10 +272,10 @@ extern unsigned char DAT_0005bf38, DAT_0005c02f, DAT_0005c02a, DAT_0005c02d, DAT
 extern unsigned char DAT_0005cf50, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_00051760[], DAT_00055760[];
 extern short B0007b61c_dd[];
 extern unsigned char *DAT_0005cb3c[], *DAT_0005cd3c[];  
-extern void FUN_0002c124(int), FUN_00029ccc(int), FUN_0004131c(int, int, int), FUN_000412ec(void *, unsigned, int), FUN_0003f580(char *), FUN_00038dcc(int);
-extern void FUN_000410b0(void *), FUN_00030850(void), FUN_000412dc(int), FUN_00041edc(int), FUN_00041f38(int), FUN_00041f94(void);
+extern void FUN_0002c124(int), FUN_00029ccc(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), FUN_00038dcc(int);
+extern void mem_free(void *), FUN_00030850(void), pf_file_close(int), FUN_00041edc(int), FUN_00041f38(int), FUN_00041f94(void);
 extern void FUN_00029cf4(void), FUN_00038ef0(void), FUN_00038e58(int, int, int), FUN_0002f8e0(int), FUN_000100b8(void), FUN_0002c160(int), FUN_00010010(int, int), FUN_0001ccf4(void);
-extern int FUN_000412a0(char *), FUN_00039050(void), FUN_00039048(void), FUN_0002c328(int, int, int, int), FUN_0002c1dc(int), FUN_000253fc(void); extern void *FUN_0004104c(int);
+extern int pf_file_open_read(char *), FUN_00039050(void), FUN_00039048(void), FUN_0002c328(int, int, int, int), FUN_0002c1dc(int), FUN_000253fc(void); extern void *mem_alloc(int);
 void FUN_000281b4(int lvl)
 {
     int t; short n; unsigned char *tmp; int saved; int old; int fh; int k; int off; char name[11] = "levels.dat"; unsigned char it[10]; int j; int from; unsigned char *p; int cnt; int o;
@@ -290,54 +290,54 @@ void FUN_000281b4(int lvl)
     DAT_0005819c[10] = lvl % 10 + '0';
     DAT_0005819c[9] = (lvl - lvl / 100 * 100) / 10 + '0';
     DAT_0005bf38 = 0;
-    fh = FUN_000412a0(DAT_0005819c);
+    fh = pf_file_open_read(DAT_0005819c);
     if (fh != -1) {
         from = 0;
-        FUN_0004131c(0x1d, 0, fh);
+        pf_file_seek(0x1d, 0, fh);
     } else {
-        fh = FUN_000412a0(name);
-        if (fh == -1) FUN_0003f580(DAT_00058198);
-        FUN_0004131c(lvl * 4 + 4, 0, fh);
-        FUN_000412ec(&off, 4, fh);
+        fh = pf_file_open_read(name);
+        if (fh == -1) sys_fatal(DAT_00058198);
+        pf_file_seek(lvl * 4 + 4, 0, fh);
+        pf_file_read(&off, 4, fh);
         from = 1;
-        FUN_0004131c(off + 0x1d, 0, fh);
+        pf_file_seek(off + 0x1d, 0, fh);
     }
     DAT_0005c6c8 = lvl;
-    FUN_000412ec(((unsigned char *)&B00075618_b1), 0x2a4, fh);
+    pf_file_read(((unsigned char *)&B00075618_b1), 0x2a4, fh);
     j = B00075618_b1.b4;
     if (FUN_00039050() != j || FUN_00039048() != 1) FUN_00038dcc(0x9c4);
     FUN_000270ac();
     memset(M000698e0_b7, 0, 0x8000);
-    for (k = 0; k < B00075618_b1.h; k++) FUN_000412ec(M000698e0_b7 + B00075618_b1.w * k, B00075618_b1.w * sizeof(short), fh);
+    for (k = 0; k < B00075618_b1.h; k++) pf_file_read(M000698e0_b7 + B00075618_b1.w * k, B00075618_b1.w * sizeof(short), fh);
     for (k = 0; k < 0x80; k++) {
         if (DAT_0005cb3c[k]) {
-            FUN_000410b0(DAT_0005cb3c[k]);
+            mem_free(DAT_0005cb3c[k]);
             DAT_0005cb3c[k] = 0;
         }
     }
     memset(DAT_0005cb3c, 0, B00075618_b1.w * 4);
     for (k = 0; k < 0x80; k++) {
         if (DAT_0005cd3c[k]) {
-            FUN_000410b0(DAT_0005cd3c[k]);
+            mem_free(DAT_0005cd3c[k]);
             DAT_0005cd3c[k] = 0;
         }
     }
     memset(DAT_0005cd3c, 0, B00075618_b1.w * 4);
     if (DAT_0005cf44) {
-        FUN_000410b0(DAT_0005cf44);
+        mem_free(DAT_0005cf44);
         DAT_0005cf44 = 0;
     }
     cnt = 0;
     if (from == 1) { struct REC rec;
-        tmp = FUN_0004104c(0x2bc);
+        tmp = mem_alloc(0x2bc);
         for (k = cnt; k < B00075618_b1.w; k++) {
-            FUN_000412ec(&n, 2, fh);
+            pf_file_read(&n, 2, fh);
             if (n) {
-                DAT_0005cb3c[k] = FUN_0004104c((n + 1) * 10);
+                DAT_0005cb3c[k] = mem_alloc((n + 1) * 10);
                 memset(DAT_0005cb3c[k], 0, (n + 1) * 10);
                 p = tmp + cnt * 10;
                 for (j = 0, o = 0; j < n; j++) {
-                    FUN_000412ec(it, 10, fh);
+                    pf_file_read(it, 10, fh);
                     if (it[0] == 1) {
                         cnt++;
                         memmove(p, it, 10);
@@ -353,7 +353,7 @@ void FUN_000281b4(int lvl)
             n = 0;
             for (j = 0; j < cnt; j++) if ((tmp + j * 10)[5] == k) n++;
             if (n) {
-                DAT_0005cd3c[k] = FUN_0004104c((n + 1) * 10);
+                DAT_0005cd3c[k] = mem_alloc((n + 1) * 10);
                 memset(DAT_0005cd3c[k], 0, (n + 1) * 10);
                 for (j = 0, o = 0, p = tmp; j < n; p += 10) {
                     if (p[5] == k) {
@@ -364,9 +364,9 @@ void FUN_000281b4(int lvl)
                 }
             }
         }
-        FUN_000410b0(tmp);
+        mem_free(tmp);
         for (k = 0; B00075618_b1.nent > k; k++) {
-            FUN_000412ec(&rec, 0xb, fh);
+            pf_file_read(&rec, 0xb, fh);
             M00064d80_ay[k].a = rec.a;
             M00064d80_ay[k].b = rec.b;
             M00064d80_ay[k].c = rec.c;
@@ -384,7 +384,7 @@ void FUN_000281b4(int lvl)
             if ((unsigned short)M00064d80_ay[k].kind == 8) M00064d80_ay[k].hp = 0x37;
         }
         for (k = 0; k < B00075618_b1.ndoor; k++) {
-            FUN_000412ec(&rec, 0xb, fh);
+            pf_file_read(&rec, 0xb, fh);
             M00072238_dL[k].a = rec.a;
             M00072238_dL[k].b = rec.b;
             M00072238_dL[k].c = rec.c;
@@ -398,7 +398,7 @@ void FUN_000281b4(int lvl)
             M00072238_dL[k].cell = M00072238_dL[k].c * B00075618_b1.w + M00072238_dL[k].a;
         }
         for (k = 0; k < B00075618_b1.n4; k++) {
-            FUN_000412ec(&rec, 0xb, fh);
+            pf_file_read(&rec, 0xb, fh);
             if (rec.kind == 0x54) rec.kind = 0x58;
             M00067618_e7[k].a = rec.a;
             M00067618_e7[k].b = rec.b;
@@ -412,37 +412,37 @@ void FUN_000281b4(int lvl)
         }
     } else {
         for (k = cnt; k < B00075618_b1.w; k++) {
-            FUN_000412ec(&n, 2, fh);
+            pf_file_read(&n, 2, fh);
             if (n) {
-                DAT_0005cb3c[k] = FUN_0004104c((n + 1) * 10);
+                DAT_0005cb3c[k] = mem_alloc((n + 1) * 10);
                 memset(DAT_0005cb3c[k], 0, (n + 1) * 10);
-                FUN_000412ec(DAT_0005cb3c[k], n * 10, fh);
+                pf_file_read(DAT_0005cb3c[k], n * 10, fh);
             }
         }
-        FUN_000412ec(&DAT_0005cf50, 1, fh);
+        pf_file_read(&DAT_0005cf50, 1, fh);
         for (k = 0; k < B00075618_b1.w; k++) {
-            FUN_000412ec(&n, 2, fh);
+            pf_file_read(&n, 2, fh);
             if (n) {
-                DAT_0005cd3c[k] = FUN_0004104c((n + 1) * 10);
+                DAT_0005cd3c[k] = mem_alloc((n + 1) * 10);
                 memset(DAT_0005cd3c[k], 0, (n + 1) * 10);
-                FUN_000412ec(DAT_0005cd3c[k], n * 10, fh);
+                pf_file_read(DAT_0005cd3c[k], n * 10, fh);
             }
         }
-        FUN_000412ec(M00064d80_ay, B00075618_b1.nent * 0x16, fh);
-        FUN_000412ec(&k, 2, fh);
-        FUN_000412ec(M00072238_dL, B00075618_b1.ndoor * 0x16, fh);
-        FUN_000412ec(M00067618_e7, B00075618_b1.n4 * 0x16, fh);
+        pf_file_read(M00064d80_ay, B00075618_b1.nent * 0x16, fh);
+        pf_file_read(&k, 2, fh);
+        pf_file_read(M00072238_dL, B00075618_b1.ndoor * 0x16, fh);
+        pf_file_read(M00067618_e7, B00075618_b1.n4 * 0x16, fh);
     }
     FUN_00027a68();
     if (DAT_0005c02f) FUN_00030850();
-    DAT_0005cf44 = FUN_0004104c(0x514);
-    FUN_000412ec(DAT_0005cf44, 0x514, fh);
-    FUN_0004131c(4, 1, fh);
-    FUN_000412ec(DAT_00051760, B00075618_b1.w * B00075618_b1.h, fh);
-    FUN_000412ec(&k, 4, fh);
+    DAT_0005cf44 = mem_alloc(0x514);
+    pf_file_read(DAT_0005cf44, 0x514, fh);
+    pf_file_seek(4, 1, fh);
+    pf_file_read(DAT_00051760, B00075618_b1.w * B00075618_b1.h, fh);
+    pf_file_read(&k, 4, fh);
     memset(DAT_00055760, 0, 0x800);
-    if (k < 0x7ff) FUN_000412ec(DAT_00055760, k, fh);
-    FUN_000412dc(fh);
+    if (k < 0x7ff) pf_file_read(DAT_00055760, k, fh);
+    pf_file_close(fh);
     if (B00075618_b1.solo == 0xff) {
         FUN_00041edc(DAT_000581ad[lvl * 3]);
         FUN_00041f38(DAT_000581ae[lvl * 3]);

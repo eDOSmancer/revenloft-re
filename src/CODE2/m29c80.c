@@ -2,10 +2,10 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 unsigned char B000640a0_hC[16];
 /* BSS end */
-/* Module: FUN_00029c80, FUN_00029cc4, FUN_00029ccc, FUN_00029cf4, FUN_00029d18, FUN_0002a064, FUN_0002a0b0,
-   FUN_0002a1d0, FUN_0002a1f4, FUN_0002a220, FUN_0002a344, FUN_0002a3b8, FUN_0002a510, FUN_0002a5b0,
-   FUN_0002a724, FUN_0002a8c8, FUN_0002a9f8, FUN_0002aacc, FUN_0002ab20, FUN_0002a288, FUN_0002ac0c,
-   FUN_0002ac38, FUN_0002ae30 */
+/* Module: FUN_00029c80, FUN_00029cc4, FUN_00029ccc, FUN_00029cf4, mouse_event_callback, mouse_install_handler, mouse_init_cursor,
+   mouse_refresh_cursor, mouse_poll_buttons, mouse_toggle_capture, FUN_0002a344, mouse_get_clamped, FUN_0002a510, FUN_0002a5b0,
+   FUN_0002a724, FUN_0002a8c8, FUN_0002a9f8, FUN_0002aacc, FUN_0002ab20, FUN_0002a288, mouse_begin_view_click,
+   mouse_click_move, mouse_poll_move_input */
 /* STANDIN: the cursor record (0x585fc) and the mouse record (0x59e31) are defined here as their first member's bytes
    followed by the members other modules name as scalars (DAT_00058600 / 58602, DAT_00059e33 / 35 / 37 / 39: -oa memory
    nodes there); this module reads them as records through the first symbol's address, which gives the same code as a
@@ -14,12 +14,12 @@ unsigned char B000640a0_hC[16];
 #define MOUSEV (*(struct MOUSE *)DAT_00059e31)
 /* ---- from build/var/mod/parts/p29c80.c */
 /* FUN_00029c80 @ 00029c80 */
-extern unsigned FUN_00040700(void); extern void FUN_00032ce0(int, int, int);
+extern unsigned pf_ticks(void); extern void FUN_00032ce0(int, int, int);
 extern unsigned char DAT_0005a79c; extern unsigned DAT_0005a790; extern int DAT_0005a794, DAT_0005a798, DAT_0005a7e8, DAT_0005a7e4;
 void FUN_00029c80(void)
 {
     if (DAT_0005a79c) {
-        if (FUN_00040700() > DAT_0005a790) {
+        if (pf_ticks() > DAT_0005a790) {
             FUN_00032ce0(DAT_0005a794, DAT_0005a798, 2);
             DAT_0005a79c = 0;
         }
@@ -59,18 +59,18 @@ void FUN_00029cf4(void)
 /* ---- from build/var/mod/parts/p29d18.c */
 extern void FUN_0002aacc(void); /* module prototype */
 extern void FUN_0002a288(void); /* module prototype */
-/* FUN_00029d18 @ 00029d18: mouse driver event callback (event mask ev, buttons btn, position x/y or the joystick record p): queue clicks, auto-repeat the map clicks, turn joystick deflection into cursor keys and redraw the cursor (saves every register but eax) */
+/* mouse_event_callback @ 00029d18: mouse driver event callback (event mask ev, buttons btn, position x/y or the joystick record p): queue clicks, auto-repeat the map clicks, turn joystick deflection into cursor keys and redraw the cursor (saves every register but eax) */
 #include "records.h"
-#define FUN_00040700 ((int (*)(void))FUN_00040700)
+#define pf_ticks ((int (*)(void))pf_ticks)
 extern unsigned char DAT_00059e31[2]; extern struct CLIPR DAT_0005ef69;
-extern int FUN_0003e34c(void); extern void FUN_0002f820(void), FUN_00032ce0(int, int, int), FUN_00040748(int), FUN_000407f0(int), FUN_00039738(void *), FUN_000396c0(int, int, int, int);
+extern int mouse_is_swift(void); extern void FUN_0002f820(void), FUN_00032ce0(int, int, int), kbd_held_remove(int), kbd_held_add(int), FUN_00039738(void *), FUN_000396c0(int, int, int, int);
 extern short DAT_0005a6be, DAT_0005a6bc, DAT_0005cf48, DAT_0005a6ba, DAT_0005a6b4, DAT_0005a6b6, DAT_0005a6b8, DAT_0005a6c2, DAT_0005a6c4, DAT_0005a6c6, DAT_0005a6c8, DAT_0005a6ca;
 extern unsigned char DAT_0005d680, DAT_0005a79c, DAT_0005c025; extern unsigned DAT_0005a790; extern int DAT_0005a794, DAT_0005a798, DAT_0005a6cc, DAT_0005a6d0, DAT_0005a6d4, DAT_0005a6d8;
-#pragma aux FUN_00029d18 modify exact [eax gs];
-void FUN_00029d18(int ev, int btn, int x, int y, short *p)
+#pragma aux mouse_event_callback modify exact [eax gs];
+void mouse_event_callback(int ev, int btn, int x, int y, short *p)
 {
     int t, e;
-    t = FUN_0003e34c();
+    t = mouse_is_swift();
     x >>= 1;
     if (t) {
         y = ((p[1] + 0x1fc0) * 0x18f + 0x1fa0) / 0x3f40;
@@ -85,12 +85,12 @@ void FUN_00029d18(int ev, int btn, int x, int y, short *p)
         e = ev & ~8;
         if (!DAT_0005a79c) {
             DAT_0005a79c = 1;
-            t = FUN_00040700();
+            t = pf_ticks();
             ev = e;
             DAT_0005a794 = y;
             DAT_0005a798 = x;
             DAT_0005a790 = t + DAT_0005c025;
-        } else if ((unsigned)FUN_00040700() < DAT_0005a790) {
+        } else if ((unsigned)pf_ticks() < DAT_0005a790) {
             FUN_00032ce0(DAT_0005a794, DAT_0005a798, 8);
             DAT_0005a79c = 0;
             ev = e;
@@ -99,22 +99,22 @@ void FUN_00029d18(int ev, int btn, int x, int y, short *p)
     if (DAT_0005cf48 == 1 && (ev & 0xa)) FUN_00032ce0(y, x, btn);
     if (ev & 0xff80) {
         if (ev & 0x1000) {
-            FUN_00040748(0x48);
-            FUN_00040748(0x50);
-            if (p[3] < -1000) FUN_000407f0(0x48);
-            if (p[3] > 1000) FUN_000407f0(0x50);
+            kbd_held_remove(0x48);
+            kbd_held_remove(0x50);
+            if (p[3] < -1000) kbd_held_add(0x48);
+            if (p[3] > 1000) kbd_held_add(0x50);
         }
         if (ev & 0x4000) {
-            FUN_00040748(0x47);
-            FUN_00040748(0x49);
-            if (p[5] < -1000) FUN_000407f0(0x49);
-            if (p[5] > 1000) FUN_000407f0(0x47);
+            kbd_held_remove(0x47);
+            kbd_held_remove(0x49);
+            if (p[5] < -1000) kbd_held_add(0x49);
+            if (p[5] > 1000) kbd_held_add(0x47);
         }
         if (ev & 0x2000) {
-            FUN_00040748(0x4f);
-            FUN_00040748(0x51);
-            if (p[4] > 1000) FUN_000407f0(0x4f);
-            if (p[4] < -1000) FUN_000407f0(0x51);
+            kbd_held_remove(0x4f);
+            kbd_held_remove(0x51);
+            if (p[4] > 1000) kbd_held_add(0x4f);
+            if (p[4] < -1000) kbd_held_add(0x51);
         }
     }
     if (MOUSEV.on >= 1 && DAT_0005cf48 == 1 && !DAT_0005a6ba) {
@@ -141,16 +141,16 @@ void FUN_00029d18(int ev, int btn, int x, int y, short *p)
     }
 }
 
-#undef FUN_00040700
+#undef pf_ticks
 /* ---- from build/var/mod/parts/p2a064.c */
-/* FUN_0002a064 @ 0002a064: install the mouse event handler for event mask m (INT 33h function 0Ch) */
+/* mouse_install_handler @ 0002a064: install the mouse event handler for event mask m (INT 33h function 0Ch) */
 #include <i86.h>
 extern union REGS DAT_0005a7ac, DAT_0005a7c8; extern struct SREGS DAT_0005a79e;
-extern void __far FUN_00037894();
-#pragma aux FUN_0002a064 modify [eax];
-void FUN_0002a064(int m)
+extern void __far mouse_callback_stub();
+#pragma aux mouse_install_handler modify [eax];
+void mouse_install_handler(int m)
 {
-    void (__far *h)() = FUN_00037894;
+    void (__far *h)() = mouse_callback_stub;
     DAT_0005a7ac.w.ax = 0xc;
     DAT_0005a7ac.w.cx = m;
     DAT_0005a7ac.x.edx = FP_OFF(h);
@@ -159,24 +159,24 @@ void FUN_0002a064(int m)
 }
 
 /* ---- from build/var/mod/parts/p2a0b0.c */
-extern void FUN_0002a064(int m); /* module prototype */
+extern void mouse_install_handler(int m); /* module prototype */
 extern void FUN_0002aacc(void); /* module prototype */
-/* FUN_0002a0b0 @ 0002a0b0: initialise the mouse driver and the cursor state */
+/* mouse_init_cursor @ 0002a0b0: initialise the mouse driver and the cursor state */
 #include "records.h"
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
 void *memmove(void *, const void *, unsigned);
-extern int FUN_0003e340(void); extern void FUN_00043d38(int, int), FUN_00043d18(int, int), FUN_00043c90(int, int), FUN_000396c0(int, int, int, int); extern char *FUN_00043cb0(void); extern void *FUN_0003f29c(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_000396c0(int, int, int, int); extern char *mouse_read_status(void); extern void *FUN_0003f29c(int, int);
 extern short DAT_0005a6b8, DAT_0005a6b4, DAT_0005a6b6; extern unsigned char DAT_00059e21[]; extern unsigned char DAT_0005ef4e, DAT_0005880d[]; extern int B000758dc_cl;
-void FUN_0002a0b0(void)
+void mouse_init_cursor(void)
 {
     int k, j; char *p; void *q; short mx, my;
-    CURSV.on = FUN_0003e340();
+    CURSV.on = mouse_present();
     if (CURSV.on) {
-        FUN_00043d38(0, 0x18f);
-        FUN_00043d18(0, 0x27e);
-        FUN_00043c90(0xc8, 0xa0);
-        p = FUN_00043cb0();
+        mouse_set_range_y(0, 0x18f);
+        mouse_set_range_x(0, 0x27e);
+        mouse_set_pos(0xc8, 0xa0);
+        p = mouse_read_status();
         MOUSEV.on = 0;
         DAT_0005a6b8 = 0;
         MOUSEV.b = 0;
@@ -195,64 +195,64 @@ void FUN_0002a0b0(void)
         q = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
         memmove(DAT_0005880d, q, 0x1614);
         FUN_000396c0(0, 0, 0x18f, 0x13f);
-        FUN_0002a064(0xffff);
+        mouse_install_handler(0xffff);
     }
 }
 
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
-extern int FUN_0003e340(void); extern void FUN_00043d38(int, int), FUN_00043d18(int, int), FUN_00043c90(int, int), FUN_000396c0(int, int, int, int); extern char *FUN_00043cb0(void); extern void *FUN_0003f29c(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_000396c0(int, int, int, int); extern char *mouse_read_status(void); extern void *FUN_0003f29c(int, int);
 extern short DAT_0005a6b8, DAT_0005a6b4, DAT_0005a6b6; extern unsigned char DAT_00059e21[]; extern unsigned char DAT_0005ef4e, DAT_0005880d[]; extern int B000758dc_cl;
 
-extern void FUN_00043b44(void);
-/* FUN_0002a1d0 @ 0002a1d0: refresh the mouse cursor (redraw it when it is shown) */
-void FUN_0002a1d0(void)
+extern void mouse_reset(void);
+/* mouse_refresh_cursor @ 0002a1d0: refresh the mouse cursor (redraw it when it is shown) */
+void mouse_refresh_cursor(void)
 {
     if (CURSV.on) {
         if (MOUSEV.on) FUN_0002aacc();
-        FUN_00043b44();
+        mouse_reset();
     }
 }
 
 /* ---- from build/var/mod/parts/p2a1f4.c */
-/* FUN_0002a1f4 @ 0002a1f4: poll the mouse buttons (stored in DAT_00059e35); returns the left/right bits */
+/* mouse_poll_buttons @ 0002a1f4: poll the mouse buttons (stored in DAT_00059e35); returns the left/right bits */
 #include "records.h"
-#define FUN_00043cb0 ((short *(*)(void))FUN_00043cb0)
+#define mouse_read_status ((short *(*)(void))mouse_read_status)
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
-extern void FUN_0003f868(void); 
+extern void sys_poll_quit(void); 
 
-int FUN_0002a1f4(void)
+int mouse_poll_buttons(void)
 {
-    FUN_0003f868();
+    sys_poll_quit();
     if (CURSV.on) {
-        short *p = FUN_00043cb0();
+        short *p = mouse_read_status();
         MOUSEV.b = *p;
         return *p & 3;
     }
     return 0;
 }
 
-#undef FUN_00043cb0
+#undef mouse_read_status
 /* ---- from build/var/mod/parts/p2a220.c */
 extern void FUN_0002aacc(void); /* module prototype */
 extern void FUN_0002a288(void); /* module prototype */
-/* m2a220: FUN_0002a220 ends in a call of FUN_0002a288 (defined in f2a9f8.c after FUN_0002ab20), which 10.0a turns into a jump
+/* m2a220: mouse_toggle_capture ends in a call of FUN_0002a288 (defined in f2a9f8.c after FUN_0002ab20), which 10.0a turns into a jump
    and lays FUN_0002a288's head behind (see the note there). */
 #include "records.h"
 extern unsigned char DAT_00059e31[2];
-extern void FUN_00043c90(int, int);
+extern void mouse_set_pos(int, int);
 extern short DAT_0005cf48; extern int DAT_0005a7f0, DAT_0005a7f4;
 
 void mouse_motion(void);
 #pragma aux mouse_motion = 0xb8 0x0b 0x00 0x00 0x00 0xcd 0x33 modify [eax ecx edx];
-/* FUN_0002a220 @ 0002a220: toggle mouse capture: restore or save the cursor position, reset the motion counters, redraw the cursor (falls into FUN_0002a288) */
-void FUN_0002a220(void)
+/* mouse_toggle_capture @ 0002a220: toggle mouse capture: restore or save the cursor position, reset the motion counters, redraw the cursor (falls into FUN_0002a288) */
+void mouse_toggle_capture(void)
 {
     FUN_0002aacc();
     DAT_0005cf48 ^= 1;
     if (DAT_0005cf48 == 1) {
-        FUN_00043c90(DAT_0005a7f0, DAT_0005a7f4);
+        mouse_set_pos(DAT_0005a7f0, DAT_0005a7f4);
         MOUSEV.x = DAT_0005a7f0;
         MOUSEV.y = DAT_0005a7f4;
     } else {
@@ -289,10 +289,10 @@ void FUN_0002a344(short a, unsigned char b)
 }
 
 /* ---- from build/var/mod/parts/p2a3b8.c */
-/* FUN_0002a3b8 @ 0002a3b8: read the mouse position, clamping it to the active region; returns 1 when it was clamped/active */
-extern void FUN_00043c90(int, int), FUN_0002f820(void);
+/* mouse_get_clamped @ 0002a3b8: read the mouse position, clamping it to the active region; returns 1 when it was clamped/active */
+extern void mouse_set_pos(int, int), FUN_0002f820(void);
 extern unsigned char DAT_0005d680; extern short DAT_0005a6be, DAT_0005a6bc, DAT_0005a6b4, DAT_0005a6b6, DAT_0005a6b8;
-int FUN_0002a3b8(short *px, short *py, short *pb)
+int mouse_get_clamped(short *px, short *py, short *pb)
 {
     int r, x, y;
     r = 0;
@@ -302,7 +302,7 @@ int FUN_0002a3b8(short *px, short *py, short *pb)
             else if (DAT_0005a6b4 > 0x187) DAT_0005a6b4 = 0x187;
             if (DAT_0005a6b6 < 0x7e) DAT_0005a6b6 = 0x7e;
             else if (DAT_0005a6b6 > 0xc3) DAT_0005a6b6 = 0xc3;
-            FUN_00043c90(DAT_0005a6b4, DAT_0005a6b6);
+            mouse_set_pos(DAT_0005a6b4, DAT_0005a6b6);
             r = 1;
         }
         if (DAT_0005a6bc) {
@@ -313,7 +313,7 @@ int FUN_0002a3b8(short *px, short *py, short *pb)
             if (y < 0x11) y = 0x11;
             else if (y >= 0x120) y = 0x11f;
             if (DAT_0005a6b4 != x || DAT_0005a6b6 != y) {
-                FUN_00043c90(x, y);
+                mouse_set_pos(x, y);
                 DAT_0005a6b4 = x;
                 DAT_0005a6b6 = y;
             }
@@ -365,18 +365,18 @@ extern void FUN_0002ab20(int x, int y); /* module prototype */
 extern void FUN_0002a288(void); /* module prototype */
 /* MATCH in round 47 (module 0x29c80 -oa) with the held item and its flag as one record (struct HELD DAT_00058600, .id / .f; include/records.h): the two scalars were -oa memory nodes whose presence ordered the 4-savings tie group (round 38's tietrace class A, t32 before t28); as members they are none. No other change. */
 /* NEAR MISS Round 38 (module 0x29c80, real 10.0a): q is an int. 10.0a narrows `x ^ 1` to the narrowest register part (xor al,1 in the else branch, also for an int argument); in ESI, which has no byte part, that is the 16-bit xor si,1, used unextended because q is 32-bit: the original's mov esi,ebx before the call / xor si,1 / push esi / index without movsx come out exactly (24 -> 31 lines only by a 1-byte shift: same size 372). Left: the memmove destination address is formed in ESI in place (orig: mov eax,esi and the address in EAX); tietrace class A: forcing the 4-savings group with t32 before t28 gives 0 lines; tiewhat: insert a node of savings 0-1 at pre-sort 3 or 11, or 5-19 at 13/14/22; sibling spellings (DAT_00058600 != spr, 1 <= DAT_00059e37, 1 ^ pg: 7 combinations) neutral. */
-/* Round 18 (module 0x29c80, 9 lines): FUN_0003a020 takes a byte page (the else branch pushes eax after xor al,1), while the if branch computes q with xor si,1 and indexes DAT_00059e3a with esi unextended. FUN_0003a020(short) / (unsigned char) with q short, unsigned short or int: 11-23 lines (worse). Round 27 (re-derived, 0 compiles): the original loads pg as a dword into ebx; FUN_000391c8 gets movzx bl (unsigned char parameter), FUN_0003e590 ebx (int), FUN_0003a020 a char-typed value pushed unextended (else: mov eax,ebx; xor al,1); in the if branch q = pg ^ 1 is formed by a 16-bit xor si,1 and used unextended both as the FUN_0003a020 argument and as the DAT_00059e3a index (mov eax,esi; shl eax,10). An index used without movsx/movzx after a 16-bit op is what 10.0a does for a value whose upper half it knows (copy of the dword pg): the candidates are q as a 16-bit view of a copy of pg (e.g. union or q = pg; ((short *)&q)[0] ^= 1), not tested for lack of budget. */
-/* NEAR MISS 372/372 (-3s -ox -oe -oa -ot, module 0x29c80; the other differences in context are call targets shifted by the parked FUN_0002a288). 2026-11-10 (module round, task B4): first difference at 0x2a679: the original copies pg to esi (q) before FUN_0003e590(pg), xors si 16-bit after the call, pushes esi unextended and indexes the memmove destination through eax = esi; ours computes q after the call (mov eax,ebx; xor al,1; movsx esi,ax). Q1: FUN_0003e590 preserves esi in both. Q2: q is live from before the call in the original (assigned before it). Q3: n/a. Q4: n/a. Tried (3): int q + FUN_0003a020(short) + q = pg before the call, q ^= 1 after (38 lines); short q with the same statements (12, unchanged); short q + short prototype (17). */
-/* NEAR MISS ~8 instr: same open problem as wip/f2a724.c. The original does q = pg in esi before FUN_0003e590(pg), then a 16-bit `xor si,1`, pushes esi unextended to FUN_0003a020, and indexes DAT_00059e3a with esi copied to eax (no extension). Findings: a short q fixes the spr*0x41 operand order; a FUN_0003a020(short) prototype pushes a short unextended; int q gives xor si,1 only with the short prototype. No combination tried gives all three */
+/* Round 18 (module 0x29c80, 9 lines): pf_video_copy_page takes a byte page (the else branch pushes eax after xor al,1), while the if branch computes q with xor si,1 and indexes DAT_00059e3a with esi unextended. pf_video_copy_page(short) / (unsigned char) with q short, unsigned short or int: 11-23 lines (worse). Round 27 (re-derived, 0 compiles): the original loads pg as a dword into ebx; FUN_000391c8 gets movzx bl (unsigned char parameter), FUN_0003e590 ebx (int), pf_video_copy_page a char-typed value pushed unextended (else: mov eax,ebx; xor al,1); in the if branch q = pg ^ 1 is formed by a 16-bit xor si,1 and used unextended both as the pf_video_copy_page argument and as the DAT_00059e3a index (mov eax,esi; shl eax,10). An index used without movsx/movzx after a 16-bit op is what 10.0a does for a value whose upper half it knows (copy of the dword pg): the candidates are q as a 16-bit view of a copy of pg (e.g. union or q = pg; ((short *)&q)[0] ^= 1), not tested for lack of budget. */
+/* NEAR MISS 372/372 (-3s -ox -oe -oa -ot, module 0x29c80; the other differences in context are call targets shifted by the parked FUN_0002a288). 2026-11-10 (module round, task B4): first difference at 0x2a679: the original copies pg to esi (q) before FUN_0003e590(pg), xors si 16-bit after the call, pushes esi unextended and indexes the memmove destination through eax = esi; ours computes q after the call (mov eax,ebx; xor al,1; movsx esi,ax). Q1: FUN_0003e590 preserves esi in both. Q2: q is live from before the call in the original (assigned before it). Q3: n/a. Q4: n/a. Tried (3): int q + pf_video_copy_page(short) + q = pg before the call, q ^= 1 after (38 lines); short q with the same statements (12, unchanged); short q + short prototype (17). */
+/* NEAR MISS ~8 instr: same open problem as wip/f2a724.c. The original does q = pg in esi before FUN_0003e590(pg), then a 16-bit `xor si,1`, pushes esi unextended to pf_video_copy_page, and indexes DAT_00059e3a with esi copied to eax (no extension). Findings: a short q fixes the spr*0x41 operand order; a pf_video_copy_page(short) prototype pushes a short unextended; int q gives xor si,1 only with the short prototype. No combination tried gives all three */
 /* FUN_0002a5b0 @ 0002a5b0: flip to page pg with the mouse cursor showing item spr (shape c); copies the palette page across */
 #include "world.h"
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
-extern void FUN_000391c8(unsigned char), FUN_0003e590(int), FUN_0003a078(int, int, int, int, int, int, int), FUN_0003e5d4(void);
+extern void FUN_000391c8(unsigned char), FUN_0003e590(int), pf_video_copy_rect(int, int, int, int, int, int, int), FUN_0003e5d4(void);
 extern void *FUN_0003f29c(int, int);
 extern short DAT_0005a6ba;
 extern unsigned char DAT_00058603[], DAT_00059e3a[][0x400]; extern unsigned char DAT_00059e31[2];
-extern void FUN_0003a020(int);
+extern void pf_video_copy_page(int);
 extern short DAT_000585fc[2];
 void FUN_0002a5b0(int pg, short spr, unsigned char c)
 {
@@ -401,7 +401,7 @@ void FUN_0002a5b0(int pg, short spr, unsigned char c)
         FUN_000391c8(pg);
         FUN_0003e590(pg);
         q = pg ^ 1;
-        FUN_0003a020(q);
+        pf_video_copy_page(q);
         MOUSEV.pg = pg ^ 1;
         memmove(DAT_00059e3a[q], DAT_00059e3a[pg], 0x400);
         FUN_0002ab20(mx, my);
@@ -412,7 +412,7 @@ void FUN_0002a5b0(int pg, short spr, unsigned char c)
     } else {
         FUN_000391c8(pg);
         FUN_0003e590(pg);
-        FUN_0003a020(pg ^ 1);
+        pf_video_copy_page(pg ^ 1);
         MOUSEV.pg = pg ^ 1;
         FUN_0003e5d4();
     }
@@ -424,7 +424,7 @@ extern void FUN_0002a288(void); /* module prototype */
 /* MATCH (round 47, module 0x29c80 -oa): the cursor record (struct CURSOR DAT_000585fc: on, spr, id, f) and the mouse record (struct MOUSE DAT_00059e31: x, y, b, on, pg) as one symbol each (include/records.h). As eight scalars they were eight -oa memory nodes; the grid of round 47 (which of them are members) gives 0 lines for this function and for FUN_0002a5b0 only with all eight as members. No other change; the notes below describe the scalar forms. */
 /* NEAR MISS (round 47) 10 -> 6 instruction lines, 416 -> 420/420 bytes in module 0x29c80: the held item and its flag as one record (struct HELD, as FUN_0002a5b0 which matches with it): spr is in esi at entry as the original and everything equals it except the memmove destination: the original copies q (mov eax,esi; shl eax,0xa; add eax,OFFSET; push eax), ours shifts esi in place. Named with the real trace: the shift temp t36 has EAX and ESI at moves-saved 2 only if the + OFFSET temp t40 was allocated before it (as t32 before t28 in FUN_0002a5b0); here t36 precedes t40 in the 4-savings tie group. Replay (tw.py): removing mx or my or one of the temps of the image block, or inserting one node of any savings at pre-sort 17..33 (the memory nodes and parameters) gives it. 22 compiles, none: six sibling spellings and their combination, the three final stores in the listing's order, q assigned in the argument, pg ^ 1 in the else branch (all the same 6); 0x585fc / 0x585fe as members of the held record (8-15), the mouse position / state 0x59e31..0x59e39 as one record (8-18). Most likely untested cause: one more global of this function is a scalar memory node in the original (or the held flag is not in the record while the id is), i.e. the exact extent of the 0x585fc.. and 0x59e31.. records. */
 /* NEAR MISS Round 38 (module 0x29c80 with FUN_0002a5b0's int q, real 10.0a): the whole q / memmove / else tail now equals the original (int q: xor si,1, address through eax); the 86 lines (416/420 bytes) are only the top: spr in EAX/AX here, ESI in the original (FUN_0002a5b0's spr takes EDX in both), and the encodings that follow from it (cwde vs movsx eax,si, ax vs si stores: the 4 bytes). tietrace class C (no tie order: spr t3 savings 4); 7 sibling spellings from FUN_0002a5b0 (spr != DAT_00059e37 >= 1, declaration order) neutral. */
-/* NEAR MISS (round 19): 9 lines in module 0x29c80 (-oa). First difference: spr is loaded into esi at entry in the original (ours eax, the DAT_00059e37 temp then takes esi instead of eax), and the original converts spr with `movsx eax,si` between the two stores DAT_00058600 = spr / DAT_000585fe = spr (the int copy conflicts with spr, so they get two registers); ours stores both and widens in place (cwde). Then the item-table address operand tie of recipe 42. Not explained: what keeps eax..ecx from spr in the original. Tried: DAT_000585fe = DAT_00058600 = spr (9), the DAT_000585fe store moved after the -1 test head (9). 3 real compiles. Round 27 (re-derived, 0 compiles): the original loads pg as a dword into ebx; FUN_000391c8 gets movzx bl (unsigned char parameter), FUN_0003e590 ebx (int), FUN_0003a020 a char-typed value pushed unextended (else: mov eax,ebx; xor al,1); in the if branch q = pg ^ 1 is formed by a 16-bit xor si,1 and used unextended both as the FUN_0003a020 argument and as the DAT_00059e3a index (mov eax,esi; shl eax,10). An index used without movsx/movzx after a 16-bit op is what 10.0a does for a value whose upper half it knows (copy of the dword pg): the candidates are q as a 16-bit view of a copy of pg (e.g. union or q = pg; ((short *)&q)[0] ^= 1), not tested for lack of budget. */
+/* NEAR MISS (round 19): 9 lines in module 0x29c80 (-oa). First difference: spr is loaded into esi at entry in the original (ours eax, the DAT_00059e37 temp then takes esi instead of eax), and the original converts spr with `movsx eax,si` between the two stores DAT_00058600 = spr / DAT_000585fe = spr (the int copy conflicts with spr, so they get two registers); ours stores both and widens in place (cwde). Then the item-table address operand tie of recipe 42. Not explained: what keeps eax..ecx from spr in the original. Tried: DAT_000585fe = DAT_00058600 = spr (9), the DAT_000585fe store moved after the -1 test head (9). 3 real compiles. Round 27 (re-derived, 0 compiles): the original loads pg as a dword into ebx; FUN_000391c8 gets movzx bl (unsigned char parameter), FUN_0003e590 ebx (int), pf_video_copy_page a char-typed value pushed unextended (else: mov eax,ebx; xor al,1); in the if branch q = pg ^ 1 is formed by a 16-bit xor si,1 and used unextended both as the pf_video_copy_page argument and as the DAT_00059e3a index (mov eax,esi; shl eax,10). An index used without movsx/movzx after a 16-bit op is what 10.0a does for a value whose upper half it knows (copy of the dword pg): the candidates are q as a 16-bit view of a copy of pg (e.g. union or q = pg; ((short *)&q)[0] ^= 1), not tested for lack of budget. */
 /* NEAR MISS 416/420 under the module's -oa (40 lines), 420/420 without (18 lines; module 0x29c80). 2026-11-10 (module round, task B4): same problem as FUN_0002a5b0 (q = pg ^ 1 kept in esi, the memmove destination formed in eax from a copy); not worked separately. Q1: no clobber. Q2: q is not live after the memmove in the original either, so the copy is not a longer range. Q3/Q4: n/a. Tried: none this round (shares FUN_0002a5b0's 3 experiments). */
 /* NEAR MISS 1 byte: everything matches except the memmove destination: the original copies q (pg ^ 1, in esi) to eax before the shift, this version shifts esi in place. Needed: sprite pointer through a local, q an int variable (gives the 16-bit xor si,1 and the push esi). Tried: q unsigned, char-pointer address form */
 /* 2026-11-10: with my = DAT_00059e31; mx = DAT_00059e33; FUN_0002ab20(my, mx) (names then swapped; this file) the mouse slots match and only the 1-byte memmove destination is left (shift in place vs mov eax,esi copy; classify SHAPE 8/18 because of the address shift). q types, pg types, no q (CSE of pg ^ 1), &x[q][0] and *(x + q) forms do not change it */
@@ -433,7 +433,7 @@ extern void FUN_0002a288(void); /* module prototype */
 #include "world.h"
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
-extern void FUN_000391c8(unsigned char), FUN_0003e590(int), FUN_0003a078(int, int, int, int, int, int, int), FUN_0003e5d4(void);
+extern void FUN_000391c8(unsigned char), FUN_0003e590(int), pf_video_copy_rect(int, int, int, int, int, int, int), FUN_0003e5d4(void);
 extern void *FUN_0003f29c(int, int);
 extern short DAT_0005a6ba;
 extern unsigned char DAT_00058603[], DAT_00059e3a[][0x400]; extern unsigned char DAT_00059e31[2];
@@ -461,7 +461,7 @@ void FUN_0002a724(int pg, short spr, unsigned char c, int x, int y, int w, int h
         FUN_000391c8(pg);
         FUN_0003e590(pg);
         q = pg ^ 1;
-        FUN_0003a078(q, x, y, x, y, w, h);
+        pf_video_copy_rect(q, x, y, x, y, w, h);
         MOUSEV.pg = 1 ^ pg;
         memmove(DAT_00059e3a[q], DAT_00059e3a[pg], 0x400);
         FUN_0002ab20(mx, my);
@@ -472,7 +472,7 @@ void FUN_0002a724(int pg, short spr, unsigned char c, int x, int y, int w, int h
     } else {
         FUN_000391c8(pg);
         FUN_0003e590(pg);
-        FUN_0003a078(1 ^ pg, x, y, x, y, w, h);
+        pf_video_copy_rect(1 ^ pg, x, y, x, y, w, h);
         MOUSEV.pg = 1 ^ pg;
         FUN_0003e5d4();
     }
@@ -486,7 +486,7 @@ extern void FUN_0002a288(void); /* module prototype */
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
 void *memmove(void *, const void *, unsigned);
-extern void FUN_0003a078(int, int, int, int, int, int, int);
+extern void pf_video_copy_rect(int, int, int, int, int, int, int);
 extern short DAT_0005a6ba; extern unsigned char DAT_00059e3a[][0x400];
 void FUN_0002a8c8(int pg, int x, int y, int w, int h)
 {
@@ -495,13 +495,13 @@ void FUN_0002a8c8(int pg, int x, int y, int w, int h)
         cx = MOUSEV.x;
         DAT_0005a6ba = 1;
         if (cx + 0x20 < x || cx > x + w || (cy = MOUSEV.y) + 0x10 < y || cy > y + h) {
-            FUN_0003a078(pg ^ 1, x, y, x, y, w, h);
+            pf_video_copy_rect(pg ^ 1, x, y, x, y, w, h);
         } else {
             old = MOUSEV.pg;
             MOUSEV.on--;
             MOUSEV.pg = pg;
             FUN_0002a288();
-            FUN_0003a078(pg ^ 1, x, y, x, y, w, h);
+            pf_video_copy_rect(pg ^ 1, x, y, x, y, w, h);
             memmove(DAT_00059e3a[pg ^ 1], DAT_00059e3a[pg], 0x400);
             FUN_0002ab20(cx, cy);
             MOUSEV.on++;
@@ -509,15 +509,15 @@ void FUN_0002a8c8(int pg, int x, int y, int w, int h)
         }
         DAT_0005a6ba = 0;
     } else {
-        FUN_0003a078(pg ^ 1, x, y, x, y, w, h);
+        pf_video_copy_rect(pg ^ 1, x, y, x, y, w, h);
     }
 }
 
 /* ---- from build/var/mod/parts/p2a9f8.c */
-extern int FUN_0002a3b8(short *px, short *py, short *pb); /* module prototype */
+extern int mouse_get_clamped(short *px, short *py, short *pb); /* module prototype */
 /* FUN_0002a9f8 @ 0002a9f8: show the back page; with the mouse cursor active, copy the cursor save area to the new page */
 #include "records.h"
-#define FUN_0003a020 ((void (*)(unsigned char))FUN_0003a020)
+#define pf_video_copy_page ((void (*)(unsigned char))pf_video_copy_page)
 #define FUN_0003e590 ((void (*)(unsigned char))FUN_0003e590)
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
@@ -531,7 +531,7 @@ void FUN_0002a9f8(void)
         DAT_0005a6ba = 1;
         old = MOUSEV.pg;
         FUN_0003e590(DAT_0005ef4e);
-        FUN_0003a020(DAT_0005ef4e ^ 1);
+        pf_video_copy_page(DAT_0005ef4e ^ 1);
         MOUSEV.pg = DAT_0005ef4e ^ 1;
         memmove(DAT_00059e3a[MOUSEV.pg], DAT_00059e3a[old], 0x400);
         FUN_0002aacc();
@@ -541,7 +541,7 @@ void FUN_0002a9f8(void)
         MOUSEV.pg = old;
     } else {
         FUN_0003e590(DAT_0005ef4e);
-        FUN_0003a020(DAT_0005ef4e ^ 1);
+        pf_video_copy_page(DAT_0005ef4e ^ 1);
         FUN_0003e5d4();
     }
 }
@@ -586,7 +586,7 @@ extern void FUN_00039804(int, int, int, unsigned char *); extern short DAT_0005a
  extern void FUN_000392bc(void *, int, int, int, int); extern int FUN_0003ae30(int, int);
 extern short DAT_0005a6c0;
 /* FUN_0002a288 @ 0002a288: show the mouse cursor (the first show saves the background and draws the cursor in the shape for
-   the spot under it). Defined here, after FUN_0002ab20, although its entry is at 0x2a288: FUN_0002a220 ends in a call of it,
+   the spot under it). Defined here, after FUN_0002ab20, although its entry is at 0x2a288: mouse_toggle_capture ends in a call of it,
    which 10.0a turns into a jump (call + ret), and the optimiser's StraightenCode hauls the code at the jump target up behind
    that jump as far as the first unconditional transfer (the `jmp` of the r == 2 case). The rest of the body stays here,
    at 0x2ab6c, where the source defines the function (round 49). */
@@ -596,7 +596,7 @@ void FUN_0002a288(void)
     if (!CURSV.on) return;
     if (!MOUSEV.on) {
         FUN_0003e590(MOUSEV.pg);
-        FUN_0002a3b8(&MOUSEV.x, &MOUSEV.y, &MOUSEV.b);
+        mouse_get_clamped(&MOUSEV.x, &MOUSEV.y, &MOUSEV.b);
         FUN_000392bc(DAT_00059e3a[MOUSEV.pg], MOUSEV.x, MOUSEV.y, 0x20, 0x10);
         r = FUN_0003ae30(MOUSEV.x, MOUSEV.y);
         if (DAT_0005a6c0) {
@@ -613,20 +613,20 @@ void FUN_0002a288(void)
     MOUSEV.on++;
 }
 
-#undef FUN_0003a020
+#undef pf_video_copy_page
 #undef FUN_0003e590
 /* ---- from build/var/mod/parts/p2ac0c.c */
-/* FUN_0002ac0c @ 0002ac0c: set a flag word */
+/* mouse_begin_view_click @ 0002ac0c: set a flag word */
 extern short DAT_0005a6bc;
-void FUN_0002ac0c(void) { DAT_0005a6bc = 1; }
+void mouse_begin_view_click(void) { DAT_0005a6bc = 1; }
 
 /* ---- from build/var/mod/parts/p2ac38.c */
-/* FUN_0002ac38 @ 0002ac38: click at (x, y) on the movement panel (big compass) or on the map's scroll arrows: set the move direction, scroll the map */
+/* mouse_click_move @ 0002ac38: click at (x, y) on the movement panel (big compass) or on the map's scroll arrows: set the move direction, scroll the map */
 struct R { short x0, y0, x1, y1, dx, dy; };
 extern struct R DAT_0005a6dc[7], DAT_0005a730[8];
 extern short DAT_0005a6bc, DAT_0005a6be, B000758fc_kL, B000758fe_j6;
 extern void FUN_0002f7f8(int, int);
-void FUN_0002ac38(int x, int y)
+void mouse_click_move(int x, int y)
 {
     int i;
     if (!DAT_0005a6bc && x >= 0x124 && x <= 0x187 && y >= 0x7e && y <= 0xc3) {
@@ -662,24 +662,24 @@ void FUN_0002ac38(int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p2ae30.c */
-extern void FUN_0002ac38(int x, int y); /* module prototype */
-/* FUN_0002ae30 @ 0002ae30: poll the mouse: buttons into DAT_00059e35; in capture mode read the motion counters (x clamped to +-160, right button drags it), otherwise act on the left button */
+extern void mouse_click_move(int x, int y); /* module prototype */
+/* mouse_poll_move_input @ 0002ae30: poll the mouse: buttons into DAT_00059e35; in capture mode read the motion counters (x clamped to +-160, right button drags it), otherwise act on the left button */
 #include "records.h"
-#define FUN_00043cb0 ((short *(*)(void))FUN_00043cb0)
+#define mouse_read_status ((short *(*)(void))mouse_read_status)
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
-extern void FUN_0003f868(void), FUN_0002f820(void); 
+extern void sys_poll_quit(void), FUN_0002f820(void); 
 extern short DAT_0005cf48, DAT_0005a6be, DAT_0005a6bc;
 extern int DAT_0005c6e8, DAT_0005c6ec, DAT_0005c6f0, DAT_0005c04c;
 short mickeys(void);
 #pragma aux mickeys = 0xb8 0x0b 0x00 0x00 0x00 0xcd 0x33 value [dx] modify [eax];
 short mickeys_y(void);
 #pragma aux mickeys_y = value [cx];
-void FUN_0002ae30(void)
+void mouse_poll_move_input(void)
 {
     if (CURSV.on) {
-        FUN_0003f868();
-        if (CURSV.on) MOUSEV.b = *FUN_00043cb0();
+        sys_poll_quit();
+        if (CURSV.on) MOUSEV.b = *mouse_read_status();
         if (!DAT_0005cf48) {
             DAT_0005c6e8 = mickeys();
             DAT_0005c6ec = mickeys_y();
@@ -697,7 +697,7 @@ void FUN_0002ae30(void)
         DAT_0005c6e8 = 0;
         DAT_0005c6f0 = 0;
         if (MOUSEV.b) {
-            if (MOUSEV.b & 1) FUN_0002ac38(MOUSEV.x, MOUSEV.y);
+            if (MOUSEV.b & 1) mouse_click_move(MOUSEV.x, MOUSEV.y);
         } else {
             DAT_0005a6be = 0;
             if (DAT_0005a6bc) {
@@ -712,7 +712,7 @@ void FUN_0002ae30(void)
     DAT_0005c6f0 = 0;
 }
 
-#undef FUN_00043cb0
+#undef mouse_read_status
 
 /* ---- module data _DATA 000585fc-0005a7f8 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */
 short DAT_000585fc[2] = { 0 };

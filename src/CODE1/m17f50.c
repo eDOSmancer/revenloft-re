@@ -1,52 +1,52 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 volatile unsigned char B000389d0_eu[24];
 /* BSS end */
-/* Module: FUN_00017f50, LAB_00017f5c, FUN_00017f8c, FUN_00017fa8, FUN_0001802c, FUN_0001808c, FUN_000180bc, FUN_00018270, FUN_00018278, FUN_0001828c, FUN_000182a4, FUN_000182c0, FUN_000182ec, FUN_00018304, FUN_0001831c, LAB_00018338, FUN_00018398, FUN_00018424, FUN_00018484 */
+/* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, irq_keyboard_handler, kbd_empty_stub, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key, pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
 #include "vmode.h"
 #define DAT_000323d7 (VID_000323d4.w)
 /* ---- from build/var/mod/parts/p17f50.c */
-/* FUN_00017f50 */
+/* pf_ticks */
 extern volatile int DAT_00032934;
-unsigned FUN_00017f50(void) { return DAT_00032934; }
+unsigned pf_ticks(void) { return DAT_00032934; }
 
 /* ---- from build/var/mod/parts/p17f5c.c */
-/* LAB_00017f5c @ 00017f5c: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
+/* irq_timer_handler @ 00017f5c: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
 
 extern void (__interrupt __far *DAT_0003292a)();
-extern void FUN_0001dde0(void);
-void __interrupt __far LAB_00017f5c(void)
+extern void app_tick_hook(void);
+void __interrupt __far irq_timer_handler(void)
 {
     DAT_00032934++;
-    FUN_0001dde0();
+    app_tick_hook();
     (*DAT_0003292a)();
 }
 
 /* ---- from build/var/mod/parts/p17f8c.c */
-/* FUN_00017f8c: set the timer tick counter with interrupts off */
+/* pf_ticks_set: set the timer tick counter with interrupts off */
 extern void _disable(void), _enable(void);
-void FUN_00017f8c(int v) { _disable(); DAT_00032934 = v; _enable(); }
+void pf_ticks_set(int v) { _disable(); DAT_00032934 = v; _enable(); }
 
 /* ---- from build/var/mod/parts/p17fa8.c */
-/* FUN_00017fa8 */
+/* kbd_held_remove */
 void *memmove(void *, const void *, unsigned); extern volatile unsigned char DAT_00032930, DAT_0003291a, DAT_00032919, B000389d0_eu[], B000389cf_eu[];
-void FUN_00017fa8(int k) { int i; for (i = 0; i < DAT_00032930; i++) if (B000389d0_eu[i] == k) { memmove((void *)&B000389d0_eu[i], (void *)&B000389d0_eu[i + 1], DAT_00032930 - i - 1); DAT_00032930--; break; } if (!DAT_00032930) DAT_0003291a = 0; else DAT_0003291a = B000389cf_eu[DAT_00032930]; DAT_00032919 = DAT_0003291a; }
+void kbd_held_remove(int k) { int i; for (i = 0; i < DAT_00032930; i++) if (B000389d0_eu[i] == k) { memmove((void *)&B000389d0_eu[i], (void *)&B000389d0_eu[i + 1], DAT_00032930 - i - 1); DAT_00032930--; break; } if (!DAT_00032930) DAT_0003291a = 0; else DAT_0003291a = B000389cf_eu[DAT_00032930]; DAT_00032919 = DAT_0003291a; }
 
 /* ---- from build/var/mod/parts/p1802c.c */
-/* FUN_0001802c */
-extern void FUN_00017fa8(int); extern volatile unsigned char DAT_00032930, DAT_0003291a, DAT_00032919, B000389d0_eu[];
-void FUN_0001802c(int k) { int i; for (i = 0; i < DAT_00032930; i++) if (B000389d0_eu[i] == k) { FUN_00017fa8(k); break; } B000389d0_eu[DAT_00032930] = k; DAT_00032930++; DAT_0003291a = k; DAT_00032919 = DAT_0003291a; }
+/* kbd_held_add */
+extern void kbd_held_remove(int); extern volatile unsigned char DAT_00032930, DAT_0003291a, DAT_00032919, B000389d0_eu[];
+void kbd_held_add(int k) { int i; for (i = 0; i < DAT_00032930; i++) if (B000389d0_eu[i] == k) { kbd_held_remove(k); break; } B000389d0_eu[DAT_00032930] = k; DAT_00032930++; DAT_0003291a = k; DAT_00032919 = DAT_0003291a; }
 
 /* ---- from build/var/mod/parts/p1808c.c */
 
-/* FUN_0001808c @ 0001808c: 1 when key code c is in the queued key list */
-int FUN_0001808c(int c) { int i; for (i = 0; i < DAT_00032930; i++) if (B000389d0_eu[i] == c) return 1; return 0; }
+/* pf_key_is_down @ 0001808c: 1 when key code c is in the queued key list */
+int pf_key_is_down(int c) { int i; for (i = 0; i < DAT_00032930; i++) if (B000389d0_eu[i] == c) return 1; return 0; }
 
 /* ---- from build/var/mod/parts/p180bc.c */
 #include <conio.h>
 extern volatile unsigned char DAT_00032918; extern unsigned char DAT_0003291b, DAT_0003291c, DAT_00032b01;
-extern void _disable(void), _enable(void), FUN_00017fa8(int), FUN_0001802c(int);
-/* FUN_000180bc @ 000180bc: keyboard interrupt handler: read the scan code, acknowledge the keyboard, track the shift/alt/ctrl state and the cursor keys, set the quit (Alt-Q), Esc and space flags */
-void __interrupt __far FUN_000180bc(void)
+extern void _disable(void), _enable(void), kbd_held_remove(int), kbd_held_add(int);
+/* irq_keyboard_handler @ 000180bc: keyboard interrupt handler: read the scan code, acknowledge the keyboard, track the shift/alt/ctrl state and the cursor keys, set the quit (Alt-Q), Esc and space flags */
+void __interrupt __far irq_keyboard_handler(void)
 {
     int k;
     k = inp(0x60);
@@ -64,7 +64,7 @@ void __interrupt __far FUN_000180bc(void)
         else if (k == 0x36) DAT_0003291b &= ~2;
         else if (k == 0x38) DAT_0003291b &= ~4;
         else if (k == 0x1d) DAT_0003291b &= ~8;
-        else if (k >= 0x47 && k <= 0x51) FUN_00017fa8(k);
+        else if (k >= 0x47 && k <= 0x51) kbd_held_remove(k);
         else DAT_0003291a = DAT_00032919;
     } else {
         if (k == 0x2a) DAT_0003291b |= 1;
@@ -73,7 +73,7 @@ void __interrupt __far FUN_000180bc(void)
         else if (k == 0x1d) DAT_0003291b |= 8;
         else {
             if (k >= 0x47 && k <= 0x51) {
-                FUN_0001802c(k);
+                kbd_held_add(k);
                 DAT_00032919 = k;
             }
             DAT_0003291a = k;
@@ -90,94 +90,94 @@ void __interrupt __far FUN_000180bc(void)
 }
 
 /* ---- from build/var/mod/parts/p18270.c */
-/* FUN_00018270 @ 00018270: empty */
-void FUN_00018270(void)
+/* kbd_empty_stub @ 00018270: empty */
+void kbd_empty_stub(void)
 {
 }
 
 /* ---- from build/var/mod/parts/p18278.c */
 extern unsigned char DAT_0003291b, DAT_0003291c; extern char B0003892f_eu[];  extern char *DAT_00032b08;
-extern int FUN_0001daa6(void), FUN_000163d8(void), FUN_0001d23a(int, int); extern int FUN_000163b8(int); extern void FUN_0001d9ca(int), FUN_0001a21c(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), FUN_0001a2b0(int, int);
-/* FUN_00018278 @ 00018278 */
-int FUN_00018278(int m) { return DAT_0003291b & m; }
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+/* pf_shift_state @ 00018278 */
+int pf_shift_state(int m) { return DAT_0003291b & m; }
 
 /* ---- from build/var/mod/parts/p1828c.c */
 extern unsigned char DAT_0003291b, DAT_0003291c; extern char B0003892f_eu[];  extern char *DAT_00032b08;
-extern int FUN_0001daa6(void), FUN_000163d8(void), FUN_0001d23a(int, int); extern int FUN_000163b8(int); extern void FUN_0001d9ca(int), FUN_0001a21c(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), FUN_0001a2b0(int, int);
-/* FUN_0001828c @ 0001828c: fetch and clear the pending key flag */
-int FUN_0001828c(void) { int v; v = DAT_0003291c; DAT_0003291c = 0; return v; }
+extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
+/* kbd_take_space @ 0001828c: fetch and clear the pending key flag */
+int kbd_take_space(void) { int v; v = DAT_0003291c; DAT_0003291c = 0; return v; }
 
 /* ---- from build/var/mod/parts/p182a4.c */
-/* FUN_000182a4 */
-extern void FUN_00019ae8(void);
-int FUN_000182a4(void) { FUN_00019ae8(); return DAT_0003291a != 0; }
+/* pf_key_pending */
+extern void sys_poll_quit(void);
+int pf_key_pending(void) { sys_poll_quit(); return DAT_0003291a != 0; }
 
 /* ---- from build/var/mod/parts/p182c0.c */
-/* FUN_000182c0 */
-extern void FUN_00019ae8(void); extern int DAT_00032938[];
-int FUN_000182c0(void) { int r; while (!DAT_0003291a) FUN_00019ae8(); r = DAT_00032938[DAT_0003291a]; DAT_0003291a = 0; return r; }
+/* pf_key_get */
+extern void sys_poll_quit(void); extern int DAT_00032938[];
+int pf_key_get(void) { int r; while (!DAT_0003291a) sys_poll_quit(); r = DAT_00032938[DAT_0003291a]; DAT_0003291a = 0; return r; }
 
 /* ---- from build/var/mod/parts/p182ec.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), FUN_0001a05c(int, int, int, int, int), FUN_0001a7e8(int, int, int, int, int), FUN_00018960(void);
+extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
-/* FUN_000182ec @ 000182ec */
-void FUN_000182ec(void) { DAT_00032930 = 0; DAT_00032919 = 0; }
+/* kbd_clear_held @ 000182ec */
+void kbd_clear_held(void) { DAT_00032930 = 0; DAT_00032919 = 0; }
 
 /* ---- from build/var/mod/parts/p18304.c */
 #define SB T13_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char DAT_0003291c; extern char B00038904_eu[], DAT_00038922[];
-extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), FUN_0001a05c(int, int, int, int, int), FUN_0001a7e8(int, int, int, int, int), FUN_00018960(void);
+extern void FUN_0001a5c8(int, struct SB *), FUN_0001a678(int, struct SB *), FUN_0001ae0c(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
-/* FUN_00018304 @ 00018304 */
-void FUN_00018304(void) { DAT_0003291a = DAT_00032919; DAT_0003291c = 0; }
+/* kbd_restore_last_key @ 00018304 */
+void kbd_restore_last_key(void) { DAT_0003291a = DAT_00032919; DAT_0003291c = 0; }
 
 #undef SB
 /* ---- from build/var/mod/parts/p1831c.c */
-/* FUN_0001831c */
-extern void FUN_00019ae8(void); extern int DAT_00032938[];
-int FUN_0001831c(void) { FUN_00019ae8(); return DAT_00032938[DAT_0003291a]; }
+/* pf_key_peek */
+extern void sys_poll_quit(void); extern int DAT_00032938[];
+int pf_key_peek(void) { sys_poll_quit(); return DAT_00032938[DAT_0003291a]; }
 
 /* ---- from build/var/mod/parts/p18338.c */
-/* LAB_00018338 @ 00018338: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
+/* irq_divide_handler @ 00018338: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
 #include <dos.h>
 extern void (__interrupt __far *DAT_0003291e)(), (__interrupt __far *DAT_0003292a)(), (__interrupt __far *DAT_00032924)();
-extern void FUN_000164dc(int), FUN_0001cf98(void);
-void __interrupt __far LAB_00018338(void)
+extern void FUN_000164dc(int), mouse_reset(void);
+void __interrupt __far irq_divide_handler(void)
 {
     FUN_000164dc(0xff);
-    FUN_0001cf98();
+    mouse_reset();
     _dos_setvect(9, DAT_0003291e);
     _dos_setvect(8, DAT_0003292a);
     (*DAT_00032924)();
 }
 
 /* ---- from build/var/mod/parts/p18398.c */
-/* FUN_00018398 */
+/* irq_install */
 #include <dos.h>
 extern unsigned char DAT_0003291d; extern void (__interrupt __far *DAT_0003291e)();
 extern void (__interrupt __far *DAT_0003292a)();
 extern void (__interrupt __far *DAT_00032924)();
-extern void __interrupt __far FUN_000180bc();
-extern void __interrupt __far LAB_00017f5c();
-extern void __interrupt __far LAB_00018338();
-void FUN_00018398(void) { if (!DAT_0003291d) { DAT_0003291e = _dos_getvect(9); _dos_setvect(9, FUN_000180bc); DAT_0003292a = _dos_getvect(8); _dos_setvect(8, LAB_00017f5c); DAT_00032924 = _dos_getvect(0); _dos_setvect(0, LAB_00018338); DAT_0003291d = 1; } }
+extern void __interrupt __far irq_keyboard_handler();
+extern void __interrupt __far irq_timer_handler();
+extern void __interrupt __far irq_divide_handler();
+void irq_install(void) { if (!DAT_0003291d) { DAT_0003291e = _dos_getvect(9); _dos_setvect(9, irq_keyboard_handler); DAT_0003292a = _dos_getvect(8); _dos_setvect(8, irq_timer_handler); DAT_00032924 = _dos_getvect(0); _dos_setvect(0, irq_divide_handler); DAT_0003291d = 1; } }
 
 /* ---- from build/var/mod/parts/p18424.c */
-/* FUN_00018424 */
+/* irq_restore */
 #include <dos.h>
 extern unsigned char DAT_0003291d; extern void (__interrupt __far *DAT_0003291e)();
 extern void (__interrupt __far *DAT_0003292a)();
 extern void (__interrupt __far *DAT_00032924)();
-void FUN_00018424(void) { if (DAT_0003291d) { _dos_setvect(9, DAT_0003291e); _dos_setvect(8, DAT_0003292a); _dos_setvect(0, DAT_00032924); DAT_0003291d = 0; } }
+void irq_restore(void) { if (DAT_0003291d) { _dos_setvect(9, DAT_0003291e); _dos_setvect(8, DAT_0003292a); _dos_setvect(0, DAT_00032924); DAT_0003291d = 0; } }
 
 /* ---- from build/var/mod/parts/p18484.c */
 extern unsigned char DAT_0003291d, DAT_00032b01; extern int DAT_00032b1c, DAT_00032b18;
-extern void FUN_0001a21c(int), FUN_00019ae8(void), FUN_0001da6c(int);
-/* FUN_00018484 @ 00018484 */
-int FUN_00018484(void) { return DAT_0003291d; }
+extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+/* irq_installed @ 00018484 */
+int irq_installed(void) { return DAT_0003291d; }
 
 /* ---- module data _DATA 00032918-00032a9c (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
 volatile unsigned char DAT_00032918 = 0;

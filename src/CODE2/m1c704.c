@@ -173,12 +173,12 @@ void FUN_0001ca38(int who)
 /* ---- from src/CODE2/f1cadc.c */
 /* FUN_0001cadc @ 0001cadc: the 400 falling raindrops/stars animation */
 int rand(void);
-extern void *FUN_0004104c(int); extern void FUN_000391b0(unsigned char), FUN_0003a078(int, int, int, int, int, int, int), FUN_000410b0(void *);
+extern void *mem_alloc(int); extern void FUN_000391b0(unsigned char), pf_video_copy_rect(int, int, int, int, int, int, int), mem_free(void *);
 extern int DAT_0005c050;
 void FUN_0001cadc(void)
 {
     char *p, *q; int k, done;
-    p = FUN_0004104c(3600);
+    p = mem_alloc(3600);
     FUN_000391b0(DAT_0005c050);
     for (k = 0; k < 400; k++) {
         *(int *)(p + k * 9) = 0;
@@ -193,7 +193,7 @@ void FUN_0001cadc(void)
                 if (*(int *)(q + 4) == 0) {
                     *(int *)(q + 4) = (unsigned)(rand() * 5) >> 15;
                     FUN_000391b0(DAT_0005c050);
-                    FUN_0003a078(DAT_0005c050 ^ 1, k, *(int *)q, k, *(int *)q, 1, 4);
+                    pf_video_copy_rect(DAT_0005c050 ^ 1, k, *(int *)q, k, *(int *)q, 1, 4);
                     FUN_000391b0(DAT_0005c050 ^ 1);
                     *(int *)q += 4;
                     if (*(int *)q >= 0x140) { done++; q[8] = 1; }
@@ -202,7 +202,7 @@ void FUN_0001cadc(void)
             k++; q += 9;
         } while (k < 400);
     } while (done != 400);
-    FUN_000410b0(p);
+    mem_free(p);
 }
 
 /* ---- from src/CODE2/f1cbc8.c */
@@ -210,8 +210,8 @@ extern void FUN_0001cadc(void); /* module prototype */
 /* FUN_0001cbc8 @ 0001cbc8: play the nine-frame animation (frames from the table, a sound on the first, the extra frame and level step at frame 6), then wait for a key press and continue with screen 0xc */
 extern int DAT_0005c050, B000758dc_cl, B000758d0_jK;
 extern void FUN_0002f1c8(void), FUN_0002ea78(void), FUN_0002f494(int), FUN_00038168(void), FUN_0002a9f8(void), FUN_000391b0(unsigned char);
-extern void FUN_0003e608(void), FUN_0003e510(int, int, int, int), FUN_0002ea04(void), FUN_00038c54(int, int), FUN_0002aacc(void), FUN_00037f24(int);
-extern void FUN_0002a288(void), FUN_0003e614(unsigned, int), FUN_000305b4(int); extern int FUN_0002a1f4(void);
+extern void sys_frame_mark(void), FUN_0003e510(int, int, int, int), FUN_0002ea04(void), FUN_00038c54(int, int), FUN_0002aacc(void), FUN_00037f24(int);
+extern void FUN_0002a288(void), sys_wait_ticks(unsigned, int), FUN_000305b4(int); extern int mouse_poll_buttons(void);
 void FUN_0001cbc8(void)
 {
     int fr[9] = { 0, 1, 0, 1, 0, 2, 3, 4, 5 };
@@ -224,7 +224,7 @@ void FUN_0001cbc8(void)
     FUN_000391b0(DAT_0005c050);
     FUN_0002f494(0);
     for (i = 0; i < 9; i++) {
-        FUN_0003e608();
+        sys_frame_mark();
         FUN_000391b0(DAT_0005c050);
         FUN_0003e510(4, 0x20, B000758dc_cl + 0x5d + fr[i], 0);
         FUN_0002ea04();
@@ -239,10 +239,10 @@ void FUN_0001cbc8(void)
             i++;
             FUN_0001cadc();
             FUN_0002a288();
-        } else FUN_0003e614(0x12, 0);
+        } else sys_wait_ticks(0x12, 0);
     }
-    while (FUN_0002a1f4()) ;
-    while (!FUN_0002a1f4()) ;
+    while (mouse_poll_buttons()) ;
+    while (!mouse_poll_buttons()) ;
     FUN_000305b4(0xc);
 }
 
@@ -510,7 +510,7 @@ extern void FUN_0001e284(struct M *m, unsigned char *def, int ctx, int dmg, int 
 #define DAT_0005d681 ((unsigned char *)&DAT_0005d681)
 #define M T63_M
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
-extern unsigned FUN_00040700(void);
+extern unsigned pf_ticks(void);
 extern int FUN_0001f2d4(int, int);
 extern void FUN_00018a80(int, int, int, int, int), FUN_0002202c(int, int), FUN_00038110(int, int, int, int);
 extern char *B00072230_c4, *DAT_000567e0;
@@ -540,7 +540,7 @@ void FUN_0001d550(struct M *m, unsigned char *def, int ctx)
     if (abs(dy) > 0x15000) return;
     k = DAT_0005c658 / 45 + m->dir; /* STANDIN: index built in k */
     who = DAT_0005687e[k & 7];
-    srand(FUN_00040700());
+    srand(pf_ticks());
     switch (who) {
     case 5: case 7: who = (unsigned)rand() * 2 >> 15; break;
     case 4: case 6: who = ((unsigned)rand() * 2 >> 15) + 1; break;
@@ -849,14 +849,14 @@ extern struct MON B00064d80_ay[];
 #define MAPC ((struct CELL *)B000698e0_b7)
 extern int B000755d0_ao, B000755d4_ak;
 
-extern unsigned FUN_00040700(void);
-extern unsigned short FUN_000390d0(unsigned short);
+extern unsigned pf_ticks(void);
+extern unsigned short rng_seed_from_ticks(unsigned short);
 
 int FUN_0001e0f8(int i)
 {
     int k, c, y, x, tries;
 
-    FUN_000390d0(FUN_00040700());
+    rng_seed_from_ticks(pf_ticks());
     for (tries = 0; tries < 3; tries++) {
         x = ((unsigned)(rand() * (B00075618_b1.w - 2)) >> 15) + 1;
         y = ((unsigned)(rand() * (B00075618_b1.h - 2)) >> 15) + 1;

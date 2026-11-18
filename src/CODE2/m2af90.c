@@ -314,8 +314,8 @@ union CELL { int w; struct { unsigned short f; short i; } h; };
 #define CY (*(union CELL *)((char *)&B00075618_b1 - 0x44))
 /* the map size as level-record members (world.h), no memory node */
 extern short DAT_0005a7f8[];
-extern int FUN_000411e0(void);
-extern void FUN_000390d0(int), FUN_00038110(int, int, int, int);
+extern int pf_boot_ticks(void);
+extern void rng_seed_from_ticks(int), FUN_00038110(int, int, int, int);
 void FUN_0002b760(struct MOB *m, char *z, int n)
 {
     int dy, dx, d;
@@ -334,7 +334,7 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
         m->s12 = (unsigned)(rand() * 25) >> 15;
         return;
     }
-    FUN_000390d0((unsigned short)FUN_000411e0());
+    rng_seed_from_ticks((unsigned short)pf_boot_ticks());
     if (FUN_0002b6ec(m->type)) {
         dx = B00075618_b1.w;
         dx *= rand();
@@ -406,7 +406,7 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
             }
         } else if (m->fl & 0x20000000) m->f0 = 0;
     }
-    FUN_000390d0((unsigned short)FUN_000411e0());
+    rng_seed_from_ticks((unsigned short)pf_boot_ticks());
 }
 
 #undef FUN_0002b27c

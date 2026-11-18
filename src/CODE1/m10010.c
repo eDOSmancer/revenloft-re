@@ -62,21 +62,21 @@ int FUN_00010010(int n, int d, int b, int bonus) { int t, k; t = 0; for (k = 0; 
 
 /* ---- from build/var/mod/parts/p1004c.c */
 /* FUN_0001004c */
-extern void FUN_0001633c(int, int, int), FUN_00016304(void *, int, int); extern int DAT_000304c8;
-void FUN_0001004c(char *buf, int k) { int off; unsigned short len; FUN_0001633c(k * 4 + 4, 0, DAT_000304c8); FUN_00016304((void *)&off, 4, DAT_000304c8); FUN_0001633c(off, 0, DAT_000304c8); FUN_00016304((void *)&len, 2, DAT_000304c8); FUN_00016304(buf, len, DAT_000304c8); buf[len] = 0; while (len) { buf[len - 1] ^= 0xdc; len--; } }
+extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int DAT_000304c8;
+void FUN_0001004c(char *buf, int k) { int off; unsigned short len; pf_file_seek(k * 4 + 4, 0, DAT_000304c8); pf_file_read((void *)&off, 4, DAT_000304c8); pf_file_seek(off, 0, DAT_000304c8); pf_file_read((void *)&len, 2, DAT_000304c8); pf_file_read(buf, len, DAT_000304c8); buf[len] = 0; while (len) { buf[len - 1] ^= 0xdc; len--; } }
 
 /* ---- from build/var/mod/parts/p100ec.c */
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
-extern void FUN_00016eb0(int, int, int, int, int, unsigned char *), FUN_00016c60(int, int, int, int, int), FUN_00017d80(int, int, int, char *, int), FUN_00017240(void *);
-extern char *FUN_000171c8(int);
+extern void FUN_00016eb0(int, int, int, int, int, unsigned char *), FUN_00016c60(int, int, int, int, int), FUN_00017d80(int, int, int, char *, int), mem_free(void *);
+extern char *mem_alloc(int);
 void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl)
 {
     char *buf, *p, *b2, *q;
     int n, cx;
     if (mode == 0) {
         FUN_00016eb0(0, x, y, 0x1a, 7, tbl);
-        buf = FUN_000171c8(strlen(s) + 1);
+        buf = mem_alloc(strlen(s) + 1);
         strcpy(buf, s);
         for (p = buf, n = 0; *p; n++) {
             while (*p != ' ' && *p) p++;
@@ -89,7 +89,7 @@ void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char
             q++;
             cx += 10;
         }
-        FUN_00017240(buf);
+        mem_free(buf);
     } else if (mode == 1) {
         FUN_00016c60(0, x, y, 0x1a, 7);
         FUN_00017d80(x + 8, y, col, s, 0);
@@ -101,7 +101,7 @@ void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char
         FUN_00017d80(w / 2 + x - 5, y, col, s, 0);
     } else if (mode == 4 || mode == 5) {
         if (mode != 5) FUN_00016c60(0, x, y, 0x1a, 7);
-        b2 = FUN_000171c8(strlen(s) + 1);
+        b2 = mem_alloc(strlen(s) + 1);
         p = b2;
         strcpy(p, s);
         for (q = p; *q; ) {
@@ -113,7 +113,7 @@ void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char
         while (*p) p++;
         p++;
         FUN_00017d80(x + w - 0x10, y, col, p, 0);
-        FUN_00017240(b2);
+        mem_free(b2);
     }
 }
 
@@ -124,8 +124,8 @@ int FUN_0001035c(int x, int y) { int r, k, n; r = -1; if (DAT_000304d0 == 6) { k
 
 /* ---- from build/var/mod/parts/p1043c.c */
 extern int FUN_0001035c(int x, int y); /* module prototype */
-extern int FUN_000153b4(void), FUN_0001831c(void); extern int DAT_000304d4; extern short B000373e6_eu, B000373e8_eu, B000373ea_eu;
-int FUN_0001043c(void) { int r, v, x, y; while (FUN_000153b4()); for (;;) { if (!FUN_000153b4()) { if (DAT_000304d0 != 6) continue; if (FUN_0001831c() == 0x14e) return 7; if (FUN_0001831c() == 0x14a) return 9; continue; } x = B000373e6_eu; y = B000373e8_eu; v = B000373ea_eu; DAT_000304d4 = v; if ((r = FUN_0001035c(x, y)) >= 0) return r; } }
+extern int FUN_000153b4(void), pf_key_peek(void); extern int DAT_000304d4; extern short B000373e6_eu, B000373e8_eu, B000373ea_eu;
+int FUN_0001043c(void) { int r, v, x, y; while (FUN_000153b4()); for (;;) { if (!FUN_000153b4()) { if (DAT_000304d0 != 6) continue; if (pf_key_peek() == 0x14e) return 7; if (pf_key_peek() == 0x14a) return 9; continue; } x = B000373e6_eu; y = B000373e8_eu; v = B000373ea_eu; DAT_000304d4 = v; if ((r = FUN_0001035c(x, y)) >= 0) return r; } }
 
 /* ---- from build/var/mod/parts/p104b0.c */
 extern void FUN_000138a4(int y, int x); /* module prototype */
@@ -205,7 +205,7 @@ extern void FUN_0001064c(void); /* module prototype */
 #define FUN_000167c8 ((void (*)(int, int, int, void *))FUN_000167c8)
 void *memset(void *, int, unsigned);
 extern void FUN_00018e3c(int, int), FUN_00016588(int), FUN_000186c4(int, int, int, int), FUN_00016c60(int, int, int, int, int), FUN_00016eb0(int, int, int, int, int, unsigned char *);
-extern void FUN_00019c44(int, int, int, int, int, void *, int, int), FUN_0001a05c(int, int, int, int, int), FUN_000155dc(int, int, int, int, int), FUN_000153e4(int);
+extern void FUN_00019c44(int, int, int, int, int, void *, int, int), pf_video_draw_line(int, int, int, int, int), FUN_000155dc(int, int, int, int, int), FUN_000153e4(int);
 extern void *FUN_0001954c(int, int);
 #define B000363f8_eu (*(unsigned char *)((char *)&B000363f8_eu)) /* STANDIN: the first bytes of the object */
 #define B00037138_eu (*(unsigned char *)((char *)&B00037138_eu)) /* STANDIN: the first bytes of the object */
@@ -268,7 +268,7 @@ void FUN_000107e4(int lo, int hi)
                 y18 = y + 0x18;
                 if (p == 6) {
                     FUN_00016c60(0, x, y, k3 + 0x1e, 7);
-                    FUN_0001a05c(x, y18, x + 0x79, y18, B000363f8_eu);
+                    pf_video_draw_line(x, y18, x + 0x79, y18, B000363f8_eu);
                 } else if (p > 6 && p < 12) {
                     p = 12 - p;
                     FUN_00016c60(0, x, y, k3 + 0x1e, 7);
@@ -334,9 +334,9 @@ void FUN_000107e4(int lo, int hi)
 /* ---- from build/var/mod/parts/p110a4.c */
 extern void FUN_000104b0(int step); /* module prototype */
 #define DAT_0003087c ((struct EMB *)DAT_0003087c)
-extern void *FUN_000171c8(int), *FUN_0001954c(int, int);
+extern void *mem_alloc(int), *FUN_0001954c(int, int);
 extern void FUN_00016588(int), FUN_000186c4(int, int, int, int), FUN_00016c60(int, int, int, int, int), FUN_00017d80(int, int, int, char *, int), FUN_000153e4(int);
-extern void FUN_00016744(void *, int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_00016d54(int, int, int, void *), FUN_0001a5c8(int, void *), FUN_00017240(void *);
+extern void FUN_00016744(void *, int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_00016d54(int, int, int, void *), FUN_0001a5c8(int, void *), mem_free(void *);
 extern unsigned char DAT_00030964[], DAT_00030970[];
 
 extern char B00037140_eu[];
@@ -349,8 +349,8 @@ struct SPR { char pad[4]; unsigned short w; unsigned char h; };
 void FUN_000110a4(int arg)
 {
     int tx; int j; int s; int sw[2]; int px0; int sh[2]; int sx[2]; int px; int sy[2]; int ty; struct SPR *spr; int e; int py0; int py; int k; void *buf[2]; int i;
-    buf[0] = FUN_000171c8(0x3540);
-    buf[1] = FUN_000171c8(0x3540);
+    buf[0] = mem_alloc(0x3540);
+    buf[1] = mem_alloc(0x3540);
     for (i = 0; i < 2; i++) {
         FUN_00016588(B00037138_eu);
         if (!DAT_000304d0) FUN_000186c4(0, 0, 0x18, 7);
@@ -403,8 +403,8 @@ void FUN_000110a4(int arg)
         FUN_000153e4(PG);
         B00037138_eu ^= 1;
     }
-    FUN_00017240(buf[0]);
-    FUN_00017240(buf[1]);
+    mem_free(buf[0]);
+    mem_free(buf[1]);
 }
 
 #undef DAT_0003087c
@@ -448,9 +448,9 @@ extern void FUN_000104b0(int step); /* module prototype */
 #define DAT_00030954 ((void **)DAT_00030954)
 #define DAT_00030958 (*(void **)&DAT_00030958)
 #define FUN_000167c8 ((void (*)(int, int, int, void *))FUN_000167c8)
-extern void *FUN_000171c8(int), *FUN_0001954c(int, int);
+extern void *mem_alloc(int), *FUN_0001954c(int, int);
 extern void FUN_000156dc(void), FUN_00016588(int), FUN_00016824(int, int, int, void *, void *), FUN_00016eb0(int, int, int, int, int, unsigned char *), FUN_000153e4(int), FUN_00015454(int);
-extern void FUN_00016c60(int, int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_00016744(void *, int, int, int, int), FUN_00017240(void *), FUN_000186c4(int, int, int, int);
+extern void FUN_00016c60(int, int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_00016744(void *, int, int, int, int), mem_free(void *), FUN_000186c4(int, int, int, int);
 extern unsigned char B00035ff8_eu[], B00035af8_eu[];
 extern int B0003713c_eu;
 
@@ -488,8 +488,8 @@ void FUN_000115b0(int sel, int tx, int ty, int arg)
         B00037138_eu ^= 1;
     }
     if (sel == -1) return;
-    buf[0] = FUN_000171c8(0x1e80);
-    buf[1] = FUN_000171c8(0x1e80);
+    buf[0] = mem_alloc(0x1e80);
+    buf[1] = mem_alloc(0x1e80);
     FUN_00016588(B00037138_eu);
     FUN_00016c60(0, DAT_0003087c[sel].x, DAT_0003087c[sel].y, sel + 0x1e, 7);
     x0 = x = DAT_0003087c[sel].x;
@@ -513,8 +513,8 @@ void FUN_000115b0(int sel, int tx, int ty, int arg)
         FUN_000153e4(PG);
         B00037138_eu ^= 1;
     }
-    FUN_00017240(buf[0]);
-    FUN_00017240(buf[1]);
+    mem_free(buf[0]);
+    mem_free(buf[1]);
     FUN_00016588(B00037138_eu);
     FUN_000186c4(0xc8, 0, 0x19, 7);
     FUN_000104b0(arg);
@@ -786,8 +786,8 @@ extern struct P DAT_0003087c[];
 extern struct B DAT_000308f4[];
 
 #define PG (*(int *)&B00037138_eu)
-extern void FUN_000156dc(void), FUN_00016588(int), FUN_00016c60(int, int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_00016744(void *, int, int, int, int), FUN_000153e4(int), FUN_00017240(void *);
-extern void *FUN_000171c8(int), *FUN_0001954c(int, int);
+extern void FUN_000156dc(void), FUN_00016588(int), FUN_00016c60(int, int, int, int, int), FUN_000166c0(void *, int, int, int, int), FUN_00016744(void *, int, int, int, int), FUN_000153e4(int), mem_free(void *);
+extern void *mem_alloc(int), *FUN_0001954c(int, int);
 void FUN_000124d4(int btn, int tx, int ty)
 {
     void *buf[2];
@@ -796,8 +796,8 @@ void FUN_000124d4(int btn, int tx, int ty)
     int dx, dy;
     int x, y, k;
     FUN_000156dc();
-    buf[0] = FUN_000171c8(0x1e80);
-    buf[1] = FUN_000171c8(0x1e80);
+    buf[0] = mem_alloc(0x1e80);
+    buf[1] = mem_alloc(0x1e80);
     FUN_00016588(B00037138_eu);
     FUN_00016c60(0, DAT_0003087c[btn].x, DAT_0003087c[btn].y, btn + 0x1e, 7);
     x = DAT_0003087c[btn].x;
@@ -820,8 +820,8 @@ void FUN_000124d4(int btn, int tx, int ty)
         FUN_000153e4(PG);
         B00037138_eu ^= 1;
     }
-    FUN_00017240(buf[0]);
-    FUN_00017240(buf[1]);
+    mem_free(buf[0]);
+    mem_free(buf[1]);
 }
 
 #undef FUN_000167c8
@@ -1049,42 +1049,42 @@ void FUN_00012a64(void)
 #define M000367f8_eu ((char *)B000367f8_eu)
 /* FUN_00012dfc: type the name of the current character at column x (max characters, 0x30 pixels), with a blinking underscore cursor */
 void *memset(void *, int, unsigned);
-extern unsigned FUN_00017f50(void); extern void FUN_00017d68(int, int), FUN_00016588(int), FUN_00019eb0(int, int, int, int, int), FUN_0001550c(int, int, int, int, int), FUN_000153e4(int), FUN_00017d80(int, int, int, char *, int);
-extern int FUN_00017de8(void), FUN_0001831c(void), FUN_000182c0(void), FUN_00017ab4(char *, int), FUN_00017b50(int, int);
+extern unsigned pf_ticks(void); extern void FUN_00017d68(int, int), FUN_00016588(int), pf_video_fill_rect(int, int, int, int, int), FUN_0001550c(int, int, int, int, int), FUN_000153e4(int), FUN_00017d80(int, int, int, char *, int);
+extern int FUN_00017de8(void), pf_key_peek(void), pf_key_get(void), FUN_00017ab4(char *, int), FUN_00017b50(int, int);
 extern int DAT_000304cc;  
-void FUN_00012dfc(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; FUN_00017f50(); key = 0; n = 0; memset(M000367f8_eu + DAT_000304cc * 0x248, 0, 0x10); M000367f8_eu[DAT_000304cc * 0x248] = 0; FUN_00017d68(x, 0xa0);
+void FUN_00012dfc(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; pf_ticks(); key = 0; n = 0; memset(M000367f8_eu + DAT_000304cc * 0x248, 0, 0x10); M000367f8_eu[DAT_000304cc * 0x248] = 0; FUN_00017d68(x, 0xa0);
     while (key != 0xd) {
         FUN_00016588(B00037138_eu);
         key = FUN_00017de8();
-        FUN_00019eb0(x, key, 10, 1, 0);
-        t = FUN_00017f50() + 9;
+        pf_video_fill_rect(x, key, 10, 1, 0);
+        t = pf_ticks() + 9;
         FUN_0001550c(*(int *)&B00037138_eu, x, 0x88, 10, 0x30);
     top:
         B00037138_eu ^= 1;
     poll:
-        if (FUN_0001831c()) goto got;
-        if (t >= FUN_00017f50()) goto poll;
-        t = FUN_00017f50() + 9;
+        if (pf_key_peek()) goto got;
+        if (t >= pf_ticks()) goto poll;
+        t = pf_ticks() + 9;
         *(char *)&blink ^= 1;
         FUN_00016588(B00037138_eu);
-        if (blink) FUN_00019eb0(x, key, 10, 1, 0); else FUN_00019eb0(x, key, 10, 1, 0x5f);
+        if (blink) pf_video_fill_rect(x, key, 10, 1, 0); else pf_video_fill_rect(x, key, 10, 1, 0x5f);
         FUN_000153e4(*(int *)&B00037138_eu);
         goto top;
     got:
         FUN_00016588(B00037138_eu);
         blink = 0;
-        FUN_00019eb0(x, key, 10, 1, 0x5f);
-        key = FUN_000182c0();
+        pf_video_fill_rect(x, key, 10, 1, 0x5f);
+        key = pf_key_get();
         if (key == 8) {
             if (n) {
-                FUN_00019eb0(x, 0x88, 10, 0x30, 0x5f);
+                pf_video_fill_rect(x, 0x88, 10, 0x30, 0x5f);
                 M000367f8_eu[--n + DAT_000304cc * 0x248] = 0;
             }
         } else if ((key >= 'A' && key <= 'Z' || key == ' ' || key >= '0' && key <= '9') && n < max) {
             w = FUN_00017ab4(M000367f8_eu + DAT_000304cc * 0x248, 0);
             if (FUN_00017b50((signed char)key, 0) + w < 0x30) { M000367f8_eu[n + DAT_000304cc * 0x248] = key; n++; }
         }
-        FUN_00019eb0(x, 0x88, 10, 0x30, 0x5f);
+        pf_video_fill_rect(x, 0x88, 10, 0x30, 0x5f);
         FUN_00017d80(x, 0x88, 0x30, M000367f8_eu + DAT_000304cc * 0x248, 0);
     }
 }
@@ -1272,7 +1272,7 @@ extern void FUN_0001004c(char *buf, int k); /* module prototype */
 #define M00036816_eu ((char *)B00036816_eu)
 #define M00036818_eu ((char *)B00036818_eu)
 extern void FUN_00016c60(int, int, int, int, int), FUN_00017df4(void *), FUN_00017e44(int, int, char *, int), FUN_00017e04(int, int, char *, int);
-extern char *FUN_000188d8(int);
+extern char *str_int_to_dec(int);
 int sprintf(char *, const char *, ...);
 char *strcpy(char *, const char *), *strcat(char *, const char *);
 extern int DAT_000304cc, B00037124_eu;
@@ -1314,24 +1314,24 @@ void FUN_000138a4(int y, int x)
     y += 10;
     FUN_0001004c(B000355f8_eu, k + 0x2f);
     FUN_00017e44(y, x + 1, B000355f8_eu, 0);
-    FUN_00017e04(y, x + 0x2f, FUN_000188d8(W(B00036810_eu)), 0);
+    FUN_00017e04(y, x + 0x2f, str_int_to_dec(W(B00036810_eu)), 0);
     y += 10;
     FUN_0001004c(B000355f8_eu, ++k + 0x2f);
     FUN_00017e44(y, x + 1, B000355f8_eu, 0);
-    FUN_00017e04(y, x + 0x2f, FUN_000188d8(M00036813_eu[P] + DAT_0003083f[B000367f8_eu[DAT_000304cc].ab[1]]), 0);
+    FUN_00017e04(y, x + 0x2f, str_int_to_dec(M00036813_eu[P] + DAT_0003083f[B000367f8_eu[DAT_000304cc].ab[1]]), 0);
     y += 10;
     FUN_0001004c(B000355f8_eu, ++k + 0x2f);
     k++;
     if (B000367f8_eu[DAT_000304cc].cls[1] != -1) FUN_0001004c(B000355f8_eu, k + 0x2f);
     FUN_00017e44(y, x + 1, B000355f8_eu, 0);
-    strcpy(B000355f8_eu, FUN_000188d8(W(M00036818_eu)));
+    strcpy(B000355f8_eu, str_int_to_dec(W(M00036818_eu)));
     if (B000367f8_eu[DAT_000304cc].cls[1] != -1) {
         strcat(B000355f8_eu, "/");
-        strcat(B000355f8_eu, FUN_000188d8(W(B0003681a_eu)));
+        strcat(B000355f8_eu, str_int_to_dec(W(B0003681a_eu)));
     }
     if (M0003680f_eu[P] != -1) {
         strcat(B000355f8_eu, "/");
-        strcat(B000355f8_eu, FUN_000188d8(W(B0003681c_eu)));
+        strcat(B000355f8_eu, str_int_to_dec(W(B0003681c_eu)));
     }
     FUN_00017e04(y, x + 0x2f, B000355f8_eu, 0);
     y += 10;
@@ -1342,7 +1342,7 @@ void FUN_000138a4(int y, int x)
     }
     FUN_0001004c(B000355f8_eu, k + 0x2f);
     FUN_00017e44(y, x + 1, B000355f8_eu, 0);
-    FUN_00017e04(y, x + 0x2f, FUN_000188d8(W(M00036816_eu)), 0);
+    FUN_00017e04(y, x + 0x2f, str_int_to_dec(W(M00036816_eu)), 0);
     if (B00037124_eu == 10) {
         B00035a00_eu = 8;
         FUN_00017df4(0);
@@ -1365,7 +1365,7 @@ extern void FUN_000138a4(int y, int x); /* module prototype */
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
 #define M00036816_eu ((char *)B00036816_eu)
 #define FUN_000167c8 ((void (*)(int, int, int, void *))FUN_000167c8)
-extern void FUN_000156dc(void), FUN_00016588(int), FUN_000155dc(int, int, int, int, int), FUN_00019eb0(int, int, int, int, int), FUN_00017830(void *);
+extern void FUN_000156dc(void), FUN_00016588(int), FUN_000155dc(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), FUN_00017830(void *);
 extern int FUN_000153b4(void);
 extern void *FUN_00017868(int, int, int, int, int);
 extern int B00037124_eu, DAT_000304cc, DAT_000304d4;
@@ -1459,7 +1459,7 @@ void FUN_00013c58(void)
     B00037124_eu = -1;
     FUN_00016588(B00037138_eu);
     b = FUN_00017868(0, 0, 0x7a, 0x30, 0xff);
-    FUN_00019eb0(0, 0, 0x7a, 0x30, 0xfe);
+    pf_video_fill_rect(0, 0, 0x7a, 0x30, 0xfe);
     FUN_000138a4(0, 0);
     if (DAT_00030954) {
         FUN_00017830(DAT_00030954);
@@ -1511,20 +1511,20 @@ extern void FUN_00013c58(void); /* module prototype */
 /* FUN_000140fc @ 000140fc: character review screen: Esc leaves (back), 7 rerolls the portrait and stats, 8 accepts, 9 renames */
 extern int B00037124_eu; extern char *DAT_000304b8;
  extern char B00037140_eu[];
-extern unsigned FUN_00017f50(void); void srand(unsigned); extern void FUN_00019eb0(int, int, int, int, int);
+extern unsigned pf_ticks(void); void srand(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
 extern void FUN_00017830(void *), FUN_00016c60(int, int, int, int, int);
 extern void FUN_000153e4(int), FUN_00017d80(int, int, int, char *, int);
-extern void FUN_00015780(void), FUN_0001a3e8(int, int, int, int, int, int, int), FUN_000157dc(void);
+extern void FUN_00015780(void), pf_video_copy_rect(int, int, int, int, int, int, int), FUN_000157dc(void);
  extern void *FUN_00017868(int, int, int, int, int);
 void FUN_000140fc(void)
 {
     int r; void *spr; int k;
-    srand(FUN_00017f50());
+    srand(pf_ticks());
     FUN_00013884();
     B00037124_eu = -1;
     FUN_00016588(M00037138_eu);
     spr = FUN_00017868(0, 0, 0x7a, 0x30, 0xff);
-    FUN_00019eb0(0, 0, 0x7a, 0x30, 0xfe);
+    pf_video_fill_rect(0, 0, 0x7a, 0x30, 0xfe);
     FUN_000138a4(0, 0);
     DAT_00030958 = FUN_00017868(0, 0, 0x7a, 0x30, 0xff);
     FUN_000167c8(0, 0, 0, spr);
@@ -1554,7 +1554,7 @@ void FUN_000140fc(void)
                 FUN_00013884();
                 FUN_00016588(M00037138_eu);
                 spr = FUN_00017868(0, 0, 0x7a, 0x30, 0xff);
-                FUN_00019eb0(0, 0, 0x7a, 0x30, 0xfe);
+                pf_video_fill_rect(0, 0, 0x7a, 0x30, 0xfe);
                 FUN_000138a4(0, 0);
                 DAT_00030958 = FUN_00017868(0, 0, 0x7a, 0x30, 0xff);
                 FUN_000167c8(0, 0, 0, spr);
@@ -1576,7 +1576,7 @@ void FUN_000140fc(void)
                 FUN_00016c60(0, 5, 0, 0x2a, 7);
                 FUN_00017d80(5, 0, 0x140, B00037140_eu, 1);
                 FUN_00015780();
-                FUN_0001a3e8(M00037138_eu ^ 1, 5, 0, 5, 0, 0x14, 0x140);
+                pf_video_copy_rect(M00037138_eu ^ 1, 5, 0, 5, 0, 0x14, 0x140);
                 FUN_000157dc();
                 FUN_00013c58();
                 strcpy(B00037140_eu, DAT_000304b8);
@@ -1584,7 +1584,7 @@ void FUN_000140fc(void)
                 FUN_00016c60(0, 5, 0, 0x2a, 7);
                 FUN_00017d80(5, 0, 0x140, B00037140_eu, 1);
                 FUN_00015780();
-                FUN_0001a3e8(M00037138_eu ^ 1, 5, 0, 5, 0, 0x14, 0x140);
+                pf_video_copy_rect(M00037138_eu ^ 1, 5, 0, 5, 0, 0x14, 0x140);
                 FUN_000157dc();
                 r = 1;
             }
@@ -1623,8 +1623,8 @@ extern void *FUN_0001954c(int, int); extern void FUN_0001a5c8(int, void *), FUN_
 
 /* FUN_000145fc @ 000145fc: title animation: the logo frames and the two banner passes with their sounds, then the remaining title sprites */
  extern unsigned char B000364f8_eu[]; extern void *B00037130_eu; extern int B0003712c_eu;
-extern void FUN_000186c4(int, int, int, int), FUN_00014520(int, int), FUN_00016c60(int, int, int, int, int), FUN_0001a390(int), FUN_000165a4(unsigned char);
-extern void FUN_000187c4(void), FUN_000187d8(int, int), FUN_0001bc1c(int, int, int), FUN_0001bfe0(unsigned char *, int, int, int, int, int);
+extern void FUN_000186c4(int, int, int, int), FUN_00014520(int, int), FUN_00016c60(int, int, int, int, int), pf_video_copy_page(int), FUN_000165a4(unsigned char);
+extern void sys_frame_mark(void), sys_wait_ticks(int, int), FUN_0001bc1c(int, int, int), FUN_0001bfe0(unsigned char *, int, int, int, int, int);
 extern void FUN_0001c4e0(int), FUN_00017830(void *), FUN_000191d8(int, int); extern void *FUN_00017868(int, int, int, int, int);
 void FUN_000145fc(void)
 {
@@ -1638,7 +1638,7 @@ void FUN_000145fc(void)
     B00037130_eu = FUN_00017868(0xe5, 0, 0xaa, 0x50, 0xff);
     FUN_00014520(0, 2);
     FUN_00016c60(0, 0x15f, 0x74, 0x31, 7);
-    FUN_0001a390(M00037138_eu ^ 1);
+    pf_video_copy_page(M00037138_eu ^ 1);
     FUN_000165a4(M00037138_eu);
     M00037138_eu ^= 1;
     for (j = 0x31; j <= 0x3d; j++) FUN_0001954c(j, 7);
@@ -1647,7 +1647,7 @@ void FUN_000145fc(void)
     spr = FUN_00017868(0x96, 0x8c, 0xe2, 0x68, 0xff);
     for (k = 0; k < 2; k++) {
         for (j = 0; j < 10; j++) {
-            FUN_000187c4();
+            sys_frame_mark();
             FUN_00016588(M00037138_eu);
             FUN_000167c8(0, 0x96, 0x8c, spr);
             FUN_00016c60(0, 0x96, 0x8c, fr[k * 5 + j / 2], 7);
@@ -1655,7 +1655,7 @@ void FUN_000145fc(void)
             FUN_00014520(a, b);
             FUN_000165a4(M00037138_eu);
             M00037138_eu ^= 1;
-            FUN_000187d8(2, 0);
+            sys_wait_ticks(2, 0);
             if (k == 0 && j == 0) {
                 FUN_0001bc1c(0x18, 1, 0x9c4);
                 FUN_0001bfe0(B000364f8_eu, 0, 0xff, 0, 0, 0);
@@ -1664,7 +1664,7 @@ void FUN_000145fc(void)
             FUN_000144e4((int *)&a, (int *)&b);
         }
         for (j = 0; j < 0x19; j++) {
-            FUN_000187c4();
+            sys_frame_mark();
             FUN_00016588(M00037138_eu);
             FUN_000167c8(0, 0x96, 0x8c, spr);
             if (k == 0) FUN_00016c60(0, 0x15f, 0x95, 0x32, 7);
@@ -1673,7 +1673,7 @@ void FUN_000145fc(void)
             FUN_00014520(a, b);
             FUN_000165a4(M00037138_eu);
             M00037138_eu ^= 1;
-            FUN_000187d8(2, 0);
+            sys_wait_ticks(2, 0);
             FUN_000144e4((int *)&a, (int *)&b);
             if (k == 0 && j == 0xf) FUN_0001c4e0(B0003712c_eu + 0xc);
         }
@@ -1718,22 +1718,22 @@ void FUN_00014b18(void) { int c, k; unsigned short r, g, b, t; for (c = 0; c < 0
 
 /* ---- from build/var/mod/parts/p14c80.c */
 /* FUN_00014c80: read the 16-bit entry k of the open table file f */
-extern void FUN_0001633c(int, int, int); extern void FUN_00016304(void *, int, int);
-int FUN_00014c80(int k, int f) { FUN_0001633c(k * 2, 0, f); FUN_00016304((void *)&f, 2, f); return f; }
+extern void pf_file_seek(int, int, int); extern void pf_file_read(void *, int, int);
+int FUN_00014c80(int k, int f) { pf_file_seek(k * 2, 0, f); pf_file_read((void *)&f, 2, f); return f; }
 
 /* ---- from build/var/mod/parts/p14cb0.c */
 extern int FUN_00014c80(int k, int f); /* module prototype */
 /* FUN_00014cb0 */
-extern int FUN_000162a8(char *); extern void FUN_00019814(char *), FUN_000162f0(int), FUN_0001b74c(int), FUN_0001c650(int); extern char *PTR_s_Error_opening_INIT_000304bc, *DAT_000304c0; extern int B00037134_eu, B0003713c_eu, B0003712c_eu, DAT_000304c8;
-void FUN_00014cb0(void) { int fd = FUN_000162a8("INIT"); if (fd == -1) FUN_00019814(PTR_s_Error_opening_INIT_000304bc); B00037134_eu = FUN_00014c80(0, fd); B0003713c_eu = FUN_00014c80(2, fd); B0003712c_eu = FUN_00014c80(0xb, fd); FUN_000162f0(fd); fd = FUN_000162a8("T"); if (fd == -1) FUN_00019814(DAT_000304c0); FUN_0001b74c(5); FUN_0001c650(6); DAT_000304c8 = fd; }
+extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), FUN_0001b74c(int), FUN_0001c650(int); extern char *PTR_s_Error_opening_INIT_000304bc, *DAT_000304c0; extern int B00037134_eu, B0003713c_eu, B0003712c_eu, DAT_000304c8;
+void FUN_00014cb0(void) { int fd = pf_file_open_read("INIT"); if (fd == -1) sys_fatal(PTR_s_Error_opening_INIT_000304bc); B00037134_eu = FUN_00014c80(0, fd); B0003713c_eu = FUN_00014c80(2, fd); B0003712c_eu = FUN_00014c80(0xb, fd); pf_file_close(fd); fd = pf_file_open_read("T"); if (fd == -1) sys_fatal(DAT_000304c0); FUN_0001b74c(5); FUN_0001c650(6); DAT_000304c8 = fd; }
 
 /* ---- from build/var/mod/parts/p14d54.c */
-#define FUN_00016304 ((int (*)(void *, int, int))FUN_00016304)
+#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* FUN_00014d54 */
-extern int FUN_000162a8(char *); extern void *FUN_000171c8(int); extern void FUN_000162f0(int);  extern int B00037120_eu; extern void *B00037128_eu;
-void FUN_00014d54(void) { int fd = FUN_000162a8("OBJECTS.DAT"); FUN_00016304(&B00037120_eu, 4, fd); if (B00037120_eu) { B00037128_eu = FUN_000171c8(B00037120_eu * 0x41); FUN_00016304(B00037128_eu, B00037120_eu * 0x41, fd); FUN_000162f0(fd); } }
+extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_close(int);  extern int B00037120_eu; extern void *B00037128_eu;
+void FUN_00014d54(void) { int fd = pf_file_open_read("OBJECTS.DAT"); pf_file_read(&B00037120_eu, 4, fd); if (B00037120_eu) { B00037128_eu = mem_alloc(B00037120_eu * 0x41); pf_file_read(B00037128_eu, B00037120_eu * 0x41, fd); pf_file_close(fd); } }
 
-#undef FUN_00016304
+#undef pf_file_read
 /* ---- from build/var/mod/parts/p14dc4.c */
 extern void FUN_00014a0c(void); /* module prototype */
 extern void FUN_00014b00(void); /* module prototype */
@@ -1742,16 +1742,16 @@ extern void FUN_00014cb0(void); /* module prototype */
 extern void FUN_00014d54(void); /* module prototype */
 #define M00036903_eu ((char *)B00036903_eu)
 #define FUN_000165a4 ((void (*)(int))FUN_000165a4)
-void *memset(void *, int, unsigned); extern void FUN_000195bc(void *, int), FUN_00019724(char *, int, int), FUN_000164dc(int), FUN_0001c254(unsigned char *, int, int, char *, int), FUN_00016618(unsigned char *), FUN_00019ac4(void), FUN_00016588(int), FUN_000152ac(void);  extern unsigned char B000364f8_eu[]; 
-void FUN_00014dc4(void) { int p, k; FUN_000195bc("RES", 0xb); FUN_00019724("Ravenloft", 1, 0x3c); FUN_00014d54(); FUN_00014cb0(); FUN_000164dc(3); FUN_0001c254(B000364f8_eu, 0, 8, "COLORS", 0x100); FUN_00016618(B000364f8_eu); FUN_00019ac4(); FUN_00014b18(); FUN_00014b00(); FUN_00014a0c(); memset(B000364f8_eu, 0, 0x300); FUN_00016618(B000364f8_eu); FUN_0001c254(B000364f8_eu, 0, 8, "COLORS", 0x100); *(int *)&B00037138_eu = 1; FUN_00016588(B00037138_eu); FUN_000165a4(B00037138_eu ^ 1); FUN_000152ac(); memset(B000367f8_eu, -1, sizeof B000367f8_eu); for (p = 0; p < 4; p++) { B000367f8_eu[p].fl |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
+void *memset(void *, int, unsigned); extern void sys_init(void *, int), FUN_00019724(char *, int, int), FUN_000164dc(int), FUN_0001c254(unsigned char *, int, int, char *, int), FUN_00016618(unsigned char *), sys_quit_enable(void), FUN_00016588(int), FUN_000152ac(void);  extern unsigned char B000364f8_eu[]; 
+void FUN_00014dc4(void) { int p, k; sys_init("RES", 0xb); FUN_00019724("Ravenloft", 1, 0x3c); FUN_00014d54(); FUN_00014cb0(); FUN_000164dc(3); FUN_0001c254(B000364f8_eu, 0, 8, "COLORS", 0x100); FUN_00016618(B000364f8_eu); sys_quit_enable(); FUN_00014b18(); FUN_00014b00(); FUN_00014a0c(); memset(B000364f8_eu, 0, 0x300); FUN_00016618(B000364f8_eu); FUN_0001c254(B000364f8_eu, 0, 8, "COLORS", 0x100); *(int *)&B00037138_eu = 1; FUN_00016588(B00037138_eu); FUN_000165a4(B00037138_eu ^ 1); FUN_000152ac(); memset(B000367f8_eu, -1, sizeof B000367f8_eu); for (p = 0; p < 4; p++) { B000367f8_eu[p].fl |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
 
 #undef M00036903_eu
 #undef FUN_000165a4
 /* ---- from build/var/mod/parts/p14ef0.c */
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
 #define M0003680e_eu ((unsigned char *)B0003680e_eu)
-void *memset(void *, int, unsigned); extern void FUN_000163a4(char *), FUN_000162f0(int), FUN_00016320(void *, int, int); extern int FUN_000162d8(char *), FUN_000162c0(char *);  
-void FUN_00014ef0(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(B000367f8_eu[p].r10b, 0, (char *)&B000367f8_eu[p + 1] - (char *)B000367f8_eu[p].r10b); B000367f8_eu[p].f1b = 10; B000367f8_eu[p].hp = B000367f8_eu[p].maxhp; for (k = 0; k < 7; k++) B000367f8_eu[p].ab[k * 2] = B0003682a_eu[p * 0x248 + k * 2]; B000367f8_eu[p].sp = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || B000367f8_eu[p].cls[2] == 3) B000367f8_eu[p].sp |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || B000367f8_eu[p].cls[2] == 4) B000367f8_eu[p].sp |= 2; } FUN_000163a4("CHARS"); FUN_000162f0(FUN_000162d8("CHARS")); fd = FUN_000162c0("CHARS"); FUN_00016320(B000367f8_eu, sizeof B000367f8_eu, fd); FUN_000162f0(fd); }
+void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
+void FUN_00014ef0(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(B000367f8_eu[p].r10b, 0, (char *)&B000367f8_eu[p + 1] - (char *)B000367f8_eu[p].r10b); B000367f8_eu[p].f1b = 10; B000367f8_eu[p].hp = B000367f8_eu[p].maxhp; for (k = 0; k < 7; k++) B000367f8_eu[p].ab[k * 2] = B0003682a_eu[p * 0x248 + k * 2]; B000367f8_eu[p].sp = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || B000367f8_eu[p].cls[2] == 3) B000367f8_eu[p].sp |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || B000367f8_eu[p].cls[2] == 4) B000367f8_eu[p].sp |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(B000367f8_eu, sizeof B000367f8_eu, fd); pf_file_close(fd); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -1759,7 +1759,7 @@ void FUN_00014ef0(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(B000367
 extern void FUN_00014ef0(void); /* module prototype */
 #define DAT_000304c4 (*(unsigned char *)&DAT_000304c4)
 /* FUN_00015014 @ 00015014: leave character creation with code c (0xb: quit without saving; 0xa: save the party), then exit */
-extern void FUN_0001bb80(int), FUN_0001bcb4(void), FUN_000162f0(int), FUN_0001538c(void), FUN_00019778(void), FUN_000164dc(int), FUN_00015f4c(void);
+extern void FUN_0001bb80(int), FUN_0001bcb4(void), pf_file_close(int), FUN_0001538c(void), sys_shutdown_devices(void), FUN_000164dc(int), FUN_00015f4c(void);
 void exit(int);
 #pragma aux exit aborts;
 extern int DAT_000304c8; extern unsigned char DAT_000304c5;
@@ -1768,9 +1768,9 @@ void FUN_00015014(int c)
     FUN_0001bb80(0x9c4);
     FUN_0001bcb4();
     if (c != 0xb) {
-        FUN_000162f0(DAT_000304c8);
+        pf_file_close(DAT_000304c8);
         FUN_0001538c();
-        FUN_00019778();
+        sys_shutdown_devices();
     } else c = 0xa;
     if (c != 0xa) FUN_000164dc(0xff);
     else if (DAT_000304c4 && DAT_000304c5) {
@@ -1788,11 +1788,11 @@ extern void FUN_00015014(int c); /* module prototype */
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04; extern struct RF *DAT_00032b08;
-extern void FUN_0001df13(int), FUN_000187d8(int, int), FUN_0001df73(void), FUN_000161d0(char *), exit(int);
+extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), exit(int);
 #pragma aux exit aborts;
-extern int FUN_0001da1c(int, union REGS *, union REGS *);
+extern int lib_int386(int, union REGS *, union REGS *);
 /* main @ 0001508c: needs exactly one argument (started by the launcher), else print the message and exit(1) */
-void main(int argc, char **argv) { if (argc != 2) { FUN_000161d0("Bad command or file name\n"); exit(1); } FUN_00014dc4(); FUN_00015014(FUN_00014978()); }
+void main(int argc, char **argv) { if (argc != 2) { pf_dos_print("Bad command or file name\n"); exit(1); } FUN_00014dc4(); FUN_00015014(FUN_00014978()); }
 
 /* ---- module data _DATA 000304b8-0003097c (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
 

@@ -112,7 +112,7 @@ struct CURSOR { short on, spr, id; unsigned char f; };
 struct MOUSE { short x, y, b, on; unsigned char pg; };
 
 /* last clipped draw rectangle at 0x5ef69 (FUN_00039414 writes x, y and the clipped width / height; the mouse callback
-   FUN_00029d18 saves and restores it around the cursor redraw). Round 49: as one symbol the module 0x29c80 object
+   mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the module 0x29c80 object
    reproduces the original's record cuts (as four scalars their 14-byte import entries fill the import buffer at 0x29fcd,
    where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
 struct CLIPR { short x, y, w, h; };

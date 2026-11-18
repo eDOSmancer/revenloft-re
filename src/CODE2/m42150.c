@@ -27,7 +27,7 @@ extern void FUN_00042468(unsigned char *pal, int first, int n, int mul, int sh, 
 /* FUN_00042220: matched 2026-11-10 (s = 7 before the length/offset temporaries: the counter is live there in the original, so ebx is taken and the temporaries get ebp) */
 #include <string.h>
 extern unsigned char DAT_0005f9d0[];
-extern void FUN_00039234(unsigned char *), FUN_0003f83c(void), FUN_0003f844(void);
+extern void FUN_00039234(unsigned char *), sys_quit_disable(void), sys_quit_enable(void);
 /* FUN_00042220 @ 00042220: fade palette entries from..to of pal towards the colour (r, g, b) in eight steps */
 void FUN_00042220(unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b)
 {
@@ -46,7 +46,7 @@ void FUN_00042220(unsigned char *pal, int from, int to, unsigned char r, unsigne
         FUN_00039234(DAT_0005f9d0);
         memcpy(dst, src, n3);
     }
-    FUN_0003f83c();
+    sys_quit_disable();
 }
 
 /* ---- from build/var/mod/parts/p422ec.c */
@@ -55,7 +55,7 @@ extern void FUN_00042468(unsigned char *pal, int first, int n, int mul, int sh, 
 /* FUN_000422ec @ 000422ec: flash palette entries first..last towards colour (r, g, b) in 8 steps, restoring them after each step */
 #include <string.h>
 extern unsigned char DAT_0005f9d0[0x300];
-extern void FUN_00039234(unsigned char *), FUN_0003f844(void);
+extern void FUN_00039234(unsigned char *), sys_quit_enable(void);
 void FUN_000422ec(unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b)
 {
     unsigned char col[3]; int k; unsigned char *src; int len; unsigned char *dst;
@@ -73,7 +73,7 @@ void FUN_000422ec(unsigned char *pal, int first, int n, unsigned char r, unsigne
         FUN_00039234(DAT_0005f9d0);
         memcpy(dst, src, len);
     }
-    FUN_0003f844();
+    sys_quit_enable();
 }
 
 /* ---- from build/var/mod/parts/p423bc.c */
@@ -114,13 +114,13 @@ void FUN_00042468(unsigned char *pal, int first, int n, int mul, int sh, unsigne
 extern void FUN_00042404(char *pal, int start, char r, char g, char b, int n); /* module prototype */
 #include <string.h>
 extern unsigned char DAT_0005f9d0[];
-extern void FUN_00039234(unsigned char *), FUN_0003f83c(void);
+extern void FUN_00039234(unsigned char *), sys_quit_disable(void);
 /* FUN_000424cc @ 000424cc: black out the whole working palette and show it */
 void FUN_000424cc(void)
 {
     FUN_00042404(DAT_0005f9d0, 0, 0, 0, 0, 0x100);
     FUN_00039234(DAT_0005f9d0);
-    FUN_0003f83c();
+    sys_quit_disable();
 }
 
 /* ---- from build/var/mod/parts/p424f8.c */
@@ -140,12 +140,12 @@ void FUN_000424f8(unsigned char *pal, int a, int b, int n)
 
 /* ---- from build/var/mod/parts/p42588.c */
 /* FUN_00042588 @ 00042588 */
-extern int FUN_000412a0(const char *); extern void FUN_0003f580(const char *);
+extern int pf_file_open_read(const char *); extern void sys_fatal(const char *);
 
 int FUN_00042588(const char *name)
 {
-    int h = FUN_000412a0(name);
-    if (h == -1) FUN_0003f580("Unable to open palette file");
+    int h = pf_file_open_read(name);
+    if (h == -1) sys_fatal("Unable to open palette file");
     return h;
 }
 
@@ -154,14 +154,14 @@ extern void FUN_00042150(unsigned char *pal); /* module prototype */
 extern int FUN_00042588(const char *name); /* module prototype */
 #define FUN_00042588 ((int (*)(int))FUN_00042588)
 /* FUN_000425b0 @ 000425b0: read n palette entries at index idx from a palette file into buf+off */
- extern void FUN_0004131c(int, int, int); extern int FUN_000412ec(void *, unsigned, int);  extern void FUN_000412dc(int);
+ extern void pf_file_seek(int, int, int); extern int pf_file_read(void *, unsigned, int);  extern void pf_file_close(int);
 void FUN_000425b0(char *buf, int off, int idx, int name, int n)
 {
     int h = FUN_00042588(name);
-    FUN_0004131c(idx * 768 + 1, 1, h);
-    FUN_000412ec(buf + off * 3, n * 3, h);
+    pf_file_seek(idx * 768 + 1, 1, h);
+    pf_file_read(buf + off * 3, n * 3, h);
     FUN_00042150(buf);
-    FUN_000412dc(h);
+    pf_file_close(h);
 }
 
 #undef FUN_00042588

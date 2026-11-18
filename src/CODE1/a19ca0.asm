@@ -55,33 +55,33 @@ DAT_00032b79 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_00019ca0
-public FUN_00019df4
-public FUN_00019eb0
-public FUN_0001a010
-public FUN_0001a05c
-public FUN_0001a21c
-public FUN_0001a2b0
-public FUN_0001a35c
-public FUN_0001a36c
-public FUN_0001a390
-public FUN_0001a3e8
-public FUN_0001a474
-public FUN_0001a484
-public FUN_0001a4e8
+public pf_video_set_mode
+public vga_restore_text_mode
+public pf_video_fill_rect
+public pf_video_set_palette
+public pf_video_draw_line
+public pf_video_scroll_cols
+public pf_video_scroll_rows
+public pf_video_set_draw_page
+public pf_video_show_page
+public pf_video_copy_page
+public pf_video_copy_rect
+public pf_video_set_split_row
+public pf_video_read_rect
+public pf_video_write_rect
 public FUN_0001a558
 public FUN_0001a57c
 public FUN_0001a5c8
 public FUN_0001a678
-public FUN_0001a6f0
-public FUN_0001a7e8
-public FUN_0001a8f4
-public FUN_0001aa20
-public FUN_0001ac10
+public pf_video_blit
+public pf_video_blit_shaded
+public pf_video_blit_remap
+public pf_video_blit_clip
+public pf_video_blit_shaded_clip
 public FUN_0001ae0c
-public FUN_0001aea8
-; ---- FUN_00019ca0
-FUN_00019ca0:
+public vga_pixel_address
+; ---- pf_video_set_mode
+pf_video_set_mode:
     enter 0, 0
     push esi
     push edi
@@ -193,8 +193,8 @@ L_00019dc6:
     pop esi
     leave
     ret
-; ---- FUN_00019df4
-FUN_00019df4:
+; ---- vga_restore_text_mode
+vga_restore_text_mode:
     enter 0, 0
     push esi
     push edi
@@ -296,8 +296,8 @@ L_00019ea7:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00019eb0
-FUN_00019eb0:
+; ---- pf_video_fill_rect
+pf_video_fill_rect:
     enter 0, 0
     push esi
     push edi
@@ -528,8 +528,8 @@ L_0001a007:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001a010
-FUN_0001a010:
+; ---- pf_video_set_palette
+pf_video_set_palette:
     enter 0, 0
     push esi
     push edi
@@ -566,8 +566,8 @@ L_0001a052:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001a05c
-FUN_0001a05c:
+; ---- pf_video_draw_line
+pf_video_draw_line:
     enter 0xc, 0
     push esi
     push edi
@@ -738,7 +738,7 @@ L_0001a209:
     leave
     ret
     xchg ebx, ebx
-FUN_0001a21c:
+pf_video_scroll_cols:
     enter 0, 0
     push esi
     push edi
@@ -802,7 +802,7 @@ L_0001a269:
     leave
     ret
     xchg ebx, ebx
-FUN_0001a2b0:
+pf_video_scroll_rows:
     enter 0, 0
     push esi
     push edi
@@ -876,16 +876,16 @@ L_0001a308:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001a35c
-FUN_0001a35c:
+; ---- pf_video_set_draw_page
+pf_video_set_draw_page:
     enter 0, 0
     mov eax, dword ptr [ebp + 8]
     call L_0001aedc
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001a36c
-FUN_0001a36c:
+; ---- pf_video_show_page
+pf_video_show_page:
     enter 0, 0
     push edx
     push ebx
@@ -903,8 +903,8 @@ FUN_0001a36c:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001a390
-FUN_0001a390:
+; ---- pf_video_copy_page
+pf_video_copy_page:
     enter 0, 0
     push esi
     push edi
@@ -940,8 +940,8 @@ FUN_0001a390:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001a3e8
-FUN_0001a3e8:
+; ---- pf_video_copy_rect
+pf_video_copy_rect:
     enter 0, 0
     push esi
     push edi
@@ -998,8 +998,8 @@ L_0001a456:
     leave
     ret
     nop
-; ---- FUN_0001a474
-FUN_0001a474:
+; ---- pf_video_set_split_row
+pf_video_set_split_row:
     enter 0, 0
     push ecx
     mov ecx, dword ptr [ebp + 8]
@@ -1007,8 +1007,8 @@ FUN_0001a474:
     pop ecx
     leave
     ret
-; ---- FUN_0001a484
-FUN_0001a484:
+; ---- pf_video_read_rect
+pf_video_read_rect:
     enter 0, 0
     push esi
     push edi
@@ -1064,8 +1064,8 @@ L_0001a4cc:
     leave
     ret
     nop
-; ---- FUN_0001a4e8
-FUN_0001a4e8:
+; ---- pf_video_write_rect
+pf_video_write_rect:
     enter 0, 0
     push esi
     push edi
@@ -1114,8 +1114,8 @@ L_0001a8ec:
     pop esi
     leave
     ret
-; ---- FUN_0001a8f4
-FUN_0001a8f4:
+; ---- pf_video_blit_remap
+pf_video_blit_remap:
     enter 0, 0
     push esi
     push edi
@@ -1277,8 +1277,8 @@ L_0001aa18:
     pop esi
     leave
     ret
-; ---- FUN_0001aa20
-FUN_0001aa20:
+; ---- pf_video_blit_clip
+pf_video_blit_clip:
     enter 0, 0
     push esi
     push edi
@@ -1402,7 +1402,7 @@ L_0001a7e0:
     pop esi
     leave
     ret
-FUN_0001a7e8:
+pf_video_blit_shaded:
     enter 0, 0
     push esi
     push edi
@@ -1701,8 +1701,8 @@ L_0001a6cc:
     pop esi
     leave
     ret
-; ---- FUN_0001a6f0
-FUN_0001a6f0:
+; ---- pf_video_blit
+pf_video_blit:
     enter 0, 0
     push esi
     push edi
@@ -1987,7 +1987,7 @@ L_0001ac07:
     leave
     ret
     nop
-FUN_0001ac10:
+pf_video_blit_shaded_clip:
     enter 0, 0
     push esi
     push edi
@@ -2266,9 +2266,9 @@ L_0001ae95:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0001aea8
+; ---- vga_pixel_address
 L_0001aea8:
-FUN_0001aea8:
+vga_pixel_address:
     push esi
     push eax
     mov ebx, 0

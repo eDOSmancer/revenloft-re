@@ -209,12 +209,12 @@ void FUN_00018a80(int t, int dir, int who, union FX x, union FX y)
 #define M000748ec_bk ((struct SP *)B000748ec_bk)
 /* FUN_00018c88 @ 00018c88: unload spell slot i */
 void *memmove(void *, const void *, unsigned);
-extern void FUN_0003f580(const char *);
+extern void sys_fatal(const char *);
 extern char *PTR_s_error_unloading_spell__000566a4; extern int DAT_0005c038;
 struct SP { char b[0x16]; }; 
 void FUN_00018c88(int i)
 {
-    if (i >= DAT_0005c038) FUN_0003f580(PTR_s_error_unloading_spell__000566a4);
+    if (i >= DAT_0005c038) sys_fatal(PTR_s_error_unloading_spell__000566a4);
     memmove(&M000748ec_bk[i], &M000748ec_bk[i + 1], (DAT_0005c038 - 1 - i) * 0x16);
     DAT_0005c038--;
 }
@@ -423,7 +423,7 @@ void FUN_00019368(struct MS *m)
 
 /* ---- from src/CODE2/f19418.c */
 /* FUN_00019418 @ 00019418: ask for a casting direction with the mouse */
-extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_0002a9f8(void), FUN_0002c2cc(void), FUN_00032d70(void); extern int FUN_0002a1f4(void);
+extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_0002a9f8(void), FUN_0002c2cc(void), FUN_00032d70(void); extern int mouse_poll_buttons(void);
 extern unsigned char DAT_0005c02f; extern char *PTR_s_where_do_you_wish_to_cast_000566a8; extern short DAT_00059e31, DAT_00059e33; extern int DAT_0005c658;
 int FUN_00019418(int mode)
 {
@@ -433,8 +433,8 @@ int FUN_00019418(int mode)
         FUN_0002c258();
         FUN_0002a9f8();
         do {
-            while (FUN_0002a1f4()) ;
-            while (!FUN_0002a1f4()) ;
+            while (mouse_poll_buttons()) ;
+            while (!mouse_poll_buttons()) ;
             x = DAT_00059e31;
             y = DAT_00059e33;
         } while (x < 4 || x >= 0x104 || y < 0x20 || y >= 0x120);
@@ -486,7 +486,7 @@ extern int FUN_000194e0(int x, int y); /* module prototype */
 /* Round 36 (FUN_000194e0 in module 0x186c4, real 10.0a, 8 compiles + replay): x / y tie at 958 (two compares each, as in the original); no single removal flips it; inserts at many places, or the cross-block temp t5 moved behind b; local declaration orders (120) do not. A return variable r (8 forms) changes the code (77-78 lines). */
 /* FUN_000195c0 @ 000195c0: let the player pick a visible creature with the mouse; -1 when none or cancelled (the mouse is struct MS at DAT_00059e31, recipe 27: under the module's -oa separate shorts joined the conflict list and swapped x/y) */
 extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_0002a9f8(void), FUN_0002c2cc(void), FUN_00032d70(void);
-extern int FUN_0002a1f4(void), FUN_00040b40(void);
+extern int mouse_poll_buttons(void), pf_key_peek(void);
 #define B00077150_dR (*(short *)((char *)&B00077148_eJ + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into B00077148_eJ */
 extern int DAT_0005c050; extern unsigned short DAT_0005f038[];  struct MS { short x, y, b; };
 extern char *PTR_s_no_visible_creatures_upo_000566ac, *PTR_s_upon_which_creature_is_t_000566b0;
@@ -507,12 +507,12 @@ int FUN_000195c0(void)
     FUN_0002c258();
     FUN_0002a9f8();
     do {
-        while (FUN_0002a1f4()) {
-            if (FUN_00040b40() == 0x1b) { done = 1; break; }
+        while (mouse_poll_buttons()) {
+            if (pf_key_peek() == 0x1b) { done = 1; break; }
         }
         if (done) break;
-        while (!FUN_0002a1f4()) {
-            if (FUN_00040b40() == 0x1b) { done = 1; break; }
+        while (!mouse_poll_buttons()) {
+            if (pf_key_peek() == 0x1b) { done = 1; break; }
         }
         if (done) break;
         if ((*(struct MS *)&DAT_00059e31).b & 2) break;
@@ -651,7 +651,7 @@ int FUN_00019790(int it, int i, int snd, int bit, int k, int a, int b)
 #define FX T13_FX
 /* FUN_00019b4c @ 00019b4c: play spell effect fx over the portrait of party member who, or over every standing member when all is set */
 struct FX { int img, x, y; unsigned char n, fr[20]; };
-extern void FUN_0003e608(void), FUN_0002f494(int), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), FUN_00038168(void), FUN_0003e614(unsigned, int);
+extern void sys_frame_mark(void), FUN_0002f494(int), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), FUN_00038168(void), sys_wait_ticks(unsigned, int);
 extern struct FX DAT_000566ec[]; extern unsigned char DAT_0005cf5a;  extern int B000758dc_cl, DAT_0005c050; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
 void FUN_00019b4c(int who, int fx, int all)
 {
@@ -661,7 +661,7 @@ void FUN_00019b4c(int who, int fx, int all)
     if (!all) {
         y = who % 2 * 0x35 + who / 2 * 0xd3;
         for (k = 0; k < e->n; k++) {
-            FUN_0003e608();
+            sys_frame_mark();
             (&DAT_0005cf5a)[who] = 1;
             FUN_0002f494(0);
             FUN_0003975c(*f, e->x, y + e->y, B000758dc_cl + e->img, 0);
@@ -669,11 +669,11 @@ void FUN_00019b4c(int who, int fx, int all)
             FUN_0002a8c8(DAT_0005c050, 0x113, y, 0x7d, 0x35);
             FUN_00038168();
             f++;
-            FUN_0003e614(3, 0);
+            sys_wait_ticks(3, 0);
         }
     } else {
         for (j = 0, g = f; j < e->n; g++, j++) {
-            FUN_0003e608();
+            sys_frame_mark();
             h = g;
             for (p = 0; p < 4; p++) {
                 if (B000718f0_hO[p * 0x124] < 0x4000) {
@@ -686,7 +686,7 @@ void FUN_00019b4c(int who, int fx, int all)
             }
             FUN_0002a8c8(DAT_0005c050, 0x113, 0, 0x7d, 0x140);
             FUN_00038168();
-            FUN_0003e614(3, 0);
+            sys_wait_ticks(3, 0);
         }
     }
     (&DAT_0005cf5a)[who] = 1;
@@ -816,7 +816,7 @@ extern void FUN_0002f494(int), FUN_0002c21c(char *), FUN_0002c258(void), FUN_000
 #include "dice.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define FUN_00038110 ((void (*)(int, int, int, int))FUN_00038110)
-extern int FUN_0002a1f4(void), FUN_00029cc4(void), FUN_00032e40(int, int);
+extern int mouse_poll_buttons(void), FUN_00029cc4(void), FUN_00032e40(int, int);
 extern unsigned char DAT_0005cf5a, DAT_0005d681, DAT_0005d682; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
 extern char *PTR_s_cast_spell_on_which_character_000566c0;
 struct MS { short x, y, b; };
@@ -843,8 +843,8 @@ int FUN_0001a254(int eff, int spell, int a, int dur, int snd, int lvl, int flag,
     done = 0;
     r = 1;
     while (!done) {
-        while (FUN_0002a1f4()) ;
-        while (!FUN_0002a1f4()) ;
+        while (mouse_poll_buttons()) ;
+        while (!mouse_poll_buttons()) ;
         if ((*(struct MS *)&DAT_00059e31).b & 2) {
             r = 0;
             done = 1;

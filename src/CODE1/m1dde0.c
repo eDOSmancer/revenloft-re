@@ -1,5 +1,5 @@
-/* Module: FUN_0001dde0 */
+/* Module: app_tick_hook */
 /* ---- from build/var/mod/parts/p1dde0.c */
-/* FUN_0001dde0 */
-void FUN_0001dde0(void) {}
+/* app_tick_hook */
+void app_tick_hook(void) {}
 

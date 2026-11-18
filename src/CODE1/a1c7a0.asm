@@ -6,7 +6,7 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn FUN_0001aea8:near
+extrn vga_pixel_address:near
 _DATA segment dword public use32 'DATA'
 DAT_00032f88 label byte
     db 000h, 001h, 002h, 003h, 004h, 005h, 006h, 007h, 008h, 009h, 00ah, 00bh, 00ch, 00dh, 00eh, 00fh    ; 00032f88  ................
@@ -58,7 +58,7 @@ FUN_0001c7a0:
     mov byte ptr [L_0001c89b], al
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -180,7 +180,7 @@ FUN_0001c8c4:
     mov byte ptr [L_0001c9ae], al
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -307,7 +307,7 @@ FUN_0001c9d4:
     mov byte ptr [L_0001caaa], al
     mov edx, dword ptr [ebp + 0x1c]
     mov ecx, dword ptr [ebp + 0x20]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2
@@ -423,7 +423,7 @@ FUN_0001cacc:
     mov byte ptr [L_0001cbac], al
     mov edx, dword ptr [ebp + 0x1c]
     mov ecx, dword ptr [ebp + 0x20]
-    call FUN_0001aea8
+    call vga_pixel_address
     mov ah, 0x11
     rol ah, cl
     mov al, 2

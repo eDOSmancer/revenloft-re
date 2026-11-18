@@ -55,33 +55,33 @@ DAT_0005f031 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_00039930
-public FUN_00039a84
-public FUN_00039aa4
-public FUN_00039b40
-public FUN_00039ca0
-public FUN_00039cec
-public FUN_00039eac
-public FUN_00039f40
-public FUN_00039fec
-public FUN_00039ffc
-public FUN_0003a020
-public FUN_0003a078
-public FUN_0003a104
-public FUN_0003a114
-public FUN_0003a178
+public pf_video_set_mode
+public pf_video_set_text_mode
+public pf_video_put_pixel
+public pf_video_fill_rect
+public pf_video_set_palette
+public pf_video_draw_line
+public pf_video_scroll_cols
+public pf_video_scroll_rows
+public pf_video_set_draw_page
+public pf_video_show_page
+public pf_video_copy_page
+public pf_video_copy_rect
+public pf_video_set_split_row
+public pf_video_read_rect
+public pf_video_write_rect
 public FUN_0003a1e8
 public FUN_0003a20c
 public FUN_0003a258
 public FUN_0003a308
-public FUN_0003a380
-public FUN_0003a478
-public FUN_0003a584
-public FUN_0003a6b0
-public FUN_0003a8a0
+public pf_video_blit
+public pf_video_blit_shaded
+public pf_video_blit_remap
+public pf_video_blit_clip
+public pf_video_blit_shaded_clip
 public FUN_0003aa9c
-; ---- FUN_00039930
-FUN_00039930:
+; ---- pf_video_set_mode
+pf_video_set_mode:
     enter 0, 0
     push esi
     push edi
@@ -193,8 +193,8 @@ L_00039a56:
     pop esi
     leave
     ret
-; ---- FUN_00039a84
-FUN_00039a84:
+; ---- pf_video_set_text_mode
+pf_video_set_text_mode:
     enter 0, 0
     push esi
     push edi
@@ -214,8 +214,8 @@ FUN_00039a84:
     nop
     jmp short L_00039b1c
     xchg ebx, ebx
-; ---- FUN_00039aa4
-FUN_00039aa4:
+; ---- pf_video_put_pixel
+pf_video_put_pixel:
     enter 0, 0
     push esi
     push edi
@@ -298,8 +298,8 @@ L_00039b37:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00039b40
-FUN_00039b40:
+; ---- pf_video_fill_rect
+pf_video_fill_rect:
     enter 0, 0
     push esi
     push edi
@@ -530,8 +530,8 @@ L_00039c97:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00039ca0
-FUN_00039ca0:
+; ---- pf_video_set_palette
+pf_video_set_palette:
     enter 0, 0
     push esi
     push edi
@@ -568,8 +568,8 @@ L_00039ce2:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00039cec
-FUN_00039cec:
+; ---- pf_video_draw_line
+pf_video_draw_line:
     enter 0xc, 0
     push esi
     push edi
@@ -740,7 +740,7 @@ L_00039e99:
     leave
     ret
     xchg ebx, ebx
-FUN_00039eac:
+pf_video_scroll_cols:
     enter 0, 0
     push esi
     push edi
@@ -804,7 +804,7 @@ L_00039ef9:
     leave
     ret
     xchg ebx, ebx
-FUN_00039f40:
+pf_video_scroll_rows:
     enter 0, 0
     push esi
     push edi
@@ -878,16 +878,16 @@ L_00039f98:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00039fec
-FUN_00039fec:
+; ---- pf_video_set_draw_page
+pf_video_set_draw_page:
     enter 0, 0
     mov eax, dword ptr [ebp + 8]
     call L_0003ab6c
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00039ffc
-FUN_00039ffc:
+; ---- pf_video_show_page
+pf_video_show_page:
     enter 0, 0
     push edx
     push ebx
@@ -905,8 +905,8 @@ FUN_00039ffc:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0003a020
-FUN_0003a020:
+; ---- pf_video_copy_page
+pf_video_copy_page:
     enter 0, 0
     push esi
     push edi
@@ -942,8 +942,8 @@ FUN_0003a020:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0003a078
-FUN_0003a078:
+; ---- pf_video_copy_rect
+pf_video_copy_rect:
     enter 0, 0
     push esi
     push edi
@@ -1000,8 +1000,8 @@ L_0003a0e6:
     leave
     ret
     nop
-; ---- FUN_0003a104
-FUN_0003a104:
+; ---- pf_video_set_split_row
+pf_video_set_split_row:
     enter 0, 0
     push ecx
     mov ecx, dword ptr [ebp + 8]
@@ -1009,8 +1009,8 @@ FUN_0003a104:
     pop ecx
     leave
     ret
-; ---- FUN_0003a114
-FUN_0003a114:
+; ---- pf_video_read_rect
+pf_video_read_rect:
     enter 0, 0
     push esi
     push edi
@@ -1066,8 +1066,8 @@ L_0003a15c:
     leave
     ret
     nop
-; ---- FUN_0003a178
-FUN_0003a178:
+; ---- pf_video_write_rect
+pf_video_write_rect:
     enter 0, 0
     push esi
     push edi
@@ -1116,8 +1116,8 @@ L_0003a57c:
     pop esi
     leave
     ret
-; ---- FUN_0003a584
-FUN_0003a584:
+; ---- pf_video_blit_remap
+pf_video_blit_remap:
     enter 0, 0
     push esi
     push edi
@@ -1279,8 +1279,8 @@ L_0003a6a8:
     pop esi
     leave
     ret
-; ---- FUN_0003a6b0
-FUN_0003a6b0:
+; ---- pf_video_blit_clip
+pf_video_blit_clip:
     enter 0, 0
     push esi
     push edi
@@ -1404,8 +1404,8 @@ L_0003a470:
     pop esi
     leave
     ret
-; ---- FUN_0003a478
-FUN_0003a478:
+; ---- pf_video_blit_shaded
+pf_video_blit_shaded:
     enter 0, 0
     push esi
     push edi
@@ -1704,8 +1704,8 @@ L_0003a35c:
     pop esi
     leave
     ret
-; ---- FUN_0003a380
-FUN_0003a380:
+; ---- pf_video_blit
+pf_video_blit:
     enter 0, 0
     push esi
     push edi
@@ -1990,8 +1990,8 @@ L_0003a897:
     leave
     ret
     nop
-; ---- FUN_0003a8a0
-FUN_0003a8a0:
+; ---- pf_video_blit_shaded_clip
+pf_video_blit_shaded_clip:
     enter 0, 0
     push esi
     push edi

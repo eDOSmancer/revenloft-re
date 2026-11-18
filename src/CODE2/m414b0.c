@@ -10,7 +10,7 @@ short B0007b750_el[10];
 struct SKY { short id, ang, w, y; };
 extern short B0007b750_el[10]; extern struct SKY **B0007b764_fp; extern int DAT_0005c658; extern unsigned char DAT_0005f918;
 extern void FUN_000396c0(int, int, int, int), FUN_00039838(int, int, int, int, int, unsigned char), FUN_0003986c(int, int, int, int, int, unsigned char);
-extern void srand(unsigned); extern unsigned rand(void); extern int FUN_00040700(void);
+extern void srand(unsigned); extern unsigned rand(void); extern int pf_ticks(void);
 void FUN_000414b0(int n)
 {
     int i, y, x; struct SKY *sky; int a, base, sh, pic;
@@ -25,7 +25,7 @@ void FUN_000414b0(int n)
     } else if (DAT_0005f918 == 10) {
         for (i = 0; i < 0x20; i++) FUN_00039838(0, 4, i * 8 + 0x20, base + 0x10 + (rand() * 7 >> 15), 8, 8);
     }
-    srand(FUN_00040700());
+    srand(pf_ticks());
     for (i = 0; ; i++) {
         if (i > 0 && !sky[i].id) break;
         sh = DAT_0005f918;
@@ -229,7 +229,7 @@ void FUN_00041f38(int v)
 extern unsigned DAT_0005cf4c; extern int DAT_0005f9cc, DAT_0005f910, DAT_0005f914, DAT_0005f920, DAT_0005f91c;
 
 extern short DAT_0005f924[]; extern unsigned short DAT_0005f99a[], DAT_0005f96a[];
-extern int FUN_00040700(void), FUN_00041e74(void); extern void srand(unsigned), FUN_00041a14(int, int);
+extern int pf_ticks(void), FUN_00041e74(void); extern void srand(unsigned), FUN_00041a14(int, int);
 void FUN_00041f94(void)
 {
     unsigned short *p; unsigned short h;
@@ -244,7 +244,7 @@ void FUN_00041f94(void)
                 p[0] = 0x18;
                 DAT_0005f910 = -1;
             } else if (DAT_0005f910 == -1) {
-                srand(FUN_00040700());
+                srand(pf_ticks());
                 DAT_0005f910 = DAT_0005f914;
                 p[0] = DAT_0005f910;
                 DAT_0005f914 = (DAT_0005f914 + 1) % 8;

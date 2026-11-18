@@ -18,16 +18,16 @@ extern unsigned char DAT_00057330;
 #define PTR_DAT_00057335 (*(short * *)((char *)&DAT_00057330 + 0x5))
 /* ---- from src/CODE2/f23f70.c */
 /* FUN_00023f70 @ 00023f70: load a script block */
-extern int FUN_0003ec74(int); extern void FUN_00041334(int, int); extern int FUN_000412ec(void *, unsigned, int);
+extern int FUN_0003ec74(int); extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
 extern int B000758cc_fL, DAT_00057fcc, DAT_00057fec; extern unsigned char B00063020_bP[4096];
 void FUN_00023f70(int a)
 {
     int n, h;
     h = FUN_0003ec74(9);
     n = 0;
-    FUN_00041334(B000758cc_fL + a + DAT_00057fcc, h);
-    FUN_000412ec(&n, 2, h);
-    FUN_000412ec(B00063020_bP, n * 2, h);
+    pf_file_seek_entry(B000758cc_fL + a + DAT_00057fcc, h);
+    pf_file_read(&n, 2, h);
+    pf_file_read(B00063020_bP, n * 2, h);
     DAT_00057fec = 0;
 }
 
@@ -151,7 +151,7 @@ void FUN_000241b8(void)
 extern int FUN_00023fd4(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
 /* FUN_00024218 @ 00024218: draw the four script picture slots (names and portraits) */
 /* struct PX: defined above */
-extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0004059c(int), FUN_0004060c(int, int, char *, int), FUN_00040354(int, int); extern char *FUN_0003e6f0(int);
+extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0004059c(int), FUN_0004060c(int, int, char *, int), FUN_00040354(int, int); extern char *str_int_to_dec(int);
 extern int DAT_0005c050, B000758cc_fL; extern struct PX DAT_00057fd8[4]; extern char DAT_00058000[]; extern unsigned char B00062c20_jH[1024];
 void FUN_00024218(int sel, int all)
 {
@@ -164,7 +164,7 @@ void FUN_00024218(int sel, int all)
             if (k == sel) FUN_0004059c((int)DAT_00058000);
             else FUN_0004059c(0);
             if (k == sel || all) {
-                FUN_0004060c(0xdd + k * 0x16, 0x17, FUN_0003e6f0(k + 1), 1);
+                FUN_0004060c(0xdd + k * 0x16, 0x17, str_int_to_dec(k + 1), 1);
                 FUN_00040354(0x3a, 1);
                 FUN_00023fd4(0, 0xdd + k * 0x16, 0x1f, 10, 0x10a, B00062c20_jH + k * 0x100, 1);
             }
@@ -266,7 +266,7 @@ extern void FUN_00026034(void); /* module prototype */
 /* FUN_000246dc @ 000246dc: show the next dialogue line, play its voice sample (and the reply sample) and wait for a click */
 #include "snd.h"
 #define FUN_0002c368 ((void (*)(unsigned char *, int))FUN_0002c368)
-extern int FUN_0002a1f4(void); extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0002a8c8(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0002a8c8(int, int, int, int, int);
 #define B0006301e_ak ((unsigned short *)((char *)&B00063020_bP - 2)) /* STANDIN: view, B00063020_bP - 2 (element -1 of the table: the code indexes from 1) */
 extern int DAT_00057fec, B000758cc_fL, DAT_00057ff4, DAT_0005c050, B00075614_lm, DAT_00057ff8, DAT_00057fd4;  extern unsigned char DAT_0005759c[], DAT_0005c02b;
 void FUN_000246dc(void)
@@ -286,8 +286,8 @@ void FUN_000246dc(void)
         FUN_00037f24(snd);
         FUN_000380dc(6);
         FUN_0002a8c8(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
-        while (FUN_0002a1f4()) FUN_00026034();
-        while (!FUN_0002a1f4() && FUN_000380e8()) FUN_00026034();
+        while (mouse_poll_buttons()) FUN_00026034();
+        while (!mouse_poll_buttons() && FUN_000380e8()) FUN_00026034();
         FUN_00037ff0();
         if (DAT_00057fd4 == 9) {
             if (v == 2) v2 = 10;
@@ -302,14 +302,14 @@ void FUN_000246dc(void)
             FUN_000380dc(10);
             FUN_00037f24(snd);
             FUN_000380dc(6);
-            while (FUN_0002a1f4()) FUN_00026034();
-            while (!FUN_0002a1f4() && FUN_000380e8()) FUN_00026034();
+            while (mouse_poll_buttons()) FUN_00026034();
+            while (!mouse_poll_buttons() && FUN_000380e8()) FUN_00026034();
             FUN_00037ff0();
         }
     } else {
         FUN_0002a8c8(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
-        while (FUN_0002a1f4()) FUN_00026034();
-        while (!FUN_0002a1f4()) FUN_00026034();
+        while (mouse_poll_buttons()) FUN_00026034();
+        while (!mouse_poll_buttons()) FUN_00026034();
     }
     FUN_0002a8c8(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
 }
@@ -456,7 +456,7 @@ extern void FUN_00026400(void); /* module prototype */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*0x248 is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
 /* FUN_00024ca4 @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern int FUN_0002a1f4(void);
+extern int mouse_poll_buttons(void);
 extern void FUN_0002a9f8(void), FUN_0002c40c(int, int, int, int, int), FUN_0002a510(int), FUN_00032d70(void);
 extern char *PTR_s_You_need_to_00057fb4; extern int DAT_00057fbc[], DAT_00057fd4, DAT_0005c050, B00064060_aa;
 #include "records.h"
@@ -481,8 +481,8 @@ int FUN_00024ca4(void)
     FUN_0002a510(DAT_0005c050);
     DAT_0005c050 ^= 1;
     while (!done) {
-        while (FUN_0002a1f4()) ;
-        while (!FUN_0002a1f4()) ;
+        while (mouse_poll_buttons()) ;
+        while (!mouse_poll_buttons()) ;
         if (DAT_00059e31.b & 2) continue;
         x = DAT_00059e31.x;
         y = DAT_00059e31.y;
@@ -776,9 +776,9 @@ extern int B000755d0_ao, B000755d4_ak, B000758cc_fL, B000758c8_as; extern short 
 extern void FUN_0003195c(int, int, int, int, int, int, int), FUN_0001f540(int);
 extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), FUN_000391b0(unsigned char);
 extern void FUN_0003e510(int, int, int, int), FUN_000396c0(int, int, int, int), FUN_000397d0(int, int, int, int), FUN_0003e538(int), FUN_0002a510(int);
-extern void FUN_0002a9f8(void), FUN_0002a8c8(int, int, int, int, int), FUN_0003e608(void), FUN_00037f24(int), FUN_00038ef0(void), FUN_00039008(int); extern int FUN_0003e614(unsigned, int);
+extern void FUN_0002a9f8(void), FUN_0002a8c8(int, int, int, int, int), sys_frame_mark(void), FUN_00037f24(int), FUN_00038ef0(void), FUN_00039008(int); extern int sys_wait_ticks(unsigned, int);
 extern void FUN_00038f58(int), FUN_00038e58(int, int, int), FUN_00023ef8(int);
-extern int FUN_0001f4b0(int), FUN_0002c1dc(int); extern unsigned FUN_00040700(void);
+extern int FUN_0001f4b0(int), FUN_0002c1dc(int); extern unsigned pf_ticks(void);
 #define S M00063020_bP
 #define PC DAT_00057fec
 #define RND(n) ((unsigned)((n) * rand()) >> 15)
@@ -859,7 +859,7 @@ int FUN_00025534(void)
         k = S[PC++];
         B00064024_ck[k].a = S[PC++];
         B00064024_ck[k].b = S[PC++];
-        B00064024_ck[k].c = FUN_00040700() + B00064024_ck[k].b;
+        B00064024_ck[k].c = pf_ticks() + B00064024_ck[k].b;
         if (B00064024_ck[k].a == 0xffff) B00064024_ck[k].a = -1;
         break;
     case 16:
@@ -898,8 +898,8 @@ int FUN_00025534(void)
             FUN_0002a9f8();
         } else FUN_0002a8c8(DAT_0005c050, 8, 0xc, 0xc8, 0x90);
         if (DAT_00057fb8) {
-            FUN_0003e614(4, 0);
-            FUN_0003e608();
+            sys_wait_ticks(4, 0);
+            sys_frame_mark();
         }
         break;
     case 18:
@@ -1004,7 +1004,7 @@ void FUN_00025e38(int a)
 /* Round 61 (blind rewrite): this body MATCHES in the module compile (realcc on the merged module: FUN_00026400 292/292, FUN_00025e38 with the 0x25f7e chunk, FUN_000263c4, FUN_00026524; module 30 of 35). Alone it cannot match (split layout, see srcpos.csv), so it stays here until module 0x23f70 is whole. What fixed it: y derived from the counter (k*0x50 + 0xd + (k >= 2)) with continue; the bar x written inline as 0x50 - len + 0x136; three separate colour calls instead of a ternary; in loop 2 the marker y as its own statement before the call. The old draft (stepped y, named bar-x local) is in git history. */
 /* FUN_00026400: draw the party panel: portrait, name plate and hit-point bar of each character */
 #include "records.h"
-extern void FUN_000391b0(unsigned char), FUN_000398f0(int, int, int, int, int, unsigned char *), FUN_00039b40(int, int, int, int, int);
+extern void FUN_000391b0(unsigned char), FUN_000398f0(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void FUN_0003975c(int, int, int, int, int), FUN_0003e510(int, int, int, int);
 extern int FUN_0002f3fc(int), FUN_0001ef14(int);
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
@@ -1024,12 +1024,12 @@ void FUN_00026400(void)
         y = k * 0x50 + 0xd + (k >= 2);
         FUN_000398f0(0, 0x136, y, pic, 1, (unsigned char *)DAT_0005cf70[face]);
         if (M000718e0_iO[k].fl & 0x4000) continue;
-        FUN_00039b40(0x136, y + 0x30, 0x50, 6, 0);
+        pf_video_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
         len = ((M000718e0_iO[k].maxhp >> 1) + FUN_0001ef14(k) * 0x50) / M000718e0_iO[k].maxhp;
         y += 0x31;
-        if (len > 0x50) FUN_00039b40(0x136, y, 0x50, 4, 0x1b);
-        else if (len > 0x14) FUN_00039b40(0x50 - len + 0x136, y, len, 4, 0x43);
-        else FUN_00039b40(0x50 - len + 0x136, y, len, 4, 0x57);
+        if (len > 0x50) pf_video_fill_rect(0x136, y, 0x50, 4, 0x1b);
+        else if (len > 0x14) pf_video_fill_rect(0x50 - len + 0x136, y, len, 4, 0x43);
+        else pf_video_fill_rect(0x50 - len + 0x136, y, len, 4, 0x57);
     }
     FUN_0003975c(0, 0x136, 0x8e, B000758cc_fL + 6, 9);
     for (k = 0; k < 4; k++) {
@@ -1048,18 +1048,18 @@ extern int FUN_00025534(void); /* module prototype */
 /* FUN_00026034 @ 00026034: run due timed scripts */
 struct TM { int script, period, due; };
 #define M00064024_ck ((struct TM *)B00064024_ck) /* this function's names for the members of the timer records */
-extern unsigned FUN_00040700(void);  extern int DAT_00057fec;
+extern unsigned pf_ticks(void);  extern int DAT_00057fec;
 void FUN_00026034(void)
 {
     int k, old;
     for (k = 0; k < 5; k++) {
         if (M00064024_ck[k].script != -1) {
-            if (FUN_00040700() > (unsigned)M00064024_ck[k].due) {
+            if (pf_ticks() > (unsigned)M00064024_ck[k].due) {
                 old = DAT_00057fec;
                 DAT_00057fec = M00064024_ck[k].script;
                 while (FUN_00025534() == 0) ;
                 DAT_00057fec = old;
-                M00064024_ck[k].due = FUN_00040700() + M00064024_ck[k].period;
+                M00064024_ck[k].due = pf_ticks() + M00064024_ck[k].period;
             }
         }
     }
@@ -1078,7 +1078,7 @@ extern void FUN_00026034(void); /* module prototype */
 #define FUN_0002a5b0 ((void (*)(int, int, int))FUN_0002a5b0)
 /* FUN_0002608c @ 0002608c: dialogue answer menu: highlight the answer under the cursor, play the clicked answer, repeat until the conversation ends */
 extern void FUN_000391b0(unsigned char), FUN_0002a8c8(int, int, int, int, int), FUN_00032d70(void);
-extern int FUN_0002a1f4(void);
+extern int mouse_poll_buttons(void);
 extern int DAT_0005c050, DAT_00057fe8, DAT_00057fec; extern short DAT_00058600, DAT_00059e33; extern unsigned char DAT_00058602, DAT_00058102, DAT_00058101, DAT_00058100;
 
 void FUN_0002608c(void)
@@ -1092,8 +1092,8 @@ void FUN_0002608c(void)
     FUN_000391b0(DAT_0005c050);
     DAT_00058102 = 1;
     for (;;) {
-        while (FUN_0002a1f4()) FUN_00026034();
-        while ((r = FUN_0002a1f4()) == 0) {
+        while (mouse_poll_buttons()) FUN_00026034();
+        while ((r = mouse_poll_buttons()) == 0) {
             FUN_00026034();
             y = DAT_00059e33;
             k = DAT_00059e31.x;
@@ -1181,7 +1181,7 @@ void FUN_0002635c(void)
 
 /* ---- from src/CODE2/wip/f26400.c */
 extern void FUN_00026400(void); /* module prototype */
-extern void FUN_000391b0(unsigned char), FUN_000398f0(int, int, int, int, int, unsigned char *), FUN_00039b40(int, int, int, int, int);
+extern void FUN_000391b0(unsigned char), FUN_000398f0(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void FUN_0003975c(int, int, int, int, int), FUN_0003e510(int, int, int, int);
 extern int FUN_0002f3fc(int), FUN_0001ef14(int);
 extern int DAT_00057fbc[], B000758cc_fL, B000758e4_h7, DAT_0005c050;

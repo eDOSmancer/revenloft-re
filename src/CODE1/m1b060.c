@@ -11,45 +11,45 @@ struct SNDCFG *B00038a18_eu;
 /* FUN_0001b060 @ 0001b060: load the digital sample file SAMPLE.AD into memory (DAT_00032b98) and mark sound as loaded (CODE.1 copy of CODE.2 FUN_00038210) */
 #include <string.h>
 #include <stdio.h>
-extern int FUN_0001627c(char *), FUN_000162a8(char *); extern void *FUN_000171c8(int);
-extern void FUN_00019814(char *), FUN_00016304(void *, int, int), FUN_000162f0(int);
+extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
+extern void sys_fatal(char *), pf_file_read(void *, int, int), pf_file_close(int);
 extern void *DAT_00032b98; extern unsigned char DAT_00032b94;
 void FUN_0001b060(void)
 {
     char msg[256]; char name[32]; int size; int fh;
     strcpy(name, "SAMPLE.AD");
-    size = FUN_0001627c(name);
-    DAT_00032b98 = FUN_000171c8(size);
-    fh = FUN_000162a8(name);
+    size = pf_file_size(name);
+    DAT_00032b98 = mem_alloc(size);
+    fh = pf_file_open_read(name);
     if (fh == -1) {
         sprintf(msg, "Timber file \"%s\" not found\n", name);
-        FUN_00019814(msg);
+        sys_fatal(msg);
     }
-    FUN_00016304(DAT_00032b98, size, fh);
-    FUN_000162f0(fh);
+    pf_file_read(DAT_00032b98, size, fh);
+    pf_file_close(fh);
     DAT_00032b94 = 1;
 }
 
 /* ---- from build/var/mod/parts/p1b0f8.c */
 extern void FUN_0001b060(void); /* module prototype */
-#define FUN_00016304 ((int (*)(void *, int, int))FUN_00016304)
-/* FUN_0001b0f8 @ 0001b0f8: load the digital sound driver and allocate its buffers (twin of CODE.2 FUN_000382bc). Round 24: first difference was buf/h in edi/ebx (original esi/edi); cause: FUN_0001e680 (the AIL start-up entry, CODE.2 FUN_00046254) is cdecl too and clobbers ebx, so h cannot take ebx; with the twin's statement order and its never-assigned index i the function matches. */
+#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
+/* FUN_0001b0f8 @ 0001b0f8: load the digital sound driver and allocate its buffers (twin of CODE.2 FUN_000382bc). Round 24: first difference was buf/h in edi/ebx (original esi/edi); cause: ail_startup (the AIL start-up entry, CODE.2 FUN_00046254) is cdecl too and clobbers ebx, so h cannot take ebx; with the twin's statement order and its never-assigned index i the function matches. */
 struct DRVINFO { int a, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
-extern void *FUN_00016f10(int, int *, unsigned short *), *FUN_000171c8(int), *FUN_0001f8c4(void *, int, int);
-extern int FUN_000162a8(char *), FUN_0001627c(char *), FUN_0001ea0b(void *), FUN_0001eae7(int, int, int, int, int), FUN_0001ec89(int), FUN_0001eca7(int);
-extern struct DRVINFO *FUN_0001eac8(int);
-extern void FUN_00016f74(int), FUN_000162f0(int), FUN_00017240(void *), FUN_0001e680(void), FUN_0001e6ea(int), FUN_0001eaf1(int, int, int, int, int), FUN_0001ecb1(int, void *, int);
-#pragma aux FUN_0001f8c4 modify [eax ebx ecx edx];
-#pragma aux FUN_0001e680 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ea0b modify [eax ebx ecx edx];
-#pragma aux FUN_0001e6ea modify [eax ebx ecx edx];
-#pragma aux FUN_0001eac8 modify [eax ebx ecx edx];
-#pragma aux FUN_0001eae7 modify [eax ebx ecx edx];
-#pragma aux FUN_0001eaf1 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ec89 modify [eax ebx ecx edx];
-#pragma aux FUN_0001eca7 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ecb1 modify [eax ebx ecx edx];
+extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
+extern int pf_file_open_read(char *), pf_file_size(char *), ail_register_driver(void *), ail_detect_device(int, int, int, int, int), ail_state_table_size(int), ail_default_timbre_cache_size(int);
+extern struct DRVINFO *ail_describe_driver(int);
+extern void pf_dosmem_free(int), pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache(int, void *, int);
+#pragma aux lx_load modify [eax ebx ecx edx];
+#pragma aux ail_startup modify [eax ebx ecx edx];
+#pragma aux ail_register_driver modify [eax ebx ecx edx];
+#pragma aux ail_shutdown modify [eax ebx ecx edx];
+#pragma aux ail_describe_driver modify [eax ebx ecx edx];
+#pragma aux ail_detect_device modify [eax ebx ecx edx];
+#pragma aux ail_init_driver modify [eax ebx ecx edx];
+#pragma aux ail_state_table_size modify [eax ebx ecx edx];
+#pragma aux ail_default_timbre_cache_size modify [eax ebx ecx edx];
+#pragma aux ail_define_timbre_cache modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032ba0, DAT_00032b90, DAT_00032f48, DAT_00032c04, DAT_00032bc8[], DAT_00032b8c, DAT_00032bfc;
 extern unsigned short DAT_00032ba4, DAT_00032be8[], DAT_00032c00;
 extern void *DAT_00032b9c, *DAT_00032ba8[], *DAT_00032bf8;
@@ -58,77 +58,77 @@ void FUN_0001b0f8(char *name, int a, int b, int c, int d)
 {
     int fd; int k; int j; int i; void *buf; void *h;
     if (DAT_00032b84) return;
-    if ((DAT_00032b9c = FUN_00016f10(0xc800, &DAT_00032ba0, &DAT_00032ba4)) == 0) return;
-    fd = FUN_000162a8(name);
+    if ((DAT_00032b9c = pf_dosmem_alloc(0xc800, &DAT_00032ba0, &DAT_00032ba4)) == 0) return;
+    fd = pf_file_open_read(name);
     if (fd == -1) {
-        FUN_00016f74(DAT_00032ba4);
+        pf_dosmem_free(DAT_00032ba4);
         return;
     }
-    buf = FUN_000171c8(FUN_0001627c(name));
+    buf = mem_alloc(pf_file_size(name));
     if (!buf) {
-        FUN_00016f74(DAT_00032ba4);
+        pf_dosmem_free(DAT_00032ba4);
         return;
     }
-    FUN_00016304(buf, FUN_0001627c(name), fd);
-    FUN_000162f0(fd);
-    h = FUN_0001f8c4(buf, 5, 0);
+    pf_file_read(buf, pf_file_size(name), fd);
+    pf_file_close(fd);
+    h = lx_load(buf, 5, 0);
     if (!h) {
-        FUN_00016f74(DAT_00032ba4);
-        FUN_00017240(buf);
+        pf_dosmem_free(DAT_00032ba4);
+        mem_free(buf);
         return;
     }
-    FUN_00017240(buf);
-    if (!DAT_00032f48) FUN_0001e680();
-    DAT_00032b90 = FUN_0001ea0b(h);
+    mem_free(buf);
+    if (!DAT_00032f48) ail_startup();
+    DAT_00032b90 = ail_register_driver(h);
     if (DAT_00032b90 == -1) {
-        if (!DAT_00032f48) FUN_0001e6ea(0);
-        FUN_00016f74(DAT_00032ba4);
+        if (!DAT_00032f48) ail_shutdown(0);
+        pf_dosmem_free(DAT_00032ba4);
         return;
     }
-    if (FUN_0001eac8(DAT_00032b90)->type != 3) {
-        if (!DAT_00032f48) FUN_0001e6ea(0);
-        FUN_00016f74(DAT_00032ba4);
+    if (ail_describe_driver(DAT_00032b90)->type != 3) {
+        if (!DAT_00032f48) ail_shutdown(0);
+        pf_dosmem_free(DAT_00032ba4);
         return;
     }
-    if (!FUN_0001eae7(DAT_00032b90, a, b, c, d)) {
-        if (!DAT_00032f48) FUN_0001e6ea(0);
-        FUN_00016f74(DAT_00032ba4);
+    if (!ail_detect_device(DAT_00032b90, a, b, c, d)) {
+        if (!DAT_00032f48) ail_shutdown(0);
+        pf_dosmem_free(DAT_00032ba4);
         return;
     }
-    FUN_0001eaf1(DAT_00032b90, a, b, c, d);
-    DAT_00032c04 = FUN_0001ec89(DAT_00032b90);
+    ail_init_driver(DAT_00032b90, a, b, c, d);
+    DAT_00032c04 = ail_state_table_size(DAT_00032b90);
     if (DAT_00032c04)
         for (k = 0; k < 8; k++)
-            if ((DAT_00032ba8[k] = FUN_00016f10(DAT_00032c04, &DAT_00032bc8[k], &DAT_00032be8[k])) == 0) {
-                if (!DAT_00032f48) FUN_0001e6ea(0);
-                for (j = 0; j < k; j++) FUN_00016f74(DAT_00032be8[j]);
-                FUN_00016f74(DAT_00032ba4);
+            if ((DAT_00032ba8[k] = pf_dosmem_alloc(DAT_00032c04, &DAT_00032bc8[k], &DAT_00032be8[k])) == 0) {
+                if (!DAT_00032f48) ail_shutdown(0);
+                for (j = 0; j < k; j++) pf_dosmem_free(DAT_00032be8[j]);
+                pf_dosmem_free(DAT_00032ba4);
                 return;
             }
-    DAT_00032b8c = FUN_0001eca7(DAT_00032b90);
+    DAT_00032b8c = ail_default_timbre_cache_size(DAT_00032b90);
     if (DAT_00032b8c) {
-        if ((DAT_00032bf8 = FUN_00016f10(DAT_00032b8c, &DAT_00032bfc, &DAT_00032c00)) == 0) {
-            if (!DAT_00032f48) FUN_0001e6ea(0);
-            for (j = 0; j < 8; j++) FUN_00016f74(DAT_00032be8[i]);
-            FUN_00016f74(DAT_00032ba4);
+        if ((DAT_00032bf8 = pf_dosmem_alloc(DAT_00032b8c, &DAT_00032bfc, &DAT_00032c00)) == 0) {
+            if (!DAT_00032f48) ail_shutdown(0);
+            for (j = 0; j < 8; j++) pf_dosmem_free(DAT_00032be8[i]);
+            pf_dosmem_free(DAT_00032ba4);
             return;
         }
-        FUN_0001ecb1(DAT_00032b90, DAT_00032bf8, DAT_00032b8c);
+        ail_define_timbre_cache(DAT_00032b90, DAT_00032bf8, DAT_00032b8c);
     }
     B00038a18_eu = DAT_00032aa0;
     if (DAT_00032aa0->mode && DAT_00032aa0->mode != 3) FUN_0001b060();
     DAT_00032b84 = 1;
 }
 
-#undef FUN_00016304
+#undef pf_file_read
 /* ---- from build/var/mod/parts/p1b430.c */
 extern void FUN_0001b6ec(void); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
 /* FUN_0001b430 */
-extern void FUN_0001ea9a(int), FUN_00016f74(int), FUN_00017240(void *);
-#pragma aux FUN_0001ea9a modify [eax ebx ecx edx];
+extern void ail_release_driver_handle(int), pf_dosmem_free(int), mem_free(void *);
+#pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032b90, DAT_00032b8c, DAT_00032c04; extern unsigned short DAT_00032c00, DAT_00032be8[], DAT_00032ba4; extern unsigned char DAT_00032b94; extern void *DAT_00032b98;
-void FUN_0001b430(void) { int k; if (DAT_00032b84) { FUN_0001ba98(); FUN_0001b6ec(); FUN_0001ea9a(DAT_00032b90); if (DAT_00032b8c) FUN_00016f74(DAT_00032c00); if (DAT_00032c04) for (k = 0; k < 8; k++) FUN_00016f74(DAT_00032be8[k]); FUN_00016f74(DAT_00032ba4); if (DAT_00032b94) { FUN_00017240(DAT_00032b98); DAT_00032b94 = 0; } DAT_00032b84 = 0; } }
+void FUN_0001b430(void) { int k; if (DAT_00032b84) { FUN_0001ba98(); FUN_0001b6ec(); ail_release_driver_handle(DAT_00032b90); if (DAT_00032b8c) pf_dosmem_free(DAT_00032c00); if (DAT_00032c04) for (k = 0; k < 8; k++) pf_dosmem_free(DAT_00032be8[k]); pf_dosmem_free(DAT_00032ba4); if (DAT_00032b94) { mem_free(DAT_00032b98); DAT_00032b94 = 0; } DAT_00032b84 = 0; } }
 
 /* ---- from build/var/mod/parts/p1b4d4.c */
 #define DAT_00032b98 (*(signed char **)&DAT_00032b98)
@@ -138,19 +138,19 @@ char *FUN_0001b4d4(unsigned short a, unsigned short b) { int k; signed char *e, 
 
 #undef DAT_00032b98
 /* ---- from build/var/mod/parts/p1b51c.c */
-#define FUN_00016304 ((int (*)(void *, int, int))FUN_00016304)
+#define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* FUN_0001b51c */
- extern int *FUN_000171c8(int); extern int DAT_00032b84;
-int *FUN_0001b51c(int a, int f) { volatile int n; int *p; if (DAT_00032b84) { FUN_00016304((void *)&n, 4, f); p = FUN_000171c8(n + 4); *p = n; FUN_00016304(p + 1, n, f); return p; } return 0; }
+ extern int *mem_alloc(int); extern int DAT_00032b84;
+int *FUN_0001b51c(int a, int f) { volatile int n; int *p; if (DAT_00032b84) { pf_file_read((void *)&n, 4, f); p = mem_alloc(n + 4); *p = n; pf_file_read(p + 1, n, f); return p; } return 0; }
 
-#undef FUN_00016304
+#undef pf_file_read
 /* ---- from build/var/mod/parts/p1b574.c */
-#define FUN_00017240 ((void (*)(int))FUN_00017240)
+#define mem_free ((void (*)(int))mem_free)
 /* FUN_0001b574 */
  extern int DAT_00032b84;
-void FUN_0001b574(int p) { if (DAT_00032b84 && p) FUN_00017240(p); }
+void FUN_0001b574(int p) { if (DAT_00032b84 && p) mem_free(p); }
 
-#undef FUN_00017240
+#undef mem_free
 /* ---- from build/var/mod/parts/p1b598.c */
 #define DAT_00032aa0 (*(char **)&DAT_00032aa0)
 #define B00038a18_eu (*(char **)&B00038a18_eu)
@@ -164,8 +164,8 @@ int FUN_0001b598(void) { int vol; B00038a18_eu = DAT_00032aa0; if (*(short *)(DA
 extern char *FUN_0001b4d4(unsigned short a, unsigned short b); /* module prototype */
 #define DAT_00032b9c (*(int *)&DAT_00032b9c)
 #define DAT_00032ba8 ((int *)DAT_00032ba8)
-extern int FUN_0001ec93(int, int, int, int, int); extern unsigned short FUN_0001ecbb(int, int); extern void FUN_0001ecc5(int, int, int, int); extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[]; extern unsigned char DAT_00032c28[], DAT_00032b94;
-void FUN_0001b5e4(int k) { unsigned short r; int p, t; unsigned short a, b; if (DAT_00032b84 && !DAT_00032c28[k]) { if ((DAT_00032c08[k] = FUN_0001ec93(DAT_00032b90, DAT_00032b9c, k, DAT_00032ba8[k], 0)) != -1) { if (DAT_00032b94) while ((r = FUN_0001ecbb(DAT_00032b90, DAT_00032c08[k])) != 0xffff) { t = r; a = t / 256; b = t % 256; p = FUN_0001b4d4(a, b); if (!p) return; FUN_0001ecc5(DAT_00032b90, a, b, p); } DAT_00032c28[k] = 1; } } }
+extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[]; extern unsigned char DAT_00032c28[], DAT_00032b94;
+void FUN_0001b5e4(int k) { unsigned short r; int p, t; unsigned short a, b; if (DAT_00032b84 && !DAT_00032c28[k]) { if ((DAT_00032c08[k] = ail_register_sequence(DAT_00032b90, DAT_00032b9c, k, DAT_00032ba8[k], 0)) != -1) { if (DAT_00032b94) while ((r = ail_timbre_request(DAT_00032b90, DAT_00032c08[k])) != 0xffff) { t = r; a = t / 256; b = t % 256; p = FUN_0001b4d4(a, b); if (!p) return; ail_install_timbre(DAT_00032b90, a, b, p); } DAT_00032c28[k] = 1; } } }
 
 #undef DAT_00032b9c
 #undef DAT_00032ba8
@@ -176,15 +176,15 @@ extern void FUN_0001b6ec(void); /* module prototype */
 extern void FUN_0001b824(int song, int vol); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
 /* sound module helpers (gap functions, not in the Ghidra export): music sequence start/resume/fade, bank load, volume and tempo, status queries */
-#pragma aux FUN_0001ec9d modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed29 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed33 modify [eax ebx ecx edx];
-#pragma aux FUN_0001eced modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed01 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed15 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed0b modify [eax ebx ecx edx];
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+#pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
+#pragma aux ail_start_sequence modify [eax ebx ecx edx];
+#pragma aux ail_resume_sequence modify [eax ebx ecx edx];
+#pragma aux ail_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -196,16 +196,16 @@ extern int *FUN_0001954c(int, int);
 void *memmove(void *, const void *, unsigned);
 void FUN_0001b6c0(int k)
 {
-    if (DAT_00032b84) FUN_0001ec9d(DAT_00032b90, DAT_00032c08[k]);
+    if (DAT_00032b84) ail_release_sequence_handle(DAT_00032b90, DAT_00032c08[k]);
 }
 
 /* ---- from build/var/mod/parts/p1b6ec.c */
 /* FUN_0001b6ec */
-extern int FUN_0001ed0b(int, int); extern void FUN_0001ec9d(int, int);
-#pragma aux FUN_0001ed0b modify [eax ebx ecx edx];
-#pragma aux FUN_0001ec9d modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int); extern void ail_release_sequence_handle(int, int);
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+#pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[]; extern unsigned char DAT_00032c28[];
-void FUN_0001b6ec(void) { int k, r; if (DAT_00032b84) { for (k = 0; k < 8; k++) if (DAT_00032c28[k]) { r = FUN_0001ed0b(DAT_00032b90, DAT_00032c08[k]); if (r == 0 || r == 2) FUN_0001ec9d(DAT_00032b90, DAT_00032c08[k]); DAT_00032c28[k] = 0; } } }
+void FUN_0001b6ec(void) { int k, r; if (DAT_00032b84) { for (k = 0; k < 8; k++) if (DAT_00032c28[k]) { r = ail_sequence_status(DAT_00032b90, DAT_00032c08[k]); if (r == 0 || r == 2) ail_release_sequence_handle(DAT_00032b90, DAT_00032c08[k]); DAT_00032c28[k] = 0; } } }
 
 /* ---- from build/var/mod/parts/p1b74c.c */
 /* FUN_0001b74c */
@@ -218,8 +218,8 @@ extern void FUN_0001b5e4(int k); /* module prototype */
 extern void FUN_0001b6ec(void); /* module prototype */
 extern void FUN_0001b824(int song, int vol); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -233,8 +233,8 @@ void FUN_0001b75c(int v)
     DAT_00032b88 = v;
 }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -251,9 +251,9 @@ void FUN_0001b76c(int k)
         DAT_00032c30 = DAT_00032c08[k];
         DAT_00032c38 = k;
         if (DAT_00032c30 != -1 && DAT_00032c38 != -1) {
-            FUN_0001ed29(DAT_00032b90, DAT_00032c30, FUN_0001b598(), 0);
-            FUN_0001ed33(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0);
-            FUN_0001eced(DAT_00032b90, DAT_00032c30);
+            ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, FUN_0001b598(), 0);
+            ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0);
+            ail_start_sequence(DAT_00032b90, DAT_00032c30);
         }
     }
 }
@@ -263,10 +263,10 @@ extern int FUN_0001b598(void); /* module prototype */
 extern void FUN_0001b5e4(int k); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
 /* FUN_0001b824 */
-extern void FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed29(int, int, int, int); 
-#pragma aux FUN_0001ed33 modify [eax ebx ecx edx];
+extern void ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int); 
+#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032c08[], DAT_00032c40, DAT_00032b90; extern unsigned char DAT_00032c44;
-void FUN_0001b824(int song, int vol) { if (DAT_00032b84 && DAT_00032c44 && song != DAT_00032c38) { FUN_0001ba98(); FUN_0001b5e4(song); DAT_00032c30 = DAT_00032c08[song]; DAT_00032c38 = song; if (DAT_00032c30 != -1 && DAT_00032c38 != -1) { FUN_0001ed33(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0); FUN_0001eced(DAT_00032b90, DAT_00032c30); FUN_0001ed29(DAT_00032b90, DAT_00032c30, 0, 0); FUN_0001ed29(DAT_00032b90, DAT_00032c30, FUN_0001b598(), vol); } } }
+void FUN_0001b824(int song, int vol) { if (DAT_00032b84 && DAT_00032c44 && song != DAT_00032c38) { FUN_0001ba98(); FUN_0001b5e4(song); DAT_00032c30 = DAT_00032c08[song]; DAT_00032c38 = song; if (DAT_00032c30 != -1 && DAT_00032c38 != -1) { ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0); ail_start_sequence(DAT_00032b90, DAT_00032c30); ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, 0); ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, FUN_0001b598(), vol); } } }
 
 /* ---- from build/var/mod/parts/p1b8f4.c */
 extern int FUN_0001b598(void); /* module prototype */
@@ -274,8 +274,8 @@ extern void FUN_0001b5e4(int k); /* module prototype */
 extern void FUN_0001b6ec(void); /* module prototype */
 extern void FUN_0001b824(int song, int vol); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -295,18 +295,18 @@ void FUN_0001b8f4(int k, int fade)
                 FUN_0001b824(k, fade);
                 return;
             }
-            FUN_0001ed29(DAT_00032b90, DAT_00032c30, FUN_0001b598(), 0);
-            FUN_0001ed01(DAT_00032b90, DAT_00032c30);
+            ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, FUN_0001b598(), 0);
+            ail_resume_sequence(DAT_00032b90, DAT_00032c30);
             if (fade) {
-                FUN_0001ed29(DAT_00032b90, DAT_00032c30, 0, 0);
-                FUN_0001ed29(DAT_00032b90, DAT_00032c30, FUN_0001b598(), fade);
-            } else FUN_0001ed33(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0);
+                ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, 0);
+                ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, FUN_0001b598(), fade);
+            } else ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0);
         }
     }
 }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -334,20 +334,20 @@ void FUN_0001ba04(int bank, int k)
 /* ---- from build/var/mod/parts/p1ba98.c */
 extern void FUN_0001b5e4(int k); /* module prototype */
 /* FUN_0001ba98 */
-extern int FUN_0001ed0b(int, int); extern void FUN_0001ecf7(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int);
-#pragma aux FUN_0001ed33 modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int);
+#pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032b90, DAT_00032c08[], DAT_00032c40;
-void FUN_0001ba98(void) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = FUN_0001ed0b(DAT_00032b90, DAT_00032c30); if (r != 0 && r != 2) FUN_0001ecf7(DAT_00032b90, DAT_00032c30); FUN_0001b5e4(0); DAT_00032c30 = DAT_00032c08[0]; DAT_00032c38 = 0; if (DAT_00032c30 != -1) { FUN_0001ed29(DAT_00032b90, DAT_00032c30, 0, 0); FUN_0001ed33(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0); FUN_0001eced(DAT_00032b90, DAT_00032c30); while (FUN_0001ed0b(DAT_00032b90, DAT_00032c30) != 2); } DAT_00032c38 = -1; DAT_00032c30 = -1; } }
+void FUN_0001ba98(void) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = ail_sequence_status(DAT_00032b90, DAT_00032c30); if (r != 0 && r != 2) ail_stop_sequence(DAT_00032b90, DAT_00032c30); FUN_0001b5e4(0); DAT_00032c30 = DAT_00032c08[0]; DAT_00032c38 = 0; if (DAT_00032c30 != -1) { ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, 0); ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0); ail_start_sequence(DAT_00032b90, DAT_00032c30); while (ail_sequence_status(DAT_00032b90, DAT_00032c30) != 2); } DAT_00032c38 = -1; DAT_00032c30 = -1; } }
 
 /* ---- from build/var/mod/parts/p1bb80.c */
 extern void FUN_0001ba98(void); /* module prototype */
 /* FUN_0001bb80 */
-extern int FUN_0001ed0b(int, int), FUN_0001ed15(int, int); extern void FUN_0001ed29(int, int, int, int);
-#pragma aux FUN_0001ed0b modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed15 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed29 modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+#pragma aux ail_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032b90;
-void FUN_0001bb80(int v) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = FUN_0001ed0b(DAT_00032b90, DAT_00032c30); if (r == 0 || r == 2) { DAT_00032c30 = -1; DAT_00032c38 = -1; } else FUN_0001ed29(DAT_00032b90, DAT_00032c30, 0, v); } }
+void FUN_0001bb80(int v) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = ail_sequence_status(DAT_00032b90, DAT_00032c30); if (r == 0 || r == 2) { DAT_00032c30 = -1; DAT_00032c38 = -1; } else ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, v); } }
 
 /* ---- from build/var/mod/parts/p1bbec.c */
 extern int FUN_0001b598(void); /* module prototype */
@@ -355,8 +355,8 @@ extern void FUN_0001b5e4(int k); /* module prototype */
 extern void FUN_0001b6ec(void); /* module prototype */
 extern void FUN_0001b824(int song, int vol); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -386,12 +386,12 @@ void FUN_0001bc1c(int song, int a, int b) { int *p; if (DAT_00032b84 && DAT_0003
 /* ---- from build/var/mod/parts/p1bcb4.c */
 extern void FUN_0001ba98(void); /* module prototype */
 /* FUN_0001bcb4 */
-extern int FUN_0001ed0b(int, int), FUN_0001ed15(int, int); extern void FUN_0001ed29(int, int, int, int);
-#pragma aux FUN_0001ed0b modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed15 modify [eax ebx ecx edx];
-#pragma aux FUN_0001ed29 modify [eax ebx ecx edx];
+extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
+#pragma aux ail_sequence_status modify [eax ebx ecx edx];
+#pragma aux ail_sequence_volume modify [eax ebx ecx edx];
+#pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032b90;
-void FUN_0001bcb4(void) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = FUN_0001ed0b(DAT_00032b90, DAT_00032c30); if (r == 0 || r == 2) { DAT_00032c38 = -1; DAT_00032c30 = -1; } else { while (FUN_0001ed15(DAT_00032b90, DAT_00032c30)); FUN_0001ba98(); } } }
+void FUN_0001bcb4(void) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = ail_sequence_status(DAT_00032b90, DAT_00032c30); if (r == 0 || r == 2) { DAT_00032c38 = -1; DAT_00032c30 = -1; } else { while (ail_sequence_volume(DAT_00032b90, DAT_00032c30)); FUN_0001ba98(); } } }
 
 /* ---- from build/var/mod/parts/p1bd20.c */
 extern int FUN_0001b598(void); /* module prototype */
@@ -399,8 +399,8 @@ extern void FUN_0001b5e4(int k); /* module prototype */
 extern void FUN_0001b6ec(void); /* module prototype */
 extern void FUN_0001b824(int song, int vol); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -413,12 +413,12 @@ void FUN_0001bd20(int t)
 {
     if (DAT_00032c3c != t) {
         DAT_00032c3c = t;
-        if (DAT_00032b84 && DAT_00032c38 != -1 && FUN_0001ed15(DAT_00032b90, DAT_00032c30) == 100) FUN_0001ed29(DAT_00032b90, DAT_00032c30, FUN_0001b598(), 0);
+        if (DAT_00032b84 && DAT_00032c38 != -1 && ail_sequence_volume(DAT_00032b90, DAT_00032c30) == 100) ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, FUN_0001b598(), 0);
     }
 }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -431,12 +431,12 @@ void FUN_0001bd84(int v)
 {
     if (DAT_00032c40 != v) {
         DAT_00032c40 = v;
-        if (DAT_00032b84 && DAT_00032c38 != -1) FUN_0001ed33(DAT_00032b90, DAT_00032c30, v, 0);
+        if (DAT_00032b84 && DAT_00032c38 != -1) ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, v, 0);
     }
 }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -447,8 +447,8 @@ extern int *FUN_0001954c(int, int);
 
 int FUN_0001bdcc(void) { return DAT_00032c38; }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -459,8 +459,8 @@ extern int *FUN_0001954c(int, int);
 
 int FUN_0001bdd8(void) { return DAT_00032c34; }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -474,14 +474,14 @@ int FUN_0001bde4(void)
     int r, s;
     r = 0;
     if (DAT_00032b84 && DAT_00032c38 != -1) {
-        s = r = FUN_0001ed0b(DAT_00032b90, DAT_00032c30);
+        s = r = ail_sequence_status(DAT_00032b90, DAT_00032c30);
         if (s == 0 || s == 2) r = 1;
     }
     return r;
 }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -492,8 +492,8 @@ extern int *FUN_0001954c(int, int);
 
 int FUN_0001be28(void) { return DAT_00032c40; }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;
@@ -504,8 +504,8 @@ extern int *FUN_0001954c(int, int);
 
 int FUN_0001be34(void) { return DAT_00032c3c; }
 
-extern void FUN_0001ec9d(int, int), FUN_0001ed29(int, int, int, int), FUN_0001ed33(int, int, int, int), FUN_0001eced(int, int), FUN_0001ed01(int, int);
-extern int FUN_0001ed15(int, int), FUN_0001ed0b(int, int);
+extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
+extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
 extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
 extern unsigned char DAT_00032c44, DAT_00032c28[];
 extern void *DAT_00032b9c;

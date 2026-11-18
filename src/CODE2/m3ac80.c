@@ -21,7 +21,7 @@ extern short B00077100_ds[4];
 #define B00077106_dq (*(short *)((char *)&B00077100_ds + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into B00077100_ds */
 
 
-extern int FUN_000469a7(int); /* abs */
+extern int math_abs(int); /* abs */
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
 extern struct O B00064d80_ay[];  extern int B000755d0_ao, B000755d4_ak;
 
@@ -137,7 +137,7 @@ int FUN_0003b1bc(void)
             if (B00064d80_ay[i].dead) continue;
             if (B00064d80_ay[i].type == 8) continue;
             if (FUN_0003acdc(B00064d80_ay[i].type)) {
-                d = FUN_000469a7(B00064d80_ay[i].b - B000755d0_ao) > FUN_000469a7(B00064d80_ay[i].a - B000755d4_ak) ? FUN_000469a7(B00064d80_ay[i].b - B000755d0_ao) : FUN_000469a7(B00064d80_ay[i].a - B000755d4_ak);
+                d = math_abs(B00064d80_ay[i].b - B000755d0_ao) > math_abs(B00064d80_ay[i].a - B000755d4_ak) ? math_abs(B00064d80_ay[i].b - B000755d0_ao) : math_abs(B00064d80_ay[i].a - B000755d4_ak);
                 d += 0x8000;
                 d >>= 16;
                 if (d < best) best = d;
@@ -216,7 +216,7 @@ struct TY { unsigned char p0[0x14]; unsigned short w14; unsigned char p16[2]; un
 /* the module declares B00072230_c4 as void * (cast view, recipe 29) */
 #define B00072230_c4 (*(struct TY **)&B00072230_c4)
 extern short B00077100_ds[4];
-int rand(void); void srand(unsigned); extern unsigned FUN_00040700(void);
+int rand(void); void srand(unsigned); extern unsigned pf_ticks(void);
 /* FUN_0003b6d0 @ 0003b6d0: put the visible creatures into draw list slot n onwards (frame from type, state and animation), return the next free slot */
 int FUN_0003b6d0(int n)
 {
@@ -250,7 +250,7 @@ int FUN_0003b6d0(int n)
                 e->h += ((unsigned)rand() * 2 >> 15) * (ty->f1a + 1);
                 e->h += ty->f1a;
                 e->h += B00077100_ds[0];
-                srand(FUN_00040700());
+                srand(pf_ticks());
             } else if (o->st) {
                 e->h += ty->f19 * ty->f18;
                 e->h += (ty->f1a + ty->f1c) * (o->st - 1);

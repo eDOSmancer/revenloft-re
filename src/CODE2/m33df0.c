@@ -448,10 +448,10 @@ int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph)
 extern int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph); /* module prototype */
 /* FUN_00034cc8: magnifying glass over the picture on screen: grab the screen in columns, then follow the mouse with a
    lens window (the background behind it saved and restored on each of the two pages) until a button is pressed */
-extern void *FUN_0004104c(int); extern void FUN_000410b0(void *);
+extern void *mem_alloc(int); extern void mem_free(void *);
 extern void FUN_000391b0(unsigned char), FUN_0002a9f8(void), FUN_0003939c(int, int, int, int), FUN_00040040(int);
 extern void FUN_00039738(int *), FUN_000396c0(int, int, int, int), FUN_00039804(int, int, int, int);
-extern void FUN_0003978c(int, int, int, int, int), FUN_0002a510(int), FUN_0003f868(void);
+extern void FUN_0003978c(int, int, int, int, int), FUN_0002a510(int), sys_poll_quit(void);
 extern void FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern int FUN_00040070(int, int, int, int, int);
 extern int DAT_0005c050, DAT_0005a6c0, B000758dc_cl;
@@ -462,7 +462,7 @@ void FUN_00034cc8(void)
     int *col, k;
     int clip[4], save[2], sx[2], used[2], sw[2], sy[2], sh[2];
     int wait, i, my, mx, x, y;
-    col = FUN_0004104c(400 * sizeof(int));
+    col = mem_alloc(400 * sizeof(int));
     FUN_000391b0(DAT_0005c050);
     for (k = 0; k < 400; k++) col[k] = FUN_00040070(k, 0, 1, 0x140, 0xff);
     FUN_0002a9f8();
@@ -495,16 +495,16 @@ void FUN_00034cc8(void)
         while (x == mx && (my & ~3) == y) {
             mx = DAT_00059e31;
             my = DAT_00059e33;
-            FUN_0003f868();
+            sys_poll_quit();
             if (DAT_00059e35) break;
         }
-        FUN_0003f868();
+        sys_poll_quit();
     }
     DAT_0005a6c0 = 1;
     if (used[0]) FUN_00040040(save[0]);
     if (used[1]) FUN_00040040(save[1]);
     for (i = 0; i < 400; i++) FUN_00040040(col[i]);
-    FUN_000410b0(col);
+    mem_free(col);
 }
 
 /* ---- from build/var/mod/parts/p34f60.c */
@@ -513,7 +513,7 @@ extern void FUN_00034cc8(void); /* module prototype */
 /* [2026-11-09: declaration order from an automatic sweep, 191 diff lines with -3s -oimert -oe -s -w0] */
 /* FUN_00034f60 @ 00034f60: show a full-screen picture with a text box (a scroll/letter): fade in, wait, fade out */
 #include "snd.h"
-extern int FUN_00039050(void), FUN_00039048(void); extern void FUN_000391b0(unsigned char), FUN_00039b40(int, int, int, int, int), FUN_0003e4f4(int, int, unsigned char *), FUN_0002c368(void *, int), FUN_00023fd4(int, int, int, int, int, unsigned char *, int), FUN_0002a510(int), FUN_0003e404(unsigned char *, unsigned char *), FUN_0004059c(unsigned char *), FUN_0003efd0(int, int), FUN_0002f8fc(void), FUN_00032d70(void); extern void FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int FUN_00039050(void), FUN_00039048(void); extern void FUN_000391b0(unsigned char), pf_video_fill_rect(int, int, int, int, int), FUN_0003e4f4(int, int, unsigned char *), FUN_0002c368(void *, int), FUN_00023fd4(int, int, int, int, int, unsigned char *, int), FUN_0002a510(int), FUN_0003e404(unsigned char *, unsigned char *), FUN_0004059c(unsigned char *), FUN_0003efd0(int, int), FUN_0002f8fc(void), FUN_00032d70(void); extern void FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern unsigned char DAT_0005c054[], DAT_0005759c[], DAT_0005d470[]; extern int DAT_0005c050;
 void FUN_00034f60(int a, int b, int c, int d, int e)
 {
@@ -533,7 +533,7 @@ void FUN_00034f60(int a, int b, int c, int d, int e)
     if (sy < 0) sy = 0;
     FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
     FUN_000391b0(DAT_0005c050);
-    FUN_00039b40(0, 0, 0x190, 0x140, 0);
+    pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
     FUN_0003e4f4(sx, sy, img);
     FUN_0002c368(DAT_0005759c, b + 0x360);
     FUN_00023fd4(0, tx = c + sx, ty = d + sy, 0x12, ww = w8 - d * 2, DAT_0005759c, 4);
@@ -542,7 +542,7 @@ void FUN_00034f60(int a, int b, int c, int d, int e)
     FUN_0003e404(DAT_0005d470, img);
     FUN_0004059c(DAT_0005d470);
     FUN_000391b0(DAT_0005c050);
-    FUN_00039b40(0, 0, 0x190, 0x140, 0);
+    pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
     FUN_0003e4f4(sx, sy, img);
     FUN_00023fd4(0, tx, ty, 0x12, ww, DAT_0005759c, 3);
     FUN_0004059c(0);
@@ -562,9 +562,9 @@ void FUN_00034f60(int a, int b, int c, int d, int e)
 #define FUN_0002c368 ((void (*)(unsigned char *, int))FUN_0002c368)
 #define FUN_0003f29c ((unsigned char *(*)(int, int))FUN_0003f29c)
 /* FUN_000351a0 @ 000351a0: show picture p (with caption string s and music m), marks on the map picture (5), wait for a click, then restore the music */
-extern int FUN_00039050(void), FUN_00039048(void), FUN_0002c1dc(int), FUN_0002a1f4(void), FUN_00040b40(void);
+extern int FUN_00039050(void), FUN_00039048(void), FUN_0002c1dc(int), mouse_poll_buttons(void), pf_key_peek(void);
 extern void FUN_00038dcc(int), FUN_00038ef0(void), FUN_00038c54(int, int), FUN_000391b0(unsigned char), FUN_0003e4f4(int, int, unsigned char *);
-extern void FUN_0003e510(int, int, int, int), FUN_0002a510(int), FUN_0003f868(void), FUN_0002a5b0(int, short, unsigned char), FUN_00032d70(void); 
+extern void FUN_0003e510(int, int, int, int), FUN_0002a510(int), sys_poll_quit(void), FUN_0002a5b0(int, short, unsigned char), FUN_00032d70(void); 
 extern int DAT_0005c050; extern unsigned char DAT_0005759c[], DAT_00058602; extern short DAT_00058600;
 void FUN_000351a0(int p, int s, int dx, int dy, int m)
 {
@@ -597,9 +597,9 @@ void FUN_000351a0(int p, int s, int dx, int dy, int m)
     }
     FUN_0002a510(DAT_0005c050);
     DAT_0005c050 ^= 1;
-    while (FUN_0002a1f4()) FUN_0003f868();
-    while (!FUN_0002a1f4() && !FUN_00040b40()) FUN_0003f868();
-    while (FUN_0002a1f4() || FUN_00040b40()) FUN_0003f868();
+    while (mouse_poll_buttons()) sys_poll_quit();
+    while (!mouse_poll_buttons() && !pf_key_peek()) sys_poll_quit();
+    while (mouse_poll_buttons() || pf_key_peek()) sys_poll_quit();
     FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
     FUN_00032d70();

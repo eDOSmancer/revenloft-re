@@ -9,8 +9,8 @@ _TEXT ends
 extrn FUN_0002e930:near
 extrn FUN_0002e9a0:near
 extrn FUN_0003f29c:near
-extrn FUN_00045680:near
-extrn FUN_000456d8:near
+extrn fixed_mul_trig:near
+extrn fixed_mul_frac:near
 extrn FUN_00045730:near
 extrn DAT_0005bf34:byte
 extrn DAT_0005c658:byte
@@ -87,7 +87,7 @@ assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 public FUN_000434c4
 public FUN_000435dc
 public FUN_00043808
-public FUN_0004395c
+public pf_video_set_plane_mask
 ; ---- FUN_00042620
 L_00042620:
     enter 0, 0
@@ -348,13 +348,13 @@ L_00042b75:
     jmp near ptr L_00042a19
 L_00042b80:
     push dword ptr [B00075608_c1]
-    call FUN_000456d8
+    call fixed_mul_frac
     add esp, 8
     add eax, dword ptr [B000755ec_aH]
     mov dword ptr [B000755f0_co], eax
     movsx ecx, word ptr [B000755f0_co+2]
     push dword ptr [B00075600_b9]
-    call FUN_000456d8
+    call fixed_mul_frac
     add esp, 8
     add eax, dword ptr [B000755f4_ck]
     mov dword ptr [B000755e8_ag], eax
@@ -1128,7 +1128,7 @@ L_000434ec:
     mov dword ptr [B000755f8_bg], eax
     push dword ptr [B000755f8_bg]
     push dword ptr [B0007560c_hn]
-    call FUN_00045680
+    call fixed_mul_trig
     add esp, 8
     push eax
     pop ebx
@@ -1141,7 +1141,7 @@ L_000434ec:
     mov dword ptr [DAT_0005c6f4 + 01ch], eax
     push dword ptr [B000755fc_ax]
     push dword ptr [B0007560c_hn]
-    call FUN_00045680
+    call fixed_mul_trig
     add esp, 8
     push eax
     pop ebx
@@ -1448,8 +1448,8 @@ L_0004393a:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_0004395c
-FUN_0004395c:
+; ---- pf_video_set_plane_mask
+pf_video_set_plane_mask:
     enter 0, 0
     push dx
     mov ah, byte ptr [ebp + 8]

@@ -6,7 +6,7 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn FUN_00029d18:near
+extrn mouse_event_callback:near
 extrn FUN_000396c0:near
 extrn FUN_00039804:near
 extrn FUN_0003f29c:near
@@ -73,7 +73,7 @@ _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
 public FUN_000374a4
-public FUN_00037894
+public mouse_callback_stub
 public FUN_00037a90
 public FUN_00037aec
 public FUN_00037b84
@@ -570,7 +570,7 @@ L_0003784c:
     ret
     xchg ebx, ebx
     nop
-FUN_00037894:
+mouse_callback_stub:
     pushf
     pushad
     push ds
@@ -599,7 +599,7 @@ FUN_00037894:
     push ebx
     push eax
     call L_000377f0
-    call FUN_00029d18
+    call mouse_event_callback
     add esp, 8
     call L_00037844
     mov esp, dword ptr [DAT_0005e96d]

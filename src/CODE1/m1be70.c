@@ -6,13 +6,13 @@ void FUN_0001be70(unsigned char *pal) { int max; unsigned char *q; int k; int v;
 
 /* ---- from build/var/mod/parts/p1bf38.c */
 /* FUN_0001bf38: fade palette entries first..last of pal back from the colour (r, g, b) in seven steps (reverse of FUN_0001bfe0) */
-extern void FUN_0001c07c(unsigned char *, int, unsigned char *, int, int), FUN_0001c110(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), FUN_00019ab4(void); extern unsigned char DAT_00032c48[];
-void FUN_0001bf38(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; FUN_0001c07c(DAT_00032c48, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { FUN_0001c110(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); FUN_0001c07c(DAT_00032c48, first, pal, first, last); } FUN_00019ab4(); }
+extern void FUN_0001c07c(unsigned char *, int, unsigned char *, int, int), FUN_0001c110(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), sys_quit_disable(void); extern unsigned char DAT_00032c48[];
+void FUN_0001bf38(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; FUN_0001c07c(DAT_00032c48, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { FUN_0001c110(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); FUN_0001c07c(DAT_00032c48, first, pal, first, last); } sys_quit_disable(); }
 
 /* ---- from build/var/mod/parts/p1bfe0.c */
 /* FUN_0001bfe0 */
-extern void FUN_0001c07c(unsigned char *, int, unsigned char *, int, int), FUN_0001c110(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), FUN_00019ac4(void); extern unsigned char DAT_00032c48[];
-void FUN_0001bfe0(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; FUN_0001c07c(DAT_00032c48, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { FUN_0001c110(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); FUN_0001c07c(DAT_00032c48, first, pal, first, last); } FUN_00019ac4(); }
+extern void FUN_0001c07c(unsigned char *, int, unsigned char *, int, int), FUN_0001c110(unsigned char *, int, int, int, int, unsigned char *), FUN_00016618(unsigned char *), sys_quit_enable(void); extern unsigned char DAT_00032c48[];
+void FUN_0001bfe0(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; FUN_0001c07c(DAT_00032c48, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { FUN_0001c110(DAT_00032c48, first, last, k, 3, c); FUN_00016618(DAT_00032c48); FUN_0001c07c(DAT_00032c48, first, pal, first, last); } sys_quit_enable(); }
 
 /* ---- from build/var/mod/parts/p1c07c.c */
 /* FUN_0001c07c */
@@ -22,7 +22,7 @@ void FUN_0001c07c(unsigned char *dst, int i, unsigned char *src, int j, int n) {
 /* ---- from build/var/mod/parts/p1c0b8.c */
 /* palette module gap functions: fill a range with one colour, black out, rotate a range by one entry */
 void *memcpy(void *, const void *, unsigned);
-extern void FUN_00016618(unsigned char *), FUN_00019ab4(void); extern unsigned char DAT_00032c48[];
+extern void FUN_00016618(unsigned char *), sys_quit_disable(void); extern unsigned char DAT_00032c48[];
 void FUN_0001c0b8(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int n)
 {
     unsigned char c[3]; int k;
@@ -40,7 +40,7 @@ void FUN_0001c17c(void)
 {
     FUN_0001c0b8(DAT_00032c48, 0, 0, 0, 0, 0x100);
     FUN_00016618(DAT_00032c48);
-    FUN_00019ab4();
+    sys_quit_disable();
 }
 
 /* ---- from build/var/mod/parts/p1c1b0.c */
@@ -58,13 +58,13 @@ void FUN_0001c1b0(unsigned char *pal, int first, int k, int n)
 
 /* ---- from build/var/mod/parts/p1c228.c */
 /* FUN_0001c228 */
-extern int FUN_000162a8(char *); extern void FUN_00019814(char *);
-int FUN_0001c228(char *name) { int fd = FUN_000162a8(name); if (fd == -1) FUN_00019814("Unable to open palette file"); return fd; }
+extern int pf_file_open_read(char *); extern void sys_fatal(char *);
+int FUN_0001c228(char *name) { int fd = pf_file_open_read(name); if (fd == -1) sys_fatal("Unable to open palette file"); return fd; }
 
 /* ---- from build/var/mod/parts/p1c254.c */
 /* FUN_0001c254 */
-extern int FUN_0001c228(char *); extern void FUN_0001633c(int, int, int), FUN_00016304(void *, int, int), FUN_0001be70(unsigned char *), FUN_000162f0(int);
-void FUN_0001c254(unsigned char *dst, int i, int k, char *name, int n) { int fd = FUN_0001c228(name); FUN_0001633c(k * 0x300 + 1, 1, fd); FUN_00016304(dst + i * 3, n * 3, fd); FUN_0001be70(dst); FUN_000162f0(fd); }
+extern int FUN_0001c228(char *); extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int), FUN_0001be70(unsigned char *), pf_file_close(int);
+void FUN_0001c254(unsigned char *dst, int i, int k, char *name, int n) { int fd = FUN_0001c228(name); pf_file_seek(k * 0x300 + 1, 1, fd); pf_file_read(dst + i * 3, n * 3, fd); FUN_0001be70(dst); pf_file_close(fd); }
 
 /* ---- module data _DATA 00032c48-00032f48 (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
 unsigned char DAT_00032c48[768] = { 0 };
