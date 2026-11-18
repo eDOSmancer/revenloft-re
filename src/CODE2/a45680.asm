@@ -1,4 +1,14 @@
-; a45680.asm - assembler module of CODE.2 (7286 bytes of code)
+; a45680.asm - CODE.2 assembler module: fixed-point helpers of the 3D view, the Miles AIL sound library run-time,
+; math_abs and the scaled sprite drawer (7286 bytes of code).
+; Entry points: fixed_mul_trig, fixed_mul_frac, view_hit_column_height, view_project_point (3D projection helpers),
+; ail_* (sound driver loading and calls, see below), math_abs, view_draw_scaled_sprite (called from
+; view_draw_sprites). CODE.1 twin of the AIL part: a1e3b4.asm. The _ail_* labels are the same entry points under the
+; C name (leading underscore).
+; The AIL (Audio Interface Library, Miles Design, version 2.x) run-time that the game links for its sound drivers: a
+; driver is a 32-bit image (A32*.DLL style, loaded by ail_lx_load in CODE.2) with a table of numbered functions; the
+; ail_* entry points below are stubs that put the function number in eax and jump to the dispatcher. The timer
+; services (16 user timers plus a system slot driven by one PIT channel 0 interrupt on INT 8) serve the drivers'
+; callbacks. Entries without a name belong to AIL calls the game never makes.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
 ; of the object records, so the code is laid out in the record order of the original object.
@@ -147,7 +157,9 @@ public _ail_init_driver
 public _ail_state_table_size_decl
 public _ail_timbre_cache_size_decl
 public _ail_define_timbre_cache_decl
-; ---- fixed_mul_trig
+; fixed_mul_trig - multiplies a 16.16 value by a sine / cosine table entry. Stack args: a (16.16, signed), b (table
+; entry: sign in bit 31, magnitude in the low 16 bits). Result: |a| * (b & 0xFFFF) >> 16 with the sign of a xor the
+; sign of b. Callers: view_cast, move_step_vector.
 L_00045680:
 fixed_mul_trig:
     enter 0, 0
@@ -181,7 +193,9 @@ L_000456c9:
     pop bx
     leave
     ret
-; ---- fixed_mul_frac
+; fixed_mul_frac - multiplies a 16.16 value by an unsigned 16-bit fraction. Stack args: a (sign taken from this one
+; only), b (low word is the fraction, the sign of b is ignored). Same code as fixed_mul_trig otherwise. Used by the
+; ray stepper in a42620.asm (fraction of the distance to the next grid line times the step per unit).
 fixed_mul_frac:
     enter 0, 0
     push bx
@@ -214,7 +228,10 @@ L_00045721:
     pop bx
     leave
     ret
-; ---- view_hit_column_height
+; view_hit_column_height - projected wall height for the ray hit in the g_ray_* variables: the depth along the
+; viewing direction (dx*cos - dy*sin, at least 0x1680) shifted right by 8 divides the projection constant; the
+; 16-bit result is the height stored in the column record. Called by the hit recorders of the ray caster
+; (a42620.asm).
 view_hit_column_height:
     enter 0, 0
     push ecx
@@ -250,7 +267,12 @@ L_0004577d:
     leave
     ret
     nop
-; ---- view_project_point
+; view_project_point - projects a world point into the view. Stack args: x, y (16.16 world coordinates), pointers
+; for the screen column and the apparent size. The point is made relative to the eye (the camera position
+; g_ray_origin_*), depth = dx*cos + dy*sin - 0x2000, lateral = dy*cos - dx*sin; column = screen centre + scale *
+; lateral / depth, size = projection constant / (depth >> 8). Result: 1 when visible; 0 (and size 0) when the point
+; is behind or closer than 0x5800 in depth. Callers: view_collect_monsters, view_collect_fixtures,
+; view_collect_missiles, view_collect_floor_items, decal_draw_all.
 view_project_point:
     enter 0x10, 0
     pushad
@@ -335,6 +357,8 @@ L_00045874:
     db 020h
     and byte ptr [eax], al
     db 000h
+; Page copy helper of ail_lx_load: copies one object page from the image (memcpy when the source is memory,
+; otherwise lseek + read).
 L_00045878:
     db 056h, 057h
     mov esi, dword ptr [esp + 0xc]
@@ -375,7 +399,8 @@ L_000458ab:
     pop esi
     ret
     db 08dh, 040h, 000h    ; lea eax, [eax] (WASM encodes it differently)
-; ---- FUN_000458d4
+; ail_lx_load helper: reads the header of the LX image (from the open file or from memory, flag 1 = memory) and
+; returns the number of bytes of memory the loaded image needs.
 L_000458d4:
     push esi
     push edi
@@ -475,7 +500,12 @@ L_000459ff:
     pop esi
     ret
     db 08dh, 040h, 000h    ; lea eax, [eax] (WASM encodes it differently)
-; ---- ail_lx_load
+; ail_lx_load - loads and relocates an LX (OS/2 32-bit executable) image such as the A32*.DLL sound drivers.
+; Stack args: name (file name, or the memory image when flag 1 is set), flags (1 = source is memory, 4 = allocate
+; the result block), dst (result block when not allocated). Checks the "LX" signature, reads the 0xAC-byte LX header
+; and the 0x18-byte object table entries, copies the object pages (read / lseek or memcpy depending on flag 1) and
+; applies the internal fixups. Result: base address of the loaded image, or 0. Callers: snd_music_init,
+; snd_sfx_init.
 ail_lx_load:
 _ail_lx_load:
     push esi
@@ -844,6 +874,9 @@ L_00045f7d:
     pop esi
     ret
     db 000h
+; AIL helper (register call): finds the entry address of a driver function. In: ebx = driver handle (0..15), eax =
+; function number. Walks the function table of the driver image (8-byte entries: function number, address; ended by
+; -1) and returns the address in eax, or 0 when the handle is invalid or the function does not exist.
 L_00045f88:
     db 083h, 0fbh, 010h, 073h, 01dh
     shl ebx, 1
@@ -864,7 +897,11 @@ L_00045faa:
 L_00045fb0:
     mov eax, dword ptr [ebx + 4]
     ret
-; ---- FUN_00045fb4
+; AIL helper: calls a driver function. The function number is in eax, the driver handle is the first stack argument
+; (the caller's arguments stay on the stack, so the driver function sees them as its own); it looks the function up
+; (above) and JUMPS to it, or just returns 0 when the driver does not provide it. All ail_* entries below are two-
+; instruction stubs "mov eax, <function number> / jmp dispatch"; the numbers are those of the Miles Audio Interface
+; Library 2.x driver interface.
 L_00045fb4:
     db 08bh, 0dch    ; mov ebx, esp (WASM encodes it differently)
     mov ebx, dword ptr [ebx + 4]
@@ -874,6 +911,11 @@ L_00045fb4:
     jmp eax
 L_00045fc5:
     ret
+; AIL timer interrupt service routine (installed on INT 8 by the install helper below): saves all registers, loads
+; DS/ES from the saved DS, guards against re-entry (s_ail_timer_busy), then walks the 17 timer slots: for every
+; running timer it adds the PIT period to the elapsed counter and, when the timer period has passed, subtracts it
+; and calls the timer callback (the re-entry guard is released first for the system slot). Ends with the EOI to the
+; interrupt controller (out 20h) and iretd.
 L_00045fc6:
     pushad
     push ds
@@ -928,6 +970,9 @@ L_0004606b:
     out 0x20, al
     pop eax
     iretd
+; AIL helper: callback of the system timer slot, chains to the original INT 8 handler: patches the saved return
+; frame so that the "return" of the interrupt jumps to the old BIOS / DOS handler (s_ail_old_int8_off/sel), then
+; unwinds the registers.
 L_0004607b:
     mov ecx, dword ptr [s_ail_old_int8_off]
     mov eax, dword ptr [s_ail_old_int8_sel]
@@ -945,7 +990,8 @@ L_0004607b:
     pop ebx
     pop edx
     retf
-; ---- FUN_0004609b
+; AIL helper: resets the timer tables. Interrupts off; sets the current PIT period to -1 (unknown), clears the
+; status words, the elapsed counters and the period array of all 17 timer slots (16 user timers + the system slot).
 L_0004609b:
     push esi
     push edi
@@ -979,7 +1025,8 @@ L_000460e2:
     pop edi
     pop esi
     ret
-; ---- FUN_000460e8
+; AIL helper: installs the timer interrupt. Saves the old INT 8 vector (DOS function 35h) in s_ail_old_int8_off/sel,
+; sets the system timer callback and installs the AIL interrupt service routine on INT 8 (DOS function 25h).
 L_000460e8:
     push esi
     push edi
@@ -1015,7 +1062,7 @@ L_00046132:
     pop edi
     pop esi
     ret
-; ---- FUN_00046137
+; AIL helper: removes the timer interrupt: puts the saved original INT 8 vector back (DOS function 25h).
 L_00046137:
     push esi
     push edi
@@ -1042,7 +1089,9 @@ L_0004616a:
     pop edi
     pop esi
     ret
-; ---- FUN_0004616f
+; AIL helper (stack arg: reload value): programs PIT channel 0 (command 36h on port 43h: mode 3, 16-bit) with the
+; given reload value (low byte, then high byte on port 40h) and remembers it in s_ail_pit_reload. Interrupts are
+; disabled during the sequence.
 L_0004616f:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1074,7 +1123,8 @@ L_00046197:
     pop esi
     leave
     ret
-; ---- FUN_0004619d
+; AIL helper (stack arg: period value): converts a period given in the AIL timer units to a PIT reload value (value
+; * 10000 / 8380 for values below 0xD68D, else 0 = the full 65536 count) and programs it through the helper above.
 L_0004619d:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1096,7 +1146,8 @@ L_000461c1:
     pop esi
     leave
     ret
-; ---- FUN_000461ce
+; AIL helper: recomputes the base timer rate. Finds the smallest period of all running timers, and when it differs
+; from the current PIT period, reprograms the PIT and clears the elapsed counters.
 L_000461ce:
     push esi
     push edi
@@ -1147,7 +1198,9 @@ L_0004624e:
     pop edi
     pop esi
     ret
-; ---- ail_startup
+; ail_startup - initialises the AIL run-time. Saves DS (the timer ISR needs it), clears the timer count, the driver
+; table and the per-driver tables (timer handles set to -1, init flags cleared). Callers: snd_music_init,
+; snd_sfx_init.
 ail_startup:
 _ail_startup:
     push esi
@@ -1185,7 +1238,9 @@ L_000462b8:
     pop edi
     pop esi
     ret
-; ---- ail_shutdown
+; ail_shutdown - shuts the AIL run-time down: for every registered driver releases its timer and calls the driver
+; shutdown function (0x68), then releases all timers (restores INT 8 and the PIT). Callers: snd_music_init /
+; snd_sfx_init (error paths), sys_shutdown_devices, mouse_reset.
 ail_shutdown:
 _ail_shutdown:
     push ebp
@@ -1230,7 +1285,9 @@ L_00046327:
     pop esi
     leave
     ret
-; ---- FUN_0004632d
+; AIL helper (timer service): registers a timer. Stack arg: callback pointer. Returns the handle 0..15 of the first
+; free slot (status 0) or -1 when all are used. The first timer registered resets the tables, installs the INT 8
+; handler and starts the system timer slot with the default period 0xD68D.
 L_0004632d:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1290,7 +1347,8 @@ L_000463d7:
     pop esi
     leave
     ret
-; ---- FUN_000463dd
+; AIL helper (timer service): releases a timer handle (stack arg). Clears its status, decrements the timer count
+; and, when the last timer is gone, restores the PIT to the default rate and uninstalls the INT 8 handler.
 L_000463dd:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1325,7 +1383,7 @@ L_00046424:
     pop esi
     leave
     ret
-; ---- FUN_0004642a
+; AIL helper (timer service): releases all 16 timers (handles 15 down to 0).
 L_0004642a:
     push esi
     push edi
@@ -1350,7 +1408,8 @@ L_0004644a:
     pop edi
     pop esi
     ret
-; ---- FUN_0004644f
+; AIL helper (timer service): starts a timer: status 1 (allocated) becomes 2 (running). Stack arg: handle. An
+; unnamed variant that follows starts all timers (handles 15 down to 0).
 L_0004644f:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1449,7 +1508,8 @@ L_000464f4:
     pop edi
     pop esi
     ret
-; ---- FUN_000464f9
+; AIL helper (timer service): sets the period of a timer. Stack args: handle, period (PIT units). Stores the period,
+; clears the elapsed counter and recomputes the base rate. The status of the timer is preserved.
 L_000464f9:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1484,7 +1544,8 @@ L_00046548:
     pop esi
     leave
     ret
-; ---- FUN_0004654e
+; AIL helper (timer service): sets the rate of a timer in Hz. Stack args: handle, frequency. Period = 1000000 /
+; frequency, passed to the period routine above.
 L_0004654e:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1565,7 +1626,9 @@ L_000465da:
     pop edi
     pop esi
     ret
-; ---- ail_register_driver
+; ail_register_driver - registers a loaded driver image in the first free of 16 slots. The image must carry the
+; "Copy" signature at +4 and a version not above s_ail_driver_limit; its function table is queried. Stack arg:
+; driver image. Result: handle 0..15, or -1. Callers: snd_music_init, snd_sfx_init.
 ail_register_driver:
 _ail_register_driver:
     push ebp
@@ -1619,7 +1682,8 @@ L_00046668:
     pop esi
     leave
     ret
-; ---- ail_release_driver_handle
+; ail_release_driver_handle - frees a driver slot (handle < 16) by clearing its table entry. Callers:
+; snd_music_shutdown, snd_sfx_shutdown.
 ail_release_driver_handle:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1647,7 +1711,9 @@ L_00046696:
     pop esi
     leave
     ret
-; ---- ail_describe_driver
+; ail_describe_driver - returns a pointer to the driver information record (driver function 0x64, with a callback
+; that returns the PIT reload value); word 1 of the record is the driver type, 2 = digital sound. Stack arg: handle.
+; Callers: snd_music_init, snd_sfx_init.
 L_0004669c:
 ail_describe_driver:
 _ail_describe_driver:
@@ -1665,12 +1731,16 @@ _ail_describe_driver:
     pop esi
     leave
     ret
-; ---- ail_detect_device
+; ail_detect_device - driver function 0x65: asks the driver to detect the sound hardware at the given I/O port, IRQ
+; and DMA values. Stack args: handle and four hardware values (I/O port, IRQ, DMA and one more). Result: non-zero
+; when found.
 ail_detect_device:
 _ail_detect_device:
     mov eax, 0x65
     jmp near ptr L_00045fb4
-; ---- ail_init_driver
+; ail_init_driver - initialises the driver (function 0x66) with I/O address, IRQ, DMA values. When the driver asks
+; for a service timer (info record +0x20 = rate, and function 0x67 present) a timer is registered, set to that rate
+; and started after the init call. Stack args: handle and the same four hardware values as ail_detect_device.
 ail_init_driver:
 _ail_init_driver:
     push ebp
@@ -1741,7 +1811,8 @@ L_00046784:
     pop esi
     leave
     ret
-; ---- FUN_0004678a
+; AIL helper: shuts one driver down. Stack arg: driver handle. If the driver was initialised, releases its service
+; timer (when it had one) and calls driver function 0x68 (shutdown).
 L_0004678a:
     db 08bh, 0dch    ; mov ebx, esp (WASM encodes it differently)
     mov ebx, dword ptr [ebx + 4]
@@ -1773,23 +1844,28 @@ L_000467c6:
     jmp near ptr L_00045fb4
     mov eax, 0x7a
     jmp near ptr L_00045fb4
-; ---- ail_register_sound_buffer
+; ail_register_sound_buffer - digital driver function 0x7b: hands the prepared sample buffer to the driver (driver,
+; buffer, size, -1) before playback starts. Caller: snd_sfx_play.
 ail_register_sound_buffer:
     mov eax, 0x7b
     jmp near ptr L_00045fb4
-; ---- ail_format_voc_file
+; ail_format_voc_file - digital driver function 0x85: prepares a VOC sound (driver, VOC data, block -1 = from the
+; first block) for playback. Caller: snd_sfx_play.
 ail_format_voc_file:
     mov eax, 0x85
     jmp near ptr L_00045fb4
-; ---- ail_digital_playback_status
+; ail_digital_playback_status - digital driver function 0x7c: playback status; the game treats 2 as "playing".
+; Callers: snd_sfx_is_playing, snd_sfx_stop, snd_sfx_set_enabled.
 ail_digital_playback_status:
     mov eax, 0x7c
     jmp near ptr L_00045fb4
-; ---- ail_start_digital_playback
+; ail_start_digital_playback - digital driver function 0x7d: starts playback of the prepared sample. Caller:
+; snd_sfx_play.
 ail_start_digital_playback:
     mov eax, 0x7d
     jmp near ptr L_00045fb4
-; ---- ail_stop_digital_playback
+; ail_stop_digital_playback - digital driver function 0x7e: stops the sample that is playing. Callers: snd_sfx_stop,
+; snd_sfx_set_enabled.
 ail_stop_digital_playback:
     mov eax, 0x7e
     jmp near ptr L_00045fb4
@@ -1805,31 +1881,38 @@ ail_stop_digital_playback:
     jmp near ptr L_00045fb4
     mov eax, 0x84
     jmp near ptr L_00045fb4
-; ---- ail_state_table_size_decl
+; ail_state_table_size - music driver function 0x96: size in bytes of the state table of one sequence. Caller:
+; snd_music_init.
 _ail_state_table_size_decl:
     mov eax, 0x96
     jmp near ptr L_00045fb4
-; ---- ail_register_sequence
+; ail_register_sequence - music driver function 0x97: creates a sequence from XMIDI data. Stack args: driver, state
+; area, sequence number, XMIDI data, 0. Result: sequence handle or -1. Caller: snd_music_load_song.
 ail_register_sequence:
     mov eax, 0x97
     jmp near ptr L_00045fb4
-; ---- ail_release_sequence_handle
+; ail_release_sequence_handle - music driver function 0x98: frees a sequence handle. Callers:
+; snd_music_release_song, snd_music_release_all.
 ail_release_sequence_handle:
     mov eax, 0x98
     jmp near ptr L_00045fb4
-; ---- ail_timbre_cache_size_decl
+; ail_default_timbre_cache_size - music driver function 0x99: size of the timbre (instrument) cache the driver
+; wants. Caller: snd_music_init.
 _ail_timbre_cache_size_decl:
     mov eax, 0x99
     jmp near ptr L_00045fb4
-; ---- ail_define_timbre_cache_decl
+; ail_define_timbre_cache - music driver function 0x9a: gives the driver its timbre cache buffer. Caller:
+; snd_music_init.
 _ail_define_timbre_cache_decl:
     mov eax, 0x9a
     jmp near ptr L_00045fb4
-; ---- ail_timbre_request
+; ail_timbre_request - music driver function 0x9b: returns the next instrument (bank << 8 | patch) that the sequence
+; still needs, or 0xFFFF when none. Caller: snd_music_load_song.
 ail_timbre_request:
     mov eax, 0x9b
     jmp near ptr L_00045fb4
-; ---- ail_install_timbre
+; ail_install_timbre - music driver function 0x9c: installs an instrument. Stack args: driver, bank, patch, data
+; pointer (found in the SAMPLE.AD directory). Caller: snd_music_load_song.
 ail_install_timbre:
     mov eax, 0x9c
     jmp near ptr L_00045fb4
@@ -1839,33 +1922,39 @@ ail_install_timbre:
     jmp near ptr L_00045fb4
     mov eax, 0x9f
     jmp near ptr L_00045fb4
-; ---- ail_start_sequence
+; ail_start_sequence - music driver function 0xaa: starts a sequence (driver, handle). Callers: snd_music_start,
+; snd_music_start_fade_in, snd_music_stop.
 ail_start_sequence:
     mov eax, 0xaa
     jmp near ptr L_00045fb4
-; ---- ail_stop_sequence
+; ail_stop_sequence - music driver function 0xab: stops a sequence (driver, handle). Caller: snd_music_stop.
 ail_stop_sequence:
     mov eax, 0xab
     jmp near ptr L_00045fb4
-; ---- ail_resume_sequence
+; ail_resume_sequence - music driver function 0xad: resumes a stopped sequence that is already loaded (driver,
+; handle). Caller: snd_music_switch.
 ail_resume_sequence:
     mov eax, 0xad
     jmp near ptr L_00045fb4
-; ---- ail_sequence_status
+; ail_sequence_status - music driver function 0xae: status of a sequence (driver, handle); 0 or 2 mean not playing
+; (free / done).
 ail_sequence_status:
     mov eax, 0xae
     jmp near ptr L_00045fb4
-; ---- ail_sequence_volume
+; ail_sequence_volume - music driver function 0xaf: current volume of the sequence (driver, handle); 0 when a fade-
+; out has finished.
 ail_sequence_volume:
     mov eax, 0xaf
     jmp near ptr L_00045fb4
     mov eax, 0xb0
     jmp near ptr L_00045fb4
-; ---- ail_set_sequence_volume
+; ail_set_sequence_volume - music driver function 0xb1: sets the sequence volume. Stack args: driver, handle,
+; volume, fade time in ms.
 ail_set_sequence_volume:
     mov eax, 0xb1
     jmp near ptr L_00045fb4
-; ---- ail_set_sequence_tempo
+; ail_set_sequence_tempo - music driver function 0xb2: sets the playback tempo in percent. Stack args: driver,
+; handle, tempo, time in ms.
 ail_set_sequence_tempo:
     mov eax, 0xb2
     jmp near ptr L_00045fb4
@@ -1899,7 +1988,8 @@ ail_set_sequence_tempo:
     jmp near ptr L_00045fb4
     mov eax, 0xc2
     jmp near ptr L_00045fb4
-; ---- math_abs
+; math_abs - absolute value of a 32-bit integer (stack arg, result in eax). Callers: mon_nearest_hostile_dist,
+; party_motion_update.
 math_abs:
     mov eax, dword ptr [esp + 4]
     test eax, eax
@@ -1914,7 +2004,8 @@ L_000469b1:
     add byte ptr [eax], al
     add byte ptr [eax], al
     add byte ptr [eax], al
-; ---- FUN_000469c0
+; Scaled sprite helper: calls a routine of the precompiled SINTAB scaler code. Stack args: routine pointer, count
+; (ecx), source (esi), destination (edi).
 L_000469c0:
     enter 0, 0
     push edi
@@ -1929,7 +2020,11 @@ L_000469c0:
     pop edi
     leave
     ret
-; ---- FUN_000469d8
+; Scaled sprite helper: draws one run of adjacent screen columns of the sprite with the scaler routine. The run
+; (s_sprite_run_col = first screen column, s_sprite_run_len = columns, s_sprite_column_ptr = source column data) is
+; turned into the page address (draw page + row offset * 80 + column / 4), the plane masks of the first, middle and
+; last byte of the run (s_run_mask_*) are computed, and the scaler is called once per plane group with the shade
+; word given on the stack (low and high byte = the two shade values alternating per row).
 L_000469d8:
     enter 0xc, 0
     push ebx
@@ -2033,7 +2128,9 @@ L_00046b0e:
     leave
     ret
     nop
-; ---- FUN_00046b14
+; Scaled sprite helper: draws the current run with shading. Without the sprite dither option (g_opt_sprite_dither ==
+; 0) it draws the whole run once with the shade word and swaps the two shade bytes for the next run; with the option
+; it draws the run column by column, alternating the shade bytes per column (checkerboard dither of the darkening).
 L_00046b14:
     enter 0, 0
     push esi
@@ -2077,7 +2174,9 @@ L_00046b95:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00046b9c
+; Scaled sprite helper: finds the line from which the scaler code must be cut at the bottom. Stack args: scaler
+; routine, value. Walks the table of line lengths of the scaler (128 words, ending at routine - 0x102) from the last
+; line backwards, summing until the sum exceeds the value; returns the line index (at most 0x7f).
 L_00046b9c:
     enter 0, 0
     push edi
@@ -2104,7 +2203,8 @@ L_00046bd2:
     pop edi
     leave
     ret
-; ---- FUN_00046bd8
+; Scaled sprite helper: the counterpart that searches from the first line forwards: returns the index of the first
+; line whose cumulative length exceeds the value (stack args: scaler routine, value; result at most 0x80).
 L_00046bd8:
     enter 0, 0
     push edi
@@ -2128,7 +2228,9 @@ L_00046c09:
     leave
     ret
     nop
-; ---- FUN_00046c10
+; Scaled sprite helper: truncates the scaler routine from line n on (stack args: scaler routine, n). For lines
+; n..127 the first byte of the line code is saved in s_scaler_saved_bytes and replaced by 0xC3 (ret). SELF-
+; MODIFYING; undone by the restore routine below.
 L_00046c10:
     enter 0, 0
     push esi
@@ -2152,7 +2254,9 @@ L_00046c3f:
     pop esi
     leave
     ret
-; ---- FUN_00046c44
+; Scaled sprite helper: skips the first n lines of the scaler routine (stack args: scaler routine, n). The first
+; word of each of the lines 0..n-1 is saved in s_scaler_saved_words and replaced by a short jump (0xEB, length) over
+; the line. SELF-MODIFYING; undone by the restore routine below.
 L_00046c44:
     enter 0, 0
     push esi
@@ -2185,7 +2289,8 @@ L_00046c89:
     leave
     ret
     nop
-; ---- FUN_00046c90
+; Scaled sprite helper: undoes the ret patches of the truncation routine (stack args: scaler routine, n): restores
+; the saved first bytes of lines 127 down to n.
 L_00046c90:
     enter 0, 0
     push ebx
@@ -2210,7 +2315,8 @@ L_00046cb4:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00046cbc
+; Scaled sprite helper: undoes the jump patches of the skip routine (stack args: scaler routine, n): restores the
+; saved first words of lines n-1 down to 0.
 L_00046cbc:
     enter 0, 0
     push ecx
@@ -2238,7 +2344,13 @@ L_00046ce3:
     ret
     xchg ebx, ebx
     nop
-; ---- view_draw_scaled_sprite
+; view_draw_scaled_sprite - draws a monster, item or other sprite of the 3D view scaled to its distance.
+; Stack args: column (centre screen column), picture id, apparent size (from view_project_point), row offset, bottom
+; cut, depth. The size selects the precompiled scaler routine of SINTAB (size >> 3, at most g_sintab_tile_count);
+; the picture is fetched with res_get; the sprite is split into runs of screen columns, parts hidden behind nearer
+; wall columns (column record height >= depth) are left out, and each visible run is drawn through the scaler with
+; the shade of its distance (optionally dithered). The scaler code is patched for the clipped top and bottom lines
+; (see the helpers above) and restored afterwards. Caller: view_draw_sprites.
 view_draw_scaled_sprite:
     enter 0x20, 0
     pushad
