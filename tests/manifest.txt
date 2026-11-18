@@ -31,3 +31,4 @@ items     2     unit/t_items.c    link=m33df0 stubs
 comb      2     unit/t_comb.c     link=m1c704,m33df0,m390d0 stubs
 item      2     unit/t_item.c     link=m1eee0 stubs
 ac        2     unit/t_ac.c       link=m1eee0,m33df0 stubs
+chgen1    1     unit/t_chgen1.c   link=unit/p_kd.c,unit/p_chgn.c,unit/p_palmap.c,unit/p_equip.c,unit/p_curpos.c,m10010,m15880,m15d90,m150c0 stubs
