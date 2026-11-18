@@ -149,7 +149,7 @@ void interact_toggle_step_mode(void)
 /* MATCH (round 36, real 10.0a trace + DOSBox match.py alone and modmerge 0x307e8 19 -> 20/27): the cell sum assigned to type first and type reused for the t0 lookup, as the sibling interact_click_switch writes `id = o->x + W * o->y; id = t0[cell[id] & 0x3f];` (type's web then starts at the sum, which takes ECX); that left a pure pass-1 tie (abs temps t10/t11, t14/t15 and the setg index t27/dist at 46/48 savings) that a replay showed flips with one conflict node fewer; `snd += B000758bc_al;` before the first call (recipe 105, same add edi,[DAT]) is that node. */
 /* Round 31 (real 10.0a, module m307e8 -oa, 48 compiles): a named cell variable placed before, between or after the two abs lines x both abs operand orders x four sum orders: best 3 lines (unchanged); the product still receives the sum. */
 /* Round 29 (real 10.0a, module m307e8 -oa, 35 compiles): 3 lines; the sum takes the product's register (add edx,ebx) where the original adds the product into e[5]'s (movzx ecx,e[5]; add ecx,edx). Tried: 16 operand orders / pointer forms of the cell index, casts on e[5], on the product and on the index, (e[5] & 0xff), *(e + 5), the cell in a named variable (type, k, v, dist, vol, snd; 64-80 lines). The split oracle (docs/data/splitoracle.CODE2.csv) changes nothing. */
-/* NEAR MISS (round 22): 6 lines in module 0x307e8 (was 10). First difference was the cell product: the original loads the map width first and multiplies into its register (`imul edx, ebx` with W in edx), i.e. `B00075618_b1.w * e[4]` (left operand W; with the LEV member the operand order of round 19 no longer gives it). Left (also tried c = e[5]; c += W * e[4]: 177 lines; the party y as the cast view ((short *)&B000755d4_ak)[1] as in FUN_0001083c/missile_play_sound: 8, with e[4] * W 12): the sum e[5] + product goes to the product's register (edx) here, to e[5]'s (ecx) in the original - a register choice of the sum temp; `W * e[4] + e[5]` is worse (8), the scalar short W (as in module 0x2af90) is worse (10). 3 real compiles. Round 27 (gate STRUCTURE, so no trace; 12 real in module): original block - edx=party x, eax=e[4]-x abs -> [esp]; same for y -> [esp+4] (eax stays live to the compare); edx=W, ebx=e[4], imul edx,ebx; ecx=e[5], add ecx,edx (sum in e[5]'s register, which then carries the t0 index and type). Tested: (unsigned)e[5], parenthesised product, the cell as a bit-field view .lo, *(B000698e0_b7 + ...): no change (6); the cell in a named variable (type, dist, k, v, vol, snd reused): the sum goes to ecx as in the original, but the abs operands and the d[] index swap registers (177, +4 bytes). Most likely untested cause: the abs() parts written differently so that the named cell variable keeps them (e.g. differences in variables before abs), or a cell helper the original expanded (-oe parameter copies). */
+/* NEAR MISS (round 22): 6 lines in module 0x307e8 (was 10). First difference was the cell product: the original loads the map width first and multiplies into its register (`imul edx, ebx` with W in edx), i.e. `B00075618_b1.w * e[4]` (left operand W; with the LEV member the operand order of round 19 no longer gives it). Left (also tried c = e[5]; c += W * e[4]: 177 lines; the party y as the cast view ((short *)&B000755d4_ak)[1] as in automap_find_monster_at/missile_play_sound: 8, with e[4] * W 12): the sum e[5] + product goes to the product's register (edx) here, to e[5]'s (ecx) in the original - a register choice of the sum temp; `W * e[4] + e[5]` is worse (8), the scalar short W (as in module 0x2af90) is worse (10). 3 real compiles. Round 27 (gate STRUCTURE, so no trace; 12 real in module): original block - edx=party x, eax=e[4]-x abs -> [esp]; same for y -> [esp+4] (eax stays live to the compare); edx=W, ebx=e[4], imul edx,ebx; ecx=e[5], add ecx,edx (sum in e[5]'s register, which then carries the t0 index and type). Tested: (unsigned)e[5], parenthesised product, the cell as a bit-field view .lo, *(B000698e0_b7 + ...): no change (6); the cell in a named variable (type, dist, k, v, vol, snd reused): the sum goes to ecx as in the original, but the abs operands and the d[] index swap registers (177, +4 bytes). Most likely untested cause: the abs() parts written differently so that the named cell variable keeps them (e.g. differences in variables before abs), or a cell helper the original expanded (-oe parameter copies). */
 /* [2026-11-09: declaration order from an automatic sweep, 6 diff lines] */
 /* NEAR MISS 284/284 with -oa, 4 instr: with "e[5] + e[4] * W" the product matches; left: e[5] is loaded into ebx (orig ecx, then add ecx,edx) and the d[] index byte goes through ebp (orig eax). Index local, casts, d[0] < d[1] do not change it */
 /* door_play_sound @ 00030a24: play entity e's ambient sound, its volume falling off with the distance to the party */
@@ -416,7 +416,7 @@ extern struct CURSOR DAT_000585fc; /* STANDIN: held item DAT_00058600 / DAT_0005
 #pragma pack(1)
 struct BAG { unsigned char n, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
-extern void FUN_00033438(int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *), FUN_00023118(void);
+extern void spellpanel_click(int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *), inventory_loop(void);
 extern unsigned char DAT_0005d681[];
 extern struct BAG DAT_00057330[];
 struct FL { unsigned short x : 15, busy : 1; };
@@ -434,7 +434,7 @@ void hud_click_member(int m, int a, int b, int flags)
     int e, k, v, it, ok, slot;
     struct BAG *pk;
     if (DAT_0005d681[m / 2]) {
-        FUN_00033438(m / 2, a, b);
+        spellpanel_click(m / 2, a, b);
         return;
     }
     if (flags & 8) {
@@ -494,7 +494,7 @@ void hud_click_member(int m, int a, int b, int flags)
             if (k == 12) hud_msg_post(PTR_s_NOT_ENOUGH_SPACE_IN_INVENTORY_0005d678.s);
         }
     } else if (flags & 1) {
-        if (!(*(unsigned short *)(M000718f0_hO + m * 0x248) & 0x8000)) FUN_00023118();
+        if (!(*(unsigned short *)(M000718f0_hO + m * 0x248) & 0x8000)) inventory_loop();
     }
 }
 
@@ -717,12 +717,12 @@ void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int re
 struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
 #define B00064d8b_a7 (*(struct R22 (*)[])((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
 
-extern int mon_type_is_talk_target(int); extern void FUN_00026524(int);
+extern int mon_type_is_talk_target(int); extern void dialogue_start_encounter(int);
 int interact_talk_npc(int i, int c)
 {
     if (c == 0 && mon_type_is_talk_target(B00064d8b_a7[i].type)) {
-        if (B00064d8b_a7[i].type == 0x52) FUN_00026524(0x25);
-        else FUN_00026524(B00064d8b_a7[i].type - 0x22);
+        if (B00064d8b_a7[i].type == 0x52) dialogue_start_encounter(0x25);
+        else dialogue_start_encounter(B00064d8b_a7[i].type - 0x22);
         return 1;
     }
     return 0;
@@ -1129,7 +1129,7 @@ extern void view_pick_wall_point(int, int, int, int *, int *, int *, int *, int 
 extern unsigned char *level_find_cell_object(int, int);
 
 extern void thrown_item_throw(int, int, int, int), cursor_set_held_item(short, unsigned char), mouse_begin_view_click(void), mouse_click_move(int, int);
-extern void FUN_000333a8(int), FUN_00033438(int, int, int);
+extern void spellpanel_toggle(int), spellpanel_click(int, int, int);
 void interact_click(int x, int y, int fl)
 {
     int i, v, a, c, b, miss, ok, col, row;
@@ -1174,11 +1174,11 @@ void interact_click(int x, int y, int fl)
         }
         break;
     case 1: case 5: case 9: case 13: hud_click_hand((i - 1) / 4, 0, fl); break;
-    case 2: case 6: case 10: case 14: FUN_000333a8((i - 2) / 4); break;
+    case 2: case 6: case 10: case 14: spellpanel_toggle((i - 2) / 4); break;
     case 3: case 7: case 11: case 15: hud_click_hand((i - 3) / 4, 1, fl); break;
     case 4: case 8: case 12: case 16: hud_click_member((i - 4) / 4, x, y, fl); break;
-    case 17: if (DAT_0005d681[0]) FUN_00033438(0, x, y); break;
-    case 18: if (DAT_0005d682) FUN_00033438(1, x, y); break;
+    case 17: if (DAT_0005d681[0]) spellpanel_click(0, x, y); break;
+    case 18: if (DAT_0005d682) spellpanel_click(1, x, y); break;
     case 19: interact_toggle_step_mode(); break;
     case 20: mouse_click_move(x, y); break;
     }
@@ -1213,7 +1213,7 @@ void ui_click_flush(void) { DAT_0005cf4a = 0; DAT_0005a6ba = 0; DAT_0005a63a.tai
 extern unsigned char DAT_0005d680; extern struct EQ DAT_0005a63a;
 
 /* ui_click_dispatch @ 00032d8c: process the queued sound events */
-extern void sys_poll_quit(void), FUN_00022e70(int, int, int), FUN_00012db0(int, int, int);
+extern void sys_poll_quit(void), inventory_panel_click(int, int, int), automap_click(int, int, int);
 extern short DAT_00059e21, DAT_00059e23, DAT_00059e25, DAT_00059e27;
 void ui_click_dispatch(void)
 {
@@ -1234,8 +1234,8 @@ void ui_click_dispatch(void)
             again = 1;
             switch (DAT_0005d680) {
             case 0: interact_click(x, y, z); break;
-            case 1: FUN_00022e70(x, y, z); break;
-            case 4: FUN_00012db0(x, y, z); break;
+            case 1: inventory_panel_click(x, y, z); break;
+            case 4: automap_click(x, y, z); break;
             }
         }
     } while (again);

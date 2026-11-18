@@ -8,19 +8,19 @@ int B00062748_f3;
 int B00062744_fp;
 int B00062740_gK;
 /* BSS end */
-/* Module: FUN_000106c0, FUN_00010700, FUN_00010794, FUN_000107e4, FUN_0001083c, FUN_00010934, FUN_000109b0,
-   FUN_00010b6c, FUN_00010bfc, FUN_00010cb0, FUN_000110c4, FUN_000111a8, FUN_00011228, FUN_0001139c,
-   FUN_00011558, FUN_00011834, FUN_00011c08, FUN_00011c28, gfx_print_counted, gfx_string_width, FUN_00011ce4,
-   FUN_00011f6c, FUN_0001207c, FUN_000121d8, pf_printer_ready, FUN_000123b8, FUN_00012474, FUN_000126e8,
-   FUN_00012a34, FUN_00012ae8, FUN_00012db0, FUN_000134b0, FUN_00013634 */
+/* Module: automap_centre_on_party, automap_find_fixture_at, automap_find_floor_item_at, automap_find_secret_door_at, automap_find_monster_at, automap_find_ally_at, automap_pick_wall_tile,
+   automap_draw_cell, automap_draw_facing_marker, automap_draw_cell_objects, automap_draw_overlay_frame, automap_draw_backdrop, automap_draw_notes, automap_redraw_window,
+   automap_build_cells, automap_draw_screen_frame, automap_notes_tail, automap_notes_size, gfx_print_counted, gfx_string_width, automap_edit_note,
+   automap_redraw_page, automap_note_mode, automap_delete_note_mode, pf_printer_ready, automap_note_label_at, automap_print_note_list, automap_print,
+   automap_save_file, automap_load_level, automap_click, automap_scroll, automap_screen */
 /* ---- from build/var/mod/parts/p106c0.c */
-/* FUN_000106c0 @ 000106c0: centre the automap scroll origin on the party (24 cells up/left), clamped at -40; -oa caches the column B00062744_fp in edx, the row is written through (it loses the candidate tie) */
+/* automap_centre_on_party @ 000106c0: centre the automap scroll origin on the party (24 cells up/left), clamped at -40; -oa caches the column B00062744_fp in edx, the row is written through (it loses the candidate tie) */
 /* Round 60: the row is a scalar (world.h); with the party cells read as the high halves of the 16.16 positions 0x755d0 / 0x755d4
-   (the cast view FUN_0001083c uses for y) the two party nodes are one each and the column wins the row / column tie at savings 4 as
+   (the cast view automap_find_monster_at uses for y) the two party nodes are one each and the column wins the row / column tie at savings 4 as
    in the original; with the short scalars 0x755d2 / 0x755d6 the row wins (11 lines). */
 #include "world.h"
 extern unsigned short B000755d0_ao, B000755d4_ak;
-void FUN_000106c0(void)
+void automap_centre_on_party(void)
 {
     B00062744_fp = ((short *)&B000755d0_ao)[1] - 0x18;
     B00062740_gK = ((short *)&B000755d4_ak)[1] - 0x18;
@@ -38,8 +38,8 @@ void FUN_000106c0(void)
    module lost; as a non-volatile record with 0x55fca it matches too but f12db0 / f13634 then fail. */
 /* Round 41 (3 compiles): the 14 bytes are the return value: the original moves k to eax at each `return k` (the second with its own epilogue copy), ours keeps the return temp in edx with one move at the exit. Separate counters per loop and a named entry pointer compile identically. Note: both write DAT_00056048 back from ebp at the exits (-oa). */
 /* NEAR MISS (round 40: both loops count a local k = i (module 0x106c0, -3s -ox -oe -oa -ot): block layout now the original's (je to the else loop, jmp to the first loop's test, the else preheader mov ebx,eax ahead of its body), k in edx, k*0x16 in eax; 61 -> 46 masked lines, 132/146 unchanged. Left, both allocation: (1) x/y in edi/esi, the original esi/edi (tie t3(y), t1(x) at savings 118: x first gives 37 lines; old-style definition, operand order of the compares, register k: no change); (2) the return temp: ours coalesces it with k in edx (mov edx,-1; shared mov eax,edx - the 14 missing bytes), the original has it in eax (mov eax,edx in each found block, the second with the duplicated epilogue, mov eax,-1 at the end); r / break forms put r in memory (148-152), k = -1; return k is the same code as return -1. tietrace class C (no forced order of the four tie groups).) */
-/* NEAR MISS (round 23, module 0x106c0 -oa, 37 worklist lines) a. first difference: block layout - ours places the else loop first (jne to the first loop), the loop tests are N > i (cmp N,i; jg) where the original has i < N (cmp i,N; jl), i in eax (orig edx); decision: the operand order of the loop conditions (recipe 61) and the layout of the two found-returns. c. i < N in both loops: 37 -> 31 lines (1 real); the found tests as != ... continue: same code. Left: the else loop placed first and the shared found-return tail. FUN_00010700 near miss (127-129/146, -oa): the original gives the second loop its own epilogue and does not thread the entry jump of the first loop. 2026-11-08: one counter k = i for both loops gives the shared i*0x16 and the frame (131/146, -oa); left: the compiler threads both found-returns into one mov eax,edx tail, the original jumps from the first loop to the store/epilogue and gives the second loop its own. Mixed counters, r/break forms tried */
-/* FUN_00010700 @ 00010700: find the door/entry at (x, y) starting from index i (-oa module: the table pointer is cached in EBP) */
+/* NEAR MISS (round 23, module 0x106c0 -oa, 37 worklist lines) a. first difference: block layout - ours places the else loop first (jne to the first loop), the loop tests are N > i (cmp N,i; jg) where the original has i < N (cmp i,N; jl), i in eax (orig edx); decision: the operand order of the loop conditions (recipe 61) and the layout of the two found-returns. c. i < N in both loops: 37 -> 31 lines (1 real); the found tests as != ... continue: same code. Left: the else loop placed first and the shared found-return tail. automap_find_fixture_at near miss (127-129/146, -oa): the original gives the second loop its own epilogue and does not thread the entry jump of the first loop. 2026-11-08: one counter k = i for both loops gives the shared i*0x16 and the frame (131/146, -oa); left: the compiler threads both found-returns into one mov eax,edx tail, the original jumps from the first loop to the store/epilogue and gives the second loop its own. Mixed counters, r/break forms tried */
+/* automap_find_fixture_at @ 00010700: find the door/entry at (x, y) starting from index i (-oa module: the table pointer is cached in EBP) */
 #include "world.h"
 extern unsigned short B00072238_dL;
 #define B0007223a_et (*(short *)((char *)&B00072238_dL + 2)) /* STANDIN: view, B00072238_dL + 0x2 */
@@ -47,7 +47,7 @@ extern unsigned short B00072238_dL;
 extern volatile unsigned char DAT_00055fcb; extern short DAT_0005604c; extern char *DAT_00056048;
 #define DR_X(i) (*(short *)((char *)&B0007223e_dx + (i) * 0x16))
 #define DR_Y(i) (*(short *)((char *)&B0007223a_et + (i) * 0x16))
-int FUN_00010700(int x, int y, int i)
+int automap_find_fixture_at(int x, int y, int i)
 {
     int k;
     if (DAT_00055fcb) {
@@ -64,7 +64,7 @@ int FUN_00010700(int x, int y, int i)
 #undef DR_X
 #undef DR_Y
 /* ---- from build/var/mod/parts/p10794.c */
-/* FUN_00010794 @ 00010794: index of the first floor object at (x, y) from object i on, or -1 (a separate loop counter k = i, not i itself) (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
+/* automap_find_floor_item_at @ 00010794: index of the first floor object at (x, y) from object i on, or -1 (a separate loop counter k = i, not i itself) (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
  
 #include "world.h"
 extern unsigned char B00067618_e7[];
@@ -75,7 +75,7 @@ extern unsigned char B00067618_e7[];
 extern volatile unsigned char DAT_00055fcb; 
 #define OBJ_Y(i) (*(short *)((char *)&B0006761a_hN + (i) * 0x16))
 #define OBJ_X(i) (*(short *)((char *)&B0006761e_g2 + (i) * 0x16))
-int FUN_00010794(int x, int y, int i)
+int automap_find_floor_item_at(int x, int y, int i)
 {
     int k;
     if (DAT_00055fcb) {
@@ -88,7 +88,7 @@ int FUN_00010794(int x, int y, int i)
 #undef OBJ_Y
 #undef OBJ_X
 /* ---- from build/var/mod/parts/p107e4.c */
-/* FUN_000107e4 @ 000107e4: index of the first door of kind 0x54 at (x, y) from door i on, or -1 (separate loop counter k = i) (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
+/* automap_find_secret_door_at @ 000107e4: index of the first door of kind 0x54 at (x, y) from door i on, or -1 (separate loop counter k = i) (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
  
 #include "world.h"
 #define B00072246_dJ (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
@@ -96,7 +96,7 @@ int FUN_00010794(int x, int y, int i)
 #define DR_KIND(i) (*(unsigned short *)((char *)&B00072246_dJ + (i) * 0x16))
 #define DR_X(i)    (*(short *)((char *)&B0007223e_dx + (i) * 0x16))
 #define DR_Y(i)    (*(short *)((char *)&B0007223a_et + (i) * 0x16))
-int FUN_000107e4(int x, int y, int i)
+int automap_find_secret_door_at(int x, int y, int i)
 {
     int k;
     for (k = i; k < B00075618_b1.ndoor; k++)
@@ -109,13 +109,13 @@ int FUN_000107e4(int x, int y, int i)
 #undef DR_Y
 /* ---- from build/var/mod/parts/p1083c.c */
 /* MATCH (round 22): alone and in module 0x106c0. The party y in the second distance test is the cast view ((short *)&B000755d4_ak)[1] of the int (more nodes, so it changes the conflict list the way the original's declaration did), the party x stays the short scalar B000755d2_ai - the same split as missile_play_sound (MODULES.md contradiction 1). 1 real compile. Round 21 note: lost with the shared level header (nent as a member); best was 18 lines. */
-/* FUN_0001083c matches in module 0x106c0 (round 15): `int ok = 0;` - the initialiser (a dead store, removed) is a statement
+/* automap_find_monster_at matches in module 0x106c0 (round 15): `int ok = 0;` - the initialiser (a dead store, removed) is a statement
    of its own ahead of the loop, so the parameter loads stay in the entry block in their own order (y, then i) and the
    induction multiply i * 0x16 is scheduled in the next block; without it all three share one block and the bottom-up
    scheduler puts the y load next to the imul. Found with the instrument, confirmed by 10.0a. */
 /* NEAR MISS 2 instr with -oa (flags.csv): only the parameter load order (orig ebp=y before edi=i). Tried: loop copy k, while, early return, break, no ok, compare operand order; a local copy of i (any declaration order) fixes the load order but then x is cached in ebp instead of y, compare operand orders do not change that */
-/* FUN_0001083c near miss (242-246/245): the parameters y and i are assigned the other callee-saved registers (original y=EBP, i=EDI) and the second abs() loads the global before the entity field */
-/* FUN_0001083c @ 0001083c: find a visible, reachable map entity at (x, y) starting from index i */
+/* automap_find_monster_at near miss (242-246/245): the parameters y and i are assigned the other callee-saved registers (original y=EBP, i=EDI) and the second abs() loads the global before the entity field */
+/* automap_find_monster_at @ 0001083c: find a visible, reachable map entity at (x, y) starting from index i */
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
@@ -134,7 +134,7 @@ extern short DAT_0005f03e, DAT_0005f03c; extern unsigned short B000755d4_ak;  ex
 #define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
 #define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
 #define CELLF(c) (*(int *)((char *)&B000698e0_b7 + (c) * 2))
-int FUN_0001083c(int x, int y, int i)
+int automap_find_monster_at(int x, int y, int i)
 {
     int ok = 0;
     { extern int B000755e0_bo; int d; d = B000755e0_bo; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
@@ -162,7 +162,7 @@ int FUN_0001083c(int x, int y, int i)
 #undef ENT_CELL
 #undef CELLF
 /* ---- from build/var/mod/parts/p10934.c */
-/* FUN_00010934 @ 00010934: find a visible map entity at (x, y) starting from index i (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
+/* automap_find_ally_at @ 00010934: find a visible map entity at (x, y) starting from index i (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
  
 #include "world.h"
 extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
@@ -171,7 +171,7 @@ extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
 #define ENT_X(k)  (*(short *)((char *)&B00064d86_aC + (k) * 0x16))
 #define ENT_FL(k) (*(int *)((char *)&B00064d8b_a7 + (k) * 0x16))
 #define ENT_ID(k) (*(unsigned short *)((char *)&B00064d8e_a6 + (k) * 0x16))
-int FUN_00010934(int x, int y, int i)
+int automap_find_ally_at(int x, int y, int i)
 {
     int k;
     for (k = i; k < B00075618_b1.nent; k++) {
@@ -189,10 +189,10 @@ int FUN_00010934(int x, int y, int i)
 #undef ENT_FL
 #undef ENT_ID
 /* ---- from build/var/mod/parts/p109b0.c */
-/* FUN_000109b0 @ 000109b0: automap tile picker: from the four neighbours of map cell p (x,y) choose the wall/door tile to draw */
+/* automap_pick_wall_tile @ 000109b0: automap tile picker: from the four neighbours of map cell p (x,y) choose the wall/door tile to draw */
 #include "world.h"
 extern unsigned char DAT_00051760[];  extern unsigned DAT_00055ff0[];
-unsigned FUN_000109b0(int p, int x, int y)
+unsigned automap_pick_wall_tile(int p, int x, int y)
 {
     unsigned m, n; int c;
     m = 0;
@@ -241,22 +241,22 @@ unsigned FUN_000109b0(int p, int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p10b6c.c */
-extern unsigned FUN_000109b0(int p, int x, int y); /* module prototype */
+extern unsigned automap_pick_wall_tile(int p, int x, int y); /* module prototype */
 /* Round 54: MATCH in module 0x106c0 (-oa): the product W * y is first kept in t (`t = B00062756_ff * y; i = x + t;`), so x is loaded into the sum's own register (mov ebx,[x] / add ebx,eax); with `i = W * y; i += x;` the rest of the function was right already (4 lines), with the expression form the product took the sum's register and w / the two height bytes moved to other registers. Earlier notes (rounds 22 and before) described that cascade. */
-/* FUN_00010b6c @ 00010b6c: draw automap cell (x, y) at screen (sx, sy) with the colours of its wall type */
+/* automap_draw_cell @ 00010b6c: draw automap cell (x, y) at screen (sx, sy) with the colours of its wall type */
 #include "world.h"
 #define M000698e0_b7 ((unsigned short *)&B000698e0_b7)
  extern void gfx_draw_res(int, int, int, int, int);
 extern unsigned char DAT_00051760[], DAT_0005764d, DAT_00057651;
   extern int B000758dc_cl;
-void FUN_00010b6c(int x, int y, int sx, int sy)
+void automap_draw_cell(int x, int y, int sx, int sy)
 {
     int i, t; unsigned short w;
     t = B00062756_ff * y;
     i = x + t;
     t = DAT_00051760[i];
     if (t == 0xff) return;
-    if (t < 0x20) t = FUN_000109b0(i, x, y);
+    if (t < 0x20) t = automap_pick_wall_tile(i, x, y);
     w = M000698e0_b7[i] & 0x3f;
     DAT_0005764d = B00075618_b1.u[w * 2];
     DAT_00057651 = (B00075618_b1.u + 1)[w * 2];
@@ -267,13 +267,13 @@ void FUN_00010b6c(int x, int y, int sx, int sy)
 
 #undef M000698e0_b7
 /* ---- from build/var/mod/parts/p10bfc.c */
-/* FUN_00010bfc @ 00010bfc: draw the facing-direction marker on the automap (16.16 fixed point kept in a
+/* automap_draw_facing_marker @ 00010bfc: draw the facing-direction marker on the automap (16.16 fixed point kept in a
    union; the zero stores precede the high-word stores in the original order) */
-/* FUN_00010bfc @ 00010bfc: draw the facing-direction marker on the automap */
+/* automap_draw_facing_marker @ 00010bfc: draw the facing-direction marker on the automap */
 union FIX { int v; struct { short lo, hi; } h; };
 extern void gfx_draw_res(int, int, int, int, int), move_step_vector(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
 extern int B000758dc_cl, DAT_0005c658;
-void FUN_00010bfc(int x, int y)
+void automap_draw_facing_marker(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
     gfx_draw_res(0x34, x - 2, y, B000758dc_cl + 0x34, 0);
@@ -285,13 +285,13 @@ void FUN_00010bfc(int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p10cb0.c */
-extern int FUN_00010700(int x, int y, int i); /* module prototype */
-extern int FUN_00010794(int x, int y, int i); /* module prototype */
-extern int FUN_000107e4(int x, int y, int i); /* module prototype */
-extern int FUN_0001083c(int x, int y, int i); /* module prototype */
-extern int FUN_00010934(int x, int y, int i); /* module prototype */
-extern void FUN_00010bfc(int x, int y); /* module prototype */
-/* FUN_00010cb0 (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH with stand-ins (round 63 lane AG): the k loop written as a guarded do-while with the hoisted px - 1 as a block-scoped local qk; see the STANDIN comments */
+extern int automap_find_fixture_at(int x, int y, int i); /* module prototype */
+extern int automap_find_floor_item_at(int x, int y, int i); /* module prototype */
+extern int automap_find_secret_door_at(int x, int y, int i); /* module prototype */
+extern int automap_find_monster_at(int x, int y, int i); /* module prototype */
+extern int automap_find_ally_at(int x, int y, int i); /* module prototype */
+extern void automap_draw_facing_marker(int x, int y); /* module prototype */
+/* automap_draw_cell_objects (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH with stand-ins (round 63 lane AG): the k loop written as a guarded do-while with the hoisted px - 1 as a block-scoped local qk; see the STANDIN comments */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
 
@@ -306,12 +306,12 @@ extern char *DAT_00056048;
 extern unsigned short B00072238_dL, B00064d80_ay;
 #define IT(o, i) (*(unsigned short *)((char *)&o + (i) * 0x16))
 #define PT(o, i) (*(unsigned short *)(DAT_00056048 + (i) * 0x16 + (o)))
-void FUN_00010cb0(int x, int y, int px, int py)
+void automap_draw_cell_objects(int x, int y, int px, int py)
 {
     int i, j, k, m, n, s1, s2;
     { extern int B000755e0_bo, B000755e4_bk, B000755e8_ag, B000755ec_aH; int d; d = B000755e0_bo; d = B000755e4_bk; d = B000755e8_ag; d = B000755ec_aH; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
     if (DAT_00051760[x + B00062756_ff * y] != 0xff) {
-        for (i = FUN_00010700(x, y, 0); i != -1; i = FUN_00010700(x, y, i + 1)) {
+        for (i = automap_find_fixture_at(x, y, 0); i != -1; i = automap_find_fixture_at(x, y, i + 1)) {
             if (DAT_00055fcb) {
                 if (IT(B00072246_dJ, i) >= 0x3c && IT(B00072246_dJ, i) <= 0x43) s1 = 0x35;
                 else if (IT(B00072246_dJ, i) == 0xad) s1 = 0x31;
@@ -325,30 +325,30 @@ void FUN_00010cb0(int x, int y, int px, int py)
             }
         }
         if (DAT_00055fcb)
-            for (j = FUN_00010794(x, y, 0); j != -1; j = FUN_00010794(x, y, j + 1))
+            for (j = automap_find_floor_item_at(x, y, 0); j != -1; j = automap_find_floor_item_at(x, y, j + 1))
                 gfx_draw_res(0x32, px - 1 + IT(B00064d84_aE, j) / 0x2000, IT(B00064d80_ay, j) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
         if (DAT_00055fcb)
-            if ((k = FUN_000107e4(x, y, 0)) != -1) { /* STANDIN: the k loop as guard + do-while (same as the for) so qk can sit in the preheader */
+            if ((k = automap_find_secret_door_at(x, y, 0)) != -1) { /* STANDIN: the k loop as guard + do-while (same as the for) so qk can sit in the preheader */
                 int qk = px - 1; /* STANDIN: the hoisted px - 1 of the k loop as a block-scoped local: its id comes after the compiler's own temps, which moves it (and k) in the RoughSortTemps order - frame slots k/n (0x18/0x14) and the k/n-loop px - 1 temps (0xc/8) as in the original */
                 do gfx_draw_res(0x30, qk + IT(B0007223c_dz, k) / 0x2000, IT(B00072238_dL, k) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0); /* STANDIN: qk for px - 1 */
-                while ((k = FUN_000107e4(x, y, k + 1)) != -1); /* STANDIN: do-while half of the guarded loop */
+                while ((k = automap_find_secret_door_at(x, y, k + 1)) != -1); /* STANDIN: do-while half of the guarded loop */
             }
-        for (m = FUN_00010934(x, y, 0); m != -1; m = FUN_00010934(x, y, m + 1))
+        for (m = automap_find_ally_at(x, y, 0); m != -1; m = automap_find_ally_at(x, y, m + 1))
             gfx_draw_res(0x37, px - 1 + IT(B00064d84_aE, m) / 0x2000, IT(B00064d80_ay, m) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
     }
     if (DAT_00055fcb)
-        for (n = FUN_0001083c(x, y, 0); n != -1; n = FUN_0001083c(x, y, n + 1))
+        for (n = automap_find_monster_at(x, y, 0); n != -1; n = automap_find_monster_at(x, y, n + 1))
             gfx_draw_res(0x36, px - 1 + IT(B00064d84_aE, n) / 0x2000, IT(B00064d80_ay, n) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
     if (DAT_00055fcb && B000755d2_ai == x && B000755d6_ae == y)
-        FUN_00010bfc(px + B000755d0_ao / 0x2000, B000755d4_ak / 0x3333 + py);
+        automap_draw_facing_marker(px + B000755d0_ao / 0x2000, B000755d4_ak / 0x3333 + py);
 }
 
 #undef IT
 #undef PT
 /* ---- from build/var/mod/parts/p110c4.c */
-/* FUN_000110c4 @ 000110c4: draw the eight compass/frame pieces of the main view */
+/* automap_draw_overlay_frame @ 000110c4: draw the eight compass/frame pieces of the main view */
 extern void gfx_draw_res(int, int, int, int, int); extern int B000758dc_cl;
-void FUN_000110c4(void)
+void automap_draw_overlay_frame(void)
 {
     gfx_draw_res(0, 0, 0x67, B000758dc_cl + 0x3c, 0);
     gfx_draw_res(1, 0x170, 0x67, B000758dc_cl + 0x3c, 0);
@@ -361,10 +361,10 @@ void FUN_000110c4(void)
 }
 
 /* ---- from build/var/mod/parts/p111a8.c */
-/* FUN_000111a8 @ 000111a8 */
+/* automap_draw_backdrop @ 000111a8 */
 extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
 extern int DAT_0005c050, B000758dc_cl;
-void FUN_000111a8(void)
+void automap_draw_backdrop(void)
 {
     int k;
     gfx_set_clip(6, 4, 0x189, 0xef);
@@ -377,11 +377,11 @@ void FUN_000111a8(void)
 }
 
 /* ---- from build/var/mod/parts/p11228.c */
-/* FUN_00011228 @ 00011228: draw the scroll text records that fall inside the visible window (vertical text, CR = next column) */
+/* automap_draw_notes @ 00011228: draw the scroll text records that fall inside the visible window (vertical text, CR = next column) */
 struct REC { short x, y, n; };
 extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
 extern char DAT_00055760[];
-void FUN_00011228(int a, int b)
+void automap_draw_notes(int a, int b)
 {
     int x0, b5, x1, y1, x, y, h, k, ys, xs; char *p, *font; unsigned char *c; struct REC *q;
     x0 = a * 8;
@@ -422,44 +422,44 @@ void FUN_00011228(int a, int b)
 }
 
 /* ---- from build/var/mod/parts/p1139c.c */
-extern void FUN_00010b6c(int x, int y, int sx, int sy); /* module prototype */
-extern void FUN_00010cb0(int x, int y, int px, int py); /* module prototype */
-extern void FUN_000110c4(void); /* module prototype */
-extern void FUN_000111a8(void); /* module prototype */
-extern void FUN_00011228(int a, int b); /* module prototype */
-/* FUN_0001139c @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
+extern void automap_draw_cell(int x, int y, int sx, int sy); /* module prototype */
+extern void automap_draw_cell_objects(int x, int y, int px, int py); /* module prototype */
+extern void automap_draw_overlay_frame(void); /* module prototype */
+extern void automap_draw_backdrop(void); /* module prototype */
+extern void automap_draw_notes(int a, int b); /* module prototype */
+/* automap_redraw_window @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
 #include "world.h"
 extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
  extern unsigned char DAT_00055fd9, DAT_00056058[]; extern int B0006274c_dc;
-void FUN_0001139c(int x0, int y0, int w, int h, int t)
+void automap_redraw_window(int x0, int y0, int w, int h, int t)
 {
     int x, y;
-    FUN_000111a8();
+    automap_draw_backdrop();
     for (x = x0; x < x0 + w; x++) {
         if (x < 0 || x >= B00062756_ff) continue;
         for (y = y0; y < y0 + h; y++) {
             if (y < 0 || y >= B00062754_gp) continue;
-            FUN_00010b6c(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
+            automap_draw_cell(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
         }
     }
     for (x = x0; x < x0 + w; x++) {
         if (x < 0 || x >= B00062756_ff) continue;
         for (y = y0; y < y0 + h; y++) {
             if (y < 0 || y >= B00062754_gp) continue;
-            FUN_00010cb0(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
+            automap_draw_cell_objects(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
         }
     }
-    if (DAT_00055fd9) FUN_00011228(x0, y0);
+    if (DAT_00055fd9) automap_draw_notes(x0, y0);
     if (t) {
         if (!DAT_00056058[0]) res_string_get(DAT_00056058, B0006274c_dc + 0x26d);
         text_draw_centred(0x26, 4, 0xec, DAT_00056058, 1);
     }
-    if (t) FUN_000110c4();
+    if (t) automap_draw_overlay_frame();
 }
 
 /* ---- from build/var/mod/parts/p11558.c */
-/* module FUN_00011558 .. gfx_print_counted (one -oa file: gfx_print_counted's exits jump to FUN_00011558's epilogue) */
-/* FUN_00011558 @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into DAT_00051760 */
+/* module automap_build_cells .. gfx_print_counted (one -oa file: gfx_print_counted's exits jump to automap_build_cells's epilogue) */
+/* automap_build_cells @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into DAT_00051760 */
 #include "world.h"
 #define M000698e0_b7 ((struct T *)&B000698e0_b7)
 #define res_string_get ((void (*)(char *, int))res_string_get)
@@ -472,7 +472,7 @@ extern unsigned short level_door_open_state(int);
 #define W B00062756_ff
 #define H B00062754_gp
 #define OPEN(c) (M000698e0_b7[c].seen && !M000698e0_b7[c].wall)
-void FUN_00011558(void)
+void automap_build_cells(void)
 {
     int x, y, i, v;
     struct T *t;
@@ -524,14 +524,14 @@ extern unsigned char DAT_00051760[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
-/* FUN_00011834 @ 00011834: draw the automap screen frame: backdrop, random floor strip, the 13 legend icons with their labels, the stone border and the fixed decorations */
+/* automap_draw_screen_frame @ 00011834: draw the automap screen frame: backdrop, random floor strip, the 13 legend icons with their labels, the stone border and the fixed decorations */
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int pf_ticks(void);
 extern unsigned char DAT_00055fcc[], DAT_00055fd9;
 extern int B000758dc_cl, B00062748_f3, B00062750_gl;
 extern char DAT_0005769c[];
-void FUN_00011834(void)
+void automap_draw_screen_frame(void)
 {
     int y, x, k, n;
     gfx_set_draw_page(DAT_0005c050);
@@ -583,12 +583,12 @@ extern unsigned char DAT_00051760[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
-/* FUN_00011c08, FUN_00011c28: walk a chain of variable-length records at DAT_00055760.
-   TODO types: the (int) cast in FUN_00011c08 only lifts its node count from 20 to 21 (tools/nodecount.py), so -oe
-   does not expand it into its callers in the module (the original calls it from FUN_00011ce4, FUN_000121d8,
-   FUN_00012ae8 and level_save_work); the original spelling with more than 20 nodes is not known. */
+/* automap_notes_tail, automap_notes_size: walk a chain of variable-length records at DAT_00055760.
+   TODO types: the (int) cast in automap_notes_tail only lifts its node count from 20 to 21 (tools/nodecount.py), so -oe
+   does not expand it into its callers in the module (the original calls it from automap_edit_note, automap_delete_note_mode,
+   automap_load_level and level_save_work); the original spelling with more than 20 nodes is not known. */
 extern char DAT_00055760[];
-char *FUN_00011c08(void)
+char *automap_notes_tail(void)
 {
     char *p = DAT_00055760;
     if (*(short *)(p + 4) != 0)
@@ -602,7 +602,7 @@ extern unsigned char DAT_00051760[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
-int FUN_00011c28(void)
+int automap_notes_size(void)
 {
     char *p = DAT_00055760;
     if (*(short *)(p + 4) != 0)
@@ -657,10 +657,10 @@ int gfx_string_width(unsigned char *s, int font)
 }
 
 /* ---- from build/var/mod/parts/p11ce4.c */
-extern char *FUN_00011c08(void); /* module prototype */
+extern char *automap_notes_tail(void); /* module prototype */
 extern void gfx_print_counted(char *s, int c, int n); /* module prototype */
 extern int gfx_string_width(unsigned char *s, int font); /* module prototype */
-/* FUN_00011ce4 (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH (round 66 lane BC). The frame slots needed a size-2 register temp created between the 0xd branch's call result and its subtraction: the call is a statement of its own, the test and body sit in an inner block whose short local s holds the old e->len; block-local order ht, ym, nm, wd. */
+/* automap_edit_note (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH (round 66 lane BC). The frame slots needed a size-2 register temp created between the 0xd branch's call result and its subtraction: the call is a statement of its own, the test and body sit in an inner block whose short local s holds the old e->len; block-local order ht, ym, nm, wd. */
 #include <ctype.h>
 #include "world.h"
 struct NOTE { short x, y, len; char p[1]; };
@@ -670,7 +670,7 @@ extern int DAT_0005c050;
 extern int pf_key_get(void);
 extern void pf_video_blit(int, int, int, void *), text_set_pos(int, int), text_draw_char(int, int);
 extern void gfx_page_copy_region(int, int, int, int, int);
-void FUN_00011ce4(int x, int y, int n, void *save)
+void automap_edit_note(int x, int y, int n, void *save)
 {
     struct NOTE *e;
     char *p;
@@ -681,7 +681,7 @@ void FUN_00011ce4(int x, int y, int n, void *save)
     lines = 0;
     if (*(short *)(p + 4) != 0)
         do { p = p + 6 + *(short *)(p + 4); } while (*(short *)(p + 4) != 0);
-    if (FUN_00011c08() - DAT_00055760 < 0x7ee) {
+    if (automap_notes_tail() - DAT_00055760 < 0x7ee) {
         e = (struct NOTE *)p;
         e->x = x + B00062744_fp * 8;
         e->y = y + B00062740_gK * 5;
@@ -712,7 +712,7 @@ void FUN_00011ce4(int x, int y, int n, void *save)
                     }
                 } else if (key == 0xd) {
                     char *c; /* STANDIN: call result named so the call temp is made before the inner block */
-                    c = FUN_00011c08(); /* STANDIN: call split from the test (same code) */
+                    c = automap_notes_tail(); /* STANDIN: call split from the test (same code) */
                     { /* STANDIN: inner block so s takes its id after the call temp */
                         short s; /* STANDIN: size-2 register temp between call and subtraction (frame slot order) */
                         if (c - DAT_00055760 < 0x7ee) {
@@ -726,7 +726,7 @@ void FUN_00011ce4(int x, int y, int n, void *save)
                         }
                     }
                 } else if ((isalnum(key) || ispunct(key) || key == ' ')
-                           && FUN_00011c08() - DAT_00055760 < 0x7ee && gfx_string_width(p, 1) + y < 0xe3) {
+                           && automap_notes_tail() - DAT_00055760 < 0x7ee && gfx_string_width(p, 1) + y < 0xe3) {
                     p[e->len++] = key;
                     p[e->len] = 0;
                     redraw = 1;
@@ -746,13 +746,13 @@ void FUN_00011ce4(int x, int y, int n, void *save)
 }
 
 /* ---- from build/var/mod/parts/p11f6c.c */
-extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototype */
-/* FUN_00011f6c @ 00011f6c: draw the random stone border of the automap window */
+extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
+/* automap_redraw_page @ 00011f6c: draw the random stone border of the automap window */
 #include "world.h"
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int DAT_0005c050, B000758dc_cl;
-void FUN_00011f6c(int a)
+void automap_redraw_page(int a)
 {
     int x, y;
     gfx_set_draw_page(DAT_0005c050);
@@ -765,14 +765,14 @@ void FUN_00011f6c(int a)
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 12, x, 0, B000758dc_cl + 0x35, 0);
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, B000758dc_cl + 0x35, 0);
     }
-    FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, a);
+    automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, a);
     gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
 }
 
 /* ---- from build/var/mod/parts/p1207c.c */
-extern void FUN_00011ce4(int x, int y, int n, void *save); /* module prototype */
-extern void FUN_00011f6c(int a); /* module prototype */
+extern void automap_edit_note(int x, int y, int n, void *save); /* module prototype */
+extern void automap_redraw_page(int a); /* module prototype */
 extern int mouse_poll_buttons(void);
 extern void gfx_set_draw_page(unsigned char), ui_click_flush(void), cursor_hide(void);
 extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char), pagestack_pop(void), cursor_show(void);
@@ -783,12 +783,12 @@ extern short DAT_00059e31, DAT_00059e33;
 extern short DAT_00055f82, DAT_00055f84, DAT_00055f86, DAT_00055f88;
 extern int DAT_0005c050;
 extern unsigned char DAT_0005ef4e;
-void FUN_0001207c(void)
+void automap_note_mode(void)
 {
     int n, y;
     void *p;
     while (mouse_poll_buttons()) ;
-    FUN_00011f6c(0);
+    automap_redraw_page(0);
     gfx_set_draw_page(DAT_0005c050);
     for (;;) {
         while (!mouse_poll_buttons()) ;
@@ -809,19 +809,19 @@ void FUN_0001207c(void)
                 y = DAT_00059e33 & ~7;
                 p = gfx_grab_sprite(DAT_00059e31, y, n * 12, 0x140 - y, 0xff);
                 pagestack_pop();
-                FUN_00011ce4(DAT_00059e31, DAT_00059e33, n, p);
+                automap_edit_note(DAT_00059e31, DAT_00059e33, n, p);
                 res_sprite_free(p);
                 cursor_show();
             }
         }
     }
-    FUN_00011f6c(1);
+    automap_redraw_page(1);
     ui_click_flush();
 }
 
 /* ---- from build/var/mod/parts/p121d8.c */
-extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototype */
-extern char *FUN_00011c08(void); /* module prototype */
+extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
+extern char *automap_notes_tail(void); /* module prototype */
 #include "world.h"
 #define text_width_n ((int (*)(short *, int, int))text_width_n)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
@@ -832,7 +832,7 @@ extern int DAT_0005c050;
 extern int mouse_poll_buttons(void);
 
 extern void ui_click_flush(void), gfx_page_show(int);
-void FUN_000121d8(void)
+void automap_delete_note_mode(void)
 {
     short *p, *q, *found;
     int used, off, mx, my, x, y, px, py, h, size, n;
@@ -860,12 +860,12 @@ void FUN_000121d8(void)
             }
             if (found) {
                 size = found[2] + 6;
-                used = FUN_00011c08() - DAT_00055760;
+                used = automap_notes_tail() - DAT_00055760;
                 off = (char *)found + size - DAT_00055760;
                 n = used - off;
                 memmove(found, (char *)found + size, n);
                 memset((char *)found + n, 0, size);
-                FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
+                automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
                 gfx_page_show(DAT_0005c050);
                 DAT_0005c050 ^= 1;
             }
@@ -889,9 +889,9 @@ int pf_printer_ready(void)
 }
 
 /* ---- from build/var/mod/parts/p123b8.c */
-/* FUN_000123b8 @ 000123b8: find the automap note at (x, y) and produce its two-letter label */
+/* automap_note_label_at @ 000123b8: find the automap note at (x, y) and produce its two-letter label */
 
-int FUN_000123b8(int x, int y, char *out)
+int automap_note_label_at(int x, int y, char *out)
 {
     short *p, *q = (short *)DAT_00055760;
     int found = 0, q1, q2; unsigned char c1 = 'A', c2 = ' ';
@@ -922,7 +922,7 @@ extern char *mem_alloc(int);
 extern void mem_free(void *), pf_file_write(void *, int, FILE *);
 extern unsigned char DAT_00055f60[];
 extern char DAT_00055760[];
-void FUN_00012474(FILE *fp, FILE *out, int tofile)
+void automap_print_note_list(FILE *fp, FILE *out, int tofile)
 {
     unsigned char *line, *s;
     char *p, *q;
@@ -995,12 +995,12 @@ void FUN_00012474(FILE *fp, FILE *out, int tofile)
 }
 
 /* ---- from build/var/mod/parts/p126e8.c */
-extern int FUN_00010700(int x, int y, int i); /* module prototype */
-extern unsigned FUN_000109b0(int p, int x, int y); /* module prototype */
+extern int automap_find_fixture_at(int x, int y, int i); /* module prototype */
+extern unsigned automap_pick_wall_tile(int p, int x, int y); /* module prototype */
 extern int pf_printer_ready(void); /* module prototype */
-extern int FUN_000123b8(int x, int y, char *out); /* module prototype */
-extern void FUN_00012474(FILE *fp, FILE *out, int tofile); /* module prototype */
-/* FUN_000126e8 @ 000126e8: print the automap to the printer (fp) or write it to a file (out); under the module's -oa the merge loop walks ln[2] with p and ln[0] with a; with the shared declarations (world.h) b declared before a gives the original registers of the merge loop (round 21; the old fit copied fp into a local) */
+extern int automap_note_label_at(int x, int y, char *out); /* module prototype */
+extern void automap_print_note_list(FILE *fp, FILE *out, int tofile); /* module prototype */
+/* automap_print @ 000126e8: print the automap to the printer (fp) or write it to a file (out); under the module's -oa the merge loop walks ln[2] with p and ln[0] with a; with the shared declarations (world.h) b declared before a gives the original registers of the merge loop (round 21; the old fit copied fp into a local) */
 #include <stdio.h>
 #include "world.h"
 #define M00072246_dJ ((unsigned short *)&B00072246_dJ)
@@ -1013,7 +1013,7 @@ extern unsigned char DAT_00051760[], DAT_00056011[], DAT_00056030, DAT_00055f60[
 
 #define W B00062756_ff
 #define H B00062754_gp
-void FUN_000126e8(FILE *fp, FILE *out, int tofile)
+void automap_print(FILE *fp, FILE *out, int tofile)
 {
     unsigned char *ln[3]; char ch[2];
     unsigned char *b, *a, *p, *q;
@@ -1039,7 +1039,7 @@ void FUN_000126e8(FILE *fp, FILE *out, int tofile)
             v = DAT_00051760[i];
             if (v != 0xff) {
                 if (v < 0x20) {
-                    v = FUN_000109b0(i, x, y);
+                    v = automap_pick_wall_tile(i, x, y);
                     if (v >= 0x20 && v <= 0x33) *p = DAT_00056011[v];
                     else *p = DAT_00056030;
                     continue;
@@ -1053,11 +1053,11 @@ void FUN_000126e8(FILE *fp, FILE *out, int tofile)
         }
         for (y = 0, p = ln[2]; y < H; p++, y++)
             if (DAT_00051760[x + W * y] != 0xff)
-                for (k = FUN_00010700(x, y, 0); k != -1; k = FUN_00010700(x, y, k + 1))
+                for (k = automap_find_fixture_at(x, y, 0); k != -1; k = automap_find_fixture_at(x, y, k + 1))
                     if (*(unsigned short *)((char *)M00072246_dJ + k * 0x16) >= 0x3c && *(unsigned short *)((char *)M00072246_dJ + k * 0x16) <= 0x41) *p = '*';
                     else *p = 0xfe;
         for (y = 0, q = ln[0]; y < H; q++, y++)
-            if (FUN_000123b8(x, y, ch)) {
+            if (automap_note_label_at(x, y, ch)) {
                 q[0] = ch[0];
                 q[1] = ch[1];
                 q += 2;
@@ -1079,7 +1079,7 @@ void FUN_000126e8(FILE *fp, FILE *out, int tofile)
             pf_file_write(DAT_00055f60, 2, out);
         }
     }
-    FUN_00012474(fp, out, tofile);
+    automap_print_note_list(fp, out, tofile);
     if (!tofile) {
         fputc(0xc, fp);
         fflush(fp);
@@ -1093,12 +1093,12 @@ void FUN_000126e8(FILE *fp, FILE *out, int tofile)
 #undef W
 #undef H
 /* ---- from build/var/mod/parts/p12a34.c */
-extern void FUN_000126e8(FILE *fp, FILE *out, int tofile); /* module prototype */
-#define FUN_000126e8 ((void (*)(int, int, int))FUN_000126e8)
-/* FUN_00012a34 @ 00012a34: save automap n to AUTOMAPS\AUTOnnn.MAP */
+extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype */
+#define automap_print ((void (*)(int, int, int))automap_print)
+/* automap_save_file @ 00012a34: save automap n to AUTOMAPS\AUTOnnn.MAP */
 extern void pf_file_delete(char *), pf_file_close(int), sys_beep(void); extern int pf_file_create(char *), pf_file_open_rw(char *);
 extern char s_AUTOMAPS_AUTO_MAP_00055fda[];
-void FUN_00012a34(int n)
+void automap_save_file(int n)
 {
     int h;
     s_AUTOMAPS_AUTO_MAP_00055fda[0xd] = n / 100 + '0';
@@ -1108,16 +1108,16 @@ void FUN_00012a34(int n)
     pf_file_close(pf_file_create(s_AUTOMAPS_AUTO_MAP_00055fda));
     h = pf_file_open_rw(s_AUTOMAPS_AUTO_MAP_00055fda);
     if (h == -1) { sys_beep(); return; }
-    FUN_000126e8(0, h, 1);
+    automap_print(0, h, 1);
     pf_file_close(h);
 }
 
-#undef FUN_000126e8
+#undef automap_print
 /* ---- from build/var/mod/parts/p12ae8.c */
-extern void FUN_00011558(void); /* module prototype */
-extern char *FUN_00011c08(void); /* module prototype */
-/* FUN_00012ae8 @ 00012ae8: load the automap of level lev from WORK\LEVnnn.DAT (or restore the current level's live map); 0 when the file is missing */
-/* In module 0x106c0 (-ox -oe -oa -ot, 2026-11-10): the module defines FUN_00011c08 (20 nodes) and -oe expanded it
+extern void automap_build_cells(void); /* module prototype */
+extern char *automap_notes_tail(void); /* module prototype */
+/* automap_load_level @ 00012ae8: load the automap of level lev from WORK\LEVnnn.DAT (or restore the current level's live map); 0 when the file is missing */
+/* In module 0x106c0 (-ox -oe -oa -ot, 2026-11-10): the module defines automap_notes_tail (20 nodes) and -oe expanded it
    here; the original calls it (f11558.c now spells it with 21 nodes, TODO there). Left under -oa: in the level size
    B00062756_ff * B00062754_gp the original loads w into edx and h into eax (result in h's register); ours puts the
    result in w's register, and with the operands swapped the loads come in the other order. Q1 no; Q2 no; Q3 the
@@ -1129,11 +1129,11 @@ extern char *FUN_00011c08(void); /* module prototype */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
  extern void *mem_alloc(int); extern void res_string_get(unsigned char *, int), mem_free(void *), pf_file_read(void *, unsigned, int), pf_file_seek(int, int, int), pf_file_close(int); extern int pf_file_open_read(char *);
 extern int DAT_0005c6c8; extern char DAT_00055760[], DAT_0005819c[]; extern unsigned char DAT_00056058[]; extern short DAT_0005604c;
-int FUN_00012ae8(int lev)
+int automap_load_level(int lev)
 {
     int fd, n, q, c;
     if (DAT_00056050.p == 0) {
-        DAT_00056050.n = FUN_00011c08() - DAT_00055760;
+        DAT_00056050.n = automap_notes_tail() - DAT_00055760;
         DAT_00056050.p = mem_alloc(DAT_00056050.n);
         memmove(DAT_00056050.p, DAT_00055760, DAT_00056050.n);
     }
@@ -1141,7 +1141,7 @@ int FUN_00012ae8(int lev)
     memset(DAT_00055760, 0, 0x800);
     res_string_get(DAT_00056058, lev + 0x26d);
     if (lev == DAT_0005c6c8) {
-        FUN_00011558();
+        automap_build_cells();
         memset(DAT_00055760, 0, 0x800);
         memmove(DAT_00055760, DAT_00056050.p, DAT_00056050.n);
         DAT_00056050.n = 0;
@@ -1182,13 +1182,13 @@ int FUN_00012ae8(int lev)
 
 #undef DAT_00051760
 /* ---- from build/var/mod/parts/p12db0.c */
-extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototype */
-extern void FUN_0001207c(void); /* module prototype */
-extern void FUN_000121d8(void); /* module prototype */
-extern void FUN_000126e8(FILE *fp, FILE *out, int tofile); /* module prototype */
-extern void FUN_00012a34(int n); /* module prototype */
-extern int FUN_00012ae8(int lev); /* module prototype */
-/* FUN_00012db0 @ 00012db0: automap screen: button under (x, y) with mouse buttons m: zoom level, notes, previous/next level, marks, exit */
+extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
+extern void automap_note_mode(void); /* module prototype */
+extern void automap_delete_note_mode(void); /* module prototype */
+extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype */
+extern void automap_save_file(int n); /* module prototype */
+extern int automap_load_level(int lev); /* module prototype */
+/* automap_click @ 00012db0: automap screen: button under (x, y) with mouse buttons m: zoom level, notes, previous/next level, marks, exit */
 #include "world.h"
 struct B { short x0, y0, x1, y1; };
 extern struct B DAT_00055f62[];
@@ -1197,7 +1197,7 @@ extern int B0006274c_dc, DAT_0005c6c8, DAT_0005c050, B000758dc_cl;
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern void gfx_page_show(int), view_redraw_screen(void), mouse_poll_move_input(void);
 
-void FUN_00012db0(int x, int y, int m)
+void automap_click(int x, int y, int m)
 {
     int k;
     { extern int B000755e0_bo, B000755e4_bk; int d; d = B000755e0_bo; d = B000755e4_bk; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
@@ -1219,7 +1219,7 @@ void FUN_00012db0(int x, int y, int m)
             gfx_set_draw_page(DAT_0005c050);
             gfx_draw_res_remap(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0, DAT_0005d370);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
-            FUN_0001207c();
+            automap_note_mode();
             gfx_set_draw_page(DAT_0005c050);
             gfx_draw_res(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
@@ -1230,7 +1230,7 @@ void FUN_00012db0(int x, int y, int m)
             gfx_set_draw_page(DAT_0005c050);
             gfx_draw_res_remap(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0, DAT_0005d370);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
-            FUN_000121d8();
+            automap_delete_note_mode();
             gfx_set_draw_page(DAT_0005c050);
             gfx_draw_res(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
@@ -1249,9 +1249,9 @@ void FUN_00012db0(int x, int y, int m)
                 B00062740_gK = -4;
                 B00062744_fp = -4;
             }
-        } while (!FUN_00012ae8(B0006274c_dc));
+        } while (!automap_load_level(B0006274c_dc));
         gfx_set_draw_page(DAT_0005c050);
-        FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
+        automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
         gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         break;
@@ -1268,9 +1268,9 @@ void FUN_00012db0(int x, int y, int m)
                 B00062740_gK = -4;
                 B00062744_fp = -4;
             }
-        } while (!FUN_00012ae8(B0006274c_dc));
+        } while (!automap_load_level(B0006274c_dc));
         gfx_set_draw_page(DAT_0005c050);
-        FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
+        automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
         gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         break;
@@ -1279,7 +1279,7 @@ void FUN_00012db0(int x, int y, int m)
         gfx_set_draw_page(DAT_0005c050);
         gfx_draw_res(DAT_00055fd9, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
         gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
-        FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
+        automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
         gfx_page_show(DAT_0005c050);
         DAT_0005c050 ^= 1;
         break;
@@ -1288,7 +1288,7 @@ void FUN_00012db0(int x, int y, int m)
             gfx_set_draw_page(DAT_0005c050);
             gfx_draw_res(3, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
-            FUN_000126e8(stdprn, 0, 0);
+            automap_print(stdprn, 0, 0);
             gfx_draw_res(2, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
         }
@@ -1298,7 +1298,7 @@ void FUN_00012db0(int x, int y, int m)
             gfx_set_draw_page(DAT_0005c050);
             gfx_draw_res(5, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
-            FUN_00012a34(DAT_0005c6c8);
+            automap_save_file(DAT_0005c6c8);
             gfx_draw_res(4, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
             gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
         }
@@ -1315,21 +1315,21 @@ void FUN_00012db0(int x, int y, int m)
 }
 
 /* ---- from build/var/mod/parts/p134b0.c */
-extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototype */
+extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
 /* MATCH (round 60, module 0x106c0 -3s -ox -oe -oa -ot): the row B00062740_gK a plain scalar as the original's store-back / dead reload
    show (world.h, every file of the module), and the two clamps written without the `lim` local (its cross-block node, savings 6, put
    the column ahead of the row in the savings-8 tie: tietrace class A, row first needed). */
 /* Round 57 (real gap +29, 6 compiles + trace): with the row a scalar in the whole module (world.h `int B00062740_gK`) this function is
-   385/385 (61 lines: row / column EBX / ESI swapped, extern order no help) and only FUN_000106c0 is lost: its row and column tie at
+   385/385 (61 lines: row / column EBX / ESI swapped, extern order no help) and only automap_centre_on_party is lost: its row and column tie at
    savings 4 and the row wins; tw.py: removing the B000755d2_ai memory node fixes it, and with the party position 0x755d0..0x755d7 as one
-   record (unsigned short fx; short x; unsigned short fy; short y) FUN_000106c0 matches, but FUN_0001083c and FUN_00012db0 then flip
+   record (unsigned short fx; short x; unsigned short fy; short y) automap_centre_on_party matches, but automap_find_monster_at and automap_click then flip
    their ties (contradiction 1). Not changed. */
-/* NEAR MISS (round 23, module 0x106c0 -oa, 68 worklist lines: a. first difference: the original caches the automap row B00062740_gK in ebx (load at entry, store back) where world.h's element form keeps it in memory; decision: contradiction 2 of "Shared declarations" (FUN_000106c0 needs the element form); no compile spent) 385/385 with -oa (-3s -ox -oe -oa -ot): the two cached globals swap registers (orig B00062740_gK in ebx, B00062744_fp in esi); automap module is -oa; 2026-11-08: extern order, symbol names and the module context (after FUN_00012db0, which matches with the same caching) do not change the cache registers; explicit locals y = B00062740_gK, x = B00062744_fp get ebx/esi right but lose the reloads at the FUN_0001139c call (29 lines) */
-/* FUN_000134b0 @ 000134b0: scroll the automap by the arrow/page keys and redraw it */
+/* NEAR MISS (round 23, module 0x106c0 -oa, 68 worklist lines: a. first difference: the original caches the automap row B00062740_gK in ebx (load at entry, store back) where world.h's element form keeps it in memory; decision: contradiction 2 of "Shared declarations" (automap_centre_on_party needs the element form); no compile spent) 385/385 with -oa (-3s -ox -oe -oa -ot): the two cached globals swap registers (orig B00062740_gK in ebx, B00062744_fp in esi); automap module is -oa; 2026-11-08: extern order, symbol names and the module context (after automap_click, which matches with the same caching) do not change the cache registers; explicit locals y = B00062740_gK, x = B00062744_fp get ebx/esi right but lose the reloads at the automap_redraw_window call (29 lines) */
+/* automap_scroll @ 000134b0: scroll the automap by the arrow/page keys and redraw it */
 #include "world.h"
 extern void gfx_set_draw_page(unsigned char), gfx_page_show(int);
 extern unsigned char DAT_00055fca; extern int DAT_0005c050; 
-void FUN_000134b0(void)
+void automap_scroll(void)
 {
     if (DAT_00055fca & 1) {
         if (B00062740_gK > -0x28) B00062740_gK -= 4;
@@ -1353,22 +1353,22 @@ void FUN_000134b0(void)
         if (B00062744_fp > B00062756_ff - 0x30) B00062744_fp = B00062756_ff - 0x30;
     }
     gfx_set_draw_page(DAT_0005c050);
-    FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
+    automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
     gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
 }
 
 /* ---- from build/var/mod/parts/p13634.c */
-extern void FUN_0001139c(int x0, int y0, int w, int h, int t); /* module prototype */
-extern void FUN_00011558(void); /* module prototype */
-extern void FUN_00011834(void); /* module prototype */
-extern void FUN_000134b0(void); /* module prototype */
-/* FUN_00013634 @ 00013634: the automap screen: build the map, run the scroll/click loop, then free the note buffers */
+extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
+extern void automap_build_cells(void); /* module prototype */
+extern void automap_draw_screen_frame(void); /* module prototype */
+extern void automap_scroll(void); /* module prototype */
+/* automap_screen @ 00013634: the automap screen: build the map, run the scroll/click loop, then free the note buffers */
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern void clock_state_push(int), gfx_page_show_back(void), gfx_set_draw_page(unsigned char), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), ui_click_dispatch(void), mem_free(void *), clock_state_pop(void);
 extern unsigned char DAT_0005759c[], DAT_0005d680; extern volatile unsigned char DAT_00055fcb; extern unsigned char DAT_00058602, DAT_00051760[]; extern int B0006274c_dc, DAT_0005c6c8, DAT_0005c050; extern short DAT_00058600, DAT_00059e35, DAT_0005604c; extern char DAT_00055760[];
-void FUN_00013634(int unused)
+void automap_screen(int unused)
 {
     int k;
     clock_state_push(0);
@@ -1385,16 +1385,16 @@ void FUN_00013634(int unused)
     B0006274c_dc = DAT_0005c6c8;
     DAT_00055fcb = 1;
     memset(DAT_00051760, 0xff, B00062756_ff * B00062754_gp);
-    FUN_00011558();
-    FUN_00011834();
-    FUN_0001139c(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
+    automap_build_cells();
+    automap_draw_screen_frame();
+    automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
     gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
     ui_click_flush();
     DAT_0005d680 = 4;
     while (1) {
         if (DAT_0005d680 != 4) break;
-        if ((*(volatile unsigned char *)&DAT_00055fca)) FUN_000134b0();
+        if ((*(volatile unsigned char *)&DAT_00055fca)) automap_scroll();
         if (DAT_00059e35 == 0) DAT_00055fca = 0;
         ui_click_dispatch();
     }

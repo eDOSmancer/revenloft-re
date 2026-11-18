@@ -767,7 +767,7 @@ extern void item_read_document(int p, int s, int dx, int dy, int m); /* module p
 /* story_use_tome_of_evil @ 00035798: the hidden-switch puzzle: when all switches are set, open the 0x39 doors and lock the others */
  
 #include "world.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int), FUN_00026524(int);
+extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
 #define B00064d8c_bX (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
  extern unsigned short B000698e0_b7; extern int DAT_0005bf44;
 #define ENT_ID(o) (*(unsigned short *)((char *)&B00064d8e_a6 + (o)))
@@ -781,7 +781,7 @@ void story_use_tome_of_evil(void)
         for (k = 0, off = 0; k < B00075618_b1.nent; off += 0x16, k++) {
             if (ENT_ID(off) == 0x39 && (CELLF(ENT_CELL(off)) & 0x40)) {
                 quest_flag_set(0x2c);
-                FUN_00026524(0x17);
+                dialogue_start_encounter(0x17);
                 for (j = 0, o2 = 0; j < B00075618_b1.nent; o2 += 0x16, j++) {
                     if (ENT_ID(o2) == 0x29) ENT_FL(o2) |= 2;
                     if (ENT_ID(o2) == 0x2a) ENT_FL(o2) &= ~2;
@@ -809,7 +809,7 @@ extern void hud_clear_hand(int who, int s); /* module prototype */
    (under -oa the memory node DAT_0005bf44 flipped the sort); one copy out and back on the parameter c lowers its pass-1
    savings to 236, so b sorts first and keeps EBP as in the original. */
 #include "world.h"
-extern int quest_flag_test(int); extern void quest_flag_set(int), FUN_00026524(int);
+extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
  extern unsigned short B000698e0_b7; extern int DAT_0005bf44;
 #define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
 #define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
@@ -828,7 +828,7 @@ void story_use_special_scroll(int a, int b, int c)
             found = 1;
             if (quest_flag_test(0x32) == 1 && quest_flag_test(0x33) == 1 && quest_flag_test(0x34) == 1) {
                 quest_flag_set(0x27);
-                FUN_00026524(0x15);
+                dialogue_start_encounter(0x15);
                 for (j = 0; j < B00075618_b1.nent; j++) {
                     if (ENT_ID(j) == 0x37) ENT_FL(j) |= 2;
                 }
@@ -848,7 +848,7 @@ extern void hud_clear_hand(int who, int s); /* module prototype */
 /* story_use_golden_dust @ 00035a10: open the two secret doors of the map when their switches are set */
  
 #include "world.h"
-extern int quest_flag_test(int); extern void FUN_00026524(int), quest_flag_set(int);
+extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int);
  extern unsigned short B000698e0_b7;
 #define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
 #define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
@@ -859,13 +859,13 @@ void story_use_golden_dust(int a, int b)
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (ENT_ID(k) == 0x3b && quest_flag_test(0x35) == 0) {
             if (CELLF(ENT_CELL(k)) & 0x40) {
-                FUN_00026524(0x19);
+                dialogue_start_encounter(0x19);
                 quest_flag_set(0x35);
                 hud_clear_hand(a, b);
             }
         } else if (ENT_ID(k) == 0x3c && quest_flag_test(0x36) == 0) {
             if (CELLF(ENT_CELL(k)) & 0x40) {
-                FUN_00026524(0x1a);
+                dialogue_start_encounter(0x1a);
                 quest_flag_set(0x36);
                 hud_clear_hand(a, b);
             }
@@ -1035,7 +1035,7 @@ extern void party_attack(int, int, int, int);
 
 
 extern void quest_flag_set(int), ui_show_picture(int), view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
-extern void missile_launch(int, int, int, int, int), FUN_00013634(int), party_break_invisibility(int), hud_msg_post(char *), hud_party_say(int, int);
+extern void missile_launch(int, int, int, int, int), automap_screen(int), party_break_invisibility(int), hud_msg_post(char *), hud_party_say(int, int);
 extern void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py);
 extern int party_has_item(int), spell_pick_direction(int), spell_pick_monster(void), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
 extern unsigned char party_slot_identified(int, int);
@@ -1239,7 +1239,7 @@ void item_use_hand(int i, int j, int tgt)
                 o4 = id << 6; o4 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                 { int s = ((struct ITEM *)((char *)ITEMS + o4))->sub; DAT_0005f03e++; /* STANDIN: the charge index is read before the counter is bumped */
                 if (!--DAT_000567ec[s]) hud_clear_hand(i, j); }
-                FUN_00013634(0);
+                automap_screen(0);
             }
             hud_set_hand_cooldown(i, j, 0, 0x12);
             break;

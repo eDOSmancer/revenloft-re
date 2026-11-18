@@ -3,7 +3,7 @@
 unsigned char B00075921_aX[6095];
 char B00075900_a9[33];
 /* BSS end */
-/* Module: party_class_level, missile_step, hud_draw_caster_icon, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
+/* Module: party_class_level, missile_step, hud_draw_caster_icon, spellpanel_draw, spellpanel_build_list, spellpanel_toggle, spellpanel_click,
    member_give_item, thrown_item_step, thrown_item_launch, thrown_item_throw */
 /* ---- from build/var/mod/parts/p32e40.c */
 /* party_class_level @ 00032e40: level of a character in a given class (three class slots) */
@@ -64,14 +64,14 @@ void hud_draw_caster_icon(int i, int c)
 #undef CB
 /* ---- from build/var/mod/parts/p33024.c */
 extern void hud_draw_caster_icon(int i, int c); /* module prototype */
-/* FUN_00033024 @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
+/* spellpanel_draw @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_set_colour(unsigned char *), text_draw_at(int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
 extern int party_status_icon(int);
 extern int DAT_0005d8a8[], DAT_0005d8b0[], DAT_0005d8b8[], B000758dc_cl, DAT_0005c034, DAT_0005c050;
 #define B00071a0f_bd ((unsigned char *)((char *)&B000718e0_iO + 303)) /* STANDIN: view, B000718e0_iO + 0x12f */
 #define B00071a10_dz ((unsigned char *)((char *)&B000718e0_iO + 304)) /* STANDIN: view, B000718e0_iO + 0x130 */
 extern unsigned char DAT_0005cf70[], DAT_0005d270[], B00075921_aX[6095], DAT_0005d681[]; extern char B00075900_a9[33];
-void FUN_00033024(int s, int flip)
+void spellpanel_draw(int s, int flip)
 {
     int a, b, who, c, top, k;
     if (!s) {
@@ -104,7 +104,7 @@ void FUN_00033024(int s, int flip)
 
 /* ---- from build/var/mod/parts/p331c0.c */
 #define B00075900_a9 ((struct SP (*)[90])B00075900_a9)
-/* FUN_000331c0: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
+/* spellpanel_build_list: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
 extern int party_wears_body_armour(int), item_is_elven_chain(int);
 extern void res_string_get(char *, int);
 extern int DAT_0005d8b0[];
@@ -118,7 +118,7 @@ struct MEM { unsigned char lo : 4, hi : 4; };
 
 struct SP { char name[0x1e]; unsigned char lvl, k, who, prs; };
 
-void FUN_000331c0(int m, int lvl)
+void spellpanel_build_list(int m, int lvl)
 {
     int k, tt, n, sh, ok, s; /* STANDIN: declaration order (k, n first; tt / sh placed): RoughSortTemps chain and frame-slot order */
     s = m / 2;
@@ -154,12 +154,12 @@ void FUN_000331c0(int m, int lvl)
 
 #undef B00075900_a9
 /* ---- from build/var/mod/parts/p333a8.c */
-extern void FUN_000331c0(int m, int lvl); /* module prototype */
-/* FUN_000333a8 @ 000333a8 */
+extern void spellpanel_build_list(int m, int lvl); /* module prototype */
+/* spellpanel_toggle @ 000333a8 */
 #include "chars.h"
 
 extern unsigned char DAT_0005d681[], DAT_0005cf5a[], DAT_0005cf5b[]; extern int DAT_0005d8a8[], DAT_0005d8b8[];
-void FUN_000333a8(int i)
+void spellpanel_toggle(int i)
 {
     int h = i / 2;
     if (*(unsigned short *)(CHAR_REC(i) + 0x10) < 0x4000 && *(unsigned char *)(CHAR_REC(i) + 0x131)) {
@@ -171,13 +171,13 @@ void FUN_000333a8(int i)
         }
         DAT_0005d8a8[h] = i;
         DAT_0005d8b8[h] = 0;
-        FUN_000331c0(i, *(unsigned char *)(CHAR_REC(i) + 0x12f));
+        spellpanel_build_list(i, *(unsigned char *)(CHAR_REC(i) + 0x12f));
         DAT_0005d681[h] = 2;
     }
 }
 
 /* ---- from build/var/mod/parts/p33438.c */
-extern void FUN_000331c0(int m, int lvl); /* module prototype */
+extern void spellpanel_build_list(int m, int lvl); /* module prototype */
 /* MATCH round 65 lane AV (-3s -ox -oe -oa -ot -w0, real 10.0a): 939/939. All remaining differences were pass-1 sort ties, moved with
    the copy-out-and-back lever (`c = v; v = c;` adds one use + one def = savings +4, the moves vanish after allocation) on named
    values: b (x2), the index sums / idx of the four spell arms, the new y value in the x arm. Note: y must stay in memory - its
@@ -195,7 +195,7 @@ extern char DAT_0005759c[], *DAT_0005d89c, *DAT_0005d8a0, *DAT_0005d8a4;
 extern int spell_cast(int, int), clock_game_ticks(void);
 extern void res_string_get(char *, int), hud_msg_post(char *);
 
-void FUN_00033438(int s, int x, int y)
+void spellpanel_click(int s, int x, int y)
 {
     int sp, top, b, n, r; /* STANDIN: declaration order (one of 5 of 120 that give the size: y stays in memory) */
     struct SPL *e;
@@ -221,7 +221,7 @@ void FUN_00033438(int s, int x, int y)
         { int c, t; t = (y - (b + 10)) / 16; c = t; t = c; y = t; } /* STANDIN: new y through t, copied out and back: the division result sorts ahead of the record offset (eax; push eax) and y stays in memory */
         M000718e0_iO[DAT_0005d8a8[s]].f130 = 0;
         M000718e0_iO[DAT_0005d8a8[s]].f12f = y;
-        FUN_000331c0(DAT_0005d8a8[s], y);
+        spellpanel_build_list(DAT_0005d8a8[s], y);
         DAT_0005d681[s] = 2;
         return;
     }
@@ -235,7 +235,7 @@ void FUN_00033438(int s, int x, int y)
     if (r == 1) {
         if (e->kind == 0) { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].mage[0][0])[o + i].hi--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
         else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->idx; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
-        FUN_000331c0(e->who, e->lvl);
+        spellpanel_build_list(e->who, e->lvl);
         sprintf(DAT_0005759c, DAT_0005d89c, M000718e0_iO[e->who].name);
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
         hud_msg_post(DAT_0005759c);
@@ -243,9 +243,9 @@ void FUN_00033438(int s, int x, int y)
         hud_msg_post(DAT_0005d8a0);
         if (e->kind == 0) { int o, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; (&M000718e0_iO[0].mage[0][0])[o + e->idx].hi--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
         else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
-        FUN_000331c0(e->who, e->lvl);
+        spellpanel_build_list(e->who, e->lvl);
     } else if (r == -2) {
-        FUN_000331c0(e->who, e->lvl);
+        spellpanel_build_list(e->who, e->lvl);
         sprintf(DAT_0005759c, DAT_0005d89c, M000718e0_iO[e->who].name);
         res_string_get(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
         hud_msg_post(DAT_0005759c);

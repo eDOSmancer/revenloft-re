@@ -7,20 +7,20 @@ int B00064020_bW;
 unsigned char B00063020_bP[4096];
 unsigned char B00062c20_jH[1024];
 /* BSS end */
-/* Module: FUN_00023f70, gfx_draw_text_wrapped, FUN_00024118, FUN_000241b8, FUN_00024218, FUN_0002430c, snd_play_voice,
-   FUN_000246dc, party_load_npc_template, party_find_npc, npc_leave_farewell, npc_store_template, party_drop_pack, FUN_00024ca4,
-   party_receive_handed_items, party_npc_join, party_give_item, item_drop_at_party, FUN_00025168, FUN_0002520c, FUN_00025280,
-   FUN_00025320, item_count_in_container, party_has_all_item_pieces, script_step, FUN_00025df8, FUN_00025e24, FUN_00025e38,
-   FUN_00026400, FUN_00026034, FUN_0002608c, story_dissolve_fixture_4e, FUN_0002635c, FUN_000263c4, FUN_00026524
+/* Module: dialogue_load_script, gfx_draw_text_wrapped, dialogue_expand_alternatives, dialogue_load_answers, dialogue_draw_answers, dialogue_select_variant, snd_play_voice,
+   dialogue_say_line, party_load_npc_template, party_find_npc, npc_leave_farewell, npc_store_template, party_drop_pack, dialogue_choose_member_to_drop,
+   party_receive_handed_items, party_npc_join, party_give_item, item_drop_at_party, dialogue_add_answer, dialogue_remove_answer, dialogue_hide_monsters,
+   dialogue_draw_frame_corners, item_count_in_container, party_has_all_item_pieces, script_step, dialogue_call_script, dialogue_goto_script, dialogue_speak_answer,
+   dialogue_draw_party_panel, dialogue_run_timers, dialogue_answer_menu, story_dissolve_fixture_4e, dialogue_play, dialogue_draw_screen_frame, dialogue_start_encounter
    Verified module (2026-11-17; was a module file from tools/modfile.py, round 61). */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
 extern unsigned char DAT_00057330;
 #define PTR_DAT_00057335 (*(short * *)((char *)&DAT_00057330 + 0x5))
 /* ---- from src/CODE2/f23f70.c */
-/* FUN_00023f70 @ 00023f70: load a script block */
+/* dialogue_load_script @ 00023f70: load a script block */
 extern int res_group_file(int); extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
 extern int B000758cc_fL, DAT_00057fcc, DAT_00057fec; extern unsigned char B00063020_bP[4096];
-void FUN_00023f70(int a)
+void dialogue_load_script(int a)
 {
     int n, h;
     h = res_group_file(9);
@@ -35,12 +35,12 @@ void FUN_00023f70(int a)
 /* Round 53 (module 0x23f70 -oa, 2 compiles + 1 scheduler trace with operands, wcctrace h_sched_pick now prints opcode/operands): the block 0x2405c.. is pre-scheduled as step-load(41) add x(42, height 4) brk=0(43, height 2) sp=0(44) e-load(45, height 6: eax anti-dependence on the add) ...; ScheduleIns (bottom-up) has add and brk ready after the e-load and takes the higher one (add), so brk fills the load slot. For the original order brk must not be ready before the add: brk's store must DEPEND on the add (height 6), and no tie-break (stall cost 0 both, stallable add 2 > brk 0) gives it otherwise. redefby.c: a store to v+4 (N_TEMP alias of v) and a store to the parameter x (N_TEMP) are dependent only if one is volatile, both DeAlias to one temp, or one is N_INDEXED with no base and the other USE_ADDRESS. So in the original either x had its address taken (and brk was stored through a free index) or x and brk were one aggregate - x is the parameter slot [esp+0x2c], so neither reading is a C form we know; volatile is a device. Most likely untested cause: brk (or the whole sp/brk/cnt record) accessed through a pointer the optimiser folded back to the frame (N_INDEXED kept), with x address-taken by the centring call's prototype. */
 /* (gfx_draw_text_wrapped is compiled for its neighbour: the next function's exit jumps into its epilogue) */
 /* Round 52 (6 compiles + scheduler trace): `v.brk = v.sp = 0` / `v.sp = v.brk = 0` / `x = step + x` / brk before the add / a comma expression: all unchanged (the store fills the load slot of `add [x],eax`). Reading of inssched.c: two stores to different temps are independent unless one result is N_INDEXED and the other operand has USE_ADDRESS (redefby.c ZapsTemp), so the original had a dependency here that ours lacks (x address-taken, or brk stored through an index form); no natural source for either found. */
-/* Round 51 (module 0x23f70 -oa, real 10.0a, ~30 compiles): SIZE EXACT (322), 2 lines left. Regions of the +18: (a) brk's dead reset and frame slot (+30 when split): sp, brk, cnt are one 12-byte local struct (frame [0]/[4]/[8] in member order; a struct temp has aliases, so SplitVars leaves it whole and InsDead keeps the reset; 8-byte structs and the 16-byte one with e are scalarised and fail); (b) the shared `brk = 1` block after the sp path (-2): the inner for(;;) exits are `e--; break;` / `e = p; break;` and `brk = 1;` follows the loop; CloneCode copies that 13-byte block into the near jump of the e = p exit, not into the short jump of the e-- exit; (c) the str copy (+2): the parameter str is the walking pointer itself (no local s); (d) `*e = c; str = e + 1;` (+2: e loaded once, lea). Left: the scheduler fills the load-use slot of `x += step` with `brk = 0` (original: no fill; every source order of the five statements tried: 2-7 lines). FUN_00024118 now matches (build). */
+/* Round 51 (module 0x23f70 -oa, real 10.0a, ~30 compiles): SIZE EXACT (322), 2 lines left. Regions of the +18: (a) brk's dead reset and frame slot (+30 when split): sp, brk, cnt are one 12-byte local struct (frame [0]/[4]/[8] in member order; a struct temp has aliases, so SplitVars leaves it whole and InsDead keeps the reset; 8-byte structs and the 16-byte one with e are scalarised and fail); (b) the shared `brk = 1` block after the sp path (-2): the inner for(;;) exits are `e--; break;` / `e = p; break;` and `brk = 1;` follows the loop; CloneCode copies that 13-byte block into the near jump of the e = p exit, not into the short jump of the e-- exit; (c) the str copy (+2): the parameter str is the walking pointer itself (no local s); (d) `*e = c; str = e + 1;` (+2: e loaded once, lea). Left: the scheduler fills the load-use slot of `x += step` with `brk = 0` (original: no fill; every source order of the five statements tried: 2-7 lines). dialogue_expand_alternatives now matches (build). */
 /* NEAR MISS Round 38 (module 0x23f70 -oa, real 10.0a, 3 compiles): the round-31 form (inner for(;;), exits `e--; brk = 1; break;` / `e = p; brk = 1; break;`, x += step before the brk reset) with `volatile int brk` gives 64 lines and 324/322 bytes (draft 66, 340/322; non-volatile 64, 292): what is left is the str copy (mov eax,[str]; mov ebp,eax instead of loading ebp) and the cnt/brk slots exchanged ([4]/[8]). So the original's brk is a memory variable whose dead reset is kept; volatile is a device and is not applied. Open: a natural reason for brk to stay in memory (address taken, aggregate member). */
-/* Round 50 (FUN_00024118, 1 module compile, compare report): FUN_00024118's own code equals the original; matchlib fails it on one byte, the je displacement into gfx_draw_text_wrapped's `pop esi; pop ebx; ret`. That displacement depends only on gfx_draw_text_wrapped's epilogue shape and its end alignment (size mod 4: the filler before 0x24118 is 2 bytes in the original, 322 = 2 mod 4; ours is 340 = 0 mod 4 with 3 filler bytes after the ret), not on its exact size: any gfx_draw_text_wrapped of the same epilogue with size = 2 mod 4 makes FUN_00024118 match in place. */
-/* Round 49 (read, OW1 cg insdead.c / splitvar.c, no compile): why brk stays in memory with its dead reset. InsDead keeps every store to a temp that has a useful read anywhere (it works per name, not per web), so the reset survives exactly when brk is NOT split into webs: SplitVars skips a name only when it has aliases (op->t.alias != op), and InitVisitedTemps keeps USE_ADDRESS / VAR_VOLATILE names. The non-volatile draft is split (the reset web has no read and is freed, the test web goes to EAX and the optimiser threads the brk = 1 / test pair: 292 bytes). So the original's brk had its address taken, was volatile, or was accessed through another type (an alias); the listing shows no &brk use, so the open lever is an alias view (a union / cast access of brk) or an address taken in code that generates nothing. FUN_00024118 still waits on this function's size (its je into the epilogue). */
+/* Round 50 (dialogue_expand_alternatives, 1 module compile, compare report): dialogue_expand_alternatives's own code equals the original; matchlib fails it on one byte, the je displacement into gfx_draw_text_wrapped's `pop esi; pop ebx; ret`. That displacement depends only on gfx_draw_text_wrapped's epilogue shape and its end alignment (size mod 4: the filler before 0x24118 is 2 bytes in the original, 322 = 2 mod 4; ours is 340 = 0 mod 4 with 3 filler bytes after the ret), not on its exact size: any gfx_draw_text_wrapped of the same epilogue with size = 2 mod 4 makes dialogue_expand_alternatives match in place. */
+/* Round 49 (read, OW1 cg insdead.c / splitvar.c, no compile): why brk stays in memory with its dead reset. InsDead keeps every store to a temp that has a useful read anywhere (it works per name, not per web), so the reset survives exactly when brk is NOT split into webs: SplitVars skips a name only when it has aliases (op->t.alias != op), and InitVisitedTemps keeps USE_ADDRESS / VAR_VOLATILE names. The non-volatile draft is split (the reset web has no read and is freed, the test web goes to EAX and the optimiser threads the brk = 1 / test pair: 292 bytes). So the original's brk had its address taken, was volatile, or was accessed through another type (an alias); the listing shows no &brk use, so the open lever is an alias view (a union / cast access of brk) or an address taken in code that generates nothing. dialogue_expand_alternatives still waits on this function's size (its je into the epilogue). */
 /* NEAR MISS (round 31, gfx_draw_text_wrapped in module 0x23f70 -oa, 9 real compiles): the original's control flow is an inner for(;;) whose two exits store brk = 1 and jump straight to the outer `if (brk)` (no inner brk test; the space path jumps to the body top). That form (exits `e--; brk = 1; break;` / `e = p; brk = 1; break;`) gives the original jumps and 64 lines but 292/322 bytes: our brk splits into a web without the reset `brk = 0` (dead) and lives in EAX, while the original keeps the dead reset and brk in a frame slot (5 slots: sp, brk, cnt, e, lw; s in EBP). Tested: do-while(!brk), else-if chain, continue form, goto into the body (304-348 bytes, 63-115 lines). Most likely untested cause: a read of brk on a path from the reset that leaves no code. Not applied (size further from the original). */
-/* Round 18: FUN_00024118 (6 lines): the `]` skip loop runs on a copy in eax in the original (split live range of s). `s++; while (*s++ != ']');` moves s and d to other registers (31 lines); p = s / p = s + 1 / `while (*s++ != '|') *d++ = s[-1]` forms stay at 6-8. Round 27 (FUN_00024118, module 0x23f70 -oa, 2 real): the original computes s+1 once at the loop top (lea eax,[esi+1]) and s then alternates between eax and esi in the inner loops; the final skip copies esi to eax, loops on eax and copies back (p not coalesced with s+1); ours coalesces p with esi. Instrument gate STRUCTURE (no trace). Tested: q in an inner block (same 26), an index k (95). Most likely untested cause: p live beyond s = p in the original (s and p both used afterwards, e.g. the outer loop continued through p). */
+/* Round 18: dialogue_expand_alternatives (6 lines): the `]` skip loop runs on a copy in eax in the original (split live range of s). `s++; while (*s++ != ']');` moves s and d to other registers (31 lines); p = s / p = s + 1 / `while (*s++ != '|') *d++ = s[-1]` forms stay at 6-8. Round 27 (dialogue_expand_alternatives, module 0x23f70 -oa, 2 real): the original computes s+1 once at the loop top (lea eax,[esi+1]) and s then alternates between eax and esi in the inner loops; the final skip copies esi to eax, loops on eax and copies back (p not coalesced with s+1); ours coalesces p with esi. Instrument gate STRUCTURE (no trace). Tested: q in an inner block (same 26), an index k (95). Most likely untested cause: p live beyond s = p in the original (s and p both used afterwards, e.g. the outer loop continued through p). */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 38 worklist lines: a. first difference: a counter kept in ebp in the original lives in [esp+0x10] here, and the copies around it; allocation, no compile spent) ~35 instr (register choice): signed chars, `while (!brk)` inner loop and a local copy of the string give the original frame (5 slots, brk in memory). Remaining: the original keeps the string pointer s in ebp and the line end e in a stack slot; here e gets ebp and s is spilled. Declaration order has no effect */
 /* gfx_draw_text_wrapped @ 00023fd4: print s word-wrapped to width w in font f, one line per step; mode 1 centres each line; returns the line count */
 extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int); extern int text_char_width(char, int);
@@ -98,13 +98,13 @@ extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int
    The one line left is `je` at 0x40 into the preceding function's epilogue (rel8 -5 in the original, -6 here):
    gfx_draw_text_wrapped compiles to 340 bytes instead of 322, so the alignment ahead of this function differs. Blocked by
    predecessor gfx_draw_text_wrapped; solve that first, then this one should match without change. */
-/* + FUN_00024118 (same module: its exit jumps into this function's epilogue): NEAR MISS 5 instr, the last ']' skip loop runs on a temporary in eax (mov eax,esi; loop; mov esi,eax) in the original, here directly on s. Tried p/c temporaries, do-while, a p for the whole parse */
+/* + dialogue_expand_alternatives (same module: its exit jumps into this function's epilogue): NEAR MISS 5 instr, the last ']' skip loop runs on a temporary in eax (mov eax,esi; loop; mov esi,eax) in the original, here directly on s. Tried p/c temporaries, do-while, a p for the whole parse */
 void *memset(void *, int, unsigned);
 #include "chars.h"
 #define B000718f0_hO (B000718e0_iO[0].fl)
 
-/* FUN_00024118 @ 00024118: copy s to d, keeping the first alternative of each [b | a] group when several members are alive, the second when one is */
-void FUN_00024118(unsigned char *s, unsigned char *d, int n)
+/* dialogue_expand_alternatives @ 00024118: copy s to d, keeping the first alternative of each [b | a] group when several members are alive, the second when one is */
+void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n)
 {
     int k; int cnt; unsigned char *p;
     memset(d, 0, n);
@@ -128,12 +128,12 @@ void FUN_00024118(unsigned char *s, unsigned char *d, int n)
 }
 
 /* ---- from src/CODE2/f241b8.c */
-extern void FUN_00024118(unsigned char *s, unsigned char *d, int n); /* module prototype */
-/* FUN_000241b8 @ 000241b8 */
+extern void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n); /* module prototype */
+/* dialogue_load_answers @ 000241b8 */
 struct PX { unsigned short id, pad; };
 extern void res_string_get(void *, int); 
 extern int DAT_00057fe8, DAT_00057ff4; extern struct PX DAT_00057fd8[4]; extern unsigned char DAT_0005759c[], B00062c20_jH[1024];
-void FUN_000241b8(void)
+void dialogue_load_answers(void)
 {
     int k; unsigned char *buf;
     DAT_00057fe8 = 0;
@@ -142,18 +142,18 @@ void FUN_000241b8(void)
         if (DAT_00057fd8[k].id != 0xffff) {
             DAT_00057fe8++;
             res_string_get(DAT_0005759c, DAT_00057fd8[k].id + DAT_00057ff4);
-            FUN_00024118(DAT_0005759c, buf, 0x100);
+            dialogue_expand_alternatives(DAT_0005759c, buf, 0x100);
         }
     }
 }
 
 /* ---- from src/CODE2/f24218.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
-/* FUN_00024218 @ 00024218: draw the four script picture slots (names and portraits) */
+/* dialogue_draw_answers @ 00024218: draw the four script picture slots (names and portraits) */
 /* struct PX: defined above */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
 extern int DAT_0005c050, B000758cc_fL; extern struct PX DAT_00057fd8[4]; extern char DAT_00058000[]; extern unsigned char B00062c20_jH[1024];
-void FUN_00024218(int sel, int all)
+void dialogue_draw_answers(int sel, int all)
 {
     int k;
     gfx_set_draw_page(DAT_0005c050);
@@ -177,7 +177,7 @@ void FUN_00024218(int sel, int all)
 #define M00063020_bP ((unsigned short *)B00063020_bP)
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
 /* Round 53 (module 0x23f70 -oa, 2 compiles): the walk as `for (;; DAT_00057fec += 2) { p = &B00063020_bP[DAT_00057fec]; ...}` (one more 2/4 constant in the loop): 173 lines; without p (table at each use): compiler error exit. The constant tie (1 / 4 / 2 at eight uses) stands; one more use of 2 or 4 or one fewer of 1 in the loop decides it (found = 1 is the extra use of 1 here). */
-/* FUN_0002430c @ 0002430c: evaluate the current script condition list against the active character; -oa without loop optimisation (-ol would cache the constant 1 in ebp) */
+/* dialogue_select_variant @ 0002430c: evaluate the current script condition list against the active character; -oa without loop optimisation (-ol would cache the constant 1 in ebp) */
 /* Round 49 (2 compiles, 1 trace): the replay on a new trace agrees with round 47 (constants 1 / 4 / 2 tie at 322 for EBP in pass 2; 4 or 2 first needs one INSERTED node: savings 0..283 at pre-sort 0 (for 4) / 1 (for 2), or 323..363 at 4, 6, 9, ...; no removal). The character record as struct PC (c->align, c->race, c->cls[k], c->ab[k]) compiles to the same 4 lines: neutral, not kept. Most likely untested cause unchanged: one more value in the loop in the original (a constant or a cross-block local). */
 /* In module 0x23f70 (-ox -oe -oa -ot, round of 2026-11-10): the only difference is -ol: the loop optimiser puts the
    constant of `found = 1` into ebp before the loop (`mov ebp,1` ... `mov ecx,ebp`); the original has `mov ecx,1`.
@@ -196,7 +196,7 @@ extern int DAT_00057fec, DAT_00057ffc;
    <= 283 at pre-sort 0, or >= 323 at 4, 6, 9, ...); no removal. Tried (4 compiles): p = &B00063020_bP[DAT_00057fec] at the loop
    top (173 lines), no p (1088 bytes), tgt before found = 1 (same). Most likely untested cause: one more constant in the loop in
    the original source (a ninth use of 2 or 4, or a constant the optimiser later folds away). */
-int FUN_0002430c(void)
+int dialogue_select_variant(void)
 {
     int found, tgt, one; /* STANDIN: one = the constant 1 through a local (see below) */
     unsigned short *p;
@@ -261,21 +261,21 @@ void snd_play_voice(int a) { snd_sfx_set_res_type(10); snd_sfx_play(a); snd_sfx_
 
 /* ---- from src/CODE2/f246dc.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
-extern int FUN_0002430c(void); /* module prototype */
-extern void FUN_00026034(void); /* module prototype */
-/* FUN_000246dc @ 000246dc: show the next dialogue line, play its voice sample (and the reply sample) and wait for a click */
+extern int dialogue_select_variant(void); /* module prototype */
+extern void dialogue_run_timers(void); /* module prototype */
+/* dialogue_say_line @ 000246dc: show the next dialogue line, play its voice sample (and the reply sample) and wait for a click */
 #include "snd.h"
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define B0006301e_ak ((unsigned short *)((char *)&B00063020_bP - 2)) /* STANDIN: view, B00063020_bP - 2 (element -1 of the table: the code indexes from 1) */
 extern int DAT_00057fec, B000758cc_fL, DAT_00057ff4, DAT_0005c050, B00075614_lm, DAT_00057ff8, DAT_00057fd4;  extern unsigned char DAT_0005759c[], DAT_0005c02b;
-void FUN_000246dc(void)
+void dialogue_say_line(void)
 {
     int n, r, snd; unsigned short v, v2;
     n = DAT_00057fec + 1;
     v = B0006301e_ak[n];
     DAT_00057fec = n;
-    r = FUN_0002430c();
+    r = dialogue_select_variant();
     gfx_set_draw_page(DAT_0005c050);
     gfx_draw_resource_picture(0x1e, 0xac, B000758cc_fL + 3, 9);
     res_string_get(DAT_0005759c, r + DAT_00057ff4);
@@ -286,8 +286,8 @@ void FUN_000246dc(void)
         snd_sfx_play(snd);
         snd_sfx_set_res_type(6);
         gfx_page_copy_region(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
-        while (mouse_poll_buttons()) FUN_00026034();
-        while (!mouse_poll_buttons() && snd_sfx_is_playing()) FUN_00026034();
+        while (mouse_poll_buttons()) dialogue_run_timers();
+        while (!mouse_poll_buttons() && snd_sfx_is_playing()) dialogue_run_timers();
         snd_sfx_stop();
         if (DAT_00057fd4 == 9) {
             if (v == 2) v2 = 10;
@@ -302,14 +302,14 @@ void FUN_000246dc(void)
             snd_sfx_set_res_type(10);
             snd_sfx_play(snd);
             snd_sfx_set_res_type(6);
-            while (mouse_poll_buttons()) FUN_00026034();
-            while (!mouse_poll_buttons() && snd_sfx_is_playing()) FUN_00026034();
+            while (mouse_poll_buttons()) dialogue_run_timers();
+            while (!mouse_poll_buttons() && snd_sfx_is_playing()) dialogue_run_timers();
             snd_sfx_stop();
         }
     } else {
         gfx_page_copy_region(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
-        while (mouse_poll_buttons()) FUN_00026034();
-        while (!mouse_poll_buttons()) FUN_00026034();
+        while (mouse_poll_buttons()) dialogue_run_timers();
+        while (!mouse_poll_buttons()) dialogue_run_timers();
     }
     gfx_page_copy_region(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
 }
@@ -318,7 +318,7 @@ void FUN_000246dc(void)
 /* ---- from src/CODE2/f248f0.c */
 /* party_load_npc_template @ 000248f0: fill party slot who from the next pregenerated character template, reset the run-time part, set up spells */
 void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
-extern int advance_thac0(int); extern void FUN_00013ea4(int, int), FUN_00013de4(int, int);
+extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
 extern int DAT_00057fec; 
 #include "records.h"
 #define M00063020_bP ((unsigned short *)B00063020_bP)
@@ -333,7 +333,7 @@ void party_load_npc_template(int who)
     M000718e0_iO[who].sp = 0;
     if (M000718e0_iO[who].cls[0] == 1) {
         M000718e0_iO[who].sp |= 4;
-        FUN_00013ea4(who, M000718e0_iO[who].lvl[0]);
+        spellbook_init_paladin(who, M000718e0_iO[who].lvl[0]);
     }
     if (M000718e0_iO[who].cls[0] == 4 || M000718e0_iO[who].cls[1] == 4 || M000718e0_iO[who].cls[2] == 4) {
         M000718e0_iO[who].inv[0] = 0xa6;
@@ -341,15 +341,15 @@ void party_load_npc_template(int who)
     }
     if (M000718e0_iO[who].cls[0] == 3) {
         M000718e0_iO[who].sp |= 1;
-        FUN_00013de4(who, M000718e0_iO[who].lvl[0]);
+        spellbook_init_cleric(who, M000718e0_iO[who].lvl[0]);
     }
     if (M000718e0_iO[who].cls[1] == 3) {
         M000718e0_iO[who].sp |= 1;
-        FUN_00013de4(who, M000718e0_iO[who].lvl[1]);
+        spellbook_init_cleric(who, M000718e0_iO[who].lvl[1]);
     }
     if (M000718e0_iO[who].cls[2] == 3) {
         M000718e0_iO[who].sp |= 1;
-        FUN_00013de4(who, M000718e0_iO[who].lvl[2]);
+        spellbook_init_cleric(who, M000718e0_iO[who].lvl[2]);
     }
     M000718e0_iO[who].fl |= 0x80;
 }
@@ -450,11 +450,11 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
 extern int party_find_npc(const char *name); /* module prototype */
 extern void npc_leave_farewell(int c); /* module prototype */
 extern void npc_store_template(int i); /* module prototype */
-extern void FUN_00026400(void); /* module prototype */
+extern void dialogue_draw_party_panel(void); /* module prototype */
 /* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct MOUSE DAT_00059e31`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
 /* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * 0x248 in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*0x248 is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
-/* FUN_00024ca4 @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
+/* dialogue_choose_member_to_drop @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show_back(void), ui_draw_stone_frame(int, int, int, int, int), gfx_page_show(int), ui_click_flush(void);
@@ -463,7 +463,7 @@ extern char *PTR_s_You_need_to_00057fb4; extern int DAT_00057fbc[], DAT_00057fd4
 #define M000718e0_iO ((char *)&B000718e0_iO)
 extern struct MOUSE DAT_00059e31; extern short B00064064_am[22];
 #define CF(k) (*(unsigned short *)(M000718e0_iO + (k) * 0x248 + 0x10))
-int FUN_00024ca4(void)
+int dialogue_choose_member_to_drop(void)
 {
     int k, x, m, y, top, who, done;
     m = party_find_npc("IRMGARDE");
@@ -477,7 +477,7 @@ int FUN_00024ca4(void)
     gfx_page_show_back();
     ui_draw_stone_frame(DAT_0005c050, 0xf, 0x40, 0x32, 0xc0);
     gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, PTR_s_You_need_to_00057fb4, 1);
-    FUN_00026400();
+    dialogue_draw_party_panel();
     gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
     while (!done) {
@@ -536,7 +536,7 @@ void party_receive_handed_items(int i)
 
 /* ---- from src/CODE2/f24fc0.c */
 extern void party_load_npc_template(int who); /* module prototype */
-extern int FUN_00024ca4(void); /* module prototype */
+extern int dialogue_choose_member_to_drop(void); /* module prototype */
 extern void party_receive_handed_items(int i); /* module prototype */
 /* party_npc_join @ 00024fc0 */
 #include "chars.h"
@@ -549,7 +549,7 @@ void party_npc_join(void)
         if (*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000) { party_load_npc_template(k); break; }
     }
     if (k == 4) {
-        who = FUN_00024ca4();
+        who = dialogue_choose_member_to_drop();
         spell_dispel_magic(who);
         party_load_npc_template(who);
         party_receive_handed_items(who);
@@ -602,14 +602,14 @@ extern void floor_item_drop(int, int, int, int, int, int, int); extern int B0007
 void item_drop_at_party(int t) { floor_item_drop(0x80, t, 0, B000755d0_ao, B000755d4_ak, 1, 0); }
 
 /* ---- from src/CODE2/f25168.c */
-extern void FUN_000241b8(void); /* module prototype */
+extern void dialogue_load_answers(void); /* module prototype */
 #define M00063020_bP ((unsigned short *)B00063020_bP)
-/* FUN_00025168 @ 00025168: script op: add a picture to the four slots (-oa: the script index global is cached in a register) */
+/* dialogue_add_answer @ 00025168: script op: add a picture to the four slots (-oa: the script index global is cached in a register) */
 /* struct PX: defined above */
 void *memmove(void *, const void *, unsigned);
 
 extern int DAT_00057fec; extern struct PX DAT_00057fd8[4]; 
-void FUN_00025168(int mode)
+void dialogue_add_answer(int mode)
 {
     int k;
     if (mode == 0) {
@@ -625,18 +625,18 @@ void FUN_00025168(int mode)
         DAT_00057fd8[0].id = M00063020_bP[DAT_00057fec++];
         DAT_00057fd8[0].pad = M00063020_bP[DAT_00057fec++];
     }
-    FUN_000241b8();
+    dialogue_load_answers();
 }
 
 #undef M00063020_bP
 /* ---- from src/CODE2/f2520c.c */
-extern void FUN_000241b8(void); /* module prototype */
-/* FUN_0002520c @ 0002520c: drop the current script picture from the four slots */
+extern void dialogue_load_answers(void); /* module prototype */
+/* dialogue_remove_answer @ 0002520c: drop the current script picture from the four slots */
 /* struct PX: defined above */
 void *memmove(void *, const void *, unsigned);
 
 extern int DAT_00057fec, DAT_00057fe8; extern struct PX DAT_00057fd8[4]; 
-void FUN_0002520c(void)
+void dialogue_remove_answer(void)
 {
     int k, n; unsigned id;
     n = DAT_00057fec + 1;
@@ -650,11 +650,11 @@ void FUN_0002520c(void)
             break;
         }
     }
-    FUN_000241b8();
+    dialogue_load_answers();
 }
 
 /* ---- from src/CODE2/f25280.c */
-/* FUN_00025280 @ 00025280: script op: hide the entity named by the next word (or all 0x18s), show the 0x2a ones; the entity count is
+/* dialogue_hide_monsters @ 00025280: script op: hide the entity named by the next word (or all 0x18s), show the 0x2a ones; the entity count is
    B00075618_b1.nent of struct LCNT (recipe 27: not cached under the module's -oa, reloaded per test as in the original) */
 #include "world.h"
 #define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
@@ -665,7 +665,7 @@ extern int DAT_00057fec;
 #define ENT_FL(i) (*(int *)((char *)&B00064d8b_a7 + (i) * 0x16))
 #define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
 #define ENT_W12(i) (*(unsigned short *)((char *)&B00064d92_aW + (i) * 0x16))
-void FUN_00025280(void)
+void dialogue_hide_monsters(void)
 {
     int k, n; unsigned short id;
     n = DAT_00057fec + 1;
@@ -691,9 +691,9 @@ void FUN_00025280(void)
 #undef ENT_ID
 #undef ENT_W12
 /* ---- from src/CODE2/f25320.c */
-/* FUN_00025320 @ 00025320: draw the four corner pieces of the text box */
+/* dialogue_draw_frame_corners @ 00025320: draw the four corner pieces of the text box */
 extern void gfx_draw_res(int, int, int, int, int); extern int B000758cc_fL;
-void FUN_00025320(void)
+void dialogue_draw_frame_corners(void)
 {
     gfx_draw_res(0, 8, 0xc, B000758cc_fL + 5, 9);
     gfx_draw_res(1, 8, 0x74, B000758cc_fL + 5, 9);
@@ -751,14 +751,14 @@ int party_has_all_item_pieces(void)
    case-4 copy-back, FORCE="t29,t28;t210,t209,t35,t34".  Watch-out kept: the head pair t6 (PC load, EAX) / t7 (PC * 2, EDX);
    t7 first gives the 2120-2124-byte form where the cases reuse the head's PC + 1 in EDX. */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 56 worklist lines: a. first difference: register of a table index (mov dx,[eax*2] vs [edx*2]) and three scheduling moves; with registers masked the shape is equal apart from those; allocation, no compile spent) 2241/2241 under the module flags -3s -ox -oe -oa -ot (module 0x23f70; flags.csv now has them), SHAPE 150, 225 byte lines (was 2261/2241 under -oa, SHAPE 294; 2235/2241 SHAPE 203 under plain). Structural round 2026-11-10, from the original: (1) DAT_0005c050 is an int (push dword to gfx_page_show/gfx_page_copy_region, movzx byte only for gfx_set_draw_page's unsigned char) - fixed; (2) the dispatch is k = PC++; switch (S[k]): the new PC goes to eax and is clobbered by the opcode load, so every case reloads PC (with switch (S[PC++]) and an int DAT_0005c050 PC stays in edx and every case changes) - fixed; (3) the party_has_item test is written positively like case 9 (if (f) PC = S[PC]; else PC++;) and case 29 is if (X != 0x1a) {...} else PC++;, so all PC++ tails cross-jump to case 8's - fixed; (4) case 28 reads its operand into an int (movzx straight from S) - fixed. Left (ties/scheduling): cases 3/4 load PC twice before S[pc1] in the original; case 35 pushes before the PC reload and adds into the S[PC] register (3 sum orders tried: worse or equal); RND product in ebx there, a copy in edx here; one byte longer encoding before 0x47 shifts the near jumps. */
-extern void FUN_000241b8(void); /* module prototype */
-extern void FUN_000246dc(void); /* module prototype */
+extern void dialogue_load_answers(void); /* module prototype */
+extern void dialogue_say_line(void); /* module prototype */
 extern void party_npc_join(void); /* module prototype */
 extern void party_give_item(int item); /* module prototype */
-extern void FUN_00025168(int mode); /* module prototype */
-extern void FUN_0002520c(void); /* module prototype */
-extern void FUN_00025280(void); /* module prototype */
-extern void FUN_00025320(void); /* module prototype */
+extern void dialogue_add_answer(int mode); /* module prototype */
+extern void dialogue_remove_answer(void); /* module prototype */
+extern void dialogue_hide_monsters(void); /* module prototype */
+extern void dialogue_draw_frame_corners(void); /* module prototype */
 extern int party_has_all_item_pieces(void); /* module prototype */
 /* Round 50 (trace + 18 forced compiles, build/var/r50/fz.py): the EAX / EDX pairs of equal savings in pass 1 that overlap (17, by instruction range) are not the case fetches: forcing t7 before t6 swaps the DISPATCH (k = PC++ before the switch, 0x25547: right as it is) and the case loads then reuse its PC (149 lines); the other 16 single swaps leave the code as it is (76 unmasked lines), two improve it slightly (t90/t89: 68, t233/t232: 71). So the case fetches are not decided by a pass-1 order of their own pair; next step: name the case-25 temps from the trace (their instruction ids lie after the dispatch's) before any replay. */
 /* Round 49 (1 compile): 50 lines in module, 2244/2241; the first differences are the operand fetch `X = S[PC++]` in cases 25 / 23 / 39 / 3 / 4: the original loads PC into EAX and the word into EDX (`mov eax,[PC]; movzx edx,[eax*2+S]; inc eax`), ours the reverse - the same two-temp tie in every case (one statement shape, many copies), so a node-count change flips all of them together. Not traced this round. */
@@ -800,7 +800,7 @@ int script_step(void)
         for (k = 0; k < n; k++) DAT_00057fd8[k].y = S[PC++];
         break;
     case 7: return 1;
-    case 2: FUN_000246dc(); break;
+    case 2: dialogue_say_line(); break;
     case 3:
         v = S[PC]; PC++; /* STANDIN: fetch and increment apart: one temp fewer, case 1's n / PC loop tie comes out as the original */
         { unsigned short c; c = v; v = c; } /* STANDIN: copy out and back: v (case 3) above the PC1 temp, below the word */
@@ -814,12 +814,12 @@ int script_step(void)
         v = S[PC++];
         { unsigned short c; c = v; v = c; } /* STANDIN: copy out and back: v (case 4) above the PC2 temps: v AX, PC2 EDX */
         DAT_00057fd8[S[PC++]].x = v;
-        FUN_000241b8();
+        dialogue_load_answers();
         break;
-    case 19: FUN_00025168(0); break;
-    case 26: FUN_00025168(1); break;
-    case 20: FUN_0002520c(); break;
-    case 22: FUN_00025280(); break;
+    case 19: dialogue_add_answer(0); break;
+    case 26: dialogue_add_answer(1); break;
+    case 20: dialogue_remove_answer(); break;
+    case 22: dialogue_hide_monsters(); break;
     case 14: return 2;
     case 8:
         if (S[PC] == 0xffff) {
@@ -891,7 +891,7 @@ int script_step(void)
         break;
     case 17:
         gfx_set_draw_page(DAT_0005c050);
-        FUN_00025320();
+        dialogue_draw_frame_corners();
         if (!DAT_00058102) {
             gfx_page_show(DAT_0005c050);
             DAT_0005c050 ^= 1;
@@ -940,9 +940,9 @@ int script_step(void)
 #undef RND
 /* ---- from src/CODE2/f25df8.c */
 extern int script_step(void); /* module prototype */
-/* FUN_00025df8 @ 00025df8: run script_step with the counter set to v until it succeeds, then restore the counter */
+/* dialogue_call_script @ 00025df8: run script_step with the counter set to v until it succeeds, then restore the counter */
 extern int DAT_00057fec; 
-void FUN_00025df8(int v)
+void dialogue_call_script(int v)
 {
     int o = DAT_00057fec;
     DAT_00057fec = v;
@@ -952,13 +952,13 @@ void FUN_00025df8(int v)
 
 /* ---- from src/CODE2/f25e24.c */
 extern int script_step(void); /* module prototype */
-/* FUN_00025e24 @ 00025e24: set the counter and run script_step until it reports success */
+/* dialogue_goto_script @ 00025e24: set the counter and run script_step until it reports success */
 extern int DAT_00057fec; 
-void FUN_00025e24(int v) { DAT_00057fec = v; while (!script_step()); }
+void dialogue_goto_script(int v) { DAT_00057fec = v; while (!script_step()); }
 
 /* ---- from src/CODE2/f25e38.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
-extern void FUN_00026400(void); /* module prototype */
+extern void dialogue_draw_party_panel(void); /* module prototype */
 /* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct CURSOR DAT_000585fc`, include/records.h; `gfx_page_show_with_item(DAT_0005c050, DAT_000585fc.id, DAT_000585fc.f)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
 /* NEAR MISS (round 45, module 0x23f70 -oa, 6 lines, 326/326 without filler): the original keeps r in eax (the call's result register) and forms the bound in ecx with `lea ecx,[eax+4]`, and the record offset as `imul eax,edx,0x248`; ours computes r in ecx and adds in place, and multiplies in edx. Tried (5 compiles, all equal): bound as its own variable, r in two statements, unsigned r with either cast. */
 /* Round 42: the flag loop indexes (&DAT_00057fbc)[k] (recipe 127) instead of stepping an offset variable: identical code; the offset variable was a leftover device. `for (k = 0, best = 0; ...)` (round 36's zero-store order, which the file did not carry): 9 -> 6 instruction lines (328/326). Left: the two ties of round 36 (r / shr temp, remainder / product); bound variable, unsigned r, declaration orders (7 more compiles): same 6. */
@@ -967,14 +967,14 @@ extern void FUN_00026400(void); /* module prototype */
 /* Round 31 (real 10.0a, module m23f70 -oa, 13 compiles): loop bound 4 + r, unsigned r, a named bound n (two placements), the + 4 folded into r, r + 4 > k, rand() * 6 / 0x8000, cast placement, best first, 0x248 * (k % 4), k & 3: 8-10 lines; r and r + 4 stay coalesced. */
 /* Round 29 (real 10.0a, module m23f70 -oa, 6 compiles): 8 lines; the original keeps rand()*6>>15 in eax and forms the loop bound r + 4 in ecx (lea ecx,[eax+4]); ours computes in ecx and adds in place. r = (..) + 4 with k < r, best = 0 before or after, 4 + r, r += 4: same code or worse (13). */
 /* NEAR MISS (round 22): 15 lines in module 0x23f70 (-oa; was 19). Fixed: the second loop initialises k before off (`for (k = 0, off = 0; ...)`, the order of the original's xor eax / xor edx). Left: (1) r is coalesced with the loop bound r + 4 in ecx (original: r in eax from rand, `lea ecx,[eax+4]`); (2) the (k % 4) * 0x248 product is made in place in edx (original into eax, which the 16-bit load then reuses). Instrument gate IDENTICAL: t10 (remainder) / t11 (product) both savings 202 and t11 takes t10's register; r (86) gets its hint to ecx from r + 4 (126). Tried: best = 0 before the rand call, three declaration orders, the party record as B000718e0_iO + i * 0x248 + 0x10, no -oa (18). 9 real compiles. */
-/* FUN_00025e38 @ 00025e38: pick a random able party member to speak and open the dialogue panel for them */
+/* dialogue_speak_answer @ 00025e38: pick a random able party member to speak and open the dialogue panel for them */
 int rand(void); void *memset(void *, int, unsigned);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define B00062c20_jH ((char (*)[256])B00062c20_jH)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
  extern int B000758cc_fL, DAT_00057ffc, DAT_0005c050;  extern struct CURSOR DAT_000585fc;
-void FUN_00025e38(int a)
+void dialogue_speak_answer(int a)
 {
     int r, k, best;
     r = (unsigned)(rand() * 6) >> 15;
@@ -986,7 +986,7 @@ void FUN_00025e38(int a)
     for (k = 0; k < 4; k++) {
         if (k != best) DAT_00057fbc[k] = 1;
     }
-    FUN_00026400();
+    dialogue_draw_party_panel();
     memset(DAT_00057fbc, 0, 0x10);
     gfx_draw_resource_picture(0xdc, 0, B000758cc_fL + 2, 9);
     text_draw_centred(0xe7, 0, 0x140, M000718e0_iO[best].name, 1);
@@ -1001,8 +1001,8 @@ void FUN_00025e38(int a)
 #undef B00062c20_jH
 #undef M000718e0_iO
 /* ---- from ? */
-/* Round 61 (blind rewrite): this body MATCHES in the module compile (realcc on the merged module: FUN_00026400 292/292, FUN_00025e38 with the 0x25f7e chunk, FUN_000263c4, FUN_00026524; module 30 of 35). Alone it cannot match (split layout, see srcpos.csv), so it stays here until module 0x23f70 is whole. What fixed it: y derived from the counter (k*0x50 + 0xd + (k >= 2)) with continue; the bar x written inline as 0x50 - len + 0x136; three separate colour calls instead of a ternary; in loop 2 the marker y as its own statement before the call. The old draft (stepped y, named bar-x local) is in git history. */
-/* FUN_00026400: draw the party panel: portrait, name plate and hit-point bar of each character */
+/* Round 61 (blind rewrite): this body MATCHES in the module compile (realcc on the merged module: dialogue_draw_party_panel 292/292, dialogue_speak_answer with the 0x25f7e chunk, dialogue_draw_screen_frame, dialogue_start_encounter; module 30 of 35). Alone it cannot match (split layout, see srcpos.csv), so it stays here until module 0x23f70 is whole. What fixed it: y derived from the counter (k*0x50 + 0xd + (k >= 2)) with continue; the bar x written inline as 0x50 - len + 0x136; three separate colour calls instead of a ternary; in loop 2 the marker y as its own statement before the call. The old draft (stepped y, named bar-x local) is in git history. */
+/* dialogue_draw_party_panel: draw the party panel: portrait, name plate and hit-point bar of each character */
 #include "records.h"
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
@@ -1011,7 +1011,7 @@ extern int party_status_icon(int), party_effective_hp(int);
 extern int DAT_00057fbc[], B000758cc_fL, B000758e4_h7, DAT_0005c050;
 extern unsigned char DAT_0005cf70[];
 #define DAT_0005cf70 ((char (*)[256])DAT_0005cf70)
-void FUN_00026400(void)
+void dialogue_draw_party_panel(void)
 {
     int k, y, pic, face, len;
     gfx_set_draw_page(DAT_0005c050);
@@ -1045,11 +1045,11 @@ void FUN_00026400(void)
 /* ---- from src/CODE2/f26034.c */
 extern int script_step(void); /* module prototype */
 #define TM T28_TM
-/* FUN_00026034 @ 00026034: run due timed scripts */
+/* dialogue_run_timers @ 00026034: run due timed scripts */
 struct TM { int script, period, due; };
 #define M00064024_ck ((struct TM *)B00064024_ck) /* this function's names for the members of the timer records */
 extern unsigned pf_ticks(void);  extern int DAT_00057fec;
-void FUN_00026034(void)
+void dialogue_run_timers(void)
 {
     int k, old;
     for (k = 0; k < 5; k++) {
@@ -1068,33 +1068,33 @@ void FUN_00026034(void)
 #undef M00064024_ck
 #undef TM
 /* ---- from src/CODE2/f2608c.c */
-extern void FUN_000241b8(void); /* module prototype */
-extern void FUN_00024218(int sel, int all); /* module prototype */
+extern void dialogue_load_answers(void); /* module prototype */
+extern void dialogue_draw_answers(int sel, int all); /* module prototype */
 extern int script_step(void); /* module prototype */
-extern void FUN_00025e38(int a); /* module prototype */
-extern void FUN_00026400(void); /* module prototype */
-extern void FUN_00026034(void); /* module prototype */
+extern void dialogue_speak_answer(int a); /* module prototype */
+extern void dialogue_draw_party_panel(void); /* module prototype */
+extern void dialogue_run_timers(void); /* module prototype */
 #define DAT_00057fd8 ((unsigned short (*)[2])DAT_00057fd8)
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item)
-/* FUN_0002608c @ 0002608c: dialogue answer menu: highlight the answer under the cursor, play the clicked answer, repeat until the conversation ends */
+/* dialogue_answer_menu @ 0002608c: dialogue answer menu: highlight the answer under the cursor, play the clicked answer, repeat until the conversation ends */
 extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
 extern int DAT_0005c050, DAT_00057fe8, DAT_00057fec; extern short DAT_00058600, DAT_00059e33; extern unsigned char DAT_00058602, DAT_00058102, DAT_00058101, DAT_00058100;
 
-void FUN_0002608c(void)
+void dialogue_answer_menu(void)
 {
     int sel, k, r, y;
-    FUN_000241b8();
+    dialogue_load_answers();
     sel = -1;
-    FUN_00024218(sel, 1);
+    dialogue_draw_answers(sel, 1);
     gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
     gfx_set_draw_page(DAT_0005c050);
     DAT_00058102 = 1;
     for (;;) {
-        while (mouse_poll_buttons()) FUN_00026034();
+        while (mouse_poll_buttons()) dialogue_run_timers();
         while ((r = mouse_poll_buttons()) == 0) {
-            FUN_00026034();
+            dialogue_run_timers();
             y = DAT_00059e33;
             k = DAT_00059e31.x;
             if ((y < 0x17 && y > 0x129) || k < 0xdd || k >= 0x12a - (4 - DAT_00057fe8) * 0x16) k = -1;
@@ -1104,19 +1104,19 @@ void FUN_0002608c(void)
                 if (DAT_00057fd8[k][0] == 0xffff) k = -1;
             }
             if (k != sel) {
-                FUN_00024218(k, 1);
+                dialogue_draw_answers(k, 1);
                 sel = k;
                 gfx_page_copy_region(DAT_0005c050, 0xdc, 0, 0x50, 0x140);
             }
         }
         if (r & 2) break;
         if (sel < 0 || sel >= DAT_00057fe8) continue;
-        FUN_00025e38(sel);
+        dialogue_speak_answer(sel);
         DAT_00057fec = DAT_00057fd8[sel][1];
         while (!script_step()) ;
         if (DAT_00058101 || DAT_00058100) break;
-        FUN_00026400();
-        FUN_00024218(-1, 1);
+        dialogue_draw_party_panel();
+        dialogue_draw_answers(-1, 1);
         gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
         DAT_0005c050 ^= 1;
         sel = -1;
@@ -1155,22 +1155,22 @@ void story_dissolve_fixture_4e(void)
 }
 
 /* ---- from src/CODE2/f2635c.c */
-extern void FUN_00025320(void); /* module prototype */
+extern void dialogue_draw_frame_corners(void); /* module prototype */
 extern int script_step(void); /* module prototype */
-extern void FUN_0002608c(void); /* module prototype */
+extern void dialogue_answer_menu(void); /* module prototype */
 extern void story_dissolve_fixture_4e(void); /* module prototype */
-/* FUN_0002635c @ 0002635c */
+/* dialogue_play @ 0002635c */
   extern int quest_flag_test(int);
 extern int DAT_00057fec, DAT_00057fd4;
-void FUN_0002635c(void)
+void dialogue_play(void)
 {
     int r, saved;
     DAT_00057fec = 0;
     do { r = script_step(); } while (r != 2 && r != 3);
     if (r != 3) {
         saved = DAT_00057fec;
-        FUN_00025320();
-        FUN_0002608c();
+        dialogue_draw_frame_corners();
+        dialogue_answer_menu();
         DAT_00057fec = saved;
         do { r = script_step(); } while (r != 3);
     }
@@ -1180,7 +1180,7 @@ void FUN_0002635c(void)
 }
 
 /* ---- from src/CODE2/wip/f26400.c */
-extern void FUN_00026400(void); /* module prototype */
+extern void dialogue_draw_party_panel(void); /* module prototype */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int party_status_icon(int), party_effective_hp(int);
@@ -1190,24 +1190,24 @@ extern unsigned char DAT_0005cf70[];
 #undef DAT_0005cf70
 #undef M000718e0_iO
 
-/* FUN_000263c4 @ 000263c4: clear the dialogue screen's frame (two panels) and draw the party panel (FUN_00026400, whose head
+/* dialogue_draw_screen_frame @ 000263c4: clear the dialogue screen's frame (two panels) and draw the party panel (dialogue_draw_party_panel, whose head
    10.0a moves behind this function's tail jump); no caller in the program */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
 extern int B000758cc_fL, DAT_0005c050;
-void FUN_000263c4(void)
+void dialogue_draw_screen_frame(void)
 {
     gfx_set_draw_page(DAT_0005c050);
     gfx_draw_resource_picture(0, 0, B000758cc_fL, 9);
     gfx_draw_resource_picture(0xc8, 0, B000758cc_fL + 1, 9);
-    FUN_00026400();
+    dialogue_draw_party_panel();
 }
 
 /* ---- from src/CODE2/f26524.c */
-extern void FUN_00023f70(int a); /* module prototype */
+extern void dialogue_load_script(int a); /* module prototype */
 extern int party_find_npc(const char *name); /* module prototype */
-extern void FUN_00026400(void); /* module prototype */
-extern void FUN_0002635c(void); /* module prototype */
-/* FUN_00026524 @ 00026524: enter level n: save and fade the music, reset per-level state, load the map, apply the level's quest overrides, and resume the music */
+extern void dialogue_draw_party_panel(void); /* module prototype */
+extern void dialogue_play(void); /* module prototype */
+/* dialogue_start_encounter @ 00026524: enter level n: save and fade the music, reset per-level state, load the map, apply the level's quest overrides, and resume the music */
 #include "world.h"
 #define DAT_00057fd8 ((struct W2 *)DAT_00057fd8)
 #define DAT_00058000 ((unsigned char *)DAT_00058000)
@@ -1227,7 +1227,7 @@ extern short DAT_0005a6ba, DAT_0005a6be, DAT_0005a6bc;
 
 extern struct T B000698e0_b7[];
 
-void FUN_00026524(int n)
+void dialogue_start_encounter(int n)
 {
     int mus, pos, sv, sd, v3, v4, q, k;
     if (n != 0x1c) {
@@ -1260,12 +1260,12 @@ void FUN_00026524(int n)
     for (k = 0; k < 4; k++) DAT_00057fd8[k].a = -1;
     DAT_0005801b = 0x45;
     DAT_00057fd4 = n;
-    FUN_00023f70(n);
+    dialogue_load_script(n);
     gfx_set_draw_page((unsigned char)DAT_0005c050);
     gfx_draw_resource_picture(0, 0, B000758cc_fL, 9);
     gfx_draw_resource_picture(0xc8, 0, B000758cc_fL + 1, 9);
-    FUN_00026400();
-    FUN_0002635c();
+    dialogue_draw_party_panel();
+    dialogue_play();
     if (n == 0x1f && quest_flag_test(0x3f)) B000698e0_b7[B00075618_b1.w * 0x71 + 0x49].wall = 0;
     if (n == 0x14 && !q && quest_flag_test(0x26) == 1) {
         B000755d2_ai = 0x3c;

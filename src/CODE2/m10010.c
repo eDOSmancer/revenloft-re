@@ -38,11 +38,11 @@ struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17
 extern unsigned char B00064d80_ay[];
 #define B00064d8b_a7 ((struct R22 *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
  
-extern void FUN_00026524(int); extern void quest_flag_set(int); extern void view_render_frame(void);
+extern void dialogue_start_encounter(int); extern void quest_flag_set(int); extern void view_render_frame(void);
 void story_strahd_returns(void)
 {
     int i;
-    FUN_00026524(0x1c);
+    dialogue_start_encounter(0x1c);
     quest_flag_set(0x3a);
     for (i = 0; i < B00075618_b1.nent; i++)
         if (B00064d8b_a7[i].type == 8) B00064d8b_a7[i].flags &= ~2;
@@ -55,7 +55,7 @@ void story_strahd_returns(void)
 /* story_possess_member: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the 0x248 offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
 /* story_possess_member @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
 int strcmp(const char *, const char *);
-extern int quest_flag_test(int); extern void FUN_00026524(int), quest_flag_set(int), quest_flag_clear(int);
+extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
 #define B000718f0_hO (B000718e0_iO[0].fl)
  extern unsigned char DAT_0005cf5a; 
 void story_possess_member(void)
@@ -63,7 +63,7 @@ void story_possess_member(void)
     int k, off; char *name;
     if (quest_flag_test(0x3d) == 1) return;
     if (quest_flag_test(0x20)) {
-        FUN_00026524(9);
+        dialogue_start_encounter(9);
         quest_flag_set(0x3d);
         quest_flag_clear(0x3c);
         k = 0;
@@ -88,7 +88,7 @@ void story_possess_member(void)
                 }
             }
         }
-        FUN_00026524(9);
+        dialogue_start_encounter(9);
         *(unsigned short *)((char *)&B000718f0_hO + k * 0x248) |= 0x100;
         (&DAT_0005cf5a)[k] = 1;
         quest_flag_set(0x3c);

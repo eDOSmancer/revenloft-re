@@ -3,13 +3,13 @@
 struct HS *B00062c00_hH;
 /* BSS end */
 /* Module: party_wears_body_armour, party_effective_hp, item_armour_enchant_bonus, item_armour_ac_value, party_armour_class, item_is_key, party_slot_identified,
-   party_set_slot_identified, container_slot_identified, container_set_slot_identified, item_is_elven_chain, party_wears_ring, FUN_0001f308, party_race_is_medium,
-   item_container_holds, item_container_remove, party_has_item, party_remove_item, item_container_weight, FUN_0001f66c, FUN_0001f790,
-   party_carried_weight, party_max_carry, party_encumbrance_level, FUN_0001fed0, FUN_0001ff3c, FUN_000200c8, FUN_00020108,
-   FUN_00020158, FUN_00020a70, FUN_00020bbc, FUN_00020fac, FUN_000210b4, FUN_0002118c, FUN_00021268,
-   FUN_000212ec, container_accepts_kind, container_put_item, member_scribe_scroll, FUN_000217a0, FUN_00021ad8, FUN_00021c20,
-   FUN_00021c3c, FUN_00021fb0, member_add_strength, member_base_strength, party_slot14_item_effects, item_is_thief_armour, FUN_00022180,
-   party_swap_members, FUN_00022724, FUN_00022988, FUN_00022c20, FUN_00022e70, debug_pick_item, FUN_00023118 */
+   party_set_slot_identified, container_slot_identified, container_set_slot_identified, item_is_elven_chain, party_wears_ring, inventory_draw_item_icon, party_race_is_medium,
+   item_container_holds, item_container_remove, party_has_item, party_remove_item, item_container_weight, inventory_draw_title_bar, inventory_describe_item,
+   party_carried_weight, party_max_carry, party_encumbrance_level, inventory_draw_ac_badge, inventory_draw_portrait_box, inventory_show_item_cursor, inventory_show_item_cursor_rect,
+   inventory_draw_character_sheet, inventory_draw_open_container, inventory_draw_paper_doll, inventory_open_container_anim, inventory_close_container_anim, inventory_draw_pack_grid, inventory_redraw_member,
+   inventory_enter, container_accepts_kind, container_put_item, member_scribe_scroll, inventory_swap_hand_slot, inventory_toggle_sheet, inventory_mode_is_click,
+   inventory_click_container, inventory_click_pack_grid, member_add_strength, member_base_strength, party_slot14_item_effects, item_is_thief_armour, inventory_click_doll,
+   party_swap_members, inventory_show_effects, inventory_show_load, inventory_show_ailments, inventory_panel_click, debug_pick_item, inventory_loop */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
 #define DAT_00057334 ((unsigned char *)((char *)DAT_00057330 + 0x4))
 #define VIEW_PTR_DAT_00057335 (*(short * *)((char *)DAT_00057330 + 0x5))
@@ -145,8 +145,8 @@ int item_is_key(int k)
 }
 
 /* ---- from build/var/mod/parts/p1f218.c */
-/* (party_slot_identified, FUN_000200c8: defined in this module) */
-/* round 62 second blind rewrite; the copies of party_slot_identified / FUN_000200c8 are the module definitions, expanded in line here */
+/* (party_slot_identified, inventory_show_item_cursor: defined in this module) */
+/* round 62 second blind rewrite; the copies of party_slot_identified / inventory_show_item_cursor are the module definitions, expanded in line here */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f218.c, f200c8.c) */
 
 unsigned char party_slot_identified(int i, int bit) { return (B000718e0_iO[i].r10b[8] & (1 << bit)) >> bit; }
@@ -164,7 +164,7 @@ void party_set_slot_identified(int i, int bit, int val)
 }
 
 /* ---- from build/var/mod/parts/p1f274.c */
-/* (container_slot_identified, container_set_slot_identified, FUN_000200c8, FUN_00021c20: defined in this module) */
+/* (container_slot_identified, container_set_slot_identified, inventory_show_item_cursor, inventory_mode_is_click: defined in this module) */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f274.c with the unsigned char return of m23f70's
    declaration, f1f290.c, f200c8.c) */
 
@@ -200,11 +200,11 @@ int party_wears_ring(int i, int v)
 }
 
 /* ---- from build/var/mod/parts/p1f308.c */
-/* FUN_0001f308 @ 0001f308 */
+/* inventory_draw_item_icon @ 0001f308 */
 #include "world.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
 extern short DAT_00056dae[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie (recipe 244); the element is none, same compare */ extern unsigned char DAT_0005d470[];
-void FUN_0001f308(int a, int b, int c, int i)
+void inventory_draw_item_icon(int a, int b, int c, int i)
 {
     if (DAT_00056dae[0]) { /* STANDIN: element 0 of the array view */
         unsigned char *m = ((unsigned char *)B000755d8_aw) + i * 0x41;
@@ -216,7 +216,7 @@ void FUN_0001f308(int a, int b, int c, int i)
 /* ---- from build/var/mod/parts/p1f368.c */
 /* party_race_is_medium @ 0001f368: 0 for a member of class 2, 3 or 4 (the party table byte at +0x14 of the 0x248-byte record), else 1.
    The table read is written out in each comparison (recipe 6): the code is the same as with one local, but the function then
-   has more than 20 expression nodes, so -oe does not expand it, and the original calls it from FUN_00020bbc and FUN_00022e70
+   has more than 20 expression nodes, so -oe does not expand it, and the original calls it from inventory_draw_paper_doll and inventory_panel_click
    (round 16; with `int t = ...` it has 16 nodes and is expanded into both callers). */
 
 int party_race_is_medium(int i)
@@ -360,10 +360,10 @@ int item_container_weight(int t)
 #undef PTR_DAT_00057335
 #define PTR_DAT_00057335 VIEW_PTR_DAT_00057335
 /* ---- from build/var/mod/parts/p1f66c.c */
-/* FUN_0001f66c @ 0001f66c: draw the decorated title bar with centred text s */
+/* inventory_draw_title_bar @ 0001f66c: draw the decorated title bar with centred text s */
 int rand(void);
 extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
-void FUN_0001f66c(char *s)
+void inventory_draw_title_bar(char *s)
 {
     int w, x, x4, lim, lim2;
     w = text_width(s, 1) + 16;
@@ -386,8 +386,8 @@ void FUN_0001f66c(char *s)
 
 /* ---- from build/var/mod/parts/p1f790.c */
 extern int item_container_weight(int t); /* module prototype */
-extern void FUN_0001f66c(char *s); /* module prototype */
-/* FUN_0001f790 @ 0001f790: show the description of item (name, enchantment when identified, damage or armour class, weight, capacity or charges) */
+extern void inventory_draw_title_bar(char *s); /* module prototype */
+/* inventory_describe_item @ 0001f790: show the description of item (name, enchantment when identified, damage or armour class, weight, capacity or charges) */
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
@@ -396,12 +396,12 @@ struct IT { char name[0x2f]; unsigned char cls, wt; signed char sub; unsigned ch
   extern char DAT_0005759c[], *DAT_00056d98; extern unsigned char DAT_00056dac, DAT_000567ec[]; extern void *DAT_00057f68; /* void * as in the module's other files (was int) */
 extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
  extern unsigned pf_ticks(void);
-void FUN_0001f790(int item, int ident)
+void inventory_describe_item(int item, int ident)
 {
     int hi; int lo; unsigned short w; char t[4]; unsigned char *p; /* STANDIN: hi declared before lo - the declaration order flips the item-pointer load / sum tie (t86 / t87) under -oa */
     gfx_put_block((int)DAT_00057f68, 0x62, 0, 0x10, 0x140);
     if (DAT_00056dac) {
-        FUN_0001f66c(DAT_0005759c);
+        inventory_draw_title_bar(DAT_0005759c);
         return;
     }
     res_string_get(t, 0x3f);
@@ -455,7 +455,7 @@ void FUN_0001f790(int item, int ident)
         strcat(DAT_0005759c, str_int_to_dec(DAT_000567ec[((struct IT *)B000755d8_aw)[item].sub]));
     }
     srand(item);
-    FUN_0001f66c(DAT_0005759c);
+    inventory_draw_title_bar(DAT_0005759c);
     srand(pf_ticks());
 }
 
@@ -522,10 +522,10 @@ int party_encumbrance_level(int i)
 extern int party_armour_class(int i); /* module prototype */
 extern int party_encumbrance_level(int i); /* module prototype */
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred)
-/* FUN_0001fed0 @ 0001fed0 */
+/* inventory_draw_ac_badge @ 0001fed0 */
  extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
 extern int DAT_00057f6c; /* int as in the module's other files (was char *): one declaration for the module */
-void FUN_0001fed0(int a)
+void inventory_draw_ac_badge(int a)
 {
     gfx_draw_res(party_encumbrance_level(a), 0x10, DAT_00057f6c + 0x44, 0x11, 2);
     gfx_draw_res(0, 0x10, DAT_00057f6c + 0x38, 0x10, 2);
@@ -534,12 +534,12 @@ void FUN_0001fed0(int a)
 
 #undef text_draw_centred
 /* ---- from build/var/mod/parts/p1ff3c.c */
-extern void FUN_0001fed0(int a); /* module prototype */
+extern void inventory_draw_ac_badge(int a); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap)
 /* Round 53 (module 0x1eee0 plain, 6 compiles + trace): the difference is the r * 0x100 temp t24 taking r's dying ECX (original EDX): t24 and r tie at savings 4; tw.py t24<t8 accepts only an insert of a 0/1-savings node at pre-sort 4/9/21/26 or one of 0/1/4 at 31 (cross-block). y before hp (19), r * 0x100 + base (5), hp in one statement (15), mx before hp (5), hp/mx/bar/y declared in the if block (5). Most likely untested cause: one more cross-block value of one use (a 0-savings node: under -oa a memory node, which is why the function matches without -ol / with other node sets). */
 /* Round 18 (module 0x1eee0, 5 lines): r * 0x100 is formed in a copy in the original (allocation order of r and its product); r declared last, r or r and pic in an inner block, the call nested in the argument list: no change. Round 27: in module 0x1eee0 it MATCHES under -oa (real 10.0a); under plain -ox (module best set, 36/56 vs 32/56) 181 lines (shift; 1 region). Instrument gate IDENTICAL (plain, truncated module): r = t9 (ECX), r*0x100 = t25 ties with r at savings 4 and follows r into ECX by the move bonus; whatif t25 before r: move r's node or insert a zero-savings node at 4/9/21/26/31 (what the -oa global nodes do); all 720 declaration orders of the six locals: one code. So the function decides for -oa unless a source gives plain -ox one cross-block node more; most likely untested cause: a kept value crossing the pic branch (none found that keeps the code). 0 real, 721 instrument. */
-/* FUN_0001ff3c @ 0001ff3c: draw party member i's portrait box: frame, name, portrait, health bar and status icons */
+/* inventory_draw_portrait_box @ 0001ff3c: draw party member i's portrait box: frame, name, portrait, health bar and status icons */
 /* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only under -oa. Without it the palette offset r * 0x100 is
    formed in r's own register (shl ecx,8) instead of a copy (mov edx,ecx; shl edx,8), and the record offset then
    takes other registers (181 lines). Q2: in the original r stays live (ecx) past that use. Not attempted further. */
@@ -550,7 +550,7 @@ extern int DAT_00057f6c, B000758e4_h7;  extern unsigned char DAT_0005cf70[];
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
 #define CU(i, o) (*(unsigned short *)(M000718e0_iO + (i) * 0x248 + (o)))
 #define CI(i, o) (*(int *)(M000718e0_iO + (i) * 0x248 + (o)))
-void FUN_0001ff3c(int i)
+void inventory_draw_portrait_box(int i)
 {
     int r, pic, hp, mx, bar, y;
     gfx_draw_resource_picture(0, DAT_00057f6c, 0, 2);
@@ -570,7 +570,7 @@ void FUN_0001ff3c(int i)
         else if (bar > 0x14) pf_video_fill_rect(0x50 - bar + 0x10, y, bar, 4, 0x43);
         else pf_video_fill_rect(0x50 - bar + 0x10, y, bar, 4, 0x57);
     }
-    FUN_0001fed0(i);
+    inventory_draw_ac_badge(i);
     if (CI(i, 0x132)) gfx_draw_res(0, 0x2a, DAT_00057f6c + 0x44, 0x13, 2);
     if (CU(i, 0x10) & 0x1f00) gfx_draw_res(0, 0x2a, DAT_00057f6c + 0x38, 0x12, 2);
 }
@@ -585,7 +585,7 @@ void FUN_0001ff3c(int i)
 
 
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
-void FUN_000200c8(unsigned spr, unsigned c)
+void inventory_show_item_cursor(unsigned spr, unsigned c)
 {
     if (spr >= 0xa7 && spr <= 0xc9) DAT_0005bf44 = 0x3a;
     gfx_page_show_with_item(DAT_0005c050, spr, c);
@@ -593,10 +593,10 @@ void FUN_000200c8(unsigned spr, unsigned c)
 }
 
 /* ---- from build/var/mod/parts/p20108.c */
-/* (FUN_00020108: defined in this module) */
-/* round 61 blind rewrite. The copy of FUN_00020108 ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
+/* (inventory_show_item_cursor_rect: defined in this module) */
+/* round 61 blind rewrite. The copy of inventory_show_item_cursor_rect ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
-void FUN_00020108(unsigned spr, unsigned c, int x, int y, int w, int h)
+void inventory_show_item_cursor_rect(unsigned spr, unsigned c, int x, int y, int w, int h)
 {
     if (spr >= 0xa7 && spr <= 0xc9) DAT_0005bf44 = 0x3a;
     gfx_page_copy_region_with_item(DAT_0005c050, spr, c, x, y, w, h);
@@ -605,7 +605,7 @@ void FUN_00020108(unsigned spr, unsigned c, int x, int y, int w, int h)
 
 /* ---- from build/var/mod/parts/p20158.c */
 extern int party_armour_class(int i); /* module prototype */
-/* FUN_00020158 @ 00020158: draw the character sheet of party member who: classes, levels, alignment, race and sex, the six ability scores (current and base), armour class, hit points and experience per class */
+/* inventory_draw_character_sheet @ 00020158: draw the character sheet of party member who: classes, levels, alignment, race and sex, the six ability scores (current and base), armour class, hit points and experience per class */
 /* MATCH round 65 lane AP (real 10.0a, -3s -ox -oe -ot -w0, module 0x1eee0 plain). From the round-42 draft: first ability loop rewritten with t / q / o (copies) - the old pair t149 410 / t316 404 was a savings gap; o and q as copies of one product tie at 404; declaration order searched (40 random, 2 MATCH). */
 #include <stdio.h>
 #include <string.h>
@@ -621,7 +621,7 @@ struct PCREC { char b[0x248]; };
 #define CC(w, o) (*(signed char *)(M000718e0_iO + (w) * 0x248 + (o)))
 #define CW(w, o) (*(short *)(M000718e0_iO + (w) * 0x248 + (o)))
 #define CI(w, o) (*(int *)(M000718e0_iO + (w) * 0x248 + (o)))
-void FUN_00020158(int who)
+void inventory_draw_character_sheet(int who)
 {
     unsigned o; int n; int y; int k; unsigned t; int x; unsigned q; int pct; /* STANDIN: declaration order (searched) decides the 404-savings tie order: q before o in the first ability loop, the +4 before the +1 induction in the class loop */
     gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 0x24, 2);
@@ -721,8 +721,8 @@ void FUN_00020158(int who)
 #undef CW
 #undef CI
 /* ---- from build/var/mod/parts/p20a70.c */
-extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
-/* FUN_00020a70: draw character c's open container window, part st (1, 2: the frame; 3: the slots with their items) */
+extern void inventory_draw_item_icon(int a, int b, int c, int i); /* module prototype */
+/* inventory_draw_open_container: draw character c's open container window, part st (1, 2: the frame; 3: the slots with their items) */
 #include "world.h"
 #include "records.h"
 #define DAT_00057330 ((struct CONT *)&DAT_00057330)
@@ -730,7 +730,7 @@ extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
 extern struct OPENC DAT_00056fa0[];
 extern int DAT_00057f6c;
 extern void gfx_draw_resource_picture(int, int, int, int), pf_video_fill_rect(int, int, int, int, int);
-void FUN_00020a70(int c, int st)
+void inventory_draw_open_container(int c, int st)
 {
     int kind, type, k;
     short *p;
@@ -750,7 +750,7 @@ void FUN_00020a70(int c, int st)
         for (k = 0; k < DAT_00057330[type].n; k++) {
             pf_video_fill_rect(k / DAT_00057330[type].cols * 0x22 + 0xdb, c * 80 + DAT_00057330[type].y0 + k % DAT_00057330[type].cols * 0x12, 0x20, 0x10, 0);
             if (p[k] != -1)
-                FUN_0001f308(k / DAT_00057330[type].cols * 0x22 + 0xdb, c * 80 + DAT_00057330[type].y0 + k % DAT_00057330[type].cols * 0x12, ITEMS[p[k]].f2d, p[k]);
+                inventory_draw_item_icon(k / DAT_00057330[type].cols * 0x22 + 0xdb, c * 80 + DAT_00057330[type].y0 + k % DAT_00057330[type].cols * 0x12, ITEMS[p[k]].f2d, p[k]);
         }
         break;
     }
@@ -759,9 +759,9 @@ void FUN_00020a70(int c, int st)
 #undef DAT_00057330
 /* ---- from build/var/mod/parts/p20bbc.c */
 extern int item_is_key(int k); /* module prototype */
-extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
+extern void inventory_draw_item_icon(int a, int b, int c, int i); /* module prototype */
 extern int party_race_is_medium(int i); /* module prototype */
-extern void FUN_00020a70(int c, int st); /* module prototype */
+extern void inventory_draw_open_container(int c, int st); /* module prototype */
 /* MATCH (round 70 lane BR, module set -3s -ox -oe -oa -ot -w0, real 10.0a): 1005/1005 standalone and in the merged module 0x1eee0. The two -oa memory nodes the plain list lacks are gone: the item-table pointer B000755d8_aw read through the level record (ITEMP, as in m307e8.c) and DAT_00057f6c read through its neighbour DAT_00057f68's address; with B000758d8_j3 as an array (lane BQ) the -oa list equals the plain list and the original registers follow (the +2 bytes were the register-choice mov/add). Before: lane BQ 1007/1005, 19 masked lines. */
 /* MATCH round 65 lane AV (plain -3s -ox -oe -ot -w0, real 10.0a): 1005/1005. From lane AP's 7-line draft (r65ap/best/f20bbc.c).
    The remaining pass-1 ties (class-10 record offsets before the 0x5e m*4 temp and x, the first-block sum, the 0x5c else-arm
@@ -788,24 +788,24 @@ struct YV { int v; };
 struct IP { unsigned char *p; };
 #define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer B000755d8_aw read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
 #define SPR(i) (*(short *)((ITEMP) + (i) * 0x41 + 0x2d))
-void FUN_00020bbc(int m)
+void inventory_draw_paper_doll(int m)
 {
     int side, it, spr, x;
     unsigned char *g;
     side = party_race_is_medium(m) ^ 1;
     { int a, b; a = side * 2; a += 5; b = RB(0x13); b += a; gfx_draw_resource_picture(0x72, DAT_00057f6c, b, 2); } /* STANDIN: first-block sum built in named locals */
-    if (RS(0x66) >= 0) FUN_0001f308(side * 0x15 + 0x72, DAT_00057f6c, SPR(6) + B000758d8_j3[0], 6);
+    if (RS(0x66) >= 0) inventory_draw_item_icon(side * 0x15 + 0x72, DAT_00057f6c, SPR(6) + B000758d8_j3[0], 6);
     if (RS(0x60) >= 0) {
         it = RS(0x60);
-        FUN_0001f308(0x72, DAT_00057f6c, SPR(it) + B000758d8_j3[0] + side, it);
+        inventory_draw_item_icon(0x72, DAT_00057f6c, SPR(it) + B000758d8_j3[0] + side, it);
     }
     if (RS(0x64) >= 0) {
         { int i8; i8 = RS(0x64); /* STANDIN: block-local id */
-        FUN_0001f308(side * 0x13 + 0x72, DAT_00057f6c, SPR(i8) + B000758d8_j3[0], i8); }
+        inventory_draw_item_icon(side * 0x13 + 0x72, DAT_00057f6c, SPR(i8) + B000758d8_j3[0], i8); }
     }
     if (RS(0x62) >= 0) {
         it = RS(0x62);
-        FUN_0001f308(side * 0x14 + 0x72, DAT_00057f6c, SPR(it) + B000758d8_j3[0], it);
+        inventory_draw_item_icon(side * 0x14 + 0x72, DAT_00057f6c, SPR(it) + B000758d8_j3[0], it);
     }
     if (RS(0x68) >= 0) {
         int x3, i2; /* STANDIN: block-local copies of x / it for the 0x68 block, x3 declared first (slot order) */
@@ -813,34 +813,34 @@ void FUN_00020bbc(int m)
         spr = SPR(i2) + B000758d8_j3[0];
         g = res_get(spr, 1);
         x3 = side * 0x12 + 0x72;
-        FUN_0001f308(x3, DAT_00057f6c, spr, i2);
+        inventory_draw_item_icon(x3, DAT_00057f6c, spr, i2);
         gfx_mirror_sprite(0, g);
-        FUN_0001f308(x3, 0x50 - g[6] * 8 + DAT_00057f6c, spr, i2);
+        inventory_draw_item_icon(x3, 0x50 - g[6] * 8 + DAT_00057f6c, spr, i2);
         gfx_mirror_sprite(0, g);
     }
     if (RS(0x58) >= 0) {
         pf_video_fill_rect(0xf8, DAT_00057f6c + 3, 0x20, 0x10, 0);
         { int i8; i8 = RS(0x58); /* STANDIN: block-local id */
-        FUN_0001f308(0xf8, DAT_00057f6c + 3, SPR(i8), i8); }
+        inventory_draw_item_icon(0xf8, DAT_00057f6c + 3, SPR(i8), i8); }
     }
     if (RS(0x5a) >= 0) {
         pf_video_fill_rect(0xf8, DAT_00057f6c + 0x3d, 0x20, 0x10, 0);
         it = RS(0x5a);
-        FUN_0001f308(0xf8, DAT_00057f6c + 0x3d, SPR(it), it);
+        inventory_draw_item_icon(0xf8, DAT_00057f6c + 0x3d, SPR(it), it);
     }
     if (RS(0x5c) >= 0) {
         int r;
         r = item_is_key(RS(0x5c)); /* STANDIN: result named before x so x is built after the call */
         x = side * 0x12; x += 0x72; /* STANDIN: two statements raise x's savings above the call result r */
-        if (r) FUN_0001f308(x, DAT_00057f6c, SPR(6) + B000758d8_j3[0] + 1, 6);
+        if (r) inventory_draw_item_icon(x, DAT_00057f6c, SPR(6) + B000758d8_j3[0] + 1, 6);
         else {
             int i5; i5 = RS(0x5c); /* STANDIN: block-local id */
-            FUN_0001f308(x, DAT_00057f6c, SPR(i5) + B000758d8_j3[0], i5);
+            inventory_draw_item_icon(x, DAT_00057f6c, SPR(i5) + B000758d8_j3[0], i5);
         }
     }
     if (RS(0x5e) >= 0) {
         int c; c = DAT_00056fa0[m * 4]; /* STANDIN: named compare value */
-        if (c != -1) FUN_00020a70(m, DAT_00056fa2[m * 4]);
+        if (c != -1) inventory_draw_open_container(m, DAT_00056fa2[m * 4]);
         else {
             if (item_is_key(RS(0x5e))) {
                 spr = SPR(6) + B000758d8_j3[0];
@@ -852,7 +852,7 @@ void FUN_00020bbc(int m)
             }
             g = res_get(spr, 1);
             gfx_mirror_sprite(0, g);
-            { int x5; x5 = side * 0x12 + 0x72; FUN_0001f308(x5, 0x4f - g[6] * 8 + DAT_00057f6c, spr, it); } /* STANDIN: named x */
+            { int x5; x5 = side * 0x12 + 0x72; inventory_draw_item_icon(x5, 0x4f - g[6] * 8 + DAT_00057f6c, spr, it); } /* STANDIN: named x */
             gfx_mirror_sprite(0, g);
         }
     }
@@ -867,19 +867,19 @@ void FUN_00020bbc(int m)
 #undef ITEMP
 #undef SPR
 /* ---- from build/var/mod/parts/p20fac.c */
-extern void FUN_00020bbc(int m); /* module prototype */
+extern void inventory_draw_paper_doll(int m); /* module prototype */
 #define DAT_00056fa0 ((unsigned char *)DAT_00056fa0)
 #undef DAT_00056fa2
 #define DAT_00056fa2 ((unsigned char *)VIEW_DAT_00056fa2)
-/* (FUN_00020108: defined in this module) */
-/* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own FUN_00020108, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of FUN_00020108 ahead of the function is the module's own definition (src/CODE2/f20108.c): it goes away when module 0x1eee0 becomes one module file. */
+/* (inventory_show_item_cursor_rect: defined in this module) */
+/* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own inventory_show_item_cursor_rect, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of inventory_show_item_cursor_rect ahead of the function is the module's own definition (src/CODE2/f20108.c): it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
-/* Round 37 (real 10.0a, module m1eee0 plain): the static show is FUN_00020108 expanded; in the merged module `FUN_00020108(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);` (the following ^= 1 is the callee's) leaves every matched function unchanged and moves FUN_00020bbc from 1076 to 1004/1005 bytes (show's copy sat in its extent); this function stays 336/264 (structural). */
-/* FUN_00020fac @ 00020fac: start portrait animation of slot k (face a, b, c): preload frames, then play four frames */
+/* Round 37 (real 10.0a, module m1eee0 plain): the static show is inventory_show_item_cursor_rect expanded; in the merged module `inventory_show_item_cursor_rect(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);` (the following ^= 1 is the callee's) leaves every matched function unchanged and moves inventory_draw_paper_doll from 1076 to 1004/1005 bytes (show's copy sat in its extent); this function stays 336/264 (structural). */
+/* inventory_open_container_anim @ 00020fac: start portrait animation of slot k (face a, b, c): preload frames, then play four frames */
 extern void *res_get(int, int); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char DAT_00058602; extern short DAT_00058600; extern int DAT_0005c050, DAT_0005bf44;
-void FUN_00020fac(int k, int a, int b, int c)
+void inventory_open_container_anim(int k, int a, int b, int c)
 {
     int r, i;
     DAT_00056fa0[k * 4] = a;
@@ -889,8 +889,8 @@ void FUN_00020fac(int k, int a, int b, int c)
     for (i = 0; i <= 3; i++) {
         gfx_set_draw_page(DAT_0005c050);
         DAT_00056fa2[k * 4] = i;
-        FUN_00020bbc(k);
-        FUN_00020108(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);
+        inventory_draw_paper_doll(k);
+        inventory_show_item_cursor_rect(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);
     }
 }
 
@@ -898,12 +898,12 @@ void FUN_00020fac(int k, int a, int b, int c)
 #undef DAT_00056fa2
 #define DAT_00056fa2 VIEW_DAT_00056fa2
 /* ---- from build/var/mod/parts/p210b4.c */
-extern void FUN_00020bbc(int m); /* module prototype */
-/* (FUN_00020108: defined in this module) */
-/* Round 71 lane FC: MATCH under the module set -3s -ox -oe -oa -ot -w0 (standalone and in the scratch merge). The call goes to the module's own FUN_00020108, expanded in line (the copy below is the module's definition, src/CODE2/f20108.c; it goes away when module 0x1eee0 becomes one module file). The code was right since round 69; left was the savings-122 tie of the expansion's parameter temps (x must be allocated before w, w before y: EDX / ECX / EDI) and, once that is right, the frame order of the three temps without a register (c, spr, h). Both follow from the order in which the FIRST RoughSortTemps leaves the six parameter temps (all rough savings 40): pass 1 takes its cross-block nodes in the reverse of that order, the slot sort takes its input from it. Three dead helper locals (a, b, c below) are entries of that first sort only: their stores survive InsDead (the helper is read by a later store), are counted by RoughSortTemps, and are deleted by AxeDeadCode before pass 1, so they add no node, no slot and no code. Found with a model of both sorts and of the slot sort (build/var/r71fc/m3.py, slot.py; each reproduces the real lists), then compiled once. In that model nothing smaller works: 0-2 such entries with 0-6 -oa memory nodes, memory-node counts 0-29 alone, dead stores to k / base / idx / i alone, entry-block spellings and declaration orders give no order with both the registers and the slots right (14 memory nodes give the registers but the slots c / h / spr rotated - compiled, p14a.c). */
+extern void inventory_draw_paper_doll(int m); /* module prototype */
+/* (inventory_show_item_cursor_rect: defined in this module) */
+/* Round 71 lane FC: MATCH under the module set -3s -ox -oe -oa -ot -w0 (standalone and in the scratch merge). The call goes to the module's own inventory_show_item_cursor_rect, expanded in line (the copy below is the module's definition, src/CODE2/f20108.c; it goes away when module 0x1eee0 becomes one module file). The code was right since round 69; left was the savings-122 tie of the expansion's parameter temps (x must be allocated before w, w before y: EDX / ECX / EDI) and, once that is right, the frame order of the three temps without a register (c, spr, h). Both follow from the order in which the FIRST RoughSortTemps leaves the six parameter temps (all rough savings 40): pass 1 takes its cross-block nodes in the reverse of that order, the slot sort takes its input from it. Three dead helper locals (a, b, c below) are entries of that first sort only: their stores survive InsDead (the helper is read by a later store), are counted by RoughSortTemps, and are deleted by AxeDeadCode before pass 1, so they add no node, no slot and no code. Found with a model of both sorts and of the slot sort (build/var/r71fc/m3.py, slot.py; each reproduces the real lists), then compiled once. In that model nothing smaller works: 0-2 such entries with 0-6 -oa memory nodes, memory-node counts 0-29 alone, dead stores to k / base / idx / i alone, entry-block spellings and declaration orders give no order with both the registers and the slots right (14 memory nodes give the registers but the slots c / h / spr rotated - compiled, p14a.c). */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
-/* FUN_000210b4 @ 000210b4: turn the portrait of party member i through its four frames */
+/* inventory_close_container_anim @ 000210b4: turn the portrait of party member i through its four frames */
 extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern int DAT_0005c050, DAT_0005bf44; extern short DAT_00058600; extern unsigned char DAT_00058602;
 #include "records.h"
@@ -911,7 +911,7 @@ extern int DAT_0005c050, DAT_0005bf44; extern short DAT_00058600; extern unsigne
 #undef DAT_00056fa2
 #define DAT_00056fa2 ((unsigned char *)VIEW_DAT_00056fa2)
 extern struct CURSOR DAT_000585fc;
-void FUN_000210b4(int i)
+void inventory_close_container_anim(int i)
 {
     int a; /* STANDIN: dead helper declared ahead of k - a first-rough-sort entry (savings 23) between t7 and k */
     int k = 3, base = i * 80, idx = i * 4;
@@ -919,9 +919,9 @@ void FUN_000210b4(int i)
     do {
         gfx_set_draw_page(DAT_0005c050);
         DAT_00056fa2[idx] = k;
-        FUN_00020bbc(i);
+        inventory_draw_paper_doll(i);
         a = k; b = k; c = k; /* STANDIN: dead stores, one loop reference each (rough +20); deleted by AxeDeadCode */
-        FUN_00020108(DAT_000585fc.id, DAT_00058602, 0xc4, base, 100, 0x50);
+        inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_00058602, 0xc4, base, 100, 0x50);
         b = k; c = k; /* STANDIN: second loop reference of b and c (rough 40) */
         k--;
     } while (k >= 0);
@@ -935,10 +935,10 @@ void FUN_000210b4(int i)
 #undef DAT_00056fa2
 #define DAT_00056fa2 VIEW_DAT_00056fa2
 /* ---- from build/var/mod/parts/p2118c.c */
-extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
-extern void FUN_00020bbc(int m); /* module prototype */
+extern void inventory_draw_item_icon(int a, int b, int c, int i); /* module prototype */
+extern void inventory_draw_paper_doll(int m); /* module prototype */
 /* Round 69 lane BQ: matches under the module set -3s -ox -oe -oa -ot -w0 (and plain -ot) with p initialised ahead of the loop. */
-/* FUN_0002118c @ 0002118c: draw the inventory panel of party member i: the 12 carried items in a 4 x 3 grid */
+/* inventory_draw_pack_grid @ 0002118c: draw the inventory panel of party member i: the 12 carried items in a 4 x 3 grid */
 /* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only without -ot (file flags -ox -oe). Under -ot the je over the
    loop body to the increment is a near jump (6 bytes, 224/220); every other byte is equal. The loop has a known
    count of 12, and with -ot the code generator aligns labels of such loops (cg DepthAlign), so the jump is sized
@@ -949,7 +949,7 @@ extern void FUN_00020bbc(int m); /* module prototype */
 #define M000718e0_iO ((char *)&B000718e0_iO)
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int DAT_00057f6c; 
-void FUN_0002118c(int i)
+void inventory_draw_pack_grid(int i)
 {
     short *p; int k, m;
     gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
@@ -959,64 +959,64 @@ void FUN_0002118c(int i)
         if (*p != -1) {
             m = *p * 0x41;
             if (*(volatile short *)p == 0xa6) gfx_draw_res(0, 0x127, DAT_00057f6c, *(short *)(((char *)B000755d8_aw) + m + 0x2d), 1);
-            else FUN_0001f308(k / 4 * 0x22 + 0x129, DAT_00057f6c + 5 + k % 4 * 0x12, *(short *)(((char *)B000755d8_aw) + m + 0x2d), *p);
+            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, DAT_00057f6c + 5 + k % 4 * 0x12, *(short *)(((char *)B000755d8_aw) + m + 0x2d), *p);
         }
     }
-    FUN_00020bbc(i);
+    inventory_draw_paper_doll(i);
 }
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p21268.c */
-extern void FUN_0001ff3c(int i); /* module prototype */
-extern void FUN_00020158(int who); /* module prototype */
-extern void FUN_0002118c(int i); /* module prototype */
-/* FUN_00021268 @ 00021268: redraw a party member's portrait area */
+extern void inventory_draw_portrait_box(int i); /* module prototype */
+extern void inventory_draw_character_sheet(int who); /* module prototype */
+extern void inventory_draw_pack_grid(int i); /* module prototype */
+/* inventory_redraw_member @ 00021268: redraw a party member's portrait area */
 #include "chars.h"
 extern void gfx_draw_resource_picture(int, int, int, int); extern void gfx_draw_frame(int, int, int, int, unsigned char);
 extern int DAT_00056f90[], DAT_00057f6c, DAT_00057f70;
-void FUN_00021268(int i)
+void inventory_redraw_member(int i)
 {
     if (*(unsigned short *)(CHAR_REC(i) + 0x10) & 0x8000) gfx_draw_resource_picture(0, DAT_00057f6c, 2, 2);
     else {
-        FUN_0001ff3c(i);
-        if (DAT_00056f90[i]) FUN_00020158(i);
-        else FUN_0002118c(i);
+        inventory_draw_portrait_box(i);
+        if (DAT_00056f90[i]) inventory_draw_character_sheet(i);
+        else inventory_draw_pack_grid(i);
     }
     if (i == DAT_00057f70) gfx_draw_frame(0, i * 80, 0x190, 0x50, 0x1a);
 }
 
 /* ---- from build/var/mod/parts/p212ec.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern void FUN_00021268(int i); /* module prototype */
-/* (FUN_000200c8: defined in this module) */
-/* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own FUN_000200c8, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of FUN_000200c8 ahead of the function is the module's own definition (src/CODE2/f200c8.c): it goes away when module 0x1eee0 becomes one module file. */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
+extern void inventory_redraw_member(int i); /* module prototype */
+/* (inventory_show_item_cursor: defined in this module) */
+/* Round 69 lane BQ: the static helper is gone - its out-of-line copy shifted the module (every static is emitted, also ahead of the first function); the call goes to the module's own inventory_show_item_cursor, which the compiler expands in line (defined earlier, <= 20 nodes). The copy of inventory_show_item_cursor ahead of the function is the module's own definition (src/CODE2/f200c8.c): it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
 
-/* Round 53 (module 0x1eee0 plain, 6 compiles + trace): with the static H replaced by FUN_000200c8 (expanded): 8 lines, the spr / c parameter temps of the expansion exchanged (t10 / t12 at 46): tw.py accepts removing the loop's constant 4, k, t6, t11 or several 46-temps, or inserting at 5-10. k in a block / do-while loop (8), the mem_alloc result in a local p before or after the store (8 / 10), assignment inside the argument (14). */
-/* Round 37 (real 10.0a, module m1eee0 plain): in the merged module the static H is a device: with H removed and the call written as FUN_000200c8(DAT_00058600, DAT_00058602) (expanded, recipe 26) FUN_00021268 matches in the module as well (37 -> 38/56: H's out-of-line copy had shifted it); FUN_000212ec itself stays at 27 lines (class C: spr's load must take EBX, which k held in the loop; forcing the 46-group, 400 orders: 27). This file keeps H because alone it cannot see FUN_000200c8's body (the module file would). */
-/* FUN_000212ec @ 000212ec: redraw the four party portraits, rebuild the side panel and show the page */
-/* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): H plus the following `DAT_0005c050 ^= 1` is FUN_000200c8(DAT_00058600,
-   DAT_00058602) expanded (recipe 26; FUN_000200c8 and FUN_00020108 are never called in the original, only expanded).
-   The static copy H is emitted in the module and shifts its neighbours. With the call to the module's FUN_000200c8
+/* Round 53 (module 0x1eee0 plain, 6 compiles + trace): with the static H replaced by inventory_show_item_cursor (expanded): 8 lines, the spr / c parameter temps of the expansion exchanged (t10 / t12 at 46): tw.py accepts removing the loop's constant 4, k, t6, t11 or several 46-temps, or inserting at 5-10. k in a block / do-while loop (8), the mem_alloc result in a local p before or after the store (8 / 10), assignment inside the argument (14). */
+/* Round 37 (real 10.0a, module m1eee0 plain): in the merged module the static H is a device: with H removed and the call written as inventory_show_item_cursor(DAT_00058600, DAT_00058602) (expanded, recipe 26) inventory_redraw_member matches in the module as well (37 -> 38/56: H's out-of-line copy had shifted it); inventory_enter itself stays at 27 lines (class C: spr's load must take EBX, which k held in the loop; forcing the 46-group, 400 orders: 27). This file keeps H because alone it cannot see inventory_show_item_cursor's body (the module file would). */
+/* inventory_enter @ 000212ec: redraw the four party portraits, rebuild the side panel and show the page */
+/* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): H plus the following `DAT_0005c050 ^= 1` is inventory_show_item_cursor(DAT_00058600,
+   DAT_00058602) expanded (recipe 26; inventory_show_item_cursor and inventory_show_item_cursor_rect are never called in the original, only expanded).
+   The static copy H is emitted in the module and shifts its neighbours. With the call to the module's inventory_show_item_cursor
    and its second parameter `unsigned c` (it still matches alone; with `unsigned char c` the byte is loaded with
    mov bl) only the registers of spr/c are swapped (original spr ebx, c eax): Q1 no clobber; Q2 equal; Q3 order of
    the two parameter temporaries of the expansion; Q4 -. Without -oa; with -oa the H form matches. Tried 3
-   (real call, unsigned c, int c). Not changed: needs FUN_000200c8 visible, which the file cannot hold alone. */
+   (real call, unsigned c, int c). Not changed: needs inventory_show_item_cursor visible, which the file cannot hold alone. */
 extern void gfx_set_draw_page(unsigned char), gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void);
 extern void *mem_alloc(int);
 extern int DAT_0005c050, DAT_00057f6c, DAT_0005bf44; extern void *DAT_00057f68; extern short DAT_00058600; extern unsigned char DAT_00058602, DAT_0005d680[]; /* STANDIN: DAT_0005d680 declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none (recipe 244) */
-void FUN_000212ec(void)
+void inventory_enter(void)
 {
     int k;
     gfx_set_draw_page(DAT_0005c050);
     for (k = 0; k < 4; k++) {
         DAT_00057f6c = k * 0x50;
-        FUN_00021268(k);
+        inventory_redraw_member(k);
     }
     DAT_00057f68 = mem_alloc(0x1400);
     gfx_get_block(DAT_00057f68, 0x62, 0, 0x10, 0x140);
-    FUN_0001f790(DAT_00058600, DAT_00058602);
-    FUN_000200c8(DAT_00058600, DAT_00058602);
+    inventory_describe_item(DAT_00058600, DAT_00058602);
+    inventory_show_item_cursor(DAT_00058600, DAT_00058602);
     ui_click_flush();
     DAT_0005d680[0] = 1; /* STANDIN: element 0 of the array view */
 }
@@ -1091,7 +1091,7 @@ int container_put_item(int c, int s, int n, int f)
 #undef M000718e0_iO
 #undef FLAGS
 /* ---- from build/var/mod/parts/p21630.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
  
 
 /* member_scribe_scroll @ 00021630: character c reads the mage scroll item n: learn the spell into its empty cell, or say why not; 1 when learnt */
@@ -1129,7 +1129,7 @@ int member_scribe_scroll(int c, int n)
         strcat(DAT_0005759c, DAT_00056da0);
         DAT_00056dac = 1;
         DAT_00056da8 = pf_ticks() + 0x36;
-        FUN_0001f790(DAT_00058600, DAT_00058602);
+        inventory_describe_item(DAT_00058600, DAT_00058602);
         M000718e0_iO[c].mage[lvl][idx].lo = 0;
         M000718e0_iO[c].mage[lvl][idx].hi = 0;
         return 1;
@@ -1138,7 +1138,7 @@ int member_scribe_scroll(int c, int n)
     }
     DAT_00056dac = 1;
     { unsigned v; v = pf_ticks() + 0x36; DAT_00056da8 = v; } /* STANDIN: the time through a named temp - one more in-block node ahead of the -oa memory nodes puts the hoisted lvl * 10 ahead of idx (idx to the frame as in the original) */
-    FUN_0001f790(DAT_00058600, DAT_00058602);
+    inventory_describe_item(DAT_00058600, DAT_00058602);
     return 0;
 }
 
@@ -1146,17 +1146,17 @@ int member_scribe_scroll(int c, int n)
 /* ---- from build/var/mod/parts/p217a0.c */
 extern void party_set_slot_identified(int i, int bit, int val); /* module prototype */
 extern int party_wears_ring(int i, int v); /* module prototype */
-extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern void FUN_0001fed0(int a); /* module prototype */
-extern void FUN_00020bbc(int m); /* module prototype */
+extern void inventory_draw_item_icon(int a, int b, int c, int i); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
+extern void inventory_draw_ac_badge(int a); /* module prototype */
+extern void inventory_draw_paper_doll(int m); /* module prototype */
 extern int container_put_item(int c, int s, int n, int f); /* module prototype */
 extern int member_scribe_scroll(int c, int n); /* module prototype */
 
 
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
 
-/* FUN_000217a0: exchange the item in hand with character i's inventory slot s */
+/* inventory_swap_hand_slot: exchange the item in hand with character i's inventory slot s */
 #include "world.h"
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
@@ -1165,9 +1165,9 @@ extern struct CURSOR DAT_000585fc;
 extern int DAT_00057f6c;
 extern void gfx_set_draw_page(unsigned char), cursor_set_held_item(short, unsigned char), quest_flag_set(int);
 extern void pf_video_fill_rect(int, int, int, int, int);
-extern void FUN_00013a78(int, int);
+extern void spellbook_fit_mage_slots(int, int);
 extern int spell_caster_slot(int, int);
-void FUN_000217a0(int i, int s, int mode)
+void inventory_swap_hand_slot(int i, int s, int mode)
 {
     unsigned it, h;
     int hf, f, y, x, r;
@@ -1180,22 +1180,22 @@ void FUN_000217a0(int i, int s, int mode)
     if (it == 0xa6) {
         if (h >= 0xa7 && h <= 0xc9 && member_scribe_scroll(i, h)) {
             cursor_set_held_item(-1, 0);
-            FUN_0001f790(-1, 0);
+            inventory_describe_item(-1, 0);
         }
         return;
     }
     if (it == 0x35 && h >= 0x61 && h <= 0x64) {
         quest_flag_set(h - 0x61);
         cursor_set_held_item(-1, 0);
-        FUN_0001f790(-1, 0);
+        inventory_describe_item(-1, 0);
         return;
     }
     if (h != -1 || it != -1) {
         gfx_set_draw_page(DAT_0005c050);
         if (h != -1 && it != -1 && ITEMS[it].cls == 1 && mode && container_put_item(i, s, h, hf)) {
-            FUN_0001fed0(i);
-            FUN_0001f790(-1, 0);
-            FUN_000200c8(-1, 0);
+            inventory_draw_ac_badge(i);
+            inventory_describe_item(-1, 0);
+            inventory_show_item_cursor(-1, 0);
             return;
         }
         M000718e0_iO[i].inv[s] = h;
@@ -1204,25 +1204,25 @@ void FUN_000217a0(int i, int s, int mode)
             y = s / 4 * 0x22 + 0x129;
             x = DAT_00057f6c + 5 + s % 4 * 0x12;
             pf_video_fill_rect(y, x, 0x20, 0x10, 0);
-            if (h != -1) FUN_0001f308(y, x, ITEMS[h].f2d, M000718e0_iO[i].inv[s]);
-        } else FUN_00020bbc(i);
-        FUN_0001fed0(i);
-        FUN_0001f790(it, f);
-        if (it != -1) FUN_000200c8(it, f);
-        else FUN_000200c8(-1, 0);
+            if (h != -1) inventory_draw_item_icon(y, x, ITEMS[h].f2d, M000718e0_iO[i].inv[s]);
+        } else inventory_draw_paper_doll(i);
+        inventory_draw_ac_badge(i);
+        inventory_describe_item(it, f);
+        if (it != -1) inventory_show_item_cursor(it, f);
+        else inventory_show_item_cursor(-1, 0);
     }
     if (!party_wears_ring(i, 0x48) && r == 1 && spell_caster_slot(1, i))
-        FUN_00013a78(i, M000718e0_iO[i].lvl[spell_caster_slot(1, i)]);
+        spellbook_fit_mage_slots(i, M000718e0_iO[i].lvl[spell_caster_slot(1, i)]);
     if (M000718e0_iO[i].inv[14] == 0x67 || M000718e0_iO[i].inv[15] == 0x67) M000718e0_iO[i].f132 |= 0x400000;
     else M000718e0_iO[i].f132 &= ~0x400000;
 }
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p21ad8.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern void FUN_00021268(int i); /* module prototype */
-/* (FUN_000200c8, FUN_00020108: defined in this module) */
-/* round 62 second blind rewrite; the copies of FUN_000200c8 / FUN_00020108 are the module definitions, expanded in line here */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
+extern void inventory_redraw_member(int i); /* module prototype */
+/* (inventory_show_item_cursor, inventory_show_item_cursor_rect: defined in this module) */
+/* round 62 second blind rewrite; the copies of inventory_show_item_cursor / inventory_show_item_cursor_rect are the module definitions, expanded in line here */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f200c8.c, f20108.c) */
 extern void gfx_page_show_with_item(int, short, unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern int DAT_0005bf44, DAT_0005c050;
@@ -1232,7 +1232,7 @@ extern int DAT_0005bf44, DAT_0005c050;
 extern void gfx_set_draw_page(unsigned char);
 extern int DAT_00056f90[], DAT_00057f6c;
 extern struct CURSOR DAT_000585fc;
-void FUN_00021ad8(int i, int mode)
+void inventory_toggle_sheet(int i, int mode)
 {
     int k, v;
     if (mode & 2) {
@@ -1241,25 +1241,25 @@ void FUN_00021ad8(int i, int mode)
         for (k = 0; k < 4; k++) {
             DAT_00057f6c = k * 0x50;
             DAT_00056f90[k] = v;
-            FUN_00021268(k);
+            inventory_redraw_member(k);
         }
     } else {
         DAT_00056f90[i] ^= 1;
         gfx_set_draw_page(DAT_0005c050);
-        FUN_00021268(i);
+        inventory_redraw_member(i);
     }
-    FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-    if (mode & 2) FUN_000200c8(DAT_000585fc.id, DAT_000585fc.f);
-    else FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
+    inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+    if (mode & 2) inventory_show_item_cursor(DAT_000585fc.id, DAT_000585fc.f);
+    else inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
 }
 
 /* ---- from build/var/mod/parts/p21c20.c */
 extern int item_container_weight(int t); /* module prototype */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern void FUN_00020bbc(int m); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
+extern void inventory_draw_paper_doll(int m); /* module prototype */
 
 
-/* FUN_00021c3c: click at (x, y) in character i's open container window: exchange the item in hand with the slot */
+/* inventory_click_container: click at (x, y) in character i's open container window: exchange the item in hand with the slot */
 #include "world.h"
 #include "records.h"
 #define DAT_00057330 ((struct CONT *)&DAT_00057330)
@@ -1269,12 +1269,12 @@ extern struct CURSOR DAT_000585fc;
 extern int DAT_00056f90[];
 extern void gfx_set_draw_page(unsigned char);
 
-/* layout-only copy of src/CODE2/f21c20.c: the original's jump table of FUN_00021c3c follows it directly */
-int FUN_00021c20(int mode) { return (mode & 2) == 0; }
+/* layout-only copy of src/CODE2/f21c20.c: the original's jump table of inventory_click_container follows it directly */
+int inventory_mode_is_click(int mode) { return (mode & 2) == 0; }
 
 
 
-int FUN_00021c3c(int i, int x, int y, int mode)
+int inventory_click_container(int i, int x, int y, int mode)
 {
     int h, of, row, s, t, w, hf, o;
     short *p;
@@ -1318,10 +1318,10 @@ int FUN_00021c3c(int i, int x, int y, int mode)
                                 gfx_set_draw_page(DAT_0005c050);
                                 p[s] = h;
                                 container_set_slot_identified(t, s, hf);
-                                FUN_00020bbc(i);
-                                FUN_0001f790(o, of);
-                                if (o != -1) FUN_000200c8(o, of);
-                                else FUN_000200c8(-1, 0);
+                                inventory_draw_paper_doll(i);
+                                inventory_describe_item(o, of);
+                                if (o != -1) inventory_show_item_cursor(o, of);
+                                else inventory_show_item_cursor(-1, 0);
                             }
                         }
                     }
@@ -1334,16 +1334,16 @@ int FUN_00021c3c(int i, int x, int y, int mode)
 
 #undef DAT_00057330
 /* ---- from build/var/mod/parts/p21fb0.c */
-extern void FUN_000217a0(int i, int s, int mode); /* module prototype */
-/* FUN_00021fb0 @ 00021fb0: click on the spell grid of member a at (b, c): select the cell (early return 0, the index accumulated as idx = row * 4; idx += col) */
+extern void inventory_swap_hand_slot(int i, int s, int mode); /* module prototype */
+/* inventory_click_pack_grid @ 00021fb0: click on the spell grid of member a at (b, c): select the cell (early return 0, the index accumulated as idx = row * 4; idx += col) */
  extern int DAT_00056f90[];
-int FUN_00021fb0(int a, int b, int c, int d)
+int inventory_click_pack_grid(int a, int b, int c, int d)
 {
     int idx;
     if ((d & 2) || DAT_00056f90[a] != 0) return 0;
     idx = (b - 0x129) / 0x22 % 0x20 * 4;
     idx += (c - 5) / 0x12 % 0x10;
-    FUN_000217a0(a, idx, 1);
+    inventory_swap_hand_slot(a, idx, 1);
     return 1;
 }
 
@@ -1407,12 +1407,12 @@ int item_is_thief_armour(int k)
 
 /* ---- from build/var/mod/parts/p22180.c */
 extern int item_is_key(int k); /* module prototype */
-extern void FUN_00020fac(int k, int a, int b, int c); /* module prototype */
-extern void FUN_000210b4(int i); /* module prototype */
-extern void FUN_000217a0(int i, int s, int mode); /* module prototype */
+extern void inventory_open_container_anim(int k, int a, int b, int c); /* module prototype */
+extern void inventory_close_container_anim(int i); /* module prototype */
+extern void inventory_swap_hand_slot(int i, int s, int mode); /* module prototype */
 extern void party_slot14_item_effects(int i, int old, int new); /* module prototype */
 extern int item_is_thief_armour(int k); /* module prototype */
-/* FUN_00022180 @ 00022180: drop the item in hand on character c's paper doll at (x, y), or pick the item under (x, y) when the hand is empty; 1 when a slot was used */
+/* inventory_click_doll @ 00022180: drop the item in hand on character c's paper doll at (x, y), or pick the item under (x, y) when the hand is empty; 1 when a slot was used */
 /* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only under -oa (490 lines without, from the first item-table
    access on). Not attempted this round. */
 #include "world.h"
@@ -1428,7 +1428,7 @@ extern struct HS *B00062c00_hH; extern int DAT_00056f90[]; extern short DAT_0005
  
 extern int member_has_class(int, int);
 
-int FUN_00022180(int c, int x, int y, int mask)
+int inventory_click_doll(int c, int x, int y, int mask)
 {
     int s, it, k, v;
     s = -1;
@@ -1464,13 +1464,13 @@ int FUN_00022180(int c, int x, int y, int mask)
     v = *(short *)((char *)M00071920_bM + (s * 2 + c * 0x248));
     if ((unsigned)v >= 0x7e && (unsigned)v <= 0x86) return 0;
     if (s == 0xf || s == 0xe) {
-        if (s == 0xf && ((unsigned char *)B000755d8_aw)[v * 0x41 + 0x2f] == 1) FUN_000210b4(c);
-        FUN_000217a0(c, s, 0);
+        if (s == 0xf && ((unsigned char *)B000755d8_aw)[v * 0x41 + 0x2f] == 1) inventory_close_container_anim(c);
+        inventory_swap_hand_slot(c, s, 0);
         if (s == 0xf && ((struct I *)((unsigned char *)B000755d8_aw))[it].type == 1)
-            FUN_00020fac(c, DAT_00057334[((struct I *)((unsigned char *)B000755d8_aw))[it].kind * 10], ((struct I *)((unsigned char *)B000755d8_aw))[it].kind, it);
+            inventory_open_container_anim(c, DAT_00057334[((struct I *)((unsigned char *)B000755d8_aw))[it].kind * 10], ((struct I *)((unsigned char *)B000755d8_aw))[it].kind, it);
     } else {
         if (s == 0x14) party_slot14_item_effects(c, v, it);
-        FUN_000217a0(c, s, 1);
+        inventory_swap_hand_slot(c, s, 1);
     }
     return 1;
 }
@@ -1479,7 +1479,7 @@ int FUN_00022180(int c, int x, int y, int mask)
 #undef M00071920_bM
 #pragma pack()
 /* ---- from build/var/mod/parts/p22470.c */
-extern void FUN_00021268(int i); /* module prototype */
+extern void inventory_redraw_member(int i); /* module prototype */
 /* Round 69 lane BQ: converted to the module set -3s -ox -oe -oa -ot -w0 (two copies out and back below). Before: MATCH (round 65 lane AW) party_swap_members, module 0x1eee0 plain -3s -ox -oe -ot -w0, 691/691 (realcc). From the b1 draft (c/e byte tie): t = a * 0x50 copied through t2 (+1 in-block node, t web savings 94 -> 88), the first a * 0x50 argument as (a + a * 4) << 4 (same lea/add/shl, other multiply temps), and the declaration order pb, tmp, b, k, c, pa, u, e, t (t2 last; searched with the r64ak model). */
 #include "world.h"
 #define DAT_00056fa0 ((unsigned char (*)[4])DAT_00056fa0)
@@ -1511,14 +1511,14 @@ void party_swap_members(int a)
     int t2; /* STANDIN: copy-through temp for t */
     gfx_set_draw_page(DAT_0005c050);
     DAT_00057f70 = a;
-    FUN_00021268(a);
+    inventory_redraw_member(a);
     gfx_page_copy_region(DAT_0005c050, 0, (a + a * 4) << 4, 0x190, 0x50); /* STANDIN: a * 0x50 spelled as its lea/add/shl expansion (other temps) */
     while (mouse_poll_buttons());
     while (!mouse_poll_buttons());
     b = DAT_00059e33 / 0x50;
     DAT_00057f70 = -1;
     if (b == a) {
-        FUN_00021268(a);
+        inventory_redraw_member(a);
         gfx_page_copy_region(DAT_0005c050, 0, a * 0x50, 0x190, 0x50);
     } else {
         DAT_0005d681 = 0;
@@ -1544,11 +1544,11 @@ void party_swap_members(int a)
         }
         t2 = a * 0x50; t = t2; /* STANDIN: copy through t2 (+1 in-block node) */
         DAT_00057f6c = t;
-        FUN_00021268(a);
+        inventory_redraw_member(a);
         gfx_page_copy_region(DAT_0005c050, 0, t, 0x190, 0x50);
         t = b * 0x50;
         DAT_00057f6c = t;
-        FUN_00021268(b);
+        inventory_redraw_member(b);
         gfx_page_copy_region(DAT_0005c050, 0, t, 0x190, 0x50);
         for (k = 0; k < DAT_0005c038; k++) {
             if (B00074900_bn[k].owner == (unsigned short)a) B00074900_bn[k].owner = b;
@@ -1565,15 +1565,15 @@ void party_swap_members(int a)
 #undef DAT_00056fa0
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p22724.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
 extern int party_carried_weight(int i); /* module prototype */
 extern int party_max_carry(int i); /* module prototype */
 extern int party_encumbrance_level(int i); /* module prototype */
-extern void FUN_0001ff3c(int i); /* module prototype */
-extern void FUN_00021268(int i); /* module prototype */
-/* (FUN_00020108: defined in this module) */
-/* round 62 second blind rewrite; the FUN_00020108 copy is the module definition (src/CODE2/f20108.c), expanded in line here as in f22c20.c */
-/* FUN_00022724: show party member i's condition list (copy of the module's FUN_00020108 ahead, expanded in line) */
+extern void inventory_draw_portrait_box(int i); /* module prototype */
+extern void inventory_redraw_member(int i); /* module prototype */
+/* (inventory_show_item_cursor_rect: defined in this module) */
+/* round 62 second blind rewrite; the inventory_show_item_cursor_rect copy is the module definition (src/CODE2/f20108.c), expanded in line here as in f22c20.c */
+/* inventory_show_effects: show party member i's condition list (copy of the module's inventory_show_item_cursor_rect ahead, expanded in line) */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
@@ -1588,13 +1588,13 @@ extern char DAT_0005759c[]; extern int B000758dc_cl;
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
  extern struct CURSOR DAT_000585fc;
-void FUN_00022724(int i)
+void inventory_show_effects(int i)
 {
     int k, m, y, n;
     DAT_00056dac = 0;
     if (M000718e0_iO[i].f132) {
         gfx_set_draw_page(DAT_0005c050);
-        FUN_0001ff3c(i);
+        inventory_draw_portrait_box(i);
         gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
         if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
         y = 0x88;
@@ -1607,14 +1607,14 @@ void FUN_00022724(int i)
                 y += 0x12;
             }
         }
-        FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-        FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
+        inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+        inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         gfx_set_draw_page(DAT_0005c050);
-        FUN_00021268(i);
-        FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-        FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
+        inventory_redraw_member(i);
+        inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+        inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
         while (mouse_poll_buttons()) ;
         ui_click_flush();
     }
@@ -1622,14 +1622,14 @@ void FUN_00022724(int i)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p22988.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
 extern int party_carried_weight(int i); /* module prototype */
 extern int party_max_carry(int i); /* module prototype */
 extern int party_encumbrance_level(int i); /* module prototype */
-extern void FUN_0001ff3c(int i); /* module prototype */
-extern void FUN_00021268(int i); /* module prototype */
-/* (FUN_00020108: defined in this module) */
-/* round 61 blind rewrite. The copy of FUN_00020108 ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
+extern void inventory_draw_portrait_box(int i); /* module prototype */
+extern void inventory_redraw_member(int i); /* module prototype */
+/* (inventory_show_item_cursor_rect: defined in this module) */
+/* round 61 blind rewrite. The copy of inventory_show_item_cursor_rect ahead of the function is the module's own definition (src/CODE2/f20108.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
@@ -1642,12 +1642,12 @@ extern int DAT_00057f6c, DAT_00056f90[]; extern unsigned char DAT_00056dac;
 #include "records.h"
 extern struct CURSOR DAT_000585fc; /* struct CURSOR from records.h as in the module's other files */
 extern char DAT_0005759c[];
-void FUN_00022988(int i)
+void inventory_show_load(int i)
 {
     int wt, band, xp;
     DAT_00056dac = 0;
     gfx_set_draw_page(DAT_0005c050);
-    FUN_0001ff3c(i);
+    inventory_draw_portrait_box(i);
     gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
     if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
     wt = party_carried_weight(i);
@@ -1661,25 +1661,25 @@ void FUN_00022988(int i)
     text_draw_right(0x96, DAT_00057f6c + 0x45, str_int_to_dec(wt), 1);
     res_string_get(DAT_0005759c, 0x268 + band);
     text_draw_centred(0xa4, DAT_00057f6c + 6, 0x3c, DAT_0005759c, 1);
-    FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-    FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
+    inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+    inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
     while (mouse_poll_buttons()) ;
     while (!mouse_poll_buttons()) ;
     gfx_set_draw_page(DAT_0005c050);
-    FUN_00021268(i);
-    FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-    FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
+    inventory_redraw_member(i);
+    inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+    inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
     while (mouse_poll_buttons()) ;
     ui_click_flush();
 }
 
 /* ---- from build/var/mod/parts/p22c20.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
 extern int party_carried_weight(int i); /* module prototype */
 extern int party_max_carry(int i); /* module prototype */
 extern int party_encumbrance_level(int i); /* module prototype */
-extern void FUN_0001ff3c(int i); /* module prototype */
-extern void FUN_00021268(int i); /* module prototype */
+extern void inventory_draw_portrait_box(int i); /* module prototype */
+extern void inventory_redraw_member(int i); /* module prototype */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
@@ -1694,13 +1694,13 @@ extern char DAT_0005759c[]; extern int B000758dc_cl;
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
  extern struct CURSOR DAT_000585fc;
-void FUN_00022c20(int i)
+void inventory_show_ailments(int i)
 {
     int k, m, y;
     DAT_00056dac = 0;
     if (M000718e0_iO[i].fl & 0x1f00) {
         gfx_set_draw_page(DAT_0005c050);
-        FUN_0001ff3c(i);
+        inventory_draw_portrait_box(i);
         gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
         if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
         y = 0x88;
@@ -1712,14 +1712,14 @@ void FUN_00022c20(int i)
                 y += 0x12;
             }
         }
-        FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-        FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
+        inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+        inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
         gfx_set_draw_page(DAT_0005c050);
-        FUN_00021268(i);
-        FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
-        FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
+        inventory_redraw_member(i);
+        inventory_describe_item(DAT_000585fc.id, DAT_000585fc.f);
+        inventory_show_item_cursor_rect(DAT_000585fc.id, DAT_000585fc.f, 0, DAT_00057f6c, 400, 0x50);
         while (mouse_poll_buttons()) ;
         ui_click_flush();
     }
@@ -1728,30 +1728,30 @@ void FUN_00022c20(int i)
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p22e70.c */
 extern int party_race_is_medium(int i); /* module prototype */
-extern void FUN_00021ad8(int i, int mode); /* module prototype */
-extern int FUN_00021c3c(int i, int x, int y, int mode); /* module prototype */
-extern int FUN_00021fb0(int a, int b, int c, int d); /* module prototype */
-extern int FUN_00022180(int c, int x, int y, int mask); /* module prototype */
+extern void inventory_toggle_sheet(int i, int mode); /* module prototype */
+extern int inventory_click_container(int i, int x, int y, int mode); /* module prototype */
+extern int inventory_click_pack_grid(int a, int b, int c, int d); /* module prototype */
+extern int inventory_click_doll(int c, int x, int y, int mask); /* module prototype */
 extern void party_swap_members(int a); /* module prototype */
-extern void FUN_00022724(int i); /* module prototype */
-extern void FUN_00022988(int i); /* module prototype */
-extern void FUN_00022c20(int i); /* module prototype */
+extern void inventory_show_effects(int i); /* module prototype */
+extern void inventory_show_load(int i); /* module prototype */
+extern void inventory_show_ailments(int i); /* module prototype */
 #define DAT_00056fa0 ((signed char *)DAT_00056fa0)
 #define M000718e0_iO ((char *)&B000718e0_iO)
-/* FUN_00022e70 @ 00022e70: click (x, y) on the party side panel: find the member and the region, run its handler; mode bit 2: free the panel and redraw afterwards */
+/* inventory_panel_click @ 00022e70: click (x, y) on the party side panel: find the member and the region, run its handler; mode bit 2: free the panel and redraw afterwards */
 /* In module 0x1eee0, 2026-11-10: matches alone, not in context: the module defines party_race_is_medium (16 nodes) and
-   -oe expands it here; the original calls it (also from FUN_00020bbc). Every spelling of party_race_is_medium that matches
+   -oe expands it here; the original calls it (also from inventory_draw_paper_doll). Every spelling of party_race_is_medium that matches
    alone has at most 20 nodes (casts 18, CHAR_REC 19, CHAR_REC + (int) 20; tools/nodecount.py); a switch gives
    other code. Open: the original's party_race_is_medium had more nodes, or lies in another module. Blocked (6 tries). */
 
 extern void mem_free(void *), view_redraw_screen(void), mouse_poll_move_input(void);
 extern int DAT_00057f6c; extern char DAT_00056ea0[], DAT_00056db0[];
-/* struct HS: defined above */ extern struct HS *B00062c00_hH; /* the hot-spot table pointer typed as in FUN_00022180 (was char *): one declaration for the module */  extern void *DAT_00057f68;
+/* struct HS: defined above */ extern struct HS *B00062c00_hH; /* the hot-spot table pointer typed as in inventory_click_doll (was char *): one declaration for the module */  extern void *DAT_00057f68;
 static int P(int mode)
 {
     return (mode & 2) == 0;
 }
-void FUN_00022e70(int x, int y, int mode)
+void inventory_panel_click(int x, int y, int mode)
 {
     int i;
     i = y / 0x50;
@@ -1761,7 +1761,7 @@ void FUN_00022e70(int x, int y, int mode)
     if (!party_race_is_medium(i)) B00062c00_hH = (struct HS *)DAT_00056ea0;
     else B00062c00_hH = (struct HS *)DAT_00056db0;
     if (DAT_00056fa0[i * 4] != -1 && x >= 0xdb && x <= 0x11f && y >= 5 && y <= 0x4d) {
-        if (FUN_00021c3c(i, x, y, mode)) return;
+        if (inventory_click_container(i, x, y, mode)) return;
     }
     if (x < 0x10) {
         party_swap_members(i);
@@ -1773,20 +1773,20 @@ void FUN_00022e70(int x, int y, int mode)
         goto done;
     }
     if (x >= 0x45 && x <= 0x60 && y >= 0x39 && y <= 0x4d) {
-        FUN_00021ad8(i, mode);
+        inventory_toggle_sheet(i, mode);
         return;
     }
     if (x >= 0x129 && x <= 0x18c && y >= 5 && y <= 0x4a && (mode & 1)) {
-        if (FUN_00021fb0(i, x, y, mode)) return;
+        if (inventory_click_pack_grid(i, x, y, mode)) return;
         goto done;
     }
     if (x >= 0x6e && x <= 0x123 && y >= 2 && y <= 0x4d && (mode & 1)) {
-        if (FUN_00022180(i, x, y, mode)) return;
+        if (inventory_click_doll(i, x, y, mode)) return;
         goto done;
     }
-    if (x >= 0x10 && x <= 0x27 && y >= 0x44 && y <= 0x4d && (mode & 1)) { FUN_00022988(i); goto done; }
-    if (x >= 0x2b && x <= 0x40 && y >= 0x39 && y <= 0x42 && (mode & 1)) { FUN_00022c20(i); goto done; }
-    if (x >= 0x2b && x <= 0x40 && y >= 0x44 && y <= 0x4d && (mode & 1)) FUN_00022724(i);
+    if (x >= 0x10 && x <= 0x27 && y >= 0x44 && y <= 0x4d && (mode & 1)) { inventory_show_load(i); goto done; }
+    if (x >= 0x2b && x <= 0x40 && y >= 0x39 && y <= 0x42 && (mode & 1)) { inventory_show_ailments(i); goto done; }
+    if (x >= 0x2b && x <= 0x40 && y >= 0x44 && y <= 0x4d && (mode & 1)) inventory_show_effects(i);
 done:
     if (mode & 2) {
         mem_free(DAT_00057f68);
@@ -1798,7 +1798,7 @@ done:
 #undef DAT_00056fa0
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p230a0.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
 /* debug_pick_item @ 000230a0: drag the scroll bar with the mouse until a click; a left click jumps there */
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short DAT_00059e33; extern int B000758e8_jC, DAT_0005c050;
@@ -1812,7 +1812,7 @@ void debug_pick_item(void)
         if (v == last) continue;
         if (v > B000758e8_jC) v = B000758e8_jC;
         gfx_set_draw_page(DAT_0005c050);
-        FUN_0001f790(v, 0);
+        inventory_describe_item(v, 0);
         last = v;
         gfx_page_copy_region(DAT_0005c050, 0x62, 0, 0x10, 0x140);
     }
@@ -1820,17 +1820,17 @@ void debug_pick_item(void)
 }
 
 /* ---- from build/var/mod/parts/p23118.c */
-extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern void FUN_000212ec(void); /* module prototype */
-/* FUN_00023118 @ 00023118: main loop of the inventory/paperdoll screen (tail-calls clock_state_pop) */
+extern void inventory_describe_item(int item, int ident); /* module prototype */
+extern void inventory_enter(void); /* module prototype */
+/* inventory_loop @ 00023118: main loop of the inventory/paperdoll screen (tail-calls clock_state_pop) */
 extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
-extern unsigned DAT_00056da8; extern unsigned char DAT_00056dac, DAT_0005d680[], DAT_00058602; /* STANDIN: DAT_0005d680 as an array, as FUN_000212ec declares it (one declaration for the module) */ extern short DAT_00058600; extern int B000755d0_ao, B000755d4_ak;
-void FUN_00023118(void)
+extern unsigned DAT_00056da8; extern unsigned char DAT_00056dac, DAT_0005d680[], DAT_00058602; /* STANDIN: DAT_0005d680 as an array, as inventory_enter declares it (one declaration for the module) */ extern short DAT_00058600; extern int B000755d0_ao, B000755d4_ak;
+void inventory_loop(void)
 {
     DAT_00056da8 = 0;
     DAT_00056dac = 0;
     clock_state_push(0);
-    FUN_000212ec();
+    inventory_enter();
     while (DAT_0005d680[0] == 1) {
         if (pf_key_peek() == 0x44 && DAT_00058600 != -1)
             floor_item_drop(0x80, DAT_00058600, DAT_00058602, B000755d0_ao, B000755d4_ak, 1, 1);
@@ -1838,7 +1838,7 @@ void FUN_00023118(void)
             if (pf_ticks() > DAT_00056da8) {
                 DAT_00056da8 = 0;
                 DAT_00056dac = 0;
-                FUN_0001f790(DAT_00058600, DAT_00058602);
+                inventory_describe_item(DAT_00058600, DAT_00058602);
             }
         }
         ui_click_dispatch();

@@ -396,7 +396,7 @@ extern void level_remove_story_door(void); /* module prototype */
 #define DAT_00057f84 ((void *)DAT_00057f84)
 /* cine_end @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
 void *memset(void *, int, unsigned);
-extern void mem_free(void *), pf_file_close(int), FUN_0001ec1c(void), snd_sfx_stop(void), snd_music_fade_out(int), gfx_clear_both_pages(void), gfx_set_palette(unsigned char *), cursor_show(void);
+extern void mem_free(void *), pf_file_close(int), credits_run(void), snd_sfx_stop(void), snd_music_fade_out(int), gfx_clear_both_pages(void), gfx_set_palette(unsigned char *), cursor_show(void);
 extern void quest_flag_set(int), snd_music_wait_fade(void), snd_music_stop(void), level_enter(int), party_give_item(int), pal_load(unsigned char *, int, int, char *, int);
 extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), clock_state_pop(void);
 extern int snd_music_get_group(void);
@@ -411,7 +411,7 @@ void cine_end(int sc, int s, int v, int f, int p)
 {
     mem_free(DAT_00057f84);
     pf_file_close(DAT_00057f7c);
-    if (sc == 10 || sc == 11) FUN_0001ec1c();
+    if (sc == 10 || sc == 11) credits_run();
     snd_sfx_stop();
     snd_music_fade_out(0x9c4);
     gfx_clear_both_pages();

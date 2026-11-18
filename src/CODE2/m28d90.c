@@ -190,7 +190,7 @@ void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigne
 struct ME { int x, y, lim; };
 extern struct ME DAT_00058290[4];
 extern void mouse_init_cursor(void), cursor_show(void), gfx_clear_both_pages(void), cursor_hide(void), game_exit(int), snd_music_stop(void), gfx_present_page(void);
-extern int mouse_poll_buttons(void), cine_play(int), FUN_00017b94(void); extern void *res_get(int, int);
+extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void); extern void *res_get(int, int);
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_set_palette(unsigned char *);
 extern unsigned char DAT_0005c054[], DAT_0005880d[], DAT_00059e39, DAT_0005c02c, DAT_0005c02b; extern int B00064090_dP, B00064094_eL;
@@ -230,7 +230,7 @@ void front_title_menu(void)
                 cursor_show();
                 pal_load(DAT_0005c054, 0, 0, "COLORS", 0x100);
                 gfx_set_palette(DAT_0005c054);
-                done = FUN_00017b94() == 0;
+                done = save_screen_load() == 0;
                 if (done) {
                     DAT_0005c02c = B00064090_dP;
                     DAT_0005c02b = B00064094_eL;

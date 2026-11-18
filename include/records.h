@@ -44,7 +44,7 @@ struct PC {
 /* each file declares `extern struct PC B000718e0_iO[];` itself: tools/mergemod.py turns a file-level declaration that
    differs from an earlier part's into a cast view of the one symbol, which it cannot do for a header's */
 
-/* spell panel line: 2 panels of 90 lines of 0x22 bytes at 0x75900 (0xbf4 per panel); FUN_000331c0 fills, FUN_00033438 reads */
+/* spell panel line: 2 panels of 90 lines of 0x22 bytes at 0x75900 (0xbf4 per panel); spellpanel_build_list fills, spellpanel_click reads */
 struct SPL { char name[0x1e]; signed char lvl, idx, who, kind; };
 
 /* item record: 0x41 bytes each in the block B000755d8_aw points to (the pointer itself is a scalar, world.h) */
@@ -68,7 +68,7 @@ struct MTYPE { char name[0x16]; unsigned short rad; char p18[0x1a]; int imm; cha
 /* container type: 10 bytes each at 0x57330 */
 struct CONT { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
 
-/* open container of a character: 4 records of 4 bytes at 0x56fa0 (hud_click_hand fills, FUN_00020a70 / FUN_00020bbc / FUN_00021c3c read) */
+/* open container of a character: 4 records of 4 bytes at 0x56fa0 (hud_click_hand fills, inventory_draw_open_container / inventory_draw_paper_doll / inventory_click_container read) */
 struct OPENC { signed char kind, type, st, item; };
 
 /* monster / entity: B00075618_b1.nent records of 0x16 bytes at 0x64d80 (position 16.16, cell, type, timer, hit points) */
@@ -102,12 +102,12 @@ struct DRAWE { unsigned short id; char p2[4]; unsigned short mon; short f8; unsi
 
 /* cursor record at 0x585fc: cursor enabled, sprite shown, held item and its identified flag (the image buffer at 0x58603
    follows and stays its own array symbol). Round 47: with on / spr / id / f as members of ONE symbol gfx_page_show_with_item and
-   gfx_page_copy_region_with_item match (as scalars they are four -oa memory nodes that order the allocator's ties); FUN_00025e38 needs at
+   gfx_page_copy_region_with_item match (as scalars they are four -oa memory nodes that order the allocator's ties); dialogue_speak_answer needs at
    least id + f in it. */
 struct CURSOR { short on, spr, id; unsigned char f; };
 
 /* mouse record at 0x59e31: position, buttons, pointer shown, the page it is drawn on (the saved background at 0x59e3a
-   stays its own array symbol). Round 47: FUN_00024ca4 (x, y, b), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, pg).
+   stays its own array symbol). Round 47: dialogue_choose_member_to_drop (x, y, b), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, pg).
    struct MS in f1a254 / f195c0 is the first three members. */
 struct MOUSE { short x, y, b, on; unsigned char pg; };
 

@@ -428,7 +428,7 @@ extern char DAT_0005759c[], *PTR_s__s_loses_a_level__000567dc;
 extern int DAT_0005d8a8[];
 extern unsigned short DAT_00057d9a[][20], DAT_00057d9c[][20];
 extern unsigned char DAT_0005cf5a[];
-extern void FUN_00013c04(int, int), FUN_00013a78(int, int), hud_msg_post(char *);
+extern void spellbook_fit_priest_slots(int, int), spellbook_fit_mage_slots(int, int), hud_msg_post(char *);
 #define LV(p, c) (*(short *)(M000718e0_iO + 0x20 + (c) * 2 + (p) * 0x248))
 #define L0 (*(short *)(M000718e0_iO + 0x20 + p * 0x248))
 #define L1 (*(short *)(M000718e0_iO + 0x22 + p * 0x248))
@@ -451,13 +451,13 @@ void advance_drain_level(int p)
     if (lv > 1) {
         LV(p, c)--;
         *(int *)(M000718e0_iO + 0x26 + p * 0x248 + c * 4) = DAT_00057d9a[CB(0x15, p * 0x248 + c)][LV(p, c)] * 1000 + (DAT_00057d9c[CB(0x15, p * 0x248 + c)][LV(p, c)] - DAT_00057d9a[CB(0x15, p * 0x248 + c)][LV(p, c)]) * 1000 / 2;
-        if (CB(0x15, p * 0x248) == 1) FUN_00013c04(p, L0);
-        if (CB(0x15, p * 0x248) == 4) FUN_00013a78(p, L0);
-        if (CB(0x16, p * 0x248) == 4) FUN_00013a78(p, L1);
-        if (CB(0x17, p * 0x248) == 4) FUN_00013a78(p, L2);
-        if (CB(0x15, p * 0x248) == 3) FUN_00013c04(p, L0);
-        if (CB(0x16, p * 0x248) == 3) FUN_00013c04(p, L1);
-        if (CB(0x17, p * 0x248) == 3) FUN_00013c04(p, L2);
+        if (CB(0x15, p * 0x248) == 1) spellbook_fit_priest_slots(p, L0);
+        if (CB(0x15, p * 0x248) == 4) spellbook_fit_mage_slots(p, L0);
+        if (CB(0x16, p * 0x248) == 4) spellbook_fit_mage_slots(p, L1);
+        if (CB(0x17, p * 0x248) == 4) spellbook_fit_mage_slots(p, L2);
+        if (CB(0x15, p * 0x248) == 3) spellbook_fit_priest_slots(p, L0);
+        if (CB(0x16, p * 0x248) == 3) spellbook_fit_priest_slots(p, L1);
+        if (CB(0x17, p * 0x248) == 3) spellbook_fit_priest_slots(p, L2);
         DAT_0005cf5a[p] = 1;
         if (DAT_0005d681[p / 2] && DAT_0005d8a8[p / 2] == p) DAT_0005d681[p / 2] = 2;
         sprintf(DAT_0005759c, PTR_s__s_loses_a_level__000567dc, M000718e0_iO + p * 0x248);
@@ -736,7 +736,7 @@ extern void advance_gain_level_hp(int c, int k, int l); /* module prototype */
 #define M000719ea_cm ((unsigned char *)&B000719ea_cm)
 /* party_award_xp @ 0001dda4: share xp among the active party members and their classes; announce and apply level gains */
 int sprintf(char *, const char *, ...);
-extern int spell_caster_slot(int, int);  extern void FUN_00013ea4(int, int), FUN_00013de4(int, int), hud_msg_post(char *);
+extern int spell_caster_slot(int, int);  extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int), hud_msg_post(char *);
 extern char DAT_0005759c[], *PTR_s__s_gains_a__000567e4; extern unsigned short DAT_00057d9c[][20];
  
 #define U16(a, o) (*(unsigned short *)((a) + (o)))
@@ -767,8 +767,8 @@ void party_award_xp(int xp)
             if (S16(M00071900_bm, who * 0x248 + c * 2) != lvl) {
                 S16(M00071900_bm, who * 0x248 + c * 2) = lvl;
                 if (spell_caster_slot(0, who) >= 0) {
-                    if (S8(M000718f5_h2, who * 0x248) == 1) FUN_00013ea4(who, lvl);
-                    else FUN_00013de4(who, lvl);
+                    if (S8(M000718f5_h2, who * 0x248) == 1) spellbook_init_paladin(who, lvl);
+                    else spellbook_init_cleric(who, lvl);
                 }
                 sprintf(DAT_0005759c, PTR_s__s_gains_a__000567e4, M000718e0_iO + who * 0x248);
                 hud_msg_post(DAT_0005759c);
@@ -897,7 +897,7 @@ extern int mon_respawn_random_cell(int i); /* module prototype */
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, mid : 11, st : 2; };
 extern int mon_type_is_hostile(int), quest_flag_test(int);
 
-extern void quest_flag_set(int), view_render_frame(void), gfx_present_page(void), FUN_00026524(int), floor_item_drop(int, int, int, int, int, int, int), script_run_trigger(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
+extern void quest_flag_set(int), view_render_frame(void), gfx_present_page(void), dialogue_start_encounter(int), floor_item_drop(int, int, int, int, int, int, int), script_run_trigger(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
 extern int DAT_0005c6c8, DAT_0005bf44, B000758bc_al, B000758c0_kK;
 extern unsigned char DAT_0005bf38;
 extern char *B00072230_c4;
@@ -931,7 +931,7 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
             view_render_frame();
             gfx_present_page();
             DAT_0005bf38 = 1;
-            FUN_00026524(1);
+            dialogue_start_encounter(1);
             return;
         }
     } else if (m->type == 0x21) level_open_wall_by_monster(m);

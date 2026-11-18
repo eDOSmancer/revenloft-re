@@ -42,8 +42,8 @@ void level_init_neighbour_offsets(void)
 /* ---- from build/var/mod/parts/p271d0.c */
 /* level_write_checked (write len bytes or report the error) and level_save_work: save the current level state to work\levNNN.dat: header, map rows, the two per-column object lists, monsters, items, doors, event table, map size, automap and the variable block, then the section offset table at offset 1 */
 #include "world.h"
-extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), FUN_00011558(void);
-extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), FUN_00011c28(void);
+extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), automap_build_cells(void);
+extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), automap_notes_size(void);
 extern unsigned char DAT_0005a79d, DAT_0005cf50, DAT_00051760[], DAT_00055760[];
 extern char DAT_0005819c[], *DAT_00058190, *DAT_00058194;
 
@@ -56,8 +56,8 @@ void level_write_checked(void *p, int len, int fd)
     if (pf_file_write(p, len, fd) != len) sys_fatal(DAT_00058190);
 }
 
-extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), FUN_00011558(void);
-extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), FUN_00011c28(void);
+extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), automap_build_cells(void);
+extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), automap_notes_size(void);
 extern unsigned char DAT_0005a79d, DAT_0005cf50, DAT_00051760[], DAT_00055760[];
 extern char DAT_0005819c[], *DAT_00058190, *DAT_00058194;
 extern unsigned short B000698e0_b7[];
@@ -129,9 +129,9 @@ void level_save_work(int lvl)
     o6 = o5 + 0x514;
     level_write_checked(&B00075618_b1.w, 2, fd);
     level_write_checked(&B00075618_b1.h, 2, fd);
-    FUN_00011558();
+    automap_build_cells();
     level_write_checked(DAT_00051760, B00075618_b1.w * B00075618_b1.h, fd);
-    n = FUN_00011c28();
+    n = automap_notes_size();
     level_write_checked(&n, 4, fd);
     level_write_checked(DAT_00055760, n, fd);
     pf_file_seek(1, 0, fd);

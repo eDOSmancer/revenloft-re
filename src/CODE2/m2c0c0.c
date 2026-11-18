@@ -209,7 +209,7 @@ extern void ui_draw_stone_frame(int win, int x, int y, int w, int h); /* module 
 #define M000718e0_iO ((char *)&B000718e0_iO)
 /* hud_party_say @ 0002c77c: party member i says string s: bubble sized to the text, portrait, text, wait for a click */
 void *memset(void *, int, unsigned);
-extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), FUN_00024118(unsigned char *, char *, int);
+extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int mouse_poll_buttons(void);
 extern int DAT_0005c050, B000758e4_h7, DAT_0005bf2c, B00075614_lm; extern unsigned char DAT_0005759c[];  extern short DAT_0005a6be, DAT_0005a6bc;
@@ -221,7 +221,7 @@ void hud_party_say(int i, int s)
     gfx_page_show_back();
     gfx_set_draw_page(DAT_0005c050);
     res_string_get(DAT_0005759c, s);
-    FUN_00024118(DAT_0005759c, buf, 0x800);
+    dialogue_expand_alternatives(DAT_0005759c, buf, 0x800);
     n = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
     n++;
     pic = *(unsigned char *)(M000718e0_iO + i * 0x248 + 0x13) * 0x17 + B000758e4_h7 + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
@@ -1194,7 +1194,7 @@ extern int party_status_icon(int i); /* module prototype */
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
 #define res_get ((int *(*)(int, int))res_get)
 /* hud_draw_party_panels @ 0002f494: redraw the dirty party portraits: dead marker or face, health bar, status overlays and hands, then flip each slot */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_centred(int, int, int, char *, int), hud_draw_caster_icon(int, int), gfx_page_copy_region(int, int, int, int, int), FUN_00033024(int, int);
+extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_centred(int, int, int, char *, int), hud_draw_caster_icon(int, int), gfx_page_copy_region(int, int, int, int, int), spellpanel_draw(int, int);
 
 extern int party_effective_hp(int);
 extern char *str_int_to_dec(int);
@@ -1252,8 +1252,8 @@ void hud_draw_party_panels(int flip)
         }
         if (flip) gfx_page_copy_region(DAT_0005c050, 0x113, y, 0x7d, 0x35);
     }
-    if (DAT_0005d681[0] == 2) FUN_00033024(0, flip);
-    if (DAT_0005d682 == 2) FUN_00033024(1, flip);
+    if (DAT_0005d681[0] == 2) spellpanel_draw(0, flip);
+    if (DAT_0005d682 == 2) spellpanel_draw(1, flip);
 }
 
 #undef DAT_0005d681
@@ -1466,7 +1466,7 @@ char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 void *memset(void *, int, unsigned); int sprintf(char *, const char *, ...);
 extern int pf_key_is_down(int), pf_key_peek(void), pf_shift_state(int), pf_ticks(void), kbd_take_space(void);
-extern void mouse_poll_move_input(void), FUN_00017874(void), FUN_000177a0(void);
+extern void mouse_poll_move_input(void), save_quick_load(void), save_quick_save(void);
 extern void sys_frame_mark(void), party_expire_effects(void), party_motion_update(void), door_anim_step(void);
 extern void gfx_page_show(int), snd_sfx_flush_queue(void), game_menu(void);
 extern void ui_click_dispatch(void), mouse_toggle_capture(void);
@@ -1499,7 +1499,7 @@ void game_main_loop(void)
         mouse_poll_move_input();
         switch ((unsigned short)pf_key_peek()) {
         case 0x53:
-            FUN_000177a0();
+            save_quick_save();
             break;
         case 0x149:
             if (pf_key_is_down(0x48)) { B000758fc_kL = 4; B000758fe_j6 = 1; }
@@ -1534,7 +1534,7 @@ void game_main_loop(void)
             B000758fc_kL = -1;
             break;
         case 0x52:
-            if (pf_shift_state(3)) FUN_00017874();
+            if (pf_shift_state(3)) save_quick_load();
             break;
         case 0x54:
             sprintf(DAT_0005759c, PTR_DAT_0005bee4, DAT_0005cf4c >> 16, ((DAT_0005cf4c >> 16) + 1) % 24);
@@ -1680,7 +1680,7 @@ extern void sys_check_disk_space(void); /* module prototype */
 #define res_load ((void (*)(char *, int))res_load)
 /* game_init @ 00030440: start the game: title, palette, music, load or create the party, set up the view; resume a saved game (arg) when one exists */
 void *memset(void *, int, unsigned);
-extern void sys_init(char *, int), ui_set_msgbox_style(char *, int, char), gfx_set_mode(int), gfx_set_palette(unsigned char *), FUN_00015e38(void), snd_music_set_volume(int);
+extern void sys_init(char *, int), ui_set_msgbox_style(char *, int, char), gfx_set_mode(int), gfx_set_palette(unsigned char *), options_load(void), snd_music_set_volume(int);
 extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
 extern void sys_quit_enable(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), res_lock(char *, int), mouse_init_cursor(void), cursor_show(void), level_enter(int);
 extern char *DAT_0005f050; extern int B000758dc_cl;
@@ -1695,7 +1695,7 @@ void game_init(int arg)
     memset(DAT_0005c054, 0, 0x300);
     gfx_set_palette(DAT_0005c054);
     gfx_clear_both_pages();
-    FUN_00015e38();
+    options_load();
     snd_music_set_volume(0x5a);
     r = pf_file_exists("CHARS", 0);
     B00072224_hh = pf_file_open_read("t");

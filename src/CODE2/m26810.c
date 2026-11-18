@@ -103,7 +103,7 @@ void party_clear_start_spells(int i)
 
 /* party_init_new @ 00026adc: initialise a new party: members 2 and 3 absent, clear the tables, give each present member class equipment and spells */
 void *memset(void *, int, unsigned);
-extern int advance_thac0(int); extern void FUN_00013ea4(int, int), party_clear_start_spells(int), FUN_00013de4(int, int);
+extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), party_clear_start_spells(int), spellbook_init_cleric(int, int);
 #define B000719eb_cp ((char *)((char *)&B000718e0_iO + 267)) /* STANDIN: view, B000718e0_iO + 0x10b */
 #define B00071c33_jl ((char *)((char *)&B000718e0_iO + 851)) /* STANDIN: view, B000718e0_iO + 0x353 */
 #define B000718f0_hO (B000718e0_iO[0].fl)
@@ -142,7 +142,7 @@ void party_init_new(void)
         CB(k, 0x131) = 0;
         if (C8(k, 0x15) == 1) {
             CB(k, 0x131) |= 4;
-            FUN_00013ea4(k, CS(k, 0x20));
+            spellbook_init_paladin(k, CS(k, 0x20));
         }
         if (C8(k, 0x15) == 4 || C8(k, 0x16) == 4 || C8(k, 0x17) == 4) {
             CS(k, 0x40) = 0xa6;
@@ -151,15 +151,15 @@ void party_init_new(void)
         }
         if (C8(k, 0x15) == 3) {
             CB(k, 0x131) |= 1;
-            FUN_00013de4(k, CS(k, 0x20));
+            spellbook_init_cleric(k, CS(k, 0x20));
         }
         if (C8(k, 0x16) == 3) {
             CB(k, 0x131) |= 1;
-            FUN_00013de4(k, CS(k, 0x22));
+            spellbook_init_cleric(k, CS(k, 0x22));
         }
         if (C8(k, 0x17) == 3) {
             CB(k, 0x131) |= 1;
-            FUN_00013de4(k, CS(k, 0x24));
+            spellbook_init_cleric(k, CS(k, 0x24));
         }
     }
 }

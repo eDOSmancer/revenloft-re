@@ -10,29 +10,29 @@ char B00062850_hl[160];
 char B000627b0_dn[160];
 char B00062760_fl[80];
 /* BSS end */
-/* Module: FUN_00013a78, FUN_00013c04, FUN_00013de4, FUN_00013ea4, ui_msg_box_wait, FUN_00014040, FUN_00014100,
-   FUN_00014228, FUN_000143f4, FUN_000144d0, FUN_0001461c, spell_caster_slot, FUN_0001518c, FUN_00015578,
-   FUN_00015698, FUN_00015984, FUN_00015a14, FUN_00015aa4, FUN_00015bdc, FUN_00015c84, FUN_00015d34,
-   FUN_00015dd0, FUN_00015e38, FUN_00015eec, FUN_00016008, FUN_000162ac, FUN_00016354, FUN_00016444,
-   FUN_00016548, FUN_000166e8, FUN_00016c68, FUN_00017070, FUN_0001719c, FUN_000171b8, FUN_00017378,
-   FUN_000173a0, FUN_000175cc, FUN_000177a0, FUN_00017874, FUN_00017938, FUN_000179e0, FUN_00017b94,
+/* Module: spellbook_fit_mage_slots, spellbook_fit_priest_slots, spellbook_init_cleric, spellbook_init_paladin, ui_msg_box_wait, rest_area_enclosed, rest_blocked,
+   rest_wandering_monster, rest_count_unlearned, rest_cast_cure, rest_party, spell_caster_slot, spellbook_draw_list, spellbook_leave_palette,
+   spellbook_adjust_count, spellbook_palette_peek, spellbook_palette_dim, spellbook_menu, spellbook_slots_for_level, spellbook_screen_priest, spellbook_screen_mage,
+   options_save, options_load, options_draw, options_draw_background, options_drag_click_speed, options_drag_palette, options_drag_distancing,
+   options_screen, save_write, save_update_fixture_flag, save_list_slots, save_free_slot_images, save_draw_slot_screen, save_delete_dir_files,
+   save_copy_dir, save_edit_slot_name, save_quick_save, save_quick_load, save_read, save_screen_save, save_screen_load,
    ui_confirm_dialogue, ui_msg_panel, game_menu
    Module file (tools/modfile.py, round 23): not a verified module; the build splices the functions that match here.
    (no function of this module is layout-only any more) */
 /* ---- from src/CODE2/wip/f13a78.c */
-extern void FUN_00015bdc(int mode, int i, int row, unsigned char *tbl); /* module prototype */
-/* Round 18: MATCH in module 0x13a78, written like its matched priest twin FUN_00013c04: `row--;` as a statement and the declarations hi, k, lo, lev (the frame slots follow), and the low-nibble clamp as `lo + e.lo > cap`. Earlier: NEAR MISS 395/395, slots only: every instruction matches (nibble bitfield, record index inline in every access); only the frame slots of the compiler temporaries differ (orig lev*4 0x14, i*0x248 0xc, its +10 copy 0x1c, lo 0x10, hi 4; here 0x20, 0x1c, 0x14, 8, 0xc). Declaration orders (24), init orders, row pointers/offsets and byte arithmetic tried */
-/* FUN_00013a78 @ 00013a78: after a level change, clamp the memorised (low nibble) and prepared (high nibble) spell counts of member i to the slots of the new table row */
+extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl); /* module prototype */
+/* Round 18: MATCH in module 0x13a78, written like its matched priest twin spellbook_fit_priest_slots: `row--;` as a statement and the declarations hi, k, lo, lev (the frame slots follow), and the low-nibble clamp as `lo + e.lo > cap`. Earlier: NEAR MISS 395/395, slots only: every instruction matches (nibble bitfield, record index inline in every access); only the frame slots of the compiler temporaries differ (orig lev*4 0x14, i*0x248 0xc, its +10 copy 0x1c, lo 0x10, hi 4; here 0x20, 0x1c, 0x14, 8, 0xc). Declaration orders (24), init orders, row pointers/offsets and byte arithmetic tried */
+/* spellbook_fit_mage_slots @ 00013a78: after a level change, clamp the memorised (low nibble) and prepared (high nibble) spell counts of member i to the slots of the new table row */
 struct NB { unsigned char lo : 4, hi : 4; };
 
 #include "chars.h"
 #define B0007194a_al ((struct NB *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
 extern unsigned char DAT_00056210[], DAT_00056208[]; extern int DAT_00056440[]; 
-void FUN_00013a78(int i, int row)
+void spellbook_fit_mage_slots(int i, int row)
 {
     int hi; int k; int lo; int lev;
     row--;
-    FUN_00015bdc(1, i, row, DAT_00056210);
+    spellbook_slots_for_level(1, i, row, DAT_00056210);
     for (lev = 0; lev < 8; lev++) {
         lo = 0;
         hi = 0;
@@ -48,23 +48,23 @@ void FUN_00013a78(int i, int row)
 }
 
 /* ---- from src/CODE2/wip/f13c04.c */
-extern void FUN_00015bdc(int mode, int i, int row, unsigned char *tbl); /* module prototype */
+extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl); /* module prototype */
 #define B000718f5_h2 (*(signed char *)((char *)&B000718e0_iO + 21)) /* STANDIN: view, B000718e0_iO + 0x15 */
 /* the module declaration (seen through a cast view below) */ 
 #define M000718f5_h2 ((signed char *)&B000718f5_h2)
-/* Round 18: MATCH in module 0x13a78: the low-nibble clamp is written like the high one, `lo + e.lo > cap` (the sum is the left operand, so it is evaluated into ebp first and compared against the cap: cmp cap, sum; jae). Earlier: NEAR MISS 477/479: the prelude matches (if/else of two FUN_00015bdc calls, nibble bitfields for the two entries, the else-copy merged by the compiler); the clamp loop has the same temp-slot difference as wip/f13a78 (twin function, also tried together in one file) */
+/* Round 18: MATCH in module 0x13a78: the low-nibble clamp is written like the high one, `lo + e.lo > cap` (the sum is the left operand, so it is evaluated into ebp first and compared against the cap: cmp cap, sum; jae). Earlier: NEAR MISS 477/479: the prelude matches (if/else of two spellbook_slots_for_level calls, nibble bitfields for the two entries, the else-copy merged by the compiler); the clamp loop has the same temp-slot difference as wip/f13a78 (twin function, also tried together in one file) */
 /* [2026-11-09: declaration order from an automatic sweep, 113 diff lines with -3s -oimelr -oe -s -w0] */
-/* FUN_00013c04 @ 00013c04: priest twin of FUN_00013a78: rebuild the slot row, reset the first two spell entries for clerics, then clamp the memorised (low) and prepared (high) nibbles */
+/* spellbook_fit_priest_slots @ 00013c04: priest twin of spellbook_fit_mage_slots: rebuild the slot row, reset the first two spell entries for clerics, then clamp the memorised (low) and prepared (high) nibbles */
 /* struct NB: defined above */
 
 #define B0007199a_mo ((struct NB *)((char *)&B000718e0_iO + 186)) /* STANDIN: view, B000718e0_iO + 0xba */
 extern unsigned char DAT_00056350[], DAT_000562b0[], DAT_00056208[]; extern int DAT_00056440[]; 
-void FUN_00013c04(int i, int row)
+void spellbook_fit_priest_slots(int i, int row)
 {
     int hi; int k; int lo; int lev;
     row--;
-    if (M000718f5_h2[i * 0x248] == 1) FUN_00015bdc(0, i, row, DAT_00056350);
-    else FUN_00015bdc(0, i, row, DAT_000562b0);
+    if (M000718f5_h2[i * 0x248] == 1) spellbook_slots_for_level(0, i, row, DAT_00056350);
+    else spellbook_slots_for_level(0, i, row, DAT_000562b0);
     if (M000718f5_h2[i * 0x248] == 1) {
         B0007199a_mo[i * 0x248 + 7].lo = 1;
         B0007199a_mo[i * 0x248 + 7].hi = 1;
@@ -97,13 +97,13 @@ void FUN_00013c04(int i, int row)
 /* ---- from src/CODE2/f13de4.c */
 #define NB T2_NB
 #define M000718e0_iO ((struct CH *)&B000718e0_iO)
-/* FUN_00013de4 @ 00013de4: reset the priest spell book of party member i for class level lvl */
+/* spellbook_init_cleric @ 00013de4: reset the priest spell book of party member i for class level lvl */
 #pragma pack(1)
 struct NB { unsigned char lo : 4, hi : 4; };
 struct CH { char p0[0x6a]; struct NB mage[8][10]; struct NB priest[8][10]; char p10a[0x248 - 0x10a]; };
 #pragma pack()
  extern unsigned char DAT_000562b0[]; extern int DAT_00056420[8];
-void FUN_00013de4(int i, int lvl)
+void spellbook_init_cleric(int i, int lvl)
 {
     int k, j;
     lvl--;
@@ -133,10 +133,10 @@ void FUN_00013de4(int i, int lvl)
 #pragma pack()
 /* ---- from src/CODE2/f13ea4.c */
 #define M0007199a_mo ((struct N *)B0007199a_mo)
-/* FUN_00013ea4 @ 00013ea4: reset the memorised-spell nibbles of party member who for caster class n */
+/* spellbook_init_paladin @ 00013ea4: reset the memorised-spell nibbles of party member who for caster class n */
 struct N { unsigned char lo : 4, hi : 4; };
  extern unsigned char DAT_00056350[]; extern int DAT_00056420[];
-void FUN_00013ea4(int who, int n)
+void spellbook_init_paladin(int who, int n)
 {
     int i, j;
     n--;
@@ -184,7 +184,7 @@ void ui_msg_box_wait(char *a, char *b)
 }
 
 /* ---- from src/CODE2/f14040.c (round 61 blind rewrite) */
-/* FUN_00014040 @ 00014040: is the party position enclosed (rays in all 360 directions) */
+/* rest_area_enclosed @ 00014040: is the party position enclosed (rays in all 360 directions) */
 #include "world.h"
 union FX { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
@@ -195,7 +195,7 @@ extern void move_step_vector(int *, int *, int, int);
 extern unsigned short level_door_open_state(int);
 extern int move_point_in_hostile(unsigned y, unsigned x, int skip);
 
-int FUN_00014040(void)
+int rest_area_enclosed(void)
 {
     int a, c, step;
     union FX x, y;
@@ -221,9 +221,9 @@ int FUN_00014040(void)
 }
 
 /* ---- from src/CODE2/wip/f14100.c */
-extern int FUN_00014040(void); /* module prototype */
+extern int rest_area_enclosed(void); /* module prototype */
 /* Round 18: MATCH in module 0x13a78: the party cell is the high word of the int positions B000755d0_ao/B000755d4_ak (recipe 36), and the x distance is abs(ENT_X(k) - x) (the earlier -(x - ENT_X) was a stand-in for the node-count order the high-word read gives). Earlier note: NEAR MISS 293/293, 2 instr: plain abs(ENT_Y - G) for the first distance gives the original load order (G in edx, entity in eax, sub eax,edx); the second distance should load G into eax and compute entity - G in edx then copy (sub edx,eax; mov eax,edx). 36 form combinations and split conditions tried; -(G - E) is the closest */
-/* FUN_00014100 @ 00014100: may the party rest here? 1 when a monster is near or the spot forbids it */
+/* rest_blocked @ 00014100: may the party rest here? 1 when a monster is near or the spot forbids it */
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
@@ -242,13 +242,13 @@ extern int DAT_00056688, DAT_0005c6c8; extern int B000755d0_ao, B000755d4_ak;  e
 #define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
 #define ENT_Y(i) (*(short *)((char *)&B00064d82_aG + (i) * 0x16))
 #define ENT_X(i) (*(short *)((char *)&B00064d86_aC + (i) * 0x16))
-int FUN_00014100(void)
+int rest_blocked(void)
 {
     int k;
     DAT_00056688 = 0;
     if (DAT_0005c6c8 == 0x1d && ((short *)&B000755d0_ao)[1] > 0x41) return 1;
     if (DAT_0005c6c8 == 0xb && ((short *)&B000755d0_ao)[1] >= 4 && ((short *)&B000755d0_ao)[1] <= 7 && ((short *)&B000755d4_ak)[1] >= 7 && ((short *)&B000755d4_ak)[1] <= 0xb) return 0;
-    if (FUN_00014040()) {
+    if (rest_area_enclosed()) {
         DAT_00056688 = 1;
         return 0;
     }
@@ -268,7 +268,7 @@ int FUN_00014100(void)
 #undef ENT_Y
 #undef ENT_X
 /* ---- from src/CODE2/f14228.c (round 61 blind rewrite) */
-/* FUN_00014228 @ 00014228: round 61 lane N blind rewrite */
+/* rest_wandering_monster @ 00014228: round 61 lane N blind rewrite */
 struct ENT { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
 extern struct ENT B00064d80_ay[];
@@ -276,7 +276,7 @@ extern unsigned short B000698e0_b7;
 extern int B000755d0_ao, B000755d4_ak;
 extern short move_can_stand_at(int, int, int);
 
-int FUN_00014228(void)
+int rest_wandering_monster(void)
 {
     int k, i, type, found, oy, ox;
 
@@ -324,14 +324,14 @@ int FUN_00014228(void)
 extern int spell_caster_slot(int mode, int i); /* module prototype */
 #define NB T8_NB
 #define M000718e0_iO ((struct CH *)&B000718e0_iO)
-/* FUN_000143f4 @ 000143f4: count the spells still to be memorised (priest -> *pm, mage -> *pp) */
+/* rest_count_unlearned @ 000143f4: count the spells still to be memorised (priest -> *pm, mage -> *pp) */
 #pragma pack(1)
 struct NB { unsigned char lo : 4, hi : 4; };
 /* struct CH: defined above */
 #pragma pack()
 
 
-void FUN_000143f4(int i, int *pm, int *pp)
+void rest_count_unlearned(int i, int *pm, int *pp)
 {
     int m, p, lvl, j; struct CH *c;
     m = spell_caster_slot(0, i);
@@ -350,12 +350,12 @@ void FUN_000143f4(int i, int *pm, int *pp)
 #pragma pack()
 /* ---- from src/CODE2/f144d0.c */
 #define M0007199a_mo ((struct SLOT *)B0007199a_mo)
-/* FUN_000144d0 @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
+/* rest_cast_cure @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
 struct SLOT { unsigned char lo : 4, hi : 4; };
 extern void spell_apply_cure(int, int, int), hud_draw_party_panels(int);
 #define B000718f0_hO (B000718e0_iO[0].fl)
    extern unsigned char DAT_0005cf5a;
-int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
+int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 {
     int r, k, idx, t;
     t = a * 0x248;
@@ -385,7 +385,7 @@ int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
 
 #undef M0007199a_mo
 /* ---- r62ab f1461c */
-/* FUN_0001461c: MATCH (round 72 lane FD, build/var/r72fd; flags -3s -ox -oe -oa -ot -j -w0, 2749 bytes, nothing forced).
+/* rest_party: MATCH (round 72 lane FD, build/var/r72fd; flags -3s -ox -oe -oa -ot -j -w0, 2749 bytes, nothing forced).
    The instruction stream was the original's since round 66 (lane BB; pass-1 register ties right since `--hurt` in the
    hp == 1 branch); what stayed open through rounds 66-71 was the frame-slot handout: 31 slots handed out in the order of
    AssignOtherLocals' SortList(Names[N_TEMP], TempAllocBefore), an unstable shell sort on SIZE over the 429-entry temp list
@@ -414,13 +414,13 @@ int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define DAT_0005cf5a ((unsigned char *)&DAT_0005cf5a)
 int rand(void);
-extern int FUN_00014100(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), FUN_00014228(void), pf_key_peek(void), pf_key_get(void);
+extern int rest_blocked(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), rest_wandering_monster(void), pf_key_peek(void), pf_key_get(void);
 extern void hud_msg_post(char *), hud_msg_draw(void), sky_hourly_update(void), party_expire_effects(void), combat_damage_member(int, int);
-extern void clock_set(int t), FUN_000331c0(int, int), res_string_get(char *, int);
+extern void clock_set(int t), spellpanel_build_list(int, int), res_string_get(char *, int);
 extern char DAT_0005759c[], *DAT_000560ac, *DAT_000560d0, *DAT_000560d4, *DAT_000560d8, *DAT_00056098, *DAT_0005609c, *DAT_000560a0;
 extern int DAT_0005a7e4, DAT_0005cf4c, DAT_0005d8a8, DAT_0005d8ac;
 extern unsigned char DAT_0005d681, DAT_0005d682;
-void FUN_0001461c(void)
+void rest_party(void)
 {
     int s;
     int toldp;
@@ -442,7 +442,7 @@ void FUN_0001461c(void)
     int o; /* STANDIN: dead stores below create the function's constant names in this order (ConstToTemp walks Names[N_CONSTANT]; the per-loop CONST_TEMP ids, the rough-sort tie order of the constant temps and through it the frame-slot shell sort follow it); no code */
     o = 0x1e0; o = 0x800; o = 0xa; o = -1; o = 0x42; o = 0; o = 0x6e; o = 0x50; o = 0x920; o = 0x438; o = 0x248; o = 0x1000; o = 0xff; o = 0x92; o = 0x5a0; o = 0x8000; o = 0xc000; o = 0xf; o = 0x78; o = -241; o = 0xef; o = 0x64; o = 0x11; o = 0x1b; o = 2; o = -256; /* STANDIN: constant-name creation order (see o) */
     done = 0;
-    if (FUN_00014100()) {
+    if (rest_blocked()) {
         strcpy(DAT_0005759c, DAT_000560ac);
         hud_msg_post(DAT_0005759c);
         hud_msg_draw();
@@ -533,7 +533,7 @@ void FUN_0001461c(void)
         }
         if (t >= 0x1e0) done = 1;
         party_expire_effects();
-        if (B00075618_b1.solo != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && FUN_00014228()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
+        if (B00075618_b1.solo != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
             clock_set(DAT_0005a7e4);
             return;
         }
@@ -542,7 +542,7 @@ void FUN_0001461c(void)
                 if (M000718e0_iO[k].fl & 0x800) {
                     if (M000718e0_iO[k].hp == 1) {
                         --hurt; /* STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced */
-                        FUN_000143f4(k, &pr, &mg);
+                        rest_count_unlearned(k, &pr, &mg);
                     }
                     combat_damage_member(k, 1);
                     DAT_0005cf5a[k] = 1;
@@ -557,7 +557,7 @@ void FUN_0001461c(void)
                 if (M000718e0_iO[k].fl & 0x400) {
                     if (M000718e0_iO[k].hp <= 3) {
                         hurt--;
-                        FUN_000143f4(k, &pr, &mg);
+                        rest_count_unlearned(k, &pr, &mg);
                     }
                     combat_damage_member(k, 3);
                     DAT_0005cf5a[k] = 1;
@@ -575,11 +575,11 @@ void FUN_0001461c(void)
             for (k = 0; k < 4; k++) {
                 if (!(M000718e0_iO[k].fl & 0xc000)) {
                     if (spell_caster_slot(0, k) >= 0) {
-                        pr += FUN_000144d0(k, 0, 1, 0x51, &tm[k], &hurt, t);
-                        pr += FUN_000144d0(k, 3, 0, 0x6e, &tm[k], &hurt, t);
-                        pr += FUN_000144d0(k, 4, 0, 0x78, &tm[k], &hurt, t);
+                        pr += rest_cast_cure(k, 0, 1, 0x51, &tm[k], &hurt, t);
+                        pr += rest_cast_cure(k, 3, 0, 0x6e, &tm[k], &hurt, t);
+                        pr += rest_cast_cure(k, 4, 0, 0x78, &tm[k], &hurt, t);
                     }
-                    if (member_has_class(k, 1)) FUN_000144d0(k, 0, 7, 0x57, 0, &hurt, t);
+                    if (member_has_class(k, 1)) rest_cast_cure(k, 0, 7, 0x57, 0, &hurt, t);
                 }
             }
         }
@@ -656,11 +656,11 @@ void FUN_0001461c(void)
     if (any) {
         if (DAT_0005d681) {
             DAT_0005d681 = 2;
-            FUN_000331c0(DAT_0005d8a8, (unsigned char)M000718e0_iO[DAT_0005d8a8].f12f);
+            spellpanel_build_list(DAT_0005d8a8, (unsigned char)M000718e0_iO[DAT_0005d8a8].f12f);
         }
         if (DAT_0005d682) {
             DAT_0005d682 = 2;
-            FUN_000331c0(DAT_0005d8ac, (unsigned char)M000718e0_iO[DAT_0005d8ac].f12f);
+            spellpanel_build_list(DAT_0005d8ac, (unsigned char)M000718e0_iO[DAT_0005d8ac].f12f);
         }
     }
     if (t / 60) sprintf(DAT_0005759c, DAT_0005609c, t / 60, t % 60);
@@ -698,8 +698,8 @@ int spell_caster_slot(int mode, int i)
 
 #undef CB
 #undef CW
-/* ---- FUN_0001518c (round 71 lane FB): the cell x is x + j * 0xc (an induction of j, as FUN_00015698 writes it), declarations at function level in the order m, x, n, j, lev, k, ty; stand-ins marked below. Frame slots follow the unstable ShellSort of the slot-sort input (docs: lane report r71fb) */
-/* FUN_0001518c @ 0001518c: draw the six-level spell list of member ch (portrait buttons of the party at the left, sel highlighted; per level the free points and every known spell with its count) and fade in palette pal */
+/* ---- spellbook_draw_list (round 71 lane FB): the cell x is x + j * 0xc (an induction of j, as spellbook_adjust_count writes it), declarations at function level in the order m, x, n, j, lev, k, ty; stand-ins marked below. Frame slots follow the unstable ShellSort of the slot-sort input (docs: lane report r71fb) */
+/* spellbook_draw_list @ 0001518c: draw the six-level spell list of member ch (portrait buttons of the party at the left, sel highlighted; per level the free points and every known spell with its count) and fade in palette pal */
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
@@ -712,10 +712,10 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
 extern struct LSP *B00062b58_ap[6];
 extern struct LBOX DAT_000563f0[];
-extern int DAT_00056420[1][8], DAT_0005c050; extern char *B000758dc_cl; /* STANDIN: one char * declaration module-wide (FUN_00016354 needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
+extern int DAT_00056420[1][8], DAT_0005c050; extern char *B000758dc_cl; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
 extern unsigned char DAT_0005c054[], B00062a30_mJ[256], DAT_0005880d[], DAT_00058602;
 extern char DAT_0005759c[], *DAT_000560a4, *DAT_000560a8, *DAT_000560e0; extern short DAT_00058600;
-void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm)
+void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm)
 {
     unsigned char c[3] = { 0, 0, 0 };
     int m;
@@ -796,11 +796,11 @@ void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char 
 /* ---- from src/CODE2/f15578.c */
 #define text_set_colour ((void (*)(int))text_set_colour)
 #define pal_fade_out ((void (*)(unsigned char *, int, int, int, int, int))pal_fade_out)
-/* FUN_00015578 @ 00015578: reset the palette and install the identity colour map with the UI colours (gfx_remap_sprite declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
+/* spellbook_leave_palette @ 00015578: reset the palette and install the identity colour map with the UI colours (gfx_remap_sprite declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
 void *memset(void *, int, unsigned);
 extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
 extern unsigned char DAT_0005c054[], B00062a30_mJ[256], DAT_0005880d[];
-void FUN_00015578(void)
+void spellbook_leave_palette(void)
 {
     int k;
     pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
@@ -833,14 +833,14 @@ void FUN_00015578(void)
 #undef text_set_colour
 #undef pal_fade_out
 /* ---- r62ab f15698 */
-/* FUN_00015698 @ 00015698: click on a spell row of the six-level list of member who: raise / lower the memorised count of the spell under (x, y) within the level's points, redraw its cell and store the count in base */
+/* spellbook_adjust_count @ 00015698: click on a spell row of the six-level list of member who: raise / lower the memorised count of the spell under (x, y) within the level's points, redraw its cell and store the count in base */
 struct LBOX2 { int x, y; };
 struct LSP2 { signed char id, cnt; };
 #define DAT_000563f0 ((struct LBOX2 *)DAT_000563f0)
 #define B00062b58_ap ((struct LSP2 **)B00062b58_ap)
 #define DAT_00056420 ((int (*)[8])DAT_00056420)
 extern void gfx_set_clip(int, int, int, int), gfx_draw_picture_part_clip(int, int, int, int, int); extern int res_get(int, int);
-void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names)
+void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names)
 {
     int j; int row; int n; int m; int lev; int d;
 
@@ -884,10 +884,10 @@ void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned cha
 
 /* ---- from src/CODE2/f15984.c */
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
-/* FUN_00015984 @ 00015984 */
+/* spellbook_palette_peek @ 00015984 */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_show(int), gfx_set_palette(void *);
 extern unsigned char DAT_00056460, DAT_0005c054[]; extern int DAT_0005c050;
-void FUN_00015984(int a, int b)
+void spellbook_palette_peek(int a, int b)
 {
     if (DAT_00056460 == 0) {
         DAT_00056460 = 1;
@@ -907,10 +907,10 @@ void FUN_00015984(int a, int b)
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette)
 #define pal_blend_toward ((void (*)(unsigned char *, int, int, int, int, unsigned char *))pal_blend_toward)
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load)
-/* FUN_00015a14 @ 00015a14: on the first call after a level load, load the level palette (COLORS block of file f), darken entries 0..235 by 6/8 and show it, then redraw the status panel and flip pages */
+/* spellbook_palette_dim @ 00015a14: on the first call after a level load, load the level palette (COLORS block of file f), darken entries 0..235 by 6/8 and show it, then redraw the status panel and flip pages */
 extern unsigned char DAT_00056460, DAT_0005c054[], DAT_00058602; extern short DAT_00058600; extern int DAT_0005c050;
 
-void FUN_00015a14(int f)
+void spellbook_palette_dim(int f)
 {
     unsigned char c[3] = { 0, 0, 0 };
     if (DAT_00056460) {
@@ -929,30 +929,30 @@ void FUN_00015a14(int f)
 #undef pal_load
 /* ---- from src/CODE2/f15aa4.c */
 extern int spell_caster_slot(int mode, int i); /* module prototype */
-extern void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
-extern void FUN_00015578(void); /* module prototype */
-extern void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
-extern void FUN_00015984(int a, int b); /* module prototype */
-extern void FUN_00015a14(int f); /* module prototype */
+extern void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
+extern void spellbook_leave_palette(void); /* module prototype */
+extern void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
+extern void spellbook_palette_peek(int a, int b); /* module prototype */
+extern void spellbook_palette_dim(int f); /* module prototype */
 #define B00062b58_ap ((void **)B00062b58_ap)
-#define FUN_0001518c ((void (*)(int, int, int, int, int, int, int))FUN_0001518c)
-#define FUN_00015698 ((void (*)(int, int, int, int, int, int, int))FUN_00015698)
-/* FUN_00015aa4 @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
+#define spellbook_draw_list ((void (*)(int, int, int, int, int, int, int))spellbook_draw_list)
+#define spellbook_adjust_count ((void (*)(int, int, int, int, int, int, int))spellbook_adjust_count)
+/* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
-int FUN_00015aa4(int m, int cur, int a, int b, int c, int d, int e)
+int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
 {
     int k, sel, y, r, x;
     for (k = 0; k < 6; k++) B00062b58_ap[k] = mem_alloc(0x14);
-    FUN_0001518c(m, cur, a, b, c, d, e);
+    spellbook_draw_list(m, cur, a, b, c, d, e);
     for (;;) {
         if (!mouse_poll_buttons()) {
-            if (DAT_00059e33 == 0x13f || DAT_00059e31 == 0x18f) FUN_00015984(a, b);
-            else FUN_00015a14(b);
+            if (DAT_00059e33 == 0x13f || DAT_00059e31 == 0x18f) spellbook_palette_peek(a, b);
+            else spellbook_palette_dim(b);
             continue;
         }
-        FUN_00015a14(b);
+        spellbook_palette_dim(b);
         if (DAT_00059e31 < 0xf) {
             y = DAT_00059e33 - 5;
             sel = y / 0x42;
@@ -963,22 +963,22 @@ int FUN_00015aa4(int m, int cur, int a, int b, int c, int d, int e)
             }
         }
         x = DAT_00059e31;
-        FUN_00015698(m, x, DAT_00059e33, a, c, d, e);
+        spellbook_adjust_count(m, x, DAT_00059e33, a, c, d, e);
         while (mouse_poll_buttons()) ;
     }
-    FUN_00015578();
+    spellbook_leave_palette();
     for (k = 0; k < 6; k++) mem_free(B00062b58_ap[k]);
     return sel;
 }
 
 #undef B00062b58_ap
-#undef FUN_0001518c
-#undef FUN_00015698
+#undef spellbook_draw_list
+#undef spellbook_adjust_count
 /* ---- from src/CODE2/f15bdc.c */
-/* FUN_00015bdc @ 00015bdc: build the spell-slot table for a character */
+/* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern unsigned char DAT_00056208[8], DAT_000562b0[], DAT_00056160[], DAT_0005613f[];
-void FUN_00015bdc(int mode, int i, int row, unsigned char *tbl)
+void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
 {
     int k;
     memset(DAT_00056208, 0, 8);
@@ -996,30 +996,30 @@ void FUN_00015bdc(int mode, int i, int row, unsigned char *tbl)
 
 /* ---- from src/CODE2/wip/f15c84.c */
 extern int spell_caster_slot(int mode, int i); /* module prototype */
-extern void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
-extern void FUN_00015578(void); /* module prototype */
-extern void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
-extern void FUN_00015984(int a, int b); /* module prototype */
-extern void FUN_00015a14(int f); /* module prototype */
-/* Round 18: FUN_00015d34 (13 lines): the original keeps r in esi (live across a call) and ok in edi, whose 1 is reused for the constant 1 arguments; ok = 1 at the loop top: 12 lines. */
-/* NEAR MISS module 00015aa4..00015dcf (-oa): FUN_00015aa4 and FUN_00015bdc MATCH here; FUN_00015d34 exits through FUN_00015c84's epilogue. Left in both spell screens: the original evaluates FUN_00015bdc's row argument (with the spell_caster_slot call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: FUN_00015c84 as an if/else of two FUN_00015bdc calls (row expression in both) gives the right size (26 lines left: the original calls spell_caster_slot and loads the row before the class test, here after) */
+extern void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
+extern void spellbook_leave_palette(void); /* module prototype */
+extern void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
+extern void spellbook_palette_peek(int a, int b); /* module prototype */
+extern void spellbook_palette_dim(int f); /* module prototype */
+/* Round 18: spellbook_screen_mage (13 lines): the original keeps r in esi (live across a call) and ok in edi, whose 1 is reused for the constant 1 arguments; ok = 1 at the loop top: 12 lines. */
+/* NEAR MISS module 00015aa4..00015dcf (-oa): spellbook_menu and spellbook_slots_for_level MATCH here; spellbook_screen_mage exits through spellbook_screen_priest's epilogue. Left in both spell screens: the original evaluates spellbook_slots_for_level's row argument (with the spell_caster_slot call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: spellbook_screen_priest as an if/else of two spellbook_slots_for_level calls (row expression in both) gives the right size (26 lines left: the original calls spell_caster_slot and loads the row before the class test, here after) */
 #include "chars.h"
 #define B00062b58_ap ((void **)B00062b58_ap)
-/* FUN_00015aa4 @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
+/* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
 
-/* FUN_00015bdc @ 00015bdc: build the spell-slot table for a character */
+/* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern unsigned char DAT_00056208[8], DAT_000562b0[], DAT_00056160[], DAT_0005613f[];
 
-/* FUN_00015c84 near miss (180/176): the first loop result r is kept in ESI in the original (callee-saved) but in EDX here; declaration order and loop phrasing do not change it; otherwise identical */
-/* FUN_00015c84 @ 00015c84: priest spell memorisation screen for every priest in the party */
+/* spellbook_screen_priest near miss (180/176): the first loop result r is kept in ESI in the original (callee-saved) but in EDX here; declaration order and loop phrasing do not change it; otherwise identical */
+/* spellbook_screen_priest @ 00015c84: priest spell memorisation screen for every priest in the party */
 extern unsigned char DAT_00056350[], DAT_000562b0[], DAT_00056208[]; extern char *B000758dc_cl;
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
-int FUN_00015c84(void)
+int spellbook_screen_priest(void)
 {
     int k, r, ok = 0;
     for (k = 0; 4 > k; k = k + 1) { r = spell_caster_slot(0, k); if (r >= 0) break; }
@@ -1027,9 +1027,9 @@ int FUN_00015c84(void)
         while (k != 4) {
             ok = 1;
             r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(0, k) * 2) - 1;
-            if (CB(k, 0x15) == 1) FUN_00015bdc(0, k, r, DAT_00056350);
-            else FUN_00015bdc(0, k, r, DAT_000562b0);
-            k = FUN_00015aa4(0, k, (int)B000758dc_cl + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)DAT_00056208, 0x92);
+            if (CB(k, 0x15) == 1) spellbook_slots_for_level(0, k, r, DAT_00056350);
+            else spellbook_slots_for_level(0, k, r, DAT_000562b0);
+            k = spellbook_menu(0, k, (int)B000758dc_cl + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)DAT_00056208, 0x92);
         }
     }
     return ok;
@@ -1040,9 +1040,9 @@ extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
 
 extern int party_wears_ring(int, int); extern unsigned char DAT_00056210[], DAT_0005620a;
-/* Round 38: MATCH (with FUN_00015c84): the level-index read written CHAR_REC(k) + 0x20 + call * 2 (not CHAR_REC(k) + (0x20 + call * 2)): the base side then has as many tree nodes as the call side and the code generator evaluates k * 0x248 first (into ESI, before the call), as the original; FUN_00015c84 the same with ok = 1 first, which also gives both functions the shared epilogue. Round 32: ok = 1 first in the loop body: the code generator then takes the 1 of spell_caster_slot(1, k) and of the - 1 from ok's register (push edi / sub eax,edi as in the original), 48 -> 36 masked lines in module. Left: the original computes k * 0x248 before the spell_caster_slot call and keeps it in ESI (r's register); here it is computed after the call in EDX. In the twin FUN_00015c84 that product is a CSE shared with the class byte test; 7 index forms of the CW read (array, struct, operand orders): 36-48 */
-/* FUN_00015d34 @ 00015d34: mage spell memorisation screen for every mage in the party */
-int FUN_00015d34(void)
+/* Round 38: MATCH (with spellbook_screen_priest): the level-index read written CHAR_REC(k) + 0x20 + call * 2 (not CHAR_REC(k) + (0x20 + call * 2)): the base side then has as many tree nodes as the call side and the code generator evaluates k * 0x248 first (into ESI, before the call), as the original; spellbook_screen_priest the same with ok = 1 first, which also gives both functions the shared epilogue. Round 32: ok = 1 first in the loop body: the code generator then takes the 1 of spell_caster_slot(1, k) and of the - 1 from ok's register (push edi / sub eax,edi as in the original), 48 -> 36 masked lines in module. Left: the original computes k * 0x248 before the spell_caster_slot call and keeps it in ESI (r's register); here it is computed after the call in EDX. In the twin spellbook_screen_priest that product is a CSE shared with the class byte test; 7 index forms of the CW read (array, struct, operand orders): 36-48 */
+/* spellbook_screen_mage @ 00015d34: mage spell memorisation screen for every mage in the party */
+int spellbook_screen_mage(void)
 {
     int k, r, ok = 0;
     for (k = 0; k < 4; k += 1) { r = spell_caster_slot(1, k); if (0 <= r) break; }
@@ -1050,9 +1050,9 @@ int FUN_00015d34(void)
         while (4 != k) {
             ok = 1;
             r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(1, k) * 2) - 1;
-            FUN_00015bdc(1, k, r, DAT_00056210);
+            spellbook_slots_for_level(1, k, r, DAT_00056210);
             if (party_wears_ring(k, 0x48)) DAT_0005620a <<= 1;
-            k = FUN_00015aa4(1, k, (int)B000758dc_cl + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)DAT_00056208, 0x42);
+            k = spellbook_menu(1, k, (int)B000758dc_cl + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)DAT_00056208, 0x42);
         }
     }
     return ok;
@@ -1062,11 +1062,11 @@ int FUN_00015d34(void)
 #undef CB
 #undef CW
 /* ---- from src/CODE2/f15dd0.c */
-/* FUN_00015dd0 @ 00015dd0: save GAME.OPT */
+/* options_save @ 00015dd0: save GAME.OPT */
 extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
 extern void ui_msgbox(char *, int); extern void pf_file_write(void *, unsigned, int);
 extern char *PTR_s_GAME_OPT_00056138, *PTR_s_cannot_save_game_options_000560dc; extern unsigned char DAT_0005c025;
-void FUN_00015dd0(void)
+void options_save(void)
 {
     int h;
     pf_file_delete(PTR_s_GAME_OPT_00056138);
@@ -1079,10 +1079,10 @@ void FUN_00015dd0(void)
 
 /* ---- from src/CODE2/f15e38.c */
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
-/* FUN_00015e38 @ 00015e38: load GAME.OPT */
+/* options_load @ 00015e38: load GAME.OPT */
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
 extern char *PTR_s_GAME_OPT_00056138; extern unsigned char DAT_0005c025, DAT_0005c02b, DAT_0005c02c, DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; extern char *DAT_0005f050;
-void FUN_00015e38(void)
+void options_load(void)
 {
     int h = pf_file_open_read(PTR_s_GAME_OPT_00056138);
     if (h != -1) {
@@ -1098,11 +1098,11 @@ void FUN_00015e38(void)
 
 #undef pal_load
 /* ---- from src/CODE2/f15eec.c */
-/* FUN_00015eec @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
+/* options_draw @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
 extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), gfx_draw_res(int, int, int, int, int);
 extern int DAT_0005c050; extern unsigned char DAT_0005c025, DAT_0005c026, DAT_0005c027, DAT_0005c028, DAT_0005c029, DAT_0005c02a, DAT_0005c02b, DAT_0005c02c, DAT_0005c02e, DAT_0005c02f;
 extern char *DAT_00056110[]; extern char *B000758dc_cl;
-void FUN_00015eec(void)
+void options_draw(void)
 {
     int k, ly, y;
     gfx_set_draw_page(DAT_0005c050);
@@ -1126,8 +1126,8 @@ void FUN_00015eec(void)
 }
 
 /* ---- from src/CODE2/f16008.c */
-extern void FUN_00015eec(void); /* module prototype */
-/* FUN_00016008 @ 00016008: draw the title/character-creation background: random star field, coloured frame lines, the three boxes, then load the ten portraits */
+extern void options_draw(void); /* module prototype */
+/* options_draw_background @ 00016008: draw the title/character-creation background: random star field, coloured frame lines, the three boxes, then load the ten portraits */
 #include "world.h"
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette)
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res)
@@ -1136,7 +1136,7 @@ int rand(void);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10];
-void FUN_00016008(void)
+void options_draw_background(void)
 {
     int x, y, k;
     gfx_set_draw_page(DAT_0005c050);
@@ -1166,7 +1166,7 @@ void FUN_00016008(void)
     text_draw_right(0x107, 0x12d, DAT_000560e8, 1);
     for (k = 0, x = 0xf; k < 10; k++, x += 0x1e)
         B00062b30_k9[k] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
-    FUN_00015eec();
+    options_draw();
     gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
     gfx_page_show_back();
@@ -1178,8 +1178,8 @@ extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *
 
 extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
 extern short DAT_00059e33; extern unsigned char DAT_0005c025;
-/* FUN_000162ac: drag the level slider while the button is held */
-void FUN_000162ac(void)
+/* options_drag_click_speed: drag the level slider while the button is held */
+void options_drag_click_speed(void)
 {
     int v;
     while (mouse_poll_buttons()) {
@@ -1202,8 +1202,8 @@ extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *
 
 
 extern unsigned char DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; extern char *DAT_0005f050;
-/* FUN_00016354: drag the brightness slider while the button is held, reloading the palette */
-void FUN_00016354(void)
+/* options_drag_palette: drag the brightness slider while the button is held, reloading the palette */
+void options_drag_palette(void)
 {
     int v;
     while (mouse_poll_buttons()) {
@@ -1227,12 +1227,12 @@ void FUN_00016354(void)
 #undef pal_load
 /* ---- from src/CODE2/f16444.c */
 /* ROUND 22: matches alone under the module set (-oa -j, flags.csv) and in module 0x13a78: `(0x80 - v) * DAT_0005c02a` (the product into the register of 0x80 - v, as in the original); round 21 had lost it in module with the operands the other way. */
-/* FUN_00016444 @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
+/* options_drag_distancing @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
 #include "world.h"
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern short DAT_00059e33; extern unsigned char DAT_0005c02a, DAT_0005c02d; extern int DAT_0005c050; extern char *B000758dc_cl;
-void FUN_00016444(void)
+void options_drag_distancing(void)
 {
     int v;
     { int d; d = DAT_0005c034; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list; the handle below is element 5 of the 10-entry table (no node), not a variable of its own */
@@ -1255,12 +1255,12 @@ void FUN_00016444(void)
 
 #undef pf_video_blit
 /* ---- from src/CODE2/f16548.c */
-extern void FUN_00015eec(void); /* module prototype */
-extern void FUN_00016008(void); /* module prototype */
-extern void FUN_000162ac(void); /* module prototype */
-extern void FUN_00016354(void); /* module prototype */
-extern void FUN_00016444(void); /* module prototype */
-/* FUN_00016548 @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
+extern void options_draw(void); /* module prototype */
+extern void options_draw_background(void); /* module prototype */
+extern void options_drag_click_speed(void); /* module prototype */
+extern void options_drag_palette(void); /* module prototype */
+extern void options_drag_distancing(void); /* module prototype */
+/* options_screen @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
 #include "world.h"
 extern int mouse_poll_buttons(void);
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
@@ -1268,10 +1268,10 @@ extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int), snd_
 extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
 extern unsigned char DAT_0005c026, DAT_0005c027, DAT_0005c028, DAT_0005c029, DAT_0005c02b, DAT_0005c02c;
 extern int DAT_0005c050; extern void *B00062b30_k9[10];
-void FUN_00016548(void)
+void options_screen(void)
 {
     int x, y, i;
-    FUN_00016008();
+    options_draw_background();
     for (;;) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -1283,12 +1283,12 @@ void FUN_00016548(void)
         if (y % 30 >= 25) continue;
         y /= 30;
         switch (y) {
-        case 0: FUN_000162ac(); break;
+        case 0: options_drag_click_speed(); break;
         case 1: if (x < 0xa8) DAT_0005c026 ^= 1; break;
         case 2: if (x < 0xa8) DAT_0005c027 ^= 1; break;
         case 3: if (x < 0xa8) DAT_0005c028 ^= 1; break;
         case 4: if (x < 0xa8) DAT_0005c029 ^= 1; break;
-        case 5: FUN_00016444(); break;
+        case 5: options_drag_distancing(); break;
         case 6: if (x < 0xa8) { DAT_0005c02b ^= 1; snd_sfx_set_enabled(DAT_0005c02b); } break;
         case 7:
             if (x < 0xa8) {
@@ -1297,10 +1297,10 @@ void FUN_00016548(void)
                 if (DAT_0005c02c) snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
             }
             break;
-        case 8: FUN_00016354(); break;
+        case 8: options_drag_palette(); break;
         case 9: if (x < 0xa8) interact_toggle_step_mode(); break;
         }
-        FUN_00015eec();
+        options_draw();
         gfx_page_show(DAT_0005c050);
         gfx_page_show_back();
         DAT_0005c050 ^= 1;
@@ -1309,7 +1309,7 @@ void FUN_00016548(void)
 }
 
 /* ---- from src/CODE2/f166e8.c */
-/* FUN_000166e8 @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
+/* save_write @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
 #include <string.h>
 #define DAT_0005d8a8 ((int *)&DAT_0005d8a8)
 #define M000718e0_iO ((char *)&B000718e0_iO)
@@ -1321,7 +1321,7 @@ extern char DAT_0005c020[], B00062990_ll[160], B00072200_ew[], DAT_00056461[], B
 extern int DAT_0005c6c8, B000755d0_ao, B000755d4_ak, DAT_0005c658, DAT_0005fd08, DAT_0005cf4c, DAT_0005c038, DAT_0005a7e4, DAT_0005f920, DAT_0005f91c;
 extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae, DAT_00058600; extern unsigned char DAT_00058602, DAT_000567ec[], DAT_00056fa0[]; extern struct G DAT_00057330[];
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
-int FUN_000166e8(int slot)
+int save_write(int slot)
 {
     int fh; int t;
     strcpy(B00062990_ll, DAT_0005c020);
@@ -1449,21 +1449,21 @@ int FUN_000166e8(int slot)
 #undef pf_file_write
 #pragma pack()
 /* ---- from src/CODE2/f16c68.c */
-/* FUN_00016c68 @ 00016c68 */
+/* save_update_fixture_flag @ 00016c68 */
 extern unsigned char *level_find_cell_object(int, int);
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
 #define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
  extern int DAT_0005cf6c;
-void FUN_00016c68(void)
+void save_update_fixture_flag(void)
 {
     unsigned char *p = level_find_cell_object(B000755d2_ai, B000755d6_ae);
     DAT_0005cf6c = 0;
     if (p && p[0] == 6 && (*(int *)(p + 1) & 4) && p[6]) DAT_0005cf6c = 1;
 }
 
-/* ---- FUN_00017938 (round 50) */
-/* Round 50: defined here, after FUN_00016c68, because the original's code for it lies here (0x16cad..0x17070): FUN_00017874 ends in a call of it (call + ret -> jmp) and StraightenCode pushes the head (entry up to the fh == -1 return) down behind that jump at 0x17938 (recipe 172; srcpos.csv). The body is spliced as FUN_00016c68's extent. Matches since round 54 (FUN_000175cc matched; its 4 extra bytes had moved the head's jne into the body). Written like its twin FUN_000166e8 (the save); the frame (pos, sv, sw, no, lv, t, held, h2 at 0..0x1c) is the reverse declaration order. */
-/* FUN_00017938 @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
+/* ---- save_read (round 50) */
+/* Round 50: defined here, after save_update_fixture_flag, because the original's code for it lies here (0x16cad..0x17070): save_quick_load ends in a call of it (call + ret -> jmp) and StraightenCode pushes the head (entry up to the fh == -1 return) down behind that jump at 0x17938 (recipe 172; srcpos.csv). The body is spliced as save_update_fixture_flag's extent. Matches since round 54 (save_edit_slot_name matched; its 4 extra bytes had moved the head's jne into the body). Written like its twin save_write (the save); the frame (pos, sv, sw, no, lv, t, held, h2 at 0..0x1c) is the reverse declaration order. */
+/* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 extern unsigned char DAT_0005d681, DAT_0005d682, DAT_0005c02f, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d;
@@ -1474,7 +1474,7 @@ extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
 extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
 extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), level_enter(int);
 void *memmove(void *, const void *, unsigned);
-int FUN_00017938(void)
+int save_read(void)
 {
     int t; int lv; int no; int sw; int sv; int pos; short held; unsigned char h2;
     int fh; int r; int i; void *p;
@@ -1546,7 +1546,7 @@ int FUN_00017938(void)
     level_enter(lv);
     DAT_0005bf44 = 9999;
     DAT_0005c038 = no;
-    FUN_00016c68();
+    save_update_fixture_flag();
     return 0;
 }
 #undef M000718e0_iO
@@ -1556,16 +1556,16 @@ int FUN_00017938(void)
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite)
 #define pf_file_read ((void (*)(char *, int, int))pf_file_read)
-/* FUN_00017070 matches in module 0x13a78 (round 15): the button coordinates, x = k * 2, y = k * 0x25 + 0x15, y2 = k * 0x25 + 0x1d
+/* save_list_slots matches in module 0x13a78 (round 15): the button coordinates, x = k * 2, y = k * 0x25 + 0x15, y2 = k * 0x25 + 0x1d
    and the table slot B00062b30_k9[k], are written from the counter, not kept as variables: the loop optimiser makes them
    induction variables and puts their initial stores after the name pointer's (the original order k, ebp, x, y, off, y2);
    `int n, k, fd` gives their frame slots. Earlier note: do-while with k = 0 first put the counter store first. */
-/* FUN_00017070 @ 00017070: list the ten save-game slots: read each slot name (or EMPTY) and draw the buttons */
+/* save_list_slots @ 00017070: list the ten save-game slots: read each slot name (or EMPTY) and draw the buttons */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern char DAT_00056461[], DAT_0005668c[], *PTR_s_EMPTY_000560ec; 
-void FUN_00017070(int a)
+void save_list_slots(int a)
 {
     int n, k, fd;
     k = 0;
@@ -1593,23 +1593,23 @@ void FUN_00017070(int a)
 /* ---- from src/CODE2/f1719c.c */
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
-/* FUN_0001719c @ 0001719c: free the ten sprite handles */
+/* save_free_slot_images @ 0001719c: free the ten sprite handles */
  
-void FUN_0001719c(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]); }
+void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]); }
 
 #undef B00062b30_k9
 #undef res_sprite_free
 /* ---- from src/CODE2/f171b8.c */
-extern void FUN_00015eec(void); /* module prototype */
-extern void FUN_00017070(int a); /* module prototype */
+extern void options_draw(void); /* module prototype */
+extern void save_list_slots(int a); /* module prototype */
 #define gfx_grab_sprite ((void *(*)(int, int, int, int, int))gfx_grab_sprite)
-/* FUN_000171b8 @ 000171b8: redraw the character-creation background (star field and frame) and the panel of party member m */
+/* save_draw_slot_screen @ 000171b8: redraw the character-creation background (star field and frame) and the panel of party member m */
 int rand(void);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
 extern int DAT_0005c050; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10]; extern char *B000758dc_cl;
 
-void FUN_000171b8(int m)
+void save_draw_slot_screen(int m)
 {
     int x, y;
     gfx_set_draw_page(DAT_0005c050);
@@ -1628,7 +1628,7 @@ void FUN_000171b8(int m)
     gfx_draw_res(0xb, 0, 0x138, (int)B000758dc_cl + 0x35, 0);
     gfx_draw_res(4, 0x180, 0, (int)B000758dc_cl + 0x35, 0);
     gfx_draw_res(7, 0x180, 0x138, (int)B000758dc_cl + 0x35, 0);
-    FUN_00017070(m);
+    save_list_slots(m);
     gfx_page_show(DAT_0005c050);
     DAT_0005c050 ^= 1;
     gfx_page_show_back();
@@ -1637,12 +1637,12 @@ void FUN_000171b8(int m)
 
 #undef gfx_grab_sprite
 /* ---- from src/CODE2/f17378.c */
-/* FUN_00017378 @ 00017378: delete all files of the current directory through an FCB ("???????????", DOS 13h) */
+/* save_delete_dir_files @ 00017378: delete all files of the current directory through an FCB ("???????????", DOS 13h) */
 #include <string.h>
 extern char B00062b70_ah[48];
 void fcb_delete(char *fcb);
 #pragma aux fcb_delete = 0xb4 0x13 0xcd 0x21 parm [edx] modify [eax];
-void FUN_00017378(void)
+void save_delete_dir_files(void)
 {
     B00062b70_ah[0] = 0;
     strncpy(B00062b70_ah + 1, "???????????", 11);
@@ -1650,7 +1650,7 @@ void FUN_00017378(void)
 }
 
 /* ---- from src/CODE2/f173a0.c */
-/* FUN_000173a0 @ 000173a0: copy every file of directory src into directory dst (save-game slots); 1 on a read/write error, 0 when done or the directory is empty */
+/* save_copy_dir @ 000173a0: copy every file of directory src into directory dst (save-game slots); 1 on a read/write error, 0 when done or the directory is empty */
 #include <string.h>
 #include <dos.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
@@ -1658,7 +1658,7 @@ void FUN_00017378(void)
 extern char B000628f0_jm[160], B00062850_hl[160], B000627b0_dn[160];
 extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
 extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
-int FUN_000173a0(char *src, char *dst)
+int save_copy_dir(char *src, char *dst)
 {
     struct find_t ff; int size, fh; void *buf;
     strcpy(B000628f0_jm, src);
@@ -1699,10 +1699,10 @@ int FUN_000173a0(char *src, char *dst)
 #undef pf_file_write
 /* ---- from src/CODE2/wip/f175cc.c */
 /* Round 54: MATCH in module context: the loop as `key = 0; while (key != 0xd) { ... }` (the do-while had the same code but one temp fewer in the slot sort input, which put key and the hoisted row*4 in each other's slots; sw.py: any single insert at 0-9 / 39-49). */
-/* Round 50 (real 10.0a, 16 compiles + slot trace): the only difference is the frame slots of key (t9) and the hoisted row*4 (t17): sw.py on the trace gives the original order after removing any one of 15 later temps of the slot input (t40 .. t62, among them the loop constants 1 / 0x64 / 0xd / 2 and OFFSET B00062760_fl) or inserting one at input 0..9 / 39..49 (a parity question). Code-neutral rewrites tried, all unchanged (7 lines): first = 1; redraw = 1 / redraw = first = 1 / y in two statements / 0x1d + row*0x25 / != 0 / continue for the Enter test / '\r' / block-scope key / first != 0 / an unused n / a block around the loop / (char)key / strlen into n at either site / the length test as two ifs / the call inside the condition / first set before strcpy / no int* or prototype cast views. This function's 4 extra bytes ([esp+4] for key) are also what keeps FUN_00017938's head off: its jne into the body crosses this function. */
+/* Round 50 (real 10.0a, 16 compiles + slot trace): the only difference is the frame slots of key (t9) and the hoisted row*4 (t17): sw.py on the trace gives the original order after removing any one of 15 later temps of the slot input (t40 .. t62, among them the loop constants 1 / 0x64 / 0xd / 2 and OFFSET B00062760_fl) or inserting one at input 0..9 / 39..49 (a parity question). Code-neutral rewrites tried, all unchanged (7 lines): first = 1; redraw = 1 / redraw = first = 1 / y in two statements / 0x1d + row*0x25 / != 0 / continue for the Enter test / '\r' / block-scope key / first != 0 / an unused n / a block around the loop / (char)key / strlen into n at either site / the length test as two ifs / the call inside the condition / first set before strcpy / no int* or prototype cast views. This function's 4 extra bytes ([esp+4] for key) are also what keeps save_read's head off: its jne into the body crosses this function. */
 /* Round 18: module 0x13a78 is -j (recipe 60): with -ox -oe -oa -ot -j in module context 12 -> 6 lines (key and the row*4 temp slots remain). */
 /* Formerly NEAR MISS (flags -3s -ox -oe -ot -j -w0: the ctype tests read _IsTable with movsx, so plain char is signed in this module), 219 lines from one cause: key and the hoisted row*4 temp swap stack slots ([esp] / [esp+4]; 2 bytes longer). Declaration orders, an explicit offset variable or pointer, assignment forms tried */
-/* FUN_000175cc @ 000175cc: edit the text line of row row (save-game name): Esc returns 0, Enter copies the edited text back and returns 1; backspace deletes, printable keys append while the text fits (49 chars, 210 pixels); the first key replaces the old text */
+/* save_edit_slot_name @ 000175cc: edit the text line of row row (save-game name): Esc returns 0, Enter copies the edited text back and returns 1; backspace deletes, printable keys append while the text fits (49 chars, 210 pixels); the first key replaces the old text */
 #include <string.h>
 #include <ctype.h>
 #define B00062b30_k9 ((int *)B00062b30_k9)
@@ -1711,7 +1711,7 @@ int FUN_000173a0(char *src, char *dst)
 extern char B00062760_fl[80]; extern int DAT_0005c050;
 extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int);
 extern int text_width(char *, int);
-int FUN_000175cc(char *text, int row)
+int save_edit_slot_name(char *text, int row)
 {
     int key, y, first, redraw;
     gfx_set_draw_page(DAT_0005c050);
@@ -1754,44 +1754,44 @@ int FUN_000175cc(char *text, int row)
 #undef pf_video_blit
 #undef pf_key_get
 /* ---- from src/CODE2/f177a0.c */
-extern int FUN_000166e8(int slot); /* module prototype */
-extern void FUN_00017378(void); /* module prototype */
-extern int FUN_000173a0(char *src, char *dst); /* module prototype */
+extern int save_write(int slot); /* module prototype */
+extern void save_delete_dir_files(void); /* module prototype */
+extern int save_copy_dir(char *src, char *dst); /* module prototype */
 extern void ui_msg_panel(int a); /* module prototype */
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel)
-/* FUN_000177a0 @ 000177a0: quick save into SAVE00\SAVE.DAT */
+/* save_quick_save @ 000177a0: quick save into SAVE00\SAVE.DAT */
 int mkdir(const char *); int chdir(const char *);
 extern void level_save_work(int), hud_msg_post(char *), sys_fatal(char *); 
 extern unsigned char DAT_0005a79d; extern int DAT_0005c6c8; extern char DAT_0005668c[], DAT_0005c020[];
 extern char *PTR_s_Game_not_quick_saved_000560b8, *PTR_s_Could_not_quick_save_000560b4, *DAT_000560b0;
-void FUN_000177a0(void)
+void save_quick_save(void)
 {
     DAT_0005a79d = 0;
     level_save_work(DAT_0005c6c8);
     DAT_0005a79d = 1;
-    if (FUN_000166e8(0) == 0) {
+    if (save_write(0) == 0) {
         DAT_0005668c[4] = '0';
         DAT_0005668c[5] = '0';
         DAT_0005668c[6] = 0;
         mkdir(DAT_0005668c);
         if (chdir(DAT_0005668c)) { hud_msg_post(PTR_s_Could_not_quick_save_000560b4); return; }
-        FUN_00017378();
+        save_delete_dir_files();
         if (chdir("..")) sys_fatal(DAT_000560b0);
-        if (FUN_000173a0(DAT_0005c020, DAT_0005668c) == 1) { hud_msg_post(PTR_s_Could_not_quick_save_000560b4); return; }
+        if (save_copy_dir(DAT_0005c020, DAT_0005668c) == 1) { hud_msg_post(PTR_s_Could_not_quick_save_000560b4); return; }
         DAT_0005668c[6] = '\\';
     } else ui_msg_panel(PTR_s_Game_not_quick_saved_000560b8);
 }
 
 #undef ui_msg_panel
 /* ---- from src/CODE2/m17874.c */
-extern void FUN_00017378(void); /* module prototype */
-extern int FUN_000173a0(char *src, char *dst); /* module prototype */
-/* FUN_00017874 @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with FUN_00017938 (tail call, falls through). FUN_00017938 is defined after FUN_00016c68 (round 50) */
+extern void save_delete_dir_files(void); /* module prototype */
+extern int save_copy_dir(char *src, char *dst); /* module prototype */
+/* save_quick_load @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with save_read (tail call, falls through). save_read is defined after save_update_fixture_flag (round 50) */
 #include <direct.h>
 #include <string.h>
 extern unsigned char DAT_0005d681, DAT_0005d682; extern int pf_file_open_read(char *); extern char B00062990_ll[160], DAT_0005668c[], DAT_0005c020[], *DAT_000560bc, *DAT_000560b0, *DAT_000560c0;
-extern void hud_msg_post(char *), sys_fatal(char *); extern int FUN_00017938(void);
-void FUN_00017874(void)
+extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);
+void save_quick_load(void)
 {
     DAT_0005668c[4] = '0';
     DAT_0005668c[5] = '0';
@@ -1805,33 +1805,33 @@ void FUN_00017874(void)
         hud_msg_post(DAT_000560bc);
         return;
     }
-    FUN_00017378();
+    save_delete_dir_files();
     if (chdir("..")) sys_fatal(DAT_000560b0);
-    if (FUN_000173a0(DAT_0005668c, DAT_0005c020) == 1) sys_fatal(DAT_000560c0);
+    if (save_copy_dir(DAT_0005668c, DAT_0005c020) == 1) sys_fatal(DAT_000560c0);
     DAT_0005668c[6] = '\\';
-    FUN_00017938();
+    save_read();
 }
 
 
 
 /* ---- from src/CODE2/f179e0.c */
-extern int FUN_000166e8(int slot); /* module prototype */
-extern void FUN_000171b8(int m); /* module prototype */
-extern void FUN_00017378(void); /* module prototype */
-extern int FUN_000173a0(char *src, char *dst); /* module prototype */
-extern int FUN_000175cc(char *text, int row); /* module prototype */
+extern int save_write(int slot); /* module prototype */
+extern void save_draw_slot_screen(int m); /* module prototype */
+extern void save_delete_dir_files(void); /* module prototype */
+extern int save_copy_dir(char *src, char *dst); /* module prototype */
+extern int save_edit_slot_name(char *text, int row); /* module prototype */
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
-/* FUN_000179e0 @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
+/* save_screen_save @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
 int mkdir(const char *); int chdir(const char *);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
 extern int mouse_poll_buttons(void);
 extern int DAT_0005c050; extern short DAT_00059e31, DAT_00059e33, DAT_00059e35; extern char DAT_00056461[], DAT_0005668c[], DAT_0005c020[], *DAT_000560b0; extern char *B000758dc_cl;
-int FUN_000179e0(void)
+int save_screen_save(void)
 {
     int x, y, cx, r, n, k;
     r = 0;
-    FUN_000171b8((int)B000758dc_cl + 0x41);
+    save_draw_slot_screen((int)B000758dc_cl + 0x41);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -1846,17 +1846,17 @@ int FUN_000179e0(void)
         cx = x * 0x25 + 0x15;
         gfx_draw_res(x * 2 + 1, cx, 0x14, (int)B000758dc_cl + 0x41, 0);
         gfx_page_copy_region(DAT_0005c050, cx, 0x14, 0x19, 0x48);
-        if (FUN_000175cc(DAT_00056461 + (x + 1) * 0x32, x)) {
+        if (save_edit_slot_name(DAT_00056461 + (x + 1) * 0x32, x)) {
             n = x + 1;
-            if (FUN_000166e8(n) == 0) {
+            if (save_write(n) == 0) {
                 DAT_0005668c[4] = n / 10 + '0';
                 DAT_0005668c[5] = n % 10 + '0';
                 DAT_0005668c[6] = 0;
                 mkdir(DAT_0005668c);
                 if (chdir(DAT_0005668c) == 0) {
-                    FUN_00017378();
+                    save_delete_dir_files();
                     if (chdir("..")) sys_fatal(DAT_000560b0);
-                    r = FUN_000173a0(DAT_0005c020, DAT_0005668c);
+                    r = save_copy_dir(DAT_0005c020, DAT_0005668c);
                     DAT_0005668c[6] = '\\';
                 } else {
                     r = 1;
@@ -1874,21 +1874,21 @@ int FUN_000179e0(void)
 #undef B00062b30_k9
 #undef res_sprite_free
 /* ---- from src/CODE2/f17b94.c */
-extern void FUN_000171b8(int m); /* module prototype */
-extern void FUN_00017378(void); /* module prototype */
-extern int FUN_000173a0(char *src, char *dst); /* module prototype */
-extern int FUN_00017938(void); /* module prototype */
+extern void save_draw_slot_screen(int m); /* module prototype */
+extern void save_delete_dir_files(void); /* module prototype */
+extern int save_copy_dir(char *src, char *dst); /* module prototype */
+extern int save_read(void); /* module prototype */
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
-/* FUN_00017b94 @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
+/* save_screen_load @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
 int chdir(const char *);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
 extern int mouse_poll_buttons(void);
 extern int DAT_0005c050; extern short DAT_00059e31, DAT_00059e33, DAT_00059e35; extern char DAT_0005668c[], DAT_0005c020[], *DAT_000560b0, *DAT_000560c0; extern char *B000758dc_cl;
-int FUN_00017b94(void)
+int save_screen_load(void)
 {
     int x, y, cx, r, n, k;
-    FUN_000171b8((int)B000758dc_cl + 0x64);
+    save_draw_slot_screen((int)B000758dc_cl + 0x64);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -1908,12 +1908,12 @@ int FUN_00017b94(void)
         DAT_0005668c[5] = n % 10 + '0';
         DAT_0005668c[6] = 0;
         if (chdir(DAT_0005c020) != 0) break;
-        FUN_00017378();
+        save_delete_dir_files();
         if (chdir("..")) sys_fatal(DAT_000560b0);
-        r = FUN_000173a0(DAT_0005668c, DAT_0005c020);
+        r = save_copy_dir(DAT_0005668c, DAT_0005c020);
         DAT_0005668c[6] = '\\';
         if (r != 1) {
-            r = FUN_00017938();
+            r = save_read();
             for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
             return r;
         }
@@ -2002,7 +2002,7 @@ void ui_msg_panel(int a)
 extern void clock_state_push(int), clock_state_pop(void), view_redraw_screen(void), ui_click_flush(void), gfx_draw_image(int, int, int, void *);
 extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void FUN_00013634(int), level_save_work(int), game_exit(int);
+extern void automap_screen(int), level_save_work(int), game_exit(int);
 extern int mouse_poll_buttons(void);
 extern short DAT_00059e31, DAT_00059e33, DAT_0005a6c2, B0006457c_bO; extern unsigned char DAT_0005a79d, DAT_0005d680, DAT_0005cf58;
 extern char *DAT_000560f0[], *DAT_000560c4, *DAT_000560c8, *DAT_000560cc;  extern char *B000758dc_cl;
@@ -2060,7 +2060,7 @@ void game_menu(void)
         gfx_page_copy_region(DAT_0005c050, 0, w, 0x40, 0x28);
         switch (DAT_00059e33 / 0x28) {
         case 0:
-            FUN_0001461c();
+            rest_party();
             while (mouse_poll_buttons()) ;
             break;
         case 1:
@@ -2068,7 +2068,7 @@ void game_menu(void)
             px = DAT_00058600;
             pb = DAT_00058602;
             cursor_set_held_item(-1, 0);
-            if (FUN_00015c84()) {
+            if (spellbook_screen_priest()) {
                 DAT_0005cf58 = 0;
                 view_redraw_screen();
                 gfx_set_draw_page(DAT_0005c050);
@@ -2085,7 +2085,7 @@ void game_menu(void)
             px = DAT_00058600;
             pb = DAT_00058602;
             cursor_set_held_item(-1, 0);
-            if (FUN_00015d34()) {
+            if (spellbook_screen_mage()) {
                 DAT_0005cf58 = 0;
                 view_redraw_screen();
                 gfx_set_draw_page(DAT_0005c050);
@@ -2099,10 +2099,10 @@ void game_menu(void)
             break;
         case 3:
             redraw = 1;
-            FUN_00013634(0);
+            automap_screen(0);
             break;
         case 4:
-            if (FUN_00017b94() == 1) ui_msg_panel((int)DAT_000560c4);
+            if (save_screen_load() == 1) ui_msg_panel((int)DAT_000560c4);
             view_redraw_screen();
             gfx_set_draw_page(DAT_0005c050);
             res_sprite_free(img);
@@ -2113,7 +2113,7 @@ void game_menu(void)
             DAT_0005a79d = 0;
             level_save_work(DAT_0005c6c8);
             DAT_0005a79d = 1;
-            if (FUN_000179e0() == 1) ui_msg_panel((int)DAT_000560c8);
+            if (save_screen_save() == 1) ui_msg_panel((int)DAT_000560c8);
             view_redraw_screen();
             gfx_set_draw_page(DAT_0005c050);
             res_sprite_free(img);
@@ -2132,8 +2132,8 @@ void game_menu(void)
             redraw = 1;
             break;
         case 7:
-            FUN_00016548();
-            FUN_00015dd0();
+            options_screen();
+            options_save();
             view_redraw_screen();
             gfx_set_draw_page(DAT_0005c050);
             res_sprite_free(img);
