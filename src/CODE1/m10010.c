@@ -1888,3 +1888,4 @@ void *g_member_card_1 = 0;
 unsigned char g_flyer_frames[12] = { 0x15, 0x27, 0x28, 0x29, 0x28, 0x27, 0x15, 0x27, 0x28, 0x29, 0x28, 0x27 };
 unsigned char g_flyer_flip[12] = { 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1 };
 /* ---- end of module data _DATA */
+#include "sizes.h"

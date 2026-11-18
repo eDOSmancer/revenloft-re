@@ -302,3 +302,4 @@ unsigned char g_pad_00032409[3] = { 0x72, 0x63, 0x65 };   /* bytes before the ne
 struct S24 g_gfx_rows[4] = { 0 };
 int g_gfx_cols = 0;
 /* ---- end of module data _DATA */
+#include "sizes.h"
