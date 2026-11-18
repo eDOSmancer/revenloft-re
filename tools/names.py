@@ -113,8 +113,11 @@ def order(prog):
 
 def fragments(prog, module, kind):
     """the source files (repository-relative) whose concatenation is the module's translation unit:
-    link/exact/<PROG>/<module>.lst, one path per line ('#' comments), else src/<PROG>/<module>.c / .asm"""
+    link/exact/<PROG>/<module>.lst, one path per line ('#' comments); without the directory link/exact/<PROG>,
+    src/<PROG>/<module>.c / .asm.  The texts are concatenated as they are (no #include, no #line): the compiler gets
+    one file, and if the fragments were cut from the module, exactly the module's text."""
     lst = os.path.join(ROOT, 'link', 'exact', prog, module + '.lst')
+    if not os.path.exists(lst) and os.path.isdir(os.path.dirname(lst)): raise SystemExit('%s missing: every module has a fragment list' % rel(lst))
     if os.path.exists(lst):
         out = [l.split('#')[0].strip() for l in open(lst)]; out = [l for l in out if l]
         if not out: raise SystemExit('%s: no fragment listed' % rel(lst))
@@ -283,6 +286,11 @@ def check(progs, quiet=False):
                 for p in ps:
                     nm = {r['new'] for r in db[p]}
                     if t in nm or t[1:] in nm: used[p].setdefault(t if t in nm else t[1:], []).append(f)
+    for d in ('src', 'include'):                                            # files no build reads
+        for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
+            for x in fn:
+                f = rel(os.path.join(dp, x))
+                if f not in files: warn.append('%s is not a fragment of any module and not a header' % f)
     for p in progs:
         for r in db[p]:
             if r['new'] not in used[p] and r['kind'] != 'entry': warn.append('%s: %s (%s) is not used in the sources' % (p, r['new'], r['original']))
