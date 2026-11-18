@@ -81,6 +81,27 @@ Lower snake case, at most 31 characters, area first (docs/REFACTOR.md 4.2).
 `mon` is the area prefix of monster functions (4.2); everywhere else the word is `monster` (`g_monster_types`,
 `mon_type_is_hostile`).
 
+### Struct tags, members and constants
+
+Tags and members are not in the database (they never reach an object file; the build does not translate them).
+- **Tags**: lower snake case, the record's noun with its area where needed (`struct party_member`, `struct
+  level_header`, `struct placed_object`, `struct view_column`); a file's private view of a shared record is replaced
+  by the header type where the SHA-1 holds (docs/TYPES.md), otherwise it keeps its short tag and gets the header's
+  member names where offset and type agree.
+- **Members**: lower snake case, the vocabulary below (`row` / `col`, `cell`, `hp`, `thac0`); a member whose meaning
+  is not known is `unk_<hex offset>` (`unk_bit<n>` for a bit-field), never a guessed word.  A member name must not be
+  a name of the database (it would be translated back).
+- **Constants**: `UPPER_SNAKE` with the member or area as prefix (`MEMBER_DEAD` for `status`, `RACE_ELF`,
+  `CLASS_MAGE`, `SLOT_HAND0`, `EFFECT_INVISIBLE`, `ITEM_CLASS_KEY`); shared record codes in `include/codes.h`. A
+  literal is replaced only where the context proves the meaning (the member compared with or assigned it, an argument
+  position of a known function), never by search and replace of a number.  A record size is `<RECORD>_SIZE`
+  defined as `((int)sizeof(struct ...))` (an `int`, like the literal: `sizeof` alone is unsigned and changes code).
+- Every rename of a tag or member is listed in `docs/refactor/member-renames.csv`.
+
+Code-token changes (members, types, constants, declarations) change what `names.py verify` compares: a commit that
+makes them on purpose, with both SHA-1 OK, carries the trailer `Code-tokens: certified by SHA-1`; verify then
+compares a file with the last such commit instead of `phase0-base`.
+
 ## Vocabulary (one word per concept)
 
 | concept | word | not |

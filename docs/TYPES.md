@@ -6,7 +6,10 @@ their members.  The rule for every change was the build's SHA-1 comparison: a ty
 both programs come out unchanged.
 
 Record types live in `include/records.h` (tables) and `include/world.h` (level header); `include/chars.h` declares
-the party table.
+the party table, `include/codes.h` the codes of their members, `include/sizes.h` checks their sizes at compile time.
+Since phase 1 (docs/REFACTOR.md 6.2, tasks 1.3 / 1.6) the tags and members have names (`struct party_member`,
+`struct monster`, `struct placed_object`, ...); the old ones are in `docs/refactor/member-renames.csv`.  The tables
+below still use the fitted object names of the time.
 
 ## Typed objects
 
@@ -49,3 +52,35 @@ and the module is rebuilt; if the program's SHA-1 no longer matches, the set is 
 change a function are isolated and left as they were.  For the character records nothing but one store was rejected,
 in `-oa` modules as well: a cast view is no register candidate there and a member is none either, so the allocator
 sees the same list.
+
+## Phase 1: member names, type corrections, unified views (tasks 1.3, 1.6)
+
+Members are named from the lane notes (`docs/refactor/proposals/*.notes.md`) and the code; a member whose meaning is
+not known is `unk_<offset>` (`unk_bit<n>` for a bit-field).  The 16.16 positions of the 22-byte records are `row`
+(+0) and `col` (+4): the code compares the high half at +2 with a row.  `struct party_member` +0x10a is the THAC0
+(was `cost`).  Every rename is listed in `docs/refactor/member-renames.csv`.
+
+Type corrections, each built alone (both SHA-1 OK = accepted):
+
+| record | change | result |
+|---|---|---|
+| party_member | `f18, f19` -> `unsigned short age` | accepted (no code reads it) |
+| party_member | `f32, ab[12], f3f` -> `unsigned char ability[7][2]` ([k][0] rolled, [k][1] current score; CODE.1 copies [k][0] to [k][1]) | accepted, including `ab[k * 2]` -> `ability[k][1]` in chargen_write_chars |
+| party_member | `int r10b[9]` -> `hand_cooldown[2], temp_hp, armour_absorb, unk_11b[2], strength_boost, dex_boost, identified` | accepted |
+| party_member | `f1c6, p1ca[0x20]` -> `int item_timer[9]`; `(&x.f1c6)[k]` -> `x.item_timer[k]` | accepted |
+| level_header | `wall_height` signed (view_draw_walls reads it signed) | not tried: no C code reads it |
+
+Local views unified onto the header type (the private definition removed; both SHA-1 OK): the spell cells `NB`, `N`,
+`SLOT`, `MEM` (m13a78, m32e40) -> `spell_cell`; the party views `CH` (m13a78, CODE.1 m10010), `PC61` (m186c4) ->
+`party_member`; the container types `G` (m13a78, m1eee0, m33df0) -> `container_type`; the monster views `O`
+(m186c4, m3ac80, three in m3c800) -> `monster`.  Not unified (phase 4): every view whose members differ from the
+header in type or bit-field cut at an offset the code uses - the 22-byte views of m186c4, m1c704, m270ac, m2af90,
+m307e8, m32e40, m3ac80, m3c800 (`MS`, `PRJ`, `ENT`, `MOB`, `MB3`, `SO`, `OB`, `OC`, `MO`, `DE*`, ...: other cuts of
+the flag bytes and the state word, ints at +8), the party views `CHR` (a short read of the effect word, a `slow` bit
+at +0x134, `hand[2]` for inv[14..15]), the item views `IT` / `I`, the monster type views `MT` / `MT61`; m26810's `NB`
+(the module reacts to any text change).  In those views the members at the offset of a header member with the same
+type have the header member's name (rename only; 107 members in 25 views); the rest keep their names.
+
+Size checks: `include/sizes.h` (`SIZE_CHECK(tag, n)` of `include/check.h`: an extern array of size 1 or -1, no
+code, no data, no external reference).  It is included at the end of m2c0c0 (CODE.2) and m10010 / m164b0 (CODE.1)
+only: included by the record headers it changes FUN_00026d04 (m26810), measured.
