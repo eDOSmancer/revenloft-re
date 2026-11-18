@@ -509,7 +509,7 @@ extern void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int 
 #define M000718e0_iO ((struct party_member *)&g_party)
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M T63_M
-struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
+struct M { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
 extern unsigned pf_ticks(void);
 extern int party_wears_ring(int, int);
 extern void missile_launch(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
@@ -531,11 +531,11 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
         ang = (8 - m->dir) * 45;
         { int cq; cq = ang; ang = cq; } /* STANDIN: copy out and back, +savings on ang (rough-sort order) so the frame slots come out vlad [esp+8] / fl [esp+4] as in the original */
         if (ang >= 360) ang -= 360;
-        missile_launch(0, ang, -1, m->a, m->b);
+        missile_launch(0, ang, -1, m->row, m->col);
         return;
     }
-    dx = g_party_x - m->b;
-    dy = g_party_y - m->a;
+    dx = g_party_x - m->col;
+    dy = g_party_y - m->row;
     if (abs(dx) > 0x15000) return;
     if (abs(dy) > 0x15000) return;
     k = g_party_facing / 45 + m->dir; /* STANDIN: index built in k */
@@ -894,7 +894,7 @@ extern void level_open_wall_by_monster(struct O *m); /* module prototype */
 extern int mon_type18_has_company(void); /* module prototype */
 extern int mon_respawn_random_cell(int i); /* module prototype */
 #include "world.h"
-struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, mid : 11, st : 2; };
+struct M { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, mid : 11, st : 2; };
 extern int mon_type_is_hostile(int), quest_flag_test(int);
 
 extern void quest_flag_set(int), view_render_frame(void), gfx_present_page(void), dialogue_start_encounter(int), floor_item_drop(int, int, int, int, int, int, int), script_run_trigger(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
@@ -908,10 +908,10 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
     char *p;
     if (!mode) {
         if (def[0x1c]) m->fl = 3;
-        m->w10 = 2;
+        m->timer = 2;
     } else {
         if (def[0x1c]) m->fl = 3;
-        m->w10 = 1;
+        m->timer = 1;
     }
     if (m->type != 0xf) {
         if (m->type == 8) {
@@ -937,15 +937,15 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
     } else if (m->type == 0x21) level_open_wall_by_monster(m);
     else if (m->type == 0x12) quest_flag_set(0x20);
     else if (m->type == 9) {
-        floor_item_drop(0x6e, 0x88, 0, m->b, m->a, 1, 0);
-        floor_item_drop(0x78, 0x87, 0, m->b, m->a, 1, 0);
-        floor_item_drop(0x82, 0xe9, 0, m->b, m->a, 1, 0);
-        floor_item_drop(0x8c, 0x74, 0, m->b, m->a, 1, 0);
+        floor_item_drop(0x6e, 0x88, 0, m->col, m->row, 1, 0);
+        floor_item_drop(0x78, 0x87, 0, m->col, m->row, 1, 0);
+        floor_item_drop(0x82, 0xe9, 0, m->col, m->row, 1, 0);
+        floor_item_drop(0x8c, 0x74, 0, m->col, m->row, 1, 0);
         g_pending_story_event = 1;
     } else if (m->type == 0x50) quest_flag_set(0x43);
     else if (m->type == 8) {
         quest_flag_set(0x51);
-        floor_item_drop(0x80, 0x74, 0, m->b, m->a, 1, 0);
+        floor_item_drop(0x80, 0x74, 0, m->col, m->row, 1, 0);
         script_run_trigger(0x1f);
         script_run_trigger(0x20);
         script_run_trigger(0x21);

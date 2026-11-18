@@ -29,14 +29,14 @@ void spell_item_expire(int i, int k)
 #include <stdio.h>
 #define M000718e0_iO ((struct CHR *)&g_party)
 #pragma pack(1)
-struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int f123; unsigned char f127; char p128[0xa]; int fx; int dur[0x22]; int f1be; char p1c2[0x28]; int f1ea; char p1ee[4]; int f1f2; char rest[0x52]; };
+struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int strength_boost; unsigned char f127; char p128[0xa]; int effects; int dur[0x22]; int giant_strength_saved; char p1c2[0x28]; int absorb_extra; char p1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
  extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; extern unsigned char g_portrait_dirty; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
 extern void res_string_get(char *, int), hud_msg_post(char *), shade_set_boost(int), member_add_strength(int, int);
 void spell_effect_expire(int who, unsigned e)
 {
-    M000718e0_iO[who].fx ^= 1 << e;
+    M000718e0_iO[who].effects ^= 1 << e;
     sprintf(g_text_buf, g_effect_possessive_fmt, M000718e0_iO[who].name);
     res_string_get(g_text_buf + strlen(g_text_buf), e + 0x24c);
     strcat(g_text_buf, g_effect_wears_off);
@@ -49,13 +49,13 @@ void spell_effect_expire(int who, unsigned e)
         shade_set_boost(g_light_boost);
         break;
     case 6:
-        M000718e0_iO[who].f1f2--;
+        M000718e0_iO[who].unk_1f2--;
         break;
     case 11:
-        M000718e0_iO[who].f1ea = 0;
+        M000718e0_iO[who].absorb_extra = 0;
         break;
     case 12:
-        member_add_strength(who, -M000718e0_iO[who].f123);
+        member_add_strength(who, -M000718e0_iO[who].strength_boost);
         break;
     case 13:
         M000718e0_iO[who].b35 -= M000718e0_iO[who].f127;
@@ -78,13 +78,13 @@ void spell_effect_expire(int who, unsigned e)
         (&g_portrait_dirty)[1] = 1;
         (&g_portrait_dirty)[2] = 1;
         (&g_portrait_dirty)[3] = 1;
-        M000718e0_iO[0].fx &= ~0x200000;
-        M000718e0_iO[1].fx &= ~0x200000;
-        M000718e0_iO[2].fx &= ~0x200000;
-        M000718e0_iO[3].fx &= ~0x200000;
+        M000718e0_iO[0].effects &= ~0x200000;
+        M000718e0_iO[1].effects &= ~0x200000;
+        M000718e0_iO[2].effects &= ~0x200000;
+        M000718e0_iO[3].effects &= ~0x200000;
         break;
     case 23:
-        member_add_strength(who, -M000718e0_iO[who].f1be);
+        member_add_strength(who, -M000718e0_iO[who].giant_strength_saved);
         break;
     case 25:
         g_detect_enemies_count--;
@@ -151,7 +151,7 @@ void party_expire_effects(void)
 #include "world.h"
 #define M000718e0_iO ((struct CHR *)&g_party)
 union FX { int v; struct { unsigned short f; short i; } s; };
-struct MS { int a, b, dir; unsigned short cell, type; short timer, w12; unsigned short b0 : 1, st : 2, face : 3, f6 : 4, b10 : 1, own : 3, b14 : 2; };
+struct MS { int a, b, dir; unsigned short cell, type; short timer, w12; unsigned short unk_bit0 : 1, st : 2, face : 3, f6 : 4, unk_bit10 : 1, own : 3, b14 : 2; };
 struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 struct CHR { char p0[0x132]; unsigned short st; char p134[0x16]; int f14a; char p14e[0xc]; int f15a; char rest[0xea]; };
 extern struct MS g_missiles[]; extern struct CELL g_level_map[]; 
@@ -229,7 +229,7 @@ void missile_remove(int i)
 /* [2026-11-09: declaration order from an automatic sweep, 440 diff lines with -3s -oimelr -oe -s -w0] */
 /* missile_hit_monsters @ 00018cf4: projectile p hits the monsters it overlaps: weapon damage (f != 0, rolled from the projectile's dice, multiplied for the thrower's class) or the item's damage; 0 when something was hit */
 #include "world.h"
-struct PRJ { int a, b; short c8, ca; unsigned short s, type; short timer, w12; unsigned short lo : 11, owner : 3, st : 2; };
+struct PRJ { int row, col; short c8, ca; unsigned short cell, type; short timer, w12; unsigned short lo : 11, owner : 3, st : 2; };
 /* local O: struct monster */
 extern struct monster g_monsters[100];  extern unsigned char *g_monster_types, g_missile_dice[];
 #include "records.h"
@@ -263,7 +263,7 @@ int missile_hit_monsters(struct PRJ *p, int f)
         if (type >= 0x22 && 0x50 != type) continue;
         d = t->radius;
         ylo -= d; yhi = yhi + d; xlo -= d; xhi = xhi + d;
-        if ((unsigned)p->b < (unsigned)ylo || (unsigned)yhi < (unsigned)p->b || (unsigned)xlo > (unsigned)p->a || (unsigned)xhi < (unsigned)p->a) continue;
+        if ((unsigned)p->col < (unsigned)ylo || (unsigned)yhi < (unsigned)p->col || (unsigned)xlo > (unsigned)p->row || (unsigned)xhi < (unsigned)p->row) continue;
         if (f) {
             hit = 1;
             switch (p->type) {
@@ -313,7 +313,7 @@ int missile_hit_monsters(struct PRJ *p, int f)
 /* Round 52: the resistance flag is bit 0x80000 of the int at +0x132 (the flag word combat_monster_attack tests with 0x4000): the original tests it as `test byte ptr [ebp + 0x71a14], 8` (an int & K narrowed, recipe 43), the char read gave mov al / and al,8 / movzx / test: 764 -> 756/730 (+2 filler), structural lines 35 -> 33. The rest of the gap is frame-slot encoding: y0 [esp] / mult [esp+8] in the original, mult [esp] here (declaration climb: no order moves it, recipe 170: weighted references), i a memory counter at [esp+0x10] in both. */
 /* missile_hit_party @ 00019070: missile m reaches the party square: spell missiles (kind != 0) roll their dice (scaled by the caster level for level-based spells, weaker against fire resistance), thrown objects roll the item damage; Vladislav is never hit */
 #include "world.h"
-struct MS { unsigned a, b; int dir; unsigned short cell, type; short timer, w12; unsigned short b0 : 1, st : 2, face : 3, fr : 3, hit : 1, b10 : 1, own : 3, b14 : 2; };
+struct MS { unsigned a, b; int dir; unsigned short cell, type; short timer, w12; unsigned short unk_bit0 : 1, st : 2, face : 3, fr : 3, hit : 1, unk_bit10 : 1, own : 3, b14 : 2; };
 struct DICE { unsigned char n, s, a, mul; };
 struct CHR { char p0[0x10]; unsigned short st; char p12[3]; signed char cls[3]; char p18[8]; short lvl[3]; char p26[0x16]; short mem[0x7c]; };
   
@@ -702,12 +702,12 @@ void spell_play_fx(int who, int fx, int all)
 int sprintf(char *, const char *, ...);
 extern int FUN_0002c328(int, int, int, int), party_class_level(int, int);
 extern void hud_msg_post(char *);
-struct PC { char name[0x10]; unsigned short flags; char p12[2]; unsigned char race; char p15[7]; short hp, maxhp, lv[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[0x248 - 0x136]; };
+struct PC { char name[0x10]; unsigned short status; char p12[2]; unsigned char race; char p15[7]; short hp, hp_max, level[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[0x248 - 0x136]; };
 
 extern char g_text_buf[];
 extern char *g_member_still_alive, *g_member_not_resurrectable, *g_member_resurrected, *g_no_resurrect_elf;
 extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-#define FL1(p) (((unsigned char *)&M000718e0_iO[p].flags)[1])
+#define FL1(p) (((unsigned char *)&M000718e0_iO[p].status)[1])
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 int spell_apply_cure(int spell, int m, int c)
 {
@@ -717,18 +717,18 @@ int spell_apply_cure(int spell, int m, int c)
     case -1:
         FL1(m) &= 0xf3;
         M000718e0_iO[m].hp += FUN_0002c328(r, 4, 0, 8);
-        if (M000718e0_iO[m].hp > M000718e0_iO[m].maxhp) M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
+        if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x7b:
-        if (!(M000718e0_iO[m].flags & 0x4000)) {
+        if (!(M000718e0_iO[m].status & 0x4000)) {
             sprintf(g_text_buf, g_member_still_alive, M000718e0_iO[m].name);
             r = 0;
             hud_msg_post(g_text_buf);
             break;
         }
-        if (M000718e0_iO[m].flags & 0x8000) break;
+        if (M000718e0_iO[m].status & 0x8000) break;
         if (M000718e0_iO[m].race != 5) {
-            if (M000718e0_iO[m].lv[0] == 0 || M000718e0_iO[m].lv[1] == 0 || M000718e0_iO[m].lv[2] == 0) {
+            if (M000718e0_iO[m].level[0] == 0 || M000718e0_iO[m].level[1] == 0 || M000718e0_iO[m].level[2] == 0) {
                 sprintf(g_text_buf, g_member_not_resurrectable, M000718e0_iO[m].name);
                 hud_msg_post(g_text_buf);
                 r = 0;
@@ -757,7 +757,7 @@ int spell_apply_cure(int spell, int m, int c)
             hp = 8;
         }
         M000718e0_iO[m].hp += hp;
-        if (M000718e0_iO[m].hp > M000718e0_iO[m].maxhp) M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
+        if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x6e:
         hp = FUN_0002c328(2, 8, 0, r);
@@ -766,7 +766,7 @@ int spell_apply_cure(int spell, int m, int c)
             M000718e0_iO[c].st132 &= 0xffff7fff;
         }
         M000718e0_iO[m].hp += hp;
-        if (M000718e0_iO[m].hp > M000718e0_iO[m].maxhp) M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
+        if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x78:
         hp = FUN_0002c328(3, 8, 0, 3);
@@ -775,26 +775,26 @@ int spell_apply_cure(int spell, int m, int c)
             M000718e0_iO[c].st132 &= 0xffff7fff;
         }
         M000718e0_iO[m].hp += hp;
-        if (M000718e0_iO[m].hp > M000718e0_iO[m].maxhp) M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
+        if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x82:
-        M000718e0_iO[m].flags &= 0x1c0;
+        M000718e0_iO[m].status &= 0x1c0;
         (&g_portrait_dirty)[m] = 1;
-        M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
+        M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x71:
-        if (M000718e0_iO[m].flags & 0x800) FL1(m) &= 0xf7;
+        if (M000718e0_iO[m].status & 0x800) FL1(m) &= 0xf7;
         break;
     case 0x64:
-        if (M000718e0_iO[m].flags & 0x400) FL1(m) &= 0xfb;
+        if (M000718e0_iO[m].status & 0x400) FL1(m) &= 0xfb;
         break;
     case 0x68:
-        if (M000718e0_iO[m].flags & 0x1000) FL1(m) &= 0xef;
+        if (M000718e0_iO[m].status & 0x1000) FL1(m) &= 0xef;
         break;
     case 0x57:
         hp = party_class_level(r, c) * 2;
         M000718e0_iO[m].hp += hp;
-        if (M000718e0_iO[m].hp > M000718e0_iO[m].maxhp) M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
+        if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     }
     return r;
@@ -1239,9 +1239,9 @@ void spell_wizard_eye(void)
 /* ---- from src/CODE2/f1aed8.c (round 62 second blind rewrite) */
 #include "world.h"
 #define M00064d80_ay ((struct ENT *)g_monsters)
-struct ENT { int y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
-    unsigned short cell, type; short timer, hp; unsigned short w14; };
-struct MT { char name[0x16]; unsigned short rad; char p18[0x16]; unsigned f2e : 31, nokill : 1; int imm; char p36[0xf]; };
+struct ENT { int row, col; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
+    unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+struct MT { char name[0x16]; unsigned short radius; char p18[0x16]; unsigned f2e : 31, nokill : 1; int immunity; char p36[0xf]; };
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
   extern unsigned char *g_monster_types;
 void spell_death_spell(int who)
@@ -1290,7 +1290,7 @@ void spell_death_spell(int who)
    give bits, x, r, a, save, dx, dy, y, hit as in the original.  No register changes. */
 /* spell_ray_fan @ 0001b02c: a fan of rays from the party; every cell a ray reaches gets an effect record of the given kind, entities standing there are hit */
 struct SPX { union FX a, b; int dir; unsigned short cell, type; short timer, w12; unsigned short b0 : 1, st : 2, face : 3, fr : 3, rest : 7; };
-struct EFL { int a, b; int fl; unsigned short s, type; short timer, hp; unsigned short w14; };
+struct EFL { int row, col; int fl; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct MCELL { unsigned short lo : 6, seen : 1, door : 1, rest : 8; };
 #define M000748ec_bk ((struct SPX *)g_missiles)
 #define M00064d80_ay ((struct EFL *)g_monsters)
@@ -1352,7 +1352,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
                 if (kind == 8) M000748ec_bk[i].fr = (unsigned)rand() * 3 >> 15;
                 g_missile_count++;
                 for (k = 0; k <= B00075618_b1.n_monsters; k++) {
-                    if (!(M00064d80_ay[k].fl & 0x2000000) && M00064d80_ay[k].s == cell && (M00064d80_ay[k].fl & 0x10000000) && M00064d80_ay[k].hp != 0) {
+                    if (!(M00064d80_ay[k].fl & 0x2000000) && M00064d80_ay[k].cell == cell && (M00064d80_ay[k].fl & 0x10000000) && M00064d80_ay[k].hp != 0) {
                         if (kind == 0xb) {
                             if (M00064d80_ay[k].type == 8 && M00064d80_ay[k].hp <= 10) {
                                 M00064d80_ay[k].hp -= 2;
@@ -1463,8 +1463,8 @@ extern int party_class_level(int, int);
 #undef g_monster_types
 #undef combat_damage_monster
 #pragma pack(1)
-struct E61 { int a, b; int fl; unsigned short s, type; short timer, hp; unsigned short w14; };
-struct MT61 { char name[0x16]; unsigned short rad; char p18[5]; unsigned char hd; char p1e[0x13]; int f31; char p35[5]; int f3a; char p3e[7]; };
+struct E61 { int row, col; int fl; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+struct MT61 { char name[0x16]; unsigned short radius; char p18[5]; unsigned char hd; char p1e[0x13]; int f31; char p35[5]; int flags; char p3e[7]; };
 /* local PC61: struct party_member */
 #pragma pack()
 #define M00064d80_ay ((struct E61 *)g_monsters)
@@ -1482,10 +1482,10 @@ void spell_turn_undead(int i, int evil)
     else lvl = party_class_level(i, 3);
     n = FUN_0002c328(2, 6, 0, 0);
     for (k = 0; k < B00075618_b1.n_monsters; k++) {
-        if (!g_level_map[M00064d80_ay[k].s].seen) continue;
-        if (!(g_monster_types[M00064d80_ay[k].type].f3a & 0x20)) continue;
-        dx = g_party_x - M00064d80_ay[k].b;
-        dy = g_party_y - M00064d80_ay[k].a;
+        if (!g_level_map[M00064d80_ay[k].cell].seen) continue;
+        if (!(g_monster_types[M00064d80_ay[k].type].flags & 0x20)) continue;
+        dx = g_party_x - M00064d80_ay[k].col;
+        dy = g_party_y - M00064d80_ay[k].row;
         if (abs(dy) >= 0xa0000 || abs(dx) >= 0xa0000) continue;
         t = g_monster_types[M00064d80_ay[k].type].hd;
         r = 12 - t + lvl;
@@ -1517,7 +1517,7 @@ void spell_turn_undead(int i, int evil)
 /* spell_mark_undead_visible @ 0001b6f4: mark every visible entity whose kind has flag 0x20.
    Round 61 (blind rewrite): the entity record's +8..+0xb is one int flag word (the original writes +8 as a dword in mon_respawn_random_cell and
    level_enter too); the word-sized OR constant is the conflict node the byte form (f9 |= 2) lacked. */
-struct MF { int a, b; int fl; unsigned short s, type; short timer, hp; unsigned short w14; };
+struct MF { int row, col; int fl; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #define M00064d80_ay ((struct MF *)g_monsters)
 void spell_mark_undead_visible(void)
 {
@@ -1600,7 +1600,7 @@ int spell_cast(unsigned sp, int who)
         t = spell_pick_monster();
         if (t != -1) {
             party_break_invisibility(who);
-            spell_ray_fan(-0xb4, 0xb4, 7, FUN_0002c328(3, 0xa, 0, 0), 0x900, 1, 9, 0x2c, M00064d80_ay[t].b, M00064d80_ay[t].a);
+            spell_ray_fan(-0xb4, 0xb4, 7, FUN_0002c328(3, 0xa, 0, 0), 0x900, 1, 9, 0x2c, M00064d80_ay[t].col, M00064d80_ay[t].row);
         } else r = 0;
         break;
     case 0:

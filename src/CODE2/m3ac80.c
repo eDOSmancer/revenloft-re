@@ -12,7 +12,7 @@ short g_view_sprite_base[4];
 
 #include "world.h"
 struct DE { short f0; unsigned short dist; unsigned short h; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
-struct MO { int a, b; unsigned char f8, f9, fa, fb; unsigned short cell, type; short timer, w12; unsigned short lo : 6, frame : 3, rest : 7; };
+struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, w12; unsigned short lo : 6, frame : 3, rest : 7; };
 struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; extern struct CELL g_level_map[];
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
@@ -68,7 +68,7 @@ int mon_type_is_bystander(int t)
 extern unsigned char g_ui_screen; extern unsigned short g_view_draw_count[];
 extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
 struct DE2 { short f0; unsigned short dist; unsigned short h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
-struct SO2 { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
+struct SO2 { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 /* view_target_at_cursor @ 0003ae30: what the cursor at (x, y) in the 3-D view points at: 2 talk/attack target, 1 person, 0 nothing */
 int view_target_at_cursor(int x, int y)
 {
@@ -148,7 +148,7 @@ int mon_nearest_hostile_dist(void)
     }
 }
 
-struct OB { int a, b; unsigned char f8, f9, fa, fb; unsigned short cell, type; short timer, w12; unsigned short lo1 : 1, st : 2, face : 3, rest : 10; };
+struct OB { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, w12; unsigned short lo1 : 1, st : 2, face : 3, rest : 10; };
 struct DE3 { unsigned short f0, dist, h; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
 extern short g_view_group_dir[10], g_view_group_fixture[10], g_view_sprite_base[4]; extern int g_sintab_param3, g_party_facing;
 /* view_pick_sprite_frame @ 0003b2f4: choose the frame of sprite e for object o of draw kind k, type t, with nf direction frames (groups of three scenery pieces share one direction) */
@@ -210,7 +210,7 @@ void view_pick_sprite_frame(void *o_p, void *e_p, int k, int t, int nf)
 #undef o
 #undef e
 
-struct OC { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, big : 1, tab : 1, fb4 : 4; unsigned short cell, type; short timer, w12; unsigned short b0 : 1, st : 2, b3 : 3, fr : 3, b9 : 5, top : 2; };
+struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char fb0 : 1, dead : 1, big : 1, tab : 1, fb4 : 4; unsigned short cell, type; short timer, w12; unsigned short unk_bit0 : 1, st : 2, face : 3, fr : 3, b9 : 5, top : 2; };
 #pragma pack(1)
 struct TY { unsigned char p0[0x14]; unsigned short w14; unsigned char p16[2]; unsigned char f18, f19, f1a, f1b, f1c; unsigned char p1d[0xa]; unsigned short w27; unsigned char tab[0x1c]; };
 #pragma pack()
@@ -262,7 +262,7 @@ int view_collect_monsters(int n)
                 if (o->type == 0x51) e->h += (ty->f19 * o->top + o->fr);
                 else e->h += ty->f18 * o->fr;
             } else e->h += ty->f18 * o->fr;
-            view_project_point(o->a, o->b, e, &e->dist);
+            view_project_point(o->row, o->col, e, &e->dist);
             e->f0e = 0;
             e->f10 = 0;
             e->f12 = 0;
@@ -302,7 +302,7 @@ int view_collect_fixtures(int n)
             e->h = g_fixture_types[o->type * 7 + 4] * o->frame;
             e->h += *(unsigned short *)(g_fixture_types + o->type * 7);
             e->f0c = 0;
-            view_project_point(o->a, o->b, e, &e->dist);
+            view_project_point(o->row, o->col, e, &e->dist);
             e->f0e = 0;
             e->f10 = 0;
             e->f12 = 0;
@@ -328,7 +328,7 @@ int view_collect_fixtures(int n)
 
 /* view_collect_floor_items @ 0003bdf4: add the visible items lying on the floor to the draw list from entry n on; returns the next free entry; debug-info module */
 struct DEI { short f0; unsigned short dist; short h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
-struct MOI { int a, b; unsigned char f8, f9, fa, fb; unsigned short cell, item; short timer, w12; unsigned short lo : 6, frame : 3, rest : 7; };
+struct MOI { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, item; short timer, w12; unsigned short lo : 6, frame : 3, rest : 7; };
 extern struct MOI g_floor_items[];
  
 int view_collect_floor_items(int n)
@@ -341,7 +341,7 @@ int view_collect_floor_items(int n)
             e->h = ((unsigned char *)g_item_types)[o->item * 0x41 + 0x2a] * o->frame;
             e->h += *(short *)(((unsigned char *)g_item_types) + o->item * 0x41 + 0x28);
             e->f0c = 0;
-            view_project_point(o->a, o->b, e, &e->dist);
+            view_project_point(o->row, o->col, e, &e->dist);
             e->f0e = 0;
             e->f10 = 0;
             e->f12 = 0;
@@ -376,7 +376,7 @@ int view_collect_missiles(int n)
             e->h = g_missile_types[o->type * 7 + 4] * o->frame;
             e->h += *(unsigned short *)(g_missile_types + o->type * 7);
             e->f0c = 0;
-            view_project_point(o->a, o->b, e, &e->dist);
+            view_project_point(o->row, o->col, e, &e->dist);
             if (e->dist != 0 && e->dist > g_view_fog_limit) {
                 if (n != 400) n++;
                 view_pick_sprite_frame(o, e, 3, o->type, g_missile_types[o->type * 7 + 4]);
@@ -405,7 +405,7 @@ int view_label_row(int d)
 }
 
 struct DE5 { unsigned short f0, dist, h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
-struct O5 { int a, b; unsigned char f80 : 3, glow : 1, f84 : 4; unsigned char f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
+struct O5 { int row, col; unsigned char f80 : 3, glow : 1, f84 : 4; unsigned char unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct IT5 { unsigned char f0; unsigned char b0 : 1, big : 1, b2 : 6; unsigned char rest[0x14]; };
 struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigned char rest[0x13]; };
 #define g_floor_item0_state ((struct IT5 *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */

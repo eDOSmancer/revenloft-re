@@ -93,7 +93,7 @@ int move_point_near_party(unsigned y, unsigned x)
 
 /* ---- from build/var/mod/parts/p3ca5c.c */
 /* move_cell_has_exit_gate @ 0003ca5c: is there a scenery object of type 0xad at map cell (y, x); unoptimised module */
-struct SO { short xf, x, yf, y; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
+struct SO { short xf, x, yf, y; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short unk_14; };
 extern struct SO g_fixtures[]; 
 int move_cell_has_exit_gate(int y, int x)
 {
@@ -172,9 +172,9 @@ extern void story_finale_enter(void); /* module prototype */
 #define O T5_O
 #define SO T5_SO
 /* move_fixture_blocks @ 0003cc88: does a solid scenery object block (y, x) for mover who (-1: the party, who may pass the two gates and the exit); 2 when the party was moved; debug-info module */
-struct SO { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
+struct SO { int a, b; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
 struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned char rest[0x45 - 0x3a]; };
-struct O { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
+struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 
 extern unsigned char *g_fixture_types; extern int g_level;
 #define M00072238_dL ((struct SO *)g_fixtures)
@@ -467,7 +467,7 @@ extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev); /* 
 /* move_can_stand_at @ 0003d5d0: can mover who (-1 party, -2 probe, 0..0x18f a creature, 0x190 missile) stand at (x, y)?  Scans the squares under its bounding box for walls, doors and markers, then tests objects and creatures; 1 free, 0 blocked, -1 hit; debug-info module */
 struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass : 1, rest : 3; };
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
-struct O { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
+struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; unsigned char rest[0xb]; };
 extern struct CELL g_level_map[];
 #define M00064d80_ay ((struct O *)g_monsters)

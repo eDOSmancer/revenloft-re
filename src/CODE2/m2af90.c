@@ -69,7 +69,7 @@ int mon_pick_heading(int px, int py, int r, int n)
 /* ---- from build/var/mod/parts/p2b1c4.c */
 /* mon_wander_next_target @ 0002b1c4: advance a monster's wander step and pick a new random target cell */
 union FIX { int v; struct { short lo, hi; } h; };
-struct MOB { int a, b; int pad[3]; unsigned short f0 : 6, step : 3, f9 : 5, top : 2; };
+struct MOB { int row, col; int pad[3]; unsigned short f0 : 6, step : 3, f9 : 5, top : 2; };
 int rand(void); extern short move_can_stand_at(int, int, int);
 void mon_wander_next_target(struct MOB *m, int b)
 {
@@ -83,8 +83,8 @@ void mon_wander_next_target(struct MOB *m, int b)
             pos.h.lo = (unsigned)(rand() * 0xffff) >> 15;
         } while (move_can_stand_at(pos.v, pos2.v, b) == 0);
         m->top = 0;
-        m->a = pos.v;
-        m->b = pos2.v;
+        m->row = pos.v;
+        m->col = pos2.v;
     }
 }
 
@@ -96,7 +96,7 @@ extern void mon_wander_next_target(struct MOB *m, int b); /* module prototype */
 int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
-struct MOB { int a, b; unsigned char c8, c9, ca, cb; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
+struct MOB { int row, col; unsigned char c8, c9, ca, cb; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
 extern int g_party_x, g_party_y;
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
@@ -108,8 +108,8 @@ void mon_think_type8_stalker(struct MOB *m, int b)
     int tx, ty, dx, dy, n;
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
     tx = g_party_x;
-    tx -= m->b;
-    ty = g_party_y - m->a;
+    tx -= m->col;
+    ty = g_party_y - m->row;
     n = ((short *)m)[3] - g_party_col;
     dx = abs(n);
     n = ((short *)m)[1] - g_party_row;
@@ -145,7 +145,7 @@ void mon_think_type8_stalker(struct MOB *m, int b)
 int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
-struct MB3 { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; }; /* struct MOB under its own tag: mon_think_type15_static is a part of its own in the module merge */
+struct MB3 { int row, col; int fl; unsigned short cell, type; short s10, s12; unsigned short unk_bit0 : 1, state : 2, dir : 3, step : 3, f9 : 5, top : 2; }; /* struct MOB under its own tag: mon_think_type15_static is a part of its own in the module merge */
 struct MT { char p0[0x19]; unsigned char frames; char p1[0xb]; short wait; char p3[0x16]; unsigned short snd; char p2[6]; };
 extern struct MT *g_monster_types; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
 struct TBL { int a[12]; struct MT *p; int q; };
@@ -154,10 +154,10 @@ extern struct TBL g_quest_flags;
 void mon_think_type15_static(struct MB3 *m)
 {
     if ((int)((unsigned)(rand() * 1000) >> 15) >= 0x3cf) {
-        m->f12 = 1;
+        m->state = 1;
         return;
     }
-    m->f12 = 0;
+    m->state = 0;
     m->step = (m->step + 1) % g_monster_types[m->type].frames;
 }
 
@@ -166,7 +166,7 @@ void mon_think_type15_static(struct MB3 *m)
 /* mon_step_toward_party @ 0002b3f8: the position one step (0x5000 on the major axis) from monster m toward the party (the party cell is read as the high word of the int position: under the module's -oa a separate short global g_party_col/d6 is a register candidate and moved every register) */
 int abs(int);
 #pragma intrinsic(abs)
-struct MOB { int a, b; };
+struct MOB { int row, col; };
 extern int g_party_x, g_party_y;   /* party position x, y (16.16); the cells are their high words */
 void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
 {
@@ -175,13 +175,13 @@ void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
     da = ((short *)&g_party_y)[1] - ((short *)m)[1];
     if (da == 0) {
         if (db == 0) {
-            *pb = m->b;
-            *pa = m->a;
+            *pb = m->col;
+            *pa = m->row;
         } else db = 0x5000;
     } else if (db == 0) {
         if (da == 0) {
-            *pb = m->b;
-            *pa = m->a;
+            *pb = m->col;
+            *pa = m->row;
         } else da = 0x5000;
     } else if (abs(db) > abs(da)) {
         db = 0x5000;
@@ -193,8 +193,8 @@ void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
         db = 0x5000;
         da = db;
     }
-    *pb = m->b + db;
-    *pa = m->a + da;
+    *pb = m->col + db;
+    *pa = m->row + da;
 }
 
 #undef MOB
@@ -205,7 +205,7 @@ void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
 int abs(int);
 #pragma intrinsic(abs)
 /* struct FIX: defined above */
-struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 1, gone : 1, cb2 : 6; unsigned short cell, type; short s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
+struct MOB { int row, col; unsigned char c8, c9, ca, cb0 : 1, gone : 1, cb2 : 6; unsigned short cell, type; short s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
 extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
@@ -238,14 +238,14 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
     ang = (8 - m->dir) * 45;
     if (ang >= 0x168) ang -= 0x168;
     move_step_vector(&d1.v, &d0.v, sp, ang);
-    ny.v = d1.v + m->b;
-    nx.v = d0.v + m->a;
+    ny.v = d1.v + m->col;
+    nx.v = d0.v + m->row;
     n = move_can_stand_at(nx.v, ny.v, z); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
     if ((short)n) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
         xs = nx.h.hi * B00075618_b1.width;
         m->cell = ny.h.hi + xs;
-        m->b = ny.v;
-        m->a = nx.v;
+        m->col = ny.v;
+        m->row = nx.v;
         m->step = (m->step + 1) % *(unsigned char *)(mon + 0x19);
         if (m->type == 0x51 && m->step == 3 && m->top == 2) {
             m->top = 0;
@@ -301,7 +301,7 @@ extern int mon_is_repelled(int a); /* module prototype */
 extern struct MT *g_monster_types; 
 extern struct TBL g_quest_flags;
 
-struct MOB { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; };
+struct MOB { int row, col; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; };
 /* struct T: defined above */
 extern struct T g_level_map[];
 struct V1 { int v; };
@@ -422,7 +422,7 @@ extern void mon_think(struct T7_MOB *m, char *z, int n); /* module prototype */
 #include "world.h"
 #define move_can_stand_at ((short (*)(int, int, char *))move_can_stand_at)
 /* struct FIX: defined above */
-struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
+struct MOB { int row, col; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
 extern void move_step_vector(int *, int *, int, int); 
 #define g_level_map_width (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
 extern unsigned char g_opt_step_movement; 
@@ -452,17 +452,17 @@ void mon_move(struct MOB *m, char *mon, char *z)
                 ang = (8 - m->dir) * 45;
                 if (ang >= 0x168) ang -= 0x168;
                 move_step_vector(&dy.v, &dx.v, sp, ang);
-                ny.v = dy.v + m->b;
-                nx.v = dx.v + m->a;
+                ny.v = dy.v + m->col;
+                nx.v = dx.v + m->row;
             } else {
-                ny.v = m->b;
-                nx.v = m->a;
+                ny.v = m->col;
+                nx.v = m->row;
             }
             if (move_can_stand_at(nx.v, ny.v, z)) {
                 xs = nx.h.hi * g_level_map_width;
                 ((short *)m)[6] = ny.h.hi + xs;
-                m->b = ny.v;
-                m->a = nx.v;
+                m->col = ny.v;
+                m->row = nx.v;
                 m->step = (m->step + 1) % *(unsigned char *)(mon + 0x19);
             } else if (((unsigned short *)m)[7] == 8) {
                 m->top = 3;
@@ -496,7 +496,7 @@ extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype 
 #define mon_move_ambient ((void (*)(struct MOB *, struct MT *, int))mon_move_ambient)
 #define mon_move ((void (*)(struct MOB *, struct MT *, int))mon_move)
 void *memmove(void *, const void *, unsigned);
-struct MOB { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, del : 1, f10 : 4, top : 2; };
+struct MOB { int row, col; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, del : 1, f10 : 4, top : 2; };
 /* struct MT: defined above */
 extern struct MT *g_monster_types;
 extern unsigned char *g_missile_types;
@@ -573,7 +573,7 @@ void world_step(void)
             }
         } else {
             if (g_world_active) {
-                if (!move_can_stand_at(m->a, m->b, 0x190)) {
+                if (!move_can_stand_at(m->row, m->col, 0x190)) {
                     if (m->type != 8 || (m->type == 8 && m->step == 0)) {
                         missile_hit_party(m, 1);
                         missile_hit_monsters(m, 1);

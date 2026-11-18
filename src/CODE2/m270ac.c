@@ -181,7 +181,7 @@ extern void story_possessed_speaks(void); /* module prototype */
 /* level_set_monster_presence @ 00027a68: daily update, then decide for every monster whether it is hidden today (time of day, area, quest flags) */
 #include "world.h"
 #define M00064d80_ay ((struct O *)g_monsters)
-struct O { int a; int d4; int d8; unsigned short s, type; short timer, w12; unsigned short st; };
+struct O { int row; int col; int d8; unsigned short cell, type; short timer, hp; unsigned short st; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
  extern int mon_type_is_hostile(int), quest_flag_test(int), FUN_0002c328(int, int, int, int);
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
@@ -192,7 +192,7 @@ void level_set_monster_presence(void)
     for (i = 0; i < B00075618_b1.n_monsters; i++) {
         hide = 0;
         ((unsigned char *)&M00064d80_ay[i])[0xb] &= ~2;
-        if (mon_type_is_hostile(M00064d80_ay[i].type) && M00064d80_ay[i].w12 <= 0) hide = 1;
+        if (mon_type_is_hostile(M00064d80_ay[i].type) && M00064d80_ay[i].hp <= 0) hide = 1;
         h = g_time_of_day >> 16;
         switch (M00064d80_ay[i].type) {
         case 0: if ((g_level == 0x12 || g_level == 0x1f) && h > 4 && h < 0x15) hide = 1; break;
@@ -236,7 +236,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     M00064d80_ay[i].type = 1;
                     M00064d80_ay[i].d8 = 0x10000000;
-                    M00064d80_ay[i].w12 = FUN_0002c328(g_monster_types[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
+                    M00064d80_ay[i].hp = FUN_0002c328(g_monster_types[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) hide = 1; break;
@@ -266,7 +266,7 @@ extern void level_set_monster_presence(void); /* module prototype */
 #pragma pack(1)
 struct REC { short kind, a, b, c, d; unsigned char dir; };
 #pragma pack()
-struct ENT { short d, c, b, a; int f8; short cell, kind, w10, hp; unsigned short a1 : 1, b2 : 2, dir : 3, c3 : 3, d5 : 5, mode : 2; };
+struct ENT { short d, c, b, a; int f8; short cell, kind, timer, hp; unsigned short a1 : 1, state : 2, dir : 3, frame : 3, d5 : 5, mode : 2; };
 extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char g_level_work_path[], *g_msg_no_levels_dat;
 extern unsigned char g_world_active, g_opt_step_movement, g_opt_distancing, g_view_fog_limit, g_level_env_table[], g_level_env_light[], g_level_env_param3[];
 extern unsigned char g_doors_moving, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_automap_cells[], g_automap_notes[];
@@ -374,9 +374,9 @@ void level_enter(int lvl)
             M00064d80_ay[k].kind = rec.kind;
             M00064d80_ay[k].f8 = *(int *)(g_monster_types + rec.kind * 0x45 + 0x35);
             M00064d80_ay[k].dir = rec.dir;
-            M00064d80_ay[k].w10 = 0;
-            M00064d80_ay[k].b2 = 0;
-            M00064d80_ay[k].c3 = 0;
+            M00064d80_ay[k].timer = 0;
+            M00064d80_ay[k].state = 0;
+            M00064d80_ay[k].frame = 0;
             M00064d80_ay[k].mode = 0;
             M00064d80_ay[k].cell = M00064d80_ay[k].c * B00075618_b1.width + M00064d80_ay[k].a;
             if (M00064d80_ay[k].f8 & 0x30000000) M00064d80_ay[k].hp = FUN_0002c328((unsigned char)g_monster_types[(unsigned short)M00064d80_ay[k].kind * 0x45 + 0x1d], 8, 0, 0);
@@ -390,9 +390,9 @@ void level_enter(int lvl)
             M00072238_dL[k].c = rec.c;
             M00072238_dL[k].d = rec.d;
             M00072238_dL[k].kind = rec.kind;
-            M00072238_dL[k].w10 = 0;
+            M00072238_dL[k].timer = 0;
             M00072238_dL[k].dir = rec.dir;
-            M00072238_dL[k].c3 = 0;
+            M00072238_dL[k].frame = 0;
             t = (rec.kind - 2) / 3;
             if (t >= 0 && t < 10) g_view_group_fixture[t] = k;
             M00072238_dL[k].cell = M00072238_dL[k].c * B00075618_b1.width + M00072238_dL[k].a;
@@ -405,9 +405,9 @@ void level_enter(int lvl)
             M00067618_e7[k].c = rec.c;
             M00067618_e7[k].d = rec.d;
             M00067618_e7[k].kind = rec.kind;
-            M00067618_e7[k].w10 = 0;
+            M00067618_e7[k].timer = 0;
             M00067618_e7[k].dir = 0;
-            M00067618_e7[k].c3 = 0;
+            M00067618_e7[k].frame = 0;
             M00067618_e7[k].cell = M00067618_e7[k].c * B00075618_b1.width + M00067618_e7[k].a;
         }
     } else {

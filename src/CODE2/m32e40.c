@@ -20,18 +20,18 @@ int party_class_level(int cls, int i)
 /* ---- from build/var/mod/parts/p32e90.c */
 /* missile_step @ 00032e90: move a projectile one step */
 #include "world.h"
-struct PRJ { int a, b, dir; short s; short pad; int pad2; unsigned short f0 : 1, mode : 2, rest : 13; };
+struct PRJ { int row, col, dir; short s; short pad; int pad2; unsigned short unk_bit0 : 1, mode : 2, rest : 13; };
 extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct PRJ *, int), missile_play_sound(struct PRJ *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct PRJ *, int);
 
 void missile_step(struct PRJ *p, int flag)
 {
     int db, da; short t;
     move_step_vector(&da, &db, 0xc000, p->dir);
-    p->a += db;
+    p->row += db;
     t = ((short *)p)[1] * B00075618_b1.width;
-    p->b += da;
+    p->col += da;
     p->s = t + ((short *)p)[3];
-    if (move_can_stand_at(p->a, p->b, 0x190) == 0) {
+    if (move_can_stand_at(p->row, p->col, 0x190) == 0) {
         if (flag) missile_hit_party(p, 1);
         p->mode = missile_hit_monsters(p, 1) == 0;
         if (flag) p->mode = 1;
@@ -288,7 +288,7 @@ extern void member_give_item(int item, int b, int i); /* module prototype */
 #define M00071913_a2 ((unsigned char *)&g_member0_abilities)
 #define missile_hit_monsters ((int (*)(struct O *, int))missile_hit_monsters)
 #define missile_hit_party ((void (*)(struct O *, int))missile_hit_party)
-struct O { int a, b, dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
+struct O { int row, col, dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
 extern void move_step_vector(int *, int *, int, int), party_break_invisibility(int), missile_launch(int, int, int, int, int);
 extern short move_can_stand_at(int, int, int);
 
@@ -303,11 +303,11 @@ int thrown_item_step(struct O *p, int flag)
     r = 0;
     if (p->timer) {
         move_step_vector(&da, &db, 0xc000, p->dir);
-        p->a += db;
+        p->row += db;
         t = ((short *)p)[1] * B00075618_b1.width;
-        p->b += da;
+        p->col += da;
         p->s = t + ((short *)p)[3];
-        if (move_can_stand_at(p->a, p->b, 0x190) == 0) {
+        if (move_can_stand_at(p->row, p->col, 0x190) == 0) {
             hit = 0;
             if (flag && p->type != 0x59 && p->type != 0x57) missile_hit_party(p, r);
             if (p->busy) {
@@ -318,16 +318,16 @@ int thrown_item_step(struct O *p, int flag)
                 }
             }
             if (g_level_map[(unsigned short)p->s].wall) {
-                p->a -= db;
+                p->row -= db;
                 t = ((short *)p)[1] * B00075618_b1.width;
-                p->b -= da;
+                p->col -= da;
                 p->busy = 0;
                 p->s = t + ((short *)p)[3];
             }
             if ((flag || hit) && p->type == 0x41) {
                 r = 1;
                 p->busy = 0;
-                missile_launch(8, 0, -1, p->a, p->b);
+                missile_launch(8, 0, -1, p->row, p->col);
             }
             if ((p->type == 0x58 || p->type == 0x5aU) && hit && p->st == 1) { /* TODO types: an unsigned constant (another CONVERT than 0x58's) keeps the original's reload of p->type */
                 r = 1;
