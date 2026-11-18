@@ -1,4 +1,5 @@
-/* Prototype unit test (docs/REFACTOR.md, section 5.5): the LZSS unpacker of CODE.2, FUN_00047700, taken as the
+/* TWIN TEST (testexe.py CODE.1 ... a476f0 --twin runs it on CODE.1's a1db80; the output is the same text).
+   Prototype unit test (docs/REFACTOR.md, section 5.5): the LZSS unpacker of CODE.2, FUN_00047700, taken as the
    unmodified object of the byte-exact build (build/CODE2/cc/A476F0.OBJ) and linked against fakes for the three
    symbols it imports: the byte source FUN_0003f9e4, the byte sink FUN_0003fa30 and the "done" flag B0007b6c2_dS.
    Vectors are made here by a small compressor of the same format; each line of output is one test case.

@@ -3,6 +3,7 @@
    system start-up has NOT called their init functions FUN_00037d20 / FUN_000382bc (it skips both when the device
    word of the configuration block is 0x71, "none": m3e340.c FUN_0003f2ec).  Every other function of the two modules
    is called once with zero arguments; every symbol outside the two modules is a generated stub that counts.
+   TWIN TEST: `testexe.py CODE.1 ... m37d20 m38210 --twin --stubs` runs it on CODE.1's m1c2d0 / m1b060.
    Expected: no call reaches the sound library (the AIL thunks FUN_00045xxx / FUN_00046xxx of a45680.asm). */
 #include <stdio.h>
 #include <stdlib.h>
@@ -93,6 +94,15 @@ static const struct { const char *name; fn5 f; } T[] = {
     { "FUN_000390a0", FUN_000390a0 },
     { "FUN_000390a8", FUN_000390a8 },
 };
+static int is_ail(const char *n)            /* the sound library: CODE.2 a45680.asm; CODE.1 a1e3b4.asm and m1f750.c */
+{
+    unsigned long a = strncmp(n, "FUN_", 4) ? 0 : strtoul(n + 4, 0, 16);
+#ifdef TEST_CODE1
+    return (a >= 0x1e3b4UL && a < 0x1ede0UL) || a >= 0x1f750UL;
+#else
+    return a >= 0x45680UL && a < 0x474e0UL;
+#endif
+}
 int main(void)
 {
     int i, k, ail = 0, other = 0, quiet = 0;
@@ -102,7 +112,7 @@ int main(void)
         T[i].f(0, 0, 0, 0, 0);
         for (k = 0, other = 0; k < STUB_COUNT; k++) if (hits[k]) {
             printf(" %s x%d", stub_name[k], hits[k]); other++;
-            if (stub_name[k][0] == '_' || !strncmp(stub_name[k], "FUN_00045", 9) || !strncmp(stub_name[k], "FUN_00046", 9)) ail++;
+            if (stub_name[k][0] == '_' || is_ail(stub_name[k])) ail++;
         }
         if (!other) { printf(" quiet"); quiet++; }
         printf("\n"); fflush(stdout);

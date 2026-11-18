@@ -3,6 +3,9 @@
    routine, fires the handlers by software, by the real timer and through the keyboard controller, and looks at
    what they write and call.  Linked: this file, tests/proto/adj_irq.asm, build/CODE2/cc/M40700.OBJ; no stubs -
    the six symbols the module imports from the game are the fakes below.
+   TWIN TEST: the names are CODE.2's; `testexe.py CODE.1 ... m40700 --twin` runs the same source against CODE.1's
+   m17f50 (names translated through docs/refactor/twins.csv).  Where the two modules behave differently the expected
+   value is written V(CODE.1, CODE.2) - those lines are the list of differences between the twins.
    usage (tools/refactor/testexe.py --args=...):
      (none)  the deterministic parts: install, timer handler fired by software, keyboard handler with injected scan
              codes, restore
@@ -37,8 +40,13 @@ static volatile int chain_calls;             /* stands in for the old timer hand
 static void __interrupt __far fake_old8(void) { chain_calls++; }   /* the extender's own handler aborts ("error in interrupt chain") when it is called outside a real interrupt */
 
 void soft_int8(void); void soft_int9(void);
-#pragma aux soft_int8 = "int 8";
-#pragma aux soft_int9 = "int 9";
+#pragma aux soft_int8 = 0xcd 0x08;         /* int 8, int 9 */
+#pragma aux soft_int9 = 0xcd 0x09;
+#ifdef TEST_CODE1                           /* expected value where the twins differ: V(CODE.1, CODE.2) */
+#define V(c1, c2) (c1)
+#else
+#define V(c1, c2) (c2)
+#endif
 
 static int fails;
 static void check(const char *what, long got, long want)
@@ -133,7 +141,7 @@ int main(int argc, char **argv)
     vec = _dos_getvect(8);
     for (k = 0; k < 100; k++) (*vec)();      /* pushfd + far call through the vector, as an interrupt arrives */
     check("ticks after 100 calls via vector", FUN_00040700() - t0, 100);
-    check("game hook calls", hook_calls, 100);
+    check("game hook calls", hook_calls, 100);     /* CODE.1 calls its (empty) hook FUN_0001dde0 just the same */
     check("chained calls to the old handler", chain_calls, 100);
     check("BIOS ticks (IRQ0 masked)", bios() - b0, 0);
     if (mode == 'i') {                       /* the INT instruction */
@@ -169,18 +177,22 @@ int main(int argc, char **argv)
     key(0x1e); check("key 1e: current key", DAT_0005f572, 0x1e);
     idle_calls = 0; check("peek key translates (table)", FUN_00040b40(), 'A'); check("peek called the idle poll", idle_calls, 1);
     key(0x9e); check("release 9e: key byte = last keypad key", DAT_0005f572, 0);
-    key(0x48); check("keypad up: axis", B000758fc_kL, 3); check("keypad up: sense", B000758fe_j6, -1);
+    key(0x48); check("keypad up: axis", B000758fc_kL, V(0, 3)); check("keypad up: sense", B000758fe_j6, V(0, -1));    /* CODE.1 has no movement intent */
     check("held list has 48", FUN_000408bc(0x48), 1); check("held count", DAT_0005f588, 1);
-    key(0x4d); check("keypad right: axis", B000758fc_kL, 2); check("keypad right: sense", B000758fe_j6, 1); check("held count", DAT_0005f588, 2);
+    key(0x4d); check("keypad right: axis", B000758fc_kL, V(0, 2)); check("keypad right: sense", B000758fe_j6, V(0, 1)); check("held count", DAT_0005f588, 2);
     key(0xcd); check("release right: held count", DAT_0005f588, 1); check("current key falls back to 48", DAT_0005f572, 0x48);
     key(0xc8); check("release up: held count", DAT_0005f588, 0); check("current key", DAT_0005f572, 0);
     key(0x38); check("Alt down: shift bits", FUN_00040abc(0xf), 4);
     key(0x10); check("Alt+Q: quit request bit", DAT_0005f0b1 & 1, 1); check("Alt+Q: key swallowed", DAT_0005f572, 0);
     key(0xb8); check("Alt up: shift bits", FUN_00040abc(0xf), 0);
     key(0x2a); key(0x1d); check("LShift+Ctrl: shift bits", FUN_00040abc(0xf), 9); key(0xaa); key(0x9d);
-    key(0x19); check("P: pause request", B0006457c_bO, 1); check("P: key stays", DAT_0005f572, 0x19);
+    key(0x19); check("P: pause request", B0006457c_bO, V(0, 1)); check("P: key stays", DAT_0005f572, 0x19);
     key(0x39); check("Space: latch", FUN_00040ac8(), 1); check("Space: latch cleared by read", FUN_00040ac8(), 0);
     key(0x43); check("F9: swallowed", DAT_0005f572, 0);
+    DAT_0005f0b1 = 0; key(0x01); check("Esc: quit request bits", DAT_0005f0b1, V(2, 0)); check("Esc: key stays", DAT_0005f572, 1);
+    key(0x52); check("keypad Ins (52): held count", DAT_0005f588, 0); key(0xd2);
+    for (k = 0; k < 13; k++) key(0x47 + (k % 11)); check("held count after 11 keypad keys + 2 repeats", DAT_0005f588, 11); for (k = 0; k < 11; k++) key(0xc7 + k);
+    check("held count after releases", DAT_0005f588, 0);
     if (mode == 'i') { inject(0x1f); soft_int9(); check("int 9 instruction: current key", DAT_0005f572, 0x1f); }
 
     printf("-- restore\n");

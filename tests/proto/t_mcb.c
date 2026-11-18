@@ -1,4 +1,5 @@
-/* Prototype interrupt-level test (docs/REFACTOR.md, section 5.8): the mouse driver callback of CODE.2, the stub
+/* TWIN TEST (testexe.py CODE.1 ... a373e7 --twin --stubs runs it on CODE.1's a16060, FUN_00016104).
+   Prototype interrupt-level test (docs/REFACTOR.md, section 5.8): the mouse driver callback of CODE.2, the stub
    FUN_00037894 of the unmodified object build/CODE2/cc/A373E7.OBJ, entered through tests/proto/fire_mcb.asm with
    chosen register values.  The C handler it calls (FUN_00029d18 of m29c80) is the fake below, which records what
    arrives; everything else the object imports is a generated stub (none may be called).
