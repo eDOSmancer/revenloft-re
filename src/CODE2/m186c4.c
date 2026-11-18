@@ -230,8 +230,8 @@ void missile_remove(int i)
 /* missile_hit_monsters @ 00018cf4: projectile p hits the monsters it overlaps: weapon damage (f != 0, rolled from the projectile's dice, multiplied for the thrower's class) or the item's damage; 0 when something was hit */
 #include "world.h"
 struct PRJ { int a, b; short c8, ca; unsigned short s, type; short timer, w12; unsigned short lo : 11, owner : 3, st : 2; };
-struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, hp; unsigned short w14; };
-extern struct O g_monsters[100];  extern unsigned char *g_monster_types, g_missile_dice[];
+/* local O: struct monster */
+extern struct monster g_monsters[100];  extern unsigned char *g_monster_types, g_missile_dice[];
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
 
@@ -254,8 +254,8 @@ int missile_hit_monsters(struct PRJ *p, int f)
     }
     for (i = 0; i < B00075618_b1.n_monsters; i += 1) {
         if (g_monsters[i].dead) continue;
-        yhi = g_monsters[i].b;
-        xhi = g_monsters[i].a;
+        yhi = g_monsters[i].col;
+        xhi = g_monsters[i].row;
         ylo = yhi;
         xlo = xhi;
         type = g_monsters[i].type;
@@ -453,7 +453,7 @@ int spell_pick_direction(int mode)
 /* ---- from src/CODE2/f194e0.c */
 /* Round 42: the scan loop indexes the button table by k (`+ k * 0x16`, recipe 127) instead of stepping an offset variable: the stepped register is the compiler's reduced induction, and the x / y parameter tie (round 28: class A at 958) falls the original way. Matches in module 0x186c4 (-oa). */
 /* Round 37 (real 10.0a, module m186c4 -oa, 7 compiles): catalogue rewrites: b = BTN(page, off) reusing the loop's off (r109: n 34, 62 lines), a named page pg = g_draw_page ^ 1 (n 29, 88), nested if / continue for the button test, swapped x compares: 15 lines, n 35. */
-/* NEAR MISS (round 22): 12 lines in module 0x186c4 (-oa), x/y parameter registers swapped (original x edi, y ebp). Tried: the module's struct O for the entity kind (kept, same code). 1 real compile. */
+/* NEAR MISS (round 22): 12 lines in module 0x186c4 (-oa), x/y parameter registers swapped (original x edi, y ebp). Tried: the module's struct monster for the entity kind (kept, same code). 1 real compile. */
 /* Round 28 (real trace): class A. x (t1) and y (t3) tie at 958; forcing x first gives 0 lines (x EDI, y EBP). tiewhat: y's node created later (pre-sort 28 -> 0..14) or one node more at several positions. Real compiles: all declaration orders of n,k,off,b and a named p = g_draw_page ^ 1 (outside and inside the loop): no change (15) or worse. */
 /* spell_monster_at_point near miss (221/221): only the registers of the two parameters are swapped (original x=EDI, y=EBP); declaration orders of the locals do not change it; 2026-11-09: all 32 comparison spellings in both x/y orders (y-first gives 6 lines), continue-style tests, param copies tried */
 /* spell_monster_at_point @ 000194e0: find the topmost visible button of the current page under (x, y) */
@@ -461,8 +461,8 @@ extern int mon_type_is_hostile(int), view_sprite_screen_box(void *, int);
 extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
-/* struct O: defined above */
-extern struct O g_monsters[100];
+/* struct monster: defined above */
+extern struct monster g_monsters[100];
 #define BTN(page, off) ((char *)&g_view_draw_list + (page) * 0x2260 + (off))
 int spell_monster_at_point(int x, int y)
 {

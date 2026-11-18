@@ -1,4 +1,5 @@
 #include "farproc.h"
+#include "records.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 int g_party_cell_saved;
 int g_party_prev_col;
@@ -15,8 +16,8 @@ int g_party_prev_row;
 /* ---- from build/var/mod/parts/p3c800.c */
 /* move_hits_monster @ 0003c800: is (y, x) within reach of a living monster other than skip; unoptimised module */
 #include "world.h"
-struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
-extern struct O g_monsters[];  extern unsigned char *g_monster_types;
+/* local O: struct monster */
+extern struct monster g_monsters[];  extern unsigned char *g_monster_types;
 int move_hits_monster(unsigned y, unsigned x, int skip)
 {
     {
@@ -24,9 +25,9 @@ int move_hits_monster(unsigned y, unsigned x, int skip)
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
             if (g_monsters[i].dead) continue;
-            y1 = g_monsters[i].b;
+            y1 = g_monsters[i].col;
             y0 = y1;
-            x1 = g_monsters[i].a;
+            x1 = g_monsters[i].row;
             x0 = x1;
             r = *(unsigned short *)(g_monster_types + g_monsters[i].type * 0x45 + 0x16) + 1000;
             y0 -= r;
@@ -42,8 +43,8 @@ int move_hits_monster(unsigned y, unsigned x, int skip)
 /* ---- from build/var/mod/parts/p3c8e4.c */
 #define O T1_O
 /* move_point_in_hostile @ 0003c8e4: is (y, x) inside a living person monster other than skip; unoptimised module */
-struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
-#define M00064d80_ay ((struct O *)g_monsters)
+/* local O: struct monster */
+#define M00064d80_ay ((struct monster *)g_monsters)
 extern int mon_type_is_hostile(int);
 int move_point_in_hostile(unsigned y, unsigned x, int skip)
 {
@@ -53,9 +54,9 @@ int move_point_in_hostile(unsigned y, unsigned x, int skip)
             if (i == skip) continue;
             if (!mon_type_is_hostile(M00064d80_ay[i].type)) continue;
             if (M00064d80_ay[i].dead) continue;
-            y1 = M00064d80_ay[i].b;
+            y1 = M00064d80_ay[i].col;
             y0 = y1;
-            x1 = M00064d80_ay[i].a;
+            x1 = M00064d80_ay[i].row;
             x0 = x1;
             r = *(unsigned short *)(g_monster_types + M00064d80_ay[i].type * 0x45 + 0x16);
             y0 -= r;
@@ -409,8 +410,8 @@ extern void story_vladislav_leaves(void); /* module prototype */
 extern void story_irmgarde_leaves(void); /* module prototype */
 #define O T11_O
 /* party_teleport @ 0003d3d8: teleport the party to map cell (cy, cx) of level lev, turning by dirs * 45 degrees; monsters standing there are pushed away; debug-info module */
-struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
-#define M00064d80_ay ((struct O *)g_monsters)
+/* local O: struct monster */
+#define M00064d80_ay ((struct monster *)g_monsters)
 
 extern unsigned g_party_x, g_party_y; extern int g_party_facing, g_level;
 extern int mon_respawn_random_cell(int);
@@ -430,9 +431,9 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
     level_enter(lev);
     for (i = 0; i < B00075618_b1.n_monsters; i++) {
         if (M00064d80_ay[i].dead) continue;
-        b = M00064d80_ay[i].b;
+        b = M00064d80_ay[i].col;
         a = b;
-        d = M00064d80_ay[i].a;
+        d = M00064d80_ay[i].row;
         c = d;
         r = *(unsigned short *)(g_monster_types + M00064d80_ay[i].type * 0x45 + 0x16);
         a -= r * 2;

@@ -1,4 +1,5 @@
 #include "farproc.h"
+#include "records.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 short g_view_group_fixture[10];
 short g_view_group_dir[10];
@@ -22,8 +23,8 @@ extern short g_view_sprite_base[4];
 
 
 extern int math_abs(int); /* abs */
-struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
-extern struct O g_monsters[];  extern int g_party_x, g_party_y;
+/* local O: struct monster */
+extern struct monster g_monsters[];  extern int g_party_x, g_party_y;
 
 int fixture_type_is_clickable(int t)
 {
@@ -137,7 +138,7 @@ int mon_nearest_hostile_dist(void)
             if (g_monsters[i].dead) continue;
             if (g_monsters[i].type == 8) continue;
             if (mon_type_is_hostile(g_monsters[i].type)) {
-                d = math_abs(g_monsters[i].b - g_party_x) > math_abs(g_monsters[i].a - g_party_y) ? math_abs(g_monsters[i].b - g_party_x) : math_abs(g_monsters[i].a - g_party_y);
+                d = math_abs(g_monsters[i].col - g_party_x) > math_abs(g_monsters[i].row - g_party_y) ? math_abs(g_monsters[i].col - g_party_x) : math_abs(g_monsters[i].row - g_party_y);
                 d += 0x8000;
                 d >>= 16;
                 if (d < best) best = d;
