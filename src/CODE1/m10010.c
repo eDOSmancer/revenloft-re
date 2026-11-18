@@ -644,9 +644,9 @@ void chargen_swap_bytes(char *a, char *b) { char t = *a; *a = *b; *b = t; }
 
 /* ---- from build/var/mod/parts/p11f24.c */
 extern void chargen_swap_bytes(char *a, char *b); /* module prototype */
-#define M000367f8_eu ((struct CH *)g_chargen_party)
+#define M000367f8_eu ((struct party_member *)g_chargen_party)
 /* chargen_order_classes @ 00011f24: put the classes of the current character into the canonical multi-class order */
-extern int g_chargen_slot; struct CH { char pad[0x15]; signed char cls[3]; char rest[0x248 - 0x18]; };
+extern int g_chargen_slot; /* CH: struct party_member */
 
 
 void chargen_order_classes(void)

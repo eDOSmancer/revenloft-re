@@ -110,9 +110,9 @@ extern void res_string_get(char *, int);
 extern int g_spellpanel_count[];
 #define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
 
-struct MEM { unsigned char lo : 4, hi : 4; };
-#define g_member0_mage_spells ((struct MEM *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
-#define g_member0_priest_spells ((struct MEM *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
+/* local MEM: struct spell_cell */
+#define g_member0_mage_spells ((struct spell_cell *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
+#define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
 
 #define g_member0_armour ((short *)((char *)&g_party + 96)) /* STANDIN: view, g_party + 0x60 */
 
@@ -129,8 +129,8 @@ void spellpanel_build_list(int m, int lvl)
         if (tt != 5 || !item_is_elven_chain(sh = *(short *)((char *)g_member0_armour + m * 0x248))) ok = 0; /* STANDIN: argument through the named temp sh (a second rough-sort entry: id inductions / pushed-id copies get the original slots) */
     }
     for (k = 0; k < 10; k++) {
-        if (ok && (n = g_member0_mage_spells[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
-            for (n = g_member0_mage_spells[m * 0x248 + lvl * 10 + k].hi; n; n--) {
+        if (ok && (n = g_member0_mage_spells[m * 0x248 + lvl * 10 + k].memorised) != 0xf) {
+            for (n = g_member0_mage_spells[m * 0x248 + lvl * 10 + k].left; n; n--) {
                 res_string_get(g_spell_list[s][g_spellpanel_count[s]].name, lvl * 10 + 0x42 + k);
                 g_spell_list[s][g_spellpanel_count[s]].prs = 0;
                 g_spell_list[s][g_spellpanel_count[s]].lvl = lvl;
@@ -139,8 +139,8 @@ void spellpanel_build_list(int m, int lvl)
                 g_spellpanel_count[s]++;
             }
         }
-        if ((n = g_member0_priest_spells[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
-            for (n = g_member0_priest_spells[m * 0x248 + lvl * 10 + k].hi; n; n--) {
+        if ((n = g_member0_priest_spells[m * 0x248 + lvl * 10 + k].memorised) != 0xf) {
+            for (n = g_member0_priest_spells[m * 0x248 + lvl * 10 + k].left; n; n--) {
                 res_string_get(g_spell_list[s][g_spellpanel_count[s]].name, lvl * 10 + 0x92 + k);
                 g_spell_list[s][g_spellpanel_count[s]].prs = 1;
                 g_spell_list[s][g_spellpanel_count[s]].lvl = lvl;

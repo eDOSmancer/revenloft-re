@@ -1465,17 +1465,17 @@ extern int party_class_level(int, int);
 #pragma pack(1)
 struct E61 { int a, b; int fl; unsigned short s, type; short timer, hp; unsigned short w14; };
 struct MT61 { char name[0x16]; unsigned short rad; char p18[5]; unsigned char hd; char p1e[0x13]; int f31; char p35[5]; int f3a; char p3e[7]; };
-struct PC61 { char p0[0x132]; int st; char rest[0x248 - 0x136]; };
+/* local PC61: struct party_member */
 #pragma pack()
 #define M00064d80_ay ((struct E61 *)g_monsters)
 #define g_monster_types ((struct MT61 *)g_monster_types)
-#define M000718e0_iO ((struct PC61 *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 #define combat_damage_monster ((void (*)(struct E61 *, struct MT61 *, int, int, int))combat_damage_monster)
 void spell_turn_undead(int i, int evil)
 {
     int left[5];
     int k, lvl, roll, n, t, r, dy, dx;
-    if (M000718e0_iO[i].st & 0x200) return;
+    if (M000718e0_iO[i].effects & 0x200) return;
     memset(left, 0, sizeof(left));
     roll = FUN_0002c328(1, 0x14, 0, 0);
     if (evil) lvl = party_class_level(i, 1) - 2;

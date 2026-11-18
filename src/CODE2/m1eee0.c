@@ -16,9 +16,9 @@ struct HS *g_doll_hotspots;
 #define g_container_type0_slots_p g_container_type0_slots_v
 #define g_container_type0_idflags (*(unsigned char *)((char *)g_container_types + 0x9))
 #pragma pack(1)
-struct G { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };   /* the container-type table at 0x57330 (62 rows) */
+/* local G: struct container_type */   /* the container-type table at 0x57330 (62 rows) */
 #pragma pack()
-extern struct G g_container_types[];
+extern struct container_type g_container_types[];
 /* names inside g_encumbrance_limits (tools/dataview.py): views of the object its module defines */
 extern unsigned short g_encumbrance_limits[][5];
 #define g_encumbrance_limit_max0 (*(unsigned short *)((char *)g_encumbrance_limits + 0x8))
@@ -228,7 +228,7 @@ int party_race_is_medium(int i)
 /* ---- from build/var/mod/parts/p1f390.c */
 /* item_container_holds @ 0001f390: is item b inside container item a (recursive) */
 #include "world.h"
-  extern struct G g_container_types[];
+  extern struct container_type g_container_types[];
 int item_container_holds(short a, short b)
 {
     int k, t; short *p; char *m;
@@ -254,7 +254,7 @@ extern void container_set_slot_identified(int i, int bit, int val); /* module pr
 
 /* item_container_remove @ 0001f40c: remove item b from inside container item a (recursive) */
 #include "world.h"
-  extern struct G g_container_types[];
+  extern struct container_type g_container_types[];
 
 int item_container_remove(short a, short b)
 {
@@ -391,7 +391,7 @@ extern void inventory_draw_title_bar(char *s); /* module prototype */
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-#define g_container_types ((struct G *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types)
 struct IT { char name[0x2f]; unsigned char cls, wt; signed char sub; unsigned char p0, p1; signed char acb; unsigned short fl; unsigned char ac, d[6], y[3]; };
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
@@ -444,11 +444,11 @@ void inventory_describe_item(int item, int ident)
     strcat(g_text_buf, str_long_to_dec(w / 2));
     if (w & 1) strcat(g_text_buf, ".5");
     if (((struct IT *)g_item_types)[item].cls == 1) {
-        if (g_container_types[((struct IT *)g_item_types)[item].sub].maxw != 0x7f) {
+        if (g_container_types[((struct IT *)g_item_types)[item].sub].max_weight != 0x7f) {
             strcat(g_text_buf, "; ");
             res_string_get(g_text_buf + strlen(g_text_buf), 0x41);
             strcat(g_text_buf, " ");
-            strcat(g_text_buf, str_int_to_dec(g_container_types[((struct IT *)g_item_types)[item].sub].maxw));
+            strcat(g_text_buf, str_int_to_dec(g_container_types[((struct IT *)g_item_types)[item].sub].max_weight));
         }
     } else if ((((struct IT *)g_item_types)[item].sub || item == 0x4a) && ident) {
         strcat(g_text_buf, g_charges_label);
@@ -1952,7 +1952,7 @@ signed char g_dex_adj_and_slot_store[896] = {
     0x39, 0, 0x39, 0, 0x39, 0, 0x39, 0, 0x39, 0, 0x39, 0, 0x39, 0, 0x39, 0,
     -0x5c, 0, -0x5c, 0, -0x5c, 0, -0x5c, 0, -0x5c, 0, -0x5c, 0, -0x5c, 0, -0x5c
 };
-struct G g_container_types[62] = {
+struct container_type g_container_types[62] = {
     4, 2, 8, 0xe, 0, (char *)&g_dex_adj_and_slot_store + 20, 0,
     8, 4, 0x1e, 5, 1, (char *)&g_dex_adj_and_slot_store + 92, 0,
     8, 4, 0x64, 5, 2, (char *)&g_dex_adj_and_slot_store + 188, 0,

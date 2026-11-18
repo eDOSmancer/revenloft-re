@@ -5,8 +5,8 @@
    story_use_tome_of_evil, story_use_special_scroll, story_use_golden_dust, spell_cast_from_scroll, story_dig_with_pick, member_rearm_hand, item_potion_heal,
    item_use_hand */
 /* names inside g_container_types (tools/dataview.py): views of the object its module defines */
-#define g_container_type0_kind (((struct G *)&g_container_types)->kind)
-#define g_container_type0_slots_p (((struct G *)&g_container_types)->slots)
+#define g_container_type0_kind (((struct container_type *)&g_container_types)->kind)
+#define g_container_type0_slots_p (((struct container_type *)&g_container_types)->slots)
 /* ---- from build/var/mod/parts/p33df0.c */
 /* Module: story_end_game, party_member_can_act, item_is_weapon, member_has_class, item_is_dagger, item_is_hand_spell, item_is_throwable,
    item_allowed_thief */
@@ -621,16 +621,16 @@ void item_read_document(int p, int s, int dx, int dy, int m)
 extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
 extern char *g_msg_no_quiver, *g_msg_no_arrows, *g_snd_base_world;
 #pragma pack(1)
-struct G { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
+/* local G: struct container_type */
 #pragma pack()
-extern struct G g_container_types[];
+extern struct container_type g_container_types[];
 void item_shoot_bow(int i)
 {
     int t, k, q;
     q = *(short *)(CHAR_REC(i) + 0x66);
     if (q == -1) { hud_msg_post(g_msg_no_quiver); return; }
     t = *(signed char *)(q * 0x41 + ((int)g_item_types) + 0x31);
-    for (k = 0; k < g_container_types[t].n; k++) {
+    for (k = 0; k < g_container_types[t].capacity; k++) {
         if (g_container_types[t].slots[k] != -1) {
             snd_sfx_queue(g_snd_base_world + 8, 0xff, 1, 2);
             thrown_item_throw(g_container_types[t].slots[k], container_slot_identified(t, k), 0x80, i);
@@ -639,7 +639,7 @@ void item_shoot_bow(int i)
             break;
         }
     }
-    if (k == g_container_types[t].n) hud_msg_post(g_msg_no_arrows);
+    if (k == g_container_types[t].capacity) hud_msg_post(g_msg_no_arrows);
 }
 
 #pragma pack()
