@@ -13,3 +13,16 @@ code2:
 clean:
 	$(PYTHON) -c "import shutil; shutil.rmtree('build', ignore_errors=True)"
 .PHONY: all code1 code2 clean
+
+# ---- build side (docs/REFACTOR.md 6.1, tasks 0.1-0.5) -------------------------------------------------------------
+#   make names-check   the symbol database names/*.csv is consistent and covers the sources, and the sources
+#                      translated back to the original names have the code of tag phase0-base (tools/names.py)
+names-check:
+	$(PYTHON) tools/names.py check
+	$(PYTHON) tools/names.py verify phase0-base
+.PHONY: names-check
+# ---- end of build side --------------------------------------------------------------------------------------------
+
+# ---- test side (docs/REFACTOR.md 6.1, tasks 0.6-0.11): make test, make goldens, make coverage --------------------
+# (filled in by the test-side branch)
+# ---- end of test side ---------------------------------------------------------------------------------------------

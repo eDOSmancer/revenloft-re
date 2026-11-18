@@ -20,8 +20,10 @@ to the compiler's symbol hash and decide the layout of _BSS (docs/BSS.md); the n
 What a symbol is: a token of the code (not of comments; string literals only inside #pragma lines, where they
 name linker symbols) that has the shape of a generated name (FUN_, DAT_, PTR_, LAB_, VID_, VIEW_, ALT_, s_
 prefixes; B<8 hex digits>), or the original or new name of a database row.  `_NAME` (the cdecl label an assembler
-file gives a routine) follows NAME.  Translation covers code and comments (and #pragma strings); other string and
-character literals are never changed.
+file gives a routine) follows NAME.  Translation covers code, #pragma strings and comments; other string and
+character literals are never changed.  In comments, translation back to original names leaves words without `_` or
+digit alone (a new name `ticks` is also an English word); the compiler does not see comments, so the work copy can
+differ from the original text there and nowhere else.
 
 Which program a file belongs to: the fragments listed for its modules (link/exact/<PROG>/*.lst, else
 src/<PROG>/<module>.c|.asm); a header in include/ belongs to every program one of whose C files includes it
@@ -166,24 +168,34 @@ def save(prog, rows):
         w = csv.DictWriter(f, COLUMNS, lineterminator='\n'); w.writeheader(); w.writerows(rows)
 
 class Names:
-    """the name maps of one or several programs; to_original / to_new translate a token (None: not a name of them)"""
+    """the name maps of one or several programs (several: a header they share; a name must mean the same in all of
+    them that know it).  to_original / to_new translate one token: None if it is no name of theirs."""
     def __init__(self, progs, rows=None):
-        self.progs = progs; self.orig = {}; self.new = {}; self.errors = []
+        self.progs = progs; self.n2o = []; self.o2n = []
         for p in progs:
-            for r in (rows[p] if rows else load(p)):
-                for d, a, b in ((self.new, r['new'], r['original']), (self.orig, r['original'], r['new'])):
-                    if d.get(a, b) != b: self.errors.append('%s: %s is %s in one program and %s in another' % (','.join(progs), a, d[a], b))
-                    d[a] = b
-        self.stale = {o for o, n in self.orig.items() if o != n and o not in self.new}       # original names that left the sources
+            rs = rows[p] if rows else load(p)
+            self.o2n.append({r['original']: r['new'] for r in rs}); self.n2o.append({r['new']: r['original'] for r in rs})
+    def _one(self, t, maps, what):
+        v = {m[t] for m in maps if t in m}
+        if len(v) > 1: raise NameError('%s is %s in %s: ambiguous in a file they share' % (t, ' / '.join(sorted(v)), ','.join(self.progs)))
+        return v.pop() if v else None
+    def is_new(self, t): return any(t in m for m in self.n2o)
+    def stale(self, t):
+        """the new name of t if t is an original name that the database renames and no program uses as a new name"""
+        if self.is_new(t): return None
+        v = {m[t] for m in self.o2n if t in m and m[t] != t}
+        return v.pop() if v else None
     def to_original(self, t):
-        if t in self.new: return self.new[t]
-        if t in self.stale: raise NameError('%s is an original name, but the database renames it to %s' % (t, self.orig[t]))
-        if t[:1] == '_' and t[1:] in self.new: return '_' + self.new[t[1:]]
+        r = self._one(t, self.n2o, 'new')
+        if r is not None: return r
+        if self.stale(t): raise NameError('%s is an original name, but the database renames it to %s' % (t, self.stale(t)))
+        if t[:1] == '_' and self.is_new(t[1:]): return '_' + self._one(t[1:], self.n2o, 'new')
         if GENERATED.match(t): raise NameError('%s is not in the database of %s' % (t, ','.join(self.progs)))
         return None
     def to_new(self, t):
-        if t in self.orig: return self.orig[t]
-        if t[:1] == '_' and t[1:] in self.orig: return '_' + self.orig[t[1:]]
+        r = self._one(t, self.o2n, 'original')
+        if r is not None: return r
+        if t[:1] == '_' and any(t[1:] in m for m in self.o2n): return '_' + self._one(t[1:], self.o2n, 'original')
         return None
 
 def translate(text, lang, names, direction='original', where=''):
@@ -194,6 +206,7 @@ def translate(text, lang, names, direction='original', where=''):
         try: return names.to_original(t) if direction == 'original' else names.to_new(t)
         except NameError as e: errs.append(str(e)); return None
     def comment(t):
+        if direction == 'original' and not re.search(r'[_0-9]', t): return None   # a plain word ('ticks') is prose, not a name
         try: return names.to_original(t) if direction == 'original' else names.to_new(t)
         except NameError: return None                                       # names of other programs, history: left as they are
     out = []; last = 0
@@ -215,10 +228,7 @@ def translator(prog):
     def run(path, text):
         progs = tuple(sorted(hs.get(os.path.basename(path), {prog}))) if path.startswith('include/') else (prog,)
         if prog not in progs: progs = tuple(sorted(set(progs) | {prog}))
-        if progs not in _cache:
-            n = Names(progs)
-            if n.errors: raise SystemExit('names: ' + n.errors[0])
-            _cache[progs] = n
+        if progs not in _cache: _cache[progs] = Names(progs)
         return translate(text, lang_of(path), _cache[progs], 'original', path)
     return run
 
@@ -263,12 +273,12 @@ def check(progs, quiet=False):
     for f, ps in sorted(files.items()):
         ps = [p for p in sorted(ps) if p in progs]
         if not ps: continue
-        n = Names(tuple(ps), db); errs += n.errors
+        n = Names(tuple(ps), db)
         text = read(os.path.join(ROOT, f)); lang = lang_of(f)
         for t in set(tokens(text, lang)):
-            known = t in n.new or (t[:1] == '_' and t[1:] in n.new)
-            if t in n.stale: errs.append('%s: %s is an original name the database renames (to %s)' % (f, t, n.orig[t]))
-            elif not known and GENERATED.match(t): errs.append('%s: %s is not in the database' % (f, t))
+            known = n.is_new(t) or (t[:1] == '_' and n.is_new(t[1:]))
+            try: n.to_original(t)
+            except NameError as e: errs.append('%s: %s' % (f, e)); continue
             if known:
                 for p in ps:
                     nm = {r['new'] for r in db[p]}
@@ -291,7 +301,6 @@ def apply(direction, progs, dry=False):
     for f, ps in sorted(files.items()):
         if not set(ps) & set(progs): continue
         n = Names(tuple(sorted(ps)))
-        if n.errors: raise SystemExit(n.errors[0])
         s = read(os.path.join(ROOT, f))
         t = translate(s, lang_of(f), n, direction, f)
         if t != s:
@@ -299,7 +308,7 @@ def apply(direction, progs, dry=False):
             if not dry: write(os.path.join(ROOT, f), t)
     for p in progs:                                                         # tool tables that hold names: link order
         f = os.path.join('link', p, 'order.txt'); s = read(os.path.join(ROOT, f)); n = Names((p,))
-        m = n.orig if direction == 'new' else n.new
+        m = n.o2n[0] if direction == 'new' else n.n2o[0]
         t = IDENT.sub(lambda x: m.get(x.group(0), x.group(0)), s)
         if t != s:
             changed += 1
@@ -315,7 +324,8 @@ def verify(rev):
     for f, ps in sorted(all_files().items()):
         old = subprocess.run(['git', 'show', '%s:%s' % (rev, f)], cwd=ROOT, capture_output=True)
         if old.returncode: bad.append(f + ' (not in %s)' % rev); continue
-        t = tr[sorted(ps)[0]](f, read(os.path.join(ROOT, f))); lang = lang_of(f); n += 1
+        t = read(os.path.join(ROOT, f)); lang = lang_of(f); n += 1
+        if ps: t = tr[sorted(ps)[0]](f, t)
         if list(tokens(t, lang, ('code', 'string'))) != list(tokens(old.stdout.decode('latin-1'), lang, ('code', 'string'))): bad.append(f)
     for b in bad[:20]: print('  differs from %s: %s' % (rev, b))
     print('names verify: %s (%d files back-translated, %d differ from %s outside comments)' % ('OK' if not bad else 'FAILED', n, len(bad), rev))

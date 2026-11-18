@@ -4,6 +4,9 @@
 usage: tools/build.py [CODE.1|CODE.2|all] [--keep-going]
 
 Per program (link/<PROG>/order.txt lists every object in link order):
+  0. each module's source is put together in the work directory: its fragments (link/exact/<PROG>/<module>.lst, else
+     src/<PROG>/<module>.c|.asm) concatenated, every name translated back to its original through the symbol
+     database names/<PROG>.csv (tools/names.py); the headers of include/ the same way;
   1. wcc386 compiles each C module (CODE.1: Watcom 9.5b, CODE.2: 10.0a), one DOSBox-X run per file;
   2. WASM (10.0a) assembles the .asm files;
   3. the C library modules are copied out of the installation's .LIB files;
@@ -17,7 +20,7 @@ Configuration: build.cfg, each entry overridable by an environment variable of t
 import sys, os, re, csv, hashlib, shutil, struct, configparser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import dos, omflib
+import dos, omflib, names
 
 PROGRAMS = {'CODE.1': dict(dir='CODE1', cc='WATCOM95', link='WATCOM95'),
             'CODE.2': dict(dir='CODE2', cc='WATCOM10A', link='WATCOM10A')}
@@ -43,17 +46,19 @@ def order(prog):
 def stamp_ok(path, key):
     return os.path.exists(path) and os.path.exists(path + '.stamp') and open(path + '.stamp').read() == key
 
-def compile_c(cfg, prog, name, flags, work):
+def source(prog, kind, name, tr):
+    """the text the tool gets for a module: its fragments concatenated, names translated back to the original ones"""
+    return ''.join(tr(f, names.read(os.path.join(ROOT, f))) for f in names.fragments(PROGRAMS[prog]['dir'], name, kind)).encode('latin-1')
+
+def compile_c(cfg, prog, name, flags, work, text, inc_key):
     """wcc386 <flags> -i=D:\\INC NAME.C in a fresh DOSBox-X (the result of one module depends on the compiler's run-time
     environment, see README "Caveats"; each compile therefore gets its own emulator run, as the sources were matched)."""
-    src = os.path.join(ROOT, 'src', PROGRAMS[prog]['dir'], name + '.c'); N = name.upper()
-    watcom = cfg[PROGRAMS[prog]['cc']]; obj = os.path.join(work, N + '.OBJ')
-    h = hashlib.sha1(open(src, 'rb').read() + flags.encode() + watcom.encode())
-    for f in sorted(os.listdir(os.path.join(ROOT, 'include'))): h.update(open(os.path.join(ROOT, 'include', f), 'rb').read())
+    N = name.upper(); watcom = cfg[PROGRAMS[prog]['cc']]; obj = os.path.join(work, N + '.OBJ')
+    h = hashlib.sha1(text + flags.encode() + watcom.encode() + inc_key)
     if stamp_ok(obj, h.hexdigest()): return obj
     for f in (obj, obj + '.stamp'):
         if os.path.exists(f): os.remove(f)
-    shutil.copy(src, os.path.join(work, N + '.C'))
+    open(os.path.join(work, N + '.C'), 'wb').write(text)
     dos.run(watcom, work, ['wcc386 %s -i=D:\\INC %s.C > %s.LOG' % (flags, N, N)], name=N, timeout=120)
     if not os.path.exists(obj):
         log = os.path.join(work, N + '.LOG')
@@ -62,15 +67,15 @@ def compile_c(cfg, prog, name, flags, work):
     return obj
 
 def assemble(cfg, prog, files, work):
-    """wasm <options> NAME.ASM for every (name, options), all in one DOSBox-X run"""
+    """wasm <options> NAME.ASM for every (name, options, text), all in one DOSBox-X run"""
     watcom = cfg[ASM]; todo = []
-    for name, opts in files:
-        src = os.path.join(ROOT, 'src', PROGRAMS[prog]['dir'], name + '.asm'); N = name.upper(); obj = os.path.join(work, N + '.OBJ')
-        key = hashlib.sha1(open(src, 'rb').read() + watcom.encode() + opts.encode()).hexdigest()
+    for name, opts, text in files:
+        N = name.upper(); obj = os.path.join(work, N + '.OBJ')
+        key = hashlib.sha1(text + watcom.encode() + opts.encode()).hexdigest()
         if stamp_ok(obj, key): continue
         for f in (obj, obj + '.stamp'):
             if os.path.exists(f): os.remove(f)
-        shutil.copy(src, os.path.join(work, N + '.ASM')); todo.append((name, N, obj, key, opts))
+        open(os.path.join(work, N + '.ASM'), 'wb').write(text); todo.append((name, N, obj, key, opts))
     if todo:
         dos.run(watcom, work, ['wasm %s %s.ASM > %s.LOG' % (opts, N, N) for _, N, _, _, opts in todo], name='WASM', timeout=300)
     for name, N, obj, key, opts in todo:
@@ -105,13 +110,17 @@ def patch(image, le, rows):
 def build(prog, cfg):
     d = PROGRAMS[prog]['dir']; work = os.path.join(ROOT, 'build', d); cc = os.path.join(work, 'cc'); lk = os.path.join(work, 'link')
     for p in (cc, lk, os.path.join(cc, 'INC')): os.makedirs(p, exist_ok=True)
-    for f in os.listdir(os.path.join(ROOT, 'include')): shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(cc, 'INC', f))
+    tr = names.translator(d); hs = names.headers(); inc = hashlib.sha1()
+    for f in sorted(os.listdir(os.path.join(ROOT, 'include'))):
+        text = names.read(os.path.join(ROOT, 'include', f))
+        if d in hs.get(f, ()): text = tr('include/' + f, text)                  # headers the program does not include: as they are
+        open(os.path.join(cc, 'INC', f), 'wb').write(text.encode('latin-1')); inc.update(f.encode() + b'\0' + text.encode('latin-1'))
     pieces = order(prog); files = []
-    assemble(cfg, prog, [(n, a) for k, n, a in pieces if k == 'asm'], cc)
+    assemble(cfg, prog, [(n, a, source(prog, k, n, tr)) for k, n, a in pieces if k == 'asm'], cc)
     libs = {}
     for kind, name, arg in pieces:
         N = name.upper() + '.OBJ'
-        if kind == 'c': shutil.copy(compile_c(cfg, prog, name, arg, cc), os.path.join(lk, N))
+        if kind == 'c': shutil.copy(compile_c(cfg, prog, name, arg, cc, source(prog, kind, name, tr), inc.digest()), os.path.join(lk, N))
         elif kind == 'asm': shutil.copy(os.path.join(cc, N), os.path.join(lk, N))
         elif kind == 'lib':
             if arg not in libs: libs[arg] = omflib.modules(libpath(cfg, prog, arg))
