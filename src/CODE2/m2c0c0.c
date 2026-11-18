@@ -3,7 +3,7 @@
 #include "records.h"
 int g_quest_flags[8];
 /* the party records, 4 x 0x248 bytes at 0x718e0, are one object (include/chars.h, docs/BSS.md) */
-struct PC g_party[4];   /* the four character records (include/records.h, include/chars.h) */
+struct party_member g_party[4];   /* the four character records (include/records.h, include/chars.h) */
 unsigned short g_level_map[128 * 128];   /* the map: one cell word per square */
 char g_sintab_table_dl[640];
 char g_sintab_table_hm[640];
@@ -272,27 +272,27 @@ int party_random_able_member(void)
 
 #undef CH10
 /* ---- from build/var/mod/parts/p2ca2c.c */
-/* MATCH (round 47): the record pointer is `p = &g_party[i]` at the loop top of an index loop (recipes 127 / 144), struct PC from include/records.h. The stepped pointer in the for clauses put `mov eax, OFFSET` ahead of the hoisted load of n; as a strength-reduction temp its initialiser follows it, as in the original. Earlier notes (rounds 40-41: `for (...; i < 4 && r == -1; ...)`, q = p for the cases) still hold. */
+/* MATCH (round 47): the record pointer is `p = &g_party[i]` at the loop top of an index loop (recipes 127 / 144), struct party_member from include/records.h. The stepped pointer in the for clauses put `mov eax, OFFSET` ahead of the hoisted load of n; as a strength-reduction temp its initialiser follows it, as in the original. Earlier notes (rounds 40-41: `for (...; i < 4 && r == -1; ...)`, q = p for the cases) still hold. */
 /* party_find_by_condition @ 0002ca2c: first able party member that meets condition n (alignment, high/low ability, race, gender, class), -1 if none */
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 
 int party_find_by_condition(int n)
 {
-    int r, i; struct PC *p, *q;
+    int r, i; struct party_member *p, *q;
     r = -1;
     for (i = 0; i < 4 && r == -1; i++) {
         p = &M000718e0_iO[i];
         q = p;
-        if (p->fl & 0xf240) continue;
+        if (p->status & 0xf240) continue;
         switch (n) {
-        case 34: if (q->fl & 0x80) r = i; break;
-        case 0: if (q->align == 0) r = i; break;
-        case 1: if (q->align == 2) r = i; break;
-        case 2: if (q->align == 4) r = i; break;
-        case 3: if (q->align == 1) r = i; break;
-        case 4: if (q->align == 3) r = i; break;
-        case 5: if (q->align == 5) r = i; break;
+        case 34: if (q->status & 0x80) r = i; break;
+        case 0: if (q->alignment == 0) r = i; break;
+        case 1: if (q->alignment == 2) r = i; break;
+        case 2: if (q->alignment == 4) r = i; break;
+        case 3: if (q->alignment == 1) r = i; break;
+        case 4: if (q->alignment == 3) r = i; break;
+        case 5: if (q->alignment == 5) r = i; break;
         case 6: if (q->ab[10] > 16) r = i; break;
         case 7: if (q->ab[10] < 10) r = i; break;
         case 8: if (q->ab[0] > 16) r = i; break;

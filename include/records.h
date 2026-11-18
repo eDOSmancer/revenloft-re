@@ -8,40 +8,49 @@
 #ifndef _RECORDS_H
 #define _RECORDS_H
 
-/* one memorised-spell cell: low nibble memorised, high nibble left (f13a78, f331c0, f33438, f21630) */
-struct SPM { unsigned char lo : 4, hi : 4; };
+/* one spell cell of a member's spell book (struct party_member mage_spell / priest_spell): the number of times the spell
+   is memorised and the number of casts left until the next rest; memorised == 0xf marks a spell the member does not know */
+struct spell_cell { unsigned char memorised : 4, left : 4; };
 
-/* character record: 4 of 0x248 bytes at 0x718e0 (file CHARS, 0x920 bytes), templates of the same layout at 0x5a808 */
-struct PC {
+/* party member: 4 records of 0x248 bytes at g_party (file CHARS, 0x920 bytes), NPC templates of the same layout at
+   g_npc_member_templates; CODE.1 builds the same record in g_chargen_party.  Codes: chars.h. */
+struct party_member {
     char name[0x10];                    /* +0x00 */
-    unsigned short fl;                  /* +0x10 state bits (0x4000 dead, 0x8000 gone, 0x80 ...) */
-    unsigned char f12, sex, race;       /* +0x12 +0x13 +0x14 */
-    signed char cls[3];                 /* +0x15 */
-    unsigned char f18, f19, align;      /* +0x18 */
-    signed char f1b;                    /* +0x1b */
-    short hp, maxhp;                    /* +0x1c +0x1e */
-    short lvl[3];                       /* +0x20 */
-    int xp[3];                          /* +0x26 */
+    unsigned short status;              /* +0x10 MEMBER_* state bits (chars.h): 0x8000 slot empty, 0x4000 dead, ... */
+    unsigned char face, sex, race;      /* +0x12 portrait index, +0x13 SEX_*, +0x14 RACE_* */
+    signed char cls[3];                 /* +0x15 CLASS_* per class slot, -1 none */
+    unsigned char f18, f19;             /* +0x18 age (one unsigned short; CODE.1 sets it) */
+    unsigned char alignment;            /* +0x1a ALIGN_* */
+    signed char ac_base;                /* +0x1b base armour class (10 at creation) */
+    short hp, hp_max;                   /* +0x1c +0x1e */
+    short level[3];                     /* +0x20 per class slot */
+    int xp[3];                          /* +0x26 per class slot */
     unsigned char f32;                  /* +0x32 */
-    unsigned char ab[12];               /* +0x33 str, 34, dex, 36, con, 38, int, 3a, wis, 3c, cha, 3e */
+    unsigned char ab[12];               /* +0x33 */
     unsigned char f3f;                  /* +0x3f */
-    short inv[21];                      /* +0x40 .. +0x69 (14, 15 = +0x5c, +0x5e: the hands) */
-    struct SPM mage[8][10];             /* +0x6a */
-    struct SPM priest[8][10];           /* +0xba */
-    unsigned char cost;                 /* +0x10a */
-    int r10b[9];                        /* +0x10b the run-time part starts here (party_load_npc_template clears +0x10b .. end) */
-    signed char f12f;                   /* +0x12f spell level shown */
-    unsigned char f130, sp;             /* +0x130 first spell shown, +0x131 caster bits */
-    int f132;                           /* +0x132 effect bits */
-    int t[26];                          /* +0x136 effect timers */
-    int t19e[3], t1aa[3];               /* +0x19e ready time per hand, +0x1aa last damage per hand (party_attack) */
-    int t1b6[2];                        /* +0x1b6 */
-    int f1be, f1c2, f1c6;               /* +0x1be */
+    short inv[21];                      /* +0x40 item per SLOT_* (chars.h), -1 empty */
+    struct spell_cell mage_spell[8][10];    /* +0x6a [level - 1][index] */
+    struct spell_cell priest_spell[8][10];  /* +0xba */
+    unsigned char thac0;                /* +0x10a to hit armour class 0 */
+    int r10b[9];                        /* +0x10b the run-time part starts here (CODE.1 and party_load_npc_template clear +0x10b .. end) */
+    signed char spell_level_shown;      /* +0x12f spell panel: level shown */
+    unsigned char spell_first_shown;    /* +0x130 spell panel: first line shown */
+    unsigned char caster;               /* +0x131 CASTER_* bits (chars.h) */
+    int effects;                        /* +0x132 EFFECT_* bits (chars.h), one per spell effect */
+    int effect_timer[26];               /* +0x136 game tick at which effect bit n ends */
+    int hand_ready[3];                  /* +0x19e game tick at which hand 0 / 1 is ready again; [2] hurt until */
+    int last_damage[3];                 /* +0x1aa last damage dealt per hand (party_attack); [2] last damage taken */
+    int item_strength_saved[2];         /* +0x1b6 [0] strength saved while item 0x54 is worn */
+    int giant_strength_saved;           /* +0x1be strength saved while the giant strength effect lasts */
+    int item_effects;                   /* +0x1c2 bits of the nine effects of the spell items 0x7e..0x86 */
+    int f1c6;                           /* +0x1c6 */
     char p1ca[0x20];
-    int f1ea, f1ee, f1f2;               /* +0x1ea */
-    char p1f6[0x52];
+    int absorb_extra;                   /* +0x1ea second damage absorbing pool (1d8 per effect bit 11) */
+    int str_drain_tick;                 /* +0x1ee game tick of the next strength drain recovery */
+    int unk_1f2;                        /* +0x1f2 raised by spell 0x20 (effect bit 6) */
+    char unk_1f6[0x52];
 };
-/* each file declares `extern struct PC g_party[];` itself: tools/mergemod.py turns a file-level declaration that
+/* each file declares `extern struct party_member g_party[];` itself: tools/mergemod.py turns a file-level declaration that
    differs from an earlier part's into a cast view of the one symbol, which it cannot do for a header's */
 
 /* spell panel line: 2 panels of 90 lines of 0x22 bytes at 0x75900 (0xbf4 per panel); spellpanel_build_list fills, spellpanel_click reads */
@@ -116,5 +125,13 @@ struct MOUSE { short x, y, b, on; unsigned char pg; };
    reproduces the original's record cuts (as four scalars their 14-byte import entries fill the import buffer at 0x29fcd,
    where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
 struct CLIPR { short x, y, w, h; };
+
+/* The drivers of tests/unit still use the earlier tags and member names; they get the new ones when the test runner
+   translates tests/ through the symbol database.  Only the test drivers see these (-dTEST_CODE1 / -dTEST_CODE2). */
+#if defined(TEST_CODE1) || defined(TEST_CODE2)
+#define PC party_member
+#define lvl level
+#define maxhp hp_max
+#endif
 
 #endif

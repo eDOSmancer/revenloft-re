@@ -2,7 +2,7 @@
 /* ---- from build/var/mod/parts/p15d90.c */
 /* Round 24: matches only under -ol; module 0x15d90 needs chargen_assign_start_equipment under the same set. Without -ol the first difference is the register of the hoisted C0 address (edx here, eax in the original; C0 and C1 addresses CSEd into the common dominator of both else branches): an allocation tie, no lever found (modmat: -oa, -oi, -or, -oc change nothing) */
 #include "records.h"
-extern struct PC g_chargen_party[4];
+extern struct party_member g_chargen_party[4];
 #define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
 #define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
 #define g_chargen_party_class2 ((signed char *)((char *)&g_chargen_party + 23)) /* STANDIN: view, g_chargen_party + 0x17 */

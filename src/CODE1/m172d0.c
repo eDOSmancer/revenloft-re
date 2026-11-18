@@ -149,7 +149,7 @@ struct S *gfx_grab_sprite(int pg, int x, int y, int w, int key) { unsigned short
 #define SR T14_SR
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
-extern struct PC g_chargen_party[4];
+extern struct party_member g_chargen_party[4];
 extern int g_chargen_slot, g_chargen_step; 
 extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned chargen_wait_choice(void);

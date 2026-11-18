@@ -46,7 +46,7 @@ int party_wears_body_armour(int i)
 int party_effective_hp(int i)
 {
     int r = g_party[i].hp;
-    r += g_party[i].f1ea;
+    r += g_party[i].absorb_extra;
     r += g_party[i].r10b[2];
     return r;
 }
@@ -282,7 +282,7 @@ int item_container_remove(short a, short b)
 extern int item_container_holds(short a, short b); /* module prototype */
 /* party_has_item @ 0001f4b0: does anyone in the party carry item b (in hand or in any slot) */
 #include "chars.h"
-#define g_member0_flags (g_party[0].fl)
+#define g_member0_flags (g_party[0].status)
  extern short g_held_item; 
 int party_has_item(short b)
 {
@@ -1045,7 +1045,7 @@ int container_accepts_kind(unsigned a, int b)
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct CONT *)&g_container_types)
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 
 
 extern void gfx_set_draw_page(unsigned char);
@@ -1098,7 +1098,7 @@ extern void inventory_describe_item(int item, int ident); /* module prototype */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 
 extern void quest_flag_set(int), res_string_get(char *, int);
 extern unsigned pf_ticks(void);
@@ -1118,11 +1118,11 @@ int member_scribe_scroll(int c, int n)
     }
     quest_flag_set(0xba);
     for (cnt = k = 0; k < 10; k++)
-        if (M000718e0_iO[c].mage[lvl][k].lo != 0xf) cnt++;
+        if (M000718e0_iO[c].mage_spell[lvl][k].memorised != 0xf) cnt++;
     max = g_mage_max_spells_by_int[M000718e0_iO[c].ab[6]];
     if (cnt == max) {
         sprintf(g_text_buf, g_scribe_not_understood);
-    } else if (M000718e0_iO[c].mage[lvl][idx].lo == 0xf) {
+    } else if (M000718e0_iO[c].mage_spell[lvl][idx].memorised == 0xf) {
         sp = lvl * 10 + 0x42;
         sp += idx;
         res_string_get(g_text_buf, sp);
@@ -1130,8 +1130,8 @@ int member_scribe_scroll(int c, int n)
         g_desc_msg_active = 1;
         g_desc_msg_until = pf_ticks() + 0x36;
         inventory_describe_item(g_held_item, g_held_item_flag);
-        M000718e0_iO[c].mage[lvl][idx].lo = 0;
-        M000718e0_iO[c].mage[lvl][idx].hi = 0;
+        M000718e0_iO[c].mage_spell[lvl][idx].memorised = 0;
+        M000718e0_iO[c].mage_spell[lvl][idx].left = 0;
         return 1;
     } else {
         sprintf(g_text_buf, g_spell_already_known);
@@ -1159,7 +1159,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
 /* inventory_swap_hand_slot: exchange the item in hand with character i's inventory slot s */
 #include "world.h"
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 
 extern struct CURSOR g_cursor;
 extern int g_panel_y;
@@ -1212,9 +1212,9 @@ void inventory_swap_hand_slot(int i, int s, int mode)
         else inventory_show_item_cursor(-1, 0);
     }
     if (!party_wears_ring(i, 0x48) && r == 1 && spell_caster_slot(1, i))
-        spellbook_fit_mage_slots(i, M000718e0_iO[i].lvl[spell_caster_slot(1, i)]);
-    if (M000718e0_iO[i].inv[14] == 0x67 || M000718e0_iO[i].inv[15] == 0x67) M000718e0_iO[i].f132 |= 0x400000;
-    else M000718e0_iO[i].f132 &= ~0x400000;
+        spellbook_fit_mage_slots(i, M000718e0_iO[i].level[spell_caster_slot(1, i)]);
+    if (M000718e0_iO[i].inv[14] == 0x67 || M000718e0_iO[i].inv[15] == 0x67) M000718e0_iO[i].effects |= 0x400000;
+    else M000718e0_iO[i].effects &= ~0x400000;
 }
 
 #undef M000718e0_iO
@@ -1353,7 +1353,7 @@ int inventory_click_pack_grid(int a, int b, int c, int d)
   
 #define CH68(i)  (g_party[i].inv[20])
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
-#define CH1B6(i) (g_party[i].t1b6[0])
+#define CH1B6(i) (g_party[i].item_strength_saved[0])
 int member_add_strength(int i, int n)
 {
     if (CH68(i) == 0x54) {
@@ -1375,7 +1375,7 @@ int member_add_strength(int i, int n)
 int member_base_strength(int i)
 {
     if (g_party[i].inv[20] == 0x54)
-        return g_party[i].t1b6[0];
+        return g_party[i].item_strength_saved[0];
     return *((unsigned char *)&g_member0_abilities + i * 0x248);
 }
 
@@ -1385,7 +1385,7 @@ int member_base_strength(int i)
  
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
 #define CH35(i)  (g_party[i].ab[2])
-#define CH1B6(i) (g_party[i].t1b6[0])
+#define CH1B6(i) (g_party[i].item_strength_saved[0])
 void party_slot14_item_effects(int i, int old, int new)
 {
     int t;
@@ -1586,20 +1586,20 @@ extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_act
 extern struct CURSOR g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
  extern struct CURSOR g_cursor;
 void inventory_show_effects(int i)
 {
     int k, m, y, n;
     g_desc_msg_active = 0;
-    if (M000718e0_iO[i].f132) {
+    if (M000718e0_iO[i].effects) {
         gfx_set_draw_page(g_draw_page);
         inventory_draw_portrait_box(i);
         gfx_draw_resource_picture(0x73, g_panel_y, 0x25, 2);
         if (!g_member_sheet_mode[i]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
         y = 0x88;
         for (k = 0, n = 0, m = 1; m <= 0x2000000 && n < 14; k++, m <<= 1) {
-            if (M000718e0_iO[i].f132 & m) {
+            if (M000718e0_iO[i].effects & m) {
                 res_string_get(g_text_buf, 0x24c + k);
                 gfx_draw_res(2 + k, y, g_panel_y + 7, g_res_base_hud + 0x4d, 0);
                 text_draw_at(y + 4, g_panel_y + 0x10, g_text_buf, 1);
@@ -1692,20 +1692,20 @@ extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_act
 extern struct CURSOR g_cursor;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
  extern struct CURSOR g_cursor;
 void inventory_show_ailments(int i)
 {
     int k, m, y;
     g_desc_msg_active = 0;
-    if (M000718e0_iO[i].fl & 0x1f00) {
+    if (M000718e0_iO[i].status & 0x1f00) {
         gfx_set_draw_page(g_draw_page);
         inventory_draw_portrait_box(i);
         gfx_draw_resource_picture(0x73, g_panel_y, 0x25, 2);
         if (!g_member_sheet_mode[i]) gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
         y = 0x88;
         for (k = 0, m = 0x100; m <= 0x1000; k++, m <<= 1) {
-            if (M000718e0_iO[i].fl & m) {
+            if (M000718e0_iO[i].status & m) {
                 res_string_get(g_text_buf, 0x28d + k);
                 gfx_draw_res(0x1c + k, y, g_panel_y + 7, g_res_base_hud + 0x4d, 0);
                 text_draw_at(y + 4, g_panel_y + 0x10, g_text_buf, 1);

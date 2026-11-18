@@ -268,12 +268,12 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
 /* ---- from build/var/mod/parts/p2b6ec.c */
 /* mon_is_repelled @ 0002b6ec (module 0x2af90, -oa: n is declared before cnt, which gives n ebx and cnt ecx as in the original, and cnt is cleared first; tools/modclimb.py found the order) */
 #include "chars.h"
-#define g_member0_flags (g_party[0].fl)
+#define g_member0_flags (g_party[0].status)
   
 /* struct MT: defined above */
 extern struct MT *g_monster_types;
 #define CH10(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * 0x248))
-#define CHF(k)  (g_party[k].f132)
+#define CHF(k)  (g_party[k].effects)
 int mon_is_repelled(int a)
 {
     int any, n, cnt, k;

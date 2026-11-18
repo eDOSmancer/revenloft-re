@@ -106,10 +106,10 @@ void *memset(void *, int, unsigned);
 extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), party_clear_start_spells(int), spellbook_init_cleric(int, int);
 #define g_member0_runtime ((char *)((char *)&g_party + 267)) /* STANDIN: view, g_party + 0x10b */
 #define g_member1_runtime ((char *)((char *)&g_party + 851)) /* STANDIN: view, g_party + 0x353 */
-#define g_member0_flags (g_party[0].fl)
-#define g_member1_flags (g_party[1].fl)
-#define g_member2_flags (g_party[2].fl)
-#define g_member3_flags (g_party[3].fl)
+#define g_member0_flags (g_party[0].status)
+#define g_member1_flags (g_party[1].status)
+#define g_member2_flags (g_party[2].status)
+#define g_member3_flags (g_party[3].status)
 #define g_member1_name (g_party[1].name)
 #define g_member2_name (g_party[2].name)
  

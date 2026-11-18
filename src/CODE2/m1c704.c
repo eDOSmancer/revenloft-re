@@ -66,10 +66,10 @@ int combat_member_attack_roll(int i, char *obj, char *tgt, int item, int flag)
     if (r == 2) bonus++;
     if (r == 3) bonus += 2;
     if (r == 4) bonus += 4;
-    need = g_party[i].cost - (signed char)tgt[0x21] + bonus;
+    need = g_party[i].thac0 - (signed char)tgt[0x21] + bonus;
     if (*(int *)(obj + 8) & 0x80) need -= 4;
-    if (g_party[i].f132 & 0x100) n++;
-    if (g_party[i].f132 & 0x800) n++;
+    if (g_party[i].effects & 0x100) n++;
+    if (g_party[i].effects & 0x800) n++;
     if (g_party[i].inv[20] == 0x54) n += 3;
     r = FUN_0002c328(1, 20, n, 0);
     if (r >= 20) return 1;
@@ -123,7 +123,7 @@ int combat_monster_attack_roll(int i, unsigned char *obj, char *tgt)
     if (r == 20) return 1;
     if (r == 1) return 0;
     ac = party_armour_class(i);
-    fl = g_party[i].f132;
+    fl = g_party[i].effects;
     if (fl & 0x40) { spell_effect_expire(i, 6); return 0; }
     if (fl & 0x20) need = r - 2;
     if (fl & 0x100) need--;
@@ -137,7 +137,7 @@ int combat_monster_attack_roll(int i, unsigned char *obj, char *tgt)
 /* party_drop_pack_inline @ 0001ca38: drop the inventory of party member who at the party position (front of the floor-object list) */
  
 #include "world.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 void *memmove(void *, const void *, unsigned);
 struct FB { unsigned short lo : 3, d3 : 3, mid : 3, rest : 7; };
 extern int g_party_x;
@@ -151,7 +151,7 @@ extern int g_floor_items;
  extern int g_party_y, g_party_x, g_floor_items;
 #define g_floor_item1 ((char *)((char *)&g_floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
 #define g_floor_item0_state (*(struct FB *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
-  /* struct PC: include/records.h */
+  /* struct party_member: include/records.h */
 void party_drop_pack_inline(int who)
 {
     int k; short c;
@@ -249,14 +249,14 @@ void game_over_sequence(void)
 /* ---- from src/CODE2/f1ccf4.c */
 extern void game_over_sequence(void); /* module prototype */
 /* party_check_all_down @ 0001ccf4: game over when no party member can act */
-#define g_member0_flags (g_party[0].fl)
-#define g_member1_flags (g_party[1].fl)
-#define g_member2_flags (g_party[2].fl)
-#define g_member3_flags (g_party[3].fl)
+#define g_member0_flags (g_party[0].status)
+#define g_member1_flags (g_party[1].status)
+#define g_member2_flags (g_party[2].status)
+#define g_member3_flags (g_party[3].status)
  
 void party_check_all_down(void)
 {
-    if ((g_party[0].fl & 0xd040) && (g_party[1].fl & 0xd040) && (g_party[2].fl & 0xd040) && (g_party[3].fl & 0xd040)) game_over_sequence();
+    if ((g_party[0].status & 0xd040) && (g_party[1].status & 0xd040) && (g_party[2].status & 0xd040) && (g_party[3].status & 0xd040)) game_over_sequence();
 }
 
 /* ---- from src/CODE2/wip/f1cd44.c */
@@ -491,7 +491,7 @@ void advance_drain_level(int p)
 /* ---- from src/CODE2/f1d4e8.c */
 /* combat_member_untargetable @ 0001d4e8 */
  
-#define CH_FLAGS(k) (g_party[k].f132)
+#define CH_FLAGS(k) (g_party[k].effects)
 int combat_member_untargetable(int i, unsigned char *m)
 {
     int st = *(unsigned short *)((char *)&g_member0_flags + i * 0x248);
@@ -506,7 +506,7 @@ int combat_member_untargetable(int i, unsigned char *m)
 extern void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, int mode);
 #include <stdlib.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M T63_M
 struct M { int a, b; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short w10; short hp; unsigned short b0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
@@ -522,8 +522,8 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - four zero-savings -oa memory nodes in the pass-1 conflict list, where the original has the four flag words of the expanded party_check_all_down (members of the record table are no nodes; docs/BSS.md) */
     if (m->type == 0xf) {
         for (k = 0; k < 4; k++)
-            if (M000718e0_iO[k].fl < 0x4000 && !combat_saving_throw(k))
-                combat_damage_member(k, M000718e0_iO[k].hp + M000718e0_iO[k].f1ea + M000718e0_iO[k].r10b[2]);
+            if (M000718e0_iO[k].status < 0x4000 && !combat_saving_throw(k))
+                combat_damage_member(k, M000718e0_iO[k].hp + M000718e0_iO[k].absorb_extra + M000718e0_iO[k].r10b[2]);
         snd_sfx_queue(*(unsigned short *)(def + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
         return;
     }
@@ -569,31 +569,31 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     if (combat_monster_attack_roll(who, def, m)) {
         dmg = FUN_0002c328(def[0x1e], def[0x1f], def[0x20], 0);
         fl = 0;
-        if ((*(int *)(def + 0x3a) & 0x20) && (M000718e0_iO[who].f132 & 0x4000)) fl = 1;
+        if ((*(int *)(def + 0x3a) & 0x20) && (M000718e0_iO[who].effects & 0x4000)) fl = 1;
         if (!vlad) {
             if (*(int *)(def + 0x3a) & 2) {
-                if (M000718e0_iO[who].f132 & 0x4000) fl = 1;
+                if (M000718e0_iO[who].effects & 0x4000) fl = 1;
                 else if (!combat_saving_throw(who)) advance_drain_level(who);
             }
             if (*(int *)(def + 0x3a) & 4) {
                 if (m->type == 8) {
                     if (m->st == 1) {
-                        if (M000718e0_iO[who].f132 & 0x4000) fl = 1;
+                        if (M000718e0_iO[who].effects & 0x4000) fl = 1;
                         else if (!combat_saving_throw(who)) {
                             member_add_strength(who, -1);
-                            M000718e0_iO[who].f1ee = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                            M000718e0_iO[who].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
                         }
                     }
-                } else if (M000718e0_iO[who].f132 & 0x4000) fl = 1;
+                } else if (M000718e0_iO[who].effects & 0x4000) fl = 1;
                 else if (!combat_saving_throw(who)) {
                     member_add_strength(who, -1);
-                    M000718e0_iO[who].f1ee = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                    M000718e0_iO[who].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
                 }
             }
             if ((*(int *)(def + 0x39) & 0x20) && (m->type != 0x11 || M000718e0_iO[who].race != 5)
                 && M000718e0_iO[who].inv[14] != 0x86 && M000718e0_iO[who].inv[15] != 0x86
                 && !party_wears_ring(who, 0x45) && !combat_saving_throw(who)) {
-                M000718e0_iO[who].fl |= 0x1000;
+                M000718e0_iO[who].status |= 0x1000;
                 h = who / 2;
                 if (g_spellpanel_open[h] && who == g_spellpanel_member[h]) {
                     g_portrait_dirty[h * 2] = 1;
@@ -601,14 +601,14 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
                     g_portrait_dirty[h * 2 + 1] = 1;
                 }
             }
-            if ((*(int *)(def + 0x39) & 1) && !combat_saving_throw(who)) M000718e0_iO[who].fl |= 0x800;
-            if ((*(int *)(def + 0x3a) & 0x10) && M000718e0_iO[who].cls[0] != 1 && !combat_saving_throw(who)) M000718e0_iO[who].fl |= 0x400;
+            if ((*(int *)(def + 0x39) & 1) && !combat_saving_throw(who)) M000718e0_iO[who].status |= 0x800;
+            if ((*(int *)(def + 0x3a) & 0x10) && M000718e0_iO[who].cls[0] != 1 && !combat_saving_throw(who)) M000718e0_iO[who].status |= 0x400;
         }
         if (!vlad || M000718e0_iO[who].hp - dmg > 10) combat_damage_member(who, dmg);
         if (fl) {
             combat_damage_monster((struct M *)m, def, ctx, FUN_0002c328(2, 6, 0, 0), 0);
-            M000718e0_iO[who].t[14] = 0;
-            M000718e0_iO[who].f132 &= ~0x4000;
+            M000718e0_iO[who].effect_timer[14] = 0;
+            M000718e0_iO[who].effects &= ~0x4000;
         }
         g_portrait_dirty[who] = 1;
         snd_sfx_queue(*(unsigned short *)(def + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
@@ -968,7 +968,7 @@ alive:
 /* ---- from src/CODE2/f1e578.c */
 /* party_break_invisibility @ 0001e578 (character flag words are ints tested with masks) */
  extern unsigned char g_portrait_dirty[];
-#define CH_FLAGS(k) (g_party[k].f132)
+#define CH_FLAGS(k) (g_party[k].effects)
 void party_break_invisibility(int i)
 {
     int k;
@@ -976,7 +976,7 @@ void party_break_invisibility(int i)
         if (CH_FLAGS(k) & 0x20) { g_portrait_dirty[k] = 1; CH_FLAGS(k) &= ~0x20; }
     }
     if (CH_FLAGS(i) & 0x200) {
-        g_party[i].t[9] = 0;
+        g_party[i].effect_timer[9] = 0;
         CH_FLAGS(i) &= ~0x200;
         g_portrait_dirty[i] = 1;
     }

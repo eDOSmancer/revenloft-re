@@ -12,8 +12,8 @@ char g_spell_list[33];
 int party_class_level(int cls, int i)
 {
     if (CH_CLASS_S(i) == cls) return CH_LVLIDX(i);
-    if (g_party[i].cls[1] == cls) return g_party[i].lvl[1];
-    if (g_party[i].cls[2] == cls) return g_party[i].lvl[2];
+    if (g_party[i].cls[1] == cls) return g_party[i].level[1];
+    if (g_party[i].cls[2] == cls) return g_party[i].level[2];
     return 1;
 }
 
@@ -43,9 +43,9 @@ void missile_step(struct PRJ *p, int flag)
 /* hud_draw_caster_icon @ 00032f40: draw the class icon of party member i on the status bar in palette row c (the x position goes through a local) */
 #include "chars.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, void *);
-#define g_member0_flags (g_party[0].fl)
+#define g_member0_flags (g_party[0].status)
  extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
-#define CB(i) (g_party[i].sp)
+#define CB(i) (g_party[i].caster)
 void hud_draw_caster_icon(int i, int c)
 {
     int r = -1, x;
@@ -185,7 +185,7 @@ extern void spellpanel_build_list(int m, int lvl); /* module prototype */
 #include <string.h>
 #include <stdio.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 #define g_spell_list ((struct SPL (*)[90])g_spell_list)
 
 
@@ -202,25 +202,25 @@ void spellpanel_click(int s, int x, int y)
     if (!s) b = 2;
     else b = 0xd5;
     { int c; c = b; b = c; c = b; b = c; } /* STANDIN: b copied out and back twice: savings 10 -> 18, b sorts ahead of the s*4 temp (EDI) and stays ahead when other ties move */
-    if (M000718e0_iO[g_spellpanel_member[s]].fl >= 0x4000) return;
+    if (M000718e0_iO[g_spellpanel_member[s]].status >= 0x4000) return;
     if (g_spellpanel_busy_until[s]) return;
-    top = M000718e0_iO[g_spellpanel_member[s]].f130;
+    top = M000718e0_iO[g_spellpanel_member[s]].spell_first_shown;
     if (b <= y && b + 6 >= y) {
         if (x <= 0x15f) {
             if (top > 0) {
                 g_spellpanel_open[s] = 2;
-                M000718e0_iO[g_spellpanel_member[s]].f130 -= 6;
+                M000718e0_iO[g_spellpanel_member[s]].spell_first_shown -= 6;
             }
         } else if (top + 6 < g_spellpanel_count[s]) {
             g_spellpanel_open[s] = 2;
-            M000718e0_iO[g_spellpanel_member[s]].f130 += 6;
+            M000718e0_iO[g_spellpanel_member[s]].spell_first_shown += 6;
         }
         return;
     }
     if (x >= 0x136 && x <= 0x146) {
         { int c, t; t = (y - (b + 10)) / 16; c = t; t = c; y = t; } /* STANDIN: new y through t, copied out and back: the division result sorts ahead of the record offset (eax; push eax) and y stays in memory */
-        M000718e0_iO[g_spellpanel_member[s]].f130 = 0;
-        M000718e0_iO[g_spellpanel_member[s]].f12f = y;
+        M000718e0_iO[g_spellpanel_member[s]].spell_first_shown = 0;
+        M000718e0_iO[g_spellpanel_member[s]].spell_level_shown = y;
         spellpanel_build_list(g_spellpanel_member[s], y);
         g_spellpanel_open[s] = 2;
         return;
@@ -233,16 +233,16 @@ void spellpanel_click(int s, int x, int y)
     sp = e->lvl * 10; sp += e->idx; sp += e->kind * 0x50; /* STANDIN: three statements: lvl * 10 formed in sp's register (esi) */
     r = spell_cast(sp, g_spellpanel_member[s]);
     if (r == 1) {
-        if (e->kind == 0) { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].mage[0][0])[o + i].hi--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
-        else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->idx; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
+        if (e->kind == 0) { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].mage_spell[0][0])[o + i].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
+        else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->idx; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
         spellpanel_build_list(e->who, e->lvl);
         sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->who].name);
         res_string_get(g_text_buf + strlen(g_text_buf), sp + 0x42);
         hud_msg_post(g_text_buf);
     } else if (r == 0) {
         hud_msg_post(g_spell_msg_fails);
-        if (e->kind == 0) { int o, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; (&M000718e0_iO[0].mage[0][0])[o + e->idx].hi--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
-        else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
+        if (e->kind == 0) { int o, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; (&M000718e0_iO[0].mage_spell[0][0])[o + e->idx].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
+        else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
         spellpanel_build_list(e->who, e->lvl);
     } else if (r == -2) {
         spellpanel_build_list(e->who, e->lvl);

@@ -56,7 +56,7 @@ void story_strahd_returns(void)
 /* story_possess_member @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
 int strcmp(const char *, const char *);
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
-#define g_member0_flags (g_party[0].fl)
+#define g_member0_flags (g_party[0].status)
  extern unsigned char g_portrait_dirty; 
 void story_possess_member(void)
 {

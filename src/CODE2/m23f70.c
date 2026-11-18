@@ -101,7 +101,7 @@ extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int
 /* + dialogue_expand_alternatives (same module: its exit jumps into this function's epilogue): NEAR MISS 5 instr, the last ']' skip loop runs on a temporary in eax (mov eax,esi; loop; mov esi,eax) in the original, here directly on s. Tried p/c temporaries, do-while, a p for the whole parse */
 void *memset(void *, int, unsigned);
 #include "chars.h"
-#define g_member0_flags (g_party[0].fl)
+#define g_member0_flags (g_party[0].status)
 
 /* dialogue_expand_alternatives @ 00024118: copy s to d, keeping the first alternative of each [b | a] group when several members are alive, the second when one is */
 void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n)
@@ -178,7 +178,7 @@ void dialogue_draw_answers(int sel, int all)
 #define M000718e0_iO ((unsigned char *)&g_party)
 /* Round 53 (module 0x23f70 -oa, 2 compiles): the walk as `for (;; g_dialogue_pc += 2) { p = &g_dialogue_script[g_dialogue_pc]; ...}` (one more 2/4 constant in the loop): 173 lines; without p (table at each use): compiler error exit. The constant tie (1 / 4 / 2 at eight uses) stands; one more use of 2 or 4 or one fewer of 1 in the loop decides it (found = 1 is the extra use of 1 here). */
 /* dialogue_select_variant @ 0002430c: evaluate the current script condition list against the active character; -oa without loop optimisation (-ol would cache the constant 1 in ebp) */
-/* Round 49 (2 compiles, 1 trace): the replay on a new trace agrees with round 47 (constants 1 / 4 / 2 tie at 322 for EBP in pass 2; 4 or 2 first needs one INSERTED node: savings 0..283 at pre-sort 0 (for 4) / 1 (for 2), or 323..363 at 4, 6, 9, ...; no removal). The character record as struct PC (c->align, c->race, c->cls[k], c->ab[k]) compiles to the same 4 lines: neutral, not kept. Most likely untested cause unchanged: one more value in the loop in the original (a constant or a cross-block local). */
+/* Round 49 (2 compiles, 1 trace): the replay on a new trace agrees with round 47 (constants 1 / 4 / 2 tie at 322 for EBP in pass 2; 4 or 2 first needs one INSERTED node: savings 0..283 at pre-sort 0 (for 4) / 1 (for 2), or 323..363 at 4, 6, 9, ...; no removal). The character record as struct party_member (c->alignment, c->race, c->cls[k], c->ab[k]) compiles to the same 4 lines: neutral, not kept. Most likely untested cause unchanged: one more value in the loop in the original (a constant or a cross-block local). */
 /* In module 0x23f70 (-ox -oe -oa -ot, round of 2026-11-10): the only difference is -ol: the loop optimiser puts the
    constant of `found = 1` into ebp before the loop (`mov ebp,1` ... `mov ecx,ebp`); the original has `mov ecx,1`.
    Q1 no clobber; Q2 the extra value is the hoisted constant, live over the whole loop; Q3 -; Q4 the original never
@@ -322,36 +322,36 @@ extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spe
 extern int g_dialogue_pc; 
 #include "records.h"
 #define M00063020_bP ((unsigned short *)g_dialogue_script)
-#define M000718e0_iO ((struct PC *)&g_party)
-extern struct PC g_npc_member_templates[];
+#define M000718e0_iO ((struct party_member *)&g_party)
+extern struct party_member g_npc_member_templates[];
 void party_load_npc_template(int who)
 {
     int t = M00063020_bP[g_dialogue_pc++];
-    memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)g_npc_member_templates), sizeof(struct PC));
+    memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)g_npc_member_templates), sizeof(struct party_member));
     memset((char *)M000718e0_iO[who].r10b, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].r10b);
-    M000718e0_iO[who].cost = advance_thac0(who);
-    M000718e0_iO[who].sp = 0;
+    M000718e0_iO[who].thac0 = advance_thac0(who);
+    M000718e0_iO[who].caster = 0;
     if (M000718e0_iO[who].cls[0] == 1) {
-        M000718e0_iO[who].sp |= 4;
-        spellbook_init_paladin(who, M000718e0_iO[who].lvl[0]);
+        M000718e0_iO[who].caster |= 4;
+        spellbook_init_paladin(who, M000718e0_iO[who].level[0]);
     }
     if (M000718e0_iO[who].cls[0] == 4 || M000718e0_iO[who].cls[1] == 4 || M000718e0_iO[who].cls[2] == 4) {
         M000718e0_iO[who].inv[0] = 0xa6;
-        M000718e0_iO[who].sp |= 2;
+        M000718e0_iO[who].caster |= 2;
     }
     if (M000718e0_iO[who].cls[0] == 3) {
-        M000718e0_iO[who].sp |= 1;
-        spellbook_init_cleric(who, M000718e0_iO[who].lvl[0]);
+        M000718e0_iO[who].caster |= 1;
+        spellbook_init_cleric(who, M000718e0_iO[who].level[0]);
     }
     if (M000718e0_iO[who].cls[1] == 3) {
-        M000718e0_iO[who].sp |= 1;
-        spellbook_init_cleric(who, M000718e0_iO[who].lvl[1]);
+        M000718e0_iO[who].caster |= 1;
+        spellbook_init_cleric(who, M000718e0_iO[who].level[1]);
     }
     if (M000718e0_iO[who].cls[2] == 3) {
-        M000718e0_iO[who].sp |= 1;
-        spellbook_init_cleric(who, M000718e0_iO[who].lvl[2]);
+        M000718e0_iO[who].caster |= 1;
+        spellbook_init_cleric(who, M000718e0_iO[who].level[2]);
     }
-    M000718e0_iO[who].fl |= 0x80;
+    M000718e0_iO[who].status |= 0x80;
 }
 
 #undef M00063020_bP
@@ -359,19 +359,19 @@ void party_load_npc_template(int who)
 /* ---- from src/CODE2/f24a60.c */
 /* party_find_npc: index of the party record named name whose flag word (+0x10) has bit 7 set, -1 if none */
 /* Round 47: matches in module 0x23f70 under the module flags (-ox -oe -oa -ot, loop optimisation on) written as the plain index
-   loop over the record table: `g_party[i].name` / `g_party[i].fl` (struct PC, include/records.h). The name address
+   loop over the record table: `g_party[i].name` / `g_party[i].status` (struct party_member, include/records.h). The name address
    becomes the stepped register and the flag read keeps `imul edi,ebx,0x248` in every iteration, as the original. The earlier
    form (a stepped char pointer p beside o = i * 0x248) had the product reduced under -ol and matched only without it; the
    "module needs -ol, this function not" contradiction of recipe 41 is gone for this function. */
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 int strcmp(const char *, const char *);
 
 int party_find_npc(const char *name)
 {
     int i;
     for (i = 0; i < 4; i++) {
-        if (strcmp(M000718e0_iO[i].name, name) == 0 && (M000718e0_iO[i].fl & 0x80)) return i;
+        if (strcmp(M000718e0_iO[i].name, name) == 0 && (M000718e0_iO[i].status & 0x80)) return i;
     }
     return -1;
 }
@@ -972,14 +972,14 @@ int rand(void); void *memset(void *, int, unsigned);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
  extern int g_res_base_dialogue, g_dialogue_speaker, g_draw_page;  extern struct CURSOR g_cursor;
 void dialogue_speak_answer(int a)
 {
     int r, k, best;
     r = (unsigned)(rand() * 6) >> 15;
     for (k = 0, best = 0; k < r + 4; k++) {
-        if (!(M000718e0_iO[k % 4].fl & 0xd040)) best = k;
+        if (!(M000718e0_iO[k % 4].status & 0xd040)) best = k;
     }
     best %= 4;
     gfx_set_draw_page(g_draw_page);
@@ -1007,7 +1007,7 @@ void dialogue_speak_answer(int a)
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int party_status_icon(int), party_effective_hp(int);
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 extern int g_dialogue_member_greyed[], g_res_base_dialogue, g_res_base_portraits, g_draw_page;
 extern unsigned char g_status_tint_0_2[];
 #define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)
@@ -1016,16 +1016,16 @@ void dialogue_draw_party_panel(void)
     int k, y, pic, face, len;
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 4; k++) {
-        if (M000718e0_iO[k].fl >= 0x8000) continue;
-        pic = g_res_base_portraits + M000718e0_iO[k].sex * 0x17 + (signed char)M000718e0_iO[k].f12;
-        if (M000718e0_iO[k].fl & 0x100) pic += 0x2e;
+        if (M000718e0_iO[k].status >= 0x8000) continue;
+        pic = g_res_base_portraits + M000718e0_iO[k].sex * 0x17 + (signed char)M000718e0_iO[k].face;
+        if (M000718e0_iO[k].status & 0x100) pic += 0x2e;
         face = party_status_icon(k);
         if (g_dialogue_member_greyed[k]) face = 0;
         y = k * 0x50 + 0xd + (k >= 2);
         gfx_draw_res_remap(0, 0x136, y, pic, 1, (unsigned char *)g_status_tint_0_2[face]);
-        if (M000718e0_iO[k].fl & 0x4000) continue;
+        if (M000718e0_iO[k].status & 0x4000) continue;
         pf_video_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
-        len = ((M000718e0_iO[k].maxhp >> 1) + party_effective_hp(k) * 0x50) / M000718e0_iO[k].maxhp;
+        len = ((M000718e0_iO[k].hp_max >> 1) + party_effective_hp(k) * 0x50) / M000718e0_iO[k].hp_max;
         y += 0x31;
         if (len > 0x50) pf_video_fill_rect(0x136, y, 0x50, 4, 0x1b);
         else if (len > 0x14) pf_video_fill_rect(0x50 - len + 0x136, y, len, 4, 0x43);
@@ -1033,7 +1033,7 @@ void dialogue_draw_party_panel(void)
     }
     gfx_draw_res(0, 0x136, 0x8e, g_res_base_dialogue + 6, 9);
     for (k = 0; k < 4; k++) {
-        if (M000718e0_iO[k].fl & 0x8000) {
+        if (M000718e0_iO[k].status & 0x8000) {
             y = k * 0x50 + k / 2 + 0xb;
             gfx_draw_resource_picture(0x134, y, g_res_base_dialogue + 4, 9);
         }

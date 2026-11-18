@@ -10,7 +10,7 @@ int g_stat_selected;
 int g_item_type_count;
 int g_hp_max;
 int g_hp_min;
-struct PC g_chargen_party[4];   /* the four character records (file CHARS); the layout is that of CODE.2 (include/records.h) */
+struct party_member g_chargen_party[4];   /* the four character records (file CHARS); the layout is that of CODE.2 (include/records.h) */
 unsigned char g_palette[768];
 unsigned char g_card_edge_colour[256];
 unsigned char g_fade_tables[1024];
@@ -945,7 +945,7 @@ void chargen_step_alignment(void)
         k = chargen_wait_choice();
         if (k) {
             if (b[k - 1] != 0x15) {
-                g_chargen_party[g_chargen_slot].align = k - 1;
+                g_chargen_party[g_chargen_slot].alignment = k - 1;
                 ++g_chargen_step;
                 chargen_pick_card_anim(k - 1, 0x114, 0xa2, 4);
                 done = 1;
@@ -1023,7 +1023,7 @@ void chargen_step_portrait(void)
             if (hit < 0) continue;
             if (hit != 0 && hit != 0xff) {
                 if (ok[hit - 1]) {
-                    g_chargen_party[g_chargen_slot].f12 = page + (hit - 1);
+                    g_chargen_party[g_chargen_slot].face = page + (hit - 1);
                     chargen_pick_card_anim(hit - 1, 0x114, 0xd7, 5);
                     state = 2;
                     ++g_chargen_step;
@@ -1110,7 +1110,7 @@ extern void chargen_enter_name(void); /* module prototype */
 /* chargen_keep_or_delete: run the "keep this character" dialog until it is answered: 3 = keep (back to the roll screen), 4 = done */
  
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
-void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&g_chargen_slot + 4))--; /* STANDIN: plain view of g_chargen_step through its neighbour: dec dword ptr */ do { s = g_chargen_step; g_chargen_step = 0; r = chargen_wait_choice(); g_chargen_step = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); g_chargen_made[g_chargen_slot] = 1; *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); g_chargen_made[g_chargen_slot] = 0; g_chargen_party[g_chargen_slot].fl |= 0x8000; done = 1; break; } } while (!done); }
+void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&g_chargen_slot + 4))--; /* STANDIN: plain view of g_chargen_step through its neighbour: dec dword ptr */ do { s = g_chargen_step; g_chargen_step = 0; r = chargen_wait_choice(); g_chargen_step = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); g_chargen_made[g_chargen_slot] = 1; *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); g_chargen_made[g_chargen_slot] = 0; g_chargen_party[g_chargen_slot].status |= 0x8000; done = 1; break; } } while (!done); }
 
 /* ---- from build/var/mod/parts/p13208.c */
 #define M0003680f_eu ((signed char *)g_chargen_party_class2)
@@ -1211,14 +1211,14 @@ void chargen_apply_limits(void)
     if (race < 0) race = 0;
     g_hp_max += race * mx;
     g_hp_min += race * mx;
-    g_chargen_party[g_chargen_slot].f1b = 10;
+    g_chargen_party[g_chargen_slot].ac_base = 10;
     if (g_hp_max < g_hp_min) g_hp_max = g_hp_min;
-    if (g_chargen_party[g_chargen_slot].maxhp < g_hp_min)
-        { ts1 = g_hp_min; g_chargen_party[g_chargen_slot].maxhp = ts1; } /* STANDIN: 16-bit copy through a named temp: late temp (pre-sort pos 2) becomes an in-block tail node (pos 10) */
-    if (g_chargen_party[g_chargen_slot].maxhp > g_hp_max)
-        { ts2 = g_hp_max; g_chargen_party[g_chargen_slot].maxhp = ts2; } /* STANDIN: 16-bit copy through a named temp: late temp (pre-sort pos 1) becomes an in-block tail node (pos 9) */
-    if (g_chargen_party[g_chargen_slot].maxhp == 0)
-        g_chargen_party[g_chargen_slot].maxhp = 1;
+    if (g_chargen_party[g_chargen_slot].hp_max < g_hp_min)
+        { ts1 = g_hp_min; g_chargen_party[g_chargen_slot].hp_max = ts1; } /* STANDIN: 16-bit copy through a named temp: late temp (pre-sort pos 2) becomes an in-block tail node (pos 10) */
+    if (g_chargen_party[g_chargen_slot].hp_max > g_hp_max)
+        { ts2 = g_hp_max; g_chargen_party[g_chargen_slot].hp_max = ts2; } /* STANDIN: 16-bit copy through a named temp: late temp (pre-sort pos 1) becomes an in-block tail node (pos 9) */
+    if (g_chargen_party[g_chargen_slot].hp_max == 0)
+        g_chargen_party[g_chargen_slot].hp_max = 1;
     if (g_chargen_party[g_chargen_slot].ab[11] > 100) g_chargen_party[g_chargen_slot].ab[11] = 100;
 }
 
@@ -1249,7 +1249,7 @@ void chargen_roll_hit_points(void)
     }
     sum /= n;
     sum += g_chargen_buttons[cls / 3][g_chargen_party[g_chargen_slot].ab[3]];
-    g_chargen_party[g_chargen_slot].maxhp = sum;
+    g_chargen_party[g_chargen_slot].hp_max = sum;
 }
 
 #undef g_chargen_buttons
@@ -1743,7 +1743,7 @@ extern void chargen_load_item_types(void); /* module prototype */
 #define M00036903_eu ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
-void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); gfx_set_palette(g_palette); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(g_palette, 0, 0x300); gfx_set_palette(g_palette); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); *(int *)&g_draw_page = 1; gfx_set_draw_page(g_draw_page); gfx_set_show_page(g_draw_page ^ 1); cursor_init(); memset(g_chargen_party, -1, sizeof g_chargen_party); for (p = 0; p < 4; p++) { g_chargen_party[p].fl |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
+void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); gfx_set_palette(g_palette); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(g_palette, 0, 0x300); gfx_set_palette(g_palette); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); *(int *)&g_draw_page = 1; gfx_set_draw_page(g_draw_page); gfx_set_show_page(g_draw_page ^ 1); cursor_init(); memset(g_chargen_party, -1, sizeof g_chargen_party); for (p = 0; p < 4; p++) { g_chargen_party[p].status |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
 
 #undef M00036903_eu
 #undef gfx_set_show_page
@@ -1751,7 +1751,7 @@ void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("R
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 #define M0003680e_eu ((unsigned char *)g_chargen_party_class1)
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].r10b, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].r10b); g_chargen_party[p].f1b = 10; g_chargen_party[p].hp = g_chargen_party[p].maxhp; for (k = 0; k < 7; k++) g_chargen_party[p].ab[k * 2] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].sp = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == 3) g_chargen_party[p].sp |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == 4) g_chargen_party[p].sp |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
+void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].r10b, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].r10b); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ab[k * 2] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == 3) g_chargen_party[p].caster |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == 4) g_chargen_party[p].caster |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu

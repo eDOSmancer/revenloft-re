@@ -13,8 +13,8 @@
 #include "world.h"
 /* ---- from build/var/mod/parts/p33df0.c */
 #include "chars.h"
-#define g_member0_flags (&g_party[0].fl)
-#define g_member1_flags (&g_party[1].fl)
+#define g_member0_flags (&g_party[0].status)
+#define g_member1_flags (&g_party[1].status)
 extern unsigned char g_world_active; 
 extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
 /* story_end_game @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
@@ -223,8 +223,8 @@ extern int item_is_throwable(int k); /* module prototype */
 /* member_hand_can_attack @ 000343e0: may party member i change the item in equipment slot k */
 #include "chars.h"
 #include "world.h"
-#define M000718f0_hO (g_party[0].fl)
-#define M00071b38_c0 (g_party[1].fl)
+#define M000718f0_hO (g_party[0].status)
+#define M00071b38_c0 (g_party[1].status)
 
 #define g_member0_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
   
@@ -310,7 +310,7 @@ extern int item_is_throwable(int k); /* module prototype */
 
 /* ---- lane P draft */
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 
 
 
@@ -329,7 +329,7 @@ int member_hand_usable(int who, int hand)
         b = a = 1;
         { int c, x, y, cc; if (B00075618_b1.solo == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
     } else {
-        if (M000718e0_iO[who].fl & 0x7240) { a = 0; b = 0; }
+        if (M000718e0_iO[who].status & 0x7240) { a = 0; b = 0; }
         if (l == -1) {
             { int c, s, x, y, cc; if ((s = B00075618_b1.solo, cc = s, s = cc, s) == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) a = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         }
@@ -658,7 +658,7 @@ extern void hud_clear_hand(int who, int s); /* module prototype */
 extern unsigned char party_slot_identified(int, int), container_slot_identified(int, int); extern void thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *);
 #include "records.h"
 #define g_container_types (*(unsigned char *)&g_container_types)
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
  extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct DRAWE g_view_draw_list[][400]; extern struct MONR g_monsters[];
 extern char *g_msg_no_stones, *g_msg_need_sling_stone;
 void item_fire_sling(int i, int b, int slot)
@@ -1025,7 +1025,7 @@ extern void item_potion_heal(int i, int b, short n); /* module prototype */
 #include "world.h"
 #include "dice.h"
 #define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 #define g_snd_base_world (*(int *)&g_snd_base_world)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
@@ -1049,8 +1049,8 @@ void item_use_hand(int i, int j, int tgt)
 {
     struct ITEM *tc3, *tb3; int o5, o2, k279, o3, id, type, dir, o4, k, ok, o, o6, to3, k272; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
     clock_state_push(0);
-    { int c; k = i * 0x248; c = k; k = c; } /* STANDIN: named i*0x248, copy out and back lifts it above the two index temps */ if (((struct PC *)((char *)M000718e0_iO + k))->r10b[j]) return;
-    id = ((struct PC *)((char *)M000718e0_iO + k))->inv[14 + j]; /* STANDIN: uses the named offset above */
+    { int c; k = i * 0x248; c = k; k = c; } /* STANDIN: named i*0x248, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)M000718e0_iO + k))->r10b[j]) return;
+    id = ((struct party_member *)((char *)M000718e0_iO + k))->inv[14 + j]; /* STANDIN: uses the named offset above */
     type = ITEMS[id].cls;
     if (id == -1) type = 10;
     if (item_is_throwable(id)) {
@@ -1234,8 +1234,8 @@ void item_use_hand(int i, int j, int tgt)
             break;
         case 0x4b:
             to3 = id * 0x41; tb3 = ITEMS; tc3 = tb3; tb3 = tc3; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct ITEM *)((char *)tb3 + to3))->sub]) {
-                M000718e0_iO[i].f132 |= 0x2000000;
-                { int v, c; v = clock_game_ticks() + 0x708; c = v; v = c; /* STANDIN: copy out and back lifts the sum above i*0x248 */ M000718e0_iO[i].t[25] = v; }
+                M000718e0_iO[i].effects |= 0x2000000;
+                { int v, c; v = clock_game_ticks() + 0x708; c = v; v = c; /* STANDIN: copy out and back lifts the sum above i*0x248 */ M000718e0_iO[i].effect_timer[25] = v; }
                 o4 = id << 6; o4 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                 { int s = ((struct ITEM *)((char *)ITEMS + o4))->sub; g_detect_enemies_count++; /* STANDIN: the charge index is read before the counter is bumped */
                 if (!--g_item_charges[s]) hud_clear_hand(i, j); }
@@ -1278,23 +1278,23 @@ void item_use_hand(int i, int j, int tgt)
             break;
         case 0x3d:
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            M000718e0_iO[i].f132 |= 0x80000;
-            M000718e0_iO[i].t[19] = FUN_0002c328(1, 4, 0, 4) * 0x2a30 + clock_game_ticks();
+            M000718e0_iO[i].effects |= 0x80000;
+            M000718e0_iO[i].effect_timer[19] = FUN_0002c328(1, 4, 0, 4) * 0x2a30 + clock_game_ticks();
             hud_clear_hand(i, j);
             g_portrait_dirty[i] = 1;
             break;
         case 0x3e:
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            { int v2, c2; v2 = member_add_strength(i, 0x14); c2 = v2; v2 = c2; /* STANDIN: as above */ M000718e0_iO[i].f1be = v2; }
-            M000718e0_iO[i].f132 |= 0x800000;
-            k272 = FUN_0002c328(1, 4, 0, 4); k272 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].t[23] = k272 + clock_game_ticks();
+            { int v2, c2; v2 = member_add_strength(i, 0x14); c2 = v2; v2 = c2; /* STANDIN: as above */ M000718e0_iO[i].giant_strength_saved = v2; }
+            M000718e0_iO[i].effects |= 0x800000;
+            k272 = FUN_0002c328(1, 4, 0, 4); k272 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].effect_timer[23] = k272 + clock_game_ticks();
             hud_clear_hand(i, j);
             g_portrait_dirty[i] = 1;
             break;
         case 0x40:
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
-            M000718e0_iO[i].f132 |= 0x1000000;
-            k279 = FUN_0002c328(1, 4, 0, 4); k279 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].t[24] = k279 + clock_game_ticks();
+            M000718e0_iO[i].effects |= 0x1000000;
+            k279 = FUN_0002c328(1, 4, 0, 4); k279 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].effect_timer[24] = k279 + clock_game_ticks();
             hud_clear_hand(i, j);
             g_portrait_dirty[i] = 1;
             break;
@@ -1306,7 +1306,7 @@ void item_use_hand(int i, int j, int tgt)
             break;
         case 0x42:
             ok = 0;
-            if (M000718e0_iO[i].hp != M000718e0_iO[i].maxhp || !(M000718e0_iO[i].fl & 0xc00)) {
+            if (M000718e0_iO[i].hp != M000718e0_iO[i].hp_max || !(M000718e0_iO[i].status & 0xc00)) {
                 hud_clear_hand(i, j);
                 spell_apply_cure(-1, i, i);
                 ok = 1;

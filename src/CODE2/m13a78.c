@@ -353,7 +353,7 @@ void rest_count_unlearned(int i, int *pm, int *pp)
 /* rest_cast_cure @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
 struct SLOT { unsigned char lo : 4, hi : 4; };
 extern void spell_apply_cure(int, int, int), hud_draw_party_panels(int);
-#define g_member0_flags (g_party[0].fl)
+#define g_member0_flags (g_party[0].status)
    extern unsigned char g_portrait_dirty;
 int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 {
@@ -365,8 +365,8 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
         if (!M0007199a_mo[idx].hi) return 0;
         r = 0;
         for (k = 0; k < 4; k++) {
-            if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000) && g_party[k].hp != g_party[k].maxhp) {
-                while (M0007199a_mo[idx].hi && g_party[k].hp < g_party[k].maxhp) {
+            if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000) && g_party[k].hp != g_party[k].hp_max) {
+                while (M0007199a_mo[idx].hi && g_party[k].hp < g_party[k].hp_max) {
                     spell_apply_cure(d, k, a);
                     (&g_portrait_dirty)[k] = 1;
                     hud_draw_party_panels(1);
@@ -376,7 +376,7 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
                         *e = g + 0xf0;
                     }
                 }
-                if (g_party[k].hp == g_party[k].maxhp) (*f)--;
+                if (g_party[k].hp == g_party[k].hp_max) (*f)--;
             }
         }
     }
@@ -411,7 +411,7 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rand(void);
 extern int rest_blocked(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), rest_wandering_monster(void), pf_key_peek(void), pf_key_get(void);
@@ -438,7 +438,7 @@ void rest_party(void)
     int n;
     int mt[4];
     int done;
-    struct PC *c; /* STANDIN: declaration order s toldp lvl hurt mg pr tm t toldd any k heal j n mt done c (frame-slot sort input: the memory scalars relabelled onto the handout ranks, code unchanged) */
+    struct party_member *c; /* STANDIN: declaration order s toldp lvl hurt mg pr tm t toldd any k heal j n mt done c (frame-slot sort input: the memory scalars relabelled onto the handout ranks, code unchanged) */
     int o; /* STANDIN: dead stores below create the function's constant names in this order (ConstToTemp walks Names[N_CONSTANT]; the per-loop CONST_TEMP ids, the rough-sort tie order of the constant temps and through it the frame-slot shell sort follow it); no code */
     o = 0x1e0; o = 0x800; o = 0xa; o = -1; o = 0x42; o = 0; o = 0x6e; o = 0x50; o = 0x920; o = 0x438; o = 0x248; o = 0x1000; o = 0xff; o = 0x92; o = 0x5a0; o = 0x8000; o = 0xc000; o = 0xf; o = 0x78; o = -241; o = 0xef; o = 0x64; o = 0x11; o = 0x1b; o = 2; o = -256; /* STANDIN: constant-name creation order (see o) */
     done = 0;
@@ -451,28 +451,28 @@ void rest_party(void)
     pr = mg = hurt = 0;
     memset(tm, 0, sizeof(tm));
     for (k = 0; k < 4; k++) {
-        if (M000718e0_iO[k].fl & 0x1000) {
+        if (M000718e0_iO[k].status & 0x1000) {
             g_portrait_dirty[k] = 1;
-            ((unsigned char *)&M000718e0_iO[k].fl)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
+            ((unsigned char *)&M000718e0_iO[k].status)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
         }
     }
     toldp = toldd = 0; /* STANDIN: toldd's store first ([esp+0x30] before [esp+0x34]) */
     for (k = 0; k < 4; k -= -1) { /* STANDIN: SUB -1 instead of k++ (constant temp -1 in loop 1 and its chain) */
         c = &M000718e0_iO[k];
-        if (!(c->fl & 0xc000) && c->hp != c->maxhp) hurt++;
-        if (c->hp == c->maxhp && (c->fl & 0xc00)) hurt++;
-        if (!(c->fl & 0xc000)) {
+        if (!(c->status & 0xc000) && c->hp != c->hp_max) hurt++;
+        if (c->hp == c->hp_max && (c->status & 0xc00)) hurt++;
+        if (!(c->status & 0xc000)) {
             for (lvl = 0; lvl < 8; lvl++) {
                 for (j = 0; j < 10; j++) {
-                    if (c->sp & 2) {
-                        if (c->mage[lvl][j].lo != 0xf && c->mage[lvl][j].lo != c->mage[lvl][j].hi) {
-                            if (c->mage[lvl][j].hi > c->mage[lvl][j].lo) c->mage[lvl][j].hi = c->mage[lvl][j].lo;
-                            else mg += c->mage[lvl][j].lo - c->mage[lvl][j].hi;
+                    if (c->caster & 2) {
+                        if (c->mage_spell[lvl][j].memorised != 0xf && c->mage_spell[lvl][j].memorised != c->mage_spell[lvl][j].left) {
+                            if (c->mage_spell[lvl][j].left > c->mage_spell[lvl][j].memorised) c->mage_spell[lvl][j].left = c->mage_spell[lvl][j].memorised;
+                            else mg += c->mage_spell[lvl][j].memorised - c->mage_spell[lvl][j].left;
                         }
                     }
-                    if (c->sp & 5) {
-                        if (c->priest[lvl][j].lo != 0xf && c->priest[lvl][j].lo != c->priest[lvl][j].hi) {
-                            if (c->priest[lvl][j].hi > c->priest[lvl][j].lo) c->priest[lvl][j].hi = c->priest[lvl][j].lo;
+                    if (c->caster & 5) {
+                        if (c->priest_spell[lvl][j].memorised != 0xf && c->priest_spell[lvl][j].memorised != c->priest_spell[lvl][j].left) {
+                            if (c->priest_spell[lvl][j].left > c->priest_spell[lvl][j].memorised) c->priest_spell[lvl][j].left = c->priest_spell[lvl][j].memorised;
                             else tm[k] = 720;
                         }
                     }
@@ -493,12 +493,12 @@ void rest_party(void)
     mt[3] = 0;
     if (hurt) {
         for (k = 0; k < 4; k++) {
-            if (!(M000718e0_iO[k].fl & 0xc000)) {
+            if (!(M000718e0_iO[k].status & 0xc000)) {
                 if (spell_caster_slot(0, k) >= 0) {
-                    if ((M000718e0_iO[k].priest[0][1].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
-                        || (M000718e0_iO[k].priest[3][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
-                        || (M000718e0_iO[k].priest[4][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
-                        || (M000718e0_iO[k].priest[5][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)) {
+                    if ((M000718e0_iO[k].priest_spell[0][1].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)
+                        || (M000718e0_iO[k].priest_spell[3][0].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)
+                        || (M000718e0_iO[k].priest_spell[4][0].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)
+                        || (M000718e0_iO[k].priest_spell[5][0].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)) {
                         heal = ui_confirm_dialogue(g_rest_heal_prompt);
                         break;
                     }
@@ -518,14 +518,14 @@ void rest_party(void)
             sky_hourly_update();
             if (!(g_time_of_day & 0xffff0000)) {
                 for (k = 0; k < 4; k++) {
-                    if (!(M000718e0_iO[k].fl & 0xc000)) {
+                    if (!(M000718e0_iO[k].status & 0xc000)) {
                         if (M000718e0_iO[k].cls[0] == 1) {
-                            M000718e0_iO[k].priest[0][7].lo = 1;
-                            M000718e0_iO[k].priest[0][7].hi = 1;
+                            M000718e0_iO[k].priest_spell[0][7].memorised = 1;
+                            M000718e0_iO[k].priest_spell[0][7].left = 1;
                         }
                         if (spell_caster_slot(0, k) >= 0) {
-                            M000718e0_iO[k].priest[0][8].lo = 1;
-                            M000718e0_iO[k].priest[0][8].hi = 1;
+                            M000718e0_iO[k].priest_spell[0][8].memorised = 1;
+                            M000718e0_iO[k].priest_spell[0][8].left = 1;
                         }
                     }
                 }
@@ -538,8 +538,8 @@ void rest_party(void)
             return;
         }
         for (k = 0; k < 4; k++) {
-            if (M000718e0_iO[k].fl < 0x4000) {
-                if (M000718e0_iO[k].fl & 0x800) {
+            if (M000718e0_iO[k].status < 0x4000) {
+                if (M000718e0_iO[k].status & 0x800) {
                     if (M000718e0_iO[k].hp == 1) {
                         --hurt; /* STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced */
                         rest_count_unlearned(k, &pr, &mg);
@@ -554,7 +554,7 @@ void rest_party(void)
                         }
                     }
                 }
-                if (M000718e0_iO[k].fl & 0x400) {
+                if (M000718e0_iO[k].status & 0x400) {
                     if (M000718e0_iO[k].hp <= 3) {
                         hurt--;
                         rest_count_unlearned(k, &pr, &mg);
@@ -573,7 +573,7 @@ void rest_party(void)
         }
         if (heal) {
             for (k = 0; k < 4; k++) {
-                if (!(M000718e0_iO[k].fl & 0xc000)) {
+                if (!(M000718e0_iO[k].status & 0xc000)) {
                     if (spell_caster_slot(0, k) >= 0) {
                         pr += rest_cast_cure(k, 0, 1, 0x51, &tm[k], &hurt, t);
                         pr += rest_cast_cure(k, 3, 0, 0x6e, &tm[k], &hurt, t);
@@ -585,19 +585,19 @@ void rest_party(void)
         }
         if (t % 60 == 0) {
             for (k = 0; k < 4; k++) {
-                if (!(M000718e0_iO[k].fl & 0x8000) && M000718e0_iO[k].cls[0] == 1) {
-                    M000718e0_iO[k].priest[0][7].lo = 1;
-                    M000718e0_iO[k].priest[0][7].hi = 1;
+                if (!(M000718e0_iO[k].status & 0x8000) && M000718e0_iO[k].cls[0] == 1) {
+                    M000718e0_iO[k].priest_spell[0][7].memorised = 1;
+                    M000718e0_iO[k].priest_spell[0][7].left = 1;
                 }
             }
         }
         if (hurt && t % 1440 == 0) {
             for (k = 0; k < 4; k++) {
                 c = &M000718e0_iO[k];
-                if (!(c->fl & 0xc000) && c->hp != c->maxhp) {
+                if (!(c->status & 0xc000) && c->hp != c->hp_max) {
                     c->hp += 3;
-                    if (c->hp >= c->maxhp) {
-                        c->hp = c->maxhp;
+                    if (c->hp >= c->hp_max) {
+                        c->hp = c->hp_max;
                         hurt--;
                     }
                     g_portrait_dirty[k] = 1;
@@ -609,13 +609,13 @@ void rest_party(void)
             if (pr) {
                 for (k = 0; k < 4; k++) {
                     c = &M000718e0_iO[k];
-                    if (!(c->fl & 0xc000) && (c->sp & 5) && tm[k] && t > tm[k]) {
+                    if (!(c->status & 0xc000) && (c->caster & 5) && tm[k] && t > tm[k]) {
                         pr--;
                         tm[k] = 0;
                         for (lvl = 0; lvl < 8; lvl++) {
                             for (j = 0; j < 10; j++) {
-                                if (c->priest[lvl][j].lo != 0xf && c->priest[lvl][j].hi != c->priest[lvl][j].lo) {
-                                    c->priest[lvl][j].hi = c->priest[lvl][j].lo;
+                                if (c->priest_spell[lvl][j].memorised != 0xf && c->priest_spell[lvl][j].left != c->priest_spell[lvl][j].memorised) {
+                                    c->priest_spell[lvl][j].left = c->priest_spell[lvl][j].memorised;
                                     sprintf(g_text_buf, g_rest_learned_fmt, M000718e0_iO[k].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), tm/mt slots and ESI/EBP of the priest-learn loop */
                                     res_string_get(g_text_buf + strlen(g_text_buf), lvl * 10 + 0x92 + j);
                                     hud_msg_post(g_text_buf);
@@ -629,12 +629,12 @@ void rest_party(void)
             if (mg) {
                 for (k = 0; k < 4; k++) {
                     c = &M000718e0_iO[k];
-                    if (!(c->fl & 0xc000) && (c->sp & 2)) {
+                    if (!(c->status & 0xc000) && (c->caster & 2)) {
                         n = (t - mt[k]) / 10;
                         for (lvl = 0; lvl < n && lvl < 8; lvl++) {
                             for (j = 0; j < 10; j++) {
-                                if (c->mage[lvl][j].lo != 0xf && c->mage[lvl][j].hi != c->mage[lvl][j].lo) {
-                                    c->mage[lvl][j].hi++;
+                                if (c->mage_spell[lvl][j].memorised != 0xf && c->mage_spell[lvl][j].left != c->mage_spell[lvl][j].memorised) {
+                                    c->mage_spell[lvl][j].left++;
                                     s = lvl * 10 + 0x42 + j; /* STANDIN: named spell number: add 0x42 in place in ESI before the call, mt[k] store before the call, loop-1 mage nibble dl/dh */
                                     mt[k] = t;
                                     sprintf(g_text_buf, g_rest_learned_fmt, M000718e0_iO[k].name);
@@ -656,11 +656,11 @@ void rest_party(void)
     if (any) {
         if (g_spellpanel_open) {
             g_spellpanel_open = 2;
-            spellpanel_build_list(g_spellpanel_member, (unsigned char)M000718e0_iO[g_spellpanel_member].f12f);
+            spellpanel_build_list(g_spellpanel_member, (unsigned char)M000718e0_iO[g_spellpanel_member].spell_level_shown);
         }
         if (g_spellpanel_open_1) {
             g_spellpanel_open_1 = 2;
-            spellpanel_build_list(g_spellpanel_member_1, (unsigned char)M000718e0_iO[g_spellpanel_member_1].f12f);
+            spellpanel_build_list(g_spellpanel_member_1, (unsigned char)M000718e0_iO[g_spellpanel_member_1].spell_level_shown);
         }
     }
     if (t / 60) sprintf(g_text_buf, g_rest_hours_fmt, t / 60, t % 60);
@@ -1465,7 +1465,7 @@ void save_update_fixture_flag(void)
 /* Round 50: defined here, after save_update_fixture_flag, because the original's code for it lies here (0x16cad..0x17070): save_quick_load ends in a call of it (call + ret -> jmp) and StraightenCode pushes the head (entry up to the fh == -1 return) down behind that jump at 0x17938 (recipe 172; srcpos.csv). The body is spliced as save_update_fixture_flag's extent. Matches since round 54 (save_edit_slot_name matched; its 4 extra bytes had moved the head's jne into the body). Written like its twin save_write (the save); the frame (pos, sv, sw, no, lv, t, held, h2 at 0..0x1c) is the reverse declaration order. */
 /* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&g_party)
+#define M000718e0_iO ((struct party_member *)&g_party)
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1, g_opt_step_movement, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3;
 extern char g_save_path[160], g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
@@ -1510,10 +1510,10 @@ int save_read(void)
     pf_file_read(&no, 4, fh);
     pf_file_read(g_missiles, no * 0x16, fh);
     for (i = 0; i < 4; i++) {
-        if (M000718e0_iO[i].fl & 0x8000) continue;
-        if (M000718e0_iO[i].cls[0] == 1) M000718e0_iO[i].sp |= 4;
-        if (M000718e0_iO[i].cls[0] == 4 || M000718e0_iO[i].cls[1] == 4 || M000718e0_iO[i].cls[2] == 4) M000718e0_iO[i].sp |= 2;
-        if (M000718e0_iO[i].cls[0] == 3 || M000718e0_iO[i].cls[1] == 3 || M000718e0_iO[i].cls[2] == 3) M000718e0_iO[i].sp |= 1;
+        if (M000718e0_iO[i].status & 0x8000) continue;
+        if (M000718e0_iO[i].cls[0] == 1) M000718e0_iO[i].caster |= 4;
+        if (M000718e0_iO[i].cls[0] == 4 || M000718e0_iO[i].cls[1] == 4 || M000718e0_iO[i].cls[2] == 4) M000718e0_iO[i].caster |= 2;
+        if (M000718e0_iO[i].cls[0] == 3 || M000718e0_iO[i].cls[1] == 3 || M000718e0_iO[i].cls[2] == 3) M000718e0_iO[i].caster |= 1;
     }
     pf_file_read(&g_spellpanel_member, 8, fh);
     pf_file_read(&t, 4, fh);
