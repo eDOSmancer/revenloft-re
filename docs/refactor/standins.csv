@@ -1,0 +1,771 @@
+file,function,line,kind,text
+include/chars.h,(file scope),10,view,"STANDIN: view, g_party + 0x20"
+include/chars.h,(file scope),11,view,"STANDIN: view, g_party + 0x33"
+include/chars.h,(file scope),12,view,"STANDIN: view, g_party + 0x3f"
+include/chars.h,(file scope),13,view,"STANDIN: view, g_party + 0x15"
+include/farproc.h,(file scope),1,alignment,"A far function pointer type. STANDIN (inferred): no code of the game uses this name. The _BSS segment of every C module of CODE.2 except m3f960 and m40700 starts on a paragraph boundary wherever the image can show it (docs/BSS.md, ""Paragraph alignment""), which WCC386 d"
+src/CODE1/m10010.c,"(file scope, before dice_roll)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m10010.c,"(file scope, before dice_roll)",33,view,"STANDIN: view, g_chargen_party + 0x10"
+src/CODE1/m10010.c,"(file scope, before dice_roll)",111,view,"STANDIN: volatile module-wide for chargen_step_select_member's inc dword ptr; the other increments are written prefix (a volatile postfix reloads the value), the decrements go through a plain view at g_chargen_slot + 4 (a volatile decrement"
+src/CODE1/m10010.c,chargen_wait_choice,241,copy chain,STANDIN: copy through a local
+src/CODE1/m10010.c,"(file scope, before chargen_draw_sheet_panel)",249,view,"STANDIN: view, g_chargen_party + 0x13"
+src/CODE1/m10010.c,"(file scope, before chargen_draw_sheet_panel)",250,view,"STANDIN: view, g_chargen_party + 0x14"
+src/CODE1/m10010.c,"(file scope, before chargen_draw_sheet_panel)",251,view,"STANDIN: view, g_chargen_party + 0x1a"
+src/CODE1/m10010.c,"(file scope, before chargen_draw_sheet_panel)",253,view,"STANDIN: view, g_chargen_party + 0x15"
+src/CODE1/m10010.c,"(file scope, before chargen_draw_sheet_panel)",254,view,"STANDIN: view, g_chargen_party + 0x12"
+src/CODE1/m10010.c,chargen_draw_sheet_panel,262,dead read,"STANDIN: k is also assigned the record offset here and in step 4 (k = SLOT_OFFSET); the stores are never read, they reproduce the register use of the original"
+src/CODE1/m10010.c,"(file scope, before g_draw_page)",321,alignment,STANDIN: the first bytes of the object
+src/CODE1/m10010.c,"(file scope, before g_draw_page)",322,alignment,STANDIN: the first bytes of the object
+src/CODE1/m10010.c,"(file scope, before chargen_build_member_cards)",646,view,"STANDIN: view, g_chargen_party + 0x25b"
+src/CODE1/m10010.c,"(file scope, before chargen_build_member_cards)",648,view,"STANDIN: view, g_chargen_party + 0x25a"
+src/CODE1/m10010.c,"(file scope, before chargen_build_member_cards)",650,view,"STANDIN: view, g_chargen_party + MEMBER_SIZE"
+src/CODE1/m10010.c,"(file scope, before chargen_review_member)",698,alignment,STANDIN: the first bytes of the object
+src/CODE1/m10010.c,"(file scope, before chargen_step_select_member)",738,view,"STANDIN: view, g_chargen_party + 0x62"
+src/CODE1/m10010.c,"(file scope, before chargen_step_select_member)",740,view,"STANDIN: view, g_chargen_party_inv_tail + 0xa9"
+src/CODE1/m10010.c,"(file scope, before chargen_step_select_member)",741,view,"STANDIN: view, g_chargen_party_inv_tail + 0xad"
+src/CODE1/m10010.c,chargen_step_sex,811,view,"STANDIN: g_chargen_step is decremented through a plain int view at g_chargen_slot + 4 (a decrement of the volatile object compiles to add -1, not dec)"
+src/CODE1/m10010.c,chargen_step_race,841,view,"STANDIN: g_chargen_step is decremented through a plain int view at g_chargen_slot + 4 (a decrement of the volatile object compiles to add -1, not dec)"
+src/CODE1/m10010.c,"(file scope, before chargen_allowed_classes)",919,view,"STANDIN: view, g_chargen_party + 0x16"
+src/CODE1/m10010.c,"(file scope, before chargen_allowed_alignments)",1127,view,"STANDIN: view, g_chargen_party + 0x17"
+src/CODE1/m10010.c,chargen_step_alignment,1177,view,"STANDIN: g_chargen_step is decremented through a plain int view at g_chargen_slot + 4 (a decrement of the volatile object compiles to add -1, not dec)"
+src/CODE1/m10010.c,chargen_step_portrait,1257,view,"STANDIN: g_chargen_step is decremented through a plain int view at g_chargen_slot + 4 (a decrement of the volatile object compiles to add -1, not dec)"
+src/CODE1/m10010.c,chargen_edit_name,1289,dead read,STANDIN: redundant store after the memset
+src/CODE1/m10010.c,chargen_edit_name,1303,register tie,STANDIN: byte-wise toggle of the int flag
+src/CODE1/m10010.c,chargen_keep_or_delete,1366,view,"STANDIN: g_chargen_step is decremented through a plain int view at g_chargen_slot + 4 (a decrement of the volatile object compiles to add -1, not dec)"
+src/CODE1/m10010.c,"(file scope, before chargen_set_start_levels)",1392,view,"STANDIN: view, g_chargen_party + 0x24"
+src/CODE1/m10010.c,"(file scope, before chargen_set_start_levels)",1394,view,"STANDIN: view, g_chargen_party + 0x20"
+src/CODE1/m10010.c,"(file scope, before chargen_roll_age)",1415,view,"STANDIN: view, g_chargen_party + 0x18"
+src/CODE1/m10010.c,chargen_roll_age,1420,register tie,STANDIN: the age is stored first and then increased in a second statement (reproduces the original code)
+src/CODE1/m10010.c,"(file scope, before chargen_roll_abilities)",1428,view,"STANDIN: view, g_chargen_party + 0x32"
+src/CODE1/m10010.c,"(file scope, before chargen_roll_abilities)",1429,view,"STANDIN: view, g_chargen_party + 0x3e"
+src/CODE1/m10010.c,"(file scope, before chargen_apply_limits)",1457,view,"STANDIN: view, g_chargen_party + 0x1b"
+src/CODE1/m10010.c,"(file scope, before chargen_apply_limits)",1461,view,"STANDIN: view, g_chargen_party + 0x1e"
+src/CODE1/m10010.c,chargen_apply_limits,1465,copy chain,STANDIN: temp of the 16-bit copy below; its declaration order matters for the compiler
+src/CODE1/m10010.c,chargen_apply_limits,1467,copy chain,STANDIN: temp of the byte copy below; declaration order matters
+src/CODE1/m10010.c,chargen_apply_limits,1469,copy chain,STANDIN: temp of the 16-bit copy below; declaration order matters
+src/CODE1/m10010.c,chargen_apply_limits,1487,copy chain,"STANDIN: byte copy through a named temp, to reproduce the original code generation"
+src/CODE1/m10010.c,chargen_apply_limits,1522,copy chain,"STANDIN: 16-bit copy through a named temp, to reproduce the original code generation"
+src/CODE1/m10010.c,chargen_apply_limits,1524,copy chain,"STANDIN: 16-bit copy through a named temp, to reproduce the original code generation"
+src/CODE1/m10010.c,"(file scope, before chargen_draw_stat_panel)",1584,alignment,STANDIN: the first bytes of the object
+src/CODE1/m10010.c,"(file scope, before chargen_draw_stat_panel)",1587,view,"STANDIN: view, g_chargen_party + 0x22"
+src/CODE1/m10010.c,chargen_draw_stat_panel,1610,register tie,"STANDIN: three branches, the plain ""%02d"" form first and last: the compiler merges the two equal calls into the original's two blocks, and the format strings are created in the order the original has them"
+src/CODE1/m10010.c,chargen_step_review,1846,view,"STANDIN: g_chargen_step is decremented through a plain int view at g_chargen_slot + 4 (a decrement of the volatile object compiles to add -1, not dec)"
+src/CODE1/m10010.c,chargen_draw_title_sign,1936,copy chain,STANDIN: copy of the parameter
+src/CODE1/m10010.c,chargen_main_loop,2038,alignment,STANDIN: the loop is written with gotos (the original's jump layout)
+src/CODE1/m10010.c,res_init_read_entry,2125,other,STANDIN: the entry is read over the file parameter itself
+src/CODE1/m10010.c,"(file scope, before main)",2275,alignment,STANDIN: two bytes the original has before the next object (alignment filler: leftover compiler buffer contents)
+src/CODE1/m150c0.c,"(file scope, before g_vmode_last_rect)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m150c0.c,"(file scope, before mouse_install_handler)",79,alignment,"or the events in the mask `event_mask`. STANDIN: FP_OFF / FP_SEG of the far handler are used directly instead of a local far pointer, because such a local would give the object an empty paragraph-aligned _BSS and shift the layout; the generated code is the same."
+src/CODE1/m150c0.c,"(file scope, before cursor_flip_page)",112,retyping cast macro,"ing but the quit check without a mouse. STANDIN: old-style (K&R) definition; the callers push an int and the body reads the byte, a prototype with unsigned char would make them narrow it."
+src/CODE1/m150c0.c,"(file scope, before cursor_flip_page_copy)",117,retyping cast macro,"STANDIN: calls gfx_set_show_page through an unsigned char parameter type, as the original code does"
+src/CODE1/m150c0.c,"(file scope, before cursor_flip_page_copy_rect)",126,retyping cast macro,"STANDIN: calls gfx_set_show_page through an unsigned char parameter type, as the original code does"
+src/CODE1/m15880.c,"(file scope, before pack)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m15880.c,"(file scope, before pack)",30,retyping cast macro,"STANDIN: the original calls colormatch_insert with a differently typed argument record (struct PE, same 9 bytes as struct KD); this cast only reproduces that call code"
+src/CODE1/m15880.c,"(file scope, before colormatch_build)",35,alignment,"STANDIN: a name of its own in the original image, 3 bytes into g_colormatch_tree"
+src/CODE1/m15880.c,"(file scope, before colormatch_build)",36,alignment,"STANDIN: a name of its own in the original image, 5 bytes into g_colormatch_tree"
+src/CODE1/m15880.c,"(file scope, before colormatch_build)",37,alignment,"STANDIN: a name of its own in the original image, 7 bytes into g_colormatch_tree"
+src/CODE1/m15880.c,colormatch_build,44,retyping cast macro,STANDIN: volatile record; its extra members and the (short) casts below only reproduce the original code generation
+src/CODE1/m15880.c,colormatch_build,55,retyping cast macro,STANDIN: call through an int-returning type; the original does not sign-extend the short result
+src/CODE1/m15d90.c,"(file scope, before chargen_class_combo)",12,view,"STANDIN: view, g_chargen_party + 0x15"
+src/CODE1/m15d90.c,"(file scope, before chargen_class_combo)",13,view,"STANDIN: view, g_chargen_party + 0x16"
+src/CODE1/m15d90.c,"(file scope, before chargen_class_combo)",14,view,"STANDIN: view, g_chargen_party + 0x17"
+src/CODE1/m15d90.c,"(file scope, before chargen_assign_start_equipment)",65,dead read,STANDIN: `race = 0` initialiser at the declaration and the order of the locals only reproduce the original register allocation
+src/CODE1/m161c0.c,"(file scope, before pf_boot_ticks)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m161c0.c,"(file scope, before pf_dos_print)",27,other,"r the call and with 0 again afterwards. STANDIN: the load of the string address is coded as raw bytes in the pragma (the original has the 32-bit displacement form, which the pragma assembler does not produce from ""mov edx, [ebp+8]"")."
+src/CODE1/m161c0.c,"(file scope, before pf_find_attr)",63,alignment,STANDIN: the attribute byte of the find record carries a name of its own in the original image
+src/CODE1/m164b0.c,gfx_set_mode,60,other,"STANDIN: the page stores are repeated by the two calls below, as in the original"
+src/CODE1/m164b0.c,"(file scope, before gfx_draw_res_remap)",292,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m172d0.c,"(file scope, before stream_set_file)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m172d0.c,"(file scope, before res_font_load)",182,retyping cast macro,"ed; it is read uninitialised otherwise. STANDIN: the resource entry copy is a raw 12 byte buffer written through casts, and quit_was_enabled is volatile, only to reproduce the original code generation."
+src/CODE1/m172d0.c,"(file scope, before res_font_free)",204,copy chain,"et it points to, then the block itself. STANDIN: the block pointer is copied to a second local before it is read, to reproduce the original code generation."
+src/CODE1/m172d0.c,"(file scope, before text_draw_clipped)",293,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m17f50.c,"(file scope, before pf_ticks)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m17f50.c,"(file scope, before kbd_clear_held)",134,duplicate struct,STANDIN: the tag SB is renamed by a macro here because struct SB is declared with other uses elsewhere in the file
+src/CODE1/m17f50.c,"(file scope, before void)",197,alignment,STANDIN: three filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents)
+src/CODE1/m184d0.c,"(file scope, before mouse_present)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m184d0.c,"(file scope, before gfx_draw_picture_clip)",95,retyping cast macro,"le picture img at (y, x) with clipping. STANDIN: img is declared int, as the original passes it."
+src/CODE1/m184d0.c,"(file scope, before gfx_draw_picture)",101,retyping cast macro,"Draws the whole picture img at (y, x). STANDIN: img is declared int, as the original passes it."
+src/CODE1/m184d0.c,"(file scope, before sys_wait_ticks)",129,view,"t once"" result 0x1f0 is never produced. STANDIN: the frame mark is an int that is read and cleared through unsigned views, as in the original."
+src/CODE1/m184d0.c,"(file scope, before res_read_info)",162,register tie,"l path string. A missing file is fatal. STANDIN: path_len is volatile, only to reproduce the original code generation."
+src/CODE1/m184d0.c,"(file scope, before pack)",235,view,"ad non-resource file: <index>/<group>"". STANDIN: the data is read through the data pointer fetched at its raw offset (+5), as the original does."
+src/CODE1/m184d0.c,"(file scope, before sys_init)",423,retyping cast macro,+0x66 are set after sound.cfg was read. STANDIN: res_name is declared int (it is a file name pointer) and passed as is.
+src/CODE1/m184d0.c,"(file scope, before sys_fatal)",481,register tie,"sg in DOS text; then exits with code 1. STANDIN: the goto skips the text-mode print, as in the original."
+src/CODE1/m184d0.c,"(file scope, before sys_request_quit)",586,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m184d0.c,"(file scope, before sys_request_quit)",592,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m1b060.c,"(file scope, before snd_music_load_timbres)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m1b060.c,"(file scope, before int)",45,retyping cast macro,STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation.
+src/CODE1/m1b060.c,"(file scope, before snd_music_find_timbre)",148,retyping cast macro,STANDIN: the timbre bank pointer is viewed as signed char * to reproduce the original code generation.
+src/CODE1/m1b060.c,"(file scope, before snd_music_read_block)",155,retyping cast macro,STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation.
+src/CODE1/m1b060.c,"(file scope, before snd_music_read_block)",159,dead read,"t ready. The first parameter is unused. STANDIN: `length` is volatile, only to reproduce the original code generation."
+src/CODE1/m1b060.c,"(file scope, before snd_music_free_block)",164,retyping cast macro,STANDIN: mem_free is re-typed here (block passed as int) to reproduce the original code generation.
+src/CODE1/m1b060.c,"(file scope, before snd_music_volume_scaled)",170,retyping cast macro,STANDIN: the configuration pointers are viewed as char * so that the device word is read at byte offset 0x32.
+src/CODE1/m1b060.c,"(file scope, before snd_music_load_song)",179,retyping cast macro,"STANDIN: the sequence buffer and the state buffer table are viewed as int / int[] so that they pass as ints, as in the original."
+src/CODE1/m1b060.c,"(file scope, before snd_music_load_song)",184,copy chain,"he request is copied into an int first: STANDIN, to reproduce the original code generation)."
+src/CODE1/m1b060.c,"(file scope, before snd_music_play_fade)",318,retyping cast macro,STANDIN: the configuration pointer is viewed as char * so that the device word is read at byte offset 0x32.
+src/CODE1/m1b060.c,"(file scope, before snd_music_set_enabled)",390,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m1b060.c,"(file scope, before snd_music_set_enabled)",395,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m1b060.c,"(file scope, before snd_music_set_enabled)",402,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE1/m1c2d0.c,"(file scope, before snd_sfx_flush_queue)",200,alignment,STANDIN: two filler bytes before the next object (alignment padding in the original image; they hold leftover compiler buffer contents)
+src/CODE1/m1cef0.c,"(file scope, before pf_rm_int33)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE1/m1cef0.c,"(file scope, before mouse_query_swift)",46,register tie,"STANDIN: the driver calls below are inline machine code (#pragma aux); the moves between the driver's registers and the C parameters / locals are coded as raw bytes (ebp-relative with 32-bit displacements, a form the pragma assembler does n"
+src/CODE1/m1f750.c,"(file scope, before lx_read)",12,dead read,"STANDIN: the 4-byte initialiser of the signature buffer used by lx_image_size sits between lx_read and lx_image_size in the code segment, as in the original image"
+src/CODE1/m1f750.c,"(file scope, before lx_image_size)",22,other,"STANDIN: the sound library's C modules declare their entry points (this one included) as clobbering ebx, so the function neither saves nor uses it"
+src/CODE1/m1f750.c,"(file scope, before mem_alloc)",51,alignment,STANDIN: the tags of the structures below are renamed by macros because struct lx_object and struct lx_header_head above use the same tags with other layouts in the same file
+src/CODE1/xib.asm,(file scope),1,alignment,xib.asm - STANDIN: an empty paragraph-aligned XIB segment.
+src/CODE2/m10010.c,"(file scope, before script_open_door_fixture)",26,view,"STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m10010.c,"(file scope, before script_open_door_fixture)",27,view,"STANDIN: view of the state field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m10010.c,"(file scope, before script_open_door_fixture)",29,view,"STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m10010.c,"(file scope, before script_open_door_fixture)",30,view,"STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m10010.c,"(file scope, before story_strahd_returns)",60,view,"STANDIN: view of the monster table starting at the flag byte, exists only to reproduce the original code generation"
+src/CODE2/m10010.c,"(file scope, before story_irmgarde_breaks_wall)",133,view,"STANDIN: view of map cell (column 54, row 0), exists only to reproduce the original code generation"
+src/CODE2/m10010.c,script_run_trigger,178,register tie,"STANDIN: volatile keeps stop a memory variable with its frame slot below saved_open (non-volatile: it is enregistered and the saved_open webs take EBX in case 0); a volatile store keeps its place among the memory accesses, see the block bel"
+src/CODE2/m10010.c,script_run_trigger,180,register tie,"STANDIN: script = g_level_trigger_scripts + script_id * 0x1a split so that both memory reads (script_id, g_level_trigger_scripts) come before the volatile stop = 0 and the add after it, as in the original"
+src/CODE2/m10010.c,script_run_trigger,181,copy chain,STANDIN: copy-propagated; orders the read of script_id before stop = 0
+src/CODE2/m10010.c,script_run_trigger,182,copy chain,STANDIN: copy-propagated; orders the read of g_level_trigger_scripts before stop = 0
+src/CODE2/m10010.c,script_run_trigger,184,other,STANDIN: the add after stop = 0
+src/CODE2/m10010.c,script_run_trigger,221,register tie,STANDIN: product first (row * width + column); keeps the original evaluation order
+src/CODE2/m106c0.c,"(file scope, before automap_centre_on_party)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m106c0.c,"(file scope, before automap_find_fixture_at)",60,view,"STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_fixture_at)",61,view,"STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_floor_item_at)",90,view,"STANDIN: view of the row field of floor item 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_floor_item_at)",91,view,"STANDIN: view of the column fraction of floor item 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_floor_item_at)",93,view,"STANDIN: view of the column of floor item 0 (through the fraction view), exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_secret_door_at)",115,view,"STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_monster_at)",139,view,"STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_monster_at)",140,view,"STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_monster_at)",141,view,"STANDIN: view of the flag byte of monster 0 (read as an int), exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_monster_at)",143,view,"STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_monster_at)",144,view,"STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_find_monster_at)",145,view,"STANDIN: view of the column (high half) of the party x position, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,automap_find_monster_at,160,dead read,STANDIN: the initialiser is a separate dead store that keeps the parameter loads in the entry block in their original order; exists only to reproduce the original code generation
+src/CODE2/m106c0.c,automap_find_monster_at,161,dead read,"STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_draw_cell_objects)",321,view,"STANDIN: view of the row (high half) of the party y position, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_draw_cell_objects)",323,view,"STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_draw_cell_objects)",324,view,"STANDIN: view of the column fraction of fixture 0, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,automap_draw_cell_objects,344,dead read,"STANDIN: dead reads of scalars this function does not use; zero-savings memory nodes that steer the register allocator, exist only to reproduce the original code generation"
+src/CODE2/m106c0.c,automap_draw_cell_objects,363,register tie,STANDIN: the secret-door loop as guard + do-while (same as the for) so the hoisted column can sit in the preheader
+src/CODE2/m106c0.c,automap_draw_cell_objects,364,register tie,"STANDIN: the hoisted screen_x - 1 of the secret-door loop as a block-scoped local: its id comes after the compiler's own temporaries, which moves it in the register-allocation order, exists only to reproduce the original code generation"
+src/CODE2/m106c0.c,automap_draw_cell_objects,365,other,STANDIN: column_x for screen_x - 1
+src/CODE2/m106c0.c,automap_draw_cell_objects,366,register tie,STANDIN: do-while half of the guarded loop
+src/CODE2/m106c0.c,"(file scope, before automap_notes_tail)",633,retyping cast macro,length) record. NOTE (code generation): STANDIN - the (int) cast in automap_notes_tail only lifts its node count from 20 to 21 so that -oe does not expand it into its callers; the original spelling is not known.
+src/CODE2/m106c0.c,automap_edit_note,744,register tie,STANDIN: declaration order decides the slot tie of these four temporaries; exists only to reproduce the original code generation
+src/CODE2/m106c0.c,automap_edit_note,766,register tie,STANDIN: call result named so the call temporary is made before the inner block; exists only to reproduce the original code generation
+src/CODE2/m106c0.c,automap_edit_note,767,register tie,STANDIN: call split from the test (same code)
+src/CODE2/m106c0.c,automap_edit_note,768,register tie,STANDIN: inner block so old_len takes its id after the call temporary
+src/CODE2/m106c0.c,automap_edit_note,769,register tie,STANDIN: size-2 register temporary between call and subtraction (frame slot order)
+src/CODE2/m106c0.c,automap_edit_note,772,register tie,STANDIN: text[note->len++] = 0xd through old_len (same code)
+src/CODE2/m106c0.c,"(file scope, before automap_print_note_list)",982,copy chain,tion): the copy-out-and-back blocks are STANDIN constructs that weight the loop counter and the text pointer in the register allocator.
+src/CODE2/m106c0.c,automap_print_note_list,1022,copy chain,"STANDIN: copy out and back; raises the allocation weight of i, generates no code"
+src/CODE2/m106c0.c,automap_print_note_list,1023,copy chain,"STANDIN: copy out and back; raises the allocation weight of s, generates no code"
+src/CODE2/m106c0.c,automap_print_note_list,1026,copy chain,"STANDIN: copy out and back; raises the allocation weight of i, generates no code"
+src/CODE2/m106c0.c,automap_click,1275,dead read,"STANDIN: dead reads of scalars this function does not use; zero-savings memory nodes that steer the register allocator, exist only to reproduce the original code generation"
+src/CODE2/m106c0.c,"(file scope, before automap_screen)",1510,alignment,"STANDIN: bytes before the next name; alignment filler in the original (compiler buffer contents), reproduced only to keep the data layout"
+src/CODE2/m13810.c,"(file scope, before sintab_load)",32,view,"STANDIN: view of the second word of the tile pointer table, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before spellbook_fit_mage_slots)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m13a78.c,"(file scope, before spellbook_fit_mage_slots)",73,view,"STANDIN: view of the mage spell cells at member 0 (party + 0x6a), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before spellbook_fit_priest_slots)",94,view,"STANDIN: view of the first class slot of member 0, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before spellbook_fit_priest_slots)",103,view,"STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_blocked)",278,view,"STANDIN: view of the second byte of the map word (bit 2 = seen), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_blocked)",279,view,"STANDIN: view of the monster flag byte of monster 0 (read as an int), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_blocked)",280,view,"STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_blocked)",281,view,"STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_blocked)",283,view,"STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_blocked)",284,view,"STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before rest_party)",463,dead read,"s, the dead stores to `scratch` and the STANDIN spellings below only steer the compiler's frame-slot and register allocation; they generate no code of their own."
+src/CODE2/m13a78.c,rest_party,495,register tie,STANDIN: declaration order of the locals; it fixes the frame-slot order and exists only to reproduce the original code generation
+src/CODE2/m13a78.c,rest_party,496,dead read,"STANDIN: the dead stores below only create the constants of the function in a chosen order; no code, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,rest_party,497,dead read,STANDIN: constant creation order (see scratch)
+src/CODE2/m13a78.c,rest_party,510,view,STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2)
+src/CODE2/m13a78.c,rest_party,513,register tie,STANDIN: told_disease is stored first; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,rest_party,514,register tie,STANDIN: SUB -1 instead of member_index++ (constant temp -1 in loop 1 and its chain)
+src/CODE2/m13a78.c,rest_party,590,register tie,STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop)
+src/CODE2/m13a78.c,rest_party,598,register tie,STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced
+src/CODE2/m13a78.c,rest_party,673,register tie,STANDIN: the member name goes through its own hoisted slot; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,rest_party,692,register tie,STANDIN: named spell number computed in place before the call; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_draw_list)",776,retyping cast macro,STANDIN: one char * declaration for the whole module (options_drag_palette needs a pointer-typed memory node); the int uses cast it; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,spellbook_draw_list,783,dead read,STANDIN: helper whose only role is to perturb the compiler's temporary ordering; its stores are deleted as dead code; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,spellbook_draw_list,810,dead read,STANDIN: two dead stores into the helper; exist only to reproduce the original code generation
+src/CODE2/m13a78.c,spellbook_draw_list,813,register tie,STANDIN: the int-class sum for level_points[level] steers the temporary ordering; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,spellbook_draw_list,817,dead read,STANDIN: two dead stores into the helper inside the inner loop; exist only to reproduce the original code generation
+src/CODE2/m13a78.c,spellbook_draw_list,827,dead read,STANDIN: dead stores (list_x and list_y are reloaded at the loop top) that steer the temporary ordering; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_leave_palette)",857,retyping cast macro,STANDIN: retypes text_set_colour for the calls below; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_leave_palette)",858,retyping cast macro,STANDIN: retypes pal_fade_out; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_leave_palette)",902,duplicate struct,"STANDIN: second spelling of struct LBOX, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before spellbook_adjust_count)",903,duplicate struct,"STANDIN: second spelling of struct LSP (id = spell index in the book, cnt = memorised count), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before spellbook_adjust_count)",904,retyping cast macro,STANDIN: retypes the list positions; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_adjust_count)",905,retyping cast macro,STANDIN: retypes the column tables; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_adjust_count)",906,retyping cast macro,STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_palette_peek)",950,retyping cast macro,STANDIN: retypes pal_load; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_palette_dim)",970,retyping cast macro,STANDIN: retypes gfx_page_show_with_item; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_palette_dim)",971,retyping cast macro,STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_palette_dim)",972,retyping cast macro,STANDIN: retypes pal_blend_toward; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_palette_dim)",973,retyping cast macro,STANDIN: retypes pal_load; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_menu)",996,retyping cast macro,STANDIN: retypes the column tables; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_menu)",997,retyping cast macro,STANDIN: retypes spellbook_draw_list (pointer arguments passed as int); exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_menu)",998,retyping cast macro,STANDIN: retypes spellbook_adjust_count (pointer arguments passed as int); exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before spellbook_screen_priest)",1064,retyping cast macro,STANDIN: retypes the column tables; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,spellbook_screen_priest,1083,register tie,"STANDIN: operands spelled `4 > member` and `member = member + 1`, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,spellbook_screen_priest,1084,register tie,"STANDIN: operands spelled `0 <= class_row`, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,spellbook_screen_mage,1107,register tie,"STANDIN: `member += 1` and operands spelled `0 <= class_row`, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,spellbook_screen_mage,1109,register tie,"STANDIN: operands spelled `4 != member`, exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before options_load)",1139,retyping cast macro,STANDIN: retypes pal_load; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before options_draw_background)",1196,retyping cast macro,STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before options_draw_background)",1197,retyping cast macro,STANDIN: retypes gfx_draw_res; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before options_draw_background)",1198,retyping cast macro,STANDIN: retypes pal_load; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before options_drag_distancing)",1298,retyping cast macro,STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,options_drag_distancing,1304,dead read,STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_write)",1387,view,STANDIN: views the spell panel members as an int array; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_write)",1388,view,STANDIN: views the party as bytes; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_write)",1389,retyping cast macro,STANDIN: retypes pf_file_write; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_update_fixture_flag)",1528,view,"STANDIN: view of the party column (high half of the x position), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before save_update_fixture_flag)",1529,view,"STANDIN: view of the party row (high half of the y position), exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before save_list_slots)",1633,view,STANDIN: views the saved strips as ints; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_list_slots)",1634,retyping cast macro,STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_list_slots)",1635,retyping cast macro,STANDIN: retypes pf_file_read; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_free_slot_images)",1669,view,STANDIN: views the saved strips as ints; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_free_slot_images)",1670,retyping cast macro,STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_draw_slot_screen)",1677,retyping cast macro,STANDIN: retypes gfx_grab_sprite; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_copy_dir)",1732,retyping cast macro,STANDIN: retypes pf_file_read; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_copy_dir)",1733,retyping cast macro,STANDIN: retypes pf_file_write; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_edit_slot_name)",1783,view,STANDIN: views the saved strips as ints; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_edit_slot_name)",1784,retyping cast macro,STANDIN: retypes pf_video_blit; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_edit_slot_name)",1785,retyping cast macro,STANDIN: retypes pf_key_get; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_quick_save)",1831,retyping cast macro,"STANDIN: retypes ui_msg_panel (callers pass pointers, the function takes an int); exists only to reproduce the original code generation"
+src/CODE2/m13a78.c,"(file scope, before save_screen_save)",1891,view,STANDIN: views the saved strips as ints; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_screen_save)",1892,retyping cast macro,STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_screen_load)",1948,view,STANDIN: views the saved strips as ints; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before save_screen_load)",1949,retyping cast macro,STANDIN: retypes res_sprite_free; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,"(file scope, before ui_confirm_dialogue)",2000,retyping cast macro,STANDIN: retypes gfx_set_draw_page; exists only to reproduce the original code generation
+src/CODE2/m13a78.c,ui_confirm_dialogue,2013,view,STANDIN: byte views of the int page flag; the address taken keeps this function without a g_draw_page -oa node
+src/CODE2/m13a78.c,game_menu,2090,register tie,STANDIN: menu_strip declared last (it fixes the frame-slot order); exists only to reproduce the original code generation
+src/CODE2/m13a78.c,game_menu,2129,register tie,"STANDIN: the row height as a named local, reused as the divisor, an argument and the product"
+src/CODE2/m186c4.c,"(file scope, before spell_item_expire)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m186c4.c,"(file scope, before spell_item_expire)",42,view,"STANDIN: view, g_party + 0x5c"
+src/CODE2/m186c4.c,"(file scope, before spell_item_expire)",43,view,"STANDIN: view, g_party + 0x5e"
+src/CODE2/m186c4.c,"(file scope, before spell_effect_expire)",60,other,"STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its "
+src/CODE2/m186c4.c,"(file scope, before party_expire_effects)",131,view,"STANDIN: view, g_party + 0x1c2"
+src/CODE2/m186c4.c,"(file scope, before missile_launch)",182,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/CODE2/m186c4.c,missile_hit_monsters,320,copy chain,"STANDIN: copy out and back, +savings on the roll web damage so the missile->type reload wins the 802 tie (EAX/EDX as in the original)"
+src/CODE2/m186c4.c,"(file scope, before missile_hit_party)",348,view,"STANDIN: view, g_party + 0x134"
+src/CODE2/m186c4.c,"(file scope, before missile_hit_party)",349,view,"STANDIN: view, g_party + 0x10"
+src/CODE2/m186c4.c,"(file scope, before missile_play_sound)",421,view,"STANDIN: view, g_party_x + 0x2"
+src/CODE2/m186c4.c,missile_play_sound,429,dead read,STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints
+src/CODE2/m186c4.c,missile_play_sound,431,register tie,"STANDIN: one reused difference local delta for both abs() arguments: one conflict node fewer (21 -> 20), decides the savings-6 / dx operand ties"
+src/CODE2/m186c4.c,missile_play_sound,433,other,STANDIN: second use of the reused difference local delta (see above)
+src/CODE2/m186c4.c,"(file scope, before spell_monster_at_point)",479,alignment,"STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list"
+src/CODE2/m186c4.c,"(file scope, before g_draw_list0_kind)",503,alignment,"STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list"
+src/CODE2/m186c4.c,spell_conjure_hand_item,586,register tie,"STANDIN: box_y0 / box_y1 name the two redraw x values (tail allocation order); hand1_ok declared after ident1 and ahead of hand / hand0_ok (ids: the hand1 / hand1_ok rough-sort tie at 11 goes to hand1_ok, hand0 stays first in the first-pass"
+src/CODE2/m186c4.c,spell_conjure_hand_item,598,copy chain,"STANDIN: copy out and back: +4 savings for hand0_ok (ties hand, sorted ahead), no code"
+src/CODE2/m186c4.c,spell_conjure_hand_item,600,copy chain,"STANDIN: copy out and back: hand1_ok rough savings 9 -> 11 (ties hand1 in the last RoughSortTemps; real 18 -> 22 ties hand0 / hand1, no code change)"
+src/CODE2/m186c4.c,spell_conjure_hand_item,603,register tie,STANDIN: the test split around the block (the two hand0_ok = 0 blocks merge after allocation)
+src/CODE2/m186c4.c,spell_conjure_hand_item,605,register tie,STANDIN: block locals for the class test
+src/CODE2/m186c4.c,spell_conjure_hand_item,606,register tie,STANDIN: offset named so the pointer load starts after item
+src/CODE2/m186c4.c,spell_conjure_hand_item,607,copy chain,"STANDIN: copy out and back: pointer load savings 8 -> 12, allocated before the sum (EAX)"
+src/CODE2/m186c4.c,spell_conjure_hand_item,608,other,STANDIN: ITEMS[hand0].cls through p / o
+src/CODE2/m186c4.c,"(file scope, before spell_play_fx)",667,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/CODE2/m186c4.c,"(file scope, before spell_apply_cure)",720,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/CODE2/m186c4.c,"(file scope, before spell_cast_on_member)",831,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/CODE2/m186c4.c,"(file scope, before spell_party_buff)",956,view,"STANDIN: view, g_party + 0x18a"
+src/CODE2/m186c4.c,"(file scope, before spell_strength_boost)",1033,view,"STANDIN: view, g_party + 0x133"
+src/CODE2/m186c4.c,"(file scope, before spell_dispel_magic)",1196,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/CODE2/m186c4.c,"(file scope, before spell_death_spell)",1256,view,"STANDIN: view, g_party_y + 0x2"
+src/CODE2/m186c4.c,spell_death_spell,1264,dead read,STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints
+src/CODE2/m186c4.c,spell_ray_fan,1312,register tie,"STANDIN: ray step as two scalars dx = d[1], dy = d[0]; the declaration order fixes the stack slot order"
+src/CODE2/m186c4.c,spell_ray_fan,1316,register tie,STANDIN: exit test as angle break (block order: do-loop zero in EDI)
+src/CODE2/m186c4.c,spell_ray_fan,1317,register tie,STANDIN: block-scoped (late ids: slot order)
+src/CODE2/m186c4.c,spell_ray_fan,1318,copy chain,STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register
+src/CODE2/m186c4.c,spell_ray_fan,1335,copy chain,STANDIN: copy out and back (frame slot order)
+src/CODE2/m186c4.c,spell_ray_fan,1337,copy chain,STANDIN: copy out and back (frame slot order)
+src/CODE2/m186c4.c,spell_ray_fan,1338,copy chain,STANDIN: copy out and back (frame slot order)
+src/CODE2/m186c4.c,spell_ray_fan,1339,copy chain,STANDIN: copy out and back (frame slot order)
+src/CODE2/m186c4.c,spell_ray_fan,1379,register tie,STANDIN: closes the break-form angle-loop
+src/CODE2/m186c4.c,"(file scope, before spell_flame_strike)",1413,view,"STANDIN: view, g_monsters + 0xc"
+src/CODE2/m186c4.c,"(file scope, before spell_flame_strike)",1414,view,"STANDIN: view, g_monsters + 0xe"
+src/CODE2/m186c4.c,"(file scope, before spell_flame_strike)",1415,view,"STANDIN: view, g_monsters + 0x4"
+src/CODE2/m186c4.c,"(file scope, before spell_cast)",1540,retyping cast macro,"STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head)"
+src/CODE2/m186c4.c,"(file scope, before spell_cast)",1554,view,"STANDIN: the portrait flags g_portrait_dirty[] addressed through the neighbouring array g_click_boxes, so that this function takes no address of g_portrait_dirty: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory n"
+src/CODE2/m186c4.c,spell_cast,1570,register tie,"STANDIN: level named in the argument (adds a conflict node in case 1: decides the ties between the ten-hour constant, the 0x45 monster record size and MEMBER_SIZE temporaries)"
+src/CODE2/m186c4.c,spell_cast,1601,copy chain,"STANDIN: the product copied to a local for the sum (sum in a fresh register, lea edx,[eax+edi])"
+src/CODE2/m186c4.c,spell_cast,1603,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1612,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1620,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1625,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1660,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1661,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1662,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1663,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1671,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1728,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/CODE2/m186c4.c,spell_cast,1740,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/CODE2/m186c4.c,spell_cast,1752,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/CODE2/m186c4.c,spell_cast,1764,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/CODE2/m186c4.c,spell_cast,1776,dead read,"STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there"
+src/CODE2/m186c4.c,spell_cast,1781,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1829,copy chain,STANDIN: sound number built in a local
+src/CODE2/m186c4.c,spell_cast,1830,register tie,STANDIN: (with the line above) lifts the sum temp's savings; flips the case-0x18 type*0x45 / base tie
+src/CODE2/m186c4.c,spell_cast,1843,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1860,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1861,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1862,view,STANDIN: PF view
+src/CODE2/m186c4.c,spell_cast,1863,view,STANDIN: PF view
+src/CODE2/m1c704.c,"(file scope, before combat_member_attack_roll)",77,view,"STANDIN: view, g_party + 0x132"
+src/CODE2/m1c704.c,"(file scope, before combat_member_attack_roll)",78,view,"STANDIN: view, g_party + 0x10a"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",168,view,"STANDIN: view, g_party_x + 0x2"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",170,view,"STANDIN: view, g_party_y + 0x2"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",171,view,"STANDIN: view, g_floor_items + 0x4"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",173,view,"STANDIN: view, g_floor_items + 0xe"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",174,view,"STANDIN: view, g_floor_items + 0xc"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",176,view,"STANDIN: view, g_floor_items + 0x16"
+src/CODE2/m1c704.c,"(file scope, before party_drop_pack_inline)",177,view,"STANDIN: view, g_floor_items + 0x14"
+src/CODE2/m1c704.c,"(file scope, before combat_damage_member)",294,view,"STANDIN: view, g_party + 0x1c"
+src/CODE2/m1c704.c,"(file scope, before combat_damage_member)",295,view,"STANDIN: view, g_party + 0x113"
+src/CODE2/m1c704.c,"(file scope, before advance_max_hp)",386,view,"STANDIN: view, g_party + 0x37"
+src/CODE2/m1c704.c,"(file scope, before advance_drain_level_hp)",424,view,"STANDIN: view, g_party + 0x1e"
+src/CODE2/m1c704.c,"(file scope, before advance_drain_level)",463,view,"STANDIN: view, g_party + 0x26"
+src/CODE2/m1c704.c,combat_monster_attack,575,dead read,"STANDIN: dead reads of scalars this function does not use - four zero-savings -oa memory nodes in the pass-1 conflict list, where the original has the four flag words of the expanded party_check_all_down (members of the record table are no "
+src/CODE2/m1c704.c,combat_monster_attack,585,copy chain,"STANDIN: copy out and back, +savings on angle (rough-sort order) so the frame slots come out is_vladislav [esp+8] / retaliate [esp+4] as in the original"
+src/CODE2/m1c704.c,combat_monster_attack,594,copy chain,STANDIN: index built in k
+src/CODE2/m1c704.c,"(file scope, before combat_find_target_on_side)",682,alignment,"STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list"
+src/CODE2/m1c704.c,"(file scope, before combat_find_target_on_side)",684,view,"STANDIN: view, g_monsters + 0xb"
+src/CODE2/m1c704.c,combat_pick_target,718,dead read,STANDIN: redundant second test of the same bit (always true here); with the result variable it keeps eax busy so the bit goes to edx
+src/CODE2/m1c704.c,"(file scope, before advance_gain_level_hp)",750,view,"STANDIN: view, g_party + 0x16"
+src/CODE2/m1c704.c,"(file scope, before advance_gain_level_hp)",751,view,"STANDIN: view, g_party + 0x17"
+src/CODE2/m1c704.c,"(file scope, before party_attack)",1071,view,"STANDIN: view, g_party + 0x19e"
+src/CODE2/m1c704.c,"(file scope, before party_attack)",1072,view,"STANDIN: view, g_party + 0x1aa"
+src/CODE2/m1c704.c,party_attack,1091,register tie,STANDIN: declaration order (rough-sort ids)
+src/CODE2/m1c704.c,party_attack,1092,copy chain,"STANDIN: copy out and back, +savings on hand"
+src/CODE2/m1c704.c,party_attack,1096,copy chain,"STANDIN: copy out and back, +savings on target_mon"
+src/CODE2/m1c704.c,party_attack,1114,copy chain,"STANDIN: copy out and back, +savings on str_dmg_adj"
+src/CODE2/m1c704.c,party_attack,1136,copy chain,STANDIN: sound base through a named local (rough-sort entry moved)
+src/CODE2/m1c704.c,party_attack,1143,copy chain,STANDIN: copy through a named temp (+1 in-block node)
+src/CODE2/m1ea90.c,"(file scope, before credits_alloc_lines)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m1ea90.c,"(file scope, before credits_draw_lines)",49,register tie,STANDIN: y is computed from the line index in each iteration (with a start value set before the loop); this keeps y + 12 from becoming a separate induction variable.
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",41,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",42,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",43,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",44,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",49,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",50,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",51,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",52,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_wears_body_armour)",53,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,party_wears_body_armour,63,register tie,STANDIN: if / return 1 / return 0 instead of the returned condition - orders the member * MEMBER_SIZE / body_item tie as the original under -oa
+src/CODE2/m1eee0.c,item_armour_enchant_bonus,87,copy chain,"STANDIN: copy out and back on the item number, its memory temp gets savings so the item-table load temps keep their order under -oa"
+src/CODE2/m1eee0.c,item_armour_enchant_bonus,91,copy chain,"STANDIN: copy out and back, +4 savings for the bonus so it sorts ahead of cls and the item copy (EDX as in the original) under -oa"
+src/CODE2/m1eee0.c,"(file scope, before party_set_slot_identified)",175,view,"STANDIN: view, g_party + 0x40"
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_item_icon)",221,retyping cast macro,"STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare"
+src/CODE2/m1eee0.c,inventory_draw_item_icon,224,view,STANDIN: element 0 of the array view
+src/CODE2/m1eee0.c,item_container_holds,250,copy chain,"STANDIN: copy out and back, +4 savings for the container type so the item-offset temps keep the original order under -oa"
+src/CODE2/m1eee0.c,"(file scope, before party_has_item)",287,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before item_container_weight)",335,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before item_container_weight)",337,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,item_container_weight,353,register tie,STANDIN: through a named same-width temp - one more in-block node orders the item-offset tie under -oa; 0x1480 is the weight byte (+0x30) of item 0x50 (0x50 * 0x41 + 0x30)
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_title_bar)",360,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before g_container_types)",396,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,inventory_describe_item,403,register tie,STANDIN: max_damage declared before min_damage - the declaration order flips the item-pointer load / sum tie under -oa
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_ac_badge)",527,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_portrait_box)",540,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_character_sheet)",616,register tie,"STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its member * MEMBER_SIZE with the hit point section"
+src/CODE2/m1eee0.c,inventory_draw_character_sheet,630,register tie,"STANDIN: declaration order (searched) decides the 404-savings tie order: score_offset before record_copy in the first ability loop, the +4 before the +1 induction in the class loop"
+src/CODE2/m1eee0.c,inventory_draw_character_sheet,672,copy chain,"STANDIN: record_copy and score_offset both copies of record_offset (score_offset first) give record offset and stepped offset equal savings 404, so score_offset is allocated first (esi) and record_offset coalesces with record_copy (edi) as "
+src/CODE2/m1eee0.c,inventory_draw_character_sheet,676,other,STANDIN: explicit stepped record offset instead of [member].ab[k] (the strength-reduced induction)
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_open_container)",729,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,inventory_draw_open_container,740,copy chain,STANDIN: named same-width temp for the kind copy: +1 pass-1 node (in-block) and one rough-sort entry; flips the t41/t42 tie at savings 162
+src/CODE2/m1eee0.c,inventory_draw_open_container,741,copy chain,STANDIN: copy routed through kind_tmp (see declaration)
+src/CODE2/m1eee0.c,"(file scope, before gfx_mirror_sprite)",764,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before gfx_mirror_sprite)",766,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before DOLL_S16)",773,view,STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node
+src/CODE2/m1eee0.c,"(file scope, before DOLL_S16)",773,retyping cast macro,STANDIN: g_res_base_item_icons declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_paper_doll)",778,view,"STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node"
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,791,copy chain,STANDIN: first-block sum built in named locals
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,798,register tie,STANDIN: block-local id
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,806,copy chain,"STANDIN: block-local copies of x / item for the glove block, glove_x declared first (slot order)"
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,818,register tie,STANDIN: block-local id
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,828,register tie,STANDIN: result named before x so x is built after the call
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,829,register tie,STANDIN: two statements raise x's savings above the call result
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,832,register tie,STANDIN: block-local id
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,837,register tie,STANDIN: named compare value
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,843,register tie,"STANDIN: add, load 6, then inc - the original order of the then-arm"
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,846,register tie,STANDIN: sprite through a block-local
+src/CODE2/m1eee0.c,inventory_draw_paper_doll,850,register tie,STANDIN: named x
+src/CODE2/m1eee0.c,"(file scope, before inventory_open_container_anim)",864,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_open_container_anim)",866,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_close_container_anim)",891,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_close_container_anim)",896,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_close_container_anim)",898,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,inventory_close_container_anim,904,dead read,STANDIN: dead helper declared ahead of state - a first-rough-sort entry (savings 23) between t7 and state
+src/CODE2/m1eee0.c,inventory_close_container_anim,906,dead read,STANDIN: dead helpers declared after slot_index - two first-rough-sort entries (savings 41 each) between slot_index and member
+src/CODE2/m1eee0.c,inventory_close_container_anim,911,dead read,"STANDIN: dead stores, one loop reference each (rough +20); deleted by AxeDeadCode"
+src/CODE2/m1eee0.c,inventory_close_container_anim,913,register tie,STANDIN: second loop reference of dummy_b and dummy_c (rough 40)
+src/CODE2/m1eee0.c,inventory_close_container_anim,919,dead read,STANDIN: dead reads that keep the dummies alive past InsDead (rough +1 each; panel_y is dead here)
+src/CODE2/m1eee0.c,"(file scope, before inventory_draw_pack_grid)",924,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,inventory_draw_pack_grid,936,register tie,"STANDIN: pointer set ahead of the for, not in its init - with -ot the skip jump to the increment is then sized short as in the original"
+src/CODE2/m1eee0.c,"(file scope, before inventory_enter)",972,retyping cast macro,STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none
+src/CODE2/m1eee0.c,inventory_enter,986,view,STANDIN: element 0 of the array view
+src/CODE2/m1eee0.c,"(file scope, before container_put_item)",1005,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,member_scribe_scroll,1102,copy chain,STANDIN: the time through a named temp - one more in-block node ahead of the -oa memory nodes puts the hoisted spell level * 10 ahead of the index (index to the frame as in the original)
+src/CODE2/m1eee0.c,"(file scope, before inventory_mode_no_right_click)",1208,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,inventory_click_container,1245,register tie,"STANDIN: ahead of the row division, the cols load conflicts with the idiv registers so the 0x12 divisor and y take ECX as in the original"
+src/CODE2/m1eee0.c,inventory_click_container,1247,register tie,"STANDIN: an extra def of the return-value temp (savings 16 -> 18, sorted ahead of the type * 10 product), so EAX is given first and the product takes EAX"
+src/CODE2/m1eee0.c,"(file scope, before inventory_click_doll)",1367,view,"STANDIN: view, g_party + 0x16"
+src/CODE2/m1eee0.c,"(file scope, before memmove)",1431,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before party_swap_members)",1442,view,"STANDIN: view, g_missiles + 0x14"
+src/CODE2/m1eee0.c,"(file scope, before party_swap_members)",1444,view,"STANDIN: view, g_floor_items + 0x14"
+src/CODE2/m1eee0.c,party_swap_members,1453,dead read,"STANDIN: declaration order record_b, scratch, other, k, open_a, record_a, sheet_mode_a, open_b, value (pass-1 tie order)"
+src/CODE2/m1eee0.c,party_swap_members,1462,copy chain,STANDIN: copy-through temp for value
+src/CODE2/m1eee0.c,party_swap_members,1466,register tie,STANDIN: member * 0x50 spelled as its lea/add/shl expansion (other temps)
+src/CODE2/m1eee0.c,party_swap_members,1487,copy chain,"STANDIN: copy out and back on the mode - it leaves the savings-86 tie under -oa (mode in EAX, value in EBX as in the original)"
+src/CODE2/m1eee0.c,party_swap_members,1492,copy chain,"STANDIN: copy out and back on open_a (loop depth 1) - it rises past open_b in the savings-162 byte tie under -oa (open_a BL, open_b BH as in the original)"
+src/CODE2/m1eee0.c,party_swap_members,1496,copy chain,STANDIN: copy through value_copy (+1 in-block node)
+src/CODE2/m1eee0.c,"(file scope, before mode_has_no_right_button)",1660,view,STANDIN: cast view that reproduces the original declaration of the object
+src/CODE2/m1eee0.c,"(file scope, before inventory_loop)",1749,view,"STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module)"
+src/CODE2/m1eee0.c,"(file scope, before inventory_loop)",1779,alignment,STANDIN: one filler byte before the next name (alignment in the original: compiler buffer contents)
+src/CODE2/m231dc.c,"(file scope, before level_remove_story_door)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m231dc.c,"(file scope, before level_remove_story_door)",31,view,"STANDIN: view, g_fixtures + 0xe"
+src/CODE2/m231dc.c,"(file scope, before level_remove_story_door)",33,view,"STANDIN: view, g_fixtures + 0x2"
+src/CODE2/m231dc.c,"(file scope, before level_remove_story_door)",34,view,"STANDIN: view, g_fixtures + 0x6"
+src/CODE2/m231dc.c,"(file scope, before cine_play_frames)",298,view,STANDIN: cast view of the scratch text buffer (char *) that reproduces the original argument types
+src/CODE2/m231dc.c,"(file scope, before cine_open_file)",351,view,"STANDIN: cast view of the scratch text buffer (char *), as above"
+src/CODE2/m231dc.c,"(file scope, before cine_begin)",374,view,STANDIN: cast view of the seek function (int result) that reproduces the original call code
+src/CODE2/m231dc.c,"(file scope, before cine_begin)",382,view,"STANDIN: view, g_party + 0x10 (status word of member 0)"
+src/CODE2/m231dc.c,"(file scope, before cine_end)",432,view,STANDIN: cast view of the chunk buffer pointer (void *) that reproduces the original call code of mem_free
+src/CODE2/m231dc.c,"(file scope, before cine_end)",447,view,"STANDIN: view, g_party_x + 0x2"
+src/CODE2/m231dc.c,"(file scope, before cine_end)",449,view,"STANDIN: view, g_party_y + 0x2"
+src/CODE2/m231dc.c,"(file scope, before cine_play)",519,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/CODE2/m231dc.c,"(file scope, before cine_play)",523,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/CODE2/m23f70.c,"(file scope, before dialogue_load_script)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m23f70.c,gfx_draw_text_wrapped,71,dead read,STANDIN: volatile only reproduces the original code generation: it keeps line_done a memory variable so that its dead reset and its frame slot stay as in the original
+src/CODE2/m23f70.c,dialogue_select_variant,205,copy chain,STANDIN: one = the constant 1 through a local (see below)
+src/CODE2/m23f70.c,dialogue_select_variant,208,copy chain,"STANDIN: copy-propagated back to an immediate; the loop CONST_TEMP for 1 is then created after those for 2 and 4 (pass-2 pre-sort position 3 instead of 1), so 2 wins the 322-savings tie for EBP; 2 has no MOV use, EBP stays untouched and fou"
+src/CODE2/m23f70.c,dialogue_select_variant,250,copy chain,"STANDIN: found = 1 written through one (code: mov ecx,1)"
+src/CODE2/m23f70.c,"(file scope, before dialogue_say_line)",271,view,STANDIN: cast view of the prototype (unsigned char *) that reproduces the original call code
+src/CODE2/m23f70.c,"(file scope, before dialogue_say_line)",273,view,"STANDIN: view, g_dialogue_script - 2 (element -1 of the table: the code indexes from 1)"
+src/CODE2/m23f70.c,"(file scope, before npc_store_template)",413,view,STANDIN: byte view of the template table
+src/CODE2/m23f70.c,"(file scope, before party_receive_handed_items)",511,view,"STANDIN: view, g_party + 0x40"
+src/CODE2/m23f70.c,"(file scope, before dialogue_hide_monsters)",648,view,"STANDIN: view, g_monsters + 0xe"
+src/CODE2/m23f70.c,"(file scope, before dialogue_hide_monsters)",649,view,"STANDIN: view, g_monsters + 0x12"
+src/CODE2/m23f70.c,"(file scope, before dialogue_hide_monsters)",651,view,"STANDIN: view, g_monsters + 0xb"
+src/CODE2/m23f70.c,"(file scope, before int)",738,view,STANDIN: view of the answer slots as signed shorts that reproduces the original code
+src/CODE2/m23f70.c,"(file scope, before int)",740,view,STANDIN: cast view of the resource getter (int result) that reproduces the original code
+src/CODE2/m23f70.c,script_step,760,register tie,"STANDIN: dispatch through tmp instead of k: keeps the head's SCRIPT_PC load (t6) ahead of SCRIPT_PC * 2 (t7) in the tie, SCRIPT_PC + 1 in EAX"
+src/CODE2/m23f70.c,script_step,762,copy chain,STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX)
+src/CODE2/m23f70.c,script_step,763,copy chain,STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX)
+src/CODE2/m23f70.c,script_step,776,register tie,"STANDIN: fetch and increment apart: one temp fewer, case 1's count / SCRIPT_PC loop tie comes out as the original"
+src/CODE2/m23f70.c,script_step,777,copy chain,"STANDIN: copy out and back: word (case 3) above the PC1 temp, below the word"
+src/CODE2/m23f70.c,script_step,778,copy chain,"STANDIN: word named + two copies out and back: PC2 / word allocated first (EAX), word DX, PC1 EDX"
+src/CODE2/m23f70.c,script_step,783,copy chain,STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX)
+src/CODE2/m23f70.c,script_step,786,copy chain,"STANDIN: copy out and back: word (case 4) above the PC2 temps: word AX, PC2 EDX"
+src/CODE2/m23f70.c,script_step,815,copy chain,"STANDIN: mask named + copy out and back: the 1 << count temp takes EAX first, SCRIPT_PC EDX"
+src/CODE2/m23f70.c,script_step,826,copy chain,"STANDIN: mask named + copy out and back: the 1 << count temp takes EAX first, SCRIPT_PC EDX"
+src/CODE2/m23f70.c,script_step,827,copy chain,"STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX), mask EDX"
+src/CODE2/m23f70.c,script_step,828,copy chain,"STANDIN: mask named + copy out and back: the 1 << count temp takes EAX first, SCRIPT_PC EDX"
+src/CODE2/m23f70.c,script_step,838,register tie,STANDIN: operand order: the sum lands in the base register
+src/CODE2/m23f70.c,script_step,860,copy chain,"STANDIN: sum built in one comma argument: A + B (y, 3 copies out and back) first in EAX, x = SCRIPT[SCRIPT_PC] + y + r in EDX, SCRIPT_PC (p) EAX"
+src/CODE2/m23f70.c,script_step,895,copy chain,"STANDIN: word named + copy out and back: word EAX first, SCRIPT_PC EDX"
+src/CODE2/m23f70.c,script_step,899,copy chain,STANDIN: SCRIPT_PC named per case + copy out and back: SCRIPT_PC load allocated first (EAX)
+src/CODE2/m23f70.c,"(file scope, before dialogue_speak_answer)",934,view,STANDIN: view of the answer text buffer as an array of 256-byte strings
+src/CODE2/m23f70.c,"(file scope, before dialogue_draw_party_panel)",972,view,STANDIN: view of the tint tables as an array of 256-byte colour remaps
+src/CODE2/m23f70.c,"(file scope, before dialogue_run_timers)",1007,view,STANDIN: view of the timer table with this function's member names
+src/CODE2/m23f70.c,"(file scope, before dialogue_answer_menu)",1027,view,STANDIN: view of the answer slots as pairs of unsigned shorts
+src/CODE2/m23f70.c,"(file scope, before dialogue_answer_menu)",1028,view,STANDIN: cast view of the prototype that reproduces the original call code
+src/CODE2/m23f70.c,"(file scope, before story_dissolve_fixture_4e)",1091,view,"STANDIN: view, g_fixtures + 0xe"
+src/CODE2/m23f70.c,"(file scope, before story_dissolve_fixture_4e)",1093,view,"STANDIN: view, g_fixtures + 0x4 (column of fixture 0)"
+src/CODE2/m23f70.c,"(file scope, before void)",1158,view,STANDIN: view of the answer slots as signed shorts
+src/CODE2/m23f70.c,"(file scope, before void)",1159,view,STANDIN: view of the remap table as bytes
+src/CODE2/m23f70.c,"(file scope, before void)",1160,view,STANDIN: cast view of the prototype (int page) that reproduces the original call code
+src/CODE2/m23f70.c,"(file scope, before dialogue_start_encounter)",1169,view,"STANDIN: view, g_party_x + 0x2"
+src/CODE2/m23f70.c,"(file scope, before dialogue_start_encounter)",1170,view,"STANDIN: view, g_party_y + 0x2"
+src/CODE2/m23f70.c,"(file scope, before dialogue_start_encounter)",1172,view,"STANDIN: view, g_dialogue_timers - 12 (element -1 of the table: the code indexes from 1)"
+src/CODE2/m23f70.c,"(file scope, before dialogue_start_encounter)",1252,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/CODE2/m23f70.c,"(file scope, before dialogue_start_encounter)",1270,alignment,he original: compiler buffer contents); STANDIN: exists only to reproduce the original data layout
+src/CODE2/m26810.c,"(file scope, before res_load_monster_types)",5,copy chain,"data, party_load_chars, party_init_new. STANDIN (res_load_game_data): the copy chains t0 = ...; t1 = t0; ... leave no code; they exist only to move the compiler's internal instruction numbering, which decides where the scheduler cuts the long block of inlined res_init_read_entry "
+src/CODE2/m26810.c,"(file scope, before party_clear_start_spells)",104,view,"STANDIN: view, g_party + 0x6a"
+src/CODE2/m26810.c,"(file scope, before party_init_new)",121,view,"STANDIN: view, g_party + 0x10b"
+src/CODE2/m26810.c,"(file scope, before party_init_new)",122,view,"STANDIN: view, g_party + 0x353"
+src/CODE2/m26810.c,res_load_game_data,210,copy chain,"STANDIN: copy chain (2 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts)"
+src/CODE2/m26810.c,res_load_game_data,211,other,"int t0 = res_init_read_entry(0, fd); /* STANDIN */"
+src/CODE2/m26810.c,res_load_game_data,212,copy chain,copy: int t1 = t0; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,213,copy chain,copy: g_res_base_hud = t1; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,227,copy chain,"STANDIN: copy chain (14 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts)"
+src/CODE2/m26810.c,res_load_game_data,228,other,"int t0 = res_init_read_entry(13, fd); /* STANDIN */"
+src/CODE2/m26810.c,res_load_game_data,229,copy chain,copy: int t1 = t0; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,230,copy chain,copy: int t2 = t1; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,231,copy chain,copy: int t3 = t2; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,232,copy chain,copy: int t4 = t3; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,233,copy chain,copy: int t5 = t4; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,234,copy chain,copy: int t6 = t5; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,235,copy chain,copy: int t7 = t6; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,236,copy chain,copy: int t8 = t7; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,237,copy chain,copy: int t9 = t8; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,238,copy chain,copy: int t10 = t9; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,239,copy chain,copy: int t11 = t10; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,240,copy chain,copy: int t12 = t11; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,241,copy chain,copy: int t13 = t12; /* STANDIN */
+src/CODE2/m26810.c,res_load_game_data,242,copy chain,copy: g_snd_base_script = t13; /* STANDIN */
+src/CODE2/m270ac.c,"(file scope, before story_possessed_speaks)",193,register tie,"arty_say and the 0x40 bit is set again. STANDIN: ""{ r = 0; goto roll; }"" in the first branch keeps the original je/jmp pair; a bare goto would be folded into the test."
+src/CODE2/m270ac.c,"(file scope, before story_possessed_speaks)",198,view,"STANDIN: view, g_party + 0x10"
+src/CODE2/m28d90.c,"(file scope, before rand)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m28d90.c,front_manual_word_check,112,retyping cast macro,STANDIN: the (unsigned) cast on isalnum only reproduces the original evaluation order of the three tests
+src/CODE2/m28d90.c,"(file scope, before front_recolour_cursor)",171,view,STANDIN: byte view of the text buffer; reproduces the original access code
+src/CODE2/m28d90.c,"(file scope, before cursor_reload_shapes)",204,view,STANDIN: char view of the shape table; reproduces the original call code
+src/CODE2/m28d90.c,front_title_menu,231,dead read,"STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node)"
+src/CODE2/m28d90.c,"(file scope, before front_play_title_animation)",311,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m28d90.c,"(file scope, before front_intro_and_title)",349,view,STANDIN: byte view of the config pointer
+src/CODE2/m28d90.c,"(file scope, before front_intro_and_title)",350,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m28d90.c,"(file scope, before front_intro_and_title)",351,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m29c80.c,"(file scope, before clock_tick_hook)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m29c80.c,"(file scope, before clock_tick_hook)",20,other,"STANDIN: the cursor record and the mouse record are defined here as their first member's bytes followed by the members other modules name as scalars (g_held_item, g_mouse_col, g_mouse_buttons ...); this module reads them as records through "
+src/CODE2/m29c80.c,"(file scope, before mouse_event_callback)",80,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m29c80.c,"(file scope, before mouse_poll_buttons)",235,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m29c80.c,"(file scope, before gfx_page_show_with_item)",376,other,"g, so both pages show the same picture. STANDIN: `other_page` is an int local holding page ^ 1; it reproduces the original code generation."
+src/CODE2/m29c80.c,"(file scope, before gfx_page_show_back)",512,retyping cast macro,"STANDIN: byte-argument prototype cast, reproduces the original call code"
+src/CODE2/m29c80.c,"(file scope, before gfx_page_show_back)",513,retyping cast macro,"STANDIN: byte-argument prototype cast, reproduces the original call code"
+src/CODE2/m29c80.c,"(file scope, before mouse_poll_move_input)",664,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m29c80.c,"(file scope, before mouse_poll_move_input)",772,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
+src/CODE2/m29c80.c,(file scope),778,alignment,STANDIN: padding bytes that reproduce the original alignment fill (compiler buffer contents)
+src/CODE2/m2af90.c,"(file scope, before mon_pick_heading)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m2af90.c,mon_pick_heading,48,copy chain,"STANDIN: copy out and back, dx +4 savings: dx sorts ahead of dy / sx at 58 and takes EBX (original dy ECX, dx EBX, sx ESI)"
+src/CODE2/m2af90.c,"(file scope, before mon_think_type8_stalker)",123,view,"STANDIN: view, g_party_x + 0x2"
+src/CODE2/m2af90.c,"(file scope, before mon_think_type8_stalker)",124,view,"STANDIN: view, g_party_y + 0x2"
+src/CODE2/m2af90.c,mon_think_type8_stalker,131,view,"STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position "
+src/CODE2/m2af90.c,"(file scope, before mon_think_type15_static)",172,view,STANDIN: the monster-type table pointer g_monster_types read as a member (+0x30) of a record view of g_quest_flags: -1 memory node; the module declares g_monster_types as a scalar pointer
+src/CODE2/m2af90.c,"(file scope, before intrinsic)",225,register tie, (the `gone` bit = MONSTER_ABSENT). The STANDIN lines only steer the register allocator's conflict list.
+src/CODE2/m2af90.c,"(file scope, before move_step_vector)",232,retyping cast macro,STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde
+src/CODE2/m2af90.c,"(file scope, before int)",236,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m2af90.c,"(file scope, before mon_move_ambient)",238,view,"STANDIN: party x/y cells read as record members through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars"
+src/CODE2/m2af90.c,mon_move_ambient,265,other,STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list
+src/CODE2/m2af90.c,mon_move_ambient,266,retyping cast macro,"STANDIN: the cast tests AX as the short return value (test ax, ax)"
+src/CODE2/m2af90.c,"(file scope, before void)",326,view,"STANDIN: record view, -1 memory node"
+src/CODE2/m2af90.c,"(file scope, before void)",328,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m2af90.c,"(file scope, before mon_think)",330,other,"STANDIN: the party cells read as records through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars"
+src/CODE2/m2af90.c,mon_think,350,copy chain,STANDIN: copy-through temp for dy
+src/CODE2/m2af90.c,mon_think,369,copy chain,STANDIN: copy through tt (+1 in-block node)
+src/CODE2/m2af90.c,mon_think,425,register tie,STANDIN: operand order of the sum (movzx before the table load)
+src/CODE2/m2af90.c,"(file scope, before short)",450,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m2af90.c,"(file scope, before mon_move)",454,view,"STANDIN: view, B00075618_b1 + 0x1"
+src/CODE2/m2af90.c,mon_move,459,view,"STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list, in place of the node the map width had as a global of its own (it is a view of the level record)"
+src/CODE2/m2af90.c,"(file scope, before memmove)",520,copy chain,"ocked, type 8 lives for `count` frames. STANDIN: type_ptr (declared first) and tt are copies through named temporaries that only fix the register allocation."
+src/CODE2/m2af90.c,"(file scope, before memmove)",523,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m2af90.c,"(file scope, before memmove)",524,retyping cast macro,"STANDIN: prototype cast, reproduces the original call code"
+src/CODE2/m2af90.c,world_step,540,copy chain,"STANDIN: named temp for the copy below, declared first (rough-sort entry position)"
+src/CODE2/m2af90.c,world_step,542,copy chain,STANDIN: named temp for the copy below (pass-1 tie order)
+src/CODE2/m2af90.c,world_step,546,copy chain,STANDIN: copy through a named temp - door-loop table pointer in edi
+src/CODE2/m2af90.c,world_step,618,copy chain,"STANDIN: copy through a named temp - loop-4 type in edi, o in ebp"
+src/CODE2/m2c0c0.c,"(file scope, before view_set_facing)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m2c0c0.c,"(file scope, before view_set_facing)",40,view,"STANDIN: view, g_party + 0x10"
+src/CODE2/m2c0c0.c,"(file scope, before quest_flag_set)",55,other,uest_flag_set; the choice per site is a STANDIN that only reproduces the original code generation (see the STANDIN comments there).
+src/CODE2/m2c0c0.c,"(file scope, before party_random_able_member)",255,alignment,STANDIN: the first bytes of the object
+src/CODE2/m2c0c0.c,story_event_dispatch,372,register tie,STANDIN: named test results (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,382,register tie,STANDIN: named test result (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,402,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,424,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,435,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,442,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,462,register tie,STANDIN: named test result (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,486,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,497,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,508,register tie,STANDIN: named test result (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,511,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,517,register tie,STANDIN: named test result (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,550,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,566,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,614,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,615,register tie,STANDIN: expanded call instead of SETF (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,637,register tie,STANDIN: expanded call instead of SETF (allocation order)
+src/CODE2/m2c0c0.c,story_event_dispatch,651,register tie,"STANDIN: macro, not the expanded quest_flag_test call (allocation order)"
+src/CODE2/m2c0c0.c,story_event_dispatch,684,register tie,STANDIN: named rand() result (one more tie conflict)
+src/CODE2/m2c0c0.c,"(file scope, before party_expire_hand_timers)",724,view,"STANDIN: view, g_party + 0x10b"
+src/CODE2/m2c0c0.c,"(file scope, before party_expire_hand_timers)",725,view,"STANDIN: view, g_party + 0x19e"
+src/CODE2/m2c0c0.c,"(file scope, before clock_advance_time)",798,view,"STANDIN: view, g_party + 0xc1"
+src/CODE2/m2c0c0.c,"(file scope, before clock_advance_time)",799,view,"STANDIN: view, g_party + 0x1c"
+src/CODE2/m2c0c0.c,"(file scope, before clock_advance_time)",800,view,"STANDIN: view, g_party + 0x1e"
+src/CODE2/m2c0c0.c,"(file scope, before clock_advance_time)",801,view,"STANDIN: view, g_party + 0x14"
+src/CODE2/m2c0c0.c,"(file scope, before move_reset_limits)",1272,register tie,"STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was"
+src/CODE2/m2c0c0.c,"(file scope, before move_reset_limits)",1273,register tie,STANDIN: p ahead of the product (as Q1)
+src/CODE2/m2c0c0.c,"(file scope, before game_exit)",1685,other,"STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (B00075618_b1 - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for "
+src/CODE2/m2c0c0.c,"(file scope, before main)",1871,alignment,the original: compiler buffer contents; STANDIN)
+src/CODE2/m2c0c0.c,"(file scope, before main)",1874,alignment,the original: compiler buffer contents; STANDIN)
+src/CODE2/m2c0c0.c,"(file scope, before main)",1882,alignment,the original: compiler buffer contents; STANDIN)
+src/CODE2/m2c0c0.c,"(file scope, before main)",1885,alignment,the original: compiler buffer contents; STANDIN)
+src/CODE2/m307e8.c,"(file scope, before move_step_vector)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m307e8.c,"(file scope, before mon_grid_step_vector)",104,view,"STANDIN: view, g_monsters + 0x14"
+src/CODE2/m307e8.c,"(file scope, before interact_toggle_step_mode)",167,alignment,STANDIN: the first bytes of the object
+src/CODE2/m307e8.c,"(file scope, before interact_toggle_step_mode)",168,alignment,STANDIN: the first bytes of the object
+src/CODE2/m307e8.c,"(file scope, before door_play_sound)",189,view,"STANDIN: view, g_party_x + 0x2"
+src/CODE2/m307e8.c,"(file scope, before door_play_sound)",190,view,"STANDIN: view, g_party_y + 0x2"
+src/CODE2/m307e8.c,door_play_sound,200,dead read,STANDIN: dead reads of two scalars this function does not use; they only reproduce the original code generation of this function (extra zero-savings memory nodes for the register allocator)
+src/CODE2/m307e8.c,"(file scope, before door_anim_step)",225,register tie,STANDIN: the two object scans are goto loops; written as while loops the compiler would not keep them top-tested.
+src/CODE2/m307e8.c,"(file scope, before party_find_thief)",314,view,"STANDIN: view, g_party + 0x10"
+src/CODE2/m307e8.c,party_find_thief,323,copy chain,"STANDIN: the pointers are copied into locals, as the original did"
+src/CODE2/m307e8.c,"(file scope, before pack)",455,view,"STANDIN: the item-table pointer g_item_types, read through the level header record (the pointer lies 0x40 bytes before it: same address and bytes); a record access is no memory node for the -oa register allocator, and the module keeps world"
+src/CODE2/m307e8.c,"(file scope, before pack)",459,view,STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes)
+src/CODE2/m307e8.c,"(file scope, before g_member0_inv)",468,view,"STANDIN: view, g_party + 0x66"
+src/CODE2/m307e8.c,"(file scope, before g_member0_inv)",469,view,"STANDIN: view, g_party + 0x5c"
+src/CODE2/m307e8.c,"(file scope, before g_member0_inv)",470,view,"STANDIN: view, g_party + 0x5e"
+src/CODE2/m307e8.c,"(file scope, before g_member0_inv)",471,view,"STANDIN: view, g_party + 0x40"
+src/CODE2/m307e8.c,"(file scope, before hud_click_member)",473,view,STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node)
+src/CODE2/m307e8.c,"(file scope, before hud_click_hand)",557,view,"STANDIN: view, g_party + 0x19e"
+src/CODE2/m307e8.c,"(file scope, before hud_click_hand)",560,view,STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes)
+src/CODE2/m307e8.c,"(file scope, before hud_click_hand)",565,view,STANDIN: the item-table pointer read through the level header record (see hud_click_member)
+src/CODE2/m307e8.c,hud_click_hand,580,register tie,STANDIN: named temp for panel_x (declared last: lowest local id)
+src/CODE2/m307e8.c,hud_click_hand,583,copy chain,"STANDIN: panel_x copied through tt: an extra register-allocator node, so that the (signed char)ITEM_BYTE(held, ITEM_OFS_SUB) * 10 temp sorts ahead of the idiv EDX temp and takes ECX as in the original"
+src/CODE2/m307e8.c,"(file scope, before floor_item_take)",636,register tie, count is a member of the level header (STANDIN: under the module's -oa a plain short count shares a register with the held-item tests).
+src/CODE2/m307e8.c,"(file scope, before interact_talk_npc)",754,view,"STANDIN: view, g_monsters + 0xb"
+src/CODE2/m307e8.c,"(file scope, before interact_greet_npc)",771,view,"STANDIN: view, g_monsters + 0xe"
+src/CODE2/m307e8.c,view_sprite_screen_box,800,register tie,STANDIN: declaration order (tt placed for the register allocator's rough / slot sort)
+src/CODE2/m307e8.c,view_sprite_screen_box,809,copy chain,STANDIN: width copied through the named temp tt: an in-block node of the header block (EDX for the half_w product)
+src/CODE2/m307e8.c,"(file scope, before interact_click_sprites)",1061,alignment,"STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list"
+src/CODE2/m307e8.c,"(file scope, before interact_click_sprites)",1062,view,"STANDIN: view, g_floor_items + 0xe"
+src/CODE2/m307e8.c,"(file scope, before interact_click_sprites)",1063,view,"STANDIN: view, g_fixtures + 0xe"
+src/CODE2/m307e8.c,ui_click_dispatch,1272,register tie,"STANDIN: declaration order (x before y: the x / y load tie at the ring read, ESI for x as in the original)"
+src/CODE2/m307e8.c,"(file scope, before ui_click_dispatch)",1305,alignment,STANDIN: alignment filler: bytes between two names of the original image (the compiler's buffer contents)
+src/CODE2/m32e40.c,"(file scope, before party_class_level)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m32e40.c,"(file scope, before spellpanel_draw)",98,view,"STANDIN: view, g_party + 0x12f"
+src/CODE2/m32e40.c,"(file scope, before spellpanel_draw)",99,view,"STANDIN: view, g_party + 0x130"
+src/CODE2/m32e40.c,"(file scope, before g_member0_armour)",141,view,"STANDIN: view, g_party + 0x14"
+src/CODE2/m32e40.c,"(file scope, before g_member0_armour)",143,view,"STANDIN: view, g_party + 0x6a"
+src/CODE2/m32e40.c,"(file scope, before g_member0_armour)",144,view,"STANDIN: view, g_party + 0xba"
+src/CODE2/m32e40.c,"(file scope, before g_member0_armour)",146,view,"STANDIN: view, g_party + 0x60"
+src/CODE2/m32e40.c,spellpanel_build_list,157,register tie,"STANDIN: declaration order and the temporaries race / armour_item, only to reproduce the original register and stack-slot allocation"
+src/CODE2/m32e40.c,spellpanel_build_list,162,copy chain,"STANDIN: race byte through a named temporary, to reproduce the original code generation"
+src/CODE2/m32e40.c,spellpanel_build_list,163,copy chain,"STANDIN: the armour item through a named temporary, to reproduce the original code generation"
+src/CODE2/m32e40.c,spellpanel_click,234,register tie,STANDIN: declaration order (one of 5 of 120 that give the original frame size: col stays in memory)
+src/CODE2/m32e40.c,spellpanel_click,238,copy chain,"STANDIN: col0 copied out and back twice through a temporary, only to reproduce the original register allocation order"
+src/CODE2/m32e40.c,spellpanel_click,255,copy chain,"STANDIN: the tab index (new col) through a temporary, copied out and back, only to reproduce the original register allocation order"
+src/CODE2/m32e40.c,spellpanel_click,265,register tie,STANDIN: line * 0x22 formed first in the entry pointer's register; = &g_spell_list[panel][line]
+src/CODE2/m32e40.c,spellpanel_click,266,other,"STANDIN: row base added second, to reproduce the original code generation"
+src/CODE2/m32e40.c,spellpanel_click,267,register tie,STANDIN: three statements: level * 10 formed in the spell number's register
+src/CODE2/m32e40.c,spellpanel_click,270,copy chain,"STANDIN: mage[level][slot].left--; the index sum named and the slot copied out and back through a temporary, only to reproduce the original register allocation order"
+src/CODE2/m32e40.c,spellpanel_click,271,copy chain,"STANDIN: priest[level][slot].left--; sum and slot copied out and back several times through a temporary, only to reproduce the original register allocation order"
+src/CODE2/m32e40.c,spellpanel_click,278,copy chain,"STANDIN: mage[level][slot].left--; the index sum copied out and back through a temporary, only to reproduce the original register allocation order"
+src/CODE2/m32e40.c,spellpanel_click,279,copy chain,"STANDIN: priest[level][slot].left--; the slot copied out and back through a temporary, only to reproduce the original register allocation order"
+src/CODE2/m32e40.c,thrown_item_step,374,other,"STANDIN: the unsigned constant 0x5aU (another conversion than 0x58's) only reproduces the original reload of item->type; types 0x58 / 0x5a are the item ids next to the returning weapons, meaning not established"
+src/CODE2/m32e40.c,"(file scope, before g_floor_item1)",413,view,"STANDIN: view, g_floor_items + 0x16"
+src/CODE2/m33df0.c,item_thief_may_wield,116,copy chain,STANDIN: the callee results are kept in a local before the tests (original code generation)
+src/CODE2/m33df0.c,member_can_use_item,174,other,"STANDIN: jump into the final ""ok = 0"" block of the scroll rules (original control flow)"
+src/CODE2/m33df0.c,"(file scope, before member_hand_can_attack)",198,view,STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing
+src/CODE2/m33df0.c,member_hand_can_attack,214,copy chain,STANDIN: party_member_can_act written out (original expansion)
+src/CODE2/m33df0.c,member_hand_usable,236,register tie,"STANDIN: declaration order (searched; result first decides the result / table-base slot tie, the rest the remaining ties)"
+src/CODE2/m33df0.c,member_hand_usable,244,copy chain,STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation)
+src/CODE2/m33df0.c,member_hand_usable,247,copy chain,STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation)
+src/CODE2/m33df0.c,member_hand_usable,251,copy chain,STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation)
+src/CODE2/m33df0.c,member_hand_usable,254,copy chain,STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation)
+src/CODE2/m33df0.c,member_hand_usable,256,copy chain,STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (original code generation)
+src/CODE2/m33df0.c,member_hand_usable,268,copy chain,"STANDIN: named off-hand item record address, copy out and back lifts it above the main-hand copy; the chain adds one savings-4 node (original code generation)"
+src/CODE2/m33df0.c,member_hand_usable,269,copy chain,"STANDIN: named main-hand item record address, copy out and back lifts it above the off-hand copy"
+src/CODE2/m33df0.c,member_hand_usable,269,register tie,STANDIN: closes the blocks
+src/CODE2/m33df0.c,member_hand_usable,276,copy chain,STANDIN: named off-hand item record address lifted by a copy out and back
+src/CODE2/m33df0.c,member_hand_usable,279,copy chain,"STANDIN: named off-hand item record address, copy out and back puts it first (it takes EBP)"
+src/CODE2/m33df0.c,member_hand_usable,280,register tie,STANDIN: closes the block
+src/CODE2/m33df0.c,member_hand_usable,287,register tie,STANDIN: named main-hand item record address (original code generation)
+src/CODE2/m33df0.c,member_hand_usable,290,other,STANDIN: table base and main-hand item record address in one local (it takes EBP first)
+src/CODE2/m33df0.c,member_hand_usable,291,register tie,STANDIN: closes the block
+src/CODE2/m33df0.c,member_hand_usable,295,copy chain,"STANDIN: table base loaded after the product, copy out and back lifts it above the product (original code generation)"
+src/CODE2/m33df0.c,member_hand_usable,297,copy chain,"STANDIN: named item offset, copy out and back lifts it above the table base (second pair; original code generation)"
+src/CODE2/m33df0.c,"(file scope, before hud_set_hand_cooldown)",327,view,STANDIN: view of g_party + 0x10b (hand_cooldown[0]) that only reproduces the original addressing
+src/CODE2/m33df0.c,"(file scope, before story_use_rod_of_rebirth)",641,view,STANDIN: view of g_monsters + 0xb that only reproduces the original addressing
+src/CODE2/m33df0.c,"(file scope, before story_use_rod_of_rebirth)",642,view,STANDIN: view of g_monsters + 0xe that only reproduces the original addressing
+src/CODE2/m33df0.c,"(file scope, before story_use_rod_of_rebirth)",644,view,STANDIN: view of g_fixtures + 0xe that only reproduces the original addressing
+src/CODE2/m33df0.c,"(file scope, before story_use_rod_of_rebirth)",645,view,STANDIN: view of g_fixtures + 0xc that only reproduces the original addressing
+src/CODE2/m33df0.c,"(file scope, before story_use_tome_of_evil)",684,view,STANDIN: view of g_monsters + 0xc that only reproduces the original addressing
+src/CODE2/m33df0.c,story_use_special_scroll,735,copy chain,"STANDIN: copy out and back on parameter `hand`: its register-allocation weight drops from 238 to 236, so `member` wins the tie for EBP as in the original"
+src/CODE2/m33df0.c,"(file scope, before story_dig_with_pick)",840,view,STANDIN: view of g_party_x + 0x2 that only reproduces the original addressing
+src/CODE2/m33df0.c,"(file scope, before story_dig_with_pick)",841,view,STANDIN: view of g_party_y + 0x2 that only reproduces the original addressing
+src/CODE2/m33df0.c,item_use_hand,943,register tie,STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties)
+src/CODE2/m33df0.c,item_use_hand,945,copy chain,"STANDIN: named member * MEMBER_SIZE, copy out and back lifts it above the two index temps"
+src/CODE2/m33df0.c,item_use_hand,946,register tie,STANDIN: uses the named offset above
+src/CODE2/m33df0.c,item_use_hand,1056,register tie,STANDIN: item offset in two statements (product node before the table base)
+src/CODE2/m33df0.c,item_use_hand,1057,register tie,STANDIN: uses the named offset above
+src/CODE2/m33df0.c,item_use_hand,1061,other,"STANDIN: table base loaded after the product, in a block local"
+src/CODE2/m33df0.c,item_use_hand,1117,copy chain,"STANDIN: named slot index, copy out and back lifts it above hand + 0xe"
+src/CODE2/m33df0.c,item_use_hand,1120,register tie,STANDIN: closes the block of the named slot index
+src/CODE2/m33df0.c,item_use_hand,1136,copy chain,"STANDIN: table base loaded after the product, copy out and back"
+src/CODE2/m33df0.c,item_use_hand,1138,copy chain,STANDIN: copy out and back lifts the sum above member * MEMBER_SIZE
+src/CODE2/m33df0.c,item_use_hand,1139,register tie,STANDIN: item offset in two statements (product node before the table base)
+src/CODE2/m33df0.c,item_use_hand,1140,register tie,STANDIN: the charge index is read before the counter is bumped
+src/CODE2/m33df0.c,item_use_hand,1148,register tie,STANDIN: item offset in two statements (product node before the table base)
+src/CODE2/m33df0.c,item_use_hand,1149,register tie,STANDIN: uses the named offset above
+src/CODE2/m33df0.c,item_use_hand,1150,register tie,STANDIN: own local for this case's direction (no store to direction's slot)
+src/CODE2/m33df0.c,item_use_hand,1152,register tie,STANDIN: item offset in two statements (product node before the table base)
+src/CODE2/m33df0.c,item_use_hand,1153,register tie,STANDIN: uses the named offset above
+src/CODE2/m33df0.c,item_use_hand,1168,register tie,STANDIN: item offset in two statements (product node before the table base)
+src/CODE2/m33df0.c,item_use_hand,1169,register tie,STANDIN: uses the named offset above
+src/CODE2/m33df0.c,item_use_hand,1176,register tie,STANDIN: item offset in two statements (product node before the table base)
+src/CODE2/m33df0.c,item_use_hand,1177,register tie,STANDIN: uses the named offset above
+src/CODE2/m33df0.c,item_use_hand,1193,copy chain,STANDIN: as above (copy out and back)
+src/CODE2/m33df0.c,item_use_hand,1195,register tie,STANDIN: product in two statements (product node before the call result)
+src/CODE2/m33df0.c,item_use_hand,1203,register tie,STANDIN: product in two statements (product node before the call result)
+src/CODE2/m33df0.c,item_use_hand,1209,retyping cast macro,STANDIN: called as the int-argument callee the original pushes (no cwde); item_potion_heal keeps its short prototype
+src/CODE2/m33df0.c,item_use_hand,1213,other,STANDIN: as above
+src/CODE2/m33df0.c,item_use_hand,1225,copy chain,STANDIN: copy out and back lifts `cured` above the party-record temps
+src/CODE2/m33df0.c,item_use_hand,1253,other,"STANDIN: table base loaded after the product, in a block local"
+src/CODE2/m37d20.c,(file scope),250,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m38210.c,"(file scope, before snd_music_load_timbres)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m38210.c,"(file scope, before snd_music_set_enabled)",530,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m38210.c,"(file scope, before snd_music_set_enabled)",535,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m38210.c,"(file scope, before snd_music_set_enabled)",542,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m390d0.c,"(file scope, before rng_seed_from_ticks)",11,alignment,STANDIN: the 16-bit fields of this module's data block are declared as their bytes (the compiler does not align them) and read through a cast; the macros below exist only to reproduce the original code generation.
+src/CODE2/m390d0.c,rng_seed_from_ticks,38,copy chain,"STANDIN: copy of the parameter into a local, to reproduce the original code generation"
+src/CODE2/m390d0.c,gfx_set_mode,59,other,"STANDIN: the page stores are repeated, as in the original"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_image_clip)",160,retyping cast macro,"STANDIN: local re-typing of the assembler routine (image as unsigned char *, no result) to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before void)",219,retyping cast macro,"STANDIN: local re-typing of the assembler routine, to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before gfx_get_clip)",299,retyping cast macro,"STANDIN: local re-typing of the assembler routine (image as unsigned char *, no result) to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before int)",322,retyping cast macro,"STANDIN: local re-typing of gfx_draw_image_clip and res_get (image passed as int), to reproduce the original code generation"
+src/CODE2/m390d0.c,gfx_draw_res_clip,335,copy chain,"STANDIN: result kept in a local across the depth decrement, to reproduce the register allocation"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_res_strips)",342,retyping cast macro,"STANDIN: local re-typing of res_get (result as int), to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_image_clipped)",353,retyping cast macro,"STANDIN: local re-typing of gfx_draw_image_clip, pf_video_blit_shaded and res_get, to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_res_mono_clipped)",381,retyping cast macro,"STANDIN: local re-typing of gfx_draw_image_mono_clip and res_get, to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_image_mono_clipped)",395,retyping cast macro,"STANDIN: the clip record stack is viewed as an array of struct CLIP_INFO and the helper routines are re-typed locally, to reproduce the original code generation"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_res_remap)",439,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_res_remap)",455,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m390d0.c,"(file scope, before gfx_draw_res_remap)",461,alignment,"STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout"
+src/CODE2/m3ac80.c,"(file scope, before fixture_type_is_clickable)",3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m3ac80.c,"(file scope, before fixture_type_is_clickable)",40,alignment,"STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base)"
+src/CODE2/m3ac80.c,"(file scope, before view_draw_sprites)",453,view,"STANDIN: view, g_floor_items + 0x14"
+src/CODE2/m3c800.c,"(file scope, before move_hits_monster)",3,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m3c800.c,"(file scope, before move_hits_monster)",29,view,"ove, move_can_stand_at, party_teleport. STANDIN (whole file): every external has one declaration; where a function below sees a symbol with another type, it reads it through a cast view of that one symbol (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for cal"
+src/CODE2/m3c800.c,"(file scope, before story_finale_enter)",135,view,"STANDIN: view, g_party + 0x10"
+src/CODE2/m3c800.c,"(file scope, before party_elf_vision)",588,view,"STANDIN: view, g_party + 0x14"
+src/CODE2/m3e340.c,"(file scope, before mouse_present)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m3e340.c,"(file scope, before gfx_draw_picture_clip)",73,retyping cast macro,"le picture img at (x, y) with clipping (STANDIN: the macro casts the callee to take an int image pointer)."
+src/CODE2/m3e340.c,"(file scope, before gfx_draw_picture)",97,retyping cast macro,"Draws the whole picture img at (x, y) (STANDIN: the macro casts the callee to take an int image pointer)."
+src/CODE2/m3e340.c,"(file scope, before gfx_draw_resource_picture)",107,retyping cast macro,"p (made resident by res_get) at (y, x). STANDIN: the macros cast res_get and gfx_draw_picture_part to int-typed prototypes."
+src/CODE2/m3e340.c,"(file scope, before sys_wait_ticks)",156,retyping cast macro,"t once"" result 0x1f0 is never produced. STANDIN: the macro casts pf_ticks to return int."
+src/CODE2/m3e340.c,"(file scope, before res_load)",417,other,"t of range or an unknown type is fatal. STANDIN: types 6 and 7 call the same address under two names (g_res_load_packed_blob_alt, an object-level alias set by #pragma aux), so that the compiler keeps the two cases apart as the original does."
+src/CODE2/m3e340.c,"(file scope, before res_release)",464,register tie,"e entry and counts it out of the group. STANDIN: type 7 frees through g_res_free_packed_blob_alt, an alias of res_free_packed_blob, and the data variable is declared in an inner block after the first test, as in the original."
+src/CODE2/m3e340.c,"(file scope, before ui_msgbox)",744,alignment, prints msg in text mode and returns 0. STANDIN: the declaration order of the locals was fitted to the original frame slots under -oa.
+src/CODE2/m3e340.c,"(file scope, before sys_poll_quit)",838,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
+src/CODE2/m3e340.c,(file scope),844,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
+src/CODE2/m3f960.c,"(file scope, before stream_set_file)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m3f960.c,"(file scope, before stream_get_byte)",64,duplicate struct,"ream (refilling the buffer when empty). STANDIN: stream_refill is expanded inline here, which leaves its test duplicated (one -oa module)."
+src/CODE2/m3f960.c,"(file scope, before stream_get_rle_byte)",152,other,. The current run is kept in g_rle_run. STANDIN: c is an unsigned char so the second stream read is narrowed to a byte.
+src/CODE2/m3f960.c,"(file scope, before stream_read_raw)",184,register tie,"into dst (one sprite of w x 8h pixels). STANDIN: the loop body is stream_get_byte expanded one level, so its nested stream_refill call stays a call."
+src/CODE2/m3f960.c,"(file scope, before pack)",194,retyping cast macro,STANDIN: casts gfx_sprite_store_chunky to the prototype below so that the call passes the arguments as the original does.
+src/CODE2/m3f960.c,"(file scope, before res_sprite_load)",213,other,ag is merged (res_sprite_merge_strips). STANDIN: the int variable sprite_mode (not the literal 1) is passed to lzss_unpack_start so that the call is not folded by the optimiser.
+src/CODE2/m3f960.c,"(file scope, before res_font_load)",337,retyping cast macro,ed; it is read uninitialised otherwise. STANDIN: the macros cast sys_fatal and mem_alloc to prototypes with char pointer parameters/result as the original code does; the width table is copied by a loop that steps the source pointer.
+src/CODE2/m3f960.c,"(file scope, before pack)",564,alignment,bytes before the next name STANDIN: filler bytes that exist only to reproduce the data image
+src/CODE2/m40700.c,"(file scope, before pf_ticks)",1,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m40700.c,kbd_held_remove,58,other,"STANDIN: g_lzss_sprite_mode is an alias of the byte just before g_kbd_held_keys, so [count] reads g_kbd_held_keys[count - 1], the newest remaining held key"
+src/CODE2/m40700.c,"(file scope, before pf_key_is_down)",96,view,STANDIN: the macro views g_kbd_held_count / g_kbd_key as a plain unsigned char in these functions (the declaration is volatile) to reproduce the original code generation.
+src/CODE2/m40700.c,"(file scope, before pf_key_pending)",189,view,"STANDIN: the macro views g_kbd_key as a plain unsigned char (the declaration is volatile) in this and the next functions, to reproduce the original code generation."
+src/CODE2/m40700.c,"(file scope, before pf_key_get)",199,register tie,"l and function keys), clearing the key. STANDIN: the table is addressed as an offset from the key byte (one base symbol, so the load stays before the clear)."
+src/CODE2/m40700.c,"(file scope, before kbd_clear_held)",214,view,ts all held keys and the last move key (STANDIN: macro view of the volatile count as above).
+src/CODE2/m40700.c,"(file scope, before void)",297,alignment,STANDIN: filler bytes before the next object (compiler buffer contents in the original; they exist only to reproduce the data image)
+src/CODE2/m40d80.c,"(file scope, before pf_dosmem_alloc)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m411e0.c,"(file scope, before pf_dos_print)",15,register tie,"STANDIN: the inline code below reads the string pointer from its frame slot ([ebp+0xc], coded as bytes for the 32-bit displacement); ""modify [esp]"" makes the compiler set up the ebp frame the original has."
+src/CODE2/m411e0.c,pf_chdir,132,copy chain,STANDIN: copy of the start drive through a second variable
+src/CODE2/m414b0.c,"(file scope, before view_draw_sky)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m414b0.c,"(file scope, before light_party_boost)",206,view,"STANDIN: view, g_party + 0x132"
+src/CODE2/m414b0.c,"(file scope, before light_party_boost)",207,view,"STANDIN: view, g_party + 0x10"
+src/CODE2/m414b0.c,"(file scope, before sky_hourly_update)",282,alignment,STANDIN: bytes before the next name: filler bytes that exist only to reproduce the data image
+src/CODE2/m42150.c,"(file scope, before pal_fade_out)",38,retyping cast macro,ast_entry is reused as the entry count. STANDIN: the counter is initialised before the length and offset temporaries and the temporaries are declared in this order so that the counter gets ebx and the temporaries ebp; the (int) cast on g is as in the original.
+src/CODE2/m42150.c,"(file scope, before pal_fade_in)",63,retyping cast macro,"ast_entry is reused as the entry count. STANDIN: step counter initialised ahead of the length/offset temporaries as in pal_fade_out; the (int) casts on g, b and g_pal_work exist only to reproduce the original code generation."
+src/CODE2/m42150.c,"(file scope, before pal_blend_toward)",107,copy chain,"r that remains (the fades use shift 3). STANDIN: pal itself is advanced and mul used directly, no local copies."
+src/CODE2/m42150.c,"(file scope, before pal_load)",148,retyping cast macro,"STANDIN: pal_load takes the file name as an int; the macro casts pal_open_file to a function taking an int so the call passes the argument without a conversion, as the original code does."
+src/CODE2/m43aa0.c,"(file scope, before pf_rm_int33)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/m43aa0.c,"(file scope, before pf_rm_int33)",26,alignment, and receives the registers on return). STANDIN: the far pointer object is what makes this file's _BSS paragraph-aligned (docs/BSS.md).
+src/CODE2/m43aa0.c,"(file scope, before mouse_query_swift)",55,register tie,"int 33h); twins of the CODE.1 routines. STANDIN: the moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit displacement forms); ""modify [esp]"" gives the ebp frame; the locals the inline code writes are volatile."
+src/CODE2/m43aa0.c,"(file scope, before mouse_read_status)",112,retyping cast macro,"ers can poll ""*p"" for any button down). STANDIN: the short casts keep this function from being expanded inline into mouse_wait_release and mouse_wait_click_or_key (21 expression nodes, over the inlining threshold of 20)."
+src/CODE2/m44bb0.c,"(file scope, before decal_draw_square)",2,alignment,ions run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names).
+src/CODE2/xib.asm,(file scope),1,alignment,xib.asm - STANDIN: an empty paragraph-aligned XIB segment.
