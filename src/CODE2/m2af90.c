@@ -26,23 +26,8 @@ unsigned char g_monster_dir_rank[1216];
    (0 none, 1 attack starts, 2 attack finished), heading (0..7, 45 degree steps), frame (animation frame), top
    (a small counter / mode).  Headings 0, 2, 4, 6 are the compass directions: 0 = row + 1, 2 = column + 1,
    4 = row - 1, 6 = column - 1. */
-#define MONSTER_RECORD_SIZE 0x16
-#define MONSTER_TYPE_SIZE 0x45          /* bytes of a monster type record */
-#define MONSTER_TYPE_HIT_DICE 0x1d      /* offset of its hit dice */
-#define MONSTER_TYPE_FLAGS 0x3a         /* offset of its flags word (MTYPE_UNDEAD ...) */
-#define OBJECT_TYPE_SIZE 7              /* bytes of a fixture / missile type record; byte 5 is its frame count */
 #define NO_MONSTER 0x190                /* monster index larger than any real one: nothing is ignored */
 #define STEP_LENGTH 0x5000              /* a monster step: 5/16 cell in 16.16 */
-#define DEGREES_PER_HEADING 45
-#define DEGREES_FULL 0x168
-#define MONSTER_ABSENT_FLAG 0x2000000   /* flags word: not present (dead or hidden today) */
-#define MONSTER_FLEES 0x10              /* flags word: runs away instead of attacking */
-#define MONSTER_SLOW 0x80               /* flags word: waits three times as long between actions */
-#define MONSTER_AMBIENT 0x4000000       /* flags word: moves with mon_move_ambient */
-#define MONSTER_HUNTING 0x10000000      /* flags word: follows the party */
-#define MONSTER_WAITING 0x20000000      /* flags word: has lost the party, stands still */
-#define MONSTER_ERRATIC 0x40000000      /* flags word: moves in random directions */
-#define MONSTER_ACTIVE_MASK 0x70000000  /* any of the three movement states */
 #define NEAR_DISTANCE 0xa0000           /* 10 cells in 16.16: the monster notices the party */
 #define FAR_DISTANCE 0xd0000            /* 13 cells: it loses it again */
 #define ATTACK_DISTANCE 0x15000         /* about 1.3 cells: close enough to attack */
@@ -272,8 +257,8 @@ void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char 
     }
     if (monster->type != 0x51) speed = STEP_LENGTH;
     else speed = 0;
-    angle = (8 - monster->heading) * DEGREES_PER_HEADING;
-    if (angle >= DEGREES_FULL) angle -= DEGREES_FULL;
+    angle = (8 - monster->heading) * DEG_45;
+    if (angle >= DEG_360) angle -= DEG_360;
     move_step_vector(&step_col.value, &step_row.value, speed, angle);
     new_col.value = step_col.value + monster->col;
     new_row.value = step_row.value + monster->row;
@@ -320,7 +305,7 @@ int mon_cannot_see_party(int type_id)
             living++;
             if (MEMBER_EFFECTS_OF(i) & EFFECT_INVISIBLE) invisible = 1;
             if (MEMBER_EFFECTS_OF(i) & EFFECT_INVIS_UNDEAD) {
-                if ((*(int *)((char *)g_monster_types + type_id * MONSTER_TYPE_SIZE + MONSTER_TYPE_FLAGS) & MTYPE_UNDEAD) && *(unsigned char *)((char *)g_monster_types + type_id * MONSTER_TYPE_SIZE + MONSTER_TYPE_HIT_DICE) <= 4) undead_blind++;
+                if ((*(int *)((char *)g_monster_types + type_id * MONSTER_TYPE_SIZE + MTYPE_OFS_FLAGS) & MTYPE_UNDEAD) && *(unsigned char *)((char *)g_monster_types + type_id * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE) <= 4) undead_blind++;
             }
         }
     }
@@ -491,8 +476,8 @@ void mon_move(struct moving_monster *monster, char *monster_type, char *monster_
         } else {
             if (!g_opt_step_movement || (g_opt_step_movement && !(monster->frame & 1))) {
                 speed = *(unsigned short *)(monster_type + monster->frame * 2 + 0x29);
-                angle = (8 - monster->heading) * DEGREES_PER_HEADING;
-                if (angle >= DEGREES_FULL) angle -= DEGREES_FULL;
+                angle = (8 - monster->heading) * DEG_45;
+                if (angle >= DEG_360) angle -= DEG_360;
                 move_step_vector(&step_col.value, &step_row.value, speed, angle);
                 new_col.value = step_col.value + monster->col;
                 new_row.value = step_row.value + monster->row;
@@ -559,7 +544,7 @@ void world_step(void)
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
             obj = &g_monsters[i];
             type_ptr = &g_monster_types[obj->type]; type = type_ptr; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
-            if (obj->flags & MONSTER_ABSENT_FLAG) continue;
+            if (obj->flags & MONSTER_ABSENT) continue;
             if (obj->timer == 0) {
                 if (obj->flags & 8) obj->flags &= ~8;
                 switch (obj->attack_phase) {
@@ -597,7 +582,7 @@ void world_step(void)
     for (i = 0; i < B00075618_b1.n_floor_items; i++) {
         obj = &g_floor_items[i];
         if (obj->thrown && thrown_item_step(obj, 1)) {
-            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * MONSTER_RECORD_SIZE);
+            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * OBJECT_RECORD_SIZE);
             i--;
             B00075618_b1.n_floor_items--;
         }

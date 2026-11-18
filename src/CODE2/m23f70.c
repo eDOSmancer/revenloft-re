@@ -30,13 +30,8 @@ unsigned char g_dialogue_answer_text[1024];
 #define ANSWER_EMPTY            0xffff  /* text id of an unused answer slot */
 #define VOICE_NONE              0xffff  /* no voice sample for this line */
 #define DIALOGUE_TIMERS         5
-#define MUSIC_FADE_TIME         0x9c4
-#define FIXTURE_RECORD_SIZE     0x16
+#include "story.h"
 
-#define STEP_CONTINUE   0       /* script_step results: */
-#define STEP_RETURN     1       /* end of a called script (op 7) */
-#define STEP_MENU       2       /* show the answer menu (op 14) */
-#define STEP_END        3       /* end of the dialogue (op 27, op 36, abort flag) */
 
 /* Dialogues: the interpreter for the conversation scripts of the game, the answer menu, the NPC companions that join and
    leave the party, and the word-wrapped text output the dialogues use.
@@ -655,9 +650,9 @@ void dialogue_remove_answer(void)
 extern unsigned char g_monsters[];
 #define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * FIXTURE_RECORD_SIZE))
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * FIXTURE_RECORD_SIZE))
-#define MONSTER_HP(i) (*(unsigned short *)((char *)&g_monster0_hp + (i) * FIXTURE_RECORD_SIZE))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_HP(i) (*(unsigned short *)((char *)&g_monster0_hp + (i) * OBJECT_RECORD_SIZE))
 void dialogue_hide_monsters(void)
 {
     int k, next_pc; unsigned short type;
@@ -736,48 +731,6 @@ int party_has_all_item_pieces(void)
 }
 
 /* Opcodes of the dialogue script (the word at g_dialogue_pc; operands are the following words). */
-#define OP_SET_ANSWER_TEXTS     0       /* count, count text ids: set the text id of answers 0.. */
-#define OP_SET_ANSWER_TARGETS   1       /* count, count script positions: set the targets of answers 0.. */
-#define OP_SAY_LINE             2       /* voice number; the text variant follows as a condition list */
-#define OP_SET_ANSWER_TARGET    3       /* position, answer: set the script position of one answer */
-#define OP_SET_ANSWER_TEXT      4       /* text id, answer: set the text id of one answer and reload the texts */
-#define OP_NPC_JOIN             5
-#define OP_GIVE_ITEM            6       /* item type */
-#define OP_RETURN               7       /* stop code 1: end of a called script */
-#define OP_IF_HAS_ITEM          8       /* item type (0xffff: all pieces of item 0x75), target: jump if the party has it */
-#define OP_IF_FLAG              9       /* quest flag, target: jump if set */
-#define OP_SET_FLAG             10      /* quest flag */
-#define OP_CLEAR_FLAG           11
-#define OP_TOGGLE_FLAG          12
-#define OP_IF_NOT_FLAG          13      /* quest flag, target: jump if clear */
-#define OP_MENU                 14      /* stop code 2: show the answer menu */
-#define OP_START_TIMER          15      /* timer, script position, period */
-#define OP_DRAW_PICTURE         16      /* picture, x, y */
-#define OP_SHOW_FRAME           17      /* draw the box corners and show the page */
-#define OP_CALL                 18      /* script position: run it as a subroutine until it returns */
-#define OP_ADD_ANSWER           19
-#define OP_REMOVE_ANSWER        20
-#define OP_FINISH               21      /* leave the dialogue after the current menu action */
-#define OP_HIDE_MONSTERS        22
-#define OP_SET_PICTURE_BASE     23
-#define OP_JUMP                 24      /* script position */
-#define OP_SET_TEXT_BASE        25
-#define OP_ADD_ANSWER_FIRST     26
-#define OP_END                  27      /* stop code 3: end of the dialogue */
-#define OP_PLAY_SOUND           28      /* sound number (3 and 0x88 are ignored) */
-#define OP_PLAY_MUSIC           29      /* music group (not in dialogue 0x1a) */
-#define OP_SET_LOCAL            30      /* local flag number */
-#define OP_CLEAR_LOCAL          31
-#define OP_TOGGLE_LOCAL         32
-#define OP_IF_LOCAL             33      /* local flag, target: jump if set */
-#define OP_IF_NOT_LOCAL         34
-#define OP_DRAW_PICTURE_RANDOM  35      /* picture, variant count, x, y: picture + random variant */
-#define OP_PLAY_CINE            36      /* scene: play the cut scene and end the dialogue */
-#define OP_DRAW_PICTURE_MIRROR  37      /* picture, x, y: drawn mirrored */
-#define OP_DRAW_PICTURE_STRIPS  38      /* picture, x, y: drawn in strips inside the text area clip */
-#define OP_SET_VOICE_BASE       39
-#define OP_REMOVE_ITEM          40      /* item type */
-#define OP_DROP_ITEM            41      /* item type: drop at the party position */
 
 /* script_step: execute the instruction at the program counter g_dialogue_pc of the dialogue script and advance.
    Returns STEP_CONTINUE, or a stop code: STEP_RETURN (op 7), STEP_MENU (op 14), STEP_END (op 27, op 36, or the abort flag). */
@@ -1143,13 +1096,13 @@ void story_dissolve_fixture_4e(void)
 {
     int k;
     for (k = 0; k < B00075618_b1.n_fixtures; k++) {
-        if (*(unsigned short *)((char *)&g_fixture0_type + k * FIXTURE_RECORD_SIZE) == 0x4e) {
-            floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * FIXTURE_RECORD_SIZE), *(int *)(g_fixtures + k * FIXTURE_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * FIXTURE_RECORD_SIZE), *(int *)(g_fixtures + k * FIXTURE_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * FIXTURE_RECORD_SIZE), *(int *)(g_fixtures + k * FIXTURE_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * FIXTURE_RECORD_SIZE), *(int *)(g_fixtures + k * FIXTURE_RECORD_SIZE), 0, 0);
-            floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * FIXTURE_RECORD_SIZE), *(int *)(g_fixtures + k * FIXTURE_RECORD_SIZE), 0, 0);
-            memmove(g_fixtures + k * FIXTURE_RECORD_SIZE, g_fixtures + (k + 1) * FIXTURE_RECORD_SIZE, (B00075618_b1.n_fixtures - k + 1) * FIXTURE_RECORD_SIZE);
+        if (*(unsigned short *)((char *)&g_fixture0_type + k * OBJECT_RECORD_SIZE) == 0x4e) {
+            floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
+            floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
+            floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
+            floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
+            floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * OBJECT_RECORD_SIZE), *(int *)(g_fixtures + k * OBJECT_RECORD_SIZE), 0, 0);
+            memmove(g_fixtures + k * OBJECT_RECORD_SIZE, g_fixtures + (k + 1) * OBJECT_RECORD_SIZE, (B00075618_b1.n_fixtures - k + 1) * OBJECT_RECORD_SIZE);
             return;
         }
     }

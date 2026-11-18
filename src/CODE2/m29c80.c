@@ -22,20 +22,10 @@ unsigned char g_clock_state_stack[16];
    as records through the first symbol's address, which gives the same code as a record declaration. */
 #define CURSOR_REC (*(struct cursor_state *)g_cursor)
 #define MOUSE_REC (*(struct mouse_state *)g_mouse)
-#define CURSOR_WIDTH 0x20               /* the cursor shape: 32 x 16 pixels */
-#define CURSOR_HEIGHT 0x10
-#define CURSOR_SAVE_SIZE 0x400          /* bytes saved under the cursor, per page */
-#define CURSOR_ITEM_IMAGE_SIZE 0x20a    /* g_cursor_item_image */
-#define CURSOR_SHAPES_SIZE 0x1614       /* g_cursor_shapes */
-#define RES_CURSOR_SHAPES 0x2f          /* resource of the cursor shapes, from g_res_base_hud */
-#define ITEM_TYPE_SIZE 0x41             /* bytes of one item type record */
-#define ITEM_TYPE_SPRITE 0x2d           /* offset of its icon resource number */
-#define SCAN_HOME 0x47                  /* keyboard scan codes the Swift device presses */
-#define SCAN_UP 0x48
-#define SCAN_PAGE_UP 0x49
-#define SCAN_END 0x4f
-#define SCAN_DOWN 0x50
-#define SCAN_PAGE_DOWN 0x51
+#include "codes.h"
+#include "keys.h"
+#include "pfcodes.h"
+#include "rescodes.h"
 #define SWIFT_THRESHOLD 1000            /* axis deflection that counts as a key press */
 #define MOVE_PANEL_ROW0 0x124           /* the movement panel (compass): rows 0x124..0x187, columns 0x7e..0xc3 */
 #define MOVE_PANEL_ROW1 0x187
@@ -301,10 +291,10 @@ void cursor_set_held_item(short item, unsigned char identified)
     CURSOR_REC.held_identified = 0;
     CURSOR_REC.sprite = CURSOR_REC.held_item = item;
     if (item != -1) {
-        CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_TYPE_SPRITE);
+        CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
         CURSOR_REC.held_identified = identified;
         image = res_get(CURSOR_REC.sprite, 1);
-        memmove(g_cursor_item_image, image, CURSOR_ITEM_IMAGE_SIZE);
+        memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
     }
     cursor_show();
 }
@@ -402,9 +392,9 @@ void gfx_page_show_with_item(int page, short item, unsigned char identified)
             CURSOR_REC.held_item = item;
             CURSOR_REC.sprite = item;
             if (item != -1) {
-                CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_TYPE_SPRITE);
+                CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
                 image = res_get(CURSOR_REC.sprite, 1);
-                memmove(g_cursor_item_image, image, CURSOR_ITEM_IMAGE_SIZE);
+                memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
             }
         }
         CURSOR_REC.held_identified = identified;
@@ -452,9 +442,9 @@ void gfx_page_copy_region_with_item(int page, short item, unsigned char identifi
             CURSOR_REC.held_item = item;
             CURSOR_REC.sprite = item;
             if (item != -1) {
-                CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_TYPE_SPRITE);
+                CURSOR_REC.sprite = *(short *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_ICON);
                 image = res_get(CURSOR_REC.sprite, 1);
-                memmove(g_cursor_item_image, image, CURSOR_ITEM_IMAGE_SIZE);
+                memmove(g_cursor_item_image, image, CURSOR_IMAGE_SIZE);
             }
         }
         CURSOR_REC.held_identified = identified;

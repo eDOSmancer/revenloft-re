@@ -24,55 +24,20 @@ int g_ui_saved_panel_left;
    target picking with the mouse, and the spell effect functions with their dispatcher spell_cast.
    Main entry points: spell_cast, spell_effect_expire, party_expire_effects, missile_launch, missile_hit_monsters, missile_hit_party. */
 #include "chars.h"
-#define TICKS_PER_HOUR          0x438   /* game clock ticks per game hour */
-#define TICKS_PER_TEN_HOURS     0x2a30
+#include "spells.h"
 #define SPELL_EFFECT_COUNT      0x1a    /* timed effect bits 0..25 of struct party_member.effects */
 #define ITEM_EFFECT_COUNT       9       /* spell item effects 0..8 (g_spell_item_ids) */
-#define SPELL_ITEM_FIRST        0x7e    /* item numbers of the items the hand spells conjure */
-#define SPELL_ITEM_LAST         0x86
-#define EFFECT_SEE_ILLUSIONS    0x00020000  /* effect bit 17, counted in g_see_illusions_count */
-#define EFFECT_DETECT_UNDEAD    0x00040000  /* effect bit 18, counted in g_detect_undead_count */
 #define DOOR_LOCKED             0x40    /* flag bit of a door object (type 1) */
-#define EFFECT_MAX_CURE         0x8000  /* effect bit 15: the member's next cure spell heals the maximum (then cleared) */
-#define MONSTER_ABSENT          0x2000000   /* monster flags: not present (dead or hidden) */
-#define MONSTER_FLEES           0x10        /* monster flags: runs away */
-#define MONSTER_SLOW            0x80        /* monster flags: acts at a third of the speed */
-#define MONSTER_HUNTING         0x10000000  /* monster flags: follows the party */
-#define MONSTER_RECORD_SIZE     0x16    /* bytes of one struct monster */
-#define MONSTER_TYPE_SIZE       0x45    /* bytes of one struct monster_type */
-#define MISSILE_RECORD_SIZE     0x16    /* bytes of one record of g_missiles */
-#define MAX_MISSILES            150
-#define DRAW_ENTRY_SIZE         0x16    /* bytes of one entry of the view draw list */
-#define DRAW_LIST_PAGE_SIZE     0x2260  /* bytes of the draw list of one video page */
 #define CLICK_AREA_X0                 4       /* mouse area of the 3D view: x 4 .. 0x103, y 0x20 .. 0x11f */
 #define CLICK_AREA_X1                 0x104
 #define CLICK_AREA_Y0                 0x20
 #define CLICK_AREA_Y1                 0x120
 #define CLICK_AREA_MID_Y              0xa0
-#define DEGREES                 360
 #define PARTY_HIT_RADIUS        0x8fa0  /* 16.16: distance within which a missile can hurt the party */
 #define TEN_CELLS               0xa0000 /* 16.16 */
 #define RAY_STEP                0xa000  /* 16.16: step of a spell ray */
 #define WIZARD_EYE_STEP         0x5000  /* 16.16: step of the Wizard Eye view */
 /* spell numbers (see MAGE_SPELL / PRIEST_SPELL in codes.h) of the spells this module handles by number */
-#define SPELL_KNOCK             0x0d
-#define SPELL_WIZARD_LOCK       0x0e
-#define SPELL_DISPEL_MAGIC      0x14    /* mage */
-#define SPELL_WIZARD_EYE        0x21
-#define SPELL_DEATH_SPELL       0x33
-#define SPELL_LAY_ON_HANDS      0x57    /* paladin ability: cures 2 hit points per level */
-#define SPELL_TURN_UNDEAD       0x58
-#define SPELL_SLOW_POISON       0x5d
-#define SPELL_CURE_DISEASE      0x64
-#define SPELL_PRIEST_DISPEL_MAGIC 0x65
-#define SPELL_REMOVE_PARALYSIS  0x68
-#define SPELL_CURE_SERIOUS      0x6e
-#define SPELL_NEUTRALIZE_POISON 0x71
-#define SPELL_CURE_CRITICAL     0x78
-#define SPELL_FLAME_STRIKE      0x7a
-#define SPELL_RAISE_DEAD        0x7b
-#define SPELL_HEAL              0x82
-#define SPELL_CURE_LIGHT        0x51
 #define g_member0_inv_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
 #define g_member0_inv_hand1 (*(short *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
 extern short g_spell_item_ids[];
@@ -190,7 +155,7 @@ void party_expire_effects(void)
             member_add_strength(member, 1);
             (*(int *)(PARTY_BASE + (member) * MEMBER_SIZE + 0x1ee)) = 0;
             if (member_base_strength(member) != *(unsigned char *)(PARTY_BASE + member * MEMBER_SIZE + 0x32)) {
-                delay = FUN_0002c328(2, 4, 0, 0) * TICKS_PER_TEN_HOURS;
+                delay = FUN_0002c328(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
                 (*(int *)(PARTY_BASE + (member) * MEMBER_SIZE + 0x1ee)) = clock_game_ticks() + delay;
             }
         }
@@ -225,7 +190,7 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
 {
     int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct missile_view *missile;
     party_break_invisibility(caster);
-    if (g_missile_count < MAX_MISSILES) {
+    if (g_missile_count < MISSILE_MAX) {
         missile = &g_missiles[g_missile_count];
         missile->row = row.value;
         missile->col = col.value;
@@ -241,8 +206,8 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
         if ((caster >= 0 && caster < 4) || g_level_map[missile->cell].seen || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
             snd_sfx_queue((char *)(g_snd_base_combat + sfx_by_type[type]), 0xff, 0, 1);
         dir += 0x16;
-        if (dir >= DEGREES) dir -= DEGREES;
-        if (dir < 0) dir += DEGREES;
+        if (dir >= DEG_360) dir -= DEG_360;
+        if (dir < 0) dir += DEG_360;
         missile->face = 8 - dir / 0x2d;
         if (type != 8) {
             while (move_point_near_party(missile->row, missile->col)) {
@@ -271,12 +236,12 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
 void *memmove(void *, const void *, unsigned);
 extern void sys_fatal(const char *);
 extern char *g_missile_unload_error; extern int g_missile_count;
-struct missile_record { char bytes[MISSILE_RECORD_SIZE]; };
+struct missile_record { char bytes[OBJECT_RECORD_SIZE]; };
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */
 void missile_remove(int index)
 {
     if (index >= g_missile_count) sys_fatal(g_missile_unload_error);
-    memmove(&MISSILES_VIEW[index], &MISSILES_VIEW[index + 1], (g_missile_count - 1 - index) * MISSILE_RECORD_SIZE);
+    memmove(&MISSILES_VIEW[index], &MISSILES_VIEW[index + 1], (g_missile_count - 1 - index) * OBJECT_RECORD_SIZE);
     g_missile_count--;
 }
 
@@ -498,8 +463,8 @@ int spell_pick_direction(int mode)
         } while (click_x < CLICK_AREA_X0 || click_x >= CLICK_AREA_X1 || click_y < CLICK_AREA_Y0 || click_y >= CLICK_AREA_Y1);
         if (mode) {
             bearing = g_party_facing - (click_y - CLICK_AREA_MID_Y) / 3;
-            if (bearing < 0) bearing += DEGREES;
-            if (bearing >= DEGREES) bearing -= DEGREES;
+            if (bearing < 0) bearing += DEG_360;
+            if (bearing >= DEG_360) bearing -= DEG_360;
         } else bearing = click_y - CLICK_AREA_Y0;
         hud_msg_expire();
         ui_click_flush();
@@ -513,7 +478,7 @@ extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
 extern struct monster g_monsters[100];
-#define BTN(page, off) ((char *)&g_view_draw_list + (page) * DRAW_LIST_PAGE_SIZE + (off))
+#define BTN(page, off) ((char *)&g_view_draw_list + (page) * DRAW_LIST_PAGE_BYTES + (off))
 /* Finds the hostile monster drawn under the point (x, y) of the view: walks the previous frame's draw list from the last drawn entry
    backwards and returns the monster index of the first visible hostile whose screen box contains the point, or -1. */
 int spell_monster_at_point(int x, int y)
@@ -521,7 +486,7 @@ int spell_monster_at_point(int x, int y)
     int order, entry; char *ent;
     for (order = g_view_draw_count[g_draw_page ^ 1] - 1; order >= 0; order--) {
         for (entry = 0; entry < g_view_draw_count[g_draw_page ^ 1]; entry++) {
-            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * DRAW_LIST_PAGE_SIZE + entry * DRAW_ENTRY_SIZE) == order) break;
+            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry * DRAW_ENTRY_SIZE) == order) break;
         }
         ent = BTN(g_draw_page ^ 1, entry * DRAW_ENTRY_SIZE);
         if (*(unsigned short *)(ent + 8) == 0 && mon_type_is_hostile(g_monsters[*(unsigned short *)(ent + 6)].type) && view_sprite_screen_box(ent, 0)
@@ -545,7 +510,7 @@ int spell_pick_monster(void)
 {
     int entry, entry_off, picked, cancelled, click_x, click_y;
     for (entry = 0, entry_off = 0; entry <= g_view_draw_count[g_draw_page ^ 1]; entry_off += DRAW_ENTRY_SIZE, entry++) {
-        if (*(short *)((char *)&g_draw_list0_kind + (g_draw_page ^ 1) * DRAW_LIST_PAGE_SIZE + entry_off) == 0) break;
+        if (*(short *)((char *)&g_draw_list0_kind + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry_off) == 0) break;
     }
     if (entry == g_view_draw_count[g_draw_page ^ 1]) {
         hud_msg_post(g_cast_no_monsters);
@@ -608,7 +573,7 @@ int party_give_item_or_drop(int item_a, int item_b, int ident_a, int ident_b, in
 extern struct open_container g_open_container[];
 #define PARTY_BASE ((struct party_member *)&g_party)
 /* Puts a spell-conjured item into the hands of `member`. Returns 0 (nothing changed) when the item effect `effect_bit` (-1: none) is already
-   active on the member or when neither hand can be replaced; a hand holding a spell item (SPELL_ITEM_FIRST..SPELL_ITEM_LAST) is never replaced.
+   active on the member or when neither hand can be replaced; a hand holding a spell item (ITEM_SPELL_FIRST..ITEM_SPELL_LAST) is never replaced.
    Item 0x80 takes both hands, what they held going to the pack or the floor (party_give_item_or_drop). Item 0xa5 (a shield) goes
    into each hand that holds ammunition (ITEM_CLASS_BULLET) other than the item itself; an empty hand does not take it (as coded). Any other
    item goes into the first hand when that is empty, else the second when that is empty, else it replaces the first hand (second when the
@@ -628,9 +593,9 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
     hand1_ok = 1;
     hand0_ok = 1;
     hand = 0;
-    if (hand0 >= SPELL_ITEM_FIRST && hand0 <= SPELL_ITEM_LAST) hand0_ok = 0;
+    if (hand0 >= ITEM_SPELL_FIRST && hand0 <= ITEM_SPELL_LAST) hand0_ok = 0;
     { int c; c = hand0_ok; hand0_ok = c; } /* STANDIN: copy out and back: +4 savings for hand0_ok (ties hand, sorted ahead), no code */
-    if (hand1 >= SPELL_ITEM_FIRST && hand1 <= SPELL_ITEM_LAST) hand1_ok = 0;
+    if (hand1 >= ITEM_SPELL_FIRST && hand1 <= ITEM_SPELL_LAST) hand1_ok = 0;
     { int c; c = hand1_ok; hand1_ok = c; } /* STANDIN: copy out and back: hand1_ok rough savings 9 -> 11 (ties hand1 in the last RoughSortTemps; real 18 -> 22 ties hand0 / hand1, no code change) */
     if (!hand0_ok && !hand1_ok) return 0;
     if (item == 0xa5) {
@@ -1018,7 +983,7 @@ void spell_party_buff(int caster)
         if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + member_off) & MEMBER_GONE)) {
             (&g_portrait_dirty)[member] = 1;
             *(int *)((char *)&g_member0_effects_hi + member_off) |= 0x20;
-            duration = party_class_level(CLASS_CLERIC, caster) * TICKS_PER_HOUR;
+            duration = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
             *(int *)((char *)&g_member0_timer21 + member_off) = clock_game_ticks() + duration;
         }
     }
@@ -1098,7 +1063,7 @@ int spell_strength_boost(int member)
         g_portrait_dirty_3 = 1;
         hud_draw_party_panels(1);
         CH(g_member0_effects_byte1, member) |= 0x10;
-        duration = party_class_level(CLASS_CLERIC, member) * TICKS_PER_HOUR;
+        duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
         CH(g_party[0].effect_timer[12], member) = clock_game_ticks() + duration;
         bonus = party_class_level(CLASS_CLERIC, member) / 3;
         bonus++;
@@ -1149,7 +1114,7 @@ int spell_dexterity_boost(int member)
         g_portrait_dirty_3 = 1;
         hud_draw_party_panels(1);
         CH(g_member0_effects_byte1, member) |= 0x20;
-        duration = party_class_level(CLASS_CLERIC, member) * TICKS_PER_HOUR;
+        duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
         CH(g_party[0].effect_timer[13], member) = clock_game_ticks() + duration;
         bonus = party_class_level(CLASS_CLERIC, member) / 3 + 1;
         if (CH8(g_party[0].race, member) == 2 || CH8(g_party[0].race, member) == 5) {
@@ -1352,8 +1317,8 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
         face_frame = rand(); /* STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register */
         face_frame = (unsigned)face_frame * 3 >> 15;
         heading = g_party_facing + angle;
-        while (heading < 0) heading += DEGREES;
-        while (heading >= DEGREES) heading -= DEGREES;
+        while (heading < 0) heading += DEG_360;
+        while (heading >= DEG_360) heading -= DEG_360;
         move_step_vector(&dx, &dy, RAY_STEP, heading);
         pos_y.value = origin_y;
         pos_x.value = origin_x;
@@ -1448,21 +1413,21 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 #define g_monster0_col_frac (*(int *)((char *)&g_monsters + 4)) /* STANDIN: view, g_monsters + 0x4 */
 
-#define NEXT_MISSILE(o) ((char *)&g_missiles + g_missile_count * MISSILE_RECORD_SIZE + (o))
+#define NEXT_MISSILE(o) ((char *)&g_missiles + g_missile_count * OBJECT_RECORD_SIZE + (o))
 /* Flame Strike on monster `monster`: puts an explosion record (missile type 10) at its position, deals 6d8 damage unless its immunity bits
    0x21 cover it, plays two sounds over four redrawn frames and removes the record again. */
 void spell_flame_strike(int monster)
 {
     int damage, col; char *mon_type;
-    col = *(int *)((char *)&g_monster0_col_frac + monster * MONSTER_RECORD_SIZE);
+    col = *(int *)((char *)&g_monster0_col_frac + monster * OBJECT_RECORD_SIZE);
     *(short *)NEXT_MISSILE(0xe) = 10;
     *(int *)NEXT_MISSILE(4) = col;
-    *(int *)NEXT_MISSILE(0) = *(int *)((char *)&(*(int *)&g_monsters) + monster * MONSTER_RECORD_SIZE);
-    *(unsigned short *)NEXT_MISSILE(0xc) = *(unsigned short *)((char *)&g_monster0_cell + monster * MONSTER_RECORD_SIZE);
+    *(int *)NEXT_MISSILE(0) = *(int *)((char *)&(*(int *)&g_monsters) + monster * OBJECT_RECORD_SIZE);
+    *(unsigned short *)NEXT_MISSILE(0xc) = *(unsigned short *)((char *)&g_monster0_cell + monster * OBJECT_RECORD_SIZE);
     g_missile_count++;
     damage = FUN_0002c328(6, 8, 0, 0);
-    mon_type = g_monster_types + *(unsigned short *)((char *)&g_monster0_type + monster * MONSTER_RECORD_SIZE) * MONSTER_TYPE_SIZE;
-    if (!(*(int *)(mon_type + 0x32) & 0x21)) combat_damage_monster((char *)&(*(int *)&g_monsters) + monster * MONSTER_RECORD_SIZE, (int)mon_type, monster, damage, 0);
+    mon_type = g_monster_types + *(unsigned short *)((char *)&g_monster0_type + monster * OBJECT_RECORD_SIZE) * MONSTER_TYPE_SIZE;
+    if (!(*(int *)(mon_type + 0x32) & 0x21)) combat_damage_monster((char *)&(*(int *)&g_monsters) + monster * OBJECT_RECORD_SIZE, (int)mon_type, monster, damage, 0);
     snd_sfx_queue(((char *)g_snd_base_combat) + 0x20, 0xff, 0, 1);
     view_render_frame();
     gfx_present_page();
@@ -1626,12 +1591,12 @@ int spell_cast(unsigned spell, int caster)
         } else result = 0;
         break;
     case 0:
-        result = spell_cast_on_member(EFFECT_ARMOUR, 0, 0, 0, 3, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_ARMOUR, 0, 0, 0, 3, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 4:
         PARTY_BASE[caster].effects |= EFFECT_LIGHT;
         temp = party_class_level(CLASS_MAGE, caster);
-        temp *= TICKS_PER_TEN_HOURS;
+        temp *= CLOCK_TICKS_PER_TEN_HOURS;
         value = temp; /* STANDIN: the product copied to a local for the sum (sum in a fresh register, lea edx,[eax+edi]) */
         PARTY_BASE[caster].effect_timer[1] = clock_game_ticks() + value;
         PF[caster] = 1; /* STANDIN: PF view */
@@ -1641,7 +1606,7 @@ int spell_cast(unsigned spell, int caster)
     case 0x55:
         PARTY_BASE[caster].effects |= 0x400;
         temp = party_class_level(CLASS_CLERIC, caster) + 10;
-        temp *= TICKS_PER_TEN_HOURS;
+        temp *= CLOCK_TICKS_PER_TEN_HOURS;
         PARTY_BASE[caster].effect_timer[10] = temp + clock_game_ticks();
         PF[caster] = 1; /* STANDIN: PF view */
         snd_sfx_queue(g_snd_base_combat + 0x35, 0xff, 0, 1);
@@ -1649,7 +1614,7 @@ int spell_cast(unsigned spell, int caster)
         break;
     case 3:
         PARTY_BASE[caster].effects |= EFFECT_DETECT_UNDEAD;
-        PARTY_BASE[caster].effect_timer[18] = clock_game_ticks() + TICKS_PER_HOUR;
+        PARTY_BASE[caster].effect_timer[18] = clock_game_ticks() + CLOCK_TICKS_PER_HOUR;
         g_detect_undead_count++;
         PF[caster] = 1; /* STANDIN: PF view */
         snd_sfx_queue(g_snd_base_combat + 0x14, 0xff, 0, 1);
@@ -1660,34 +1625,34 @@ int spell_cast(unsigned spell, int caster)
         snd_sfx_queue(g_snd_base_combat + 0x22, 0xff, 0, 1);
         break;
     case 6:
-        result = spell_cast_on_member(EFFECT_SHIELD, 2, 0, party_class_level(CLASS_MAGE, caster) * 5, 0x42, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_SHIELD, 2, 0, party_class_level(CLASS_MAGE, caster) * 5, 0x42, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0xb:
-        result = spell_cast_on_member(EFFECT_BLUR, 3, 1, party_class_level(CLASS_MAGE, caster) + 3, 6, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_BLUR, 3, 1, party_class_level(CLASS_MAGE, caster) + 3, 6, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x17:
-        result = spell_cast_on_member(EFFECT_HASTE, 4, 1, party_class_level(CLASS_MAGE, caster) + 3, 0x25, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_HASTE, 4, 1, party_class_level(CLASS_MAGE, caster) + 3, 0x25, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x37:
-        result = spell_cast_on_member(EFFECT_DRAGON_SCALES, 7, 0, party_class_level(CLASS_MAGE, caster) * 10, 0x18, caster, 0, TICKS_PER_TEN_HOURS);
+        result = spell_cast_on_member(EFFECT_DRAGON_SCALES, 7, 0, party_class_level(CLASS_MAGE, caster) * 10, 0x18, caster, 0, CLOCK_TICKS_PER_TEN_HOURS);
         break;
     case 0x20:
-        result = spell_cast_on_member(EFFECT_STONESKIN, 6, 0, 0, 0x45, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_STONESKIN, 6, 0, 0, 0x45, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x50:
-        result = spell_cast_on_member(EFFECT_BLESS, 8, 2, 6, 5, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_BLESS, 8, 2, 6, 5, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x54:
-        result = spell_cast_on_member(EFFECT_INVIS_UNDEAD, 9, 1, 6, 0x30, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(EFFECT_INVIS_UNDEAD, 9, 1, 6, 0x30, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x1b:
         spell_invisibility(caster);
         break;
     case SPELL_SLOW_POISON:
-        result = spell_cast_on_member(0x10000, 0x10, 4, party_class_level(CLASS_CLERIC, caster), 0x44, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(0x10000, 0x10, 4, party_class_level(CLASS_CLERIC, caster), 0x44, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x5a:
-        result = spell_cast_on_member(0x800, 0xb, 3, party_class_level(CLASS_CLERIC, caster) + 1, 2, caster, 0, TICKS_PER_HOUR);
+        result = spell_cast_on_member(0x800, 0xb, 3, party_class_level(CLASS_CLERIC, caster) + 1, 2, caster, 0, CLOCK_TICKS_PER_HOUR);
         break;
     case 0xc:
         snd_sfx_queue(g_snd_base_combat + 0x2d, 0xff, 0, 1);
@@ -1727,13 +1692,13 @@ int spell_cast(unsigned spell, int caster)
         result = spell_cast_on_member(-1, SPELL_HEAL, 3, -1, 0x26, caster, 1, 0);
         break;
     case 2:
-        result = spell_conjure_hand_item(0x7e, caster, 0xa, 1, 0, party_class_level(CLASS_MAGE, caster) + 3, TICKS_PER_HOUR);
+        result = spell_conjure_hand_item(0x7e, caster, 0xa, 1, 0, party_class_level(CLASS_MAGE, caster) + 3, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x1d:
-        result = spell_conjure_hand_item(0x7f, caster, 0x47, 2, 1, 1, TICKS_PER_TEN_HOURS);
+        result = spell_conjure_hand_item(0x7f, caster, 0x47, 2, 1, 1, CLOCK_TICKS_PER_TEN_HOURS);
         break;
     case 0x32:
-        result = spell_conjure_hand_item(0x80, caster, 0xb, 4, 2, party_class_level(CLASS_MAGE, caster), TICKS_PER_HOUR);
+        result = spell_conjure_hand_item(0x80, caster, 0xb, 4, 2, party_class_level(CLASS_MAGE, caster), CLOCK_TICKS_PER_HOUR);
         break;
     case 0x52:
         result = spell_conjure_hand_item(0x81, caster, -1, -1, -1, -1, -1);
@@ -1748,10 +1713,10 @@ int spell_cast(unsigned spell, int caster)
         result = spell_conjure_hand_item(0x84, caster, 0x23, -1, -1, -1, -1);
         break;
     case 0x5b:
-        result = spell_conjure_hand_item(0x85, caster, 0x1f, 0x80, 7, party_class_level(CLASS_CLERIC, caster) / 2 + 4, TICKS_PER_HOUR);
+        result = spell_conjure_hand_item(0x85, caster, 0x1f, 0x80, 7, party_class_level(CLASS_CLERIC, caster) / 2 + 4, CLOCK_TICKS_PER_HOUR);
         break;
     case 0x34:
-        result = spell_conjure_hand_item(0x86, caster, 0x33, 0x100, 8, party_class_level(CLASS_MAGE, caster), TICKS_PER_HOUR);
+        result = spell_conjure_hand_item(0x86, caster, 0x33, 0x100, 8, party_class_level(CLASS_MAGE, caster), CLOCK_TICKS_PER_HOUR);
         break;
     case 0x18:
         temp = spell_pick_monster();
@@ -1768,7 +1733,7 @@ int spell_cast(unsigned spell, int caster)
             snd_sfx_queue(g_snd_base_combat + 0x2a, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x102)) {
                 MONSTERS_VIEW[temp].flags |= 8;
-                MONSTERS_VIEW[temp].timer = (party_class_level(CLASS_MAGE, caster) + FUN_0002c328(1, 4, 0, 0)) * TICKS_PER_HOUR;
+                MONSTERS_VIEW[temp].timer = (party_class_level(CLASS_MAGE, caster) + FUN_0002c328(1, 4, 0, 0)) * CLOCK_TICKS_PER_HOUR;
             }
         } else {
             if (temp == -1) result = -1; else result = 0; /* STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there */
@@ -1780,7 +1745,7 @@ int spell_cast(unsigned spell, int caster)
             snd_sfx_queue(g_snd_base_combat + 0x27, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x108)) {
                 MONSTERS_VIEW[temp].flags |= 8;
-                MONSTERS_VIEW[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * TICKS_PER_HOUR);
+                MONSTERS_VIEW[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
         } else {
             if (temp == -1) result = -1; else result = 0; /* STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there */
@@ -1792,7 +1757,7 @@ int spell_cast(unsigned spell, int caster)
             snd_sfx_queue(g_snd_base_combat + 0x28, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x108)) {
                 MONSTERS_VIEW[temp].flags |= 8;
-                MONSTERS_VIEW[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * TICKS_PER_HOUR);
+                MONSTERS_VIEW[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * CLOCK_TICKS_PER_HOUR);
             }
         } else {
             if (temp == -1) result = -1; else result = 0; /* STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there */
@@ -1804,7 +1769,7 @@ int spell_cast(unsigned spell, int caster)
             snd_sfx_queue(g_snd_base_combat + 0x29, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x110)) {
                 MONSTERS_VIEW[temp].flags |= 8;
-                MONSTERS_VIEW[temp].timer = party_class_level(CLASS_MAGE, caster) * TICKS_PER_HOUR;
+                MONSTERS_VIEW[temp].timer = party_class_level(CLASS_MAGE, caster) * CLOCK_TICKS_PER_HOUR;
             }
         } else {
             if (temp == -1) result = -1; else result = 0; /* STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there */
@@ -1872,7 +1837,7 @@ int spell_cast(unsigned spell, int caster)
         if (!(PARTY_BASE[caster].effects & EFFECT_SEE_ILLUSIONS)) g_see_illusions_count++;
         snd_sfx_queue(g_snd_base_combat + 0x46, 0xff, 0, 1);
         PARTY_BASE[caster].effects |= EFFECT_SEE_ILLUSIONS;
-        temp = party_class_level(CLASS_CLERIC, caster) * TICKS_PER_HOUR;
+        temp = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
         PARTY_BASE[caster].effect_timer[17] = clock_game_ticks() + temp;
         PF[caster] = 1; /* STANDIN: PF view */
         break;
@@ -1890,7 +1855,7 @@ int spell_cast(unsigned spell, int caster)
         if (!(PARTY_BASE[caster].effects & EFFECT_DETECT_MAGIC)) g_detect_magic_count++;
         snd_sfx_queue(g_snd_base_combat + 0x13, 0xff, 0, 1);
         PARTY_BASE[caster].effects |= EFFECT_DETECT_MAGIC;
-        PARTY_BASE[caster].effect_timer[20] = clock_game_ticks() + TICKS_PER_TEN_HOURS;
+        PARTY_BASE[caster].effect_timer[20] = clock_game_ticks() + CLOCK_TICKS_PER_TEN_HOURS;
         PF[0] = 1; /* STANDIN: PF view */
         PF[1] = 1; /* STANDIN: PF view */
         PF[2] = 1; /* STANDIN: PF view */

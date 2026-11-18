@@ -34,41 +34,24 @@ int g_frame_mark_tick;
 #define g_vmode_show_page (g_vmode.show_page)
 #define g_vmode_feb (g_vmode.unk_eb)    /* unknown, set to 0x182 at start-up */
 #define g_vmode_f400 (g_vmode.unk_400)  /* unknown, set to 1 at start-up */
-#define RES_ENTRY_SIZE 9                /* bytes per resource table entry */
-#define RES_GROUP_SIZE 16               /* sizeof(struct res_group) */
+#include "codes.h"
+#include "keys.h"
+#include "pfcodes.h"
+#include "rescodes.h"
 #define RES_GROUP_LOADED_OFFSET 4       /* offsets of the members of a group record */
 #define RES_GROUP_COUNT_OFFSET 8
 #define RES_GROUP_ENTRIES_OFFSET 12
 #define RES_ENTRY_STATE_OFFSET 2        /* offsets inside an entry: first byte holds type and lock bit */
-#define RES_ENTRY_DATA_OFFSET 5
-#define RES_LOCK_BIT 0x10               /* in the first byte of an entry */
-#define RES_MAGIC 0x4845                /* "EH", first word of a resource */
 #define RES_FILE_COUNT 13               /* INFO.DAT: one flag character per resource file */
 #define RES_INSTALL_PATH_SIZE 0x50
 #define RES_STAMP_SHIFT 5               /* use stamps are ticks / 32 */
-#define RES_TYPE_SPRITE_SET 1           /* resource types, as read by res_load */
-#define RES_TYPE_FONT 2
-#define RES_TYPE_MUSIC 3
-#define RES_TYPE_SFX 4
-#define RES_TYPE_SOUND 5
-#define RES_TYPE_BLOB6 6                /* packed blobs (two flavours) */
-#define RES_TYPE_BLOB7 7
-#define SYS_FLAG_QUIT 1                 /* bits of g_sys_flags: quit requested (Alt-Q) */
-#define SYS_FLAG_ESC 2                  /* Esc pressed */
-#define SYS_QUIT_DISABLED 0x80          /* quit key disabled */
-#define WAIT_KEY 1                      /* flags of sys_wait_ticks */
-#define WAIT_MOUSE 2
-#define WAIT_RETURN 4
-#define VMODE_TEXT 0xff                 /* g_vmode_mode value: text mode */
 #define MSGBOX_ROWS 0xc
 #define SCREEN_ROWS 0xc8                /* extent of the first coordinate (200) */
 #define SCREEN_COLS 0x140               /* extent of the second coordinate (320) */
 #define SCREEN_COLS_HALF 0xa0
-#define CONFIG_SIZE 0x100               /* the configuration block (sound setup) */
 #define SOUND_CFG_SIZE 0x3b             /* bytes read from sound.cfg */
 #define CONFIG_LOADED_FLAG 0x64         /* config bytes set once sound.cfg has been read */
 #define CONFIG_FLAG_66 0x66
-#define CONFIG_NO_DEVICE 0x71           /* music device code: no sound hardware */
 #define MOUSE_X_MAX 0x27e
 #define MOUSE_Y_MAX 0xc7
 #define PAGE_STACK_SIZE 10

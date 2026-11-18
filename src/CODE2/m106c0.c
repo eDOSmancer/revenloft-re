@@ -23,10 +23,7 @@ int g_automap_origin_row;
    automap_save_file, automap_load_level, automap_redraw_page and the automap_find_*_at lookups.
    The window shows either the live level (g_automap_live set) or a level loaded from a save for viewing. */
 
-#define FIXTURE_RECORD_SIZE   0x16     /* bytes per fixture, floor item and monster record */
-#define FIXTURE_TYPE_SECRET_DOOR 0x54  /* fixture type of a secret door */
-#define MONSTER_TYPE_SIZE     0x45     /* bytes per monster type record */
-#define MONSTER_TYPE_FLAGS_OFFSET 0x3a /* flag word inside a monster type record (MTYPE_* bits) */
+#include "codes.h"
 #define AUTOMAP_NOTES_SIZE         0x800  /* bytes of the notes buffer g_automap_notes */
 #define AUTOMAP_LAST_LEVEL        0x1f
 #define AUTOMAP_WINDOW_COLS       0x30    /* cells shown across */
@@ -43,8 +40,6 @@ int g_automap_origin_row;
 #define AUTOMAP_FLOOR_INDOOR       '/'    /* open floor of a level with a ceiling (no sky) */
 #define AUTOMAP_FLOOR_OUTDOOR      '.'    /* open floor under the sky */
 #define MONSTER_TYPE_UNDEAD   0x20     /* undead bit of the monster type flag word (MTYPE_UNDEAD in codes.h) */
-#define MONSTER_DEAD          2        /* bit in the monster flag byte */
-#define CELL_IN_VIEW          0x40     /* bit 6 of a map cell word: the cell is currently in view */
 #define AUTOMAP_VISIBLE_RADIUS 10      /* cells from the party within which a visible monster shows on the map */
 
 /* Centres the automap scroll origin on the party: origin = party cell - 24 in both axes, clamped at -40.
@@ -64,8 +59,8 @@ extern unsigned short g_fixtures;
 #define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation */
 #define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation */
 extern volatile unsigned char g_automap_live; extern short g_automap_saved_fixture_count; extern char *g_automap_saved_fixtures;
-#define FIXTURE_COL(i) (*(short *)((char *)&g_fixture0_col + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_ROW(i) (*(short *)((char *)&g_fixture0_row + (i) * FIXTURE_RECORD_SIZE))
+#define FIXTURE_COL(i) (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_ROW(i) (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
 
 /* Index of the first fixture (door record) at map position (col, row), searching from index start on, or -1.
    Searches the live fixture table when g_automap_live is set, otherwise the fixture table of the saved level
@@ -81,7 +76,7 @@ int automap_find_fixture_at(int col, int row, int start)
         return -1;
     } else {
         for (k = start; k < g_automap_saved_fixture_count; k++)
-            if (*(short *)(g_automap_saved_fixtures + k * FIXTURE_RECORD_SIZE + 6) == col && *(short *)(g_automap_saved_fixtures + k * FIXTURE_RECORD_SIZE + 2) == row) return k;
+            if (*(short *)(g_automap_saved_fixtures + k * OBJECT_RECORD_SIZE + 6) == col && *(short *)(g_automap_saved_fixtures + k * OBJECT_RECORD_SIZE + 2) == row) return k;
     }
     return -1;
 }
@@ -96,8 +91,8 @@ extern unsigned char g_floor_items[];
 
 #define g_floor_item0_col (*(short *)((char *)&g_floor_item0_col_frac + 2)) /* STANDIN: view of the column of floor item 0 (through the fraction view), exists only to reproduce the original code generation */
 
-#define FLOOR_ITEM_ROW(i) (*(short *)((char *)&g_floor_item0_row + (i) * FIXTURE_RECORD_SIZE))
-#define FLOOR_ITEM_COL(i) (*(short *)((char *)&g_floor_item0_col + (i) * FIXTURE_RECORD_SIZE))
+#define FLOOR_ITEM_ROW(i) (*(short *)((char *)&g_floor_item0_row + (i) * OBJECT_RECORD_SIZE))
+#define FLOOR_ITEM_COL(i) (*(short *)((char *)&g_floor_item0_col + (i) * OBJECT_RECORD_SIZE))
 
 /* Index of the first floor item at map position (col, row), searching from index start on, or -1.
    Only the live level has floor items to look up: returns -1 when g_automap_live is clear.
@@ -118,9 +113,9 @@ int automap_find_floor_item_at(int col, int row, int start)
 #include "world.h"
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation */
 
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * FIXTURE_RECORD_SIZE))
+#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
 
 /* Index of the first secret door (fixture of type 0x54) at map position (col, row), searching from index
    start on, or -1.  (The loop counter k is a copy of start; the count is not cached.) */
@@ -148,11 +143,11 @@ extern unsigned short g_monsters;
 #define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view of the column (high half) of the party x position, exists only to reproduce the original code generation */
 extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned short g_party_y;  extern unsigned short g_level_map; extern char *g_monster_types;
-#define MONSTER_ROW(i)   (*(short *)((char *)&g_monster0_row + (i) * FIXTURE_RECORD_SIZE))
-#define MONSTER_COL(i)   (*(short *)((char *)&g_monster0_col + (i) * FIXTURE_RECORD_SIZE))
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * FIXTURE_RECORD_SIZE))
-#define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster0_type + (i) * FIXTURE_RECORD_SIZE))
-#define MONSTER_CELL(i)  (*(unsigned short *)((char *)&g_monster0_cell + (i) * FIXTURE_RECORD_SIZE))
+#define MONSTER_ROW(i)   (*(short *)((char *)&g_monster0_row + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_COL(i)   (*(short *)((char *)&g_monster0_col + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_CELL(i)  (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
 #define CELL_WORD(c) (*(int *)((char *)&g_level_map + (c) * 2))
 
 /* Index of the first monster at (col, row), searching from index index on, that the automap may show, or -1.
@@ -165,11 +160,11 @@ int automap_find_monster_at(int col, int row, int index)
     { extern int g_view_param_a; int d; d = g_view_param_a; } /* STANDIN: dead read of a scalar this function does not use; a zero-savings memory node that steers the register allocator, exists only to reproduce the original code generation */
     for (; index < B00075618_b1.n_monsters; index++) {
         found = 0;
-        if (!(MONSTER_FLAGS(index) & MONSTER_DEAD)) {
+        if (!(MONSTER_FLAGS(index) & MONSTER_ABSENT_0B)) {
             if (mon_type_is_hostile(MONSTER_TYPE(index)) && MONSTER_COL(index) == col && MONSTER_ROW(index) == row) {
                 if (g_detect_enemies_count) found = 1;
                 else if (g_detect_undead_count) {
-                    if (*(int *)(g_monster_types + MONSTER_TYPE(index) * MONSTER_TYPE_SIZE + MONSTER_TYPE_FLAGS_OFFSET) & MONSTER_TYPE_UNDEAD) found = 1;
+                    if (*(int *)(g_monster_types + MONSTER_TYPE(index) * MONSTER_TYPE_SIZE + MTYPE_OFS_FLAGS) & MONSTER_TYPE_UNDEAD) found = 1;
                 } else {
                     if ((CELL_WORD(MONSTER_CELL(index)) & CELL_IN_VIEW) && abs(MONSTER_COL(index) - g_party_col) <= AUTOMAP_VISIBLE_RADIUS && abs(MONSTER_ROW(index) - ((short *)&g_party_y)[1]) <= AUTOMAP_VISIBLE_RADIUS) found = 1;
                 }
@@ -189,10 +184,10 @@ int automap_find_monster_at(int col, int row, int index)
 
 #include "world.h"
 
-#define MONSTER_ROW(k)   (*(short *)((char *)&g_monster0_row + (k) * FIXTURE_RECORD_SIZE))
-#define MONSTER_COL(k)   (*(short *)((char *)&g_monster0_col + (k) * FIXTURE_RECORD_SIZE))
-#define MONSTER_FLAGS(k) (*(int *)((char *)&g_monster_flags + (k) * FIXTURE_RECORD_SIZE))
-#define MONSTER_TYPE(k)  (*(unsigned short *)((char *)&g_monster0_type + (k) * FIXTURE_RECORD_SIZE))
+#define MONSTER_ROW(k)   (*(short *)((char *)&g_monster0_row + (k) * OBJECT_RECORD_SIZE))
+#define MONSTER_COL(k)   (*(short *)((char *)&g_monster0_col + (k) * OBJECT_RECORD_SIZE))
+#define MONSTER_FLAGS(k) (*(int *)((char *)&g_monster_flags + (k) * OBJECT_RECORD_SIZE))
+#define MONSTER_TYPE(k)  (*(unsigned short *)((char *)&g_monster0_type + (k) * OBJECT_RECORD_SIZE))
 
 /* Index of the first living monster at (col, row), searching from index start on, whose type is a talk
    target or a bystander (a non-hostile character), or -1.  (The count is not cached.) */
@@ -200,7 +195,7 @@ int automap_find_ally_at(int col, int row, int start)
 {
     int k;
     for (k = start; k < B00075618_b1.n_monsters; k++) {
-        if (!(MONSTER_FLAGS(k) & MONSTER_DEAD)) {
+        if (!(MONSTER_FLAGS(k) & MONSTER_ABSENT_0B)) {
             if (mon_type_is_talk_target(MONSTER_TYPE(k)) || mon_type_is_bystander(MONSTER_TYPE(k))) {
                 if (MONSTER_COL(k) == col && MONSTER_ROW(k) == row) return k;
             }
@@ -327,8 +322,8 @@ extern unsigned char g_automap_cells[];
 #define g_monster0_col_frac (*(unsigned short *)((char *)&g_monsters + 4)) /* STANDIN: view of the column fraction of monster 0, exists only to reproduce the original code generation */
 #define g_fixture0_col_frac (*(unsigned short *)((char *)&g_fixtures + 4)) /* STANDIN: view of the column fraction of fixture 0, exists only to reproduce the original code generation */
 extern unsigned short g_fixtures, g_monsters;
-#define RECORD_USHORT(rec0, i) (*(unsigned short *)((char *)&rec0 + (i) * FIXTURE_RECORD_SIZE))
-#define SAVED_FIXTURE_USHORT(off, i) (*(unsigned short *)(g_automap_saved_fixtures + (i) * FIXTURE_RECORD_SIZE + (off)))
+#define RECORD_USHORT(rec0, i) (*(unsigned short *)((char *)&rec0 + (i) * OBJECT_RECORD_SIZE))
+#define SAVED_FIXTURE_USHORT(off, i) (*(unsigned short *)(g_automap_saved_fixtures + (i) * OBJECT_RECORD_SIZE + (off)))
 
 /* Draws the objects standing on automap cell (col, row), whose top-left screen position is (screen_x, screen_y):
    fixtures (doors etc.), floor items, secret doors, allies, monsters, and the party marker when the party is on
@@ -1121,7 +1116,7 @@ void automap_print(FILE *fp, FILE *out, int tofile)
         for (row = 0, cursor = lines[2]; row < MAP_ROWS; cursor++, row++)
             if (g_automap_cells[col + MAP_COLS * row] != AUTOMAP_CLASS_NONE)
                 for (fixture = automap_find_fixture_at(col, row, 0); fixture != -1; fixture = automap_find_fixture_at(col, row, fixture + 1))
-                    if (*(unsigned short *)((char *)FIXTURE_TYPES + fixture * FIXTURE_RECORD_SIZE) >= 0x3c && *(unsigned short *)((char *)FIXTURE_TYPES + fixture * FIXTURE_RECORD_SIZE) <= 0x41) *cursor = '*';
+                    if (*(unsigned short *)((char *)FIXTURE_TYPES + fixture * OBJECT_RECORD_SIZE) >= 0x3c && *(unsigned short *)((char *)FIXTURE_TYPES + fixture * OBJECT_RECORD_SIZE) <= 0x41) *cursor = '*';
                     else *cursor = 0xfe;
         for (row = 0, label_cursor = lines[0]; row < MAP_ROWS; label_cursor++, row++)
             if (automap_note_label_at(col, row, label)) {
@@ -1230,8 +1225,8 @@ int automap_load_level(int level)
         pf_file_seek(offset_or_length, 0, file);
         pf_file_read(&g_automap_saved_fixture_count, 2, file);
         if (g_automap_saved_fixture_count) {
-            g_automap_saved_fixtures = mem_alloc(g_automap_saved_fixture_count * FIXTURE_RECORD_SIZE);
-            pf_file_read(g_automap_saved_fixtures, g_automap_saved_fixture_count * FIXTURE_RECORD_SIZE, file);
+            g_automap_saved_fixtures = mem_alloc(g_automap_saved_fixture_count * OBJECT_RECORD_SIZE);
+            pf_file_read(g_automap_saved_fixtures, g_automap_saved_fixture_count * OBJECT_RECORD_SIZE, file);
         }
         pf_file_seek(0x19, 0, file);
         pf_file_read(&offset_or_length, 4, file);

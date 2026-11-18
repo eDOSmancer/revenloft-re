@@ -117,4 +117,125 @@
 
 #define LEVEL_COUNT         32
 
+/* struct party_member.inv[] (continued) */
+#define SLOT_AMULET              18
+#define SLOT_KEY                 19     /* keys, or the quiver / pouch of a bow or sling user */
+#define SLOT_GLOVES              20     /* gloves and bracers (items 0x51, 0x53, 0x54) */
+
+/* struct party_member.effects (continued; bit n = effect_timer[n]) */
+#define EFFECT_MAX_CURE          0x00008000 /* bit 15: the next cure spell heals the maximum */
+#define EFFECT_SEE_ILLUSIONS     0x00020000 /* bit 17 */
+#define EFFECT_DETECT_UNDEAD     0x00040000 /* bit 18 */
+
+/* game clock (g_game_clock ticks) and time of day (g_time_of_day: hour in the high word) */
+#define CLOCK_TICKS_PER_HOUR     0x438  /* one game hour (clock_advance_time); rest_party advances it per rest MINUTE */
+#define CLOCK_TICKS_PER_TEN_HOURS 0x2a30 /* unit of the long effects (strength drain, potions, Dragon Scales) */
+#define TIME_OF_DAY_PER_MINUTE   0x445  /* g_time_of_day units of one minute (0x10000 per hour) */
+#define MINUTES_PER_HOUR         60
+#define MINUTES_PER_DAY          1440
+
+/* record sizes of the level tables and the data files */
+#define OBJECT_RECORD_SIZE       0x16   /* one record of g_monsters, g_fixtures, g_floor_items, g_missiles (struct placed_object) */
+#define OBJECT_TYPE_SIZE         7      /* fixture / missile type record: +0 image base, +4 frame count, +6 light */
+#define MONSTER_TYPE_SIZE        0x45   /* NPCS.DAT record (struct monster_type) */
+#define ITEM_TYPE_SIZE           0x41   /* OBJECTS.DAT record (struct item_type) */
+#define FLOOR_ITEM_MAX           300    /* capacity of the floor item list */
+#define MISSILE_MAX              150    /* capacity of the missile list */
+
+/* struct item_type: byte offsets used through byte views */
+#define ITEM_OFS_ICON            0x2d   /* icon resource number (short) */
+#define ITEM_OFS_CLASS           0x2f   /* ITEM_CLASS_* */
+#define ITEM_OFS_WEIGHT          0x30
+#define ITEM_OFS_SUB             0x31   /* container type index or charges */
+#define ITEM_OFS_AC              0x34
+#define ITEM_OFS_ENCHANT         0x37   /* magic bonus */
+
+/* struct monster_type: byte offsets used through byte views */
+#define MTYPE_OFS_RADIUS         0x16   /* 16.16 radius */
+#define MTYPE_OFS_HIT_DICE       0x1d   /* offset of its hit dice */
+#define MTYPE_OFS_FLAGS          0x3a   /* flag word (MTYPE_*) */
+
+/* monster record flag word (+8, copied from the monster type in level_enter) */
+#define MONSTER_FLEES            0x10   /* monster flags: runs away */
+#define MONSTER_SLOW             0x80   /* acts at a third of the speed */
+#define MONSTER_ABSENT           0x2000000 /* not present: dead, or hidden at this hour */
+#define MONSTER_ABSENT_0B        2      /* MONSTER_ABSENT when the flags are read from byte +0x0b */
+#define MONSTER_AMBIENT          0x4000000 /* ambient mover */
+#define MONSTER_HUNTING          0x10000000 /* monster flags: follows the party */
+#define MONSTER_WAITING          0x20000000 /* flags word: has lost the party, stands still */
+#define MONSTER_ERRATIC          0x40000000 /* flags word: moves in random directions */
+#define MONSTER_ACTIVE_MASK      0x70000000 /* any of the three movement states */
+
+/* monster and fixture type numbers */
+#define MONSTER_TYPE_STRAHD      8      /* revived by story_strahd_returns */
+#define FIXTURE_TYPE_SECRET_DOOR 0x54   /* fixture type of a secret door (the doors the "open" trigger operation acts on) */
+
+/* item type numbers */
+#define ITEM_BOW                 0x30
+#define ITEM_SLING               0x31
+#define ITEM_FIERY_OIL           0x41   /* explodes where it lands */
+#define ITEM_RING_ARMOUR         0x46   /* armour class +1 */
+#define ITEM_RING_SPELL_SLOTS    0x48   /* doubles the level 3 mage slots */
+#define ITEM_BRACERS             0x51   /* glove slot: armour class 5 without body armour */
+#define ITEM_DEXTERITY_GLOVES    0x53   /* glove slot: +1 dexterity */
+#define ITEM_STRENGTH_GLOVES     0x54   /* glove slot: strength 20 */
+#define ITEM_RETURNING_AXE       0x57   /* AXE OF HURLING: flies back to the thrower */
+#define ITEM_RETURNING_DAGGER    0x59   /* DAGGER OF THROWING: flies back to the thrower */
+#define ITEM_MAGNIFYING_GLASS    0x7a
+#define ITEM_PUZZLE_MARKER       0x89   /* the four marker objects of the seed puzzle */
+#define ITEM_SPELL_BOOK          0xa6   /* target of a mage scroll */
+#define ITEM_SCROLL_MAGE_FIRST   0xa7   /* mage scrolls 0xa7 .. 0xc9 */
+#define ITEM_SCROLL_MAGE_LAST    0xc9
+#define ITEM_SCROLL_PRIEST_FIRST 0xca   /* priest scrolls 0xca .. 0xe4 and 0x12d */
+#define ITEM_SCROLL_PRIEST_LAST  0xe4
+#define ITEM_SCROLL_PRIEST_EXTRA 0x12d
+
+/* struct container_type.kind */
+#define CONTAINER_KIND_BULLETS   3      /* sling pouch: ITEM_CLASS_BULLET only */
+#define CONTAINER_KIND_SCROLLS   4      /* scroll case: only ITEM_CLASS_SCROLL */
+#define CONTAINER_KIND_KEYS      5      /* key ring: only ITEM_CLASS_KEY */
+#define CONTAINER_KIND_ARROWS    6      /* quiver */
+
+/* class combinations (chargen_class_combo, chargen_order_classes) */
+#define COMBO_FIGHTER_THIEF      6
+#define COMBO_FIGHTER_CLERIC     7
+#define COMBO_FIGHTER_MAGE       8
+#define COMBO_CLERIC_THIEF       9
+#define COMBO_RANGER_CLERIC      10
+#define COMBO_CLERIC_MAGE        11
+#define COMBO_MAGE_THIEF         12
+#define COMBO_TRIPLE_THIEF       13     /* three classes including the thief */
+#define COMBO_TRIPLE             14     /* three classes without the thief */
+
+/* map cells (g_level_map words) and positions */
+#define CELL_IN_VIEW             0x40   /* bit 6: in the current view */
+#define CELL_SEEN_BYTE1          4      /* bit 10 (bit 2 of the second byte): seen (automap) */
+#define CELL_CENTRE              0x8000 /* fraction word of a 16.16 position: the middle of a cell */
+
+/* angles (degrees; facings are multiples of 45) */
+#define DEG_45                   0x2d   /* 8 facings of the sprites, 45 degrees each */
+#define DEG_90                   0x5a
+#define DEG_180                  0xb4
+#define DEG_360                  0x168  /* degrees in a circle; facings are degrees */
+
+/* screens and draw lists */
+#define UI_SCREEN_VIEW           0      /* g_ui_screen */
+#define UI_SCREEN_INVENTORY      1
+#define UI_SCREEN_PICTURE        2
+#define UI_SCREEN_AUTOMAP        4      /* also the spell screens */
+#define SPRITE_KIND_MONSTER      0      /* draw list entry kind */
+#define SPRITE_KIND_FIXTURE      1
+#define SPRITE_KIND_FLOOR_ITEM   2
+#define SPRITE_KIND_MISSILE      3
+#define DRAW_LIST_MAX            400    /* entries of the draw list of one page */
+#define DRAW_ENTRY_SIZE          0x16   /* bytes of one entry of the view draw list */
+#define DRAW_LIST_PAGE_BYTES     0x2260 /* DRAW_LIST_MAX * DRAW_ENTRY_SIZE */
+#define SKY_PIC_SUN              0x18   /* first sky object by day */
+
+/* sound and configuration */
+#define MUSIC_FADE_TIME          0x9c4  /* fade time of a music change */
+#define SND_SONG_SLOTS           8      /* song slots per group */
+#define CONFIG_NO_DEVICE         0x71   /* device code: no sound hardware */
+#define CONFIG_SIZE              0x100  /* the configuration block g_cfg */
+
 #endif

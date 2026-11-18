@@ -27,38 +27,14 @@ struct doll_hotspot *g_doll_hotspots;
 /* Size of one member panel along y. */
 #define PANEL_SIZE          0x50
 /* Click buttons in the mode argument of the click handlers. */
-#define CLICK_LEFT          1
-#define CLICK_RIGHT         2
+#include "keys.h"
+#include "spells.h"
 /* Ailment bits of the member status (MEMBER_POSSESSED .. MEMBER_PARALYSED). */
 #define MEMBER_AILMENTS     0x1f00
 /* Equipment slots of struct party_member.inv[] beyond those of codes.h. */
-#define SLOT_AMULET         18
-#define SLOT_KEY            19          /* the one slot that takes keys */
-#define SLOT_GLOVES         20
 /* Record layout of the item table (struct item_type, records.h) and the container kinds of struct container_type.kind. */
-#define ITEM_SIZE           0x41
-#define ITEM_OFS_ICON       0x2d
-#define ITEM_OFS_CLASS      0x2f
-#define ITEM_OFS_WEIGHT     0x30
-#define ITEM_OFS_SUB        0x31        /* container type or charges */
 #define ITEM_OFS_UNK_32     0x32        /* short; non-zero for magic items (with the enchantment) */
-#define ITEM_OFS_AC         0x34
-#define ITEM_OFS_ENCHANT    0x37
-#define CONTAINER_KIND_BULLETS 3        /* sling pouch: takes only ITEM_CLASS_BULLET */
-#define CONTAINER_KIND_SCROLLS 4        /* scroll case: only ITEM_CLASS_SCROLL */
-#define CONTAINER_KIND_KEYS 5           /* key ring: only ITEM_CLASS_KEY */
-#define CONTAINER_KIND_ARROWS 6         /* quiver: only ITEM_CLASS_ARROW */
 /* Items this module treats specially. */
-#define ITEM_RING_ARMOUR    0x46        /* ring that improves armour class by 1 */
-#define ITEM_RING_SPELL_SLOTS 0x48      /* ring whose removal refits the mage's spell slots */
-#define ITEM_BRACERS        0x51        /* worn in the glove slot: armour class 5 without body armour */
-#define ITEM_STRENGTH_GLOVES 0x54       /* glove-slot item that sets strength to 20 while worn */
-#define ITEM_DEXTERITY_GLOVES 0x53      /* glove-slot item with +1 dexterity */
-#define ITEM_SPELL_BOOK     0xa6        /* target of a mage scroll */
-#define ITEM_SCROLL_FIRST   0xa7        /* mage spell scrolls 0xa7 .. 0xc9, one per spell of levels 1 - 6 */
-#define ITEM_SCROLL_LAST    0xc9
-#define ITEM_SPELL_ITEM_FIRST 0x7e      /* the nine spell items 0x7e .. 0x86 never move once in a slot */
-#define ITEM_SPELL_ITEM_LAST 0x86
 
 /* Views of the first record of g_container_types (record of 10 bytes: container kind +4, slot list pointer +5,
    identified bits +9), of g_encumbrance_limits and of g_open_container. */
@@ -84,7 +60,7 @@ extern unsigned short g_encumbrance_limits[][5];
 int party_wears_body_armour(int member)
 {
     int body_item = g_party[member].inv[SLOT_BODY];
-    if (body_item != -1 && ((unsigned char *)g_item_types)[body_item * ITEM_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_ARMOUR) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the member * MEMBER_SIZE / body_item tie as the original under -oa */
+    if (body_item != -1 && ((unsigned char *)g_item_types)[body_item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_ARMOUR) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the member * MEMBER_SIZE / body_item tie as the original under -oa */
     return 0;
 }
 
@@ -109,7 +85,7 @@ int item_armour_enchant_bonus(int item)
     if (item == -1) return 0;
     bonus = 0;
     { int tmp; tmp = item; item = tmp; } /* STANDIN: copy out and back on the item number, its memory temp gets savings so the item-table load temps keep their order under -oa */
-    record = (unsigned char *)g_item_types + item * ITEM_SIZE;
+    record = (unsigned char *)g_item_types + item * ITEM_TYPE_SIZE;
     cls = record[ITEM_OFS_CLASS];
     if (cls >= ITEM_CLASS_SHIELD && cls <= ITEM_CLASS_CLOAK) bonus = -record[ITEM_OFS_ENCHANT];
     { int tmp; tmp = bonus; bonus = tmp; } /* STANDIN: copy out and back, +4 savings for the bonus so it sorts ahead of cls and the item copy (EDX as in the original) under -oa */
@@ -124,7 +100,7 @@ int item_armour_ac_value(int item)
 {
     int value;
     if (item == -1) return 0;
-    value = *(signed char *)(((char *)g_item_types) + item * ITEM_SIZE + ITEM_OFS_AC);
+    value = *(signed char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_AC);
     value += item_armour_enchant_bonus(item);
     return value;
 }
@@ -246,7 +222,7 @@ extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -o
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
     if (g_detect_magic_count[0]) { /* STANDIN: element 0 of the array view */
-        unsigned char *record = ((unsigned char *)g_item_types) + item * ITEM_SIZE;
+        unsigned char *record = ((unsigned char *)g_item_types) + item * ITEM_TYPE_SIZE;
         if (record[ITEM_OFS_ENCHANT] || *(short *)(record + ITEM_OFS_UNK_32)) { gfx_draw_res_remap(0, x, y, sprite, 1, g_status_tint_5); return; }
     }
     gfx_draw_res(0, x, y, sprite, 1);
@@ -268,7 +244,7 @@ int item_container_holds(short container, short item)
 {
     int k, type; short *slots; char *record;
     if (container == item) return 1;
-    record = ((char *)g_item_types) + container * ITEM_SIZE;
+    record = ((char *)g_item_types) + container * ITEM_TYPE_SIZE;
     if ((unsigned char)record[ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) {
         type = (signed char)record[ITEM_OFS_SUB];
         { int tmp; tmp = type; type = tmp; } /* STANDIN: copy out and back, +4 savings for the container type so the item-offset temps keep the original order under -oa */
@@ -287,7 +263,7 @@ int item_container_holds(short container, short item)
 int item_container_remove(short container, short item)
 {
     int offset; short *slots; int k; int type;
-    offset = container * ITEM_SIZE;
+    offset = container * ITEM_TYPE_SIZE;
     if ((unsigned char)((char *)g_item_types)[offset + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) {
         type = (signed char)((char *)g_item_types)[offset + ITEM_OFS_SUB];
         slots = *(short **)((char *)&g_container_type0_slots_p + type * 10);
@@ -368,7 +344,7 @@ int item_container_weight(int type)
     if (type != 0x14) {
         for (k = 0, slots = *(short **)(g_container_type0_slots_p + type * 10); k < g_container_types[type * 10]; slots++, k++) {
             if (*slots != -1) {
-                record = ((unsigned char *)g_item_types) + *slots * ITEM_SIZE;
+                record = ((unsigned char *)g_item_types) + *slots * ITEM_TYPE_SIZE;
                 weight += record[ITEM_OFS_WEIGHT];
                 if (record[ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) weight += item_container_weight((signed char)record[ITEM_OFS_SUB]);
             }
@@ -492,7 +468,7 @@ void inventory_describe_item(int item, int identified)
    item slots, containers counting with their contents. */
 #include "world.h"
 
-#define ITEM_BYTE(item, o) (((char *)g_item_types)[(item) * ITEM_SIZE + (o)])
+#define ITEM_BYTE(item, o) (((char *)g_item_types)[(item) * ITEM_TYPE_SIZE + (o)])
 int party_carried_weight(int member)
 {
     int sum = 0, k, item;
@@ -612,7 +588,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
    Picking up a mage scroll (items 0xa7 .. 0xc9) raises story event 0x3a. */
 void inventory_show_item_cursor(unsigned item, unsigned identified)
 {
-    if (item >= ITEM_SCROLL_FIRST && item <= ITEM_SCROLL_LAST) g_pending_story_event = 0x3a;
+    if (item >= ITEM_SCROLL_MAGE_FIRST && item <= ITEM_SCROLL_MAGE_LAST) g_pending_story_event = 0x3a;
     gfx_page_show_with_item(g_draw_page, item, identified);
     g_draw_page ^= 1;
 }
@@ -622,7 +598,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
    refreshed; raises story event 0x3a for a mage scroll in the same way. */
 void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, int y, int w, int h)
 {
-    if (item >= ITEM_SCROLL_FIRST && item <= ITEM_SCROLL_LAST) g_pending_story_event = 0x3a;
+    if (item >= ITEM_SCROLL_MAGE_FIRST && item <= ITEM_SCROLL_MAGE_LAST) g_pending_story_event = 0x3a;
     gfx_page_copy_region_with_item(g_draw_page, item, identified, x, y, w, h);
     g_draw_page ^= 1;
 }
@@ -800,7 +776,7 @@ struct panel_y_view { int value; };
 #define DOLL_S16(o) (*(short *)(party_bytes + (o) + member * MEMBER_SIZE))
 struct item_table_view { unsigned char *table; };
 #define ITEM_TABLE (((struct item_table_view *)((char *)&B00075618_b1 - 0x40))->table) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
-#define ITEM_ICON(item) (*(short *)((ITEM_TABLE) + (item) * ITEM_SIZE + ITEM_OFS_ICON))
+#define ITEM_ICON(item) (*(short *)((ITEM_TABLE) + (item) * ITEM_TYPE_SIZE + ITEM_OFS_ICON))
 /* inventory_draw_paper_doll: Draw the paper doll of a member: the body picture (picture 5 + sex, 7 + sex for the small
    races), then the icon of the item in each equipment slot at its place on the doll - key slot, body, amulet, head,
    glove slot (drawn twice, the second time mirrored), the two rings (in their boxes), the main hand (a key shows the
@@ -960,7 +936,7 @@ void inventory_draw_pack_grid(int member)
     slot_ptr = (short *)(party_bytes + member * MEMBER_SIZE + 0x40); /* STANDIN: pointer set ahead of the for, not in its init - with -ot the skip jump to the increment is then sized short as in the original */
     for (k = 0; k < 0xc; k++, slot_ptr++) {
         if (*slot_ptr != -1) {
-            record_offset = *slot_ptr * ITEM_SIZE;
+            record_offset = *slot_ptr * ITEM_TYPE_SIZE;
             if (*(volatile short *)slot_ptr == ITEM_SPELL_BOOK) gfx_draw_res(0, 0x127, g_panel_y, *(short *)(((char *)g_item_types) + record_offset + ITEM_OFS_ICON), 1);
             else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, *(short *)(((char *)g_item_types) + record_offset + ITEM_OFS_ICON), *slot_ptr);
         }
@@ -1153,10 +1129,10 @@ void inventory_swap_hand_slot(int member, int slot, int mode)
     slot_identified = party_slot_identified(member, slot);
     held_item = g_cursor.held_item;
     held_identified = g_cursor.held_identified;
-    if (slot_item >= ITEM_SPELL_ITEM_FIRST && slot_item <= ITEM_SPELL_ITEM_LAST) return;
+    if (slot_item >= ITEM_SPELL_FIRST && slot_item <= ITEM_SPELL_LAST) return;
     had_ring = party_wears_ring(member, ITEM_RING_SPELL_SLOTS);
     if (slot_item == ITEM_SPELL_BOOK) {
-        if (held_item >= ITEM_SCROLL_FIRST && held_item <= ITEM_SCROLL_LAST && member_scribe_scroll(member, held_item)) {
+        if (held_item >= ITEM_SCROLL_MAGE_FIRST && held_item <= ITEM_SCROLL_MAGE_LAST && member_scribe_scroll(member, held_item)) {
             cursor_set_held_item(-1, 0);
             inventory_describe_item(-1, 0);
         }
@@ -1408,7 +1384,7 @@ int inventory_click_doll(int member, int x, int y, int click)
     if ((click & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
     held = g_held_item;
     if (held != -1) {
-        switch (((unsigned char *)g_item_types)[held * ITEM_SIZE + ITEM_OFS_CLASS]) {
+        switch (((unsigned char *)g_item_types)[held * ITEM_TYPE_SIZE + ITEM_OFS_CLASS]) {
         case ITEM_CLASS_HELM: slot = SLOT_HEAD; break;
         case ITEM_CLASS_ARMOUR:
             slot = SLOT_BODY;
@@ -1435,9 +1411,9 @@ int inventory_click_doll(int member, int x, int y, int click)
     }
     if (slot == -1) return 0;
     slot_item = *(short *)((char *)MEMBER_INV + (slot * 2 + member * MEMBER_SIZE));
-    if ((unsigned)slot_item >= ITEM_SPELL_ITEM_FIRST && (unsigned)slot_item <= ITEM_SPELL_ITEM_LAST) return 0;
+    if ((unsigned)slot_item >= ITEM_SPELL_FIRST && (unsigned)slot_item <= ITEM_SPELL_LAST) return 0;
     if (slot == SLOT_HAND1 || slot == SLOT_HAND0) {
-        if (slot == SLOT_HAND1 && ((unsigned char *)g_item_types)[slot_item * ITEM_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) inventory_close_container_anim(member);
+        if (slot == SLOT_HAND1 && ((unsigned char *)g_item_types)[slot_item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) inventory_close_container_anim(member);
         inventory_swap_hand_slot(member, slot, 0);
         if (slot == SLOT_HAND1 && ((struct item_head *)((unsigned char *)g_item_types))[held].cls == ITEM_CLASS_CONTAINER)
             inventory_open_container_anim(member, g_container_type0_kind[((struct item_head *)((unsigned char *)g_item_types))[held].sub * 10], ((struct item_head *)((unsigned char *)g_item_types))[held].sub, held);

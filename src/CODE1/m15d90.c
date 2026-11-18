@@ -7,18 +7,7 @@
 #include "records.h"
 
 /* combination indexes of the two-class pairs */
-#define COMBO_FIGHTER_THIEF 6
-#define COMBO_FIGHTER_CLERIC 7
-#define COMBO_FIGHTER_MAGE 8
-#define COMBO_CLERIC_THIEF 9
-#define COMBO_RANGER_CLERIC 10
-#define COMBO_CLERIC_MAGE 11
-#define COMBO_MAGE_THIEF 12
-#define COMBO_TRIPLE_THIEF 13 /* three classes including the thief */
-#define COMBO_TRIPLE 14 /* three classes without the thief */
 #define START_PACK_SLOTS 10 /* pack slots (inv[0..9]) given by the starting equipment */
-#define ITEM_TYPE_SIZE 0x41 /* bytes of one item type record (struct item_type) */
-#define ITEM_TYPE_CLS_OFFSET 0x2f /* offset of struct item_type.cls */
 
 #define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
 #define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
@@ -74,7 +63,7 @@ struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS];
  extern unsigned char *g_chargen_item_types; extern struct start_equipment g_start_equipment[][6];  
 #define W(a, o) (*(short *)((a) + (o)))
 /* STANDIN: `race = 0` initialiser at the declaration and the order of the locals only reproduce the original register allocation */
-void chargen_assign_start_equipment(void) { int slot, combo, race = 0, member, i; for (member = 0; member < 2; member++) { combo = chargen_class_combo(member); race = g_chargen_party[member].race; g_chargen_party[member].inv[SLOT_HAND0] = g_start_equipment[combo][race].hand0; g_chargen_party[member].inv[SLOT_HAND1] = g_start_equipment[combo][race].hand1; g_chargen_party[member].inv[SLOT_BODY] = g_start_equipment[combo][race].body; g_chargen_party[member].inv[SLOT_HEAD] = g_start_equipment[combo][race].head; for (slot = 0; slot < START_PACK_SLOTS; slot++) g_chargen_party[member].inv[slot] = g_start_equipment[combo][race].pack[slot]; } if (chargen_class_combo(0) == chargen_class_combo(1) && g_chargen_party[0].race == g_chargen_party[1].race) for (i = 0; i < START_PACK_SLOTS; i++) if (g_chargen_item_types[g_chargen_party[1].inv[i] * ITEM_TYPE_SIZE + ITEM_TYPE_CLS_OFFSET] == ITEM_CLASS_CONTAINER) g_chargen_party[1].inv[i] = -1; }
+void chargen_assign_start_equipment(void) { int slot, combo, race = 0, member, i; for (member = 0; member < 2; member++) { combo = chargen_class_combo(member); race = g_chargen_party[member].race; g_chargen_party[member].inv[SLOT_HAND0] = g_start_equipment[combo][race].hand0; g_chargen_party[member].inv[SLOT_HAND1] = g_start_equipment[combo][race].hand1; g_chargen_party[member].inv[SLOT_BODY] = g_start_equipment[combo][race].body; g_chargen_party[member].inv[SLOT_HEAD] = g_start_equipment[combo][race].head; for (slot = 0; slot < START_PACK_SLOTS; slot++) g_chargen_party[member].inv[slot] = g_start_equipment[combo][race].pack[slot]; } if (chargen_class_combo(0) == chargen_class_combo(1) && g_chargen_party[0].race == g_chargen_party[1].race) for (i = 0; i < START_PACK_SLOTS; i++) if (g_chargen_item_types[g_chargen_party[1].inv[i] * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_CONTAINER) g_chargen_party[1].inv[i] = -1; }
 
 #undef W
 

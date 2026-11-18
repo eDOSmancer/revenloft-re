@@ -77,15 +77,7 @@ extern unsigned char g_party_x[4];
    door_try_toggle, interact_click_lock and interact_click_switch (doors, locks and wall switches), floor_item_take and
    floor_item_drop, interact_click_sprites (monsters, fixtures, floor items under the mouse), ui_show_picture and the
    end-game scene story_gather_relics_scene. The initialised data of the module closes the file. */
-#define OBJECT_RECORD_SIZE      0x16    /* monster, fixture, floor item and missile records are 0x16 bytes (struct placed_object) */
-#define MONSTER_DEAD            2       /* monster flag bit: the monster is dead / out of play */
-#define CELL_CENTRE             0x8000  /* fraction word of a 16.16 position: the middle of the cell */
-#define ANGLE_FULL              0x168   /* degrees in a circle; facings are degrees */
-#define FLOOR_ITEM_MAX          300     /* capacity of the floor item list */
-#define ITEM_RECORD_SIZE        0x41    /* bytes of one item type record (the name is at +0) */
-#define ITEM_CLASS_OFFSET       0x2f    /* item type record: item class (ITEM_CLASS_*) */
-#define ITEM_CONTAINER_OFFSET   0x31    /* item type record: container type index of a container item (signed char) */
-#define ITEM_BONUS_OFFSET       0x37    /* item type record: magic bonus, shown as " +N" once the item is identified */
+#include "story.h"
 #define DOOR_PHASE_CLOSED       0       /* door animation phase: 0 closed ... 8 fully open */
 #define DOOR_PHASE_OPEN         8
 #define DOOR_STEP_OPENING       1       /* door animation step per tick: +1 opening, 0xff (-1) closing */
@@ -98,13 +90,7 @@ extern unsigned char g_party_x[4];
 #define MAP_OBJECT_SWITCH       2
 #define MAP_OBJECT_LOCK         4
 #define MAP_OBJECT_PICTURE      10
-#define UI_SCREEN_VIEW          0       /* g_ui_screen: the 3D view */
-#define UI_SCREEN_INVENTORY     1
-#define UI_SCREEN_PICTURE       2
-#define UI_SCREEN_AUTOMAP       4
 #define ITEM_THIEVES_TOOLS      0x32U   /* the unsigned constant keeps the original's reload of the held item */
-#define ITEM_PUZZLE_MARKER      0x89    /* the four marker objects of the seed puzzle */
-#define QUEST_SEED_PUZZLE_SOLVED 0x44
 #define LEVEL_SEED_PUZZLE       16
 /* view of the high word of g_time_of_day */
 #define g_time_of_day_hi (*(short *)((char *)&g_time_of_day + 0x2))
@@ -125,7 +111,7 @@ void mon_grid_step_vector(int monster, int turn, int out_row, int out_col)
 {
     int step_dist = 0;
     int angle = ((8 - MONSTER_FACING(monster)->dir + 4 + turn) & 7) * 45;
-    if (angle >= ANGLE_FULL) angle -= ANGLE_FULL;
+    if (angle >= DEG_360) angle -= DEG_360;
     move_step_vector(out_col, out_row, step_dist, angle);
 }
 
@@ -149,14 +135,14 @@ void mon_snap_to_grid(void)
 {
     int mon, row, col;
     for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
-        if (MON_FLAGS(mon) & MONSTER_DEAD) continue;
+        if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
         *(short *)(g_monsters + mon * OBJECT_RECORD_SIZE) = CELL_CENTRE;
         *(short *)(g_monsters + mon * OBJECT_RECORD_SIZE + 4) = CELL_CENTRE;
         MON_DIR(mon).dir &= 6;
     }
     for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
-        if (MON_FLAGS(mon) & MONSTER_DEAD) continue;
+        if (MON_FLAGS(mon) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MON_TYPE(mon))) continue;
         row = MON_ROW(mon);
         col = MON_COL(mon);
@@ -486,7 +472,7 @@ extern unsigned char g_party[];
 
 struct inventory_messages { char *inventory_full; char *you_pick_up; }; extern struct inventory_messages g_msg_inventory_full; /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
 #define MEMBER_WORD(field) (*(short *)((field) + member * MEMBER_SIZE))
-#define ITEM_BYTE(item, offset) ITEM_TABLE[(item) * ITEM_RECORD_SIZE + (offset)]
+#define ITEM_BYTE(item, offset) ITEM_TABLE[(item) * ITEM_TYPE_SIZE + (offset)]
 /* Click on the panel of party member `member` at (click_x, click_y); flags bit 3 = the click carries the held item,
    bit 0 = plain click. With a spell panel open over this member the click goes to the panel. Holding an item and
    clicking: an arrow is put into the container in the member's quiver slot, a bullet into a kind-3 container (sling
@@ -505,42 +491,42 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
         held = g_cursor.held_item;
         if (held == -1) return;
         needs_pack_slot = 1;
-        if (ITEM_BYTE(held, ITEM_CLASS_OFFSET) == ITEM_CLASS_ARROW) {
+        if (ITEM_BYTE(held, ITEM_OFS_CLASS) == ITEM_CLASS_ARROW) {
             hand_item = MEMBER_WORD(g_member0_quiver);
             if (hand_item != -1) {
-                bag = &g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_CONTAINER_OFFSET)];
+                bag = &g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_OFS_SUB)];
                 for (k = 0; k < bag->slot_count; k++) {
                     slot_item = bag->slots[k];
                     if (slot_item == -1) {
                         bag->slots[k] = g_cursor.held_item;
-                        container_set_slot_identified((signed char)ITEM_BYTE(MEMBER_WORD(g_member0_quiver), ITEM_CONTAINER_OFFSET), k, g_cursor.held_identified);
+                        container_set_slot_identified((signed char)ITEM_BYTE(MEMBER_WORD(g_member0_quiver), ITEM_OFS_SUB), k, g_cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
                         break;
                     }
                 }
             }
-        } else if (ITEM_BYTE(held, ITEM_CLASS_OFFSET) == ITEM_CLASS_BULLET) {
+        } else if (ITEM_BYTE(held, ITEM_OFS_CLASS) == ITEM_CLASS_BULLET) {
             hand_slot = -1;
             hand_item = MEMBER_WORD(g_member0_inv_hand0);
             if (hand_item != -1) {
-                if (ITEM_BYTE(hand_item, ITEM_CLASS_OFFSET) == ITEM_CLASS_CONTAINER && g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_CONTAINER_OFFSET)].kind == 3) hand_slot = 0;
+                if (ITEM_BYTE(hand_item, ITEM_OFS_CLASS) == ITEM_CLASS_CONTAINER && g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_OFS_SUB)].kind == 3) hand_slot = 0;
                 else hand_item = -1;
             }
             if (hand_item == -1) {
                 hand_item = MEMBER_WORD(g_member0_inv_hand1);
                 if (hand_item != -1) {
-                    if (ITEM_BYTE(hand_item, ITEM_CLASS_OFFSET) == ITEM_CLASS_CONTAINER && g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_CONTAINER_OFFSET)].kind == 3) hand_slot = 1;
+                    if (ITEM_BYTE(hand_item, ITEM_OFS_CLASS) == ITEM_CLASS_CONTAINER && g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_OFS_SUB)].kind == 3) hand_slot = 1;
                     else hand_item = -1;
                 }
             }
             if (hand_item != -1) {
-                bag = &g_container_types[(signed char)ITEM_BYTE(*(short *)(g_member0_inv_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_CONTAINER_OFFSET)];
+                bag = &g_container_types[(signed char)ITEM_BYTE(*(short *)(g_member0_inv_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_OFS_SUB)];
                 for (k = 0; k < bag->slot_count; k++) {
                     slot_item = bag->slots[k];
                     if (slot_item == -1) {
                         bag->slots[k] = g_cursor.held_item;
-                        container_set_slot_identified((signed char)ITEM_BYTE(*(short *)(g_member0_inv_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_CONTAINER_OFFSET), k, g_cursor.held_identified);
+                        container_set_slot_identified((signed char)ITEM_BYTE(*(short *)(g_member0_inv_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_OFS_SUB), k, g_cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
                         break;
@@ -581,7 +567,7 @@ extern signed char g_open_container[];
 
 #define MEMBER_FLAG_WORD(member) (*(unsigned short *)(MEMBER0_FLAGS + (member) * MEMBER_SIZE))
 #define HAND_ITEM(member, hand) (*(short *)(g_member0_inv_hand0 + (member) * MEMBER_SIZE + (hand) * 2))
-#define ITEM_BYTE(item, offset) ITEM_TABLE[(item) * ITEM_RECORD_SIZE + (offset)]
+#define ITEM_BYTE(item, offset) ITEM_TABLE[(item) * ITEM_TYPE_SIZE + (offset)]
 /* Click on hand button `hand` (0 or 1) of party member `member`; flags bit 3 = the click carries the held item,
    bit 0 = plain click. Carrying an item: it is swapped with the item in the hand, unless that item (types 0x7e..0x86)
    is fixed there or the held item is a piece of worn gear (helm, armour, ring, amulet, gloves, cloak); the hand
@@ -594,13 +580,13 @@ void hud_click_hand(int member, int hand, int flags)
     int tt; /* STANDIN: named temp for panel_x (declared last: lowest local id) */
     if (MEMBER_FLAG_WORD(member) & MEMBER_GONE) return;
     if (flags & 8) {
-        tt = member % 2 * 0x35 + 4 + member / 2 * 0xd3; /* STANDIN: panel_x copied through tt: an extra register-allocator node, so that the (signed char)ITEM_BYTE(held, ITEM_CONTAINER_OFFSET) * 10 temp sorts ahead of the idiv EDX temp and takes ECX as in the original */
+        tt = member % 2 * 0x35 + 4 + member / 2 * 0xd3; /* STANDIN: panel_x copied through tt: an extra register-allocator node, so that the (signed char)ITEM_BYTE(held, ITEM_OFS_SUB) * 10 temp sorts ahead of the idiv EDX temp and takes ECX as in the original */
         panel_x = tt;
         old_item = HAND_ITEM(member, hand);
         if (old_item >= 0x7e && old_item <= 0x86) return;
         held = g_cursor.held_item;
         held_identified = g_cursor.held_identified;
-        item_class = ITEM_BYTE(held, ITEM_CLASS_OFFSET);
+        item_class = ITEM_BYTE(held, ITEM_OFS_CLASS);
         if (item_class == ITEM_CLASS_HELM || item_class == ITEM_CLASS_ARMOUR || item_class == ITEM_CLASS_CLOAK || item_class == ITEM_CLASS_AMULET || item_class == ITEM_CLASS_GLOVES || item_class == ITEM_CLASS_RING) return;
         gfx_set_draw_page(g_draw_page);
         slot = hand + SLOT_HAND0;
@@ -619,10 +605,10 @@ void hud_click_hand(int member, int hand, int flags)
                 g_open_container[member * 4 + 2] = -1;
                 g_open_container[member * 4 + 3] = -1;
             }
-            if (ITEM_BYTE(held, ITEM_CLASS_OFFSET) == ITEM_CLASS_CONTAINER) {
-                container_idx = (signed char)ITEM_BYTE(held, ITEM_CONTAINER_OFFSET);
+            if (ITEM_BYTE(held, ITEM_OFS_CLASS) == ITEM_CLASS_CONTAINER) {
+                container_idx = (signed char)ITEM_BYTE(held, ITEM_OFS_SUB);
                 g_open_container[member * 4] = g_container_type0_kind[container_idx * 10];
-                g_open_container[member * 4 + 1] = ITEM_BYTE(held, ITEM_CONTAINER_OFFSET);
+                g_open_container[member * 4 + 1] = ITEM_BYTE(held, ITEM_OFS_SUB);
                 g_open_container[member * 4 + 2] = 3;
                 g_open_container[member * 4 + 3] = held;
             }
@@ -726,8 +712,8 @@ void floor_item_drop(int screen_col, int item_type, int identified, int origin_c
     int angle, pos[2], cell, count, rec;
     if (thrown) {
         angle = g_party_facing - (screen_col - 0xa0) / 3;
-        if (angle < 0) angle += ANGLE_FULL;
-        if (angle >= ANGLE_FULL) angle -= ANGLE_FULL;
+        if (angle < 0) angle += DEG_360;
+        if (angle >= DEG_360) angle -= DEG_360;
         move_step_vector(&pos[0], &pos[1], 0x18000, angle);
         pos[1] += origin_row;
         pos[0] += origin_col;
@@ -1069,11 +1055,6 @@ extern int view_sprite_screen_box(struct sprite_entry *entry, int min_scale); /*
 #include <string.h>
 #include "world.h"
 #define g_text_buf ((char *)g_text_buf)
-#define DRAW_LIST_BYTES         0x2260  /* bytes of the sorted draw list of one page (400 entries of OBJECT_RECORD_SIZE) */
-#define SPRITE_KIND_MONSTER     0       /* kind field of a draw list entry */
-#define SPRITE_KIND_FIXTURE     1
-#define SPRITE_KIND_FLOOR_ITEM  2
-#define SPRITE_KIND_MISSILE     3
 #define CLICK_MIN_SCALE         0x1e    /* sprites smaller than this scale level cannot be clicked */
 #define ATTACK_MIN_SCALE        0x39    /* monsters farther than this scale level cannot be attacked by a click */
 extern unsigned short g_view_draw_list;
@@ -1099,9 +1080,9 @@ int interact_click_sprites(int x, int y, int fl)
     int rank, k, off, index, kind; unsigned item; char *entry;
     for (rank = g_view_draw_count[g_draw_page ^ 1] - 1; rank >= 0; rank--) {
         for (k = 0, off = 0; k < g_view_draw_count[g_draw_page ^ 1]; off += OBJECT_RECORD_SIZE, k++) {
-            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * DRAW_LIST_BYTES + off) == rank) break;
+            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + off) == rank) break;
         }
-        entry = (char *)&g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_BYTES + k * OBJECT_RECORD_SIZE;
+        entry = (char *)&g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + k * OBJECT_RECORD_SIZE;
         if (ENTRY_WORD(entry, 8) == SPRITE_KIND_MISSILE) continue;
         if (ENTRY_WORD(entry, 8) == SPRITE_KIND_FIXTURE && !fixture_type_is_clickable(*(unsigned short *)((char *)&g_fixture0_type + ENTRY_WORD(entry, 6) * OBJECT_RECORD_SIZE))) continue;
         if (!view_sprite_screen_box(entry, CLICK_MIN_SCALE)) continue;
@@ -1112,10 +1093,10 @@ int interact_click_sprites(int x, int y, int fl)
             item = *(unsigned short *)((char *)&g_floor_item0_type + index * OBJECT_RECORD_SIZE);
             floor_item_take(index);
             strcpy(g_text_buf, g_msg_you_pick_up);
-            strcat(g_text_buf, ((char *)g_item_types) + item * ITEM_RECORD_SIZE);
-            if (g_held_item_flag && ((char *)g_item_types)[item * ITEM_RECORD_SIZE + ITEM_BONUS_OFFSET]) {
+            strcat(g_text_buf, ((char *)g_item_types) + item * ITEM_TYPE_SIZE);
+            if (g_held_item_flag && ((char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_ENCHANT]) {
                 strcat(g_text_buf, " +");
-                strcat(g_text_buf, str_int_to_dec((unsigned char)((char *)g_item_types)[item * ITEM_RECORD_SIZE + ITEM_BONUS_OFFSET]));
+                strcat(g_text_buf, str_int_to_dec((unsigned char)((char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_ENCHANT]));
             }
             hud_msg_post(g_text_buf);
             if ((item == 0x87 && party_has_item(0x88) && party_has_item(0x74) && party_has_item(0xe9))
@@ -1130,7 +1111,7 @@ int interact_click_sprites(int x, int y, int fl)
             if (mon_type_is_talk_target(k) && (fl & 1)) return interact_talk_npc(index, kind);
             if (mon_type_is_bystander(k) && (fl & 1)) return interact_greet_npc(index, kind);
             if (!mon_type_is_hostile(k)) continue;
-            if (*(int *)((char *)&(*(int *)&g_monster_flags) + ENTRY_WORD(entry, 6) * OBJECT_RECORD_SIZE) & MONSTER_DEAD) continue;
+            if (*(int *)((char *)&(*(int *)&g_monster_flags) + ENTRY_WORD(entry, 6) * OBJECT_RECORD_SIZE) & MONSTER_ABSENT_0B) continue;
             if (((ENTRY_WORD(entry, 2) - 0x7d00) >> 3) < ATTACK_MIN_SCALE) continue;
             if ((fl & 1) && member_hand_usable(g_active_hand / 2, g_active_hand % 2) && member_hand_can_attack(g_active_hand / 2, g_active_hand % 2))
                 item_use_hand(g_active_hand / 2, g_active_hand % 2, ENTRY_WORD(entry, 6));

@@ -35,19 +35,14 @@ unsigned char *g_text_font;
    132 byte run buffer. */
 #include "vmode.h"
 #define g_vmode_rows (g_vmode.rows)
-#define STREAM_BUFFER_SIZE 0x400   /* the stream reads the file in 1 KB blocks */
-#define FONT_WIDTHS_OFFSET 4       /* glyph width table of a font block starts after the sprite set pointer */
-#define SPRITE_SET_HEADER_SIZE 8   /* size, count, width, height / 8, flags of a sprite set in memory */
+#include "rescodes.h"
 #define SPRITE_FILE_HEADER_SIZE 8  /* header of a sprite file (and of the trailer of a packed font) */
 #define SPRITE_KEY_NONE 0xff       /* key colour value: the sprite has no transparent colour */
-#define SPRITE_FLAG_KEY 0x80       /* flags bit 7: a key colour byte precedes the pixels */
 #define COMPRESSION_RAW 0
 #define COMPRESSION_RLE 1
 #define COMPRESSION_LZW 2          /* not supported */
 #define COMPRESSION_LZSS 3
 #define RES_ENTRY_LEN_OFFSET 3     /* resource entry: +3 data length (16 bit), +5 data pointer; 9 bytes */
-#define RES_ENTRY_DATA_OFFSET 5
-#define RES_ENTRY_SIZE 9
 
 /* Selects file handle `fd` as the source of the byte stream (stream_begin starts reading from it). */
 void stream_set_file(int fd) { g_stream_fd = fd; }

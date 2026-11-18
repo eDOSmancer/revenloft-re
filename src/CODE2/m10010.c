@@ -14,37 +14,13 @@
    A trigger script is 1 count byte followed by up to 5 operations of 5 bytes; operation k occupies bytes
    [5k+1 .. 5k+5] of the script: opcode, row, column, argument, second argument. */
 
-#define TRIGGER_SCRIPT_SIZE 0x1a        /* bytes per trigger script */
-#define TRIGGER_OP_SIZE     5           /* bytes per operation */
-#define FIXTURE_RECORD_SIZE 0x16        /* bytes per fixture (door) record */
-#define FIXTURE_TYPE_SECRET_DOOR   0x54        /* fixture type of a secret door (the doors the "open" trigger operation acts on) */
-#define MONSTER_TYPE_STRAHD 8           /* monster type revived by story_strahd_returns */
+#include "story.h"
 
 /* quest flags (file-local; the numbers are the bit indices of the 256 quest flags) */
-#define QUEST_STRAHD_RETURNED       0x3a
-#define QUEST_POSSESSION_ACTIVE     0x3c    /* a party member is currently possessed */
-#define QUEST_POSSESSION_OVER       0x3d    /* possession already happened and was ended */
-#define QUEST_IRMGARDE_WALL_BROKEN  0x46
 
 /* trigger opcodes (operation byte 1) */
-#define TRIG_OPEN           0
-#define TRIG_CLOSE          1
-#define TRIG_TOGGLE         2
-#define TRIG_LAUNCH_MISSILE 3
-#define TRIG_SET_DECORATION 4
-#define TRIG_SOUND_EFFECT   5
-#define TRIG_MUSIC          6
-#define TRIG_SHOW_TEXT      7
-#define TRIG_QUEST_SET      8
-#define TRIG_QUEST_CLEAR    9
-#define TRIG_QUEST_TOGGLE   10
-#define TRIG_STORY          11
-#define TRIG_STORY_EVENT    12
 
 /* arguments of TRIG_STORY; any other value is the number of a cinematic */
-#define STORY_STRAHD_RETURNS    11
-#define STORY_POSSESS_MEMBER    12
-#define STORY_IRMGARDE_WALL     13
 
 #include "world.h"
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of the type field of fixture 0, exists only to reproduce the original code generation */
@@ -53,10 +29,10 @@ extern unsigned char g_fixtures[];
 #define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view of the row field of fixture 0, exists only to reproduce the original code generation */
 #define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view of the column field of fixture 0, exists only to reproduce the original code generation */
 
-#define FIXTURE_TYPE(i)  (*(unsigned short *)((char *)&g_fixture0_type + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_COL(i)   (*(short *)((char *)&g_fixture0_col + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_ROW(i)   (*(short *)((char *)&g_fixture0_row + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_STATE(i) (*(unsigned short *)((char *)&g_fixture0_state + (i) * FIXTURE_RECORD_SIZE))
+#define FIXTURE_TYPE(i)  (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_COL(i)   (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_ROW(i)   (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_STATE(i) (*(unsigned short *)((char *)&g_fixture0_state + (i) * OBJECT_RECORD_SIZE))
 
 /* Trigger operation "open" on a map square that holds a door fixture rather than a cell object: finds the
    first door fixture at (col, row) and sets bits 6-8 of its state word to the value 1 (the "open" state).

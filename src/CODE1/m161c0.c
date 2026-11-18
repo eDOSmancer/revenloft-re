@@ -10,9 +10,7 @@ struct find_t g_find_record;
    for printing, file access (open / read / write / seek / find / delete), drives and directories, and the
    BIOS tick counter. Main entry points: pf_file_open_read, pf_file_read, pf_file_seek_entry,
    pf_file_size, pf_dos_print, pf_chdir. */
-#define OPEN_BINARY 0x200 /* open() mode: binary, read only */
-#define OPEN_BINARY_RDWR 0x202 /* open() mode: binary, read and write */
-#define CREATE_MODE_RW 0x180 /* creat() permissions: read and write */
+#include "pfcodes.h"
 #include "vmode.h"
 #define g_vmode_rows (g_vmode.rows)
 #include <dos.h>
@@ -70,15 +68,15 @@ long pf_file_size(char *path) { if (!_dos_findfirst(path, 0, &g_find_record)) re
 
 /* Opens the file `name` for binary reading. Returns the handle, or -1 on failure. */
 int open(const char *, int, ...);
-int pf_file_open_read(char *name) { return open(name, OPEN_BINARY); }
+int pf_file_open_read(char *name) { return open(name, OPEN_READ_BINARY); }
 
 /* Opens the file `name` for binary reading and writing. Returns the handle, or -1 on failure. */
 int open(const char *, int, ...);
-int pf_file_open_rw(char *name) { return open(name, OPEN_BINARY_RDWR); }
+int pf_file_open_rw(char *name) { return open(name, OPEN_RDWR_BINARY); }
 
 /* Creates (or truncates) the file `name` with read / write permission. Returns the handle, or -1. */
 int creat(const char *, int);
-int pf_file_create(char *name) { return creat(name, CREATE_MODE_RW); }
+int pf_file_create(char *name) { return creat(name, CREATE_PERMISSIONS); }
 
 /* Closes the file handle `fd`. */
 int close(int);

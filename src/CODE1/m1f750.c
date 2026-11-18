@@ -8,7 +8,7 @@
    destination block. */
 #define LX_IMAGE_IN_MEMORY 1
 #define LX_ALLOC_DEST 4
-#define LX_O_BINARY 0x200 /* open() mode: binary read */
+#include "pfcodes.h"
 /* STANDIN: the 4-byte initialiser of the signature buffer used by lx_image_size sits between lx_read and
    lx_image_size in the code segment, as in the original image */
 void *memcpy(void *, const void *, unsigned); int read(int, void *, unsigned); long lseek(int, long, int); long tell(int);
@@ -32,7 +32,7 @@ int lx_image_size(char *name, int flags)
     total = 0;
     if (flags & LX_IMAGE_IN_MEMORY) fd = (int)name;
     else {
-        fd = open(name, LX_O_BINARY);
+        fd = open(name, OPEN_READ_BINARY);
         if (fd == -1) return 0;
     }
     lx_read(fd, 0x3c, flags, &header_offset, 4);
@@ -75,7 +75,7 @@ void *lx_load(char *name, int flags, char *dst)
     page_total = 0;
     if (flags & LX_IMAGE_IN_MEMORY) fd = (int)name;
     else {
-        fd = open(name, LX_O_BINARY);
+        fd = open(name, OPEN_READ_BINARY);
         if (fd == -1) return 0;
     }
     size = lx_image_size(name, flags);

@@ -26,10 +26,8 @@
 #define g_vmode_last_rect_y (g_vmode.last_y)   /* column, */
 #define g_vmode_last_rect_w (g_vmode.last_w)   /* rows, */
 #define g_vmode_last_rect_h (g_vmode.last_h)   /* columns */
-#define VMODE_TEXT 0xff        /* mode number / state value: text mode */
+#include "pfcodes.h"
 #define SPLIT_ROW_NONE 0xff    /* no split screen */
-#define PALETTE_COLOURS 0x100
-#define PALETTE_BYTES 0x300    /* 256 entries of 6-bit R, G, B */
 #define CLIP_RECT_BYTES 0x10   /* the four ints of the clip window */
 
 /* Header of a picture or sprite as the clip routines read it: +4 rows (16 bit), +6 columns / 8. */

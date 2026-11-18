@@ -20,13 +20,10 @@ int g_saved_opt_music;
 /* sizes of the title screen and the palette, key codes, resource numbers (offsets from g_res_base_hud) */
 #define SCREEN_WIDTH 0x190
 #define SCREEN_HEIGHT 0x140
-#define PALETTE_BYTES 0x300
-#define KEY_ENTER 0x0d
-#define KEY_BACKSPACE 8
-#define KEY_ESC 0x1b
-#define MUSIC_FADE_TIME 0x9c4           /* time of a music fade */
-#define RES_CURSOR_SHAPES 0x2f          /* the cursor shape table */
-#define CURSOR_SHAPES_SIZE 0x1614
+#include "codes.h"
+#include "keys.h"
+#include "pfcodes.h"
+#include "rescodes.h"
 #define RES_PANEL_TILES 0x35            /* tiles of the stone panel of the manual check */
 #define RES_INTRO_CARD0 0x4f            /* the three title cards of the intro: +0, +1, +2 */
 #define RES_TITLE_BACKGROUND 0x52       /* title screen background (also the last card of the intro) */
@@ -338,7 +335,7 @@ int front_play_title_animation(void)
         }
         pf_video_copy_page(g_draw_page ^ 1);
         while (frame_end > pf_ticks()) {
-            if (pf_key_peek() == KEY_ESC) {
+            if (pf_key_peek() == KEY_ESCAPE) {
                 skipped = 1;
                 break;
             }
@@ -402,7 +399,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
             while (deadline > pf_ticks())
-                if (pf_key_peek() == KEY_ESC) {
+                if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -415,7 +412,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
             while (deadline > pf_ticks())
-                if (pf_key_peek() == KEY_ESC) {
+                if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -429,7 +426,7 @@ void front_intro_and_title(void)
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             while (deadline > pf_ticks())
-                if (pf_key_peek() == KEY_ESC) {
+                if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }
@@ -443,7 +440,7 @@ void front_intro_and_title(void)
             gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             while (deadline > pf_ticks())
-                if (pf_key_peek() == KEY_ESC) {
+                if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
                 }

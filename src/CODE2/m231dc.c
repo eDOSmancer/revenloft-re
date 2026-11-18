@@ -33,19 +33,21 @@ extern unsigned char g_fixtures[];
 #define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view, g_fixtures + 0x2 */
 #define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view, g_fixtures + 0x6 */
    extern unsigned char g_fixtures[];
-#define FIXTURE_RECORD_SIZE 0x16
+#include "keys.h"
+#include "pfcodes.h"
+#include "story.h"
 #define STORY_DOOR_TYPE     0x3c
 #define STORY_DOOR_ROW      0x1f
 #define STORY_DOOR_COL      0xd
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * FIXTURE_RECORD_SIZE))
-#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * FIXTURE_RECORD_SIZE))
+#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
 void level_remove_story_door(void)
 {
     int i;
     for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         if (FIXTURE_ROW(i) == STORY_DOOR_ROW && FIXTURE_COL(i) == STORY_DOOR_COL && FIXTURE_TYPE(i) == STORY_DOOR_TYPE) {
-            memmove(g_fixtures + i * FIXTURE_RECORD_SIZE, g_fixtures + (i + 1) * FIXTURE_RECORD_SIZE, (B00075618_b1.n_fixtures - i - 1) * FIXTURE_RECORD_SIZE);
+            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (B00075618_b1.n_fixtures - i - 1) * OBJECT_RECORD_SIZE);
             B00075618_b1.n_fixtures--;
             return;
         }
@@ -62,15 +64,8 @@ extern struct cine_sequence g_cine_seq;
 
 /* Size of the chunk buffer g_cine_buf: one 320 x 400 picture of one byte per pixel. */
 #define CINE_BUF_SIZE       0x1f400
-#define PALETTE_BYTES       0x300       /* 256 colours x 3 */
 #define PICTURE_ROWS        400
 #define PICTURE_WIDTH       0x140       /* 320 pixels per row */
-#define MUSIC_FADE_TIME     0x9c4       /* argument of snd_music_fade_out / snd_music_play_fade */
-#define KEY_ESC             0x1b
-#define CINE_SCENE_INTRO       0
-#define CINE_SCENE_PROLOGUE    12       /* plays without touching the music state */
-#define CINE_SCENE_ENDING      10
-#define CINE_SCENE_ENDING_DEAD 11       /* ending variant when no living member is left */
 #define CINE_CAPTION_STRING    0x324    /* resource string number of caption 0 (command 7 adds its index) */
 #define MUSIC_KEEP_ALL         (-1)     /* scene leaves the music stopped (group value of cine_end) */
 #define MUSIC_SCENE_OWN        (-2)     /* scene started its own music (group value of cine_end) */
@@ -340,7 +335,7 @@ int cine_play_frames(void)
         }
         if (g_cine_timed) sys_wait_ticks(g_cine_timed_delay, 0); else sys_wait_ticks(g_cine_frame_delay, 0);
         sys_poll_quit();
-        if (pf_key_peek() == KEY_ESC) {
+        if (pf_key_peek() == KEY_ESCAPE) {
             aborted = 1;
             break;
         }

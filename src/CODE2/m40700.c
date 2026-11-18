@@ -12,26 +12,7 @@ unsigned char g_kbd_held_keys[12];
    pf_ticks, pf_key_pending / pf_key_get / pf_key_peek, pf_shift_state. */
 
 /* scan codes and shift-state bits */
-#define SCAN_Q            0x10
-#define SCAN_CTRL         0x1d
-#define SCAN_LSHIFT       0x2a
-#define SCAN_RSHIFT       0x36
-#define SCAN_ALT          0x38
-#define SCAN_SPACE        0x39
-#define SCAN_F9           0x43
-#define SCAN_P            0x19
-#define SCAN_KEYPAD_FIRST 0x47          /* Home .. Del of the keypad: 0x47 .. 0x51 */
-#define SCAN_KEYPAD_LAST  0x51
-#define SCAN_HOME         0x47
-#define SCAN_UP           0x48
-#define SCAN_PGUP         0x49
-#define SCAN_LEFT         0x4b
-#define SCAN_RIGHT        0x4d
-#define SCAN_DOWN         0x50
-#define SHIFT_LEFT        1
-#define SHIFT_RIGHT       2
-#define SHIFT_ALT         4
-#define SHIFT_CTRL        8
+#include "keys.h"
 /* hardware */
 #define PORT_KBD_DATA     0x60
 #define PORT_KBD_CONTROL  0x61          /* bit 7 set then cleared acknowledges the key to the keyboard */
@@ -103,7 +84,7 @@ void kbd_held_add(int key)
     switch (key) {
     case SCAN_UP: g_move_intent_a = 3; g_move_intent_b = -1; break;
     case SCAN_HOME: g_move_intent_a = 1; g_move_intent_b = -1; break;
-    case SCAN_PGUP: g_move_intent_a = 1; g_move_intent_b = 1; break;
+    case SCAN_PAGE_UP: g_move_intent_a = 1; g_move_intent_b = 1; break;
     case SCAN_LEFT: g_move_intent_a = 2; g_move_intent_b = -1; break;
     case SCAN_RIGHT: g_move_intent_a = 2; g_move_intent_b = 1; break;
     case SCAN_DOWN: g_move_intent_a = 0; g_move_intent_b = 1; break;
@@ -160,17 +141,17 @@ void __interrupt __far irq_keyboard_handler(void)
     _disable();
     if (scan > 0x80) {
         scan &= 0x7f;
-        if (scan == SCAN_LSHIFT) g_kbd_shift &= ~SHIFT_LEFT;
-        else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~SHIFT_RIGHT;
-        else if (scan == SCAN_ALT) g_kbd_shift &= ~SHIFT_ALT;
-        else if (scan == SCAN_CTRL) g_kbd_shift &= ~SHIFT_CTRL;
+        if (scan == SCAN_LSHIFT) g_kbd_shift &= ~KBD_SHIFT_LEFT;
+        else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~KBD_SHIFT_RIGHT;
+        else if (scan == SCAN_ALT) g_kbd_shift &= ~KBD_SHIFT_ALT;
+        else if (scan == SCAN_CTRL) g_kbd_shift &= ~KBD_SHIFT_CTRL;
         else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) kbd_held_remove(scan);
         else g_kbd_key = g_kbd_last_move_key;
     } else {
-        if (scan == SCAN_LSHIFT) g_kbd_shift |= SHIFT_LEFT;
-        else if (scan == SCAN_RSHIFT) g_kbd_shift |= SHIFT_RIGHT;
-        else if (scan == SCAN_ALT) g_kbd_shift |= SHIFT_ALT;
-        else if (scan == SCAN_CTRL) g_kbd_shift |= SHIFT_CTRL;
+        if (scan == SCAN_LSHIFT) g_kbd_shift |= KBD_SHIFT_LEFT;
+        else if (scan == SCAN_RSHIFT) g_kbd_shift |= KBD_SHIFT_RIGHT;
+        else if (scan == SCAN_ALT) g_kbd_shift |= KBD_SHIFT_ALT;
+        else if (scan == SCAN_CTRL) g_kbd_shift |= KBD_SHIFT_CTRL;
         else {
             if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
                 kbd_held_add(scan);
@@ -179,7 +160,7 @@ void __interrupt __far irq_keyboard_handler(void)
             g_kbd_key = scan;
         }
     }
-    if (g_kbd_key == SCAN_Q && (g_kbd_shift & SHIFT_ALT)) {
+    if (g_kbd_key == SCAN_Q && (g_kbd_shift & KBD_SHIFT_ALT)) {
         g_sys_flags |= 1;
         g_kbd_key = 0;
     } else if (g_kbd_key == SCAN_F9) {

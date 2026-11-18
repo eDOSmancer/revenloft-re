@@ -13,7 +13,7 @@ struct SNDCFG *g_snd_cfg;
    Entry points: snd_music_init, snd_music_shutdown, snd_music_play, snd_music_play_fade, snd_music_start,
    snd_music_switch, snd_music_stop, snd_music_fade_out, snd_music_set_volume, snd_music_set_enabled. */
 
-#define SND_SONG_SLOTS 8            /* number of sequence slots (songs per group) */
+#include "codes.h"
 #define SND_SEQ_BUF_SIZE 0xc800     /* size of the DOS-memory buffer that holds the current group */
 #define TIMBRE_ENTRY_SIZE 6         /* timbre bank directory entry: patch, bank, 32-bit offset */
 #define AIL_SEQ_FREE 0              /* AIL sequence status: slot free */

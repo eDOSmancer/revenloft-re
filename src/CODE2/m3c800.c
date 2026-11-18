@@ -37,14 +37,7 @@ int g_party_prev_row;
 #define MOVER_PROBE    (-2)             /* a test that must not trigger anything */
 #define MOVER_MISSILE  0x190            /* a missile; 0 .. 0x18f are monster indices */
 /* facing angles are in degrees */
-#define DEG_360  0x168
-#define DEG_180  0xb4
-#define DEG_90   0x5a
-#define DEG_45   0x2d
-#define FIX_HALF 0x8000                 /* 16.16 fraction: middle of a cell */
-#define MONSTER_TYPE_SIZE   0x45        /* bytes of a monster type record (sizeof(struct monster_type)) */
-#define MTYPE_RADIUS_OFFSET 0x16        /* its radius member, 16.16 units */
-#define KEY_ESCAPE 0x1b
+#include "keys.h"
 #include "world.h"
 extern struct monster g_monsters[];  extern unsigned char *g_monster_types;
 /* True if the point (row, col) lies within reach of a living monster (not monster skip; -1 skips none): inside the
@@ -60,7 +53,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
             col_lo = col_hi;
             row_hi = g_monsters[i].row;
             row_lo = row_hi;
-            reach = *(unsigned short *)(g_monster_types + g_monsters[i].type * MONSTER_TYPE_SIZE + MTYPE_RADIUS_OFFSET) + 1000;
+            reach = *(unsigned short *)(g_monster_types + g_monsters[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS) + 1000;
             col_lo -= reach;
             col_hi += reach;
             row_lo -= reach;
@@ -88,7 +81,7 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
             col_lo = col_hi;
             row_hi = monster_table[i].row;
             row_lo = row_hi;
-            radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_RADIUS_OFFSET);
+            radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS);
             col_lo -= radius;
             col_hi += radius;
             row_lo -= radius;
@@ -151,9 +144,9 @@ void story_finale_enter(void)
 {
     int vladislav, tatiana, irmgarde, i;
     ((short *)&party_col_fx)[1] = 0x26;
-    ((short *)&party_col_fx)[0] = FIX_HALF;
+    ((short *)&party_col_fx)[0] = CELL_CENTRE;
     ((short *)&party_row_fx)[1] = 0x37;
-    ((short *)&party_row_fx)[0] = FIX_HALF;
+    ((short *)&party_row_fx)[0] = CELL_CENTRE;
     g_party_facing = DEG_90;
     level_enter(0x18);
     g_pending_story_event = 0x12;
@@ -233,17 +226,17 @@ int move_fixture_blocks(unsigned row, unsigned col, int who)
                     if (fixture_table[i].st == 1) {
                         if (g_level == 0x17) {
                             ((short *)&party_col_fx)[1] = 3;
-                            ((short *)&party_col_fx)[0] = FIX_HALF;
+                            ((short *)&party_col_fx)[0] = CELL_CENTRE;
                             ((short *)&party_row_fx)[1] = 0xa;
-                            ((short *)&party_row_fx)[0] = FIX_HALF;
+                            ((short *)&party_row_fx)[0] = CELL_CENTRE;
                             view_set_facing(DEG_180);
                             level_enter(0x13);
                             return 2;
                         } else if (g_level == 0xa) {
                             ((short *)&party_col_fx)[1] = 6;
-                            ((short *)&party_col_fx)[0] = FIX_HALF;
+                            ((short *)&party_col_fx)[0] = CELL_CENTRE;
                             ((short *)&party_row_fx)[1] = 0x3e;
-                            ((short *)&party_row_fx)[0] = FIX_HALF;
+                            ((short *)&party_row_fx)[0] = CELL_CENTRE;
                             view_set_facing(DEG_180);
                             level_enter(6);
                             return 2;
@@ -302,7 +295,7 @@ void story_mirror_flight(void)
             COL_INT = 0xd;
             ROW_INT = 0x23;
             g_party_facing = DEG_180;
-            COL_FRAC = ROW_FRAC = FIX_HALF;
+            COL_FRAC = ROW_FRAC = CELL_CENTRE;
             level_enter(0x11);
         }
     }
@@ -311,7 +304,7 @@ void story_mirror_flight(void)
         COL_INT = 0xd;
         ROW_INT = 0x23;
         g_party_facing = DEG_180;
-        COL_FRAC = ROW_FRAC = FIX_HALF;
+        COL_FRAC = ROW_FRAC = CELL_CENTRE;
         level_enter(0x11);
     }
 }
@@ -344,9 +337,9 @@ int story_mirror_touch(int slot)
             }
             if (g_level == 0x10 || g_level == 0x11) {
                 ((short *)&party_col_fx)[1] = 0x21;
-                ((short *)&party_col_fx)[0] = FIX_HALF;
+                ((short *)&party_col_fx)[0] = CELL_CENTRE;
                 ((short *)&party_row_fx)[1] = 2;
-                ((short *)&party_row_fx)[0] = FIX_HALF;
+                ((short *)&party_row_fx)[0] = CELL_CENTRE;
                 g_party_facing = 0;
                 level_enter(0x1f);
                 return 1;
@@ -450,9 +443,9 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     int play_sound, old_level, i, radius; unsigned col_lo, col_hi, row_lo, row_hi;
     play_sound = move_cell_has_exit_gate(from_col, from_row);
     ((short *)&g_party_x)[1] = to_col;
-    ((short *)&g_party_x)[0] = FIX_HALF;
+    ((short *)&g_party_x)[0] = CELL_CENTRE;
     ((short *)&g_party_y)[1] = to_row;
-    ((short *)&g_party_y)[0] = FIX_HALF;
+    ((short *)&g_party_y)[0] = CELL_CENTRE;
     g_party_facing += turns * DEG_45;
     while (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
     view_set_facing(g_party_facing);
@@ -464,7 +457,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
         col_lo = col_hi;
         row_hi = monster_table[i].row;
         row_lo = row_hi;
-        radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_RADIUS_OFFSET);
+        radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_RADIUS);
         col_lo -= radius * 2;
         col_hi += radius * 2;
         row_lo -= radius * 2;

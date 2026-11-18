@@ -79,18 +79,8 @@ char g_chargen_text_buf[1024];
 #define CLASS_LEVEL_COUNT 20 /* levels in a row of g_class_xp_table */
 #define NAME_MAX_CHARS 15
 #define NAME_FIELD_WIDTH 0x30 /* pixels */
-#define ITEM_TYPE_SIZE 0x41 /* bytes of one item type record (struct item_type) */
 #define GREY_RAMP_COUNT 0x1c /* palette entries 0..27 are the grey ramp the grey tables map to */
 /* class combination indexes of chargen_order_classes (the same numbering as m15d90.c) */
-#define COMBO_FIGHTER_THIEF 6
-#define COMBO_FIGHTER_CLERIC 7
-#define COMBO_FIGHTER_MAGE 8
-#define COMBO_CLERIC_THIEF 9
-#define COMBO_RANGER_CLERIC 10
-#define COMBO_CLERIC_MAGE 11
-#define COMBO_MAGE_THIEF 12
-#define COMBO_TRIPLE_THIEF 13 /* three classes including the thief */
-#define COMBO_TRIPLE 14 /* three classes without the thief */
 /* exit codes of chargen_finish_and_exit */
 #define CHARGEN_EXIT_PLAY 0xa /* both characters made: write CHARS and start the game */
 #define CHARGEN_EXIT_PLAY_KEEP 0xb /* the same, but the devices and the text file stay open */

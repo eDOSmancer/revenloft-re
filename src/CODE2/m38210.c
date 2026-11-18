@@ -12,7 +12,7 @@ char *g_snd_cfg;
    snd_music_switch, snd_music_stop, snd_music_fade_out, snd_music_set_volume, snd_music_set_enabled. */
 
 /* Number of sequence slots (songs per group). */
-#define SND_SONG_SLOTS 8
+#include "codes.h"
 
 /* Load the timbre bank file SAMPLE.AD (FM instrument patches, "GTL" format) into memory (g_snd_timbre_bank) and mark
    it loaded. Terminates the program through sys_fatal when the file is missing. */

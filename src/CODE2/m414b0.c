@@ -12,7 +12,7 @@ short g_sky_tile_base[10];
    and fog), the party's light boost and the hourly sky update.  A shade table entry (g_shade_table[distance step]) holds
    two shade indices 0..9, the low byte the main one and the high byte the alternate used for dithering.
    Entry points: view_draw_sky, shade_set_ambient, shade_set_boost, sky_hourly_update. */
-#define SKY_PIC_SUN  0x18               /* picture id of the first sky object by day (the sun) */
+#include "codes.h"
 #include "world.h"
 struct SKY { short id, ang, w, y; };
 extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;

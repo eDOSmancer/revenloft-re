@@ -15,24 +15,9 @@ volatile unsigned char g_kbd_held_keys[24];
 #include "vmode.h"
 #define g_vmode_rows (g_vmode.rows)
 /* scan codes */
-#define SC_ESC 1
-#define SC_Q 0x10
-#define SC_CTRL 0x1d
-#define SC_LSHIFT 0x2a
-#define SC_RSHIFT 0x36
-#define SC_ALT 0x38
-#define SC_SPACE 0x39
-#define SC_F9 0x43 /* ignored: never becomes a pending key */
-#define SC_PAD_FIRST 0x47 /* cursor pad: home .. page down */
-#define SC_PAD_LAST 0x51
+#include "keys.h"
 /* bits of g_kbd_shift */
-#define KBD_SHIFT_LEFT 1
-#define KBD_SHIFT_RIGHT 2
-#define KBD_SHIFT_ALT 4
-#define KBD_SHIFT_CTRL 8
 /* bits of g_sys_flags set here */
-#define SYS_FLAG_QUIT 1 /* Alt-Q */
-#define SYS_FLAG_ESC 2 /* Esc pressed */
 
 /* Returns the timer tick counter (18.2 ticks per second, incremented by irq_timer_handler). */
 unsigned pf_ticks(void) { return g_ticks; }
@@ -86,31 +71,31 @@ void __interrupt __far irq_keyboard_handler(void)
     _disable();
     if (scan > 0x80) {
         scan &= 0x7f;
-        if (scan == SC_LSHIFT) g_kbd_shift &= ~KBD_SHIFT_LEFT;
-        else if (scan == SC_RSHIFT) g_kbd_shift &= ~KBD_SHIFT_RIGHT;
-        else if (scan == SC_ALT) g_kbd_shift &= ~KBD_SHIFT_ALT;
-        else if (scan == SC_CTRL) g_kbd_shift &= ~KBD_SHIFT_CTRL;
-        else if (scan >= SC_PAD_FIRST && scan <= SC_PAD_LAST) kbd_held_remove(scan);
+        if (scan == SCAN_LSHIFT) g_kbd_shift &= ~KBD_SHIFT_LEFT;
+        else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~KBD_SHIFT_RIGHT;
+        else if (scan == SCAN_ALT) g_kbd_shift &= ~KBD_SHIFT_ALT;
+        else if (scan == SCAN_CTRL) g_kbd_shift &= ~KBD_SHIFT_CTRL;
+        else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) kbd_held_remove(scan);
         else g_kbd_key = g_kbd_last_move_key;
     } else {
-        if (scan == SC_LSHIFT) g_kbd_shift |= KBD_SHIFT_LEFT;
-        else if (scan == SC_RSHIFT) g_kbd_shift |= KBD_SHIFT_RIGHT;
-        else if (scan == SC_ALT) g_kbd_shift |= KBD_SHIFT_ALT;
-        else if (scan == SC_CTRL) g_kbd_shift |= KBD_SHIFT_CTRL;
+        if (scan == SCAN_LSHIFT) g_kbd_shift |= KBD_SHIFT_LEFT;
+        else if (scan == SCAN_RSHIFT) g_kbd_shift |= KBD_SHIFT_RIGHT;
+        else if (scan == SCAN_ALT) g_kbd_shift |= KBD_SHIFT_ALT;
+        else if (scan == SCAN_CTRL) g_kbd_shift |= KBD_SHIFT_CTRL;
         else {
-            if (scan >= SC_PAD_FIRST && scan <= SC_PAD_LAST) {
+            if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
                 kbd_held_add(scan);
                 g_kbd_last_move_key = scan;
             }
             g_kbd_key = scan;
         }
     }
-    if (g_kbd_key == SC_Q && (g_kbd_shift & KBD_SHIFT_ALT)) {
+    if (g_kbd_key == SCAN_Q && (g_kbd_shift & KBD_SHIFT_ALT)) {
         g_sys_flags |= SYS_FLAG_QUIT;
         g_kbd_key = 0;
-    } else if (g_kbd_key == SC_F9) g_kbd_key = 0;
-    else if (g_kbd_key == SC_ESC) g_sys_flags |= SYS_FLAG_ESC;
-    else if (g_kbd_key == SC_SPACE) g_kbd_space_flag = 1;
+    } else if (g_kbd_key == SCAN_F9) g_kbd_key = 0;
+    else if (g_kbd_key == SCAN_ESC) g_sys_flags |= SYS_FLAG_ESC;
+    else if (g_kbd_key == SCAN_SPACE) g_kbd_space_flag = 1;
     outp(0x20, 0x20);
     _enable();
 }

@@ -29,8 +29,7 @@ unsigned char *g_text_font;
    lzss_unpack_start), the loaders for sprite sets and fonts (resource types of res_load), screen-to-sprite grabbing
    and the string drawing functions (text_*).  A font block is: the sprite set pointer (int) followed by a table of
    glyph widths indexed by character + 4 (g_text_font[c + FONT_WIDTHS_OFFSET]). */
-#define STREAM_BUFFER_SIZE  0x400       /* the stream reads the file in 1 KB blocks */
-#define FONT_WIDTHS_OFFSET  4           /* glyph width table of a font block starts after the sprite set pointer */
+#include "rescodes.h"
 
 /* Selects file handle fd as the source of the byte stream (stream_begin starts reading from it). */
 void stream_set_file(int fd) { g_stream_fd = fd; }

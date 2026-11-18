@@ -21,13 +21,8 @@ unsigned g_frame_mark_tick;
    A resource group is one file RESn: struct RF = file handle, number of loaded entries, entry count, entry table.  A
    table entry (struct RE, 9 bytes) is: type (4 bits, 15 = not read yet), locked bit, state byte (0 not loaded, 1 loaded),
    last-use stamp (ticks / 32) and the data pointer. */
-#define RES_ENTRY_SIZE  9
-#define RES_GROUP_SIZE  16              /* sizeof(struct RF) */
-#define RES_LOCK_BIT    0x10            /* in the first byte of an entry */
-#define RES_MAGIC       0x4845          /* "EH", first word of a resource */
-#define SYS_QUIT_REQUEST  1             /* bits of g_sys_flags */
-#define SYS_QUIT_DISABLED 0x80
-#define KEY_ESCAPE 0x1b
+#include "keys.h"
+#include "rescodes.h"
 
 /* Returns nonzero if a mouse driver was found (first word of the mouse state record g_mouse_state). */
 int mouse_present(void) { return *g_mouse_state; }
@@ -810,7 +805,7 @@ extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_qu
 
 void sys_poll_quit(void);
 /* Requests quitting (as the Alt+Q hot key does) and polls at once. */
-void sys_request_quit(void) { g_sys_flags |= SYS_QUIT_REQUEST; sys_poll_quit(); }
+void sys_request_quit(void) { g_sys_flags |= SYS_FLAG_QUIT; sys_poll_quit(); }
 
 extern void app_exit_hook(void); void exit(int);
 

@@ -25,10 +25,7 @@ char g_chargen_msg[56];
    pixels; its save-under buffers (one per video page) are 0x400 bytes. */
 #define CURSOR_MAX_X 0x18f /* last x (driver vertical range 0..399) */
 #define CURSOR_MAX_Y 0x13f /* last y (320 columns) */
-#define CURSOR_W 0x20 /* cursor sprite size */
-#define CURSOR_H 0x10
-#define CURSOR_SAVE_SIZE 0x400 /* bytes of one save-under buffer */
-#define CURSOR_IMAGE_SIZE 0x20a /* bytes of the cursor image */
+#include "pfcodes.h"
 #include "vmode.h"
 #define g_vmode_show_page (g_vmode.show_page)
 #define g_vmode_last_rect (*(struct CRECT *)&g_vmode.last_x)
@@ -138,7 +135,7 @@ void cursor_flip_page_copy_rect(int page, int x, int y, int w, int h) { sys_poll
    the cursor is drawn into the source page first and the save-under buffer is carried to the other page,
    so both pages stay consistent. Does nothing without a mouse. */
 void *memmove(void *, const void *, unsigned); extern void pf_video_copy_rect(int, int, int, int, int, int, int); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; extern int g_cursor_busy; 
-void cursor_copy_rect(int page, int x, int y, int w, int h) { int old_page; if (g_cursor.on) { g_cursor_busy = 1; if (g_cursor_drawn_x + CURSOR_W < x || g_cursor_drawn_x > x + w || g_cursor_drawn_y + CURSOR_H < y || g_cursor_drawn_y > y + h) pf_video_copy_rect(page ^ 1, x, y, x, y, w, h); else { old_page = g_cursor_save.pg; g_cursor_save.pg = page; g_cursor_draw_depth--; cursor_show(); pf_video_copy_rect(page ^ 1, x, y, x, y, w, h); memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE); cursor_hide(); g_cursor_save.pg = old_page; g_cursor_draw_depth++; } g_cursor_busy = 0; } }
+void cursor_copy_rect(int page, int x, int y, int w, int h) { int old_page; if (g_cursor.on) { g_cursor_busy = 1; if (g_cursor_drawn_x + CURSOR_WIDTH < x || g_cursor_drawn_x > x + w || g_cursor_drawn_y + CURSOR_HEIGHT < y || g_cursor_drawn_y > y + h) pf_video_copy_rect(page ^ 1, x, y, x, y, w, h); else { old_page = g_cursor_save.pg; g_cursor_save.pg = page; g_cursor_draw_depth--; cursor_show(); pf_video_copy_rect(page ^ 1, x, y, x, y, w, h); memmove(g_cursor_save_under[page ^ 1], g_cursor_save_under[page], CURSOR_SAVE_SIZE); cursor_hide(); g_cursor_save.pg = old_page; g_cursor_draw_depth++; } g_cursor_busy = 0; } }
 
 /* Before a transition: copies the shown page to the other page and carries the cursor save-under buffer
    along, so both pages hold the same picture; the draw depth goes up by one. Does nothing without a mouse. */
@@ -148,13 +145,13 @@ void cursor_sync_pages(void) { int old_page; if (g_cursor.on) { old_page = g_cur
 /* Decrements the draw depth; when it reaches zero, puts the saved background back under the cursor on
    the cursor's page (erases the cursor). Does nothing without a mouse. */
 extern void pagestack_push(int), gfx_put_block(unsigned char *, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
-void cursor_hide(void) { if (g_cursor.on && !--g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); gfx_put_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_W, CURSOR_H); pagestack_pop(); } }
+void cursor_hide(void) { if (g_cursor.on && !--g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); gfx_put_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); pagestack_pop(); } }
 
 /* At draw depth zero, reads the pointer state into the last-drawn position, saves the background under
    the cursor and draws the cursor image on the cursor's page; always increments the depth.
    Does nothing without a mouse. */
 extern void pagestack_push(int), gfx_get_block(unsigned char *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
-void cursor_show(void) { if (g_cursor.on) { if (!g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); cursor_get_state(&g_cursor_drawn_x, &g_cursor_drawn_y, &g_cursor_drawn_buttons); gfx_get_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_W, CURSOR_H); gfx_draw_image_clipped(0, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor.img); pagestack_pop(); } g_cursor_draw_depth++; } }
+void cursor_show(void) { if (g_cursor.on) { if (!g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); cursor_get_state(&g_cursor_drawn_x, &g_cursor_drawn_y, &g_cursor_drawn_buttons); gfx_get_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); gfx_draw_image_clipped(0, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor.img); pagestack_pop(); } g_cursor_draw_depth++; } }
 
 /* Set while a page flip or copy redraws the cursor; the mouse handler then skips its redraw. */
 int g_cursor_busy = 0;

@@ -26,11 +26,8 @@ short g_view_sprite_base[4];
    order and the screen box of the sprite.  Entries with distance 0 are not visible. */
 
 #include "world.h"
-#define DRAW_LIST_MAX        400        /* entries per page */
-#define DRAW_LIST_PAGE_BYTES 0x2260     /* DRAW_LIST_MAX * sizeof(struct DE) */
+#include "codes.h"
 #define DIST_DRAWN           0x7d00     /* added to an entry's distance once drawn; also the "farther than anything" start */
-#define ITEM_TYPE_SIZE       0x41       /* bytes of an item type record */
-#define SPRITE_TYPE_SIZE     7          /* bytes of a fixture / missile type record (image base, frame count, light) */
 #define MON_TYPE_HOSTILE_BELOW 0x22     /* monster types below this number are hostile (see mon_type_is_hostile) */
 struct DE { short column; unsigned short dist; unsigned short image; short idx, kind, order, unk_0c, box_x0, box_x1, box_y0, box_y1; };
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
@@ -340,8 +337,8 @@ int view_collect_fixtures(int count)
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         fixture = g_fixtures + i;
         if (g_level_map[fixture->cell].seen) {
-            entry->image = g_fixture_types[fixture->type * SPRITE_TYPE_SIZE + 4] * fixture->frame;
-            entry->image += *(unsigned short *)(g_fixture_types + fixture->type * SPRITE_TYPE_SIZE);
+            entry->image = g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 4] * fixture->frame;
+            entry->image += *(unsigned short *)(g_fixture_types + fixture->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
             view_project_point(fixture->row, fixture->col, entry, &entry->dist);
             entry->box_x0 = 0;
@@ -357,8 +354,8 @@ int view_collect_fixtures(int count)
                     entry->dist -= DIST_DRAWN;
                 }
                 if (count != DRAW_LIST_MAX) count++;
-                view_pick_sprite_frame(fixture, entry, 1, fixture->type, g_fixture_types[fixture->type * SPRITE_TYPE_SIZE + 4]);
-                if (g_fixture_types[fixture->type * SPRITE_TYPE_SIZE + 6]) view_add_light_source(g_fixture_types[fixture->type * SPRITE_TYPE_SIZE + 6], fixture->cell);
+                view_pick_sprite_frame(fixture, entry, 1, fixture->type, g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 4]);
+                if (g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source(g_fixture_types[fixture->type * OBJECT_TYPE_SIZE + 6], fixture->cell);
                 entry->kind = 1;
                 entry->idx = i;
             }
@@ -417,19 +414,19 @@ int view_collect_missiles(int count)
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         missile = g_missiles + i;
         if (g_level_map[missile->cell].seen) {
-            entry->image = g_missile_types[missile->type * SPRITE_TYPE_SIZE + 4] * missile->frame;
-            entry->image += *(unsigned short *)(g_missile_types + missile->type * SPRITE_TYPE_SIZE);
+            entry->image = g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4] * missile->frame;
+            entry->image += *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE);
             entry->unk_0c = 0;
             view_project_point(missile->row, missile->col, entry, &entry->dist);
             if (entry->dist != 0 && entry->dist > g_view_fog_limit) {
                 if (count != DRAW_LIST_MAX) count++;
-                view_pick_sprite_frame(missile, entry, 3, missile->type, g_missile_types[missile->type * SPRITE_TYPE_SIZE + 4]);
+                view_pick_sprite_frame(missile, entry, 3, missile->type, g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4]);
                 if (missile->type == 0 || missile->type == 3 || missile->type == 4 || missile->type == 7) {
-                    if (entry->image == *(unsigned short *)(g_missile_types + missile->type * SPRITE_TYPE_SIZE) + 4 + g_view_missile_base) {
-                        if ((int)((unsigned)rand() * 10 >> 15) > 5) entry->image = *(unsigned short *)(g_missile_types + missile->type * SPRITE_TYPE_SIZE) + 8 + g_view_missile_base + ((unsigned)rand() * 2 >> 15);
+                    if (entry->image == *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_missile_base) {
+                        if ((int)((unsigned)rand() * 10 >> 15) > 5) entry->image = *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_missile_base + ((unsigned)rand() * 2 >> 15);
                     }
                 }
-                if (g_missile_types[missile->type * SPRITE_TYPE_SIZE + 6]) view_add_light_source(g_missile_types[missile->type * SPRITE_TYPE_SIZE + 6], missile->cell);
+                if (g_missile_types[missile->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source(g_missile_types[missile->type * OBJECT_TYPE_SIZE + 6], missile->cell);
                 entry->kind = 3;
                 entry->idx = i;
             }

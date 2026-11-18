@@ -22,8 +22,7 @@
    Main entry points: party_attack, combat_monster_attack, combat_damage_member, combat_damage_monster, party_award_xp,
    advance_drain_level. */
 #define STRENGTH_EXCEPTIONAL 0x12   /* strength 18: has an exceptional percentile */
-#define SPELL_ITEM_FIRST 0x7e       /* items 0x7e..0x86 are the spell items; they roll their own damage */
-#define SPELL_ITEM_LAST 0x86
+#include "spells.h"
 
 #include "chars.h"
 #define PARTY_HANDS ((struct member_hands *)&g_party)
@@ -1115,7 +1114,7 @@ int party_attack(int member, int hand, unsigned weapon, int target)
             { int cq; cq = str_dmg_adj; str_dmg_adj = cq; } /* STANDIN: copy out and back, +savings on str_dmg_adj */
             bonus = 0;
             if (weapon == -1) damage = FUN_0002c328(1, 2, 0, 0);
-            else if (weapon >= SPELL_ITEM_FIRST && weapon <= SPELL_ITEM_LAST) {
+            else if (weapon >= ITEM_SPELL_FIRST && weapon <= ITEM_SPELL_LAST) {
                 switch (weapon) {
                 case 0x81: damage = FUN_0002c328(1, 8, 0, 0); break;
                 case 0x82: damage = FUN_0002c328(2, 8, 1, 0); sfx = 9; break;
@@ -1160,7 +1159,7 @@ int party_attack(int member, int hand, unsigned weapon, int target)
     }
     snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
 timing:
-    if (weapon == -1 || (SPELL_ITEM_FIRST <= weapon && weapon <= SPELL_ITEM_LAST)) recovery = 0x12;
+    if (weapon == -1 || (ITEM_SPELL_FIRST <= weapon && weapon <= ITEM_SPELL_LAST)) recovery = 0x12;
     else recovery = ((struct item_view *)g_item_types)[weapon].speed * 9;
     if ((EFFECT_HASTE | EFFECT_SPEED) & EFFECTS_BASE[member * 0x92]) recovery /= 2;
     if (hit) {

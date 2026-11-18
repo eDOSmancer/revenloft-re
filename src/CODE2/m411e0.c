@@ -6,10 +6,8 @@
    The argument order of pf_file_read / write / seek differs from the C library (the handle comes last). */
 
 /* open() mode words of the Watcom library: 0x200 = binary mode, 0x2 = read/write */
-#define OPEN_READ_BINARY   0x200
-#define OPEN_RDWR_BINARY   0x202
+#include "pfcodes.h"
 /* creat() permission word: owner read and write */
-#define CREATE_PERMISSIONS 0x180
 
 /* Returns the BIOS timer tick count (18.2 Hz, doubleword at 0040:006C) read directly from low memory. */
 int pf_boot_ticks(void) { return *(volatile int *)0x46c; }

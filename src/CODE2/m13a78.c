@@ -32,24 +32,10 @@ char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
-#define MONSTER_RECORD_SIZE 0x16       /* bytes per monster record */
-#define MONSTER_DEAD        2          /* bit of the monster flag byte: the monster is dead */
-#define CELL_IN_VIEW        0x40       /* map cell word, bit 6: the cell is in the current view */
-#define CELL_SEEN_BYTE1     4         /* second byte of the map cell word, bit 2 (word bit 10): the cell has been seen */
-#define SPELL_NOT_KNOWN     0xf        /* value of a spell cell (memorised / left): the spell is not in the book */
-#define STR_SPELL_NAMES_MAGE   0x42    /* string resource number of the first mage spell name */
-#define STR_SPELL_NAMES_PRIEST 0x92    /* string resource number of the first priest spell name */
-#define ITEM_RING_SPELL_SLOTS  0x48    /* ring that doubles the level 3 mage slots */
-#define MINUTES_PER_HOUR    60
-#define MINUTES_PER_DAY     1440
-#define CLOCK_TICKS_PER_MINUTE 0x438   /* game clock ticks that one minute of rest advances */
-#define TIME_OF_DAY_PER_MINUTE 0x445   /* time-of-day units that one minute of rest advances */
-#define KEY_ESCAPE          0x1b
-#define KEY_ENTER           0xd
-#define KEY_BACKSPACE       8
+#include "keys.h"
+#include "spells.h"
 #define SAVE_NAME_SIZE      0x32       /* bytes of a save slot name; first block of SAVE.DAT */
 #define SAVE_NAME_MAX_CHARS 0x31       /* longest name the editor accepts */
-#define MISSILE_RECORD_SIZE 0x16       /* bytes per missile record */
 #define CONTAINER_TYPE_COUNT 0x3e      /* container types saved in SAVE.DAT */
 #define OPT_CLICK_SPEED     0          /* option rows of the options screen (slider 0..9) */
 #define OPT_FLOORS          1
@@ -297,11 +283,11 @@ extern struct monster_rec g_monsters[];
 #define g_monster0_row (*(short *)((char *)&g_monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
 #define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
 extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;  extern unsigned short g_level_map; 
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * MONSTER_RECORD_SIZE))
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * MONSTER_RECORD_SIZE))
-#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * MONSTER_RECORD_SIZE))
-#define MONSTER_ROW(i) (*(short *)((char *)&g_monster0_row + (i) * MONSTER_RECORD_SIZE))
-#define MONSTER_COL(i) (*(short *)((char *)&g_monster0_col + (i) * MONSTER_RECORD_SIZE))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_ROW(i) (*(short *)((char *)&g_monster0_row + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_COL(i) (*(short *)((char *)&g_monster0_col + (i) * OBJECT_RECORD_SIZE))
 int rest_blocked(void)
 {
     int monster;
@@ -313,7 +299,7 @@ int rest_blocked(void)
         return 0;
     }
     for (monster = 0; monster < B00075618_b1.n_monsters; monster++) {
-        if (MONSTER_FLAGS(monster) & MONSTER_DEAD) continue;
+        if (MONSTER_FLAGS(monster) & MONSTER_ABSENT_0B) continue;
         if (!mon_type_is_hostile(MONSTER_TYPE(monster))) continue;
         if (*(int *)((char *)&g_level_map + MONSTER_CELL(monster) * 2) & CELL_IN_VIEW) return 1;
         if (abs(MONSTER_ROW(monster) - ((short *)&g_party_y)[1]) < 0xf && abs(MONSTER_COL(monster) - ((short *)&g_party_x)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + MONSTER_CELL(monster) * 2) & CELL_SEEN_BYTE1)) return 1;
@@ -454,7 +440,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 
 #undef PRIEST_CELLS
 /* The rest command (game menu entry "rest").  Refuses with a message when rest_blocked.  Otherwise simulates resting
-   in steps of 10 game minutes (each minute advances the game clock by CLOCK_TICKS_PER_MINUTE and the time of day by
+   in steps of 10 game minutes (each minute advances the game clock by CLOCK_TICKS_PER_HOUR and the time of day by
    TIME_OF_DAY_PER_MINUTE) until nothing is left to recover or Escape is pressed.  First it counts what needs
    recovering: hurt members (hurt_count; also members at full hit points who are poisoned or diseased), mage spell
    uses to relearn (mage_pending) and priest casters whose prayers are used up (priest_pending, ready after
@@ -581,7 +567,7 @@ void rest_party(void)
         if (!hurt_count && !mage_pending && !priest_pending) break;
         for (i = 0; i < 10; i++) {
             minute++;
-            g_game_clock += CLOCK_TICKS_PER_MINUTE;
+            g_game_clock += CLOCK_TICKS_PER_HOUR;
             g_time_of_day += TIME_OF_DAY_PER_MINUTE;
             sky_hourly_update();
             if (!(g_time_of_day & 0xffff0000)) {
@@ -1392,7 +1378,7 @@ void options_screen(void)
    order: slot name (SAVE_NAME_SIZE bytes), quest flags (0x20),
    level, party x, y and facing (4 each), detect-undead, detect-enemies counts (2 each), see-illusions (4),
    detect-magic (2), raw tick count (4), time of day (4), held item (2) and its flag (1), the four party
-   members (0x920), missile count (4) and the missile records (MISSILE_RECORD_SIZE each), the spell panel members (8), the game
+   members (0x920), missile count (4) and the missile records (OBJECT_RECORD_SIZE each), the spell panel members (8), the game
    clock (4), the container types (slot array of capacity * 2 bytes plus the identified mask byte each),
    ambient light level and light boost (4 each), item charges (0xf), the ten NPC member templates (0x16d0) and the
    open container (0x10).  Returns 1 when the file cannot be created or a write comes up short, else 0.
@@ -1485,7 +1471,7 @@ int save_write(int slot)
         pf_file_close(file);
         return 1;
     }
-    if (pf_file_write(g_missiles, g_missile_count * MISSILE_RECORD_SIZE, file) != g_missile_count * MISSILE_RECORD_SIZE) {
+    if (pf_file_write(g_missiles, g_missile_count * OBJECT_RECORD_SIZE, file) != g_missile_count * OBJECT_RECORD_SIZE) {
         pf_file_close(file);
         return 1;
     }
@@ -1600,7 +1586,7 @@ int save_read(void)
     cursor_set_held_item(held_item, held_flag);
     pf_file_read(PARTY_MEMBERS, 0x920, file);
     pf_file_read(&missile_count, 4, file);
-    pf_file_read(g_missiles, missile_count * MISSILE_RECORD_SIZE, file);
+    pf_file_read(g_missiles, missile_count * OBJECT_RECORD_SIZE, file);
     for (member = 0; member < PARTY_SIZE; member++) {
         if (PARTY_MEMBERS[member].status & MEMBER_GONE) continue;
         if (PARTY_MEMBERS[member].cls[0] == CLASS_PALADIN) PARTY_MEMBERS[member].caster |= CASTER_PALADIN;

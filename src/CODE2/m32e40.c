@@ -28,18 +28,8 @@ char g_spell_list[33];
 #define SPELLPANEL_COL_LEFT   2             /* screen column of the panel of members 0 and 1 */
 #define SPELLPANEL_COL_RIGHT  0xd5          /* ... and of members 2 and 3 */
 #define SPELLPANEL_BUSY_TICKS 0x40          /* game ticks the panel stays greyed out after a cast */
-#define SPELLS_PER_LEVEL      10
-#define PRIEST_SPELL_BASE     0x50          /* spell number of the first priest spell (mage spells are 0 .. 0x4f) */
-#define SPELL_NAME_STRING        0x42       /* string id of the name of spell number 0 (a mage spell) */
-#define SPELL_NAME_STRING_PRIEST 0x92       /* string id of the name of the first priest spell */
-#define ANGLE_FULL            0x168         /* degrees in a circle; directions are degrees */
-#define ANGLE_HALF            0xb4
-#define ANGLE_SECTOR          0x2d          /* 8 facings of the sprites, 45 degrees each */
+#include "spells.h"
 #define ANGLE_HALF_SECTOR     0x16
-#define FLOOR_ITEM_MAX        300           /* capacity of the floor item list */
-#define ITEM_FIERY_OIL        0x41          /* OIL OF FIERY BURNING: explodes where it lands */
-#define ITEM_RETURNING_AXE    0x57          /* AXE OF HURLING: flies back to the thrower */
-#define ITEM_RETURNING_DAGGER 0x59          /* DAGGER OF THROWING: flies back to the thrower */
 
 #include "chars.h"
 /* Level of party member `member` in class `class_id` (one of the member's three class slots); 1 when the member
@@ -175,7 +165,7 @@ void spellpanel_build_list(int member, int level)
     for (k = 0; k < SPELLS_PER_LEVEL; k++) {
         if (mage_allowed && (copies = g_member0_mage_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].memorised) != 0xf) {
             for (copies = g_member0_mage_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].left; copies; copies--) {
-                res_string_get(g_spell_list[panel][g_spellpanel_count[panel]].name, level * SPELLS_PER_LEVEL + SPELL_NAME_STRING + k);
+                res_string_get(g_spell_list[panel][g_spellpanel_count[panel]].name, level * SPELLS_PER_LEVEL + STR_SPELL_NAMES_MAGE + k);
                 g_spell_list[panel][g_spellpanel_count[panel]].kind = 0;
                 g_spell_list[panel][g_spellpanel_count[panel]].level = level;
                 g_spell_list[panel][g_spellpanel_count[panel]].slot = k;
@@ -185,7 +175,7 @@ void spellpanel_build_list(int member, int level)
         }
         if ((copies = g_member0_priest_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].memorised) != 0xf) {
             for (copies = g_member0_priest_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].left; copies; copies--) {
-                res_string_get(g_spell_list[panel][g_spellpanel_count[panel]].name, level * SPELLS_PER_LEVEL + SPELL_NAME_STRING_PRIEST + k);
+                res_string_get(g_spell_list[panel][g_spellpanel_count[panel]].name, level * SPELLS_PER_LEVEL + STR_SPELL_NAMES_PRIEST + k);
                 g_spell_list[panel][g_spellpanel_count[panel]].kind = 1;
                 g_spell_list[panel][g_spellpanel_count[panel]].level = level;
                 g_spell_list[panel][g_spellpanel_count[panel]].slot = k;
@@ -281,7 +271,7 @@ void spellpanel_click(int panel, int row, int col)
         else { int o, i, c; o = entry->member * MEMBER_SIZE + entry->level * SPELLS_PER_LEVEL; c = o; o = c; c = o; o = c; c = o; o = c; i = entry->slot; c = i; i = c; c = i; i = c; (&PARTY_MEMBERS[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: priest[level][slot].left--; sum and slot copied out and back several times through a temporary, only to reproduce the original register allocation order */
         spellpanel_build_list(entry->member, entry->level);
         sprintf(g_text_buf, g_spell_msg_casts, PARTY_MEMBERS[entry->member].name);
-        res_string_get(g_text_buf + strlen(g_text_buf), spell_no + SPELL_NAME_STRING);
+        res_string_get(g_text_buf + strlen(g_text_buf), spell_no + STR_SPELL_NAMES_MAGE);
         hud_msg_post(g_text_buf);
     } else if (result == 0) {
         hud_msg_post(g_spell_msg_fails);
@@ -291,7 +281,7 @@ void spellpanel_click(int panel, int row, int col)
     } else if (result == -2) {
         spellpanel_build_list(entry->member, entry->level);
         sprintf(g_text_buf, g_spell_msg_casts, PARTY_MEMBERS[entry->member].name);
-        res_string_get(g_text_buf + strlen(g_text_buf), spell_no + SPELL_NAME_STRING);
+        res_string_get(g_text_buf + strlen(g_text_buf), spell_no + STR_SPELL_NAMES_MAGE);
         hud_msg_post(g_text_buf);
     } else {
         hud_msg_post(g_spell_msg_aborted);
@@ -390,12 +380,12 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
     } else item->busy = 0;
     if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->busy) {
         if (item->st) {
-            facing = (item->dir + ANGLE_HALF) % ANGLE_FULL;
+            facing = (item->dir + DEG_180) % DEG_360;
             item->dir = facing;
             item->st = 0;
             facing += ANGLE_HALF_SECTOR;
-            if (facing >= ANGLE_FULL) facing -= ANGLE_FULL;
-            item->face = 8 - facing / ANGLE_SECTOR;
+            if (facing >= DEG_360) facing -= DEG_360;
+            item->face = 8 - facing / DEG_45;
             item->timer = 0x1e - ((unsigned char *)g_item_types)[item->type * 0x41 + 0x30] / 10 * 10;
             item->timer /= 2;
             if (item->timer < 0) item->timer = 0;
@@ -459,8 +449,8 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     B00075618_b1.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
     entry->state.flying = 1;
-    if (angle >= ANGLE_FULL) angle -= ANGLE_FULL;
-    entry->state.face = 8 - angle / ANGLE_SECTOR;
+    if (angle >= DEG_360) angle -= DEG_360;
+    entry->state.face = 8 - angle / DEG_45;
     if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_ARROW)
         entry->state.face = (entry->state.face + 4) & 7;
     do {
@@ -481,8 +471,8 @@ extern int g_party_x, g_party_y;
 void thrown_item_throw(int item, int identified, int screen_col, int thrower)
 {
     int angle = g_party_facing - (screen_col - 0x80) / 3;
-    if (angle < 0) angle += ANGLE_FULL;
-    if (angle >= ANGLE_FULL) angle -= ANGLE_FULL;
+    if (angle < 0) angle += DEG_360;
+    if (angle >= DEG_360) angle -= DEG_360;
     thrown_item_launch(item, identified, angle, thrower, g_party_y, g_party_x);
 }
 

@@ -27,21 +27,19 @@
 /* sizes of the level file records */
 #define LEVEL_FILE_HEADER_OFFSET 0x1d    /* where the level header starts in a level file */
 #define LEVEL_HEADER_SIZE 0x2a4          /* bytes of struct level_header */
-#define LEVEL_RECORD_SIZE 0x16           /* one monster / fixture / floor item record */
+#include "codes.h"
+#include "story.h"
 #define LEVEL_FILE_RECORD_SIZE 0xb       /* one monster / fixture / floor item in levels.dat */
 #define COLUMN_ENTRY_SIZE 10             /* one wall object or door in a column list */
-#define TRIGGER_SCRIPTS_SIZE 0x514       /* the trigger script table (50 scripts of 26 bytes) */
 #define MAX_MAP_WIDTH 0x80
 #define MAP_BYTES 0x8000                 /* the map buffer: 128 x 128 words */
 #define AUTOMAP_NOTES_SIZE 0x800
-#define MUSIC_FADE_TIME 0x9c4            /* fade-out / fade-in time of a music change */
 #define MEMBER_RECORD_SIZE 0x248         /* bytes of one party member record */
 #ifndef MEMBER_POSSESSED
 #define MEMBER_POSSESSED 0x0100          /* status bit: possessed by Strahd (as codes.h) */
 #define MEMBER_GONE 0x8000               /* status bit: slot empty (as codes.h) */
 #endif
 #define MEMBER_STATE_0040 0x0040         /* status bit set by the possession speech (as codes.h) */
-#define MONSTER_ABSENT 2                 /* bit of the monster record's byte 0xb: not present (dead, or hidden today) */
 /* Fill the two neighbour offset tables for the current map width: g_cell_ring1 holds the 8 cell index
    offsets of the surrounding cells at distance 1 (west, east, north, south, then the diagonals), g_cell_ring2 the
    16 offsets at distance 2.  The map is stored row by row, so a row step is the map width. */
@@ -161,13 +159,13 @@ void level_save_work(int level_no)
             off_monsters += 2;
         }
     }
-    level_write_checked(g_monsters, B00075618_b1.n_monsters * LEVEL_RECORD_SIZE, file);
-    off_fixtures = off_monsters + B00075618_b1.n_monsters * LEVEL_RECORD_SIZE;
+    level_write_checked(g_monsters, B00075618_b1.n_monsters * OBJECT_RECORD_SIZE, file);
+    off_fixtures = off_monsters + B00075618_b1.n_monsters * OBJECT_RECORD_SIZE;
     level_write_checked(&B00075618_b1.n_fixtures, 2, file);
-    level_write_checked(g_fixtures, B00075618_b1.n_fixtures * LEVEL_RECORD_SIZE, file);
-    off_floor_items = off_fixtures + B00075618_b1.n_fixtures * LEVEL_RECORD_SIZE + 2;
-    level_write_checked(g_floor_items, B00075618_b1.n_floor_items * LEVEL_RECORD_SIZE, file);
-    off_triggers = off_floor_items + B00075618_b1.n_floor_items * LEVEL_RECORD_SIZE;
+    level_write_checked(g_fixtures, B00075618_b1.n_fixtures * OBJECT_RECORD_SIZE, file);
+    off_floor_items = off_fixtures + B00075618_b1.n_fixtures * OBJECT_RECORD_SIZE + 2;
+    level_write_checked(g_floor_items, B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE, file);
+    off_triggers = off_floor_items + B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE;
     level_write_checked(g_level_trigger_scripts, TRIGGER_SCRIPTS_SIZE, file);
     off_automap = off_triggers + TRIGGER_SCRIPTS_SIZE;
     level_write_checked(&B00075618_b1.width, 2, file);
@@ -224,13 +222,13 @@ void story_possessed_speaks(void)
 #undef MEMBER_FLAGS_AT
 #include "world.h"
 #define monster_table ((struct monster_view *)g_monsters)
-/* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT in byte 3 */
+/* the monster record (struct monster in records.h) as this function needs it: flags word with MONSTER_ABSENT_0B in byte 3 */
 struct monster_view { int row; int col; int flags; unsigned short cell, type; short timer, hp; unsigned short state; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
 
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 /* Run the daily possession check, then decide for every monster of the level whether it is present: the
-   MONSTER_ABSENT bit is cleared and set again when the monster is a dead hostile (hit points <= 0), when
+   MONSTER_ABSENT_0B bit is cleared and set again when the monster is a dead hostile (hit points <= 0), when
    its type only shows up at certain hours (types 0, 6, 0x11, 0x15/0x50 and 0x18/0x1a are absent between
    05:00 and 20:59 in one level each) or when the story state, kept in quest flags, says the monster has
    moved on, been killed or not yet appeared (the type-specific cases below; "!flag" tests that a prerequisite
@@ -242,7 +240,7 @@ void level_set_monster_presence(void)
     story_possessed_speaks();
     for (i = 0; i < B00075618_b1.n_monsters; i++) {
         absent = 0;
-        ((unsigned char *)&monster_table[i])[0xb] &= ~MONSTER_ABSENT;
+        ((unsigned char *)&monster_table[i])[0xb] &= ~MONSTER_ABSENT_0B;
         if (mon_type_is_hostile(monster_table[i].type) && monster_table[i].hp <= 0) absent = 1;
         hour = g_time_of_day >> 16;
         switch (monster_table[i].type) {
@@ -294,7 +292,7 @@ void level_set_monster_presence(void)
             }
             break;
         }
-        if (absent) ((unsigned char *)&monster_table[i])[0xb] |= MONSTER_ABSENT;
+        if (absent) ((unsigned char *)&monster_table[i])[0xb] |= MONSTER_ABSENT_0B;
     }
 }
 
@@ -485,10 +483,10 @@ void level_enter(int level_no)
                 pf_file_read(g_level_col_doors[k], count * COLUMN_ENTRY_SIZE, file);
             }
         }
-        pf_file_read(monster_table, B00075618_b1.n_monsters * LEVEL_RECORD_SIZE, file);
+        pf_file_read(monster_table, B00075618_b1.n_monsters * OBJECT_RECORD_SIZE, file);
         pf_file_read(&k, 2, file);
-        pf_file_read(fixture_table, B00075618_b1.n_fixtures * LEVEL_RECORD_SIZE, file);
-        pf_file_read(floor_item_table, B00075618_b1.n_floor_items * LEVEL_RECORD_SIZE, file);
+        pf_file_read(fixture_table, B00075618_b1.n_fixtures * OBJECT_RECORD_SIZE, file);
+        pf_file_read(floor_item_table, B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE, file);
     }
     level_set_monster_presence();
     if (g_opt_step_movement) mon_snap_to_grid();

@@ -24,19 +24,9 @@
    button is clicked: item_use_hand. */
 
 /* file-local item numbers and ranges */
-#define ITEM_BOW            0x30
-#define ITEM_SLING          0x31
-#define ITEM_MAGNIFYING_GLASS 0x7a
-#define ITEM_SPELL_FIRST    0x7e        /* items 0x7e .. 0x86: the nine spell items (struct party_member.item_effects) */
-#define ITEM_SPELL_LAST     0x86
-#define ITEM_SCROLL_MAGE_FIRST 0xa7     /* scrolls 0xa7 .. 0xc9 hold mage spells, 0xca .. 0xe4 and 0x12d priest spells */
-#define ITEM_SCROLL_MAGE_LAST 0xc9
-#define ITEM_SCROLL_PRIEST_FIRST 0xca
-#define ITEM_SCROLL_PRIEST_LAST 0xe4
-#define ITEM_SCROLL_PRIEST_EXTRA 0x12d
+#include "spells.h"
 #define THROW_DIR_AHEAD     0x80        /* direction argument of thrown_item_throw: straight ahead */
 #define HAND_COOLDOWN_CHARGED 0x12      /* game ticks a hand stays busy after a charged item was used */
-#define EFFECT_DURATION_UNIT 0x2a30     /* game ticks per rolled unit of a potion effect */
 #define SCREEN_WIDTH        400
 #define SCREEN_HEIGHT       0x140
 #define AMMO_IN_HAND        99          /* item_fire_sling: the ammunition is the loose stone held in the other hand */
@@ -1193,7 +1183,7 @@ void item_use_hand(int member, int hand, int target)
             /* potion of fire resistance */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             party_rec[member].effects |= EFFECT_FIRE_RESIST;
-            party_rec[member].effect_timer[19] = FUN_0002c328(1, 4, 0, 4) * EFFECT_DURATION_UNIT + clock_game_ticks();
+            party_rec[member].effect_timer[19] = FUN_0002c328(1, 4, 0, 4) * CLOCK_TICKS_PER_TEN_HOURS + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
@@ -1202,7 +1192,7 @@ void item_use_hand(int member, int hand, int target)
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             { int strength, copy; strength = member_add_strength(member, 0x14); copy = strength; strength = copy; /* STANDIN: as above (copy out and back) */ party_rec[member].giant_strength_saved = strength; }
             party_rec[member].effects |= EFFECT_GIANT_STR;
-            strength_ticks = FUN_0002c328(1, 4, 0, 4); strength_ticks *= EFFECT_DURATION_UNIT; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[23] = strength_ticks + clock_game_ticks();
+            strength_ticks = FUN_0002c328(1, 4, 0, 4); strength_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[23] = strength_ticks + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
@@ -1210,7 +1200,7 @@ void item_use_hand(int member, int hand, int target)
             /* potion of speed */
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             party_rec[member].effects |= EFFECT_SPEED;
-            speed_ticks = FUN_0002c328(1, 4, 0, 4); speed_ticks *= EFFECT_DURATION_UNIT; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[24] = speed_ticks + clock_game_ticks();
+            speed_ticks = FUN_0002c328(1, 4, 0, 4); speed_ticks *= CLOCK_TICKS_PER_TEN_HOURS; /* STANDIN: product in two statements (product node before the call result) */ party_rec[member].effect_timer[24] = speed_ticks + clock_game_ticks();
             hud_clear_hand(member, hand);
             g_portrait_dirty[member] = 1;
             break;
