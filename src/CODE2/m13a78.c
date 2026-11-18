@@ -32,170 +32,166 @@ char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
-/* Module: spellbook_fit_mage_slots, spellbook_fit_priest_slots, spellbook_init_cleric, spellbook_init_paladin, ui_msg_box_wait, rest_area_enclosed, rest_blocked,
-   rest_wandering_monster, rest_count_unlearned, rest_cast_cure, rest_party, spell_caster_slot, spellbook_draw_list, spellbook_leave_palette,
-   spellbook_adjust_count, spellbook_palette_peek, spellbook_palette_dim, spellbook_menu, spellbook_slots_for_level, spellbook_screen_priest, spellbook_screen_mage,
-   options_save, options_load, options_draw, options_draw_background, options_drag_click_speed, options_drag_palette, options_drag_distancing,
-   options_screen, save_write, save_update_fixture_flag, save_list_slots, save_free_slot_images, save_draw_slot_screen, save_delete_dir_files,
-   save_copy_dir, save_edit_slot_name, save_quick_save, save_quick_load, save_read, save_screen_save, save_screen_load,
-   ui_confirm_dialogue, ui_msg_panel, game_menu
-   Module file (tools/modfile.py, round 23): not a verified module; the build splices the functions that match here.
-   (no function of this module is layout-only any more) */
-/* ---- from src/CODE2/wip/f13a78.c */
- /* module prototype */
-/* Round 18: MATCH in module 0x13a78, written like its matched priest twin spellbook_fit_priest_slots: `row--;` as a statement and the declarations hi, k, lo, lev (the frame slots follow), and the low-nibble clamp as `lo + e.lo > cap`. Earlier: NEAR MISS 395/395, slots only: every instruction matches (nibble bitfield, record index inline in every access); only the frame slots of the compiler temporaries differ (orig lev*4 0x14, i*MEMBER_SIZE 0xc, its +10 copy 0x1c, lo 0x10, hi 4; here 0x20, 0x1c, 0x14, 8, 0xc). Declaration orders (24), init orders, row pointers/offsets and byte arithmetic tried */
-/* spellbook_fit_mage_slots @ 00013a78: after a level change, clamp the memorised (low nibble) and prepared (high nibble) spell counts of member i to the slots of the new table row */
-/* struct spell_cell: struct spell_cell (records.h) */
+/* Spell books, resting, the options screen, the save / load screens and the game menu.
+   Entry points: game_menu, rest_party, options_screen, save_screen_save / save_screen_load, save_quick_save /
+   save_quick_load, save_write / save_read, spellbook_screen_mage / spellbook_screen_priest, ui_msg_box_wait,
+   ui_confirm_dialogue. */
 
+/* After a level change: rebuilds the mage slot table row for the new class level (class_level, 1-based) of party
+   member `member`, then clamps the memorised count (low nibble) of every known spell so the sum per spell level
+   does not exceed the slots, and clamps the "left" count (high nibble) to the memorised count and to the slots.
+   Spells marked 0xf (not known) are skipped.
+   NOTE (code generation): the clamp is written as `sum + cell > slots` and `class_level--;` is a statement of its
+   own, as in the priest twin below; the declaration order fixes the frame slots. */
 #include "chars.h"
-#define g_member0_mage_spells ((struct spell_cell *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
+#define g_member0_mage_spells ((struct spell_cell *)((char *)&g_party + 106)) /* STANDIN: view of the mage spell cells at member 0 (party + 0x6a), exists only to reproduce the original code generation */
 extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
-void spellbook_fit_mage_slots(int i, int row)
+void spellbook_fit_mage_slots(int member, int class_level)
 {
-    int hi; int k; int lo; int lev;
-    row--;
-    spellbook_slots_for_level(1, i, row, g_mage_slots);
-    for (lev = 0; lev < 8; lev++) {
-        lo = 0;
-        hi = 0;
-        for (k = 0; k < g_mage_spells_per_level[lev]; k++) {
-            if (g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].memorised == 0xf) continue;
-            if (lo + g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].memorised > g_spell_slots[lev]) g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].memorised = g_spell_slots[lev] - lo;
-            lo += g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].memorised;
-            if (g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].left > g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].memorised) g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].left = g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].memorised;
-            if (hi + g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].left > g_spell_slots[lev]) g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].left = g_spell_slots[lev] - hi;
-            hi += g_member0_mage_spells[i * MEMBER_SIZE + lev * 10 + k].left;
+    int left_sum; int spell; int memorised_sum; int spell_level;
+    class_level--;
+    spellbook_slots_for_level(1, member, class_level, g_mage_slots);
+    for (spell_level = 0; spell_level < 8; spell_level++) {
+        memorised_sum = 0;
+        left_sum = 0;
+        for (spell = 0; spell < g_mage_spells_per_level[spell_level]; spell++) {
+            if (g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised == 0xf) continue;
+            if (memorised_sum + g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised > g_spell_slots[spell_level]) g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised = g_spell_slots[spell_level] - memorised_sum;
+            memorised_sum += g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised;
+            if (g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left > g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised) g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left = g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised;
+            if (left_sum + g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left > g_spell_slots[spell_level]) g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left = g_spell_slots[spell_level] - left_sum;
+            left_sum += g_member0_mage_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left;
         }
     }
 }
 
-/* ---- from src/CODE2/wip/f13c04.c */
- /* module prototype */
-#define g_member0_class0 (*(signed char *)((char *)&g_party + 21)) /* STANDIN: view, g_party + 0x15 */
-/* the module declaration (seen through a cast view below) */ 
-#define M000718f5_h2 ((signed char *)&g_member0_class0)
-/* Round 18: MATCH in module 0x13a78: the low-nibble clamp is written like the high one, `lo + e.lo > cap` (the sum is the left operand, so it is evaluated into ebp first and compared against the cap: cmp cap, sum; jae). Earlier: NEAR MISS 477/479: the prelude matches (if/else of two spellbook_slots_for_level calls, nibble bitfields for the two entries, the else-copy merged by the compiler); the clamp loop has the same temp-slot difference as wip/f13a78 (twin function, also tried together in one file) */
-/* [2026-11-09: declaration order from an automatic sweep, 113 diff lines with -3s -oimelr -oe -s -w0] */
-/* spellbook_fit_priest_slots @ 00013c04: priest twin of spellbook_fit_mage_slots: rebuild the slot row, reset the first two spell entries for clerics, then clamp the memorised (low) and prepared (high) nibbles */
-/* struct spell_cell: struct spell_cell */
+#define g_member0_class0 (*(signed char *)((char *)&g_party + 21)) /* STANDIN: view of the first class slot of member 0, exists only to reproduce the original code generation */
+#define PARTY_CLASS0_BASE ((signed char *)&g_member0_class0)
 
-#define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
+/* Priest twin of spellbook_fit_mage_slots: rebuilds the slot row for the new class level (paladin or cleric
+   table by the member's first class), sets the always-available cells (cell [0][7] and [0][8] of the
+   priest book: the paladin knows [0][7] and, from level 4 on, [0][8]; others know [0][8]) and then clamps
+   the memorised and left counts as the mage version does.
+   NOTE (original behaviour): the loop bound is the mage spell count per level (g_mage_spells_per_level),
+   not the priest one.
+   NOTE (code generation): the clamp is written as `sum + cell > slots`; the declaration order is from an
+   automatic sweep. */
+#define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view of the priest spell cells at member 0 (party + 0xba), exists only to reproduce the original code generation */
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
-void spellbook_fit_priest_slots(int i, int row)
+void spellbook_fit_priest_slots(int member, int class_level)
 {
-    int hi; int k; int lo; int lev;
-    row--;
-    if (M000718f5_h2[i * MEMBER_SIZE] == 1) spellbook_slots_for_level(0, i, row, g_paladin_slots);
-    else spellbook_slots_for_level(0, i, row, g_cleric_slots);
-    if (M000718f5_h2[i * MEMBER_SIZE] == 1) {
-        g_member0_priest_spells[i * MEMBER_SIZE + 7].memorised = 1;
-        g_member0_priest_spells[i * MEMBER_SIZE + 7].left = 1;
-        if (row < 3) {
-            g_member0_priest_spells[i * MEMBER_SIZE + 8].memorised = 0xf;
-            g_member0_priest_spells[i * MEMBER_SIZE + 8].left = 0xf;
+    int left_sum; int spell; int memorised_sum; int spell_level;
+    class_level--;
+    if (PARTY_CLASS0_BASE[member * MEMBER_SIZE] == CLASS_PALADIN) spellbook_slots_for_level(0, member, class_level, g_paladin_slots);
+    else spellbook_slots_for_level(0, member, class_level, g_cleric_slots);
+    if (PARTY_CLASS0_BASE[member * MEMBER_SIZE] == CLASS_PALADIN) {
+        g_member0_priest_spells[member * MEMBER_SIZE + 7].memorised = 1;
+        g_member0_priest_spells[member * MEMBER_SIZE + 7].left = 1;
+        if (class_level < 3) {
+            g_member0_priest_spells[member * MEMBER_SIZE + 8].memorised = 0xf;
+            g_member0_priest_spells[member * MEMBER_SIZE + 8].left = 0xf;
         } else {
-                g_member0_priest_spells[i * MEMBER_SIZE + 8].memorised = 1;
-            g_member0_priest_spells[i * MEMBER_SIZE + 8].left = 1;
+                g_member0_priest_spells[member * MEMBER_SIZE + 8].memorised = 1;
+            g_member0_priest_spells[member * MEMBER_SIZE + 8].left = 1;
         }
     } else {
-        g_member0_priest_spells[i * MEMBER_SIZE + 8].memorised = 1;
-        g_member0_priest_spells[i * MEMBER_SIZE + 8].left = 1;
+        g_member0_priest_spells[member * MEMBER_SIZE + 8].memorised = 1;
+        g_member0_priest_spells[member * MEMBER_SIZE + 8].left = 1;
     }
-    for (lev = 0; lev < 8; lev++) {
-        lo = 0;
-        hi = 0;
-        for (k = 0; k < g_mage_spells_per_level[lev]; k++) {
-            if (g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].memorised == 0xf) continue;
-            if (lo + g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].memorised > g_spell_slots[lev]) g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].memorised = g_spell_slots[lev] - lo;
-            lo += g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].memorised;
-            if (g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].left > g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].memorised) g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].left = g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].memorised;
-            if (hi + g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].left > g_spell_slots[lev]) g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].left = g_spell_slots[lev] - hi;
-            hi += g_member0_priest_spells[i * MEMBER_SIZE + lev * 10 + k].left;
+    for (spell_level = 0; spell_level < 8; spell_level++) {
+        memorised_sum = 0;
+        left_sum = 0;
+        for (spell = 0; spell < g_mage_spells_per_level[spell_level]; spell++) {
+            if (g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised == 0xf) continue;
+            if (memorised_sum + g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised > g_spell_slots[spell_level]) g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised = g_spell_slots[spell_level] - memorised_sum;
+            memorised_sum += g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised;
+            if (g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left > g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised) g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left = g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].memorised;
+            if (left_sum + g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left > g_spell_slots[spell_level]) g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left = g_spell_slots[spell_level] - left_sum;
+            left_sum += g_member0_priest_spells[member * MEMBER_SIZE + spell_level * 10 + spell].left;
         }
     }
 }
 
-#undef M000718f5_h2
-/* ---- from src/CODE2/f13de4.c */
+#undef PARTY_CLASS0_BASE
 #define NB T2_NB
-#define M000718e0_iO ((struct party_member *)&g_party)
-/* spellbook_init_cleric @ 00013de4: reset the priest spell book of party member i for class level lvl */
+#define PARTY_MEMBERS ((struct party_member *)&g_party)
+/* Resets the priest spell book of party member `member` for class level `class_level` (1-based): enables the
+   cell [0][8] (Turn Undead), and for each spell level either makes the spells available (cells marked 0xf = not
+   known become 0/0) when the cleric table has slots at that level, or marks them unknown (0xf) when it has none. */
 #pragma pack(1)
-/* struct spell_cell: struct spell_cell (records.h) */
-/* struct party_member: struct party_member (records.h) */
 #pragma pack()
  extern unsigned char g_cleric_slots[]; extern int g_priest_spells_per_level[8];
-void spellbook_init_cleric(int i, int lvl)
+void spellbook_init_cleric(int member, int class_level)
 {
-    int k, j;
-    lvl--;
-    M000718e0_iO[i].priest_spell[0][8].memorised = 1;
-    M000718e0_iO[i].priest_spell[0][8].left = 1;
-    for (k = 0; k < 8; k++) {
-        if (g_cleric_slots[lvl * 8 + k]) {
-            for (j = 0; j < g_priest_spells_per_level[k]; j++) {
-                if (M000718e0_iO[i].priest_spell[k][j].memorised == 0xf) {
-                    M000718e0_iO[i].priest_spell[k][j].memorised = 0;
-                    M000718e0_iO[i].priest_spell[k][j].left = 0;
+    int spell_level, spell;
+    class_level--;
+    PARTY_MEMBERS[member].priest_spell[0][8].memorised = 1;
+    PARTY_MEMBERS[member].priest_spell[0][8].left = 1;
+    for (spell_level = 0; spell_level < 8; spell_level++) {
+        if (g_cleric_slots[class_level * 8 + spell_level]) {
+            for (spell = 0; spell < g_priest_spells_per_level[spell_level]; spell++) {
+                if (PARTY_MEMBERS[member].priest_spell[spell_level][spell].memorised == 0xf) {
+                    PARTY_MEMBERS[member].priest_spell[spell_level][spell].memorised = 0;
+                    PARTY_MEMBERS[member].priest_spell[spell_level][spell].left = 0;
                 }
             }
         } else {
-            for (j = 0; j < g_priest_spells_per_level[k]; j++) {
-                if (M000718e0_iO[i].priest_spell[k][j].memorised != 0xf) {
-                    M000718e0_iO[i].priest_spell[k][j].memorised = 0xf;
-                    M000718e0_iO[i].priest_spell[k][j].left = 0xf;
+            for (spell = 0; spell < g_priest_spells_per_level[spell_level]; spell++) {
+                if (PARTY_MEMBERS[member].priest_spell[spell_level][spell].memorised != 0xf) {
+                    PARTY_MEMBERS[member].priest_spell[spell_level][spell].memorised = 0xf;
+                    PARTY_MEMBERS[member].priest_spell[spell_level][spell].left = 0xf;
                 }
             }
         }
     }
 }
 
-#undef M000718e0_iO
+#undef PARTY_MEMBERS
 #undef NB
 #pragma pack()
-/* ---- from src/CODE2/f13ea4.c */
-#define M0007199a_mo ((struct spell_cell *)g_member0_priest_spells)
-/* spellbook_init_paladin @ 00013ea4: reset the memorised-spell nibbles of party member who for caster class n */
-/* local N: struct spell_cell */
+#define PRIEST_CELLS ((struct spell_cell *)g_member0_priest_spells)
+/* Initialises the priest spell book of a paladin member `who` for paladin level `paladin_level` (1-based): enables
+   Lay on Hands (cell [0][7]) and from level 4 on Turn Undead (cell [0][8]); for each spell level the cells
+   become available (0/0) when the paladin table has slots there, or unknown (0xf) when it has none. */
  extern unsigned char g_paladin_slots[]; extern int g_priest_spells_per_level[];
-void spellbook_init_paladin(int who, int n)
+void spellbook_init_paladin(int who, int paladin_level)
 {
-    int i, j;
-    n--;
-    M0007199a_mo[who * MEMBER_SIZE + 7].memorised = 1;
-    M0007199a_mo[who * MEMBER_SIZE + 7].left = 1;
-    if (n >= 3) {
-        M0007199a_mo[who * MEMBER_SIZE + 8].memorised = 1;
-        M0007199a_mo[who * MEMBER_SIZE + 8].left = 1;
+    int spell_level, spell;
+    paladin_level--;
+    PRIEST_CELLS[who * MEMBER_SIZE + 7].memorised = 1;
+    PRIEST_CELLS[who * MEMBER_SIZE + 7].left = 1;
+    if (paladin_level >= 3) {
+        PRIEST_CELLS[who * MEMBER_SIZE + 8].memorised = 1;
+        PRIEST_CELLS[who * MEMBER_SIZE + 8].left = 1;
     }
-    for (i = 0; i < 8; i++) {
-        if (g_paladin_slots[n * 8 + i]) {
-            for (j = 0; j < g_priest_spells_per_level[i]; j++)
-                if (M0007199a_mo[who * MEMBER_SIZE + i * 10 + j].memorised == 0xf) {
-                    M0007199a_mo[who * MEMBER_SIZE + i * 10 + j].memorised = 0;
-                    M0007199a_mo[who * MEMBER_SIZE + i * 10 + j].left = 0;
+    for (spell_level = 0; spell_level < 8; spell_level++) {
+        if (g_paladin_slots[paladin_level * 8 + spell_level]) {
+            for (spell = 0; spell < g_priest_spells_per_level[spell_level]; spell++)
+                if (PRIEST_CELLS[who * MEMBER_SIZE + spell_level * 10 + spell].memorised == 0xf) {
+                    PRIEST_CELLS[who * MEMBER_SIZE + spell_level * 10 + spell].memorised = 0;
+                    PRIEST_CELLS[who * MEMBER_SIZE + spell_level * 10 + spell].left = 0;
                 }
         } else {
-            for (j = 0; j < g_priest_spells_per_level[i]; j++)
-                if (M0007199a_mo[who * MEMBER_SIZE + i * 10 + j].memorised != 0xf) {
-                    M0007199a_mo[who * MEMBER_SIZE + i * 10 + j].memorised = 0xf;
-                    M0007199a_mo[who * MEMBER_SIZE + i * 10 + j].left = 0xf;
+            for (spell = 0; spell < g_priest_spells_per_level[spell_level]; spell++)
+                if (PRIEST_CELLS[who * MEMBER_SIZE + spell_level * 10 + spell].memorised != 0xf) {
+                    PRIEST_CELLS[who * MEMBER_SIZE + spell_level * 10 + spell].memorised = 0xf;
+                    PRIEST_CELLS[who * MEMBER_SIZE + spell_level * 10 + spell].left = 0xf;
                 }
         }
     }
 }
 
-#undef M0007199a_mo
-/* ---- from src/CODE2/f13f78.c */
-/* ui_msg_box_wait @ 00013f78: show a two-line message box and wait for a click or key */
+#undef PRIEST_CELLS
+/* Shows a stone-framed message box with two centred lines and waits until the mouse button or a key is pressed
+   and released; the page then shows the game screen again (with the held item). */
 extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
-void ui_msg_box_wait(char *a, char *b)
+void ui_msg_box_wait(char *line1, char *line2)
 {
     gfx_set_draw_page(g_draw_page);
     ui_draw_stone_frame(g_draw_page, 0x50, 0x50, 0xf0, 0xa0);
-    text_draw_centred(0xc4, 0x50, 0xa0, a, 1);
-    text_draw_centred(0xce, 0x50, 0xa0, b, 1);
+    text_draw_centred(0xc4, 0x50, 0xa0, line1, 1);
+    text_draw_centred(0xce, 0x50, 0xa0, line2, 1);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
     while (mouse_poll_buttons());
