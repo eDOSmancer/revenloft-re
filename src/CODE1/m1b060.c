@@ -6,13 +6,21 @@ struct SNDCFG *g_snd_cfg;
 #include "c1eng.h"
 #include "c1pf.h"
 #include "c1snd.h"
-/* Module: snd_music_load_timbres, snd_music_init, snd_music_shutdown, snd_music_find_timbre, snd_music_read_block, snd_music_free_block, snd_music_volume_scaled,
-   snd_music_load_song, snd_music_release_song, snd_music_release_all, snd_music_set_res_type, snd_music_set_alt_offset, snd_music_start, snd_music_start_fade_in,
-   snd_music_switch, snd_music_play, snd_music_stop, snd_music_fade_out, snd_music_fade_to_song, snd_music_play_fade, snd_music_wait_fade,
-   snd_music_set_volume, snd_music_set_tempo, snd_music_get_song, snd_music_get_group, snd_music_is_active, snd_music_get_tempo, snd_music_get_volume,
-   snd_music_set_enabled */
-/* ---- from build/var/mod/parts/p1b060.c */
-/* snd_music_load_timbres @ 0001b060: load the digital sample file SAMPLE.AD into memory (g_snd_timbre_bank) and mark sound as loaded (CODE.1 copy of CODE.2 FUN_00038210) */
+/* Music playback (Miles AIL/32 XMIDI sequencer; the CODE.1 copy of the module that CODE.2 has too): driver loading,
+   song groups, per-song sequence slots, volume, tempo, fades. A "group" is one resource holding the XMIDI
+   sequences of a scene; it is copied into g_snd_seq_buf and its songs (0..7) are registered on demand as sequence
+   slots with their own state buffer.
+   Entry points: snd_music_init, snd_music_shutdown, snd_music_play, snd_music_play_fade, snd_music_start,
+   snd_music_switch, snd_music_stop, snd_music_fade_out, snd_music_set_volume, snd_music_set_enabled. */
+
+#define SND_SONG_SLOTS 8            /* number of sequence slots (songs per group) */
+#define SND_SEQ_BUF_SIZE 0xc800     /* size of the DOS-memory buffer that holds the current group */
+#define TIMBRE_ENTRY_SIZE 6         /* timbre bank directory entry: patch, bank, 32-bit offset */
+#define AIL_SEQ_FREE 0              /* AIL sequence status: slot free */
+#define AIL_SEQ_DONE 2              /* AIL sequence status: finished playing */
+
+/* Load the timbre bank file SAMPLE.AD (FM instrument patches) into memory (g_snd_timbre_bank) and mark it loaded.
+   Terminates the program through sys_fatal when the file is missing. */
 #include <string.h>
 #include <stdio.h>
 extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
@@ -34,11 +42,11 @@ void snd_music_load_timbres(void)
     g_snd_timbres_loaded = 1;
 }
 
-/* ---- from build/var/mod/parts/p1b0f8.c */
- /* module prototype */
+/* STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation. */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
-/* snd_music_init @ 0001b0f8: load the digital sound driver and allocate its buffers (twin of CODE.2 FUN_000382bc). Round 24: first difference was buf/h in edi/ebx (original esi/edi); cause: ail_startup (the AIL start-up entry, CODE.2 FUN_00046254) is cdecl too and clobbers ebx, so h cannot take ebx; with the twin's statement order and its never-assigned index i the function matches. */
-struct DRVINFO { int a, type; };
+/* Driver info as returned by ail_describe_driver. */
+struct DRVINFO { int min_api_version, type; };
+/* The sound configuration record (from SOUND.CFG); only the music device word at +0x32 is used here. */
 struct SNDCFG { char pad[0x32]; short mode; };
 extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
 extern int pf_file_size(char *);
@@ -58,32 +66,38 @@ extern int g_snd_state_buf_seg[];
 extern unsigned short g_snd_state_buf_sel[];
 extern void *g_snd_state_buf[];
 extern struct SNDCFG *g_cfg, *g_snd_cfg;
-void snd_music_init(char *name, int a, int b, int c, int d)
+/* Load the music driver file `name`, initialise the sound card (io_addr, irq, dma, drq from the setup program),
+   allocate the DOS-memory sequence buffer, one state buffer per song slot and the timbre cache, and load SAMPLE.AD
+   when the configured device needs a timbre bank (device not 0 and not 3). Sets g_snd_music_ready on success; on
+   failure everything is released again. Shares the AIL startup with the sound effects (g_snd_sfx_ready).
+   NOTE (original behaviour): the cleanup after a failed timbre-cache allocation frees g_snd_state_buf_sel[i] with
+   `i` never assigned, so it frees one arbitrary entry eight times instead of all eight. */
+void snd_music_init(char *name, int io_addr, int irq, int dma, int drq)
 {
-    int fd; int k; int j; int i; void *buf; void *h;
+    int fd; int k; int j; int i; void *file_image; void *driver_code;
     if (g_snd_music_ready) return;
-    if ((g_snd_seq_buf = pf_dosmem_alloc(0xc800, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel)) == 0) return;
+    if ((g_snd_seq_buf = pf_dosmem_alloc(SND_SEQ_BUF_SIZE, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel)) == 0) return;
     fd = pf_file_open_read(name);
     if (fd == -1) {
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    buf = mem_alloc(pf_file_size(name));
-    if (!buf) {
+    file_image = mem_alloc(pf_file_size(name));
+    if (!file_image) {
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    pf_file_read(buf, pf_file_size(name), fd);
+    pf_file_read(file_image, pf_file_size(name), fd);
     pf_file_close(fd);
-    h = lx_load(buf, 5, 0);
-    if (!h) {
+    driver_code = lx_load(file_image, 5, 0);
+    if (!driver_code) {
         pf_dosmem_free(g_snd_seq_buf_sel);
-        mem_free(buf);
+        mem_free(file_image);
         return;
     }
-    mem_free(buf);
+    mem_free(file_image);
     if (!g_snd_sfx_ready) ail_startup();
-    g_snd_music_driver = ail_register_driver(h);
+    g_snd_music_driver = ail_register_driver(driver_code);
     if (g_snd_music_driver == -1) {
         if (!g_snd_sfx_ready) ail_shutdown(0);
         pf_dosmem_free(g_snd_seq_buf_sel);
@@ -94,15 +108,15 @@ void snd_music_init(char *name, int a, int b, int c, int d)
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    if (!ail_detect_device(g_snd_music_driver, a, b, c, d)) {
+    if (!ail_detect_device(g_snd_music_driver, io_addr, irq, dma, drq)) {
         if (!g_snd_sfx_ready) ail_shutdown(0);
         pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    ail_init_driver(g_snd_music_driver, a, b, c, d);
+    ail_init_driver(g_snd_music_driver, io_addr, irq, dma, drq);
     g_snd_state_size = ail_state_table_size(g_snd_music_driver);
     if (g_snd_state_size)
-        for (k = 0; k < 8; k++)
+        for (k = 0; k < SND_SONG_SLOTS; k++)
             if ((g_snd_state_buf[k] = pf_dosmem_alloc(g_snd_state_size, &g_snd_state_buf_seg[k], &g_snd_state_buf_sel[k])) == 0) {
                 if (!g_snd_sfx_ready) ail_shutdown(0);
                 for (j = 0; j < k; j++) pf_dosmem_free(g_snd_state_buf_sel[j]);
@@ -113,7 +127,7 @@ void snd_music_init(char *name, int a, int b, int c, int d)
     if (g_snd_timbre_cache_size) {
         if ((g_snd_timbre_cache = pf_dosmem_alloc(g_snd_timbre_cache_size, &g_snd_timbre_cache_seg, &g_snd_timbre_cache_sel)) == 0) {
             if (!g_snd_sfx_ready) ail_shutdown(0);
-            for (j = 0; j < 8; j++) pf_dosmem_free(g_snd_state_buf_sel[i]);
+            for (j = 0; j < SND_SONG_SLOTS; j++) pf_dosmem_free(g_snd_state_buf_sel[i]);
             pf_dosmem_free(g_snd_seq_buf_sel);
             return;
         }
@@ -125,61 +139,54 @@ void snd_music_init(char *name, int a, int b, int c, int d)
 }
 
 #undef pf_file_read
-/* ---- from build/var/mod/parts/p1b430.c */
- /* module prototype */
- /* module prototype */
-/* snd_music_shutdown */
+/* Stop the music, release all songs and the driver handle, free the DOS-memory buffers and the timbre bank. */
 extern void pf_dosmem_free(int), mem_free(void *);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
-void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < 8; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
+void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < SND_SONG_SLOTS; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
 
-/* ---- from build/var/mod/parts/p1b4d4.c */
+/* STANDIN: the timbre bank pointer is viewed as signed char * to reproduce the original code generation. */
 #define g_snd_timbre_bank (*(signed char **)&g_snd_timbre_bank)
-/* snd_music_find_timbre @ 0001b4d4: find entry (a, b) in the sound bank directory and return its data pointer (module compiled with -os) */
-
-char *snd_music_find_timbre(unsigned short a, unsigned short b) { int k; signed char *e, *t = g_snd_timbre_bank; for (k = 0; (e = t + k * 6)[1] != -1; k++) if (e[1] == a && e[0] == b) return *(int *)(e + 2) + (char *)g_snd_timbre_bank; return 0; }
+/* Look up the timbre (bank, patch) in the directory at the start of the timbre bank: 6-byte entries (patch, bank,
+   32-bit offset), ended by bank -1. Returns the address of the timbre data, or 0 when it is not in the file. */
+char *snd_music_find_timbre(unsigned short bank, unsigned short patch) { int k; signed char *entry, *directory = g_snd_timbre_bank; for (k = 0; (entry = directory + k * TIMBRE_ENTRY_SIZE)[1] != -1; k++) if (entry[1] == bank && entry[0] == patch) return *(int *)(entry + 2) + (char *)g_snd_timbre_bank; return 0; }
 
 #undef g_snd_timbre_bank
-/* ---- from build/var/mod/parts/p1b51c.c */
+/* STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation. */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
-/* snd_music_read_block */
- extern int *mem_alloc(int); extern int g_snd_music_ready;
-int *snd_music_read_block(int a, int f) { volatile int n; int *p; if (g_snd_music_ready) { pf_file_read((void *)&n, 4, f); p = mem_alloc(n + 4); *p = n; pf_file_read(p + 1, n, f); return p; } return 0; }
+/* Read a block stored as a 4-byte length followed by that many bytes from file `fd` into a new heap buffer (length
+   kept in its first 4 bytes). Returns 0 when music is not ready. The first parameter is unused.
+   STANDIN: `length` is volatile, only to reproduce the original code generation. */
+extern int *mem_alloc(int); extern int g_snd_music_ready;
+int *snd_music_read_block(int unused, int fd) { volatile int length; int *block; if (g_snd_music_ready) { pf_file_read((void *)&length, 4, fd); block = mem_alloc(length + 4); *block = length; pf_file_read(block + 1, length, fd); return block; } return 0; }
 
 #undef pf_file_read
-/* ---- from build/var/mod/parts/p1b574.c */
+/* STANDIN: mem_free is re-typed here (block passed as int) to reproduce the original code generation. */
 #define mem_free ((void (*)(int))mem_free)
-/* snd_music_free_block */
-
-void snd_music_free_block(int p) { if (g_snd_music_ready && p) mem_free(p); }
+/* Free a block made by snd_music_read_block (only when music is ready). */
+void snd_music_free_block(int block) { if (g_snd_music_ready && block) mem_free(block); }
 
 #undef mem_free
-/* ---- from build/var/mod/parts/p1b598.c */
+/* STANDIN: the configuration pointers are viewed as char * so that the device word is read at byte offset 0x32. */
 #define g_cfg (*(char **)&g_cfg)
 #define g_snd_cfg (*(char **)&g_snd_cfg)
-/* snd_music_volume_scaled @ 0001b598: current music volume, scaled to 90% in the quiet mode (module compiled for a 486/Pentium target, -5s) */
-
-int snd_music_volume_scaled(void) { int vol; g_snd_cfg = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100; else vol = g_snd_music_volume; return vol; }
+/* Music volume as sent to the driver: the user volume (0..100), scaled to 90% (rounded) when the configured music
+   device (config word +0x32) is 3. */
+int snd_music_volume_scaled(void) { int volume; g_snd_cfg = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) volume = (g_snd_music_volume * 0x5a + 0x32) / 100; else volume = g_snd_music_volume; return volume; }
 
 #undef g_cfg
 #undef g_snd_cfg
-/* ---- from build/var/mod/parts/p1b5e4.c */
- /* module prototype */
+/* STANDIN: the sequence buffer and the state buffer table are viewed as int / int[] so that they pass as ints, as in the original. */
 #define g_snd_seq_buf (*(int *)&g_snd_seq_buf)
 #define g_snd_state_buf ((int *)g_snd_state_buf)
+/* Register song slot `k` of the current group with the driver (once) and install every timbre the sequence asks for
+   from the timbre bank. When a requested timbre is missing from the bank the song stays unloaded (the request is
+   copied into an int first: STANDIN, to reproduce the original code generation). */
 extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[], g_snd_timbres_loaded;
-void snd_music_load_song(int k) { unsigned short r; int p, t; unsigned short a, b; if (g_snd_music_ready && !g_snd_song_loaded[k]) { if ((g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0)) != -1) { if (g_snd_timbres_loaded) while ((r = ail_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) { t = r; a = t / 256; b = t % 256; p = snd_music_find_timbre(a, b); if (!p) return; ail_install_timbre(g_snd_music_driver, a, b, p); } g_snd_song_loaded[k] = 1; } } }
+void snd_music_load_song(int k) { unsigned short request; int timbre, request_copy; unsigned short bank, patch; if (g_snd_music_ready && !g_snd_song_loaded[k]) { if ((g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0)) != -1) { if (g_snd_timbres_loaded) while ((request = ail_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) { request_copy = request; bank = request_copy / 256; patch = request_copy % 256; timbre = snd_music_find_timbre(bank, patch); if (!timbre) return; ail_install_timbre(g_snd_music_driver, bank, patch, timbre); } g_snd_song_loaded[k] = 1; } } }
 
 #undef g_snd_seq_buf
 #undef g_snd_state_buf
-/* ---- from build/var/mod/parts/p1b6c0.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* sound module helpers (gap functions, not in the Ghidra export): music sequence start/resume/fade, bank load, volume and tempo, status queries */
 #pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
@@ -192,61 +199,36 @@ void snd_music_load_song(int k) { unsigned short r; int p, t; unsigned short a, 
 extern int g_snd_song_handle[];
 extern unsigned char g_snd_song_loaded[];
 
-/* struct SNDCFG: defined above */
 extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
+/* Give the sequence handle of song slot `k` back to the driver. */
 void snd_music_release_song(int k)
 {
     if (g_snd_music_ready) ail_release_sequence_handle(g_snd_music_driver, g_snd_song_handle[k]);
 }
 
-/* ---- from build/var/mod/parts/p1b6ec.c */
-/* snd_music_release_all */
+/* Release every loaded song slot whose sequence is not currently playing (status 0 = free, 2 = done) and mark all
+   slots unloaded. */
 extern int ail_sequence_status(int, int); extern void ail_release_sequence_handle(int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[];
-void snd_music_release_all(void) { int k, r; if (g_snd_music_ready) { for (k = 0; k < 8; k++) if (g_snd_song_loaded[k]) { r = ail_sequence_status(g_snd_music_driver, g_snd_song_handle[k]); if (r == 0 || r == 2) ail_release_sequence_handle(g_snd_music_driver, g_snd_song_handle[k]); g_snd_song_loaded[k] = 0; } } }
+void snd_music_release_all(void) { int k, status; if (g_snd_music_ready) { for (k = 0; k < SND_SONG_SLOTS; k++) if (g_snd_song_loaded[k]) { status = ail_sequence_status(g_snd_music_driver, g_snd_song_handle[k]); if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) ail_release_sequence_handle(g_snd_music_driver, g_snd_song_handle[k]); g_snd_song_loaded[k] = 0; } } }
 
-/* ---- from build/var/mod/parts/p1b74c.c */
-/* snd_music_set_res_type */
+/* Select the resource type that holds the song groups. */
+void snd_music_set_res_type(int res_type) { g_snd_music_res_type = res_type; }
 
-void snd_music_set_res_type(int v) { g_snd_music_res_type = v; }
-
-/* ---- from build/var/mod/parts/p1b75c.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
-void snd_music_set_alt_offset(int v)
+/* Set the resource id offset of the alternate song groups used for music devices 3 and 4. */
+void snd_music_set_alt_offset(int offset)
 {
-    g_snd_music_alt_offset = v;
+    g_snd_music_alt_offset = offset;
 }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* Start song `k` of the current group at the music volume, unless music is off or it already plays. The previous
+   song is stopped and the new one registered first. */
 void snd_music_start(int k)
 {
     if (g_snd_music_ready && g_snd_music_enabled && k != g_snd_cur_song) {
@@ -262,33 +244,14 @@ void snd_music_start(int k)
     }
 }
 
-/* ---- from build/var/mod/parts/p1b824.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* snd_music_start_fade_in */
-
+/* Start song `song` silently and fade it in to the music volume over `fade_time` (driver ticks; 0 = at once). */
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_song_handle[], g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
-void snd_music_start_fade_in(int song, int vol) { if (g_snd_music_ready && g_snd_music_enabled && song != g_snd_cur_song) { snd_music_stop(); snd_music_load_song(song); g_snd_cur_handle = g_snd_song_handle[song]; g_snd_cur_song = song; if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) { ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), vol); } } }
+void snd_music_start_fade_in(int song, int fade_time) { if (g_snd_music_ready && g_snd_music_enabled && song != g_snd_cur_song) { snd_music_stop(); snd_music_load_song(song); g_snd_cur_handle = g_snd_song_handle[song]; g_snd_cur_song = song; if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) { ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), fade_time); } } }
 
-/* ---- from build/var/mod/parts/p1b8f4.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
-void snd_music_switch(int k, int fade)
+/* Switch to song `k`: a song not yet loaded fades in through snd_music_start_fade_in; a loaded one is resumed at
+   the music volume, or from silence fading in over `fade_time` when that is nonzero. */
+void snd_music_switch(int k, int fade_time)
 {
     if (g_snd_music_ready && g_snd_music_enabled && k != g_snd_cur_song) {
         snd_music_stop();
@@ -296,254 +259,147 @@ void snd_music_switch(int k, int fade)
         g_snd_cur_song = k;
         if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) {
             if (!g_snd_song_loaded[k]) {
-                snd_music_start_fade_in(k, fade);
+                snd_music_start_fade_in(k, fade_time);
                 return;
             }
             ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), 0);
             ail_resume_sequence(g_snd_music_driver, g_snd_cur_handle);
-            if (fade) {
+            if (fade_time) {
                 ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
-                ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), fade);
+                ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), fade_time);
             } else ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
         }
     }
 }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
-void snd_music_play(int bank, int k)
+/* Play song `song` of song group `group` (a resource): stops the music, and when the group is not the current one
+   copies its XMIDI data (length-prefixed) into the sequence buffer; music devices 3 and 4 use the alternate group
+   g_snd_music_alt_offset higher. Does nothing when music is off. */
+void snd_music_play(int group, int song)
 {
-    int *p;
+    int *res_data;
     if (g_snd_music_ready && g_snd_music_enabled) {
         snd_music_stop();
         snd_music_release_all();
-        if (g_snd_cur_group != bank) {
-            if (g_cfg->mode == 3 || g_cfg->mode == 4) p = res_get(bank + g_snd_music_alt_offset, g_snd_music_res_type);
-            else p = res_get(bank, g_snd_music_res_type);
-            memmove(g_snd_seq_buf, p + 1, *p);
-            g_snd_cur_group = bank;
+        if (g_snd_cur_group != group) {
+            if (g_cfg->mode == 3 || g_cfg->mode == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type);
+            else res_data = res_get(group, g_snd_music_res_type);
+            memmove(g_snd_seq_buf, res_data + 1, *res_data);
+            g_snd_cur_group = group;
         }
-        snd_music_start(k);
+        snd_music_start(song);
     }
 }
 
-/* ---- from build/var/mod/parts/p1ba98.c */
- /* module prototype */
-/* snd_music_stop */
+/* Stop the current song: halt it if it still plays, then run the silent song 0 and wait until it has finished (so
+   the driver is quiet), and forget the current song. */
 extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int);
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int g_snd_song_handle[];
-void snd_music_stop(void) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r != 0 && r != 2) ail_stop_sequence(g_snd_music_driver, g_snd_cur_handle); snd_music_load_song(0); g_snd_cur_handle = g_snd_song_handle[0]; g_snd_cur_song = 0; if (g_snd_cur_handle != -1) { ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); while (ail_sequence_status(g_snd_music_driver, g_snd_cur_handle) != 2); } g_snd_cur_song = -1; g_snd_cur_handle = -1; } }
+void snd_music_stop(void) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status != AIL_SEQ_FREE && status != AIL_SEQ_DONE) ail_stop_sequence(g_snd_music_driver, g_snd_cur_handle); snd_music_load_song(0); g_snd_cur_handle = g_snd_song_handle[0]; g_snd_cur_song = 0; if (g_snd_cur_handle != -1) { ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); while (ail_sequence_status(g_snd_music_driver, g_snd_cur_handle) != AIL_SEQ_DONE); } g_snd_cur_song = -1; g_snd_cur_handle = -1; } }
 
-/* ---- from build/var/mod/parts/p1bb80.c */
- /* module prototype */
-/* snd_music_fade_out */
+/* Fade the current song out over `fade_time` (driver ticks); a song that is not playing is just forgotten. */
 extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 
-void snd_music_fade_out(int v) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r == 0 || r == 2) { g_snd_cur_handle = -1; g_snd_cur_song = -1; } else ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, v); } }
+void snd_music_fade_out(int fade_time) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) { g_snd_cur_handle = -1; g_snd_cur_song = -1; } else ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, fade_time); } }
 
-/* ---- from build/var/mod/parts/p1bbec.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
-void snd_music_fade_to_song(int k, int fade)
+/* Stop the current song and fade in song `k` of the current group over `fade_time`. */
+void snd_music_fade_to_song(int k, int fade_time)
 {
     if (g_snd_music_ready && g_snd_music_enabled) {
         snd_music_stop();
-        snd_music_start_fade_in(k, fade);
+        snd_music_start_fade_in(k, fade_time);
     }
 }
 
-/* ---- from build/var/mod/parts/p1bc1c.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
+/* STANDIN: the configuration pointer is viewed as char * so that the device word is read at byte offset 0x32. */
 #define g_cfg (*(char **)&g_cfg)
-/* snd_music_play_fade */
+/* Like snd_music_play, but song `song` of group `group` fades in over `fade_time`. */
 void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
-void snd_music_play_fade(int song, int a, int b) { int *p; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != song) { if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) p = res_get(song + g_snd_music_alt_offset, g_snd_music_res_type); else p = res_get(song, g_snd_music_res_type); memmove(g_snd_seq_buf, p + 1, *p); g_snd_cur_group = song; } snd_music_start_fade_in(a, b); } }
+void snd_music_play_fade(int group, int song, int fade_time) { int *res_data; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != group) { if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) res_data = res_get(group + g_snd_music_alt_offset, g_snd_music_res_type); else res_data = res_get(group, g_snd_music_res_type); memmove(g_snd_seq_buf, res_data + 1, *res_data); g_snd_cur_group = group; } snd_music_start_fade_in(song, fade_time); } }
 
 #undef g_cfg
-/* ---- from build/var/mod/parts/p1bcb4.c */
- /* module prototype */
-/* snd_music_wait_fade */
+/* Wait until the fade-out of the current song has finished (volume 0), then stop it. */
 extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
 
-void snd_music_wait_fade(void) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r == 0 || r == 2) { g_snd_cur_song = -1; g_snd_cur_handle = -1; } else { while (ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle)); snd_music_stop(); } } }
+void snd_music_wait_fade(void) { int status; if (g_snd_music_ready && g_snd_cur_song != -1) { status = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) { g_snd_cur_song = -1; g_snd_cur_handle = -1; } else { while (ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle)); snd_music_stop(); } } }
 
-/* ---- from build/var/mod/parts/p1bd20.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
-void snd_music_set_volume(int t)
+/* Set the music volume (0..100); when a song plays at full sequence volume the driver is told the new value too
+   (scaled as in snd_music_volume_scaled). */
+void snd_music_set_volume(int volume)
 {
-    if (g_snd_music_volume != t) {
-        g_snd_music_volume = t;
+    if (g_snd_music_volume != volume) {
+        g_snd_music_volume = volume;
         if (g_snd_music_ready && g_snd_cur_song != -1 && ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle) == 100) ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), 0);
     }
 }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
-void snd_music_set_tempo(int v)
+/* Set the music tempo (percent, 100 = as composed); applied to the current song at once. */
+void snd_music_set_tempo(int tempo)
 {
-    if (g_snd_music_tempo != v) {
-        g_snd_music_tempo = v;
-        if (g_snd_music_ready && g_snd_cur_song != -1) ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, v, 0);
+    if (g_snd_music_tempo != tempo) {
+        g_snd_music_tempo = tempo;
+        if (g_snd_music_ready && g_snd_cur_song != -1) ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, tempo, 0);
     }
 }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* Current song slot, -1 when none. */
 int snd_music_get_song(void) { return g_snd_cur_song; }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* Current song group (resource id), -1 when none loaded. */
 int snd_music_get_group(void) { return g_snd_cur_group; }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* 1 while the current song is playing or paused (sequence status 0 or 2), otherwise the raw status or 0. */
 int snd_music_is_active(void)
 {
-    int r, s;
-    r = 0;
+    int result, status;
+    result = 0;
     if (g_snd_music_ready && g_snd_cur_song != -1) {
-        s = r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle);
-        if (s == 0 || s == 2) r = 1;
+        status = result = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle);
+        if (status == AIL_SEQ_FREE || status == AIL_SEQ_DONE) result = 1;
     }
-    return r;
+    return result;
 }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* Current music tempo in percent. */
 int snd_music_get_tempo(void) { return g_snd_music_tempo; }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* Current music volume (0..100). */
 int snd_music_get_volume(void) { return g_snd_music_volume; }
 
-
-
-extern int g_snd_song_handle[];
-extern unsigned char g_snd_song_loaded[];
-
-extern struct SNDCFG *g_cfg;
-
-
-extern int *res_get(int, int);
-
+/* Switch music on or off; switching it off stops the current song. */
 void snd_music_set_enabled(unsigned char on)
 {
     g_snd_music_enabled = on;
     if (g_snd_music_ready && !g_snd_music_enabled) snd_music_stop();
 }
 
-/* ---- module data _DATA 00032b80-00032c48 (docs/data/dataown.CODE1.csv: certain (ref; some shared)), generated by tools/data2c.py */
+/* Module data (music state). */
 int g_snd_music_res_type = 0;
 int g_snd_music_ready = 0;
 int g_snd_music_alt_offset = 0;
 int g_snd_timbre_cache_size = 0;
 int g_snd_music_driver = 0;
 unsigned char g_snd_timbres_loaded = 0;
-unsigned char g_pad_00032b95[3] = { 0x75, 0x66, 0x66 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_pad_00032b95[3] = { 0x75, 0x66, 0x66 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 void *g_snd_timbre_bank = 0;
 void *g_snd_seq_buf = 0;
 int g_snd_seq_buf_seg = 0;
 unsigned short g_snd_seq_buf_sel = 0;
-unsigned char g_pad_00032ba6[2] = { 0x76, 0x65 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_pad_00032ba6[2] = { 0x76, 0x65 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 void *g_snd_state_buf[8] = { 0 };
 int g_snd_state_buf_seg[8] = { 0 };
 unsigned short g_snd_state_buf_sel[8] = { 0 };
 void *g_snd_timbre_cache = 0;
 int g_snd_timbre_cache_seg = 0;
 unsigned short g_snd_timbre_cache_sel = 0;
-unsigned char g_pad_00032c02[2] = { 0, 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_pad_00032c02[2] = { 0, 0 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
 int g_snd_state_size = 0;
 int g_snd_song_handle[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
 unsigned char g_snd_song_loaded[8] = { 0 };
@@ -553,4 +409,3 @@ int g_snd_cur_song = -1;
 int g_snd_music_volume = 0x64;
 int g_snd_music_tempo = 0x64;
 unsigned char g_snd_music_enabled = 1;
-/* ---- end of module data _DATA */
