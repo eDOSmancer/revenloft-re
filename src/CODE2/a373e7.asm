@@ -11,20 +11,20 @@ extrn gfx_set_clip:near
 extrn gfx_draw_image_clipped:near
 extrn res_get:near
 extrn __GETDS:near
-extrn DAT_0005759c:byte
-extrn DAT_00057f84:byte
-extrn DAT_00057f88:byte
-extrn DAT_0005c658:byte
-extrn DAT_0005ef4d:byte
-extrn DAT_0005efe0:byte
-extrn DAT_0005fdbc:byte
+extrn g_text_buf:byte
+extrn g_cine_buf:byte
+extrn g_cine_pos:byte
+extrn g_party_facing:byte
+extrn g_gfx_draw_page:byte
+extrn g_vga_state:byte
+extrn g_view_page_base:byte
 extrn B000758dc_cl:byte
 _DATA segment dword public use32 'DATA'
-public DAT_0005d8e0
-DAT_0005d8e0 label byte
+public g_compass_last_angle
+g_compass_last_angle label byte
     db 0ffh, 0ffh, 0ffh, 0ffh
-public DAT_0005d8e4
-DAT_0005d8e4 label byte
+public g_compass_last_angle_page1
+g_compass_last_angle_page1 label byte
     db 0ffh, 0ffh, 0ffh, 0ffh
 DAT_0005d8e8 label byte
     db 008h, 006h, 005h, 004h, 003h, 002h, 002h, 001h, 001h, 001h    ; 0005d8e8  ..........
@@ -84,7 +84,7 @@ L_000373f0:
     add byte ptr [edi + 0x56], dl
     push ebx
     push ecx
-    mov edi, dword ptr [DAT_0005fdbc]
+    mov edi, dword ptr [g_view_page_base]
     add edi, 0x5663
     mov ecx, 0x28
     mov bh, 0x11
@@ -166,7 +166,7 @@ L_0003748e:
 view_draw_compass:
     enter 4, 0
     pushad
-    mov eax, dword ptr [DAT_0005c658]
+    mov eax, dword ptr [g_party_facing]
     mov ebx, 0xc0
     mul ebx
     add eax, 0xb4
@@ -184,10 +184,10 @@ L_000374d8:
     jle short L_000374e4
     sub eax, 0xc0
 L_000374e4:
-    movzx ebx, byte ptr [DAT_0005ef4d]
-    cmp eax, dword ptr [ebx*4 + DAT_0005d8e0]
+    movzx ebx, byte ptr [g_gfx_draw_page]
+    cmp eax, dword ptr [ebx*4 + g_compass_last_angle]
     je near ptr L_0003757b
-    mov dword ptr [ebx*4 + DAT_0005d8e0], eax
+    mov dword ptr [ebx*4 + g_compass_last_angle], eax
     mov dword ptr [ebp - 4], eax
     push 0xb1
     push 0x121
@@ -505,7 +505,7 @@ L_000377f0:
     push eax
     mov ebx, 0x54
 L_000377f8:
-    mov al, byte ptr [ebx + DAT_0005efe0]
+    mov al, byte ptr [ebx + g_vga_state]
     mov byte ptr [ebx + DAT_0005d916], al
     dec ebx
     jge short L_000377f8
@@ -545,7 +545,7 @@ L_00037844:
     mov ebx, 0x54
 L_0003784c:
     mov al, byte ptr [ebx + DAT_0005d916]
-    mov byte ptr [ebx + DAT_0005efe0], al
+    mov byte ptr [ebx + g_vga_state], al
     dec ebx
     jge short L_0003784c
     mov dx, 0x3c4
@@ -745,20 +745,20 @@ L_00037a51:
     add byte ptr [eax], al
 ; ---- FUN_00037a60
 L_00037a60:
-    mov eax, dword ptr [DAT_00057f88]
-    add eax, dword ptr [DAT_00057f84]
+    mov eax, dword ptr [g_cine_pos]
+    add eax, dword ptr [g_cine_buf]
     movzx eax, byte ptr [eax]
-    inc dword ptr [DAT_00057f88]
+    inc dword ptr [g_cine_pos]
     org $
     ret
     xchg ebx, ebx
     nop
 ; ---- FUN_00037a78
 L_00037a78:
-    mov eax, dword ptr [DAT_00057f88]
-    add eax, dword ptr [DAT_00057f84]
+    mov eax, dword ptr [g_cine_pos]
+    add eax, dword ptr [g_cine_buf]
     movzx eax, word ptr [eax]
-    add dword ptr [DAT_00057f88], 2
+    add dword ptr [g_cine_pos], 2
     org $
     ret
     xchg ebx, ebx
@@ -877,7 +877,7 @@ cine_copy_planar_picture:
     push esi
     push ecx
     push edx
-    mov esi, dword ptr [DAT_00057f84]
+    mov esi, dword ptr [g_cine_buf]
     mov eax, dword ptr [ebp + 8]
     shl eax, 0xf
     or eax, 0xa0000
@@ -913,20 +913,20 @@ cine_unpack_rle_frame:
     push esi
     push edi
     mov dword ptr [ebp - 4], 0
-    mov esi, dword ptr [DAT_00057f88]
-    add esi, dword ptr [DAT_00057f84]
+    mov esi, dword ptr [g_cine_pos]
+    add esi, dword ptr [g_cine_buf]
 L_00037bf3:
     mov dword ptr [ebp - 8], 0
-    mov edi, offset DAT_0005759c
+    mov edi, offset g_text_buf
 L_00037bff:
     movzx ecx, byte ptr [esi]
-    inc dword ptr [DAT_00057f88]
+    inc dword ptr [g_cine_pos]
     inc esi
     test ecx, 0x80
     jne short L_00037c1f
     inc ecx
     add dword ptr [ebp - 8], ecx
-    add dword ptr [DAT_00057f88], ecx
+    add dword ptr [g_cine_pos], ecx
     rep movsb
     jmp short L_00037c37
 L_00037c1f:
@@ -935,7 +935,7 @@ L_00037c1f:
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     add dword ptr [ebp - 8], ecx
     movzx eax, byte ptr [esi]
-    inc dword ptr [DAT_00057f88]
+    inc dword ptr [g_cine_pos]
     inc esi
     rep stosb
 L_00037c37:
@@ -947,7 +947,7 @@ L_00037c37:
     push 0x50
     push 0
     push dword ptr [ebp - 4]
-    mov eax, offset DAT_0005759c
+    mov eax, offset g_text_buf
     push eax
     call L_00037a90
     add esp, 0x14

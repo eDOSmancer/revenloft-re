@@ -15,18 +15,18 @@ unsigned B0007b640_gk;
    sys_quit_enable, sys_quit_enabled, sys_request_quit, sys_poll_quit */
 /* ---- from build/var/mod/parts/p3e340.c */
 /* mouse_present @ 0003e340: value behind a short pointer */
-extern short *DAT_0005f04c;
-int mouse_present(void) { return *DAT_0005f04c; }
+extern short *g_mouse_state;
+int mouse_present(void) { return *g_mouse_state; }
 
 /* ---- from build/var/mod/parts/p3e34c.c */
 /* mouse_is_swift @ 0003e34c: true when the current font record says mode 1 */
-extern short *DAT_0005f04c;
-int mouse_is_swift(void) { return DAT_0005f04c[2] == 1; }
+extern short *g_mouse_state;
+int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
 
 /* ---- from build/var/mod/parts/p3e360.c */
 /* mouse_button_count @ 0003e360: second word of the current record, 0 when it is empty */
-extern short *DAT_0005f04c;
-int mouse_button_count(void) { if (*DAT_0005f04c) return DAT_0005f04c[1]; return 0; }
+extern short *g_mouse_state;
+int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
 
 /* ---- from build/var/mod/parts/p3e374.c */
 /* gfx_draw_frame @ 0003e374: draw a w x h frame at (x, y) in colour col */
@@ -127,12 +127,12 @@ void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++)
 extern void sys_fatal(char *msg); /* module prototype */
 /* pagestack_push @ 0003e590: push the page stack (the post-increment index form also compiles like the original under the module's -oa; n = count, count = n + 1 does not) */
  extern void gfx_set_draw_page(unsigned char);
-extern unsigned char DAT_0005f0d0, B0007b644_dg[10], DAT_0005ef4d;
+extern unsigned char g_pagestack_depth, B0007b644_dg[10], g_gfx_draw_page;
 
 void pagestack_push(unsigned char page)
 {
-    if (DAT_0005f0d0 == 10) sys_fatal("Page Stack Overflow");
-    B0007b644_dg[DAT_0005f0d0++] = DAT_0005ef4d;
+    if (g_pagestack_depth == 10) sys_fatal("Page Stack Overflow");
+    B0007b644_dg[g_pagestack_depth++] = g_gfx_draw_page;
     gfx_set_draw_page(page);
 }
 
@@ -140,13 +140,13 @@ void pagestack_push(unsigned char page)
 extern void sys_fatal(char *msg); /* module prototype */
 /* pagestack_pop @ 0003e5d4: pop the page stack */
  extern void gfx_set_draw_page(unsigned char);
-extern unsigned char DAT_0005f0d0, B0007b644_dg[10];
+extern unsigned char g_pagestack_depth, B0007b644_dg[10];
 
 void pagestack_pop(void)
 {
-    if (DAT_0005f0d0 == 0) sys_fatal("Page Stack Underflow");
-    DAT_0005f0d0--;
-    gfx_set_draw_page(B0007b644_dg[DAT_0005f0d0]);
+    if (g_pagestack_depth == 0) sys_fatal("Page Stack Underflow");
+    g_pagestack_depth--;
+    gfx_set_draw_page(B0007b644_dg[g_pagestack_depth]);
 }
 
 /* ---- from build/var/mod/parts/p3e608.c */
@@ -222,35 +222,35 @@ int math_sign(int v)
 /* ---- from build/var/mod/parts/p3e740.c */
 /* res_set_load_hook @ 0003e740: install the hook res_load calls with (index, group) after loading a resource (round 18: the hook pointer
    is declared as res_load calls it, one declaration per symbol in module 0x3e340) */
-extern void (*DAT_0005f0cc)(int, int);
-void res_set_load_hook(void (*c)(int, int)) { DAT_0005f0cc = c; }
+extern void (*g_res_load_hook)(int, int);
+void res_set_load_hook(void (*c)(int, int)) { g_res_load_hook = c; }
 
 /* ---- from build/var/mod/parts/p3e74c.c */
 /* sys_set_idle_hook @ 0003e74c: install the idle/redraw hook that sys_idle and sys_poll_quit call (round 18: declared as they call it) */
-extern void (*DAT_0005f0c8)(void);
-void sys_set_idle_hook(void (*c)(void)) { DAT_0005f0c8 = c; }
+extern void (*g_sys_idle_hook)(void);
+void sys_set_idle_hook(void (*c)(void)) { g_sys_idle_hook = c; }
 
 /* ---- from build/var/mod/parts/p3e758.c */
 /* sys_idle @ 0003e758: call the redraw hook if one is installed */
-extern void (*DAT_0005f0c8)(void);
-void sys_idle(void) { if (DAT_0005f0c8) DAT_0005f0c8(); }
+extern void (*g_sys_idle_hook)(void);
+void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 
 /* ---- from build/var/mod/parts/p3e768.c */
 extern void sys_fatal(char *msg); /* module prototype */
 /* res_read_info @ 0003e768: read INFO.DAT */
 void *memset(void *, int, unsigned);
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
- extern unsigned char DAT_0005f054[13], DAT_0005f061[];
+ extern unsigned char g_res_path_flags[13], g_res_install_path[];
 void res_read_info(void)
 {
     int k; short n;
     int h = pf_file_open_read("INFO.DAT");
     if (h == -1) sys_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE");
-    pf_file_read(DAT_0005f054, 13, h);
-    memset(DAT_0005f061, 0, 0x50);
-    for (k = 0; k < 13; k++) DAT_0005f054[k] -= 0x30;
+    pf_file_read(g_res_path_flags, 13, h);
+    memset(g_res_install_path, 0, 0x50);
+    for (k = 0; k < 13; k++) g_res_path_flags[k] -= 0x30;
     pf_file_read(&n, 2, h);
-    pf_file_read(DAT_0005f061, n, h);
+    pf_file_read(g_res_install_path, n, h);
     pf_file_close(h);
 }
 
@@ -258,34 +258,34 @@ void res_read_info(void)
 extern char *str_int_to_dec(int a); /* module prototype */
 extern void res_read_info(void); /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
-/* res_open_files @ 0003e7f0: open the n resource files <path\>name<k> (path only for those flagged in DAT_0005f054), read each one's entry count and allocate its 9-byte entry table, all marked not loaded */
+/* res_open_files @ 0003e7f0: open the n resource files <path\>name<k> (path only for those flagged in g_res_path_flags), read each one's entry count and allocate its 9-byte entry table, all marked not loaded */
 #include <string.h>
-#define DAT_0005f061 ((char *)DAT_0005f061)
+#define g_res_install_path ((char *)g_res_install_path)
 #pragma pack(1)
 struct RE { unsigned short lo : 4, ld : 1, b5 : 3, f1 : 8; unsigned char f2; unsigned short f3; int f5; };
 #pragma pack()
 struct RF { int fh, f4, count; struct RE *tab; };
-extern struct RF *DAT_0005f0b8; extern int DAT_0005f0b4; extern unsigned char DAT_0005f054[]; 
+extern struct RF *g_res_groups; extern int g_res_group_count; extern unsigned char g_res_path_flags[]; 
  extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
 void res_open_files(char *name, int n)
 {
     char path[80]; int i, k, off; struct RF *f;
     res_read_info();
-    DAT_0005f0b8 = mem_alloc(n << 4);
-    DAT_0005f0b4 = n;
+    g_res_groups = mem_alloc(n << 4);
+    g_res_group_count = n;
     for (i = 0; i < n; i++) {
-        if (DAT_0005f054[i]) {
-            strcpy(path, DAT_0005f061);
+        if (g_res_path_flags[i]) {
+            strcpy(path, g_res_install_path);
             strcat(path, "\\");
             strcat(path, name);
         } else strcpy(path, name);
         strcat(path, str_int_to_dec(i));
-        if ((DAT_0005f0b8[i].fh = pf_file_open_read(path)) == -1) sys_fatal("Unable to open resource file");
-        pf_file_read(&DAT_0005f0b8[i].count, 4, DAT_0005f0b8[i].fh);
-        DAT_0005f0b8[i].f4 = 0;
+        if ((g_res_groups[i].fh = pf_file_open_read(path)) == -1) sys_fatal("Unable to open resource file");
+        pf_file_read(&g_res_groups[i].count, 4, g_res_groups[i].fh);
+        g_res_groups[i].f4 = 0;
         off = 0;
-        DAT_0005f0b8[i].tab = mem_alloc(DAT_0005f0b8[i].count * 9);
-        for (k = 0; k < (f = &DAT_0005f0b8[i])->count; k++, off += 9) {
+        g_res_groups[i].tab = mem_alloc(g_res_groups[i].count * 9);
+        for (k = 0; k < (f = &g_res_groups[i])->count; k++, off += 9) {
             ((struct RE *)((char *)f->tab + off))->lo = -1;
             ((struct RE *)((char *)f->tab + off))->ld = 0;
             ((struct RE *)((char *)f->tab + off))->f2 = 0;
@@ -295,86 +295,86 @@ void res_open_files(char *name, int n)
     }
 }
 
-#undef DAT_0005f061
+#undef g_res_install_path
 #pragma pack()
 /* ---- from build/var/mod/parts/p3e9cc.c */
 extern void res_release(int a, int b); /* module prototype */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_release_all @ 0003e9cc */
 
-extern int DAT_0005f0b4; 
+extern int g_res_group_count; 
 void res_release_all(void)
 {
     int g, j;
-    for (g = 0; g < DAT_0005f0b4; g++) {
-        for (j = 0; j < *(int *)(DAT_0005f0b8 + g * 16 + 8); j++) {
-            unsigned char *p = *(unsigned char **)(DAT_0005f0b8 + g * 16 + 12) + j * 9;
+    for (g = 0; g < g_res_group_count; g++) {
+        for (j = 0; j < *(int *)(g_res_groups + g * 16 + 8); j++) {
+            unsigned char *p = *(unsigned char **)(g_res_groups + g * 16 + 12) + j * 9;
             if (p[2]) *p &= ~0x10;
             res_release(j, g);
         }
     }
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3ea28.c */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_stamp_loaded @ 0003ea28: set the colour field of every active menu entry */
-extern int DAT_0005f0b4; 
+extern int g_res_group_count; 
 void res_stamp_loaded(unsigned c)
 {
     int j, g; unsigned char *p;
     c >>= 5;
-    for (g = 0; g < DAT_0005f0b4; g++) {
-        for (j = 0; j < *(int *)(DAT_0005f0b8 + g * 16 + 8); j++) {
-            p = *(unsigned char **)(DAT_0005f0b8 + g * 16 + 12) + j * 9;
+    for (g = 0; g < g_res_group_count; g++) {
+        for (j = 0; j < *(int *)(g_res_groups + g * 16 + 8); j++) {
+            p = *(unsigned char **)(g_res_groups + g * 16 + 12) + j * 9;
             if (p[2]) *(short *)(p + 3) = c;
         }
     }
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3ea9c.c */
 extern void res_release_all(void); /* module prototype */
 /* res_close_files @ 0003ea9c: close the resource files and free their entry tables (round 18: the table is res_open_files's struct RF,
-   one declaration of DAT_0005f0b8 in module 0x3e340) */
+   one declaration of g_res_groups in module 0x3e340) */
 #pragma pack(1)
 /* struct RE: defined above */
 #pragma pack()
 /* struct RF: defined above */
 extern void pf_file_close(int), mem_free(void *);
-extern int DAT_0005f0b4; extern struct RF *DAT_0005f0b8;
+extern int g_res_group_count; extern struct RF *g_res_groups;
 void res_close_files(void)
 {
     int g;
     res_release_all();
-    for (g = 0; g < DAT_0005f0b4; g++) {
-        if (DAT_0005f0b8[g].fh) {
-            pf_file_close(DAT_0005f0b8[g].fh);
-            DAT_0005f0b8[g].fh = 0;
-            DAT_0005f0b8[g].count = 0;
+    for (g = 0; g < g_res_group_count; g++) {
+        if (g_res_groups[g].fh) {
+            pf_file_close(g_res_groups[g].fh);
+            g_res_groups[g].fh = 0;
+            g_res_groups[g].count = 0;
         }
-        if (DAT_0005f0b8[g].tab) {
-            mem_free(DAT_0005f0b8[g].tab);
-            DAT_0005f0b8[g].tab = 0;
+        if (g_res_groups[g].tab) {
+            mem_free(g_res_groups[g].tab);
+            g_res_groups[g].tab = 0;
         }
     }
-    mem_free(DAT_0005f0b8);
-    DAT_0005f0b8 = 0;
+    mem_free(g_res_groups);
+    g_res_groups = 0;
 }
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p3eb28.c */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_loaded_count @ 0003eb28: total entry count over all menu groups */
-extern int DAT_0005f0b4; 
+extern int g_res_group_count; 
 int res_loaded_count(void)
 {
     int k, s = 0;
-    for (k = 0; k < DAT_0005f0b4; k++) s += *(int *)(DAT_0005f0b8 + k * 16 + 4);
+    for (k = 0; k < g_res_group_count; k++) s += *(int *)(g_res_groups + k * 16 + 4);
     return s;
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3eb60.c */
 extern char *str_int_to_dec(int a); /* module prototype */
 extern char *str_long_to_dec(int a); /* module prototype */
@@ -406,110 +406,110 @@ void res_read_entry(struct RES *r, int pos, int fh, int n)
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p3ec74.c */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_group_file @ 0003ec74: pointer field of a 16-byte font record */
 
-int res_group_file(int n) { return *(int *)(DAT_0005f0b8 + n * 16); }
+int res_group_file(int n) { return *(int *)(g_res_groups + n * 16); }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3ec84.c */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_group_count @ 0003ec84: third field of a 16-byte font record */
 
-int res_group_count(int n) { return *(int *)(DAT_0005f0b8 + n * 16 + 8); }
+int res_group_count(int n) { return *(int *)(g_res_groups + n * 16 + 8); }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3ecb4.c */
 extern char *str_int_to_dec(int a); /* module prototype */
 extern char *str_long_to_dec(int a); /* module prototype */
 extern void res_read_entry(struct RES *r, int pos, int fh, int n); /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
-/* res_load @ 0003ecb4 (-oa): types 6 and 7 call the same address under two names (ALT_00047590), so the cases are not merged. Make resource idx of group grp resident: load it through the loader for its type, mark it loaded and stamp its last use */
+/* res_load @ 0003ecb4 (-oa): types 6 and 7 call the same address under two names (g_res_load_packed_blob_alt), so the cases are not merged. Make resource idx of group grp resident: load it through the loader for its type, mark it loaded and stamp its last use */
 #include <string.h>
-#define DAT_0005f0b8 ((struct GRP *)DAT_0005f0b8)
+#define g_res_groups ((struct GRP *)g_res_groups)
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
 #pragma pack(1)
 /* struct RES: defined above */
 struct REC { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; void *data; };
 #pragma pack()
 struct GRP { int fh, nloaded, n; struct REC *rec; };
- extern void (*DAT_0005f0cc)(int, int); extern struct RES B0007b670_fk;
+ extern void (*g_res_load_hook)(int, int); extern struct RES B0007b670_fk;
 extern void mem_free(void *);
  
-extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *ALT_00047590(struct RES *, int);
+extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *g_res_load_packed_blob_alt(struct RES *, int);
 /* the second name of the type-7 loader is an object-level alias of res_load_packed_blob (one function, two C names, so the
    compiler keeps the two cases apart as in the original); the object references res_load_packed_blob for both (round 18) */
-#pragma aux ALT_00047590 "res_load_packed_blob";
+#pragma aux g_res_load_packed_blob_alt "res_load_packed_blob";
 void res_load(int idx, int grp)
 {
     char buf[80];
-    if (idx < 0 || idx >= DAT_0005f0b8[grp].n) {
+    if (idx < 0 || idx >= g_res_groups[grp].n) {
         strcpy(buf, "Attempt to load out-of-range: ");
         strcat(buf, str_int_to_dec(idx));
         strcat(buf, "/");
         strcat(buf, str_long_to_dec(grp));
         sys_fatal(buf);
     }
-    if (!DAT_0005f0b8[grp].rec[idx].loaded) {
-        if (DAT_0005f0cc) DAT_0005f0cc(idx, grp);
-        res_read_entry(&B0007b670_fk, idx, DAT_0005f0b8[grp].fh, grp);
+    if (!g_res_groups[grp].rec[idx].loaded) {
+        if (g_res_load_hook) g_res_load_hook(idx, grp);
+        res_read_entry(&B0007b670_fk, idx, g_res_groups[grp].fh, grp);
         switch (B0007b670_fk.k) {
-        case 1: DAT_0005f0b8[grp].rec[idx].data = res_sprite_load(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 2: DAT_0005f0b8[grp].rec[idx].data = res_font_load(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 3: DAT_0005f0b8[grp].rec[idx].data = snd_music_read_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 4: DAT_0005f0b8[grp].rec[idx].data = snd_sfx_read_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 5: DAT_0005f0b8[grp].rec[idx].data = res_load_sound_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 6: DAT_0005f0b8[grp].rec[idx].data = res_load_packed_blob(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 7: DAT_0005f0b8[grp].rec[idx].data = ALT_00047590(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 1: g_res_groups[grp].rec[idx].data = res_sprite_load(&B0007b670_fk, g_res_groups[grp].fh); break;
+        case 2: g_res_groups[grp].rec[idx].data = res_font_load(&B0007b670_fk, g_res_groups[grp].fh); break;
+        case 3: g_res_groups[grp].rec[idx].data = snd_music_read_block(&B0007b670_fk, g_res_groups[grp].fh); break;
+        case 4: g_res_groups[grp].rec[idx].data = snd_sfx_read_block(&B0007b670_fk, g_res_groups[grp].fh); break;
+        case 5: g_res_groups[grp].rec[idx].data = res_load_sound_block(&B0007b670_fk, g_res_groups[grp].fh); break;
+        case 6: g_res_groups[grp].rec[idx].data = res_load_packed_blob(&B0007b670_fk, g_res_groups[grp].fh); break;
+        case 7: g_res_groups[grp].rec[idx].data = g_res_load_packed_blob_alt(&B0007b670_fk, g_res_groups[grp].fh); break;
         default: sys_fatal("Unknown resource type");
         }
-        DAT_0005f0b8[grp].rec[idx].loaded = 1;
-        DAT_0005f0b8[grp].rec[idx].type = B0007b670_fk.k;
-        DAT_0005f0b8[grp].rec[idx].locked = 0;
+        g_res_groups[grp].rec[idx].loaded = 1;
+        g_res_groups[grp].rec[idx].type = B0007b670_fk.k;
+        g_res_groups[grp].rec[idx].locked = 0;
         if (B0007b670_fk.data) mem_free(B0007b670_fk.data);
-        DAT_0005f0b8[grp].nloaded++;
+        g_res_groups[grp].nloaded++;
     }
-    DAT_0005f0b8[grp].rec[idx].used = pf_ticks() >> 5;
+    g_res_groups[grp].rec[idx].used = pf_ticks() >> 5;
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 #undef pf_ticks
 #pragma pack()
 /* ---- from build/var/mod/parts/p3efd0.c */
-#define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
-/* Round 18: MATCH in module 0x3e340 with d declared in an inner block after the head test (lever catalogue: inner-block scope reorders the cross-block nodes; the b*16+g / a*9 tie flips to the original). Earlier note: NEAR MISS 226/226 with -oa, 16 lines: case 7 calls the same address as case 6 under another name (ALT_000475f0; in CODE.1 the two cases call different functions, FUN_0001e1f4 and FUN_0001e26c), which keeps the compiler from merging the two tails; left: the entry address takes ebx for g + b * 16 and edx for a * 9 (original edx and ebx: "b * 16 + g" operand order); index spellings, casts, pointer locals and parameter types do not change it tried 2026-11-10: the rest of the function matches; only the two index temporaries swap (orig b*16 in edx, a*9 in ebx which the switch value reuses). Without the switch our compile gives the original registers. Switching on a local k gives ebx right but k as int moves the movzx (as unsigned short/short +2 bytes); .n-- forms, store order, b[DAT] and *(DAT+b) spellings change nothing. 2026-11-10 (module round): Q1 no clobber, Q2 no live-range difference, Q3 an allocation tie (recipe 28): the head computes b*16/a*9 in the form res_lock/f1b4/f29c have alone, the original in the form of its own tail; in ui_set_msgbox_style the same two forms flip between blocks with the spelling of the other block. Q4 no. Tried: the head test as two returns, the body under the inverted test (both unchanged, 16 lines). Tie round 3 (2026-11-11, gate IDENTICAL in module 0x3e340): (a) b*16+g (t8) and a (t88) tie at savings 6, t88 first; tiemodel: removing one of DAT_0005f0b8's, a's, the type bit-field's or a head temp's node, or one more zero-savings node at positions 0-7, flips it. 600 instrument variants (parameter types of a, b and d, head test forms, n-- forms, (DAT+b)-> and (t+a)-> spellings): none closer; no 10.0a compile. Tie round 4 (2026-11-11, instrument with the reversed declaration chain, gate IDENTICAL): (a) b*16+g (t9) and a*9 (t89) tie at 6; whatif: move a's parameter node, remove DAT_0005f0b8's -oa node or a block-local temp, or one more node at the list front. Levers of the catalogue tried (ALLOCATOR.md "Lever catalogue"): parameter types of a, b and d with the module prototypes (192, int/unsigned/long one code, char/short change the code), tail forms with e/s pointers and n-- spellings (20); DAT_0005f0b8 cannot be a structure member (res_unlock_all_but_font caches its neighbours DAT_0005f0b4/DAT_0005f0c0 as scalars). No match; no 10.0a compile. */
+#define g_res_groups ((struct S *)g_res_groups)
+/* Round 18: MATCH in module 0x3e340 with d declared in an inner block after the head test (lever catalogue: inner-block scope reorders the cross-block nodes; the b*16+g / a*9 tie flips to the original). Earlier note: NEAR MISS 226/226 with -oa, 16 lines: case 7 calls the same address as case 6 under another name (g_res_free_packed_blob_alt; in CODE.1 the two cases call different functions, FUN_0001e1f4 and FUN_0001e26c), which keeps the compiler from merging the two tails; left: the entry address takes ebx for g + b * 16 and edx for a * 9 (original edx and ebx: "b * 16 + g" operand order); index spellings, casts, pointer locals and parameter types do not change it tried 2026-11-10: the rest of the function matches; only the two index temporaries swap (orig b*16 in edx, a*9 in ebx which the switch value reuses). Without the switch our compile gives the original registers. Switching on a local k gives ebx right but k as int moves the movzx (as unsigned short/short +2 bytes); .n-- forms, store order, b[DAT] and *(DAT+b) spellings change nothing. 2026-11-10 (module round): Q1 no clobber, Q2 no live-range difference, Q3 an allocation tie (recipe 28): the head computes b*16/a*9 in the form res_lock/f1b4/f29c have alone, the original in the form of its own tail; in ui_set_msgbox_style the same two forms flip between blocks with the spelling of the other block. Q4 no. Tried: the head test as two returns, the body under the inverted test (both unchanged, 16 lines). Tie round 3 (2026-11-11, gate IDENTICAL in module 0x3e340): (a) b*16+g (t8) and a (t88) tie at savings 6, t88 first; tiemodel: removing one of g_res_groups's, a's, the type bit-field's or a head temp's node, or one more zero-savings node at positions 0-7, flips it. 600 instrument variants (parameter types of a, b and d, head test forms, n-- forms, (DAT+b)-> and (t+a)-> spellings): none closer; no 10.0a compile. Tie round 4 (2026-11-11, instrument with the reversed declaration chain, gate IDENTICAL): (a) b*16+g (t9) and a*9 (t89) tie at 6; whatif: move a's parameter node, remove g_res_groups's -oa node or a block-local temp, or one more node at the list front. Levers of the catalogue tried (ALLOCATOR.md "Lever catalogue"): parameter types of a, b and d with the module prototypes (192, int/unsigned/long one code, char/short change the code), tail forms with e/s pointers and n-- spellings (20); g_res_groups cannot be a structure member (res_unlock_all_but_font caches its neighbours g_res_group_count/g_ui_font_index as scalars). No match; no 10.0a compile. */
 /* res_release @ 0003efd0: release entry a of menu group b: free what it holds by type, then clear it and count it out of the group */
 #pragma pack(1)
 struct E { unsigned short type : 4, off : 1, rest : 11; unsigned char g; unsigned short pr; int data; };
 #pragma pack()
 struct S { int a, n, c; struct E *t; };
 
-extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob(int), ALT_000475f0(int);
+extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob(int), g_res_free_packed_blob_alt(int);
 /* the type-7 free under its second name: an object-level alias of res_free_packed_blob (see f3ecb4.c) */
-#pragma aux ALT_000475f0 "res_free_packed_blob";
+#pragma aux g_res_free_packed_blob_alt "res_free_packed_blob";
 void res_release(int a, int b)
 {
-    if (DAT_0005f0b8[b].t[a].off || !DAT_0005f0b8[b].t[a].g) return;
+    if (g_res_groups[b].t[a].off || !g_res_groups[b].t[a].g) return;
     {
     int d;
-    d = DAT_0005f0b8[b].t[a].data;
-    switch (DAT_0005f0b8[b].t[a].type) {
-    case 1: if (DAT_0005f0b8[b].t[a].g == 1) res_sprite_free(d); break;
+    d = g_res_groups[b].t[a].data;
+    switch (g_res_groups[b].t[a].type) {
+    case 1: if (g_res_groups[b].t[a].g == 1) res_sprite_free(d); break;
     case 2: res_font_free(d); break;
     case 3: snd_music_free_block(d); break;
     case 4: snd_sfx_free_block(d); break;
     case 5: res_free_sound_block(d); break;
-    case 6: if (DAT_0005f0b8[b].t[a].g == 1) res_free_packed_blob(d); break;
-    case 7: if (DAT_0005f0b8[b].t[a].g == 1) ALT_000475f0(d); break;
+    case 6: if (g_res_groups[b].t[a].g == 1) res_free_packed_blob(d); break;
+    case 7: if (g_res_groups[b].t[a].g == 1) g_res_free_packed_blob_alt(d); break;
     }
     }
-    DAT_0005f0b8[b].t[a].g = 0;
-    DAT_0005f0b8[b].t[a].pr = 0;
-    DAT_0005f0b8[b].t[a].data = 0;
-    DAT_0005f0b8[b].n--;
+    g_res_groups[b].t[a].g = 0;
+    g_res_groups[b].t[a].pr = 0;
+    g_res_groups[b].t[a].data = 0;
+    g_res_groups[b].n--;
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f0b4.c */
 extern void res_release(int a, int b); /* module prototype */
@@ -523,15 +523,15 @@ extern void res_release(int a, int b); /* module prototype */
 #pragma pack()
 /* struct RF: defined above */
 
-extern int DAT_0005f0b4; extern struct RF *DAT_0005f0b8;
+extern int g_res_group_count; extern struct RF *g_res_groups;
 int res_evict_lru(int key)
 {
     unsigned best = 0; int g, j, found = -1, fg;
-    for (g = 0; g < DAT_0005f0b4; g++) {
-        if (DAT_0005f0b8[g].f4) {
-            for (j = 0; j < DAT_0005f0b8[g].count; j++) {
-                if (DAT_0005f0b8[g].tab[j].f2 == key && !DAT_0005f0b8[g].tab[j].ld && (found == -1 || DAT_0005f0b8[g].tab[j].f3 < best)) {
-                    best = DAT_0005f0b8[g].tab[j].f3;
+    for (g = 0; g < g_res_group_count; g++) {
+        if (g_res_groups[g].f4) {
+            for (j = 0; j < g_res_groups[g].count; j++) {
+                if (g_res_groups[g].tab[j].f2 == key && !g_res_groups[g].tab[j].ld && (found == -1 || g_res_groups[g].tab[j].f3 < best)) {
+                    best = g_res_groups[g].tab[j].f3;
                     found = j;
                     fg = g;
                 }
@@ -549,77 +549,77 @@ extern void res_release_all(void); /* module prototype */
 extern void res_load(int idx, int grp); /* module prototype */
 #define E T35_E
 #define S T35_S
-#define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
+#define g_res_groups ((struct S *)g_res_groups)
 /* res_lock, res_unlock, res_reload_ui_font: set/clear the highlight bit of glyph a in font b, highlight the current glyph (one -oa module: -oe inlines res_lock into res_reload_ui_font) */
 struct E { unsigned char f, x, g, r[6]; };
 struct S { int a, b, c; struct E *t; };
 
- extern int DAT_0005f0c0;
+ extern int g_ui_font_index;
 void res_lock(int a, int b)
 {
-    if (DAT_0005f0b8[b].t[a].g) DAT_0005f0b8[b].t[a].f |= 0x10;
+    if (g_res_groups[b].t[a].g) g_res_groups[b].t[a].f |= 0x10;
 }
 
 
- extern int DAT_0005f0c0;
+ extern int g_ui_font_index;
 
 void res_unlock(int a, int b)
 {
-    if (DAT_0005f0b8[b].t[a].g) DAT_0005f0b8[b].t[a].f &= ~0x10;
+    if (g_res_groups[b].t[a].g) g_res_groups[b].t[a].f &= ~0x10;
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 #undef E
 #undef S
 /* ---- from build/var/mod/parts/p3f1e4.c */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_unlock_all_but_font @ 0003f1e4: clear the highlight flag of every menu entry except the current one (-oa module:
    the two globals are cached in registers and written back at the end) */
-extern int DAT_0005f0b4, DAT_0005f0c0; 
+extern int g_res_group_count, g_ui_font_index; 
 void res_unlock_all_but_font(void)
 {
     int j, g;
-    for (g = 0; g < DAT_0005f0b4; g++) {
-        for (j = 0; j < *(int *)(DAT_0005f0b8 + g * 16 + 8); j++) {
-            if (j != DAT_0005f0c0) {
-                unsigned char *p = *(unsigned char **)(DAT_0005f0b8 + g * 16 + 0xc) + j * 9;
+    for (g = 0; g < g_res_group_count; g++) {
+        for (j = 0; j < *(int *)(g_res_groups + g * 16 + 8); j++) {
+            if (j != g_ui_font_index) {
+                unsigned char *p = *(unsigned char **)(g_res_groups + g * 16 + 0xc) + j * 9;
                 if (p[2]) *p &= ~0x10;
             }
         }
     }
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3f260.c */
 extern void res_release_all(void); /* module prototype */
 extern void res_load(int idx, int grp); /* module prototype */
-#define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
+#define g_res_groups ((struct S *)g_res_groups)
 
- extern int DAT_0005f0c0;
+ extern int g_ui_font_index;
 
 void res_reload_ui_font(void)
 {
     res_release_all();
-    res_load(DAT_0005f0c0, 0);
-    res_lock(DAT_0005f0c0, 0);
+    res_load(g_ui_font_index, 0);
+    res_lock(g_ui_font_index, 0);
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3f29c.c */
 extern void res_load(int idx, int grp); /* module prototype */
-#define DAT_0005f0b8 ((char *)DAT_0005f0b8)
+#define g_res_groups ((char *)g_res_groups)
 /* res_get @ 0003f29c: glyph entry a of font b: its data pointer when the entry is in use, else 0 */
  
 int *res_get(int a, int b)
 {
     unsigned char *p;
     res_load(a, b);
-    p = *(unsigned char **)(DAT_0005f0b8 + b * 16 + 12) + a * 9;
+    p = *(unsigned char **)(g_res_groups + b * 16 + 12) + a * 9;
     if (p[2] == 1) return *(int **)(p + 5);
     return 0;
 }
 
-#undef DAT_0005f0b8
+#undef g_res_groups
 /* ---- from build/var/mod/parts/p3f2e0.c */
 extern void res_open_files(char *name, int n); /* module prototype */
 /* sys_critical_error_handler, sys_init: critical-error handler and game start-up (error handler, timer, sound config, mouse, sound driver) */
@@ -629,20 +629,20 @@ extern void res_open_files(char *name, int n); /* module prototype */
 #include <stdlib.h>
 #define res_open_files ((void (*)(int, int))res_open_files)
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
-extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
-extern char *DAT_0005f050;
+extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern char *g_cfg;
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
 #define SW(o) (*(short *)(p + (o)))
 /* sys_critical_error_handler @ 0003f2e0: _harderr handler: remember the error code, ignore the error */
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
-    DAT_0005f6f8 = errcode;
+    g_dos_error_code = errcode;
     return 0;
 }
 
-extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
-extern char *DAT_0005f050;
+extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern char *g_cfg;
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short *mouse_reset(void);
 
@@ -650,27 +650,27 @@ extern void *mem_alloc(int); extern int pf_file_open_read(char *); extern short 
 void sys_init(int a, int b)
 {
     char *p; int f;
-    DAT_0005ef53 = 0x182;
-    DAT_0005ef3e = 0xc;
-    DAT_0005ef68 = 1;
-    DAT_0005ef3c = 0xff;
-    DAT_0005f0c0 = -1;
+    g_gfx_unknown_182 = 0x182;
+    g_gfx_msgbox_rows = 0xc;
+    g_gfx_flag68 = 1;
+    g_gfx_mode = 0xff;
+    g_ui_font_index = -1;
     _harderr(sys_critical_error_handler);
     irq_install();
     rng_seed_from_ticks(0);
     if (_argc != 2) {
-        DAT_0005f050 = mem_alloc(0x100);
-        memset(DAT_0005f050, 0, 0x100);
-    } else DAT_0005f050 = (char *)atoi(_argv[1]);
-    if (!DAT_0005f050[0x64]) {
+        g_cfg = mem_alloc(0x100);
+        memset(g_cfg, 0, 0x100);
+    } else g_cfg = (char *)atoi(_argv[1]);
+    if (!g_cfg[0x64]) {
         f = pf_file_open_read("sound.cfg");
-        pf_file_read(DAT_0005f050, 0x3b, f);
+        pf_file_read(g_cfg, 0x3b, f);
         pf_file_close(f);
-        DAT_0005f050[0x64] = 1;
-        DAT_0005f050[0x66] = 1;
+        g_cfg[0x64] = 1;
+        g_cfg[0x66] = 1;
     }
-    DAT_0005f04c = mouse_reset();
-    p = DAT_0005f050;
+    g_mouse_state = mouse_reset();
+    p = g_cfg;
     if (SW(8) != 0x71) {
         if (SW(8) == 0x79) {
             outp(SW(0xa) + 4, 0x83);
@@ -695,15 +695,15 @@ extern void res_load(int idx, int grp); /* module prototype */
 #pragma pack()
 /* struct RF: defined above */
 
-extern int DAT_0005f0c0; extern char *DAT_0005f0bc; extern struct RF *DAT_0005f0b8; extern unsigned char DAT_0005f0c4;
+extern int g_ui_font_index; extern char *g_game_title; extern struct RF *g_res_groups; extern unsigned char g_msgbox_colour;
 void ui_set_msgbox_style(char *a, int b, char c)
 {
-    if (DAT_0005f0c0 != -1) { if (DAT_0005f0b8->tab[DAT_0005f0c0].f2) DAT_0005f0b8->tab[DAT_0005f0c0].ld = 0; }
-    DAT_0005f0c0 = b;
+    if (g_ui_font_index != -1) { if (g_res_groups->tab[g_ui_font_index].f2) g_res_groups->tab[g_ui_font_index].ld = 0; }
+    g_ui_font_index = b;
     res_load(b, 0);
-    if (DAT_0005f0b8->tab[DAT_0005f0c0].f2) DAT_0005f0b8->tab[DAT_0005f0c0].ld = 1;
-    DAT_0005f0bc = a;
-    DAT_0005f0c4 = c;
+    if (g_res_groups->tab[g_ui_font_index].f2) g_res_groups->tab[g_ui_font_index].ld = 1;
+    g_game_title = a;
+    g_msgbox_colour = c;
 }
 
 #pragma pack()
@@ -712,19 +712,19 @@ extern void res_close_files(void); /* module prototype */
 /* sys_shutdown_devices @ 0003f4e0: shut down sound, video and input */
 #include "snd.h"
 extern short *mouse_reset(void); extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
-extern int DAT_0005ee78, DAT_0005ee40; extern struct RF *DAT_0005f0b8; extern char *DAT_0005f050;
+extern int g_snd_music_ready, g_snd_sfx_ready; extern struct RF *g_res_groups; extern char *g_cfg;
 void sys_shutdown_devices(void)
 {
     int snd; char *p;
     mouse_reset();
-    p = DAT_0005f050;
-    snd = DAT_0005ee78 | DAT_0005ee40;
+    p = g_cfg;
+    snd = g_snd_music_ready | g_snd_sfx_ready;
     if (*(short *)(p + 8) != 0x71) {
         snd_music_shutdown();
         if (*(short *)(p + 0x14)) snd_sfx_shutdown();
         if (snd) ail_shutdown(0);
     }
-    if (DAT_0005f0b8) res_close_files();
+    if (g_res_groups) res_close_files();
     irq_restore();
 }
 
@@ -737,7 +737,7 @@ extern int ui_msgbox(char *msg, int mode); /* module prototype */
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
 extern void gfx_set_mode(int);
-extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
+extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
 /* sys_exit: shut the video down and exit */
@@ -745,7 +745,7 @@ void sys_exit(int code) { app_exit_hook(); exit(code); }
 
 extern void app_exit_hook(void); void exit(int);
 extern void gfx_set_mode(int);
-extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
+extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
 
@@ -762,11 +762,11 @@ extern void sys_shutdown_devices(void); /* module prototype */
 extern int ui_msgbox(char *msg, int mode); /* module prototype */
 /* sys_fatal @ 0003f580: fatal error: show msg in the game's own box when possible, shut down, print it and exit(1) */
  extern void gfx_set_mode(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
-extern int DAT_0005f0c0; extern unsigned char DAT_0005f0b1;
+extern int g_ui_font_index; extern unsigned char g_sys_flags;
 void sys_fatal(char *msg)
 {
     int k;
-    if (DAT_0005f0c0 != -1 && !(DAT_0005f0b1 & 0x80)) {
+    if (g_ui_font_index != -1 && !(g_sys_flags & 0x80)) {
         k = ui_msgbox(msg, 0);
         gfx_set_mode(0xff);
         sys_shutdown_devices();
@@ -786,33 +786,33 @@ extern int sys_wait_ticks(unsigned t, int flags); /* module prototype */
 /* ui_msgbox @ 0003f5f4: message box: save the top strip, print msg centred, wait (mode > 1: timed, 1: Y/N, 0: space or T), restore; returns the key (module 0x3e340 is -oa. Frame slots of pg/lim: no register is involved (Q1 no clobber, Q2 equal live ranges, Q4 both stay in memory across the calls); Q3 the slot order follows the order of the conflict list, which -oa extends by the globals; declaration order fitted with tools/modclimb.py under -oa, 14 compiles) */
 extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), text_set_pos(int, int), text_draw_string(char *, int), pf_video_set_split_row(int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
 extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void); extern void *mem_alloc(int);
-extern unsigned char DAT_0005ef3c, DAT_0005ef4d, DAT_0005ef4e, DAT_0005ef3e, DAT_0005f0c4; extern int DAT_0005f0c0; extern short DAT_0005ef47;
+extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 int ui_msgbox(char *msg, int mode)
 {
     int oy; unsigned char pg; int ox; int key, w, k, h; unsigned char lim; void *save;
-    if (DAT_0005ef3c != 0xff) {
+    if (g_gfx_mode != 0xff) {
     lim = 0xff;
-    pg = DAT_0005ef4d;
+    pg = g_gfx_draw_page;
     ox = text_get_row();
     oy = text_get_col();
     w = 0x140;
-    if (DAT_0005ef3c != 5 && DAT_0005ef4d != DAT_0005ef4e) gfx_set_draw_page(DAT_0005ef4e);
-    else if (DAT_0005ef3c == 5) {
+    if (g_gfx_mode != 5 && g_gfx_draw_page != g_gfx_show_page) gfx_set_draw_page(g_gfx_show_page);
+    else if (g_gfx_mode == 5) {
         gfx_set_draw_page(0);
         w -= 8;
     }
-    save = mem_alloc(DAT_0005ef3e * 0x140);
+    save = mem_alloc(g_gfx_msgbox_rows * 0x140);
     w--;
-    gfx_get_block(save, 0, 0, DAT_0005ef3e, 0x140);
-    for (k = 0; k < DAT_0005ef3e; k++) pf_video_draw_line(k, 0, k, w, DAT_0005f0c4 - k);
-    if (DAT_0005f0c0 != -1 && msg) {
-        text_set_pos(0, 0xa0 - text_width(msg, DAT_0005f0c0) / 2);
-        text_draw_string(msg, DAT_0005f0c0);
+    gfx_get_block(save, 0, 0, g_gfx_msgbox_rows, 0x140);
+    for (k = 0; k < g_gfx_msgbox_rows; k++) pf_video_draw_line(k, 0, k, w, g_msgbox_colour - k);
+    if (g_ui_font_index != -1 && msg) {
+        text_set_pos(0, 0xa0 - text_width(msg, g_ui_font_index) / 2);
+        text_draw_string(msg, g_ui_font_index);
     }
-    if (DAT_0005ef3c == 5 && DAT_0005ef4e) {
-        lim = DAT_0005ef47;
-        h = 0xc8 - DAT_0005ef3e;
-        if (DAT_0005ef47 > h) pf_video_set_split_row(h);
+    if (g_gfx_mode == 5 && g_gfx_show_page) {
+        lim = g_gfx_split_row;
+        h = 0xc8 - g_gfx_msgbox_rows;
+        if (g_gfx_split_row > h) pf_video_set_split_row(h);
     }
     if (mode > 1) sys_wait_ticks(mode, 0);
     else if (mode == 1) {
@@ -821,11 +821,11 @@ int ui_msgbox(char *msg, int mode)
     } else {
         do key = pf_key_get(); while (key != 0x20 && key != 0x54);
     }
-    gfx_put_block(save, 0, 0, DAT_0005ef3e, 0x140);
+    gfx_put_block(save, 0, 0, g_gfx_msgbox_rows, 0x140);
     mem_free(save);
     gfx_set_draw_page(pg);
     text_set_pos(ox, oy);
-    if (DAT_0005ef3c == 5 && lim != 0xff && DAT_0005ef4e) pf_video_set_split_row(lim);
+    if (g_gfx_mode == 5 && lim != 0xff && g_gfx_show_page) pf_video_set_split_row(lim);
     return key;
     }
     pf_dos_print(msg);
@@ -835,69 +835,69 @@ int ui_msgbox(char *msg, int mode)
 #undef gfx_set_draw_page
 /* ---- from build/var/mod/parts/p3f83c.c */
 /* sys_quit_disable @ 0003f83c: set the top bit of the display flags */
-extern unsigned char DAT_0005f0b1;
-void sys_quit_disable(void) { DAT_0005f0b1 |= 0x80; }
+extern unsigned char g_sys_flags;
+void sys_quit_disable(void) { g_sys_flags |= 0x80; }
 
 /* ---- from build/var/mod/parts/p3f844.c */
 /* sys_quit_enable @ 0003f844: clear the top bit of the display flags */
-extern unsigned char DAT_0005f0b1;
-void sys_quit_enable(void) { DAT_0005f0b1 &= 0x7f; }
+extern unsigned char g_sys_flags;
+void sys_quit_enable(void) { g_sys_flags &= 0x7f; }
 
 /* ---- from build/var/mod/parts/p3f84c.c */
 /* sys_quit_enabled @ 0003f84c: true when the top display flag is clear */
-extern unsigned char DAT_0005f0b1;
-int sys_quit_enabled(void) { return (DAT_0005f0b1 & 0x80) == 0; }
+extern unsigned char g_sys_flags;
+int sys_quit_enabled(void) { return (g_sys_flags & 0x80) == 0; }
 
 /* ---- from build/var/mod/parts/p3f860.c */
 extern void sys_shutdown_devices(void); /* module prototype */
 extern int ui_msgbox(char *msg, int mode); /* module prototype */
 extern void app_exit_hook(void); void exit(int);
 extern void gfx_set_mode(int);
-extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
+extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
 
 /* sys_poll_quit: poll the quit key: run the idle hook, and when the quit request is pending ask "Quit <name> (Y/N) ?";
    on Y shut down and exit */
 void sys_poll_quit(void);
-void sys_request_quit(void) { DAT_0005f0b1 |= 1; sys_poll_quit(); }
+void sys_request_quit(void) { g_sys_flags |= 1; sys_poll_quit(); }
 
 extern void app_exit_hook(void); void exit(int);
 extern void gfx_set_mode(int);
-extern void (*DAT_0005f0c8)(void); extern unsigned char DAT_0005f0b1, DAT_0005f0b2; extern char *DAT_0005f0bc;
+extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
 void sys_poll_quit(void)
 {
     char buf[80];
-    if (DAT_0005f0c8) DAT_0005f0c8();
-    if (DAT_0005f0b1 && !(DAT_0005f0b1 & 0x80) && !DAT_0005f0b2) {
-        DAT_0005f0b2 = 1;
-        DAT_0005f0b1 = 0;
+    if (g_sys_idle_hook) g_sys_idle_hook();
+    if (g_sys_flags && !(g_sys_flags & 0x80) && !g_sys_quit_prompt_busy) {
+        g_sys_quit_prompt_busy = 1;
+        g_sys_flags = 0;
         strcpy(buf, "Quit ");
-        if (DAT_0005f0bc) strcat(buf, DAT_0005f0bc);
+        if (g_game_title) strcat(buf, g_game_title);
         strcat(buf, " (Y/N) ?");
         if (ui_msgbox(buf, 1) == 'Y') sys_shutdown(1);
-        DAT_0005f0b2 = 0;
-        DAT_0005f0b1 = 0;
+        g_sys_quit_prompt_busy = 0;
+        g_sys_flags = 0;
     }
 }
 
 /* ---- module data _DATA 0005f04c-0005f0d4 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */
-short *DAT_0005f04c = 0;
-char *DAT_0005f050 = 0;
-unsigned char DAT_0005f054[13] = { 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1 };
-unsigned char DAT_0005f061[80] = { 0 };
-unsigned char DAT_0005f0b1 = 0;
-unsigned char DAT_0005f0b2 = 0;
-unsigned char DAT_0005f0b3[1] = { 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-int DAT_0005f0b4 = 0;
-struct RF *DAT_0005f0b8 = 0;
-char *DAT_0005f0bc = 0;
-int DAT_0005f0c0 = -1;
-unsigned char DAT_0005f0c4 = 0;
-unsigned char DAT_0005f0c5[3] = { 0, 0, 0x5f };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-void (*DAT_0005f0c8)(void) = 0;
-void (*DAT_0005f0cc)(int, int) = 0;
-unsigned char DAT_0005f0d0 = 0;
+short *g_mouse_state = 0;
+char *g_cfg = 0;
+unsigned char g_res_path_flags[13] = { 0, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1 };
+unsigned char g_res_install_path[80] = { 0 };
+unsigned char g_sys_flags = 0;
+unsigned char g_sys_quit_prompt_busy = 0;
+unsigned char g_sys_pad_f0b3[1] = { 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+int g_res_group_count = 0;
+struct RF *g_res_groups = 0;
+char *g_game_title = 0;
+int g_ui_font_index = -1;
+unsigned char g_msgbox_colour = 0;
+unsigned char g_sys_pad_f0c5[3] = { 0, 0, 0x5f };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+void (*g_sys_idle_hook)(void) = 0;
+void (*g_res_load_hook)(int, int) = 0;
+unsigned char g_pagestack_depth = 0;
 /* ---- end of module data _DATA */

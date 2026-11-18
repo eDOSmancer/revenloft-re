@@ -26,69 +26,69 @@ extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *t
 struct NB { unsigned char lo : 4, hi : 4; };
 
 #include "chars.h"
-#define B0007194a_al ((struct NB *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
-extern unsigned char DAT_00056210[], DAT_00056208[]; extern int DAT_00056440[]; 
+#define g_member0_mage_spells ((struct NB *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
+extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_mage_slots(int i, int row)
 {
     int hi; int k; int lo; int lev;
     row--;
-    spellbook_slots_for_level(1, i, row, DAT_00056210);
+    spellbook_slots_for_level(1, i, row, g_mage_slots);
     for (lev = 0; lev < 8; lev++) {
         lo = 0;
         hi = 0;
-        for (k = 0; k < DAT_00056440[lev]; k++) {
-            if (B0007194a_al[i * 0x248 + lev * 10 + k].lo == 0xf) continue;
-            if (lo + B0007194a_al[i * 0x248 + lev * 10 + k].lo > DAT_00056208[lev]) B0007194a_al[i * 0x248 + lev * 10 + k].lo = DAT_00056208[lev] - lo;
-            lo += B0007194a_al[i * 0x248 + lev * 10 + k].lo;
-            if (B0007194a_al[i * 0x248 + lev * 10 + k].hi > B0007194a_al[i * 0x248 + lev * 10 + k].lo) B0007194a_al[i * 0x248 + lev * 10 + k].hi = B0007194a_al[i * 0x248 + lev * 10 + k].lo;
-            if (hi + B0007194a_al[i * 0x248 + lev * 10 + k].hi > DAT_00056208[lev]) B0007194a_al[i * 0x248 + lev * 10 + k].hi = DAT_00056208[lev] - hi;
-            hi += B0007194a_al[i * 0x248 + lev * 10 + k].hi;
+        for (k = 0; k < g_mage_spells_per_level[lev]; k++) {
+            if (g_member0_mage_spells[i * 0x248 + lev * 10 + k].lo == 0xf) continue;
+            if (lo + g_member0_mage_spells[i * 0x248 + lev * 10 + k].lo > g_spell_slots[lev]) g_member0_mage_spells[i * 0x248 + lev * 10 + k].lo = g_spell_slots[lev] - lo;
+            lo += g_member0_mage_spells[i * 0x248 + lev * 10 + k].lo;
+            if (g_member0_mage_spells[i * 0x248 + lev * 10 + k].hi > g_member0_mage_spells[i * 0x248 + lev * 10 + k].lo) g_member0_mage_spells[i * 0x248 + lev * 10 + k].hi = g_member0_mage_spells[i * 0x248 + lev * 10 + k].lo;
+            if (hi + g_member0_mage_spells[i * 0x248 + lev * 10 + k].hi > g_spell_slots[lev]) g_member0_mage_spells[i * 0x248 + lev * 10 + k].hi = g_spell_slots[lev] - hi;
+            hi += g_member0_mage_spells[i * 0x248 + lev * 10 + k].hi;
         }
     }
 }
 
 /* ---- from src/CODE2/wip/f13c04.c */
 extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl); /* module prototype */
-#define B000718f5_h2 (*(signed char *)((char *)&B000718e0_iO + 21)) /* STANDIN: view, B000718e0_iO + 0x15 */
+#define g_member0_class0 (*(signed char *)((char *)&B000718e0_iO + 21)) /* STANDIN: view, B000718e0_iO + 0x15 */
 /* the module declaration (seen through a cast view below) */ 
-#define M000718f5_h2 ((signed char *)&B000718f5_h2)
+#define M000718f5_h2 ((signed char *)&g_member0_class0)
 /* Round 18: MATCH in module 0x13a78: the low-nibble clamp is written like the high one, `lo + e.lo > cap` (the sum is the left operand, so it is evaluated into ebp first and compared against the cap: cmp cap, sum; jae). Earlier: NEAR MISS 477/479: the prelude matches (if/else of two spellbook_slots_for_level calls, nibble bitfields for the two entries, the else-copy merged by the compiler); the clamp loop has the same temp-slot difference as wip/f13a78 (twin function, also tried together in one file) */
 /* [2026-11-09: declaration order from an automatic sweep, 113 diff lines with -3s -oimelr -oe -s -w0] */
 /* spellbook_fit_priest_slots @ 00013c04: priest twin of spellbook_fit_mage_slots: rebuild the slot row, reset the first two spell entries for clerics, then clamp the memorised (low) and prepared (high) nibbles */
 /* struct NB: defined above */
 
-#define B0007199a_mo ((struct NB *)((char *)&B000718e0_iO + 186)) /* STANDIN: view, B000718e0_iO + 0xba */
-extern unsigned char DAT_00056350[], DAT_000562b0[], DAT_00056208[]; extern int DAT_00056440[]; 
+#define g_member0_priest_spells ((struct NB *)((char *)&B000718e0_iO + 186)) /* STANDIN: view, B000718e0_iO + 0xba */
+extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_priest_slots(int i, int row)
 {
     int hi; int k; int lo; int lev;
     row--;
-    if (M000718f5_h2[i * 0x248] == 1) spellbook_slots_for_level(0, i, row, DAT_00056350);
-    else spellbook_slots_for_level(0, i, row, DAT_000562b0);
+    if (M000718f5_h2[i * 0x248] == 1) spellbook_slots_for_level(0, i, row, g_paladin_slots);
+    else spellbook_slots_for_level(0, i, row, g_cleric_slots);
     if (M000718f5_h2[i * 0x248] == 1) {
-        B0007199a_mo[i * 0x248 + 7].lo = 1;
-        B0007199a_mo[i * 0x248 + 7].hi = 1;
+        g_member0_priest_spells[i * 0x248 + 7].lo = 1;
+        g_member0_priest_spells[i * 0x248 + 7].hi = 1;
         if (row < 3) {
-            B0007199a_mo[i * 0x248 + 8].lo = 0xf;
-            B0007199a_mo[i * 0x248 + 8].hi = 0xf;
+            g_member0_priest_spells[i * 0x248 + 8].lo = 0xf;
+            g_member0_priest_spells[i * 0x248 + 8].hi = 0xf;
         } else {
-                B0007199a_mo[i * 0x248 + 8].lo = 1;
-            B0007199a_mo[i * 0x248 + 8].hi = 1;
+                g_member0_priest_spells[i * 0x248 + 8].lo = 1;
+            g_member0_priest_spells[i * 0x248 + 8].hi = 1;
         }
     } else {
-        B0007199a_mo[i * 0x248 + 8].lo = 1;
-        B0007199a_mo[i * 0x248 + 8].hi = 1;
+        g_member0_priest_spells[i * 0x248 + 8].lo = 1;
+        g_member0_priest_spells[i * 0x248 + 8].hi = 1;
     }
     for (lev = 0; lev < 8; lev++) {
         lo = 0;
         hi = 0;
-        for (k = 0; k < DAT_00056440[lev]; k++) {
-            if (B0007199a_mo[i * 0x248 + lev * 10 + k].lo == 0xf) continue;
-            if (lo + B0007199a_mo[i * 0x248 + lev * 10 + k].lo > DAT_00056208[lev]) B0007199a_mo[i * 0x248 + lev * 10 + k].lo = DAT_00056208[lev] - lo;
-            lo += B0007199a_mo[i * 0x248 + lev * 10 + k].lo;
-            if (B0007199a_mo[i * 0x248 + lev * 10 + k].hi > B0007199a_mo[i * 0x248 + lev * 10 + k].lo) B0007199a_mo[i * 0x248 + lev * 10 + k].hi = B0007199a_mo[i * 0x248 + lev * 10 + k].lo;
-            if (hi + B0007199a_mo[i * 0x248 + lev * 10 + k].hi > DAT_00056208[lev]) B0007199a_mo[i * 0x248 + lev * 10 + k].hi = DAT_00056208[lev] - hi;
-            hi += B0007199a_mo[i * 0x248 + lev * 10 + k].hi;
+        for (k = 0; k < g_mage_spells_per_level[lev]; k++) {
+            if (g_member0_priest_spells[i * 0x248 + lev * 10 + k].lo == 0xf) continue;
+            if (lo + g_member0_priest_spells[i * 0x248 + lev * 10 + k].lo > g_spell_slots[lev]) g_member0_priest_spells[i * 0x248 + lev * 10 + k].lo = g_spell_slots[lev] - lo;
+            lo += g_member0_priest_spells[i * 0x248 + lev * 10 + k].lo;
+            if (g_member0_priest_spells[i * 0x248 + lev * 10 + k].hi > g_member0_priest_spells[i * 0x248 + lev * 10 + k].lo) g_member0_priest_spells[i * 0x248 + lev * 10 + k].hi = g_member0_priest_spells[i * 0x248 + lev * 10 + k].lo;
+            if (hi + g_member0_priest_spells[i * 0x248 + lev * 10 + k].hi > g_spell_slots[lev]) g_member0_priest_spells[i * 0x248 + lev * 10 + k].hi = g_spell_slots[lev] - hi;
+            hi += g_member0_priest_spells[i * 0x248 + lev * 10 + k].hi;
         }
     }
 }
@@ -102,7 +102,7 @@ void spellbook_fit_priest_slots(int i, int row)
 struct NB { unsigned char lo : 4, hi : 4; };
 struct CH { char p0[0x6a]; struct NB mage[8][10]; struct NB priest[8][10]; char p10a[0x248 - 0x10a]; };
 #pragma pack()
- extern unsigned char DAT_000562b0[]; extern int DAT_00056420[8];
+ extern unsigned char g_cleric_slots[]; extern int g_priest_spells_per_level[8];
 void spellbook_init_cleric(int i, int lvl)
 {
     int k, j;
@@ -110,15 +110,15 @@ void spellbook_init_cleric(int i, int lvl)
     M000718e0_iO[i].priest[0][8].lo = 1;
     M000718e0_iO[i].priest[0][8].hi = 1;
     for (k = 0; k < 8; k++) {
-        if (DAT_000562b0[lvl * 8 + k]) {
-            for (j = 0; j < DAT_00056420[k]; j++) {
+        if (g_cleric_slots[lvl * 8 + k]) {
+            for (j = 0; j < g_priest_spells_per_level[k]; j++) {
                 if (M000718e0_iO[i].priest[k][j].lo == 0xf) {
                     M000718e0_iO[i].priest[k][j].lo = 0;
                     M000718e0_iO[i].priest[k][j].hi = 0;
                 }
             }
         } else {
-            for (j = 0; j < DAT_00056420[k]; j++) {
+            for (j = 0; j < g_priest_spells_per_level[k]; j++) {
                 if (M000718e0_iO[i].priest[k][j].lo != 0xf) {
                     M000718e0_iO[i].priest[k][j].lo = 0xf;
                     M000718e0_iO[i].priest[k][j].hi = 0xf;
@@ -132,10 +132,10 @@ void spellbook_init_cleric(int i, int lvl)
 #undef NB
 #pragma pack()
 /* ---- from src/CODE2/f13ea4.c */
-#define M0007199a_mo ((struct N *)B0007199a_mo)
+#define M0007199a_mo ((struct N *)g_member0_priest_spells)
 /* spellbook_init_paladin @ 00013ea4: reset the memorised-spell nibbles of party member who for caster class n */
 struct N { unsigned char lo : 4, hi : 4; };
- extern unsigned char DAT_00056350[]; extern int DAT_00056420[];
+ extern unsigned char g_paladin_slots[]; extern int g_priest_spells_per_level[];
 void spellbook_init_paladin(int who, int n)
 {
     int i, j;
@@ -147,14 +147,14 @@ void spellbook_init_paladin(int who, int n)
         M0007199a_mo[who * 0x248 + 8].hi = 1;
     }
     for (i = 0; i < 8; i++) {
-        if (DAT_00056350[n * 8 + i]) {
-            for (j = 0; j < DAT_00056420[i]; j++)
+        if (g_paladin_slots[n * 8 + i]) {
+            for (j = 0; j < g_priest_spells_per_level[i]; j++)
                 if (M0007199a_mo[who * 0x248 + i * 10 + j].lo == 0xf) {
                     M0007199a_mo[who * 0x248 + i * 10 + j].lo = 0;
                     M0007199a_mo[who * 0x248 + i * 10 + j].hi = 0;
                 }
         } else {
-            for (j = 0; j < DAT_00056420[i]; j++)
+            for (j = 0; j < g_priest_spells_per_level[i]; j++)
                 if (M0007199a_mo[who * 0x248 + i * 10 + j].lo != 0xf) {
                     M0007199a_mo[who * 0x248 + i * 10 + j].lo = 0xf;
                     M0007199a_mo[who * 0x248 + i * 10 + j].hi = 0xf;
@@ -167,20 +167,20 @@ void spellbook_init_paladin(int who, int n)
 /* ---- from src/CODE2/f13f78.c */
 /* ui_msg_box_wait @ 00013f78: show a two-line message box and wait for a click or key */
 extern void gfx_set_draw_page(unsigned char), ui_draw_stone_frame(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
-extern int mouse_poll_buttons(void), pf_key_peek(void); extern int DAT_0005c050; extern short DAT_00058600; extern unsigned char DAT_00058602;
+extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 void ui_msg_box_wait(char *a, char *b)
 {
-    gfx_set_draw_page(DAT_0005c050);
-    ui_draw_stone_frame(DAT_0005c050, 0x50, 0x50, 0xf0, 0xa0);
+    gfx_set_draw_page(g_draw_page);
+    ui_draw_stone_frame(g_draw_page, 0x50, 0x50, 0xf0, 0xa0);
     text_draw_centred(0xc4, 0x50, 0xa0, a, 1);
     text_draw_centred(0xce, 0x50, 0xa0, b, 1);
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
     while (mouse_poll_buttons());
     while (!mouse_poll_buttons() && !pf_key_peek());
     while (mouse_poll_buttons() || pf_key_peek());
-    gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
-    DAT_0005c050 ^= 1;
+    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    g_draw_page ^= 1;
 }
 
 /* ---- from src/CODE2/f14040.c (round 61 blind rewrite) */
@@ -228,35 +228,35 @@ extern int rest_area_enclosed(void); /* module prototype */
 int abs(int);
 #pragma intrinsic(abs)
 extern int mon_type_is_hostile(int);
-#define B000698e1_b6 (*(unsigned short *)((char *)&B000698e0_b7 + 1)) /* STANDIN: view, B000698e0_b7 + 0x1 */
-#define B00064d8b_a7 (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
-#define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
-#define B00064d8c_bX (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
+#define g_map_cell_seen_byte (*(unsigned short *)((char *)&B000698e0_b7 + 1)) /* STANDIN: view, B000698e0_b7 + 0x1 */
+#define g_monster_flags (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
+#define g_monster0_type (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
+#define g_monster0_cell (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
 extern struct ENT B00064d80_ay[];
-#define B00064d82_aG (*(short *)((char *)&B00064d80_ay + 2)) /* STANDIN: view, B00064d80_ay + 0x2 */
-#define B00064d86_aC (*(short *)((char *)&B00064d80_ay + 6)) /* STANDIN: view, B00064d80_ay + 0x6 */
-extern int DAT_00056688, DAT_0005c6c8; extern int B000755d0_ao, B000755d4_ak;  extern unsigned short B000698e0_b7; 
+#define g_monster0_row (*(short *)((char *)&B00064d80_ay + 2)) /* STANDIN: view, B00064d80_ay + 0x2 */
+#define g_monster0_col (*(short *)((char *)&B00064d80_ay + 6)) /* STANDIN: view, B00064d80_ay + 0x6 */
+extern int g_rest_enclosed, g_level; extern int B000755d0_ao, B000755d4_ak;  extern unsigned short B000698e0_b7; 
 #define ENT(sym, i) (*(&sym + 0) , 0)
-#define ENT_FL(i) (*(int *)((char *)&B00064d8b_a7 + (i) * 0x16))
-#define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
-#define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
-#define ENT_Y(i) (*(short *)((char *)&B00064d82_aG + (i) * 0x16))
-#define ENT_X(i) (*(short *)((char *)&B00064d86_aC + (i) * 0x16))
+#define ENT_FL(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
+#define ENT_ID(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
+#define ENT_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * 0x16))
+#define ENT_Y(i) (*(short *)((char *)&g_monster0_row + (i) * 0x16))
+#define ENT_X(i) (*(short *)((char *)&g_monster0_col + (i) * 0x16))
 int rest_blocked(void)
 {
     int k;
-    DAT_00056688 = 0;
-    if (DAT_0005c6c8 == 0x1d && ((short *)&B000755d0_ao)[1] > 0x41) return 1;
-    if (DAT_0005c6c8 == 0xb && ((short *)&B000755d0_ao)[1] >= 4 && ((short *)&B000755d0_ao)[1] <= 7 && ((short *)&B000755d4_ak)[1] >= 7 && ((short *)&B000755d4_ak)[1] <= 0xb) return 0;
+    g_rest_enclosed = 0;
+    if (g_level == 0x1d && ((short *)&B000755d0_ao)[1] > 0x41) return 1;
+    if (g_level == 0xb && ((short *)&B000755d0_ao)[1] >= 4 && ((short *)&B000755d0_ao)[1] <= 7 && ((short *)&B000755d4_ak)[1] >= 7 && ((short *)&B000755d4_ak)[1] <= 0xb) return 0;
     if (rest_area_enclosed()) {
-        DAT_00056688 = 1;
+        g_rest_enclosed = 1;
         return 0;
     }
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (ENT_FL(k) & 2) continue;
         if (!mon_type_is_hostile(ENT_ID(k))) continue;
         if (*(int *)((char *)&B000698e0_b7 + ENT_CELL(k) * 2) & 0x40) return 1;
-        if (abs(ENT_Y(k) - ((short *)&B000755d4_ak)[1]) < 0xf && abs(ENT_X(k) - ((short *)&B000755d0_ao)[1]) < 0xf && (*(int *)((char *)&B000698e1_b6 + ENT_CELL(k) * 2) & 4)) return 1;
+        if (abs(ENT_Y(k) - ((short *)&B000755d4_ak)[1]) < 0xf && abs(ENT_X(k) - ((short *)&B000755d0_ao)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + ENT_CELL(k) * 2) & 4)) return 1;
     }
     return 0;
 }
@@ -349,12 +349,12 @@ void rest_count_unlearned(int i, int *pm, int *pp)
 #undef NB
 #pragma pack()
 /* ---- from src/CODE2/f144d0.c */
-#define M0007199a_mo ((struct SLOT *)B0007199a_mo)
+#define M0007199a_mo ((struct SLOT *)g_member0_priest_spells)
 /* rest_cast_cure @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
 struct SLOT { unsigned char lo : 4, hi : 4; };
 extern void spell_apply_cure(int, int, int), hud_draw_party_panels(int);
-#define B000718f0_hO (B000718e0_iO[0].fl)
-   extern unsigned char DAT_0005cf5a;
+#define g_member0_flags (B000718e0_iO[0].fl)
+   extern unsigned char g_portrait_dirty;
 int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 {
     int r, k, idx, t;
@@ -365,10 +365,10 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
         if (!M0007199a_mo[idx].hi) return 0;
         r = 0;
         for (k = 0; k < 4; k++) {
-            if (!(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0xc000) && B000718e0_iO[k].hp != B000718e0_iO[k].maxhp) {
+            if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000) && B000718e0_iO[k].hp != B000718e0_iO[k].maxhp) {
                 while (M0007199a_mo[idx].hi && B000718e0_iO[k].hp < B000718e0_iO[k].maxhp) {
                     spell_apply_cure(d, k, a);
-                    (&DAT_0005cf5a)[k] = 1;
+                    (&g_portrait_dirty)[k] = 1;
                     hud_draw_party_panels(1);
                     M0007199a_mo[idx].hi--;
                     if (d != 0x57 && *e == 0) {
@@ -412,14 +412,14 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 #include <string.h>
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
-#define DAT_0005cf5a ((unsigned char *)&DAT_0005cf5a)
+#define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rand(void);
 extern int rest_blocked(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), rest_wandering_monster(void), pf_key_peek(void), pf_key_get(void);
 extern void hud_msg_post(char *), hud_msg_draw(void), sky_hourly_update(void), party_expire_effects(void), combat_damage_member(int, int);
 extern void clock_set(int t), spellpanel_build_list(int, int), res_string_get(char *, int);
-extern char DAT_0005759c[], *DAT_000560ac, *DAT_000560d0, *DAT_000560d4, *DAT_000560d8, *DAT_00056098, *DAT_0005609c, *DAT_000560a0;
-extern int DAT_0005a7e4, DAT_0005cf4c, DAT_0005d8a8, DAT_0005d8ac;
-extern unsigned char DAT_0005d681, DAT_0005d682;
+extern char g_text_buf[], *g_rest_too_many_monsters, *g_rest_heal_prompt, *g_rest_poisoned_prompt, *g_rest_diseased_prompt, *g_rest_learned_fmt, *g_rest_hours_fmt, *g_rest_minutes_fmt;
+extern int g_game_clock, g_time_of_day, g_spellpanel_member, g_spellpanel_member_1;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
 void rest_party(void)
 {
     int s;
@@ -443,8 +443,8 @@ void rest_party(void)
     o = 0x1e0; o = 0x800; o = 0xa; o = -1; o = 0x42; o = 0; o = 0x6e; o = 0x50; o = 0x920; o = 0x438; o = 0x248; o = 0x1000; o = 0xff; o = 0x92; o = 0x5a0; o = 0x8000; o = 0xc000; o = 0xf; o = 0x78; o = -241; o = 0xef; o = 0x64; o = 0x11; o = 0x1b; o = 2; o = -256; /* STANDIN: constant-name creation order (see o) */
     done = 0;
     if (rest_blocked()) {
-        strcpy(DAT_0005759c, DAT_000560ac);
-        hud_msg_post(DAT_0005759c);
+        strcpy(g_text_buf, g_rest_too_many_monsters);
+        hud_msg_post(g_text_buf);
         hud_msg_draw();
         return;
     }
@@ -452,7 +452,7 @@ void rest_party(void)
     memset(tm, 0, sizeof(tm));
     for (k = 0; k < 4; k++) {
         if (M000718e0_iO[k].fl & 0x1000) {
-            DAT_0005cf5a[k] = 1;
+            g_portrait_dirty[k] = 1;
             ((unsigned char *)&M000718e0_iO[k].fl)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
         }
     }
@@ -481,10 +481,10 @@ void rest_party(void)
         }
         if (tm[k]) pr++;
     }
-    DAT_0005cf5a[0] = 1;
-    DAT_0005cf5a[1] = 1;
-    DAT_0005cf5a[2] = 1;
-    DAT_0005cf5a[3] = 1;
+    g_portrait_dirty[0] = 1;
+    g_portrait_dirty[1] = 1;
+    g_portrait_dirty[2] = 1;
+    g_portrait_dirty[3] = 1;
     any = pr | mg;
     t = 0;
     mt[0] = 0;
@@ -499,11 +499,11 @@ void rest_party(void)
                         || (M000718e0_iO[k].priest[3][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
                         || (M000718e0_iO[k].priest[4][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
                         || (M000718e0_iO[k].priest[5][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)) {
-                        heal = ui_confirm_dialogue(DAT_000560d0);
+                        heal = ui_confirm_dialogue(g_rest_heal_prompt);
                         break;
                     }
                 } else if (member_has_class(k, 1)) {
-                    heal = ui_confirm_dialogue(DAT_000560d0);
+                    heal = ui_confirm_dialogue(g_rest_heal_prompt);
                     break;
                 }
             }
@@ -513,10 +513,10 @@ void rest_party(void)
         if (!hurt && !mg && !pr) break;
         for (j = 0; j < 10; j++) {
             t++;
-            DAT_0005a7e4 += 0x438;
-            DAT_0005cf4c += 0x445;
+            g_game_clock += 0x438;
+            g_time_of_day += 0x445;
             sky_hourly_update();
-            if (!(DAT_0005cf4c & 0xffff0000)) {
+            if (!(g_time_of_day & 0xffff0000)) {
                 for (k = 0; k < 4; k++) {
                     if (!(M000718e0_iO[k].fl & 0xc000)) {
                         if (M000718e0_iO[k].cls[0] == 1) {
@@ -534,7 +534,7 @@ void rest_party(void)
         if (t >= 0x1e0) done = 1;
         party_expire_effects();
         if (B00075618_b1.solo != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
-            clock_set(DAT_0005a7e4);
+            clock_set(g_game_clock);
             return;
         }
         for (k = 0; k < 4; k++) {
@@ -545,11 +545,11 @@ void rest_party(void)
                         rest_count_unlearned(k, &pr, &mg);
                     }
                     combat_damage_member(k, 1);
-                    DAT_0005cf5a[k] = 1;
+                    g_portrait_dirty[k] = 1;
                     if (toldp == 0) {
                         toldp = 1;
-                        if (!ui_confirm_dialogue(DAT_000560d4)) {
-                            clock_set(DAT_0005a7e4);
+                        if (!ui_confirm_dialogue(g_rest_poisoned_prompt)) {
+                            clock_set(g_game_clock);
                             return;
                         }
                     }
@@ -560,11 +560,11 @@ void rest_party(void)
                         rest_count_unlearned(k, &pr, &mg);
                     }
                     combat_damage_member(k, 3);
-                    DAT_0005cf5a[k] = 1;
+                    g_portrait_dirty[k] = 1;
                     if (toldd == 0) {
                         toldd = 1;
-                        if (!ui_confirm_dialogue(DAT_000560d8)) {
-                            clock_set(DAT_0005a7e4);
+                        if (!ui_confirm_dialogue(g_rest_diseased_prompt)) {
+                            clock_set(g_game_clock);
                             return;
                         }
                     }
@@ -600,7 +600,7 @@ void rest_party(void)
                         c->hp = c->maxhp;
                         hurt--;
                     }
-                    DAT_0005cf5a[k] = 1;
+                    g_portrait_dirty[k] = 1;
                 }
             }
         }
@@ -616,9 +616,9 @@ void rest_party(void)
                             for (j = 0; j < 10; j++) {
                                 if (c->priest[lvl][j].lo != 0xf && c->priest[lvl][j].hi != c->priest[lvl][j].lo) {
                                     c->priest[lvl][j].hi = c->priest[lvl][j].lo;
-                                    sprintf(DAT_0005759c, DAT_00056098, M000718e0_iO[k].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), tm/mt slots and ESI/EBP of the priest-learn loop */
-                                    res_string_get(DAT_0005759c + strlen(DAT_0005759c), lvl * 10 + 0x92 + j);
-                                    hud_msg_post(DAT_0005759c);
+                                    sprintf(g_text_buf, g_rest_learned_fmt, M000718e0_iO[k].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), tm/mt slots and ESI/EBP of the priest-learn loop */
+                                    res_string_get(g_text_buf + strlen(g_text_buf), lvl * 10 + 0x92 + j);
+                                    hud_msg_post(g_text_buf);
                                     hud_msg_draw();
                                 }
                             }
@@ -637,9 +637,9 @@ void rest_party(void)
                                     c->mage[lvl][j].hi++;
                                     s = lvl * 10 + 0x42 + j; /* STANDIN: named spell number: add 0x42 in place in ESI before the call, mt[k] store before the call, loop-1 mage nibble dl/dh */
                                     mt[k] = t;
-                                    sprintf(DAT_0005759c, DAT_00056098, M000718e0_iO[k].name);
-                                    res_string_get(DAT_0005759c + strlen(DAT_0005759c), s);
-                                    hud_msg_post(DAT_0005759c);
+                                    sprintf(g_text_buf, g_rest_learned_fmt, M000718e0_iO[k].name);
+                                    res_string_get(g_text_buf + strlen(g_text_buf), s);
+                                    hud_msg_post(g_text_buf);
                                     hud_msg_draw();
                                     mg--;
                                     break;
@@ -654,24 +654,24 @@ void rest_party(void)
     } while (pf_key_peek() != 0x1b);
     if (pf_key_peek()) pf_key_get();
     if (any) {
-        if (DAT_0005d681) {
-            DAT_0005d681 = 2;
-            spellpanel_build_list(DAT_0005d8a8, (unsigned char)M000718e0_iO[DAT_0005d8a8].f12f);
+        if (g_spellpanel_open) {
+            g_spellpanel_open = 2;
+            spellpanel_build_list(g_spellpanel_member, (unsigned char)M000718e0_iO[g_spellpanel_member].f12f);
         }
-        if (DAT_0005d682) {
-            DAT_0005d682 = 2;
-            spellpanel_build_list(DAT_0005d8ac, (unsigned char)M000718e0_iO[DAT_0005d8ac].f12f);
+        if (g_spellpanel_open_1) {
+            g_spellpanel_open_1 = 2;
+            spellpanel_build_list(g_spellpanel_member_1, (unsigned char)M000718e0_iO[g_spellpanel_member_1].f12f);
         }
     }
-    if (t / 60) sprintf(DAT_0005759c, DAT_0005609c, t / 60, t % 60);
-    else sprintf(DAT_0005759c, DAT_000560a0, t % 60);
-    hud_msg_post(DAT_0005759c);
+    if (t / 60) sprintf(g_text_buf, g_rest_hours_fmt, t / 60, t % 60);
+    else sprintf(g_text_buf, g_rest_minutes_fmt, t % 60);
+    hud_msg_post(g_text_buf);
     hud_msg_draw();
-    clock_set(DAT_0005a7e4);
+    clock_set(g_game_clock);
 }
 
 #undef M000718e0_iO
-#undef DAT_0005cf5a
+#undef g_portrait_dirty
 
 /* ---- from src/CODE2/f150dc.c */
 /* spell_caster_slot @ 000150dc: which class slot of party member i can cast (mode 0: priest, 1: mage) */
@@ -711,10 +711,10 @@ extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, cha
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
 extern struct LSP *B00062b58_ap[6];
-extern struct LBOX DAT_000563f0[];
-extern int DAT_00056420[1][8], DAT_0005c050; extern char *B000758dc_cl; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
-extern unsigned char DAT_0005c054[], B00062a30_mJ[256], DAT_0005880d[], DAT_00058602;
-extern char DAT_0005759c[], *DAT_000560a4, *DAT_000560a8, *DAT_000560e0; extern short DAT_00058600;
+extern struct LBOX g_spellbook_list_pos[];
+extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *B000758dc_cl; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
+extern unsigned char g_palette[], B00062a30_mJ[256], g_cursor_shapes[], g_held_item_flag;
+extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm)
 {
     unsigned char c[3] = { 0, 0, 0 };
@@ -727,7 +727,7 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
     int k;
     int ty;
 
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
     B00062a30_mJ[0x1b] = 0xf1;
     B00062a30_mJ[0] = 0xf0;
@@ -737,37 +737,37 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
     for (k = 0; k < 5; k++) {
         if (k == 4 || spell_caster_slot(ch, k) >= 0) {
             gfx_draw_res(k == sel, 0, k * 0x42 + 5, (int)B000758dc_cl + 0x4a + ch, 0);
-            if (k == 4) text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, DAT_000560e0, 1);
+            if (k == 4) text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, g_done, 1);
             else text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, CHAR_REC(k), 1);
         }
     }
     for (lev = 0; lev < 6; lev++) {
         memset(B00062b58_ap[lev], -1, 0x14);
         m = lev * 10;
-        x = DAT_000563f0[lev].x;
-        ty = DAT_000563f0[lev].y;
+        x = g_spellbook_list_pos[lev].x;
+        ty = g_spellbook_list_pos[lev].y;
         h0 = x; h0 = lev; /* STANDIN: two depth-1 stores of the helper (+20 each for h0, x, lev in the first rough sort only) */
-        sprintf(DAT_0005759c, DAT_000560a4, lev + 1);
-        text_draw_centred(x + 2, ty, 0x64, DAT_0005759c, 1);
-        sprintf(DAT_0005759c, DAT_000560a8, *(unsigned char *)((int)mx + lev)); /* STANDIN: int-class sum for mx[lev]: IncAndInit keeps the initialisation temp of the mx + lev accumulator as a 4-byte entry ahead of the SetOnCondition byte temps (12 entries between m and the first of them, list length 131) */
-        text_draw_centred(x + 0xe, ty, 0x64, DAT_0005759c, 1);
+        sprintf(g_text_buf, g_spell_level_fmt, lev + 1);
+        text_draw_centred(x + 2, ty, 0x64, g_text_buf, 1);
+        sprintf(g_text_buf, g_spell_max_fmt, *(unsigned char *)((int)mx + lev)); /* STANDIN: int-class sum for mx[lev]: IncAndInit keeps the initialisation temp of the mx + lev accumulator as a 4-byte entry ahead of the SetOnCondition byte temps (12 entries between m and the first of them, list length 131) */
+        text_draw_centred(x + 0xe, ty, 0x64, g_text_buf, 1);
         x += 0x2d;
-        for (n = j = 0; n < DAT_00056420[ch][lev]; n++) {
+        for (n = j = 0; n < g_priest_spells_per_level[ch][lev]; n++) {
             h0 = lev; h0 = ty; /* STANDIN: two depth-2 stores of the helper (+400 each for h0, lev, ty in the first rough sort only) */
             if (sk[m + n].lo == 0xf) continue;
             text_draw_at(x + j * 0xc, ty + 2, "[-] [+]", 1);
             text_draw_at(x + j * 0xc, ty + 0x19, str_int_to_dec(sk[m + n].lo), 1);
-            res_string_get(DAT_0005759c, nm + lev * 10 + n);
-            text_draw_clipped(x + j * 0xc, ty + 0x20, DAT_0005759c, 1, 0x44);
+            res_string_get(g_text_buf, nm + lev * 10 + n);
+            text_draw_clipped(x + j * 0xc, ty + 0x20, g_text_buf, 1, 0x44);
             B00062b58_ap[lev][j].id = n;
             B00062b58_ap[lev][j].cnt = sk[m + n].lo;
             j++;
         }
         x = h0; ty = n; ty = lev; /* STANDIN: dead stores (x and ty are reloaded at the loop top): the read keeps h0 through InsDead, +20 each for x, ty, n, lev in the first rough sort only; deleted by AxeDeadCode */
     }
-    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    pal_load(DAT_0005c054, 0, (char *)pal, "COLORS.", 0x100);
-    pal_blend_toward(DAT_0005c054, 0, 0xec, 6, 3, c);
+    pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
+    pal_load(g_palette, 0, (char *)pal, "COLORS.", 0x100);
+    pal_blend_toward(g_palette, 0, 0xec, 6, 3, c);
     for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
     B00062a30_mJ[8] = 0xf0;
     B00062a30_mJ[0x1b] = 0xf1;
@@ -788,10 +788,10 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
     B00062a30_mJ[0x59] = 0xed;
     B00062a30_mJ[0xd] = 0xee;
     B00062a30_mJ[0xc] = 0xef;
-    gfx_remap_sprite(0, B00062a30_mJ, DAT_0005880d);
-    gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
-    DAT_0005c050 ^= 1;
-    pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    gfx_remap_sprite(0, B00062a30_mJ, g_cursor_shapes);
+    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    g_draw_page ^= 1;
+    pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
 }
 /* ---- from src/CODE2/f15578.c */
 #define text_set_colour ((void (*)(int))text_set_colour)
@@ -799,12 +799,12 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
 /* spellbook_leave_palette @ 00015578: reset the palette and install the identity colour map with the UI colours (gfx_remap_sprite declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
 void *memset(void *, int, unsigned);
 extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
-extern unsigned char DAT_0005c054[], B00062a30_mJ[256], DAT_0005880d[];
+extern unsigned char g_palette[], B00062a30_mJ[256], g_cursor_shapes[];
 void spellbook_leave_palette(void)
 {
     int k;
-    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    memset(DAT_0005c054, 0, 0x300);
+    pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
+    memset(g_palette, 0, 0x300);
     for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
     B00062a30_mJ[0xf0] = 8;
     B00062a30_mJ[0xf1] = 0x1b;
@@ -825,7 +825,7 @@ void spellbook_leave_palette(void)
     B00062a30_mJ[0xed] = 0x59;
     B00062a30_mJ[0xee] = 0xd;
     B00062a30_mJ[0xef] = 0xc;
-    gfx_remap_sprite(0, B00062a30_mJ, DAT_0005880d);
+    gfx_remap_sprite(0, B00062a30_mJ, g_cursor_shapes);
     for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
     text_set_colour(0);
 }
@@ -836,9 +836,9 @@ void spellbook_leave_palette(void)
 /* spellbook_adjust_count @ 00015698: click on a spell row of the six-level list of member who: raise / lower the memorised count of the spell under (x, y) within the level's points, redraw its cell and store the count in base */
 struct LBOX2 { int x, y; };
 struct LSP2 { signed char id, cnt; };
-#define DAT_000563f0 ((struct LBOX2 *)DAT_000563f0)
+#define g_spellbook_list_pos ((struct LBOX2 *)g_spellbook_list_pos)
 #define B00062b58_ap ((struct LSP2 **)B00062b58_ap)
-#define DAT_00056420 ((int (*)[8])DAT_00056420)
+#define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level)
 extern void gfx_set_clip(int, int, int, int), gfx_draw_picture_part_clip(int, int, int, int, int); extern int res_get(int, int);
 void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names)
 {
@@ -846,58 +846,58 @@ void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, un
 
     for (lev = 0; lev < 6; lev++) {
         m = lev * 10;
-        if (x <= DAT_000563f0[lev].x + 0x2d || x >= DAT_000563f0[lev].x + 0xa5) continue;
+        if (x <= g_spellbook_list_pos[lev].x + 0x2d || x >= g_spellbook_list_pos[lev].x + 0xa5) continue;
         d = 0;
-        if (y >= DAT_000563f0[lev].y + 2 && y <= DAT_000563f0[lev].y + 9) d = -1;
-        if (y >= DAT_000563f0[lev].y + 0xd && y <= DAT_000563f0[lev].y + 0x15) d = 1;
+        if (y >= g_spellbook_list_pos[lev].y + 2 && y <= g_spellbook_list_pos[lev].y + 9) d = -1;
+        if (y >= g_spellbook_list_pos[lev].y + 0xd && y <= g_spellbook_list_pos[lev].y + 0x15) d = 1;
         if (d == 0) continue;
-        row = x - (DAT_000563f0[lev].x + 0x2d);
+        row = x - (g_spellbook_list_pos[lev].x + 0x2d);
         row /= 12;
         if (B00062b58_ap[lev][row].id == -1) continue;
         n = 0;
-        for (j = 0; j < DAT_00056420[who][lev]; j++)
+        for (j = 0; j < g_priest_spells_per_level[who][lev]; j++)
             if (B00062b58_ap[lev][j].id != -1) n += B00062b58_ap[lev][j].cnt;
         if (n + d > pts[lev]) continue;
         if (d == -1 && B00062b58_ap[lev][row].cnt == 0) return;
         B00062b58_ap[lev][row].cnt += d;
-        x = DAT_000563f0[lev].x + 0x2d + row * 12;
-        y = DAT_000563f0[lev].y;
-        gfx_set_draw_page(DAT_0005c050);
+        x = g_spellbook_list_pos[lev].x + 0x2d + row * 12;
+        y = g_spellbook_list_pos[lev].y;
+        gfx_set_draw_page(g_draw_page);
         gfx_set_clip(x, y + 1, x + 0xc, y + 0x62);
         if (lev < 3) gfx_draw_picture_part_clip(x, 0, x, 0xc, res_get(font, 0));
         else gfx_draw_picture_part_clip(x, 0, x - 0xc8, 0xc, res_get(font + 1, 0));
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         text_draw_at(x, y + 2, "[-] [+]", 1);
         text_draw_at(x, y + 0x19, str_int_to_dec(B00062b58_ap[lev][row].cnt), 1);
-        res_string_get(DAT_0005759c, names + m + B00062b58_ap[lev][row].id);
-        text_draw_clipped(x, y + 0x20, DAT_0005759c, 1, 0x44);
+        res_string_get(g_text_buf, names + m + B00062b58_ap[lev][row].id);
+        text_draw_clipped(x, y + 0x20, g_text_buf, 1, 0x44);
         base[m + B00062b58_ap[lev][row].id].lo = B00062b58_ap[lev][row].cnt;
-        gfx_page_copy_region(DAT_0005c050, x, y, 0xc, 0x64);
+        gfx_page_copy_region(g_draw_page, x, y, 0xc, 0x64);
         return;
     }
 }
 
 
-#undef DAT_000563f0
+#undef g_spellbook_list_pos
 #undef B00062b58_ap
-#undef DAT_00056420
+#undef g_priest_spells_per_level
 
 /* ---- from src/CODE2/f15984.c */
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
 /* spellbook_palette_peek @ 00015984 */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_show(int), gfx_set_palette(void *);
-extern unsigned char DAT_00056460, DAT_0005c054[]; extern int DAT_0005c050;
+extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
 void spellbook_palette_peek(int a, int b)
 {
-    if (DAT_00056460 == 0) {
-        DAT_00056460 = 1;
-        pal_load(DAT_0005c054, 0, b, "COLORS", 0x100);
-        gfx_set_draw_page(DAT_0005c050);
+    if (g_spellbook_palette_bright == 0) {
+        g_spellbook_palette_bright = 1;
+        pal_load(g_palette, 0, b, "COLORS", 0x100);
+        gfx_set_draw_page(g_draw_page);
         gfx_draw_resource_picture(0, 0, a, 0);
         gfx_draw_resource_picture(0xc8, 0, a + 1, 0);
-        gfx_page_show(DAT_0005c050);
-        DAT_0005c050 ^= 1;
-        gfx_set_palette(DAT_0005c054);
+        gfx_page_show(g_draw_page);
+        g_draw_page ^= 1;
+        gfx_set_palette(g_palette);
     }
 }
 
@@ -908,18 +908,18 @@ void spellbook_palette_peek(int a, int b)
 #define pal_blend_toward ((void (*)(unsigned char *, int, int, int, int, unsigned char *))pal_blend_toward)
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load)
 /* spellbook_palette_dim @ 00015a14: on the first call after a level load, load the level palette (COLORS block of file f), darken entries 0..235 by 6/8 and show it, then redraw the status panel and flip pages */
-extern unsigned char DAT_00056460, DAT_0005c054[], DAT_00058602; extern short DAT_00058600; extern int DAT_0005c050;
+extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 
 void spellbook_palette_dim(int f)
 {
     unsigned char c[3] = { 0, 0, 0 };
-    if (DAT_00056460) {
-        DAT_00056460 = 0;
-        pal_load(DAT_0005c054, 0, f, "COLORS", 0x100);
-        pal_blend_toward(DAT_0005c054, 0, 0xec, 6, 3, c);
-        gfx_set_palette(DAT_0005c054);
-        gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
-        DAT_0005c050 ^= 1;
+    if (g_spellbook_palette_bright) {
+        g_spellbook_palette_bright = 0;
+        pal_load(g_palette, 0, f, "COLORS", 0x100);
+        pal_blend_toward(g_palette, 0, 0xec, 6, 3, c);
+        gfx_set_palette(g_palette);
+        gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+        g_draw_page ^= 1;
     }
 }
 
@@ -940,7 +940,7 @@ extern void spellbook_palette_dim(int f); /* module prototype */
 /* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
- extern short DAT_00059e31, DAT_00059e33;
+ extern short g_mouse, g_mouse_col;
 int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
 {
     int k, sel, y, r, x;
@@ -948,13 +948,13 @@ int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
     spellbook_draw_list(m, cur, a, b, c, d, e);
     for (;;) {
         if (!mouse_poll_buttons()) {
-            if (DAT_00059e33 == 0x13f || DAT_00059e31 == 0x18f) spellbook_palette_peek(a, b);
+            if (g_mouse_col == 0x13f || g_mouse == 0x18f) spellbook_palette_peek(a, b);
             else spellbook_palette_dim(b);
             continue;
         }
         spellbook_palette_dim(b);
-        if (DAT_00059e31 < 0xf) {
-            y = DAT_00059e33 - 5;
+        if (g_mouse < 0xf) {
+            y = g_mouse_col - 5;
             sel = y / 0x42;
             r = y % 0x42;
             if (r >= 0 && r < 0x30 && sel != cur) {
@@ -962,8 +962,8 @@ int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
                 if (spell_caster_slot(m, sel) >= 0) break;
             }
         }
-        x = DAT_00059e31;
-        spellbook_adjust_count(m, x, DAT_00059e33, a, c, d, e);
+        x = g_mouse;
+        spellbook_adjust_count(m, x, g_mouse_col, a, c, d, e);
         while (mouse_poll_buttons()) ;
     }
     spellbook_leave_palette();
@@ -977,20 +977,20 @@ int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
 /* ---- from src/CODE2/f15bdc.c */
 /* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern unsigned char DAT_00056208[8], DAT_000562b0[], DAT_00056160[], DAT_0005613f[];
+extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
 {
     int k;
-    memset(DAT_00056208, 0, 8);
-    memmove(DAT_00056208, tbl + row * 8, 8);
+    memset(g_spell_slots, 0, 8);
+    memmove(g_spell_slots, tbl + row * 8, 8);
     if (mode == 0) {
         if (B000718e0_iO[i].cls[0] != 1) {
             for (k = 0; k < 8; k++) {
-                if (DAT_000562b0[row * 8 + k]) DAT_00056208[k] += DAT_00056160[B000718e0_iO[i].ab[8] * 8 + k];
+                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[B000718e0_iO[i].ab[8] * 8 + k];
             }
         }
-    } else if (DAT_0005613f[B000718e0_iO[i].ab[6]] != 0) {
-        for (k = DAT_0005613f[B000718e0_iO[i].ab[6]]; k < 8; k++) DAT_00056208[k] = 0;
+    } else if (g_mage_max_level_by_int[B000718e0_iO[i].ab[6]] != 0) {
+        for (k = g_mage_max_level_by_int[B000718e0_iO[i].ab[6]]; k < 8; k++) g_spell_slots[k] = 0;
     }
 }
 
@@ -1008,15 +1008,15 @@ extern void spellbook_palette_dim(int f); /* module prototype */
 /* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
- extern short DAT_00059e31, DAT_00059e33;
+ extern short g_mouse, g_mouse_col;
 
 /* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern unsigned char DAT_00056208[8], DAT_000562b0[], DAT_00056160[], DAT_0005613f[];
+extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 
 /* spellbook_screen_priest near miss (180/176): the first loop result r is kept in ESI in the original (callee-saved) but in EDX here; declaration order and loop phrasing do not change it; otherwise identical */
 /* spellbook_screen_priest @ 00015c84: priest spell memorisation screen for every priest in the party */
-extern unsigned char DAT_00056350[], DAT_000562b0[], DAT_00056208[]; extern char *B000758dc_cl;
+extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *B000758dc_cl;
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
 int spellbook_screen_priest(void)
@@ -1027,9 +1027,9 @@ int spellbook_screen_priest(void)
         while (k != 4) {
             ok = 1;
             r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(0, k) * 2) - 1;
-            if (CB(k, 0x15) == 1) spellbook_slots_for_level(0, k, r, DAT_00056350);
-            else spellbook_slots_for_level(0, k, r, DAT_000562b0);
-            k = spellbook_menu(0, k, (int)B000758dc_cl + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)DAT_00056208, 0x92);
+            if (CB(k, 0x15) == 1) spellbook_slots_for_level(0, k, r, g_paladin_slots);
+            else spellbook_slots_for_level(0, k, r, g_cleric_slots);
+            k = spellbook_menu(0, k, (int)B000758dc_cl + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)g_spell_slots, 0x92);
         }
     }
     return ok;
@@ -1037,9 +1037,9 @@ int spellbook_screen_priest(void)
 
 extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
- extern short DAT_00059e31, DAT_00059e33;
+ extern short g_mouse, g_mouse_col;
 
-extern int party_wears_ring(int, int); extern unsigned char DAT_00056210[], DAT_0005620a;
+extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
 /* Round 38: MATCH (with spellbook_screen_priest): the level-index read written CHAR_REC(k) + 0x20 + call * 2 (not CHAR_REC(k) + (0x20 + call * 2)): the base side then has as many tree nodes as the call side and the code generator evaluates k * 0x248 first (into ESI, before the call), as the original; spellbook_screen_priest the same with ok = 1 first, which also gives both functions the shared epilogue. Round 32: ok = 1 first in the loop body: the code generator then takes the 1 of spell_caster_slot(1, k) and of the - 1 from ok's register (push edi / sub eax,edi as in the original), 48 -> 36 masked lines in module. Left: the original computes k * 0x248 before the spell_caster_slot call and keeps it in ESI (r's register); here it is computed after the call in EDX. In the twin spellbook_screen_priest that product is a CSE shared with the class byte test; 7 index forms of the CW read (array, struct, operand orders): 36-48 */
 /* spellbook_screen_mage @ 00015d34: mage spell memorisation screen for every mage in the party */
 int spellbook_screen_mage(void)
@@ -1050,9 +1050,9 @@ int spellbook_screen_mage(void)
         while (4 != k) {
             ok = 1;
             r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(1, k) * 2) - 1;
-            spellbook_slots_for_level(1, k, r, DAT_00056210);
-            if (party_wears_ring(k, 0x48)) DAT_0005620a <<= 1;
-            k = spellbook_menu(1, k, (int)B000758dc_cl + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)DAT_00056208, 0x42);
+            spellbook_slots_for_level(1, k, r, g_mage_slots);
+            if (party_wears_ring(k, 0x48)) g_spell_slots_l3 <<= 1;
+            k = spellbook_menu(1, k, (int)B000758dc_cl + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)g_spell_slots, 0x42);
         }
     }
     return ok;
@@ -1065,15 +1065,15 @@ int spellbook_screen_mage(void)
 /* options_save @ 00015dd0: save GAME.OPT */
 extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
 extern void ui_msgbox(char *, int); extern void pf_file_write(void *, unsigned, int);
-extern char *PTR_s_GAME_OPT_00056138, *PTR_s_cannot_save_game_options_000560dc; extern unsigned char DAT_0005c025;
+extern char *g_game_opt_name, *g_options_save_failed; extern unsigned char g_opt_double_click_speed;
 void options_save(void)
 {
     int h;
-    pf_file_delete(PTR_s_GAME_OPT_00056138);
-    pf_file_close(pf_file_create(PTR_s_GAME_OPT_00056138));
-    h = pf_file_open_rw(PTR_s_GAME_OPT_00056138);
-    if (h == -1) { ui_msgbox(PTR_s_cannot_save_game_options_000560dc, 0x36); return; }
-    pf_file_write(&DAT_0005c025, 0xe, h);
+    pf_file_delete(g_game_opt_name);
+    pf_file_close(pf_file_create(g_game_opt_name));
+    h = pf_file_open_rw(g_game_opt_name);
+    if (h == -1) { ui_msgbox(g_options_save_failed, 0x36); return; }
+    pf_file_write(&g_opt_double_click_speed, 0xe, h);
     pf_file_close(h);
 }
 
@@ -1081,18 +1081,18 @@ void options_save(void)
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
 /* options_load @ 00015e38: load GAME.OPT */
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
-extern char *PTR_s_GAME_OPT_00056138; extern unsigned char DAT_0005c025, DAT_0005c02b, DAT_0005c02c, DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; extern char *DAT_0005f050;
+extern char *g_game_opt_name; extern unsigned char g_opt_double_click_speed, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 void options_load(void)
 {
-    int h = pf_file_open_read(PTR_s_GAME_OPT_00056138);
+    int h = pf_file_open_read(g_game_opt_name);
     if (h != -1) {
-        pf_file_read(&DAT_0005c025, 0xe, h);
+        pf_file_read(&g_opt_double_click_speed, 0xe, h);
         pf_file_close(h);
-        DAT_0005f050[0x6c] = DAT_0005c02e;
-        pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
-        gfx_set_palette(DAT_0005c054);
-        snd_sfx_set_enabled(DAT_0005c02b);
-        snd_music_set_enabled(DAT_0005c02c);
+        g_cfg[0x6c] = g_opt_palette_intensity;
+        pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
+        gfx_set_palette(g_palette);
+        snd_sfx_set_enabled(g_opt_sound);
+        snd_music_set_enabled(g_opt_music);
     }
 }
 
@@ -1100,26 +1100,26 @@ void options_load(void)
 /* ---- from src/CODE2/f15eec.c */
 /* options_draw @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
 extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), gfx_draw_res(int, int, int, int, int);
-extern int DAT_0005c050; extern unsigned char DAT_0005c025, DAT_0005c026, DAT_0005c027, DAT_0005c028, DAT_0005c029, DAT_0005c02a, DAT_0005c02b, DAT_0005c02c, DAT_0005c02e, DAT_0005c02f;
-extern char *DAT_00056110[]; extern char *B000758dc_cl;
+extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
+extern char *g_option_labels[]; extern char *B000758dc_cl;
 void options_draw(void)
 {
     int k, ly, y;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     k = 0; ly = 0x17; y = 0xf;
     do {
-        text_draw_at(ly, 0xf, DAT_00056110[k], 1);
+        text_draw_at(ly, 0xf, g_option_labels[k], 1);
         switch (k) {
-        case 0: gfx_draw_res(0, y, DAT_0005c025 * 10 + 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 1: gfx_draw_res(DAT_0005c026 + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 2: gfx_draw_res(DAT_0005c027 + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 3: gfx_draw_res(DAT_0005c028 + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 4: gfx_draw_res(DAT_0005c029 + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 5: gfx_draw_res(0, y, DAT_0005c02a + 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 6: gfx_draw_res(DAT_0005c02b + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 7: gfx_draw_res(DAT_0005c02c + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 8: gfx_draw_res(0, y, DAT_0005c02e * 10 + 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 9: gfx_draw_res(DAT_0005c02f + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 0: gfx_draw_res(0, y, g_opt_double_click_speed * 10 + 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 1: gfx_draw_res(g_opt_floors + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 2: gfx_draw_res(g_opt_ceiling + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 3: gfx_draw_res(g_opt_sky + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 4: gfx_draw_res(g_opt_sprite_dither + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 5: gfx_draw_res(0, y, g_opt_distancing + 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 6: gfx_draw_res(g_opt_sound + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 7: gfx_draw_res(g_opt_music + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 8: gfx_draw_res(0, y, g_opt_palette_intensity * 10 + 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 9: gfx_draw_res(g_opt_step_movement + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
         }
         ly += 30; k++; y += 30;
     } while (k < 10);
@@ -1135,11 +1135,11 @@ extern void options_draw(void); /* module prototype */
 int rand(void);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern char *B000758dc_cl; extern char *g_min, *g_max; extern void *B00062b30_k9[10];
 void options_draw_background(void)
 {
     int x, y, k;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
             gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, B000758dc_cl + 0x35, 0);
@@ -1158,67 +1158,67 @@ void options_draw_background(void)
     gfx_draw_frame(0xf, 0x78, 0x18, 0x89, 0x3d);
     gfx_draw_frame(0xa5, 0x78, 0x18, 0xaf, 0x3d);
     gfx_draw_frame(0xff, 0x78, 0x18, 0xbb, 0x3d);
-    text_draw_at(0x17, 0x7c, DAT_000560e4, 1);
-    text_draw_at(0xad, 0x7c, DAT_000560e4, 1);
-    text_draw_at(0x107, 0x7c, DAT_000560e4, 1);
-    text_draw_right(0x17, 0xfc, DAT_000560e8, 1);
-    text_draw_right(0xad, 0x122, DAT_000560e8, 1);
-    text_draw_right(0x107, 0x12d, DAT_000560e8, 1);
+    text_draw_at(0x17, 0x7c, g_min, 1);
+    text_draw_at(0xad, 0x7c, g_min, 1);
+    text_draw_at(0x107, 0x7c, g_min, 1);
+    text_draw_right(0x17, 0xfc, g_max, 1);
+    text_draw_right(0xad, 0x122, g_max, 1);
+    text_draw_right(0x107, 0x12d, g_max, 1);
     for (k = 0, x = 0xf; k < 10; k++, x += 0x1e)
         B00062b30_k9[k] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
     options_draw();
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
     gfx_page_show_back();
 }
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern char *B000758dc_cl; extern char *g_min, *g_max; extern void *B00062b30_k9[10];
 
 extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
-extern short DAT_00059e33; extern unsigned char DAT_0005c025;
+extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
 /* options_drag_click_speed: drag the level slider while the button is held */
 void options_drag_click_speed(void)
 {
     int v;
     while (mouse_poll_buttons()) {
-        v = (DAT_00059e33 - 0x90) / 10;
+        v = (g_mouse_col - 0x90) / 10;
         if (v < 0) v = 0;
         if (v > 9) v = 9;
-        if (v == DAT_0005c025) continue;
-        DAT_0005c025 = v;
+        if (v == g_opt_double_click_speed) continue;
+        g_opt_double_click_speed = v;
         v *= 10;
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         pf_video_blit(0, 0xf, 0x78, B00062b30_k9[0]);
         gfx_draw_res(1, 0xf, v + 0x78, B000758dc_cl + 0x40, 0);
-        gfx_page_copy_region(DAT_0005c050, 0xf, 0x78, 0x19, 0xc8);
+        gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
 }
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int DAT_0005c050; extern char *B000758dc_cl; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern char *B000758dc_cl; extern char *g_min, *g_max; extern void *B00062b30_k9[10];
 
 
-extern unsigned char DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; extern char *DAT_0005f050;
+extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 /* options_drag_palette: drag the brightness slider while the button is held, reloading the palette */
 void options_drag_palette(void)
 {
     int v;
     while (mouse_poll_buttons()) {
-        v = (DAT_00059e33 - 0x90) / 10;
+        v = (g_mouse_col - 0x90) / 10;
         if (v < 0) v = 0;
         if (v > 14) v = 14;
-        if (v == DAT_0005c02e) continue;
-        DAT_0005c02e = v;
-        gfx_set_draw_page(DAT_0005c050);
+        if (v == g_opt_palette_intensity) continue;
+        g_opt_palette_intensity = v;
+        gfx_set_draw_page(g_draw_page);
         pf_video_blit(0, 0xff, 0x78, B00062b30_k9[8]);
         gfx_draw_res(1, 0xff, v * 10 + 0x78, B000758dc_cl + 0x40, 0);
-        gfx_page_copy_region(DAT_0005c050, 0xff, 0x78, 0x19, 0xc8);
-        DAT_0005f050[0x6c] = DAT_0005c02e;
-        pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
-        gfx_set_palette(DAT_0005c054);
+        gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
+        g_cfg[0x6c] = g_opt_palette_intensity;
+        pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
+        gfx_set_palette(g_palette);
     }
 }
 
@@ -1226,31 +1226,31 @@ void options_drag_palette(void)
 #undef gfx_draw_res
 #undef pal_load
 /* ---- from src/CODE2/f16444.c */
-/* ROUND 22: matches alone under the module set (-oa -j, flags.csv) and in module 0x13a78: `(0x80 - v) * DAT_0005c02a` (the product into the register of 0x80 - v, as in the original); round 21 had lost it in module with the operands the other way. */
+/* ROUND 22: matches alone under the module set (-oa -j, flags.csv) and in module 0x13a78: `(0x80 - v) * g_opt_distancing` (the product into the register of 0x80 - v, as in the original); round 21 had lost it in module with the operands the other way. */
 /* options_drag_distancing @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
 #include "world.h"
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
-extern short DAT_00059e33; extern unsigned char DAT_0005c02a, DAT_0005c02d; extern int DAT_0005c050; extern char *B000758dc_cl;
+extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *B000758dc_cl;
 void options_drag_distancing(void)
 {
     int v;
-    { int d; d = DAT_0005c034; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list; the handle below is element 5 of the 10-entry table (no node), not a variable of its own */
+    { int d; d = g_palette_set; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list; the handle below is element 5 of the 10-entry table (no node), not a variable of its own */
     while (mouse_poll_buttons()) {
-        v = DAT_00059e33 - 0x90;
+        v = g_mouse_col - 0x90;
         if (v < 0) v = 0;
         if (v > 0x80) v = 0x80;
-        if (v != DAT_0005c02a) {
-            DAT_0005c02a = v;
-            gfx_set_draw_page(DAT_0005c050);
+        if (v != g_opt_distancing) {
+            g_opt_distancing = v;
+            gfx_set_draw_page(g_draw_page);
             pf_video_blit(0, 0xa5, 0x78, B00062b30_k9[5]);
             gfx_draw_res(1, 0xa5, v + 0x78, (int)B000758dc_cl + 0x40, 0);
-            gfx_page_copy_region(DAT_0005c050, 0xa5, 0x78, 0x19, 0xc8);
+            gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
     v = B00075618_b1.b2;
-    v = 0x80 - ((0x80 - v) * DAT_0005c02a + 0x40) / 128;
-    DAT_0005c02d = v;
+    v = 0x80 - ((0x80 - v) * g_opt_distancing + 0x40) / 128;
+    g_view_fog_limit = v;
 }
 
 #undef pf_video_blit
@@ -1265,9 +1265,9 @@ extern void options_drag_distancing(void); /* module prototype */
 extern int mouse_poll_buttons(void);
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
 extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int), snd_music_play_fade(int, int, int), res_sprite_free(void *);
-extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
-extern unsigned char DAT_0005c026, DAT_0005c027, DAT_0005c028, DAT_0005c029, DAT_0005c02b, DAT_0005c02c;
-extern int DAT_0005c050; extern void *B00062b30_k9[10];
+extern short g_mouse, g_mouse_col, g_mouse_buttons;
+extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_sound, g_opt_music;
+extern int g_draw_page; extern void *B00062b30_k9[10];
 void options_screen(void)
 {
     int x, y, i;
@@ -1275,35 +1275,35 @@ void options_screen(void)
     for (;;) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (DAT_00059e35 & 2) break;
-        x = DAT_00059e33;
-        y = DAT_00059e31;
+        if (g_mouse_buttons & 2) break;
+        x = g_mouse_col;
+        y = g_mouse;
         if (x < 0x78) continue;
         y -= 0xf;
         if (y % 30 >= 25) continue;
         y /= 30;
         switch (y) {
         case 0: options_drag_click_speed(); break;
-        case 1: if (x < 0xa8) DAT_0005c026 ^= 1; break;
-        case 2: if (x < 0xa8) DAT_0005c027 ^= 1; break;
-        case 3: if (x < 0xa8) DAT_0005c028 ^= 1; break;
-        case 4: if (x < 0xa8) DAT_0005c029 ^= 1; break;
+        case 1: if (x < 0xa8) g_opt_floors ^= 1; break;
+        case 2: if (x < 0xa8) g_opt_ceiling ^= 1; break;
+        case 3: if (x < 0xa8) g_opt_sky ^= 1; break;
+        case 4: if (x < 0xa8) g_opt_sprite_dither ^= 1; break;
         case 5: options_drag_distancing(); break;
-        case 6: if (x < 0xa8) { DAT_0005c02b ^= 1; snd_sfx_set_enabled(DAT_0005c02b); } break;
+        case 6: if (x < 0xa8) { g_opt_sound ^= 1; snd_sfx_set_enabled(g_opt_sound); } break;
         case 7:
             if (x < 0xa8) {
-                DAT_0005c02c ^= 1;
-                snd_music_set_enabled(DAT_0005c02c);
-                if (DAT_0005c02c) snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
+                g_opt_music ^= 1;
+                snd_music_set_enabled(g_opt_music);
+                if (g_opt_music) snd_music_play_fade(B00075618_b1.b4, 1, 0x9c4);
             }
             break;
         case 8: options_drag_palette(); break;
         case 9: if (x < 0xa8) interact_toggle_step_mode(); break;
         }
         options_draw();
-        gfx_page_show(DAT_0005c050);
+        gfx_page_show(g_draw_page);
         gfx_page_show_back();
-        DAT_0005c050 ^= 1;
+        g_draw_page ^= 1;
     }
     for (i = 0; i < 9; i++) res_sprite_free(B00062b30_k9[i]);
 }
@@ -1311,20 +1311,20 @@ void options_screen(void)
 /* ---- from src/CODE2/f166e8.c */
 /* save_write @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
 #include <string.h>
-#define DAT_0005d8a8 ((int *)&DAT_0005d8a8)
+#define g_spellpanel_member ((int *)&g_spellpanel_member)
 #define M000718e0_iO ((char *)&B000718e0_iO)
 #define pf_file_write ((int (*)(void *, int, int))pf_file_write)
 #pragma pack(1)
 struct G { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
 #pragma pack()
-extern char DAT_0005c020[], B00062990_ll[160], B00072200_ew[], DAT_00056461[], B000748ec_bk[], DAT_0005a808[];
-extern int DAT_0005c6c8, B000755d0_ao, B000755d4_ak, DAT_0005c658, DAT_0005fd08, DAT_0005cf4c, DAT_0005c038, DAT_0005a7e4, DAT_0005f920, DAT_0005f91c;
-extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae, DAT_00058600; extern unsigned char DAT_00058602, DAT_000567ec[], DAT_00056fa0[]; extern struct G DAT_00057330[];
+extern char g_dir_work[], B00062990_ll[160], B00072200_ew[], g_save_slot_names[], B000748ec_bk[], g_npc_member_templates[];
+extern int g_level, B000755d0_ao, B000755d4_ak, g_party_facing, g_see_illusions_count, g_time_of_day, g_missile_count, g_game_clock, g_ambient_level, g_light_boost;
+extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct G g_container_types[];
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
 int save_write(int slot)
 {
     int fh; int t;
-    strcpy(B00062990_ll, DAT_0005c020);
+    strcpy(B00062990_ll, g_dir_work);
     strcat(B00062990_ll, "\\");
     strcat(B00062990_ll, "SAVE.DAT");
     pf_file_delete(B00062990_ll);
@@ -1332,7 +1332,7 @@ int save_write(int slot)
     fh = pf_file_open_rw(B00062990_ll);
     if (fh == -1) return 1;
     if (slot == -1) strcpy(B00062990_ll, "TEMP");
-    else strcpy(B00062990_ll, DAT_00056461 + slot * 0x32);
+    else strcpy(B00062990_ll, g_save_slot_names + slot * 0x32);
     if (pf_file_write(B00062990_ll, 0x32, fh) != 0x32) {
         pf_file_close(fh);
         return 1;
@@ -1341,7 +1341,7 @@ int save_write(int slot)
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005c6c8, 4, fh) != 4) {
+    if (pf_file_write(&g_level, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
@@ -1353,23 +1353,23 @@ int save_write(int slot)
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005c658, 4, fh) != 4) {
+    if (pf_file_write(&g_party_facing, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005f03c, 2, fh) != 2) {
+    if (pf_file_write(&g_detect_undead_count, 2, fh) != 2) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005f03e, 2, fh) != 2) {
+    if (pf_file_write(&g_detect_enemies_count, 2, fh) != 2) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005fd08, 4, fh) != 4) {
+    if (pf_file_write(&g_see_illusions_count, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_00056dae, 2, fh) != 2) {
+    if (pf_file_write(&g_detect_magic_count, 2, fh) != 2) {
         pf_file_close(fh);
         return 1;
     }
@@ -1378,15 +1378,15 @@ int save_write(int slot)
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005cf4c, 4, fh) != 4) {
+    if (pf_file_write(&g_time_of_day, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_00058600, 2, fh) != 2) {
+    if (pf_file_write(&g_held_item, 2, fh) != 2) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_00058602, 1, fh) != 1) {
+    if (pf_file_write(&g_held_item_flag, 1, fh) != 1) {
         pf_file_close(fh);
         return 1;
     }
@@ -1394,49 +1394,49 @@ int save_write(int slot)
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005c038, 4, fh) != 4) {
+    if (pf_file_write(&g_missile_count, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(B000748ec_bk, DAT_0005c038 * 0x16, fh) != DAT_0005c038 * 0x16) {
+    if (pf_file_write(B000748ec_bk, g_missile_count * 0x16, fh) != g_missile_count * 0x16) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(DAT_0005d8a8, 8, fh) != 8) {
+    if (pf_file_write(g_spellpanel_member, 8, fh) != 8) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005a7e4, 4, fh) != 4) {
+    if (pf_file_write(&g_game_clock, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
     for (t = 0; t < 0x3e; t++) {
-        if (pf_file_write(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh) != DAT_00057330[t].n * 2) {
+        if (pf_file_write(g_container_types[t].slots, g_container_types[t].n * 2, fh) != g_container_types[t].n * 2) {
             pf_file_close(fh);
             return 1;
         }
-        if (pf_file_write(&DAT_00057330[t].mask, 1, fh) != 1) {
+        if (pf_file_write(&g_container_types[t].mask, 1, fh) != 1) {
             pf_file_close(fh);
             return 1;
         }
     }
-    if (pf_file_write(&DAT_0005f920, 4, fh) != 4) {
+    if (pf_file_write(&g_ambient_level, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&DAT_0005f91c, 4, fh) != 4) {
+    if (pf_file_write(&g_light_boost, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(DAT_000567ec, 0xf, fh) != 0xf) {
+    if (pf_file_write(g_item_charges, 0xf, fh) != 0xf) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(DAT_0005a808, 0x16d0, fh) != 0x16d0) {
+    if (pf_file_write(g_npc_member_templates, 0x16d0, fh) != 0x16d0) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(DAT_00056fa0, 0x10, fh) != 0x10) {
+    if (pf_file_write(g_open_container, 0x10, fh) != 0x10) {
         pf_file_close(fh);
         return 1;
     }
@@ -1444,21 +1444,21 @@ int save_write(int slot)
     return 0;
 }
 
-#undef DAT_0005d8a8
+#undef g_spellpanel_member
 #undef M000718e0_iO
 #undef pf_file_write
 #pragma pack()
 /* ---- from src/CODE2/f16c68.c */
 /* save_update_fixture_flag @ 00016c68 */
 extern unsigned char *level_find_cell_object(int, int);
-#define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-#define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
- extern int DAT_0005cf6c;
+#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
+#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
+ extern int g_view_spin;
 void save_update_fixture_flag(void)
 {
-    unsigned char *p = level_find_cell_object(B000755d2_ai, B000755d6_ae);
-    DAT_0005cf6c = 0;
-    if (p && p[0] == 6 && (*(int *)(p + 1) & 4) && p[6]) DAT_0005cf6c = 1;
+    unsigned char *p = level_find_cell_object(g_party_col, g_party_row);
+    g_view_spin = 0;
+    if (p && p[0] == 6 && (*(int *)(p + 1) & 4) && p[6]) g_view_spin = 1;
 }
 
 /* ---- save_read (round 50) */
@@ -1466,11 +1466,11 @@ void save_update_fixture_flag(void)
 /* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
-extern unsigned char DAT_0005d681, DAT_0005d682, DAT_0005c02f, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d;
-extern char B00062990_ll[160], DAT_0005c020[], B00072200_ew[], B000748ec_bk[], DAT_0005a808[];
-extern unsigned char DAT_000567ec[], DAT_00056fa0[]; extern int DAT_0005d8a8;
-extern int B000755d0_ao, B000755d4_ak, DAT_0005fd08, DAT_0005cf4c, DAT_00056f90, DAT_00056f94, DAT_00056f98, DAT_00056f9c, DAT_0005c6c8, DAT_0005bf44, DAT_0005c038;
-extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1, g_opt_step_movement, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3;
+extern char B00062990_ll[160], g_dir_work[], B00072200_ew[], B000748ec_bk[], g_npc_member_templates[];
+extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
+extern int B000755d0_ao, B000755d4_ak, g_see_illusions_count, g_time_of_day, g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3, g_level, g_pending_story_event, g_missile_count;
+extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
 extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
 extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), level_enter(int);
 void *memmove(void *, const void *, unsigned);
@@ -1478,9 +1478,9 @@ int save_read(void)
 {
     int t; int lv; int no; int sw; int sv; int pos; short held; unsigned char h2;
     int fh; int r; int i; void *p;
-    DAT_0005d681 = 0;
-    DAT_0005d682 = 0;
-    strcpy(B00062990_ll, DAT_0005c020);
+    g_spellpanel_open = 0;
+    g_spellpanel_open_1 = 0;
+    strcpy(B00062990_ll, g_dir_work);
     strcat(B00062990_ll, "\\");
     strcat(B00062990_ll, "SAVE.DAT");
     fh = pf_file_open_read(B00062990_ll);
@@ -1492,17 +1492,17 @@ int save_read(void)
     pf_file_read(&B000755d4_ak, 4, fh);
     pf_file_read(&pos, 4, fh);
     view_set_facing(pos);
-    if (DAT_0005c02f) {
+    if (g_opt_step_movement) {
         *(unsigned short *)&B000755d0_ao = 0x8000;
         *(unsigned short *)&B000755d4_ak = 0x8000;
     }
-    pf_file_read(&DAT_0005f03c, 2, fh);
-    pf_file_read(&DAT_0005f03e, 2, fh);
-    pf_file_read(&DAT_0005fd08, 4, fh);
-    pf_file_read(&DAT_00056dae, 2, fh);
+    pf_file_read(&g_detect_undead_count, 2, fh);
+    pf_file_read(&g_detect_enemies_count, 2, fh);
+    pf_file_read(&g_see_illusions_count, 4, fh);
+    pf_file_read(&g_detect_magic_count, 2, fh);
     pf_file_read(&t, 4, fh);
     pf_ticks_set(t);
-    pf_file_read(&DAT_0005cf4c, 4, fh);
+    pf_file_read(&g_time_of_day, 4, fh);
     pf_file_read(&held, 2, fh);
     pf_file_read(&h2, 1, fh);
     cursor_set_held_item(held, h2);
@@ -1515,37 +1515,37 @@ int save_read(void)
         if (M000718e0_iO[i].cls[0] == 4 || M000718e0_iO[i].cls[1] == 4 || M000718e0_iO[i].cls[2] == 4) M000718e0_iO[i].sp |= 2;
         if (M000718e0_iO[i].cls[0] == 3 || M000718e0_iO[i].cls[1] == 3 || M000718e0_iO[i].cls[2] == 3) M000718e0_iO[i].sp |= 1;
     }
-    pf_file_read(&DAT_0005d8a8, 8, fh);
+    pf_file_read(&g_spellpanel_member, 8, fh);
     pf_file_read(&t, 4, fh);
     clock_set(t);
     for (t = 0; t < 0x3e; t++) {
-        pf_file_read(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh);
-        pf_file_read(&DAT_00057330[t].mask, 1, fh);
+        pf_file_read(g_container_types[t].slots, g_container_types[t].n * 2, fh);
+        pf_file_read(&g_container_types[t].mask, 1, fh);
     }
     pf_file_read(&sw, 4, fh);
     pf_file_read(&sv, 4, fh);
-    if ((r = pf_file_read(B00062990_ll, 0xf, fh)) == 0xf) memmove(DAT_000567ec, B00062990_ll, r);
+    if ((r = pf_file_read(B00062990_ll, 0xf, fh)) == 0xf) memmove(g_item_charges, B00062990_ll, r);
     p = mem_alloc(0x248);
     for (t = 0; t < 10; t++) {
-        if ((r = pf_file_read(p, 0x248, fh)) == 0x248) memmove(DAT_0005a808 + r * t, p, r);
+        if ((r = pf_file_read(p, 0x248, fh)) == 0x248) memmove(g_npc_member_templates + r * t, p, r);
     }
-    if ((r = pf_file_read(p, 0x10, fh)) == 0x10) memmove(DAT_00056fa0, p, r);
+    if ((r = pf_file_read(p, 0x10, fh)) == 0x10) memmove(g_open_container, p, r);
     mem_free(p);
     pf_file_close(fh);
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
     shade_set_ambient(sw);
     shade_set_boost(sv);
-    DAT_00056f90 = 0;
-    DAT_00056f94 = 0;
-    DAT_00056f98 = 0;
-    DAT_00056f9c = 0;
-    DAT_0005c6c8 = -1;
+    g_member_sheet_mode = 0;
+    g_member_sheet_mode_1 = 0;
+    g_member_sheet_mode_2 = 0;
+    g_member_sheet_mode_3 = 0;
+    g_level = -1;
     level_enter(lv);
-    DAT_0005bf44 = 9999;
-    DAT_0005c038 = no;
+    g_pending_story_event = 9999;
+    g_missile_count = no;
     save_update_fixture_flag();
     return 0;
 }
@@ -1564,25 +1564,25 @@ int save_read(void)
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
-extern char DAT_00056461[], DAT_0005668c[], *PTR_s_EMPTY_000560ec; 
+extern char g_save_slot_names[], g_save_dir_template[], *g_save_slot_empty; 
 void save_list_slots(int a)
 {
     int n, k, fd;
     k = 0;
     do {
         n = k + 1;
-        DAT_0005668c[4] = n / 10 + '0';
-        DAT_0005668c[5] = n % 10 + '0';
-        fd = pf_file_open_read(DAT_0005668c);
+        g_save_dir_template[4] = n / 10 + '0';
+        g_save_dir_template[5] = n % 10 + '0';
+        fd = pf_file_open_read(g_save_dir_template);
         if (fd == -1) {
-            strcpy(DAT_00056461 + (k + 1) * 0x32, PTR_s_EMPTY_000560ec);
+            strcpy(g_save_slot_names + (k + 1) * 0x32, g_save_slot_empty);
         } else {
-            pf_file_read(DAT_00056461 + (k + 1) * 0x32, 0x32, fd);
+            pf_file_read(g_save_slot_names + (k + 1) * 0x32, 0x32, fd);
             pf_file_close(fd);
         }
         B00062b30_k9[k] = gfx_grab_sprite(k * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
         gfx_draw_res(k * 2, k * 0x25 + 0x15, 0x14, a, 0);
-        text_draw_at(k * 0x25 + 0x1d, 0x64, DAT_00056461 + (k + 1) * 0x32, 1);
+        text_draw_at(k * 0x25 + 0x1d, 0x64, g_save_slot_names + (k + 1) * 0x32, 1);
         k++;
     } while (k < 10);
 }
@@ -1607,12 +1607,12 @@ extern void save_list_slots(int a); /* module prototype */
 int rand(void);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
-extern int DAT_0005c050; extern char *DAT_000560e4, *DAT_000560e8; extern void *B00062b30_k9[10]; extern char *B000758dc_cl;
+extern int g_draw_page; extern char *g_min, *g_max; extern void *B00062b30_k9[10]; extern char *B000758dc_cl;
 
 void save_draw_slot_screen(int m)
 {
     int x, y;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
             gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, (int)B000758dc_cl + 0x35, 0);
@@ -1629,10 +1629,10 @@ void save_draw_slot_screen(int m)
     gfx_draw_res(4, 0x180, 0, (int)B000758dc_cl + 0x35, 0);
     gfx_draw_res(7, 0x180, 0x138, (int)B000758dc_cl + 0x35, 0);
     save_list_slots(m);
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
     gfx_page_show_back();
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
 }
 
 #undef gfx_grab_sprite
@@ -1708,13 +1708,13 @@ int save_copy_dir(char *src, char *dst)
 #define B00062b30_k9 ((int *)B00062b30_k9)
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 #define pf_key_get ((int (*)(void))pf_key_get)
-extern char B00062760_fl[80]; extern int DAT_0005c050;
+extern char B00062760_fl[80]; extern int g_draw_page;
 extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int);
 extern int text_width(char *, int);
 int save_edit_slot_name(char *text, int row)
 {
     int key, y, first, redraw;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     strcpy(B00062760_fl, text);
     y = row * 0x25 + 0x1d;
     first = 1;
@@ -1725,7 +1725,7 @@ int save_edit_slot_name(char *text, int row)
             pf_video_blit(0, y, 0x64, B00062b30_k9[row]);
             text_draw_at(y, 0x64, B00062760_fl, 1);
             text_draw_char(0x7c, 1);
-            gfx_page_copy_region(DAT_0005c050, y, 0x64, 0xa, 0xd8);
+            gfx_page_copy_region(g_draw_page, y, 0x64, 0xa, 0xd8);
             redraw = 0;
         }
         key = pf_key_get();
@@ -1762,24 +1762,24 @@ extern void ui_msg_panel(int a); /* module prototype */
 /* save_quick_save @ 000177a0: quick save into SAVE00\SAVE.DAT */
 int mkdir(const char *); int chdir(const char *);
 extern void level_save_work(int), hud_msg_post(char *), sys_fatal(char *); 
-extern unsigned char DAT_0005a79d; extern int DAT_0005c6c8; extern char DAT_0005668c[], DAT_0005c020[];
-extern char *PTR_s_Game_not_quick_saved_000560b8, *PTR_s_Could_not_quick_save_000560b4, *DAT_000560b0;
+extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
+extern char *g_quick_save_no_space, *g_quick_save_failed, *g_dos_dir_error;
 void save_quick_save(void)
 {
-    DAT_0005a79d = 0;
-    level_save_work(DAT_0005c6c8);
-    DAT_0005a79d = 1;
+    g_level_save_inhibit = 0;
+    level_save_work(g_level);
+    g_level_save_inhibit = 1;
     if (save_write(0) == 0) {
-        DAT_0005668c[4] = '0';
-        DAT_0005668c[5] = '0';
-        DAT_0005668c[6] = 0;
-        mkdir(DAT_0005668c);
-        if (chdir(DAT_0005668c)) { hud_msg_post(PTR_s_Could_not_quick_save_000560b4); return; }
+        g_save_dir_template[4] = '0';
+        g_save_dir_template[5] = '0';
+        g_save_dir_template[6] = 0;
+        mkdir(g_save_dir_template);
+        if (chdir(g_save_dir_template)) { hud_msg_post(g_quick_save_failed); return; }
         save_delete_dir_files();
-        if (chdir("..")) sys_fatal(DAT_000560b0);
-        if (save_copy_dir(DAT_0005c020, DAT_0005668c) == 1) { hud_msg_post(PTR_s_Could_not_quick_save_000560b4); return; }
-        DAT_0005668c[6] = '\\';
-    } else ui_msg_panel(PTR_s_Game_not_quick_saved_000560b8);
+        if (chdir("..")) sys_fatal(g_dos_dir_error);
+        if (save_copy_dir(g_dir_work, g_save_dir_template) == 1) { hud_msg_post(g_quick_save_failed); return; }
+        g_save_dir_template[6] = '\\';
+    } else ui_msg_panel(g_quick_save_no_space);
 }
 
 #undef ui_msg_panel
@@ -1789,26 +1789,26 @@ extern int save_copy_dir(char *src, char *dst); /* module prototype */
 /* save_quick_load @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with save_read (tail call, falls through). save_read is defined after save_update_fixture_flag (round 50) */
 #include <direct.h>
 #include <string.h>
-extern unsigned char DAT_0005d681, DAT_0005d682; extern int pf_file_open_read(char *); extern char B00062990_ll[160], DAT_0005668c[], DAT_0005c020[], *DAT_000560bc, *DAT_000560b0, *DAT_000560c0;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char B00062990_ll[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);
 void save_quick_load(void)
 {
-    DAT_0005668c[4] = '0';
-    DAT_0005668c[5] = '0';
-    DAT_0005668c[6] = 0;
-    if (chdir(DAT_0005668c)) {
-        hud_msg_post(DAT_000560bc);
+    g_save_dir_template[4] = '0';
+    g_save_dir_template[5] = '0';
+    g_save_dir_template[6] = 0;
+    if (chdir(g_save_dir_template)) {
+        hud_msg_post(g_quick_restore_failed);
         return;
     }
-    if (chdir("..")) sys_fatal(DAT_000560b0);
-    if (chdir(DAT_0005c020)) {
-        hud_msg_post(DAT_000560bc);
+    if (chdir("..")) sys_fatal(g_dos_dir_error);
+    if (chdir(g_dir_work)) {
+        hud_msg_post(g_quick_restore_failed);
         return;
     }
     save_delete_dir_files();
-    if (chdir("..")) sys_fatal(DAT_000560b0);
-    if (save_copy_dir(DAT_0005668c, DAT_0005c020) == 1) sys_fatal(DAT_000560c0);
-    DAT_0005668c[6] = '\\';
+    if (chdir("..")) sys_fatal(g_dos_dir_error);
+    if (save_copy_dir(g_save_dir_template, g_dir_work) == 1) sys_fatal(g_restore_no_space);
+    g_save_dir_template[6] = '\\';
     save_read();
 }
 
@@ -1826,7 +1826,7 @@ extern int save_edit_slot_name(char *text, int row); /* module prototype */
 int mkdir(const char *); int chdir(const char *);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
 extern int mouse_poll_buttons(void);
-extern int DAT_0005c050; extern short DAT_00059e31, DAT_00059e33, DAT_00059e35; extern char DAT_00056461[], DAT_0005668c[], DAT_0005c020[], *DAT_000560b0; extern char *B000758dc_cl;
+extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *B000758dc_cl;
 int save_screen_save(void)
 {
     int x, y, cx, r, n, k;
@@ -1835,29 +1835,29 @@ int save_screen_save(void)
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        x = DAT_00059e31;
-        y = DAT_00059e33;
-        if (DAT_00059e35 & 2) return 2;
+        x = g_mouse;
+        y = g_mouse_col;
+        if (g_mouse_buttons & 2) return 2;
         if (x < 0x15 || x >= 0x17b || y < 0x14 || y >= 0x5c) continue;
         x -= 0x15;
         if (x % 0x25 > 0x19) continue;
         x /= 0x25;
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         cx = x * 0x25 + 0x15;
         gfx_draw_res(x * 2 + 1, cx, 0x14, (int)B000758dc_cl + 0x41, 0);
-        gfx_page_copy_region(DAT_0005c050, cx, 0x14, 0x19, 0x48);
-        if (save_edit_slot_name(DAT_00056461 + (x + 1) * 0x32, x)) {
+        gfx_page_copy_region(g_draw_page, cx, 0x14, 0x19, 0x48);
+        if (save_edit_slot_name(g_save_slot_names + (x + 1) * 0x32, x)) {
             n = x + 1;
             if (save_write(n) == 0) {
-                DAT_0005668c[4] = n / 10 + '0';
-                DAT_0005668c[5] = n % 10 + '0';
-                DAT_0005668c[6] = 0;
-                mkdir(DAT_0005668c);
-                if (chdir(DAT_0005668c) == 0) {
+                g_save_dir_template[4] = n / 10 + '0';
+                g_save_dir_template[5] = n % 10 + '0';
+                g_save_dir_template[6] = 0;
+                mkdir(g_save_dir_template);
+                if (chdir(g_save_dir_template) == 0) {
                     save_delete_dir_files();
-                    if (chdir("..")) sys_fatal(DAT_000560b0);
-                    r = save_copy_dir(DAT_0005c020, DAT_0005668c);
-                    DAT_0005668c[6] = '\\';
+                    if (chdir("..")) sys_fatal(g_dos_dir_error);
+                    r = save_copy_dir(g_dir_work, g_save_dir_template);
+                    g_save_dir_template[6] = '\\';
                 } else {
                     r = 1;
                 }
@@ -1884,7 +1884,7 @@ extern int save_read(void); /* module prototype */
 int chdir(const char *);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
 extern int mouse_poll_buttons(void);
-extern int DAT_0005c050; extern short DAT_00059e31, DAT_00059e33, DAT_00059e35; extern char DAT_0005668c[], DAT_0005c020[], *DAT_000560b0, *DAT_000560c0; extern char *B000758dc_cl;
+extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *B000758dc_cl;
 int save_screen_load(void)
 {
     int x, y, cx, r, n, k;
@@ -1892,32 +1892,32 @@ int save_screen_load(void)
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        x = DAT_00059e31;
-        y = DAT_00059e33;
-        if (DAT_00059e35 & 2) return 2;
+        x = g_mouse;
+        y = g_mouse_col;
+        if (g_mouse_buttons & 2) return 2;
         if (x < 0x15 || x >= 0x17b || y < 0x14 || y >= 0x5c) continue;
         x -= 0x15;
         if (x % 0x25 > 0x19) continue;
         x /= 0x25;
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         cx = x * 0x25 + 0x15;
         gfx_draw_res(x * 2 + 1, cx, 0x14, (int)B000758dc_cl + 0x64, 0);
         n = x + 1;
-        gfx_page_copy_region(DAT_0005c050, cx, 0x14, 0x19, 0x48);
-        DAT_0005668c[4] = n / 10 + '0';
-        DAT_0005668c[5] = n % 10 + '0';
-        DAT_0005668c[6] = 0;
-        if (chdir(DAT_0005c020) != 0) break;
+        gfx_page_copy_region(g_draw_page, cx, 0x14, 0x19, 0x48);
+        g_save_dir_template[4] = n / 10 + '0';
+        g_save_dir_template[5] = n % 10 + '0';
+        g_save_dir_template[6] = 0;
+        if (chdir(g_dir_work) != 0) break;
         save_delete_dir_files();
-        if (chdir("..")) sys_fatal(DAT_000560b0);
-        r = save_copy_dir(DAT_0005668c, DAT_0005c020);
-        DAT_0005668c[6] = '\\';
+        if (chdir("..")) sys_fatal(g_dos_dir_error);
+        r = save_copy_dir(g_save_dir_template, g_dir_work);
+        g_save_dir_template[6] = '\\';
         if (r != 1) {
             r = save_read();
             for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
             return r;
         }
-        sys_fatal(DAT_000560c0);
+        sys_fatal(g_restore_no_space);
     }
     r = 1;
     for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
@@ -1933,11 +1933,11 @@ int rand(void);
 extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern int mouse_poll_buttons(void);
  extern char *B000758dc_cl;
-extern short DAT_00059e31, DAT_00059e33;
+extern short g_mouse, g_mouse_col;
 int ui_confirm_dialogue(char *msg)
 {
     int x, y;
-    gfx_set_draw_page(*(unsigned char *)&DAT_0005c050); /* STANDIN: byte views of the int page flag; the address taken keeps this function without a DAT_0005c050 -oa node */
+    gfx_set_draw_page(*(unsigned char *)&g_draw_page); /* STANDIN: byte views of the int page flag; the address taken keeps this function without a g_draw_page -oa node */
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0x20; y < 0x120; y += 8)
             gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, (int)B000758dc_cl + 0x35, 0);
@@ -1956,26 +1956,26 @@ int ui_confirm_dialogue(char *msg)
     text_draw_centred(0xaa, 0x20, 0x100, msg, 1);
     gfx_draw_res(0, 0xc8, 0x60, (int)B000758dc_cl + 0x63, 0);
     gfx_draw_res(2, 0xc8, 0xb0, (int)B000758dc_cl + 0x63, 0);
-    gfx_page_show(DAT_0005c050);
-    *(unsigned char *)&DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    *(unsigned char *)&g_draw_page ^= 1;
     gfx_page_show_back();
-    gfx_set_draw_page(*(unsigned char *)&DAT_0005c050);
+    gfx_set_draw_page(*(unsigned char *)&g_draw_page);
     for (;;) {
         while (mouse_poll_buttons());
         while (!mouse_poll_buttons());
-        if (DAT_00059e31 < 0xc8 || DAT_00059e31 > 0xe0) continue;
-        if (DAT_00059e33 >= 0x60 && DAT_00059e33 < 0x90) {
+        if (g_mouse < 0xc8 || g_mouse > 0xe0) continue;
+        if (g_mouse_col >= 0x60 && g_mouse_col < 0x90) {
             gfx_draw_res(1, 0xc8, 0x60, (int)B000758dc_cl + 0x63, 0);
-            gfx_page_show(DAT_0005c050);
-            *(unsigned char *)&DAT_0005c050 ^= 1;
-            gfx_set_draw_page(*(unsigned char *)&DAT_0005c050);
+            gfx_page_show(g_draw_page);
+            *(unsigned char *)&g_draw_page ^= 1;
+            gfx_set_draw_page(*(unsigned char *)&g_draw_page);
             return 0;
         }
-        if (DAT_00059e33 >= 0xb0 && DAT_00059e33 < 0xe0) {
+        if (g_mouse_col >= 0xb0 && g_mouse_col < 0xe0) {
             gfx_draw_res(3, 0xc8, 0xb0, (int)B000758dc_cl + 0x63, 0);
-            gfx_page_show(DAT_0005c050);
-            *(unsigned char *)&DAT_0005c050 ^= 1;
-            gfx_set_draw_page(*(unsigned char *)&DAT_0005c050);
+            gfx_page_show(g_draw_page);
+            *(unsigned char *)&g_draw_page ^= 1;
+            gfx_set_draw_page(*(unsigned char *)&g_draw_page);
             return 1;
         }
     }
@@ -1986,14 +1986,14 @@ int ui_confirm_dialogue(char *msg)
 /* ui_msg_panel @ 0001803c */
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
 extern void gfx_draw_text_wrapped(int, int, int, int, int, int, int); extern void gfx_page_show(int);
-extern int DAT_0005c050;
+extern int g_draw_page;
 void ui_msg_panel(int a)
 {
     gfx_page_show_back();
-    ui_draw_stone_frame(DAT_0005c050, 0xf, 0x40, 0x32, 0xc0);
+    ui_draw_stone_frame(g_draw_page, 0xf, 0x40, 0x32, 0xc0);
     gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, a, 1);
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
 }
 
 /* ---- from src/CODE2/wip/f180ac.c */
@@ -2004,96 +2004,96 @@ extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, i
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void automap_screen(int), level_save_work(int), game_exit(int);
 extern int mouse_poll_buttons(void);
-extern short DAT_00059e31, DAT_00059e33, DAT_0005a6c2, B0006457c_bO; extern unsigned char DAT_0005a79d, DAT_0005d680, DAT_0005cf58;
-extern char *DAT_000560f0[], *DAT_000560c4, *DAT_000560c8, *DAT_000560cc;  extern char *B000758dc_cl;
+extern short g_mouse, g_mouse_col, g_menu_request, B0006457c_bO; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
+extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *B000758dc_cl;
 void game_menu(void)
 {
     int k; int cur; int old; int pb; int redraw; int px; int save; int o; int w; void *img; /* STANDIN: img declared last (frame slot order img, redraw, save) */
 
-    if (DAT_00059e31 >= 0x40) {
-        DAT_0005a6c2 = 0;
+    if (g_mouse >= 0x40) {
+        g_menu_request = 0;
         return;
     }
-    DAT_0005a79d = 1;
+    g_level_save_inhibit = 1;
     clock_state_push(0);
     gfx_page_show_back();
-    save = DAT_0005d680;
-    DAT_0005d680 = 3;
-    gfx_set_draw_page(DAT_0005c050);
+    save = g_ui_screen;
+    g_ui_screen = 3;
+    gfx_set_draw_page(g_draw_page);
     redraw = 1;
     img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
-    while (DAT_00059e31 < 0x40) {
+    while (g_mouse < 0x40) {
         if (redraw) {
-            gfx_set_draw_page(DAT_0005c050);
-            old = DAT_00059e33 / 0x28;
+            gfx_set_draw_page(g_draw_page);
+            old = g_mouse_col / 0x28;
             for (k = 0; k < 8; k++) {
                 gfx_draw_res(old == k, 0, k * 0x28, (int)B000758dc_cl + 0x49, 0);
-                text_draw_centred(0x1b, k * 0x28, 0x28, DAT_000560f0[k], 1);
+                text_draw_centred(0x1b, k * 0x28, 0x28, g_menu_entries[k], 1);
             }
             redraw = 0;
-            gfx_page_copy_region(DAT_0005c050, 0, 0, 0x40, 0x140);
+            gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
         }
-        while (!mouse_poll_buttons() && DAT_00059e31 < 0x40) {
-            cur = DAT_00059e33 / 0x28;
+        while (!mouse_poll_buttons() && g_mouse < 0x40) {
+            cur = g_mouse_col / 0x28;
             if (cur == old) continue;
             o = old;
             old = cur;
-            gfx_set_draw_page(DAT_0005c050);
+            gfx_set_draw_page(g_draw_page);
             gfx_draw_res(0, 0, o * 0x28, (int)B000758dc_cl + 0x49, 0);
-            text_draw_centred(0x1b, o * 0x28, 0x28, DAT_000560f0[o], 1);
+            text_draw_centred(0x1b, o * 0x28, 0x28, g_menu_entries[o], 1);
             gfx_draw_res(1, 0, cur * 0x28, (int)B000758dc_cl + 0x49, 0);
-            text_draw_centred(0x1b, cur * 0x28, 0x28, DAT_000560f0[cur], 1);
-            gfx_page_copy_region(DAT_0005c050, 0, o * 0x28, 0x40, 0x28);
-            gfx_page_copy_region(DAT_0005c050, 0, cur * 0x28, 0x40, 0x28);
+            text_draw_centred(0x1b, cur * 0x28, 0x28, g_menu_entries[cur], 1);
+            gfx_page_copy_region(g_draw_page, 0, o * 0x28, 0x40, 0x28);
+            gfx_page_copy_region(g_draw_page, 0, cur * 0x28, 0x40, 0x28);
         }
         if (!mouse_poll_buttons()) continue;
         w = 0x28; /* STANDIN: the row height as a named local, reused as the divisor, an argument and the product */
         o = old;
-        old = DAT_00059e33 / w;
-        gfx_set_draw_page(DAT_0005c050);
+        old = g_mouse_col / w;
+        gfx_set_draw_page(g_draw_page);
         gfx_draw_res(0, 0, o * 0x28, (int)B000758dc_cl + 0x49, 0);
-        text_draw_centred(0x1b, o * 0x28, w, DAT_000560f0[o], 1);
+        text_draw_centred(0x1b, o * 0x28, w, g_menu_entries[o], 1);
         w *= old;
         gfx_draw_res(2, 0, w, (int)B000758dc_cl + 0x49, 0);
-        text_draw_centred(0x1b, w, 0x28, DAT_000560f0[old], 1);
-        gfx_page_copy_region(DAT_0005c050, 0, o * 0x28, 0x40, 0x28);
-        gfx_page_copy_region(DAT_0005c050, 0, w, 0x40, 0x28);
-        switch (DAT_00059e33 / 0x28) {
+        text_draw_centred(0x1b, w, 0x28, g_menu_entries[old], 1);
+        gfx_page_copy_region(g_draw_page, 0, o * 0x28, 0x40, 0x28);
+        gfx_page_copy_region(g_draw_page, 0, w, 0x40, 0x28);
+        switch (g_mouse_col / 0x28) {
         case 0:
             rest_party();
             while (mouse_poll_buttons()) ;
             break;
         case 1:
-            DAT_00056460 = 0;
-            px = DAT_00058600;
-            pb = DAT_00058602;
+            g_spellbook_palette_bright = 0;
+            px = g_held_item;
+            pb = g_held_item_flag;
             cursor_set_held_item(-1, 0);
             if (spellbook_screen_priest()) {
-                DAT_0005cf58 = 0;
+                g_frame_recapture = 0;
                 view_redraw_screen();
-                gfx_set_draw_page(DAT_0005c050);
+                gfx_set_draw_page(g_draw_page);
                 res_sprite_free(img);
                 img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
-                pal_load(DAT_0005c054, 0, (char *)DAT_0005c034, "COLORS", 0x100);
+                pal_load(g_palette, 0, (char *)g_palette_set, "COLORS", 0x100);
                 redraw = 1;
-                pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }
             cursor_set_held_item(px, pb);
             break;
         case 2:
-            DAT_00056460 = 0;
-            px = DAT_00058600;
-            pb = DAT_00058602;
+            g_spellbook_palette_bright = 0;
+            px = g_held_item;
+            pb = g_held_item_flag;
             cursor_set_held_item(-1, 0);
             if (spellbook_screen_mage()) {
-                DAT_0005cf58 = 0;
+                g_frame_recapture = 0;
                 view_redraw_screen();
-                gfx_set_draw_page(DAT_0005c050);
+                gfx_set_draw_page(g_draw_page);
                 res_sprite_free(img);
                 img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
-                pal_load(DAT_0005c054, 0, (char *)DAT_0005c034, "COLORS", 0x100);
+                pal_load(g_palette, 0, (char *)g_palette_set, "COLORS", 0x100);
                 redraw = 1;
-                pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             }
             cursor_set_held_item(px, pb);
             break;
@@ -2102,31 +2102,31 @@ void game_menu(void)
             automap_screen(0);
             break;
         case 4:
-            if (save_screen_load() == 1) ui_msg_panel((int)DAT_000560c4);
+            if (save_screen_load() == 1) ui_msg_panel((int)g_restore_failed);
             view_redraw_screen();
-            gfx_set_draw_page(DAT_0005c050);
+            gfx_set_draw_page(g_draw_page);
             res_sprite_free(img);
             img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
         case 5:
-            DAT_0005a79d = 0;
-            level_save_work(DAT_0005c6c8);
-            DAT_0005a79d = 1;
-            if (save_screen_save() == 1) ui_msg_panel((int)DAT_000560c8);
+            g_level_save_inhibit = 0;
+            level_save_work(g_level);
+            g_level_save_inhibit = 1;
+            if (save_screen_save() == 1) ui_msg_panel((int)g_save_no_space);
             view_redraw_screen();
-            gfx_set_draw_page(DAT_0005c050);
+            gfx_set_draw_page(g_draw_page);
             res_sprite_free(img);
             img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
         case 6:
-            if (ui_confirm_dialogue(DAT_000560cc)) {
+            if (ui_confirm_dialogue(g_quit_prompt)) {
                 game_exit(-1);
                 break;
             }
             view_redraw_screen();
-            gfx_set_draw_page(DAT_0005c050);
+            gfx_set_draw_page(g_draw_page);
             res_sprite_free(img);
             img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
@@ -2135,57 +2135,57 @@ void game_menu(void)
             options_screen();
             options_save();
             view_redraw_screen();
-            gfx_set_draw_page(DAT_0005c050);
+            gfx_set_draw_page(g_draw_page);
             res_sprite_free(img);
             img = gfx_grab_sprite(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
         }
     }
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     gfx_draw_image(0, 0, 0, img);
     res_sprite_free(img);
-    gfx_page_copy_region(DAT_0005c050, 0, 0, 0x40, 0x140);
+    gfx_page_copy_region(g_draw_page, 0, 0, 0x40, 0x140);
     ui_click_flush();
-    DAT_0005a79d = 0;
-    DAT_0005a6c2 = 0;
-    DAT_0005d680 = save;
+    g_level_save_inhibit = 0;
+    g_menu_request = 0;
+    g_ui_screen = save;
     clock_state_pop();
     B0006457c_bO = 0;
 }
 
 /* ---- module data _DATA 00056098-0005669c (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
-char *DAT_00056098 = "%s LEARNED ";
-char *DAT_0005609c = "RESTED %d HOURS %d MINUTES";
-char *DAT_000560a0 = "RESTED %d MINUTES";
-char *DAT_000560a4 = "LEVEL %d";
-char *DAT_000560a8 = "(%d MAX)";
-char *DAT_000560ac = "You cannot rest here...too many monsters about";
-char *DAT_000560b0 = "Problem with dos directory functions.";
-char *PTR_s_Could_not_quick_save_000560b4 = "Could not quick save";
-char *PTR_s_Game_not_quick_saved_000560b8 = "Game not quick saved ... check to make sure you have enough disk space.";
-char *DAT_000560bc = "Could not quick restore";
-char *DAT_000560c0 = "Could not restore...not enough disk space.";
-char *DAT_000560c4 = "Could not restore game.";
-char *DAT_000560c8 = "Game not saved ... check to make sure you have enough disk space.";
-char *DAT_000560cc = "do you wish to quit?";
-char *DAT_000560d0 = "Do you want spell casters to heal the party?";
-char *DAT_000560d4 = "party members are poisoned...continue resting?";
-char *DAT_000560d8 = "party members are diseased...continue resting?";
-char *PTR_s_cannot_save_game_options_000560dc = "cannot save game options";
-char *DAT_000560e0 = "done";
-char *DAT_000560e4 = "MIN";
-char *DAT_000560e8 = "MAX";
-char *PTR_s_EMPTY_000560ec = "EMPTY";
-char *DAT_000560f0[8] = { "rest", "pray", "memorize", "automap", "load", "save", "quit", "options" };
-char *DAT_00056110[10] = {
+char *g_rest_learned_fmt = "%s LEARNED ";
+char *g_rest_hours_fmt = "RESTED %d HOURS %d MINUTES";
+char *g_rest_minutes_fmt = "RESTED %d MINUTES";
+char *g_spell_level_fmt = "LEVEL %d";
+char *g_spell_max_fmt = "(%d MAX)";
+char *g_rest_too_many_monsters = "You cannot rest here...too many monsters about";
+char *g_dos_dir_error = "Problem with dos directory functions.";
+char *g_quick_save_failed = "Could not quick save";
+char *g_quick_save_no_space = "Game not quick saved ... check to make sure you have enough disk space.";
+char *g_quick_restore_failed = "Could not quick restore";
+char *g_restore_no_space = "Could not restore...not enough disk space.";
+char *g_restore_failed = "Could not restore game.";
+char *g_save_no_space = "Game not saved ... check to make sure you have enough disk space.";
+char *g_quit_prompt = "do you wish to quit?";
+char *g_rest_heal_prompt = "Do you want spell casters to heal the party?";
+char *g_rest_poisoned_prompt = "party members are poisoned...continue resting?";
+char *g_rest_diseased_prompt = "party members are diseased...continue resting?";
+char *g_options_save_failed = "cannot save game options";
+char *g_done = "done";
+char *g_min = "MIN";
+char *g_max = "MAX";
+char *g_save_slot_empty = "EMPTY";
+char *g_menu_entries[8] = { "rest", "pray", "memorize", "automap", "load", "save", "quit", "options" };
+char *g_option_labels[10] = {
     "Double Click Speed", "Floors", "Ceiling", "Sky", "Sprite Dithering", "Distancing", "Sound", "Music", "Palette Intensity", "Step Movement"
 };
-char *PTR_s_GAME_OPT_00056138 = "GAME.OPT";
-unsigned char DAT_0005613c[3] = { 0, 0, 0 };   /* no name in the sources */
-unsigned char DAT_0005613f[20] = { 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9 };
-unsigned char DAT_00056153[13] = { 9, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7 };   /* only other modules name it: bytes */
-unsigned char DAT_00056160[168] = {
+char *g_game_opt_name = "GAME.OPT";
+unsigned char g_pad_0005613c[3] = { 0, 0, 0 };   /* no name in the sources */
+unsigned char g_mage_max_level_by_int[20] = { 0, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9 };
+unsigned char g_mage_max_spells_by_int[13] = { 9, 6, 6, 6, 6, 6, 6, 6, 6, 6, 7, 7, 7 };   /* only other modules name it: bytes */
+unsigned char g_priest_bonus_by_wis[168] = {
     9, 9, 0xb, 0xb, 0xe, 0x12, 0x12, 0x12, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2198,10 +2198,10 @@ unsigned char DAT_00056160[168] = {
     2, 2, 1, 1, 0, 0, 0, 0, 3, 2, 1, 2, 0, 0, 0, 0,
     3, 3, 1, 3
 };
-unsigned char DAT_00056208[2] = { 0 };
-unsigned char DAT_0005620a = 0;
-unsigned char DAT_0005620b[5] = { 0, 0, 0, 0, 0 };   /* no name in the sources */
-unsigned char DAT_00056210[160] = {
+unsigned char g_spell_slots[2] = { 0 };
+unsigned char g_spell_slots_l3 = 0;
+unsigned char g_spell_slots_tail[5] = { 0, 0, 0, 0, 0 };   /* no name in the sources */
+unsigned char g_mage_slots[160] = {
     1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
     2, 1, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0,
     4, 2, 1, 0, 0, 0, 0, 0, 4, 2, 2, 0, 0, 0, 0, 0,
@@ -2213,7 +2213,7 @@ unsigned char DAT_00056210[160] = {
     5, 5, 5, 5, 5, 3, 3, 2, 5, 5, 5, 5, 5, 3, 3, 2,
     5, 5, 5, 5, 5, 3, 3, 3, 5, 5, 5, 5, 5, 4, 3, 3
 };
-unsigned char DAT_000562b0[160] = {
+unsigned char g_cleric_slots[160] = {
     1, 0, 0, 0, 0, 0, 0, 0, 2, 0, 0, 0, 0, 0, 0, 0,
     2, 1, 0, 0, 0, 0, 0, 0, 3, 2, 0, 0, 0, 0, 0, 0,
     3, 3, 1, 0, 0, 0, 0, 0, 3, 3, 2, 0, 0, 0, 0, 0,
@@ -2225,7 +2225,7 @@ unsigned char DAT_000562b0[160] = {
     7, 7, 7, 7, 5, 3, 2, 0, 8, 8, 8, 8, 6, 4, 2, 0,
     9, 9, 8, 8, 6, 4, 2, 0, 9, 9, 9, 8, 7, 5, 2
 };
-unsigned char DAT_00056350[160] = {
+unsigned char g_paladin_slots[160] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -2237,11 +2237,11 @@ unsigned char DAT_00056350[160] = {
     3, 3, 3, 1, 0, 0, 0, 0, 3, 3, 3, 2, 0, 0, 0, 0,
     3, 3, 3, 3, 0, 0, 0, 0, 3, 3, 3, 3
 };
-struct LBOX DAT_000563f0[6] = { 0xf, 8, 0xf, 0x6e, 0xf, 0xd4, 0xe1, 8, 0xe1, 0x6e, 0xe1, 0xd4 };
-int DAT_00056420[1][8] = { 7, 6, 5, 4, 4, 2 };
-int DAT_00056440[8] = { 7, 6, 10, 4, 2, 6 };
-unsigned char DAT_00056460 = 0;
-char DAT_00056461[551] = "QUICKSAVE";
-int DAT_00056688 = 0;
-char DAT_0005668c[16] = "SAVE??\\SAVE.DAT";
+struct LBOX g_spellbook_list_pos[6] = { 0xf, 8, 0xf, 0x6e, 0xf, 0xd4, 0xe1, 8, 0xe1, 0x6e, 0xe1, 0xd4 };
+int g_priest_spells_per_level[1][8] = { 7, 6, 5, 4, 4, 2 };
+int g_mage_spells_per_level[8] = { 7, 6, 10, 4, 2, 6 };
+unsigned char g_spellbook_palette_bright = 0;
+char g_save_slot_names[551] = "QUICKSAVE";
+int g_rest_enclosed = 0;
+char g_save_dir_template[16] = "SAVE??\\SAVE.DAT";
 /* ---- end of module data _DATA */

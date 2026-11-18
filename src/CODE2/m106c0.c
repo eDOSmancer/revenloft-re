@@ -33,30 +33,30 @@ void automap_centre_on_party(void)
    coalesced with k: with one `return -1` after the if/else every exit fed one return temp (2 moves from k, so it took k's EDX and the
    exit copied it); `return -1;` written at the end of the first branch as well gives each branch its own exit, the return value goes
    straight to EAX (`mov eax,edx` at each `return k`, the second loop's own epilogue copy) as in the original. Structure now equal; left:
-   x / y in EDI / ESI (orig ESI / EDI), a pass-1 tie at savings 118 (tw.py: 40 single edits, among them removing the DAT_00055fcb memory
-   node). Recorded, not kept: DAT_00055fcb declared volatile (as f12db0 / f13634 declare it) gives MATCH with no other function of the
+   x / y in EDI / ESI (orig ESI / EDI), a pass-1 tie at savings 118 (tw.py: 40 single edits, among them removing the g_automap_live memory
+   node). Recorded, not kept: g_automap_live declared volatile (as f12db0 / f13634 declare it) gives MATCH with no other function of the
    module lost; as a non-volatile record with 0x55fca it matches too but f12db0 / f13634 then fail. */
-/* Round 41 (3 compiles): the 14 bytes are the return value: the original moves k to eax at each `return k` (the second with its own epilogue copy), ours keeps the return temp in edx with one move at the exit. Separate counters per loop and a named entry pointer compile identically. Note: both write DAT_00056048 back from ebp at the exits (-oa). */
+/* Round 41 (3 compiles): the 14 bytes are the return value: the original moves k to eax at each `return k` (the second with its own epilogue copy), ours keeps the return temp in edx with one move at the exit. Separate counters per loop and a named entry pointer compile identically. Note: both write g_automap_saved_fixtures back from ebp at the exits (-oa). */
 /* NEAR MISS (round 40: both loops count a local k = i (module 0x106c0, -3s -ox -oe -oa -ot): block layout now the original's (je to the else loop, jmp to the first loop's test, the else preheader mov ebx,eax ahead of its body), k in edx, k*0x16 in eax; 61 -> 46 masked lines, 132/146 unchanged. Left, both allocation: (1) x/y in edi/esi, the original esi/edi (tie t3(y), t1(x) at savings 118: x first gives 37 lines; old-style definition, operand order of the compares, register k: no change); (2) the return temp: ours coalesces it with k in edx (mov edx,-1; shared mov eax,edx - the 14 missing bytes), the original has it in eax (mov eax,edx in each found block, the second with the duplicated epilogue, mov eax,-1 at the end); r / break forms put r in memory (148-152), k = -1; return k is the same code as return -1. tietrace class C (no forced order of the four tie groups).) */
 /* NEAR MISS (round 23, module 0x106c0 -oa, 37 worklist lines) a. first difference: block layout - ours places the else loop first (jne to the first loop), the loop tests are N > i (cmp N,i; jg) where the original has i < N (cmp i,N; jl), i in eax (orig edx); decision: the operand order of the loop conditions (recipe 61) and the layout of the two found-returns. c. i < N in both loops: 37 -> 31 lines (1 real); the found tests as != ... continue: same code. Left: the else loop placed first and the shared found-return tail. automap_find_fixture_at near miss (127-129/146, -oa): the original gives the second loop its own epilogue and does not thread the entry jump of the first loop. 2026-11-08: one counter k = i for both loops gives the shared i*0x16 and the frame (131/146, -oa); left: the compiler threads both found-returns into one mov eax,edx tail, the original jumps from the first loop to the store/epilogue and gives the second loop its own. Mixed counters, r/break forms tried */
 /* automap_find_fixture_at @ 00010700: find the door/entry at (x, y) starting from index i (-oa module: the table pointer is cached in EBP) */
 #include "world.h"
 extern unsigned short B00072238_dL;
-#define B0007223a_et (*(short *)((char *)&B00072238_dL + 2)) /* STANDIN: view, B00072238_dL + 0x2 */
-#define B0007223e_dx (*(short *)((char *)&B00072238_dL + 6)) /* STANDIN: view, B00072238_dL + 0x6 */
-extern volatile unsigned char DAT_00055fcb; extern short DAT_0005604c; extern char *DAT_00056048;
-#define DR_X(i) (*(short *)((char *)&B0007223e_dx + (i) * 0x16))
-#define DR_Y(i) (*(short *)((char *)&B0007223a_et + (i) * 0x16))
+#define g_fixture0_row (*(short *)((char *)&B00072238_dL + 2)) /* STANDIN: view, B00072238_dL + 0x2 */
+#define g_fixture0_col (*(short *)((char *)&B00072238_dL + 6)) /* STANDIN: view, B00072238_dL + 0x6 */
+extern volatile unsigned char g_automap_live; extern short g_automap_saved_fixture_count; extern char *g_automap_saved_fixtures;
+#define DR_X(i) (*(short *)((char *)&g_fixture0_col + (i) * 0x16))
+#define DR_Y(i) (*(short *)((char *)&g_fixture0_row + (i) * 0x16))
 int automap_find_fixture_at(int x, int y, int i)
 {
     int k;
-    if (DAT_00055fcb) {
+    if (g_automap_live) {
         for (k = i; k < B00075618_b1.ndoor; k++)
             if (DR_X(k) == x && DR_Y(k) == y) return k;
         return -1;
     } else {
-        for (k = i; k < DAT_0005604c; k++)
-            if (*(short *)(DAT_00056048 + k * 0x16 + 6) == x && *(short *)(DAT_00056048 + k * 0x16 + 2) == y) return k;
+        for (k = i; k < g_automap_saved_fixture_count; k++)
+            if (*(short *)(g_automap_saved_fixtures + k * 0x16 + 6) == x && *(short *)(g_automap_saved_fixtures + k * 0x16 + 2) == y) return k;
     }
     return -1;
 }
@@ -68,17 +68,17 @@ int automap_find_fixture_at(int x, int y, int i)
  
 #include "world.h"
 extern unsigned char B00067618_e7[];
-#define B0006761a_hN (*(short *)((char *)&B00067618_e7 + 2)) /* STANDIN: view, B00067618_e7 + 0x2 */
-#define B0006761c_g8 (*(unsigned char (*)[])((char *)&B00067618_e7 + 4)) /* STANDIN: view, B00067618_e7 + 0x4 */
+#define g_floor_item0_row (*(short *)((char *)&B00067618_e7 + 2)) /* STANDIN: view, B00067618_e7 + 0x2 */
+#define g_floor_item0_col_frac (*(unsigned char (*)[])((char *)&B00067618_e7 + 4)) /* STANDIN: view, B00067618_e7 + 0x4 */
 
-#define B0006761e_g2 (*(short *)((char *)&B0006761c_g8 + 2)) /* STANDIN: view, B0006761c_g8 + 0x2 */
-extern volatile unsigned char DAT_00055fcb; 
-#define OBJ_Y(i) (*(short *)((char *)&B0006761a_hN + (i) * 0x16))
-#define OBJ_X(i) (*(short *)((char *)&B0006761e_g2 + (i) * 0x16))
+#define g_floor_item0_col (*(short *)((char *)&g_floor_item0_col_frac + 2)) /* STANDIN: view, g_floor_item0_col_frac + 0x2 */
+extern volatile unsigned char g_automap_live; 
+#define OBJ_Y(i) (*(short *)((char *)&g_floor_item0_row + (i) * 0x16))
+#define OBJ_X(i) (*(short *)((char *)&g_floor_item0_col + (i) * 0x16))
 int automap_find_floor_item_at(int x, int y, int i)
 {
     int k;
-    if (DAT_00055fcb) {
+    if (g_automap_live) {
         for (k = i; k < B00075618_b1.n4; k++)
             if (OBJ_X(k) == x && OBJ_Y(k) == y) return k;
     }
@@ -91,11 +91,11 @@ int automap_find_floor_item_at(int x, int y, int i)
 /* automap_find_secret_door_at @ 000107e4: index of the first door of kind 0x54 at (x, y) from door i on, or -1 (separate loop counter k = i) (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
  
 #include "world.h"
-#define B00072246_dJ (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
+#define g_fixture0_type (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
  
-#define DR_KIND(i) (*(unsigned short *)((char *)&B00072246_dJ + (i) * 0x16))
-#define DR_X(i)    (*(short *)((char *)&B0007223e_dx + (i) * 0x16))
-#define DR_Y(i)    (*(short *)((char *)&B0007223a_et + (i) * 0x16))
+#define DR_KIND(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * 0x16))
+#define DR_X(i)    (*(short *)((char *)&g_fixture0_col + (i) * 0x16))
+#define DR_Y(i)    (*(short *)((char *)&g_fixture0_row + (i) * 0x16))
 int automap_find_secret_door_at(int x, int y, int i)
 {
     int k;
@@ -108,7 +108,7 @@ int automap_find_secret_door_at(int x, int y, int i)
 #undef DR_X
 #undef DR_Y
 /* ---- from build/var/mod/parts/p1083c.c */
-/* MATCH (round 22): alone and in module 0x106c0. The party y in the second distance test is the cast view ((short *)&B000755d4_ak)[1] of the int (more nodes, so it changes the conflict list the way the original's declaration did), the party x stays the short scalar B000755d2_ai - the same split as missile_play_sound (MODULES.md contradiction 1). 1 real compile. Round 21 note: lost with the shared level header (nent as a member); best was 18 lines. */
+/* MATCH (round 22): alone and in module 0x106c0. The party y in the second distance test is the cast view ((short *)&B000755d4_ak)[1] of the int (more nodes, so it changes the conflict list the way the original's declaration did), the party x stays the short scalar g_party_col - the same split as missile_play_sound (MODULES.md contradiction 1). 1 real compile. Round 21 note: lost with the shared level header (nent as a member); best was 18 lines. */
 /* automap_find_monster_at matches in module 0x106c0 (round 15): `int ok = 0;` - the initialiser (a dead store, removed) is a statement
    of its own ahead of the loop, so the parameter loads stay in the entry block in their own order (y, then i) and the
    induction multiply i * 0x16 is scheduled in the next block; without it all three share one block and the bottom-up
@@ -120,19 +120,19 @@ int automap_find_secret_door_at(int x, int y, int i)
 int abs(int);
 #pragma intrinsic(abs)
 extern int mon_type_is_hostile(int);
-#define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
-#define B00064d8c_bX (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
-#define B00064d8b_a7 (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
+#define g_monster0_type (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
+#define g_monster0_cell (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
+#define g_monster_flags (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
 extern unsigned short B00064d80_ay;
-#define B00064d82_aG (*(short *)((char *)&B00064d80_ay + 2)) /* STANDIN: view, B00064d80_ay + 0x2 */
-#define B00064d86_aC (*(short *)((char *)&B00064d80_ay + 6)) /* STANDIN: view, B00064d80_ay + 0x6 */
-#define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-extern short DAT_0005f03e, DAT_0005f03c; extern unsigned short B000755d4_ak;  extern unsigned short B000698e0_b7; extern char *B00072230_c4;
-#define ENT_Y(i)  (*(short *)((char *)&B00064d82_aG + (i) * 0x16))
-#define ENT_X(i)  (*(short *)((char *)&B00064d86_aC + (i) * 0x16))
-#define ENT_FL(i) (*(int *)((char *)&B00064d8b_a7 + (i) * 0x16))
-#define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
-#define ENT_CELL(i) (*(unsigned short *)((char *)&B00064d8c_bX + (i) * 0x16))
+#define g_monster0_row (*(short *)((char *)&B00064d80_ay + 2)) /* STANDIN: view, B00064d80_ay + 0x2 */
+#define g_monster0_col (*(short *)((char *)&B00064d80_ay + 6)) /* STANDIN: view, B00064d80_ay + 0x6 */
+#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
+extern short g_detect_enemies_count, g_detect_undead_count; extern unsigned short B000755d4_ak;  extern unsigned short B000698e0_b7; extern char *B00072230_c4;
+#define ENT_Y(i)  (*(short *)((char *)&g_monster0_row + (i) * 0x16))
+#define ENT_X(i)  (*(short *)((char *)&g_monster0_col + (i) * 0x16))
+#define ENT_FL(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
+#define ENT_ID(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
+#define ENT_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * 0x16))
 #define CELLF(c) (*(int *)((char *)&B000698e0_b7 + (c) * 2))
 int automap_find_monster_at(int x, int y, int i)
 {
@@ -142,11 +142,11 @@ int automap_find_monster_at(int x, int y, int i)
         ok = 0;
         if (!(ENT_FL(i) & 2)) {
             if (mon_type_is_hostile(ENT_ID(i)) && ENT_X(i) == x && ENT_Y(i) == y) {
-                if (DAT_0005f03e) ok = 1;
-                else if (DAT_0005f03c) {
+                if (g_detect_enemies_count) ok = 1;
+                else if (g_detect_undead_count) {
                     if (*(int *)(B00072230_c4 + ENT_ID(i) * 0x45 + 0x3a) & 0x20) ok = 1;
                 } else {
-                    if ((CELLF(ENT_CELL(i)) & 0x40) && abs(ENT_X(i) - B000755d2_ai) <= 10 && abs(ENT_Y(i) - ((short *)&B000755d4_ak)[1]) <= 10) ok = 1;
+                    if ((CELLF(ENT_CELL(i)) & 0x40) && abs(ENT_X(i) - g_party_col) <= 10 && abs(ENT_Y(i) - ((short *)&B000755d4_ak)[1]) <= 10) ok = 1;
                 }
             }
             if (ok) return i;
@@ -167,10 +167,10 @@ int automap_find_monster_at(int x, int y, int i)
 #include "world.h"
 extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
   
-#define ENT_Y(k)  (*(short *)((char *)&B00064d82_aG + (k) * 0x16))
-#define ENT_X(k)  (*(short *)((char *)&B00064d86_aC + (k) * 0x16))
-#define ENT_FL(k) (*(int *)((char *)&B00064d8b_a7 + (k) * 0x16))
-#define ENT_ID(k) (*(unsigned short *)((char *)&B00064d8e_a6 + (k) * 0x16))
+#define ENT_Y(k)  (*(short *)((char *)&g_monster0_row + (k) * 0x16))
+#define ENT_X(k)  (*(short *)((char *)&g_monster0_col + (k) * 0x16))
+#define ENT_FL(k) (*(int *)((char *)&g_monster_flags + (k) * 0x16))
+#define ENT_ID(k) (*(unsigned short *)((char *)&g_monster0_type + (k) * 0x16))
 int automap_find_ally_at(int x, int y, int i)
 {
     int k;
@@ -191,30 +191,30 @@ int automap_find_ally_at(int x, int y, int i)
 /* ---- from build/var/mod/parts/p109b0.c */
 /* automap_pick_wall_tile @ 000109b0: automap tile picker: from the four neighbours of map cell p (x,y) choose the wall/door tile to draw */
 #include "world.h"
-extern unsigned char DAT_00051760[];  extern unsigned DAT_00055ff0[];
+extern unsigned char g_automap_cells[];  extern unsigned g_automap_wall_tiles[];
 unsigned automap_pick_wall_tile(int p, int x, int y)
 {
     unsigned m, n; int c;
     m = 0;
     n = 0;
     if (x != 0) {
-        if (DAT_00051760[p - 1] < 0x20) m = 1;
-        if (DAT_00051760[p - 1] == '/' || DAT_00051760[p - 1] == '.') n++;
+        if (g_automap_cells[p - 1] < 0x20) m = 1;
+        if (g_automap_cells[p - 1] == '/' || g_automap_cells[p - 1] == '.') n++;
     }
     if (x < B00062756_ff - 1) {
-        if (DAT_00051760[p + 1] < 0x20) m += 8;
-        if (DAT_00051760[p + 1] == '/' || DAT_00051760[p + 1] == '.') n += 8;
+        if (g_automap_cells[p + 1] < 0x20) m += 8;
+        if (g_automap_cells[p + 1] == '/' || g_automap_cells[p + 1] == '.') n += 8;
     }
     if (y != 0) {
-        if (DAT_00051760[p - B00062756_ff] < 0x20) m += 2;
-        if (DAT_00051760[p - B00062756_ff] == '/' || DAT_00051760[p - B00062756_ff] == '.') n += 2;
+        if (g_automap_cells[p - B00062756_ff] < 0x20) m += 2;
+        if (g_automap_cells[p - B00062756_ff] == '/' || g_automap_cells[p - B00062756_ff] == '.') n += 2;
     }
     if (y < B00062754_gp - 1) {
-        if (DAT_00051760[p + B00062756_ff] < 0x20) m += 4;
-        if (DAT_00051760[p + B00062756_ff] == '/' || DAT_00051760[p + B00062756_ff] == '.') n += 4;
+        if (g_automap_cells[p + B00062756_ff] < 0x20) m += 4;
+        if (g_automap_cells[p + B00062756_ff] == '/' || g_automap_cells[p + B00062756_ff] == '.') n += 4;
     }
-    c = DAT_00051760[p];
-    if (c == 1) return DAT_00055ff0[m];
+    c = g_automap_cells[p];
+    if (c == 1) return g_automap_wall_tiles[m];
     if (c == 2) {
         if (m == 6) m = 0x29;
         if (m != 9) return m;
@@ -237,7 +237,7 @@ unsigned automap_pick_wall_tile(int p, int x, int y)
     if (c != 5) return m;
     if ((n & 6) == 6) return 0x33;
     if ((n & 9) == 9) return 0x33;
-    return DAT_00055ff0[m];
+    return g_automap_wall_tiles[m];
 }
 
 /* ---- from build/var/mod/parts/p10b6c.c */
@@ -247,22 +247,22 @@ extern unsigned automap_pick_wall_tile(int p, int x, int y); /* module prototype
 #include "world.h"
 #define M000698e0_b7 ((unsigned short *)&B000698e0_b7)
  extern void gfx_draw_res(int, int, int, int, int);
-extern unsigned char DAT_00051760[], DAT_0005764d, DAT_00057651;
+extern unsigned char g_automap_cells[], g_sprite_colour_a, g_sprite_colour_b;
   extern int B000758dc_cl;
 void automap_draw_cell(int x, int y, int sx, int sy)
 {
     int i, t; unsigned short w;
     t = B00062756_ff * y;
     i = x + t;
-    t = DAT_00051760[i];
+    t = g_automap_cells[i];
     if (t == 0xff) return;
     if (t < 0x20) t = automap_pick_wall_tile(i, x, y);
     w = M000698e0_b7[i] & 0x3f;
-    DAT_0005764d = B00075618_b1.u[w * 2];
-    DAT_00057651 = (B00075618_b1.u + 1)[w * 2];
+    g_sprite_colour_a = B00075618_b1.u[w * 2];
+    g_sprite_colour_b = (B00075618_b1.u + 1)[w * 2];
     gfx_draw_res(t, sx, sy, B000758dc_cl + 0x34, 0);
-    DAT_0005764d = 0xb1;
-    DAT_00057651 = 0xb5;
+    g_sprite_colour_a = 0xb1;
+    g_sprite_colour_b = 0xb5;
 }
 
 #undef M000698e0_b7
@@ -272,12 +272,12 @@ void automap_draw_cell(int x, int y, int sx, int sy)
 /* automap_draw_facing_marker @ 00010bfc: draw the facing-direction marker on the automap */
 union FIX { int v; struct { short lo, hi; } h; };
 extern void gfx_draw_res(int, int, int, int, int), move_step_vector(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
-extern int B000758dc_cl, DAT_0005c658;
+extern int B000758dc_cl, g_party_facing;
 void automap_draw_facing_marker(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
     gfx_draw_res(0x34, x - 2, y, B000758dc_cl + 0x34, 0);
-    move_step_vector(&dx, &dy, 0x10000, DAT_0005c658);
+    move_step_vector(&dx, &dy, 0x10000, g_party_facing);
     py.h.lo = 0; px.h.hi = x;
     px.h.lo = 0; py.h.hi = y;
     for (k = 0; k < 8; k++) { px.v += dx; py.v += dy; }
@@ -295,51 +295,51 @@ extern void automap_draw_facing_marker(int x, int y); /* module prototype */
 #include "world.h"
 extern void gfx_draw_res(int, int, int, int, int);
 
-extern volatile unsigned char DAT_00055fcb;
-extern unsigned char DAT_00051760[];
-#define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
+extern volatile unsigned char g_automap_live;
+extern unsigned char g_automap_cells[];
+#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
 
 
-extern char *DAT_00056048;
-#define B00064d84_aE (*(unsigned short *)((char *)&B00064d80_ay + 4)) /* STANDIN: view, B00064d80_ay + 0x4 */
-#define B0007223c_dz (*(unsigned short *)((char *)&B00072238_dL + 4)) /* STANDIN: view, B00072238_dL + 0x4 */
+extern char *g_automap_saved_fixtures;
+#define g_monster0_col_frac (*(unsigned short *)((char *)&B00064d80_ay + 4)) /* STANDIN: view, B00064d80_ay + 0x4 */
+#define g_fixture0_col_frac (*(unsigned short *)((char *)&B00072238_dL + 4)) /* STANDIN: view, B00072238_dL + 0x4 */
 extern unsigned short B00072238_dL, B00064d80_ay;
 #define IT(o, i) (*(unsigned short *)((char *)&o + (i) * 0x16))
-#define PT(o, i) (*(unsigned short *)(DAT_00056048 + (i) * 0x16 + (o)))
+#define PT(o, i) (*(unsigned short *)(g_automap_saved_fixtures + (i) * 0x16 + (o)))
 void automap_draw_cell_objects(int x, int y, int px, int py)
 {
     int i, j, k, m, n, s1, s2;
     { extern int B000755e0_bo, B000755e4_bk, B000755e8_ag, B000755ec_aH; int d; d = B000755e0_bo; d = B000755e4_bk; d = B000755e8_ag; d = B000755ec_aH; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    if (DAT_00051760[x + B00062756_ff * y] != 0xff) {
+    if (g_automap_cells[x + B00062756_ff * y] != 0xff) {
         for (i = automap_find_fixture_at(x, y, 0); i != -1; i = automap_find_fixture_at(x, y, i + 1)) {
-            if (DAT_00055fcb) {
-                if (IT(B00072246_dJ, i) >= 0x3c && IT(B00072246_dJ, i) <= 0x43) s1 = 0x35;
-                else if (IT(B00072246_dJ, i) == 0xad) s1 = 0x31;
+            if (g_automap_live) {
+                if (IT(g_fixture0_type, i) >= 0x3c && IT(g_fixture0_type, i) <= 0x43) s1 = 0x35;
+                else if (IT(g_fixture0_type, i) == 0xad) s1 = 0x31;
                 else s1 = 0x38;
-                gfx_draw_res(s1, px - 1 + IT(B0007223c_dz, i) / 0x2000, IT(B00072238_dL, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+                gfx_draw_res(s1, px - 1 + IT(g_fixture0_col_frac, i) / 0x2000, IT(B00072238_dL, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
             } else {
                 if (PT(0xe, i) >= 0x3c && PT(0xe, i) <= 0x43) s2 = 0x35;
-                else if (IT(B00072246_dJ, i) == 0xad) s2 = 0x31;
+                else if (IT(g_fixture0_type, i) == 0xad) s2 = 0x31;
                 else s2 = 0x38;
                 gfx_draw_res(s2, px - 1 + PT(4, i) / 0x2000, PT(0, i) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
             }
         }
-        if (DAT_00055fcb)
+        if (g_automap_live)
             for (j = automap_find_floor_item_at(x, y, 0); j != -1; j = automap_find_floor_item_at(x, y, j + 1))
-                gfx_draw_res(0x32, px - 1 + IT(B00064d84_aE, j) / 0x2000, IT(B00064d80_ay, j) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
-        if (DAT_00055fcb)
+                gfx_draw_res(0x32, px - 1 + IT(g_monster0_col_frac, j) / 0x2000, IT(B00064d80_ay, j) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+        if (g_automap_live)
             if ((k = automap_find_secret_door_at(x, y, 0)) != -1) { /* STANDIN: the k loop as guard + do-while (same as the for) so qk can sit in the preheader */
                 int qk = px - 1; /* STANDIN: the hoisted px - 1 of the k loop as a block-scoped local: its id comes after the compiler's own temps, which moves it (and k) in the RoughSortTemps order - frame slots k/n (0x18/0x14) and the k/n-loop px - 1 temps (0xc/8) as in the original */
-                do gfx_draw_res(0x30, qk + IT(B0007223c_dz, k) / 0x2000, IT(B00072238_dL, k) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0); /* STANDIN: qk for px - 1 */
+                do gfx_draw_res(0x30, qk + IT(g_fixture0_col_frac, k) / 0x2000, IT(B00072238_dL, k) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0); /* STANDIN: qk for px - 1 */
                 while ((k = automap_find_secret_door_at(x, y, k + 1)) != -1); /* STANDIN: do-while half of the guarded loop */
             }
         for (m = automap_find_ally_at(x, y, 0); m != -1; m = automap_find_ally_at(x, y, m + 1))
-            gfx_draw_res(0x37, px - 1 + IT(B00064d84_aE, m) / 0x2000, IT(B00064d80_ay, m) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+            gfx_draw_res(0x37, px - 1 + IT(g_monster0_col_frac, m) / 0x2000, IT(B00064d80_ay, m) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
     }
-    if (DAT_00055fcb)
+    if (g_automap_live)
         for (n = automap_find_monster_at(x, y, 0); n != -1; n = automap_find_monster_at(x, y, n + 1))
-            gfx_draw_res(0x36, px - 1 + IT(B00064d84_aE, n) / 0x2000, IT(B00064d80_ay, n) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
-    if (DAT_00055fcb && B000755d2_ai == x && B000755d6_ae == y)
+            gfx_draw_res(0x36, px - 1 + IT(g_monster0_col_frac, n) / 0x2000, IT(B00064d80_ay, n) / 0x3333 + py, (int)(*(char **)&B000758dc_cl + 0x34), 0);
+    if (g_automap_live && g_party_col == x && g_party_row == y)
         automap_draw_facing_marker(px + B000755d0_ao / 0x2000, B000755d4_ak / 0x3333 + py);
 }
 
@@ -363,12 +363,12 @@ void automap_draw_overlay_frame(void)
 /* ---- from build/var/mod/parts/p111a8.c */
 /* automap_draw_backdrop @ 000111a8 */
 extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
-extern int DAT_0005c050, B000758dc_cl;
+extern int g_draw_page, B000758dc_cl;
 void automap_draw_backdrop(void)
 {
     int k;
     gfx_set_clip(6, 4, 0x189, 0xef);
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 3; k++) {
         gfx_draw_res_clip(0, 0, k * 0x60, B000758dc_cl + 0x3e, 0);
         gfx_draw_res_clip(0, 0xc8, k * 0x60, B000758dc_cl + 0x3e, 0);
@@ -380,7 +380,7 @@ void automap_draw_backdrop(void)
 /* automap_draw_notes @ 00011228: draw the scroll text records that fall inside the visible window (vertical text, CR = next column) */
 struct REC { short x, y, n; };
 extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
-extern char DAT_00055760[];
+extern char g_automap_notes[];
 void automap_draw_notes(int a, int b)
 {
     int x0, b5, x1, y1, x, y, h, k, ys, xs; char *p, *font; unsigned char *c; struct REC *q;
@@ -388,7 +388,7 @@ void automap_draw_notes(int a, int b)
     b5 = b * 5;
     x1 = x0 + 0x184;
     y1 = b5 + 0xec;
-    p = DAT_00055760;
+    p = g_automap_notes;
     font = res_get(1, 0);
     gfx_set_clip(6, 4, 0x189, 0xef);
     while (1) {
@@ -430,7 +430,7 @@ extern void automap_draw_notes(int a, int b); /* module prototype */
 /* automap_redraw_window @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
 #include "world.h"
 extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
- extern unsigned char DAT_00055fd9, DAT_00056058[]; extern int B0006274c_dc;
+ extern unsigned char g_automap_show_notes, g_automap_title[]; extern int B0006274c_dc;
 void automap_redraw_window(int x0, int y0, int w, int h, int t)
 {
     int x, y;
@@ -449,24 +449,24 @@ void automap_redraw_window(int x0, int y0, int w, int h, int t)
             automap_draw_cell_objects(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
         }
     }
-    if (DAT_00055fd9) automap_draw_notes(x0, y0);
+    if (g_automap_show_notes) automap_draw_notes(x0, y0);
     if (t) {
-        if (!DAT_00056058[0]) res_string_get(DAT_00056058, B0006274c_dc + 0x26d);
-        text_draw_centred(0x26, 4, 0xec, DAT_00056058, 1);
+        if (!g_automap_title[0]) res_string_get(g_automap_title, B0006274c_dc + 0x26d);
+        text_draw_centred(0x26, 4, 0xec, g_automap_title, 1);
     }
     if (t) automap_draw_overlay_frame();
 }
 
 /* ---- from build/var/mod/parts/p11558.c */
 /* module automap_build_cells .. gfx_print_counted (one -oa file: gfx_print_counted's exits jump to automap_build_cells's epilogue) */
-/* automap_build_cells @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into DAT_00051760 */
+/* automap_build_cells @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into g_automap_cells */
 #include "world.h"
 #define M000698e0_b7 ((struct T *)&B000698e0_b7)
 #define res_string_get ((void (*)(char *, int))res_string_get)
 struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 
 
-extern unsigned char DAT_00051760[];
+extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 #define W B00062756_ff
@@ -483,7 +483,7 @@ void automap_build_cells(void)
             i = W * y + x;
             v = 0xff;
             t = &M000698e0_b7[i];
-            if (y == B000755d6_ae && x == B000755d2_ai) {
+            if (y == g_party_row && x == g_party_col) {
                 if (B00075618_b1.solo == 0xff) v = 0x2f; else v = 0x2e;
             } else if (t->seen) {
                 if (t->wall && B00075618_b1.t0[t->wall] != 0x93) {
@@ -514,13 +514,13 @@ void automap_build_cells(void)
                     }
                 }
             }
-            DAT_00051760[i] = v;
+            g_automap_cells[i] = v;
         }
 }
 
 
 
-extern unsigned char DAT_00051760[];
+extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -528,13 +528,13 @@ extern unsigned short level_door_open_state(int);
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int pf_ticks(void);
-extern unsigned char DAT_00055fcc[], DAT_00055fd9;
+extern unsigned char g_automap_legend_tiles[], g_automap_show_notes;
 extern int B000758dc_cl, B00062748_f3, B00062750_gl;
-extern char DAT_0005769c[];
+extern char g_automap_text_buf[];
 void automap_draw_screen_frame(void)
 {
     int y, x, k, n;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (y = 0; y != 0x120; y += 0x60) {
         gfx_draw_res(0, 0, y, B000758dc_cl + 0x3e, 0);
         gfx_draw_res(0, 0xc8, y, B000758dc_cl + 0x3e, 0);
@@ -545,9 +545,9 @@ void automap_draw_screen_frame(void)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, B000758dc_cl + 0x35, 0);
     for (k = 0, x = 0x1a, n = 0xe2; k < 0xd; k++, n++) {
         if (k == 9 && B00075618_b1.solo != 0xff) continue;
-        res_string_get(DAT_0005769c, n);
-        gfx_draw_res(DAT_00055fcc[k], x, 0xf6, B000758dc_cl + 0x34, 0);
-        text_draw_at(x, 0xff, DAT_0005769c, 1);
+        res_string_get(g_automap_text_buf, n);
+        gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, B000758dc_cl + 0x34, 0);
+        text_draw_at(x, 0xff, g_automap_text_buf, 1);
         x += 10;
     }
     B00062750_gl = pf_ticks();
@@ -569,7 +569,7 @@ void automap_draw_screen_frame(void)
     gfx_draw_res(0x11, 0x180, 0xf0, B000758dc_cl + 0x35, 0);
     gfx_draw_res(0, 0x11d, 0xf0, B000758dc_cl + 0x37, 0);
     gfx_draw_res(1, 0x11d, 0x130, B000758dc_cl + 0x37, 0);
-    gfx_draw_res(DAT_00055fd9, 0x11a, 0x100, B000758dc_cl + 0x38, 0);
+    gfx_draw_res(g_automap_show_notes, 0x11a, 0x100, B000758dc_cl + 0x38, 0);
     for (k = 2, x = 0x136; k != 8; k += 2, x += 0x1c) gfx_draw_res(k, x, 0x100, B000758dc_cl + 0x38, 0);
     gfx_draw_res(0, 3, 0xf3, B000758dc_cl + 0x39, 0);
     gfx_draw_res(0, 0xae, 0x120, B000758dc_cl + 0x3a, 0);
@@ -579,18 +579,18 @@ void automap_draw_screen_frame(void)
 
 
 
-extern unsigned char DAT_00051760[];
+extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
-/* automap_notes_tail, automap_notes_size: walk a chain of variable-length records at DAT_00055760.
+/* automap_notes_tail, automap_notes_size: walk a chain of variable-length records at g_automap_notes.
    TODO types: the (int) cast in automap_notes_tail only lifts its node count from 20 to 21 (tools/nodecount.py), so -oe
    does not expand it into its callers in the module (the original calls it from automap_edit_note, automap_delete_note_mode,
    automap_load_level and level_save_work); the original spelling with more than 20 nodes is not known. */
-extern char DAT_00055760[];
+extern char g_automap_notes[];
 char *automap_notes_tail(void)
 {
-    char *p = DAT_00055760;
+    char *p = g_automap_notes;
     if (*(short *)(p + 4) != 0)
         do { p = p + 6 + (int)*(short *)(p + 4); } while (*(short *)(p + 4) != 0);
     return p;
@@ -598,21 +598,21 @@ char *automap_notes_tail(void)
 
 
 
-extern unsigned char DAT_00051760[];
+extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
 int automap_notes_size(void)
 {
-    char *p = DAT_00055760;
+    char *p = g_automap_notes;
     if (*(short *)(p + 4) != 0)
         do { p = p + 6 + *(short *)(p + 4); } while (*(short *)(p + 4) != 0);
-    return p - DAT_00055760;
+    return p - g_automap_notes;
 }
 
 
 
-extern unsigned char DAT_00051760[];
+extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
@@ -664,8 +664,8 @@ extern int gfx_string_width(unsigned char *s, int font); /* module prototype */
 #include <ctype.h>
 #include "world.h"
 struct NOTE { short x, y, len; char p[1]; };
-extern char DAT_00055760[];
-extern int DAT_0005c050;
+extern char g_automap_notes[];
+extern int g_draw_page;
 
 extern int pf_key_get(void);
 extern void pf_video_blit(int, int, int, void *), text_set_pos(int, int), text_draw_char(int, int);
@@ -677,11 +677,11 @@ void automap_edit_note(int x, int y, int n, void *save)
     int key, redraw, lines;
     key = 0;
     redraw = 1;
-    p = DAT_00055760;
+    p = g_automap_notes;
     lines = 0;
     if (*(short *)(p + 4) != 0)
         do { p = p + 6 + *(short *)(p + 4); } while (*(short *)(p + 4) != 0);
-    if (automap_notes_tail() - DAT_00055760 < 0x7ee) {
+    if (automap_notes_tail() - g_automap_notes < 0x7ee) {
         e = (struct NOTE *)p;
         e->x = x + B00062744_fp * 8;
         e->y = y + B00062740_gK * 5;
@@ -701,7 +701,7 @@ void automap_edit_note(int x, int y, int n, void *save)
                     gfx_print_counted(p, 1, e->len);
                     text_draw_char(0x7c, 1);
                     redraw = 0;
-                    gfx_page_copy_region(DAT_0005c050, x, y, ht, wd);
+                    gfx_page_copy_region(g_draw_page, x, y, ht, wd);
                 }
                 key = pf_key_get();
                 if (key == 8) {
@@ -715,7 +715,7 @@ void automap_edit_note(int x, int y, int n, void *save)
                     c = automap_notes_tail(); /* STANDIN: call split from the test (same code) */
                     { /* STANDIN: inner block so s takes its id after the call temp */
                         short s; /* STANDIN: size-2 register temp between call and subtraction (frame slot order) */
-                        if (c - DAT_00055760 < 0x7ee) {
+                        if (c - g_automap_notes < 0x7ee) {
                             if (lines < nm) {
                                 s = e->len; /* STANDIN: p[e->len++] = 0xd through s (same code) */
                                 e->len++;
@@ -726,7 +726,7 @@ void automap_edit_note(int x, int y, int n, void *save)
                         }
                     }
                 } else if ((isalnum(key) || ispunct(key) || key == ' ')
-                           && automap_notes_tail() - DAT_00055760 < 0x7ee && gfx_string_width(p, 1) + y < 0xe3) {
+                           && automap_notes_tail() - g_automap_notes < 0x7ee && gfx_string_width(p, 1) + y < 0xe3) {
                     p[e->len++] = key;
                     p[e->len] = 0;
                     redraw = 1;
@@ -741,7 +741,7 @@ void automap_edit_note(int x, int y, int n, void *save)
         pf_video_blit(0, x, y & ~7, save);
         text_set_pos(x, y);
         gfx_print_counted(p, 1, e->len);
-        gfx_page_copy_region(DAT_0005c050, x, y, n * 12, 0x140 - y);
+        gfx_page_copy_region(g_draw_page, x, y, n * 12, 0x140 - y);
     }
 }
 
@@ -751,11 +751,11 @@ extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* modul
 #include "world.h"
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
-extern int DAT_0005c050, B000758dc_cl;
+extern int g_draw_page, B000758dc_cl;
 void automap_redraw_page(int a)
 {
     int x, y;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     rng_seed_from_ticks(B00062750_gl);
     for (y = 8; y < 0xb8; y += 8) {
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 9, 0, y, B000758dc_cl + 0x35, 0);
@@ -766,8 +766,8 @@ void automap_redraw_page(int a)
         gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, B000758dc_cl + 0x35, 0);
     }
     automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, a);
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
 }
 
 /* ---- from build/var/mod/parts/p1207c.c */
@@ -779,37 +779,37 @@ extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char), pa
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void res_sprite_free(void *);
 
-extern short DAT_00059e31, DAT_00059e33;
-extern short DAT_00055f82, DAT_00055f84, DAT_00055f86, DAT_00055f88;
-extern int DAT_0005c050;
-extern unsigned char DAT_0005ef4e;
+extern short g_mouse, g_mouse_col;
+extern short g_automap_note_btn_x0, g_automap_note_btn_y0, g_automap_note_btn_x1, g_automap_note_btn_y1;
+extern int g_draw_page;
+extern unsigned char g_gfx_show_page;
 void automap_note_mode(void)
 {
     int n, y;
     void *p;
     while (mouse_poll_buttons()) ;
     automap_redraw_page(0);
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (;;) {
         while (!mouse_poll_buttons()) ;
-        if (DAT_00059e31 >= DAT_00055f82 && DAT_00059e31 < DAT_00055f86
-            && DAT_00059e33 >= DAT_00055f84 && DAT_00059e33 < DAT_00055f88)
+        if (g_mouse >= g_automap_note_btn_x0 && g_mouse < g_automap_note_btn_x1
+            && g_mouse_col >= g_automap_note_btn_y0 && g_mouse_col < g_automap_note_btn_y1)
             break;
-        if (DAT_00059e31 >= 8 && DAT_00059e31 <= 0x188 && DAT_00059e33 >= 4 && DAT_00059e33 <= 0xce) {
+        if (g_mouse >= 8 && g_mouse <= 0x188 && g_mouse_col >= 4 && g_mouse_col <= 0xce) {
             cursor_hide();
-            pagestack_push(DAT_0005ef4e);
-            pf_video_copy_page(DAT_0005ef4e ^ 1);
-            n = 0x188 - DAT_00059e31;
+            pagestack_push(g_gfx_show_page);
+            pf_video_copy_page(g_gfx_show_page ^ 1);
+            n = 0x188 - g_mouse;
             n /= 12;
             if (n == 0) {
                 pagestack_pop();
                 cursor_show();
             } else {
                 if (n > 4) n = 4;
-                y = DAT_00059e33 & ~7;
-                p = gfx_grab_sprite(DAT_00059e31, y, n * 12, 0x140 - y, 0xff);
+                y = g_mouse_col & ~7;
+                p = gfx_grab_sprite(g_mouse, y, n * 12, 0x140 - y, 0xff);
                 pagestack_pop();
-                automap_edit_note(DAT_00059e31, DAT_00059e33, n, p);
+                automap_edit_note(g_mouse, g_mouse_col, n, p);
                 res_sprite_free(p);
                 cursor_show();
             }
@@ -825,10 +825,10 @@ extern char *automap_notes_tail(void); /* module prototype */
 #include "world.h"
 #define text_width_n ((int (*)(short *, int, int))text_width_n)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern short DAT_00055f8a, DAT_00055f8c, DAT_00055f8e, DAT_00055f90;
-extern short DAT_00059e31, DAT_00059e33;
+extern short g_automap_del_btn_x0, g_automap_del_btn_y0, g_automap_del_btn_x1, g_automap_del_btn_y1;
+extern short g_mouse, g_mouse_col;
 
-extern int DAT_0005c050;
+extern int g_draw_page;
 extern int mouse_poll_buttons(void);
 
 extern void ui_click_flush(void), gfx_page_show(int);
@@ -839,12 +839,12 @@ void automap_delete_note_mode(void)
     while (mouse_poll_buttons()) ;
     for (;;) {
         while (!mouse_poll_buttons()) ;
-        mx = DAT_00059e31;
-        my = DAT_00059e33;
-        if (mx >= DAT_00055f8a && mx < DAT_00055f8e && my >= DAT_00055f8c && my < DAT_00055f90)
+        mx = g_mouse;
+        my = g_mouse_col;
+        if (mx >= g_automap_del_btn_x0 && mx < g_automap_del_btn_x1 && my >= g_automap_del_btn_y0 && my < g_automap_del_btn_y1)
             break;
         if (mx >= 0x20 && mx <= 0x16f && my >= 0x10 && my <= 0xe3) {
-            q = (short *)DAT_00055760;
+            q = (short *)g_automap_notes;
             x = mx + B00062744_fp * 8;
             y = my + B00062740_gK * 5;
             found = 0;
@@ -860,14 +860,14 @@ void automap_delete_note_mode(void)
             }
             if (found) {
                 size = found[2] + 6;
-                used = automap_notes_tail() - DAT_00055760;
-                off = (char *)found + size - DAT_00055760;
+                used = automap_notes_tail() - g_automap_notes;
+                off = (char *)found + size - g_automap_notes;
                 n = used - off;
                 memmove(found, (char *)found + size, n);
                 memset((char *)found + n, 0, size);
                 automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-                gfx_page_show(DAT_0005c050);
-                DAT_0005c050 ^= 1;
+                gfx_page_show(g_draw_page);
+                g_draw_page ^= 1;
             }
         }
     }
@@ -893,7 +893,7 @@ int pf_printer_ready(void)
 
 int automap_note_label_at(int x, int y, char *out)
 {
-    short *p, *q = (short *)DAT_00055760;
+    short *p, *q = (short *)g_automap_notes;
     int found = 0, q1, q2; unsigned char c1 = 'A', c2 = ' ';
     while (1) {
         p = q;
@@ -920,8 +920,8 @@ int automap_note_label_at(int x, int y, char *out)
 void *memset(void *, int, unsigned);
 extern char *mem_alloc(int);
 extern void mem_free(void *), pf_file_write(void *, int, FILE *);
-extern unsigned char DAT_00055f60[];
-extern char DAT_00055760[];
+extern unsigned char g_crlf[];
+extern char g_automap_notes[];
 void automap_print_note_list(FILE *fp, FILE *out, int tofile)
 {
     unsigned char *line, *s;
@@ -930,7 +930,7 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
     int i, k, col, had;
     c1 = 'A';
     c2 = ' ';
-    q = DAT_00055760;
+    q = g_automap_notes;
     line = mem_alloc(0x4f);
     while (1) {
         p = q;
@@ -951,12 +951,12 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
             if (*s == '\r') {
                 if (!tofile) {
                     for (k = 0; k < 0x4f; k++) fputc(line[k], fp);
-                    fputc(DAT_00055f60[0], fp);
-                    fputc(DAT_00055f60[1], fp);
+                    fputc(g_crlf[0], fp);
+                    fputc(g_crlf[1], fp);
                     had = 0;
                 } else {
                     pf_file_write(line, 0x4f, out);
-                    pf_file_write(DAT_00055f60, 2, out);
+                    pf_file_write(g_crlf, 2, out);
                     had = 0;
                 }
                 memset(line, ' ', 0x4f);
@@ -972,15 +972,15 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
         if (!tofile) {
             if (had) {
                 for (k = 0; k < 0x4f; k++) fputc(line[k], fp);
-                fputc(DAT_00055f60[0], fp);
-                fputc(DAT_00055f60[1], fp);
+                fputc(g_crlf[0], fp);
+                fputc(g_crlf[1], fp);
             }
-            fputc(DAT_00055f60[0], fp);
-            fputc(DAT_00055f60[1], fp);
+            fputc(g_crlf[0], fp);
+            fputc(g_crlf[1], fp);
         } else {
             if (had) {
                 pf_file_write(line, 0x4f, out);
-                pf_file_write(DAT_00055f60, 2, out);
+                pf_file_write(g_crlf, 2, out);
             }
             line[0] = '\n';
             pf_file_write(line, 1, out);
@@ -988,9 +988,9 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
         q += *(short *)(p + 4);
     }
     if (!tofile) {
-        fputc(DAT_00055f60[0], fp);
-        fputc(DAT_00055f60[1], fp);
-    } else pf_file_write(DAT_00055f60, 2, out);
+        fputc(g_crlf[0], fp);
+        fputc(g_crlf[1], fp);
+    } else pf_file_write(g_crlf, 2, out);
     mem_free(line);
 }
 
@@ -1003,13 +1003,13 @@ extern void automap_print_note_list(FILE *fp, FILE *out, int tofile); /* module 
 /* automap_print @ 000126e8: print the automap to the printer (fp) or write it to a file (out); under the module's -oa the merge loop walks ln[2] with p and ln[0] with a; with the shared declarations (world.h) b declared before a gives the original registers of the merge loop (round 21; the old fit copied fp into a local) */
 #include <stdio.h>
 #include "world.h"
-#define M00072246_dJ ((unsigned short *)&B00072246_dJ)
+#define M00072246_dJ ((unsigned short *)&g_fixture0_type)
  
 extern void sys_beep(void), mem_free(void *), pf_file_write(void *, int, FILE *);
 extern char *mem_alloc(int);
 void *memset(void *, int, unsigned);
 
-extern unsigned char DAT_00051760[], DAT_00056011[], DAT_00056030, DAT_00055f60[];
+extern unsigned char g_automap_cells[], g_automap_print_glyphs_low[], g_automap_print_glyph_solid, g_crlf[];
 
 #define W B00062756_ff
 #define H B00062754_gp
@@ -1036,23 +1036,23 @@ void automap_print(FILE *fp, FILE *out, int tofile)
         memset(ln[0], ' ', H);
         for (y = 0, p = ln[1]; y < H; p++, y++) {
             i = W * y + x;
-            v = DAT_00051760[i];
+            v = g_automap_cells[i];
             if (v != 0xff) {
                 if (v < 0x20) {
                     v = automap_pick_wall_tile(i, x, y);
-                    if (v >= 0x20 && v <= 0x33) *p = DAT_00056011[v];
-                    else *p = DAT_00056030;
+                    if (v >= 0x20 && v <= 0x33) *p = g_automap_print_glyphs_low[v];
+                    else *p = g_automap_print_glyph_solid;
                     continue;
                 }
                 if (v >= 0x20 && v <= 0x33) {
-                    *p = DAT_00056011[v];
+                    *p = g_automap_print_glyphs_low[v];
                     continue;
                 }
             }
             *p = ' ';
         }
         for (y = 0, p = ln[2]; y < H; p++, y++)
-            if (DAT_00051760[x + W * y] != 0xff)
+            if (g_automap_cells[x + W * y] != 0xff)
                 for (k = automap_find_fixture_at(x, y, 0); k != -1; k = automap_find_fixture_at(x, y, k + 1))
                     if (*(unsigned short *)((char *)M00072246_dJ + k * 0x16) >= 0x3c && *(unsigned short *)((char *)M00072246_dJ + k * 0x16) <= 0x41) *p = '*';
                     else *p = 0xfe;
@@ -1068,15 +1068,15 @@ void automap_print(FILE *fp, FILE *out, int tofile)
             for (y = 0, p = ln[2]; y < H; y++) fputc(*p++, fp);
             fputc('\r', fp);
             for (y = 0, p = ln[0]; y < H; y++) fputc(*p++, fp);
-            fputc(DAT_00055f60[0], fp);
-            fputc(DAT_00055f60[1], fp);
+            fputc(g_crlf[0], fp);
+            fputc(g_crlf[1], fp);
         } else {
             for (y = 0, p = ln[2], a = ln[0], b = ln[1]; y < H; p++, a++, b++, y++) {
                 if (*p != ' ') *b = *p;
                 if (*a != ' ') *b = *a;
             }
             pf_file_write(ln[1], H, out);
-            pf_file_write(DAT_00055f60, 2, out);
+            pf_file_write(g_crlf, 2, out);
         }
     }
     automap_print_note_list(fp, out, tofile);
@@ -1097,16 +1097,16 @@ extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype 
 #define automap_print ((void (*)(int, int, int))automap_print)
 /* automap_save_file @ 00012a34: save automap n to AUTOMAPS\AUTOnnn.MAP */
 extern void pf_file_delete(char *), pf_file_close(int), sys_beep(void); extern int pf_file_create(char *), pf_file_open_rw(char *);
-extern char s_AUTOMAPS_AUTO_MAP_00055fda[];
+extern char g_automap_file_name[];
 void automap_save_file(int n)
 {
     int h;
-    s_AUTOMAPS_AUTO_MAP_00055fda[0xd] = n / 100 + '0';
-    s_AUTOMAPS_AUTO_MAP_00055fda[0xe] = n % 10 + '0';
-    s_AUTOMAPS_AUTO_MAP_00055fda[0xf] = (n - n / 100 * 100) / 10 + '0';
-    pf_file_delete(s_AUTOMAPS_AUTO_MAP_00055fda);
-    pf_file_close(pf_file_create(s_AUTOMAPS_AUTO_MAP_00055fda));
-    h = pf_file_open_rw(s_AUTOMAPS_AUTO_MAP_00055fda);
+    g_automap_file_name[0xd] = n / 100 + '0';
+    g_automap_file_name[0xe] = n % 10 + '0';
+    g_automap_file_name[0xf] = (n - n / 100 * 100) / 10 + '0';
+    pf_file_delete(g_automap_file_name);
+    pf_file_close(pf_file_create(g_automap_file_name));
+    h = pf_file_open_rw(g_automap_file_name);
     if (h == -1) { sys_beep(); return; }
     automap_print(0, h, 1);
     pf_file_close(h);
@@ -1125,62 +1125,62 @@ extern char *automap_notes_tail(void); /* module prototype */
    struct WH for the two shorts (recipe 27). Round 27: matches in the module with the saved map 0x56050/0x56054 as one
    record (world.h struct SAVM): two zero-savings -oa nodes fewer flip the tie of the two loads (instrument, tiemodel). */
 #include "world.h"
-#define DAT_00051760 ((char *)DAT_00051760)
+#define g_automap_cells ((char *)g_automap_cells)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
  extern void *mem_alloc(int); extern void res_string_get(unsigned char *, int), mem_free(void *), pf_file_read(void *, unsigned, int), pf_file_seek(int, int, int), pf_file_close(int); extern int pf_file_open_read(char *);
-extern int DAT_0005c6c8; extern char DAT_00055760[], DAT_0005819c[]; extern unsigned char DAT_00056058[]; extern short DAT_0005604c;
+extern int g_level; extern char g_automap_notes[], g_level_work_path[]; extern unsigned char g_automap_title[]; extern short g_automap_saved_fixture_count;
 int automap_load_level(int lev)
 {
     int fd, n, q, c;
-    if (DAT_00056050.p == 0) {
-        DAT_00056050.n = automap_notes_tail() - DAT_00055760;
-        DAT_00056050.p = mem_alloc(DAT_00056050.n);
-        memmove(DAT_00056050.p, DAT_00055760, DAT_00056050.n);
+    if (g_automap_saved_notes.p == 0) {
+        g_automap_saved_notes.n = automap_notes_tail() - g_automap_notes;
+        g_automap_saved_notes.p = mem_alloc(g_automap_saved_notes.n);
+        memmove(g_automap_saved_notes.p, g_automap_notes, g_automap_saved_notes.n);
     }
-    memset(DAT_00051760, 0xff, 0x4000);
-    memset(DAT_00055760, 0, 0x800);
-    res_string_get(DAT_00056058, lev + 0x26d);
-    if (lev == DAT_0005c6c8) {
+    memset(g_automap_cells, 0xff, 0x4000);
+    memset(g_automap_notes, 0, 0x800);
+    res_string_get(g_automap_title, lev + 0x26d);
+    if (lev == g_level) {
         automap_build_cells();
-        memset(DAT_00055760, 0, 0x800);
-        memmove(DAT_00055760, DAT_00056050.p, DAT_00056050.n);
-        DAT_00056050.n = 0;
-        mem_free(DAT_00056050.p);
-        DAT_00056050.p = 0;
+        memset(g_automap_notes, 0, 0x800);
+        memmove(g_automap_notes, g_automap_saved_notes.p, g_automap_saved_notes.n);
+        g_automap_saved_notes.n = 0;
+        mem_free(g_automap_saved_notes.p);
+        g_automap_saved_notes.p = 0;
     } else {
         q = lev / 100;
         c = q + '0';
-        DAT_0005819c[8] = c;
-        DAT_0005819c[10] = lev % 10 + '0';
-        DAT_0005819c[9] = (lev - q * 100) / 10 + '0';
-        fd = pf_file_open_read(DAT_0005819c);
+        g_level_work_path[8] = c;
+        g_level_work_path[10] = lev % 10 + '0';
+        g_level_work_path[9] = (lev - q * 100) / 10 + '0';
+        fd = pf_file_open_read(g_level_work_path);
         if (fd == -1) return 0;
-        if (DAT_00056048) {
-            mem_free(DAT_00056048);
-            DAT_00056048 = 0;
+        if (g_automap_saved_fixtures) {
+            mem_free(g_automap_saved_fixtures);
+            g_automap_saved_fixtures = 0;
         }
         pf_file_seek(0xd, 0, fd);
         pf_file_read(&n, 4, fd);
         pf_file_seek(n, 0, fd);
-        pf_file_read(&DAT_0005604c, 2, fd);
-        if (DAT_0005604c) {
-            DAT_00056048 = mem_alloc(DAT_0005604c * 0x16);
-            pf_file_read(DAT_00056048, DAT_0005604c * 0x16, fd);
+        pf_file_read(&g_automap_saved_fixture_count, 2, fd);
+        if (g_automap_saved_fixture_count) {
+            g_automap_saved_fixtures = mem_alloc(g_automap_saved_fixture_count * 0x16);
+            pf_file_read(g_automap_saved_fixtures, g_automap_saved_fixture_count * 0x16, fd);
         }
         pf_file_seek(0x19, 0, fd);
         pf_file_read(&n, 4, fd);
         pf_file_seek(n, 0, fd);
         pf_file_read(&B00062756_ff, 2, fd);
         pf_file_read(&B00062754_gp, 2, fd);
-        pf_file_read(DAT_00051760, B00062756_ff * B00062754_gp, fd);
+        pf_file_read(g_automap_cells, B00062756_ff * B00062754_gp, fd);
         pf_file_read(&n, 4, fd);
-        if (n < 0x7ff) pf_file_read(DAT_00055760, n, fd);
+        if (n < 0x7ff) pf_file_read(g_automap_notes, n, fd);
         pf_file_close(fd);
     }
     return 1;
 }
 
-#undef DAT_00051760
+#undef g_automap_cells
 /* ---- from build/var/mod/parts/p12db0.c */
 extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
 extern void automap_note_mode(void); /* module prototype */
@@ -1191,9 +1191,9 @@ extern int automap_load_level(int lev); /* module prototype */
 /* automap_click @ 00012db0: automap screen: button under (x, y) with mouse buttons m: zoom level, notes, previous/next level, marks, exit */
 #include "world.h"
 struct B { short x0, y0, x1, y1; };
-extern struct B DAT_00055f62[];
-extern volatile unsigned char DAT_00055fcb; extern unsigned char DAT_00055fca, DAT_00055fd9, DAT_0005d370[];
-extern int B0006274c_dc, DAT_0005c6c8, DAT_0005c050, B000758dc_cl; 
+extern struct B g_automap_buttons[];
+extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
+extern int B0006274c_dc, g_level, g_draw_page, B000758dc_cl; 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 extern void gfx_page_show(int), view_redraw_screen(void), mouse_poll_move_input(void);
 
@@ -1201,10 +1201,10 @@ void automap_click(int x, int y, int m)
 {
     int k;
     { extern int B000755e0_bo, B000755e4_bk; int d; d = B000755e0_bo; d = B000755e4_bk; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    for (k = 0; DAT_00055f62[k].x0 != -1; k++) {
-        if (x >= DAT_00055f62[k].x0 && x <= DAT_00055f62[k].x1 && y >= DAT_00055f62[k].y0 && y <= DAT_00055f62[k].y1) break;
+    for (k = 0; g_automap_buttons[k].x0 != -1; k++) {
+        if (x >= g_automap_buttons[k].x0 && x <= g_automap_buttons[k].x1 && y >= g_automap_buttons[k].y0 && y <= g_automap_buttons[k].y1) break;
     }
-    if (DAT_00055f62[k].x0 == -1) {
+    if (g_automap_buttons[k].x0 == -1) {
         if (!(m & 2)) return;
         k = 11;
     } else if (m & 2) {
@@ -1212,37 +1212,37 @@ void automap_click(int x, int y, int m)
         else k += 12;
     }
     switch (k) {
-    case 0: case 1: case 2: case 3: DAT_00055fca = 1 << k; break;
-    case 12: case 13: case 14: case 15: DAT_00055fca = 1 << (k - 8); break;
+    case 0: case 1: case 2: case 3: g_automap_scroll_cmd = 1 << k; break;
+    case 12: case 13: case 14: case 15: g_automap_scroll_cmd = 1 << (k - 8); break;
     case 4:
-        if (DAT_00055fd9 && DAT_00055fcb) {
-            gfx_set_draw_page(DAT_0005c050);
-            gfx_draw_res_remap(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0, DAT_0005d370);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
+        if (g_automap_show_notes && g_automap_live) {
+            gfx_set_draw_page(g_draw_page);
+            gfx_draw_res_remap(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x3b, 0, g_status_tint_4);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x3f, 0x28);
             automap_note_mode();
-            gfx_set_draw_page(DAT_0005c050);
-            gfx_draw_res(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3b, 0);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x3f, 0x28);
+            gfx_set_draw_page(g_draw_page);
+            gfx_draw_res(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x3b, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x3f, 0x28);
         }
         break;
     case 5:
-        if (DAT_00055fd9 && DAT_00055fcb) {
-            gfx_set_draw_page(DAT_0005c050);
-            gfx_draw_res_remap(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0, DAT_0005d370);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
+        if (g_automap_show_notes && g_automap_live) {
+            gfx_set_draw_page(g_draw_page);
+            gfx_draw_res_remap(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x3f, 0, g_status_tint_4);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x1a, 0x28);
             automap_delete_note_mode();
-            gfx_set_draw_page(DAT_0005c050);
-            gfx_draw_res(0, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x3f, 0);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x1a, 0x28);
+            gfx_set_draw_page(g_draw_page);
+            gfx_draw_res(0, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x3f, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x1a, 0x28);
         }
         break;
     case 6:
         do {
             if (++B0006274c_dc > 0x1f) B0006274c_dc = 0;
-            DAT_00055fcb = B0006274c_dc == DAT_0005c6c8;
-            if (DAT_00055fcb) {
-                B00062744_fp = B000755d2_ai - 0x18;
-                B00062740_gK = B000755d6_ae - 0x18;
+            g_automap_live = B0006274c_dc == g_level;
+            if (g_automap_live) {
+                B00062744_fp = g_party_col - 0x18;
+                B00062740_gK = g_party_row - 0x18;
                 if (B00062744_fp < -40) B00062744_fp = -40;
                 if (B00062740_gK < -40) B00062740_gK = -40;
             } else {
@@ -1250,18 +1250,18 @@ void automap_click(int x, int y, int m)
                 B00062744_fp = -4;
             }
         } while (!automap_load_level(B0006274c_dc));
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-        gfx_page_show(DAT_0005c050);
-        DAT_0005c050 ^= 1;
+        gfx_page_show(g_draw_page);
+        g_draw_page ^= 1;
         break;
     case 7:
         do {
             if (--B0006274c_dc < 0) B0006274c_dc = 0x1f;
-            DAT_00055fcb = B0006274c_dc == DAT_0005c6c8;
-            if (DAT_00055fcb) {
-                B00062744_fp = B000755d2_ai - 0x18;
-                B00062740_gK = B000755d6_ae - 0x18;
+            g_automap_live = B0006274c_dc == g_level;
+            if (g_automap_live) {
+                B00062744_fp = g_party_col - 0x18;
+                B00062740_gK = g_party_row - 0x18;
                 if (B00062744_fp < -40) B00062744_fp = -40;
                 if (B00062740_gK < -40) B00062740_gK = -40;
             } else {
@@ -1269,45 +1269,45 @@ void automap_click(int x, int y, int m)
                 B00062744_fp = -4;
             }
         } while (!automap_load_level(B0006274c_dc));
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-        gfx_page_show(DAT_0005c050);
-        DAT_0005c050 ^= 1;
+        gfx_page_show(g_draw_page);
+        g_draw_page ^= 1;
         break;
     case 8:
-        DAT_00055fd9 ^= 1;
-        gfx_set_draw_page(DAT_0005c050);
-        gfx_draw_res(DAT_00055fd9, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-        gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+        g_automap_show_notes ^= 1;
+        gfx_set_draw_page(g_draw_page);
+        gfx_draw_res(g_automap_show_notes, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x38, 0);
+        gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
         automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-        gfx_page_show(DAT_0005c050);
-        DAT_0005c050 ^= 1;
+        gfx_page_show(g_draw_page);
+        g_draw_page ^= 1;
         break;
     case 9:
-        if (DAT_00055fcb) {
-            gfx_set_draw_page(DAT_0005c050);
-            gfx_draw_res(3, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+        if (g_automap_live) {
+            gfx_set_draw_page(g_draw_page);
+            gfx_draw_res(3, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
             automap_print(stdprn, 0, 0);
-            gfx_draw_res(2, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+            gfx_draw_res(2, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
         }
         break;
     case 10:
-        if (DAT_00055fcb) {
-            gfx_set_draw_page(DAT_0005c050);
-            gfx_draw_res(5, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
-            automap_save_file(DAT_0005c6c8);
-            gfx_draw_res(4, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-            gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
+        if (g_automap_live) {
+            gfx_set_draw_page(g_draw_page);
+            gfx_draw_res(5, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+            automap_save_file(g_level);
+            gfx_draw_res(4, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x38, 0);
+            gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
         }
         break;
     case 11:
-        gfx_set_draw_page(DAT_0005c050);
-        gfx_draw_res(7, DAT_00055f62[k].x0, DAT_00055f62[k].y0, B000758dc_cl + 0x38, 0);
-        gfx_page_copy_region(DAT_0005c050, DAT_00055f62[k].x0, DAT_00055f62[k].y0, 0x20, 0x30);
-        DAT_00055fca = 0;
+        gfx_set_draw_page(g_draw_page);
+        gfx_draw_res(7, g_automap_buttons[k].x0, g_automap_buttons[k].y0, B000758dc_cl + 0x38, 0);
+        gfx_page_copy_region(g_draw_page, g_automap_buttons[k].x0, g_automap_buttons[k].y0, 0x20, 0x30);
+        g_automap_scroll_cmd = 0;
         view_redraw_screen();
         mouse_poll_move_input();
         break;
@@ -1321,41 +1321,41 @@ extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* modul
    the column ahead of the row in the savings-8 tie: tietrace class A, row first needed). */
 /* Round 57 (real gap +29, 6 compiles + trace): with the row a scalar in the whole module (world.h `int B00062740_gK`) this function is
    385/385 (61 lines: row / column EBX / ESI swapped, extern order no help) and only automap_centre_on_party is lost: its row and column tie at
-   savings 4 and the row wins; tw.py: removing the B000755d2_ai memory node fixes it, and with the party position 0x755d0..0x755d7 as one
+   savings 4 and the row wins; tw.py: removing the g_party_col memory node fixes it, and with the party position 0x755d0..0x755d7 as one
    record (unsigned short fx; short x; unsigned short fy; short y) automap_centre_on_party matches, but automap_find_monster_at and automap_click then flip
    their ties (contradiction 1). Not changed. */
 /* NEAR MISS (round 23, module 0x106c0 -oa, 68 worklist lines: a. first difference: the original caches the automap row B00062740_gK in ebx (load at entry, store back) where world.h's element form keeps it in memory; decision: contradiction 2 of "Shared declarations" (automap_centre_on_party needs the element form); no compile spent) 385/385 with -oa (-3s -ox -oe -oa -ot): the two cached globals swap registers (orig B00062740_gK in ebx, B00062744_fp in esi); automap module is -oa; 2026-11-08: extern order, symbol names and the module context (after automap_click, which matches with the same caching) do not change the cache registers; explicit locals y = B00062740_gK, x = B00062744_fp get ebx/esi right but lose the reloads at the automap_redraw_window call (29 lines) */
 /* automap_scroll @ 000134b0: scroll the automap by the arrow/page keys and redraw it */
 #include "world.h"
 extern void gfx_set_draw_page(unsigned char), gfx_page_show(int);
-extern unsigned char DAT_00055fca; extern int DAT_0005c050; 
+extern unsigned char g_automap_scroll_cmd; extern int g_draw_page; 
 void automap_scroll(void)
 {
-    if (DAT_00055fca & 1) {
+    if (g_automap_scroll_cmd & 1) {
         if (B00062740_gK > -0x28) B00062740_gK -= 4;
-    } else if (DAT_00055fca & 2) {
+    } else if (g_automap_scroll_cmd & 2) {
         if (B00062740_gK < B00062754_gp - 0x2b || B00062740_gK < -4) B00062740_gK += 4;
-    } else if (DAT_00055fca & 4) {
+    } else if (g_automap_scroll_cmd & 4) {
         if (B00062744_fp > -0x28) B00062744_fp -= 4;
-    } else if (DAT_00055fca & 8) {
+    } else if (g_automap_scroll_cmd & 8) {
         if (B00062744_fp < B00062756_ff - 0x2c || B00062744_fp < -4) B00062744_fp += 4;
-    } else if (DAT_00055fca & 0x10) {
+    } else if (g_automap_scroll_cmd & 0x10) {
         B00062740_gK -= 0x28;
         if (B00062740_gK < -0x28) B00062740_gK = -0x28;
-    } else if (DAT_00055fca & 0x20) {
+    } else if (g_automap_scroll_cmd & 0x20) {
         B00062740_gK += 0x28;
         if (B00062740_gK > B00062754_gp - 0x2f) B00062740_gK = B00062754_gp - 0x2f;
-    } else if (DAT_00055fca & 0x40) {
+    } else if (g_automap_scroll_cmd & 0x40) {
         B00062744_fp -= 0x28;
         if (B00062744_fp < -0x28) B00062744_fp = -0x28;
-    } else if (DAT_00055fca & 0x80) {
+    } else if (g_automap_scroll_cmd & 0x80) {
         B00062744_fp += 0x28;
         if (B00062744_fp > B00062756_ff - 0x30) B00062744_fp = B00062756_ff - 0x30;
     }
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
 }
 
 /* ---- from build/var/mod/parts/p13634.c */
@@ -1367,82 +1367,82 @@ extern void automap_scroll(void); /* module prototype */
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern void clock_state_push(int), gfx_page_show_back(void), gfx_set_draw_page(unsigned char), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), ui_click_dispatch(void), mem_free(void *), clock_state_pop(void);
-extern unsigned char DAT_0005759c[], DAT_0005d680; extern volatile unsigned char DAT_00055fcb; extern unsigned char DAT_00058602, DAT_00051760[]; extern int B0006274c_dc, DAT_0005c6c8, DAT_0005c050; extern short DAT_00058600, DAT_00059e35, DAT_0005604c; extern char DAT_00055760[];
+extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag, g_automap_cells[]; extern int B0006274c_dc, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count; extern char g_automap_notes[];
 void automap_screen(int unused)
 {
     int k;
     clock_state_push(0);
-    for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
-    DAT_00056058[0] = 0;
+    for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
+    g_automap_title[0] = 0;
     gfx_page_show_back();
-    gfx_set_draw_page(DAT_0005c050);
-    B00062744_fp = B000755d2_ai - 0x18;
-    B00062740_gK = B000755d6_ae - 0x18;
+    gfx_set_draw_page(g_draw_page);
+    B00062744_fp = g_party_col - 0x18;
+    B00062740_gK = g_party_row - 0x18;
     if (B00062744_fp < -0x28) B00062744_fp = -0x28;
     if (B00062740_gK < -0x28) B00062740_gK = -0x28;
     B00062756_ff = B00075618_b1.w;
     B00062754_gp = B00075618_b1.h;
-    B0006274c_dc = DAT_0005c6c8;
-    DAT_00055fcb = 1;
-    memset(DAT_00051760, 0xff, B00062756_ff * B00062754_gp);
+    B0006274c_dc = g_level;
+    g_automap_live = 1;
+    memset(g_automap_cells, 0xff, B00062756_ff * B00062754_gp);
     automap_build_cells();
     automap_draw_screen_frame();
     automap_redraw_window(B00062744_fp, B00062740_gK, 0x30, 0x2f, 1);
-    gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
-    DAT_0005c050 ^= 1;
+    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    g_draw_page ^= 1;
     ui_click_flush();
-    DAT_0005d680 = 4;
+    g_ui_screen = 4;
     while (1) {
-        if (DAT_0005d680 != 4) break;
-        if ((*(volatile unsigned char *)&DAT_00055fca)) automap_scroll();
-        if (DAT_00059e35 == 0) DAT_00055fca = 0;
+        if (g_ui_screen != 4) break;
+        if ((*(volatile unsigned char *)&g_automap_scroll_cmd)) automap_scroll();
+        if (g_mouse_buttons == 0) g_automap_scroll_cmd = 0;
         ui_click_dispatch();
     }
-    if (DAT_00056050.p) {
-        memset(DAT_00055760, 0, 0x800);
-        memmove(DAT_00055760, DAT_00056050.p, DAT_00056050.n);
-        mem_free(DAT_00056050.p);
-        DAT_00056050.p = 0;
-        DAT_00056050.n = 0;
+    if (g_automap_saved_notes.p) {
+        memset(g_automap_notes, 0, 0x800);
+        memmove(g_automap_notes, g_automap_saved_notes.p, g_automap_saved_notes.n);
+        mem_free(g_automap_saved_notes.p);
+        g_automap_saved_notes.p = 0;
+        g_automap_saved_notes.n = 0;
     }
-    if (DAT_00056048) {
-        mem_free(DAT_00056048);
-        DAT_00056048 = 0;
-        DAT_0005604c = 0;
+    if (g_automap_saved_fixtures) {
+        mem_free(g_automap_saved_fixtures);
+        g_automap_saved_fixtures = 0;
+        g_automap_saved_fixture_count = 0;
     }
     clock_state_pop();
 }
 
 /* ---- module data _DATA 00051760-0005608c (docs/data/dataown.CODE2.csv: range given by hand, see docs/MODULES.md Data round), generated by tools/data2c.py */
-unsigned char DAT_00051760[16384] = { 0 };
-char DAT_00055760[2048] = { 0 };
-unsigned char DAT_00055f60[2] = { 0xd, 10 };
-struct B DAT_00055f62[4] = { 0xb4, 3, 0xda, 0xc, 0xb4, 0xe7, 0xda, 0xf0, 6, 0x6e, 0x18, 0x84, 0x177, 0x6e, 0x18a, 0x84 };
-short DAT_00055f82 = 0xa8;
-short DAT_00055f84 = 0xf8;
-short DAT_00055f86 = 0xe5;
-short DAT_00055f88 = 0x119;
-short DAT_00055f8a = 0xf3;
-short DAT_00055f8c = 0xf5;
-short DAT_00055f8e = 0x10e;
-short DAT_00055f90 = 0x11e;
-unsigned char DAT_00055f92[56] = { 0xae, 0, 0x24, 1, 0xbb, 0, 0x2e, 1, 0xf3, 0, 0x24, 1, 0, 1, 0x2e, 1, 0x1a, 1, 0, 1, 0x32, 1, 0x2f, 1, 0x36, 1, 0, 1, 0x4e, 1, 0x2f, 1, 0x52, 1, 0, 1, 0x6a, 1, 0x2f, 1, 0x6e, 1, 0, 1, 0x86, 1, 0x2f, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
-unsigned char DAT_00055fca = 0;
-volatile unsigned char DAT_00055fcb = 1;
-unsigned char DAT_00055fcc[13] = { 6, 0x22, 0x2a, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38 };
-unsigned char DAT_00055fd9 = 1;
-char s_AUTOMAPS_AUTO_MAP_00055fda[22] = {
+unsigned char g_automap_cells[16384] = { 0 };
+char g_automap_notes[2048] = { 0 };
+unsigned char g_crlf[2] = { 0xd, 10 };
+struct B g_automap_buttons[4] = { 0xb4, 3, 0xda, 0xc, 0xb4, 0xe7, 0xda, 0xf0, 6, 0x6e, 0x18, 0x84, 0x177, 0x6e, 0x18a, 0x84 };
+short g_automap_note_btn_x0 = 0xa8;
+short g_automap_note_btn_y0 = 0xf8;
+short g_automap_note_btn_x1 = 0xe5;
+short g_automap_note_btn_y1 = 0x119;
+short g_automap_del_btn_x0 = 0xf3;
+short g_automap_del_btn_y0 = 0xf5;
+short g_automap_del_btn_x1 = 0x10e;
+short g_automap_del_btn_y1 = 0x11e;
+unsigned char g_automap_buttons_rest[56] = { 0xae, 0, 0x24, 1, 0xbb, 0, 0x2e, 1, 0xf3, 0, 0x24, 1, 0, 1, 0x2e, 1, 0x1a, 1, 0, 1, 0x32, 1, 0x2f, 1, 0x36, 1, 0, 1, 0x4e, 1, 0x2f, 1, 0x52, 1, 0, 1, 0x6a, 1, 0x2f, 1, 0x6e, 1, 0, 1, 0x86, 1, 0x2f, 1, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };   /* no name in the sources */
+unsigned char g_automap_scroll_cmd = 0;
+volatile unsigned char g_automap_live = 1;
+unsigned char g_automap_legend_tiles[13] = { 6, 0x22, 0x2a, 0x2f, 0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38 };
+unsigned char g_automap_show_notes = 1;
+char g_automap_file_name[22] = {
     0x41, 0x55, 0x54, 0x4f, 0x4d, 0x41, 0x50, 0x53, 0x5c, 0x41, 0x55, 0x54, 0x4f, 0x3f, 0x3f, 0x3f,
     0x2e, 0x4d, 0x41, 0x50, 0, 0x6f
 };
-unsigned DAT_00055ff0[8] = { 6, 0xf, 0xe, 5, 0xc, 4, 0, 10 };
-unsigned char DAT_00056010[1] = { 0xd };   /* no name in the sources */
-unsigned char DAT_00056011[31] = { 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 9, 0, 0, 0, 2, 0, 0, 0, 7, 0, 0, 0, 8, 0, 0, 0, 0xb };
-unsigned char DAT_00056030 = 0xdb;
-unsigned char DAT_00056031[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc, 0xdd, 0xde, 0xcd, 0xcd, 0xba, 0xba, 0xfa, 0xfa, 0xfa, 0xfa, 0xe9, 0xb0, 9, 0xb2, 1, 0xf3, 0 };   /* no name in the sources */
-char *DAT_00056048 = 0;
-short DAT_0005604c = 0;
-unsigned char DAT_0005604e[2] = { 0x1a, 1 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-struct SAVM DAT_00056050 = { 0 };
-unsigned char DAT_00056058[52] = { 0 };
+unsigned g_automap_wall_tiles[8] = { 6, 0xf, 0xe, 5, 0xc, 4, 0, 10 };
+unsigned char g_automap_pad_0d[1] = { 0xd };   /* no name in the sources */
+unsigned char g_automap_print_glyphs_low[31] = { 0, 0, 0, 1, 0, 0, 0, 3, 0, 0, 0, 9, 0, 0, 0, 2, 0, 0, 0, 7, 0, 0, 0, 8, 0, 0, 0, 0xb };
+unsigned char g_automap_print_glyph_solid = 0xdb;
+unsigned char g_automap_print_glyphs[23] = { 0xdf, 0xdc, 0xdd, 0xde, 0xdf, 0xdc, 0xdd, 0xde, 0xcd, 0xcd, 0xba, 0xba, 0xfa, 0xfa, 0xfa, 0xfa, 0xe9, 0xb0, 9, 0xb2, 1, 0xf3, 0 };   /* no name in the sources */
+char *g_automap_saved_fixtures = 0;
+short g_automap_saved_fixture_count = 0;
+unsigned char g_automap_pad_4e[2] = { 0x1a, 1 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+struct SAVM g_automap_saved_notes = { 0 };
+unsigned char g_automap_title[52] = { 0 };
 /* ---- end of module data _DATA */

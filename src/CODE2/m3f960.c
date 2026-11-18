@@ -25,39 +25,39 @@ unsigned char *B0007b67c_at;
    text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 /* ---- from build/var/mod/parts/p3f960.c */
 /* stream_set_file @ 0003f960: setter */
-extern int DAT_0005f568;
-void stream_set_file(int v) { DAT_0005f568 = v; }
+extern int g_stream_fd;
+void stream_set_file(int v) { g_stream_fd = v; }
 
 /* ---- from build/var/mod/parts/p3f96c.c */
 /* Buffered byte reader over the level file: stream_begin, stream_refill, stream_get_byte, and stream_read_raw which expands stream_get_byte (one -oa module; stream_refill is expanded inline into stream_get_byte, which leaves its test duplicated). */
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
-extern int DAT_0005f4d8, DAT_0005f568; extern unsigned char *DAT_0005f4d4; extern unsigned char DAT_0005f0d4[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 void stream_begin(void)
 {
-    long pos = pf_file_seek(0, 1, DAT_0005f568);
-    DAT_0005f4d8 = pf_file_read(DAT_0005f0d4, 0x400 - (pos & 0x3ff), DAT_0005f568);
-    DAT_0005f4d4 = DAT_0005f0d4;
+    long pos = pf_file_seek(0, 1, g_stream_fd);
+    g_stream_left = pf_file_read(g_stream_buf, 0x400 - (pos & 0x3ff), g_stream_fd);
+    g_stream_ptr = g_stream_buf;
 }
 
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
-extern int DAT_0005f4d8, DAT_0005f568; extern unsigned char *DAT_0005f4d4; extern unsigned char DAT_0005f0d4[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 
 void stream_refill(void)
 {
-    if (DAT_0005f4d8 == 0) {
-        DAT_0005f4d8 = pf_file_read(DAT_0005f0d4, 0x400, DAT_0005f568);
-        DAT_0005f4d4 = DAT_0005f0d4;
+    if (g_stream_left == 0) {
+        g_stream_left = pf_file_read(g_stream_buf, 0x400, g_stream_fd);
+        g_stream_ptr = g_stream_buf;
     }
 }
 
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
-extern int DAT_0005f4d8, DAT_0005f568; extern unsigned char *DAT_0005f4d4; extern unsigned char DAT_0005f0d4[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 
 unsigned short stream_get_byte(void)
 {
-    if (DAT_0005f4d8 == 0) stream_refill();
-    DAT_0005f4d8--;
-    return *DAT_0005f4d4++;
+    if (g_stream_left == 0) stream_refill();
+    g_stream_left--;
+    return *g_stream_ptr++;
 }
 
 /* ---- from build/var/mod/parts/p3fa30.c */
@@ -106,61 +106,61 @@ void lzss_unpack_start(int a, int b, int c, int d, unsigned char e)
 }
 
 /* ---- from build/var/mod/parts/p3fb68.c */
-/* stream_read @ 0003fb68: read n bytes into dst from the open file DAT_0005f568 through the 1 KB buffer DAT_0005f0d4 */
+/* stream_read @ 0003fb68: read n bytes into dst from the open file g_stream_fd through the 1 KB buffer g_stream_buf */
 #include <string.h>
-extern int DAT_0005f4d8, DAT_0005f568; extern unsigned char *DAT_0005f4d4, DAT_0005f0d4[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr, g_stream_buf[];
 extern int pf_file_read(void *, unsigned, int);
 void stream_read(int n, char *dst)
 {
     int k;
-    if (!DAT_0005f4d8) {
-        DAT_0005f4d8 = pf_file_read(DAT_0005f0d4, 0x400, DAT_0005f568);
-        DAT_0005f4d4 = DAT_0005f0d4;
+    if (!g_stream_left) {
+        g_stream_left = pf_file_read(g_stream_buf, 0x400, g_stream_fd);
+        g_stream_ptr = g_stream_buf;
     }
-    if (n <= DAT_0005f4d8) {
-        memcpy(dst, DAT_0005f4d4, n);
-        DAT_0005f4d4 += n;
-        DAT_0005f4d8 -= n;
+    if (n <= g_stream_left) {
+        memcpy(dst, g_stream_ptr, n);
+        g_stream_ptr += n;
+        g_stream_left -= n;
         return;
     }
-    k = DAT_0005f4d8;
-    memcpy(dst, DAT_0005f4d4, k);
+    k = g_stream_left;
+    memcpy(dst, g_stream_ptr, k);
     n -= k;
-    DAT_0005f4d8 = pf_file_read(DAT_0005f0d4, 0x400, DAT_0005f568);
-    memcpy(dst + k, DAT_0005f0d4, n);
-    DAT_0005f4d4 = DAT_0005f0d4 + n;
-    DAT_0005f4d8 -= n;
+    g_stream_left = pf_file_read(g_stream_buf, 0x400, g_stream_fd);
+    memcpy(dst + k, g_stream_buf, n);
+    g_stream_ptr = g_stream_buf + n;
+    g_stream_left -= n;
 }
 
 /* ---- from build/var/mod/parts/p3fc48.c */
 extern unsigned short stream_get_byte(void); /* module prototype */
 extern void stream_read(int n, char *dst); /* module prototype */
 /* stream_get_rle_byte matches in module 0x3e340 (round 15): c is an unsigned char, so the second read is narrowed to dl, which is stored
-   into DAT_0005f4e4[0] after the pushes and pushed as movzx eax,dl (an unsigned short c was re-read from the stream). Earlier: both
+   into g_rle_run[0] after the pushes and pushed as movzx eax,dl (an unsigned short c was re-read from the stream). Earlier: both
    stream reads are stream_get_byte() expanded (recipe 26/38), the count decrement follows the if, the literal-run count is -c + 1,
    the first byte is stored before the memset. */
 /* stream_get_rle_byte @ 0003fc48: next byte of the run-length encoded picture stream */
 void *memset(void *, int, unsigned);
  
-extern unsigned char DAT_0005f4dc, DAT_0005f4e4[], *DAT_0005f4e0;
+extern unsigned char g_rle_left, g_rle_run[], *g_rle_ptr;
 unsigned char stream_get_rle_byte(void)
 {
     unsigned char c;
-    if (0 == DAT_0005f4dc) {
-        DAT_0005f4e0 = DAT_0005f4e4;
+    if (0 == g_rle_left) {
+        g_rle_ptr = g_rle_run;
         c = stream_get_byte();
         if (!((signed char)c < 0)) {
-            DAT_0005f4dc = 1 + c;
-            stream_read(DAT_0005f4dc, DAT_0005f4e4);
+            g_rle_left = 1 + c;
+            stream_read(g_rle_left, g_rle_run);
         } else {
-            DAT_0005f4dc = -c + 1;
+            g_rle_left = -c + 1;
             c = stream_get_byte();
-            DAT_0005f4e4[0] = c;
-            memset(DAT_0005f4e4 + 1, c, DAT_0005f4dc - 1);
+            g_rle_run[0] = c;
+            memset(g_rle_run + 1, c, g_rle_left - 1);
         }
     }
-    DAT_0005f4dc--;
-    return *DAT_0005f4e0++;
+    g_rle_left--;
+    return *g_rle_ptr++;
 }
 
 /* ---- from build/var/mod/parts/p3fd0c.c */
@@ -175,7 +175,7 @@ void stream_read_rle(unsigned char *dst, int w, int h)
 
 /* ---- from build/var/mod/parts/p3fd3c.c */
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
-extern int DAT_0005f4d8, DAT_0005f568; extern unsigned char *DAT_0005f4d4; extern unsigned char DAT_0005f0d4[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 
 /* stream_read_raw @ 0003fd3c: copy w * h * 8 raw bytes from the buffered input stream into dst.
    The loop body is stream_get_byte() expanded one level, so its nested stream_refill call stays a call (recipe 26);
@@ -196,7 +196,7 @@ extern unsigned char stream_get_rle_byte(void); /* module prototype */
 /* MATCH (2026-11-11, round 17, in module 0x3f960 -ox -oe -oa -ot): case 3 is the expanded call lzss_unpack_start(r, h, buf, len, mode) with an int mode = 1. The parameter e is unsigned char, so the expansion assigns e = (unsigned char)mode, a conversion of a variable: copy propagation (cg cse.c PropMoves) does not carry the constant through it, so e stays a value in al (mov eax,1 ... mov [c3],al ... test al,al) and the if (e) of the body is not folded. With the literal 1 the front end folds (unsigned char)1, the parameter assignment is a constant move, PropMoves puts 1 into the store and the test and ConstFold removes the branch (real 10.0a micro-tests build/var/c3: literal folded, int variable kept). The store order c2, 8c, 88, a4, b4, c3, bc needs lzss_unpack_start's statements in CODE.1's order (B0007b688_ar = 0 before B0007b6b4_da = d, as in the verified twin FUN_0001746c); both orders compile lzss_unpack_start alone the same. Earlier: was NEAR MISS 652/676 with -oa (module m3f96c: stream_begin is inlined), 74 lines (new candidate): gfx_sprite_store_chunky is (i, len, buf, r, f), separate case counters k/i, "p = buf; m = w * h * 8;" loops; everything but case 3 matches. Left: case 3 (the inlined LZW set-up, cf. lzss_unpack_start) keeps the mode 1 in al and tests it at run time, store order c2, 8c, 88, a4, b4, c3, bc; here the test is folded (a local, the inlined lzss_unpack_start and both store orders all fold it) CODE.1 evidence: its twin FUN_0001767c calls the set-up FUN_0001746c(r, h, buf, len, 1), whose matched source tests the global (if (DAT_000389cf)), so this case is the inlined lzss_unpack_start with e = 1; inlining it here (with either test) still folds the constant. Also from CODE.1: cases 0/1 there call the row helpers (FUN_0001762c raw, FUN_000175f0 packed = CODE.2 stream_read_raw / stream_read_rle), so here they are those helpers inlined; stream_read_raw is then "*dst++ = stream_get_byte()" (CODE.1 FUN_0001762c calls the reader), but in a module test our compiler does not inline stream_get_byte into it (original does, without stream_refill). 2026-11-10 (module round): case 3 written as the call lzss_unpack_start((int)r, (int)h, (int)buf, len, 1) is expanded and folds the constant too (35 lines either way); the original keeps e = 1 in eax, stores it as the last of the globals but bc and tests al, so the expanded parameter was not a known constant to its optimiser. Q1-Q4 do not apply (no register question: a missed or extra constant propagation). Not explained. */
 /* Buffered byte reader over the level file: stream_begin, stream_refill, stream_get_byte (one -oa module; stream_refill is expanded inline into stream_get_byte, which leaves its test duplicated). */
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
-extern int DAT_0005f4d8, DAT_0005f568; extern unsigned char *DAT_0005f4d4; extern unsigned char DAT_0005f0d4[];
+extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 
 
 
@@ -214,7 +214,7 @@ struct SR *res_sprite_load(char *res, int fd)
 {
     struct SH *h; struct SR *r; int i; struct SR *rr; int len; unsigned char *buf; int k; int sz, j, m; unsigned char *p; int mode;
     h = *(struct SH **)(res + 5);
-    DAT_0005f568 = fd;
+    g_stream_fd = fd;
     if (h->n == 0) sys_fatal("Sprite file has no sprites in it");
     sz = gfx_sprite_data_size(h->n, h->w, h->h, 8, h->f);
     r = mem_alloc(sz + 8);
@@ -396,7 +396,7 @@ extern void mem_free(void *);
    text_draw_right calls text_draw_at, which -oe also expands inline. */
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 int text_width(signed char *s, int font)
 {
     int w;
@@ -411,7 +411,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 int text_width_n(signed char *s, int font, int n)
 {
@@ -427,7 +427,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 int text_char_width(int c, int font)
 {
@@ -440,7 +440,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 int text_font_height(int font)   /* font height; not in Ghidra's function list */
 {
@@ -453,12 +453,12 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_draw_char(int c, int font)
 {
     B0007b67c_at = res_get(font, 0);
-    if (DAT_0005f56c) gfx_draw_image_remap((signed char)c, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, DAT_0005f56c);
+    if (g_text_colour) gfx_draw_image_remap((signed char)c, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
     else gfx_draw_image((signed char)c, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
     B0007b680_az += B0007b67c_at[(signed char)c + 4];
 }
@@ -468,13 +468,13 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_draw_string(signed char *s, int font)
 {
     B0007b67c_at = res_get(font, 0);
     if (s) while (*s) {
-        if (DAT_0005f56c) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, DAT_0005f56c);
+        if (g_text_colour) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
         else gfx_draw_image(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
         B0007b680_az += B0007b67c_at[*s + 4];
         s++;
@@ -486,13 +486,13 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_draw_string_n(signed char *s, int font, int n)   /* draw at most n characters; not in Ghidra's function list */
 {
     B0007b67c_at = res_get(font, 0);
     if (s) while (*s && n) {
-        if (DAT_0005f56c) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, DAT_0005f56c);
+        if (g_text_colour) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
         else gfx_draw_image(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
         B0007b680_az += B0007b67c_at[*s + 4];
         s++;
@@ -505,7 +505,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_set_pos(int a, int b) { B0007b684_aF = a; B0007b680_az = b; }
 
@@ -514,7 +514,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_draw_centred(int a, int b, int c, signed char *s, int font)
 {
@@ -533,7 +533,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 int text_get_row(void) { return B0007b684_aF; }
 
@@ -542,7 +542,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 int text_get_col(void) { return B0007b680_az; }
 
@@ -551,16 +551,16 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
-void text_set_colour(int a) { DAT_0005f56c = a; }
+void text_set_colour(int a) { g_text_colour = a; }
 
 extern void mem_free(void *);
 
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_draw_right(int a, int b, signed char *s, int font)
 {
@@ -573,7 +573,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, DAT_0005f56c;
+extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
 
 void text_draw_at(int a, int b, signed char *s, int font)
 {
@@ -587,7 +587,7 @@ extern void mem_free(void *);
 /* ---- from build/var/mod/parts/p40630.c */
 /* text_draw_clipped @ 00040630: draw string s at (x, y) in font f, stopping when the next glyph would not fit in width w */
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
-extern int B0007b684_aF, B0007b680_az, DAT_0005f56c; extern unsigned char *B0007b67c_at;
+extern int B0007b684_aF, B0007b680_az, g_text_colour; extern unsigned char *B0007b67c_at;
 void text_draw_clipped(int y, int x, unsigned char *s, int f, int w)
 {
     B0007b684_aF = y;
@@ -596,7 +596,7 @@ void text_draw_clipped(int y, int x, unsigned char *s, int f, int w)
     if (s == 0) return;
     w -= B0007b67c_at[*s + 4];
     while (*s && w > 0) {
-        if (DAT_0005f56c) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, DAT_0005f56c);
+        if (g_text_colour) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
         else gfx_draw_image(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
         B0007b680_az += B0007b67c_at[*s + 4];
         w -= B0007b67c_at[s[1] + 4];
@@ -610,13 +610,13 @@ void text_draw_clipped(int y, int x, unsigned char *s, int f, int w)
 #pragma pack()
 
 /* ---- module data _DATA 0005f0d4-0005f570 (docs/data/dataown.CODE2.csv: certain), generated by tools/data2c.py */
-unsigned char DAT_0005f0d4[1024] = { 0 };
-unsigned char *DAT_0005f4d4 = 0;
-int DAT_0005f4d8 = 0;
-unsigned char DAT_0005f4dc = 0;
-unsigned char DAT_0005f4dd[3] = { 0x69, 0x7a, 0x65 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-unsigned char *DAT_0005f4e0 = 0;
-unsigned char DAT_0005f4e4[132] = { 0 };
-int DAT_0005f568 = 0;
-int DAT_0005f56c = 0;
+unsigned char g_stream_buf[1024] = { 0 };
+unsigned char *g_stream_ptr = 0;
+int g_stream_left = 0;
+unsigned char g_rle_left = 0;
+unsigned char g_rle_pad[3] = { 0x69, 0x7a, 0x65 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char *g_rle_ptr = 0;
+unsigned char g_rle_run[132] = { 0 };
+int g_stream_fd = 0;
+int g_text_colour = 0;
 /* ---- end of module data _DATA */

@@ -8,26 +8,26 @@ struct SNDCFG *B00038a18_eu;
    snd_music_set_volume, snd_music_set_tempo, snd_music_get_song, snd_music_get_group, snd_music_is_active, snd_music_get_tempo, snd_music_get_volume,
    snd_music_set_enabled */
 /* ---- from build/var/mod/parts/p1b060.c */
-/* snd_music_load_timbres @ 0001b060: load the digital sample file SAMPLE.AD into memory (DAT_00032b98) and mark sound as loaded (CODE.1 copy of CODE.2 FUN_00038210) */
+/* snd_music_load_timbres @ 0001b060: load the digital sample file SAMPLE.AD into memory (g_snd_timbre_bank) and mark sound as loaded (CODE.1 copy of CODE.2 FUN_00038210) */
 #include <string.h>
 #include <stdio.h>
 extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
 extern void sys_fatal(char *), pf_file_read(void *, int, int), pf_file_close(int);
-extern void *DAT_00032b98; extern unsigned char DAT_00032b94;
+extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_timbres(void)
 {
     char msg[256]; char name[32]; int size; int fh;
     strcpy(name, "SAMPLE.AD");
     size = pf_file_size(name);
-    DAT_00032b98 = mem_alloc(size);
+    g_snd_timbre_bank = mem_alloc(size);
     fh = pf_file_open_read(name);
     if (fh == -1) {
         sprintf(msg, "Timber file \"%s\" not found\n", name);
         sys_fatal(msg);
     }
-    pf_file_read(DAT_00032b98, size, fh);
+    pf_file_read(g_snd_timbre_bank, size, fh);
     pf_file_close(fh);
-    DAT_00032b94 = 1;
+    g_snd_timbres_loaded = 1;
 }
 
 /* ---- from build/var/mod/parts/p1b0f8.c */
@@ -50,74 +50,74 @@ extern void pf_dosmem_free(int), pf_file_close(int), mem_free(void *), ail_start
 #pragma aux ail_state_table_size modify [eax ebx ecx edx];
 #pragma aux ail_default_timbre_cache_size modify [eax ebx ecx edx];
 #pragma aux ail_define_timbre_cache modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032ba0, DAT_00032b90, DAT_00032f48, DAT_00032c04, DAT_00032bc8[], DAT_00032b8c, DAT_00032bfc;
-extern unsigned short DAT_00032ba4, DAT_00032be8[], DAT_00032c00;
-extern void *DAT_00032b9c, *DAT_00032ba8[], *DAT_00032bf8;
-extern struct SNDCFG *DAT_00032aa0, *B00038a18_eu;
+extern int g_snd_music_ready, g_snd_seq_buf_seg, g_snd_music_driver, g_snd_sfx_ready, g_snd_state_size, g_snd_state_buf_seg[], g_snd_timbre_cache_size, g_snd_timbre_cache_seg;
+extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[], g_snd_timbre_cache_sel;
+extern void *g_snd_seq_buf, *g_snd_state_buf[], *g_snd_timbre_cache;
+extern struct SNDCFG *g_cfg, *B00038a18_eu;
 void snd_music_init(char *name, int a, int b, int c, int d)
 {
     int fd; int k; int j; int i; void *buf; void *h;
-    if (DAT_00032b84) return;
-    if ((DAT_00032b9c = pf_dosmem_alloc(0xc800, &DAT_00032ba0, &DAT_00032ba4)) == 0) return;
+    if (g_snd_music_ready) return;
+    if ((g_snd_seq_buf = pf_dosmem_alloc(0xc800, &g_snd_seq_buf_seg, &g_snd_seq_buf_sel)) == 0) return;
     fd = pf_file_open_read(name);
     if (fd == -1) {
-        pf_dosmem_free(DAT_00032ba4);
+        pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
     buf = mem_alloc(pf_file_size(name));
     if (!buf) {
-        pf_dosmem_free(DAT_00032ba4);
+        pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
     pf_file_read(buf, pf_file_size(name), fd);
     pf_file_close(fd);
     h = lx_load(buf, 5, 0);
     if (!h) {
-        pf_dosmem_free(DAT_00032ba4);
+        pf_dosmem_free(g_snd_seq_buf_sel);
         mem_free(buf);
         return;
     }
     mem_free(buf);
-    if (!DAT_00032f48) ail_startup();
-    DAT_00032b90 = ail_register_driver(h);
-    if (DAT_00032b90 == -1) {
-        if (!DAT_00032f48) ail_shutdown(0);
-        pf_dosmem_free(DAT_00032ba4);
+    if (!g_snd_sfx_ready) ail_startup();
+    g_snd_music_driver = ail_register_driver(h);
+    if (g_snd_music_driver == -1) {
+        if (!g_snd_sfx_ready) ail_shutdown(0);
+        pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    if (ail_describe_driver(DAT_00032b90)->type != 3) {
-        if (!DAT_00032f48) ail_shutdown(0);
-        pf_dosmem_free(DAT_00032ba4);
+    if (ail_describe_driver(g_snd_music_driver)->type != 3) {
+        if (!g_snd_sfx_ready) ail_shutdown(0);
+        pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    if (!ail_detect_device(DAT_00032b90, a, b, c, d)) {
-        if (!DAT_00032f48) ail_shutdown(0);
-        pf_dosmem_free(DAT_00032ba4);
+    if (!ail_detect_device(g_snd_music_driver, a, b, c, d)) {
+        if (!g_snd_sfx_ready) ail_shutdown(0);
+        pf_dosmem_free(g_snd_seq_buf_sel);
         return;
     }
-    ail_init_driver(DAT_00032b90, a, b, c, d);
-    DAT_00032c04 = ail_state_table_size(DAT_00032b90);
-    if (DAT_00032c04)
+    ail_init_driver(g_snd_music_driver, a, b, c, d);
+    g_snd_state_size = ail_state_table_size(g_snd_music_driver);
+    if (g_snd_state_size)
         for (k = 0; k < 8; k++)
-            if ((DAT_00032ba8[k] = pf_dosmem_alloc(DAT_00032c04, &DAT_00032bc8[k], &DAT_00032be8[k])) == 0) {
-                if (!DAT_00032f48) ail_shutdown(0);
-                for (j = 0; j < k; j++) pf_dosmem_free(DAT_00032be8[j]);
-                pf_dosmem_free(DAT_00032ba4);
+            if ((g_snd_state_buf[k] = pf_dosmem_alloc(g_snd_state_size, &g_snd_state_buf_seg[k], &g_snd_state_buf_sel[k])) == 0) {
+                if (!g_snd_sfx_ready) ail_shutdown(0);
+                for (j = 0; j < k; j++) pf_dosmem_free(g_snd_state_buf_sel[j]);
+                pf_dosmem_free(g_snd_seq_buf_sel);
                 return;
             }
-    DAT_00032b8c = ail_default_timbre_cache_size(DAT_00032b90);
-    if (DAT_00032b8c) {
-        if ((DAT_00032bf8 = pf_dosmem_alloc(DAT_00032b8c, &DAT_00032bfc, &DAT_00032c00)) == 0) {
-            if (!DAT_00032f48) ail_shutdown(0);
-            for (j = 0; j < 8; j++) pf_dosmem_free(DAT_00032be8[i]);
-            pf_dosmem_free(DAT_00032ba4);
+    g_snd_timbre_cache_size = ail_default_timbre_cache_size(g_snd_music_driver);
+    if (g_snd_timbre_cache_size) {
+        if ((g_snd_timbre_cache = pf_dosmem_alloc(g_snd_timbre_cache_size, &g_snd_timbre_cache_seg, &g_snd_timbre_cache_sel)) == 0) {
+            if (!g_snd_sfx_ready) ail_shutdown(0);
+            for (j = 0; j < 8; j++) pf_dosmem_free(g_snd_state_buf_sel[i]);
+            pf_dosmem_free(g_snd_seq_buf_sel);
             return;
         }
-        ail_define_timbre_cache(DAT_00032b90, DAT_00032bf8, DAT_00032b8c);
+        ail_define_timbre_cache(g_snd_music_driver, g_snd_timbre_cache, g_snd_timbre_cache_size);
     }
-    B00038a18_eu = DAT_00032aa0;
-    if (DAT_00032aa0->mode && DAT_00032aa0->mode != 3) snd_music_load_timbres();
-    DAT_00032b84 = 1;
+    B00038a18_eu = g_cfg;
+    if (g_cfg->mode && g_cfg->mode != 3) snd_music_load_timbres();
+    g_snd_music_ready = 1;
 }
 
 #undef pf_file_read
@@ -127,48 +127,48 @@ extern void snd_music_stop(void); /* module prototype */
 /* snd_music_shutdown */
 extern void ail_release_driver_handle(int), pf_dosmem_free(int), mem_free(void *);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032b90, DAT_00032b8c, DAT_00032c04; extern unsigned short DAT_00032c00, DAT_00032be8[], DAT_00032ba4; extern unsigned char DAT_00032b94; extern void *DAT_00032b98;
-void snd_music_shutdown(void) { int k; if (DAT_00032b84) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(DAT_00032b90); if (DAT_00032b8c) pf_dosmem_free(DAT_00032c00); if (DAT_00032c04) for (k = 0; k < 8; k++) pf_dosmem_free(DAT_00032be8[k]); pf_dosmem_free(DAT_00032ba4); if (DAT_00032b94) { mem_free(DAT_00032b98); DAT_00032b94 = 0; } DAT_00032b84 = 0; } }
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
+void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < 8; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
 
 /* ---- from build/var/mod/parts/p1b4d4.c */
-#define DAT_00032b98 (*(signed char **)&DAT_00032b98)
+#define g_snd_timbre_bank (*(signed char **)&g_snd_timbre_bank)
 /* snd_music_find_timbre @ 0001b4d4: find entry (a, b) in the sound bank directory and return its data pointer (module compiled with -os) */
 
-char *snd_music_find_timbre(unsigned short a, unsigned short b) { int k; signed char *e, *t = DAT_00032b98; for (k = 0; (e = t + k * 6)[1] != -1; k++) if (e[1] == a && e[0] == b) return *(int *)(e + 2) + (char *)DAT_00032b98; return 0; }
+char *snd_music_find_timbre(unsigned short a, unsigned short b) { int k; signed char *e, *t = g_snd_timbre_bank; for (k = 0; (e = t + k * 6)[1] != -1; k++) if (e[1] == a && e[0] == b) return *(int *)(e + 2) + (char *)g_snd_timbre_bank; return 0; }
 
-#undef DAT_00032b98
+#undef g_snd_timbre_bank
 /* ---- from build/var/mod/parts/p1b51c.c */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* snd_music_read_block */
- extern int *mem_alloc(int); extern int DAT_00032b84;
-int *snd_music_read_block(int a, int f) { volatile int n; int *p; if (DAT_00032b84) { pf_file_read((void *)&n, 4, f); p = mem_alloc(n + 4); *p = n; pf_file_read(p + 1, n, f); return p; } return 0; }
+ extern int *mem_alloc(int); extern int g_snd_music_ready;
+int *snd_music_read_block(int a, int f) { volatile int n; int *p; if (g_snd_music_ready) { pf_file_read((void *)&n, 4, f); p = mem_alloc(n + 4); *p = n; pf_file_read(p + 1, n, f); return p; } return 0; }
 
 #undef pf_file_read
 /* ---- from build/var/mod/parts/p1b574.c */
 #define mem_free ((void (*)(int))mem_free)
 /* snd_music_free_block */
- extern int DAT_00032b84;
-void snd_music_free_block(int p) { if (DAT_00032b84 && p) mem_free(p); }
+ extern int g_snd_music_ready;
+void snd_music_free_block(int p) { if (g_snd_music_ready && p) mem_free(p); }
 
 #undef mem_free
 /* ---- from build/var/mod/parts/p1b598.c */
-#define DAT_00032aa0 (*(char **)&DAT_00032aa0)
+#define g_cfg (*(char **)&g_cfg)
 #define B00038a18_eu (*(char **)&B00038a18_eu)
 /* snd_music_volume_scaled @ 0001b598: current music volume, scaled to 90% in the quiet mode (module compiled for a 486/Pentium target, -5s) */
-extern int DAT_00032c3c; 
-int snd_music_volume_scaled(void) { int vol; B00038a18_eu = DAT_00032aa0; if (*(short *)(DAT_00032aa0 + 0x32) == 3) vol = (DAT_00032c3c * 0x5a + 0x32) / 100; else vol = DAT_00032c3c; return vol; }
+extern int g_snd_music_volume; 
+int snd_music_volume_scaled(void) { int vol; B00038a18_eu = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100; else vol = g_snd_music_volume; return vol; }
 
-#undef DAT_00032aa0
+#undef g_cfg
 #undef B00038a18_eu
 /* ---- from build/var/mod/parts/p1b5e4.c */
 extern char *snd_music_find_timbre(unsigned short a, unsigned short b); /* module prototype */
-#define DAT_00032b9c (*(int *)&DAT_00032b9c)
-#define DAT_00032ba8 ((int *)DAT_00032ba8)
-extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[]; extern unsigned char DAT_00032c28[], DAT_00032b94;
-void snd_music_load_song(int k) { unsigned short r; int p, t; unsigned short a, b; if (DAT_00032b84 && !DAT_00032c28[k]) { if ((DAT_00032c08[k] = ail_register_sequence(DAT_00032b90, DAT_00032b9c, k, DAT_00032ba8[k], 0)) != -1) { if (DAT_00032b94) while ((r = ail_timbre_request(DAT_00032b90, DAT_00032c08[k])) != 0xffff) { t = r; a = t / 256; b = t % 256; p = snd_music_find_timbre(a, b); if (!p) return; ail_install_timbre(DAT_00032b90, a, b, p); } DAT_00032c28[k] = 1; } } }
+#define g_snd_seq_buf (*(int *)&g_snd_seq_buf)
+#define g_snd_state_buf ((int *)g_snd_state_buf)
+extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[], g_snd_timbres_loaded;
+void snd_music_load_song(int k) { unsigned short r; int p, t; unsigned short a, b; if (g_snd_music_ready && !g_snd_song_loaded[k]) { if ((g_snd_song_handle[k] = ail_register_sequence(g_snd_music_driver, g_snd_seq_buf, k, g_snd_state_buf[k], 0)) != -1) { if (g_snd_timbres_loaded) while ((r = ail_timbre_request(g_snd_music_driver, g_snd_song_handle[k])) != 0xffff) { t = r; a = t / 256; b = t % 256; p = snd_music_find_timbre(a, b); if (!p) return; ail_install_timbre(g_snd_music_driver, a, b, p); } g_snd_song_loaded[k] = 1; } } }
 
-#undef DAT_00032b9c
-#undef DAT_00032ba8
+#undef g_snd_seq_buf
+#undef g_snd_state_buf
 /* ---- from build/var/mod/parts/p1b6c0.c */
 extern int snd_music_volume_scaled(void); /* module prototype */
 extern void snd_music_load_song(int k); /* module prototype */
@@ -185,18 +185,18 @@ extern void snd_music_stop(void); /* module prototype */
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
 /* struct SNDCFG: defined above */
-extern struct SNDCFG *DAT_00032aa0;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 void snd_music_release_song(int k)
 {
-    if (DAT_00032b84) ail_release_sequence_handle(DAT_00032b90, DAT_00032c08[k]);
+    if (g_snd_music_ready) ail_release_sequence_handle(g_snd_music_driver, g_snd_song_handle[k]);
 }
 
 /* ---- from build/var/mod/parts/p1b6ec.c */
@@ -204,13 +204,13 @@ void snd_music_release_song(int k)
 extern int ail_sequence_status(int, int); extern void ail_release_sequence_handle(int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[]; extern unsigned char DAT_00032c28[];
-void snd_music_release_all(void) { int k, r; if (DAT_00032b84) { for (k = 0; k < 8; k++) if (DAT_00032c28[k]) { r = ail_sequence_status(DAT_00032b90, DAT_00032c08[k]); if (r == 0 || r == 2) ail_release_sequence_handle(DAT_00032b90, DAT_00032c08[k]); DAT_00032c28[k] = 0; } } }
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[];
+void snd_music_release_all(void) { int k, r; if (g_snd_music_ready) { for (k = 0; k < 8; k++) if (g_snd_song_loaded[k]) { r = ail_sequence_status(g_snd_music_driver, g_snd_song_handle[k]); if (r == 0 || r == 2) ail_release_sequence_handle(g_snd_music_driver, g_snd_song_handle[k]); g_snd_song_loaded[k] = 0; } } }
 
 /* ---- from build/var/mod/parts/p1b74c.c */
 /* snd_music_set_res_type */
-extern int DAT_00032b80;
-void snd_music_set_res_type(int v) { DAT_00032b80 = v; }
+extern int g_snd_music_res_type;
+void snd_music_set_res_type(int v) { g_snd_music_res_type = v; }
 
 /* ---- from build/var/mod/parts/p1b75c.c */
 extern int snd_music_volume_scaled(void); /* module prototype */
@@ -220,40 +220,40 @@ extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
 extern void snd_music_stop(void); /* module prototype */
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_set_alt_offset(int v)
 {
-    DAT_00032b88 = v;
+    g_snd_music_alt_offset = v;
 }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_start(int k)
 {
-    if (DAT_00032b84 && DAT_00032c44 && k != DAT_00032c38) {
+    if (g_snd_music_ready && g_snd_music_enabled && k != g_snd_cur_song) {
         snd_music_stop();
         snd_music_load_song(k);
-        DAT_00032c30 = DAT_00032c08[k];
-        DAT_00032c38 = k;
-        if (DAT_00032c30 != -1 && DAT_00032c38 != -1) {
-            ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, snd_music_volume_scaled(), 0);
-            ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0);
-            ail_start_sequence(DAT_00032b90, DAT_00032c30);
+        g_snd_cur_handle = g_snd_song_handle[k];
+        g_snd_cur_song = k;
+        if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) {
+            ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), 0);
+            ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
+            ail_start_sequence(g_snd_music_driver, g_snd_cur_handle);
         }
     }
 }
@@ -265,8 +265,8 @@ extern void snd_music_stop(void); /* module prototype */
 /* snd_music_start_fade_in */
 extern void ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int); 
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032c08[], DAT_00032c40, DAT_00032b90; extern unsigned char DAT_00032c44;
-void snd_music_start_fade_in(int song, int vol) { if (DAT_00032b84 && DAT_00032c44 && song != DAT_00032c38) { snd_music_stop(); snd_music_load_song(song); DAT_00032c30 = DAT_00032c08[song]; DAT_00032c38 = song; if (DAT_00032c30 != -1 && DAT_00032c38 != -1) { ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0); ail_start_sequence(DAT_00032b90, DAT_00032c30); ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, 0); ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, snd_music_volume_scaled(), vol); } } }
+extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_song_handle[], g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
+void snd_music_start_fade_in(int song, int vol) { if (g_snd_music_ready && g_snd_music_enabled && song != g_snd_cur_song) { snd_music_stop(); snd_music_load_song(song); g_snd_cur_handle = g_snd_song_handle[song]; g_snd_cur_song = song; if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) { ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), vol); } } }
 
 /* ---- from build/var/mod/parts/p1b8f4.c */
 extern int snd_music_volume_scaled(void); /* module prototype */
@@ -276,41 +276,41 @@ extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
 extern void snd_music_stop(void); /* module prototype */
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_switch(int k, int fade)
 {
-    if (DAT_00032b84 && DAT_00032c44 && k != DAT_00032c38) {
+    if (g_snd_music_ready && g_snd_music_enabled && k != g_snd_cur_song) {
         snd_music_stop();
-        DAT_00032c30 = DAT_00032c08[k];
-        DAT_00032c38 = k;
-        if (DAT_00032c30 != -1 && DAT_00032c38 != -1) {
-            if (!DAT_00032c28[k]) {
+        g_snd_cur_handle = g_snd_song_handle[k];
+        g_snd_cur_song = k;
+        if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) {
+            if (!g_snd_song_loaded[k]) {
                 snd_music_start_fade_in(k, fade);
                 return;
             }
-            ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, snd_music_volume_scaled(), 0);
-            ail_resume_sequence(DAT_00032b90, DAT_00032c30);
+            ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), 0);
+            ail_resume_sequence(g_snd_music_driver, g_snd_cur_handle);
             if (fade) {
-                ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, 0);
-                ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, snd_music_volume_scaled(), fade);
-            } else ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0);
+                ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
+                ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), fade);
+            } else ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
         }
     }
 }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
@@ -318,14 +318,14 @@ extern int *res_get(int, int);
 void snd_music_play(int bank, int k)
 {
     int *p;
-    if (DAT_00032b84 && DAT_00032c44) {
+    if (g_snd_music_ready && g_snd_music_enabled) {
         snd_music_stop();
         snd_music_release_all();
-        if (DAT_00032c34 != bank) {
-            if (DAT_00032aa0->mode == 3 || DAT_00032aa0->mode == 4) p = res_get(bank + DAT_00032b88, DAT_00032b80);
-            else p = res_get(bank, DAT_00032b80);
-            memmove(DAT_00032b9c, p + 1, *p);
-            DAT_00032c34 = bank;
+        if (g_snd_cur_group != bank) {
+            if (g_cfg->mode == 3 || g_cfg->mode == 4) p = res_get(bank + g_snd_music_alt_offset, g_snd_music_res_type);
+            else p = res_get(bank, g_snd_music_res_type);
+            memmove(g_snd_seq_buf, p + 1, *p);
+            g_snd_cur_group = bank;
         }
         snd_music_start(k);
     }
@@ -336,8 +336,8 @@ extern void snd_music_load_song(int k); /* module prototype */
 /* snd_music_stop */
 extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int);
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032b90, DAT_00032c08[], DAT_00032c40;
-void snd_music_stop(void) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = ail_sequence_status(DAT_00032b90, DAT_00032c30); if (r != 0 && r != 2) ail_stop_sequence(DAT_00032b90, DAT_00032c30); snd_music_load_song(0); DAT_00032c30 = DAT_00032c08[0]; DAT_00032c38 = 0; if (DAT_00032c30 != -1) { ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, 0); ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, DAT_00032c40, 0); ail_start_sequence(DAT_00032b90, DAT_00032c30); while (ail_sequence_status(DAT_00032b90, DAT_00032c30) != 2); } DAT_00032c38 = -1; DAT_00032c30 = -1; } }
+extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_driver, g_snd_song_handle[], g_snd_music_tempo;
+void snd_music_stop(void) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r != 0 && r != 2) ail_stop_sequence(g_snd_music_driver, g_snd_cur_handle); snd_music_load_song(0); g_snd_cur_handle = g_snd_song_handle[0]; g_snd_cur_song = 0; if (g_snd_cur_handle != -1) { ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); while (ail_sequence_status(g_snd_music_driver, g_snd_cur_handle) != 2); } g_snd_cur_song = -1; g_snd_cur_handle = -1; } }
 
 /* ---- from build/var/mod/parts/p1bb80.c */
 extern void snd_music_stop(void); /* module prototype */
@@ -346,8 +346,8 @@ extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern 
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032b90;
-void snd_music_fade_out(int v) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = ail_sequence_status(DAT_00032b90, DAT_00032c30); if (r == 0 || r == 2) { DAT_00032c30 = -1; DAT_00032c38 = -1; } else ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, 0, v); } }
+extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_driver;
+void snd_music_fade_out(int v) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r == 0 || r == 2) { g_snd_cur_handle = -1; g_snd_cur_song = -1; } else ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, v); } }
 
 /* ---- from build/var/mod/parts/p1bbec.c */
 extern int snd_music_volume_scaled(void); /* module prototype */
@@ -357,17 +357,17 @@ extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
 extern void snd_music_stop(void); /* module prototype */
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_fade_to_song(int k, int fade)
 {
-    if (DAT_00032b84 && DAT_00032c44) {
+    if (g_snd_music_ready && g_snd_music_enabled) {
         snd_music_stop();
         snd_music_start_fade_in(k, fade);
     }
@@ -377,12 +377,12 @@ void snd_music_fade_to_song(int k, int fade)
 extern void snd_music_release_all(void); /* module prototype */
 extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
 extern void snd_music_stop(void); /* module prototype */
-#define DAT_00032aa0 (*(char **)&DAT_00032aa0)
+#define g_cfg (*(char **)&g_cfg)
 /* snd_music_play_fade */
-void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int DAT_00032b84, DAT_00032c34, DAT_00032b88, DAT_00032b80; extern unsigned char DAT_00032c44;  extern void *DAT_00032b9c;
-void snd_music_play_fade(int song, int a, int b) { int *p; if (DAT_00032b84 && DAT_00032c44) { snd_music_stop(); snd_music_release_all(); if (DAT_00032c34 != song) { if (*(short *)(DAT_00032aa0 + 0x32) == 3 || *(short *)(DAT_00032aa0 + 0x32) == 4) p = res_get(song + DAT_00032b88, DAT_00032b80); else p = res_get(song, DAT_00032b80); memmove(DAT_00032b9c, p + 1, *p); DAT_00032c34 = song; } snd_music_start_fade_in(a, b); } }
+void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
+void snd_music_play_fade(int song, int a, int b) { int *p; if (g_snd_music_ready && g_snd_music_enabled) { snd_music_stop(); snd_music_release_all(); if (g_snd_cur_group != song) { if (*(short *)(g_cfg + 0x32) == 3 || *(short *)(g_cfg + 0x32) == 4) p = res_get(song + g_snd_music_alt_offset, g_snd_music_res_type); else p = res_get(song, g_snd_music_res_type); memmove(g_snd_seq_buf, p + 1, *p); g_snd_cur_group = song; } snd_music_start_fade_in(a, b); } }
 
-#undef DAT_00032aa0
+#undef g_cfg
 /* ---- from build/var/mod/parts/p1bcb4.c */
 extern void snd_music_stop(void); /* module prototype */
 /* snd_music_wait_fade */
@@ -390,8 +390,8 @@ extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern 
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
-extern int DAT_00032b84, DAT_00032c38, DAT_00032c30, DAT_00032b90;
-void snd_music_wait_fade(void) { int r; if (DAT_00032b84 && DAT_00032c38 != -1) { r = ail_sequence_status(DAT_00032b90, DAT_00032c30); if (r == 0 || r == 2) { DAT_00032c38 = -1; DAT_00032c30 = -1; } else { while (ail_sequence_volume(DAT_00032b90, DAT_00032c30)); snd_music_stop(); } } }
+extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_driver;
+void snd_music_wait_fade(void) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r == 0 || r == 2) { g_snd_cur_song = -1; g_snd_cur_handle = -1; } else { while (ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle)); snd_music_stop(); } } }
 
 /* ---- from build/var/mod/parts/p1bd20.c */
 extern int snd_music_volume_scaled(void); /* module prototype */
@@ -401,70 +401,70 @@ extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
 extern void snd_music_stop(void); /* module prototype */
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_set_volume(int t)
 {
-    if (DAT_00032c3c != t) {
-        DAT_00032c3c = t;
-        if (DAT_00032b84 && DAT_00032c38 != -1 && ail_sequence_volume(DAT_00032b90, DAT_00032c30) == 100) ail_set_sequence_volume(DAT_00032b90, DAT_00032c30, snd_music_volume_scaled(), 0);
+    if (g_snd_music_volume != t) {
+        g_snd_music_volume = t;
+        if (g_snd_music_ready && g_snd_cur_song != -1 && ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle) == 100) ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), 0);
     }
 }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_set_tempo(int v)
 {
-    if (DAT_00032c40 != v) {
-        DAT_00032c40 = v;
-        if (DAT_00032b84 && DAT_00032c38 != -1) ail_set_sequence_tempo(DAT_00032b90, DAT_00032c30, v, 0);
+    if (g_snd_music_tempo != v) {
+        g_snd_music_tempo = v;
+        if (g_snd_music_ready && g_snd_cur_song != -1) ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, v, 0);
     }
 }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
-int snd_music_get_song(void) { return DAT_00032c38; }
+int snd_music_get_song(void) { return g_snd_cur_song; }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
-int snd_music_get_group(void) { return DAT_00032c34; }
+int snd_music_get_group(void) { return g_snd_cur_group; }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
@@ -473,8 +473,8 @@ int snd_music_is_active(void)
 {
     int r, s;
     r = 0;
-    if (DAT_00032b84 && DAT_00032c38 != -1) {
-        s = r = ail_sequence_status(DAT_00032b90, DAT_00032c30);
+    if (g_snd_music_ready && g_snd_cur_song != -1) {
+        s = r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle);
         if (s == 0 || s == 2) r = 1;
     }
     return r;
@@ -482,71 +482,71 @@ int snd_music_is_active(void)
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
-int snd_music_get_tempo(void) { return DAT_00032c40; }
+int snd_music_get_tempo(void) { return g_snd_music_tempo; }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
-int snd_music_get_volume(void) { return DAT_00032c3c; }
+int snd_music_get_volume(void) { return g_snd_music_volume; }
 
 extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
 extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int DAT_00032b84, DAT_00032b90, DAT_00032c08[], DAT_00032c30, DAT_00032c34, DAT_00032c38, DAT_00032c3c, DAT_00032c40, DAT_00032b88, DAT_00032b80;
-extern unsigned char DAT_00032c44, DAT_00032c28[];
-extern void *DAT_00032b9c;
-extern struct SNDCFG *DAT_00032aa0;
+extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
+extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
+extern void *g_snd_seq_buf;
+extern struct SNDCFG *g_cfg;
 
 
 extern int *res_get(int, int);
 
 void snd_music_set_enabled(unsigned char on)
 {
-    DAT_00032c44 = on;
-    if (DAT_00032b84 && !DAT_00032c44) snd_music_stop();
+    g_snd_music_enabled = on;
+    if (g_snd_music_ready && !g_snd_music_enabled) snd_music_stop();
 }
 
 /* ---- module data _DATA 00032b80-00032c48 (docs/data/dataown.CODE1.csv: certain (ref; some shared)), generated by tools/data2c.py */
-int DAT_00032b80 = 0;
-int DAT_00032b84 = 0;
-int DAT_00032b88 = 0;
-int DAT_00032b8c = 0;
-int DAT_00032b90 = 0;
-unsigned char DAT_00032b94 = 0;
-unsigned char DAT_00032b95[3] = { 0x75, 0x66, 0x66 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-void *DAT_00032b98 = 0;
-void *DAT_00032b9c = 0;
-int DAT_00032ba0 = 0;
-unsigned short DAT_00032ba4 = 0;
-unsigned char DAT_00032ba6[2] = { 0x76, 0x65 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-void *DAT_00032ba8[8] = { 0 };
-int DAT_00032bc8[8] = { 0 };
-unsigned short DAT_00032be8[8] = { 0 };
-void *DAT_00032bf8 = 0;
-int DAT_00032bfc = 0;
-unsigned short DAT_00032c00 = 0;
-unsigned char DAT_00032c02[2] = { 0, 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-int DAT_00032c04 = 0;
-int DAT_00032c08[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
-unsigned char DAT_00032c28[8] = { 0 };
-int DAT_00032c30 = -1;
-int DAT_00032c34 = -1;
-int DAT_00032c38 = -1;
-int DAT_00032c3c = 0x64;
-int DAT_00032c40 = 0x64;
-unsigned char DAT_00032c44 = 1;
+int g_snd_music_res_type = 0;
+int g_snd_music_ready = 0;
+int g_snd_music_alt_offset = 0;
+int g_snd_timbre_cache_size = 0;
+int g_snd_music_driver = 0;
+unsigned char g_snd_timbres_loaded = 0;
+unsigned char g_pad_00032b95[3] = { 0x75, 0x66, 0x66 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+void *g_snd_timbre_bank = 0;
+void *g_snd_seq_buf = 0;
+int g_snd_seq_buf_seg = 0;
+unsigned short g_snd_seq_buf_sel = 0;
+unsigned char g_pad_00032ba6[2] = { 0x76, 0x65 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+void *g_snd_state_buf[8] = { 0 };
+int g_snd_state_buf_seg[8] = { 0 };
+unsigned short g_snd_state_buf_sel[8] = { 0 };
+void *g_snd_timbre_cache = 0;
+int g_snd_timbre_cache_seg = 0;
+unsigned short g_snd_timbre_cache_sel = 0;
+unsigned char g_pad_00032c02[2] = { 0, 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+int g_snd_state_size = 0;
+int g_snd_song_handle[8] = { -1, -1, -1, -1, -1, -1, -1, -1 };
+unsigned char g_snd_song_loaded[8] = { 0 };
+int g_snd_cur_handle = -1;
+int g_snd_cur_group = -1;
+int g_snd_cur_song = -1;
+int g_snd_music_volume = 0x64;
+int g_snd_music_tempo = 0x64;
+unsigned char g_snd_music_enabled = 1;
 /* ---- end of module data _DATA */

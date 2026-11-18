@@ -181,5 +181,5 @@ void mem_free(void *p)
 /* ---- module data _DATA 0005f6f8-0005f6fc: the error code sys_critical_error_handler (m3e340) stores; no module reads it. It lies after rand.o's
    `next` and before __iob, where this module is loaded and has no other _DATA; the owner is inferred (round 76), as for its
    CODE.1 twin DAT_000323d0 in m164b0. */
-unsigned DAT_0005f6f8 = 0;
+unsigned g_dos_error_code = 0;
 /* ---- end of module data _DATA */

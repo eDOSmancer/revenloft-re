@@ -7,8 +7,8 @@ DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
 _DATA segment dword public use32 'DATA'
-public DAT_0005efe0
-DAT_0005efe0 label byte
+public g_vga_state
+g_vga_state label byte
     db 000h    ; 0005efe0  .
 DAT_0005efe1 label byte
     db 000h, 000h, 000h, 000h    ; 0005efe1  ....
@@ -97,7 +97,7 @@ pf_video_set_mode:
     mov dword ptr [DAT_0005eff9], 0x50
     mov dword ptr [DAT_0005f001], 0xa0000
     mov dword ptr [DAT_0005efe9], 0
-    mov byte ptr [DAT_0005efe0], 0
+    mov byte ptr [g_vga_state], 0
     mov dword ptr [DAT_0005f005], 0x400
     mov dword ptr [DAT_0005efed], 4
     mov dword ptr [DAT_0005eff1], 2
@@ -114,7 +114,7 @@ L_000399b8:
     int 0x10
 L_000399c6:
     mov dx, 0x3ce
-    mov ah, byte ptr [DAT_0005efe0]
+    mov ah, byte ptr [g_vga_state]
     mov al, 3
     out dx, ax
     mov dx, 0x3c4
@@ -235,7 +235,7 @@ pf_video_put_pixel:
     mov dx, 0x3c4
     out dx, ax
     mov dx, 0x3ce
-    mov ah, byte ptr [DAT_0005efe0]
+    mov ah, byte ptr [g_vga_state]
     org $
     mov al, 3
     out dx, ax
@@ -281,7 +281,7 @@ L_00039b1c:
     mov ebx, dword ptr [ebp + 8]
     mov al, byte ptr cs:[ebx + L_00039b33]
     org $
-    mov byte ptr [DAT_0005efe0], al
+    mov byte ptr [g_vga_state], al
     org $
     pop ebx
     leave
@@ -358,7 +358,7 @@ L_00039bb5:
     pop ecx
     push edx
     mov dx, 0x3ce
-    mov ah, byte ptr [DAT_0005efe0]
+    mov ah, byte ptr [g_vga_state]
     mov al, 3
     out dx, ax
     cmp ah, 0
@@ -577,7 +577,7 @@ pf_video_draw_line:
     push ecx
     push ebx
     mov dx, 0x3ce
-    mov ah, byte ptr [DAT_0005efe0]
+    mov ah, byte ptr [g_vga_state]
     mov al, 3
     out dx, ax
     mov esi, dword ptr [DAT_0005eff9]

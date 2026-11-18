@@ -13,14 +13,14 @@ int B00062ba0_hT;
 /* ---- from src/CODE2/f186c4.c */
 /* spell_item_expire @ 000186c4 */
 #include "chars.h"
-#define B0007193c_aB (*(short *)((char *)&B000718e0_iO + 92)) /* STANDIN: view, B000718e0_iO + 0x5c */
-#define B0007193e_bP (*(short *)((char *)&B000718e0_iO + 94)) /* STANDIN: view, B000718e0_iO + 0x5e */
-extern short DAT_000567ca[];
+#define g_member0_hand0 (*(short *)((char *)&B000718e0_iO + 92)) /* STANDIN: view, B000718e0_iO + 0x5c */
+#define g_member0_hand1 (*(short *)((char *)&B000718e0_iO + 94)) /* STANDIN: view, B000718e0_iO + 0x5e */
+extern short g_spell_item_ids[];
 extern void hud_clear_hand(int, int);
 void spell_item_expire(int i, int k)
 {
-    if (B000718e0_iO[i].inv[14] == DAT_000567ca[k]) hud_clear_hand(i, 0);
-    if (B000718e0_iO[i].inv[15] == DAT_000567ca[k]) hud_clear_hand(i, 1);
+    if (B000718e0_iO[i].inv[14] == g_spell_item_ids[k]) hud_clear_hand(i, 0);
+    if (B000718e0_iO[i].inv[15] == g_spell_item_ids[k]) hud_clear_hand(i, 1);
 }
 
 /* ---- from src/CODE2/f1871c.c */
@@ -31,22 +31,22 @@ void spell_item_expire(int i, int k)
 #pragma pack(1)
 struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int f123; unsigned char f127; char p128[0xa]; int fx; int dur[0x22]; int f1be; char p1c2[0x28]; int f1ea; char p1ee[4]; int f1f2; char rest[0x52]; };
 #pragma pack()
- extern char DAT_0005759c[], *DAT_0005669c, *DAT_000566a0; extern unsigned char DAT_0005cf5a; /* STANDIN: DAT_0005cf5a (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&DAT_0005cf5a)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
-extern int DAT_0005f91c, DAT_0005fd08; extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
+ extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; extern unsigned char g_portrait_dirty; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
+extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
 extern void res_string_get(char *, int), hud_msg_post(char *), shade_set_boost(int), member_add_strength(int, int);
 void spell_effect_expire(int who, unsigned e)
 {
     M000718e0_iO[who].fx ^= 1 << e;
-    sprintf(DAT_0005759c, DAT_0005669c, M000718e0_iO[who].name);
-    res_string_get(DAT_0005759c + strlen(DAT_0005759c), e + 0x24c);
-    strcat(DAT_0005759c, DAT_000566a0);
-    hud_msg_post(DAT_0005759c);
-    (&DAT_0005cf5a)[who] = 1;
+    sprintf(g_text_buf, g_effect_possessive_fmt, M000718e0_iO[who].name);
+    res_string_get(g_text_buf + strlen(g_text_buf), e + 0x24c);
+    strcat(g_text_buf, g_effect_wears_off);
+    hud_msg_post(g_text_buf);
+    (&g_portrait_dirty)[who] = 1;
     M000718e0_iO[who].dur[e] = 0;
     switch (e) {
     case 1:
     case 10:
-        shade_set_boost(DAT_0005f91c);
+        shade_set_boost(g_light_boost);
         break;
     case 6:
         M000718e0_iO[who].f1f2--;
@@ -61,23 +61,23 @@ void spell_effect_expire(int who, unsigned e)
         M000718e0_iO[who].b35 -= M000718e0_iO[who].f127;
         break;
     case 17:
-        DAT_0005fd08--;
+        g_see_illusions_count--;
         break;
     case 18:
-        DAT_0005f03c--;
+        g_detect_undead_count--;
         break;
     case 20:
-        (&DAT_0005cf5a)[0] = 1;
-        (&DAT_0005cf5a)[1] = 1;
-        (&DAT_0005cf5a)[2] = 1;
-        (&DAT_0005cf5a)[3] = 1;
-        DAT_00056dae--;
+        (&g_portrait_dirty)[0] = 1;
+        (&g_portrait_dirty)[1] = 1;
+        (&g_portrait_dirty)[2] = 1;
+        (&g_portrait_dirty)[3] = 1;
+        g_detect_magic_count--;
         break;
     case 21:
-        (&DAT_0005cf5a)[0] = 1;
-        (&DAT_0005cf5a)[1] = 1;
-        (&DAT_0005cf5a)[2] = 1;
-        (&DAT_0005cf5a)[3] = 1;
+        (&g_portrait_dirty)[0] = 1;
+        (&g_portrait_dirty)[1] = 1;
+        (&g_portrait_dirty)[2] = 1;
+        (&g_portrait_dirty)[3] = 1;
         M000718e0_iO[0].fx &= ~0x200000;
         M000718e0_iO[1].fx &= ~0x200000;
         M000718e0_iO[2].fx &= ~0x200000;
@@ -87,7 +87,7 @@ void spell_effect_expire(int who, unsigned e)
         member_add_strength(who, -M000718e0_iO[who].f1be);
         break;
     case 25:
-        DAT_0005f03e--;
+        g_detect_enemies_count--;
         break;
     }
 }
@@ -101,8 +101,8 @@ extern void spell_effect_expire(int who, unsigned e); /* module prototype */
 #include "dice.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
 extern int clock_game_ticks(void), member_base_strength(int); extern void member_add_strength(int, int);
-#define B00071aa2_ht (*(int *)((char *)&B000718e0_iO + 450)) /* STANDIN: view, B000718e0_iO + 0x1c2 */
- extern int DAT_00071aa6, DAT_00071ace, DAT_00071a16; 
+#define g_member0_item_effects (*(int *)((char *)&B000718e0_iO + 450)) /* STANDIN: view, B000718e0_iO + 0x1c2 */
+ extern int g_member0_item_timer0, g_member0_timer_1ee, g_member0_effect_timer0; 
 #define CH(sym, k) (*(int *)((char *)&sym + (k) * 0x248))
 #define CHJ(sym, k, j) (*(int *)((char *)&sym + (k) * 0x248 + (j) * 4))
 void party_expire_effects(void)
@@ -115,7 +115,7 @@ void party_expire_effects(void)
             for (j = 0; j < 9; j++) {
                 if ((*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x1c6)) && (*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x1c6)) <= now) {
                     (*(int *)(M000718e0_iO + (k) * 0x248 + 0x1c2)) ^= 1 << j;
-                    (&DAT_0005cf5a)[k] = 1;
+                    (&g_portrait_dirty)[k] = 1;
                     (*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x1c6)) = 0;
                     spell_item_expire(k, j);
                 }
@@ -143,7 +143,7 @@ void party_expire_effects(void)
 /* ---- from src/CODE2/f18a80.c */
 #define CHR T3_CHR
 /* MATCH (round 27): alone and in module 0x186c4. The sound bank pointer B000758d4_jG is read as an int there (as in four other files), so the sum is an int add cast to char * at the call: the pointer-typed add made the 10.0a/2002 allocator keep EDX off its load (ECX given first, then the cell sum and the face took ECX too); the caster clear stores f14a before f15a */
-/* Round 18 (module 0x186c4): 9 -> 4 lines: the caster clear stores the record fields first and the redraw flag DAT_0005cf5a[who] last (as the listing does). Left: the sound-call register tie below; levers tried: m declared first, m in the inner block (no change). */
+/* Round 18 (module 0x186c4): 9 -> 4 lines: the caster clear stores the record fields first and the redraw flag g_portrait_dirty[who] last (as the listing does). Left: the sound-call register tie below; levers tried: m declared first, m in the inner block (no change). */
 /* [2026-11-09: declaration order from an automatic sweep, 143 diff lines with -3s -ox -oe -oa -ot -w0] */
 /* NEAR MISS (module 0x186a0.. is -oa, as spell_effect_expire), 1 register: under -3s -ox -oe -oa -ot everything matches except the sound call, where the original loads t into edx and B000758d4_jG into eax (mov eax,[mem], 1 byte shorter), here the other way round. Operand orders, || grouping, declaration order tried */
 /* missile_launch @ 00018a80: launch projectile type t from (x, y) in direction dir, cast by member who (0..3, or a creature): fill the next missile slot, play its sound when audible, step it out of the caster's square, and for a party caster clear the cast state */
@@ -155,15 +155,15 @@ struct MS { int a, b, dir; unsigned short cell, type; short timer, w12; unsigned
 struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 struct CHR { char p0[0x132]; unsigned short st; char p134[0x16]; int f14a; char p14e[0xc]; int f15a; char rest[0xea]; };
 extern struct MS B000748ec_bk[]; extern struct CELL B000698e0_b7[]; 
-extern int DAT_0005c038, B000755d0_ao, B000755d4_ak, B000758d4_jG; extern unsigned char DAT_0005bf38, DAT_0005cf5a; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
+extern int g_missile_count, B000755d0_ao, B000755d4_ak, B000758d4_jG; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 extern void party_break_invisibility(int), snd_sfx_queue(char *, int, int, int), missile_step(struct MS *, int), clock_state_push(int), view_render_frame(void), hud_draw_view_frame(void), gfx_present_page(void), clock_state_pop(void);
 extern int move_point_near_party(unsigned, unsigned);
 void missile_launch(int t, int dir, int who, union FX x, union FX y)
 {
     int snd[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct MS *m;
     party_break_invisibility(who);
-    if (DAT_0005c038 < 0x96) {
-        m = &B000748ec_bk[DAT_0005c038];
+    if (g_missile_count < 0x96) {
+        m = &B000748ec_bk[g_missile_count];
         m->a = x.v;
         m->b = y.v;
         m->dir = dir;
@@ -173,7 +173,7 @@ void missile_launch(int t, int dir, int who, union FX x, union FX y)
         m->f6 = 0;
         m->own = who;
         if (t == 8) m->w12 = ((unsigned)rand() * 10 >> 15) + 0x14;
-        DAT_0005c038++;
+        g_missile_count++;
         m->st = 0;
         if ((who >= 0 && who < 4) || B000698e0_b7[m->cell].seen || (abs(m->a - B000755d4_ak) < 10 && abs(m->b - B000755d0_ao) < 10))
             snd_sfx_queue((char *)(B000758d4_jG + snd[t]), 0xff, 0, 1);
@@ -189,16 +189,16 @@ void missile_launch(int t, int dir, int who, union FX x, union FX y)
         }
         if (m->st) {
             clock_state_push(0);
-            dir = DAT_0005bf38;
-            DAT_0005bf38 = 0;
+            dir = g_world_active;
+            g_world_active = 0;
             view_render_frame();
             hud_draw_view_frame();
             gfx_present_page();
-            DAT_0005bf38 = dir;
+            g_world_active = dir;
             clock_state_pop();
         }
         if (who >= 0 && who < 4) {
-            M000718e0_iO[who].f14a = 0; M000718e0_iO[who].f15a = 0; M000718e0_iO[who].st &= 0xfddf; (&DAT_0005cf5a)[who] = 1;
+            M000718e0_iO[who].f14a = 0; M000718e0_iO[who].f15a = 0; M000718e0_iO[who].st &= 0xfddf; (&g_portrait_dirty)[who] = 1;
         }
     }
 }
@@ -210,18 +210,18 @@ void missile_launch(int t, int dir, int who, union FX x, union FX y)
 /* missile_remove @ 00018c88: unload spell slot i */
 void *memmove(void *, const void *, unsigned);
 extern void sys_fatal(const char *);
-extern char *PTR_s_error_unloading_spell__000566a4; extern int DAT_0005c038;
+extern char *g_missile_unload_error; extern int g_missile_count;
 struct SP { char b[0x16]; }; 
 void missile_remove(int i)
 {
-    if (i >= DAT_0005c038) sys_fatal(PTR_s_error_unloading_spell__000566a4);
-    memmove(&M000748ec_bk[i], &M000748ec_bk[i + 1], (DAT_0005c038 - 1 - i) * 0x16);
-    DAT_0005c038--;
+    if (i >= g_missile_count) sys_fatal(g_missile_unload_error);
+    memmove(&M000748ec_bk[i], &M000748ec_bk[i + 1], (g_missile_count - 1 - i) * 0x16);
+    g_missile_count--;
 }
 
 #undef M000748ec_bk
 /* ---- from src/CODE2/wip/f18cf4.c */
-/* Round 46: 35 -> 9 instruction lines in module 0x186c4 (886/889 to the last ret: 2 bytes short). The class block `if (4 == cls[k]) mult = lvl[k]` read six per-field symbols (B000718f5_h2/6/7, B00071900_bm/2/4); as members of the one record `B000718e0_iO[c]` (include/records.h struct PC) the block and everything the round-45 note listed as slot differences is equal. The item (struct ITEM *it) and monster-type (struct MTYPE *t, .rad / .imm / .f3a) records are code-neutral here. Left, the tail only: after the roll the original moves the result (`mov edx,eax`), keeps d in edx and uses eax for p->type and the type index; ours keeps d in eax and uses edx. Tried: the tail value in hit / mult / c / xlo / type / yhi (19 / 50 / 39 / 27 / 9 / 9), a (short) cast on the hp read (9), declaration climb 42 + pair swaps 91 (all 9). */
+/* Round 46: 35 -> 9 instruction lines in module 0x186c4 (886/889 to the last ret: 2 bytes short). The class block `if (4 == cls[k]) mult = lvl[k]` read six per-field symbols (g_member0_class0/6/7, g_member0_level/2/4); as members of the one record `B000718e0_iO[c]` (include/records.h struct PC) the block and everything the round-45 note listed as slot differences is equal. The item (struct ITEM *it) and monster-type (struct MTYPE *t, .rad / .imm / .f3a) records are code-neutral here. Left, the tail only: after the roll the original moves the result (`mov edx,eax`), keeps d in edx and uses eax for p->type and the type index; ours keeps d in eax and uses edx. Tried: the tail value in hit / mult / c / xlo / type / yhi (19 / 50 / 39 / 27 / 9 / 9), a (short) cast on the hp read (9), declaration climb 42 + pair swaps 91 (all 9). */
 /* Round 49 (1 compile, read): the 9 lines are the damage variable d of the dice branch: EDX in the original (`mov edx,eax` after FUN_0002c328, `movsx edx` for the hp override, `push edx`), EAX here, with p->type then in EDX; the monster-table reads are [edi + 0x14d8e] (offset register + table symbol) in the original. Not traced further this round. */
 /* NEAR MISS (round 45, module 0x186c4 -oa, 35 instruction lines, 888/889): structure equal to the original (docs/data/r44/sd.py: 5 lines). Left: (1) in the last else branch the original copies the roll to edx at once (`mov edx,eax`) and tests p->type in eax; ours keeps the damage in eax and the type temp in edx; (2) frame slots: original [esp+4] mult, +8 r, +0xc ylo, +0x10 the stepped &B00064d80_ay[i], +0x14 dice, +0x18 t; ours +4 the stepped address, +8 t, +0xc mult, +0x10 r, +0x14 ylo, +0x18 dice. Tried (14 compiles + a 42-order declaration climb, no gain): own variable for the tail damage at function scope (45 lines) and block scope (35), own variable for the radius (77, changes structure), operand swap of the 0x58 test, the two declaration orders read off the frame (44). protoscan: callees clean (dice.h in force). */
 /* NEAR MISS (round 23, module 0x186c4 -oa, 91 worklist lines) a. first difference: frame 0x20 vs 0x1c and the record address: ours steps a pointer o (edi), the original multiplies i*0x16 at each use (imul ebx,ebp,0x16); decision: the stepped pointer o is not in the source - the calls take &B00064d80_ay[i]. c. done (1 real): 91 -> 45 lines, size -25 -> -1; left: one extra register copy (mov edx,eax) and registers. 865/889 under -3s -oaimert -oe -s (module 0x186c4 is -oa; without -ol: the original multiplies i*0x16 at every use and keeps i in ebp, no strength reduction; under -ox -oe -oa -ot SHAPE 93/152 lines), SHAPE 27, 130 byte lines (was 903/889, SHAPE 74, 162 under -oimert). Structural round 2026-11-10, from the original: (1) the monster-type flag tests are test byte ptr [t + 0x32], k: the flags are an int (*(int *)(t + 0x32) & k, as in the matched spell_flame_strike; a uchar & k compiles to and/movzx/test) - fixed; (2) d = t[0x16] is read after the type test - fixed. Left: (a) cases 2 and 3 (both & 9) are two code blocks in the original (with eax/edx swapped), ours merges them into one (the 24 bytes); the operand order in case 3 does not separate them; (b) ((unsigned char *)B000755d8_aw) + type * 0x41 is shl/add there, imul here (cost choice under register pressure; &((unsigned char *)B000755d8_aw)[...] same); (c) frame slots of mult/r and register choice in the dice block. */
@@ -231,7 +231,7 @@ void missile_remove(int i)
 #include "world.h"
 struct PRJ { int a, b; short c8, ca; unsigned short s, type; short timer, w12; unsigned short lo : 11, owner : 3, st : 2; };
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, hp; unsigned short w14; };
-extern struct O B00064d80_ay[100];  extern unsigned char *B00072230_c4, DAT_000566c8[];
+extern struct O B00064d80_ay[100];  extern unsigned char *B00072230_c4, g_missile_dice[];
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 
@@ -243,7 +243,7 @@ int missile_hit_monsters(struct PRJ *p, int f)
     int hit; int d; int xlo; struct MTYPE *t; int yhi; struct ITEM *it; int xhi; int type; int mult; int r; unsigned char *dice; int ylo; int i; int c;
     r = 1;
     if (f) {
-        dice = DAT_000566c8 + p->type * 4;
+        dice = g_missile_dice + p->type * 4;
         c = p->owner;
         if (c == 4) mult = 3;
         else {
@@ -319,16 +319,16 @@ struct CHR { char p0[0x10]; unsigned short st; char p12[3]; signed char cls[3]; 
   
 
 #include "dice.h"
-#define DAT_000566c8 ((struct DICE *)DAT_000566c8)
+#define g_missile_dice ((struct DICE *)g_missile_dice)
 #define M000718e0_iO ((char *)&B000718e0_iO)
 #define M000755d0_ao ((unsigned )B000755d0_ao)
 #define M000755d4_ak ((unsigned )B000755d4_ak)
 extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
 #define CH(i) ((struct CHR *)(M000718e0_iO + (i) * 0x248))
-#undef DAT_000566c8
+#undef g_missile_dice
 #undef M000718e0_iO
-#define B00071a14_ff (*(int *)((char *)&B000718e0_iO + 308)) /* STANDIN: view, B000718e0_iO + 0x134 */
-#define B000718f0_hO (*(unsigned short (*)[])((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
+#define g_member0_effects_hi (*(int *)((char *)&B000718e0_iO + 308)) /* STANDIN: view, B000718e0_iO + 0x134 */
+#define g_member0_flags (*(unsigned short (*)[])((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
  
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 void missile_hit_party(struct MS *p, int f)
@@ -339,7 +339,7 @@ void missile_hit_party(struct MS *p, int f)
     ylo = yhi = M000755d4_ak;
     if (f) {
         c = p->type;
-        dice = DAT_000566c8 + c * 4;
+        dice = g_missile_dice + c * 4;
         c = p->own;
         if (c == 4) mult = 3;
         else if (c == 7) mult = 5;
@@ -358,19 +358,19 @@ void missile_hit_party(struct MS *p, int f)
     yhi += 0x8fa0;
     if (p->b < xlo || xhi < p->b || p->a < ylo || yhi < p->a) return;
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
-        if (*(unsigned short *)((char *)&B000718f0_hO + off) & 0xf240) continue;
+        if (*(unsigned short *)((char *)&g_member0_flags + off) & 0xf240) continue;
         if (party_find_npc("VLADISLAV") == k) continue;
         if (f) {
             w = 0;
             d = FUN_0002c328(dice[0], dice[1], dice[2], 0);
             if (dice[3]) d = mult * d;
             if (p->type == 0) {
-                if (party_wears_ring(k, 0x44) || (*(int *)((char *)&B00071a14_ff + off) & 8)) {
+                if (party_wears_ring(k, 0x44) || (*(int *)((char *)&g_member0_effects_hi + off) & 8)) {
                     d = mult * FUN_0002c328(dice[0], dice[1] - 2, dice[2], 0);
                     w = 2;
                 } else w = 0;
             } else if (p->type == 1) {
-                if (*(short *)((char *)&B0007193c_aB + off) == 0x67 || *(short *)((char *)&B0007193e_bP + off) == 0x67) {
+                if (*(short *)((char *)&g_member0_hand0 + off) == 0x67 || *(short *)((char *)&g_member0_hand1 + off) == 0x67) {
                     d = mult * FUN_0002c328(dice[0], dice[1] - 2, dice[2], 0);
                     w = 2;
                 } else w = 0;
@@ -388,7 +388,7 @@ void missile_hit_party(struct MS *p, int f)
 
 
 #undef CHR
-#undef DAT_000566c8
+#undef g_missile_dice
 #undef M000718e0_iO
 #undef M000755d0_ao
 #undef M000755d4_ak
@@ -398,7 +398,7 @@ void missile_hit_party(struct MS *p, int f)
 /* Round 63 (lane AH): MATCH in the module compile. The c19368 form of round 62 (struct MS of the module, party y via the int view, party x as the short scalar) plus one reused difference local d for the two abs() arguments (lane AF catalogue): one conflict node fewer, which puts the savings-6 group and the dx operands the original way. */
 int abs(int);
 #pragma intrinsic(abs)
-#define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
+#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
 
 void missile_play_sound(struct MS *m)
 {
@@ -407,7 +407,7 @@ void missile_play_sound(struct MS *m)
 
     d = ((short *)&m->a)[1] - ((short *)&B000755d4_ak)[1]; /* STANDIN: one reused difference local d for both abs() arguments: one conflict node fewer (21 -> 20), decides the savings-6 / dx operand ties */
     dy = abs(d);
-    d = ((short *)&m->b)[1] - B000755d2_ai; /* STANDIN: second use of the reused difference local d (see above) */
+    d = ((short *)&m->b)[1] - g_party_col; /* STANDIN: second use of the reused difference local d (see above) */
     dx = abs(d);
     snd = -1;
     switch (m->type) {
@@ -424,54 +424,54 @@ void missile_play_sound(struct MS *m)
 /* ---- from src/CODE2/f19418.c */
 /* spell_pick_direction @ 00019418: ask for a casting direction with the mouse */
 extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
-extern unsigned char DAT_0005c02f; extern char *PTR_s_where_do_you_wish_to_cast_000566a8; extern short DAT_00059e31, DAT_00059e33; extern int DAT_0005c658;
+extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
 int spell_pick_direction(int mode)
 {
     int x, y, r;
-    if (DAT_0005c02f == 0) {
-        hud_msg_post(PTR_s_where_do_you_wish_to_cast_000566a8);
+    if (g_opt_step_movement == 0) {
+        hud_msg_post(g_cast_where_prompt);
         hud_msg_draw();
         gfx_page_show_back();
         do {
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
-            x = DAT_00059e31;
-            y = DAT_00059e33;
+            x = g_mouse;
+            y = g_mouse_col;
         } while (x < 4 || x >= 0x104 || y < 0x20 || y >= 0x120);
         if (mode) {
-            r = DAT_0005c658 - (y - 0xa0) / 3;
+            r = g_party_facing - (y - 0xa0) / 3;
             if (r < 0) r += 360;
             if (r >= 360) r -= 360;
         } else r = y - 0x20;
         hud_msg_expire();
         ui_click_flush();
-    } else if (mode) r = DAT_0005c658;
+    } else if (mode) r = g_party_facing;
     else r = 0x80;
     return r;
 }
 
 /* ---- from src/CODE2/f194e0.c */
 /* Round 42: the scan loop indexes the button table by k (`+ k * 0x16`, recipe 127) instead of stepping an offset variable: the stepped register is the compiler's reduced induction, and the x / y parameter tie (round 28: class A at 958) falls the original way. Matches in module 0x186c4 (-oa). */
-/* Round 37 (real 10.0a, module m186c4 -oa, 7 compiles): catalogue rewrites: b = BTN(page, off) reusing the loop's off (r109: n 34, 62 lines), a named page pg = DAT_0005c050 ^ 1 (n 29, 88), nested if / continue for the button test, swapped x compares: 15 lines, n 35. */
+/* Round 37 (real 10.0a, module m186c4 -oa, 7 compiles): catalogue rewrites: b = BTN(page, off) reusing the loop's off (r109: n 34, 62 lines), a named page pg = g_draw_page ^ 1 (n 29, 88), nested if / continue for the button test, swapped x compares: 15 lines, n 35. */
 /* NEAR MISS (round 22): 12 lines in module 0x186c4 (-oa), x/y parameter registers swapped (original x edi, y ebp). Tried: the module's struct O for the entity kind (kept, same code). 1 real compile. */
-/* Round 28 (real trace): class A. x (t1) and y (t3) tie at 958; forcing x first gives 0 lines (x EDI, y EBP). tiewhat: y's node created later (pre-sort 28 -> 0..14) or one node more at several positions. Real compiles: all declaration orders of n,k,off,b and a named p = DAT_0005c050 ^ 1 (outside and inside the loop): no change (15) or worse. */
+/* Round 28 (real trace): class A. x (t1) and y (t3) tie at 958; forcing x first gives 0 lines (x EDI, y EBP). tiewhat: y's node created later (pre-sort 28 -> 0..14) or one node more at several positions. Real compiles: all declaration orders of n,k,off,b and a named p = g_draw_page ^ 1 (outside and inside the loop): no change (15) or worse. */
 /* spell_monster_at_point near miss (221/221): only the registers of the two parameters are swapped (original x=EDI, y=EBP); declaration orders of the locals do not change it; 2026-11-09: all 32 comparison spellings in both x/y orders (y-first gives 6 lines), continue-style tests, param copies tried */
 /* spell_monster_at_point @ 000194e0: find the topmost visible button of the current page under (x, y) */
 extern int mon_type_is_hostile(int), view_sprite_screen_box(void *, int);
 extern unsigned short B00077148_eJ;
-#define B00077152_el (*(unsigned short *)((char *)&B00077148_eJ + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into B00077148_eJ */
-extern int DAT_0005c050; extern unsigned short DAT_0005f038[], B00077148_eJ;
+#define g_draw_list0_order (*(unsigned short *)((char *)&B00077148_eJ + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into B00077148_eJ */
+extern int g_draw_page; extern unsigned short g_view_draw_count[], B00077148_eJ;
 /* struct O: defined above */
 extern struct O B00064d80_ay[100];
 #define BTN(page, off) ((char *)&B00077148_eJ + (page) * 0x2260 + (off))
 int spell_monster_at_point(int x, int y)
 {
     int n, k; char *b;
-    for (n = DAT_0005f038[DAT_0005c050 ^ 1] - 1; n >= 0; n--) {
-        for (k = 0; k < DAT_0005f038[DAT_0005c050 ^ 1]; k++) {
-            if (*(unsigned short *)((char *)&B00077152_el + (DAT_0005c050 ^ 1) * 0x2260 + k * 0x16) == n) break;
+    for (n = g_view_draw_count[g_draw_page ^ 1] - 1; n >= 0; n--) {
+        for (k = 0; k < g_view_draw_count[g_draw_page ^ 1]; k++) {
+            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * 0x2260 + k * 0x16) == n) break;
         }
-        b = BTN(DAT_0005c050 ^ 1, k * 0x16);
+        b = BTN(g_draw_page ^ 1, k * 0x16);
         if (*(unsigned short *)(b + 8) == 0 && mon_type_is_hostile(B00064d80_ay[*(unsigned short *)(b + 6)].type) && view_sprite_screen_box(b, 0)
             && x >= *(unsigned short *)(b + 0xe) && x < *(unsigned short *)(b + 0x10) && y >= *(unsigned short *)(b + 0x12) && y < *(unsigned short *)(b + 0x14))
             return *(unsigned short *)(b + 6);
@@ -484,24 +484,24 @@ int spell_monster_at_point(int x, int y)
 extern int spell_monster_at_point(int x, int y); /* module prototype */
 #define MS T10_MS
 /* Round 36 (spell_monster_at_point in module 0x186c4, real 10.0a, 8 compiles + replay): x / y tie at 958 (two compares each, as in the original); no single removal flips it; inserts at many places, or the cross-block temp t5 moved behind b; local declaration orders (120) do not. A return variable r (8 forms) changes the code (77-78 lines). */
-/* spell_pick_monster @ 000195c0: let the player pick a visible creature with the mouse; -1 when none or cancelled (the mouse is struct MS at DAT_00059e31, recipe 27: under the module's -oa separate shorts joined the conflict list and swapped x/y) */
+/* spell_pick_monster @ 000195c0: let the player pick a visible creature with the mouse; -1 when none or cancelled (the mouse is struct MS at g_mouse, recipe 27: under the module's -oa separate shorts joined the conflict list and swapped x/y) */
 extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void);
 extern int mouse_poll_buttons(void), pf_key_peek(void);
-#define B00077150_dR (*(short *)((char *)&B00077148_eJ + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into B00077148_eJ */
-extern int DAT_0005c050; extern unsigned short DAT_0005f038[];  struct MS { short x, y, b; };
-extern char *PTR_s_no_visible_creatures_upo_000566ac, *PTR_s_upon_which_creature_is_t_000566b0;
+#define g_draw_list0_kind (*(short *)((char *)&B00077148_eJ + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into B00077148_eJ */
+extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct MS { short x, y, b; };
+extern char *g_cast_no_monsters, *g_cast_pick_monster;
 int spell_pick_monster(void)
 {
     int k, off, r, done, x, y;
-    for (k = 0, off = 0; k <= DAT_0005f038[DAT_0005c050 ^ 1]; off += 0x16, k++) {
-        if (*(short *)((char *)&B00077150_dR + (DAT_0005c050 ^ 1) * 0x2260 + off) == 0) break;
+    for (k = 0, off = 0; k <= g_view_draw_count[g_draw_page ^ 1]; off += 0x16, k++) {
+        if (*(short *)((char *)&g_draw_list0_kind + (g_draw_page ^ 1) * 0x2260 + off) == 0) break;
     }
-    if (k == DAT_0005f038[DAT_0005c050 ^ 1]) {
-        hud_msg_post(PTR_s_no_visible_creatures_upo_000566ac);
+    if (k == g_view_draw_count[g_draw_page ^ 1]) {
+        hud_msg_post(g_cast_no_monsters);
         hud_msg_draw();
         return -1;
     }
-    hud_msg_post(PTR_s_upon_which_creature_is_t_000566b0);
+    hud_msg_post(g_cast_pick_monster);
     r = -1;
     done = 0;
     hud_msg_draw();
@@ -515,9 +515,9 @@ int spell_pick_monster(void)
             if (pf_key_peek() == 0x1b) { done = 1; break; }
         }
         if (done) break;
-        if ((*(struct MS *)&DAT_00059e31).b & 2) break;
-        x = (*(struct MS *)&DAT_00059e31).x;
-        y = (*(struct MS *)&DAT_00059e31).y;
+        if ((*(struct MS *)&g_mouse).b & 2) break;
+        x = (*(struct MS *)&g_mouse).x;
+        y = (*(struct MS *)&g_mouse).y;
         if (x >= 4 && x < 0x104 && y >= 0x20 && y < 0x120) {
             r = spell_monster_at_point(x, y - 0x20);
             if (r != -1) break;
@@ -564,7 +564,7 @@ int party_give_item_or_drop(int a, int b, int c, int d, int flag, int i)
 /* spell_conjure_hand_item @ 00019790: party member i readies item `it` (a two-handed weapon 0x80, a shield 0xa5, else one hand): drop what the hands hold, set the hand slots, redraw both hand boxes and start the item's timer */
 extern unsigned char party_slot_identified(int, int);
 extern void party_set_slot_identified(int, int, int), hud_draw_hand_button(int, int, int);
-extern struct OPENC DAT_00056fa0[];
+extern struct OPENC g_open_container[];
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b)
 {
@@ -602,10 +602,10 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
     else if (h2 == -1) w = 1;
     else w = party_give_item_or_drop(h1, h2, c1, c2, ok1, i);
     if (w == 1) {
-        DAT_00056fa0[i].kind = -1;
-        DAT_00056fa0[i].type = -1;
-        DAT_00056fa0[i].st = -1;
-        DAT_00056fa0[i].item = -1;
+        g_open_container[i].kind = -1;
+        g_open_container[i].type = -1;
+        g_open_container[i].st = -1;
+        g_open_container[i].item = -1;
     }
     if (it == 0x80) {
         M000718e0_iO[i].inv[14] = it;
@@ -636,9 +636,9 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
         snd_sfx_flush_queue();
     }
     y = w * 33 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
-    gfx_page_copy_region(DAT_0005c050, 0x114, y, 0x20, 0x10);
+    gfx_page_copy_region(g_draw_page, 0x114, y, 0x20, 0x10);
     y2 = (w ^ 1) * 33 + 4 + i % 2 * 0x35 + i / 2 * 0xd3;
-    gfx_page_copy_region(DAT_0005c050, 0x114, y2, 0x20, 0x10);
+    gfx_page_copy_region(g_draw_page, 0x114, y2, 0x20, 0x10);
     if (bit != -1) {
         M000718e0_iO[i].f1c2 |= bit;
         (&M000718e0_iO[i].f1c6)[k] = a * b + clock_game_ticks();
@@ -652,21 +652,21 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
 /* spell_play_fx @ 00019b4c: play spell effect fx over the portrait of party member who, or over every standing member when all is set */
 struct FX { int img, x, y; unsigned char n, fr[20]; };
 extern void sys_frame_mark(void), hud_draw_party_panels(int), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), snd_sfx_flush_queue(void), sys_wait_ticks(unsigned, int);
-extern struct FX DAT_000566ec[]; extern unsigned char DAT_0005cf5a;  extern int B000758dc_cl, DAT_0005c050; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
+extern struct FX g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int B000758dc_cl, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 void spell_play_fx(int who, int fx, int all)
 {
     struct FX *e; unsigned char *f, *g, *h; int y, k, j, p;
-    e = &DAT_000566ec[fx];
+    e = &g_spell_fx_anims[fx];
     f = e->fr;
     if (!all) {
         y = who % 2 * 0x35 + who / 2 * 0xd3;
         for (k = 0; k < e->n; k++) {
             sys_frame_mark();
-            (&DAT_0005cf5a)[who] = 1;
+            (&g_portrait_dirty)[who] = 1;
             hud_draw_party_panels(0);
             gfx_draw_res(*f, e->x, y + e->y, B000758dc_cl + e->img, 0);
             if (fx == 5) gfx_draw_res(*f, e->x, y + 0x21 + e->y, B000758dc_cl + e->img, 0);
-            gfx_page_copy_region(DAT_0005c050, 0x113, y, 0x7d, 0x35);
+            gfx_page_copy_region(g_draw_page, 0x113, y, 0x7d, 0x35);
             snd_sfx_flush_queue();
             f++;
             sys_wait_ticks(3, 0);
@@ -676,22 +676,22 @@ void spell_play_fx(int who, int fx, int all)
             sys_frame_mark();
             h = g;
             for (p = 0; p < 4; p++) {
-                if (B000718f0_hO[p * 0x124] < 0x4000) {
+                if (g_member0_flags[p * 0x124] < 0x4000) {
                     y = p % 2 * 0x35 + p / 2 * 0xd3;
-                    (&DAT_0005cf5a)[p] = 1;
+                    (&g_portrait_dirty)[p] = 1;
                     hud_draw_party_panels(0);
                     gfx_draw_res(*h, e->x, y + e->y, B000758dc_cl + e->img, 0);
                     if (fx == 5) gfx_draw_res(*h, e->x, y + 0x21 + e->y, B000758dc_cl + e->img, 0);
                 }
             }
-            gfx_page_copy_region(DAT_0005c050, 0x113, 0, 0x7d, 0x140);
+            gfx_page_copy_region(g_draw_page, 0x113, 0, 0x7d, 0x140);
             snd_sfx_flush_queue();
             sys_wait_ticks(3, 0);
         }
     }
-    (&DAT_0005cf5a)[who] = 1;
+    (&g_portrait_dirty)[who] = 1;
     hud_draw_party_panels(0);
-    gfx_page_copy_region(DAT_0005c050, 0x113, y, 0x7d, 0x35);
+    gfx_page_copy_region(g_draw_page, 0x113, y, 0x7d, 0x35);
 }
 
 #undef FX
@@ -704,9 +704,9 @@ extern int FUN_0002c328(int, int, int, int), party_class_level(int, int);
 extern void hud_msg_post(char *);
 struct PC { char name[0x10]; unsigned short flags; char p12[2]; unsigned char race; char p15[7]; short hp, maxhp, lv[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[0x248 - 0x136]; };
 
-extern char DAT_0005759c[];
-extern char *PTR_s__s_is_still_alive__000566c4, *PTR_s__s_cannot_be_resurrected__000566b8, *PTR_s__s_is_resurrected__000566b4, *PTR_s_you_cannot_resurrect_an_elf__000566bc;
-extern unsigned char DAT_0005cf5a; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
+extern char g_text_buf[];
+extern char *g_member_still_alive, *g_member_not_resurrectable, *g_member_resurrected, *g_no_resurrect_elf;
+extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 #define FL1(p) (((unsigned char *)&M000718e0_iO[p].flags)[1])
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 int spell_apply_cure(int spell, int m, int c)
@@ -721,32 +721,32 @@ int spell_apply_cure(int spell, int m, int c)
         break;
     case 0x7b:
         if (!(M000718e0_iO[m].flags & 0x4000)) {
-            sprintf(DAT_0005759c, PTR_s__s_is_still_alive__000566c4, M000718e0_iO[m].name);
+            sprintf(g_text_buf, g_member_still_alive, M000718e0_iO[m].name);
             r = 0;
-            hud_msg_post(DAT_0005759c);
+            hud_msg_post(g_text_buf);
             break;
         }
         if (M000718e0_iO[m].flags & 0x8000) break;
         if (M000718e0_iO[m].race != 5) {
             if (M000718e0_iO[m].lv[0] == 0 || M000718e0_iO[m].lv[1] == 0 || M000718e0_iO[m].lv[2] == 0) {
-                sprintf(DAT_0005759c, PTR_s__s_cannot_be_resurrected__000566b8, M000718e0_iO[m].name);
-                hud_msg_post(DAT_0005759c);
+                sprintf(g_text_buf, g_member_not_resurrectable, M000718e0_iO[m].name);
+                hud_msg_post(g_text_buf);
                 r = 0;
             } else if (M000718e0_iO[m].b37 && M000718e0_iO[m].b37 - M000718e0_iO[m].b36 < 5) {
                 M000718e0_iO[m].hp = 1;
                 FL1(m) &= 0xbf;
-                (&DAT_0005cf5a)[m] = 1;
+                (&g_portrait_dirty)[m] = 1;
                 M000718e0_iO[m].b37--;
-                sprintf(DAT_0005759c, PTR_s__s_is_resurrected__000566b4, M000718e0_iO[m].name);
+                sprintf(g_text_buf, g_member_resurrected, M000718e0_iO[m].name);
                 r = 1;
-                hud_msg_post(DAT_0005759c);
+                hud_msg_post(g_text_buf);
             } else {
-                sprintf(DAT_0005759c, PTR_s__s_cannot_be_resurrected__000566b8, M000718e0_iO[m].name);
+                sprintf(g_text_buf, g_member_not_resurrectable, M000718e0_iO[m].name);
                 r = 0;
-                hud_msg_post(DAT_0005759c);
+                hud_msg_post(g_text_buf);
             }
         } else {
-            hud_msg_post(PTR_s_you_cannot_resurrect_an_elf__000566bc);
+            hud_msg_post(g_no_resurrect_elf);
             r = 0;
         }
         break;
@@ -779,7 +779,7 @@ int spell_apply_cure(int spell, int m, int c)
         break;
     case 0x82:
         M000718e0_iO[m].flags &= 0x1c0;
-        (&DAT_0005cf5a)[m] = 1;
+        (&g_portrait_dirty)[m] = 1;
         M000718e0_iO[m].hp = M000718e0_iO[m].maxhp;
         break;
     case 0x71:
@@ -817,42 +817,42 @@ extern void hud_draw_party_panels(int), hud_msg_post(char *), hud_msg_draw(void)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 extern int mouse_poll_buttons(void), clock_game_ticks(void), party_class_level(int, int);
-extern unsigned char DAT_0005cf5a, DAT_0005d681, DAT_0005d682; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
-extern char *PTR_s_cast_spell_on_which_character_000566c0;
+extern unsigned char g_portrait_dirty, g_spellpanel_open, g_spellpanel_open_1; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
+extern char *g_cast_pick_member;
 struct MS { short x, y, b; };
 
-extern char DAT_0005d684[];
+extern char g_click_boxes[];
 extern int B000758d4_jG;
-#define DAT_0005d684 ((short (*)[4])DAT_0005d684)
+#define g_click_boxes ((short (*)[4])g_click_boxes)
 /*-*/
 int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, int flag, int mul)
 {
     int k, i, my, s1, done, s2, r, mx;
 
-    (&DAT_0005cf5a)[0] = 1;
-    (&DAT_0005cf5a)[1] = 1;
-    (&DAT_0005cf5a)[2] = 1;
-    (&DAT_0005cf5a)[3] = 1;
-    s1 = DAT_0005d681;
-    DAT_0005d681 = 0;
-    s2 = DAT_0005d682;
-    DAT_0005d682 = 0;
+    (&g_portrait_dirty)[0] = 1;
+    (&g_portrait_dirty)[1] = 1;
+    (&g_portrait_dirty)[2] = 1;
+    (&g_portrait_dirty)[3] = 1;
+    s1 = g_spellpanel_open;
+    g_spellpanel_open = 0;
+    s2 = g_spellpanel_open_1;
+    g_spellpanel_open_1 = 0;
     hud_draw_party_panels(1);
-    hud_msg_post(PTR_s_cast_spell_on_which_character_000566c0);
+    hud_msg_post(g_cast_pick_member);
     hud_msg_draw();
     done = 0;
     r = 1;
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if ((*(struct MS *)&DAT_00059e31).b & 2) {
+        if ((*(struct MS *)&g_mouse).b & 2) {
             r = 0;
             done = 1;
         } else {
-            mx = (*(struct MS *)&DAT_00059e31).x;
-            my = (*(struct MS *)&DAT_00059e31).y;
+            mx = (*(struct MS *)&g_mouse).x;
+            my = (*(struct MS *)&g_mouse).y;
             for (k = 4; k <= 16; k += 4) {
-                if (mx >= DAT_0005d684[k][0] && mx <= DAT_0005d684[k][2] && my >= DAT_0005d684[k][1] && my <= DAT_0005d684[k][3]) {
+                if (mx >= g_click_boxes[k][0] && mx <= g_click_boxes[k][2] && my >= g_click_boxes[k][1] && my <= g_click_boxes[k][3]) {
                     i = k / 4 - 1;
                     if (spell == 0x7b) {
                         if (M000718e0_iO[i].fl & 0x8000) break;
@@ -886,14 +886,14 @@ int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, i
         }
     }
     hud_msg_expire();
-    DAT_0005d681 = s1;
-    DAT_0005d682 = s2;
-    (&DAT_0005cf5a)[0] = 1;
-    (&DAT_0005cf5a)[1] = 1;
-    (&DAT_0005cf5a)[2] = 1;
-    (&DAT_0005cf5a)[3] = 1;
-    if (DAT_0005d681) DAT_0005d681 = 2;
-    if (DAT_0005d682) DAT_0005d682 = 2;
+    g_spellpanel_open = s1;
+    g_spellpanel_open_1 = s2;
+    (&g_portrait_dirty)[0] = 1;
+    (&g_portrait_dirty)[1] = 1;
+    (&g_portrait_dirty)[2] = 1;
+    (&g_portrait_dirty)[3] = 1;
+    if (g_spellpanel_open) g_spellpanel_open = 2;
+    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
     hud_draw_party_panels(1);
     ui_click_flush();
     return r;
@@ -902,36 +902,36 @@ int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, i
 #undef M000718e0_iO
 #undef snd_sfx_queue
 #undef MS
-#undef DAT_0005d684
+#undef g_click_boxes
 /* ---- from src/CODE2/f1a5bc.c */
 /* ui_hide_side_panels @ 0001a5bc: mark the four portraits and remember/clear the two side panels, then redraw */
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh; extern void hud_draw_party_panels(int);
+extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int B00062ba0_hT, B00062ba4_hh; extern void hud_draw_party_panels(int);
 void ui_hide_side_panels(void)
 {
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
-    B00062ba0_hT = DAT_0005d681;
-    DAT_0005d681 = 0;
-    B00062ba4_hh = DAT_0005d682;
-    DAT_0005d682 = 0;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
+    B00062ba0_hT = g_spellpanel_open;
+    g_spellpanel_open = 0;
+    B00062ba4_hh = g_spellpanel_open_1;
+    g_spellpanel_open_1 = 0;
     hud_draw_party_panels(1);
 }
 
 /* ---- from src/CODE2/f1a60c.c */
 /* ui_restore_side_panels @ 0001a60c: restore the two side panels saved by ui_hide_side_panels and redraw */
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh; extern void hud_draw_party_panels(int);
+extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int B00062ba0_hT, B00062ba4_hh; extern void hud_draw_party_panels(int);
 void ui_restore_side_panels(void)
 {
-    DAT_0005d681 = B00062ba0_hT;
-    DAT_0005d682 = B00062ba4_hh;
-    if (DAT_0005d681) DAT_0005d681 = 2;
-    if (DAT_0005d682) DAT_0005d682 = 2;
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
+    g_spellpanel_open = B00062ba0_hT;
+    g_spellpanel_open_1 = B00062ba4_hh;
+    if (g_spellpanel_open) g_spellpanel_open = 2;
+    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
 }
 
@@ -939,37 +939,37 @@ void ui_restore_side_panels(void)
 extern void spell_play_fx(int who, int fx, int all); /* module prototype */
 /* spell_party_buff @ 0001a668: camp overnight: fade, run the night, restore the party flags and set the wake-up timers */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
-#define B00071a6a_fy (*(int *)((char *)&B000718e0_iO + 394)) /* STANDIN: view, B000718e0_iO + 0x18a */
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
+#define g_member0_timer21 (*(int *)((char *)&B000718e0_iO + 394)) /* STANDIN: view, B000718e0_iO + 0x18a */
+extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int B00062ba0_hT, B00062ba4_hh;
 void spell_party_buff(int i)
 {
     int k, off, t;
     snd_sfx_queue(((char *)B000758d4_jG) + 0x3e, 0xff, 0, 1);
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
-    B00062ba0_hT = DAT_0005d681;
-    DAT_0005d681 = 0;
-    B00062ba4_hh = DAT_0005d682;
-    DAT_0005d682 = 0;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
+    B00062ba0_hT = g_spellpanel_open;
+    g_spellpanel_open = 0;
+    B00062ba4_hh = g_spellpanel_open_1;
+    g_spellpanel_open_1 = 0;
     hud_draw_party_panels(1);
     spell_play_fx(i, 2, 1);
-    DAT_0005d681 = B00062ba0_hT;
-    DAT_0005d682 = B00062ba4_hh;
-    if (DAT_0005d681) DAT_0005d681 = 2;
-    if (DAT_0005d682) DAT_0005d682 = 2;
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
+    g_spellpanel_open = B00062ba0_hT;
+    g_spellpanel_open_1 = B00062ba4_hh;
+    if (g_spellpanel_open) g_spellpanel_open = 2;
+    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&B000718f0_hO) + off) & 0x8000)) {
-            (&DAT_0005cf5a)[k] = 1;
-            *(int *)((char *)&B00071a14_ff + off) |= 0x20;
+        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + off) & 0x8000)) {
+            (&g_portrait_dirty)[k] = 1;
+            *(int *)((char *)&g_member0_effects_hi + off) |= 0x20;
             t = party_class_level(3, i) * 0x438;
-            *(int *)((char *)&B00071a6a_fy + off) = clock_game_ticks() + t;
+            *(int *)((char *)&g_member0_timer21 + off) = clock_game_ticks() + t;
         }
     }
 }
@@ -980,33 +980,33 @@ extern void spell_play_fx(int who, int fx, int all); /* module prototype */
 #include "chars.h"
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 extern void hud_draw_party_panels(int);
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
+extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int B00062ba0_hT, B00062ba4_hh;
 void spell_invisibility(int i)
 {
     int k, off;
     snd_sfx_queue(((char *)B000758d4_jG) + 0x30, 0xff, 0, 1);
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
-    B00062ba0_hT = DAT_0005d681;
-    DAT_0005d681 = 0;
-    B00062ba4_hh = DAT_0005d682;
-    DAT_0005d682 = 0;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
+    B00062ba0_hT = g_spellpanel_open;
+    g_spellpanel_open = 0;
+    B00062ba4_hh = g_spellpanel_open_1;
+    g_spellpanel_open_1 = 0;
     hud_draw_party_panels(1);
     spell_play_fx(i, 2, 1);
-    DAT_0005d681 = B00062ba0_hT;
-    DAT_0005d682 = B00062ba4_hh;
-    if (DAT_0005d681) DAT_0005d681 = 2;
-    if (DAT_0005d682) DAT_0005d682 = 2;
-    DAT_0005cf5a = 1;
-    DAT_0005cf5b = 1;
-    DAT_0005cf5c = 1;
-    DAT_0005cf5d = 1;
+    g_spellpanel_open = B00062ba0_hT;
+    g_spellpanel_open_1 = B00062ba4_hh;
+    if (g_spellpanel_open) g_spellpanel_open = 2;
+    if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+    g_portrait_dirty = 1;
+    g_portrait_dirty_1 = 1;
+    g_portrait_dirty_2 = 1;
+    g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&B000718f0_hO) + off) & 0x8000)) {
-            (&DAT_0005cf5a)[k] = 1;
+        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + off) & 0x8000)) {
+            (&g_portrait_dirty)[k] = 1;
             B000718e0_iO[i].f132 |= 0x20;
         }
     }
@@ -1018,37 +1018,37 @@ extern void spell_play_fx(int who, int fx, int all); /* module prototype */
 #define member_add_strength ((int (*)(int, int))member_add_strength)
 /* spell_pray_boost @ 0001a8a0: party member i prays/meditates: fade, run the time, set the next prayer time and memorise spells; 0 when already done (n = q; n++ keeps n in the register of the quotient as in the original under the module's -oa; n = q + 1 put it in a new one) */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
-#define B00071a13_eo (*(int *)((char *)&B000718e0_iO + 307)) /* STANDIN: view, B000718e0_iO + 0x133 */
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
+#define g_member0_effects_byte1 (*(int *)((char *)&B000718e0_iO + 307)) /* STANDIN: view, B000718e0_iO + 0x133 */
+extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int B00062ba0_hT, B00062ba4_hh;
 #define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
 #define CH8(sym, i) (*((unsigned char *)&sym + (i) * 0x248))
 int spell_pray_boost(int i)
 {
     int t, n, r;
-    if (CH(B00071a13_eo, i) & 0x10) {
+    if (CH(g_member0_effects_byte1, i) & 0x10) {
         r = 0;
     } else {
         snd_sfx_queue(((char *)B000758d4_jG) + 0x1a, 0xff, 0, 1);
-        DAT_0005cf5a = 1;
-        DAT_0005cf5b = 1;
-        DAT_0005cf5c = 1;
-        DAT_0005cf5d = 1;
-        B00062ba0_hT = DAT_0005d681;
-        DAT_0005d681 = 0;
-        B00062ba4_hh = DAT_0005d682;
-        DAT_0005d682 = 0;
+        g_portrait_dirty = 1;
+        g_portrait_dirty_1 = 1;
+        g_portrait_dirty_2 = 1;
+        g_portrait_dirty_3 = 1;
+        B00062ba0_hT = g_spellpanel_open;
+        g_spellpanel_open = 0;
+        B00062ba4_hh = g_spellpanel_open_1;
+        g_spellpanel_open_1 = 0;
         hud_draw_party_panels(1);
         spell_play_fx(i, 2, 0);
-        DAT_0005d681 = B00062ba0_hT;
-        DAT_0005d682 = B00062ba4_hh;
-        if (DAT_0005d681) DAT_0005d681 = 2;
-        if (DAT_0005d682) DAT_0005d682 = 2;
-        DAT_0005cf5a = 1;
-        DAT_0005cf5b = 1;
-        DAT_0005cf5c = 1;
-        DAT_0005cf5d = 1;
+        g_spellpanel_open = B00062ba0_hT;
+        g_spellpanel_open_1 = B00062ba4_hh;
+        if (g_spellpanel_open) g_spellpanel_open = 2;
+        if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+        g_portrait_dirty = 1;
+        g_portrait_dirty_1 = 1;
+        g_portrait_dirty_2 = 1;
+        g_portrait_dirty_3 = 1;
         hud_draw_party_panels(1);
-        CH(B00071a13_eo, i) |= 0x10;
+        CH(g_member0_effects_byte1, i) |= 0x10;
         t = party_class_level(3, i) * 0x438;
         CH(B000718e0_iO[0].t[12], i) = clock_game_ticks() + t;
         n = party_class_level(3, i) / 3;
@@ -1071,36 +1071,36 @@ int spell_pray_boost(int i)
 extern void spell_play_fx(int who, int fx, int all); /* module prototype */
 /* spell_study_boost @ 0001aa30: party member i studies the spell book: fade, run the time, set the next study time and learn spells; 0 when already done */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
-extern unsigned char DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern int B00062ba0_hT, B00062ba4_hh;
+extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int B00062ba0_hT, B00062ba4_hh;
 #define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
 #define CH8(sym, i) (*((unsigned char *)&sym + (i) * 0x248))
 int spell_study_boost(int i)
 {
     int t, n, r;
-    if (CH(B00071a13_eo, i) & 0x20) {
+    if (CH(g_member0_effects_byte1, i) & 0x20) {
         r = 0;
     } else {
         snd_sfx_queue(((char *)B000758d4_jG) + 0x19, 0xff, 0, 1);
-        DAT_0005cf5a = 1;
-        DAT_0005cf5b = 1;
-        DAT_0005cf5c = 1;
-        DAT_0005cf5d = 1;
-        B00062ba0_hT = DAT_0005d681;
-        DAT_0005d681 = 0;
-        B00062ba4_hh = DAT_0005d682;
-        DAT_0005d682 = 0;
+        g_portrait_dirty = 1;
+        g_portrait_dirty_1 = 1;
+        g_portrait_dirty_2 = 1;
+        g_portrait_dirty_3 = 1;
+        B00062ba0_hT = g_spellpanel_open;
+        g_spellpanel_open = 0;
+        B00062ba4_hh = g_spellpanel_open_1;
+        g_spellpanel_open_1 = 0;
         hud_draw_party_panels(1);
         spell_play_fx(i, 2, 0);
-        DAT_0005d681 = B00062ba0_hT;
-        DAT_0005d682 = B00062ba4_hh;
-        if (DAT_0005d681) DAT_0005d681 = 2;
-        if (DAT_0005d682) DAT_0005d682 = 2;
-        DAT_0005cf5a = 1;
-        DAT_0005cf5b = 1;
-        DAT_0005cf5c = 1;
-        DAT_0005cf5d = 1;
+        g_spellpanel_open = B00062ba0_hT;
+        g_spellpanel_open_1 = B00062ba4_hh;
+        if (g_spellpanel_open) g_spellpanel_open = 2;
+        if (g_spellpanel_open_1) g_spellpanel_open_1 = 2;
+        g_portrait_dirty = 1;
+        g_portrait_dirty_1 = 1;
+        g_portrait_dirty_2 = 1;
+        g_portrait_dirty_3 = 1;
         hud_draw_party_panels(1);
-        CH(B00071a13_eo, i) |= 0x20;
+        CH(g_member0_effects_byte1, i) |= 0x20;
         t = party_class_level(3, i) * 0x438;
         CH(B000718e0_iO[0].t[13], i) = clock_game_ticks() + t;
         n = party_class_level(3, i) / 3 + 1;
@@ -1184,7 +1184,7 @@ extern void spell_effect_expire(int who, unsigned e); /* module prototype */
 extern void party_expire_effects(void); /* module prototype */
 /* spell_dispel_magic @ 0001ad24: end the timed effects of party member who (-1: all four): first the 26 condition bits, then the 9 spell-effect slots */
 
- extern unsigned char DAT_0005cf5a; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
+ extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 #define CH(k, a) (*(int *)((char *)&a + (k) * 0x248))
 void spell_dispel_magic(int who)
 {
@@ -1192,16 +1192,16 @@ void spell_dispel_magic(int who)
     if (who == -1) { lo = 0; hi = 4; }
     else { lo = who; hi = who + 1; }
     for (k = lo; k < hi; k++) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&B000718f0_hO) + k * 0x248) & 0x8000))
+        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + k * 0x248) & 0x8000))
             for (j = 0; j < 0x1a; j++) if (CH(k, B000718e0_iO[0].f132) & (1 << j)) spell_effect_expire(k, j);
     }
     for (k = lo; k < hi; k++) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&B000718f0_hO) + k * 0x248) & 0x8000))
+        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + k * 0x248) & 0x8000))
             for (j = 0; j < 9; j++) {
                 if (CH(k, B000718e0_iO[0].f1c2) & (1 << j)) {
                     CH(k, B000718e0_iO[0].f1c2) ^= 1 << j;
-                    (&DAT_0005cf5a)[k] = 1;
-                    *(int *)((char *)&B00071aa2_ht + k * 0x248 + 4 + j * 4) = 0;
+                    (&g_portrait_dirty)[k] = 1;
+                    *(int *)((char *)&g_member0_item_effects + k * 0x248 + 4 + j * 4) = 0;
                     spell_item_expire(k, j);
                 }
             }
@@ -1214,7 +1214,7 @@ void spell_dispel_magic(int who)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 /* spell_wizard_eye @ 0001ae30: fly a missile along the view direction until it hits something (the step is an int d[2] array: d[0] = dy, d[1] = dx) */
 extern void move_step_vector(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short move_can_stand_at(int, int, int);
-extern int B000755d0_ao, B000755d4_ak, DAT_0005c658;
+extern int B000755d0_ao, B000755d4_ak, g_party_facing;
 void spell_wizard_eye(void)
 {
     int x, y, d[2];
@@ -1222,7 +1222,7 @@ void spell_wizard_eye(void)
     y = B000755d4_ak;
     snd_sfx_queue((*(char **)&B000758d4_jG) + 0x48, 0xff, 0, 1);
     while (1) {
-        move_step_vector(&d[1], &d[0], 0x5000, DAT_0005c658);
+        move_step_vector(&d[1], &d[0], 0x5000, g_party_facing);
         B000755d0_ao += d[1];
         B000755d4_ak += d[0];
         if (move_can_stand_at(B000755d4_ak, B000755d0_ao, -2) == 0) break;
@@ -1242,7 +1242,7 @@ void spell_wizard_eye(void)
 struct ENT { int y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
 struct MT { char name[0x16]; unsigned short rad; char p18[0x16]; unsigned f2e : 31, nokill : 1; int imm; char p36[0xf]; };
-#define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
+#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
   extern unsigned char *B00072230_c4;
 void spell_death_spell(int who)
 {
@@ -1250,8 +1250,8 @@ void spell_death_spell(int who)
     { extern int B000755e0_bo, B000755e4_bk; int d; d = B000755e0_bo; d = B000755e4_bk; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
 
     n = FUN_0002c328(4, 20, 0, 0);
-    x0 = B000755d2_ai - 1;
-    y0 = B000755d6_ae - 1;
+    x0 = g_party_col - 1;
+    y0 = g_party_row - 1;
     snd_sfx_queue((char *)(B000758d4_jG + 0x12), 0xff, 0, 1);
     for (j = 0; j < 2; j++) {
         if (y0 + j >= 0 && y0 + j < B00075618_b1.h) {
@@ -1301,13 +1301,13 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
 {
     union FX x; int r; int a; int cell; int save; int dx; int done; int i; int dy; int k; unsigned char *t; int rr; int ang; /* STANDIN: ray step as two scalars dx = d[1], dy = d[0]; declaration order searched (frame slot order) */
 
-    save = DAT_0005c02f;
-    DAT_0005c02f = 0;
+    save = g_opt_step_movement;
+    g_opt_step_movement = 0;
     for (a = a0; ; a++) { if (a > a1) break; { /* STANDIN: exit test as a break (block order: do-loop zero in EDI) */
         int hit; union FX y; /* STANDIN: block-scoped (late ids: slot order) */
         rr = rand(); /* STANDIN: rr built in two statements: the hoisted (rr & 7) << 6 is computed in rr's register */
         rr = (unsigned)rr * 3 >> 15;
-        ang = DAT_0005c658 + a;
+        ang = g_party_facing + a;
         while (ang < 0) ang += 360;
         while (ang >= 360) ang -= 360;
         move_step_vector(&dx, &dy, 0xa000, ang);
@@ -1318,7 +1318,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
             x.v += dx;
         }
         if (y.s.i > B00075618_b1.h || x.s.i > B00075618_b1.w) {
-            DAT_0005c02f = save;
+            g_opt_step_movement = save;
             return;
         }
         hit = 0;
@@ -1336,10 +1336,10 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
             } else if (M000698e0_b7[cell].lo) hit = 1;
             if (hit) break;
             if (mark) {
-                for (i = 0; i < DAT_0005c038; i++)
+                for (i = 0; i < g_missile_count; i++)
                     if (M000748ec_bk[i].cell == cell) break;
-            } else i = DAT_0005c038;
-            if (i == DAT_0005c038) {
+            } else i = g_missile_count;
+            if (i == g_missile_count) {
                 M000748ec_bk[i].b.v = x.v;
                 M000748ec_bk[i].a.v = y.v;
                 if (mark) {
@@ -1350,7 +1350,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
                 M000748ec_bk[i].type = kind;
                 M000748ec_bk[i].fr = rr;
                 if (kind == 8) M000748ec_bk[i].fr = (unsigned)rand() * 3 >> 15;
-                DAT_0005c038++;
+                g_missile_count++;
                 for (k = 0; k <= B00075618_b1.nent; k++) {
                     if (!(M00064d80_ay[k].fl & 0x2000000) && M00064d80_ay[k].s == cell && (M00064d80_ay[k].fl & 0x10000000) && M00064d80_ay[k].hp != 0) {
                         if (kind == 0xb) {
@@ -1380,15 +1380,15 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
     gfx_present_page();
     done = 0;
     do {
-        for (i = 0; i < DAT_0005c038; i++) {
+        for (i = 0; i < g_missile_count; i++) {
             if (M000748ec_bk[i].type == kind) {
                 missile_remove(i);
                 break;
             }
         }
-        if (i == DAT_0005c038) done = 1;
+        if (i == g_missile_count) done = 1;
     } while (!done);
-    DAT_0005c02f = save;
+    g_opt_step_movement = save;
 }
 
 #undef M000748ec_bk
@@ -1403,22 +1403,22 @@ extern void missile_remove(int i); /* module prototype */
 #define combat_damage_monster ((void (*)(void *, int, int, int, int))combat_damage_monster)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void);
-#define B00064d8c_bX (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
-#define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
-#define B00064d84_aE (*(int *)((char *)&B00064d80_ay + 4)) /* STANDIN: view, B00064d80_ay + 0x4 */
-extern int DAT_0005c038; 
-#define CORPSE(o) ((char *)&B000748ec_bk + DAT_0005c038 * 0x16 + (o))
+#define g_monster0_cell (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
+#define g_monster0_type (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
+#define g_monster0_col_frac (*(int *)((char *)&B00064d80_ay + 4)) /* STANDIN: view, B00064d80_ay + 0x4 */
+extern int g_missile_count; 
+#define CORPSE(o) ((char *)&B000748ec_bk + g_missile_count * 0x16 + (o))
 void spell_flame_strike(int i)
 {
     int r, v; char *mon;
-    v = *(int *)((char *)&B00064d84_aE + i * 0x16);
+    v = *(int *)((char *)&g_monster0_col_frac + i * 0x16);
     *(short *)CORPSE(0xe) = 10;
     *(int *)CORPSE(4) = v;
     *(int *)CORPSE(0) = *(int *)((char *)&(*(int *)&B00064d80_ay) + i * 0x16);
-    *(unsigned short *)CORPSE(0xc) = *(unsigned short *)((char *)&B00064d8c_bX + i * 0x16);
-    DAT_0005c038++;
+    *(unsigned short *)CORPSE(0xc) = *(unsigned short *)((char *)&g_monster0_cell + i * 0x16);
+    g_missile_count++;
     r = FUN_0002c328(6, 8, 0, 0);
-    mon = B00072230_c4 + *(unsigned short *)((char *)&B00064d8e_a6 + i * 0x16) * 0x45;
+    mon = B00072230_c4 + *(unsigned short *)((char *)&g_monster0_type + i * 0x16) * 0x45;
     if (!(*(int *)(mon + 0x32) & 0x21)) combat_damage_monster((char *)&(*(int *)&B00064d80_ay) + i * 0x16, (int)mon, i, r, 0);
     snd_sfx_queue(((char *)B000758d4_jG) + 0x20, 0xff, 0, 1);
     view_render_frame();
@@ -1434,7 +1434,7 @@ void spell_flame_strike(int i)
     view_render_frame();
     gfx_present_page();
     snd_sfx_flush_queue();
-    missile_remove(DAT_0005c038 - 1);
+    missile_remove(g_missile_count - 1);
 }
 
 #undef B00072230_c4
@@ -1454,7 +1454,7 @@ void spell_flame_strike(int i)
 #define combat_damage_monster ((void (*)(char *, char *, int, int, int))combat_damage_monster)
 void *memset(void *, int, unsigned);
 extern int party_class_level(int, int); 
-  extern int B000755d4_ak, B000755d0_ao; extern signed char DAT_000567b2[];
+  extern int B000755d4_ak, B000755d0_ao; extern signed char g_turn_undead_table[];
 #define EI(k, o) (*(int *)(M00064d80_ay + (k) + (o)))
 #define EU(k, o) (*(unsigned short *)(M00064d80_ay + (k) + (o)))
 /* Round 54 (8 compiles + trace): slots k / roll / lv rotated (here k, roll, lv top-down; original roll, lv, k) and dy in EBX (original EBP); sw.py: only an inserted size-1/2 temp at input 12 .. 59 (or t85 moved). Byte views of the int flag tests change the code (test dword stays in 10.0a: 17-23), byte |= 0x10 (13), k += 1 / k = 0 before the for / nent > k (13). */
@@ -1490,13 +1490,13 @@ void spell_turn_undead(int i, int evil)
         t = B00072230_c4[M00064d80_ay[k].type].hd;
         r = 12 - t + lvl;
         if (n || (t < 6 && left[t - 1])) {
-            if (DAT_000567b2[r] < 0) {
+            if (g_turn_undead_table[r] < 0) {
                 n--;
                 combat_damage_monster(&M00064d80_ay[k], &B00072230_c4[M00064d80_ay[k].type], k, M00064d80_ay[k].hp, 0);
-                if (DAT_000567b2[r] == -2) left[t - 1] = FUN_0002c328(2, 4, 0, 0);
+                if (g_turn_undead_table[r] == -2) left[t - 1] = FUN_0002c328(2, 4, 0, 0);
             } else {
                 if (B00072230_c4[M00064d80_ay[k].type].f31 & 4) roll -= 4;
-                if (DAT_000567b2[r] <= roll) {
+                if (g_turn_undead_table[r] <= roll) {
                     n--;
                     M00064d80_ay[k].fl |= 0x10;
                 }
@@ -1551,8 +1551,8 @@ extern void spell_flame_strike(int i); /* module prototype */
 extern void spell_turn_undead(int i, int evil); /* module prototype */
 /* earlier note (under -oimert): 3466/3463, normalised sdiff 25: spell effect switch. Failure path of the target-picking cases needs the odd else { if (t == -1) r = -1; else r = 0; } (reproduces the original cmp eax,eax stub). Left: (1) the original keeps who live in ebx to the end of the function (returning r + who reproduces cases 0x1 and 0x1a exactly, i.e. some use of who after the switch is missing); (2) case 0x4 multiply-by-0x2a30 register choice (+4 bytes). */
 /* Round 52 (7 compiles): the +14 is the three party_class_level(..) * 0x2a30 sites: the multiply-by-constant expansion copies the call result into EDI here (mov edi,eax ... lea eax,[eax*4]; sub eax,edi; mov edi,eax) where the original copies it into EDX and builds the product in EDI (lea edi,[eax*4]; sub edi,eax); constant first, the product held in t, either site alone: code identical. Allocation of the expansion temps, not reached. */
-extern int B000755d0_ao, B000755d4_ak, DAT_0005c658, B000758d4_jG, DAT_0005f91c, DAT_0005fd08, B00062ba0_hT, B00062ba4_hh;
-extern unsigned char DAT_0005bf38, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_0005d681, DAT_0005d682; extern short DAT_0005f03c, DAT_00056dae; /* STANDIN: scalar declaration of DAT_0005cf5a, see the first one (module head) */
+extern int B000755d0_ao, B000755d4_ak, g_party_facing, B000758d4_jG, g_light_boost, g_see_illusions_count, B00062ba0_hT, B00062ba4_hh;
+extern unsigned char g_world_active, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern short g_detect_undead_count, g_detect_magic_count; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 extern void clock_state_push(int), clock_state_pop(void), party_break_invisibility(int);
 extern void shade_set_boost(int), hud_draw_party_panels(int), party_set_slot_identified(int, int, int);
 extern void hud_party_say(int, int);
@@ -1568,14 +1568,14 @@ extern int party_class_level(int, int), clock_game_ticks(void);
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define M00064d80_ay ((struct MF *)B00064d80_ay)
 #define MTF(t, o) (*(int *)(B00072230_c4 + M00064d80_ay[t].type * 0x45 + (o)))
-#define PF ((unsigned char *)DAT_0005d684 - 0x72a) /* STANDIN: the portrait flags DAT_0005cf5a[] addressed through the neighbouring array DAT_0005d684, so that this function takes no address of DAT_0005cf5a: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory node (pass-1 list as with the old alias) */
+#define PF ((unsigned char *)g_click_boxes - 0x72a) /* STANDIN: the portrait flags g_portrait_dirty[] addressed through the neighbouring array g_click_boxes, so that this function takes no address of g_portrait_dirty: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory node (pass-1 list as with the old alias) */
 /* spell_cast @ 0001b950: cast spell sp for character who */
 int spell_cast(unsigned sp, int who)
 {
     int r, d, t, k;
     r = 1;
     clock_state_push(0);
-    DAT_0005bf38 = 0;
+    g_world_active = 0;
     switch (sp) {
     case 1:
         party_break_invisibility(who);
@@ -1584,7 +1584,7 @@ int spell_cast(unsigned sp, int who)
     case 10:
         d = spell_pick_direction(1);
         party_break_invisibility(who);
-        spell_ray_fan(d - DAT_0005c658, d - DAT_0005c658, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 8, 0, B000755d0_ao, B000755d4_ak);
+        spell_ray_fan(d - g_party_facing, d - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 8, 0, B000755d0_ao, B000755d4_ak);
         break;
     case 0x7a:
         t = spell_pick_monster();
@@ -1594,7 +1594,7 @@ int spell_cast(unsigned sp, int who)
     case 0x35:
         d = spell_pick_direction(1);
         party_break_invisibility(who);
-        spell_ray_fan(d - DAT_0005c658, d - DAT_0005c658, 0x14, FUN_0002c328(3, 6, 0, 0), 0x900, 0, 9, 0x3d, B000755d0_ao, B000755d4_ak);
+        spell_ray_fan(d - g_party_facing, d - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x900, 0, 9, 0x3d, B000755d0_ao, B000755d4_ak);
         break;
     case 0x1f:
         t = spell_pick_monster();
@@ -1614,7 +1614,7 @@ int spell_cast(unsigned sp, int who)
         M000718e0_iO[who].t[1] = clock_game_ticks() + d;
         PF[who] = 1; /* STANDIN: PF view */
         snd_sfx_queue(B000758d4_jG + 0x34, 0xff, 0, 1);
-        shade_set_boost(DAT_0005f91c);
+        shade_set_boost(g_light_boost);
         break;
     case 0x55:
         M000718e0_iO[who].f132 |= 0x400;
@@ -1623,12 +1623,12 @@ int spell_cast(unsigned sp, int who)
         M000718e0_iO[who].t[10] = t + clock_game_ticks();
         PF[who] = 1; /* STANDIN: PF view */
         snd_sfx_queue(B000758d4_jG + 0x35, 0xff, 0, 1);
-        shade_set_boost(DAT_0005f91c);
+        shade_set_boost(g_light_boost);
         break;
     case 3:
         M000718e0_iO[who].f132 |= 0x40000;
         M000718e0_iO[who].t[18] = clock_game_ticks() + 0x438;
-        DAT_0005f03c++;
+        g_detect_undead_count++;
         PF[who] = 1; /* STANDIN: PF view */
         snd_sfx_queue(B000758d4_jG + 0x14, 0xff, 0, 1);
         break;
@@ -1673,9 +1673,9 @@ int spell_cast(unsigned sp, int who)
         PF[1] = 1; /* STANDIN: PF view */
         PF[2] = 1; /* STANDIN: PF view */
         PF[3] = 1; /* STANDIN: PF view */
-        B00062ba0_hT = DAT_0005d681;
-        B00062ba4_hh = DAT_0005d682;
-        DAT_0005d681 = DAT_0005d682 = 0;
+        B00062ba0_hT = g_spellpanel_open;
+        B00062ba4_hh = g_spellpanel_open_1;
+        g_spellpanel_open = g_spellpanel_open_1 = 0;
         hud_draw_party_panels(1);
         spell_play_fx(who, 5, 0);
         ui_restore_side_panels();
@@ -1847,7 +1847,7 @@ int spell_cast(unsigned sp, int who)
         r = spell_cast_on_member(-1, 0x57, 3, -1, 0x10, who, 1, 0);
         break;
     case 0x36:
-        if (!(M000718e0_iO[who].f132 & 0x20000)) DAT_0005fd08++;
+        if (!(M000718e0_iO[who].f132 & 0x20000)) g_see_illusions_count++;
         snd_sfx_queue(B000758d4_jG + 0x46, 0xff, 0, 1);
         M000718e0_iO[who].f132 |= 0x20000;
         t = party_class_level(3, who) * 0x438;
@@ -1865,7 +1865,7 @@ int spell_cast(unsigned sp, int who)
         hud_party_say(who, 0x31d);
         break;
     case 0x53:
-        if (!(M000718e0_iO[who].f132 & 0x100000)) DAT_00056dae++;
+        if (!(M000718e0_iO[who].f132 & 0x100000)) g_detect_magic_count++;
         snd_sfx_queue(B000758d4_jG + 0x13, 0xff, 0, 1);
         M000718e0_iO[who].f132 |= 0x100000;
         M000718e0_iO[who].t[20] = clock_game_ticks() + 0x2a30;
@@ -1887,7 +1887,7 @@ int spell_cast(unsigned sp, int who)
         break;
     }
     clock_state_pop();
-    DAT_0005bf38 = 1;
+    g_world_active = 1;
     return r;
 }
 
@@ -1902,19 +1902,19 @@ int spell_cast(unsigned sp, int who)
 #undef MTF
 
 /* ---- module data _DATA 0005669c-000567dc (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
-char *DAT_0005669c = "%s's ";
-char *DAT_000566a0 = " wears off.";
-char *PTR_s_error_unloading_spell__000566a4 = "error unloading spell.";
-char *PTR_s_where_do_you_wish_to_cast_000566a8 = "where do you wish to cast the spell?";
-char *PTR_s_no_visible_creatures_upo_000566ac = "no visible creatures upon which to cast this spell.";
-char *PTR_s_upon_which_creature_is_t_000566b0 = "upon which creature is the spell to be cast? (esc aborts)";
-char *PTR_s__s_is_resurrected__000566b4 = "%s is resurrected.";
-char *PTR_s__s_cannot_be_resurrected__000566b8 = "%s cannot be resurrected.";
-char *PTR_s_you_cannot_resurrect_an_elf__000566bc = "you cannot resurrect an elf.";
-char *PTR_s_cast_spell_on_which_character_000566c0 = "cast spell on which character?";
-char *PTR_s__s_is_still_alive__000566c4 = "%s is still alive.";
-unsigned char DAT_000566c8[36] = { 1, 6, 0, 1, 1, 6, 0, 1, 2, 4, 0, 0, 1, 4, 1, 1, 4, 6, 0, 0, 1, 4, 0, 1, 1, 4, 0, 1, 1, 4, 0, 1, 1, 2 };
-struct T13_FX DAT_000566ec[6] = {
+char *g_effect_possessive_fmt = "%s's ";
+char *g_effect_wears_off = " wears off.";
+char *g_missile_unload_error = "error unloading spell.";
+char *g_cast_where_prompt = "where do you wish to cast the spell?";
+char *g_cast_no_monsters = "no visible creatures upon which to cast this spell.";
+char *g_cast_pick_monster = "upon which creature is the spell to be cast? (esc aborts)";
+char *g_member_resurrected = "%s is resurrected.";
+char *g_member_not_resurrectable = "%s cannot be resurrected.";
+char *g_no_resurrect_elf = "you cannot resurrect an elf.";
+char *g_cast_pick_member = "cast spell on which character?";
+char *g_member_still_alive = "%s is still alive.";
+unsigned char g_missile_dice[36] = { 1, 6, 0, 1, 1, 6, 0, 1, 2, 4, 0, 0, 1, 4, 1, 1, 4, 6, 0, 0, 1, 4, 0, 1, 1, 4, 0, 1, 1, 4, 0, 1, 1, 2 };
+struct T13_FX g_spell_fx_anims[6] = {
     0x42, 0x138, 4, 0xf, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 1, 5, 0, 0, 0, 0, 0,
     0x43, 0x138, 4, 0x11, 0, 1, 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4, 2, 1, 0, 0, 0, 0,
     0x44, 0x138, 4, 0x11, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 1, 0, 0, 0, 0,
@@ -1922,9 +1922,9 @@ struct T13_FX DAT_000566ec[6] = {
     0x46, 0x138, 4, 0x11, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 1, 0, 0, 0, 0,
     0x47, 0x114, 4, 8, 0, 1, 2, 3, 4, 5, 6, 7
 };
-signed char DAT_000567b2[24] = {
+signed char g_turn_undead_table[24] = {
     0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x15, 0x14, 0x13, 0x10, 0xd, 10, 7, 4, 0,
     0, -1, -1, -2, -2, -2, -2, -2
 };
-short DAT_000567ca[9] = { 0x7e, 0x7f, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86 };
+short g_spell_item_ids[9] = { 0x7e, 0x7f, 0x80, 0x81, 0x82, 0x83, 0x84, 0x85, 0x86 };
 /* ---- end of module data _DATA */

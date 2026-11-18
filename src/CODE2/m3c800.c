@@ -112,11 +112,11 @@ int move_cell_has_exit_gate(int y, int x)
 extern int party_find_npc(char *), quest_flag_test(int);
 extern void level_enter(int), party_drop_pack(int), quest_flag_clear(int), quest_flag_set(int), party_check_all_down(void);
 extern char B000718e0_iO[];
-#define B000718f0_hO ((unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
-extern int DAT_0005c658, DAT_0005bf44;  extern unsigned char DAT_0005cf5a[];
+#define g_member0_flags ((unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
+extern int g_party_facing, g_pending_story_event;  extern unsigned char g_portrait_dirty[];
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
-#define CH16(i) (*(unsigned short *)((char *)B000718f0_hO + (i) * 0x248))
+#define CH16(i) (*(unsigned short *)((char *)g_member0_flags + (i) * 0x248))
 void story_finale_enter(void)
 {
     int vl, ta, ir, i;
@@ -124,9 +124,9 @@ void story_finale_enter(void)
     ((short *)&M000755d0_ao)[0] = 0x8000;
     ((short *)&M000755d4_ak)[1] = 0x37;
     ((short *)&M000755d4_ak)[0] = 0x8000;
-    DAT_0005c658 = 0x5a;
+    g_party_facing = 0x5a;
     level_enter(0x18);
-    DAT_0005bf44 = 0x12;
+    g_pending_story_event = 0x12;
     vl = party_find_npc("VLADISLAV");
     ir = party_find_npc("IRMGARDE");
     ta = party_find_npc("TATIAN");
@@ -136,7 +136,7 @@ void story_finale_enter(void)
             quest_flag_clear(0xc);
             quest_flag_set(0x17);
             CH16(i) = 0x8000;
-            DAT_0005cf5a[i] = 1;
+            g_portrait_dirty[i] = 1;
             if (quest_flag_test(0x47)) {
                 quest_flag_clear(8);
                 quest_flag_set(0x13);
@@ -148,16 +148,16 @@ void story_finale_enter(void)
                 quest_flag_clear(9);
                 quest_flag_set(0x14);
                 CH16(i) = 0x8000;
-                DAT_0005cf5a[i] = 1;
+                g_portrait_dirty[i] = 1;
             }
         }
         if (i == ta) {
-            DAT_0005bf44 = 0x11;
+            g_pending_story_event = 0x11;
             party_drop_pack(i);
             quest_flag_clear(8);
             quest_flag_set(0x13);
             CH16(i) = 0x8000;
-            DAT_0005cf5a[i] = 1;
+            g_portrait_dirty[i] = 1;
         }
     }
     party_check_all_down();
@@ -175,7 +175,7 @@ struct SO { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; shor
 struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned char rest[0x45 - 0x3a]; };
 struct O { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
 
-extern unsigned char *B000755dc_aX; extern int DAT_0005c6c8;
+extern unsigned char *B000755dc_aX; extern int g_level;
 #define M00072238_dL ((struct SO *)B00072238_dL)
 #define M00064d80_ay ((struct O *)B00064d80_ay)
 #define B00072230_c4 (*(struct MT **)&B00072230_c4)
@@ -200,7 +200,7 @@ int move_fixture_blocks(unsigned y, unsigned x, int who)
             if (who == -1) {
                 if (M00072238_dL[i].type == 0x54) {
                     if (M00072238_dL[i].st == 1) {
-                        if (DAT_0005c6c8 == 0x17) {
+                        if (g_level == 0x17) {
                             ((short *)&M000755d0_ao)[1] = 3;
                             ((short *)&M000755d0_ao)[0] = 0x8000;
                             ((short *)&M000755d4_ak)[1] = 0xa;
@@ -208,7 +208,7 @@ int move_fixture_blocks(unsigned y, unsigned x, int who)
                             view_set_facing(0xb4);
                             level_enter(0x13);
                             return 2;
-                        } else if (DAT_0005c6c8 == 0xa) {
+                        } else if (g_level == 0xa) {
                             ((short *)&M000755d0_ao)[1] = 6;
                             ((short *)&M000755d0_ao)[0] = 0x8000;
                             ((short *)&M000755d4_ak)[1] = 0x3e;
@@ -242,7 +242,7 @@ int move_fixture_blocks(unsigned y, unsigned x, int who)
 #undef SO
 /* ---- from build/var/mod/parts/p3ceb8.c */
 /* story_mirror_flight @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
-extern int DAT_0005bf30, B0007b630_hz, B0007b634_e6, DAT_0005c050, B000758ec_bl, DAT_0005c658;
+extern int g_view_overlay_mode, B0007b630_hz, B0007b634_e6, g_draw_page, B000758ec_bl, g_party_facing;
 extern void sys_frame_mark(void), gfx_set_draw_page(unsigned char), view_render_frame(void), gfx_draw_resource_picture(int, int, int, int), res_release(int, int);
 extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), level_enter(int); extern int pf_key_peek(void);
 #define M000755d0_ao (*(int *)&B000755d0_ao)
@@ -254,12 +254,12 @@ extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(un
 void story_mirror_flight(void)
 {
     int i;
-    DAT_0005bf30 = 2;
+    g_view_overlay_mode = 2;
     M000755d0_ao = B0007b634_e6;
     M000755d4_ak = B0007b630_hz;
     for (i = 0; i < 0x47; i++) {
         sys_frame_mark();
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         if (i < 0xb || i > 0x44) view_render_frame();
         gfx_draw_resource_picture(4, 0x20, B000758ec_bl + i, 9);
         res_release(B000758ec_bl + i, 9);
@@ -270,16 +270,16 @@ void story_mirror_flight(void)
         if (i == 0xe) {
             XI = 0xd;
             YI = 0x23;
-            DAT_0005c658 = 0xb4;
+            g_party_facing = 0xb4;
             XF = YF = 0x8000;
             level_enter(0x11);
         }
     }
-    DAT_0005bf30 = 0;
+    g_view_overlay_mode = 0;
     if (i <= 0xe) {
         XI = 0xd;
         YI = 0x23;
-        DAT_0005c658 = 0xb4;
+        g_party_facing = 0xb4;
         XF = YF = 0x8000;
         level_enter(0x11);
     }
@@ -297,7 +297,7 @@ extern void story_mirror_flight(void); /* module prototype */
 extern int quest_flag_test(int), FUN_0002c328(int, int, int, int);
 #pragma aux FUN_0002c328 modify [eax ebx ecx edx];
 extern void level_enter(int), view_render_frame(void), gfx_present_page(void), combat_damage_member(int, int), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void);
- extern int DAT_0005c6c8, B0007b630_hz, B0007b634_e6, DAT_0005c658, B000758ec_bl, DAT_0005bf44;
+ extern int g_level, B0007b630_hz, B0007b634_e6, g_party_facing, B000758ec_bl, g_pending_story_event;
 
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
@@ -306,16 +306,16 @@ int story_mirror_touch(int k)
     int sy, sx, i;
     if (quest_flag_test(0x3e)) {
         if (B00075618_b1.t0[k] >= 0x242 && B00075618_b1.t0[k] <= 0x247) {
-            if (DAT_0005c6c8 == 8 || DAT_0005c6c8 == 0x12 || DAT_0005c6c8 == 0x17 || DAT_0005c6c8 == 0x18 || DAT_0005c6c8 == 0x19 || DAT_0005c6c8 == 0x1a || DAT_0005c6c8 == 0x1f) {
+            if (g_level == 8 || g_level == 0x12 || g_level == 0x17 || g_level == 0x18 || g_level == 0x19 || g_level == 0x1a || g_level == 0x1f) {
                 story_mirror_flight();
                 return 1;
             }
-            if (DAT_0005c6c8 == 0x10 || DAT_0005c6c8 == 0x11) {
+            if (g_level == 0x10 || g_level == 0x11) {
                 ((short *)&M000755d0_ao)[1] = 0x21;
                 ((short *)&M000755d0_ao)[0] = 0x8000;
                 ((short *)&M000755d4_ak)[1] = 2;
                 ((short *)&M000755d4_ak)[0] = 0x8000;
-                DAT_0005c658 = 0;
+                g_party_facing = 0;
                 level_enter(0x1f);
                 return 1;
             }
@@ -329,20 +329,20 @@ int story_mirror_touch(int k)
             view_render_frame();
             gfx_present_page();
             for (i = 0; i < 4; i++) {
-                if (*(unsigned short *)((char *)B000718f0_hO + i * 0x248) >= 0x4000) continue;
+                if (*(unsigned short *)((char *)g_member0_flags + i * 0x248) >= 0x4000) continue;
                 combat_damage_member(i, FUN_0002c328(1, 2, 0, 0));
             }
             view_render_frame();
             gfx_draw_resource_picture(4, 0x20, B000758ec_bl, 9);
             hud_draw_view_frame();
             gfx_present_page();
-            DAT_0005c658 += 0xb4;
-            DAT_0005c658 %= 0x168;
+            g_party_facing += 0xb4;
+            g_party_facing %= 0x168;
             view_render_frame();
             gfx_draw_resource_picture(4, 0x20, B000758ec_bl, 9);
             hud_draw_view_frame();
             gfx_present_page();
-            DAT_0005bf44 = 0x2e;
+            g_pending_story_event = 0x2e;
             return 1;
         }
     }
@@ -355,7 +355,7 @@ int story_mirror_touch(int k)
 /* story_vladislav_leaves @ 0003d234: Vladislav leaves the party for good; unoptimised module */
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
-extern char B000718e0_iO[]; extern unsigned char DAT_0005cf5a[];
+extern char B000718e0_iO[]; extern unsigned char g_portrait_dirty[];
 void story_vladislav_leaves(void)
 {
     int k;
@@ -368,7 +368,7 @@ void story_vladislav_leaves(void)
         quest_flag_clear(0xc);
         memset(B000718e0_iO + k * 0x248, 0xff, 0x248);
         *(unsigned short *)(B000718e0_iO + k * 0x248 + 0x10) = 0x8000;
-        DAT_0005cf5a[k] = 1;
+        g_portrait_dirty[k] = 1;
     }
     party_check_all_down();
 }
@@ -377,21 +377,21 @@ void story_vladislav_leaves(void)
 /* story_irmgarde_leaves @ 0003d2f4: Irmgarde leaves the party for good unless she is gone already; unoptimised module */
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
-extern char B000718e0_iO[]; extern unsigned char DAT_0005cf5a[]; extern int DAT_0005bf44;
+extern char B000718e0_iO[]; extern unsigned char g_portrait_dirty[]; extern int g_pending_story_event;
 void story_irmgarde_leaves(void)
 {
     int k;
     k = party_find_npc("IRMGARDE");
     if (k != -1) {
         if (*(unsigned short *)(B000718e0_iO + k * 0x248 + 0x10) < 0x4000) {
-            DAT_0005bf44 = 0x49;
+            g_pending_story_event = 0x49;
             party_drop_pack(k);
             memset(B000718e0_iO + k * 0x248 + 0x40, 0, 0x2a);
             npc_store_template(k);
             quest_flag_clear(9);
             memset(B000718e0_iO + k * 0x248, 0xff, 0x248);
             *(unsigned short *)(B000718e0_iO + k * 0x248 + 0x10) = 0x8000;
-            DAT_0005cf5a[k] = 1;
+            g_portrait_dirty[k] = 1;
         }
     }
     party_check_all_down();
@@ -412,7 +412,7 @@ extern void story_irmgarde_leaves(void); /* module prototype */
 struct O { int a, b; unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; unsigned short s, type; short timer, w12; unsigned short w14; };
 #define M00064d80_ay ((struct O *)B00064d80_ay)
 
-extern unsigned B000755d0_ao, B000755d4_ak; extern int DAT_0005c658, DAT_0005c6c8;
+extern unsigned B000755d0_ao, B000755d4_ak; extern int g_party_facing, g_level;
 extern int mon_respawn_random_cell(int);
 extern void view_set_facing(int), level_enter(int), snd_sfx_queue(int, int, int, int);
 void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
@@ -423,10 +423,10 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
     ((short *)&B000755d0_ao)[0] = 0x8000;
     ((short *)&B000755d4_ak)[1] = cx;
     ((short *)&B000755d4_ak)[0] = 0x8000;
-    DAT_0005c658 += dirs * 0x2d;
-    while (DAT_0005c658 >= 0x168) DAT_0005c658 -= 0x168;
-    view_set_facing(DAT_0005c658);
-    old = DAT_0005c6c8;
+    g_party_facing += dirs * 0x2d;
+    while (g_party_facing >= 0x168) g_party_facing -= 0x168;
+    view_set_facing(g_party_facing);
+    old = g_level;
     level_enter(lev);
     for (i = 0; i < B00075618_b1.nent; i++) {
         if (M00064d80_ay[i].dead) continue;
@@ -447,10 +447,10 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
             }
         }
     }
-    if (old == DAT_0005c6c8) found = 1;
-    if (old == 5 && DAT_0005c6c8 != 5) story_vladislav_leaves();
-    if (DAT_0005c6c8 == 0xb && old != 0xb) story_irmgarde_leaves();
-    if (DAT_0005c6c8 == 0xa && old == 0xa) ;
+    if (old == g_level) found = 1;
+    if (old == 5 && g_level != 5) story_vladislav_leaves();
+    if (g_level == 0xb && old != 0xb) story_irmgarde_leaves();
+    if (g_level == 0xa && old == 0xa) ;
     if (found) snd_sfx_queue(7, 0xff, 1, 1);
 }
 
@@ -471,7 +471,7 @@ struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; 
 extern struct CELL B000698e0_b7[];
 #define M00064d80_ay ((struct O *)B00064d80_ay)
 #define B00072230_c4 (*(struct TY **)&B00072230_c4)
- extern int DAT_0005f048;
+ extern int g_party_teleported;
 extern struct MK *level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 extern void door_try_toggle(int, int, struct MK *);
@@ -488,7 +488,7 @@ short move_can_stand_at(int x, int y, int who)
     n = 0;
     for (i = y0; i <= y1; i++) {
         for (j = x0; j <= x1; j++) {
-            if (DAT_0005f048) continue;
+            if (g_party_teleported) continue;
             cell = B00075618_b1.w * j + i;
             if (j < 0 || j >= B00075618_b1.h) continue;
             if (i < 0 || i >= B00075618_b1.w) continue;
@@ -532,7 +532,7 @@ short move_can_stand_at(int x, int y, int who)
                                 if (who == 0x190) blocked = 1;
                                 else if (who == -1) {
                                     party_teleport(i, j, p->a7, p->a8, p->a9, p->a6);
-                                    DAT_0005f048 = 1;
+                                    g_party_teleported = 1;
                                     return 1;
                                 }
                                 break;
@@ -566,7 +566,7 @@ short move_can_stand_at(int x, int y, int who)
 #undef O
 /* ---- from build/var/mod/parts/p3d9fc.c */
 /* party_elf_vision @ 0003d9fc: the first able elf in the party may get a vision (1 in 2) */
-#define B000718f4_h3 ((unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
+#define g_member0_race ((unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
  
 extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
 void party_elf_vision(void)
@@ -574,8 +574,8 @@ void party_elf_vision(void)
     {
         int i;
         for (i = 0; i < 4; i++) {
-            if (*(unsigned short *)((char *)B000718f0_hO + i * 0x248) & 0xf240) continue;
-            if (B000718f4_h3[i * 0x248] == 5) {
+            if (*(unsigned short *)((char *)g_member0_flags + i * 0x248) & 0xf240) continue;
+            if (g_member0_race[i * 0x248] == 5) {
                 if (FUN_0002c328(1, 2, 0, 0) == 1) {
                     hud_party_say(i, 0x2cd);
                     break;
@@ -600,13 +600,13 @@ void party_spot_secret_door(int c)
         if (M000698e0_b7[B00077108_dk[i] + c].b11) {
             if (!M000698e0_b7[B00077108_dk[i] + (c + B00077108_dk[i])].b10) {
                 for (j = 0; j < 4; j++) {
-                    if (*(unsigned short *)((char *)B000718f0_hO + j * 0x248) & 0xf240) continue;
-                    if (B000718f4_h3[j * 0x248] == 5) {
+                    if (*(unsigned short *)((char *)g_member0_flags + j * 0x248) & 0xf240) continue;
+                    if (g_member0_race[j * 0x248] == 5) {
                         if (FUN_0002c328(1, 6, 0, 0) == 1) {
                             hud_party_say(j, 0x2cc);
                             break;
                         }
-                    } else if (B000718f4_h3[j * 0x248] == 4) {
+                    } else if (g_member0_race[j * 0x248] == 4) {
                         if (FUN_0002c328(1, 6, 0, 0) <= 4) {
                             hud_party_say(j, 0x2cc);
                             break;
@@ -636,7 +636,7 @@ struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed cha
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
-extern int B0007b630_hz, B0007b634_e6, DAT_0005f040, DAT_0005f044, DAT_0005f048, B0007b638_d2, DAT_0005cf6c, DAT_0005c658;
+extern int B0007b630_hz, B0007b634_e6, g_party_last_col, g_party_last_row, g_party_teleported, B0007b638_d2, g_view_spin, g_party_facing;
  extern char *B000758bc_al;
 void party_move(int dx, int dy)
 {
@@ -647,28 +647,28 @@ void party_move(int dx, int dy)
     b = M000755d0_ao;
     M000755d4_ak = a + dx;
     M000755d0_ao = b + dy;
-    DAT_0005f048 = 0;
-    if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
+    g_party_teleported = 0;
+    if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!g_party_teleported) {
         M000755d4_ak = a + dx;
         M000755d0_ao = b;
-        if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
+        if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!g_party_teleported) {
             M000755d4_ak = a;
             M000755d0_ao = b + dy;
-            if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!DAT_0005f048) {
+            if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!g_party_teleported) {
                 M000755d4_ak = a;
                 M000755d0_ao = b;
             }
         }
     }
-    if (((short *)&M000755d4_ak)[1] != DAT_0005f044 || ((short *)&M000755d0_ao)[1] != DAT_0005f040) {
-        cell = B00075618_b1.w * DAT_0005f044 + DAT_0005f040;
+    if (((short *)&M000755d4_ak)[1] != g_party_last_row || ((short *)&M000755d0_ao)[1] != g_party_last_col) {
+        cell = B00075618_b1.w * g_party_last_row + g_party_last_col;
         party_spot_secret_door(cell);
         if (M000698e0_b7[cell].mark) {
             M000698e0_b7[cell].lo = B0007b638_d2;
             snd_sfx_queue(B000758bc_al + 10, 0xff, 1, 4);
         }
-        if (DAT_0005f044 != -1 && !DAT_0005f048) {
-            p = level_find_cell_object(DAT_0005f040, DAT_0005f044);
+        if (g_party_last_row != -1 && !g_party_teleported) {
+            p = level_find_cell_object(g_party_last_col, g_party_last_row);
             if (p) {
                 switch (p->kind) {
                 case 3:
@@ -676,15 +676,15 @@ void party_move(int dx, int dy)
                     break;
                 case 6:
                     if (p->on) {
-                        if (p->a6) DAT_0005cf6c = 0;
+                        if (p->a6) g_view_spin = 0;
                     }
                     break;
                 }
             }
         }
-        DAT_0005f040 = ((short *)&M000755d0_ao)[1];
-        DAT_0005f044 = ((short *)&M000755d4_ak)[1];
-        cell = B00075618_b1.w * DAT_0005f044 + DAT_0005f040;
+        g_party_last_col = ((short *)&M000755d0_ao)[1];
+        g_party_last_row = ((short *)&M000755d4_ak)[1];
+        cell = B00075618_b1.w * g_party_last_row + g_party_last_col;
         if (M000698e0_b7[cell].mark) {
             snd_sfx_queue(B000758bc_al + 10, 0xff, 1, 4);
             B0007b638_d2 = M000698e0_b7[cell].lo;
@@ -701,14 +701,14 @@ void party_move(int dx, int dy)
                 break;
             case 6:
                 if (p->on) {
-                    if (!p->a6) DAT_0005c658 = (DAT_0005c658 + 0xb4) % 0x168;
-                    else DAT_0005cf6c = 1;
+                    if (!p->a6) g_party_facing = (g_party_facing + 0xb4) % 0x168;
+                    else g_view_spin = 1;
                 }
                 break;
             }
         }
     }
-    DAT_0005f048 = 0;
+    g_party_teleported = 0;
 }
 
 #undef CELL
@@ -719,25 +719,25 @@ void party_move(int dx, int dy)
 #undef snd_sfx_queue
 #undef MK
 /* ---- from build/var/mod/parts/p3df2c.c */
-/* move_step_vector @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when DAT_0005c02f is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
+/* move_step_vector @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when g_opt_step_movement is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
 union FX { int v; struct { unsigned short f; short i; } s; };
-extern unsigned char DAT_0005c02f; extern int *DAT_0005c664, *DAT_0005c65c;
+extern unsigned char g_opt_step_movement; extern int *g_sintab_block_a_part, *g_sintab_block_a;
 extern int fixed_mul_trig(int, int);
 void move_step_vector(int *py, int *px, union FX dist, int ang)
 {
     int s;
     if (ang >= 0x168) ang -= 0x168;
     if (ang < 0) ang += 0x168;
-    if (!DAT_0005c02f) {
+    if (!g_opt_step_movement) {
         if (dist.s.i >= 0) {
             if (dist.s.i == 0 && dist.s.f >= (unsigned short)0xb000) {
                 dist.s.i = 0;
                 dist.s.f = 0xafff;
             }
         }
-        s = DAT_0005c664[ang];
+        s = g_sintab_block_a_part[ang];
         *px = fixed_mul_trig(dist.v, s);
-        s = DAT_0005c65c[ang];
+        s = g_sintab_block_a[ang];
         *py = -fixed_mul_trig(dist.v, s);
     } else {
         switch (ang / 45) {
@@ -760,7 +760,7 @@ extern void party_move(int dx, int dy); /* module prototype */
 union FX { int v; struct { short f, i; } s; };
 
 extern int math_abs(int); /* abs */
-extern int DAT_0005c6e4, DAT_0005c6ec, DAT_0005c658, DAT_0005c6f0, DAT_0005c6e8; extern unsigned char DAT_0005c02f;
+extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 /* party_move_dir @ 0003e0e4: move the party by dist in direction ang */
 void party_move_dir(int ang, int dist)
 {
@@ -771,45 +771,45 @@ void party_move_dir(int ang, int dist)
 
 
 extern int math_abs(int); 
-extern int DAT_0005c6e4, DAT_0005c6ec, DAT_0005c658, DAT_0005c6f0, DAT_0005c6e8; extern unsigned char DAT_0005c02f;
+extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 
 /* party_motion_update @ 0003e120: per-frame movement: turn by the accumulated turn speed, then walk forward/back or sidestep */
 void party_motion_update(void)
 {
     int d; union FX k, m; int a, t, back;
-    DAT_0005c6e4 += DAT_0005c6ec;
-    t = DAT_0005c6e4 / 20;
-    DAT_0005c6e4 -= t * 20;
-    if (!DAT_0005c02f) {
-        DAT_0005c658 -= t;
-        if (DAT_0005c658 >= 0x168) DAT_0005c658 -= 0x168;
-        if (DAT_0005c658 < 0) DAT_0005c658 += 0x168;
+    g_turn_accum += g_move_turn;
+    t = g_turn_accum / 20;
+    g_turn_accum -= t * 20;
+    if (!g_opt_step_movement) {
+        g_party_facing -= t;
+        if (g_party_facing >= 0x168) g_party_facing -= 0x168;
+        if (g_party_facing < 0) g_party_facing += 0x168;
     } else {
         if (t < 0) t = -0x5a;
         else if (t > 0) t = 0x5a;
-        DAT_0005c658 -= t;
-        if (DAT_0005c658 >= 0x168) DAT_0005c658 -= 0x168;
-        if (DAT_0005c658 < 0) DAT_0005c658 += 0x168;
+        g_party_facing -= t;
+        if (g_party_facing >= 0x168) g_party_facing -= 0x168;
+        if (g_party_facing < 0) g_party_facing += 0x168;
     }
-    a = DAT_0005c658;
-    if (DAT_0005c6f0) {
-        DAT_0005c6e8 = math_abs(DAT_0005c6f0);
-        if (DAT_0005c6f0 < 0) a += -0x5a;
+    a = g_party_facing;
+    if (g_move_strafe) {
+        g_move_forward = math_abs(g_move_strafe);
+        if (g_move_strafe < 0) a += -0x5a;
         else a += 0x5a;
         if (a >= 0x168) a += -0x168;
         if (a < 0) a += 0x168;
     }
-    if (DAT_0005c6e8 < 0) {
+    if (g_move_forward < 0) {
         k.s.i = 0; k.s.f = 0x96;
-        m.s.i = 0; m.s.f = DAT_0005c6e8; m.s.f = -m.s.f; m.v = m.s.f;
+        m.s.i = 0; m.s.f = g_move_forward; m.s.f = -m.s.f; m.v = m.s.f;
         d = k.v * m.v;
         party_move_dir(a, d);
-    } else if (DAT_0005c6e8 > 0) {
+    } else if (g_move_forward > 0) {
         back = a;
         back += 0xb4;
         if (back >= 0x168) back += -0x168;
         k.s.i = 0; k.s.f = 0x64;
-        m.v = DAT_0005c6e8;
+        m.v = g_move_forward;
         d = k.v * m.v;
         party_move_dir(back, d);
     }
@@ -819,7 +819,7 @@ void party_motion_update(void)
 #undef FX
 
 /* ---- module data _DATA 0005f040-0005f04c (docs/data/dataown.CODE2.csv: certain), generated by tools/data2c.py */
-int DAT_0005f040 = -1;
-int DAT_0005f044 = -1;
-int DAT_0005f048 = 0;
+int g_party_last_col = -1;
+int g_party_last_row = -1;
+int g_party_teleported = 0;
 /* ---- end of module data _DATA */

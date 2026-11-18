@@ -16,14 +16,14 @@ extrn close:near
 extrn read:near
 extrn lseek:near
 extrn tell:near
-extrn DAT_0005c029:byte
-extrn DAT_0005c6cc:byte
-extrn DAT_0005c6d0:byte
-extrn DAT_0005c6d8:byte
-extrn DAT_0005c6e0:byte
-extrn DAT_0005c730:byte
-extrn DAT_0005c738:byte
-extrn DAT_0005ef4d:byte
+extrn g_opt_sprite_dither:byte
+extrn g_sintab_param7:byte
+extrn g_sintab_param3:byte
+extrn g_sintab_param1:byte
+extrn g_sintab_param5:byte
+extrn g_sintab_shade_max:byte
+extrn g_sintab_tile_count:byte
+extrn g_gfx_draw_page:byte
 extrn B00065a18_cn:byte
 extrn B00068fe0_eN:byte
 extrn B000755e0_bo:byte
@@ -34,7 +34,7 @@ extrn B000755f4_ck:byte
 extrn B000755f8_bg:byte
 extrn B000755fc_ax:byte
 extrn B000758c4_j7:byte
-extrn DAT_0005c664:byte
+extrn g_sintab_block_a_part:byte
 CONST segment dword public use32 'DATA'
 DAT_00051604 label byte
     db 04ch, 058h, 000h, 000h    ; 00051604  LX..
@@ -303,12 +303,12 @@ L_00045828:
     mov eax, 0
     jmp short L_00045866
 L_00045834:
-    mov eax, dword ptr [DAT_0005c6cc]
+    mov eax, dword ptr [g_sintab_param7]
     mov ebx, dword ptr [ebp - 8]
     imul ebx
     mov ebx, dword ptr [ebp - 4]
     idiv ebx
-    mov dx, word ptr [DAT_0005c6d0]
+    mov dx, word ptr [g_sintab_param3]
     db 066h, 003h, 0d0h    ; add dx, ax (WASM encodes it differently)
     mov word ptr [esi], dx
     mov ebx, dword ptr [ebp - 4]
@@ -1936,7 +1936,7 @@ L_000469d8:
     push edi
     push esi
     mov eax, 0x800
-    movzx edx, byte ptr [DAT_0005ef4d]
+    movzx edx, byte ptr [g_gfx_draw_page]
     mul edx
     add eax, 0xa000
     shl eax, 4
@@ -1944,7 +1944,7 @@ L_000469d8:
     mov eax, dword ptr [DAT_00060450]
     mov edx, 0x50
     imul edx
-    add eax, dword ptr [DAT_0005c6e0]
+    add eax, dword ptr [g_sintab_param5]
     mov edx, dword ptr [DAT_000605e3]
     sar edx, 2
     db 003h, 0c2h    ; add eax, edx (WASM encodes it differently)
@@ -1954,11 +1954,11 @@ L_000469d8:
     shl eax, 3
     add eax, dword ptr [DAT_000605df]
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
-    mov al, byte ptr [ebx + DAT_0005c664 + 04h]
+    mov al, byte ptr [ebx + g_sintab_block_a_part + 04h]
     mov byte ptr [DAT_000605d4], al
-    mov al, byte ptr [ebx + DAT_0005c664 + 024h]
+    mov al, byte ptr [ebx + g_sintab_block_a_part + 024h]
     mov byte ptr [DAT_000605d5], al
-    mov al, byte ptr [ebx + DAT_0005c664 + 044h]
+    mov al, byte ptr [ebx + g_sintab_block_a_part + 044h]
     mov byte ptr [DAT_000605d6], al
     mov edi, dword ptr [DAT_000605db]
     mov esi, dword ptr [DAT_000605d7]
@@ -2038,7 +2038,7 @@ L_00046b14:
     enter 0, 0
     push esi
     push edi
-    cmp byte ptr [DAT_0005c029], 0
+    cmp byte ptr [g_opt_sprite_dither], 0
     jne short L_00046b42
     push dword ptr [DAT_000605e7]
     push dword ptr [ebp + 8]
@@ -2252,9 +2252,9 @@ view_draw_scaled_sprite:
     mov eax, dword ptr [ebp - 8]
     cmp eax, 0
     jle near ptr L_000472f3
-    cmp eax, dword ptr [DAT_0005c738]
+    cmp eax, dword ptr [g_sintab_tile_count]
     jle short L_00046d23
-    mov eax, dword ptr [DAT_0005c738]
+    mov eax, dword ptr [g_sintab_tile_count]
     mov dword ptr [ebp - 8], eax
 L_00046d23:
     mov eax, dword ptr [ebp + 0xc]
@@ -2279,7 +2279,7 @@ L_00046d54:
     mov edi, 0
     mov ebx, dword ptr [ebp - 0x20]
     add ebx, dword ptr [ebp + 0x14]
-    cmp ebx, dword ptr [DAT_0005c730]
+    cmp ebx, dword ptr [g_sintab_shade_max]
     jle short L_00046d7d
     mov eax, 0
     mov dword ptr [DAT_000605e7], eax
@@ -2412,7 +2412,7 @@ L_00046eed:
     jne short L_00046f6f
     dec dword ptr [DAT_000605e3]
     mov eax, dword ptr [DAT_000605e3]
-    cmp eax, dword ptr [DAT_0005c6d8]
+    cmp eax, dword ptr [g_sintab_param1]
     jge near ptr L_00047094
     mov edx, 0x1c
     mul edx
@@ -2427,7 +2427,7 @@ L_00046eed:
     jmp near ptr L_00047094
 L_00046f6f:
     mov eax, dword ptr [DAT_000605e3]
-    cmp eax, dword ptr [DAT_0005c6d8]
+    cmp eax, dword ptr [g_sintab_param1]
     jg short L_00046f96
     cmp dword ptr [DAT_000605df], eax
     jle short L_00046f89
@@ -2439,7 +2439,7 @@ L_00046f89:
 L_00046f96:
     mov eax, dword ptr [DAT_000605df]
     sub dword ptr [DAT_000605e3], eax
-    mov eax, dword ptr [DAT_0005c6d8]
+    mov eax, dword ptr [g_sintab_param1]
     sub eax, dword ptr [DAT_000605e3]
     mov dword ptr [DAT_000605df], eax
     cmp dword ptr [DAT_000605df], 1
@@ -2601,9 +2601,9 @@ L_00047178:
 L_000471a4:
     mov eax, dword ptr [DAT_000605e3]
     add eax, dword ptr [DAT_000605df]
-    cmp eax, dword ptr [DAT_0005c6d8]
+    cmp eax, dword ptr [g_sintab_param1]
     jle short L_000471c7
-    mov eax, dword ptr [DAT_0005c6d8]
+    mov eax, dword ptr [g_sintab_param1]
     sub eax, dword ptr [DAT_000605e3]
     mov dword ptr [DAT_000605df], eax
 L_000471c7:
@@ -2687,7 +2687,7 @@ L_0004729b:
     mov eax, dword ptr [DAT_000605e3]
     add eax, dword ptr [DAT_000605df]
     mov dword ptr [DAT_000605e3], eax
-    cmp eax, dword ptr [DAT_0005c6d8]
+    cmp eax, dword ptr [g_sintab_param1]
     jl near ptr L_000470ff
 L_000472c3:
     cmp dword ptr [ebp + 0x18], 0

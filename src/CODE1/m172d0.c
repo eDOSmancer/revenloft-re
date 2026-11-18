@@ -20,26 +20,26 @@ unsigned char *B00038988_eu;
 /* BSS end */
 /* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read, stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite, gfx_grab_sprite_into, res_font_load, res_font_free, str_shift_chars, text_width, text_width_n, text_char_width, text_font_height, text_draw_char, text_draw_string, text_draw_string_n, text_set_pos, text_draw_centred, text_get_row, text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 #include "vmode.h"
-#define DAT_000323d7 (VID_000323d4.w)
+#define g_vmode_cols (g_vmode.w)
 /* ---- from build/var/mod/parts/p172d0.c */
 /* stream_set_file */
-extern int DAT_00032904;
-void stream_set_file(int v) { DAT_00032904 = v; }
+extern int g_text_colour;
+void stream_set_file(int v) { g_text_colour = v; }
 
 /* ---- from build/var/mod/parts/p172e0.c */
 /* stream_begin: refill the read buffer up to the next 1 KB file boundary */
-extern int pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int DAT_00032904, DAT_00032874; extern unsigned char DAT_00032470[], *DAT_00032870;
-void stream_begin(void) { int n = 0x400 - (pf_file_seek(0, 1, DAT_00032904) & 0x3ff); DAT_00032874 = pf_file_read(DAT_00032470, n, DAT_00032904); DAT_00032870 = DAT_00032470; }
+extern int pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int g_text_colour, g_stream_left; extern unsigned char g_stream_buf[], *g_stream_ptr;
+void stream_begin(void) { int n = 0x400 - (pf_file_seek(0, 1, g_text_colour) & 0x3ff); g_stream_left = pf_file_read(g_stream_buf, n, g_text_colour); g_stream_ptr = g_stream_buf; }
 
 /* ---- from build/var/mod/parts/p17328.c */
 /* stream_refill */
-extern int pf_file_read(void *, int, int); extern int DAT_00032874, DAT_00032904; extern unsigned char DAT_00032470[], *DAT_00032870;
-void stream_refill(void) { if (!DAT_00032874) { DAT_00032874 = pf_file_read(DAT_00032470, 0x400, DAT_00032904); DAT_00032870 = DAT_00032470; } }
+extern int pf_file_read(void *, int, int); extern int g_stream_left, g_text_colour; extern unsigned char g_stream_buf[], *g_stream_ptr;
+void stream_refill(void) { if (!g_stream_left) { g_stream_left = pf_file_read(g_stream_buf, 0x400, g_text_colour); g_stream_ptr = g_stream_buf; } }
 
 /* ---- from build/var/mod/parts/p17360.c */
 /* stream_get_byte */
-extern void stream_refill(void); extern int DAT_00032874; extern unsigned char *DAT_00032870;
-unsigned short stream_get_byte(void) { unsigned char *p; unsigned short c; if (!DAT_00032874) stream_refill(); p = DAT_00032870; DAT_00032874--; c = *p; DAT_00032870 = p + 1; return c; }
+extern void stream_refill(void); extern int g_stream_left; extern unsigned char *g_stream_ptr;
+unsigned short stream_get_byte(void) { unsigned char *p; unsigned short c; if (!g_stream_left) stream_refill(); p = g_stream_ptr; g_stream_left--; c = *p; g_stream_ptr = p + 1; return c; }
 
 /* ---- from build/var/mod/parts/p1738c.c */
 /* lzss_put_byte */
@@ -53,13 +53,13 @@ void lzss_unpack_start(int a, int b, int c, int d, unsigned char e) { B000389cf_
 
 /* ---- from build/var/mod/parts/p174d0.c */
 /* stream_read */
-void *memcpy(void *, const void *, unsigned); extern void stream_refill(void); extern int pf_file_read(void *, int, int); extern int DAT_00032874, DAT_00032904; extern unsigned char *DAT_00032870, DAT_00032470[];
-void stream_read(int n, unsigned char *dst) { int m; stream_refill(); if (DAT_00032874 >= n) { memcpy(dst, DAT_00032870, n); DAT_00032870 += n; } else { m = DAT_00032874; memcpy(dst, DAT_00032870, m); n -= m; DAT_00032874 = pf_file_read(DAT_00032470, 0x400, DAT_00032904); memcpy(m + dst, DAT_00032470, n); DAT_00032870 = DAT_00032470 + n; } DAT_00032874 -= n; }
+void *memcpy(void *, const void *, unsigned); extern void stream_refill(void); extern int pf_file_read(void *, int, int); extern int g_stream_left, g_text_colour; extern unsigned char *g_stream_ptr, g_stream_buf[];
+void stream_read(int n, unsigned char *dst) { int m; stream_refill(); if (g_stream_left >= n) { memcpy(dst, g_stream_ptr, n); g_stream_ptr += n; } else { m = g_stream_left; memcpy(dst, g_stream_ptr, m); n -= m; g_stream_left = pf_file_read(g_stream_buf, 0x400, g_text_colour); memcpy(m + dst, g_stream_buf, n); g_stream_ptr = g_stream_buf + n; } g_stream_left -= n; }
 
 /* ---- from build/var/mod/parts/p1756c.c */
 /* stream_get_rle_byte: next byte of the run-length coded stream */
-void *memset(void *, int, unsigned); extern unsigned short stream_get_byte(void); extern void stream_read(int, unsigned char *); extern unsigned char DAT_00032878, DAT_00032880[], DAT_00032881[], *DAT_0003287c;
-unsigned char stream_get_rle_byte(void) { signed char c; unsigned char v, *p; if (!DAT_00032878) { DAT_0003287c = DAT_00032880; c = stream_get_byte(); if (c >= 0) { DAT_00032878 = c + 1; stream_read(DAT_00032878, DAT_00032880); } else { DAT_00032878 = -c + 1; v = stream_get_byte(); DAT_00032880[0] = v; memset(DAT_00032881, v, DAT_00032878 - 1); } } p = DAT_0003287c; DAT_00032878--; v = *p; DAT_0003287c = p + 1; return v; }
+void *memset(void *, int, unsigned); extern unsigned short stream_get_byte(void); extern void stream_read(int, unsigned char *); extern unsigned char g_rle_left, g_rle_run[], g_stream_fd[], *g_rle_ptr;
+unsigned char stream_get_rle_byte(void) { signed char c; unsigned char v, *p; if (!g_rle_left) { g_rle_ptr = g_rle_run; c = stream_get_byte(); if (c >= 0) { g_rle_left = c + 1; stream_read(g_rle_left, g_rle_run); } else { g_rle_left = -c + 1; v = stream_get_byte(); g_rle_run[0] = v; memset(g_stream_fd, v, g_rle_left - 1); } } p = g_rle_ptr; g_rle_left--; v = *p; g_rle_ptr = p + 1; return v; }
 
 /* ---- from build/var/mod/parts/p175f0.c */
 /* stream_read_rle */
@@ -77,14 +77,14 @@ void stream_read_raw(unsigned char *dst, int w, int h) { int k, n = w * h * 8; f
 struct SH { short n, w; unsigned char h, f, comp, fr; };
 struct SR { short size, n, w; unsigned char h, f; };
 #pragma pack()
-extern int DAT_00032904;
+extern int g_text_colour;
 extern void sys_fatal(char *), stream_begin(void), sys_poll_quit(void), stream_read_raw(unsigned char *, int, int), stream_read_rle(unsigned char *, int, int);
 extern void mem_free(void *), res_sprite_merge_strips(struct SR *);
 extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int);
 struct SR *res_sprite_load(char *res, int fd)
 {
     int sz; unsigned char *buf; struct SH *h; struct SR *r; int i; int k; int len;
-    DAT_00032904 = fd;
+    g_text_colour = fd;
     h = *(struct SH **)(res + 5);
     if (h->n == 0) sys_fatal("Sprite file has no sprites in it");
     sz = gfx_sprite_data_size(h->n, h->w, h->h, 8, h->f);
@@ -150,7 +150,7 @@ struct S *gfx_grab_sprite(int pg, int x, int y, int w, int key) { unsigned short
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
 extern struct PC B000367f8_eu[4];
-extern int DAT_000304cc, DAT_000304d0; 
+extern int g_chargen_slot, g_chargen_step; 
 extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned chargen_wait_choice(void);
 /* gfx_grab_sprite_into @ 00017944: fill in the sprite header at s (size, one frame, width, height/8, key flag) and grab the w x h image at (b, c) into it */
@@ -186,7 +186,7 @@ void res_font_free(int *p) { int *q = p; res_sprite_free(*q); mem_free(p); }
 /* ---- from build/var/mod/parts/p17a84.c */
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
-extern int DAT_00032b04; extern struct RF *DAT_00032b08;
+extern int g_res_group_count; extern struct RF *g_res_groups;
 extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(int), FUN_0001cbf0(int), chargen_init(void), chargen_finish_and_exit(int);
 #pragma aux FUN_0001cbf0 aborts;
 extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
@@ -204,7 +204,7 @@ int text_width(signed char *s, int font) { int w; B00038988_eu = res_get(font, 0
 struct RE { unsigned char lo, f1, f2; unsigned short f3; int f5; };
 #pragma pack()
 struct RF { int fh, n, count; struct RE *tab; };
-extern int DAT_0003246c, DAT_00032b04;
+extern int g_gfx_cols, g_res_group_count;
 extern unsigned char *res_get(int, int); extern void FUN_0001da18(void), FUN_0001da1a(void), gfx_draw_picture_clip(int, int, unsigned char *);
 /* text_width_n @ 00017afc: pixel width of the first n characters of s in font font */
 int text_width_n(signed char *s, int font, int n) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s && n) { w += (B00038988_eu + 4)[*s]; s++; n--; } return w; }
@@ -218,7 +218,7 @@ int text_char_width(signed char c, int id) { unsigned char *p = res_get(id, 0); 
 
 /* ---- from build/var/mod/parts/p17b74.c */
 #define SR T21_SR
-extern short *DAT_00032a9c;
+extern short *g_mouse_state;
 extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* text_font_height @ 00017b74: select font n and return its height */
@@ -227,26 +227,26 @@ int text_font_height(int n) { B00038988_eu = res_get(n, 0); return (*(unsigned s
 #undef SR
 /* ---- from build/var/mod/parts/p17b94.c */
 struct CHR { char b[0x248]; };
-extern int DAT_00032908, B0003898c_eu, B00038990_eu, DAT_000304cc, DAT_000304d0; 
+extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu, g_chargen_slot, g_chargen_step; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int);
 /* text_draw_char @ 00017b94: draw character c in font font at the text cursor and advance it (CODE.1 copy of CODE.2 FUN_00040354) */
-void text_draw_char(int c, int font) { B00038988_eu = res_get(font, 0); if (DAT_00032908) gfx_draw_image_remap((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else gfx_draw_image((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += *(B00038988_eu + 4 + (signed char)c); }
+void text_draw_char(int c, int font) { B00038988_eu = res_get(font, 0); if (g_text_colour_map_ptr) gfx_draw_image_remap((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr); else gfx_draw_image((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += *(B00038988_eu + 4 + (signed char)c); }
 
 /* ---- from build/var/mod/parts/p17c0c.c */
 /* text_draw_string */
-extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int); extern int DAT_00032908, B0003898c_eu, B00038990_eu;
-void text_draw_string(signed char *s, int font) { B00038988_eu = res_get(font, 0); if (s) while (*s) { if (DAT_00032908) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += (B00038988_eu + 4)[*s]; s++; } }
+extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int); extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu;
+void text_draw_string(signed char *s, int font) { B00038988_eu = res_get(font, 0); if (s) while (*s) { if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr); else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += (B00038988_eu + 4)[*s]; s++; } }
 
 /* ---- from build/var/mod/parts/p17cb0.c */
-extern int DAT_00032908, B0003898c_eu, B00038990_eu;
+extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu;
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 /* text_draw_string_n @ 00017cb0: draw at most n characters of s in font font at the text cursor (CODE.1 copy of CODE.2 FUN_00040458) */
 void text_draw_string_n(signed char *s, int font, int n)
 {
     B00038988_eu = res_get(font, 0);
     if (s) while (*s && n) {
-        if (DAT_00032908) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908);
+        if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr);
         else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
         B0003898c_eu += *(B00038988_eu + 4 + *s);
         s++;
@@ -276,8 +276,8 @@ int text_get_col(void) { return B0003898c_eu; }
 
 /* ---- from build/var/mod/parts/p17df4.c */
 /* text_set_colour */
-extern int DAT_00032908;
-void text_set_colour(int v) { DAT_00032908 = v; }
+extern int g_text_colour_map_ptr;
+void text_set_colour(int v) { g_text_colour_map_ptr = v; }
 
 /* ---- from build/var/mod/parts/p17e04.c */
 /* text_draw_right */
@@ -290,7 +290,7 @@ void text_draw_right(int a, int b, int c, int d) { if (c) { text_set_pos(a, b - 
 void text_draw_at(int a, int b, int c, int d) { text_set_pos(a, b); text_draw_string(c, d); }
 
 /* ---- from build/var/mod/parts/p17e6c.c */
-extern int DAT_00032908, B0003898c_eu, B00038990_eu;
+extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu;
 extern unsigned char *res_get(int, int); extern void text_set_pos(int, int), gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 /* text_draw_clipped @ 00017e6c: draw s in font font from (x, y) while it fits in w pixels */
 void text_draw_clipped(int x, int y, unsigned char *s, int font, int w)
@@ -300,7 +300,7 @@ void text_draw_clipped(int x, int y, unsigned char *s, int font, int w)
     if (s) {
         w -= B00038988_eu[*s + 4];
         while (*s && w > 0) {
-            if (DAT_00032908) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908);
+            if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr);
             else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
             B0003898c_eu += (B00038988_eu + 4)[*s];
             s++;
@@ -310,15 +310,15 @@ void text_draw_clipped(int x, int y, unsigned char *s, int font, int w)
 }
 
 /* ---- module data _DATA 00032470-00032918 (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
-unsigned char DAT_00032470[1024] = { 0 };
-unsigned char *DAT_00032870 = 0;
-int DAT_00032874 = 0;
-unsigned char DAT_00032878 = 0;
-unsigned char DAT_00032879[3] = { 0x6f, 0x75, 0x72 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-unsigned char *DAT_0003287c = 0;
-unsigned char DAT_00032880[1] = { 0 };
-unsigned char DAT_00032881[131] = { 0 };
-int DAT_00032904 = 0;
-int DAT_00032908 = 0;
-unsigned char DAT_0003290c[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
+unsigned char g_stream_buf[1024] = { 0 };
+unsigned char *g_stream_ptr = 0;
+int g_stream_left = 0;
+unsigned char g_rle_left = 0;
+unsigned char g_pad_00032879[3] = { 0x6f, 0x75, 0x72 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char *g_rle_ptr = 0;
+unsigned char g_rle_run[1] = { 0 };
+unsigned char g_stream_fd[131] = { 0 };
+int g_text_colour = 0;
+int g_text_colour_map_ptr = 0;
+unsigned char g_pad_0003290c[12] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
 /* ---- end of module data _DATA */

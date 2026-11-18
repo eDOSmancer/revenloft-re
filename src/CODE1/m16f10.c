@@ -1,6 +1,6 @@
 /* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include "vmode.h"
-#define DAT_000323d7 (VID_000323d4.w)
+#define g_vmode_cols (g_vmode.w)
 #include <i86.h>
 #include <dos.h>
 #include <malloc.h>
@@ -15,14 +15,14 @@ int pf_dosmem_alloc(int n, int *seg, short *sel) { union REGS r; volatile union 
 int pf_dosmem_free(int sel) { union REGS r; volatile union REGS o; r.x.eax = 0x101; r.w.dx = sel; int386(0x31, &r, (union REGS *)&o); return ((o.x.cflag & 1) == 0) - 1; }
 
 /* ---- from build/var/mod/parts/p16fac.c */
-extern unsigned char DAT_0003291d, DAT_00032b01; extern int DAT_00032b1c, DAT_00032b18;
+extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
 /* pf_dosmem_free_seg @ 00016fac */
 void pf_dosmem_free_seg(unsigned short a) { _dos_freemem(a); }
 
 /* ---- from build/var/mod/parts/p16fc0.c */
 struct RF { int fh, n, count; void *tab; };
-extern int DAT_00032b04; extern struct RF *DAT_00032b08;
+extern int g_res_group_count; extern struct RF *g_res_groups;
 extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int), chargen_init(void), chargen_finish_and_exit(int);
 #pragma aux FUN_0001cbf0 aborts;
 extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
@@ -31,7 +31,7 @@ char *pf_selector_base(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax 
 
 /* ---- from build/var/mod/parts/p16ff4.c */
 struct CB { char b[0x18]; };
-extern struct CB DAT_0003240c[]; extern int DAT_0003246c;
+extern struct CB g_gfx_rows[]; extern int g_gfx_cols;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
 extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(char *);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
@@ -77,7 +77,7 @@ extern void gfx_set_mode(int), mouse_reset(void), irq_restore(void), sys_exit(in
 void mem_fatal_error(void) { gfx_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
 
 /* ---- from build/var/mod/parts/p171bc.c */
-extern unsigned char DAT_0003291b, DAT_0003291c; extern char B0003892f_eu[]; 
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char B0003892f_eu[]; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* mem_max_block @ 000171bc */
 int mem_max_block(void) { return _memmax(); }

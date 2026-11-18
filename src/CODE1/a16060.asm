@@ -8,7 +8,7 @@ _TEXT segment para public use32 'CODE'
 _TEXT ends
 extrn mouse_event_callback:near
 extrn __GETDS:near
-extrn DAT_00032b28:byte
+extrn g_vga_state:byte
 _DATA segment dword public use32 'DATA'
 DAT_00031360 label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 00031360  ........
@@ -43,7 +43,7 @@ L_00016060:
     push eax
     mov ebx, 0x54
 L_00016068:
-    mov al, byte ptr [ebx + DAT_00032b28]
+    mov al, byte ptr [ebx + g_vga_state]
     mov byte ptr [ebx + DAT_0003136e], al
     dec ebx
     jge short L_00016068
@@ -83,7 +83,7 @@ L_000160b4:
     mov ebx, 0x54
 L_000160bc:
     mov al, byte ptr [ebx + DAT_0003136e]
-    mov byte ptr [ebx + DAT_00032b28], al
+    mov byte ptr [ebx + g_vga_state], al
     dec ebx
     jge short L_000160bc
     mov dx, 0x3c4

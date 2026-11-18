@@ -12,18 +12,18 @@ extrn res_get:near
 extrn fixed_mul_trig:near
 extrn fixed_mul_frac:near
 extrn view_hit_column_height:near
-extrn DAT_0005bf34:byte
-extrn DAT_0005c658:byte
-extrn DAT_0005c65c:byte
-extrn DAT_0005c660:byte
-extrn DAT_0005c6d8:byte
-extrn DAT_0005c6e0:byte
-extrn DAT_0005c6f4:byte
-extrn DAT_0005c730:byte
-extrn DAT_0005c738:byte
-extrn DAT_0005c73c:byte
-extrn DAT_0005cf50:byte
-extrn DAT_0005ef4d:byte
+extrn g_pad_0005bf34:byte
+extrn g_party_facing:byte
+extrn g_sintab_block_a:byte
+extrn g_sintab_block_b:byte
+extrn g_sintab_param1:byte
+extrn g_sintab_param5:byte
+extrn g_view_scratch_c6f4:byte
+extrn g_sintab_shade_max:byte
+extrn g_sintab_tile_count:byte
+extrn g_sintab_table_400:byte
+extrn g_doors_moving:byte
+extrn g_gfx_draw_page:byte
 extrn B00065618_e1:byte
 extrn B00065a18_cn:byte
 extrn B00068fe0_eN:byte
@@ -47,7 +47,7 @@ extrn B0007560c_hn:byte
 extrn B00075610_a9:byte
 extrn B00075618_b1:byte
 extrn B000758c4_j7:byte
-extrn DAT_0005c664:byte
+extrn g_sintab_block_a_part:byte
 _DATA segment dword public use32 'DATA'
 DAT_0005fcd0 label byte
     db 000h, 000h, 000h, 000h    ; 0005fcd0  ....
@@ -67,8 +67,8 @@ DAT_0005fcec label byte
     db 0ffh, 0ffh, 0ffh, 0ffh, 0ffh, 0ffh    ; 0005fcec  ......
 DAT_0005fcf2 label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 0005fcf2  ........
-public DAT_0005fcfa
-DAT_0005fcfa label byte
+public g_view_far_shade
+g_view_far_shade label byte
     db 000h, 000h    ; 0005fcfa  ..
 DAT_0005fcfc label byte
     db 000h, 000h, 000h, 000h    ; 0005fcfc  ....
@@ -76,8 +76,8 @@ DAT_0005fd00 label byte
     db 000h, 000h, 000h, 000h    ; 0005fd00  ....
 DAT_0005fd04 label byte
     db 0ffh, 0ffh, 0ffh, 0ffh    ; 0005fd04  ....
-public DAT_0005fd08
-DAT_0005fd08 label byte
+public g_see_illusions_count
+g_see_illusions_count label byte
     db 000h, 000h, 000h, 000h    ; 0005fd08  ....
 DAT_0005fd0c label byte
     db 000h, 000h, 000h, 000h    ; 0005fd0c  ....
@@ -110,15 +110,15 @@ L_0004263c:
     push ebx
     push esi
     push edi
-    cmp dword ptr [DAT_0005c6f4 + 0ch], 0x93
+    cmp dword ptr [g_view_scratch_c6f4 + 0ch], 0x93
     je near ptr L_0004294d
     mov eax, 0x800
-    movzx edx, byte ptr [DAT_0005ef4d]
+    movzx edx, byte ptr [g_gfx_draw_page]
     mul edx
     add eax, 0xa000
     shl eax, 4
     mov dword ptr [ebp - 8], eax
-    mov eax, dword ptr [DAT_0005c6f4 + 04h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 04h]
     mov edx, 0x1c
     mul edx
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
@@ -128,13 +128,13 @@ L_0004263c:
     mov dword ptr [ebp - 0x14], ebx
     mov edi, dword ptr [B000758c4_j7]
     movzx eax, word ptr [edi]
-    cmp dword ptr [DAT_0005c6f4 + 0ch], 0x242
+    cmp dword ptr [g_view_scratch_c6f4 + 0ch], 0x242
     jl short L_000426ac
-    cmp dword ptr [DAT_0005c6f4 + 0ch], 0x24d
+    cmp dword ptr [g_view_scratch_c6f4 + 0ch], 0x24d
     jle short L_000426e7
 L_000426ac:
-    movzx eax, word ptr [DAT_0005fcfa]
-    cmp ebx, dword ptr [DAT_0005c730]
+    movzx eax, word ptr [g_view_far_shade]
+    cmp ebx, dword ptr [g_sintab_shade_max]
     jg short L_000426d9
     push ebx
     movzx eax, word ptr [edi + ebx*2]
@@ -151,7 +151,7 @@ L_000426d2:
 L_000426d8:
     pop ebx
 L_000426d9:
-    test dword ptr [DAT_0005c6f4 + 04h], 1
+    test dword ptr [g_view_scratch_c6f4 + 04h], 1
     je short L_000426e7
     db 086h, 0e0h    ; xchg al, ah (WASM encodes it differently)
 L_000426e7:
@@ -165,14 +165,14 @@ L_000426f9:
     mov eax, dword ptr [ebx + B00068fe0_eN]
     mov dword ptr [ebp - 4], eax
     mov dword ptr [ebp - 0x1c], eax
-    mov eax, dword ptr [DAT_0005c6f4 + 04h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 04h]
     shr eax, 2
-    add eax, dword ptr [DAT_0005c6e0]
+    add eax, dword ptr [g_sintab_param5]
     add dword ptr [ebp - 8], eax
-    mov eax, dword ptr [DAT_0005c6f4 + 04h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 04h]
     and eax, 3
     shl eax, 3
-    add eax, dword ptr [DAT_0005c6f4]
+    add eax, dword ptr [g_view_scratch_c6f4]
     mov dword ptr [ebp - 0x18], eax
     cmp dword ptr [DAT_0005fcd0], 0
     je near ptr L_0004285b
@@ -223,7 +223,7 @@ L_000427a1:
     add eax, dword ptr [ebp - 0x1c]
     mov dword ptr [ebp - 0x20], eax
     mov esi, dword ptr [ebp - 0x18]
-    mov ah, byte ptr [esi + DAT_0005c664 + 04h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 04h]
     mov al, 2
     mov dx, 0x3c4
     out dx, ax
@@ -233,7 +233,7 @@ L_000427a1:
     call L_00042620
     add esp, 0xc
     inc dword ptr [ebp - 0x24]
-    mov ah, byte ptr [esi + DAT_0005c664 + 024h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 024h]
     cmp ah, 0
     je short L_0004281c
     mov al, 2
@@ -246,7 +246,7 @@ L_000427a1:
     add esp, 0xc
 L_0004281c:
     inc dword ptr [ebp - 0x24]
-    mov ah, byte ptr [esi + DAT_0005c664 + 044h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 044h]
     cmp ah, 0
     je short L_00042843
     mov al, 2
@@ -267,12 +267,12 @@ L_00042843:
     jmp near ptr L_0004294d
 L_0004285b:
     mov esi, dword ptr [ebp - 0x18]
-    mov ah, byte ptr [esi + DAT_0005c664 + 04h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 04h]
     mov al, 2
     mov dx, 0x3c4
     out dx, ax
     mov eax, dword ptr [ebp - 0x14]
-    cmp eax, dword ptr [DAT_0005c730]
+    cmp eax, dword ptr [g_sintab_shade_max]
     jle short L_000428ee
     push dword ptr [ebp - 8]
     push dword ptr [B000755e4_bk]
@@ -281,7 +281,7 @@ L_0004285b:
     call L_000438c8
     add esp, 0x10
     inc dword ptr [ebp - 8]
-    mov ah, byte ptr [esi + DAT_0005c664 + 024h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 024h]
     cmp ah, 0
     je short L_000428bb
     mov al, 2
@@ -295,7 +295,7 @@ L_0004285b:
     add esp, 0x10
 L_000428bb:
     inc dword ptr [ebp - 8]
-    mov ah, byte ptr [esi + DAT_0005c664 + 044h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 044h]
     cmp ah, 0
     je near ptr L_0004294d
     mov al, 2
@@ -315,7 +315,7 @@ L_000428ee:
     call L_00042620
     add esp, 0xc
     inc dword ptr [ebp - 8]
-    mov ah, byte ptr [esi + DAT_0005c664 + 024h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 024h]
     cmp ah, 0
     je short L_00042926
     mov al, 2
@@ -328,7 +328,7 @@ L_000428ee:
     add esp, 0xc
 L_00042926:
     inc dword ptr [ebp - 8]
-    mov ah, byte ptr [esi + DAT_0005c664 + 044h]
+    mov ah, byte ptr [esi + g_sintab_block_a_part + 044h]
     org 051ah
     mov byte ptr [L_00042c1a], 0x8d
     mov byte ptr [L_00042d04], 0x8d
@@ -340,8 +340,8 @@ L_00042926:
     db 02bh, 0deh    ; sub ebx, esi (WASM encodes it differently)
     mov eax, dword ptr [edi + ebx*4]
     mov dword ptr [B00075600_b9], eax
-    push dword ptr [DAT_0005c6f4 + 01ch]
-    push dword ptr [DAT_0005c6f4 + 014h]
+    push dword ptr [g_view_scratch_c6f4 + 01ch]
+    push dword ptr [g_view_scratch_c6f4 + 014h]
     jmp short L_00042b80
 L_00042b75:
     sub esi, 0xe10
@@ -359,11 +359,11 @@ L_00042b80:
     add eax, dword ptr [B000755f4_ck]
     mov dword ptr [B000755e8_ag], eax
     movsx ebx, word ptr [B000755e8_ag+2]
-    mov eax, dword ptr [DAT_0005c6f4 + 030h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 030h]
     shl eax, 0x10
     add eax, dword ptr [B00075610_a9]
     mov dword ptr [B000748e4_h8], eax
-    mov eax, dword ptr [DAT_0005c6f4 + 02ch]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 02ch]
     shl eax, 0x10
     add eax, dword ptr [B00075604_mM]
     mov dword ptr [B000748e8_jD], eax
@@ -412,7 +412,7 @@ L_00042c4f:
     mov dword ptr [DAT_0005fcdc], eax
     jmp short L_00042c12
 L_00042c89:
-    test dword ptr [DAT_0005fd08], 0xffffffff
+    test dword ptr [g_see_illusions_count], 0xffffffff
     je short L_00042ca0
     test word ptr [esi + B000698e0_b7], 0x800
     jne short L_00042c46
@@ -425,7 +425,7 @@ L_00042ca0:
     mov dword ptr [DAT_0005fcd4], eax
     pop eax
     and eax, 0x3f
-    mov dword ptr [DAT_0005c6f4 + 0ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     test word ptr [esi + B000698e0_b7], 0x80
     jne near ptr L_00042de6
     mov eax, dword ptr [B000748e4_h8]
@@ -463,8 +463,8 @@ L_00042d09:
     sub ebx, 0x708
     mov eax, dword ptr [edi + ebx*4]
     mov dword ptr [B00075600_b9], eax
-    push dword ptr [DAT_0005c6f4 + 018h]
-    push dword ptr [DAT_0005c6f4 + 014h]
+    push dword ptr [g_view_scratch_c6f4 + 018h]
+    push dword ptr [g_view_scratch_c6f4 + 014h]
     jmp short L_00042b80
 L_00042b1e:
     cmp esi, 0xe10
@@ -483,8 +483,8 @@ L_00042b26:
     mov eax, dword ptr [edi + ebx*4]
     neg eax
     mov dword ptr [B00075600_b9], eax
-    push dword ptr [DAT_0005c6f4 + 018h]
-    push dword ptr [DAT_0005c6f4 + 010h]
+    push dword ptr [g_view_scratch_c6f4 + 018h]
+    push dword ptr [g_view_scratch_c6f4 + 010h]
     jmp near ptr L_00042b80
 L_00042ac5:
     cmp esi, 0xa8c
@@ -500,8 +500,8 @@ L_00042ac5:
     mov eax, dword ptr [edi + ebx*4]
     neg eax
     mov dword ptr [B00075600_b9], eax
-    push dword ptr [DAT_0005c6f4 + 01ch]
-    push dword ptr [DAT_0005c6f4 + 010h]
+    push dword ptr [g_view_scratch_c6f4 + 01ch]
+    push dword ptr [g_view_scratch_c6f4 + 010h]
     jmp near ptr L_00042b80
 L_00042a67:
     cmp esi, 0x708
@@ -531,9 +531,9 @@ L_00042954:
     enter 0, 0
     mov dword ptr [DAT_0005fce8], 0xffffffff
     mov dword ptr [DAT_0005fcec], 0xffffffff
-    cmp dword ptr [DAT_0005cf50], 0
+    cmp dword ptr [g_doors_moving], 0
     jne short L_0004299c
-    mov eax, dword ptr [DAT_0005c658]
+    mov eax, dword ptr [g_party_facing]
     cmp dword ptr [DAT_0005fd04], eax
     jne short L_0004299c
     mov eax, dword ptr [DAT_0005fcfc]
@@ -557,19 +557,19 @@ L_000429a6:
     leave
     ret
 L_000429a8:
-    mov dword ptr [DAT_0005c6f4 + 08h], 0xffffffff
+    mov dword ptr [g_view_scratch_c6f4 + 08h], 0xffffffff
 L_000429b2:
-    inc dword ptr [DAT_0005c6f4 + 08h]
-    mov eax, dword ptr [DAT_0005c6f4 + 08h]
-    cmp dword ptr [DAT_0005c6d8], eax
+    inc dword ptr [g_view_scratch_c6f4 + 08h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 08h]
+    cmp dword ptr [g_sintab_param1], eax
     jbe short L_000429a2
-    mov ebx, dword ptr [DAT_0005c6f4 + 08h]
+    mov ebx, dword ptr [g_view_scratch_c6f4 + 08h]
     mov esi, 0
-    mov esi, dword ptr [ebx*4 + DAT_0005c73c]
-    add esi, dword ptr [DAT_0005c6f4 + 020h]
+    mov esi, dword ptr [ebx*4 + g_sintab_table_400]
+    add esi, dword ptr [g_view_scratch_c6f4 + 020h]
     mov edi, 0
     mov ebx, 0
-    mov edi, dword ptr [DAT_0005c660]
+    mov edi, dword ptr [g_sintab_block_b]
     mov dword ptr [DAT_0005fcd4], 0
     mov dword ptr [DAT_0005fcd8], 0
     cmp esi, 0
@@ -607,7 +607,7 @@ L_00042d39:
     mov dword ptr [DAT_0005fcdc], eax
     jmp short L_00042cfc
 L_00042d73:
-    test dword ptr [DAT_0005fd08], 0xffffffff
+    test dword ptr [g_see_illusions_count], 0xffffffff
     je short L_00042d8a
     test word ptr [edi + B000698e0_b7], 0x800
     jne short L_00042d30
@@ -620,7 +620,7 @@ L_00042d8a:
     mov dword ptr [DAT_0005fcd4], eax
     pop eax
     and eax, 0x3f
-    mov dword ptr [DAT_0005c6f4 + 0ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     test word ptr [edi + B000698e0_b7], 0x80
     jne near ptr L_00042e9d
     mov eax, dword ptr [B000748e8_jD]
@@ -729,8 +729,8 @@ L_00042f1e:
 ; ---- FUN_00042f4c
 L_00042f4c:
     push eax
-    db 06bh, 005h    ; imul eax, dword ptr [DAT_0005c6f4 + 08h], 0x1c (WASM adds the displacement constant to the immediate)
-    dd offset DAT_0005c6f4 + 08h
+    db 06bh, 005h    ; imul eax, dword ptr [g_view_scratch_c6f4 + 08h], 0x1c (WASM adds the displacement constant to the immediate)
+    dd offset g_view_scratch_c6f4 + 08h
     db 01ch
     add eax, offset B00065a18_cn
     mov dword ptr [eax], 0
@@ -763,7 +763,7 @@ L_00042f8c:
 L_00042fc2:
     call view_hit_column_height
     mov dword ptr [ebp - 8], eax
-    mov eax, dword ptr [DAT_0005c6f4 + 0ch]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 0ch]
     mov dword ptr [ebp - 0xc], eax
     mov dword ptr [ebp - 0x10], 0
     mov edi, dword ptr [DAT_0005fcdc]
@@ -808,7 +808,7 @@ L_00043049:
     and eax, 0xffff
     mov dword ptr [ebp - 0x10], eax
 L_00043085:
-    mov eax, dword ptr [DAT_0005c6f4 + 08h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 08h]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
@@ -839,9 +839,9 @@ L_000430fd:
     jge short L_00043110
     mov dword ptr [B00072220_gw], eax
 L_00043110:
-    cmp eax, dword ptr [DAT_0005bf34]
+    cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_0004311d
-    mov dword ptr [DAT_0005bf34], eax
+    mov dword ptr [g_pad_0005bf34], eax
     org $
 L_0004311d:
     pop edi
@@ -872,7 +872,7 @@ L_00043152:
 L_0004315c:
     call view_hit_column_height
     mov dword ptr [ebp - 8], eax
-    mov eax, dword ptr [DAT_0005c6f4 + 0ch]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 0ch]
     mov dword ptr [ebp - 0xc], eax
     mov dword ptr [ebp - 0x10], 0
     mov edi, dword ptr [DAT_0005fcdc]
@@ -915,7 +915,7 @@ L_000431da:
     and eax, 0xffff
     mov dword ptr [ebp - 0x10], eax
 L_00043216:
-    mov eax, dword ptr [DAT_0005c6f4 + 08h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 08h]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
@@ -946,9 +946,9 @@ L_0004328e:
     jge short L_000432a1
     mov dword ptr [B00072220_gw], eax
 L_000432a1:
-    cmp eax, dword ptr [DAT_0005bf34]
+    cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000432ae
-    mov dword ptr [DAT_0005bf34], eax
+    mov dword ptr [g_pad_0005bf34], eax
 L_000432ae:
     pop edi
     pop esi
@@ -988,7 +988,7 @@ L_000432f6:
     push eax
     call view_hit_column_height
     push eax
-    mov eax, dword ptr [DAT_0005c6f4 + 08h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 08h]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -1001,7 +1001,7 @@ L_000432f6:
     mov dword ptr [edi + B00065a18_cn+12], eax
     mov eax, dword ptr [DAT_0005fcdc]
     mov dword ptr [edi + B00065a18_cn+20], eax
-    mov ebx, dword ptr [DAT_0005c6f4 + 0ch]
+    mov ebx, dword ptr [g_view_scratch_c6f4 + 0ch]
     shl ebx, 1
     movzx eax, word ptr [ebx + B00075618_b1+138]
     mov dword ptr [edi + B00065a18_cn+4], eax
@@ -1016,9 +1016,9 @@ L_00043395:
     jge short L_000433a8
     mov dword ptr [B00072220_gw], eax
 L_000433a8:
-    cmp eax, dword ptr [DAT_0005bf34]
+    cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000433b5
-    mov dword ptr [DAT_0005bf34], eax
+    mov dword ptr [g_pad_0005bf34], eax
     org $
 L_000433b5:
     pop edi
@@ -1059,7 +1059,7 @@ L_000433fe:
     push eax
     call view_hit_column_height
     push eax
-    mov eax, dword ptr [DAT_0005c6f4 + 08h]
+    mov eax, dword ptr [g_view_scratch_c6f4 + 08h]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -1072,7 +1072,7 @@ L_000433fe:
     mov dword ptr [edi + B00065a18_cn+12], eax
     mov eax, dword ptr [DAT_0005fcdc]
     mov dword ptr [edi + B00065a18_cn+20], eax
-    mov ebx, dword ptr [DAT_0005c6f4 + 0ch]
+    mov ebx, dword ptr [g_view_scratch_c6f4 + 0ch]
     shl ebx, 1
     movzx eax, word ptr [ebx + B00075618_b1+138]
     mov dword ptr [edi + B00065a18_cn+4], eax
@@ -1087,9 +1087,9 @@ L_0004349d:
     jge short L_000434b0
     mov dword ptr [B00072220_gw], eax
 L_000434b0:
-    cmp eax, dword ptr [DAT_0005bf34]
+    cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000434bd
-    mov dword ptr [DAT_0005bf34], eax
+    mov dword ptr [g_pad_0005bf34], eax
     org $
 L_000434bd:
     pop edi
@@ -1115,12 +1115,12 @@ L_000434ec:
     inc ebx
     dec ecx
     jne short L_000434ec
-    mov eax, dword ptr [DAT_0005c658]
+    mov eax, dword ptr [g_party_facing]
     mov ebx, 0xa
     mul ebx
-    mov dword ptr [DAT_0005c6f4 + 020h], eax
-    mov edi, dword ptr [DAT_0005c65c]
-    mov ebx, dword ptr [DAT_0005c658]
+    mov dword ptr [g_view_scratch_c6f4 + 020h], eax
+    mov edi, dword ptr [g_sintab_block_a]
+    mov ebx, dword ptr [g_party_facing]
     mov eax, dword ptr [edi + ebx*4]
     mov dword ptr [B000755fc_ax], eax
     add ebx, 0x5a
@@ -1136,9 +1136,9 @@ L_000434ec:
     db 02bh, 0c3h    ; sub eax, ebx (WASM encodes it differently)
     mov dword ptr [B000755ec_aH], eax
     and eax, 0xffff
-    mov dword ptr [DAT_0005c6f4 + 018h], eax
+    mov dword ptr [g_view_scratch_c6f4 + 018h], eax
     neg eax
-    mov dword ptr [DAT_0005c6f4 + 01ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 01ch], eax
     push dword ptr [B000755fc_ax]
     push dword ptr [B0007560c_hn]
     call fixed_mul_trig
@@ -1149,18 +1149,18 @@ L_000434ec:
     db 003h, 0c3h    ; add eax, ebx (WASM encodes it differently)
     mov dword ptr [B000755f4_ck], eax
     and eax, 0xffff
-    mov dword ptr [DAT_0005c6f4 + 010h], eax
+    mov dword ptr [g_view_scratch_c6f4 + 010h], eax
     neg eax
-    mov dword ptr [DAT_0005c6f4 + 014h], eax
+    mov dword ptr [g_view_scratch_c6f4 + 014h], eax
     movsx eax, word ptr [B000755ec_aH+2]
-    mov dword ptr [DAT_0005c6f4 + 030h], eax
+    mov dword ptr [g_view_scratch_c6f4 + 030h], eax
     movsx eax, word ptr [B000755f4_ck+2]
-    mov dword ptr [DAT_0005c6f4 + 02ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 02ch], eax
     movsx eax, word ptr [B000755d4_ak+2]
-    mov dword ptr [DAT_0005c6f4 + 028h], eax
+    mov dword ptr [g_view_scratch_c6f4 + 028h], eax
     movsx eax, word ptr [B000755d0_ao+2]
-    mov dword ptr [DAT_0005c6f4 + 024h], eax
-    mov dword ptr [DAT_0005c6f4 + 038h], 0xffffffff
+    mov dword ptr [g_view_scratch_c6f4 + 024h], eax
+    mov dword ptr [g_view_scratch_c6f4 + 038h], 0xffffffff
     mov dword ptr [B00072220_gw], 0x800
     call L_00042954
     pop esi
@@ -1175,29 +1175,29 @@ view_draw_walls:
     mov esi, offset B00065a18_cn
     mov edi, 0
     mov dword ptr [DAT_0005fcd0], 1
-    mov dword ptr [DAT_0005c6f4], 1
-    mov dword ptr [DAT_0005c6f4 + 04h], 0
+    mov dword ptr [g_view_scratch_c6f4], 1
+    mov dword ptr [g_view_scratch_c6f4 + 04h], 0
     mov dword ptr [DAT_0005fcf2], 0
 L_00043613:
     cmp dword ptr [esi + 0xc], 1
     je short L_00043625
     add esi, 0x1c
     inc edi
-    cmp edi, dword ptr [DAT_0005c6d8]
+    cmp edi, dword ptr [g_sintab_param1]
     jne short L_00043613
 L_00043625:
-    cmp edi, dword ptr [DAT_0005c6d8]
+    cmp edi, dword ptr [g_sintab_param1]
     jge near ptr L_000436f7
-    mov dword ptr [DAT_0005c6f4 + 04h], edi
+    mov dword ptr [g_view_scratch_c6f4 + 04h], edi
     mov eax, dword ptr [esi + 0x18]
     mov dword ptr [DAT_0005fcf2], eax
     mov eax, dword ptr [esi + 4]
-    mov dword ptr [DAT_0005c6f4 + 0ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     mov eax, dword ptr [esi + 0x10]
     shl eax, 1
     mov dword ptr [B000755e4_bk], eax
     push 4
-    push dword ptr [DAT_0005c6f4 + 0ch]
+    push dword ptr [g_view_scratch_c6f4 + 0ch]
     call res_get
     add esp, 8
     add eax, 2
@@ -1207,7 +1207,7 @@ L_0004366c:
     cmp dword ptr [esi + 0xc], 1
     je short L_00043683
     call L_0004263c
-    mov dword ptr [DAT_0005c6f4], 1
+    mov dword ptr [g_view_scratch_c6f4], 1
     jmp short L_00043613
 L_00043683:
     mov eax, dword ptr [esi]
@@ -1218,14 +1218,14 @@ L_00043683:
     je short L_000436dc
 L_00043692:
     call L_0004263c
-    mov dword ptr [DAT_0005c6f4], 1
-    mov dword ptr [DAT_0005c6f4 + 04h], edi
+    mov dword ptr [g_view_scratch_c6f4], 1
+    mov dword ptr [g_view_scratch_c6f4 + 04h], edi
     mov eax, dword ptr [esi + 0x18]
     mov dword ptr [DAT_0005fcf2], eax
     mov eax, dword ptr [esi + 4]
-    mov dword ptr [DAT_0005c6f4 + 0ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     push 4
-    push dword ptr [DAT_0005c6f4 + 0ch]
+    push dword ptr [g_view_scratch_c6f4 + 0ch]
     call res_get
     add esp, 8
     add eax, 2
@@ -1235,28 +1235,28 @@ L_00043692:
     add dword ptr [B000755e4_bk], eax
     jmp short L_000436e2
 L_000436dc:
-    inc dword ptr [DAT_0005c6f4]
+    inc dword ptr [g_view_scratch_c6f4]
 L_000436e2:
     inc edi
     add esi, 0x1c
-    cmp edi, dword ptr [DAT_0005c6d8]
+    cmp edi, dword ptr [g_sintab_param1]
     jne near ptr L_0004366c
     call L_0004263c
 L_000436f7:
     mov esi, offset B00065a18_cn
     mov edi, 0
     mov dword ptr [DAT_0005fcd0], 0
-    mov dword ptr [DAT_0005c6f4], 1
-    mov dword ptr [DAT_0005c6f4 + 04h], 0
+    mov dword ptr [g_view_scratch_c6f4], 1
+    mov dword ptr [g_view_scratch_c6f4 + 04h], 0
     mov eax, dword ptr [esi + 8]
-    mov dword ptr [DAT_0005c6f4 + 0ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     mov eax, dword ptr [esi + 0x18]
     mov dword ptr [DAT_0005fcf2], eax
     mov eax, dword ptr [esi + 0x10]
     shl eax, 1
     mov dword ptr [B000755e4_bk], eax
     push 4
-    push dword ptr [DAT_0005c6f4 + 0ch]
+    push dword ptr [g_view_scratch_c6f4 + 0ch]
     call res_get
     add esp, 8
     add eax, 2
@@ -1271,14 +1271,14 @@ L_00043754:
     je short L_000437ad
 L_00043763:
     call L_0004263c
-    mov dword ptr [DAT_0005c6f4], 1
-    mov dword ptr [DAT_0005c6f4 + 04h], edi
+    mov dword ptr [g_view_scratch_c6f4], 1
+    mov dword ptr [g_view_scratch_c6f4 + 04h], edi
     mov eax, dword ptr [esi + 0x18]
     mov dword ptr [DAT_0005fcf2], eax
     mov eax, dword ptr [esi + 8]
-    mov dword ptr [DAT_0005c6f4 + 0ch], eax
+    mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     push 4
-    push dword ptr [DAT_0005c6f4 + 0ch]
+    push dword ptr [g_view_scratch_c6f4 + 0ch]
     call res_get
     add esp, 8
     add eax, 2
@@ -1288,11 +1288,11 @@ L_00043763:
     add dword ptr [B000755e4_bk], eax
     jmp short L_000437b3
 L_000437ad:
-    inc dword ptr [DAT_0005c6f4]
+    inc dword ptr [g_view_scratch_c6f4]
 L_000437b3:
     inc edi
     add esi, 0x1c
-    cmp edi, dword ptr [DAT_0005c6d8]
+    cmp edi, dword ptr [g_sintab_param1]
     jne short L_00043754
     call L_0004263c
     popad
@@ -1356,7 +1356,7 @@ view_pick_wall_point:
     mov ebx, 0
     mov edi, 0
     mov ebx, dword ptr [ebp + 8]
-    cmp ebx, dword ptr [DAT_0005c738]
+    cmp ebx, dword ptr [g_sintab_tile_count]
     jae short L_000438c2
     mov eax, dword ptr [ebx*4 + B00065618_e1]
     cmp eax, 0

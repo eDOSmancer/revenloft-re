@@ -3,7 +3,7 @@
 /* Module: gfx_draw_sprite_scaled_x, gfx_draw_sprite_scaled */
 /* ---- from build/var/mod/parts/p19be0.c */
 struct CB { char b[0x18]; };
-extern struct CB DAT_0003240c[]; extern int DAT_0003246c;
+extern struct CB g_gfx_rows[]; extern int g_gfx_cols;
 extern void FUN_0001da18(void), FUN_0001da1a(void), gfx_draw_picture(int, int, int), gfx_blit_scaled_x_keyed(int, int, int, int, int), gfx_blit_scaled_x(int, int, int, int, int);
 extern int gfx_draw_image_mono_clip(int, int, int, int, int, struct CB *);
 /* gfx_draw_sprite_scaled_x @ 00019be0: draw a line; a vertical one directly, else the clipped (k != 0) or plain line routine */

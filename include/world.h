@@ -48,6 +48,6 @@ extern int B00062740_gK, B00062744_fp;
    matches only with two zero-savings global nodes fewer (the W*H product register tie, tiemodel: 4 memory nodes give W's
    register, 2 give H's); automap_screen unchanged. Only these two functions use them. */
 struct SAVM { void *p; int n; };
-extern struct SAVM DAT_00056050;
+extern struct SAVM g_automap_saved_notes;
 
 #endif

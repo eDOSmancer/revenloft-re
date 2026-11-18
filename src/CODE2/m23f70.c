@@ -13,22 +13,22 @@ unsigned char B00062c20_jH[1024];
    dialogue_draw_frame_corners, item_count_in_container, party_has_all_item_pieces, script_step, dialogue_call_script, dialogue_goto_script, dialogue_speak_answer,
    dialogue_draw_party_panel, dialogue_run_timers, dialogue_answer_menu, story_dissolve_fixture_4e, dialogue_play, dialogue_draw_screen_frame, dialogue_start_encounter
    Verified module (2026-11-17; was a module file from tools/modfile.py, round 61). */
-/* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
-extern unsigned char DAT_00057330;
-#define PTR_DAT_00057335 (*(short * *)((char *)&DAT_00057330 + 0x5))
+/* names inside g_container_types (tools/dataview.py): views of the object its module defines */
+extern unsigned char g_container_types;
+#define g_container_type0_slots_p (*(short * *)((char *)&g_container_types + 0x5))
 /* ---- from src/CODE2/f23f70.c */
 /* dialogue_load_script @ 00023f70: load a script block */
 extern int res_group_file(int); extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
-extern int B000758cc_fL, DAT_00057fcc, DAT_00057fec; extern unsigned char B00063020_bP[4096];
+extern int B000758cc_fL, g_dialogue_script_base, g_dialogue_pc; extern unsigned char B00063020_bP[4096];
 void dialogue_load_script(int a)
 {
     int n, h;
     h = res_group_file(9);
     n = 0;
-    pf_file_seek_entry(B000758cc_fL + a + DAT_00057fcc, h);
+    pf_file_seek_entry(B000758cc_fL + a + g_dialogue_script_base, h);
     pf_file_read(&n, 2, h);
     pf_file_read(B00063020_bP, n * 2, h);
-    DAT_00057fec = 0;
+    g_dialogue_pc = 0;
 }
 
 /* ---- from src/CODE2/f23fd4.c */
@@ -101,7 +101,7 @@ extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int
 /* + dialogue_expand_alternatives (same module: its exit jumps into this function's epilogue): NEAR MISS 5 instr, the last ']' skip loop runs on a temporary in eax (mov eax,esi; loop; mov esi,eax) in the original, here directly on s. Tried p/c temporaries, do-while, a p for the whole parse */
 void *memset(void *, int, unsigned);
 #include "chars.h"
-#define B000718f0_hO (B000718e0_iO[0].fl)
+#define g_member0_flags (B000718e0_iO[0].fl)
 
 /* dialogue_expand_alternatives @ 00024118: copy s to d, keeping the first alternative of each [b | a] group when several members are alive, the second when one is */
 void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n)
@@ -109,7 +109,7 @@ void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n)
     int k; int cnt; unsigned char *p;
     memset(d, 0, n);
     cnt = 0;
-    for (k = 0;4 > k; k += 1) if (!(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0xc000)) cnt++;
+    for (k = 0;4 > k; k += 1) if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000)) cnt++;
     while (*s) {
         if (*s == '[') {
             s += 1;
@@ -132,17 +132,17 @@ extern void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int
 /* dialogue_load_answers @ 000241b8 */
 struct PX { unsigned short id, pad; };
 extern void res_string_get(void *, int); 
-extern int DAT_00057fe8, DAT_00057ff4; extern struct PX DAT_00057fd8[4]; extern unsigned char DAT_0005759c[], B00062c20_jH[1024];
+extern int g_dialogue_answer_count, g_dialogue_text_base; extern struct PX g_dialogue_answers[4]; extern unsigned char g_text_buf[], B00062c20_jH[1024];
 void dialogue_load_answers(void)
 {
     int k; unsigned char *buf;
-    DAT_00057fe8 = 0;
+    g_dialogue_answer_count = 0;
     buf = B00062c20_jH;
     for (k = 0; k < 4; k++, buf += 0x100) {
-        if (DAT_00057fd8[k].id != 0xffff) {
-            DAT_00057fe8++;
-            res_string_get(DAT_0005759c, DAT_00057fd8[k].id + DAT_00057ff4);
-            dialogue_expand_alternatives(DAT_0005759c, buf, 0x100);
+        if (g_dialogue_answers[k].id != 0xffff) {
+            g_dialogue_answer_count++;
+            res_string_get(g_text_buf, g_dialogue_answers[k].id + g_dialogue_text_base);
+            dialogue_expand_alternatives(g_text_buf, buf, 0x100);
         }
     }
 }
@@ -152,16 +152,16 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
 /* dialogue_draw_answers @ 00024218: draw the four script picture slots (names and portraits) */
 /* struct PX: defined above */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int); extern char *str_int_to_dec(int);
-extern int DAT_0005c050, B000758cc_fL; extern struct PX DAT_00057fd8[4]; extern char DAT_00058000[]; extern unsigned char B00062c20_jH[1024];
+extern int g_draw_page, B000758cc_fL; extern struct PX g_dialogue_answers[4]; extern char g_dialogue_text_remap[]; extern unsigned char B00062c20_jH[1024];
 void dialogue_draw_answers(int sel, int all)
 {
     int k;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     if (sel == -1) gfx_draw_resource_picture(0x1e, 0xac, B000758cc_fL + 3, 9);
     gfx_draw_resource_picture(0xdc, 0, B000758cc_fL + 2, 9);
     for (k = 0; k < 4; k++) {
-        if (DAT_00057fd8[k].id != 0xffff) {
-            if (k == sel) text_set_colour((int)DAT_00058000);
+        if (g_dialogue_answers[k].id != 0xffff) {
+            if (k == sel) text_set_colour((int)g_dialogue_text_remap);
             else text_set_colour(0);
             if (k == sel || all) {
                 text_draw_at(0xdd + k * 0x16, 0x17, str_int_to_dec(k + 1), 1);
@@ -176,16 +176,16 @@ void dialogue_draw_answers(int sel, int all)
 /* ---- from src/CODE2/f2430c.c */
 #define M00063020_bP ((unsigned short *)B00063020_bP)
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
-/* Round 53 (module 0x23f70 -oa, 2 compiles): the walk as `for (;; DAT_00057fec += 2) { p = &B00063020_bP[DAT_00057fec]; ...}` (one more 2/4 constant in the loop): 173 lines; without p (table at each use): compiler error exit. The constant tie (1 / 4 / 2 at eight uses) stands; one more use of 2 or 4 or one fewer of 1 in the loop decides it (found = 1 is the extra use of 1 here). */
+/* Round 53 (module 0x23f70 -oa, 2 compiles): the walk as `for (;; g_dialogue_pc += 2) { p = &B00063020_bP[g_dialogue_pc]; ...}` (one more 2/4 constant in the loop): 173 lines; without p (table at each use): compiler error exit. The constant tie (1 / 4 / 2 at eight uses) stands; one more use of 2 or 4 or one fewer of 1 in the loop decides it (found = 1 is the extra use of 1 here). */
 /* dialogue_select_variant @ 0002430c: evaluate the current script condition list against the active character; -oa without loop optimisation (-ol would cache the constant 1 in ebp) */
 /* Round 49 (2 compiles, 1 trace): the replay on a new trace agrees with round 47 (constants 1 / 4 / 2 tie at 322 for EBP in pass 2; 4 or 2 first needs one INSERTED node: savings 0..283 at pre-sort 0 (for 4) / 1 (for 2), or 323..363 at 4, 6, 9, ...; no removal). The character record as struct PC (c->align, c->race, c->cls[k], c->ab[k]) compiles to the same 4 lines: neutral, not kept. Most likely untested cause unchanged: one more value in the loop in the original (a constant or a cross-block local). */
 /* In module 0x23f70 (-ox -oe -oa -ot, round of 2026-11-10): the only difference is -ol: the loop optimiser puts the
    constant of `found = 1` into ebp before the loop (`mov ebp,1` ... `mov ecx,ebp`); the original has `mov ecx,1`.
    Q1 no clobber; Q2 the extra value is the hoisted constant, live over the whole loop; Q3 -; Q4 the original never
    creates that value. Matches under the module flags without -ol (-oaimr -s -oe -ot); the other module functions
-   need -ol. Tried: found/tgt assignment order, the loop as while + goto, a local copy of DAT_00057fec (no -oa):
+   need -ol. Tried: found/tgt assignment order, the loop as while + goto, a local copy of g_dialogue_pc (no -oa):
    the constant stays. Blocked. */
-extern int DAT_00057fec, DAT_00057ffc;
+extern int g_dialogue_pc, g_dialogue_speaker;
 
 
 /* Round 47 (module 0x23f70, -ol in force; 4 lines: push / pop ebp, mov ebp,1, mov ecx,ebp): the difference is NOT the flag but a three-way tie.
@@ -193,7 +193,7 @@ extern int DAT_00057fec, DAT_00057ffc;
    sort takes the free EBP. Ours: 1 first, and `found = 1` becomes `mov ecx,ebp`. The original must have had 4 or 2 first: neither
    has a MOV use (compares and adds keep their immediates), so EBP is never touched and 1 stays an immediate - that is the
    original's code. Replay (build/var/r47/tw.py on the real trace, equals the real sort): only an inserted node gives it (savings
-   <= 283 at pre-sort 0, or >= 323 at 4, 6, 9, ...); no removal. Tried (4 compiles): p = &B00063020_bP[DAT_00057fec] at the loop
+   <= 283 at pre-sort 0, or >= 323 at 4, 6, 9, ...); no removal. Tried (4 compiles): p = &B00063020_bP[g_dialogue_pc] at the loop
    top (173 lines), no p (1088 bytes), tgt before found = 1 (same). Most likely untested cause: one more constant in the loop in
    the original source (a ninth use of 2 or 4, or a constant the optimiser later folds away). */
 int dialogue_select_variant(void)
@@ -202,9 +202,9 @@ int dialogue_select_variant(void)
     unsigned short *p;
     unsigned char *c;
     one = 1; /* STANDIN: copy-propagated back to an immediate; the loop CONST_TEMP for 1 is then created after those for 2 and 4 (pass-2 pre-sort position 3 instead of 1), so 2 wins the 322-savings tie for EBP; 2 has no MOV use, EBP stays untouched and found = 1 stays mov ecx,1 as in the original */
-    c = M000718e0_iO + DAT_00057ffc * 0x248;
+    c = M000718e0_iO + g_dialogue_speaker * 0x248;
     found = 0;
-    for (p = &M00063020_bP[DAT_00057fec];; p += 2, DAT_00057fec += 2) {
+    for (p = &M00063020_bP[g_dialogue_pc];; p += 2, g_dialogue_pc += 2) {
         if (*p == 0x21) break;
         if (*p == 0 && c[0x1a] == 0) goto hit;
         if (*p == 1 && c[0x1a] == 2) goto hit;
@@ -248,7 +248,7 @@ int dialogue_select_variant(void)
         }
     }
     if (!found) tgt = p[1];
-    DAT_00057fec += 2;
+    g_dialogue_pc += 2;
     return tgt;
 }
 
@@ -267,38 +267,38 @@ extern void dialogue_run_timers(void); /* module prototype */
 #include "snd.h"
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
-#define B0006301e_ak ((unsigned short *)((char *)&B00063020_bP - 2)) /* STANDIN: view, B00063020_bP - 2 (element -1 of the table: the code indexes from 1) */
-extern int DAT_00057fec, B000758cc_fL, DAT_00057ff4, DAT_0005c050, B00075614_lm, DAT_00057ff8, DAT_00057fd4;  extern unsigned char DAT_0005759c[], DAT_0005c02b;
+#define g_dialogue_script_word_m1 ((unsigned short *)((char *)&B00063020_bP - 2)) /* STANDIN: view, B00063020_bP - 2 (element -1 of the table: the code indexes from 1) */
+extern int g_dialogue_pc, B000758cc_fL, g_dialogue_text_base, g_draw_page, B00075614_lm, g_dialogue_voice_base, g_dialogue_id;  extern unsigned char g_text_buf[], g_opt_sound;
 void dialogue_say_line(void)
 {
     int n, r, snd; unsigned short v, v2;
-    n = DAT_00057fec + 1;
-    v = B0006301e_ak[n];
-    DAT_00057fec = n;
+    n = g_dialogue_pc + 1;
+    v = g_dialogue_script_word_m1[n];
+    g_dialogue_pc = n;
     r = dialogue_select_variant();
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     gfx_draw_resource_picture(0x1e, 0xac, B000758cc_fL + 3, 9);
-    res_string_get(DAT_0005759c, r + DAT_00057ff4);
-    gfx_draw_text_wrapped(0, 0x20, 0xaf, 0xc, 0x7b, DAT_0005759c, 1);
-    if (v != 0xffff && DAT_0005c02b != 0 && DAT_0005ee40 != 0) {
-        snd = B00075614_lm + DAT_00057ff8 + v;
+    res_string_get(g_text_buf, r + g_dialogue_text_base);
+    gfx_draw_text_wrapped(0, 0x20, 0xaf, 0xc, 0x7b, g_text_buf, 1);
+    if (v != 0xffff && g_opt_sound != 0 && g_snd_sfx_ready != 0) {
+        snd = B00075614_lm + g_dialogue_voice_base + v;
         snd_sfx_set_res_type(10);
         snd_sfx_play(snd);
         snd_sfx_set_res_type(6);
-        gfx_page_copy_region(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
+        gfx_page_copy_region(g_draw_page, 8, 0xa0, 0xd2, 0xa0);
         while (mouse_poll_buttons()) dialogue_run_timers();
         while (!mouse_poll_buttons() && snd_sfx_is_playing()) dialogue_run_timers();
         snd_sfx_stop();
-        if (DAT_00057fd4 == 9) {
+        if (g_dialogue_id == 9) {
             if (v == 2) v2 = 10;
             else v2 = 0xffff;
-        } else if (DAT_00057fd4 == 0x17 && v == 0) {
+        } else if (g_dialogue_id == 0x17 && v == 0) {
             v2 = 2;
         } else {
             v2 = 0xffff;
         }
         if (v2 != 0xffff) {
-            snd = B00075614_lm + DAT_00057ff8 + v2;
+            snd = B00075614_lm + g_dialogue_voice_base + v2;
             snd_sfx_set_res_type(10);
             snd_sfx_play(snd);
             snd_sfx_set_res_type(6);
@@ -307,11 +307,11 @@ void dialogue_say_line(void)
             snd_sfx_stop();
         }
     } else {
-        gfx_page_copy_region(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
+        gfx_page_copy_region(g_draw_page, 8, 0xa0, 0xd2, 0xa0);
         while (mouse_poll_buttons()) dialogue_run_timers();
         while (!mouse_poll_buttons()) dialogue_run_timers();
     }
-    gfx_page_copy_region(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
+    gfx_page_copy_region(g_draw_page, 8, 0xa0, 0xd2, 0xa0);
 }
 
 #undef res_string_get
@@ -319,15 +319,15 @@ void dialogue_say_line(void)
 /* party_load_npc_template @ 000248f0: fill party slot who from the next pregenerated character template, reset the run-time part, set up spells */
 void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
 extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-extern int DAT_00057fec; 
+extern int g_dialogue_pc; 
 #include "records.h"
 #define M00063020_bP ((unsigned short *)B00063020_bP)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
-extern struct PC DAT_0005a808[];
+extern struct PC g_npc_member_templates[];
 void party_load_npc_template(int who)
 {
-    int t = M00063020_bP[DAT_00057fec++];
-    memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)DAT_0005a808), sizeof(struct PC));
+    int t = M00063020_bP[g_dialogue_pc++];
+    memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)g_npc_member_templates), sizeof(struct PC));
     memset((char *)M000718e0_iO[who].r10b, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].r10b);
     M000718e0_iO[who].cost = advance_thac0(who);
     M000718e0_iO[who].sp = 0;
@@ -382,17 +382,17 @@ int party_find_npc(const char *name)
 /* npc_leave_farewell @ 00024adc: when character c is one of the named NPCs, show its portrait/voice and play its greeting */
 int strcmp(const char *, const char *);
 struct N { char *name; int pic, voice; };
-extern struct N PTR_s_GLORIANNA_00058104[10];
- extern int DAT_0005bf2c;
+extern struct N g_named_npc_table[10];
+ extern int g_speech_voice;
 extern void hud_party_say(int, int), quest_flag_clear(int), quest_flag_set(int);
 void npc_leave_farewell(int c)
 {
     int i;
     for (i = 0; i < 10; i++) {
-        if (strcmp(PTR_s_GLORIANNA_00058104[i].name, M000718e0_iO + c * 0x248) == 0) {
+        if (strcmp(g_named_npc_table[i].name, M000718e0_iO + c * 0x248) == 0) {
             if (!(*(unsigned short *)(M000718e0_iO + c * 0x248 + 0x10) & 0x4000)) {
-                DAT_0005bf2c = PTR_s_GLORIANNA_00058104[i].voice;
-                hud_party_say(c, PTR_s_GLORIANNA_00058104[i].pic);
+                g_speech_voice = g_named_npc_table[i].voice;
+                hud_party_say(c, g_named_npc_table[i].pic);
             }
             quest_flag_clear(i + 4);
             if (*(unsigned short *)(M000718e0_iO + c * 0x248 + 0x10) & 0x4000) quest_flag_set(i + 0xf);
@@ -413,12 +413,12 @@ void npc_leave_farewell(int c)
 /* ---- from src/CODE2/f24be0.c */
 /* npc_store_template @ 00024be0: store a party member back into the NPC template it came from */
 #include "chars.h"
-#define DAT_0005a808 ((char *)DAT_0005a808)
+#define g_npc_member_templates ((char *)g_npc_member_templates)
 int strcmp(const char *, const char *); void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
 
 void npc_store_template(int i)
 {
-    int k; char *p = DAT_0005a808;
+    int k; char *p = g_npc_member_templates;
     for (k = 0; k < 10; k++, p += 0x248) {
         if (strcmp(p, CHAR_REC(i)) == 0) {
             memmove(p, CHAR_REC(i), 0x248);
@@ -428,7 +428,7 @@ void npc_store_template(int i)
     }
 }
 
-#undef DAT_0005a808
+#undef g_npc_member_templates
 /* ---- from src/CODE2/f24c40.c */
 /* party_drop_pack @ 00024c40 */
 #include "chars.h"
@@ -451,44 +451,44 @@ extern int party_find_npc(const char *name); /* module prototype */
 extern void npc_leave_farewell(int c); /* module prototype */
 extern void npc_store_template(int i); /* module prototype */
 extern void dialogue_draw_party_panel(void); /* module prototype */
-/* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct MOUSE DAT_00059e31`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
+/* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct MOUSE g_mouse`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
 /* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * 0x248 in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*0x248 is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
 /* dialogue_choose_member_to_drop @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern int mouse_poll_buttons(void);
 extern void gfx_page_show_back(void), ui_draw_stone_frame(int, int, int, int, int), gfx_page_show(int), ui_click_flush(void);
-extern char *PTR_s_You_need_to_00057fb4; extern int DAT_00057fbc[], DAT_00057fd4, DAT_0005c050, B00064060_aa;
+extern char *g_drop_member_prompt; extern int g_dialogue_member_greyed[], g_dialogue_id, g_draw_page, B00064060_aa;
 #include "records.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
-extern struct MOUSE DAT_00059e31; extern short B00064064_am[22];
+extern struct MOUSE g_mouse; extern short B00064064_am[22];
 #define CF(k) (*(unsigned short *)(M000718e0_iO + (k) * 0x248 + 0x10))
 int dialogue_choose_member_to_drop(void)
 {
     int k, x, m, y, top, who, done;
     m = party_find_npc("IRMGARDE");
     done = 0;
-    memset(DAT_00057fbc, 0, 0x10);
+    memset(g_dialogue_member_greyed, 0, 0x10);
     for (k = 0; k < 4; ++k) {
-        if (CF(k) & 0x140) DAT_00057fbc[k] = 1;
-        else if (!(CF(k) & 0x80) && !(CF(k) & 0x4000)) DAT_00057fbc[k] = 1;
-        if (DAT_00057fd4 == 0x1c && k == m) DAT_00057fbc[k] = 1;
+        if (CF(k) & 0x140) g_dialogue_member_greyed[k] = 1;
+        else if (!(CF(k) & 0x80) && !(CF(k) & 0x4000)) g_dialogue_member_greyed[k] = 1;
+        if (g_dialogue_id == 0x1c && k == m) g_dialogue_member_greyed[k] = 1;
     }
     gfx_page_show_back();
-    ui_draw_stone_frame(DAT_0005c050, 0xf, 0x40, 0x32, 0xc0);
-    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, PTR_s_You_need_to_00057fb4, 1);
+    ui_draw_stone_frame(g_draw_page, 0xf, 0x40, 0x32, 0xc0);
+    gfx_draw_text_wrapped(0, 0x14, 0x46, 0x12, 0xb4, g_drop_member_prompt, 1);
     dialogue_draw_party_panel();
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 ^= 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page ^= 1;
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if (DAT_00059e31.b & 2) continue;
-        x = DAT_00059e31.x;
-        y = DAT_00059e31.y;
+        if (g_mouse.b & 2) continue;
+        x = g_mouse.x;
+        y = g_mouse.y;
         for (k = 0; k < 4; k = k + 1) {
             top = k * 0x50 + 0xd;
-            if (x >= 0x136 &&x < 0x166 && y >= top && y < top + 0x20 && !DAT_00057fbc[k]) {
+            if (x >= 0x136 &&x < 0x166 && y >= top && y < top + 0x20 && !g_dialogue_member_greyed[k]) {
                 done = 1;
                 who = k;
                 break;
@@ -501,11 +501,11 @@ int dialogue_choose_member_to_drop(void)
         npc_leave_farewell(who);
         npc_store_template(who);
     }
-    gfx_page_show(DAT_0005c050);
-    DAT_0005c050 = DAT_0005c050 ^ 1;
+    gfx_page_show(g_draw_page);
+    g_draw_page = g_draw_page ^ 1;
     gfx_page_show_back();
     ui_click_flush();
-    memset(DAT_00057fbc, 0, 0x10);
+    memset(g_dialogue_member_greyed, 0, 0x10);
     return who;
 }
 
@@ -514,7 +514,7 @@ int dialogue_choose_member_to_drop(void)
 /* ---- from src/CODE2/f24e9c.c */
 /* party_receive_handed_items @ 00024e9c: hand the found items to party member i (into free slots, else dropped at the party position); the extra 9 are always dropped */
 extern void party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
-#define B00071920_bM (*(char (*)[])((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
+#define g_member0_inv (*(char (*)[])((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
 extern short B00064064_am[22]; extern int B00064060_aa, B000755d0_ao, B000755d4_ak; 
 void party_receive_handed_items(int i)
 {
@@ -522,8 +522,8 @@ void party_receive_handed_items(int i)
     for (k = 0; k < 0xc; k++) {
         if (B00064064_am[k] == -1 || B00064064_am[k] == 0xa6) continue;
         for (j = 0; j < 0xc; j++) {
-            if (*(short *)(B00071920_bM + i * 0x248 + j * 2) == -1) {
-                *(short *)(B00071920_bM + i * 0x248 + j * 2) = B00064064_am[k];
+            if (*(short *)(g_member0_inv + i * 0x248 + j * 2) == -1) {
+                *(short *)(g_member0_inv + i * 0x248 + j * 2) = B00064064_am[k];
                 party_set_slot_identified(i, j, (B00064060_aa & 1 << k) >> k);
                 break;
             }
@@ -541,12 +541,12 @@ extern void party_receive_handed_items(int i); /* module prototype */
 /* party_npc_join @ 00024fc0 */
 #include "chars.h"
 extern void spell_dispel_magic(int); 
- extern unsigned char DAT_0005d681[], DAT_0005cf5a[], DAT_0005cf5b[]; extern int DAT_0005d8a8[];
+ extern unsigned char g_spellpanel_open[], g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[];
 void party_npc_join(void)
 {
     int k, off, who, h;
     for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
-        if (*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000) { party_load_npc_template(k); break; }
+        if (*(unsigned short *)((char *)&g_member0_flags + off) & 0x8000) { party_load_npc_template(k); break; }
     }
     if (k == 4) {
         who = dialogue_choose_member_to_drop();
@@ -554,10 +554,10 @@ void party_npc_join(void)
         party_load_npc_template(who);
         party_receive_handed_items(who);
         h = who / 2;
-        if (DAT_0005d681[h] && who == DAT_0005d8a8[h]) {
-            DAT_0005cf5a[h * 2] = 1;
-            DAT_0005d681[h] = 0;
-            DAT_0005cf5b[h * 2] = 1;
+        if (g_spellpanel_open[h] && who == g_spellpanel_member[h]) {
+            g_portrait_dirty[h * 2] = 1;
+            g_spellpanel_open[h] = 0;
+            g_portrait_dirty_1[h * 2] = 1;
         }
     }
 }
@@ -566,8 +566,8 @@ void party_npc_join(void)
 /* party_give_item @ 00025050: script op: give the party an item (into a free pack slot, or into the hand) */
 #include "chars.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), cursor_set_held_item(short, unsigned char), party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
-extern short DAT_00058600;  extern int B000755d0_ao, B000755d4_ak;
-#define SLOT(off, j) (*(short *)((char *)&B00071920_bM + (off) + (j) * 2))
+extern short g_held_item;  extern int B000755d0_ao, B000755d4_ak;
+#define SLOT(off, j) (*(short *)((char *)&g_member0_inv + (off) + (j) * 2))
 void party_give_item(int item)
 {
     int k, j, off;
@@ -580,9 +580,9 @@ void party_give_item(int item)
         if (quest_flag_test(0x59) == 1) return;
         quest_flag_set(0x59);
     }
-    if (DAT_00058600 == -1) { cursor_set_held_item(item, 0); return; }
+    if (g_held_item == -1) { cursor_set_held_item(item, 0); return; }
     for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
-        if (!(*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000)) {
+        if (!(*(unsigned short *)((char *)&g_member0_flags + off) & 0x8000)) {
             for (j = 0; j < 12; j++) {
                 if (SLOT(off, j) == -1) {
                     SLOT(off, j) = item;
@@ -608,22 +608,22 @@ extern void dialogue_load_answers(void); /* module prototype */
 /* struct PX: defined above */
 void *memmove(void *, const void *, unsigned);
 
-extern int DAT_00057fec; extern struct PX DAT_00057fd8[4]; 
+extern int g_dialogue_pc; extern struct PX g_dialogue_answers[4]; 
 void dialogue_add_answer(int mode)
 {
     int k;
     if (mode == 0) {
         for (k = 0; k < 4; k++) {
-            if (DAT_00057fd8[k].id == 0xffff) {
-                DAT_00057fd8[k].id = M00063020_bP[DAT_00057fec++];
-                DAT_00057fd8[k].pad = M00063020_bP[DAT_00057fec++];
+            if (g_dialogue_answers[k].id == 0xffff) {
+                g_dialogue_answers[k].id = M00063020_bP[g_dialogue_pc++];
+                g_dialogue_answers[k].pad = M00063020_bP[g_dialogue_pc++];
                 break;
             }
         }
     } else {
-        memmove(&DAT_00057fd8[1], &DAT_00057fd8[0], 12);
-        DAT_00057fd8[0].id = M00063020_bP[DAT_00057fec++];
-        DAT_00057fd8[0].pad = M00063020_bP[DAT_00057fec++];
+        memmove(&g_dialogue_answers[1], &g_dialogue_answers[0], 12);
+        g_dialogue_answers[0].id = M00063020_bP[g_dialogue_pc++];
+        g_dialogue_answers[0].pad = M00063020_bP[g_dialogue_pc++];
     }
     dialogue_load_answers();
 }
@@ -635,18 +635,18 @@ extern void dialogue_load_answers(void); /* module prototype */
 /* struct PX: defined above */
 void *memmove(void *, const void *, unsigned);
 
-extern int DAT_00057fec, DAT_00057fe8; extern struct PX DAT_00057fd8[4]; 
+extern int g_dialogue_pc, g_dialogue_answer_count; extern struct PX g_dialogue_answers[4]; 
 void dialogue_remove_answer(void)
 {
     int k, n; unsigned id;
-    n = DAT_00057fec + 1;
-    id = B0006301e_ak[n];
-    DAT_00057fec = n;
+    n = g_dialogue_pc + 1;
+    id = g_dialogue_script_word_m1[n];
+    g_dialogue_pc = n;
     for (k = 0; k < 4; k++) {
-        if (DAT_00057fd8[k].id == id) {
-            if (k != 3) memmove(&DAT_00057fd8[k], &DAT_00057fd8[k + 1], (3 - k) * 4);
-            DAT_00057fd8[3].id = 0xffff;
-            DAT_00057fe8--;
+        if (g_dialogue_answers[k].id == id) {
+            if (k != 3) memmove(&g_dialogue_answers[k], &g_dialogue_answers[k + 1], (3 - k) * 4);
+            g_dialogue_answers[3].id = 0xffff;
+            g_dialogue_answer_count--;
             break;
         }
     }
@@ -657,20 +657,20 @@ void dialogue_remove_answer(void)
 /* dialogue_hide_monsters @ 00025280: script op: hide the entity named by the next word (or all 0x18s), show the 0x2a ones; the entity count is
    B00075618_b1.nent of struct LCNT (recipe 27: not cached under the module's -oa, reloaded per test as in the original) */
 #include "world.h"
-#define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
-#define B00064d92_aW (*(unsigned short *)((char *)&B00064d80_ay + 18)) /* STANDIN: view, B00064d80_ay + 0x12 */
+#define g_monster0_type (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
+#define g_monster0_hp (*(unsigned short *)((char *)&B00064d80_ay + 18)) /* STANDIN: view, B00064d80_ay + 0x12 */
 extern unsigned char B00064d80_ay[];
-#define B00064d8b_a7 (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
-extern int DAT_00057fec;     
-#define ENT_FL(i) (*(int *)((char *)&B00064d8b_a7 + (i) * 0x16))
-#define ENT_ID(i) (*(unsigned short *)((char *)&B00064d8e_a6 + (i) * 0x16))
-#define ENT_W12(i) (*(unsigned short *)((char *)&B00064d92_aW + (i) * 0x16))
+#define g_monster_flags (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
+extern int g_dialogue_pc;     
+#define ENT_FL(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
+#define ENT_ID(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
+#define ENT_W12(i) (*(unsigned short *)((char *)&g_monster0_hp + (i) * 0x16))
 void dialogue_hide_monsters(void)
 {
     int k, n; unsigned short id;
-    n = DAT_00057fec + 1;
-    id = B0006301e_ak[n];
-    DAT_00057fec = n;
+    n = g_dialogue_pc + 1;
+    id = g_dialogue_script_word_m1[n];
+    g_dialogue_pc = n;
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (!(ENT_FL(k) & 2)) {
             if (id == 0xffff) {
@@ -704,7 +704,7 @@ void dialogue_draw_frame_corners(void)
 /* ---- from src/CODE2/f2538c.c */
 /* item_count_in_container @ 0002538c: count how many times item b is found inside container item a (recursive) */
 #include "world.h"
-extern int B00064020_bW;   extern unsigned char DAT_00057330;
+extern int B00064020_bW;   extern unsigned char g_container_types;
 void item_count_in_container(short a, short b)
 {
     int k, t, off; short *p;
@@ -712,8 +712,8 @@ void item_count_in_container(short a, short b)
     off = a * 0x41;
     if ((unsigned char)((char *)B000755d8_aw)[off + 0x2f] == 1) {
         t = (signed char)((char *)B000755d8_aw)[off + 0x31];
-        p = *(short **)((char *)&PTR_DAT_00057335 + t * 10);
-        for (k = 0; k < *((unsigned char *)&DAT_00057330 + t * 10); p++, k++)
+        p = *(short **)((char *)&g_container_type0_slots_p + t * 10);
+        for (k = 0; k < *((unsigned char *)&g_container_types + t * 10); p++, k++)
             if (*p != -1) item_count_in_container(*p, b);
     }
 }
@@ -723,20 +723,20 @@ extern void item_count_in_container(short a, short b); /* module prototype */
 /* party_has_all_item_pieces @ 000253fc: does the party hold all fifteen pieces of item 0x75 (item is an int local: the short-prototype conversion keeps it in edi as movsx edx,di) */
 #include "chars.h"
 extern int item_container_holds(short, short); 
-extern int B00064020_bW; extern short DAT_00058600; 
+extern int B00064020_bW; extern short g_held_item; 
 int party_has_all_item_pieces(void)
 {
     int k, j; int item;
     item = 0x75;
     B00064020_bW = 0;
-    if (DAT_00058600 != -1) {
-        if (item_container_holds(DAT_00058600, item)) B00064020_bW++;
+    if (g_held_item != -1) {
+        if (item_container_holds(g_held_item, item)) B00064020_bW++;
     }
     for (k = 0; k < 4; k++) {
-        if (!(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0x8000)) {
+        if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0x8000)) {
             for (j = 0; j < 21; j++) {
-                if (*(short *)((char *)B00071920_bM + k * 0x248 + j * 2) != -1)
-                    item_count_in_container(*(short *)((char *)B00071920_bM + k * 0x248 + j * 2), item);
+                if (*(short *)((char *)g_member0_inv + k * 0x248 + j * 2) != -1)
+                    item_count_in_container(*(short *)((char *)g_member0_inv + k * 0x248 + j * 2), item);
             }
         }
     }
@@ -750,7 +750,7 @@ int party_has_all_item_pieces(void)
    permutation comes out as the original's.  Forced orders that match (real 10.0a, build/var/r66bd): on lane AU's draft + the
    case-4 copy-back, FORCE="t29,t28;t210,t209,t35,t34".  Watch-out kept: the head pair t6 (PC load, EAX) / t7 (PC * 2, EDX);
    t7 first gives the 2120-2124-byte form where the cases reuse the head's PC + 1 in EDX. */
-/* NEAR MISS (round 23, module 0x23f70 -oa, 56 worklist lines: a. first difference: register of a table index (mov dx,[eax*2] vs [edx*2]) and three scheduling moves; with registers masked the shape is equal apart from those; allocation, no compile spent) 2241/2241 under the module flags -3s -ox -oe -oa -ot (module 0x23f70; flags.csv now has them), SHAPE 150, 225 byte lines (was 2261/2241 under -oa, SHAPE 294; 2235/2241 SHAPE 203 under plain). Structural round 2026-11-10, from the original: (1) DAT_0005c050 is an int (push dword to gfx_page_show/gfx_page_copy_region, movzx byte only for gfx_set_draw_page's unsigned char) - fixed; (2) the dispatch is k = PC++; switch (S[k]): the new PC goes to eax and is clobbered by the opcode load, so every case reloads PC (with switch (S[PC++]) and an int DAT_0005c050 PC stays in edx and every case changes) - fixed; (3) the party_has_item test is written positively like case 9 (if (f) PC = S[PC]; else PC++;) and case 29 is if (X != 0x1a) {...} else PC++;, so all PC++ tails cross-jump to case 8's - fixed; (4) case 28 reads its operand into an int (movzx straight from S) - fixed. Left (ties/scheduling): cases 3/4 load PC twice before S[pc1] in the original; case 35 pushes before the PC reload and adds into the S[PC] register (3 sum orders tried: worse or equal); RND product in ebx there, a copy in edx here; one byte longer encoding before 0x47 shifts the near jumps. */
+/* NEAR MISS (round 23, module 0x23f70 -oa, 56 worklist lines: a. first difference: register of a table index (mov dx,[eax*2] vs [edx*2]) and three scheduling moves; with registers masked the shape is equal apart from those; allocation, no compile spent) 2241/2241 under the module flags -3s -ox -oe -oa -ot (module 0x23f70; flags.csv now has them), SHAPE 150, 225 byte lines (was 2261/2241 under -oa, SHAPE 294; 2235/2241 SHAPE 203 under plain). Structural round 2026-11-10, from the original: (1) g_draw_page is an int (push dword to gfx_page_show/gfx_page_copy_region, movzx byte only for gfx_set_draw_page's unsigned char) - fixed; (2) the dispatch is k = PC++; switch (S[k]): the new PC goes to eax and is clobbered by the opcode load, so every case reloads PC (with switch (S[PC++]) and an int g_draw_page PC stays in edx and every case changes) - fixed; (3) the party_has_item test is written positively like case 9 (if (f) PC = S[PC]; else PC++;) and case 29 is if (X != 0x1a) {...} else PC++;, so all PC++ tails cross-jump to case 8's - fixed; (4) case 28 reads its operand into an int (movzx straight from S) - fixed. Left (ties/scheduling): cases 3/4 load PC twice before S[pc1] in the original; case 35 pushes before the PC reload and adds into the S[PC] register (3 sum orders tried: worse or equal); RND product in ebx there, a copy in edx here; one byte longer encoding before 0x47 shifts the near jumps. */
 extern void dialogue_load_answers(void); /* module prototype */
 extern void dialogue_say_line(void); /* module prototype */
 extern void party_npc_join(void); /* module prototype */
@@ -763,16 +763,16 @@ extern int party_has_all_item_pieces(void); /* module prototype */
 /* Round 50 (trace + 18 forced compiles, build/var/r50/fz.py): the EAX / EDX pairs of equal savings in pass 1 that overlap (17, by instruction range) are not the case fetches: forcing t7 before t6 swaps the DISPATCH (k = PC++ before the switch, 0x25547: right as it is) and the case loads then reuse its PC (149 lines); the other 16 single swaps leave the code as it is (76 unmasked lines), two improve it slightly (t90/t89: 68, t233/t232: 71). So the case fetches are not decided by a pass-1 order of their own pair; next step: name the case-25 temps from the trace (their instruction ids lie after the dispatch's) before any replay. */
 /* Round 49 (1 compile): 50 lines in module, 2244/2241; the first differences are the operand fetch `X = S[PC++]` in cases 25 / 23 / 39 / 3 / 4: the original loads PC into EAX and the word into EDX (`mov eax,[PC]; movzx edx,[eax*2+S]; inc eax`), ours the reverse - the same two-temp tie in every case (one statement shape, many copies), so a node-count change flips all of them together. Not traced this round. */
 /* earlier note: 2261/2241 (normalised sdiff 101): all 42 opcodes written in the layout order (Watcom emits cases in source order and places the post-switch return 0 right after the first breaking case, as in the original). Left: per-case register choice for the pc load (eax vs edx; cases 25, 40 and 33/34 come out the other way round), the operand/index load order in cases 3 and 4. Per-case spellings (S[PC]; PC++, temporaries) tried */
-/* script_step @ 00025534: execute one instruction of the event script at B00063020_bP[DAT_00057fec]; 0 = continue, 1/2/3 = stop codes */
+/* script_step @ 00025534: execute one instruction of the event script at B00063020_bP[g_dialogue_pc]; 0 = continue, 1/2/3 = stop codes */
 #include <stdlib.h>
-#define DAT_00057fd8 ((struct XY *)DAT_00057fd8)
+#define g_dialogue_answers ((struct XY *)g_dialogue_answers)
 #define M00063020_bP ((unsigned short *)B00063020_bP)
 #define res_get ((int (*)(int, int))res_get)
 struct XY { short x, y; };
 struct TM { int a, b, c; };
- extern int DAT_00057fec, DAT_00057ff4, DAT_00057ff0, DAT_00057ff8, DAT_00057fe8, DAT_00057fd0, DAT_00057fd4;
- extern struct TM B00064024_ck[5]; extern unsigned char DAT_00058101, DAT_00058100, DAT_00058102, DAT_00057fb8; extern int DAT_0005c050;
-extern int B000755d0_ao, B000755d4_ak, B000758cc_fL, B000758c8_as; extern short DAT_0005a6ba;
+ extern int g_dialogue_pc, g_dialogue_text_base, g_dialogue_picture_base, g_dialogue_voice_base, g_dialogue_answer_count, g_dialogue_local_flags, g_dialogue_id;
+ extern struct TM B00064024_ck[5]; extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
+extern int B000755d0_ao, B000755d4_ak, B000758cc_fL, B000758c8_as; extern short g_cursor_busy;
 extern void floor_item_drop(int, int, int, int, int, int, int), party_remove_item(int);
 extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char);
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_set_clip(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_mirror_picture(int), gfx_page_show(int);
@@ -780,31 +780,31 @@ extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, i
 extern void snd_music_set_volume(int), snd_music_play_fade(int, int, int), cine_play(int);
 extern int party_has_item(int), quest_flag_test(int); extern unsigned pf_ticks(void);
 #define S M00063020_bP
-#define PC DAT_00057fec
+#define PC g_dialogue_pc
 #define RND(n) ((unsigned)((n) * rand()) >> 15)
 int script_step(void)
 {
     int n; int t; unsigned short v; int k;
-    if (DAT_00058101) return 3;
+    if (g_dialogue_abort) return 3;
     t = PC++; switch (S[t]) { /* STANDIN: dispatch through t instead of k: keeps the head's PC load (t6) ahead of PC * 2 (t7) in the tie, PC + 1 in EAX */
     case 27: return 3;
-    case 25: { int pc, c; pc = PC; c = pc; pc = c; DAT_00057ff4 = S[pc]; PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
-    case 23: { int pc, c; pc = PC; c = pc; pc = c; DAT_00057ff0 = S[pc]; PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
-    case 39: DAT_00057ff8 = S[PC++]; break;
+    case 25: { int pc, c; pc = PC; c = pc; pc = c; g_dialogue_text_base = S[pc]; PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
+    case 23: { int pc, c; pc = PC; c = pc; pc = c; g_dialogue_picture_base = S[pc]; PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
+    case 39: g_dialogue_voice_base = S[PC++]; break;
     case 0:
-        DAT_00057fe8 = S[PC++];
-        for (k = 0; k < DAT_00057fe8; k++) DAT_00057fd8[k].x = S[PC++];
+        g_dialogue_answer_count = S[PC++];
+        for (k = 0; k < g_dialogue_answer_count; k++) g_dialogue_answers[k].x = S[PC++];
         break;
     case 1:
         n = S[PC++];
-        for (k = 0; k < n; k++) DAT_00057fd8[k].y = S[PC++];
+        for (k = 0; k < n; k++) g_dialogue_answers[k].y = S[PC++];
         break;
     case 7: return 1;
     case 2: dialogue_say_line(); break;
     case 3:
         v = S[PC]; PC++; /* STANDIN: fetch and increment apart: one temp fewer, case 1's n / PC loop tie comes out as the original */
         { unsigned short c; c = v; v = c; } /* STANDIN: copy out and back: v (case 3) above the PC1 temp, below the word */
-        { int w, c; w = S[PC++]; c = w; w = c; c = w; w = c; DAT_00057fd8[w].y = v; } /* STANDIN: word named + two copies out and back: PC2 / word allocated first (EAX), v DX, PC1 EDX */
+        { int w, c; w = S[PC++]; c = w; w = c; c = w; w = c; g_dialogue_answers[w].y = v; } /* STANDIN: word named + two copies out and back: PC2 / word allocated first (EAX), v DX, PC1 EDX */
         break;
     case 5: party_npc_join(); break;
     case 6: party_give_item(S[PC++]); break;
@@ -813,7 +813,7 @@ int script_step(void)
     case 4:
         v = S[PC++];
         { unsigned short c; c = v; v = c; } /* STANDIN: copy out and back: v (case 4) above the PC2 temps: v AX, PC2 EDX */
-        DAT_00057fd8[S[PC++]].x = v;
+        g_dialogue_answers[S[PC++]].x = v;
         dialogue_load_answers();
         break;
     case 19: dialogue_add_answer(0); break;
@@ -841,20 +841,20 @@ int script_step(void)
         else PC++;
         break;
     case 33:
-        { int m, c; m = 1 << S[PC++]; c = m; m = c; if (DAT_00057fd0 & m) PC = S[PC]; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
+        { int m, c; m = 1 << S[PC++]; c = m; m = c; if (g_dialogue_local_flags & m) PC = S[PC]; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
         else PC++;
         }
         break;
     case 34:
-        if (!(DAT_00057fd0 & (1 << S[PC++]))) PC = S[PC];
+        if (!(g_dialogue_local_flags & (1 << S[PC++]))) PC = S[PC];
         else PC++;
         break;
     case 10: quest_flag_set(S[PC++]); break;
     case 11: quest_flag_clear(S[PC++]); break;
     case 12: quest_flag_toggle(S[PC++]); break;
-    case 30: { int m, c; m = 1 << S[PC++]; c = m; m = c; DAT_00057fd0 |= m; } break; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
-    case 31: { int pc, c; pc = PC; c = pc; pc = c; DAT_00057fd0 &= ~(1 << S[pc]); PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX), mask EDX */
-    case 32: { int m, c; m = 1 << S[PC++]; c = m; m = c; DAT_00057fd0 ^= m; } break; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
+    case 30: { int m, c; m = 1 << S[PC++]; c = m; m = c; g_dialogue_local_flags |= m; } break; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
+    case 31: { int pc, c; pc = PC; c = pc; pc = c; g_dialogue_local_flags &= ~(1 << S[pc]); PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX), mask EDX */
+    case 32: { int m, c; m = 1 << S[PC++]; c = m; m = c; g_dialogue_local_flags ^= m; } break; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
     case 15:
         k = S[PC++];
         B00064024_ck[k].a = S[PC++];
@@ -863,61 +863,61 @@ int script_step(void)
         if (B00064024_ck[k].a == 0xffff) B00064024_ck[k].a = -1;
         break;
     case 16:
-        gfx_set_draw_page(DAT_0005c050);
-        gfx_draw_resource_picture(S[PC + 1], S[PC + 2], S[PC] + (B000758cc_fL + DAT_00057ff0), 9); /* STANDIN: operand order: the sum lands in the base register */
+        gfx_set_draw_page(g_draw_page);
+        gfx_draw_resource_picture(S[PC + 1], S[PC + 2], S[PC] + (B000758cc_fL + g_dialogue_picture_base), 9); /* STANDIN: operand order: the sum lands in the base register */
         PC += 3;
         break;
     case 38:
-        DAT_0005a6ba = 1;
+        g_cursor_busy = 1;
         gfx_set_clip(8, 0xc, 0xcf, 0x9b);
-        gfx_set_draw_page(DAT_0005c050);
-        gfx_draw_res_strips(S[PC + 1], S[PC + 2], B000758cc_fL + DAT_00057ff0 + S[PC], 9);
+        gfx_set_draw_page(g_draw_page);
+        gfx_draw_res_strips(S[PC + 1], S[PC + 2], B000758cc_fL + g_dialogue_picture_base + S[PC], 9);
         gfx_set_clip(0, 0, 0x18f, 0x13f);
-        DAT_0005a6ba = 0;
+        g_cursor_busy = 0;
         PC += 3;
         break;
     case 37:
-        gfx_set_draw_page(DAT_0005c050);
-        t = res_get(B000758cc_fL + DAT_00057ff0 + S[PC], 9);
+        gfx_set_draw_page(g_draw_page);
+        t = res_get(B000758cc_fL + g_dialogue_picture_base + S[PC], 9);
         gfx_mirror_picture(t);
-        gfx_draw_resource_picture(S[PC + 1], S[PC + 2], B000758cc_fL + DAT_00057ff0 + S[PC], 9);
+        gfx_draw_resource_picture(S[PC + 1], S[PC + 2], B000758cc_fL + g_dialogue_picture_base + S[PC], 9);
         gfx_mirror_picture(t);
         PC += 3;
         break;
     case 35:
-        gfx_set_draw_page(DAT_0005c050);
-        { int r, x, y, p, c; gfx_draw_resource_picture(S[PC + 2], S[PC + 3], (r = RND(S[PC + 1]), p = PC, c = p, p = c, x = S[p], y = B000758cc_fL + DAT_00057ff0, c = y, y = c, c = y, y = c, c = y, y = c, x += y, x += r, x), 9); } /* STANDIN: sum built in one comma argument: A + B (y, 3 copies out and back) first in EAX, x = S[PC] + y + r in EDX, PC (p) EAX */
+        gfx_set_draw_page(g_draw_page);
+        { int r, x, y, p, c; gfx_draw_resource_picture(S[PC + 2], S[PC + 3], (r = RND(S[PC + 1]), p = PC, c = p, p = c, x = S[p], y = B000758cc_fL + g_dialogue_picture_base, c = y, y = c, c = y, y = c, c = y, y = c, x += y, x += r, x), 9); } /* STANDIN: sum built in one comma argument: A + B (y, 3 copies out and back) first in EAX, x = S[PC] + y + r in EDX, PC (p) EAX */
         PC += 4;
         break;
     case 17:
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
         dialogue_draw_frame_corners();
-        if (!DAT_00058102) {
-            gfx_page_show(DAT_0005c050);
-            DAT_0005c050 ^= 1;
+        if (!g_dialogue_menu_active) {
+            gfx_page_show(g_draw_page);
+            g_draw_page ^= 1;
             gfx_page_show_back();
-        } else gfx_page_copy_region(DAT_0005c050, 8, 0xc, 0xc8, 0x90);
-        if (DAT_00057fb8) {
+        } else gfx_page_copy_region(g_draw_page, 8, 0xc, 0xc8, 0x90);
+        if (g_dialogue_in_call) {
             sys_wait_ticks(4, 0);
             sys_frame_mark();
         }
         break;
     case 18:
-        DAT_00057fb8 = 1;
+        g_dialogue_in_call = 1;
         k = S[PC++];
         t = PC;
         PC = k;
         while (!script_step()) ;
-        DAT_00057fb8 = 0;
+        g_dialogue_in_call = 0;
         PC = t;
         break;
-    case 21: DAT_00058100 = 1; break;
+    case 21: g_dialogue_done = 1; break;
     case 28:
         n = S[PC++];
         if (n != 3 && n != 0x88) snd_sfx_play(B000758c8_as + n);
         break;
     case 29:
-        if (DAT_00057fd4 != 0x1a) {
+        if (g_dialogue_id != 0x1a) {
             snd_music_wait_fade();
             snd_music_set_tempo(0x64);
             snd_music_set_volume(0x37);
@@ -926,13 +926,13 @@ int script_step(void)
         break;
     case 36:
         { int pc, c, w; pc = PC; c = pc; pc = c; w = S[pc++]; PC = pc; cine_play(w); } /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
-        DAT_00058100 = 1;
+        g_dialogue_done = 1;
         return 3;
     }
     return 0;
 }
 
-#undef DAT_00057fd8
+#undef g_dialogue_answers
 #undef M00063020_bP
 #undef res_get
 #undef S
@@ -941,28 +941,28 @@ int script_step(void)
 /* ---- from src/CODE2/f25df8.c */
 extern int script_step(void); /* module prototype */
 /* dialogue_call_script @ 00025df8: run script_step with the counter set to v until it succeeds, then restore the counter */
-extern int DAT_00057fec; 
+extern int g_dialogue_pc; 
 void dialogue_call_script(int v)
 {
-    int o = DAT_00057fec;
-    DAT_00057fec = v;
+    int o = g_dialogue_pc;
+    g_dialogue_pc = v;
     while (!script_step());
-    DAT_00057fec = o;
+    g_dialogue_pc = o;
 }
 
 /* ---- from src/CODE2/f25e24.c */
 extern int script_step(void); /* module prototype */
 /* dialogue_goto_script @ 00025e24: set the counter and run script_step until it reports success */
-extern int DAT_00057fec; 
-void dialogue_goto_script(int v) { DAT_00057fec = v; while (!script_step()); }
+extern int g_dialogue_pc; 
+void dialogue_goto_script(int v) { g_dialogue_pc = v; while (!script_step()); }
 
 /* ---- from src/CODE2/f25e38.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
 extern void dialogue_draw_party_panel(void); /* module prototype */
-/* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct CURSOR DAT_000585fc`, include/records.h; `gfx_page_show_with_item(DAT_0005c050, DAT_000585fc.id, DAT_000585fc.f)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
+/* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct CURSOR g_cursor`, include/records.h; `gfx_page_show_with_item(g_draw_page, g_cursor.id, g_cursor.f)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
 /* NEAR MISS (round 45, module 0x23f70 -oa, 6 lines, 326/326 without filler): the original keeps r in eax (the call's result register) and forms the bound in ecx with `lea ecx,[eax+4]`, and the record offset as `imul eax,edx,0x248`; ours computes r in ecx and adds in place, and multiplies in edx. Tried (5 compiles, all equal): bound as its own variable, r in two statements, unsigned r with either cast. */
-/* Round 42: the flag loop indexes (&DAT_00057fbc)[k] (recipe 127) instead of stepping an offset variable: identical code; the offset variable was a leftover device. `for (k = 0, best = 0; ...)` (round 36's zero-store order, which the file did not carry): 9 -> 6 instruction lines (328/326). Left: the two ties of round 36 (r / shr temp, remainder / product); bound variable, unsigned r, declaration orders (7 more compiles): same 6. */
-/* Round 37 (real 10.0a, module m23f70 -oa, 10 compiles): on the for (k = 0, best = 0; ...) form (5 lines, ties (1) t8 / r and (2) t10 / t9 left) the replay allows only: a node of savings 0..83 inserted at pre-sort 0 or 5 or after t44 (31), one of 202..405 at 18 (among the -oa memory nodes), or a temp moved to 17 / 30. Tried: r = rand() * 6; r = (unsigned)r >> 15 (r109: n 31, 10-13 lines), best = best % 4, r declared in a block around the first loop, the + 4 folded into r (both forms), the index form (&DAT_00057fbc)[k] for the off loop (same code, n 32), 0x248 * (k % 4): all 5 lines. DAT_0005c050 (int scalar, byte and dword reads) gets no memory node. */
+/* Round 42: the flag loop indexes (&g_dialogue_member_greyed)[k] (recipe 127) instead of stepping an offset variable: identical code; the offset variable was a leftover device. `for (k = 0, best = 0; ...)` (round 36's zero-store order, which the file did not carry): 9 -> 6 instruction lines (328/326). Left: the two ties of round 36 (r / shr temp, remainder / product); bound variable, unsigned r, declaration orders (7 more compiles): same 6. */
+/* Round 37 (real 10.0a, module m23f70 -oa, 10 compiles): on the for (k = 0, best = 0; ...) form (5 lines, ties (1) t8 / r and (2) t10 / t9 left) the replay allows only: a node of savings 0..83 inserted at pre-sort 0 or 5 or after t44 (31), one of 202..405 at 18 (among the -oa memory nodes), or a temp moved to 17 / 30. Tried: r = rand() * 6; r = (unsigned)r >> 15 (r109: n 31, 10-13 lines), best = best % 4, r declared in a block around the first loop, the + 4 folded into r (both forms), the index form (&g_dialogue_member_greyed)[k] for the off loop (same code, n 32), 0x248 * (k % 4): all 5 lines. g_draw_page (int scalar, byte and dword reads) gets no memory node. */
 /* Round 36 (real 10.0a, module m23f70 -oa, 54 compiles + replay): three independent pieces. (1) r / shr result t8 tie at 86 (r takes ECX through t14's hint; needs t8 before r), (2) remainder t9 / product t10 tie at 202 (needs t10 first so the product takes EAX), (3) the xor order k before best: `for (k = 0, best = 0; ...)` gives it (with (1)+(2) forced: MATCH; alone 5 lines). Replay on that form: no single removal; insert a node of savings <= 86 after the named block, or one of 0..83 at pre-sort 0/5; r last in the named block (828 of 5040 named orders) - but all 24 declaration orders x 2 forms leave r second (its position follows first definition, not declaration); a named loop bound n (5 forms) is propagated away. Open: a source form that creates r's node later. */
 /* Round 31 (real 10.0a, module m23f70 -oa, 13 compiles): loop bound 4 + r, unsigned r, a named bound n (two placements), the + 4 folded into r, r + 4 > k, rand() * 6 / 0x8000, cast placement, best first, 0x248 * (k % 4), k & 3: 8-10 lines; r and r + 4 stay coalesced. */
 /* Round 29 (real 10.0a, module m23f70 -oa, 6 compiles): 8 lines; the original keeps rand()*6>>15 in eax and forms the loop bound r + 4 in ecx (lea ecx,[eax+4]); ours computes in ecx and adds in place. r = (..) + 4 with k < r, best = 0 before or after, 4 + r, r += 4: same code or worse (13). */
@@ -973,7 +973,7 @@ extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int
 #include "records.h"
 #define B00062c20_jH ((char (*)[256])B00062c20_jH)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
- extern int B000758cc_fL, DAT_00057ffc, DAT_0005c050;  extern struct CURSOR DAT_000585fc;
+ extern int B000758cc_fL, g_dialogue_speaker, g_draw_page;  extern struct CURSOR g_cursor;
 void dialogue_speak_answer(int a)
 {
     int r, k, best;
@@ -982,20 +982,20 @@ void dialogue_speak_answer(int a)
         if (!(M000718e0_iO[k % 4].fl & 0xd040)) best = k;
     }
     best %= 4;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 4; k++) {
-        if (k != best) DAT_00057fbc[k] = 1;
+        if (k != best) g_dialogue_member_greyed[k] = 1;
     }
     dialogue_draw_party_panel();
-    memset(DAT_00057fbc, 0, 0x10);
+    memset(g_dialogue_member_greyed, 0, 0x10);
     gfx_draw_resource_picture(0xdc, 0, B000758cc_fL + 2, 9);
     text_draw_centred(0xe7, 0, 0x140, M000718e0_iO[best].name, 1);
     text_draw_char(0x3a, 1);
     gfx_draw_text_wrapped(0, 0xf6, 0x1f, 0xa, 0x10a, B00062c20_jH[a], 1);
-    DAT_00057ffc = best;
-    gfx_page_show_with_item(DAT_0005c050, DAT_000585fc.id, DAT_000585fc.f);
-    DAT_0005c050 ^= 1;
-    gfx_set_draw_page(DAT_0005c050);
+    g_dialogue_speaker = best;
+    gfx_page_show_with_item(g_draw_page, g_cursor.id, g_cursor.f);
+    g_draw_page ^= 1;
+    gfx_set_draw_page(g_draw_page);
 }
 
 #undef B00062c20_jH
@@ -1008,21 +1008,21 @@ extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, 
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int party_status_icon(int), party_effective_hp(int);
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
-extern int DAT_00057fbc[], B000758cc_fL, B000758e4_h7, DAT_0005c050;
-extern unsigned char DAT_0005cf70[];
-#define DAT_0005cf70 ((char (*)[256])DAT_0005cf70)
+extern int g_dialogue_member_greyed[], B000758cc_fL, B000758e4_h7, g_draw_page;
+extern unsigned char g_status_tint_0_2[];
+#define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)
 void dialogue_draw_party_panel(void)
 {
     int k, y, pic, face, len;
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 4; k++) {
         if (M000718e0_iO[k].fl >= 0x8000) continue;
         pic = B000758e4_h7 + M000718e0_iO[k].sex * 0x17 + (signed char)M000718e0_iO[k].f12;
         if (M000718e0_iO[k].fl & 0x100) pic += 0x2e;
         face = party_status_icon(k);
-        if (DAT_00057fbc[k]) face = 0;
+        if (g_dialogue_member_greyed[k]) face = 0;
         y = k * 0x50 + 0xd + (k >= 2);
-        gfx_draw_res_remap(0, 0x136, y, pic, 1, (unsigned char *)DAT_0005cf70[face]);
+        gfx_draw_res_remap(0, 0x136, y, pic, 1, (unsigned char *)g_status_tint_0_2[face]);
         if (M000718e0_iO[k].fl & 0x4000) continue;
         pf_video_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
         len = ((M000718e0_iO[k].maxhp >> 1) + party_effective_hp(k) * 0x50) / M000718e0_iO[k].maxhp;
@@ -1041,24 +1041,24 @@ void dialogue_draw_party_panel(void)
 }
 
 #undef M000718e0_iO
-#undef DAT_0005cf70
+#undef g_status_tint_0_2
 /* ---- from src/CODE2/f26034.c */
 extern int script_step(void); /* module prototype */
 #define TM T28_TM
 /* dialogue_run_timers @ 00026034: run due timed scripts */
 struct TM { int script, period, due; };
 #define M00064024_ck ((struct TM *)B00064024_ck) /* this function's names for the members of the timer records */
-extern unsigned pf_ticks(void);  extern int DAT_00057fec;
+extern unsigned pf_ticks(void);  extern int g_dialogue_pc;
 void dialogue_run_timers(void)
 {
     int k, old;
     for (k = 0; k < 5; k++) {
         if (M00064024_ck[k].script != -1) {
             if (pf_ticks() > (unsigned)M00064024_ck[k].due) {
-                old = DAT_00057fec;
-                DAT_00057fec = M00064024_ck[k].script;
+                old = g_dialogue_pc;
+                g_dialogue_pc = M00064024_ck[k].script;
                 while (script_step() == 0) ;
-                DAT_00057fec = old;
+                g_dialogue_pc = old;
                 M00064024_ck[k].due = pf_ticks() + M00064024_ck[k].period;
             }
         }
@@ -1074,12 +1074,12 @@ extern int script_step(void); /* module prototype */
 extern void dialogue_speak_answer(int a); /* module prototype */
 extern void dialogue_draw_party_panel(void); /* module prototype */
 extern void dialogue_run_timers(void); /* module prototype */
-#define DAT_00057fd8 ((unsigned short (*)[2])DAT_00057fd8)
+#define g_dialogue_answers ((unsigned short (*)[2])g_dialogue_answers)
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item)
 /* dialogue_answer_menu @ 0002608c: dialogue answer menu: highlight the answer under the cursor, play the clicked answer, repeat until the conversation ends */
 extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
 extern int mouse_poll_buttons(void);
-extern int DAT_0005c050, DAT_00057fe8, DAT_00057fec; extern short DAT_00058600, DAT_00059e33; extern unsigned char DAT_00058602, DAT_00058102, DAT_00058101, DAT_00058100;
+extern int g_draw_page, g_dialogue_answer_count, g_dialogue_pc; extern short g_held_item, g_mouse_col; extern unsigned char g_held_item_flag, g_dialogue_menu_active, g_dialogue_abort, g_dialogue_done;
 
 void dialogue_answer_menu(void)
 {
@@ -1087,45 +1087,45 @@ void dialogue_answer_menu(void)
     dialogue_load_answers();
     sel = -1;
     dialogue_draw_answers(sel, 1);
-    gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
-    DAT_0005c050 ^= 1;
-    gfx_set_draw_page(DAT_0005c050);
-    DAT_00058102 = 1;
+    gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+    g_draw_page ^= 1;
+    gfx_set_draw_page(g_draw_page);
+    g_dialogue_menu_active = 1;
     for (;;) {
         while (mouse_poll_buttons()) dialogue_run_timers();
         while ((r = mouse_poll_buttons()) == 0) {
             dialogue_run_timers();
-            y = DAT_00059e33;
-            k = DAT_00059e31.x;
-            if ((y < 0x17 && y > 0x129) || k < 0xdd || k >= 0x12a - (4 - DAT_00057fe8) * 0x16) k = -1;
+            y = g_mouse_col;
+            k = g_mouse.x;
+            if ((y < 0x17 && y > 0x129) || k < 0xdd || k >= 0x12a - (4 - g_dialogue_answer_count) * 0x16) k = -1;
             else {
                 k = (k - 0xdd) / 0x16;
                 if (k < 0 || k > 3) k = -1;
-                if (DAT_00057fd8[k][0] == 0xffff) k = -1;
+                if (g_dialogue_answers[k][0] == 0xffff) k = -1;
             }
             if (k != sel) {
                 dialogue_draw_answers(k, 1);
                 sel = k;
-                gfx_page_copy_region(DAT_0005c050, 0xdc, 0, 0x50, 0x140);
+                gfx_page_copy_region(g_draw_page, 0xdc, 0, 0x50, 0x140);
             }
         }
         if (r & 2) break;
-        if (sel < 0 || sel >= DAT_00057fe8) continue;
+        if (sel < 0 || sel >= g_dialogue_answer_count) continue;
         dialogue_speak_answer(sel);
-        DAT_00057fec = DAT_00057fd8[sel][1];
+        g_dialogue_pc = g_dialogue_answers[sel][1];
         while (!script_step()) ;
-        if (DAT_00058101 || DAT_00058100) break;
+        if (g_dialogue_abort || g_dialogue_done) break;
         dialogue_draw_party_panel();
         dialogue_draw_answers(-1, 1);
-        gfx_page_show_with_item(DAT_0005c050, DAT_00058600, DAT_00058602);
-        DAT_0005c050 ^= 1;
+        gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
+        g_draw_page ^= 1;
         sel = -1;
-        gfx_set_draw_page(DAT_0005c050);
+        gfx_set_draw_page(g_draw_page);
     }
     ui_click_flush();
 }
 
-#undef DAT_00057fd8
+#undef g_dialogue_answers
 #undef gfx_page_show_with_item
 /* ---- from src/CODE2/f2624c.c */
 /* story_dissolve_fixture_4e @ 0002624c: remove the first entity of type 0x4e from the list, spawning five sparkle effects at its position;
@@ -1134,20 +1134,20 @@ void dialogue_answer_menu(void)
 void *memmove(void *, const void *, unsigned);
 extern void floor_item_drop(int, int, int, int, int, int, int);
 
-#define B00072246_dJ (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
+#define g_fixture0_type (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
 extern char B00072238_dL[];
-#define B0007223c_dz ((char *)((char *)&B00072238_dL + 4)) /* STANDIN: view, B00072238_dL + 0x4 */
+#define g_fixture0_col_frac ((char *)((char *)&B00072238_dL + 4)) /* STANDIN: view, B00072238_dL + 0x4 */
  extern char B00072238_dL[]; 
 void story_dissolve_fixture_4e(void)
 {
     int k;
     for (k = 0; k < B00075618_b1.ndoor; k++) {
-        if (*(unsigned short *)((char *)&B00072246_dJ + k * 0x16) == 0x4e) {
-            floor_item_drop(0x80, 0x52, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            floor_item_drop(0x80, 0x5c, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            floor_item_drop(0x80, 0x5f, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            floor_item_drop(0x80, 0x66, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
-            floor_item_drop(0x80, 0x69, 0, *(int *)(B0007223c_dz + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+        if (*(unsigned short *)((char *)&g_fixture0_type + k * 0x16) == 0x4e) {
+            floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
+            floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(B00072238_dL + k * 0x16), 0, 0);
             memmove(B00072238_dL + k * 0x16, B00072238_dL + (k + 1) * 0x16, (B00075618_b1.ndoor - k + 1) * 0x16);
             return;
         }
@@ -1161,20 +1161,20 @@ extern void dialogue_answer_menu(void); /* module prototype */
 extern void story_dissolve_fixture_4e(void); /* module prototype */
 /* dialogue_play @ 0002635c */
   extern int quest_flag_test(int);
-extern int DAT_00057fec, DAT_00057fd4;
+extern int g_dialogue_pc, g_dialogue_id;
 void dialogue_play(void)
 {
     int r, saved;
-    DAT_00057fec = 0;
+    g_dialogue_pc = 0;
     do { r = script_step(); } while (r != 2 && r != 3);
     if (r != 3) {
-        saved = DAT_00057fec;
+        saved = g_dialogue_pc;
         dialogue_draw_frame_corners();
         dialogue_answer_menu();
-        DAT_00057fec = saved;
+        g_dialogue_pc = saved;
         do { r = script_step(); } while (r != 3);
     }
-    if (DAT_00057fd4 == 0x13) {
+    if (g_dialogue_id == 0x13) {
         if (quest_flag_test(0x2e) == 1) story_dissolve_fixture_4e();
     }
 }
@@ -1184,19 +1184,19 @@ extern void dialogue_draw_party_panel(void); /* module prototype */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int party_status_icon(int), party_effective_hp(int);
-extern int DAT_00057fbc[], B000758cc_fL, B000758e4_h7, DAT_0005c050;
-extern unsigned char DAT_0005cf70[];
+extern int g_dialogue_member_greyed[], B000758cc_fL, B000758e4_h7, g_draw_page;
+extern unsigned char g_status_tint_0_2[];
 
-#undef DAT_0005cf70
+#undef g_status_tint_0_2
 #undef M000718e0_iO
 
 /* dialogue_draw_screen_frame @ 000263c4: clear the dialogue screen's frame (two panels) and draw the party panel (dialogue_draw_party_panel, whose head
    10.0a moves behind this function's tail jump); no caller in the program */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
-extern int B000758cc_fL, DAT_0005c050;
+extern int B000758cc_fL, g_draw_page;
 void dialogue_draw_screen_frame(void)
 {
-    gfx_set_draw_page(DAT_0005c050);
+    gfx_set_draw_page(g_draw_page);
     gfx_draw_resource_picture(0, 0, B000758cc_fL, 9);
     gfx_draw_resource_picture(0xc8, 0, B000758cc_fL + 1, 9);
     dialogue_draw_party_panel();
@@ -1209,20 +1209,20 @@ extern void dialogue_draw_party_panel(void); /* module prototype */
 extern void dialogue_play(void); /* module prototype */
 /* dialogue_start_encounter @ 00026524: enter level n: save and fade the music, reset per-level state, load the map, apply the level's quest overrides, and resume the music */
 #include "world.h"
-#define DAT_00057fd8 ((struct W2 *)DAT_00057fd8)
-#define DAT_00058000 ((unsigned char *)DAT_00058000)
+#define g_dialogue_answers ((struct W2 *)g_dialogue_answers)
+#define g_dialogue_text_remap ((unsigned char *)g_dialogue_text_remap)
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
 struct T { unsigned short wall : 6, rest : 10; };
 struct R12 { int a, b, c; };
 struct W2 { short a, b; };
 extern int snd_music_get_group(void), snd_music_get_song(void), snd_music_get_volume(void), snd_music_get_tempo(void), quest_flag_test(int);
 extern void snd_music_fade_out(int), clock_state_push(int), gfx_set_clip(int, int, int, int), gfx_draw_resource_picture(int, int, int, int), level_enter(int), quest_flag_clear(int), snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), ui_click_flush(void), clock_state_pop(void);
-extern unsigned char DAT_0005bf38, DAT_00058100, DAT_00058102, DAT_00058101, DAT_00057fb8, DAT_0005d680, DAT_0005801b;
-extern int DAT_00057ff0, DAT_00057ff8, DAT_00057fd0, DAT_00057fd4, B000758cc_fL, DAT_0005c658, DAT_0005bf44;
-#define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-#define B000755d6_ae (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
-extern short DAT_0005a6ba, DAT_0005a6be, DAT_0005a6bc;
-#define B00064018_co ((struct R12 *)((char *)&B00064024_ck - 12)) /* STANDIN: view, B00064024_ck - 12 (element -1 of the table: the code indexes from 1) */
+extern unsigned char g_world_active, g_dialogue_done, g_dialogue_menu_active, g_dialogue_abort, g_dialogue_in_call, g_ui_screen, g_dialogue_text_remap_hi;
+extern int g_dialogue_picture_base, g_dialogue_voice_base, g_dialogue_local_flags, g_dialogue_id, B000758cc_fL, g_party_facing, g_pending_story_event;
+#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
+#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
+extern short g_cursor_busy, g_move_panel_active, g_view_zone_active;
+#define g_dialogue_timer_m1 ((struct R12 *)((char *)&B00064024_ck - 12)) /* STANDIN: view, B00064024_ck - 12 (element -1 of the table: the code indexes from 1) */
 
 
 extern struct T B000698e0_b7[];
@@ -1237,49 +1237,49 @@ void dialogue_start_encounter(int n)
         v4 = snd_music_get_tempo();
         snd_music_fade_out(0x9c4);
     }
-    sv = DAT_0005bf38;
-    DAT_0005bf38 = 0;
+    sv = g_world_active;
+    g_world_active = 0;
     q = quest_flag_test(0x26);
     clock_state_push(0);
-    DAT_00058100 = 0;
-    DAT_00057ff0 = 0;
-    DAT_00057ff8 = 0;
-    DAT_00058102 = 0;
-    DAT_00057fd0 = 0;
-    DAT_00058101 = 0;
-    DAT_00057fb8 = 0;
-    DAT_0005a6ba = 1;
-    sd = DAT_0005d680;
-    DAT_0005d680 = 2;
+    g_dialogue_done = 0;
+    g_dialogue_picture_base = 0;
+    g_dialogue_voice_base = 0;
+    g_dialogue_menu_active = 0;
+    g_dialogue_local_flags = 0;
+    g_dialogue_abort = 0;
+    g_dialogue_in_call = 0;
+    g_cursor_busy = 1;
+    sd = g_ui_screen;
+    g_ui_screen = 2;
     gfx_set_clip(0, 0, 0x18f, 0x13f);
-    DAT_0005a6ba = 0;
-    DAT_0005a6be = 0;
-    DAT_0005a6bc = 0;
-    for (k = 0; k < 5;) B00064018_co[++k].a = -1;
-    for (k = 0; k < 0x100; k++) DAT_00058000[k] = k;
-    for (k = 0; k < 4; k++) DAT_00057fd8[k].a = -1;
-    DAT_0005801b = 0x45;
-    DAT_00057fd4 = n;
+    g_cursor_busy = 0;
+    g_move_panel_active = 0;
+    g_view_zone_active = 0;
+    for (k = 0; k < 5;) g_dialogue_timer_m1[++k].a = -1;
+    for (k = 0; k < 0x100; k++) g_dialogue_text_remap[k] = k;
+    for (k = 0; k < 4; k++) g_dialogue_answers[k].a = -1;
+    g_dialogue_text_remap_hi = 0x45;
+    g_dialogue_id = n;
     dialogue_load_script(n);
-    gfx_set_draw_page((unsigned char)DAT_0005c050);
+    gfx_set_draw_page((unsigned char)g_draw_page);
     gfx_draw_resource_picture(0, 0, B000758cc_fL, 9);
     gfx_draw_resource_picture(0xc8, 0, B000758cc_fL + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
     if (n == 0x1f && quest_flag_test(0x3f)) B000698e0_b7[B00075618_b1.w * 0x71 + 0x49].wall = 0;
     if (n == 0x14 && !q && quest_flag_test(0x26) == 1) {
-        B000755d2_ai = 0x3c;
-        B000755d6_ae = 4;
+        g_party_col = 0x3c;
+        g_party_row = 4;
         *(short *)&B000755d4_ak = 0x8000;
         *(short *)&B000755d0_ao = 0x8000;
-        DAT_0005c658 = 0xb4;
+        g_party_facing = 0xb4;
         mus = -1;
         level_enter(6);
     }
-    if (n == 0x12 && !quest_flag_test(0x2f)) DAT_0005bf44 = 0x16;
+    if (n == 0x12 && !quest_flag_test(0x2f)) g_pending_story_event = 0x16;
     if (n == 0x20 && quest_flag_test(0x4e) == 1) {
         quest_flag_clear(0x4e);
-        if (quest_flag_test(0x4f) == 1) DAT_0005bf44 = 0x4b;
+        if (quest_flag_test(0x4f) == 1) g_pending_story_event = 0x4b;
     }
     if (n != 0x1c && mus != -1 && pos != -1) {
         snd_music_fade_out(0x9c4);
@@ -1288,41 +1288,41 @@ void dialogue_start_encounter(int n)
         snd_music_set_tempo(v4);
         snd_music_play_fade(mus, pos, 0x9c4);
     }
-    if (n == 0x25 && party_find_npc("IRMGARDE") != -1) DAT_0005bf44 = 0x69;
+    if (n == 0x25 && party_find_npc("IRMGARDE") != -1) g_pending_story_event = 0x69;
     view_redraw_screen();
     ui_click_flush();
-    DAT_0005bf38 = sv;
-    DAT_0005d680 = sd;
+    g_world_active = sv;
+    g_ui_screen = sd;
     clock_state_pop();
 }
 
-#undef DAT_00057fd8
-#undef DAT_00058000
+#undef g_dialogue_answers
+#undef g_dialogue_text_remap
 #undef gfx_set_draw_page
 
 /* ---- module data _DATA 00057fb4-0005817c (docs/data/dataown.CODE2.csv: inferred (ref; some shared)), generated by tools/data2c.py */
-char *PTR_s_You_need_to_00057fb4 = "You need to drop one of your party members.  Who will it be?";
-unsigned char DAT_00057fb8 = 0;
-unsigned char DAT_00057fb9[3] = { 0x73, 0x74, 0x28 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-int DAT_00057fbc[4] = { 0 };
-int DAT_00057fcc = 0;
-int DAT_00057fd0 = 0;
-int DAT_00057fd4 = 0;
-struct PX DAT_00057fd8[4] = { 0 };
-int DAT_00057fe8 = 0;
-int DAT_00057fec = 0;
-int DAT_00057ff0 = 0;
-int DAT_00057ff4 = 0;
-int DAT_00057ff8 = 0;
-int DAT_00057ffc = 0;
-char DAT_00058000[27] = { 0 };
-unsigned char DAT_0005801b = 0;
-unsigned char DAT_0005801c[228] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
-unsigned char DAT_00058100 = 0;
-unsigned char DAT_00058101 = 0;
-unsigned char DAT_00058102 = 0;
-unsigned char DAT_00058103[1] = { 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
-struct N PTR_s_GLORIANNA_00058104[10] = {
+char *g_drop_member_prompt = "You need to drop one of your party members.  Who will it be?";
+unsigned char g_dialogue_in_call = 0;
+unsigned char g_pad_00057fb9[3] = { 0x73, 0x74, 0x28 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+int g_dialogue_member_greyed[4] = { 0 };
+int g_dialogue_script_base = 0;
+int g_dialogue_local_flags = 0;
+int g_dialogue_id = 0;
+struct PX g_dialogue_answers[4] = { 0 };
+int g_dialogue_answer_count = 0;
+int g_dialogue_pc = 0;
+int g_dialogue_picture_base = 0;
+int g_dialogue_text_base = 0;
+int g_dialogue_voice_base = 0;
+int g_dialogue_speaker = 0;
+char g_dialogue_text_remap[27] = { 0 };
+unsigned char g_dialogue_text_remap_hi = 0;
+unsigned char g_dialogue_text_remap_tail[228] = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
+unsigned char g_dialogue_done = 0;
+unsigned char g_dialogue_abort = 0;
+unsigned char g_dialogue_menu_active = 0;
+unsigned char g_pad_00058103[1] = { 0 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+struct N g_named_npc_table[10] = {
     "GLORIANNA", 0x181, 0x43,
     "VELIKA", 0x231, 0x9e,
     "MISCHA", 0x171, 0x3d,

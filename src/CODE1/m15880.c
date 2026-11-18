@@ -23,19 +23,19 @@ extern short colormatch_find_grey(unsigned char *pal); /* module prototype */
 #pragma pack(1)
 struct PE { unsigned char g, r, b; short idx; short x, y; };
 #pragma pack()
-#define B00037ff3_eu (*(short *)((char *)&B00037ff0_eu + 3)) /* STANDIN: a name of its own in the original image, 3 bytes into B00037ff0_eu */
-#define B00037ff5_eu (*(short *)((char *)&B00037ff0_eu + 5)) /* STANDIN: a name of its own in the original image, 5 bytes into B00037ff0_eu */
-#define B00037ff7_eu (*(short *)((char *)&B00037ff0_eu + 7)) /* STANDIN: a name of its own in the original image, 7 bytes into B00037ff0_eu */
-extern short DAT_00030982;
+#define g_colormatch_root_idx (*(short *)((char *)&B00037ff0_eu + 3)) /* STANDIN: a name of its own in the original image, 3 bytes into B00037ff0_eu */
+#define g_colormatch_root_left (*(short *)((char *)&B00037ff0_eu + 5)) /* STANDIN: a name of its own in the original image, 5 bytes into B00037ff0_eu */
+#define g_colormatch_root_right (*(short *)((char *)&B00037ff0_eu + 7)) /* STANDIN: a name of its own in the original image, 7 bytes into B00037ff0_eu */
+extern short g_colormatch_ready;
  
 /* colormatch_build @ 00015a34: feed every palette entry to colormatch_insert, from the start index down to 0 and then up to 255 */
 void colormatch_build(unsigned char *pal)
 {
     volatile struct PE e; int i, j, n;
     n = 1;
-    B00037ff3_eu = -1;
-    B00037ff5_eu = 0x101;
-    B00037ff7_eu = 0x101;
+    g_colormatch_root_idx = -1;
+    g_colormatch_root_left = 0x101;
+    g_colormatch_root_right = 0x101;
     B00037ff0_eu[257].idx = -1;
     B00037ff0_eu[257].left = 0x101;
     B00037ff0_eu[257].right = 0x101;
@@ -59,7 +59,7 @@ void colormatch_build(unsigned char *pal)
         colormatch_insert(*(struct PE *)&e, (short)n);
         n++;
     }
-    DAT_00030982 = 1;
+    g_colormatch_ready = 1;
 }
 
 #undef colormatch_insert
@@ -69,7 +69,7 @@ void colormatch_build(unsigned char *pal)
 /* struct KD: defined above */
 #pragma pack()
 extern struct KD B00037ff0_eu[];
-extern short DAT_00030980, DAT_00030982, DAT_00030984, B00037bf0_eu[];
+extern short g_colormatch_sp, g_colormatch_ready, g_colormatch_visited, B00037bf0_eu[];
 
 short colormatch_nearest(unsigned char r, unsigned char g, unsigned char b, short d)
 {
@@ -78,28 +78,28 @@ short colormatch_nearest(unsigned char r, unsigned char g, unsigned char b, shor
 
     best = 0x2e83;
     bestn = 0x101;
-    if (DAT_00030982 == 0) return -1;
-    DAT_00030980 = 0;
-    DAT_00030984 = 0;
+    if (g_colormatch_ready == 0) return -1;
+    g_colormatch_sp = 0;
+    g_colormatch_visited = 0;
     lim[1][0] = r - d;
     lim[1][1] = r + d;
     lim[0][0] = g - d;
     lim[0][1] = g + d;
     lim[2][0] = b - d;
     lim[2][1] = b + d;
-    B00037bf0_eu[DAT_00030980++] = -1;
-    B00037bf0_eu[DAT_00030980++] = 0;
-    while (DAT_00030980 != 0 && best != 0) {
-        n = B00037ff0_eu[B00037bf0_eu[--DAT_00030980]].right;
-        axis = B00037bf0_eu[--DAT_00030980];
+    B00037bf0_eu[g_colormatch_sp++] = -1;
+    B00037bf0_eu[g_colormatch_sp++] = 0;
+    while (g_colormatch_sp != 0 && best != 0) {
+        n = B00037ff0_eu[B00037bf0_eu[--g_colormatch_sp]].right;
+        axis = B00037bf0_eu[--g_colormatch_sp];
         while (n != 0x101 && best != 0) {
-            DAT_00030984++;
+            g_colormatch_visited++;
             if (axis == 2) axis = 0; else axis++;
             v = B00037ff0_eu[n].c[axis];
             if (v > lim[axis][0]) {
                 if (v <= lim[axis][1]) {
-                    B00037bf0_eu[DAT_00030980++] = axis;
-                    B00037bf0_eu[DAT_00030980++] = n;
+                    B00037bf0_eu[g_colormatch_sp++] = axis;
+                    B00037bf0_eu[g_colormatch_sp++] = n;
                     cr = B00037ff0_eu[n].c[1];
                     cg = B00037ff0_eu[n].c[0];
                     cb = B00037ff0_eu[n].c[2];
@@ -120,4 +120,4 @@ short colormatch_nearest(unsigned char r, unsigned char g, unsigned char b, shor
 #pragma pack()
 
 /* ---- module data: _DATA 00030980-00030986 (docs/data/dataown.CODE1.csv; tools/data2c.py) */
-short DAT_00030980 = 0, DAT_00030982 = 0, DAT_00030984 = 0;
+short g_colormatch_sp = 0, g_colormatch_ready = 0, g_colormatch_visited = 0;
