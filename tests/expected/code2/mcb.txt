@@ -1,0 +1,22 @@
+# mcb CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver af70b12267fb
+handler calls                                1
+argument 1 = EAX (event mask)                305397762
+argument 2 = EBX (buttons)                   327681
+argument 3 = ECX                             459072
+argument 4 = EDX                             590024
+argument 5 = (SI & 0xffff) << 4              74560
+handler ran outside the 16 KB program stack  1
+event during the handler ignored (guard)     0
+handler saw the state as it was              1
+video state put back after the handler       1
+EAX preserved                                305397762
+EBX preserved                                327681
+ECX preserved                                459072
+EDX preserved                                590024
+ESI preserved                                -1412623820
+EDI preserved                                287454020
+EBP preserved                                1432778632
+second event: handler calls                  2
+second event: buttons                        2
+calls into other stubs                       0
+PASSED

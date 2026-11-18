@@ -3,3 +3,5 @@ __pycache__/
 # third-party tools you provide yourself (never commit them)
 /tools/watcom/
 /tools/dos4gw/
+# expected test output derived from the game's own data files (never committed)
+/tests/expected-local/

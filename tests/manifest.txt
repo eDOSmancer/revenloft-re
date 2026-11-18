@@ -1,0 +1,14 @@
+# Tests of `make test` (tools/refactor/testrun.py reads this file; its docstring describes the format).
+#   NAME      PROGS SOURCE            OPTIONS
+# unit tests of class 1 / 2 functions
+dice      2     unit/t_dice.c     link=m2c0c0 stubs
+dice1     1     unit/t_dice1.c    link=m10010 stubs
+roll1     1     unit/t_roll1.c    link=m10010 stubs
+lzss      1,2   unit/t_lzss.c     link=a476f0
+sndq      1,2   unit/t_sndq.c     link=m37d20,m38210 stubs
+# interrupt level (docs/REFACTOR.md, 5.8)
+irq       1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700
+irqint    1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=int
+mcb       1,2   unit/t_mcb.c      link=fix/fire_mcb.asm,a373e7 stubs
+irqauto   1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
+irqhw     1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=hw slow verdict timeout=40

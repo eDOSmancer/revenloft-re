@@ -1,17 +1,14 @@
-/* Prototype test (docs/REFACTOR.md, section 5.8): "no sound device keeps the sound code quiet".  The two sound
+/* Unit test (docs/REFACTOR.md, section 5.8): "no sound device keeps the sound code quiet".  The two sound
    modules of CODE.2 (digital effects m37d20, music m38210) as unmodified objects, in the state they are in when the
    system start-up has NOT called their init functions FUN_00037d20 / FUN_000382bc (it skips both when the device
    word of the configuration block is 0x71, "none": m3e340.c FUN_0003f2ec).  Every other function of the two modules
    is called once with zero arguments; every symbol outside the two modules is a generated stub that counts.
-   TWIN TEST: `testexe.py CODE.1 ... m37d20 m38210 --twin --stubs` runs it on CODE.1's m1c2d0 / m1b060.
+   TWIN TEST: on CODE.1 it runs against m1c2d0 / m1b060.
    Expected: no call reaches the sound library (the AIL thunks FUN_00045xxx / FUN_00046xxx of a45680.asm). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#define STUB_NAMES
-#include "STUBS.H"
-static int hits[STUB_COUNT + 1];
-void test_unexpected(int k) { hits[k]++; }
+#include "t.h"
 typedef int (*fn5)(int, int, int, int, int);
 extern int FUN_00037ecc(int, int, int, int, int);
 extern int FUN_00037f24(int, int, int, int, int);
@@ -106,17 +103,19 @@ static int is_ail(const char *n)            /* the sound library: CODE.2 a45680.
 int main(void)
 {
     int i, k, ail = 0, other = 0, quiet = 0;
+    t_stub_counting = 1;
     for (i = 0; i < (int)(sizeof T / sizeof T[0]); i++) {
-        for (k = 0; k < STUB_COUNT; k++) hits[k] = 0;
+        t_stub_reset();
         printf("%s:", T[i].name); fflush(stdout);
         T[i].f(0, 0, 0, 0, 0);
-        for (k = 0, other = 0; k < STUB_COUNT; k++) if (hits[k]) {
-            printf(" %s x%d", stub_name[k], hits[k]); other++;
-            if (stub_name[k][0] == '_' || is_ail(stub_name[k])) ail++;
+        for (k = 0, other = 0; k < t_stub_count; k++) if (t_stub_hits[k]) {
+            printf(" %s x%d", t_stub_name[k], t_stub_hits[k]); other++;
+            if (t_stub_name[k][0] == '_' || is_ail(t_stub_name[k])) ail++;
         }
         if (!other) { printf(" quiet"); quiet++; }
         printf("\n"); fflush(stdout);
     }
-    printf("%d functions called, %d reach no stub, calls into the sound library: %d\n%s\n", i, quiet, ail, ail ? "FAILED" : "PASSED");
-    return ail != 0;
+    t_line("%d functions called, %d reach no stub", i, quiet);
+    t_check("calls into the sound library", ail, 0);
+    return t_done();
 }

@@ -1,0 +1,416 @@
+#!/usr/bin/env python3
+"""The test runner behind `make test`, `make test-slow` and `make goldens` (docs/REFACTOR.md, sections 5.5 - 5.8).
+
+usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [-v] [TEST ...]
+  (default)   build and run every test of tests/manifest.txt that is not marked `slow`, compare each result with its
+              expected file and print a summary; exit status 1 on any difference, failure or missing expected file
+  --slow      only the tests marked `slow` (hardware-timed);  --all  both
+  --goldens   write the results as the expected files instead of comparing (refused unless build/CODE.1 and
+              build/CODE.2 are the exact build, i.e. their SHA-1 equal expected.sha1)
+  TEST ...    only these tests (names of the manifest)
+  -v          print the differing lines
+
+Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
+  NAME        at most 8 characters [a-z0-9_]; the work directory build/test/<CODE1|CODE2>/<NAME>
+  PROGS       1, 2 or 1,2 (a twin test: SOURCE is written with CODE.2's names, translated for CODE.1 through
+              docs/refactor/twins.csv; one expected file per program)
+  SOURCE      the driver, relative to tests/ (a unit test), or `program` (kind 2, an integration run of the relinked
+              game: see tools/refactor/relink.py)
+  options     link=ITEM,...   linked after the driver, in this order: a module object of the exact build
+                              (build/<PROG>/cc/NAME.OBJ, given by module name; CODE.2 names for twin tests),
+                              a test-side C file (*.c: fakes, compiled like the driver) or an assembler fixture
+                              (*.asm, WASM 10.0a), paths relative to tests/
+              stubs           generate STUBS.C for every symbol the linked module objects import and nothing linked
+                              defines (functions: calls end in test_unexpected(); data: zero bytes of the map's size)
+              init=SYM,...    data stubs initialised from the exact image instead of zero (`init=*`: all of them)
+              args=TEXT       command line of the test (`_` for a space);  pre=TEXT  a DOS command run just before it
+                              (`_` for a space; e.g. pre=AUTOTYPE_-w_1_a_s)
+              data            reads the game's files: GAMEDIR (build.cfg [tests] or environment) is mounted read-only
+                              as G: and the test gets `G:\\` as its last argument; skipped when GAMEDIR is empty; the
+                              expected file is kept under tests/expected-local/ (ignored by git)
+              slow            run by `make test-slow` only;  verdict  compare only the PASSED / FAILED line (output
+                              that depends on real time);  timeout=S  seconds this test may take (default 30)
+Every test executable is linked with the program's own linker and C library (CODE.1: 9.5b with the patch libraries
+of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2, bound with the game's DOS/4GW
+Professional loader (build.cfg LOADER) and run under it.  All tests of a program are compiled and linked in ONE
+DOSBox-X session and run in a second one; a test that hangs is reported and the rest run in a new session.
+Every test also links tests/t.c and the generated STUBS.C, which holds the stub table (names for failure messages)
+and the data regions of the linked modules for t_region() (from docs/refactor/globals.csv)."""
+import sys, os, re, csv, shutil, struct, time, hashlib, json
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build, dos, omflib, objdiff, twins
+
+TESTS = os.path.join(ROOT, 'tests')
+PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
+AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
+
+# ---------------------------------------------------------------- configuration and manifest
+def config():
+    cfg = build.config()
+    import configparser
+    cp = configparser.ConfigParser(); cp.optionxform = str; cp.read(os.path.join(ROOT, 'build.cfg'))
+    g = os.environ.get('GAMEDIR', cp['tests'].get('GAMEDIR', '') if cp.has_section('tests') else '')
+    g = os.path.expanduser(os.path.expandvars(g)).strip()
+    cfg['GAMEDIR'] = (g if os.path.isabs(g) else os.path.join(ROOT, g)) if g else ''
+    for k in ('GAMEISO',):
+        v = os.environ.get(k, cp['tests'].get(k, '') if cp.has_section('tests') else '').strip()
+        cfg[k] = (os.path.expanduser(v) if os.path.isabs(os.path.expanduser(v)) else os.path.join(ROOT, v)) if v else ''
+    return cfg
+
+class Test:
+    def __init__(self, line, lineno):
+        f = line.split()
+        if len(f) < 3: raise SystemExit('tests/manifest.txt:%d: NAME PROGS SOURCE expected' % lineno)
+        self.name, progs, self.source = f[0], f[1], f[2]
+        if not re.fullmatch(r'[a-z0-9_]{1,8}', self.name): raise SystemExit('tests/manifest.txt:%d: bad name %r' % (lineno, self.name))
+        self.progs = ['CODE.' + p for p in progs.split(',')]
+        self.twin = len(self.progs) == 2
+        self.opt = {}
+        for o in f[3:]:
+            k, _, v = o.partition('='); self.opt[k] = v if _ else True
+        self.link = [x for x in str(self.opt.get('link', '')).split(',') if x]
+        self.slow = 'slow' in self.opt; self.data = 'data' in self.opt; self.verdict = 'verdict' in self.opt
+        self.timeout = int(self.opt.get('timeout', 30))
+        self.program = self.source == 'program'
+
+def manifest():
+    out = []
+    for k, l in enumerate(open(os.path.join(TESTS, 'manifest.txt')), 1):
+        l = l.split('#')[0].strip()
+        if l: out.append(Test(l, k))
+    if len({t.name for t in out}) != len(out): raise SystemExit('tests/manifest.txt: duplicate test name')
+    return out
+
+# ---------------------------------------------------------------- object files, map, image
+def names(path):
+    """(publics, externals) of an OMF object"""
+    pub = set(); ext = []
+    for t, d in objdiff.records(open(path, 'rb').read()):
+        if t in (0x8c, 0xb4, 0xb5):
+            p = 0
+            while p < len(d): ext.append(d[p + 1:p + 1 + d[p]].decode('latin1')); p += 1 + d[p]; _, p = objdiff.idx(d, p)
+        elif t in (0x90, 0x91, 0xb6, 0xb7):
+            g, p = objdiff.idx(d, 0); si, p = objdiff.idx(d, p)
+            if si == 0: p += 2
+            while p + 1 < len(d):
+                pub.add(d[p + 1:p + 1 + d[p]].decode('latin1')); p += 1 + d[p] + (4 if t & 1 else 2)
+                if p < len(d): _, p = objdiff.idx(d, p)
+    return pub, ext
+
+_cache = {}
+def mapinfo(prog):
+    """{symbol: (segment, offset, size)} from the program's WLINK map (size = distance to the next symbol)"""
+    if ('map', prog) in _cache: return _cache['map', prog]
+    segs = {1: [], 2: []}
+    for l in open(os.path.join(ROOT, 'build', PDIR[prog], 'link', 'CODE.MAP'), errors='replace'):
+        m = re.match(r'(000[12]):([0-9a-f]{8})[*+]?\s+(\S+)', l)
+        if m: segs[int(m.group(1))].append((int(m.group(2), 16), m.group(3)))
+    out = {}
+    for s in segs:
+        segs[s].sort()
+        for k, (o, n) in enumerate(segs[s]): out[n] = (s, o, (segs[s][k + 1][0] - o) if k + 1 < len(segs[s]) else 4)
+    _cache['map', prog] = out
+    return out
+
+def image_bytes(prog, cfg, seg, off, n):
+    """n bytes of LE object `seg` at offset `off` of the exact image build/<PROG> (zero beyond the stored pages)"""
+    if ('img', prog) not in _cache:
+        img = open(os.path.join(ROOT, 'build', prog), 'rb').read(); le = os.path.getsize(cfg['LOADER'])
+        if img[le:le + 2] != b'LE': raise SystemExit('build/%s: no LE header behind the loader' % prog)
+        _cache['img', prog] = (img, le)
+    img, le = _cache['img', prog]
+    g = lambda o: struct.unpack_from('<I', img, le + o)[0]
+    npages, pagesize, lastpage, objtab = g(0x14), g(0x28), g(0x2c), g(0x40)
+    page0 = len(img) - ((npages - 1) * pagesize + lastpage)
+    vsize, base, flags, pidx, pcount, _ = struct.unpack_from('<6I', img, le + objtab + 24 * (seg - 1))
+    out = bytearray()
+    for a in range(off, off + n):
+        p = a // pagesize
+        fo = page0 + (pidx - 1 + p) * pagesize + a % pagesize
+        out.append(img[fo] if p < pcount and fo < len(img) and (pidx - 1 + p < npages - 1 or a % pagesize < lastpage) else 0)
+    return bytes(out)
+
+def libpublics(prog, cfg, libs):
+    key = os.path.join(ROOT, 'build', 'test', PDIR[prog], 'libpub.json')
+    stamp = [os.path.getsize(build.libpath(cfg, prog, l)) for l in libs]
+    if os.path.exists(key):
+        d = json.load(open(key))
+        if d['stamp'] == stamp: return set(d['names'])
+    pub = set(); tmp = key + '.tmp'
+    for m in [m for l in libs for m in omflib.modules(build.libpath(cfg, prog, l)).values()]:
+        open(tmp, 'wb').write(m); pub |= names(tmp)[0]
+    os.remove(tmp); json.dump({'stamp': stamp, 'names': sorted(pub)}, open(key, 'w'))
+    return pub
+
+def regions(prog):
+    """{module: {seg: (first object, last object, size of last)}} from docs/refactor/globals.csv"""
+    if ('reg', prog) in _cache: return _cache['reg', prog]
+    out = {}
+    for r in csv.DictReader(open(os.path.join(ROOT, 'docs', 'refactor', 'globals.csv'))):
+        if r['prog'] != PDIR[prog] or r['seg'] not in ('data', 'bss'): continue
+        out.setdefault(r['owner'], {}).setdefault(r['seg'], []).append((int(r['addr'], 16), r['object'], int(r['size'] or 4)))
+    for m in out:
+        for s in out[m]: v = sorted(out[m][s]); out[m][s] = (v[0][1], v[-1][1], v[-1][2])
+    _cache['reg', prog] = out
+    return out
+
+# ---------------------------------------------------------------- twin translation
+def translator(prog, twin):
+    if not twin or prog != 'CODE.1': return None, {}
+    tw = twins.mapping()
+    rx = re.compile(r'(?<![A-Za-z0-9_])_?(%s)_?(?![A-Za-z0-9_])' % '|'.join(map(re.escape, sorted(tw, key=len, reverse=True))))
+    return (lambda t: rx.sub(lambda m: m.group(0).replace(m.group(1), tw[m.group(1)]), t)), twins.modules()
+
+def defined_in_source(text):
+    """names a C source defines at file scope (functions and objects; not what it only declares `extern` or calls):
+    identifiers at brace and parenthesis depth 0 followed by one of [ ; , = ( in a statement not starting with
+    extern / typedef; comments, strings and preprocessor lines removed"""
+    text = re.sub(r'/\*.*?\*/', ' ', text, flags=re.S); text = re.sub(r'//[^\n]*', ' ', text)
+    text = re.sub(r'"(\\.|[^"\\])*"', '""', text); text = re.sub(r"'(\\.|[^'\\])*'", "''", text)
+    text = '\n'.join(l for l in text.splitlines() if not l.lstrip().startswith('#'))
+    out = set(); depth = paren = 0; stmt = ''
+    for tok in re.finditer(r'[A-Za-z_]\w*|\S', text):
+        x = tok.group(0)
+        if x == '{': depth += 1; stmt = '' if depth == 1 else stmt; continue
+        if x == '}': depth -= 1; stmt = ''; continue
+        if depth: continue
+        if x == '(':
+            paren += 1
+        elif x == ')':
+            paren -= 1
+        elif x == ';':
+            stmt = ''; continue
+        if paren == 0 or (paren == 1 and x == '('):
+            if not stmt: stmt = x
+            m = re.match(r'\s*([\[;,=(])', text[tok.end():])
+            if re.fullmatch(r'[A-Za-z_]\w*', x) and m and stmt not in ('extern', 'typedef'): out.add(x)
+    return out
+
+# ---------------------------------------------------------------- one unit test: files and DOS commands
+def prepare(t, prog, cfg, root, libs):
+    """writes the test's directory; returns the DOS commands of the build session"""
+    P = build.PROGRAMS[prog]; tr, mods = translator(prog, t.twin); N = t.name.upper(); d = os.path.join(root, N)
+    os.makedirs(d, exist_ok=True)
+    for f in os.listdir(d):
+        if f.endswith(('.OBJ', '.EXE', '.TXT', '.LOG', '.ERR')) and os.path.isfile(os.path.join(d, f)): os.remove(os.path.join(d, f))
+    def copy(src, dst):
+        txt = open(os.path.join(TESTS, src), errors='replace').read()
+        if tr: txt = tr(txt)
+        open(os.path.join(d, dst), 'w').write(txt); return txt
+    define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % define
+    srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']
+    shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
+    compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
+    asmpub = set(); modobjs = []
+    for item in t.link:
+        base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
+        if item.endswith('.asm'):
+            txt = copy(item, base + '.ASM'); asmpub |= set(re.findall(r'^\s*public\s+(\w+)', txt, re.M | re.I))
+            if prog == 'CODE.1': compile_ += ['set PATH=E:\\BIN', 'wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base), 'set PATH=C:\\BIN']
+            else: compile_.append('wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base))
+        elif item.endswith('.c'):
+            srcs.append(copy(item, base + '.C')); compile_.append('%s %s.C > %s.LOG' % (cc, base, base))
+        else:
+            m = mods.get(item.lower(), item.lower()) if tr else item.lower(); base = m.upper()
+            src = os.path.join(ROOT, 'build', P['dir'], 'cc', base + '.OBJ')
+            if not os.path.exists(src): raise SystemExit('%s: no object %s (run make first)' % (t.name, src))
+            shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append(m)
+        files.append(base + '.OBJ')
+    # stubs, stub table, regions
+    have = libpublics(prog, cfg, libs) | asmpub; want = []
+    for s in srcs + [open(os.path.join(TESTS, 't.c')).read()]: have |= defined_in_source(s)
+    pubs = {}
+    for m in modobjs:
+        pub, ext = names(os.path.join(d, m.upper() + '.OBJ')); pubs[m] = pub; have |= pub; want += ext
+    code, data = [], []
+    if 'stubs' in t.opt:
+        mi = mapinfo(prog); init = set(str(t.opt.get('init', '')).split(','))
+        for n in dict.fromkeys(want):
+            if n in have: continue
+            s, o, z = mi.get(n, (1 if 'FUN_' in n else 2, 0, 4))
+            if s == 1: code.append(n)
+            else: data.append((n, z, image_bytes(prog, cfg, s, o, z) if (n in init or '*' in init) and n in mi else None))
+    with open(os.path.join(d, 'STUBS.C'), 'w') as f:
+        f.write('/* generated by tools/refactor/testrun.py */\nextern void test_unexpected(int);\n')
+        for n, z, b in data:
+            f.write('unsigned char %s[%d]%s;\n' % (n, z, '' if b is None else ' = {%s}' % ','.join(str(x) for x in b)))
+        for k, n in enumerate(code): f.write('void %s(void) { test_unexpected(%d); }\n' % (n, k))
+        f.write('const int t_stub_count = %d;\nint t_stub_hits[%d];\nconst char *const t_stub_name[] = { %s0 };\n' % (len(code), len(code) + 1, ''.join('"%s", ' % n for n in code)))
+        reg = regions(prog); back = {v: k for k, v in mods.items()} if tr else {}; ent = []
+        for m in modobjs:
+            for seg, (lo, hi, z) in sorted(reg.get(m, {}).items()):
+                if lo in pubs[m] and hi in pubs[m]:
+                    f.write('extern unsigned char %s, %s;\n' % (lo, hi) if lo != hi else 'extern unsigned char %s;\n' % lo)
+                    for nm in {m, back.get(m, m)}: ent.append('{ "%s.%s", &%s, &%s + %d }' % (nm, seg, lo, hi, z))
+        f.write('struct t_regdef { const char *name; unsigned char *lo, *hi; };\nconst struct t_regdef t_regions[] = { %s };\n' % ''.join(e + ', ' for e in ent + ['{ 0, 0, 0 }'])[:-2])
+    open(os.path.join(d, 'STUBS.TXT'), 'w').write(''.join('%d %s\n' % (k, n) for k, n in enumerate(code)))
+    open(os.path.join(d, 'STUBS.H'), 'w').write(''.join('#define STUB_%s %d\n' % (n, k) for k, n in enumerate(code)) + '#define STUB_COUNT %d\n' % len(code))
+    compile_.insert(0, 'wcc386 -3s -s -w0 STUBS.C > STUBS.LOG'); files.append('STUBS.OBJ')
+    build.write_stub(os.path.join(d, 'STUB.EXE')); liblines = []
+    for k, l in enumerate(libs):                     # patch libraries first: WLINK takes a module from the first library that has it
+        if l in cfg: shutil.copy(cfg[l], os.path.join(d, 'CLIBP%d.LIB' % k)); liblines.append('library CLIBP%d.LIB' % k)
+        else: liblines.append('library C:\\LIB386\\DOS\\' + l)
+    with open(os.path.join(d, 'TEST.LNK'), 'w') as f:
+        f.write('\r\n'.join(['name test', 'format os2 le', "option osname='DOS/4G'", 'option stack=16384', 'option stub=STUB.EXE', 'option map',
+                             'option nodefaultlibs'] + liblines + ['file ' + n for n in files]) + '\r\n')
+    t.stubinfo = (len(code), len(data))
+    return cmds + compile_ + ['wlink @TEST.LNK > LINK.LOG', 'cd \\']
+
+def logs(d):
+    out = []
+    for f in sorted(os.listdir(d)):
+        if f.endswith('.LOG'):
+            for l in open(os.path.join(d, f), errors='replace'):
+                if re.search(r'\b[1-9]\d* (warnings?|errors?)\b|Error!|Warning!', l) and 'W1027' not in l: out.append('%s: %s' % (f, l.strip()))
+    return out
+
+def bind(exe, cfg):
+    image = open(exe, 'rb').read(); le = struct.unpack_from('<I', image, 0x3c)[0]
+    open(exe, 'wb').write(open(cfg['LOADER'], 'rb').read() + image[le:])
+
+def runline(t, cfg):
+    a = str(t.opt.get('args', '')).replace('_', ' ') if t.opt.get('args') not in (None, True) else ''
+    if t.data: a = (a + ' G:\\').strip()
+    out = []
+    if t.opt.get('pre') not in (None, True):
+        p = t.opt['pre'].replace('_', ' ')
+        if p.upper().startswith('AUTOTYPE'): p = AUTOTYPE + p[8:]
+        out.append(p)
+    return out + ['TEST.EXE %s > RESULT.TXT' % a]
+
+def session(cfg, prog, root, cmds, timeout, mounts=()):
+    pre = []
+    if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> MOUNT%s.LOG' % (l, os.path.abspath(p), o, l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
+    t0 = time.time(); dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + cmds, name='TEST', timeout=timeout)
+    return time.time() - t0
+
+def result(root, t):
+    p = os.path.join(root, t.name.upper(), 'RESULT.TXT')
+    return open(p, errors='replace').read().replace('\r\n', '\n') if os.path.exists(p) else None
+
+def finished(txt): return txt is not None and txt.rstrip().splitlines()[-1:] in (['PASSED'], ['FAILED'])
+
+def run_unit(tests, prog, cfg, verbose):
+    """build all tests of one program in one session, run them in another; returns {name: (text or None, problems)}"""
+    root = os.path.join(ROOT, 'build', 'test', PDIR[prog]); os.makedirs(os.path.join(root, 'INC'), exist_ok=True)
+    for f in os.listdir(os.path.join(ROOT, 'include')): shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(root, 'INC', f))
+    shutil.copy(os.path.join(TESTS, 't.h'), os.path.join(root, 'INC', 'T.H'))
+    for f in os.listdir(os.path.join(TESTS, 'include')) if os.path.isdir(os.path.join(TESTS, 'include')) else []:
+        shutil.copy(os.path.join(TESTS, 'include', f), os.path.join(root, 'INC', f.upper()))
+    libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']
+    cmds = []
+    for t in tests: cmds += prepare(t, prog, cfg, root, libs)
+    mounts = [('e', cfg[build.ASM], '')] if prog == 'CODE.1' else []
+    dt = session(cfg, prog, root, cmds, 60 + 5 * len(tests), mounts)
+    print('  %s: %d tests compiled and linked in one DOSBox-X session, %.1f s' % (prog, len(tests), dt))
+    out = {}; runnable = []
+    for t in tests:
+        d = os.path.join(root, t.name.upper()); exe = os.path.join(d, 'TEST.EXE'); bad = logs(d)
+        if not os.path.exists(exe): out[t.name] = (None, ['no executable'] + bad[:8]); continue
+        bind(exe, cfg); runnable.append(t)
+        if bad and verbose: print('    %s: %s' % (t.name, '; '.join(bad[:4])))
+    todo = runnable
+    while todo:
+        mounts = [('g', cfg['GAMEDIR'], '-ro ')] if any(t.data for t in todo) and cfg['GAMEDIR'] else []
+        cmds = []
+        for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\']
+        limit = 20 + sum(t.timeout for t in todo)
+        dt = session(cfg, prog, root, cmds, limit, mounts)
+        print('  %s: %d tests run in one DOSBox-X session, %.1f s' % (prog, len(todo), dt))
+        rest = []
+        for k, t in enumerate(todo):
+            txt = result(root, t)
+            if finished(txt): out[t.name] = (txt, [])
+            elif dt < limit - 1: out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
+            else:                                       # the session was killed: the first test without an end hung it
+                out[t.name] = (txt, ['hung: no PASSED / FAILED line within the session time'])
+                rest = todo[k + 1:]; break
+        todo = rest
+    return out
+
+# ---------------------------------------------------------------- goldens
+def expected_path(t, prog):
+    return os.path.join(TESTS, 'expected-local' if t.data else 'expected', PDIR[prog].lower(), t.name + '.txt')
+
+def body(txt): return [l.rstrip() for l in txt.replace('\r\n', '\n').splitlines() if not l.startswith('#')]
+
+def exact_build_ok():
+    want = dict(l.split()[::-1] for l in open(os.path.join(ROOT, 'expected.sha1')) if l.strip())
+    for p in ('CODE.1', 'CODE.2'):
+        f = os.path.join(ROOT, 'build', p)
+        if not os.path.exists(f) or hashlib.sha1(open(f, 'rb').read()).hexdigest() != want[p]: return False, p
+    return True, None
+
+def header(t, prog):
+    sha = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()[:12]
+    src = 'program' if t.program else sha(os.path.join(TESTS, t.source))
+    return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
+        t.name, prog, sha(os.path.join(ROOT, 'build', 'CODE.1')), sha(os.path.join(ROOT, 'build', 'CODE.2')), src)
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
+    goldens = '--goldens' in flags; verbose = '-v' in flags
+    only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
+    cfg = config(); tests = manifest()
+    if args:
+        unknown = set(args) - {t.name for t in tests}
+        if unknown: raise SystemExit('unknown test(s): ' + ' '.join(sorted(unknown)))
+        tests = [t for t in tests if t.name in args]
+    elif '--all' not in flags: tests = [t for t in tests if t.slow == ('--slow' in flags)]
+    if goldens:
+        ok, p = exact_build_ok()
+        if not ok: raise SystemExit('make goldens: build/%s is not the exact build (SHA-1 differs from expected.sha1); goldens come only from it' % p)
+    for p in ('CODE.1', 'CODE.2'):
+        if not os.path.exists(os.path.join(ROOT, 'build', PDIR[p], 'link', 'CODE.MAP')): raise SystemExit('build/%s missing: run make first' % PDIR[p])
+    t0 = time.time(); res = {}; skipped = []
+    for prog in ('CODE.1', 'CODE.2'):
+        if only and prog != only: continue
+        mine = [t for t in tests if prog in t.progs]
+        for t in mine:
+            if t.data and not cfg['GAMEDIR']: skipped.append((t, prog))
+        mine = [t for t in mine if not (t.data and not cfg['GAMEDIR'])]
+        unit = [t for t in mine if not t.program]
+        if unit:
+            for n, v in run_unit(unit, prog, cfg, verbose).items(): res[n, prog] = v
+        for t in [t for t in mine if t.program]:
+            import relink; res[t.name, prog] = relink.run_test(t, prog, cfg)
+    print()
+    bad = 0; counts = {}
+    for t in tests:
+        for prog in t.progs:
+            if (t.name, prog) not in res: continue
+            txt, problems = res[t.name, prog]; exp = expected_path(t, prog); status = 'ok'
+            if txt is None: status = 'FAIL'
+            elif goldens:
+                if problems or not finished(txt) or txt.rstrip().splitlines()[-1] != 'PASSED':
+                    status = 'FAIL'; problems = problems + ['not PASSED: no expected file written']
+                else:
+                    os.makedirs(os.path.dirname(exp), exist_ok=True)
+                    open(exp, 'w').write(header(t, prog) + '\n'.join(body(txt)) + '\n'); status = 'written'
+            else:
+                if problems: status = 'FAIL'
+                elif not os.path.exists(exp): status = 'NO-EXPECTED'; problems = ['no expected file %s (make goldens)' % os.path.relpath(exp, ROOT)]
+                else:
+                    a, b = body(open(exp).read()), body(txt)
+                    if t.verdict: a, b = a[-1:], b[-1:]
+                    if a != b:
+                        status = 'DIFF'; diff = [k for k in range(max(len(a), len(b))) if (a[k] if k < len(a) else None) != (b[k] if k < len(b) else None)]
+                        problems = ['%d lines differ, first at line %d' % (len(diff), diff[0] + 1)]
+                        if verbose:
+                            for k in diff[:10]: problems.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
+                    elif b[-1:] != ['PASSED']: status = 'FAIL'; problems = ['last line is not PASSED']
+            counts[status] = counts.get(status, 0) + 1
+            if status not in ('ok', 'written'): bad += 1
+            print('%-12s %-8s %s%s' % (status, t.name, prog, ('  ' + '; '.join(problems)) if problems else ''))
+    for t, prog in skipped:
+        print('%-12s %-8s %s  needs the game files: set GAMEDIR in build.cfg [tests]' % ('SKIPPED', t.name, prog)); counts['SKIPPED'] = counts.get('SKIPPED', 0) + 1
+    for t in tests:                                    # twin differences: the two expected files of a twin test
+        if t.twin and not goldens and all(os.path.exists(expected_path(t, p)) for p in t.progs):
+            a, b = body(open(expected_path(t, 'CODE.1')).read()), body(open(expected_path(t, 'CODE.2')).read())
+            n = sum(1 for k in range(max(len(a), len(b))) if (a[k:k + 1]) != (b[k:k + 1]))
+            if verbose or n: print('twin %-8s CODE.1 / CODE.2 expected files differ in %d lines' % (t.name, n))
+    print('\n%s in %.0f s: %s' % ('goldens' if goldens else 'tests', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
+    return 1 if bad else 0
+
+if __name__ == '__main__': sys.exit(main())

@@ -1,12 +1,14 @@
-/* TWIN TEST (testexe.py CODE.1 ... a476f0 --twin runs it on CODE.1's a1db80; the output is the same text).
-   Prototype unit test (docs/REFACTOR.md, section 5.5): the LZSS unpacker of CODE.2, FUN_00047700, taken as the
+/* TWIN TEST (manifest: programs 1,2; for CODE.1 the names are translated to a1db80's, FUN_0001db80; the output is
+   the same text for both).  Unit test (docs/REFACTOR.md, section 5.5): the LZSS unpacker of CODE.2, FUN_00047700, taken as the
    unmodified object of the byte-exact build (build/CODE2/cc/A476F0.OBJ) and linked against fakes for the three
    symbols it imports: the byte source FUN_0003f9e4, the byte sink FUN_0003fa30 and the "done" flag B0007b6c2_dS.
    Vectors are made here by a small compressor of the same format; each line of output is one test case.
-   Build and run: tools/refactor/testexe.py (one DOSBox-X run: compile, link, execute). */
+   The compressor reads the ring as the unpacker does while it writes it (a match may overlap its own output). */
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include "t.h"
+/* covers: FUN_00047700 */
 
 extern void FUN_00047700(void);             /* the code under test (assembler; no arguments, all registers kept) */
 unsigned char B0007b6c2_dS;                 /* fake: the sink's "done" flag, which stops the unpacker */
@@ -31,16 +33,18 @@ void FUN_0003fa30(int c)                    /* fake byte sink: the caller pushes
    match = position low byte, (position >> 4 & 0xf0) | (length - 3), length 3..18 */
 static unsigned pack(const unsigned char *p, unsigned n, int greedy)
 {
-    static unsigned char ring[4096], tmp[4096];
-    unsigned r = 0xfee, i = 0, o = 0, flagpos = 0, bit = 8, k, pos, best, bestpos, len;
+    static unsigned char ring[4096];
+    unsigned r = 0xfee, i = 0, o = 0, flagpos = 0, bit = 8, k, pos, best, bestpos, len, j;
     memset(ring, 0xfe, sizeof ring);
     while (i < n) {
         if (bit == 8) { flagpos = o; in[o++] = 0; bit = 0; }
         best = 0; bestpos = 0;
         if (greedy) for (pos = 0; pos < 4096; pos++) {
             if (ring[pos] != p[i]) continue;
-            memcpy(tmp, ring, sizeof ring);                 /* the unpacker reads the ring while it writes it */
-            for (len = 0; len < 18 && i + len < n && tmp[(pos + len) & 0xfff] == p[i + len]; len++) tmp[(r + len) & 0xfff] = p[i + len];
+            for (len = 0; len < 18 && i + len < n; len++) {      /* byte len of the match: written by this match already? */
+                j = (pos + len - r) & 0xfff;
+                if ((j < len ? p[i + j] : ring[(pos + len) & 0xfff]) != p[i + len]) break;
+            }
             if (len > best) { best = len; bestpos = pos; }
         }
         if (best >= 3) {
@@ -54,13 +58,6 @@ static unsigned pack(const unsigned char *p, unsigned n, int greedy)
     return o;
 }
 
-static unsigned long crc(const unsigned char *p, unsigned n)
-{
-    unsigned long c = 0xffffffffUL; unsigned k;
-    while (n--) { c ^= *p++; for (k = 0; k < 8; k++) c = (c >> 1) ^ (0xedb88320UL & (0 - (c & 1))); }
-    return ~c;
-}
-
 static int fails;
 static void run(const char *name, unsigned n, int greedy, unsigned cut)
 {
@@ -68,7 +65,7 @@ static void run(const char *name, unsigned n, int greedy, unsigned cut)
     pin = nout = src_calls = sink_calls = 0; want = n; B0007b6c2_dS = 0; memset(out, 0xaa, sizeof out);
     FUN_00047700();
     if (!cut && (nout != n || memcmp(out, plain, n))) fails++;
-    printf("%-22s in %5u out %5u src %5u sink %5u crc %08lx %s\n", name, nin, nout, src_calls, sink_calls, crc(out, nout),
+    t_line("%-22s in=%u out=%u src=%u sink=%u crc=%08lx %s", name, nin, nout, src_calls, sink_calls, t_crc(0, out, nout),
            cut ? "-" : (nout == n && !memcmp(out, plain, n)) ? "ok" : "FAIL");
 }
 
@@ -87,6 +84,6 @@ int main(void)
     }
     for (k = 0; k < 8192; k++) plain[k] = "ravenloft"[k % 9];
     run("truncated-input", 4000, 1, 5);                                                  /* the source runs dry: must stop */
-    printf("%s\n", fails ? "FAILED" : "PASSED");
-    return fails != 0;
+    t_check("complete vectors not reproduced", fails, 0);
+    return t_done();
 }

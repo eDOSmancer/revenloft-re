@@ -1,0 +1,14 @@
+# dice CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 20463dd8a52c
+dice.d2 crc=5ebab08f
+dice.d3 crc=ec223c46
+dice.d4 crc=7f453ac0
+dice.d6 crc=c23642ec
+dice.d8 crc=914d6dd9
+dice.d10 crc=9a98d429
+dice.d12 crc=32ea4279
+dice.d20 crc=584824a2
+dice.d100 crc=7de543d7
+flags crc=44aabae9 words=aaaaaaaa,aaaaaaaa test30=0 test31=-1
+calls=2340
+property failures (range, flag set / clear)  0
+PASSED
