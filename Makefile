@@ -17,10 +17,21 @@ clean:
 # ---- build side (docs/REFACTOR.md 6.1, tasks 0.1-0.5) -------------------------------------------------------------
 #   make names-check   the symbol database names/*.csv is consistent and covers the sources, and the sources
 #                      translated back to the original names have the code of tag phase0-base (tools/names.py)
+#   make reference     keep the current build (both SHA-1 must be OK) in build/reference: the A side of check-b
+#   make check-b       gate b: the current build against REF (default build/reference), both programs: every
+#                      function, data object and constant equivalent modulo addresses (tools/refactor/lediff.py);
+#                      ALLOW=file names the functions that may differ
+REF ?= build/reference
+ALLOW ?=
 names-check:
 	$(PYTHON) tools/names.py check
 	$(PYTHON) tools/names.py verify phase0-base
-.PHONY: names-check
+reference:
+	$(PYTHON) tools/refactor/lediff.py keep build $(REF)
+check-b:
+	$(PYTHON) tools/refactor/lediff.py $(REF) build --prog CODE1 $(if $(ALLOW),--allow $(ALLOW))
+	$(PYTHON) tools/refactor/lediff.py $(REF) build --prog CODE2 $(if $(ALLOW),--allow $(ALLOW))
+.PHONY: names-check reference check-b
 # ---- end of build side --------------------------------------------------------------------------------------------
 
 # ---- test side (docs/REFACTOR.md 6.1, tasks 0.6-0.11): make test, make goldens, make coverage --------------------

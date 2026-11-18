@@ -21,6 +21,8 @@ if cmd == 'split':
         out.append(l)
         if l.split()[:2] == ['c', mod]: out.append(l.replace(mod, new, 1))
     open(o, 'w').write(''.join(out)); print('cut at line', k + 1)
+    lst = os.path.join(tree, 'link', 'exact', prog)                     # fragment lists of the exact build (0.5)
+    if os.path.isdir(lst): open(os.path.join(lst, new + '.lst'), 'w').write('src/%s/%s.c\n' % (prog, new))
 elif cmd == 'swap':
     a0, a1 = part(sys.argv[5]); b0, b1 = part(sys.argv[6]); assert a1 == b0, 'not adjacent'
     open(path, 'w', errors='surrogateescape').write('\n'.join(L[:a0] + L[b0:b1] + L[a0:a1] + L[b1:]))

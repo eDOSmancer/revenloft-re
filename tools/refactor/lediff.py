@@ -1,18 +1,44 @@
 #!/usr/bin/env python3
-"""Compare two builds of a program at three levels (docs/REFACTOR.md, oracles a, a' and b).
+"""Compare two builds of a program: gates a, a' and b of docs/REFACTOR.md (5.2-5.4).
 
-usage: tools/refactor/lediff.py EXE_A MAP_A EXE_B MAP_B [--list]
-  EXE: a bound LE executable (build/CODE.1, build/CODE.2, or the original);  MAP: its WLINK map (build/<PROG>/link/CODE.MAP)
+usage: tools/refactor/lediff.py A B --prog PROG [options]      A, B: build directories (the `build/` of a checkout)
+       tools/refactor/lediff.py EXE_A MAP_A EXE_B MAP_B [options]
+       tools/refactor/lediff.py keep BUILD DEST                copy the programs, maps and objects of BUILD to DEST
+                                                               (only if both SHA-1 match expected.sha1: `make reference`)
+  A build directory holds CODE.n and CODEn/link/ (CODE.MAP, LINK.LNK and the linked objects); with EXE/MAP pairs the
+  objects are looked for next to the map.
+options:
+  --prog CODE1|CODE2   which program (with build directories)
+  --names-a CSV, --names-b CSV
+                       the names that build's map uses are the `new` names of this table (names/<PROG>.csv format:
+                       columns original, new); they are compared as the `original` names.  Without it the map's names
+                       are taken as they are.  (The exact build's map always has original names: tools/build.py
+                       translates them back.)
+  --allow FILE         symbols (original names, one per line, '#' comments) that are allowed to differ
+  --require-layout     fail also if a data symbol moved (default: the data layout is a verdict, not a condition)
+  --list               list every difference, not only the first ones
 
+Verdicts:
   a   file          the two files are byte-identical
   a'  loaded image  same objects, same page bytes, same SET of relocations: the program in memory is identical; only
-                    the order of the relocation records in the file differs (what a moved LEDATA record cut gives)
-  b   functions     every public code symbol of A exists in B with the same bytes once (1) relocated fields are
-                    replaced by "symbol+offset" of their target and (2) differing rel32 fields of call/jmp/jcc are
-                    shown to point at the same symbol+offset; data symbols: same bytes with relocations symbolised.
-                    Certifies "only the layout changed".  Trailing alignment filler is not compared.
+                    the order of the relocation records in the file may differ (what a moved LEDATA record cut gives)
+  b   functions     every public code symbol of the game's objects in A exists in B with the same bytes once (1) a
+                    relocated field is compared by its target - "symbol+offset" through the name map, or for a
+                    target in CONST / CONST2 the constant's content and the offset into it; (2) a differing rel32
+                    field of call / jmp / jcc, or a rel8 jump into another symbol, points at the same symbol+offset;
+                    trailing alignment filler (90, 8b c0, 8d 40 00, ..., 00) is not compared.  Local symbols the
+                    objects declare (LPUBDEF) split the extents further.
+      data objects  every public symbol of _DATA (and the other initialised segments) of the game's objects: the
+                    same bytes, relocated fields compared as in (1); uninitialised symbols have no content
+      constants     the unnamed constants (CONST, CONST2: string literals and the like, cut at every address a
+                    relocation points to, alignment bytes behind a string removed) are the same multiset of contents;
+                    constants that only allowed symbols refer to are left out
+      data layout   every data / uninitialised symbol of A at the same address in B (a verdict: b allows moves)
+Exit status: 0 if b holds (functions not on the allow-list, data objects, constants; with --require-layout also the
+data layout), 1 if not, 2 on a usage error.
 """
-import sys, struct, re, bisect, hashlib
+import sys, os, re, struct, bisect, csv
+from collections import Counter
 
 class LE:
     def __init__(self, path):
@@ -50,7 +76,7 @@ class LE:
         for vsize, base, flags, pidx, n, _ in self.objs:
             if pidx - 1 <= i < pidx - 1 + n: return base + (i - (pidx - 1)) * self.psize
     def memory(self):
-        """{address: byte} is too slow: return [(base, bytearray)] per object and the relocations {address: target address}"""
+        """[(base, bytearray)] per object and the relocations {address: target address}"""
         mem = []; rel = {}
         for vsize, base, flags, pidx, n, _ in self.objs:
             m = bytearray(b''.join(self.pages[pidx - 1:pidx - 1 + n])); m += bytes(max(0, vsize - len(m))); mem.append((base, m))
@@ -70,11 +96,58 @@ def readmap(path):
         if m and mod: out.append((int(m.group(1)), int(m.group(2), 16), m.group(3), mod))
     return sorted(out)
 
+def mapsegments(path):
+    """{segment name: (object number, offset, size)}"""
+    out = {}
+    for l in open(path, errors='replace'):
+        m = re.match(r'(\S+)\s+\S+\s+(?:\S+\s+)?(000[12]):([0-9a-f]{8})\s+([0-9a-f]{8})\s*$', l)
+        if m: out[m.group(1)] = (int(m.group(2)), int(m.group(3), 16), int(m.group(4), 16))
+    return out
+
+GAME = re.compile(r'[ma][0-9a-f]{5}$|xib$')      # the game's own objects (the C library's modules have other names)
+
+def local_symbols(lk, objs, start):
+    """[(address, name, module)] of the LPUBDEF records of the objects in the link directory lk, placed as WLINK places
+    them (LINK.LNK order, each segment part at its alignment relative to the segment); [] if the objects are missing"""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import alignpin
+    lnk = os.path.join(lk, 'LINK.LNK')
+    if not os.path.exists(lnk): return []
+    files = [l.split(None, 1)[1].strip() for l in open(lnk) if l.lower().startswith('file ')]
+    if not all(os.path.exists(os.path.join(lk, f)) for f in files): return []
+    cur = dict(start); out = []
+    for f in files:
+        b = open(os.path.join(lk, f), 'rb').read(); mod = os.path.splitext(f)[0].lower(); bases = [None]
+        for name, length, align, recs, refs, fixed in alignpin.segments(os.path.join(lk, f)):
+            if name not in cur: bases.append(None); continue
+            base = start[name] + (cur[name] - start[name] + align - 1) // align * align; cur[name] = base + length; bases.append(base)
+        for t, d in alignpin.records(b):
+            if t in (0xb6, 0xb7):
+                g, p = alignpin.idx(d, 0); si, p = alignpin.idx(d, p)
+                if si == 0: p += 2
+                while p < len(d):
+                    nm = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]
+                    off = struct.unpack_from('<I' if t & 1 else '<H', d, p)[0]; p += 4 if t & 1 else 2; _, p = alignpin.idx(d, p)
+                    if si < len(bases) and bases[si] is not None: out.append((bases[si] + off, nm, mod))
+    return out
+
+def load_names(path):
+    """{name in the map: original name} from a names/<PROG>.csv-style table"""
+    if not path: return {}
+    return {r['new']: r['original'] for r in csv.DictReader(open(path, newline=''))}
+
 class Build:
-    def __init__(self, exe, mp):
-        self.le = LE(exe); self.mem, self.rel = self.le.memory(); self.syms = [(self.le.objs[s - 1][1] + o, n, m) for s, o, n, m in readmap(mp)]
+    def __init__(self, exe, mp, names=None):
+        self.le = LE(exe); self.mem, self.rel = self.le.memory(); objs = self.le.objs; ren = names or {}
+        self.syms = [(objs[s - 1][1] + o, ren.get(n, n), m) for s, o, n, m in readmap(mp)]
+        self.segs = mapsegments(mp); start = {n: objs[o - 1][1] + off for n, (o, off, size) in self.segs.items()}
+        have = {a for a, _, _ in self.syms}
+        self.syms += [(a, ren.get(n, n), m) for a, n, m in local_symbols(os.path.dirname(mp), objs, start) if a not in have]
         self.syms.sort(); self.addrs = [a for a, _, _ in self.syms]; self.byname = {n: a for a, n, _ in self.syms}
-        self.code_end = self.le.objs[0][1] + self.le.objs[0][0]
+        self.module = {n: m for a, n, m in self.syms}
+        self.code_end = objs[0][1] + objs[0][0]
+        self.bss = start.get('_BSS'); self.const = [(start[n], start[n] + self.segs[n][2]) for n in ('CONST', 'CONST2') if n in self.segs]
+        self.items = self._items()
     def sym(self, addr):
         k = bisect.bisect_right(self.addrs, addr) - 1
         return ('?', addr) if k < 0 else (self.syms[k][1], addr - self.syms[k][0])
@@ -85,7 +158,32 @@ class Build:
     def extent(self, name):
         a = self.byname[name]; k = bisect.bisect_right(self.addrs, a); e = self.addrs[k] if k < len(self.addrs) else None
         lim = [base + len(m) for base, m in self.mem if base <= a < base + len(m)][0]
+        if self.bss and a < self.bss: lim = min(lim, self.bss)
+        for c0, c1 in self.const:                                             # a symbol ahead of CONST does not run into it
+            if a < c0: lim = min(lim, c0)
         return a, min(e, lim) if e else lim
+    def _items(self):
+        """{start address: (content, end)} of the constants: CONST / CONST2 cut at every relocation target"""
+        out = {}
+        for c0, c1 in self.const:
+            st = sorted({t for t in self.rel.values() if c0 <= t < c1} | {c0}) + [c1]
+            for s, t in zip(st, st[1:]):
+                x = self.bytes(s, t - s); q = x.find(0, max(0, len(x) - 4))
+                if t % 4 == 0 and 0 <= q < len(x) - 1 and 0 not in x[:max(0, len(x) - 4)]: x = x[:q + 1]   # alignment bytes behind a string
+                out[s] = (x, t)
+        starts = sorted(out); self.users = {k: set() for k in starts}           # the symbols that refer to each constant
+        for src, tgt in self.rel.items():
+            if any(c0 <= tgt < c1 for c0, c1 in self.const): self.users[starts[bisect.bisect_right(starts, tgt) - 1]].add(self.sym(src)[0])
+        return out
+    def constants(self, allow=()):
+        """Counter of the constants' contents, without those only allowed symbols refer to"""
+        return Counter(x for k, (x, e) in self.items.items() if not (self.users[k] and self.users[k] <= set(allow)))
+    def target(self, addr):
+        """what a relocation to addr refers to: a constant by content, otherwise symbol + offset"""
+        for c0, c1 in self.const:
+            if c0 <= addr < c1:
+                s = max(k for k in self.items if k <= addr); return ('const', self.items[s][0], addr - s)
+        return self.sym(addr)
 
 FILL = (b'\x90', b'\x8b\xc0', b'\x8d\x40\x00', b'\x8d\x80\x00\x00\x00\x00', b'\x00')
 def trim(code):
@@ -95,6 +193,8 @@ def trim(code):
         for f in FILL:
             if n >= len(f) and code[n - len(f):n] == f and n - len(f) > 0: n -= len(f); changed = True; break
     return n
+
+def show(t): return 'constant %r+%x' % (t[1][:60], t[2]) if t[0] == 'const' else '%s+%x' % t
 
 def compare_symbol(A, B, name):
     """None if equivalent, else a reason"""
@@ -108,11 +208,11 @@ def compare_symbol(A, B, name):
         ra = A.rel.get(a0 + i); rb = B.rel.get(b0 + i)
         if ra is not None or rb is not None:
             if ra is None or rb is None: return 'relocation at +0x%x on one side only' % i
-            sa = A.sym(ra); sb = B.sym(rb)
-            if sa != sb and not (sa[0] == name and sb[0] == name and ra - a0 == rb - b0): return 'relocation at +0x%x: %s+%x -> %s+%x' % (i, sa[0], sa[1], sb[0], sb[1])
+            sa = A.target(ra); sb = B.target(rb)
+            if sa != sb and not (sa[0] == name and sb[0] == name and ra - a0 == rb - b0): return 'relocation at +0x%x: %s -> %s' % (i, show(sa), show(sb))
             i += 4; continue
         if x[i] != y[i]:
-            if not code: return 'byte at +0x%x' % i
+            if not code: return 'byte at +0x%x (%02x -> %02x)' % (i, x[i], y[i])
             ok = False
             for j in range(max(0, i - 3), i + 1):                       # a rel32 field that contains byte i
                 if j + 4 > n or j < 1: continue
@@ -120,19 +220,23 @@ def compare_symbol(A, B, name):
                 ta = a0 + j + 4 + struct.unpack_from('<i', x, j)[0]; tb = b0 + j + 4 + struct.unpack_from('<i', y, j)[0]
                 if A.sym(ta) == B.sym(tb): ok = True; i = j + 4; break
             if not ok:
-                for j in (i,):                                           # rel8 jump into a neighbouring function
-                    if j >= 1 and (x[j - 1] == 0xeb or 0x70 <= x[j - 1] <= 0x7f) and x[j - 1] == y[j - 1]:
-                        ta = a0 + j + 1 + struct.unpack_from('<b', x, j)[0]; tb = b0 + j + 1 + struct.unpack_from('<b', y, j)[0]
-                        if A.sym(ta) == B.sym(tb) and A.sym(ta)[0] != name: ok = True; i = j + 1
+                j = i                                                    # rel8 jump into a neighbouring function
+                if j >= 1 and (x[j - 1] == 0xeb or 0x70 <= x[j - 1] <= 0x7f) and x[j - 1] == y[j - 1]:
+                    ta = a0 + j + 1 + struct.unpack_from('<b', x, j)[0]; tb = b0 + j + 1 + struct.unpack_from('<b', y, j)[0]
+                    if A.sym(ta) == B.sym(tb) and A.sym(ta)[0] != name: ok = True; i = j + 1
             if not ok: return 'byte at +0x%x (%02x -> %02x)' % (i, x[i], y[i])
             continue
         i += 1
     return None
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False):
-    fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read()
+def read_allow(path):
+    if not path: return set()
+    return {l.split('#')[0].strip() for l in open(path)} - {''}
+
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False):
+    fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
-    A = Build(a_exe, a_map); B = Build(b_exe, b_map); la, lb = A.le, B.le
+    A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b); la, lb = A.le, B.le
     same_obj = la.objs == lb.objs; same_pages = la.pages == lb.pages
     same_set = [sorted(p) for p in la.fix] == [sorted(p) for p in lb.fix]; same_order = la.fix == lb.fix
     moved = sum(1 for p, q in zip(la.fix, lb.fix) if p != q)
@@ -142,20 +246,81 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False):
     if not same_pages and same_obj:
         d = [i for i, (p, q) in enumerate(zip(la.pages, lb.pages)) if p != q]; nb = sum(sum(1 for u, v in zip(p, q) if u != v) for p, q in zip(la.pages, lb.pages))
         print('      %d pages differ, %d bytes; first at 0x%x' % (len(d), nb, la.addr_of_page(d[0]) + next(i for i, (u, v) in enumerate(zip(la.pages[d[0]], lb.pages[d[0]])) if u != v)))
-    names = [n for a, n, m in A.syms if re.match(r'[ma][0-9a-f]{5}$', m)] if not verbose or True else []
-    mods = {n: m for a, n, m in A.syms}; bad = []; missing = []; ok = 0; moved_syms = 0
-    for n in names:
-        if n not in B.byname: missing.append(n); continue
-        r = compare_symbol(A, B, n)
-        if r: bad.append((n, r))
-        else: ok += 1; moved_syms += A.byname[n] != B.byname[n]
-    print('b   functions:     %s  (%d symbols of the game modules equivalent, %d of them at another address, %d different, %d missing in B)' % (
-        'EQUIVALENT' if not bad and not missing else 'different', ok, moved_syms, len(bad), len(missing)))
-    for n, r in bad[:(1000 if verbose else 12)]: print('      %s (%s): %s' % (n, mods[n], r))
-    if missing: print('      missing: ' + ' '.join(missing[:12]))
-    return fa == fb, same_obj and same_pages and same_set, not bad and not missing
+    game = [(a, n, m) for a, n, m in A.syms if GAME.match(m)]
+    unknown = sorted(set(allow) - {n for a, n, m in game})
+    res = {}
+    for kind, sel in (('functions', lambda a: a < A.code_end), ('data objects', lambda a: a >= A.code_end and (A.bss is None or a < A.bss))):
+        bad = []; missing = []; ok = 0; moved_syms = 0; allowed_bad = []; allowed_ok = []
+        for a, n, m in game:
+            if not sel(a): continue
+            if n not in B.byname: missing.append(n); continue
+            r = compare_symbol(A, B, n)
+            if r and n in allow: allowed_bad.append((n, r))
+            elif r: bad.append((n, r))
+            else:
+                ok += 1; moved_syms += A.byname[n] != B.byname[n]
+                if n in allow: allowed_ok.append(n)
+        res[kind] = not bad and not missing
+        print('b   %-15s %s  (%d symbols of the game\'s objects equivalent, %d of them at another address; %d different, %d allowed to differ, %d missing in B)' % (
+            kind + ':', 'EQUIVALENT' if res[kind] else 'DIFFERENT', ok, moved_syms, len(bad), len(allowed_bad), len(missing)))
+        for n, r in bad[:cut]: print('      %s (%s): %s' % (n, A.module[n], r))
+        if len(bad) > cut: print('      ... %d more (--list)' % (len(bad) - cut))
+        for n, r in allowed_bad[:cut]: print('      allowed: %s (%s): %s' % (n, A.module[n], r))
+        if allowed_ok: print('      on the allow-list but equivalent: ' + ' '.join(allowed_ok[:cut]))
+        if missing: print('      missing in B: ' + ' '.join(missing[:cut]))
+    ca = A.constants(allow); cb = B.constants(allow)
+    res['constants'] = ca == cb
+    print('b   constants:      %s  (%d constants in CONST / CONST2%s)' % ('EQUIVALENT' if ca == cb else 'DIFFERENT', sum(ca.values()),
+          '' if ca == cb else ': %d only in A, %d only in B' % (sum((ca - cb).values()), sum((cb - ca).values()))))
+    if ca != cb:
+        for x in list((ca - cb).elements())[:cut]: print('      only in A: %r' % x[:60])
+        for x in list((cb - ca).elements())[:cut]: print('      only in B: %r' % x[:60])
+    data = [(a, n) for a, n, m in game if a >= A.code_end]; mv = [(n, a, B.byname.get(n)) for a, n in data if B.byname.get(n) != a]
+    res['layout'] = not mv
+    print('    data layout:    %s  (%d data and uninitialised symbols%s)' % ('IDENTICAL' if not mv else 'moved', len(data),
+          '' if not mv else ', %d at another address in B' % len(mv)))
+    for n, a, b in mv[:cut]: print('      %s: %08x -> %s' % (n, a, '%08x' % b if b is not None else 'missing'))
+    extra = sorted({n for a, n, m in B.syms if GAME.match(m)} - {n for a, n, m in game})
+    if extra: print('    only in B: %d symbols: %s' % (len(extra), ' '.join(extra[:cut])))
+    if unknown: print('    allow-list names that are no symbol of A: ' + ' '.join(unknown[:cut]))
+    ok = res['functions'] and res['data objects'] and res['constants'] and (res['layout'] or not require_layout)
+    print('gate b: %s' % ('PASS' if ok else 'FAIL'))
+    return fa == fb, same_obj and same_pages and same_set, ok
+
+def build_paths(d, prog):
+    n = prog[-1]; return [os.path.join(d, 'CODE.' + n), os.path.join(d, 'CODE' + n, 'link', 'CODE.MAP')]
+
+def keep(build, dest):
+    """copy CODE.n and CODEn/link of a verified build to dest (the A side of `make check-b`)"""
+    import hashlib, shutil
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    want = dict(l.split()[::-1] for l in open(os.path.join(root, 'expected.sha1')) if l.strip())
+    for p in ('CODE.1', 'CODE.2'):
+        f = os.path.join(build, p)
+        if not os.path.exists(f) or hashlib.sha1(open(f, 'rb').read()).hexdigest() != want[p]:
+            print('%s: not a verified build (run make first)' % f); sys.exit(1)
+    for p in ('CODE.1', 'CODE.2'):
+        d = os.path.join(dest, 'CODE' + p[-1], 'link'); os.makedirs(d, exist_ok=True); shutil.copy(os.path.join(build, p), dest)
+        src = os.path.join(build, 'CODE' + p[-1], 'link')
+        for f in os.listdir(src):
+            if f.endswith(('.OBJ', '.MAP', '.LNK')): shutil.copy(os.path.join(src, f), d)
+    print('%s: reference build kept (CODE.1, CODE.2, maps, objects)' % dest)
 
 if __name__ == '__main__':
-    args = [x for x in sys.argv[1:] if not x.startswith('--')]
-    if len(args) != 4: raise SystemExit(__doc__)
-    r = main(*args, verbose='--list' in sys.argv); sys.exit(0 if r[2] else 1)
+    if sys.argv[1:2] == ['keep'] and len(sys.argv) == 4: keep(*sys.argv[2:4]); sys.exit(0)
+    argv = sys.argv[1:]; opts = {}; args = []
+    while argv:
+        x = argv.pop(0)
+        if x in ('--prog', '--names-a', '--names-b', '--allow'):
+            if not argv: print(__doc__); sys.exit(2)
+            opts[x] = argv.pop(0)
+        elif x.startswith('--'): opts[x] = True
+        else: args.append(x)
+    if len(args) == 2 and opts.get('--prog') in ('CODE1', 'CODE2'): args = build_paths(args[0], opts['--prog']) + build_paths(args[1], opts['--prog'])
+    if len(args) != 4:
+        print(__doc__); sys.exit(2)
+    for p in args:
+        if not os.path.exists(p): print('%s: no such file' % p); sys.exit(2)
+    r = main(*args, verbose='--list' in opts, names_a=load_names(opts.get('--names-a')), names_b=load_names(opts.get('--names-b')),
+             allow=read_allow(opts.get('--allow')), require_layout='--require-layout' in opts)
+    sys.exit(0 if r[2] else 1)
