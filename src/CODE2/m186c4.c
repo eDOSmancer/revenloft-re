@@ -617,7 +617,7 @@ extern struct open_container g_open_container[];
    `effect_bit` is not -1 that item effect bit is set with the end time now + dur_units * unit_ticks in item timer `timer_slot`. */
 int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int timer_slot, int dur_units, int unit_ticks)
 {
-    unsigned hand0, hand1; int ident0, ident1, hand1_ok, hand, hand0_ok, result, box_y0, box_y1; /* STANDIN: box_y0 / box_y1 name the two redraw x values (tail allocation order); hand1_ok declared after ident1 and ahead of hand / hand0_ok (ids: the hand1 / hand1_ok rough-sort tie at 11 goes to hand1_ok, hand0 stays first in the pass-1 tie at 22) */
+    unsigned hand0, hand1; int ident0, ident1, hand1_ok, hand, hand0_ok, result, box_y0, box_y1; /* STANDIN: box_y0 / box_y1 name the two redraw x values (tail allocation order); hand1_ok declared after ident1 and ahead of hand / hand0_ok (ids: the hand1 / hand1_ok rough-sort tie at 11 goes to hand1_ok, hand0 stays first in the first-pass tie at 22) */
 
     hand0 = PARTY_BASE[member].inv[SLOT_HAND0];
     hand1 = PARTY_BASE[member].inv[SLOT_HAND1];
@@ -1295,7 +1295,7 @@ struct monster_type_death_view { char name[0x16]; unsigned short radius; char p1
 void spell_death_spell(int who)
 {
     int mon, row_off, col_off, cell_x, cell_y, first_x, first_y, kills_left, cell_index;
-    { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell_index words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
+    { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints */
 
     kills_left = FUN_0002c328(4, 20, 0, 0);
     first_x = g_party_col - 1;
