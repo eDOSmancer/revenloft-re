@@ -1,3 +1,4 @@
+#include "c1ail.h"
 /* Module: lx_read, lx_image_size, lx_load */
 /* ---- from build/var/mod/parts/p1f750.c */
 /* The sound library loader module: lx_read (read from file or memory image), lx_image_size (LX image size); the

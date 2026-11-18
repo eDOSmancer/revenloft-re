@@ -2,6 +2,7 @@
 struct KD g_colormatch_tree[258]; /* 258 nodes of 9 bytes; the three words 0x388fc-0x38900 are the links of node 257 */
 short g_colormatch_stack[512];
 /* BSS end */
+#include "c1color.h"
 /* Module: colormatch_insert, colormatch_find_grey, colormatch_build, colormatch_nearest */
 /* ---- from build/var/mod/parts/p15880.c */
 /* colormatch_insert: insert colour v as node n into the RGB k-d tree rooted at node 0 (axis cycles r, g, b) */
@@ -18,7 +19,7 @@ short colormatch_find_grey(unsigned char *pal) { short best, t, bd, g, r, b, d, 
 
 /* ---- from build/var/mod/parts/p15a34.c */
 extern void colormatch_insert(struct KD v, short n); /* module prototype */
-extern short colormatch_find_grey(unsigned char *pal); /* module prototype */
+ /* module prototype */
 #define colormatch_insert ((void (*)(struct PE, int))colormatch_insert)
 #pragma pack(1)
 struct PE { unsigned char g, r, b; short idx; short x, y; };
@@ -26,7 +27,7 @@ struct PE { unsigned char g, r, b; short idx; short x, y; };
 #define g_colormatch_root_idx (*(short *)((char *)&g_colormatch_tree + 3)) /* STANDIN: a name of its own in the original image, 3 bytes into g_colormatch_tree */
 #define g_colormatch_root_left (*(short *)((char *)&g_colormatch_tree + 5)) /* STANDIN: a name of its own in the original image, 5 bytes into g_colormatch_tree */
 #define g_colormatch_root_right (*(short *)((char *)&g_colormatch_tree + 7)) /* STANDIN: a name of its own in the original image, 7 bytes into g_colormatch_tree */
-extern short g_colormatch_ready;
+
  
 /* colormatch_build @ 00015a34: feed every palette entry to colormatch_insert, from the start index down to 0 and then up to 255 */
 void colormatch_build(unsigned char *pal)
@@ -69,7 +70,7 @@ void colormatch_build(unsigned char *pal)
 /* struct KD: defined above */
 #pragma pack()
 extern struct KD g_colormatch_tree[];
-extern short g_colormatch_sp, g_colormatch_ready, g_colormatch_visited, g_colormatch_stack[];
+extern short g_colormatch_stack[];
 
 short colormatch_nearest(unsigned char r, unsigned char g, unsigned char b, short d)
 {

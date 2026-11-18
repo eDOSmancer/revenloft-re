@@ -8,6 +8,10 @@ short g_mouse_button_count;
 short g_mouse_present;
 struct RMI g_dpmi_rm_regs;
 /* BSS end */
+#include "c1ail.h"
+#include "c1eng.h"
+#include "c1pf.h"
+#include "c1snd.h"
 /* Module: pf_rm_int33, mouse_query_swift, mouse_reset, mouse_set_pos, mouse_read_status, mouse_set_range_x, mouse_set_range_y, mouse_wait_release, mouse_wait_click_or_key */
 #include <stdlib.h>
 /* ---- from build/var/mod/parts/p1cef0.c */
@@ -38,8 +42,8 @@ int mouse_query_swift(void) { memset(&g_dpmi_rm_regs, 0, 0x32); g_dpmi_rm_regs.e
 /* mouse_reset .. mouse_wait_click_or_key @ 0001cf98: mouse driver interface (int 33h). Each call is inline machine code
    (#pragma aux); the moves between the driver's registers and the C parameters/locals are coded as bytes,
    because the original has the 32-bit displacement forms, which the pragma assembler does not produce. */
-extern short g_mouse_present, g_mouse_button_count, g_mouse_swift, g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
-extern int g_snd_music_ready, g_snd_sfx_ready;
+
+
 extern struct SNDCFG { char pad[8]; short f8; char pad2[0xa]; short f14; } *g_cfg;
 extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dosmem_free(int), pf_dos_print(char *);
 extern int mouse_query_swift(void); extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);

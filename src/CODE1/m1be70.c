@@ -1,3 +1,6 @@
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1pf.h"
 /* Module: pal_apply_brightness, pal_fade_out, pal_fade_in, pal_copy, pal_fill, pal_blend_toward, pal_blackout, pal_rotate, pal_open_file, pal_load_colours */
 /* ---- from build/var/mod/parts/p1be70.c */
 /* pal_apply_brightness @ 0001be70: brighten the palette by the light level of the current area; (0x3f - max) goes through v first, as in the CODE.2 twin FUN_00042150 (s = 0x3f - max) */

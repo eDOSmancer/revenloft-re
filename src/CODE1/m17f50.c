@@ -1,19 +1,24 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 volatile unsigned char g_kbd_held_keys[24];
 /* BSS end */
+#include "c1app.h"
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1pf.h"
+#include "c1res.h"
 /* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, irq_keyboard_handler, kbd_empty_stub, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key, pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
 #include "vmode.h"
 #define g_vmode_cols (g_vmode.cols)
 /* ---- from build/var/mod/parts/p17f50.c */
 /* pf_ticks */
-extern volatile int g_ticks;
+
 unsigned pf_ticks(void) { return g_ticks; }
 
 /* ---- from build/var/mod/parts/p17f5c.c */
 /* irq_timer_handler @ 00017f5c: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
 
-extern void (__interrupt __far *g_irq_old_timer)();
-extern void app_tick_hook(void);
+
+
 void __interrupt __far irq_timer_handler(void)
 {
     g_ticks++;
@@ -44,7 +49,7 @@ int pf_key_is_down(int c) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_
 /* ---- from build/var/mod/parts/p180bc.c */
 #include <conio.h>
 extern volatile unsigned char g_kbd_port61; extern unsigned char g_kbd_shift, g_kbd_space_flag, g_sys_flags;
-extern void _disable(void), _enable(void), kbd_held_remove(int), kbd_held_add(int);
+extern void _disable(void), _enable(void);
 /* irq_keyboard_handler @ 000180bc: keyboard interrupt handler: read the scan code, acknowledge the keyboard, track the shift/alt/ctrl state and the cursor keys, set the quit (Alt-Q), Esc and space flags */
 void __interrupt __far irq_keyboard_handler(void)
 {
@@ -109,7 +114,7 @@ int kbd_take_space(void) { int v; v = g_kbd_space_flag; g_kbd_space_flag = 0; re
 
 /* ---- from build/var/mod/parts/p182a4.c */
 /* pf_key_pending */
-extern void sys_poll_quit(void);
+
 int pf_key_pending(void) { sys_poll_quit(); return g_kbd_key != 0; }
 
 /* ---- from build/var/mod/parts/p182c0.c */
@@ -120,7 +125,7 @@ int pf_key_get(void) { int r; while (!g_kbd_key) sys_poll_quit(); r = g_kbd_code
 /* ---- from build/var/mod/parts/p182ec.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
 /* kbd_clear_held @ 000182ec */
 void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
@@ -129,7 +134,7 @@ void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
 #define SB T13_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
 /* kbd_restore_last_key @ 00018304 */
 void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; g_kbd_space_flag = 0; }
@@ -143,8 +148,8 @@ int pf_key_peek(void) { sys_poll_quit(); return g_kbd_code_table[g_kbd_key]; }
 /* ---- from build/var/mod/parts/p18338.c */
 /* irq_divide_handler @ 00018338: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
 #include <dos.h>
-extern void (__interrupt __far *g_irq_old_kbd)(), (__interrupt __far *g_irq_old_timer)(), (__interrupt __far *g_irq_old_div)();
-extern void gfx_set_mode(int), mouse_reset(void);
+
+extern void mouse_reset(void);
 void __interrupt __far irq_divide_handler(void)
 {
     gfx_set_mode(0xff);
@@ -158,8 +163,8 @@ void __interrupt __far irq_divide_handler(void)
 /* irq_install */
 #include <dos.h>
 extern unsigned char g_irq_installed; extern void (__interrupt __far *g_irq_old_kbd)();
-extern void (__interrupt __far *g_irq_old_timer)();
-extern void (__interrupt __far *g_irq_old_div)();
+
+
 extern void __interrupt __far irq_keyboard_handler();
 extern void __interrupt __far irq_timer_handler();
 extern void __interrupt __far irq_divide_handler();
@@ -169,13 +174,13 @@ void irq_install(void) { if (!g_irq_installed) { g_irq_old_kbd = _dos_getvect(9)
 /* irq_restore */
 #include <dos.h>
 extern unsigned char g_irq_installed; extern void (__interrupt __far *g_irq_old_kbd)();
-extern void (__interrupt __far *g_irq_old_timer)();
-extern void (__interrupt __far *g_irq_old_div)();
+
+
 void irq_restore(void) { if (g_irq_installed) { _dos_setvect(9, g_irq_old_kbd); _dos_setvect(8, g_irq_old_timer); _dos_setvect(0, g_irq_old_div); g_irq_installed = 0; } }
 
 /* ---- from build/var/mod/parts/p18484.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+extern void FUN_0001da6c(int);
 /* irq_installed @ 00018484 */
 int irq_installed(void) { return g_irq_installed; }
 

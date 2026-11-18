@@ -19,10 +19,20 @@ unsigned char g_text_colour_map_hi[248];
 char g_text_colour_map[8];
 char g_chargen_text_buf[1024];
 /* BSS end */
+#include "c1chgen.h"
+#include "c1color.h"
+#include "c1cursor.h"
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1lib.h"
+#include "c1pf.h"
+#include "c1res.h"
+#include "c1snd.h"
+#include "c1text.h"
 #define g_chargen_party_flags (*(unsigned char (*)[1])((char *)&g_chargen_party + 16)) /* STANDIN: view, g_chargen_party + 0x10 */
 
-extern unsigned char g_card_edge_colour[256];
-extern unsigned char g_text_colour_map_hi[248];
+
+
 /* Module: dice_roll, chargen_text_load, chargen_draw_card_label, chargen_hit_test, chargen_wait_choice, chargen_draw_sheet_panel, chargen_draw_cards,
    chargen_flip_cards, chargen_deal_cards, chargen_setup_screen, chargen_pick_card_anim, chargen_build_member_cards, chargen_review_member, chargen_step_select_member,
    chargen_step_sex, chargen_step_race, chargen_swap_bytes, chargen_order_classes, chargen_allowed_classes, chargen_slide_card, chargen_step_class,
@@ -68,7 +78,7 @@ void chargen_text_load(char *buf, int k) { int off; unsigned short len; pf_file_
 /* ---- from build/var/mod/parts/p100ec.c */
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), mem_free(void *);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), mem_free(void *);
 extern char *mem_alloc(int);
 void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl)
 {
@@ -123,16 +133,16 @@ struct P { int x, y; }; extern struct P g_card_pos[];
 int chargen_hit_test(int x, int y) { int r, k, n; r = -1; if (g_chargen_step == 6) { k = 6; n = 9; } else { k = 0; n = 6; } for (; k < n; k++) if (x >= g_card_pos[k].x && g_card_pos[k].x + 0x7a > x && y >= g_card_pos[k].y && g_card_pos[k].y + 0x30 > y) r = k + 1; if (x >= 0x114 && x < 0x18e && y >= 0x10c && y < 0x13c) r = 0; if ((g_chargen_step == 3 || g_chargen_step == 5) && x >= g_card_pos_accept_x && g_card_pos_accept_x + 0x7a > x && y >= g_card_pos_accept_y && g_card_pos_accept_y + 0x30 > y) r = 0xff; return r; }
 
 /* ---- from build/var/mod/parts/p1043c.c */
-extern int chargen_hit_test(int x, int y); /* module prototype */
+ /* module prototype */
 extern int cursor_poll_buttons(void), pf_key_peek(void); extern int g_chargen_buttons; extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;
 int chargen_wait_choice(void) { int r, v, x, y; while (cursor_poll_buttons()); for (;;) { if (!cursor_poll_buttons()) { if (g_chargen_step != 6) continue; if (pf_key_peek() == 0x14e) return 7; if (pf_key_peek() == 0x14a) return 9; continue; } x = g_cursor_drawn_x; y = g_cursor_drawn_y; v = g_cursor_drawn_buttons; g_chargen_buttons = v; if ((r = chargen_hit_test(x, y)) >= 0) return r; } }
 
 /* ---- from build/var/mod/parts/p104b0.c */
-extern void chargen_draw_stat_panel(int y, int x); /* module prototype */
+ /* module prototype */
 /* Round 32: matches under -ol (the module set; flags.csv now -ol) with the step-5 record index as k (k = g_chargen_slot; g_chargen_made[k], k * 0x248): k is then a variable with uses in several steps and its step-1/step-4 instances stay in its home ebx; without -ol 410/409. */
 /* chargen_draw_sheet_panel: draws a panel of the current record (g_chargen_slot) up to step; k doubles as the record offset in steps 1 and 4 (that is what puts it in ebx). Round 25: the round-24 "state carried between functions" reading is withdrawn: the record offset goes to eax only under -ol (alone, after a 60-statement synthetic function, and in module 0x10010 alike: 4 lines); without -ol it matches alone, after a predecessor and in the module. So module 0x10010 has a flag conflict here (-ol for chargen_draw_card_label, chargen_deal_cards, chargen_pick_card_anim, chargen_allowed_classes ...), not a context effect; tried under -ol: a separate offset variable, c in the loop block, k = R as its own statement, int c, k (8 real compiles). Round 27 (re-derived, 0 compiles): the original recomputes R inside the step-3 loop (imul eax per iteration, k in ebx), so the loop has no invariant hoisted even under -ol; the only -ol effect here is on the dead step-1/step-4 instances of k (k = R, never read before k = 2 / the end): without -ol 9.5b keeps them in k's home ebx, with -ol they become their own temporaries and take eax. A source for -ol needs those instances live: the most likely untested form is k read after the step-1/step-4 calls (e.g. the step-2 and step-5 record reads written through k, g_chargen_party_race[k], which the original's fresh imul in step 2 argues against) - not tested for lack of budget */
 #define R (g_chargen_slot * 0x248)
-extern int g_chargen_slot, g_face_res_base;
+
 #define g_chargen_party_sex (*(unsigned char (*)[])((char *)&g_chargen_party + 19)) /* STANDIN: view, g_chargen_party + 0x13 */
 #define g_chargen_party_race (*(unsigned char (*)[])((char *)&g_chargen_party + 20)) /* STANDIN: view, g_chargen_party + 0x14 */
 #define g_chargen_party_align ((unsigned char *)((char *)&g_chargen_party + 26)) /* STANDIN: view, g_chargen_party + 0x1a */
@@ -140,7 +150,7 @@ extern unsigned char g_chargen_made[], g_fade_tables[];
 #define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
 #define g_chargen_party_face (*(signed char (*)[])((char *)&g_chargen_party + 18)) /* STANDIN: view, g_chargen_party + 0x12 */
 
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 void chargen_draw_sheet_panel(int step)
 {
     int k, c;
@@ -162,16 +172,16 @@ void chargen_draw_sheet_panel(int step)
 
 #undef R
 /* ---- from build/var/mod/parts/p1064c.c */
-extern void chargen_text_load(char *buf, int k); /* module prototype */
-extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* struct P: defined above */
 struct B { int state, spr; };
 extern struct P g_card_pos[];
 extern struct B g_card_state[];
-extern int g_face_res_base, g_card_sprites[], g_card_sprite_name;
+extern int g_card_sprites[];
 extern unsigned char g_grey_tables[], g_fade_tables[];
 extern char g_chargen_text_buf[];
-extern void gfx_draw_image(int, int, int, int), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 void chargen_draw_cards(void)
 {
     int k;
@@ -195,22 +205,22 @@ void chargen_draw_cards(void)
 }
 
 /* ---- from build/var/mod/parts/p107e4.c */
-extern void chargen_text_load(char *buf, int k); /* module prototype */
-extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
-extern void chargen_draw_cards(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_card_pos ((struct EMB *)g_card_pos)
 #define g_card_state ((struct VP *)g_card_state)
 #define g_card_sprites ((void **)g_card_sprites)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 void *memset(void *, int, unsigned);
-extern void res_load(int, int), gfx_set_draw_page(int), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-extern void gfx_draw_sprite_scaled(int, int, int, int, int, void *, int, int), pf_video_draw_line(int, int, int, int, int), cursor_copy_rect(int, int, int, int, int), cursor_flip_page(int);
+extern void gfx_set_draw_page(int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+extern void gfx_draw_sprite_scaled(int, int, int, int, int, void *, int, int), cursor_flip_page(int);
 extern void *res_get(int, int);
 #define g_card_edge_colour (*(unsigned char *)((char *)&g_card_edge_colour)) /* STANDIN: the first bytes of the object */
 #define g_draw_page (*(unsigned char *)((char *)&g_draw_page)) /* STANDIN: the first bytes of the object */
 extern unsigned char g_grey_tables[], g_fade_tables[];
-extern int g_face_res_base;
+
 
 extern char g_chargen_text_buf[];
 struct EMB { int x, y; };
@@ -332,10 +342,10 @@ void chargen_flip_cards(int lo, int hi)
 #undef OLD
 #undef INR
 /* ---- from build/var/mod/parts/p110a4.c */
-extern void chargen_draw_sheet_panel(int step); /* module prototype */
+ /* module prototype */
 #define g_card_pos ((struct EMB *)g_card_pos)
 extern void *mem_alloc(int), *res_get(int, int);
-extern void gfx_set_draw_page(int), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), cursor_flip_page(int);
+extern void gfx_set_draw_page(int), cursor_flip_page(int);
 extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_mirror_sprite(int, void *), mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
@@ -410,15 +420,15 @@ void chargen_deal_cards(int arg)
 #undef g_card_pos
 #undef PG
 /* ---- from build/var/mod/parts/p11464.c */
-extern void chargen_text_load(char *buf, int k); /* module prototype */
-extern void chargen_flip_cards(int lo, int hi); /* module prototype */
-extern void chargen_deal_cards(int arg); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* chargen_setup_screen: set up a menu screen: eleven button slots (sprite, state), the status message, draw the screen and highlight the buttons */
 char *strcpy(char *, const char *);
 /* struct B: defined above */
 extern struct B g_card_state[];
-extern char g_chargen_msg[], *g_msg_click_accept;
-extern int g_face_res_base;
+extern char g_chargen_msg[];
+
 
 extern void *res_get(int, int);
 void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg)
@@ -443,16 +453,16 @@ void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b
 }
 
 /* ---- from build/var/mod/parts/p115b0.c */
-extern void chargen_draw_sheet_panel(int step); /* module prototype */
+ /* module prototype */
 #define g_card_pos ((struct EMB *)g_card_pos)
 #define g_card_sprites ((void **)g_card_sprites)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *mem_alloc(int), *res_get(int, int);
-extern void cursor_sync_pages(void), gfx_set_draw_page(int), gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int), cursor_flip_page_copy(int);
-extern void gfx_draw_res(int, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), gfx_draw_resource_picture(int, int, int, int);
+extern void gfx_set_draw_page(int), gfx_draw_image_remap(int, int, int, void *, void *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_flip_page(int);
+extern void gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
 extern unsigned char g_fade_tables[], g_grey_tables[];
-extern int g_face_res_base;
+
 
 /* struct EMB: defined above */
 
@@ -528,24 +538,24 @@ void chargen_pick_card_anim(int sel, int tx, int ty, int arg)
 #undef gfx_draw_image
 #undef PG
 /* ---- from build/var/mod/parts/p11a04.c */
-extern void chargen_text_load(char *buf, int k); /* module prototype */
-extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
 #define M000367f8_eu ((char *)g_chargen_party)
 #define M0003680a_eu (*(signed char *)&g_chargen_party_face)
 #define M0003680b_eu (*(unsigned char *)&g_chargen_party_sex)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 /* chargen_build_member_cards: rebuild the two portrait cards (empty slot text or the character's face and name) as grabbed sprites, saving and restoring the screen under them */
-extern void res_sprite_free(void *), gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
-extern void *gfx_grab_sprite(int, int, int, int, int);
-extern void *g_member_card_0, *g_member_card_1;
+extern void res_sprite_free(void *), gfx_set_draw_page(int);
+
+
 #define g_chargen_party1_sex (*(unsigned char *)((char *)&g_chargen_party + 603)) /* STANDIN: view, g_chargen_party + 0x25b */
-extern unsigned char g_chargen_made_1, g_fade_tables[];
+extern unsigned char g_fade_tables[];
 #define g_chargen_party1_face (*(signed char *)((char *)&g_chargen_party + 602)) /* STANDIN: view, g_chargen_party + 0x25a */
 
 #define g_chargen_party1_name ((char *)((char *)&g_chargen_party + 584)) /* STANDIN: view, g_chargen_party + 0x248 */
 extern char g_chargen_text_buf[];
-extern int g_face_res_base;
+
 void chargen_build_member_cards(void)
 {
     void *save;
@@ -588,21 +598,21 @@ void chargen_build_member_cards(void)
 #undef gfx_draw_image
 /* ---- from build/var/mod/parts/p11bd4.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_draw_sheet_panel(int step); /* module prototype */
-extern void chargen_flip_cards(int lo, int hi); /* module prototype */
-extern void chargen_build_member_cards(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* chargen_review_member: the "start the adventure?" screen: show the party sheet, wait for yes (4: finish creation) or no (3), then restore the cursor shapes */
-extern void gfx_set_draw_page(int), cursor_flip_page_copy_rect(int, int, int, int, int); 
+extern void gfx_set_draw_page(int);
 #define M00036808_eu ((short *)((char *)&g_chargen_party_flags)) /* STANDIN: the first bytes of the object */
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
 void chargen_review_member(void) { int done, r; g_card2_old = g_card2_next; g_card3_old = g_card3_next; g_card2_next = 0x2f; g_card3_next = 0x30; chargen_flip_cards(0, 6); gfx_set_draw_page(g_draw_page); chargen_draw_sheet_panel(6); cursor_flip_page_copy_rect(*(int *)&g_draw_page, 0xc8, 0, 0xc8, 0x140); g_draw_page ^= 1; done = 0; do { r = chargen_wait_choice(); switch (r) { case 4: *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0x8000; g_chargen_made[g_chargen_slot] = 0; g_caption_bottom = 2; case 3: done = 1; } } while (!done); g_card2_old = g_card2_next; g_card3_old = g_card3_next; g_card2_next = 1; g_card3_next = 1; chargen_build_member_cards(); chargen_flip_cards(0, 6); }
 
 /* ---- from build/var/mod/parts/p11cd0.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
-extern void chargen_build_member_cards(void); /* module prototype */
-extern void chargen_review_member(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* chargen_step_select_member: character creation menu: pick member slot 1 or 2 (start the adventure when it is already made, else start making it), or leave */
 extern void res_sprite_free(void *); 
 #define g_chargen_party_inv_tail (*(unsigned char (*)[])((char *)&g_chargen_party + 98)) /* STANDIN: view, g_chargen_party + 0x62 */
@@ -614,11 +624,11 @@ void chargen_step_select_member(void) { int done, k; unsigned r; chargen_build_m
 
 /* ---- from build/var/mod/parts/p11dd8.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
-extern int g_chargen_slot; 
+
 extern void gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 
 /* chargen_step_sex @ 00011dd8: alignment choice screen (buttons 3 and 4) for the current character, or step back */
@@ -627,8 +637,8 @@ void chargen_step_sex(void) { unsigned k; int done; chargen_setup_screen(0, -1, 
 #undef gfx_get_block
 /* ---- from build/var/mod/parts/p11e64.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define gfx_draw_image_remap ((void (*)(int, int, int, int, int))gfx_draw_image_remap)
 struct CHR { char b[0x248]; };
 extern unsigned char *g_text_font; extern int g_text_colour_map_ptr, g_text_col, g_text_row, g_chargen_slot; 
@@ -643,10 +653,10 @@ void chargen_step_race(void) { int k, done; chargen_setup_screen(1, 0, 1, 2, 3, 
 void chargen_swap_bytes(char *a, char *b) { char t = *a; *a = *b; *b = t; }
 
 /* ---- from build/var/mod/parts/p11f24.c */
-extern void chargen_swap_bytes(char *a, char *b); /* module prototype */
+ /* module prototype */
 #define M000367f8_eu ((struct party_member *)g_chargen_party)
 /* chargen_order_classes @ 00011f24: put the classes of the current character into the canonical multi-class order */
-extern int g_chargen_slot; /* CH: struct party_member */
+ /* CH: struct party_member */
 
 
 void chargen_order_classes(void)
@@ -702,7 +712,7 @@ void chargen_order_classes(void)
 #undef M000367f8_eu
 /* ---- from build/var/mod/parts/p12198.c */
 void *memset(void *, int, unsigned);
-extern int g_chargen_slot;
+
 
 #define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
 extern signed char g_race_class_allowed[], g_race_class2_allowed[];
@@ -786,7 +796,7 @@ extern struct P g_card_pos[];
 extern struct B g_card_state[];
 
 #define PG (*(int *)&g_draw_page)
-extern void cursor_sync_pages(void), gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
 extern void *mem_alloc(int), *res_get(int, int);
 void chargen_slide_card(int btn, int tx, int ty)
 {
@@ -828,19 +838,19 @@ void chargen_slide_card(int btn, int tx, int ty)
 #undef PG
 /* ---- from build/var/mod/parts/p1266c.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_draw_sheet_panel(int step); /* module prototype */
-extern void chargen_flip_cards(int lo, int hi); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
-extern void chargen_order_classes(void); /* module prototype */
-extern int chargen_allowed_classes(int *f, int mode); /* module prototype */
-extern void chargen_slide_card(int btn, int tx, int ty); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_card_state ((struct BT *)g_card_state)
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 struct BT { int a, b; };
-extern int g_chargen_slot;  
-extern int cursor_poll_buttons(void);
-extern void gfx_set_draw_page(int), gfx_draw_resource_picture(int, int, int, int);
+
+
+extern void gfx_set_draw_page(int);
 /* chargen_step_class @ 0001266c: class choice screen for up to three classes (multi-class): each slot offers the classes still allowed; Esc steps back a slot or leaves, Done (0xff) accepts what has been picked */
 void chargen_step_class(void)
 {
@@ -925,10 +935,10 @@ void chargen_allowed_alignments(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 
 #undef M0003680e_eu
 /* ---- from build/var/mod/parts/p12994.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
-extern void chargen_allowed_alignments(int *f); /* module prototype */
-extern int g_chargen_slot; 
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+
  
 /* chargen_step_alignment @ 00012994: race choice screen: the six race buttons (greyed, 0x15, where the class rules them out); store the pick or step back */
 void chargen_step_alignment(void)
@@ -959,10 +969,10 @@ void chargen_step_alignment(void)
 }
 
 /* ---- from build/var/mod/parts/p12a64.c */
-extern int chargen_hit_test(int x, int y); /* module prototype */
-extern void chargen_flip_cards(int lo, int hi); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_card_state ((struct BT *)g_card_state)
 #define M00037138_eu (*(int *)&g_draw_page)
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
@@ -970,9 +980,9 @@ extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module 
 /* struct BT: defined above */ struct XY { int x, y; };
 extern int g_chargen_slot, g_face_res_base; extern short g_cursor_drawn_x, g_cursor_drawn_y;
 extern unsigned char g_chargen_made[], g_grey_tables[];   
-extern void gfx_draw_res(int, int, int, int, int);
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_copy_rect(int, int, int, int, int);
-extern int cursor_poll_buttons(void);
+
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+
 void chargen_step_portrait(void)
 {
     int page; int x; int y; int hit; int g; int prev; int state; char ok[6]; int first; int k;
@@ -1050,8 +1060,8 @@ void chargen_step_portrait(void)
 /* chargen_edit_name: type the name of the current character at column x (max characters, 0x30 pixels), with a blinking underscore cursor */
 void *memset(void *, int, unsigned);
 extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
-extern int text_get_col(void), pf_key_peek(void), pf_key_get(void), text_width(char *, int), text_char_width(int, int);
-extern int g_chargen_slot;  
+extern int pf_key_get(void), text_width(char *, int), text_char_width(int, int);
+
 void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; pf_ticks(); key = 0; n = 0; memset(M000367f8_eu + g_chargen_slot * 0x248, 0, 0x10); M000367f8_eu[g_chargen_slot * 0x248] = 0; text_set_pos(x, 0xa0);
     while (key != 0xd) {
         gfx_set_draw_page(g_draw_page);
@@ -1091,9 +1101,9 @@ void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int 
 
 #undef M000367f8_eu
 /* ---- from build/var/mod/parts/p13020.c */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
-extern void chargen_edit_name(int x, int max); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define M000367f8_eu ((char *)g_chargen_party)
 /* chargen_enter_name */
@@ -1104,9 +1114,9 @@ void chargen_enter_name(void) { chargen_setup_screen(6, -1, -1, -1, -1, -1, -1, 
 #undef M000367f8_eu
 /* ---- from build/var/mod/parts/p13138.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
-extern void chargen_enter_name(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* chargen_keep_or_delete: run the "keep this character" dialog until it is answered: 3 = keep (back to the roll screen), 4 = done */
  
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
@@ -1125,14 +1135,14 @@ void chargen_set_start_levels(void) { int n, k, lv; n = 1; if (g_chargen_party[g
 #undef M0003680f_eu
 #undef P
 /* ---- from build/var/mod/parts/p132f4.c */
-extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
+ /* module prototype */
 /* chargen_roll_age */
 #define g_chargen_party_age ((char *)((char *)&g_chargen_party + 24)) /* STANDIN: view, g_chargen_party + 0x18 */
  extern int g_chargen_slot; extern unsigned char g_age_base[], g_age_dice_count[], g_age_dice_sides[]; 
 void chargen_roll_age(void) { int i = g_chargen_slot * 0x248, c = g_chargen_party_race[i] * 3; *(unsigned short *)(g_chargen_party_age + i) = g_age_base[c]; *(unsigned short *)(g_chargen_party_age + i) += dice_roll(g_age_dice_count[c], g_age_dice_sides[c], 0, 0); }
 
 /* ---- from build/var/mod/parts/p1334c.c */
-extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
+ /* module prototype */
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 #define M0003680e_eu ((unsigned char *)g_chargen_party_class1)
 /* chargen_roll_abilities: roll the six ability scores (3d6) of the current character and the exceptional strength percentile */
@@ -1148,7 +1158,7 @@ void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_ro
 #define M00036818_eu ((short *)g_chargen_party_level0)
 /* chargen_apply_limits: apply racial limits and class minimums to the abilities, then hit points */
 /* r63aj: byte-exact with three STANDIN named temps (s1, s2, l5a) and a searched declaration order; see STANDIN comments */
-extern int g_chargen_slot, g_hp_max, g_hp_min;
+
 #define g_chargen_party_ac_base ((unsigned char *)((char *)&g_chargen_party + 27)) /* STANDIN: view, g_chargen_party + 0x1b */
 
 extern unsigned char g_race_ability_min_max[], g_race_ability_max[], g_class_ability_min[];
@@ -1226,12 +1236,12 @@ void chargen_apply_limits(void)
 #undef M0003680f_eu
 #undef M00036818_eu
 /* ---- from build/var/mod/parts/p137c0.c */
-extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
+ /* module prototype */
 #define g_chargen_buttons ((int (*)[19])&g_chargen_buttons)
 #define M0003680f_eu ((signed char *)g_chargen_party_class2)
 #define M00036818_eu ((short *)g_chargen_party_level0)
 
-extern int g_chargen_slot;
+
 extern signed char g_class_hit_die[];
 
 
@@ -1256,26 +1266,26 @@ void chargen_roll_hit_points(void)
 #undef M0003680f_eu
 #undef M00036818_eu
 /* ---- from build/var/mod/parts/p13884.c */
-extern void chargen_set_start_levels(void); /* module prototype */
-extern void chargen_roll_age(void); /* module prototype */
-extern void chargen_roll_abilities(void); /* module prototype */
-extern void chargen_apply_limits(void); /* module prototype */
-extern void chargen_roll_hit_points(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* chargen_roll_character */
 
 void chargen_roll_character(void) { chargen_set_start_levels(); chargen_roll_age(); chargen_roll_abilities(); chargen_roll_hit_points(); chargen_apply_limits(); }
 
 /* ---- from build/var/mod/parts/p138a4.c */
-extern void chargen_text_load(char *buf, int k); /* module prototype */
+ /* module prototype */
 #define M0003680f_eu ((signed char *)g_chargen_party_class2)
 #define M00036813_eu ((signed char *)g_chargen_party_ac_base)
 #define M00036816_eu ((char *)g_chargen_party_maxhp)
 #define M00036818_eu ((char *)g_chargen_party_level0)
-extern void gfx_draw_res(int, int, int, int, int), text_set_colour(void *), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern char *str_int_to_dec(int);
+extern void text_set_colour(void *), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
+
 int sprintf(char *, const char *, ...);
 char *strcpy(char *, const char *), *strcat(char *, const char *);
-extern int g_chargen_slot, g_stat_selected;
+
 extern char g_chargen_text_buf[], g_text_colour_map[];
 #define g_text_colour_map_hi (*(unsigned char *)((char *)&g_text_colour_map_hi)) /* STANDIN: the first bytes of the object */
 
@@ -1357,20 +1367,20 @@ void chargen_draw_stat_panel(int y, int x)
 #undef P
 /* ---- from build/var/mod/parts/p13c58.c */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_flip_cards(int lo, int hi); /* module prototype */
-extern void chargen_apply_limits(void); /* module prototype */
-extern void chargen_draw_stat_panel(int y, int x); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_card_sprites (*(void **)&g_card_sprites)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 #define M00036816_eu ((char *)g_chargen_party_maxhp)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern void cursor_sync_pages(void), gfx_set_draw_page(int), cursor_copy_rect(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), res_sprite_free(void *);
-extern int cursor_poll_buttons(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int g_stat_selected, g_chargen_slot, g_chargen_buttons;
+extern void gfx_set_draw_page(int), res_sprite_free(void *);
 
-extern short g_cursor_drawn_x;
+
+
+
+
 
 
 #define PG (*(int *)&g_draw_page)
@@ -1494,15 +1504,15 @@ void chargen_edit_attributes(void)
 #undef C0
 #undef HP
 /* ---- from build/var/mod/parts/p140fc.c */
-extern void chargen_text_load(char *buf, int k); /* module prototype */
+ /* module prototype */
 extern int chargen_wait_choice(void); /* module prototype */
-extern void chargen_flip_cards(int lo, int hi); /* module prototype */
-extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
-extern void chargen_keep_or_delete(void); /* module prototype */
-extern void chargen_roll_character(void); /* module prototype */
-extern void chargen_draw_stat_panel(int y, int x); /* module prototype */
-extern void chargen_edit_attributes(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_card_sprites (*(void **)&g_card_sprites)
 #define g_card_sprite_name (*(void **)&g_card_sprite_name)
 #define M00037138_eu (*(int *)&g_draw_page)
@@ -1512,10 +1522,10 @@ extern void chargen_edit_attributes(void); /* module prototype */
 extern int g_stat_selected; extern char *g_msg_click_accept;
  extern char g_chargen_msg[];
 extern unsigned pf_ticks(void); void srand(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
-extern void res_sprite_free(void *), gfx_draw_res(int, int, int, int, int);
-extern void cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
-extern void cursor_hide(void), pf_video_copy_rect(int, int, int, int, int, int, int), cursor_show(void);
- extern void *gfx_grab_sprite(int, int, int, int, int);
+extern void res_sprite_free(void *);
+extern void cursor_flip_page(int);
+
+
 void chargen_step_review(void)
 {
     int r; void *spr; int k;
@@ -1610,7 +1620,7 @@ void chargen_step_review(void)
 void chargen_bounce_step(int *a, int *b) { int s, t; s = *a; t = *b; s += t; if (s == 0x18) { s = 0x14; t = -2; } if (s == -4) { s = 0; t = 2; } *a = s; *b = t; }
 
 /* ---- from build/var/mod/parts/p14520.c */
-extern void chargen_bounce_step(int *a, int *b); /* module prototype */
+ /* module prototype */
 #define M00037138_eu (*(int *)&g_draw_page)
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
@@ -1623,8 +1633,8 @@ extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_
 
 /* chargen_title_animation @ 000145fc: title animation: the logo frames and the two banner passes with their sounds, then the remaining title sprites */
  extern unsigned char g_palette[]; extern void *g_title_sprite; extern int g_sfx_base;
-extern void gfx_draw_resource_picture(int, int, int, int), chargen_draw_title_sign(int, int), gfx_draw_res(int, int, int, int, int), pf_video_copy_page(int), gfx_set_show_page(unsigned char);
-extern void sys_frame_mark(void), sys_wait_ticks(int, int), snd_music_play_fade(int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
+extern void gfx_set_show_page(unsigned char);
+extern void sys_wait_ticks(int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void snd_sfx_play(int), res_sprite_free(void *), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
 void chargen_title_animation(void)
 {
@@ -1691,7 +1701,7 @@ void chargen_title_animation(void)
 #undef gfx_set_draw_page
 #undef gfx_draw_image
 /* ---- from build/var/mod/parts/p14978.c */
-extern void chargen_title_animation(void); /* module prototype */
+ /* module prototype */
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
 /* chargen_main_loop */
 extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*g_step_table[])(void); extern int g_chargen_slot; extern unsigned char g_palette[], g_cursor_save, g_chargen_made_1; 
@@ -1722,7 +1732,7 @@ extern void pf_file_seek(int, int, int); extern void pf_file_read(void *, int, i
 int res_init_read_entry(int k, int f) { pf_file_seek(k * 2, 0, f); pf_file_read((void *)&f, 2, f); return f; }
 
 /* ---- from build/var/mod/parts/p14cb0.c */
-extern int res_init_read_entry(int k, int f); /* module prototype */
+ /* module prototype */
 /* chargen_load_init */
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *g_err_open_init, *g_err_open_text; extern int g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_text_fd;
 void chargen_load_init(void) { int fd = pf_file_open_read("INIT"); if (fd == -1) sys_fatal(g_err_open_init); g_cursor_res_base = res_init_read_entry(0, fd); g_face_res_base = res_init_read_entry(2, fd); g_sfx_base = res_init_read_entry(0xb, fd); pf_file_close(fd); fd = pf_file_open_read("T"); if (fd == -1) sys_fatal(g_err_open_text); snd_music_set_res_type(5); snd_sfx_set_res_type(6); g_chargen_text_fd = fd; }
@@ -1735,11 +1745,11 @@ void chargen_load_item_types(void) { int fd = pf_file_open_read("OBJECTS.DAT"); 
 
 #undef pf_file_read
 /* ---- from build/var/mod/parts/p14dc4.c */
-extern void chargen_build_fade_tables(void); /* module prototype */
-extern void chargen_init_text_map(void); /* module prototype */
-extern void chargen_build_grey_tables(void); /* module prototype */
-extern void chargen_load_init(void); /* module prototype */
-extern void chargen_load_item_types(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define M00036903_eu ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
@@ -1756,10 +1766,10 @@ void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(
 #undef M0003680d_eu
 #undef M0003680e_eu
 /* ---- from build/var/mod/parts/p15014.c */
-extern void chargen_write_chars(void); /* module prototype */
+ /* module prototype */
 #define g_chargen_made (*(unsigned char *)&g_chargen_made)
 /* chargen_finish_and_exit @ 00015014: leave character creation with code c (0xb: quit without saving; 0xa: save the party), then exit */
-extern void snd_music_fade_out(int), snd_music_wait_fade(void), pf_file_close(int), cursor_shutdown(void), sys_shutdown_devices(void), gfx_set_mode(int), chargen_assign_start_equipment(void);
+
 void exit(int);
 #pragma aux exit aborts;
 extern int g_chargen_text_fd; extern unsigned char g_chargen_made_1;
@@ -1782,9 +1792,9 @@ void chargen_finish_and_exit(int c)
 
 #undef g_chargen_made
 /* ---- from build/var/mod/parts/p1508c.c */
-extern int chargen_main_loop(void); /* module prototype */
-extern void chargen_init(void); /* module prototype */
-extern void chargen_finish_and_exit(int c); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int g_res_group_count; extern struct RF *g_res_groups;

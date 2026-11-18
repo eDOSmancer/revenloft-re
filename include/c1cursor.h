@@ -19,5 +19,4 @@ extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_buttons;
 extern short g_cursor_drawn_x;
 extern short g_cursor_drawn_y;
-extern unsigned char g_cursor_save;
 #endif

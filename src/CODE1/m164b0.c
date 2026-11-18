@@ -1,3 +1,7 @@
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1pf.h"
+#include "c1res.h"
 /* Module: rng_seed_from_ticks, gfx_set_mode, gfx_set_draw_page, gfx_set_show_page, gfx_vline, gfx_hline, gfx_set_palette, gfx_set_palette_range, gfx_scroll_rows_a, gfx_scroll_rows_b, gfx_scroll_cols, gfx_scroll_cols_back, gfx_get_block, gfx_put_block, gfx_draw_image, gfx_draw_image_mono, gfx_draw_image_remap, gfx_draw_image_clip, gfx_draw_image_mono_clip, gfx_set_clip, gfx_get_clip, gfx_draw_res, gfx_draw_res_clip, gfx_draw_res_strips, gfx_draw_image_clipped, gfx_draw_res_mono, gfx_draw_res_mono_clipped, gfx_draw_image_mono_clipped, gfx_draw_res_remap */
 #include "vmode.h"
 #define g_vmode_mode (g_vmode.mode)   /* the object itself is the record */
@@ -28,18 +32,18 @@ void gfx_set_mode(int mode) { unsigned char r; if (mode == 0xff) { vga_restore_t
 
 /* ---- from build/var/mod/parts/p16588.c */
 /* gfx_set_draw_page */
-extern void pf_video_set_draw_page(int); 
+
 void gfx_set_draw_page(unsigned char c) { pf_video_set_draw_page(c); g_vmode_draw_page = c; }
 
 /* ---- from build/var/mod/parts/p165a4.c */
 /* gfx_set_show_page */
-extern void pf_video_show_page(int); 
+
 void gfx_set_show_page(unsigned char c) { pf_video_show_page(c); g_vmode_show_page = c; }
 
 /* ---- from build/var/mod/parts/p165c0.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, unsigned char *, int);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_vline @ 000165c0: vertical line of length c at (a, b) */
 void gfx_vline(int a, int b, int c, unsigned char d) { pf_video_draw_line(a, b, a, b + c - 1, d); }
@@ -48,7 +52,7 @@ void gfx_vline(int a, int b, int c, unsigned char d) { pf_video_draw_line(a, b, 
 #define SB T5_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, unsigned char *, int);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_hline @ 000165e8: horizontal line of length c at (a, b) */
 void gfx_hline(int a, int b, int c, unsigned char d) { if (c) pf_video_draw_line(a, b, a + c - 1, b, d); }
@@ -61,7 +65,7 @@ void gfx_set_palette(void *p) { pf_video_set_palette(p, 0, 0x300); }
 
 /* ---- from build/var/mod/parts/p16634.c */
 extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
-extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(void *, int, int), pf_video_scroll_rows(int, int);
+extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(void *, int, int);
 extern unsigned short **res_get(int, int); extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
 /* gfx_set_palette_range @ 00016634 */
@@ -76,7 +80,7 @@ void gfx_scroll_rows_a(int x) { pf_video_scroll_rows(g_vmode_cols - x, x); }
 /* ---- from build/var/mod/parts/p16674.c */
 #define SR T9_SR
 extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
-extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(void *, int, int), pf_video_scroll_rows(int, int);
+extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(void *, int, int);
 extern unsigned short **res_get(int, int); extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
 /* gfx_scroll_rows_b @ 00016674 */
@@ -85,7 +89,7 @@ void gfx_scroll_rows_b(int x) { pf_video_scroll_rows(g_vmode_cols - x, x - g_vmo
 #undef SR
 /* ---- from build/var/mod/parts/p16694.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+extern void FUN_0001da6c(int);
 /* gfx_scroll_cols @ 00016694 */
 void gfx_scroll_cols(int a) { pf_video_scroll_cols(a); }
 
@@ -97,24 +101,24 @@ void gfx_scroll_cols_back(int a) { pf_video_scroll_cols(-a); }
 
 /* ---- from build/var/mod/parts/p166c0.c */
 /* gfx_get_block */
-extern void pf_video_read_rect(int, int, int, int, int); 
+
 void gfx_get_block(int c, int x, int y, int w, int h) { if (x < 0) { w += x; x = 0; } if (y < 0) { h += y; y = 0; } if (x + w > g_vmode_cols) w = g_vmode_cols - x; if (y + h > g_vmode_rows) h = g_vmode_rows - y; if (w > 0 && h > 0) pf_video_read_rect(c, x, y, w, h); }
 
 /* ---- from build/var/mod/parts/p16744.c */
 /* gfx_put_block */
-extern void pf_video_write_rect(int, int, int, int, int); 
+
 void gfx_put_block(int c, int x, int y, int w, int h) { if (x < 0) { w += x; x = 0; } if (y < 0) { h += y; y = 0; } if (x + w > g_vmode_cols) w = g_vmode_cols - x; if (y + h > g_vmode_rows) h = g_vmode_rows - y; if (w > 0 && h >= 0) pf_video_write_rect(c, x, y, w, h); }
 
 /* ---- from build/var/mod/parts/p167c8.c */
 /* gfx_draw_image */
-extern void pf_video_blit(int, int, int, void *), sys_idle(void);
+
 void gfx_draw_image(int a, int b, int c, int d) { if (d) { pf_video_blit(a, b, c, (void *)d); sys_idle(); } }
 
 /* ---- from build/var/mod/parts/p167f4.c */
 #define SB T15_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, unsigned char *, int);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_draw_image_mono @ 000167f4 */
 void gfx_draw_image_mono(int a, int b, int c, int d, unsigned char e) { if (d) { pf_video_blit_shaded(a, b, c, (unsigned char *)d, e); sys_idle(); } }
@@ -122,13 +126,13 @@ void gfx_draw_image_mono(int a, int b, int c, int d, unsigned char e) { if (d) {
 #undef SB
 /* ---- from build/var/mod/parts/p16824.c */
 /* gfx_draw_image_remap */
-extern void pf_video_blit_remap(int, int, int, void *, int), sys_idle(void);
+
 void gfx_draw_image_remap(int a, int b, int c, int d, int e) { if (d) { pf_video_blit_remap(a, b, c, (void *)d, e); sys_idle(); } }
 
 /* ---- from build/var/mod/parts/p16854.c */
 struct S { int id; unsigned short w; unsigned char rows; };
 struct C { int skipl, skipr, w, skipt, skipb, h; };
-extern void sys_idle(void), pf_video_blit_clip(int, int, int, struct C *, struct S *);
+extern void pf_video_blit_clip(int, int, int, struct C *, struct S *);
 
 
 int gfx_draw_image_clip(int pg, int x, int y, struct S *s, struct C *c)
@@ -182,7 +186,7 @@ int gfx_draw_image_clip(int pg, int x, int y, struct S *s, struct C *c)
 /* ---- from build/var/mod/parts/p16a04.c */
 /* gfx_draw_image_mono_clip @ 00016a04: draw sprite img at (x, y) on page pg clipped to the window: 2 = unclipped, 1 = clipped, 0 = nothing drawn (CODE.2 FUN_00039564) */
 struct R { int l, r, w, t, b, h; };
-extern void sys_idle(void), pf_video_blit_shaded(int, int, int, unsigned char *, int), pf_video_blit_shaded_clip(int, int, int, struct R *, unsigned char *, int);
+extern void pf_video_blit_shaded(int, int, int, unsigned char *, int), pf_video_blit_shaded_clip(int, int, int, struct R *, unsigned char *, int);
  
 int gfx_draw_image_mono_clip(int pg, int x, int y, unsigned char *img, unsigned char c, struct R *r)
 {
@@ -259,7 +263,7 @@ int gfx_draw_res_clip(int a, int b, int c, int id, int sub) { struct S24 *p; int
 struct RE { unsigned char lo, f1, f2; unsigned short f3; int f5; };
 #pragma pack()
 struct RF { int fh, n, count; struct RE *tab; };
-extern int g_gfx_cols;
+
 extern unsigned char *res_get(int, int); extern void _disable(void), _enable(void), gfx_draw_picture_clip(int, int, unsigned char *);
 /* gfx_draw_res_strips @ 00016d00: draw resource (c, d) at (a, b) with interrupts briefly masked around the busy counter */
 void gfx_draw_res_strips(int a, int b, int c, int d) { unsigned char *p; p = res_get(c, d); if (p) { _disable(); g_gfx_cols++; _enable(); gfx_draw_picture_clip(a, b, p); _disable(); g_gfx_cols--; _enable(); } }
@@ -279,13 +283,13 @@ void gfx_draw_res_mono(int a, int b, int c, int d, int e, unsigned char k) { uns
 
 /* ---- from build/var/mod/parts/p16de8.c */
 extern void _disable(void), _enable(void), pf_drive_set(int);
-extern int FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(char *);
+extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
 /* gfx_draw_res_mono_clipped @ 00016de8: as gfx_draw_image_mono_clipped, the image given as resource (d, e) */
 int gfx_draw_res_mono_clipped(int a, int b, int c, int d, int e, unsigned char k) { struct S24 *p; int r; _disable(); p = &g_gfx_rows[g_gfx_cols++]; _enable(); r = gfx_draw_image_mono_clip(a, b, c, res_get(d, e), k, (struct R *)p); _disable(); g_gfx_cols--; _enable(); return r; }
 
 /* ---- from build/var/mod/parts/p16e50.c */
-extern void _disable(void), _enable(void), gfx_draw_picture(int, int, int), gfx_blit_scaled_x_keyed(int, int, int, int, int), gfx_blit_scaled_x(int, int, int, int, int);
+extern void _disable(void), _enable(void);
 
 /* gfx_draw_image_mono_clipped @ 00016e50: call gfx_draw_image_mono_clip with the next free context block (taken and released with interrupts masked) */
 int gfx_draw_image_mono_clipped(int a, int b, int c, int d, unsigned char e) { struct S24 *p; int r; _disable(); p = &g_gfx_rows[g_gfx_cols++]; _enable(); r = gfx_draw_image_mono_clip(a, b, c, (unsigned char *)d, e, (struct R *)p); _disable(); g_gfx_cols--; _enable(); return r; }

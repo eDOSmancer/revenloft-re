@@ -115,6 +115,15 @@ def statements(text):
                 head = buf.strip(); buf = ''
                 if re.search(r'\)\s*$', head) and not head.startswith(('struct', 'union', 'enum', 'typedef')) and '=' not in head:
                     out.append((stmt_line, 'def', head))
+                if re.match(r'(?:typedef\s+)?(?:struct|union|enum)\s*\w*$', head):    # a type body: the declarators follow it
+                    d2 = 0
+                    while i < n:
+                        if t[i] == '{': d2 += 1
+                        elif t[i] == '}': d2 -= 1
+                        elif t[i] == '\n': line += 1
+                        i += 1
+                        if d2 == 0: break
+                    buf = head + ' {...}'; continue
                 depth = 1; i += 1; continue
             if c == ';':
                 out.append((stmt_line, 'decl', buf.strip())); buf = ''; i += 1; continue
@@ -141,7 +150,7 @@ def statements(text):
         body = s.split('=')[0] if '=' in s and not ext else s
         m = re.match(r'((?:(?:extern|static|const|volatile|unsigned|signed|register|_Packed|__far|__near)\s+)*'
                      r'(?:struct\s+\w+|union\s+\w+|enum\s+\w+|char|short|int|long|void|float|double|unsigned|signed|'
-                     + '|'.join(TYPEDEFS) + r')\b(?:\s+(?:int|char|long|short|const|volatile))*)\s*(.*)$', body)
+                     + '|'.join(TYPEDEFS) + r')\b(?:\s+(?:int|char|long|short|const|volatile)\b)*)\s*(.*)$', body)
         if not m: continue
         spec, rest = m.group(1), m.group(2)
         for d in split_top(rest):
@@ -154,8 +163,10 @@ def statements(text):
     return res
 
 def program_sources(prog):
+    """the program's C files and its area headers (a declaration moved into a header still counts)"""
     d = 'CODE1' if prog == 'CODE1' else 'CODE2'
-    return sorted('src/%s/%s' % (d, f) for f in os.listdir(os.path.join(ROOT, 'src', d)) if f.endswith('.c'))
+    return (sorted('src/%s/%s' % (d, f) for f in os.listdir(os.path.join(ROOT, 'src', d)) if f.endswith('.c')) +
+            sorted('include/' + f for f in os.listdir(os.path.join(ROOT, 'include')) if re.match(PREFIX[prog] + r'\w+\.h$', f)))
 
 def db(prog):
     return {r['new']: r for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
@@ -247,7 +258,7 @@ def header_syms():
     return out
 
 def ident_of(ty):
-    return ident(re.sub(r'^(?:(?:const|volatile|unsigned|signed|_Packed|__far|__near)\s+)*(?:struct\s+\w+|union\s+\w+|enum\s+\w+|char|short|int|long|void|float|double|unsigned|signed|' + '|'.join(TYPEDEFS) + r')\b(?:\s+(?:int|char|long|short|const|volatile))*', '', ty))
+    return ident(re.sub(r'^(?:(?:const|volatile|unsigned|signed|_Packed|__far|__near)\s+)*(?:struct\s+\w+|union\s+\w+|enum\s+\w+|char|short|int|long|void|float|double|unsigned|signed|' + '|'.join(TYPEDEFS) + r')\b(?:\s+(?:int|char|long|short|const|volatile)\b)*', '', ty))
 
 def cmd_apply(prog, mods):
     hs = header_syms(); bysym = {}
@@ -270,7 +281,7 @@ def cmd_apply(prog, mods):
             m = re.match(r'(\s*)extern\s+(.*?);(.*)$', code)
             if not m or code.count(';') != 1 or '{' in code: continue
             stmt = l[len(m.group(1)):l.index(';') + 1]; tail = l[l.index(';') + 1:]
-            spec_rest = re.match(r'extern\s+((?:(?:const|volatile|unsigned|signed|_Packed|__far|__near)\s+)*(?:struct\s+\w+|union\s+\w+|enum\s+\w+|char|short|int|long|void|float|double|unsigned|signed|' + '|'.join(TYPEDEFS) + r')\b(?:\s+(?:int|char|long|short|const|volatile))*)\s*(.*);$', strip(stmt))
+            spec_rest = re.match(r'extern\s+((?:(?:const|volatile|unsigned|signed|_Packed|__far|__near)\s+)*(?:struct\s+\w+|union\s+\w+|enum\s+\w+|char|short|int|long|void|float|double|unsigned|signed|' + '|'.join(TYPEDEFS) + r')\b(?:\s+(?:int|char|long|short|const|volatile)\b)*)\s*(.*);$', strip(stmt))
             if not spec_rest: continue
             parts = [p.strip() for p in split_top(stmt[len('extern ') + len(spec_rest.group(1)):-1].strip())]
             keep = [p for p in parts if p not in [x.strip() for x in decls]]

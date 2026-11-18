@@ -1,3 +1,4 @@
+#include "c1res.h"
 /* Module: res_load_packed_blob, res_free_packed_blob_t6, res_load_packed_blob_t7, res_free_packed_blob */
 /* ---- from build/var/mod/parts/p1e190.c */
 /* res_load_packed_blob */

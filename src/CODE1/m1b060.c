@@ -2,6 +2,10 @@
 int g_pad_00038a1c[3];   /* no code references it */
 struct SNDCFG *g_snd_cfg;
 /* BSS end */
+#include "c1ail.h"
+#include "c1eng.h"
+#include "c1pf.h"
+#include "c1snd.h"
 /* Module: snd_music_load_timbres, snd_music_init, snd_music_shutdown, snd_music_find_timbre, snd_music_read_block, snd_music_free_block, snd_music_volume_scaled,
    snd_music_load_song, snd_music_release_song, snd_music_release_all, snd_music_set_res_type, snd_music_set_alt_offset, snd_music_start, snd_music_start_fade_in,
    snd_music_switch, snd_music_play, snd_music_stop, snd_music_fade_out, snd_music_fade_to_song, snd_music_play_fade, snd_music_wait_fade,
@@ -12,7 +16,7 @@ struct SNDCFG *g_snd_cfg;
 #include <string.h>
 #include <stdio.h>
 extern int pf_file_size(char *), pf_file_open_read(char *); extern void *mem_alloc(int);
-extern void sys_fatal(char *), pf_file_read(void *, int, int), pf_file_close(int);
+extern void pf_file_read(void *, int, int);
 extern void *g_snd_timbre_bank; extern unsigned char g_snd_timbres_loaded;
 void snd_music_load_timbres(void)
 {
@@ -31,15 +35,15 @@ void snd_music_load_timbres(void)
 }
 
 /* ---- from build/var/mod/parts/p1b0f8.c */
-extern void snd_music_load_timbres(void); /* module prototype */
+ /* module prototype */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
 /* snd_music_init @ 0001b0f8: load the digital sound driver and allocate its buffers (twin of CODE.2 FUN_000382bc). Round 24: first difference was buf/h in edi/ebx (original esi/edi); cause: ail_startup (the AIL start-up entry, CODE.2 FUN_00046254) is cdecl too and clobbers ebx, so h cannot take ebx; with the twin's statement order and its never-assigned index i the function matches. */
 struct DRVINFO { int a, type; };
 struct SNDCFG { char pad[0x32]; short mode; };
 extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
-extern int pf_file_open_read(char *), pf_file_size(char *), ail_register_driver(void *), ail_detect_device(int, int, int, int, int), ail_state_table_size(int), ail_default_timbre_cache_size(int);
+extern int pf_file_size(char *);
 extern struct DRVINFO *ail_describe_driver(int);
-extern void pf_dosmem_free(int), pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int), ail_define_timbre_cache(int, void *, int);
+extern void pf_dosmem_free(int), mem_free(void *);
 #pragma aux lx_load modify [eax ebx ecx edx];
 #pragma aux ail_startup modify [eax ebx ecx edx];
 #pragma aux ail_register_driver modify [eax ebx ecx edx];
@@ -50,9 +54,9 @@ extern void pf_dosmem_free(int), pf_file_close(int), mem_free(void *), ail_start
 #pragma aux ail_state_table_size modify [eax ebx ecx edx];
 #pragma aux ail_default_timbre_cache_size modify [eax ebx ecx edx];
 #pragma aux ail_define_timbre_cache modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_seq_buf_seg, g_snd_music_driver, g_snd_sfx_ready, g_snd_state_size, g_snd_state_buf_seg[], g_snd_timbre_cache_size, g_snd_timbre_cache_seg;
-extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[], g_snd_timbre_cache_sel;
-extern void *g_snd_seq_buf, *g_snd_state_buf[], *g_snd_timbre_cache;
+extern int g_snd_state_buf_seg[];
+extern unsigned short g_snd_state_buf_sel[];
+extern void *g_snd_state_buf[];
 extern struct SNDCFG *g_cfg, *g_snd_cfg;
 void snd_music_init(char *name, int a, int b, int c, int d)
 {
@@ -122,10 +126,10 @@ void snd_music_init(char *name, int a, int b, int c, int d)
 
 #undef pf_file_read
 /* ---- from build/var/mod/parts/p1b430.c */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* snd_music_shutdown */
-extern void ail_release_driver_handle(int), pf_dosmem_free(int), mem_free(void *);
+extern void pf_dosmem_free(int), mem_free(void *);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_music_driver, g_snd_timbre_cache_size, g_snd_state_size; extern unsigned short g_snd_timbre_cache_sel, g_snd_state_buf_sel[], g_snd_seq_buf_sel; extern unsigned char g_snd_timbres_loaded; extern void *g_snd_timbre_bank;
 void snd_music_shutdown(void) { int k; if (g_snd_music_ready) { snd_music_stop(); snd_music_release_all(); ail_release_driver_handle(g_snd_music_driver); if (g_snd_timbre_cache_size) pf_dosmem_free(g_snd_timbre_cache_sel); if (g_snd_state_size) for (k = 0; k < 8; k++) pf_dosmem_free(g_snd_state_buf_sel[k]); pf_dosmem_free(g_snd_seq_buf_sel); if (g_snd_timbres_loaded) { mem_free(g_snd_timbre_bank); g_snd_timbres_loaded = 0; } g_snd_music_ready = 0; } }
@@ -147,7 +151,7 @@ int *snd_music_read_block(int a, int f) { volatile int n; int *p; if (g_snd_musi
 /* ---- from build/var/mod/parts/p1b574.c */
 #define mem_free ((void (*)(int))mem_free)
 /* snd_music_free_block */
- extern int g_snd_music_ready;
+
 void snd_music_free_block(int p) { if (g_snd_music_ready && p) mem_free(p); }
 
 #undef mem_free
@@ -155,13 +159,13 @@ void snd_music_free_block(int p) { if (g_snd_music_ready && p) mem_free(p); }
 #define g_cfg (*(char **)&g_cfg)
 #define g_snd_cfg (*(char **)&g_snd_cfg)
 /* snd_music_volume_scaled @ 0001b598: current music volume, scaled to 90% in the quiet mode (module compiled for a 486/Pentium target, -5s) */
-extern int g_snd_music_volume; 
+
 int snd_music_volume_scaled(void) { int vol; g_snd_cfg = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100; else vol = g_snd_music_volume; return vol; }
 
 #undef g_cfg
 #undef g_snd_cfg
 /* ---- from build/var/mod/parts/p1b5e4.c */
-extern char *snd_music_find_timbre(unsigned short a, unsigned short b); /* module prototype */
+ /* module prototype */
 #define g_snd_seq_buf (*(int *)&g_snd_seq_buf)
 #define g_snd_state_buf ((int *)g_snd_state_buf)
 extern int ail_register_sequence(int, int, int, int, int); extern unsigned short ail_timbre_request(int, int); extern void ail_install_timbre(int, int, int, int); extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[]; extern unsigned char g_snd_song_loaded[], g_snd_timbres_loaded;
@@ -170,11 +174,11 @@ void snd_music_load_song(int k) { unsigned short r; int p, t; unsigned short a, 
 #undef g_snd_seq_buf
 #undef g_snd_state_buf
 /* ---- from build/var/mod/parts/p1b6c0.c */
-extern int snd_music_volume_scaled(void); /* module prototype */
-extern void snd_music_load_song(int k); /* module prototype */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* sound module helpers (gap functions, not in the Ghidra export): music sequence start/resume/fade, bank load, volume and tempo, status queries */
 #pragma aux ail_release_sequence_handle modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
@@ -183,11 +187,11 @@ extern void snd_music_stop(void); /* module prototype */
 #pragma aux ail_resume_sequence modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 /* struct SNDCFG: defined above */
 extern struct SNDCFG *g_cfg;
 
@@ -209,20 +213,20 @@ void snd_music_release_all(void) { int k, r; if (g_snd_music_ready) { for (k = 0
 
 /* ---- from build/var/mod/parts/p1b74c.c */
 /* snd_music_set_res_type */
-extern int g_snd_music_res_type;
+
 void snd_music_set_res_type(int v) { g_snd_music_res_type = v; }
 
 /* ---- from build/var/mod/parts/p1b75c.c */
-extern int snd_music_volume_scaled(void); /* module prototype */
-extern void snd_music_load_song(int k); /* module prototype */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -233,11 +237,11 @@ void snd_music_set_alt_offset(int v)
     g_snd_music_alt_offset = v;
 }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -259,26 +263,26 @@ void snd_music_start(int k)
 }
 
 /* ---- from build/var/mod/parts/p1b824.c */
-extern int snd_music_volume_scaled(void); /* module prototype */
-extern void snd_music_load_song(int k); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* snd_music_start_fade_in */
-extern void ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_set_sequence_volume(int, int, int, int); 
+
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
 extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_song_handle[], g_snd_music_tempo, g_snd_music_driver; extern unsigned char g_snd_music_enabled;
 void snd_music_start_fade_in(int song, int vol) { if (g_snd_music_ready && g_snd_music_enabled && song != g_snd_cur_song) { snd_music_stop(); snd_music_load_song(song); g_snd_cur_handle = g_snd_song_handle[song]; g_snd_cur_song = song; if (g_snd_cur_handle != -1 && g_snd_cur_song != -1) { ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, snd_music_volume_scaled(), vol); } } }
 
 /* ---- from build/var/mod/parts/p1b8f4.c */
-extern int snd_music_volume_scaled(void); /* module prototype */
-extern void snd_music_load_song(int k); /* module prototype */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -305,11 +309,11 @@ void snd_music_switch(int k, int fade)
     }
 }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -332,34 +336,34 @@ void snd_music_play(int bank, int k)
 }
 
 /* ---- from build/var/mod/parts/p1ba98.c */
-extern void snd_music_load_song(int k); /* module prototype */
+ /* module prototype */
 /* snd_music_stop */
 extern int ail_sequence_status(int, int); extern void ail_stop_sequence(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int);
 #pragma aux ail_set_sequence_tempo modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_driver, g_snd_song_handle[], g_snd_music_tempo;
+extern int g_snd_song_handle[];
 void snd_music_stop(void) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r != 0 && r != 2) ail_stop_sequence(g_snd_music_driver, g_snd_cur_handle); snd_music_load_song(0); g_snd_cur_handle = g_snd_song_handle[0]; g_snd_cur_song = 0; if (g_snd_cur_handle != -1) { ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0); ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0); ail_start_sequence(g_snd_music_driver, g_snd_cur_handle); while (ail_sequence_status(g_snd_music_driver, g_snd_cur_handle) != 2); } g_snd_cur_song = -1; g_snd_cur_handle = -1; } }
 
 /* ---- from build/var/mod/parts/p1bb80.c */
-extern void snd_music_stop(void); /* module prototype */
+ /* module prototype */
 /* snd_music_fade_out */
 extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_driver;
+
 void snd_music_fade_out(int v) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r == 0 || r == 2) { g_snd_cur_handle = -1; g_snd_cur_song = -1; } else ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, v); } }
 
 /* ---- from build/var/mod/parts/p1bbec.c */
-extern int snd_music_volume_scaled(void); /* module prototype */
-extern void snd_music_load_song(int k); /* module prototype */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -374,9 +378,9 @@ void snd_music_fade_to_song(int k, int fade)
 }
 
 /* ---- from build/var/mod/parts/p1bc1c.c */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_cfg (*(char **)&g_cfg)
 /* snd_music_play_fade */
 void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int g_snd_music_ready, g_snd_cur_group, g_snd_music_alt_offset, g_snd_music_res_type; extern unsigned char g_snd_music_enabled;  extern void *g_snd_seq_buf;
@@ -384,26 +388,26 @@ void snd_music_play_fade(int song, int a, int b) { int *p; if (g_snd_music_ready
 
 #undef g_cfg
 /* ---- from build/var/mod/parts/p1bcb4.c */
-extern void snd_music_stop(void); /* module prototype */
+ /* module prototype */
 /* snd_music_wait_fade */
 extern int ail_sequence_status(int, int), ail_sequence_volume(int, int); extern void ail_set_sequence_volume(int, int, int, int);
 #pragma aux ail_sequence_status modify [eax ebx ecx edx];
 #pragma aux ail_sequence_volume modify [eax ebx ecx edx];
 #pragma aux ail_set_sequence_volume modify [eax ebx ecx edx];
-extern int g_snd_music_ready, g_snd_cur_song, g_snd_cur_handle, g_snd_music_driver;
+
 void snd_music_wait_fade(void) { int r; if (g_snd_music_ready && g_snd_cur_song != -1) { r = ail_sequence_status(g_snd_music_driver, g_snd_cur_handle); if (r == 0 || r == 2) { g_snd_cur_song = -1; g_snd_cur_handle = -1; } else { while (ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle)); snd_music_stop(); } } }
 
 /* ---- from build/var/mod/parts/p1bd20.c */
-extern int snd_music_volume_scaled(void); /* module prototype */
-extern void snd_music_load_song(int k); /* module prototype */
-extern void snd_music_release_all(void); /* module prototype */
-extern void snd_music_start_fade_in(int song, int vol); /* module prototype */
-extern void snd_music_stop(void); /* module prototype */
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -417,11 +421,11 @@ void snd_music_set_volume(int t)
     }
 }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -435,11 +439,11 @@ void snd_music_set_tempo(int v)
     }
 }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -447,11 +451,11 @@ extern int *res_get(int, int);
 
 int snd_music_get_song(void) { return g_snd_cur_song; }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -459,11 +463,11 @@ extern int *res_get(int, int);
 
 int snd_music_get_group(void) { return g_snd_cur_group; }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -480,11 +484,11 @@ int snd_music_is_active(void)
     return r;
 }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -492,11 +496,11 @@ extern int *res_get(int, int);
 
 int snd_music_get_tempo(void) { return g_snd_music_tempo; }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 
@@ -504,11 +508,11 @@ extern int *res_get(int, int);
 
 int snd_music_get_volume(void) { return g_snd_music_volume; }
 
-extern void ail_release_sequence_handle(int, int), ail_set_sequence_volume(int, int, int, int), ail_set_sequence_tempo(int, int, int, int), ail_start_sequence(int, int), ail_resume_sequence(int, int);
-extern int ail_sequence_volume(int, int), ail_sequence_status(int, int);
-extern int g_snd_music_ready, g_snd_music_driver, g_snd_song_handle[], g_snd_cur_handle, g_snd_cur_group, g_snd_cur_song, g_snd_music_volume, g_snd_music_tempo, g_snd_music_alt_offset, g_snd_music_res_type;
-extern unsigned char g_snd_music_enabled, g_snd_song_loaded[];
-extern void *g_snd_seq_buf;
+
+
+extern int g_snd_song_handle[];
+extern unsigned char g_snd_song_loaded[];
+
 extern struct SNDCFG *g_cfg;
 
 

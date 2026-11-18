@@ -3,6 +3,16 @@ char g_numstr_buf[34];
 unsigned char g_pagestack[10];
 int g_frame_mark_tick;
 /* BSS end */
+#include "c1ail.h"
+#include "c1app.h"
+#include "c1chgen.h"
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1lib.h"
+#include "c1pf.h"
+#include "c1res.h"
+#include "c1snd.h"
+#include "c1text.h"
 /* Module: mouse_present, mouse_is_swift, mouse_button_count, gfx_draw_frame, gfx_remap_picture, gfx_draw_picture_part_clip, gfx_draw_picture_clip, gfx_draw_picture_part, gfx_draw_picture, gfx_draw_resource_picture, gfx_mirror_picture, gfx_flip_picture, pagestack_push, pagestack_pop, sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook, sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files, res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru, res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init, ui_set_msgbox_style, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, ui_msgbox, sys_quit_disable, sys_quit_enable, sys_quit_enabled, sys_poll_quit, sys_request_quit */
 #include "vmode.h"
 #define g_vmode_mode (g_vmode.mode)   /* the object itself is the record */
@@ -17,17 +27,17 @@ int g_frame_mark_tick;
 #include <stdlib.h>
 /* ---- from build/var/mod/parts/p184d0.c */
 /* mouse_present */
-extern short *g_mouse_state;
+
 int mouse_present(void) { return *g_mouse_state; }
 
 /* ---- from build/var/mod/parts/p184e0.c */
 /* mouse_is_swift */
-extern short *g_mouse_state;
+
 int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
 
 /* ---- from build/var/mod/parts/p184f8.c */
 extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
-extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
+extern void pf_video_set_palette(int, int, int);
 extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
 /* mouse_button_count @ 000184f8 */
@@ -37,9 +47,9 @@ int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; retu
 #define SR T3_SR
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
-extern struct party_member g_chargen_party[4];
-extern int g_chargen_slot, g_chargen_step; 
-extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
+
+extern int g_chargen_step;
+extern void gfx_get_block(void *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned chargen_wait_choice(void);
 /* gfx_draw_frame @ 00018514: outline of a w x h box at (x, y) in colour col */
 void gfx_draw_frame(int x, int y, int w, int h, unsigned char col) { gfx_vline(x, y, h, col); if (w > 2) gfx_hline(x + 1, y, w - 2, col); if (w > 1) gfx_vline(x + w - 1, y, h, col); if (w > 2 && h > 1) gfx_hline(x + 1, y + h - 1, w - 2, col); }
@@ -48,7 +58,7 @@ void gfx_draw_frame(int x, int y, int w, int h, unsigned char col) { gfx_vline(x
 /* ---- from build/var/mod/parts/p185a8.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_remap_picture @ 000185a8 */
 void gfx_remap_picture(int a, struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_remap_sprite(i, a, r); }
@@ -69,7 +79,7 @@ void gfx_draw_picture_part_clip(int x, int y, int first, int n, unsigned short *
 /* ---- from build/var/mod/parts/p1862c.c */
 #define SR T6_SR
 extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
-extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
+extern void pf_video_set_palette(int, int, int);
 extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
 /* gfx_draw_picture_clip @ 0001862c */
@@ -78,13 +88,13 @@ void gfx_draw_picture_clip(int a, int b, int c) { gfx_draw_picture_part_clip(a, 
 #undef SR
 /* ---- from build/var/mod/parts/p1864c.c */
 /* gfx_draw_picture_part */
-extern void gfx_draw_image(int, int, int, int);
+
 void gfx_draw_picture_part(int x, int y, int from, int to, unsigned short *img) { int k, w; if (to == -1) to = img[1]; else to += from; for (k = from, w = img[2]; k < to; k++, x += w) gfx_draw_image(k, x, y, (int)img); }
 
 /* ---- from build/var/mod/parts/p186a4.c */
 #define SR T8_SR
 extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
-extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
+extern void pf_video_set_palette(int, int, int);
 extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
 /* gfx_draw_picture @ 000186a4 */
@@ -100,7 +110,7 @@ void gfx_draw_resource_picture(int a, int b, int c, int d) { gfx_draw_picture_pa
 #define SB T10_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_mirror_picture @ 000186f0 */
 void gfx_mirror_picture(struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_mirror_sprite(i, r); }
@@ -110,7 +120,7 @@ void gfx_mirror_picture(struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_mi
 #define SB T11_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_flip_picture @ 00018718 */
 void gfx_flip_picture(struct SB *r) { int i; for (i = 0; i < r->n; i++) gfx_flip_sprite(i, r); }
@@ -141,8 +151,8 @@ int sys_wait_ticks(int t, int f) { unsigned end; short *p; int k; if (((unsigned
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int g_res_group_count; extern struct RF *g_res_groups;
-extern void sys_wait_ticks(int, int), pf_dos_print(char *), chargen_init(void), chargen_finish_and_exit(int);
-extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
+extern void sys_wait_ticks(int, int), pf_dos_print(char *);
+extern int lib_int386(int, union REGS *, union REGS *);
 /* sys_beep @ 000188b0 */
 void sys_beep(void) { sound(0x416); sys_wait_ticks(6, 0); nosound(); }
 
@@ -160,7 +170,7 @@ char *str_long_to_dec(int v) { ltoa(v, g_numstr_buf, 10); return g_numstr_buf; }
 #define SB T19_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
 /* math_sign @ 00018918: sign of v */
 int math_sign(int v) { if (v < 0) return -1; if (v > 0) return 1; return 0; }
@@ -168,13 +178,13 @@ int math_sign(int v) { if (v < 0) return -1; if (v > 0) return 1; return 0; }
 #undef SB
 /* ---- from build/var/mod/parts/p18940.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+extern void FUN_0001da6c(int);
 /* res_set_load_hook @ 00018940 */
 void res_set_load_hook(int v) { g_res_load_hook = v; }
 
 /* ---- from build/var/mod/parts/p18950.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+extern void FUN_0001da6c(int);
 /* sys_set_idle_hook @ 00018950 */
 void sys_set_idle_hook(int v) { g_sys_idle_hook = v; }
 
@@ -196,12 +206,12 @@ char *strcat(char *, const char *);
 struct E { unsigned short lo:4, used:1, hi:3, b1:8; unsigned char b2; short w3; int i5; };
 #pragma pack()
 struct G { int fd; int x4; int count; struct E *tab; };
-extern void res_read_info(void), sys_fatal(char *);
-extern void *mem_alloc(int);
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
-extern char *str_int_to_dec(int);
 
-extern int g_res_group_count;
+extern void *mem_alloc(int);
+extern int pf_file_read(void *, unsigned, int);
+
+
+
 extern unsigned char g_res_path_flags[];
 extern char g_res_install_path[];
 void res_open_files(char *base, int n)
@@ -247,7 +257,7 @@ void res_release_all(void) { int j, g; for (g = 0; g < g_res_group_count; g++) f
 struct RE { unsigned char lo, f1, f2; unsigned short f3; int f5; };
 #pragma pack()
 struct RF { int fh, n, count; struct RE *tab; };
-extern int g_gfx_cols, g_res_group_count;
+
 extern void FUN_0001da18(void), FUN_0001da1a(void);
 /* res_stamp_loaded @ 00018be4: stamp every loaded resource entry with time t / 32 */
 void res_stamp_loaded(unsigned t) { int i, k; t >>= 5; for (i = 0; i < g_res_group_count; i++) for (k = 0; k < ((struct RF *)g_res_groups)[i].count; k++) if (((struct RF *)g_res_groups)[i].tab[k].f2) ((struct RF *)g_res_groups)[i].tab[k].f3 = t; }
@@ -263,9 +273,9 @@ void res_close_files(void) { int k; res_release_all(); for (k = 0; k < g_res_gro
 #define RF T28_RF
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
-extern int g_res_group_count;
-extern void sys_wait_ticks(int, int), pf_dos_print(char *), chargen_init(void), chargen_finish_and_exit(int);
-extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
+
+extern void sys_wait_ticks(int, int), pf_dos_print(char *);
+extern int lib_int386(int, union REGS *, union REGS *);
 /* res_loaded_count @ 00018cd4: total entry count of all resource files */
 int res_loaded_count(void) { int i, s; for (i = 0, s = 0; i < g_res_group_count; i++) s += ((struct RF *)g_res_groups)[i].n; return s; }
 
@@ -277,7 +287,7 @@ int res_loaded_count(void) { int i, s; for (i = 0, s = 0; i < g_res_group_count;
 struct RES { unsigned short magic; unsigned char k; short len; char *data; };
 #pragma pack()
 extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
-extern char *mem_alloc(int), *str_int_to_dec(int), *str_long_to_dec(int);
+extern char *mem_alloc(int);
 void res_read_entry(struct RES *r, int pos, int fh, int n)
 {
     char buf[80];
@@ -320,8 +330,8 @@ struct REC { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned
 #pragma pack()
 struct GRP { int fh, nloaded, n; struct REC *rec; };
 
-extern void res_read_entry(struct RES *, int, int, int), sys_fatal(char *), mem_free(void *);
-extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void res_read_entry(struct RES *, int, int, int), mem_free(void *);
+
 extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *res_load_packed_blob_t7(struct RES *, int);
 void res_load(int idx, int grp)
 {
@@ -366,7 +376,7 @@ struct E { unsigned short type : 4, off : 1, rest : 11; unsigned char g; unsigne
 #pragma pack()
 struct S { int a, n, c; struct E *t; };
 
-extern void res_sprite_free(int), res_font_free(int), snd_music_free_block(int), snd_sfx_free_block(int), res_free_sound_block(int), res_free_packed_blob_t6(int), res_free_packed_blob(int);
+extern void res_sprite_free(int), res_font_free(int);
 void res_release(int a, int b)
 {
     int d;
@@ -393,12 +403,12 @@ void res_release(int a, int b)
 #define E T34_E
 #define G T34_G
 /* res_evict_lru: select the menu entry with hot key `key` (lowest priority value wins); same routine as CODE.2 FUN_0003f0b4 */
-extern void res_release(int, int);
+
 #pragma pack(1)
 struct E { unsigned short lo:4, used:1, hi:3, b1:8; unsigned char b2; unsigned short w3; int i5; };
 #pragma pack()
 struct G { int fd; int on; int count; struct E *tab; };
-extern int g_res_group_count;
+
 int res_evict_lru(int key)
 {
     unsigned best = 0; int fg, found = -1, j, g;
@@ -443,7 +453,7 @@ void res_reload_ui_font(void) { res_release_all(); res_load(g_ui_font_index, 0);
 
 /* ---- from build/var/mod/parts/p1954c.c */
 /* res_get */
-extern void res_load(int, int);
+
 int res_get(int a, int b) { res_load(a, b); if ((*(unsigned char **)(((char *)g_res_groups) + b * 16 + 12))[a * 9 + 2] == 1) return *(int *)(*(char **)(((char *)g_res_groups) + b * 16 + 12) + a * 9 + 5); return 0; }
 
 /* ---- from build/var/mod/parts/p195a8.c */
@@ -453,12 +463,12 @@ void *memset(void *, int, unsigned);
 int atoi(const char *);
 
 
-extern int g_ui_font_index, g_gfx_mode;
+
 extern int _argc; extern char **_argv;
 extern unsigned char *g_cfg;
-extern void irq_install(void), rng_seed_from_ticks(int), pf_file_close(int), snd_sfx_init(void *, int, int, int, int), snd_music_init(void *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
+extern void rng_seed_from_ticks(int), snd_sfx_init(void *, int, int, int, int), snd_music_init(void *, int, int, int, int);
 extern void *mem_alloc(int);
-extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int), mouse_reset(void);
+extern int pf_file_read(void *, unsigned, int), mouse_reset(void);
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
     g_gfx_mode = errcode;
@@ -512,7 +522,7 @@ void sys_shutdown_devices(void) { char *p; int f; mouse_reset(); p = g_cfg; f = 
 
 /* ---- from build/var/mod/parts/p197d4.c */
 /* sys_exit @ 000197d4: shut down and exit with code c */
-extern void app_exit_hook(void);
+
 void sys_exit(int c)
 {
     app_exit_hook();
@@ -521,7 +531,7 @@ void sys_exit(int c)
 
 /* ---- from build/var/mod/parts/p197e8.c */
 /* sys_shutdown */
-extern void gfx_set_mode(int), sys_shutdown_devices(void), sys_exit(int);
+
 void sys_shutdown(int quit) { gfx_set_mode(0xff); sys_shutdown_devices(); if (quit) sys_exit(1); }
 
 /* ---- from build/var/mod/parts/p19814.c */
@@ -530,11 +540,11 @@ extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int 
 void sys_fatal(char *msg) { int r; if (g_ui_font_index != -1 && !(g_sys_flags & 0x80)) { r = ui_msgbox(msg, 0); sys_shutdown(0); if (r != 0x54) goto out; } else sys_shutdown(0); pf_dos_print(msg); out: sys_exit(1); }
 
 /* ---- from build/var/mod/parts/p19874.c */
-extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), text_set_pos(int, int), text_draw_string(char *, int), pf_video_set_split_row(int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
+extern int text_width(char *, int), pf_key_get(void);
+extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), mem_free(void *), pf_dos_print(char *);
 extern void *mem_alloc(int);
-extern unsigned char g_msgbox_colour;
-extern int g_ui_font_index;
+
+
 
 int ui_msgbox(char *msg, int mode)
 {
@@ -581,23 +591,23 @@ int ui_msgbox(char *msg, int mode)
 
 /* ---- from build/var/mod/parts/p19ab4.c */
 /* sys_quit_disable */
-extern unsigned char g_sys_flags;
+
 void sys_quit_disable(void) { g_sys_flags |= 0x80; }
 
 /* ---- from build/var/mod/parts/p19ac4.c */
 /* sys_quit_enable */
-extern unsigned char g_sys_flags;
+
 void sys_quit_enable(void) { g_sys_flags &= 0x7f; }
 
 /* ---- from build/var/mod/parts/p19ad4.c */
 /* sys_quit_enabled @ 00019ad4 */
-extern unsigned char g_sys_flags;
+
 int sys_quit_enabled(void) { return (g_sys_flags & 0x80) == 0; }
 
 /* ---- from build/var/mod/parts/p19ae8.c */
 /* sys_poll_quit @ 00019ae8: poll the keyboard hooks: Ctrl-Break-style request 2 runs chargen_finish_and_exit(10); the quit request asks "Quit <name> (Y/N) ?" and exits on Y (CODE.1 copy of CODE.2 FUN_0003f868) */
 #include <string.h>
-extern unsigned char g_sys_flags, g_sys_quit_prompt_busy;
+
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
 void sys_poll_quit(void)
 {
@@ -622,7 +632,7 @@ void sys_poll_quit(void)
 
 /* ---- from build/var/mod/parts/p19bc4.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+extern void FUN_0001da6c(int);
 /* sys_request_quit @ 00019bc4: request the quit prompt and poll the keyboard hooks */
 void sys_request_quit(void) { g_sys_flags |= 1; sys_poll_quit(); }
 

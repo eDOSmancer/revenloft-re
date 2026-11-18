@@ -18,12 +18,19 @@ int g_text_row;
 int g_text_col;
 unsigned char *g_text_font;
 /* BSS end */
+#include "c1chgen.h"
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1lib.h"
+#include "c1pf.h"
+#include "c1res.h"
+#include "c1text.h"
 /* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read, stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite, gfx_grab_sprite_into, res_font_load, res_font_free, str_shift_chars, text_width, text_width_n, text_char_width, text_font_height, text_draw_char, text_draw_string, text_draw_string_n, text_set_pos, text_draw_centred, text_get_row, text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 #include "vmode.h"
 #define g_vmode_cols (g_vmode.cols)
 /* ---- from build/var/mod/parts/p172d0.c */
 /* stream_set_file */
-extern int g_text_colour;
+
 void stream_set_file(int v) { g_text_colour = v; }
 
 /* ---- from build/var/mod/parts/p172e0.c */
@@ -48,7 +55,7 @@ void lzss_put_byte(char c) { if (g_lzss_sprite_mode) { if (!g_lzss_done) { g_lzs
 
 /* ---- from build/var/mod/parts/p1746c.c */
 /* lzss_unpack_start */
-extern void lzss_unpack(void);
+
 void lzss_unpack_start(int a, int b, int c, int d, unsigned char e) { g_lzss_sprite_mode = e; g_lzss_done = 0; g_lzss_sprite_index = (unsigned char *)b; g_lzss_sprite_hdr = 0; g_lzss_dst = 0; g_lzss_row_buf = d; g_lzss_row_fill = a; if (g_lzss_sprite_mode) g_lzss_sprite_set = (char *)c; else g_lzss_row_len = (char *)c; lzss_unpack(); }
 
 /* ---- from build/var/mod/parts/p174d0.c */
@@ -63,12 +70,12 @@ unsigned char stream_get_rle_byte(void) { signed char c; unsigned char v, *p; if
 
 /* ---- from build/var/mod/parts/p175f0.c */
 /* stream_read_rle */
-extern unsigned char stream_get_rle_byte(void);
+
 void stream_read_rle(unsigned char *dst, int w, int h) { int k, n = w * h * 8; for (k = 0; k < n; k++, dst++) *dst = stream_get_rle_byte(); }
 
 /* ---- from build/var/mod/parts/p1762c.c */
 /* stream_read_raw */
-extern unsigned short stream_get_byte(void);
+
 void stream_read_raw(unsigned char *dst, int w, int h) { int k, n = w * h * 8; for (k = 0; k < n; k++, dst++) *dst = stream_get_byte(); }
 
 /* ---- from build/var/mod/parts/p1767c.c */
@@ -77,8 +84,8 @@ void stream_read_raw(unsigned char *dst, int w, int h) { int k, n = w * h * 8; f
 struct SH { short n, w; unsigned char h, f, comp, fr; };
 struct SR { short size, n, w; unsigned char h, f; };
 #pragma pack()
-extern int g_text_colour;
-extern void sys_fatal(char *), stream_begin(void), sys_poll_quit(void), stream_read_raw(unsigned char *, int, int), stream_read_rle(unsigned char *, int, int);
+
+
 extern void mem_free(void *), res_sprite_merge_strips(struct SR *);
 extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int);
 struct SR *res_sprite_load(char *res, int fd)
@@ -149,9 +156,9 @@ struct S *gfx_grab_sprite(int pg, int x, int y, int w, int key) { unsigned short
 #define SR T14_SR
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
-extern struct party_member g_chargen_party[4];
-extern int g_chargen_slot, g_chargen_step; 
-extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
+
+extern int g_chargen_step;
+extern void gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned chargen_wait_choice(void);
 /* gfx_grab_sprite_into @ 00017944: fill in the sprite header at s (size, one frame, width, height/8, key flag) and grab the w x h image at (b, c) into it */
 struct SR *gfx_grab_sprite_into(struct SR *s0, int a, int b, int c, int w, int h, int key) { struct SR *s = s0; s->size = a; s->w = w; s->hb = h / 8; s->n = 1; s->flag = (key != 0xff) << 7; gfx_get_block(s->data + (key != 0xff), b, c, w, h); if (key != 0xff) s->data[0] = key; return s; }
@@ -187,9 +194,9 @@ void res_font_free(int *p) { int *q = p; res_sprite_free(*q); mem_free(p); }
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int g_res_group_count; extern struct RF *g_res_groups;
-extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(int), FUN_0001cbf0(int), chargen_init(void), chargen_finish_and_exit(int);
+extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(int), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;
-extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
+extern int lib_int386(int, union REGS *, union REGS *);
 /* str_shift_chars @ 00017a84: add k to every character of s (simple text cipher); returns s */
 char *str_shift_chars(char *s, char k) { char *r; r = s; if (s) while (*s) { *s += k; s++; } return r; }
 
@@ -204,7 +211,7 @@ int text_width(signed char *s, int font) { int w; g_text_font = res_get(font, 0)
 struct RE { unsigned char lo, f1, f2; unsigned short f3; int f5; };
 #pragma pack()
 struct RF { int fh, n, count; struct RE *tab; };
-extern int g_gfx_cols, g_res_group_count;
+
 extern unsigned char *res_get(int, int); extern void FUN_0001da18(void), FUN_0001da1a(void), gfx_draw_picture_clip(int, int, unsigned char *);
 /* text_width_n @ 00017afc: pixel width of the first n characters of s in font font */
 int text_width_n(signed char *s, int font, int n) { int w; g_text_font = res_get(font, 0); w = 0; if (s) while (*s && n) { w += (g_text_font + 4)[*s]; s++; n--; } return w; }
@@ -218,8 +225,8 @@ int text_char_width(signed char c, int id) { unsigned char *p = res_get(id, 0); 
 
 /* ---- from build/var/mod/parts/p17b74.c */
 #define SR T21_SR
-extern short *g_mouse_state;
-extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
+
+extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* text_font_height @ 00017b74: select font n and return its height */
 int text_font_height(int n) { g_text_font = res_get(n, 0); return (*(unsigned short **)g_text_font)[2]; }
@@ -227,9 +234,9 @@ int text_font_height(int n) { g_text_font = res_get(n, 0); return (*(unsigned sh
 #undef SR
 /* ---- from build/var/mod/parts/p17b94.c */
 struct CHR { char b[0x248]; };
-extern int g_text_colour_map_ptr, g_text_col, g_text_row, g_chargen_slot, g_chargen_step; 
+extern int g_chargen_step;
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
-extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int);
+
 /* text_draw_char @ 00017b94: draw character c in font font at the text cursor and advance it (CODE.1 copy of CODE.2 FUN_00040354) */
 void text_draw_char(int c, int font) { g_text_font = res_get(font, 0); if (g_text_colour_map_ptr) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour_map_ptr); else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(int *)g_text_font); g_text_col += *(g_text_font + 4 + (signed char)c); }
 
@@ -239,7 +246,7 @@ extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, i
 void text_draw_string(signed char *s, int font) { g_text_font = res_get(font, 0); if (s) while (*s) { if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour_map_ptr); else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font); g_text_col += (g_text_font + 4)[*s]; s++; } }
 
 /* ---- from build/var/mod/parts/p17cb0.c */
-extern int g_text_colour_map_ptr, g_text_col, g_text_row;
+
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 /* text_draw_string_n @ 00017cb0: draw at most n characters of s in font font at the text cursor (CODE.1 copy of CODE.2 FUN_00040458) */
 void text_draw_string_n(signed char *s, int font, int n)
@@ -256,7 +263,7 @@ void text_draw_string_n(signed char *s, int font, int n)
 
 /* ---- from build/var/mod/parts/p17d68.c */
 /* text_set_pos */
-extern int g_text_row, g_text_col;
+
 void text_set_pos(int a, int b) { g_text_row = a; g_text_col = b; }
 
 /* ---- from build/var/mod/parts/p17d80.c */
@@ -266,17 +273,17 @@ void text_draw_centred(int x, int y, int w, char *s, int font) { if (s) { g_text
 
 /* ---- from build/var/mod/parts/p17ddc.c */
 /* text_get_row */
-extern int g_text_row;
+
 int text_get_row(void) { return g_text_row; }
 
 /* ---- from build/var/mod/parts/p17de8.c */
 /* text_get_col */
-extern int g_text_col;
+
 int text_get_col(void) { return g_text_col; }
 
 /* ---- from build/var/mod/parts/p17df4.c */
 /* text_set_colour */
-extern int g_text_colour_map_ptr;
+
 void text_set_colour(int v) { g_text_colour_map_ptr = v; }
 
 /* ---- from build/var/mod/parts/p17e04.c */
@@ -290,7 +297,7 @@ void text_draw_right(int a, int b, int c, int d) { if (c) { text_set_pos(a, b - 
 void text_draw_at(int a, int b, int c, int d) { text_set_pos(a, b); text_draw_string(c, d); }
 
 /* ---- from build/var/mod/parts/p17e6c.c */
-extern int g_text_colour_map_ptr, g_text_col, g_text_row;
+
 extern unsigned char *res_get(int, int); extern void text_set_pos(int, int), gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 /* text_draw_clipped @ 00017e6c: draw s in font font from (x, y) while it fits in w pixels */
 void text_draw_clipped(int x, int y, unsigned char *s, int font, int w)

@@ -1,14 +1,17 @@
+#include "c1ail.h"
+#include "c1pf.h"
+#include "c1snd.h"
 /* Module: snd_sfx_init, snd_sfx_shutdown, snd_sfx_play, snd_sfx_stop, snd_sfx_read_block, snd_sfx_free_block, snd_sfx_set_enabled, snd_sfx_set_res_type, snd_sfx_is_playing, snd_sfx_queue, snd_sfx_queue_pan_stub, snd_sfx_flush_queue */
 /* ---- from build/var/mod/parts/p1c2d0.c */
 /* snd_sfx_init: load and start the sound driver (CODE.1 menu version): DOS buffer, read the driver, install, check the type, init; each failure frees what was allocated */
 struct DRVINFO { int a, type; };
 extern void *pf_dosmem_alloc(int, int *, unsigned short *), *mem_alloc(int), *lx_load(void *, int, int);
-extern int pf_file_open_read(char *), pf_file_size(char *), pf_file_read(void *, int, int), ail_register_driver(void *), ail_detect_device(int, int, int, int, int);
+extern int pf_file_size(char *), pf_file_read(void *, int, int);
 extern struct DRVINFO *ail_describe_driver(int);
-extern void pf_dosmem_free(int), pf_file_close(int), mem_free(void *), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int);
-extern int g_snd_sfx_ready, g_snd_sfx_q1_id, g_snd_sfx_buf;
-extern unsigned short g_snd_sfx_q1_prio;
-extern void *g_snd_sfx_q0_prio;
+extern void pf_dosmem_free(int), mem_free(void *);
+
+
+
 #pragma aux lx_load modify [eax ebx ecx edx];
 #pragma aux ail_startup modify [eax ebx ecx edx];
 #pragma aux ail_register_driver modify [eax ebx ecx edx];
@@ -63,7 +66,7 @@ void snd_sfx_init(char *name, int a, int b, int c, int d)
 
 /* ---- from build/var/mod/parts/p1c4a0.c */
 /* snd_sfx_shutdown */
-extern void snd_sfx_stop(void), ail_release_driver_handle(int), pf_dosmem_free(int);
+extern void pf_dosmem_free(int);
 #pragma aux ail_release_driver_handle modify [eax ebx ecx edx];
 extern int g_snd_sfx_ready, g_snd_sfx_buf; extern unsigned short g_snd_sfx_q1_prio;
 void snd_sfx_shutdown(void) { if (g_snd_sfx_ready) { snd_sfx_stop(); ail_release_driver_handle(g_snd_sfx_buf); pf_dosmem_free(g_snd_sfx_q1_prio); g_snd_sfx_ready = 0; } }
@@ -72,7 +75,7 @@ void snd_sfx_shutdown(void) { if (g_snd_sfx_ready) { snd_sfx_stop(); ail_release
 /* snd_sfx_play @ 0001c4e0: start music sequence a: copy its data into the sequence buffer, hand it to the driver as a far pointer and start it */
 void *memcpy(void *, const void *, unsigned);
 extern int *res_get(int, int); extern void snd_sfx_stop(void);
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
@@ -96,7 +99,7 @@ void snd_sfx_play(int a)
 extern int ail_digital_playback_status(int); extern void ail_stop_digital_playback(int);
 #pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
 #pragma aux ail_stop_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_ready, g_snd_sfx_buf;
+
 void snd_sfx_stop(void) { if (g_snd_sfx_ready && ail_digital_playback_status(g_snd_sfx_buf) == 2) ail_stop_digital_playback(g_snd_sfx_buf); }
 
 /* ---- from build/var/mod/parts/p1c5b0.c */
@@ -106,16 +109,16 @@ int *snd_sfx_read_block(int a, int f) { volatile int n; int *p; if (g_snd_sfx_re
 
 /* ---- from build/var/mod/parts/p1c608.c */
 /* snd_sfx_free_block */
-extern int g_snd_sfx_ready;
+
 void snd_sfx_free_block(int p) { if (g_snd_sfx_ready && p) mem_free((void *)p); }
 
 /* ---- from build/var/mod/parts/p1c62c.c */
 /* sound effect module gap functions: enable flag, playing query, two-slot priority queue, flush */
 #pragma aux ail_digital_playback_status modify [eax ebx ecx edx];
-extern int ail_digital_playback_status(int);
+
 extern int g_snd_sfx_ready, g_snd_sfx_buf; extern unsigned char g_snd_sfx_buf_seg;
 struct SFX { int h, b, pri; }; extern struct SFX g_snd_sfx_q0_id[];
-extern void snd_sfx_stop(void), snd_sfx_play(int);
+
 void snd_sfx_set_enabled(unsigned char on)
 {
     g_snd_sfx_buf_seg = on;
@@ -124,7 +127,7 @@ void snd_sfx_set_enabled(unsigned char on)
 
 /* ---- from build/var/mod/parts/p1c650.c */
 /* snd_sfx_set_res_type */
-extern int g_snd_sfx_res_type;
+
 void snd_sfx_set_res_type(int v) { g_snd_sfx_res_type = v; }
 
 /* ---- from build/var/mod/parts/p1c660.c */

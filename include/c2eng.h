@@ -17,6 +17,8 @@ extern int fixed_mul_trig(int,int);
 extern void gfx_clear_both_pages(void);
 extern void gfx_page_copy_region(int,int,int,int,int);
 extern void gfx_page_copy_region_with_item(int,short,unsigned char,int,int,int,int);
+extern void gfx_page_show(int);
+extern void gfx_page_show_back(void);
 extern void gfx_present_page(void);
 extern void gfx_print_counted(char*,int,int);
 extern int gfx_string_width(unsigned char*,int);

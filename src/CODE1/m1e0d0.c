@@ -1,3 +1,4 @@
+#include "c1res.h"
 /* Module: res_load_sound_block, res_free_sound_block */
 /* ---- from build/var/mod/parts/p1e0d0.c */
 /* Module: res_load_sound_block, res_free_sound_block */

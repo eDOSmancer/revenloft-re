@@ -1,3 +1,9 @@
+#include "c1chgen.h"
+#include "c1eng.h"
+#include "c1gfx.h"
+#include "c1lib.h"
+#include "c1pf.h"
+#include "c1res.h"
 /* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include "vmode.h"
 #define g_vmode_cols (g_vmode.cols)
@@ -16,16 +22,16 @@ int pf_dosmem_free(int sel) { union REGS r; volatile union REGS o; r.x.eax = 0x1
 
 /* ---- from build/var/mod/parts/p16fac.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
-extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
+extern void FUN_0001da6c(int);
 /* pf_dosmem_free_seg @ 00016fac */
 void pf_dosmem_free_seg(unsigned short a) { _dos_freemem(a); }
 
 /* ---- from build/var/mod/parts/p16fc0.c */
 struct RF { int fh, n, count; void *tab; };
 extern int g_res_group_count; extern struct RF *g_res_groups;
-extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int), chargen_init(void), chargen_finish_and_exit(int);
+extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int);
 #pragma aux FUN_0001cbf0 aborts;
-extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
+extern int lib_int386(int, union REGS *, union REGS *);
 /* pf_selector_base @ 00016fc0: DPMI 0006h, linear base address of selector sel */
 char *pf_selector_base(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax = 6; int386(0x31, &r, &r); return (char *)((r.x.ecx << 16) + r.w.dx); }
 
@@ -33,7 +39,7 @@ char *pf_selector_base(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax 
 struct CB { char b[0x18]; };
 extern struct CB g_gfx_rows[]; extern int g_gfx_cols;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(char *);
+extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
 /* pf_dosmem_alloc_hdr @ 00016ff4: allocate size bytes of DOS memory; returns its linear address (selector stored in the first word) or 0 */
 char *pf_dosmem_alloc_hdr(int size) { unsigned sel; char *p; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (unsigned short *)&sel)) return 0; p = pf_selector_base(sel); *(short *)p = sel; *(int *)(p + 2) = 0; return p; }
@@ -73,7 +79,7 @@ int pf_dpmi_free_bytes(void) { struct SREGS s; union REGS r; int info[12]; r.x.e
 
 /* ---- from build/var/mod/parts/p17184.c */
 /* mem_fatal_error */
-extern void gfx_set_mode(int), mouse_reset(void), irq_restore(void), sys_exit(int);
+extern void mouse_reset(void);
 void mem_fatal_error(void) { gfx_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
 
 /* ---- from build/var/mod/parts/p171bc.c */
@@ -89,6 +95,6 @@ void *mem_alloc(int n) { unsigned char t = 0; char *p = 0; for (; !p; ) { p = ma
 
 /* ---- from build/var/mod/parts/p17240.c */
 /* mem_free */
-extern void ui_msgbox(char *, int), sys_fatal(char *), FUN_0001db4b(void *);
+extern void ui_msgbox(char *, int), FUN_0001db4b(void *);
 void mem_free(int p) { char *q = (char *)p - 10; if (!q) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", 0); return; } if (*(int *)(q + 6) == 0xabcdef98) sys_fatal("Attempt to free dealloc ptr."); else { if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; } *(int *)(q + 6) = 0xabcdef98; free(q); } }
 
