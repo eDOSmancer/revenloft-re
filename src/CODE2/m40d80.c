@@ -8,131 +8,135 @@ unsigned char g_dos_find_buf[43];
 #include "c2lib.h"
 #include "c2pf.h"
 #include "c2res.h"
-/* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
+/* Memory services: DOS memory blocks and linear-address queries through DPMI (int 31h), and the game's checked
+   heap (mem_alloc / mem_free: every block carries a 10-byte header with a magic word; running out of memory frees
+   caches step by step before giving up).  Entry points: mem_alloc, mem_free, pf_dosmem_alloc / pf_dosmem_free,
+   pf_dpmi_free_bytes, mem_max_block. */
 #include <dos.h>
 #include <stdlib.h>
-/* ---- from build/var/mod/parts/p40d80.c */
-/* pf_dosmem_alloc @ 00040d80: DPMI 0100h, allocate DOS memory */
+
+/* heap block header (bytes before the pointer handed out) */
+#define MEM_HEADER_SIZE      10
+#define MEM_MAGIC_OFFSET     6
+#define MEM_MAGIC_ALLOCATED  0x12345678
+#define MEM_MAGIC_FREED      0xabcdef98
+
 #include <i86.h>
+/* Allocates size bytes of DOS (conventional) memory (DPMI 0100h, in paragraphs, rounded up with one spare).  Stores
+   the block's selector in *sel and the real-mode segment in the high word of *seg; returns the linear address of the
+   block, or 0 on failure. */
 int pf_dosmem_alloc(int size, int *seg, unsigned short *sel)
 {
-    union REGS in, out;
-    in.x.ebx = (size + 16) / 16;
-    in.x.eax = 0x100;
-    int386(0x31, &in, &out);
-    if (out.x.cflag & 1) return 0;
-    *sel = out.w.dx;
-    *seg = out.x.eax << 16;
-    return out.x.eax << 4;
+    union REGS request, reply;
+    request.x.ebx = (size + 16) / 16;
+    request.x.eax = 0x100;
+    int386(0x31, &request, &reply);
+    if (reply.x.cflag & 1) return 0;
+    *sel = reply.w.dx;
+    *seg = reply.x.eax << 16;
+    return reply.x.eax << 4;
 }
 
-/* ---- from build/var/mod/parts/p40de8.c */
-/* pf_dosmem_free @ 00040de8: DPMI 0101h: free the DOS memory block with selector sel; 0 on success, -1 on error */
-#include <i86.h>
+/* Frees the DOS memory block with selector sel (DPMI 0101h); returns 0 on success, -1 on error. */
 int pf_dosmem_free(int sel)
 {
-    union REGS r, o;
-    r.w.dx = sel;
-    r.x.eax = 0x101;
-    int386(0x31, &r, &o);
-    return ((o.x.cflag & 1) == 0) - 1;
+    union REGS request, reply;
+    request.w.dx = sel;
+    request.x.eax = 0x101;
+    int386(0x31, &request, &reply);
+    return ((reply.x.cflag & 1) == 0) - 1;
 }
 
-/* ---- from build/var/mod/parts/p40e20.c */
-/* pf_dosmem_free_seg @ 00040e20: free the DOS memory block of segment v */
-int pf_dosmem_free_seg(unsigned short v) { return _dos_freemem(v); }
+/* Frees the DOS memory block with real-mode segment segment (DOS function 49h through the library). */
+int pf_dosmem_free_seg(unsigned short segment) { return _dos_freemem(segment); }
 
-/* ---- from build/var/mod/parts/p40e30.c */
-/* pf_selector_base @ 00040e30: linear base address of selector sel (DPMI 0006h) */
-#include <i86.h>
+/* Returns the linear base address of selector sel (DPMI 0006h). */
 int pf_selector_base(int sel)
 {
-    union REGS r;
-    r.w.bx = sel;
-    r.w.ax = 6;
-    int386(0x31, &r, &r);
-    return (r.x.ecx << 16) + r.w.dx;
+    union REGS regs;
+    regs.w.bx = sel;
+    regs.w.ax = 6;
+    int386(0x31, &regs, &regs);
+    return (regs.x.ecx << 16) + regs.w.dx;
 }
 
-/* ---- from build/var/mod/parts/p40e64.c */
-/* pf_dosmem_alloc_hdr @ 00040e64: allocate n bytes of DOS memory with a 6-byte header (segment) (n is reused for the paragraph count) */
-#include <i86.h>
-char *pf_dosmem_alloc_hdr(int n)
+/* Allocates bytes of DOS memory (rounded up to paragraphs; the parameter is reused for the paragraph count) and
+   returns its linear address, or 0 when the size exceeds 0xffff paragraphs or DOS has no room.  The first 6 bytes
+   of the block are a header: the segment (short) and a zero dword. */
+char *pf_dosmem_alloc_hdr(int bytes)
 {
-    union REGS r; unsigned seg; char *p;
-    n = (n + 15) / 16;
-    if (n > 0xffff) p = 0;
+    union REGS regs; unsigned segment; char *block;
+    bytes = (bytes + 15) / 16;
+    if (bytes > 0xffff) block = 0;
     else {
-        if (_dos_allocmem(n, (unsigned short *)&seg)) return 0;
-        r.w.bx = seg;
-        r.w.ax = 6;
-        int386(0x31, &r, &r);
-        p = (char *)((r.x.ecx << 16) + r.w.dx);
-        *(short *)p = seg;
-        *(int *)(p + 2) = 0;
+        if (_dos_allocmem(bytes, (unsigned short *)&segment)) return 0;
+        regs.w.bx = segment;
+        regs.w.ax = 6;
+        int386(0x31, &regs, &regs);
+        block = (char *)((regs.x.ecx << 16) + regs.w.dx);
+        *(short *)block = segment;
+        *(int *)(block + 2) = 0;
     }
-    return p;
+    return block;
 }
 
-/* ---- from build/var/mod/parts/p40ee0.c */
-/* pf_dpmi_block_free, pf_dpmi_block_alloc: free / allocate a DPMI memory block with a 6-byte header (handle) */
-#include <i86.h>
-int pf_dpmi_block_free(int h)
+/* Frees a DPMI memory block (function 0502h) given its 32-bit handle (high word in si, low word in di); returns
+   nonzero on error. */
+int pf_dpmi_block_free(int handle)
 {
-    union REGS r;
-    r.w.si = h >> 16;
-    r.w.di = h;
-    r.w.ax = 0x502;
-    int386(0x31, &r, &r);
-    return (r.x.cflag & 1) != 0;
+    union REGS regs;
+    regs.w.si = handle >> 16;
+    regs.w.di = handle;
+    regs.w.ax = 0x502;
+    int386(0x31, &regs, &regs);
+    return (regs.x.cflag & 1) != 0;
 }
 
-/* ---- from build/var/mod/parts/p40f1c.c */
+/* Allocates a DPMI memory block of size bytes (function 0501h) and returns its linear address, or 0 on failure.
+   The first 6 bytes of the block are a header: a zero word and the DPMI handle (dword) for pf_dpmi_block_free. */
 char *pf_dpmi_block_alloc(int size)
 {
-    union REGS r; char *p; int h;
-    r.w.bx = size >> 16;
-    r.w.cx = size;
-    r.w.ax = 0x501;
-    int386(0x31, &r, &r);
-    if (r.x.cflag & 1) return 0;
-    p = (char *)((r.x.ebx << 16) + r.w.cx);
-    *(short *)p = 0;
-    h = r.x.esi << 16;
-    *(int *)(p + 2) = h + r.w.di;
-    return p;
+    union REGS regs; char *block; int handle;
+    regs.w.bx = size >> 16;
+    regs.w.cx = size;
+    regs.w.ax = 0x501;
+    int386(0x31, &regs, &regs);
+    if (regs.x.cflag & 1) return 0;
+    block = (char *)((regs.x.ebx << 16) + regs.w.cx);
+    *(short *)block = 0;
+    handle = regs.x.esi << 16;
+    *(int *)(block + 2) = handle + regs.w.di;
+    return block;
 }
 
-/* ---- from build/var/mod/parts/p40f8c.c */
-/* pf_dosmem_largest @ 00040f8c: size in bytes of the largest free DOS memory block (DPMI 0100h with bx = ffffh) */
-#include <i86.h>
+/* Returns the size in bytes of the largest free block of DOS memory (DPMI 0100h asked for 0xffff paragraphs fails
+   and reports the largest available block in bx); 0 if the call unexpectedly succeeds. */
 int pf_dosmem_largest(void)
 {
-    union REGS r, o;
-    r.x.eax = 0x100;
-    r.x.ebx = 0xffff;
-    int386(0x31, &r, &o);
-    if (o.x.cflag & 1) return o.x.ebx << 4;
+    union REGS request, reply;
+    request.x.eax = 0x100;
+    request.x.ebx = 0xffff;
+    int386(0x31, &request, &reply);
+    if (reply.x.cflag & 1) return reply.x.ebx << 4;
     return 0;
 }
 
-/* ---- from build/var/mod/parts/p40fcc.c */
-/* pf_dpmi_free_bytes @ 00040fcc: DPMI 0500h free memory information; returns the largest free block in bytes */
-#include <i86.h>
 #include <string.h>
+/* Returns the size in bytes of the largest free block of extended memory (DPMI 0500h, "get free memory
+   information": the first dword of the 48-byte result). */
 unsigned pf_dpmi_free_bytes(void)
 {
-    unsigned info[12]; union REGS r; struct SREGS s;
-    r.x.eax = 0x500;
-    memset(&s, 0, sizeof s);
-    s.es = FP_SEG((void __far *)info);
-    r.x.edi = (unsigned)info;
-    int386x(0x31, &r, &r, &s);
+    unsigned info[12]; union REGS regs; struct SREGS sregs;
+    regs.x.eax = 0x500;
+    memset(&sregs, 0, sizeof sregs);
+    sregs.es = FP_SEG((void __far *)info);
+    regs.x.edi = (unsigned)info;
+    int386x(0x31, &regs, &regs, &sregs);
     return info[0];
 }
 
-/* ---- from build/var/mod/parts/p41014.c */
-/* mem_fatal_error @ 00041014 */
+/* Fatal heap error: restores text mode, prints "Terminal Error: Trouble in memory management.", resets the mouse
+   driver, restores the interrupt vectors and exits with code 10. */
 extern void gfx_set_mode(int); extern void pf_dos_print(const char *); extern void mouse_reset(void); extern void irq_restore(void); extern void sys_exit(int);
 
 void mem_fatal_error(void)
@@ -144,47 +148,48 @@ void mem_fatal_error(void)
     sys_exit(10);
 }
 
-/* ---- from build/var/mod/parts/p41044.c */
-/* mem_max_block: tail call to the C library routine at 0x47afc (labelled _memmax in the function list) */
+/* Returns the size of the largest free block of the C heap (tail call into the library's _memmax). */
 extern unsigned _memmax(void);
 unsigned mem_max_block(void) { return _memmax(); }
 
-/* ---- from build/var/mod/parts/p4104c.c */
-/* mem_alloc @ 0004104c: allocate n bytes behind a 10-byte header; on failure free caches step by step and retry */
+/* Allocates size bytes behind a 10-byte header (the magic word MEM_MAGIC_ALLOCATED at +6) and returns the pointer
+   past the header.  When malloc fails the caches are released step by step and the allocation retried: first the
+   least recently used resource (res_evict_lru) as long as that finds one; when none is left, in turn all locked
+   resources but the font are unlocked, then every resource is released, and the third failure is fatal
+   (mem_fatal_error). */
 extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_release_all(void), mem_fatal_error(void);
-void *mem_alloc(int n)
+void *mem_alloc(int size)
 {
-    char *p; unsigned char tries = 0;
+    char *block; unsigned char stage = 0;
     do {
-        p = malloc(n + 10);
-        if (p == 0 && res_evict_lru(1) == 0) {
-            switch (tries) {
-            case 0: res_unlock_all_but_font(); tries++; break;
-            case 1: res_release_all(); tries++; break;
+        block = malloc(size + MEM_HEADER_SIZE);
+        if (block == 0 && res_evict_lru(1) == 0) {
+            switch (stage) {
+            case 0: res_unlock_all_but_font(); stage++; break;
+            case 1: res_release_all(); stage++; break;
             case 2: mem_fatal_error(); break;
             }
         }
-    } while (p == 0);
-    *(int *)(p + 6) = 0x12345678;
-    return p + 10;
+    } while (block == 0);
+    *(int *)(block + MEM_MAGIC_OFFSET) = MEM_MAGIC_ALLOCATED;
+    return block + MEM_HEADER_SIZE;
 }
 
-/* ---- from build/var/mod/parts/p410b0.c */
-/* mem_free @ 000410b0: checked free: the block header (10 bytes before p) carries a magic word */
+/* Frees a block from mem_alloc, checking the header magic word: a double free ("Attempt to free dealloc ptr.") or a
+   pointer that was never allocated here ("Attempt to free unalloc ptr.") is a fatal error; a freed block gets
+   MEM_MAGIC_FREED.
+   NOTE (original behaviour): the NULL test is made on the header address (p - 10), so mem_free(0) is not caught
+   by the "Attempt to free NULL pointer" warning and goes on to read memory below address 0. */
 extern void ui_msgbox(char *, char *), sys_fatal(char *);
-void mem_free(void *p)
+void mem_free(void *block)
 {
-    char *q = (char *)p - 10;
-    if (q == 0) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", q); return; }
-    if (*(int *)(q + 6) == 0xabcdef98) { sys_fatal("Attempt to free dealloc ptr."); return; }
-    if (*(int *)(q + 6) != 0x12345678) { sys_fatal("Attempt to free unalloc ptr."); return; }
-    *(int *)(q + 6) = 0xabcdef98;
-    free(q);
+    char *header = (char *)block - MEM_HEADER_SIZE;
+    if (header == 0) { ui_msgbox("Memory Warning: Attempt to free NULL pointer", header); return; }
+    if (*(int *)(header + MEM_MAGIC_OFFSET) == MEM_MAGIC_FREED) { sys_fatal("Attempt to free dealloc ptr."); return; }
+    if (*(int *)(header + MEM_MAGIC_OFFSET) != MEM_MAGIC_ALLOCATED) { sys_fatal("Attempt to free unalloc ptr."); return; }
+    *(int *)(header + MEM_MAGIC_OFFSET) = MEM_MAGIC_FREED;
+    free(header);
 }
 
-
-/* ---- module data _DATA 0005f6f8-0005f6fc: the error code sys_critical_error_handler (m3e340) stores; no module reads it. It lies after rand.o's
-   `next` and before __iob, where this module is loaded and has no other _DATA; the owner is inferred (round 76), as for its
-   CODE.1 twin DAT_000323d0 in m164b0. */
+/* The error code stored by sys_critical_error_handler; no module reads it. */
 unsigned g_dos_error_code = 0;
-/* ---- end of module data _DATA */
