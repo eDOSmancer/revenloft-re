@@ -9,123 +9,144 @@ unsigned char g_decal_near_valid[32];
 #include "c2res.h"
 #include "c2view.h"
 #include "c2world.h"
-/* Module: decal_draw_square, decal_draw_all */
-/* ---- from build/var/mod/parts/p44bb0.c */
-/* decal_draw_square @ 00044bb0: draw a wall decoration polygon for the four corner rows ys and distances ds (in 1/8 steps): front face, or the mirrored face when the decoration faces the other way */
+/* Floor and ceiling decals of the 3D view: textured quads laid on the floor or the ceiling of map cells that carry a
+   decal marker.  Entry points: decal_draw_all (called once per frame by the renderer) and decal_draw_square. */
 #include "world.h"
-struct PT { int x, y; };
-struct WD { unsigned char f0; unsigned char b0 : 5, back : 1, b6 : 2; unsigned char f2[7]; unsigned char pic; };
+
+/* rows of the 3D window used as the clip range of the quad drawer */
+#define DECAL_FLOOR_FIRST_ROW    0x84
+#define DECAL_FLOOR_LAST_ROW     0x103
+#define DECAL_CEILING_FIRST_ROW  4
+#define DECAL_CEILING_LAST_ROW   0x83
+#define DECAL_WINDOW_RADIUS      0xf     /* cells either side of the party that are scanned */
+
+struct screen_point { int x, y; };
+/* the marker record as decal_draw_square sees it: pic = texture number, back = 1 for the ceiling face */
+struct decal_marker { unsigned char unk_00; unsigned char unk_bits0 : 5, back : 1, unk_bits6 : 2; unsigned char unk_02[7]; unsigned char pic; };
 extern int g_sintab_tile_count, g_view_scale_table[], g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
 
-extern char *res_get(int, int); extern void view_draw_decal_quad(struct PT *);
-void decal_draw_square(int *ys, int *ds, struct WD *w)
+extern char *res_get(int, int); extern void view_draw_decal_quad(struct screen_point *);
+
+/* Draws one decal.  corner_rows[0..3] are the screen rows and corner_dists[0..3] the projected distances (1/8 steps,
+   0 = not visible) of the four corners of a map cell, in the order near-left, near-right, far-right, far-left.  The
+   corner distances are converted to screen widths through the view scale table; the left/right screen columns of the
+   quad follow from them.  If any corner has no distance nothing is drawn.  A marker with back = 0 is drawn as a
+   floor quad (if the floors option is on), otherwise as a ceiling quad (if the ceiling option is on); the second
+   point array is the mirrored polygon used for the ceiling.  Note: corner_dists is modified (divided by 8). */
+void decal_draw_square(int *corner_rows, int *corner_dists, struct decal_marker *marker)
 {
-    struct PT p1[4], p2[4]; int i, h, c;
+    struct screen_point floor_quad[4], ceiling_quad[4]; int i, half_width, centre;
     for (i = 0; i < 4; i++) {
-        ds[i] >>= 3;
-        if (ds[i] > g_sintab_tile_count) ds[i] = g_sintab_tile_count;
-        if (ds[i]) {
-            h = g_view_scale_table[ds[i]];
-            c = h / 8 + 0x80;
-            p1[i].y = ys[i];
-            if (i & 1) p2[i ^ 2].y = ys[i];
-            else p2[i].y = ys[i];
-            p1[i].x = c + h / 2;
-            if (i & 1) p2[i ^ 2].x = c - h / 2;
-            else p2[i].x = c - h / 2;
+        corner_dists[i] >>= 3;
+        if (corner_dists[i] > g_sintab_tile_count) corner_dists[i] = g_sintab_tile_count;
+        if (corner_dists[i]) {
+            half_width = g_view_scale_table[corner_dists[i]];
+            centre = half_width / 8 + 0x80;
+            floor_quad[i].y = corner_rows[i];
+            if (i & 1) ceiling_quad[i ^ 2].y = corner_rows[i];
+            else ceiling_quad[i].y = corner_rows[i];
+            floor_quad[i].x = centre + half_width / 2;
+            if (i & 1) ceiling_quad[i ^ 2].x = centre - half_width / 2;
+            else ceiling_quad[i].x = centre - half_width / 2;
         } else return;
     }
-    if (!w->back) {
+    if (!marker->back) {
         if (g_opt_floors) {
-            g_quad_texture = res_get(w->pic + g_res_base_textures, 4);
+            g_quad_texture = res_get(marker->pic + g_res_base_textures, 4);
             g_quad_texture += 2;
-            g_quad_clip_row_min = 0x84;
-            g_quad_clip_row_max = 0x103;
-            view_draw_decal_quad(p1);
+            g_quad_clip_row_min = DECAL_FLOOR_FIRST_ROW;
+            g_quad_clip_row_max = DECAL_FLOOR_LAST_ROW;
+            view_draw_decal_quad(floor_quad);
         }
     } else if (g_opt_ceiling) {
-        g_quad_texture = res_get(w->pic + g_res_base_textures, 4);
+        g_quad_texture = res_get(marker->pic + g_res_base_textures, 4);
         g_quad_texture += 2;
-        g_quad_clip_row_min = 4;
-        g_quad_clip_row_max = 0x83;
-        view_draw_decal_quad(p2);
+        g_quad_clip_row_min = DECAL_CEILING_FIRST_ROW;
+        g_quad_clip_row_max = DECAL_CEILING_LAST_ROW;
+        view_draw_decal_quad(ceiling_quad);
     }
 }
 
-/* ---- from build/var/mod/parts/p44de8.c */
-/* decal_draw_all @ 00044de8: draw the wall decorations around the party (30x30 squares): project the square corners row by row (two corner rows cached in g_decal_near_corner/g_decal_far_corner) and draw each decorated wall marker */
-union FX { int v; struct { unsigned short f; short i; } s; };
+union fixed_16_16 { int whole; struct { unsigned short frac; short integer; } part; };
+/* one projected cell corner: screen row and distance (0 = behind the viewer) */
 struct SD { short y; unsigned short d; };
-struct MK { unsigned char kind; unsigned char b0 : 3, b3 : 1, deco : 1, b5 : 3; };
+struct cell_marker { unsigned char kind; unsigned char unk_bits0 : 3, unk_bit3 : 1, deco : 1, unk_bits5 : 3; };
 extern struct SD g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
 extern int g_party_x, g_party_y; 
 extern void *memset(void *, int, unsigned), *memmove(void *, const void *, unsigned);
-extern struct MK *level_find_cell_object(int, int); extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
+extern struct cell_marker *level_find_cell_object(int, int); extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
+
+/* Draws the decals around the party: scans the cells in a 30 x 30 window centred on the party (clipped to the level
+   size) column by column and, for every cell whose wall-object record has the decal bit, projects the four cell
+   corners to the screen and calls decal_draw_square.  The projected corners of two neighbouring rows are cached in
+   g_decal_near_corner / g_decal_far_corner (with valid flags) and shifted by one row after each column; the cache is
+   reset first.  Kind-3 markers without their bit 3 are skipped without ending the current run of decal cells.
+   Reads only; draws into the back page. */
 void decal_draw_all(void)
 {
-    int ys[4], ds[4], x0, y0, r, c, k, y1; union FX px, py; int x1; struct MK *p; char open;
+    int corner_rows[4], corner_dists[4], x_first, y_first, cell_x, cell_y, k, y_end; union fixed_16_16 proj_a, proj_b; int x_end; struct cell_marker *marker; char in_run;
     memset(g_decal_near_corner, 0, 0x80);
     memset(g_decal_far_corner, 0, 0x80);
     memset(g_decal_near_valid, 0, 0x20);
     memset(g_decal_far_valid, 0, 0x20);
-    px.s.f = py.s.f = 0;
-    x0 = ((short *)&g_party_x)[1] - 0xf;
-    x1 = ((short *)&g_party_x)[1] + 0xf;
-    y0 = ((short *)&g_party_y)[1] - 0xf;
-    y1 = ((short *)&g_party_y)[1] + 0xf;
-    if (x0 < 0) x0 = 0;
-    if (x1 > B00075618_b1.width) x1 = B00075618_b1.width;
-    if (y0 < 0) y0 = 0;
-    if (y1 > B00075618_b1.height) y1 = B00075618_b1.height;
-    for (r = x0; r < x1; r++) {
-        open = 0;
-        for (c = y0, k = 0; c < y1; c++, k++) {
-            p = level_find_cell_object(r, c);
-            if (p) {
-                if (p->deco) {
-                    if (p->kind == 3) {
-                        if (!p->b3) continue;
+    proj_a.part.frac = proj_b.part.frac = 0;
+    x_first = ((short *)&g_party_x)[1] - DECAL_WINDOW_RADIUS;
+    x_end = ((short *)&g_party_x)[1] + DECAL_WINDOW_RADIUS;
+    y_first = ((short *)&g_party_y)[1] - DECAL_WINDOW_RADIUS;
+    y_end = ((short *)&g_party_y)[1] + DECAL_WINDOW_RADIUS;
+    if (x_first < 0) x_first = 0;
+    if (x_end > B00075618_b1.width) x_end = B00075618_b1.width;
+    if (y_first < 0) y_first = 0;
+    if (y_end > B00075618_b1.height) y_end = B00075618_b1.height;
+    for (cell_x = x_first; cell_x < x_end; cell_x++) {
+        in_run = 0;
+        for (cell_y = y_first, k = 0; cell_y < y_end; cell_y++, k++) {
+            marker = level_find_cell_object(cell_x, cell_y);
+            if (marker) {
+                if (marker->deco) {
+                    if (marker->kind == 3) {
+                        if (!marker->unk_bit3) continue;
                     }
-                    if (!open) {
-                        open = 1;
+                    if (!in_run) {
+                        in_run = 1;
                         if (!g_decal_near_valid[k]) {
-                            px.s.i = c;
-                            py.s.i = r;
-                            view_project_point(px.v, py.v, &g_decal_near_corner[k].y, &g_decal_near_corner[k].d);
+                            proj_a.part.integer = cell_y;
+                            proj_b.part.integer = cell_x;
+                            view_project_point(proj_a.whole, proj_b.whole, &g_decal_near_corner[k].y, &g_decal_near_corner[k].d);
                             g_decal_near_corner[k].y += 0x20;
                             g_decal_near_valid[k] = 1;
                         }
-                        px.s.i = c;
-                        py.s.i = r + 1;
-                        view_project_point(px.v, py.v, &g_decal_far_corner[k].y, &g_decal_far_corner[k].d);
+                        proj_a.part.integer = cell_y;
+                        proj_b.part.integer = cell_x + 1;
+                        view_project_point(proj_a.whole, proj_b.whole, &g_decal_far_corner[k].y, &g_decal_far_corner[k].d);
                         g_decal_far_corner[k].y += 0x20;
                         g_decal_far_valid[k] = 1;
                     }
                     if (!g_decal_near_valid[k + 1]) {
-                        px.s.i = c + 1;
-                        py.s.i = r;
-                        view_project_point(px.v, py.v, &g_decal_near_corner[k + 1].y, &g_decal_near_corner[k + 1].d);
+                        proj_a.part.integer = cell_y + 1;
+                        proj_b.part.integer = cell_x;
+                        view_project_point(proj_a.whole, proj_b.whole, &g_decal_near_corner[k + 1].y, &g_decal_near_corner[k + 1].d);
                         g_decal_near_corner[k + 1].y += 0x20;
                         g_decal_near_valid[k + 1] = 1;
                     }
-                    px.s.i = c + 1;
-                    py.s.i = r + 1;
-                    view_project_point(px.v, py.v, &g_decal_far_corner[k + 1].y, &g_decal_far_corner[k + 1].d);
+                    proj_a.part.integer = cell_y + 1;
+                    proj_b.part.integer = cell_x + 1;
+                    view_project_point(proj_a.whole, proj_b.whole, &g_decal_far_corner[k + 1].y, &g_decal_far_corner[k + 1].d);
                     g_decal_far_corner[k + 1].y += 0x20;
                     g_decal_far_valid[k + 1] = 1;
                     if (g_decal_near_corner[k].d && g_decal_near_corner[k + 1].d && g_decal_far_corner[k].d && g_decal_far_corner[k + 1].d) {
-                        ys[0] = g_decal_near_corner[k].y;
-                        ds[0] = g_decal_near_corner[k].d;
-                        ys[1] = g_decal_near_corner[k + 1].y;
-                        ds[1] = g_decal_near_corner[k + 1].d;
-                        ys[2] = g_decal_far_corner[k + 1].y;
-                        ds[2] = g_decal_far_corner[k + 1].d;
-                        ys[3] = g_decal_far_corner[k].y;
-                        ds[3] = g_decal_far_corner[k].d;
-                        decal_draw_square(ys, ds, p);
+                        corner_rows[0] = g_decal_near_corner[k].y;
+                        corner_dists[0] = g_decal_near_corner[k].d;
+                        corner_rows[1] = g_decal_near_corner[k + 1].y;
+                        corner_dists[1] = g_decal_near_corner[k + 1].d;
+                        corner_rows[2] = g_decal_far_corner[k + 1].y;
+                        corner_dists[2] = g_decal_far_corner[k + 1].d;
+                        corner_rows[3] = g_decal_far_corner[k].y;
+                        corner_dists[3] = g_decal_far_corner[k].d;
+                        decal_draw_square(corner_rows, corner_dists, marker);
                     }
-                } else open = 0;
-            } else open = 0;
+                } else in_run = 0;
+            } else in_run = 0;
         }
         memmove(g_decal_near_corner, g_decal_far_corner, 0x80);
         memset(g_decal_far_corner, 0, 0x80);
@@ -133,4 +154,3 @@ void decal_draw_all(void)
         memset(g_decal_far_valid, 0, 0x20);
     }
 }
-
