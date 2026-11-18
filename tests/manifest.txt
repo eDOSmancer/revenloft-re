@@ -15,7 +15,7 @@ irq       1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700
 irqint    1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=int
 mcb       1,2   unit/t_mcb.c      link=fix/fire_mcb.asm,a373e7 stubs
 irqauto   1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
-irqhw     1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=hw slow verdict timeout=40
+irqhw     1,2   unit/t_irq.c      link=fix/adj_irq.asm,m40700 args=hw slow timeout=40
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
 chars1    1     program           replace=m17f50,m1cef0 fakes=fake/code1/irq.c,fake/code1/mouse.c,fake/script.c,fake/fire.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
 world1    2     program           replace=m40700,m43aa0 fakes=fake/code2/irq.c,fake/code2/mouse.c,fake/script.c,fake/fire.asm script=integ/world1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS exit=4d files=WORK/SAVE.DAT,WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=90

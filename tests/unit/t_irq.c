@@ -142,15 +142,15 @@ int main(int argc, char **argv)
     printf("-- timer handler fired by the hardware\n");
     outp(0x21, (inp(0x21) & ~1) | 2);        /* IRQ0 on, IRQ1 still masked */
     hook_calls = 0; b0 = bios(); t0 = FUN_00040700(); n = ticks_in_seconds(5); r18 = n;
-    t_range("ticks in 5 RTC seconds (18.2 Hz)", n, 68, 114);
-    t_range("hook calls = ticks", hook_calls - (FUN_00040700() - t0), 0, 0);
-    t_range("BIOS ticks = handler ticks", (bios() - b0) - hook_calls, -1, 1);
-    t_range("PIT reloads per 40 ticks (mode 3: 2)", wraps_per_ticks(40), 78, 82);
+    t_measure("ticks in 5 RTC seconds (18.2 Hz)", n, 68, 114);
+    t_measure("hook calls = ticks", hook_calls - (FUN_00040700() - t0), 0, 0);
+    t_measure("BIOS ticks = handler ticks", (bios() - b0) - hook_calls, -1, 1);
+    t_measure("PIT reloads per 40 ticks (mode 3: 2)", wraps_per_ticks(40), 78, 82);
     _disable(); outp(0x43, 0x36); outp(0x40, 0x9c); outp(0x40, 0x2e); _enable();     /* divisor 11932: 100 Hz */
     n = ticks_in_seconds(5);
-    t_range("ticks in 5 RTC seconds (100 Hz)", n, 375, 625);
-    t_range("rate ratio x 100 (65536 / 11932 = 549)", n * 100 / (r18 ? r18 : 1), 440, 660);
-    t_range("PIT reloads per 200 ticks", wraps_per_ticks(200), 394, 406);
+    t_measure("ticks in 5 RTC seconds (100 Hz)", n, 375, 625);
+    t_measure("rate ratio x 100 (65536 / 11932 = 549)", n * 100 / (r18 ? r18 : 1), 440, 660);
+    t_measure("PIT reloads per 200 ticks", wraps_per_ticks(200), 394, 406);
     _disable(); outp(0x43, 0x36); outp(0x40, 0); outp(0x40, 0); _enable();           /* back to 65536 */
     outp(0x21, inp(0x21) | 3);
     }

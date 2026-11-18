@@ -1,4 +1,4 @@
-# irqhw CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0ddb60a3b4ae
+# irqhw CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 96a78db98a14
 -- install
 installed flag                               1
 vector 8 = timer handler                     1
@@ -15,13 +15,13 @@ game hook calls                              100
 chained calls to the old handler             100
 BIOS ticks (IRQ0 masked)                     0
 -- timer handler fired by the hardware
-ticks in 5 RTC seconds (18.2 Hz)             91  (allowed 68..114)
-hook calls = ticks                           0  (allowed 0..0)
-BIOS ticks = handler ticks                   0  (allowed -1..1)
-PIT reloads per 40 ticks (mode 3: 2)         80  (allowed 78..82)
-ticks in 5 RTC seconds (100 Hz)              500  (allowed 375..625)
-rate ratio x 100 (65536 / 11932 = 549)       549  (allowed 440..660)
-PIT reloads per 200 ticks                    399  (allowed 394..406)
+ticks in 5 RTC seconds (18.2 Hz)             within 68..114: yes
+hook calls = ticks                           within 0..0: yes
+BIOS ticks = handler ticks                   within -1..1: yes
+PIT reloads per 40 ticks (mode 3: 2)         within 78..82: yes
+ticks in 5 RTC seconds (100 Hz)              within 375..625: yes
+rate ratio x 100 (65536 / 11932 = 549)       within 440..660: yes
+PIT reloads per 200 ticks                    within 394..406: yes
 -- keyboard handler: scan code through the controller (command D2h), handler via the vector
 port 60h after injecting 1e                  30
 port 60h after injecting 9e                  158

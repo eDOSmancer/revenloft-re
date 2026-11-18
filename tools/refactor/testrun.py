@@ -29,7 +29,8 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               as G: and the test gets `G:\\` as its last argument; skipped when GAMEDIR is empty; the
                               expected file is kept under tests/expected-local/ (ignored by git)
               slow            run by `make test-slow` only;  verdict  compare only the PASSED / FAILED line (output
-                              that depends on real time);  timeout=S  seconds this test may take (default 30)
+                              that depends on real time; t_measure() makes that unnecessary: its output says only "within lo..hi",
+              the measured value goes to MEASURE.LOG, which the runner prints and never compares);  timeout=S  seconds this test may take (default 30)
 Every test executable is linked with the program's own linker and C library (CODE.1: 9.5b with the patch libraries
 of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2, bound with the game's DOS/4GW
 Professional loader (build.cfg LOADER) and run under it.  All tests of a program are compiled and linked in ONE
@@ -330,6 +331,10 @@ def run_unit(tests, prog, cfg, verbose):
         rest = []
         for k, t in enumerate(todo):
             txt = result(root, t)
+            ml = os.path.join(root, t.name.upper(), 'MEASURE.LOG')     # measured values (t_measure): shown, never compared
+            if os.path.exists(ml):
+                print('    %s %s measured (%s):' % (prog, t.name, os.path.relpath(ml, ROOT)))
+                for l in open(ml, errors='replace'): print('      ' + l.rstrip())
             if finished(txt): out[t.name] = (txt, [])
             elif dt < limit - 1: out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
             else:                                       # the session was killed: the first test without an end hung it

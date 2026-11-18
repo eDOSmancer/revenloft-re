@@ -33,6 +33,14 @@ void t_range(const char *what, long got, long lo, long hi)
     printf("%-44s %ld  (allowed %ld..%ld)%s\n", what, got, lo, hi, bad ? "  <-- OUT OF RANGE" : ""); fflush(stdout);
 }
 
+void t_measure(const char *what, long got, long lo, long hi)
+{
+    int bad = got < lo || got > hi; FILE *f = fopen("MEASURE.LOG", "a");
+    if (bad) t_fails++;
+    printf("%-44s within %ld..%ld: %s\n", what, lo, hi, bad ? "NO  <-- OUT OF RANGE" : "yes"); fflush(stdout);
+    if (f) { fprintf(f, "%-44s %ld  (allowed %ld..%ld)%s\n", what, got, lo, hi, bad ? "  <-- OUT OF RANGE" : ""); fclose(f); }
+}
+
 void t_prop(const char *what, int ok)
 {
     if (ok) return;

@@ -32,6 +32,9 @@ extern int t_fails;                         /* property failures so far */
 void t_line(const char *fmt, ...);          /* printf + flush (output survives a crash of the test) */
 void t_check(const char *what, long got, long want);          /* property: equal; one line */
 void t_range(const char *what, long got, long lo, long hi);   /* property: lo <= got <= hi; one line */
+void t_measure(const char *what, long got, long lo, long hi);  /* t_range for measured values (real time): the
+                                            output says only in range or not (stable goldens); the value goes to
+                                            MEASURE.LOG in the test's directory, which is not compared */
 void t_prop(const char *what, int ok);      /* counts a failure, prints a line only when it fails */
 void t_hex(const char *label, const void *p, unsigned n);     /* label=<hex bytes> as one line */
 int t_done(void);                           /* last line PASSED / FAILED; returns the exit status for main */
