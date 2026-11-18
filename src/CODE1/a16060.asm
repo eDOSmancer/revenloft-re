@@ -10,27 +10,27 @@ extrn mouse_event_callback:near
 extrn __GETDS:near
 extrn g_vga_state:byte
 _DATA segment dword public use32 'DATA'
-DAT_00031360 label byte
+s_pad_00031360 label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 00031360  ........
-DAT_00031368 label byte
+s_mouse_cb_busy label byte
     db 000h    ; 00031368  .
-DAT_00031369 label byte
+s_mouse_cb_saved_map_mask label byte
     db 000h    ; 00031369  .
-DAT_0003136a label byte
+s_mouse_cb_saved_seq_index label byte
     db 000h    ; 0003136a  .
-DAT_0003136b label byte
+s_mouse_cb_saved_gc_mode label byte
     db 000h    ; 0003136b  .
-DAT_0003136c label byte
+s_mouse_cb_saved_gc_index label byte
     db 000h    ; 0003136c  .
-DAT_0003136d label byte
+s_mouse_cb_saved_read_map label byte
     db 000h    ; 0003136d  .
-DAT_0003136e label byte
+s_mouse_cb_stack label byte
     db 4177 dup(0)    ; 0003136e
-DAT_000323bf label byte
+s_mouse_cb_stack_top label byte
     db 000h, 000h, 000h, 000h    ; 000323bf  ....
-DAT_000323c3 label byte
+s_mouse_cb_saved_ss label byte
     db 000h, 000h    ; 000323c3  ..
-DAT_000323c5 label byte
+s_mouse_cb_saved_esp label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 000323c5  .......
 _DATA ends
 _TEXT segment para public use32 'CODE'
@@ -44,31 +44,31 @@ L_00016060:
     mov ebx, 0x54
 L_00016068:
     mov al, byte ptr [ebx + g_vga_state]
-    mov byte ptr [ebx + DAT_0003136e], al
+    mov byte ptr [ebx + s_mouse_cb_stack], al
     dec ebx
     jge short L_00016068
     mov dx, 0x3c4
     in al, dx
-    mov byte ptr [DAT_0003136a], al
+    mov byte ptr [s_mouse_cb_saved_seq_index], al
     mov al, 2
     out dx, al
     inc dx
     in al, dx
-    mov byte ptr [DAT_00031369], al
+    mov byte ptr [s_mouse_cb_saved_map_mask], al
     mov dx, 0x3ce
     in al, dx
-    mov byte ptr [DAT_0003136c], al
+    mov byte ptr [s_mouse_cb_saved_gc_index], al
     mov al, 5
     out dx, al
     inc dx
     in al, dx
-    mov byte ptr [DAT_0003136b], al
+    mov byte ptr [s_mouse_cb_saved_gc_mode], al
     dec dx
     mov al, 4
     out dx, al
     inc dx
     in al, dx
-    mov byte ptr [DAT_0003136d], al
+    mov byte ptr [s_mouse_cb_saved_read_map], al
     org $
     pop eax
     pop edx
@@ -82,24 +82,24 @@ L_000160b4:
     push eax
     mov ebx, 0x54
 L_000160bc:
-    mov al, byte ptr [ebx + DAT_0003136e]
+    mov al, byte ptr [ebx + s_mouse_cb_stack]
     mov byte ptr [ebx + g_vga_state], al
     dec ebx
     jge short L_000160bc
     mov dx, 0x3c4
     mov al, 2
-    mov ah, byte ptr [DAT_00031369]
+    mov ah, byte ptr [s_mouse_cb_saved_map_mask]
     out dx, ax
-    mov al, byte ptr [DAT_0003136a]
+    mov al, byte ptr [s_mouse_cb_saved_seq_index]
     out dx, al
     mov dx, 0x3ce
     mov al, 5
-    mov ah, byte ptr [DAT_0003136b]
+    mov ah, byte ptr [s_mouse_cb_saved_gc_mode]
     out dx, ax
     mov al, 4
-    mov ah, byte ptr [DAT_0003136d]
+    mov ah, byte ptr [s_mouse_cb_saved_read_map]
     out dx, ax
-    mov al, byte ptr [DAT_0003136c]
+    mov al, byte ptr [s_mouse_cb_saved_gc_index]
     org $
     out dx, al
     pop eax
@@ -119,17 +119,17 @@ mouse_callback_stub:
     call __GETDS
     push ds
     pop es
-    cmp byte ptr [DAT_00031368], 0
+    cmp byte ptr [s_mouse_cb_busy], 0
     jne short L_0001617a
-    mov byte ptr [DAT_00031368], 1
-    mov word ptr [DAT_000323c3], ss
-    mov dword ptr [DAT_000323c5], esp
+    mov byte ptr [s_mouse_cb_busy], 1
+    mov word ptr [s_mouse_cb_saved_ss], ss
+    mov dword ptr [s_mouse_cb_saved_esp], esp
     cli
-    mov dword ptr [DAT_0003136e], eax
+    mov dword ptr [s_mouse_cb_stack], eax
     mov ax, ds
     db 08eh, 0d0h    ; mov ss, eax (WASM rejects it)
-    mov esp, offset DAT_000323bf
-    mov eax, dword ptr [DAT_0003136e]
+    mov esp, offset s_mouse_cb_stack_top
+    mov eax, dword ptr [s_mouse_cb_stack]
     and esi, 0xffff
     shl esi, 4
     push esi
@@ -141,10 +141,10 @@ mouse_callback_stub:
     call mouse_event_callback
     add esp, 8
     call L_000160b4
-    mov esp, dword ptr [DAT_000323c5]
+    mov esp, dword ptr [s_mouse_cb_saved_esp]
     db 08eh, 015h
-    dd offset DAT_000323c3    ; mov ss, word ptr [0x23c3] (WASM encodes it differently)
-    mov byte ptr [DAT_00031368], 0
+    dd offset s_mouse_cb_saved_ss    ; mov ss, word ptr [0x23c3] (WASM encodes it differently)
+    mov byte ptr [s_mouse_cb_busy], 0
 L_0001617a:
     pop gs
     pop fs

@@ -8,7 +8,7 @@ _TEXT segment para public use32 'CODE'
 _TEXT ends
 extrn vga_pixel_address:near
 _DATA segment dword public use32 'DATA'
-DAT_00032f88 label byte
+s_blit_colour_map label byte
     db 000h, 001h, 002h, 003h, 004h, 005h, 006h, 007h, 008h, 009h, 00ah, 00bh, 00ch, 00dh, 00eh, 00fh    ; 00032f88  ................
     db 010h, 011h, 012h, 013h, 014h, 015h, 016h, 017h, 018h, 019h, 01ah, 01bh, 01ch, 01dh, 01eh, 01fh    ; 00032f98  ................
     db 020h, 021h, 022h, 023h, 024h, 025h, 026h, 027h, 028h, 029h, 02ah, 02bh, 02ch, 02dh, 02eh, 02fh    ; 00032fa8   !"#$%&'()*+,-./
@@ -159,7 +159,7 @@ L_0001c8a6:
     org 038h
     mov ebx, dword ptr [ebp + 0xc]
     xchg ebx, ebp
-    mov ebx, offset DAT_00032f88
+    mov ebx, offset s_blit_colour_map
     org 010bh
     jmp short L_0001c8ad
 L_0001c8ad:
@@ -483,7 +483,7 @@ L_0001cb66:
 L_0001cb6f:
     db 0dfh
     movzx ebx, byte ptr [esi]
-    mov al, byte ptr [ebx + DAT_00032f88]
+    mov al, byte ptr [ebx + s_blit_colour_map]
 L_0001cb79:
     mov byte ptr [edi], al
     add edi, 0x50
@@ -537,7 +537,7 @@ gfx_set_colour_map:
     push edi
     push esi
     push ecx
-    mov edi, offset DAT_00032f88
+    mov edi, offset s_blit_colour_map
     mov esi, dword ptr [ebp + 8]
     mov ecx, 0x40
     rep movsd

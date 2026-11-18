@@ -10,47 +10,47 @@ _DATA segment dword public use32 'DATA'
 public g_vga_state
 g_vga_state label byte
     db 000h    ; 0005efe0  .
-DAT_0005efe1 label byte
+s_vga_keep_screen label byte
     db 000h, 000h, 000h, 000h    ; 0005efe1  ....
-DAT_0005efe5 label byte
+s_vga_mode label byte
     db 000h, 000h, 000h, 000h    ; 0005efe5  ....
-DAT_0005efe9 label byte
+s_vga_draw_page label byte
     db 000h, 000h, 000h, 000h    ; 0005efe9  ....
-DAT_0005efed label byte
+s_vga_row_shift_a label byte
     db 000h, 000h, 000h, 000h    ; 0005efed  ....
-DAT_0005eff1 label byte
+s_vga_row_shift_b label byte
     db 000h, 000h, 000h, 000h    ; 0005eff1  ....
-DAT_0005eff5 label byte
+s_vga_split_row label byte
     db 000h, 000h, 000h, 000h    ; 0005eff5  ....
-DAT_0005eff9 label byte
+s_vga_row_bytes label byte
     db 000h, 000h, 000h, 000h    ; 0005eff9  ....
-DAT_0005effd label byte
+s_vga_rows label byte
     db 000h, 000h, 000h, 000h    ; 0005effd  ....
-DAT_0005f001 label byte
+s_vga_draw_base label byte
     db 000h, 000h, 000h, 000h    ; 0005f001  ....
-DAT_0005f005 label byte
+s_vga_page_size_div16 label byte
     db 000h, 000h, 000h, 000h    ; 0005f005  ....
-DAT_0005f009 label byte
+s_vga_scratch label byte
     db 000h, 000h, 000h, 000h    ; 0005f009  ....
-DAT_0005f00d label byte
+s_clip_skip_head label byte
     db 000h, 000h, 000h, 000h    ; 0005f00d  ....
-DAT_0005f011 label byte
+s_clip_skip_tail label byte
     db 000h, 000h, 000h, 000h    ; 0005f011  ....
-DAT_0005f015 label byte
+s_clip_rows label byte
     db 000h, 000h, 000h, 000h    ; 0005f015  ....
-DAT_0005f019 label byte
+s_clip_left_bytes label byte
     db 000h, 000h, 000h, 000h    ; 0005f019  ....
-DAT_0005f01d label byte
+s_clip_right_bytes label byte
     db 000h, 000h, 000h, 000h    ; 0005f01d  ....
-DAT_0005f021 label byte
+s_clip_cols label byte
     db 000h, 000h, 000h, 000h    ; 0005f021  ....
-DAT_0005f025 label byte
+s_clip_phase label byte
     db 000h, 000h, 000h, 000h    ; 0005f025  ....
-DAT_0005f029 label byte
+s_clip_partial_flag label byte
     db 000h, 000h, 000h, 000h    ; 0005f029  ....
-DAT_0005f02d label byte
+s_clip_planes_skipped label byte
     db 000h, 000h, 000h, 000h    ; 0005f02d  ....
-DAT_0005f031 label byte
+s_clip_plane_count label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 0005f031  .......
 _DATA ends
 _TEXT segment para public use32 'CODE'
@@ -89,22 +89,22 @@ pf_video_set_mode:
     push ecx
     push ebx
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [DAT_0005efe1], eax
-    and dword ptr [DAT_0005efe1], 0x80
+    mov dword ptr [s_vga_keep_screen], eax
+    and dword ptr [s_vga_keep_screen], 0x80
     and eax, 0x7f
-    mov dword ptr [DAT_0005efe5], eax
-    mov dword ptr [DAT_0005eff5], 0xc8
-    mov dword ptr [DAT_0005eff9], 0x50
-    mov dword ptr [DAT_0005f001], 0xa0000
-    mov dword ptr [DAT_0005efe9], 0
+    mov dword ptr [s_vga_mode], eax
+    mov dword ptr [s_vga_split_row], 0xc8
+    mov dword ptr [s_vga_row_bytes], 0x50
+    mov dword ptr [s_vga_draw_base], 0xa0000
+    mov dword ptr [s_vga_draw_page], 0
     mov byte ptr [g_vga_state], 0
-    mov dword ptr [DAT_0005f005], 0x400
-    mov dword ptr [DAT_0005efed], 4
-    mov dword ptr [DAT_0005eff1], 2
+    mov dword ptr [s_vga_page_size_div16], 0x400
+    mov dword ptr [s_vga_row_shift_a], 4
+    mov dword ptr [s_vga_row_shift_b], 2
     call L_0003ab98
-    cmp dword ptr [DAT_0005efe5], 3
+    cmp dword ptr [s_vga_mode], 3
     jne short L_000399b8
-    mov dword ptr [DAT_0005f005], 0x800
+    mov dword ptr [s_vga_page_size_div16], 0x800
 L_000399b8:
     mov ah, 0xf
     int 0x10
@@ -145,7 +145,7 @@ L_000399c6:
     out dx, al
     inc dx
     in al, dx
-    cmp dword ptr [DAT_0005efe5], 3
+    cmp dword ptr [s_vga_mode], 3
     jne short L_00039a17
     and al, 0xe0
     jmp short L_00039a19
@@ -173,13 +173,13 @@ L_00039a19:
     call L_0003ac10
     mov ebx, 0xc8
     mov ecx, 0x140
-    cmp dword ptr [DAT_0005efe5], 3
+    cmp dword ptr [s_vga_mode], 3
     jne short L_00039a56
     shl ebx, 1
 L_00039a56:
-    mov dword ptr [DAT_0005effd], ebx
+    mov dword ptr [s_vga_rows], ebx
     mov ax, 0x20d
-    mov dword ptr [DAT_0005efe1], 0
+    mov dword ptr [s_vga_keep_screen], 0
     org $
     mov edi, dword ptr [ebp + 0xc]
     mov byte ptr [edi + 1], ah
@@ -348,7 +348,7 @@ L_00039b91:
     db 032h, 0d2h    ; xor dl, dl (WASM encodes it differently)
     db 033h, 0f6h    ; xor esi, esi (WASM encodes it differently)
 L_00039ba5:
-    mov edi, dword ptr [DAT_0005eff9]
+    mov edi, dword ptr [s_vga_row_bytes]
     db 02bh, 0feh    ; sub edi, esi (WASM encodes it differently)
     dec edi
     cmp dl, 0
@@ -416,7 +416,7 @@ L_00039c24:
     db 08bh, 0e8h    ; mov ebp, eax (WASM encodes it differently)
     mov ax, 0xff02
     out dx, ax
-    mov eax, dword ptr [DAT_0005eff9]
+    mov eax, dword ptr [s_vga_row_bytes]
     org 03d9h
     mov ecx, dword ptr [ebp + 0x14]
     sub ecx, dword ptr [ebp + 0xc]
@@ -464,7 +464,7 @@ L_00039d4e:
     pop ecx
     inc ecx
     pop ebx
-    xchg dword ptr [DAT_0005f009], eax
+    xchg dword ptr [s_vga_scratch], eax
     org 0301h
     mul esi
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
@@ -580,7 +580,7 @@ pf_video_draw_line:
     mov ah, byte ptr [g_vga_state]
     mov al, 3
     out dx, ax
-    mov esi, dword ptr [DAT_0005eff9]
+    mov esi, dword ptr [s_vga_row_bytes]
     org 044fh
     jmp dword ptr [ebp - 0xc]
     xchg ebx, ebx
@@ -678,7 +678,7 @@ L_00039e2c:
 L_00039e2f:
     mov ah, byte ptr [edi]
     mov byte ptr [edi], al
-    xchg dword ptr [DAT_0005f009], eax
+    xchg dword ptr [s_vga_scratch], eax
     shl ah, 1
     and ah, 0xf
     db 00ah, 0e4h    ; or ah, ah (WASM encodes it differently)
@@ -687,7 +687,7 @@ L_00039e2f:
     inc edi
 L_00039e45:
     out dx, ax
-    xchg dword ptr [DAT_0005f009], eax
+    xchg dword ptr [s_vga_scratch], eax
     db 00bh, 0f6h    ; or esi, esi (WASM encodes it differently)
     jns short L_00039e59
     add esi, dword ptr [ebp - 4]
@@ -714,7 +714,7 @@ L_00039e67:
     jne short L_00039e67
     jmp short L_00039e99
 L_00039e79:
-    xchg dword ptr [DAT_0005f009], eax
+    xchg dword ptr [s_vga_scratch], eax
     shl ah, 1
     and ah, 0xf
     db 00ah, 0e4h    ; or ah, ah (WASM encodes it differently)
@@ -723,7 +723,7 @@ L_00039e79:
     inc edi
 L_00039e8b:
     out dx, ax
-    xchg dword ptr [DAT_0005f009], eax
+    xchg dword ptr [s_vga_scratch], eax
     org $
     add esi, dword ptr [ebp - 8]
     dec ecx
@@ -750,7 +750,7 @@ pf_video_scroll_cols:
     mov ecx, dword ptr [ebp + 8]
     cmp cx, 0
     jl short L_00039ef9
-    mov edi, dword ptr [DAT_0005f001]
+    mov edi, dword ptr [s_vga_draw_base]
     db 08bh, 0f1h    ; mov esi, ecx (WASM encodes it differently)
     shr esi, 2
     mov dx, 0x3ce
@@ -759,7 +759,7 @@ pf_video_scroll_cols:
     mov dx, 0x3c4
     mov ax, 0xf02
     out dx, ax
-    mov ecx, dword ptr [DAT_0005f005]
+    mov ecx, dword ptr [s_vga_page_size_div16]
     shl ecx, 4
     rep movsb
     mov dx, 0x3ce
@@ -774,8 +774,8 @@ pf_video_scroll_cols:
     ret
 L_00039ef9:
     neg ecx
-    mov edi, dword ptr [DAT_0005f001]
-    mov eax, dword ptr [DAT_0005f005]
+    mov edi, dword ptr [s_vga_draw_base]
+    mov eax, dword ptr [s_vga_page_size_div16]
     org $
     shl eax, 4
     db 003h, 0f8h    ; add edi, eax (WASM encodes it differently)
@@ -819,8 +819,8 @@ pf_video_scroll_rows:
     db 033h, 0c9h    ; xor ecx, ecx (WASM encodes it differently)
     call L_0003ab38
     db 08bh, 0f3h    ; mov esi, ebx (WASM encodes it differently)
-    mov edi, dword ptr [DAT_0005f001]
-    mov ebx, dword ptr [DAT_0005eff9]
+    mov edi, dword ptr [s_vga_draw_base]
+    mov ebx, dword ptr [s_vga_row_bytes]
     mul ebx
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
     mov dx, 0x3ce
@@ -847,13 +847,13 @@ L_00039f98:
     db 033h, 0c9h    ; xor ecx, ecx (WASM encodes it differently)
     call L_0003ab38
     db 08bh, 0f3h    ; mov esi, ebx (WASM encodes it differently)
-    mov edx, dword ptr [DAT_0005effd]
+    mov edx, dword ptr [s_vga_rows]
     db 033h, 0c9h    ; xor ecx, ecx (WASM encodes it differently)
     call L_0003ab38
     db 08bh, 0fbh    ; mov edi, ebx (WASM encodes it differently)
     dec esi
     dec edi
-    mov ebx, dword ptr [DAT_0005eff9]
+    mov ebx, dword ptr [s_vga_row_bytes]
     org $
     mul ebx
     db 08bh, 0c8h    ; mov ecx, eax (WASM encodes it differently)
@@ -892,7 +892,7 @@ pf_video_show_page:
     push edx
     push ebx
     mov eax, dword ptr [ebp + 8]
-    mov edx, dword ptr [DAT_0005f005]
+    mov edx, dword ptr [s_vga_page_size_div16]
     org $
     shr edx, 4
     mul edx
@@ -914,19 +914,19 @@ pf_video_copy_page:
     push ecx
     push ebx
     mov eax, dword ptr [ebp + 8]
-    mov edx, dword ptr [DAT_0005f005]
+    mov edx, dword ptr [s_vga_page_size_div16]
     mul edx
     add eax, 0xa000
     shl eax, 4
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
-    mov esi, dword ptr [DAT_0005f001]
+    mov esi, dword ptr [s_vga_draw_base]
     mov dx, 0x3ce
     mov ax, 0x4105
     out dx, ax
     mov dx, 0x3c4
     mov ax, 0xf02
     out dx, ax
-    mov ecx, dword ptr [DAT_0005f005]
+    mov ecx, dword ptr [s_vga_page_size_div16]
     org $
     shl cx, 4
     rep movsb
@@ -956,9 +956,9 @@ pf_video_copy_rect:
     db 08bh, 0f3h    ; mov esi, ebx (WASM encodes it differently)
     add dword ptr [ebp + 0x20], ecx
     mov eax, dword ptr [ebp + 8]
-    mov ah, byte ptr [DAT_0005efe9]
+    mov ah, byte ptr [s_vga_draw_page]
     call L_0003ab6c
-    push dword ptr [DAT_0005eff9]
+    push dword ptr [s_vga_row_bytes]
     mov edx, dword ptr [ebp + 0x14]
     mov ecx, dword ptr [ebp + 0x18]
     call L_0003ab38
@@ -978,7 +978,7 @@ pf_video_copy_rect:
     pop ebx
     db 02bh, 0dah    ; sub ebx, edx (WASM encodes it differently)
     push ebp
-    mov ebp, dword ptr [DAT_0005eff9]
+    mov ebp, dword ptr [s_vga_row_bytes]
     db 02bh, 0eah    ; sub ebp, edx (WASM encodes it differently)
     cld
 L_0003a0e6:
@@ -1034,7 +1034,7 @@ pf_video_read_rect:
     add edx, 3
     shr edx, 2
     pop ecx
-    mov ebx, dword ptr [DAT_0005eff9]
+    mov ebx, dword ptr [s_vga_row_bytes]
     db 02bh, 0dah    ; sub ebx, edx (WASM encodes it differently)
     cld
     mov ax, 4
@@ -1092,7 +1092,7 @@ pf_video_write_rect:
     add edx, 3
     shr edx, 2
     pop ecx
-    mov ebx, dword ptr [DAT_0005eff9]
+    mov ebx, dword ptr [s_vga_row_bytes]
     org 0c35h
     pop edi
     pop ecx
@@ -1157,7 +1157,7 @@ pf_video_blit_remap:
     pop ebx
     pop ecx
     shl ebx, 1
-    mov edx, dword ptr [DAT_0005eff9]
+    mov edx, dword ptr [s_vga_row_bytes]
     db 02bh, 0d3h    ; sub edx, ebx (WASM encodes it differently)
     shr ebx, 1
     pop eax
@@ -1214,7 +1214,7 @@ L_0003a638:
     pop ebx
     pop ecx
     shl ebx, 1
-    mov edx, dword ptr [DAT_0005eff9]
+    mov edx, dword ptr [s_vga_row_bytes]
     db 02bh, 0d3h    ; sub edx, ebx (WASM encodes it differently)
     pop eax
     push ebp
@@ -1223,7 +1223,7 @@ L_0003a638:
     inc esi
     mov dx, 0x3c4
     out dx, ax
-    mov dword ptr [DAT_0005f009], ecx
+    mov dword ptr [s_vga_scratch], ecx
     mov dx, 4
 L_0003a65b:
     push dx
@@ -1256,7 +1256,7 @@ L_0003a682:
     db 003h, 0fdh    ; add edi, ebp (WASM encodes it differently)
     dec dx
     jne short L_0003a665
-    mov ecx, dword ptr [DAT_0005f009]
+    mov ecx, dword ptr [s_vga_scratch]
     pop edi
     pop cx
     pop dx
@@ -1289,11 +1289,11 @@ pf_video_blit_clip:
     push ebx
     mov edi, dword ptr [ebp + 0x14]
     mov esi, dword ptr [ebp + 0x18]
-    mov dword ptr [DAT_0005f029], 0
-    mov dword ptr [DAT_0005f02d], 0
+    mov dword ptr [s_clip_partial_flag], 0
+    mov dword ptr [s_clip_planes_skipped], 0
     mov eax, dword ptr [edi]
     shr eax, 2
-    mov dword ptr [DAT_0005f00d], eax
+    mov dword ptr [s_clip_skip_head], eax
     org 0baah
     db 02bh, 0d3h    ; sub edx, ebx (WASM encodes it differently)
     shr ebx, 1
@@ -1345,7 +1345,7 @@ L_0003a51d:
     pop ebx
     pop ecx
     shl ebx, 1
-    mov edx, dword ptr [DAT_0005eff9]
+    mov edx, dword ptr [s_vga_row_bytes]
     db 02bh, 0d3h    ; sub edx, ebx (WASM encodes it differently)
     pop eax
     push ebp
@@ -1354,7 +1354,7 @@ L_0003a51d:
     inc esi
     mov dx, 0x3c4
     out dx, ax
-    mov dword ptr [DAT_0005f009], ecx
+    mov dword ptr [s_vga_scratch], ecx
     mov edx, 4
 L_0003a541:
     push edx
@@ -1382,7 +1382,7 @@ L_0003a55a:
     db 003h, 0fdh    ; add edi, ebp (WASM encodes it differently)
     dec edx
     jne short L_0003a546
-    mov ecx, dword ptr [DAT_0005f009]
+    mov ecx, dword ptr [s_vga_scratch]
     org 0b2ah
     pop edi
     pop dx
@@ -1445,7 +1445,7 @@ pf_video_blit_shaded:
     pop ebx
     pop ecx
     shl ebx, 1
-    mov edx, dword ptr [DAT_0005eff9]
+    mov edx, dword ptr [s_vga_row_bytes]
     org 0881h
     db 02bh, 0dah    ; sub ebx, edx (WASM encodes it differently)
     cld
@@ -1741,7 +1741,7 @@ pf_video_blit:
     pop ebx
     pop ecx
     shl ebx, 1
-    mov edx, dword ptr [DAT_0005eff9]
+    mov edx, dword ptr [s_vga_row_bytes]
     db 02bh, 0d3h    ; sub edx, ebx (WASM encodes it differently)
     shr ebx, 1
     pop eax
@@ -1784,7 +1784,7 @@ L_0003a411:
     pop ebx
     pop ecx
     shl ebx, 1
-    mov edx, dword ptr [DAT_0005eff9]
+    mov edx, dword ptr [s_vga_row_bytes]
     db 02bh, 0d3h    ; sub edx, ebx (WASM encodes it differently)
     pop eax
     push ebp
@@ -1794,7 +1794,7 @@ L_0003a411:
     inc esi
     mov dx, 0x3c4
     out dx, ax
-    mov dword ptr [DAT_0005f009], ecx
+    mov dword ptr [s_vga_scratch], ecx
     mov dx, 4
 L_0003a435:
     push dx
@@ -1819,38 +1819,38 @@ L_0003a44e:
     db 003h, 0fdh    ; add edi, ebp (WASM encodes it differently)
     dec dx
     jne short L_0003a43d
-    mov ecx, dword ptr [DAT_0005f009]
+    mov ecx, dword ptr [s_vga_scratch]
     org 01072h
-    mov dword ptr [DAT_0005f031], 4
+    mov dword ptr [s_clip_plane_count], 4
     pop ebx
     shr ebx, 2
     pop eax
-    mov edx, dword ptr [DAT_0005f02d]
+    mov edx, dword ptr [s_clip_planes_skipped]
     cmp edx, 0
     je short L_0003a9c7
     db 003h, 0f3h    ; add esi, ebx (WASM encodes it differently)
     dec edx
-    dec dword ptr [DAT_0005f031]
+    dec dword ptr [s_clip_plane_count]
     rol ah, 1
 L_0003a9c7:
-    mov ecx, dword ptr [DAT_0005f015]
-    mov edx, dword ptr [DAT_0005eff9]
-    sub edx, dword ptr [DAT_0005f021]
-    sub edx, dword ptr [DAT_0005f01d]
+    mov ecx, dword ptr [s_clip_rows]
+    mov edx, dword ptr [s_vga_row_bytes]
+    sub edx, dword ptr [s_clip_cols]
+    sub edx, dword ptr [s_clip_right_bytes]
     push ebp
     db 08bh, 0eah    ; mov ebp, edx (WASM encodes it differently)
     mov dx, 0x3c4
     out dx, ax
-    mov dword ptr [DAT_0005f009], ecx
-    mov edx, dword ptr [DAT_0005f031]
+    mov dword ptr [s_vga_scratch], ecx
+    mov edx, dword ptr [s_clip_plane_count]
 L_0003a9f4:
     push edi
     push edx
     db 066h, 08bh, 0d1h    ; mov dx, cx (WASM encodes it differently)
-    add esi, dword ptr [DAT_0005f00d]
+    add esi, dword ptr [s_clip_skip_head]
 L_0003a9ff:
-    mov ecx, dword ptr [DAT_0005f021]
-    add esi, dword ptr [DAT_0005f019]
+    mov ecx, dword ptr [s_clip_cols]
+    add esi, dword ptr [s_clip_left_bytes]
 L_0003aa0b:
     db 080h, 03eh
 L_0003aa0d:
@@ -1870,80 +1870,80 @@ L_0003aa19:
     dec ecx
     jne short L_0003aa0b
 L_0003aa1e:
-    mov ecx, dword ptr [DAT_0005f01d]
+    mov ecx, dword ptr [s_clip_right_bytes]
     db 003h, 0f9h    ; add edi, ecx (WASM encodes it differently)
     db 003h, 0f1h    ; add esi, ecx (WASM encodes it differently)
     db 003h, 0fdh    ; add edi, ebp (WASM encodes it differently)
     dec edx
     jne short L_0003a9ff
-    mov ecx, dword ptr [DAT_0005f009]
+    mov ecx, dword ptr [s_vga_scratch]
     pop edx
     pop edi
-    add esi, dword ptr [DAT_0005f011]
+    add esi, dword ptr [s_clip_skip_tail]
     dec edx
     je short L_0003aa93
     rol ah, 1
     jae short L_0003aa84
     inc edi
-    cmp dword ptr [DAT_0005f019], 0
+    cmp dword ptr [s_clip_left_bytes], 0
     je short L_0003aa6d
-    dec dword ptr [DAT_0005f019]
+    dec dword ptr [s_clip_left_bytes]
     dec ebp
     dec edi
-    cmp dword ptr [DAT_0005f029], 0
+    cmp dword ptr [s_clip_partial_flag], 0
     je short L_0003aa65
-    inc dword ptr [DAT_0005f01d]
+    inc dword ptr [s_clip_right_bytes]
     jmp short L_0003aa84
 L_0003aa65:
-    inc dword ptr [DAT_0005f021]
+    inc dword ptr [s_clip_cols]
     jmp short L_0003aa84
 L_0003aa6d:
-    cmp dword ptr [DAT_0005f029], 0
+    cmp dword ptr [s_clip_partial_flag], 0
     je short L_0003aa84
-    inc dword ptr [DAT_0005f01d]
-    dec dword ptr [DAT_0005f021]
+    inc dword ptr [s_clip_right_bytes]
+    dec dword ptr [s_clip_cols]
     org 0f95h
     mov edi, dword ptr [ebp + 0x14]
     mov esi, dword ptr [ebp + 0x18]
     mov eax, dword ptr [edi]
     shr eax, 2
-    mov dword ptr [DAT_0005f00d], eax
+    mov dword ptr [s_clip_skip_head], eax
     mov eax, dword ptr [edi + 4]
     shr eax, 2
-    mov dword ptr [DAT_0005f011], eax
+    mov dword ptr [s_clip_skip_tail], eax
     mov eax, dword ptr [edi + 8]
-    mov dword ptr [DAT_0005f015], eax
+    mov dword ptr [s_clip_rows], eax
     mov eax, dword ptr [edi + 0xc]
     add eax, 3
     shr eax, 2
-    mov dword ptr [DAT_0005f019], eax
+    mov dword ptr [s_clip_left_bytes], eax
     mov eax, dword ptr [edi + 0x10]
     and eax, 3
-    mov dword ptr [DAT_0005f025], eax
+    mov dword ptr [s_clip_phase], eax
     mov eax, dword ptr [edi + 0x10]
     cmp eax, 0
     je short L_0003a916
-    mov dword ptr [DAT_0005f029], 1
+    mov dword ptr [s_clip_partial_flag], 1
     shr eax, 2
 L_0003a916:
-    mov dword ptr [DAT_0005f01d], eax
+    mov dword ptr [s_clip_right_bytes], eax
     mov eax, dword ptr [edi + 0x14]
-    add eax, dword ptr [DAT_0005f025]
+    add eax, dword ptr [s_clip_phase]
     shr eax, 2
     jne short L_0003a94f
     mov eax, 1
-    cmp dword ptr [DAT_0005f029], 1
+    cmp dword ptr [s_clip_partial_flag], 1
     je short L_0003a94f
     mov eax, 4
     sub eax, dword ptr [edi + 0x14]
-    mov dword ptr [DAT_0005f02d], eax
-    dec dword ptr [DAT_0005f019]
+    mov dword ptr [s_clip_planes_skipped], eax
+    dec dword ptr [s_clip_left_bytes]
     mov eax, 1
 L_0003a94f:
-    mov dword ptr [DAT_0005f021], eax
+    mov dword ptr [s_clip_cols], eax
     mov eax, dword ptr [edi + 0xc]
     and eax, 3
-    mov dword ptr [DAT_0005f025], eax
+    mov dword ptr [s_clip_phase], eax
     mov edx, dword ptr [ebp + 0xc]
     mov ecx, dword ptr [ebp + 0x10]
     call L_0003ab38
@@ -1952,7 +1952,7 @@ L_0003a94f:
     mov al, 2
     mov ah, 0x11
     add ecx, 4
-    sub ecx, dword ptr [DAT_0005f025]
+    sub ecx, dword ptr [s_clip_phase]
     org $
     and ecx, 3
     shl ah, cl
@@ -2020,41 +2020,41 @@ L_0003a7a1:
 L_0003a7a4:
     mov byte ptr [L_0003a816], dh
     org 0f81h
-    mov dword ptr [DAT_0005f029], 0
-    mov dword ptr [DAT_0005f02d], 0
+    mov dword ptr [s_clip_partial_flag], 0
+    mov dword ptr [s_clip_planes_skipped], 0
     org 0e7ah
-    mov dword ptr [DAT_0005f031], 4
+    mov dword ptr [s_clip_plane_count], 4
     pop ebx
     shr ebx, 2
     pop eax
-    mov edx, dword ptr [DAT_0005f02d]
+    mov edx, dword ptr [s_clip_planes_skipped]
 L_0003a7bf:
     cmp edx, 0
     je short L_0003a7d1
     db 003h, 0f3h    ; add esi, ebx (WASM encodes it differently)
     dec edx
-    dec dword ptr [DAT_0005f031]
+    dec dword ptr [s_clip_plane_count]
     rol ah, 1
     jmp short L_0003a7bf
 L_0003a7d1:
-    mov ecx, dword ptr [DAT_0005f015]
-    mov edx, dword ptr [DAT_0005eff9]
-    sub edx, dword ptr [DAT_0005f021]
-    sub edx, dword ptr [DAT_0005f01d]
+    mov ecx, dword ptr [s_clip_rows]
+    mov edx, dword ptr [s_vga_row_bytes]
+    sub edx, dword ptr [s_clip_cols]
+    sub edx, dword ptr [s_clip_right_bytes]
     push ebp
     db 08bh, 0eah    ; mov ebp, edx (WASM encodes it differently)
     mov dx, 0x3c4
     out dx, ax
-    mov dword ptr [DAT_0005f009], ecx
-    mov edx, dword ptr [DAT_0005f031]
+    mov dword ptr [s_vga_scratch], ecx
+    mov edx, dword ptr [s_clip_plane_count]
 L_0003a7fe:
     push edi
     push edx
     db 08bh, 0d1h    ; mov edx, ecx (WASM encodes it differently)
-    add esi, dword ptr [DAT_0005f00d]
+    add esi, dword ptr [s_clip_skip_head]
 L_0003a808:
-    mov ecx, dword ptr [DAT_0005f021]
-    add esi, dword ptr [DAT_0005f019]
+    mov ecx, dword ptr [s_clip_cols]
+    add esi, dword ptr [s_clip_left_bytes]
 L_0003a814:
     db 080h, 03eh
 L_0003a816:
@@ -2070,75 +2070,75 @@ L_0003a81f:
     dec ecx
     jne short L_0003a814
 L_0003a824:
-    mov ecx, dword ptr [DAT_0005f01d]
+    mov ecx, dword ptr [s_clip_right_bytes]
     db 003h, 0f9h    ; add edi, ecx (WASM encodes it differently)
     db 003h, 0f1h    ; add esi, ecx (WASM encodes it differently)
     db 003h, 0fdh    ; add edi, ebp (WASM encodes it differently)
     dec edx
     jne short L_0003a808
-    mov ecx, dword ptr [DAT_0005f009]
+    mov ecx, dword ptr [s_vga_scratch]
     pop edx
     pop edi
-    add esi, dword ptr [DAT_0005f011]
+    add esi, dword ptr [s_clip_skip_tail]
     dec edx
     je short L_0003a897
     rol ah, 1
     jae short L_0003a88a
     inc edi
-    cmp dword ptr [DAT_0005f019], 0
+    cmp dword ptr [s_clip_left_bytes], 0
     je short L_0003a873
-    dec dword ptr [DAT_0005f019]
+    dec dword ptr [s_clip_left_bytes]
     dec ebp
     dec edi
-    cmp dword ptr [DAT_0005f029], 0
+    cmp dword ptr [s_clip_partial_flag], 0
     je short L_0003a86b
-    inc dword ptr [DAT_0005f01d]
+    inc dword ptr [s_clip_right_bytes]
     jmp short L_0003a88a
 L_0003a86b:
-    inc dword ptr [DAT_0005f021]
+    inc dword ptr [s_clip_cols]
     jmp short L_0003a88a
 L_0003a873:
-    cmp dword ptr [DAT_0005f029], 0
+    cmp dword ptr [s_clip_partial_flag], 0
     je short L_0003a88a
-    inc dword ptr [DAT_0005f01d]
-    dec dword ptr [DAT_0005f021]
+    inc dword ptr [s_clip_right_bytes]
+    dec dword ptr [s_clip_cols]
     org 0dadh
     mov eax, dword ptr [edi + 4]
     shr eax, 2
-    mov dword ptr [DAT_0005f011], eax
+    mov dword ptr [s_clip_skip_tail], eax
     mov eax, dword ptr [edi + 8]
-    mov dword ptr [DAT_0005f015], eax
+    mov dword ptr [s_clip_rows], eax
     mov eax, dword ptr [edi + 0xc]
     add eax, 3
     shr eax, 2
-    mov dword ptr [DAT_0005f019], eax
+    mov dword ptr [s_clip_left_bytes], eax
     mov eax, dword ptr [edi + 0x10]
     and eax, 3
-    mov dword ptr [DAT_0005f025], eax
+    mov dword ptr [s_clip_phase], eax
     mov eax, dword ptr [edi + 0x10]
     cmp eax, 0
     je short L_0003a71e
-    mov dword ptr [DAT_0005f029], 1
+    mov dword ptr [s_clip_partial_flag], 1
     shr eax, 2
 L_0003a71e:
-    mov dword ptr [DAT_0005f01d], eax
+    mov dword ptr [s_clip_right_bytes], eax
     mov eax, dword ptr [edi + 0x14]
-    add eax, dword ptr [DAT_0005f025]
+    add eax, dword ptr [s_clip_phase]
     shr eax, 2
     jne short L_0003a757
     mov eax, 1
-    cmp dword ptr [DAT_0005f029], 1
+    cmp dword ptr [s_clip_partial_flag], 1
     je short L_0003a757
     mov eax, 4
     sub eax, dword ptr [edi + 0x14]
-    mov dword ptr [DAT_0005f02d], eax
-    dec dword ptr [DAT_0005f019]
+    mov dword ptr [s_clip_planes_skipped], eax
+    dec dword ptr [s_clip_left_bytes]
     mov eax, 1
 L_0003a757:
-    mov dword ptr [DAT_0005f021], eax
+    mov dword ptr [s_clip_cols], eax
     mov eax, dword ptr [edi + 0xc]
     and eax, 3
-    mov dword ptr [DAT_0005f025], eax
+    mov dword ptr [s_clip_phase], eax
     mov edx, dword ptr [ebp + 0xc]
     mov ecx, dword ptr [ebp + 0x10]
     call L_0003ab38
@@ -2147,7 +2147,7 @@ L_0003a757:
     mov al, 2
     mov ah, 0x11
     add ecx, 4
-    sub ecx, dword ptr [DAT_0005f025]
+    sub ecx, dword ptr [s_clip_phase]
     org 01152h
     je short L_0003aa93
 L_0003aa84:
@@ -2278,10 +2278,10 @@ L_0003ab38:
     mov ebx, 0
     db 08bh, 0c2h    ; mov eax, edx (WASM encodes it differently)
     db 08bh, 0f1h    ; mov esi, ecx (WASM encodes it differently)
-    mov ecx, dword ptr [DAT_0005efed]
+    mov ecx, dword ptr [s_vga_row_shift_a]
     shl eax, cl
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
-    mov ecx, dword ptr [DAT_0005eff1]
+    mov ecx, dword ptr [s_vga_row_shift_b]
     shl eax, cl
     db 003h, 0d8h    ; add ebx, eax (WASM encodes it differently)
     db 08bh, 0c6h    ; mov eax, esi (WASM encodes it differently)
@@ -2289,7 +2289,7 @@ L_0003ab38:
     db 003h, 0d8h    ; add ebx, eax (WASM encodes it differently)
     db 08bh, 0ceh    ; mov ecx, esi (WASM encodes it differently)
     and ecx, 3
-    add ebx, dword ptr [DAT_0005f001]
+    add ebx, dword ptr [s_vga_draw_base]
     pop eax
     pop esi
     ret
@@ -2298,13 +2298,13 @@ L_0003ab6c:
     push eax
     push edx
     and eax, 0xff
-    mov dword ptr [DAT_0005efe9], eax
-    mov eax, dword ptr [DAT_0005efe9]
-    mov edx, dword ptr [DAT_0005f005]
+    mov dword ptr [s_vga_draw_page], eax
+    mov eax, dword ptr [s_vga_draw_page]
+    mov edx, dword ptr [s_vga_page_size_div16]
     mul edx
     add eax, 0xa000
     shl eax, 4
-    mov dword ptr [DAT_0005f001], eax
+    mov dword ptr [s_vga_draw_base], eax
     org $
     pop edx
     pop eax
@@ -2313,7 +2313,7 @@ L_0003ab6c:
     nop
 ; ---- FUN_0003ab98
 L_0003ab98:
-    cmp dword ptr [DAT_0005efe1], 0
+    cmp dword ptr [s_vga_keep_screen], 0
     jne short L_0003abc3
     push edi
     push ecx
@@ -2386,7 +2386,7 @@ L_0003ac10:
     push edx
     push ecx
     push ebx
-    mov dword ptr [DAT_0005eff5], ecx
+    mov dword ptr [s_vga_split_row], ecx
     call L_0003abc4
     mov dx, 0x3d4
     db 066h, 08bh, 0c1h    ; mov ax, cx (WASM encodes it differently)

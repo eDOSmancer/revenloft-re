@@ -10,9 +10,9 @@ extrn stream_get_byte:near
 extrn lzss_put_byte:near
 extrn g_lzss_done:byte
 _DATA segment dword public use32 'DATA'
-DAT_00060604 label byte
+s_lzss_pad label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 00060604  ............
-DAT_00060610 label byte
+s_lzss_ring label byte
     db 8212 dup(0)    ; 00060610
 _DATA ends
 _TEXT segment para public use32 'CODE'
@@ -29,7 +29,7 @@ lzss_unpack:
     pushad
     cld
     mov ebx, 0
-    mov edi, offset DAT_00060610
+    mov edi, offset s_lzss_ring
     mov al, 0xfe
     mov ecx, 0xfee
     rep stosb
@@ -60,7 +60,7 @@ L_0004775b:
     call lzss_put_byte
     pop ax
     mov bx, word ptr [ebp - 6]
-    mov byte ptr [ebx + DAT_00060610], al
+    mov byte ptr [ebx + s_lzss_ring], al
     inc bx
     and bx, 0xfff
     mov word ptr [ebp - 6], bx
@@ -87,12 +87,12 @@ L_000477c7:
     add bx, word ptr [ebp - 4]
     and bx, 0xfff
     db 066h, 033h, 0c0h    ; xor ax, ax (WASM encodes it differently)
-    mov al, byte ptr [ebx + DAT_00060610]
+    mov al, byte ptr [ebx + s_lzss_ring]
     push ax
     call lzss_put_byte
     pop ax
     mov bx, word ptr [ebp - 6]
-    mov byte ptr [ebx + DAT_00060610], al
+    mov byte ptr [ebx + s_lzss_ring], al
     org $
     inc bx
     and bx, 0xfff
@@ -117,7 +117,7 @@ res_sprite_merge_strips:
     je short L_00047824
     jmp near ptr L_00047955
 L_00047824:
-    mov dword ptr [ebp - 0x24], offset DAT_00060610
+    mov dword ptr [ebp - 0x24], offset s_lzss_ring
     mov dword ptr [ebp - 0x10], edi
     mov dword ptr [ebp - 0x18], edi
     add dword ptr [ebp - 0x10], 8
@@ -142,7 +142,7 @@ L_00047845:
     db 033h, 0dbh    ; xor ebx, ebx (WASM encodes it differently)
     db 033h, 0c0h    ; xor eax, eax (WASM encodes it differently)
 L_0004786c:
-    mov word ptr [ebx + DAT_00060610], ax
+    mov word ptr [ebx + s_lzss_ring], ax
     add ebx, 8
     inc eax
     db 03bh, 0dah    ; cmp ebx, edx (WASM encodes it differently)
@@ -172,7 +172,7 @@ L_00047893:
 L_000478b1:
     mov ax, word ptr [edi]
     mov word ptr [edi], bx
-    sub edi, offset DAT_00060610
+    sub edi, offset s_lzss_ring
     shr edi, 1
     mov dword ptr [ebp - 0x20], edi
     pop edi

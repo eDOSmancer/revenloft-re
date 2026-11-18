@@ -36,73 +36,73 @@ extrn g_view_sin:byte
 extrn g_shade_table:byte
 extrn g_sintab_block_a_part:byte
 CONST segment dword public use32 'DATA'
-DAT_00051604 label byte
+s_lx_signature label byte
     db 04ch, 058h, 000h, 000h    ; 00051604  LX..
 CONST ends
 _DATA segment dword public use32 'DATA'
-DAT_00060270 label byte
+s_ail_timer_count label byte
     db 000h, 000h    ; 00060270  ..
-DAT_00060272 label byte
+s_ail_timer_busy label byte
     db 000h, 000h    ; 00060272  ..
-DAT_00060274 label byte
+s_ail_timer_callbacks label byte
     db 64 dup(0)    ; 00060274
-DAT_000602b4 label byte
+s_ail_timer_callback_sys label byte
     db 000h, 000h, 000h, 000h    ; 000602b4  ....
-DAT_000602b8 label byte
+s_ail_timer_status label byte
     db 32 dup(0)    ; 000602b8
-DAT_000602d8 label byte
+s_ail_timer_status_sys label byte
     db 000h, 000h    ; 000602d8  ..
-DAT_000602da label byte
+s_ail_timer_elapsed label byte
     db 68 dup(0)    ; 000602da
-DAT_0006031e label byte
+s_ail_timer_period label byte
     db 68 dup(0)    ; 0006031e
-DAT_00060362 label byte
+s_ail_pit_period label byte
     db 000h, 000h, 000h, 000h    ; 00060362  ....
-DAT_00060366 label byte
+s_ail_old_int8_off label byte
     db 000h, 000h, 000h, 000h    ; 00060366  ....
-DAT_0006036a label byte
+s_ail_old_int8_sel label byte
     db 000h, 000h, 000h, 000h    ; 0006036a  ....
-DAT_0006036e label byte
+s_ail_timer_scan label byte
     db 000h, 000h, 000h, 000h    ; 0006036e  ....
-DAT_00060372 label byte
+s_ail_min_period label byte
     db 000h, 000h, 000h, 000h    ; 00060372  ....
-DAT_00060376 label byte
+s_ail_pit_reload label byte
     db 000h, 000h, 000h, 000h    ; 00060376  ....
-DAT_0006037a label byte
+s_ail_drivers label byte
     db 64 dup(0)    ; 0006037a
-DAT_000603ba label byte
+s_ail_driver_timer label byte
     db 64 dup(0)    ; 000603ba
-DAT_000603fa label byte
+s_ail_driver_inited label byte
     db 68 dup(0)    ; 000603fa
-DAT_0006043e label byte
+s_ail_slot_index label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 0006043e  ........
-DAT_00060446 label byte
+s_ail_init_timer label byte
     db 000h, 000h, 000h, 000h    ; 00060446  ....
-DAT_0006044a label byte
+s_ail_saved_ds label byte
     db 000h, 000h    ; 0006044a  ..
-DAT_0006044c label byte
+s_ail_driver_limit label byte
     db 0d7h, 000h, 000h, 000h    ; 0006044c  ....
-DAT_00060450 label byte
+s_sprite_row_offset label byte
     db 000h, 000h, 000h, 000h    ; 00060450  ....
-DAT_00060454 label byte
+s_scaler_saved_bytes label byte
     db 128 dup(0)    ; 00060454
-DAT_000604d4 label byte
+s_scaler_saved_words label byte
     db 256 dup(0)    ; 000604d4
-DAT_000605d4 label byte
+s_run_mask_first label byte
     db 000h    ; 000605d4  .
-DAT_000605d5 label byte
+s_run_mask_mid label byte
     db 000h    ; 000605d5  .
-DAT_000605d6 label byte
+s_run_mask_last label byte
     db 000h    ; 000605d6  .
-DAT_000605d7 label byte
+s_sprite_scaler_table label byte
     db 000h, 000h, 000h, 000h    ; 000605d7  ....
-DAT_000605db label byte
+s_sprite_column_ptr label byte
     db 000h, 000h, 000h, 000h    ; 000605db  ....
-DAT_000605df label byte
+s_sprite_run_len label byte
     db 000h, 000h, 000h, 000h    ; 000605df  ....
-DAT_000605e3 label byte
+s_sprite_run_col label byte
     db 000h, 000h, 000h, 000h    ; 000605e3  ....
-DAT_000605e7 label byte
+s_sprite_shade_word label byte
     db 000h, 000h, 000h, 000h, 000h    ; 000605e7  .....
 _DATA ends
 _TEXT segment para public use32 'CODE'
@@ -416,7 +416,7 @@ L_00045920:
     push ebp
     call L_00045878
     add esp, 0x14
-    push offset DAT_00051604
+    push offset s_lx_signature
     org $
     lea eax, [esp + 0xcc]
     push eax
@@ -550,7 +550,7 @@ L_00045aac:
     push edi
     call L_00045878
     add esp, 0x14
-    push offset DAT_00051604
+    push offset s_lx_signature
     org $
     lea eax, [esp + 0x2a0]
     push eax
@@ -848,7 +848,7 @@ L_00045f88:
     db 083h, 0fbh, 010h, 073h, 01dh
     shl ebx, 1
     shl ebx, 1
-    mov ebx, dword ptr [ebx + DAT_0006037a]
+    mov ebx, dword ptr [ebx + s_ail_drivers]
     cmp ebx, 0
     je short L_00045faa
 L_00045f9c:
@@ -882,40 +882,40 @@ L_00045fc6:
     push gs
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     cld
-    mov ds, word ptr cs:[DAT_0006044a]
-    mov es, word ptr cs:[DAT_0006044a]
-    cmp word ptr [DAT_00060272], 0
+    mov ds, word ptr cs:[s_ail_saved_ds]
+    mov es, word ptr cs:[s_ail_saved_ds]
+    cmp word ptr [s_ail_timer_busy], 0
     je short L_00045fec
     jmp short L_0004606b
 L_00045fec:
-    mov word ptr [DAT_00060272], 1
-    mov dword ptr [DAT_0006036e], 0
+    mov word ptr [s_ail_timer_busy], 1
+    mov dword ptr [s_ail_timer_scan], 0
     org $
 L_00045fff:
-    mov esi, dword ptr [DAT_0006036e]
+    mov esi, dword ptr [s_ail_timer_scan]
     shl esi, 1
-    cmp word ptr [esi + DAT_000602b8], 2
+    cmp word ptr [esi + s_ail_timer_status], 2
     jne short L_00046053
     shl esi, 1
-    mov eax, dword ptr [esi + DAT_000602da]
-    add eax, dword ptr [DAT_00060362]
-    cmp eax, dword ptr [esi + DAT_0006031e]
+    mov eax, dword ptr [esi + s_ail_timer_elapsed]
+    add eax, dword ptr [s_ail_pit_period]
+    cmp eax, dword ptr [esi + s_ail_timer_period]
     jae short L_0004602f
-    mov dword ptr [esi + DAT_000602da], eax
+    mov dword ptr [esi + s_ail_timer_elapsed], eax
     jmp short L_00046053
 L_0004602f:
-    sub eax, dword ptr [esi + DAT_0006031e]
-    mov dword ptr [esi + DAT_000602da], eax
-    cmp dword ptr [DAT_0006036e], 0x10
+    sub eax, dword ptr [esi + s_ail_timer_period]
+    mov dword ptr [esi + s_ail_timer_elapsed], eax
+    cmp dword ptr [s_ail_timer_scan], 0x10
     jb short L_0004604d
-    mov word ptr [DAT_00060272], 0
+    mov word ptr [s_ail_timer_busy], 0
 L_0004604d:
-    call dword ptr [esi + DAT_00060274]
+    call dword ptr [esi + s_ail_timer_callbacks]
 L_00046053:
-    inc dword ptr [DAT_0006036e]
-    cmp dword ptr [DAT_0006036e], 0x10
+    inc dword ptr [s_ail_timer_scan]
+    cmp dword ptr [s_ail_timer_scan], 0x10
     jbe short L_00045fff
-    mov word ptr [DAT_00060272], 0
+    mov word ptr [s_ail_timer_busy], 0
 L_0004606b:
     db 08bh, 0e5h    ; mov esp, ebp (WASM encodes it differently)
     pop gs
@@ -929,8 +929,8 @@ L_0004606b:
     pop eax
     iretd
 L_0004607b:
-    mov ecx, dword ptr [DAT_00060366]
-    mov eax, dword ptr [DAT_0006036a]
+    mov ecx, dword ptr [s_ail_old_int8_off]
+    mov eax, dword ptr [s_ail_old_int8_sel]
     db 08bh, 0e5h    ; mov esp, ebp (WASM encodes it differently)
     xchg dword ptr [ebp + 0x28], ecx
     xchg dword ptr [ebp + 0x2c], eax
@@ -955,15 +955,15 @@ L_0004609b:
     push ds
     pop es
     cld
-    mov dword ptr [DAT_00060362], 0xffffffff
-    mov edi, offset DAT_000602b8
+    mov dword ptr [s_ail_pit_period], 0xffffffff
+    mov edi, offset s_ail_timer_status
     mov ecx, 0x11
     mov eax, 0
     rep stosw
-    mov edi, offset DAT_000602da
+    mov edi, offset s_ail_timer_elapsed
     mov ecx, 0x11
     rep stosd
-    mov edi, offset DAT_0006031e
+    mov edi, offset s_ail_timer_period
     mov ecx, 0x11
     rep stosd
     push ebp
@@ -991,10 +991,10 @@ L_000460e8:
     int 0x21
     mov dx, es
     pop es
-    mov dword ptr [DAT_00060366], ebx
-    mov dword ptr [DAT_0006036a], edx
+    mov dword ptr [s_ail_old_int8_off], ebx
+    mov dword ptr [s_ail_old_int8_sel], edx
     mov ebx, offset L_0004607b
-    mov dword ptr [DAT_000602b4], ebx
+    mov dword ptr [s_ail_timer_callback_sys], ebx
     mov eax, 8
     mov edx, offset L_00045fc6
     mov bx, cs
@@ -1021,10 +1021,10 @@ L_00046137:
     push edi
     pushfd
     cli
-    mov dword ptr [DAT_0006036e], 0xffffffff
+    mov dword ptr [s_ail_timer_scan], 0xffffffff
     mov eax, 8
-    mov edx, dword ptr [DAT_00060366]
-    mov ebx, dword ptr [DAT_0006036a]
+    mov edx, dword ptr [s_ail_old_int8_off]
+    mov ebx, dword ptr [s_ail_old_int8_sel]
     mov ah, 0x25
     push ds
     db 066h, 08eh, 0dbh    ; mov ds, bx (WASM encodes it differently)
@@ -1053,7 +1053,7 @@ L_0004616f:
     mov al, 0x36
     out 0x43, al
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [DAT_00060376], eax
+    mov dword ptr [s_ail_pit_reload], eax
     jmp short L_00046184
 L_00046184:
     out 0x40, al
@@ -1104,30 +1104,30 @@ L_000461ce:
     pushfd
     cli
     cld
-    mov dword ptr [DAT_00060372], 0xffffffff
+    mov dword ptr [s_ail_min_period], 0xffffffff
     mov esi, 0
 L_000461e3:
     db 08bh, 0deh    ; mov ebx, esi (WASM encodes it differently)
     shl ebx, 1
-    cmp word ptr [ebx + DAT_000602b8], 0
+    cmp word ptr [ebx + s_ail_timer_status], 0
     je short L_00046205
-    mov eax, dword ptr [ebx*2 + DAT_0006031e]
-    cmp eax, dword ptr [DAT_00060372]
+    mov eax, dword ptr [ebx*2 + s_ail_timer_period]
+    cmp eax, dword ptr [s_ail_min_period]
     jae short L_00046205
-    mov dword ptr [DAT_00060372], eax
+    mov dword ptr [s_ail_min_period], eax
 L_00046205:
     inc esi
     cmp esi, 0x10
     jbe short L_000461e3
-    mov eax, dword ptr [DAT_00060372]
-    cmp eax, dword ptr [DAT_00060362]
+    mov eax, dword ptr [s_ail_min_period]
+    cmp eax, dword ptr [s_ail_pit_period]
     je short L_00046243
-    mov dword ptr [DAT_0006036e], 0xffffffff
-    mov dword ptr [DAT_00060362], eax
+    mov dword ptr [s_ail_timer_scan], 0xffffffff
+    mov dword ptr [s_ail_pit_period], eax
     push eax
     call L_0004619d
     add esp, 4
-    mov edi, offset DAT_000602da
+    mov edi, offset s_ail_timer_elapsed
     mov ecx, 0x11
     mov eax, 0
     push ds
@@ -1155,20 +1155,20 @@ _ail_startup:
     push es
     pushfd
     cli
-    mov word ptr [DAT_0006044a], ds
-    mov es, word ptr [DAT_0006044a]
-    mov word ptr [DAT_00060270], 0
-    mov word ptr [DAT_00060272], 0
+    mov word ptr [s_ail_saved_ds], ds
+    mov es, word ptr [s_ail_saved_ds]
+    mov word ptr [s_ail_timer_count], 0
+    mov word ptr [s_ail_timer_busy], 0
     cld
-    mov edi, offset DAT_0006037a
+    mov edi, offset s_ail_drivers
     mov ecx, 0x10
     mov eax, 0
     rep stosd
-    mov edi, offset DAT_000603ba
+    mov edi, offset s_ail_driver_timer
     mov ecx, 0x10
     mov eax, 0xffffffff
     rep stosd
-    mov edi, offset DAT_000603fa
+    mov edi, offset s_ail_driver_inited
     mov ecx, 0x10
     mov eax, 0
     rep stosd
@@ -1194,12 +1194,12 @@ _ail_shutdown:
     push edi
     pushfd
     cli
-    mov dword ptr [DAT_0006043e], 0
+    mov dword ptr [s_ail_slot_index], 0
 L_000462cf:
-    mov esi, dword ptr [DAT_0006043e]
+    mov esi, dword ptr [s_ail_slot_index]
     shl esi, 2
-    mov edx, dword ptr [esi + DAT_000603ba]
-    mov eax, dword ptr [esi + DAT_0006037a]
+    mov edx, dword ptr [esi + s_ail_driver_timer]
+    mov eax, dword ptr [esi + s_ail_drivers]
     cmp eax, 0
     je short L_00046308
     cmp edx, -1
@@ -1209,12 +1209,12 @@ L_000462cf:
     add esp, 4
 L_000462f7:
     push dword ptr [ebp + 8]
-    push dword ptr [DAT_0006043e]
+    push dword ptr [s_ail_slot_index]
     call L_0004678a
     add esp, 8
 L_00046308:
-    inc dword ptr [DAT_0006043e]
-    cmp dword ptr [DAT_0006043e], 0x10
+    inc dword ptr [s_ail_slot_index]
+    cmp dword ptr [s_ail_slot_index], 0x10
     jne short L_000462cf
     call L_0004642a
     push ebp
@@ -1240,7 +1240,7 @@ L_0004632d:
     cli
     mov ebx, 0
 L_00046339:
-    cmp word ptr [ebx + DAT_000602b8], 0
+    cmp word ptr [ebx + s_ail_timer_status], 0
     je short L_00046352
     add ebx, 2
     cmp ebx, 0x20
@@ -1250,18 +1250,18 @@ L_00046339:
 L_00046352:
     db 08bh, 0c3h    ; mov eax, ebx (WASM encodes it differently)
     shr eax, 1
-    mov word ptr [ebx + DAT_000602b8], 1
+    mov word ptr [ebx + s_ail_timer_status], 1
     mov esi, dword ptr [ebp + 8]
     shl ebx, 1
-    mov dword ptr [ebx + DAT_00060274], esi
-    mov dword ptr [ebx + DAT_0006031e], 0xffffffff
-    inc word ptr [DAT_00060270]
+    mov dword ptr [ebx + s_ail_timer_callbacks], esi
+    mov dword ptr [ebx + s_ail_timer_period], 0xffffffff
+    inc word ptr [s_ail_timer_count]
     org $
-    cmp word ptr [DAT_00060270], 1
+    cmp word ptr [s_ail_timer_count], 1
     jne short L_000463cc
     push eax
     call L_0004609b
-    mov word ptr [DAT_000602d8], 1
+    mov word ptr [s_ail_timer_status_sys], 1
     call L_000460e8
     push 0xd68d
     push 0x10
@@ -1273,9 +1273,9 @@ L_00046352:
     pop eax
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
     shl ebx, 1
-    mov word ptr [ebx + DAT_000602b8], 1
+    mov word ptr [ebx + s_ail_timer_status], 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_0006031e], 0xffffffff
+    mov dword ptr [ebx + s_ail_timer_period], 0xffffffff
 L_000463cc:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1302,10 +1302,10 @@ L_000463dd:
     cmp ebx, -1
     je short L_00046419
     shl ebx, 1
-    cmp word ptr [ebx + DAT_000602b8], 0
+    cmp word ptr [ebx + s_ail_timer_status], 0
     je short L_00046419
-    mov word ptr [ebx + DAT_000602b8], 0
-    dec word ptr [DAT_00060270]
+    mov word ptr [ebx + s_ail_timer_status], 0
+    dec word ptr [s_ail_timer_count]
     jne short L_00046419
     push 0
     call L_0004616f
@@ -1360,9 +1360,9 @@ L_0004644f:
     cli
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    cmp word ptr [ebx + DAT_000602b8], 1
+    cmp word ptr [ebx + s_ail_timer_status], 1
     jne short L_0004646e
-    mov word ptr [ebx + DAT_000602b8], 2
+    mov word ptr [ebx + s_ail_timer_status], 2
 L_0004646e:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1409,9 +1409,9 @@ L_000464a4:
     cli
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    cmp word ptr [ebx + DAT_000602b8], 2
+    cmp word ptr [ebx + s_ail_timer_status], 2
     jne short L_000464c3
-    mov word ptr [ebx + DAT_000602b8], 1
+    mov word ptr [ebx + s_ail_timer_status], 1
 L_000464c3:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1459,18 +1459,18 @@ L_000464f9:
     cli
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    movzx eax, word ptr [ebx + DAT_000602b8]
+    movzx eax, word ptr [ebx + s_ail_timer_status]
     push eax
-    mov word ptr [ebx + DAT_000602b8], 1
+    mov word ptr [ebx + s_ail_timer_status], 1
     shl ebx, 1
     mov eax, dword ptr [ebp + 0xc]
-    mov dword ptr [ebx + DAT_0006031e], eax
-    mov dword ptr [ebx + DAT_000602da], 0
+    mov dword ptr [ebx + s_ail_timer_period], eax
+    mov dword ptr [ebx + s_ail_timer_elapsed], 0
     call L_000461ce
     pop eax
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
-    mov word ptr [ebx + DAT_000602b8], ax
+    mov word ptr [ebx + s_ail_timer_status], ax
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     test byte ptr [ebp + 5], 2
@@ -1552,7 +1552,7 @@ L_000465c6:
     push edi
     pushfd
     cli
-    mov eax, dword ptr [DAT_00060376]
+    mov eax, dword ptr [s_ail_pit_reload]
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
     test byte ptr [ebp + 5], 2
@@ -1574,16 +1574,16 @@ _ail_register_driver:
     push edi
     pushfd
     cli
-    mov dword ptr [DAT_0006043e], 0
+    mov dword ptr [s_ail_slot_index], 0
 L_000465f0:
-    mov esi, dword ptr [DAT_0006043e]
+    mov esi, dword ptr [s_ail_slot_index]
     shl esi, 1
     shl esi, 1
-    mov eax, dword ptr [esi + DAT_0006037a]
+    mov eax, dword ptr [esi + s_ail_drivers]
     cmp eax, 0
     je short L_0004661b
-    inc dword ptr [DAT_0006043e]
-    cmp dword ptr [DAT_0006043e], 0x10
+    inc dword ptr [s_ail_slot_index]
+    cmp dword ptr [s_ail_slot_index], 0x10
     jne short L_000465f0
     mov eax, 0xffffffff
     jmp short L_0004665d
@@ -1593,8 +1593,8 @@ L_0004661b:
     cmp dword ptr [edi + 4], 0x79706f43
     jne short L_0004665d
     mov edi, dword ptr [edi]
-    mov dword ptr [esi + DAT_0006037a], edi
-    push dword ptr [DAT_0006043e]
+    mov dword ptr [esi + s_ail_drivers], edi
+    push dword ptr [s_ail_slot_index]
     call L_0004669c
     add esp, 4
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -1602,9 +1602,9 @@ L_0004661b:
     mov eax, 0xffffffff
     je short L_0004665d
     mov edx, dword ptr [edi]
-    cmp edx, dword ptr [DAT_0006044c]
+    cmp edx, dword ptr [s_ail_driver_limit]
     ja short L_0004665d
-    mov eax, dword ptr [DAT_0006043e]
+    mov eax, dword ptr [s_ail_slot_index]
 L_0004665d:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1632,7 +1632,7 @@ ail_release_driver_handle:
     jae short L_0004668b
     shl ebx, 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_0006037a], 0
+    mov dword ptr [ebx + s_ail_drivers], 0
 L_0004668b:
     push ebp
     db 08bh, 0ech    ; mov ebp, esp (WASM encodes it differently)
@@ -1681,7 +1681,7 @@ _ail_init_driver:
     cli
     cmp dword ptr [ebp + 8], 0x10
     jae near ptr L_00046779
-    mov dword ptr [DAT_00060446], 0xffffffff
+    mov dword ptr [s_ail_init_timer], 0xffffffff
     push dword ptr [ebp + 8]
     call L_0004669c
     add esp, 4
@@ -1702,10 +1702,10 @@ _ail_init_driver:
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_000603ba], eax
-    mov dword ptr [DAT_00060446], eax
+    mov dword ptr [ebx + s_ail_driver_timer], eax
+    mov dword ptr [s_ail_init_timer], eax
     push esi
-    push dword ptr [DAT_00060446]
+    push dword ptr [s_ail_init_timer]
     call L_0004654e
     add esp, 8
 L_00046735:
@@ -1720,10 +1720,10 @@ L_00046735:
     mov ebx, dword ptr [ebp + 8]
     shl ebx, 1
     shl ebx, 1
-    mov dword ptr [ebx + DAT_000603fa], 1
-    cmp dword ptr [DAT_00060446], -1
+    mov dword ptr [ebx + s_ail_driver_inited], 1
+    cmp dword ptr [s_ail_init_timer], -1
     je short L_00046779
-    push dword ptr [DAT_00060446]
+    push dword ptr [s_ail_init_timer]
     org $
     call L_0004644f
     add esp, 4
@@ -1750,10 +1750,10 @@ L_0004678a:
     shl ebx, 1
     shl ebx, 1
     mov edx, 0
-    xchg dword ptr [ebx + DAT_000603fa], edx
+    xchg dword ptr [ebx + s_ail_driver_inited], edx
     cmp edx, 0
     je short L_000467c6
-    mov edx, dword ptr [ebx + DAT_000603ba]
+    mov edx, dword ptr [ebx + s_ail_driver_timer]
     org $
     cmp edx, -1
     je short L_000467bc
@@ -1941,27 +1941,27 @@ L_000469d8:
     add eax, 0xa000
     shl eax, 4
     mov dword ptr [ebp - 4], eax
-    mov eax, dword ptr [DAT_00060450]
+    mov eax, dword ptr [s_sprite_row_offset]
     mov edx, 0x50
     imul edx
     add eax, dword ptr [g_sintab_param5]
-    mov edx, dword ptr [DAT_000605e3]
+    mov edx, dword ptr [s_sprite_run_col]
     sar edx, 2
     db 003h, 0c2h    ; add eax, edx (WASM encodes it differently)
     add dword ptr [ebp - 4], eax
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     and eax, 3
     shl eax, 3
-    add eax, dword ptr [DAT_000605df]
+    add eax, dword ptr [s_sprite_run_len]
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
     mov al, byte ptr [ebx + g_sintab_block_a_part + 04h]
-    mov byte ptr [DAT_000605d4], al
+    mov byte ptr [s_run_mask_first], al
     mov al, byte ptr [ebx + g_sintab_block_a_part + 024h]
-    mov byte ptr [DAT_000605d5], al
+    mov byte ptr [s_run_mask_mid], al
     mov al, byte ptr [ebx + g_sintab_block_a_part + 044h]
-    mov byte ptr [DAT_000605d6], al
-    mov edi, dword ptr [DAT_000605db]
-    mov esi, dword ptr [DAT_000605d7]
+    mov byte ptr [s_run_mask_last], al
+    mov edi, dword ptr [s_sprite_column_ptr]
+    mov esi, dword ptr [s_sprite_scaler_table]
     mov dword ptr [ebp - 0xc], edi
 L_00046a5b:
     movsx ebx, word ptr [edi]
@@ -1980,7 +1980,7 @@ L_00046a5b:
     add eax, dword ptr [ebp + 8]
     mov dword ptr [ebp - 0xc], eax
     add edi, 6
-    mov al, byte ptr [DAT_000605d4]
+    mov al, byte ptr [s_run_mask_first]
     push eax
     call pf_video_set_plane_mask
     add esp, 4
@@ -1990,7 +1990,7 @@ L_00046a5b:
     push ebx
     call L_000469c0
     add esp, 0x10
-    mov al, byte ptr [DAT_000605d5]
+    mov al, byte ptr [s_run_mask_mid]
     cmp al, 0
     je short L_00046ad7
     push eax
@@ -2005,7 +2005,7 @@ L_00046a5b:
     call L_000469c0
     add esp, 0x10
 L_00046ad7:
-    mov al, byte ptr [DAT_000605d6]
+    mov al, byte ptr [s_run_mask_last]
     cmp al, 0
     je short L_00046aff
     push eax
@@ -2040,23 +2040,23 @@ L_00046b14:
     push edi
     cmp byte ptr [g_opt_sprite_dither], 0
     jne short L_00046b42
-    push dword ptr [DAT_000605e7]
+    push dword ptr [s_sprite_shade_word]
     push dword ptr [ebp + 8]
     call L_000469d8
     add esp, 8
-    mov eax, dword ptr [DAT_000605e7]
+    mov eax, dword ptr [s_sprite_shade_word]
     db 086h, 0e0h    ; xchg al, ah (WASM encodes it differently)
-    mov dword ptr [DAT_000605e7], eax
+    mov dword ptr [s_sprite_shade_word], eax
     jmp short L_00046b95
 L_00046b42:
-    push dword ptr [DAT_000605df]
-    push dword ptr [DAT_000605e3]
-    mov edi, dword ptr [DAT_000605e7]
-    mov esi, dword ptr [DAT_000605df]
-    mov dword ptr [DAT_000605df], 1
+    push dword ptr [s_sprite_run_len]
+    push dword ptr [s_sprite_run_col]
+    mov edi, dword ptr [s_sprite_shade_word]
+    mov esi, dword ptr [s_sprite_run_len]
+    mov dword ptr [s_sprite_run_len], 1
 L_00046b64:
     db 08bh, 0c7h    ; mov eax, edi (WASM encodes it differently)
-    test dword ptr [DAT_000605e3], 1
+    test dword ptr [s_sprite_run_col], 1
     je short L_00046b74
     db 086h, 0e0h    ; xchg al, ah (WASM encodes it differently)
 L_00046b74:
@@ -2064,11 +2064,11 @@ L_00046b74:
     push dword ptr [ebp + 8]
     call L_000469d8
     add esp, 8
-    inc dword ptr [DAT_000605e3]
+    inc dword ptr [s_sprite_run_col]
     dec esi
     jne short L_00046b64
-    pop dword ptr [DAT_000605e3]
-    pop dword ptr [DAT_000605df]
+    pop dword ptr [s_sprite_run_col]
+    pop dword ptr [s_sprite_run_len]
     org $
 L_00046b95:
     pop edi
@@ -2142,7 +2142,7 @@ L_00046c23:
     jge short L_00046c3f
     movzx ebx, word ptr [edi + esi*2]
     mov al, byte ptr [edi + ebx]
-    mov byte ptr [esi + DAT_00060454], al
+    mov byte ptr [esi + s_scaler_saved_bytes], al
     mov byte ptr [edi + ebx], 0xc3
     inc esi
     jmp short L_00046c23
@@ -2167,7 +2167,7 @@ L_00046c5a:
     jge short L_00046c89
     movzx ecx, word ptr [edi + ebx*2]
     mov ax, word ptr [edi + ecx]
-    mov word ptr [ebx*2 + DAT_000604d4], ax
+    mov word ptr [ebx*2 + s_scaler_saved_words], ax
     db 08bh, 0f3h    ; mov esi, ebx (WASM encodes it differently)
     inc esi
     mov ax, word ptr [edi + esi*2]
@@ -2197,7 +2197,7 @@ L_00046c9f:
     cmp esi, dword ptr [ebp + 0xc]
     jl short L_00046cb4
     movzx ebx, word ptr [edi + esi*2]
-    mov al, byte ptr [esi + DAT_00060454]
+    mov al, byte ptr [esi + s_scaler_saved_bytes]
     org $
     mov byte ptr [edi + ebx], al
     dec esi
@@ -2224,7 +2224,7 @@ L_00046ccb:
     cmp ebx, 0
     jl short L_00046ce3
     movzx ecx, word ptr [edi + ebx*2]
-    mov ax, word ptr [ebx*2 + DAT_000604d4]
+    mov ax, word ptr [ebx*2 + s_scaler_saved_words]
     org $
     mov word ptr [edi + ecx], ax
     dec ebx
@@ -2264,14 +2264,14 @@ L_00046d23:
     jge short L_00046d49
     mov eax, dword ptr [ebp - 8]
     shl eax, 1
-    mov dword ptr [DAT_00060450], eax
+    mov dword ptr [s_sprite_row_offset], eax
     shr eax, 3
-    add dword ptr [DAT_00060450], eax
+    add dword ptr [s_sprite_row_offset], eax
     jmp short L_00046d54
 L_00046d49:
     mov eax, dword ptr [ebp - 8]
     shr eax, 2
-    mov dword ptr [DAT_00060450], eax
+    mov dword ptr [s_sprite_row_offset], eax
 L_00046d54:
     shr eax, 1
     sub dword ptr [ebp - 8], eax
@@ -2282,27 +2282,27 @@ L_00046d54:
     cmp ebx, dword ptr [g_sintab_shade_max]
     jle short L_00046d7d
     mov eax, 0
-    mov dword ptr [DAT_000605e7], eax
+    mov dword ptr [s_sprite_shade_word], eax
     jmp short L_00046d8c
 L_00046d7d:
     mov edi, dword ptr [g_shade_table]
     movzx eax, word ptr [edi + ebx*2]
-    mov dword ptr [DAT_000605e7], eax
+    mov dword ptr [s_sprite_shade_word], eax
 L_00046d8c:
     mov ebx, dword ptr [ebp - 8]
     cmp eax, 0x808
     jbe short L_00046da2
-    mov dword ptr [DAT_000605e7], 0x808
+    mov dword ptr [s_sprite_shade_word], 0x808
     jmp short L_00046da2
 L_00046da2:
     mov edi, 0
     shl ebx, 2
     mov dword ptr [ebp - 8], ebx
     mov eax, dword ptr [ebx + g_tile_data_ptr]
-    mov dword ptr [DAT_000605d7], eax
+    mov dword ptr [s_sprite_scaler_table], eax
     cmp dword ptr [ebp + 0x18], 0
     jne short L_00046e15
-    mov eax, dword ptr [DAT_00060450]
+    mov eax, dword ptr [s_sprite_row_offset]
     mov edx, 0x100
     sub edx, dword ptr [ebp - 8]
     sar edx, 1
@@ -2316,18 +2316,18 @@ L_00046da2:
     jle short L_00046dff
     sub eax, 0x100
     push eax
-    push dword ptr [DAT_000605d7]
+    push dword ptr [s_sprite_scaler_table]
     call L_00046b9c
     add esp, 8
     mov dword ptr [ebp - 0xc], eax
 L_00046dff:
     push dword ptr [ebp - 0xc]
-    push dword ptr [DAT_000605d7]
+    push dword ptr [s_sprite_scaler_table]
     call L_00046c10
     add esp, 8
     jmp near ptr L_00046e94
 L_00046e15:
-    mov eax, dword ptr [DAT_00060450]
+    mov eax, dword ptr [s_sprite_row_offset]
     mov edx, dword ptr [ebp - 8]
     shr edx, 3
     db 003h, 0c2h    ; add eax, edx (WASM encodes it differently)
@@ -2346,7 +2346,7 @@ L_00046e15:
     adc edx, 0
     shrd eax, edx, 8
     mov dword ptr [ebp - 8], eax
-    sub dword ptr [DAT_00060450], eax
+    sub dword ptr [s_sprite_row_offset], eax
     mov eax, dword ptr [ebp - 0xc]
     sub eax, dword ptr [ebp - 8]
     mov dword ptr [ebp - 0xc], 0xffffffff
@@ -2354,7 +2354,7 @@ L_00046e15:
     jge short L_00046e7d
     neg eax
     push eax
-    push dword ptr [DAT_000605d7]
+    push dword ptr [s_sprite_scaler_table]
     call L_00046bd8
     add esp, 8
     mov dword ptr [ebp - 0xc], eax
@@ -2362,7 +2362,7 @@ L_00046e7d:
     cmp dword ptr [ebp - 0xc], 0
     jl short L_00046e94
     push dword ptr [ebp - 0xc]
-    push dword ptr [DAT_000605d7]
+    push dword ptr [s_sprite_scaler_table]
     call L_00046c44
     add esp, 8
 L_00046e94:
@@ -2373,9 +2373,9 @@ L_00046e94:
     add esp, 8
     add eax, 2
     mov dword ptr [ebp - 4], eax
-    sub dword ptr [DAT_000605d7], 0x204
+    sub dword ptr [s_sprite_scaler_table], 0x204
     mov eax, dword ptr [ebp - 4]
-    mov dword ptr [DAT_000605db], eax
+    mov dword ptr [s_sprite_column_ptr], eax
     mov edi, dword ptr [ebp - 4]
     movzx eax, word ptr [edi]
     mov dword ptr [ebp - 0x10], eax
@@ -2384,7 +2384,7 @@ L_00046e94:
     movzx eax, word ptr [edi + 2]
     mov dword ptr [ebp - 0x14], eax
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [DAT_000605e3], eax
+    mov dword ptr [s_sprite_run_col], eax
     mov eax, dword ptr [ebp - 0x10]
     shr eax, 1
     dec eax
@@ -2395,23 +2395,23 @@ L_00046e94:
     jmp near ptr L_00047094
 L_00046eed:
     mov eax, dword ptr [ebp - 4]
-    mov dword ptr [DAT_000605db], eax
+    mov dword ptr [s_sprite_column_ptr], eax
     mov edi, dword ptr [ebp - 4]
     add edi, dword ptr [ebp - 0x1c]
     movzx eax, word ptr [edi]
-    add dword ptr [DAT_000605db], eax
+    add dword ptr [s_sprite_column_ptr], eax
     add dword ptr [ebp - 0x1c], -2
-    mov edi, dword ptr [DAT_000605d7]
+    mov edi, dword ptr [s_sprite_scaler_table]
     add edi, dword ptr [ebp - 0x18]
     add edi, dword ptr [ebp - 0x18]
     movzx eax, word ptr [edi + 0x102]
-    mov dword ptr [DAT_000605df], eax
+    mov dword ptr [s_sprite_run_len], eax
     cmp eax, 0
     je near ptr L_00047094
     cmp eax, 1
     jne short L_00046f6f
-    dec dword ptr [DAT_000605e3]
-    mov eax, dword ptr [DAT_000605e3]
+    dec dword ptr [s_sprite_run_col]
+    mov eax, dword ptr [s_sprite_run_col]
     cmp eax, dword ptr [g_sintab_param1]
     jge near ptr L_00047094
     mov edx, 0x1c
@@ -2426,27 +2426,27 @@ L_00046eed:
     add esp, 8
     jmp near ptr L_00047094
 L_00046f6f:
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     cmp eax, dword ptr [g_sintab_param1]
     jg short L_00046f96
-    cmp dword ptr [DAT_000605df], eax
+    cmp dword ptr [s_sprite_run_len], eax
     jle short L_00046f89
-    mov dword ptr [DAT_000605df], eax
+    mov dword ptr [s_sprite_run_len], eax
 L_00046f89:
-    mov eax, dword ptr [DAT_000605df]
-    sub dword ptr [DAT_000605e3], eax
+    mov eax, dword ptr [s_sprite_run_len]
+    sub dword ptr [s_sprite_run_col], eax
     jmp short L_00046fbe
 L_00046f96:
-    mov eax, dword ptr [DAT_000605df]
-    sub dword ptr [DAT_000605e3], eax
+    mov eax, dword ptr [s_sprite_run_len]
+    sub dword ptr [s_sprite_run_col], eax
     mov eax, dword ptr [g_sintab_param1]
-    sub eax, dword ptr [DAT_000605e3]
-    mov dword ptr [DAT_000605df], eax
-    cmp dword ptr [DAT_000605df], 1
+    sub eax, dword ptr [s_sprite_run_col]
+    mov dword ptr [s_sprite_run_len], eax
+    cmp dword ptr [s_sprite_run_len], 1
     jl near ptr L_00047094
 L_00046fbe:
     mov bh, 0
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -2456,8 +2456,8 @@ L_00046fbe:
     mov bh, 1
 L_00046fdb:
     mov bl, 0
-    mov eax, dword ptr [DAT_000605e3]
-    add eax, dword ptr [DAT_000605df]
+    mov eax, dword ptr [s_sprite_run_col]
+    add eax, dword ptr [s_sprite_run_len]
     sub eax, 1
     mov edx, 0x1c
     mul edx
@@ -2478,8 +2478,8 @@ L_00047001:
     add esp, 8
     jmp short L_00047094
 L_0004701a:
-    mov eax, dword ptr [DAT_000605e3]
-    add eax, dword ptr [DAT_000605df]
+    mov eax, dword ptr [s_sprite_run_col]
+    add eax, dword ptr [s_sprite_run_len]
     sub eax, 1
     mov edx, 0x1c
     mul edx
@@ -2488,7 +2488,7 @@ L_00047031:
     mov eax, dword ptr [edi + g_view_columns]
     cmp eax, dword ptr [ebp + 0x1c]
     jl short L_00047047
-    dec dword ptr [DAT_000605df]
+    dec dword ptr [s_sprite_run_len]
     sub edi, 0x1c
     jmp short L_00047031
 L_00047047:
@@ -2500,7 +2500,7 @@ L_00047047:
 L_00047056:
     cmp bl, 0
     je short L_00047094
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -2508,8 +2508,8 @@ L_00047069:
     mov eax, dword ptr [edi + g_view_columns]
     cmp eax, dword ptr [ebp + 0x1c]
     jl short L_00047085
-    inc dword ptr [DAT_000605e3]
-    dec dword ptr [DAT_000605df]
+    inc dword ptr [s_sprite_run_col]
+    dec dword ptr [s_sprite_run_len]
     add edi, 0x1c
     jmp short L_00047069
 L_00047085:
@@ -2524,12 +2524,12 @@ L_00047094:
     mov dword ptr [ebp - 0x18], eax
     cmp eax, dword ptr [ebp - 0x14]
     jl short L_000470ae
-    cmp dword ptr [DAT_000605e3], 0
+    cmp dword ptr [s_sprite_run_col], 0
     jle short L_000470ae
     jmp near ptr L_00046eed
 L_000470ae:
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [DAT_000605e3], eax
+    mov dword ptr [s_sprite_run_col], eax
     org $
     mov edi, dword ptr [ebp - 4]
     movzx eax, word ptr [edi + 4]
@@ -2554,26 +2554,26 @@ L_000470e1:
     mov dword ptr [ebp - 0x18], eax
     mov dword ptr [ebp - 0x1c], 0xa
 L_000470f0:
-    mov dword ptr [DAT_000605df], 0
+    mov dword ptr [s_sprite_run_len], 0
     jmp near ptr L_0004729b
 L_000470ff:
     mov eax, dword ptr [ebp - 4]
-    mov dword ptr [DAT_000605db], eax
+    mov dword ptr [s_sprite_column_ptr], eax
     mov edi, dword ptr [ebp - 4]
     add edi, dword ptr [ebp - 0x1c]
     movzx eax, word ptr [edi]
-    add dword ptr [DAT_000605db], eax
+    add dword ptr [s_sprite_column_ptr], eax
     add dword ptr [ebp - 0x1c], 2
-    mov edi, dword ptr [DAT_000605d7]
+    mov edi, dword ptr [s_sprite_scaler_table]
     add edi, dword ptr [ebp - 0x18]
     add edi, dword ptr [ebp - 0x18]
     movzx eax, word ptr [edi + 0x102]
-    mov dword ptr [DAT_000605df], eax
+    mov dword ptr [s_sprite_run_len], eax
     cmp eax, 0
     je near ptr L_0004729b
     cmp eax, 1
     jne short L_00047178
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     cmp eax, 0
     jl near ptr L_0004729b
     mov edx, 0x1c
@@ -2588,27 +2588,27 @@ L_000470ff:
     add esp, 8
     jmp near ptr L_0004729b
 L_00047178:
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     cmp eax, 0
     jge short L_000471a4
     neg eax
-    cmp eax, dword ptr [DAT_000605df]
+    cmp eax, dword ptr [s_sprite_run_len]
     jge near ptr L_0004729b
     neg eax
-    add dword ptr [DAT_000605df], eax
-    mov dword ptr [DAT_000605e3], 0
+    add dword ptr [s_sprite_run_len], eax
+    mov dword ptr [s_sprite_run_col], 0
     jmp short L_000471c7
 L_000471a4:
-    mov eax, dword ptr [DAT_000605e3]
-    add eax, dword ptr [DAT_000605df]
+    mov eax, dword ptr [s_sprite_run_col]
+    add eax, dword ptr [s_sprite_run_len]
     cmp eax, dword ptr [g_sintab_param1]
     jle short L_000471c7
     mov eax, dword ptr [g_sintab_param1]
-    sub eax, dword ptr [DAT_000605e3]
-    mov dword ptr [DAT_000605df], eax
+    sub eax, dword ptr [s_sprite_run_col]
+    mov dword ptr [s_sprite_run_len], eax
 L_000471c7:
     mov bh, 0
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -2618,8 +2618,8 @@ L_000471c7:
     mov bh, 1
 L_000471e4:
     mov bl, 0
-    mov eax, dword ptr [DAT_000605e3]
-    add eax, dword ptr [DAT_000605df]
+    mov eax, dword ptr [s_sprite_run_col]
+    add eax, dword ptr [s_sprite_run_len]
     sub eax, 1
     mov edx, 0x1c
     mul edx
@@ -2639,8 +2639,8 @@ L_0004720a:
     add esp, 8
     jmp short L_0004729b
 L_00047223:
-    mov eax, dword ptr [DAT_000605e3]
-    add eax, dword ptr [DAT_000605df]
+    mov eax, dword ptr [s_sprite_run_col]
+    add eax, dword ptr [s_sprite_run_len]
     sub eax, 1
     mov edx, 0x1c
     mul edx
@@ -2649,7 +2649,7 @@ L_0004723a:
     mov eax, dword ptr [edi + g_view_columns]
     cmp eax, dword ptr [ebp + 0x1c]
     jl short L_00047250
-    dec dword ptr [DAT_000605df]
+    dec dword ptr [s_sprite_run_len]
     sub edi, 0x1c
     jmp short L_0004723a
 L_00047250:
@@ -2661,7 +2661,7 @@ L_00047250:
 L_0004725f:
     cmp bl, 0
     je short L_0004729b
-    mov eax, dword ptr [DAT_000605e3]
+    mov eax, dword ptr [s_sprite_run_col]
     mov edx, 0x1c
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
@@ -2669,8 +2669,8 @@ L_00047272:
     mov eax, dword ptr [edi + g_view_columns]
     cmp eax, dword ptr [ebp + 0x1c]
     jl short L_0004728e
-    inc dword ptr [DAT_000605e3]
-    dec dword ptr [DAT_000605df]
+    inc dword ptr [s_sprite_run_col]
+    dec dword ptr [s_sprite_run_len]
     add edi, 0x1c
     jmp short L_00047272
 L_0004728e:
@@ -2684,16 +2684,16 @@ L_0004729b:
     mov dword ptr [ebp - 0x18], eax
     cmp eax, dword ptr [ebp - 0x14]
     jge short L_000472c3
-    mov eax, dword ptr [DAT_000605e3]
-    add eax, dword ptr [DAT_000605df]
-    mov dword ptr [DAT_000605e3], eax
+    mov eax, dword ptr [s_sprite_run_col]
+    add eax, dword ptr [s_sprite_run_len]
+    mov dword ptr [s_sprite_run_col], eax
     cmp eax, dword ptr [g_sintab_param1]
     jl near ptr L_000470ff
 L_000472c3:
     cmp dword ptr [ebp + 0x18], 0
     jne short L_000472dc
     push dword ptr [ebp - 0xc]
-    push dword ptr [DAT_000605d7]
+    push dword ptr [s_sprite_scaler_table]
     call L_00046c90
     add esp, 8
     jmp short L_000472f3
@@ -2701,7 +2701,7 @@ L_000472dc:
     cmp dword ptr [ebp - 0xc], 0
     jl short L_000472f3
     push dword ptr [ebp - 0xc]
-    push dword ptr [DAT_000605d7]
+    push dword ptr [s_sprite_scaler_table]
     call L_00046cbc
     add esp, 8
 L_000472f3:

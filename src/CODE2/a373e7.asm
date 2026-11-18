@@ -26,48 +26,48 @@ g_compass_last_angle label byte
 public g_compass_last_angle_page1
 g_compass_last_angle_page1 label byte
     db 0ffh, 0ffh, 0ffh, 0ffh
-DAT_0005d8e8 label byte
+s_compass_edge_shade label byte
     db 008h, 006h, 005h, 004h, 003h, 002h, 002h, 001h, 001h, 001h    ; 0005d8e8  ..........
     db 20 dup(0)    ; 0005d8f2
     db 001h, 001h, 001h, 002h, 002h, 003h, 004h, 005h, 006h, 008h    ; 0005d906  ..........
-DAT_0005d910 label byte
+s_mouse_cb_busy label byte
     db 000h    ; 0005d910  .
-DAT_0005d911 label byte
+s_mouse_cb_saved_seq_mask label byte
     db 000h    ; 0005d911  .
-DAT_0005d912 label byte
+s_mouse_cb_saved_seq_index label byte
     db 000h    ; 0005d912  .
-DAT_0005d913 label byte
+s_mouse_cb_saved_gc_mode label byte
     db 000h    ; 0005d913  .
-DAT_0005d914 label byte
+s_mouse_cb_saved_gc_index label byte
     db 000h    ; 0005d914  .
-DAT_0005d915 label byte
+s_mouse_cb_saved_gc_readmap label byte
     db 000h    ; 0005d915  .
-DAT_0005d916 label byte
+s_mouse_cb_stack label byte
     db 4177 dup(0)    ; 0005d916
-DAT_0005e967 label byte
+s_mouse_cb_stack_top label byte
     db 000h, 000h, 000h, 000h    ; 0005e967  ....
-DAT_0005e96b label byte
+s_mouse_cb_saved_ss label byte
     db 000h, 000h    ; 0005e96b  ..
-DAT_0005e96d label byte
+s_mouse_cb_saved_esp label byte
     db 55 dup(0)    ; 0005e96d
-DAT_0005e9a4 label byte
+s_screenshot_name label byte
     db 053h, 043h, 052h, 045h, 045h, 04eh    ; 0005e9a4  SCREEN
-DAT_0005e9aa label byte
+s_screenshot_number label byte
     db 030h, 030h, 02eh, 04ch, 042h, 04dh, 000h    ; 0005e9aa  00.LBM.
-DAT_0005e9b1 label byte
+s_screenshot_handle label byte
     db 000h, 000h, 000h, 000h    ; 0005e9b1  ....
-DAT_0005e9b5 label byte
+s_screenshot_rows_left label byte
     db 000h, 000h, 000h, 000h    ; 0005e9b5  ....
-DAT_0005e9b9 label byte
+s_screenshot_row_buf label byte
     db 320 dup(0)    ; 0005e9b9
-DAT_0005eaf9 label byte
+s_screenshot_header label byte
     db 046h, 04fh, 052h, 04dh, 000h, 001h, 0f7h, 030h, 050h, 042h, 04dh, 020h, 042h, 04dh, 048h, 044h    ; 0005eaf9  FORM...0PBM BMHD
     db 000h, 000h, 000h, 014h, 001h, 040h, 001h, 090h, 000h, 000h, 000h, 000h, 008h, 000h, 000h, 000h    ; 0005eb09  .....@..........
     db 000h, 0ffh, 005h, 006h, 001h, 040h, 000h, 0c8h, 043h, 04dh, 041h, 050h, 000h, 000h, 003h, 000h    ; 0005eb19  .....@..CMAP....
-DAT_0005eb29 label byte
+s_screenshot_palette label byte
     db 768 dup(0)    ; 0005eb29
     db 042h, 04fh, 044h, 059h, 000h, 001h, 0f4h, 000h    ; 0005ee29  BODY....
-DAT_0005ee31 label byte
+s_screenshot_src_addr label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 0005ee31  ...............
 _DATA ends
 _TEXT segment para public use32 'CODE'
@@ -89,7 +89,7 @@ L_000373f0:
     mov ecx, 0x28
     mov bh, 0x11
     mov bl, 0
-    mov esi, offset DAT_0005d8e8
+    mov esi, offset s_compass_edge_shade
     org $
     mov dx, 0x3ce
     mov ax, 0x4005
@@ -506,31 +506,31 @@ L_000377f0:
     mov ebx, 0x54
 L_000377f8:
     mov al, byte ptr [ebx + g_vga_state]
-    mov byte ptr [ebx + DAT_0005d916], al
+    mov byte ptr [ebx + s_mouse_cb_stack], al
     dec ebx
     jge short L_000377f8
     mov dx, 0x3c4
     in al, dx
-    mov byte ptr [DAT_0005d912], al
+    mov byte ptr [s_mouse_cb_saved_seq_index], al
     mov al, 2
     out dx, al
     inc dx
     in al, dx
-    mov byte ptr [DAT_0005d911], al
+    mov byte ptr [s_mouse_cb_saved_seq_mask], al
     mov dx, 0x3ce
     in al, dx
-    mov byte ptr [DAT_0005d914], al
+    mov byte ptr [s_mouse_cb_saved_gc_index], al
     mov al, 5
     out dx, al
     inc dx
     in al, dx
-    mov byte ptr [DAT_0005d913], al
+    mov byte ptr [s_mouse_cb_saved_gc_mode], al
     dec dx
     mov al, 4
     out dx, al
     inc dx
     in al, dx
-    mov byte ptr [DAT_0005d915], al
+    mov byte ptr [s_mouse_cb_saved_gc_readmap], al
     org $
     pop eax
     pop edx
@@ -544,24 +544,24 @@ L_00037844:
     push eax
     mov ebx, 0x54
 L_0003784c:
-    mov al, byte ptr [ebx + DAT_0005d916]
+    mov al, byte ptr [ebx + s_mouse_cb_stack]
     mov byte ptr [ebx + g_vga_state], al
     dec ebx
     jge short L_0003784c
     mov dx, 0x3c4
     mov al, 2
-    mov ah, byte ptr [DAT_0005d911]
+    mov ah, byte ptr [s_mouse_cb_saved_seq_mask]
     out dx, ax
-    mov al, byte ptr [DAT_0005d912]
+    mov al, byte ptr [s_mouse_cb_saved_seq_index]
     out dx, al
     mov dx, 0x3ce
     mov al, 5
-    mov ah, byte ptr [DAT_0005d913]
+    mov ah, byte ptr [s_mouse_cb_saved_gc_mode]
     out dx, ax
     mov al, 4
-    mov ah, byte ptr [DAT_0005d915]
+    mov ah, byte ptr [s_mouse_cb_saved_gc_readmap]
     out dx, ax
-    mov al, byte ptr [DAT_0005d914]
+    mov al, byte ptr [s_mouse_cb_saved_gc_index]
     org $
     out dx, al
     pop eax
@@ -581,16 +581,16 @@ mouse_callback_stub:
     call __GETDS
     push ds
     pop es
-    cmp byte ptr [DAT_0005d910], 0
+    cmp byte ptr [s_mouse_cb_busy], 0
     jne short L_00037909
-    mov byte ptr [DAT_0005d910], 1
-    mov word ptr [DAT_0005e96b], ss
-    mov dword ptr [DAT_0005e96d], esp
-    mov dword ptr [DAT_0005d916], eax
+    mov byte ptr [s_mouse_cb_busy], 1
+    mov word ptr [s_mouse_cb_saved_ss], ss
+    mov dword ptr [s_mouse_cb_saved_esp], esp
+    mov dword ptr [s_mouse_cb_stack], eax
     mov ax, ds
     db 08eh, 0d0h    ; mov ss, eax (WASM rejects it)
-    mov esp, offset DAT_0005e967
-    mov eax, dword ptr [DAT_0005d916]
+    mov esp, offset s_mouse_cb_stack_top
+    mov eax, dword ptr [s_mouse_cb_stack]
     and esi, 0xffff
     shl esi, 4
     push esi
@@ -602,10 +602,10 @@ mouse_callback_stub:
     call mouse_event_callback
     add esp, 8
     call L_00037844
-    mov esp, dword ptr [DAT_0005e96d]
+    mov esp, dword ptr [s_mouse_cb_saved_esp]
     db 08eh, 015h
-    dd offset DAT_0005e96b    ; mov ss, word ptr [0xe96b] (WASM encodes it differently)
-    mov byte ptr [DAT_0005d910], 0
+    dd offset s_mouse_cb_saved_ss    ; mov ss, word ptr [0xe96b] (WASM encodes it differently)
+    mov byte ptr [s_mouse_cb_busy], 0
     org $
 L_00037909:
     pop gs
@@ -625,7 +625,7 @@ L_00037909:
 L_00037920:
     db 056h, 051h
     push eax
-    mov esi, offset DAT_0005eb29
+    mov esi, offset s_screenshot_palette
     mov ecx, 0x300
 L_0003792d:
     shl byte ptr [esi], 2
@@ -638,9 +638,9 @@ L_0003792d:
     ret
 L_00037938:
     pushad
-    mov dword ptr [DAT_0005e9b1], ebx
-    mov dword ptr [DAT_0005e9b5], 0x190
-    mov edx, offset DAT_0005eaf9
+    mov dword ptr [s_screenshot_handle], ebx
+    mov dword ptr [s_screenshot_rows_left], 0x190
+    mov edx, offset s_screenshot_header
     mov ecx, 0x338
     mov ah, 0x40
     int 0x21
@@ -648,7 +648,7 @@ L_00037938:
     mov dx, 0x3ce
     mov ax, 0x4105
     out dx, ax
-    mov esi, dword ptr [DAT_0005ee31]
+    mov esi, dword ptr [s_screenshot_src_addr]
 L_00037969:
     mov edi, 4
     mov ecx, 4
@@ -665,7 +665,7 @@ L_00037978:
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
 L_0003798d:
     mov al, byte ptr [esi]
-    mov byte ptr [ebx + DAT_0005e9b9], al
+    mov byte ptr [ebx + s_screenshot_row_buf], al
     add ebx, 4
     inc esi
     dec ecx
@@ -676,13 +676,13 @@ L_0003798d:
     inc ebx
     dec ecx
     jne short L_00037978
-    mov edx, offset DAT_0005e9b9
+    mov edx, offset s_screenshot_row_buf
     mov ecx, 0x140
-    mov ebx, dword ptr [DAT_0005e9b1]
+    mov ebx, dword ptr [s_screenshot_handle]
     mov ah, 0x40
     int 0x21
     add esi, 0x50
-    dec dword ptr [DAT_0005e9b5]
+    dec dword ptr [s_screenshot_rows_left]
     org $
     jne short L_00037969
     mov dx, 0x3ce
@@ -695,16 +695,16 @@ L_000379cc:
     enter 0, 0
     pushad
     mov eax, dword ptr [ebp + 8]
-    mov dword ptr [DAT_0005ee31], eax
+    mov dword ptr [s_screenshot_src_addr], eax
 L_000379dd:
-    mov edx, offset DAT_0005e9a4
+    mov edx, offset s_screenshot_name
     mov eax, 0x5b00
     mov ecx, 0
     int 0x21
     jae short L_00037a0c
     db 066h, 03dh, 050h, 000h    ; cmp ax, 0x50 (WASM encodes it differently)
     jne short L_00037a51
-    mov esi, offset DAT_0005e9aa
+    mov esi, offset s_screenshot_number
     inc byte ptr [esi + 1]
     cmp byte ptr [esi + 1], 0x3a
     jne short L_00037a0a
@@ -715,7 +715,7 @@ L_00037a0a:
 L_00037a0c:
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
     push ebx
-    mov edx, offset DAT_0005eb29
+    mov edx, offset s_screenshot_palette
     mov ebx, 0
     mov ecx, 0x100
     mov eax, 0x1017
@@ -724,9 +724,9 @@ L_00037a0c:
     call L_00037920
     call L_00037938
     mov eax, 0x3e00
-    mov ebx, dword ptr [DAT_0005e9b1]
+    mov ebx, dword ptr [s_screenshot_handle]
     int 0x21
-    mov esi, offset DAT_0005e9aa
+    mov esi, offset s_screenshot_number
     org $
     inc byte ptr [esi + 1]
     cmp byte ptr [esi + 1], 0x3a
