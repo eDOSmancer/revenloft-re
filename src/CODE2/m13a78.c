@@ -32,6 +32,9 @@ char g_save_name_edit[80];
 #include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
+#define MONSTER_RECORD_SIZE 0x16       /* bytes per monster record */
+#define REST_MINUTES_MAX    0x1e0      /* a rest lasts at most 8 hours */
+#define PRIEST_RELEARN_MINUTES 720     /* minutes a priest needs to relearn prayers */
 /* Spell books, resting, the options screen, the save / load screens and the game menu.
    Entry points: game_menu, rest_party, options_screen, save_screen_save / save_screen_load, save_quick_save /
    save_quick_load, save_write / save_read, spellbook_screen_mage / spellbook_screen_priest, ui_msg_box_wait,
@@ -201,9 +204,8 @@ void ui_msg_box_wait(char *line1, char *line2)
     g_draw_page ^= 1;
 }
 
-/* ---- from src/CODE2/f14040.c (round 61 blind rewrite) */
-/* rest_area_enclosed @ 00014040: is the party position enclosed (rays in all 360 directions) */
 #include "world.h"
+/* 16.16 map position: i = cell index, f = fraction inside the cell */
 union FX { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
 #define MAPC ((struct CELL *)&g_level_map)
@@ -213,56 +215,62 @@ extern void move_step_vector(int *, int *, int, int);
 extern unsigned short level_door_open_state(int);
 
 
+/* Is the party in an enclosed space?  Casts a ray from the party position for each of 360 directions (steps of
+   0x5000 in 16.16 map units) and follows it cell by cell until it meets a wall or a closed door; returns 0 as
+   soon as a ray finds a hostile monster (move_point_in_hostile) before that, else 1.  Used to decide whether
+   resting is safe. */
 int rest_area_enclosed(void)
 {
-    int a, c, step;
-    union FX x, y;
+    int angle, cell, step;
+    union FX pos_x, pos_y;
     int dx, dy;
 
     step = 0x5000;
-    for (a = 0; a < 360; a++) {
-        x.v = g_party_x;
-        y.v = g_party_y;
-        move_step_vector(&dx, &dy, step, a);
+    for (angle = 0; angle < 360; angle++) {
+        pos_x.v = g_party_x;
+        pos_y.v = g_party_y;
+        move_step_vector(&dx, &dy, step, angle);
         for (;;) {
-            x.v += dx;
-            y.v += dy;
-            c = y.s.i * B00075618_b1.width + x.s.i;
-            if (MAPC[c].wall) {
-                if (!MAPC[c].door) break;
-                if (level_door_open_state(c) == 0x8000) break;
+            pos_x.v += dx;
+            pos_y.v += dy;
+            cell = pos_y.s.i * B00075618_b1.width + pos_x.s.i;
+            if (MAPC[cell].wall) {
+                if (!MAPC[cell].door) break;
+                if (level_door_open_state(cell) == 0x8000) break;
             }
-            if (move_point_in_hostile(y.v, x.v, -1)) return 0;
+            if (move_point_in_hostile(pos_y.v, pos_x.v, -1)) return 0;
         }
     }
     return 1;
 }
 
-/* ---- from src/CODE2/wip/f14100.c */
- /* module prototype */
-/* Round 18: MATCH in module 0x13a78: the party cell is the high word of the int positions g_party_x/g_party_y (recipe 36), and the x distance is abs(ENT_X(k) - x) (the earlier -(x - ENT_X) was a stand-in for the node-count order the high-word read gives). Earlier note: NEAR MISS 293/293, 2 instr: plain abs(ENT_Y - G) for the first distance gives the original load order (G in edx, entity in eax, sub eax,edx); the second distance should load G into eax and compute entity - G in edx then copy (sub edx,eax; mov eax,edx). 36 form combinations and split conditions tried; -(G - E) is the closest */
-/* rest_blocked @ 00014100: may the party rest here? 1 when a monster is near or the spot forbids it */
+/* May the party NOT rest here?  Returns 1 when resting is refused, 0 when allowed.  Refused: on level 0x1d east of
+   column 0x41; or when a living hostile monster stands in a cell that is in view, or within 14 cells of the
+   party in both axes on a cell that has been seen.  Always allowed in the room at columns 4-7, rows 7-0xb of
+   level 0xb.  Sets g_rest_enclosed (and allows resting) when the party is in an enclosed space
+   (rest_area_enclosed).
+   NOTE (code generation): the party cell is the high word of the 16.16 party position and the distances are
+   written abs(monster - party). */
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
 
-#define g_map_cell_seen_byte (*(unsigned short *)((char *)&g_level_map + 1)) /* STANDIN: view, g_level_map + 0x1 */
-#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
-#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
-#define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view, g_monsters + 0xc */
-extern struct ENT g_monsters[];
-#define g_monster0_row (*(short *)((char *)&g_monsters + 2)) /* STANDIN: view, g_monsters + 0x2 */
-#define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view, g_monsters + 0x6 */
+#define g_map_cell_seen_byte (*(unsigned short *)((char *)&g_level_map + 1)) /* STANDIN: view of the second byte of the map word (bit 2 = seen), exists only to reproduce the original code generation */
+#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view of the monster flag byte of monster 0 (read as an int), exists only to reproduce the original code generation */
+#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view of the type field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view of the cell field of monster 0, exists only to reproduce the original code generation */
+extern struct monster_rec g_monsters[];
+#define g_monster0_row (*(short *)((char *)&g_monsters + 2)) /* STANDIN: view of the row field of monster 0, exists only to reproduce the original code generation */
+#define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view of the column field of monster 0, exists only to reproduce the original code generation */
 extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;  extern unsigned short g_level_map; 
-#define ENT(sym, i) (*(&sym + 0) , 0)
-#define ENT_FL(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
-#define ENT_ID(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
-#define ENT_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * 0x16))
-#define ENT_Y(i) (*(short *)((char *)&g_monster0_row + (i) * 0x16))
-#define ENT_X(i) (*(short *)((char *)&g_monster0_col + (i) * 0x16))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * MONSTER_RECORD_SIZE))
+#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * MONSTER_RECORD_SIZE))
+#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * MONSTER_RECORD_SIZE))
+#define MONSTER_ROW(i) (*(short *)((char *)&g_monster0_row + (i) * MONSTER_RECORD_SIZE))
+#define MONSTER_COL(i) (*(short *)((char *)&g_monster0_col + (i) * MONSTER_RECORD_SIZE))
 int rest_blocked(void)
 {
-    int k;
+    int monster;
     g_rest_enclosed = 0;
     if (g_level == 0x1d && ((short *)&g_party_x)[1] > 0x41) return 1;
     if (g_level == 0xb && ((short *)&g_party_x)[1] >= 4 && ((short *)&g_party_x)[1] <= 7 && ((short *)&g_party_y)[1] >= 7 && ((short *)&g_party_y)[1] <= 0xb) return 0;
@@ -270,67 +278,72 @@ int rest_blocked(void)
         g_rest_enclosed = 1;
         return 0;
     }
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
-        if (ENT_FL(k) & 2) continue;
-        if (!mon_type_is_hostile(ENT_ID(k))) continue;
-        if (*(int *)((char *)&g_level_map + ENT_CELL(k) * 2) & 0x40) return 1;
-        if (abs(ENT_Y(k) - ((short *)&g_party_y)[1]) < 0xf && abs(ENT_X(k) - ((short *)&g_party_x)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + ENT_CELL(k) * 2) & 4)) return 1;
+    for (monster = 0; monster < B00075618_b1.n_monsters; monster++) {
+        if (MONSTER_FLAGS(monster) & 2) continue;
+        if (!mon_type_is_hostile(MONSTER_TYPE(monster))) continue;
+        if (*(int *)((char *)&g_level_map + MONSTER_CELL(monster) * 2) & 0x40) return 1;
+        if (abs(MONSTER_ROW(monster) - ((short *)&g_party_y)[1]) < 0xf && abs(MONSTER_COL(monster) - ((short *)&g_party_x)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + MONSTER_CELL(monster) * 2) & 4)) return 1;
     }
     return 0;
 }
 
-#undef ENT
-#undef ENT_FL
-#undef ENT_ID
-#undef ENT_CELL
-#undef ENT_Y
-#undef ENT_X
-/* ---- from src/CODE2/f14228.c (round 61 blind rewrite) */
-/* rest_wandering_monster @ 00014228: round 61 lane N blind rewrite */
-struct ENT { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
+#undef MONSTER_FLAGS
+#undef MONSTER_TYPE
+#undef MONSTER_CELL
+#undef MONSTER_ROW
+#undef MONSTER_COL
+/* monster record seen as positions (16.16) and flags */
+struct monster_rec { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
-extern struct ENT g_monsters[];
+extern struct monster_rec g_monsters[];
 extern unsigned short g_level_map;
 extern int g_party_x, g_party_y;
 
 
+/* While resting: looks (for each of the three monster types listed in the level header) for a living monster of
+   that type on a cell that has not been seen and more than 10 cells from the party in both axes, and moves it to
+   a free spot next to the party (tried in the order row+1, row-1, column-1, column+1, each only when the monster
+   can stand there); the monster is then set to state 1 (awake) and 1 is returned.  If no spot is free the
+   monster stays where it was.  Returns 0 when no monster arrived.
+   NOTE (original behaviour): the two column attempts load the party row (g_party_y) as the monster column
+   before adding the step, not the party column. */
 int rest_wandering_monster(void)
 {
-    int k, i, type, found, oy, ox;
+    int type_slot, monster, type, found, old_row, old_col;
 
-    for (k = 0; k < 3; k++) {
-        type = B00075618_b1.unk_292[k];
-        for (i = 0; i < B00075618_b1.n_monsters; i++) {
-            if (g_monsters[i].dead) continue;
-            if (MAPC[g_monsters[i].cell].seen) continue;
-            if (g_monsters[i].type != type) continue;
+    for (type_slot = 0; type_slot < 3; type_slot++) {
+        type = B00075618_b1.unk_292[type_slot];
+        for (monster = 0; monster < B00075618_b1.n_monsters; monster++) {
+            if (g_monsters[monster].dead) continue;
+            if (MAPC[g_monsters[monster].cell].seen) continue;
+            if (g_monsters[monster].type != type) continue;
             found = 0;
-            if (abs(g_monsters[i].x.s.i - ((short *)&g_party_x)[1]) > 10 &&
-                abs(g_monsters[i].y.s.i - ((short *)&g_party_y)[1]) > 10) {
-                oy = g_monsters[i].y.v;
-                ox = g_monsters[i].x.v;
-                g_monsters[i].x.v = g_party_x;
-                g_monsters[i].y.v = g_party_y;
-                g_monsters[i].y.s.i++;
-                if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
-                    g_monsters[i].y.v = g_party_y;
-                    g_monsters[i].y.s.i--;
-                    if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
-                        g_monsters[i].x.v = g_party_y;
-                        g_monsters[i].x.s.i--;
-                        if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
-                            g_monsters[i].x.v = g_party_y;
-                            g_monsters[i].x.s.i++;
-                            if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
-                                g_monsters[i].x.v = ox;
-                                g_monsters[i].y.v = oy;
+            if (abs(g_monsters[monster].x.s.i - ((short *)&g_party_x)[1]) > 10 &&
+                abs(g_monsters[monster].y.s.i - ((short *)&g_party_y)[1]) > 10) {
+                old_row = g_monsters[monster].y.v;
+                old_col = g_monsters[monster].x.v;
+                g_monsters[monster].x.v = g_party_x;
+                g_monsters[monster].y.v = g_party_y;
+                g_monsters[monster].y.s.i++;
+                if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
+                    g_monsters[monster].y.v = g_party_y;
+                    g_monsters[monster].y.s.i--;
+                    if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
+                        g_monsters[monster].x.v = g_party_y;
+                        g_monsters[monster].x.s.i--;
+                        if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
+                            g_monsters[monster].x.v = g_party_y;
+                            g_monsters[monster].x.s.i++;
+                            if (!move_can_stand_at(g_monsters[monster].y.v, g_monsters[monster].x.v, monster)) {
+                                g_monsters[monster].x.v = old_col;
+                                g_monsters[monster].y.v = old_row;
                             } else found = 1;
                         } else found = 1;
                     } else found = 1;
                 } else found = 1;
             }
             if (found) {
-                g_monsters[i].st = 1;
+                g_monsters[monster].st = 1;
                 return 1;
             }
         }
@@ -338,98 +351,92 @@ int rest_wandering_monster(void)
     return 0;
 }
 
-/* ---- from src/CODE2/f143f4.c */
- /* module prototype */
 #define NB T8_NB
-#define M000718e0_iO ((struct party_member *)&g_party)
-/* rest_count_unlearned @ 000143f4: count the spells still to be memorised (priest -> *pm, mage -> *pp) */
+#define PARTY_MEMBERS ((struct party_member *)&g_party)
+/* Called when a member dies of poison or disease during a rest: removes from the pending counters the spells
+   that the member would still have recovered.  For a mage member every missing memorised use (memorised - left)
+   is subtracted from *mage_pending, for a priest member one is subtracted from *priest_pending per missing
+   cell. */
 #pragma pack(1)
-/* struct spell_cell: struct spell_cell (records.h) */
-/* struct party_member: struct party_member */
 #pragma pack()
 
 
-void rest_count_unlearned(int i, int *pm, int *pp)
+void rest_count_unlearned(int member, int *priest_pending, int *mage_pending)
 {
-    int m, p, lvl, j; struct party_member *c;
-    m = spell_caster_slot(0, i);
-    p = spell_caster_slot(1, i);
-    c = &M000718e0_iO[i];
-    for (lvl = 0; lvl < 8; lvl++) {
-        for (j = 0; j < 10; j++) {
-            if (p != 0 && c->mage_spell[lvl][j].memorised != 0xf && c->mage_spell[lvl][j].memorised != c->mage_spell[lvl][j].left && c->mage_spell[lvl][j].left < c->mage_spell[lvl][j].memorised) *pp -= c->mage_spell[lvl][j].memorised - c->mage_spell[lvl][j].left;
-            if (m != 0 && c->priest_spell[lvl][j].memorised != 0xf && c->priest_spell[lvl][j].memorised != c->priest_spell[lvl][j].left && c->priest_spell[lvl][j].left < c->priest_spell[lvl][j].memorised) (*pm)--;
+    int priest_slot, mage_slot, spell_level, spell; struct party_member *cell_owner;
+    priest_slot = spell_caster_slot(0, member);
+    mage_slot = spell_caster_slot(1, member);
+    cell_owner = &PARTY_MEMBERS[member];
+    for (spell_level = 0; spell_level < 8; spell_level++) {
+        for (spell = 0; spell < 10; spell++) {
+            if (mage_slot != 0 && cell_owner->mage_spell[spell_level][spell].memorised != 0xf && cell_owner->mage_spell[spell_level][spell].memorised != cell_owner->mage_spell[spell_level][spell].left && cell_owner->mage_spell[spell_level][spell].left < cell_owner->mage_spell[spell_level][spell].memorised) *mage_pending -= cell_owner->mage_spell[spell_level][spell].memorised - cell_owner->mage_spell[spell_level][spell].left;
+            if (priest_slot != 0 && cell_owner->priest_spell[spell_level][spell].memorised != 0xf && cell_owner->priest_spell[spell_level][spell].memorised != cell_owner->priest_spell[spell_level][spell].left && cell_owner->priest_spell[spell_level][spell].left < cell_owner->priest_spell[spell_level][spell].memorised) (*priest_pending)--;
         }
     }
 }
 
-#undef M000718e0_iO
+#undef PARTY_MEMBERS
 #undef NB
 #pragma pack()
 /* ---- from src/CODE2/f144d0.c */
-#define M0007199a_mo ((struct spell_cell *)g_member0_priest_spells)
-/* rest_cast_cure @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
-/* local SLOT: struct spell_cell */
+#define PRIEST_CELLS ((struct spell_cell *)g_member0_priest_spells)
+/* During a rest: priest `caster` uses the prepared healing spell in cell (spell_level_row, index) of its priest
+   book, spell number spell_id, on every living party member who is hurt, one cast at a time, until the cell has
+   no casts left or the member is healed (spell_apply_cure).  *hurt_count is decremented for each member brought
+   to full hit points.  For spells other than 0x57 (Lay on Hands) a timer *timer_slot is armed once to the rest minute
+   `minute` + 0xf0 (the minute at which the priest's spells count as relearned); returns 1 when it was armed.
+   Returns 0 at once for a cell marked not known (0xf) or with no casts left. */
 extern void spell_apply_cure(int, int, int);
 #define g_member0_flags (g_party[0].status)
    extern unsigned char g_portrait_dirty;
-int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
+int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int *timer_slot, int *hurt_count, int minute)
 {
-    int r, k, idx, t;
-    t = a * MEMBER_SIZE;
-    idx = c + (b * 10 + t);
-    if (M0007199a_mo[idx].memorised == 0xf) return 0;
+    int armed, target, cell_index, caster_offset;
+    caster_offset = caster * MEMBER_SIZE;
+    cell_index = index + (spell_level_row * 10 + caster_offset);
+    if (PRIEST_CELLS[cell_index].memorised == 0xf) return 0;
     {
-        if (!M0007199a_mo[idx].left) return 0;
-        r = 0;
-        for (k = 0; k < 4; k++) {
-            if (!(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & 0xc000) && g_party[k].hp != g_party[k].hp_max) {
-                while (M0007199a_mo[idx].left && g_party[k].hp < g_party[k].hp_max) {
-                    spell_apply_cure(d, k, a);
-                    (&g_portrait_dirty)[k] = 1;
+        if (!PRIEST_CELLS[cell_index].left) return 0;
+        armed = 0;
+        for (target = 0; target < 4; target++) {
+            if (!(*(unsigned short *)((char *)&g_member0_flags + target * MEMBER_SIZE) & (MEMBER_GONE | MEMBER_DEAD)) && g_party[target].hp != g_party[target].hp_max) {
+                while (PRIEST_CELLS[cell_index].left && g_party[target].hp < g_party[target].hp_max) {
+                    spell_apply_cure(spell_id, target, caster);
+                    (&g_portrait_dirty)[target] = 1;
                     hud_draw_party_panels(1);
-                    M0007199a_mo[idx].left--;
-                    if (d != 0x57 && *e == 0) {
-                        r = 1;
-                        *e = g + 0xf0;
+                    PRIEST_CELLS[cell_index].left--;
+                    if (spell_id != 0x57 && *timer_slot == 0) {
+                        armed = 1;
+                        *timer_slot = minute + 0xf0;
                     }
                 }
-                if (g_party[k].hp == g_party[k].hp_max) (*f)--;
+                if (g_party[target].hp == g_party[target].hp_max) (*hurt_count)--;
             }
         }
     }
-    return r;
+    return armed;
 }
 
-#undef M0007199a_mo
-/* ---- r62ab f1461c */
-/* rest_party: MATCH (round 72 lane FD, build/var/r72fd; flags -3s -ox -oe -oa -ot -j -w0, 2749 bytes, nothing forced).
-   The instruction stream was the original's since round 66 (lane BB; pass-1 register ties right since `--hurt` in the
-   hp == 1 branch); what stayed open through rounds 66-71 was the frame-slot handout: 31 slots handed out in the order of
-   AssignOtherLocals' SortList(Names[N_TEMP], TempAllocBefore), an unstable shell sort on SIZE over the 429-entry temp list
-   (gaps 214/108/54/28/14/8/4/3/1), so every small entry anywhere in the list can throw a 4-byte temp forward by one gap.
-   Target handout: t113 t104 t95 t56 (loop-1 nibble spill bytes), t420 priest-learn row end, t427 mage lvl*10 IV, t424 priest
-   k*4 IV, t416 priest spell IV (0x92), t283 priest name, t421 priest &DAT[k] IV, t430 mage bound n*10, t413 priest row ptr,
-   t336 mage name, t431 mage &DAT[k] IV, lvl hurt mg pr, t388 loop-1 k*4 IV, t any heal done toldp toldd, t434 mage k*4 IV,
-   t385 loop-1 &DAT[k] IV, t384 loop-1 row ptr, t330 mage k*4 copy, tm, mt.
-   What decides it (lane FA's list model, build/var/r71fa cmod.py, verified against the real 10.0a):
-   - head of the list (254 entries): declaration order of the memory scalars (relabelled onto the handout ranks, lane BL) and
-     the code-neutral spellings marked STANDIN below (lanes BB / BO);
-   - tail (175 CONST_TEMPs): sorted four times by RoughSortTemps (savings, ties scrambled by the shell sort).  Its input
-     order is the creation order of the function's constant names: ConstToTemp walks Names[N_CONSTANT], so in every loop the
-     constant temps take their ids in reverse first-appearance order of the constants.  The dead stores `o = C;` at function
-     entry create the names in a chosen order (no code, no list entry, n stays 429).
-   Last step (lane FD): with FA's prologue 3 of 31 positions were wrong (t416 ahead of t427 / t424: both jumped +8 at the
-   gap-8 pass).  The exhaustive single-move neighbourhood of that creation order (2625 relocations / transpositions through
-   the exact model, round-1 global-bit set unchanged) has exactly one solution: 0x5a0 and 0x78 exchanged.
-   Pitfall: a prologue constant must be spelled with the signedness of its natural use (`o = -65536;` creates a second name
-   next to the unsigned 0xffff0000 of the mask test and moves nothing).
-   History of the search (levers that are inert or change code, models, 1536 lever combinations): docs/MODULES.md rounds
-   62-71; lane notes build/var/r66bb, r67bl, r68bo, r71bv, r71fa, r72fd/NOTES.md. */
+#undef PRIEST_CELLS
+/* The rest command.  Refuses when rest_blocked (monsters near).  Otherwise simulates resting in steps of 10 minutes
+   (each minute advances the game clock by 0x438 ticks and the time of day by 0x445) for up to 8 hours (480
+   minutes), until nothing is left to recover or Escape is pressed:
+     - counts what needs recovering: hurt members, mage spells to memorise (mage_pending, one use per 10-minute
+       step per member) and priest members who need to pray (priest_pending, 12 hours after the first use);
+     - when someone is hurt and a priest or paladin with a healing spell is present, asks whether the casters
+       should heal (heal_wanted) and uses their spells (rest_cast_cure);
+     - poisoned members lose 1 hit point and diseased members 3 per step, each with a one-time confirmation
+       prompt; a member who would die is removed from the pending counts (rest_count_unlearned);
+     - members recover 3 hit points per 24 hours of rest; paladins regain Lay on Hands each hour;
+     - outdoors (level with sky) a random encounter can be triggered (rest_wandering_monster) which ends the rest;
+     - messages announce each spell relearned; at the end the time rested is reported.
+   NOTE (code generation): the declaration order of the locals, the dead stores to `scratch` and the
+   STANDIN spellings below only steer the compiler's frame-slot and register allocation; they generate
+   no code of their own and exist only to reproduce the original code generation. */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
+#define PARTY_MEMBERS ((struct party_member *)&g_party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rand(void);
 extern int pf_key_get(void);
@@ -440,147 +447,147 @@ extern int g_time_of_day, g_spellpanel_member;
 extern unsigned char g_spellpanel_open;
 void rest_party(void)
 {
-    int s;
-    int toldp;
-    int lvl;
-    int hurt;
-    int mg;
-    int pr;
-    int tm[4];
-    int t;
-    int toldd;
-    int any;
-    int k;
-    int heal;
-    int j;
-    int n;
-    int mt[4];
-    int done;
-    struct party_member *c; /* STANDIN: declaration order s toldp lvl hurt mg pr tm t toldd any k heal j n mt done c (frame-slot sort input: the memory scalars relabelled onto the handout ranks, code unchanged) */
-    int o; /* STANDIN: dead stores below create the function's constant names in this order (ConstToTemp walks Names[N_CONSTANT]; the per-loop CONST_TEMP ids, the rough-sort tie order of the constant temps and through it the frame-slot shell sort follow it); no code */
-    o = 0x1e0; o = 0x800; o = 0xa; o = -1; o = 0x42; o = 0; o = 0x6e; o = 0x50; o = 0x920; o = 0x438; o = MEMBER_SIZE; o = 0x1000; o = 0xff; o = 0x92; o = 0x5a0; o = 0x8000; o = 0xc000; o = 0xf; o = 0x78; o = -241; o = 0xef; o = 0x64; o = 0x11; o = 0x1b; o = 2; o = -256; /* STANDIN: constant-name creation order (see o) */
-    done = 0;
+    int spell_number;
+    int told_poison;
+    int spell_level;
+    int hurt_count;
+    int mage_pending;
+    int priest_pending;
+    int priest_ready_minute[4];
+    int minute;
+    int told_disease;
+    int any_pending;
+    int member_index;
+    int heal_wanted;
+    int step;
+    int mage_levels_ready;
+    int mage_last_minute[4];
+    int time_up;
+    struct party_member *member; /* STANDIN: declaration order spell_number told_poison spell_level hurt_count mage_pending priest_pending priest_ready_minute minute told_disease any_pending member_index heal_wanted step mage_levels_ready mage_last_minute time_up member (frame-slot sort input: the memory scalars relabelled onto the handout ranks, code unchanged) */
+    int scratch; /* STANDIN: dead stores below create the function'spell_number constant names in this order (ConstToTemp walks Names[N_CONSTANT]; the per-loop CONST_TEMP ids, the rough-sort tie order of the constant temps and through it the frame-slot shell sort follow it); no code */
+    scratch = 0x1e0; scratch = 0x800; scratch = 0xa; scratch = -1; scratch = 0x42; scratch = 0; scratch = 0x6e; scratch = 0x50; scratch = 0x920; scratch = 0x438; scratch = MEMBER_SIZE; scratch = 0x1000; scratch = 0xff; scratch = 0x92; scratch = 0x5a0; scratch = 0x8000; scratch = 0xc000; scratch = 0xf; scratch = 0x78; scratch = -241; scratch = 0xef; scratch = 0x64; scratch = 0x11; scratch = 0x1b; scratch = 2; scratch = -256; /* STANDIN: constant-name creation order (see scratch) */
+    time_up = 0;
     if (rest_blocked()) {
         strcpy(g_text_buf, g_rest_too_many_monsters);
         hud_msg_post(g_text_buf);
         hud_msg_draw();
         return;
     }
-    pr = mg = hurt = 0;
-    memset(tm, 0, sizeof(tm));
-    for (k = 0; k < 4; k++) {
-        if (M000718e0_iO[k].status & MEMBER_PARALYSED) {
-            g_portrait_dirty[k] = 1;
-            ((unsigned char *)&M000718e0_iO[k].status)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
+    priest_pending = mage_pending = hurt_count = 0;
+    memset(priest_ready_minute, 0, sizeof(priest_ready_minute));
+    for (member_index = 0; member_index < 4; member_index++) {
+        if (PARTY_MEMBERS[member_index].status & MEMBER_PARALYSED) {
+            g_portrait_dirty[member_index] = 1;
+            ((unsigned char *)&PARTY_MEMBERS[member_index].status)[1] &= 0xef; /* STANDIN: byte view (constant temp EF of size 1 instead of FFFFEFFF of size 2) */
         }
     }
-    toldp = toldd = 0; /* STANDIN: toldd's store first ([esp+0x30] before [esp+0x34]) */
-    for (k = 0; k < 4; k -= -1) { /* STANDIN: SUB -1 instead of k++ (constant temp -1 in loop 1 and its chain) */
-        c = &M000718e0_iO[k];
-        if (!(c->status & 0xc000) && c->hp != c->hp_max) hurt++;
-        if (c->hp == c->hp_max && (c->status & 0xc00)) hurt++;
-        if (!(c->status & 0xc000)) {
-            for (lvl = 0; lvl < 8; lvl++) {
-                for (j = 0; j < 10; j++) {
-                    if (c->caster & CASTER_MAGE) {
-                        if (c->mage_spell[lvl][j].memorised != 0xf && c->mage_spell[lvl][j].memorised != c->mage_spell[lvl][j].left) {
-                            if (c->mage_spell[lvl][j].left > c->mage_spell[lvl][j].memorised) c->mage_spell[lvl][j].left = c->mage_spell[lvl][j].memorised;
-                            else mg += c->mage_spell[lvl][j].memorised - c->mage_spell[lvl][j].left;
+    told_poison = told_disease = 0; /* STANDIN: told_disease'spell_number store first ([esp+0x30] before [esp+0x34]) */
+    for (member_index = 0; member_index < 4; member_index -= -1) { /* STANDIN: SUB -1 instead of member_index++ (constant temp -1 in loop 1 and its chain) */
+        member = &PARTY_MEMBERS[member_index];
+        if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && member->hp != member->hp_max) hurt_count++;
+        if (member->hp == member->hp_max && (member->status & (MEMBER_POISONED | MEMBER_DISEASED))) hurt_count++;
+        if (!(member->status & (MEMBER_GONE | MEMBER_DEAD))) {
+            for (spell_level = 0; spell_level < 8; spell_level++) {
+                for (step = 0; step < 10; step++) {
+                    if (member->caster & CASTER_MAGE) {
+                        if (member->mage_spell[spell_level][step].memorised != 0xf && member->mage_spell[spell_level][step].memorised != member->mage_spell[spell_level][step].left) {
+                            if (member->mage_spell[spell_level][step].left > member->mage_spell[spell_level][step].memorised) member->mage_spell[spell_level][step].left = member->mage_spell[spell_level][step].memorised;
+                            else mage_pending += member->mage_spell[spell_level][step].memorised - member->mage_spell[spell_level][step].left;
                         }
                     }
-                    if (c->caster & 5) {
-                        if (c->priest_spell[lvl][j].memorised != 0xf && c->priest_spell[lvl][j].memorised != c->priest_spell[lvl][j].left) {
-                            if (c->priest_spell[lvl][j].left > c->priest_spell[lvl][j].memorised) c->priest_spell[lvl][j].left = c->priest_spell[lvl][j].memorised;
-                            else tm[k] = 720;
+                    if (member->caster & (CASTER_PRIEST | CASTER_PALADIN)) {
+                        if (member->priest_spell[spell_level][step].memorised != 0xf && member->priest_spell[spell_level][step].memorised != member->priest_spell[spell_level][step].left) {
+                            if (member->priest_spell[spell_level][step].left > member->priest_spell[spell_level][step].memorised) member->priest_spell[spell_level][step].left = member->priest_spell[spell_level][step].memorised;
+                            else priest_ready_minute[member_index] = PRIEST_RELEARN_MINUTES;
                         }
                     }
                 }
             }
         }
-        if (tm[k]) pr++;
+        if (priest_ready_minute[member_index]) priest_pending++;
     }
     g_portrait_dirty[0] = 1;
     g_portrait_dirty[1] = 1;
     g_portrait_dirty[2] = 1;
     g_portrait_dirty[3] = 1;
-    any = pr | mg;
-    t = 0;
-    mt[0] = 0;
-    mt[1] = 0;
-    mt[2] = 0;
-    mt[3] = 0;
-    if (hurt) {
-        for (k = 0; k < 4; k++) {
-            if (!(M000718e0_iO[k].status & 0xc000)) {
-                if (spell_caster_slot(0, k) >= 0) {
-                    if ((M000718e0_iO[k].priest_spell[0][1].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)
-                        || (M000718e0_iO[k].priest_spell[3][0].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)
-                        || (M000718e0_iO[k].priest_spell[4][0].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)
-                        || (M000718e0_iO[k].priest_spell[5][0].memorised != 0xf && M000718e0_iO[k].priest_spell[0][1].memorised)) {
-                        heal = ui_confirm_dialogue(g_rest_heal_prompt);
+    any_pending = priest_pending | mage_pending;
+    minute = 0;
+    mage_last_minute[0] = 0;
+    mage_last_minute[1] = 0;
+    mage_last_minute[2] = 0;
+    mage_last_minute[3] = 0;
+    if (hurt_count) {
+        for (member_index = 0; member_index < 4; member_index++) {
+            if (!(PARTY_MEMBERS[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
+                if (spell_caster_slot(0, member_index) >= 0) {
+                    if ((PARTY_MEMBERS[member_index].priest_spell[0][1].memorised != 0xf && PARTY_MEMBERS[member_index].priest_spell[0][1].memorised)
+                        || (PARTY_MEMBERS[member_index].priest_spell[3][0].memorised != 0xf && PARTY_MEMBERS[member_index].priest_spell[0][1].memorised)
+                        || (PARTY_MEMBERS[member_index].priest_spell[4][0].memorised != 0xf && PARTY_MEMBERS[member_index].priest_spell[0][1].memorised)
+                        || (PARTY_MEMBERS[member_index].priest_spell[5][0].memorised != 0xf && PARTY_MEMBERS[member_index].priest_spell[0][1].memorised)) {
+                        heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
                         break;
                     }
-                } else if (member_has_class(k, 1)) {
-                    heal = ui_confirm_dialogue(g_rest_heal_prompt);
+                } else if (member_has_class(member_index, CLASS_PALADIN)) {
+                    heal_wanted = ui_confirm_dialogue(g_rest_heal_prompt);
                     break;
                 }
             }
         }
     }
     do {
-        if (!hurt && !mg && !pr) break;
-        for (j = 0; j < 10; j++) {
-            t++;
+        if (!hurt_count && !mage_pending && !priest_pending) break;
+        for (step = 0; step < 10; step++) {
+            minute++;
             g_game_clock += 0x438;
             g_time_of_day += 0x445;
             sky_hourly_update();
             if (!(g_time_of_day & 0xffff0000)) {
-                for (k = 0; k < 4; k++) {
-                    if (!(M000718e0_iO[k].status & 0xc000)) {
-                        if (M000718e0_iO[k].cls[0] == CLASS_PALADIN) {
-                            M000718e0_iO[k].priest_spell[0][7].memorised = 1;
-                            M000718e0_iO[k].priest_spell[0][7].left = 1;
+                for (member_index = 0; member_index < 4; member_index++) {
+                    if (!(PARTY_MEMBERS[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
+                        if (PARTY_MEMBERS[member_index].cls[0] == CLASS_PALADIN) {
+                            PARTY_MEMBERS[member_index].priest_spell[0][7].memorised = 1;
+                            PARTY_MEMBERS[member_index].priest_spell[0][7].left = 1;
                         }
-                        if (spell_caster_slot(0, k) >= 0) {
-                            M000718e0_iO[k].priest_spell[0][8].memorised = 1;
-                            M000718e0_iO[k].priest_spell[0][8].left = 1;
+                        if (spell_caster_slot(0, member_index) >= 0) {
+                            PARTY_MEMBERS[member_index].priest_spell[0][8].memorised = 1;
+                            PARTY_MEMBERS[member_index].priest_spell[0][8].left = 1;
                         }
                     }
                 }
             }
         }
-        if (t >= 0x1e0) done = 1;
+        if (minute >= REST_MINUTES_MAX) time_up = 1;
         party_expire_effects();
         if (B00075618_b1.sky_set != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
             clock_set(g_game_clock);
             return;
         }
-        for (k = 0; k < 4; k++) {
-            if (M000718e0_iO[k].status < MEMBER_DEAD) {
-                if (M000718e0_iO[k].status & MEMBER_POISONED) {
-                    if (M000718e0_iO[k].hp == 1) {
-                        --hurt; /* STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced */
-                        rest_count_unlearned(k, &pr, &mg);
+        for (member_index = 0; member_index < 4; member_index++) {
+            if (PARTY_MEMBERS[member_index].status < MEMBER_DEAD) {
+                if (PARTY_MEMBERS[member_index].status & MEMBER_POISONED) {
+                    if (PARTY_MEMBERS[member_index].hp == 1) {
+                        --hurt_count; /* STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced */
+                        rest_count_unlearned(member_index, &priest_pending, &mage_pending);
                     }
-                    combat_damage_member(k, 1);
-                    g_portrait_dirty[k] = 1;
-                    if (toldp == 0) {
-                        toldp = 1;
+                    combat_damage_member(member_index, 1);
+                    g_portrait_dirty[member_index] = 1;
+                    if (told_poison == 0) {
+                        told_poison = 1;
                         if (!ui_confirm_dialogue(g_rest_poisoned_prompt)) {
                             clock_set(g_game_clock);
                             return;
                         }
                     }
                 }
-                if (M000718e0_iO[k].status & MEMBER_DISEASED) {
-                    if (M000718e0_iO[k].hp <= 3) {
-                        hurt--;
-                        rest_count_unlearned(k, &pr, &mg);
+                if (PARTY_MEMBERS[member_index].status & MEMBER_DISEASED) {
+                    if (PARTY_MEMBERS[member_index].hp <= 3) {
+                        hurt_count--;
+                        rest_count_unlearned(member_index, &priest_pending, &mage_pending);
                     }
-                    combat_damage_member(k, 3);
-                    g_portrait_dirty[k] = 1;
-                    if (toldd == 0) {
-                        toldd = 1;
+                    combat_damage_member(member_index, 3);
+                    g_portrait_dirty[member_index] = 1;
+                    if (told_disease == 0) {
+                        told_disease = 1;
                         if (!ui_confirm_dialogue(g_rest_diseased_prompt)) {
                             clock_set(g_game_clock);
                             return;
@@ -589,53 +596,53 @@ void rest_party(void)
                 }
             }
         }
-        if (heal) {
-            for (k = 0; k < 4; k++) {
-                if (!(M000718e0_iO[k].status & 0xc000)) {
-                    if (spell_caster_slot(0, k) >= 0) {
-                        pr += rest_cast_cure(k, 0, 1, 0x51, &tm[k], &hurt, t);
-                        pr += rest_cast_cure(k, 3, 0, 0x6e, &tm[k], &hurt, t);
-                        pr += rest_cast_cure(k, 4, 0, 0x78, &tm[k], &hurt, t);
+        if (heal_wanted) {
+            for (member_index = 0; member_index < 4; member_index++) {
+                if (!(PARTY_MEMBERS[member_index].status & (MEMBER_GONE | MEMBER_DEAD))) {
+                    if (spell_caster_slot(0, member_index) >= 0) {
+                        priest_pending += rest_cast_cure(member_index, 0, 1, 0x51, &priest_ready_minute[member_index], &hurt_count, minute);
+                        priest_pending += rest_cast_cure(member_index, 3, 0, 0x6e, &priest_ready_minute[member_index], &hurt_count, minute);
+                        priest_pending += rest_cast_cure(member_index, 4, 0, 0x78, &priest_ready_minute[member_index], &hurt_count, minute);
                     }
-                    if (member_has_class(k, 1)) rest_cast_cure(k, 0, 7, 0x57, 0, &hurt, t);
+                    if (member_has_class(member_index, CLASS_PALADIN)) rest_cast_cure(member_index, 0, 7, 0x57, 0, &hurt_count, minute);
                 }
             }
         }
-        if (t % 60 == 0) {
-            for (k = 0; k < 4; k++) {
-                if (!(M000718e0_iO[k].status & MEMBER_GONE) && M000718e0_iO[k].cls[0] == CLASS_PALADIN) {
-                    M000718e0_iO[k].priest_spell[0][7].memorised = 1;
-                    M000718e0_iO[k].priest_spell[0][7].left = 1;
+        if (minute % 60 == 0) {
+            for (member_index = 0; member_index < 4; member_index++) {
+                if (!(PARTY_MEMBERS[member_index].status & MEMBER_GONE) && PARTY_MEMBERS[member_index].cls[0] == CLASS_PALADIN) {
+                    PARTY_MEMBERS[member_index].priest_spell[0][7].memorised = 1;
+                    PARTY_MEMBERS[member_index].priest_spell[0][7].left = 1;
                 }
             }
         }
-        if (hurt && t % 1440 == 0) {
-            for (k = 0; k < 4; k++) {
-                c = &M000718e0_iO[k];
-                if (!(c->status & 0xc000) && c->hp != c->hp_max) {
-                    c->hp += 3;
-                    if (c->hp >= c->hp_max) {
-                        c->hp = c->hp_max;
-                        hurt--;
+        if (hurt_count && minute % 1440 == 0) {
+            for (member_index = 0; member_index < 4; member_index++) {
+                member = &PARTY_MEMBERS[member_index];
+                if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && member->hp != member->hp_max) {
+                    member->hp += 3;
+                    if (member->hp >= member->hp_max) {
+                        member->hp = member->hp_max;
+                        hurt_count--;
                     }
-                    g_portrait_dirty[k] = 1;
+                    g_portrait_dirty[member_index] = 1;
                 }
             }
         }
         hud_draw_party_panels(1);
-        if (done) {
-            if (pr) {
-                for (k = 0; k < 4; k++) {
-                    c = &M000718e0_iO[k];
-                    if (!(c->status & 0xc000) && (c->caster & 5) && tm[k] && t > tm[k]) {
-                        pr--;
-                        tm[k] = 0;
-                        for (lvl = 0; lvl < 8; lvl++) {
-                            for (j = 0; j < 10; j++) {
-                                if (c->priest_spell[lvl][j].memorised != 0xf && c->priest_spell[lvl][j].left != c->priest_spell[lvl][j].memorised) {
-                                    c->priest_spell[lvl][j].left = c->priest_spell[lvl][j].memorised;
-                                    sprintf(g_text_buf, g_rest_learned_fmt, M000718e0_iO[k].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), tm/mt slots and ESI/EBP of the priest-learn loop */
-                                    res_string_get(g_text_buf + strlen(g_text_buf), lvl * 10 + 0x92 + j);
+        if (time_up) {
+            if (priest_pending) {
+                for (member_index = 0; member_index < 4; member_index++) {
+                    member = &PARTY_MEMBERS[member_index];
+                    if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && (member->caster & (CASTER_PRIEST | CASTER_PALADIN)) && priest_ready_minute[member_index] && minute > priest_ready_minute[member_index]) {
+                        priest_pending--;
+                        priest_ready_minute[member_index] = 0;
+                        for (spell_level = 0; spell_level < 8; spell_level++) {
+                            for (step = 0; step < 10; step++) {
+                                if (member->priest_spell[spell_level][step].memorised != 0xf && member->priest_spell[spell_level][step].left != member->priest_spell[spell_level][step].memorised) {
+                                    member->priest_spell[spell_level][step].left = member->priest_spell[spell_level][step].memorised;
+                                    sprintf(g_text_buf, g_rest_learned_fmt, PARTY_MEMBERS[member_index].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), priest_ready_minute/mage_last_minute slots and ESI/EBP of the priest-learn loop */
+                                    res_string_get(g_text_buf + strlen(g_text_buf), spell_level * 10 + 0x92 + step);
                                     hud_msg_post(g_text_buf);
                                     hud_msg_draw();
                                 }
@@ -644,26 +651,26 @@ void rest_party(void)
                     }
                 }
             }
-            if (mg) {
-                for (k = 0; k < 4; k++) {
-                    c = &M000718e0_iO[k];
-                    if (!(c->status & 0xc000) && (c->caster & CASTER_MAGE)) {
-                        n = (t - mt[k]) / 10;
-                        for (lvl = 0; lvl < n && lvl < 8; lvl++) {
-                            for (j = 0; j < 10; j++) {
-                                if (c->mage_spell[lvl][j].memorised != 0xf && c->mage_spell[lvl][j].left != c->mage_spell[lvl][j].memorised) {
-                                    c->mage_spell[lvl][j].left++;
-                                    s = lvl * 10 + 0x42 + j; /* STANDIN: named spell number: add 0x42 in place in ESI before the call, mt[k] store before the call, loop-1 mage nibble dl/dh */
-                                    mt[k] = t;
-                                    sprintf(g_text_buf, g_rest_learned_fmt, M000718e0_iO[k].name);
-                                    res_string_get(g_text_buf + strlen(g_text_buf), s);
+            if (mage_pending) {
+                for (member_index = 0; member_index < 4; member_index++) {
+                    member = &PARTY_MEMBERS[member_index];
+                    if (!(member->status & (MEMBER_GONE | MEMBER_DEAD)) && (member->caster & CASTER_MAGE)) {
+                        mage_levels_ready = (minute - mage_last_minute[member_index]) / 10;
+                        for (spell_level = 0; spell_level < mage_levels_ready && spell_level < 8; spell_level++) {
+                            for (step = 0; step < 10; step++) {
+                                if (member->mage_spell[spell_level][step].memorised != 0xf && member->mage_spell[spell_level][step].left != member->mage_spell[spell_level][step].memorised) {
+                                    member->mage_spell[spell_level][step].left++;
+                                    spell_number = spell_level * 10 + 0x42 + step; /* STANDIN: named spell number: add 0x42 in place in ESI before the call, mage_last_minute[member_index] store before the call, loop-1 mage nibble dl/dh */
+                                    mage_last_minute[member_index] = minute;
+                                    sprintf(g_text_buf, g_rest_learned_fmt, PARTY_MEMBERS[member_index].name);
+                                    res_string_get(g_text_buf + strlen(g_text_buf), spell_number);
                                     hud_msg_post(g_text_buf);
                                     hud_msg_draw();
-                                    mg--;
+                                    mage_pending--;
                                     break;
                                 }
                             }
-                            if (j != 10) break;
+                            if (step != 10) break;
                         }
                     }
                 }
@@ -671,44 +678,45 @@ void rest_party(void)
         }
     } while (pf_key_peek() != 0x1b);
     if (pf_key_peek()) pf_key_get();
-    if (any) {
+    if (any_pending) {
         if (g_spellpanel_open) {
             g_spellpanel_open = 2;
-            spellpanel_build_list(g_spellpanel_member, (unsigned char)M000718e0_iO[g_spellpanel_member].spell_level_shown);
+            spellpanel_build_list(g_spellpanel_member, (unsigned char)PARTY_MEMBERS[g_spellpanel_member].spell_level_shown);
         }
         if (g_spellpanel_open_1) {
             g_spellpanel_open_1 = 2;
-            spellpanel_build_list(g_spellpanel_member_1, (unsigned char)M000718e0_iO[g_spellpanel_member_1].spell_level_shown);
+            spellpanel_build_list(g_spellpanel_member_1, (unsigned char)PARTY_MEMBERS[g_spellpanel_member_1].spell_level_shown);
         }
     }
-    if (t / 60) sprintf(g_text_buf, g_rest_hours_fmt, t / 60, t % 60);
-    else sprintf(g_text_buf, g_rest_minutes_fmt, t % 60);
+    if (minute / 60) sprintf(g_text_buf, g_rest_hours_fmt, minute / 60, minute % 60);
+    else sprintf(g_text_buf, g_rest_minutes_fmt, minute % 60);
     hud_msg_post(g_text_buf);
     hud_msg_draw();
     clock_set(g_game_clock);
 }
 
-#undef M000718e0_iO
+#undef PARTY_MEMBERS
 #undef g_portrait_dirty
 
-/* ---- from src/CODE2/f150dc.c */
-/* spell_caster_slot @ 000150dc: which class slot of party member i can cast (mode 0: priest, 1: mage) */
+/* Which class slot (0-2) of party member `member` casts spells of the given kind (mode 0 priest, mode 1 mage), or
+   -1.  A member who cannot act (MEMBER_CANNOT_ACT bits) casts nothing.  A paladin counts as a priest caster
+   from level 9 on (class slot 0). */
 #include "chars.h"
 
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
-int spell_caster_slot(int mode, int i)
+int spell_caster_slot(int mode, int member)
 {
-    if ((*(unsigned short *)(CHAR_REC(i) + 0x10) & 0xf240) == 0) {
+    if ((*(unsigned short *)(CHAR_REC(member) + 0x10) & MEMBER_CANNOT_ACT) == 0) {
         if (mode == 0) {
-            if (CB(i, 0x15) == 3) return 0;
-            if (CB(i, 0x16) == 3) return 1;
-            if (CB(i, 0x17) == 3) return 2;
-            if (CB(i, 0x15) == 1 && CW(i, 0x20) >= 9) return 0;
+            if (CB(member, 0x15) == CLASS_CLERIC) return 0;
+            if (CB(member, 0x16) == CLASS_CLERIC) return 1;
+            if (CB(member, 0x17) == CLASS_CLERIC) return 2;
+            if (CB(member, 0x15) == CLASS_PALADIN && CW(member, 0x20) >= 9) return 0;
         } else {
-            if (CB(i, 0x15) == 4) return 0;
-            if (CB(i, 0x16) == 4) return 1;
-            if (CB(i, 0x17) == 4) return 2;
+            if (CB(member, 0x15) == CLASS_MAGE) return 0;
+            if (CB(member, 0x16) == CLASS_MAGE) return 1;
+            if (CB(member, 0x17) == CLASS_MAGE) return 2;
         }
     }
     return -1;
