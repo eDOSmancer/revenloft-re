@@ -13,19 +13,42 @@ int g_saved_opt_music;
 #include "c2save.h"
 #include "c2snd.h"
 #include "c2text.h"
-/* Module: front_manual_word_check, front_animate_title_logo, front_draw_title_screen, front_recolour_cursor, cursor_reload_shapes, front_title_menu, front_play_title_animation,
-   front_intro_and_title */
-/* ---- from build/var/mod/parts/p28d90.c */
-/* Round 18: module 0x28d90 is -j (recipe 60): in module context under -ox -oe -oa -ot -j 7 lines (the round-17 tie), 21 without -j. */
-/* NEAR MISS 1070/1070, 7 lines (module 0x28d90, flags -3s -ox -oe -ot -j -w0). Causes found 2026-11-10: (1) the module is compiled with -j: _IsTable is plain char and the original reads it with movsx; (2) the test is written isspace | isalnum | ispunct (left operand of the first | is isspace; that also gives the panel sprite its frame slot, the old "spill"); (3) redraw = 1 comes before buf[0] = ..., so the q*16 index cannot take ebx. Left: in the ctype test the original evaluates the isalnum term first into ebp and puts isspace in edi (`or edi, ebp`); ours loads isspace first (cl -> edi) and isalnum into ecx. Q1: ecx is free in ours; in the original isalnum is live across the `mov cl` of isspace, so it cannot be ecx - the evaluation order differs. Q2/Q3: all 12 term orders/groupings tried, plus a temporary for the first |, a char copy of key, `!= 0`: none moves isalnum ahead while keeping isspace as the left operand. Declaration order: 400 random orders, no effect  Round 17 (module flags -ox -oe -oa -ot -j): 10.0a's CTYPE.H (tools/watcom/w10a/H, same as 9.5) expands each test to _IsTable[(unsigned char)((key)+1)] & mask; the code generator evaluates the operand with more tree nodes first (cg tree.c TNBinary: left first when left->kids >= rite->kids), and the three terms have equal node counts (isspace's & 2 is demoted to char by ResultType and converted back for the |, isalnum's & 0xe0 converts first), so the left operand is always evaluated first and no spelling of the macros puts isalnum first with isspace as the left operand (instrument micro-tests build/var/ct: casts, key + 0, (char), regrouping, isalpha | isdigit). isalnum(key) | isspace(key) | ispunct(key) gives the original evaluation order and instruction shape (movsx/and 0xe0 first), but 47 lines (10.0a): isalnum's value t108 and isspace's t109 tie at 15362 savings and t108 is allocated first, taking EDI (original: t109 EDI, then isalnum EBP, which also keeps spr out of EBP and in its frame slot); tools/ow1lib.py whatif --first t109 t108 on that source: almost any one-node change of the conflict list flips the pair; 451 declaration orders (instrument, tools/ow1search.py build/var/g28.py): one code. Kept the 7-line form. */
-/* front_manual_word_check @ 00028d90: the manual word check (once per game): draw the stone panel, then up to three times ask for a word from the manual ("On page %d, under the heading "%s", enter the %s word:"), first letter given; three failures end the game */
+/* Front end of the game program: the copy-protection word check from the manual, the intro sequence with its
+   title cards, the animated title screen and the title menu (intro, load a game, create characters, quit).
+   Entry point: front_intro_and_title (called once at start-up); front_manual_word_check is called elsewhere
+   before a new game. */
+/* sizes of the title screen and the palette, key codes, resource numbers (offsets from g_res_base_hud) */
+#define SCREEN_WIDTH 0x190
+#define SCREEN_HEIGHT 0x140
+#define PALETTE_BYTES 0x300
+#define KEY_ENTER 0x0d
+#define KEY_BACKSPACE 8
+#define KEY_ESC 0x1b
+#define MUSIC_FADE_TIME 0x9c4           /* time of a music fade */
+#define RES_CURSOR_SHAPES 0x2f          /* the cursor shape table */
+#define CURSOR_SHAPES_SIZE 0x1614
+#define RES_PANEL_TILES 0x35            /* tiles of the stone panel of the manual check */
+#define RES_INTRO_CARD0 0x4f            /* the three title cards of the intro: +0, +1, +2 */
+#define RES_TITLE_BACKGROUND 0x52       /* title screen background (also the last card of the intro) */
+#define RES_TITLE_LOGO0 0x53            /* the four moving pieces of the title: 0x53 .. 0x56 */
+#define RES_TITLE_MENU_PANEL 0x55       /* the menu panel (piece 2 of the logo) */
+#define RES_TITLE_MENU_HILITE0 0x57     /* highlighted menu entry n: +n */
+#define RES_TITLE_ANIMATION 0x7e        /* first of the 82 frames of the title animation */
+/* Copy protection: the manual word check, done once per game (the config flag "asked" is set on the way in).
+   Clears the screen, draws a stone panel of random tiles down the middle of the screen, then asks up to three
+   times for a word from the manual: a random question of g_manual_quiz is shown as "On page N, under the
+   heading H, enter the Nth word:", the first letter of the answer is already typed in, the player edits the line
+   (Backspace, any printable character, at most 29 characters) and ends it with Enter.  A right answer
+   returns (after fading the palette out); three wrong answers leave the game (code -1). */
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
 int rand(void);
-struct QZ { int page; char *head, *nth, *ans; };
-struct GS { char p0[0x72]; unsigned char asked; };
-extern struct QZ g_manual_quiz[]; extern struct GS *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
+/* one question of the manual check: manual page, heading, which word, and the word wanted */
+struct manual_question { int page; char *heading, *ordinal, *answer; };
+/* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
+struct front_config { char unknown_0[0x72]; unsigned char asked; };
+extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 
@@ -33,7 +56,7 @@ extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsign
 extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
 void front_manual_word_check(void)
 {
-    char buf[30]; int tries, q; void *spr; int x, y, loaded, redraw, key;
+    char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
     if (g_cfg->asked == 1) return;
     g_cfg->asked = 1;
     rng_seed_from_ticks(pf_boot_ticks());
@@ -42,122 +65,122 @@ void front_manual_word_check(void)
     cursor_show();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
+    pf_video_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
-        for (y = 0; y < 0x140; y += 8) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
-    for (y = 0; y < 0x140; y += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + 0x35, 0);
+        for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + RES_PANEL_TILES, 0);
+    for (y = 0; y < SCREEN_HEIGHT; y += 8) {
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + RES_PANEL_TILES, 0);
     }
     for (x = 0xb0; x < 0xe0; x += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
     }
-    gfx_draw_res(8, 0xa0, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(0xb, 0xa0, 0x138, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(4, 0xe0, 0, g_res_base_hud + 0x35, 0);
-    gfx_draw_res(7, 0xe0, 0x138, g_res_base_hud + 0x35, 0);
-    spr = gfx_grab_sprite(0xa0, 0, 0x50, 0x140, 0xff);
-    loaded = 0;
-    tries = 0;
+    gfx_draw_res(8, 0xa0, 0, g_res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(0xb, 0xa0, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(4, 0xe0, 0, g_res_base_hud + RES_PANEL_TILES, 0);
+    gfx_draw_res(7, 0xe0, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
+    panel_sprite = gfx_grab_sprite(0xa0, 0, 0x50, 0x140, 0xff);
+    palette_loaded = 0;
+    attempts = 0;
     do {
-        q = (unsigned)rand() * 0x33 >> 15;
-        memset(buf, 0, sizeof(buf));
-        sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[q].page, g_manual_quiz[q].head, g_manual_quiz[q].nth);
+        quiz_index = (unsigned)rand() * 0x33 >> 15;
+        memset(typed, 0, sizeof(typed));
+        sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[quiz_index].page, g_manual_quiz[quiz_index].heading, g_manual_quiz[quiz_index].ordinal);
         redraw = 1;
-        buf[0] = *g_manual_quiz[q].ans;
+        typed[0] = *g_manual_quiz[quiz_index].answer;
         do {
             if (redraw) {
-                if (!loaded) {
+                if (!palette_loaded) {
                     pal_load(g_palette, 0, 0, "COLORS", 0x100);
                     pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-                    loaded = 1;
+                    palette_loaded = 1;
                 }
                 gfx_set_draw_page(g_draw_page);
-                pf_video_blit(0, 0xa0, 0, spr);
+                pf_video_blit(0, 0xa0, 0, panel_sprite);
                 text_draw_centred(0xaa, 0, 0x140, g_text_buf, 1);
-                text_draw_centred(0xbe, 0, 0x140, buf, 1);
+                text_draw_centred(0xbe, 0, 0x140, typed, 1);
                 text_draw_char(0x7c, 1);
                 gfx_page_copy_region(g_draw_page, 0xa0, 0, 0x50, 0x140);
                 redraw = 0;
             }
             key = pf_key_get();
-            if (key != 0xd) {
-                if (key == 8) {
-                    if (strlen(buf) > 0) {
+            if (key != KEY_ENTER) {
+                if (key == KEY_BACKSPACE) {
+                    if (strlen(typed) > 0) {
                         redraw = 1;
-                        buf[strlen(buf) - 1] = 0;
+                        typed[strlen(typed) - 1] = 0;
                     }
-                } else if (strlen(buf) < 0x1d) {
-                    if (isspace(key) | (unsigned)isalnum(key) | ispunct(key)) { /* TODO types: the cast gives isalnum one node more, so it is evaluated first (round 27) */
+                } else if (strlen(typed) < 0x1d) {
+                    if (isspace(key) | (unsigned)isalnum(key) | ispunct(key)) { /* STANDIN: the (unsigned) cast on isalnum only reproduces the original evaluation order of the three tests */
                         redraw = 1;
-                        buf[strlen(buf)] = key;
+                        typed[strlen(typed)] = key;
                     }
                 }
             }
-        } while (key != 0xd);
-        if (!strcmp(buf, g_manual_quiz[q].ans)) break;
-        tries++;
-    } while (tries < 3);
+        } while (key != KEY_ENTER);
+        if (!strcmp(typed, g_manual_quiz[quiz_index].answer)) break;
+        attempts++;
+    } while (attempts < 3);
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-    if (tries == 3) game_exit(-1);
+    if (attempts == 3) game_exit(-1);
 }
 
-/* ---- from build/var/mod/parts/p291c0.c */
-/* matches with -oa only; module 0x28d90 is compiled without -oa (and with -j). Without -oa the sums g_title_logo_start[j].x + tx are formed in place (add ecx, [mem]) and ty in the quotient register; the original loads g_title_logo_start[j].x into a fresh register. Tried 2026-11-10 without -oa: operands swapped, +=, read-first locals, an output pointer, separate sum temporaries, a struct copy, pointers to the inputs (9 variants) */
-/* front_animate_title_logo @ 000291c0: animate the four title logos sliding into place */
+/* Slide the four pieces of the title logo from their start positions (g_title_logo_start, off screen) to their end
+   positions in 14 steps, one page flip per step: the background is drawn, then each piece at start + dir *
+   (distance * step / 14, rounded) with dir = +-1 on the axis it moves along. */
 int abs(int);
 #pragma intrinsic(abs)
-struct PT { int x, y; };
+struct title_point { int x, y; };
 
-extern struct PT g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, g_res_base_hud;
+extern struct title_point g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, g_res_base_hud;
 void front_animate_title_logo(void)
 {
-    int k, j, dx, dy, tx, ty;
-    for (k = 1; k < 15; k++) {
+    int step, logo, distance_x, distance_y, offset_x, offset_y;
+    for (step = 1; step < 15; step++) {
         gfx_set_draw_page(g_draw_page);
-        for (j = 0; j < 4; j++) {
-            dx = abs(g_title_logo_start[j].x - g_title_logo_end[j].x);
-            dy = abs(g_title_logo_start[j].y - g_title_logo_end[j].y);
-            tx = g_title_logo_dir[j].x * ((dx * k + 7) / 14);
-            ty = g_title_logo_dir[j].y * ((dy * k + 7) / 14);
-            g_title_logo_cur[j].x = g_title_logo_start[j].x + tx;
-            g_title_logo_cur[j].y = g_title_logo_start[j].y + ty;
+        for (logo = 0; logo < 4; logo++) {
+            distance_x = abs(g_title_logo_start[logo].x - g_title_logo_end[logo].x);
+            distance_y = abs(g_title_logo_start[logo].y - g_title_logo_end[logo].y);
+            offset_x = g_title_logo_dir[logo].x * ((distance_x * step + 7) / 14);
+            offset_y = g_title_logo_dir[logo].y * ((distance_y * step + 7) / 14);
+            g_title_logo_cur[logo].x = g_title_logo_start[logo].x + offset_x;
+            g_title_logo_cur[logo].y = g_title_logo_start[logo].y + offset_y;
         }
-        gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x52, 0);
-        for (j = 0; j < 4; j++) gfx_draw_res_strips(g_title_logo_cur[j].x, g_title_logo_cur[j].y, g_res_base_hud + 0x53 + j, 0);
+        gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
+        for (logo = 0; logo < 4; logo++) gfx_draw_res_strips(g_title_logo_cur[logo].x, g_title_logo_cur[logo].y, g_res_base_hud + RES_TITLE_LOGO0 + logo, 0);
         gfx_set_show_page(g_draw_page);
         g_draw_page ^= 1;
     }
 }
 
-/* ---- from build/var/mod/parts/p292cc.c */
-/* front_draw_title_screen @ 000292cc: draw the title screen */
+/* Draw the finished title screen on the draw page (background, the four logo pieces at their end positions and
+   the version text) and show it. */
 extern void text_draw_at(int, int, char *, int), gfx_page_show_back(void);
 extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
 void front_draw_title_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x52, 0);
-    gfx_draw_resource_picture(7, 0x55, g_res_base_hud + 0x53, 0);
-    gfx_draw_resource_picture(0x4f, 0, g_res_base_hud + 0x54, 0);
-    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 0x55, 0);
-    gfx_draw_resource_picture(0x155, 0x8f, g_res_base_hud + 0x56, 0);
+    gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
+    gfx_draw_resource_picture(7, 0x55, g_res_base_hud + RES_TITLE_LOGO0, 0);
+    gfx_draw_resource_picture(0x4f, 0, g_res_base_hud + RES_TITLE_LOGO0 + 1, 0);
+    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + RES_TITLE_MENU_PANEL, 0);
+    gfx_draw_resource_picture(0x155, 0x8f, g_res_base_hud + RES_TITLE_LOGO0 + 3, 0);
     text_draw_at(0, 0, g_game_version_text, 1);
     gfx_present_page();
     gfx_page_show_back();
 }
 
-/* ---- from build/var/mod/parts/p29378.c */
-#define g_text_buf ((unsigned char *)g_text_buf)
-/* front_recolour_cursor @ 00029378: build the identity palette map with the translucency entries and install it */
+#define g_text_buf ((unsigned char *)g_text_buf)   /* STANDIN: byte view of the text buffer; reproduces the original access code */
+/* Build a 256-entry colour map in the text buffer (identity, except a few entries of the cursor's colours that are
+   moved to other palette indices) and remap the cursor shapes with it, so the cursor uses the title palette. */
 extern void gfx_remap_sprite(int, unsigned char *, void *);
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
 extern unsigned char g_cursor_shapes[];
 void front_recolour_cursor(void)
 {
-    int k;
-    for (k = 0; k < 256; k++) g_text_buf[k] = k;
+    int colour;
+    for (colour = 0; colour < 256; colour++) g_text_buf[colour] = colour;
     g_text_buf[0x08] = 0xeb;
     g_text_buf[0x1b] = 0xff;
     g_text_buf[0x16] = 0xf9;
@@ -181,24 +204,24 @@ void front_recolour_cursor(void)
 }
 
 #undef g_text_buf
-/* ---- from build/var/mod/parts/p2942c.c */
-#define g_cursor_shapes ((char *)g_cursor_shapes)
-/* cursor_reload_shapes @ 0002942c: load the 0x1614-byte table from resource g_res_base_hud + 0x2f */
+#define g_cursor_shapes ((char *)g_cursor_shapes)   /* STANDIN: char view of the shape table; reproduces the original call code */
+/* Reload the cursor shape table (CURSOR_SHAPES_SIZE bytes) from its resource, undoing front_recolour_cursor. */
 void *memmove(void *, const void *, unsigned); extern void *res_get(int, int); extern int g_res_base_hud; 
 void cursor_reload_shapes(void)
 {
-    void *p = res_get(g_res_base_hud + 0x2f, 0);
-    memmove(g_cursor_shapes, p, 0x1614);
+    void *shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+    memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
 }
 
 #undef g_cursor_shapes
-/* ---- from build/var/mod/parts/p29464.c */
- /* module prototype */
- /* module prototype */
-/* front_title_menu @ 00029464: title menu: highlight the entry under the mouse; on click run it (new game, load, intro, quit) until a game is started */
+/* The title menu loop.  Draws the title screen with a recoloured cursor and tracks the mouse: the menu entry
+   under the pointer (found by its right edge, g_title_menu_items) is highlighted; a click runs it:
+   0 plays the intro cinematic again, 1 loads a saved game (leaves the loop when one was loaded, restoring the
+   sound options saved by front_intro_and_title), 2 leaves for character creation (exit code 10, the launcher
+   restarts the other program), 3 quits to DOS.  Returns once a game was loaded. */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-struct ME { int x, y, lim; };
-extern struct ME g_title_menu_items[4];
+struct title_menu_item { int x, y, right_edge; };
+extern struct title_menu_item g_title_menu_items[4];
 
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void); extern void *res_get(int, int);
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
@@ -207,34 +230,34 @@ extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music,
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
 {
-    int sel, ly, lx, done, n, k; void *p;
+    int selected, last_y, last_x, done, hover, item; void *shapes;
     { extern int g_party_x, g_party_y; int d; d = g_party_x; d = g_party_y; } /* STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node) */
     mouse_init_cursor();
     front_recolour_cursor();
-    sel = -1;
+    selected = -1;
     done = 0;
     g_cursor_page = (unsigned char)g_draw_page ^ 1;
-    ly = -1;
-    lx = -1;
+    last_y = -1;
+    last_x = -1;
     cursor_show();
     front_draw_title_screen();
     do {
         if (mouse_poll_buttons()) {
-            switch (sel) {
+            switch (selected) {
             case 0:
                 cine_play(0);
-                memset(g_palette, 0, 0x300);
+                memset(g_palette, 0, PALETTE_BYTES);
                 gfx_set_palette(g_palette);
                 gfx_clear_both_pages();
                 pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
                 front_draw_title_screen();
-                sel = -1;
+                selected = -1;
                 pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
                 break;
             case 1:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-                p = res_get(g_res_base_hud + 0x2f, 0);
-                memmove(g_cursor_shapes, p, 0x1614);
+                shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                 cursor_hide();
                 gfx_clear_both_pages();
                 cursor_show();
@@ -244,8 +267,8 @@ void front_title_menu(void)
                 if (done) {
                     g_opt_music = g_saved_opt_music;
                     g_opt_sound = g_saved_opt_sound;
-                    p = res_get(g_res_base_hud + 0x2f, 0);
-                memmove(g_cursor_shapes, p, 0x1614);
+                    shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+                    memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                     continue;
                 }
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
@@ -256,8 +279,8 @@ void front_title_menu(void)
                 break;
             case 2:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-                p = res_get(g_res_base_hud + 0x2f, 0);
-                memmove(g_cursor_shapes, p, 0x1614);
+                shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
                 game_exit(10);
                 break;
             case 3:
@@ -267,71 +290,71 @@ void front_title_menu(void)
                 break;
             }
         }
-        if (g_mouse == lx && g_mouse_col == ly) continue;
-        n = -1;
-        lx = g_mouse;
-        ly = g_mouse_col;
-        for (k = 0; k < 4; k++) {
-            if (lx <= g_title_menu_items[k].lim) { n = k; break; }
+        if (g_mouse == last_x && g_mouse_col == last_y) continue;
+        hover = -1;
+        last_x = g_mouse;
+        last_y = g_mouse_col;
+        for (item = 0; item < 4; item++) {
+            if (last_x <= g_title_menu_items[item].right_edge) { hover = item; break; }
         }
-        if (n == sel) continue;
+        if (hover == selected) continue;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 0x55, 0);
-        if (n != -1) gfx_draw_resource_picture(g_title_menu_items[n].x, g_title_menu_items[n].y, g_res_base_hud + 0x57 + n, 0);
+        gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + RES_TITLE_MENU_PANEL, 0);
+        if (hover != -1) gfx_draw_resource_picture(g_title_menu_items[hover].x, g_title_menu_items[hover].y, g_res_base_hud + RES_TITLE_MENU_HILITE0 + hover, 0);
         gfx_present_page();
-        sel = n;
+        selected = hover;
     } while (done != 1);
-    if (sel != 1) {
+    if (selected != 1) {
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-        p = res_get(g_res_base_hud + 0x2f, 0);
-                memmove(g_cursor_shapes, p, 0x1614);
+        shapes = res_get(g_res_base_hud + RES_CURSOR_SHAPES, 0);
+        memmove(g_cursor_shapes, shapes, CURSOR_SHAPES_SIZE);
     }
 }
 
-/* ---- from build/var/mod/parts/p297b8.c */
-#define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
-/* front_play_title_animation @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
+#define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)   /* STANDIN: prototype cast, reproduces the original call code */
+/* Play the 82-frame title animation: each frame is a full-screen image from resources 0x7e + n, shown for
+   18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
+   0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
 extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
 extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
 {
-    int k, esc; unsigned t; unsigned char *img;
+    int frame, skipped; unsigned frame_end; unsigned char *image;
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    esc = 0;
-    for (k = 0; k < 0x52; k++) {
+    skipped = 0;
+    for (frame = 0; frame < 0x52; frame++) {
         sys_frame_mark();
-        t = pf_ticks() + 0x12;
-        img = res_get(g_res_base_hud + 0x7e + k, 0);
-        if (k == 0) {
-            pf_video_blit(0, 0, 0, img);
+        frame_end = pf_ticks() + 0x12;
+        image = res_get(g_res_base_hud + RES_TITLE_ANIMATION + frame, 0);
+        if (frame == 0) {
+            pf_video_blit(0, 0, 0, image);
             sys_wait_ticks(0x12, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
         } else {
-            img[8] = 0xff;
-            pf_video_blit(0, 0, 0, img);
+            image[8] = 0xff;
+            pf_video_blit(0, 0, 0, image);
         }
         pf_video_copy_page(g_draw_page ^ 1);
-        while (t > pf_ticks()) {
-            if (pf_key_peek() == 0x1b) {
-                esc = 1;
+        while (frame_end > pf_ticks()) {
+            if (pf_key_peek() == KEY_ESC) {
+                skipped = 1;
                 break;
             }
         }
-        if (esc) break;
+        if (skipped) break;
     }
-    return esc;
+    return skipped;
 }
 
 #undef pf_video_blit
-/* ---- from build/var/mod/parts/p29888.c */
- /* module prototype */
- /* module prototype */
-#define g_cfg ((unsigned char *)g_cfg)
-#define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
-#define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
-/* front_intro_and_title @ 00029888: play the intro (logo, title cards with timed waits, ESC skips) unless the config disables it, then restore the palette and start the main menu */
+#define g_cfg ((unsigned char *)g_cfg)                          /* STANDIN: byte view of the config pointer */
+#define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)   /* STANDIN: prototype cast, reproduces the original call code */
+#define gfx_set_show_page ((void (*)(int))gfx_set_show_page)   /* STANDIN: prototype cast, reproduces the original call code */
+/* Start-up sequence: remember the sound and music options (forcing both on for the intro), then, unless the
+   config flag at +0x72 is set, play the opening cinematic, the music and the three title cards with timed
+   waits (Esc skips the rest of the sequence), and the title logo animation; finally run the title menu. */
 void *memset(void *, int, unsigned);
 extern void gfx_set_palette(unsigned char *), pal_load(unsigned char *, int, int, char *, int), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern int cine_play(int);
@@ -342,90 +365,90 @@ extern int g_res_base_hud;
 
 void front_intro_and_title(void)
 {
-    int skip;
-    unsigned t;
+    int skipped;
+    unsigned deadline;
     sys_quit_enable();
     g_saved_opt_music = g_opt_music;
     g_saved_opt_sound = g_opt_sound;
     g_opt_music = 1;
     g_opt_sound = 1;
     if (!g_cfg[0x72]) {
-        memset(g_palette, 0, 0x300);
+        memset(g_palette, 0, PALETTE_BYTES);
         gfx_set_palette(g_palette);
         pal_load(g_palette, 0, 0, "COLORS", 0x100);
         gfx_set_draw_page(((unsigned char)g_draw_page) ^ 1);
         gfx_set_show_page(((unsigned char)g_draw_page) ^ 1);
         gfx_clear_both_pages();
-        skip = cine_play(0);
-        if (!skip) {
+        skipped = cine_play(0);
+        if (!skipped) {
             gfx_set_draw_page(((unsigned char)g_draw_page));
             gfx_set_show_page(((unsigned char)g_draw_page) ^ 1);
-            memset(g_palette, 0, 0x300);
+            memset(g_palette, 0, PALETTE_BYTES);
             gfx_set_palette(g_palette);
             gfx_clear_both_pages();
             snd_music_stop();
-            snd_music_play_fade(0x19, 1, 0x9c4);
-            skip = cine_play(0xc);
+            snd_music_play_fade(0x19, 1, MUSIC_FADE_TIME);
+            skipped = cine_play(0xc);
             gfx_set_draw_page(((unsigned char)g_draw_page) ^ 1);
             gfx_set_show_page(((unsigned char)g_draw_page) ^ 1);
         }
-        if (!skip) {
-            snd_music_play_fade(0x2c, 1, 0x9c4);
+        if (!skipped) {
+            snd_music_play_fade(0x2c, 1, MUSIC_FADE_TIME);
             sys_wait_ticks(0x78, 0);
             gfx_clear_both_pages();
             pal_load(g_palette, 0, 0xe, "COLORS.", 0x100);
-            t = pf_ticks() + 0x78;
-            gfx_draw_resource_picture(0x8f, 0x28, g_res_base_hud + 0x4f, 0);
+            deadline = pf_ticks() + 0x78;
+            gfx_draw_resource_picture(0x8f, 0x28, g_res_base_hud + RES_INTRO_CARD0, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(g_res_base_hud + 0x50, 0);
-            while (t > pf_ticks())
-                if (pf_key_peek() == 0x1b) {
-                    skip = 1;
+            res_load(g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
+            while (deadline > pf_ticks())
+                if (pf_key_peek() == KEY_ESC) {
+                    skipped = 1;
                     break;
                 }
         }
-        if (!skip) {
+        if (!skipped) {
             pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
             gfx_clear_both_pages();
-            t = pf_ticks() + 0x6a;
-            gfx_draw_resource_picture(0x8a, 0x24, g_res_base_hud + 0x50, 0);
+            deadline = pf_ticks() + 0x6a;
+            gfx_draw_resource_picture(0x8a, 0x24, g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(g_res_base_hud + 0x51, 0);
-            while (t > pf_ticks())
-                if (pf_key_peek() == 0x1b) {
-                    skip = 1;
+            res_load(g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
+            while (deadline > pf_ticks())
+                if (pf_key_peek() == KEY_ESC) {
+                    skipped = 1;
                     break;
                 }
         }
-        if (!skip) {
+        if (!skipped) {
             pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
             gfx_clear_both_pages();
-            t = pf_ticks() + 0x79;
+            deadline = pf_ticks() + 0x79;
             pal_load(g_palette, 0, 9, "COLORS", 0x100);
-            gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x51, 0);
+            gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(g_res_base_hud + 0x52, 0);
-            while (t > pf_ticks())
-                if (pf_key_peek() == 0x1b) {
-                    skip = 1;
+            res_load(g_res_base_hud + RES_TITLE_BACKGROUND, 0);
+            while (deadline > pf_ticks())
+                if (pf_key_peek() == KEY_ESC) {
+                    skipped = 1;
                     break;
                 }
         }
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
         gfx_clear_both_pages();
         pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
-        if (!skip) {
-            t = pf_ticks() + 0x37;
+        if (!skipped) {
+            deadline = pf_ticks() + 0x37;
             pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
-            gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x52, 0);
+            gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            while (t > pf_ticks())
-                if (pf_key_peek() == 0x1b) {
-                    skip = 1;
+            while (deadline > pf_ticks())
+                if (pf_key_peek() == KEY_ESC) {
+                    skipped = 1;
                     break;
                 }
         }
-        if (!skip) front_animate_title_logo();
+        if (!skipped) front_animate_title_logo();
         else snd_music_stop();
     }
     pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
@@ -437,14 +460,14 @@ void front_intro_and_title(void)
 #undef gfx_set_draw_page
 #undef gfx_set_show_page
 
-/* ---- module data _DATA 00058210-000585fc (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
-struct PT g_title_logo_start[4] = { -0x46, 0x55, 0x4f, -0xf0, 0x190, 0, 0x155, 0x140 };
-struct PT g_title_logo_end[4] = { 7, 0x55, 0x4f, 0, 0xc8, 0, 0x155, 0x8f };
-struct PT g_title_logo_dir[4] = { 1, 0, 0, 1, -1, 0, 0, -1 };
-struct PT g_title_logo_cur[4] = { -0x46, 0x55, 0x4f, -0xf0, 0x190, 0, 0x155, 0x140 };
-struct ME g_title_menu_items[4] = { 0x10e, 0x21, 0x11d, 0x11f, 0x2f, 0x12c, 0x12e, 0x27, 0x13d, 0x13f, 0x40, 0x18f };
+/* Module data: title logo positions, menu hit boxes, version text and the manual questions */
+struct title_point g_title_logo_start[4] = { -0x46, 0x55, 0x4f, -0xf0, 0x190, 0, 0x155, 0x140 };
+struct title_point g_title_logo_end[4] = { 7, 0x55, 0x4f, 0, 0xc8, 0, 0x155, 0x8f };
+struct title_point g_title_logo_dir[4] = { 1, 0, 0, 1, -1, 0, 0, -1 };
+struct title_point g_title_logo_cur[4] = { -0x46, 0x55, 0x4f, -0xf0, 0x190, 0, 0x155, 0x140 };
+struct title_menu_item g_title_menu_items[4] = { 0x10e, 0x21, 0x11d, 0x11f, 0x2f, 0x12c, 0x12e, 0x27, 0x13d, 0x13f, 0x40, 0x18f };
 char g_game_version_text[12] = { 0x56, 0x65, 0x72, 0x20, 0x31, 0x2e, 0x32, 0x61, 0, -1, -1, -1 };
-struct QZ g_manual_quiz[51] = {
+struct manual_question g_manual_quiz[51] = {
     4, "BASIC TRAINING", "FIRST", "WANDERING",
     4, "BASIC TRAINING", "TWELFTH", "WOLF",
     7, "APPRENTICE INSTRUCTIONS", "EIGHTH", "ENCOUNTER",
@@ -497,4 +520,3 @@ struct QZ g_manual_quiz[51] = {
     0x54, "WORG", "FOURTH", "CARNIVORES",
     0x54, "ZOMBIE LORD", "NINTH", "HANGS"
 };
-/* ---- end of module data _DATA */
