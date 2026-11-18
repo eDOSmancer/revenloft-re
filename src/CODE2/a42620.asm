@@ -1,4 +1,15 @@
-; a42620.asm - assembler module of CODE.2 (4945 bytes of code)
+; a42620.asm - CODE.2 assembler module: the ray caster and the wall column drawer of the first-person 3D view (4945
+; bytes of code).
+; Entry points: view_cast and view_draw_walls (called from view_render_frame), view_pick_wall_point (called from
+; interact_click, hit test for mouse clicks in the view), pf_video_set_plane_mask (called by the scaled sprite
+; drawer of a45680.asm).
+; Data flow: view_cast fills g_view_columns, one 0x1c-byte record per screen column (dwords: +4 and +8 texture ids,
+; 0x93 = nothing hit; +0xc flag, 1 = see-through; +0x10 position along the wall; +0x14 map cell; +0x18 shade; the
+; wall height comes from view_hit_column_height); view_draw_walls turns the records into pixels with the precompiled
+; column scaler code that SINTAB.DAT provides (g_sintab_*, called through a pointer). Map cell words (g_level_map)
+; get bit 6 "in view" and bit 10 "seen" set for every cell a ray hits; view_cast clears all "in view" bits first.
+; Ray positions are 32-bit fixed point with 16 fractional bits (the high word is the map cell); the facing is in
+; degrees (0..359) and the sine table g_sintab_block_a has one entry per degree.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
 ; of the object records, so the code is laid out in the record order of the original object.
@@ -88,7 +99,8 @@ public view_cast
 public view_draw_walls
 public view_pick_wall_point
 public pf_video_set_plane_mask
-; ---- FUN_00042620
+; Local helper: calls a routine of the precompiled scaler code. Stack args: routine pointer, dst (edi), count (ecx);
+; esi = g_ray_column_base is loaded for it.
 L_00042620:
     enter 0, 0
     push esi
@@ -104,7 +116,13 @@ L_00042620:
     leave
     ret
     nop
-; ---- FUN_0004263c
+; Local helper of view_draw_walls: draws one run of identical wall columns. The run is described by
+; g_view_scratch_c6f4 (+0 pass, +4 first column, +0xc texture id) and by the record of its first column in
+; g_view_columns. It computes the screen address (page base + column / 4 + the sintab offset), the pair of shade
+; values for the wall height from the shade table (clamped, swapped for odd columns, darkened by s_run_shade_val;
+; far shade g_view_far_shade for ids outside 0x242..0x24d), and then calls the precompiled scaler routines of SINTAB
+; through the thunk above for the wall strip, and in the second pass (s_wall_pass != 0) also for the layer above and
+; below it. Does nothing for the "no wall" id 0x93.
 L_0004263c:
     enter 0x2c, 0
     push ebx
@@ -526,7 +544,11 @@ L_0004294d:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00042954
+; Local helper of view_cast: the ray caster proper. Resets the door cache. If no door is moving and the party
+; position and facing are unchanged since the previous call (s_cast_last_*) the column records of the last frame are
+; still valid and it returns at once. Otherwise it loops over all screen columns (index g_view_scratch_c6f4 + 8),
+; sets up the ray direction for each, steps the ray cell by cell along x or y (the two grid-line hit routines below)
+; until a wall, a door or the maximum depth g_ray_max_depth is reached, and leaves the hit in the column record.
 L_00042954:
     enter 0, 0
     mov dword ptr [s_door_cache_cell], 0xffffffff
@@ -726,7 +748,8 @@ L_00042f1e:
     org $
     jmp near ptr L_000429b2
     xchg ebx, ebx
-; ---- FUN_00042f4c
+; Local helper: marks the column record of the current column (index g_view_scratch_c6f4 + 8) as "nothing hit": zero
+; values and the sentinel texture id 0x93 in both layers.
 L_00042f4c:
     push eax
     db 06bh, 005h    ; imul eax, dword ptr [g_view_scratch_c6f4 + 08h], 0x1c (WASM adds the displacement constant to the immediate)
@@ -743,7 +766,12 @@ L_00042f4c:
     pop eax
     ret
     nop
-; ---- FUN_00042f8c
+; Local helper of the ray caster: the ray has crossed a VERTICAL grid line (x step). Computes the position along the
+; wall (g_ray_x bits 4..9 or mirrored when the ray runs towards -x), gets the wall height with
+; view_hit_column_height, sets the in-view and seen bits (0x440) of the cell in g_level_map, extracts the two top
+; bits (14, 15) of the cell word (wall kind), and for cells with the special flag 0x100 (a door or illusion at the
+; cell) works out the sub-cell door position and visibility; finally fills the column record (texture ids, height,
+; cell, shade).
 L_00042f8c:
     enter 0x10, 0
     push ebx
@@ -850,7 +878,8 @@ L_0004311d:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00043124
+; Local helper of the ray caster: the same as the routine above for a ray that has crossed a HORIZONTAL grid line (y
+; step).
 L_00043124:
     enter 0x10, 0
     push ebx
@@ -956,7 +985,9 @@ L_000432ae:
     leave
     ret
     nop
-; ---- FUN_000432b4
+; Local helper of the ray caster: handles a ray that meets a thin door leaf standing inside a cell, seen on a
+; vertical grid line (the door edge is offset by s_door_edge_hi). Marks the cell as in view / seen, asks
+; view_hit_column_height for the height of the leaf and fills the column record.
 L_000432b4:
     enter 0, 0
     push ebx
@@ -1027,7 +1058,8 @@ L_000433b5:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_000433bc
+; Local helper of the ray caster: the same as the routine above for a thin door leaf met on a horizontal grid line
+; (y step).
 L_000433bc:
     enter 0, 0
     push ebx
@@ -1098,7 +1130,12 @@ L_000434bd:
     leave
     ret
     xchg ebx, ebx
-; ---- view_cast
+; view_cast - casts one ray for every screen column and fills the column records.
+; No stack args; reads the party position and facing. Clears the "in view" bit (0x40) of all map cells, derives the
+; camera vectors g_view_cos / g_view_sin from the facing, offsets the ray origin by g_view_scale along the view
+; direction (the eye sits behind the party position), stores the origin cell and the sub-cell fractions in
+; g_view_scratch_c6f4 and the ray globals, sets the maximum ray depth to 0x800 and runs the caster. Caller:
+; view_render_frame.
 view_cast:
     enter 0, 0
     push ebx
@@ -1168,7 +1205,11 @@ L_000434ec:
     pop ebx
     leave
     ret
-; ---- view_draw_walls
+; view_draw_walls - draws the wall columns of the 3D window from the column records.
+; Two passes (s_wall_pass): first the records flagged see-through (wall type 1: gratings, doors with windows) with
+; texture id + 4, then all records with texture id + 8. Runs of adjacent columns with the same wall height and
+; texture column are drawn together; for every run the texture strip is fetched with res_get and the column scaler
+; of SINTAB is called per run. Caller: view_draw_sprites (draws walls before the sprites).
 view_draw_walls:
     enter 0, 0
     pushad
@@ -1299,7 +1340,9 @@ L_000437b3:
     leave
     ret
     nop
-; ---- FUN_000437c8
+; Local helper of view_pick_wall_point: looks a value up in a table of word pairs. Stack args: table, value. Sums
+; the words at table+0x102+2*i downwards from index B00075618_b1+9 (wall height class) until the sum reaches the
+; value; returns the word of table+2*i in eax (index clamped at 0).
 L_000437c8:
     enter 0, 0
     push ebx
@@ -1328,7 +1371,12 @@ L_000437fe:
     leave
     ret
     nop
-; ---- view_pick_wall_point
+; view_pick_wall_point - wall hit test for a mouse click in the 3D view.
+; Stack args: x (click row), y (column record index), one more int, and five result pointers: texture id, position
+; along the wall (0..63), vertical texture row (0..127, 0xFFFF when the click is outside the texture), map cell
+; column and map cell row of the wall. Takes the record of that column from g_view_columns, divides the cell index
+; by the map width to get column and row, and scans the 128 texture rows for the one under the clicked screen row;
+; for walls that are taller than the window the C routines take over. Caller: interact_click.
 view_pick_wall_point:
     enter 0, 0
     pushad
@@ -1391,7 +1439,12 @@ L_000438c2:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_000438c8
+; Local helper: scales one 128-row texture column strip to a given number of screen rows with nearest-neighbour
+; stepping (16.16 fixed point step = 0x800000 / size) and stores it down a single plane column of the page (80 bytes
+; per row), subtracting a shade value that alternates between the two bytes of the shade word on every row (a dither
+; of the darkening).
+; Stack args: shade word (cl, ch), size (rows, centred in 256 rows, clipped to 0..0x100), source strip, destination
+; address.
 L_000438c8:
     enter 8, 0
     pushad
@@ -1448,7 +1501,9 @@ L_0004393a:
     leave
     ret
     xchg ebx, ebx
-; ---- pf_video_set_plane_mask
+; pf_video_set_plane_mask - sets the VGA sequencer map mask (port 3C4h index 2) to the argument so that the
+; following stores go to the selected planes.
+; Stack arg: mask (bits 0..3). Caller: the scaled sprite drawer in a45680.asm (view_draw_scaled_sprite).
 pf_video_set_plane_mask:
     enter 0, 0
     push dx
