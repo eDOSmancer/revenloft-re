@@ -6,149 +6,142 @@ struct find_t g_find_record;
 #include "c1gfx.h"
 #include "c1pf.h"
 #include "c1res.h"
-/* Module: pf_boot_ticks, pf_dos_print, pf_file_exists, pf_find_first, pf_find_next, pf_find_attr, pf_file_size, pf_file_open_read, pf_file_open_rw, pf_file_create, pf_file_close, pf_file_read, pf_file_write, pf_file_seek, pf_file_seek_entry, pf_file_delete, pf_drive_set, pf_drive_get, pf_drive_count, pf_cwd_save, pf_chdir, pf_dir_make */
+/* Platform layer of the title / character creation program: thin wrappers over DOS and the C library
+   for printing, file access (open / read / write / seek / find / delete), drives and directories, and the
+   BIOS tick counter. Main entry points: pf_file_open_read, pf_file_read, pf_file_seek_entry,
+   pf_file_size, pf_dos_print, pf_chdir. */
+#define OPEN_BINARY 0x200 /* open() mode: binary, read only */
+#define OPEN_BINARY_RDWR 0x202 /* open() mode: binary, read and write */
+#define CREATE_MODE_RW 0x180 /* creat() permissions: read and write */
 #include "vmode.h"
 #define g_vmode_cols (g_vmode.cols)
 #include <dos.h>
 #include <io.h>
 #include <direct.h>
 #include <ctype.h>
-/* ---- from build/var/mod/parts/p161c0.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 extern void FUN_0001da6c(int);
-/* pf_boot_ticks @ 000161c0: BIOS timer tick count (0x46c) */
+/* Returns the BIOS timer tick count (doubleword at 0040:006C, 18.2 ticks per second). */
 int pf_boot_ticks(void) { return *(int *)0x46c; }
 
-/* ---- from build/var/mod/parts/p161d0.c */
-/* pf_dos_print @ 000161d0: print the string s through DOS (int 21h, AH=9): '$' inside it becomes '*', the string is
-   terminated with '$' for the call and restored afterwards. The load of s is coded as bytes in the pragma (the
-   original has the 32-bit displacement form, which the pragma assembler does not produce from "mov edx, [ebp+8]") */
+/* Prints the string `str` through DOS (INT 21h fn 9). Any '$' inside it is changed to '*' (permanently,
+   in the caller's string); the string is terminated with '$' for the call and with 0 again afterwards.
+   STANDIN: the load of the string address is coded as raw bytes in the pragma (the original has the 32-bit
+   displacement form, which the pragma assembler does not produce from "mov edx, [ebp+8]"). */
 void dos_print(void);
 #pragma aux dos_print = 0x8b 0x95 0x08 0x00 0x00 0x00 "mov ah, 9" "int 21h" modify [eax edx];
-void pf_dos_print(char *s)
+void pf_dos_print(char *str)
 {
-    char *p;
-    p = s;
-    while (*p) { if (*p == '$') *p = '*'; p++; }
-    *p = '$';
+    char *end;
+    end = str;
+    while (*end) { if (*end == '$') *end = '*'; end++; }
+    *end = '$';
     dos_print();
-    *p = 0;
+    *end = 0;
 }
 
-/* ---- from build/var/mod/parts/p16200.c */
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* pf_file_exists @ 00016200 */
-int pf_file_exists(int a, unsigned short b) { return access((char *)a, b) == 0; }
+/* Returns 1 if the file `path` (a string address) can be accessed with `mode` (C library access()), else 0. */
+int pf_file_exists(int path, unsigned short mode) { return access((char *)path, mode) == 0; }
 
-/* ---- from build/var/mod/parts/p16220.c */
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern struct find_t g_find_record;
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
-/* pf_find_first @ 00016220 */
-char *pf_find_first(int a, unsigned short b) { if (_dos_findfirst((char *)a, b, &g_find_record)) return 0; return g_find_record.name; }
+/* Starts a directory search for the pattern `pattern` (a string address) with the DOS attribute mask
+   `attrib` (_dos_findfirst). Returns the name of the first match (in g_find_record), or 0 if none. */
+char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((char *)pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
 
-/* ---- from build/var/mod/parts/p1624c.c */
 extern short *g_mouse_state; extern unsigned short **g_text_font;
 extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int);
 extern unsigned short **res_get(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
-/* pf_find_next @ 0001624c */
+/* Continues the directory search started by pf_find_first. Returns the next name, or 0 at the end. */
 char *pf_find_next(void) { if (_dos_findnext(&g_find_record)) return 0; return g_find_record.name; }
 
-/* ---- from build/var/mod/parts/p16270.c */
 extern unsigned char g_irq_installed, g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 extern void FUN_0001da6c(int);
-/* pf_find_attr @ 00016270 */
-#define g_dos_find_attrib (g_find_record.attrib) /* STANDIN: the attribute byte of the find record carries a name of its own (0x38919) */
+/* Returns the DOS attribute byte of the file found last. */
+#define g_dos_find_attrib (g_find_record.attrib) /* STANDIN: the attribute byte of the find record carries a name of its own in the original image */
 unsigned char pf_find_attr(void) { return g_dos_find_attrib; }
 
-/* ---- from build/var/mod/parts/p1627c.c */
-/* pf_file_size */
-
+/* Returns the size in bytes of the file `path`, or -1 if it does not exist. */
 long pf_file_size(char *path) { if (!_dos_findfirst(path, 0, &g_find_record)) return g_find_record.size; return -1; }
 
-/* ---- from build/var/mod/parts/p162a8.c */
-/* pf_file_open_read */
+/* Opens the file `name` for binary reading. Returns the handle, or -1 on failure. */
 int open(const char *, int, ...);
-int pf_file_open_read(char *name) { return open(name, 0x200); }
+int pf_file_open_read(char *name) { return open(name, OPEN_BINARY); }
 
-/* ---- from build/var/mod/parts/p162c0.c */
-/* pf_file_open_rw */
+/* Opens the file `name` for binary reading and writing. Returns the handle, or -1 on failure. */
 int open(const char *, int, ...);
-int pf_file_open_rw(char *name) { return open(name, 0x202); }
+int pf_file_open_rw(char *name) { return open(name, OPEN_BINARY_RDWR); }
 
-/* ---- from build/var/mod/parts/p162d8.c */
-/* pf_file_create */
+/* Creates (or truncates) the file `name` with read / write permission. Returns the handle, or -1. */
 int creat(const char *, int);
-int pf_file_create(char *name) { return creat(name, 0x180); }
+int pf_file_create(char *name) { return creat(name, CREATE_MODE_RW); }
 
-/* ---- from build/var/mod/parts/p162f0.c */
-/* pf_file_close @ 000162f0: close file fd */
+/* Closes the file handle `fd`. */
 int close(int);
 void pf_file_close(int fd) { close(fd); }
 
-/* ---- from build/var/mod/parts/p16304.c */
-/* pf_file_read */
+/* Reads `count` bytes from the file `fd` into `buf`. Returns the number of bytes read (-1 on error). */
 int read(int, void *, unsigned);
-int pf_file_read(void *buf, unsigned n, int fd) { return read(fd, buf, n); }
+int pf_file_read(void *buf, unsigned count, int fd) { return read(fd, buf, count); }
 
-/* ---- from build/var/mod/parts/p16320.c */
-/* pf_file_write */
+/* Writes `count` bytes from `buf` to the file `fd`. Returns the number of bytes written (-1 on error). */
 extern int FUN_0001d686(int, void *, unsigned);
-int pf_file_write(void *buf, unsigned n, int fd) { return write(fd, buf, n); }
+int pf_file_write(void *buf, unsigned count, int fd) { return write(fd, buf, count); }
 
-/* ---- from build/var/mod/parts/p1633c.c */
-/* pf_file_seek */
+/* Moves the file position of `fd` to `pos`, relative to `whence` (0 start, 1 current, 2 end).
+   Returns the new position. */
 extern int FUN_0001d85f(int, int, int);
-int pf_file_seek(int pos, int how, int fd) { return lseek(fd, pos, how); }
+int pf_file_seek(int pos, int whence, int fd) { return lseek(fd, pos, whence); }
 
-/* ---- from build/var/mod/parts/p16358.c */
-/* pf_file_seek_entry */
+/* Positions the file `fd` at entry `index` of an offset table: the file starts with a count word, followed
+   by one 4-byte offset per entry; the offset at 4 + index * 4 is read and the file is moved to it. */
 extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int);
-void pf_file_seek_entry(int k, int f) { volatile int v; pf_file_seek(k * 4 + 4, 0, f); pf_file_read((void *)&v, 4, f); pf_file_seek(v, 0, f); }
+void pf_file_seek_entry(int index, int fd) { volatile int offset; pf_file_seek(index * 4 + 4, 0, fd); pf_file_read((void *)&offset, 4, fd); pf_file_seek(offset, 0, fd); }
 
-/* ---- from build/var/mod/parts/p163a4.c */
-/* pf_file_delete */
+/* Deletes the file `path`. */
 int unlink(const char *);
-void pf_file_delete(char *s) { unlink(s); }
+void pf_file_delete(char *path) { unlink(path); }
 
-/* ---- from build/var/mod/parts/p163b8.c */
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* pf_drive_set @ 000163b8 */
-int pf_drive_set(int a) { int v; _dos_setdrive(a, (unsigned *)&v); return v; }
+/* Selects the current drive `drive` (1 = A:) through DOS and returns the number of drives (as reported
+   by _dos_setdrive). */
+int pf_drive_set(int drive) { int drives; _dos_setdrive(drive, (unsigned *)&drives); return drives; }
 
-/* ---- from build/var/mod/parts/p163d8.c */
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* pf_drive_get @ 000163d8 */
-int pf_drive_get(void) { int v; _dos_getdrive((unsigned *)&v); return v; }
+/* Returns the current drive (1 = A:). */
+int pf_drive_get(void) { int drive; _dos_getdrive((unsigned *)&drive); return drive; }
 
-/* ---- from build/var/mod/parts/p163f4.c */
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* pf_drive_count @ 000163f4 */
+/* Re-selects the current drive; the DOS call has the side effect of establishing the number of drives
+   (the result is dropped; no caller uses it). */
 void pf_drive_count(void) { pf_drive_set(pf_drive_get()); }
 
-/* ---- from build/var/mod/parts/p1640c.c */
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* pf_cwd_save @ 0001640c */
+/* Saves the current directory of the current drive in g_cwd (at most 0x50 characters). */
 void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 
-/* ---- from build/var/mod/parts/p16424.c */
-struct CB { char b[0x18]; };
-extern struct CB g_gfx_rows[]; extern int g_gfx_cols;
+struct gfx_row_rec { char b[0x18]; };
+extern struct gfx_row_rec g_gfx_rows[]; extern int g_gfx_cols;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
-extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(signed char *);
+extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(signed char *);
 
-/* pf_chdir @ 00016424: change to drive and directory path ("X:dir"); restores the drive on failure */
-int pf_chdir(signed char *path) { int d, cur, r; cur = pf_drive_get(); if (path[1] == ':') { d = toupper(path[0]) - 'A'; pf_drive_set(d); if (pf_drive_get() != d) return -1; path += 2; } r = chdir((char *)path); if (r == -1) pf_drive_set(cur); return r; }
+/* Changes to the drive and directory `path` ("X:dir" or just "dir"). If a drive letter is given and
+   cannot be selected returns -1; if the directory change fails the previous drive is selected again.
+   Returns 0 on success, -1 on failure.
+   NOTE (original behaviour): the drive letter is converted to 0 = A: but _dos_setdrive / _dos_getdrive
+   count from 1 = A:, so the drive check looks suspicious (a drive change to X: selects the next drive). */
+int pf_chdir(signed char *path) { int drive, cur, result; cur = pf_drive_get(); if (path[1] == ':') { drive = toupper(path[0]) - 'A'; pf_drive_set(drive); if (pf_drive_get() != drive) return -1; path += 2; } result = chdir((char *)path); if (result == -1) pf_drive_set(cur); return result; }
 
-/* ---- from build/var/mod/parts/p16490.c */
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* pf_dir_make @ 00016490 */
-void pf_dir_make(int a) { mkdir((char *)a); }
+/* Creates the directory `path` (a string address). */
+void pf_dir_make(int path) { mkdir((char *)path); }
 
