@@ -1,0 +1,100 @@
+# mres CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 8bfb6cf05510
+rec.0 e340=0 e34c=0 e360=0
+rec.1 e340=111 e34c=1 e360=4
+rec.2 e340=222 e34c=0 e360=11
+rec.3 e340=333 e34c=0 e360=18
+rec.4 e340=444 e34c=0 e360=25
+rec.5 e340=555 e34c=1 e360=32
+rows.0 n=0 crc=00000000
+img.0 n=0 crc=00000000
+rows.1 n=3 crc=09f24c80
+img.1 n=5 crc=8895b7dc
+rows.2 n=6 crc=5955c6aa
+img.2 n=10 crc=980efe8a
+rows.3 n=9 crc=0d4e82c4
+img.3 n=15 crc=caf1a825
+push.0 depth=1 last=50 calls=1
+push.1 depth=2 last=51 calls=2
+push.2 depth=3 last=52 calls=3
+push.3 depth=4 last=53 calls=4
+push.4 depth=5 last=54 calls=5
+push.5 depth=6 last=55 calls=6
+push.6 depth=7 last=56 calls=7
+push.7 depth=8 last=57 calls=8
+push.8 depth=9 last=58 calls=9
+push.9 depth=10 last=59 calls=10
+pagestack=0a0b0c0d0e0f10111213
+pop.0 depth=9 page=19
+pop.1 depth=8 page=18
+pop.2 depth=7 page=17
+pop.3 depth=6 page=16
+pop.4 depth=5 page=15
+pop.5 depth=4 page=14
+pop.6 depth=3 page=13
+pop.7 depth=2 page=12
+pop.8 depth=1 page=11
+pop.9 depth=0 page=10
+stamp1=1007
+stamp2=1014
+itoa.0 v=-32768 s=-32768 same=1
+ltoa.0 v=-32768 s=-32768
+sign.0 v=-32768 s=-1
+itoa.1 v=-1000 s=-1000 same=1
+ltoa.1 v=-1000 s=-1000
+sign.1 v=-1000 s=-1
+itoa.2 v=-2 s=-2 same=1
+ltoa.2 v=-2 s=-2
+sign.2 v=-2 s=-1
+itoa.3 v=-1 s=-1 same=1
+ltoa.3 v=-1 s=-1
+sign.3 v=-1 s=-1
+itoa.4 v=0 s=0 same=1
+ltoa.4 v=0 s=0
+sign.4 v=0 s=0
+itoa.5 v=1 s=1 same=1
+ltoa.5 v=1 s=1
+sign.5 v=1 s=1
+itoa.6 v=2 s=2 same=1
+ltoa.6 v=2 s=2
+sign.6 v=2 s=1
+itoa.7 v=77 s=77 same=1
+ltoa.7 v=77 s=77
+sign.7 v=77 s=1
+itoa.8 v=32767 s=32767 same=1
+ltoa.8 v=32767 s=32767
+sign.8 v=32767 s=1
+itoa.9 v=100000 s=100000 same=1
+ltoa.9 v=100000 s=100000
+sign.9 v=100000 s=1
+itoa.10 v=-100000 s=-100000 same=1
+ltoa.10 v=-100000 s=-100000
+sign.10 v=-100000 s=-1
+no hook: no call                             0
+hook0 installed                              1
+hook0 called twice                           2
+hook2 installed                              1
+hook0 removed                                1
+sumcount=24 f0=100,101,102,103 f8=3,4,5,6
+entries crc=35beeb13
+recolour 1234 crc=94c8e846
+recolour ffff crc=048bb32c
+recolour 1f crc=ec8dff66
+highlight all crc=c5a719ef
+clear odd crc=6b85d25d
+keep.0 crc=fb630f31 cur=0
+keep.1 crc=08696e71 cur=1
+keep.2 crc=aeb0b9fe cur=2
+keep.3 crc=11cd3320 cur=3
+keep.4 crc=2510b000 cur=4
+keep.5 crc=89d0f271 cur=5
+keep.6 crc=2510b000 cur=6
+flags.0 start=00 clear=1
+flags.0 set,clr=8000 clear=1
+flags.1 start=ff clear=0
+flags.1 set,clr=ff7f clear=1
+flags.2 start=80 clear=0
+flags.2 set,clr=8000 clear=1
+flags.3 start=7f clear=1
+flags.3 set,clr=ff7f clear=1
+stubs hit total=0
+PASSED

@@ -1,0 +1,280 @@
+# msnd CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 77693fd016dd
+find.a0.b0 off=121
+find.a0.b1 off=-1
+find.a0.b2 off=-1
+find.a0.b4 off=-1
+find.a0.b5 off=-1
+find.a0.b9 off=-1
+find.a0.b127 off=-1
+find.a0.b128 off=-1
+find.a0.b255 off=-1
+find.a0.b256 off=-1
+find.a1.b0 off=-1
+find.a1.b1 off=-1
+find.a1.b2 off=-1
+find.a1.b4 off=-1
+find.a1.b5 off=-1
+find.a1.b9 off=-1
+find.a1.b127 off=-1
+find.a1.b128 off=-1
+find.a1.b255 off=-1
+find.a1.b256 off=-1
+find.a2.b0 off=-1
+find.a2.b1 off=100
+find.a2.b2 off=-1
+find.a2.b4 off=-1
+find.a2.b5 off=-1
+find.a2.b9 off=-1
+find.a2.b127 off=-1
+find.a2.b128 off=-1
+find.a2.b255 off=-1
+find.a2.b256 off=-1
+find.a4.b0 off=-1
+find.a4.b1 off=-1
+find.a4.b2 off=-1
+find.a4.b4 off=-1
+find.a4.b5 off=-1
+find.a4.b9 off=-1
+find.a4.b127 off=-1
+find.a4.b128 off=-1
+find.a4.b255 off=-1
+find.a4.b256 off=-1
+find.a5.b0 off=-1
+find.a5.b1 off=-1
+find.a5.b2 off=-1
+find.a5.b4 off=-1
+find.a5.b5 off=-1
+find.a5.b9 off=-1
+find.a5.b127 off=114
+find.a5.b128 off=-1
+find.a5.b255 off=-1
+find.a5.b256 off=-1
+find.a9.b0 off=-1
+find.a9.b1 off=-1
+find.a9.b2 off=-1
+find.a9.b4 off=-1
+find.a9.b5 off=-1
+find.a9.b9 off=128
+find.a9.b127 off=-1
+find.a9.b128 off=-1
+find.a9.b255 off=-1
+find.a9.b256 off=-1
+find.a127.b0 off=-1
+find.a127.b1 off=-1
+find.a127.b2 off=-1
+find.a127.b4 off=-1
+find.a127.b5 off=-1
+find.a127.b9 off=-1
+find.a127.b127 off=-1
+find.a127.b128 off=-1
+find.a127.b255 off=-1
+find.a127.b256 off=-1
+find.a128.b0 off=-1
+find.a128.b1 off=-1
+find.a128.b2 off=-1
+find.a128.b4 off=-1
+find.a128.b5 off=-1
+find.a128.b9 off=-1
+find.a128.b127 off=-1
+find.a128.b128 off=-1
+find.a128.b255 off=-1
+find.a128.b256 off=-1
+find.a255.b0 off=-1
+find.a255.b1 off=-1
+find.a255.b2 off=-1
+find.a255.b4 off=-1
+find.a255.b5 off=-1
+find.a255.b9 off=-1
+find.a255.b127 off=-1
+find.a255.b128 off=-1
+find.a255.b255 off=-1
+find.a255.b256 off=-1
+find.a256.b0 off=-1
+find.a256.b1 off=-1
+find.a256.b2 off=-1
+find.a256.b4 off=-1
+find.a256.b5 off=-1
+find.a256.b9 off=-1
+find.a256.b127 off=-1
+find.a256.b128 off=-1
+find.a256.b255 off=-1
+find.a256.b256 off=-1
+find terminated first: 0
+find a=0x80 entry: a=128 -> 0, a=-128 -> 0
+find a=0xfe entry: a=254 -> 0, a=0xfffe -> 0
+volume.v0.t0 got=0
+volume.v0.t1 got=0
+volume.v0.t2 got=0
+volume.v1.t0 got=1
+volume.v1.t1 got=1
+volume.v1.t2 got=1
+volume.v2.t0 got=-1
+volume.v2.t1 got=0
+volume.v2.t2 got=-1
+volume.v3.t0 got=99
+volume.v3.t1 got=89
+volume.v3.t2 got=99
+volume.v4.t0 got=100
+volume.v4.t1 got=90
+volume.v4.t2 got=100
+volume.v5.t0 got=101
+volume.v5.t1 got=91
+volume.v5.t2 got=101
+volume.v6.t0 got=12345
+volume.v6.t1 got=11111
+volume.v6.t2 got=12345
+volume.v7.t0 got=-12345
+volume.v7.t1 got=-11110
+volume.v7.t2 got=-12345
+volume.v8.t0 got=2147483647
+volume.v8.t1 got=0
+volume.v8.t2 got=2147483647
+set.0 ee74=0 ee7c=2147483647 get=1,2,3,2147483647
+setter 380dc                                 0
+set.1 ee74=1 ee7c=-12345 get=2,3,4,2147483647
+setter 380dc                                 1
+set.2 ee74=-1 ee7c=12345 get=0,1,2,2147483647
+setter 380dc                                 -1
+set.3 ee74=99 ee7c=101 get=100,101,102,2147483647
+setter 380dc                                 99
+set.4 ee74=100 ee7c=100 get=101,102,103,2147483647
+setter 380dc                                 100
+set.5 ee74=101 ee7c=99 get=102,103,104,2147483647
+setter 380dc                                 101
+set.6 ee74=12345 ee7c=-1 get=12346,12347,12348,2147483647
+setter 380dc                                 12345
+set.7 ee74=-12345 ee7c=1 get=-12344,-12343,-12342,2147483647
+setter 380dc                                 -12345
+set.8 ee74=2147483647 ee7c=0 get=-2147483648,-2147483647,-2147483646,2147483647
+setter 380dc                                 2147483647
+queue.en0.ch0.id-1.p0.n0 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p0.n1 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p0.n5 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p0.n9 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n0 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n1 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n5 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n9 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n0 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n1 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n5 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n9 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n0 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n1 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n5 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n9 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n0 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n1 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n5 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n9 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n0 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n1 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n5 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n9 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n0 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n1 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n5 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n9 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n0 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n1 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n5 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n9 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch1.id-1.p0.n0 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p0.n1 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p0.n5 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p0.n9 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n0 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n1 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n5 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n9 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n0 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n1 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n5 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n9 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n0 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n1 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n5 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n9 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n0 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n1 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n5 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n9 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n0 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n1 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n5 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n9 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n0 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n1 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n5 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n9 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n0 rec=4,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n1 rec=4,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n5 rec=4,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n9 rec=4,111,9 other=23130,23131,23132
+queue.en1.ch0.id-1.p0.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p0.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p0.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p0.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n1 rec=4,111,0 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n5 rec=4,111,0 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n9 rec=4,111,0 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n5 rec=4,111,1 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n9 rec=4,111,1 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n9 rec=4,111,5 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch1.id-1.p0.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p0.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p0.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p0.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n1 rec=4,111,0 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n5 rec=4,111,0 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n9 rec=4,111,0 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n5 rec=4,111,1 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n9 rec=4,111,1 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n9 rec=4,111,5 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n9 rec=77,88,9 other=23130,23131,23132
+empty stub returns
+stubs hit total=0
+PASSED
