@@ -901,7 +901,7 @@ int mon_type18_has_company(void)
 /* 16.16 fixed point position */
 union fixed16 { int v; struct { unsigned short frac; short whole; } part; };
 struct map_cell { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
-struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, dead : 1, fb2 : 6; };
+struct monster_ai { unsigned char f8, f9, fa; unsigned char fb0 : 1, absent : 1, fb2 : 6; };
 struct monster_view { union fixed16 row, col; struct monster_ai ai; unsigned short cell, type; short timer, hp; unsigned short b0 : 1, b1 : 2, b3 : 3, b6 : 3, rest : 7; };
 extern struct monster_view g_monsters[];
 #define MAP_CELLS ((struct map_cell *)g_level_map)
@@ -930,7 +930,7 @@ int mon_respawn_random_cell(int monster)
         if (abs(col - ((short *)&g_party_x)[1]) < RESPAWN_MIN_DISTANCE) continue;
         if (abs(row - ((short *)&g_party_y)[1]) < RESPAWN_MIN_DISTANCE) continue;
         for (k = 0; k < B00075618_b1.n_monsters; k++)
-            if (!g_monsters[k].ai.dead && g_monsters[k].cell == cell) break;
+            if (!g_monsters[k].ai.absent && g_monsters[k].cell == cell) break;
         if (k >= B00075618_b1.n_monsters) break;
     }
     if (tries != RESPAWN_TRIES) {
@@ -1026,7 +1026,7 @@ void combat_damage_monster(struct monster_damage_view *monster, unsigned char *m
     if (*(short *)(type_rec + 0x43)) snd_sfx_queue(*(unsigned short *)(type_rec + 0x43) + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
-        if (monster->type == B00075618_b1.unk_292[k] && mon_respawn_random_cell(monster_index)) break;
+        if (monster->type == B00075618_b1.respawn_types[k] && mon_respawn_random_cell(monster_index)) break;
     if (k == 3) monster->done = 1;
     party_award_xp(*(unsigned short *)(monster_type + 0x23));
     return;

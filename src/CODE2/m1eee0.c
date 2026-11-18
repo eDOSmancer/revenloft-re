@@ -732,7 +732,7 @@ extern struct open_container g_open_container[];
 
 /* inventory_draw_open_container: Draw the open container window of a member: part 1 and 2 are the two frames of the
    lid (also used by the opening animation), part 3 is the open box with its slots - the slots are laid out in
-   columns of g_container_types[type].cols slots - each cleared and filled with the icon of its item. */
+   columns of g_container_types[type].slots_per_col slots - each cleared and filled with the icon of its item. */
 void inventory_draw_open_container(int member, int part)
 {
     int kind, type, k;
@@ -751,9 +751,9 @@ void inventory_draw_open_container(int member, int part)
         gfx_draw_resource_picture(0xce, g_panel_y, kind, 2);
         slots = g_container_types[type].slots;
         for (k = 0; k < g_container_types[type].capacity; k++) {
-            pf_video_fill_rect(k / g_container_types[type].cols * 0x22 + 0xdb, member * 80 + g_container_types[type].col0 + k % g_container_types[type].cols * 0x12, 0x20, 0x10, 0);
+            pf_video_fill_rect(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, 0x20, 0x10, 0);
             if (slots[k] != -1)
-                inventory_draw_item_icon(k / g_container_types[type].cols * 0x22 + 0xdb, member * 80 + g_container_types[type].col0 + k % g_container_types[type].cols * 0x12, ITEMS[slots[k]].icon, slots[k]);
+                inventory_draw_item_icon(k / g_container_types[type].slots_per_col * 0x22 + 0xdb, member * 80 + g_container_types[type].slot_y0 + k % g_container_types[type].slots_per_col * 0x12, ITEMS[slots[k]].icon, slots[k]);
         }
         break;
     }
@@ -1228,7 +1228,7 @@ int inventory_click_container(int member, int x, int y, int mode)
     if ((mode & CLICK_RIGHT) || g_member_sheet_mode[member]) return 0;
     type = g_open_container[member].type;
     slots = g_container_types[type].slots;
-    if (y >= g_container_types[type].col0 && y <= g_container_types[type].col0 + g_container_types[type].cols * 0x12) {
+    if (y >= g_container_types[type].slot_y0 && y <= g_container_types[type].slot_y0 + g_container_types[type].slots_per_col * 0x12) {
         held_identified = g_cursor.held_identified;
         held = g_cursor.held_item;
         if (held != -1) {
@@ -1242,9 +1242,9 @@ int inventory_click_container(int member, int x, int y, int mode)
         if (g_container_types[type].kind >= 2 || held == -1 || ITEMS[held].grip < 2) {
             if (held == -1 || ITEMS[held].cls != ITEM_CLASS_CONTAINER || g_container_types[ITEMS[held].sub].kind != g_container_types[type].kind) {
                 slot = (x - 0xdb) / 0x22;
-                slot *= g_container_types[type].cols; /* STANDIN: ahead of the row division, the cols load conflicts with the idiv registers so the 0x12 divisor and y take ECX as in the original */
-                row = (y - g_container_types[type].col0) / 0x12;
-                if (row >= g_container_types[type].cols) return 1; /* STANDIN: an extra def of the return-value temp (savings 16 -> 18, sorted ahead of the type * 10 product), so EAX is given first and the product takes EAX */
+                slot *= g_container_types[type].slots_per_col; /* STANDIN: ahead of the row division, the cols load conflicts with the idiv registers so the 0x12 divisor and y take ECX as in the original */
+                row = (y - g_container_types[type].slot_y0) / 0x12;
+                if (row >= g_container_types[type].slots_per_col) return 1; /* STANDIN: an extra def of the return-value temp (savings 16 -> 18, sorted ahead of the type * 10 product), so EAX is given first and the product takes EAX */
                 {
                     slot += row;
                     if (slot < g_container_types[type].capacity) {

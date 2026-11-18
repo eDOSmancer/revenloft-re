@@ -77,7 +77,8 @@ struct item_type {
     unsigned char unk_32, unk_33;       /* +0x32 */
     signed char ac_bonus;               /* +0x34 armour class bonus (shown negated) */
     unsigned short grip : 2, speed : 4, unk_35_6 : 10;  /* +0x35 grip 2 = two-handed; speed * 9 ticks between blows */
-    unsigned char enchantment, dmg_dice, dmg_sides, dmg_add, unk_3b[6];     /* +0x37 enchantment (added to the damage
+    unsigned char enchantment, dmg_dice, dmg_sides, dmg_add, unk_3b[6];     /* +0x3b..+0x3d: damage against large
+                                           targets (dice, sides, add; perfile s3); +0x37 enchantment (added to the damage
                                            roll and shown when identified), damage dmg_dice d dmg_sides + dmg_add */
 };
 #define ITEMS ((struct item_type *)g_item_types)    /* world.h leaves struct IT incomplete: unconverted files define their own */
@@ -87,7 +88,9 @@ struct item_type {
 struct monster_type {
     char name[0x16];                    /* +0x00 */
     unsigned short radius;              /* +0x16 */
-    char unk_18[0x1a];                  /* +0x18 direction frames, attack frames, light, ... (lane notes c2e) */
+    char unk_18[0x1a];                  /* +0x18 direction frames, +0x1b light, +0x1c flee threshold (state 3), +0x1d hit dice,
+                                           +0x1e..+0x20 attack dice (count, sides, add), +0x22 to-hit, +0x23 xp award (u16),
+                                           +0x27 u16 (draw list unk_0c), +0x28.. frame table; not split yet (perfile s2, s6) */
     int immunity;                       /* +0x32 bits per attack kind */
     char unk_36[4];
     int flags;                          /* +0x3a MTYPE_UNDEAD 0x20 */
@@ -96,7 +99,7 @@ struct monster_type {
 
 /* container type: 10 bytes each at g_container_types */
 struct container_type {
-    unsigned char capacity, cols, max_weight, col0, kind;   /* slots, slots per row, weight limit, first column on screen, kind (3 sling pouch) */
+    unsigned char capacity, slots_per_col, max_weight, slot_y0, kind;   /* slots, slots per column (columns 0x22 apart), weight limit, y of the first slot in the panel, kind (CONTAINER_KIND_*) */
     short *slots;                       /* +5 the slot list */
     unsigned char id_mask;              /* +9 */
 };
@@ -110,7 +113,7 @@ struct open_container { signed char kind, type, state, item; };
 struct monster {
     int row, col;                       /* +0x00 +0x04 16.16 */
     unsigned char unk_8, unk_9, unk_a;  /* +0x08 */
-    unsigned char unk_b0 : 1, dead : 1, unk_b2 : 6;     /* +0x0b */
+    unsigned char unk_b0 : 1, absent : 1, unk_b2 : 6;   /* +0x0b; absent = MONSTER_ABSENT of the flag word +8 */
     unsigned short cell, type;          /* +0x0c map cell, +0x0e type (index of struct monster_type) */
     short timer, hp;                    /* +0x10, +0x12 */
     unsigned short unk_14;              /* +0x14 */

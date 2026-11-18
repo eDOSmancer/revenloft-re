@@ -314,7 +314,7 @@ int rest_blocked(void)
 #undef MONSTER_COL
 /* monster record (0x16 bytes) as used by this module: row and column positions (16.16), the flag byte at +11 (bit 1 = dead,
    bits 4-5 = state), cell index, type, timer and hit points */
-struct monster_rec { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, state : 2, fb6 : 2;
+struct monster_rec { union FX y, x; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, state : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
 extern struct monster_rec g_monsters[];
 extern unsigned short g_level_map;
@@ -334,9 +334,9 @@ int rest_wandering_monster(void)
     int type_slot, monster, type, found, old_row, old_col;
 
     for (type_slot = 0; type_slot < 3; type_slot++) {
-        type = B00075618_b1.unk_292[type_slot];
+        type = B00075618_b1.respawn_types[type_slot];
         for (monster = 0; monster < B00075618_b1.n_monsters; monster++) {
-            if (g_monsters[monster].dead) continue;
+            if (g_monsters[monster].absent) continue;
             if (MAPC[g_monsters[monster].cell].in_view) continue;
             if (g_monsters[monster].type != type) continue;
             found = 0;

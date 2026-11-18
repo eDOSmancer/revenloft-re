@@ -18,7 +18,7 @@ struct level_header {
     unsigned char unk_20a[0x80];    /* +0x20a */
     short n_monsters, n_floor_items, n_fixtures;    /* +0x28a records in g_monsters, g_floor_items, g_fixtures */
     unsigned char sky_set, unk_291; /* +0x290 sky set, 0xff = no sky (the ceiling is drawn) */
-    short unk_292[3];               /* +0x292 */
+    short respawn_types[3];         /* +0x292 monster types that respawn after death (combat_damage_monster, rest) */
     unsigned char ceiling_tex, floor_tex;   /* +0x298, +0x299 */
     short fog_range;                /* +0x29a view distance before the Distancing option (g_view_fog_limit) */
     unsigned char music, unk_29d[0x2a4 - 0x29d];    /* +0x29c level music */

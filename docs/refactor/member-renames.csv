@@ -284,3 +284,23 @@ local-member,src/CODE2/m3c800.c,O,O,w14,unk_14,,,
 new-header,include/codes.h,,,,,,,"constants (MEMBER_*, RACE_*, CLASS_*, ALIGN_*, SEX_*, ABIL_*, AB_*, CASTER_*, SLOT_*, EFFECT_*, ITEM_CLASS_*, MTYPE_UNDEAD, MAGE_SPELL, PRIEST_SPELL, SKY_NONE, MEMBER_SIZE); no earlier macro names replaced"
 new-header,include/check.h include/sizes.h,,,,,,,SIZE_CHECK; sizes.h included by m2c0c0 / m10010 / m164b0 only
 new-header,include/c1*.h include/c2*.h,,,,,,,area declaration headers (tools/refactor/decls.py); no typedefs
+member,records.h,monster,monster,dead,absent,,,"+0x0b bit 1 = MONSTER_ABSENT (dead or hidden at this hour); p1fix"
+member,records.h,container_type,container_type,cols,slots_per_col,,,"slots run down columns of this many (s3); p1fix"
+member,records.h,container_type,container_type,col0,slot_y0,,,"y of the first slot within the panel (s3); p1fix"
+member,world.h,level_header,level_header,unk_292,respawn_types,,,"monster types that respawn after death (s2); p1fix"
+member,vmode.h,video_mode,video_mode,cols,rows,,,"swapped: the member at +3 is the extent of the first (line) coordinate (s7, s8); p1fix"
+member,vmode.h,video_mode,video_mode,rows,cols,,,"swapped: the member at +5 is the 320 extent; p1fix"
+member,vmode.h,video_mode,video_mode,clip_left,clip_row0,,,p1fix
+member,vmode.h,video_mode,video_mode,clip_right,clip_row1,,,p1fix
+member,vmode.h,video_mode,video_mode,clip_top,clip_col0,,,p1fix
+member,vmode.h,video_mode,video_mode,clip_bottom,clip_col1,,,p1fix
+member,vmode.h,video_mode,video_mode,unk_6,msgbox_rows,,,p1fix
+member,vmode.h,video_mode,video_mode,unk_db,colours,,,p1fix
+member,vmode.h,video_mode,video_mode,unk_dd,planar,,,p1fix
+member,vmode.h,video_mode,video_mode,unk_df,split_row,,,p1fix
+local-member,src/CODE2/m3ac80.c,OC,OC,dead,absent,,,view of struct monster +0x0b; p1fix
+local-member,src/CODE2/m186c4.c,monster_death_view,monster_death_view,dead,absent,,,p1fix
+local-member,src/CODE2/m13a78.c,monster_rec,monster_rec,dead,absent,,,p1fix
+local-member,src/CODE2/m1c704.c,monster_ai,monster_ai,dead,absent,,,p1fix
+macro,include/chars.h,,,CH_TYPE,CH_STR,,,"+0x33 = ability[ABIL_STR][AB_CUR] (s2); p1fix"
+macro,include/chars.h,,,CH_LEVEL,CH_STR_PCT,,,"+0x3f = ability[ABIL_STR_PCT][AB_CUR] (s2); p1fix"

@@ -280,7 +280,7 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
         }
     }
     for (i = 0; i < B00075618_b1.n_monsters; i += 1) {
-        if (g_monsters[i].dead) continue;
+        if (g_monsters[i].absent) continue;
         col_hi = g_monsters[i].col;
         row_hi = g_monsters[i].row;
         col_lo = col_hi;
@@ -1250,7 +1250,7 @@ void spell_wizard_eye(void)
 #undef snd_sfx_queue
 #include "world.h"
 #define MONSTERS_VIEW ((struct monster_death_view *)g_monsters)
-struct monster_death_view { int row, col; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
+struct monster_death_view { int row, col; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct monster_type_death_view { char name[0x16]; unsigned short radius; char p18[0x16]; unsigned f2e : 31, nokill : 1; int immunity; char p36[0xf]; };
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
@@ -1275,7 +1275,7 @@ void spell_death_spell(int who)
                 if (cell_x >= 0 && cell_x < B00075618_b1.width) {
                     cell_index = B00075618_b1.width * cell_y + cell_x;
                     for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
-                        if (!MONSTERS_VIEW[mon].dead && mon_type_is_hostile(MONSTERS_VIEW[mon].type) && MONSTERS_VIEW[mon].type != 8 && MONSTERS_VIEW[mon].cell == cell_index) {
+                        if (!MONSTERS_VIEW[mon].absent && mon_type_is_hostile(MONSTERS_VIEW[mon].type) && MONSTERS_VIEW[mon].type != 8 && MONSTERS_VIEW[mon].cell == cell_index) {
                             if (kills_left <= 0) return;
                             if (!((struct monster_type_death_view *)(g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE))->nokill) {
                                 kills_left--;

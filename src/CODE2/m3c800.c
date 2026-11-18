@@ -48,7 +48,7 @@ int move_hits_monster(unsigned row, unsigned col, int skip)
         int i; int reach; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
-            if (g_monsters[i].dead) continue;
+            if (g_monsters[i].absent) continue;
             col_hi = g_monsters[i].col;
             col_lo = col_hi;
             row_hi = g_monsters[i].row;
@@ -76,7 +76,7 @@ int move_point_in_hostile(unsigned row, unsigned col, int skip)
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
             if (!mon_type_is_hostile(monster_table[i].type)) continue;
-            if (monster_table[i].dead) continue;
+            if (monster_table[i].absent) continue;
             col_hi = monster_table[i].col;
             col_lo = col_hi;
             row_hi = monster_table[i].row;
@@ -452,7 +452,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
     old_level = g_level;
     level_enter(new_level);
     for (i = 0; i < B00075618_b1.n_monsters; i++) {
-        if (monster_table[i].dead) continue;
+        if (monster_table[i].absent) continue;
         col_hi = monster_table[i].col;
         col_lo = col_hi;
         row_hi = monster_table[i].row;
@@ -464,7 +464,7 @@ void party_teleport(int from_col, int from_row, int to_col, int to_row, int turn
         row_hi += radius * 2;
         if ((g_party_x >= col_lo && g_party_x <= col_hi) && (g_party_y >= row_lo && g_party_y <= row_hi)) {
             for (from_col = 0; from_col < 3; from_col++) {
-                if (monster_table[i].type == B00075618_b1.unk_292[from_col]) {
+                if (monster_table[i].type == B00075618_b1.respawn_types[from_col]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }

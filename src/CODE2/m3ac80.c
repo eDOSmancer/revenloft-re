@@ -163,7 +163,7 @@ int mon_nearest_hostile_dist(void)
         int i, nearest, dist;
         nearest = 0xf;
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
-            if (g_monsters[i].dead) continue;
+            if (g_monsters[i].absent) continue;
             if (g_monsters[i].type == 8) continue;
             if (mon_type_is_hostile(g_monsters[i].type)) {
                 dist = math_abs(g_monsters[i].col - g_party_x) > math_abs(g_monsters[i].row - g_party_y) ? math_abs(g_monsters[i].col - g_party_x) : math_abs(g_monsters[i].row - g_party_y);
@@ -241,7 +241,7 @@ void view_pick_sprite_frame(void *object_ptr, void *entry_ptr, int kind, int typ
 #undef obj
 #undef entry
 
-struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char unk_b0 : 1, dead : 1, big : 1, has_frame_table : 1, unk_b4 : 4; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2; };
+struct OC { int row, col; unsigned char unk_8, unk_9, unk_a; unsigned char unk_b0 : 1, absent : 1, big : 1, has_frame_table : 1, unk_b4 : 4; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, state : 2, face : 3, frame : 3, unk_bits9 : 5, top : 2; };
 #pragma pack(1)
 struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char unk_16[2]; unsigned char dir_frames, unk_19, unk_1a, light, unk_1c; unsigned char unk_1d[0xa]; unsigned short unk_27; unsigned char frame_table[0x1c]; };
 #pragma pack()
@@ -259,12 +259,12 @@ int view_collect_monsters(int count)
     int unused_zero, i; unsigned char *frames; struct DE *entry; struct OC *monster; struct TY *mtype;
     unused_zero = 0;
     for (i = 0; i < B00075618_b1.n_monsters; i++) {
-        if (((struct OC *)g_monsters)[i].dead) continue;
+        if (((struct OC *)g_monsters)[i].absent) continue;
         entry = (struct DE *)((char *)g_view_draw_list + g_draw_page * DRAW_LIST_PAGE_BYTES) + count;
         monster = (struct OC *)g_monsters + i;
         mtype = g_monster_types + monster->type;
         if (g_level_map[monster->cell].seen) {
-            if (monster->dead) continue;
+            if (monster->absent) continue;
             entry->image = mtype->image_base;
             if (monster->type == 8) {
                 if (monster->top == 3) entry->image += (monster->frame + 0xc);
