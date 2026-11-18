@@ -1,0 +1,11 @@
+# CODE.2 new game from the CHARS of test chars1: 200 main-loop iterations without input, then the state dump
+# reaches: main FUN_00030440 FUN_0002fc14
+# (DUMP.TXT: state and screen CRCs), the level file and a save of the state, and exit 0x4d.
+# two clicks: the game waits for a press and a release-press pair before the first frame (start-up messages)
+click 200 160
+click 200 160
+frames 200
+call dump
+call savelevel
+call save -1
+call exit 77

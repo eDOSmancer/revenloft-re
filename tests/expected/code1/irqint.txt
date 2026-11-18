@@ -1,0 +1,68 @@
+# irqint CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0ddb60a3b4ae
+-- install
+installed flag                               1
+vector 8 = timer handler                     1
+vector 9 = keyboard handler                  1
+vector 0 = divide handler                    1
+old vector 8 saved                           1
+old vector 9 saved                           1
+old vector 0 saved                           1
+second install is a no-op                    1
+-- timer handler fired by software, IRQ0 and IRQ1 masked at the PIC
+set ticks                                    1000
+ticks after 100 calls via vector             100
+game hook calls                              100
+chained calls to the old handler             100
+BIOS ticks (IRQ0 masked)                     0
+ticks after 50 x int 8                       50
+game hook calls                              50
+chained calls to the old handler             50
+-- keyboard handler: scan code through the controller (command D2h), handler via the vector
+port 60h after injecting 1e                  30
+port 60h after injecting 9e                  158
+key 1e: current key                          30
+peek key translates (table)                  65
+peek called the idle poll                    1
+release 9e: key byte = last keypad key       0
+keypad up: axis                              0
+keypad up: sense                             0
+held list has 48                             1
+held count                                   1
+keypad right: axis                           0
+keypad right: sense                          0
+held count                                   2
+release right: held count                    1
+current key falls back to 48                 72
+release up: held count                       0
+current key                                  0
+Alt down: shift bits                         4
+Alt+Q: quit request bit                      1
+Alt+Q: key swallowed                         0
+Alt up: shift bits                           0
+LShift+Ctrl: shift bits                      9
+P: pause request                             0
+P: key stays                                 25
+Space: latch                                 1
+Space: latch cleared by read                 0
+F9: swallowed                                0
+Esc: quit request bits                       2
+Esc: key stays                               1
+keypad Ins (52): held count                  0
+held count after 11 keypad keys + 2 repeats  11
+held count after releases                    0
+int 9 instruction: current key               31
+-- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)
+video module called (text mode)              1
+  with mode                                  255
+mouse reset calls                            1
+vector 9 back to the old one                 1
+vector 8 back to the old one                 1
+vector 0 still the divide handler            1
+chained to the old divide handler            1
+installed flag unchanged                     1
+-- restore
+installed flag                               0
+vector 8 restored                            1
+vector 9 restored                            1
+vector 0 restored                            1
+PASSED

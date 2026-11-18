@@ -1,0 +1,43 @@
+# sndq CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fad3ffb6e6b3
+FUN_0001c4a0: quiet
+FUN_0001c4e0: quiet
+FUN_0001c57c: quiet
+FUN_0001c5b0: quiet
+FUN_0001c608: quiet
+FUN_0001c62c: quiet
+FUN_0001c650: quiet
+FUN_0001c660: quiet
+FUN_0001c690: quiet
+FUN_0001c6f0: quiet
+FUN_0001c6f8: quiet
+FUN_0001b060: FUN_000162a8 x1 FUN_0001627c x1 FUN_000171c8 x1 FUN_00016304 x1 FUN_000162f0 x1
+FUN_0001b430: quiet
+FUN_0001b4d4: quiet
+FUN_0001b51c: quiet
+FUN_0001b574: quiet
+FUN_0001b598: quiet
+FUN_0001b5e4: quiet
+FUN_0001b6c0: quiet
+FUN_0001b6ec: quiet
+FUN_0001b74c: quiet
+FUN_0001b75c: quiet
+FUN_0001b76c: quiet
+FUN_0001b824: quiet
+FUN_0001b8f4: quiet
+FUN_0001ba04: quiet
+FUN_0001ba98: quiet
+FUN_0001bb80: quiet
+FUN_0001bbec: quiet
+FUN_0001bc1c: quiet
+FUN_0001bcb4: quiet
+FUN_0001bd20: quiet
+FUN_0001bd84: quiet
+FUN_0001bdcc: quiet
+FUN_0001bdd8: quiet
+FUN_0001bde4: quiet
+FUN_0001be28: quiet
+FUN_0001be34: quiet
+FUN_0001be40: quiet
+39 functions called, 38 reach no stub
+calls into the sound library                 0
+PASSED

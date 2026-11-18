@@ -1,0 +1,15 @@
+# CODE.2 save round trip: the game starts on the CHARS of test chars1 (two clicks for the start-up messages); at the
+# reaches: main FUN_00030440 FUN_0002fc14 FUN_00017938 FUN_000166e8 FUN_000271fc
+# end of the first main-loop iteration the fake calls the game's loader FUN_00017938 on WORK\SAVE.DAT (the sample
+# save, put there by the test with its level file) and right after it the save writer FUN_000166e8(-1) and the level
+# writer FUN_000271fc, with the clock stopped.  The files written must equal the ones read (the save from byte 0x32
+# on: the first 0x32 bytes are the slot name, "TEMP" for slot -1).  The level file is compared and reported only: it
+# differs in byte 0 (never written) and in 41 bytes of the automap section (cell classes, 0x15c8..0x1787 of the
+# sample LEV022.DAT) - found by this test, cause not yet read.
+click 200 160
+click 200 160
+call load
+call save -1
+call savelevel
+call dump
+call exit 78

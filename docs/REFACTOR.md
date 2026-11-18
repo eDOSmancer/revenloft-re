@@ -884,9 +884,30 @@ and excluded - the fixture pattern finds a function's real write set on the firs
 the framework (0.6): the CRC helper, "fill a module's data with a marker / CRC it except these objects" given the
 first and last object of the module (here taken from the map by hand), and the record types.
 
-Turnaround, for comparison: `make` of both programs is about 70 s; a test executable is about 1.4 s plus its own
-run time. Several drivers can be compiled, linked and run in one DOSBox-X session; start-up is the larger part of
-the 1.4 s, so a suite of a hundred small executables is estimated at well under a minute (not measured).
+Turnaround, for comparison: `make` of both programs is about 70 s. **Measured with `make test` (task 0.7):** all
+unit tests of a program are compiled and linked in one DOSBox-X session and run, bound, in a second one: CODE.1 9
+tests in 7.6 s + 3.5 s, CODE.2 9 tests in 7.4 s + 3.5 s; the whole unit suite (18 test runs, both programs) in 22 s,
+about 1.2 s per test executable including its share of the emulator starts (a hundred: about two minutes).
+
+**Implemented (phase 0, test side).** `tests/t.h` / `tests/t.c` (task 0.6), `tools/refactor/testrun.py` with
+`tests/manifest.txt` behind `make test`, `make test-slow`, `make goldens` (0.7 - 0.8b; `testexe.py` is now its
+front end for one ad-hoc test), `tools/refactor/coverage.py` behind `make coverage` (0.10). Decisions taken there:
+- every test executable is bound with the game's loader and run under it (`--bind` is the only mode);
+- expected files: `tests/expected/<code1|code2>/<test>.txt` (committed, synthetic inputs) and
+  `tests/expected-local/...` (ignored; tests marked `data`, which need `GAMEDIR` / `GAMEISO` from `build.cfg [tests]`
+  and are reported SKIPPED without); header line with the SHA-1 of the driver and of both executables;
+- the stub generator writes the stub name table into the test (`t_stub_name`, failure messages name the stub) and a
+  table of the linked modules' data regions from `globals.csv` (`t_region("m10010.bss", ...)`); data stubs are one
+  generated assembler file **in the program's address order with the map's sizes**, optionally initialised from the
+  exact image (`init=`). The first version made each data stub a C array: a struct view across two adjacent
+  symbols (the clip record `DAT_0005ef69`, 8 bytes, map size 2) then wrote into unrelated stubs, and the first run of
+  `t_mhand2` failed in a way that looked like wrong code;
+- the LZSS test's compressor reads the ring virtually instead of copying it per candidate: the same 21 vectors byte
+  for byte, 14.9 s -> under 1 s (the host-side generator of section 8 step 1 is not needed);
+- a twin test's two expected files are compared by `make test`: the number of differing lines is printed (sndq 39:
+  stub names; irq 6: the `V()` lines).
+**Class 2 on CODE.2** (`tests/unit/t_drop.c`, `FUN_0001ca38` of `m1c704`): the state lives in four other modules;
+those objects are data stubs that the driver sets by name - 128 cases, PASSED, "nothing else changed" holds.
 
 **Framework.** Plain C89, no dependencies, 8.3 file names, one header `tests/t.h` and one source `tests/t.c`
 (CRC-32, a line printer, a seeded generator independent of `rand`). It has to compile with Watcom 9.5b and 10.0a
@@ -899,13 +920,13 @@ no hand-written expected values except properties (ranges, round trips, invarian
 
 **Expected values ("goldens").**
 - `make goldens` builds each test against the exact objects, runs it and stores the output as
-  `tests/golden/<prog>/<test>.txt`. `make test` builds the same driver against the objects of the configuration
+  `tests/expected/<prog>/<test>.txt` (as built; the plan first said `tests/golden/`). `make test` builds the same driver against the objects of the configuration
   under test (exact, modular, later the refactored tree) and compares text. A difference names the case.
 - A golden is regenerated only from the exact build and only when the *test* changed; the file's header records the
   SHA-1 of the test driver and of the two executables of the build it came from.
 - Goldens whose input is synthetic (vectors made in the test, tables written in the test) are committed. Goldens
   whose input is the game's data files (resource archives, level and save files) are written to
-  `tests/golden-local/` (ignored by git) and generated on each developer's machine from that machine's game files;
+  `tests/expected-local/` (ignored by git) and generated on each developer's machine from that machine's game files;
   the header records the SHA-1 of every data file read, so that goldens of different game releases cannot be mixed
   up (decision 7.10).
 
@@ -960,7 +981,7 @@ machine is there:
 |---|---|---|
 | timer / keyboard handlers `m40700` (CODE.1 `m17f50`), 19 functions | **replaced** by `tests/fake/irq.c`: no interrupt is hooked; `FUN_00040700` (ticks) is a virtual clock that advances by one on every N-th read, so busy-waits (`FUN_0003e614`, 13 callers) terminate deterministically; key functions answer from a script; the hooks `FUN_00029c80` are called from the fake at tick boundaries | the real handlers make timing non-deterministic; the handlers themselves are tested separately (5.8) |
 | BIOS tick read `FUN_000411e0` (CODE.1 `FUN_000161c0`), in the file module `m411e0` / `m161c0` (22 functions) | **replaced** module: the file wrappers copied unchanged, the tick function returns the virtual clock | the BIOS tick count as the game reads it through a function |
-| start-up seed: `srand(low word of 0040:006C)`, read **inline** in the video state module (`FUN_000164b0(0)` in `m164b0`, its twin in `m390d0`), called from the start-up | not reachable by replacing a module (the video module stays real): the driver calls `srand(constant)` after the start-up; a whole-program run cannot pin it | found while tracing CODE.1's seeds (experiment 32) |
+| start-up seed: `srand(low word of 0040:006C)`, read **inline** in the video state module (`FUN_000164b0(0)` in `m164b0`, its twin in `m390d0`), called from the start-up | not reachable by replacing a module (the video module stays real). Pinned in two ways (0.9): the test launcher sets 0040:006C to 0 and masks IRQ0 while the program runs (`LAUNCH prog T`), and CODE.2's fake mouse reset - the first call after the seed - calls `srand(1)`; in CODE.1 no `rand` runs before the roll screen reseeds | found while tracing CODE.1's seeds (experiment 32) |
 | mouse `m43aa0` (CODE.1 `m1cef0`), 9 functions | **replaced** by `tests/fake/mouse.c`: position and buttons from the script; clicks are pushed into the game's own click queue by calling its callback `FUN_00029d18` between frames | no driver events in a headless run |
 | video `a39922` / `a19ca0` and the renderer assembler | **real**, on the emulated VGA; the driver reads the shown page back through the game's own block-read routine and prints a CRC; retrace waits work in the emulator | lets every drawing function be tested before a software surface exists |
 | files | **real** DOS files in the test's directory (a copy of the needed game files plus `WORK\`, `SAVEnn\`), compared on the host | - |
@@ -1029,6 +1050,53 @@ twice against the exact build and must print the same text both times before its
   is a list of button positions taken from the hit-test tables of `m10010`. Not built in this investigation (the
   two fakes and the click list are task 0.9). The launcher-based run of the unmodified program stays as the smoke
   test of 5.9 for CODE.1: reaches the title loop, quits on Esc, exit code 10.
+
+**Implemented and proved (task 0.9)** - `tools/refactor/relink.py`, `tests/fake/`, `tests/launch/launch.asm`,
+`tests/integ/`; manifest entries with source `program`:
+
+- *The relinked program*: every object of `build/<PROG>/link/LINK.LNK` in its order, the replaced modules' `file`
+  lines exchanged for the fakes (compiled with the program's compiler, `-3s -s`), the program's library searched
+  after the objects (the fakes use `vsprintf`, `fopen`, ... that the game does not link), the original `main`;
+  bound with the game's loader; run in a fresh copy of `GAMEDIR` (`SOUND.CFG` device 0x71, `INFO.DAT` pointed at E:)
+  with the CD image `GAMEISO` mounted by `imgmount` as E:, started by the launcher (configuration block from
+  `LAUNCH.BLK`; CODE.2: `[0x64] = 1, [8] = 0x71, [0x72] = 1` - loaded, no sound, skip intro and the disk-free
+  check). Relink 2.0 - 2.4 s in one DOSBox-X session.
+- *Fakes*: `tests/fake/<prog>/irq.c` replaces `m17f50` / `m40700` (every public symbol; no vector hooked; the tick
+  function is the virtual clock, +1 per read, low word never 0, CODE.2 calls the hook `FUN_00029c80` per tick; keys
+  from the script; CODE.2 counts main-loop iterations in the Space latch `FUN_00040ac8`, called once per iteration,
+  and runs the script's `call` events there: `FUN_00017938` load, `FUN_000166e8` save, `FUN_000271fc` level write,
+  a state dump, `exit`), `mouse.c` replaces `m1cef0` / `m43aa0` (present, two buttons; positions are delivered by
+  entering the game's own callback stub through `tests/fake/fire.asm` as the driver would - the C handler,
+  the click queue and the cursor stay real), `script.c` reads `SCRIPT.TXT` (`click`, `key`, `keys`, `tick`,
+  `frames`, `call`, `wait`) strictly in order and writes `FAKE.LOG`; a run that waits for an event the script does
+  not have ends with exit code 0x60 + k instead of hanging. `m411e0` (file wrappers + BIOS tick) is **not** replaced:
+  its tick (CODE.2 `m2af90` reseeds from it on monster moves) is pinned by the launcher's frozen BIOS tick.
+- *Time and randomness, both programs* (read in the sources, all pinned): CODE.1 - start-up `srand(BIOS tick)`
+  (no `rand` before the next seed), `srand(tick count)` on entering the roll screen (pinned by `tick N` in the
+  script), `rand` only in the dice `FUN_00010010`; tick busy-waits (title: 70 x `FUN_000187d8(2,0)`, cursor blink,
+  message boxes) end because the clock advances per read; the BIOS tick function `FUN_000161c0` has no caller.
+  CODE.2 - start-up `FUN_000390d0(0)` = `srand(BIOS tick)` (re-seeded by the fake mouse reset), `FUN_000390d0` from
+  `FUN_000411e0` in `m2af90` / `m28d90` (frozen BIOS tick), six `srand(FUN_00040700())` and the saved tick of
+  `m106c0` (virtual clock), the game clock `DAT_0005a7e4` advanced by the hook (virtual clock); no `time()`,
+  `clock()`, `_dos_gettime`, `_bios_*` or joystick port. A run of `world1` without the frozen BIOS tick gave the same
+  result (200 iterations reach no reseed from it); the pin stays.
+- *Video*: real. The dump reads the shown page (`DAT_0005ef4e`) back plane by plane from 0xA0000 through the
+  graphics controller's read map register: headless readback works - the four plane CRCs are equal on every run,
+  and the page written out once (scratch only) shows the party in the first area. The video module is not faked.
+
+| proof | test | result |
+|---|---|---|
+| (1) CODE.1 relinked starts with the fakes and exits | `chars1` | the title (ends on time) and the creation screens run; exit 10 |
+| (2) scripted creation -> `CHARS`, determinism | `chars1`: 21 clicks at the card centres of the hit-test table `DAT_0003087c`, two names typed, `tick` before each roll | `CHARS` 2336 bytes (two characters, slots 3 and 4 unused), exit 10; **two runs and two separate invocations byte-identical**; 25 s per run (screen fades wait on the emulated retrace) |
+| (3) CODE.2 relinked: new game, N iterations, state and screen | `world1`: the `CHARS` of `chars1`, empty `WORK\`, two clicks (the game waits for a press, then a release-and-press, before the first frame), 200 main-loop iterations, dump | exit 0x4d; state CRCs (party, quest flags, palette, the game's whole data 179704 bytes), four plane CRCs, `WORK\SAVE.DAT` and `WORK\LEV022.DAT`; two runs identical; 4.7 s per run |
+| (4) save round trip | `save1` (the sample save `SAVE01`), `save2` (the save and level file `world1` wrote): loader, then save and level writer, clock stopped, no frame in between | `SAVE.DAT` identical from byte 0x32 on (bytes 0 - 0x31 are the slot name: "TEMP" for slot -1) for both; `LEVnnn.DAT` identical for the produced one; the sample's differs in byte 0 (never written) and in 41 bytes of the automap cell classes (0x15c8 - 0x1787) - reported by `save1`, cause not read yet; 1.7 s per run |
+
+What this means for phases 3 - 4: subsystem behaviour can be certified on the relinked exact build through the
+fakes, with the shown screen, the state and the files as goldens; no video fake is needed. Limits found: a world
+step is not a main-loop iteration (about 40 other callers of `FUN_0002f1c8`), so tests count iterations; a script
+must name every wait the game makes (the two start-up clicks were found by the fakes' call counters in
+`FAKE.LOG`); DOSBox-X keeps a file's written data in host buffers until it is closed, so a run killed by the time
+limit leaves empty files - the fakes' log is opened and closed per line.
 
 Certifies: the steps that move behaviour between functions - input events instead of handler-written globals, one
 clock, the world step leaving the renderer, view results instead of map side effects, the state struct, the
@@ -1148,7 +1216,11 @@ keypad keys with the held-key list, Alt+Q, P, Space, F9.
 (`tests/proto/fire_mcb.asm`: load the registers, `push cs`, near call - what the driver's far call looks like to
 the stub) with the C handler replaced by a fake that records what arrives. The C handler `FUN_00029d18` itself is
 an ordinary function of five arguments and is tested as such, with the draw wrappers and the click queue push
-replaced by counting fakes (not run in this investigation).
+replaced by counting fakes: done in 0.11 (`t_mhand2.c`, 17 events: release, press, capture mode, double click in
+time and too late - a late second right press queues a plain right click and leaves the double click armed -, the
+three joystick axes, cursor move, locked cursor, row 0 opens the game menu, the 3D device; `t_mhand1.c` for CODE.1's
+`FUN_000150c0`, which only moves and redraws the cursor). The **divide-error handler** is fired through vector 0 in
+`t_irq.c` on both programs: text mode (0xff), mouse reset, vectors 9 and 8 put back, vector 0 kept, chained once.
 
 **4. Hardware-fired property tests.** The same executable with the interrupts unmasked and the real old handler
 chained: the emulated timer fires the handler. Assertions are ranges and ratios, never exact counts: ticks per
@@ -1286,16 +1358,16 @@ Entry: this branch. Gate: a (the build stays OK throughout).
 | 0.3 name translation in the build | `tools/build.py`: when copying a source to the work directory, replace database names by original names (token-exact; fail on an unknown or ambiguous token). Check mode: the translated text of every file equals the text at tag `phase0-base`. Test drivers go through the same translation. **Done** (build side): `make names-check` (check mode compares code tokens; comments may keep new names that are plain words, 5.2); trial with 680 free-length names: both SHA-1 OK, objects identical. Test drivers: `names.translator(prog)` is the entry point for the test side | build.py |
 | 0.4 `lediff.py` completion | 5.4: constants by content, data-layout verdict, name map, allow-list. **Done**, verified on experiments 10-12 and a deliberate change (5.4); `make reference`, `make check-b` | 1 tool |
 | 0.5 exact build from fragments | `link/exact/<PROG>/<module>.lst`: ordered fragment list; the build concatenates fragments into the module's translation unit (experiment 8). Initially one fragment per module file. **Done**: 26 + 42 lists, textual concatenation (5.2); a module in three files in three directories builds to the SHA-1 | build.py, 68 lists |
-| 0.6 test framework | `tests/t.h`, `tests/t.c` (C89; CRC, line output, seeded generator, state dump helpers); conventions of 5.5 | 2 files |
-| 0.7 `make test`, `make goldens` | from `tools/refactor/testexe.py`: per test a manifest line (program, objects under test, fakes, stubs yes / no, data files needed); all tests of a program in one DOSBox-X session; results compared with `tests/golden/` and `tests/golden-local/`; `make goldens` refuses to run on anything but the exact build | Makefile, 1 tool |
-| 0.8 stub generator | as prototyped (`--stubs`), plus: the table of stub numbers to names in the failure message; data stubs initialised from the exact image on request (a test that needs a constant table of another module without linking that module) | in the tool |
-| 0.7b twin tests | as prototyped (`testexe.py --twin`, `tools/refactor/twins.py`): a manifest line may name both programs; the driver is written once and translated for CODE.1; `-dTEST_CODE1` / `-dTEST_CODE2` and the `V(code1, code2)` macro in `tests/t.h`; one golden per program (`tests/golden/code1`, `code2`), and `make test` prints the diff of the two goldens of a twin test as the list of twin differences. Every twin pair of `twins.csv` gets at least one test with a real assertion before its row counts as confirmed; the 13 unpaired functions and the 6 pairs with differing lists are looked at first | in the tool, `t.h` |
-| 0.7c both tool chains | as prototyped: per-program work directories; WASM 10.0a on a second drive for CODE.1 links; CODE.1's patched library search order; every test executable bound with the game's loader and run under it (`--bind`), link and run in two DOSBox-X sessions per program | in the tool |
-| 0.8b interrupt-level test support | as prototyped: assembler fixtures and thunks in a test link, drivers and stubs compiled with `-s`, stub numbers as `STUBS.H`, a DOS command before the test (`AUTOTYPE`), test modes; a shared helper file for: mask / unmask IRQs, fire through a vector, inject a scan code (controller command D2h), read the real-time clock safely, count PIT reloads | in the tool, 1 helper |
-| 0.9 fake platform modules for pre-refactor integration tests | `tests/fake/irq.c`, `file.c`, `mouse.c` per program (5.6): virtual clock, scripted keys and clicks, sound request log; a driver skeleton that runs the game's own start-up with a configuration block; the launcher `launch1.asm` (prototyped) for whole-program runs, and for CODE.1 the relinked program (all objects, `irq` and `mouse` replaced, original `main`) with a click script that creates two characters -> `CHARS` | 3 files per program, ~50 functions each |
-| 0.10 coverage report | `tools/refactor/coverage.py`: `covers:` declarations x `functions.csv` x `testability.csv` -> tested / reached / untested per module and class; `make coverage` | 1 tool |
-| 0.11 first tests | the prototypes of `tests/proto` moved onto the framework (twin tests for both programs, the class 2 fixture test); one integration test per program to prove 0.9 (save round trip; character creation -> `CHARS`) | 8 tests |
-| 0.12 entry points | `make` (a), `make check-b`, `make test`, `make goldens`, `make coverage`. Build side **done**: `make`, `make names-check`, `make reference`, `make check-b` | Makefile |
+| 0.6 test framework | `tests/t.h`, `tests/t.c` (C89; CRC, line output, seeded generator, state dump helpers); conventions of 5.5. **Done**: compiles with 9.5b and 10.0a; `t_region`, `t_crc_except`, stub table | 2 files |
+| 0.7 `make test`, `make goldens` | from `tools/refactor/testexe.py`: per test a manifest line (program, objects under test, fakes, stubs yes / no, data files needed); all tests of a program in one DOSBox-X session; results compared with `tests/golden/` and `tests/golden-local/`; `make goldens` refuses to run on anything but the exact build. **Done** (`testrun.py`; `tests/expected/`, `tests/expected-local/`): 18 unit test runs in 22 s, 4 integration tests in about 80 s, 4 slow ones in 46 s | Makefile, 1 tool |
+| 0.8 stub generator | as prototyped (`--stubs`), plus: the table of stub numbers to names in the failure message; data stubs initialised from the exact image on request (a test that needs a constant table of another module without linking that module). **Done** (`init=`); data stubs in address order (5.5) | in the tool |
+| 0.7b twin tests | as prototyped (`testexe.py --twin`, `tools/refactor/twins.py`): a manifest line may name both programs; the driver is written once and translated for CODE.1; `-dTEST_CODE1` / `-dTEST_CODE2` and the `V(code1, code2)` macro in `tests/t.h`; one golden per program (`tests/golden/code1`, `code2`), and `make test` prints the diff of the two goldens of a twin test as the list of twin differences. Every twin pair of `twins.csv` gets at least one test with a real assertion before its row counts as confirmed; the 13 unpaired functions and the 6 pairs with differing lists are looked at first. **Done** for the mechanism; 85 of 361 paired rows named by a twin test (`make coverage`); the unpaired functions not read yet | in the tool, `t.h` |
+| 0.7c both tool chains | as prototyped: per-program work directories; WASM 10.0a on a second drive for CODE.1 links; CODE.1's patched library search order; every test executable bound with the game's loader and run under it (`--bind`), link and run in two DOSBox-X sessions per program. **Done**, binding is the only mode | in the tool |
+| 0.8b interrupt-level test support | as prototyped: assembler fixtures and thunks in a test link, drivers and stubs compiled with `-s`, stub numbers as `STUBS.H`, a DOS command before the test (`AUTOTYPE`), test modes; a shared helper file for: mask / unmask IRQs, fire through a vector, inject a scan code (controller command D2h), read the real-time clock safely, count PIT reloads. **Done** except the helper file: the routines are still in `tests/unit/t_irq.c` (one user so far) | in the tool, 1 helper |
+| 0.9 fake platform modules for pre-refactor integration tests | `tests/fake/irq.c`, `file.c`, `mouse.c` per program (5.6): virtual clock, scripted keys and clicks, sound request log; a driver skeleton that runs the game's own start-up with a configuration block; the launcher `launch1.asm` (prototyped) for whole-program runs, and for CODE.1 the relinked program (all objects, `irq` and `mouse` replaced, original `main`) with a click script that creates two characters -> `CHARS`. **Done** for both programs (5.6, "Implemented and proved"): 2 fake modules per program + script + launcher; the file module was not needed | 3 files per program, ~50 functions each |
+| 0.10 coverage report | `tools/refactor/coverage.py`: `covers:` declarations x `functions.csv` x `testability.csv` -> tested / reached / untested per module and class; `make coverage`. **Done**: tested 31 of 369 CODE.1 functions, 28 of 791 CODE.2 (by class 1/2/3/4: CODE.1 13/7/5/6, CODE.2 15/4/3/6); integration runs reach most of the rest by the textual call graph | 1 tool |
+| 0.11 first tests | the prototypes of `tests/proto` moved onto the framework (twin tests for both programs, the class 2 fixture test); one integration test per program to prove 0.9 (save round trip; character creation -> `CHARS`). **Done**: 18 manifest entries (14 unit of which 2 slow, 4 integration; 8 twin), `tests/proto` removed | 8 tests |
+| 0.12 entry points | `make` (a), `make check-b`, `make test`, `make goldens`, `make coverage`. Build side **done**: `make`, `make names-check`, `make reference`, `make check-b`. Test side **done**: `make test`, `make test-slow`, `make goldens`, `make coverage` | Makefile |
 
 Exit / tag `phase0`: `make` OK; `make test` green on the exact build; the save round-trip integration test prints
 the same text on two consecutive runs; coverage report exists.
@@ -1594,29 +1666,26 @@ how many vectors it takes before a deliberate fault in the C unpacker is caught 
 
 ## 9. Not verified
 
-- **Pre-refactor integration tests** (5.6) are a design. Not tried: running the game's start-up and a frame with
-  the timer / keyboard, file and mouse modules replaced and no interrupt hooked; reading the emulated VGA back
-  headless; whether "no sound device" in the configuration block really keeps all sound code quiet; whether two
-  runs print identical text. The sound entry point names used in 5.6 are from the read-through.
-- **Unit test mechanism**: verified on three functions groups in two modules of CODE.2 (experiments 15, 17) and on
-  five modules of CODE.1 with the 9.5b tools (16, 24-31), including one class 2 test with a state fixture. Not
-  tried: a class 2 test in CODE.2 (the state there is spread over more modules: the fixture needs data stubs of
-  other modules' objects, or those modules linked); a test linking several large modules; data stubs initialised
-  from the image; many drivers in one DOSBox-X session (the "under a minute for a hundred tests" figure is an
-  estimate from measurements of 1.3-2.2 s per session); `--bind` as the default for all tests.
+- **Pre-refactor integration tests** (5.6): built and run (0.9) - both programs start, run and exit with the timer /
+  keyboard and mouse modules replaced and no interrupt hooked; the emulated VGA is read back headless; two runs
+  give identical results. Not tried: a world step count instead of main-loop iterations; scripted play beyond
+  the start (moving, fighting, menus through clicks); the request log of the sound entry points (the runs are quiet
+  with device 0x71 but nothing records the requests); the sample level file's automap difference (5.6) is not
+  explained.
+- **Unit test mechanism**: in `make test` (0.7): 18 test runs in two sessions per program, 22 s, all bound; a class 2
+  test in CODE.2 with other modules' state as data stubs (`t_drop.c`). Not tried: a test linking several large
+  modules; a test that uses `init=` (implemented, not exercised by a committed test).
 - **Twin table** (`docs/refactor/twins.csv`): function pairs come from an alignment of sizes, data pairs from
   position; 5 module pairs were exercised by a test, and only the symbols those tests name are confirmed (about
-  70 of 401 rows). 13 functions have no partner in the table (in `m184d0`, `m1be70`, `a19ca0`, `a1db80`, `m1e190`
+  70 of 401 rows; after 0.11, 85 of the 361 paired rows are named by a twin test, `make coverage`). 13 functions have no partner in the table (in `m184d0`, `m1be70`, `a19ca0`, `a1db80`, `m1e190`
   and their twins); whether each is really program-specific was not read. Data rows of pairs whose object lists
   differ in length (`m164b0` / `m390d0`: 17 more objects in CODE.2) are unreliable beyond the first mismatch.
 - **Why the 9.5 extender ends a program at `int 8`** was not investigated (the vector-fired form works there; the
   instruction works under the 10.0a extender and under the game's loader). Tests avoid it by running bound.
-- **CODE.1 whole-program test**: the unmodified program was run to its quit path only. Not built: the relinked
-  program with fake `irq` / `mouse` modules, the click script, a `CHARS` golden; whether the title sequence can be
-  skipped deterministically; whether two runs give the same `CHARS`. No way was found to script mouse input into
-  headless DOSBox-X from outside (only `AUTOTYPE` for keys was tried; the emulator's own automation was not
-  searched further). The start-up seed read inline from the BIOS tick count cannot be pinned in a whole-program
-  run; whether anything visible depends on it before the first roll reseeds was not checked.
+- **CODE.1 whole-program test**: the relinked program creates `CHARS` byte-identically on every run (0.9, `chars1`);
+  the title is not skipped but ends on time, which the virtual clock makes fast. Mouse input from outside the
+  emulator was not searched further - the fakes make it unnecessary. The start-up seed is pinned by the launcher;
+  nothing reads `rand` before the roll screen reseeds (read in the source, not shown by a test).
 - **Testability classes** (5.7) come from the textual call graph: calls through function pointers are missing
   (state tables, hooks), so some class 1 / 2 functions may reach hardware after all; conversely a function is class
   3 if *any* path reaches hardware, even one a test would never take. The assembler classification is weak. The
@@ -1624,10 +1693,8 @@ how many vectors it takes before a deliberate fault in the C unpacker is caught 
 - **What tests do not cover**, by construction: behaviour nobody wrote a test for; a handler preempting other code
   (replaced by the review checklist of 5.8); the sound library's own timer handler; the real mouse driver's timing;
   sound as heard. Appendix C.
-- **Interrupt-level tests** (5.8): run for both programs. Not run for either: the divide-error handler; the C
-  mouse handler (`FUN_00029d18`, CODE.1 `FUN_000150c0` - these two are not twins: CODE.2's adds the click queue,
-  the game clock and the joystick mapping) with counting fakes; the mouse install call checked against the
-  emulator's driver. The CODE.1 `auto` run typed eight keys and saw seven inside its 4 s window.
+- **Interrupt-level tests** (5.8): run for both programs, the divide-error handler and the two C mouse handlers
+  included (0.11). Not run: the mouse install call checked against the emulator's driver. The CODE.1 `auto` run typed eight keys and saw seven inside its 4 s window.
   The sound-quiet check used zero arguments only. The controller command D2h and `AUTOTYPE` were verified on
   DOSBox-X 2026.10.01; another emulator or version may differ. The write / read columns of `isr_shared.csv` are a
   text heuristic, and its handler context comes from the textual call graph (the mouse callback's tree is cut at

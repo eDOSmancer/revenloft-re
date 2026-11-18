@@ -1,12 +1,11 @@
-/* Prototype interrupt-level test (docs/REFACTOR.md, section 5.8): the timer / keyboard / divide handlers of CODE.2,
+/* Interrupt-level test (docs/REFACTOR.md, section 5.8): the timer / keyboard / divide handlers of CODE.2,
    module m40700, as the unmodified object of the byte-exact build.  The driver calls the module's own install
    routine, fires the handlers by software, by the real timer and through the keyboard controller, and looks at
-   what they write and call.  Linked: this file, tests/proto/adj_irq.asm, build/CODE2/cc/M40700.OBJ; no stubs -
+   what they write and call.  Linked: this file, tests/fix/adj_irq.asm, build/CODE2/cc/M40700.OBJ; no stubs -
    the six symbols the module imports from the game are the fakes below.
-   TWIN TEST: the names are CODE.2's; `testexe.py CODE.1 ... m40700 --twin` runs the same source against CODE.1's
-   m17f50 (names translated through docs/refactor/twins.csv).  Where the two modules behave differently the expected
+   TWIN TEST: the names are CODE.2's; the manifest runs the same source against CODE.1's m17f50 (names translated through docs/refactor/twins.csv).  Where the two modules behave differently the expected
    value is written V(CODE.1, CODE.2) - those lines are the list of differences between the twins.
-   usage (tools/refactor/testexe.py --args=...):
+   modes (manifest option args=...):
      (none)  the deterministic parts: install, timer handler fired by software, keyboard handler with injected scan
              codes, restore
      int     the same, and the handlers fired with the instructions int 8 / int 9
@@ -18,6 +17,8 @@
 #include <dos.h>
 #include <conio.h>
 #include <i86.h>
+#include "t.h"
+/* covers: FUN_00040700 FUN_00040738 FUN_00040bb4 FUN_00040c38 FUN_00040c94 FUN_000408bc FUN_00040abc FUN_00040ac8 FUN_00040b40 LAB_00040708 LAB_000408f8 FUN_00040748 FUN_000407f0 LAB_00040b54 */
 
 extern int FUN_00040700(void); extern void FUN_00040738(int);                 /* ticks, set ticks */
 extern void FUN_00040bb4(void), FUN_00040c38(void); extern int FUN_00040c94(void);   /* install, restore, installed? */
@@ -34,32 +35,16 @@ volatile short B0006457c_bO;                /* pause request */
 unsigned char DAT_0005f0b1;                 /* quit request bits */
 static volatile int hook_calls;  void FUN_00029c80(void) { hook_calls++; }     /* the game's per-tick routine */
 static int idle_calls;           void FUN_0003f868(void) { idle_calls++; }     /* idle poll of the key readers */
-void FUN_000390f4(int m) { m = m; }  int FUN_00043b44(void) { return 0; }      /* divide handler's shutdown calls (not fired) */
+static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */
+void FUN_000390f4(int m) { video_mode = m; video_calls++; }  int FUN_00043b44(void) { mouse_resets++; return 0; }
 
-static volatile int chain_calls;             /* stands in for the old timer handler while the handler is fired by software: */
+static volatile int chain_calls, chain0_calls;
+static void __interrupt __far fake_old0(void) { chain0_calls++; }   /* stands in for the old divide-error handler */             /* stands in for the old timer handler while the handler is fired by software: */
 static void __interrupt __far fake_old8(void) { chain_calls++; }   /* the extender's own handler aborts ("error in interrupt chain") when it is called outside a real interrupt */
 
 void soft_int8(void); void soft_int9(void);
 #pragma aux soft_int8 = 0xcd 0x08;         /* int 8, int 9 */
 #pragma aux soft_int9 = 0xcd 0x09;
-#ifdef TEST_CODE1                           /* expected value where the twins differ: V(CODE.1, CODE.2) */
-#define V(c1, c2) (c1)
-#else
-#define V(c1, c2) (c2)
-#endif
-
-static int fails;
-static void check(const char *what, long got, long want)
-{
-    if (got != want) fails++;
-    printf("%-34s %ld%s\n", what, got, got == want ? "" : "   <-- expected, see next line"); if (got != want) printf("%-34s %ld\n", "  expected", want);
-    fflush(stdout);
-}
-static void range(const char *what, long got, long lo, long hi)
-{
-    if (got < lo || got > hi) fails++;
-    printf("%-34s %ld  (allowed %ld..%ld)%s\n", what, got, lo, hi, got < lo || got > hi ? "  <-- OUT OF RANGE" : ""); fflush(stdout);
-}
 static int same(void (__interrupt __far *a)(), void (__interrupt __far *b)()) { return FP_OFF(a) == FP_OFF(b) && FP_SEG(a) == FP_SEG(b); }
 static int rtc_reg(int r) { int v; _disable(); outp(0x70, r); v = inp(0x71); _enable(); return v; }
 static int rtc_sec(void)                    /* seconds (BCD): not during an update, and read twice the same */
@@ -124,32 +109,32 @@ int main(int argc, char **argv)
 
     printf("-- install\n");
     FUN_00040bb4();
-    check("installed flag", FUN_00040c94(), 1);
-    check("vector 8 = timer handler", same(_dos_getvect(8), LAB_00040708), 1);
-    check("vector 9 = keyboard handler", same(_dos_getvect(9), LAB_000408f8), 1);
-    check("vector 0 = divide handler", same(_dos_getvect(0), LAB_00040b54), 1);
-    check("old vector 8 saved", same(DAT_0005f582, old8), 1);
-    check("old vector 9 saved", same(DAT_0005f576, old9), 1);
-    check("old vector 0 saved", same(DAT_0005f57c, old0), 1);
-    FUN_00040bb4(); check("second install is a no-op", same(DAT_0005f582, old8), 1);
+    t_check("installed flag", FUN_00040c94(), 1);
+    t_check("vector 8 = timer handler", same(_dos_getvect(8), LAB_00040708), 1);
+    t_check("vector 9 = keyboard handler", same(_dos_getvect(9), LAB_000408f8), 1);
+    t_check("vector 0 = divide handler", same(_dos_getvect(0), LAB_00040b54), 1);
+    t_check("old vector 8 saved", same(DAT_0005f582, old8), 1);
+    t_check("old vector 9 saved", same(DAT_0005f576, old9), 1);
+    t_check("old vector 0 saved", same(DAT_0005f57c, old0), 1);
+    FUN_00040bb4(); t_check("second install is a no-op", same(DAT_0005f582, old8), 1);
 
     printf("-- timer handler fired by software, IRQ0 and IRQ1 masked at the PIC\n");
     mask = inp(0x21); outp(0x21, mask | 3);
     DAT_0005f582 = fake_old8;                /* the saved old vector is the module's own variable */
-    FUN_00040738(1000); check("set ticks", FUN_00040700(), 1000);
+    FUN_00040738(1000); t_check("set ticks", FUN_00040700(), 1000);
     hook_calls = chain_calls = 0; t0 = FUN_00040700(); b0 = bios();
     vec = _dos_getvect(8);
     for (k = 0; k < 100; k++) (*vec)();      /* pushfd + far call through the vector, as an interrupt arrives */
-    check("ticks after 100 calls via vector", FUN_00040700() - t0, 100);
-    check("game hook calls", hook_calls, 100);     /* CODE.1 calls its (empty) hook FUN_0001dde0 just the same */
-    check("chained calls to the old handler", chain_calls, 100);
-    check("BIOS ticks (IRQ0 masked)", bios() - b0, 0);
+    t_check("ticks after 100 calls via vector", FUN_00040700() - t0, 100);
+    t_check("game hook calls", hook_calls, 100);     /* CODE.1 calls its (empty) hook FUN_0001dde0 just the same */
+    t_check("chained calls to the old handler", chain_calls, 100);
+    t_check("BIOS ticks (IRQ0 masked)", bios() - b0, 0);
     if (mode == 'i') {                       /* the INT instruction */
         hook_calls = chain_calls = 0; t0 = FUN_00040700();
         for (k = 0; k < 50; k++) soft_int8();
-        check("ticks after 50 x int 8", FUN_00040700() - t0, 50);
-        check("game hook calls", hook_calls, 50);
-        check("chained calls to the old handler", chain_calls, 50);
+        t_check("ticks after 50 x int 8", FUN_00040700() - t0, 50);
+        t_check("game hook calls", hook_calls, 50);
+        t_check("chained calls to the old handler", chain_calls, 50);
     }
     DAT_0005f582 = old8;
 
@@ -157,52 +142,63 @@ int main(int argc, char **argv)
     printf("-- timer handler fired by the hardware\n");
     outp(0x21, (inp(0x21) & ~1) | 2);        /* IRQ0 on, IRQ1 still masked */
     hook_calls = 0; b0 = bios(); t0 = FUN_00040700(); n = ticks_in_seconds(5); r18 = n;
-    range("ticks in 5 RTC seconds (18.2 Hz)", n, 68, 114);
-    range("hook calls = ticks", hook_calls - (FUN_00040700() - t0), 0, 0);
-    range("BIOS ticks = handler ticks", (bios() - b0) - hook_calls, -1, 1);
-    range("PIT reloads per 40 ticks (mode 3: 2)", wraps_per_ticks(40), 78, 82);
+    t_range("ticks in 5 RTC seconds (18.2 Hz)", n, 68, 114);
+    t_range("hook calls = ticks", hook_calls - (FUN_00040700() - t0), 0, 0);
+    t_range("BIOS ticks = handler ticks", (bios() - b0) - hook_calls, -1, 1);
+    t_range("PIT reloads per 40 ticks (mode 3: 2)", wraps_per_ticks(40), 78, 82);
     _disable(); outp(0x43, 0x36); outp(0x40, 0x9c); outp(0x40, 0x2e); _enable();     /* divisor 11932: 100 Hz */
     n = ticks_in_seconds(5);
-    range("ticks in 5 RTC seconds (100 Hz)", n, 375, 625);
-    range("rate ratio x 100 (65536 / 11932 = 549)", n * 100 / (r18 ? r18 : 1), 440, 660);
-    range("PIT reloads per 200 ticks", wraps_per_ticks(200), 394, 406);
+    t_range("ticks in 5 RTC seconds (100 Hz)", n, 375, 625);
+    t_range("rate ratio x 100 (65536 / 11932 = 549)", n * 100 / (r18 ? r18 : 1), 440, 660);
+    t_range("PIT reloads per 200 ticks", wraps_per_ticks(200), 394, 406);
     _disable(); outp(0x43, 0x36); outp(0x40, 0); outp(0x40, 0); _enable();           /* back to 65536 */
     outp(0x21, inp(0x21) | 3);
     }
 
     printf("-- keyboard handler: scan code through the controller (command D2h), handler via the vector\n");
-    inject(0x1e); check("port 60h after injecting 1e", inp(0x60), 0x1e);
-    inject(0x9e); check("port 60h after injecting 9e", inp(0x60), 0x9e);
+    inject(0x1e); t_check("port 60h after injecting 1e", inp(0x60), 0x1e);
+    inject(0x9e); t_check("port 60h after injecting 9e", inp(0x60), 0x9e);
     DAT_0005f572 = 0;
-    key(0x1e); check("key 1e: current key", DAT_0005f572, 0x1e);
-    idle_calls = 0; check("peek key translates (table)", FUN_00040b40(), 'A'); check("peek called the idle poll", idle_calls, 1);
-    key(0x9e); check("release 9e: key byte = last keypad key", DAT_0005f572, 0);
-    key(0x48); check("keypad up: axis", B000758fc_kL, V(0, 3)); check("keypad up: sense", B000758fe_j6, V(0, -1));    /* CODE.1 has no movement intent */
-    check("held list has 48", FUN_000408bc(0x48), 1); check("held count", DAT_0005f588, 1);
-    key(0x4d); check("keypad right: axis", B000758fc_kL, V(0, 2)); check("keypad right: sense", B000758fe_j6, V(0, 1)); check("held count", DAT_0005f588, 2);
-    key(0xcd); check("release right: held count", DAT_0005f588, 1); check("current key falls back to 48", DAT_0005f572, 0x48);
-    key(0xc8); check("release up: held count", DAT_0005f588, 0); check("current key", DAT_0005f572, 0);
-    key(0x38); check("Alt down: shift bits", FUN_00040abc(0xf), 4);
-    key(0x10); check("Alt+Q: quit request bit", DAT_0005f0b1 & 1, 1); check("Alt+Q: key swallowed", DAT_0005f572, 0);
-    key(0xb8); check("Alt up: shift bits", FUN_00040abc(0xf), 0);
-    key(0x2a); key(0x1d); check("LShift+Ctrl: shift bits", FUN_00040abc(0xf), 9); key(0xaa); key(0x9d);
-    key(0x19); check("P: pause request", B0006457c_bO, V(0, 1)); check("P: key stays", DAT_0005f572, 0x19);
-    key(0x39); check("Space: latch", FUN_00040ac8(), 1); check("Space: latch cleared by read", FUN_00040ac8(), 0);
-    key(0x43); check("F9: swallowed", DAT_0005f572, 0);
-    DAT_0005f0b1 = 0; key(0x01); check("Esc: quit request bits", DAT_0005f0b1, V(2, 0)); check("Esc: key stays", DAT_0005f572, 1);
-    key(0x52); check("keypad Ins (52): held count", DAT_0005f588, 0); key(0xd2);
-    for (k = 0; k < 13; k++) key(0x47 + (k % 11)); check("held count after 11 keypad keys + 2 repeats", DAT_0005f588, 11); for (k = 0; k < 11; k++) key(0xc7 + k);
-    check("held count after releases", DAT_0005f588, 0);
-    if (mode == 'i') { inject(0x1f); soft_int9(); check("int 9 instruction: current key", DAT_0005f572, 0x1f); }
+    key(0x1e); t_check("key 1e: current key", DAT_0005f572, 0x1e);
+    idle_calls = 0; t_check("peek key translates (table)", FUN_00040b40(), 'A'); t_check("peek called the idle poll", idle_calls, 1);
+    key(0x9e); t_check("release 9e: key byte = last keypad key", DAT_0005f572, 0);
+    key(0x48); t_check("keypad up: axis", B000758fc_kL, V(0, 3)); t_check("keypad up: sense", B000758fe_j6, V(0, -1));    /* CODE.1 has no movement intent */
+    t_check("held list has 48", FUN_000408bc(0x48), 1); t_check("held count", DAT_0005f588, 1);
+    key(0x4d); t_check("keypad right: axis", B000758fc_kL, V(0, 2)); t_check("keypad right: sense", B000758fe_j6, V(0, 1)); t_check("held count", DAT_0005f588, 2);
+    key(0xcd); t_check("release right: held count", DAT_0005f588, 1); t_check("current key falls back to 48", DAT_0005f572, 0x48);
+    key(0xc8); t_check("release up: held count", DAT_0005f588, 0); t_check("current key", DAT_0005f572, 0);
+    key(0x38); t_check("Alt down: shift bits", FUN_00040abc(0xf), 4);
+    key(0x10); t_check("Alt+Q: quit request bit", DAT_0005f0b1 & 1, 1); t_check("Alt+Q: key swallowed", DAT_0005f572, 0);
+    key(0xb8); t_check("Alt up: shift bits", FUN_00040abc(0xf), 0);
+    key(0x2a); key(0x1d); t_check("LShift+Ctrl: shift bits", FUN_00040abc(0xf), 9); key(0xaa); key(0x9d);
+    key(0x19); t_check("P: pause request", B0006457c_bO, V(0, 1)); t_check("P: key stays", DAT_0005f572, 0x19);
+    key(0x39); t_check("Space: latch", FUN_00040ac8(), 1); t_check("Space: latch cleared by read", FUN_00040ac8(), 0);
+    key(0x43); t_check("F9: swallowed", DAT_0005f572, 0);
+    DAT_0005f0b1 = 0; key(0x01); t_check("Esc: quit request bits", DAT_0005f0b1, V(2, 0)); t_check("Esc: key stays", DAT_0005f572, 1);
+    key(0x52); t_check("keypad Ins (52): held count", DAT_0005f588, 0); key(0xd2);
+    for (k = 0; k < 13; k++) key(0x47 + (k % 11)); t_check("held count after 11 keypad keys + 2 repeats", DAT_0005f588, 11); for (k = 0; k < 11; k++) key(0xc7 + k);
+    t_check("held count after releases", DAT_0005f588, 0);
+    if (mode == 'i') { inject(0x1f); soft_int9(); t_check("int 9 instruction: current key", DAT_0005f572, 0x1f); }
+
+    printf("-- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)\n");
+    DAT_0005f57c = fake_old0; video_calls = mouse_resets = chain0_calls = 0;
+    vec = _dos_getvect(0); (*vec)();
+    t_check("video module called (text mode)", video_calls, 1); t_check("  with mode", video_mode, 0xff);
+    t_check("mouse reset calls", mouse_resets, 1);
+    t_check("vector 9 back to the old one", same(_dos_getvect(9), old9), 1);
+    t_check("vector 8 back to the old one", same(_dos_getvect(8), old8), 1);
+    t_check("vector 0 still the divide handler", same(_dos_getvect(0), LAB_00040b54), 1);
+    t_check("chained to the old divide handler", chain0_calls, 1);
+    t_check("installed flag unchanged", FUN_00040c94(), 1);
+    DAT_0005f57c = old0;
 
     printf("-- restore\n");
     FUN_00040c38();
-    check("installed flag", FUN_00040c94(), 0);
-    check("vector 8 restored", same(_dos_getvect(8), old8), 1);
-    check("vector 9 restored", same(_dos_getvect(9), old9), 1);
-    check("vector 0 restored", same(_dos_getvect(0), old0), 1);
+    t_check("installed flag", FUN_00040c94(), 0);
+    t_check("vector 8 restored", same(_dos_getvect(8), old8), 1);
+    t_check("vector 9 restored", same(_dos_getvect(9), old9), 1);
+    t_check("vector 0 restored", same(_dos_getvect(0), old0), 1);
     while (inp(0x64) & 1) inp(0x60);
     outp(0x21, mask);
-    printf("%s\n", fails ? "FAILED" : "PASSED");
-    return fails != 0;
+    return t_done();
 }

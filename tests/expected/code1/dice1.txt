@@ -1,0 +1,11 @@
+# dice1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 9c47d8e91d4b
+dice.d2 sum=00ed62ca
+dice.d4 sum=2f303d7e
+dice.d6 sum=de05ce76
+dice.d8 sum=9f89c944
+dice.d10 sum=01115c2f
+dice.d12 sum=e0000b46
+dice.d20 sum=9f4dbeda
+dice.d100 sum=153f14d7
+property failures (range)                    0
+PASSED

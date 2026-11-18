@@ -1,0 +1,24 @@
+# lzss CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d54b2975737a
+fill-fe                in=591 out=5000 src=591 sink=5000 crc=47a9d812 ok
+ramp                   in=969 out=6000 src=969 sink=6000 crc=f674b160 ok
+text                   in=977 out=8192 src=977 sink=8192 crc=68b2e507 ok
+text-literal-only      in=4500 out=4000 src=4500 sink=4000 crc=c8cae7ea ok
+one-byte               in=2 out=1 src=2 sink=1 crc=6c09ff9d ok
+len-17                 in=13 out=17 src=13 sink=17 crc=3adce95e ok
+len-18                 in=13 out=18 src=13 sink=18 crc=0983fab2 ok
+len-19                 in=13 out=19 src=13 sink=19 crc=496faec7 ok
+random-0               in=629 out=3000 src=629 sink=3000 crc=5cac49f0 ok
+random-1               in=1720 out=3400 src=1720 sink=3400 crc=1af8ca6b ok
+random-2               in=2472 out=3800 src=2472 sink=3800 crc=ea80f863 ok
+random-3               in=3117 out=4200 src=3117 sink=4200 crc=f1375717 ok
+random-4               in=3724 out=4600 src=3724 sink=4600 crc=5bdc98a6 ok
+random-5               in=4375 out=5000 src=4375 sink=5000 crc=9891c5ea ok
+random-6               in=4952 out=5400 src=4952 sink=5400 crc=51b9a69e ok
+random-7               in=5550 out=5800 src=5550 sink=5800 crc=02cd276c ok
+random-8               in=6132 out=6200 src=6132 sink=6200 crc=5291d3eb ok
+random-9               in=6689 out=6600 src=6689 sink=6600 crc=496b23ef ok
+random-10              in=7237 out=7000 src=7237 sink=7000 crc=881739da ok
+random-11              in=7806 out=7400 src=7806 sink=7400 crc=bdff9213 ok
+truncated-input        in=5 out=5 src=6 sink=5 crc=8e5c5fd4 -
+complete vectors not reproduced              0
+PASSED
