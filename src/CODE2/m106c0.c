@@ -27,6 +27,15 @@ int g_automap_origin_row;
 #define FIXTURE_TYPE_SECRET_DOOR 0x54  /* fixture type of a secret door */
 #define MONSTER_TYPE_SIZE     0x45     /* bytes per monster type record */
 #define MONSTER_TYPE_FLAGS_OFFSET 0x3a /* flag word inside a monster type record (MTYPE_* bits) */
+#define AUTOMAP_CLASS_NONE         0xff   /* class byte: cell not shown */
+#define AUTOMAP_CLASS_WALL_LIMIT   0x20   /* class bytes below this are wall-like classes */
+#define AUTOMAP_CLASS_WALL         1      /* plain wall */
+#define AUTOMAP_CLASS_DOOR         2      /* wall cell with a door cell object in some state */
+#define AUTOMAP_CLASS_DOOR_NO_OBJECT 3    /* wall cell marked as door but without a cell object */
+#define AUTOMAP_CLASS_DOOR_8000    4      /* door whose open state is 0x8000 */
+#define AUTOMAP_CLASS_MARKED_WALL  5      /* wall cell with the mark bit set */
+#define AUTOMAP_FLOOR_INDOOR       '/'    /* open floor of a level with a ceiling (no sky) */
+#define AUTOMAP_FLOOR_OUTDOOR      '.'    /* open floor under the sky */
 #define MONSTER_TYPE_UNDEAD   0x20     /* undead bit of the monster type flag word (MTYPE_UNDEAD in codes.h) */
 #define MONSTER_DEAD          2        /* bit in the monster flag byte */
 #define CELL_IN_VIEW          0x40     /* bit 6 of a map cell word: the cell is currently in view */
@@ -199,10 +208,10 @@ int automap_find_ally_at(int col, int row, int start)
 #undef MONSTER_FLAGS
 #undef MONSTER_TYPE
 /* Chooses the tile to draw for the wall-class cell at automap index cell_index (column col, row row).
-   g_automap_cells holds one class byte per cell: 0xff = not shown, below 0x20 = a wall-like class (1 wall,
-   2 and 4 two door classes, 3 and 5 further classes), '/' and '.' = open passage marks.
-   wall_mask collects the neighbours that are wall-class (west 1, north 2, south 4, east 8), open_mask the
-   neighbours that are passage marks (same bit values).  The tile is g_automap_wall_tiles[wall_mask], or, for
+   g_automap_cells holds one class byte per cell (AUTOMAP_CLASS_*): 0xff = not shown, below 0x20 = a wall-like
+   class, '/' and '.' = open floor.
+   wall_mask collects the neighbours that are wall-like (west 1, north 2, south 4, east 8), open_mask the
+   neighbours that are open floor (same bit values).  The tile is g_automap_wall_tiles[wall_mask], or, for
    the door classes, the mask value itself (tiles 0-15 are the mask-indexed pieces) or a fixed tile chosen by
    the masks (0x20-0x2b, 0x33). */
 #include "world.h"
@@ -213,29 +222,29 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
     wall_mask = 0;
     open_mask = 0;
     if (col != 0) {
-        if (g_automap_cells[cell_index - 1] < 0x20) wall_mask = 1;
-        if (g_automap_cells[cell_index - 1] == '/' || g_automap_cells[cell_index - 1] == '.') open_mask++;
+        if (g_automap_cells[cell_index - 1] < AUTOMAP_CLASS_WALL_LIMIT) wall_mask = 1;
+        if (g_automap_cells[cell_index - 1] == AUTOMAP_FLOOR_INDOOR || g_automap_cells[cell_index - 1] == AUTOMAP_FLOOR_OUTDOOR) open_mask++;
     }
     if (col < g_automap_width - 1) {
-        if (g_automap_cells[cell_index + 1] < 0x20) wall_mask += 8;
-        if (g_automap_cells[cell_index + 1] == '/' || g_automap_cells[cell_index + 1] == '.') open_mask += 8;
+        if (g_automap_cells[cell_index + 1] < AUTOMAP_CLASS_WALL_LIMIT) wall_mask += 8;
+        if (g_automap_cells[cell_index + 1] == AUTOMAP_FLOOR_INDOOR || g_automap_cells[cell_index + 1] == AUTOMAP_FLOOR_OUTDOOR) open_mask += 8;
     }
     if (row != 0) {
-        if (g_automap_cells[cell_index - g_automap_width] < 0x20) wall_mask += 2;
-        if (g_automap_cells[cell_index - g_automap_width] == '/' || g_automap_cells[cell_index - g_automap_width] == '.') open_mask += 2;
+        if (g_automap_cells[cell_index - g_automap_width] < AUTOMAP_CLASS_WALL_LIMIT) wall_mask += 2;
+        if (g_automap_cells[cell_index - g_automap_width] == AUTOMAP_FLOOR_INDOOR || g_automap_cells[cell_index - g_automap_width] == AUTOMAP_FLOOR_OUTDOOR) open_mask += 2;
     }
     if (row < g_automap_height - 1) {
-        if (g_automap_cells[cell_index + g_automap_width] < 0x20) wall_mask += 4;
-        if (g_automap_cells[cell_index + g_automap_width] == '/' || g_automap_cells[cell_index + g_automap_width] == '.') open_mask += 4;
+        if (g_automap_cells[cell_index + g_automap_width] < AUTOMAP_CLASS_WALL_LIMIT) wall_mask += 4;
+        if (g_automap_cells[cell_index + g_automap_width] == AUTOMAP_FLOOR_INDOOR || g_automap_cells[cell_index + g_automap_width] == AUTOMAP_FLOOR_OUTDOOR) open_mask += 4;
     }
     cell_class = g_automap_cells[cell_index];
-    if (cell_class == 1) return g_automap_wall_tiles[wall_mask];
-    if (cell_class == 2) {
+    if (cell_class == AUTOMAP_CLASS_WALL) return g_automap_wall_tiles[wall_mask];
+    if (cell_class == AUTOMAP_CLASS_DOOR) {
         if (wall_mask == 6) wall_mask = 0x29;
         if (wall_mask != 9) return wall_mask;
         return 0x2b;
     }
-    if (cell_class == 3) {
+    if (cell_class == AUTOMAP_CLASS_DOOR_NO_OBJECT) {
         if (open_mask == 1) return 0x21;
         if (open_mask == 2) return 0x23;
         if (open_mask == 4) return 0x22;
@@ -244,12 +253,12 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
         if (open_mask & 6) return 0x22;
         return wall_mask;
     }
-    if (cell_class == 4) {
+    if (cell_class == AUTOMAP_CLASS_DOOR_8000) {
         if (wall_mask == 6) wall_mask = 0x28;
         if (wall_mask != 9) return wall_mask;
         return 0x2a;
     }
-    if (cell_class != 5) return wall_mask;
+    if (cell_class != AUTOMAP_CLASS_MARKED_WALL) return wall_mask;
     if ((open_mask & 6) == 6) return 0x33;
     if ((open_mask & 9) == 9) return 0x33;
     return g_automap_wall_tiles[wall_mask];
@@ -258,7 +267,7 @@ unsigned automap_pick_wall_tile(int cell_index, int col, int row)
 /* Draws automap cell (col, row) at screen position (screen_x, screen_y): the tile of its class byte (a wall-class
    byte below 0x20 is first turned into a tile by automap_pick_wall_tile), coloured with the two colours of the
    cell's wall type from the level header; the sprite colours are reset to the default afterwards.
-   Does nothing for cells whose class byte is 0xff.
+   Does nothing for cells that are not shown (class byte 0xff).
    NOTE (code generation): the product width * row is kept in its own temporary before adding col. */
 #include "world.h"
 #define MAP_WORDS ((unsigned short *)&g_level_map)
@@ -271,8 +280,8 @@ void automap_draw_cell(int col, int row, int screen_x, int screen_y)
     tile = g_automap_width * row;
     cell_index = col + tile;
     tile = g_automap_cells[cell_index];
-    if (tile == 0xff) return;
-    if (tile < 0x20) tile = automap_pick_wall_tile(cell_index, col, row);
+    if (tile == AUTOMAP_CLASS_NONE) return;
+    if (tile < AUTOMAP_CLASS_WALL_LIMIT) tile = automap_pick_wall_tile(cell_index, col, row);
     wall_type = MAP_WORDS[cell_index] & 0x3f;
     g_sprite_colour_a = B00075618_b1.unk_20a[wall_type * 2];
     g_sprite_colour_b = (B00075618_b1.unk_20a + 1)[wall_type * 2];
@@ -331,7 +340,7 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
 {
     int fixture, floor_item, secret_door, ally, monster, fixture_icon, saved_fixture_icon;
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use; zero-savings memory nodes that steer the register allocator, exist only to reproduce the original code generation */
-    if (g_automap_cells[col + g_automap_width * row] != 0xff) {
+    if (g_automap_cells[col + g_automap_width * row] != AUTOMAP_CLASS_NONE) {
         for (fixture = automap_find_fixture_at(col, row, 0); fixture != -1; fixture = automap_find_fixture_at(col, row, fixture + 1)) {
             if (g_automap_live) {
                 if (RECORD_USHORT(g_fixture0_type, fixture) >= 0x3c && RECORD_USHORT(g_fixture0_type, fixture) <= 0x43) fixture_icon = 0x35;
@@ -366,8 +375,7 @@ void automap_draw_cell_objects(int col, int row, int screen_x, int screen_y)
 
 #undef RECORD_USHORT
 #undef SAVED_FIXTURE_USHORT
-/* ---- from build/var/mod/parts/p110c4.c */
-/* automap_draw_overlay_frame @ 000110c4: draw the eight compass/frame pieces of the main view */
+/* Draws the eight frame pieces (corner ornaments and compass marks) over the automap window. */
 extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 void automap_draw_overlay_frame(void)
 {
@@ -381,8 +389,8 @@ void automap_draw_overlay_frame(void)
     gfx_draw_res(3, 0xc0, 0xe9, g_res_base_hud + 0x36, 0);
 }
 
-/* ---- from build/var/mod/parts/p111a8.c */
-/* automap_draw_backdrop @ 000111a8 */
+/* Clears the automap window (clip rectangle 6,4 - 0x189,0xef) of the current draw page with the tiled backdrop
+   picture, then restores the full-screen clip. */
 extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 void automap_draw_backdrop(void)
@@ -397,145 +405,151 @@ void automap_draw_backdrop(void)
     gfx_set_clip(0, 0, 0x18f, 0x13f);
 }
 
-/* ---- from build/var/mod/parts/p11228.c */
-/* automap_draw_notes @ 00011228: draw the scroll text records that fall inside the visible window (vertical text, CR = next column) */
-struct REC { short x, y, n; };
+/* Draws the player notes that fall inside the visible window.  The window starts at map cell (first_col,
+   first_row); a note position is in map pixels (8 per column, 5 per row).  The notes at g_automap_notes are
+   records of x, y, length (3 shorts) followed by length characters, ended by a record of length 0.  The text
+   runs downwards, one character per its font height; a carriage return starts a new column 12 pixels to the
+   right at the note's own top. */
+struct NOTE_HEADER { short x, y, len; };
 extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int); extern int text_width_n(char *, int, int);
 extern char g_automap_notes[];
-void automap_draw_notes(int a, int b)
+void automap_draw_notes(int first_col, int first_row)
 {
-    int x0, b5, x1, y1, x, y, h, k, ys, xs; char *p, *font; unsigned char *c; struct REC *q;
-    x0 = a * 8;
-    b5 = b * 5;
-    x1 = x0 + 0x184;
-    y1 = b5 + 0xec;
+    int left, top, right, bottom, x, y, text_height, k, column_top, column_x; char *p, *font; unsigned char *c; struct NOTE_HEADER *q;
+    left = first_col * 8;
+    top = first_row * 5;
+    right = left + 0x184;
+    bottom = top + 0xec;
     p = g_automap_notes;
     font = res_get(1, 0);
     gfx_set_clip(6, 4, 0x189, 0xef);
     while (1) {
-        q = (struct REC *)p;
+        q = (struct NOTE_HEADER *)p;
         p += 6;
-        if (q->n == 0) break;
+        if (q->len == 0) break;
         x = q->x;
-        xs = x;
+        column_x = x;
         y = q->y;
-        ys = y;
-        h = text_width_n(p, 1, q->n);
-        if (x >= x0 && x <= x1 && ((b5 <= y && y1 >= y) || (y + h >= b5 && y + h <= y1))) {
-            y -= b5;
-            x -= x0;
-            xs -= x0;
-            ys -= b5;
-            for (k = 0, c = (unsigned char *)p; k < q->n; c = c + 1, k++) {
+        column_top = y;
+        text_height = text_width_n(p, 1, q->len);
+        if (x >= left && x <= right && ((top <= y && bottom >= y) || (y + text_height >= top && y + text_height <= bottom))) {
+            y -= top;
+            x -= left;
+            column_x -= left;
+            column_top -= top;
+            for (k = 0, c = (unsigned char *)p; k < q->len; c = c + 1, k++) {
                 if (*c == '\r') {
-                    xs += 12;
-                    y = ys;
-                    x = xs;
+                    column_x += 12;
+                    y = column_top;
+                    x = column_x;
                 } else {
                     gfx_draw_image_clipped(*c, x, y, *(int *)font);
                     y += (unsigned char)font[*c + 4];
                 }
             }
         }
-        p += q->n;
+        p += q->len;
     }
     gfx_set_clip(0, 0, 0x18f, 0x13f);
 }
 
-/* ---- from build/var/mod/parts/p1139c.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* automap_redraw_window @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
+/* Redraws the automap window for the cells col0 .. col0+cols-1, row0 .. row0+rows-1 (cells outside the map
+   are skipped): backdrop, all cell tiles (floors and walls), then the objects on the cells, the player notes
+   if they are switched on, and, when with_title is set, the level title and the frame. */
 #include "world.h"
 extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
  extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;
-void automap_redraw_window(int x0, int y0, int w, int h, int t)
+void automap_redraw_window(int col0, int row0, int cols, int rows, int with_title)
 {
-    int x, y;
+    int col, row;
     automap_draw_backdrop();
-    for (x = x0; x < x0 + w; x++) {
-        if (x < 0 || x >= g_automap_width) continue;
-        for (y = y0; y < y0 + h; y++) {
-            if (y < 0 || y >= g_automap_height) continue;
-            automap_draw_cell(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
+    for (col = col0; col < col0 + cols; col++) {
+        if (col < 0 || col >= g_automap_width) continue;
+        for (row = row0; row < row0 + rows; row++) {
+            if (row < 0 || row >= g_automap_height) continue;
+            automap_draw_cell(col, row, (col - col0) * 8 + 6, (row - row0) * 5 + 4);
         }
     }
-    for (x = x0; x < x0 + w; x++) {
-        if (x < 0 || x >= g_automap_width) continue;
-        for (y = y0; y < y0 + h; y++) {
-            if (y < 0 || y >= g_automap_height) continue;
-            automap_draw_cell_objects(x, y, (x - x0) * 8 + 6, (y - y0) * 5 + 4);
+    for (col = col0; col < col0 + cols; col++) {
+        if (col < 0 || col >= g_automap_width) continue;
+        for (row = row0; row < row0 + rows; row++) {
+            if (row < 0 || row >= g_automap_height) continue;
+            automap_draw_cell_objects(col, row, (col - col0) * 8 + 6, (row - row0) * 5 + 4);
         }
     }
-    if (g_automap_show_notes) automap_draw_notes(x0, y0);
-    if (t) {
+    if (g_automap_show_notes) automap_draw_notes(col0, row0);
+    if (with_title) {
         if (!g_automap_title[0]) res_string_get(g_automap_title, g_automap_level + 0x26d);
         text_draw_centred(0x26, 4, 0xec, g_automap_title, 1);
     }
-    if (t) automap_draw_overlay_frame();
+    if (with_title) automap_draw_overlay_frame();
 }
 
-/* ---- from build/var/mod/parts/p11558.c */
-/* module automap_build_cells .. gfx_print_counted (one -oa file: gfx_print_counted's exits jump to automap_build_cells's epilogue) */
-/* automap_build_cells @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into g_automap_cells */
 #include "world.h"
-#define M000698e0_b7 ((struct T *)&g_level_map)
+#define MAP_CELLS ((struct map_cell *)&g_level_map)
 #define res_string_get ((void (*)(char *, int))res_string_get)
-struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
+/* the map word of a cell as bit fields: wall type, in view (bit 6), door (bit 7), seen (bit 10), mark (bit 11) */
+struct map_cell { unsigned short wall : 6, in_view : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 
 
 extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
-#define W g_automap_width
-#define H g_automap_height
-#define OPEN(c) (M000698e0_b7[c].seen && !M000698e0_b7[c].wall)
+#define MAP_COLS g_automap_width
+#define MAP_ROWS g_automap_height
+#define OPEN_FLOOR(c) (MAP_CELLS[c].seen && !MAP_CELLS[c].wall)
+
+/* Builds the automap class bytes g_automap_cells (one per map cell, AUTOMAP_CLASS_*) from the level map.
+   The party cell and every seen open cell become open floor ('/' if the level has no sky, else '.'); a seen
+   wall becomes a wall (1), a marked wall (5) or a door (2, 3 or 4 by cell object and open state) unless its
+   wall texture is 0x93, which is treated as open floor; an unseen wall becomes a wall only when it touches (in the
+   eight neighbours) a seen open cell; everything else stays 0xff (not shown).
+   Also takes the map size from the level header.
+   NOTE (code generation): this module is one -oa unit; the exits of gfx_print_counted jump to the epilogue of
+   automap_build_cells. */
 void automap_build_cells(void)
 {
-    int x, y, i, v;
-    struct T *t;
-    W = B00075618_b1.width;
-    H = B00075618_b1.height;
-    for (x = 0; x < W; x++)
-        for (y = 0; y < H; y++) {
-            i = W * y + x;
-            v = 0xff;
-            t = &M000698e0_b7[i];
-            if (y == g_party_row && x == g_party_col) {
-                if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
-            } else if (t->seen) {
-                if (t->wall && B00075618_b1.wall_tex0[t->wall] != 0x93) {
-                    if (t->mark) v = 5;
-                    else if (t->door) {
-                        if (!level_find_cell_object(x, y)) v = 3;
-                        else if (level_door_open_state(i) == 0x8000) v = 4;
-                        else v = 2;
-                    } else v = 1;
+    int col, row, index, class_byte;
+    struct map_cell *cell;
+    MAP_COLS = B00075618_b1.width;
+    MAP_ROWS = B00075618_b1.height;
+    for (col = 0; col < MAP_COLS; col++)
+        for (row = 0; row < MAP_ROWS; row++) {
+            index = MAP_COLS * row + col;
+            class_byte = AUTOMAP_CLASS_NONE;
+            cell = &MAP_CELLS[index];
+            if (row == g_party_row && col == g_party_col) {
+                if (B00075618_b1.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
+            } else if (cell->seen) {
+                if (cell->wall && B00075618_b1.wall_tex0[cell->wall] != 0x93) {
+                    if (cell->mark) class_byte = AUTOMAP_CLASS_MARKED_WALL;
+                    else if (cell->door) {
+                        if (!level_find_cell_object(col, row)) class_byte = AUTOMAP_CLASS_DOOR_NO_OBJECT;
+                        else if (level_door_open_state(index) == 0x8000) class_byte = AUTOMAP_CLASS_DOOR_8000;
+                        else class_byte = AUTOMAP_CLASS_DOOR;
+                    } else class_byte = AUTOMAP_CLASS_WALL;
                 } else {
-                    if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
+                    if (B00075618_b1.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
                 }
-            } else if (t->wall) {
-                if (B00075618_b1.wall_tex0[t->wall] == 0x93) {
-                    if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
+            } else if (cell->wall) {
+                if (B00075618_b1.wall_tex0[cell->wall] == 0x93) {
+                    if (B00075618_b1.sky_set == 0xff) class_byte = AUTOMAP_FLOOR_INDOOR; else class_byte = AUTOMAP_FLOOR_OUTDOOR;
                 } else {
-                    if (x > 0) {
-                        if (y > 0 && OPEN(i - 1 - W)) v = 1;
-                        if (OPEN(i - 1)) v = 1;
-                        if (y < H - 1 && OPEN(W + i - 1)) v = 1;
+                    if (col > 0) {
+                        if (row > 0 && OPEN_FLOOR(index - 1 - MAP_COLS)) class_byte = AUTOMAP_CLASS_WALL;
+                        if (OPEN_FLOOR(index - 1)) class_byte = AUTOMAP_CLASS_WALL;
+                        if (row < MAP_ROWS - 1 && OPEN_FLOOR(MAP_COLS + index - 1)) class_byte = AUTOMAP_CLASS_WALL;
                     }
-                    if (y > 0 && OPEN(i - W)) v = 1;
-                    if (y < H - 1 && OPEN(W + i)) v = 1;
-                    if (x < W - 1) {
-                        if (y > 0 && OPEN(i + 1 - W)) v = 1;
-                        if (OPEN(i + 1)) v = 1;
-                        if (y < H - 1 && OPEN(W + i + 1)) v = 1;
+                    if (row > 0 && OPEN_FLOOR(index - MAP_COLS)) class_byte = AUTOMAP_CLASS_WALL;
+                    if (row < MAP_ROWS - 1 && OPEN_FLOOR(MAP_COLS + index)) class_byte = AUTOMAP_CLASS_WALL;
+                    if (col < MAP_COLS - 1) {
+                        if (row > 0 && OPEN_FLOOR(index + 1 - MAP_COLS)) class_byte = AUTOMAP_CLASS_WALL;
+                        if (OPEN_FLOOR(index + 1)) class_byte = AUTOMAP_CLASS_WALL;
+                        if (row < MAP_ROWS - 1 && OPEN_FLOOR(MAP_COLS + index + 1)) class_byte = AUTOMAP_CLASS_WALL;
                     }
                 }
             }
-            g_automap_cells[i] = v;
+            g_automap_cells[index] = class_byte;
         }
 }
 
@@ -545,7 +559,14 @@ extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
-/* automap_draw_screen_frame @ 00011834: draw the automap screen frame: backdrop, random floor strip, the 13 legend icons with their labels, the stone border and the fixed decorations */
+#define AUTOMAP_LEGEND_ICONS        13      /* legend icons along the bottom, one string each */
+#define AUTOMAP_LEGEND_STRING_BASE  0xe2    /* resource string of the first legend label */
+#define AUTOMAP_LEGEND_INDOOR_ONLY  9       /* legend entry shown only on levels without sky */
+
+/* Draws the static part of the automap screen on the current draw page: the tiled backdrop, a strip of randomly
+   chosen floor tiles at the bottom (seeded from the clock and the seed saved in g_automap_floor_seed), the 13
+   legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
+   g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int pf_ticks(void);
@@ -554,7 +575,7 @@ extern int g_res_base_hud;
 extern char g_automap_text_buf[];
 void automap_draw_screen_frame(void)
 {
-    int y, x, k, n;
+    int y, x, k, string_id;
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y != 0x120; y += 0x60) {
         gfx_draw_res(0, 0, y, g_res_base_hud + 0x3e, 0);
@@ -564,9 +585,9 @@ void automap_draw_screen_frame(void)
     rng_seed_from_ticks(g_automap_floor_seed);
     for (y = 0xf0; y < 0x140; y += 8)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
-    for (k = 0, x = 0x1a, n = 0xe2; k < 0xd; k++, n++) {
-        if (k == 9 && B00075618_b1.sky_set != 0xff) continue;
-        res_string_get(g_automap_text_buf, n);
+    for (k = 0, x = 0x1a, string_id = AUTOMAP_LEGEND_STRING_BASE; k < AUTOMAP_LEGEND_ICONS; k++, string_id++) {
+        if (k == AUTOMAP_LEGEND_INDOOR_ONLY && B00075618_b1.sky_set != 0xff) continue;
+        res_string_get(g_automap_text_buf, string_id);
         gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, g_res_base_hud + 0x34, 0);
         text_draw_at(x, 0xff, g_automap_text_buf, 1);
         x += 10;
@@ -604,17 +625,18 @@ extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
-/* automap_notes_tail, automap_notes_size: walk a chain of variable-length records at g_automap_notes.
-   TODO types: the (int) cast in automap_notes_tail only lifts its node count from 20 to 21 (tools/nodecount.py), so -oe
-   does not expand it into its callers in the module (the original calls it from automap_edit_note, automap_delete_note_mode,
-   automap_load_level and level_save_work); the original spelling with more than 20 nodes is not known. */
+/* The player notes at g_automap_notes are a chain of variable-length records: 3 shorts (x, y, length) followed
+   by length text bytes; a record of length 0 ends the chain.
+   automap_notes_tail returns the address of the terminating (zero-length) record.
+   NOTE (code generation): STANDIN - the (int) cast in automap_notes_tail only lifts its node count from 20 to
+   21 so that -oe does not expand it into its callers; the original spelling is not known. */
 extern char g_automap_notes[];
 char *automap_notes_tail(void)
 {
-    char *p = g_automap_notes;
-    if (*(short *)(p + 4) != 0)
-        do { p = p + 6 + (int)*(short *)(p + 4); } while (*(short *)(p + 4) != 0);
-    return p;
+    char *note = g_automap_notes;
+    if (*(short *)(note + 4) != 0)
+        do { note = note + 6 + (int)*(short *)(note + 4); } while (*(short *)(note + 4) != 0);
+    return note;
 }
 
 
@@ -623,12 +645,13 @@ extern unsigned char g_automap_cells[];
 extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
+/* Size in bytes of the chain of notes without its terminating record. */
 int automap_notes_size(void)
 {
-    char *p = g_automap_notes;
-    if (*(short *)(p + 4) != 0)
-        do { p = p + 6 + *(short *)(p + 4); } while (*(short *)(p + 4) != 0);
-    return p - g_automap_notes;
+    char *note = g_automap_notes;
+    if (*(short *)(note + 4) != 0)
+        do { note = note + 6 + *(short *)(note + 4); } while (*(short *)(note + 4) != 0);
+    return note - g_automap_notes;
 }
 
 
@@ -638,43 +661,45 @@ extern int level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 
 extern int text_get_row(void), text_get_col(void); extern void text_set_pos(int, int), text_draw_char(int, int);
-/* gfx_print_counted @ 00011c50: print n characters of s at the text cursor (CR moves down 12 pixels) */
-void gfx_print_counted(char *s, int c, int n)
+/* Prints at most count characters of text at the text cursor in colour, stopping at the terminating zero
+   (NULL prints nothing); a carriage return moves the cursor down 12 pixels instead of printing. */
+void gfx_print_counted(char *text, int colour, int count)
 {
-    int x, y;
-    x = text_get_row();
-    y = text_get_col();
-    if (s == 0) return;
+    int text_row, text_col;
+    text_row = text_get_row();
+    text_col = text_get_col();
+    if (text == 0) return;
     while (1) {
-        if (*s == 0) return;
-        if (n == 0) return;
-        if (*s == 0xd) text_set_pos(x += 0xc, y);
-        else text_draw_char(*s, c);
-        s++;
-        n--;
+        if (*text == 0) return;
+        if (count == 0) return;
+        if (*text == 0xd) text_set_pos(text_row += 0xc, text_col);
+        else text_draw_char(*text, colour);
+        text++;
+        count--;
     }
 }
 
-#undef M000698e0_b7
+#undef MAP_CELLS
 #undef res_string_get
-#undef W
-#undef H
-#undef OPEN
-/* ---- from build/var/mod/parts/p11ca8.c */
-/* gfx_string_width @ 00011ca8: pixel width of a string (while(1)/break keeps the loop top-tested) */
+#undef MAP_COLS
+#undef MAP_ROWS
+#undef OPEN_FLOOR
+
+/* Pixel width of text in the given font: the sum of the character widths, restarting at 0 after each carriage
+   return (so the width of the longest line is not tracked, only the last line). */
 extern int text_char_width(char, int);
-int gfx_string_width(unsigned char *s, int font)
+int gfx_string_width(unsigned char *text, int font)
 {
-    int w = 0;
-    if (s) {
+    int width = 0;
+    if (text) {
         while (1) {
-            if (*s == 0) break;
-            if (*s == '\r') w = 0;
-            else w += text_char_width(*s, font);
-            s++;
+            if (*text == 0) break;
+            if (*text == '\r') width = 0;
+            else width += text_char_width(*text, font);
+            text++;
         }
     }
-    return w;
+    return width;
 }
 
 /* ---- from build/var/mod/parts/p11ce4.c */
