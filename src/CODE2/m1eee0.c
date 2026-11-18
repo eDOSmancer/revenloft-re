@@ -48,7 +48,7 @@ extern unsigned short g_encumbrance_limits[][5];
 int party_wears_body_armour(int i)
 {
     int t = g_party[i].inv[SLOT_BODY];
-    if (t != -1 && ((unsigned char *)g_item_types)[t * 0x41 + 0x2f] == 4) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the i * 0x248 / t tie as the original under -oa */
+    if (t != -1 && ((unsigned char *)g_item_types)[t * 0x41 + 0x2f] == 4) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the i * MEMBER_SIZE / t tie as the original under -oa */
     return 0;
 }
 
@@ -107,19 +107,19 @@ int item_armour_ac_value(int it)
 #define M000718e0_iO ((char *)&g_party)
 
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: 0x56faf = g_dex_adj_and_slot_store - 1 */
-#define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
+#define CS(i, o) (*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
 
 int party_armour_class(int i)
 {
     int it, lv, ac, f;
-    ac = *(signed char *)(M000718e0_iO + i * 0x248 + 0x1b);
+    ac = *(signed char *)(M000718e0_iO + i * MEMBER_SIZE + 0x1b);
     ac += item_armour_ac_value(CS(i, 0x60));
     if (CS(i, 0x68) == 0x51 && !party_wears_body_armour(i)) {
         if (ac > 5) ac = 5;
         ac += item_armour_enchant_bonus(CS(i, 0x60));
     }
     ac += item_armour_ac_value(CS(i, 0x62));
-    ac += (g_dex_adj_and_slot_store - 1)[*(unsigned char *)(M000718e0_iO + i * 0x248 + 0x35)];
+    ac += (g_dex_adj_and_slot_store - 1)[*(unsigned char *)(M000718e0_iO + i * MEMBER_SIZE + 0x35)];
     it = CS(i, 0x5c);
     if (it != -1 && member_hand_usable(i, 0)) ac += item_armour_ac_value(it);
     it = CS(i, 0x5e);
@@ -127,7 +127,7 @@ int party_armour_class(int i)
     lv = party_encumbrance_level(i);
     if (lv == 3) ac++;
     if (lv == 4) ac += 3;
-    f = *(int *)(M000718e0_iO + i * 0x248 + 0x132);
+    f = *(int *)(M000718e0_iO + i * MEMBER_SIZE + 0x132);
     if ((f & 1) && ac > 6 && !party_wears_body_armour(i)) ac = 6;
     if (f & 0x80) ac -= 2;
     if (party_wears_ring(i, 0x46)) ac--;
@@ -169,7 +169,7 @@ unsigned char party_slot_identified(int i, int bit) { return (g_party[i].identif
  
 void party_set_slot_identified(int i, int bit, int val)
 {
-    if (((short *)((char *)&g_member0_inv + i * 0x248))[bit] != -1) {
+    if (((short *)((char *)&g_member0_inv + i * MEMBER_SIZE))[bit] != -1) {
         g_party[i].identified &= ~(1 << bit);
         g_party[i].identified |= val << bit;
     }
@@ -226,7 +226,7 @@ void inventory_draw_item_icon(int a, int b, int c, int i)
 }
 
 /* ---- from build/var/mod/parts/p1f368.c */
-/* party_race_is_medium @ 0001f368: 0 for a member of class 2, 3 or 4 (the party table byte at +0x14 of the 0x248-byte record), else 1.
+/* party_race_is_medium @ 0001f368: 0 for a member of class 2, 3 or 4 (the party table byte at +0x14 of the MEMBER_SIZE-byte record), else 1.
    The table read is written out in each comparison (recipe 6): the code is the same as with one local, but the function then
    has more than 20 expression nodes, so -oe does not expand it, and the original calls it from inventory_draw_paper_doll and inventory_panel_click
    (round 16; with `int t = ...` it has 16 nodes and is expanded into both callers). */
@@ -302,7 +302,7 @@ int party_has_item(short b)
     if (g_held_item != -1) {
         if (item_container_holds(g_held_item, b)) return 1;
     }
-    for (off = 0; off < 0x920; off += 0x248) {
+    for (off = 0; off < 0x920; off += MEMBER_SIZE) {
         if (!(*(unsigned short *)((char *)&g_member0_flags + off) & 0x8000)) {
             for (k = 0; k < 21; k++) {
                 if (*(short *)((char *)&g_member0_inv + off + k * 2) != -1) {
@@ -329,7 +329,7 @@ void party_remove_item(int item)
         if (g_held_item == item) { cursor_set_held_item(-1, 0); return; }
         if (item_container_remove(g_held_item, item)) return;
     }
-    for (k = 0, off = 0; k < 4; k++, off += 0x248) {
+    for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
         if (!(*(unsigned short *)((char *)&g_member0_flags + off) & 0x8000)) {
             for (j = 0; j < 21; j++) {
                 if (SLOT(off, j) != -1) {
@@ -483,7 +483,7 @@ int party_carried_weight(int i)
 {
     int sum = 0, k, s;
     for (k = 0; k < 21; k++) {
-        s = *(short *)((char *)&g_member0_inv + i * 0x248 + k * 2);
+        s = *(short *)((char *)&g_member0_inv + i * MEMBER_SIZE + k * 2);
         if (s != -1) {
             sum += (unsigned char)MON(s, 0x30);
             if ((unsigned char)MON(s, 0x2f) == 1) sum += item_container_weight((signed char)MON(s, 0x31));
@@ -515,9 +515,9 @@ int party_max_carry(int i)
 int party_encumbrance_level(int i)
 {
     int c, v, x, k;
-    c = *((unsigned char *)&g_member0_abilities + i * 0x248);
+    c = *((unsigned char *)&g_member0_abilities + i * MEMBER_SIZE);
     if (c == 0x12) {
-        v = *((unsigned char *)&g_member0_byte3f + i * 0x248);
+        v = *((unsigned char *)&g_member0_byte3f + i * MEMBER_SIZE);
         if (v >= 1 && v <= 0x32) c++;
         if (v >= 0x33 && v <= 0x4b) c += 2;
         if (v >= 0x4c && v <= 0x5a) c += 3;
@@ -558,17 +558,17 @@ void inventory_draw_ac_badge(int a)
 extern void text_draw_centred(int, int, int, char *, int);
 
 extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
-#define CB(i, o) (*(unsigned char *)(M000718e0_iO + (i) * 0x248 + (o)))
-#define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
-#define CU(i, o) (*(unsigned short *)(M000718e0_iO + (i) * 0x248 + (o)))
-#define CI(i, o) (*(int *)(M000718e0_iO + (i) * 0x248 + (o)))
+#define CB(i, o) (*(unsigned char *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
+#define CS(i, o) (*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
+#define CU(i, o) (*(unsigned short *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
+#define CI(i, o) (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + (o)))
 void inventory_draw_portrait_box(int i)
 {
     int r, pic, hp, mx, bar, y;
     gfx_draw_resource_picture(0, g_panel_y, 0, 2);
-    text_draw_centred(2, g_panel_y, 0x50, M000718e0_iO + i * 0x248, 1);
+    text_draw_centred(2, g_panel_y, 0x50, M000718e0_iO + i * MEMBER_SIZE, 1);
     r = party_status_icon(i);
-    pic = CB(i, 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
+    pic = CB(i, 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * MEMBER_SIZE + 0x12);
     if (CU(i, 0x10) & 0x100) pic += 0x2e;
     gfx_draw_res_remap(0, 0x10, g_panel_y + 3, pic, 1, g_status_tint_0_2 + r * 0x100);
     if (!(CU(i, 0x10) & 0x4000)) {
@@ -627,12 +627,12 @@ extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_
 extern void res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
 extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
 extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), text_width(char *, int);
-#define CB(w, o) (*(unsigned char *)(M000718e0_iO + (w) * 0x248 + (o)))
-struct PCREC { char b[0x248]; };
-#define CBS(w, o) (*(unsigned char *)(M000718e0_iO + (w) * sizeof(struct PCREC) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its who * 0x248 with the HP section (round 42) */
-#define CC(w, o) (*(signed char *)(M000718e0_iO + (w) * 0x248 + (o)))
-#define CW(w, o) (*(short *)(M000718e0_iO + (w) * 0x248 + (o)))
-#define CI(w, o) (*(int *)(M000718e0_iO + (w) * 0x248 + (o)))
+#define CB(w, o) (*(unsigned char *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
+struct PCREC { char b[MEMBER_SIZE]; };
+#define CBS(w, o) (*(unsigned char *)(M000718e0_iO + (w) * sizeof(struct PCREC) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its who * MEMBER_SIZE with the HP section (round 42) */
+#define CC(w, o) (*(signed char *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
+#define CW(w, o) (*(short *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
+#define CI(w, o) (*(int *)(M000718e0_iO + (w) * MEMBER_SIZE + (o)))
 void inventory_draw_character_sheet(int who)
 {
     unsigned o; int n; int y; int k; unsigned t; int x; unsigned q; int pct; /* STANDIN: declaration order (searched) decides the 404-savings tie order: q before o in the first ability loop, the +4 before the +1 induction in the class loop */
@@ -795,8 +795,8 @@ struct YV { int v; };
 
 
 
-#define RB(o) ((unsigned char)M000718e0_iO[(o) + m * 0x248])
-#define RS(o) (*(short *)(M000718e0_iO + (o) + m * 0x248))
+#define RB(o) ((unsigned char)M000718e0_iO[(o) + m * MEMBER_SIZE])
+#define RS(o) (*(short *)(M000718e0_iO + (o) + m * MEMBER_SIZE))
 struct IP { unsigned char *p; };
 #define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
 #define SPR(i) (*(short *)((ITEMP) + (i) * 0x41 + 0x2d))
@@ -966,7 +966,7 @@ void inventory_draw_pack_grid(int i)
     short *p; int k, m;
     gfx_draw_res(0, 0x45, g_panel_y + 0x38, 1, 2);
     gfx_draw_resource_picture(0x128, g_panel_y, 4, 2);
-    p = (short *)(M000718e0_iO + i * 0x248 + 0x40); /* STANDIN: p set ahead of the for, not in its init - with -ot the skip jump to the increment is then sized short as in the original */
+    p = (short *)(M000718e0_iO + i * MEMBER_SIZE + 0x40); /* STANDIN: p set ahead of the for, not in its init - with -ot the skip jump to the increment is then sized short as in the original */
     for (k = 0; k < 0xc; k++, p++) {
         if (*p != -1) {
             m = *p * 0x41;
@@ -1364,7 +1364,7 @@ int inventory_click_pack_grid(int a, int b, int c, int d)
 #include "chars.h"
   
 #define CH68(i)  (g_party[i].inv[20])
-#define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
+#define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * MEMBER_SIZE))
 #define CH1B6(i) (g_party[i].item_strength_saved[0])
 int member_add_strength(int i, int n)
 {
@@ -1388,14 +1388,14 @@ int member_base_strength(int i)
 {
     if (g_party[i].inv[20] == 0x54)
         return g_party[i].item_strength_saved[0];
-    return *((unsigned char *)&g_member0_abilities + i * 0x248);
+    return *((unsigned char *)&g_member0_abilities + i * MEMBER_SIZE);
 }
 
 /* ---- from build/var/mod/parts/p220bc.c */
 /* party_slot14_item_effects @ 000220bc: class change bookkeeping */
 #include "chars.h"
  
-#define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
+#define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * MEMBER_SIZE))
 #define CH35(i)  (g_party[i].ability[ABIL_DEX][AB_CUR])
 #define CH1B6(i) (g_party[i].item_strength_saved[0])
 void party_slot14_item_effects(int i, int old, int new)
@@ -1451,7 +1451,7 @@ int inventory_click_doll(int c, int x, int y, int mask)
         case 3: s = 0x11; break;
         case 4:
             s = 0x10;
-            if (M000718f5_h2[c * 0x248] == 4 && g_member0_class1[c * 0x248] == -1) s = -1;
+            if (M000718f5_h2[c * MEMBER_SIZE] == 4 && g_member0_class1[c * MEMBER_SIZE] == -1) s = -1;
             if (member_has_class(c, 5) && !item_is_thief_armour(it)) s = -1;
             break;
         case 8: s = 0x10; break;
@@ -1466,14 +1466,14 @@ int inventory_click_doll(int c, int x, int y, int mask)
     } else {
         for (k = 0; k < 10; k++) {
             if (x >= g_doll_hotspots[k].x0 && x <= g_doll_hotspots[k].x1 && y >= g_doll_hotspots[k].y0 && y <= g_doll_hotspots[k].y1 && (mask & g_doll_hotspots[k].mask)
-                && *(short *)((char *)M00071920_bM + (g_doll_hotspots[k].slot * 2 + c * 0x248)) != -1) {
+                && *(short *)((char *)M00071920_bM + (g_doll_hotspots[k].slot * 2 + c * MEMBER_SIZE)) != -1) {
                 s = g_doll_hotspots[k].slot;
                 break;
             }
         }
     }
     if (s == -1) return 0;
-    v = *(short *)((char *)M00071920_bM + (s * 2 + c * 0x248));
+    v = *(short *)((char *)M00071920_bM + (s * 2 + c * MEMBER_SIZE));
     if ((unsigned)v >= 0x7e && (unsigned)v <= 0x86) return 0;
     if (s == 0xf || s == 0xe) {
         if (s == 0xf && ((unsigned char *)g_item_types)[v * 0x41 + 0x2f] == 1) inventory_close_container_anim(c);
@@ -1535,12 +1535,12 @@ void party_swap_members(int a)
     } else {
         g_spellpanel_open = 0;
         g_spellpanel_open_1 = 0;
-        tmp = mem_alloc(0x248);
-        pa = M000718e0_iO + a * 0x248;
-        memmove(tmp, pa, 0x248);
-        pb = M000718e0_iO + b * 0x248;
-        memmove(pa, pb, 0x248);
-        memmove(pb, tmp, 0x248);
+        tmp = mem_alloc(MEMBER_SIZE);
+        pa = M000718e0_iO + a * MEMBER_SIZE;
+        memmove(tmp, pa, MEMBER_SIZE);
+        pb = M000718e0_iO + b * MEMBER_SIZE;
+        memmove(pa, pb, MEMBER_SIZE);
+        memmove(pb, tmp, MEMBER_SIZE);
         mem_free(tmp);
         t = g_member_sheet_mode[b];
         u = g_member_sheet_mode[a];
@@ -1769,7 +1769,7 @@ void inventory_panel_click(int x, int y, int mode)
     i = y / 0x50;
     g_panel_y = i * 0x50;
     y -= g_panel_y;
-    if (*(unsigned short *)(M000718e0_iO + i * 0x248 + 0x10) & 0x8000) goto done;
+    if (*(unsigned short *)(M000718e0_iO + i * MEMBER_SIZE + 0x10) & 0x8000) goto done;
     if (!party_race_is_medium(i)) g_doll_hotspots = (struct HS *)g_doll_hotspots_small;
     else g_doll_hotspots = (struct HS *)g_doll_hotspots_medium;
     if (g_open_container[i * 4] != -1 && x >= 0xdb && x <= 0x11f && y >= 5 && y <= 0x4d) {

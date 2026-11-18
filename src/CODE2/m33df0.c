@@ -236,7 +236,7 @@ int member_can_use_item(int p, int it, int *kind)
  /* module prototype */
  /* module prototype */
 /* member_hand_can_attack @ 000343e0: may party member i change the item in equipment slot k (the slot offset is
-   added first: k * 2 + base + i * 0x248) */
+   added first: k * 2 + base + i * MEMBER_SIZE) */
 /* member_hand_can_attack @ 000343e0: may party member i change the item in equipment slot k */
 #include "chars.h"
 #include "world.h"
@@ -247,7 +247,7 @@ int member_can_use_item(int p, int it, int *kind)
   
 int member_hand_can_attack(int i, int k)
 {
-    int item = *(short *)(k * 2 + (char *)&g_member0_hand0 + i * 0x248);
+    int item = *(short *)(k * 2 + (char *)&g_member0_hand0 + i * MEMBER_SIZE);
     int r, ok;
     r = item_is_weapon(item);
     if (!r) r = item_is_throwable(item);
@@ -415,7 +415,7 @@ void hud_clear_hand(int who, int s)
     int o, x;
     o = s * 0x21;
     x = o + 4 + who % 2 * 0x35 + who / 2 * 0xd3;
-    *(short *)(M0007193c_aB + who * 0x248 + s * 2) = -1;
+    *(short *)(M0007193c_aB + who * MEMBER_SIZE + s * 2) = -1;
     party_set_slot_identified(who, s + 0xe, 0);
     gfx_set_draw_page(g_draw_page);
     hud_draw_hand_button(who, s, -1);
@@ -435,7 +435,7 @@ void hud_set_hand_cooldown(int i, int k, int c, int dur)
     gfx_set_draw_page(g_draw_page);
     hud_draw_hand_button(i, k, c);
     gfx_page_copy_region(g_draw_page, 0x114, idx, 0x20, 0x10);
-    if (dur) ((int *)((char *)&g_member0_runtime + i * 0x248))[k] = dur + clock_game_ticks();
+    if (dur) ((int *)((char *)&g_member0_runtime + i * MEMBER_SIZE))[k] = dur + clock_game_ticks();
 }
 
 /* ---- from build/var/mod/parts/p34bf4.c */
@@ -665,7 +665,7 @@ void item_shoot_bow(int i)
 /* MATCH (round 47, module 0x33df0 plain): the mixed form. One symbol each for the character record (`g_party[i].inv[SLOT_HAND0 + slot]`), the draw list (`g_view_draw_list[page][k].ord`, `rec = &g_view_draw_list[page][k]`: hoists page base + table as the original) and the monster record; the item record is read where it is used (`ITEMS[wid].cls` twice, `ITEMS[wid].sub`) with NO local for the record address or the class (recipe 6): the named `mon` / `c` were two entries of the temp list whose length parity decides how TempAllocBefore's ShellSort leaves the three slotted temps (n / v / item); the container stays on the byte offset `t = n * 10` (struct container_type without t: 9 lines, slots again). Measured in round 47 (cast views in the merged module): draw list alone 16, + inv 13 (slots only), + no mon 2 (item-address tie), + no c 0. */
 /* Round 46: the all-struct form (docs/data/r46/f354d4.struct.c: hands `g_party[i].inv[SLOT_HAND0 + slot]`, struct item_type *mon, `g_container_types[n].kind / .n / .slots[k]` without the explicit `t = n * 10`, the draw list `g_view_draw_list[page][k].ord` / `rec->f8 / ->mon / ->id` as struct draw_entry [2][400], `g_monsters[rec->mon].type`) is 496/496 with every instruction equal except frame-slot numbers (9 fdiff lines, worklist 8, all `[esp + N]`: the original has n at [esp+8] where that form has [esp]; item / v / sel permuted likewise); the structural difference of rounds 38 / 45 (table base added in the inner-loop preheader) is gone in it. Not kept as the source because the line count rises (2 -> 8) and no declaration order moves the slots (climb 36 + pair swaps 66); this per-field form stays until the slots are explained. */
 /* Round 42: both scan loops index by k (recipes 125 / 127; no offset variable), declaration order re-climbed: the same 3 instruction lines (496/496) as the stepped-offset form. Left: the page base + g_view_draw_list hoisted into edi (rec = g_view_draw_list + page * 0x2260 + k * 0x16 gives it, then the n / v / item slots rotate: climb + 78 pair swaps best 9 lines, not kept). */
-/* Round 39 (real 10.0a, module m33df0 plain): `slot * 2 + i * 0x248` in the wid read gives the original imul eax / [eax + edx*2] (85 -> 82 lines, 496/496). The loop part needs rec = k * 0x16 + ((g_draw_page ^ 1) * 0x2260 + g_view_draw_list) (the page base plus g_view_draw_list hoisted into edi, then add eax, edi, as the original), but then the entry temps flip (152 lines; tietrace class C: t77 3362 / t78 3322, no tie; all 5 wid groupings 149-152): not kept. */
+/* Round 39 (real 10.0a, module m33df0 plain): `slot * 2 + i * MEMBER_SIZE` in the wid read gives the original imul eax / [eax + edx*2] (85 -> 82 lines, 496/496). The loop part needs rec = k * 0x16 + ((g_draw_page ^ 1) * 0x2260 + g_view_draw_list) (the page base plus g_view_draw_list hoisted into edi, then add eax, edi, as the original), but then the entry temps flip (152 lines; tietrace class C: t77 3362 / t78 3322, no tie; all 5 wid groupings 149-152): not kept. */
 /* Round 29 (real 10.0a, module m33df0 plain): in module 85 lines; the round-18 rec form g_view_draw_list + page * 0x2260 + k * 0x16 fixes the entry registers but gives 149 (frame slots n/item/v and a 2-byte size change); tietrace on it: first difference is not a register, no forced tie order of 8 groups helps. Not attempted further. */
 /* Round 18: with combat_find_target_on_side's `rec = g_view_draw_list + (g_draw_page ^ 1) * 0x2260 + k * 0x16` only item and n exchange frame slots (orig item@0 v@4 n@8); swapping their declarations, the reversed list, `int v, item, n` / `int n, v, item` first: no change. Not kept (classify shape 9 -> 13). */
 /* Structural round 2026-11-10 (module 0x33df0, plain; 17 lines under -oa, 20 plain): the original hoists g_view_draw_list + page * 0x2260 out of the target loop (add edi, base before the loop): rec = g_view_draw_list + (g_draw_page ^ 1) * 0x2260 + k * 0x16 gives that and also the original eax/edx at entry, leaving only frame-slot differences (n, item, v permuted) - but 20 -> 32 byte lines, size -1 -> -2 (the slot encodings), so by the acceptance rule it is not kept; apply it together with the slot order. */
@@ -898,7 +898,7 @@ void story_use_golden_dust(int a, int b)
 /* MATCH (round 36): one store g_portrait_dirty[who] = 1 at the end for every path; the code generator copies the store + epilogue into the r == 0 and r == -2 paths (tail duplication after allocation), so the allocator sees who with two references fewer (savings 18 -> 14 = the &mem[slot] address temp) and the address temp takes EBX first as in the original. The three stores written out had given who 18 (savings arithmetic, recipe 104). */
 /* Round 29 (real 10.0a, module m33df0 plain, 7 compiles): 15 lines; who (savings 18) takes EBX and the &mem[slot] address temp ESI; the original the reverse (who ESI, address EBX), so the address temp must outrank who. A short *p for the slot (3 placements): 128-131 lines; 0xffff store, unsigned who / slot: no change. */
 /* NEAR MISS (round 22): under -oa in module 215 lines (no). Not changed. */
-/* NEAR MISS 30 lines, size equal: only who and the slot offset swap esi/ebx (the original keeps who in esi, slot*2 + who*0x248 in ebx). Character record struct, hoisted name pointer, declaration orders (720 with a slot copy), parameter copies tried Module round 2026-11-10 (0x33df0, plain, 15 lines in context): Q1 no clobber, Q2 equal, Q3 tie between who (esi in the original) and the slot address temporary who*0x248 + slot*2 (ebx), recipe 28; Q4 no. Tried: a short *m to the slot (102 lines), short saved (96). */
+/* NEAR MISS 30 lines, size equal: only who and the slot offset swap esi/ebx (the original keeps who in esi, slot*2 + who*MEMBER_SIZE in ebx). Character record struct, hoisted name pointer, declaration orders (720 with a slot copy), parameter copies tried Module round 2026-11-10 (0x33df0, plain, 15 lines in context): Q1 no clobber, Q2 equal, Q3 tie between who (esi in the original) and the slot address temporary who*MEMBER_SIZE + slot*2 (ebx), recipe 28; Q4 no. Tried: a short *m to the slot (102 lines), short saved (96). */
 /* spell_cast_from_scroll @ 00035acc: cast spell sp memorised by member who in slot: clear the slot, resolve the spell and report "<name> CASTS <spell>", "THE INCANTATION FAILS" or (aborted) "THE SPELL IS ABORTED" with the slot restored; marks the member as having acted */
 #include <string.h>
 #include <stdio.h>
@@ -1034,7 +1034,7 @@ void item_potion_heal(int i, int b, short n)
    charge index into s before g_detect_enemies_count++ (inc after the movsx as in the original). No `id -= 0xa7` needed: the
    sub ebp,0xa7 / push eax site is a tie (switch-index temp before the copy temp).
    Tie pairs still needed (13, each necessary; names of this file's dump): ok<t293, ok<t292, ok<t291, ok<t340 (ok = t8),
-   t12<t17, t12<t14 (i*0x248 after the call in EAX), t115<t116, t230<t231, t270<t272, t191<t190, t212<t213, t281<t283,
+   t12<t17, t12<t14 (i*MEMBER_SIZE after the call in EAX), t115<t116, t230<t231, t270<t272, t191<t190, t212<t213, t281<t283,
    t341<t337 (item product/base ties). Best single list edit (insert/remove/savings change) leaves 8; declaration orders
    of id,type,ok,dir: none. */
 #include <stdio.h>
@@ -1066,7 +1066,7 @@ void item_use_hand(int i, int j, int tgt)
 {
     struct item_type *tc3, *tb3; int o5, o2, k279, o3, id, type, dir, o4, k, ok, o, o6, to3, k272; /* STANDIN: declaration order (searched; decides the remaining switch-index and record-product ties) */
     clock_state_push(0);
-    { int c; k = i * 0x248; c = k; k = c; } /* STANDIN: named i*0x248, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)M000718e0_iO + k))->hand_cooldown[j]) return;
+    { int c; k = i * MEMBER_SIZE; c = k; k = c; } /* STANDIN: named i*MEMBER_SIZE, copy out and back lifts it above the two index temps */ if (((struct party_member *)((char *)M000718e0_iO + k))->hand_cooldown[j]) return;
     id = ((struct party_member *)((char *)M000718e0_iO + k))->inv[SLOT_HAND0 + j]; /* STANDIN: uses the named offset above */
     type = ITEMS[id].cls;
     if (id == -1) type = 10;
@@ -1252,7 +1252,7 @@ void item_use_hand(int i, int j, int tgt)
         case 0x4b:
             to3 = id * 0x41; tb3 = ITEMS; tc3 = tb3; tb3 = tc3; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct item_type *)((char *)tb3 + to3))->sub]) {
                 M000718e0_iO[i].effects |= EFFECT_DETECT_ENEMY;
-                { int v, c; v = clock_game_ticks() + 0x708; c = v; v = c; /* STANDIN: copy out and back lifts the sum above i*0x248 */ M000718e0_iO[i].effect_timer[25] = v; }
+                { int v, c; v = clock_game_ticks() + 0x708; c = v; v = c; /* STANDIN: copy out and back lifts the sum above i*MEMBER_SIZE */ M000718e0_iO[i].effect_timer[25] = v; }
                 o4 = id << 6; o4 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                 { int s = ((struct item_type *)((char *)ITEMS + o4))->sub; g_detect_enemies_count++; /* STANDIN: the charge index is read before the counter is bumped */
                 if (!--g_item_charges[s]) hud_clear_hand(i, j); }

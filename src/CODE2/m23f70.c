@@ -126,7 +126,7 @@ void dialogue_expand_alternatives(unsigned char *s, unsigned char *d, int n)
     int k; int cnt; unsigned char *p;
     memset(d, 0, n);
     cnt = 0;
-    for (k = 0;4 > k; k += 1) if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000)) cnt++;
+    for (k = 0;4 > k; k += 1) if (!(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & 0xc000)) cnt++;
     while (*s) {
         if (*s == '[') {
             s += 1;
@@ -219,7 +219,7 @@ int dialogue_select_variant(void)
     unsigned short *p;
     unsigned char *c;
     one = 1; /* STANDIN: copy-propagated back to an immediate; the loop CONST_TEMP for 1 is then created after those for 2 and 4 (pass-2 pre-sort position 3 instead of 1), so 2 wins the 322-savings tie for EBP; 2 has no MOV use, EBP stays untouched and found = 1 stays mov ecx,1 as in the original */
-    c = M000718e0_iO + g_dialogue_speaker * 0x248;
+    c = M000718e0_iO + g_dialogue_speaker * MEMBER_SIZE;
     found = 0;
     for (p = &M00063020_bP[g_dialogue_pc];; p += 2, g_dialogue_pc += 2) {
         if (*p == 0x21) break;
@@ -344,7 +344,7 @@ extern struct party_member g_npc_member_templates[];
 void party_load_npc_template(int who)
 {
     int t = M00063020_bP[g_dialogue_pc++];
-    memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)g_npc_member_templates), sizeof(struct party_member));
+    memmove(&M000718e0_iO[who], (void *)(t * MEMBER_SIZE + (int)g_npc_member_templates), sizeof(struct party_member));
     memset((char *)M000718e0_iO[who].hand_cooldown, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].hand_cooldown);
     M000718e0_iO[who].thac0 = advance_thac0(who);
     M000718e0_iO[who].caster = 0;
@@ -377,8 +377,8 @@ void party_load_npc_template(int who)
 /* party_find_npc: index of the party record named name whose flag word (+0x10) has bit 7 set, -1 if none */
 /* Round 47: matches in module 0x23f70 under the module flags (-ox -oe -oa -ot, loop optimisation on) written as the plain index
    loop over the record table: `g_party[i].name` / `g_party[i].status` (struct party_member, include/records.h). The name address
-   becomes the stepped register and the flag read keeps `imul edi,ebx,0x248` in every iteration, as the original. The earlier
-   form (a stepped char pointer p beside o = i * 0x248) had the product reduced under -ol and matched only without it; the
+   becomes the stepped register and the flag read keeps `imul edi,ebx,MEMBER_SIZE` in every iteration, as the original. The earlier
+   form (a stepped char pointer p beside o = i * MEMBER_SIZE) had the product reduced under -ol and matched only without it; the
    "module needs -ol, this function not" contradiction of recipe 41 is gone for this function. */
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
@@ -406,13 +406,13 @@ void npc_leave_farewell(int c)
 {
     int i;
     for (i = 0; i < 10; i++) {
-        if (strcmp(g_named_npc_table[i].name, M000718e0_iO + c * 0x248) == 0) {
-            if (!(*(unsigned short *)(M000718e0_iO + c * 0x248 + 0x10) & 0x4000)) {
+        if (strcmp(g_named_npc_table[i].name, M000718e0_iO + c * MEMBER_SIZE) == 0) {
+            if (!(*(unsigned short *)(M000718e0_iO + c * MEMBER_SIZE + 0x10) & 0x4000)) {
                 g_speech_voice = g_named_npc_table[i].voice;
                 hud_party_say(c, g_named_npc_table[i].pic);
             }
             quest_flag_clear(i + 4);
-            if (*(unsigned short *)(M000718e0_iO + c * 0x248 + 0x10) & 0x4000) quest_flag_set(i + 0xf);
+            if (*(unsigned short *)(M000718e0_iO + c * MEMBER_SIZE + 0x10) & 0x4000) quest_flag_set(i + 0xf);
             switch (i) {
             case 0: quest_flag_set(0x19); return;
             case 1: quest_flag_set(0x1c); return;
@@ -436,9 +436,9 @@ int strcmp(const char *, const char *); void *memmove(void *, const void *, unsi
 void npc_store_template(int i)
 {
     int k; char *p = g_npc_member_templates;
-    for (k = 0; k < 10; k++, p += 0x248) {
+    for (k = 0; k < 10; k++, p += MEMBER_SIZE) {
         if (strcmp(p, CHAR_REC(i)) == 0) {
-            memmove(p, CHAR_REC(i), 0x248);
+            memmove(p, CHAR_REC(i), MEMBER_SIZE);
             memset(p + 0x40, -1, 0x2a);
             return;
         }
@@ -469,8 +469,8 @@ extern int party_find_npc(const char *name); /* module prototype */
  /* module prototype */
  /* module prototype */
 /* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct mouse_state g_mouse`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
-/* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * 0x248 in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
-/* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*0x248 is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
+/* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * MEMBER_SIZE in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
+/* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*MEMBER_SIZE is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
 /* dialogue_choose_member_to_drop @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 
@@ -479,7 +479,7 @@ extern char *g_drop_member_prompt; extern int g_dialogue_member_greyed[], g_dial
 #include "records.h"
 #define M000718e0_iO ((char *)&g_party)
 extern struct mouse_state g_mouse; extern short g_handover_items[22];
-#define CF(k) (*(unsigned short *)(M000718e0_iO + (k) * 0x248 + 0x10))
+#define CF(k) (*(unsigned short *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x10))
 int dialogue_choose_member_to_drop(void)
 {
     int k, x, m, y, top, who, done;
@@ -512,8 +512,8 @@ int dialogue_choose_member_to_drop(void)
             }
         }
     }
-    memmove(g_handover_items, M000718e0_iO + who * 0x248 + 0x40, 0x2a);
-    g_handover_ident_bits = *(int *)(M000718e0_iO + who * 0x248 + 0x12b);
+    memmove(g_handover_items, M000718e0_iO + who * MEMBER_SIZE + 0x40, 0x2a);
+    g_handover_ident_bits = *(int *)(M000718e0_iO + who * MEMBER_SIZE + 0x12b);
     if (CF(who) & 0x80) {
         npc_leave_farewell(who);
         npc_store_template(who);
@@ -539,8 +539,8 @@ void party_receive_handed_items(int i)
     for (k = 0; k < 0xc; k++) {
         if (g_handover_items[k] == -1 || g_handover_items[k] == 0xa6) continue;
         for (j = 0; j < 0xc; j++) {
-            if (*(short *)(g_member0_inv + i * 0x248 + j * 2) == -1) {
-                *(short *)(g_member0_inv + i * 0x248 + j * 2) = g_handover_items[k];
+            if (*(short *)(g_member0_inv + i * MEMBER_SIZE + j * 2) == -1) {
+                *(short *)(g_member0_inv + i * MEMBER_SIZE + j * 2) = g_handover_items[k];
                 party_set_slot_identified(i, j, (g_handover_ident_bits & 1 << k) >> k);
                 break;
             }
@@ -562,7 +562,7 @@ void party_receive_handed_items(int i)
 void party_npc_join(void)
 {
     int k, off, who, h;
-    for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
+    for (k = 0, off = 0; off < 0x920; off += MEMBER_SIZE, k++) {
         if (*(unsigned short *)((char *)&g_member0_flags + off) & 0x8000) { party_load_npc_template(k); break; }
     }
     if (k == 4) {
@@ -598,7 +598,7 @@ void party_give_item(int item)
         quest_flag_set(0x59);
     }
     if (g_held_item == -1) { cursor_set_held_item(item, 0); return; }
-    for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
+    for (k = 0, off = 0; off < 0x920; off += MEMBER_SIZE, k++) {
         if (!(*(unsigned short *)((char *)&g_member0_flags + off) & 0x8000)) {
             for (j = 0; j < 12; j++) {
                 if (SLOT(off, j) == -1) {
@@ -750,10 +750,10 @@ int party_has_all_item_pieces(void)
         if (item_container_holds(g_held_item, item)) g_piece_count++;
     }
     for (k = 0; k < 4; k++) {
-        if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0x8000)) {
+        if (!(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & 0x8000)) {
             for (j = 0; j < 21; j++) {
-                if (*(short *)((char *)g_member0_inv + k * 0x248 + j * 2) != -1)
-                    item_count_in_container(*(short *)((char *)g_member0_inv + k * 0x248 + j * 2), item);
+                if (*(short *)((char *)g_member0_inv + k * MEMBER_SIZE + j * 2) != -1)
+                    item_count_in_container(*(short *)((char *)g_member0_inv + k * MEMBER_SIZE + j * 2), item);
             }
         }
     }
@@ -976,14 +976,14 @@ void dialogue_goto_script(int v) { g_dialogue_pc = v; while (!script_step()); }
 /* ---- from src/CODE2/f25e38.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
  /* module prototype */
-/* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct cursor_state g_cursor`, include/records.h; `gfx_page_show_with_item(g_draw_page, g_cursor.held_item, g_cursor.held_identified)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
-/* NEAR MISS (round 45, module 0x23f70 -oa, 6 lines, 326/326 without filler): the original keeps r in eax (the call's result register) and forms the bound in ecx with `lea ecx,[eax+4]`, and the record offset as `imul eax,edx,0x248`; ours computes r in ecx and adds in place, and multiplies in edx. Tried (5 compiles, all equal): bound as its own variable, r in two statements, unsigned r with either cast. */
+/* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct cursor_state g_cursor`, include/records.h; `gfx_page_show_with_item(g_draw_page, g_cursor.held_item, g_cursor.held_identified)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,MEMBER_SIZE`); as a record they are none and both fall the original way. Nothing else changed. */
+/* NEAR MISS (round 45, module 0x23f70 -oa, 6 lines, 326/326 without filler): the original keeps r in eax (the call's result register) and forms the bound in ecx with `lea ecx,[eax+4]`, and the record offset as `imul eax,edx,MEMBER_SIZE`; ours computes r in ecx and adds in place, and multiplies in edx. Tried (5 compiles, all equal): bound as its own variable, r in two statements, unsigned r with either cast. */
 /* Round 42: the flag loop indexes (&g_dialogue_member_greyed)[k] (recipe 127) instead of stepping an offset variable: identical code; the offset variable was a leftover device. `for (k = 0, best = 0; ...)` (round 36's zero-store order, which the file did not carry): 9 -> 6 instruction lines (328/326). Left: the two ties of round 36 (r / shr temp, remainder / product); bound variable, unsigned r, declaration orders (7 more compiles): same 6. */
-/* Round 37 (real 10.0a, module m23f70 -oa, 10 compiles): on the for (k = 0, best = 0; ...) form (5 lines, ties (1) t8 / r and (2) t10 / t9 left) the replay allows only: a node of savings 0..83 inserted at pre-sort 0 or 5 or after t44 (31), one of 202..405 at 18 (among the -oa memory nodes), or a temp moved to 17 / 30. Tried: r = rand() * 6; r = (unsigned)r >> 15 (r109: n 31, 10-13 lines), best = best % 4, r declared in a block around the first loop, the + 4 folded into r (both forms), the index form (&g_dialogue_member_greyed)[k] for the off loop (same code, n 32), 0x248 * (k % 4): all 5 lines. g_draw_page (int scalar, byte and dword reads) gets no memory node. */
+/* Round 37 (real 10.0a, module m23f70 -oa, 10 compiles): on the for (k = 0, best = 0; ...) form (5 lines, ties (1) t8 / r and (2) t10 / t9 left) the replay allows only: a node of savings 0..83 inserted at pre-sort 0 or 5 or after t44 (31), one of 202..405 at 18 (among the -oa memory nodes), or a temp moved to 17 / 30. Tried: r = rand() * 6; r = (unsigned)r >> 15 (r109: n 31, 10-13 lines), best = best % 4, r declared in a block around the first loop, the + 4 folded into r (both forms), the index form (&g_dialogue_member_greyed)[k] for the off loop (same code, n 32), MEMBER_SIZE * (k % 4): all 5 lines. g_draw_page (int scalar, byte and dword reads) gets no memory node. */
 /* Round 36 (real 10.0a, module m23f70 -oa, 54 compiles + replay): three independent pieces. (1) r / shr result t8 tie at 86 (r takes ECX through t14's hint; needs t8 before r), (2) remainder t9 / product t10 tie at 202 (needs t10 first so the product takes EAX), (3) the xor order k before best: `for (k = 0, best = 0; ...)` gives it (with (1)+(2) forced: MATCH; alone 5 lines). Replay on that form: no single removal; insert a node of savings <= 86 after the named block, or one of 0..83 at pre-sort 0/5; r last in the named block (828 of 5040 named orders) - but all 24 declaration orders x 2 forms leave r second (its position follows first definition, not declaration); a named loop bound n (5 forms) is propagated away. Open: a source form that creates r's node later. */
-/* Round 31 (real 10.0a, module m23f70 -oa, 13 compiles): loop bound 4 + r, unsigned r, a named bound n (two placements), the + 4 folded into r, r + 4 > k, rand() * 6 / 0x8000, cast placement, best first, 0x248 * (k % 4), k & 3: 8-10 lines; r and r + 4 stay coalesced. */
+/* Round 31 (real 10.0a, module m23f70 -oa, 13 compiles): loop bound 4 + r, unsigned r, a named bound n (two placements), the + 4 folded into r, r + 4 > k, rand() * 6 / 0x8000, cast placement, best first, MEMBER_SIZE * (k % 4), k & 3: 8-10 lines; r and r + 4 stay coalesced. */
 /* Round 29 (real 10.0a, module m23f70 -oa, 6 compiles): 8 lines; the original keeps rand()*6>>15 in eax and forms the loop bound r + 4 in ecx (lea ecx,[eax+4]); ours computes in ecx and adds in place. r = (..) + 4 with k < r, best = 0 before or after, 4 + r, r += 4: same code or worse (13). */
-/* NEAR MISS (round 22): 15 lines in module 0x23f70 (-oa; was 19). Fixed: the second loop initialises k before off (`for (k = 0, off = 0; ...)`, the order of the original's xor eax / xor edx). Left: (1) r is coalesced with the loop bound r + 4 in ecx (original: r in eax from rand, `lea ecx,[eax+4]`); (2) the (k % 4) * 0x248 product is made in place in edx (original into eax, which the 16-bit load then reuses). Instrument gate IDENTICAL: t10 (remainder) / t11 (product) both savings 202 and t11 takes t10's register; r (86) gets its hint to ecx from r + 4 (126). Tried: best = 0 before the rand call, three declaration orders, the party record as g_party + i * 0x248 + 0x10, no -oa (18). 9 real compiles. */
+/* NEAR MISS (round 22): 15 lines in module 0x23f70 (-oa; was 19). Fixed: the second loop initialises k before off (`for (k = 0, off = 0; ...)`, the order of the original's xor eax / xor edx). Left: (1) r is coalesced with the loop bound r + 4 in ecx (original: r in eax from rand, `lea ecx,[eax+4]`); (2) the (k % 4) * MEMBER_SIZE product is made in place in edx (original into eax, which the 16-bit load then reuses). Instrument gate IDENTICAL: t10 (remainder) / t11 (product) both savings 202 and t11 takes t10's register; r (86) gets its hint to ecx from r + 4 (126). Tried: best = 0 before the rand call, three declaration orders, the party record as g_party + i * MEMBER_SIZE + 0x10, no -oa (18). 9 real compiles. */
 /* dialogue_speak_answer @ 00025e38: pick a random able party member to speak and open the dialogue panel for them */
 int rand(void); void *memset(void *, int, unsigned);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);

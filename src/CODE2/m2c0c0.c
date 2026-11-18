@@ -2,7 +2,7 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 #include "records.h"
 int g_quest_flags[8];
-/* the party records, 4 x 0x248 bytes at 0x718e0, are one object (include/chars.h, docs/BSS.md) */
+/* the party records, 4 x MEMBER_SIZE bytes at 0x718e0, are one object (include/chars.h, docs/BSS.md) */
 struct party_member g_party[4];   /* the four character records (include/records.h, include/chars.h) */
 unsigned short g_level_map[128 * 128];   /* the map: one cell word per square */
 char g_sintab_table_dl[640];
@@ -247,8 +247,8 @@ void hud_party_say(int i, int s)
     dialogue_expand_alternatives(g_text_buf, buf, 0x800);
     n = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
     n++;
-    pic = *(unsigned char *)(M000718e0_iO + i * 0x248 + 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
-    if (*(unsigned short *)(M000718e0_iO + i * 0x248 + 0x10) & 0x100) pic += 0x2e;
+    pic = *(unsigned char *)(M000718e0_iO + i * MEMBER_SIZE + 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * MEMBER_SIZE + 0x12);
+    if (*(unsigned short *)(M000718e0_iO + i * MEMBER_SIZE + 0x10) & 0x100) pic += 0x2e;
     ui_draw_stone_frame(g_draw_page, 0x20, 0x50, n * 0xc + 0x5e, 0xa0);
     gfx_draw_res(0, 0x24, 0x86, pic, 1);
     gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
@@ -279,7 +279,7 @@ void hud_party_say(int i, int s)
 int rand(void);
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
 
-#define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * 0x248))
+#define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * MEMBER_SIZE))
 int party_random_able_member(void)
 {
     int k, start;
@@ -766,12 +766,12 @@ void party_expire_hand_timers(void)
     unsigned t = clock_game_ticks();
     int k, j;
     for (k = 0; k < 4; k++) {
-        if (!(*(unsigned short *)((char *)&M000718f0_hO + k * 0x248) & 0x8000)) {
+        if (!(*(unsigned short *)((char *)&M000718f0_hO + k * MEMBER_SIZE) & 0x8000)) {
             for (j = 0; j < 2; j++) {
-                if (*(unsigned *)((char *)&g_member0_runtime + (k * 0x248 + j * 4)) != 0 && *(unsigned *)((char *)&g_member0_runtime + (k * 0x248 + j * 4)) <= t) { g_portrait_dirty[k] = 1; *(unsigned *)((char *)&g_member0_runtime + (k * 0x248 + j * 4)) = 0; }
+                if (*(unsigned *)((char *)&g_member0_runtime + (k * MEMBER_SIZE + j * 4)) != 0 && *(unsigned *)((char *)&g_member0_runtime + (k * MEMBER_SIZE + j * 4)) <= t) { g_portrait_dirty[k] = 1; *(unsigned *)((char *)&g_member0_runtime + (k * MEMBER_SIZE + j * 4)) = 0; }
             }
             for (j = 0; j < 3; j++) {
-                if (*(unsigned *)((char *)&g_member0_ready_time + (k * 0x248 + j * 4)) != 0 && *(unsigned *)((char *)&g_member0_ready_time + (k * 0x248 + j * 4)) <= t) { g_portrait_dirty[k] = 1; *(unsigned *)((char *)&g_member0_ready_time + (k * 0x248 + j * 4)) = 0; }
+                if (*(unsigned *)((char *)&g_member0_ready_time + (k * MEMBER_SIZE + j * 4)) != 0 && *(unsigned *)((char *)&g_member0_ready_time + (k * MEMBER_SIZE + j * 4)) <= t) { g_portrait_dirty[k] = 1; *(unsigned *)((char *)&g_member0_ready_time + (k * MEMBER_SIZE + j * 4)) = 0; }
             }
         }
     }
@@ -859,7 +859,7 @@ void clock_advance_time(void)
             sky_hourly_update();
             d -= 0x438;
             if ((g_time_of_day & 0xffff0000) == 0) {
-                for (k = 0, off = 0; k < 4; k++, off += 0x248) {
+                for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
                     if (CH16(off) < 0x4000) {
                         if (*((signed char *)&g_member0_class0 + off) == 1) ((struct ST *)((char *)&g_member0_priest_slot + off))->f = 0x11;
                         if (HP(off) < MAXHP(off)) {
@@ -869,7 +869,7 @@ void clock_advance_time(void)
                     }
                 }
             }
-            for (k = 0, off = 0; k < 4; k++, off += 0x248) {
+            for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
                 if ((CH16(off) < 0x4000 || *((unsigned char *)&g_member0_race + off) != 5) && party_wears_ring(k, 0x47) && HP(off) < MAXHP(off)) {
                     g_portrait_dirty[k] = 1;
                     HP(off)++;
@@ -978,7 +978,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 extern void gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
-#define CH(i, o) (M000718e0_iO + (i) * 0x248 + (o))
+#define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
 void hud_draw_hand_button(int i, int h, int st)
 {
     int y, it, off;
@@ -1197,7 +1197,7 @@ void view_render_frame(void)
 /* party_status_icon @ 0002f3fc: status icon of party member i */
 #include "chars.h"
 
-#define CH10(i) (*(unsigned short *)((char *)&M000718f0_hO + (i) * 0x248))
+#define CH10(i) (*(unsigned short *)((char *)&M000718f0_hO + (i) * MEMBER_SIZE))
 int party_status_icon(int i)
 {
     int r = 2;
@@ -1224,10 +1224,10 @@ extern char *str_int_to_dec(int);
 extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
 extern int g_res_base_hud, g_spellpanel_member[];
 
-#define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * 0x248))
-#define RS(o) (*(short *)(M000718e0_iO + (o) + k * 0x248))
-#define RI(o) (*(int *)(M000718e0_iO + (o) + k * 0x248))
-#define RB(o) (M000718e0_iO[(o) + k * 0x248])
+#define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
+#define RS(o) (*(short *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
+#define RI(o) (*(int *)(M000718e0_iO + (o) + k * MEMBER_SIZE))
+#define RB(o) (M000718e0_iO[(o) + k * MEMBER_SIZE])
 void hud_draw_party_panels(int flip)
 {
     int k, y, vis, p, r, face, pct, yy, x;

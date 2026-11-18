@@ -140,9 +140,9 @@ int chargen_wait_choice(void) { int r, v, x, y; while (cursor_poll_buttons()); f
 
 /* ---- from build/var/mod/parts/p104b0.c */
  /* module prototype */
-/* Round 32: matches under -ol (the module set; flags.csv now -ol) with the step-5 record index as k (k = g_chargen_slot; g_chargen_made[k], k * 0x248): k is then a variable with uses in several steps and its step-1/step-4 instances stay in its home ebx; without -ol 410/409. */
+/* Round 32: matches under -ol (the module set; flags.csv now -ol) with the step-5 record index as k (k = g_chargen_slot; g_chargen_made[k], k * MEMBER_SIZE): k is then a variable with uses in several steps and its step-1/step-4 instances stay in its home ebx; without -ol 410/409. */
 /* chargen_draw_sheet_panel: draws a panel of the current record (g_chargen_slot) up to step; k doubles as the record offset in steps 1 and 4 (that is what puts it in ebx). Round 25: the round-24 "state carried between functions" reading is withdrawn: the record offset goes to eax only under -ol (alone, after a 60-statement synthetic function, and in module 0x10010 alike: 4 lines); without -ol it matches alone, after a predecessor and in the module. So module 0x10010 has a flag conflict here (-ol for chargen_draw_card_label, chargen_deal_cards, chargen_pick_card_anim, chargen_allowed_classes ...), not a context effect; tried under -ol: a separate offset variable, c in the loop block, k = R as its own statement, int c, k (8 real compiles). Round 27 (re-derived, 0 compiles): the original recomputes R inside the step-3 loop (imul eax per iteration, k in ebx), so the loop has no invariant hoisted even under -ol; the only -ol effect here is on the dead step-1/step-4 instances of k (k = R, never read before k = 2 / the end): without -ol 9.5b keeps them in k's home ebx, with -ol they become their own temporaries and take eax. A source for -ol needs those instances live: the most likely untested form is k read after the step-1/step-4 calls (e.g. the step-2 and step-5 record reads written through k, g_chargen_party_race[k], which the original's fresh imul in step 2 argues against) - not tested for lack of budget */
-#define R (g_chargen_slot * 0x248)
+#define R (g_chargen_slot * MEMBER_SIZE)
 
 #define g_chargen_party_sex (*(unsigned char (*)[])((char *)&g_chargen_party + 19)) /* STANDIN: view, g_chargen_party + 0x13 */
 #define g_chargen_party_race (*(unsigned char (*)[])((char *)&g_chargen_party + 20)) /* STANDIN: view, g_chargen_party + 0x14 */
@@ -554,7 +554,7 @@ extern void res_sprite_free(void *), gfx_set_draw_page(int);
 extern unsigned char g_fade_tables[];
 #define g_chargen_party1_face (*(signed char *)((char *)&g_chargen_party + 602)) /* STANDIN: view, g_chargen_party + 0x25a */
 
-#define g_chargen_party1_name ((char *)((char *)&g_chargen_party + 584)) /* STANDIN: view, g_chargen_party + 0x248 */
+#define g_chargen_party1_name ((char *)((char *)&g_chargen_party + 584)) /* STANDIN: view, g_chargen_party + MEMBER_SIZE */
 extern char g_chargen_text_buf[];
 
 void chargen_build_member_cards(void)
@@ -606,7 +606,7 @@ extern int chargen_wait_choice(void); /* module prototype */
 extern void gfx_set_draw_page(int);
 #define M00036808_eu ((short *)((char *)&g_chargen_party_flags)) /* STANDIN: the first bytes of the object */
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
-void chargen_review_member(void) { int done, r; g_card2_old = g_card2_next; g_card3_old = g_card3_next; g_card2_next = 0x2f; g_card3_next = 0x30; chargen_flip_cards(0, 6); gfx_set_draw_page(g_draw_page); chargen_draw_sheet_panel(6); cursor_flip_page_copy_rect(*(int *)&g_draw_page, 0xc8, 0, 0xc8, 0x140); g_draw_page ^= 1; done = 0; do { r = chargen_wait_choice(); switch (r) { case 4: *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0x8000; g_chargen_made[g_chargen_slot] = 0; g_caption_bottom = 2; case 3: done = 1; } } while (!done); g_card2_old = g_card2_next; g_card3_old = g_card3_next; g_card2_next = 1; g_card3_next = 1; chargen_build_member_cards(); chargen_flip_cards(0, 6); }
+void chargen_review_member(void) { int done, r; g_card2_old = g_card2_next; g_card3_old = g_card3_next; g_card2_next = 0x2f; g_card3_next = 0x30; chargen_flip_cards(0, 6); gfx_set_draw_page(g_draw_page); chargen_draw_sheet_panel(6); cursor_flip_page_copy_rect(*(int *)&g_draw_page, 0xc8, 0, 0xc8, 0x140); g_draw_page ^= 1; done = 0; do { r = chargen_wait_choice(); switch (r) { case 4: *(short *)((char *)M00036808_eu + g_chargen_slot * MEMBER_SIZE) = 0x8000; g_chargen_made[g_chargen_slot] = 0; g_caption_bottom = 2; case 3: done = 1; } } while (!done); g_card2_old = g_card2_next; g_card3_old = g_card3_next; g_card2_next = 1; g_card3_next = 1; chargen_build_member_cards(); chargen_flip_cards(0, 6); }
 
 /* ---- from build/var/mod/parts/p11cd0.c */
 extern int chargen_wait_choice(void); /* module prototype */
@@ -621,7 +621,7 @@ extern void res_sprite_free(void *);
 #define g_chargen_party_runtime0 ((int *)((char *)&g_chargen_party_inv_tail + 169)) /* STANDIN: view, g_chargen_party_inv_tail + 0xa9 */
 #define g_chargen_party_runtime1 ((int *)((char *)&g_chargen_party_inv_tail + 173)) /* STANDIN: view, g_chargen_party_inv_tail + 0xad */
 extern int g_chargen_slot; extern unsigned char g_chargen_made[], g_chargen_made_1;  extern void *g_member_card_0, *g_member_card_1;
-void chargen_step_select_member(void) { int done, k; unsigned r; chargen_build_member_cards(); if (g_chargen_made[0] && g_chargen_made_1) chargen_setup_screen(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 1, -1, -1); else chargen_setup_screen(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 2, -1, -1); done = 0; do { r = chargen_wait_choice(); if (r > 0) { if (r >= 3 && r <= 4) { k = r - 3; g_chargen_slot = k; if (g_chargen_made[k]) chargen_review_member(); else { chargen_pick_card_anim(-1, -1, -1, -1); ++g_chargen_step; g_chargen_slot = k; k *= 0x248; *(int *)((char *)g_chargen_party_runtime0 + k) = 0; *(int *)((char *)g_chargen_party_runtime1 + k) = 0; done = 1; } } } else { g_chargen_slot = -1; done = 1; } } while (!done); if (g_member_card_0) { res_sprite_free(g_member_card_0); g_member_card_0 = 0; } if (g_member_card_1) { res_sprite_free(g_member_card_1); g_member_card_1 = 0; } }
+void chargen_step_select_member(void) { int done, k; unsigned r; chargen_build_member_cards(); if (g_chargen_made[0] && g_chargen_made_1) chargen_setup_screen(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 1, -1, -1); else chargen_setup_screen(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 2, -1, -1); done = 0; do { r = chargen_wait_choice(); if (r > 0) { if (r >= 3 && r <= 4) { k = r - 3; g_chargen_slot = k; if (g_chargen_made[k]) chargen_review_member(); else { chargen_pick_card_anim(-1, -1, -1, -1); ++g_chargen_step; g_chargen_slot = k; k *= MEMBER_SIZE; *(int *)((char *)g_chargen_party_runtime0 + k) = 0; *(int *)((char *)g_chargen_party_runtime1 + k) = 0; done = 1; } } } else { g_chargen_slot = -1; done = 1; } } while (!done); if (g_member_card_0) { res_sprite_free(g_member_card_0); g_member_card_0 = 0; } if (g_member_card_1) { res_sprite_free(g_member_card_1); g_member_card_1 = 0; } }
 
 /* ---- from build/var/mod/parts/p11dd8.c */
 extern int chargen_wait_choice(void); /* module prototype */
@@ -641,7 +641,7 @@ extern int chargen_wait_choice(void); /* module prototype */
  /* module prototype */
  /* module prototype */
 #define gfx_draw_image_remap ((void (*)(int, int, int, int, int))gfx_draw_image_remap)
-struct CHR { char b[0x248]; };
+struct CHR { char b[MEMBER_SIZE]; };
 extern unsigned char *g_text_font; extern int g_text_colour_map_ptr, g_text_col, g_text_row, g_chargen_slot; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image(int, int, int, int);
  
@@ -859,7 +859,7 @@ void chargen_step_class(void)
     k = 0;
     res = 0;
     shown = res;
-    for (i = 0; i < 3; i++) M0003680d_eu[g_chargen_slot * 0x248 + i] = 0xff;
+    for (i = 0; i < 3; i++) M0003680d_eu[g_chargen_slot * MEMBER_SIZE + i] = 0xff;
     state = 0;
     for (slot = 0; slot < 3 && res != -1 && !state; slot++) {
         if (!chargen_allowed_classes(b, slot)) break;
@@ -899,7 +899,7 @@ void chargen_step_class(void)
             k = chargen_wait_choice();
             if (k && k != 0xff) {
                 if (b[k - 1] != 0x15) {
-                    M0003680d_eu[g_chargen_slot * 0x248 + slot] = k - 1;
+                    M0003680d_eu[g_chargen_slot * MEMBER_SIZE + slot] = k - 1;
                     res = 1;
                     state = res;
                 }
@@ -908,7 +908,7 @@ void chargen_step_class(void)
                 state = 2;
             } else if (k == 0) {
                 if (slot) {
-                    for (i = 0; i < 3; i++) M0003680d_eu[g_chargen_slot * 0x248 + i] = 0xff;
+                    for (i = 0; i < 3; i++) M0003680d_eu[g_chargen_slot * MEMBER_SIZE + i] = 0xff;
                     slot = -1;
                 } else res = -1;
                 state = 1;
@@ -930,7 +930,7 @@ void chargen_step_class(void)
 /* chargen_allowed_alignments */
 #define g_chargen_party_class2 ((unsigned char *)((char *)&g_chargen_party + 23)) /* STANDIN: view, g_chargen_party + 0x17 */
 void *memset(void *, int, unsigned); extern int g_chargen_slot; 
-void chargen_allowed_alignments(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 1; if (M0003680d_eu[g_chargen_slot * 0x248] == 1) { memset(f, 0, 0x18); f[0] = 1; return; } if (M0003680d_eu[g_chargen_slot * 0x248] == 5 || M0003680e_eu[g_chargen_slot * 0x248] == 5 || g_chargen_party[g_chargen_slot].cls[2] == CLASS_THIEF) f[0] = 0; if (M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680e_eu[g_chargen_slot * 0x248] == 2) { f[1] = 0; f[3] = 0; f[5] = 0; } }
+void chargen_allowed_alignments(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 1; if (M0003680d_eu[g_chargen_slot * MEMBER_SIZE] == 1) { memset(f, 0, 0x18); f[0] = 1; return; } if (M0003680d_eu[g_chargen_slot * MEMBER_SIZE] == 5 || M0003680e_eu[g_chargen_slot * MEMBER_SIZE] == 5 || g_chargen_party[g_chargen_slot].cls[2] == CLASS_THIEF) f[0] = 0; if (M0003680d_eu[g_chargen_slot * MEMBER_SIZE] == 2 || M0003680e_eu[g_chargen_slot * MEMBER_SIZE] == 2) { f[1] = 0; f[3] = 0; f[5] = 0; } }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -995,7 +995,7 @@ void chargen_step_portrait(void)
         gfx_set_draw_page(M00037138_eu);
         if (!first) for (k = 0; k < 6; k++) g_card_state[k].a = g_card_state[k].b;
         for (k = 0; k < 6; k++) {
-            if (g_chargen_party_sex[(g_chargen_slot ^ 1) * 0x248] == g && g_chargen_made[g_chargen_slot ^ 1] && g_chargen_party_face[(g_chargen_slot ^ 1) * 0x248] == page + k) {
+            if (g_chargen_party_sex[(g_chargen_slot ^ 1) * MEMBER_SIZE] == g && g_chargen_made[g_chargen_slot ^ 1] && g_chargen_party_face[(g_chargen_slot ^ 1) * MEMBER_SIZE] == page + k) {
                 g_card_state[k].b = 0x15;
                 ok[k] = 0;
             } else if (page + k == 0x11) {
@@ -1063,7 +1063,7 @@ void *memset(void *, int, unsigned);
 extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
 extern int pf_key_get(void), text_width(char *, int), text_char_width(int, int);
 
-void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; pf_ticks(); key = 0; n = 0; memset(M000367f8_eu + g_chargen_slot * 0x248, 0, 0x10); M000367f8_eu[g_chargen_slot * 0x248] = 0; text_set_pos(x, 0xa0);
+void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; pf_ticks(); key = 0; n = 0; memset(M000367f8_eu + g_chargen_slot * MEMBER_SIZE, 0, 0x10); M000367f8_eu[g_chargen_slot * MEMBER_SIZE] = 0; text_set_pos(x, 0xa0);
     while (key != 0xd) {
         gfx_set_draw_page(g_draw_page);
         key = text_get_col();
@@ -1089,14 +1089,14 @@ void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int 
         if (key == 8) {
             if (n) {
                 pf_video_fill_rect(x, 0x88, 10, 0x30, 0x5f);
-                M000367f8_eu[--n + g_chargen_slot * 0x248] = 0;
+                M000367f8_eu[--n + g_chargen_slot * MEMBER_SIZE] = 0;
             }
         } else if ((key >= 'A' && key <= 'Z' || key == ' ' || key >= '0' && key <= '9') && n < max) {
-            w = text_width(M000367f8_eu + g_chargen_slot * 0x248, 0);
-            if (text_char_width((signed char)key, 0) + w < 0x30) { M000367f8_eu[n + g_chargen_slot * 0x248] = key; n++; }
+            w = text_width(M000367f8_eu + g_chargen_slot * MEMBER_SIZE, 0);
+            if (text_char_width((signed char)key, 0) + w < 0x30) { M000367f8_eu[n + g_chargen_slot * MEMBER_SIZE] = key; n++; }
         }
         pf_video_fill_rect(x, 0x88, 10, 0x30, 0x5f);
-        text_draw_centred(x, 0x88, 0x30, M000367f8_eu + g_chargen_slot * 0x248, 0);
+        text_draw_centred(x, 0x88, 0x30, M000367f8_eu + g_chargen_slot * MEMBER_SIZE, 0);
     }
 }
 
@@ -1109,7 +1109,7 @@ void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int 
 #define M000367f8_eu ((char *)g_chargen_party)
 /* chargen_enter_name */
 extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *), text_draw_centred(int, int, int, char *, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int g_chargen_slot; 
-void chargen_enter_name(void) { chargen_setup_screen(6, -1, -1, -1, -1, -1, -1, -1, 0x14, -1, -1, -1, 0x2e); gfx_set_draw_page(g_draw_page); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); cursor_flip_page(*(int *)&g_draw_page); g_draw_page ^= 1; chargen_edit_name(0x93, 0xf); if (g_card_sprite_name) res_sprite_free(g_card_sprite_name); gfx_set_draw_page(g_draw_page); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); text_draw_centred(0x93, 0x88, 0x30, M000367f8_eu + g_chargen_slot * 0x248, 0); g_card_sprite_name = gfx_grab_sprite(0x5b, 0x88, 0x7a, 0x30, 0xff); g_card7_old = 0; g_card7_next = 1; chargen_pick_card_anim(-1, -1, -1, -1); }
+void chargen_enter_name(void) { chargen_setup_screen(6, -1, -1, -1, -1, -1, -1, -1, 0x14, -1, -1, -1, 0x2e); gfx_set_draw_page(g_draw_page); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); cursor_flip_page(*(int *)&g_draw_page); g_draw_page ^= 1; chargen_edit_name(0x93, 0xf); if (g_card_sprite_name) res_sprite_free(g_card_sprite_name); gfx_set_draw_page(g_draw_page); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); text_draw_centred(0x93, 0x88, 0x30, M000367f8_eu + g_chargen_slot * MEMBER_SIZE, 0); g_card_sprite_name = gfx_grab_sprite(0x5b, 0x88, 0x7a, 0x30, 0xff); g_card7_old = 0; g_card7_next = 1; chargen_pick_card_anim(-1, -1, -1, -1); }
 
 #undef g_card_sprite_name
 #undef M000367f8_eu
@@ -1121,7 +1121,7 @@ extern int chargen_wait_choice(void); /* module prototype */
 /* chargen_keep_or_delete: run the "keep this character" dialog until it is answered: 3 = keep (back to the roll screen), 4 = done */
  
 extern int g_chargen_slot; extern unsigned char g_chargen_made[]; 
-void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&g_chargen_slot + 4))--; /* STANDIN: plain view of g_chargen_step through its neighbour: dec dword ptr */ do { s = g_chargen_step; g_chargen_step = 0; r = chargen_wait_choice(); g_chargen_step = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); g_chargen_made[g_chargen_slot] = 1; *(short *)((char *)M00036808_eu + g_chargen_slot * 0x248) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); g_chargen_made[g_chargen_slot] = 0; g_chargen_party[g_chargen_slot].status |= MEMBER_GONE; done = 1; break; } } while (!done); }
+void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&g_chargen_slot + 4))--; /* STANDIN: plain view of g_chargen_step through its neighbour: dec dword ptr */ do { s = g_chargen_step; g_chargen_step = 0; r = chargen_wait_choice(); g_chargen_step = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); g_chargen_made[g_chargen_slot] = 1; *(short *)((char *)M00036808_eu + g_chargen_slot * MEMBER_SIZE) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); g_chargen_made[g_chargen_slot] = 0; g_chargen_party[g_chargen_slot].status |= MEMBER_GONE; done = 1; break; } } while (!done); }
 
 /* ---- from build/var/mod/parts/p13208.c */
 #define M0003680f_eu ((signed char *)g_chargen_party_class2)
@@ -1130,7 +1130,7 @@ void chargen_keep_or_delete(void) { int done, s, r; ++g_chargen_step; chargen_se
 
 #define g_chargen_party_level0 ((unsigned short *)((char *)&g_chargen_party + 32)) /* STANDIN: view, g_chargen_party + 0x20 */
 extern int g_chargen_slot;   extern unsigned short g_class_xp_table[];
-#define P (g_chargen_slot * 0x248)
+#define P (g_chargen_slot * MEMBER_SIZE)
 void chargen_set_start_levels(void) { int n, k, lv; n = 1; if (g_chargen_party[g_chargen_slot].cls[1] != -1) n = 2; if (M0003680f_eu[P] != -1) n++; for (k = 0; k < n; k++) { g_chargen_party[g_chargen_slot].xp[k] = 35004 / n; for (lv = 0; lv < 20; lv++) if ((unsigned)g_chargen_party[g_chargen_slot].xp[k] / 1000 < *(unsigned short *)((char *)g_class_xp_table + g_chargen_party[g_chargen_slot].cls[k] * 40 + lv * 2)) break; *(unsigned short *)((char *)g_chargen_party_level0 + k * 2 + P) = lv; } }
 
 #undef M0003680f_eu
@@ -1140,7 +1140,7 @@ void chargen_set_start_levels(void) { int n, k, lv; n = 1; if (g_chargen_party[g
 /* chargen_roll_age */
 #define g_chargen_party_age ((char *)((char *)&g_chargen_party + 24)) /* STANDIN: view, g_chargen_party + 0x18 */
  extern int g_chargen_slot; extern unsigned char g_age_base[], g_age_dice_count[], g_age_dice_sides[]; 
-void chargen_roll_age(void) { int i = g_chargen_slot * 0x248, c = g_chargen_party_race[i] * 3; *(unsigned short *)(g_chargen_party_age + i) = g_age_base[c]; *(unsigned short *)(g_chargen_party_age + i) += dice_roll(g_age_dice_count[c], g_age_dice_sides[c], 0, 0); }
+void chargen_roll_age(void) { int i = g_chargen_slot * MEMBER_SIZE, c = g_chargen_party_race[i] * 3; *(unsigned short *)(g_chargen_party_age + i) = g_age_base[c]; *(unsigned short *)(g_chargen_party_age + i) += dice_roll(g_age_dice_count[c], g_age_dice_sides[c], 0, 0); }
 
 /* ---- from build/var/mod/parts/p1334c.c */
  /* module prototype */
@@ -1149,7 +1149,7 @@ void chargen_roll_age(void) { int i = g_chargen_slot * 0x248, c = g_chargen_part
 /* chargen_roll_abilities: roll the six ability scores (3d6) of the current character and the exceptional strength percentile */
 #define g_chargen_party_str (*(unsigned char (*)[])((char *)&g_chargen_party + 50)) /* STANDIN: view, g_chargen_party + 0x32 */
 #define g_chargen_party_str_pct (*(unsigned char (*)[])((char *)&g_chargen_party + 62)) /* STANDIN: view, g_chargen_party + 0x3e */
-void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_roll_abilities(void) { int k; memset(&g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED], 0, 14); for (k = 0; k < 6; k++) g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] >= 0x12 && g_chargen_party[g_chargen_slot].race != RACE_HALFLING && (M0003680d_eu[g_chargen_slot * 0x248] == 1 || M0003680d_eu[g_chargen_slot * 0x248] == 2 || M0003680d_eu[g_chargen_slot * 0x248] == 0 || M0003680e_eu[g_chargen_slot * 0x248] == 0 || g_chargen_party[g_chargen_slot].cls[2] == CLASS_FIGHTER)) g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] = dice_roll(1, 100, 0, 0); }
+void *memset(void *, int, unsigned);  extern int g_chargen_slot; void chargen_roll_abilities(void) { int k; memset(&g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED], 0, 14); for (k = 0; k < 6; k++) g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] >= 0x12 && g_chargen_party[g_chargen_slot].race != RACE_HALFLING && (M0003680d_eu[g_chargen_slot * MEMBER_SIZE] == 1 || M0003680d_eu[g_chargen_slot * MEMBER_SIZE] == 2 || M0003680d_eu[g_chargen_slot * MEMBER_SIZE] == 0 || M0003680e_eu[g_chargen_slot * MEMBER_SIZE] == 0 || g_chargen_party[g_chargen_slot].cls[2] == CLASS_FIGHTER)) g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] = dice_roll(1, 100, 0, 0); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -1176,43 +1176,43 @@ void chargen_apply_limits(void)
     int cls;
     race = g_chargen_party[g_chargen_slot].race;
     for (k = 0; k < 6; k++) {
-        if (g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] < g_race_ability_min_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
-            g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = g_race_ability_min_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
-        if (g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] > g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
-            g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
+        if (g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] < g_race_ability_min_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
+            g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] = g_race_ability_min_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
+        if (g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] > g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k])
+            g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] = g_race_ability_max[race * 12 + k * 2] + g_race_ability_adjust[race * 6 + k];
     }
     if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] == 18 && g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] == 0)
         g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED]++;
     if (g_chargen_party[g_chargen_slot].ability[ABIL_STR][AB_ROLLED] < 18 || !(g_chargen_party[g_chargen_slot].cls[0] == CLASS_PALADIN || g_chargen_party[g_chargen_slot].cls[0] == CLASS_RANGER
-        || g_chargen_party[g_chargen_slot].cls[1] == CLASS_RANGER || M0003680f_eu[g_chargen_slot * 0x248] == 2 || g_chargen_party[g_chargen_slot].cls[0] == CLASS_FIGHTER
-        || g_chargen_party[g_chargen_slot].cls[1] == CLASS_FIGHTER || M0003680f_eu[g_chargen_slot * 0x248] == 0))
+        || g_chargen_party[g_chargen_slot].cls[1] == CLASS_RANGER || M0003680f_eu[g_chargen_slot * MEMBER_SIZE] == 2 || g_chargen_party[g_chargen_slot].cls[0] == CLASS_FIGHTER
+        || g_chargen_party[g_chargen_slot].cls[1] == CLASS_FIGHTER || M0003680f_eu[g_chargen_slot * MEMBER_SIZE] == 0))
         g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED] = 0;
     for (k = 0; k < 6; k++)
         for (j = 0; j < 3; j++)
-            if (g_chargen_party[g_chargen_slot].cls[j] != -1 && g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] < g_class_ability_min[k * 15 + g_chargen_party[g_chargen_slot].cls[j]])
-                { tl5a = g_class_ability_min[k * 15 + g_chargen_party[g_chargen_slot].cls[j]]; g_chargen_party_str[g_chargen_slot * 0x248 + k * 2] = tl5a; } /* STANDIN: byte copy through a named temp: the late split temp of this store (pre-sort pos 5) becomes an in-block node at the head of the j-loop group (pos 24) */
+            if (g_chargen_party[g_chargen_slot].cls[j] != -1 && g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] < g_class_ability_min[k * 15 + g_chargen_party[g_chargen_slot].cls[j]])
+                { tl5a = g_class_ability_min[k * 15 + g_chargen_party[g_chargen_slot].cls[j]]; g_chargen_party_str[g_chargen_slot * MEMBER_SIZE + k * 2] = tl5a; } /* STANDIN: byte copy through a named temp: the late split temp of this store (pre-sort pos 5) becomes an in-block node at the head of the j-loop group (pos 24) */
     n = 1;
     if (g_chargen_party[g_chargen_slot].cls[1] != -1) n = 2;
-    if (M0003680f_eu[g_chargen_slot * 0x248] != -1) n++;
+    if (M0003680f_eu[g_chargen_slot * MEMBER_SIZE] != -1) n++;
     g_hp_max = 0;
     g_hp_min = 99;
     for (k = 0; k < n; k++) {
         int c, d, sum;
         c = g_chargen_party[g_chargen_slot].cls[k];
         sum = 0;
-        for (j = 0; j < *(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2); j++) {
+        for (j = 0; j < *(short *)((char *)M00036818_eu + g_chargen_slot * MEMBER_SIZE + k * 2); j++) {
             d = g_class_hit_die[c];
             if (d < 1) d = 1;
             sum += d;
         }
         g_hp_max += sum;
-        if (*(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2) < g_hp_min)
-            g_hp_min = *(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2);
+        if (*(short *)((char *)M00036818_eu + g_chargen_slot * MEMBER_SIZE + k * 2) < g_hp_min)
+            g_hp_min = *(short *)((char *)M00036818_eu + g_chargen_slot * MEMBER_SIZE + k * 2);
     }
     mx = 0;
     for (k = 0; k < n; k++)
-        if (*(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2) > mx)
-            mx = *(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2);
+        if (*(short *)((char *)M00036818_eu + g_chargen_slot * MEMBER_SIZE + k * 2) > mx)
+            mx = *(short *)((char *)M00036818_eu + g_chargen_slot * MEMBER_SIZE + k * 2);
     cls = g_chargen_party[g_chargen_slot].cls[0];
     if (g_chargen_party[g_chargen_slot].cls[1] == CLASS_RANGER) cls = 2;
     g_hp_max /= n;
@@ -1252,11 +1252,11 @@ void chargen_roll_hit_points(void)
     int k;
     n = 1;
     if (g_chargen_party[g_chargen_slot].cls[1] != -1) n = 2;
-    if (M0003680f_eu[g_chargen_slot * 0x248] != -1) n++;
+    if (M0003680f_eu[g_chargen_slot * MEMBER_SIZE] != -1) n++;
     sum = 0;
     for (k = 0; k < n; k++) {
         cls = g_chargen_party[g_chargen_slot].cls[k];
-        sum += dice_roll(*(short *)((char *)M00036818_eu + g_chargen_slot * 0x248 + k * 2), g_class_hit_die[cls], 0, 0);
+        sum += dice_roll(*(short *)((char *)M00036818_eu + g_chargen_slot * MEMBER_SIZE + k * 2), g_class_hit_die[cls], 0, 0);
     }
     sum /= n;
     sum += g_chargen_buttons[cls / 3][g_chargen_party[g_chargen_slot].ability[ABIL_CON][AB_ROLLED]];
@@ -1296,7 +1296,7 @@ extern signed char g_dex_ac_adjust[];
 
 #define W(a) (*(short *)(a + P))
 
-#define P (g_chargen_slot * 0x248)
+#define P (g_chargen_slot * MEMBER_SIZE)
 void chargen_draw_stat_panel(int y, int x)
 {
     int k, p, q;
@@ -1309,7 +1309,7 @@ void chargen_draw_stat_panel(int y, int x)
         }
         chargen_text_load(g_chargen_text_buf, k + 0x2f);
         text_draw_at(y, x + 1, g_chargen_text_buf, 0);
-        p = g_chargen_slot * 0x248;
+        p = g_chargen_slot * MEMBER_SIZE;
         q = k * 2 + p;
         /* round 76: three branches, the plain form first and last - the compiler merges the two equal calls into the
            original's two blocks, and "%02d" is created ahead of "%02d/%02d" as CONST has them (0x3004c, 0x30054) */
@@ -1385,7 +1385,7 @@ extern void gfx_set_draw_page(int), res_sprite_free(void *);
 
 
 #define PG (*(int *)&g_draw_page)
-#define P (g_chargen_slot * 0x248)
+#define P (g_chargen_slot * MEMBER_SIZE)
 #define ST g_chargen_party_str[P + g_stat_selected * 2]
 #define EX g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED]
 #define C0 M0003680d_eu[P]
@@ -1754,7 +1754,7 @@ void chargen_load_item_types(void) { int fd = pf_file_open_read("OBJECTS.DAT"); 
 #define M00036903_eu ((char *)g_chargen_party_runtime0)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char g_palette[]; 
-void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); gfx_set_palette(g_palette); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(g_palette, 0, 0x300); gfx_set_palette(g_palette); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); *(int *)&g_draw_page = 1; gfx_set_draw_page(g_draw_page); gfx_set_show_page(g_draw_page ^ 1); cursor_init(); memset(g_chargen_party, -1, sizeof g_chargen_party); for (p = 0; p < 4; p++) { g_chargen_party[p].status |= MEMBER_GONE; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
+void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); gfx_set_palette(g_palette); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(g_palette, 0, 0x300); gfx_set_palette(g_palette); pal_load_colours(g_palette, 0, 8, "COLORS", 0x100); *(int *)&g_draw_page = 1; gfx_set_draw_page(g_draw_page); gfx_set_show_page(g_draw_page ^ 1); cursor_init(); memset(g_chargen_party, -1, sizeof g_chargen_party); for (p = 0; p < 4; p++) { g_chargen_party[p].status |= MEMBER_GONE; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * MEMBER_SIZE))[k] = 0; } }
 
 #undef M00036903_eu
 #undef gfx_set_show_page
@@ -1762,7 +1762,7 @@ void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("R
 #define M0003680d_eu ((unsigned char *)g_chargen_party_class0)
 #define M0003680e_eu ((unsigned char *)g_chargen_party_class1)
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].hand_cooldown, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].hand_cooldown); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ability[k][1] = g_chargen_party_str[p * 0x248 + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || g_chargen_party[p].cls[2] == CLASS_CLERIC) g_chargen_party[p].caster |= CASTER_PRIEST; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || g_chargen_party[p].cls[2] == CLASS_MAGE) g_chargen_party[p].caster |= CASTER_MAGE; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
+void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(g_chargen_party[p].hand_cooldown, 0, (char *)&g_chargen_party[p + 1] - (char *)g_chargen_party[p].hand_cooldown); g_chargen_party[p].ac_base = 10; g_chargen_party[p].hp = g_chargen_party[p].hp_max; for (k = 0; k < 7; k++) g_chargen_party[p].ability[k][1] = g_chargen_party_str[p * MEMBER_SIZE + k * 2]; g_chargen_party[p].caster = 0; if (M0003680d_eu[p * MEMBER_SIZE] == 3 || M0003680e_eu[p * MEMBER_SIZE] == 3 || g_chargen_party[p].cls[2] == CLASS_CLERIC) g_chargen_party[p].caster |= CASTER_PRIEST; if (M0003680d_eu[p * MEMBER_SIZE] == 4 || M0003680e_eu[p * MEMBER_SIZE] == 4 || g_chargen_party[p].cls[2] == CLASS_MAGE) g_chargen_party[p].caster |= CASTER_MAGE; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(g_chargen_party, sizeof g_chargen_party, fd); pf_file_close(fd); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu

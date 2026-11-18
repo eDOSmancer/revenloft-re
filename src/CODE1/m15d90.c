@@ -9,9 +9,9 @@
 #define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
 #define g_chargen_party_class2 ((signed char *)((char *)&g_chargen_party + 23)) /* STANDIN: view, g_chargen_party + 0x17 */
 
-#define C0 g_chargen_party_class0[p * 0x248]
-#define C1 g_chargen_party_class1[p * 0x248]
-#define C2 g_chargen_party_class2[p * 0x248]
+#define C0 g_chargen_party_class0[p * MEMBER_SIZE]
+#define C1 g_chargen_party_class1[p * MEMBER_SIZE]
+#define C2 g_chargen_party_class2[p * MEMBER_SIZE]
 int chargen_class_combo(int p)
 {
     unsigned char r;
@@ -49,7 +49,7 @@ int chargen_class_combo(int p)
 #undef C2
 /* ---- from build/var/mod/parts/p15f4c.c */
  /* module prototype */
-/* Round 33: matches in module 0x15d90 under the module set -ol with cls initialised at the declaration (first-definition tie, recipe 96) and the record offset written p * 0x248 + k * 2 like the other stores (the k-loop address node moves the 320-savings tie of the x*0x41 tail sum); found with the 9.5b trace (tietrace class B -> A). Round 24: matched only without -ol. Under -ol (chargen_class_combo needs it) the first difference is cls in ecx and r*0xa8 in esi (original: cls esi), then the *0x41 sum register: identical instructions, an allocation tie; block-scoped k/r/cls (1 real) and modmat -oa/-oi/-or/-oc change nothing */
+/* Round 33: matches in module 0x15d90 under the module set -ol with cls initialised at the declaration (first-definition tie, recipe 96) and the record offset written p * MEMBER_SIZE + k * 2 like the other stores (the k-loop address node moves the 320-savings tie of the x*0x41 tail sum); found with the 9.5b trace (tietrace class B -> A). Round 24: matched only without -ol. Under -ol (chargen_class_combo needs it) the first difference is cls in ecx and r*0xa8 in esi (original: cls esi), then the *0x41 sum register: identical instructions, an allocation tie; block-scoped k/r/cls (1 real) and modmat -oa/-oi/-or/-oc change nothing */
 struct T { short a, b, c, d, w[10]; };
  extern unsigned char *g_chargen_item_types; extern struct T g_start_equipment[][6];  
 #define W(a, o) (*(short *)((a) + (o)))

@@ -9,6 +9,7 @@ short g_move_limit_1;
 short g_move_limit;
 unsigned char g_monster_dir_rank[1216];
 /* BSS end */
+#include "codes.h"
 #include "c2eng.h"
 #include "c2menu.h"
 #include "c2mon.h"
@@ -278,7 +279,7 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
   
 /* struct MT: defined above */
 extern struct MT *g_monster_types;
-#define CH10(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * 0x248))
+#define CH10(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * MEMBER_SIZE))
 #define CHF(k)  (g_party[k].effects)
 int mon_is_repelled(int a)
 {

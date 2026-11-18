@@ -119,35 +119,35 @@ void spell_effect_expire(int who, unsigned e)
 extern int clock_game_ticks(void), member_base_strength(int); extern void member_add_strength(int, int);
 #define g_member0_item_effects (*(int *)((char *)&g_party + 450)) /* STANDIN: view, g_party + 0x1c2 */
  extern int g_member0_item_timer0, g_member0_timer_1ee, g_member0_effect_timer0; 
-#define CH(sym, k) (*(int *)((char *)&sym + (k) * 0x248))
-#define CHJ(sym, k, j) (*(int *)((char *)&sym + (k) * 0x248 + (j) * 4))
+#define CH(sym, k) (*(int *)((char *)&sym + (k) * MEMBER_SIZE))
+#define CHJ(sym, k, j) (*(int *)((char *)&sym + (k) * MEMBER_SIZE + (j) * 4))
 void party_expire_effects(void)
 {
     int now, k, j, r;
     now = clock_game_ticks();
     for (k = 0; k < 4; k++) {
-        if (*(unsigned short *)(M000718e0_iO + k * 0x248 + 0x10) >= 0x4000) continue;
-        if ((*(int *)(M000718e0_iO + (k) * 0x248 + 0x1c2))) {
+        if (*(unsigned short *)(M000718e0_iO + k * MEMBER_SIZE + 0x10) >= 0x4000) continue;
+        if ((*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1c2))) {
             for (j = 0; j < 9; j++) {
-                if ((*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x1c6)) && (*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x1c6)) <= now) {
-                    (*(int *)(M000718e0_iO + (k) * 0x248 + 0x1c2)) ^= 1 << j;
+                if ((*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + (j) * 4 + 0x1c6)) && (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + (j) * 4 + 0x1c6)) <= now) {
+                    (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1c2)) ^= 1 << j;
                     (&g_portrait_dirty)[k] = 1;
-                    (*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x1c6)) = 0;
+                    (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + (j) * 4 + 0x1c6)) = 0;
                     spell_item_expire(k, j);
                 }
             }
         }
-        if ((*(int *)(M000718e0_iO + (k) * 0x248 + 0x1ee)) && (*(int *)(M000718e0_iO + (k) * 0x248 + 0x1ee)) <= now) {
+        if ((*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1ee)) && (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1ee)) <= now) {
             member_add_strength(k, 1);
-            (*(int *)(M000718e0_iO + (k) * 0x248 + 0x1ee)) = 0;
-            if (member_base_strength(k) != *(unsigned char *)(M000718e0_iO + k * 0x248 + 0x32)) {
+            (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1ee)) = 0;
+            if (member_base_strength(k) != *(unsigned char *)(M000718e0_iO + k * MEMBER_SIZE + 0x32)) {
                 r = FUN_0002c328(2, 4, 0, 0) * 0x2a30;
-                (*(int *)(M000718e0_iO + (k) * 0x248 + 0x1ee)) = clock_game_ticks() + r;
+                (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1ee)) = clock_game_ticks() + r;
             }
         }
-        if ((*(int *)(M000718e0_iO + (k) * 0x248 + 0x132))) {
+        if ((*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x132))) {
             for (j = 0; j < 0x1a; j++) {
-                if ((*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x136)) > 0 && (*(int *)(M000718e0_iO + (k) * 0x248 + (j) * 4 + 0x136)) <= now) spell_effect_expire(k, j);
+                if ((*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + (j) * 4 + 0x136)) > 0 && (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + (j) * 4 + 0x136)) <= now) spell_effect_expire(k, j);
             }
         }
     }
@@ -321,10 +321,10 @@ int missile_hit_monsters(struct PRJ *p, int f)
 #undef M000718e0_iO
 
 /* ---- from src/CODE2/wip/f19070.c */
-/* NEAR MISS (round 40: unchanged, 146 masked lines. Re-read: frame y0 [0], x0 [4], mult [8], flag [0xc], i [0x10]; x1 ebp, y1 ebx; the owner's class reads go through edx. The int flag word *(int *)(g_party + i * 0x248 + 0x132) & 0x80000 (the module's own view of the status word, recipe 43) gives the original's test byte ptr [ebp+0x134],8 but moves the slots (mult [0], i [4], x0 [8], y0 [0xc], flag [0x10]; 232 masked lines) - still not kept, apply with the slot fix. Declaration orders (6) and the orders of the four bound initialisers (6) do not move x0/y0/mult; tietrace on the int-flag form: class C, x1 (t10) ties with y1, t21, t24, t27 at savings 692 and takes edx after t21/t24 (the owner offsets) took ebp; no forced order of that group gives the original (best 230).) */
+/* NEAR MISS (round 40: unchanged, 146 masked lines. Re-read: frame y0 [0], x0 [4], mult [8], flag [0xc], i [0x10]; x1 ebp, y1 ebx; the owner's class reads go through edx. The int flag word *(int *)(g_party + i * MEMBER_SIZE + 0x132) & 0x80000 (the module's own view of the status word, recipe 43) gives the original's test byte ptr [ebp+0x134],8 but moves the slots (mult [0], i [4], x0 [8], y0 [0xc], flag [0x10]; 232 masked lines) - still not kept, apply with the slot fix. Declaration orders (6) and the orders of the four bound initialisers (6) do not move x0/y0/mult; tietrace on the int-flag form: class C, x1 (t10) ties with y1, t21, t24, t27 at savings 692 and takes edx after t21/t24 (the owner offsets) took ebp; no forced order of that group gives the original (best 230).) */
 #define CHR T6_CHR
 #define MS T6_MS
-/* Structural round 2026-11-10 (module 0x186c4, -oa; same result under flags.csv): with registers and slots masked the only real difference is the fire-ward test, test byte ptr [ch + 0x134], 8 in the original: an int flag word (recipe 43), *(int *)(g_party + i * 0x248 + 0x132) & 0x80000. That form gives the original instruction (SHAPE 16 -> 13) but moves the bound variables to other frame slots (100 -> 108 byte lines, size +4 -> -5), so by the acceptance rule it is not kept; apply it together with the slot fix. The rest is the allocation of x0/y0/x1/y1/mult described below. */
+/* Structural round 2026-11-10 (module 0x186c4, -oa; same result under flags.csv): with registers and slots masked the only real difference is the fire-ward test, test byte ptr [ch + 0x134], 8 in the original: an int flag word (recipe 43), *(int *)(g_party + i * MEMBER_SIZE + 0x132) & 0x80000. That form gives the original instruction (SHAPE 16 -> 13) but moves the bound variables to other frame slots (100 -> 108 byte lines, size +4 -> -5), so by the acceptance rule it is not kept; apply it together with the slot fix. The rest is the allocation of x0/y0/x1/y1/mult described below. */
 /* NEAR MISS (733/730): logic and order right; left: register/stack allocation of the bounds (original: y0/x0 spilled to [esp]/[esp+4], mult [esp+8], x1/y1 in ebp/ebx; here x1/y1 in edx/esi and the slots permuted) and the class/level reads (original keeps the owner in eax and rereads through edx) */
 /* Round 52: the resistance flag is bit 0x80000 of the int at +0x132 (the flag word combat_monster_attack tests with 0x4000): the original tests it as `test byte ptr [ebp + 0x71a14], 8` (an int & K narrowed, recipe 43), the char read gave mov al / and al,8 / movzx / test: 764 -> 756/730 (+2 filler), structural lines 35 -> 33. The rest of the gap is frame-slot encoding: y0 [esp] / mult [esp+8] in the original, mult [esp] here (declaration climb: no order moves it, recipe 170: weighted references), i a memory counter at [esp+0x10] in both. */
 /* missile_hit_party @ 00019070: missile m reaches the party square: spell missiles (kind != 0) roll their dice (scaled by the caster level for level-based spells, weaker against fire resistance), thrown objects roll the item damage; Vladislav is never hit */
@@ -340,7 +340,7 @@ struct CHR { char p0[0x10]; unsigned short st; char p12[3]; signed char cls[3]; 
 #define M000755d0_ao ((unsigned )g_party_x)
 #define M000755d4_ak ((unsigned )g_party_y)
 extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
-#define CH(i) ((struct CHR *)(M000718e0_iO + (i) * 0x248))
+#define CH(i) ((struct CHR *)(M000718e0_iO + (i) * MEMBER_SIZE))
 #undef g_missile_dice
 #undef M000718e0_iO
 #define g_member0_effects_hi (*(int *)((char *)&g_party + 308)) /* STANDIN: view, g_party + 0x134 */
@@ -373,7 +373,7 @@ void missile_hit_party(struct MS *p, int f)
     xhi += 0x8fa0;
     yhi += 0x8fa0;
     if (p->b < xlo || xhi < p->b || p->a < ylo || yhi < p->a) return;
-    for (k = 0, off = 0; k < 4; k++, off += 0x248) {
+    for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
         if (*(unsigned short *)((char *)&g_member0_flags + off) & 0xf240) continue;
         if (party_find_npc("VLADISLAV") == k) continue;
         if (f) {
@@ -718,7 +718,7 @@ void spell_play_fx(int who, int fx, int all)
 int sprintf(char *, const char *, ...);
 
 extern void hud_msg_post(char *);
-struct PC { char name[0x10]; unsigned short status; char p12[2]; unsigned char race; char p15[7]; short hp, hp_max, level[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[0x248 - 0x136]; };
+struct PC { char name[0x10]; unsigned short status; char p12[2]; unsigned char race; char p15[7]; short hp, hp_max, level[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[MEMBER_SIZE - 0x136]; };
 
 extern char g_text_buf[];
 
@@ -980,7 +980,7 @@ void spell_party_buff(int i)
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
-    for (k = 0, off = 0; k < 4; k++, off += 0x248) {
+    for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
         if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + off) & 0x8000)) {
             (&g_portrait_dirty)[k] = 1;
             *(int *)((char *)&g_member0_effects_hi + off) |= 0x20;
@@ -1020,7 +1020,7 @@ void spell_invisibility(int i)
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
-    for (k = 0, off = 0; k < 4; k++, off += 0x248) {
+    for (k = 0, off = 0; k < 4; k++, off += MEMBER_SIZE) {
         if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + off) & 0x8000)) {
             (&g_portrait_dirty)[k] = 1;
             g_party[i].effects |= EFFECT_INVISIBLE;
@@ -1036,8 +1036,8 @@ void spell_invisibility(int i)
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
 #define g_member0_effects_byte1 (*(int *)((char *)&g_party + 307)) /* STANDIN: view, g_party + 0x133 */
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
-#define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
-#define CH8(sym, i) (*((unsigned char *)&sym + (i) * 0x248))
+#define CH(sym, i) (*(int *)((char *)&sym + (i) * MEMBER_SIZE))
+#define CH8(sym, i) (*((unsigned char *)&sym + (i) * MEMBER_SIZE))
 int spell_pray_boost(int i)
 {
     int t, n, r;
@@ -1088,8 +1088,8 @@ int spell_pray_boost(int i)
 /* spell_study_boost @ 0001aa30: party member i studies the spell book: fade, run the time, set the next study time and learn spells; 0 when already done */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
-#define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
-#define CH8(sym, i) (*((unsigned char *)&sym + (i) * 0x248))
+#define CH(sym, i) (*(int *)((char *)&sym + (i) * MEMBER_SIZE))
+#define CH8(sym, i) (*((unsigned char *)&sym + (i) * MEMBER_SIZE))
 int spell_study_boost(int i)
 {
     int t, n, r;
@@ -1201,23 +1201,23 @@ void spell_knock(int i)
 /* spell_dispel_magic @ 0001ad24: end the timed effects of party member who (-1: all four): first the 26 condition bits, then the 9 spell-effect slots */
 
  extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-#define CH(k, a) (*(int *)((char *)&a + (k) * 0x248))
+#define CH(k, a) (*(int *)((char *)&a + (k) * MEMBER_SIZE))
 void spell_dispel_magic(int who)
 {
     int lo, hi, k, j;
     if (who == -1) { lo = 0; hi = 4; }
     else { lo = who; hi = who + 1; }
     for (k = lo; k < hi; k++) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + k * 0x248) & 0x8000))
+        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + k * MEMBER_SIZE) & 0x8000))
             for (j = 0; j < 0x1a; j++) if (CH(k, g_party[0].effects) & (1 << j)) spell_effect_expire(k, j);
     }
     for (k = lo; k < hi; k++) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + k * 0x248) & 0x8000))
+        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + k * MEMBER_SIZE) & 0x8000))
             for (j = 0; j < 9; j++) {
                 if (CH(k, g_party[0].item_effects) & (1 << j)) {
                     CH(k, g_party[0].item_effects) ^= 1 << j;
                     (&g_portrait_dirty)[k] = 1;
-                    *(int *)((char *)&g_member0_item_effects + k * 0x248 + 4 + j * 4) = 0;
+                    *(int *)((char *)&g_member0_item_effects + k * MEMBER_SIZE + 4 + j * 4) = 0;
                     spell_item_expire(k, j);
                 }
             }
@@ -1595,7 +1595,7 @@ int spell_cast(unsigned sp, int who)
     switch (sp) {
     case 1:
         party_break_invisibility(who);
-        spell_ray_fan(-0x3c, 0x3c, 7, 2 * (d = party_class_level(4, who)) + FUN_0002c328(1, 3, 0, 0), 0x2100, 1, 8, 7, g_party_x, g_party_y); /* STANDIN: level named in the argument (adds a conflict node in case 1: the 0x2a30 / 0x45 / 0x248 temp ties) */
+        spell_ray_fan(-0x3c, 0x3c, 7, 2 * (d = party_class_level(4, who)) + FUN_0002c328(1, 3, 0, 0), 0x2100, 1, 8, 7, g_party_x, g_party_y); /* STANDIN: level named in the argument (adds a conflict node in case 1: the 0x2a30 / 0x45 / MEMBER_SIZE temp ties) */
         break;
     case 10:
         d = spell_pick_direction(1);
