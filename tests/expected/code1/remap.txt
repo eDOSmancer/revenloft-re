@@ -1,0 +1,197 @@
+# remap CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 080433c46b72
+sprite.t0.plain.sz1.k0 changed=0 outside=0 overrun=0 crc=25e4a092
+sprite.t0.plain.sz1.k1 changed=0 outside=0 overrun=0 crc=e8c868aa
+sprite.t0.plain.sz1.k2 changed=0 outside=0 overrun=0 crc=6ed448d7
+sprite.t0.plain.sz2.k0 changed=0 outside=0 overrun=0 crc=0e884033
+sprite.t0.plain.sz2.k1 changed=0 outside=0 overrun=0 crc=d4a95482
+sprite.t0.plain.sz2.k2 changed=0 outside=0 overrun=0 crc=1212dcb7
+sprite.t0.plain.sz3.k0 changed=0 outside=0 overrun=0 crc=bd076805
+sprite.t0.plain.sz3.k1 changed=0 outside=0 overrun=0 crc=79abac41
+sprite.t0.plain.sz3.k2 changed=0 outside=0 overrun=0 crc=0c852381
+sprite.t0.plain.sz5.k0 changed=0 outside=0 overrun=0 crc=831fdd73
+sprite.t0.plain.sz5.k1 changed=0 outside=0 overrun=0 crc=dd3c3103
+sprite.t0.plain.sz5.k2 changed=0 outside=0 overrun=0 crc=4921c5ec
+sprite.t0.plain.sz64.k0 changed=0 outside=0 overrun=0 crc=feadcd27
+sprite.t0.plain.sz64.k1 changed=0 outside=0 overrun=0 crc=cd65f3f1
+sprite.t0.plain.sz64.k2 changed=0 outside=0 overrun=0 crc=0a87f629
+sprite.t0.plain.sz300.k0 changed=0 outside=0 overrun=0 crc=abb5eb39
+sprite.t0.plain.sz300.k1 changed=0 outside=0 overrun=0 crc=2ad81b72
+sprite.t0.plain.sz300.k2 changed=0 outside=0 overrun=0 crc=ce9ebc2d
+sprite.t0.keyed.sz1.k0 changed=0 outside=0 overrun=0 crc=40904190
+sprite.t0.keyed.sz1.k1 changed=0 outside=0 overrun=0 crc=c00bc1f2
+sprite.t0.keyed.sz1.k2 changed=0 outside=0 overrun=0 crc=204cbb11
+sprite.t0.keyed.sz2.k0 changed=0 outside=0 overrun=0 crc=11bf4d4c
+sprite.t0.keyed.sz2.k1 changed=0 outside=0 overrun=0 crc=7736d87c
+sprite.t0.keyed.sz2.k2 changed=0 outside=0 overrun=0 crc=15e3de84
+sprite.t0.keyed.sz3.k0 changed=0 outside=0 overrun=0 crc=9954f6f5
+sprite.t0.keyed.sz3.k1 changed=0 outside=0 overrun=0 crc=3724870e
+sprite.t0.keyed.sz3.k2 changed=0 outside=0 overrun=0 crc=92a121fd
+sprite.t0.keyed.sz5.k0 changed=0 outside=0 overrun=0 crc=6fc0b0ef
+sprite.t0.keyed.sz5.k1 changed=0 outside=0 overrun=0 crc=ec318790
+sprite.t0.keyed.sz5.k2 changed=0 outside=0 overrun=0 crc=d0db1b71
+sprite.t0.keyed.sz64.k0 changed=0 outside=0 overrun=0 crc=89fc9730
+sprite.t0.keyed.sz64.k1 changed=0 outside=0 overrun=0 crc=ef1bd30d
+sprite.t0.keyed.sz64.k2 changed=0 outside=0 overrun=0 crc=7f16c271
+sprite.t0.keyed.sz300.k0 changed=0 outside=0 overrun=0 crc=2b0463e6
+sprite.t0.keyed.sz300.k1 changed=0 outside=0 overrun=0 crc=880e0a83
+sprite.t0.keyed.sz300.k2 changed=0 outside=0 overrun=0 crc=93ee88ef
+sprite.t1.plain.sz1.k0 changed=1 outside=0 overrun=0 crc=16a7745c
+sprite.t1.plain.sz1.k1 changed=1 outside=0 overrun=0 crc=a80143c7
+sprite.t1.plain.sz1.k2 changed=1 outside=0 overrun=0 crc=78f4433d
+sprite.t1.plain.sz2.k0 changed=2 outside=0 overrun=0 crc=7d02bf90
+sprite.t1.plain.sz2.k1 changed=2 outside=0 overrun=0 crc=8e4df0b7
+sprite.t1.plain.sz2.k2 changed=2 outside=0 overrun=0 crc=67a43afc
+sprite.t1.plain.sz3.k0 changed=3 outside=0 overrun=0 crc=d8ad9c4c
+sprite.t1.plain.sz3.k1 changed=3 outside=0 overrun=0 crc=40d9e5d5
+sprite.t1.plain.sz3.k2 changed=3 outside=0 overrun=0 crc=db3b20a4
+sprite.t1.plain.sz5.k0 changed=5 outside=0 overrun=0 crc=07ce07c4
+sprite.t1.plain.sz5.k1 changed=5 outside=0 overrun=0 crc=b2a82d20
+sprite.t1.plain.sz5.k2 changed=5 outside=0 overrun=0 crc=0ca6f780
+sprite.t1.plain.sz64.k0 changed=64 outside=0 overrun=0 crc=ec17c4e6
+sprite.t1.plain.sz64.k1 changed=64 outside=0 overrun=0 crc=ab7fa2a7
+sprite.t1.plain.sz64.k2 changed=64 outside=0 overrun=0 crc=848ce1e8
+sprite.t1.plain.sz300.k0 changed=300 outside=0 overrun=0 crc=da890ab0
+sprite.t1.plain.sz300.k1 changed=300 outside=0 overrun=0 crc=1af90c1c
+sprite.t1.plain.sz300.k2 changed=300 outside=0 overrun=0 crc=bd66ac49
+sprite.t1.keyed.sz1.k0 changed=1 outside=0 overrun=1 crc=00596afd
+sprite.t1.keyed.sz1.k1 changed=1 outside=0 overrun=1 crc=d62bca18
+sprite.t1.keyed.sz1.k2 changed=1 outside=0 overrun=1 crc=6c8814ce
+sprite.t1.keyed.sz2.k0 changed=1 outside=0 overrun=1 crc=079f46a6
+sprite.t1.keyed.sz2.k1 changed=2 outside=0 overrun=1 crc=964df682
+sprite.t1.keyed.sz2.k2 changed=2 outside=0 overrun=1 crc=c9a60946
+sprite.t1.keyed.sz3.k0 changed=2 outside=0 overrun=0 crc=cfbdd672
+sprite.t1.keyed.sz3.k1 changed=2 outside=0 overrun=0 crc=42926145
+sprite.t1.keyed.sz3.k2 changed=3 outside=0 overrun=1 crc=2170ea1c
+sprite.t1.keyed.sz5.k0 changed=5 outside=0 overrun=1 crc=005bd9fc
+sprite.t1.keyed.sz5.k1 changed=4 outside=0 overrun=1 crc=5fccf8c0
+sprite.t1.keyed.sz5.k2 changed=4 outside=0 overrun=1 crc=e950e21d
+sprite.t1.keyed.sz64.k0 changed=53 outside=0 overrun=0 crc=75079253
+sprite.t1.keyed.sz64.k1 changed=51 outside=0 overrun=1 crc=198fe4f1
+sprite.t1.keyed.sz64.k2 changed=55 outside=0 overrun=1 crc=2f0c7fe5
+sprite.t1.keyed.sz300.k0 changed=248 outside=0 overrun=1 crc=af54e40e
+sprite.t1.keyed.sz300.k1 changed=264 outside=0 overrun=1 crc=12690a72
+sprite.t1.keyed.sz300.k2 changed=254 outside=0 overrun=1 crc=3dfeae60
+sprite.t2.plain.sz1.k0 changed=1 outside=0 overrun=0 crc=22711b3c
+sprite.t2.plain.sz1.k1 changed=1 outside=0 overrun=0 crc=11a58f06
+sprite.t2.plain.sz1.k2 changed=1 outside=0 overrun=0 crc=9d3075a0
+sprite.t2.plain.sz2.k0 changed=2 outside=0 overrun=0 crc=82aa1922
+sprite.t2.plain.sz2.k1 changed=2 outside=0 overrun=0 crc=8161ed56
+sprite.t2.plain.sz2.k2 changed=1 outside=0 overrun=0 crc=664c1c47
+sprite.t2.plain.sz3.k0 changed=3 outside=0 overrun=0 crc=e7a10bda
+sprite.t2.plain.sz3.k1 changed=3 outside=0 overrun=0 crc=cfa4ceaf
+sprite.t2.plain.sz3.k2 changed=3 outside=0 overrun=0 crc=38aa756a
+sprite.t2.plain.sz5.k0 changed=5 outside=0 overrun=0 crc=f510b184
+sprite.t2.plain.sz5.k1 changed=5 outside=0 overrun=0 crc=613d31ea
+sprite.t2.plain.sz5.k2 changed=5 outside=0 overrun=0 crc=85713a0a
+sprite.t2.plain.sz64.k0 changed=64 outside=0 overrun=0 crc=f7818f0a
+sprite.t2.plain.sz64.k1 changed=64 outside=0 overrun=0 crc=b358a822
+sprite.t2.plain.sz64.k2 changed=64 outside=0 overrun=0 crc=4075cbd3
+sprite.t2.plain.sz300.k0 changed=300 outside=0 overrun=0 crc=01f95af1
+sprite.t2.plain.sz300.k1 changed=299 outside=0 overrun=0 crc=2192eab8
+sprite.t2.plain.sz300.k2 changed=296 outside=0 overrun=0 crc=41e110a4
+sprite.t2.keyed.sz1.k0 changed=1 outside=0 overrun=1 crc=10d76957
+sprite.t2.keyed.sz1.k1 changed=1 outside=0 overrun=1 crc=3c7698d0
+sprite.t2.keyed.sz1.k2 changed=1 outside=0 overrun=1 crc=f9b6166f
+sprite.t2.keyed.sz2.k0 changed=1 outside=0 overrun=1 crc=e930d188
+sprite.t2.keyed.sz2.k1 changed=2 outside=0 overrun=1 crc=508e99c5
+sprite.t2.keyed.sz2.k2 changed=2 outside=0 overrun=1 crc=54fc386c
+sprite.t2.keyed.sz3.k0 changed=2 outside=0 overrun=0 crc=6a96ac67
+sprite.t2.keyed.sz3.k1 changed=2 outside=0 overrun=0 crc=0c367d61
+sprite.t2.keyed.sz3.k2 changed=3 outside=0 overrun=1 crc=b4273a38
+sprite.t2.keyed.sz5.k0 changed=5 outside=0 overrun=1 crc=deb49b1f
+sprite.t2.keyed.sz5.k1 changed=4 outside=0 overrun=1 crc=e95fe1eb
+sprite.t2.keyed.sz5.k2 changed=4 outside=0 overrun=1 crc=6d203c75
+sprite.t2.keyed.sz64.k0 changed=53 outside=0 overrun=0 crc=01594e05
+sprite.t2.keyed.sz64.k1 changed=51 outside=0 overrun=1 crc=ec92e442
+sprite.t2.keyed.sz64.k2 changed=55 outside=0 overrun=1 crc=02ca6a2a
+sprite.t2.keyed.sz300.k0 changed=248 outside=0 overrun=1 crc=7ffbc6ed
+sprite.t2.keyed.sz300.k1 changed=264 outside=0 overrun=1 crc=dd319f7d
+sprite.t2.keyed.sz300.k2 changed=254 outside=0 overrun=1 crc=6c704801
+sprite.t3.plain.sz1.k0 changed=1 outside=0 overrun=0 crc=7efe0ee0
+sprite.t3.plain.sz1.k1 changed=1 outside=0 overrun=0 crc=2cc80715
+sprite.t3.plain.sz1.k2 changed=1 outside=0 overrun=0 crc=0ff14f2e
+sprite.t3.plain.sz2.k0 changed=2 outside=0 overrun=0 crc=919281fe
+sprite.t3.plain.sz2.k1 changed=2 outside=0 overrun=0 crc=fb7479a5
+sprite.t3.plain.sz2.k2 changed=2 outside=0 overrun=0 crc=feb9c80e
+sprite.t3.plain.sz3.k0 changed=3 outside=0 overrun=0 crc=4338ae31
+sprite.t3.plain.sz3.k1 changed=3 outside=0 overrun=0 crc=dbf89226
+sprite.t3.plain.sz3.k2 changed=3 outside=0 overrun=0 crc=74aeffb5
+sprite.t3.plain.sz5.k0 changed=5 outside=0 overrun=0 crc=cf71bb7b
+sprite.t3.plain.sz5.k1 changed=5 outside=0 overrun=0 crc=39cf388a
+sprite.t3.plain.sz5.k2 changed=5 outside=0 overrun=0 crc=aada6f4e
+sprite.t3.plain.sz64.k0 changed=64 outside=0 overrun=0 crc=d56c24ba
+sprite.t3.plain.sz64.k1 changed=64 outside=0 overrun=0 crc=a04de513
+sprite.t3.plain.sz64.k2 changed=64 outside=0 overrun=0 crc=5c77ebb4
+sprite.t3.plain.sz300.k0 changed=300 outside=0 overrun=0 crc=f20466e3
+sprite.t3.plain.sz300.k1 changed=300 outside=0 overrun=0 crc=da769cae
+sprite.t3.plain.sz300.k2 changed=300 outside=0 overrun=0 crc=e77d81d5
+sprite.t3.keyed.sz1.k0 changed=1 outside=0 overrun=1 crc=84902e2f
+sprite.t3.keyed.sz1.k1 changed=1 outside=0 overrun=1 crc=a12ec60b
+sprite.t3.keyed.sz1.k2 changed=1 outside=0 overrun=1 crc=6eb491cf
+sprite.t3.keyed.sz2.k0 changed=1 outside=0 overrun=1 crc=709a4ab5
+sprite.t3.keyed.sz2.k1 changed=2 outside=0 overrun=1 crc=c5677840
+sprite.t3.keyed.sz2.k2 changed=2 outside=0 overrun=1 crc=dd054145
+sprite.t3.keyed.sz3.k0 changed=2 outside=0 overrun=0 crc=3c719eb3
+sprite.t3.keyed.sz3.k1 changed=2 outside=0 overrun=0 crc=db8f93b7
+sprite.t3.keyed.sz3.k2 changed=3 outside=0 overrun=1 crc=beb4b7b5
+sprite.t3.keyed.sz5.k0 changed=5 outside=0 overrun=1 crc=68b6e6ce
+sprite.t3.keyed.sz5.k1 changed=4 outside=0 overrun=1 crc=f8dd45b4
+sprite.t3.keyed.sz5.k2 changed=4 outside=0 overrun=1 crc=1f6073d3
+sprite.t3.keyed.sz64.k0 changed=53 outside=0 overrun=0 crc=a3565906
+sprite.t3.keyed.sz64.k1 changed=51 outside=0 overrun=1 crc=4d08e3bc
+sprite.t3.keyed.sz64.k2 changed=55 outside=0 overrun=1 crc=912b1a03
+sprite.t3.keyed.sz300.k0 changed=248 outside=0 overrun=1 crc=5ffd8fd6
+sprite.t3.keyed.sz300.k1 changed=264 outside=0 overrun=1 crc=be39b02b
+sprite.t3.keyed.sz300.k2 changed=254 outside=0 overrun=1 crc=d8cbf1e6
+overrun.0 frame=0909fc09 next=fb
+overrun.1 frame=0909fc09 next=09
+picture.t0.plain.sz1 crc=3b33dc2d
+picture.t0.plain.sz2 crc=ea900eb0
+picture.t0.plain.sz3 crc=a416e64b
+picture.t0.plain.sz5 crc=5f5e611a
+picture.t0.plain.sz64 crc=655d1c75
+picture.t0.keyed.sz1 crc=5e9bbc85
+picture.t0.keyed.sz2 crc=57ead26e
+picture.t0.keyed.sz3 crc=55f9953f
+picture.t0.keyed.sz5 crc=66458aed
+picture.t0.keyed.sz64 crc=fd949a47
+picture.t1.plain.sz1 crc=5e992864
+picture.t1.plain.sz2 crc=b648b36d
+picture.t1.plain.sz3 crc=2f7058b3
+picture.t1.plain.sz5 crc=f19c95e2
+picture.t1.plain.sz64 crc=9ff65323
+picture.t1.keyed.sz1 crc=125f135a
+picture.t1.keyed.sz2 crc=3c3d0bd5
+picture.t1.keyed.sz3 crc=8dff8765
+picture.t1.keyed.sz5 crc=75db3805
+picture.t1.keyed.sz64 crc=10151f55
+picture.t2.plain.sz1 crc=65d47a53
+picture.t2.plain.sz2 crc=6dae3297
+picture.t2.plain.sz3 crc=14b76da9
+picture.t2.plain.sz5 crc=55bb5f30
+picture.t2.plain.sz64 crc=898d690f
+picture.t2.keyed.sz1 crc=8130a00f
+picture.t2.keyed.sz2 crc=dd149e2e
+picture.t2.keyed.sz3 crc=9d3b61aa
+picture.t2.keyed.sz5 crc=47b1510a
+picture.t2.keyed.sz64 crc=dd4dc16b
+picture.t3.plain.sz1 crc=c50c1a19
+picture.t3.plain.sz2 crc=b6fcf6e3
+picture.t3.plain.sz3 crc=8051c22c
+picture.t3.plain.sz5 crc=1438a439
+picture.t3.plain.sz64 crc=7544fe97
+picture.t3.keyed.sz1 crc=1063965b
+picture.t3.keyed.sz2 crc=887885d5
+picture.t3.keyed.sz3 crc=a67e54cc
+picture.t3.keyed.sz5 crc=0454eec8
+picture.t3.keyed.sz64 crc=26e09be6
+picture.count0 crc=c239c51f
+picture.count1 crc=d17e0c2b
+picture.count2 crc=dd2122cc
+colour map found (identity before the first call) 1
+colourmap.t0 same=1 crc=29058c73 next=abcdef01
+colourmap.t1 same=1 crc=da3ba10a next=abcdef01
+colourmap.t2 same=1 crc=73d07fd2 next=abcdef01
+colourmap.t3 same=1 crc=77df7b4d next=abcdef01
+property failures                            0
+PASSED
