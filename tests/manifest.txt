@@ -25,3 +25,4 @@ save2     2     program           replace=m40700,m43aa0 fakes=fake/code2/irq.c,f
 mapq      2     unit/t_mapq.c     link=m2c0c0 stubs
 party2    2     unit/t_party2.c   link=m2c0c0 stubs
 misc2c    2     unit/t_misc2c.c   link=m2c0c0 stubs
+spells    2     unit/t_spells.c   link=m13a78 stubs

@@ -1,0 +1,47 @@
+# spells CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c46c29653d56
+region m13a78.data known                     1
+region m13a78.bss known                      1
+slots.mode0.tbl0 crc=bae0fc30 first=0807060705040303 others=same
+slots.mode0.tbl1 crc=30bcd9fe first=0c0b0a0a07050200 others=same
+slots.mode0.tbl2 crc=35ac7cb4 first=0605040500000000 others=same
+slots.mode1.tbl0 crc=3ab38e56 first=0505050500000000 others=same
+slots.mode1.tbl1 crc=f8c3e969 first=0909090800000000 others=same
+slots.mode1.tbl2 crc=cc444c7a first=0303030300000000 others=same
+clampm.s0 crc=db52ac28 others=same
+clampm.s1 crc=a2623891 others=same
+clampm.s2 crc=6deaaa9c others=same
+clampm.s3 crc=67bdc731 others=same
+clampm.s4 crc=559cb83a others=same
+clampm.s5 crc=4adaa7e3 others=same
+clampp.s0 crc=83577b0f others=same
+clampp.s1 crc=ef8b1236 others=same
+clampp.s2 crc=cfe3e2bb others=same
+clampp.s3 crc=f086ed87 others=same
+clampp.s4 crc=b7a65aac others=same
+clampp.s5 crc=f98122cb others=same
+resetp.s0 crc=beb9ed85 others=same
+resetp.s1 crc=1b073004 others=same
+resetp.s2 crc=4aa801ec others=same
+resetc.s0 crc=ff2d9daf others=same
+resetc.s1 crc=2001aec2 others=same
+resetc.s2 crc=03b50a3c others=same
+resetp.shown0 0000 ffff ffff ffff ffff ffff 0000 0000
+resetc.shown0 ffff ffff ffff ffff ffff ffff 0000 0000
+resetp.shown1 0000 ffff ffff ffff ffff ffff ffff ffff
+resetc.shown1 ffff ffff ffff ffff ffff ffff ffff ffff
+resetp.shown2 0000 0000 0000 0000 0000 ffff 0000 0000
+resetc.shown2 ffff ffff ffff ffff ffff ffff 0000 0000
+resetp.shown3 0000 0000 0000 0000 0000 ffff ffff ffff
+resetc.shown3 ffff ffff ffff ffff ffff ffff ffff ffff
+caster.mode0 crc=ac690715 casters=1486
+caster.mode1 crc=78391186 casters=1270
+tomem.s0 crc=975d034e delta(pm,pp) -24,-98 -27,-40 -30,-65 -22,-87
+tomem.s1 crc=5e610275 delta(pm,pp) -21,-82 -23,-60 -34,-56 -17,-71
+tomem.s2 crc=107b59d8 delta(pm,pp) -19,-49 -20,-47 -25,0 -21,-79
+tomem.s3 crc=e3d8992b delta(pm,pp) -24,-59 -19,-93 -22,-52 -19,0
+tomem.s4 crc=38726f17 delta(pm,pp) -24,-46 -23,-74 -29,0 -21,-66
+tomem.s5 crc=ecc4d73a delta(pm,pp) -30,-70 -32,-63 -16,-67 -20,-81
+tomem.s6 crc=b5c8d07e delta(pm,pp) -22,-72 0,-84 -30,0 -20,-90
+tomem.s7 crc=30f17b04 delta(pm,pp) -18,0 -23,-52 -25,-64 -27,-55
+property failures                            0
+PASSED
