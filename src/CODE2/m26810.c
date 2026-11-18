@@ -13,12 +13,12 @@ extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsi
  extern int g_monster_type_count; extern void *g_monster_types;
 void res_load_monster_types(void)
 {
-    int h = pf_file_open_read("NPCS.DAT");
-    pf_file_read(&g_monster_type_count, 4, h);
+    int handle = pf_file_open_read("NPCS.DAT");
+    pf_file_read(&g_monster_type_count, 4, handle);
     if (g_monster_type_count) {
         g_monster_types = mem_alloc(g_monster_type_count * 0x45);
-        pf_file_read(g_monster_types, g_monster_type_count * 0x45, h);
-        pf_file_close(h);
+        pf_file_read(g_monster_types, g_monster_type_count * 0x45, handle);
+        pf_file_close(handle);
     }
 }
 
@@ -43,12 +43,12 @@ extern int pf_file_open_read(char *); extern int pf_file_read(void *, unsigned, 
  extern int g_item_type_count;
 void res_load_item_types(void)
 {
-    int h = pf_file_open_read("OBJECTS.DAT");
-    pf_file_read(&g_item_type_count, 4, h);
+    int handle = pf_file_open_read("OBJECTS.DAT");
+    pf_file_read(&g_item_type_count, 4, handle);
     if (g_item_type_count) {
         g_item_types = (struct IT *)mem_alloc(g_item_type_count * 0x41);
-        pf_file_read(g_item_types, g_item_type_count * 0x41, h);
-        pf_file_close(h);
+        pf_file_read(g_item_types, g_item_type_count * 0x41, handle);
+        pf_file_close(handle);
     }
 }
 
@@ -66,19 +66,19 @@ void res_load_missile_types(int fd)
    count and that many 8-byte sky object records (g_sky_sets[k], used by view_draw_sky). */
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
 extern unsigned short g_sky_tile_base[]; extern void **g_sky_sets;
-void res_load_sky_sets(int h)
+void res_load_sky_sets(int fd)
 {
-    short n; int k, cnt;
-    pf_file_read(&n, 2, h);
-    if (n) {
-        g_sky_sets = mem_alloc(n * 4);
-        for (k = 0; k < n; k++) {
+    short set_count; int k, object_count;
+    pf_file_read(&set_count, 2, fd);
+    if (set_count) {
+        g_sky_sets = mem_alloc(set_count * 4);
+        for (k = 0; k < set_count; k++) {
             g_sky_tile_base[k] = 0;
-            cnt = 0;
-            pf_file_read(&g_sky_tile_base[k], 2, h);
-            pf_file_read(&cnt, 2, h);
-            g_sky_sets[k] = mem_alloc(cnt * 8);
-            pf_file_read(g_sky_sets[k], cnt * 8, h);
+            object_count = 0;
+            pf_file_read(&g_sky_tile_base[k], 2, fd);
+            pf_file_read(&object_count, 2, fd);
+            g_sky_sets[k] = mem_alloc(object_count * 8);
+            pf_file_read(g_sky_sets[k], object_count * 8, fd);
         }
     }
 }
@@ -86,13 +86,13 @@ void res_load_sky_sets(int h)
 /* Returns the 16-bit entry number k of the table at the start of the open INIT file f (the base resource numbers).
    The handle parameter is reused to receive the value. */
 extern void pf_file_seek(int, int, int);
-int res_init_read_entry(int k, int f)
+int res_init_read_entry(int index, int fd)
 {
-    int r;
-    pf_file_seek(k * 2, 0, f);
-    pf_file_read(&f, 2, f);
-    r = f;
-    return r;
+    int value;
+    pf_file_seek(index * 2, 0, fd);
+    pf_file_read(&fd, 2, fd);
+    value = fd;
+    return value;
 }
 
 /* Clears the starting spells of a new mage, member i: for each spell level row of g_newparty_mage_clear_spells the listed
@@ -103,12 +103,12 @@ struct NB { unsigned char lo : 4, hi : 4; };
 
 #define g_member0_mage_spells (*(unsigned char *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
 extern signed char g_newparty_mage_clear_spells[][4]; 
-void party_clear_start_spells(int i)
+void party_clear_start_spells(int member)
 {
-    int r, j;
-    for (r = 0; r < 5; r++)
+    int level_row, j;
+    for (level_row = 0; level_row < 5; level_row++)
         for (j = 0; j < 4; j++)
-            if (g_newparty_mage_clear_spells[r][j] != -1) { ((struct NB *)&g_member0_mage_spells)[i * 0x248 + r * 10 + g_newparty_mage_clear_spells[r][j]].lo = 0; ((struct NB *)&g_member0_mage_spells)[i * 0x248 + r * 10 + g_newparty_mage_clear_spells[r][j]].hi = 0; }
+            if (g_newparty_mage_clear_spells[level_row][j] != -1) { ((struct NB *)&g_member0_mage_spells)[member * 0x248 + level_row * 10 + g_newparty_mage_clear_spells[level_row][j]].lo = 0; ((struct NB *)&g_member0_mage_spells)[member * 0x248 + level_row * 10 + g_newparty_mage_clear_spells[level_row][j]].hi = 0; }
 }
 
 /* Initialises a new party after the character file was read: members 2 and 3 marked gone (status 0x8000), members 0 and 1
@@ -127,53 +127,53 @@ extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), par
 #define g_member1_name (g_party[1].name)
 #define g_member2_name (g_party[2].name)
  
-#define M000718e0_iO ((char *)&g_party)
-#define C8(k, o) (*(signed char *)(M000718e0_iO + (k) * 0x248 + (o)))
-#define CB(k, o) (*(unsigned char *)(M000718e0_iO + (k) * 0x248 + (o)))
-#define CS(k, o) (*(short *)(M000718e0_iO + (k) * 0x248 + (o)))
-#define CI(k, o) (*(int *)(M000718e0_iO + (k) * 0x248 + (o)))
+#define party_bytes ((char *)&g_party)
+#define MEMBER_S8(k, o) (*(signed char *)(party_bytes + (k) * 0x248 + (o)))
+#define MEMBER_U8(k, o) (*(unsigned char *)(party_bytes + (k) * 0x248 + (o)))
+#define MEMBER_S16(k, o) (*(short *)(party_bytes + (k) * 0x248 + (o)))
+#define MEMBER_S32(k, o) (*(int *)(party_bytes + (k) * 0x248 + (o)))
 void party_init_new(void)
 {
-    int k;
+    int member;
     g_member0_flags = 0;
     g_member1_flags = 0;
     g_member2_flags = 0x8000;
     g_member3_flags = 0x8000;
     memset(g_member0_runtime, 0, g_member1_name - g_member0_runtime);
     memset(g_member1_runtime, 0, g_member2_name - g_member1_runtime);
-    for (k = 0; k < 4; k++) {
-        memset(M000718e0_iO + k * 0x248 + 0x6a, 0xff, 0x50);
-        memset(M000718e0_iO + k * 0x248 + 0xba, 0xff, 0x50);
-        CI(k, 0x113) = 0;
-        CI(k, 0x117) = 0;
-        CI(k, 0x19e) = 0;
-        CI(k, 0x1a2) = 0;
-        CI(k, 0x1a6) = 0;
-        CI(k, 0x12b) = 0;
-        if (*(unsigned short *)(M000718e0_iO + k * 0x248 + 0x10) & 0x8000) continue;
-        CB(k, 0x1b) = 10;
-        CB(k, 0x10a) = advance_thac0(k);
-        CB(k, 0x131) = 0;
-        if (C8(k, 0x15) == 1) {
-            CB(k, 0x131) |= 4;
-            spellbook_init_paladin(k, CS(k, 0x20));
+    for (member = 0; member < 4; member++) {
+        memset(party_bytes + member * 0x248 + 0x6a, 0xff, 0x50);
+        memset(party_bytes + member * 0x248 + 0xba, 0xff, 0x50);
+        MEMBER_S32(member, 0x113) = 0;
+        MEMBER_S32(member, 0x117) = 0;
+        MEMBER_S32(member, 0x19e) = 0;
+        MEMBER_S32(member, 0x1a2) = 0;
+        MEMBER_S32(member, 0x1a6) = 0;
+        MEMBER_S32(member, 0x12b) = 0;
+        if (*(unsigned short *)(party_bytes + member * 0x248 + 0x10) & 0x8000) continue;
+        MEMBER_U8(member, 0x1b) = 10;
+        MEMBER_U8(member, 0x10a) = advance_thac0(member);
+        MEMBER_U8(member, 0x131) = 0;
+        if (MEMBER_S8(member, 0x15) == 1) {
+            MEMBER_U8(member, 0x131) |= 4;
+            spellbook_init_paladin(member, MEMBER_S16(member, 0x20));
         }
-        if (C8(k, 0x15) == 4 || C8(k, 0x16) == 4 || C8(k, 0x17) == 4) {
-            CS(k, 0x40) = 0xa6;
-            CB(k, 0x131) |= 2;
-            party_clear_start_spells(k);
+        if (MEMBER_S8(member, 0x15) == 4 || MEMBER_S8(member, 0x16) == 4 || MEMBER_S8(member, 0x17) == 4) {
+            MEMBER_S16(member, 0x40) = 0xa6;
+            MEMBER_U8(member, 0x131) |= 2;
+            party_clear_start_spells(member);
         }
-        if (C8(k, 0x15) == 3) {
-            CB(k, 0x131) |= 1;
-            spellbook_init_cleric(k, CS(k, 0x20));
+        if (MEMBER_S8(member, 0x15) == 3) {
+            MEMBER_U8(member, 0x131) |= 1;
+            spellbook_init_cleric(member, MEMBER_S16(member, 0x20));
         }
-        if (C8(k, 0x16) == 3) {
-            CB(k, 0x131) |= 1;
-            spellbook_init_cleric(k, CS(k, 0x22));
+        if (MEMBER_S8(member, 0x16) == 3) {
+            MEMBER_U8(member, 0x131) |= 1;
+            spellbook_init_cleric(member, MEMBER_S16(member, 0x22));
         }
-        if (C8(k, 0x17) == 3) {
-            CB(k, 0x131) |= 1;
-            spellbook_init_cleric(k, CS(k, 0x24));
+        if (MEMBER_S8(member, 0x17) == 3) {
+            MEMBER_U8(member, 0x131) |= 1;
+            spellbook_init_cleric(member, MEMBER_S16(member, 0x24));
         }
     }
 }
@@ -183,9 +183,9 @@ extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsi
 
 void party_load_chars(void)
 {
-    int h = pf_file_open_read("CHARS");
-    pf_file_read(M000718e0_iO, 0x920, h);
-    pf_file_close(h);
+    int handle = pf_file_open_read("CHARS");
+    pf_file_read(party_bytes, 0x920, handle);
+    pf_file_close(handle);
     party_init_new();
 }
 
@@ -203,29 +203,29 @@ extern short g_view_sprite_base[], g_dialogue_script_base;
    system the resource types of its groups (effects 6, music 5) and the alternate music offset (entry 8). */
 void res_load_game_data(void)
 {
-    int f, m;
+    int fd, alt_music_offset;
     res_load_monster_types();
     res_load_item_types();
-    f = pf_file_open_read("INIT");
+    fd = pf_file_open_read("INIT");
     { /* STANDIN: copy chain (2 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
-        int t0 = res_init_read_entry(0, f); /* STANDIN */
+        int t0 = res_init_read_entry(0, fd); /* STANDIN */
         int t1 = t0; /* STANDIN */
         g_res_base_hud = t1; /* STANDIN */
     }
-    g_res_base_item_icons = res_init_read_entry(1, f);
-    g_res_base_portraits = res_init_read_entry(2, f);
-    g_view_sprite_base[0] = res_init_read_entry(3, f);
-    g_view_sprite_base[1] = res_init_read_entry(4, f);
-    g_view_sprite_base[2] = res_init_read_entry(5, f);
-    g_view_sprite_base[3] = res_init_read_entry(6, f);
-    g_res_base_textures = res_init_read_entry(7, f);
-    m = res_init_read_entry(8, f);
-    g_snd_base_ui = res_init_read_entry(9, f);
-    g_snd_base_monster = res_init_read_entry(10, f);
-    g_snd_base_world = res_init_read_entry(11, f);
-    g_snd_base_combat = res_init_read_entry(12, f);
+    g_res_base_item_icons = res_init_read_entry(1, fd);
+    g_res_base_portraits = res_init_read_entry(2, fd);
+    g_view_sprite_base[0] = res_init_read_entry(3, fd);
+    g_view_sprite_base[1] = res_init_read_entry(4, fd);
+    g_view_sprite_base[2] = res_init_read_entry(5, fd);
+    g_view_sprite_base[3] = res_init_read_entry(6, fd);
+    g_res_base_textures = res_init_read_entry(7, fd);
+    alt_music_offset = res_init_read_entry(8, fd);
+    g_snd_base_ui = res_init_read_entry(9, fd);
+    g_snd_base_monster = res_init_read_entry(10, fd);
+    g_snd_base_world = res_init_read_entry(11, fd);
+    g_snd_base_combat = res_init_read_entry(12, fd);
     { /* STANDIN: copy chain (14 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
-        int t0 = res_init_read_entry(13, f); /* STANDIN */
+        int t0 = res_init_read_entry(13, fd); /* STANDIN */
         int t1 = t0; /* STANDIN */
         int t2 = t1; /* STANDIN */
         int t3 = t2; /* STANDIN */
@@ -241,17 +241,17 @@ void res_load_game_data(void)
         int t13 = t12; /* STANDIN */
         g_snd_base_script = t13; /* STANDIN */
     }
-    g_res_base_view_pics = res_init_read_entry(14, f);
-    g_res_base_dialogue = res_init_read_entry(15, f);
-    g_snd_base_dialogue = res_init_read_entry(16, f);
-    g_dialogue_script_base = res_init_read_entry(17, f);
-    res_load_fixture_types(f);
-    res_load_missile_types(f);
-    res_load_sky_sets(f);
-    pf_file_close(f);
+    g_res_base_view_pics = res_init_read_entry(14, fd);
+    g_res_base_dialogue = res_init_read_entry(15, fd);
+    g_snd_base_dialogue = res_init_read_entry(16, fd);
+    g_dialogue_script_base = res_init_read_entry(17, fd);
+    res_load_fixture_types(fd);
+    res_load_missile_types(fd);
+    res_load_sky_sets(fd);
+    pf_file_close(fd);
     snd_sfx_set_res_type(6);
     snd_music_set_res_type(5);
-    snd_music_set_alt_offset(m);
+    snd_music_set_alt_offset(alt_music_offset);
 }
 
 signed char g_newparty_mage_clear_spells[5][4] = { 0, 5, 6, 4, 0, 1, 2, -1, 2, 7, 4, -1, 0, 3, -1, -1, 1, -1, -1, -1 };
