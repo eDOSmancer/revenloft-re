@@ -87,7 +87,7 @@ int combat_member_attack_roll(int i, char *obj, char *tgt, int item, int flag)
     if (g_party[i].effects & EFFECT_BLESS) n++;
     if (g_party[i].effects & 0x800) n++;
     if (g_party[i].inv[20] == 0x54) n += 3;
-    r = FUN_0002c328(1, 20, n, 0);
+    r = dice_roll(1, 20, n, 0);
     if (r >= 20) return 1;
     if (r == 1) return 0;
     return r >= need;
@@ -134,7 +134,7 @@ extern int party_armour_class(int); extern void spell_effect_expire(int, unsigne
 int combat_monster_attack_roll(int i, unsigned char *obj, char *tgt)
 {
     int r, need, ac, x, fl;
-    r = FUN_0002c328(1, 20, 0, 0);
+    r = dice_roll(1, 20, 0, 0);
     need = r;
     if (r == 20) return 1;
     if (r == 1) return 0;
@@ -173,15 +173,15 @@ void party_drop_pack_inline(int who)
     int k; short c;
     for (k = 0; k < 21; k++) {
         if (M000718e0_iO[who].inv[k] == -1) continue;
-        memmove(g_floor_item1, &g_floor_items, B00075618_b1.n_floor_items * 0x16);
-        c = (short)(g_party_row * B00075618_b1.width);
+        memmove(g_floor_item1, &g_floor_items, g_level_header.n_floor_items * 0x16);
+        c = (short)(g_party_row * g_level_header.width);
         g_floor_item0_type = M000718e0_iO[who].inv[k];
         g_floor_items = g_party_y;
         g_floor_item0_state.d3 = 0;
         g_floor_item0_state.mid = 0;
         g_floor_item0_col_frac = g_party_x;
         g_floor_item0_cell = c + g_party_col;
-        if (B00075618_b1.n_floor_items < 100) B00075618_b1.n_floor_items++;
+        if (g_level_header.n_floor_items < 100) g_level_header.n_floor_items++;
     }
 }
 
@@ -349,7 +349,7 @@ void combat_damage_member(int i, int dmg)
 int combat_saving_throw(int i)
 {
     int v = *(int *)((char *)&g_save_death_table + CH_CLASS_S(i) * 0x5c + CH_LVLIDX(i) * 4);
-    return FUN_0002c328(1, 0x14, 0, 0) >= v;
+    return dice_roll(1, 0x14, 0, 0) >= v;
 }
 
 /* ---- from src/CODE2/f1cf2c.c */
@@ -361,7 +361,7 @@ int combat_saving_throw_spell(int i, int bonus)
 {
     int v = *(int *)((char *)&g_save_spell_table + CH_CLASS_S(i) * 0x5c + CH_LVLIDX(i) * 4);
     v += bonus;
-    return FUN_0002c328(1, 0x14, 0, 0) >= v;
+    return dice_roll(1, 0x14, 0, 0) >= v;
 }
 
 /* ---- from src/CODE2/f1cf88.c */
@@ -401,7 +401,7 @@ int advance_max_hp(int c)
 #define M000718fc_i0 ((short *)&g_member0_hp)
 /* advance_drain_level_hp @ 0001d0b0: character c loses the hit points of a level l of class k (level drain): max hit points drop, current ones are clamped */
 
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
+#pragma aux dice_roll modify [ebx ecx edx];
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
 #define g_member0_maxhp ((short *)((char *)&g_party + 30)) /* STANDIN: view, g_party + 0x1e */
  
@@ -409,7 +409,7 @@ void advance_drain_level_hp(int c, int k, int l)
 {
     int h, s, b, mx;
     mx = advance_max_hp(c);
-    h = FUN_0002c328(1, g_class_hit_die[k], 0, 0);
+    h = dice_roll(1, g_class_hit_die[k], 0, 0);
     b = g_con_hp_bonus[k / 3 * 0x13 + g_member0_con[c * MEMBER_SIZE]];
     s = 0;
     switch (k) {
@@ -562,7 +562,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     case 4: case 6: who = ((unsigned)rand() * 2 >> 15) + 1; break;
     }
     first = who;
-    if (B00075618_b1.sky_set != 0xff) {
+    if (g_level_header.sky_set != 0xff) {
         while (combat_member_untargetable(who, def)) {
             who = (who + 3) % 4;
             if (who == first) {
@@ -583,7 +583,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     }
     vlad = party_find_npc("VLADISLAV") == who;
     if (combat_monster_attack_roll(who, def, m)) {
-        dmg = FUN_0002c328(def[0x1e], def[0x1f], def[0x20], 0);
+        dmg = dice_roll(def[0x1e], def[0x1f], def[0x20], 0);
         fl = 0;
         if ((*(int *)(def + 0x3a) & 0x20) && (M000718e0_iO[who].effects & 0x4000)) fl = 1;
         if (!vlad) {
@@ -597,13 +597,13 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
                         if (M000718e0_iO[who].effects & 0x4000) fl = 1;
                         else if (!combat_saving_throw(who)) {
                             member_add_strength(who, -1);
-                            M000718e0_iO[who].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                            M000718e0_iO[who].str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * 0x2a30;
                         }
                     }
                 } else if (M000718e0_iO[who].effects & 0x4000) fl = 1;
                 else if (!combat_saving_throw(who)) {
                     member_add_strength(who, -1);
-                    M000718e0_iO[who].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                    M000718e0_iO[who].str_drain_tick = clock_game_ticks() + dice_roll(2, 4, 0, 0) * 0x2a30;
                 }
             }
             if ((*(int *)(def + 0x39) & 0x20) && (m->type != 0x11 || M000718e0_iO[who].race != RACE_ELF)
@@ -622,7 +622,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
         }
         if (!vlad || M000718e0_iO[who].hp - dmg > 10) combat_damage_member(who, dmg);
         if (fl) {
-            combat_damage_monster((struct M *)m, def, ctx, FUN_0002c328(2, 6, 0, 0), 0);
+            combat_damage_monster((struct M *)m, def, ctx, dice_roll(2, 6, 0, 0), 0);
             M000718e0_iO[who].effect_timer[14] = 0;
             M000718e0_iO[who].effects &= ~0x4000;
         }
@@ -709,7 +709,7 @@ int advance_thac0(int i)
 #define M000718fc_i0 ((short *)&g_member0_hp)
 /* advance_gain_level_hp @ 0001dc7c: character c gains the hit points of a new level l in class slot k (hit die, constitution bonus, fixed gain at high levels, split for multiclass) */
 
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
+#pragma aux dice_roll modify [ebx ecx edx];
 #define g_member0_class1 ((signed char *)((char *)&g_party + 22)) /* STANDIN: view, g_party + 0x16 */
 #define g_member0_class2 ((signed char *)((char *)&g_party + 23)) /* STANDIN: view, g_party + 0x17 */
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
@@ -717,7 +717,7 @@ extern signed char g_class_hit_die[], g_con_hp_bonus[];
 void advance_gain_level_hp(int c, int k, int l)
 {
     int r, h, b, s;
-    r = FUN_0002c328(1, g_class_hit_die[M000718f5_h2[c * MEMBER_SIZE + k]], 0, 0);
+    r = dice_roll(1, g_class_hit_die[M000718f5_h2[c * MEMBER_SIZE + k]], 0, 0);
     h = r;
     b = g_con_hp_bonus[M000718f5_h2[c * MEMBER_SIZE + k] / 3 * 0x13 + g_member0_con[c * MEMBER_SIZE]];
     if (r < 1) h = 1;
@@ -832,7 +832,7 @@ void level_open_wall_by_monster(struct O *m)
     case 6: c++; break;
     case 7: r++; c++; break;
     }
-    *(unsigned char *)&g_level_map[B00075618_b1.width * r + c] &= 0xc0;
+    *(unsigned char *)&g_level_map[g_level_header.width * r + c] &= 0xc0;
 }
 
 /* ---- from src/CODE2/f1e0bc.c */
@@ -845,7 +845,7 @@ void level_open_wall_by_monster(struct O *m)
 int mon_type18_has_company(void)
 {
     int i = 0, n = 0;
-    for (; i < B00075618_b1.n_monsters; i++)
+    for (; i < g_level_header.n_monsters; i++)
         if (!(MO_FLAGS(i) & 2) && MO_TYPE(i) == 0x18) n++;
     return n != 1;
 }
@@ -874,16 +874,16 @@ int mon_respawn_random_cell(int i)
 
     rng_seed_from_ticks(pf_ticks());
     for (tries = 0; tries < 3; tries++) {
-        x = ((unsigned)(rand() * (B00075618_b1.width - 2)) >> 15) + 1;
-        y = ((unsigned)(rand() * (B00075618_b1.height - 2)) >> 15) + 1;
-        c = x + B00075618_b1.width * y;
+        x = ((unsigned)(rand() * (g_level_header.width - 2)) >> 15) + 1;
+        y = ((unsigned)(rand() * (g_level_header.height - 2)) >> 15) + 1;
+        c = x + g_level_header.width * y;
         if (MAPC[c].seen) continue;
         if (MAPC[c].wall) continue;
         if (abs(x - ((short *)&g_party_x)[1]) < 15) continue;
         if (abs(y - ((short *)&g_party_y)[1]) < 15) continue;
-        for (k = 0; k < B00075618_b1.n_monsters; k++)
+        for (k = 0; k < g_level_header.n_monsters; k++)
             if (!g_monsters[k].ai.dead && g_monsters[k].cell == c) break;
-        if (k >= B00075618_b1.n_monsters) break;
+        if (k >= g_level_header.n_monsters) break;
     }
     if (tries != 3) {
         g_monsters[i].x.s.i = x;
@@ -891,7 +891,7 @@ int mon_respawn_random_cell(int i)
         g_monsters[i].x.s.f = 0x8000;
         g_monsters[i].y.s.i = y;
         g_monsters[i].cell = c;
-        g_monsters[i].hp = FUN_0002c328(((unsigned char *)g_monster_types)[g_monsters[i].type * 0x45 + 0x1d], 6, 0, 0);
+        g_monsters[i].hp = dice_roll(((unsigned char *)g_monster_types)[g_monsters[i].type * 0x45 + 0x1d], 6, 0, 0);
         g_monsters[i].b1 = 0;
         g_monsters[i].b6 = 0;
         g_monsters[i].ai = *(struct AI *)(g_monster_types + g_monsters[i].type * 0x45 + 0x35);
@@ -941,7 +941,7 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
     if (m->hp > 0) goto alive;
     if (m->type == 0x18) {
         if (!quest_flag_test(0x3b) && g_level == 0x19 && !mon_type18_has_company()) {
-            m->hp = FUN_0002c328(1, 3, 0, 0);
+            m->hp = dice_roll(1, 3, 0, 0);
             quest_flag_set(0x3b);
             g_world_active = 0;
             view_render_frame();
@@ -967,13 +967,13 @@ void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, in
         script_run_trigger(0x21);
         snd_music_fade_out(0x9c4);
         snd_music_wait_fade();
-        snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
+        snd_music_play_fade(g_level_header.music, 1, 0x9c4);
     }
     p = g_monster_types; p += m->type * 0x45;
     if (*(short *)(p + 0x43)) snd_sfx_queue(*(unsigned short *)(p + 0x43) + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
-        if (m->type == B00075618_b1.unk_292[k] && mon_respawn_random_cell(ctx)) break;
+        if (m->type == g_level_header.unk_292[k] && mon_respawn_random_cell(ctx)) break;
     if (k == 3) m->done = 1;
     party_award_xp(*(unsigned short *)(def + 0x23));
     return;
@@ -1037,7 +1037,7 @@ int party_attack(int who, int hand, unsigned wpn, int tgt)
     else t = tgt;
     party_break_invisibility(who);
     { int cq; cq = t; t = cq; } /* STANDIN: copy out and back, +savings on t */
-    if (B00075618_b1.sky_set == 0xff && t != -1 && (who & 2) && (wpn == -1 || ((struct IT *)g_item_types)[wpn].kind != 2)) t = -1;
+    if (g_level_header.sky_set == 0xff && t != -1 && (who & 2) && (wpn == -1 || ((struct IT *)g_item_types)[wpn].kind != 2)) t = -1;
     r = 0;
     if (t != -1) {
         e = &M00064d80_ay[t];
@@ -1056,25 +1056,25 @@ int party_attack(int who, int hand, unsigned wpn, int tgt)
             else n = 6;
             { int cq; cq = n; n = cq; } /* STANDIN: copy out and back, +savings on n */
             bonus = 0;
-            if (wpn == -1) dmg = FUN_0002c328(1, 2, 0, 0);
+            if (wpn == -1) dmg = dice_roll(1, 2, 0, 0);
             else if (wpn >= 0x7e && wpn <= 0x86) {
                 switch (wpn) {
-                case 0x81: dmg = FUN_0002c328(1, 8, 0, 0); break;
-                case 0x82: dmg = FUN_0002c328(2, 8, 1, 0); snd = 9; break;
-                case 0x83: dmg = FUN_0002c328(3, 8, 3, 0); snd = 9; break;
-                case 0x7e: dmg = FUN_0002c328(1, 4, 0, 0); break;
-                case 0x85: dmg = FUN_0002c328(1, 4, 4, 2); break;
-                case 0x80: snd = 0xc; dmg = FUN_0002c328(2, 6, 0, 0); break;
+                case 0x81: dmg = dice_roll(1, 8, 0, 0); break;
+                case 0x82: dmg = dice_roll(2, 8, 1, 0); snd = 9; break;
+                case 0x83: dmg = dice_roll(3, 8, 3, 0); snd = 9; break;
+                case 0x7e: dmg = dice_roll(1, 4, 0, 0); break;
+                case 0x85: dmg = dice_roll(1, 4, 4, 2); break;
+                case 0x80: snd = 0xc; dmg = dice_roll(2, 6, 0, 0); break;
                 case 0x84:
-                    dmg = FUN_0002c328(1, 4, 0, 0);
+                    dmg = dice_roll(1, 4, 0, 0);
                     snd = 0x24;
                     if (e->hp > dmg) e->hp = dmg;
                     dmg = 0;
                     break;
-                case 0x86: dmg = FUN_0002c328(1, 10, 0, 0); break;
-                case 0x7f: dmg = FUN_0002c328(party_class_level(4, who) / 2 + 1, 6, 0, 0); break;
+                case 0x86: dmg = dice_roll(1, 10, 0, 0); break;
+                case 0x7f: dmg = dice_roll(party_class_level(4, who) / 2 + 1, 6, 0, 0); break;
                 }
-            } else dmg = FUN_0002c328(((struct IT *)g_item_types)[wpn].nd, ((struct IT *)g_item_types)[wpn].ds, bonus + ((struct IT *)g_item_types)[wpn].add, n);
+            } else dmg = dice_roll(((struct IT *)g_item_types)[wpn].nd, ((struct IT *)g_item_types)[wpn].ds, bonus + ((struct IT *)g_item_types)[wpn].add, n);
             if (snd != -1) {
                 q = g_snd_base_combat; /* STANDIN: sound base through a named local (rough-sort entry moved) */
                 snd_sfx_queue(q + snd, 0xff, 0, 0);
@@ -1087,7 +1087,7 @@ int party_attack(int who, int hand, unsigned wpn, int tgt)
                             dmg = tt;
                             g_item_charges[((struct IT *)g_item_types)[wpn].sub]--;
                         }
-                    } else dmg = FUN_0002c328(2, 8, 6, 0);
+                    } else dmg = dice_roll(2, 8, 6, 0);
                 } else if (0x14 == r && g_item_charges[((struct IT *)g_item_types)[wpn].sub]) {
                     g_item_charges[((struct IT *)g_item_types)[wpn].sub]--;
                     dmg *= 3;

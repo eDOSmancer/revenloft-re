@@ -25,7 +25,7 @@ extern short g_cell_ring1[8];
 void level_init_neighbour_offsets(void)
 {
     int w, w2;
-    w = B00075618_b1.width;
+    w = g_level_header.width;
     w2 = w * 2;
     g_cell_ring1[0] = -1;
     g_cell_ring1[1] = 1;
@@ -91,14 +91,14 @@ void level_save_work(int lvl)
     if (fd == -1) sys_fatal(g_msg_work_open_error);
     o0 = 0x1d;
     pf_file_seek(0x1d, 0, fd);
-    level_write_checked(((char *)&B00075618_b1), 0x2a4, fd);
+    level_write_checked(((char *)&g_level_header), 0x2a4, fd);
     o1 = o0 + 0x2a4;
-    for (n = 0; n < B00075618_b1.height; n++) {
-        level_write_checked(&g_level_map[B00075618_b1.width * n], B00075618_b1.width * sizeof(short), fd);
-        o1 += B00075618_b1.width * 2;
+    for (n = 0; n < g_level_header.height; n++) {
+        level_write_checked(&g_level_map[g_level_header.width * n], g_level_header.width * sizeof(short), fd);
+        o1 += g_level_header.width * 2;
     }
     o2 = o1;
-    for (c = 0; c < B00075618_b1.width; c++) {
+    for (c = 0; c < g_level_header.width; c++) {
         if (g_level_col_wall_objects[c]) {
             n = 0;
             while (g_level_col_wall_objects[c][n * 10] || *(int *)&g_level_col_wall_objects[c][n * 10 + 1] & 0x10) n++;
@@ -116,7 +116,7 @@ void level_save_work(int lvl)
     }
     level_write_checked(&g_doors_moving, 1, fd);
     o2++;
-    for (c = 0; c < B00075618_b1.width; c++) {
+    for (c = 0; c < g_level_header.width; c++) {
         if (g_level_col_doors[c]) {
             n = 0;
             while (g_level_col_doors[c][n * 10]) n++;
@@ -132,19 +132,19 @@ void level_save_work(int lvl)
             o2 += 2;
         }
     }
-    level_write_checked(g_monsters, B00075618_b1.n_monsters * 0x16, fd);
-    o3 = o2 + B00075618_b1.n_monsters * 0x16;
-    level_write_checked(&B00075618_b1.n_fixtures, 2, fd);
-    level_write_checked(g_fixtures, B00075618_b1.n_fixtures * 0x16, fd);
-    o4 = o3 + B00075618_b1.n_fixtures * 0x16 + 2;
-    level_write_checked(g_floor_items, B00075618_b1.n_floor_items * 0x16, fd);
-    o5 = o4 + B00075618_b1.n_floor_items * 0x16;
+    level_write_checked(g_monsters, g_level_header.n_monsters * 0x16, fd);
+    o3 = o2 + g_level_header.n_monsters * 0x16;
+    level_write_checked(&g_level_header.n_fixtures, 2, fd);
+    level_write_checked(g_fixtures, g_level_header.n_fixtures * 0x16, fd);
+    o4 = o3 + g_level_header.n_fixtures * 0x16 + 2;
+    level_write_checked(g_floor_items, g_level_header.n_floor_items * 0x16, fd);
+    o5 = o4 + g_level_header.n_floor_items * 0x16;
     level_write_checked(g_level_trigger_scripts, 0x514, fd);
     o6 = o5 + 0x514;
-    level_write_checked(&B00075618_b1.width, 2, fd);
-    level_write_checked(&B00075618_b1.height, 2, fd);
+    level_write_checked(&g_level_header.width, 2, fd);
+    level_write_checked(&g_level_header.height, 2, fd);
     automap_build_cells();
-    level_write_checked(g_automap_cells, B00075618_b1.width * B00075618_b1.height, fd);
+    level_write_checked(g_automap_cells, g_level_header.width * g_level_header.height, fd);
     n = automap_notes_size();
     level_write_checked(&n, 4, fd);
     level_write_checked(g_automap_notes, n, fd);
@@ -198,12 +198,12 @@ void story_possessed_speaks(void)
 struct O { int row; int col; int d8; unsigned short cell, type; short timer, hp; unsigned short st; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
 
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
+#pragma aux dice_roll modify [ebx ecx edx];
 void level_set_monster_presence(void)
 {
     int i, hide, h;
     story_possessed_speaks();
-    for (i = 0; i < B00075618_b1.n_monsters; i++) {
+    for (i = 0; i < g_level_header.n_monsters; i++) {
         hide = 0;
         ((unsigned char *)&M00064d80_ay[i])[0xb] &= ~2;
         if (mon_type_is_hostile(M00064d80_ay[i].type) && M00064d80_ay[i].hp <= 0) hide = 1;
@@ -250,7 +250,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     M00064d80_ay[i].type = 1;
                     M00064d80_ay[i].d8 = 0x10000000;
-                    M00064d80_ay[i].hp = FUN_0002c328(g_monster_types[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
+                    M00064d80_ay[i].hp = dice_roll(g_monster_types[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) hide = 1; break;
@@ -267,7 +267,7 @@ void level_set_monster_presence(void)
  /* module prototype */
  /* module prototype */
 /* Round 42 (module 0x270ac, real 10.0a, about 900 compiles incl. climbs): matched in module context. (1) `rec` declared in the `if (from == 1)` block (49 -> 12 instruction lines: the frame slots); (2) the count loop indexes the temporary list (`(tmp + j * 10)[5]`, recipe 125: the stepped pointer is the compiler's, initialised after the zero-trip test); (3) `for (j = 0, o = 0; ...)` in both copy loops (j's zero store is scheduled ahead of the memset call); (4) `(0x80 - b2) * g_opt_distancing` operand order (recipe 89); (5) the b4 compare value held in j, not t (one conflict node fewer: flips the p / j tie at savings 6522, tietrace class A); (6) declaration order from tools/declclimb.py. A hand-rotated count loop (`j = 0; if (j < cnt) { p = tmp; do ... }`) with t also matches; not kept (unnatural). */
-/* NEAR MISS 3034/3032 under the module flags -ox -oe -ot (module 0x270ac; no -oa: the original reloads B00075618_b1.width, which is the non-oa behaviour). 2026-11-10 step 1: SHAPE 129/211 -> 24/84 by (1) the row size written `B00075618_b1.width * sizeof(short)` (unsigned multiply; gives the reload of B00075618_b1.width exactly) and (2) aggregates declared name, rec, it. Left: Q3 (allocation/slot order): the original frame has saved@0x38, tmp@0x34, old@0x30, fh@0x2c, k@0x28 = declaration order; ours old@0x38, saved@0x34, fh@0x30, tmp@0x2c = order of first use, so the slot sort input differs (c/temps.c AssignOtherLocals). Then the register rotation p/j/o in the two item-list loops (edi/ebx/ebp), likely the same allocation-order cause. In-context declaration climb (tools/modclimb.py, 87 compiles): 396 -> 389, no further. Q1 (clobbers): none (cdeclscan clean). Q2: no live-range difference found */
+/* NEAR MISS 3034/3032 under the module flags -ox -oe -ot (module 0x270ac; no -oa: the original reloads g_level_header.width, which is the non-oa behaviour). 2026-11-10 step 1: SHAPE 129/211 -> 24/84 by (1) the row size written `g_level_header.width * sizeof(short)` (unsigned multiply; gives the reload of g_level_header.width exactly) and (2) aggregates declared name, rec, it. Left: Q3 (allocation/slot order): the original frame has saved@0x38, tmp@0x34, old@0x30, fh@0x2c, k@0x28 = declaration order; ours old@0x38, saved@0x34, fh@0x30, tmp@0x2c = order of first use, so the slot sort input differs (c/temps.c AssignOtherLocals). Then the register rotation p/j/o in the two item-list loops (edi/ebx/ebp), likely the same allocation-order cause. In-context declaration climb (tools/modclimb.py, 87 compiles): 396 -> 389, no further. Q1 (clobbers): none (cdeclscan clean). Q2: no live-range difference found */
 /* level_enter @ 000281b4: enter level lvl: save the old one, open work\levNNN.dat (or levels.dat), read the map, the chest/item lists, entities, objects and floor items, then the triggers and the level text */
 #include <string.h>
 #include "world.h"
@@ -289,7 +289,7 @@ extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *);
 
 
-extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), FUN_0002c328(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
+extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
 void level_enter(int lvl)
 {
     int t; short n; unsigned char *tmp; int saved; int old; int fh; int k; int off; char name[11] = "levels.dat"; unsigned char it[10]; int j; int from; unsigned char *p; int cnt; int o;
@@ -317,26 +317,26 @@ void level_enter(int lvl)
         pf_file_seek(off + 0x1d, 0, fh);
     }
     g_level = lvl;
-    pf_file_read(((unsigned char *)&B00075618_b1), 0x2a4, fh);
-    j = B00075618_b1.music;
+    pf_file_read(((unsigned char *)&g_level_header), 0x2a4, fh);
+    j = g_level_header.music;
     if (snd_music_get_group() != j || snd_music_get_song() != 1) snd_music_fade_out(0x9c4);
     level_init_neighbour_offsets();
     memset(M000698e0_b7, 0, 0x8000);
-    for (k = 0; k < B00075618_b1.height; k++) pf_file_read(M000698e0_b7 + B00075618_b1.width * k, B00075618_b1.width * sizeof(short), fh);
+    for (k = 0; k < g_level_header.height; k++) pf_file_read(M000698e0_b7 + g_level_header.width * k, g_level_header.width * sizeof(short), fh);
     for (k = 0; k < 0x80; k++) {
         if (g_level_col_wall_objects[k]) {
             mem_free(g_level_col_wall_objects[k]);
             g_level_col_wall_objects[k] = 0;
         }
     }
-    memset(g_level_col_wall_objects, 0, B00075618_b1.width * 4);
+    memset(g_level_col_wall_objects, 0, g_level_header.width * 4);
     for (k = 0; k < 0x80; k++) {
         if (g_level_col_doors[k]) {
             mem_free(g_level_col_doors[k]);
             g_level_col_doors[k] = 0;
         }
     }
-    memset(g_level_col_doors, 0, B00075618_b1.width * 4);
+    memset(g_level_col_doors, 0, g_level_header.width * 4);
     if (g_level_trigger_scripts) {
         mem_free(g_level_trigger_scripts);
         g_level_trigger_scripts = 0;
@@ -344,7 +344,7 @@ void level_enter(int lvl)
     cnt = 0;
     if (from == 1) { struct REC rec;
         tmp = mem_alloc(0x2bc);
-        for (k = cnt; k < B00075618_b1.width; k++) {
+        for (k = cnt; k < g_level_header.width; k++) {
             pf_file_read(&n, 2, fh);
             if (n) {
                 g_level_col_wall_objects[k] = mem_alloc((n + 1) * 10);
@@ -363,7 +363,7 @@ void level_enter(int lvl)
                 }
             }
         }
-        for (k = 0; k < B00075618_b1.width; k++) {
+        for (k = 0; k < g_level_header.width; k++) {
             n = 0;
             for (j = 0; j < cnt; j++) if ((tmp + j * 10)[5] == k) n++;
             if (n) {
@@ -379,7 +379,7 @@ void level_enter(int lvl)
             }
         }
         mem_free(tmp);
-        for (k = 0; B00075618_b1.n_monsters > k; k++) {
+        for (k = 0; g_level_header.n_monsters > k; k++) {
             pf_file_read(&rec, 0xb, fh);
             M00064d80_ay[k].a = rec.a;
             M00064d80_ay[k].b = rec.b;
@@ -392,12 +392,12 @@ void level_enter(int lvl)
             M00064d80_ay[k].state = 0;
             M00064d80_ay[k].frame = 0;
             M00064d80_ay[k].mode = 0;
-            M00064d80_ay[k].cell = M00064d80_ay[k].c * B00075618_b1.width + M00064d80_ay[k].a;
-            if (M00064d80_ay[k].f8 & 0x30000000) M00064d80_ay[k].hp = FUN_0002c328((unsigned char)g_monster_types[(unsigned short)M00064d80_ay[k].kind * 0x45 + 0x1d], 8, 0, 0);
+            M00064d80_ay[k].cell = M00064d80_ay[k].c * g_level_header.width + M00064d80_ay[k].a;
+            if (M00064d80_ay[k].f8 & 0x30000000) M00064d80_ay[k].hp = dice_roll((unsigned char)g_monster_types[(unsigned short)M00064d80_ay[k].kind * 0x45 + 0x1d], 8, 0, 0);
             else M00064d80_ay[k].hp = 0;
             if ((unsigned short)M00064d80_ay[k].kind == 8) M00064d80_ay[k].hp = 0x37;
         }
-        for (k = 0; k < B00075618_b1.n_fixtures; k++) {
+        for (k = 0; k < g_level_header.n_fixtures; k++) {
             pf_file_read(&rec, 0xb, fh);
             M00072238_dL[k].a = rec.a;
             M00072238_dL[k].b = rec.b;
@@ -409,9 +409,9 @@ void level_enter(int lvl)
             M00072238_dL[k].frame = 0;
             t = (rec.kind - 2) / 3;
             if (t >= 0 && t < 10) g_view_group_fixture[t] = k;
-            M00072238_dL[k].cell = M00072238_dL[k].c * B00075618_b1.width + M00072238_dL[k].a;
+            M00072238_dL[k].cell = M00072238_dL[k].c * g_level_header.width + M00072238_dL[k].a;
         }
-        for (k = 0; k < B00075618_b1.n_floor_items; k++) {
+        for (k = 0; k < g_level_header.n_floor_items; k++) {
             pf_file_read(&rec, 0xb, fh);
             if (rec.kind == 0x54) rec.kind = 0x58;
             M00067618_e7[k].a = rec.a;
@@ -422,10 +422,10 @@ void level_enter(int lvl)
             M00067618_e7[k].timer = 0;
             M00067618_e7[k].dir = 0;
             M00067618_e7[k].frame = 0;
-            M00067618_e7[k].cell = M00067618_e7[k].c * B00075618_b1.width + M00067618_e7[k].a;
+            M00067618_e7[k].cell = M00067618_e7[k].c * g_level_header.width + M00067618_e7[k].a;
         }
     } else {
-        for (k = cnt; k < B00075618_b1.width; k++) {
+        for (k = cnt; k < g_level_header.width; k++) {
             pf_file_read(&n, 2, fh);
             if (n) {
                 g_level_col_wall_objects[k] = mem_alloc((n + 1) * 10);
@@ -434,7 +434,7 @@ void level_enter(int lvl)
             }
         }
         pf_file_read(&g_doors_moving, 1, fh);
-        for (k = 0; k < B00075618_b1.width; k++) {
+        for (k = 0; k < g_level_header.width; k++) {
             pf_file_read(&n, 2, fh);
             if (n) {
                 g_level_col_doors[k] = mem_alloc((n + 1) * 10);
@@ -442,22 +442,22 @@ void level_enter(int lvl)
                 pf_file_read(g_level_col_doors[k], n * 10, fh);
             }
         }
-        pf_file_read(M00064d80_ay, B00075618_b1.n_monsters * 0x16, fh);
+        pf_file_read(M00064d80_ay, g_level_header.n_monsters * 0x16, fh);
         pf_file_read(&k, 2, fh);
-        pf_file_read(M00072238_dL, B00075618_b1.n_fixtures * 0x16, fh);
-        pf_file_read(M00067618_e7, B00075618_b1.n_floor_items * 0x16, fh);
+        pf_file_read(M00072238_dL, g_level_header.n_fixtures * 0x16, fh);
+        pf_file_read(M00067618_e7, g_level_header.n_floor_items * 0x16, fh);
     }
     level_set_monster_presence();
     if (g_opt_step_movement) mon_snap_to_grid();
     g_level_trigger_scripts = mem_alloc(0x514);
     pf_file_read(g_level_trigger_scripts, 0x514, fh);
     pf_file_seek(4, 1, fh);
-    pf_file_read(g_automap_cells, B00075618_b1.width * B00075618_b1.height, fh);
+    pf_file_read(g_automap_cells, g_level_header.width * g_level_header.height, fh);
     pf_file_read(&k, 4, fh);
     memset(g_automap_notes, 0, 0x800);
     if (k < 0x7ff) pf_file_read(g_automap_notes, k, fh);
     pf_file_close(fh);
-    if (B00075618_b1.sky_set == 0xff) {
+    if (g_level_header.sky_set == 0xff) {
         shade_set_ambient(g_level_env_light[lvl * 3]);
         shade_set_boost(g_level_env_param3[lvl * 3]);
     }
@@ -465,12 +465,12 @@ void level_enter(int lvl)
     sky_hourly_update();
     clock_state_pop();
     g_missile_count = 0;
-    if (!B00075618_b1.fog_range) B00075618_b1.fog_range = 1;
-    g_view_fog_limit = 0x80 - ((0x80 - B00075618_b1.fog_range) * g_opt_distancing + 0x40) / 0x80;
-    j = B00075618_b1.music;
+    if (!g_level_header.fog_range) g_level_header.fog_range = 1;
+    g_view_fog_limit = 0x80 - ((0x80 - g_level_header.fog_range) * g_opt_distancing + 0x40) / 0x80;
+    j = g_level_header.music;
     if (snd_music_get_group() != j || snd_music_get_song() != 1) {
         snd_music_wait_fade();
-        snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
+        snd_music_play_fade(g_level_header.music, 1, 0x9c4);
     }
     if (!g_level_env_table[lvl * 3] && !g_palette_set) g_palette_set = -1;
     view_set_palette_set(g_level_env_table[lvl * 3]);

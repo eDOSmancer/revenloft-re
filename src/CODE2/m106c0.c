@@ -60,7 +60,7 @@ int automap_find_fixture_at(int x, int y, int i)
 {
     int k;
     if (g_automap_live) {
-        for (k = i; k < B00075618_b1.n_fixtures; k++)
+        for (k = i; k < g_level_header.n_fixtures; k++)
             if (DR_X(k) == x && DR_Y(k) == y) return k;
         return -1;
     } else {
@@ -88,7 +88,7 @@ int automap_find_floor_item_at(int x, int y, int i)
 {
     int k;
     if (g_automap_live) {
-        for (k = i; k < B00075618_b1.n_floor_items; k++)
+        for (k = i; k < g_level_header.n_floor_items; k++)
             if (OBJ_X(k) == x && OBJ_Y(k) == y) return k;
     }
     return -1;
@@ -108,7 +108,7 @@ int automap_find_floor_item_at(int x, int y, int i)
 int automap_find_secret_door_at(int x, int y, int i)
 {
     int k;
-    for (k = i; k < B00075618_b1.n_fixtures; k++)
+    for (k = i; k < g_level_header.n_fixtures; k++)
         if (DR_KIND(k) == 0x54 && DR_X(k) == x && DR_Y(k) == y) return k;
     return -1;
 }
@@ -147,7 +147,7 @@ int automap_find_monster_at(int x, int y, int i)
 {
     int ok = 0;
     { extern int g_view_param_a; int d; d = g_view_param_a; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    for (; i < B00075618_b1.n_monsters; i++) {
+    for (; i < g_level_header.n_monsters; i++) {
         ok = 0;
         if (!(ENT_FL(i) & 2)) {
             if (mon_type_is_hostile(ENT_ID(i)) && ENT_X(i) == x && ENT_Y(i) == y) {
@@ -183,7 +183,7 @@ int automap_find_monster_at(int x, int y, int i)
 int automap_find_ally_at(int x, int y, int i)
 {
     int k;
-    for (k = i; k < B00075618_b1.n_monsters; k++) {
+    for (k = i; k < g_level_header.n_monsters; k++) {
         if (!(ENT_FL(k) & 2)) {
             if (mon_type_is_talk_target(ENT_ID(k)) || mon_type_is_bystander(ENT_ID(k))) {
                 if (ENT_X(k) == x && ENT_Y(k) == y) return k;
@@ -267,8 +267,8 @@ void automap_draw_cell(int x, int y, int sx, int sy)
     if (t == 0xff) return;
     if (t < 0x20) t = automap_pick_wall_tile(i, x, y);
     w = M000698e0_b7[i] & 0x3f;
-    g_sprite_colour_a = B00075618_b1.unk_20a[w * 2];
-    g_sprite_colour_b = (B00075618_b1.unk_20a + 1)[w * 2];
+    g_sprite_colour_a = g_level_header.unk_20a[w * 2];
+    g_sprite_colour_b = (g_level_header.unk_20a + 1)[w * 2];
     gfx_draw_res(t, sx, sy, g_res_base_hud + 0x34, 0);
     g_sprite_colour_a = 0xb1;
     g_sprite_colour_b = 0xb5;
@@ -485,17 +485,17 @@ void automap_build_cells(void)
 {
     int x, y, i, v;
     struct T *t;
-    W = B00075618_b1.width;
-    H = B00075618_b1.height;
+    W = g_level_header.width;
+    H = g_level_header.height;
     for (x = 0; x < W; x++)
         for (y = 0; y < H; y++) {
             i = W * y + x;
             v = 0xff;
             t = &M000698e0_b7[i];
             if (y == g_party_row && x == g_party_col) {
-                if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
+                if (g_level_header.sky_set == 0xff) v = 0x2f; else v = 0x2e;
             } else if (t->seen) {
-                if (t->wall && B00075618_b1.wall_tex0[t->wall] != 0x93) {
+                if (t->wall && g_level_header.wall_tex0[t->wall] != 0x93) {
                     if (t->mark) v = 5;
                     else if (t->door) {
                         if (!level_find_cell_object(x, y)) v = 3;
@@ -503,11 +503,11 @@ void automap_build_cells(void)
                         else v = 2;
                     } else v = 1;
                 } else {
-                    if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
+                    if (g_level_header.sky_set == 0xff) v = 0x2f; else v = 0x2e;
                 }
             } else if (t->wall) {
-                if (B00075618_b1.wall_tex0[t->wall] == 0x93) {
-                    if (B00075618_b1.sky_set == 0xff) v = 0x2f; else v = 0x2e;
+                if (g_level_header.wall_tex0[t->wall] == 0x93) {
+                    if (g_level_header.sky_set == 0xff) v = 0x2f; else v = 0x2e;
                 } else {
                     if (x > 0) {
                         if (y > 0 && OPEN(i - 1 - W)) v = 1;
@@ -553,7 +553,7 @@ void automap_draw_screen_frame(void)
     for (y = 0xf0; y < 0x140; y += 8)
         for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
     for (k = 0, x = 0x1a, n = 0xe2; k < 0xd; k++, n++) {
-        if (k == 9 && B00075618_b1.sky_set != 0xff) continue;
+        if (k == 9 && g_level_header.sky_set != 0xff) continue;
         res_string_get(g_automap_text_buf, n);
         gfx_draw_res(g_automap_legend_tiles[k], x, 0xf6, g_res_base_hud + 0x34, 0);
         text_draw_at(x, 0xff, g_automap_text_buf, 1);
@@ -1032,7 +1032,7 @@ void automap_print(FILE *fp, FILE *out, int tofile)
             sys_beep();
             return;
         }
-        if (B00075618_b1.height > 0x50) fputc(0xf, fp);
+        if (g_level_header.height > 0x50) fputc(0xf, fp);
     }
     ch[0] = 'A';
     ch[1] = ' ';
@@ -1389,8 +1389,8 @@ void automap_screen(int unused)
     g_automap_origin_row = g_party_row - 0x18;
     if (g_automap_origin_col < -0x28) g_automap_origin_col = -0x28;
     if (g_automap_origin_row < -0x28) g_automap_origin_row = -0x28;
-    g_automap_width = B00075618_b1.width;
-    g_automap_height = B00075618_b1.height;
+    g_automap_width = g_level_header.width;
+    g_automap_height = g_level_header.height;
     g_automap_level = g_level;
     g_automap_live = 1;
     memset(g_automap_cells, 0xff, g_automap_width * g_automap_height);

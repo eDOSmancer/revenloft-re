@@ -36,10 +36,10 @@ extern unsigned char g_fixtures[];
 void level_remove_story_door(void)
 {
     int i;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         if (DR_Y(i) == 0x1f && DR_X(i) == 0xd && DR_KIND(i) == 0x3c) {
-            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (B00075618_b1.n_fixtures - i - 1) * 0x16);
-            B00075618_b1.n_fixtures--;
+            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (g_level_header.n_fixtures - i - 1) * 0x16);
+            g_level_header.n_fixtures--;
             return;
         }
     }

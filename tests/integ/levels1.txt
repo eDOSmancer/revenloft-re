@@ -1,143 +1,143 @@
 # CODE.2 formats: the game started as in world1 (CHARS of chars1, two start-up clicks), then at the main loop's quiet
 # point every level of LEVELS.DAT (0..31) loaded by the game's own loader FUN_000281b4 (which first writes the level
-# it leaves: FUN_000271fc) with one main-loop iteration after each (the view of the new level drawn), and a dump per
+# it leaves: level_save_work) with one main-loop iteration after each (the view of the new level drawn), and a dump per
 # level (party, quest flags, palette, whole data segment, shown page).  At the end the level files the loader wrote
 # (WORK\LEVnnn.DAT, one per level left) as size and CRC: the level writer's serialisation of every level's state.
-# reaches: FUN_000281b4 FUN_000271fc FUN_0002f1c8
+# reaches: level_enter level_save_work view_render_frame
 click 200 160
 click 200 160
 frames 2
 auto 200 160 27
 note level 0
-call FUN_000281b4 0
+call level_enter 0
 frames 1
 dump
 note level 1
-call FUN_000281b4 1
+call level_enter 1
 frames 1
 dump
 note level 2
-call FUN_000281b4 2
+call level_enter 2
 frames 1
 dump
 note level 3
-call FUN_000281b4 3
+call level_enter 3
 frames 1
 dump
 note level 4
-call FUN_000281b4 4
+call level_enter 4
 frames 1
 dump
 note level 5
-call FUN_000281b4 5
+call level_enter 5
 frames 1
 dump
 note level 6
-call FUN_000281b4 6
+call level_enter 6
 frames 1
 dump
 note level 7
-call FUN_000281b4 7
+call level_enter 7
 frames 1
 dump
 note level 8
-call FUN_000281b4 8
+call level_enter 8
 frames 1
 dump
 note level 9
-call FUN_000281b4 9
+call level_enter 9
 frames 1
 dump
 note level 10
-call FUN_000281b4 10
+call level_enter 10
 frames 1
 dump
 note level 11
-call FUN_000281b4 11
+call level_enter 11
 frames 1
 dump
 note level 12
-call FUN_000281b4 12
+call level_enter 12
 frames 1
 dump
 note level 13
-call FUN_000281b4 13
+call level_enter 13
 frames 1
 dump
 note level 14
-call FUN_000281b4 14
+call level_enter 14
 frames 1
 dump
 note level 15
-call FUN_000281b4 15
+call level_enter 15
 frames 1
 dump
 note level 16
-call FUN_000281b4 16
+call level_enter 16
 frames 1
 dump
 note level 17
-call FUN_000281b4 17
+call level_enter 17
 frames 1
 dump
 note level 18
-call FUN_000281b4 18
+call level_enter 18
 frames 1
 dump
 note level 19
-call FUN_000281b4 19
+call level_enter 19
 frames 1
 dump
 note level 20
-call FUN_000281b4 20
+call level_enter 20
 frames 1
 dump
 note level 21
-call FUN_000281b4 21
+call level_enter 21
 frames 1
 dump
 note level 22
-call FUN_000281b4 22
+call level_enter 22
 frames 1
 dump
 note level 23
-call FUN_000281b4 23
+call level_enter 23
 frames 1
 dump
 note level 24
-call FUN_000281b4 24
+call level_enter 24
 frames 1
 dump
 note level 25
-call FUN_000281b4 25
+call level_enter 25
 frames 1
 dump
 note level 26
-call FUN_000281b4 26
+call level_enter 26
 frames 1
 dump
 note level 27
-call FUN_000281b4 27
+call level_enter 27
 frames 1
 dump
 note level 28
-call FUN_000281b4 28
+call level_enter 28
 frames 1
 dump
 note level 29
-call FUN_000281b4 29
+call level_enter 29
 frames 1
 dump
 note level 30
-call FUN_000281b4 30
+call level_enter 30
 frames 1
 dump
 note level 31
-call FUN_000281b4 31
+call level_enter 31
 frames 1
 dump
 note level 22
-call FUN_000281b4 22
+call level_enter 22
 frames 1
 dump
 call savelevel

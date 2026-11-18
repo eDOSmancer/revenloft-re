@@ -40,7 +40,7 @@ char g_msg_text[2048];
 #define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 /* Module: view_set_facing, quest_flag_set, quest_flag_clear, quest_flag_toggle, quest_flag_test, hud_msg_post, hud_msg_draw,
-   hud_msg_update, hud_msg_expire, FUN_0002c328, res_string_get, ui_draw_stone_frame, hud_party_say, party_random_able_member,
+   hud_msg_update, hud_msg_expire, dice_roll, res_string_get, ui_draw_stone_frame, hud_party_say, party_random_able_member,
    party_find_by_condition, story_party_remark, story_event_dispatch, party_expire_hand_timers, hud_expire_spell_panels, party_poison_disease_tick, clock_set,
    clock_advance_time, level_find_cell_object, level_door_open_state, level_cell_object_facing, hud_draw_view_frame, gfx_present_page, hud_draw_hand_button,
    level_animate_wall_textures, snd_start_area_music, snd_update_ambient, view_render_frame, party_status_icon, hud_draw_party_panels, move_clamp_axis,
@@ -155,10 +155,10 @@ void hud_msg_expire(void)
 
 #undef pf_ticks
 /* ---- from build/var/mod/parts/p2c328.c */
-/* FUN_0002c328 @ 0002c328: roll n dice of d sides, each plus b, then add bonus; at least 1 */
+/* dice_roll @ 0002c328: roll n dice of d sides, each plus b, then add bonus; at least 1 */
 int rand(void);
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
-int FUN_0002c328(int n, int d, int b, int bonus)
+#pragma aux dice_roll modify [ebx ecx edx];
+int dice_roll(int n, int d, int b, int bonus)
 {
     int t, k;
     t = 0;
@@ -894,7 +894,7 @@ void clock_advance_time(void)
 unsigned char *level_find_cell_object(int x, int y)
 {
     unsigned char *e, *q;
-    if (x >= B00075618_b1.width || y >= B00075618_b1.height) return 0;
+    if (x >= g_level_header.width || y >= g_level_header.height) return 0;
     e = g_level_col_wall_objects[x];
     if (e) {
         while (1) {
@@ -916,11 +916,11 @@ unsigned char *level_find_cell_object(int x, int y)
  extern unsigned char *g_level_col_doors[];
 unsigned short level_door_open_state(int pos)
 {
-    int w = B00075618_b1.width;
+    int w = g_level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p, *q;
     if (x >= w) return 0;
-    if (y >= B00075618_b1.height) return 0;
+    if (y >= g_level_header.height) return 0;
     q = g_level_col_doors[x];
     if (q) {
         p = q;
@@ -938,10 +938,10 @@ unsigned short level_door_open_state(int pos)
  extern unsigned char *g_level_col_wall_objects[];
 unsigned short level_cell_object_facing(int pos)
 {
-    int w = B00075618_b1.width;
+    int w = g_level_header.width;
     int y = pos / w, x = pos % w;
     unsigned char *p;
-    if (x < w && y < B00075618_b1.height && (p = g_level_col_wall_objects[x]) != 0) {
+    if (x < w && y < g_level_header.height && (p = g_level_col_wall_objects[x]) != 0) {
         while (1) {
             if (!(p[0] || (*(int *)(p + 1) & 0x10))) break;
             if (p[4] == y) return p[1] & 3;
@@ -1031,38 +1031,38 @@ void level_animate_wall_textures(void)
     for (i = 0; i < 63; i++) {
         done0 = done2 = 0;
         for (j = 0; j < 10; j++) {
-            if (B00075618_b1.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
-                B00075618_b1.wall_tex0[i] = g_wall_tex_swap[j].to;
+            if (g_level_header.wall_tex0[i] == g_wall_tex_swap[j].from && !done0) {
+                g_level_header.wall_tex0[i] = g_wall_tex_swap[j].to;
                 done0 = 1;
             }
-            if (B00075618_b1.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
-                B00075618_b1.wall_tex2[i] = g_wall_tex_swap[j].to;
+            if (g_level_header.wall_tex2[i] == g_wall_tex_swap[j].from && !done2) {
+                g_level_header.wall_tex2[i] = g_wall_tex_swap[j].to;
                 done2 = 1;
             }
         }
-        if (B00075618_b1.wall_tex0[i] >= 0x242 && B00075618_b1.wall_tex0[i] <= 0x244) {
-            t = B00075618_b1.wall_tex0[i] + 1;
+        if (g_level_header.wall_tex0[i] >= 0x242 && g_level_header.wall_tex0[i] <= 0x244) {
+            t = g_level_header.wall_tex0[i] + 1;
             if (t > 0x244) t = 0x242;
-            B00075618_b1.wall_tex0[i] = t;
-            B00075618_b1.wall_tex1[i] = t + 6;
+            g_level_header.wall_tex0[i] = t;
+            g_level_header.wall_tex1[i] = t + 6;
         }
-        if (B00075618_b1.wall_tex2[i] >= 0x242 && B00075618_b1.wall_tex2[i] <= 0x244) {
-            t = B00075618_b1.wall_tex2[i] + 1;
+        if (g_level_header.wall_tex2[i] >= 0x242 && g_level_header.wall_tex2[i] <= 0x244) {
+            t = g_level_header.wall_tex2[i] + 1;
             if (t > 0x244) t = 0x242;
-            B00075618_b1.wall_tex2[i] = t;
-            B00075618_b1.wall_tex3[i] = t + 6;
+            g_level_header.wall_tex2[i] = t;
+            g_level_header.wall_tex3[i] = t + 6;
         }
-        if (B00075618_b1.wall_tex0[i] >= 0x245 && B00075618_b1.wall_tex0[i] <= 0x247) {
-            t = B00075618_b1.wall_tex0[i] + 1;
+        if (g_level_header.wall_tex0[i] >= 0x245 && g_level_header.wall_tex0[i] <= 0x247) {
+            t = g_level_header.wall_tex0[i] + 1;
             if (t > 0x247) t = 0x245;
-            B00075618_b1.wall_tex0[i] = t;
-            B00075618_b1.wall_tex1[i] = t + 6;
+            g_level_header.wall_tex0[i] = t;
+            g_level_header.wall_tex1[i] = t + 6;
         }
-        if (B00075618_b1.wall_tex2[i] >= 0x245 && B00075618_b1.wall_tex2[i] <= 0x247) {
-            t = B00075618_b1.wall_tex2[i] + 1;
+        if (g_level_header.wall_tex2[i] >= 0x245 && g_level_header.wall_tex2[i] <= 0x247) {
+            t = g_level_header.wall_tex2[i] + 1;
             if (t > 0x247) t = 0x245;
-            B00075618_b1.wall_tex2[i] = t;
-            B00075618_b1.wall_tex3[i] = t + 6;
+            g_level_header.wall_tex2[i] = t;
+            g_level_header.wall_tex3[i] = t + 6;
         }
     }
 }
@@ -1156,33 +1156,33 @@ void view_render_frame(void)
         g_plane_row_count = 0x80;
         b = 0;
     }
-    c = B00075618_b1.sky_set;
+    c = g_level_header.sky_set;
     if (c != 0xff) {
-        if (B00075618_b1.ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
+        if (g_level_header.ceiling_tex == 0x2c) pf_video_fill_rect(4, 0x20, 0x80, 0x100, g_sky_fill_by_light[g_ambient_level]);
         else if (g_opt_sky) view_draw_sky(c);
-        else view_fill_ceiling(B00075618_b1.ceiling_tex);
+        else view_fill_ceiling(g_level_header.ceiling_tex);
     } else if (g_opt_ceiling) {
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.scenery_right + g_res_base_textures, 4);
+            g_view_side_image = res_get(g_level_header.scenery_right + g_res_base_textures, 4);
             g_plane_direction = 1;
             g_plane_row_step = 0x50;
             g_plane_start_offset = 0x148;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_ceiling(B00075618_b1.ceiling_tex);
+        view_fill_ceiling(g_level_header.ceiling_tex);
     }
     if (g_opt_floors) {
         g_plane_row_count = 0x100 - (b + g_plane_row_count);
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.scenery_left + g_res_base_textures, 4);
+            g_view_side_image = res_get(g_level_header.scenery_left + g_res_base_textures, 4);
             g_plane_direction = -1;
             g_plane_row_step = -0x50;
             g_plane_start_offset = 0x50f8;
             view_draw_textured_plane();
         }
     } else {
-        view_fill_floor(B00075618_b1.floor_tex);
+        view_fill_floor(g_level_header.floor_tex);
     }
     decal_draw_all();
     world_step();
@@ -1760,9 +1760,9 @@ extern void *g_sintab_block_a, *g_sintab_block_b;
 extern int g_quest_flags[8];
 #include "world.h"
 struct POS { unsigned short f; short i; };
-/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (B00075618_b1 - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
-#define PX (*(struct POS *)((char *)&B00075618_b1 - 0x48))
-#define PY (*(struct POS *)((char *)&B00075618_b1 - 0x44))
+/* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (g_level_header - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
+#define PX (*(struct POS *)((char *)&g_level_header - 0x48))
+#define PY (*(struct POS *)((char *)&g_level_header - 0x44))
 extern int g_party_facing; extern unsigned g_pending_story_event;
 void game_exit(int code)
 {

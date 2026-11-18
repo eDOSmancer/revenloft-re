@@ -220,9 +220,9 @@ extern struct T g_level_map[];
 #include "world.h"
 #define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)
 struct POS { unsigned short f; short i; };
-/* STANDIN: party x/y cells read as record members through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars */
-#define PX (*(struct POS *)((char *)&B00075618_b1 - 0x48))
-#define PY (*(struct POS *)((char *)&B00075618_b1 - 0x44))
+/* STANDIN: party x/y cells read as record members through the level record (0x755d0 = g_level_header - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars */
+#define PX (*(struct POS *)((char *)&g_level_header - 0x48))
+#define PY (*(struct POS *)((char *)&g_level_header - 0x44))
 /* the map width g_level_map_width read as the level-record member (world.h): no memory node */
 void mon_move_ambient(struct MOB *m, char *mon, char *z)
 {
@@ -249,7 +249,7 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
     nx.v = d0.v + m->row;
     n = move_can_stand_at(nx.v, ny.v, z); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
     if ((short)n) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
-        xs = nx.h.hi * B00075618_b1.width;
+        xs = nx.h.hi * g_level_header.width;
         m->cell = ny.h.hi + xs;
         m->col = ny.v;
         m->row = nx.v;
@@ -316,9 +316,9 @@ extern struct V1 g_snd_base_monster; /* STANDIN: record view, -1 memory node */
 #include "world.h"
 #define mon_think_type8_stalker ((void (*)(struct MOB *, char *))mon_think_type8_stalker)
 union CELL { int w; struct { unsigned short f; short i; } h; };
-/* STANDIN: the party cells read as records through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars */
-#define CX (*(union CELL *)((char *)&B00075618_b1 - 0x48))
-#define CY (*(union CELL *)((char *)&B00075618_b1 - 0x44))
+/* STANDIN: the party cells read as records through the level record (0x755d0 = g_level_header - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars */
+#define CX (*(union CELL *)((char *)&g_level_header - 0x48))
+#define CY (*(union CELL *)((char *)&g_level_header - 0x44))
 /* the map size as level-record members (world.h), no memory node */
 extern short g_monster_turn_step[];
 
@@ -343,9 +343,9 @@ void mon_think(struct MOB *m, char *z, int n)
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
     if (mon_is_repelled(m->type)) {
-        dx = B00075618_b1.width;
+        dx = g_level_header.width;
         dx *= rand();
-        tt = B00075618_b1.height; dy = tt; /* STANDIN: copy through tt (+1 in-block node) */
+        tt = g_level_header.height; dy = tt; /* STANDIN: copy through tt (+1 in-block node) */
         dy *= rand();
         dx = CX.w - ((int)((unsigned)dx >> 15) << 16);
         dy = CY.w - ((int)((unsigned)dy >> 15) << 16);
@@ -431,7 +431,7 @@ extern void mon_think(struct T7_MOB *m, char *z, int n); /* module prototype */
 /* struct FIX: defined above */
 struct MOB { int row, col; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
 extern void move_step_vector(int *, int *, int, int); 
-#define g_level_map_width (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
+#define g_level_map_width (*(short *)((char *)&g_level_header + 1)) /* STANDIN: view, g_level_header + 0x1 */
 
 void mon_move(struct MOB *m, char *mon, char *z)
 {
@@ -495,7 +495,7 @@ extern void mon_move_ambient(struct T5_MOB *m, char *mon, char *z); /* module pr
 extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype */
 #define MOB T9_MOB
 /* world_step: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
-   Natural changes against r62aa m2.c: the three list counts as struct level_header members (world.h: B00075618_b1.n_monsters / n4 / ndoor),
+   Natural changes against r62aa m2.c: the three list counts as struct level_header members (world.h: g_level_header.n_monsters / n4 / ndoor),
    memmove's destination written &g_floor_items[i] (not m) with the byte count * 0x16.  Stand-ins (tie order only, code unchanged):
    tq (copy of the monster-type record pointer, declared first) and tt (copy of the loop-4 frame remainder). */
 /* world_step: per frame, step every monster, missile, timed object and projectile */
@@ -521,7 +521,7 @@ void world_step(void)
     unsigned char *ot, *o; int i; struct MOB *m; struct MT *t;
     int tt; /* STANDIN: named temp for the copy below (pass-1 tie order) */
     if (g_world_active) {
-        for (i = 0; i < B00075618_b1.n_monsters; i++) {
+        for (i = 0; i < g_level_header.n_monsters; i++) {
             m = &g_monsters[i];
             tq = &g_monster_types[m->type]; t = tq; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
             if (m->fl & 0x2000000) continue;
@@ -552,19 +552,19 @@ void world_step(void)
             } else m->s10--;
         }
     }
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         m = &g_fixtures[i];
         if (m->type != 0x54) {
             ot = g_fixture_types + m->type * 7;
             m->step = (m->step + 1) % ot[5];
         }
     }
-    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
+    for (i = 0; i < g_level_header.n_floor_items; i++) {
         m = &g_floor_items[i];
         if (m->del && thrown_item_step(m, 1)) {
-            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * 0x16);
+            memmove(&g_floor_items[i], &g_floor_items[i + 1], (g_level_header.n_floor_items - 1 - i) * 0x16);
             i--;
-            B00075618_b1.n_floor_items--;
+            g_level_header.n_floor_items--;
         }
     }
     for (i = 0; i < g_missile_count; i++) {

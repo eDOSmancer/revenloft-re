@@ -1,7 +1,7 @@
 /* Unit test (docs/REFACTOR.md, section 5.8): "no sound device keeps the sound code quiet".  The two sound
    modules of CODE.2 (digital effects m37d20, music m38210) as unmodified objects, in the state they are in when the
-   system start-up has NOT called their init functions FUN_00037d20 / FUN_000382bc (it skips both when the device
-   word of the configuration block is 0x71, "none": m3e340.c FUN_0003f2ec).  Every other function of the two modules
+   system start-up has NOT called their init functions snd_sfx_init / snd_music_init (it skips both when the device
+   word of the configuration block is 0x71, "none": m3e340.c sys_init).  Every other function of the two modules
    is called once with zero arguments; every symbol outside the two modules is a generated stub that counts.
    TWIN TEST: on CODE.1 it runs against m1c2d0 / m1b060.
    Expected: no call reaches the sound library (the AIL thunks FUN_00045xxx / FUN_00046xxx of a45680.asm). */
@@ -10,86 +10,86 @@
 #include <string.h>
 #include "t.h"
 typedef int (*fn5)(int, int, int, int, int);
-extern int FUN_00037ecc(int, int, int, int, int);
-extern int FUN_00037f24(int, int, int, int, int);
-extern int FUN_00037ff0(int, int, int, int, int);
-extern int FUN_00038020(int, int, int, int, int);
-extern int FUN_00038078(int, int, int, int, int);
-extern int FUN_00038098(int, int, int, int, int);
-extern int FUN_000380dc(int, int, int, int, int);
-extern int FUN_000380e8(int, int, int, int, int);
-extern int FUN_00038110(int, int, int, int, int);
-extern int FUN_00038164(int, int, int, int, int);
-extern int FUN_00038168(int, int, int, int, int);
-extern int FUN_00038210(int, int, int, int, int);
-extern int FUN_000385d4(int, int, int, int, int);
-extern int FUN_00038670(int, int, int, int, int);
-extern int FUN_000386c4(int, int, int, int, int);
-extern int FUN_0003871c(int, int, int, int, int);
-extern int FUN_0003873c(int, int, int, int, int);
-extern int FUN_0003878c(int, int, int, int, int);
-extern int FUN_0003885c(int, int, int, int, int);
-extern int FUN_00038884(int, int, int, int, int);
-extern int FUN_000388e4(int, int, int, int, int);
-extern int FUN_000388f0(int, int, int, int, int);
-extern int FUN_000388fc(int, int, int, int, int);
-extern int FUN_000389e4(int, int, int, int, int);
-extern int FUN_00038ae0(int, int, int, int, int);
-extern int FUN_00038c54(int, int, int, int, int);
-extern int FUN_00038ce8(int, int, int, int, int);
-extern int FUN_00038dcc(int, int, int, int, int);
-extern int FUN_00038e30(int, int, int, int, int);
-extern int FUN_00038e58(int, int, int, int, int);
-extern int FUN_00038ef0(int, int, int, int, int);
-extern int FUN_00038f58(int, int, int, int, int);
-extern int FUN_00039008(int, int, int, int, int);
-extern int FUN_00039048(int, int, int, int, int);
-extern int FUN_00039050(int, int, int, int, int);
-extern int FUN_00039058(int, int, int, int, int);
-extern int FUN_00039098(int, int, int, int, int);
-extern int FUN_000390a0(int, int, int, int, int);
-extern int FUN_000390a8(int, int, int, int, int);
+extern int snd_sfx_shutdown(int, int, int, int, int);
+extern int snd_sfx_play(int, int, int, int, int);
+extern int snd_sfx_stop(int, int, int, int, int);
+extern int snd_sfx_read_block(int, int, int, int, int);
+extern int snd_sfx_free_block(int, int, int, int, int);
+extern int snd_sfx_set_enabled(int, int, int, int, int);
+extern int snd_sfx_set_res_type(int, int, int, int, int);
+extern int snd_sfx_is_playing(int, int, int, int, int);
+extern int snd_sfx_queue(int, int, int, int, int);
+extern int snd_sfx_queue_pan_stub(int, int, int, int, int);
+extern int snd_sfx_flush_queue(int, int, int, int, int);
+extern int snd_music_load_timbres(int, int, int, int, int);
+extern int snd_music_shutdown(int, int, int, int, int);
+extern int snd_music_find_timbre(int, int, int, int, int);
+extern int snd_music_read_block(int, int, int, int, int);
+extern int snd_music_free_block(int, int, int, int, int);
+extern int snd_music_volume_scaled(int, int, int, int, int);
+extern int snd_music_load_song(int, int, int, int, int);
+extern int snd_music_release_song(int, int, int, int, int);
+extern int snd_music_release_all(int, int, int, int, int);
+extern int snd_music_set_res_type(int, int, int, int, int);
+extern int snd_music_set_alt_offset(int, int, int, int, int);
+extern int snd_music_start(int, int, int, int, int);
+extern int snd_music_start_fade_in(int, int, int, int, int);
+extern int snd_music_switch(int, int, int, int, int);
+extern int snd_music_play(int, int, int, int, int);
+extern int snd_music_stop(int, int, int, int, int);
+extern int snd_music_fade_out(int, int, int, int, int);
+extern int snd_music_fade_to_song(int, int, int, int, int);
+extern int snd_music_play_fade(int, int, int, int, int);
+extern int snd_music_wait_fade(int, int, int, int, int);
+extern int snd_music_set_volume(int, int, int, int, int);
+extern int snd_music_set_tempo(int, int, int, int, int);
+extern int snd_music_get_song(int, int, int, int, int);
+extern int snd_music_get_group(int, int, int, int, int);
+extern int snd_music_is_active(int, int, int, int, int);
+extern int snd_music_get_tempo(int, int, int, int, int);
+extern int snd_music_get_volume(int, int, int, int, int);
+extern int snd_music_set_enabled(int, int, int, int, int);
 
 static const struct { const char *name; fn5 f; } T[] = {
-    { "FUN_00037ecc", FUN_00037ecc },
-    { "FUN_00037f24", FUN_00037f24 },
-    { "FUN_00037ff0", FUN_00037ff0 },
-    { "FUN_00038020", FUN_00038020 },
-    { "FUN_00038078", FUN_00038078 },
-    { "FUN_00038098", FUN_00038098 },
-    { "FUN_000380dc", FUN_000380dc },
-    { "FUN_000380e8", FUN_000380e8 },
-    { "FUN_00038110", FUN_00038110 },
-    { "FUN_00038164", FUN_00038164 },
-    { "FUN_00038168", FUN_00038168 },
-    { "FUN_00038210", FUN_00038210 },
-    { "FUN_000385d4", FUN_000385d4 },
-    { "FUN_00038670", FUN_00038670 },
-    { "FUN_000386c4", FUN_000386c4 },
-    { "FUN_0003871c", FUN_0003871c },
-    { "FUN_0003873c", FUN_0003873c },
-    { "FUN_0003878c", FUN_0003878c },
-    { "FUN_0003885c", FUN_0003885c },
-    { "FUN_00038884", FUN_00038884 },
-    { "FUN_000388e4", FUN_000388e4 },
-    { "FUN_000388f0", FUN_000388f0 },
-    { "FUN_000388fc", FUN_000388fc },
-    { "FUN_000389e4", FUN_000389e4 },
-    { "FUN_00038ae0", FUN_00038ae0 },
-    { "FUN_00038c54", FUN_00038c54 },
-    { "FUN_00038ce8", FUN_00038ce8 },
-    { "FUN_00038dcc", FUN_00038dcc },
-    { "FUN_00038e30", FUN_00038e30 },
-    { "FUN_00038e58", FUN_00038e58 },
-    { "FUN_00038ef0", FUN_00038ef0 },
-    { "FUN_00038f58", FUN_00038f58 },
-    { "FUN_00039008", FUN_00039008 },
-    { "FUN_00039048", FUN_00039048 },
-    { "FUN_00039050", FUN_00039050 },
-    { "FUN_00039058", FUN_00039058 },
-    { "FUN_00039098", FUN_00039098 },
-    { "FUN_000390a0", FUN_000390a0 },
-    { "FUN_000390a8", FUN_000390a8 },
+    { "FUN_00037ecc", snd_sfx_shutdown },
+    { "FUN_00037f24", snd_sfx_play },
+    { "FUN_00037ff0", snd_sfx_stop },
+    { "FUN_00038020", snd_sfx_read_block },
+    { "FUN_00038078", snd_sfx_free_block },
+    { "FUN_00038098", snd_sfx_set_enabled },
+    { "FUN_000380dc", snd_sfx_set_res_type },
+    { "FUN_000380e8", snd_sfx_is_playing },
+    { "FUN_00038110", snd_sfx_queue },
+    { "FUN_00038164", snd_sfx_queue_pan_stub },
+    { "FUN_00038168", snd_sfx_flush_queue },
+    { "FUN_00038210", snd_music_load_timbres },
+    { "FUN_000385d4", snd_music_shutdown },
+    { "FUN_00038670", snd_music_find_timbre },
+    { "FUN_000386c4", snd_music_read_block },
+    { "FUN_0003871c", snd_music_free_block },
+    { "FUN_0003873c", snd_music_volume_scaled },
+    { "FUN_0003878c", snd_music_load_song },
+    { "FUN_0003885c", snd_music_release_song },
+    { "FUN_00038884", snd_music_release_all },
+    { "FUN_000388e4", snd_music_set_res_type },
+    { "FUN_000388f0", snd_music_set_alt_offset },
+    { "FUN_000388fc", snd_music_start },
+    { "FUN_000389e4", snd_music_start_fade_in },
+    { "FUN_00038ae0", snd_music_switch },
+    { "FUN_00038c54", snd_music_play },
+    { "FUN_00038ce8", snd_music_stop },
+    { "FUN_00038dcc", snd_music_fade_out },
+    { "FUN_00038e30", snd_music_fade_to_song },
+    { "FUN_00038e58", snd_music_play_fade },
+    { "FUN_00038ef0", snd_music_wait_fade },
+    { "FUN_00038f58", snd_music_set_volume },
+    { "FUN_00039008", snd_music_set_tempo },
+    { "FUN_00039048", snd_music_get_song },
+    { "FUN_00039050", snd_music_get_group },
+    { "FUN_00039058", snd_music_is_active },
+    { "FUN_00039098", snd_music_get_tempo },
+    { "FUN_000390a0", snd_music_get_volume },
+    { "FUN_000390a8", snd_music_set_enabled },
 };
 static int is_ail(const char *n)            /* the sound library: CODE.2 a45680.asm; CODE.1 a1e3b4.asm and m1f750.c */
 {

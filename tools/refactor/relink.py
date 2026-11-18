@@ -41,7 +41,7 @@ def build_program(t, prog, cfg):
     d = os.path.join(ROOT, 'build', 'test', D, 'relink', t.name.upper()); os.makedirs(os.path.join(d, 'INC'), exist_ok=True)
     for f in os.listdir(d):
         if f.endswith(('.OBJ', '.EXE', '.LOG', '.COM', '.MAP')): os.remove(os.path.join(d, f))
-    for f in os.listdir(os.path.join(ROOT, 'include')): shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(d, 'INC', f))
+    testrun.copy_headers(prog, os.path.join(d, 'INC'))
     for f in os.listdir(os.path.join(TESTS, 'fake')):
         if f.endswith('.h'): shutil.copy(os.path.join(TESTS, 'fake', f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []

@@ -1,58 +1,58 @@
-# CODE.2 cinematics: every CINEnn.ANM (n = 0..12, read from the CD image) played to its end by FUN_00023ef8(n) at the
+# CODE.2 cinematics: every CINEnn.ANM (n = 0..12, read from the CD image) played to its end by cine_play(n) at the
 # main loop's quiet point (timed: the virtual clock advances per read; `auto` gives Esc to a key wait), the shown page
 # and the state after each.  Cinematic 10 is last: the game ends after it (exit code 0).
-# reaches: FUN_00023ef8
+# reaches: cine_play
 click 200 160
 click 200 160
 frames 2
 auto 200 160 27
 note cinematic 0
-call FUN_00023ef8 0
+call cine_play 0
 frames 1
 dump
 note cinematic 1
-call FUN_00023ef8 1
+call cine_play 1
 frames 1
 dump
 note cinematic 2
-call FUN_00023ef8 2
+call cine_play 2
 frames 1
 dump
 note cinematic 3
-call FUN_00023ef8 3
+call cine_play 3
 frames 1
 dump
 note cinematic 4
-call FUN_00023ef8 4
+call cine_play 4
 frames 1
 dump
 note cinematic 5
-call FUN_00023ef8 5
+call cine_play 5
 frames 1
 dump
 note cinematic 6
-call FUN_00023ef8 6
+call cine_play 6
 frames 1
 dump
 note cinematic 7
-call FUN_00023ef8 7
+call cine_play 7
 frames 1
 dump
 note cinematic 8
-call FUN_00023ef8 8
+call cine_play 8
 frames 1
 dump
 note cinematic 9
-call FUN_00023ef8 9
+call cine_play 9
 frames 1
 dump
 note cinematic 11
-call FUN_00023ef8 11
+call cine_play 11
 frames 1
 dump
 note cinematic 12
-call FUN_00023ef8 12
+call cine_play 12
 frames 1
 dump
 note cinematic 10 (the game's end: the program exits with 0 after it)
-call FUN_00023ef8 10
+call cine_play 10

@@ -672,7 +672,7 @@ void dialogue_remove_answer(void)
 
 /* ---- from src/CODE2/f25280.c */
 /* dialogue_hide_monsters @ 00025280: script op: hide the entity named by the next word (or all 0x18s), show the 0x2a ones; the entity count is
-   B00075618_b1.n_monsters of struct LCNT (recipe 27: not cached under the module's -oa, reloaded per test as in the original) */
+   g_level_header.n_monsters of struct LCNT (recipe 27: not cached under the module's -oa, reloaded per test as in the original) */
 #include "world.h"
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 #define g_monster0_hp (*(unsigned short *)((char *)&g_monsters + 18)) /* STANDIN: view, g_monsters + 0x12 */
@@ -688,7 +688,7 @@ void dialogue_hide_monsters(void)
     n = g_dialogue_pc + 1;
     id = g_dialogue_script_word_m1[n];
     g_dialogue_pc = n;
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (!(ENT_FL(k) & 2)) {
             if (id == 0xffff) {
                 if (ENT_ID(k) == 0x18) ENT_FL(k) |= 2;
@@ -699,7 +699,7 @@ void dialogue_hide_monsters(void)
         }
     }
     if (id == 0x29) {
-        for (k = 0; k < B00075618_b1.n_monsters; k++)
+        for (k = 0; k < g_level_header.n_monsters; k++)
             if (!(ENT_FL(k) & 2) && ENT_ID(k) == 0x2a) ENT_FL(k) &= ~2;
     }
 }
@@ -1158,14 +1158,14 @@ extern char g_fixtures[];
 void story_dissolve_fixture_4e(void)
 {
     int k;
-    for (k = 0; k < B00075618_b1.n_fixtures; k++) {
+    for (k = 0; k < g_level_header.n_fixtures; k++) {
         if (*(unsigned short *)((char *)&g_fixture0_type + k * 0x16) == 0x4e) {
             floor_item_drop(0x80, 0x52, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x5c, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x5f, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x66, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
             floor_item_drop(0x80, 0x69, 0, *(int *)(g_fixture0_col_frac + k * 0x16), *(int *)(g_fixtures + k * 0x16), 0, 0);
-            memmove(g_fixtures + k * 0x16, g_fixtures + (k + 1) * 0x16, (B00075618_b1.n_fixtures - k + 1) * 0x16);
+            memmove(g_fixtures + k * 0x16, g_fixtures + (k + 1) * 0x16, (g_level_header.n_fixtures - k + 1) * 0x16);
             return;
         }
     }
@@ -1283,7 +1283,7 @@ void dialogue_start_encounter(int n)
     gfx_draw_resource_picture(0xc8, 0, g_res_base_dialogue + 1, 9);
     dialogue_draw_party_panel();
     dialogue_play();
-    if (n == 0x1f && quest_flag_test(0x3f)) g_level_map[B00075618_b1.width * 0x71 + 0x49].wall = 0;
+    if (n == 0x1f && quest_flag_test(0x3f)) g_level_map[g_level_header.width * 0x71 + 0x49].wall = 0;
     if (n == 0x14 && !q && quest_flag_test(0x26) == 1) {
         g_party_col = 0x3c;
         g_party_row = 4;

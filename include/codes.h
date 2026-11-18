@@ -1,6 +1,6 @@
 /* Codes of the game records (records.h) and rule numbers, both programs.  The evidence for each group is in the lane
    notes docs/refactor/proposals/*.notes.md; every value here is compared with or assigned to the member it names.
-   Not included by the record headers (m26810's FUN_00026d04 feels every text its compile sees): a file that uses a
+   Not included by the record headers (m26810's res_load_game_data feels every text its compile sees): a file that uses a
    code includes this header itself. */
 #ifndef _CODES_H
 #define _CODES_H

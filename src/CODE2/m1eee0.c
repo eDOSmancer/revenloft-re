@@ -798,7 +798,7 @@ struct YV { int v; };
 #define RB(o) ((unsigned char)M000718e0_iO[(o) + m * MEMBER_SIZE])
 #define RS(o) (*(short *)(M000718e0_iO + (o) + m * MEMBER_SIZE))
 struct IP { unsigned char *p; };
-#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
+#define ITEMP (((struct IP *)((char *)&g_level_header - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record g_level_header (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
 #define SPR(i) (*(short *)((ITEMP) + (i) * 0x41 + 0x2d))
 void inventory_draw_paper_doll(int m)
 {
@@ -1566,7 +1566,7 @@ void party_swap_members(int a)
             if (g_missile0_state[k].owner == (unsigned short)a) g_missile0_state[k].owner = b;
             else if (g_missile0_state[k].owner == (unsigned short)b) g_missile0_state[k].owner = a;
         }
-        for (k = 0; k < B00075618_b1.n_floor_items; k++) {
+        for (k = 0; k < g_level_header.n_floor_items; k++) {
             if (g_floor_item0_state[k].owner == (unsigned short)a) g_floor_item0_state[k].owner = b;
             else if (g_floor_item0_state[k].owner == (unsigned short)b) g_floor_item0_state[k].owner = a;
         }

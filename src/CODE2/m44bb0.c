@@ -74,9 +74,9 @@ void decal_draw_all(void)
     y0 = ((short *)&g_party_y)[1] - 0xf;
     y1 = ((short *)&g_party_y)[1] + 0xf;
     if (x0 < 0) x0 = 0;
-    if (x1 > B00075618_b1.width) x1 = B00075618_b1.width;
+    if (x1 > g_level_header.width) x1 = g_level_header.width;
     if (y0 < 0) y0 = 0;
-    if (y1 > B00075618_b1.height) y1 = B00075618_b1.height;
+    if (y1 > g_level_header.height) y1 = g_level_header.height;
     for (r = x0; r < x1; r++) {
         open = 0;
         for (c = y0, k = 0; c < y1; c++, k++) {

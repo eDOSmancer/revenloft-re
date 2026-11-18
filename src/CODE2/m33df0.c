@@ -55,7 +55,7 @@ extern void cine_play(int);
 /* party_member_can_act @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 int party_member_can_act(int n)
 {
-    if (B00075618_b1.sky_set == 0xff && n >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) return 0;
+    if (g_level_header.sky_set == 0xff && n >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) return 0;
     return 1;
 }
 
@@ -212,7 +212,7 @@ int member_can_use_item(int p, int it, int *kind)
             }
             if (member_has_class(p, 3) && ((struct IT *)g_item_types)[it].cls == 10) ok = 0;
         }
-        if (B00075618_b1.sky_set == 0xff && p >= 2 && (M000718e0_iO[0].st != 0x8000 || M000718e0_iO[1].st != 0x8000)) {
+        if (g_level_header.sky_set == 0xff && p >= 2 && (M000718e0_iO[0].st != 0x8000 || M000718e0_iO[1].st != 0x8000)) {
             if (it == -1) goto zero;
             if (((struct IT *)g_item_types)[it].fk != 2 && !item_is_throwable(it)) ok = 0;
         }
@@ -257,7 +257,7 @@ int member_hand_can_attack(int i, int k)
     }
     if (!r && item == -1) {
         r = 1;
-        if (B00075618_b1.sky_set == 0xff && i >= 2 && (M000718f0_hO < 0x4000 || M00071b38_c0 < 0x4000)) ok = 0;
+        if (g_level_header.sky_set == 0xff && i >= 2 && (M000718f0_hO < 0x4000 || M00071b38_c0 < 0x4000)) ok = 0;
         else ok = 1;
         if (!ok) r = 0;
     }
@@ -341,19 +341,19 @@ int member_hand_usable(int who, int hand)
     a = member_can_use_item(who, l, &lt);
     b = member_can_use_item(who, r, &rt);
     if (l == -1 && l == r) {
-        { int c, s, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+        { int c, s, cc; if ((s = g_level_header.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
     } else if (item_is_hand_spell(l) && item_is_hand_spell(r)) {
         b = a = 1;
-        { int c, x, y, cc; if (B00075618_b1.sky_set == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+        { int c, x, y, cc; if (g_level_header.sky_set == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) { a = 0; b = 0; } } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
     } else {
         if (M000718e0_iO[who].status & 0x7240) { a = 0; b = 0; }
         if (l == -1) {
-            { int c, s, x, y, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) a = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+            { int c, s, x, y, cc; if ((s = g_level_header.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && ((x = g_member0_flags[0], cc = x, x = cc, x) < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; if (!c) a = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         }
         if (r == -1) {
-            { int c, s, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) b = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+            { int c, s, cc; if ((s = g_level_header.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || g_member1_flags[0] < 0x4000)) c = 0; else c = 1; if (!c) b = 0; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         }
-        if (item_is_hand_spell(l)) { int c, s, y, cc; if ((s = B00075618_b1.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; a = c; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
+        if (item_is_hand_spell(l)) { int c, s, y, cc; if ((s = g_level_header.sky_set, cc = s, s = cc, s) == 0xff && who >= 2 && (g_member0_flags[0] < 0x4000 || (y = g_member1_flags[0], cc = y, y = cc, cc = y, y = cc, y) < 0x4000)) c = 0; else c = 1; a = c; } /* STANDIN: party_member_can_act(who) written out as its expansion; named loads copied out and back raise their conflict savings (B5 tie order) */
         if (item_is_hand_spell(r)) b = party_member_can_act(who);
         if (lt && rt) {
             if (ITEMS[l].grip == ITEMS[r].grip) {
@@ -759,12 +759,12 @@ extern unsigned char g_fixtures[];
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         if (DR_KIND(i) == 0x9b && (CELLF(DR_CELL(i)) & 0x40)) {
-            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (B00075618_b1.n_fixtures - 1 - i) * 0x16);
-            B00075618_b1.n_fixtures--;
+            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (g_level_header.n_fixtures - 1 - i) * 0x16);
+            g_level_header.n_fixtures--;
             quest_flag_set(0x30);
-            for (j = 0; j < B00075618_b1.n_monsters; j++) {
+            for (j = 0; j < g_level_header.n_monsters; j++) {
                 if (ENT_ID(j) == 0x2c) ENT_FL(j) &= ~2;
                 if (ENT_ID(j) == 0x29) ENT_FL(j) |= 2;
                 if (ENT_ID(j) == 0x2a) ENT_FL(j) &= ~2;
@@ -795,11 +795,11 @@ void story_use_tome_of_evil(void)
 {
     int k, off, j, o2;
     if (quest_flag_test(0x2c) == 0 && quest_flag_test(0) == 1 && quest_flag_test(1) == 1 && quest_flag_test(2) == 1 && quest_flag_test(2) == 1) {
-        for (k = 0, off = 0; k < B00075618_b1.n_monsters; off += 0x16, k++) {
+        for (k = 0, off = 0; k < g_level_header.n_monsters; off += 0x16, k++) {
             if (ENT_ID(off) == 0x39 && (CELLF(ENT_CELL(off)) & 0x40)) {
                 quest_flag_set(0x2c);
                 dialogue_start_encounter(0x17);
-                for (j = 0, o2 = 0; j < B00075618_b1.n_monsters; o2 += 0x16, j++) {
+                for (j = 0, o2 = 0; j < g_level_header.n_monsters; o2 += 0x16, j++) {
                     if (ENT_ID(o2) == 0x29) ENT_FL(o2) |= 2;
                     if (ENT_ID(o2) == 0x2a) ENT_FL(o2) &= ~2;
                     if (ENT_ID(o2) == 0x39) ENT_FL(o2) |= 2;
@@ -808,11 +808,11 @@ void story_use_tome_of_evil(void)
                 break;
             }
         }
-        if (k == B00075618_b1.n_monsters) g_pending_story_event = 0x19;
+        if (k == g_level_header.n_monsters) g_pending_story_event = 0x19;
     } else {
-        k = B00075618_b1.n_monsters;
+        k = g_level_header.n_monsters;
     }
-    if (k == B00075618_b1.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
+    if (k == g_level_header.n_monsters) item_read_document(5, 4, 0x40, 0x37, 0xf);
 }
 
 #undef ENT_ID
@@ -838,7 +838,7 @@ void story_use_special_scroll(int a, int b, int c)
     if (quest_flag_test(0x27) == 1) return;
     { int t; t = c; c = t; }   /* STANDIN: copy out and back on parameter c: its pass-1 savings 238 -> 236, so b wins the a/b/c tie for EBP */
     found = 0;
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (ENT_ID(k) == 0x37 && (CELLF(ENT_CELL(k)) & 0x40) && quest_flag_test(0x43) == 1) {
             quest_flag_set(a);
             hud_clear_hand(b, c);
@@ -846,14 +846,14 @@ void story_use_special_scroll(int a, int b, int c)
             if (quest_flag_test(0x32) == 1 && quest_flag_test(0x33) == 1 && quest_flag_test(0x34) == 1) {
                 quest_flag_set(0x27);
                 dialogue_start_encounter(0x15);
-                for (j = 0; j < B00075618_b1.n_monsters; j++) {
+                for (j = 0; j < g_level_header.n_monsters; j++) {
                     if (ENT_ID(j) == 0x37) ENT_FL(j) |= 2;
                 }
                 break;
             }
         }
     }
-    if (k == B00075618_b1.n_monsters && found == 0) g_pending_story_event = 0x15;
+    if (k == g_level_header.n_monsters && found == 0) g_pending_story_event = 0x15;
 }
 
 #undef ENT_ID
@@ -873,7 +873,7 @@ extern int quest_flag_test(int); extern void dialogue_start_encounter(int), ques
 void story_use_golden_dust(int a, int b)
 {
     int k;
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (ENT_ID(k) == 0x3b && quest_flag_test(0x35) == 0) {
             if (CELLF(ENT_CELL(k)) & 0x40) {
                 dialogue_start_encounter(0x19);
@@ -1296,7 +1296,7 @@ void item_use_hand(int i, int j, int tgt)
         case 0x3d:
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             M000718e0_iO[i].effects |= EFFECT_FIRE_RESIST;
-            M000718e0_iO[i].effect_timer[19] = FUN_0002c328(1, 4, 0, 4) * 0x2a30 + clock_game_ticks();
+            M000718e0_iO[i].effect_timer[19] = dice_roll(1, 4, 0, 4) * 0x2a30 + clock_game_ticks();
             hud_clear_hand(i, j);
             g_portrait_dirty[i] = 1;
             break;
@@ -1304,22 +1304,22 @@ void item_use_hand(int i, int j, int tgt)
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             { int v2, c2; v2 = member_add_strength(i, 0x14); c2 = v2; v2 = c2; /* STANDIN: as above */ M000718e0_iO[i].giant_strength_saved = v2; }
             M000718e0_iO[i].effects |= EFFECT_GIANT_STR;
-            k272 = FUN_0002c328(1, 4, 0, 4); k272 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].effect_timer[23] = k272 + clock_game_ticks();
+            k272 = dice_roll(1, 4, 0, 4); k272 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].effect_timer[23] = k272 + clock_game_ticks();
             hud_clear_hand(i, j);
             g_portrait_dirty[i] = 1;
             break;
         case 0x40:
             snd_sfx_queue(g_snd_base_world + 2, 0xff, 1, 1);
             M000718e0_iO[i].effects |= EFFECT_SPEED;
-            k279 = FUN_0002c328(1, 4, 0, 4); k279 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].effect_timer[24] = k279 + clock_game_ticks();
+            k279 = dice_roll(1, 4, 0, 4); k279 *= 0x2a30; /* STANDIN: product in two statements (product node before the call result) */ M000718e0_iO[i].effect_timer[24] = k279 + clock_game_ticks();
             hud_clear_hand(i, j);
             g_portrait_dirty[i] = 1;
             break;
         case 0x3f:
-            ((void (*)(int, int, int))item_potion_heal)(i, j, FUN_0002c328(2, 4, 2, 0)); /* STANDIN: called as the int-argument callee the original pushes (no cwde); item_potion_heal keeps its short prototype */
+            ((void (*)(int, int, int))item_potion_heal)(i, j, dice_roll(2, 4, 2, 0)); /* STANDIN: called as the int-argument callee the original pushes (no cwde); item_potion_heal keeps its short prototype */
             break;
         case 0x3c:
-            ((void (*)(int, int, int))item_potion_heal)(i, j, FUN_0002c328(3, 8, 3, 0)); /* STANDIN: as above */
+            ((void (*)(int, int, int))item_potion_heal)(i, j, dice_roll(3, 8, 3, 0)); /* STANDIN: as above */
             break;
         case 0x42:
             ok = 0;
@@ -1354,7 +1354,7 @@ void item_use_hand(int i, int j, int tgt)
         case 0x73:
             dir = spell_pick_direction(1);
             party_break_invisibility(i);
-            spell_ray_fan(dir - g_party_facing, dir - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
+            spell_ray_fan(dir - g_party_facing, dir - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
             { struct item_type *tb2, *tc2; int to2; to2 = id * 0x41; tb2 = ITEMS; tc2 = tb2; tb2 = tc2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(i, j, 0, ((struct item_type *)((char *)tb2 + to2))->speed * 9); }
             break;
         }

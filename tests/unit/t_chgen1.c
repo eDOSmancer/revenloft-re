@@ -3,14 +3,14 @@
    from the unmodified objects of the build with generated stubs (docs/REFACTOR.md, 5.5).
    The test is one executable made of five parts (the CODE.1 test batch of the runner is limited to 12 tests, so the
    parts are linked as test-side files instead of five manifest lines):
-     p_kd.c      FUN_00015880 FUN_000159ac FUN_00015a34 FUN_00015b64            (first: it needs the tree not yet built)
-     p_chgn.c    FUN_0001035c FUN_00011ee4 FUN_00011f24 FUN_00012198 FUN_000128e4 FUN_000144e4 FUN_00014b00
-     p_palmap.c  FUN_00014a0c FUN_00014b18   (with a fake of the assembler FUN_0001cbd4)
-     p_equip.c   FUN_00015d90 FUN_00015f4c
-     p_curpos.c  FUN_0001527c */
+     p_kd.c      colormatch_insert colormatch_find_grey colormatch_build colormatch_nearest            (first: it needs the tree not yet built)
+     p_chgn.c    chargen_hit_test chargen_swap_bytes chargen_order_classes chargen_allowed_classes chargen_allowed_alignments chargen_bounce_step chargen_init_text_map
+     p_palmap.c  chargen_build_fade_tables chargen_build_grey_tables   (with a fake of the assembler gfx_set_colour_map)
+     p_equip.c   chargen_class_combo chargen_assign_start_equipment
+     p_curpos.c  cursor_get_state */
 #include <stdio.h>
 #include "t.h"
-/* covers: FUN_00015880 FUN_000159ac FUN_00015a34 FUN_00015b64 FUN_0001035c FUN_00011ee4 FUN_00011f24 FUN_00012198 FUN_000128e4 FUN_000144e4 FUN_00014b00 FUN_00014a0c FUN_00014b18 FUN_00015d90 FUN_00015f4c FUN_0001527c */
+/* covers: colormatch_insert colormatch_find_grey colormatch_build colormatch_nearest chargen_hit_test chargen_swap_bytes chargen_order_classes chargen_allowed_classes chargen_allowed_alignments chargen_bounce_step chargen_init_text_map chargen_build_fade_tables chargen_build_grey_tables chargen_class_combo chargen_assign_start_equipment cursor_get_state */
 extern int part_kd(void), part_chgn(void), part_palmap(void), part_equip(void), part_curpos(void);
 int main(void)
 {

@@ -142,7 +142,7 @@ int mon_nearest_hostile_dist(void)
     {
         int i, best, d;
         best = 0xf;
-        for (i = 0; i < B00075618_b1.n_monsters; i++) {
+        for (i = 0; i < g_level_header.n_monsters; i++) {
             if (g_monsters[i].dead) continue;
             if (g_monsters[i].type == 8) continue;
             if (mon_type_is_hostile(g_monsters[i].type)) {
@@ -231,7 +231,7 @@ int view_collect_monsters(int n)
 {
     int z, i; unsigned char *q; struct DE *e; struct OC *o; struct TY *ty;
     z = 0;
-    for (i = 0; i < B00075618_b1.n_monsters; i++) {
+    for (i = 0; i < g_level_header.n_monsters; i++) {
         if (((struct OC *)g_monsters)[i].dead) continue;
         e = (struct DE *)((char *)g_view_draw_list + g_draw_page * 0x2260) + n;
         o = (struct OC *)g_monsters + i;
@@ -303,7 +303,7 @@ int view_collect_monsters(int n)
 int view_collect_fixtures(int n)
 {
     int i; struct DE *e; struct MO *o;
-    for (i = 0; i < B00075618_b1.n_fixtures; i++) {
+    for (i = 0; i < g_level_header.n_fixtures; i++) {
         e = (struct DE *)((char *)g_view_draw_list + g_draw_page * 0x2260) + n;
         o = g_fixtures + i;
         if (g_level_map[o->cell].seen) {
@@ -342,7 +342,7 @@ extern struct MOI g_floor_items[];
 int view_collect_floor_items(int n)
 {
     int i; struct DEI *e; struct MOI *o;
-    for (i = 0; i < B00075618_b1.n_floor_items; i++) {
+    for (i = 0; i < g_level_header.n_floor_items; i++) {
         e = (struct DEI *)((char *)g_view_draw_list + g_draw_page * 0x2260) + n;
         o = g_floor_items + i;
         if (g_level_map[o->cell].seen) {

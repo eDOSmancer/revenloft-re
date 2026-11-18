@@ -141,7 +141,7 @@ void party_expire_effects(void)
             member_add_strength(k, 1);
             (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1ee)) = 0;
             if (member_base_strength(k) != *(unsigned char *)(M000718e0_iO + k * MEMBER_SIZE + 0x32)) {
-                r = FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                r = dice_roll(2, 4, 0, 0) * 0x2a30;
                 (*(int *)(M000718e0_iO + (k) * MEMBER_SIZE + 0x1ee)) = clock_game_ticks() + r;
             }
         }
@@ -183,7 +183,7 @@ void missile_launch(int t, int dir, int who, union FX x, union FX y)
         m->a = x.v;
         m->b = y.v;
         m->dir = dir;
-        m->cell = x.s.i * B00075618_b1.width + y.s.i;
+        m->cell = x.s.i * g_level_header.width + y.s.i;
         m->type = t;
         m->timer = 0;
         m->f6 = 0;
@@ -238,7 +238,7 @@ void missile_remove(int i)
 #undef M000748ec_bk
 /* ---- from src/CODE2/wip/f18cf4.c */
 /* Round 46: 35 -> 9 instruction lines in module 0x186c4 (886/889 to the last ret: 2 bytes short). The class block `if (4 == cls[k]) mult = lvl[k]` read six per-field symbols (g_member0_class0/6/7, g_member0_level/2/4); as members of the one record `g_party[c]` (include/records.h struct party_member) the block and everything the round-45 note listed as slot differences is equal. The item (struct item_type *it) and monster-type (struct monster_type *t, .rad / .imm / .f3a) records are code-neutral here. Left, the tail only: after the roll the original moves the result (`mov edx,eax`), keeps d in edx and uses eax for p->type and the type index; ours keeps d in eax and uses edx. Tried: the tail value in hit / mult / c / xlo / type / yhi (19 / 50 / 39 / 27 / 9 / 9), a (short) cast on the hp read (9), declaration climb 42 + pair swaps 91 (all 9). */
-/* Round 49 (1 compile, read): the 9 lines are the damage variable d of the dice branch: EDX in the original (`mov edx,eax` after FUN_0002c328, `movsx edx` for the hp override, `push edx`), EAX here, with p->type then in EDX; the monster-table reads are [edi + 0x14d8e] (offset register + table symbol) in the original. Not traced further this round. */
+/* Round 49 (1 compile, read): the 9 lines are the damage variable d of the dice branch: EDX in the original (`mov edx,eax` after dice_roll, `movsx edx` for the hp override, `push edx`), EAX here, with p->type then in EDX; the monster-table reads are [edi + 0x14d8e] (offset register + table symbol) in the original. Not traced further this round. */
 /* NEAR MISS (round 45, module 0x186c4 -oa, 35 instruction lines, 888/889): structure equal to the original (docs/data/r44/sd.py: 5 lines). Left: (1) in the last else branch the original copies the roll to edx at once (`mov edx,eax`) and tests p->type in eax; ours keeps the damage in eax and the type temp in edx; (2) frame slots: original [esp+4] mult, +8 r, +0xc ylo, +0x10 the stepped &g_monsters[i], +0x14 dice, +0x18 t; ours +4 the stepped address, +8 t, +0xc mult, +0x10 r, +0x14 ylo, +0x18 dice. Tried (14 compiles + a 42-order declaration climb, no gain): own variable for the tail damage at function scope (45 lines) and block scope (35), own variable for the radius (77, changes structure), operand swap of the 0x58 test, the two declaration orders read off the frame (44). protoscan: callees clean (dice.h in force). */
 /* NEAR MISS (round 23, module 0x186c4 -oa, 91 worklist lines) a. first difference: frame 0x20 vs 0x1c and the record address: ours steps a pointer o (edi), the original multiplies i*0x16 at each use (imul ebx,ebp,0x16); decision: the stepped pointer o is not in the source - the calls take &g_monsters[i]. c. done (1 real): 91 -> 45 lines, size -25 -> -1; left: one extra register copy (mov edx,eax) and registers. 865/889 under -3s -oaimert -oe -s (module 0x186c4 is -oa; without -ol: the original multiplies i*0x16 at every use and keeps i in ebp, no strength reduction; under -ox -oe -oa -ot SHAPE 93/152 lines), SHAPE 27, 130 byte lines (was 903/889, SHAPE 74, 162 under -oimert). Structural round 2026-11-10, from the original: (1) the monster-type flag tests are test byte ptr [t + 0x32], k: the flags are an int (*(int *)(t + 0x32) & k, as in the matched spell_flame_strike; a uchar & k compiles to and/movzx/test) - fixed; (2) d = t[0x16] is read after the type test - fixed. Left: (a) cases 2 and 3 (both & 9) are two code blocks in the original (with eax/edx swapped), ours merges them into one (the 24 bytes); the operand order in case 3 does not separate them; (b) ((unsigned char *)g_item_types) + type * 0x41 is shl/add there, imul here (cost choice under register pressure; &((unsigned char *)g_item_types)[...] same); (c) frame slots of mult/r and register choice in the dice block. */
 /* earlier note: 903/889, 461 lines (first draft, new candidate): flow from the listing (dice of the projectile type, thrower class multiplier, bounding box test with unsigned compares, per-type immunity switch 0..6, thrown item path); left: the original indexes g_monsters by i (ebp, imul i*0x16 each time) and keeps a separate walking pointer at [esp+0x10]; frame 7 slots (type*0x45 temp, mult, r, ylo, o, dice, t); here the loop is strength-reduced */
@@ -251,9 +251,9 @@ extern struct monster g_monsters[100];  extern unsigned char *g_monster_types, g
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
 
-extern int FUN_0002c328(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(void *, unsigned char *, int, int, int);
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
-/* Round 54 (10 compiles + trace + forced order): the tail is a tie t149 (the FUN_0002c328 result) / t115 (the p->type reload), both 802; forced t115 first the function matches (build/var/r54/ff.sh). tw.py: insert 803..1887 at 14 / 28 or <= 802 at 93 / 95 (between the named nodes type and dice). Tried: damage into its own variable (block: 9, function: 17), the radius in its own variable rd at eight declaration places (9-32). */
+extern int dice_roll(int, int, int, int), item_is_throwable(int); extern void combat_damage_monster(void *, unsigned char *, int, int, int);
+#pragma aux dice_roll modify [ebx ecx edx];
+/* Round 54 (10 compiles + trace + forced order): the tail is a tie t149 (the dice_roll result) / t115 (the p->type reload), both 802; forced t115 first the function matches (build/var/r54/ff.sh). tw.py: insert 803..1887 at 14 / 28 or <= 802 at 93 / 95 (between the named nodes type and dice). Tried: damage into its own variable (block: 9, function: 17), the radius in its own variable rd at eight declaration places (9-32). */
 int missile_hit_monsters(struct PRJ *p, int f)
 {
     int hit; int d; int xlo; struct monster_type *t; int yhi; struct item_type *it; int xhi; int type; int mult; int r; unsigned char *dice; int ylo; int i; int c;
@@ -268,7 +268,7 @@ int missile_hit_monsters(struct PRJ *p, int f)
             if (M000718e0_iO[c].cls[2] == CLASS_MAGE) mult = M000718e0_iO[c].level[2];
         }
     }
-    for (i = 0; i < B00075618_b1.n_monsters; i += 1) {
+    for (i = 0; i < g_level_header.n_monsters; i += 1) {
         if (g_monsters[i].dead) continue;
         yhi = g_monsters[i].col;
         xhi = g_monsters[i].row;
@@ -291,7 +291,7 @@ int missile_hit_monsters(struct PRJ *p, int f)
             case 5: case 6: if (((struct monster_type *)g_monster_types)[g_monsters[i].type].immunity & 1) hit = 0; break;
             }
             if (hit) {
-                d = FUN_0002c328(dice[0], dice[1], dice[2], 0);
+                d = dice_roll(dice[0], dice[1], dice[2], 0);
                 if (dice[3]) d *= mult;
                 combat_damage_monster(&g_monsters[i], (unsigned char *)t, i, d, 0);
             }
@@ -300,12 +300,12 @@ int missile_hit_monsters(struct PRJ *p, int f)
             it = &ITEMS[p->type];
             r = 0;
             if (p->type == 0x5a) {
-                d = FUN_0002c328(it->dmg_dice, it->dmg_sides, it->dmg_add, 0);
+                d = dice_roll(it->dmg_dice, it->dmg_sides, it->dmg_add, 0);
                 combat_damage_monster(&g_monsters[i], (unsigned char *)t, i, d, 1);
                 if (!(((struct monster_type *)g_monster_types)[g_monsters[i].type].immunity & 3)) combat_damage_monster(&g_monsters[i], (unsigned char *)t, i, 0x14, 0);
                 p->st = 1;
             } else if (item_is_throwable(p->type) && it->dmg_dice) {
-                d = FUN_0002c328(it->dmg_dice, it->dmg_sides, it->dmg_add, it->enchantment);
+                d = dice_roll(it->dmg_dice, it->dmg_sides, it->dmg_add, it->enchantment);
                 { int cq; cq = d; d = cq; } /* STANDIN: copy out and back, +savings on the roll web d so the p->type reload wins the 802 tie (EAX/EDX as in the original) */
                 if (p->type == 0x58 && (((struct monster_type *)g_monster_types)[g_monsters[i].type].flags & 0x20)) {
                     p->st = 1;
@@ -378,24 +378,24 @@ void missile_hit_party(struct MS *p, int f)
         if (party_find_npc("VLADISLAV") == k) continue;
         if (f) {
             w = 0;
-            d = FUN_0002c328(dice[0], dice[1], dice[2], 0);
+            d = dice_roll(dice[0], dice[1], dice[2], 0);
             if (dice[3]) d = mult * d;
             if (p->type == 0) {
                 if (party_wears_ring(k, 0x44) || (*(int *)((char *)&g_member0_effects_hi + off) & 8)) {
-                    d = mult * FUN_0002c328(dice[0], dice[1] - 2, dice[2], 0);
+                    d = mult * dice_roll(dice[0], dice[1] - 2, dice[2], 0);
                     w = 2;
                 } else w = 0;
             } else if (p->type == 1) {
                 if (*(short *)((char *)&g_member0_hand0 + off) == 0x67 || *(short *)((char *)&g_member0_hand1 + off) == 0x67) {
-                    d = mult * FUN_0002c328(dice[0], dice[1] - 2, dice[2], 0);
+                    d = mult * dice_roll(dice[0], dice[1] - 2, dice[2], 0);
                     w = 2;
                 } else w = 0;
             }
             if (combat_saving_throw_spell(k, w)) d /= 2;
             if (d) combat_damage_member(k, d);
         } else {
-            if (ITEMS[p->type].dmg_dice) d = FUN_0002c328(ITEMS[p->type].dmg_dice, ITEMS[p->type].dmg_sides, ITEMS[p->type].dmg_add, 0);
-            else d = FUN_0002c328(1, 2, 0, 0);
+            if (ITEMS[p->type].dmg_dice) d = dice_roll(ITEMS[p->type].dmg_dice, ITEMS[p->type].dmg_sides, ITEMS[p->type].dmg_add, 0);
+            else d = dice_roll(1, 2, 0, 0);
             combat_damage_member(k, d);
             p->hit = 0;
         }
@@ -724,7 +724,7 @@ extern char g_text_buf[];
 
 extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 #define FL1(p) (((unsigned char *)&M000718e0_iO[p].status)[1])
-#pragma aux FUN_0002c328 modify [ebx ecx edx];
+#pragma aux dice_roll modify [ebx ecx edx];
 int spell_apply_cure(int spell, int m, int c)
 {
     int r = 1;
@@ -732,7 +732,7 @@ int spell_apply_cure(int spell, int m, int c)
     switch (spell) {
     case -1:
         FL1(m) &= 0xf3;
-        M000718e0_iO[m].hp += FUN_0002c328(r, 4, 0, 8);
+        M000718e0_iO[m].hp += dice_roll(r, 4, 0, 8);
         if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x7b:
@@ -767,7 +767,7 @@ int spell_apply_cure(int spell, int m, int c)
         }
         break;
     case 0x51:
-        hp = FUN_0002c328(r, 8, 0, 0);
+        hp = dice_roll(r, 8, 0, 0);
         if (M000718e0_iO[c].st132 & 0x8000) {
             M000718e0_iO[c].st132 &= 0xffff7fff;
             hp = 8;
@@ -776,7 +776,7 @@ int spell_apply_cure(int spell, int m, int c)
         if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x6e:
-        hp = FUN_0002c328(2, 8, 0, r);
+        hp = dice_roll(2, 8, 0, r);
         if (M000718e0_iO[c].st132 & 0x8000) {
             hp = 0x10;
             M000718e0_iO[c].st132 &= 0xffff7fff;
@@ -785,7 +785,7 @@ int spell_apply_cure(int spell, int m, int c)
         if (M000718e0_iO[m].hp > M000718e0_iO[m].hp_max) M000718e0_iO[m].hp = M000718e0_iO[m].hp_max;
         break;
     case 0x78:
-        hp = FUN_0002c328(3, 8, 0, 3);
+        hp = dice_roll(3, 8, 0, 3);
         if (M000718e0_iO[c].st132 & 0x8000) {
             hp = 0x1b;
             M000718e0_iO[c].st132 &= 0xffff7fff;
@@ -887,8 +887,8 @@ int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, i
                         if (!flag) {
                             M000718e0_iO[i].effects |= eff;
                             if (dur) M000718e0_iO[i].effect_timer[spell] = clock_game_ticks() + dur * mul;
-                            if (eff == 0x40) M000718e0_iO[i].unk_1f2 += FUN_0002c328(1, 4, 0, party_class_level(4, lvl) / 2);
-                            if (eff == 0x800) M000718e0_iO[i].absorb_extra += FUN_0002c328(1, 8, 0, 0);
+                            if (eff == 0x40) M000718e0_iO[i].unk_1f2 += dice_roll(1, 4, 0, party_class_level(4, lvl) / 2);
+                            if (eff == 0x800) M000718e0_iO[i].absorb_extra += dice_roll(1, 8, 0, 0);
                         } else r = spell_apply_cure(spell, i, lvl);
                     } else r = spell_apply_cure(spell, i, lvl);
                     if (spell == 0) {
@@ -1147,8 +1147,8 @@ void spell_lock_door(int i)
     int pos = g_view_columns[i].cell;
     int x, y;
     unsigned char *p;
-    x = pos % B00075618_b1.width;
-    y = pos % B00075618_b1.height;
+    x = pos % g_level_header.width;
+    y = pos % g_level_header.height;
     snd_sfx_queue(((char *)g_snd_base_combat) + 0x49, 0xff, 0, 1);
     p = level_find_cell_object(x, y);
     if (p && p[0] == 1) *(int *)(p + 1) |= 0x40;
@@ -1168,8 +1168,8 @@ void spell_knock(int i)
 {
     int pos = g_view_columns[i].cell;
     int x, y, saved; struct OBJ *p;
-    x = pos % B00075618_b1.width;
-    y = pos % B00075618_b1.height;
+    x = pos % g_level_header.width;
+    y = pos % g_level_header.height;
     snd_sfx_queue(((char *)g_snd_base_combat) + 0x32, 0xff, 0, 1);
     p = level_find_cell_object(x, y);
     if (p) {
@@ -1265,18 +1265,18 @@ void spell_death_spell(int who)
     int i, j, k, x, y, x0, y0, n, cell;
     { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
 
-    n = FUN_0002c328(4, 20, 0, 0);
+    n = dice_roll(4, 20, 0, 0);
     x0 = g_party_col - 1;
     y0 = g_party_row - 1;
     snd_sfx_queue((char *)(g_snd_base_combat + 0x12), 0xff, 0, 1);
     for (j = 0; j < 2; j++) {
-        if (y0 + j >= 0 && y0 + j < B00075618_b1.height) {
+        if (y0 + j >= 0 && y0 + j < g_level_header.height) {
             y = y0 + j;
             for (k = 0; k < 2; k++) {
                 x = x0 + k;
-                if (x >= 0 && x < B00075618_b1.width) {
-                    cell = B00075618_b1.width * y + x;
-                    for (i = 0; i < B00075618_b1.n_monsters; i++) {
+                if (x >= 0 && x < g_level_header.width) {
+                    cell = g_level_header.width * y + x;
+                    for (i = 0; i < g_level_header.n_monsters; i++) {
                         if (!M00064d80_ay[i].dead && mon_type_is_hostile(M00064d80_ay[i].type) && M00064d80_ay[i].type != 8 && M00064d80_ay[i].cell == cell) {
                             if (n <= 0) return;
                             if (!((struct MT *)(g_monster_types + M00064d80_ay[i].type * 0x45))->nokill) {
@@ -1333,7 +1333,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
             y.v += dy;
             x.v += dx;
         }
-        if (y.s.i > B00075618_b1.height || x.s.i > B00075618_b1.width) {
+        if (y.s.i > g_level_header.height || x.s.i > g_level_header.width) {
             g_opt_step_movement = save;
             return;
         }
@@ -1345,8 +1345,8 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
             { int c; c = r; r = c; } /* STANDIN: copy out and back (frame slot order) */
             y.v += dy;
             x.v += dx;
-            if (y.s.i >= B00075618_b1.height || x.s.i >= B00075618_b1.width) continue;
-            cell = y.s.i * B00075618_b1.width + x.s.i;
+            if (y.s.i >= g_level_header.height || x.s.i >= g_level_header.width) continue;
+            cell = y.s.i * g_level_header.width + x.s.i;
             if (M000698e0_b7[cell].door) {
                 if (level_door_open_state(cell)) hit = 1;
             } else if (M000698e0_b7[cell].lo) hit = 1;
@@ -1367,7 +1367,7 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
                 M000748ec_bk[i].fr = rr;
                 if (kind == 8) M000748ec_bk[i].fr = (unsigned)rand() * 3 >> 15;
                 g_missile_count++;
-                for (k = 0; k <= B00075618_b1.n_monsters; k++) {
+                for (k = 0; k <= g_level_header.n_monsters; k++) {
                     if (!(M00064d80_ay[k].fl & 0x2000000) && M00064d80_ay[k].cell == cell && (M00064d80_ay[k].fl & 0x10000000) && M00064d80_ay[k].hp != 0) {
                         if (kind == 0xb) {
                             if (M00064d80_ay[k].type == 8 && M00064d80_ay[k].hp <= 10) {
@@ -1433,7 +1433,7 @@ void spell_flame_strike(int i)
     *(int *)CORPSE(0) = *(int *)((char *)&(*(int *)&g_monsters) + i * 0x16);
     *(unsigned short *)CORPSE(0xc) = *(unsigned short *)((char *)&g_monster0_cell + i * 0x16);
     g_missile_count++;
-    r = FUN_0002c328(6, 8, 0, 0);
+    r = dice_roll(6, 8, 0, 0);
     mon = g_monster_types + *(unsigned short *)((char *)&g_monster0_type + i * 0x16) * 0x45;
     if (!(*(int *)(mon + 0x32) & 0x21)) combat_damage_monster((char *)&(*(int *)&g_monsters) + i * 0x16, (int)mon, i, r, 0);
     snd_sfx_queue(((char *)g_snd_base_combat) + 0x20, 0xff, 0, 1);
@@ -1493,11 +1493,11 @@ void spell_turn_undead(int i, int evil)
     int k, lvl, roll, n, t, r, dy, dx;
     if (M000718e0_iO[i].effects & EFFECT_INVIS_UNDEAD) return;
     memset(left, 0, sizeof(left));
-    roll = FUN_0002c328(1, 0x14, 0, 0);
+    roll = dice_roll(1, 0x14, 0, 0);
     if (evil) lvl = party_class_level(i, 1) - 2;
     else lvl = party_class_level(i, 3);
-    n = FUN_0002c328(2, 6, 0, 0);
-    for (k = 0; k < B00075618_b1.n_monsters; k++) {
+    n = dice_roll(2, 6, 0, 0);
+    for (k = 0; k < g_level_header.n_monsters; k++) {
         if (!g_level_map[M00064d80_ay[k].cell].seen) continue;
         if (!(g_monster_types[M00064d80_ay[k].type].flags & 0x20)) continue;
         dx = g_party_x - M00064d80_ay[k].col;
@@ -1509,7 +1509,7 @@ void spell_turn_undead(int i, int evil)
             if (g_turn_undead_table[r] < 0) {
                 n--;
                 combat_damage_monster(&M00064d80_ay[k], &g_monster_types[M00064d80_ay[k].type], k, M00064d80_ay[k].hp, 0);
-                if (g_turn_undead_table[r] == -2) left[t - 1] = FUN_0002c328(2, 4, 0, 0);
+                if (g_turn_undead_table[r] == -2) left[t - 1] = dice_roll(2, 4, 0, 0);
             } else {
                 if (g_monster_types[M00064d80_ay[k].type].f31 & 4) roll -= 4;
                 if (g_turn_undead_table[r] <= roll) {
@@ -1538,7 +1538,7 @@ struct MF { int row, col; int fl; unsigned short cell, type; short timer, hp; un
 void spell_mark_undead_visible(void)
 {
     int i;
-    for (i = 0; i < B00075618_b1.n_monsters; i++)
+    for (i = 0; i < g_level_header.n_monsters; i++)
         if (!(M00064d80_ay[i].fl & 0x2000000) && (((struct monster_type *)g_monster_types)[M00064d80_ay[i].type].flags & 0x20))
             M00064d80_ay[i].fl |= 0x200;
 }
@@ -1595,12 +1595,12 @@ int spell_cast(unsigned sp, int who)
     switch (sp) {
     case 1:
         party_break_invisibility(who);
-        spell_ray_fan(-0x3c, 0x3c, 7, 2 * (d = party_class_level(4, who)) + FUN_0002c328(1, 3, 0, 0), 0x2100, 1, 8, 7, g_party_x, g_party_y); /* STANDIN: level named in the argument (adds a conflict node in case 1: the 0x2a30 / 0x45 / MEMBER_SIZE temp ties) */
+        spell_ray_fan(-0x3c, 0x3c, 7, 2 * (d = party_class_level(4, who)) + dice_roll(1, 3, 0, 0), 0x2100, 1, 8, 7, g_party_x, g_party_y); /* STANDIN: level named in the argument (adds a conflict node in case 1: the 0x2a30 / 0x45 / MEMBER_SIZE temp ties) */
         break;
     case 10:
         d = spell_pick_direction(1);
         party_break_invisibility(who);
-        spell_ray_fan(d - g_party_facing, d - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 8, 0, g_party_x, g_party_y);
+        spell_ray_fan(d - g_party_facing, d - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x2100, 0, 8, 0, g_party_x, g_party_y);
         break;
     case 0x7a:
         t = spell_pick_monster();
@@ -1610,13 +1610,13 @@ int spell_cast(unsigned sp, int who)
     case 0x35:
         d = spell_pick_direction(1);
         party_break_invisibility(who);
-        spell_ray_fan(d - g_party_facing, d - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x900, 0, 9, 0x3d, g_party_x, g_party_y);
+        spell_ray_fan(d - g_party_facing, d - g_party_facing, 0x14, dice_roll(3, 6, 0, 0), 0x900, 0, 9, 0x3d, g_party_x, g_party_y);
         break;
     case 0x1f:
         t = spell_pick_monster();
         if (t != -1) {
             party_break_invisibility(who);
-            spell_ray_fan(-0xb4, 0xb4, 7, FUN_0002c328(3, 0xa, 0, 0), 0x900, 1, 9, 0x2c, M00064d80_ay[t].col, M00064d80_ay[t].row);
+            spell_ray_fan(-0xb4, 0xb4, 7, dice_roll(3, 0xa, 0, 0), 0x900, 1, 9, 0x2c, M00064d80_ay[t].col, M00064d80_ay[t].row);
         } else r = 0;
         break;
     case 0:
@@ -1762,7 +1762,7 @@ int spell_cast(unsigned sp, int who)
             snd_sfx_queue(g_snd_base_combat + 0x2a, 0xff, 0, 1);
             if (!(MTF(t, 0x31) & 0x102)) {
                 M00064d80_ay[t].fl |= 8;
-                M00064d80_ay[t].timer = (party_class_level(4, who) + FUN_0002c328(1, 4, 0, 0)) * 0x438;
+                M00064d80_ay[t].timer = (party_class_level(4, who) + dice_roll(1, 4, 0, 0)) * 0x438;
             }
         } else {
             if (t == -1) r = -1; else r = 0; /* STANDIN: a second test of t on the shared t == -1 path - the dead cmp eax,eax / jne the original keeps there */

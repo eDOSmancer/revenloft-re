@@ -30,7 +30,7 @@ extern void ui_click_dispatch(void);
 extern void ui_click_flush(void);
 extern void ui_click_push(int,int,int);
 extern void world_step(void);
-extern struct level_header B00075618_b1;
+extern struct level_header g_level_header;
 extern short g_cell_ring2[16];
 extern int g_fixture_type_count;
 extern unsigned char*g_fixture_types;

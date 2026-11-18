@@ -174,6 +174,7 @@ def original_names(rel, text, prog, twin=False):
     import names
     if 'files' not in _names: _names['files'] = names.test_files()
     progs = _names['files'].get('tests/' + rel) or (('CODE2',) if twin else (PDIR[prog],))
+    if len(progs) > 1 and not twin: progs = (PDIR[prog],)       # a fake or fixture of both programs: the names of the program it is built for
     if progs not in _names: _names[progs] = names.Lenient(progs)
     return names.translate(text, 'asm' if rel.endswith(('.asm', '.txt')) else 'c', _names[progs], 'original', 'tests/' + rel)
 
@@ -412,10 +413,19 @@ def result(root, t):
 
 def finished(txt): return txt is not None and txt.rstrip().splitlines()[-1:] in (['PASSED'], ['FAILED'])
 
+def copy_headers(prog, dst):
+    """include/ into dst: the headers the program includes with original names (as tools/build.py gives them to the game's
+    sources: the headers use the new names of the symbol database), the others as they are"""
+    import names as nm
+    htr = nm.translator(PDIR[prog]); hs = nm.headers()
+    for f in os.listdir(os.path.join(ROOT, 'include')):
+        if f.endswith('.h') and PDIR[prog] in hs.get(f, ()): nm.write(os.path.join(dst, f), htr('include/' + f, nm.read(os.path.join(ROOT, 'include', f))))
+        else: shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(dst, f))
+
 def run_unit(tests, prog, cfg, verbose):
     """build all tests of one program in one session, run them in another; returns {name: (text or None, problems)}"""
     root = os.path.join(ROOT, 'build', 'test', PDIR[prog]); os.makedirs(os.path.join(root, 'INC'), exist_ok=True)
-    for f in os.listdir(os.path.join(ROOT, 'include')): shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(root, 'INC', f))
+    copy_headers(prog, os.path.join(root, 'INC'))
     shutil.copy(os.path.join(TESTS, 't.h'), os.path.join(root, 'INC', 'T.H'))
     for f in os.listdir(os.path.join(TESTS, 'include')) if os.path.isdir(os.path.join(TESTS, 'include')) else []:
         shutil.copy(os.path.join(TESTS, 'include', f), os.path.join(root, 'INC', f.upper()))

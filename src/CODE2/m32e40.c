@@ -37,7 +37,7 @@ void missile_step(struct PRJ *p, int flag)
     int db, da; short t;
     move_step_vector(&da, &db, 0xc000, p->dir);
     p->row += db;
-    t = ((short *)p)[1] * B00075618_b1.width;
+    t = ((short *)p)[1] * g_level_header.width;
     p->col += da;
     p->s = t + ((short *)p)[3];
     if (move_can_stand_at(p->row, p->col, 0x190) == 0) {
@@ -313,7 +313,7 @@ int thrown_item_step(struct O *p, int flag)
     if (p->timer) {
         move_step_vector(&da, &db, 0xc000, p->dir);
         p->row += db;
-        t = ((short *)p)[1] * B00075618_b1.width;
+        t = ((short *)p)[1] * g_level_header.width;
         p->col += da;
         p->s = t + ((short *)p)[3];
         if (move_can_stand_at(p->row, p->col, 0x190) == 0) {
@@ -328,7 +328,7 @@ int thrown_item_step(struct O *p, int flag)
             }
             if (g_level_map[(unsigned short)p->s].wall) {
                 p->row -= db;
-                t = ((short *)p)[1] * B00075618_b1.width;
+                t = ((short *)p)[1] * g_level_header.width;
                 p->col -= da;
                 p->busy = 0;
                 p->s = t + ((short *)p)[3];
@@ -388,14 +388,14 @@ extern struct FO g_floor_items[];
 void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 {
     struct FO *e;
-    if (B00075618_b1.n_floor_items == 300) {
+    if (g_level_header.n_floor_items == 300) {
         memmove(g_floor_items, g_floor_item1, 0x19b2);
-        B00075618_b1.n_floor_items = 299;
+        g_level_header.n_floor_items = 299;
     }
-    e = (struct FO *)(B00075618_b1.n_floor_items * 0x16 + (int)g_floor_items);
+    e = (struct FO *)(g_level_header.n_floor_items * 0x16 + (int)g_floor_items);
     e->x = x;
     e->y = y;
-    e->cell = (short)(((short *)&x)[1] * B00075618_b1.width) + ((short *)&y)[1];
+    e->cell = (short)(((short *)&x)[1] * g_level_header.width) + ((short *)&y)[1];
     e->z = 0;
     e->dir = ang;
     e->fb.mid = 0;
@@ -409,7 +409,7 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
     if (e->pw < 0) e->pw = 0;
     if (who != -1) e->pw = (e->pw * M00071913_a2[who * MEMBER_SIZE] + 9) / 0x12;
     if (*(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xf || *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xd) e->pw = 0x7fff;
-    B00075618_b1.n_floor_items++;
+    g_level_header.n_floor_items++;
     ang += 0x16;
     e->fb.fly = 1;
     if (ang >= 0x168) ang -= 0x168;
@@ -419,7 +419,7 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
     do {
         if (!move_point_near_party(e->x, e->y)) break;
         if (thrown_item_step(e, 0) == 1) {
-            B00075618_b1.n_floor_items--;
+            g_level_header.n_floor_items--;
             break;
         }
     } while (e->fb.fly);

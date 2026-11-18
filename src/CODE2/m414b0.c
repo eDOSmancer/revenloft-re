@@ -243,8 +243,8 @@ void sky_hourly_update(void)
     h = h % 0x18;
     g_time_of_day = ((unsigned)h << 16) + (g_time_of_day & 0xffff);
     if (h != g_sky_last_hour) {
-        if (B00075618_b1.sky_set != 0xff) {
-            p = ((unsigned short **)g_sky_sets)[B00075618_b1.sky_set];
+        if (g_level_header.sky_set != 0xff) {
+            p = ((unsigned short **)g_sky_sets)[g_level_header.sky_set];
             if (g_hour_light_level[h] < 10) {
                 p[0] = 0x18;
                 g_sky_sun_picture = -1;

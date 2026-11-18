@@ -4,11 +4,11 @@
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT
 ifdef TEST_CODE1
-extrn FUN_00016104:near
-STUBENTRY equ FUN_00016104
+extrn mouse_callback_stub:near
+STUBENTRY equ mouse_callback_stub
 else
-extrn FUN_00037894:near
-STUBENTRY equ FUN_00037894
+extrn mouse_callback_stub:near
+STUBENTRY equ mouse_callback_stub
 endif
 public fk_fire
 fk_fire:
