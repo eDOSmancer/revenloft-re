@@ -1,4 +1,7 @@
 #include "farproc.h"
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2pf.h"
 /* Module: rng_seed_from_ticks, gfx_set_mode, gfx_set_draw_page, gfx_set_show_page, gfx_vline, gfx_hline, gfx_set_palette,
    gfx_set_palette_range, gfx_scroll_rows_a, gfx_scroll_rows_b, gfx_scroll_cols, gfx_scroll_cols_back, gfx_get_block, gfx_put_block,
    gfx_draw_image, gfx_draw_image_mono, gfx_draw_image_remap, gfx_draw_image_clip, gfx_draw_image_mono_clip, gfx_set_clip, gfx_get_clip,
@@ -7,18 +10,18 @@
 /* STANDIN: fields of a packed record that the sources name on their own (tools/data2c.py --pack): declared as
    their bytes, which the compiler does not align, and read through a cast */
 extern unsigned char g_gfx_rows[2];
-extern unsigned char g_gfx_cols[2];
-extern unsigned char g_gfx_colours[2];
-extern unsigned char g_gfx_planar[2];
+
+
+
 extern unsigned char g_gfx_split_row[2];
-extern unsigned char g_clip_row0[4];
-extern unsigned char g_clip_row1[4];
-extern unsigned char g_clip_col0[4];
-extern unsigned char g_clip_col1[4];
+
+
+
+
 extern unsigned char g_last_clip_row[2];
-extern unsigned char g_last_clip_col[2];
-extern unsigned char g_last_clip_rows[2];
-extern unsigned char g_last_clip_cols[2];
+
+
+
 #define g_gfx_rows (*(short *)g_gfx_rows)
 #define g_gfx_cols (*(short *)g_gfx_cols)
 #define g_gfx_colours (*(short *)g_gfx_colours)
@@ -45,11 +48,11 @@ unsigned short rng_seed_from_ticks(unsigned short p)
 }
 
 /* ---- from build/var/mod/parts/p390f4.c */
-extern void gfx_set_clip(int x0, int y0, int x1, int y1); /* module prototype */
+ /* module prototype */
 /* gfx_set_mode @ 000390f4: set video mode m (0xff restores the text mode) */
-extern void pf_video_set_text_mode(void), pf_video_set_split_row(int), pf_video_set_draw_page(int), pf_video_show_page(int);
-extern unsigned char pf_video_set_mode(unsigned char, unsigned char *);
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page; 
+
+
+
 void gfx_set_mode(int m)
 {
     unsigned char r;
@@ -74,8 +77,8 @@ void gfx_set_mode(int m)
 
 /* ---- from build/var/mod/parts/p391b0.c */
 /* gfx_set_draw_page @ 000391b0 (24 bytes) */
-extern void pf_video_set_draw_page(int);
-extern unsigned char g_gfx_draw_page;
+
+
 
 void gfx_set_draw_page(unsigned char c)
 {
@@ -85,46 +88,46 @@ void gfx_set_draw_page(unsigned char c)
 
 /* ---- from build/var/mod/parts/p391c8.c */
 /* gfx_set_show_page @ 000391c8 */
-extern void pf_video_show_page(int);
-extern unsigned char g_gfx_show_page;
+
+
 void gfx_set_show_page(unsigned char c) { pf_video_show_page(c); g_gfx_show_page = c; }
 
 /* ---- from build/var/mod/parts/p391e0.c */
 /* gfx_vline @ 000391e0 */
-extern void pf_video_draw_line(int, int, int, int, int);
+
 void gfx_vline(int x, int y, int h, unsigned char c) { pf_video_draw_line(x, y, x, y + h - 1, c); }
 
 /* ---- from build/var/mod/parts/p39208.c */
 /* gfx_hline @ 00039208 */
-extern void pf_video_draw_line(int, int, int, int, int);
+
 void gfx_hline(int x, int y, int w, unsigned char c) { if (w) pf_video_draw_line(x, y, x + w - 1, y, c); }
 
 /* ---- from build/var/mod/parts/p39234.c */
 /* gfx_set_palette @ 00039234 */
-extern void pf_video_set_palette(int, int, int);
+
 void gfx_set_palette(int a) { pf_video_set_palette(a, 0, 0x300); }
 
 /* ---- from build/var/mod/parts/p39248.c */
 /* gfx_set_palette_range, gfx_scroll_rows_a: palette upload and horizontal scroll wrappers */
-extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int); 
+
 void gfx_set_palette_range(int first, int n, int pal) { pf_video_set_palette(pal, first, n * 2 + n); }
 
-extern void pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int); 
+
 
 void gfx_scroll_rows_a(int x) { pf_video_scroll_rows(g_gfx_rows - x, x); }
 
 /* ---- from build/var/mod/parts/p39280.c */
 /* gfx_scroll_rows_b, gfx_scroll_cols: scroll helpers around pf_video_scroll_rows / pf_video_scroll_cols */
-extern void pf_video_scroll_rows(int, int), pf_video_scroll_cols(int); 
+
 void gfx_scroll_rows_b(int x) { pf_video_scroll_rows(g_gfx_rows - x, x - g_gfx_rows); }
 
-extern void pf_video_scroll_rows(int, int), pf_video_scroll_cols(int); 
+
 
 void gfx_scroll_cols(int v) { pf_video_scroll_cols(v); }
 
 /* ---- from build/var/mod/parts/p392ac.c */
 /* gfx_scroll_cols_back @ 000392ac: pf_video_scroll_cols with the negated argument */
-extern void pf_video_scroll_cols(int);
+
 void gfx_scroll_cols_back(int v) { pf_video_scroll_cols(-v); }
 
 /* ---- from build/var/mod/parts/p392bc.c */
@@ -155,7 +158,7 @@ void gfx_put_block(int c, int x, int y, int w, int h)
 extern void pf_video_read_rect(int, int, int, int, int); extern void pf_video_write_rect(int, int, int, int, int);
 
 
-extern void pf_video_blit(int, int, int, int), pf_video_blit_shaded(int, int, int, int, unsigned char), pf_video_blit_remap(int, int, int, int, int), sys_idle(void);
+extern void pf_video_blit(int, int, int, int);
 /* gfx_draw_image: draw image img at (x, y) on page pg when there is one */
 void gfx_draw_image(int pg, int x, int y, int img)
 {
@@ -189,7 +192,7 @@ void gfx_draw_image_remap(int pg, int x, int y, int img, int c)
 /* ---- from build/var/mod/parts/p39414.c */
 #define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
 /* gfx_draw_image_clip @ 00039414: clip image img at (x, y) against the clip window, fill clip record c, draw it (2 unclipped, 1 clipped, 0 not visible) */
-extern void sys_idle(void), pf_video_blit_clip(int, int, int, int *, unsigned char *);
+
  
 int gfx_draw_image_clip(int pg, int x, int y, unsigned char *img, int *c)
 {
@@ -247,7 +250,7 @@ int gfx_draw_image_clip(int pg, int x, int y, unsigned char *img, int *c)
 #define pf_video_blit_shaded ((void (*)(int, int, int, unsigned char *, unsigned char))pf_video_blit_shaded)
 /* gfx_draw_image_mono_clip @ 00039564: draw sprite img at (x, y) on page pg clipped to the window: 2 = unclipped, 1 = clipped, 0 = nothing drawn */
 struct R { int l, r, w, t, b, h; };
-extern void sys_idle(void), pf_video_blit_shaded_clip(int, int, int, struct R *, unsigned char *, unsigned char);
+extern void pf_video_blit_shaded_clip(int, int, int, struct R *, unsigned char *, unsigned char);
  
 int gfx_draw_image_mono_clip(int pg, int x, int y, unsigned char *img, unsigned char c, struct R *r)
 {
@@ -346,7 +349,7 @@ void gfx_draw_res(int pg, int x, int y, int id, int sub)
 #define g_clip_row0 g_clip_rect
 #undef pf_video_blit
 /* ---- from build/var/mod/parts/p3978c.c */
-extern int gfx_draw_image_clip(int pg, int x, int y, unsigned char *img, int *c); /* module prototype */
+ /* module prototype */
 #define gfx_draw_image_clip ((int (*)(int, int, int, int, struct S24 *))gfx_draw_image_clip)
 #define res_get ((int (*)(int, int))res_get)
 /* gfx_draw_res_clip: draw image (id d, sub e) at (b, c) on page a with a clip record from the nesting stack; returns gfx_draw_image_clip's
@@ -369,8 +372,8 @@ int gfx_draw_res_clip(int a, int b, int c, int d, int e)
 /* ---- from build/var/mod/parts/p397d0.c */
 #define res_get ((int (*)(int, int))res_get)
 /* gfx_draw_res_strips @ 000397d0 */
- extern void gfx_draw_picture_clip(int, int, int);
-extern int g_clip_rec_depth;
+
+
 void gfx_draw_res_strips(int a, int b, int c, int d)
 {
     int r = res_get(c, d);
@@ -379,7 +382,7 @@ void gfx_draw_res_strips(int a, int b, int c, int d)
 
 #undef res_get
 /* ---- from build/var/mod/parts/p39804.c */
-extern int gfx_draw_image_clip(int pg, int x, int y, unsigned char *img, int *c); /* module prototype */
+ /* module prototype */
 #define gfx_draw_image_clip ((void (*)(int, int, int, int, struct S24 *))gfx_draw_image_clip)
 #define pf_video_blit_shaded ((void (*)(int, int, int, unsigned char *, unsigned char))pf_video_blit_shaded)
 #define res_get ((unsigned char *(*)(int, int))res_get)
@@ -396,7 +399,7 @@ void gfx_draw_image_clipped(int a, int b, int c, int d)
 
 extern int g_clip_rec_depth; extern struct S24 g_clip_rec_stack[];
 
- extern void sys_idle(void);
+
 /* gfx_draw_res_mono: draw image (id, sub) at (x, y) on page pg in colour c when it exists */
 void gfx_draw_res_mono(int pg, int x, int y, int id, int sub, unsigned char c)
 {
@@ -433,7 +436,7 @@ extern int gfx_draw_image_mono_clip(int pg, int x, int y, unsigned char *img, un
 #define res_get ((unsigned char *(*)(int, int))res_get)
 /* gfx_draw_image_mono_clipped @ 000398b4: clipped sprite draw with a clip record from the nesting stack */
 /* struct R: defined above */
-  extern int g_clip_rec_depth;
+
 int gfx_draw_image_mono_clipped(int pg, int x, int y, int img, unsigned char c)
 {
     int r = gfx_draw_image_mono_clip(pg, x, y, img, c, &g_clip_rec_stack[g_clip_rec_depth++]);
@@ -441,9 +444,9 @@ int gfx_draw_image_mono_clipped(int pg, int x, int y, int img, unsigned char c)
     return r;
 }
 
-  extern int g_clip_rec_depth;
 
- extern void sys_idle(void);
+
+
 /* gfx_draw_res_remap: draw image (id, sub) at (x, y) on page pg with colour remap c when it exists */
 void gfx_draw_res_remap(int pg, int x, int y, int id, int sub, int c)
 {

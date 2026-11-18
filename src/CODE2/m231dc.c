@@ -2,6 +2,16 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 int g_cine_timed_delay;
 /* BSS end */
+#include "c2cine.h"
+#include "c2eng.h"
+#include "c2front.h"
+#include "c2gfx.h"
+#include "c2level.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2snd.h"
+#include "c2story.h"
+#include "c2world.h"
 /* Module: level_remove_story_door, cine_stream_pos, cine_read_u8, cine_read_u16, cine_read_u32, cine_read_bytes, cine_read_palette,
    cine_decode_rle_frame, cine_draw_delta_picture, cine_step_sequence, cine_run_command, cine_play_frames, cine_open_file, cine_begin,
    cine_end, cine_play */
@@ -57,8 +67,8 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_read_u8 @ 00023268 */
-extern unsigned char *g_cine_buf;
-extern int g_cine_pos;
+
+
 unsigned char cine_read_u8(void) { int i = g_cine_pos++; return g_cine_buf[i]; }
 
 extern struct CSEQ g_cine_seq;
@@ -66,14 +76,14 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_read_u16, cine_read_u32: read a 16-bit / 32-bit value from the resource stream */
-extern int g_cine_pos;
+
 unsigned short cine_read_u16(void) { unsigned short *p = (unsigned short *)(g_cine_buf + g_cine_pos); g_cine_pos += 2; return *p; }
 
 extern struct CSEQ g_cine_seq;
 extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 
 
-extern int g_cine_pos;
+
 
 int cine_read_u32(void) { int *p = (int *)(g_cine_buf + g_cine_pos); g_cine_pos += 4; return *p; }
 
@@ -140,8 +150,8 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 
 
 /* cine_draw_delta_picture @ 000233cc: draw a run-length encoded picture from the script data (-oa: the script read offset g_cine_pos is cached in ebp; words come through an inlined reader) */
-extern void gfx_set_draw_page(unsigned char), pf_video_put_pixel(int, int, int); 
-extern int g_cine_pos;
+
+
 void cine_draw_delta_picture(int c)
 {
     int n, m, cnt, x, y;
@@ -166,7 +176,7 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 
 /* cine_step_sequence @ 00023488: step the scripted picture sequence (one frame per call) */
  extern int pf_file_seek(int, int, int);
-extern int g_cine_pos, g_cine_seq_next, g_cine_data_start, g_cine_resume_pos, g_cine_handle, g_cine_flag_f94, g_draw_page;
+
 void cine_step_sequence(void)
 {
     if (g_cine_seq.on) {
@@ -198,11 +208,11 @@ extern int pf_file_seek(int, int, int); extern int g_cine_handle, g_cine_pos;
 
 /* cine_run_command @ 000235c4: read and run one command of the cut-scene script: palette, clear, fades, sounds, music, text */
 void *memset(void *, int, unsigned);
-extern void pf_file_read(void *, unsigned, int), pf_video_fill_rect(int, int, int, int, int), gfx_set_palette(unsigned char *);
-extern void cine_unpack_rle_frame(int), cine_apply_column_delta(int), cine_copy_planar_picture(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int);
-extern void snd_sfx_queue(int, int, int, int), snd_play_voice(int), res_string_get(void *, int);
-extern int g_cine_handle, g_cine_pos, g_cine_scene, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_snd_base_ui;
-extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[], g_text_buf[];
+extern void pf_file_read(void *, unsigned, int), gfx_set_palette(unsigned char *);
+
+extern void snd_sfx_queue(int, int, int, int), res_string_get(void *, int);
+extern int g_snd_base_ui;
+extern unsigned char g_palette_backup[], g_text_buf[];
 void cine_run_command(void)
 {
     int len; unsigned short type; short b, a, x; short *q;
@@ -259,12 +269,12 @@ void cine_run_command(void)
 }
 
 /* ---- from build/var/mod/parts/p23834.c */
-extern void cine_run_command(void); /* module prototype */
+ /* module prototype */
 #define g_text_buf ((char *)g_text_buf)
 /* cine_play_frames @ 00023834: play the frames of the current cut scene from the script file; 1 when aborted with Esc (the frame source is an if/else of two calls: a ?: argument would force an ebp frame) */
-extern void pf_file_read(void *, unsigned, int), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), sys_frame_mark(void), pf_ticks(void), sys_poll_quit(void);
-extern void pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), snd_sfx_flush_queue(void), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int), pf_key_peek(void);
+extern void pf_file_read(void *, unsigned, int), pf_ticks(void);
+extern void pf_video_copy_page(int), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
+extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 int cine_play_frames(void)
 {
@@ -333,14 +343,14 @@ int cine_open_file(int n)
 
 #undef g_text_buf
 /* ---- from build/var/mod/parts/p23ad8.c */
-extern int cine_open_file(int n); /* module prototype */
+ /* module prototype */
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)
 /* cine_begin @ 00023ad8: set up scene *mode: save the audio state (except mode 12), adjust the mode to the party, open its data stream */
 extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
 extern unsigned char g_party[];
 #define g_member0_flags ((char *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
- extern int g_cine_timed_delay, g_cine_scene, g_cine_pos, g_cine_flag_f94, g_cine_caption_on, g_cine_seq_next, g_cine_resume_pos, g_cine_handle, g_cine_data_start;
-extern unsigned char g_cine_palette_dirty;
+
+
 /* struct CSEQ: defined above */   /* g_cine_seq, DAT_00057f9c: see f23248.c */
 extern struct CSEQ g_cine_seq;
 void cine_begin(int *pmode, int *a, int *b, int *c, int *d)
@@ -392,15 +402,15 @@ void cine_begin(int *pmode, int *a, int *b, int *c, int *d)
 
 #undef pf_file_seek
 /* ---- from build/var/mod/parts/p23c88.c */
-extern void level_remove_story_door(void); /* module prototype */
+ /* module prototype */
 #define g_cine_buf ((void *)g_cine_buf)
 /* cine_end @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
 void *memset(void *, int, unsigned);
-extern void mem_free(void *), pf_file_close(int), credits_run(void), snd_sfx_stop(void), snd_music_fade_out(int), gfx_clear_both_pages(void), gfx_set_palette(unsigned char *), cursor_show(void);
-extern void quest_flag_set(int), snd_music_wait_fade(void), snd_music_stop(void), level_enter(int), party_give_item(int), pal_load(unsigned char *, int, int, char *, int);
-extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), clock_state_pop(void);
-extern int snd_music_get_group(void);
- extern int g_cine_handle, g_party_facing, g_palette_set;
+extern void gfx_set_palette(unsigned char *);
+extern void pal_load(unsigned char *, int, int, char *, int);
+
+
+
 extern short g_party_x;
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 extern short g_party_y;
@@ -458,11 +468,11 @@ void cine_end(int sc, int s, int v, int f, int p)
 
 #undef g_cine_buf
 /* ---- from build/var/mod/parts/p23ef8.c */
-extern int cine_play_frames(void); /* module prototype */
-extern void cine_begin(int *pmode, int *a, int *b, int *c, int *d); /* module prototype */
-extern void cine_end(int sc, int s, int v, int f, int p); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* cine_play @ 00023ef8 */
-extern int quest_flag_test(int);   
+
 int cine_play(int a)
 {
     int l0, l1, l2, l3, r;

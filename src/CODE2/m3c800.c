@@ -5,6 +5,20 @@ int g_party_cell_saved;
 int g_party_prev_col;
 int g_party_prev_row;
 /* BSS end */
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2script.h"
+#include "c2story.h"
+#include "c2world.h"
 /* Module: move_hits_monster, move_point_in_hostile, move_point_near_party, move_cell_has_exit_gate, story_finale_enter, move_fixture_blocks, story_mirror_flight,
    story_mirror_touch, story_vladislav_leaves, story_irmgarde_leaves, move_stub_empty, party_teleport, move_can_stand_at, party_elf_vision,
    party_spot_secret_door, party_move, move_step_vector, party_move_dir, party_motion_update */
@@ -45,7 +59,7 @@ int move_hits_monster(unsigned y, unsigned x, int skip)
 /* move_point_in_hostile @ 0003c8e4: is (y, x) inside a living person monster other than skip; unoptimised module */
 /* local O: struct monster */
 #define M00064d80_ay ((struct monster *)g_monsters)
-extern int mon_type_is_hostile(int);
+
 int move_point_in_hostile(unsigned y, unsigned x, int skip)
 {
     {
@@ -110,8 +124,8 @@ int move_cell_has_exit_gate(int y, int x)
 
 /* ---- from build/var/mod/parts/p3cad4.c */
 /* story_finale_enter @ 0003cad4: the end: the party is put at the gate and Vladislav, Irmgarde and Tatiana leave; debug-info module */
-extern int party_find_npc(char *), quest_flag_test(int);
-extern void level_enter(int), party_drop_pack(int), quest_flag_clear(int), quest_flag_set(int), party_check_all_down(void);
+extern int party_find_npc(char *);
+
 extern char g_party[];
 #define g_member0_flags ((unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 extern int g_party_facing, g_pending_story_event;  extern unsigned char g_portrait_dirty[];
@@ -168,7 +182,7 @@ void story_finale_enter(void)
 #undef M000755d4_ak
 #undef CH16
 /* ---- from build/var/mod/parts/p3cc88.c */
-extern void story_finale_enter(void); /* module prototype */
+ /* module prototype */
 #define O T5_O
 #define SO T5_SO
 /* move_fixture_blocks @ 0003cc88: does a solid scenery object block (y, x) for mover who (-1: the party, who may pass the two gates and the exit); 2 when the party was moved; debug-info module */
@@ -182,7 +196,7 @@ extern unsigned char *g_fixture_types; extern int g_level;
 #define g_monster_types (*(struct MT **)&g_monster_types)
 #define M000755d0_ao (*(int *)&g_party_x)
 #define M000755d4_ak (*(int *)&g_party_y)
-extern void view_set_facing(int), level_enter(int);
+
 int move_fixture_blocks(unsigned y, unsigned x, int who)
 {
     int i; unsigned a, b, c, d; unsigned char *t;
@@ -243,8 +257,8 @@ int move_fixture_blocks(unsigned y, unsigned x, int who)
 #undef SO
 /* ---- from build/var/mod/parts/p3ceb8.c */
 /* story_mirror_flight @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
-extern int g_view_overlay_mode, g_party_prev_row, g_party_prev_col, g_draw_page, g_res_base_view_pics, g_party_facing;
-extern void sys_frame_mark(void), gfx_set_draw_page(unsigned char), view_render_frame(void), gfx_draw_resource_picture(int, int, int, int), res_release(int, int);
+
+
 extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), level_enter(int); extern int pf_key_peek(void);
 #define M000755d0_ao (*(int *)&g_party_x)
 #define M000755d4_ak (*(int *)&g_party_y)
@@ -293,12 +307,12 @@ void story_mirror_flight(void)
 #undef YF
 #undef YI
 /* ---- from build/var/mod/parts/p3d004.c */
-extern void story_mirror_flight(void); /* module prototype */
+ /* module prototype */
 /* story_mirror_touch @ 0003d004: use of item slot k: the mirror (items 0x242..0x247) ends the game in the castle areas or brings the party out of the crypt, else it hurts everybody and turns the party round; 1 when used; debug-info module */
-extern int quest_flag_test(int), FUN_0002c328(int, int, int, int);
+
 #pragma aux FUN_0002c328 modify [eax ebx ecx edx];
-extern void level_enter(int), view_render_frame(void), gfx_present_page(void), combat_damage_member(int, int), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void);
- extern int g_level, g_party_prev_row, g_party_prev_col, g_party_facing, g_res_base_view_pics, g_pending_story_event;
+
+ extern int g_level, g_pending_story_event;
 
 #define M000755d0_ao (*(int *)&g_party_x)
 #define M000755d4_ak (*(int *)&g_party_y)
@@ -405,9 +419,9 @@ void move_stub_empty(void)
 }
 
 /* ---- from build/var/mod/parts/p3d3d8.c */
-extern int move_cell_has_exit_gate(int y, int x); /* module prototype */
-extern void story_vladislav_leaves(void); /* module prototype */
-extern void story_irmgarde_leaves(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define O T11_O
 /* party_teleport @ 0003d3d8: teleport the party to map cell (cy, cx) of level lev, turning by dirs * 45 degrees; monsters standing there are pushed away; debug-info module */
 /* local O: struct monster */
@@ -415,7 +429,7 @@ extern void story_irmgarde_leaves(void); /* module prototype */
 
 extern unsigned g_party_x, g_party_y; extern int g_party_facing, g_level;
 extern int mon_respawn_random_cell(int);
-extern void view_set_facing(int), level_enter(int), snd_sfx_queue(int, int, int, int);
+extern void snd_sfx_queue(int, int, int, int);
 void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
 {
     int found, old, i, r; unsigned a, b, c, d;
@@ -458,11 +472,11 @@ void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
 #undef M00064d80_ay
 #undef O
 /* ---- from build/var/mod/parts/p3d5d0.c */
-extern int move_hits_monster(unsigned y, unsigned x, int skip); /* module prototype */
-extern int move_point_near_party(unsigned y, unsigned x); /* module prototype */
-extern int move_fixture_blocks(unsigned y, unsigned x, int who); /* module prototype */
-extern int story_mirror_touch(int k); /* module prototype */
-extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define O T12_O
 /* move_can_stand_at @ 0003d5d0: can mover who (-1 party, -2 probe, 0..0x18f a creature, 0x190 missile) stand at (x, y)?  Scans the squares under its bounding box for walls, doors and markers, then tests objects and creatures; 1 free, 0 blocked, -1 hit; debug-info module */
 struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass : 1, rest : 3; };
@@ -472,7 +486,7 @@ struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; 
 extern struct CELL g_level_map[];
 #define M00064d80_ay ((struct O *)g_monsters)
 #define g_monster_types (*(struct TY **)&g_monster_types)
- extern int g_party_teleported;
+
 extern struct MK *level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 extern void door_try_toggle(int, int, struct MK *);
@@ -623,21 +637,21 @@ void party_spot_secret_door(int c)
 #undef CELL
 #undef M000698e0_b7
 /* ---- from build/var/mod/parts/p3dbac.c */
-extern void party_teleport(int y, int x, int cy, int cx, int dirs, int lev); /* module prototype */
-extern short move_can_stand_at(int x, int y, int who); /* module prototype */
-extern void party_spot_secret_door(int c); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define CELL T15_CELL
 #define MK T15_MK
 /* party_move @ 0003dbac: move the party by (dx, dy), sliding along walls; on entering a new square handle its markers (wall plate light, teleport/trap/turn objects); debug-info module */
 struct CELL { unsigned short lo : 6, mid : 5, mark : 1, rest : 4; };
 #define M000698e0_b7 ((struct CELL *)g_level_map)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
-extern void script_run_trigger(int);
+
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
 #define M000755d0_ao (*(int *)&g_party_x)
 #define M000755d4_ak (*(int *)&g_party_y)
-extern int g_party_prev_row, g_party_prev_col, g_party_last_col, g_party_last_row, g_party_teleported, g_party_cell_saved, g_view_spin, g_party_facing;
+
  extern char *g_snd_base_world;
 void party_move(int dx, int dy)
 {
@@ -723,7 +737,7 @@ void party_move(int dx, int dy)
 /* move_step_vector @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when g_opt_step_movement is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
 union FX { int v; struct { unsigned short f; short i; } s; };
 extern unsigned char g_opt_step_movement; extern int *g_sintab_block_a_part, *g_sintab_block_a;
-extern int fixed_mul_trig(int, int);
+
 void move_step_vector(int *py, int *px, union FX dist, int ang)
 {
     int s;
@@ -755,12 +769,12 @@ void move_step_vector(int *py, int *px, union FX dist, int ang)
 }
 
 /* ---- from build/var/mod/parts/p3e0e4.c */
-extern void party_move(int dx, int dy); /* module prototype */
+ /* module prototype */
 #define FX T17_FX
 /* party_move_dir, party_motion_update (debug-info module, -3s -d2 -oe -s: party_move_dir is inlined twice into party_motion_update; party_move_dir was missed by the Ghidra export, it sits where Ghidra ended move_step_vector) */
 union FX { int v; struct { short f, i; } s; };
 
-extern int math_abs(int); /* abs */
+ /* abs */
 extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 /* party_move_dir @ 0003e0e4: move the party by dist in direction ang */
 void party_move_dir(int ang, int dist)
@@ -771,7 +785,7 @@ void party_move_dir(int ang, int dist)
 }
 
 
-extern int math_abs(int); 
+
 extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 
 /* party_motion_update @ 0003e120: per-frame movement: turn by the accumulated turn speed, then walk forward/back or sidestep */

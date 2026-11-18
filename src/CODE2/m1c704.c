@@ -1,4 +1,19 @@
 #include "farproc.h"
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2items.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2spbook.h"
+#include "c2spell.h"
+#include "c2story.h"
+#include "c2world.h"
 /* Module: party_select_next_hand, party_strength_hit_bonus, combat_member_attack_roll, combat_apply_resistance, combat_monster_attack_roll, party_drop_pack_inline, gfx_wipe_random_rows,
    game_over_sequence, party_check_all_down, combat_damage_member, combat_saving_throw, combat_saving_throw_spell, advance_max_hp, advance_drain_level_hp,
    advance_drain_level, combat_member_untargetable, combat_monster_attack, combat_find_target_on_side, combat_pick_target, advance_thac0, advance_gain_level_hp,
@@ -12,8 +27,8 @@
    s declared before h and cast views of the record */
 struct CHR { char p0[0x10]; unsigned short st; char p12[0x4a]; short hand[2]; char rest[0x248 - 0x60]; };
 
-extern int member_hand_usable(int, int), item_is_weapon(unsigned), item_is_throwable(int);
-extern unsigned char g_active_hand, g_portrait_dirty[];
+
+extern unsigned char g_portrait_dirty[];
 void party_select_next_hand(void)
 {
     int start = g_active_hand, k, h, s, item;
@@ -44,13 +59,13 @@ extern signed char g_str_hit_adj[];
 int party_strength_hit_bonus(int i) { int lv, t; t = CH_TYPE(i); lv = CH_LEVEL(i); if (t != 0x12 || (t == 0x12 && lv == 0)) return g_str_hit_adj[t]; if (lv <= 0x32) return 1; if (lv <= 0x63) return 2; return 3; }
 
 /* ---- from src/CODE2/f1c80c.c */
-extern int party_strength_hit_bonus(int i); /* module prototype */
+ /* module prototype */
 /* MATCH (round 22): alone under the module's -oa set and in module 0x1c704. First difference under -oa was the shape (i loaded after obj, item*0x41 built the other way, the need operands): the `int i = i_p` copy was a stand-in for the flag set; with the parameter used directly under -oa the shape matches and only i/r swapped edi/ebp, a declaration tie: `int bonus, n, need, r, off` (r after need). 7 real compiles. */
 /* combat_member_attack_roll @ 0001c80c: to-hit roll of a monster against party member i */
 #include "chars.h"
 #include "dice.h"
 #include "world.h"
-extern int party_encumbrance_level(int);
+
 #define g_member0_effects (*(int *)((char *)&g_party + 306)) /* STANDIN: view, g_party + 0x132 */
 #define g_member0_thac0 (*(unsigned char *)((char *)&g_party + 266)) /* STANDIN: view, g_party + 0x10a */
    
@@ -174,7 +189,7 @@ void party_drop_pack_inline(int who)
 /* gfx_wipe_random_rows @ 0001cadc: the 400 falling raindrops/stars animation */
 int rand(void);
 extern void *mem_alloc(int); extern void gfx_set_draw_page(unsigned char), pf_video_copy_rect(int, int, int, int, int, int, int), mem_free(void *);
-extern int g_draw_page;
+
 void gfx_wipe_random_rows(void)
 {
     char *p, *q; int k, done;
@@ -206,11 +221,11 @@ void gfx_wipe_random_rows(void)
 }
 
 /* ---- from src/CODE2/f1cbc8.c */
-extern void gfx_wipe_random_rows(void); /* module prototype */
+ /* module prototype */
 /* game_over_sequence @ 0001cbc8: play the nine-frame animation (frames from the table, a sound on the first, the extra frame and level step at frame 6), then wait for a key press and continue with screen 0xc */
-extern int g_draw_page, g_res_base_hud, g_snd_base_ui;
-extern void view_render_frame(void), gfx_present_page(void), hud_draw_party_panels(int), snd_sfx_flush_queue(void), gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
-extern void sys_frame_mark(void), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void), snd_music_play(int, int), cursor_hide(void), snd_sfx_play(int);
+extern int g_res_base_hud, g_snd_base_ui;
+extern void gfx_page_show_back(void);
+
 extern void cursor_show(void), sys_wait_ticks(unsigned, int), game_exit(int); extern int mouse_poll_buttons(void);
 void game_over_sequence(void)
 {
@@ -247,7 +262,7 @@ void game_over_sequence(void)
 }
 
 /* ---- from src/CODE2/f1ccf4.c */
-extern void game_over_sequence(void); /* module prototype */
+ /* module prototype */
 /* party_check_all_down @ 0001ccf4: game over when no party member can act */
 #define g_member0_flags (g_party[0].status)
 #define g_member1_flags (g_party[1].status)
@@ -260,7 +275,7 @@ void party_check_all_down(void)
 }
 
 /* ---- from src/CODE2/wip/f1cd44.c */
-extern void game_over_sequence(void); /* module prototype */
+ /* module prototype */
 #define M000718e0_iO ((char *)&g_party)
 /* Round 18 (module 0x1c704, 2 lines): the load of the dmg copy is scheduled after imul ebx,edi,0x248 (scheduler order of two independent instructions that feed the first store). Tried: int j = 0 / declared first (recipe 50), dmg assigned instead of initialised, `= dmg = dm`, the first store from dm: no change. */
 /* MATCH in module (round 27): no copy of dmg; the all-dead test reads the four flag words through the record array (not four -oa scalar nodes; with one memory node the i/dmg tie goes the original way, tiemodel and instrument, then 10.0a). Earlier: NEAR MISS 416/416, 1 instr placement: a local copy of dmg gives the original registers and one char base for the character record keeps the death-block store order. Left: the copy load mov esi,[esp+0x14] is scheduled after imul ebx,edi,0x248 (original before). Copies of i, both copies and unsigned dmg do not move it */
@@ -329,7 +344,7 @@ void combat_damage_member(int i, int dmg)
 /* combat_saving_throw: saving throw against the class/level table */
 #include "chars.h"
 #include "dice.h"
-extern int g_save_death_table, g_save_spell_table;
+
 int combat_saving_throw(int i)
 {
     int v = *(int *)((char *)&g_save_death_table + CH_CLASS_S(i) * 0x5c + CH_LVLIDX(i) * 4);
@@ -340,7 +355,7 @@ int combat_saving_throw(int i)
 /* combat_saving_throw_spell @ 0001cf2c: skill check: roll 1d20 against the class/level table entry plus bonus; the bonus is added before the roll */
 #include "chars.h"
 #include "dice.h"
-extern int g_save_spell_table;
+
 int combat_saving_throw_spell(int i, int bonus)
 {
     int v = *(int *)((char *)&g_save_spell_table + CH_CLASS_S(i) * 0x5c + CH_LVLIDX(i) * 4);
@@ -381,10 +396,10 @@ int advance_max_hp(int c)
 #undef M000718f5_h2
 #undef M00071900_bm
 /* ---- from src/CODE2/f1d0b0.c */
-extern int advance_max_hp(int c); /* module prototype */
+ /* module prototype */
 #define M000718fc_i0 ((short *)&g_member0_hp)
 /* advance_drain_level_hp @ 0001d0b0: character c loses the hit points of a level l of class k (level drain): max hit points drop, current ones are clamped */
-extern int FUN_0002c328(int, int, int, int);
+
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 extern signed char g_class_hit_die[], g_con_hp_bonus[];
 #define g_member0_maxhp ((short *)((char *)&g_party + 30)) /* STANDIN: view, g_party + 0x1e */
@@ -411,7 +426,7 @@ void advance_drain_level_hp(int c, int k, int l)
 
 #undef M000718fc_i0
 /* ---- from src/CODE2/f1d1e0.c */
-extern void advance_drain_level_hp(int c, int k, int l); /* module prototype */
+ /* module prototype */
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((char *)&g_party)
 #define M000718f0_hO ((char *)&g_member0_flags)
@@ -423,12 +438,12 @@ int sprintf(char *, const char *, ...);
 struct ST { unsigned char lo : 2, s3 : 3, b5 : 1, dead : 1, b7 : 1; };
 extern struct ST g_party0_state_hi[];
 #define CB(o, i) ((signed char)M000718e0_iO[(i) + (o)])
-extern char g_text_buf[], *g_fmt_loses_level;
+extern char g_text_buf[];
 #define g_member0_xp ((int *)((char *)&g_party + 38)) /* STANDIN: view, g_party + 0x26 */
 extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
 extern unsigned char g_portrait_dirty[];
-extern void spellbook_fit_priest_slots(int, int), spellbook_fit_mage_slots(int, int), hud_msg_post(char *);
+extern void hud_msg_post(char *);
 #define LV(p, c) (*(short *)(M000718e0_iO + 0x20 + (c) * 2 + (p) * 0x248))
 #define L0 (*(short *)(M000718e0_iO + 0x20 + p * 0x248))
 #define L1 (*(short *)(M000718e0_iO + 0x22 + p * 0x248))
@@ -511,10 +526,10 @@ extern void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int 
 #define M T63_M
 struct M { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, dir : 3, mid : 8, st : 2; };
 extern unsigned pf_ticks(void);
-extern int party_wears_ring(int, int);
+
 extern void missile_launch(int, int, int, int, int), member_add_strength(int, int), snd_sfx_queue(int, int, int, int);
-extern char *g_monster_types, *g_fmt_monster_misses;
-extern int g_snd_base_world, g_snd_base_monster, g_party_facing;
+extern char *g_monster_types;
+extern int g_snd_base_world, g_snd_base_monster;
 extern unsigned char g_monster_target_by_dir[];
 void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
 {
@@ -653,7 +668,7 @@ int combat_find_target_on_side(int side)
 
 #undef ENT_FL
 /* ---- from src/CODE2/f1db94.c */
-extern int combat_find_target_on_side(int side); /* module prototype */
+ /* module prototype */
 /* combat_pick_target @ 0001db94: select mode bit 0 of flags through combat_find_target_on_side, falling back to the other mode; returns the last result (the result variable keeps eax busy, so the bit goes to edx) */
 
 int combat_pick_target(unsigned flags)
@@ -670,7 +685,7 @@ int combat_pick_target(unsigned flags)
 /* ---- from src/CODE2/f1dbd4.c */
 /* advance_thac0 @ 0001dbd4: training cost of the highest class level */
 #include "chars.h"
-extern unsigned char g_thac0_table, g_thac0_table_div0;
+
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
 int advance_thac0(int i)
@@ -692,7 +707,7 @@ int advance_thac0(int i)
 #define M000718f5_h2 ((signed char *)&g_member0_class0)
 #define M000718fc_i0 ((short *)&g_member0_hp)
 /* advance_gain_level_hp @ 0001dc7c: character c gains the hit points of a new level l in class slot k (hit die, constitution bonus, fixed gain at high levels, split for multiclass) */
-extern int FUN_0002c328(int, int, int, int);
+
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 #define g_member0_class1 ((signed char *)((char *)&g_party + 22)) /* STANDIN: view, g_party + 0x16 */
 #define g_member0_class2 ((signed char *)((char *)&g_party + 23)) /* STANDIN: view, g_party + 0x17 */
@@ -724,8 +739,8 @@ void advance_gain_level_hp(int c, int k, int l)
 #undef M000718fc_i0
 /* ---- from src/CODE2/wip/f1dda4.c */
 /* NEAR MISS (round 23, in module 0x1c704 -oa, 31 worklist lines) a. first difference: nm = name is stored before the c-loop guard (cmp nc,0) here, after it (in the preheader) in the original; decision: the copy is a statement inside the loop that loop-invariant motion hoists to the preheader, not a statement ahead of the loop. c. nm = name moved into the loop body (hoisted to the preheader like the original): 31 -> 29 lines (2 real); left: the preheader order (the copy after the share division here, before it there) and the n/per slots. Earlier: 612/612, 18 lines (-oa): the per-class share reuses n (merge sweep); left: the nm = name copy is stored before the who*0x248 setup here, after it in the original */
-extern int advance_thac0(int i); /* module prototype */
-extern void advance_gain_level_hp(int c, int k, int l); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define M000718e0_iO ((char *)&g_party)
 #define M000718f0_hO ((char *)&g_member0_flags)
 #define M000718f5_h2 ((char *)&g_member0_class0)
@@ -889,17 +904,17 @@ int mon_respawn_random_cell(int i)
 
 /* ---- from src/CODE2/wip/f1e284.c */
 /* NEAR MISS (round 22): MATCHES IN MODULE 0x1c704 (module set -oa); alone 72 lines (the m/k register swap of the old note below; something of the module context, a callee's declaration or expansion, decides it). First difference in module was the kind pointer: the original loads g_monster_types into eax and adds the product into it (one byte shorter, `mov eax,[mem]`): `p = g_monster_types; p += m->type * 0x45;` (recipe 30: the compound add evaluates the term first and adds into p); `p = G + t * 0x45` in either operand order adds into the product. 3 real compiles. */
-extern void party_award_xp(int xp); /* module prototype */
+ /* module prototype */
 extern void level_open_wall_by_monster(struct O *m); /* module prototype */
-extern int mon_type18_has_company(void); /* module prototype */
+ /* module prototype */
 extern int mon_respawn_random_cell(int i); /* module prototype */
 #include "world.h"
 struct M { int row, col; short w8; unsigned short lo : 9, done : 1, m10 : 2, ai : 2, hi : 2; short wc; unsigned short type; short timer; short hp; unsigned short unk_bit0 : 1, fl : 2, mid : 11, st : 2; };
-extern int mon_type_is_hostile(int), quest_flag_test(int);
 
-extern void quest_flag_set(int), view_render_frame(void), gfx_present_page(void), dialogue_start_encounter(int), floor_item_drop(int, int, int, int, int, int, int), script_run_trigger(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), snd_sfx_queue(int, int, int, int);
+
+extern void snd_sfx_queue(int, int, int, int);
 extern int g_level, g_pending_story_event, g_snd_base_world, g_snd_base_monster;
-extern unsigned char g_world_active;
+
 extern char *g_monster_types;
 
 void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, int mode)
@@ -987,11 +1002,11 @@ void party_break_invisibility(int i)
 /* Round 49 (2 compiles, 2 traces + replays, one climb + pair-swap pass): the item-address pairs are named: at each of the five sites the product (wpn * 0x41) and the table-base load are two small temps of equal savings (site 1: t25 / t26, savings 4); the original order (product first at the kind test and the second charge test, base first at the dice call) is reachable from this form only by an inserted node (replay: insert savings 0..1 at pre-sort 58 for sites 1 + 2 together; no single edit for all three wrong sites). `bonus += item.add;` as its own statement before the dice call (one node fewer) puts sites 1 and 4 right but moves the dice-call address before `push n` and flips wpn / e (EDI / EBP): 8 -> 52 lines, the climb cannot repair it (wpn is a parameter); not kept. */
 /* Round 43 (region work from the original listing, 79 -> 8 instruction lines, 1170/1170): (1) the strength byte and the damage bonus are two variables (str / bonus): one name split into two webs and left the byte in a slot; (2) the dice call takes `bonus + item.add` as a plain argument - an assignment in the argument doubled bonus's savings, so it was allocated ahead of the item temps and took edx; with 4 it comes after them and takes ebx like the original (xor ebx,ebx / push ebx in every case); (3) combat_apply_resistance's second argument is m ([esp+4] in the original), not r - a source error behind a cast macro of the prototype, removed; (4) the timer stores are *(int *)((char *)g_member0_ready_time + hand * 4 + who * 0x248) (hand first); (5) declaration order re-climbed (climb 35 -> 11, pair swap -> 8). Left (tietrace class S, no forced group changes it): the item address wpn * 0x41 + g_item_types at three sites takes the other of two forms each time (original `mov edx,[base]; add eax,ebp` at the kind test and the second charge test, `lea edx,[eax+ebp]; mov eax,[base]` at the dice call; here the reverse), and the bonus sum is add edx,ebx / push edx for add ebx,edx / push ebx. Spellings of the item access (index first, char pointer sum), `add + bonus`, sprintf's operand order: no change. Not kept: x merged into n (1169), the test as ?: without x (1173), `!`(1179 / 1162). */
 /* NEAR MISS (round 23, in module 0x1c704 -oa, 102 worklist lines: a. first difference: a value kept in ebx in the original (compared with 0x4b, 0x5a, 0x63) is read from [esp+4] here, then lea/add pairs of the item address with ebp/edi swapped (recipe 42); allocation, no compile spent) 1160/1170 under the module flags -3s -ox -oe -ot (module 0x1c6e0, plain; flags.csv now has them), SHAPE 35, 148 byte lines (was 1161/1170, SHAPE 43, 157 lines; under -oimert -s 1169/1170, but there the two fixes below flip the register/slot ties: SHAPE 14 -> 25). Structural round 2026-11-10, from the original: (1) the sound number is g_snd_base_combat + snd (global loaded first) - fixed; (2) the two per-hand stores index the character record in bytes, [who*0x248 + hand*4 + base] (imul 0x248, scale 4), not (who*0x92 + hand)*4 - fixed. Left (allocation): t and r swap frame slots ([esp+0x10]/[esp+8]; declaring t first fixes the slots but rotates the registers: 173 lines), the register rotation ebx/ebp/esi of who/wpn/e, one lea/add for the item address (recipe 42). */
-extern int combat_member_attack_roll(int i, char *obj, char *tgt, int item, int flag); /* module prototype */
-extern int combat_apply_resistance(int d, char *obj, int item); /* module prototype */
-extern int combat_pick_target(unsigned flags); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 extern void combat_damage_monster(struct M *m, unsigned char *def, int ctx, int dmg, int mode); /* module prototype */
-extern void party_break_invisibility(int i); /* module prototype */
+ /* module prototype */
 #define ENT T27_ENT
 /* earlier note: SHAPE/38/175 (classify): the weapon cases are written in the original layout order 0x81, 0x82, 0x83, 0x7e, 0x85, 0x80, 0x84, 0x86, 0x7f (read off the jump table), which fixed the call order; left: register assignment (ebp/edi, ebx/edx) and 10 bytes */
 /* party_attack @ 0001e5f0: party member who attacks with the weapon in hand (item wpn, -1 bare-handed) the target tgt (-1: pick one): roll to hit, roll damage by weapon, apply it, set the hand's recovery time; returns the hit result */
@@ -1005,13 +1020,13 @@ extern void party_break_invisibility(int i); /* module prototype */
 #define M00071a12_dx ((int *)&g_member0_effects)
 struct IT { unsigned char b[0x31]; signed char sub; unsigned char p[3]; unsigned short kind : 2, speed : 4, rest : 10; unsigned char ac, nd, ds, add, y[6]; };
 struct ENT { char a[0xe]; unsigned short kind; short x, hp; char z[2]; };
-  extern char *g_monster_types, g_text_buf[], *g_fmt_member_misses;
+  extern char *g_monster_types, g_text_buf[];
 extern unsigned char g_item_charges[]; extern signed char g_str_dmg_adj[];
 #define g_member0_ready_time ((int *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
 #define g_member0_last_damage ((int *)((char *)&g_party + 426)) /* STANDIN: view, g_party + 0x1aa */
-extern int g_snd_base_combat, g_snd_base_world;
-extern int member_has_class(int, int), party_class_level(int, int), clock_game_ticks(void);
-extern void snd_sfx_queue(int, int, int, int), hud_msg_post(char *), hud_set_hand_cooldown(int, int, int, int);
+extern int g_snd_base_world;
+extern int clock_game_ticks(void);
+extern void snd_sfx_queue(int, int, int, int), hud_msg_post(char *);
 /* Round 54 (4 compiles + trace): a block pointer `it` at the dice call (41) or function-wide (65), `.add + bonus` (8), braces on the solo test (8). The trace shows the -oa memory nodes at the end of the pre-sort list (75-79), so the 0..1-savings insert at 58 of round 49 is not a memory node. */
 int party_attack(int who, int hand, unsigned wpn, int tgt)
 {

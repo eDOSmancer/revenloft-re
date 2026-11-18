@@ -3,6 +3,16 @@
 int g_saved_opt_sound;
 int g_saved_opt_music;
 /* BSS end */
+#include "c2eng.h"
+#include "c2front.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2menu.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2save.h"
+#include "c2snd.h"
+#include "c2text.h"
 /* Module: front_manual_word_check, front_animate_title_logo, front_draw_title_screen, front_recolour_cursor, cursor_reload_shapes, front_title_menu, front_play_title_animation,
    front_intro_and_title */
 /* ---- from build/var/mod/parts/p28d90.c */
@@ -18,9 +28,9 @@ struct GS { char p0[0x72]; unsigned char asked; };
 extern struct QZ g_manual_quiz[]; extern struct GS *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
-extern void cursor_hide(void), gfx_clear_both_pages(void), cursor_show(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), pf_video_fill_rect(int, int, int, int, int);
-extern void gfx_draw_res(int, int, int, int, int), pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int), game_exit(int);
+
+extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void pf_video_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
 void front_manual_word_check(void)
 {
     char buf[30]; int tries, q; void *spr; int x, y, loaded, redraw, key;
@@ -99,7 +109,7 @@ void front_manual_word_check(void)
 int abs(int);
 #pragma intrinsic(abs)
 struct PT { int x, y; };
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_set_show_page(unsigned char);
+
 extern struct PT g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, g_res_base_hud;
 void front_animate_title_logo(void)
 {
@@ -123,7 +133,7 @@ void front_animate_title_logo(void)
 
 /* ---- from build/var/mod/parts/p292cc.c */
 /* front_draw_title_screen @ 000292cc: draw the title screen */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_at(int, int, char *, int), gfx_present_page(void), gfx_page_show_back(void);
+extern void text_draw_at(int, int, char *, int), gfx_page_show_back(void);
 extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
 void front_draw_title_screen(void)
 {
@@ -183,16 +193,16 @@ void cursor_reload_shapes(void)
 
 #undef g_cursor_shapes
 /* ---- from build/var/mod/parts/p29464.c */
-extern void front_draw_title_screen(void); /* module prototype */
-extern void front_recolour_cursor(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* front_title_menu @ 00029464: title menu: highlight the entry under the mouse; on click run it (new game, load, intro, quit) until a game is started */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 struct ME { int x, y, lim; };
 extern struct ME g_title_menu_items[4];
-extern void mouse_init_cursor(void), cursor_show(void), gfx_clear_both_pages(void), cursor_hide(void), game_exit(int), snd_music_stop(void), gfx_present_page(void);
+
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void); extern void *res_get(int, int);
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_set_palette(unsigned char *);
+extern void gfx_set_palette(unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
@@ -281,7 +291,7 @@ void front_title_menu(void)
 /* ---- from build/var/mod/parts/p297b8.c */
 #define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
 /* front_play_title_animation @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
-extern void gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), sys_frame_mark(void), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
+extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
 extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
@@ -316,17 +326,17 @@ int front_play_title_animation(void)
 
 #undef pf_video_blit
 /* ---- from build/var/mod/parts/p29888.c */
-extern void front_animate_title_logo(void); /* module prototype */
-extern void front_title_menu(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_cfg ((unsigned char *)g_cfg)
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 /* front_intro_and_title @ 00029888: play the intro (logo, title cards with timed waits, ESC skips) unless the config disables it, then restore the palette and start the main menu */
 void *memset(void *, int, unsigned);
-extern void sys_quit_enable(void), gfx_set_palette(unsigned char *), pal_load(unsigned char *, int, int, char *, int), gfx_clear_both_pages(void), snd_music_stop(void), snd_music_play_fade(int, int, int), sys_wait_ticks(unsigned, int), gfx_draw_resource_picture(int, int, int, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), res_load(int, int);
-extern int cine_play(int), pf_key_peek(void);
+extern void gfx_set_palette(unsigned char *), pal_load(unsigned char *, int, int, char *, int), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int cine_play(int);
 extern unsigned pf_ticks(void);
-extern unsigned char g_opt_music, g_opt_sound, g_palette[];
+extern unsigned char g_palette[];
 extern int g_res_base_hud;
 
 

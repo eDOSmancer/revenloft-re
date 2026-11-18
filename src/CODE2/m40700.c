@@ -1,19 +1,23 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 unsigned char g_kbd_held_keys[12];
 /* BSS end */
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2pf.h"
+#include "c2world.h"
 /* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, kbd_empty_stub,
    irq_keyboard_handler, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key,
    pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
 /* ---- from build/var/mod/parts/p40700.c */
 /* pf_ticks @ 00040700: getter */
-extern volatile int g_ticks;
+
 int pf_ticks(void) { return g_ticks; }
 
 /* ---- from build/var/mod/parts/p40708.c */
 /* irq_timer_handler @ 00040708: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
-extern volatile int g_ticks;
-extern void (__interrupt __far *g_irq_old_timer)();
-extern void clock_tick_hook(void);
+
+
+
 void __interrupt __far irq_timer_handler(void)
 {
     g_ticks++;
@@ -24,13 +28,13 @@ void __interrupt __far irq_timer_handler(void)
 /* ---- from build/var/mod/parts/p40738.c */
 /* pf_ticks_set @ 00040738: set g_ticks with interrupts disabled (_enable emits sti; cld) */
 #include <i86.h>
-extern volatile int g_ticks;
+
 void pf_ticks_set(int v) { _disable(); g_ticks = v; _enable(); }
 
 /* ---- from build/var/mod/parts/p40748.c */
 /* kbd_held_remove, kbd_held_add: remove / add a key in the pressed-key list (the key count and the current key are volatile: the keyboard interrupt updates them); kbd_held_add also turns cursor keys into a move direction */
 void *memmove(void *, const void *, unsigned);
-extern volatile unsigned char g_kbd_held_count;
+
 extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[12], g_lzss_sprite_mode[];
 void kbd_held_remove(int key)
 {
@@ -47,10 +51,10 @@ void kbd_held_remove(int key)
     g_kbd_last_move_key = g_kbd_key;
 }
 
-extern volatile unsigned char g_kbd_held_count;
+
 extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[12], g_lzss_sprite_mode[];
 
-extern short g_move_intent_a, g_move_intent_b;
+
 /* kbd_held_add @ 000407f0: add a key to the pressed-key list and turn cursor keys into a move direction (fc) and sense (fe) */
 void kbd_held_add(int key)
 {
@@ -97,8 +101,8 @@ void kbd_empty_stub(void)
 
 #undef g_kbd_held_count
 /* ---- from build/var/mod/parts/p408f8.c */
-extern void kbd_held_remove(int key); /* module prototype */
-extern void kbd_held_add(int key); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* irq_keyboard_handler @ 000408f8: keyboard interrupt (IRQ1) handler: read the scan code, acknowledge it on port 0x61, track shift/ctrl/alt state, keypad keys, the last key, and the Alt+Q / F9 / P / Space hot keys */
 #include <conio.h>
 #include <i86.h>
@@ -158,25 +162,25 @@ void __interrupt __far irq_keyboard_handler(void)
 
 /* ---- from build/var/mod/parts/p40abc.c */
 /* pf_shift_state @ 00040abc: test bits of the shift-state byte */
-extern unsigned char g_kbd_shift;
+
 int pf_shift_state(int m) { return g_kbd_shift & m; }
 
 /* ---- from build/var/mod/parts/p40ac8.c */
 /* kbd_take_space @ 00040ac8: read and clear the pending mouse click */
-extern volatile unsigned char g_kbd_space_flag;
+
 int kbd_take_space(void) { int r = g_kbd_space_flag; g_kbd_space_flag = 0; return r; }
 
 /* ---- from build/var/mod/parts/p40ad8.c */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
 /* pf_key_pending @ 00040ad8: poll input and report whether a key is waiting */
-extern void sys_poll_quit(void); 
+
 int pf_key_pending(void) { sys_poll_quit(); return g_kbd_key != 0; }
 
 #undef g_kbd_key
 /* ---- from build/var/mod/parts/p40aec.c */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
 /* pf_key_get @ 00040aec: wait for a key and return its code from the table that follows the key byte (one base symbol, so the load stays before the clear) */
-extern void sys_poll_quit(void);
+
  
 int pf_key_get(void)
 {
@@ -191,7 +195,7 @@ int pf_key_get(void)
 /* ---- from build/var/mod/parts/p40b1c.c */
 #define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
 /* kbd_clear_held @ 00040b1c: clear the keyboard buffer */
-extern unsigned char g_kbd_last_move_key;
+
 void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
 
 #undef g_kbd_held_count
@@ -205,7 +209,7 @@ void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; g_kbd_space_f
 /* ---- from build/var/mod/parts/p40b40.c */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
 /* pf_key_peek @ 00040b40 */
-extern void sys_poll_quit(void);
+
 
 extern int g_kbd_code_table[];
 int pf_key_peek(void) { sys_poll_quit(); return g_kbd_code_table[g_kbd_key]; }
@@ -214,8 +218,8 @@ int pf_key_peek(void) { sys_poll_quit(); return g_kbd_code_table[g_kbd_key]; }
 /* ---- from build/var/mod/parts/p40b54.c */
 /* irq_divide_handler @ 00040b54: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
 #include <dos.h>
-extern void (__interrupt __far *g_irq_old_kbd)(), (__interrupt __far *g_irq_old_timer)(), (__interrupt __far *g_irq_old_div)();
-extern void gfx_set_mode(int), mouse_reset(void);
+
+extern void mouse_reset(void);
 void __interrupt __far irq_divide_handler(void)
 {
     gfx_set_mode(0xff);
@@ -226,13 +230,13 @@ void __interrupt __far irq_divide_handler(void)
 }
 
 /* ---- from build/var/mod/parts/p40bb4.c */
-extern void __interrupt __far irq_timer_handler(void); /* module prototype */
-extern void __interrupt __far irq_keyboard_handler(void); /* module prototype */
-extern void __interrupt __far irq_divide_handler(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* irq_install @ 00040bb4: install the keyboard, timer and divide interrupt handlers (old vectors saved) */
 #include <dos.h>
-extern unsigned char g_irq_installed;
-extern void (__interrupt __far *g_irq_old_kbd)(), (__interrupt __far *g_irq_old_timer)(), (__interrupt __far *g_irq_old_div)();
+
+
 /* extern void __interrupt __far; (declared above) */
 /* extern void __interrupt __far; (declared above) */
 /* extern void __interrupt __far; (declared above) */
@@ -252,8 +256,8 @@ void irq_install(void)
 /* ---- from build/var/mod/parts/p40c38.c */
 /* irq_restore @ 00040c38: restore the keyboard, timer and divide interrupt vectors */
 #include <dos.h>
-extern unsigned char g_irq_installed;
-extern void (__interrupt __far *g_irq_old_kbd)(), (__interrupt __far *g_irq_old_timer)(), (__interrupt __far *g_irq_old_div)();
+
+
 void irq_restore(void)
 {
     if (g_irq_installed) {

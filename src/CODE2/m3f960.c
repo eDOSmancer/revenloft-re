@@ -18,6 +18,12 @@ int g_text_row;
 int g_text_col;
 unsigned char *g_text_font;
 /* BSS end */
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2lib.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2text.h"
 /* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read,
    stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite,
    gfx_grab_sprite_into, res_font_load, res_font_free, str_shift_chars, text_width, text_width_n, text_char_width,
@@ -25,7 +31,7 @@ unsigned char *g_text_font;
    text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 /* ---- from build/var/mod/parts/p3f960.c */
 /* stream_set_file @ 0003f960: setter */
-extern int g_stream_fd;
+
 void stream_set_file(int v) { g_stream_fd = v; }
 
 /* ---- from build/var/mod/parts/p3f96c.c */
@@ -62,7 +68,7 @@ unsigned short stream_get_byte(void)
 
 /* ---- from build/var/mod/parts/p3fa30.c */
 /* lzss_put_byte @ 0003fa30: append one byte to the current picture row buffer */
-extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, int, int);
+
 extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 void lzss_put_byte(int c)
 {
@@ -93,7 +99,7 @@ void lzss_put_byte(int c)
 
 /* ---- from build/var/mod/parts/p3fb04.c */
 /* lzss_unpack_start @ 0003fb04 */
-extern void lzss_unpack(void);
+
 extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 void lzss_unpack_start(int a, int b, int c, int d, unsigned char e)
 {
@@ -133,8 +139,8 @@ void stream_read(int n, char *dst)
 }
 
 /* ---- from build/var/mod/parts/p3fc48.c */
-extern unsigned short stream_get_byte(void); /* module prototype */
-extern void stream_read(int n, char *dst); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* stream_get_rle_byte matches in module 0x3e340 (round 15): c is an unsigned char, so the second read is narrowed to dl, which is stored
    into g_rle_run[0] after the pushes and pushed as movzx eax,dl (an unsigned short c was re-read from the stream). Earlier: both
    stream reads are stream_get_byte() expanded (recipe 26/38), the count decrement follows the if, the literal-run count is -c + 1,
@@ -142,7 +148,7 @@ extern void stream_read(int n, char *dst); /* module prototype */
 /* stream_get_rle_byte @ 0003fc48: next byte of the run-length encoded picture stream */
 void *memset(void *, int, unsigned);
  
-extern unsigned char g_rle_left, g_rle_run[], *g_rle_ptr;
+extern unsigned char g_rle_run[];
 unsigned char stream_get_rle_byte(void)
 {
     unsigned char c;
@@ -164,7 +170,7 @@ unsigned char stream_get_rle_byte(void)
 }
 
 /* ---- from build/var/mod/parts/p3fd0c.c */
-extern unsigned char stream_get_rle_byte(void); /* module prototype */
+ /* module prototype */
 /* stream_read_rle @ 0003fd0c: decode w * h * 8 bytes of the packed stream into dst */
 
 void stream_read_rle(unsigned char *dst, int w, int h)
@@ -190,8 +196,8 @@ void stream_read_raw(unsigned char *dst, int w, int h)
 }
 
 /* ---- from build/var/mod/parts/p3fd9c.c */
-extern void lzss_unpack_start(int a, int b, int c, int d, unsigned char e); /* module prototype */
-extern unsigned char stream_get_rle_byte(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define gfx_sprite_store_chunky ((void (*)(int, int, unsigned char *, void *, int))gfx_sprite_store_chunky)
 /* MATCH (2026-11-11, round 17, in module 0x3f960 -ox -oe -oa -ot): case 3 is the expanded call lzss_unpack_start(r, h, buf, len, mode) with an int mode = 1. The parameter e is unsigned char, so the expansion assigns e = (unsigned char)mode, a conversion of a variable: copy propagation (cg cse.c PropMoves) does not carry the constant through it, so e stays a value in al (mov eax,1 ... mov [c3],al ... test al,al) and the if (e) of the body is not folded. With the literal 1 the front end folds (unsigned char)1, the parameter assignment is a constant move, PropMoves puts 1 into the store and the test and ConstFold removes the branch (real 10.0a micro-tests build/var/c3: literal folded, int variable kept). The store order c2, 8c, 88, a4, b4, c3, bc needs lzss_unpack_start's statements in CODE.1's order (g_lzss_sprite_index = 0 before g_lzss_row_len = d, as in the verified twin FUN_0001746c); both orders compile lzss_unpack_start alone the same. Earlier: was NEAR MISS 652/676 with -oa (module m3f96c: stream_begin is inlined), 74 lines (new candidate): gfx_sprite_store_chunky is (i, len, buf, r, f), separate case counters k/i, "p = buf; m = w * h * 8;" loops; everything but case 3 matches. Left: case 3 (the inlined LZW set-up, cf. lzss_unpack_start) keeps the mode 1 in al and tests it at run time, store order c2, 8c, 88, a4, b4, c3, bc; here the test is folded (a local, the inlined lzss_unpack_start and both store orders all fold it) CODE.1 evidence: its twin FUN_0001767c calls the set-up FUN_0001746c(r, h, buf, len, 1), whose matched source tests the global (if (DAT_000389cf)), so this case is the inlined lzss_unpack_start with e = 1; inlining it here (with either test) still folds the constant. Also from CODE.1: cases 0/1 there call the row helpers (FUN_0001762c raw, FUN_000175f0 packed = CODE.2 stream_read_raw / stream_read_rle), so here they are those helpers inlined; stream_read_raw is then "*dst++ = stream_get_byte()" (CODE.1 FUN_0001762c calls the reader), but in a module test our compiler does not inline stream_get_byte into it (original does, without stream_refill). 2026-11-10 (module round): case 3 written as the call lzss_unpack_start((int)r, (int)h, (int)buf, len, 1) is expanded and folds the constant too (35 lines either way); the original keeps e = 1 in eax, stores it as the last of the globals but bc and tests al, so the expanded parameter was not a known constant to its optimiser. Q1-Q4 do not apply (no register question: a missed or extra constant propagation). Not explained. */
 /* Buffered byte reader over the level file: stream_begin, stream_refill, stream_get_byte (one -oa module; stream_refill is expanded inline into stream_get_byte, which leaves its test duplicated). */
@@ -201,7 +207,7 @@ extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; exter
 
 
 
-extern void sys_fatal(const char *), sys_poll_quit(void), lzss_unpack(void), res_sprite_merge_strips(void *), mem_free(void *);
+extern void sys_fatal(const char *);
 
 extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int); 
 
@@ -272,10 +278,10 @@ extern struct SR *res_sprite_load(char *res, int fd); /* module prototype */
    text_draw_clipped */
 /* ---- from build/var/mod/parts/p40040.c */
 /* res_sprite_free @ 00040040: free wrapper */
-extern void mem_free(void *);
+
 void res_sprite_free(void *p) { mem_free(p); }
 
-extern void mem_free(void *);
+
 
 
 /* ---- from build/var/mod/parts/p40050.c */
@@ -287,7 +293,7 @@ unsigned short sprite_set_size(unsigned short *img)
     return n;
 }
 
-extern void mem_free(void *);
+
 
 
 /* ---- from build/var/mod/parts/p40070.c */
@@ -313,7 +319,7 @@ struct SPR *gfx_grab_sprite(int x, int y, int w, int h, int key)
     return q;
 }
 
-extern void mem_free(void *);
+
 
 
 /* ---- from build/var/mod/parts/p4012c.c */
@@ -333,7 +339,7 @@ struct S *gfx_grab_sprite_into(struct S *h, int n, int pg, int x, int y, int w, 
     return r;
 }
 
-extern void mem_free(void *);
+
 
 
 #undef gfx_get_block
@@ -365,17 +371,17 @@ int *res_font_load(struct RES *r, int mode)
     return (int *)out;
 }
 
-extern void mem_free(void *);
+
 
 
 #undef mem_alloc
 #pragma pack()
 /* ---- from build/var/mod/parts/p4024c.c */
 /* res_font_free @ 0004024c */
-extern void mem_free(void *);
+
 void res_font_free(void **p) { void *q = *p; mem_free(q); mem_free(p); }
 
-extern void mem_free(void *);
+
 
 
 /* ---- from build/var/mod/parts/p40268.c */
@@ -387,7 +393,7 @@ char *str_shift_chars(char *s, char k)
     return r;
 }
 
-extern void mem_free(void *);
+
 
 
 /* ---- from build/var/mod/parts/p40288.c */
@@ -406,7 +412,7 @@ int text_width(signed char *s, int font)
     return w;
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -422,7 +428,7 @@ int text_width_n(signed char *s, int font, int n)
     return w;
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -435,7 +441,7 @@ int text_char_width(int c, int font)
     return g_text_font[(signed char)c + 4];
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -448,7 +454,7 @@ int text_font_height(int font)   /* font height; not in Ghidra's function list *
     return *(unsigned short *)(*(char **)g_text_font + 4);
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -463,7 +469,7 @@ void text_draw_char(int c, int font)
     g_text_col += g_text_font[(signed char)c + 4];
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -481,7 +487,7 @@ void text_draw_string(signed char *s, int font)
     }
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -500,7 +506,7 @@ void text_draw_string_n(signed char *s, int font, int n)   /* draw at most n cha
     }
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -509,7 +515,7 @@ extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_col
 
 void text_set_pos(int a, int b) { g_text_row = a; g_text_col = b; }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -528,7 +534,7 @@ void text_draw_centred(int a, int b, int c, signed char *s, int font)
     }
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -537,7 +543,7 @@ extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_col
 
 int text_get_row(void) { return g_text_row; }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -546,7 +552,7 @@ extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_col
 
 int text_get_col(void) { return g_text_col; }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -555,7 +561,7 @@ extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_col
 
 void text_set_colour(int a) { g_text_colour = a; }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -568,7 +574,7 @@ void text_draw_right(int a, int b, signed char *s, int font)
     if (s) { w = text_width(s, font); text_draw_at(a, b - w, s, font); }
 }
 
-extern void mem_free(void *);
+
 
 
 extern unsigned char *res_get(int, int);
@@ -581,7 +587,7 @@ void text_draw_at(int a, int b, signed char *s, int font)
     text_draw_string(s, font);
 }
 
-extern void mem_free(void *);
+
 
 
 /* ---- from build/var/mod/parts/p40630.c */

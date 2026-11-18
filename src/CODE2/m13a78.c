@@ -10,6 +10,27 @@ char g_copy_src_path[160];
 char g_copy_dst_path[160];
 char g_save_name_edit[80];
 /* BSS end */
+#include "c2amap.h"
+#include "c2clock.h"
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2inv.h"
+#include "c2items.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2save.h"
+#include "c2snd.h"
+#include "c2spbook.h"
+#include "c2spell.h"
+#include "c2text.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Module: spellbook_fit_mage_slots, spellbook_fit_priest_slots, spellbook_init_cleric, spellbook_init_paladin, ui_msg_box_wait, rest_area_enclosed, rest_blocked,
    rest_wandering_monster, rest_count_unlearned, rest_cast_cure, rest_party, spell_caster_slot, spellbook_draw_list, spellbook_leave_palette,
    spellbook_adjust_count, spellbook_palette_peek, spellbook_palette_dim, spellbook_menu, spellbook_slots_for_level, spellbook_screen_priest, spellbook_screen_mage,
@@ -20,7 +41,7 @@ char g_save_name_edit[80];
    Module file (tools/modfile.py, round 23): not a verified module; the build splices the functions that match here.
    (no function of this module is layout-only any more) */
 /* ---- from src/CODE2/wip/f13a78.c */
-extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl); /* module prototype */
+ /* module prototype */
 /* Round 18: MATCH in module 0x13a78, written like its matched priest twin spellbook_fit_priest_slots: `row--;` as a statement and the declarations hi, k, lo, lev (the frame slots follow), and the low-nibble clamp as `lo + e.lo > cap`. Earlier: NEAR MISS 395/395, slots only: every instruction matches (nibble bitfield, record index inline in every access); only the frame slots of the compiler temporaries differ (orig lev*4 0x14, i*0x248 0xc, its +10 copy 0x1c, lo 0x10, hi 4; here 0x20, 0x1c, 0x14, 8, 0xc). Declaration orders (24), init orders, row pointers/offsets and byte arithmetic tried */
 /* spellbook_fit_mage_slots @ 00013a78: after a level change, clamp the memorised (low nibble) and prepared (high nibble) spell counts of member i to the slots of the new table row */
 /* struct spell_cell: struct spell_cell (records.h) */
@@ -48,7 +69,7 @@ void spellbook_fit_mage_slots(int i, int row)
 }
 
 /* ---- from src/CODE2/wip/f13c04.c */
-extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl); /* module prototype */
+ /* module prototype */
 #define g_member0_class0 (*(signed char *)((char *)&g_party + 21)) /* STANDIN: view, g_party + 0x15 */
 /* the module declaration (seen through a cast view below) */ 
 #define M000718f5_h2 ((signed char *)&g_member0_class0)
@@ -166,7 +187,7 @@ void spellbook_init_paladin(int who, int n)
 #undef M0007199a_mo
 /* ---- from src/CODE2/f13f78.c */
 /* ui_msg_box_wait @ 00013f78: show a two-line message box and wait for a click or key */
-extern void gfx_set_draw_page(unsigned char), ui_draw_stone_frame(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int mouse_poll_buttons(void), pf_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 void ui_msg_box_wait(char *a, char *b)
 {
@@ -193,7 +214,7 @@ extern int g_party_x, g_party_y;
 extern unsigned short g_level_map;
 extern void move_step_vector(int *, int *, int, int);
 extern unsigned short level_door_open_state(int);
-extern int move_point_in_hostile(unsigned y, unsigned x, int skip);
+
 
 int rest_area_enclosed(void)
 {
@@ -221,13 +242,13 @@ int rest_area_enclosed(void)
 }
 
 /* ---- from src/CODE2/wip/f14100.c */
-extern int rest_area_enclosed(void); /* module prototype */
+ /* module prototype */
 /* Round 18: MATCH in module 0x13a78: the party cell is the high word of the int positions g_party_x/g_party_y (recipe 36), and the x distance is abs(ENT_X(k) - x) (the earlier -(x - ENT_X) was a stand-in for the node-count order the high-word read gives). Earlier note: NEAR MISS 293/293, 2 instr: plain abs(ENT_Y - G) for the first distance gives the original load order (G in edx, entity in eax, sub eax,edx); the second distance should load G into eax and compute entity - G in edx then copy (sub edx,eax; mov eax,edx). 36 form combinations and split conditions tried; -(G - E) is the closest */
 /* rest_blocked @ 00014100: may the party rest here? 1 when a monster is near or the spot forbids it */
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
-extern int mon_type_is_hostile(int);
+
 #define g_map_cell_seen_byte (*(unsigned short *)((char *)&g_level_map + 1)) /* STANDIN: view, g_level_map + 0x1 */
 #define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
@@ -274,7 +295,7 @@ struct ENT { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2
 extern struct ENT g_monsters[];
 extern unsigned short g_level_map;
 extern int g_party_x, g_party_y;
-extern short move_can_stand_at(int, int, int);
+
 
 int rest_wandering_monster(void)
 {
@@ -321,7 +342,7 @@ int rest_wandering_monster(void)
 }
 
 /* ---- from src/CODE2/f143f4.c */
-extern int spell_caster_slot(int mode, int i); /* module prototype */
+ /* module prototype */
 #define NB T8_NB
 #define M000718e0_iO ((struct party_member *)&g_party)
 /* rest_count_unlearned @ 000143f4: count the spells still to be memorised (priest -> *pm, mage -> *pp) */
@@ -352,7 +373,7 @@ void rest_count_unlearned(int i, int *pm, int *pp)
 #define M0007199a_mo ((struct spell_cell *)g_member0_priest_spells)
 /* rest_cast_cure @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
 /* local SLOT: struct spell_cell */
-extern void spell_apply_cure(int, int, int), hud_draw_party_panels(int);
+extern void spell_apply_cure(int, int, int);
 #define g_member0_flags (g_party[0].status)
    extern unsigned char g_portrait_dirty;
 int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
@@ -414,12 +435,12 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 #define M000718e0_iO ((struct party_member *)&g_party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rand(void);
-extern int rest_blocked(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), rest_wandering_monster(void), pf_key_peek(void), pf_key_get(void);
-extern void hud_msg_post(char *), hud_msg_draw(void), sky_hourly_update(void), party_expire_effects(void), combat_damage_member(int, int);
-extern void clock_set(int t), spellpanel_build_list(int, int), res_string_get(char *, int);
-extern char g_text_buf[], *g_rest_too_many_monsters, *g_rest_heal_prompt, *g_rest_poisoned_prompt, *g_rest_diseased_prompt, *g_rest_learned_fmt, *g_rest_hours_fmt, *g_rest_minutes_fmt;
-extern int g_game_clock, g_time_of_day, g_spellpanel_member, g_spellpanel_member_1;
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
+extern int pf_key_get(void);
+extern void hud_msg_post(char *);
+extern void res_string_get(char *, int);
+extern char g_text_buf[];
+extern int g_time_of_day, g_spellpanel_member;
+extern unsigned char g_spellpanel_open;
 void rest_party(void)
 {
     int s;
@@ -705,15 +726,15 @@ struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
 extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void pal_load(unsigned char *, int, char *, char *, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
+extern void pal_load(unsigned char *, int, char *, char *, int);
+extern void text_draw_centred(int, int, int, char *, int);
 extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_remap_sprite(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
-extern unsigned char g_palette[], g_ui_colour_map[256], g_cursor_shapes[], g_held_item_flag;
+extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk, unsigned char *mx, int nm)
 {
@@ -799,7 +820,7 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk,
 /* spellbook_leave_palette @ 00015578: reset the palette and install the identity colour map with the UI colours (gfx_remap_sprite declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
 void *memset(void *, int, unsigned);
 extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
-extern unsigned char g_palette[], g_ui_colour_map[256], g_cursor_shapes[];
+extern unsigned char g_palette[], g_cursor_shapes[];
 void spellbook_leave_palette(void)
 {
     int k;
@@ -885,7 +906,7 @@ void spellbook_adjust_count(int who, int x, int y, int font, struct spell_cell *
 /* ---- from src/CODE2/f15984.c */
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
 /* spellbook_palette_peek @ 00015984 */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_show(int), gfx_set_palette(void *);
+extern void gfx_page_show(int), gfx_set_palette(void *);
 extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
 void spellbook_palette_peek(int a, int b)
 {
@@ -928,18 +949,18 @@ void spellbook_palette_dim(int f)
 #undef pal_blend_toward
 #undef pal_load
 /* ---- from src/CODE2/f15aa4.c */
-extern int spell_caster_slot(int mode, int i); /* module prototype */
-extern void spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk, unsigned char *mx, int nm); /* module prototype */
-extern void spellbook_leave_palette(void); /* module prototype */
-extern void spellbook_adjust_count(int who, int x, int y, int font, struct spell_cell *base, unsigned char *pts, int names); /* module prototype */
-extern void spellbook_palette_peek(int a, int b); /* module prototype */
-extern void spellbook_palette_dim(int f); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_spellbook_rows ((void **)g_spellbook_rows)
 #define spellbook_draw_list ((void (*)(int, int, int, int, int, int, int))spellbook_draw_list)
 #define spellbook_adjust_count ((void (*)(int, int, int, int, int, int, int))spellbook_adjust_count)
 /* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
-extern int mouse_poll_buttons(void);
+
  extern short g_mouse, g_mouse_col;
 int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
 {
@@ -995,19 +1016,19 @@ void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
 }
 
 /* ---- from src/CODE2/wip/f15c84.c */
-extern int spell_caster_slot(int mode, int i); /* module prototype */
-extern void spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk, unsigned char *mx, int nm); /* module prototype */
-extern void spellbook_leave_palette(void); /* module prototype */
-extern void spellbook_adjust_count(int who, int x, int y, int font, struct spell_cell *base, unsigned char *pts, int names); /* module prototype */
-extern void spellbook_palette_peek(int a, int b); /* module prototype */
-extern void spellbook_palette_dim(int f); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* Round 18: spellbook_screen_mage (13 lines): the original keeps r in esi (live across a call) and ok in edi, whose 1 is reused for the constant 1 arguments; ok = 1 at the loop top: 12 lines. */
 /* NEAR MISS module 00015aa4..00015dcf (-oa): spellbook_menu and spellbook_slots_for_level MATCH here; spellbook_screen_mage exits through spellbook_screen_priest's epilogue. Left in both spell screens: the original evaluates spellbook_slots_for_level's row argument (with the spell_caster_slot call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: spellbook_screen_priest as an if/else of two spellbook_slots_for_level calls (row expression in both) gives the right size (26 lines left: the original calls spell_caster_slot and loads the row before the class test, here after) */
 #include "chars.h"
 #define g_spellbook_rows ((void **)g_spellbook_rows)
 /* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
-extern int mouse_poll_buttons(void);
+
  extern short g_mouse, g_mouse_col;
 
 /* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
@@ -1036,7 +1057,7 @@ int spellbook_screen_priest(void)
 }
 
 extern void *mem_alloc(int); extern void mem_free(void *);
-extern int mouse_poll_buttons(void);
+
  extern short g_mouse, g_mouse_col;
 
 extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
@@ -1099,7 +1120,7 @@ void options_load(void)
 #undef pal_load
 /* ---- from src/CODE2/f15eec.c */
 /* options_draw @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
-extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), gfx_draw_res(int, int, int, int, int);
+extern void text_draw_at(int, int, char *, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
 extern char *g_option_labels[]; extern char *g_res_base_hud;
 void options_draw(void)
@@ -1126,14 +1147,14 @@ void options_draw(void)
 }
 
 /* ---- from src/CODE2/f16008.c */
-extern void options_draw(void); /* module prototype */
+ /* module prototype */
 /* options_draw_background @ 00016008: draw the title/character-creation background: random star field, coloured frame lines, the three boxes, then load the ten portraits */
 #include "world.h"
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette)
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res)
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load)
 int rand(void);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 void options_draw_background(void)
@@ -1172,7 +1193,7 @@ void options_draw_background(void)
     gfx_page_show_back();
 }
 
-extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
@@ -1196,7 +1217,7 @@ void options_drag_click_speed(void)
     }
 }
 
-extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
@@ -1255,18 +1276,18 @@ void options_drag_distancing(void)
 
 #undef pf_video_blit
 /* ---- from src/CODE2/f16548.c */
-extern void options_draw(void); /* module prototype */
-extern void options_draw_background(void); /* module prototype */
-extern void options_drag_click_speed(void); /* module prototype */
-extern void options_drag_palette(void); /* module prototype */
-extern void options_drag_distancing(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* options_screen @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
 #include "world.h"
-extern int mouse_poll_buttons(void);
+
 extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_back(void);
-extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int), snd_music_play_fade(int, int, int), res_sprite_free(void *);
+extern void res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
-extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_sound, g_opt_music;
+
 extern int g_draw_page; extern void *g_ui_saved_strips[10];
 void options_screen(void)
 {
@@ -1317,8 +1338,8 @@ void options_screen(void)
 #pragma pack(1)
 /* local G: struct container_type */
 #pragma pack()
-extern char g_dir_work[], g_save_path[160], g_quest_flags[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
-extern int g_level, g_party_x, g_party_y, g_party_facing, g_see_illusions_count, g_time_of_day, g_missile_count, g_game_clock, g_ambient_level, g_light_boost;
+extern char g_dir_work[], g_quest_flags[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
+extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
 int save_write(int slot)
@@ -1453,7 +1474,7 @@ int save_write(int slot)
 extern unsigned char *level_find_cell_object(int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
- extern int g_view_spin;
+
 void save_update_fixture_flag(void)
 {
     unsigned char *p = level_find_cell_object(g_party_col, g_party_row);
@@ -1466,13 +1487,13 @@ void save_update_fixture_flag(void)
 /* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1, g_opt_step_movement, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3;
-extern char g_save_path[160], g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
+extern unsigned char g_spellpanel_open, g_portrait_dirty, g_portrait_dirty_1;
+extern char g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
-extern int g_party_x, g_party_y, g_see_illusions_count, g_time_of_day, g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3, g_level, g_pending_story_event, g_missile_count;
-extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
+extern int g_party_x, g_party_y, g_time_of_day, g_member_sheet_mode, g_level, g_pending_story_event;
+extern short g_detect_magic_count;
 extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
-extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), level_enter(int);
+
 void *memmove(void *, const void *, unsigned);
 int save_read(void)
 {
@@ -1564,7 +1585,7 @@ int save_read(void)
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_file_open_read(char *); extern void pf_file_close(int), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
-extern char g_save_slot_names[], g_save_dir_template[], *g_save_slot_empty; 
+extern char g_save_slot_names[], g_save_dir_template[];
 void save_list_slots(int a)
 {
     int n, k, fd;
@@ -1600,12 +1621,12 @@ void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_fr
 #undef g_ui_saved_strips
 #undef res_sprite_free
 /* ---- from src/CODE2/f171b8.c */
-extern void options_draw(void); /* module prototype */
-extern void save_list_slots(int a); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define gfx_grab_sprite ((void *(*)(int, int, int, int, int))gfx_grab_sprite)
 /* save_draw_slot_screen @ 000171b8: redraw the character-creation background (star field and frame) and the panel of party member m */
 int rand(void);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
 extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
 
@@ -1639,7 +1660,7 @@ void save_draw_slot_screen(int m)
 /* ---- from src/CODE2/f17378.c */
 /* save_delete_dir_files @ 00017378: delete all files of the current directory through an FCB ("???????????", DOS 13h) */
 #include <string.h>
-extern char g_fcb_wildcard[48];
+
 void fcb_delete(char *fcb);
 #pragma aux fcb_delete = 0xb4 0x13 0xcd 0x21 parm [edx] modify [eax];
 void save_delete_dir_files(void)
@@ -1655,7 +1676,7 @@ void save_delete_dir_files(void)
 #include <dos.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 #define pf_file_write ((int (*)(void *, int, int))pf_file_write)
-extern char g_copy_dir_mask[160], g_copy_src_path[160], g_copy_dst_path[160];
+
 extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
 extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
 int save_copy_dir(char *src, char *dst)
@@ -1709,7 +1730,7 @@ int save_copy_dir(char *src, char *dst)
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 #define pf_key_get ((int (*)(void))pf_key_get)
 extern char g_save_name_edit[80]; extern int g_draw_page;
-extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int);
+extern void text_draw_at(int, int, char *, int);
 extern int text_width(char *, int);
 int save_edit_slot_name(char *text, int row)
 {
@@ -1754,16 +1775,16 @@ int save_edit_slot_name(char *text, int row)
 #undef pf_video_blit
 #undef pf_key_get
 /* ---- from src/CODE2/f177a0.c */
-extern int save_write(int slot); /* module prototype */
-extern void save_delete_dir_files(void); /* module prototype */
-extern int save_copy_dir(char *src, char *dst); /* module prototype */
-extern void ui_msg_panel(int a); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel)
 /* save_quick_save @ 000177a0: quick save into SAVE00\SAVE.DAT */
 int mkdir(const char *); int chdir(const char *);
-extern void level_save_work(int), hud_msg_post(char *), sys_fatal(char *); 
+extern void hud_msg_post(char *), sys_fatal(char *);
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
-extern char *g_quick_save_no_space, *g_quick_save_failed, *g_dos_dir_error;
+
 void save_quick_save(void)
 {
     g_level_save_inhibit = 0;
@@ -1784,8 +1805,8 @@ void save_quick_save(void)
 
 #undef ui_msg_panel
 /* ---- from src/CODE2/m17874.c */
-extern void save_delete_dir_files(void); /* module prototype */
-extern int save_copy_dir(char *src, char *dst); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* save_quick_load @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with save_read (tail call, falls through). save_read is defined after save_update_fixture_flag (round 50) */
 #include <direct.h>
 #include <string.h>
@@ -1815,17 +1836,17 @@ void save_quick_load(void)
 
 
 /* ---- from src/CODE2/f179e0.c */
-extern int save_write(int slot); /* module prototype */
-extern void save_draw_slot_screen(int m); /* module prototype */
-extern void save_delete_dir_files(void); /* module prototype */
-extern int save_copy_dir(char *src, char *dst); /* module prototype */
-extern int save_edit_slot_name(char *text, int row); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_screen_save @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
 int mkdir(const char *); int chdir(const char *);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
-extern int mouse_poll_buttons(void);
+extern void sys_fatal(char *);
+
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;
 int save_screen_save(void)
 {
@@ -1874,16 +1895,16 @@ int save_screen_save(void)
 #undef g_ui_saved_strips
 #undef res_sprite_free
 /* ---- from src/CODE2/f17b94.c */
-extern void save_draw_slot_screen(int m); /* module prototype */
-extern void save_delete_dir_files(void); /* module prototype */
-extern int save_copy_dir(char *src, char *dst); /* module prototype */
-extern int save_read(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_screen_load @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
 int chdir(const char *);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
-extern int mouse_poll_buttons(void);
+extern void sys_fatal(char *);
+
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
 int save_screen_load(void)
 {
@@ -1930,8 +1951,8 @@ int save_screen_load(void)
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
 /* ui_confirm_dialogue @ 00017d44: yes/no dialog: draw a stone frame from random tiles, the message and the two buttons, then wait for a click on YES (0) or NO (1) */
 int rand(void);
-extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
-extern int mouse_poll_buttons(void);
+extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
+
  extern char *g_res_base_hud;
 extern short g_mouse, g_mouse_col;
 int ui_confirm_dialogue(char *msg)
@@ -1986,7 +2007,7 @@ int ui_confirm_dialogue(char *msg)
 /* ui_msg_panel @ 0001803c */
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
 extern void gfx_draw_text_wrapped(int, int, int, int, int, int, int); extern void gfx_page_show(int);
-extern int g_draw_page;
+
 void ui_msg_panel(int a)
 {
     gfx_page_show_back();
@@ -1999,11 +2020,11 @@ void ui_msg_panel(int a)
 /* ---- from src/CODE2/wip/f180ac.c */
 /* Round 64 lane AM: MATCH in module context (realcc): the row height 0x28 as the local w (divisor, argument, product), cur and old one variable in the click block, img declared last. */
 /* game_menu @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
-extern void clock_state_push(int), clock_state_pop(void), view_redraw_screen(void), ui_click_flush(void), gfx_draw_image(int, int, int, void *);
-extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_draw_image(int, int, int, void *);
+extern void text_draw_centred(int, int, int, char *, int);
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void automap_screen(int), level_save_work(int), game_exit(int);
-extern int mouse_poll_buttons(void);
+
+
 extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
 extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 void game_menu(void)

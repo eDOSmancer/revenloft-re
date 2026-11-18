@@ -8,6 +8,14 @@ short g_cell_ring2[16];
 short g_cell_ring1[16];
 short g_view_sprite_base[4];
 /* BSS end */
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2mon.h"
+#include "c2res.h"
+#include "c2spell.h"
+#include "c2story.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for view_draw_sprites's int r[4] = {0}): fixture_type_is_clickable .. view_draw_sprites in address order (view_pick_sprite_frame and view_collect_monsters matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines mon_type_is_hostile and fixture_type_is_clickable into later functions (only in statement-level ifs) */
 
 #include "world.h"
@@ -16,13 +24,13 @@ struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned sho
 struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; extern struct CELL g_level_map[];
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
-extern void view_project_point(int, int, void *, unsigned short *), view_pick_sprite_frame(void *, void *, int, int, int), view_add_light_source(int, int), view_sprite_screen_box(void *, int);
+extern void view_project_point(int, int, void *, unsigned short *), view_sprite_screen_box(void *, int);
 int rand(void);
 extern short g_view_sprite_base[4];
 #define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base */
 
 
-extern int math_abs(int); /* abs */
+ /* abs */
 /* local O: struct monster */
 extern struct monster g_monsters[];  extern int g_party_x, g_party_y;
 
@@ -42,7 +50,7 @@ int mon_type_is_hostile(int t)
     return 0;
 }
 
-extern int quest_flag_test(int);
+
 int mon_type_is_talk_target(int t)
 {
     if (t == 0x3b) {
@@ -66,7 +74,7 @@ int mon_type_is_bystander(int t)
 }
 
 extern unsigned char g_ui_screen; extern unsigned short g_view_draw_count[];
-extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
+
 struct DE2 { short f0; unsigned short dist; unsigned short h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
 struct SO2 { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 /* view_target_at_cursor @ 0003ae30: what the cursor at (x, y) in the 3-D view points at: 2 talk/attack target, 1 person, 0 nothing */
@@ -411,9 +419,9 @@ struct TY5 { unsigned char pad[0x31]; unsigned char nolabel : 1, b1 : 7; unsigne
 #define g_floor_item0_state ((struct IT5 *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
  extern char *g_res_base_hud; extern short g_detect_undead_count, g_detect_enemies_count;
 extern void *memset(void *, int, unsigned);
-extern void view_draw_walls(void), gfx_get_clip(int *), gfx_set_clip(int, int, int, int), view_draw_scaled_sprite(int, int, int, int, int, int), gfx_draw_res_clip(int, int, int, int, int);
+extern void gfx_get_clip(int *), gfx_draw_res_clip(int, int, int, int, int);
 /* view_draw_sprites @ 0003c294: build and draw the 3-D view list: collect creatures, objects, items and missiles, then draw them farthest first (creature labels in the debug views) */
-extern int view_collect_monsters(int);
+
 void view_draw_sprites(void)
 {
     int r[4] = { 0 };

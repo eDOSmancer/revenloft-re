@@ -5,6 +5,14 @@ char g_numstr_buf[34];
 unsigned char g_pagestack[10];
 unsigned g_frame_mark_tick;
 /* BSS end */
+#include "c2ail.h"
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2lib.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2snd.h"
+#include "c2text.h"
 /* Module: mouse_present, mouse_is_swift, mouse_button_count, gfx_draw_frame, gfx_remap_picture, gfx_draw_picture_part_clip, gfx_draw_picture_clip,
    gfx_draw_picture_part, gfx_draw_picture, gfx_draw_resource_picture, gfx_mirror_picture, gfx_flip_picture, pagestack_push, pagestack_pop,
    sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook,
@@ -15,22 +23,22 @@ unsigned g_frame_mark_tick;
    sys_quit_enable, sys_quit_enabled, sys_request_quit, sys_poll_quit */
 /* ---- from build/var/mod/parts/p3e340.c */
 /* mouse_present @ 0003e340: value behind a short pointer */
-extern short *g_mouse_state;
+
 int mouse_present(void) { return *g_mouse_state; }
 
 /* ---- from build/var/mod/parts/p3e34c.c */
 /* mouse_is_swift @ 0003e34c: true when the current font record says mode 1 */
-extern short *g_mouse_state;
+
 int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
 
 /* ---- from build/var/mod/parts/p3e360.c */
 /* mouse_button_count @ 0003e360: second word of the current record, 0 when it is empty */
-extern short *g_mouse_state;
+
 int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
 
 /* ---- from build/var/mod/parts/p3e374.c */
 /* gfx_draw_frame @ 0003e374: draw a w x h frame at (x, y) in colour col */
-extern void gfx_vline(int, int, int, unsigned char), gfx_hline(int, int, int, unsigned char);
+
 void gfx_draw_frame(int x, int y, int w, int h, unsigned char col)
 {
     gfx_vline(x, y, h, col);
@@ -120,14 +128,14 @@ void gfx_mirror_picture(char *p)
 
 /* ---- from build/var/mod/parts/p3e564.c */
 /* gfx_flip_picture @ 0003e564: draw every row of image img */
-extern void gfx_flip_sprite(int, unsigned short *);
+
 void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) gfx_flip_sprite(k, img); }
 
 /* ---- from build/var/mod/parts/p3e590.c */
 extern void sys_fatal(char *msg); /* module prototype */
 /* pagestack_push @ 0003e590: push the page stack (the post-increment index form also compiles like the original under the module's -oa; n = count, count = n + 1 does not) */
- extern void gfx_set_draw_page(unsigned char);
-extern unsigned char g_pagestack_depth, g_pagestack[10], g_gfx_draw_page;
+
+
 
 void pagestack_push(unsigned char page)
 {
@@ -139,8 +147,8 @@ void pagestack_push(unsigned char page)
 /* ---- from build/var/mod/parts/p3e5d4.c */
 extern void sys_fatal(char *msg); /* module prototype */
 /* pagestack_pop @ 0003e5d4: pop the page stack */
- extern void gfx_set_draw_page(unsigned char);
-extern unsigned char g_pagestack_depth, g_pagestack[10];
+
+
 
 void pagestack_pop(void)
 {
@@ -155,12 +163,12 @@ extern unsigned pf_ticks(void); extern unsigned g_frame_mark_tick;
 void sys_frame_mark(void) { g_frame_mark_tick = pf_ticks(); }
 
 /* ---- from build/var/mod/parts/p3e614.c */
-extern int mouse_present(void); /* module prototype */
-extern void sys_poll_quit(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define pf_ticks ((int (*)(void))pf_ticks)
 /* sys_wait_ticks @ 0003e614: wait up to t ticks for input (flags: 1 key, 2 mouse button, 4 return at once); returns the key, 0x1f8 + button, 0x1f0 or 0 */
 extern int pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); 
-extern unsigned g_frame_mark_tick;
+
 int sys_wait_ticks(unsigned t, int flags)
 {
     unsigned end; int k; short *p;
@@ -201,13 +209,13 @@ void sys_beep(void) { sound(0x416); sys_wait_ticks(6, 0); nosound(); }
 /* ---- from build/var/mod/parts/p3e6f0.c */
 /* str_int_to_dec @ 0003e6f0: a as a decimal string (itoa, the library function at 0x473bf) */
 extern char *itoa(int, char *, int);
-extern char g_numstr_buf[34];
+
 char *str_int_to_dec(int a) { itoa(a, g_numstr_buf, 10); return g_numstr_buf; }
 
 /* ---- from build/var/mod/parts/p3e70c.c */
 /* str_long_to_dec @ 0003e70c: a as a decimal string (ltoa, the library function at 0x47483) */
 extern char *ltoa(long, char *, int);
-extern char g_numstr_buf[34];
+
 char *str_long_to_dec(int a) { ltoa(a, g_numstr_buf, 10); return g_numstr_buf; }
 
 /* ---- from build/var/mod/parts/p3e728.c */
@@ -222,17 +230,17 @@ int math_sign(int v)
 /* ---- from build/var/mod/parts/p3e740.c */
 /* res_set_load_hook @ 0003e740: install the hook res_load calls with (index, group) after loading a resource (round 18: the hook pointer
    is declared as res_load calls it, one declaration per symbol in module 0x3e340) */
-extern void (*g_res_load_hook)(int, int);
+
 void res_set_load_hook(void (*c)(int, int)) { g_res_load_hook = c; }
 
 /* ---- from build/var/mod/parts/p3e74c.c */
 /* sys_set_idle_hook @ 0003e74c: install the idle/redraw hook that sys_idle and sys_poll_quit call (round 18: declared as they call it) */
-extern void (*g_sys_idle_hook)(void);
+
 void sys_set_idle_hook(void (*c)(void)) { g_sys_idle_hook = c; }
 
 /* ---- from build/var/mod/parts/p3e758.c */
 /* sys_idle @ 0003e758: call the redraw hook if one is installed */
-extern void (*g_sys_idle_hook)(void);
+
 void sys_idle(void) { if (g_sys_idle_hook) g_sys_idle_hook(); }
 
 /* ---- from build/var/mod/parts/p3e768.c */
@@ -256,7 +264,7 @@ void res_read_info(void)
 
 /* ---- from build/var/mod/parts/p3e7f0.c */
 extern char *str_int_to_dec(int a); /* module prototype */
-extern void res_read_info(void); /* module prototype */
+ /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
 /* res_open_files @ 0003e7f0: open the n resource files <path\>name<k> (path only for those flagged in g_res_path_flags), read each one's entry count and allocate its 9-byte entry table, all marked not loaded */
 #include <string.h>
@@ -298,11 +306,11 @@ void res_open_files(char *name, int n)
 #undef g_res_install_path
 #pragma pack()
 /* ---- from build/var/mod/parts/p3e9cc.c */
-extern void res_release(int a, int b); /* module prototype */
+ /* module prototype */
 #define g_res_groups ((char *)g_res_groups)
 /* res_release_all @ 0003e9cc */
 
-extern int g_res_group_count; 
+
 void res_release_all(void)
 {
     int g, j;
@@ -319,7 +327,7 @@ void res_release_all(void)
 /* ---- from build/var/mod/parts/p3ea28.c */
 #define g_res_groups ((char *)g_res_groups)
 /* res_stamp_loaded @ 0003ea28: set the colour field of every active menu entry */
-extern int g_res_group_count; 
+
 void res_stamp_loaded(unsigned c)
 {
     int j, g; unsigned char *p;
@@ -334,14 +342,14 @@ void res_stamp_loaded(unsigned c)
 
 #undef g_res_groups
 /* ---- from build/var/mod/parts/p3ea9c.c */
-extern void res_release_all(void); /* module prototype */
+ /* module prototype */
 /* res_close_files @ 0003ea9c: close the resource files and free their entry tables (round 18: the table is res_open_files's struct RF,
    one declaration of g_res_groups in module 0x3e340) */
 #pragma pack(1)
 /* struct RE: defined above */
 #pragma pack()
 /* struct RF: defined above */
-extern void pf_file_close(int), mem_free(void *);
+
 extern int g_res_group_count; extern struct RF *g_res_groups;
 void res_close_files(void)
 {
@@ -366,7 +374,7 @@ void res_close_files(void)
 /* ---- from build/var/mod/parts/p3eb28.c */
 #define g_res_groups ((char *)g_res_groups)
 /* res_loaded_count @ 0003eb28: total entry count over all menu groups */
-extern int g_res_group_count; 
+
 int res_loaded_count(void)
 {
     int k, s = 0;
@@ -377,7 +385,7 @@ int res_loaded_count(void)
 #undef g_res_groups
 /* ---- from build/var/mod/parts/p3eb60.c */
 extern char *str_int_to_dec(int a); /* module prototype */
-extern char *str_long_to_dec(int a); /* module prototype */
+ /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
 /* res_read_entry @ 0003eb60: read the resource at offset pos of file fh into r (5-byte header, then the data in a new buffer); abort with "Attempt to load non-resource file: <file>/<n>" when the magic is not "EH" */
 #include <string.h>
@@ -421,7 +429,7 @@ int res_group_count(int n) { return *(int *)(g_res_groups + n * 16 + 8); }
 #undef g_res_groups
 /* ---- from build/var/mod/parts/p3ecb4.c */
 extern char *str_int_to_dec(int a); /* module prototype */
-extern char *str_long_to_dec(int a); /* module prototype */
+ /* module prototype */
 extern void res_read_entry(struct RES *r, int pos, int fh, int n); /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
 /* res_load @ 0003ecb4 (-oa): types 6 and 7 call the same address under two names (g_res_load_packed_blob_alt), so the cases are not merged. Make resource idx of group grp resident: load it through the loader for its type, mark it loaded and stamp its last use */
@@ -434,7 +442,7 @@ struct REC { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned
 #pragma pack()
 struct GRP { int fh, nloaded, n; struct REC *rec; };
  extern void (*g_res_load_hook)(int, int); extern struct RES g_res_header;
-extern void mem_free(void *);
+
  
 extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *g_res_load_packed_blob_alt(struct RES *, int);
 /* the second name of the type-7 loader is an object-level alias of res_load_packed_blob (one function, two C names, so the
@@ -512,7 +520,7 @@ void res_release(int a, int b)
 #undef g_res_groups
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f0b4.c */
-extern void res_release(int a, int b); /* module prototype */
+ /* module prototype */
 /* Round 18: MATCH in module 0x3e340. The entry table is the resource table of res_open_files/res_load (struct RF/RE): key is the
    loaded state f2, ld the lock bit (a 1-bit field test, recipe 43), f3 the last-use stamp; with the struct accesses written out (recipe 6)
    best takes ebp as in the original, and `unsigned best` declared first gives the original frame slots (g@0, fg@8). This is not a menu
@@ -545,8 +553,8 @@ int res_evict_lru(int key)
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f184.c */
-extern void res_release_all(void); /* module prototype */
-extern void res_load(int idx, int grp); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define E T35_E
 #define S T35_S
 #define g_res_groups ((struct S *)g_res_groups)
@@ -554,14 +562,14 @@ extern void res_load(int idx, int grp); /* module prototype */
 struct E { unsigned char f, x, g, r[6]; };
 struct S { int a, b, c; struct E *t; };
 
- extern int g_ui_font_index;
+
 void res_lock(int a, int b)
 {
     if (g_res_groups[b].t[a].g) g_res_groups[b].t[a].f |= 0x10;
 }
 
 
- extern int g_ui_font_index;
+
 
 void res_unlock(int a, int b)
 {
@@ -575,7 +583,7 @@ void res_unlock(int a, int b)
 #define g_res_groups ((char *)g_res_groups)
 /* res_unlock_all_but_font @ 0003f1e4: clear the highlight flag of every menu entry except the current one (-oa module:
    the two globals are cached in registers and written back at the end) */
-extern int g_res_group_count, g_ui_font_index; 
+
 void res_unlock_all_but_font(void)
 {
     int j, g;
@@ -591,11 +599,11 @@ void res_unlock_all_but_font(void)
 
 #undef g_res_groups
 /* ---- from build/var/mod/parts/p3f260.c */
-extern void res_release_all(void); /* module prototype */
-extern void res_load(int idx, int grp); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_res_groups ((struct S *)g_res_groups)
 
- extern int g_ui_font_index;
+
 
 void res_reload_ui_font(void)
 {
@@ -606,7 +614,7 @@ void res_reload_ui_font(void)
 
 #undef g_res_groups
 /* ---- from build/var/mod/parts/p3f29c.c */
-extern void res_load(int idx, int grp); /* module prototype */
+ /* module prototype */
 #define g_res_groups ((char *)g_res_groups)
 /* res_get @ 0003f29c: glyph entry a of font b: its data pointer when the entry is in use, else 0 */
  
@@ -621,7 +629,7 @@ int *res_get(int a, int b)
 
 #undef g_res_groups
 /* ---- from build/var/mod/parts/p3f2e0.c */
-extern void res_open_files(char *name, int n); /* module prototype */
+ /* module prototype */
 /* sys_critical_error_handler, sys_init: critical-error handler and game start-up (error handler, timer, sound config, mouse, sound driver) */
 #include <dos.h>
 #include <conio.h>
@@ -688,7 +696,7 @@ void sys_init(int a, int b)
 #undef pf_file_read
 #undef SW
 /* ---- from build/var/mod/parts/p3f468.c */
-extern void res_load(int idx, int grp); /* module prototype */
+ /* module prototype */
 /* ui_set_msgbox_style @ 0003f468: select menu entry b of the current menu */
 #pragma pack(1)
 /* struct RE: defined above */
@@ -708,7 +716,7 @@ void ui_set_msgbox_style(char *a, int b, char c)
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f4e0.c */
-extern void res_close_files(void); /* module prototype */
+ /* module prototype */
 /* sys_shutdown_devices @ 0003f4e0: shut down sound, video and input */
 #include "snd.h"
 extern short *mouse_reset(void); extern void snd_music_shutdown(void), snd_sfx_shutdown(void), irq_restore(void);
@@ -729,14 +737,14 @@ void sys_shutdown_devices(void)
 }
 
 /* ---- from build/var/mod/parts/p3f540.c */
-extern void sys_shutdown_devices(void); /* module prototype */
+ /* module prototype */
 extern int ui_msgbox(char *msg, int mode); /* module prototype */
 /* sys_exit @ 0003f540, sys_shutdown @ 0003f554, sys_request_quit @ 0003f860, sys_poll_quit @ 0003f868: shutdown
    and the quit key.  One file because sys_poll_quit calls sys_shutdown(1), which 10.0a expands one level: the
    nested sys_exit call stays a call (recipe 26), while sys_shutdown itself expands sys_exit. */
 #include <string.h>
 extern void app_exit_hook(void); void exit(int);
-extern void gfx_set_mode(int);
+
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
@@ -744,7 +752,7 @@ extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_qu
 void sys_exit(int code) { app_exit_hook(); exit(code); }
 
 extern void app_exit_hook(void); void exit(int);
-extern void gfx_set_mode(int);
+
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
@@ -758,7 +766,7 @@ void sys_shutdown(int quit)
 }
 
 /* ---- from build/var/mod/parts/p3f580.c */
-extern void sys_shutdown_devices(void); /* module prototype */
+ /* module prototype */
 extern int ui_msgbox(char *msg, int mode); /* module prototype */
 /* sys_fatal @ 0003f580: fatal error: show msg in the game's own box when possible, shut down, print it and exit(1) */
  extern void gfx_set_mode(int), pf_dos_print(char *), app_exit_hook(void); void exit(int);
@@ -784,7 +792,7 @@ void sys_fatal(char *msg)
 extern int sys_wait_ticks(unsigned t, int flags); /* module prototype */
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 /* ui_msgbox @ 0003f5f4: message box: save the top strip, print msg centred, wait (mode > 1: timed, 1: Y/N, 0: space or T), restore; returns the key (module 0x3e340 is -oa. Frame slots of pg/lim: no register is involved (Q1 no clobber, Q2 equal live ranges, Q4 both stay in memory across the calls); Q3 the slot order follows the order of the conflict list, which -oa extends by the globals; declaration order fitted with tools/modclimb.py under -oa, 14 compiles) */
-extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), pf_video_draw_line(int, int, int, int, int), text_set_pos(int, int), text_draw_string(char *, int), pf_video_set_split_row(int), gfx_put_block(void *, int, int, int, int), mem_free(void *);
+extern void pf_dos_print(char *), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
 extern int text_get_row(void), text_get_col(void), text_width(char *, int), pf_key_get(void); extern void *mem_alloc(int);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 int ui_msgbox(char *msg, int mode)
@@ -835,24 +843,24 @@ int ui_msgbox(char *msg, int mode)
 #undef gfx_set_draw_page
 /* ---- from build/var/mod/parts/p3f83c.c */
 /* sys_quit_disable @ 0003f83c: set the top bit of the display flags */
-extern unsigned char g_sys_flags;
+
 void sys_quit_disable(void) { g_sys_flags |= 0x80; }
 
 /* ---- from build/var/mod/parts/p3f844.c */
 /* sys_quit_enable @ 0003f844: clear the top bit of the display flags */
-extern unsigned char g_sys_flags;
+
 void sys_quit_enable(void) { g_sys_flags &= 0x7f; }
 
 /* ---- from build/var/mod/parts/p3f84c.c */
 /* sys_quit_enabled @ 0003f84c: true when the top display flag is clear */
-extern unsigned char g_sys_flags;
+
 int sys_quit_enabled(void) { return (g_sys_flags & 0x80) == 0; }
 
 /* ---- from build/var/mod/parts/p3f860.c */
-extern void sys_shutdown_devices(void); /* module prototype */
+ /* module prototype */
 extern int ui_msgbox(char *msg, int mode); /* module prototype */
 extern void app_exit_hook(void); void exit(int);
-extern void gfx_set_mode(int);
+
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 
@@ -863,7 +871,7 @@ void sys_poll_quit(void);
 void sys_request_quit(void) { g_sys_flags |= 1; sys_poll_quit(); }
 
 extern void app_exit_hook(void); void exit(int);
-extern void gfx_set_mode(int);
+
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 

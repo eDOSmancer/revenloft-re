@@ -49,6 +49,26 @@ int g_unused_72228;   /* no code references it */
 int g_text_fd;
 int g_ray_max_depth;
 /* BSS end */
+#include "c2amap.h"
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2inv.h"
+#include "c2items.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2spbook.h"
+#include "c2story.h"
+#include "c2view.h"
+#include "c2world.h"
 extern unsigned char g_party_y[4];
 extern unsigned char g_party_x[4];
 /* Module: mon_grid_step_vector, mon_snap_to_grid, interact_toggle_step_mode, door_play_sound, door_anim_step, door_try_toggle, interact_lock_key_pickable,
@@ -80,7 +100,7 @@ void mon_grid_step_vector(int i, int turn, int c, int d)
 
 #undef ENT
 /* ---- from build/var/mod/parts/p30850.c */
-extern void mon_grid_step_vector(int i, int turn, int c, int d); /* module prototype */
+ /* module prototype */
 /* mon_snap_to_grid @ 00030850: monster wander pass: centre every active wanderer in its cell (keeping its facing), then try a random step for each */
 #include "world.h"
 #define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
@@ -126,7 +146,7 @@ void mon_snap_to_grid(void)
 #undef EY
 #undef ED
 /* ---- from build/var/mod/parts/p30994.c */
-extern void mon_snap_to_grid(void); /* module prototype */
+ /* module prototype */
 /* interact_toggle_step_mode @ 00030994: toggle stepping mode */
 extern void hud_msg_post(char *);
 #define g_party_x (*(short *)((char *)&g_party_x)) /* STANDIN: the first bytes of the object */
@@ -155,7 +175,7 @@ void interact_toggle_step_mode(void)
 /* door_play_sound @ 00030a24: play entity e's ambient sound, its volume falling off with the distance to the party */
 #include <stdlib.h>
 #include "world.h"
-extern void snd_sfx_queue(int, int, int, int), snd_sfx_queue_pan_stub(int, int, unsigned char);
+extern void snd_sfx_queue(int, int, int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 extern short g_door_sound_table[]; extern unsigned short g_level_map[]; extern int g_snd_base_world;
@@ -220,11 +240,11 @@ void door_anim_step(void)
 }
 
 /* ---- from build/var/mod/parts/p30c0c.c */
-extern void door_play_sound(unsigned char *e); /* module prototype */
+ /* module prototype */
 /* door_try_toggle @ 00030c0c: start the open/close animation of a door object if the way is clear (2-bit mode bitfield compared as a byte; -oa) */
 union FIX { int v; struct { short lo, hi; } h; };
-extern int move_hits_monster(unsigned, unsigned, int), move_point_in_hostile(unsigned, unsigned, int), move_point_near_party(unsigned, unsigned); 
-extern unsigned char g_doors_moving;
+
+
 struct DB { unsigned char mode:2, rest:6; };
 int door_try_toggle(int x, int y, unsigned char *obj)
 {
@@ -297,7 +317,7 @@ void party_find_thief(int *w, int *lvl)
 #undef CW
 /* ---- from build/var/mod/parts/p30e08.c */
 extern int interact_lock_key_pickable(int k); /* module prototype */
-extern void party_find_thief(int *w, int *lvl); /* module prototype */
+ /* module prototype */
 /* MATCH (round 47, module 0x307e8 -oa): (1) the thieves-tools branch is one if / else-if nest that falls to a single `return 1;` (no return after each g_pending_story_event store, no goto r3f): the compiler duplicates the short return tail itself, and `mov eax,1` then comes from the join block, so it stays behind the `add esp,8` of the cursor_set_held_item call as in the original (written in each arm it was scheduled ahead of it); (2) declaration order `k, pick, r, skill` re-climbed for that form (all 24 orders: x in edi, y in its slot); (3) `== 0x32U` reloads the held item for the != -1 test (recipe 82, TODO types). Earlier notes: rounds 23 / 41. */
 /* interact_click_lock @ 00030e08: click (x, y) on locked object obj of entity e: inside its lock area, pick the lock (thieves' tools, item 0x32) or try the held key; 1 when handled */
 #include "dice.h"
@@ -369,7 +389,7 @@ fail:
 /* interact_click_switch @ 000310b0: use a key/lever object on the door in front: toggles its state and plays the sound */
 #include "world.h"
 struct OBJ { unsigned char b0; unsigned char dir : 2, flag4 : 1, rest : 5; signed char snd; unsigned char b3, y, x; };
-extern void snd_sfx_queue(int, int, int, int), script_run_trigger(int);
+extern void snd_sfx_queue(int, int, int, int);
 extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0; extern unsigned short g_level_map[]; extern int g_snd_base_world;
 int interact_click_switch(int a, int b, unsigned c, struct OBJ *o)
 {
@@ -416,7 +436,7 @@ extern struct cursor_state g_cursor; /* STANDIN: held item g_held_item / g_held_
 #pragma pack(1)
 struct BAG { unsigned char n, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
-extern void spellpanel_click(int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *), inventory_loop(void);
+extern void hud_msg_post(char *);
 extern unsigned char g_spellpanel_open[];
 extern struct BAG g_container_types[];
 struct FL { unsigned short x : 15, busy : 1; };
@@ -508,15 +528,15 @@ void hud_click_member(int m, int a, int b, int flags)
 /* hud_click_hand: click on hand slot s of party member m: put the held item into the hand (shield / weapon icons redrawn, the ammunition readout of the second hand updated), or use the item in the hand */
 /* r69bp: module 0x307e8 -oa set (-3s -ox -oe -oa -ot -w0): the held item and the item-table pointer read as record members
    (no -oa memory nodes), so the pass-1 list is the plain one, where the tt stand-in already gives the original registers. */
-extern void gfx_set_draw_page(unsigned char), party_set_slot_identified(int, int, int), hud_draw_hand_button(int, int, int);
-extern void gfx_page_copy_region(int, int, int, int, int), item_use_hand(int, int, int);
-extern unsigned char party_slot_identified(int, int);
-extern int member_hand_usable(int, int);
+
+
+
+
 #define g_member0_ready_time ((char *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
 
 #include "records.h"
 extern struct cursor_state g_cursor; /* STANDIN: held item g_held_item / g_held_item_flag as CURSOR members .id / .f - removes two -oa memory nodes */
-extern int g_draw_page;
+
 #include "world.h"
 #define M000718f0_hO ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(short, int))cursor_set_held_item)
@@ -611,8 +631,8 @@ extern void move_step_vector(int, int, int, int);
 #include "world.h"
 #define M00067618_e7 ((struct OBJ *)g_floor_items)
 void *memset(void *, int, unsigned);
-extern int quest_flag_test(int);
-extern void quest_flag_set(int), cine_play(int), party_give_item(int);
+
+extern void cine_play(int);
 extern int g_level;
 struct OBJ { unsigned short yf; short y; unsigned short xf; short x; unsigned char p8[6]; unsigned short type; unsigned char p10[6]; };
 
@@ -644,7 +664,7 @@ void story_check_seed_puzzle(void)
 #undef M00067618_e7
 #undef OBJ
 /* ---- from build/var/mod/parts/p3195c.c */
-extern void story_check_seed_puzzle(void); /* module prototype */
+ /* module prototype */
 /* floor_item_drop @ 0003195c: drop object type t at position (px, py) (thrown along the view from screen column sx when thrown), append it to the floor-object list (oldest dropped when full) */
 /* In module 0x307e8 (-ox -oe -oa -ot, 2026-11-10): matches only without -oa. Under -oa the two cell products
    B00075618_b1.width * y take the other operand order (first: y loaded into eax, width into edx; second: the product in
@@ -790,14 +810,14 @@ int view_sprite_screen_box(struct SP *e, int min)
 }
 
 /* ---- from build/var/mod/parts/p31db4.c */
-extern void ui_click_flush(void); /* module prototype */
+ /* module prototype */
 #define res_get ((unsigned char *(*)(int, int))res_get)
 /* (ui_click_flush, expanded in line here, is defined in this module) */
 /* The copy of ui_click_flush after the function is the module's own definition (src/CODE2/f32ce0.c): the original expands it in line here (-oe), which needs both in one compile; it goes away when module 0x307e8 becomes one module file. */
 /* ui_show_picture @ 00031db4: show picture id centred on screen (picture 4 gets its caption), wait for a click or key */
- extern void gfx_set_draw_page(unsigned char), gfx_draw_picture(int, int, unsigned char *), res_string_get(unsigned char *, int);
+ extern void gfx_draw_picture(int, int, unsigned char *), res_string_get(unsigned char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void hud_draw_view_frame(void), gfx_page_show(int), gfx_page_show_with_item(int, int, int);
-extern int mouse_poll_buttons(void), pf_key_peek(void); 
+
 extern unsigned char g_ui_screen, g_text_buf[], g_held_item_flag, g_mouse_toggle_request; extern int g_draw_page; extern short g_held_item, g_cursor_busy;
 void ui_show_picture(int id)
 {
@@ -831,9 +851,9 @@ void ui_show_picture(int id)
 
 #undef res_get
 /* ---- from build/var/mod/parts/p31f1c.c */
-extern void ui_show_picture(int id); /* module prototype */
+ /* module prototype */
 /* fixture_show_picture @ 00031f1c */
- extern void quest_flag_set(int);
+
 void fixture_show_picture(int k)
 {
     if (k == 0x52) ui_show_picture(1);
@@ -845,10 +865,10 @@ void fixture_show_picture(int k)
 /* ---- from build/var/mod/parts/p31f70.c */
 #define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue)
 /* story_gather_relics_scene: end-game walk: turn the party to face the exit and step to row 0x17 / column 7, turn again, play the closing animation and scroll the final text */
-extern void clock_state_push(int), view_render_frame(void), gfx_present_page(void), story_party_remark(int, int, int, int, int, int, int, int, int), sky_hourly_update(void);
-extern void snd_sfx_is_playing(void), sys_frame_mark(void), gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void), snd_sfx_flush_queue(void), sys_wait_ticks(unsigned, int), level_enter(int), party_remove_item(int), clock_state_pop(void);
-extern int g_party_facing;
-extern int g_view_overlay_mode;
+
+extern void snd_sfx_is_playing(void), sys_wait_ticks(unsigned, int);
+
+
 
 
 extern unsigned g_time_of_day;
@@ -1006,12 +1026,12 @@ void story_gather_relics_scene(void)
 
 #undef snd_sfx_queue
 /* ---- from build/var/mod/parts/p323f4.c */
-extern void floor_item_take(int i); /* module prototype */
+ /* module prototype */
 extern int interact_talk_npc(int i, int c); /* module prototype */
 extern int interact_greet_npc(int e, int t); /* module prototype */
 extern int view_sprite_screen_box(struct SP *e, int min); /* module prototype */
-extern void fixture_show_picture(int k); /* module prototype */
-extern void story_gather_relics_scene(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* interact_click_sprites @ 000323f4: handle a click at (x, y) on the topmost matching button of the current page: pick up a floor item (with the four-piece set check), use or talk to a map entity, or open a door; 1 when handled */
 #include <string.h>
 #include "world.h"
@@ -1021,10 +1041,10 @@ extern unsigned short g_view_draw_list;
 #define g_floor_item0_type (*(unsigned short *)((char *)&g_floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
 extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], g_view_draw_list;
-extern unsigned char g_held_item_flag, g_active_hand; 
-extern int fixture_type_is_clickable(int), party_has_item(short), quest_flag_test(int), mon_type_is_talk_target(int), mon_type_is_bystander(int), mon_type_is_hostile(int);
-extern int member_hand_usable(int, int), member_hand_can_attack(int, int);
-extern void hud_msg_post(char *), item_use_hand(int, int, int), party_select_next_hand(void);
+
+extern int party_has_item(short);
+
+extern void hud_msg_post(char *);
 extern char *str_int_to_dec(int);
 #define BW(b, o) (*(unsigned short *)((b) + (o)))
 int interact_click_sprites(int x, int y, int fl)
@@ -1083,7 +1103,7 @@ int interact_click_sprites(int x, int y, int fl)
 /* ---- from build/var/mod/parts/p32894.c */
 /* interact_wall_hit_far @ 00032894: hit-test row y of a perspective strip of width r against window win; report the window geometry and the column index; round 21: the map width is the level header member (the old `const short` fit stood in for the module -oa) */
 #include "world.h"
-extern struct view_column g_view_columns[256];
+
 void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *res, int *pcol, int *prow)
 {
     struct view_column *w; int k, s, base;
@@ -1108,10 +1128,10 @@ extern void interact_toggle_step_mode(void); /* module prototype */
 extern int door_try_toggle(int x, int y, unsigned char *obj); /* module prototype */
 extern int interact_click_lock(int x, int y, int obj, unsigned char *e); /* module prototype */
 extern int interact_click_switch(int a, int b, unsigned c, struct OBJ *o); /* module prototype */
-extern void hud_click_member(int m, int a, int b, int flags); /* module prototype */
-extern void hud_click_hand(int m, int s, int flags); /* module prototype */
-extern void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int redraw); /* module prototype */
-extern void ui_show_picture(int id); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 extern int interact_click_sprites(int x, int y, int fl); /* module prototype */
 extern void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *res, int *pcol, int *prow); /* module prototype */
 /* r69bp: declarations brought in line with module 0x307e8 (g_spellpanel_open an array as in hud_click_member, the party cells short
@@ -1120,16 +1140,16 @@ extern void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *
    one-file module emits out of line (32 bytes) right after interact_click - fixed in final/f32ce0.c (macro). */
 struct BOX { short x0, y0, x1, y1; };
 extern struct BOX g_click_boxes[];
-extern struct view_column g_view_columns[256];
-extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
- extern int g_sintab_tile_count;
-extern void party_select_next_hand(void);
 
-extern void view_pick_wall_point(int, int, int, int *, int *, int *, int *, int *);
+extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
+
+
+
+
 extern unsigned char *level_find_cell_object(int, int);
 
-extern void thrown_item_throw(int, int, int, int), cursor_set_held_item(short, unsigned char), mouse_begin_view_click(void), mouse_click_move(int, int);
-extern void spellpanel_toggle(int), spellpanel_click(int, int, int);
+
+
 void interact_click(int x, int y, int fl)
 {
     int i, v, a, c, b, miss, ok, col, row;
@@ -1206,14 +1226,14 @@ void ui_click_push(int a, int b, int c)
 extern unsigned char g_ui_screen; extern struct EQ g_click_queue;
 
 /* ui_click_flush @ 00032d70 */
-extern unsigned char g_mouse_toggle_request;
-extern short g_cursor_busy;
+
+
 void ui_click_flush(void) { g_mouse_toggle_request = 0; g_cursor_busy = 0; g_click_queue.tail = g_click_queue.head; }
 
 extern unsigned char g_ui_screen; extern struct EQ g_click_queue;
 
 /* ui_click_dispatch @ 00032d8c: process the queued sound events */
-extern void sys_poll_quit(void), inventory_panel_click(int, int, int), automap_click(int, int, int);
+
 extern short g_cursor_save_rects, g_cursor_save_rects_1, g_cursor_save_rects_2, g_cursor_save_rects_3;
 void ui_click_dispatch(void)
 {

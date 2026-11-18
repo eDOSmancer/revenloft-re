@@ -1,4 +1,7 @@
 #include "farproc.h"
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2pf.h"
 /* Module: pal_apply_brightness, pal_fade_out, pal_fade_in, pal_copy, pal_fill, pal_blend_toward, pal_blackout,
    pal_rotate, pal_open_file, pal_load */
 /* ---- from build/var/mod/parts/p42150.c */
@@ -23,11 +26,11 @@ void pal_apply_brightness(unsigned char *pal)
 }
 
 /* ---- from build/var/mod/parts/p42220.c */
-extern void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int sh, unsigned char *target); /* module prototype */
+ /* module prototype */
 /* pal_fade_out: matched 2026-11-10 (s = 7 before the length/offset temporaries: the counter is live there in the original, so ebx is taken and the temporaries get ebp) */
 #include <string.h>
 extern unsigned char g_pal_work[];
-extern void gfx_set_palette(unsigned char *), sys_quit_disable(void), sys_quit_enable(void);
+extern void gfx_set_palette(unsigned char *);
 /* pal_fade_out @ 00042220: fade palette entries from..to of pal towards the colour (r, g, b) in eight steps */
 void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b)
 {
@@ -50,12 +53,12 @@ void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigne
 }
 
 /* ---- from build/var/mod/parts/p422ec.c */
-extern void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int sh, unsigned char *target); /* module prototype */
+ /* module prototype */
 /* pal_fade_in: matched 2026-11-10 (k = 1 before the length/offset temporaries, as in pal_fade_out) */
 /* pal_fade_in @ 000422ec: flash palette entries first..last towards colour (r, g, b) in 8 steps, restoring them after each step */
 #include <string.h>
 extern unsigned char g_pal_work[0x300];
-extern void gfx_set_palette(unsigned char *), sys_quit_enable(void);
+extern void gfx_set_palette(unsigned char *);
 void pal_fade_in(unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b)
 {
     unsigned char col[3]; int k; unsigned char *src; int len; unsigned char *dst;
@@ -111,10 +114,10 @@ void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int sh, uns
 }
 
 /* ---- from build/var/mod/parts/p424cc.c */
-extern void pal_fill(char *pal, int start, char r, char g, char b, int n); /* module prototype */
+ /* module prototype */
 #include <string.h>
 extern unsigned char g_pal_work[];
-extern void gfx_set_palette(unsigned char *), sys_quit_disable(void);
+extern void gfx_set_palette(unsigned char *);
 /* pal_blackout @ 000424cc: black out the whole working palette and show it */
 void pal_blackout(void)
 {
@@ -150,8 +153,8 @@ int pal_open_file(const char *name)
 }
 
 /* ---- from build/var/mod/parts/p425b0.c */
-extern void pal_apply_brightness(unsigned char *pal); /* module prototype */
-extern int pal_open_file(const char *name); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define pal_open_file ((int (*)(int))pal_open_file)
 /* pal_load @ 000425b0: read n palette entries at index idx from a palette file into buf+off */
  extern void pf_file_seek(int, int, int); extern int pf_file_read(void *, unsigned, int);  extern void pf_file_close(int);

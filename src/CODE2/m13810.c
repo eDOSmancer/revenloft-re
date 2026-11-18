@@ -1,4 +1,7 @@
 #include "farproc.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2world.h"
 /* Module: sintab_free, sintab_pool_alloc, sintab_load */
 /* ---- from build/var/mod/parts/p13810.c */
 /* sintab_free @ 00013810: free the SINTAB table */
@@ -18,7 +21,7 @@ int sintab_pool_alloc(int n) { static int used = 0; int r = g_sintab_pool + used
 
 #undef g_sintab_pool
 /* ---- from build/var/mod/parts/p13838.c */
-extern int sintab_pool_alloc(int n); /* module prototype */
+ /* module prototype */
 #define g_sintab_pool (*(char **)&g_sintab_pool)
 /* sintab_load @ 00013838: load SINTAB: the sine/cosine tables, map metrics, the tile index and the tile bitmaps */
 /* Module 0x13810..0x13a70 (sintab_free, sintab_pool_alloc, sintab_load). sintab_pool_alloc is called, not expanded, because its

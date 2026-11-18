@@ -2,6 +2,15 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 unsigned char g_clock_state_stack[16];
 /* BSS end */
+#include "c2clock.h"
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2items.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2pf.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Module: clock_tick_hook, clock_game_ticks, clock_state_push, clock_state_pop, mouse_event_callback, mouse_install_handler, mouse_init_cursor,
    mouse_refresh_cursor, mouse_poll_buttons, mouse_toggle_capture, cursor_set_held_item, mouse_get_clamped, gfx_page_show, gfx_page_show_with_item,
    gfx_page_copy_region_with_item, gfx_page_copy_region, gfx_page_show_back, cursor_hide, cursor_hide_at, cursor_show, mouse_begin_view_click,
@@ -29,14 +38,14 @@ void clock_tick_hook(void)
 
 /* ---- from build/var/mod/parts/p29cc4.c */
 /* clock_game_ticks @ 00029cc4: getter */
-extern int g_game_clock;
+
 int clock_game_ticks(void) { return g_game_clock; }
 
 /* ---- from build/var/mod/parts/p29ccc.c */
 /* clock_state_push @ 00029ccc: push onto a small undo stack (14 entries) */
-extern unsigned char g_clock_state_depth;
-extern int g_clock_running;
-extern unsigned char g_clock_state_stack[16];
+
+
+
 void clock_state_push(int v)
 {
     if (g_clock_state_depth < 14) {
@@ -48,23 +57,23 @@ void clock_state_push(int v)
 
 /* ---- from build/var/mod/parts/p29cf4.c */
 /* clock_state_pop @ 00029cf4: pop from the undo stack (module flag -oa caches the counter in dl) */
-extern unsigned char g_clock_state_depth;
-extern int g_clock_running;
-extern unsigned char g_clock_state_stack[16];
+
+
+
 void clock_state_pop(void)
 {
     if (g_clock_state_depth) g_clock_running = g_clock_state_stack[--g_clock_state_depth];
 }
 
 /* ---- from build/var/mod/parts/p29d18.c */
-extern void cursor_hide(void); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* mouse_event_callback @ 00029d18: mouse driver event callback (event mask ev, buttons btn, position x/y or the joystick record p): queue clicks, auto-repeat the map clicks, turn joystick deflection into cursor keys and redraw the cursor (saves every register but eax) */
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
 extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
-extern short g_move_panel_active, g_view_zone_active, g_mouse_pointer_mode, g_cursor_busy, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons, g_menu_request, g_cb_saved_clip_x, g_cb_saved_clip_y, g_cb_saved_clip_w, g_cb_saved_clip_h;
+
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #pragma aux mouse_event_callback modify exact [eax gs];
 void mouse_event_callback(int ev, int btn, int x, int y, short *p)
@@ -146,7 +155,7 @@ void mouse_event_callback(int ev, int btn, int x, int y, short *p)
 /* mouse_install_handler @ 0002a064: install the mouse event handler for event mask m (INT 33h function 0Ch) */
 #include <i86.h>
 extern union REGS g_dos_regs_in, g_dos_regs_out; extern struct SREGS g_dos_sregs;
-extern void __far mouse_callback_stub();
+
 #pragma aux mouse_install_handler modify [eax];
 void mouse_install_handler(int m)
 {
@@ -159,8 +168,8 @@ void mouse_install_handler(int m)
 }
 
 /* ---- from build/var/mod/parts/p2a0b0.c */
-extern void mouse_install_handler(int m); /* module prototype */
-extern void cursor_hide(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* mouse_init_cursor @ 0002a0b0: initialise the mouse driver and the cursor state */
 #include "records.h"
 extern short g_cursor[2];
@@ -220,7 +229,7 @@ void mouse_refresh_cursor(void)
 #define mouse_read_status ((short *(*)(void))mouse_read_status)
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern void sys_poll_quit(void); 
+
 
 int mouse_poll_buttons(void)
 {
@@ -235,13 +244,13 @@ int mouse_poll_buttons(void)
 
 #undef mouse_read_status
 /* ---- from build/var/mod/parts/p2a220.c */
-extern void cursor_hide(void); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* m2a220: mouse_toggle_capture ends in a call of cursor_show (defined in f2a9f8.c after cursor_hide_at), which 10.0a turns into a jump
    and lays cursor_show's head behind (see the note there). */
 #include "records.h"
 extern unsigned char g_mouse[2];
-extern void mouse_set_pos(int, int);
+
 extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_col;
 
 void mouse_motion(void);
@@ -264,8 +273,8 @@ void mouse_toggle_capture(void)
 }
 
 /* ---- from build/var/mod/parts/p2a344.c */
-extern void cursor_hide(void); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* cursor_set_held_item @ 0002a344: select the item held in hand (tail-calls cursor_show) */
 #include "records.h"
 extern short g_cursor[2];
@@ -290,7 +299,7 @@ void cursor_set_held_item(short a, unsigned char b)
 
 /* ---- from build/var/mod/parts/p2a3b8.c */
 /* mouse_get_clamped @ 0002a3b8: read the mouse position, clamping it to the active region; returns 1 when it was clamped/active */
-extern void mouse_set_pos(int, int), move_reset_limits(void);
+
 extern unsigned char g_ui_screen; extern short g_move_panel_active, g_view_zone_active, g_mouse_cb_row, g_mouse_cb_col, g_mouse_cb_buttons;
 int mouse_get_clamped(short *px, short *py, short *pb)
 {
@@ -331,14 +340,14 @@ int mouse_get_clamped(short *px, short *py, short *pb)
 }
 
 /* ---- from build/var/mod/parts/p2a510.c */
-extern void cursor_hide_at(int x, int y); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* gfx_page_show @ 0002a510: show page p; with the mouse cursor active, hide it on the old page and redraw it on the new one */
 #include "records.h"
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern void gfx_set_show_page(unsigned char);
-extern short g_cursor_busy; 
+
+
 void gfx_page_show(int p)
 {
     int x, y;
@@ -361,8 +370,8 @@ void gfx_page_show(int p)
 }
 
 /* ---- from build/var/mod/parts/p2a5b0.c */
-extern void cursor_hide_at(int x, int y); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* MATCH in round 47 (module 0x29c80 -oa) with the held item and its flag as one record (struct HELD g_held_item, .id / .f; include/records.h): the two scalars were -oa memory nodes whose presence ordered the 4-savings tie group (round 38's tietrace class A, t32 before t28); as members they are none. No other change. */
 /* NEAR MISS Round 38 (module 0x29c80, real 10.0a): q is an int. 10.0a narrows `x ^ 1` to the narrowest register part (xor al,1 in the else branch, also for an int argument); in ESI, which has no byte part, that is the 16-bit xor si,1, used unextended because q is 32-bit: the original's mov esi,ebx before the call / xor si,1 / push esi / index without movsx come out exactly (24 -> 31 lines only by a 1-byte shift: same size 372). Left: the memmove destination address is formed in ESI in place (orig: mov eax,esi and the address in EAX); tietrace class A: forcing the 4-savings group with t32 before t28 gives 0 lines; tiewhat: insert a node of savings 0-1 at pre-sort 3 or 11, or 5-19 at 13/14/22; sibling spellings (g_held_item != spr, 1 <= g_cursor_shown_count, 1 ^ pg: 7 combinations) neutral. */
 /* Round 18 (module 0x29c80, 9 lines): pf_video_copy_page takes a byte page (the else branch pushes eax after xor al,1), while the if branch computes q with xor si,1 and indexes g_cursor_save_under with esi unextended. pf_video_copy_page(short) / (unsigned char) with q short, unsigned short or int: 11-23 lines (worse). Round 27 (re-derived, 0 compiles): the original loads pg as a dword into ebx; gfx_set_show_page gets movzx bl (unsigned char parameter), pagestack_push ebx (int), pf_video_copy_page a char-typed value pushed unextended (else: mov eax,ebx; xor al,1); in the if branch q = pg ^ 1 is formed by a 16-bit xor si,1 and used unextended both as the pf_video_copy_page argument and as the g_cursor_save_under index (mov eax,esi; shl eax,10). An index used without movsx/movzx after a 16-bit op is what 10.0a does for a value whose upper half it knows (copy of the dword pg): the candidates are q as a 16-bit view of a copy of pg (e.g. union or q = pg; ((short *)&q)[0] ^= 1), not tested for lack of budget. */
@@ -372,9 +381,9 @@ extern void cursor_show(void); /* module prototype */
 #include "world.h"
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
-extern void gfx_set_show_page(unsigned char), pagestack_push(int), pf_video_copy_rect(int, int, int, int, int, int, int), pagestack_pop(void);
+extern void pagestack_push(int);
 extern void *res_get(int, int);
-extern short g_cursor_busy;
+
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
 extern void pf_video_copy_page(int);
 extern short g_cursor[2];
@@ -419,8 +428,8 @@ void gfx_page_show_with_item(int pg, short spr, unsigned char c)
 }
 
 /* ---- from build/var/mod/parts/p2a724.c */
-extern void cursor_hide_at(int x, int y); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* MATCH (round 47, module 0x29c80 -oa): the cursor record (struct cursor_state g_cursor: on, spr, id, f) and the mouse record (struct mouse_state g_mouse: x, y, b, on, pg) as one symbol each (include/records.h). As eight scalars they were eight -oa memory nodes; the grid of round 47 (which of them are members) gives 0 lines for this function and for gfx_page_show_with_item only with all eight as members. No other change; the notes below describe the scalar forms. */
 /* NEAR MISS (round 47) 10 -> 6 instruction lines, 416 -> 420/420 bytes in module 0x29c80: the held item and its flag as one record (struct HELD, as gfx_page_show_with_item which matches with it): spr is in esi at entry as the original and everything equals it except the memmove destination: the original copies q (mov eax,esi; shl eax,0xa; add eax,OFFSET; push eax), ours shifts esi in place. Named with the real trace: the shift temp t36 has EAX and ESI at moves-saved 2 only if the + OFFSET temp t40 was allocated before it (as t32 before t28 in gfx_page_show_with_item); here t36 precedes t40 in the 4-savings tie group. Replay (tw.py): removing mx or my or one of the temps of the image block, or inserting one node of any savings at pre-sort 17..33 (the memory nodes and parameters) gives it. 22 compiles, none: six sibling spellings and their combination, the three final stores in the listing's order, q assigned in the argument, pg ^ 1 in the else branch (all the same 6); 0x585fc / 0x585fe as members of the held record (8-15), the mouse position / state 0x59e31..0x59e39 as one record (8-18). Most likely untested cause: one more global of this function is a scalar memory node in the original (or the held flag is not in the record while the id is), i.e. the exact extent of the 0x585fc.. and 0x59e31.. records. */
 /* NEAR MISS Round 38 (module 0x29c80 with gfx_page_show_with_item's int q, real 10.0a): the whole q / memmove / else tail now equals the original (int q: xor si,1, address through eax); the 86 lines (416/420 bytes) are only the top: spr in EAX/AX here, ESI in the original (gfx_page_show_with_item's spr takes EDX in both), and the encodings that follow from it (cwde vs movsx eax,si, ax vs si stores: the 4 bytes). tietrace class C (no tie order: spr t3 savings 4); 7 sibling spellings from gfx_page_show_with_item (spr != g_cursor_shown_count >= 1, declaration order) neutral. */
@@ -433,9 +442,9 @@ extern void cursor_show(void); /* module prototype */
 #include "world.h"
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
-extern void gfx_set_show_page(unsigned char), pagestack_push(int), pf_video_copy_rect(int, int, int, int, int, int, int), pagestack_pop(void);
+extern void pagestack_push(int);
 extern void *res_get(int, int);
-extern short g_cursor_busy;
+
 extern unsigned char g_cursor_item_image[], g_cursor_save_under[][0x400]; extern unsigned char g_mouse[2];
 extern short g_cursor[2];
 void gfx_page_copy_region_with_item(int pg, short spr, unsigned char c, int x, int y, int w, int h)
@@ -479,14 +488,14 @@ void gfx_page_copy_region_with_item(int pg, short spr, unsigned char c, int x, i
 }
 
 /* ---- from build/var/mod/parts/p2a8c8.c */
-extern void cursor_hide_at(int x, int y); /* module prototype */
-extern void cursor_show(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* gfx_page_copy_region @ 0002a8c8: copy region (x, y, w, h) of page pg to the other page, keeping the mouse cursor intact when it overlaps */
 #include "records.h"
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
-extern void pf_video_copy_rect(int, int, int, int, int, int, int);
+
 extern short g_cursor_busy; extern unsigned char g_cursor_save_under[][0x400];
 void gfx_page_copy_region(int pg, int x, int y, int w, int h)
 {
@@ -514,7 +523,7 @@ void gfx_page_copy_region(int pg, int x, int y, int w, int h)
 }
 
 /* ---- from build/var/mod/parts/p2a9f8.c */
-extern int mouse_get_clamped(short *px, short *py, short *pb); /* module prototype */
+ /* module prototype */
 /* gfx_page_show_back @ 0002a9f8: show the back page; with the mouse cursor active, copy the cursor save area to the new page */
 #include "records.h"
 #define pf_video_copy_page ((void (*)(unsigned char))pf_video_copy_page)
@@ -522,7 +531,7 @@ extern int mouse_get_clamped(short *px, short *py, short *pb); /* module prototy
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
-extern void cursor_hide(void), pagestack_pop(void);
+
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 void gfx_page_show_back(void)
 {
@@ -548,7 +557,7 @@ void gfx_page_show_back(void)
 
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern void cursor_hide(void), pagestack_pop(void);
+
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 
 extern void gfx_put_block(unsigned char *, int, int, int, int); 
@@ -564,7 +573,7 @@ void cursor_hide(void)
 
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern void cursor_hide(void), pagestack_pop(void);
+
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 
 /* cursor_hide_at: the same at an explicit position */
@@ -579,7 +588,7 @@ void cursor_hide_at(int x, int y)
 
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern void cursor_hide(void), pagestack_pop(void);
+
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 
 extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
@@ -617,15 +626,15 @@ void cursor_show(void)
 #undef pagestack_push
 /* ---- from build/var/mod/parts/p2ac0c.c */
 /* mouse_begin_view_click @ 0002ac0c: set a flag word */
-extern short g_view_zone_active;
+
 void mouse_begin_view_click(void) { g_view_zone_active = 1; }
 
 /* ---- from build/var/mod/parts/p2ac38.c */
 /* mouse_click_move @ 0002ac38: click at (x, y) on the movement panel (big compass) or on the map's scroll arrows: set the move direction, scroll the map */
 struct R { short x0, y0, x1, y1, dx, dy; };
 extern struct R g_move_panel_zones[7], g_view_click_zones[8];
-extern short g_view_zone_active, g_move_panel_active, g_move_intent_a, g_move_intent_b;
-extern void move_set_limit(int, int);
+
+
 void mouse_click_move(int x, int y)
 {
     int i;
@@ -662,15 +671,15 @@ void mouse_click_move(int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p2ae30.c */
-extern void mouse_click_move(int x, int y); /* module prototype */
+ /* module prototype */
 /* mouse_poll_move_input @ 0002ae30: poll the mouse: buttons into g_mouse_buttons; in capture mode read the motion counters (x clamped to +-160, right button drags it), otherwise act on the left button */
 #include "records.h"
 #define mouse_read_status ((short *(*)(void))mouse_read_status)
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
-extern void sys_poll_quit(void), move_reset_limits(void); 
-extern short g_mouse_pointer_mode, g_move_panel_active, g_view_zone_active;
-extern int g_move_forward, g_move_turn, g_move_strafe, g_mouse_turn_accum;
+
+
+
 short mickeys(void);
 #pragma aux mickeys = 0xb8 0x0b 0x00 0x00 0x00 0xcd 0x33 value [dx] modify [eax];
 short mickeys_y(void);

@@ -3,6 +3,11 @@
 char g_cwd_saved[81];
 unsigned char g_dos_find_buf[43];
 /* BSS end */
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2lib.h"
+#include "c2pf.h"
+#include "c2res.h"
 /* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include <dos.h>
 #include <stdlib.h>

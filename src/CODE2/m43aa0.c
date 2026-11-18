@@ -9,10 +9,14 @@ short g_mouse_button_count;
 short g_mouse_present;
 struct RMI g_dpmi_rm_regs;
 /* BSS end */
+#include "c2ail.h"
+#include "c2eng.h"
+#include "c2pf.h"
+#include "c2snd.h"
 /* Module: pf_rm_int33, mouse_query_swift, mouse_reset, mouse_set_pos, mouse_read_status, mouse_set_range_x, mouse_set_range_y, mouse_wait_release, mouse_wait_click_or_key */
 /* ---- from build/var/mod/parts/p43aa0.c */
 /* pf_rm_int33 @ 00043aa0: issue real-mode int 33h through DPMI 0300h with the call structure at rmregs */
-extern int pf_dosmem_free(int);
+
 #include <i86.h>
 #include <string.h>
 #include <stdlib.h>
@@ -46,13 +50,13 @@ int mouse_query_swift(void)
 /* mouse_reset .. mouse_read_status: mouse driver reset and status (int 33h), twins of CODE.1 FUN_0001cf98 and
    FUN_0001d0b4. The moves between the driver's registers and the locals are byte-coded in the pragmas (32-bit
    displacement forms); "modify [esp]" gives the ebp frame; the locals the inline code writes are volatile. */
-extern short g_mouse_present, g_mouse_button_count, g_mouse_swift, g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
+
 extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
-extern int g_snd_music_ready, g_snd_sfx_ready;
+
 extern struct CFG { char pad[8]; short f8; char pad2[0xa]; short f14; } *g_cfg;
 extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dos_print(char *);
-extern int mouse_query_swift(void), mouse_present(void);
-extern void snd_sfx_shutdown(void), snd_music_shutdown(void), ail_shutdown(int), irq_restore(void);
+
+
 void ms_reset(void);
 #pragma aux ms_reset = "mov eax, 0" "int 33h" 0x89 0x85 0xfc 0xff 0xff 0xff 0x89 0x9d 0xf8 0xff 0xff 0xff modify [eax ebx esp];
 
@@ -116,7 +120,7 @@ short *mouse_read_status(void)
 /* ---- from build/var/mod/parts/p43d18.c */
 /* Module: mouse_set_range_x, mouse_set_range_y, mouse_wait_release, mouse_wait_click_or_key */
 /* ---- from build/var/mod/parts/p43d18.c */
-extern int mouse_present(void);
+
 void mouse_xrange(int lo, int hi);
 #pragma aux mouse_xrange = 0xb8 0x07 0x00 0x00 0x00 0x31 0xdb 0xcd 0x33 parm [ecx] [edx] modify [eax ebx];
 void mouse_yrange(int lo, int hi);

@@ -7,6 +7,22 @@ int g_piece_count;
 unsigned char g_dialogue_script[4096];
 unsigned char g_dialogue_answer_text[1024];
 /* BSS end */
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2items.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2spbook.h"
+#include "c2spell.h"
+#include "c2story.h"
+#include "c2text.h"
+#include "c2world.h"
 /* Module: dialogue_load_script, gfx_draw_text_wrapped, dialogue_expand_alternatives, dialogue_load_answers, dialogue_draw_answers, dialogue_select_variant, snd_play_voice,
    dialogue_say_line, party_load_npc_template, party_find_npc, npc_leave_farewell, npc_store_template, party_drop_pack, dialogue_choose_member_to_drop,
    party_receive_handed_items, party_npc_join, party_give_item, item_drop_at_party, dialogue_add_answer, dialogue_remove_answer, dialogue_hide_monsters,
@@ -185,7 +201,7 @@ void dialogue_draw_answers(int sel, int all)
    creates that value. Matches under the module flags without -ol (-oaimr -s -oe -ot); the other module functions
    need -ol. Tried: found/tgt assignment order, the loop as while + goto, a local copy of g_dialogue_pc (no -oa):
    the constant stays. Blocked. */
-extern int g_dialogue_pc, g_dialogue_speaker;
+
 
 
 /* Round 47 (module 0x23f70, -ol in force; 4 lines: push / pop ebp, mov ebp,1, mov ecx,ebp): the difference is NOT the flag but a three-way tie.
@@ -261,8 +277,8 @@ void snd_play_voice(int a) { snd_sfx_set_res_type(10); snd_sfx_play(a); snd_sfx_
 
 /* ---- from src/CODE2/f246dc.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
-extern int dialogue_select_variant(void); /* module prototype */
-extern void dialogue_run_timers(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* dialogue_say_line @ 000246dc: show the next dialogue line, play its voice sample (and the reply sample) and wait for a click */
 #include "snd.h"
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
@@ -319,7 +335,7 @@ void dialogue_say_line(void)
 /* party_load_npc_template @ 000248f0: fill party slot who from the next pregenerated character template, reset the run-time part, set up spells */
 void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
 extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), spellbook_init_cleric(int, int);
-extern int g_dialogue_pc; 
+
 #include "records.h"
 #define M00063020_bP ((unsigned short *)g_dialogue_script)
 #define M000718e0_iO ((struct party_member *)&g_party)
@@ -383,8 +399,8 @@ int party_find_npc(const char *name)
 int strcmp(const char *, const char *);
 struct N { char *name; int pic, voice; };
 extern struct N g_named_npc_table[10];
- extern int g_speech_voice;
-extern void hud_party_say(int, int), quest_flag_clear(int), quest_flag_set(int);
+
+
 void npc_leave_farewell(int c)
 {
     int i;
@@ -448,16 +464,16 @@ void party_drop_pack(int i)
 /* ---- from src/CODE2/f24ca4.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
 extern int party_find_npc(const char *name); /* module prototype */
-extern void npc_leave_farewell(int c); /* module prototype */
-extern void npc_store_template(int i); /* module prototype */
-extern void dialogue_draw_party_panel(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* MATCH (round 47, module 0x23f70 -oa): (1) the eligibility test is two statements with their own store (`if (fl & 0x140) e[k] = 1; else if (!(fl & 0x80) && !(fl & 0x4000)) e[k] = 1;`): same code (the compiler merges the stores), but the constant 1 then has three uses in the loop and ties with the table-address constant at 122 for EDI; (2) the mouse position and buttons are one record (`struct mouse_state g_mouse`, .x / .y / .b; include/records.h): three -oa memory nodes fewer, which lets the constant 1 win that tie (mov edi,1) and puts the two reduced inductions in edx / eax as the original. Either change alone leaves the 11 lines. */
 /* Round 41: 17 -> 11 instruction lines in module 0x23f70 (504/501): declaration order `k, x, m, ...` (hill climb, real compiler, 80 variants) gives x in ecx / y in esi as the original. Left: the eligibility loop's two reduced inductions (k * 0x248 in eax, k * 4 in edx; the original edx / eax) and the constant 1 the original caches in edi; struct / table / cast spellings of the flag word and the store (5 variants) compile identically. */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 17 worklist lines) a. first difference: in the eligibility loop the record offset k*0x248 is in eax and k*4 in edx (orig edx / eax) and the constant 1 is not cached in edi; decision: the tie of the two reduced inductions (loopopts: newest temp to the first add in instruction order) and ConstToTemp for the constant 1. b. orig: done=0 in ebp doubles as memset 0, k ebx, m esi; loop edx=rec, eax=k*4, edi=1, increments rec first. c. tried (2 real, in module): the store through a stepped int *e (rec still eax, 17), the k == m test first as if/else (23, other code). Left: the induction/const-temp tie. Earlier: 51 instr (2 bytes): top = k * 0x50 + 0xd inside the loop is closest; the original caches the constant 1 in edi for the eligibility stores (edi is already saved for top + 0x20 in the click loop), keeps done in ebp and only who on the stack. Tried: top as a second loop variable (strength-reduced top + 0x20, worse), inline k * 0x50 forms */
 /* dialogue_choose_member_to_drop @ 00024ca4: ask the player to pick a party member (ineligible members greyed out); copy the member's items for the hand-over and return the member */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern int mouse_poll_buttons(void);
-extern void gfx_page_show_back(void), ui_draw_stone_frame(int, int, int, int, int), gfx_page_show(int), ui_click_flush(void);
+
+extern void gfx_page_show_back(void), gfx_page_show(int);
 extern char *g_drop_member_prompt; extern int g_dialogue_member_greyed[], g_dialogue_id, g_draw_page, g_handover_ident_bits;
 #include "records.h"
 #define M000718e0_iO ((char *)&g_party)
@@ -513,7 +529,7 @@ int dialogue_choose_member_to_drop(void)
 #undef CF
 /* ---- from src/CODE2/f24e9c.c */
 /* party_receive_handed_items @ 00024e9c: hand the found items to party member i (into free slots, else dropped at the party position); the extra 9 are always dropped */
-extern void party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
+
 #define g_member0_inv (*(char (*)[])((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
 extern short g_handover_items[22]; extern int g_handover_ident_bits, g_party_x, g_party_y; 
 void party_receive_handed_items(int i)
@@ -535,12 +551,12 @@ void party_receive_handed_items(int i)
 }
 
 /* ---- from src/CODE2/f24fc0.c */
-extern void party_load_npc_template(int who); /* module prototype */
-extern int dialogue_choose_member_to_drop(void); /* module prototype */
-extern void party_receive_handed_items(int i); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* party_npc_join @ 00024fc0 */
 #include "chars.h"
-extern void spell_dispel_magic(int); 
+
  extern unsigned char g_spellpanel_open[], g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[];
 void party_npc_join(void)
 {
@@ -602,7 +618,7 @@ extern void floor_item_drop(int, int, int, int, int, int, int); extern int g_par
 void item_drop_at_party(int t) { floor_item_drop(0x80, t, 0, g_party_x, g_party_y, 1, 0); }
 
 /* ---- from src/CODE2/f25168.c */
-extern void dialogue_load_answers(void); /* module prototype */
+ /* module prototype */
 #define M00063020_bP ((unsigned short *)g_dialogue_script)
 /* dialogue_add_answer @ 00025168: script op: add a picture to the four slots (-oa: the script index global is cached in a register) */
 /* struct PX: defined above */
@@ -630,7 +646,7 @@ void dialogue_add_answer(int mode)
 
 #undef M00063020_bP
 /* ---- from src/CODE2/f2520c.c */
-extern void dialogue_load_answers(void); /* module prototype */
+ /* module prototype */
 /* dialogue_remove_answer @ 0002520c: drop the current script picture from the four slots */
 /* struct PX: defined above */
 void *memmove(void *, const void *, unsigned);
@@ -661,7 +677,7 @@ void dialogue_remove_answer(void)
 #define g_monster0_hp (*(unsigned short *)((char *)&g_monsters + 18)) /* STANDIN: view, g_monsters + 0x12 */
 extern unsigned char g_monsters[];
 #define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
-extern int g_dialogue_pc;     
+
 #define ENT_FL(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
 #define ENT_ID(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
 #define ENT_W12(i) (*(unsigned short *)((char *)&g_monster0_hp + (i) * 0x16))
@@ -719,10 +735,10 @@ void item_count_in_container(short a, short b)
 }
 
 /* ---- from src/CODE2/f253fc.c */
-extern void item_count_in_container(short a, short b); /* module prototype */
+ /* module prototype */
 /* party_has_all_item_pieces @ 000253fc: does the party hold all fifteen pieces of item 0x75 (item is an int local: the short-prototype conversion keeps it in edi as movsx edx,di) */
 #include "chars.h"
-extern int item_container_holds(short, short); 
+
 extern int g_piece_count; extern short g_held_item; 
 int party_has_all_item_pieces(void)
 {
@@ -751,15 +767,15 @@ int party_has_all_item_pieces(void)
    case-4 copy-back, FORCE="t29,t28;t210,t209,t35,t34".  Watch-out kept: the head pair t6 (PC load, EAX) / t7 (PC * 2, EDX);
    t7 first gives the 2120-2124-byte form where the cases reuse the head's PC + 1 in EDX. */
 /* NEAR MISS (round 23, module 0x23f70 -oa, 56 worklist lines: a. first difference: register of a table index (mov dx,[eax*2] vs [edx*2]) and three scheduling moves; with registers masked the shape is equal apart from those; allocation, no compile spent) 2241/2241 under the module flags -3s -ox -oe -oa -ot (module 0x23f70; flags.csv now has them), SHAPE 150, 225 byte lines (was 2261/2241 under -oa, SHAPE 294; 2235/2241 SHAPE 203 under plain). Structural round 2026-11-10, from the original: (1) g_draw_page is an int (push dword to gfx_page_show/gfx_page_copy_region, movzx byte only for gfx_set_draw_page's unsigned char) - fixed; (2) the dispatch is k = PC++; switch (S[k]): the new PC goes to eax and is clobbered by the opcode load, so every case reloads PC (with switch (S[PC++]) and an int g_draw_page PC stays in edx and every case changes) - fixed; (3) the party_has_item test is written positively like case 9 (if (f) PC = S[PC]; else PC++;) and case 29 is if (X != 0x1a) {...} else PC++;, so all PC++ tails cross-jump to case 8's - fixed; (4) case 28 reads its operand into an int (movzx straight from S) - fixed. Left (ties/scheduling): cases 3/4 load PC twice before S[pc1] in the original; case 35 pushes before the PC reload and adds into the S[PC] register (3 sum orders tried: worse or equal); RND product in ebx there, a copy in edx here; one byte longer encoding before 0x47 shifts the near jumps. */
-extern void dialogue_load_answers(void); /* module prototype */
-extern void dialogue_say_line(void); /* module prototype */
-extern void party_npc_join(void); /* module prototype */
-extern void party_give_item(int item); /* module prototype */
-extern void dialogue_add_answer(int mode); /* module prototype */
-extern void dialogue_remove_answer(void); /* module prototype */
-extern void dialogue_hide_monsters(void); /* module prototype */
-extern void dialogue_draw_frame_corners(void); /* module prototype */
-extern int party_has_all_item_pieces(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* Round 50 (trace + 18 forced compiles, build/var/r50/fz.py): the EAX / EDX pairs of equal savings in pass 1 that overlap (17, by instruction range) are not the case fetches: forcing t7 before t6 swaps the DISPATCH (k = PC++ before the switch, 0x25547: right as it is) and the case loads then reuse its PC (149 lines); the other 16 single swaps leave the code as it is (76 unmasked lines), two improve it slightly (t90/t89: 68, t233/t232: 71). So the case fetches are not decided by a pass-1 order of their own pair; next step: name the case-25 temps from the trace (their instruction ids lie after the dispatch's) before any replay. */
 /* Round 49 (1 compile): 50 lines in module, 2244/2241; the first differences are the operand fetch `X = S[PC++]` in cases 25 / 23 / 39 / 3 / 4: the original loads PC into EAX and the word into EDX (`mov eax,[PC]; movzx edx,[eax*2+S]; inc eax`), ours the reverse - the same two-temp tie in every case (one statement shape, many copies), so a node-count change flips all of them together. Not traced this round. */
 /* earlier note: 2261/2241 (normalised sdiff 101): all 42 opcodes written in the layout order (Watcom emits cases in source order and places the post-switch return 0 right after the first breaking case, as in the original). Left: per-case register choice for the pc load (eax vs edx; cases 25, 40 and 33/34 come out the other way round), the operand/index load order in cases 3 and 4. Per-case spellings (S[PC]; PC++, temporaries) tried */
@@ -770,14 +786,14 @@ extern int party_has_all_item_pieces(void); /* module prototype */
 #define res_get ((int (*)(int, int))res_get)
 struct XY { short x, y; };
 struct TM { int a, b, c; };
- extern int g_dialogue_pc, g_dialogue_text_base, g_dialogue_picture_base, g_dialogue_voice_base, g_dialogue_answer_count, g_dialogue_local_flags, g_dialogue_id;
+
  extern struct TM g_dialogue_timers[5]; extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
-extern void floor_item_drop(int, int, int, int, int, int, int), party_remove_item(int);
-extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char);
-extern void gfx_draw_resource_picture(int, int, int, int), gfx_set_clip(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_mirror_picture(int), gfx_page_show(int);
+
+
+extern void gfx_mirror_picture(int), gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
-extern void snd_music_set_volume(int), snd_music_play_fade(int, int, int), cine_play(int);
+extern void cine_play(int);
 extern int party_has_item(int), quest_flag_test(int); extern unsigned pf_ticks(void);
 #define S M00063020_bP
 #define PC g_dialogue_pc
@@ -939,9 +955,9 @@ int script_step(void)
 #undef PC
 #undef RND
 /* ---- from src/CODE2/f25df8.c */
-extern int script_step(void); /* module prototype */
+ /* module prototype */
 /* dialogue_call_script @ 00025df8: run script_step with the counter set to v until it succeeds, then restore the counter */
-extern int g_dialogue_pc; 
+
 void dialogue_call_script(int v)
 {
     int o = g_dialogue_pc;
@@ -951,14 +967,14 @@ void dialogue_call_script(int v)
 }
 
 /* ---- from src/CODE2/f25e24.c */
-extern int script_step(void); /* module prototype */
+ /* module prototype */
 /* dialogue_goto_script @ 00025e24: set the counter and run script_step until it reports success */
-extern int g_dialogue_pc; 
+
 void dialogue_goto_script(int v) { g_dialogue_pc = v; while (!script_step()); }
 
 /* ---- from src/CODE2/f25e38.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
-extern void dialogue_draw_party_panel(void); /* module prototype */
+ /* module prototype */
 /* MATCH (round 47, module 0x23f70 -oa): the held item and its flag (0x58600 / 0x58602) are members of one record (`struct cursor_state g_cursor`, include/records.h; `gfx_page_show_with_item(g_draw_page, g_cursor.held_item, g_cursor.held_identified)`). As two scalars they were two -oa memory nodes in the conflict list, which decided both ties of rounds 36-46 (r / shift temp at 86: `lea ecx,[eax+4]`; remainder / product at 202: `imul eax,edx,0x248`); as a record they are none and both fall the original way. Nothing else changed. */
 /* NEAR MISS (round 45, module 0x23f70 -oa, 6 lines, 326/326 without filler): the original keeps r in eax (the call's result register) and forms the bound in ecx with `lea ecx,[eax+4]`, and the record offset as `imul eax,edx,0x248`; ours computes r in ecx and adds in place, and multiplies in edx. Tried (5 compiles, all equal): bound as its own variable, r in two statements, unsigned r with either cast. */
 /* Round 42: the flag loop indexes (&g_dialogue_member_greyed)[k] (recipe 127) instead of stepping an offset variable: identical code; the offset variable was a leftover device. `for (k = 0, best = 0; ...)` (round 36's zero-store order, which the file did not carry): 9 -> 6 instruction lines (328/326). Left: the two ties of round 36 (r / shr temp, remainder / product); bound variable, unsigned r, declaration orders (7 more compiles): same 6. */
@@ -1004,11 +1020,11 @@ void dialogue_speak_answer(int a)
 /* Round 61 (blind rewrite): this body MATCHES in the module compile (realcc on the merged module: dialogue_draw_party_panel 292/292, dialogue_speak_answer with the 0x25f7e chunk, dialogue_draw_screen_frame, dialogue_start_encounter; module 30 of 35). Alone it cannot match (split layout, see srcpos.csv), so it stays here until module 0x23f70 is whole. What fixed it: y derived from the counter (k*0x50 + 0xd + (k >= 2)) with continue; the bar x written inline as 0x50 - len + 0x136; three separate colour calls instead of a ternary; in loop 2 the marker y as its own statement before the call. The old draft (stepped y, named bar-x local) is in git history. */
 /* dialogue_draw_party_panel: draw the party panel: portrait, name plate and hit-point bar of each character */
 #include "records.h"
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
-extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
-extern int party_status_icon(int), party_effective_hp(int);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+
+
 #define M000718e0_iO ((struct party_member *)&g_party)
-extern int g_dialogue_member_greyed[], g_res_base_dialogue, g_res_base_portraits, g_draw_page;
+extern int g_dialogue_member_greyed[];
 extern unsigned char g_status_tint_0_2[];
 #define g_status_tint_0_2 ((char (*)[256])g_status_tint_0_2)
 void dialogue_draw_party_panel(void)
@@ -1043,7 +1059,7 @@ void dialogue_draw_party_panel(void)
 #undef M000718e0_iO
 #undef g_status_tint_0_2
 /* ---- from src/CODE2/f26034.c */
-extern int script_step(void); /* module prototype */
+ /* module prototype */
 #define TM T28_TM
 /* dialogue_run_timers @ 00026034: run due timed scripts */
 struct TM { int script, period, due; };
@@ -1068,17 +1084,17 @@ void dialogue_run_timers(void)
 #undef M00064024_ck
 #undef TM
 /* ---- from src/CODE2/f2608c.c */
-extern void dialogue_load_answers(void); /* module prototype */
-extern void dialogue_draw_answers(int sel, int all); /* module prototype */
-extern int script_step(void); /* module prototype */
-extern void dialogue_speak_answer(int a); /* module prototype */
-extern void dialogue_draw_party_panel(void); /* module prototype */
-extern void dialogue_run_timers(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_dialogue_answers ((unsigned short (*)[2])g_dialogue_answers)
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item)
 /* dialogue_answer_menu @ 0002608c: dialogue answer menu: highlight the answer under the cursor, play the clicked answer, repeat until the conversation ends */
-extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), ui_click_flush(void);
-extern int mouse_poll_buttons(void);
+
+
 extern int g_draw_page, g_dialogue_answer_count, g_dialogue_pc; extern short g_held_item, g_mouse_col; extern unsigned char g_held_item_flag, g_dialogue_menu_active, g_dialogue_abort, g_dialogue_done;
 
 void dialogue_answer_menu(void)
@@ -1132,7 +1148,7 @@ void dialogue_answer_menu(void)
    the count is the third short of struct LCNT (recipe 27: a struct member is not cached under the module's -oa) */
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
-extern void floor_item_drop(int, int, int, int, int, int, int);
+
 
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
 extern char g_fixtures[];
@@ -1155,13 +1171,13 @@ void story_dissolve_fixture_4e(void)
 }
 
 /* ---- from src/CODE2/f2635c.c */
-extern void dialogue_draw_frame_corners(void); /* module prototype */
-extern int script_step(void); /* module prototype */
-extern void dialogue_answer_menu(void); /* module prototype */
-extern void story_dissolve_fixture_4e(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* dialogue_play @ 0002635c */
-  extern int quest_flag_test(int);
-extern int g_dialogue_pc, g_dialogue_id;
+
+
 void dialogue_play(void)
 {
     int r, saved;
@@ -1180,11 +1196,11 @@ void dialogue_play(void)
 }
 
 /* ---- from src/CODE2/wip/f26400.c */
-extern void dialogue_draw_party_panel(void); /* module prototype */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
-extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
-extern int party_status_icon(int), party_effective_hp(int);
-extern int g_dialogue_member_greyed[], g_res_base_dialogue, g_res_base_portraits, g_draw_page;
+ /* module prototype */
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+
+
+extern int g_dialogue_member_greyed[];
 extern unsigned char g_status_tint_0_2[];
 
 #undef g_status_tint_0_2
@@ -1192,8 +1208,8 @@ extern unsigned char g_status_tint_0_2[];
 
 /* dialogue_draw_screen_frame @ 000263c4: clear the dialogue screen's frame (two panels) and draw the party panel (dialogue_draw_party_panel, whose head
    10.0a moves behind this function's tail jump); no caller in the program */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int);
-extern int g_res_base_dialogue, g_draw_page;
+
+
 void dialogue_draw_screen_frame(void)
 {
     gfx_set_draw_page(g_draw_page);
@@ -1203,10 +1219,10 @@ void dialogue_draw_screen_frame(void)
 }
 
 /* ---- from src/CODE2/f26524.c */
-extern void dialogue_load_script(int a); /* module prototype */
+ /* module prototype */
 extern int party_find_npc(const char *name); /* module prototype */
-extern void dialogue_draw_party_panel(void); /* module prototype */
-extern void dialogue_play(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* dialogue_start_encounter @ 00026524: enter level n: save and fade the music, reset per-level state, load the map, apply the level's quest overrides, and resume the music */
 #include "world.h"
 #define g_dialogue_answers ((struct W2 *)g_dialogue_answers)
@@ -1215,13 +1231,13 @@ extern void dialogue_play(void); /* module prototype */
 struct T { unsigned short wall : 6, rest : 10; };
 struct R12 { int a, b, c; };
 struct W2 { short a, b; };
-extern int snd_music_get_group(void), snd_music_get_song(void), snd_music_get_volume(void), snd_music_get_tempo(void), quest_flag_test(int);
-extern void snd_music_fade_out(int), clock_state_push(int), gfx_set_clip(int, int, int, int), gfx_draw_resource_picture(int, int, int, int), level_enter(int), quest_flag_clear(int), snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), ui_click_flush(void), clock_state_pop(void);
-extern unsigned char g_world_active, g_dialogue_done, g_dialogue_menu_active, g_dialogue_abort, g_dialogue_in_call, g_ui_screen, g_dialogue_text_remap_hi;
-extern int g_dialogue_picture_base, g_dialogue_voice_base, g_dialogue_local_flags, g_dialogue_id, g_res_base_dialogue, g_party_facing, g_pending_story_event;
+
+
+extern unsigned char g_ui_screen;
+extern int g_pending_story_event;
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
-extern short g_cursor_busy, g_move_panel_active, g_view_zone_active;
+
 #define g_dialogue_timer_m1 ((struct R12 *)((char *)&g_dialogue_timers - 12)) /* STANDIN: view, g_dialogue_timers - 12 (element -1 of the table: the code indexes from 1) */
 
 

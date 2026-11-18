@@ -1,4 +1,20 @@
 #include "farproc.h"
+#include "c2amap.h"
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2items.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2spbook.h"
+#include "c2spell.h"
+#include "c2story.h"
+#include "c2world.h"
 /* Module: story_end_game, party_member_can_act, item_is_weapon, member_has_class, item_is_dagger, item_is_hand_spell, item_is_throwable,
    item_allowed_thief, item_allowed_mage, member_can_use_item, member_hand_can_attack, member_hand_usable, hud_clear_hand, hud_set_hand_cooldown,
    ui_magnifier_save_rect, ui_magnifier_run, item_read_with_glass, item_read_document, item_shoot_bow, item_fire_sling, story_use_rod_of_rebirth,
@@ -15,8 +31,8 @@
 #include "chars.h"
 #define g_member0_flags (&g_party[0].status)
 #define g_member1_flags (&g_party[1].status)
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 /* story_end_game @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
 void story_end_game(void)
 {
@@ -28,12 +44,12 @@ void story_end_game(void)
     game_exit(0xc);
 }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 /* party_member_can_act @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 int party_member_can_act(int n)
@@ -42,8 +58,8 @@ int party_member_can_act(int n)
     return 1;
 }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
 /* ---- from build/var/mod/parts/p33e58.c */
@@ -64,8 +80,8 @@ int item_is_weapon(unsigned k)
     return 0;
 }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
 /* ---- from build/var/mod/parts/p33eac.c */
@@ -78,8 +94,8 @@ int member_has_class(int i, int v)
     return 0;
 }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
 /* ---- from build/var/mod/parts/p33ee4.c */
@@ -95,16 +111,16 @@ int item_is_dagger(int v)
     return 0;
 }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
 /* ---- from build/var/mod/parts/p33f34.c */
 /* item_is_hand_spell */
 int item_is_hand_spell(unsigned x) { if (x >= 0x7e && x <= 0x86) return 1; return 0; }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
 /* ---- from build/var/mod/parts/p33f50.c */
@@ -125,13 +141,13 @@ int item_is_throwable(int k)
     return 0;
 }
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 
 /* ---- from build/var/mod/parts/p33fc4.c */
-extern int item_is_dagger(int v); /* module prototype */
-extern int item_is_throwable(int k); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* item_allowed_thief @ 00033fc4: is item k a weapon that cannot be thrown */
 
 int item_allowed_thief(int k)
@@ -147,7 +163,7 @@ int item_allowed_thief(int k)
 }
 
 /* ---- from build/var/mod/parts/p34060.c */
-extern int item_is_dagger(int v); /* module prototype */
+ /* module prototype */
 /* item_allowed_mage: first function of the module at 0x34060. It calls item_is_dagger (small enough to be expanded if it were visible), which
    is part of the evidence that a module boundary lies at 0x34060 */
 
@@ -157,11 +173,11 @@ int item_allowed_mage(unsigned k)
 }
 
 /* ---- from build/var/mod/parts/p340a8.c */
-extern int item_is_weapon(unsigned k); /* module prototype */
-extern int member_has_class(int i, int v); /* module prototype */
-extern int item_is_throwable(int k); /* module prototype */
-extern int item_allowed_thief(int k); /* module prototype */
-extern int item_allowed_mage(unsigned k); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* the module declaration (seen through a cast view below) */ 
 /* member_can_use_item @ 000340a8: (round 20: character record, item table and the solo flag in the list-count block as structs; matches under both flag sets; under -oa two allocation ties remain) may party member p use item it (class, level and solo-character rules); the it == -1 case of the solo rule jumps with goto into the final ok = 0 block */
 #include "world.h"
@@ -216,8 +232,8 @@ int member_can_use_item(int p, int it, int *kind)
 #undef CL
 #undef LV
 /* ---- from build/var/mod/parts/p343e0.c */
-extern int item_is_weapon(unsigned k); /* module prototype */
-extern int item_is_throwable(int k); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* member_hand_can_attack @ 000343e0: may party member i change the item in equipment slot k (the slot offset is
    added first: k * 2 + base + i * 0x248) */
 /* member_hand_can_attack @ 000343e0: may party member i change the item in equipment slot k */
@@ -250,7 +266,7 @@ int member_hand_can_attack(int i, int k)
 #undef M000718f0_hO
 #undef M00071b38_c0
 /* ---- from build/var/mod/parts/p34478.c */
-extern int member_can_use_item(int p, int it, int *kind); /* module prototype */
+ /* module prototype */
 /* (the eight helpers this function expands in line are defined above in this module) */
 /* MATCH (lane BF, round 66, unforced, real 10.0a, -3s -ox -oe -ot -w0): lane AY pq1.c plus list levers found by an offline
    ShellSort search over the pass-1 conflict list (build/var/r66bf): five party_member_can_act call sites written out as the
@@ -259,13 +275,13 @@ extern int member_can_use_item(int p, int it, int *kind); /* module prototype */
    and the declaration order res first (model search; fixes the res / table-base slot tie at rough savings 3). */
 #include "world.h"
 /* ---- from build/var/mod/parts/p33df0.c */
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 /* story_end_game @ 00033df0: leave the current view: redraw, stop the sound, play effect 10 and switch to screen 0xc */
 
 
-extern unsigned char g_world_active; 
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
+
+extern void cine_play(int);
 
 /* party_member_can_act @ 00033e1c: 0 when outdoors with n >= 2 and one of the first two members still standing, else 1 */
 
@@ -301,8 +317,8 @@ extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue
 
 
 /* ---- from build/var/mod/parts/p33fc4.c */
-extern int item_is_dagger(int v); /* module prototype */
-extern int item_is_throwable(int k); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* item_allowed_thief @ 00033fc4: is item k a weapon that cannot be thrown */
 
 
@@ -391,8 +407,8 @@ int member_hand_usable(int who, int hand)
 /* ---- from build/var/mod/parts/p34a9c.c */
 #define M0007193c_aB ((char *)&g_member0_hand0)
 /* hud_clear_hand @ 00034a9c: empty inventory slot s of party member who and redraw it on the panel */
-extern void party_set_slot_identified(int, int, int), gfx_set_draw_page(unsigned char), hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int);
-extern int g_draw_page; 
+
+
 void hud_clear_hand(int who, int s)
 {
     int o, x;
@@ -411,7 +427,7 @@ void hud_clear_hand(int who, int s)
 #include "chars.h"
 extern void gfx_set_draw_page(unsigned char), hud_draw_hand_button(int, int, int), gfx_page_copy_region(int, int, int, int, int); extern int clock_game_ticks(void);
 #define g_member0_runtime (*(int *)((char *)&g_party + 267)) /* STANDIN: view, g_party + 0x10b */
-extern int g_draw_page;
+
 void hud_set_hand_cooldown(int i, int k, int c, int dur)
 {
     int idx = k * 33 + 4 + (i % 2) * 53 + (i / 2) * 211;
@@ -424,7 +440,7 @@ void hud_set_hand_cooldown(int i, int k, int c, int dur)
 /* ---- from build/var/mod/parts/p34bf4.c */
 /* ui_magnifier_save_rect @ 00034bf4: compute and save the screen rectangle behind a portrait popup */
 extern void gfx_set_draw_page(unsigned char); extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page;
+
 int ui_magnifier_save_rect(int x, int y, int *px, int *py, int *pw, int *ph)
 {
     int x0 = x - 7, y0 = y - 0x1d, w = 0x55, h = 0xa0, t, r;
@@ -445,16 +461,16 @@ int ui_magnifier_save_rect(int x, int y, int *px, int *py, int *pw, int *ph)
 }
 
 /* ---- from build/var/mod/parts/p34cc8.c */
-extern int ui_magnifier_save_rect(int x, int y, int *px, int *py, int *pw, int *ph); /* module prototype */
+ /* module prototype */
 /* ui_magnifier_run: magnifying glass over the picture on screen: grab the screen in columns, then follow the mouse with a
    lens window (the background behind it saved and restored on each of the two pages) until a button is pressed */
 extern void *mem_alloc(int); extern void mem_free(void *);
-extern void gfx_set_draw_page(unsigned char), gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
-extern void gfx_get_clip(int *), gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int);
-extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int), sys_poll_quit(void);
+extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
+extern void gfx_get_clip(int *), gfx_draw_image_clipped(int, int, int, int);
+extern void gfx_draw_res_clip(int, int, int, int, int), gfx_page_show(int);
 extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, g_cursor_shapes_enabled, g_res_base_hud;
+extern int g_cursor_shapes_enabled, g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_palette[];
 void ui_magnifier_run(void)
@@ -508,7 +524,7 @@ void ui_magnifier_run(void)
 }
 
 /* ---- from build/var/mod/parts/p34f60.c */
-extern void ui_magnifier_run(void); /* module prototype */
+ /* module prototype */
 /* Round 54: MATCH in module 0x33df0 (-3s -ox -oe -ot): two source errors fixed from the listing - the text box position is (c + sx, d + sy) and the decremented parameter is b (the string id: dec [esp+0x30] runs before the call's add esp, 8, so it addresses b), not d; tx / ty / ww assigned inside the gfx_draw_text_wrapped argument list (the values are pushed from registers and stored to their slots after the push); b-- as a statement before the res_get call (its scheduled place follows); declarations climbed (ww last, sy before sx). Earlier notes: d-- / ww / tx-ty differences were read as scheduling and registers (rounds 22, structural round). */
 /* [2026-11-09: declaration order from an automatic sweep, 191 diff lines with -3s -oimert -oe -s -w0] */
 /* item_read_with_glass @ 00034f60: show a full-screen picture with a text box (a scroll/letter): fade in, wait, fade out */
@@ -562,9 +578,9 @@ void item_read_with_glass(int a, int b, int c, int d, int e)
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 /* item_read_document @ 000351a0: show picture p (with caption string s and music m), marks on the map picture (5), wait for a click, then restore the music */
-extern int snd_music_get_group(void), snd_music_get_song(void), quest_flag_test(int), mouse_poll_buttons(void), pf_key_peek(void);
-extern void snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int), gfx_set_draw_page(unsigned char), gfx_draw_picture(int, int, unsigned char *);
-extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_show(int), sys_poll_quit(void), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void); 
+
+extern void gfx_draw_picture(int, int, unsigned char *);
+extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
 void item_read_document(int p, int s, int dx, int dy, int m)
 {
@@ -619,7 +635,7 @@ void item_read_document(int p, int s, int dx, int dy, int m)
 #include "chars.h"
 #include "world.h"
 extern void hud_msg_post(char *), snd_sfx_queue(void *, int, int, int), thrown_item_throw(int, int, int, int), container_set_slot_identified(int, int, int); extern unsigned char container_slot_identified(int, int);
-extern char *g_msg_no_quiver, *g_msg_no_arrows, *g_snd_base_world;
+extern char *g_snd_base_world;
 #pragma pack(1)
 /* local G: struct container_type */
 #pragma pack()
@@ -644,7 +660,7 @@ void item_shoot_bow(int i)
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p354d4.c */
-extern void hud_clear_hand(int who, int s); /* module prototype */
+ /* module prototype */
 /* MATCH (round 47, module 0x33df0 plain): the mixed form. One symbol each for the character record (`g_party[i].inv[14 + slot]`), the draw list (`g_view_draw_list[page][k].ord`, `rec = &g_view_draw_list[page][k]`: hoists page base + table as the original) and the monster record; the item record is read where it is used (`ITEMS[wid].cls` twice, `ITEMS[wid].sub`) with NO local for the record address or the class (recipe 6): the named `mon` / `c` were two entries of the temp list whose length parity decides how TempAllocBefore's ShellSort leaves the three slotted temps (n / v / item); the container stays on the byte offset `t = n * 10` (struct container_type without t: 9 lines, slots again). Measured in round 47 (cast views in the merged module): draw list alone 16, + inv 13 (slots only), + no mon 2 (item-address tie), + no c 0. */
 /* Round 46: the all-struct form (docs/data/r46/f354d4.struct.c: hands `g_party[i].inv[14 + slot]`, struct item_type *mon, `g_container_types[n].kind / .n / .slots[k]` without the explicit `t = n * 10`, the draw list `g_view_draw_list[page][k].ord` / `rec->f8 / ->mon / ->id` as struct draw_entry [2][400], `g_monsters[rec->mon].type`) is 496/496 with every instruction equal except frame-slot numbers (9 fdiff lines, worklist 8, all `[esp + N]`: the original has n at [esp+8] where that form has [esp]; item / v / sel permuted likewise); the structural difference of rounds 38 / 45 (table base added in the inner-loop preheader) is gone in it. Not kept as the source because the line count rises (2 -> 8) and no declaration order moves the slots (climb 36 + pair swaps 66); this per-field form stays until the slots are explained. */
 /* Round 42: both scan loops index by k (recipes 125 / 127; no offset variable), declaration order re-climbed: the same 3 instruction lines (496/496) as the stepped-offset form. Left: the page base + g_view_draw_list hoisted into edi (rec = g_view_draw_list + page * 0x2260 + k * 0x16 gives it, then the n / v / item slots rotate: climb + 78 pair swaps best 9 lines, not kept). */
@@ -660,7 +676,7 @@ extern unsigned char party_slot_identified(int, int), container_slot_identified(
 #define g_container_types (*(unsigned char *)&g_container_types)
 #define M000718e0_iO ((struct party_member *)&g_party)
  extern int g_draw_page;   extern unsigned short g_view_draw_count[]; extern struct draw_entry g_view_draw_list[][400]; extern struct monster g_monsters[];
-extern char *g_msg_no_stones, *g_msg_need_sling_stone;
+
 void item_fire_sling(int i, int b, int slot)
 {
     int item; int j; int v; int sel; int found; int wid; int id; int t; int n; struct draw_entry *rec; int k;
@@ -727,7 +743,7 @@ void item_fire_sling(int i, int b, int slot)
  
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
-extern void quest_flag_set(int);
+
 #define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 extern unsigned char g_fixtures[];
@@ -763,7 +779,7 @@ void story_use_rod_of_rebirth(void)
 #undef ENT_ID
 #undef ENT_FL
 /* ---- from build/var/mod/parts/p35798.c */
-extern void item_read_document(int p, int s, int dx, int dy, int m); /* module prototype */
+ /* module prototype */
 /* story_use_tome_of_evil @ 00035798: the hidden-switch puzzle: when all switches are set, open the 0x39 doors and lock the others */
  
 #include "world.h"
@@ -803,7 +819,7 @@ void story_use_tome_of_evil(void)
 #undef ENT_FL
 #undef CELLF
 /* ---- from build/var/mod/parts/p358f8.c */
-extern void hud_clear_hand(int who, int s); /* module prototype */
+ /* module prototype */
 /* Round 53 (module 0x33df0 plain, 2 compiles): body under `if (quest_flag_test(0x27) != 1) { ... }` instead of the early return (3, identical) and j declared in the lever block (3, identical). The replay (remove any node at 1-22 / insert 0..209 at 0-12) stands; the function matches under -oa (module flag question). */
 /* r69bp: module 0x33df0 plain set (-3s -ox -oe -ot -w0). Under plain a, b and c tie at savings 238 and c took EBP
    (under -oa the memory node g_pending_story_event flipped the sort); one copy out and back on the parameter c lowers its pass-1
@@ -844,7 +860,7 @@ void story_use_special_scroll(int a, int b, int c)
 #undef ENT_FL
 #undef CELLF
 /* ---- from build/var/mod/parts/p35a10.c */
-extern void hud_clear_hand(int who, int s); /* module prototype */
+ /* module prototype */
 /* story_use_golden_dust @ 00035a10: open the two secret doors of the map when their switches are set */
  
 #include "world.h"
@@ -964,8 +980,8 @@ void member_rearm_hand(int i, int slot, int item)
 #undef SLOT
 #undef EQUIP
 /* ---- from build/var/mod/parts/p35d24.c */
-extern void hud_clear_hand(int who, int s); /* module prototype */
-extern void hud_set_hand_cooldown(int i, int k, int c, int dur); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* item_potion_heal @ 00035d24: heal party member i by n hit points (n is a short parameter) */
 #include "chars.h"
 #define g_text_buf ((char *)g_text_buf)
@@ -993,21 +1009,21 @@ void item_potion_heal(int i, int b, short n)
 #undef g_text_buf
 #undef CW
 /* ---- from build/var/mod/parts/p36018.c */
-extern int item_is_throwable(int k); /* module prototype */
-extern void hud_clear_hand(int who, int s); /* module prototype */
-extern void hud_set_hand_cooldown(int i, int k, int c, int dur); /* module prototype */
-extern void item_read_with_glass(int a, int b, int c, int d, int e); /* module prototype */
-extern void item_read_document(int p, int s, int dx, int dy, int m); /* module prototype */
-extern void item_shoot_bow(int i); /* module prototype */
-extern void item_fire_sling(int i, int b, int slot); /* module prototype */
-extern void story_use_rod_of_rebirth(void); /* module prototype */
-extern void story_use_tome_of_evil(void); /* module prototype */
-extern void story_use_special_scroll(int a, int b, int c); /* module prototype */
-extern void story_use_golden_dust(int a, int b); /* module prototype */
-extern void spell_cast_from_scroll(char *sp, int who, int slot); /* module prototype */
-extern void story_dig_with_pick(void); /* module prototype */
-extern void member_rearm_hand(int i, int slot, int item); /* module prototype */
-extern void item_potion_heal(int i, int b, short n); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* lane AY round 65: MATCH unforced under -3s -ox -oe -ot -w0 (real 10.0a emulated). Ties turned into strict orderings: lines marked STANDIN exist only for the bytes. */
 /* (story_end_game, which the original expands in line, is written out as its five calls in case 0x79, as in r62z) */
 /* HISTORY (lane AN, round 65; superseded by lane AY, now MATCH): 5070/5071, 38 masked lines under the real sort; INSTRUCTION STREAM IS RIGHT:
@@ -1030,20 +1046,20 @@ extern void item_potion_heal(int i, int b, short n); /* module prototype */
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
 int rand(void);
-extern void clock_state_push(int), clock_state_pop(void), thrown_item_throw(int, int, int, int);
+
 extern void party_attack(int, int, int, int);
 
 
-extern void quest_flag_set(int), ui_show_picture(int), view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void), cine_play(int), game_exit(int);
-extern void missile_launch(int, int, int, int, int), automap_screen(int), party_break_invisibility(int), hud_msg_post(char *), hud_party_say(int, int);
-extern void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py);
-extern int party_has_item(int), spell_pick_direction(int), spell_pick_monster(void), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
-extern unsigned char party_slot_identified(int, int);
-extern int g_pending_story_event, g_party_x, g_party_y, g_party_facing;
-extern unsigned char g_world_active, g_portrait_dirty[];
+extern void cine_play(int);
+extern void missile_launch(int, int, int, int, int), hud_msg_post(char *);
+
+extern int party_has_item(int), clock_game_ticks(void), member_add_strength(int, int), spell_apply_cure(int, int, int);
+
+extern int g_pending_story_event, g_party_x, g_party_y;
+extern unsigned char g_portrait_dirty[];
 extern signed char g_item_charges[];
-extern short g_detect_enemies_count;
-extern char *g_fmt_no_ointment_needed;
+
+
 extern struct monster g_monsters[];
 void item_use_hand(int i, int j, int tgt)
 {

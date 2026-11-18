@@ -5,6 +5,10 @@ struct SD g_decal_near_corner[32];
 unsigned char g_decal_far_valid[32];
 unsigned char g_decal_near_valid[32];
 /* BSS end */
+#include "c2menu.h"
+#include "c2res.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Module: decal_draw_square, decal_draw_all */
 /* ---- from build/var/mod/parts/p44bb0.c */
 /* decal_draw_square @ 00044bb0: draw a wall decoration polygon for the four corner rows ys and distances ds (in 1/8 steps): front face, or the mirrored face when the decoration faces the other way */
@@ -12,7 +16,7 @@ unsigned char g_decal_near_valid[32];
 struct PT { int x, y; };
 struct WD { unsigned char f0; unsigned char b0 : 5, back : 1, b6 : 2; unsigned char f2[7]; unsigned char pic; };
 extern int g_sintab_tile_count, g_view_scale_table[], g_res_base_textures, g_quad_clip_row_min, g_quad_clip_row_max; extern char *g_quad_texture;
-extern unsigned char g_opt_floors, g_opt_ceiling;
+
 extern char *res_get(int, int); extern void view_draw_decal_quad(struct PT *);
 void decal_draw_square(int *ys, int *ds, struct WD *w)
 {

@@ -14,6 +14,28 @@ int g_view_scale_table[256];
 struct monster g_monsters[100];
 char g_msg_text[2048];
 /* BSS end */
+#include "c2clock.h"
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2front.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2items.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2res.h"
+#include "c2save.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2spbook.h"
+#include "c2spell.h"
+#include "c2story.h"
+#include "c2view.h"
+#include "c2world.h"
 #define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 /* Module: view_set_facing, quest_flag_set, quest_flag_clear, quest_flag_toggle, quest_flag_test, hud_msg_post, hud_msg_draw,
@@ -53,7 +75,7 @@ void view_set_facing(int a)
 #include <stdlib.h>
 extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
-extern void party_elf_vision(void);
+
 extern int party_has_item(int), party_find_npc(char *);
 void quest_flag_set(int i) { g_quest_flags[i / 32] |= 1 << (i % 32); }
 
@@ -73,7 +95,7 @@ void quest_flag_toggle(int i) { g_quest_flags[i / 32] ^= 1 << (i % 32); }
 /* ---- from build/var/mod/parts/p2c1dc.c */
 extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
-extern void party_elf_vision(void);
+
 extern int party_has_item(int), party_find_npc(char *);
 
 int quest_flag_test(int i) { return (g_quest_flags[i / 32] & (1 << (i % 32))) >> (i % 32); }
@@ -107,7 +129,7 @@ void hud_msg_draw(void)
 }
 
 /* ---- from build/var/mod/parts/p2c2c4.c */
-extern void hud_msg_draw(void); /* module prototype */
+ /* module prototype */
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
 /* hud_msg_expire @ 0002c2cc */
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
@@ -166,7 +188,7 @@ void res_string_get(unsigned char *buf, int n)
 /* ---- from build/var/mod/parts/p2c40c.c */
 /* Round 41: MATCH in module 0x2c0c0 (-3s -ox -oe -oa -ot). The top/bottom loop counts from 0 like the right-edge loop (i < (w - 0x40) / 2, x + i and x + w - 0x10 - i): the loop optimiser builds both inductions and the replaced bound, which gives the original preheader (x + w recomputed, one load of x for the bound and the start, bound in a frame slot). Round 15 had this shape but an early ebx/esi tie moved in the module text of that time; in the current module text it does not. Earlier notes (rounds 15-39) described the pointer-form loop. */
 int rand(void);
-extern void res_load(int, int), pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int), pagestack_pop(void);
+extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 void ui_draw_stone_frame(int win, int x, int y, int w, int h)
 {
@@ -204,14 +226,14 @@ void ui_draw_stone_frame(int win, int x, int y, int w, int h)
 
 /* ---- from build/var/mod/parts/p2c77c.c */
 extern void res_string_get(unsigned char *buf, int n); /* module prototype */
-extern void ui_draw_stone_frame(int win, int x, int y, int w, int h); /* module prototype */
+ /* module prototype */
 #include "chars.h"
 #define M000718e0_iO ((char *)&g_party)
 /* hud_party_say @ 0002c77c: party member i says string s: bubble sized to the text, portrait, text, wait for a click */
 void *memset(void *, int, unsigned);
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
-extern int mouse_poll_buttons(void);
+
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 void hud_party_say(int i, int s)
 {
@@ -327,10 +349,10 @@ int party_find_by_condition(int n)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p2cd48.c */
-extern int quest_flag_test(int i); /* module prototype */
-extern void hud_party_say(int i, int s); /* module prototype */
-extern int party_random_able_member(void); /* module prototype */
-extern int party_find_by_condition(int n); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* story_party_remark @ 0002cd48: unless flag f (+0x80) is already set, say the first of up to four lines whose condition t holds (t == 0x21: always, by the party leader), then set the flag (party_random_able_member takes no arguments: the pushed s is the second argument of hud_party_say) */
  
 extern int g_quest_flags[8];
@@ -362,12 +384,12 @@ void story_party_remark(int f, int t1, int s1, int t2, int s2, int t3, int s3, i
 }
 
 /* ---- from build/var/mod/parts/p2ce68.c */
-extern void hud_party_say(int i, int s); /* module prototype */
-extern int party_find_by_condition(int n); /* module prototype */
-extern void story_party_remark(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
-extern void party_elf_vision(void);
+
 extern int party_has_item(int), party_find_npc(char *);
 
 
@@ -773,7 +795,7 @@ void hud_expire_spell_panels(void)
 #define pf_ticks ((int (*)(void))pf_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
  extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
-extern void combat_damage_member(int, int); 
+
 void party_poison_disease_tick(int t)
 {
     int i;
@@ -804,11 +826,11 @@ void party_poison_disease_tick(int t)
 #undef pf_ticks
 /* ---- from build/var/mod/parts/p2e74c.c */
 /* clock_set @ 0002e74c: set the game clock and its last-update mark */
-extern int g_game_clock, g_clock_hour_mark;
+
 void clock_set(int t) { g_game_clock = t; g_clock_hour_mark = t; }
 
 /* ---- from build/var/mod/parts/p2e75c.c */
-extern void party_poison_disease_tick(int t); /* module prototype */
+ /* module prototype */
 /* clock_advance_time @ 0002e75c: advance the game clock: every 0x438 ticks an hour passes (healing, hunger), every 0x21c ticks the torch flickers */
 struct ST { unsigned char f : 8; };
 extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
@@ -952,7 +974,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 #define M000718e0_iO ((char *)&g_party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
-extern void pf_video_fill_rect(int, int, int, int, int), gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_frame(int, int, int, int, unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
+extern void gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * 0x248 + (o))
@@ -1078,7 +1100,7 @@ void snd_start_area_music(void)
 }
 
 /* ---- from build/var/mod/parts/p2f120.c */
-extern void snd_start_area_music(void); /* module prototype */
+ /* module prototype */
 /* snd_update_ambient @ 0002f120: ambient sound/music for the current area */
 int rand(void);
 extern int mon_nearest_hostile_dist(void), snd_music_get_song(void); extern void snd_music_switch(int, int), snd_music_start(int), snd_music_set_volume(int), snd_music_set_tempo(int);
@@ -1104,14 +1126,14 @@ void snd_update_ambient(void)
 }
 
 /* ---- from build/var/mod/parts/p2f1c8.c */
-extern void hud_draw_view_frame(void); /* module prototype */
-extern void level_animate_wall_textures(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* view_render_frame @ 0002f1c8: draw one frame of the 3D view: walls, position, ambient sound, light, the left/right overlays and the HUD; round 21: with the level header struct (world.h) the locals are declared c, b (the solo flag read into c takes edx as in the original) */
 #include "world.h"
 #define res_get ((void *(*)(int, int))res_get)
-extern void gfx_set_draw_page(unsigned char), view_cast(void), view_build_plane_table(void), pf_video_fill_rect(int, int, int, int, int), view_draw_sky(int), view_fill_ceiling(int), view_draw_textured_plane(void), view_fill_floor(int);
-extern void decal_draw_all(void), world_step(void), view_draw_sprites(void), view_draw_compass(void), sys_poll_quit(void); 
-extern int g_draw_page, g_view_page_base, g_view_subcell_row, g_view_subcell_col, g_sky_last_facing, g_party_facing, g_ray_max_depth, g_view_scale_table[256], g_plane_row_count, g_ambient_level, g_res_base_textures, g_plane_direction, g_plane_row_step, g_plane_start_offset;
+
+
+extern int g_view_scale_table[256];
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
 void view_render_frame(void)
 {
@@ -1188,18 +1210,18 @@ int party_status_icon(int i)
 
 #undef CH10
 /* ---- from build/var/mod/parts/p2f494.c */
-extern void hud_draw_hand_button(int i, int h, int st); /* module prototype */
-extern int party_status_icon(int i); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((unsigned char *)&g_party)
 #define res_get ((int *(*)(int, int))res_get)
 /* hud_draw_party_panels @ 0002f494: redraw the dirty party portraits: dead marker or face, health bar, status overlays and hands, then flip each slot */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_centred(int, int, int, char *, int), hud_draw_caster_icon(int, int), gfx_page_copy_region(int, int, int, int, int), spellpanel_draw(int, int);
+extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 
-extern int party_effective_hp(int);
+
 extern char *str_int_to_dec(int);
 extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
-extern int g_res_base_hud, g_palette_set, g_res_base_portraits, g_spellpanel_member[];
+extern int g_res_base_hud, g_spellpanel_member[];
 
 #define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * 0x248))
 #define RS(o) (*(short *)(M000718e0_iO + (o) + k * 0x248))
@@ -1265,7 +1287,7 @@ void hud_draw_party_panels(int flip)
 #undef RB
 /* ---- from build/var/mod/parts/p2f7b0.c */
 /* move_clamp_axis @ 0002f7b0: clamp the value of axis i to plus or minus its limit */
-extern short g_move_vel[], g_move_limit;
+extern short g_move_vel[];
 void move_clamp_axis(int i)
 {
     if (g_move_vel[i] > (&g_move_limit)[i]) g_move_vel[i] = (&g_move_limit)[i];
@@ -1274,7 +1296,7 @@ void move_clamp_axis(int i)
 
 /* ---- from build/var/mod/parts/p2f7f8.c */
 /* move_set_limit @ 0002f7f8: store into a short table */
-extern short g_move_limit;
+
 void move_set_limit(int i, int v) { (&g_move_limit)[i] = v; }
 
 /* ---- from build/var/mod/parts/p2f80c.c */
@@ -1285,20 +1307,20 @@ void move_clear_velocity(void) { memset(g_move_vel, 0, 0xc); }
 
 #undef g_move_vel
 /* ---- from build/var/mod/parts/p2f820.c */
-extern void hud_draw_view_frame(void); /* module prototype */
-extern void snd_update_ambient(void); /* module prototype */
-extern void view_render_frame(void); /* module prototype */
-extern void hud_draw_party_panels(int flip); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 /* Module 0002f820..0002fb80: move_reset_limits, script_run_timed_triggers (switch; its jump table sits between the two), view_set_palette_set (early return jumps to script_run_timed_triggers's ret; the tail call to view_redraw_screen falls through), view_redraw_screen. The palette-colour calls of view_redraw_screen go through the helper macros Q1/Q2: their argument p is the stack temporary the original stores and reloads */
 /* view_redraw_screen @ 0002f8fc: redraw the whole main screen: frame, compass, view, panels, palette and the cursor; then flip pages */
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
+extern void res_sprite_free(int);
+extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
-extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
-extern short g_held_item;
-extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
+extern int g_res_base_hud;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
+
+
 /* Q1/Q2 were static helpers that the compiler expanded in line; 10.0a emits every referenced static out of line, so they are macros */
 #define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
@@ -1308,16 +1330,16 @@ void move_reset_limits(void)
     g_move_limit_3 = 0xa0; g_move_limit_4 = 0x50; g_move_limit_5 = 0x50;
 }
 
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
+extern void res_sprite_free(int);
+extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
-extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
-extern short g_held_item;
-extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
+extern int g_res_base_hud;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
 
- extern void script_run_trigger(int);
-extern int g_timed_script_phase, g_timed_script_mark;
+
+
+
+
 void view_redraw_screen(void);
 void script_run_timed_triggers(void)
 {
@@ -1340,13 +1362,13 @@ void script_run_timed_triggers(void)
     }
 }
 
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
+extern void res_sprite_free(int);
+extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
-extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
-extern short g_held_item;
-extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
+extern int g_res_base_hud;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
+
+
 
 void view_set_palette_set(int m)
 {
@@ -1356,13 +1378,13 @@ void view_set_palette_set(int m)
     view_redraw_screen();
 }
 
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
+extern void res_sprite_free(int);
+extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
-extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
-extern short g_held_item;
-extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
+extern int g_res_base_hud;
+extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
+
+
 
 void view_redraw_screen(void)
 {
@@ -1417,8 +1439,8 @@ void view_redraw_screen(void)
 #undef Q1
 #undef Q2
 /* ---- from build/var/mod/parts/p2fb80.c */
-extern void hud_msg_draw(void); /* module prototype */
-extern void hud_msg_expire(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* game_pause @ 0002fb80: pause the game until P is pressed again (the message pointer is read before the timer call) */
 /* game_pause @ 0002fb80: pause the game until P is pressed again */
 char *strcpy(char *, const char *);
@@ -1446,18 +1468,18 @@ void game_pause(void)
 }
 
 /* ---- from build/var/mod/parts/p2fc14.c */
-extern void hud_msg_draw(void); /* module prototype */
-extern void hud_msg_expire(void); /* module prototype */
-extern void story_event_dispatch(void); /* module prototype */
-extern void party_expire_hand_timers(void); /* module prototype */
-extern void hud_expire_spell_panels(void); /* module prototype */
-extern void clock_advance_time(void); /* module prototype */
-extern void snd_update_ambient(void); /* module prototype */
-extern void view_render_frame(void); /* module prototype */
-extern void hud_draw_party_panels(int flip); /* module prototype */
-extern void move_clamp_axis(int i); /* module prototype */
-extern void script_run_timed_triggers(void); /* module prototype */
-extern void game_pause(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define g_text_buf ((char *)g_text_buf)
 #define sys_wait_ticks ((int (*)(unsigned, int))sys_wait_ticks)
 int abs(int);
@@ -1465,19 +1487,19 @@ int abs(int);
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 void *memset(void *, int, unsigned); int sprintf(char *, const char *, ...);
-extern int pf_key_is_down(int), pf_key_peek(void), pf_shift_state(int), pf_ticks(void), kbd_take_space(void);
-extern void mouse_poll_move_input(void), save_quick_load(void), save_quick_save(void);
-extern void sys_frame_mark(void), party_expire_effects(void), party_motion_update(void), door_anim_step(void);
-extern void gfx_page_show(int), snd_sfx_flush_queue(void), game_menu(void);
-extern void ui_click_dispatch(void), mouse_toggle_capture(void);
+extern int pf_ticks(void);
+
+
+extern void gfx_page_show(int);
 
 
 
-extern short g_move_intent_a, g_move_intent_b, g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5, g_pause_requested, g_menu_request;
+
+extern short g_pause_requested;
 extern short g_move_vel[], g_move_accel[], g_move_decel[];
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing; extern unsigned g_pending_story_event;
 extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; extern char g_msg_text[2048];
-extern unsigned char g_msg_pending, g_opt_step_movement, g_mouse_toggle_request;
+
 void game_main_loop(void)
 {
     int i;
@@ -1638,7 +1660,7 @@ void gfx_clear_both_pages(void)
 /* sys_check_disk_space @ 000302f0: check the free disk space at start-up and warn or exit */
 struct DF { unsigned short total, avail, spc, bps; };
 extern unsigned _dos_getdiskfree(unsigned, struct DF *); extern void exit(int), pf_dos_print(char *), pf_key_get(void);
-extern char *g_msg_disk_low_1, *g_msg_disk_low_2, *g_msg_disk_low_3, *g_msg_disk_warn_1, *g_msg_disk_warn_2, *g_msg_disk_warn_3, *g_msg_disk_warn_4, *g_msg_disk_warn_5, *g_msg_disk_warn_6, *g_msg_press_any_key, *g_msg_disk_unknown_1, *g_msg_disk_unknown_2, *g_msg_disk_unknown_3, *g_msg_disk_unknown_4, *g_msg_disk_unknown_5, *g_msg_disk_unknown_6, *g_msg_disk_unknown_7;
+
 void sys_check_disk_space(void)
 {
     struct DF d; unsigned free;
@@ -1675,14 +1697,14 @@ void sys_check_disk_space(void)
 }
 
 /* ---- from build/var/mod/parts/p30440.c */
-extern void gfx_clear_both_pages(void); /* module prototype */
-extern void sys_check_disk_space(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #define res_load ((void (*)(char *, int))res_load)
 /* game_init @ 00030440: start the game: title, palette, music, load or create the party, set up the view; resume a saved game (arg) when one exists */
 void *memset(void *, int, unsigned);
-extern void sys_init(char *, int), ui_set_msgbox_style(char *, int, char), gfx_set_mode(int), gfx_set_palette(unsigned char *), options_load(void), snd_music_set_volume(int);
+extern void sys_init(char *, int), gfx_set_palette(unsigned char *);
 extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
-extern void sys_quit_enable(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), res_lock(char *, int), mouse_init_cursor(void), cursor_show(void), level_enter(int);
+extern void res_lock(char *, int);
 extern char *g_cfg; extern int g_res_base_hud;
 extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
 void game_init(int arg)
@@ -1725,15 +1747,15 @@ void game_init(int arg)
 
 #undef res_load
 /* ---- from build/var/mod/parts/p305b4.c */
-extern void game_main_loop(void); /* module prototype */
-extern void game_init(int arg); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* game_exit @ 000305b4: shut down and exit; main @ 00030608 (round 61 blind rewrite: the party position cells are records { unsigned short f; short i; } - the two records take four zero-savings memory nodes out of the level / n / x / y tie). main ends in game_exit(-1), expanded in line, so both live in this file. */
 char *getenv(const char *); int atoi(const char *); void exit(int);
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y, g_ray_y, g_ray_origin_x, g_view_cos, g_view_sin;
-extern int g_ray_step_a, g_ray_step_b, g_ray_step_c, g_view_scale, g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y;
+
+
 extern int g_quest_flags[8];
 #include "world.h"
 struct POS { unsigned short f; short i; };
@@ -1755,8 +1777,8 @@ void game_exit(int code)
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y, g_ray_y, g_ray_origin_x, g_view_cos, g_view_sin;
-extern int g_ray_step_a, g_ray_step_b, g_ray_step_c, g_view_scale, g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y;
+
+
 extern int g_quest_flags[8];
 extern int g_party_facing; extern unsigned g_pending_story_event;
 

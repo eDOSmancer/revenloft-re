@@ -1,4 +1,5 @@
 #include "farproc.h"
+#include "c2pf.h"
 /* Module: res_load_sound_block, res_free_sound_block */
 /* ---- from build/var/mod/parts/p474e0.c */
 /* res_load_sound_block @ 000474e0: read a sound bank entry: copy the 0x1c-byte header that hdr+5 points at into a new

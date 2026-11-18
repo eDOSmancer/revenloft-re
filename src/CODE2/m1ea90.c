@@ -2,6 +2,12 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 void *g_credits_lines[17];
 /* BSS end */
+#include "c2eng.h"
+#include "c2front.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2pf.h"
+#include "c2snd.h"
 /* Module: credits_alloc_lines, credits_free_lines, credits_scroll_in_line, credits_draw_lines, credits_run */
 /* ---- from build/var/mod/parts/p1ea90.c */
 /* credits_alloc_lines @ 0001ea90 */
@@ -61,8 +67,8 @@ void credits_draw_lines(int n, int flag)
 /* ---- from build/var/mod/parts/p1ec1c.c */
 /* credits_run @ 0001ec1c: the end-game credits scroll: fade the COLORS palette in, scroll the text until a click or key, then clean up */
 #include "snd.h"
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), pal_load(unsigned char *, int, int, char *, int), pal_fill(char *, int, char, char, char, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), credits_alloc_lines(void), sys_frame_mark(void), credits_draw_lines(int, int), pf_video_copy_rect(int, int, int, int, int, int, int), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), gfx_clear_both_pages(void), game_exit(int);
-extern int mouse_poll_buttons(void), pf_key_peek(void);
+extern void pf_video_copy_page(int), pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+
 extern int g_draw_page, g_res_base_hud, g_snd_base_ui; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
 void credits_run(void)
 {

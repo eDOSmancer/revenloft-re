@@ -3,13 +3,18 @@
 struct SKY **g_sky_sets;
 short g_sky_tile_base[10];
 /* BSS end */
+#include "c2gfx.h"
+#include "c2party.h"
+#include "c2res.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Module: view_draw_sky, shade_build_indoor, shade_build_table, shade_build_fog, light_party_boost, shade_set_ambient, shade_set_boost, sky_hourly_update */
 /* ---- from build/var/mod/parts/p414b0.c */
 /* view_draw_sky @ 000414b0: draw the outdoor sky for sky set n: the cloud band (random tiles, darker at night) then the sky pictures (sun, moon, mountains) placed by the view angle, wrapping round 360 degrees */
 #include "world.h"
 struct SKY { short id, ang, w, y; };
 extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;
-extern void gfx_set_clip(int, int, int, int), gfx_draw_res_mono(int, int, int, int, int, unsigned char), gfx_draw_res_mono_clipped(int, int, int, int, int, unsigned char);
+
 extern void srand(unsigned); extern unsigned rand(void); extern int pf_ticks(void);
 void view_draw_sky(int n)
 {
@@ -63,7 +68,7 @@ void view_draw_sky(int n)
 /* ---- from build/var/mod/parts/p418b4.c */
 /* shade_build_indoor @ 000418b4: build the shading table for the indoor light level lvl: per distance step the dithered shade pair, full darkness (8) beyond the view distance, and the floor/ceiling fade bytes for the near half */
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
-extern signed char g_view_row_shade_rev[], g_view_row_shade[];
+
 void shade_build_indoor(int lvl)
 {
     int i, n, v, l9; signed char c1, c2;
@@ -144,7 +149,7 @@ void shade_build_table(int lvl, int dark)
 /* ---- from build/var/mod/parts/p41c58.c */
 /* shade_build_fog @ 00041c58: build the fog shading table for fog density p: clear near band, solid fog far band, a linear ramp between (dithered pairs), and the matching floor/ceiling fade bytes */
 extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
-extern signed char g_view_row_shade_rev[], g_view_row_shade[];
+
 void shade_build_fog(int p)
 {
     int a, b, i, n1, v, a1, s, t, u; signed char c1, c2;
@@ -206,7 +211,7 @@ int light_party_boost(void)
 /* ---- from build/var/mod/parts/p41edc.c */
 /* shade_set_ambient, shade_set_boost: music volume / sound volume setters (this module looks unoptimised) */
 extern int light_party_boost(void); extern void shade_build_table(int, int);
-extern int g_light_boost, g_ambient_level;
+
 void shade_set_ambient(int v)
 {
     g_ambient_level = v;

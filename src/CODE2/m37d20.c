@@ -1,4 +1,7 @@
 #include "farproc.h"
+#include "c2ail.h"
+#include "c2pf.h"
+#include "c2snd.h"
 /* Module: snd_sfx_init, snd_sfx_shutdown, snd_sfx_play, snd_sfx_stop, snd_sfx_read_block, snd_sfx_free_block, snd_sfx_set_enabled,
    snd_sfx_set_res_type, snd_sfx_is_playing, snd_sfx_queue, snd_sfx_queue_pan_stub, snd_sfx_flush_queue */
 /* ---- from build/var/mod/parts/p37d20.c */
@@ -67,11 +70,11 @@ void snd_sfx_init(char *name, int a, int b, int c, int d)
 /* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+
 void snd_sfx_play(int);
 void snd_sfx_shutdown(void)
 {
@@ -83,8 +86,8 @@ void snd_sfx_shutdown(void)
     }
 }
 
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
-extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+
+
 
 
 void snd_sfx_play(int a)
@@ -105,11 +108,11 @@ void snd_sfx_play(int a)
 /* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+
 void snd_sfx_play(int);
 void snd_sfx_stop(void)
 {
@@ -121,7 +124,7 @@ void snd_sfx_stop(void)
 /* ---- from build/var/mod/parts/p38020.c */
 /* snd_sfx_read_block, snd_music_read_block: read a length-prefixed block from a file into a fresh buffer */
 extern void *mem_alloc(int);
-extern int g_snd_sfx_ready, g_snd_music_ready;
+
 void *snd_sfx_read_block(int unused, int fd)
 {
     int n; void *p;
@@ -137,20 +140,20 @@ void *snd_sfx_read_block(int unused, int fd)
 
 /* ---- from build/var/mod/parts/p38078.c */
 /* snd_sfx_free_block, snd_music_free_block */
-extern void mem_free(void *);
-extern int g_snd_sfx_ready, g_snd_music_ready;
+
+
 void snd_sfx_free_block(void *p) { if (g_snd_sfx_ready && p) mem_free(p); }
 
 /* ---- from build/var/mod/parts/p38098.c */
-extern void snd_sfx_play(int a); /* module prototype */
+ /* module prototype */
 /* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+
 
 
 void snd_sfx_set_enabled(unsigned char on)
@@ -165,19 +168,19 @@ void snd_sfx_set_enabled(unsigned char on)
 
 /* ---- from build/var/mod/parts/p380dc.c */
 /* snd_sfx_set_res_type @ 000380dc: setter */
-extern int g_snd_sfx_res_type;
+
 void snd_sfx_set_res_type(int v) { g_snd_sfx_res_type = v; }
 
 /* ---- from build/var/mod/parts/p380e8.c */
-extern void snd_sfx_play(int a); /* module prototype */
+ /* module prototype */
 /* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+
 
 
 int snd_sfx_is_playing(void)
@@ -189,7 +192,7 @@ int snd_sfx_is_playing(void)
 /* ---- from build/var/mod/parts/p38110.c */
 /* snd_sfx_queue, snd_sfx_queue_pan_stub @ 00038110: queue sound id on channel ch unless a higher-priority one is pending; then the empty stub it falls into */
 struct SND { int id, vol, prio; };
-extern int g_snd_sfx_ready;
+
 void snd_sfx_queue(int id, int vol, int ch, int prio)
 {
     int ok;
@@ -203,20 +206,20 @@ void snd_sfx_queue(int id, int vol, int ch, int prio)
     }
 }
 
-extern int g_snd_sfx_ready;
+
 
 void snd_sfx_queue_pan_stub(int a, int b, unsigned char c) {}
 
 /* ---- from build/var/mod/parts/p38168.c */
-extern void snd_sfx_play(int a); /* module prototype */
+ /* module prototype */
 /* Sound interface wrappers: snd_sfx_shutdown, snd_sfx_stop, snd_sfx_is_playing, snd_sfx_set_enabled, snd_music_set_tempo, snd_sfx_play (music start: the CODE.2 copy of CODE.1 FUN_0001c4e0, snd_sfx_stop expanded inline) */
 #include "snd.h"
 #include <string.h>
-extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
+
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
 #pragma aux ail_start_digital_playback modify [eax ebx ecx edx];
-extern int g_snd_sfx_buf_seg, g_snd_sfx_res_type;
+
 
 
 void snd_sfx_flush_queue(void)

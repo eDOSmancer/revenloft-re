@@ -3,6 +3,14 @@
 unsigned char g_spell_list_tail[6095];
 char g_spell_list[33];
 /* BSS end */
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2items.h"
+#include "c2party.h"
+#include "c2spbook.h"
+#include "c2world.h"
 /* Module: party_class_level, missile_step, hud_draw_caster_icon, spellpanel_draw, spellpanel_build_list, spellpanel_toggle, spellpanel_click,
    member_give_item, thrown_item_step, thrown_item_launch, thrown_item_throw */
 /* ---- from build/var/mod/parts/p32e40.c */
@@ -63,11 +71,11 @@ void hud_draw_caster_icon(int i, int c)
 
 #undef CB
 /* ---- from build/var/mod/parts/p33024.c */
-extern void hud_draw_caster_icon(int i, int c); /* module prototype */
+ /* module prototype */
 /* spellpanel_draw @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
-extern void gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_set_colour(unsigned char *), text_draw_at(int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
-extern int party_status_icon(int);
-extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud, g_palette_set, g_draw_page;
+extern void text_set_colour(unsigned char *), text_draw_at(int, int, char *, int);
+
+extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
 #define g_member0_spell_level ((unsigned char *)((char *)&g_party + 303)) /* STANDIN: view, g_party + 0x12f */
 #define g_member0_spell_top ((unsigned char *)((char *)&g_party + 304)) /* STANDIN: view, g_party + 0x130 */
 extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095], g_spellpanel_open[]; extern char g_spell_list[33];
@@ -105,7 +113,7 @@ void spellpanel_draw(int s, int flip)
 /* ---- from build/var/mod/parts/p331c0.c */
 #define g_spell_list ((struct SP (*)[90])g_spell_list)
 /* spellpanel_build_list: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
-extern int party_wears_body_armour(int), item_is_elven_chain(int);
+
 extern void res_string_get(char *, int);
 extern int g_spellpanel_count[];
 #define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
@@ -154,7 +162,7 @@ void spellpanel_build_list(int m, int lvl)
 
 #undef g_spell_list
 /* ---- from build/var/mod/parts/p333a8.c */
-extern void spellpanel_build_list(int m, int lvl); /* module prototype */
+ /* module prototype */
 /* spellpanel_toggle @ 000333a8 */
 #include "chars.h"
 
@@ -177,7 +185,7 @@ void spellpanel_toggle(int i)
 }
 
 /* ---- from build/var/mod/parts/p33438.c */
-extern void spellpanel_build_list(int m, int lvl); /* module prototype */
+ /* module prototype */
 /* MATCH round 65 lane AV (-3s -ox -oe -oa -ot -w0, real 10.0a): 939/939. All remaining differences were pass-1 sort ties, moved with
    the copy-out-and-back lever (`c = v; v = c;` adds one use + one def = savings +4, the moves vanish after allocation) on named
    values: b (x2), the index sums / idx of the four spell arms, the new y value in the x arm. Note: y must stay in memory - its
@@ -191,7 +199,7 @@ extern void spellpanel_build_list(int m, int lvl); /* module prototype */
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
 extern unsigned char g_spellpanel_open[];
-extern char g_text_buf[], *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted;
+extern char g_text_buf[];
 extern int spell_cast(int, int), clock_game_ticks(void);
 extern void res_string_get(char *, int), hud_msg_post(char *);
 
@@ -261,7 +269,7 @@ void spellpanel_click(int s, int x, int y)
 /* ---- from build/var/mod/parts/p337e4.c */
 /* member_give_item @ 000337e4: put an item into the first free pack slot (or a hand) of party member i */
 #include "chars.h"
-extern void party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
+
 extern int g_party_x, g_party_y;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 #define EQUIP(i,k) (*(short *)(CHAR_REC(i) + 0x5c + (k) * 2))
@@ -282,15 +290,15 @@ void member_give_item(int item, int b, int i)
 #undef SLOT
 #undef EQUIP
 /* ---- from build/var/mod/parts/p3388c.c */
-extern void member_give_item(int item, int b, int i); /* module prototype */
+ /* module prototype */
 /* MATCH (round 27): alone and in module 0x32e40. The original reloads p->type before the 0x5a compare: the two compares convert p->type to different types (0x5aU unsigned, 0x58 int), so the cg CSE does not share the CONVERT (the 0x59/0x57 pair, both int, shares it). Earlier: 2 lines in module 0x32e40 (was 4): p->timer * g_member0_abilities[...] in this operand order gives the original load order of the multiply. Left: the reload of p->type between the 0x58 and 0x5a compares (ours CSEs it; the 0x59/0x57 test later shares the load in both). Tried this round: (type == 0x58 && hit || type == 0x5a && hit) && st == 1 (3 lines, +7 bytes), the fully written-out disjunction (7 lines). Earlier: NEAR MISS 677/681, 8 lines under the module flags -3s -ox -oe -oa -ot (2026-11-10): returns int, as the callers' code needs (thrown_item_launch compares the result with cmp eax,1, no cwde; with the short definition the module's one prototype made it sign-extend), and the st branch ends in an else instead of an inner return (the int version with the inner return added a mov edx,esi copy). Left: the original reloads p->type (movzx eax,[ebx+0xe]) between the 0x58 and 0x5a compares; here the load is shared (everything after is the 4-byte shift). Q1: no call between the two compares. Q2: the original's first load does not reach the second compare. Q3/Q4: n/a (no register differs). Tried 2026-11-10 (5): int return (16 lines, extra copy), int + else (8), short r (17), type as a 16-bit bitfield (37). Earlier: goto, split ifs, a volatile second read, a repeated condition, ((short *)p)[7] for the second compare (6 lines, movsx, other schedule), unsigned-short spellings, a copy q = p, two && groups (+19), a ?: form (+39). */
 #include "world.h"
 #define M00071913_a2 ((unsigned char *)&g_member0_abilities)
 #define missile_hit_monsters ((int (*)(struct O *, int))missile_hit_monsters)
 #define missile_hit_party ((void (*)(struct O *, int))missile_hit_party)
 struct O { int row, col, dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
-extern void move_step_vector(int *, int *, int, int), party_break_invisibility(int), missile_launch(int, int, int, int, int);
-extern short move_can_stand_at(int, int, int);
+extern void move_step_vector(int *, int *, int, int), missile_launch(int, int, int, int, int);
+
 
 
 struct T { unsigned short wall : 6, rest : 10; };
@@ -420,10 +428,10 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 #undef M000718e0_iO
 #undef M00071913_a2
 /* ---- from build/var/mod/parts/p33d84.c */
-extern void thrown_item_launch(int it, int flag, int ang, int who, int x, int y); /* module prototype */
+ /* module prototype */
 /* thrown_item_throw @ 00033d84 */
 
-extern int g_party_facing, g_party_x, g_party_y;
+extern int g_party_x, g_party_y;
 void thrown_item_throw(int a, int b, int dir, int d4)
 {
     int d = g_party_facing - (dir - 0x80) / 3;

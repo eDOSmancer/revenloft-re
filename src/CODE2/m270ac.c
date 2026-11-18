@@ -1,4 +1,18 @@
 #include "farproc.h"
+#include "c2amap.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2hud.h"
+#include "c2level.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2story.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Module: level_init_neighbour_offsets, level_write_checked, level_save_work, story_possessed_speaks, level_set_monster_presence, level_enter */
 /* names inside g_level_work_path (tools/dataview.py): views of the object the module defines */
 #define g_level_work_digit_hundreds (*(char *)((char *)g_level_work_path + 0x8))
@@ -7,7 +21,7 @@
 /* ---- from build/var/mod/parts/p270ac.c */
 /* level_init_neighbour_offsets @ 000270ac: fill the neighbour-offset tables for the current map width */
 #include "world.h"
-extern short g_cell_ring1[8], g_cell_ring2[16];
+extern short g_cell_ring1[8];
 void level_init_neighbour_offsets(void)
 {
     int w, w2;
@@ -42,10 +56,10 @@ void level_init_neighbour_offsets(void)
 /* ---- from build/var/mod/parts/p271d0.c */
 /* level_write_checked (write len bytes or report the error) and level_save_work: save the current level state to work\levNNN.dat: header, map rows, the two per-column object lists, monsters, items, doors, event table, map size, automap and the variable block, then the section offset table at offset 1 */
 #include "world.h"
-extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), automap_build_cells(void);
-extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), automap_notes_size(void);
-extern unsigned char g_level_save_inhibit, g_doors_moving, g_automap_cells[], g_automap_notes[];
-extern char g_level_work_path[], *g_msg_no_work_space, *g_msg_work_open_error;
+extern void pf_file_delete(char *), sys_fatal(char *);
+extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int);
+extern unsigned char g_automap_cells[], g_automap_notes[];
+extern char g_level_work_path[];
 
 
 extern unsigned short g_level_map[];
@@ -56,10 +70,10 @@ void level_write_checked(void *p, int len, int fd)
     if (pf_file_write(p, len, fd) != len) sys_fatal(g_msg_no_work_space);
 }
 
-extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), automap_build_cells(void);
-extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), automap_notes_size(void);
-extern unsigned char g_level_save_inhibit, g_doors_moving, g_automap_cells[], g_automap_notes[];
-extern char g_level_work_path[], *g_msg_no_work_space, *g_msg_work_open_error;
+extern void pf_file_delete(char *), sys_fatal(char *);
+extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int);
+extern unsigned char g_automap_cells[], g_automap_notes[];
+extern char g_level_work_path[];
 extern unsigned short g_level_map[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
@@ -152,7 +166,7 @@ int rand(void);
 extern int quest_flag_test(int); extern void hud_party_say(int, int);
 extern unsigned char g_party[];
 #define g_member0_flags (*(unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
- extern int g_level, g_speech_voice;
+ extern int g_level;
 #define CH16(o) (*(unsigned short *)((char *)&g_member0_flags + (o)))
 void story_possessed_speaks(void)
 {
@@ -177,13 +191,13 @@ void story_possessed_speaks(void)
 
 #undef CH16
 /* ---- from build/var/mod/parts/p27a68.c */
-extern void story_possessed_speaks(void); /* module prototype */
+ /* module prototype */
 /* level_set_monster_presence @ 00027a68: daily update, then decide for every monster whether it is hidden today (time of day, area, quest flags) */
 #include "world.h"
 #define M00064d80_ay ((struct O *)g_monsters)
 struct O { int row; int col; int d8; unsigned short cell, type; short timer, hp; unsigned short st; };
   extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
- extern int mon_type_is_hostile(int), quest_flag_test(int), FUN_0002c328(int, int, int, int);
+
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 void level_set_monster_presence(void)
 {
@@ -249,9 +263,9 @@ void level_set_monster_presence(void)
 
 #undef M00064d80_ay
 /* ---- from build/var/mod/parts/p281b4.c */
-extern void level_init_neighbour_offsets(void); /* module prototype */
-extern void level_save_work(int lvl); /* module prototype */
-extern void level_set_monster_presence(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* Round 42 (module 0x270ac, real 10.0a, about 900 compiles incl. climbs): matched in module context. (1) `rec` declared in the `if (from == 1)` block (49 -> 12 instruction lines: the frame slots); (2) the count loop indexes the temporary list (`(tmp + j * 10)[5]`, recipe 125: the stepped pointer is the compiler's, initialised after the zero-trip test); (3) `for (j = 0, o = 0; ...)` in both copy loops (j's zero store is scheduled ahead of the memset call); (4) `(0x80 - b2) * g_opt_distancing` operand order (recipe 89); (5) the b4 compare value held in j, not t (one conflict node fewer: flips the p / j tie at savings 6522, tietrace class A); (6) declaration order from tools/declclimb.py. A hand-rotated count loop (`j = 0; if (j < cnt) { p = tmp; do ... }`) with t also matches; not kept (unnatural). */
 /* NEAR MISS 3034/3032 under the module flags -ox -oe -ot (module 0x270ac; no -oa: the original reloads B00075618_b1.width, which is the non-oa behaviour). 2026-11-10 step 1: SHAPE 129/211 -> 24/84 by (1) the row size written `B00075618_b1.width * sizeof(short)` (unsigned multiply; gives the reload of B00075618_b1.width exactly) and (2) aggregates declared name, rec, it. Left: Q3 (allocation/slot order): the original frame has saved@0x38, tmp@0x34, old@0x30, fh@0x2c, k@0x28 = declaration order; ours old@0x38, saved@0x34, fh@0x30, tmp@0x2c = order of first use, so the slot sort input differs (c/temps.c AssignOtherLocals). Then the register rotation p/j/o in the two item-list loops (edi/ebx/ebp), likely the same allocation-order cause. In-context declaration climb (tools/modclimb.py, 87 compiles): 396 -> 389, no further. Q1 (clobbers): none (cdeclscan clean). Q2: no live-range difference found */
 /* level_enter @ 000281b4: enter level lvl: save the old one, open work\levNNN.dat (or levels.dat), read the map, the chest/item lists, entities, objects and floor items, then the triggers and the level text */
@@ -268,13 +282,13 @@ struct REC { short kind, a, b, c, d; unsigned char dir; };
 #pragma pack()
 struct ENT { short d, c, b, a; int f8; short cell, kind, timer, hp; unsigned short a1 : 1, state : 2, dir : 3, frame : 3, d5 : 5, mode : 2; };
 extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char g_level_work_path[], *g_msg_no_levels_dat;
-extern unsigned char g_world_active, g_opt_step_movement, g_opt_distancing, g_view_fog_limit, g_level_env_table[], g_level_env_light[], g_level_env_param3[];
-extern unsigned char g_doors_moving, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_automap_cells[], g_automap_notes[];
+extern unsigned char g_level_env_table[], g_level_env_light[], g_level_env_param3[];
+extern unsigned char g_portrait_dirty, g_portrait_dirty_1, g_automap_cells[], g_automap_notes[];
 extern short g_view_group_fixture[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];  
-extern void quest_flag_set(int), clock_state_push(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), snd_music_fade_out(int);
-extern void mem_free(void *), mon_snap_to_grid(void), pf_file_close(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void);
-extern void clock_state_pop(void), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), view_set_palette_set(int), story_possess_member(void), quest_flag_clear(int), script_open_door_fixture(int, int), party_check_all_down(void);
+extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *);
+
+
 extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), FUN_0002c328(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
 void level_enter(int lvl)
 {

@@ -1,4 +1,11 @@
 #include "farproc.h"
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2items.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2story.h"
+#include "c2world.h"
 /* Module: script_open_door_fixture, story_strahd_returns, story_possess_member, story_irmgarde_breaks_wall, script_run_trigger */
 
 /* ---- from build/var/mod/parts/p10010.c */
@@ -122,10 +129,10 @@ int story_irmgarde_breaks_wall(void)
 }
 
 /* ---- from build/var/mod/parts/p102a8.c */
-extern void script_open_door_fixture(int x, int y); /* module prototype */
-extern void story_strahd_returns(void); /* module prototype */
-extern void story_possess_member(void); /* module prototype */
-extern int story_irmgarde_breaks_wall(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* script_run_trigger (module 0x10010, -3s -ox -oe -oa -ot -w0): MATCH with stand-ins (round 63 lane AG); see the STANDIN comments */
 /* script_run_trigger @ 000102a8: run trigger script n: open/close/toggle doors, set wall decorations, spawn monsters, sounds, music, pictures, end the game */
 #include "world.h"
@@ -133,10 +140,10 @@ struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1,
 union POS { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short deco : 6, rest : 10; };
 extern unsigned char *g_level_trigger_scripts, g_text_buf[]; extern struct CELL g_level_map[]; extern short g_held_item; extern unsigned char g_held_item_flag;
-extern int g_draw_page, g_pending_story_event;
+extern int g_pending_story_event;
 extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
-extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int);
-extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char), cursor_hide(void), pf_video_copy_page(int), cursor_show(void), ui_draw_stone_frame(int, int, int, int, int), res_string_get(unsigned char *, int);
+extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
+extern void pf_video_copy_page(int), res_string_get(unsigned char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
 void script_run_trigger(int n)
 {

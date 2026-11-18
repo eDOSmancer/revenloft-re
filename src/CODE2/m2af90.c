@@ -9,6 +9,12 @@ short g_move_limit_1;
 short g_move_limit;
 unsigned char g_monster_dir_rank[1216];
 /* BSS end */
+#include "c2eng.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2world.h"
 /* Module: mon_pick_heading, mon_wander_next_target, mon_think_type8_stalker, mon_think_type15_static, mon_step_toward_party, mon_move_ambient, mon_is_repelled,
    mon_think, mon_move, world_step */
 /* ---- from build/var/mod/parts/p2af90.c */
@@ -17,7 +23,7 @@ unsigned char g_monster_dir_rank[1216];
    and one copy out and back on dx (dx / dy / sx tie at savings 58; tietrace forced order dx, dy, sx = MATCH). */
 #include <stdlib.h>
 void *memset(void *, int, unsigned);
-extern unsigned char g_monster_dir_rank[1216];
+
 int mon_pick_heading(int px, int py, int r, int n)
 {
     int k; int dx; int dy; int j; int sx; int sy;
@@ -89,7 +95,7 @@ void mon_wander_next_target(struct MOB *m, int b)
 }
 
 /* ---- from build/var/mod/parts/p2b27c.c */
-extern int mon_pick_heading(int px, int py, int r, int n); /* module prototype */
+ /* module prototype */
 extern void mon_wander_next_target(struct MOB *m, int b); /* module prototype */
 #define MOB T2_MOB
 /* mon_think_type8_stalker: turn monster m toward the party, then decide its next mode */
@@ -294,9 +300,9 @@ int mon_is_repelled(int a)
 #undef CH10
 #undef CHF
 /* ---- from build/var/mod/parts/p2b760.c */
-extern int mon_pick_heading(int px, int py, int r, int n); /* module prototype */
+ /* module prototype */
 extern void mon_think_type8_stalker(struct T2_MOB *m, int b); /* module prototype */
-extern int mon_is_repelled(int a); /* module prototype */
+ /* module prototype */
 #define MOB T7_MOB
 extern struct MT *g_monster_types; 
 extern struct TBL g_quest_flags;
@@ -314,7 +320,7 @@ union CELL { int w; struct { unsigned short f; short i; } h; };
 #define CY (*(union CELL *)((char *)&B00075618_b1 - 0x44))
 /* the map size as level-record members (world.h), no memory node */
 extern short g_monster_turn_step[];
-extern int pf_boot_ticks(void);
+
 extern void rng_seed_from_ticks(int), snd_sfx_queue(int, int, int, int);
 void mon_think(struct MOB *m, char *z, int n)
 {
@@ -425,7 +431,7 @@ extern void mon_think(struct T7_MOB *m, char *z, int n); /* module prototype */
 struct MOB { int row, col; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
 extern void move_step_vector(int *, int *, int, int); 
 #define g_level_map_width (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
-extern unsigned char g_opt_step_movement; 
+
 void mon_move(struct MOB *m, char *mon, char *z)
 {
     int tries, ang, sp; union FIX nx, ny, dy, dx; short xs;
@@ -502,12 +508,12 @@ extern struct MT *g_monster_types;
 extern unsigned char *g_missile_types;
 extern struct MOB g_monsters[], g_fixtures[], g_floor_items[], g_missiles[];
 
-extern int g_missile_count;
-extern unsigned char g_world_active;
+
+
 extern void combat_monster_attack(struct MOB *, struct MT *, int);
-extern void missile_step(struct MOB *, int), missile_remove(int), missile_hit_party(struct MOB *, int);
+extern void missile_step(struct MOB *, int), missile_hit_party(struct MOB *, int);
 extern int thrown_item_step(struct MOB *, int), missile_hit_monsters(struct MOB *, int);
-extern short move_can_stand_at(int, int, int);
+
 void world_step(void)
 {
     struct MT *tq; /* STANDIN: named temp for the copy below, declared first (rough-sort entry position) */

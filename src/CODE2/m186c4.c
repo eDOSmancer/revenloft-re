@@ -3,6 +3,21 @@
 int g_ui_saved_panel_right;
 int g_ui_saved_panel_left;
 /* BSS end */
+#include "c2combat.h"
+#include "c2eng.h"
+#include "c2game.h"
+#include "c2gfx.h"
+#include "c2hud.h"
+#include "c2items.h"
+#include "c2menu.h"
+#include "c2mon.h"
+#include "c2party.h"
+#include "c2pf.h"
+#include "c2script.h"
+#include "c2snd.h"
+#include "c2spell.h"
+#include "c2view.h"
+#include "c2world.h"
 /* Module: spell_item_expire, spell_effect_expire, party_expire_effects, missile_launch, missile_remove, missile_hit_monsters, missile_hit_party,
    missile_play_sound, spell_pick_direction, spell_monster_at_point, spell_pick_monster, party_give_item_or_drop, spell_conjure_hand_item, spell_play_fx,
    spell_apply_cure, spell_cast_on_member, ui_hide_side_panels, ui_restore_side_panels, spell_party_buff, spell_invisibility, spell_pray_boost,
@@ -16,7 +31,7 @@ int g_ui_saved_panel_left;
 #define g_member0_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
 #define g_member0_hand1 (*(short *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
 extern short g_spell_item_ids[];
-extern void hud_clear_hand(int, int);
+
 void spell_item_expire(int i, int k)
 {
     if (g_party[i].inv[14] == g_spell_item_ids[k]) hud_clear_hand(i, 0);
@@ -33,7 +48,7 @@ struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int strength_bo
 #pragma pack()
  extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; extern unsigned char g_portrait_dirty; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
-extern void res_string_get(char *, int), hud_msg_post(char *), shade_set_boost(int), member_add_strength(int, int);
+extern void res_string_get(char *, int), hud_msg_post(char *), member_add_strength(int, int);
 void spell_effect_expire(int who, unsigned e)
 {
     M000718e0_iO[who].effects ^= 1 << e;
@@ -95,8 +110,8 @@ void spell_effect_expire(int who, unsigned e)
 #undef M000718e0_iO
 #pragma pack()
 /* ---- from src/CODE2/f1893c.c */
-extern void spell_item_expire(int i, int k); /* module prototype */
-extern void spell_effect_expire(int who, unsigned e); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* party_expire_effects @ 0001893c: expire the party's timed effects (spell durations, hunger, condition timers) (one char base for the character record keeps the stores in source order) */
 #include "dice.h"
 #define M000718e0_iO ((char *)&g_party)
@@ -156,8 +171,8 @@ struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
 struct CHR { char p0[0x132]; unsigned short st; char p134[0x16]; int f14a; char p14e[0xc]; int f15a; char rest[0xea]; };
 extern struct MS g_missiles[]; extern struct CELL g_level_map[]; 
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-extern void party_break_invisibility(int), snd_sfx_queue(char *, int, int, int), missile_step(struct MS *, int), clock_state_push(int), view_render_frame(void), hud_draw_view_frame(void), gfx_present_page(void), clock_state_pop(void);
-extern int move_point_near_party(unsigned, unsigned);
+extern void snd_sfx_queue(char *, int, int, int), missile_step(struct MS *, int);
+
 void missile_launch(int t, int dir, int who, union FX x, union FX y)
 {
     int snd[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct MS *m;
@@ -457,7 +472,7 @@ int spell_pick_direction(int mode)
 /* Round 28 (real trace): class A. x (t1) and y (t3) tie at 958; forcing x first gives 0 lines (x EDI, y EBP). tiewhat: y's node created later (pre-sort 28 -> 0..14) or one node more at several positions. Real compiles: all declaration orders of n,k,off,b and a named p = g_draw_page ^ 1 (outside and inside the loop): no change (15) or worse. */
 /* spell_monster_at_point near miss (221/221): only the registers of the two parameters are swapped (original x=EDI, y=EBP); declaration orders of the locals do not change it; 2026-11-09: all 32 comparison spellings in both x/y orders (y-first gives 6 lines), continue-style tests, param copies tried */
 /* spell_monster_at_point @ 000194e0: find the topmost visible button of the current page under (x, y) */
-extern int mon_type_is_hostile(int), view_sprite_screen_box(void *, int);
+extern int view_sprite_screen_box(void *, int);
 extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
@@ -481,15 +496,15 @@ int spell_monster_at_point(int x, int y)
 
 #undef BTN
 /* ---- from src/CODE2/f195c0.c */
-extern int spell_monster_at_point(int x, int y); /* module prototype */
+ /* module prototype */
 #define MS T10_MS
 /* Round 36 (spell_monster_at_point in module 0x186c4, real 10.0a, 8 compiles + replay): x / y tie at 958 (two compares each, as in the original); no single removal flips it; inserts at many places, or the cross-block temp t5 moved behind b; local declaration orders (120) do not. A return variable r (8 forms) changes the code (77-78 lines). */
 /* spell_pick_monster @ 000195c0: let the player pick a visible creature with the mouse; -1 when none or cancelled (the mouse is struct MS at g_mouse, recipe 27: under the module's -oa separate shorts joined the conflict list and swapped x/y) */
-extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void);
-extern int mouse_poll_buttons(void), pf_key_peek(void);
+extern void hud_msg_post(char *), gfx_page_show_back(void);
+
 #define g_draw_list0_kind (*(short *)((char *)&g_view_draw_list + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list */
 extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct MS { short x, y, b; };
-extern char *g_cast_no_monsters, *g_cast_pick_monster;
+
 int spell_pick_monster(void)
 {
     int k, off, r, done, x, y;
@@ -532,7 +547,7 @@ int spell_pick_monster(void)
 /* ---- from src/CODE2/f196e0.c */
 /* party_give_item_or_drop @ 000196e0: give one of two items to party member i */
 #include "chars.h"
-extern void floor_item_drop(int, int, int, int, int, int, int);
+
 extern int g_party_x, g_party_y;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 int party_give_item_or_drop(int a, int b, int c, int d, int flag, int i)
@@ -562,8 +577,8 @@ int party_give_item_or_drop(int a, int b, int c, int d, int flag, int i)
    sorts and of the pass-1 conflict sort over all 10! declaration orders, build/var/r66be/sim19*.py; 7 of 7 predicted orders
    MATCH in the real 10.0a).  Two copies (13) win ok2 a register (90 lines). */
 /* spell_conjure_hand_item @ 00019790: party member i readies item `it` (a two-handed weapon 0x80, a shield 0xa5, else one hand): drop what the hands hold, set the hand slots, redraw both hand boxes and start the item's timer */
-extern unsigned char party_slot_identified(int, int);
-extern void party_set_slot_identified(int, int, int), hud_draw_hand_button(int, int, int);
+
+
 extern struct open_container g_open_container[];
 #define M000718e0_iO ((struct party_member *)&g_party)
 int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b)
@@ -651,7 +666,7 @@ int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b
 #define FX T13_FX
 /* spell_play_fx @ 00019b4c: play spell effect fx over the portrait of party member who, or over every standing member when all is set */
 struct FX { int img, x, y; unsigned char n, fr[20]; };
-extern void sys_frame_mark(void), hud_draw_party_panels(int), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), snd_sfx_flush_queue(void), sys_wait_ticks(unsigned, int);
+extern void sys_wait_ticks(unsigned, int);
 extern struct FX g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int g_res_base_hud, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 void spell_play_fx(int who, int fx, int all)
 {
@@ -700,12 +715,12 @@ void spell_play_fx(int who, int fx, int all)
 #define PC T14_PC
 #define M000718e0_iO ((struct PC *)&g_party)
 int sprintf(char *, const char *, ...);
-extern int FUN_0002c328(int, int, int, int), party_class_level(int, int);
+
 extern void hud_msg_post(char *);
 struct PC { char name[0x10]; unsigned short status; char p12[2]; unsigned char race; char p15[7]; short hp, hp_max, level[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[0x248 - 0x136]; };
 
 extern char g_text_buf[];
-extern char *g_member_still_alive, *g_member_not_resurrectable, *g_member_resurrected, *g_no_resurrect_elf;
+
 extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 #define FL1(p) (((unsigned char *)&M000718e0_iO[p].status)[1])
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
@@ -804,7 +819,7 @@ int spell_apply_cure(int spell, int m, int c)
 #undef PC
 #undef FL1
 /* ---- from src/CODE2/f1a254.c (round 62 second blind rewrite) */
-extern void spell_play_fx(int who, int fx, int all); /*-*/
+ /*-*/
 extern int spell_apply_cure(int spell, int m, int c); /*-*/
 #define MS T15_MS
 /*-*/
@@ -812,17 +827,17 @@ extern int spell_apply_cure(int spell, int m, int c); /*-*/
 /*-*/
 /*-*/
 /*-*/
-extern void hud_draw_party_panels(int), hud_msg_post(char *), hud_msg_draw(void), hud_msg_expire(void), ui_click_flush(void);
+extern void hud_msg_post(char *);
 #include "dice.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int mouse_poll_buttons(void), clock_game_ticks(void), party_class_level(int, int);
-extern unsigned char g_portrait_dirty, g_spellpanel_open, g_spellpanel_open_1; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-extern char *g_cast_pick_member;
+extern int clock_game_ticks(void);
+extern unsigned char g_portrait_dirty, g_spellpanel_open; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
+
 struct MS { short x, y, b; };
 
 extern char g_click_boxes[];
-extern int g_snd_base_combat;
+
 #define g_click_boxes ((short (*)[4])g_click_boxes)
 /*-*/
 int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, int flag, int mul)
@@ -936,7 +951,7 @@ void ui_restore_side_panels(void)
 }
 
 /* ---- from src/CODE2/f1a668.c */
-extern void spell_play_fx(int who, int fx, int all); /* module prototype */
+ /* module prototype */
 /* spell_party_buff @ 0001a668: camp overnight: fade, run the night, restore the party flags and set the wake-up timers */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
 #define g_member0_timer21 (*(int *)((char *)&g_party + 394)) /* STANDIN: view, g_party + 0x18a */
@@ -975,11 +990,11 @@ void spell_party_buff(int i)
 }
 
 /* ---- from src/CODE2/f1a794.c */
-extern void spell_play_fx(int who, int fx, int all); /* module prototype */
+ /* module prototype */
 /* spell_invisibility @ 0001a794: rest/camp: run the two-phase screen fade with the party status flags set */
 #include "chars.h"
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
-extern void hud_draw_party_panels(int);
+
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 void spell_invisibility(int i)
 {
@@ -1014,7 +1029,7 @@ void spell_invisibility(int i)
 
 #undef snd_sfx_queue
 /* ---- from src/CODE2/f1a8a0.c */
-extern void spell_play_fx(int who, int fx, int all); /* module prototype */
+ /* module prototype */
 #define member_add_strength ((int (*)(int, int))member_add_strength)
 /* spell_pray_boost @ 0001a8a0: party member i prays/meditates: fade, run the time, set the next prayer time and memorise spells; 0 when already done (n = q; n++ keeps n in the register of the quotient as in the original under the module's -oa; n = q + 1 put it in a new one) */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
@@ -1068,7 +1083,7 @@ int spell_pray_boost(int i)
 #undef CH
 #undef CH8
 /* ---- from src/CODE2/f1aa30.c */
-extern void spell_play_fx(int who, int fx, int all); /* module prototype */
+ /* module prototype */
 /* spell_study_boost @ 0001aa30: party member i studies the spell book: fade, run the time, set the next study time and learn spells; 0 when already done */
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
@@ -1124,7 +1139,7 @@ int spell_study_boost(int i)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
  extern unsigned char *level_find_cell_object(int, int);
 #include "records.h"
-extern struct view_column g_view_columns[256];
+
 
 void spell_lock_door(int i)
 {
@@ -1179,9 +1194,9 @@ void spell_knock(int i)
 #undef level_find_cell_object
 #undef snd_sfx_queue
 /* ---- from src/CODE2/f1ad24.c */
-extern void spell_item_expire(int i, int k); /* module prototype */
-extern void spell_effect_expire(int who, unsigned e); /* module prototype */
-extern void party_expire_effects(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* spell_dispel_magic @ 0001ad24: end the timed effects of party member who (-1: all four): first the 26 condition bits, then the 9 spell-effect slots */
 
  extern unsigned char g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
@@ -1214,7 +1229,7 @@ void spell_dispel_magic(int who)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 /* spell_wizard_eye @ 0001ae30: fly a missile along the view direction until it hits something (the step is an int d[2] array: d[0] = dy, d[1] = dx) */
 extern void move_step_vector(int *, int *, int, int), view_render_frame(void), gfx_present_page(void); extern short move_can_stand_at(int, int, int);
-extern int g_party_x, g_party_y, g_party_facing;
+extern int g_party_x, g_party_y;
 void spell_wizard_eye(void)
 {
     int x, y, d[2];
@@ -1396,17 +1411,17 @@ void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int k
 #undef M000698e0_b7
 
 /* ---- from src/CODE2/f1b410.c */
-extern void missile_remove(int i); /* module prototype */
+ /* module prototype */
 /* spell_flame_strike @ 0001b410: a monster dies: record the corpse, spawn loot, play the death animation */
 #include "dice.h"
 #define g_monster_types ((char *)g_monster_types)
 #define combat_damage_monster ((void (*)(void *, int, int, int, int))combat_damage_monster)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
-extern void view_render_frame(void), gfx_present_page(void), snd_sfx_flush_queue(void);
+
 #define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view, g_monsters + 0xc */
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 #define g_monster0_col_frac (*(int *)((char *)&g_monsters + 4)) /* STANDIN: view, g_monsters + 0x4 */
-extern int g_missile_count; 
+
 #define CORPSE(o) ((char *)&g_missiles + g_missile_count * 0x16 + (o))
 void spell_flame_strike(int i)
 {
@@ -1453,7 +1468,7 @@ void spell_flame_strike(int i)
 #define g_monster_types ((char *)g_monster_types)
 #define combat_damage_monster ((void (*)(char *, char *, int, int, int))combat_damage_monster)
 void *memset(void *, int, unsigned);
-extern int party_class_level(int, int); 
+
   extern int g_party_y, g_party_x; extern signed char g_turn_undead_table[];
 #define EI(k, o) (*(int *)(M00064d80_ay + (k) + (o)))
 #define EU(k, o) (*(unsigned short *)(M00064d80_ay + (k) + (o)))
@@ -1532,35 +1547,35 @@ void spell_mark_undead_visible(void)
 /* Round 64 lane AM: MATCH in module context (realcc). */
 /* NEAR MISS (round 23, module 0x186c4 -oa, 27 worklist lines) a. first difference: case 4, f13a = clock_game_ticks() + party_class_level(4, who) * 0x2a30: the multiply temp is edi in ours (orig edx, product into edi only at the end); the same at the next (x+0xa)*7 product; decision: registers of the expanded multiply whose result lives across the call (allocation), not structural; no compile spent. Earlier: 3466/3463 under -3s -ox -oe -ot (module 0x1b950 is this function alone; -ol puts who/r in the original ebx/esi, -oimert swapped them in every case: flags.csv now has the plain module set of the 0x1c6e0 neighbour), SHAPE 110, 271 byte lines (was 3472/3463, 484 lines). Structural round 2026-11-10: (1) case 0x4 adds 0x34 to g_snd_base_combat (global first, like every other case) - fixed; (2) case 0x5c had the t == -1 test reversed, so it got its own cmp eax,eax failure stub; in the original it jumps to the stub shared with 0x1a/0x19/0x29 - fixed (same form as the others). Left (allocation): case 0x1 temp in ebx there, edi here; case 0x1a spills the party_class_level result to the frame slot there, keeps it in ebx here; case 0x4 multiply by 0x2a30 uses edi as the scratch there (4 bytes longer); MASK's imul writes eax there, edx here (MASK written as kind * 0x45 + base and as a struct KT array: no change). */
 extern void missile_launch(int t, int dir, int who, union FX x, union FX y); /* module prototype */
-extern int spell_pick_direction(int mode); /* module prototype */
-extern int spell_pick_monster(void); /* module prototype */
-extern int spell_conjure_hand_item(int it, int i, int snd, int bit, int k, int a, int b); /* module prototype */
-extern void spell_play_fx(int who, int fx, int all); /* module prototype */
-extern int spell_cast_on_member(int eff, int spell, int a, int dur, int snd, int lvl, int flag, int mul); /* module prototype */
-extern void spell_party_buff(int i); /* module prototype */
-extern void spell_invisibility(int i); /* module prototype */
-extern int spell_pray_boost(int i); /* module prototype */
-extern int spell_study_boost(int i); /* module prototype */
-extern void spell_lock_door(int i); /* module prototype */
-extern void spell_knock(int i); /* module prototype */
-extern void spell_dispel_magic(int who); /* module prototype */
-extern void spell_wizard_eye(void); /* module prototype */
-extern void spell_death_spell(int who); /* module prototype */
-extern void spell_ray_fan(int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py); /* module prototype */
-extern void spell_flame_strike(int i); /* module prototype */
-extern void spell_turn_undead(int i, int evil); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* earlier note (under -oimert): 3466/3463, normalised sdiff 25: spell effect switch. Failure path of the target-picking cases needs the odd else { if (t == -1) r = -1; else r = 0; } (reproduces the original cmp eax,eax stub). Left: (1) the original keeps who live in ebx to the end of the function (returning r + who reproduces cases 0x1 and 0x1a exactly, i.e. some use of who after the switch is missing); (2) case 0x4 multiply-by-0x2a30 register choice (+4 bytes). */
 /* Round 52 (7 compiles): the +14 is the three party_class_level(..) * 0x2a30 sites: the multiply-by-constant expansion copies the call result into EDI here (mov edi,eax ... lea eax,[eax*4]; sub eax,edi; mov edi,eax) where the original copies it into EDX and builds the product in EDI (lea edi,[eax*4]; sub edi,eax); constant first, the product held in t, either site alone: code identical. Allocation of the expansion temps, not reached. */
-extern int g_party_x, g_party_y, g_party_facing, g_snd_base_combat, g_light_boost, g_see_illusions_count, g_ui_saved_panel_left, g_ui_saved_panel_right;
+extern int g_party_x, g_party_y;
 extern unsigned char g_world_active, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern short g_detect_undead_count, g_detect_magic_count; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-extern void clock_state_push(int), clock_state_pop(void), party_break_invisibility(int);
-extern void shade_set_boost(int), hud_draw_party_panels(int), party_set_slot_identified(int, int, int);
-extern void hud_party_say(int, int);
+
+
+
 #include "dice.h"
 #define g_monster_types ((char *)g_monster_types)
 #define missile_launch ((void (*)(int, int, int, int, int))missile_launch)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
-extern int party_class_level(int, int), clock_game_ticks(void);
+extern int clock_game_ticks(void);
 #undef M00064d80_ay
 #undef M000718e0_iO
 #undef g_monster_types

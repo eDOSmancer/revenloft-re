@@ -8,6 +8,15 @@ int g_automap_floor_seed;
 int g_automap_origin_col;
 int g_automap_origin_row;
 /* BSS end */
+#include "c2amap.h"
+#include "c2eng.h"
+#include "c2gfx.h"
+#include "c2items.h"
+#include "c2mon.h"
+#include "c2pf.h"
+#include "c2spell.h"
+#include "c2text.h"
+#include "c2world.h"
 /* Module: automap_centre_on_party, automap_find_fixture_at, automap_find_floor_item_at, automap_find_secret_door_at, automap_find_monster_at, automap_find_ally_at, automap_pick_wall_tile,
    automap_draw_cell, automap_draw_facing_marker, automap_draw_cell_objects, automap_draw_overlay_frame, automap_draw_backdrop, automap_draw_notes, automap_redraw_window,
    automap_build_cells, automap_draw_screen_frame, automap_notes_tail, automap_notes_size, gfx_print_counted, gfx_string_width, automap_edit_note,
@@ -72,7 +81,7 @@ extern unsigned char g_floor_items[];
 #define g_floor_item0_col_frac (*(unsigned char (*)[])((char *)&g_floor_items + 4)) /* STANDIN: view, g_floor_items + 0x4 */
 
 #define g_floor_item0_col (*(short *)((char *)&g_floor_item0_col_frac + 2)) /* STANDIN: view, g_floor_item0_col_frac + 0x2 */
-extern volatile unsigned char g_automap_live; 
+
 #define OBJ_Y(i) (*(short *)((char *)&g_floor_item0_row + (i) * 0x16))
 #define OBJ_X(i) (*(short *)((char *)&g_floor_item0_col + (i) * 0x16))
 int automap_find_floor_item_at(int x, int y, int i)
@@ -119,7 +128,7 @@ int automap_find_secret_door_at(int x, int y, int i)
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
-extern int mon_type_is_hostile(int);
+
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 #define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view, g_monsters + 0xc */
 #define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
@@ -165,7 +174,7 @@ int automap_find_monster_at(int x, int y, int i)
 /* automap_find_ally_at @ 00010934: find a visible map entity at (x, y) starting from index i (the count is a member of struct LCNT, recipe 27: not cached under the module's -oa) */
  
 #include "world.h"
-extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
+
   
 #define ENT_Y(k)  (*(short *)((char *)&g_monster0_row + (k) * 0x16))
 #define ENT_X(k)  (*(short *)((char *)&g_monster0_col + (k) * 0x16))
@@ -241,13 +250,13 @@ unsigned automap_pick_wall_tile(int p, int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p10b6c.c */
-extern unsigned automap_pick_wall_tile(int p, int x, int y); /* module prototype */
+ /* module prototype */
 /* Round 54: MATCH in module 0x106c0 (-oa): the product W * y is first kept in t (`t = g_automap_width * y; i = x + t;`), so x is loaded into the sum's own register (mov ebx,[x] / add ebx,eax); with `i = W * y; i += x;` the rest of the function was right already (4 lines), with the expression form the product took the sum's register and w / the two height bytes moved to other registers. Earlier notes (rounds 22 and before) described that cascade. */
 /* automap_draw_cell @ 00010b6c: draw automap cell (x, y) at screen (sx, sy) with the colours of its wall type */
 #include "world.h"
 #define M000698e0_b7 ((unsigned short *)&g_level_map)
- extern void gfx_draw_res(int, int, int, int, int);
-extern unsigned char g_automap_cells[], g_sprite_colour_a, g_sprite_colour_b;
+
+extern unsigned char g_automap_cells[];
   extern int g_res_base_hud;
 void automap_draw_cell(int x, int y, int sx, int sy)
 {
@@ -271,8 +280,8 @@ void automap_draw_cell(int x, int y, int sx, int sy)
    union; the zero stores precede the high-word stores in the original order) */
 /* automap_draw_facing_marker @ 00010bfc: draw the facing-direction marker on the automap */
 union FIX { int v; struct { short lo, hi; } h; };
-extern void gfx_draw_res(int, int, int, int, int), move_step_vector(int *, int *, int, int), pf_video_draw_line(int, int, int, int, int);
-extern int g_res_base_hud, g_party_facing;
+extern void move_step_vector(int *, int *, int, int);
+extern int g_res_base_hud;
 void automap_draw_facing_marker(int x, int y)
 {
     union FIX py, px; int dx, dy, k;
@@ -285,22 +294,22 @@ void automap_draw_facing_marker(int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p10cb0.c */
-extern int automap_find_fixture_at(int x, int y, int i); /* module prototype */
-extern int automap_find_floor_item_at(int x, int y, int i); /* module prototype */
-extern int automap_find_secret_door_at(int x, int y, int i); /* module prototype */
-extern int automap_find_monster_at(int x, int y, int i); /* module prototype */
-extern int automap_find_ally_at(int x, int y, int i); /* module prototype */
-extern void automap_draw_facing_marker(int x, int y); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* automap_draw_cell_objects (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH with stand-ins (round 63 lane AG): the k loop written as a guarded do-while with the hoisted px - 1 as a block-scoped local qk; see the STANDIN comments */
 #include "world.h"
-extern void gfx_draw_res(int, int, int, int, int);
 
-extern volatile unsigned char g_automap_live;
+
+
 extern unsigned char g_automap_cells[];
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 
 
-extern char *g_automap_saved_fixtures;
+
 #define g_monster0_col_frac (*(unsigned short *)((char *)&g_monsters + 4)) /* STANDIN: view, g_monsters + 0x4 */
 #define g_fixture0_col_frac (*(unsigned short *)((char *)&g_fixtures + 4)) /* STANDIN: view, g_fixtures + 0x4 */
 extern unsigned short g_fixtures, g_monsters;
@@ -363,7 +372,7 @@ void automap_draw_overlay_frame(void)
 /* ---- from build/var/mod/parts/p111a8.c */
 /* automap_draw_backdrop @ 000111a8 */
 extern void gfx_set_clip(int, int, int, int); extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_res_clip(int, int, int, int, int);
-extern int g_draw_page, g_res_base_hud;
+extern int g_res_base_hud;
 void automap_draw_backdrop(void)
 {
     int k;
@@ -422,11 +431,11 @@ void automap_draw_notes(int a, int b)
 }
 
 /* ---- from build/var/mod/parts/p1139c.c */
-extern void automap_draw_cell(int x, int y, int sx, int sy); /* module prototype */
-extern void automap_draw_cell_objects(int x, int y, int px, int py); /* module prototype */
-extern void automap_draw_overlay_frame(void); /* module prototype */
-extern void automap_draw_backdrop(void); /* module prototype */
-extern void automap_draw_notes(int a, int b); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* automap_redraw_window @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
 #include "world.h"
 extern void res_string_get(unsigned char *, int), text_draw_centred(int, int, int, unsigned char *, int);
@@ -528,8 +537,8 @@ extern unsigned short level_door_open_state(int);
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int pf_ticks(void);
-extern unsigned char g_automap_legend_tiles[], g_automap_show_notes;
-extern int g_res_base_hud, g_automap_floor_seed, g_automap_border_seed;
+extern unsigned char g_automap_legend_tiles[];
+extern int g_res_base_hud;
 extern char g_automap_text_buf[];
 void automap_draw_screen_frame(void)
 {
@@ -657,19 +666,19 @@ int gfx_string_width(unsigned char *s, int font)
 }
 
 /* ---- from build/var/mod/parts/p11ce4.c */
-extern char *automap_notes_tail(void); /* module prototype */
-extern void gfx_print_counted(char *s, int c, int n); /* module prototype */
-extern int gfx_string_width(unsigned char *s, int font); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* automap_edit_note (module 0x106c0, -3s -ox -oe -oa -ot -j -w0): MATCH (round 66 lane BC). The frame slots needed a size-2 register temp created between the 0xd branch's call result and its subtraction: the call is a statement of its own, the test and body sit in an inner block whose short local s holds the old e->len; block-local order ht, ym, nm, wd. */
 #include <ctype.h>
 #include "world.h"
 struct NOTE { short x, y, len; char p[1]; };
 extern char g_automap_notes[];
-extern int g_draw_page;
+
 
 extern int pf_key_get(void);
-extern void pf_video_blit(int, int, int, void *), text_set_pos(int, int), text_draw_char(int, int);
-extern void gfx_page_copy_region(int, int, int, int, int);
+extern void pf_video_blit(int, int, int, void *);
+
 void automap_edit_note(int x, int y, int n, void *save)
 {
     struct NOTE *e;
@@ -746,12 +755,12 @@ void automap_edit_note(int x, int y, int n, void *save)
 }
 
 /* ---- from build/var/mod/parts/p11f6c.c */
-extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
+ /* module prototype */
 /* automap_redraw_page @ 00011f6c: draw the random stone border of the automap window */
 #include "world.h"
 int rand(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
-extern int g_draw_page, g_res_base_hud;
+extern int g_res_base_hud;
 void automap_redraw_page(int a)
 {
     int x, y;
@@ -771,18 +780,18 @@ void automap_redraw_page(int a)
 }
 
 /* ---- from build/var/mod/parts/p1207c.c */
-extern void automap_edit_note(int x, int y, int n, void *save); /* module prototype */
-extern void automap_redraw_page(int a); /* module prototype */
-extern int mouse_poll_buttons(void);
-extern void gfx_set_draw_page(unsigned char), ui_click_flush(void), cursor_hide(void);
-extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char), pagestack_pop(void), cursor_show(void);
+ /* module prototype */
+ /* module prototype */
+
+
+extern void pagestack_push(unsigned char), pf_video_copy_page(unsigned char);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void res_sprite_free(void *);
 
 extern short g_mouse, g_mouse_col;
-extern short g_automap_note_btn_x0, g_automap_note_btn_y0, g_automap_note_btn_x1, g_automap_note_btn_y1;
-extern int g_draw_page;
-extern unsigned char g_gfx_show_page;
+
+
+
 void automap_note_mode(void)
 {
     int n, y;
@@ -820,18 +829,18 @@ void automap_note_mode(void)
 }
 
 /* ---- from build/var/mod/parts/p121d8.c */
-extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
-extern char *automap_notes_tail(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 #include "world.h"
 #define text_width_n ((int (*)(short *, int, int))text_width_n)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern short g_automap_del_btn_x0, g_automap_del_btn_y0, g_automap_del_btn_x1, g_automap_del_btn_y1;
+
 extern short g_mouse, g_mouse_col;
 
-extern int g_draw_page;
-extern int mouse_poll_buttons(void);
 
-extern void ui_click_flush(void), gfx_page_show(int);
+
+
+extern void gfx_page_show(int);
 void automap_delete_note_mode(void)
 {
     short *p, *q, *found;
@@ -919,7 +928,7 @@ int automap_note_label_at(int x, int y, char *out)
 #include <stdio.h>
 void *memset(void *, int, unsigned);
 extern char *mem_alloc(int);
-extern void mem_free(void *), pf_file_write(void *, int, FILE *);
+extern void pf_file_write(void *, int, FILE *);
 extern unsigned char g_crlf[];
 extern char g_automap_notes[];
 void automap_print_note_list(FILE *fp, FILE *out, int tofile)
@@ -995,21 +1004,21 @@ void automap_print_note_list(FILE *fp, FILE *out, int tofile)
 }
 
 /* ---- from build/var/mod/parts/p126e8.c */
-extern int automap_find_fixture_at(int x, int y, int i); /* module prototype */
-extern unsigned automap_pick_wall_tile(int p, int x, int y); /* module prototype */
-extern int pf_printer_ready(void); /* module prototype */
-extern int automap_note_label_at(int x, int y, char *out); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 extern void automap_print_note_list(FILE *fp, FILE *out, int tofile); /* module prototype */
 /* automap_print @ 000126e8: print the automap to the printer (fp) or write it to a file (out); under the module's -oa the merge loop walks ln[2] with p and ln[0] with a; with the shared declarations (world.h) b declared before a gives the original registers of the merge loop (round 21; the old fit copied fp into a local) */
 #include <stdio.h>
 #include "world.h"
 #define M00072246_dJ ((unsigned short *)&g_fixture0_type)
  
-extern void sys_beep(void), mem_free(void *), pf_file_write(void *, int, FILE *);
+extern void pf_file_write(void *, int, FILE *);
 extern char *mem_alloc(int);
 void *memset(void *, int, unsigned);
 
-extern unsigned char g_automap_cells[], g_automap_print_glyphs_low[], g_automap_print_glyph_solid, g_crlf[];
+extern unsigned char g_automap_cells[], g_automap_print_glyphs_low[], g_crlf[];
 
 #define W g_automap_width
 #define H g_automap_height
@@ -1114,8 +1123,8 @@ void automap_save_file(int n)
 
 #undef automap_print
 /* ---- from build/var/mod/parts/p12ae8.c */
-extern void automap_build_cells(void); /* module prototype */
-extern char *automap_notes_tail(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* automap_load_level @ 00012ae8: load the automap of level lev from WORK\LEVnnn.DAT (or restore the current level's live map); 0 when the file is missing */
 /* In module 0x106c0 (-ox -oe -oa -ot, 2026-11-10): the module defines automap_notes_tail (20 nodes) and -oe expanded it
    here; the original calls it (f11558.c now spells it with 21 nodes, TODO there). Left under -oa: in the level size
@@ -1182,20 +1191,20 @@ int automap_load_level(int lev)
 
 #undef g_automap_cells
 /* ---- from build/var/mod/parts/p12db0.c */
-extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
-extern void automap_note_mode(void); /* module prototype */
-extern void automap_delete_note_mode(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 extern void automap_print(FILE *fp, FILE *out, int tofile); /* module prototype */
-extern void automap_save_file(int n); /* module prototype */
-extern int automap_load_level(int lev); /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* automap_click @ 00012db0: automap screen: button under (x, y) with mouse buttons m: zoom level, notes, previous/next level, marks, exit */
 #include "world.h"
 struct B { short x0, y0, x1, y1; };
 extern struct B g_automap_buttons[];
 extern volatile unsigned char g_automap_live; extern unsigned char g_automap_scroll_cmd, g_automap_show_notes, g_status_tint_4[];
-extern int g_automap_level, g_level, g_draw_page, g_res_base_hud; 
-extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
-extern void gfx_page_show(int), view_redraw_screen(void), mouse_poll_move_input(void);
+extern int g_level, g_res_base_hud;
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+extern void gfx_page_show(int);
 
 void automap_click(int x, int y, int m)
 {
@@ -1315,7 +1324,7 @@ void automap_click(int x, int y, int m)
 }
 
 /* ---- from build/var/mod/parts/p134b0.c */
-extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
+ /* module prototype */
 /* MATCH (round 60, module 0x106c0 -3s -ox -oe -oa -ot): the row g_automap_origin_row a plain scalar as the original's store-back / dead reload
    show (world.h, every file of the module), and the two clamps written without the `lim` local (its cross-block node, savings 6, put
    the column ahead of the row in the savings-8 tie: tietrace class A, row first needed). */
@@ -1327,7 +1336,7 @@ extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* modul
 /* NEAR MISS (round 23, module 0x106c0 -oa, 68 worklist lines: a. first difference: the original caches the automap row g_automap_origin_row in ebx (load at entry, store back) where world.h's element form keeps it in memory; decision: contradiction 2 of "Shared declarations" (automap_centre_on_party needs the element form); no compile spent) 385/385 with -oa (-3s -ox -oe -oa -ot): the two cached globals swap registers (orig g_automap_origin_row in ebx, g_automap_origin_col in esi); automap module is -oa; 2026-11-08: extern order, symbol names and the module context (after automap_click, which matches with the same caching) do not change the cache registers; explicit locals y = g_automap_origin_row, x = g_automap_origin_col get ebx/esi right but lose the reloads at the automap_redraw_window call (29 lines) */
 /* automap_scroll @ 000134b0: scroll the automap by the arrow/page keys and redraw it */
 #include "world.h"
-extern void gfx_set_draw_page(unsigned char), gfx_page_show(int);
+extern void gfx_page_show(int);
 extern unsigned char g_automap_scroll_cmd; extern int g_draw_page; 
 void automap_scroll(void)
 {
@@ -1359,14 +1368,14 @@ void automap_scroll(void)
 }
 
 /* ---- from build/var/mod/parts/p13634.c */
-extern void automap_redraw_window(int x0, int y0, int w, int h, int t); /* module prototype */
-extern void automap_build_cells(void); /* module prototype */
-extern void automap_draw_screen_frame(void); /* module prototype */
-extern void automap_scroll(void); /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
+ /* module prototype */
 /* automap_screen @ 00013634: the automap screen: build the map, run the scroll/click loop, then free the note buffers */
 #include "world.h"
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
-extern void clock_state_push(int), gfx_page_show_back(void), gfx_set_draw_page(unsigned char), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), ui_click_dispatch(void), mem_free(void *), clock_state_pop(void);
+extern void gfx_page_show_back(void), gfx_page_show_with_item(int, short, unsigned char);
 extern unsigned char g_text_buf[], g_ui_screen; extern volatile unsigned char g_automap_live; extern unsigned char g_held_item_flag, g_automap_cells[]; extern int g_automap_level, g_level, g_draw_page; extern short g_held_item, g_mouse_buttons, g_automap_saved_fixture_count; extern char g_automap_notes[];
 void automap_screen(int unused)
 {
