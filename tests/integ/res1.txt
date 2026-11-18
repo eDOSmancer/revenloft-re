@@ -1,0 +1,28 @@
+# CODE.2 formats: every entry of every resource file RES0..RES10 (groups 0..10, opened by the start-up
+# FUN_0003f2ec) made resident by the game's FUN_0003ecb4 (its type loaders: sprites with RLE / LZW, LZSS-packed
+# blocks, sound bank entries, length-prefixed packed blocks); one line per entry: type, CRC of the block (see `res`
+# in tests/fake/code2/irq.c).  Then the start-up tables of NPCS.DAT and OBJECTS.DAT loaded again by their loaders
+# FUN_00026810 / FUN_000268c8 and hashed through their pointers (counts from the files).
+# reaches: FUN_0003ecb4 FUN_0003eb60 FUN_0003fd9c FUN_000401a8 FUN_000386c4 FUN_00038020 FUN_000474e0 FUN_00047590 FUN_00026810 FUN_000268c8
+click 200 160
+click 200 160
+frames 2
+auto 200 160 32
+res 0
+res 1
+res 2
+res 3
+res 4
+res 5
+res 6
+res 7
+res 8
+res 9
+res 10
+call FUN_00026810
+crc npcs.count B000758f4_hG 4
+crcp npcs B00072230_c4 B000758f4_hG/4*69
+call FUN_000268c8
+crc objects.count B000758e8_jC 4
+crcp objects B000755d8_aw B000758e8_jC/4*65
+call exit 77

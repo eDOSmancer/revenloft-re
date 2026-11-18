@@ -40,6 +40,7 @@ void FUN_000182ec(void) { }
 void FUN_00018304(void) { DAT_0003291a = 0; }
 int FUN_0001831c(void) { FUN_00019ae8(); if (pending()) return fk_arg(0); fk_stall(); return 0; }
 void __interrupt __far LAB_00018338(void) { }
-void FUN_00018398(void) { DAT_0003291d = 1; fk_log("irq fake: install (nothing hooked)"); }
+int fk_program_command(const char *w, int n, char a[5][48]) { w = w; n = n; a = a; return 0; }
+void FUN_00018398(void) { DAT_0003291d = 1; fk_cmd_ok = 1; fk_log("irq fake: install (nothing hooked)"); }
 void FUN_00018424(void) { DAT_0003291d = 0; }
 int FUN_00018484(void) { return DAT_0003291d; }

@@ -23,6 +23,7 @@
 
 extern int FUN_00040700(void); extern void FUN_00040738(int);                 /* ticks, set ticks */
 extern void FUN_00040bb4(void), FUN_00040c38(void); extern int FUN_00040c94(void);   /* install, restore, installed? */
+extern void FUN_000407f0(int), FUN_00040748(int);
 extern int FUN_000408bc(int), FUN_00040abc(int), FUN_00040ac8(void), FUN_00040b40(void);
 extern void __interrupt __far LAB_00040708(void);
 extern void __interrupt __far LAB_000408f8(void);
@@ -142,6 +143,24 @@ int main(int argc, char **argv)
     for (k = 0; k < 13; k++) key(0x47 + (k % 11)); t_check("held count after 11 keypad keys + 2 repeats", DAT_0005f588, 11); for (k = 0; k < 11; k++) key(0xc7 + k);
     t_check("held count after releases", DAT_0005f588, 0);
     if (mode == 'i') { inject(0x1f); soft_int9(); t_check("int 9 instruction: current key", DAT_0005f572, 0x1f); }
+
+    printf("-- every byte from port 60h (task 1.13: all branches of the handler): 01..ff in order, then E0-prefixed keys\n");
+    printf("   code: current key, last keypad key, shift bits, held count, axis, sense, pause, quit bits, space latch\n");
+    DAT_0005f0b1 = 0; B0006457c_bO = 0; B000758fc_kL = B000758fe_j6 = 0;
+    for (k = 1; k < 256; k++) {
+        key(k);
+        t_line("kb %02x: %02x %02x %x %d %d %d %d %x %d", k, DAT_0005f572, DAT_0005f571, FUN_00040abc(0xff), DAT_0005f588, B000758fc_kL, B000758fe_j6, B0006457c_bO, DAT_0005f0b1, FUN_00040ac8());
+    }
+    { static const unsigned char e0[] = { 0xe0, 0x48, 0xe0, 0xc8, 0xe0, 0x1d, 0xe0, 0x9d, 0xe0, 0x38, 0xe0, 0xb8, 0xe0, 0x2a, 0xe0, 0x47, 0xe0, 0xc7, 0xe0, 0xaa };
+      for (k = 0; k < (int)sizeof e0; k++) { key(e0[k]); t_line("kb e0 seq %02x: %02x %02x %x %d", e0[k], DAT_0005f572, DAT_0005f571, FUN_00040abc(0xff), DAT_0005f588); } }
+    printf("-- held-key list overflow: 14 distinct keys added through FUN_000407f0 (the mouse callback's path; the list has 12 bytes)\n");
+    { unsigned char save[20]; memcpy(save, B0007b6c4_dQ, sizeof save); DAT_0005f588 = 0;
+      for (k = 0; k < 14; k++) FUN_000407f0(0x60 + k);
+      t_line("count after 14 adds %d", DAT_0005f588); t_hex("list and the 8 bytes behind it", B0007b6c4_dQ, 20);
+      t_check("FUN_000408bc finds the 13th key (beyond the list)", FUN_000408bc(0x6c), 1);
+      for (k = 13; k >= 0; k--) FUN_00040748(0x60 + k);
+      t_line("count after removing them %d, current key %02x", DAT_0005f588, DAT_0005f572);
+      memcpy(B0007b6c4_dQ, save, sizeof save); DAT_0005f588 = 0; DAT_0005f572 = 0; }
 
     printf("-- divide-error handler fired through vector 0 (the saved old vector 0 is a counting stand-in)\n");
     DAT_0005f57c = fake_old0; video_calls = mouse_resets = chain0_calls = 0;

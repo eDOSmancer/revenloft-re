@@ -3,6 +3,7 @@
 
 usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [-v] [TEST ...]
        tools/refactor/testrun.py --mutate [--prog=...] [TEST ...]     (`make mutate`; run_mutation below)
+  --cover     integration tests: one more run each with the executed-function coverage armed (relink.py)
   (default)   build and run every test of tests/manifest.txt that is not marked `slow`, compare each result with its
               expected file and print a summary; exit status 1 on any difference, failure or missing expected file
   --slow      only the tests marked `slow` (hardware-timed);  --all  both
@@ -502,7 +503,7 @@ def main():
         if unit:
             for n, v in run_unit(unit, prog, cfg, verbose).items(): res[n, prog] = v
         for t in [t for t in mine if t.program]:
-            import relink; res[t.name, prog] = relink.run_test(t, prog, cfg)
+            import relink; t.want_cover = '--cover' in flags; res[t.name, prog] = relink.run_test(t, prog, cfg)
     print()
     bad = 0; counts = {}
     for t in tests:

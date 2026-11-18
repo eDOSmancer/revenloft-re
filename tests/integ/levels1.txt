@@ -1,0 +1,176 @@
+# CODE.2 formats: the game started as in world1 (CHARS of chars1, two start-up clicks), then at the main loop's quiet
+# point every level of LEVELS.DAT (0..31) loaded by the game's own loader FUN_000281b4 (which first writes the level
+# it leaves: FUN_000271fc) with one main-loop iteration after each (the view of the new level drawn), and a dump per
+# level (party, quest flags, palette, whole data segment, shown page).  At the end the level files the loader wrote
+# (WORK\LEVnnn.DAT, one per level left) as size and CRC: the level writer's serialisation of every level's state.
+# reaches: FUN_000281b4 FUN_000271fc FUN_0002f1c8
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+note level 0
+call FUN_000281b4 0
+frames 1
+dump
+note level 1
+call FUN_000281b4 1
+frames 1
+dump
+note level 2
+call FUN_000281b4 2
+frames 1
+dump
+note level 3
+call FUN_000281b4 3
+frames 1
+dump
+note level 4
+call FUN_000281b4 4
+frames 1
+dump
+note level 5
+call FUN_000281b4 5
+frames 1
+dump
+note level 6
+call FUN_000281b4 6
+frames 1
+dump
+note level 7
+call FUN_000281b4 7
+frames 1
+dump
+note level 8
+call FUN_000281b4 8
+frames 1
+dump
+note level 9
+call FUN_000281b4 9
+frames 1
+dump
+note level 10
+call FUN_000281b4 10
+frames 1
+dump
+note level 11
+call FUN_000281b4 11
+frames 1
+dump
+note level 12
+call FUN_000281b4 12
+frames 1
+dump
+note level 13
+call FUN_000281b4 13
+frames 1
+dump
+note level 14
+call FUN_000281b4 14
+frames 1
+dump
+note level 15
+call FUN_000281b4 15
+frames 1
+dump
+note level 16
+call FUN_000281b4 16
+frames 1
+dump
+note level 17
+call FUN_000281b4 17
+frames 1
+dump
+note level 18
+call FUN_000281b4 18
+frames 1
+dump
+note level 19
+call FUN_000281b4 19
+frames 1
+dump
+note level 20
+call FUN_000281b4 20
+frames 1
+dump
+note level 21
+call FUN_000281b4 21
+frames 1
+dump
+note level 22
+call FUN_000281b4 22
+frames 1
+dump
+note level 23
+call FUN_000281b4 23
+frames 1
+dump
+note level 24
+call FUN_000281b4 24
+frames 1
+dump
+note level 25
+call FUN_000281b4 25
+frames 1
+dump
+note level 26
+call FUN_000281b4 26
+frames 1
+dump
+note level 27
+call FUN_000281b4 27
+frames 1
+dump
+note level 28
+call FUN_000281b4 28
+frames 1
+dump
+note level 29
+call FUN_000281b4 29
+frames 1
+dump
+note level 30
+call FUN_000281b4 30
+frames 1
+dump
+note level 31
+call FUN_000281b4 31
+frames 1
+dump
+note level 22
+call FUN_000281b4 22
+frames 1
+dump
+call savelevel
+file WORK\LEV000.DAT
+file WORK\LEV001.DAT
+file WORK\LEV002.DAT
+file WORK\LEV003.DAT
+file WORK\LEV004.DAT
+file WORK\LEV005.DAT
+file WORK\LEV006.DAT
+file WORK\LEV007.DAT
+file WORK\LEV008.DAT
+file WORK\LEV009.DAT
+file WORK\LEV010.DAT
+file WORK\LEV011.DAT
+file WORK\LEV012.DAT
+file WORK\LEV013.DAT
+file WORK\LEV014.DAT
+file WORK\LEV015.DAT
+file WORK\LEV016.DAT
+file WORK\LEV017.DAT
+file WORK\LEV018.DAT
+file WORK\LEV019.DAT
+file WORK\LEV020.DAT
+file WORK\LEV021.DAT
+file WORK\LEV022.DAT
+file WORK\LEV023.DAT
+file WORK\LEV024.DAT
+file WORK\LEV025.DAT
+file WORK\LEV026.DAT
+file WORK\LEV027.DAT
+file WORK\LEV028.DAT
+file WORK\LEV029.DAT
+file WORK\LEV030.DAT
+file WORK\LEV031.DAT
+call exit 77
