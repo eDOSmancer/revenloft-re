@@ -724,8 +724,13 @@ int spell_caster_slot(int mode, int member)
 
 #undef CB
 #undef CW
-/* ---- spellbook_draw_list (round 71 lane FB): the cell x is x + j * 0xc (an induction of j, as spellbook_adjust_count writes it), declarations at function level in the order m, x, n, j, lev, k, ty; stand-ins marked below. Frame slots follow the unstable ShellSort of the slot-sort input (docs: lane report r71fb) */
-/* spellbook_draw_list @ 0001518c: draw the six-level spell list of member ch (portrait buttons of the party at the left, sel highlighted; per level the free points and every known spell with its count) and fade in palette pal */
+/* Draws the spell memorisation list for the spell users of kind `kind` (0 priest, 1 mage) of the party: the
+   party member buttons at the left (member `selected` highlighted, button 4 = "done"), then for each of the six
+   spell levels its number, the points available (level_points) and every known spell of the member's book
+   `cells` with its memorised count and [-] [+] buttons; the picture resource picture_res is the background
+   and palette_res the palette, which is faded in.  name_base is the string resource number of the first spell
+   name.  The visible columns are remembered in g_spellbook_rows for spellbook_adjust_count.
+   NOTE (code generation): the helper h0 and the dead stores are STANDIN constructs (see below). */
 struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
@@ -741,59 +746,59 @@ extern struct LBOX g_spellbook_list_pos[];
 extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
 extern unsigned char g_palette[], g_cursor_shapes[];
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
-void spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk, unsigned char *mx, int nm)
+void spellbook_draw_list(int kind, int selected, int picture_res, int palette_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
-    unsigned char c[3] = { 0, 0, 0 };
-    int m;
-    int h0; /* STANDIN: helper that exists only in the first RoughSortTemps input (savings 860, id between m and x): permutes the equal-savings ties there (n / j*2, ty + 2 / + 0x19 / + 0x20, the 61 group) and with them the slot-sort input; its stores are deleted by AxeDeadCode: no pass-1 node, no slot, no code */
-    int x;
-    int n;
-    int j;
-    int lev;
+    unsigned char black[3] = { 0, 0, 0 };
+    int cell_base;
+    int h0; /* STANDIN: helper that exists only in the first RoughSortTemps input (savings 860, id between cell_base and list_x): permutes the equal-savings ties there (spell / column*2, list_y + 2 / + 0x19 / + 0x20, the 61 group) and with them the slot-sort input; its stores are deleted by AxeDeadCode: no pass-1 node, no slot, no code */
+    int list_x;
+    int spell;
+    int column;
+    int level;
     int k;
-    int ty;
+    int list_y;
 
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     g_ui_colour_map[0x1b] = 0xf1;
     g_ui_colour_map[0] = 0xf0;
     text_set_colour(g_ui_colour_map);
-    gfx_draw_resource_picture(0, 0, y, 0);
-    gfx_draw_resource_picture(0xc8, 0, y + 1, 0);
+    gfx_draw_resource_picture(0, 0, picture_res, 0);
+    gfx_draw_resource_picture(0xc8, 0, picture_res + 1, 0);
     for (k = 0; k < 5; k++) {
-        if (k == 4 || spell_caster_slot(ch, k) >= 0) {
-            gfx_draw_res(k == sel, 0, k * 0x42 + 5, (int)g_res_base_hud + 0x4a + ch, 0);
-            if (k == 4) text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, g_done, 1);
-            else text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, CHAR_REC(k), 1);
+        if (k == 4 || spell_caster_slot(kind, k) >= 0) {
+            gfx_draw_res(k == selected, 0, k * 0x42 + 5, (int)g_res_base_hud + 0x4a + kind, 0);
+            if (k == 4) text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, g_done, 1);
+            else text_draw_centred((k != selected) + 1, k * 0x42 + 6, 0x30, CHAR_REC(k), 1);
         }
     }
-    for (lev = 0; lev < 6; lev++) {
-        memset(g_spellbook_rows[lev], -1, 0x14);
-        m = lev * 10;
-        x = g_spellbook_list_pos[lev].x;
-        ty = g_spellbook_list_pos[lev].y;
-        h0 = x; h0 = lev; /* STANDIN: two depth-1 stores of the helper (+20 each for h0, x, lev in the first rough sort only) */
-        sprintf(g_text_buf, g_spell_level_fmt, lev + 1);
-        text_draw_centred(x + 2, ty, 0x64, g_text_buf, 1);
-        sprintf(g_text_buf, g_spell_max_fmt, *(unsigned char *)((int)mx + lev)); /* STANDIN: int-class sum for mx[lev]: IncAndInit keeps the initialisation temp of the mx + lev accumulator as a 4-byte entry ahead of the SetOnCondition byte temps (12 entries between m and the first of them, list length 131) */
-        text_draw_centred(x + 0xe, ty, 0x64, g_text_buf, 1);
-        x += 0x2d;
-        for (n = j = 0; n < g_priest_spells_per_level[ch][lev]; n++) {
-            h0 = lev; h0 = ty; /* STANDIN: two depth-2 stores of the helper (+400 each for h0, lev, ty in the first rough sort only) */
-            if (sk[m + n].memorised == 0xf) continue;
-            text_draw_at(x + j * 0xc, ty + 2, "[-] [+]", 1);
-            text_draw_at(x + j * 0xc, ty + 0x19, str_int_to_dec(sk[m + n].memorised), 1);
-            res_string_get(g_text_buf, nm + lev * 10 + n);
-            text_draw_clipped(x + j * 0xc, ty + 0x20, g_text_buf, 1, 0x44);
-            g_spellbook_rows[lev][j].id = n;
-            g_spellbook_rows[lev][j].cnt = sk[m + n].memorised;
-            j++;
+    for (level = 0; level < 6; level++) {
+        memset(g_spellbook_rows[level], -1, 0x14);
+        cell_base = level * 10;
+        list_x = g_spellbook_list_pos[level].x;
+        list_y = g_spellbook_list_pos[level].y;
+        h0 = list_x; h0 = level; /* STANDIN: two depth-1 stores of the helper (+20 each for h0, list_x, level in the first rough sort only) */
+        sprintf(g_text_buf, g_spell_level_fmt, level + 1);
+        text_draw_centred(list_x + 2, list_y, 0x64, g_text_buf, 1);
+        sprintf(g_text_buf, g_spell_max_fmt, *(unsigned char *)((int)level_points + level)); /* STANDIN: int-class sum for level_points[level]: IncAndInit keeps the initialisation temp of the level_points + level accumulator as a 4-byte entry ahead of the SetOnCondition byte temps (12 entries between cell_base and the first of them, list length 131) */
+        text_draw_centred(list_x + 0xe, list_y, 0x64, g_text_buf, 1);
+        list_x += 0x2d;
+        for (spell = column = 0; spell < g_priest_spells_per_level[kind][level]; spell++) {
+            h0 = level; h0 = list_y; /* STANDIN: two depth-2 stores of the helper (+400 each for h0, level, list_y in the first rough sort only) */
+            if (cells[cell_base + spell].memorised == 0xf) continue;
+            text_draw_at(list_x + column * 0xc, list_y + 2, "[-] [+]", 1);
+            text_draw_at(list_x + column * 0xc, list_y + 0x19, str_int_to_dec(cells[cell_base + spell].memorised), 1);
+            res_string_get(g_text_buf, name_base + level * 10 + spell);
+            text_draw_clipped(list_x + column * 0xc, list_y + 0x20, g_text_buf, 1, 0x44);
+            g_spellbook_rows[level][column].id = spell;
+            g_spellbook_rows[level][column].cnt = cells[cell_base + spell].memorised;
+            column++;
         }
-        x = h0; ty = n; ty = lev; /* STANDIN: dead stores (x and ty are reloaded at the loop top): the read keeps h0 through InsDead, +20 each for x, ty, n, lev in the first rough sort only; deleted by AxeDeadCode */
+        list_x = h0; list_y = spell; list_y = level; /* STANDIN: dead stores (list_x and list_y are reloaded at the loop top): the read keeps h0 through InsDead, +20 each for list_x, list_y, spell, level in the first rough sort only; deleted by AxeDeadCode */
     }
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-    pal_load(g_palette, 0, (char *)pal, "COLORS.", 0x100);
-    pal_blend_toward(g_palette, 0, 0xec, 6, 3, c);
+    pal_load(g_palette, 0, (char *)palette_res, "COLORS.", 0x100);
+    pal_blend_toward(g_palette, 0, 0xec, 6, 3, black);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     g_ui_colour_map[8] = 0xf0;
     g_ui_colour_map[0x1b] = 0xf1;
@@ -819,10 +824,10 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct spell_cell *sk,
     g_draw_page ^= 1;
     pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
 }
-/* ---- from src/CODE2/f15578.c */
 #define text_set_colour ((void (*)(int))text_set_colour)
 #define pal_fade_out ((void (*)(unsigned char *, int, int, int, int, int))pal_fade_out)
-/* spellbook_leave_palette @ 00015578: reset the palette and install the identity colour map with the UI colours (gfx_remap_sprite declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
+/* Leaves the spell screens: fades the palette out and clears it, restores the colour map to the identity with the
+   UI colours (entries 0xf0-0xff and 0xed-0xef mapped back to their normal values) and resets the text colour. */
 void *memset(void *, int, unsigned);
 extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[];
@@ -858,47 +863,50 @@ void spellbook_leave_palette(void)
 
 #undef text_set_colour
 #undef pal_fade_out
-/* ---- r62ab f15698 */
-/* spellbook_adjust_count @ 00015698: click on a spell row of the six-level list of member who: raise / lower the memorised count of the spell under (x, y) within the level's points, redraw its cell and store the count in base */
+/* Handles a click at (click_x, click_y) on the spell list of kind `kind` (0 priest, 1 mage): when it hits the [-]
+   or [+] of a visible spell, raises or lowers that spell's memorised count by one, within the points of its
+   spell level (level_points) and never below 0, redraws the spell's column strip (font_res selects the
+   background picture half) and stores the new count in the member's book (cells).  name_base is the string
+   resource number of the first spell name. */
 struct LBOX2 { int x, y; };
 struct LSP2 { signed char id, cnt; };
 #define g_spellbook_list_pos ((struct LBOX2 *)g_spellbook_list_pos)
 #define g_spellbook_rows ((struct LSP2 **)g_spellbook_rows)
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level)
 extern void gfx_set_clip(int, int, int, int), gfx_draw_picture_part_clip(int, int, int, int, int); extern int res_get(int, int);
-void spellbook_adjust_count(int who, int x, int y, int font, struct spell_cell *base, unsigned char *pts, int names)
+void spellbook_adjust_count(int kind, int click_x, int click_y, int font_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
-    int j; int row; int n; int m; int lev; int d;
+    int column; int visible_column; int used_points; int cell_base; int level; int delta;
 
-    for (lev = 0; lev < 6; lev++) {
-        m = lev * 10;
-        if (x <= g_spellbook_list_pos[lev].x + 0x2d || x >= g_spellbook_list_pos[lev].x + 0xa5) continue;
-        d = 0;
-        if (y >= g_spellbook_list_pos[lev].y + 2 && y <= g_spellbook_list_pos[lev].y + 9) d = -1;
-        if (y >= g_spellbook_list_pos[lev].y + 0xd && y <= g_spellbook_list_pos[lev].y + 0x15) d = 1;
-        if (d == 0) continue;
-        row = x - (g_spellbook_list_pos[lev].x + 0x2d);
-        row /= 12;
-        if (g_spellbook_rows[lev][row].id == -1) continue;
-        n = 0;
-        for (j = 0; j < g_priest_spells_per_level[who][lev]; j++)
-            if (g_spellbook_rows[lev][j].id != -1) n += g_spellbook_rows[lev][j].cnt;
-        if (n + d > pts[lev]) continue;
-        if (d == -1 && g_spellbook_rows[lev][row].cnt == 0) return;
-        g_spellbook_rows[lev][row].cnt += d;
-        x = g_spellbook_list_pos[lev].x + 0x2d + row * 12;
-        y = g_spellbook_list_pos[lev].y;
+    for (level = 0; level < 6; level++) {
+        cell_base = level * 10;
+        if (click_x <= g_spellbook_list_pos[level].x + 0x2d || click_x >= g_spellbook_list_pos[level].x + 0xa5) continue;
+        delta = 0;
+        if (click_y >= g_spellbook_list_pos[level].y + 2 && click_y <= g_spellbook_list_pos[level].y + 9) delta = -1;
+        if (click_y >= g_spellbook_list_pos[level].y + 0xd && click_y <= g_spellbook_list_pos[level].y + 0x15) delta = 1;
+        if (delta == 0) continue;
+        visible_column = click_x - (g_spellbook_list_pos[level].x + 0x2d);
+        visible_column /= 12;
+        if (g_spellbook_rows[level][visible_column].id == -1) continue;
+        used_points = 0;
+        for (column = 0; column < g_priest_spells_per_level[kind][level]; column++)
+            if (g_spellbook_rows[level][column].id != -1) used_points += g_spellbook_rows[level][column].cnt;
+        if (used_points + delta > level_points[level]) continue;
+        if (delta == -1 && g_spellbook_rows[level][visible_column].cnt == 0) return;
+        g_spellbook_rows[level][visible_column].cnt += delta;
+        click_x = g_spellbook_list_pos[level].x + 0x2d + visible_column * 12;
+        click_y = g_spellbook_list_pos[level].y;
         gfx_set_draw_page(g_draw_page);
-        gfx_set_clip(x, y + 1, x + 0xc, y + 0x62);
-        if (lev < 3) gfx_draw_picture_part_clip(x, 0, x, 0xc, res_get(font, 0));
-        else gfx_draw_picture_part_clip(x, 0, x - 0xc8, 0xc, res_get(font + 1, 0));
+        gfx_set_clip(click_x, click_y + 1, click_x + 0xc, click_y + 0x62);
+        if (level < 3) gfx_draw_picture_part_clip(click_x, 0, click_x, 0xc, res_get(font_res, 0));
+        else gfx_draw_picture_part_clip(click_x, 0, click_x - 0xc8, 0xc, res_get(font_res + 1, 0));
         gfx_set_clip(0, 0, 0x18f, 0x13f);
-        text_draw_at(x, y + 2, "[-] [+]", 1);
-        text_draw_at(x, y + 0x19, str_int_to_dec(g_spellbook_rows[lev][row].cnt), 1);
-        res_string_get(g_text_buf, names + m + g_spellbook_rows[lev][row].id);
-        text_draw_clipped(x, y + 0x20, g_text_buf, 1, 0x44);
-        base[m + g_spellbook_rows[lev][row].id].memorised = g_spellbook_rows[lev][row].cnt;
-        gfx_page_copy_region(g_draw_page, x, y, 0xc, 0x64);
+        text_draw_at(click_x, click_y + 2, "[-] [+]", 1);
+        text_draw_at(click_x, click_y + 0x19, str_int_to_dec(g_spellbook_rows[level][visible_column].cnt), 1);
+        res_string_get(g_text_buf, name_base + cell_base + g_spellbook_rows[level][visible_column].id);
+        text_draw_clipped(click_x, click_y + 0x20, g_text_buf, 1, 0x44);
+        cells[cell_base + g_spellbook_rows[level][visible_column].id].memorised = g_spellbook_rows[level][visible_column].cnt;
+        gfx_page_copy_region(g_draw_page, click_x, click_y, 0xc, 0x64);
         return;
     }
 }
@@ -908,19 +916,19 @@ void spellbook_adjust_count(int who, int x, int y, int font, struct spell_cell *
 #undef g_spellbook_rows
 #undef g_priest_spells_per_level
 
-/* ---- from src/CODE2/f15984.c */
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
-/* spellbook_palette_peek @ 00015984 */
+/* Called while the mouse is at the screen edge on a spell screen: once (flag g_spellbook_palette_bright), loads the
+   full-brightness palette palette_res, redraws the background picture picture_res and shows it. */
 extern void gfx_page_show(int), gfx_set_palette(void *);
 extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
-void spellbook_palette_peek(int a, int b)
+void spellbook_palette_peek(int picture_res, int palette_res)
 {
     if (g_spellbook_palette_bright == 0) {
         g_spellbook_palette_bright = 1;
-        pal_load(g_palette, 0, b, "COLORS", 0x100);
+        pal_load(g_palette, 0, palette_res, "COLORS", 0x100);
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(0, 0, a, 0);
-        gfx_draw_resource_picture(0xc8, 0, a + 1, 0);
+        gfx_draw_resource_picture(0, 0, picture_res, 0);
+        gfx_draw_resource_picture(0xc8, 0, picture_res + 1, 0);
         gfx_page_show(g_draw_page);
         g_draw_page ^= 1;
         gfx_set_palette(g_palette);
@@ -928,21 +936,22 @@ void spellbook_palette_peek(int a, int b)
 }
 
 #undef pal_load
-/* ---- from src/CODE2/f15a14.c */
 #define gfx_page_show_with_item ((void (*)(int, int, int))gfx_page_show_with_item)
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette)
 #define pal_blend_toward ((void (*)(unsigned char *, int, int, int, int, unsigned char *))pal_blend_toward)
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load)
-/* spellbook_palette_dim @ 00015a14: on the first call after a level load, load the level palette (COLORS block of file f), darken entries 0..235 by 6/8 and show it, then redraw the status panel and flip pages */
+/* Counterpart of spellbook_palette_peek: when the full-brightness palette is showing, reloads palette palette_res
+   darkened to 6/8 for the entries 0-0xeb (the spell screen is normally shown dimmed), shows it and redraws the
+   page with the held item. */
 extern unsigned char g_spellbook_palette_bright, g_palette[], g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 
-void spellbook_palette_dim(int f)
+void spellbook_palette_dim(int palette_res)
 {
-    unsigned char c[3] = { 0, 0, 0 };
+    unsigned char black[3] = { 0, 0, 0 };
     if (g_spellbook_palette_bright) {
         g_spellbook_palette_bright = 0;
-        pal_load(g_palette, 0, f, "COLORS", 0x100);
-        pal_blend_toward(g_palette, 0, 0xec, 6, 3, c);
+        pal_load(g_palette, 0, palette_res, "COLORS", 0x100);
+        pal_blend_toward(g_palette, 0, 0xec, 6, 3, black);
         gfx_set_palette(g_palette);
         gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
         g_draw_page ^= 1;
@@ -953,109 +962,99 @@ void spellbook_palette_dim(int f)
 #undef gfx_set_palette
 #undef pal_blend_toward
 #undef pal_load
-/* ---- from src/CODE2/f15aa4.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define g_spellbook_rows ((void **)g_spellbook_rows)
 #define spellbook_draw_list ((void (*)(int, int, int, int, int, int, int))spellbook_draw_list)
 #define spellbook_adjust_count ((void (*)(int, int, int, int, int, int, int))spellbook_adjust_count)
-/* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
+/* Runs the spell memorisation list for spell users of kind `kind` (0 priest, 1 mage), starting with member
+   `selected`, until another member's button (or button 4, "done") is clicked; returns that button number.
+   Clicks on [-] [+] adjust the memorised counts (spellbook_adjust_count).  The mouse at the screen edge
+   brightens the palette, elsewhere it is dimmed.  The other parameters are those of spellbook_draw_list. */
 extern void *mem_alloc(int); extern void mem_free(void *);
 
  extern short g_mouse, g_mouse_col;
-int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
+int spellbook_menu(int kind, int selected, int picture_res, int palette_res, int cells, int level_points, int name_base)
 {
-    int k, sel, y, r, x;
+    int k, clicked, button_y, button_row, click_x;
     for (k = 0; k < 6; k++) g_spellbook_rows[k] = mem_alloc(0x14);
-    spellbook_draw_list(m, cur, a, b, c, d, e);
+    spellbook_draw_list(kind, selected, picture_res, palette_res, cells, level_points, name_base);
     for (;;) {
         if (!mouse_poll_buttons()) {
-            if (g_mouse_col == 0x13f || g_mouse == 0x18f) spellbook_palette_peek(a, b);
-            else spellbook_palette_dim(b);
+            if (g_mouse_col == 0x13f || g_mouse == 0x18f) spellbook_palette_peek(picture_res, palette_res);
+            else spellbook_palette_dim(palette_res);
             continue;
         }
-        spellbook_palette_dim(b);
+        spellbook_palette_dim(palette_res);
         if (g_mouse < 0xf) {
-            y = g_mouse_col - 5;
-            sel = y / 0x42;
-            r = y % 0x42;
-            if (r >= 0 && r < 0x30 && sel != cur) {
-                if (sel == 4) break;
-                if (spell_caster_slot(m, sel) >= 0) break;
+            button_y = g_mouse_col - 5;
+            clicked = button_y / 0x42;
+            button_row = button_y % 0x42;
+            if (button_row >= 0 && button_row < 0x30 && clicked != selected) {
+                if (clicked == 4) break;
+                if (spell_caster_slot(kind, clicked) >= 0) break;
             }
         }
-        x = g_mouse;
-        spellbook_adjust_count(m, x, g_mouse_col, a, c, d, e);
+        click_x = g_mouse;
+        spellbook_adjust_count(kind, click_x, g_mouse_col, picture_res, cells, level_points, name_base);
         while (mouse_poll_buttons()) ;
     }
     spellbook_leave_palette();
     for (k = 0; k < 6; k++) mem_free(g_spellbook_rows[k]);
-    return sel;
+    return clicked;
 }
 
 #undef g_spellbook_rows
 #undef spellbook_draw_list
 #undef spellbook_adjust_count
-/* ---- from src/CODE2/f15bdc.c */
-/* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
+/* Builds in g_spell_slots the number of spells per spell level (8 entries) that member `member` may memorise:
+   copies row table_row of slot_table (the row of the member's class level), adds the wisdom bonus slots for
+   priests (not for paladins; only at levels where the cleric table has slots), or, for mages, clears the spell
+   levels above the maximum the member's intelligence allows (mode 0 priest, 1 mage). */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
-void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
+void spellbook_slots_for_level(int mode, int member, int table_row, unsigned char *slot_table)
 {
     int k;
     memset(g_spell_slots, 0, 8);
-    memmove(g_spell_slots, tbl + row * 8, 8);
+    memmove(g_spell_slots, slot_table + table_row * 8, 8);
     if (mode == 0) {
-        if (g_party[i].cls[0] != CLASS_PALADIN) {
+        if (g_party[member].cls[0] != CLASS_PALADIN) {
             for (k = 0; k < 8; k++) {
-                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[i].ability[ABIL_WIS][AB_CUR] * 8 + k];
+                if (g_cleric_slots[table_row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[member].ability[ABIL_WIS][AB_CUR] * 8 + k];
             }
         }
-    } else if (g_mage_max_level_by_int[g_party[i].ability[ABIL_INT][AB_CUR]] != 0) {
-        for (k = g_mage_max_level_by_int[g_party[i].ability[ABIL_INT][AB_CUR]]; k < 8; k++) g_spell_slots[k] = 0;
+    } else if (g_mage_max_level_by_int[g_party[member].ability[ABIL_INT][AB_CUR]] != 0) {
+        for (k = g_mage_max_level_by_int[g_party[member].ability[ABIL_INT][AB_CUR]]; k < 8; k++) g_spell_slots[k] = 0;
     }
 }
 
-/* ---- from src/CODE2/wip/f15c84.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* Round 18: spellbook_screen_mage (13 lines): the original keeps r in esi (live across a call) and ok in edi, whose 1 is reused for the constant 1 arguments; ok = 1 at the loop top: 12 lines. */
-/* NEAR MISS module 00015aa4..00015dcf (-oa): spellbook_menu and spellbook_slots_for_level MATCH here; spellbook_screen_mage exits through spellbook_screen_priest's epilogue. Left in both spell screens: the original evaluates spellbook_slots_for_level's row argument (with the spell_caster_slot call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: spellbook_screen_priest as an if/else of two spellbook_slots_for_level calls (row expression in both) gives the right size (26 lines left: the original calls spell_caster_slot and loads the row before the class test, here after) */
 #include "chars.h"
 #define g_spellbook_rows ((void **)g_spellbook_rows)
-/* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
 
  extern short g_mouse, g_mouse_col;
 
-/* spellbook_slots_for_level @ 00015bdc: build the spell-slot table for a character */
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
 extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[], g_mage_max_level_by_int[];
 
 /* spellbook_screen_priest near miss (180/176): the first loop result r is kept in ESI in the original (callee-saved) but in EDX here; declaration order and loop phrasing do not change it; otherwise identical */
-/* spellbook_screen_priest @ 00015c84: priest spell memorisation screen for every priest in the party */
+/* The priest spell memorisation screen: runs spellbook_menu for the first member who can cast priest spells,
+   then for whichever member's button is clicked next, until "done" (4).  The slot table is the paladin or the
+   cleric one by class, row = class level - 1, and the book is the priest book (+0xba).  Returns 1 if the screen
+   was shown, 0 if no member casts priest spells. */
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *g_res_base_hud;
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
 int spellbook_screen_priest(void)
 {
-    int k, r, ok = 0;
-    for (k = 0; 4 > k; k = k + 1) { r = spell_caster_slot(0, k); if (r >= 0) break; }
-    if (0 <= r) {
-        while (k != 4) {
+    int member, class_row, ok = 0;
+    for (member = 0; 4 > member; member = member + 1) { class_row = spell_caster_slot(0, member); if (class_row >= 0) break; }
+    if (0 <= class_row) {
+        while (member != 4) {
             ok = 1;
-            r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(0, k) * 2) - 1;
-            if (CB(k, 0x15) == 1) spellbook_slots_for_level(0, k, r, g_paladin_slots);
-            else spellbook_slots_for_level(0, k, r, g_cleric_slots);
-            k = spellbook_menu(0, k, (int)g_res_base_hud + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)g_spell_slots, 0x92);
+            class_row = *(short *)(CHAR_REC(member) + 0x20 + spell_caster_slot(0, member) * 2) - 1;
+            if (CB(member, 0x15) == 1) spellbook_slots_for_level(0, member, class_row, g_paladin_slots);
+            else spellbook_slots_for_level(0, member, class_row, g_cleric_slots);
+            member = spellbook_menu(0, member, (int)g_res_base_hud + 0x30, 0xa, (int)(CHAR_REC(member) + 0xba), (int)g_spell_slots, 0x92);
         }
     }
     return ok;
@@ -1066,19 +1065,20 @@ extern void *mem_alloc(int); extern void mem_free(void *);
  extern short g_mouse, g_mouse_col;
 
 extern int party_wears_ring(int, int); extern unsigned char g_mage_slots[], g_spell_slots_l3;
-/* Round 38: MATCH (with spellbook_screen_priest): the level-index read written CHAR_REC(k) + 0x20 + call * 2 (not CHAR_REC(k) + (0x20 + call * 2)): the base side then has as many tree nodes as the call side and the code generator evaluates k * MEMBER_SIZE first (into ESI, before the call), as the original; spellbook_screen_priest the same with ok = 1 first, which also gives both functions the shared epilogue. Round 32: ok = 1 first in the loop body: the code generator then takes the 1 of spell_caster_slot(1, k) and of the - 1 from ok's register (push edi / sub eax,edi as in the original), 48 -> 36 masked lines in module. Left: the original computes k * MEMBER_SIZE before the spell_caster_slot call and keeps it in ESI (r's register); here it is computed after the call in EDX. In the twin spellbook_screen_priest that product is a CSE shared with the class byte test; 7 index forms of the CW read (array, struct, operand orders): 36-48 */
-/* spellbook_screen_mage @ 00015d34: mage spell memorisation screen for every mage in the party */
+/* The mage spell memorisation screen, like spellbook_screen_priest but for mage casters (class level row,
+   mage book at +0x6a).  A member wearing item 0x48 gets the level 3 slots doubled (g_spell_slots_l3).
+   Returns 1 if the screen was shown. */
 int spellbook_screen_mage(void)
 {
-    int k, r, ok = 0;
-    for (k = 0; k < 4; k += 1) { r = spell_caster_slot(1, k); if (0 <= r) break; }
-    if (r >= 0) {
-        while (4 != k) {
+    int member, class_row, ok = 0;
+    for (member = 0; member < 4; member += 1) { class_row = spell_caster_slot(1, member); if (0 <= class_row) break; }
+    if (class_row >= 0) {
+        while (4 != member) {
             ok = 1;
-            r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(1, k) * 2) - 1;
-            spellbook_slots_for_level(1, k, r, g_mage_slots);
-            if (party_wears_ring(k, 0x48)) g_spell_slots_l3 <<= 1;
-            k = spellbook_menu(1, k, (int)g_res_base_hud + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)g_spell_slots, 0x42);
+            class_row = *(short *)(CHAR_REC(member) + 0x20 + spell_caster_slot(1, member) * 2) - 1;
+            spellbook_slots_for_level(1, member, class_row, g_mage_slots);
+            if (party_wears_ring(member, 0x48)) g_spell_slots_l3 <<= 1;
+            member = spellbook_menu(1, member, (int)g_res_base_hud + 0x32, 0xb, (int)(CHAR_REC(member) + 0x6a), (int)g_spell_slots, 0x42);
         }
     }
     return ok;
@@ -1087,7 +1087,6 @@ int spellbook_screen_mage(void)
 #undef g_spellbook_rows
 #undef CB
 #undef CW
-/* ---- from src/CODE2/f15dd0.c */
 /* options_save @ 00015dd0: save GAME.OPT */
 extern void pf_file_delete(char *); extern int pf_file_create(char *); extern void pf_file_close(int); extern int pf_file_open_rw(char *);
 extern void ui_msgbox(char *, int); extern void pf_file_write(void *, unsigned, int);
@@ -1103,7 +1102,6 @@ void options_save(void)
     pf_file_close(h);
 }
 
-/* ---- from src/CODE2/f15e38.c */
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
 /* options_load @ 00015e38: load GAME.OPT */
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), gfx_set_palette(void *), snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int);
@@ -1123,7 +1121,6 @@ void options_load(void)
 }
 
 #undef pal_load
-/* ---- from src/CODE2/f15eec.c */
 /* options_draw @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
 extern void text_draw_at(int, int, char *, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
@@ -1151,8 +1148,6 @@ void options_draw(void)
     } while (k < 10);
 }
 
-/* ---- from src/CODE2/f16008.c */
- /* module prototype */
 /* options_draw_background @ 00016008: draw the title/character-creation background: random star field, coloured frame lines, the three boxes, then load the ten portraits */
 #include "world.h"
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette)
@@ -1251,8 +1246,6 @@ void options_drag_palette(void)
 #undef gfx_set_palette
 #undef gfx_draw_res
 #undef pal_load
-/* ---- from src/CODE2/f16444.c */
-/* ROUND 22: matches alone under the module set (-oa -j, flags.csv) and in module 0x13a78: `(0x80 - v) * g_opt_distancing` (the product into the register of 0x80 - v, as in the original); round 21 had lost it in module with the operands the other way. */
 /* options_drag_distancing @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
 #include "world.h"
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
@@ -1280,12 +1273,6 @@ void options_drag_distancing(void)
 }
 
 #undef pf_video_blit
-/* ---- from src/CODE2/f16548.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 /* options_screen @ 00016548: options screen loop: wait for a click, toggle or drag the option under the mouse, redraw; right button leaves */
 #include "world.h"
 
@@ -1334,7 +1321,6 @@ void options_screen(void)
     for (i = 0; i < 9; i++) res_sprite_free(g_ui_saved_strips[i]);
 }
 
-/* ---- from src/CODE2/f166e8.c */
 /* save_write @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
 #include <string.h>
 #define g_spellpanel_member ((int *)&g_spellpanel_member)
@@ -1474,7 +1460,6 @@ int save_write(int slot)
 #undef M000718e0_iO
 #undef pf_file_write
 #pragma pack()
-/* ---- from src/CODE2/f16c68.c */
 /* save_update_fixture_flag @ 00016c68 */
 extern unsigned char *level_find_cell_object(int, int);
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
@@ -1487,8 +1472,6 @@ void save_update_fixture_flag(void)
     if (p && p[0] == 6 && (*(int *)(p + 1) & 4) && p[6]) g_view_spin = 1;
 }
 
-/* ---- save_read (round 50) */
-/* Round 50: defined here, after save_update_fixture_flag, because the original's code for it lies here (0x16cad..0x17070): save_quick_load ends in a call of it (call + ret -> jmp) and StraightenCode pushes the head (entry up to the fh == -1 return) down behind that jump at 0x17938 (recipe 172; srcpos.csv). The body is spliced as save_update_fixture_flag's extent. Matches since round 54 (save_edit_slot_name matched; its 4 extra bytes had moved the head's jne into the body). Written like its twin save_write (the save); the frame (pos, sv, sw, no, lv, t, held, h2 at 0..0x1c) is the reverse declaration order. */
 /* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
@@ -1578,14 +1561,9 @@ int save_read(void)
 #undef M000718e0_iO
 
 
-/* ---- from src/CODE2/wip/f17070.c */
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite)
 #define pf_file_read ((void (*)(char *, int, int))pf_file_read)
-/* save_list_slots matches in module 0x13a78 (round 15): the button coordinates, x = k * 2, y = k * 0x25 + 0x15, y2 = k * 0x25 + 0x1d
-   and the table slot g_ui_saved_strips[k], are written from the counter, not kept as variables: the loop optimiser makes them
-   induction variables and puts their initial stores after the name pointer's (the original order k, ebp, x, y, off, y2);
-   `int n, k, fd` gives their frame slots. Earlier note: do-while with k = 0 first put the counter store first. */
 /* save_list_slots @ 00017070: list the ten save-game slots: read each slot name (or EMPTY) and draw the buttons */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
@@ -1616,7 +1594,6 @@ void save_list_slots(int a)
 #undef g_ui_saved_strips
 #undef gfx_grab_sprite
 #undef pf_file_read
-/* ---- from src/CODE2/f1719c.c */
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_free_slot_images @ 0001719c: free the ten sprite handles */
@@ -1625,9 +1602,6 @@ void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_fr
 
 #undef g_ui_saved_strips
 #undef res_sprite_free
-/* ---- from src/CODE2/f171b8.c */
- /* module prototype */
- /* module prototype */
 #define gfx_grab_sprite ((void *(*)(int, int, int, int, int))gfx_grab_sprite)
 /* save_draw_slot_screen @ 000171b8: redraw the character-creation background (star field and frame) and the panel of party member m */
 int rand(void);
@@ -1662,7 +1636,6 @@ void save_draw_slot_screen(int m)
 }
 
 #undef gfx_grab_sprite
-/* ---- from src/CODE2/f17378.c */
 /* save_delete_dir_files @ 00017378: delete all files of the current directory through an FCB ("???????????", DOS 13h) */
 #include <string.h>
 
@@ -1675,7 +1648,6 @@ void save_delete_dir_files(void)
     fcb_delete(g_fcb_wildcard);
 }
 
-/* ---- from src/CODE2/f173a0.c */
 /* save_copy_dir @ 000173a0: copy every file of directory src into directory dst (save-game slots); 1 on a read/write error, 0 when done or the directory is empty */
 #include <string.h>
 #include <dos.h>
@@ -1723,11 +1695,6 @@ int save_copy_dir(char *src, char *dst)
 
 #undef pf_file_read
 #undef pf_file_write
-/* ---- from src/CODE2/wip/f175cc.c */
-/* Round 54: MATCH in module context: the loop as `key = 0; while (key != 0xd) { ... }` (the do-while had the same code but one temp fewer in the slot sort input, which put key and the hoisted row*4 in each other's slots; sw.py: any single insert at 0-9 / 39-49). */
-/* Round 50 (real 10.0a, 16 compiles + slot trace): the only difference is the frame slots of key (t9) and the hoisted row*4 (t17): sw.py on the trace gives the original order after removing any one of 15 later temps of the slot input (t40 .. t62, among them the loop constants 1 / 0x64 / 0xd / 2 and OFFSET g_save_name_edit) or inserting one at input 0..9 / 39..49 (a parity question). Code-neutral rewrites tried, all unchanged (7 lines): first = 1; redraw = 1 / redraw = first = 1 / y in two statements / 0x1d + row*0x25 / != 0 / continue for the Enter test / '\r' / block-scope key / first != 0 / an unused n / a block around the loop / (char)key / strlen into n at either site / the length test as two ifs / the call inside the condition / first set before strcpy / no int* or prototype cast views. This function's 4 extra bytes ([esp+4] for key) are also what keeps save_read's head off: its jne into the body crosses this function. */
-/* Round 18: module 0x13a78 is -j (recipe 60): with -ox -oe -oa -ot -j in module context 12 -> 6 lines (key and the row*4 temp slots remain). */
-/* Formerly NEAR MISS (flags -3s -ox -oe -ot -j -w0: the ctype tests read _IsTable with movsx, so plain char is signed in this module), 219 lines from one cause: key and the hoisted row*4 temp swap stack slots ([esp] / [esp+4]; 2 bytes longer). Declaration orders, an explicit offset variable or pointer, assignment forms tried */
 /* save_edit_slot_name @ 000175cc: edit the text line of row row (save-game name): Esc returns 0, Enter copies the edited text back and returns 1; backspace deletes, printable keys append while the text fits (49 chars, 210 pixels); the first key replaces the old text */
 #include <string.h>
 #include <ctype.h>
@@ -1779,11 +1746,6 @@ int save_edit_slot_name(char *text, int row)
 #undef g_ui_saved_strips
 #undef pf_video_blit
 #undef pf_key_get
-/* ---- from src/CODE2/f177a0.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define ui_msg_panel ((void (*)(char *))ui_msg_panel)
 /* save_quick_save @ 000177a0: quick save into SAVE00\SAVE.DAT */
 int mkdir(const char *); int chdir(const char *);
@@ -1809,9 +1771,6 @@ void save_quick_save(void)
 }
 
 #undef ui_msg_panel
-/* ---- from src/CODE2/m17874.c */
- /* module prototype */
- /* module prototype */
 /* save_quick_load @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with save_read (tail call, falls through). save_read is defined after save_update_fixture_flag (round 50) */
 #include <direct.h>
 #include <string.h>
@@ -1840,12 +1799,6 @@ void save_quick_load(void)
 
 
 
-/* ---- from src/CODE2/f179e0.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_screen_save @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
@@ -1899,11 +1852,6 @@ int save_screen_save(void)
 
 #undef g_ui_saved_strips
 #undef res_sprite_free
-/* ---- from src/CODE2/f17b94.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_screen_load @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
@@ -1952,7 +1900,6 @@ int save_screen_load(void)
 
 #undef g_ui_saved_strips
 #undef res_sprite_free
-/* ---- from src/CODE2/f17d44.c */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
 /* ui_confirm_dialogue @ 00017d44: yes/no dialog: draw a stone frame from random tiles, the message and the two buttons, then wait for a click on YES (0) or NO (1) */
 int rand(void);
@@ -2008,7 +1955,6 @@ int ui_confirm_dialogue(char *msg)
 }
 
 #undef gfx_set_draw_page
-/* ---- from src/CODE2/f1803c.c */
 /* ui_msg_panel @ 0001803c */
 extern void gfx_page_show_back(void); extern void ui_draw_stone_frame(int, int, int, int, int);
 extern void gfx_draw_text_wrapped(int, int, int, int, int, int, int); extern void gfx_page_show(int);
@@ -2022,8 +1968,6 @@ void ui_msg_panel(int a)
     g_draw_page ^= 1;
 }
 
-/* ---- from src/CODE2/wip/f180ac.c */
-/* Round 64 lane AM: MATCH in module context (realcc): the row height 0x28 as the local w (divisor, argument, product), cur and old one variable in the click block, img declared last. */
 /* game_menu @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
 extern void gfx_draw_image(int, int, int, void *);
 extern void text_draw_centred(int, int, int, char *, int);
@@ -2180,7 +2124,6 @@ void game_menu(void)
     g_pause_requested = 0;
 }
 
-/* ---- module data _DATA 00056098-0005669c (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
 char *g_rest_learned_fmt = "%s LEARNED ";
 char *g_rest_hours_fmt = "RESTED %d HOURS %d MINUTES";
 char *g_rest_minutes_fmt = "RESTED %d MINUTES";
@@ -2270,4 +2213,3 @@ unsigned char g_spellbook_palette_bright = 0;
 char g_save_slot_names[551] = "QUICKSAVE";
 int g_rest_enclosed = 0;
 char g_save_dir_template[16] = "SAVE??\\SAVE.DAT";
-/* ---- end of module data _DATA */
