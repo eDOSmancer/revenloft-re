@@ -62,19 +62,19 @@ struct doll_hotspot *g_doll_hotspots;
 
 /* Views of the first record of g_container_types (record of 10 bytes: container kind +4, slot list pointer +5,
    identified bits +9), of g_encumbrance_limits and of g_open_container. */
-#define g_container_type0_kind ((unsigned char *)((char *)g_container_types + 0x4))
-#define g_container_type0_slots_v (*(short * *)((char *)g_container_types + 0x5))
-#define g_container_type0_slots_p g_container_type0_slots_v
-#define g_container_type0_idflags (*(unsigned char *)((char *)g_container_types + 0x9))
+#define g_container_type0_kind ((unsigned char *)((char *)g_container_types + 0x4)) /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_container_type0_slots_v (*(short * *)((char *)g_container_types + 0x5)) /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_container_type0_slots_p g_container_type0_slots_v /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_container_type0_idflags (*(unsigned char *)((char *)g_container_types + 0x9)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #pragma pack(1)
 #pragma pack()
 extern struct container_type g_container_types[];
 extern unsigned short g_encumbrance_limits[][5];
-#define g_encumbrance_limit_max0 (*(unsigned short *)((char *)g_encumbrance_limits + 0x8))
-#define g_open_container0_type ((unsigned char *)((char *)g_open_container + 0x1))
-#define g_open_container0_st_signed ((signed char *)((char *)g_open_container + 0x2))
-#define g_open_container0_st g_open_container0_st_signed
-#define g_open_container0_item ((unsigned char *)((char *)g_open_container + 0x3))
+#define g_encumbrance_limit_max0 (*(unsigned short *)((char *)g_encumbrance_limits + 0x8)) /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_open_container0_type ((unsigned char *)((char *)g_open_container + 0x1)) /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_open_container0_st_signed ((signed char *)((char *)g_open_container + 0x2)) /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
+#define g_open_container0_item ((unsigned char *)((char *)g_open_container + 0x3)) /* STANDIN: cast view that reproduces the original declaration of the object */
 #include "world.h"
 #include "chars.h"
 
@@ -308,7 +308,7 @@ int item_container_remove(short container, short item)
 /* party_has_item: 1 when the item in the hand, or in any slot (also inside containers) of a member who is not gone,
    is the searched item; used to test for quest items. */
 #include "chars.h"
-#define g_member0_flags (g_party[0].status)
+#define g_member0_flags (g_party[0].status) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 int party_has_item(short item)
 {
@@ -356,9 +356,9 @@ void party_remove_item(int item)
 
 #undef MEMBER_SLOT
 #include "world.h"
-#define g_container_types ((unsigned char *)&g_container_types)
+#define g_container_types ((unsigned char *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_container_type0_slots_p
-#define g_container_type0_slots_p ((char *)&g_container_type0_slots_v)
+#define g_container_type0_slots_p ((char *)&g_container_type0_slots_v) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 /* item_container_weight: Weight (half pounds) of the contents of a container type, nested containers included. Type
    0x14 holds nothing in its list: its weight is the weight of item 0x50 (the one item that fits in any container). */
@@ -381,7 +381,7 @@ int item_container_weight(int type)
 
 #undef g_container_types
 #undef g_container_type0_slots_p
-#define g_container_type0_slots_p g_container_type0_slots_v
+#define g_container_type0_slots_p g_container_type0_slots_v /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_title_bar: Draw the decorated description bar (a left end piece, a random mix of middle pieces with
    a divider every 0x50 and a right end piece) centred on the screen, with the text centred on it. The middle pieces
    are picked with rand(); inventory_describe_item reseeds the generator with the item number first so the same item
@@ -417,7 +417,7 @@ void inventory_draw_title_bar(char *text)
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
-#define g_container_types ((struct container_type *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
@@ -548,7 +548,7 @@ int party_encumbrance_level(int member)
     return 4;
 }
 
-#define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred)
+#define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred) /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_ac_badge: Draw the armour class badge of a member panel: the encumbrance icon (frame = band 0..4),
    the badge frame and the armour class number. */
  extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
@@ -561,7 +561,7 @@ void inventory_draw_ac_badge(int member)
 
 #undef text_draw_centred
 #define party_bytes ((char *)&g_party)
-#define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap)
+#define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void text_draw_centred(int, int, int, char *, int);
 
 extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
@@ -750,7 +750,7 @@ void inventory_draw_character_sheet(int member)
 #undef MEMBER_I32
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct container_type *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 extern struct open_container g_open_container[];
 
@@ -785,9 +785,9 @@ void inventory_draw_open_container(int member, int part)
 
 #undef g_container_types
 #include "world.h"
-#define g_open_container ((signed char *)g_open_container)
+#define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define party_bytes ((char *)&g_party)
-#define res_get ((unsigned char *(*)(int, int))res_get)
+#define res_get ((unsigned char *(*)(int, int))res_get) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 extern void gfx_mirror_sprite(int, unsigned char *);
 
@@ -885,9 +885,9 @@ void inventory_draw_paper_doll(int member)
 #undef DOLL_S16
 #undef ITEM_TABLE
 #undef ITEM_ICON
-#define g_open_container ((unsigned char *)g_open_container)
+#define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_open_container0_st
-#define g_open_container0_st ((unsigned char *)g_open_container0_st_signed)
+#define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
 /* inventory_open_container_anim: Open the container window of the member's off hand: record the open container
@@ -912,14 +912,14 @@ void inventory_open_container_anim(int member, int kind, int type, int item)
 
 #undef g_open_container
 #undef g_open_container0_st
-#define g_open_container0_st g_open_container0_st_signed
+#define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_pending_story_event, g_draw_page;
 
 extern int g_draw_page, g_pending_story_event; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "records.h"
-#define g_open_container ((unsigned char *)g_open_container)
+#define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_open_container0_st
-#define g_open_container0_st ((unsigned char *)g_open_container0_st_signed)
+#define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern struct cursor_state g_cursor;
 /* inventory_close_container_anim: Close the open container window of a member: play the lid frames backwards
    (state 3 .. 0), refreshing the window region after each, then mark the slot closed (all three bytes 0xff). */
@@ -945,7 +945,7 @@ void inventory_close_container_anim(int member)
 
 #undef g_open_container
 #undef g_open_container0_st
-#define g_open_container0_st g_open_container0_st_signed
+#define g_open_container0_st g_open_container0_st_signed /* STANDIN: cast view that reproduces the original declaration of the object */
 #include "world.h"
 #define party_bytes ((char *)&g_party)
 
@@ -1026,7 +1026,7 @@ int container_accepts_kind(unsigned outer_kind, int inner_kind)
 
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct container_type *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define party_records ((struct party_member *)&g_party)
 
 /* container_put_item: Put an item (with its identified flag) into the first free slot of the container carried in
@@ -1229,7 +1229,7 @@ void inventory_toggle_sheet(int member, int mode)
 
 #include "world.h"
 #include "records.h"
-#define g_container_types ((struct container_type *)&g_container_types)
+#define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 
 extern struct open_container g_open_container[];
 extern struct cursor_state g_cursor;
@@ -1452,7 +1452,7 @@ int inventory_click_doll(int member, int x, int y, int click)
 #undef MEMBER_INV
 #pragma pack()
 #include "world.h"
-#define g_open_container ((unsigned char (*)[4])g_open_container)
+#define g_open_container ((unsigned char (*)[4])g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define party_bytes ((unsigned char *)&g_party)
 void *memmove(void *, const void *, unsigned);
 struct owned_record { unsigned short unk_lo : 11, owner : 3, unk_hi : 2; char unk_02[0x14]; };
@@ -1681,7 +1681,7 @@ void inventory_show_ailments(int member)
 }
 
 #undef party_records
-#define g_open_container ((signed char *)g_open_container)
+#define g_open_container ((signed char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 #define party_bytes ((char *)&g_party)
 
 extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
