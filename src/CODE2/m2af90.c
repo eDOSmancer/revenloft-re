@@ -16,595 +16,629 @@ unsigned char g_monster_dir_rank[1216];
 #include "c2party.h"
 #include "c2pf.h"
 #include "c2world.h"
-/* Module: mon_pick_heading, mon_wander_next_target, mon_think_type8_stalker, mon_think_type15_static, mon_step_toward_party, mon_move_ambient, mon_is_repelled,
-   mon_think, mon_move, world_step */
-/* ---- from build/var/mod/parts/p2af90.c */
-/* mon_pick_heading @ 0002af90: rank the four step directions towards (dx, dy) (16.16) and return the direction ranked 4 - n (random when n == 4) */
-/* Round 70 (lane BS): under the module set -oa (was -oimert -s alone): both signs as `s = d < 0 ? -1 : d > 0;`, dx declared before dy,
-   and one copy out and back on dx (dx / dy / sx tie at savings 58; tietrace forced order dx, dy, sx = MATCH). */
+/* Monster movement and the per-frame world step.  Entry points: world_step (steps every monster, fixture,
+   thrown floor item and missile once per game frame), mon_think (a monster chooses a heading and a mode),
+   mon_move and mon_move_ambient (move it), mon_pick_heading (rank the four compass headings towards a target).
+   A monster record (22 bytes, struct monster in records.h) is viewed through a separate local struct in each
+   function below: position as 16.16 fixed point row and column (the cell is the high half), the flags word
+   copied from the monster type (hunting / waiting / erratic / flees / slow ...), the cell index, type, a timer
+   that counts down between actions, a count (hit points) and a bit-field word: move_pending, attack_phase
+   (0 none, 1 attack starts, 2 attack finished), heading (0..7, 45 degree steps), frame (animation frame), top
+   (a small counter / mode).  Headings 0, 2, 4, 6 are the compass directions: 0 = row + 1, 2 = column + 1,
+   4 = row - 1, 6 = column - 1. */
+#define MONSTER_RECORD_SIZE 0x16
+#define MONSTER_TYPE_SIZE 0x45          /* bytes of a monster type record */
+#define MONSTER_TYPE_HIT_DICE 0x1d      /* offset of its hit dice */
+#define MONSTER_TYPE_FLAGS 0x3a         /* offset of its flags word (MTYPE_UNDEAD ...) */
+#define OBJECT_TYPE_SIZE 7              /* bytes of a fixture / missile type record; byte 5 is its frame count */
+#define NO_MONSTER 0x190                /* monster index larger than any real one: nothing is ignored */
+#define STEP_LENGTH 0x5000              /* a monster step: 5/16 cell in 16.16 */
+#define DEGREES_PER_HEADING 45
+#define DEGREES_FULL 0x168
+#define MONSTER_ABSENT_FLAG 0x2000000   /* flags word: not present (dead or hidden today) */
+#define MONSTER_FLEES 0x10              /* flags word: runs away instead of attacking */
+#define MONSTER_SLOW 0x80               /* flags word: waits three times as long between actions */
+#define MONSTER_AMBIENT 0x4000000       /* flags word: moves with mon_move_ambient */
+#define MONSTER_HUNTING 0x10000000      /* flags word: follows the party */
+#define MONSTER_WAITING 0x20000000      /* flags word: has lost the party, stands still */
+#define MONSTER_ERRATIC 0x40000000      /* flags word: moves in random directions */
+#define MONSTER_ACTIVE_MASK 0x70000000  /* any of the three movement states */
+#define NEAR_DISTANCE 0xa0000           /* 10 cells in 16.16: the monster notices the party */
+#define FAR_DISTANCE 0xd0000            /* 13 cells: it loses it again */
+#define ATTACK_DISTANCE 0x15000         /* about 1.3 cells: close enough to attack */
+/* Rank the four compass headings by how well they lead to a target (col_delta, row_delta) away (16.16 fixed point):
+   the heading along the longer axis ranks 4, then 3, 2, 1 (the other axis, then the two away from the target);
+   targets on an axis give 3, 2, 1.  Returns the heading with rank 4 - choice (choice 0: the best, 1: the second
+   best, ...), or the unchanged `heading` when nothing has that rank; choice 4 returns a random heading 0..7.
+   The ranks are left in g_monster_dir_rank. */
 #include <stdlib.h>
 void *memset(void *, int, unsigned);
 
-int mon_pick_heading(int px, int py, int r, int n)
+int mon_pick_heading(int col_delta, int row_delta, int heading, int choice)
 {
-    int k; int dx; int dy; int j; int sx; int sy;
+    int wanted_rank; int dcol; int drow; int dir; int sign_col; int sign_row;
     memset(g_monster_dir_rank, 0, 8);
-    dy = py >> 16;
-    dx = px >> 16;
-    { int c; c = dx; dx = c; } /* STANDIN: copy out and back, dx +4 savings: dx sorts ahead of dy / sx at 58 and takes EBX (original dy ECX, dx EBX, sx ESI) */
-    sy = dy < 0 ? -1 : dy > 0;
-    sx = dx < 0 ? -1 : dx > 0;
-    if (dx == 0) {
-        if (sy == -1) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[2] = 1; }
-        else if (sy == 1) { g_monster_dir_rank[0] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[2] = 1; }
-    } else if (dy == 0) {
-        if (sx == -1) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[0] = 1; }
-        else if (sx == 1) { g_monster_dir_rank[2] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[0] = 1; }
-    } else if (abs(dx) >= abs(dy)) {
-        if (sx == -1) {
+    drow = row_delta >> 16;
+    dcol = col_delta >> 16;
+    { int copy; copy = dcol; dcol = copy; } /* STANDIN: copy out and back, dx +4 savings: dx sorts ahead of dy / sx at 58 and takes EBX (original dy ECX, dx EBX, sx ESI) */
+    sign_row = drow < 0 ? -1 : drow > 0;
+    sign_col = dcol < 0 ? -1 : dcol > 0;
+    if (dcol == 0) {
+        if (sign_row == -1) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[2] = 1; }
+        else if (sign_row == 1) { g_monster_dir_rank[0] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[2] = 1; }
+    } else if (drow == 0) {
+        if (sign_col == -1) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[0] = 1; }
+        else if (sign_col == 1) { g_monster_dir_rank[2] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[0] = 1; }
+    } else if (abs(dcol) >= abs(drow)) {
+        if (sign_col == -1) {
             g_monster_dir_rank[6] = 4;
-            if (sy == sx) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[0] = 2; g_monster_dir_rank[2] = 1; }
+            if (sign_row == sign_col) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[0] = 2; g_monster_dir_rank[2] = 1; }
             else { g_monster_dir_rank[0] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[2] = 1; }
         } else {
             g_monster_dir_rank[2] = 4;
-            if (sy == -1) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[0] = 2; g_monster_dir_rank[6] = 1; }
+            if (sign_row == -1) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[0] = 2; g_monster_dir_rank[6] = 1; }
             else { g_monster_dir_rank[0] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[6] = 1; }
         }
-    } else if (abs(dy) > abs(dx)) {
-        if (sy == -1) {
+    } else if (abs(drow) > abs(dcol)) {
+        if (sign_row == -1) {
             g_monster_dir_rank[4] = 4;
-            if (sx == sy) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[2] = 2; g_monster_dir_rank[0] = 1; }
+            if (sign_col == sign_row) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[2] = 2; g_monster_dir_rank[0] = 1; }
             else { g_monster_dir_rank[2] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[0] = 1; }
         } else {
             g_monster_dir_rank[0] = 4;
-            if (sx == -1) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[2] = 2; }
+            if (sign_col == -1) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[2] = 2; }
             else { g_monster_dir_rank[2] = 3; g_monster_dir_rank[6] = 2; }
             g_monster_dir_rank[4] = 1;
         }
     }
-    k = 4 - n;
-    if (k) {
-        for (j = 0; j < 8; j++) {
-            if (g_monster_dir_rank[j] == k) { r = j; break; }
+    wanted_rank = 4 - choice;
+    if (wanted_rank) {
+        for (dir = 0; dir < 8; dir++) {
+            if (g_monster_dir_rank[dir] == wanted_rank) { heading = dir; break; }
         }
     } else {
-        r = (unsigned)(rand() * 8) >> 15;
+        heading = (unsigned)(rand() * 8) >> 15;
     }
-    return r;
+    return heading;
 }
 
-/* ---- from build/var/mod/parts/p2b1c4.c */
-/* mon_wander_next_target @ 0002b1c4: advance a monster's wander step and pick a new random target cell */
-union FIX { int v; struct { short lo, hi; } h; };
-struct MOB { int row, col; int pad[3]; unsigned short f0 : 6, step : 3, f9 : 5, top : 2; };
+/* Advance a wandering monster's frame (6 frames per cycle); when the cycle wraps, put it at a random standable
+   spot of a fixed area (rows 0x2d..0x3a, columns 0x42..0x4d, random fractions) and clear its top counter.
+   monster_index is passed to move_can_stand_at to ignore the monster itself. */
+union fixed16 { int value; struct { short frac, cell; } part; };
+struct wander_monster { int row, col; int pad[3]; unsigned short unused_0 : 6, frame : 3, unused_9 : 5, top : 2; };
 int rand(void); extern short move_can_stand_at(int, int, int);
-void mon_wander_next_target(struct MOB *m, int b)
+void mon_wander_next_target(struct wander_monster *monster, int monster_index)
 {
-    union FIX pos2, pos;
-    m->step = (m->step + 1) % 6;
-    if (m->step == 0) {
+    union fixed16 pos2, pos;
+    monster->frame = (monster->frame + 1) % 6;
+    if (monster->frame == 0) {
         do {
-            pos2.h.hi = ((unsigned)(rand() * 12) >> 15) + 0x42;
-            pos2.h.lo = (unsigned)(rand() * 0xffff) >> 15;
-            pos.h.hi = ((unsigned)(rand() * 14) >> 15) + 0x2d;
-            pos.h.lo = (unsigned)(rand() * 0xffff) >> 15;
-        } while (move_can_stand_at(pos.v, pos2.v, b) == 0);
-        m->top = 0;
-        m->row = pos.v;
-        m->col = pos2.v;
+            pos2.part.cell = ((unsigned)(rand() * 12) >> 15) + 0x42;
+            pos2.part.frac = (unsigned)(rand() * 0xffff) >> 15;
+            pos.part.cell = ((unsigned)(rand() * 14) >> 15) + 0x2d;
+            pos.part.frac = (unsigned)(rand() * 0xffff) >> 15;
+        } while (move_can_stand_at(pos.value, pos2.value, monster_index) == 0);
+        monster->top = 0;
+        monster->row = pos.value;
+        monster->col = pos2.value;
     }
 }
 
-/* ---- from build/var/mod/parts/p2b27c.c */
- /* module prototype */
-extern void mon_wander_next_target(struct MOB *m, int b); /* module prototype */
-#define MOB T2_MOB
-/* mon_think_type8_stalker: turn monster m toward the party, then decide its next mode */
+extern void mon_wander_next_target(struct wander_monster *m, int b);
+/* Think routine of monster type 8 (the stalker): turn towards the party, then choose the mode: while in mode 3
+   it wanders (mon_wander_next_target) and does not move; each frame there is a 5% chance of entering that mode;
+   when next to the party (within 1 cell in both axes) it starts an attack (attack phase 1) and 9% of the time
+   switches to mode 1; at a distance there is a 25% chance of starting an attack (mode 2). */
 int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
-struct MOB { int row, col; unsigned char c8, c9, ca, cb; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
+struct stalker_monster { int row, col; unsigned char byte_8, byte_9, byte_a, byte_b; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 extern int g_party_x, g_party_y;
 #define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 
 
 
-void mon_think_type8_stalker(struct MOB *m, int b)
+void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
 {
-    int tx, ty, dx, dy, n;
+    int to_party_col, to_party_row, cells_col, cells_row, diff;
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    tx = g_party_x;
-    tx -= m->col;
-    ty = g_party_y - m->row;
-    n = ((short *)m)[3] - g_party_col;
-    dx = abs(n);
-    n = ((short *)m)[1] - g_party_row;
-    dy = abs(n);
-    m->dir = mon_pick_heading(tx, ty, m->dir, 0);
-    m->f0 = 1;
-    if (m->top == 3) {
-        mon_wander_next_target(m, b);
-        m->f0 = 0;
+    to_party_col = g_party_x;
+    to_party_col -= monster->col;
+    to_party_row = g_party_y - monster->row;
+    diff = ((short *)monster)[3] - g_party_col;
+    cells_col = abs(diff);
+    diff = ((short *)monster)[1] - g_party_row;
+    cells_row = abs(diff);
+    monster->heading = mon_pick_heading(to_party_col, to_party_row, monster->heading, 0);
+    monster->move_pending = 1;
+    if (monster->top == 3) {
+        mon_wander_next_target(monster, monster_index);
+        monster->move_pending = 0;
     } else if ((int)((unsigned)(rand() * 100) >> 15) > 0x5f) {
-        m->top = 3;
-        m->f0 = 0;
-        m->step = 0;
-    } else if (dx <= 1 && dy <= 1) {
-        m->f1 = 1;
-        m->f0 = 0;
-        m->f2 = 0;
-        m->top = 0;
-        if ((int)((unsigned)(rand() * 100) >> 15) > 0x5a) m->top = 1;
+        monster->top = 3;
+        monster->move_pending = 0;
+        monster->frame = 0;
+    } else if (cells_col <= 1 && cells_row <= 1) {
+        monster->attack_lo = 1;
+        monster->move_pending = 0;
+        monster->attack_hi = 0;
+        monster->top = 0;
+        if ((int)((unsigned)(rand() * 100) >> 15) > 0x5a) monster->top = 1;
     } else if ((int)((unsigned)(rand() * 100) >> 15) < 0x19) {
-        m->f1 = 1;
-        m->top = 2;
-        m->f0 = 0;
-        m->f2 = 0;
+        monster->attack_lo = 1;
+        monster->top = 2;
+        monster->move_pending = 0;
+        monster->attack_hi = 0;
     }
 }
 
-#undef MOB
-/* ---- from build/var/mod/parts/p2b394.c */
-/* MATCH (round 65 lane AW) mon_think, -3s -ox -oe -oa -ot -w0, 1141/1141 (realcc). From q3: all eight -oa memory nodes taken out by record views (pre-sort list -8), the dy load copied through tt (+1 in-block node, the cross order of z/dy), and the sum operand order in the dir step; the pass-1 order then is the forced target. */
-/* (mon_think_type15_static is defined in this module) */
-/* mon_think: choose monster m's heading toward (or, when it flees, away from) the party and its next mode */
 int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
-struct MB3 { int row, col; int fl; unsigned short cell, type; short s10, s12; unsigned short unk_bit0 : 1, state : 2, dir : 3, step : 3, f9 : 5, top : 2; }; /* struct MOB under its own tag: mon_think_type15_static is a part of its own in the module merge */
-struct MT { char p0[0x19]; unsigned char frames; char p1[0xb]; short wait; char p3[0x16]; unsigned short snd; char p2[6]; };
-extern struct MT *g_monster_types; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
-struct TBL { int a[12]; struct MT *p; int q; };
-extern struct TBL g_quest_flags;
+/* the monster record as mon_think_type15_static sees it */
+struct static_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short unused_0 : 1, attack_phase : 2, heading : 3, frame : 3, unused_9 : 5, top : 2; }; /* struct stalker_monster under its own tag: mon_think_type15_static is a part of its own in the module merge */
+/* the monster type record (NPCS.DAT): frames = animation frames, wait = ticks between actions, snd = sound id */
+struct monster_type_view { char unk_0[0x19]; unsigned char frames; char unk_1a[0xb]; short wait; char unk_27[0x16]; unsigned short snd; char unk_end[6]; };
+extern struct monster_type_view *g_monster_types; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
+struct quest_flags_view { int words[12]; struct monster_type_view *monster_types; int after; };
+extern struct quest_flags_view g_quest_flags;
 /* STANDIN: the monster-type table pointer g_monster_types read as a member (+0x30) of a record view of g_quest_flags: -1 memory node; the module declares g_monster_types as a scalar pointer */
-void mon_think_type15_static(struct MB3 *m)
+/* Think routine of monster type 15 (a static monster): 2.5% of the frames it starts an attack (attack phase 1),
+   otherwise it only advances its animation frame. */
+void mon_think_type15_static(struct static_monster *monster)
 {
     if ((int)((unsigned)(rand() * 1000) >> 15) >= 0x3cf) {
-        m->state = 1;
+        monster->attack_phase = 1;
         return;
     }
-    m->state = 0;
-    m->step = (m->step + 1) % g_monster_types[m->type].frames;
+    monster->attack_phase = 0;
+    monster->frame = (monster->frame + 1) % g_monster_types[monster->type].frames;
 }
 
-/* ---- from build/var/mod/parts/p2b3f8.c */
-#define MOB T4_MOB
-/* mon_step_toward_party @ 0002b3f8: the position one step (0x5000 on the major axis) from monster m toward the party (the party cell is read as the high word of the int position: under the module's -oa a separate short global g_party_col/d6 is a register candidate and moved every register) */
+/* Compute the position one step (STEP_LENGTH on the longer axis, the other scaled) from the monster towards the
+   party and store it in *out_col / *out_row (the monster's own position when it stands on the party's cell).
+   The party cell is read as the high half of the party position. */
 int abs(int);
 #pragma intrinsic(abs)
-struct MOB { int row, col; };
+struct position_monster { int row, col; };
 extern int g_party_x, g_party_y;   /* party position x, y (16.16); the cells are their high words */
-void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
+void mon_step_toward_party(int *out_col, int *out_row, struct position_monster *monster)
 {
-    int db, da;
-    db = ((short *)&g_party_x)[1] - ((short *)m)[3];
-    da = ((short *)&g_party_y)[1] - ((short *)m)[1];
-    if (da == 0) {
-        if (db == 0) {
-            *pb = m->col;
-            *pa = m->row;
-        } else db = 0x5000;
-    } else if (db == 0) {
-        if (da == 0) {
-            *pb = m->col;
-            *pa = m->row;
-        } else da = 0x5000;
-    } else if (abs(db) > abs(da)) {
-        db = 0x5000;
-        da = (da * 0x5000 + 0x2800) / 0x5000;
-    } else if (abs(da) > abs(db)) {
-        da = 0x5000;
-        db = (db * 0x5000 + 0x2800) / 0x5000;
+    int col_diff, row_diff;
+    col_diff = ((short *)&g_party_x)[1] - ((short *)monster)[3];
+    row_diff = ((short *)&g_party_y)[1] - ((short *)monster)[1];
+    if (row_diff == 0) {
+        if (col_diff == 0) {
+            *out_col = monster->col;
+            *out_row = monster->row;
+        } else col_diff = 0x5000;
+    } else if (col_diff == 0) {
+        if (row_diff == 0) {
+            *out_col = monster->col;
+            *out_row = monster->row;
+        } else row_diff = 0x5000;
+    } else if (abs(col_diff) > abs(row_diff)) {
+        col_diff = 0x5000;
+        row_diff = (row_diff * 0x5000 + 0x2800) / 0x5000;
+    } else if (abs(row_diff) > abs(col_diff)) {
+        row_diff = 0x5000;
+        col_diff = (col_diff * 0x5000 + 0x2800) / 0x5000;
     } else {
-        db = 0x5000;
-        da = db;
+        col_diff = 0x5000;
+        row_diff = col_diff;
     }
-    *pb = m->col + db;
-    *pa = m->row + da;
+    *out_col = monster->col + col_diff;
+    *out_row = monster->row + row_diff;
 }
 
-#undef MOB
-/* ---- from build/var/mod/parts/p2b4f8.c */
-#define MOB T5_MOB
-/* mon_move_ambient: move a monster one step along its heading; a sleeping one wakes when the party comes within 4 cells
-   (round 63 lane AI: matched with stand-ins - the STANDIN lines only steer the pass-1 conflict list of the register allocator) */
+/* Move an "ambient" monster one step along its heading.  A sleeping one (move_pending 0) wakes when it is in view
+   and the party is within 4 cells (types 0x4c and 0x4b play a sound as they wake).  An awake one steps STEP_LENGTH
+   along its heading (type 0x51 stays in place), advancing its animation frame; type 0x51 vanishes after frame 3
+   in mode 2, and every other monster counts a mode up at each full animation cycle and vanishes at mode 3.  A
+   blocked step makes it vanish (the `gone` bit = MONSTER_ABSENT).  The STANDIN lines only steer the register
+   allocator's conflict list. */
 int abs(int);
 #pragma intrinsic(abs)
 /* struct FIX: defined above */
-struct MOB { int row, col; unsigned char c8, c9, ca, cb0 : 1, gone : 1, cb2 : 6; unsigned short cell, type; short s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
+struct ambient_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 1, gone : 1, flag_b2 : 6; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
-struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
-extern struct T g_level_map[];
+struct map_cell_bits { unsigned short wall : 6, in_view : 1, door : 1, bits_8_9 : 2, seen : 1, mark : 1, rest : 4; };
+extern struct map_cell_bits g_level_map[];
 #include "world.h"
-#define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)
-struct POS { unsigned short f; short i; };
+#define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)   /* STANDIN: prototype cast, reproduces the original call code */
+struct party_pos_view { unsigned short frac; short cell; };
 /* STANDIN: party x/y cells read as record members through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44) - removes two zero-savings -oa memory nodes; the module declares the cells as scalars */
-#define PX (*(struct POS *)((char *)&B00075618_b1 - 0x48))
-#define PY (*(struct POS *)((char *)&B00075618_b1 - 0x44))
+#define PARTY_X (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x48))
+#define PARTY_Y (*(struct party_pos_view *)((char *)&B00075618_b1 - 0x44))
 /* the map width g_level_map_width read as the level-record member (world.h): no memory node */
-void mon_move_ambient(struct MOB *m, char *mon, char *z)
+void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char *monster_index)
 {
-    int sp, ang, dx, dy, n; union FIX nx, ny, d1, d0; short xs;
-    if (!m->f0) {
-        if (g_level_map[m->cell].b6) {
-            dx = abs(((short *)m)[3] - PX.i);
-            dy = abs(((short *)m)[1] - PY.i);
-            if (dx <= 4 && dy <= 4) {
-                m->f0 = 1;
-                m->step = 0;
-                if (m->type == 0x4c) snd_sfx_queue(0x30, 0xff, 0, 1);
-                else if (m->type == 0x4b) snd_sfx_queue(0x2e, 0xff, 0, 1);
+    int speed, angle, cells_col, cells_row, can_move; union fixed16 new_row, new_col, step_col, step_row; short row_offset;
+    if (!monster->move_pending) {
+        if (g_level_map[monster->cell].in_view) {
+            cells_col = abs(((short *)monster)[3] - PARTY_X.cell);
+            cells_row = abs(((short *)monster)[1] - PARTY_Y.cell);
+            if (cells_col <= 4 && cells_row <= 4) {
+                monster->move_pending = 1;
+                monster->frame = 0;
+                if (monster->type == 0x4c) snd_sfx_queue(0x30, 0xff, 0, 1);
+                else if (monster->type == 0x4b) snd_sfx_queue(0x2e, 0xff, 0, 1);
             }
         }
         return;
     }
-    if (m->type != 0x51) sp = 0x5000;
-    else sp = 0;
-    ang = (8 - m->dir) * 45;
-    if (ang >= 0x168) ang -= 0x168;
-    move_step_vector(&d1.v, &d0.v, sp, ang);
-    ny.v = d1.v + m->col;
-    nx.v = d0.v + m->row;
-    n = move_can_stand_at(nx.v, ny.v, z); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
-    if ((short)n) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
-        xs = nx.h.hi * B00075618_b1.width;
-        m->cell = ny.h.hi + xs;
-        m->col = ny.v;
-        m->row = nx.v;
-        m->step = (m->step + 1) % *(unsigned char *)(mon + 0x19);
-        if (m->type == 0x51 && m->step == 3 && m->top == 2) {
-            m->top = 0;
-            m->gone = 1;
+    if (monster->type != 0x51) speed = STEP_LENGTH;
+    else speed = 0;
+    angle = (8 - monster->heading) * DEGREES_PER_HEADING;
+    if (angle >= DEGREES_FULL) angle -= DEGREES_FULL;
+    move_step_vector(&step_col.value, &step_row.value, speed, angle);
+    new_col.value = step_col.value + monster->col;
+    new_row.value = step_row.value + monster->row;
+    can_move = move_can_stand_at(new_row.value, new_col.value, monster_index); /* STANDIN: result through the int local n - adds one single-block temp (savings 4) in the call block of the pass-1 list */
+    if ((short)can_move) { /* STANDIN: the cast tests AX as the short return value (test ax, ax) */
+        row_offset = new_row.part.cell * B00075618_b1.width;
+        monster->cell = new_col.part.cell + row_offset;
+        monster->col = new_col.value;
+        monster->row = new_row.value;
+        monster->frame = (monster->frame + 1) % *(unsigned char *)(monster_type + 0x19);
+        if (monster->type == 0x51 && monster->frame == 3 && monster->top == 2) {
+            monster->top = 0;
+            monster->gone = 1;
         }
-        if (m->step == 0) {
-            m->top++;
-            if (m->top == 3) {
-                m->top = 0;
-                m->gone = 1;
+        if (monster->frame == 0) {
+            monster->top++;
+            if (monster->top == 3) {
+                monster->top = 0;
+                monster->gone = 1;
             }
         }
-    } else m->gone = 1;
+    } else monster->gone = 1;
 }
 
 #undef move_can_stand_at
-#undef MOB
-#undef PX
-#undef PY
-/* ---- from build/var/mod/parts/p2b6ec.c */
-/* mon_is_repelled @ 0002b6ec (module 0x2af90, -oa: n is declared before cnt, which gives n ebx and cnt ecx as in the original, and cnt is cleared first; tools/modclimb.py found the order) */
+#undef PARTY_X
+#undef PARTY_Y
+/* Does the party look repellent to monster type `type_id`?  True when a living member is invisible
+   (EFFECT_INVISIBLE), or when every living member is invisible to undead and the type is an undead of at most
+   4 hit dice; such a monster does not hunt the party (see mon_think). */
 #include "chars.h"
 #define g_member0_flags (g_party[0].status)
   
-/* struct MT: defined above */
-extern struct MT *g_monster_types;
-#define CH10(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * MEMBER_SIZE))
-#define CHF(k)  (g_party[k].effects)
-int mon_is_repelled(int a)
+/* struct monster_type_view: defined above */
+extern struct monster_type_view *g_monster_types;
+#define MEMBER_STATUS_OF(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * MEMBER_SIZE))
+#define MEMBER_EFFECTS_OF(k)  (g_party[k].effects)
+int mon_is_repelled(int type_id)
 {
-    int any, n, cnt, k;
-    any = 0; cnt = 0; n = 0;
-    for (k = 0; k < 4; k++) {
-        if (CH10(k) < 0x4000) {
-            n++;
-            if (CHF(k) & 0x20) any = 1;
-            if (CHF(k) & 0x200) {
-                if ((*(int *)((char *)g_monster_types + a * 0x45 + 0x3a) & 0x20) && *(unsigned char *)((char *)g_monster_types + a * 0x45 + 0x1d) <= 4) cnt++;
+    int invisible, living, undead_blind, i;
+    invisible = 0; undead_blind = 0; living = 0;
+    for (i = 0; i < PARTY_SIZE; i++) {
+        if (MEMBER_STATUS_OF(i) < MEMBER_DEAD) {
+            living++;
+            if (MEMBER_EFFECTS_OF(i) & EFFECT_INVISIBLE) invisible = 1;
+            if (MEMBER_EFFECTS_OF(i) & EFFECT_INVIS_UNDEAD) {
+                if ((*(int *)((char *)g_monster_types + type_id * MONSTER_TYPE_SIZE + MONSTER_TYPE_FLAGS) & MTYPE_UNDEAD) && *(unsigned char *)((char *)g_monster_types + type_id * MONSTER_TYPE_SIZE + MONSTER_TYPE_HIT_DICE) <= 4) undead_blind++;
             }
         }
     }
-    if (any || cnt == n) return 1;
+    if (invisible || undead_blind == living) return 1;
     return 0;
 }
 
-#undef CH10
-#undef CHF
-/* ---- from build/var/mod/parts/p2b760.c */
- /* module prototype */
-extern void mon_think_type8_stalker(struct T2_MOB *m, int b); /* module prototype */
- /* module prototype */
-#define MOB T7_MOB
-extern struct MT *g_monster_types; 
-extern struct TBL g_quest_flags;
+#undef MEMBER_STATUS_OF
+#undef MEMBER_EFFECTS_OF
+extern void mon_think_type8_stalker(struct stalker_monster *m, int b);
+extern struct monster_type_view *g_monster_types; 
+extern struct quest_flags_view g_quest_flags;
 
-struct MOB { int row, col; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; };
-/* struct T: defined above */
-extern struct T g_level_map[];
-struct V1 { int v; };
-extern struct V1 g_snd_base_monster; /* STANDIN: record view, -1 memory node */
+struct thinking_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, unused_9 : 5, top : 2; };
+/* struct map_cell_bits: defined above */
+extern struct map_cell_bits g_level_map[];
+struct snd_base_view { int value; };
+extern struct snd_base_view g_snd_base_monster; /* STANDIN: record view, -1 memory node */
 #include "world.h"
-#define mon_think_type8_stalker ((void (*)(struct MOB *, char *))mon_think_type8_stalker)
-union CELL { int w; struct { unsigned short f; short i; } h; };
+#define mon_think_type8_stalker ((void (*)(struct thinking_monster *, char *))mon_think_type8_stalker)   /* STANDIN: prototype cast, reproduces the original call code */
+union party_pos { int value; struct { unsigned short frac; short cell; } part; };
 /* STANDIN: the party cells read as records through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars */
-#define CX (*(union CELL *)((char *)&B00075618_b1 - 0x48))
-#define CY (*(union CELL *)((char *)&B00075618_b1 - 0x44))
+#define PARTY_X (*(union party_pos *)((char *)&B00075618_b1 - 0x48))
+#define PARTY_Y (*(union party_pos *)((char *)&B00075618_b1 - 0x44))
 /* the map size as level-record members (world.h), no memory node */
 extern short g_monster_turn_step[];
 
 extern void rng_seed_from_ticks(int), snd_sfx_queue(int, int, int, int);
-void mon_think(struct MOB *m, char *z, int n)
+/* The monster's decision for this frame: choose a heading and a mode.  `choice` is the rank of the heading wanted
+   (0 = best, higher after a blocked step; 1 for held monsters) and monster_index the monster's own index.
+   Types 8 and 15 have their own routines.  Erratic monsters (MONSTER_ERRATIC) just pick a random heading.  Otherwise
+   the target is the party's position, or a random point of the map when the party is repellent
+   (mon_is_repelled); mon_pick_heading gives the wanted heading (reversed for fleeing monsters).  Within 10 cells it
+   hunts and may growl (a sound of the type); within about 1.3 cells and on the right heading it starts an attack;
+   beyond 13 cells a hunting monster loses the party and waits.  A monster that is not facing the wanted heading
+   turns one step per frame (g_monster_turn_step) and stops moving; one that faces it moves on.  A non-zero top counter
+   makes it keep walking and count down.  Type 9 turns at once.  The random generator is reseeded from the clock on entry
+   and exit. */
+void mon_think(struct thinking_monster *monster, char *monster_index, int choice)
 {
-    int dy, dx, d;
+    int drow, dcol, want;
     int tt; /* STANDIN: copy-through temp for dy */
-    if (m->type == 8) {
-        mon_think_type8_stalker(m, z);
+    if (monster->type == 8) {
+        mon_think_type8_stalker(monster, monster_index);
         return;
     }
-    if (m->type == 0xf) {
-        if (g_level_map[m->cell].b6) mon_think_type15_static((struct MB3 *)m);
+    if (monster->type == 0xf) {
+        if (g_level_map[monster->cell].in_view) mon_think_type15_static((struct static_monster *)monster);
         return;
     }
-    if (m->fl & 0x40000000) {
-        m->dir = (unsigned)(rand() * 8) >> 15;
-        m->f0 = 1;
-        m->s12 = (unsigned)(rand() * 25) >> 15;
+    if (monster->flags & MONSTER_ERRATIC) {
+        monster->heading = (unsigned)(rand() * 8) >> 15;
+        monster->move_pending = 1;
+        monster->count = (unsigned)(rand() * 25) >> 15;
         return;
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
-    if (mon_is_repelled(m->type)) {
-        dx = B00075618_b1.width;
-        dx *= rand();
-        tt = B00075618_b1.height; dy = tt; /* STANDIN: copy through tt (+1 in-block node) */
-        dy *= rand();
-        dx = CX.w - ((int)((unsigned)dx >> 15) << 16);
-        dy = CY.w - ((int)((unsigned)dy >> 15) << 16);
+    if (mon_is_repelled(monster->type)) {
+        dcol = B00075618_b1.width;
+        dcol *= rand();
+        tt = B00075618_b1.height; drow = tt; /* STANDIN: copy through tt (+1 in-block node) */
+        drow *= rand();
+        dcol = PARTY_X.value - ((int)((unsigned)dcol >> 15) << 16);
+        drow = PARTY_Y.value - ((int)((unsigned)drow >> 15) << 16);
     } else {
-        dx = CX.h.i - ((short *)m)[3];
-        dy = CY.h.i - ((short *)m)[1];
-        dx <<= 16;
-        dy <<= 16;
+        dcol = PARTY_X.part.cell - ((short *)monster)[3];
+        drow = PARTY_Y.part.cell - ((short *)monster)[1];
+        dcol <<= 16;
+        drow <<= 16;
     }
-    d = mon_pick_heading(dx, dy, m->dir, n);
-    if ((m->fl & 0x10)) d = (d + 4) % 8;
-    if (mon_is_repelled(m->type)) d = (d + 4) % 8;
-    if (abs(dx) == 0 || abs(dy) == 0) m->top = 0;
-    if (abs(dx) <= 0xa0000 && abs(dy) <= 0xa0000) {
-        if (m->fl & 0x20000000) {
-            m->fl &= ~0x30000000;
-            m->fl |= 0x10000000;
+    want = mon_pick_heading(dcol, drow, monster->heading, choice);
+    if ((monster->flags & MONSTER_FLEES)) want = (want + 4) % 8;
+    if (mon_is_repelled(monster->type)) want = (want + 4) % 8;
+    if (abs(dcol) == 0 || abs(drow) == 0) monster->top = 0;
+    if (abs(dcol) <= NEAR_DISTANCE && abs(drow) <= NEAR_DISTANCE) {
+        if (monster->flags & MONSTER_WAITING) {
+            monster->flags &= ~0x30000000;
+            monster->flags |= 0x10000000;
         }
-        m->f0 = 1;
-        if (!(m->fl & 0x10)) {
-            m->top = 0;
+        monster->move_pending = 1;
+        if (!(monster->flags & MONSTER_FLEES)) {
+            monster->top = 0;
             if ((int)((unsigned)(rand() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(g_quest_flags.p[m->type].snd + g_snd_base_monster.v, 0xff, 0, 1);
-            if (abs(dx) <= 0x15000 && abs(dy) <= 0x15000 && n == 0 && m->dir == d) {
-                m->f12 = 1;
-                m->fl &= ~0x30000000;
-                m->fl |= 0x10000000;
+                snd_sfx_queue(g_quest_flags.monster_types[monster->type].snd + g_snd_base_monster.value, 0xff, 0, 1);
+            if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->heading == want) {
+                monster->attack_phase = 1;
+                monster->flags &= ~0x30000000;
+                monster->flags |= 0x10000000;
                 return;
             }
         }
-    } else if (abs(dx) >= 0xd0000 || abs(dy) >= 0xd0000) {
-        if (m->fl & 0x10000000) {
-            m->fl &= ~0x30000000;
-            m->f0 = 0;
-            m->fl |= 0x20000000;
+    } else if (abs(dcol) >= FAR_DISTANCE || abs(drow) >= FAR_DISTANCE) {
+        if (monster->flags & MONSTER_HUNTING) {
+            monster->flags &= ~0x30000000;
+            monster->move_pending = 0;
+            monster->flags |= 0x20000000;
         }
-    } else m->f0 = 1;
-    if (m->type == 9 && ((short *)m)[3] == 0x18 && ((short *)m)[1] == 7 && m->dir != d) m->dir = d;
-    if (m->top) {
-        m->f0 = 1;
-        m->top--;
+    } else monster->move_pending = 1;
+    if (monster->type == 9 && ((short *)monster)[3] == 0x18 && ((short *)monster)[1] == 7 && monster->heading != want) monster->heading = want;
+    if (monster->top) {
+        monster->move_pending = 1;
+        monster->top--;
         return;
     }
-    if (n && m->type != 0x21) {
-        m->dir = d;
-        m->top = ((unsigned)(rand() * 2) >> 15) + 1;
-        m->f0 = 1;
+    if (choice && monster->type != 0x21) {
+        monster->heading = want;
+        monster->top = ((unsigned)(rand() * 2) >> 15) + 1;
+        monster->move_pending = 1;
     }
-    if (m->type == 0x21) {
-        d = m->dir;
-        m->f0 = 0;
+    if (monster->type == 0x21) {
+        want = monster->heading;
+        monster->move_pending = 0;
     }
-    if (m->dir != d) {
-        if (m->type == 9) m->dir = d;
+    if (monster->heading != want) {
+        if (monster->type == 9) monster->heading = want;
         else {
-            m->dir = ((int)m->dir + g_monster_turn_step[(int)(m->dir + 8 - d) % 8]) % 8; /* STANDIN: operand order of the sum (movzx before the table load) */
-            m->f0 = 0;
+            monster->heading = ((int)monster->heading + g_monster_turn_step[(int)(monster->heading + 8 - want) % 8]) % 8; /* STANDIN: operand order of the sum (movzx before the table load) */
+            monster->move_pending = 0;
         }
-    } else if (!mon_is_repelled(m->type)) {
-        if (!m->f0) {
-            if (n == 0 && (m->fl & 0x30000000)) {
-                m->f12 = 1;
-                m->fl &= ~0x30000000;
-                m->fl |= 0x10000000;
+    } else if (!mon_is_repelled(monster->type)) {
+        if (!monster->move_pending) {
+            if (choice == 0 && (monster->flags & 0x30000000)) {
+                monster->attack_phase = 1;
+                monster->flags &= ~0x30000000;
+                monster->flags |= 0x10000000;
             }
-        } else if (m->fl & 0x20000000) m->f0 = 0;
+        } else if (monster->flags & MONSTER_WAITING) monster->move_pending = 0;
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
 }
 
 #undef mon_think_type8_stalker
-#undef MOB
-#undef CX
-#undef CY
-/* ---- from build/var/mod/parts/p2bbd8.c */
-extern void mon_think(struct T7_MOB *m, char *z, int n); /* module prototype */
-#define MOB T8_MOB
-/* MATCH (round 22): alone and in module 0x2af90. First difference was the dead second `je` after `cmp byte [g_opt_step_movement],0`: two source tests of the same global, `!G || (G && !(step & 1))` (the second cmp is dropped as redundant, its jump stays). Then the type-9 block jumps to the last else's f0 clear: one `m->f0 = 0` at the loop end after if (type 9) {...} else {... if (ok) ... else if (type 8) {top, step, f0} else if (tries < 3) {...; continue;} else {flag}}, which replaces the goto stand-in. Registers of the two w*y products and the ny/nx slots: module 0x2af90 reads the map width/height as short scalars g_level_map_width/B0007561b_io (not world.h's LEV members; mon_move_ambient 162 / mon_think 385 lines with scalars, 276 / 659 as members); `union FIX nx, ny, dy, dx`. 7 real compiles. */
-/* history (round 19): the type-9 step is 16-bit (m[3]++; m[6] = xs + m[3]), the success block in mon_move_ambient's sibling order (recipe 61), union FIX locals. */
-/* mon_move @ 0002bbd8: move monster m (kind data mon) until its move flag clears: pick a heading, step, retry up to three times when blocked */
+#undef PARTY_X
+#undef PARTY_Y
+extern void mon_think(struct thinking_monster *monster, char *monster_index, int choice);
+/* Move monster `monster` (type record `monster_type`) until its move_pending flag clears: first let it think
+   (mon_think), then take a step along the heading at the speed of its current frame (stepping movement mode only
+   every other frame); a step into a blocked cell makes a type-8 monster switch to mode 3, other monsters think again
+   (up to 3 retries) and then give up (a bit of byte 8 is cleared).  A held monster counts down its hold timer
+   instead.  Type 9 walks along row 7 to column 0x18, ignoring the map. */
 #include "world.h"
-#define move_can_stand_at ((short (*)(int, int, char *))move_can_stand_at)
+#define move_can_stand_at ((short (*)(int, int, char *))move_can_stand_at)   /* STANDIN: prototype cast, reproduces the original call code */
 /* struct FIX: defined above */
-struct MOB { int row, col; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
+struct moving_monster { int row, col; unsigned char byte_8, byte_9, byte_a, flag_b0 : 6, held : 1, flag_b7 : 1; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
 extern void move_step_vector(int *, int *, int, int); 
 #define g_level_map_width (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
 
-void mon_move(struct MOB *m, char *mon, char *z)
+void mon_move(struct moving_monster *monster, char *monster_type, char *monster_index)
 {
-    int tries, ang, sp; union FIX nx, ny, dy, dx; short xs;
+    int tries, angle, speed; union fixed16 new_row, new_col, step_col, step_row; short row_offset;
     { int d; d = g_party_x; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list, in place of the node the map width had as a global of its own (it is a view of the level record) */
     tries = 0;
-    if (m->held) {
-        if (((short *)m)[9] == 0) mon_think(m, z, 1);
+    if (monster->held) {
+        if (((short *)monster)[9] == 0) mon_think(monster, monster_index, 1);
         else {
-            ((short *)m)[9]--;
-            m->f0 = 1;
+            ((short *)monster)[9]--;
+            monster->move_pending = 1;
         }
-    } else mon_think(m, z, tries);
-    while (m->f0) {
-        if (((unsigned short *)m)[7] == 9) {
-            if (((short *)m)[3] != 0x18 || ((short *)m)[1] != 7)
+    } else mon_think(monster, monster_index, tries);
+    while (monster->move_pending) {
+        if (((unsigned short *)monster)[7] == 9) {
+            if (((short *)monster)[3] != 0x18 || ((short *)monster)[1] != 7)
             {
-                xs = ((short *)m)[1] * g_level_map_width;
-                ((short *)m)[3]++;
-                ((short *)m)[6] = xs + ((short *)m)[3];
+                row_offset = ((short *)monster)[1] * g_level_map_width;
+                ((short *)monster)[3]++;
+                ((short *)monster)[6] = row_offset + ((short *)monster)[3];
             }
         } else {
-            if (!g_opt_step_movement || (g_opt_step_movement && !(m->step & 1))) {
-                sp = *(unsigned short *)(mon + m->step * 2 + 0x29);
-                ang = (8 - m->dir) * 45;
-                if (ang >= 0x168) ang -= 0x168;
-                move_step_vector(&dy.v, &dx.v, sp, ang);
-                ny.v = dy.v + m->col;
-                nx.v = dx.v + m->row;
+            if (!g_opt_step_movement || (g_opt_step_movement && !(monster->frame & 1))) {
+                speed = *(unsigned short *)(monster_type + monster->frame * 2 + 0x29);
+                angle = (8 - monster->heading) * DEGREES_PER_HEADING;
+                if (angle >= DEGREES_FULL) angle -= DEGREES_FULL;
+                move_step_vector(&step_col.value, &step_row.value, speed, angle);
+                new_col.value = step_col.value + monster->col;
+                new_row.value = step_row.value + monster->row;
             } else {
-                ny.v = m->col;
-                nx.v = m->row;
+                new_col.value = monster->col;
+                new_row.value = monster->row;
             }
-            if (move_can_stand_at(nx.v, ny.v, z)) {
-                xs = nx.h.hi * g_level_map_width;
-                ((short *)m)[6] = ny.h.hi + xs;
-                m->col = ny.v;
-                m->row = nx.v;
-                m->step = (m->step + 1) % *(unsigned char *)(mon + 0x19);
-            } else if (((unsigned short *)m)[7] == 8) {
-                m->top = 3;
-                m->step = 0;
-                m->f0 = 0;
+            if (move_can_stand_at(new_row.value, new_col.value, monster_index)) {
+                row_offset = new_row.part.cell * g_level_map_width;
+                ((short *)monster)[6] = new_col.part.cell + row_offset;
+                monster->col = new_col.value;
+                monster->row = new_row.value;
+                monster->frame = (monster->frame + 1) % *(unsigned char *)(monster_type + 0x19);
+            } else if (((unsigned short *)monster)[7] == 8) {
+                monster->top = 3;
+                monster->frame = 0;
+                monster->move_pending = 0;
             } else if (tries < 3) {
                 tries++;
-                m->top = 0;
-                mon_think(m, z, tries);
+                monster->top = 0;
+                mon_think(monster, monster_index, tries);
                 continue;
             } else {
-                *((unsigned char *)m + 8) &= 0xef;
+                *((unsigned char *)monster + 8) &= 0xef;
             }
         }
-        m->f0 = 0;
+        monster->move_pending = 0;
     }
 }
 
 #undef move_can_stand_at
-#undef MOB
-/* ---- from build/var/mod/parts/p2bdac.c */
-extern void mon_move_ambient(struct T5_MOB *m, char *mon, char *z); /* module prototype */
-extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype */
-#define MOB T9_MOB
-/* world_step: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
-   Natural changes against r62aa m2.c: the three list counts as struct level_header members (world.h: B00075618_b1.n_monsters / n4 / ndoor),
-   memmove's destination written &g_floor_items[i] (not m) with the byte count * 0x16.  Stand-ins (tie order only, code unchanged):
-   tq (copy of the monster-type record pointer, declared first) and tt (copy of the loop-4 frame remainder). */
-/* world_step: per frame, step every monster, missile, timed object and projectile */
+extern void mon_move_ambient(struct ambient_monster *m, char *mon, char *z);
+extern void mon_move(struct moving_monster *m, char *mon, char *z);
+/* Advance the world by one game frame.  Monsters (while the world is active): each one that is present counts its
+   timer down; when it reaches 0 the monster either attacks (attack phase 1, combat_monster_attack), recovers from an
+   attack, or moves (mon_move / mon_move_ambient, or just animates) and then waits for the type's delay (x3 when
+   slow).  Fixtures animate through their frames.  Thrown floor items in flight are stepped and removed from the
+   list when they land.  Missiles of type < 8 are stepped by missile_step and removed when finished; the others
+   hit the party and monsters when their cell is blocked, type 8 lives for `count` frames.
+   STANDIN: type_ptr (declared first) and tt are copies through named temporaries that only fix the register
+   allocation. */
 #include "world.h"
-#define mon_move_ambient ((void (*)(struct MOB *, struct MT *, int))mon_move_ambient)
-#define mon_move ((void (*)(struct MOB *, struct MT *, int))mon_move)
+#define mon_move_ambient ((void (*)(struct world_monster *, struct monster_type_view *, int))mon_move_ambient)   /* STANDIN: prototype cast, reproduces the original call code */
+#define mon_move ((void (*)(struct world_monster *, struct monster_type_view *, int))mon_move)   /* STANDIN: prototype cast, reproduces the original call code */
 void *memmove(void *, const void *, unsigned);
-struct MOB { int row, col; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, del : 1, f10 : 4, top : 2; };
-/* struct MT: defined above */
-extern struct MT *g_monster_types;
+struct world_monster { int row, col; int flags; unsigned short cell, type; short timer, count; unsigned short move_pending : 1, attack_phase : 2, heading : 3, frame : 3, thrown : 1, unused_10 : 4, top : 2; };
+/* struct monster_type_view: defined above */
+extern struct monster_type_view *g_monster_types;
 extern unsigned char *g_missile_types;
-extern struct MOB g_monsters[], g_fixtures[], g_floor_items[], g_missiles[];
+extern struct world_monster g_monsters[], g_fixtures[], g_floor_items[], g_missiles[];
 
 
 
-extern void combat_monster_attack(struct MOB *, struct MT *, int);
-extern void missile_step(struct MOB *, int), missile_hit_party(struct MOB *, int);
-extern int thrown_item_step(struct MOB *, int), missile_hit_monsters(struct MOB *, int);
+extern void combat_monster_attack(struct world_monster *, struct monster_type_view *, int);
+extern void missile_step(struct world_monster *, int), missile_hit_party(struct world_monster *, int);
+extern int thrown_item_step(struct world_monster *, int), missile_hit_monsters(struct world_monster *, int);
 
 void world_step(void)
 {
-    struct MT *tq; /* STANDIN: named temp for the copy below, declared first (rough-sort entry position) */
-    unsigned char *ot, *o; int i; struct MOB *m; struct MT *t;
+    struct monster_type_view *type_ptr; /* STANDIN: named temp for the copy below, declared first (rough-sort entry position) */
+    unsigned char *object_type, *missile_type; int i; struct world_monster *obj; struct monster_type_view *type;
     int tt; /* STANDIN: named temp for the copy below (pass-1 tie order) */
     if (g_world_active) {
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
-            m = &g_monsters[i];
-            tq = &g_monster_types[m->type]; t = tq; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
-            if (m->fl & 0x2000000) continue;
-            if (m->s10 == 0) {
-                if (m->fl & 8) m->fl &= ~8;
-                switch (m->f12) {
+            obj = &g_monsters[i];
+            type_ptr = &g_monster_types[obj->type]; type = type_ptr; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
+            if (obj->flags & MONSTER_ABSENT_FLAG) continue;
+            if (obj->timer == 0) {
+                if (obj->flags & 8) obj->flags &= ~8;
+                switch (obj->attack_phase) {
                 case 1:
-                    m->f12 = 2;
-                    combat_monster_attack(m, t, i);
-                    m->s10 = t->wait;
-                    if (m->fl & 0x80) m->s10 *= 3;
+                    obj->attack_phase = 2;
+                    combat_monster_attack(obj, type, i);
+                    obj->timer = type->wait;
+                    if (obj->flags & MONSTER_SLOW) obj->timer *= 3;
                     break;
                 case 2:
-                    m->s10 = 7;
-                    m->f12 = 0;
-                    if (m->fl & 0x80) m->s10 *= 3;
+                    obj->timer = 7;
+                    obj->attack_phase = 0;
+                    if (obj->flags & MONSTER_SLOW) obj->timer *= 3;
                     break;
                 case 3:
-                    m->f12 = 0;
+                    obj->attack_phase = 0;
                 case 0:
-                    if (m->fl & 0x70000000) mon_move(m, t, i);
-                    else if (m->fl & 0x4000000) mon_move_ambient(m, t, i);
-                    else if (t->frames) m->step = (m->step + 1) % t->frames;
-                    m->s10 = t->wait;
-                    if (m->fl & 0x80) m->s10 *= 3;
+                    if (obj->flags & MONSTER_ACTIVE_MASK) mon_move(obj, type, i);
+                    else if (obj->flags & MONSTER_AMBIENT) mon_move_ambient(obj, type, i);
+                    else if (type->frames) obj->frame = (obj->frame + 1) % type->frames;
+                    obj->timer = type->wait;
+                    if (obj->flags & MONSTER_SLOW) obj->timer *= 3;
                     break;
                 }
-            } else m->s10--;
+            } else obj->timer--;
         }
     }
     for (i = 0; i < B00075618_b1.n_fixtures; i++) {
-        m = &g_fixtures[i];
-        if (m->type != 0x54) {
-            ot = g_fixture_types + m->type * 7;
-            m->step = (m->step + 1) % ot[5];
+        obj = &g_fixtures[i];
+        if (obj->type != 0x54) {
+            object_type = g_fixture_types + obj->type * OBJECT_TYPE_SIZE;
+            obj->frame = (obj->frame + 1) % object_type[5];
         }
     }
     for (i = 0; i < B00075618_b1.n_floor_items; i++) {
-        m = &g_floor_items[i];
-        if (m->del && thrown_item_step(m, 1)) {
-            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * 0x16);
+        obj = &g_floor_items[i];
+        if (obj->thrown && thrown_item_step(obj, 1)) {
+            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n_floor_items - 1 - i) * MONSTER_RECORD_SIZE);
             i--;
             B00075618_b1.n_floor_items--;
         }
     }
     for (i = 0; i < g_missile_count; i++) {
-        m = &g_missiles[i];
-        o = g_missile_types + m->type * 7;
-        if (m->type < 8) {
+        obj = &g_missiles[i];
+        missile_type = g_missile_types + obj->type * OBJECT_TYPE_SIZE;
+        if (obj->type < 8) {
             if (g_world_active) {
-                missile_step(m, 1);
-                if (m->f12) {
+                missile_step(obj, 1);
+                if (obj->attack_phase) {
                     missile_remove(i);
                     i--;
                 }
             }
         } else {
             if (g_world_active) {
-                if (!move_can_stand_at(m->row, m->col, 0x190)) {
-                    if (m->type != 8 || (m->type == 8 && m->step == 0)) {
-                        missile_hit_party(m, 1);
-                        missile_hit_monsters(m, 1);
+                if (!move_can_stand_at(obj->row, obj->col, NO_MONSTER)) {
+                    if (obj->type != 8 || (obj->type == 8 && obj->frame == 0)) {
+                        missile_hit_party(obj, 1);
+                        missile_hit_monsters(obj, 1);
                     }
                 }
-                if (m->type == 8) {
-                    if (m->s12 == 0) {
+                if (obj->type == 8) {
+                    if (obj->count == 0) {
                         missile_remove(i);
                         i--;
                         continue;
                     }
-                    m->s12--;
+                    obj->count--;
                 }
             }
-            tt = (m->step + 1) % o[5]; m->step = tt; /* STANDIN: copy through a named temp - loop-4 type in edi, o in ebp */
+            tt = (obj->frame + 1) % missile_type[5]; obj->frame = tt; /* STANDIN: copy through a named temp - loop-4 type in edi, o in ebp */
         }
     }
 }
 
 #undef mon_move_ambient
 #undef mon_move
-#undef MOB
 
-/* ---- module data _DATA 0005a7f8-0005bed8 (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
+/* Module data: the heading turn table and the NPC companion templates (5 x 0x490 bytes: name, class, ability scores, hit points ...) */
 short g_monster_turn_step[8] = { 0, 7, 7, 7, 1, 1, 1, 1 };
 unsigned char g_npc_member_templates[5840] = {
     0x47, 0x4c, 0x4f, 0x52, 0x49, 0x41, 0x4e, 0x4e, 0x41, 0, 0, 0, 0, 0, 0, 0,
@@ -953,5 +987,5 @@ unsigned char g_npc_member_templates[5840] = {
     0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
     0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff,
     0xff, 0xff
-};   /* only other modules name it: bytes */
-/* ---- end of module data _DATA */
+};
+
