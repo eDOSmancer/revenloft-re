@@ -39,6 +39,9 @@ void t_prop(const char *what, int ok);      /* counts a failure, prints a line o
 void t_hex(const char *label, const void *p, unsigned n);     /* label=<hex bytes> as one line */
 int t_done(void);                           /* last line PASSED / FAILED; returns the exit status for main */
 
+void t_flush(void);                         /* fflush + DOS commit of stdout (the t_ output functions do it; call it after
+                                               printf lines of your own that must survive a hang) */
+
 /* CRC-32 (IEEE); start with 0, chain by passing the previous value */
 unsigned long t_crc(unsigned long crc, const void *p, unsigned n);
 unsigned long t_crc_long(unsigned long crc, long v);          /* the 4 bytes of v, little endian */
@@ -56,6 +59,11 @@ unsigned long t_crc_except(const void *lo, const void *hi, const t_span *except,
 /* the data of a linked module of the exact build, as the test runner generated it from docs/refactor/globals.csv
    (manifest option region=<module>.<data|bss>): 0 if the region is not known */
 int t_region(const char *name, unsigned char **lo, unsigned char **hi);
+
+/* all data stubs of the test (STUBDATA.ASM, generated: the imported data objects in address order with their map
+   sizes), without naming the first or last one: their CRC and size */
+unsigned long t_crc_stubdata(void);
+unsigned t_stubdata_size(void);
 
 /* generated stubs */
 extern int t_stub_counting;                 /* 0: a stub call fails the test (default); 1: count in t_stub_hits */

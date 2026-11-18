@@ -73,7 +73,7 @@ def build_program(t, prog, cfg):
     open(os.path.join(d, 'RELINK.LNK'), 'w').write('\r\n'.join(lines) + '\r\n')
     cmds.append('wlink @RELINK.LNK > LINK.LOG')
     mounts = [('f', os.path.join(ROOT, 'build', D, 'link'), '')] + ([('e', cfg[build.ASM], '')] if asm10 else [])
-    dt = testrun.session(cfg, prog, d, cmds, 120, mounts)
+    dt = testrun.session(cfg, prog, d, cmds, 120, mounts).dt
     exe = os.path.join(d, 'RELINK.EXE'); bad = testrun.logs(d)
     if not os.path.exists(exe) or not os.path.exists(os.path.join(d, 'LAUNCH.COM')):
         return None, ['relink failed'] + bad[:10]
