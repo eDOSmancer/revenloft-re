@@ -25,3 +25,4 @@ save2     2     program           replace=m40700,m43aa0 fakes=fake/code2/irq.c,f
 chgn1     1     unit/t_chgn1.c    link=m10010 stubs
 kd1       1     unit/t_kd1.c      link=m15880 stubs
 palmap    1     unit/t_palmap.c   link=m10010,m15880 stubs
+equip1    1     unit/t_equip1.c   link=m10010,m15d90 stubs
