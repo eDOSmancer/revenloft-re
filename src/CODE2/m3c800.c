@@ -20,227 +20,242 @@ int g_party_prev_row;
 #include "c2script.h"
 #include "c2story.h"
 #include "c2world.h"
-/* Module: move_hits_monster, move_point_in_hostile, move_point_near_party, move_cell_has_exit_gate, story_finale_enter, move_fixture_blocks, story_mirror_flight,
-   story_mirror_touch, story_vladislav_leaves, story_irmgarde_leaves, move_stub_empty, party_teleport, move_can_stand_at, party_elf_vision,
-   party_spot_secret_door, party_move, move_step_vector, party_move_dir, party_motion_update */
-/* One object, compiled as the original module (-3s -ot -d2 -oe -s). Every external has one declaration; where a
+/* Party and monster movement rules: collision tests (is a point inside a monster, near the party, blocked by a fixture
+   or a map marker), the step-by-step party movement with marker effects (teleport, trap, spinner, light plate), the
+   per-frame motion update from the turn and move speeds, and the scripted story moments that hang on movement (the
+   finale gate, the magic mirror, Vladislav and Irmgarde leaving).  Positions are 16.16 fixed point (the high word is
+   the cell); g_party_x is the column, g_party_y the row.  Entry points: party_motion_update, party_move,
+   move_can_stand_at, party_teleport.
+   STANDIN (whole file): every external has one declaration; where a
    function below sees a symbol with another type, it reads it through a cast view of that one symbol
    (#define X (*(T *)&X), ((T *)X) for arrays, a cast function pointer for calls) instead of a second extern
-   name: an extra EXTDEF name fills the object writer's name buffer and moves the LEDATA record cuts
-   (recipe 17). TODO types (plan step 2): give each symbol its one real type. */
-/* ---- from build/var/mod/parts/p3c800.c */
-/* move_hits_monster @ 0003c800: is (y, x) within reach of a living monster other than skip; unoptimised module */
+   name: an extra EXTDEF name would fill the object writer's name buffer and move the record cuts of the object file.
+   The #define lines that rename struct tags (O, SO, CELL, MK, FX) have the same purpose. */
+
+/* the mover argument of the collision tests */
+#define MOVER_PARTY    (-1)
+#define MOVER_PROBE    (-2)             /* a test that must not trigger anything */
+#define MOVER_MISSILE  0x190            /* a missile; 0 .. 0x18f are monster indices */
+/* facing angles are in degrees */
+#define DEG_360  0x168
+#define DEG_180  0xb4
+#define DEG_90   0x5a
+#define DEG_45   0x2d
+#define FIX_HALF 0x8000                 /* 16.16 fraction: middle of a cell */
+#define MONSTER_TYPE_SIZE   0x45        /* bytes of a monster type record (sizeof(struct monster_type)) */
+#define MTYPE_RADIUS_OFFSET 0x16        /* its radius member, 16.16 units */
+#define KEY_ESCAPE 0x1b
 #include "world.h"
-/* local O: struct monster */
 extern struct monster g_monsters[];  extern unsigned char *g_monster_types;
-int move_hits_monster(unsigned y, unsigned x, int skip)
+/* True if the point (row, col) lies within reach of a living monster (not monster skip; -1 skips none): inside the
+   square of side 2 * (the type's radius + 1000) around the monster, positions in 16.16. */
+int move_hits_monster(unsigned row, unsigned col, int skip)
 {
     {
-        int i; int r; unsigned y0; unsigned y1; unsigned x0; unsigned x1;
+        int i; int reach; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
             if (g_monsters[i].dead) continue;
-            y1 = g_monsters[i].col;
-            y0 = y1;
-            x1 = g_monsters[i].row;
-            x0 = x1;
-            r = *(unsigned short *)(g_monster_types + g_monsters[i].type * 0x45 + 0x16) + 1000;
-            y0 -= r;
-            y1 += r;
-            x0 -= r;
-            x1 += r;
-            if ((x >= y0 && x <= y1) && (y >= x0 && y <= x1)) return 1;
+            col_hi = g_monsters[i].col;
+            col_lo = col_hi;
+            row_hi = g_monsters[i].row;
+            row_lo = row_hi;
+            reach = *(unsigned short *)(g_monster_types + g_monsters[i].type * MONSTER_TYPE_SIZE + MTYPE_RADIUS_OFFSET) + 1000;
+            col_lo -= reach;
+            col_hi += reach;
+            row_lo -= reach;
+            row_hi += reach;
+            if ((col >= col_lo && col <= col_hi) && (row >= row_lo && row <= row_hi)) return 1;
         }
         return 0;
     }
 }
 
-/* ---- from build/var/mod/parts/p3c8e4.c */
 #define O T1_O
-/* move_point_in_hostile @ 0003c8e4: is (y, x) inside a living person monster other than skip; unoptimised module */
-/* local O: struct monster */
-#define M00064d80_ay ((struct monster *)g_monsters)
+#define monster_table ((struct monster *)g_monsters)
 
-int move_point_in_hostile(unsigned y, unsigned x, int skip)
+/* True if the point (row, col) lies inside the square of side 2 * radius around a living hostile monster (not monster
+   skip; -1 skips none). */
+int move_point_in_hostile(unsigned row, unsigned col, int skip)
 {
     {
-        int i; int r; unsigned y0; unsigned y1; unsigned x0; unsigned x1;
+        int i; int radius; unsigned col_lo; unsigned col_hi; unsigned row_lo; unsigned row_hi;
         for (i = 0; i < B00075618_b1.n_monsters; i++) {
             if (i == skip) continue;
-            if (!mon_type_is_hostile(M00064d80_ay[i].type)) continue;
-            if (M00064d80_ay[i].dead) continue;
-            y1 = M00064d80_ay[i].col;
-            y0 = y1;
-            x1 = M00064d80_ay[i].row;
-            x0 = x1;
-            r = *(unsigned short *)(g_monster_types + M00064d80_ay[i].type * 0x45 + 0x16);
-            y0 -= r;
-            y1 += r;
-            x0 -= r;
-            x1 += r;
-            if ((x >= y0 && x <= y1) && (y >= x0 && y <= x1)) return 1;
+            if (!mon_type_is_hostile(monster_table[i].type)) continue;
+            if (monster_table[i].dead) continue;
+            col_hi = monster_table[i].col;
+            col_lo = col_hi;
+            row_hi = monster_table[i].row;
+            row_lo = row_hi;
+            radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_RADIUS_OFFSET);
+            col_lo -= radius;
+            col_hi += radius;
+            row_lo -= radius;
+            row_hi += radius;
+            if ((col >= col_lo && col <= col_hi) && (row >= row_lo && row <= row_hi)) return 1;
         }
         return 0;
     }
 }
 
-#undef M00064d80_ay
+#undef monster_table
 #undef O
-/* ---- from build/var/mod/parts/p3c9dc.c */
-/* move_point_near_party @ 0003c9dc: is the point (y, x) within 0x8fa0 of the party on both axes; debug-info module (-3s -d2 -oe -s: -d2 keeps "add [mem],-c" that -od turns into sub; locals in an inner block; first-declared gets the lowest slot) */
 extern unsigned g_party_x, g_party_y;
-int move_point_near_party(unsigned y, unsigned x)
+/* True if the point (row, col) is within 0x8fa0 (about 0.56 cell) of the party position on both axes. */
+int move_point_near_party(unsigned row, unsigned col)
 {
     {
-        unsigned x0, x1, y0, y1;
-        x1 = g_party_x;
-        x0 = x1;
-        y1 = g_party_y;
-        y0 = y1;
-        x0 += -0x8fa0;
-        x1 += 0x8fa0;
-        y0 += -0x8fa0;
-        y1 += 0x8fa0;
-        if ((x >= x0 && x <= x1) && (y >= y0 && y <= y1)) return 1;
+        unsigned party_col_lo, party_col_hi, party_row_lo, party_row_hi;
+        party_col_hi = g_party_x;
+        party_col_lo = party_col_hi;
+        party_row_hi = g_party_y;
+        party_row_lo = party_row_hi;
+        party_col_lo += -0x8fa0;
+        party_col_hi += 0x8fa0;
+        party_row_lo += -0x8fa0;
+        party_row_hi += 0x8fa0;
+        if ((col >= party_col_lo && col <= party_col_hi) && (row >= party_row_lo && row <= party_row_hi)) return 1;
         return 0;
     }
 }
 
-/* ---- from build/var/mod/parts/p3ca5c.c */
-/* move_cell_has_exit_gate @ 0003ca5c: is there a scenery object of type 0xad at map cell (y, x); unoptimised module */
 struct SO { short xf, x, yf, y; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short unk_14; };
 extern struct SO g_fixtures[]; 
-int move_cell_has_exit_gate(int y, int x)
+/* True if a fixture of type 0xad (the exit gate) stands on the cell with column col and row row. */
+int move_cell_has_exit_gate(int col, int row)
 {
     {
         int i;
         for (i = 0; i < B00075618_b1.n_fixtures; i++) {
             if (g_fixtures[i].type == 0xad) {
-                if (g_fixtures[i].y == y && g_fixtures[i].x == x) return 1;
+                if (g_fixtures[i].y == col && g_fixtures[i].x == row) return 1;
             }
         }
         return 0;
     }
 }
 
-/* ---- from build/var/mod/parts/p3cad4.c */
-/* story_finale_enter @ 0003cad4: the end: the party is put at the gate and Vladislav, Irmgarde and Tatiana leave; debug-info module */
 extern int party_find_npc(char *);
 
 extern char g_party[];
 #define g_member0_flags ((unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 extern int g_party_facing, g_pending_story_event;  extern unsigned char g_portrait_dirty[];
-#define M000755d0_ao (*(int *)&g_party_x)
-#define M000755d4_ak (*(int *)&g_party_y)
-#define CH16(i) (*(unsigned short *)((char *)g_member0_flags + (i) * MEMBER_SIZE))
+#define party_col_fx (*(int *)&g_party_x)
+#define party_row_fx (*(int *)&g_party_y)
+#define MEMBER_STATUS(i) (*(unsigned short *)((char *)g_member0_flags + (i) * MEMBER_SIZE))
+/* The ending: puts the party at the gate (column 0x26, row 0x37, facing 90), enters level 0x18 and sets story event
+   0x12; Vladislav and Irmgarde (if still alive) and Tatiana, if they are in the party, are dropped from it (their
+   packs are dropped, quest flags changed, the slot marked gone), then checks whether the party is still standing. */
 void story_finale_enter(void)
 {
-    int vl, ta, ir, i;
-    ((short *)&M000755d0_ao)[1] = 0x26;
-    ((short *)&M000755d0_ao)[0] = 0x8000;
-    ((short *)&M000755d4_ak)[1] = 0x37;
-    ((short *)&M000755d4_ak)[0] = 0x8000;
-    g_party_facing = 0x5a;
+    int vladislav, tatiana, irmgarde, i;
+    ((short *)&party_col_fx)[1] = 0x26;
+    ((short *)&party_col_fx)[0] = FIX_HALF;
+    ((short *)&party_row_fx)[1] = 0x37;
+    ((short *)&party_row_fx)[0] = FIX_HALF;
+    g_party_facing = DEG_90;
     level_enter(0x18);
     g_pending_story_event = 0x12;
-    vl = party_find_npc("VLADISLAV");
-    ir = party_find_npc("IRMGARDE");
-    ta = party_find_npc("TATIAN");
+    vladislav = party_find_npc("VLADISLAV");
+    irmgarde = party_find_npc("IRMGARDE");
+    tatiana = party_find_npc("TATIAN");
     for (i = 0; i < 4; i++) {
-        if (i == vl) {
+        if (i == vladislav) {
             party_drop_pack(i);
             quest_flag_clear(0xc);
             quest_flag_set(0x17);
-            CH16(i) = 0x8000;
+            MEMBER_STATUS(i) = MEMBER_GONE;
             g_portrait_dirty[i] = 1;
             if (quest_flag_test(0x47)) {
                 quest_flag_clear(8);
                 quest_flag_set(0x13);
             }
         }
-        if (i == ir) {
-            if (CH16(i) < 0x4000) {
+        if (i == irmgarde) {
+            if (MEMBER_STATUS(i) < MEMBER_DEAD) {
                 party_drop_pack(i);
                 quest_flag_clear(9);
                 quest_flag_set(0x14);
-                CH16(i) = 0x8000;
+                MEMBER_STATUS(i) = MEMBER_GONE;
                 g_portrait_dirty[i] = 1;
             }
         }
-        if (i == ta) {
+        if (i == tatiana) {
             g_pending_story_event = 0x11;
             party_drop_pack(i);
             quest_flag_clear(8);
             quest_flag_set(0x13);
-            CH16(i) = 0x8000;
+            MEMBER_STATUS(i) = MEMBER_GONE;
             g_portrait_dirty[i] = 1;
         }
     }
     party_check_all_down();
 }
 
-#undef M000755d0_ao
-#undef M000755d4_ak
-#undef CH16
-/* ---- from build/var/mod/parts/p3cc88.c */
- /* module prototype */
+#undef party_col_fx
+#undef party_row_fx
+#undef MEMBER_STATUS
 #define O T5_O
 #define SO T5_SO
-/* move_fixture_blocks @ 0003cc88: does a solid scenery object block (y, x) for mover who (-1: the party, who may pass the two gates and the exit); 2 when the party was moved; debug-info module */
 struct SO { int a, b; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, w12; unsigned short lo : 6, st : 3, rest : 7; };
 struct MT { unsigned char pad[0x39]; unsigned char lo : 7, ghost : 1; unsigned char rest[0x45 - 0x3a]; };
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 
 extern unsigned char *g_fixture_types; extern int g_level;
-#define M00072238_dL ((struct SO *)g_fixtures)
-#define M00064d80_ay ((struct O *)g_monsters)
+#define fixture_table ((struct SO *)g_fixtures)
+#define monster_table ((struct O *)g_monsters)
 #define g_monster_types (*(struct MT **)&g_monster_types)
-#define M000755d0_ao (*(int *)&g_party_x)
-#define M000755d4_ak (*(int *)&g_party_y)
+#define party_col_fx (*(int *)&g_party_x)
+#define party_row_fx (*(int *)&g_party_y)
 
-int move_fixture_blocks(unsigned y, unsigned x, int who)
+/* Does a solid fixture (door or wall object whose type has a radius above 1) block the point (row, col) for mover
+   who (MOVER_PARTY or a monster index)?  Returns 0 free, 1 blocked, 2 when the party touched a fixture that moved it
+   (fixture type 0x54 in state 1 on level 0x17 or 0xa: taken to level 0x13 or 6; type 0x7a: the finale).  For a
+   monster mover a ghost-type monster passes (0). */
+int move_fixture_blocks(unsigned row, unsigned col, int who)
 {
-    int i; unsigned a, b, c, d; unsigned char *t;
+    int i; unsigned col_lo, col_hi, row_lo, row_hi; unsigned char *ftype;
     for (i = 0; i < B00075618_b1.n_fixtures; i++) {
-        b = M00072238_dL[i].b;
-        a = b;
-        d = M00072238_dL[i].a;
-        c = d;
-        if (*(unsigned short *)(g_fixture_types + M00072238_dL[i].type * 7 + 2) <= 1) continue;
-        t = g_fixture_types + M00072238_dL[i].type * 7;
-        a -= *(unsigned short *)(t + 2);
-        b += *(unsigned short *)(t + 2);
-        c -= *(unsigned short *)(t + 2);
-        d += *(unsigned short *)(t + 2);
-        if ((x >= a && x <= b) && (y >= c && y <= d)) {
-            if (who == -1) {
-                if (M00072238_dL[i].type == 0x54) {
-                    if (M00072238_dL[i].st == 1) {
+        col_hi = fixture_table[i].b;
+        col_lo = col_hi;
+        row_hi = fixture_table[i].a;
+        row_lo = row_hi;
+        if (*(unsigned short *)(g_fixture_types + fixture_table[i].type * 7 + 2) <= 1) continue;
+        ftype = g_fixture_types + fixture_table[i].type * 7;
+        col_lo -= *(unsigned short *)(ftype + 2);
+        col_hi += *(unsigned short *)(ftype + 2);
+        row_lo -= *(unsigned short *)(ftype + 2);
+        row_hi += *(unsigned short *)(ftype + 2);
+        if ((col >= col_lo && col <= col_hi) && (row >= row_lo && row <= row_hi)) {
+            if (who == MOVER_PARTY) {
+                if (fixture_table[i].type == 0x54) {
+                    if (fixture_table[i].st == 1) {
                         if (g_level == 0x17) {
-                            ((short *)&M000755d0_ao)[1] = 3;
-                            ((short *)&M000755d0_ao)[0] = 0x8000;
-                            ((short *)&M000755d4_ak)[1] = 0xa;
-                            ((short *)&M000755d4_ak)[0] = 0x8000;
-                            view_set_facing(0xb4);
+                            ((short *)&party_col_fx)[1] = 3;
+                            ((short *)&party_col_fx)[0] = FIX_HALF;
+                            ((short *)&party_row_fx)[1] = 0xa;
+                            ((short *)&party_row_fx)[0] = FIX_HALF;
+                            view_set_facing(DEG_180);
                             level_enter(0x13);
                             return 2;
                         } else if (g_level == 0xa) {
-                            ((short *)&M000755d0_ao)[1] = 6;
-                            ((short *)&M000755d0_ao)[0] = 0x8000;
-                            ((short *)&M000755d4_ak)[1] = 0x3e;
-                            ((short *)&M000755d4_ak)[0] = 0x8000;
-                            view_set_facing(0xb4);
+                            ((short *)&party_col_fx)[1] = 6;
+                            ((short *)&party_col_fx)[0] = FIX_HALF;
+                            ((short *)&party_row_fx)[1] = 0x3e;
+                            ((short *)&party_row_fx)[0] = FIX_HALF;
+                            view_set_facing(DEG_180);
                             level_enter(6);
                             return 2;
                         }
                     }
-                } else if (M00072238_dL[i].type == 0x7a) {
+                } else if (fixture_table[i].type == 0x7a) {
                     story_finale_enter();
                     return 2;
                 } else return 1;
             } else {
                 if (who >= 0 && who < 400) {
-                    if (g_monster_types[M00064d80_ay[who].type].ghost) return 0;
+                    if (g_monster_types[monster_table[who].type].ghost) return 0;
                 }
                 return 1;
             }
@@ -249,30 +264,30 @@ int move_fixture_blocks(unsigned y, unsigned x, int who)
     return 0;
 }
 
-#undef M00064d80_ay
+#undef monster_table
 #undef g_monster_types
-#undef M00072238_dL
-#undef M000755d0_ao
-#undef M000755d4_ak
+#undef fixture_table
+#undef party_col_fx
+#undef party_row_fx
 #undef O
 #undef SO
-/* ---- from build/var/mod/parts/p3ceb8.c */
-/* story_mirror_flight @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
-
 
 extern void hud_draw_view_frame(void), gfx_present_page(void), sys_wait_ticks(unsigned, int), level_enter(int); extern int pf_key_peek(void);
-#define M000755d0_ao (*(int *)&g_party_x)
-#define M000755d4_ak (*(int *)&g_party_y)
-#define XF (((short *)&M000755d0_ao)[0])
-#define XI (((short *)&M000755d0_ao)[1])
-#define YF (((short *)&M000755d4_ak)[0])
-#define YI (((short *)&M000755d4_ak)[1])
+#define party_col_fx (*(int *)&g_party_x)
+#define party_row_fx (*(int *)&g_party_y)
+#define COL_FRAC (((short *)&party_col_fx)[0])
+#define COL_INT (((short *)&party_col_fx)[1])
+#define ROW_FRAC (((short *)&party_row_fx)[0])
+#define ROW_INT (((short *)&party_row_fx)[1])
+/* The closing mirror flight: plays the 0x47 pictures of the flight (Esc skips the rest), rendering the view for the
+   first and last few, moves the party to the castle gate area (column 0xd, row 0x23, level 0x11) at picture 0xe or, if
+   that was skipped, afterwards. */
 void story_mirror_flight(void)
 {
     int i;
     g_view_overlay_mode = 2;
-    M000755d0_ao = g_party_prev_col;
-    M000755d4_ak = g_party_prev_row;
+    party_col_fx = g_party_prev_col;
+    party_row_fx = g_party_prev_row;
     for (i = 0; i < 0x47; i++) {
         sys_frame_mark();
         gfx_set_draw_page(g_draw_page);
@@ -282,78 +297,79 @@ void story_mirror_flight(void)
         hud_draw_view_frame();
         gfx_present_page();
         sys_wait_ticks(6, 0);
-        if (pf_key_peek() == 0x1b) break;
+        if (pf_key_peek() == KEY_ESCAPE) break;
         if (i == 0xe) {
-            XI = 0xd;
-            YI = 0x23;
-            g_party_facing = 0xb4;
-            XF = YF = 0x8000;
+            COL_INT = 0xd;
+            ROW_INT = 0x23;
+            g_party_facing = DEG_180;
+            COL_FRAC = ROW_FRAC = FIX_HALF;
             level_enter(0x11);
         }
     }
     g_view_overlay_mode = 0;
     if (i <= 0xe) {
-        XI = 0xd;
-        YI = 0x23;
-        g_party_facing = 0xb4;
-        XF = YF = 0x8000;
+        COL_INT = 0xd;
+        ROW_INT = 0x23;
+        g_party_facing = DEG_180;
+        COL_FRAC = ROW_FRAC = FIX_HALF;
         level_enter(0x11);
     }
 }
 
-#undef M000755d0_ao
-#undef M000755d4_ak
-#undef XF
-#undef XI
-#undef YF
-#undef YI
-/* ---- from build/var/mod/parts/p3d004.c */
- /* module prototype */
-/* story_mirror_touch @ 0003d004: use of item slot k: the mirror (items 0x242..0x247) ends the game in the castle areas or brings the party out of the crypt, else it hurts everybody and turns the party round; 1 when used; debug-info module */
+#undef party_col_fx
+#undef party_row_fx
+#undef COL_FRAC
+#undef COL_INT
+#undef ROW_FRAC
+#undef ROW_INT
 
 #pragma aux FUN_0002c328 modify [eax ebx ecx edx];
 
  extern int g_level, g_pending_story_event;
 
-#define M000755d0_ao (*(int *)&g_party_x)
-#define M000755d4_ak (*(int *)&g_party_y)
-int story_mirror_touch(int k)
+#define party_col_fx (*(int *)&g_party_x)
+#define party_row_fx (*(int *)&g_party_y)
+/* The party touched wall texture slot slot.  If it is one of the mirror textures 0x242..0x247: with quest flag 0x3e
+   set, the mirror in levels 8, 0x12, 0x17-0x1a and 0x1f starts the flight (story_mirror_flight), the ones in levels
+   0x10 / 0x11 take the party to level 0x1f; without the flag the mirror hurts every living member (1d2) and turns
+   the party round (story event 0x2e).  Returns 1 if handled, else 0. */
+int story_mirror_touch(int slot)
 {
-    int sy, sx, i;
+    int saved_row, saved_col, i;
     if (quest_flag_test(0x3e)) {
-        if (B00075618_b1.wall_tex0[k] >= 0x242 && B00075618_b1.wall_tex0[k] <= 0x247) {
+        if (B00075618_b1.wall_tex0[slot] >= 0x242 && B00075618_b1.wall_tex0[slot] <= 0x247) {
             if (g_level == 8 || g_level == 0x12 || g_level == 0x17 || g_level == 0x18 || g_level == 0x19 || g_level == 0x1a || g_level == 0x1f) {
                 story_mirror_flight();
                 return 1;
             }
             if (g_level == 0x10 || g_level == 0x11) {
-                ((short *)&M000755d0_ao)[1] = 0x21;
-                ((short *)&M000755d0_ao)[0] = 0x8000;
-                ((short *)&M000755d4_ak)[1] = 2;
-                ((short *)&M000755d4_ak)[0] = 0x8000;
+                ((short *)&party_col_fx)[1] = 0x21;
+                ((short *)&party_col_fx)[0] = FIX_HALF;
+                ((short *)&party_row_fx)[1] = 2;
+                ((short *)&party_row_fx)[0] = FIX_HALF;
                 g_party_facing = 0;
                 level_enter(0x1f);
                 return 1;
             }
         }
     } else {
-        if (B00075618_b1.wall_tex0[k] >= 0x242 && B00075618_b1.wall_tex0[k] <= 0x247) {
-            sy = M000755d0_ao;
-            sx = M000755d4_ak;
-            M000755d0_ao = g_party_prev_col;
-            M000755d4_ak = g_party_prev_row;
+        if (B00075618_b1.wall_tex0[slot] >= 0x242 && B00075618_b1.wall_tex0[slot] <= 0x247) {
+            saved_row = party_col_fx;
+            saved_col = party_row_fx;
+            party_col_fx = g_party_prev_col;
+            party_row_fx = g_party_prev_row;
             view_render_frame();
             gfx_present_page();
             for (i = 0; i < 4; i++) {
-                if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= 0x4000) continue;
+                if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= MEMBER_DEAD) continue;
                 combat_damage_member(i, FUN_0002c328(1, 2, 0, 0));
             }
             view_render_frame();
             gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
             hud_draw_view_frame();
             gfx_present_page();
-            g_party_facing += 0xb4;
-            g_party_facing %= 0x168;
+            g_party_facing += DEG_180;
+            g_party_facing %= DEG_360;
             view_render_frame();
             gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
             hud_draw_view_frame();
@@ -365,171 +381,167 @@ int story_mirror_touch(int k)
     return 0;
 }
 
-#undef M000755d0_ao
-#undef M000755d4_ak
-/* ---- from build/var/mod/parts/p3d234.c */
-/* story_vladislav_leaves @ 0003d234: Vladislav leaves the party for good; unoptimised module */
+#undef party_col_fx
+#undef party_row_fx
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void hud_party_say(int, int), party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 extern char g_party[]; extern unsigned char g_portrait_dirty[];
+/* Vladislav leaves the party for good (when he is in it): he says his farewell line (string 0x2fb), drops his pack,
+   his record is cleared and marked gone, quest flag 0xc cleared; then checks whether anyone is left standing. */
 void story_vladislav_leaves(void)
 {
-    int k;
-    k = party_find_npc("VLADISLAV");
-    if (k != -1) {
-        hud_party_say(k, 0x2fb);
-        party_drop_pack(k);
-        memset(g_party + k * MEMBER_SIZE + 0x40, 0, 0x2a);
-        npc_store_template(k);
+    int slot;
+    slot = party_find_npc("VLADISLAV");
+    if (slot != -1) {
+        hud_party_say(slot, 0x2fb);
+        party_drop_pack(slot);
+        memset(g_party + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
+        npc_store_template(slot);
         quest_flag_clear(0xc);
-        memset(g_party + k * MEMBER_SIZE, 0xff, MEMBER_SIZE);
-        *(unsigned short *)(g_party + k * MEMBER_SIZE + 0x10) = 0x8000;
-        g_portrait_dirty[k] = 1;
+        memset(g_party + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
+        *(unsigned short *)(g_party + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
+        g_portrait_dirty[slot] = 1;
     }
     party_check_all_down();
 }
 
-/* ---- from build/var/mod/parts/p3d2f4.c */
-/* story_irmgarde_leaves @ 0003d2f4: Irmgarde leaves the party for good unless she is gone already; unoptimised module */
 void *memset(void *, int, unsigned);
 extern int party_find_npc(char *); extern void party_drop_pack(int), npc_store_template(int), quest_flag_clear(int), party_check_all_down(void);
 extern char g_party[]; extern unsigned char g_portrait_dirty[]; extern int g_pending_story_event;
+/* Irmgarde leaves the party (story event 0x49) unless she is dead or gone already: drops her pack, clears her record
+   and quest flag 9; then checks whether anyone is left standing. */
 void story_irmgarde_leaves(void)
 {
-    int k;
-    k = party_find_npc("IRMGARDE");
-    if (k != -1) {
-        if (*(unsigned short *)(g_party + k * MEMBER_SIZE + 0x10) < 0x4000) {
+    int slot;
+    slot = party_find_npc("IRMGARDE");
+    if (slot != -1) {
+        if (*(unsigned short *)(g_party + slot * MEMBER_SIZE + 0x10) < MEMBER_DEAD) {
             g_pending_story_event = 0x49;
-            party_drop_pack(k);
-            memset(g_party + k * MEMBER_SIZE + 0x40, 0, 0x2a);
-            npc_store_template(k);
+            party_drop_pack(slot);
+            memset(g_party + slot * MEMBER_SIZE + 0x40, 0, 0x2a);
+            npc_store_template(slot);
             quest_flag_clear(9);
-            memset(g_party + k * MEMBER_SIZE, 0xff, MEMBER_SIZE);
-            *(unsigned short *)(g_party + k * MEMBER_SIZE + 0x10) = 0x8000;
-            g_portrait_dirty[k] = 1;
+            memset(g_party + slot * MEMBER_SIZE, 0xff, MEMBER_SIZE);
+            *(unsigned short *)(g_party + slot * MEMBER_SIZE + 0x10) = MEMBER_GONE;
+            g_portrait_dirty[slot] = 1;
         }
     }
     party_check_all_down();
 }
 
-/* ---- from build/var/mod/parts/p3d3c4.c */
-/* move_stub_empty @ 0003d3c4: empty stub (debug-info module) */
+/* Empty function, never called. */
 void move_stub_empty(void)
 {
 }
 
-/* ---- from build/var/mod/parts/p3d3d8.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define O T11_O
-/* party_teleport @ 0003d3d8: teleport the party to map cell (cy, cx) of level lev, turning by dirs * 45 degrees; monsters standing there are pushed away; debug-info module */
-/* local O: struct monster */
-#define M00064d80_ay ((struct monster *)g_monsters)
+#define monster_table ((struct monster *)g_monsters)
 
 extern unsigned g_party_x, g_party_y; extern int g_party_facing, g_level;
 extern int mon_respawn_random_cell(int);
 extern void snd_sfx_queue(int, int, int, int);
-void party_teleport(int y, int x, int cy, int cx, int dirs, int lev)
+/* Teleports the party: from the cell (column from_col, row from_row) of the current level to column to_col, row
+   to_row of level new_level, turning by turns * 45 degrees; monsters of the arrival area standing within twice
+   their radius of the party are moved away (random cell) when their type is one of the three listed in the level
+   header.  Entering level 5 -> other starts Vladislav's departure, entering level 0xb from another starts Irmgarde's.
+   Plays the teleport sound (effect 7) when the teleporter was an exit gate or the level did not change. */
+void party_teleport(int from_col, int from_row, int to_col, int to_row, int turns, int new_level)
 {
-    int found, old, i, r; unsigned a, b, c, d;
-    found = move_cell_has_exit_gate(y, x);
-    ((short *)&g_party_x)[1] = cy;
-    ((short *)&g_party_x)[0] = 0x8000;
-    ((short *)&g_party_y)[1] = cx;
-    ((short *)&g_party_y)[0] = 0x8000;
-    g_party_facing += dirs * 0x2d;
-    while (g_party_facing >= 0x168) g_party_facing -= 0x168;
+    int play_sound, old_level, i, radius; unsigned col_lo, col_hi, row_lo, row_hi;
+    play_sound = move_cell_has_exit_gate(from_col, from_row);
+    ((short *)&g_party_x)[1] = to_col;
+    ((short *)&g_party_x)[0] = FIX_HALF;
+    ((short *)&g_party_y)[1] = to_row;
+    ((short *)&g_party_y)[0] = FIX_HALF;
+    g_party_facing += turns * DEG_45;
+    while (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
     view_set_facing(g_party_facing);
-    old = g_level;
-    level_enter(lev);
+    old_level = g_level;
+    level_enter(new_level);
     for (i = 0; i < B00075618_b1.n_monsters; i++) {
-        if (M00064d80_ay[i].dead) continue;
-        b = M00064d80_ay[i].col;
-        a = b;
-        d = M00064d80_ay[i].row;
-        c = d;
-        r = *(unsigned short *)(g_monster_types + M00064d80_ay[i].type * 0x45 + 0x16);
-        a -= r * 2;
-        b += r * 2;
-        c -= r * 2;
-        d += r * 2;
-        if ((g_party_x >= a && g_party_x <= b) && (g_party_y >= c && g_party_y <= d)) {
-            for (y = 0; y < 3; y++) {
-                if (M00064d80_ay[i].type == B00075618_b1.unk_292[y]) {
+        if (monster_table[i].dead) continue;
+        col_hi = monster_table[i].col;
+        col_lo = col_hi;
+        row_hi = monster_table[i].row;
+        row_lo = row_hi;
+        radius = *(unsigned short *)(g_monster_types + monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_RADIUS_OFFSET);
+        col_lo -= radius * 2;
+        col_hi += radius * 2;
+        row_lo -= radius * 2;
+        row_hi += radius * 2;
+        if ((g_party_x >= col_lo && g_party_x <= col_hi) && (g_party_y >= row_lo && g_party_y <= row_hi)) {
+            for (from_col = 0; from_col < 3; from_col++) {
+                if (monster_table[i].type == B00075618_b1.unk_292[from_col]) {
                     if (mon_respawn_random_cell(i)) break;
                 }
             }
         }
     }
-    if (old == g_level) found = 1;
-    if (old == 5 && g_level != 5) story_vladislav_leaves();
-    if (g_level == 0xb && old != 0xb) story_irmgarde_leaves();
-    if (g_level == 0xa && old == 0xa) ;
-    if (found) snd_sfx_queue(7, 0xff, 1, 1);
+    if (old_level == g_level) play_sound = 1;
+    if (old_level == 5 && g_level != 5) story_vladislav_leaves();
+    if (g_level == 0xb && old_level != 0xb) story_irmgarde_leaves();
+    if (g_level == 0xa && old_level == 0xa) ;
+    if (play_sound) snd_sfx_queue(7, 0xff, 1, 1);
 }
 
-#undef M00064d80_ay
+#undef monster_table
 #undef O
-/* ---- from build/var/mod/parts/p3d5d0.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
- /* module prototype */
 #define O T12_O
-/* move_can_stand_at @ 0003d5d0: can mover who (-1 party, -2 probe, 0..0x18f a creature, 0x190 missile) stand at (x, y)?  Scans the squares under its bounding box for walls, doors and markers, then tests objects and creatures; 1 free, 0 blocked, -1 hit; debug-info module */
 struct CELL { unsigned short lo : 6, seen : 1, door : 1, m8 : 3, mark : 1, pass : 1, rest : 3; };
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 3, lock : 1, b7 : 1; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 struct O { int row, col; unsigned char unk_8, unk_9, unk_a, fb; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct TY { unsigned char pad[0x39]; unsigned char b0 : 6, open : 1, ghost : 1; unsigned char rest[0xb]; };
 extern struct CELL g_level_map[];
-#define M00064d80_ay ((struct O *)g_monsters)
+#define monster_table ((struct O *)g_monsters)
 #define g_monster_types (*(struct TY **)&g_monster_types)
 
 extern struct MK *level_find_cell_object(int, int);
 extern unsigned short level_door_open_state(int);
 extern void door_try_toggle(int, int, struct MK *);
 
-short move_can_stand_at(int x, int y, int who)
+/* Can the mover who stand at (row, col) (16.16)?  MOVER_PARTY, MOVER_PROBE (no side effects), a monster index or
+   MOVER_MISSILE.  Scans the cells under a box of half-size 0x5800 around the point for walls, doors (monsters that can
+   open doors open them), markers (teleporters, kind 8, send the party away), and then tests monsters, fixtures and
+   the party.  Returns 1 free, 0 blocked, -1 when a fixture moved the party (see move_fixture_blocks).
+   A wall texture in the mirror range touched by the party goes to story_mirror_touch. */
+short move_can_stand_at(int row, int col, int who)
 {
-    int x0, y0, x1, y1, blocked, n, last, cell, i, j, r, door, sv, t; struct MK *p;
-    t = x; t += -0x5800; x0 = ((short *)&t)[1];
-    t = y; t += -0x5800; y0 = ((short *)&t)[1];
-    t = x; t += 0x5800; x1 = ((short *)&t)[1];
-    t = y; t += 0x5800; y1 = ((short *)&t)[1];
+    int row_lo, col_lo, row_hi, col_hi, blocked, unused_zero, last, cell, i, j, fixture_result, door, saved_on, edge; struct MK *marker;
+    edge = row; edge += -0x5800; row_lo = ((short *)&edge)[1];
+    edge = col; edge += -0x5800; col_lo = ((short *)&edge)[1];
+    edge = row; edge += 0x5800; row_hi = ((short *)&edge)[1];
+    edge = col; edge += 0x5800; col_hi = ((short *)&edge)[1];
     last = -1;
     blocked = 0;
-    n = 0;
-    for (i = y0; i <= y1; i++) {
-        for (j = x0; j <= x1; j++) {
+    unused_zero = 0;
+    for (i = col_lo; i <= col_hi; i++) {
+        for (j = row_lo; j <= row_hi; j++) {
             if (g_party_teleported) continue;
             cell = B00075618_b1.width * j + i;
             if (j < 0 || j >= B00075618_b1.height) continue;
             if (i < 0 || i >= B00075618_b1.width) continue;
             if (last != cell) {
                 last = cell;
-                p = level_find_cell_object(i, j);
+                marker = level_find_cell_object(i, j);
             }
             if (g_level_map[cell].door) {
                 door = level_door_open_state(cell);
                 if (door) {
-                    if (p && p->kind != 8) {
+                    if (marker && marker->kind != 8) {
                         if (door == 0x8000) {
-                            if (p->on && !p->lock && (who >= 0 && who < 0x190) && g_monster_types[M00064d80_ay[who].type].open) {
-                                if (!p->a7) {
-                                    sv = p->on;
-                                    p->on = 1;
-                                    door_try_toggle(i, j, p);
-                                    p->on = sv;
+                            if (marker->on && !marker->lock && (who >= 0 && who < MOVER_MISSILE) && g_monster_types[monster_table[who].type].open) {
+                                if (!marker->a7) {
+                                    saved_on = marker->on;
+                                    marker->on = 1;
+                                    door_try_toggle(i, j, marker);
+                                    marker->on = saved_on;
                                 } else blocked = 1;
                             } else {
-                                if (who != -2) blocked = 1;
+                                if (who != MOVER_PROBE) blocked = 1;
                             }
                         } else {
-                            if (who >= 0 && who < 0x190) {
-                                if (!g_monster_types[M00064d80_ay[who].type].ghost) blocked = 1;
+                            if (who >= 0 && who < MOVER_MISSILE) {
+                                if (!g_monster_types[monster_table[who].type].ghost) blocked = 1;
                             } else blocked = 1;
                         }
                     }
@@ -538,16 +550,16 @@ short move_can_stand_at(int x, int y, int who)
             if (g_level_map[cell].lo) {
                 if (!g_level_map[cell].mark) {
                     if (!g_level_map[cell].pass) {
-                        if (who == -1 && story_mirror_touch(g_level_map[cell].lo)) return 1;
+                        if (who == MOVER_PARTY && story_mirror_touch(g_level_map[cell].lo)) return 1;
                         blocked = 1;
                     } else {
-                        if (p) {
-                            if (who == -2) blocked = 1;
-                            else switch (p->kind) {
+                        if (marker) {
+                            if (who == MOVER_PROBE) blocked = 1;
+                            else switch (marker->kind) {
                             case 8:
-                                if (who == 0x190) blocked = 1;
-                                else if (who == -1) {
-                                    party_teleport(i, j, p->a7, p->a8, p->a9, p->a6);
+                                if (who == MOVER_MISSILE) blocked = 1;
+                                else if (who == MOVER_PARTY) {
+                                    party_teleport(i, j, marker->a7, marker->a8, marker->a9, marker->a6);
                                     g_party_teleported = 1;
                                     return 1;
                                 }
@@ -565,33 +577,32 @@ short move_can_stand_at(int x, int y, int who)
             }
         }
     }
-    if (who != -2) {
-        if (move_hits_monster(x, y, who)) return 0;
-        if (who != 0x190) {
-            r = move_fixture_blocks(x, y, who);
-            if (r == 2) return -1;
-            if (r == 1) return 0;
+    if (who != MOVER_PROBE) {
+        if (move_hits_monster(row, col, who)) return 0;
+        if (who != MOVER_MISSILE) {
+            fixture_result = move_fixture_blocks(row, col, who);
+            if (fixture_result == 2) return -1;
+            if (fixture_result == 1) return 0;
         }
-        if (who >= 0 && move_point_near_party(x, y)) return 0;
+        if (who >= 0 && move_point_near_party(row, col)) return 0;
     }
     return !blocked;
 }
 
-#undef M00064d80_ay
+#undef monster_table
 #undef g_monster_types
 #undef O
-/* ---- from build/var/mod/parts/p3d9fc.c */
-/* party_elf_vision @ 0003d9fc: the first able elf in the party may get a vision (1 in 2) */
 #define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
  
 extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
+/* The first member able to act who is an elf has a 1 in 2 chance of a vision (the member says string 0x2cd). */
 void party_elf_vision(void)
 {
     {
         int i;
         for (i = 0; i < 4; i++) {
-            if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) & 0xf240) continue;
-            if (g_member0_race[i * MEMBER_SIZE] == 5) {
+            if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
+            if (g_member0_race[i * MEMBER_SIZE] == RACE_ELF) {
                 if (FUN_0002c328(1, 2, 0, 0) == 1) {
                     hud_party_say(i, 0x2cd);
                     break;
@@ -601,28 +612,28 @@ void party_elf_vision(void)
     }
 }
 
-/* ---- from build/var/mod/parts/p3da7c.c */
 #define CELL T14_CELL
-/* party_spot_secret_door @ 0003da7c: next to map cell c a hidden door may be spotted by the first able elf (1 in 6) or dwarf (4 in 6); unoptimised module */
 struct CELL { unsigned short lo : 10, b10 : 1, b11 : 1, rest : 4; };
-#define M000698e0_b7 ((struct CELL *)g_level_map)
+#define cell_view ((struct CELL *)g_level_map)
 extern short g_cell_ring1[];
  
 extern int FUN_0002c328(int, int, int, int); extern void hud_party_say(int, int);
-void party_spot_secret_door(int c)
+/* Called when the party enters cell cell: if a neighbouring cell holds a hidden door, the first member able to act
+   who is an elf (1 in 6) or a dwarf (4 in 6) spots it and says string 0x2cc. */
+void party_spot_secret_door(int cell)
 {
     int i; int j;
     for (i = 0; i < 8; i++) {
-        if (M000698e0_b7[g_cell_ring1[i] + c].b11) {
-            if (!M000698e0_b7[g_cell_ring1[i] + (c + g_cell_ring1[i])].b10) {
+        if (cell_view[g_cell_ring1[i] + cell].b11) {
+            if (!cell_view[g_cell_ring1[i] + (cell + g_cell_ring1[i])].b10) {
                 for (j = 0; j < 4; j++) {
-                    if (*(unsigned short *)((char *)g_member0_flags + j * MEMBER_SIZE) & 0xf240) continue;
-                    if (g_member0_race[j * MEMBER_SIZE] == 5) {
+                    if (*(unsigned short *)((char *)g_member0_flags + j * MEMBER_SIZE) & MEMBER_CANNOT_ACT) continue;
+                    if (g_member0_race[j * MEMBER_SIZE] == RACE_ELF) {
                         if (FUN_0002c328(1, 6, 0, 0) == 1) {
                             hud_party_say(j, 0x2cc);
                             break;
                         }
-                    } else if (g_member0_race[j * MEMBER_SIZE] == 4) {
+                    } else if (g_member0_race[j * MEMBER_SIZE] == RACE_DWARF) {
                         if (FUN_0002c328(1, 6, 0, 0) <= 4) {
                             hud_party_say(j, 0x2cc);
                             break;
@@ -636,88 +647,88 @@ void party_spot_secret_door(int c)
 }
 
 #undef CELL
-#undef M000698e0_b7
-/* ---- from build/var/mod/parts/p3dbac.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
+#undef cell_view
 #define CELL T15_CELL
 #define MK T15_MK
-/* party_move @ 0003dbac: move the party by (dx, dy), sliding along walls; on entering a new square handle its markers (wall plate light, teleport/trap/turn objects); debug-info module */
 struct CELL { unsigned short lo : 6, mid : 5, mark : 1, rest : 4; };
-#define M000698e0_b7 ((struct CELL *)g_level_map)
+#define cell_view ((struct CELL *)g_level_map)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
 
 struct MK { unsigned char kind; unsigned char b0 : 2, on : 1, b3 : 5; signed char a2, a3; unsigned char a4, a5, a6, a7, a8, a9; };
 #define level_find_cell_object ((struct MK *(*)(int, int))level_find_cell_object)
-#define M000755d0_ao (*(int *)&g_party_x)
-#define M000755d4_ak (*(int *)&g_party_y)
+#define party_col_fx (*(int *)&g_party_x)
+#define party_row_fx (*(int *)&g_party_y)
 
  extern char *g_snd_base_world;
-void party_move(int dx, int dy)
+/* Moves the party by (d_row, d_col) in 16.16 units.  Tries the full move, then each axis alone (sliding along walls),
+   using move_can_stand_at; a teleport marker stops the process.  When the party enters a new cell: looks for secret
+   doors, restores/clears the marked cell's word (plays the world sound), and runs the marker object of the cell it
+   left (kind 3: trigger script with a3; kind 6: stops the spin) and the one it enters (kind 3: trigger script a2; kind 8:
+   party_teleport; kind 6: turns the party round, or starts the spin when a6 is set). */
+void party_move(int d_row, int d_col)
 {
-    int a, b, cell; struct MK *p;
-    g_party_prev_row = M000755d4_ak;
-    g_party_prev_col = M000755d0_ao;
-    a = M000755d4_ak;
-    b = M000755d0_ao;
-    M000755d4_ak = a + dx;
-    M000755d0_ao = b + dy;
+    int old_row, old_col, cell; struct MK *marker;
+    g_party_prev_row = party_row_fx;
+    g_party_prev_col = party_col_fx;
+    old_row = party_row_fx;
+    old_col = party_col_fx;
+    party_row_fx = old_row + d_row;
+    party_col_fx = old_col + d_col;
     g_party_teleported = 0;
-    if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!g_party_teleported) {
-        M000755d4_ak = a + dx;
-        M000755d0_ao = b;
-        if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!g_party_teleported) {
-            M000755d4_ak = a;
-            M000755d0_ao = b + dy;
-            if (!move_can_stand_at(M000755d4_ak, M000755d0_ao, -1)) if (!g_party_teleported) {
-                M000755d4_ak = a;
-                M000755d0_ao = b;
+    if (!move_can_stand_at(party_row_fx, party_col_fx, -1)) if (!g_party_teleported) {
+        party_row_fx = old_row + d_row;
+        party_col_fx = old_col;
+        if (!move_can_stand_at(party_row_fx, party_col_fx, -1)) if (!g_party_teleported) {
+            party_row_fx = old_row;
+            party_col_fx = old_col + d_col;
+            if (!move_can_stand_at(party_row_fx, party_col_fx, -1)) if (!g_party_teleported) {
+                party_row_fx = old_row;
+                party_col_fx = old_col;
             }
         }
     }
-    if (((short *)&M000755d4_ak)[1] != g_party_last_row || ((short *)&M000755d0_ao)[1] != g_party_last_col) {
+    if (((short *)&party_row_fx)[1] != g_party_last_row || ((short *)&party_col_fx)[1] != g_party_last_col) {
         cell = B00075618_b1.width * g_party_last_row + g_party_last_col;
         party_spot_secret_door(cell);
-        if (M000698e0_b7[cell].mark) {
-            M000698e0_b7[cell].lo = g_party_cell_saved;
+        if (cell_view[cell].mark) {
+            cell_view[cell].lo = g_party_cell_saved;
             snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
         }
         if (g_party_last_row != -1 && !g_party_teleported) {
-            p = level_find_cell_object(g_party_last_col, g_party_last_row);
-            if (p) {
-                switch (p->kind) {
+            marker = level_find_cell_object(g_party_last_col, g_party_last_row);
+            if (marker) {
+                switch (marker->kind) {
                 case 3:
-                    if (p->on) script_run_trigger(p->a3);
+                    if (marker->on) script_run_trigger(marker->a3);
                     break;
                 case 6:
-                    if (p->on) {
-                        if (p->a6) g_view_spin = 0;
+                    if (marker->on) {
+                        if (marker->a6) g_view_spin = 0;
                     }
                     break;
                 }
             }
         }
-        g_party_last_col = ((short *)&M000755d0_ao)[1];
-        g_party_last_row = ((short *)&M000755d4_ak)[1];
+        g_party_last_col = ((short *)&party_col_fx)[1];
+        g_party_last_row = ((short *)&party_row_fx)[1];
         cell = B00075618_b1.width * g_party_last_row + g_party_last_col;
-        if (M000698e0_b7[cell].mark) {
+        if (cell_view[cell].mark) {
             snd_sfx_queue(g_snd_base_world + 10, 0xff, 1, 4);
-            g_party_cell_saved = M000698e0_b7[cell].lo;
-            M000698e0_b7[cell].lo = 0;
+            g_party_cell_saved = cell_view[cell].lo;
+            cell_view[cell].lo = 0;
         }
-        p = level_find_cell_object(((short *)&M000755d0_ao)[1], ((short *)&M000755d4_ak)[1]);
-        if (p) {
-            switch (p->kind) {
+        marker = level_find_cell_object(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1]);
+        if (marker) {
+            switch (marker->kind) {
             case 3:
-                if (p->on) script_run_trigger(p->a2);
+                if (marker->on) script_run_trigger(marker->a2);
                 break;
             case 8:
-                party_teleport(((short *)&M000755d0_ao)[1], ((short *)&M000755d4_ak)[1], p->a7, p->a8, p->a9, p->a6);
+                party_teleport(((short *)&party_col_fx)[1], ((short *)&party_row_fx)[1], marker->a7, marker->a8, marker->a9, marker->a6);
                 break;
             case 6:
-                if (p->on) {
-                    if (!p->a6) g_party_facing = (g_party_facing + 0xb4) % 0x168;
+                if (marker->on) {
+                    if (!marker->a6) g_party_facing = (g_party_facing + DEG_180) % DEG_360;
                     else g_view_spin = 1;
                 }
                 break;
@@ -728,22 +739,23 @@ void party_move(int dx, int dy)
 }
 
 #undef CELL
-#undef M000698e0_b7
-#undef M000755d0_ao
-#undef M000755d4_ak
+#undef cell_view
+#undef party_col_fx
+#undef party_row_fx
 #undef level_find_cell_object
 #undef snd_sfx_queue
 #undef MK
-/* ---- from build/var/mod/parts/p3df2c.c */
-/* move_step_vector @ 0003df2c: step vector (px, py) for distance dist in direction ang (16.16); one of eight fixed unit steps when g_opt_step_movement is set; debug-info module, built with -ot before -d2 (lea for index scaling) */
 union FX { int v; struct { unsigned short f; short i; } s; };
 extern unsigned char g_opt_step_movement; extern int *g_sintab_block_a_part, *g_sintab_block_a;
 
-void move_step_vector(int *py, int *px, union FX dist, int ang)
+/* Computes the movement for distance dist (16.16) in direction ang (degrees): *row_step and *col_step.  Normally the
+   sine / cosine of the angle times dist (with a cap just below 1 cell for very short fractions); with
+   g_opt_step_movement the direction is rounded to one of eight unit steps (45-degree sectors). */
+void move_step_vector(int *col_step, int *row_step, union FX dist, int ang)
 {
-    int s;
-    if (ang >= 0x168) ang -= 0x168;
-    if (ang < 0) ang += 0x168;
+    int trig;
+    if (ang >= DEG_360) ang -= DEG_360;
+    if (ang < 0) ang += DEG_360;
     if (!g_opt_step_movement) {
         if (dist.s.i >= 0) {
             if (dist.s.i == 0 && dist.s.f >= (unsigned short)0xb000) {
@@ -751,91 +763,84 @@ void move_step_vector(int *py, int *px, union FX dist, int ang)
                 dist.s.f = 0xafff;
             }
         }
-        s = g_sintab_block_a_part[ang];
-        *px = fixed_mul_trig(dist.v, s);
-        s = g_sintab_block_a[ang];
-        *py = -fixed_mul_trig(dist.v, s);
+        trig = g_sintab_block_a_part[ang];
+        *row_step = fixed_mul_trig(dist.v, trig);
+        trig = g_sintab_block_a[ang];
+        *col_step = -fixed_mul_trig(dist.v, trig);
     } else {
         switch (ang / 45) {
-        case 0: *px = 0x10000; *py = 0; break;
-        case 1: *px = 0x10000; *py = -0x10000; break;
-        case 2: *px = 0; *py = -0x10000; break;
-        case 3: *px = -0x10000; *py = -0x10000; break;
-        case 4: *px = -0x10000; *py = 0; break;
-        case 5: *px = -0x10000; *py = 0x10000; break;
-        case 6: *px = 0; *py = 0x10000; break;
-        case 7: *px = 0x10000; *py = 0x10000; break;
+        case 0: *row_step = 0x10000; *col_step = 0; break;
+        case 1: *row_step = 0x10000; *col_step = -0x10000; break;
+        case 2: *row_step = 0; *col_step = -0x10000; break;
+        case 3: *row_step = -0x10000; *col_step = -0x10000; break;
+        case 4: *row_step = -0x10000; *col_step = 0; break;
+        case 5: *row_step = -0x10000; *col_step = 0x10000; break;
+        case 6: *row_step = 0; *col_step = 0x10000; break;
+        case 7: *row_step = 0x10000; *col_step = 0x10000; break;
         }
     }
 }
 
-/* ---- from build/var/mod/parts/p3e0e4.c */
- /* module prototype */
 #define FX T17_FX
-/* party_move_dir, party_motion_update (debug-info module, -3s -d2 -oe -s: party_move_dir is inlined twice into party_motion_update; party_move_dir was missed by the Ghidra export, it sits where Ghidra ended move_step_vector) */
 union FX { int v; struct { short f, i; } s; };
-
- /* abs */
 extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
-/* party_move_dir @ 0003e0e4: move the party by dist in direction ang */
+/* Moves the party by dist in direction ang (degrees) with the step vector of move_step_vector. */
 void party_move_dir(int ang, int dist)
 {
-    int px, py;
-    ((void (*)(int *, int *, int, int))move_step_vector)(&py, &px, dist, ang);
-    party_move(px, py);
+    int row_step, col_step;
+    ((void (*)(int *, int *, int, int))move_step_vector)(&col_step, &row_step, dist, ang);
+    party_move(row_step, col_step);
 }
-
-
 
 extern int g_turn_accum, g_move_turn, g_party_facing, g_move_strafe, g_move_forward; extern unsigned char g_opt_step_movement;
 
-/* party_motion_update @ 0003e120: per-frame movement: turn by the accumulated turn speed, then walk forward/back or sidestep */
+/* Per-frame movement from the player's controls: adds the turn speed (g_move_turn) to an accumulator and turns the
+   party (in whole 90-degree steps with step movement), then walks forward / back (g_move_forward, scaled by 0x64 / 0x96,
+   backward being faster) or sidesteps (g_move_strafe: facing +- 90 degrees at the strafe speed). */
 void party_motion_update(void)
 {
-    int d; union FX k, m; int a, t, back;
+    int dist; union FX speed, amount; int ang, turn, back_ang;
     g_turn_accum += g_move_turn;
-    t = g_turn_accum / 20;
-    g_turn_accum -= t * 20;
+    turn = g_turn_accum / 20;
+    g_turn_accum -= turn * 20;
     if (!g_opt_step_movement) {
-        g_party_facing -= t;
-        if (g_party_facing >= 0x168) g_party_facing -= 0x168;
-        if (g_party_facing < 0) g_party_facing += 0x168;
+        g_party_facing -= turn;
+        if (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
+        if (g_party_facing < 0) g_party_facing += DEG_360;
     } else {
-        if (t < 0) t = -0x5a;
-        else if (t > 0) t = 0x5a;
-        g_party_facing -= t;
-        if (g_party_facing >= 0x168) g_party_facing -= 0x168;
-        if (g_party_facing < 0) g_party_facing += 0x168;
+        if (turn < 0) turn = -DEG_90;
+        else if (turn > 0) turn = DEG_90;
+        g_party_facing -= turn;
+        if (g_party_facing >= DEG_360) g_party_facing -= DEG_360;
+        if (g_party_facing < 0) g_party_facing += DEG_360;
     }
-    a = g_party_facing;
+    ang = g_party_facing;
     if (g_move_strafe) {
         g_move_forward = math_abs(g_move_strafe);
-        if (g_move_strafe < 0) a += -0x5a;
-        else a += 0x5a;
-        if (a >= 0x168) a += -0x168;
-        if (a < 0) a += 0x168;
+        if (g_move_strafe < 0) ang += -DEG_90;
+        else ang += DEG_90;
+        if (ang >= DEG_360) ang += -DEG_360;
+        if (ang < 0) ang += DEG_360;
     }
     if (g_move_forward < 0) {
-        k.s.i = 0; k.s.f = 0x96;
-        m.s.i = 0; m.s.f = g_move_forward; m.s.f = -m.s.f; m.v = m.s.f;
-        d = k.v * m.v;
-        party_move_dir(a, d);
+        speed.s.i = 0; speed.s.f = 0x96;
+        amount.s.i = 0; amount.s.f = g_move_forward; amount.s.f = -amount.s.f; amount.v = amount.s.f;
+        dist = speed.v * amount.v;
+        party_move_dir(ang, dist);
     } else if (g_move_forward > 0) {
-        back = a;
-        back += 0xb4;
-        if (back >= 0x168) back += -0x168;
-        k.s.i = 0; k.s.f = 0x64;
-        m.v = g_move_forward;
-        d = k.v * m.v;
-        party_move_dir(back, d);
+        back_ang = ang;
+        back_ang += DEG_180;
+        if (back_ang >= DEG_360) back_ang += -DEG_360;
+        speed.s.i = 0; speed.s.f = 0x64;
+        amount.v = g_move_forward;
+        dist = speed.v * amount.v;
+        party_move_dir(back_ang, dist);
     }
 }
 
 #undef move_step_vector
 #undef FX
 
-/* ---- module data _DATA 0005f040-0005f04c (docs/data/dataown.CODE2.csv: certain), generated by tools/data2c.py */
 int g_party_last_col = -1;
 int g_party_last_row = -1;
 int g_party_teleported = 0;
-/* ---- end of module data _DATA */
