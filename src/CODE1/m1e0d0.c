@@ -1,16 +1,16 @@
 #include "c1res.h"
-/* Module: res_load_sound_block, res_free_sound_block */
-/* ---- from build/var/mod/parts/p1e0d0.c */
-/* Module: res_load_sound_block, res_free_sound_block */
-/* ---- from build/var/mod/parts/p1e0d0.c */
-/* res_load_sound_block */
-struct H { short a[11]; int size; char c1, c2; };
-extern struct H *mem_alloc(int); extern int pf_file_read(void *, int, int);
-struct H *res_load_sound_block(char *hdr, int fd) { struct H *s, *p; s = *(struct H **)(hdr + 5); p = mem_alloc(0x1b + s->size); p->a[0] = s->a[0]; p->a[1] = s->a[1]; p->a[2] = s->a[2]; p->a[3] = s->a[3]; p->a[4] = s->a[4]; p->a[5] = s->a[5]; p->a[6] = s->a[6]; p->a[7] = s->a[7]; p->a[8] = s->a[8]; p->a[9] = s->a[9]; p->a[10] = s->a[10]; p->size = s->size; p->c1 = s->c1; p->c2 = s->c2; pf_file_read(p + 1, p->size - 1, fd); return p; }
+/* Resource type 5 (sound block): loader and free routine. */
 
-/* ---- from build/var/mod/parts/p1e174.c */
-/* ---- from build/var/mod/parts/p1e174.c */
-/* res_free_sound_block */
+/* Sound block as stored in the resource: 11 header words, the size of the data that follows,
+   and two flag bytes (purpose not determined). */
+struct snd_block { short hdr_word[11]; int size; char flag_a, flag_b; };
+extern struct snd_block *mem_alloc(int); extern int pf_file_read(void *, int, int);
+
+/* Resource loader for type 5. `res` is the resource entry; the 0x1c-byte header pointed to by the
+   word at offset 5 is copied into a new block of 0x1b + size bytes, and the data (size - 1 bytes)
+   is read from file `fd` behind it. Returns the new block. */
+struct snd_block *res_load_sound_block(char *res, int fd) { struct snd_block *src, *blk; src = *(struct snd_block **)(res + 5); blk = mem_alloc(0x1b + src->size); blk->hdr_word[0] = src->hdr_word[0]; blk->hdr_word[1] = src->hdr_word[1]; blk->hdr_word[2] = src->hdr_word[2]; blk->hdr_word[3] = src->hdr_word[3]; blk->hdr_word[4] = src->hdr_word[4]; blk->hdr_word[5] = src->hdr_word[5]; blk->hdr_word[6] = src->hdr_word[6]; blk->hdr_word[7] = src->hdr_word[7]; blk->hdr_word[8] = src->hdr_word[8]; blk->hdr_word[9] = src->hdr_word[9]; blk->hdr_word[10] = src->hdr_word[10]; blk->size = src->size; blk->flag_a = src->flag_a; blk->flag_b = src->flag_b; pf_file_read(blk + 1, blk->size - 1, fd); return blk; }
+
+/* Free routine for type 5: releases the block. */
 extern void mem_free(int);
-void res_free_sound_block(int a) { mem_free(a); }
-
+void res_free_sound_block(int block) { mem_free(block); }

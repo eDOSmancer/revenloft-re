@@ -1,64 +1,87 @@
 #include "c1chgen.h"
 #include "codes.h"
-/* Module: chargen_class_combo, chargen_assign_start_equipment */
-/* ---- from build/var/mod/parts/p15d90.c */
-/* Round 24: matches only under -ol; module 0x15d90 needs chargen_assign_start_equipment under the same set. Without -ol the first difference is the register of the hoisted C0 address (edx here, eax in the original; C0 and C1 addresses CSEd into the common dominator of both else branches): an allocation tie, no lever found (modmat: -oa, -oi, -or, -oc change nothing) */
+/* Character creation: class combination index and starting equipment of the two new party members
+   (g_chargen_party[0..1]). Main entry points: chargen_class_combo, chargen_assign_start_equipment.
+   Class combination index (row of g_start_equipment): 0..5 = the single class (CLASS_*), 6..12 the
+   two-class pairs, 13 and 14 the three-class combinations. */
 #include "records.h"
+
+/* combination indexes of the two-class pairs */
+#define COMBO_FIGHTER_THIEF 6
+#define COMBO_FIGHTER_CLERIC 7
+#define COMBO_FIGHTER_MAGE 8
+#define COMBO_CLERIC_THIEF 9
+#define COMBO_RANGER_CLERIC 10
+#define COMBO_CLERIC_MAGE 11
+#define COMBO_MAGE_THIEF 12
+#define COMBO_TRIPLE_THIEF 13 /* three classes including the thief */
+#define COMBO_TRIPLE 14 /* three classes without the thief */
+#define START_PACK_SLOTS 10 /* pack slots (inv[0..9]) given by the starting equipment */
+#define ITEM_TYPE_SIZE 0x41 /* bytes of one item type record (struct item_type) */
+#define ITEM_TYPE_CLS_OFFSET 0x2f /* offset of struct item_type.cls */
 
 #define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
 #define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
 #define g_chargen_party_class2 ((signed char *)((char *)&g_chargen_party + 23)) /* STANDIN: view, g_chargen_party + 0x17 */
 
-#define C0 g_chargen_party_class0[p * MEMBER_SIZE]
-#define C1 g_chargen_party_class1[p * MEMBER_SIZE]
-#define C2 g_chargen_party_class2[p * MEMBER_SIZE]
-int chargen_class_combo(int p)
+#define C0 g_chargen_party_class0[member * MEMBER_SIZE]
+#define C1 g_chargen_party_class1[member * MEMBER_SIZE]
+#define C2 g_chargen_party_class2[member * MEMBER_SIZE]
+/* Returns the class combination index of party member `member` (0 or 1) from its three class slots
+   (CLASS_NONE = -1 = unused): the class itself for one class, COMBO_* for the supported pairs (in
+   either slot order) and the triples (COMBO_TRIPLE_THIEF if a slot holds the thief, else COMBO_TRIPLE).
+   NOTE (original behaviour): an unsupported pair leaves the result unassigned (indeterminate). */
+int chargen_class_combo(int member)
 {
-    unsigned char r;
-    if (C1 == -1) r = C0;
-    else if (C2 == -1) {
-        if (C0 == 0) {
-            if (C1 == 5) r = 6;
-            if (C1 == 3) r = 7;
-            if (C1 == 4) r = 8;
+    unsigned char combo;
+    if (C1 == CLASS_NONE) combo = C0;
+    else if (C2 == CLASS_NONE) {
+        if (C0 == CLASS_FIGHTER) {
+            if (C1 == CLASS_THIEF) combo = COMBO_FIGHTER_THIEF;
+            if (C1 == CLASS_CLERIC) combo = COMBO_FIGHTER_CLERIC;
+            if (C1 == CLASS_MAGE) combo = COMBO_FIGHTER_MAGE;
         }
-        if (C0 == 5) {
-            if (C1 == 0) r = 6;
-            if (C1 == 3) r = 9;
-            if (C1 == 4) r = 0xc;
+        if (C0 == CLASS_THIEF) {
+            if (C1 == CLASS_FIGHTER) combo = COMBO_FIGHTER_THIEF;
+            if (C1 == CLASS_CLERIC) combo = COMBO_CLERIC_THIEF;
+            if (C1 == CLASS_MAGE) combo = COMBO_MAGE_THIEF;
         }
-        if (C0 == 2) r = 0xa;
-        if (C0 == 3) {
-            if (C1 == 0) r = 7;
-            if (C1 == 5) r = 9;
-            if (C1 == 4) r = 0xb;
-            if (C1 == 2) r = 0xa;
+        if (C0 == CLASS_RANGER) combo = COMBO_RANGER_CLERIC;
+        if (C0 == CLASS_CLERIC) {
+            if (C1 == CLASS_FIGHTER) combo = COMBO_FIGHTER_CLERIC;
+            if (C1 == CLASS_THIEF) combo = COMBO_CLERIC_THIEF;
+            if (C1 == CLASS_MAGE) combo = COMBO_CLERIC_MAGE;
+            if (C1 == CLASS_RANGER) combo = COMBO_RANGER_CLERIC;
         }
-        if (C0 == 4) {
-            if (C1 == 0) r = 8;
-            if (C1 == 3) r = 0xb;
-            if (C1 == 5) r = 0xc;
+        if (C0 == CLASS_MAGE) {
+            if (C1 == CLASS_FIGHTER) combo = COMBO_FIGHTER_MAGE;
+            if (C1 == CLASS_CLERIC) combo = COMBO_CLERIC_MAGE;
+            if (C1 == CLASS_THIEF) combo = COMBO_MAGE_THIEF;
         }
-    } else if (C0 == 5 || C1 == 5 || C2 == 5) r = 0xd;
-    else r = 0xe;
-    return r;
+    } else if (C0 == CLASS_THIEF || C1 == CLASS_THIEF || C2 == CLASS_THIEF) combo = COMBO_TRIPLE_THIEF;
+    else combo = COMBO_TRIPLE;
+    return combo;
 }
 
 #undef C0
 #undef C1
 #undef C2
-/* ---- from build/var/mod/parts/p15f4c.c */
- /* module prototype */
-/* Round 33: matches in module 0x15d90 under the module set -ol with cls initialised at the declaration (first-definition tie, recipe 96) and the record offset written p * MEMBER_SIZE + k * 2 like the other stores (the k-loop address node moves the 320-savings tie of the x*0x41 tail sum); found with the 9.5b trace (tietrace class B -> A). Round 24: matched only without -ol. Under -ol (chargen_class_combo needs it) the first difference is cls in ecx and r*0xa8 in esi (original: cls esi), then the *0x41 sum register: identical instructions, an allocation tie; block-scoped k/r/cls (1 real) and modmat -oa/-oi/-or/-oc change nothing */
-struct T { short a, b, c, d, w[10]; };
- extern unsigned char *g_chargen_item_types; extern struct T g_start_equipment[][6];  
+/* Gives both new party members (g_chargen_party[0..1]) the starting equipment of their class combination
+   and race (g_start_equipment[combo][race]): head, body, both hands and the first 10 pack slots. If both
+   members have the same combination and race, the second member's containers are removed from the pack
+   again (so the pair does not start with duplicate sacks). */
+struct start_equipment { short head, body, hand0, hand1, pack[START_PACK_SLOTS]; };
+ extern unsigned char *g_chargen_item_types; extern struct start_equipment g_start_equipment[][6];  
 #define W(a, o) (*(short *)((a) + (o)))
-void chargen_assign_start_equipment(void) { int k, r, cls = 0, p, m; for (p = 0; p < 2; p++) { r = chargen_class_combo(p); cls = g_chargen_party[p].race; g_chargen_party[p].inv[SLOT_HAND0] = g_start_equipment[r][cls].c; g_chargen_party[p].inv[SLOT_HAND1] = g_start_equipment[r][cls].d; g_chargen_party[p].inv[SLOT_BODY] = g_start_equipment[r][cls].b; g_chargen_party[p].inv[SLOT_HEAD] = g_start_equipment[r][cls].a; for (k = 0; k < 10; k++) g_chargen_party[p].inv[k] = g_start_equipment[r][cls].w[k]; } if (chargen_class_combo(0) == chargen_class_combo(1) && g_chargen_party[0].race == g_chargen_party[1].race) for (m = 0; m < 10; m++) if (g_chargen_item_types[g_chargen_party[1].inv[m] * 0x41 + 0x2f] == 1) g_chargen_party[1].inv[m] = -1; }
+/* STANDIN: `race = 0` initialiser at the declaration and the order of the locals only reproduce the original register allocation */
+void chargen_assign_start_equipment(void) { int slot, combo, race = 0, member, i; for (member = 0; member < 2; member++) { combo = chargen_class_combo(member); race = g_chargen_party[member].race; g_chargen_party[member].inv[SLOT_HAND0] = g_start_equipment[combo][race].hand0; g_chargen_party[member].inv[SLOT_HAND1] = g_start_equipment[combo][race].hand1; g_chargen_party[member].inv[SLOT_BODY] = g_start_equipment[combo][race].body; g_chargen_party[member].inv[SLOT_HEAD] = g_start_equipment[combo][race].head; for (slot = 0; slot < START_PACK_SLOTS; slot++) g_chargen_party[member].inv[slot] = g_start_equipment[combo][race].pack[slot]; } if (chargen_class_combo(0) == chargen_class_combo(1) && g_chargen_party[0].race == g_chargen_party[1].race) for (i = 0; i < START_PACK_SLOTS; i++) if (g_chargen_item_types[g_chargen_party[1].inv[i] * ITEM_TYPE_SIZE + ITEM_TYPE_CLS_OFFSET] == ITEM_CLASS_CONTAINER) g_chargen_party[1].inv[i] = -1; }
 
 #undef W
 
-/* ---- module data _DATA 00030988-00031360 (docs/data/dataown.CODE1.csv: range given by hand, see docs/MODULES.md Data round), generated by tools/data2c.py */
-struct T g_start_equipment[15][6] = {
+/* Starting equipment per class combination (15 rows) and race (6 columns, RACE_* order): item ids for
+   head, body armour, main hand, off hand and the pack slots; -1 = empty. Rows of unused combinations are
+   all -1. */
+struct start_equipment g_start_equipment[15][6] = {
     0x1b, 0xe, 0xfc, -1, 0x2b, 0x12e, -1, -1, -1, -1, -1, -1, -1, -1,
     0x1e, 0xe, 0xfc, -1, 0x2f, 0x3c, -1, -1, -1, -1, -1, -1, -1, -1,
     0xf0, 0xc, 0xfb, -1, 0x3c, 0x132, -1, -1, -1, -1, -1, -1, -1, -1,
@@ -150,4 +173,3 @@ struct T g_start_equipment[15][6] = {
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
     -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1
 };
-/* ---- end of module data _DATA */

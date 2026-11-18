@@ -1,44 +1,50 @@
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
-/* Module: pal_apply_brightness, pal_fade_out, pal_fade_in, pal_copy, pal_fill, pal_blend_toward, pal_blackout, pal_rotate, pal_open_file, pal_load_colours */
-/* ---- from build/var/mod/parts/p1be70.c */
-/* pal_apply_brightness @ 0001be70: brighten the palette by the light level of the current area; (0x3f - max) goes through v first, as in the CODE.2 twin FUN_00042150 (s = 0x3f - max) */
+/* Palette routines of the title / character creation program: brightness adjustment, fades to and
+   from a colour, copy / fill / blend / rotate of palette ranges and loading of palette blocks from a file.
+   Palettes are 256 entries of 3 bytes (R, G, B, 6 bits each, values 0..63).
+   Main entry points: pal_fade_out, pal_fade_in, pal_load_colours, pal_blackout. */
+
+/* Brightens the palette `pal` (256 entries) by the configured brightness level (config byte 0x6c, clamped
+   to 0..63; 0 leaves the palette alone). Each colour is first raised towards full intensity by
+   (0x3f - peak) * level / 0x3f, then its components are rescaled so that its hue is kept. */
 extern unsigned char *g_cfg;
-void pal_apply_brightness(unsigned char *pal) { int max; unsigned char *q; int k; int v; int c; int lvl; unsigned char *row; int j; lvl = g_cfg[0x6c]; if (lvl > 0x3f) lvl = 0x3f; if (lvl < 0) lvl = 0; if (lvl) for (k = 0; k <= 0xff; k++) { max = 0; row = pal + k * 3; for (j = 0; j < 3; j++) { v = row[j]; if (v > max) max = v; } v = 0x3f - max; j = (v * lvl + 0x1f) / 0x3f + max; for (c = 0; c < 3; c++) if (j && *(q = row + c)) *q = (*q * j + (max >> 1)) / max; } }
+void pal_apply_brightness(unsigned char *pal) { int peak; unsigned char *comp; int entry; int val; int c; int level; unsigned char *row; int j; level = g_cfg[0x6c]; if (level > 0x3f) level = 0x3f; if (level < 0) level = 0; if (level) for (entry = 0; entry <= 0xff; entry++) { peak = 0; row = pal + entry * 3; for (j = 0; j < 3; j++) { val = row[j]; if (val > peak) peak = val; } val = 0x3f - peak; j = (val * level + 0x1f) / 0x3f + peak; for (c = 0; c < 3; c++) if (j && *(comp = row + c)) *comp = (*comp * j + (peak >> 1)) / peak; } }
 
-/* ---- from build/var/mod/parts/p1bf38.c */
-/* pal_fade_out: fade palette entries first..last of pal back from the colour (r, g, b) in seven steps (reverse of pal_fade_in) */
+/* Fades palette entries first..last of `pal` from their real colours to the colour (r, g, b) in eight
+   steps, displaying each step through the working palette (reverse of pal_fade_in). `pal` itself stays
+   untouched. Calls sys_quit_disable() afterwards. */
 extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char g_pal_work[];
-void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (k = 7; k >= 0; k--) { pal_blend_toward(g_pal_work, first, last, k, 3, c); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_disable(); }
+void pal_fade_out(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int step; unsigned char target[3]; target[0] = r; target[1] = g; target[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (step = 7; step >= 0; step--) { pal_blend_toward(g_pal_work, first, last, step, 3, target); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_disable(); }
 
-/* ---- from build/var/mod/parts/p1bfe0.c */
-/* pal_fade_in */
+/* Fades palette entries first..last of `pal` from the colour (r, g, b) up to their real colours in eight
+   steps, displaying each step through the working palette. `pal` itself stays untouched.
+   Calls sys_quit_enable() afterwards. */
 extern void pal_copy(unsigned char *, int, unsigned char *, int, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *), gfx_set_palette(unsigned char *), sys_quit_enable(void); extern unsigned char g_pal_work[];
-void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int k; unsigned char c[3]; c[0] = r; c[1] = g; c[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (k = 1; k <= 8; k++) { pal_blend_toward(g_pal_work, first, last, k, 3, c); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_enable(); }
+void pal_fade_in(unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b) { int step; unsigned char target[3]; target[0] = r; target[1] = g; target[2] = b; last = last - first + 1; pal_copy(g_pal_work, 0, pal, 0, 0x100); for (step = 1; step <= 8; step++) { pal_blend_toward(g_pal_work, first, last, step, 3, target); gfx_set_palette(g_pal_work); pal_copy(g_pal_work, first, pal, first, last); } sys_quit_enable(); }
 
-/* ---- from build/var/mod/parts/p1c07c.c */
-/* pal_copy */
+/* Copies `count` palette entries from src[src_first] to dst[dst_first]. */
 void *memcpy(void *, const void *, unsigned);
-void pal_copy(unsigned char *dst, int i, unsigned char *src, int j, int n) { memcpy(dst + i * 3, src + j * 3, n * 3); }
+void pal_copy(unsigned char *dst, int dst_first, unsigned char *src, int src_first, int count) { memcpy(dst + dst_first * 3, src + src_first * 3, count * 3); }
 
-/* ---- from build/var/mod/parts/p1c0b8.c */
-/* palette module gap functions: fill a range with one colour, black out, rotate a range by one entry */
+/* Sets `count` palette entries starting at index `first` to the colour (r, g, b). */
 void *memcpy(void *, const void *, unsigned);
 extern void gfx_set_palette(unsigned char *), sys_quit_disable(void); extern unsigned char g_pal_work[];
-void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int n)
+void pal_fill(unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int count)
 {
-    unsigned char c[3]; int k;
-    c[0] = r; c[1] = g; c[2] = b;
+    unsigned char colour[3]; int k;
+    colour[0] = r; colour[1] = g; colour[2] = b;
     pal += first * 3;
-    for (k = 0; k < n; k++, pal += 3) memcpy(pal, c, 3);
+    for (k = 0; k < count; k++, pal += 3) memcpy(pal, colour, 3);
 }
 
-/* ---- from build/var/mod/parts/p1c110.c */
-/* pal_blend_toward */
-void pal_blend_toward(unsigned char *p, int i, int n, int lvl, int shift, unsigned char *tgt) { int j, c; int v; p += i * 3; for (j = 0; j < n; j++) for (c = 0; c < 3; c++, p++) { v = tgt[c] + (((*p - tgt[c]) * lvl) >> shift); *p = v; } }
+/* Moves `count` palette entries starting at index `first` of `pal` a fraction of the way towards the
+   colour `target` (3 bytes): v = target + ((v - target) * mul >> shift). With mul = 2^shift nothing
+   changes, with mul = 0 the entries become the target colour. The fades use shift = 3. */
+void pal_blend_toward(unsigned char *pal, int first, int count, int mul, int shift, unsigned char *target) { int j, c; int val; pal += first * 3; for (j = 0; j < count; j++) for (c = 0; c < 3; c++, pal++) { val = target[c] + (((*pal - target[c]) * mul) >> shift); *pal = val; } }
 
-/* ---- from build/var/mod/parts/p1c17c.c */
+/* Fills the working palette with black, shows it and calls sys_quit_disable(). */
 void pal_blackout(void)
 {
     pal_fill(g_pal_work, 0, 0, 0, 0, 0x100);
@@ -46,29 +52,29 @@ void pal_blackout(void)
     sys_quit_disable();
 }
 
-/* ---- from build/var/mod/parts/p1c1b0.c */
-void pal_rotate(unsigned char *pal, int first, int k, int n)
+/* Colour cycling: rotates `count` palette entries starting at pal[first + offset] down by one
+   (entry 1 moves to 0, ..., the first entry moves to the end). Nothing happens for count <= 1. */
+void pal_rotate(unsigned char *pal, int first, int offset, int count)
 {
-    unsigned char t[3]; unsigned char *p;
-    if (n > 1) {
-        p = pal + first * 3 + k * 3;
-        n = n * 3 - 3;
-        memcpy(t, p, 3);
-        memcpy(p, p + 3, n);
-        memcpy(p + n, t, 3);
+    unsigned char saved[3]; unsigned char *start;
+    if (count > 1) {
+        start = pal + first * 3 + offset * 3;
+        count = count * 3 - 3;
+        memcpy(saved, start, 3);
+        memcpy(start, start + 3, count);
+        memcpy(start + count, saved, 3);
     }
 }
 
-/* ---- from build/var/mod/parts/p1c228.c */
-/* pal_open_file */
+/* Opens the palette file `file_name` for reading and returns its handle; fatal error
+   "Unable to open palette file" if that fails. */
 extern int pf_file_open_read(char *); extern void sys_fatal(char *);
-int pal_open_file(char *name) { int fd = pf_file_open_read(name); if (fd == -1) sys_fatal("Unable to open palette file"); return fd; }
+int pal_open_file(char *file_name) { int fd = pf_file_open_read(file_name); if (fd == -1) sys_fatal("Unable to open palette file"); return fd; }
 
-/* ---- from build/var/mod/parts/p1c254.c */
-/* pal_load_colours */
+/* Loads `count` palette entries of block `block` of the palette file `file_name` (blocks of 0x300 bytes
+   after one leading byte) to dst[first], applies the configured brightness to dst and closes the file. */
 extern int pal_open_file(char *); extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int), pal_apply_brightness(unsigned char *), pf_file_close(int);
-void pal_load_colours(unsigned char *dst, int i, int k, char *name, int n) { int fd = pal_open_file(name); pf_file_seek(k * 0x300 + 1, 1, fd); pf_file_read(dst + i * 3, n * 3, fd); pal_apply_brightness(dst); pf_file_close(fd); }
+void pal_load_colours(unsigned char *dst, int first, int block, char *file_name, int count) { int fd = pal_open_file(file_name); pf_file_seek(block * 0x300 + 1, 1, fd); pf_file_read(dst + first * 3, count * 3, fd); pal_apply_brightness(dst); pf_file_close(fd); }
 
-/* ---- module data _DATA 00032c48-00032f48 (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
+/* Working copy of the palette used by the fades. */
 unsigned char g_pal_work[768] = { 0 };
-/* ---- end of module data _DATA */

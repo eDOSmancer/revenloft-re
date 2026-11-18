@@ -1,6 +1,4 @@
 #include "c1app.h"
-/* Module: app_tick_hook */
-/* ---- from build/var/mod/parts/p1dde0.c */
-/* app_tick_hook */
+/* Application tick hook: called once per timer tick by the timer handler.
+   Empty in the title/character-creation program (CODE.1). */
 void app_tick_hook(void) {}
-
