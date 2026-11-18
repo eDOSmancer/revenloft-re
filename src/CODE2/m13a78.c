@@ -440,8 +440,8 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 
 #undef PRIEST_CELLS
 /* The rest command (game menu entry "rest").  Refuses with a message when rest_blocked.  Otherwise simulates resting
-   in steps of 10 game minutes (each minute advances the game clock by CLOCK_TICKS_PER_HOUR and the time of day by
-   TIME_OF_DAY_PER_MINUTE) until nothing is left to recover or Escape is pressed.  First it counts what needs
+   in steps of 10 game minutes (each minute advances the time of day by TIME_OF_DAY_PER_MINUTE, but the game clock by
+   CLOCK_TICKS_PER_HOUR, a full clock hour: effect timers run out sixty times faster than the time of day) until nothing is left to recover or Escape is pressed.  First it counts what needs
    recovering: hurt members (hurt_count; also members at full hit points who are poisoned or diseased), mage spell
    uses to relearn (mage_pending) and priest casters whose prayers are used up (priest_pending, ready after
    PRIEST_RELEARN_MINUTES of rest).  Per 10-minute step:

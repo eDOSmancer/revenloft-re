@@ -24,6 +24,7 @@ int g_automap_origin_row;
    The window shows either the live level (g_automap_live set) or a level loaded from a save for viewing. */
 
 #include "codes.h"
+#include "keys.h"
 #define AUTOMAP_NOTES_SIZE         0x800  /* bytes of the notes buffer g_automap_notes */
 #define AUTOMAP_LAST_LEVEL        0x1f
 #define AUTOMAP_WINDOW_COLS       0x30    /* cells shown across */
@@ -739,7 +740,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
         note->len = 0;
         text += 6;
         text[0] = 0;
-        if (key != 0x1b) {
+        if (key != KEY_ESCAPE) {
             int copy_height, blit_y, newline_limit, copy_width; /* STANDIN: declaration order decides the slot tie of these four temporaries; exists only to reproduce the original code generation */
             newline_limit = max_lines - 1;
             blit_y = screen_y & ~7;
@@ -773,7 +774,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
                                 text[old_len] = 0xd;
                                 redraw = 1;
                                 lines++;
-                            } else key = 0x1b;
+                            } else key = KEY_ESCAPE;
                         }
                     }
                 } else if ((isalnum(key) || ispunct(key) || key == ' ')
@@ -782,7 +783,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
                     text[note->len] = 0;
                     redraw = 1;
                 }
-            } while (key != 0x1b);
+            } while (key != KEY_ESCAPE);
         }
         if (note->len == 0) {
             text[0] = 0;

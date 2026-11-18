@@ -803,8 +803,8 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
 #define HP(o) (*(short *)((char *)&g_member0_hp + (o)))
 #define MAXHP(o) (*(short *)((char *)&g_member0_maxhp + (o)))
-/* Advances in-game time: every 0x438 ticks one hour (updates the sky, midnight spell refresh, regeneration),
-   every 0x21c ticks one poison and disease tick. */
+/* Advances in-game time: every CLOCK_TICKS_PER_HOUR ticks one hour (updates the sky, midnight spell refresh, regeneration),
+   every half hour (0x21c ticks) one poison and disease tick. */
 void clock_advance_time(void)
 {
     int elapsed, member, member_off;
@@ -813,13 +813,13 @@ void clock_advance_time(void)
         g_clock_hour_mark = g_game_clock;
         g_clock_effect_mark = g_game_clock;
     }
-    if (g_game_clock - g_clock_hour_mark >= 0x438) {
+    if (g_game_clock - g_clock_hour_mark >= CLOCK_TICKS_PER_HOUR) {
         elapsed = g_game_clock - g_clock_hour_mark;
         g_clock_hour_mark = g_game_clock;
-        while (elapsed >= 0x438) {
+        while (elapsed >= CLOCK_TICKS_PER_HOUR) {
             g_time_of_day += 0x10000;
             sky_hourly_update();
-            elapsed -= 0x438;
+            elapsed -= CLOCK_TICKS_PER_HOUR;
             if ((g_time_of_day & 0xffff0000) == 0) {
                 for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
                     if (CH16(member_off) < 0x4000) {
@@ -839,7 +839,7 @@ void clock_advance_time(void)
             }
         }
     }
-    if (g_game_clock - g_clock_effect_mark > 0x21c) {
+    if (g_game_clock - g_clock_effect_mark > CLOCK_TICKS_PER_HALF_HOUR) {
         g_clock_effect_mark = g_game_clock;
         party_poison_disease_tick(g_effect_tick_phase);
         g_effect_tick_phase = (g_effect_tick_phase + 1) % 4;
@@ -950,13 +950,13 @@ void hud_draw_hand_button(int i, int h, int st)
         else if (*(unsigned short *)CH(i, 0x10) & 0x2000) st = 1;
     }
     if (g_detect_magic_count && *(short *)CH(i, 0x5c + h * 2) != -1) {
-        if (((char *)g_item_types)[*(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x37]) st = 5;
-        if (*(short *)(((char *)g_item_types) + *(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x32)) st = 5;
+        if (((char *)g_item_types)[*(short *)CH(i, 0x5c + h * 2) * ITEM_TYPE_SIZE + ITEM_OFS_ENCHANT]) st = 5;
+        if (*(short *)(((char *)g_item_types) + *(short *)CH(i, 0x5c + h * 2) * ITEM_TYPE_SIZE + 0x32)) st = 5;
     }
     if (!member_hand_usable(i, h)) st = 0;
     it = *(short *)CH(i, 0x5c + h * 2);
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + it * 0x41 + 0x2d), 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + it * ITEM_TYPE_SIZE + ITEM_OFS_ICON), 1));
         off = it * 0x41;
         gfx_draw_res_remap(0, 0x114, y, *(short *)(((char *)g_item_types) + off + 0x2d), 1, g_status_tint_0_2 + st * 0x100);
         if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + off + 0x2d), 1));

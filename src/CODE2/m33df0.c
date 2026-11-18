@@ -65,7 +65,7 @@ int party_member_can_act(int member)
 int item_is_weapon(unsigned item)
 {
     if (item >= ITEM_SPELL_FIRST && item <= ITEM_SPELL_LAST) return 1;
-    if (((unsigned char *)g_item_types)[item * 0x41 + 0x2f] == ITEM_CLASS_BLUNT || ((unsigned char *)g_item_types)[item * 0x41 + 0x2f] == ITEM_CLASS_EDGED || ((unsigned char *)g_item_types)[item * 0x41 + 0x2f] == ITEM_CLASS_THROWN) return 1;
+    if (((unsigned char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_BLUNT || ((unsigned char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_EDGED || ((unsigned char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS] == ITEM_CLASS_THROWN) return 1;
     if (item == ITEM_BOW) return 1;
     return 0;
 }
@@ -103,7 +103,7 @@ int item_is_throwable(int item)
     if (item == 0x57) return 1;
     if (item == 0x59) return 1;
     if (item == 0x5a) return 1;
-    cls = (unsigned char)((char *)g_item_types)[item * 0x41 + 0x2f];
+    cls = (unsigned char)((char *)g_item_types)[item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS];
     if (cls == ITEM_CLASS_ARROW) return 1;
     if (cls == ITEM_CLASS_BULLET) return 1;
     return 0;
@@ -292,9 +292,9 @@ int member_hand_usable(int who, int hand)
                 }
             }
         } else if (weapon0) {
-            { struct item_type *table_base, *copy; int item_off; item_off = item0 * 0x41; table_base = ITEMS; copy = table_base; table_base = copy; /* STANDIN: table base loaded after the product, copy out and back lifts it above the product (original code generation) */ if (((struct item_type *)((char *)table_base + item_off))->grip == ITEM_GRIP_TWO_HANDED) usable1 = 0; }
+            { struct item_type *table_base, *copy; int item_off; item_off = item0 * ITEM_TYPE_SIZE; table_base = ITEMS; copy = table_base; table_base = copy; /* STANDIN: table base loaded after the product, copy out and back lifts it above the product (original code generation) */ if (((struct item_type *)((char *)table_base + item_off))->grip == ITEM_GRIP_TWO_HANDED) usable1 = 0; }
         } else if (weapon1) {
-            { int item_off, copy; item_off = item1 * 0x41; copy = item_off; item_off = copy; copy = item_off; item_off = copy; /* STANDIN: named item offset, copy out and back lifts it above the table base (second pair; original code generation) */ if (((struct item_type *)((char *)ITEMS + item_off))->grip == ITEM_GRIP_TWO_HANDED) usable0 = 0; }
+            { int item_off, copy; item_off = item1 * ITEM_TYPE_SIZE; copy = item_off; item_off = copy; copy = item_off; item_off = copy; /* STANDIN: named item offset, copy out and back lifts it above the table base (second pair; original code generation) */ if (((struct item_type *)((char *)ITEMS + item_off))->grip == ITEM_GRIP_TWO_HANDED) usable0 = 0; }
         }
     }
     if (party_rec[who].hand_cooldown[0]) usable0 = 0;
@@ -544,7 +544,7 @@ void item_shoot_bow(int member)
     int container_type, k, quiver;
     quiver = *(short *)(CHAR_REC(member) + 0x66);
     if (quiver == -1) { hud_msg_post(g_msg_no_quiver); return; }
-    container_type = *(signed char *)(quiver * 0x41 + ((int)g_item_types) + 0x31);
+    container_type = *(signed char *)(quiver * ITEM_TYPE_SIZE + ((int)g_item_types) + 0x31);
     for (k = 0; k < g_container_types[container_type].capacity; k++) {
         if (g_container_types[container_type].slots[k] != -1) {
             snd_sfx_queue(g_snd_base_world + 8, 0xff, 1, 2);
@@ -644,17 +644,17 @@ extern unsigned char g_fixtures[];
 #define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view of g_fixtures + 0xe that only reproduces the original addressing */
 #define g_fixture0_cell (*(unsigned short *)((char *)&g_fixtures + 12)) /* STANDIN: view of g_fixtures + 0xc that only reproduces the original addressing */
  extern unsigned short g_level_map; extern unsigned char g_fixtures[];
-#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * 0x16))
-#define FIXTURE_CELL(i) (*(unsigned short *)((char *)&g_fixture0_cell + (i) * 0x16))
+#define FIXTURE_TYPE(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * OBJECT_RECORD_SIZE))
+#define FIXTURE_CELL(i) (*(unsigned short *)((char *)&g_fixture0_cell + (i) * OBJECT_RECORD_SIZE))
 #define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
+#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 void story_use_rod_of_rebirth(void)
 {
     int i, j;
     for (i = 0; i < B00075618_b1.n_fixtures; i++) {
         if (FIXTURE_TYPE(i) == 0x9b && (CELL_FLAGS(FIXTURE_CELL(i)) & 0x40)) {
-            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (B00075618_b1.n_fixtures - 1 - i) * 0x16);
+            memmove(g_fixtures + i * OBJECT_RECORD_SIZE, g_fixtures + (i + 1) * OBJECT_RECORD_SIZE, (B00075618_b1.n_fixtures - 1 - i) * OBJECT_RECORD_SIZE);
             B00075618_b1.n_fixtures--;
             quest_flag_set(0x30);
             for (j = 0; j < B00075618_b1.n_monsters; j++) {
@@ -724,9 +724,9 @@ void story_use_tome_of_evil(void)
 #include "world.h"
 extern int quest_flag_test(int); extern void quest_flag_set(int), dialogue_start_encounter(int);
  extern unsigned short g_level_map; extern int g_pending_story_event;
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
-#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * 0x16))
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
+#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 #define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
 void story_use_special_scroll(int scroll_flag, int member, int hand)
 {
@@ -763,8 +763,8 @@ void story_use_special_scroll(int scroll_flag, int member, int hand)
 #include "world.h"
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int);
  extern unsigned short g_level_map;
-#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
-#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * 0x16))
+#define MONSTER_TYPE(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_CELL(i) (*(unsigned short *)((char *)&g_monster0_cell + (i) * OBJECT_RECORD_SIZE))
 #define CELL_FLAGS(cell) (*(int *)((char *)&g_level_map + (cell) * 2))
 void story_use_golden_dust(int member, int hand)
 {
@@ -1058,7 +1058,7 @@ void item_use_hand(int member, int hand, int target)
             break;
         case ITEM_SLING: case 0x5b:
             item_fire_sling(member, id, hand ^ 1);
-            { struct item_type *table, *table_copy2; int item_off; item_off = id * 0x41; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
+            { struct item_type *table, *table_copy2; int item_off; item_off = id * ITEM_TYPE_SIZE; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
             break;
         case 0x38:
             item_read_document(2, 1, 0x20, 0x1e, 0xe);
@@ -1133,7 +1133,7 @@ void item_use_hand(int member, int hand, int target)
             break;
         case 0x4b:
             /* charged item: detect enemies (effect lasts 0x708 ticks, shows the map) */
-            charge_off = id * 0x41; table_base = ITEMS; table_copy = table_base; table_base = table_copy; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct item_type *)((char *)table_base + charge_off))->sub]) {
+            charge_off = id * ITEM_TYPE_SIZE; table_base = ITEMS; table_copy = table_base; table_base = table_copy; /* STANDIN: table base loaded after the product, copy out and back */ if (g_item_charges[((struct item_type *)((char *)table_base + charge_off))->sub]) {
                 party_rec[member].effects |= EFFECT_DETECT_ENEMY;
                 { int ticks, copy; ticks = clock_game_ticks() + 0x708; copy = ticks; ticks = copy; /* STANDIN: copy out and back lifts the sum above member * MEMBER_SIZE */ party_rec[member].effect_timer[25] = ticks; }
                 detect_off = id << 6; detect_off += id; /* STANDIN: item offset in two statements (product node before the table base) */
@@ -1250,7 +1250,7 @@ void item_use_hand(int member, int hand, int target)
             direction = spell_pick_direction(1);
             party_break_invisibility(member);
             spell_ray_fan(direction - g_party_facing, direction - g_party_facing, 0x14, FUN_0002c328(3, 6, 0, 0), 0x2100, 0, 0xb, 0, g_party_x, g_party_y);
-            { struct item_type *table, *table_copy2; int item_off; item_off = id * 0x41; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
+            { struct item_type *table, *table_copy2; int item_off; item_off = id * ITEM_TYPE_SIZE; table = ITEMS; table_copy2 = table; table = table_copy2; /* STANDIN: table base loaded after the product, in a block local */ hud_set_hand_cooldown(member, hand, 0, ((struct item_type *)((char *)table + item_off))->speed * 9); }
             break;
         }
     }

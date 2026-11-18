@@ -285,7 +285,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     monster_table[i].type = 1;
                     monster_table[i].flags = 0x10000000;
-                    monster_table[i].hp = FUN_0002c328(g_monster_types[monster_table[i].type * 0x45 + 0x1d], 8, 0, 0);
+                    monster_table[i].hp = FUN_0002c328(g_monster_types[monster_table[i].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) absent = 1; break;
@@ -427,14 +427,14 @@ void level_enter(int level_no)
             monster_table[k].row_cell = rec.row_cell;
             monster_table[k].row_frac = rec.row_frac;
             monster_table[k].type = rec.type;
-            monster_table[k].flags = *(int *)(g_monster_types + rec.type * 0x45 + 0x35);
+            monster_table[k].flags = *(int *)(g_monster_types + rec.type * MONSTER_TYPE_SIZE + 0x35);
             monster_table[k].facing = rec.facing;
             monster_table[k].timer = 0;
             monster_table[k].state = 0;
             monster_table[k].frame = 0;
             monster_table[k].mode = 0;
             monster_table[k].cell = monster_table[k].row_cell * B00075618_b1.width + monster_table[k].col_cell;
-            if (monster_table[k].flags & 0x30000000) monster_table[k].hp = FUN_0002c328((unsigned char)g_monster_types[(unsigned short)monster_table[k].type * 0x45 + 0x1d], 8, 0, 0);
+            if (monster_table[k].flags & 0x30000000) monster_table[k].hp = FUN_0002c328((unsigned char)g_monster_types[(unsigned short)monster_table[k].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 8, 0, 0);
             else monster_table[k].hp = 0;
             if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
         }

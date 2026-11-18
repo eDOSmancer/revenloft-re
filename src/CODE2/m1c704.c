@@ -88,7 +88,7 @@ int combat_member_attack_roll(int member, char *monster, char *monster_type, int
     if (*(int *)(monster + 8) & 8) return 1;
     bonus = 0;
     roll_bonus = 0;
-    if (item != -1) { item_off = item * 0x41; bonus = (unsigned char)((char *)g_item_types)[item_off + 0x37]; }
+    if (item != -1) { item_off = item * ITEM_TYPE_SIZE; bonus = (unsigned char)((char *)g_item_types)[item_off + ITEM_OFS_ENCHANT]; }
     if (use_strength) bonus -= party_strength_hit_bonus(member);
     result = party_encumbrance_level(member);
     if (result == 2) bonus++;
@@ -118,7 +118,7 @@ int combat_apply_resistance(int damage, char *monster_type, int item)
     unsigned immunity = *(unsigned *)(monster_type + 0x31);
     unsigned weapon_kind; unsigned char *item_rec;
     if (item != -1) {
-        item_rec = ((unsigned char *)g_item_types) + item * 0x41;
+        item_rec = ((unsigned char *)g_item_types) + item * ITEM_TYPE_SIZE;
         weapon_kind = item_rec[0x2f];
         if (item_rec[0x37]) weapon_kind = 0xb;
     } else weapon_kind = ITEM_CLASS_BLUNT;
@@ -184,7 +184,7 @@ void party_drop_pack_inline(int who)
     int slot; short cell;
     for (slot = 0; slot < INV_SLOTS; slot++) {
         if (PARTY_RECORDS[who].inv[slot] == -1) continue;
-        memmove(g_floor_item1, &g_floor_items, B00075618_b1.n_floor_items * 0x16);
+        memmove(g_floor_item1, &g_floor_items, B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE);
         cell = (short)(g_party_row * B00075618_b1.width);
         g_floor_item0_type = PARTY_RECORDS[who].inv[slot];
         g_floor_items = g_party_y;
@@ -634,13 +634,13 @@ void combat_monster_attack(struct monster_att_view *monster, unsigned char *mons
                         if (PARTY_RECORDS[target].effects & 0x4000) retaliate = 1;
                         else if (!combat_saving_throw(target)) {
                             member_add_strength(target, -1);
-                            PARTY_RECORDS[target].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                            PARTY_RECORDS[target].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
                         }
                     }
                 } else if (PARTY_RECORDS[target].effects & 0x4000) retaliate = 1;
                 else if (!combat_saving_throw(target)) {
                     member_add_strength(target, -1);
-                    PARTY_RECORDS[target].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
+                    PARTY_RECORDS[target].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * CLOCK_TICKS_PER_TEN_HOURS;
                 }
             }
             if ((*(int *)(monster_type + 0x39) & 0x20) && (monster->type != 0x11 || PARTY_RECORDS[target].race != RACE_ELF)
@@ -668,7 +668,7 @@ void combat_monster_attack(struct monster_att_view *monster, unsigned char *mons
         party_check_all_down();
         return;
     }
-    sprintf(g_text_buf, g_fmt_monster_misses, monster->type * 0x45 + g_monster_types);
+    sprintf(g_text_buf, g_fmt_monster_misses, monster->type * MONSTER_TYPE_SIZE + g_monster_types);
     hud_msg_post(g_text_buf);
     snd_sfx_queue(g_snd_base_world + 9, 0xff, 0, 1);
 }
@@ -683,7 +683,7 @@ extern char g_view_draw_list[];
 extern struct monster_view g_monsters[];
 #define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 extern int g_draw_page; extern unsigned short g_view_draw_count[]; extern char g_view_draw_list[];   
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
 /* Finds the monster the party can attack on one side of the view (side 0: left half, 1: right half) in the previous frame's
    draw list: entries are tried from the highest draw order down; a live monster (flags without 2) that is visible, flagged 0x10 and
    (screen column on the chosen side, depth within range) is returned as its monster index. Returns -1 when there is none. */
@@ -694,7 +694,7 @@ int combat_find_target_on_side(int side)
         for (entry = 0, offset = 0; entry < g_view_draw_count[g_draw_page ^ 1]; offset += 0x16, entry++) {
             if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * 0x2260 + offset) == order) break;
         }
-        draw_rec = g_view_draw_list + (g_draw_page ^ 1) * 0x2260 + entry * 0x16;
+        draw_rec = g_view_draw_list + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry * DRAW_ENTRY_SIZE;
         if (*(short *)(draw_rec + 8)) continue;
         if (MONSTER_FLAGS(*(unsigned short *)(draw_rec + 6)) & 2) continue;
         if (side == 0 && *(unsigned short *)draw_rec > 0x80) continue;
@@ -881,8 +881,8 @@ void level_open_wall_by_monster(struct monster_pos_view *monster)
 
 #include "world.h"
 
-#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
-#define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster_flags + (i) * 0x16 + 3))
+#define MONSTER_FLAGS(i) (*(int *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE))
+#define MONSTER_TYPE(i)  (*(unsigned short *)((char *)&g_monster_flags + (i) * OBJECT_RECORD_SIZE + 3))
 /* True when more than the one live monster of type 0x18 (not flagged 2) is on the level, i.e. the monster is not the last of its kind. */
 int mon_type18_has_company(void)
 {
@@ -939,10 +939,10 @@ int mon_respawn_random_cell(int monster)
         g_monsters[monster].col.part.frac = 0x8000;
         g_monsters[monster].row.part.whole = row;
         g_monsters[monster].cell = cell;
-        g_monsters[monster].hp = FUN_0002c328(((unsigned char *)g_monster_types)[g_monsters[monster].type * 0x45 + 0x1d], 6, 0, 0);
+        g_monsters[monster].hp = FUN_0002c328(((unsigned char *)g_monster_types)[g_monsters[monster].type * MONSTER_TYPE_SIZE + MTYPE_OFS_HIT_DICE], 6, 0, 0);
         g_monsters[monster].b1 = 0;
         g_monsters[monster].b6 = 0;
-        g_monsters[monster].ai = *(struct monster_ai *)(g_monster_types + g_monsters[monster].type * 0x45 + 0x35);
+        g_monsters[monster].ai = *(struct monster_ai *)(g_monster_types + g_monsters[monster].type * MONSTER_TYPE_SIZE + 0x35);
         g_monsters[monster].timer = 0;
         return 1;
     }
@@ -1022,7 +1022,7 @@ void combat_damage_monster(struct monster_damage_view *monster, unsigned char *m
         snd_music_wait_fade();
         snd_music_play_fade(B00075618_b1.music, 1, 0x9c4);
     }
-    type_rec = g_monster_types; type_rec += monster->type * 0x45;
+    type_rec = g_monster_types; type_rec += monster->type * MONSTER_TYPE_SIZE;
     if (*(short *)(type_rec + 0x43)) snd_sfx_queue(*(unsigned short *)(type_rec + 0x43) + g_snd_base_world, 0xff, 0, 1);
     else snd_sfx_queue(g_snd_base_world, 0xff, 0, 1);
     for (k = 0; k < 3; k++)
@@ -1099,7 +1099,7 @@ int party_attack(int member, int hand, unsigned weapon, int target)
     if (target_mon != -1) {
         mon = &MONSTERS_AS_HP[target_mon];
         sfx = -1;
-        mon_type = g_monster_types + mon->type * 0x45;
+        mon_type = g_monster_types + mon->type * MONSTER_TYPE_SIZE;
         hit = combat_member_attack_roll(member, mon, mon_type, weapon, 1);
         if (hit) {
             strength = STRENGTH_BASE[member * MEMBER_SIZE];
@@ -1154,7 +1154,7 @@ int party_attack(int member, int hand, unsigned weapon, int target)
             if (0x7f == weapon) TEMP_HP_BASE[member * 0x92] = damage;
             goto timing;
         }
-        sprintf(g_text_buf, g_fmt_member_misses, PARTY_BYTES + member * MEMBER_SIZE, mon->type * 0x45 + g_monster_types);
+        sprintf(g_text_buf, g_fmt_member_misses, PARTY_BYTES + member * MEMBER_SIZE, mon->type * MONSTER_TYPE_SIZE + g_monster_types);
         hud_msg_post(g_text_buf);
     }
     snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);

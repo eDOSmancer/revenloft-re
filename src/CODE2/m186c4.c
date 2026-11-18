@@ -4,6 +4,7 @@ int g_ui_saved_panel_right;
 int g_ui_saved_panel_left;
 /* BSS end */
 #include "codes.h"
+#include "keys.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -524,11 +525,11 @@ int spell_pick_monster(void)
     gfx_page_show_back();
     do {
         while (mouse_poll_buttons()) {
-            if (pf_key_peek() == 0x1b) { cancelled = 1; break; }
+            if (pf_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
         while (!mouse_poll_buttons()) {
-            if (pf_key_peek() == 0x1b) { cancelled = 1; break; }
+            if (pf_key_peek() == KEY_ESCAPE) { cancelled = 1; break; }
         }
         if (cancelled) break;
         if ((*(struct mouse_pos_view *)&g_mouse).buttons & 2) break;

@@ -386,7 +386,7 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
             facing += ANGLE_HALF_SECTOR;
             if (facing >= DEG_360) facing -= DEG_360;
             item->face = 8 - facing / DEG_45;
-            item->timer = 0x1e - ((unsigned char *)g_item_types)[item->type * 0x41 + 0x30] / 10 * 10;
+            item->timer = 0x1e - ((unsigned char *)g_item_types)[item->type * ITEM_TYPE_SIZE + ITEM_OFS_WEIGHT] / 10 * 10;
             item->timer /= 2;
             if (item->timer < 0) item->timer = 0;
             item->timer = (item->timer * CURRENT_STRENGTH[item->owner * MEMBER_SIZE] + 9) / 0x12;
@@ -429,7 +429,7 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
         memmove(g_floor_items, g_floor_item1, 0x19b2);
         B00075618_b1.n_floor_items = 299;
     }
-    entry = (struct floor_item_view *)(B00075618_b1.n_floor_items * 0x16 + (int)g_floor_items);
+    entry = (struct floor_item_view *)(B00075618_b1.n_floor_items * OBJECT_RECORD_SIZE + (int)g_floor_items);
     entry->row = row;
     entry->col = col;
     entry->cell = (short)(((short *)&row)[1] * B00075618_b1.width) + ((short *)&col)[1];
@@ -441,17 +441,17 @@ void thrown_item_launch(int item, int identified, int angle, int thrower, int ro
     entry->state.owner = thrower;
     if (item == ITEM_RETURNING_DAGGER || item == ITEM_RETURNING_AXE) entry->state.state = 1;
     else entry->state.state = 0;
-    entry->range = 0x1e - *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x30) / 10 * 10;
+    entry->range = 0x1e - *(unsigned char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_WEIGHT) / 10 * 10;
     entry->range /= 2;
     if (entry->range < 0) entry->range = 0;
     if (thrower != -1) entry->range = (entry->range * CURRENT_STRENGTH[thrower * MEMBER_SIZE] + 9) / 0x12;
-    if (*(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_ARROW || *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_BULLET) entry->range = 0x7fff;
+    if (*(unsigned char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS) == ITEM_CLASS_ARROW || *(unsigned char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS) == ITEM_CLASS_BULLET) entry->range = 0x7fff;
     B00075618_b1.n_floor_items++;
     angle += ANGLE_HALF_SECTOR;
     entry->state.flying = 1;
     if (angle >= DEG_360) angle -= DEG_360;
     entry->state.face = 8 - angle / DEG_45;
-    if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_ARROW)
+    if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || *(unsigned char *)(((char *)g_item_types) + item * ITEM_TYPE_SIZE + ITEM_OFS_CLASS) == ITEM_CLASS_ARROW)
         entry->state.face = (entry->state.face + 4) & 7;
     do {
         if (!move_point_near_party(entry->row, entry->col)) break;

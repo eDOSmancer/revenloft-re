@@ -129,6 +129,7 @@
 
 /* game clock (g_game_clock ticks) and time of day (g_time_of_day: hour in the high word) */
 #define CLOCK_TICKS_PER_HOUR     0x438  /* one game hour (clock_advance_time); rest_party advances it per rest MINUTE */
+#define CLOCK_TICKS_PER_HALF_HOUR 0x21c                   /* one poison and disease tick (clock_advance_time) */
 #define CLOCK_TICKS_PER_TEN_HOURS 0x2a30 /* unit of the long effects (strength drain, potions, Dragon Scales) */
 #define TIME_OF_DAY_PER_MINUTE   0x445  /* g_time_of_day units of one minute (0x10000 per hour) */
 #define MINUTES_PER_HOUR         60

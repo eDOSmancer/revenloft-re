@@ -1794,7 +1794,7 @@ direction} that the loader expands to 22 bytes (rolling hit points while doing s
 member (one of the four party records, `struct PC`, 0x248 bytes) · monster (`MONR`, 22 bytes, 100) · fixture / door
 (`OBJR`, 450) · floor item (`OBJR`, 300) · missile (`OBJR`, 150) · cell (map word; bit 6 in view, bit 10 seen) ·
 column record (`struct COL`, 28 bytes, one per screen column) · draw list (sorted sprites of one page) · quest flag
-(256 bits) · raw tick (18.2 Hz counter) · game clock (ticks while the game runs; 0x438 per hour) · page (one of two
+(256 bits) · raw tick (18.2 Hz counter) · game clock (ticks while the game runs; 0x438 per game hour, `CLOCK_TICKS_PER_HOUR`; a rest minute advances it by a whole hour) · page (one of two
 VGA pages) · resource (entry of a `RESn` file) · trigger script (26 bytes, 5-byte operations) · dialogue script
 (interpreter of `m23f70.c`) · item type (`OBJECTS.DAT` record) · monster type (`NPCS.DAT` record).
 
