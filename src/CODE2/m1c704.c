@@ -14,6 +14,7 @@
 #include "c2spell.h"
 #include "c2story.h"
 #include "c2world.h"
+#include "codes.h"
 /* Module: party_select_next_hand, party_strength_hit_bonus, combat_member_attack_roll, combat_apply_resistance, combat_monster_attack_roll, party_drop_pack_inline, gfx_wipe_random_rows,
    game_over_sequence, party_check_all_down, combat_damage_member, combat_saving_throw, combat_saving_throw_spell, advance_max_hp, advance_drain_level_hp,
    advance_drain_level, combat_member_untargetable, combat_monster_attack, combat_find_target_on_side, combat_pick_target, advance_thac0, advance_gain_level_hp,
@@ -25,7 +26,7 @@
 /* party_select_next_hand @ 0001c704: advance the active hand (0..7) to the next one holding a usable weapon. Round 20: natural form
    (character record as a struct, declarations in order) matches under the module's -oa; the earlier -oa-less fit needed
    s declared before h and cast views of the record */
-struct CHR { char p0[0x10]; unsigned short st; char p12[0x4a]; short hand[2]; char rest[0x248 - 0x60]; };
+struct CHR { char p0[0x10]; unsigned short st; char p12[0x4a]; short hand[2]; char rest[MEMBER_SIZE - 0x60]; };
 
 
 extern unsigned char g_portrait_dirty[];
@@ -52,10 +53,10 @@ void party_select_next_hand(void)
 
 #undef M000718e0_iO
 /* ---- from src/CODE2/wip/f1c7c4.c */
-/* NEAR MISS (round 22): 16 lines under the module set -oa (module 0x1c704), same shape as without -oa. First difference: the original loads t first into edx and lv into eax (lv reuses the i*0x248 base register); ours loads lv first; with t assigned first (18 lines) t takes eax: instrument: the return-value temp t3 (sav 12) hints eax to t (sav 12) ahead of lv (sav 8). Tried under -oa: both declaration orders x both assignment orders (only the assignment order changes code), lv as the return variable, no lv variable (50), no t variable (worse). 9 real compiles. Open: what lowers t below lv (a use of t the original lacks?). */
+/* NEAR MISS (round 22): 16 lines under the module set -oa (module 0x1c704), same shape as without -oa. First difference: the original loads t first into edx and lv into eax (lv reuses the i*MEMBER_SIZE base register); ours loads lv first; with t assigned first (18 lines) t takes eax: instrument: the return-value temp t3 (sav 12) hints eax to t (sav 12) ahead of lv (sav 8). Tried under -oa: both declaration orders x both assignment orders (only the assignment order changes code), lv as the return variable, no lv variable (50), no t variable (worse). 9 real compiles. Open: what lowers t below lv (a use of t the original lacks?). */
 #include "chars.h"
 extern signed char g_str_hit_adj[];
-/* Round 35: MATCH in module: lv declared first (it outranks t in the tie of the cross-block nodes) and t loaded first, the second compare written t == 0x12 (recipe 91): `int lv, t; t = CH_TYPE(i); lv = CH_LEVEL(i);`; 96 real compiles over declaration form x second compare x zero test x tail form (all 12 forms with lv declared first and assigned second match except the < 0x33 tail). Round 31 (20 real): the original's `cmp edx,edx` is the second `t == 0x12` compare on the path where t == 0x12 holds (MODULES.md recipe 91); `t == 0x12` lowers t's savings 12 -> 10 but lv stays 8: 6 lines; named/unnamed t and lv, both declaration orders, both compare forms: 6-27. Round 29 (real 10.0a in this module, 60 compiles): party_strength_hit_bonus 6 lines. The original loads CH_TYPE first (into edx) and CH_LEVEL second (eax, sharing the i*0x248 register); with t declared first the load order is right (9 lines) but t (savings 12) sorts before lv (8) and takes EAX: class C, the original needs lv to outrank t. Types of t/lv (5x5 x 2 orders), CH_TYPE written out, != 0 / ! forms, else-if chain, inverted test: none (6-23). */
+/* Round 35: MATCH in module: lv declared first (it outranks t in the tie of the cross-block nodes) and t loaded first, the second compare written t == 0x12 (recipe 91): `int lv, t; t = CH_TYPE(i); lv = CH_LEVEL(i);`; 96 real compiles over declaration form x second compare x zero test x tail form (all 12 forms with lv declared first and assigned second match except the < 0x33 tail). Round 31 (20 real): the original's `cmp edx,edx` is the second `t == 0x12` compare on the path where t == 0x12 holds (MODULES.md recipe 91); `t == 0x12` lowers t's savings 12 -> 10 but lv stays 8: 6 lines; named/unnamed t and lv, both declaration orders, both compare forms: 6-27. Round 29 (real 10.0a in this module, 60 compiles): party_strength_hit_bonus 6 lines. The original loads CH_TYPE first (into edx) and CH_LEVEL second (eax, sharing the i*MEMBER_SIZE register); with t declared first the load order is right (9 lines) but t (savings 12) sorts before lv (8) and takes EAX: class C, the original needs lv to outrank t. Types of t/lv (5x5 x 2 orders), CH_TYPE written out, != 0 / ! forms, else-if chain, inverted test: none (6-23). */
 int party_strength_hit_bonus(int i) { int lv, t; t = CH_TYPE(i); lv = CH_LEVEL(i); if (t != 0x12 || (t == 0x12 && lv == 0)) return g_str_hit_adj[t]; if (lv <= 0x32) return 1; if (lv <= 0x63) return 2; return 3; }
 
 /* ---- from src/CODE2/f1c80c.c */
@@ -83,7 +84,7 @@ int combat_member_attack_roll(int i, char *obj, char *tgt, int item, int flag)
     if (r == 4) bonus += 4;
     need = g_party[i].thac0 - (signed char)tgt[0x21] + bonus;
     if (*(int *)(obj + 8) & 0x80) need -= 4;
-    if (g_party[i].effects & 0x100) n++;
+    if (g_party[i].effects & EFFECT_BLESS) n++;
     if (g_party[i].effects & 0x800) n++;
     if (g_party[i].inv[20] == 0x54) n += 3;
     r = FUN_0002c328(1, 20, n, 0);
@@ -277,53 +278,53 @@ void party_check_all_down(void)
 /* ---- from src/CODE2/wip/f1cd44.c */
  /* module prototype */
 #define M000718e0_iO ((char *)&g_party)
-/* Round 18 (module 0x1c704, 2 lines): the load of the dmg copy is scheduled after imul ebx,edi,0x248 (scheduler order of two independent instructions that feed the first store). Tried: int j = 0 / declared first (recipe 50), dmg assigned instead of initialised, `= dmg = dm`, the first store from dm: no change. */
-/* MATCH in module (round 27): no copy of dmg; the all-dead test reads the four flag words through the record array (not four -oa scalar nodes; with one memory node the i/dmg tie goes the original way, tiemodel and instrument, then 10.0a). Earlier: NEAR MISS 416/416, 1 instr placement: a local copy of dmg gives the original registers and one char base for the character record keeps the death-block store order. Left: the copy load mov esi,[esp+0x14] is scheduled after imul ebx,edi,0x248 (original before). Copies of i, both copies and unsigned dmg do not move it */
+/* Round 18 (module 0x1c704, 2 lines): the load of the dmg copy is scheduled after imul ebx,edi,MEMBER_SIZE (scheduler order of two independent instructions that feed the first store). Tried: int j = 0 / declared first (recipe 50), dmg assigned instead of initialised, `= dmg = dm`, the first store from dm: no change. */
+/* MATCH in module (round 27): no copy of dmg; the all-dead test reads the four flag words through the record array (not four -oa scalar nodes; with one memory node the i/dmg tie goes the original way, tiemodel and instrument, then 10.0a). Earlier: NEAR MISS 416/416, 1 instr placement: a local copy of dmg gives the original registers and one char base for the character record keeps the death-block store order. Left: the copy load mov esi,[esp+0x14] is scheduled after imul ebx,edi,MEMBER_SIZE (original before). Copies of i, both copies and unsigned dmg do not move it */
 /* combat_damage_member @ 0001cd44: party member i takes dmg points of damage (absorbed by shields first); handles death and the all-dead check */
 
 extern int clock_game_ticks(void), party_find_npc(char *), quest_flag_test(int); extern void spell_dispel_magic(int);
 #define g_member0_hp (*(short *)((char *)&g_party + 28)) /* STANDIN: view, g_party + 0x1c */
 #define g_member0_temp_hp (*(int *)((char *)&g_party + 275)) /* STANDIN: view, g_party + 0x113 */
 extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_pending_story_event, g_spellpanel_member[];   extern unsigned char g_spellpanel_open; extern char g_irmgarde[];
-#define CH(sym, i) (*(int *)((char *)&sym + (i) * 0x248))
-#define CH16(sym, i) (*(short *)((char *)&sym + (i) * 0x248))
-#define CHU16(sym, i) (*(unsigned short *)((char *)&sym + (i) * 0x248))
+#define CH(sym, i) (*(int *)((char *)&sym + (i) * MEMBER_SIZE))
+#define CH16(sym, i) (*(short *)((char *)&sym + (i) * MEMBER_SIZE))
+#define CHU16(sym, i) (*(unsigned short *)((char *)&sym + (i) * MEMBER_SIZE))
 void combat_damage_member(int i, int dmg)
 {
     int j;
-    (*(int *)(M000718e0_iO + (i) * 0x248 + 0x1b2)) = dmg;
-    (*(int *)(M000718e0_iO + (i) * 0x248 + 0x1a6)) = clock_game_ticks() + 0x36;
-    if ((*(int *)(M000718e0_iO + (i) * 0x248 + 0x117)) != 0) {
-        (*(int *)(M000718e0_iO + (i) * 0x248 + 0x117)) -= dmg;
-        if ((*(int *)(M000718e0_iO + (i) * 0x248 + 0x117)) <= 0) {
-            (*(int *)(M000718e0_iO + (i) * 0x248 + 0x117)) = 0;
-            (*(int *)(M000718e0_iO + (i) * 0x248 + 0x132)) &= ~1;
+    (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1b2)) = dmg;
+    (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1a6)) = clock_game_ticks() + 0x36;
+    if ((*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x117)) != 0) {
+        (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x117)) -= dmg;
+        if ((*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x117)) <= 0) {
+            (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x117)) = 0;
+            (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x132)) &= ~1;
         }
     }
-    if ((*(int *)(M000718e0_iO + (i) * 0x248 + 0x1ea)) != 0) {
-        if (dmg >= (*(int *)(M000718e0_iO + (i) * 0x248 + 0x1ea))) {
-            dmg -= (*(int *)(M000718e0_iO + (i) * 0x248 + 0x1ea));
-            (*(int *)(M000718e0_iO + (i) * 0x248 + 0x1ea)) = 0;
+    if ((*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1ea)) != 0) {
+        if (dmg >= (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1ea))) {
+            dmg -= (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1ea));
+            (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1ea)) = 0;
         } else {
-            (*(int *)(M000718e0_iO + (i) * 0x248 + 0x1ea)) -= dmg;
+            (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1ea)) -= dmg;
             dmg = 0;
         }
     }
-    if ((*(int *)(M000718e0_iO + (i) * 0x248 + 0x113)) != 0) {
-        if (dmg >= (*(int *)(M000718e0_iO + (i) * 0x248 + 0x113))) {
-            dmg -= (*(int *)(M000718e0_iO + (i) * 0x248 + 0x113));
-            (*(int *)(M000718e0_iO + (i) * 0x248 + 0x113)) = 0;
+    if ((*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x113)) != 0) {
+        if (dmg >= (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x113))) {
+            dmg -= (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x113));
+            (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x113)) = 0;
         } else {
-            (*(int *)(M000718e0_iO + (i) * 0x248 + 0x113)) -= dmg;
+            (*(int *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x113)) -= dmg;
             dmg = 0;
         }
     }
-    (*(short *)(M000718e0_iO + (i) * 0x248 + 0x1c)) -= dmg;
+    (*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1c)) -= dmg;
     g_portrait_dirty[i] = 1;
-    if ((*(short *)(M000718e0_iO + (i) * 0x248 + 0x1c)) <= 0) {
-        (*(short *)(M000718e0_iO + (i) * 0x248 + 0x1c)) = 0;
-        (*(unsigned short *)(M000718e0_iO + (i) * 0x248 + 0x10)) |= 0x4000;
-        (*(unsigned short *)(M000718e0_iO + (i) * 0x248 + 0x10)) &= 0xe3ff;
+    if ((*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1c)) <= 0) {
+        (*(short *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x1c)) = 0;
+        (*(unsigned short *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x10)) |= 0x4000;
+        (*(unsigned short *)(M000718e0_iO + (i) * MEMBER_SIZE + 0x10)) &= 0xe3ff;
         spell_dispel_magic(i);
         j = i / 2;
         if ((&g_spellpanel_open)[j] && i == g_spellpanel_member[j]) {
@@ -333,7 +334,7 @@ void combat_damage_member(int i, int dmg)
         }
         if (i == party_find_npc("IRMGARDE") && quest_flag_test(0x46) == 0) g_pending_story_event = 0x6a;
     }
-    if (((*(unsigned short *)(M000718e0_iO + 0 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 1 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 2 * 0x248 + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 3 * 0x248 + 0x10)) & 0xd040)) game_over_sequence();
+    if (((*(unsigned short *)(M000718e0_iO + 0 * MEMBER_SIZE + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 1 * MEMBER_SIZE + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 2 * MEMBER_SIZE + 0x10)) & 0xd040) && ((*(unsigned short *)(M000718e0_iO + 3 * MEMBER_SIZE + 0x10)) & 0xd040)) game_over_sequence();
 }
 
 #undef M000718e0_iO
@@ -375,11 +376,11 @@ int advance_max_hp(int c)
     int l, tot, hd, lvl, b, h, k, cl;
     tot = 0;
     for (k = 0; k != 3; k++) {
-        cl = M000718f5_h2[c * 0x248 + k];
-        lvl = *(short *)((char *)M00071900_bm + c * 0x248 + k * 2);
+        cl = M000718f5_h2[c * MEMBER_SIZE + k];
+        lvl = *(short *)((char *)M00071900_bm + c * MEMBER_SIZE + k * 2);
         if (cl == -1) break;
         hd = g_class_hit_die[cl];
-        b = g_con_hp_bonus[cl / 3 * 0x13 + g_member0_con[c * 0x248]];
+        b = g_con_hp_bonus[cl / 3 * 0x13 + g_member0_con[c * MEMBER_SIZE]];
         for (l = 1; l <= lvl; l++) {
             switch (k) {
             case 0: case 1: case 2: if (l < 10) h = hd + b; else h = b + 3; break;
@@ -409,7 +410,7 @@ void advance_drain_level_hp(int c, int k, int l)
     int h, s, b, mx;
     mx = advance_max_hp(c);
     h = FUN_0002c328(1, g_class_hit_die[k], 0, 0);
-    b = g_con_hp_bonus[k / 3 * 0x13 + g_member0_con[c * 0x248]];
+    b = g_con_hp_bonus[k / 3 * 0x13 + g_member0_con[c * MEMBER_SIZE]];
     s = 0;
     switch (k) {
     case 0: case 1: case 2: if (l < 10) s = h + b; else s = b + 3; break;
@@ -418,10 +419,10 @@ void advance_drain_level_hp(int c, int k, int l)
     case 5: if (l < 11) s = h + b; else s = b + 2; break;
     }
     if (s < 1) s = 1;
-    *(short *)((char *)g_member0_maxhp + c * 0x248) -= s;
-    if (*(short *)((char *)g_member0_maxhp + c * 0x248) < 1) *(short *)((char *)g_member0_maxhp + c * 0x248) = 1;
-    if (*(short *)((char *)g_member0_maxhp + c * 0x248) > mx) *(short *)((char *)g_member0_maxhp + c * 0x248) = mx;
-    if (*(short *)((char *)M000718fc_i0 + c * 0x248) > *(short *)((char *)g_member0_maxhp + c * 0x248)) *(short *)((char *)M000718fc_i0 + c * 0x248) = *(short *)((char *)g_member0_maxhp + c * 0x248);
+    *(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE) -= s;
+    if (*(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE) < 1) *(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE) = 1;
+    if (*(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE) > mx) *(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE) = mx;
+    if (*(short *)((char *)M000718fc_i0 + c * MEMBER_SIZE) > *(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE)) *(short *)((char *)M000718fc_i0 + c * MEMBER_SIZE) = *(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE);
 }
 
 #undef M000718fc_i0
@@ -444,15 +445,15 @@ extern int g_spellpanel_member[];
 extern unsigned short g_xp_table_head[][20], g_xp_table[][20];
 extern unsigned char g_portrait_dirty[];
 extern void hud_msg_post(char *);
-#define LV(p, c) (*(short *)(M000718e0_iO + 0x20 + (c) * 2 + (p) * 0x248))
-#define L0 (*(short *)(M000718e0_iO + 0x20 + p * 0x248))
-#define L1 (*(short *)(M000718e0_iO + 0x22 + p * 0x248))
-#define L2 (*(short *)(M000718e0_iO + 0x24 + p * 0x248))
+#define LV(p, c) (*(short *)(M000718e0_iO + 0x20 + (c) * 2 + (p) * MEMBER_SIZE))
+#define L0 (*(short *)(M000718e0_iO + 0x20 + p * MEMBER_SIZE))
+#define L1 (*(short *)(M000718e0_iO + 0x22 + p * MEMBER_SIZE))
+#define L2 (*(short *)(M000718e0_iO + 0x24 + p * MEMBER_SIZE))
 void advance_drain_level(int p)
 {
     int c, lv;
-    if (CB(0x16, p * 0x248) == -1) c = 0;
-    else if (CB(0x17, p * 0x248) == -1) {
+    if (CB(0x16, p * MEMBER_SIZE) == -1) c = 0;
+    else if (CB(0x17, p * MEMBER_SIZE) == -1) {
         c = (unsigned)rand() * 2 >> 15;
         if (L1 > L0) c = 1;
         if (L0 > L1) c = 0;
@@ -465,26 +466,26 @@ void advance_drain_level(int p)
     lv = LV(p, c);
     if (lv > 1) {
         LV(p, c)--;
-        *(int *)(M000718e0_iO + 0x26 + p * 0x248 + c * 4) = g_xp_table_head[CB(0x15, p * 0x248 + c)][LV(p, c)] * 1000 + (g_xp_table[CB(0x15, p * 0x248 + c)][LV(p, c)] - g_xp_table_head[CB(0x15, p * 0x248 + c)][LV(p, c)]) * 1000 / 2;
-        if (CB(0x15, p * 0x248) == 1) spellbook_fit_priest_slots(p, L0);
-        if (CB(0x15, p * 0x248) == 4) spellbook_fit_mage_slots(p, L0);
-        if (CB(0x16, p * 0x248) == 4) spellbook_fit_mage_slots(p, L1);
-        if (CB(0x17, p * 0x248) == 4) spellbook_fit_mage_slots(p, L2);
-        if (CB(0x15, p * 0x248) == 3) spellbook_fit_priest_slots(p, L0);
-        if (CB(0x16, p * 0x248) == 3) spellbook_fit_priest_slots(p, L1);
-        if (CB(0x17, p * 0x248) == 3) spellbook_fit_priest_slots(p, L2);
+        *(int *)(M000718e0_iO + 0x26 + p * MEMBER_SIZE + c * 4) = g_xp_table_head[CB(0x15, p * MEMBER_SIZE + c)][LV(p, c)] * 1000 + (g_xp_table[CB(0x15, p * MEMBER_SIZE + c)][LV(p, c)] - g_xp_table_head[CB(0x15, p * MEMBER_SIZE + c)][LV(p, c)]) * 1000 / 2;
+        if (CB(0x15, p * MEMBER_SIZE) == 1) spellbook_fit_priest_slots(p, L0);
+        if (CB(0x15, p * MEMBER_SIZE) == 4) spellbook_fit_mage_slots(p, L0);
+        if (CB(0x16, p * MEMBER_SIZE) == 4) spellbook_fit_mage_slots(p, L1);
+        if (CB(0x17, p * MEMBER_SIZE) == 4) spellbook_fit_mage_slots(p, L2);
+        if (CB(0x15, p * MEMBER_SIZE) == 3) spellbook_fit_priest_slots(p, L0);
+        if (CB(0x16, p * MEMBER_SIZE) == 3) spellbook_fit_priest_slots(p, L1);
+        if (CB(0x17, p * MEMBER_SIZE) == 3) spellbook_fit_priest_slots(p, L2);
         g_portrait_dirty[p] = 1;
         if (g_spellpanel_open[p / 2] && g_spellpanel_member[p / 2] == p) g_spellpanel_open[p / 2] = 2;
-        sprintf(g_text_buf, g_fmt_loses_level, M000718e0_iO + p * 0x248);
+        sprintf(g_text_buf, g_fmt_loses_level, M000718e0_iO + p * MEMBER_SIZE);
         hud_msg_post(g_text_buf);
-        advance_drain_level_hp(p, CB(0x15, c + p * 0x248), lv);
+        advance_drain_level_hp(p, CB(0x15, c + p * MEMBER_SIZE), lv);
         return;
     }
     if (lv == 1) {
-        *(short *)(M000718e0_iO + 0x1c + p * 0x248) = 0;
+        *(short *)(M000718e0_iO + 0x1c + p * MEMBER_SIZE) = 0;
         LV(p, c) = 0;
-        ((struct ST *)(M000718e0_iO + 0x11 + p * 0x248))->dead = 1;
-        ((struct ST *)(M000718e0_iO + 0x11 + p * 0x248))->s3 = 0;
+        ((struct ST *)(M000718e0_iO + 0x11 + p * MEMBER_SIZE))->dead = 1;
+        ((struct ST *)(M000718e0_iO + 0x11 + p * MEMBER_SIZE))->s3 = 0;
         if (g_spellpanel_open[p / 2] && g_spellpanel_member[p / 2] == p) {
             g_portrait_dirty[p / 2 * 2] = 1;
             g_spellpanel_open[p / 2] = 0;
@@ -509,7 +510,7 @@ void advance_drain_level(int p)
 #define CH_FLAGS(k) (g_party[k].effects)
 int combat_member_untargetable(int i, unsigned char *m)
 {
-    int st = *(unsigned short *)((char *)&g_member0_flags + i * 0x248);
+    int st = *(unsigned short *)((char *)&g_member0_flags + i * MEMBER_SIZE);
     if (st >= 0x4000) return 1;
     if (CH_FLAGS(i) & 0x20) return 1;
     if ((CH_FLAGS(i) & 0x200) && m[0x1d] <= 4 && (*(int *)(m + 0x3a) & 0x20)) return 1;
@@ -537,7 +538,7 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
     { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - four zero-savings -oa memory nodes in the pass-1 conflict list, where the original has the four flag words of the expanded party_check_all_down (members of the record table are no nodes; docs/BSS.md) */
     if (m->type == 0xf) {
         for (k = 0; k < 4; k++)
-            if (M000718e0_iO[k].status < 0x4000 && !combat_saving_throw(k))
+            if (M000718e0_iO[k].status < MEMBER_DEAD && !combat_saving_throw(k))
                 combat_damage_member(k, M000718e0_iO[k].hp + M000718e0_iO[k].absorb_extra + M000718e0_iO[k].temp_hp);
         snd_sfx_queue(*(unsigned short *)(def + 0x3f) + g_snd_base_monster, 0xff, 0, 1);
         return;
@@ -605,10 +606,10 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
                     M000718e0_iO[who].str_drain_tick = clock_game_ticks() + FUN_0002c328(2, 4, 0, 0) * 0x2a30;
                 }
             }
-            if ((*(int *)(def + 0x39) & 0x20) && (m->type != 0x11 || M000718e0_iO[who].race != 5)
-                && M000718e0_iO[who].inv[14] != 0x86 && M000718e0_iO[who].inv[15] != 0x86
+            if ((*(int *)(def + 0x39) & 0x20) && (m->type != 0x11 || M000718e0_iO[who].race != RACE_ELF)
+                && M000718e0_iO[who].inv[SLOT_HAND0] != 0x86 && M000718e0_iO[who].inv[SLOT_HAND1] != 0x86
                 && !party_wears_ring(who, 0x45) && !combat_saving_throw(who)) {
-                M000718e0_iO[who].status |= 0x1000;
+                M000718e0_iO[who].status |= MEMBER_PARALYSED;
                 h = who / 2;
                 if (g_spellpanel_open[h] && who == g_spellpanel_member[h]) {
                     g_portrait_dirty[h * 2] = 1;
@@ -616,8 +617,8 @@ void combat_monster_attack(struct M *m, unsigned char *def, int ctx)
                     g_portrait_dirty[h * 2 + 1] = 1;
                 }
             }
-            if ((*(int *)(def + 0x39) & 1) && !combat_saving_throw(who)) M000718e0_iO[who].status |= 0x800;
-            if ((*(int *)(def + 0x3a) & 0x10) && M000718e0_iO[who].cls[0] != 1 && !combat_saving_throw(who)) M000718e0_iO[who].status |= 0x400;
+            if ((*(int *)(def + 0x39) & 1) && !combat_saving_throw(who)) M000718e0_iO[who].status |= MEMBER_POISONED;
+            if ((*(int *)(def + 0x3a) & 0x10) && M000718e0_iO[who].cls[0] != CLASS_PALADIN && !combat_saving_throw(who)) M000718e0_iO[who].status |= MEMBER_DISEASED;
         }
         if (!vlad || M000718e0_iO[who].hp - dmg > 10) combat_damage_member(who, dmg);
         if (fl) {
@@ -716,29 +717,29 @@ extern signed char g_class_hit_die[], g_con_hp_bonus[];
 void advance_gain_level_hp(int c, int k, int l)
 {
     int r, h, b, s;
-    r = FUN_0002c328(1, g_class_hit_die[M000718f5_h2[c * 0x248 + k]], 0, 0);
+    r = FUN_0002c328(1, g_class_hit_die[M000718f5_h2[c * MEMBER_SIZE + k]], 0, 0);
     h = r;
-    b = g_con_hp_bonus[M000718f5_h2[c * 0x248 + k] / 3 * 0x13 + g_member0_con[c * 0x248]];
+    b = g_con_hp_bonus[M000718f5_h2[c * MEMBER_SIZE + k] / 3 * 0x13 + g_member0_con[c * MEMBER_SIZE]];
     if (r < 1) h = 1;
-    switch ((unsigned char)M000718f5_h2[c * 0x248 + k]) {
+    switch ((unsigned char)M000718f5_h2[c * MEMBER_SIZE + k]) {
     case 0: case 1: case 2: if (l < 10) s = h + b; else s = b + 3; break;
     case 4: if (l < 11) s = h + b; else s = b + 1; break;
     case 3: if (l < 10) s = h + b; else s = b + 2; break;
     case 5: if (l < 11) s = h + b; else s = b + 2; break;
     }
     if (s < 1) s = 1;
-    if (g_member0_class1[c * 0x248] != -1) {
-        if (g_member0_class2[c * 0x248] != -1) s /= 3;
+    if (g_member0_class1[c * MEMBER_SIZE] != -1) {
+        if (g_member0_class2[c * MEMBER_SIZE] != -1) s /= 3;
         else s /= 2;
     }
-    *(short *)((char *)g_member0_maxhp + c * 0x248) += s;
-    *(short *)((char *)M000718fc_i0 + c * 0x248) += s;
+    *(short *)((char *)g_member0_maxhp + c * MEMBER_SIZE) += s;
+    *(short *)((char *)M000718fc_i0 + c * MEMBER_SIZE) += s;
 }
 
 #undef M000718f5_h2
 #undef M000718fc_i0
 /* ---- from src/CODE2/wip/f1dda4.c */
-/* NEAR MISS (round 23, in module 0x1c704 -oa, 31 worklist lines) a. first difference: nm = name is stored before the c-loop guard (cmp nc,0) here, after it (in the preheader) in the original; decision: the copy is a statement inside the loop that loop-invariant motion hoists to the preheader, not a statement ahead of the loop. c. nm = name moved into the loop body (hoisted to the preheader like the original): 31 -> 29 lines (2 real); left: the preheader order (the copy after the share division here, before it there) and the n/per slots. Earlier: 612/612, 18 lines (-oa): the per-class share reuses n (merge sweep); left: the nm = name copy is stored before the who*0x248 setup here, after it in the original */
+/* NEAR MISS (round 23, in module 0x1c704 -oa, 31 worklist lines) a. first difference: nm = name is stored before the c-loop guard (cmp nc,0) here, after it (in the preheader) in the original; decision: the copy is a statement inside the loop that loop-invariant motion hoists to the preheader, not a statement ahead of the loop. c. nm = name moved into the loop body (hoisted to the preheader like the original): 31 -> 29 lines (2 real); left: the preheader order (the copy after the share division here, before it there) and the n/per slots. Earlier: 612/612, 18 lines (-oa): the per-class share reuses n (merge sweep); left: the nm = name copy is stored before the who*MEMBER_SIZE setup here, after it in the original */
  /* module prototype */
  /* module prototype */
 #define M000718e0_iO ((char *)&g_party)
@@ -758,40 +759,40 @@ extern char g_text_buf[], *g_fmt_gains_level; extern unsigned short g_xp_table[]
 #define S16(a, o) (*(short *)((a) + (o)))
 #define U32(a, o) (*(unsigned *)((a) + (o)))
 #define S8(a, o) (*(signed char *)((a) + (o)))
-/* Round 42: matched. The member name passed to sprintf is the expression g_party + who * 0x248 (recipe 126: the stepped `name` and its copy `nm` were the compiler's - reduced induction of the who loop, hoisted invariant of the class loop), then declaration order `nc, best, k, share, per, c, n, who` (a pair swap c / best, tools found after declclimb stopped at 17). */
+/* Round 42: matched. The member name passed to sprintf is the expression g_party + who * MEMBER_SIZE (recipe 126: the stepped `name` and its copy `nm` were the compiler's - reduced induction of the who loop, hoisted invariant of the class loop), then declaration order `nc, best, k, share, per, c, n, who` (a pair swap c / best, tools found after declclimb stopped at 17). */
 void party_award_xp(int xp)
 {
     int nc; int best; int k; int share; int per; int c; int n; int who;
     n = 0;
-    for (k = 0; k < 4; k++) if (!(U16(M000718f0_hO, k * 0x248) & 0xf240)) n++;
+    for (k = 0; k < 4; k++) if (!(U16(M000718f0_hO, k * MEMBER_SIZE) & 0xf240)) n++;
     share = ((n >> 1) + xp) / n;
     if (!share) share = 1;
     best = 0;
     for (who = 0; who < 4; who++) {
-        if (U16(M000718f0_hO, who * 0x248) & 0xf240) continue;
+        if (U16(M000718f0_hO, who * MEMBER_SIZE) & 0xf240) continue;
         nc = 1;
-        if (S8(M000718f6_h5, who * 0x248) != -1) nc = 2;
-        if (S8(M000718f7_h4, who * 0x248) != -1) nc++;
+        if (S8(M000718f6_h5, who * MEMBER_SIZE) != -1) nc = 2;
+        if (S8(M000718f7_h4, who * MEMBER_SIZE) != -1) nc++;
         for (c = 0; c < nc; c++) { int lvl;
             per = ((nc >> 1) + share) / nc;
             n = per;
             if (!n) n = 1;
-            U32(M00071906_aG, who * 0x248 + c * 4) += n;
+            U32(M00071906_aG, who * MEMBER_SIZE + c * 4) += n;
             for (lvl = 0; lvl < 20; lvl++)
-                if (g_xp_table[S8(M000718f5_h2, who * 0x248 + c)][lvl] > U32(M00071906_aG, who * 0x248 + c * 4) / 1000) break;
-            if (S16(M00071900_bm, who * 0x248 + c * 2) != lvl) {
-                S16(M00071900_bm, who * 0x248 + c * 2) = lvl;
+                if (g_xp_table[S8(M000718f5_h2, who * MEMBER_SIZE + c)][lvl] > U32(M00071906_aG, who * MEMBER_SIZE + c * 4) / 1000) break;
+            if (S16(M00071900_bm, who * MEMBER_SIZE + c * 2) != lvl) {
+                S16(M00071900_bm, who * MEMBER_SIZE + c * 2) = lvl;
                 if (spell_caster_slot(0, who) >= 0) {
-                    if (S8(M000718f5_h2, who * 0x248) == 1) spellbook_init_paladin(who, lvl);
+                    if (S8(M000718f5_h2, who * MEMBER_SIZE) == 1) spellbook_init_paladin(who, lvl);
                     else spellbook_init_cleric(who, lvl);
                 }
-                sprintf(g_text_buf, g_fmt_gains_level, M000718e0_iO + who * 0x248);
+                sprintf(g_text_buf, g_fmt_gains_level, M000718e0_iO + who * MEMBER_SIZE);
                 hud_msg_post(g_text_buf);
                 advance_gain_level_hp(who, c, lvl);
             }
-            if (S16(M00071900_bm, who * 0x248 + c * 2) > S16(M00071900_bm, best * 2 + who * 0x248)) best = c;
+            if (S16(M00071900_bm, who * MEMBER_SIZE + c * 2) > S16(M00071900_bm, best * 2 + who * MEMBER_SIZE)) best = c;
         }
-        M000719ea_cm[who * 0x248] = advance_thac0(who);
+        M000719ea_cm[who * MEMBER_SIZE] = advance_thac0(who);
     }
 }
 
@@ -1000,8 +1001,8 @@ void party_break_invisibility(int i)
 #undef CH_FLAGS
 /* ---- from src/CODE2/wip/f1e5f0.c */
 /* Round 49 (2 compiles, 2 traces + replays, one climb + pair-swap pass): the item-address pairs are named: at each of the five sites the product (wpn * 0x41) and the table-base load are two small temps of equal savings (site 1: t25 / t26, savings 4); the original order (product first at the kind test and the second charge test, base first at the dice call) is reachable from this form only by an inserted node (replay: insert savings 0..1 at pre-sort 58 for sites 1 + 2 together; no single edit for all three wrong sites). `bonus += item.add;` as its own statement before the dice call (one node fewer) puts sites 1 and 4 right but moves the dice-call address before `push n` and flips wpn / e (EDI / EBP): 8 -> 52 lines, the climb cannot repair it (wpn is a parameter); not kept. */
-/* Round 43 (region work from the original listing, 79 -> 8 instruction lines, 1170/1170): (1) the strength byte and the damage bonus are two variables (str / bonus): one name split into two webs and left the byte in a slot; (2) the dice call takes `bonus + item.add` as a plain argument - an assignment in the argument doubled bonus's savings, so it was allocated ahead of the item temps and took edx; with 4 it comes after them and takes ebx like the original (xor ebx,ebx / push ebx in every case); (3) combat_apply_resistance's second argument is m ([esp+4] in the original), not r - a source error behind a cast macro of the prototype, removed; (4) the timer stores are *(int *)((char *)g_member0_ready_time + hand * 4 + who * 0x248) (hand first); (5) declaration order re-climbed (climb 35 -> 11, pair swap -> 8). Left (tietrace class S, no forced group changes it): the item address wpn * 0x41 + g_item_types at three sites takes the other of two forms each time (original `mov edx,[base]; add eax,ebp` at the kind test and the second charge test, `lea edx,[eax+ebp]; mov eax,[base]` at the dice call; here the reverse), and the bonus sum is add edx,ebx / push edx for add ebx,edx / push ebx. Spellings of the item access (index first, char pointer sum), `add + bonus`, sprintf's operand order: no change. Not kept: x merged into n (1169), the test as ?: without x (1173), `!`(1179 / 1162). */
-/* NEAR MISS (round 23, in module 0x1c704 -oa, 102 worklist lines: a. first difference: a value kept in ebx in the original (compared with 0x4b, 0x5a, 0x63) is read from [esp+4] here, then lea/add pairs of the item address with ebp/edi swapped (recipe 42); allocation, no compile spent) 1160/1170 under the module flags -3s -ox -oe -ot (module 0x1c6e0, plain; flags.csv now has them), SHAPE 35, 148 byte lines (was 1161/1170, SHAPE 43, 157 lines; under -oimert -s 1169/1170, but there the two fixes below flip the register/slot ties: SHAPE 14 -> 25). Structural round 2026-11-10, from the original: (1) the sound number is g_snd_base_combat + snd (global loaded first) - fixed; (2) the two per-hand stores index the character record in bytes, [who*0x248 + hand*4 + base] (imul 0x248, scale 4), not (who*0x92 + hand)*4 - fixed. Left (allocation): t and r swap frame slots ([esp+0x10]/[esp+8]; declaring t first fixes the slots but rotates the registers: 173 lines), the register rotation ebx/ebp/esi of who/wpn/e, one lea/add for the item address (recipe 42). */
+/* Round 43 (region work from the original listing, 79 -> 8 instruction lines, 1170/1170): (1) the strength byte and the damage bonus are two variables (str / bonus): one name split into two webs and left the byte in a slot; (2) the dice call takes `bonus + item.add` as a plain argument - an assignment in the argument doubled bonus's savings, so it was allocated ahead of the item temps and took edx; with 4 it comes after them and takes ebx like the original (xor ebx,ebx / push ebx in every case); (3) combat_apply_resistance's second argument is m ([esp+4] in the original), not r - a source error behind a cast macro of the prototype, removed; (4) the timer stores are *(int *)((char *)g_member0_ready_time + hand * 4 + who * MEMBER_SIZE) (hand first); (5) declaration order re-climbed (climb 35 -> 11, pair swap -> 8). Left (tietrace class S, no forced group changes it): the item address wpn * 0x41 + g_item_types at three sites takes the other of two forms each time (original `mov edx,[base]; add eax,ebp` at the kind test and the second charge test, `lea edx,[eax+ebp]; mov eax,[base]` at the dice call; here the reverse), and the bonus sum is add edx,ebx / push edx for add ebx,edx / push ebx. Spellings of the item access (index first, char pointer sum), `add + bonus`, sprintf's operand order: no change. Not kept: x merged into n (1169), the test as ?: without x (1173), `!`(1179 / 1162). */
+/* NEAR MISS (round 23, in module 0x1c704 -oa, 102 worklist lines: a. first difference: a value kept in ebx in the original (compared with 0x4b, 0x5a, 0x63) is read from [esp+4] here, then lea/add pairs of the item address with ebp/edi swapped (recipe 42); allocation, no compile spent) 1160/1170 under the module flags -3s -ox -oe -ot (module 0x1c6e0, plain; flags.csv now has them), SHAPE 35, 148 byte lines (was 1161/1170, SHAPE 43, 157 lines; under -oimert -s 1169/1170, but there the two fixes below flip the register/slot ties: SHAPE 14 -> 25). Structural round 2026-11-10, from the original: (1) the sound number is g_snd_base_combat + snd (global loaded first) - fixed; (2) the two per-hand stores index the character record in bytes, [who*MEMBER_SIZE + hand*4 + base] (imul MEMBER_SIZE, scale 4), not (who*0x92 + hand)*4 - fixed. Left (allocation): t and r swap frame slots ([esp+0x10]/[esp+8]; declaring t first fixes the slots but rotates the registers: 173 lines), the register rotation ebx/ebp/esi of who/wpn/e, one lea/add for the item address (recipe 42). */
  /* module prototype */
  /* module prototype */
  /* module prototype */
@@ -1044,8 +1045,8 @@ int party_attack(int who, int hand, unsigned wpn, int tgt)
         m = g_monster_types + e->kind * 0x45;
         r = combat_member_attack_roll(who, e, m, wpn, 1);
         if (r) {
-            cls = M00071913_a2[who * 0x248];
-            str = M0007191f_dW[who * 0x248];
+            cls = M00071913_a2[who * MEMBER_SIZE];
+            str = M0007191f_dW[who * MEMBER_SIZE];
             if (0x12 == cls && (member_has_class(who, 1) || member_has_class(who, 5) || member_has_class(who, 0) || member_has_class(who, 2))) x = 0;
             else x = 1;
             if (x) n = g_str_dmg_adj[cls];
@@ -1096,7 +1097,7 @@ int party_attack(int who, int hand, unsigned wpn, int tgt)
             if (0x7f == wpn) M000719f3_iO[who * 0x92] = dmg;
             goto timing;
         }
-        sprintf(g_text_buf, g_fmt_member_misses, M000718e0_iO + who * 0x248, e->kind * 0x45 + g_monster_types);
+        sprintf(g_text_buf, g_fmt_member_misses, M000718e0_iO + who * MEMBER_SIZE, e->kind * 0x45 + g_monster_types);
         hud_msg_post(g_text_buf);
     }
     snd_sfx_queue(g_snd_base_world + 9, 0xff, 1, 1);
@@ -1105,8 +1106,8 @@ timing:
     else delay = ((struct IT *)g_item_types)[wpn].speed * 9;
     if (0x1000010 & M00071a12_dx[who * 0x92]) delay /= 2;
     if (r) {
-        *(int *)((char *)g_member0_ready_time + hand * 4 + who * 0x248) = clock_game_ticks() + delay / 2;
-        *(int *)((char *)g_member0_last_damage + hand * 4 + who * 0x248) = dmg;
+        *(int *)((char *)g_member0_ready_time + hand * 4 + who * MEMBER_SIZE) = clock_game_ticks() + delay / 2;
+        *(int *)((char *)g_member0_last_damage + hand * 4 + who * MEMBER_SIZE) = dmg;
     }
     hud_set_hand_cooldown(who, hand, 0, delay);
     return r;

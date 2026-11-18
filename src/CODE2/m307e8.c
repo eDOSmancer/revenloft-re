@@ -49,6 +49,7 @@ int g_unused_72228;   /* no code references it */
 int g_text_fd;
 int g_ray_max_depth;
 /* BSS end */
+#include "codes.h"
 #include "c2amap.h"
 #include "c2combat.h"
 #include "c2eng.h"
@@ -302,7 +303,7 @@ extern unsigned char g_party[];
 void party_find_thief(int *w, int *lvl)
 {
     int k; int *who = w; int off; int *l = lvl;
-    for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
+    for (k = 0, off = 0; off < 0x920; off += MEMBER_SIZE, k++) {
         if ((*(unsigned short *)((char *)&g_member0_flags + off) & 0xf240) == 0) {
             if (CB(off, 5) == 5) { *who = k; *l = CW(off, 0x10); return; }
             if (CB(off, 6) == 5) { *who = k; *l = CW(off, 0x12); return; }
@@ -447,7 +448,7 @@ extern unsigned char g_party[];
 #define g_member0_inv ((char *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
 
 struct MSGQ { char *s; int q; }; extern struct MSGQ g_msg_inventory_full; /* STANDIN: message pointer as a record member - removes its -oa memory node */
-#define RS(f) (*(short *)((f) + m * 0x248))
+#define RS(f) (*(short *)((f) + m * MEMBER_SIZE))
 #define ITEM(i, o) ITEMP[(i) * 0x41 + (o)]
 void hud_click_member(int m, int a, int b, int flags)
 {
@@ -491,12 +492,12 @@ void hud_click_member(int m, int a, int b, int flags)
                 }
             }
             if (e != -1) {
-                pk = &g_container_types[(signed char)ITEM(*(short *)(g_member0_hand0 + slot * 2 + m * 0x248), 0x31)];
+                pk = &g_container_types[(signed char)ITEM(*(short *)(g_member0_hand0 + slot * 2 + m * MEMBER_SIZE), 0x31)];
                 for (k = 0; k < pk->n; k++) {
                     v = pk->slots[k];
                     if (v == -1) {
                         pk->slots[k] = g_cursor.held_item;
-                        container_set_slot_identified((signed char)ITEM(*(short *)(g_member0_hand0 + slot * 2 + m * 0x248), 0x31), k, g_cursor.held_identified);
+                        container_set_slot_identified((signed char)ITEM(*(short *)(g_member0_hand0 + slot * 2 + m * MEMBER_SIZE), 0x31), k, g_cursor.held_identified);
                         cursor_set_held_item(v, 0);
                         ok = 0;
                         break;
@@ -506,15 +507,15 @@ void hud_click_member(int m, int a, int b, int flags)
         }
         if (ok) {
             for (k = 0; k < 12; k++)
-                if (*(short *)(g_member0_inv + m * 0x248 + k * 2) == -1) {
-                    *(short *)(g_member0_inv + m * 0x248 + k * 2) = g_cursor.held_item;
+                if (*(short *)(g_member0_inv + m * MEMBER_SIZE + k * 2) == -1) {
+                    *(short *)(g_member0_inv + m * MEMBER_SIZE + k * 2) = g_cursor.held_item;
                     cursor_set_held_item(-1, 0);
                     break;
                 }
             if (k == 12) hud_msg_post(g_msg_inventory_full.s);
         }
     } else if (flags & 1) {
-        if (!(*(unsigned short *)(M000718f0_hO + m * 0x248) & 0x8000)) inventory_loop();
+        if (!(*(unsigned short *)(M000718f0_hO + m * MEMBER_SIZE) & 0x8000)) inventory_loop();
     }
 }
 
@@ -544,8 +545,8 @@ extern struct cursor_state g_cursor; /* STANDIN: held item g_held_item / g_held_
 #define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node, and the module keeps world.h's one declaration of g_item_types */
 extern signed char g_open_container[];
 
-#define FL(m) (*(unsigned short *)(M000718f0_hO + (m) * 0x248))
-#define HAND(m, s) (*(short *)(g_member0_hand0 + (m) * 0x248 + (s) * 2))
+#define FL(m) (*(unsigned short *)(M000718f0_hO + (m) * MEMBER_SIZE))
+#define HAND(m, s) (*(short *)(g_member0_hand0 + (m) * MEMBER_SIZE + (s) * 2))
 #define ITEM(i, o) ITEMP[(i) * 0x41 + (o)]
 void hud_click_hand(int m, int s, int flags)
 {
@@ -566,7 +567,7 @@ void hud_click_hand(int m, int s, int flags)
         cursor_set_held_item(it, party_slot_identified(m, k));
         HAND(m, s) = n;
         party_set_slot_identified(m, k, f);
-        *(int *)(g_member0_ready_time + m * 0x248 + s * 4) = 0;
+        *(int *)(g_member0_ready_time + m * MEMBER_SIZE + s * 4) = 0;
         hud_draw_hand_button(m, s, -1);
         hud_draw_hand_button(m, s ^ 1, -1);
         gfx_page_copy_region(g_draw_page, 0x113, x, 0x7d, 0x35);

@@ -1,0 +1,942 @@
+program,symbol,why,type,declared at
+CODE1,FUN_0001d9a6,types,int FUN_0001d9a6(char*),m164b0.c:286 m16f10.c:42
+CODE1,FUN_0001d9a6,types,int FUN_0001d9a6(signed char*),m161c0.c:144
+CODE1,ail_describe_driver,file type,struct DRVINFO*ail_describe_driver(int),m1b060.c:45 m1c2d0.c:10
+CODE1,chargen_wait_choice,types,int chargen_wait_choice(void),m10010.c:1116 m10010.c:1369 m10010.c:138 m10010.c:1508 m10010.c:600 m10010.c:611 m10010.c:626 m10010.c:639 m10010.c:840 m10010.c:937
+CODE1,chargen_wait_choice,types,unsigned chargen_wait_choice(void),m172d0.c:162 m184d0.c:53
+CODE1,colormatch_insert,file type,"void colormatch_insert(struct KD,short)",m15880.c:13 m15880.c:21
+CODE1,colormatch_nearest,types,"short colormatch_nearest(unsigned char,unsigned char,unsigned char,short)",m15880.c:75
+CODE1,colormatch_nearest,types,"unsigned char colormatch_nearest(unsigned char,unsigned char,unsigned char,int)",m10010.c:1713
+CODE1,cursor_flip_page,types,void cursor_flip_page(int),m10010.c:1062 m10010.c:1110 m10010.c:1526 m10010.c:218 m10010.c:348 m10010.c:462 m10010.c:799
+CODE1,cursor_flip_page,types,void cursor_flip_page(pg)unsigned char pg,m150c0.c:103
+CODE1,g_age_base,types,unsigned char g_age_base[1],m10010.c:1870
+CODE1,g_age_base,types,unsigned char g_age_base[],m10010.c:1141
+CODE1,g_age_dice_count,types,unsigned char g_age_dice_count[1],m10010.c:1871
+CODE1,g_age_dice_count,types,unsigned char g_age_dice_count[],m10010.c:1141
+CODE1,g_age_dice_sides,types,unsigned char g_age_dice_sides[15],m10010.c:1872
+CODE1,g_age_dice_sides,types,unsigned char g_age_dice_sides[],m10010.c:1141
+CODE1,g_card_pos,types,struct P g_card_pos[15],m10010.c:1876
+CODE1,g_card_pos,types,struct P g_card_pos[],m10010.c:132 m10010.c:179 m10010.c:795
+CODE1,g_card_sprites,types,int g_card_sprites[1],m10010.c:1894
+CODE1,g_card_sprites,types,int g_card_sprites[],m10010.c:181
+CODE1,g_card_state,types,struct B g_card_state[12],m10010.c:1893
+CODE1,g_card_state,types,struct B g_card_state[],m10010.c:180 m10010.c:429 m10010.c:796
+CODE1,g_cfg,types,char*g_cfg,m184d0.c:520
+CODE1,g_cfg,types,struct SNDCFG*g_cfg,m1b060.c:196 m1b060.c:230 m1b060.c:245 m1b060.c:286 m1b060.c:317 m1b060.c:367 m1b060.c:411 m1b060.c:429 m1b060.c:447 m1b060.c:459 m1b060.c:471 m1b060.c:492 m1b060.c:504 m1b060.c:516 m1b060.c:60
+CODE1,g_cfg,types,unsigned char*g_cfg,m184d0.c:468 m184d0.c:641 m1be70.c:7
+CODE1,g_chargen_item_types,types,unsigned char*g_chargen_item_types,m15d90.c:53
+CODE1,g_chargen_item_types,types,void*g_chargen_item_types,m10010.c:1743 m10010.c:8
+CODE1,g_chargen_made,types,unsigned char g_chargen_made[1],m10010.c:1811
+CODE1,g_chargen_made,types,unsigned char g_chargen_made[],m10010.c:1122 m10010.c:149 m10010.c:607 m10010.c:622 m10010.c:982
+CODE1,g_chargen_msg,types,char g_chargen_msg[56],m150c0.c:12
+CODE1,g_chargen_msg,types,char g_chargen_msg[],m10010.c:1523 m10010.c:352 m10010.c:430
+CODE1,g_chargen_step,types,int g_chargen_step,m172d0.c:160 m172d0.c:237 m184d0.c:51
+CODE1,g_chargen_step,types,volatile int g_chargen_step,m10010.c:1816 m10010.c:67
+CODE1,g_chargen_text_buf,types,char g_chargen_text_buf[1024],m10010.c:20
+CODE1,g_chargen_text_buf,types,char g_chargen_text_buf[],m10010.c:1289 m10010.c:183 m10010.c:225 m10010.c:557
+CODE1,g_class_ability_min,types,unsigned char g_class_ability_min[90],m10010.c:1863
+CODE1,g_class_ability_min,types,unsigned char g_class_ability_min[],m10010.c:1164
+CODE1,g_class_hit_die,types,signed char g_class_hit_die[9],m10010.c:1874
+CODE1,g_class_hit_die,types,signed char g_class_hit_die[],m10010.c:1165 m10010.c:1245
+CODE1,g_class_xp_table,types,unsigned short g_class_xp_table[120],m10010.c:1819
+CODE1,g_class_xp_table,types,unsigned short g_class_xp_table[],m10010.c:1131
+CODE1,g_colormatch_stack,types,short g_colormatch_stack[512],m15880.c:3
+CODE1,g_colormatch_stack,types,short g_colormatch_stack[],m15880.c:73
+CODE1,g_colormatch_tree,types,struct KD g_colormatch_tree[258],m15880.c:2
+CODE1,g_colormatch_tree,types,struct KD g_colormatch_tree[],m15880.c:12 m15880.c:72
+CODE1,g_cursor,file type,struct MCUR g_cursor,m150c0.c:32 m150c0.c:7 m150c0.c:76 m150c0.c:83
+CODE1,g_cursor_clip_save,file type,struct CSAVE g_cursor_clip_save,m150c0.c:11 m150c0.c:30
+CODE1,g_cursor_save,types,struct MSAVE {...} g_cursor_save,m150c0.c:2
+CODE1,g_cursor_save,types,unsigned char g_cursor_save,m10010.c:1707
+CODE1,g_cwd,types,char g_cwd[89],m161c0.c:2
+CODE1,g_cwd,types,char g_cwd[],m161c0.c:117 m161c0.c:123 m161c0.c:129 m161c0.c:135 m161c0.c:150 m161c0.c:39 m164b0.c:75 m164b0.c:97 m16f10.c:86 m17f50.c:104 m17f50.c:110 m184d0.c:311
+CODE1,g_dex_ac_adjust,types,signed char g_dex_ac_adjust[20],m10010.c:1873
+CODE1,g_dex_ac_adjust,types,signed char g_dex_ac_adjust[],m10010.c:1293
+CODE1,g_dpmi_rm_regs,file type,struct RMI g_dpmi_rm_regs,m1cef0.c:38 m1cef0.c:9
+CODE1,g_fade_tables,types,unsigned char g_fade_tables[1024],m10010.c:16
+CODE1,g_fade_tables,types,unsigned char g_fade_tables[],m10010.c:149 m10010.c:182 m10010.c:222 m10010.c:464 m10010.c:553
+CODE1,g_find_record,types,char g_find_record[],m164b0.c:120 m164b0.c:45 m164b0.c:54 m164b0.c:67 m164b0.c:82 m17f50.c:127 m17f50.c:136 m184d0.c:112 m184d0.c:122 m184d0.c:172 m184d0.c:39 m184d0.c:60 m184d0.c:81 m184d0.c:96
+CODE1,g_find_record,types,struct find_t g_find_record,m161c0.c:3 m161c0.c:46
+CODE1,g_flyer_flip,types,unsigned char g_flyer_flip[12],m10010.c:1899
+CODE1,g_flyer_flip,types,unsigned char g_flyer_flip[],m10010.c:350
+CODE1,g_flyer_frames,types,unsigned char g_flyer_frames[12],m10010.c:1898
+CODE1,g_flyer_frames,types,unsigned char g_flyer_frames[],m10010.c:350
+CODE1,g_gfx_rows,types,struct CB g_gfx_rows[],m161c0.c:142 m16f10.c:40 m19be0.c:7
+CODE1,g_gfx_rows,types,struct S24 g_gfx_rows[4],m164b0.c:306
+CODE1,g_gfx_rows,types,struct S24 g_gfx_rows[],m164b0.c:258
+CODE1,g_grey_tables,types,unsigned char g_grey_tables[1280],m10010.c:17
+CODE1,g_grey_tables,types,unsigned char g_grey_tables[],m10010.c:1726 m10010.c:182 m10010.c:222 m10010.c:464 m10010.c:982
+CODE1,g_kbd_code_table,types,int g_kbd_code_table[89],m17f50.c:200
+CODE1,g_kbd_code_table,types,int g_kbd_code_table[],m17f50.c:122 m17f50.c:145
+CODE1,g_kbd_held_count,types,unsigned char g_kbd_held_count,m161c0.c:46 m164b0.c:120 m164b0.c:45 m164b0.c:54 m184d0.c:112 m184d0.c:122 m184d0.c:172 m184d0.c:60
+CODE1,g_kbd_held_count,types,volatile unsigned char g_kbd_held_count,m17f50.c:197 m17f50.c:36 m17f50.c:41
+CODE1,g_kbd_held_keys,types,volatile unsigned char g_kbd_held_keys[24],m17f50.c:2
+CODE1,g_kbd_held_keys,types,volatile unsigned char g_kbd_held_keys[],m17f50.c:36 m17f50.c:41
+CODE1,g_kbd_key,types,unsigned char g_kbd_key,m161c0.c:46 m164b0.c:120 m164b0.c:45 m164b0.c:54 m184d0.c:112 m184d0.c:122 m184d0.c:172 m184d0.c:60
+CODE1,g_kbd_key,types,volatile unsigned char g_kbd_key,m17f50.c:190 m17f50.c:36 m17f50.c:41
+CODE1,g_kbd_last_move_key,types,unsigned char g_kbd_last_move_key,m161c0.c:46 m164b0.c:120 m164b0.c:45 m164b0.c:54 m184d0.c:112 m184d0.c:122 m184d0.c:172 m184d0.c:60
+CODE1,g_kbd_last_move_key,types,volatile unsigned char g_kbd_last_move_key,m17f50.c:189 m17f50.c:36 m17f50.c:41
+CODE1,g_lzss_sprite_mode,types,volatile unsigned char g_lzss_sprite_mode,m172d0.c:2 m172d0.c:53
+CODE1,g_lzss_sprite_mode,types,volatile unsigned char g_lzss_sprite_mode[],m17f50.c:36
+CODE1,g_mouse_regs_in,file type,union REGS g_mouse_regs_in,m150c0.c:69 m150c0.c:9
+CODE1,g_mouse_regs_out,file type,union REGS g_mouse_regs_out,m150c0.c:10 m150c0.c:69
+CODE1,g_mouse_sregs,file type,struct SREGS g_mouse_sregs,m150c0.c:69 m150c0.c:8
+CODE1,g_numstr_buf,types,char g_numstr_buf[34],m184d0.c:2
+CODE1,g_numstr_buf,types,char g_numstr_buf[],m184d0.c:161 m184d0.c:166
+CODE1,g_pagestack,types,unsigned char g_pagestack[10],m184d0.c:3
+CODE1,g_pagestack,types,unsigned char g_pagestack[],m184d0.c:131 m184d0.c:136
+CODE1,g_pal_work,types,unsigned char g_pal_work[768],m1be70.c:73
+CODE1,g_pal_work,types,unsigned char g_pal_work[],m1be70.c:12 m1be70.c:17 m1be70.c:28
+CODE1,g_palette,types,unsigned char g_palette[768],m10010.c:14
+CODE1,g_palette,types,unsigned char g_palette[],m10010.c:1635 m10010.c:1707 m10010.c:1713 m10010.c:1726 m10010.c:1755
+CODE1,g_race_ability_adjust,types,signed char g_race_ability_adjust[36],m10010.c:1837
+CODE1,g_race_ability_adjust,types,signed char g_race_ability_adjust[],m10010.c:1165
+CODE1,g_race_ability_max,types,unsigned char g_race_ability_max[71],m10010.c:1830
+CODE1,g_race_ability_max,types,unsigned char g_race_ability_max[],m10010.c:1164
+CODE1,g_race_ability_min_max,types,unsigned char g_race_ability_min_max[1],m10010.c:1829
+CODE1,g_race_ability_min_max,types,unsigned char g_race_ability_min_max[],m10010.c:1164
+CODE1,g_race_class2_allowed,types,signed char g_race_class2_allowed[216],m10010.c:1847
+CODE1,g_race_class2_allowed,types,signed char g_race_class2_allowed[],m10010.c:718
+CODE1,g_race_class_allowed,types,signed char g_race_class_allowed[36],m10010.c:1842
+CODE1,g_race_class_allowed,types,signed char g_race_class_allowed[],m10010.c:718
+CODE1,g_res_groups,types,char*g_res_groups,m161c0.c:117 m161c0.c:123 m161c0.c:129 m161c0.c:135 m161c0.c:150 m161c0.c:39 m164b0.c:75 m164b0.c:97 m17f50.c:104 m17f50.c:110
+CODE1,g_res_groups,types,struct RF*g_res_groups,m10010.c:1800 m16f10.c:31 m172d0.c:196 m184d0.c:153 m184d0.c:648
+CODE1,g_res_install_path,types,char g_res_install_path[],m184d0.c:216
+CODE1,g_res_install_path,types,unsigned char g_res_install_path[80],m184d0.c:643
+CODE1,g_res_install_path,types,unsigned char g_res_install_path[],m184d0.c:198
+CODE1,g_res_path_flags,types,unsigned char g_res_path_flags[13],m184d0.c:642
+CODE1,g_res_path_flags,types,unsigned char g_res_path_flags[],m184d0.c:198 m184d0.c:215
+CODE1,g_rle_run,types,unsigned char g_rle_run[1],m172d0.c:326
+CODE1,g_rle_run,types,unsigned char g_rle_run[],m172d0.c:68
+CODE1,g_snd_cfg,file type,struct SNDCFG*g_snd_cfg,m1b060.c:3 m1b060.c:60
+CODE1,g_snd_sfx_buf_seg,types,char g_snd_sfx_buf_seg,m1c2d0.c:188 m1c2d0.c:82
+CODE1,g_snd_sfx_buf_seg,types,unsigned char g_snd_sfx_buf_seg,m1c2d0.c:119
+CODE1,g_snd_sfx_q0_id,types,struct SFX g_snd_sfx_q0_id[2],m1c2d0.c:182
+CODE1,g_snd_sfx_q0_id,types,struct SFX g_snd_sfx_q0_id[],m1c2d0.c:120
+CODE1,g_snd_song_handle,types,int g_snd_song_handle[8],m1b060.c:548
+CODE1,g_snd_song_handle,types,int g_snd_song_handle[],m1b060.c:171 m1b060.c:192 m1b060.c:211 m1b060.c:227 m1b060.c:242 m1b060.c:272 m1b060.c:283 m1b060.c:314 m1b060.c:343 m1b060.c:364 m1b060.c:408 m1b060.c:426 m1b060.c:444 m1b060.c:456 m1b060.c:468 m1b060.c:489 m1b060.c:501 m1b060.c:513
+CODE1,g_snd_song_loaded,types,unsigned char g_snd_song_loaded[8],m1b060.c:549
+CODE1,g_snd_song_loaded,types,unsigned char g_snd_song_loaded[],m1b060.c:171 m1b060.c:193 m1b060.c:211 m1b060.c:228 m1b060.c:243 m1b060.c:284 m1b060.c:315 m1b060.c:365 m1b060.c:409 m1b060.c:427 m1b060.c:445 m1b060.c:457 m1b060.c:469 m1b060.c:490 m1b060.c:502 m1b060.c:514
+CODE1,g_snd_state_buf,types,void*g_snd_state_buf[8],m1b060.c:540
+CODE1,g_snd_state_buf,types,void*g_snd_state_buf[],m1b060.c:59
+CODE1,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[8],m1b060.c:541
+CODE1,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[],m1b060.c:57
+CODE1,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[8],m1b060.c:542
+CODE1,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[],m1b060.c:134 m1b060.c:58
+CODE1,g_start_equipment,types,struct T g_start_equipment[15][6],m15d90.c:60
+CODE1,g_start_equipment,types,struct T g_start_equipment[][6],m15d90.c:53
+CODE1,g_step_table,types,void(*g_step_table[8])(void),m10010.c:1875
+CODE1,g_step_table,types,void(*g_step_table[])(void),m10010.c:1707
+CODE1,g_stream_buf,types,unsigned char g_stream_buf[1024],m172d0.c:320
+CODE1,g_stream_buf,types,unsigned char g_stream_buf[],m172d0.c:38 m172d0.c:43 m172d0.c:63
+CODE1,g_stream_fd,types,unsigned char g_stream_fd[131],m172d0.c:327
+CODE1,g_stream_fd,types,unsigned char g_stream_fd[],m172d0.c:68
+CODE1,g_text_colour_map,types,char g_text_colour_map[8],m10010.c:19
+CODE1,g_text_colour_map,types,char g_text_colour_map[],m10010.c:1289
+CODE1,g_text_font,types,unsigned char*g_text_font,m10010.c:644 m172d0.c:19 m172d0.c:205
+CODE1,g_text_font,types,unsigned short**g_text_font,m161c0.c:52 m164b0.c:67 m164b0.c:82 m184d0.c:39 m184d0.c:81 m184d0.c:96
+CODE1,g_vmode,file type,struct video_mode g_vmode,m164b0.c:304
+CODE1,gfx_draw_image_clip,file type,"int gfx_draw_image_clip(int,int,int,struct S*,struct C*)",m164b0.c:138
+CODE1,gfx_draw_image_clipped,types,"int gfx_draw_image_clipped(int,int,int,int)",m164b0.c:274
+CODE1,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,unsigned short*)",m184d0.c:68
+CODE1,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,void*)",m10010.c:349 m150c0.c:144
+CODE1,gfx_draw_image_mono_clip,types,"int gfx_draw_image_mono_clip(int,int,int,int,int,struct CB*)",m19be0.c:9
+CODE1,gfx_draw_image_mono_clip,types,"int gfx_draw_image_mono_clip(int,int,int,unsigned char*,int,struct CB*)",m161c0.c:144 m16f10.c:42
+CODE1,gfx_draw_image_mono_clip,types,"int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct R*)",m164b0.c:191
+CODE1,gfx_draw_image_remap,types,"void gfx_draw_image_remap(int,int,int,int,int)",m164b0.c:130 m172d0.c:238 m172d0.c:245 m172d0.c:250 m172d0.c:301
+CODE1,gfx_draw_image_remap,types,"void gfx_draw_image_remap(int,int,int,void*,void*)",m10010.c:462
+CODE1,gfx_draw_picture_clip,types,"void gfx_draw_picture_clip(int,int,int)",m184d0.c:86
+CODE1,gfx_draw_picture_clip,types,"void gfx_draw_picture_clip(int,int,unsigned char*)",m164b0.c:267 m172d0.c:215
+CODE1,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,int)",m161c0.c:53 m164b0.c:68 m164b0.c:83 m172d0.c:229
+CODE1,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,unsigned short*)",m184d0.c:92
+CODE1,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,int)",m161c0.c:53 m164b0.c:68 m164b0.c:83 m172d0.c:229
+CODE1,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*)",m184d0.c:69
+CODE1,gfx_draw_res_clip,types,"int gfx_draw_res_clip(int,int,int,int,int)",m164b0.c:259
+CODE1,gfx_draw_res_clip,types,"void gfx_draw_res_clip(int,int,int,int,int)",m10010.c:1629 m10010.c:1632
+CODE1,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,int)",m164b0.c:300
+CODE1,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,unsigned char*)",m10010.c:153 m10010.c:184 m10010.c:217 m10010.c:462 m10010.c:81 m10010.c:984
+CODE1,gfx_draw_sprite_scaled,types,"void gfx_draw_sprite_scaled(int,int,int,int,int,int,int,int)",m19be0.c:17
+CODE1,gfx_draw_sprite_scaled,types,"void gfx_draw_sprite_scaled(int,int,int,int,int,void*,int,int)",m10010.c:218
+CODE1,gfx_flip_picture,file type,void gfx_flip_picture(struct SB*),m184d0.c:126
+CODE1,gfx_flip_sprite,file type,"void gfx_flip_sprite(int,struct SB*)",m161c0.c:47 m164b0.c:121 m164b0.c:46 m164b0.c:55 m17f50.c:128 m17f50.c:137 m184d0.c:113 m184d0.c:123 m184d0.c:173 m184d0.c:61
+CODE1,gfx_get_block,types,"void gfx_get_block(int,int,int,int,int)",m164b0.c:105
+CODE1,gfx_get_block,types,"void gfx_get_block(unsigned char*,int,int,int,int)",m150c0.c:144 m172d0.c:152 m172d0.c:161
+CODE1,gfx_get_block,types,"void gfx_get_block(void*,int,int,int,int)",m10010.c:349 m10010.c:463 m10010.c:799 m184d0.c:52 m184d0.c:544
+CODE1,gfx_get_clip,types,void gfx_get_clip(int*),m150c0.c:34
+CODE1,gfx_get_clip,types,void gfx_get_clip(void*),m164b0.c:248
+CODE1,gfx_hline,types,"void gfx_hline(int,int,int,int)",m10010.c:632 m172d0.c:161 m184d0.c:52
+CODE1,gfx_hline,types,"void gfx_hline(int,int,int,unsigned char)",m164b0.c:58
+CODE1,gfx_mirror_picture,file type,void gfx_mirror_picture(struct SB*),m184d0.c:116
+CODE1,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,struct SB*)",m161c0.c:47 m164b0.c:121 m164b0.c:46 m164b0.c:55 m17f50.c:128 m17f50.c:137 m184d0.c:113 m184d0.c:123 m184d0.c:173 m184d0.c:61
+CODE1,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,void*)",m10010.c:1629 m10010.c:1632 m10010.c:349
+CODE1,gfx_put_block,types,"void gfx_put_block(int,int,int,int,int)",m164b0.c:110
+CODE1,gfx_put_block,types,"void gfx_put_block(unsigned char*,int,int,int,int)",m150c0.c:138
+CODE1,gfx_put_block,types,"void gfx_put_block(void*,int,int,int,int)",m10010.c:349 m10010.c:463 m10010.c:799 m184d0.c:544
+CODE1,gfx_remap_picture,file type,"void gfx_remap_picture(int,struct SB*)",m184d0.c:64
+CODE1,gfx_remap_sprite,file type,"void gfx_remap_sprite(int,int,struct SB*)",m161c0.c:47 m164b0.c:121 m164b0.c:46 m164b0.c:55 m17f50.c:128 m17f50.c:137 m184d0.c:113 m184d0.c:123 m184d0.c:173 m184d0.c:61
+CODE1,gfx_set_draw_page,types,void gfx_set_draw_page(int),m10010.c:1062 m10010.c:1110 m10010.c:1378 m10010.c:1755 m10010.c:217 m10010.c:348 m10010.c:462 m10010.c:549 m10010.c:605 m10010.c:799 m10010.c:853 m164b0.c:30 m184d0.c:131 m184d0.c:136 m184d0.c:544
+CODE1,gfx_set_draw_page,types,void gfx_set_draw_page(unsigned char),m164b0.c:36
+CODE1,gfx_set_palette,types,void gfx_set_palette(unsigned char*),m10010.c:1755 m1be70.c:12 m1be70.c:17 m1be70.c:28
+CODE1,gfx_set_palette,types,void gfx_set_palette(void*),m164b0.c:64
+CODE1,gfx_set_show_page,types,void gfx_set_show_page(int),m150c0.c:102 m164b0.c:30
+CODE1,gfx_set_show_page,types,void gfx_set_show_page(unsigned char),m10010.c:1636 m164b0.c:41
+CODE1,gfx_vline,types,"void gfx_vline(int,int,int,int)",m10010.c:632 m172d0.c:161 m184d0.c:52
+CODE1,gfx_vline,types,"void gfx_vline(int,int,int,unsigned char)",m164b0.c:49
+CODE1,irq_divide_handler,types,void __interrupt __far irq_divide_handler(),m17f50.c:170
+CODE1,irq_divide_handler,types,void __interrupt __far irq_divide_handler(void),m17f50.c:153
+CODE1,irq_keyboard_handler,types,void __interrupt __far irq_keyboard_handler(),m17f50.c:168
+CODE1,irq_keyboard_handler,types,void __interrupt __far irq_keyboard_handler(void),m17f50.c:54
+CODE1,irq_timer_handler,types,void __interrupt __far irq_timer_handler(),m17f50.c:169
+CODE1,irq_timer_handler,types,void __interrupt __far irq_timer_handler(void),m17f50.c:22
+CODE1,lx_load,types,"void*lx_load(char*,int,char*)",m1f750.c:55
+CODE1,lx_load,types,"void*lx_load(void*,int,int)",m1b060.c:43 m1c2d0.c:8
+CODE1,lzss_unpack_start,types,"void lzss_unpack_start(int,int,int,int,unsigned char)",m172d0.c:59
+CODE1,lzss_unpack_start,types,"void lzss_unpack_start(int,int,void*,int,int)",m1e190.c:15 m1e190.c:5
+CODE1,mem_alloc,types,char*mem_alloc(int),m10010.c:82 m184d0.c:290
+CODE1,mem_alloc,types,int*mem_alloc(int),m1b060.c:147 m1c2d0.c:107
+CODE1,mem_alloc,types,struct H*mem_alloc(int),m1e0d0.c:8
+CODE1,mem_alloc,types,unsigned short*mem_alloc(int),m1e190.c:15 m1e190.c:5
+CODE1,mem_alloc,types,void*mem_alloc(int),m10010.c:1743 m10010.c:347 m10010.c:461 m10010.c:800 m16f10.c:94 m172d0.c:152 m172d0.c:90 m184d0.c:210 m184d0.c:470 m184d0.c:545 m1b060.c:18 m1b060.c:43 m1c2d0.c:8 m1f750.c:47
+CODE1,mem_free,types,void mem_free(int),m16f10.c:99 m1e0d0.c:14 m1e190.c:10 m1e190.c:20
+CODE1,mem_free,types,void mem_free(void*),m10010.c:349 m10010.c:463 m10010.c:799 m10010.c:81 m172d0.c:89 m184d0.c:269 m184d0.c:333 m184d0.c:544 m1b060.c:132 m1b060.c:46 m1c2d0.c:11
+CODE1,mouse_present,types,int mouse_present(void),m184d0.c:146 m184d0.c:31 m1cef0.c:50
+CODE1,mouse_present,types,short mouse_present(void),m150c0.c:84
+CODE1,mouse_reset,types,int mouse_reset(void),m184d0.c:471
+CODE1,mouse_reset,types,short*mouse_reset(void),m1cef0.c:63
+CODE1,mouse_reset,types,void mouse_reset(void),m150c0.c:90 m16f10.c:82 m17f50.c:152 m184d0.c:520
+CODE1,pagestack_push,types,void pagestack_push(int),m150c0.c:111 m150c0.c:120 m150c0.c:133 m150c0.c:138 m150c0.c:144
+CODE1,pagestack_push,types,void pagestack_push(unsigned char),m184d0.c:132
+CODE1,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,int,int,int)",m10010.c:1637
+CODE1,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char)",m1be70.c:18
+CODE1,pf_dos_print,types,void pf_dos_print(char*),m10010.c:1801 m161c0.c:28 m16f10.c:32 m184d0.c:154 m184d0.c:277 m184d0.c:539 m184d0.c:544 m1cef0.c:48
+CODE1,pf_dos_print,types,void pf_dos_print(int),m172d0.c:197
+CODE1,pf_dosmem_alloc,types,"int pf_dosmem_alloc(int,int*,short*)",m16f10.c:17
+CODE1,pf_dosmem_alloc,types,"void*pf_dosmem_alloc(int,int*,unsigned short*)",m1b060.c:43 m1c2d0.c:8 m1cef0.c:48
+CODE1,pf_dosmem_free,types,int pf_dosmem_free(int),m16f10.c:21
+CODE1,pf_dosmem_free,types,void pf_dosmem_free(int),m1b060.c:132 m1b060.c:46 m1c2d0.c:11 m1c2d0.c:69 m1cef0.c:48
+CODE1,pf_drive_set,types,int pf_drive_set(int),m161c0.c:118 m161c0.c:120 m161c0.c:124 m161c0.c:130 m161c0.c:136 m161c0.c:151 m161c0.c:40 m164b0.c:76 m164b0.c:98 m17f50.c:105 m17f50.c:111 m184d0.c:312
+CODE1,pf_drive_set,types,void pf_drive_set(int),m161c0.c:143 m164b0.c:285 m16f10.c:41
+CODE1,pf_file_read,types,"int pf_file_read(void*,int,int)",m172d0.c:38 m172d0.c:43 m172d0.c:63 m1c2d0.c:107 m1c2d0.c:9 m1e0d0.c:8 m1e190.c:15 m1e190.c:5
+CODE1,pf_file_read,types,"int pf_file_read(void*,unsigned,int)",m161c0.c:94 m184d0.c:198 m184d0.c:211 m184d0.c:289 m184d0.c:471
+CODE1,pf_file_read,types,"void pf_file_read(void*,int,int)",m10010.c:1731 m10010.c:75 m161c0.c:108 m1b060.c:19 m1be70.c:69
+CODE1,pf_file_seek,types,"int pf_file_seek(int,int,int)",m161c0.c:104 m172d0.c:38
+CODE1,pf_file_seek,types,"void pf_file_seek(int,int,int)",m10010.c:1731 m10010.c:75 m161c0.c:108 m1be70.c:69
+CODE1,pf_file_size,types,int pf_file_size(char*),m1b060.c:18 m1b060.c:44 m1c2d0.c:9
+CODE1,pf_file_size,types,long pf_file_size(char*),m161c0.c:69
+CODE1,pf_file_write,types,"int pf_file_write(void*,unsigned,int)",m161c0.c:99
+CODE1,pf_file_write,types,"void pf_file_write(void*,int,int)",m10010.c:1763
+CODE1,pf_key_get,types,int pf_key_get(void),m10010.c:1063 m17f50.c:123 m184d0.c:146 m184d0.c:543
+CODE1,pf_key_get,types,void pf_key_get(void),m1cef0.c:50
+CODE1,pf_video_blit_clip,file type,"void pf_video_blit_clip(int,int,int,struct C*,struct S*)",m164b0.c:135
+CODE1,pf_video_blit_shaded,types,"void pf_video_blit_shaded(int,int,int,int,int)",m161c0.c:47 m17f50.c:128 m17f50.c:137 m184d0.c:113 m184d0.c:123 m184d0.c:173 m184d0.c:61
+CODE1,pf_video_blit_shaded,types,"void pf_video_blit_shaded(int,int,int,unsigned char*,int)",m164b0.c:121 m164b0.c:189 m164b0.c:279 m164b0.c:46 m164b0.c:55 m16f10.c:75
+CODE1,pf_video_blit_shaded_clip,file type,"void pf_video_blit_shaded_clip(int,int,int,struct R*,unsigned char*,int)",m164b0.c:189
+CODE1,pf_video_set_palette,types,"void pf_video_set_palette(int,int,int)",m161c0.c:53 m172d0.c:229 m184d0.c:40 m184d0.c:82 m184d0.c:97
+CODE1,pf_video_set_palette,types,"void pf_video_set_palette(void*,int,int)",m164b0.c:63 m164b0.c:68 m164b0.c:83
+CODE1,res_font_free,types,void res_font_free(int),m184d0.c:379
+CODE1,res_font_free,types,void res_font_free(int*),m172d0.c:191
+CODE1,res_font_load,types,"unsigned char*res_font_load(char*,int)",m172d0.c:171
+CODE1,res_font_load,types,"void*res_font_load(struct RES*,int)",m184d0.c:335
+CODE1,res_get,types,"int res_get(int,int)",m184d0.c:457
+CODE1,res_get,types,"int*res_get(int,int)",m1b060.c:199 m1b060.c:233 m1b060.c:248 m1b060.c:289 m1b060.c:320 m1b060.c:370 m1b060.c:386 m1b060.c:414 m1b060.c:432 m1b060.c:450 m1b060.c:462 m1b060.c:474 m1b060.c:495 m1b060.c:507 m1b060.c:519 m1c2d0.c:77
+CODE1,res_get,types,"unsigned char*res_get(int,int)",m10010.c:645 m164b0.c:267 m164b0.c:279 m164b0.c:287 m16f10.c:43 m16f10.c:75 m172d0.c:205 m172d0.c:215 m172d0.c:223 m172d0.c:238 m172d0.c:245 m172d0.c:250 m172d0.c:271 m172d0.c:301
+CODE1,res_get,types,"unsigned short**res_get(int,int)",m161c0.c:54 m164b0.c:69 m164b0.c:84
+CODE1,res_get,types,"void*res_get(int,int)",m10010.c:1629 m10010.c:1632 m10010.c:219 m10010.c:347 m10010.c:433 m10010.c:461 m10010.c:800 m150c0.c:84 m164b0.c:252 m164b0.c:258 m164b0.c:299
+CODE1,res_load_packed_blob,types,"unsigned short*res_load_packed_blob(int,int)",m1e190.c:6
+CODE1,res_load_packed_blob,types,"void*res_load_packed_blob(struct RES*,int)",m184d0.c:335
+CODE1,res_load_packed_blob_t7,types,"unsigned short*res_load_packed_blob_t7(int,int)",m1e190.c:16
+CODE1,res_load_packed_blob_t7,types,"void*res_load_packed_blob_t7(struct RES*,int)",m184d0.c:335
+CODE1,res_load_sound_block,file type,"void*res_load_sound_block(struct RES*,int)",m184d0.c:335
+CODE1,res_read_entry,file type,"void res_read_entry(struct RES*,int,int,int)",m184d0.c:291 m184d0.c:333
+CODE1,res_sprite_free,types,void res_sprite_free(int),m172d0.c:141 m184d0.c:379
+CODE1,res_sprite_free,types,void res_sprite_free(void*),m10010.c:1110 m10010.c:1378 m10010.c:1525 m10010.c:1638 m10010.c:549 m10010.c:617
+CODE1,res_sprite_load,file type,"void*res_sprite_load(struct RES*,int)",m184d0.c:335
+CODE1,res_sprite_merge_strips,file type,void res_sprite_merge_strips(struct SR*),m172d0.c:89
+CODE1,rng_seed_from_ticks,types,unsigned short rng_seed_from_ticks(unsigned short),m164b0.c:26
+CODE1,rng_seed_from_ticks,types,void rng_seed_from_ticks(int),m184d0.c:469
+CODE1,snd_music_init,types,"void snd_music_init(char*,int,int,int,int)",m1b060.c:61
+CODE1,snd_music_init,types,"void snd_music_init(void*,int,int,int,int)",m184d0.c:469
+CODE1,snd_music_read_block,types,"int*snd_music_read_block(int,int)",m1b060.c:148
+CODE1,snd_music_read_block,types,"void*snd_music_read_block(struct RES*,int)",m184d0.c:335
+CODE1,snd_sfx_init,types,"void snd_sfx_init(char*,int,int,int,int)",m1c2d0.c:22
+CODE1,snd_sfx_init,types,"void snd_sfx_init(void*,int,int,int,int)",m184d0.c:469
+CODE1,snd_sfx_read_block,types,"int*snd_sfx_read_block(int,int)",m1c2d0.c:108
+CODE1,snd_sfx_read_block,types,"void*snd_sfx_read_block(struct RES*,int)",m184d0.c:335
+CODE1,sprite_set_size,file type,short sprite_set_size(struct SH*),m172d0.c:147
+CODE1,sys_init,types,"void sys_init(int,int)",m184d0.c:479
+CODE1,sys_init,types,"void sys_init(void*,int)",m10010.c:1755
+CODE1,sys_wait_ticks,types,"int sys_wait_ticks(int,int)",m184d0.c:148
+CODE1,sys_wait_ticks,types,"void sys_wait_ticks(int,int)",m10010.c:1637 m10010.c:1801 m16f10.c:32 m172d0.c:197 m184d0.c:154 m184d0.c:277
+CODE1,text_char_width,types,"int text_char_width(int,int)",m10010.c:1063
+CODE1,text_char_width,types,"int text_char_width(signed char,int)",m172d0.c:224
+CODE1,text_draw_at,types,"void text_draw_at(int,int,char*,int)",m10010.c:1284
+CODE1,text_draw_at,types,"void text_draw_at(int,int,int,int)",m172d0.c:297
+CODE1,text_draw_right,types,"void text_draw_right(int,int,char*,int)",m10010.c:1284
+CODE1,text_draw_right,types,"void text_draw_right(int,int,int,int)",m172d0.c:292
+CODE1,text_draw_string,types,"void text_draw_string(char*,int)",m172d0.c:271 m184d0.c:544
+CODE1,text_draw_string,types,"void text_draw_string(signed char*,int)",m172d0.c:246
+CODE1,text_set_colour,types,void text_set_colour(int),m172d0.c:287
+CODE1,text_set_colour,types,void text_set_colour(void*),m10010.c:1284
+CODE1,text_width,types,"int text_width(char*,int)",m10010.c:1063 m172d0.c:271 m184d0.c:543
+CODE1,text_width,types,"int text_width(signed char*,int)",m172d0.c:206
+CODE1,ui_msgbox,types,"int ui_msgbox(char*,int)",m184d0.c:539 m184d0.c:549 m184d0.c:611
+CODE1,ui_msgbox,types,"void ui_msgbox(char*,int)",m16f10.c:98
+CODE1,ui_set_msgbox_style,types,"void ui_set_msgbox_style(char*,int,int)",m10010.c:1755
+CODE1,ui_set_msgbox_style,types,"void ui_set_msgbox_style(int,int,unsigned char)",m184d0.c:516
+CODE2,ail_describe_driver,types,int*ail_describe_driver(int),m37d20.c:12
+CODE2,ail_describe_driver,types,struct DRVINFO*ail_describe_driver(int),m38210.c:44
+CODE2,ail_lx_load,types,"int ail_lx_load(void*,int,int)",m37d20.c:11
+CODE2,ail_lx_load,types,"void*ail_lx_load(void*,int,int)",m38210.c:42
+CODE2,ail_register_driver,types,int ail_register_driver(int),m37d20.c:11
+CODE2,ail_register_driver,types,int ail_register_driver(void*),m38210.c:43
+CODE2,automap_print,file type,"void automap_print(FILE*,FILE*,int)",m106c0.c:1025 m106c0.c:1105 m106c0.c:1197
+CODE2,automap_print_note_list,file type,"void automap_print_note_list(FILE*,FILE*,int)",m106c0.c:1011 m106c0.c:934
+CODE2,cine_play,types,int cine_play(int),m10010.c:144 m231dc.c:476 m28d90.c:203 m28d90.c:337
+CODE2,cine_play,types,void cine_play(int),m23f70.c:796 m307e8.c:635 m33df0.c:1053 m33df0.c:115 m33df0.c:123 m33df0.c:145 m33df0.c:279 m33df0.c:284 m33df0.c:35 m33df0.c:48 m33df0.c:52 m33df0.c:62 m33df0.c:84 m33df0.c:98
+CODE2,clock_game_ticks,types,int clock_game_ticks(void),m186c4.c:1035 m186c4.c:1088 m186c4.c:118 m186c4.c:1578 m186c4.c:834 m186c4.c:956 m1c704.c:1028 m1c704.c:284 m29c80.c:42 m32e40.c:203 m33df0.c:1056 m33df0.c:428
+CODE2,clock_game_ticks,types,unsigned clock_game_ticks(void),m2c0c0.c:759 m2c0c0.c:781
+CODE2,combat_damage_monster,types,"void combat_damage_monster(struct M*,unsigned char*,int,int,int)",m1c704.c:1008 m1c704.c:521 m1c704.c:920
+CODE2,combat_damage_monster,types,"void combat_damage_monster(void*,unsigned char*,int,int,int)",m186c4.c:253
+CODE2,combat_monster_attack,types,"void combat_monster_attack(struct M*,unsigned char*,int)",m1c704.c:534
+CODE2,combat_monster_attack,types,"void combat_monster_attack(struct MOB*,struct MT*,int)",m2af90.c:513
+CODE2,decal_draw_square,types,"void decal_draw_square(int*,int*,struct WD*)",m44bb0.c:21
+CODE2,decal_draw_square,types,"void decal_draw_square(int*,int*,void*)",m44bb0.c:63
+CODE2,dialogue_expand_alternatives,types,"void dialogue_expand_alternatives(unsigned char*,char*,int)",m2c0c0.c:234
+CODE2,dialogue_expand_alternatives,types,"void dialogue_expand_alternatives(unsigned char*,unsigned char*,int)",m23f70.c:123 m23f70.c:147
+CODE2,door_try_toggle,types,"int door_try_toggle(int,int,struct OBJ*)",m10010.c:144 m186c4.c:1164
+CODE2,door_try_toggle,types,"int door_try_toggle(int,int,unsigned char*)",m307e8.c:1128 m307e8.c:249
+CODE2,door_try_toggle,types,"void door_try_toggle(int,int,struct MK*)",m3c800.c:492
+CODE2,g_automap_buttons,types,struct B g_automap_buttons[4],m106c0.c:1429
+CODE2,g_automap_buttons,types,struct B g_automap_buttons[],m106c0.c:1203
+CODE2,g_automap_cells,types,unsigned char g_automap_cells[16384],m106c0.c:1426
+CODE2,g_automap_cells,types,unsigned char g_automap_cells[],m106c0.c:1021 m106c0.c:1379 m106c0.c:203 m106c0.c:259 m106c0.c:308 m106c0.c:478 m106c0.c:532 m106c0.c:591 m106c0.c:610 m106c0.c:624 m270ac.c:286 m270ac.c:61 m270ac.c:75
+CODE2,g_automap_file_name,types,char g_automap_file_name[22],m106c0.c:1443
+CODE2,g_automap_file_name,types,char g_automap_file_name[],m106c0.c:1109
+CODE2,g_automap_legend_tiles,types,unsigned char g_automap_legend_tiles[13],m106c0.c:1441
+CODE2,g_automap_legend_tiles,types,unsigned char g_automap_legend_tiles[],m106c0.c:540
+CODE2,g_automap_notes,types,char g_automap_notes[2048],m106c0.c:1427
+CODE2,g_automap_notes,types,char g_automap_notes[],m106c0.c:1140 m106c0.c:1379 m106c0.c:392 m106c0.c:599 m106c0.c:676 m106c0.c:933
+CODE2,g_automap_notes,types,unsigned char g_automap_notes[],m270ac.c:286 m270ac.c:61 m270ac.c:75
+CODE2,g_automap_print_glyphs_low,types,unsigned char g_automap_print_glyphs_low[31],m106c0.c:1449
+CODE2,g_automap_print_glyphs_low,types,unsigned char g_automap_print_glyphs_low[],m106c0.c:1021
+CODE2,g_automap_text_buf,types,char g_automap_text_buf[],m106c0.c:542
+CODE2,g_automap_text_buf,types,unsigned char g_automap_text_buf[1790],m1eee0.c:2035
+CODE2,g_automap_title,types,unsigned char g_automap_title[52],m106c0.c:1456
+CODE2,g_automap_title,types,unsigned char g_automap_title[],m106c0.c:1140 m106c0.c:442
+CODE2,g_automap_wall_tiles,types,unsigned g_automap_wall_tiles[8],m106c0.c:1447
+CODE2,g_automap_wall_tiles,types,unsigned g_automap_wall_tiles[],m106c0.c:203
+CODE2,g_cell_ring1,types,short g_cell_ring1[16],m3ac80.c:107 m3ac80.c:8
+CODE2,g_cell_ring1,types,short g_cell_ring1[8],m270ac.c:24
+CODE2,g_cell_ring1,types,short g_cell_ring1[],m3c800.c:608
+CODE2,g_cfg,types,char*g_cfg,m13a78.c:1105 m13a78.c:1225 m2c0c0.c:1708 m38210.c:49 m3e340.c:641 m3e340.c:653 m3e340.c:723 m3e340.c:896 m42150.c:9
+CODE2,g_cfg,types,struct GS*g_cfg,m28d90.c:28
+CODE2,g_cine_seq,file type,struct CSEQ g_cine_seq,m231dc.c:101 m231dc.c:113 m231dc.c:148 m231dc.c:173 m231dc.c:205 m231dc.c:355 m231dc.c:498 m231dc.c:60 m231dc.c:65 m231dc.c:74 m231dc.c:82 m231dc.c:90
+CODE2,g_class_hit_die,types,signed char g_class_hit_die[6],m1c704.c:1134
+CODE2,g_class_hit_die,types,signed char g_class_hit_die[],m1c704.c:370 m1c704.c:404 m1c704.c:714
+CODE2,g_cleric_slots,types,unsigned char g_cleric_slots[160],m13a78.c:2237
+CODE2,g_cleric_slots,types,unsigned char g_cleric_slots[],m13a78.c:1001 m13a78.c:1036 m13a78.c:1040 m13a78.c:126 m13a78.c:82
+CODE2,g_click_boxes,types,char g_click_boxes[],m186c4.c:839
+CODE2,g_click_boxes,types,struct BOX g_click_boxes[22],m307e8.c:1274
+CODE2,g_click_boxes,types,struct BOX g_click_boxes[],m307e8.c:1142
+CODE2,g_click_queue,types,struct EQ g_click_queue,m307e8.c:1212 m307e8.c:1226 m307e8.c:1233
+CODE2,g_click_queue,types,unsigned char g_click_queue[122],m29c80.c:743
+CODE2,g_clip_rec_stack,types,struct S24 g_clip_rec_stack[4],m390d0.c:502
+CODE2,g_clip_rec_stack,types,struct S24 g_clip_rec_stack[],m390d0.c:361 m390d0.c:392 m390d0.c:400 m390d0.c:422
+CODE2,g_con_hp_bonus,types,signed char g_con_hp_bonus[39],m1c704.c:1129
+CODE2,g_con_hp_bonus,types,signed char g_con_hp_bonus[],m1c704.c:370 m1c704.c:404 m1c704.c:714
+CODE2,g_container_types,types,struct BAG g_container_types[],m307e8.c:441
+CODE2,g_container_types,types,struct container_type g_container_types[62],m1eee0.c:1966
+CODE2,g_container_types,types,struct container_type g_container_types[],m13a78.c:1343 m1eee0.c:242 m1eee0.c:268 m1eee0.c:32 m33df0.c:642
+CODE2,g_container_types,types,unsigned char g_container_types,m23f70.c:33 m23f70.c:723
+CODE2,g_credits_lines,types,char*g_credits_lines[17],m1ea90.c:35 m1ea90.c:48
+CODE2,g_credits_lines,types,void*g_credits_lines[17],m1ea90.c:15 m1ea90.c:27 m1ea90.c:3 m1ea90.c:72
+CODE2,g_credits_underline,types,unsigned char g_credits_underline[192],m1ea90.c:119
+CODE2,g_credits_underline,types,unsigned char g_credits_underline[],m1ea90.c:48
+CODE2,g_crlf,types,unsigned char g_crlf[2],m106c0.c:1428
+CODE2,g_crlf,types,unsigned char g_crlf[],m106c0.c:1021 m106c0.c:932
+CODE2,g_cursor,types,short g_cursor[2],m29c80.c:175 m29c80.c:211 m29c80.c:230 m29c80.c:280 m29c80.c:347 m29c80.c:389 m29c80.c:449 m29c80.c:495 m29c80.c:531 m29c80.c:558 m29c80.c:574 m29c80.c:589 m29c80.c:678 m29c80.c:727
+CODE2,g_cursor,types,struct cursor_state g_cursor,m1eee0.c:1175 m1eee0.c:1245 m1eee0.c:1279 m1eee0.c:1597 m1eee0.c:1601 m1eee0.c:1654 m1eee0.c:1703 m1eee0.c:1707 m1eee0.c:924 m23f70.c:992 m307e8.c:435 m307e8.c:538
+CODE2,g_cursor_item_image,types,unsigned char g_cursor_item_image[522],m29c80.c:730
+CODE2,g_cursor_item_image,types,unsigned char g_cursor_item_image[],m29c80.c:284 m29c80.c:387 m29c80.c:448 m29c80.c:594
+CODE2,g_cursor_save_rects,types,short g_cursor_save_rects,m307e8.c:1237
+CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[2],m29c80.c:732
+CODE2,g_cursor_save_rects,types,unsigned char g_cursor_save_rects[],m29c80.c:179 m29c80.c:214
+CODE2,g_cursor_save_rects_1,types,short g_cursor_save_rects_1,m307e8.c:1237
+CODE2,g_cursor_save_rects_1,types,unsigned char g_cursor_save_rects_1[2],m29c80.c:733
+CODE2,g_cursor_save_rects_2,types,short g_cursor_save_rects_2,m307e8.c:1237
+CODE2,g_cursor_save_rects_2,types,unsigned char g_cursor_save_rects_2[2],m29c80.c:734
+CODE2,g_cursor_save_rects_3,types,short g_cursor_save_rects_3,m307e8.c:1237
+CODE2,g_cursor_save_rects_3,types,unsigned char g_cursor_save_rects_3[2],m29c80.c:735
+CODE2,g_cursor_save_under,types,unsigned char g_cursor_save_under[2][0x400],m29c80.c:742
+CODE2,g_cursor_save_under,types,unsigned char g_cursor_save_under[][0x400],m29c80.c:387 m29c80.c:448 m29c80.c:499 m29c80.c:535 m29c80.c:561 m29c80.c:577 m29c80.c:592
+CODE2,g_cursor_shapes,types,unsigned char g_cursor_shapes[5652],m29c80.c:731
+CODE2,g_cursor_shapes,types,unsigned char g_cursor_shapes[],m13a78.c:737 m13a78.c:823 m28d90.c:156 m28d90.c:206 m29c80.c:179 m29c80.c:214 m29c80.c:594
+CODE2,g_cursor_shapes_enabled,types,int g_cursor_shapes_enabled,m33df0.c:473
+CODE2,g_cursor_shapes_enabled,types,short g_cursor_shapes_enabled,m29c80.c:596 m29c80.c:750
+CODE2,g_cwd_saved,types,char g_cwd_saved[81],m40d80.c:3
+CODE2,g_cwd_saved,types,char g_cwd_saved[],m40700.c:275 m411e0.c:117
+CODE2,g_decal_far_corner,file type,struct SD g_decal_far_corner[32],m44bb0.c:3 m44bb0.c:60
+CODE2,g_decal_near_corner,file type,struct SD g_decal_near_corner[32],m44bb0.c:4 m44bb0.c:60
+CODE2,g_detect_magic_count,types,short g_detect_magic_count,m13a78.c:1343 m13a78.c:1494 m186c4.c:1570 m186c4.c:50 m2c0c0.c:979
+CODE2,g_detect_magic_count,types,short g_detect_magic_count[1],m1eee0.c:1868
+CODE2,g_detect_magic_count,types,short g_detect_magic_count[],m1eee0.c:217
+CODE2,g_dex_adj_and_slot_store,types,signed char g_dex_adj_and_slot_store[896],m1eee0.c:1908
+CODE2,g_dex_adj_and_slot_store,types,signed char g_dex_adj_and_slot_store[],m1eee0.c:108
+CODE2,g_dialogue_answers,file type,struct PX g_dialogue_answers[4],m23f70.c:1327 m23f70.c:151 m23f70.c:171 m23f70.c:627 m23f70.c:654
+CODE2,g_dialogue_member_greyed,types,int g_dialogue_member_greyed[4],m23f70.c:1323
+CODE2,g_dialogue_member_greyed,types,int g_dialogue_member_greyed[],m23f70.c:1027 m23f70.c:1203 m23f70.c:477
+CODE2,g_dialogue_script_base,types,int g_dialogue_script_base,m23f70.c:1324 m23f70.c:38
+CODE2,g_dialogue_script_base,types,short g_dialogue_script_base,m26810.c:184
+CODE2,g_dialogue_text_remap,types,char g_dialogue_text_remap[27],m23f70.c:1334
+CODE2,g_dialogue_text_remap,types,char g_dialogue_text_remap[],m23f70.c:171
+CODE2,g_dialogue_timers,file type,struct TM g_dialogue_timers[5],m23f70.c:5 m23f70.c:790
+CODE2,g_dir_work,types,char g_dir_work[],m13a78.c:1341 m13a78.c:1491 m13a78.c:1786 m13a78.c:1813 m13a78.c:1850 m13a78.c:1908
+CODE2,g_dir_work,types,unsigned char g_dir_work[5],m2c0c0.c:1885
+CODE2,g_doll_hotspots,file type,struct HS*g_doll_hotspots,m1eee0.c:1436 m1eee0.c:1760 m1eee0.c:3
+CODE2,g_doll_hotspots_medium,types,char g_doll_hotspots_medium[240],m1eee0.c:1869
+CODE2,g_doll_hotspots_medium,types,char g_doll_hotspots_medium[],m1eee0.c:1759
+CODE2,g_doll_hotspots_small,types,char g_doll_hotspots_small[240],m1eee0.c:1886
+CODE2,g_doll_hotspots_small,types,char g_doll_hotspots_small[],m1eee0.c:1759
+CODE2,g_door_sound_table,types,short g_door_sound_table[68],m307e8.c:1304
+CODE2,g_door_sound_table,types,short g_door_sound_table[],m307e8.c:181
+CODE2,g_dos_find_buf,types,struct find_t g_dos_find_buf,m411e0.c:32
+CODE2,g_dos_find_buf,types,unsigned char g_dos_find_buf[43],m40d80.c:4
+CODE2,g_dos_regs_in,file type,union REGS g_dos_regs_in,m29c80.c:157 m29c80.c:786
+CODE2,g_dos_regs_out,file type,union REGS g_dos_regs_out,m29c80.c:157 m29c80.c:787
+CODE2,g_dos_sregs,file type,struct SREGS g_dos_sregs,m29c80.c:157 m29c80.c:784
+CODE2,g_dpmi_rm_regs,file type,struct RMI g_dpmi_rm_regs,m43aa0.c:10 m43aa0.c:38
+CODE2,g_encumbrance_limits,types,unsigned short g_encumbrance_limits[22][5],m1eee0.c:2047
+CODE2,g_encumbrance_limits,types,unsigned short g_encumbrance_limits[][5],m1eee0.c:34 m1eee0.c:513
+CODE2,g_fixtures,types,char g_fixtures[2],m270ac.c:67 m270ac.c:79
+CODE2,g_fixtures,types,char g_fixtures[],m23f70.c:1154 m23f70.c:1156
+CODE2,g_fixtures,types,struct MO g_fixtures[],m3ac80.c:25
+CODE2,g_fixtures,types,struct MOB g_fixtures[],m2af90.c:509
+CODE2,g_fixtures,types,struct SO g_fixtures[],m3c800.c:111
+CODE2,g_fixtures,types,struct placed_object g_fixtures[450],m307e8.c:44
+CODE2,g_fixtures,types,unsigned char g_fixtures[],m10010.c:17 m231dc.c:29 m231dc.c:32 m33df0.c:749 m33df0.c:752
+CODE2,g_fixtures,types,unsigned short g_fixtures,m106c0.c:315 m106c0.c:53
+CODE2,g_floor_items,types,char g_floor_items[],m270ac.c:67 m270ac.c:79
+CODE2,g_floor_items,types,int g_floor_items,m1c704.c:163 m1c704.c:166
+CODE2,g_floor_items,types,struct FO g_floor_items[],m32e40.c:381 m32e40.c:386
+CODE2,g_floor_items,types,struct MOB g_floor_items[],m2af90.c:509
+CODE2,g_floor_items,types,struct MOI g_floor_items[],m3ac80.c:340
+CODE2,g_floor_items,types,struct OBJ2 g_floor_items[],m307e8.c:607
+CODE2,g_floor_items,types,struct placed_object g_floor_items[300],m2c0c0.c:11
+CODE2,g_floor_items,types,unsigned char g_floor_items[],m106c0.c:79 m1eee0.c:1508
+CODE2,g_game_version_text,types,char g_game_version_text[12],m28d90.c:446
+CODE2,g_game_version_text,types,char g_game_version_text[],m28d90.c:137
+CODE2,g_gfx_rows,types,short g_gfx_rows,m2c0c0.c:1648
+CODE2,g_gfx_rows,types,unsigned char g_gfx_rows[2],m390d0.c:12 m390d0.c:481
+CODE2,g_gfx_split_row,types,short g_gfx_split_row,m3e340.c:797
+CODE2,g_gfx_split_row,types,unsigned char g_gfx_split_row[2],m390d0.c:16 m390d0.c:485
+CODE2,g_gfx_unknown_182,types,short g_gfx_unknown_182,m3e340.c:640 m3e340.c:652
+CODE2,g_gfx_unknown_182,types,unsigned char g_gfx_unknown_182[2],m390d0.c:490
+CODE2,g_hand_glyph_mask,types,int g_hand_glyph_mask[2],m2c0c0.c:1953
+CODE2,g_hand_glyph_mask,types,int g_hand_glyph_mask[],m2c0c0.c:979
+CODE2,g_hour_light_level,types,short g_hour_light_level[24],m414b0.c:273
+CODE2,g_hour_light_level,types,short g_hour_light_level[],m414b0.c:236
+CODE2,g_hour_sun_angle,types,unsigned short g_hour_sun_angle[25],m414b0.c:279
+CODE2,g_hour_sun_angle,types,unsigned short g_hour_sun_angle[],m414b0.c:236
+CODE2,g_hour_sun_row,types,unsigned short g_hour_sun_row[24],m414b0.c:275
+CODE2,g_hour_sun_row,types,unsigned short g_hour_sun_row[],m414b0.c:236
+CODE2,g_item_charges,types,signed char g_item_charges[],m33df0.c:1060
+CODE2,g_item_charges,types,unsigned char g_item_charges[14],m1c704.c:1128
+CODE2,g_item_charges,types,unsigned char g_item_charges[],m13a78.c:1343 m13a78.c:1492 m1c704.c:1024 m1eee0.c:407
+CODE2,g_item_types,file type,struct IT*g_item_types,m307e8.c:38
+CODE2,g_kbd_code_table,types,int g_kbd_code_table[89],m40700.c:292
+CODE2,g_kbd_code_table,types,int g_kbd_code_table[],m40700.c:214
+CODE2,g_kbd_held_keys,types,unsigned char g_kbd_held_keys[12],m40700.c:2 m40700.c:38 m40700.c:55 m40700.c:95
+CODE2,g_kbd_held_keys,types,unsigned char g_kbd_held_keys[],m40700.c:87
+CODE2,g_last_clip_row,types,struct clip_rect g_last_clip_row,m29c80.c:74
+CODE2,g_last_clip_row,types,unsigned char g_last_clip_row[2],m390d0.c:21 m390d0.c:497
+CODE2,g_level,types,int g_level,m106c0.c:1140 m106c0.c:1205 m106c0.c:1379 m13a78.c:1342 m13a78.c:1493 m13a78.c:1786 m13a78.c:259 m1c704.c:916 m270ac.c:169 m270ac.c:199 m270ac.c:284 m307e8.c:636 m33df0.c:947 m3c800.c:193 m3c800.c:315 m3c800.c:430
+CODE2,g_level,types,unsigned g_level,m2c0c0.c:1073 m2c0c0.c:1920
+CODE2,g_level_col_doors,types,unsigned char*g_level_col_doors[130],m2c0c0.c:1937
+CODE2,g_level_col_doors,types,unsigned char*g_level_col_doors[],m270ac.c:288 m270ac.c:66 m270ac.c:78 m2c0c0.c:892 m2c0c0.c:915 m307e8.c:207
+CODE2,g_level_col_wall_objects,types,unsigned char*g_level_col_wall_objects[128],m2c0c0.c:1936
+CODE2,g_level_col_wall_objects,types,unsigned char*g_level_col_wall_objects[],m270ac.c:288 m270ac.c:66 m270ac.c:78 m2c0c0.c:892 m2c0c0.c:937
+CODE2,g_level_env_light,types,unsigned char g_level_env_light[1],m270ac.c:517
+CODE2,g_level_env_light,types,unsigned char g_level_env_light[],m270ac.c:285
+CODE2,g_level_env_param3,types,unsigned char g_level_env_param3[98],m270ac.c:518
+CODE2,g_level_env_param3,types,unsigned char g_level_env_param3[],m270ac.c:285
+CODE2,g_level_env_table,types,unsigned char g_level_env_table[1],m270ac.c:516
+CODE2,g_level_env_table,types,unsigned char g_level_env_table[],m270ac.c:285
+CODE2,g_level_map,types,struct CELL g_level_map[],m10010.c:111 m10010.c:142 m186c4.c:172 m3ac80.c:25 m3c800.c:486
+CODE2,g_level_map,types,struct T g_level_map[],m23f70.c:1244 m2af90.c:218 m2af90.c:312 m32e40.c:305
+CODE2,g_level_map,types,unsigned short g_level_map,m106c0.c:139 m13a78.c:214 m13a78.c:259 m13a78.c:296 m33df0.c:752 m33df0.c:788 m33df0.c:829 m33df0.c:868
+CODE2,g_level_map,types,unsigned short g_level_map[128*128],m2c0c0.c:7
+CODE2,g_level_map,types,unsigned short g_level_map[],m1c704.c:814 m270ac.c:65 m270ac.c:77 m307e8.c:181 m307e8.c:393
+CODE2,g_level_trigger_scripts,types,char*g_level_trigger_scripts,m270ac.c:67 m270ac.c:79
+CODE2,g_level_trigger_scripts,types,unsigned char g_level_trigger_scripts[4],m2c0c0.c:1938
+CODE2,g_level_trigger_scripts,types,unsigned char*g_level_trigger_scripts,m10010.c:142
+CODE2,g_level_work_path,types,char g_level_work_path[16],m270ac.c:515
+CODE2,g_level_work_path,types,char g_level_work_path[],m106c0.c:1140 m270ac.c:284 m270ac.c:62 m270ac.c:76
+CODE2,g_light_level_scale,types,short g_light_level_scale[11],m414b0.c:274
+CODE2,g_light_level_scale,types,short g_light_level_scale[],m414b0.c:107
+CODE2,g_lock_wall_types,types,short g_lock_wall_types[24],m307e8.c:1311
+CODE2,g_lock_wall_types,types,short g_lock_wall_types[],m307e8.c:325
+CODE2,g_lzss_sprite_mode,types,unsigned char g_lzss_sprite_mode,m3f960.c:103 m3f960.c:2 m3f960.c:72
+CODE2,g_lzss_sprite_mode,types,unsigned char g_lzss_sprite_mode[],m40700.c:38 m40700.c:55
+CODE2,g_mage_max_level_by_int,types,unsigned char g_mage_max_level_by_int[20],m13a78.c:2207
+CODE2,g_mage_max_level_by_int,types,unsigned char g_mage_max_level_by_int[],m13a78.c:1001 m13a78.c:1036
+CODE2,g_mage_max_spells_by_int,types,unsigned char g_mage_max_spells_by_int[13],m13a78.c:2208
+CODE2,g_mage_max_spells_by_int,types,unsigned char g_mage_max_spells_by_int[],m1eee0.c:1117
+CODE2,g_mage_slots,types,unsigned char g_mage_slots[160],m13a78.c:2225
+CODE2,g_mage_slots,types,unsigned char g_mage_slots[],m13a78.c:1063 m13a78.c:51
+CODE2,g_mage_spells_per_level,types,int g_mage_spells_per_level[8],m13a78.c:2263
+CODE2,g_mage_spells_per_level,types,int g_mage_spells_per_level[],m13a78.c:51 m13a78.c:82
+CODE2,g_manual_quiz,types,struct QZ g_manual_quiz[51],m28d90.c:447
+CODE2,g_manual_quiz,types,struct QZ g_manual_quiz[],m28d90.c:28
+CODE2,g_member_sheet_mode,types,int g_member_sheet_mode,m13a78.c:1493
+CODE2,g_member_sheet_mode,types,int g_member_sheet_mode[1],m1eee0.c:1903
+CODE2,g_member_sheet_mode,types,int g_member_sheet_mode[],m1eee0.c:1244 m1eee0.c:1280 m1eee0.c:1350 m1eee0.c:1436 m1eee0.c:1504 m1eee0.c:1596 m1eee0.c:1652 m1eee0.c:1702 m1eee0.c:987
+CODE2,g_menu_entries,types,char*g_menu_entries[8],m13a78.c:2201
+CODE2,g_menu_entries,types,char*g_menu_entries[],m13a78.c:2029
+CODE2,g_missile_dice,types,unsigned char g_missile_dice[36],m186c4.c:1931
+CODE2,g_missile_dice,types,unsigned char g_missile_dice[],m186c4.c:249
+CODE2,g_missile_types,types,unsigned char*g_missile_types,m2af90.c:508 m3ac80.c:376
+CODE2,g_missile_types,types,void*g_missile_types,m26810.c:25 m307e8.c:45
+CODE2,g_missiles,types,char g_missiles[],m13a78.c:1341 m13a78.c:1491
+CODE2,g_missiles,types,struct MO g_missiles[],m3ac80.c:375
+CODE2,g_missiles,types,struct MOB g_missiles[],m2af90.c:509
+CODE2,g_missiles,types,struct MS g_missiles[],m186c4.c:172
+CODE2,g_missiles,types,struct placed_object g_missiles[150],m307e8.c:41
+CODE2,g_missiles,types,unsigned char g_missiles[],m1eee0.c:1506
+CODE2,g_monster_target_by_dir,types,unsigned char g_monster_target_by_dir[10],m1c704.c:1145
+CODE2,g_monster_target_by_dir,types,unsigned char g_monster_target_by_dir[],m1c704.c:533
+CODE2,g_monster_turn_step,types,short g_monster_turn_step[8],m2af90.c:607
+CODE2,g_monster_turn_step,types,short g_monster_turn_step[],m2af90.c:322
+CODE2,g_monster_types,types,char*g_monster_types,m106c0.c:139 m1c704.c:1023 m1c704.c:531 m1c704.c:918 m307e8.c:46
+CODE2,g_monster_types,types,struct MT*g_monster_types,m2af90.c:156 m2af90.c:280 m2af90.c:307 m2af90.c:507
+CODE2,g_monster_types,types,unsigned char*g_monster_types,m186c4.c:1261 m186c4.c:249 m270ac.c:199 m3c800.c:34
+CODE2,g_monster_types,types,void*g_monster_types,m26810.c:10 m3ac80.c:25
+CODE2,g_monsters,types,char g_monsters[],m270ac.c:67 m270ac.c:79 m307e8.c:109 m307e8.c:89
+CODE2,g_monsters,types,struct ENT g_monsters[],m13a78.c:256 m13a78.c:295
+CODE2,g_monsters,types,struct MOB g_monsters[],m2af90.c:509
+CODE2,g_monsters,types,struct MON g_monsters[],m1c704.c:647 m1c704.c:863
+CODE2,g_monsters,types,struct monster g_monsters[100],m186c4.c:249 m186c4.c:480 m2c0c0.c:14
+CODE2,g_monsters,types,struct monster g_monsters[],m33df0.c:1063 m33df0.c:678 m3ac80.c:35 m3c800.c:34
+CODE2,g_monsters,types,unsigned char g_monsters[],m10010.c:45 m23f70.c:678
+CODE2,g_monsters,types,unsigned short g_monsters,m106c0.c:135 m106c0.c:315
+CODE2,g_mouse,types,short g_mouse,m106c0.c:791 m106c0.c:838 m13a78.c:1032 m13a78.c:1061 m13a78.c:1289 m13a78.c:1850 m13a78.c:1908 m13a78.c:1957 m13a78.c:2028 m13a78.c:964 m186c4.c:442 m28d90.c:207 m33df0.c:474
+CODE2,g_mouse,types,struct mouse_state g_mouse,m23f70.c:480
+CODE2,g_mouse,types,unsigned char g_mouse[2],m29c80.c:176 m29c80.c:212 m29c80.c:231 m29c80.c:252 m29c80.c:348 m29c80.c:387 m29c80.c:448 m29c80.c:496 m29c80.c:532 m29c80.c:559 m29c80.c:575 m29c80.c:590 m29c80.c:679 m29c80.c:737 m29c80.c:74
+CODE2,g_mouse_buttons,types,short g_mouse_buttons,m106c0.c:1379 m13a78.c:1289 m13a78.c:1850 m13a78.c:1908 m33df0.c:474
+CODE2,g_mouse_buttons,types,unsigned char g_mouse_buttons[2],m29c80.c:739
+CODE2,g_mouse_col,types,short g_mouse_col,m106c0.c:791 m106c0.c:838 m13a78.c:1032 m13a78.c:1061 m13a78.c:1201 m13a78.c:1255 m13a78.c:1289 m13a78.c:1850 m13a78.c:1908 m13a78.c:1957 m13a78.c:2028 m13a78.c:964 m186c4.c:442 m1eee0.c:1505 m1eee0.c:1815 m23f70.c:1098 m28d90.c:207 m33df0.c:474
+CODE2,g_mouse_col,types,unsigned char g_mouse_col[2],m29c80.c:738
+CODE2,g_move_accel,types,short g_move_accel[6],m2c0c0.c:1880
+CODE2,g_move_accel,types,short g_move_accel[],m2c0c0.c:1499
+CODE2,g_move_decel,types,short g_move_decel[6],m2c0c0.c:1882
+CODE2,g_move_decel,types,short g_move_decel[],m2c0c0.c:1499
+CODE2,g_move_panel_zones,file type,struct R g_move_panel_zones[7],m29c80.c:635 m29c80.c:760
+CODE2,g_move_vel,types,short g_move_vel[6],m2c0c0.c:1881
+CODE2,g_move_vel,types,short g_move_vel[],m2c0c0.c:1290 m2c0c0.c:1499
+CODE2,g_msg_inventory_full,file type,struct MSGQ g_msg_inventory_full,m307e8.c:1269 m307e8.c:449
+CODE2,g_named_npc_table,file type,struct N g_named_npc_table[10],m23f70.c:1341 m23f70.c:401
+CODE2,g_newparty_mage_clear_spells,types,signed char g_newparty_mage_clear_spells[5][4],m26810.c:240
+CODE2,g_newparty_mage_clear_spells,types,signed char g_newparty_mage_clear_spells[][4],m26810.c:95
+CODE2,g_npc_member_templates,types,char g_npc_member_templates[],m13a78.c:1341 m13a78.c:1491
+CODE2,g_npc_member_templates,types,struct party_member g_npc_member_templates[],m23f70.c:342
+CODE2,g_npc_member_templates,types,unsigned char g_npc_member_templates[5840],m2af90.c:608
+CODE2,g_open_container,types,signed char g_open_container[],m307e8.c:545
+CODE2,g_open_container,types,struct open_container g_open_container[4],m1eee0.c:1907
+CODE2,g_open_container,types,struct open_container g_open_container[],m186c4.c:582 m1eee0.c:1278 m1eee0.c:741
+CODE2,g_open_container,types,unsigned char g_open_container[],m13a78.c:1343 m13a78.c:1492
+CODE2,g_option_labels,types,char*g_option_labels[10],m13a78.c:2202
+CODE2,g_option_labels,types,char*g_option_labels[],m13a78.c:1125
+CODE2,g_pal_work,types,unsigned char g_pal_work[0x300],m42150.c:60
+CODE2,g_pal_work,types,unsigned char g_pal_work[768],m42150.c:173
+CODE2,g_pal_work,types,unsigned char g_pal_work[],m42150.c:119 m42150.c:32
+CODE2,g_paladin_slots,types,unsigned char g_paladin_slots[160],m13a78.c:2249
+CODE2,g_paladin_slots,types,unsigned char g_paladin_slots[],m13a78.c:1040 m13a78.c:159 m13a78.c:82
+CODE2,g_palette,types,unsigned char g_palette[769],m2c0c0.c:1906
+CODE2,g_palette,types,unsigned char g_palette[],m13a78.c:1105 m13a78.c:1225 m13a78.c:737 m13a78.c:823 m13a78.c:910 m13a78.c:932 m1ea90.c:72 m231dc.c:323 m231dc.c:419 m28d90.c:206 m28d90.c:28 m28d90.c:296 m28d90.c:339 m2c0c0.c:1321 m2c0c0.c:1337 m2c0c0.c:1369 m2c0c0.c:1385 m2c0c0.c:1709 m33df0.c:475 m33df0.c:533
+CODE2,g_palette_backup,types,unsigned char g_palette_backup[771],m2c0c0.c:1907
+CODE2,g_palette_backup,types,unsigned char g_palette_backup[],m231dc.c:105 m231dc.c:215 m231dc.c:278 m231dc.c:98
+CODE2,g_party,types,char g_party[],m3c800.c:129 m3c800.c:373 m3c800.c:395
+CODE2,g_party,types,struct party_member g_party[4],m2c0c0.c:6
+CODE2,g_party,types,unsigned char g_party[],m231dc.c:350 m270ac.c:167 m307e8.c:297 m307e8.c:443 m414b0.c:196
+CODE2,g_party_x,types,int g_party_x,m13a78.c:1342 m13a78.c:1493 m13a78.c:213 m13a78.c:259 m13a78.c:297 m186c4.c:1232 m186c4.c:1472 m186c4.c:1569 m186c4.c:173 m186c4.c:551 m1c704.c:158 m1c704.c:166 m1c704.c:865 m1eee0.c:1838 m23f70.c:452 m23f70.c:534 m23f70.c:585 m23f70.c:617 m23f70.c:791 m2af90.c:106 m2af90.c:176 m32e40.c:273 m32e40.c:434 m33df0.c:1058 m33df0.c:947 m3ac80.c:35 m44bb0.c:61
+CODE2,g_party_x,types,short g_party_x,m231dc.c:414 m231dc.c:418
+CODE2,g_party_x,types,unsigned char g_party_x[4],m307e8.c:40 m307e8.c:73
+CODE2,g_party_x,types,unsigned g_party_x,m3c800.c:430 m3c800.c:90
+CODE2,g_party_x,types,unsigned short g_party_x,m106c0.c:31 m2c0c0.c:1137
+CODE2,g_party_y,types,int g_party_y,m13a78.c:1342 m13a78.c:1493 m13a78.c:213 m13a78.c:259 m13a78.c:297 m186c4.c:1232 m186c4.c:1472 m186c4.c:1569 m186c4.c:173 m186c4.c:551 m1c704.c:160 m1c704.c:166 m1c704.c:865 m1eee0.c:1838 m23f70.c:452 m23f70.c:534 m23f70.c:585 m23f70.c:617 m23f70.c:791 m2af90.c:106 m2af90.c:176 m32e40.c:273 m32e40.c:434 m33df0.c:1058 m33df0.c:947 m3ac80.c:35 m44bb0.c:61
+CODE2,g_party_y,types,short g_party_y,m231dc.c:416 m231dc.c:418
+CODE2,g_party_y,types,unsigned char g_party_y[4],m307e8.c:39 m307e8.c:72
+CODE2,g_party_y,types,unsigned g_party_y,m3c800.c:430 m3c800.c:90
+CODE2,g_party_y,types,unsigned short g_party_y,m106c0.c:139 m106c0.c:31 m2c0c0.c:1137
+CODE2,g_pause_requested,types,short g_pause_requested,m13a78.c:2028 m2af90.c:3 m2c0c0.c:1449 m2c0c0.c:1498
+CODE2,g_pause_requested,types,volatile short g_pause_requested,m40700.c:110
+CODE2,g_pending_story_event,types,int g_pending_story_event,m10010.c:113 m10010.c:143 m13a78.c:1493 m1c704.c:287 m1c704.c:916 m1eee0.c:1004 m1eee0.c:1018 m1eee0.c:1168 m1eee0.c:1239 m1eee0.c:1588 m1eee0.c:1644 m1eee0.c:1694 m1eee0.c:598 m1eee0.c:609 m1eee0.c:887 m1eee0.c:892 m1eee0.c:915 m1eee0.c:919 m23f70.c:1237 m270ac.c:284 m307e8.c:1043 m307e8.c:325 m307e8.c:607 m33df0.c:1058 m33df0.c:788 m33df0.c:829 m3c800.c:131 m3c800.c:315 m3c800.c:395
+CODE2,g_pending_story_event,types,unsigned g_pending_story_event,m2c0c0.c:1500 m2c0c0.c:1765 m2c0c0.c:1783 m2c0c0.c:1858 m2c0c0.c:391 m2c0c0.c:77 m2c0c0.c:97
+CODE2,g_portrait_dirty,types,unsigned char g_portrait_dirty,m10010.c:67 m13a78.c:1490 m13a78.c:378 m186c4.c:1202 m186c4.c:1570 m186c4.c:173 m186c4.c:49 m186c4.c:670 m186c4.c:724 m186c4.c:835 m270ac.c:286
+CODE2,g_portrait_dirty,types,unsigned char g_portrait_dirty[1],m2c0c0.c:1948
+CODE2,g_portrait_dirty,types,unsigned char g_portrait_dirty[],m1c704.c:31 m1c704.c:445 m1c704.c:985 m23f70.c:560 m2c0c0.c:1223 m2c0c0.c:1321 m2c0c0.c:1337 m2c0c0.c:1369 m2c0c0.c:1385 m2c0c0.c:762 m2c0c0.c:841 m32e40.c:169 m32e40.c:306 m33df0.c:1059 m33df0.c:908 m33df0.c:962 m33df0.c:990 m3c800.c:131 m3c800.c:373 m3c800.c:395
+CODE2,g_portrait_dirty_1,types,unsigned char g_portrait_dirty_1,m13a78.c:1490 m186c4.c:1037 m186c4.c:1089 m186c4.c:1570 m186c4.c:923 m186c4.c:939 m186c4.c:958 m186c4.c:998 m270ac.c:286 m2c0c0.c:1321 m2c0c0.c:1337 m2c0c0.c:1369 m2c0c0.c:1385 m2c0c0.c:1949
+CODE2,g_portrait_dirty_1,types,unsigned char g_portrait_dirty_1[],m23f70.c:560 m32e40.c:169
+CODE2,g_priest_bonus_by_wis,types,unsigned char g_priest_bonus_by_wis[168],m13a78.c:2209
+CODE2,g_priest_bonus_by_wis,types,unsigned char g_priest_bonus_by_wis[],m13a78.c:1001 m13a78.c:1036
+CODE2,g_priest_spells_per_level,types,int g_priest_spells_per_level[1][8],m13a78.c:2262 m13a78.c:736
+CODE2,g_priest_spells_per_level,types,int g_priest_spells_per_level[8],m13a78.c:126
+CODE2,g_priest_spells_per_level,types,int g_priest_spells_per_level[],m13a78.c:159
+CODE2,g_quest_flags,types,char g_quest_flags[],m13a78.c:1341 m13a78.c:1491
+CODE2,g_quest_flags,types,int g_quest_flags[8],m2c0c0.c:1759 m2c0c0.c:1782 m2c0c0.c:358 m2c0c0.c:390 m2c0c0.c:4 m2c0c0.c:76 m2c0c0.c:84 m2c0c0.c:96
+CODE2,g_quest_flags,types,struct TBL g_quest_flags,m2af90.c:158 m2af90.c:308
+CODE2,g_res_base_hud,types,char*g_res_base_hud,m13a78.c:1040 m13a78.c:1125 m13a78.c:1159 m13a78.c:1198 m13a78.c:1222 m13a78.c:1255 m13a78.c:1631 m13a78.c:1850 m13a78.c:1908 m13a78.c:1956 m13a78.c:2029 m13a78.c:736 m307e8.c:13 m307e8.c:877 m3ac80.c:420
+CODE2,g_res_base_hud,types,int g_res_base_hud,m106c0.c:1205 m106c0.c:260 m106c0.c:284 m106c0.c:359 m106c0.c:375 m106c0.c:541 m106c0.c:763 m186c4.c:670 m1c704.c:226 m1ea90.c:72 m1eee0.c:1598 m1eee0.c:1704 m26810.c:182 m28d90.c:113 m28d90.c:137 m28d90.c:187 m28d90.c:207 m28d90.c:29 m28d90.c:296 m28d90.c:340 m29c80.c:179 m29c80.c:214 m2c0c0.c:1224 m2c0c0.c:1320 m2c0c0.c:1336 m2c0c0.c:1368 m2c0c0.c:1384 m2c0c0.c:1708 m2c0c0.c:192 m2c0c0.c:956 m2c0c0.c:979 m32e40.c:55 m32e40.c:78 m33df0.c:473
+CODE2,g_res_base_item_icons,types,int g_res_base_item_icons,m26810.c:182
+CODE2,g_res_base_item_icons,types,int g_res_base_item_icons[1],m307e8.c:14
+CODE2,g_res_base_item_icons,types,int g_res_base_item_icons[],m1eee0.c:790
+CODE2,g_res_groups,file type,struct RF*g_res_groups,m3e340.c:276 m3e340.c:353 m3e340.c:534 m3e340.c:706 m3e340.c:723 m3e340.c:903
+CODE2,g_res_header,file type,struct RES g_res_header,m3e340.c:3 m3e340.c:444
+CODE2,g_res_install_path,types,char g_res_install_path[],m231dc.c:323
+CODE2,g_res_install_path,types,unsigned char g_res_install_path[80],m3e340.c:898
+CODE2,g_res_install_path,types,unsigned char g_res_install_path[],m3e340.c:251
+CODE2,g_res_path_flags,types,unsigned char g_res_path_flags[13],m3e340.c:251 m3e340.c:897
+CODE2,g_res_path_flags,types,unsigned char g_res_path_flags[],m3e340.c:276
+CODE2,g_rle_run,types,unsigned char g_rle_run[132],m3f960.c:625
+CODE2,g_rle_run,types,unsigned char g_rle_run[],m3f960.c:151
+CODE2,g_save_dir_template,types,char g_save_dir_template[16],m13a78.c:2267
+CODE2,g_save_dir_template,types,char g_save_dir_template[],m13a78.c:1588 m13a78.c:1786 m13a78.c:1813 m13a78.c:1850 m13a78.c:1908
+CODE2,g_save_slot_names,types,char g_save_slot_names[551],m13a78.c:2265
+CODE2,g_save_slot_names,types,char g_save_slot_names[],m13a78.c:1341 m13a78.c:1588 m13a78.c:1850
+CODE2,g_shade_table,types,char*g_shade_table,m13810.c:33 m307e8.c:19
+CODE2,g_shade_table,types,short*g_shade_table,m414b0.c:108 m414b0.c:151 m414b0.c:70
+CODE2,g_sintab_block_a,types,char*g_sintab_block_a,m13810.c:33
+CODE2,g_sintab_block_a,types,int*g_sintab_block_a,m3c800.c:739
+CODE2,g_sintab_block_a,types,void*g_sintab_block_a,m2c0c0.c:1756 m2c0c0.c:1779 m2c0c0.c:1909
+CODE2,g_sintab_block_a_part,types,char*g_sintab_block_a_part,m13810.c:33
+CODE2,g_sintab_block_a_part,types,int*g_sintab_block_a_part,m3c800.c:739
+CODE2,g_sintab_block_a_part,types,unsigned char g_sintab_block_a_part[100],m2c0c0.c:1911
+CODE2,g_sintab_block_b,types,char*g_sintab_block_b,m13810.c:33
+CODE2,g_sintab_block_b,types,void*g_sintab_block_b,m2c0c0.c:1756 m2c0c0.c:1779 m2c0c0.c:1910
+CODE2,g_sintab_table_400,types,char g_sintab_table_400[],m13810.c:33
+CODE2,g_sintab_table_400,types,unsigned char g_sintab_table_400[1024],m2c0c0.c:1935
+CODE2,g_sintab_table_dl,types,char g_sintab_table_dl[640],m2c0c0.c:8
+CODE2,g_sintab_table_dl,types,char g_sintab_table_dl[],m13810.c:33
+CODE2,g_sintab_table_hm,types,char g_sintab_table_hm[640],m2c0c0.c:9
+CODE2,g_sintab_table_hm,types,char g_sintab_table_hm[],m13810.c:33
+CODE2,g_sky_fill_by_light,types,unsigned char g_sky_fill_by_light[12],m2c0c0.c:1878
+CODE2,g_sky_fill_by_light,types,unsigned char g_sky_fill_by_light[],m2c0c0.c:1137
+CODE2,g_sky_sets,types,struct SKY**g_sky_sets,m414b0.c:16 m414b0.c:3
+CODE2,g_sky_sets,types,void**g_sky_sets,m26810.c:61
+CODE2,g_sky_tile_base,types,short g_sky_tile_base[10],m414b0.c:16 m414b0.c:4
+CODE2,g_sky_tile_base,types,unsigned short g_sky_tile_base[],m26810.c:61
+CODE2,g_snd_base_monster,types,int g_snd_base_monster,m1c704.c:532 m1c704.c:916 m26810.c:182 m307e8.c:20
+CODE2,g_snd_base_monster,types,struct V1 g_snd_base_monster,m2af90.c:314
+CODE2,g_snd_base_ui,types,char*g_snd_base_ui,m307e8.c:16 m307e8.c:877
+CODE2,g_snd_base_ui,types,int g_snd_base_ui,m1c704.c:226 m1ea90.c:72 m231dc.c:214 m26810.c:182
+CODE2,g_snd_base_world,types,char*g_snd_base_world,m33df0.c:638 m33df0.c:990 m3c800.c:655
+CODE2,g_snd_base_world,types,int g_snd_base_world,m186c4.c:1313 m1c704.c:1027 m1c704.c:532 m1c704.c:916 m26810.c:182 m307e8.c:181 m307e8.c:21 m307e8.c:325 m307e8.c:393 m32e40.c:383
+CODE2,g_snd_song_handle,types,int g_snd_song_handle[8],m38210.c:567
+CODE2,g_snd_song_handle,types,int g_snd_song_handle[],m38210.c:269 m38210.c:298 m38210.c:380
+CODE2,g_snd_state_buf,types,void*g_snd_state_buf[8],m38210.c:559
+CODE2,g_snd_state_buf,types,void*g_snd_state_buf[],m38210.c:48
+CODE2,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[8],m38210.c:560
+CODE2,g_snd_state_buf_seg,types,int g_snd_state_buf_seg[],m38210.c:46
+CODE2,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[8],m38210.c:561
+CODE2,g_snd_state_buf_sel,types,unsigned short g_snd_state_buf_sel[],m38210.c:47
+CODE2,g_spell_fx_anims,types,struct FX g_spell_fx_anims[],m186c4.c:670
+CODE2,g_spell_fx_anims,types,struct T13_FX g_spell_fx_anims[6],m186c4.c:1932
+CODE2,g_spell_item_ids,types,short g_spell_item_ids[9],m186c4.c:1944
+CODE2,g_spell_item_ids,types,short g_spell_item_ids[],m186c4.c:33
+CODE2,g_spell_slots,types,unsigned char g_spell_slots[2],m13a78.c:2222
+CODE2,g_spell_slots,types,unsigned char g_spell_slots[8],m13a78.c:1001 m13a78.c:1036
+CODE2,g_spell_slots,types,unsigned char g_spell_slots[],m13a78.c:1040 m13a78.c:51 m13a78.c:82
+CODE2,g_spellbook_list_pos,types,struct LBOX g_spellbook_list_pos[6],m13a78.c:2261
+CODE2,g_spellbook_list_pos,types,struct LBOX g_spellbook_list_pos[],m13a78.c:735
+CODE2,g_spellbook_rows,file type,struct LSP*g_spellbook_rows[6],m13a78.c:4 m13a78.c:734
+CODE2,g_spellpanel_busy_until,types,int g_spellpanel_busy_until[1],m32e40.c:450
+CODE2,g_spellpanel_busy_until,types,int g_spellpanel_busy_until[],m32e40.c:169 m32e40.c:200 m32e40.c:78
+CODE2,g_spellpanel_busy_until,types,unsigned g_spellpanel_busy_until,m2c0c0.c:782
+CODE2,g_spellpanel_count,types,int g_spellpanel_count[2],m32e40.c:449
+CODE2,g_spellpanel_count,types,int g_spellpanel_count[],m32e40.c:118 m32e40.c:200 m32e40.c:78
+CODE2,g_spellpanel_member,types,int g_spellpanel_member,m13a78.c:1492 m13a78.c:442
+CODE2,g_spellpanel_member,types,int g_spellpanel_member[1],m32e40.c:447
+CODE2,g_spellpanel_member,types,int g_spellpanel_member[],m1c704.c:287 m1c704.c:443 m23f70.c:560 m2c0c0.c:1224 m32e40.c:169 m32e40.c:200 m32e40.c:78
+CODE2,g_spellpanel_open,types,unsigned char g_spellpanel_open,m13a78.c:1490 m13a78.c:1813 m13a78.c:443 m186c4.c:1037 m186c4.c:1089 m186c4.c:1570 m186c4.c:835 m186c4.c:923 m186c4.c:939 m186c4.c:958 m186c4.c:998 m1c704.c:287 m1eee0.c:1503 m2c0c0.c:1321 m2c0c0.c:1337 m2c0c0.c:1369 m2c0c0.c:1385 m2c0c0.c:782
+CODE2,g_spellpanel_open,types,unsigned char g_spellpanel_open[1],m307e8.c:1271
+CODE2,g_spellpanel_open,types,unsigned char g_spellpanel_open[],m23f70.c:560 m307e8.c:1144 m307e8.c:440 m32e40.c:169 m32e40.c:201 m32e40.c:81
+CODE2,g_status_tint_0_2,types,unsigned char g_status_tint_0_2[768],m2c0c0.c:1957
+CODE2,g_status_tint_0_2,types,unsigned char g_status_tint_0_2[],m1eee0.c:559 m23f70.c:1028 m23f70.c:1204 m2c0c0.c:1223 m2c0c0.c:979 m32e40.c:55 m32e40.c:81
+CODE2,g_status_tint_3,types,unsigned char g_status_tint_3[256],m2c0c0.c:2007
+CODE2,g_status_tint_3,types,unsigned char g_status_tint_3[],m32e40.c:81
+CODE2,g_status_tint_4,types,unsigned char g_status_tint_4[256],m2c0c0.c:2025
+CODE2,g_status_tint_4,types,unsigned char g_status_tint_4[],m106c0.c:1204
+CODE2,g_status_tint_5,types,unsigned char g_status_tint_5[512],m2c0c0.c:2043
+CODE2,g_status_tint_5,types,unsigned char g_status_tint_5[],m1eee0.c:217 m33df0.c:533
+CODE2,g_str_dmg_adj,types,signed char g_str_dmg_adj[51],m1c704.c:1139
+CODE2,g_str_dmg_adj,types,signed char g_str_dmg_adj[],m1c704.c:1024
+CODE2,g_str_hit_adj,types,signed char g_str_hit_adj[25],m1c704.c:1138
+CODE2,g_str_hit_adj,types,signed char g_str_hit_adj[],m1c704.c:57
+CODE2,g_stream_buf,types,unsigned char g_stream_buf[1024],m3f960.c:619
+CODE2,g_stream_buf,types,unsigned char g_stream_buf[],m3f960.c:117 m3f960.c:184 m3f960.c:205 m3f960.c:40 m3f960.c:49 m3f960.c:60
+CODE2,g_text_buf,types,char g_text_buf[177],m1eee0.c:2030
+CODE2,g_text_buf,types,char g_text_buf[],m13a78.c:441 m13a78.c:738 m186c4.c:49 m186c4.c:722 m1c704.c:1023 m1c704.c:441 m1c704.c:755 m1eee0.c:1116 m1eee0.c:1598 m1eee0.c:1655 m1eee0.c:1704 m1eee0.c:407 m1eee0.c:624 m28d90.c:29 m32e40.c:202
+CODE2,g_text_buf,types,unsigned char g_text_buf[],m10010.c:142 m106c0.c:1379 m231dc.c:119 m231dc.c:215 m23f70.c:151 m23f70.c:287 m2c0c0.c:237 m307e8.c:821 m33df0.c:533 m33df0.c:584
+CODE2,g_tile_data_ptr,types,char*g_tile_data_ptr[256],m2c0c0.c:10
+CODE2,g_tile_data_ptr,types,int g_tile_data_ptr,m13810.c:31 m13810.c:33
+CODE2,g_time_of_day,types,int g_time_of_day,m13a78.c:1342 m13a78.c:1493 m13a78.c:442
+CODE2,g_time_of_day,types,unsigned g_time_of_day,m270ac.c:199 m2c0c0.c:1073 m2c0c0.c:1501 m2c0c0.c:1709 m2c0c0.c:1942 m2c0c0.c:841 m307e8.c:874 m414b0.c:234
+CODE2,g_title_logo_cur,file type,struct PT g_title_logo_cur[4],m28d90.c:113 m28d90.c:444
+CODE2,g_title_logo_dir,file type,struct PT g_title_logo_dir[4],m28d90.c:113 m28d90.c:443
+CODE2,g_title_logo_end,file type,struct PT g_title_logo_end[4],m28d90.c:113 m28d90.c:442
+CODE2,g_title_logo_start,file type,struct PT g_title_logo_start[4],m28d90.c:113 m28d90.c:441
+CODE2,g_title_menu_items,file type,struct ME g_title_menu_items[4],m28d90.c:201 m28d90.c:445
+CODE2,g_turn_undead_table,types,signed char g_turn_undead_table[24],m186c4.c:1940
+CODE2,g_turn_undead_table,types,signed char g_turn_undead_table[],m186c4.c:1472
+CODE2,g_ui_screen,types,unsigned char g_ui_screen,m106c0.c:1379 m13a78.c:2028 m23f70.c:1236 m29c80.c:303 m29c80.c:77 m2c0c0.c:1321 m2c0c0.c:1337 m2c0c0.c:1369 m2c0c0.c:1385 m307e8.c:1212 m307e8.c:1226 m307e8.c:1233 m307e8.c:1270 m307e8.c:821 m3ac80.c:76
+CODE2,g_ui_screen,types,unsigned char g_ui_screen[],m1eee0.c:1018 m1eee0.c:1838
+CODE2,g_view_click_zones,file type,struct R g_view_click_zones[8],m29c80.c:635 m29c80.c:769
+CODE2,g_view_draw_count,types,unsigned short g_view_draw_count[2],m3ac80.c:479
+CODE2,g_view_draw_count,types,unsigned short g_view_draw_count[],m186c4.c:478 m186c4.c:506 m1c704.c:649 m307e8.c:1043 m33df0.c:678 m3ac80.c:76
+CODE2,g_view_draw_list,types,char g_view_draw_list[],m1c704.c:645 m1c704.c:649
+CODE2,g_view_draw_list,types,struct DE g_view_draw_list[800],m3ac80.c:25 m3ac80.c:6
+CODE2,g_view_draw_list,types,struct draw_entry g_view_draw_list[][400],m33df0.c:678
+CODE2,g_view_draw_list,types,unsigned short g_view_draw_list,m186c4.c:476 m186c4.c:478 m307e8.c:1039 m307e8.c:1043
+CODE2,g_view_group_fixture,types,short g_view_group_fixture[10],m3ac80.c:161 m3ac80.c:4
+CODE2,g_view_group_fixture,types,short g_view_group_fixture[],m270ac.c:287
+CODE2,g_view_scale_table,types,int g_view_scale_table,m13810.c:33
+CODE2,g_view_scale_table,types,int g_view_scale_table[256],m2c0c0.c:1136 m2c0c0.c:13
+CODE2,g_view_scale_table,types,int g_view_scale_table[],m44bb0.c:18
+CODE2,g_view_sprite_base,types,short g_view_sprite_base[4],m3ac80.c:161 m3ac80.c:227 m3ac80.c:29 m3ac80.c:9
+CODE2,g_view_sprite_base,types,short g_view_sprite_base[],m26810.c:184
+CODE2,g_wall_tex_swap,file type,struct REPL g_wall_tex_swap[10],m2c0c0.c:1026 m2c0c0.c:1866
+CODE2,g_xp_table,types,unsigned short g_xp_table[6][20],m1eee0.c:2037
+CODE2,g_xp_table,types,unsigned short g_xp_table[][20],m1c704.c:444 m1c704.c:755 m1eee0.c:624
+CODE2,g_xp_table_head,types,unsigned char g_xp_table_head[2],m1eee0.c:2036
+CODE2,g_xp_table_head,types,unsigned short g_xp_table_head[][20],m1c704.c:444
+CODE2,gfx_draw_image,types,"void gfx_draw_image(int,int,int,int)",m2c0c0.c:118 m2c0c0.c:135 m2c0c0.c:141 m2c0c0.c:955 m33df0.c:468 m390d0.c:163 m3f960.c:404 m3f960.c:419 m3f960.c:435 m3f960.c:448 m3f960.c:461 m3f960.c:476 m3f960.c:494 m3f960.c:513 m3f960.c:522 m3f960.c:541 m3f960.c:550 m3f960.c:559 m3f960.c:568 m3f960.c:581 m3f960.c:595
+CODE2,gfx_draw_image,types,"void gfx_draw_image(int,int,int,unsigned short*)",m3e340.c:86
+CODE2,gfx_draw_image,types,"void gfx_draw_image(int,int,int,void*)",m13a78.c:2023
+CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,int)",m106c0.c:391 m33df0.c:469 m390d0.c:393
+CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,unsigned char*)",m29c80.c:594
+CODE2,gfx_draw_image_clipped,types,"void gfx_draw_image_clipped(int,int,int,unsigned short*)",m3e340.c:61
+CODE2,gfx_draw_image_mono_clip,file type,"int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct R*)",m390d0.c:255 m390d0.c:416 m390d0.c:432
+CODE2,gfx_draw_picture,types,"void gfx_draw_picture(int,int,int)",m3e340.c:106
+CODE2,gfx_draw_picture,types,"void gfx_draw_picture(int,int,unsigned char*)",m307e8.c:818 m33df0.c:532 m33df0.c:582
+CODE2,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,int*)",m2c0c0.c:1219
+CODE2,gfx_draw_picture_part,types,"void gfx_draw_picture_part(int,int,int,int,unsigned short*)",m3e340.c:102 m3e340.c:110 m3e340.c:77 m3e340.c:87
+CODE2,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,int)",m13a78.c:863
+CODE2,gfx_draw_picture_part_clip,types,"void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*)",m3e340.c:101 m3e340.c:62 m3e340.c:76
+CODE2,gfx_draw_res_clip,types,"int gfx_draw_res_clip(int,int,int,int,int)",m390d0.c:362
+CODE2,gfx_draw_res_clip,types,"void gfx_draw_res_clip(int,int,int,int,int)",m106c0.c:374 m2c0c0.c:191 m33df0.c:470 m3ac80.c:422
+CODE2,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,int)",m390d0.c:451
+CODE2,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,unsigned char*)",m106c0.c:1206 m23f70.c:1023 m23f70.c:1200 m2c0c0.c:1219 m2c0c0.c:977
+CODE2,gfx_draw_res_remap,types,"void gfx_draw_res_remap(int,int,int,int,int,void*)",m1eee0.c:216 m32e40.c:53
+CODE2,gfx_draw_text_wrapped,types,"int gfx_draw_text_wrapped(int,int,int,int,int,char*,int)",m231dc.c:277 m23f70.c:167 m23f70.c:279 m23f70.c:465 m23f70.c:63 m23f70.c:976 m2c0c0.c:235
+CODE2,gfx_draw_text_wrapped,types,"int gfx_draw_text_wrapped(int,int,int,int,int,unsigned char*,int)",m10010.c:147 m307e8.c:819
+CODE2,gfx_draw_text_wrapped,types,"void gfx_draw_text_wrapped(int,int,int,int,int,int,int)",m13a78.c:2009
+CODE2,gfx_draw_text_wrapped,types,"void gfx_draw_text_wrapped(int,int,int,int,int,unsigned char*,int)",m33df0.c:532
+CODE2,gfx_get_block,types,"void gfx_get_block(int,int,int,int,int)",m390d0.c:137
+CODE2,gfx_get_block,types,"void gfx_get_block(void*,int,int,int,int)",m1eee0.c:1016 m29c80.c:595 m3e340.c:795 m3f960.c:302
+CODE2,gfx_get_clip,types,void gfx_get_clip(int*),m33df0.c:469 m3ac80.c:422
+CODE2,gfx_get_clip,types,void gfx_get_clip(void*),m29c80.c:75 m390d0.c:334
+CODE2,gfx_grab_sprite,types,"int gfx_grab_sprite(int,int,int,int,int)",m2c0c0.c:1319 m2c0c0.c:1335 m2c0c0.c:1367 m2c0c0.c:1383 m33df0.c:442 m33df0.c:472
+CODE2,gfx_grab_sprite,types,"void*gfx_grab_sprite(int,int,int,int,int)",m106c0.c:788 m13a78.c:1158 m13a78.c:1197 m13a78.c:1221 m28d90.c:30
+CODE2,gfx_mirror_picture,types,void gfx_mirror_picture(char*),m3e340.c:123
+CODE2,gfx_mirror_picture,types,void gfx_mirror_picture(int),m23f70.c:794
+CODE2,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,char*)",m3e340.c:122
+CODE2,gfx_mirror_sprite,types,"void gfx_mirror_sprite(int,unsigned char*)",m1eee0.c:788 m2c0c0.c:977
+CODE2,gfx_page_show_with_item,types,"void gfx_page_show_with_item(int,int,int)",m307e8.c:819
+CODE2,gfx_page_show_with_item,types,"void gfx_page_show_with_item(int,short,unsigned char)",m10010.c:147 m106c0.c:1378 m13a78.c:190 m13a78.c:732 m1eee0.c:1004 m1eee0.c:1016 m1eee0.c:1168 m1eee0.c:1238 m1eee0.c:598 m23f70.c:988 m29c80.c:390 m2c0c0.c:1318 m2c0c0.c:1334 m2c0c0.c:1366 m2c0c0.c:1382 m33df0.c:583
+CODE2,gfx_put_block,types,"void gfx_put_block(int,int,int,int,int)",m1eee0.c:408 m390d0.c:149
+CODE2,gfx_put_block,types,"void gfx_put_block(unsigned char*,int,int,int,int)",m29c80.c:563
+CODE2,gfx_put_block,types,"void gfx_put_block(void*,int,int,int,int)",m3e340.c:795
+CODE2,gfx_remap_picture,types,"void gfx_remap_picture(char*,int)",m1eee0.c:627
+CODE2,gfx_remap_picture,types,"void gfx_remap_picture(int,char*)",m3e340.c:53
+CODE2,gfx_remap_picture,types,"void gfx_remap_picture(unsigned char*,unsigned char*)",m33df0.c:532
+CODE2,gfx_remap_sprite,types,"void gfx_remap_sprite(int,int,char*)",m3e340.c:52
+CODE2,gfx_remap_sprite,types,"void gfx_remap_sprite(int,unsigned char*,unsigned char*)",m13a78.c:731 m13a78.c:822
+CODE2,gfx_remap_sprite,types,"void gfx_remap_sprite(int,unsigned char*,void*)",m28d90.c:154
+CODE2,gfx_set_palette,types,void gfx_set_palette(int),m390d0.c:108
+CODE2,gfx_set_palette,types,void gfx_set_palette(unsigned char*),m1ea90.c:70 m231dc.c:211 m231dc.c:276 m231dc.c:324 m231dc.c:409 m28d90.c:205 m28d90.c:336 m2c0c0.c:1318 m2c0c0.c:1334 m2c0c0.c:1366 m2c0c0.c:1382 m2c0c0.c:1705 m42150.c:120 m42150.c:33 m42150.c:61
+CODE2,gfx_set_palette,types,void gfx_set_palette(void*),m13a78.c:1104 m13a78.c:909
+CODE2,hud_msg_post,types,void hud_msg_post(char*),m13a78.c:1785 m13a78.c:1814 m13a78.c:439 m186c4.c:441 m186c4.c:503 m186c4.c:51 m186c4.c:719 m186c4.c:830 m1c704.c:1029 m1c704.c:446 m1c704.c:754 m307e8.c:1047 m307e8.c:151 m307e8.c:439 m32e40.c:204 m33df0.c:1054 m33df0.c:637 m33df0.c:674 m33df0.c:909 m33df0.c:989
+CODE2,hud_msg_post,types,void hud_msg_post(const char*),m2c0c0.c:109
+CODE2,interact_click_switch,file type,"int interact_click_switch(int,int,unsigned,struct OBJ*)",m307e8.c:1130 m307e8.c:394
+CODE2,level_door_open_state,types,short level_door_open_state(int),m186c4.c:1314
+CODE2,level_door_open_state,types,unsigned short level_door_open_state(int),m106c0.c:480 m106c0.c:534 m106c0.c:593 m106c0.c:612 m106c0.c:626 m13a78.c:216 m2c0c0.c:916 m3c800.c:491
+CODE2,level_find_cell_object,types,"int level_find_cell_object(int,int)",m106c0.c:479 m106c0.c:533 m106c0.c:592 m106c0.c:611 m106c0.c:625
+CODE2,level_find_cell_object,types,"struct MK*level_find_cell_object(int,int)",m3c800.c:490 m44bb0.c:63
+CODE2,level_find_cell_object,types,"struct OBJ*level_find_cell_object(int,int)",m10010.c:144
+CODE2,level_find_cell_object,types,"unsigned char*level_find_cell_object(int,int)",m13a78.c:1474 m186c4.c:1140 m2c0c0.c:893 m307e8.c:1149
+CODE2,level_open_wall_by_monster,file type,void level_open_wall_by_monster(struct O*),m1c704.c:815 m1c704.c:908
+CODE2,mem_alloc,types,char*mem_alloc(int),m106c0.c:1018 m106c0.c:930 m3e340.c:396
+CODE2,mem_alloc,types,struct SPR*mem_alloc(int),m3f960.c:302
+CODE2,mem_alloc,types,void*mem_alloc(int),m106c0.c:1139 m13810.c:30 m13a78.c:1030 m13a78.c:1059 m13a78.c:1681 m13a78.c:962 m1c704.c:191 m1ea90.c:14 m1eee0.c:1017 m1eee0.c:1502 m231dc.c:349 m26810.c:24 m26810.c:37 m26810.c:60 m26810.c:9 m270ac.c:292 m2c0c0.c:234 m33df0.c:467 m37d20.c:11 m37d20.c:126 m38210.c:165 m38210.c:17 m38210.c:42 m3e340.c:277 m3e340.c:643 m3e340.c:655 m3e340.c:796 m3f960.c:212 m40d80.c:155 m474e0.c:8 m47590.c:8
+CODE2,member_add_strength,types,"int member_add_strength(int,int)",m1eee0.c:1368 m33df0.c:1056
+CODE2,member_add_strength,types,"void member_add_strength(int,int)",m186c4.c:118 m186c4.c:51 m1c704.c:530
+CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct MOB*,int)",m2af90.c:515
+CODE2,missile_hit_monsters,types,"int missile_hit_monsters(struct PRJ*,int)",m186c4.c:256 m32e40.c:32
+CODE2,missile_hit_party,types,"void missile_hit_party(struct MOB*,int)",m2af90.c:514
+CODE2,missile_hit_party,types,"void missile_hit_party(struct MS*,int)",m186c4.c:349
+CODE2,missile_hit_party,types,"void missile_hit_party(struct PRJ*,int)",m32e40.c:32
+CODE2,missile_launch,types,"void missile_launch(int,int,int,int,int)",m10010.c:145 m1c704.c:530 m32e40.c:300 m33df0.c:1054
+CODE2,missile_launch,types,"void missile_launch(int,int,int,union FX,union FX)",m186c4.c:1549 m186c4.c:176
+CODE2,missile_play_sound,types,void missile_play_sound(struct MS*),m186c4.c:418
+CODE2,missile_play_sound,types,void missile_play_sound(struct PRJ*),m32e40.c:32
+CODE2,missile_step,types,"void missile_step(struct MOB*,int)",m2af90.c:514
+CODE2,missile_step,types,"void missile_step(struct MS*,int)",m186c4.c:174
+CODE2,missile_step,types,"void missile_step(struct PRJ*,int)",m32e40.c:34
+CODE2,mon_move,types,"void mon_move(struct MOB*,char*,char*)",m2af90.c:435
+CODE2,mon_move,types,"void mon_move(struct T8_MOB*,char*,char*)",m2af90.c:494
+CODE2,mon_move_ambient,types,"void mon_move_ambient(struct MOB*,char*,char*)",m2af90.c:226
+CODE2,mon_move_ambient,types,"void mon_move_ambient(struct T5_MOB*,char*,char*)",m2af90.c:493
+CODE2,mon_respawn_random_cell,types,int mon_respawn_random_cell(int),m1c704.c:870 m1c704.c:910 m3c800.c:431
+CODE2,mon_respawn_random_cell,types,void mon_respawn_random_cell(int),m307e8.c:108
+CODE2,mon_step_toward_party,file type,"void mon_step_toward_party(int*,int*,struct MOB*)",m2af90.c:177
+CODE2,mon_think,types,"void mon_think(struct MOB*,char*,int)",m2af90.c:325
+CODE2,mon_think,types,"void mon_think(struct T7_MOB*,char*,int)",m2af90.c:423
+CODE2,mon_think_type15_static,file type,void mon_think_type15_static(struct MB3*),m2af90.c:160
+CODE2,mon_think_type8_stalker,types,"void mon_think_type8_stalker(struct MOB*,int)",m2af90.c:112
+CODE2,mon_think_type8_stalker,types,"void mon_think_type8_stalker(struct T2_MOB*,int)",m2af90.c:304
+CODE2,mon_wander_next_target,file type,"void mon_wander_next_target(struct MOB*,int)",m2af90.c:80 m2af90.c:99
+CODE2,mouse_read_status,types,char*mouse_read_status(void),m29c80.c:178 m29c80.c:213
+CODE2,mouse_read_status,types,short*mouse_read_status(void),m3e340.c:170 m43aa0.c:107 m43aa0.c:139 m43aa0.c:154
+CODE2,mouse_reset,types,short*mouse_reset(void),m3e340.c:643 m3e340.c:655 m3e340.c:722 m43aa0.c:64
+CODE2,mouse_reset,types,void mouse_reset(void),m29c80.c:216 m40700.c:222 m40d80.c:136
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,int,int)",m106c0.c:283 m13a78.c:215 m186c4.c:1231 m2af90.c:215 m2af90.c:432 m32e40.c:300 m32e40.c:32
+CODE2,move_step_vector,types,"void move_step_vector(int*,int*,union FX,int)",m3c800.c:741
+CODE2,move_step_vector,types,"void move_step_vector(int,int,int,int)",m307e8.c:627 m307e8.c:87
+CODE2,pagestack_push,types,void pagestack_push(int),m29c80.c:384 m29c80.c:445 m2c0c0.c:1647 m2c0c0.c:191
+CODE2,pagestack_push,types,void pagestack_push(unsigned char),m106c0.c:787 m3e340.c:140
+CODE2,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,int,int,int)",m13a78.c:2025 m13a78.c:728
+CODE2,pal_fade_in,types,"void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char)",m1ea90.c:70 m28d90.c:204 m28d90.c:294 m28d90.c:32 m28d90.c:336 m33df0.c:471 m33df0.c:532 m42150.c:62
+CODE2,pal_fade_out,types,"void pal_fade_out(unsigned char*,int,int,int,int,int)",m13a78.c:728
+CODE2,pal_fade_out,types,"void pal_fade_out(unsigned char*,int,int,unsigned char,unsigned char,unsigned char)",m1ea90.c:70 m28d90.c:204 m28d90.c:32 m28d90.c:336 m33df0.c:532 m42150.c:35
+CODE2,pal_load,types,"void pal_load(char*,int,int,int,int)",m42150.c:161
+CODE2,pal_load,types,"void pal_load(unsigned char*,int,char*,char*,int)",m13a78.c:729
+CODE2,pal_load,types,"void pal_load(unsigned char*,int,int,char*,int)",m1ea90.c:70 m231dc.c:324 m231dc.c:410 m28d90.c:204 m28d90.c:32 m28d90.c:336 m2c0c0.c:1318 m2c0c0.c:1334 m2c0c0.c:1366 m2c0c0.c:1382 m2c0c0.c:1706
+CODE2,party_attack,types,"int party_attack(int,int,unsigned,int)",m1c704.c:1031
+CODE2,party_attack,types,"void party_attack(int,int,int,int)",m33df0.c:1050
+CODE2,party_find_npc,types,int party_find_npc(char*),m10010.c:110 m186c4.c:341 m1c704.c:284 m2c0c0.c:393 m2c0c0.c:79 m2c0c0.c:99 m3c800.c:127 m3c800.c:372 m3c800.c:394
+CODE2,party_find_npc,types,int party_find_npc(const char*),m23f70.c:1223 m23f70.c:386 m23f70.c:466
+CODE2,party_has_item,types,int party_has_item(int),m23f70.c:797 m2c0c0.c:393 m2c0c0.c:79 m2c0c0.c:99 m33df0.c:1056
+CODE2,party_has_item,types,int party_has_item(short),m1eee0.c:298 m307e8.c:1045 m307e8.c:606
+CODE2,pf_dos_print,types,void pf_dos_print(char*),m2c0c0.c:1662 m3e340.c:772 m3e340.c:795 m43aa0.c:57
+CODE2,pf_dos_print,types,void pf_dos_print(const char*),m40d80.c:136
+CODE2,pf_dos_print,types,void pf_dos_print(signed char*),m411e0.c:16
+CODE2,pf_dosmem_alloc,types,"int pf_dosmem_alloc(int,int*,unsigned short*)",m40d80.c:17
+CODE2,pf_dosmem_alloc,types,"int pf_dosmem_alloc(void*,void*,void*)",m37d20.c:11
+CODE2,pf_dosmem_alloc,types,"void*pf_dosmem_alloc(int,int*,unsigned short*)",m38210.c:42 m43aa0.c:57
+CODE2,pf_file_create,types,int pf_file_create(char*),m106c0.c:1108 m13a78.c:1087 m13a78.c:1344 m13a78.c:1680 m270ac.c:60 m270ac.c:74
+CODE2,pf_file_create,types,int pf_file_create(const char*),m411e0.c:73
+CODE2,pf_file_delete,types,void pf_file_delete(char*),m106c0.c:1108 m13a78.c:1087 m13a78.c:1344 m13a78.c:1681 m270ac.c:59 m270ac.c:73
+CODE2,pf_file_delete,types,void pf_file_delete(const char*),m411e0.c:105
+CODE2,pf_file_exists,types,"int pf_file_exists(char*,unsigned short)",m2c0c0.c:1706
+CODE2,pf_file_exists,types,"int pf_file_exists(const char*,unsigned short)",m411e0.c:27
+CODE2,pf_file_open_read,types,int pf_file_open_read(char*),m106c0.c:1139 m13810.c:30 m13a78.c:1104 m13a78.c:1495 m13a78.c:1587 m13a78.c:1680 m13a78.c:1813 m231dc.c:324 m26810.c:37 m270ac.c:292 m2c0c0.c:1706 m37d20.c:11 m38210.c:17 m38210.c:43 m3e340.c:250 m3e340.c:277 m3e340.c:643 m3e340.c:655
+CODE2,pf_file_open_read,types,int pf_file_open_read(const char*),m26810.c:168 m26810.c:179 m26810.c:9 m411e0.c:63 m42150.c:146
+CODE2,pf_file_open_rw,types,int pf_file_open_rw(char*),m106c0.c:1108 m13a78.c:1087 m13a78.c:1344 m13a78.c:1680 m270ac.c:60 m270ac.c:74
+CODE2,pf_file_open_rw,types,int pf_file_open_rw(const char*),m411e0.c:68
+CODE2,pf_file_read,types,"int pf_file_read(void*,unsigned,int)",m13a78.c:1104 m23f70.c:37 m26810.c:168 m26810.c:24 m26810.c:37 m26810.c:60 m26810.c:9 m37d20.c:12 m38210.c:18 m38210.c:45 m3e340.c:250 m3e340.c:277 m3e340.c:395 m3f960.c:118 m3f960.c:183 m3f960.c:204 m3f960.c:39 m3f960.c:48 m3f960.c:59 m411e0.c:83 m42150.c:160 m474e0.c:8 m47590.c:8
+CODE2,pf_file_read,types,"void pf_file_read(void*,unsigned,int)",m106c0.c:1139 m13810.c:30 m231dc.c:211 m231dc.c:275 m270ac.c:289 m2c0c0.c:175
+CODE2,pf_file_seek,types,"int pf_file_seek(int,int,int)",m231dc.c:102 m231dc.c:114 m231dc.c:149 m231dc.c:174 m231dc.c:178 m231dc.c:206 m231dc.c:62 m231dc.c:66 m231dc.c:75 m231dc.c:83 m231dc.c:91 m270ac.c:60 m270ac.c:74
+CODE2,pf_file_seek,types,"long pf_file_seek(long,int,int)",m13a78.c:1495 m3f960.c:183 m3f960.c:204 m3f960.c:39 m3f960.c:48 m3f960.c:59 m411e0.c:89
+CODE2,pf_file_seek,types,"void pf_file_seek(int,int,int)",m106c0.c:1139 m231dc.c:324 m26810.c:80 m270ac.c:289 m2c0c0.c:175 m42150.c:160
+CODE2,pf_file_size,types,int pf_file_size(char*),m13a78.c:1680 m37d20.c:11 m38210.c:17 m38210.c:43
+CODE2,pf_file_size,types,long pf_file_size(const char*),m411e0.c:54
+CODE2,pf_file_write,types,"int pf_file_write(const void*,unsigned,int)",m411e0.c:86
+CODE2,pf_file_write,types,"int pf_file_write(void*,unsigned,int)",m270ac.c:60 m270ac.c:74
+CODE2,pf_file_write,types,"void pf_file_write(void*,int,FILE*)",m106c0.c:1017 m106c0.c:931
+CODE2,pf_file_write,types,"void pf_file_write(void*,unsigned,int)",m13a78.c:1088
+CODE2,pf_key_get,types,int pf_key_get(void),m106c0.c:679 m13a78.c:438 m28d90.c:30 m3e340.c:170 m3e340.c:796 m40700.c:185 m43aa0.c:154
+CODE2,pf_key_get,types,void pf_key_get(void),m2c0c0.c:1448 m2c0c0.c:1662
+CODE2,pf_ticks,types,int pf_ticks(void),m106c0.c:539 m2c0c0.c:107 m2c0c0.c:1448 m2c0c0.c:1490 m40700.c:14 m414b0.c:18 m414b0.c:237
+CODE2,pf_ticks,types,unsigned pf_ticks(void),m13a78.c:1344 m1c704.c:528 m1c704.c:867 m1eee0.c:1115 m1eee0.c:1837 m1eee0.c:409 m23f70.c:1067 m23f70.c:797 m28d90.c:295 m28d90.c:338 m29c80.c:26 m3ac80.c:228 m3e340.c:162
+CODE2,pf_ticks,types,void pf_ticks(void),m231dc.c:275
+CODE2,pf_video_blit,types,"void pf_video_blit(int,int,int,int)",m390d0.c:161
+CODE2,pf_video_blit,types,"void pf_video_blit(int,int,int,void*)",m106c0.c:680 m13a78.c:1200 m28d90.c:33
+CODE2,pf_video_blit_shaded_clip,file type,"void pf_video_blit_shaded_clip(int,int,int,struct R*,unsigned char*,unsigned char)",m390d0.c:253
+CODE2,pf_video_copy_page,types,void pf_video_copy_page(int),m10010.c:146 m1ea90.c:70 m231dc.c:276 m28d90.c:294 m29c80.c:388
+CODE2,pf_video_copy_page,types,void pf_video_copy_page(unsigned char),m106c0.c:787
+CODE2,res_font_free,types,void res_font_free(int),m3e340.c:495
+CODE2,res_font_free,types,void res_font_free(void**),m3f960.c:382
+CODE2,res_font_load,types,"int*res_font_load(struct RES*,int)",m3f960.c:356
+CODE2,res_font_load,types,"void*res_font_load(struct RES*,int)",m3e340.c:447
+CODE2,res_free_packed_blob,types,void res_free_packed_blob(int),m3e340.c:495
+CODE2,res_free_packed_blob,types,void res_free_packed_blob(void*),m47590.c:23
+CODE2,res_free_sound_block,types,void res_free_sound_block(int),m3e340.c:495
+CODE2,res_free_sound_block,types,void res_free_sound_block(void*),m474e0.c:22
+CODE2,res_get,types,"char*res_get(int,int)",m106c0.c:391 m44bb0.c:20
+CODE2,res_get,types,"int res_get(int,int)",m13a78.c:863 m2c0c0.c:955
+CODE2,res_get,types,"int*res_get(int,int)",m1eee0.c:628 m3e340.c:111 m3e340.c:621
+CODE2,res_get,types,"short*res_get(int,int)",m307e8.c:774
+CODE2,res_get,types,"unsigned char*res_get(int,int)",m28d90.c:295 m390d0.c:338 m3f960.c:403 m3f960.c:418 m3f960.c:434 m3f960.c:447 m3f960.c:460 m3f960.c:475 m3f960.c:493 m3f960.c:512 m3f960.c:521 m3f960.c:540 m3f960.c:549 m3f960.c:558 m3f960.c:567 m3f960.c:580 m3f960.c:595
+CODE2,res_get,types,"void*res_get(int,int)",m1eee0.c:891 m28d90.c:187 m28d90.c:203 m29c80.c:178 m29c80.c:213 m29c80.c:283 m29c80.c:385 m29c80.c:446
+CODE2,res_load_packed_blob,types,"unsigned short*res_load_packed_blob(int,int)",m47590.c:10
+CODE2,res_load_packed_blob,types,"void*res_load_packed_blob(struct RES*,int)",m3e340.c:447
+CODE2,res_load_sound_block,file type,"void*res_load_sound_block(struct RES*,int)",m3e340.c:447
+CODE2,res_lock,types,"void res_lock(char*,int)",m2c0c0.c:1707
+CODE2,res_lock,types,"void res_lock(int,int)",m3e340.c:566
+CODE2,res_read_entry,file type,"void res_read_entry(struct RES*,int,int,int)",m3e340.c:397 m3e340.c:433
+CODE2,res_sprite_free,types,void res_sprite_free(int),m2c0c0.c:1317 m2c0c0.c:1333 m2c0c0.c:1365 m2c0c0.c:1381 m33df0.c:468 m3e340.c:495
+CODE2,res_sprite_free,types,void res_sprite_free(void*),m106c0.c:789 m13a78.c:1288 m3f960.c:282
+CODE2,res_sprite_load,types,"struct SR*res_sprite_load(char*,int)",m3f960.c:274
+CODE2,res_sprite_load,types,"void*res_sprite_load(struct RES*,int)",m3e340.c:447
+CODE2,res_string_get,types,"void res_string_get(char*,int)",m13a78.c:440 m13a78.c:731 m186c4.c:51 m1eee0.c:1114 m1eee0.c:1591 m1eee0.c:1647 m1eee0.c:1697 m1eee0.c:408 m1eee0.c:626 m32e40.c:117 m32e40.c:204
+CODE2,res_string_get,types,"void res_string_get(unsigned char*,int)",m10010.c:146 m106c0.c:1139 m106c0.c:441 m2c0c0.c:176 m2c0c0.c:228 m307e8.c:818
+CODE2,res_string_get,types,"void res_string_get(void*,int)",m1ea90.c:34 m231dc.c:213 m23f70.c:150 m33df0.c:532
+CODE2,rng_seed_from_ticks,types,unsigned short rng_seed_from_ticks(unsigned short),m106c0.c:538 m106c0.c:762 m1c704.c:868 m28d90.c:30 m390d0.c:42 m3e340.c:642 m3e340.c:654
+CODE2,rng_seed_from_ticks,types,void rng_seed_from_ticks(int),m2af90.c:324
+CODE2,snd_music_free_block,types,void snd_music_free_block(int),m3e340.c:495
+CODE2,snd_music_free_block,types,void snd_music_free_block(void*),m38210.c:184
+CODE2,snd_music_read_block,types,"void*snd_music_read_block(int,int)",m38210.c:167
+CODE2,snd_music_read_block,types,"void*snd_music_read_block(struct RES*,int)",m3e340.c:447
+CODE2,snd_sfx_free_block,types,void snd_sfx_free_block(int),m3e340.c:495
+CODE2,snd_sfx_free_block,types,void snd_sfx_free_block(void*),m37d20.c:145
+CODE2,snd_sfx_is_playing,types,int snd_sfx_is_playing(void),m37d20.c:186
+CODE2,snd_sfx_is_playing,types,void snd_sfx_is_playing(void),m307e8.c:869
+CODE2,snd_sfx_queue,types,"void snd_sfx_queue(char*,int,int,int)",m186c4.c:1035 m186c4.c:1088 m186c4.c:174 m186c4.c:956
+CODE2,snd_sfx_queue,types,"void snd_sfx_queue(int,int,int,int)",m10010.c:145 m1c704.c:1029 m1c704.c:530 m1c704.c:915 m231dc.c:213 m2af90.c:215 m2af90.c:324 m2c0c0.c:1072 m307e8.c:178 m307e8.c:324 m307e8.c:392 m32e40.c:380 m37d20.c:196 m3c800.c:432
+CODE2,snd_sfx_queue,types,"void snd_sfx_queue(void*,int,int,int)",m33df0.c:637 m33df0.c:989
+CODE2,snd_sfx_read_block,types,"void*snd_sfx_read_block(int,int)",m37d20.c:128
+CODE2,snd_sfx_read_block,types,"void*snd_sfx_read_block(struct RES*,int)",m3e340.c:447
+CODE2,spell_apply_cure,types,"int spell_apply_cure(int,int,int)",m186c4.c:727 m186c4.c:823 m33df0.c:1056
+CODE2,spell_apply_cure,types,"void spell_apply_cure(int,int,int)",m13a78.c:376
+CODE2,spell_cast,types,"int spell_cast(char*,int)",m33df0.c:909
+CODE2,spell_cast,types,"int spell_cast(int,int)",m32e40.c:203
+CODE2,spell_cast,types,"int spell_cast(unsigned,int)",m186c4.c:1588
+CODE2,str_int_to_dec,types,char*str_int_to_dec(int),m13a78.c:732 m1eee0.c:1595 m1eee0.c:1651 m1eee0.c:1701 m1eee0.c:408 m1eee0.c:628 m23f70.c:170 m2c0c0.c:1222 m2c0c0.c:978 m307e8.c:1048 m3e340.c:213 m3e340.c:266 m3e340.c:387 m3e340.c:431
+CODE2,str_int_to_dec,types,void*str_int_to_dec(int),m1eee0.c:537
+CODE2,sys_fatal,types,void sys_fatal(char*),m13a78.c:1785 m13a78.c:1814 m13a78.c:1848 m13a78.c:1906 m231dc.c:324 m270ac.c:289 m270ac.c:59 m270ac.c:73 m38210.c:18 m3e340.c:135 m3e340.c:148 m3e340.c:247 m3e340.c:268 m3e340.c:389 m3e340.c:434 m3e340.c:774 m40d80.c:174
+CODE2,sys_fatal,types,void sys_fatal(const char*),m186c4.c:227 m3f960.c:210 m42150.c:146
+CODE2,sys_init,types,"void sys_init(char*,int)",m2c0c0.c:1705
+CODE2,sys_init,types,"void sys_init(int,int)",m3e340.c:658
+CODE2,sys_wait_ticks,types,"int sys_wait_ticks(unsigned,int)",m23f70.c:795 m3e340.c:172 m3e340.c:204 m3e340.c:792
+CODE2,sys_wait_ticks,types,"void sys_wait_ticks(unsigned,int)",m186c4.c:669 m1c704.c:229 m1ea90.c:70 m231dc.c:276 m28d90.c:294 m28d90.c:336 m2c0c0.c:235 m307e8.c:869 m3c800.c:262
+CODE2,text_char_width,types,"int text_char_width(char,int)",m106c0.c:653 m23f70.c:110 m23f70.c:62
+CODE2,text_char_width,types,"int text_char_width(int,int)",m3f960.c:438
+CODE2,text_draw_at,types,"void text_draw_at(int,int,char*,int)",m106c0.c:538 m13a78.c:1123 m13a78.c:1157 m13a78.c:1196 m13a78.c:1220 m13a78.c:1587 m13a78.c:1629 m13a78.c:1733 m13a78.c:731 m1ea90.c:47 m1eee0.c:1592 m1eee0.c:1648 m1eee0.c:1698 m1eee0.c:626 m23f70.c:110 m23f70.c:170 m23f70.c:62 m28d90.c:136 m32e40.c:76
+CODE2,text_draw_at,types,"void text_draw_at(int,int,signed char*,int)",m3f960.c:584
+CODE2,text_draw_at,types,"void text_draw_at(int,int,void*,int)",m2c0c0.c:118
+CODE2,text_draw_centred,types,"void text_draw_centred(int,int,int,char*,int)",m13a78.c:190 m13a78.c:1954 m13a78.c:2024 m13a78.c:730 m1eee0.c:1593 m1eee0.c:1649 m1eee0.c:1699 m1eee0.c:376 m1eee0.c:557 m1eee0.c:626 m23f70.c:110 m23f70.c:62 m23f70.c:988 m28d90.c:33 m2c0c0.c:1219 m2c0c0.c:977
+CODE2,text_draw_centred,types,"void text_draw_centred(int,int,int,signed char*,int)",m3f960.c:525
+CODE2,text_draw_centred,types,"void text_draw_centred(int,int,int,unsigned char*,int)",m106c0.c:441
+CODE2,text_draw_clipped,types,"void text_draw_clipped(int,int,char*,int,int)",m13a78.c:731
+CODE2,text_draw_clipped,types,"void text_draw_clipped(int,int,unsigned char*,int,int)",m3f960.c:597
+CODE2,text_draw_right,types,"void text_draw_right(int,int,char*,int)",m13a78.c:1157 m13a78.c:1196 m13a78.c:1220 m13a78.c:1629 m1eee0.c:1592 m1eee0.c:1648 m1eee0.c:1698 m1eee0.c:627
+CODE2,text_draw_right,types,"void text_draw_right(int,int,signed char*,int)",m3f960.c:571
+CODE2,text_draw_string,types,"void text_draw_string(char*,int)",m1eee0.c:627 m3e340.c:795
+CODE2,text_draw_string,types,"void text_draw_string(signed char*,int)",m3f960.c:479
+CODE2,text_set_colour,types,void text_set_colour(char*),m1eee0.c:627
+CODE2,text_set_colour,types,void text_set_colour(int),m23f70.c:170 m3f960.c:562
+CODE2,text_set_colour,types,void text_set_colour(unsigned char*),m13a78.c:728 m32e40.c:76 m33df0.c:532
+CODE2,text_width,types,"int text_width(char*,int)",m13a78.c:1734 m1ea90.c:47 m1eee0.c:376 m1eee0.c:628 m3e340.c:796
+CODE2,text_width,types,"int text_width(signed char*,int)",m3f960.c:406
+CODE2,text_width_n,types,"int text_width_n(char*,int,int)",m106c0.c:391
+CODE2,text_width_n,types,"int text_width_n(signed char*,int,int)",m3f960.c:422
+CODE2,thrown_item_step,types,"int thrown_item_step(struct MOB*,int)",m2af90.c:515
+CODE2,thrown_item_step,types,"int thrown_item_step(struct O*,int)",m32e40.c:307 m32e40.c:373
+CODE2,ui_msgbox,types,"int ui_msgbox(char*,int)",m3e340.c:741 m3e340.c:770 m3e340.c:798 m3e340.c:861
+CODE2,ui_msgbox,types,"void ui_msgbox(char*,char*)",m40d80.c:174
+CODE2,ui_msgbox,types,"void ui_msgbox(char*,int)",m13a78.c:1088
+CODE2,view_draw_decal_quad,file type,void view_draw_decal_quad(struct PT*),m44bb0.c:20
+CODE2,view_project_point,types,"void view_project_point(int,int,short*,unsigned short*)",m44bb0.c:63
+CODE2,view_project_point,types,"void view_project_point(int,int,void*,unsigned short*)",m3ac80.c:27
+CODE2,view_sprite_screen_box,types,"int view_sprite_screen_box(struct SP*,int)",m307e8.c:1032 m307e8.c:775
+CODE2,view_sprite_screen_box,types,"int view_sprite_screen_box(void*,int)",m186c4.c:475
+CODE2,view_sprite_screen_box,types,"void view_sprite_screen_box(void*,int)",m3ac80.c:27

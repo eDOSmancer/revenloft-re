@@ -5,6 +5,7 @@ int g_party_cell_saved;
 int g_party_prev_col;
 int g_party_prev_row;
 /* BSS end */
+#include "codes.h"
 #include "c2combat.h"
 #include "c2eng.h"
 #include "c2game.h"
@@ -131,7 +132,7 @@ extern char g_party[];
 extern int g_party_facing, g_pending_story_event;  extern unsigned char g_portrait_dirty[];
 #define M000755d0_ao (*(int *)&g_party_x)
 #define M000755d4_ak (*(int *)&g_party_y)
-#define CH16(i) (*(unsigned short *)((char *)g_member0_flags + (i) * 0x248))
+#define CH16(i) (*(unsigned short *)((char *)g_member0_flags + (i) * MEMBER_SIZE))
 void story_finale_enter(void)
 {
     int vl, ta, ir, i;
@@ -344,7 +345,7 @@ int story_mirror_touch(int k)
             view_render_frame();
             gfx_present_page();
             for (i = 0; i < 4; i++) {
-                if (*(unsigned short *)((char *)g_member0_flags + i * 0x248) >= 0x4000) continue;
+                if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= 0x4000) continue;
                 combat_damage_member(i, FUN_0002c328(1, 2, 0, 0));
             }
             view_render_frame();
@@ -378,11 +379,11 @@ void story_vladislav_leaves(void)
     if (k != -1) {
         hud_party_say(k, 0x2fb);
         party_drop_pack(k);
-        memset(g_party + k * 0x248 + 0x40, 0, 0x2a);
+        memset(g_party + k * MEMBER_SIZE + 0x40, 0, 0x2a);
         npc_store_template(k);
         quest_flag_clear(0xc);
-        memset(g_party + k * 0x248, 0xff, 0x248);
-        *(unsigned short *)(g_party + k * 0x248 + 0x10) = 0x8000;
+        memset(g_party + k * MEMBER_SIZE, 0xff, MEMBER_SIZE);
+        *(unsigned short *)(g_party + k * MEMBER_SIZE + 0x10) = 0x8000;
         g_portrait_dirty[k] = 1;
     }
     party_check_all_down();
@@ -398,14 +399,14 @@ void story_irmgarde_leaves(void)
     int k;
     k = party_find_npc("IRMGARDE");
     if (k != -1) {
-        if (*(unsigned short *)(g_party + k * 0x248 + 0x10) < 0x4000) {
+        if (*(unsigned short *)(g_party + k * MEMBER_SIZE + 0x10) < 0x4000) {
             g_pending_story_event = 0x49;
             party_drop_pack(k);
-            memset(g_party + k * 0x248 + 0x40, 0, 0x2a);
+            memset(g_party + k * MEMBER_SIZE + 0x40, 0, 0x2a);
             npc_store_template(k);
             quest_flag_clear(9);
-            memset(g_party + k * 0x248, 0xff, 0x248);
-            *(unsigned short *)(g_party + k * 0x248 + 0x10) = 0x8000;
+            memset(g_party + k * MEMBER_SIZE, 0xff, MEMBER_SIZE);
+            *(unsigned short *)(g_party + k * MEMBER_SIZE + 0x10) = 0x8000;
             g_portrait_dirty[k] = 1;
         }
     }
@@ -589,8 +590,8 @@ void party_elf_vision(void)
     {
         int i;
         for (i = 0; i < 4; i++) {
-            if (*(unsigned short *)((char *)g_member0_flags + i * 0x248) & 0xf240) continue;
-            if (g_member0_race[i * 0x248] == 5) {
+            if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) & 0xf240) continue;
+            if (g_member0_race[i * MEMBER_SIZE] == 5) {
                 if (FUN_0002c328(1, 2, 0, 0) == 1) {
                     hud_party_say(i, 0x2cd);
                     break;
@@ -615,13 +616,13 @@ void party_spot_secret_door(int c)
         if (M000698e0_b7[g_cell_ring1[i] + c].b11) {
             if (!M000698e0_b7[g_cell_ring1[i] + (c + g_cell_ring1[i])].b10) {
                 for (j = 0; j < 4; j++) {
-                    if (*(unsigned short *)((char *)g_member0_flags + j * 0x248) & 0xf240) continue;
-                    if (g_member0_race[j * 0x248] == 5) {
+                    if (*(unsigned short *)((char *)g_member0_flags + j * MEMBER_SIZE) & 0xf240) continue;
+                    if (g_member0_race[j * MEMBER_SIZE] == 5) {
                         if (FUN_0002c328(1, 6, 0, 0) == 1) {
                             hud_party_say(j, 0x2cc);
                             break;
                         }
-                    } else if (g_member0_race[j * 0x248] == 4) {
+                    } else if (g_member0_race[j * MEMBER_SIZE] == 4) {
                         if (FUN_0002c328(1, 6, 0, 0) <= 4) {
                             hud_party_say(j, 0x2cc);
                             break;

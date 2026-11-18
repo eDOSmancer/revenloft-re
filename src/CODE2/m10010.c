@@ -6,6 +6,7 @@
 #include "c2snd.h"
 #include "c2story.h"
 #include "c2world.h"
+#include "codes.h"
 /* Module: script_open_door_fixture, story_strahd_returns, story_possess_member, story_irmgarde_breaks_wall, script_run_trigger */
 
 /* ---- from build/var/mod/parts/p10010.c */
@@ -59,7 +60,7 @@ void story_strahd_returns(void)
 /* ---- from build/var/mod/parts/p100b8.c */
 #include "chars.h"
 #define M000718e0_iO ((char *)&g_party)
-/* story_possess_member: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the 0x248 offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
+/* story_possess_member: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the MEMBER_SIZE offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
 /* story_possess_member @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
 int strcmp(const char *, const char *);
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
@@ -78,25 +79,25 @@ void story_possess_member(void)
         while (1) {
             (&g_portrait_dirty)[k] = 1;
             *(unsigned short *)((char *)&g_member0_flags + off) &= 0xfebf;
-            off += 0x248;
+            off += MEMBER_SIZE;
             k++;
             if (k >= 4) break;
         }
     } else {
         if (quest_flag_test(0x3c)) return;
         for (k = 0; k < 4; k++) {
-            if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xe000) && !(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0x80)) break;
+            if (!(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & 0xe000) && !(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & 0x80)) break;
         }
         if (k == 4) {
             for (k = 0; k < 4; k++) {
-                if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xe000)) {
-                    name = M000718e0_iO + k * 0x248;
+                if (!(*(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) & 0xe000)) {
+                    name = M000718e0_iO + k * MEMBER_SIZE;
                     if (strcmp(name, "IRMGARDE") && strcmp(name, "VLADISLAV") && strcmp(name, "TATIAN")) break;
                 }
             }
         }
         dialogue_start_encounter(9);
-        *(unsigned short *)((char *)&g_member0_flags + k * 0x248) |= 0x100;
+        *(unsigned short *)((char *)&g_member0_flags + k * MEMBER_SIZE) |= 0x100;
         (&g_portrait_dirty)[k] = 1;
         quest_flag_set(0x3c);
     }
