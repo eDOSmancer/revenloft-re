@@ -1,0 +1,1159 @@
+# chgn1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 15e1fedced6b
+region m10010.bss known                      1
+hit.points x=27 y=57
+hit.card0 x=13 y=3
+hit.card1 x=67 y=56
+hit.card2 x=91 y=109
+hit.card3 x=91 y=162
+hit.card4 x=67 y=215
+hit.card5 x=13 y=268
+hit.card6 x=91 y=83
+hit.card7 x=91 y=136
+hit.card8 x=91 y=189
+hit.card9 x=276 y=3
+hit.card10 x=276 y=56
+hit.card11 x=276 y=109
+hit.card12 x=276 y=162
+hit.card13 x=276 y=215
+hit.card14 x=276 y=268
+hit.state0 cases=1539 crc=bb25f175 none=1206 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27
+hit.s0.k0 tl=1 br=1 out=-1 mid=1
+hit.s0.k1 tl=2 br=2 out=-1 mid=2
+hit.s0.k2 tl=3 br=3 out=-1 mid=3
+hit.s0.k3 tl=4 br=4 out=-1 mid=4
+hit.s0.k4 tl=5 br=5 out=-1 mid=5
+hit.s0.k5 tl=6 br=6 out=-1 mid=6
+hit.s0.k6 tl=2 br=3 out=-1 mid=-1
+hit.s0.k7 tl=3 br=4 out=-1 mid=-1
+hit.s0.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s0.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s0.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s0.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s0.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s0.k13 tl=-1 br=-1 out=-1 mid=-1
+hit.s0.k14 tl=0 br=0 out=-1 mid=0
+hit.state1 cases=1539 crc=bb25f175 none=1206 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27
+hit.s1.k0 tl=1 br=1 out=-1 mid=1
+hit.s1.k1 tl=2 br=2 out=-1 mid=2
+hit.s1.k2 tl=3 br=3 out=-1 mid=3
+hit.s1.k3 tl=4 br=4 out=-1 mid=4
+hit.s1.k4 tl=5 br=5 out=-1 mid=5
+hit.s1.k5 tl=6 br=6 out=-1 mid=6
+hit.s1.k6 tl=2 br=3 out=-1 mid=-1
+hit.s1.k7 tl=3 br=4 out=-1 mid=-1
+hit.s1.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s1.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s1.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s1.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s1.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s1.k13 tl=-1 br=-1 out=-1 mid=-1
+hit.s1.k14 tl=0 br=0 out=-1 mid=0
+hit.state2 cases=1539 crc=bb25f175 none=1206 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27
+hit.s2.k0 tl=1 br=1 out=-1 mid=1
+hit.s2.k1 tl=2 br=2 out=-1 mid=2
+hit.s2.k2 tl=3 br=3 out=-1 mid=3
+hit.s2.k3 tl=4 br=4 out=-1 mid=4
+hit.s2.k4 tl=5 br=5 out=-1 mid=5
+hit.s2.k5 tl=6 br=6 out=-1 mid=6
+hit.s2.k6 tl=2 br=3 out=-1 mid=-1
+hit.s2.k7 tl=3 br=4 out=-1 mid=-1
+hit.s2.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s2.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s2.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s2.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s2.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s2.k13 tl=-1 br=-1 out=-1 mid=-1
+hit.s2.k14 tl=0 br=0 out=-1 mid=0
+hit.state3 cases=1539 crc=8a3fdb97 none=1188 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27 r255=18
+hit.s3.k0 tl=1 br=1 out=-1 mid=1
+hit.s3.k1 tl=2 br=2 out=-1 mid=2
+hit.s3.k2 tl=3 br=3 out=-1 mid=3
+hit.s3.k3 tl=4 br=4 out=-1 mid=4
+hit.s3.k4 tl=5 br=5 out=-1 mid=5
+hit.s3.k5 tl=6 br=6 out=-1 mid=6
+hit.s3.k6 tl=2 br=3 out=-1 mid=-1
+hit.s3.k7 tl=3 br=4 out=-1 mid=-1
+hit.s3.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s3.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s3.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s3.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s3.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s3.k13 tl=255 br=255 out=-1 mid=255
+hit.s3.k14 tl=0 br=0 out=-1 mid=0
+hit.state4 cases=1539 crc=bb25f175 none=1206 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27
+hit.s4.k0 tl=1 br=1 out=-1 mid=1
+hit.s4.k1 tl=2 br=2 out=-1 mid=2
+hit.s4.k2 tl=3 br=3 out=-1 mid=3
+hit.s4.k3 tl=4 br=4 out=-1 mid=4
+hit.s4.k4 tl=5 br=5 out=-1 mid=5
+hit.s4.k5 tl=6 br=6 out=-1 mid=6
+hit.s4.k6 tl=2 br=3 out=-1 mid=-1
+hit.s4.k7 tl=3 br=4 out=-1 mid=-1
+hit.s4.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s4.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s4.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s4.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s4.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s4.k13 tl=-1 br=-1 out=-1 mid=-1
+hit.s4.k14 tl=0 br=0 out=-1 mid=0
+hit.state5 cases=1539 crc=8a3fdb97 none=1188 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27 r255=18
+hit.s5.k0 tl=1 br=1 out=-1 mid=1
+hit.s5.k1 tl=2 br=2 out=-1 mid=2
+hit.s5.k2 tl=3 br=3 out=-1 mid=3
+hit.s5.k3 tl=4 br=4 out=-1 mid=4
+hit.s5.k4 tl=5 br=5 out=-1 mid=5
+hit.s5.k5 tl=6 br=6 out=-1 mid=6
+hit.s5.k6 tl=2 br=3 out=-1 mid=-1
+hit.s5.k7 tl=3 br=4 out=-1 mid=-1
+hit.s5.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s5.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s5.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s5.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s5.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s5.k13 tl=255 br=255 out=-1 mid=255
+hit.s5.k14 tl=0 br=0 out=-1 mid=0
+hit.state6 cases=1539 crc=82355d4b none=1287 r0=9 r7=81 r8=81 r9=81
+hit.s6.k0 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k1 tl=-1 br=7 out=7 mid=-1
+hit.s6.k2 tl=7 br=8 out=-1 mid=-1
+hit.s6.k3 tl=8 br=9 out=-1 mid=-1
+hit.s6.k4 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k5 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k6 tl=7 br=7 out=-1 mid=7
+hit.s6.k7 tl=8 br=8 out=-1 mid=8
+hit.s6.k8 tl=9 br=9 out=-1 mid=9
+hit.s6.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k13 tl=-1 br=-1 out=-1 mid=-1
+hit.s6.k14 tl=0 br=0 out=-1 mid=0
+hit.state7 cases=1539 crc=bb25f175 none=1206 r0=9 r1=27 r2=54 r3=81 r4=81 r5=54 r6=27
+hit.s7.k0 tl=1 br=1 out=-1 mid=1
+hit.s7.k1 tl=2 br=2 out=-1 mid=2
+hit.s7.k2 tl=3 br=3 out=-1 mid=3
+hit.s7.k3 tl=4 br=4 out=-1 mid=4
+hit.s7.k4 tl=5 br=5 out=-1 mid=5
+hit.s7.k5 tl=6 br=6 out=-1 mid=6
+hit.s7.k6 tl=2 br=3 out=-1 mid=-1
+hit.s7.k7 tl=3 br=4 out=-1 mid=-1
+hit.s7.k8 tl=4 br=-1 out=-1 mid=-1
+hit.s7.k9 tl=-1 br=-1 out=-1 mid=-1
+hit.s7.k10 tl=-1 br=-1 out=-1 mid=-1
+hit.s7.k11 tl=-1 br=-1 out=-1 mid=-1
+hit.s7.k12 tl=-1 br=-1 out=-1 mid=-1
+hit.s7.k13 tl=-1 br=-1 out=-1 mid=-1
+hit.s7.k14 tl=0 br=0 out=-1 mid=0
+swap.12 u=2 v=1
+swap.250,5 u=5 v=250
+swap.same u=7 v=7
+order.0,-1,-1 slot=1 -> 0,-1,-1
+order.0,-1,0 slot=2 -> 0,-1,0
+order.0,-1,1 slot=3 -> 0,-1,1
+order.0,-1,2 slot=0 -> 0,-1,2
+order.0,-1,3 slot=1 -> 0,-1,3
+order.0,-1,4 slot=2 -> 0,-1,4
+order.0,-1,5 slot=3 -> 0,-1,5
+order.0,0,0 slot=3 -> 0,4,3
+order.0,0,1 slot=0 -> 0,4,3
+order.0,0,2 slot=1 -> 0,4,3
+order.0,0,3 slot=2 -> 0,4,3
+order.0,0,4 slot=3 -> 0,4,3
+order.0,0,5 slot=0 -> 0,4,5
+order.0,1,0 slot=0 -> 0,4,3
+order.0,1,1 slot=1 -> 0,4,3
+order.0,1,2 slot=2 -> 0,4,3
+order.0,1,3 slot=3 -> 0,4,3
+order.0,1,4 slot=0 -> 0,4,3
+order.0,1,5 slot=1 -> 0,4,5
+order.0,2,0 slot=1 -> 0,4,3
+order.0,2,1 slot=2 -> 0,4,3
+order.0,2,2 slot=3 -> 0,4,3
+order.0,2,3 slot=0 -> 0,4,3
+order.0,2,4 slot=1 -> 0,4,3
+order.0,2,5 slot=2 -> 0,4,5
+order.0,3,-1 slot=1 -> 0,3,-1
+order.0,3,0 slot=2 -> 0,4,3
+order.0,3,1 slot=3 -> 0,4,3
+order.0,3,2 slot=0 -> 0,4,3
+order.0,3,3 slot=1 -> 0,4,3
+order.0,3,4 slot=2 -> 0,4,3
+order.0,3,5 slot=3 -> 0,4,5
+order.0,4,-1 slot=2 -> 0,4,-1
+order.0,4,0 slot=3 -> 0,4,3
+order.0,4,1 slot=0 -> 0,4,3
+order.0,4,2 slot=1 -> 0,4,3
+order.0,4,3 slot=2 -> 0,4,3
+order.0,4,4 slot=3 -> 0,4,3
+order.0,4,5 slot=0 -> 0,4,5
+order.0,5,-1 slot=3 -> 0,5,-1
+order.0,5,0 slot=0 -> 0,4,5
+order.0,5,1 slot=1 -> 0,4,5
+order.0,5,2 slot=2 -> 0,4,5
+order.0,5,3 slot=3 -> 0,4,5
+order.0,5,4 slot=0 -> 0,4,5
+order.0,5,5 slot=1 -> 0,4,5
+order.1,-1,-1 slot=2 -> 1,-1,-1
+order.1,-1,0 slot=3 -> 1,-1,0
+order.1,-1,1 slot=0 -> 1,-1,1
+order.1,-1,2 slot=1 -> 1,-1,2
+order.1,-1,3 slot=2 -> 1,-1,3
+order.1,-1,4 slot=3 -> 1,-1,4
+order.1,-1,5 slot=0 -> 1,-1,5
+order.1,0,0 slot=0 -> 0,4,3
+order.1,0,1 slot=1 -> 0,4,3
+order.1,0,2 slot=2 -> 0,4,3
+order.1,0,3 slot=3 -> 0,4,3
+order.1,0,4 slot=0 -> 0,4,3
+order.1,0,5 slot=1 -> 0,4,5
+order.1,1,0 slot=1 -> 0,4,3
+order.1,1,1 slot=2 -> 0,4,3
+order.1,1,2 slot=3 -> 0,4,3
+order.1,1,3 slot=0 -> 0,4,3
+order.1,1,4 slot=1 -> 0,4,3
+order.1,1,5 slot=2 -> 0,4,5
+order.1,2,0 slot=2 -> 0,4,3
+order.1,2,1 slot=3 -> 0,4,3
+order.1,2,2 slot=0 -> 0,4,3
+order.1,2,3 slot=1 -> 0,4,3
+order.1,2,4 slot=2 -> 0,4,3
+order.1,2,5 slot=3 -> 0,4,5
+order.1,3,0 slot=3 -> 0,4,3
+order.1,3,1 slot=0 -> 0,4,3
+order.1,3,2 slot=1 -> 0,4,3
+order.1,3,3 slot=2 -> 0,4,3
+order.1,3,4 slot=3 -> 0,4,3
+order.1,3,5 slot=0 -> 0,4,5
+order.1,4,0 slot=0 -> 0,4,3
+order.1,4,1 slot=1 -> 0,4,3
+order.1,4,2 slot=2 -> 0,4,3
+order.1,4,3 slot=3 -> 0,4,3
+order.1,4,4 slot=0 -> 0,4,3
+order.1,4,5 slot=1 -> 0,4,5
+order.1,5,0 slot=1 -> 0,4,5
+order.1,5,1 slot=2 -> 0,4,5
+order.1,5,2 slot=3 -> 0,4,5
+order.1,5,3 slot=0 -> 0,4,5
+order.1,5,4 slot=1 -> 0,4,5
+order.1,5,5 slot=2 -> 0,4,5
+order.2,-1,-1 slot=3 -> 2,-1,-1
+order.2,-1,0 slot=0 -> 2,-1,0
+order.2,-1,1 slot=1 -> 2,-1,1
+order.2,-1,2 slot=2 -> 2,-1,2
+order.2,-1,3 slot=3 -> 2,-1,3
+order.2,-1,4 slot=0 -> 2,-1,4
+order.2,-1,5 slot=1 -> 2,-1,5
+order.2,0,-1 slot=0 -> 0,2,-1
+order.2,0,0 slot=1 -> 0,4,3
+order.2,0,1 slot=2 -> 0,4,3
+order.2,0,2 slot=3 -> 0,4,3
+order.2,0,3 slot=0 -> 0,4,3
+order.2,0,4 slot=1 -> 0,4,3
+order.2,0,5 slot=2 -> 0,4,5
+order.2,1,-1 slot=1 -> 1,2,-1
+order.2,1,0 slot=2 -> 0,4,3
+order.2,1,1 slot=3 -> 0,4,3
+order.2,1,2 slot=0 -> 0,4,3
+order.2,1,3 slot=1 -> 0,4,3
+order.2,1,4 slot=2 -> 0,4,3
+order.2,1,5 slot=3 -> 0,4,5
+order.2,2,-1 slot=2 -> 2,2,-1
+order.2,2,0 slot=3 -> 0,4,3
+order.2,2,1 slot=0 -> 0,4,3
+order.2,2,2 slot=1 -> 0,4,3
+order.2,2,3 slot=2 -> 0,4,3
+order.2,2,4 slot=3 -> 0,4,3
+order.2,2,5 slot=0 -> 0,4,5
+order.2,3,-1 slot=3 -> 3,2,-1
+order.2,3,0 slot=0 -> 0,4,3
+order.2,3,1 slot=1 -> 0,4,3
+order.2,3,2 slot=2 -> 0,4,3
+order.2,3,3 slot=3 -> 0,4,3
+order.2,3,4 slot=0 -> 0,4,3
+order.2,3,5 slot=1 -> 0,4,5
+order.2,4,-1 slot=0 -> 4,2,-1
+order.2,4,0 slot=1 -> 0,4,3
+order.2,4,1 slot=2 -> 0,4,3
+order.2,4,2 slot=3 -> 0,4,3
+order.2,4,3 slot=0 -> 0,4,3
+order.2,4,4 slot=1 -> 0,4,3
+order.2,4,5 slot=2 -> 0,4,5
+order.2,5,-1 slot=1 -> 5,2,-1
+order.2,5,0 slot=2 -> 0,4,5
+order.2,5,1 slot=3 -> 0,4,5
+order.2,5,2 slot=0 -> 0,4,5
+order.2,5,3 slot=1 -> 0,4,5
+order.2,5,4 slot=2 -> 0,4,5
+order.2,5,5 slot=3 -> 0,4,5
+order.3,-1,-1 slot=0 -> 3,-1,-1
+order.3,-1,0 slot=1 -> 3,-1,0
+order.3,-1,1 slot=2 -> 3,-1,1
+order.3,-1,2 slot=3 -> 3,-1,2
+order.3,-1,3 slot=0 -> 3,-1,3
+order.3,-1,4 slot=1 -> 3,-1,4
+order.3,-1,5 slot=2 -> 3,-1,5
+order.3,0,-1 slot=1 -> 0,3,-1
+order.3,0,0 slot=2 -> 0,4,3
+order.3,0,1 slot=3 -> 0,4,3
+order.3,0,2 slot=0 -> 0,4,3
+order.3,0,3 slot=1 -> 0,4,3
+order.3,0,4 slot=2 -> 0,4,3
+order.3,0,5 slot=3 -> 0,4,5
+order.3,1,0 slot=3 -> 0,4,3
+order.3,1,1 slot=0 -> 0,4,3
+order.3,1,2 slot=1 -> 0,4,3
+order.3,1,3 slot=2 -> 0,4,3
+order.3,1,4 slot=3 -> 0,4,3
+order.3,1,5 slot=0 -> 0,4,5
+order.3,2,-1 slot=3 -> 3,2,-1
+order.3,2,0 slot=0 -> 0,4,3
+order.3,2,1 slot=1 -> 0,4,3
+order.3,2,2 slot=2 -> 0,4,3
+order.3,2,3 slot=3 -> 0,4,3
+order.3,2,4 slot=0 -> 0,4,3
+order.3,2,5 slot=1 -> 0,4,5
+order.3,3,0 slot=1 -> 0,4,3
+order.3,3,1 slot=2 -> 0,4,3
+order.3,3,2 slot=3 -> 0,4,3
+order.3,3,3 slot=0 -> 0,4,3
+order.3,3,4 slot=1 -> 0,4,3
+order.3,3,5 slot=2 -> 0,4,5
+order.3,4,-1 slot=1 -> 3,4,-1
+order.3,4,0 slot=2 -> 0,4,3
+order.3,4,1 slot=3 -> 0,4,3
+order.3,4,2 slot=0 -> 0,4,3
+order.3,4,3 slot=1 -> 0,4,3
+order.3,4,4 slot=2 -> 0,4,3
+order.3,4,5 slot=3 -> 0,4,5
+order.3,5,-1 slot=2 -> 3,5,-1
+order.3,5,0 slot=3 -> 0,4,5
+order.3,5,1 slot=0 -> 0,4,5
+order.3,5,2 slot=1 -> 0,4,5
+order.3,5,3 slot=2 -> 0,4,5
+order.3,5,4 slot=3 -> 0,4,5
+order.3,5,5 slot=0 -> 0,4,5
+order.4,-1,-1 slot=1 -> 4,-1,-1
+order.4,-1,0 slot=2 -> 4,-1,0
+order.4,-1,1 slot=3 -> 4,-1,1
+order.4,-1,2 slot=0 -> 4,-1,2
+order.4,-1,3 slot=1 -> 4,-1,3
+order.4,-1,4 slot=2 -> 4,-1,4
+order.4,-1,5 slot=3 -> 4,-1,5
+order.4,0,-1 slot=2 -> 0,4,-1
+order.4,0,0 slot=3 -> 0,4,3
+order.4,0,1 slot=0 -> 0,4,3
+order.4,0,2 slot=1 -> 0,4,3
+order.4,0,3 slot=2 -> 0,4,3
+order.4,0,4 slot=3 -> 0,4,3
+order.4,0,5 slot=0 -> 0,4,5
+order.4,1,0 slot=0 -> 0,4,3
+order.4,1,1 slot=1 -> 0,4,3
+order.4,1,2 slot=2 -> 0,4,3
+order.4,1,3 slot=3 -> 0,4,3
+order.4,1,4 slot=0 -> 0,4,3
+order.4,1,5 slot=1 -> 0,4,5
+order.4,2,0 slot=1 -> 0,4,3
+order.4,2,1 slot=2 -> 0,4,3
+order.4,2,2 slot=3 -> 0,4,3
+order.4,2,3 slot=0 -> 0,4,3
+order.4,2,4 slot=1 -> 0,4,3
+order.4,2,5 slot=2 -> 0,4,5
+order.4,3,-1 slot=1 -> 3,4,-1
+order.4,3,0 slot=2 -> 0,4,3
+order.4,3,1 slot=3 -> 0,4,3
+order.4,3,2 slot=0 -> 0,4,3
+order.4,3,3 slot=1 -> 0,4,3
+order.4,3,4 slot=2 -> 0,4,3
+order.4,3,5 slot=3 -> 0,4,5
+order.4,4,0 slot=3 -> 0,4,3
+order.4,4,1 slot=0 -> 0,4,3
+order.4,4,2 slot=1 -> 0,4,3
+order.4,4,3 slot=2 -> 0,4,3
+order.4,4,4 slot=3 -> 0,4,3
+order.4,4,5 slot=0 -> 0,4,5
+order.4,5,-1 slot=3 -> 4,5,-1
+order.4,5,0 slot=0 -> 0,4,5
+order.4,5,1 slot=1 -> 0,4,5
+order.4,5,2 slot=2 -> 0,4,5
+order.4,5,3 slot=3 -> 0,4,5
+order.4,5,4 slot=0 -> 0,4,5
+order.4,5,5 slot=1 -> 0,4,5
+order.5,-1,-1 slot=2 -> 5,-1,-1
+order.5,-1,0 slot=3 -> 5,-1,0
+order.5,-1,1 slot=0 -> 5,-1,1
+order.5,-1,2 slot=1 -> 5,-1,2
+order.5,-1,3 slot=2 -> 5,-1,3
+order.5,-1,4 slot=3 -> 5,-1,4
+order.5,-1,5 slot=0 -> 5,-1,5
+order.5,0,-1 slot=3 -> 0,5,-1
+order.5,0,0 slot=0 -> 0,4,5
+order.5,0,1 slot=1 -> 0,4,5
+order.5,0,2 slot=2 -> 0,4,5
+order.5,0,3 slot=3 -> 0,4,5
+order.5,0,4 slot=0 -> 0,4,5
+order.5,0,5 slot=1 -> 0,4,5
+order.5,1,0 slot=1 -> 0,4,5
+order.5,1,1 slot=2 -> 0,4,5
+order.5,1,2 slot=3 -> 0,4,5
+order.5,1,3 slot=0 -> 0,4,5
+order.5,1,4 slot=1 -> 0,4,5
+order.5,1,5 slot=2 -> 0,4,5
+order.5,2,0 slot=2 -> 0,4,5
+order.5,2,1 slot=3 -> 0,4,5
+order.5,2,2 slot=0 -> 0,4,5
+order.5,2,3 slot=1 -> 0,4,5
+order.5,2,4 slot=2 -> 0,4,5
+order.5,2,5 slot=3 -> 0,4,5
+order.5,3,-1 slot=2 -> 3,5,-1
+order.5,3,0 slot=3 -> 0,4,5
+order.5,3,1 slot=0 -> 0,4,5
+order.5,3,2 slot=1 -> 0,4,5
+order.5,3,3 slot=2 -> 0,4,5
+order.5,3,4 slot=3 -> 0,4,5
+order.5,3,5 slot=0 -> 0,4,5
+order.5,4,-1 slot=3 -> 4,5,-1
+order.5,4,0 slot=0 -> 0,4,5
+order.5,4,1 slot=1 -> 0,4,5
+order.5,4,2 slot=2 -> 0,4,5
+order.5,4,3 slot=3 -> 0,4,5
+order.5,4,4 slot=0 -> 0,4,5
+order.5,4,5 slot=1 -> 0,4,5
+order.5,5,0 slot=1 -> 0,4,5
+order.5,5,1 slot=2 -> 0,4,5
+order.5,5,2 slot=3 -> 0,4,5
+order.5,5,3 slot=0 -> 0,4,5
+order.5,5,4 slot=1 -> 0,4,5
+order.5,5,5 slot=2 -> 0,4,5
+11f24: cases that changed data outside the record 0
+perm.m0.r0.c0,0 ret=1 f=1,1,1,1,1,1, tail=5555,5555
+perm.m0.r1.c0,0 ret=1 f=1,0,1,1,1,1, tail=5555,5555
+perm.m0.r2.c0,0 ret=1 f=1,0,0,1,0,1, tail=5555,5555
+perm.m0.r3.c0,0 ret=1 f=1,0,0,1,0,1, tail=5555,5555
+perm.m0.r4.c0,0 ret=1 f=1,0,0,1,0,1, tail=5555,5555
+perm.m0.r5.c0,0 ret=1 f=1,0,1,1,1,1, tail=5555,5555
+perm.m1.r0.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r0.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r0.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r0.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r0.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r0.c5,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r1.c0,0 ret=1 f=0,0,0,1,1,1, tail=5555,5555
+perm.m1.r1.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r1.c2,0 ret=1 f=0,0,0,1,0,0, tail=5555,5555
+perm.m1.r1.c3,0 ret=1 f=1,0,1,0,1,0, tail=5555,5555
+perm.m1.r1.c4,0 ret=1 f=1,0,0,1,0,1, tail=5555,5555
+perm.m1.r1.c5,0 ret=1 f=1,0,0,0,1,0, tail=5555,5555
+perm.m1.r2.c0,0 ret=1 f=0,0,0,0,0,1, tail=5555,5555
+perm.m1.r2.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r2.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r2.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r2.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r2.c5,0 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m1.r3.c0,0 ret=1 f=0,0,0,1,0,1, tail=5555,5555
+perm.m1.r3.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r3.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r3.c3,0 ret=1 f=1,0,0,0,0,1, tail=5555,5555
+perm.m1.r3.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r3.c5,0 ret=1 f=1,0,0,1,0,0, tail=5555,5555
+perm.m1.r4.c0,0 ret=1 f=0,0,0,1,0,1, tail=5555,5555
+perm.m1.r4.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r4.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r4.c3,0 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m1.r4.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r4.c5,0 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m1.r5.c0,0 ret=1 f=0,0,0,0,1,1, tail=5555,5555
+perm.m1.r5.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r5.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r5.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m1.r5.c4,0 ret=1 f=1,0,0,0,0,1, tail=5555,5555
+perm.m1.r5.c5,0 ret=1 f=1,0,0,0,1,0, tail=5555,5555
+perm.m2.r0.c-1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c-1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c-1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c-1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c-1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c-1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c-1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c0,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c2,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c3,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c4,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r0.c5,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c-1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c0,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c0,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c0,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c0,3 ret=1 f=0,0,0,0,1,0, tail=5555,5555
+perm.m2.r1.c0,4 ret=1 f=0,0,0,1,0,1, tail=5555,5555
+perm.m2.r1.c0,5 ret=1 f=0,0,0,0,1,0, tail=5555,5555
+perm.m2.r1.c1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c2,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c3,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c3,0 ret=1 f=0,0,0,0,1,0, tail=5555,5555
+perm.m2.r1.c3,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c3,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c3,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c3,4 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c3,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c4,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c4,0 ret=1 f=0,0,0,1,0,1, tail=5555,5555
+perm.m2.r1.c4,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c4,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c4,3 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c4,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c4,5 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c5,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c5,0 ret=1 f=0,0,0,1,1,0, tail=5555,5555
+perm.m2.r1.c5,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c5,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c5,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c5,4 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m2.r1.c5,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c-1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c0,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c2,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c3,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c4,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r2.c5,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c-1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c0,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c2,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c3,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c4,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r3.c5,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c-1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c0,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c2,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c3,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c4,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r4.c5,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c-1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c0,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c0,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c0,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c0,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c0,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c0,4 ret=1 f=0,0,0,0,0,1, tail=5555,5555
+perm.m2.r5.c0,5 ret=1 f=0,0,0,0,1,0, tail=5555,5555
+perm.m2.r5.c1,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c1,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c1,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c1,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c1,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c1,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c1,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c2,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,0 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c3,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c4,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c4,0 ret=1 f=0,0,0,0,0,1, tail=5555,5555
+perm.m2.r5.c4,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c4,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c4,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c4,4 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c4,5 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c5,-1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c5,0 ret=1 f=0,0,0,0,1,0, tail=5555,5555
+perm.m2.r5.c5,1 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c5,2 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c5,3 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c5,4 ret=1 f=1,0,0,0,0,0, tail=5555,5555
+perm.m2.r5.c5,5 ret=0 f=0,0,0,0,0,0, tail=5555,5555
+12198: cases that changed module data        0
+open.-1,-1,-1 f=111111 tail=5555,5555
+open.-1,-1,0 f=111111 tail=5555,5555
+open.-1,-1,1 f=111111 tail=5555,5555
+open.-1,-1,2 f=111111 tail=5555,5555
+open.-1,-1,3 f=111111 tail=5555,5555
+open.-1,-1,4 f=111111 tail=5555,5555
+open.-1,-1,5 f=011111 tail=5555,5555
+open.-1,0,-1 f=111111 tail=5555,5555
+open.-1,0,0 f=111111 tail=5555,5555
+open.-1,0,1 f=111111 tail=5555,5555
+open.-1,0,2 f=111111 tail=5555,5555
+open.-1,0,3 f=111111 tail=5555,5555
+open.-1,0,4 f=111111 tail=5555,5555
+open.-1,0,5 f=011111 tail=5555,5555
+open.-1,1,-1 f=111111 tail=5555,5555
+open.-1,1,0 f=111111 tail=5555,5555
+open.-1,1,1 f=111111 tail=5555,5555
+open.-1,1,2 f=111111 tail=5555,5555
+open.-1,1,3 f=111111 tail=5555,5555
+open.-1,1,4 f=111111 tail=5555,5555
+open.-1,1,5 f=011111 tail=5555,5555
+open.-1,2,-1 f=101010 tail=5555,5555
+open.-1,2,0 f=101010 tail=5555,5555
+open.-1,2,1 f=101010 tail=5555,5555
+open.-1,2,2 f=101010 tail=5555,5555
+open.-1,2,3 f=101010 tail=5555,5555
+open.-1,2,4 f=101010 tail=5555,5555
+open.-1,2,5 f=001010 tail=5555,5555
+open.-1,3,-1 f=111111 tail=5555,5555
+open.-1,3,0 f=111111 tail=5555,5555
+open.-1,3,1 f=111111 tail=5555,5555
+open.-1,3,2 f=111111 tail=5555,5555
+open.-1,3,3 f=111111 tail=5555,5555
+open.-1,3,4 f=111111 tail=5555,5555
+open.-1,3,5 f=011111 tail=5555,5555
+open.-1,4,-1 f=111111 tail=5555,5555
+open.-1,4,0 f=111111 tail=5555,5555
+open.-1,4,1 f=111111 tail=5555,5555
+open.-1,4,2 f=111111 tail=5555,5555
+open.-1,4,3 f=111111 tail=5555,5555
+open.-1,4,4 f=111111 tail=5555,5555
+open.-1,4,5 f=011111 tail=5555,5555
+open.-1,5,-1 f=011111 tail=5555,5555
+open.-1,5,0 f=011111 tail=5555,5555
+open.-1,5,1 f=011111 tail=5555,5555
+open.-1,5,2 f=011111 tail=5555,5555
+open.-1,5,3 f=011111 tail=5555,5555
+open.-1,5,4 f=011111 tail=5555,5555
+open.-1,5,5 f=011111 tail=5555,5555
+open.0,-1,-1 f=111111 tail=5555,5555
+open.0,-1,0 f=111111 tail=5555,5555
+open.0,-1,1 f=111111 tail=5555,5555
+open.0,-1,2 f=111111 tail=5555,5555
+open.0,-1,3 f=111111 tail=5555,5555
+open.0,-1,4 f=111111 tail=5555,5555
+open.0,-1,5 f=011111 tail=5555,5555
+open.0,0,-1 f=111111 tail=5555,5555
+open.0,0,0 f=111111 tail=5555,5555
+open.0,0,1 f=111111 tail=5555,5555
+open.0,0,2 f=111111 tail=5555,5555
+open.0,0,3 f=111111 tail=5555,5555
+open.0,0,4 f=111111 tail=5555,5555
+open.0,0,5 f=011111 tail=5555,5555
+open.0,1,-1 f=111111 tail=5555,5555
+open.0,1,0 f=111111 tail=5555,5555
+open.0,1,1 f=111111 tail=5555,5555
+open.0,1,2 f=111111 tail=5555,5555
+open.0,1,3 f=111111 tail=5555,5555
+open.0,1,4 f=111111 tail=5555,5555
+open.0,1,5 f=011111 tail=5555,5555
+open.0,2,-1 f=101010 tail=5555,5555
+open.0,2,0 f=101010 tail=5555,5555
+open.0,2,1 f=101010 tail=5555,5555
+open.0,2,2 f=101010 tail=5555,5555
+open.0,2,3 f=101010 tail=5555,5555
+open.0,2,4 f=101010 tail=5555,5555
+open.0,2,5 f=001010 tail=5555,5555
+open.0,3,-1 f=111111 tail=5555,5555
+open.0,3,0 f=111111 tail=5555,5555
+open.0,3,1 f=111111 tail=5555,5555
+open.0,3,2 f=111111 tail=5555,5555
+open.0,3,3 f=111111 tail=5555,5555
+open.0,3,4 f=111111 tail=5555,5555
+open.0,3,5 f=011111 tail=5555,5555
+open.0,4,-1 f=111111 tail=5555,5555
+open.0,4,0 f=111111 tail=5555,5555
+open.0,4,1 f=111111 tail=5555,5555
+open.0,4,2 f=111111 tail=5555,5555
+open.0,4,3 f=111111 tail=5555,5555
+open.0,4,4 f=111111 tail=5555,5555
+open.0,4,5 f=011111 tail=5555,5555
+open.0,5,-1 f=011111 tail=5555,5555
+open.0,5,0 f=011111 tail=5555,5555
+open.0,5,1 f=011111 tail=5555,5555
+open.0,5,2 f=011111 tail=5555,5555
+open.0,5,3 f=011111 tail=5555,5555
+open.0,5,4 f=011111 tail=5555,5555
+open.0,5,5 f=011111 tail=5555,5555
+open.1,-1,-1 f=100000 tail=5555,5555
+open.1,-1,0 f=100000 tail=5555,5555
+open.1,-1,1 f=100000 tail=5555,5555
+open.1,-1,2 f=100000 tail=5555,5555
+open.1,-1,3 f=100000 tail=5555,5555
+open.1,-1,4 f=100000 tail=5555,5555
+open.1,-1,5 f=100000 tail=5555,5555
+open.1,0,-1 f=100000 tail=5555,5555
+open.1,0,0 f=100000 tail=5555,5555
+open.1,0,1 f=100000 tail=5555,5555
+open.1,0,2 f=100000 tail=5555,5555
+open.1,0,3 f=100000 tail=5555,5555
+open.1,0,4 f=100000 tail=5555,5555
+open.1,0,5 f=100000 tail=5555,5555
+open.1,1,-1 f=100000 tail=5555,5555
+open.1,1,0 f=100000 tail=5555,5555
+open.1,1,1 f=100000 tail=5555,5555
+open.1,1,2 f=100000 tail=5555,5555
+open.1,1,3 f=100000 tail=5555,5555
+open.1,1,4 f=100000 tail=5555,5555
+open.1,1,5 f=100000 tail=5555,5555
+open.1,2,-1 f=100000 tail=5555,5555
+open.1,2,0 f=100000 tail=5555,5555
+open.1,2,1 f=100000 tail=5555,5555
+open.1,2,2 f=100000 tail=5555,5555
+open.1,2,3 f=100000 tail=5555,5555
+open.1,2,4 f=100000 tail=5555,5555
+open.1,2,5 f=100000 tail=5555,5555
+open.1,3,-1 f=100000 tail=5555,5555
+open.1,3,0 f=100000 tail=5555,5555
+open.1,3,1 f=100000 tail=5555,5555
+open.1,3,2 f=100000 tail=5555,5555
+open.1,3,3 f=100000 tail=5555,5555
+open.1,3,4 f=100000 tail=5555,5555
+open.1,3,5 f=100000 tail=5555,5555
+open.1,4,-1 f=100000 tail=5555,5555
+open.1,4,0 f=100000 tail=5555,5555
+open.1,4,1 f=100000 tail=5555,5555
+open.1,4,2 f=100000 tail=5555,5555
+open.1,4,3 f=100000 tail=5555,5555
+open.1,4,4 f=100000 tail=5555,5555
+open.1,4,5 f=100000 tail=5555,5555
+open.1,5,-1 f=100000 tail=5555,5555
+open.1,5,0 f=100000 tail=5555,5555
+open.1,5,1 f=100000 tail=5555,5555
+open.1,5,2 f=100000 tail=5555,5555
+open.1,5,3 f=100000 tail=5555,5555
+open.1,5,4 f=100000 tail=5555,5555
+open.1,5,5 f=100000 tail=5555,5555
+open.2,-1,-1 f=101010 tail=5555,5555
+open.2,-1,0 f=101010 tail=5555,5555
+open.2,-1,1 f=101010 tail=5555,5555
+open.2,-1,2 f=101010 tail=5555,5555
+open.2,-1,3 f=101010 tail=5555,5555
+open.2,-1,4 f=101010 tail=5555,5555
+open.2,-1,5 f=001010 tail=5555,5555
+open.2,0,-1 f=101010 tail=5555,5555
+open.2,0,0 f=101010 tail=5555,5555
+open.2,0,1 f=101010 tail=5555,5555
+open.2,0,2 f=101010 tail=5555,5555
+open.2,0,3 f=101010 tail=5555,5555
+open.2,0,4 f=101010 tail=5555,5555
+open.2,0,5 f=001010 tail=5555,5555
+open.2,1,-1 f=101010 tail=5555,5555
+open.2,1,0 f=101010 tail=5555,5555
+open.2,1,1 f=101010 tail=5555,5555
+open.2,1,2 f=101010 tail=5555,5555
+open.2,1,3 f=101010 tail=5555,5555
+open.2,1,4 f=101010 tail=5555,5555
+open.2,1,5 f=001010 tail=5555,5555
+open.2,2,-1 f=101010 tail=5555,5555
+open.2,2,0 f=101010 tail=5555,5555
+open.2,2,1 f=101010 tail=5555,5555
+open.2,2,2 f=101010 tail=5555,5555
+open.2,2,3 f=101010 tail=5555,5555
+open.2,2,4 f=101010 tail=5555,5555
+open.2,2,5 f=001010 tail=5555,5555
+open.2,3,-1 f=101010 tail=5555,5555
+open.2,3,0 f=101010 tail=5555,5555
+open.2,3,1 f=101010 tail=5555,5555
+open.2,3,2 f=101010 tail=5555,5555
+open.2,3,3 f=101010 tail=5555,5555
+open.2,3,4 f=101010 tail=5555,5555
+open.2,3,5 f=001010 tail=5555,5555
+open.2,4,-1 f=101010 tail=5555,5555
+open.2,4,0 f=101010 tail=5555,5555
+open.2,4,1 f=101010 tail=5555,5555
+open.2,4,2 f=101010 tail=5555,5555
+open.2,4,3 f=101010 tail=5555,5555
+open.2,4,4 f=101010 tail=5555,5555
+open.2,4,5 f=001010 tail=5555,5555
+open.2,5,-1 f=001010 tail=5555,5555
+open.2,5,0 f=001010 tail=5555,5555
+open.2,5,1 f=001010 tail=5555,5555
+open.2,5,2 f=001010 tail=5555,5555
+open.2,5,3 f=001010 tail=5555,5555
+open.2,5,4 f=001010 tail=5555,5555
+open.2,5,5 f=001010 tail=5555,5555
+open.3,-1,-1 f=111111 tail=5555,5555
+open.3,-1,0 f=111111 tail=5555,5555
+open.3,-1,1 f=111111 tail=5555,5555
+open.3,-1,2 f=111111 tail=5555,5555
+open.3,-1,3 f=111111 tail=5555,5555
+open.3,-1,4 f=111111 tail=5555,5555
+open.3,-1,5 f=011111 tail=5555,5555
+open.3,0,-1 f=111111 tail=5555,5555
+open.3,0,0 f=111111 tail=5555,5555
+open.3,0,1 f=111111 tail=5555,5555
+open.3,0,2 f=111111 tail=5555,5555
+open.3,0,3 f=111111 tail=5555,5555
+open.3,0,4 f=111111 tail=5555,5555
+open.3,0,5 f=011111 tail=5555,5555
+open.3,1,-1 f=111111 tail=5555,5555
+open.3,1,0 f=111111 tail=5555,5555
+open.3,1,1 f=111111 tail=5555,5555
+open.3,1,2 f=111111 tail=5555,5555
+open.3,1,3 f=111111 tail=5555,5555
+open.3,1,4 f=111111 tail=5555,5555
+open.3,1,5 f=011111 tail=5555,5555
+open.3,2,-1 f=101010 tail=5555,5555
+open.3,2,0 f=101010 tail=5555,5555
+open.3,2,1 f=101010 tail=5555,5555
+open.3,2,2 f=101010 tail=5555,5555
+open.3,2,3 f=101010 tail=5555,5555
+open.3,2,4 f=101010 tail=5555,5555
+open.3,2,5 f=001010 tail=5555,5555
+open.3,3,-1 f=111111 tail=5555,5555
+open.3,3,0 f=111111 tail=5555,5555
+open.3,3,1 f=111111 tail=5555,5555
+open.3,3,2 f=111111 tail=5555,5555
+open.3,3,3 f=111111 tail=5555,5555
+open.3,3,4 f=111111 tail=5555,5555
+open.3,3,5 f=011111 tail=5555,5555
+open.3,4,-1 f=111111 tail=5555,5555
+open.3,4,0 f=111111 tail=5555,5555
+open.3,4,1 f=111111 tail=5555,5555
+open.3,4,2 f=111111 tail=5555,5555
+open.3,4,3 f=111111 tail=5555,5555
+open.3,4,4 f=111111 tail=5555,5555
+open.3,4,5 f=011111 tail=5555,5555
+open.3,5,-1 f=011111 tail=5555,5555
+open.3,5,0 f=011111 tail=5555,5555
+open.3,5,1 f=011111 tail=5555,5555
+open.3,5,2 f=011111 tail=5555,5555
+open.3,5,3 f=011111 tail=5555,5555
+open.3,5,4 f=011111 tail=5555,5555
+open.3,5,5 f=011111 tail=5555,5555
+open.4,-1,-1 f=111111 tail=5555,5555
+open.4,-1,0 f=111111 tail=5555,5555
+open.4,-1,1 f=111111 tail=5555,5555
+open.4,-1,2 f=111111 tail=5555,5555
+open.4,-1,3 f=111111 tail=5555,5555
+open.4,-1,4 f=111111 tail=5555,5555
+open.4,-1,5 f=011111 tail=5555,5555
+open.4,0,-1 f=111111 tail=5555,5555
+open.4,0,0 f=111111 tail=5555,5555
+open.4,0,1 f=111111 tail=5555,5555
+open.4,0,2 f=111111 tail=5555,5555
+open.4,0,3 f=111111 tail=5555,5555
+open.4,0,4 f=111111 tail=5555,5555
+open.4,0,5 f=011111 tail=5555,5555
+open.4,1,-1 f=111111 tail=5555,5555
+open.4,1,0 f=111111 tail=5555,5555
+open.4,1,1 f=111111 tail=5555,5555
+open.4,1,2 f=111111 tail=5555,5555
+open.4,1,3 f=111111 tail=5555,5555
+open.4,1,4 f=111111 tail=5555,5555
+open.4,1,5 f=011111 tail=5555,5555
+open.4,2,-1 f=101010 tail=5555,5555
+open.4,2,0 f=101010 tail=5555,5555
+open.4,2,1 f=101010 tail=5555,5555
+open.4,2,2 f=101010 tail=5555,5555
+open.4,2,3 f=101010 tail=5555,5555
+open.4,2,4 f=101010 tail=5555,5555
+open.4,2,5 f=001010 tail=5555,5555
+open.4,3,-1 f=111111 tail=5555,5555
+open.4,3,0 f=111111 tail=5555,5555
+open.4,3,1 f=111111 tail=5555,5555
+open.4,3,2 f=111111 tail=5555,5555
+open.4,3,3 f=111111 tail=5555,5555
+open.4,3,4 f=111111 tail=5555,5555
+open.4,3,5 f=011111 tail=5555,5555
+open.4,4,-1 f=111111 tail=5555,5555
+open.4,4,0 f=111111 tail=5555,5555
+open.4,4,1 f=111111 tail=5555,5555
+open.4,4,2 f=111111 tail=5555,5555
+open.4,4,3 f=111111 tail=5555,5555
+open.4,4,4 f=111111 tail=5555,5555
+open.4,4,5 f=011111 tail=5555,5555
+open.4,5,-1 f=011111 tail=5555,5555
+open.4,5,0 f=011111 tail=5555,5555
+open.4,5,1 f=011111 tail=5555,5555
+open.4,5,2 f=011111 tail=5555,5555
+open.4,5,3 f=011111 tail=5555,5555
+open.4,5,4 f=011111 tail=5555,5555
+open.4,5,5 f=011111 tail=5555,5555
+open.5,-1,-1 f=011111 tail=5555,5555
+open.5,-1,0 f=011111 tail=5555,5555
+open.5,-1,1 f=011111 tail=5555,5555
+open.5,-1,2 f=011111 tail=5555,5555
+open.5,-1,3 f=011111 tail=5555,5555
+open.5,-1,4 f=011111 tail=5555,5555
+open.5,-1,5 f=011111 tail=5555,5555
+open.5,0,-1 f=011111 tail=5555,5555
+open.5,0,0 f=011111 tail=5555,5555
+open.5,0,1 f=011111 tail=5555,5555
+open.5,0,2 f=011111 tail=5555,5555
+open.5,0,3 f=011111 tail=5555,5555
+open.5,0,4 f=011111 tail=5555,5555
+open.5,0,5 f=011111 tail=5555,5555
+open.5,1,-1 f=011111 tail=5555,5555
+open.5,1,0 f=011111 tail=5555,5555
+open.5,1,1 f=011111 tail=5555,5555
+open.5,1,2 f=011111 tail=5555,5555
+open.5,1,3 f=011111 tail=5555,5555
+open.5,1,4 f=011111 tail=5555,5555
+open.5,1,5 f=011111 tail=5555,5555
+open.5,2,-1 f=001010 tail=5555,5555
+open.5,2,0 f=001010 tail=5555,5555
+open.5,2,1 f=001010 tail=5555,5555
+open.5,2,2 f=001010 tail=5555,5555
+open.5,2,3 f=001010 tail=5555,5555
+open.5,2,4 f=001010 tail=5555,5555
+open.5,2,5 f=001010 tail=5555,5555
+open.5,3,-1 f=011111 tail=5555,5555
+open.5,3,0 f=011111 tail=5555,5555
+open.5,3,1 f=011111 tail=5555,5555
+open.5,3,2 f=011111 tail=5555,5555
+open.5,3,3 f=011111 tail=5555,5555
+open.5,3,4 f=011111 tail=5555,5555
+open.5,3,5 f=011111 tail=5555,5555
+open.5,4,-1 f=011111 tail=5555,5555
+open.5,4,0 f=011111 tail=5555,5555
+open.5,4,1 f=011111 tail=5555,5555
+open.5,4,2 f=011111 tail=5555,5555
+open.5,4,3 f=011111 tail=5555,5555
+open.5,4,4 f=011111 tail=5555,5555
+open.5,4,5 f=011111 tail=5555,5555
+open.5,5,-1 f=011111 tail=5555,5555
+open.5,5,0 f=011111 tail=5555,5555
+open.5,5,1 f=011111 tail=5555,5555
+open.5,5,2 f=011111 tail=5555,5555
+open.5,5,3 f=011111 tail=5555,5555
+open.5,5,4 f=011111 tail=5555,5555
+open.5,5,5 f=011111 tail=5555,5555
+128e4: cases that changed module data        0
+step.a-8 crc=752fbf5f
+step.a-7 crc=d88f48ca
+step.a-6 crc=190f3ec1
+step.a-5 crc=3191f2d4
+step.a-4 crc=fb9bf63d
+step.a-3 crc=6b3e3ca5
+step.a-2 crc=d7924893
+step.a-1 crc=93a4e6da
+step.a0 crc=4a54e96b
+step.a1 crc=bbcd67c8
+step.a2 crc=7cdef405
+step.a3 crc=c525cfe5
+step.a4 crc=bdbd9187
+step.a5 crc=959fe4ec
+step.a6 crc=e2f9e547
+step.a7 crc=1dc13a6f
+step.a8 crc=58b68122
+step.a9 crc=7d7de214
+step.a10 crc=f04e9631
+step.a11 crc=866c06aa
+step.a12 crc=6316d2bd
+step.a13 crc=c5438d6d
+step.a14 crc=fabd468f
+step.a15 crc=f5f71d78
+step.a16 crc=99627038
+step.a17 crc=aebb011d
+step.a18 crc=15bfa328
+step.a19 crc=ba967495
+step.a20 crc=4eb927f9
+step.a21 crc=49ec5819
+step.a22 crc=fa66733e
+step.a23 crc=ea5a7019
+step.a24 crc=0a916586
+step.a25 crc=9c6a6072
+step.a26 crc=668fee86
+step.a27 crc=ced80f6c
+step.a28 crc=b891a7a8
+step.a29 crc=04948bdb
+step.a30 crc=15fcfe34
+step.20,4 -> 20,-2
+step.22,2 -> 20,-2
+step.-2,-2 -> 0,2
+step.-3,-1 -> 0,2
+step.23,1 -> 20,-2
+step.0,0 -> 0,0
+step.24,0 -> 20,-2
+step.-4,0 -> 0,2
+step.16,8 -> 20,-2
+14b00: nothing outside the 256 bytes changed 1
+ident.table identity=1 crc=29058c73
+PASSED
