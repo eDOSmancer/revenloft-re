@@ -1,4 +1,423 @@
-# mvid CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 7cfb30602013
+# mlib1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 244b379e4dfd
+handle.0 got=0
+colour.0 got=0
+cursor.0 x=0 y=-305419896 vars=0,-305419896
+handle.1 got=1
+colour.1 got=1
+cursor.1 x=1 y=305419896 vars=1,305419896
+handle.2 got=-1
+colour.2 got=-1
+cursor.2 x=-1 y=-32768 vars=-1,-32768
+handle.3 got=7
+colour.3 got=7
+cursor.3 x=7 y=32767 vars=7,32767
+handle.4 got=255
+colour.4 got=255
+cursor.4 x=255 y=256 vars=255,256
+handle.5 got=256
+colour.5 got=256
+cursor.5 x=256 y=255 vars=256,255
+handle.6 got=32767
+colour.6 got=32767
+cursor.6 x=32767 y=7 vars=32767,7
+handle.7 got=-32768
+colour.7 got=-32768
+cursor.7 x=-32768 y=-1 vars=-32768,-1
+handle.8 got=305419896
+colour.8 got=305419896
+cursor.8 x=305419896 y=1 vars=305419896,1
+handle.9 got=-305419896
+colour.9 got=-305419896
+cursor.9 x=-305419896 y=0 vars=-305419896,0
+imgsize.0.0 w=0 h=0 hi=00 size=8
+imgsize.0.1 w=0 h=0 hi=80 size=9
+imgsize.0.2 w=0 h=0 hi=7f size=8
+imgsize.0.3 w=0 h=0 hi=ff size=9
+imgsize.1.0 w=1 h=1 hi=00 size=9
+imgsize.1.1 w=1 h=1 hi=80 size=10
+imgsize.1.2 w=1 h=1 hi=7f size=9
+imgsize.1.3 w=1 h=1 hi=ff size=10
+imgsize.2.0 w=8 h=8 hi=00 size=72
+imgsize.2.1 w=8 h=8 hi=80 size=73
+imgsize.2.2 w=8 h=8 hi=7f size=72
+imgsize.2.3 w=8 h=8 hi=ff size=73
+imgsize.3.0 w=320 h=200 hi=00 size=64008
+imgsize.3.1 w=320 h=200 hi=80 size=64009
+imgsize.3.2 w=320 h=200 hi=7f size=64008
+imgsize.3.3 w=320 h=200 hi=ff size=64009
+imgsize.4.0 w=640 h=480 hi=00 size=45064
+imgsize.4.1 w=640 h=480 hi=80 size=45065
+imgsize.4.2 w=640 h=480 hi=7f size=45064
+imgsize.4.3 w=640 h=480 hi=ff size=45065
+imgsize.5.0 w=255 h=255 hi=00 size=65033
+imgsize.5.1 w=255 h=255 hi=80 size=65034
+imgsize.5.2 w=255 h=255 hi=7f size=65033
+imgsize.5.3 w=255 h=255 hi=ff size=65034
+imgsize.6.0 w=256 h=256 hi=00 size=8
+imgsize.6.1 w=256 h=256 hi=80 size=9
+imgsize.6.2 w=256 h=256 hi=7f size=8
+imgsize.6.3 w=256 h=256 hi=ff size=9
+imgsize.7.0 w=65535 h=1 hi=00 size=7
+imgsize.7.1 w=65535 h=1 hi=80 size=8
+imgsize.7.2 w=65535 h=1 hi=7f size=7
+imgsize.7.3 w=65535 h=1 hi=ff size=8
+imgsize.8.0 w=65535 h=65535 hi=00 size=9
+imgsize.8.1 w=65535 h=65535 hi=80 size=10
+imgsize.8.2 w=65535 h=65535 hi=7f size=9
+imgsize.8.3 w=65535 h=65535 hi=ff size=10
+imgsize.9.0 w=300 h=0 hi=00 size=8
+imgsize.9.1 w=300 h=0 hi=80 size=9
+imgsize.9.2 w=300 h=0 hi=7f size=8
+imgsize.9.3 w=300 h=0 hi=ff size=9
+shift.0.0 k=0 ret=same len=0 crc=d202ef8d
+shift.0.1 k=1 ret=same len=0 crc=d202ef8d
+shift.0.2 k=255 ret=same len=0 crc=d202ef8d
+shift.0.3 k=5 ret=same len=0 crc=d202ef8d
+shift.0.4 k=127 ret=same len=0 crc=d202ef8d
+shift.0.5 k=128 ret=same len=0 crc=d202ef8d
+shift.1.0 k=0 ret=same len=1 crc=a8bb6cbb
+shift.1.1 k=1 ret=same len=1 crc=83963f78
+shift.1.2 k=255 ret=same len=1 crc=b1a05dfa
+shift.1.3 k=5 ret=same len=1 crc=e7fafa7c
+shift.1.4 k=127 ret=same len=1 crc=8a23c5b1
+shift.1.5 k=128 ret=same len=1 crc=9338f4f0
+shift.2.0 k=0 ret=same len=12 crc=a023d38e
+shift.2.1 k=1 ret=same len=12 crc=8e40641a
+shift.2.2 k=255 ret=same len=12 crc=3a035976
+shift.2.3 k=5 ret=same len=12 crc=08c04385
+shift.2.4 k=127 ret=same len=12 crc=4e8bd1c2
+shift.2.5 k=128 ret=same len=12 crc=d4ab5b3a
+shift.3.0 k=0 ret=same len=4 crc=4ecd0a2b
+shift.3.1 k=1 ret=same len=3 crc=3f4eb22f
+shift.3.2 k=255 ret=same len=4 crc=d3a2ff33
+shift.3.3 k=5 ret=same len=4 crc=26c9ee60
+shift.3.4 k=127 ret=same len=4 crc=55ab7a51
+shift.3.5 k=128 ret=same len=2 crc=c8c48f49
+shift.4.0 k=0 ret=same len=3 crc=c0b8e8ef
+shift.4.1 k=1 ret=same len=3 crc=60ddd4fc
+shift.4.2 k=255 ret=same len=3 crc=17615014
+shift.4.3 k=5 ret=same len=3 crc=8fa4dd2c
+shift.4.4 k=127 ret=same len=3 crc=208e65e4
+shift.4.5 k=128 ret=same len=3 crc=f757dd1f
+shift of a null pointer returns it           0
+shift +k -k is identity                      0
+== mfile
+out=<>  print.0 len=0 tail=5a after=
+out=<A>  print.1 len=1 tail=5a after=A
+out=<no dollars>  print.2 len=10 tail=5a after=no dollars
+out=<a*b**c>  print.3 len=6 tail=5a after=a*b**c
+out=<*>  print.4 len=1 tail=5a after=*
+out=<****>  print.5 len=4 tail=5a after=****
+attr.0 got=0
+attr.15 got=15
+attr.30 got=30
+attr.45 got=45
+attr.60 got=60
+attr.75 got=75
+attr.90 got=90
+attr.105 got=105
+attr.120 got=120
+attr.135 got=135
+attr.150 got=150
+attr.165 got=165
+attr.180 got=180
+attr.195 got=195
+attr.210 got=210
+attr.225 got=225
+attr.240 got=240
+attr.255 got=255
+== msnd
+find.a0.b0 off=121
+find.a0.b1 off=-1
+find.a0.b2 off=-1
+find.a0.b4 off=-1
+find.a0.b5 off=-1
+find.a0.b9 off=-1
+find.a0.b127 off=-1
+find.a0.b128 off=-1
+find.a0.b255 off=-1
+find.a0.b256 off=-1
+find.a1.b0 off=-1
+find.a1.b1 off=-1
+find.a1.b2 off=-1
+find.a1.b4 off=-1
+find.a1.b5 off=-1
+find.a1.b9 off=-1
+find.a1.b127 off=-1
+find.a1.b128 off=-1
+find.a1.b255 off=-1
+find.a1.b256 off=-1
+find.a2.b0 off=-1
+find.a2.b1 off=100
+find.a2.b2 off=-1
+find.a2.b4 off=-1
+find.a2.b5 off=-1
+find.a2.b9 off=-1
+find.a2.b127 off=-1
+find.a2.b128 off=-1
+find.a2.b255 off=-1
+find.a2.b256 off=-1
+find.a4.b0 off=-1
+find.a4.b1 off=-1
+find.a4.b2 off=-1
+find.a4.b4 off=-1
+find.a4.b5 off=-1
+find.a4.b9 off=-1
+find.a4.b127 off=-1
+find.a4.b128 off=-1
+find.a4.b255 off=-1
+find.a4.b256 off=-1
+find.a5.b0 off=-1
+find.a5.b1 off=-1
+find.a5.b2 off=-1
+find.a5.b4 off=-1
+find.a5.b5 off=-1
+find.a5.b9 off=-1
+find.a5.b127 off=114
+find.a5.b128 off=-1
+find.a5.b255 off=-1
+find.a5.b256 off=-1
+find.a9.b0 off=-1
+find.a9.b1 off=-1
+find.a9.b2 off=-1
+find.a9.b4 off=-1
+find.a9.b5 off=-1
+find.a9.b9 off=128
+find.a9.b127 off=-1
+find.a9.b128 off=-1
+find.a9.b255 off=-1
+find.a9.b256 off=-1
+find.a127.b0 off=-1
+find.a127.b1 off=-1
+find.a127.b2 off=-1
+find.a127.b4 off=-1
+find.a127.b5 off=-1
+find.a127.b9 off=-1
+find.a127.b127 off=-1
+find.a127.b128 off=-1
+find.a127.b255 off=-1
+find.a127.b256 off=-1
+find.a128.b0 off=-1
+find.a128.b1 off=-1
+find.a128.b2 off=-1
+find.a128.b4 off=-1
+find.a128.b5 off=-1
+find.a128.b9 off=-1
+find.a128.b127 off=-1
+find.a128.b128 off=-1
+find.a128.b255 off=-1
+find.a128.b256 off=-1
+find.a255.b0 off=-1
+find.a255.b1 off=-1
+find.a255.b2 off=-1
+find.a255.b4 off=-1
+find.a255.b5 off=-1
+find.a255.b9 off=-1
+find.a255.b127 off=-1
+find.a255.b128 off=-1
+find.a255.b255 off=-1
+find.a255.b256 off=-1
+find.a256.b0 off=-1
+find.a256.b1 off=-1
+find.a256.b2 off=-1
+find.a256.b4 off=-1
+find.a256.b5 off=-1
+find.a256.b9 off=-1
+find.a256.b127 off=-1
+find.a256.b128 off=-1
+find.a256.b255 off=-1
+find.a256.b256 off=-1
+find terminated first: 0
+find a=0x80 entry: a=128 -> 0, a=-128 -> 0
+find a=0xfe entry: a=254 -> 0, a=0xfffe -> 0
+volume.v0.t0 got=0
+volume.v0.t1 got=0
+volume.v0.t2 got=0
+volume.v1.t0 got=1
+volume.v1.t1 got=1
+volume.v1.t2 got=1
+volume.v2.t0 got=-1
+volume.v2.t1 got=0
+volume.v2.t2 got=-1
+volume.v3.t0 got=99
+volume.v3.t1 got=89
+volume.v3.t2 got=99
+volume.v4.t0 got=100
+volume.v4.t1 got=90
+volume.v4.t2 got=100
+volume.v5.t0 got=101
+volume.v5.t1 got=91
+volume.v5.t2 got=101
+volume.v6.t0 got=12345
+volume.v6.t1 got=11111
+volume.v6.t2 got=12345
+volume.v7.t0 got=-12345
+volume.v7.t1 got=-11110
+volume.v7.t2 got=-12345
+volume.v8.t0 got=2147483647
+volume.v8.t1 got=0
+volume.v8.t2 got=2147483647
+set.0 ee74=0 ee7c=2147483647 get=1,2,3,2147483647
+setter 380dc                                 0
+set.1 ee74=1 ee7c=-12345 get=2,3,4,2147483647
+setter 380dc                                 1
+set.2 ee74=-1 ee7c=12345 get=0,1,2,2147483647
+setter 380dc                                 -1
+set.3 ee74=99 ee7c=101 get=100,101,102,2147483647
+setter 380dc                                 99
+set.4 ee74=100 ee7c=100 get=101,102,103,2147483647
+setter 380dc                                 100
+set.5 ee74=101 ee7c=99 get=102,103,104,2147483647
+setter 380dc                                 101
+set.6 ee74=12345 ee7c=-1 get=12346,12347,12348,2147483647
+setter 380dc                                 12345
+set.7 ee74=-12345 ee7c=1 get=-12344,-12343,-12342,2147483647
+setter 380dc                                 -12345
+set.8 ee74=2147483647 ee7c=0 get=-2147483648,-2147483647,-2147483646,2147483647
+setter 380dc                                 2147483647
+queue.en0.ch0.id-1.p0.n0 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p0.n1 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p0.n5 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p0.n9 rec=-1,111,0 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n0 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n1 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n5 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p1.n9 rec=-1,111,1 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n0 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n1 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n5 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p5.n9 rec=-1,111,5 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n0 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n1 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n5 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id-1.p9.n9 rec=-1,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n0 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n1 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n5 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p0.n9 rec=4,111,0 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n0 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n1 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n5 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p1.n9 rec=4,111,1 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n0 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n1 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n5 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p5.n9 rec=4,111,5 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n0 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n1 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n5 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch0.id4.p9.n9 rec=4,111,9 other=23133,23134,23135
+queue.en0.ch1.id-1.p0.n0 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p0.n1 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p0.n5 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p0.n9 rec=-1,111,0 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n0 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n1 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n5 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p1.n9 rec=-1,111,1 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n0 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n1 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n5 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p5.n9 rec=-1,111,5 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n0 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n1 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n5 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id-1.p9.n9 rec=-1,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n0 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n1 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n5 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p0.n9 rec=4,111,0 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n0 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n1 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n5 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p1.n9 rec=4,111,1 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n0 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n1 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n5 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p5.n9 rec=4,111,5 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n0 rec=4,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n1 rec=4,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n5 rec=4,111,9 other=23130,23131,23132
+queue.en0.ch1.id4.p9.n9 rec=4,111,9 other=23130,23131,23132
+queue.en1.ch0.id-1.p0.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p0.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p0.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p0.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p1.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p5.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id-1.p9.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n1 rec=4,111,0 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n5 rec=4,111,0 other=23133,23134,23135
+queue.en1.ch0.id4.p0.n9 rec=4,111,0 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n5 rec=4,111,1 other=23133,23134,23135
+queue.en1.ch0.id4.p1.n9 rec=4,111,1 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id4.p5.n9 rec=4,111,5 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n0 rec=77,88,0 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n1 rec=77,88,1 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n5 rec=77,88,5 other=23133,23134,23135
+queue.en1.ch0.id4.p9.n9 rec=77,88,9 other=23133,23134,23135
+queue.en1.ch1.id-1.p0.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p0.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p0.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p0.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p1.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p5.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id-1.p9.n9 rec=77,88,9 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n1 rec=4,111,0 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n5 rec=4,111,0 other=23130,23131,23132
+queue.en1.ch1.id4.p0.n9 rec=4,111,0 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n5 rec=4,111,1 other=23130,23131,23132
+queue.en1.ch1.id4.p1.n9 rec=4,111,1 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id4.p5.n9 rec=4,111,5 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n0 rec=77,88,0 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n1 rec=77,88,1 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n5 rec=77,88,5 other=23130,23131,23132
+queue.en1.ch1.id4.p9.n9 rec=77,88,9 other=23130,23131,23132
+empty stub returns
+stubs hit total=0
+== mkbd
+clear.0 bytes=10 00 30 40 50 60 flag=00
+accept.0 bytes=10 20 20 40 00 60 flag=70
+empty.0 bytes=10 20 30 40 50 60 flag=70
+clear.1 bytes=11 00 31 41 51 61 flag=00
+accept.1 bytes=11 21 21 41 00 61 flag=71
+empty.1 bytes=11 21 31 41 51 61 flag=71
+clear.2 bytes=12 00 32 42 52 62 flag=00
+accept.2 bytes=12 22 22 42 00 62 flag=72
+empty.2 bytes=12 22 32 42 52 62 flag=72
+accept0.0 bytes=9f 00 00 cf 00 ef flag=ff
+stubs hit total=0
+== mvid
 seed.1 ret=1 rand-crc=b8b58260
 seed.2 ret=2 rand-crc=80ddb6d3
 seed.255 ret=255 rand-crc=0f8a5cbe
