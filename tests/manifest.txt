@@ -27,3 +27,5 @@ party2    2     unit/t_party2.c   link=m2c0c0 stubs
 misc2c    2     unit/t_misc2c.c   link=m2c0c0 stubs
 spells    2     unit/t_spells.c   link=m13a78 stubs
 view      2     unit/t_view.c     link=m13a78,m2c0c0,m3c800,m3ac80,a45680 stubs
+items     2     unit/t_items.c    link=m33df0 stubs
+comb      2     unit/t_comb.c     link=m1c704,m33df0,m390d0 stubs
