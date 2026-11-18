@@ -1,23 +1,24 @@
 #include "farproc.h"
 #include "c2pf.h"
-/* Module: res_load_sound_block, res_free_sound_block */
-/* ---- from build/var/mod/parts/p474e0.c */
-/* res_load_sound_block @ 000474e0: read a sound bank entry: copy the 0x1c-byte header that hdr+5 points at into a new
-   block of 0x1b + size bytes and read the data after it from fd (CODE.1 twin FUN_0001e0d0); res_free_sound_block frees one */
-struct H { short a[11]; int size; char c1, c2; };
+/* Resource loader for resource type 5 (a block with a 0x1c-byte header followed by data), and its free routine.
+   Entry points: res_load_sound_block, res_free_sound_block. */
+struct res_block { short header_words[11]; int size; char tail0, tail1; };
 extern void *mem_alloc(int); extern int pf_file_read(void *, unsigned, int); extern void mem_free(void *);
-struct H *res_load_sound_block(char *hdr, int fd)
+
+/* Reads one type-5 resource.  entry points (at +5) to a template header already in memory; the result is a new block
+   of 0x1b + size bytes that starts with a copy of that 0x1c-byte header, with the data read from file handle fd right
+   behind it (size - 1 bytes).  The meaning of the block (sound or instrument data) is not confirmed. */
+struct res_block *res_load_sound_block(char *entry, int fd)
 {
-    struct H *s, *p;
-    s = *(struct H **)(hdr + 5);
-    p = mem_alloc(0x1b + s->size);
-    p->a[0] = s->a[0]; p->a[1] = s->a[1]; p->a[2] = s->a[2]; p->a[3] = s->a[3]; p->a[4] = s->a[4]; p->a[5] = s->a[5];
-    p->a[6] = s->a[6]; p->a[7] = s->a[7]; p->a[8] = s->a[8]; p->a[9] = s->a[9]; p->a[10] = s->a[10];
-    p->size = s->size; p->c1 = s->c1; p->c2 = s->c2;
-    pf_file_read(p + 1, p->size - 1, fd);
-    return p;
+    struct res_block *src, *dst;
+    src = *(struct res_block **)(entry + 5);
+    dst = mem_alloc(0x1b + src->size);
+    dst->header_words[0] = src->header_words[0]; dst->header_words[1] = src->header_words[1]; dst->header_words[2] = src->header_words[2]; dst->header_words[3] = src->header_words[3]; dst->header_words[4] = src->header_words[4]; dst->header_words[5] = src->header_words[5];
+    dst->header_words[6] = src->header_words[6]; dst->header_words[7] = src->header_words[7]; dst->header_words[8] = src->header_words[8]; dst->header_words[9] = src->header_words[9]; dst->header_words[10] = src->header_words[10];
+    dst->size = src->size; dst->tail0 = src->tail0; dst->tail1 = src->tail1;
+    pf_file_read(dst + 1, dst->size - 1, fd);
+    return dst;
 }
 
-/* ---- from build/var/mod/parts/p4757c.c */
-void res_free_sound_block(void *p) { mem_free(p); }
-
+/* Releases a block made by res_load_sound_block. */
+void res_free_sound_block(void *block) { mem_free(block); }
