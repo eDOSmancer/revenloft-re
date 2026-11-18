@@ -1,0 +1,474 @@
+#!/usr/bin/env python3
+"""The symbol database names/CODE1.csv, names/CODE2.csv and the name translation of the sources (docs/REFACTOR.md 0.2, 0.3).
+
+usage: tools/names.py check  [PROG]            the database is consistent and covers every symbol of the sources
+       tools/names.py apply  {new|original} [PROG] [--dry]
+                                               rewrite the working tree from one name set to the other (token-exact)
+       tools/names.py verify [REV]             back-translate every source (to original names) and compare its code
+                                               tokens with git revision REV (default: tag phase0-base); comments are
+                                               not compared, so it holds as long as the code changed by renames only
+       tools/names.py stats  [PROG]            counts per kind, renamed, proposed, confidence, twins
+       tools/names.py seed   [--force]         (re)generate the database from the reference build's maps and
+                                               docs/refactor/*.csv and docs/REFACTOR.md appendix B (identity names)
+
+The database has one row per symbol of a program (columns: COLUMNS below).  `original` is the name the
+byte-exact build needs; `new` is the name the sources use.  tools/build.py translates every `new` token back to
+its `original` when it copies a source into the work directory, so the compiler sees the original text whatever
+the sources are called.  This matters most for the uninitialised data: the original `B<address>_xx` names are fitted
+to the compiler's symbol hash and decide the layout of _BSS (docs/BSS.md); the new names may be anything.
+
+What a symbol is: a token of the code (not of comments; string literals only inside #pragma lines, where they
+name linker symbols) that has the shape of a generated name (FUN_, DAT_, PTR_, LAB_, VID_, VIEW_, ALT_, s_
+prefixes; B<8 hex digits>), or the original or new name of a database row.  `_NAME` (the cdecl label an assembler
+file gives a routine) follows NAME.  Translation covers code and comments (and #pragma strings); other string and
+character literals are never changed.
+
+Which program a file belongs to: the fragments listed for its modules (link/exact/<PROG>/*.lst, else
+src/<PROG>/<module>.c|.asm); a header in include/ belongs to every program one of whose C files includes it
+(directly or through another header) - names in a shared header are looked up in the databases of all of them.
+"""
+import sys, os, re, csv, subprocess
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROGS = ('CODE1', 'CODE2')
+COLUMNS = ['original', 'new', 'kind', 'module', 'addr', 'type', 'area', 'state', 'confidence', 'proposed', 'evidence',
+           'twin', 'twin_status', 'testability']
+KINDS = {'func': 'C function', 'asm': 'assembler routine (public)', 'label': 'assembler label that C code names',
+         'data': 'initialised data', 'bss': 'uninitialised data (fitted name, docs/BSS.md)',
+         'view': 'macro naming a part of another object (STANDIN view)', 'alias': 'second declaration of a symbol (#pragma aux NAME "original")',
+         'local': 'file-local symbol (static, or a name the module defines but does not export)', 'entry': 'fixed name (main)',
+         'decl': 'declared, defined nowhere in the program (an unused declaration)'}
+FIXED = {'main'}
+GENERATED = re.compile(r'(?:FUN|DAT|PTR|LAB|VID|VIEW|ALT)_\w+|s_\w+|B[0-9a-f]{8}\w*$')
+IDENT = re.compile(r'[A-Za-z_][A-Za-z0-9_]*')
+# C89 keywords, Watcom extensions and the names of the C library and of Watcom's run-time the programs link
+RESERVED = set('''auto break case char const continue default do double else enum extern float for goto if int long
+register return short signed sizeof static struct switch typedef union unsigned void volatile while
+_asm __asm _cdecl __cdecl _far __far _near __near _huge __huge _interrupt __interrupt _loadds __loadds _pascal __pascal
+_saveregs __saveregs _segment __segment _segname __segname _self __self _based __based _export __export _fortran
+__fortran _syscall __syscall _stdcall __stdcall __inline _Packed _Seg16 __pragma main'''.split())
+
+def rel(p): return os.path.relpath(p, ROOT)
+
+# ---- lexing ---------------------------------------------------------------------------------------------------------
+def segments(text, lang):
+    """[(kind, start, end)] covering text; kind: 'code', 'comment', 'string' (literals that are never translated).
+    lang 'c': /* */ and // comments, "..." and '...' literals, except that the literals of a #pragma line are code
+    (they name linker symbols).  lang 'asm': ; comments, '...' / "..." literals."""
+    out = []; i = 0; n = len(text); start = 0; pragma = False; bol = True
+    def flush(k, a, b):
+        if a < b: out.append((k, a, b))
+    while i < n:
+        c = text[i]
+        if c == '\n': pragma = False; bol = True; i += 1; continue
+        if bol and lang == 'c' and c not in ' \t':
+            bol = False
+            if c == '#' and re.match(r'#\s*pragma\b', text[i:i + 40]): pragma = True
+        if lang == 'c' and text.startswith('/*', i):
+            j = text.find('*/', i + 2); j = n if j < 0 else j + 2
+            flush('code', start, i); flush('comment', i, j); i = start = j; continue
+        if (lang == 'c' and text.startswith('//', i)) or (lang == 'asm' and c == ';'):
+            j = text.find('\n', i); j = n if j < 0 else j
+            flush('code', start, i); flush('comment', i, j); i = start = j; continue
+        if c in '"\'':
+            j = i + 1
+            while j < n and text[j] != c and text[j] != '\n': j += 2 if text[j] == '\\' and lang == 'c' else 1
+            j = min(j + 1, n)
+            if not pragma: flush('code', start, i); flush('string', i, j); start = j
+            i = j; continue
+        i += 1
+    flush('code', start, n)
+    return out
+
+def lang_of(path): return 'asm' if path.lower().endswith('.asm') else 'c'
+
+def tokens(text, lang, kinds=('code',)):
+    for k, a, b in segments(text, lang):
+        if k in kinds:
+            for m in IDENT.finditer(text, a, b): yield m.group(0)
+
+def substitute(text, lang, fn, kinds=('code', 'comment')):
+    """replace every identifier token t in the segments of the given kinds by fn(t) (None: keep)"""
+    out = []; last = 0
+    for k, a, b in segments(text, lang):
+        if k not in kinds: continue
+        for m in IDENT.finditer(text, a, b):
+            r = fn(m.group(0))
+            if r is not None and r != m.group(0): out.append(text[last:m.start()]); out.append(r); last = m.end()
+    out.append(text[last:])
+    return ''.join(out)
+
+def read(path): return open(path, encoding='latin-1', newline='').read()
+def write(path, s): open(path, 'w', encoding='latin-1', newline='').write(s)
+
+# ---- which files belong to a program --------------------------------------------------------------------------------
+def order(prog):
+    out = []
+    for l in open(os.path.join(ROOT, 'link', prog, 'order.txt')):
+        l = l.split('#')[0].strip()
+        if l:
+            kind, name, *rest = l.split(None, 2); out.append((kind, name, rest[0] if rest else ''))
+    return out
+
+def fragments(prog, module, kind):
+    """the source files (repository-relative) whose concatenation is the module's translation unit:
+    link/exact/<PROG>/<module>.lst, one path per line ('#' comments), else src/<PROG>/<module>.c / .asm"""
+    lst = os.path.join(ROOT, 'link', 'exact', prog, module + '.lst')
+    if os.path.exists(lst):
+        out = [l.split('#')[0].strip() for l in open(lst)]; out = [l for l in out if l]
+        if not out: raise SystemExit('%s: no fragment listed' % rel(lst))
+        for f in out:
+            if not os.path.isfile(os.path.join(ROOT, f)): raise SystemExit('%s: fragment %s does not exist' % (rel(lst), f))
+        return out
+    return ['src/%s/%s.%s' % (prog, module, 'asm' if kind == 'asm' else 'c')]
+
+def modules(prog):
+    """[(kind, module, options, [fragments])] for the compiled and assembled objects of order.txt"""
+    return [(k, n, a, fragments(prog, n, k)) for k, n, a in order(prog) if k in ('c', 'asm')]
+
+def includes(text): return re.findall(r'^\s*#\s*include\s*"([^"]+)"', text, re.M)
+
+def headers():
+    """{header file name: {programs}} for include/*: the programs whose C files include it, directly or not"""
+    inc = os.path.join(ROOT, 'include'); names = sorted(f for f in os.listdir(inc) if os.path.isfile(os.path.join(inc, f)))
+    nested = {f: includes(read(os.path.join(inc, f))) for f in names}; out = {f: set() for f in names}
+    for prog in PROGS:
+        todo = [h for k, m, a, fr in modules(prog) if k == 'c' for f in fr for h in includes(read(os.path.join(ROOT, f)))]
+        while todo:
+            h = todo.pop()
+            if h in out and prog not in out[h]: out[h].add(prog); todo += nested.get(h, [])
+    return out
+
+def program_files(prog):
+    """repository-relative paths of every source the build of prog reads (fragments, then the headers it includes)"""
+    fs = [f for k, m, a, fr in modules(prog) for f in fr]
+    return fs + ['include/' + h for h, p in sorted(headers().items()) if prog in p]
+
+def all_files():
+    """{path: {programs}} of every source file the builds read, plus every file under include/ (used or not)"""
+    out = {}
+    for prog in PROGS:
+        for f in program_files(prog): out.setdefault(f, set()).add(prog)
+    for h, p in headers().items(): out.setdefault('include/' + h, set()).update(p)
+    return out
+
+# ---- the database ---------------------------------------------------------------------------------------------------
+def dbpath(prog): return os.path.join(ROOT, 'names', prog + '.csv')
+
+def load(prog):
+    with open(dbpath(prog), newline='') as f:
+        rows = list(csv.DictReader(f))
+    if rows and list(rows[0].keys()) != COLUMNS: raise SystemExit('%s: columns are not %s' % (rel(dbpath(prog)), ','.join(COLUMNS)))
+    return rows
+
+def save(prog, rows):
+    os.makedirs(os.path.dirname(dbpath(prog)), exist_ok=True)
+    with open(dbpath(prog), 'w', newline='') as f:
+        w = csv.DictWriter(f, COLUMNS, lineterminator='\n'); w.writeheader(); w.writerows(rows)
+
+class Names:
+    """the name maps of one or several programs; to_original / to_new translate a token (None: not a name of them)"""
+    def __init__(self, progs, rows=None):
+        self.progs = progs; self.orig = {}; self.new = {}; self.errors = []
+        for p in progs:
+            for r in (rows[p] if rows else load(p)):
+                for d, a, b in ((self.new, r['new'], r['original']), (self.orig, r['original'], r['new'])):
+                    if d.get(a, b) != b: self.errors.append('%s: %s is %s in one program and %s in another' % (','.join(progs), a, d[a], b))
+                    d[a] = b
+        self.stale = {o for o, n in self.orig.items() if o != n and o not in self.new}       # original names that left the sources
+    def to_original(self, t):
+        if t in self.new: return self.new[t]
+        if t in self.stale: raise NameError('%s is an original name, but the database renames it to %s' % (t, self.orig[t]))
+        if t[:1] == '_' and t[1:] in self.new: return '_' + self.new[t[1:]]
+        if GENERATED.match(t): raise NameError('%s is not in the database of %s' % (t, ','.join(self.progs)))
+        return None
+    def to_new(self, t):
+        if t in self.orig: return self.orig[t]
+        if t[:1] == '_' and t[1:] in self.orig: return '_' + self.orig[t[1:]]
+        return None
+
+def translate(text, lang, names, direction='original', where=''):
+    """text with every database name replaced (code, comments and #pragma strings; code tokens must be known names
+    when direction is 'original': an unknown generated name or a stale original name is an error)"""
+    errs = []
+    def code(t):
+        try: return names.to_original(t) if direction == 'original' else names.to_new(t)
+        except NameError as e: errs.append(str(e)); return None
+    def comment(t):
+        try: return names.to_original(t) if direction == 'original' else names.to_new(t)
+        except NameError: return None                                       # names of other programs, history: left as they are
+    out = []; last = 0
+    for k, a, b in segments(text, lang):
+        if k == 'string': continue
+        f = code if k == 'code' else comment
+        for m in IDENT.finditer(text, a, b):
+            r = f(m.group(0))
+            if r is not None and r != m.group(0): out.append(text[last:m.start()]); out.append(r); last = m.end()
+    out.append(text[last:])
+    if errs:
+        u = sorted(set(errs)); raise SystemExit('%s: %d name error(s):\n  %s' % (where or 'translate', len(u), '\n  '.join(u[:20])))
+    return ''.join(out)
+
+_cache = {}
+def translator(prog):
+    """for tools/build.py: a function (repository-relative path, text) -> text with original names for the build of prog"""
+    hs = headers()
+    def run(path, text):
+        progs = tuple(sorted(hs.get(os.path.basename(path), {prog}))) if path.startswith('include/') else (prog,)
+        if prog not in progs: progs = tuple(sorted(set(progs) | {prog}))
+        if progs not in _cache:
+            n = Names(progs)
+            if n.errors: raise SystemExit('names: ' + n.errors[0])
+            _cache[progs] = n
+        return translate(text, lang_of(path), _cache[progs], 'original', path)
+    return run
+
+# ---- check ----------------------------------------------------------------------------------------------------------
+def valid_new(n): return re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', n) and n not in RESERVED and not re.match(r'__|_[A-Z]', n)
+
+def check(progs, quiet=False):
+    errs = []; warn = []; db = {}
+    for p in PROGS:
+        if not os.path.exists(dbpath(p)): raise SystemExit('%s missing (tools/names.py seed)' % rel(dbpath(p)))
+        db[p] = load(p)
+    libnames = set()
+    for p in progs:
+        rows = db[p]; seen = {}; newseen = {}; origs = {r['original'] for r in rows}
+        for r in rows:
+            o, n = r['original'], r['new']
+            if o in seen: errs.append('%s: %s has two rows' % (p, o))
+            seen[o] = r
+            if r['kind'] not in KINDS: errs.append('%s: %s: unknown kind %r' % (p, o, r['kind']))
+            if n in newseen: errs.append('%s: %s and %s both map to %s' % (p, newseen[n], o, n))
+            newseen[n] = o
+            if n != o:
+                if o in FIXED or r['kind'] == 'entry': errs.append('%s: %s cannot be renamed' % (p, o))
+                if not valid_new(n): errs.append('%s: %s -> %r is not a valid, unreserved C identifier (no __ or _X prefix)' % (p, o, n))
+                if n in origs: errs.append('%s: %s -> %s is the original name of another symbol' % (p, o, n))
+                if len(n) > 64: warn.append('%s: %s -> %s is longer than 64 characters' % (p, o, n))
+            if r['confidence'] not in ('', 'certain', 'likely', 'guess'): errs.append('%s: %s: confidence %r' % (p, o, r['confidence']))
+            if r['twin_status'] not in ('', 'proposed', 'confirmed'): errs.append('%s: %s: twin_status %r' % (p, o, r['twin_status']))
+        # twins: the partner row exists, points back, same kind
+        other = [q for q in PROGS if q != p][0]; od = {r['original']: r for r in db[other]}
+        for r in rows:
+            t = r['twin']
+            if not t: continue
+            if t not in od: errs.append('%s: %s: twin %s is not in %s' % (p, r['original'], t, other)); continue
+            if od[t]['twin'] != r['original']: errs.append('%s: %s: twin %s names %r as its twin' % (p, r['original'], t, od[t]['twin']))
+            if od[t]['kind'] != r['kind'] and {od[t]['kind'], r['kind']} - {'data', 'bss', 'func', 'asm', 'label'}:
+                errs.append('%s: %s (%s) and its twin %s (%s) are of different kinds' % (p, r['original'], r['kind'], t, od[t]['kind']))
+            if r['new'] != r['original'] and od[t]['new'] != od[t]['original'] and r['new'] != od[t]['new']:
+                warn.append('twins %s / %s have different new names %s / %s' % (r['original'], t, r['new'], od[t]['new']))
+    # the sources: every generated-shape code token is a database name; every database name is in the sources once
+    files = all_files(); used = {p: {} for p in progs}
+    for f, ps in sorted(files.items()):
+        ps = [p for p in sorted(ps) if p in progs]
+        if not ps: continue
+        n = Names(tuple(ps), db); errs += n.errors
+        text = read(os.path.join(ROOT, f)); lang = lang_of(f)
+        for t in set(tokens(text, lang)):
+            known = t in n.new or (t[:1] == '_' and t[1:] in n.new)
+            if t in n.stale: errs.append('%s: %s is an original name the database renames (to %s)' % (f, t, n.orig[t]))
+            elif not known and GENERATED.match(t): errs.append('%s: %s is not in the database' % (f, t))
+            if known:
+                for p in ps:
+                    nm = {r['new'] for r in db[p]}
+                    if t in nm or t[1:] in nm: used[p].setdefault(t if t in nm else t[1:], []).append(f)
+    for p in progs:
+        for r in db[p]:
+            if r['new'] not in used[p] and r['kind'] != 'entry': warn.append('%s: %s (%s) is not used in the sources' % (p, r['new'], r['original']))
+    if not quiet:
+        for w in warn[:20]: print('  warning: ' + w)
+        if len(warn) > 20: print('  warning: ... %d more' % (len(warn) - 20))
+    for e in errs[:40]: print('  error: ' + e)
+    if len(errs) > 40: print('  error: ... %d more' % (len(errs) - 40))
+    print('names check: %s (%s; %d errors, %d warnings)' % ('OK' if not errs else 'FAILED', ', '.join('%s %d symbols' % (p, len(db[p])) for p in progs), len(errs), len(warn)))
+    return not errs
+
+# ---- apply ----------------------------------------------------------------------------------------------------------
+def apply(direction, progs, dry=False):
+    """rewrite every source file of the given programs and the tool tables that name symbols (link/*/order.txt)"""
+    files = all_files(); changed = 0
+    for f, ps in sorted(files.items()):
+        if not set(ps) & set(progs): continue
+        n = Names(tuple(sorted(ps)))
+        if n.errors: raise SystemExit(n.errors[0])
+        s = read(os.path.join(ROOT, f))
+        t = translate(s, lang_of(f), n, direction, f)
+        if t != s:
+            changed += 1
+            if not dry: write(os.path.join(ROOT, f), t)
+    for p in progs:                                                         # tool tables that hold names: link order
+        f = os.path.join('link', p, 'order.txt'); s = read(os.path.join(ROOT, f)); n = Names((p,))
+        m = n.orig if direction == 'new' else n.new
+        t = IDENT.sub(lambda x: m.get(x.group(0), x.group(0)), s)
+        if t != s:
+            changed += 1
+            if not dry: write(os.path.join(ROOT, f), t)
+    print('names apply %s: %d files %s' % (direction, changed, 'would change' if dry else 'changed'))
+
+# ---- verify ---------------------------------------------------------------------------------------------------------
+def verify(rev):
+    """the back-translated code tokens of every source equal those of the same file at rev"""
+    if subprocess.run(['git', 'rev-parse', '-q', '--verify', rev + '^{commit}'], cwd=ROOT, capture_output=True).returncode:
+        print('names verify: no revision %s - skipped' % rev); return True
+    tr = {p: translator(p) for p in PROGS}; bad = []; n = 0
+    for f, ps in sorted(all_files().items()):
+        old = subprocess.run(['git', 'show', '%s:%s' % (rev, f)], cwd=ROOT, capture_output=True)
+        if old.returncode: bad.append(f + ' (not in %s)' % rev); continue
+        t = tr[sorted(ps)[0]](f, read(os.path.join(ROOT, f))); lang = lang_of(f); n += 1
+        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(old.stdout.decode('latin-1'), lang, ('code', 'string'))): bad.append(f)
+    for b in bad[:20]: print('  differs from %s: %s' % (rev, b))
+    print('names verify: %s (%d files back-translated, %d differ from %s outside comments)' % ('OK' if not bad else 'FAILED', n, len(bad), rev))
+    return not bad
+
+# ---- seed -----------------------------------------------------------------------------------------------------------
+def _csv(name): return list(csv.DictReader(open(os.path.join(ROOT, 'docs', 'refactor', name), newline='')))
+
+def _mapsyms(prog):
+    """{name: (linear address, module)} of the public symbols of the game's objects in the reference build's map"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff
+    exe = os.path.join(ROOT, 'build', 'CODE.' + prog[-1]); mp = os.path.join(ROOT, 'build', prog, 'link', 'CODE.MAP')
+    if not os.path.exists(mp): raise SystemExit('seed needs the reference build (make): %s' % rel(mp))
+    objs = lediff.LE(exe).objs; game = {n for k, n, a in order(prog) if k in ('c', 'asm')}; out = {}; bss = None
+    for s, o, n, m in lediff.readmap(mp):
+        if m in game: out[n] = (objs[s - 1][1] + o, m, s)
+    for l in open(mp):
+        x = re.match(r'_BSS\s+BSS\s+DGROUP\s+(000[12]):([0-9a-f]{8})', l)
+        if x: bss = objs[int(x.group(1)) - 1][1] + int(x.group(2), 16)
+    return out, bss
+
+def _types(prog):
+    """{name: declared type} from the definitions in the program's C files (best effort: one definition per name)"""
+    out = {}
+    for f in program_files(prog):
+        if lang_of(f) != 'c': continue
+        t = ''.join(read(os.path.join(ROOT, f))[a:b] if k != 'comment' else ' ' for k, a, b in segments(read(os.path.join(ROOT, f)), 'c'))
+        for m in re.finditer(r'^[ \t]*((?:static[ \t]+)?[A-Za-z_][\w \t\*]*?)[ \t\*]*\b((?:FUN|DAT|PTR|LAB|VID)_\w+|s_\w+|B[0-9a-f]{8}\w*|main)[ \t]*\(([^;{}()]*(?:\([^;{}()]*\)[^;{}()]*)*)\)[ \t\n]*\{', t, re.M):
+            ret = re.sub(r'\s+', ' ', m.group(1)).strip(); stars = re.search(r'\**$', t[m.start(1):m.start(2)].rstrip()).group(0)
+            if not ret.startswith(('extern', 'typedef', 'return', 'else')): out.setdefault(m.group(2), '%s%s (%s)' % (ret, stars, re.sub(r'\s+', ' ', m.group(3)).strip()))
+        for m in re.finditer(r'^[ \t]*((?:static[ \t]+|volatile[ \t]+|const[ \t]+|unsigned[ \t]+|signed[ \t]+|struct[ \t]+\w+[ \t]+|union[ \t]+\w+[ \t]+)*(?:char|short|int|long|void|float|double|unsigned|signed|struct[ \t]+\w+|\w+_t|[A-Z]\w*)[ \t]*(?:\*[ \t]*)*)\b((?:DAT|PTR|VID)_\w+|s_\w+|B[0-9a-f]{8}\w*)[ \t]*((?:\[[^\]]*\][ \t]*)*)[ \t]*[=;,]', t, re.M):
+            if not m.group(1).lstrip().startswith(('extern', 'typedef', 'return')):
+                out.setdefault(m.group(2), re.sub(r'\s+', ' ', (m.group(1) + m.group(3).replace(' ', ''))).strip())
+    return out
+
+def _proposals(text):
+    """(program or None, original, proposed name, confidence) from docs/REFACTOR.md appendix B.2"""
+    sec = text[text.index('### B.2'):text.index('### B.3')]; out = []
+    lib, game2, code1 = sec.split('\nCODE.2 game:')[0], sec.split('\nCODE.2 game:')[1].split('\nCODE.1:')[0], sec.split('\nCODE.1:')[1]
+    def items(part): return [x.strip() for x in re.sub(r'\s+', ' ', part).split(' · ')]
+    for it in items(lib.split('Library (CODE.1 name / CODE.2 twin where known):')[1]):
+        m = re.match(r'`(FUN_[0-9a-f]{8})`(?: / `(FUN_[0-9a-f]{8})`)? (\w+\??)\.?$', it)
+        if m:
+            if m.group(2): out += [('CODE1', m.group(1), m.group(3)), ('CODE2', m.group(2), m.group(3))]
+            else: out.append((None, m.group(1), m.group(3)))
+    for it in items(game2):
+        names = re.findall(r'`(\w+)`', it); words = re.sub(r'`\w+`|/', ' ', it).split()
+        full = ['FUN_' + names[0][4:8] + n if not n.startswith('FUN_') else n for n in names]
+        if len(names) == 1 and len(words) == 1: out.append(('CODE2', names[0], words[0].rstrip('.')))
+        elif len(words) == 1: out += [('CODE2', n, words[0].rstrip('.')) for n in full]
+        elif len(words) == len(names) + 1: out += [('CODE2', n, words[0] + '_' + w.rstrip('.')) for n, w in zip(full, words[1:])]
+        elif len(words) == len(names): out += [('CODE2', n, w.rstrip('.')) for n, w in zip(full, words)]
+        else: raise SystemExit('appendix B.2: cannot read %r' % it)
+    for it in items(code1):
+        m = re.match(r'`(FUN_[0-9a-f]{8})` (\w+\??)\.?$', it)
+        if m: out.append(('CODE1', m.group(1), m.group(2)))
+    return [(p, o, n.rstrip('?'), 'guess' if n.endswith('?') else 'likely') for p, o, n in out]
+
+STATE = {'Game state, saved': 'game-saved', 'Game state, not saved': 'game', 'Static game data': 'static-data',
+         'Engine / view state': 'engine', 'Platform state': 'platform'}
+def _states(text):
+    """{original: state class} of CODE.2 objects from docs/REFACTOR.md appendix B.3"""
+    sec = text[text.index('### B.3'):text.index('## Appendix C')]; out = {}
+    for m in re.finditer(r'\*\*([^*]+)\*\*:(.*?)(?=\n- \*\*|\Z)', sec, re.S):
+        for n in re.findall(r'`\*?((?:DAT_|B)[0-9a-f]{8}\w*)`', m.group(2)): out.setdefault(n, STATE[m.group(1)])
+    return out
+
+def seed(force=False):
+    if any(os.path.exists(dbpath(p)) for p in PROGS) and not force: raise SystemExit('the database exists (--force to regenerate)')
+    doc = open(os.path.join(ROOT, 'docs', 'REFACTOR.md'), encoding='utf-8').read(); props = _proposals(doc); states = _states(doc)
+    funcs = {(r['prog'], r['name']): r for r in _csv('functions.csv')}
+    glob = {(r['prog'], r['object']): r for r in _csv('globals.csv')}
+    test = {(r['prog'], r['name']): r for r in _csv('testability.csv')}
+    notes = {(r['prog'], r['module']): r for r in _csv('module_notes.csv')}
+    twins = {}
+    for r in _csv('twins.csv'):
+        if r['kind'] in ('func', 'data', 'bss') and r['name1'] and r['name2']:
+            twins[('CODE1', r['name1'])] = r['name2']; twins[('CODE2', r['name2'])] = r['name1']
+    db = {}; maps = {p: _mapsyms(p) for p in PROGS}
+    for prog in PROGS:
+        (syms, bss), other = maps[prog], maps[[x for x in PROGS if x != prog][0]][0]; types = _types(prog); toks = {}; defs = {}; alias = set(); local = set()
+        for f in program_files(prog):
+            t = read(os.path.join(ROOT, f))
+            for x in tokens(t, lang_of(f)):
+                if GENERATED.match(x) or x in FIXED and x in syms: toks.setdefault(x, f)
+            for d in re.findall(r'^[ \t]*#[ \t]*define[ \t]+(\w+)', t, re.M): defs.setdefault(d, f)
+            alias |= set(re.findall(r'#[ \t]*pragma[ \t]+aux[ \t]+(\w+)[ \t]+"', t))
+            if lang_of(f) == 'asm': local |= set(re.findall(r'^[ \t]*(\w+)(?::|[ \t]+(?:label|db|dw|dd|df|dq|dt|proc|equ)\b)', t, re.M | re.I))
+            else: local |= {n for l in re.findall(r'^[ \t]*static\b[^;{]*', t, re.M) for n in IDENT.findall(l)}
+        rows = []
+        for n, f in toks.items():
+            if n[:1] == '_' and n[1:] in toks: continue                                  # cdecl label of an assembler routine
+            if f.startswith('include/') and n not in syms and n in other and not any(
+                    n in tokens(read(os.path.join(ROOT, g)), lang_of(g)) for g in program_files(prog) if not g.startswith('include/')):
+                continue                                                                 # the other program's symbol in a shared header
+            mod = os.path.splitext(os.path.basename(f))[0]; addr = ''
+            if n in syms:
+                a, mod, seg = syms[n]; addr = '%08x' % a; fr = funcs.get((prog, n))
+                if seg == 1: kind = 'entry' if n in FIXED else 'label' if n.startswith('LAB_') else 'asm' if (fr and fr['kind'] == 'asm') or mod.startswith('a') else 'func'
+                else: kind = 'bss' if bss is not None and a >= bss else 'data'
+            elif n in defs: kind = 'view'; mod = os.path.splitext(os.path.basename(defs[n]))[0]
+            elif n in alias: kind = 'alias'
+            elif n in local: kind = 'local'
+            else: kind = 'decl'
+            rows.append(dict(original=n, new=n, kind=kind, module=mod, addr=addr, type=types.get(n, ''), area='', state='',
+                             confidence='', proposed='', evidence='', twin='', twin_status='', testability=''))
+        # code symbols first in address order, then data, then the rest by name
+        rank = {'entry': 0, 'func': 0, 'asm': 0, 'label': 0, 'data': 1, 'bss': 2, 'view': 3, 'alias': 4, 'local': 5, 'decl': 6}
+        rows.sort(key=lambda r: (rank[r['kind']], r['addr'] or 'z', r['original']))
+        for r in rows:
+            n = r['original']; nt = notes.get((prog, r['module']))
+            if nt: r['area'] = nt['layer'] + (' (%s)' % nt['target'] if nt['target'] else '')
+            t = test.get((prog, n))
+            if t: r['testability'] = t['class'] + ('/' + t['sub'] if t['sub'] else '')
+            if (prog, n) in twins: r['twin'] = twins[(prog, n)]; r['twin_status'] = 'proposed'
+            if prog == 'CODE2' and n in states: r['state'] = states[n]
+            g = glob.get((prog, n))
+            if g and not r['type']: r['type'] = '%s bytes' % g['size']
+        db[prog] = rows
+    by = {p: {r['original']: r for r in db[p]} for p in PROGS}
+    for p, o, n, c in props:
+        for q in ([p] if p else [q for q in PROGS if o in by[q]]):
+            if o not in by[q]: raise SystemExit('appendix B.2 names %s, which %s does not have' % (o, q))
+            r = by[q][o]; r['proposed'] = n; r['confidence'] = c; r['evidence'] = 'docs/REFACTOR.md B.2 (read-through)'
+    for p in PROGS:                                                          # the twin of a proposed function: the same name, a guess
+        q = [x for x in PROGS if x != p][0]
+        for r in db[p]:
+            t = by[q].get(r['twin'])
+            if r['proposed'] and t and not t['proposed'] and t['twin'] == r['original'] and r['evidence'].startswith('docs/'):
+                t['proposed'] = r['proposed']; t['confidence'] = 'guess'; t['evidence'] = 'twin of %s (docs/refactor/twins.csv)' % r['original']
+    for p in PROGS:
+        for r in db[p]:
+            if r['twin'] and r['twin'] not in by[[x for x in PROGS if x != p][0]]: r['twin'] = ''; r['twin_status'] = ''
+        save(p, db[p]); print('%s: %d rows' % (rel(dbpath(p)), len(db[p])))
+
+# ---- stats ----------------------------------------------------------------------------------------------------------
+def stats(progs):
+    from collections import Counter
+    for p in progs:
+        rows = load(p); k = Counter(r['kind'] for r in rows)
+        print('%s: %d symbols (%s)' % (p, len(rows), ', '.join('%s %d' % kv for kv in sorted(k.items()))))
+        print('  renamed %d, proposed %d (%s), twins %d (%d confirmed), with testability class %d' % (
+            sum(r['new'] != r['original'] for r in rows), sum(bool(r['proposed']) for r in rows),
+            ', '.join('%s %d' % kv for kv in sorted(Counter(r['confidence'] for r in rows if r['proposed']).items())),
+            sum(bool(r['twin']) for r in rows), sum(r['twin_status'] == 'confirmed' for r in rows), sum(bool(r['testability']) for r in rows)))
+
+if __name__ == '__main__':
+    a = [x for x in sys.argv[1:] if not x.startswith('--')]; cmd = a[0] if a else ''
+    sel = lambda xs: tuple(x for x in xs if x in PROGS) or PROGS
+    if cmd == 'check': sys.exit(0 if check(sel(a[1:]), '--quiet' in sys.argv) else 1)
+    elif cmd == 'apply' and len(a) > 1 and a[1] in ('new', 'original'): apply(a[1], sel(a[2:]), '--dry' in sys.argv)
+    elif cmd == 'verify': sys.exit(0 if verify(a[1] if len(a) > 1 else 'phase0-base') else 1)
+    elif cmd == 'stats': stats(sel(a[1:]))
+    elif cmd == 'seed':
+        seed('--force' in sys.argv)
+    else: raise SystemExit(__doc__)

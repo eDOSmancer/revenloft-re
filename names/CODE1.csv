@@ -1,0 +1,704 @@
+original,new,kind,module,addr,type,area,state,confidence,proposed,evidence,twin,twin_status,testability
+FUN_00010010,FUN_00010010,func,m10010,00010010,"int (int n, int d, int b, int bonus)",game (app/code1 + game/chargen),,,,,,,1
+FUN_0001004c,FUN_0001004c,func,m10010,0001004c,"void (char *buf, int k)",game (app/code1 + game/chargen),,,,,,,3
+FUN_000100ec,FUN_000100ec,func,m10010,000100ec,"void (int x, int y, int w, int col, char *s, int mode, unsigned char *tbl)",game (app/code1 + game/chargen),,,,,,,3
+FUN_0001035c,FUN_0001035c,func,m10010,0001035c,"int (int x, int y)",game (app/code1 + game/chargen),,,,,,,1
+FUN_0001043c,FUN_0001043c,func,m10010,0001043c,int (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_000104b0,FUN_000104b0,func,m10010,000104b0,void (int step),game (app/code1 + game/chargen),,,,,,,3
+FUN_0001064c,FUN_0001064c,func,m10010,0001064c,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_000107e4,FUN_000107e4,func,m10010,000107e4,"void (int lo, int hi)",game (app/code1 + game/chargen),,,,,,,3
+FUN_000110a4,FUN_000110a4,func,m10010,000110a4,void (int arg),game (app/code1 + game/chargen),,,,,,,3
+FUN_00011464,FUN_00011464,func,m10010,00011464,"void (int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg)",game (app/code1 + game/chargen),,,,,,,3
+FUN_000115b0,FUN_000115b0,func,m10010,000115b0,"void (int sel, int tx, int ty, int arg)",game (app/code1 + game/chargen),,,,,,,3
+FUN_00011a04,FUN_00011a04,func,m10010,00011a04,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00011bd4,FUN_00011bd4,func,m10010,00011bd4,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00011cd0,FUN_00011cd0,func,m10010,00011cd0,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00011dd8,FUN_00011dd8,func,m10010,00011dd8,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00011e64,FUN_00011e64,func,m10010,00011e64,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00011ee4,FUN_00011ee4,func,m10010,00011ee4,"void (char *a, char *b)",game (app/code1 + game/chargen),,,,,,,1
+FUN_00011f24,FUN_00011f24,func,m10010,00011f24,void (void),game (app/code1 + game/chargen),,,,,,,1
+FUN_00012198,FUN_00012198,func,m10010,00012198,"int (int *f, int mode)",game (app/code1 + game/chargen),,,,,,,2
+FUN_000124d4,FUN_000124d4,func,m10010,000124d4,"void (int btn, int tx, int ty)",game (app/code1 + game/chargen),,,,,,,3
+FUN_0001266c,FUN_0001266c,func,m10010,0001266c,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_000128e4,FUN_000128e4,func,m10010,000128e4,void (int *f),game (app/code1 + game/chargen),,,,,,,1
+FUN_00012994,FUN_00012994,func,m10010,00012994,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00012a64,FUN_00012a64,func,m10010,00012a64,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00012dfc,FUN_00012dfc,func,m10010,00012dfc,"void (int x, int max)",game (app/code1 + game/chargen),,,,,,,3
+FUN_00013020,FUN_00013020,func,m10010,00013020,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00013138,FUN_00013138,func,m10010,00013138,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00013208,FUN_00013208,func,m10010,00013208,void (void),game (app/code1 + game/chargen),,,,,,,2
+FUN_000132f4,FUN_000132f4,func,m10010,000132f4,void (void),game (app/code1 + game/chargen),,,,,,,2
+FUN_0001334c,FUN_0001334c,func,m10010,0001334c,,game (app/code1 + game/chargen),,,,,,,1
+FUN_00013404,FUN_00013404,func,m10010,00013404,void (void),game (app/code1 + game/chargen),,,,,,,2
+FUN_000137c0,FUN_000137c0,func,m10010,000137c0,void (void),game (app/code1 + game/chargen),,,,,,,2
+FUN_00013884,FUN_00013884,func,m10010,00013884,void (void),game (app/code1 + game/chargen),,likely,roll_character,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_000138a4,FUN_000138a4,func,m10010,000138a4,"void (int y, int x)",game (app/code1 + game/chargen),,,,,,,3
+FUN_00013c58,FUN_00013c58,func,m10010,00013c58,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_000140fc,FUN_000140fc,func,m10010,000140fc,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_000144e4,FUN_000144e4,func,m10010,000144e4,"void (int *a, int *b)",game (app/code1 + game/chargen),,,,,,,1
+FUN_00014520,FUN_00014520,func,m10010,00014520,"void (int a, int b)",game (app/code1 + game/chargen),,,,,,,3
+FUN_000145fc,FUN_000145fc,func,m10010,000145fc,void (void),game (app/code1 + game/chargen),,likely,title_animation,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00014978,FUN_00014978,func,m10010,00014978,int (void),game (app/code1 + game/chargen),,likely,creation_loop,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00014a0c,FUN_00014a0c,func,m10010,00014a0c,void (void),game (app/code1 + game/chargen),,,,,,,2
+FUN_00014b00,FUN_00014b00,func,m10010,00014b00,void (void),game (app/code1 + game/chargen),,,,,,,1
+FUN_00014b18,FUN_00014b18,func,m10010,00014b18,void (void),game (app/code1 + game/chargen),,,,,,,2
+FUN_00014c80,FUN_00014c80,func,m10010,00014c80,"int (int k, int f)",game (app/code1 + game/chargen),,,,,,,3
+FUN_00014cb0,FUN_00014cb0,func,m10010,00014cb0,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00014d54,FUN_00014d54,func,m10010,00014d54,void (void),game (app/code1 + game/chargen),,,,,,,3
+FUN_00014dc4,FUN_00014dc4,func,m10010,00014dc4,void (void),game (app/code1 + game/chargen),,likely,game_init,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00014ef0,FUN_00014ef0,func,m10010,00014ef0,void (void),game (app/code1 + game/chargen),,likely,write_chars,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00015014,FUN_00015014,func,m10010,00015014,void (int c),game (app/code1 + game/chargen),,likely,finish_and_exit,docs/REFACTOR.md B.2 (read-through),,,4/device
+main,main,entry,m10010,0001508c,"void (int argc, char **argv)",game (app/code1 + game/chargen),,,,,,,4/device
+FUN_000150c0,FUN_000150c0,func,m150c0,000150c0,"void (int ev, int shape, int y, int x, short *pos)",engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_00015230,FUN_00015230,func,m150c0,00015230,void (int m),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,4/callback
+FUN_0001527c,FUN_0001527c,func,m150c0,0001527c,"void (short *a, short *b, short *c)",engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,1
+FUN_000152ac,FUN_000152ac,func,m150c0,000152ac,void (void),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_0001538c,FUN_0001538c,func,m150c0,0001538c,void (void),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_000153b4,FUN_000153b4,func,m150c0,000153b4,int (void),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_000153e4,FUN_000153e4,func,m150c0,000153e4,,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+FUN_00015454,FUN_00015454,func,m150c0,00015454,void (int pg),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_0001550c,FUN_0001550c,func,m150c0,0001550c,"void (int pg, int x, int y, int w, int h)",engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_000155dc,FUN_000155dc,func,m150c0,000155dc,"void (int pg, int x, int y, int w, int h)",engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_000156dc,FUN_000156dc,func,m150c0,000156dc,void (void),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_00015780,FUN_00015780,func,m150c0,00015780,void (void),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_000157dc,FUN_000157dc,func,m150c0,000157dc,void (void),engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,3
+FUN_00015880,FUN_00015880,func,m15880,00015880,"void (struct KD v, short n)",engine (engine/gfx/colormatch),,,,,,,1
+FUN_000159ac,FUN_000159ac,func,m15880,000159ac,short (unsigned char *pal),engine (engine/gfx/colormatch),,,,,,,1
+FUN_00015a34,FUN_00015a34,func,m15880,00015a34,void (unsigned char *pal),engine (engine/gfx/colormatch),,,,,,,2
+FUN_00015b64,FUN_00015b64,func,m15880,00015b64,"short (unsigned char r, unsigned char g, unsigned char b, short d)",engine (engine/gfx/colormatch),,likely,kd_nearest,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_00015d90,FUN_00015d90,func,m15d90,00015d90,int (int p),game (game/chargen),,,,,,,1
+FUN_00015f4c,FUN_00015f4c,func,m15d90,00015f4c,void (void),game (game/chargen),,likely,assign_start_equipment,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_00016104,FUN_00016104,asm,a16060,00016104,,platform (platform/dos/mouse_cb.asm),,,,,,,4/callback
+FUN_000161c0,FUN_000161c0,func,m161c0,000161c0,int (void),platform (platform/dos/file),,likely,bios_ticks,docs/REFACTOR.md B.2 (read-through),FUN_000411e0,proposed,1
+FUN_000161d0,FUN_000161d0,func,m161c0,000161d0,void (char *s),platform (platform/dos/file),,,,,FUN_000411e8,proposed,1
+FUN_00016200,FUN_00016200,func,m161c0,00016200,"int (int a, unsigned short b)",platform (platform/dos/file),,,,,FUN_00041218,proposed,4/device
+FUN_00016220,FUN_00016220,func,m161c0,00016220,"char* (int a, unsigned short b)",platform (platform/dos/file),,,,,FUN_00041234,proposed,4/device
+FUN_0001624c,FUN_0001624c,func,m161c0,0001624c,char* (void),platform (platform/dos/file),,,,,FUN_00041258,proposed,4/device
+FUN_00016270,FUN_00016270,func,m161c0,00016270,unsigned char (void),platform (platform/dos/file),,,,,FUN_00041274,proposed,1
+FUN_0001627c,FUN_0001627c,func,m161c0,0001627c,long (char *path),platform (platform/dos/file),,,,,FUN_0004127c,proposed,4/device
+FUN_000162a8,FUN_000162a8,func,m161c0,000162a8,int (char *name),platform (platform/dos/file),,likely,file_open_read,docs/REFACTOR.md B.2 (read-through),FUN_000412a0,proposed,4/device
+FUN_000162c0,FUN_000162c0,func,m161c0,000162c0,int (char *name),platform (platform/dos/file),,,,,FUN_000412b4,proposed,4/device
+FUN_000162d8,FUN_000162d8,func,m161c0,000162d8,int (char *name),platform (platform/dos/file),,,,,FUN_000412c8,proposed,4/device
+FUN_000162f0,FUN_000162f0,func,m161c0,000162f0,void (int fd),platform (platform/dos/file),,,,,FUN_000412dc,proposed,4/device
+FUN_00016304,FUN_00016304,func,m161c0,00016304,"int (void *buf, unsigned n, int fd)",platform (platform/dos/file),,likely,file_read,docs/REFACTOR.md B.2 (read-through),FUN_000412ec,proposed,4/device
+FUN_00016320,FUN_00016320,func,m161c0,00016320,"int (void *buf, unsigned n, int fd)",platform (platform/dos/file),,likely,file_write,docs/REFACTOR.md B.2 (read-through),FUN_00041304,proposed,4/device
+FUN_0001633c,FUN_0001633c,func,m161c0,0001633c,"int (int pos, int how, int fd)",platform (platform/dos/file),,likely,file_seek,docs/REFACTOR.md B.2 (read-through),FUN_0004131c,proposed,4/device
+FUN_00016358,FUN_00016358,func,m161c0,00016358,"void (int k, int f)",platform (platform/dos/file),,,,,FUN_00041334,proposed,3
+FUN_000163a4,FUN_000163a4,func,m161c0,000163a4,void (char *s),platform (platform/dos/file),,,,,FUN_00041380,proposed,4/device
+FUN_000163b8,FUN_000163b8,func,m161c0,000163b8,int (int a),platform (platform/dos/file),,,,,FUN_00041390,proposed,4/device
+FUN_000163d8,FUN_000163d8,func,m161c0,000163d8,int (void),platform (platform/dos/file),,,,,FUN_000413ac,proposed,4/device
+FUN_000163f4,FUN_000163f4,func,m161c0,000163f4,void (void),platform (platform/dos/file),,,,,FUN_000413c4,proposed,3
+FUN_0001640c,FUN_0001640c,func,m161c0,0001640c,void (void),platform (platform/dos/file),,,,,FUN_000413ec,proposed,4/device
+FUN_00016424,FUN_00016424,func,m161c0,00016424,int (signed char *path),platform (platform/dos/file),,,,,FUN_000413fc,proposed,4/device
+FUN_00016490,FUN_00016490,func,m161c0,00016490,void (int a),platform (platform/dos/file),,,,,FUN_00041484,proposed,4/device
+FUN_000164b0,FUN_000164b0,func,m164b0,000164b0,unsigned short (unsigned short seed),engine (engine/gfx/draw),,,,,FUN_000390d0,proposed,1
+FUN_000164dc,FUN_000164dc,func,m164b0,000164dc,void (int mode),engine (engine/gfx/draw),,,,,FUN_000390f4,proposed,3
+FUN_00016588,FUN_00016588,func,m164b0,00016588,void (unsigned char c),engine (engine/gfx/draw),,likely,set_draw_page,docs/REFACTOR.md B.2 (read-through),FUN_000391b0,proposed,1
+FUN_000165a4,FUN_000165a4,func,m164b0,000165a4,void (unsigned char c),engine (engine/gfx/draw),,,,,FUN_000391c8,proposed,1
+FUN_000165c0,FUN_000165c0,func,m164b0,000165c0,"void (int a, int b, int c, unsigned char d)",engine (engine/gfx/draw),,,,,FUN_000391e0,proposed,3
+FUN_000165e8,FUN_000165e8,func,m164b0,000165e8,"void (int a, int b, int c, unsigned char d)",engine (engine/gfx/draw),,,,,FUN_00039208,proposed,3
+FUN_00016618,FUN_00016618,func,m164b0,00016618,void (void *p),engine (engine/gfx/draw),,likely,set_palette,docs/REFACTOR.md B.2 (read-through),FUN_00039234,proposed,3
+FUN_00016634,FUN_00016634,func,m164b0,00016634,"void (int a, int b, int c)",engine (engine/gfx/draw),,,,,FUN_00039248,proposed,3
+FUN_00016654,FUN_00016654,func,m164b0,00016654,void (int x),engine (engine/gfx/draw),,,,,FUN_00039264,proposed,3
+FUN_00016674,FUN_00016674,func,m164b0,00016674,void (int x),engine (engine/gfx/draw),,,,,FUN_00039280,proposed,3
+FUN_00016694,FUN_00016694,func,m164b0,00016694,void (int a),engine (engine/gfx/draw),,,,,FUN_0003929c,proposed,3
+FUN_000166a8,FUN_000166a8,func,m164b0,000166a8,void (int a),engine (engine/gfx/draw),,,,,FUN_000392ac,proposed,3
+FUN_000166c0,FUN_000166c0,func,m164b0,000166c0,"void (int c, int x, int y, int w, int h)",engine (engine/gfx/draw),,,,,FUN_000392bc,proposed,3
+FUN_00016744,FUN_00016744,func,m164b0,00016744,"void (int c, int x, int y, int w, int h)",engine (engine/gfx/draw),,,,,FUN_0003932c,proposed,3
+FUN_000167c8,FUN_000167c8,func,m164b0,000167c8,"void (int a, int b, int c, int d)",engine (engine/gfx/draw),,,,,FUN_0003939c,proposed,3
+FUN_000167f4,FUN_000167f4,func,m164b0,000167f4,"void (int a, int b, int c, int d, unsigned char e)",engine (engine/gfx/draw),,,,,FUN_000393c0,proposed,3
+FUN_00016824,FUN_00016824,func,m164b0,00016824,"void (int a, int b, int c, int d, int e)",engine (engine/gfx/draw),,,,,FUN_000393ec,proposed,3
+FUN_00016854,FUN_00016854,func,m164b0,00016854,"int (int pg, int x, int y, struct S *s, struct C *c)",engine (engine/gfx/draw),,,,,FUN_00039414,proposed,3
+FUN_00016a04,FUN_00016a04,func,m164b0,00016a04,"int (int pg, int x, int y, unsigned char *img, unsigned char c, struct R *r)",engine (engine/gfx/draw),,,,,FUN_00039564,proposed,3
+FUN_00016bc0,FUN_00016bc0,func,m164b0,00016bc0,"void (int l, int t, int r, int b)",engine (engine/gfx/draw),,likely,set_clip,docs/REFACTOR.md B.2 (read-through),FUN_000396c0,proposed,1
+FUN_00016c44,FUN_00016c44,func,m164b0,00016c44,void (void *p),engine (engine/gfx/draw),,,,,FUN_00039738,proposed,1
+FUN_00016c60,FUN_00016c60,func,m164b0,00016c60,"void (int a, int b, int c, int id, int sub)",engine (engine/gfx/draw),,,,,FUN_0003975c,proposed,3
+FUN_00016c98,FUN_00016c98,func,m164b0,00016c98,"int (int a, int b, int c, int id, int sub)",engine (engine/gfx/draw),,,,,FUN_0003978c,proposed,4/device
+FUN_00016d00,FUN_00016d00,func,m164b0,00016d00,"void (int a, int b, int c, int d)",engine (engine/gfx/draw),,,,,FUN_000397d0,proposed,4/device
+FUN_00016d54,FUN_00016d54,func,m164b0,00016d54,"int (int a, int b, int c, int d)",engine (engine/gfx/draw),,,,,FUN_00039804,proposed,4/device
+FUN_00016dac,FUN_00016dac,func,m164b0,00016dac,"void (int a, int b, int c, int d, int e, unsigned char k)",engine (engine/gfx/draw),,,,,FUN_00039838,proposed,3
+FUN_00016de8,FUN_00016de8,func,m164b0,00016de8,"int (int a, int b, int c, int d, int e, unsigned char k)",engine (engine/gfx/draw),,,,,FUN_0003986c,proposed,4/device
+FUN_00016e50,FUN_00016e50,func,m164b0,00016e50,"int (int a, int b, int c, int d, unsigned char e)",engine (engine/gfx/draw),,,,,FUN_000398b4,proposed,4/device
+FUN_00016eb0,FUN_00016eb0,func,m164b0,00016eb0,"void (int a, int b, int c, int id, int sub, int e)",engine (engine/gfx/draw),,,,,FUN_000398f0,proposed,3
+FUN_00016f10,FUN_00016f10,func,m16f10,00016f10,"int (int n, int *seg, short *sel)",platform (platform/dos/mem),,,,,FUN_00040d80,proposed,4/device
+FUN_00016f74,FUN_00016f74,func,m16f10,00016f74,int (int sel),platform (platform/dos/mem),,,,,FUN_00040de8,proposed,4/device
+FUN_00016fac,FUN_00016fac,func,m16f10,00016fac,void (unsigned short a),platform (platform/dos/mem),,,,,FUN_00040e20,proposed,4/device
+FUN_00016fc0,FUN_00016fc0,func,m16f10,00016fc0,char* (unsigned short sel),platform (platform/dos/mem),,,,,FUN_00040e30,proposed,4/device
+FUN_00016ff4,FUN_00016ff4,func,m16f10,00016ff4,char* (int size),platform (platform/dos/mem),,,,,FUN_00040e64,proposed,4/device
+FUN_0001705c,FUN_0001705c,func,m16f10,0001705c,int (int h),platform (platform/dos/mem),,,,,FUN_00040ee0,proposed,4/device
+FUN_0001709c,FUN_0001709c,func,m16f10,0001709c,char* (int size),platform (platform/dos/mem),,,,,FUN_00040f1c,proposed,4/device
+FUN_000170fc,FUN_000170fc,func,m16f10,000170fc,int (void),platform (platform/dos/mem),,,,,FUN_00040f8c,proposed,4/device
+FUN_0001713c,FUN_0001713c,func,m16f10,0001713c,int (void),platform (platform/dos/mem),,,,,FUN_00040fcc,proposed,4/device
+FUN_00017184,FUN_00017184,func,m16f10,00017184,void (void),platform (platform/dos/mem),,,,,FUN_00041014,proposed,3
+FUN_000171bc,FUN_000171bc,func,m16f10,000171bc,int (void),platform (platform/dos/mem),,,,,FUN_00041044,proposed,4/device
+FUN_000171c8,FUN_000171c8,func,m16f10,000171c8,void* (int n),platform (platform/dos/mem),,likely,mem_alloc,docs/REFACTOR.md B.2 (read-through),FUN_0004104c,proposed,3
+FUN_00017240,FUN_00017240,func,m16f10,00017240,void (int p),platform (platform/dos/mem),,likely,mem_free,docs/REFACTOR.md B.2 (read-through),FUN_000410b0,proposed,3
+FUN_000172d0,FUN_000172d0,func,m172d0,000172d0,void (int v),resource (res/sprite + res/stream + engine/text),,,,,FUN_0003f960,proposed,1
+FUN_000172e0,FUN_000172e0,func,m172d0,000172e0,void (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_0003f96c,proposed,3
+FUN_00017328,FUN_00017328,func,m172d0,00017328,void (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_0003f9b0,proposed,3
+FUN_00017360,FUN_00017360,func,m172d0,00017360,unsigned short (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_0003f9e4,proposed,3
+FUN_0001738c,FUN_0001738c,func,m172d0,0001738c,void (char c),resource (res/sprite + res/stream + engine/text),,,,,FUN_0003fa30,proposed,3
+FUN_0001746c,FUN_0001746c,func,m172d0,0001746c,"void (int a, int b, int c, int d, unsigned char e)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0003fb04,proposed,3
+FUN_000174d0,FUN_000174d0,func,m172d0,000174d0,"void (int n, unsigned char *dst)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0003fb68,proposed,3
+FUN_0001756c,FUN_0001756c,func,m172d0,0001756c,unsigned char (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_0003fc48,proposed,3
+FUN_000175f0,FUN_000175f0,func,m172d0,000175f0,"void (unsigned char *dst, int w, int h)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0003fd0c,proposed,3
+FUN_0001762c,FUN_0001762c,func,m172d0,0001762c,"void (unsigned char *dst, int w, int h)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0003fd3c,proposed,3
+FUN_0001767c,FUN_0001767c,func,m172d0,0001767c,"struct SR* (char *res, int fd)",resource (res/sprite + res/stream + engine/text),,likely,sprite_load,docs/REFACTOR.md B.2 (read-through),FUN_0003fd9c,proposed,3
+FUN_00017830,FUN_00017830,func,m172d0,00017830,void (int a),resource (res/sprite + res/stream + engine/text),,,,,FUN_00040040,proposed,3
+FUN_00017844,FUN_00017844,func,m172d0,00017844,short (struct SH *p),resource (res/sprite + res/stream + engine/text),,,,,FUN_00040050,proposed,1
+FUN_00017868,FUN_00017868,func,m172d0,00017868,"struct S* (int pg, int x, int y, int w, int key)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040070,proposed,3
+FUN_00017944,FUN_00017944,func,m172d0,00017944,"struct SR* (struct SR *s0, int a, int b, int c, int w, int h, int key)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0004012c,proposed,3
+FUN_000179c8,FUN_000179c8,func,m172d0,000179c8,"unsigned char* (char *hdr, int b)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000401a8,proposed,3
+FUN_00017a64,FUN_00017a64,func,m172d0,00017a64,void (int *p),resource (res/sprite + res/stream + engine/text),,,,,FUN_0004024c,proposed,3
+FUN_00017a84,FUN_00017a84,func,m172d0,00017a84,"char* (char *s, char k)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040268,proposed,1
+FUN_00017ab4,FUN_00017ab4,func,m172d0,00017ab4,"int (signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040288,proposed,3
+FUN_00017afc,FUN_00017afc,func,m172d0,00017afc,"int (signed char *s, int font, int n)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000402cc,proposed,3
+FUN_00017b50,FUN_00017b50,func,m172d0,00017b50,"int (signed char c, int id)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040318,proposed,3
+FUN_00017b74,FUN_00017b74,func,m172d0,00017b74,int (int n),resource (res/sprite + res/stream + engine/text),,,,,FUN_00040338,proposed,3
+FUN_00017b94,FUN_00017b94,func,m172d0,00017b94,"void (int c, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040354,proposed,3
+FUN_00017c0c,FUN_00017c0c,func,m172d0,00017c0c,"void (signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,likely,draw_string,docs/REFACTOR.md B.2 (read-through),FUN_000403c8,proposed,3
+FUN_00017cb0,FUN_00017cb0,func,m172d0,00017cb0,"void (signed char *s, int font, int n)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040458,proposed,3
+FUN_00017d68,FUN_00017d68,func,m172d0,00017d68,"void (int a, int b)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000404f4,proposed,1
+FUN_00017d80,FUN_00017d80,func,m172d0,00017d80,"void (int x, int y, int w, char *s, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040508,proposed,3
+FUN_00017ddc,FUN_00017ddc,func,m172d0,00017ddc,int (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_0004058c,proposed,1
+FUN_00017de8,FUN_00017de8,func,m172d0,00017de8,int (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_00040594,proposed,1
+FUN_00017df4,FUN_00017df4,func,m172d0,00017df4,void (int v),resource (res/sprite + res/stream + engine/text),,,,,FUN_0004059c,proposed,1
+FUN_00017e04,FUN_00017e04,func,m172d0,00017e04,"void (int a, int b, int c, int d)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000405a8,proposed,3
+FUN_00017e44,FUN_00017e44,func,m172d0,00017e44,"void (int a, int b, int c, int d)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0004060c,proposed,3
+FUN_00017e6c,FUN_00017e6c,func,m172d0,00017e6c,"void (int x, int y, unsigned char *s, int font, int w)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00040630,proposed,3
+FUN_00017f50,FUN_00017f50,func,m17f50,00017f50,unsigned (void),platform (platform/dos/irq),,likely,ticks,docs/REFACTOR.md B.2 (read-through),FUN_00040700,proposed,1
+LAB_00017f5c,LAB_00017f5c,label,m17f50,00017f5c,void __interrupt __far (void),platform (platform/dos/irq),,,,,LAB_00040708,proposed,1
+FUN_00017f8c,FUN_00017f8c,func,m17f50,00017f8c,void (int v),platform (platform/dos/irq),,,,,FUN_00040738,proposed,4/handler
+FUN_00017fa8,FUN_00017fa8,func,m17f50,00017fa8,void (int k),platform (platform/dos/irq),,,,,FUN_00040748,proposed,2
+FUN_0001802c,FUN_0001802c,func,m17f50,0001802c,void (int k),platform (platform/dos/irq),,,,,FUN_000407f0,proposed,2
+FUN_0001808c,FUN_0001808c,func,m17f50,0001808c,int (int c),platform (platform/dos/irq),,,,,FUN_000408bc,proposed,1
+FUN_000180bc,FUN_000180bc,func,m17f50,000180bc,void __interrupt __far (void),platform (platform/dos/irq),,,,,LAB_000408f8,proposed,4/handler
+FUN_00018270,FUN_00018270,func,m17f50,00018270,void (void),platform (platform/dos/irq),,,,,FUN_000408f4,proposed,1
+FUN_00018278,FUN_00018278,func,m17f50,00018278,int (int m),platform (platform/dos/irq),,,,,FUN_00040abc,proposed,1
+FUN_0001828c,FUN_0001828c,func,m17f50,0001828c,int (void),platform (platform/dos/irq),,,,,FUN_00040ac8,proposed,1
+FUN_000182a4,FUN_000182a4,func,m17f50,000182a4,int (void),platform (platform/dos/irq),,,,,FUN_00040ad8,proposed,3
+FUN_000182c0,FUN_000182c0,func,m17f50,000182c0,int (void),platform (platform/dos/irq),,likely,key_get,docs/REFACTOR.md B.2 (read-through),FUN_00040aec,proposed,3
+FUN_000182ec,FUN_000182ec,func,m17f50,000182ec,void (void),platform (platform/dos/irq),,,,,FUN_00040b1c,proposed,1
+FUN_00018304,FUN_00018304,func,m17f50,00018304,void (void),platform (platform/dos/irq),,,,,FUN_00040b2c,proposed,2
+FUN_0001831c,FUN_0001831c,func,m17f50,0001831c,int (void),platform (platform/dos/irq),,likely,key_peek,docs/REFACTOR.md B.2 (read-through),FUN_00040b40,proposed,3
+LAB_00018338,LAB_00018338,label,m17f50,00018338,void __interrupt __far (void),platform (platform/dos/irq),,,,,LAB_00040b54,proposed,4/handler
+FUN_00018398,FUN_00018398,func,m17f50,00018398,void (void),platform (platform/dos/irq),,,,,FUN_00040bb4,proposed,4/handler
+FUN_00018424,FUN_00018424,func,m17f50,00018424,void (void),platform (platform/dos/irq),,,,,FUN_00040c38,proposed,4/handler
+FUN_00018484,FUN_00018484,func,m17f50,00018484,int (void),platform (platform/dos/irq),,,,,FUN_00040c94,proposed,1
+FUN_000184d0,FUN_000184d0,func,m184d0,000184d0,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e340,proposed,1
+FUN_000184e0,FUN_000184e0,func,m184d0,000184e0,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e34c,proposed,1
+FUN_000184f8,FUN_000184f8,func,m184d0,000184f8,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e360,proposed,1
+FUN_00018514,FUN_00018514,func,m184d0,00018514,"void (int x, int y, int w, int h, unsigned char col)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e374,proposed,3
+FUN_000185a8,FUN_000185a8,func,m184d0,000185a8,"void (int a, struct SB *r)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e404,proposed,1
+FUN_000185d4,FUN_000185d4,func,m184d0,000185d4,"void (int x, int y, int first, int n, unsigned short *img)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e438,proposed,3
+FUN_0001862c,FUN_0001862c,func,m184d0,0001862c,"void (int a, int b, int c)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e488,proposed,3
+FUN_0001864c,FUN_0001864c,func,m184d0,0001864c,"void (int x, int y, int from, int to, unsigned short *img)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e4a4,proposed,3
+FUN_000186a4,FUN_000186a4,func,m184d0,000186a4,"void (int a, int b, int c)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e4f4,proposed,3
+FUN_000186c4,FUN_000186c4,func,m184d0,000186c4,"void (int a, int b, int c, int d)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e510,proposed,3
+FUN_000186f0,FUN_000186f0,func,m184d0,000186f0,void (struct SB *r),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e538,proposed,1
+FUN_00018718,FUN_00018718,func,m184d0,00018718,void (struct SB *r),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e564,proposed,1
+FUN_00018740,FUN_00018740,func,m184d0,00018740,void (unsigned char c),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e590,proposed,2
+FUN_00018788,FUN_00018788,func,m184d0,00018788,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e5d4,proposed,2
+FUN_000187c4,FUN_000187c4,func,m184d0,000187c4,void (void),engine (res/resfile + engine/core + engine/ui),,guess,frame_mark,twin of FUN_0003e608 (docs/refactor/twins.csv),FUN_0003e608,proposed,1
+FUN_000187d8,FUN_000187d8,func,m184d0,000187d8,"int (int t, int f)",engine (res/resfile + engine/core + engine/ui),,guess,wait_ticks,twin of FUN_0003e614 (docs/refactor/twins.csv),FUN_0003e614,proposed,3
+FUN_000188b0,FUN_000188b0,func,m184d0,000188b0,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e6d0,proposed,4/device
+FUN_000188d8,FUN_000188d8,func,m184d0,000188d8,char* (int v),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e6f0,proposed,1
+FUN_000188f8,FUN_000188f8,func,m184d0,000188f8,char* (int v),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e70c,proposed,1
+FUN_00018918,FUN_00018918,func,m184d0,00018918,int (int v),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e728,proposed,1
+FUN_00018940,FUN_00018940,func,m184d0,00018940,void (int v),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e740,proposed,1
+FUN_00018950,FUN_00018950,func,m184d0,00018950,void (int v),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e74c,proposed,1
+FUN_00018960,FUN_00018960,func,m184d0,00018960,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e758,proposed,1
+FUN_00018978,FUN_00018978,func,m184d0,00018978,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e768,proposed,3
+FUN_00018a04,FUN_00018a04,func,m184d0,00018a04,"void (char *base, int n)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e7f0,proposed,3
+FUN_00018b94,FUN_00018b94,func,m184d0,00018b94,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003e9cc,proposed,3
+FUN_00018be4,FUN_00018be4,func,m184d0,00018be4,void (unsigned t),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003ea28,proposed,1
+FUN_00018c40,FUN_00018c40,func,m184d0,00018c40,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003ea9c,proposed,3
+FUN_00018cd4,FUN_00018cd4,func,m184d0,00018cd4,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003eb28,proposed,1
+FUN_00018d0c,FUN_00018d0c,func,m184d0,00018d0c,"void (struct RES *r, int pos, int fh, int n)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003eb60,proposed,3
+FUN_00018df0,FUN_00018df0,func,m184d0,00018df0,int (int k),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003ec74,proposed,1
+FUN_00018e08,FUN_00018e08,func,m184d0,00018e08,int (int g),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003ec84,proposed,1
+FUN_00018e3c,FUN_00018e3c,func,m184d0,00018e3c,"void (int idx, int grp)",engine (res/resfile + engine/core + engine/ui),,likely,res_load,docs/REFACTOR.md B.2 (read-through),FUN_0003ecb4,proposed,3
+FUN_000191d8,FUN_000191d8,func,m184d0,000191d8,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003efd0,proposed,3
+FUN_00019378,FUN_00019378,func,m184d0,00019378,int (int key),engine (res/resfile + engine/core + engine/ui),,likely,res_evict_lru,docs/REFACTOR.md B.2 (read-through),FUN_0003f0b4,proposed,3
+FUN_00019440,FUN_00019440,func,m184d0,00019440,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f184,proposed,1
+FUN_00019488,FUN_00019488,func,m184d0,00019488,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f1b4,proposed,1
+FUN_000194d0,FUN_000194d0,func,m184d0,000194d0,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f1e4,proposed,2
+FUN_00019520,FUN_00019520,func,m184d0,00019520,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f260,proposed,3
+FUN_0001954c,FUN_0001954c,func,m184d0,0001954c,"int (int a, int b)",engine (res/resfile + engine/core + engine/ui),,likely,res_get,docs/REFACTOR.md B.2 (read-through),FUN_0003f29c,proposed,3
+FUN_000195a8,FUN_000195a8,func,m184d0,000195a8,"int __far (unsigned deverr, unsigned errcode, unsigned __far *devhdr)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f2e0,proposed,1
+FUN_000195bc,FUN_000195bc,func,m184d0,000195bc,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,likely,sys_init,docs/REFACTOR.md B.2 (read-through),FUN_0003f2ec,proposed,4/device
+FUN_00019724,FUN_00019724,func,m184d0,00019724,"void (int a, int b, unsigned char c)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f468,proposed,3
+FUN_00019778,FUN_00019778,func,m184d0,00019778,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f4e0,proposed,3
+FUN_000197d4,FUN_000197d4,func,m184d0,000197d4,void (int c),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f540,proposed,4/device
+FUN_000197e8,FUN_000197e8,func,m184d0,000197e8,void (int quit),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f554,proposed,3
+FUN_00019814,FUN_00019814,func,m184d0,00019814,void (char *msg),engine (res/resfile + engine/core + engine/ui),,likely,fatal,docs/REFACTOR.md B.2 (read-through),FUN_0003f580,proposed,3
+FUN_00019874,FUN_00019874,func,m184d0,00019874,"int (char *msg, int mode)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f5f4,proposed,3
+FUN_00019ab4,FUN_00019ab4,func,m184d0,00019ab4,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f83c,proposed,1
+FUN_00019ac4,FUN_00019ac4,func,m184d0,00019ac4,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f844,proposed,1
+FUN_00019ad4,FUN_00019ad4,func,m184d0,00019ad4,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f84c,proposed,1
+FUN_00019ae8,FUN_00019ae8,func,m184d0,00019ae8,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_0003f868,proposed,3
+FUN_00019bc4,FUN_00019bc4,func,m184d0,00019bc4,void (void),engine (res/resfile + engine/core + engine/ui),,,,,,,3
+FUN_00019be0,FUN_00019be0,func,m19be0,00019be0,"void (int k, int a, int b, int d, int e, int f)",engine (engine/gfx/scale),,,,,,,3
+FUN_00019c44,FUN_00019c44,func,m19be0,00019c44,"void (int f, int a, int b, int c, int d, int e, int g, int h)",engine (engine/gfx/scale),,,,,,,3
+FUN_00019ca0,FUN_00019ca0,asm,a19ca0,00019ca0,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039930,proposed,4/device
+FUN_00019df4,FUN_00019df4,asm,a19ca0,00019df4,,platform (platform/dos/vga_modex.asm),,,,,,,4/device
+FUN_00019eb0,FUN_00019eb0,asm,a19ca0,00019eb0,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039b40,proposed,4/device
+FUN_0001a010,FUN_0001a010,asm,a19ca0,0001a010,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039ca0,proposed,4/device
+FUN_0001a05c,FUN_0001a05c,asm,a19ca0,0001a05c,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039cec,proposed,4/device
+FUN_0001a21c,FUN_0001a21c,asm,a19ca0,0001a21c,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039eac,proposed,4/device
+FUN_0001a2b0,FUN_0001a2b0,asm,a19ca0,0001a2b0,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039f40,proposed,4/device
+FUN_0001a35c,FUN_0001a35c,asm,a19ca0,0001a35c,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039fec,proposed,1
+FUN_0001a36c,FUN_0001a36c,asm,a19ca0,0001a36c,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039ffc,proposed,1
+FUN_0001a390,FUN_0001a390,asm,a19ca0,0001a390,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a020,proposed,4/device
+FUN_0001a3e8,FUN_0001a3e8,asm,a19ca0,0001a3e8,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a078,proposed,4/device
+FUN_0001a474,FUN_0001a474,asm,a19ca0,0001a474,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a104,proposed,1
+FUN_0001a484,FUN_0001a484,asm,a19ca0,0001a484,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a114,proposed,4/device
+FUN_0001a4e8,FUN_0001a4e8,asm,a19ca0,0001a4e8,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a178,proposed,4/device
+FUN_0001a558,FUN_0001a558,asm,a19ca0,0001a558,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a1e8,proposed,1
+FUN_0001a57c,FUN_0001a57c,asm,a19ca0,0001a57c,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a20c,proposed,1
+FUN_0001a5c8,FUN_0001a5c8,asm,a19ca0,0001a5c8,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a258,proposed,1
+FUN_0001a678,FUN_0001a678,asm,a19ca0,0001a678,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a308,proposed,1
+FUN_0001a6f0,FUN_0001a6f0,asm,a19ca0,0001a6f0,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a380,proposed,4/device
+FUN_0001a7e8,FUN_0001a7e8,asm,a19ca0,0001a7e8,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a478,proposed,4/device
+FUN_0001a8f4,FUN_0001a8f4,asm,a19ca0,0001a8f4,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a584,proposed,4/device
+FUN_0001aa20,FUN_0001aa20,asm,a19ca0,0001aa20,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a6b0,proposed,4/device
+FUN_0001ac10,FUN_0001ac10,asm,a19ca0,0001ac10,,platform (platform/dos/vga_modex.asm),,,,,FUN_0003a8a0,proposed,4/device
+FUN_0001ae0c,FUN_0001ae0c,asm,a19ca0,0001ae0c,,platform (platform/dos/vga_modex.asm),,,,,FUN_00039aa4,proposed,1
+FUN_0001aea8,FUN_0001aea8,asm,a19ca0,0001aea8,,platform (platform/dos/vga_modex.asm),,,,,,,4/device
+FUN_0001b060,FUN_0001b060,func,m1b060,0001b060,void (void),engine (engine/audio/music),,,,,FUN_00038210,proposed,3
+FUN_0001b0f8,FUN_0001b0f8,func,m1b060,0001b0f8,"void (char *name, int a, int b, int c, int d)",engine (engine/audio/music),,,,,FUN_000382bc,proposed,3
+FUN_0001b430,FUN_0001b430,func,m1b060,0001b430,void (void),engine (engine/audio/music),,,,,FUN_000385d4,proposed,3
+FUN_0001b4d4,FUN_0001b4d4,func,m1b060,0001b4d4,"char* (unsigned short a, unsigned short b)",engine (engine/audio/music),,,,,FUN_00038670,proposed,1
+FUN_0001b51c,FUN_0001b51c,func,m1b060,0001b51c,"int* (int a, int f)",engine (engine/audio/music),,,,,FUN_000386c4,proposed,3
+FUN_0001b574,FUN_0001b574,func,m1b060,0001b574,void (int p),engine (engine/audio/music),,,,,FUN_0003871c,proposed,3
+FUN_0001b598,FUN_0001b598,func,m1b060,0001b598,int (void),engine (engine/audio/music),,,,,FUN_0003873c,proposed,2
+FUN_0001b5e4,FUN_0001b5e4,func,m1b060,0001b5e4,void (int k),engine (engine/audio/music),,,,,FUN_0003878c,proposed,3
+FUN_0001b6c0,FUN_0001b6c0,func,m1b060,0001b6c0,void (int k),engine (engine/audio/music),,,,,FUN_0003885c,proposed,3
+FUN_0001b6ec,FUN_0001b6ec,func,m1b060,0001b6ec,void (void),engine (engine/audio/music),,,,,FUN_00038884,proposed,3
+FUN_0001b74c,FUN_0001b74c,func,m1b060,0001b74c,void (int v),engine (engine/audio/music),,,,,FUN_000388e4,proposed,1
+FUN_0001b75c,FUN_0001b75c,func,m1b060,0001b75c,void (int v),engine (engine/audio/music),,,,,FUN_000388f0,proposed,1
+FUN_0001b76c,FUN_0001b76c,func,m1b060,0001b76c,void (int k),engine (engine/audio/music),,likely,song_start,docs/REFACTOR.md B.2 (read-through),FUN_000388fc,proposed,3
+FUN_0001b824,FUN_0001b824,func,m1b060,0001b824,"void (int song, int vol)",engine (engine/audio/music),,,,,FUN_000389e4,proposed,3
+FUN_0001b8f4,FUN_0001b8f4,func,m1b060,0001b8f4,"void (int k, int fade)",engine (engine/audio/music),,,,,FUN_00038ae0,proposed,3
+FUN_0001ba04,FUN_0001ba04,func,m1b060,0001ba04,"void (int bank, int k)",engine (engine/audio/music),,,,,FUN_00038c54,proposed,3
+FUN_0001ba98,FUN_0001ba98,func,m1b060,0001ba98,void (void),engine (engine/audio/music),,,,,FUN_00038ce8,proposed,3
+FUN_0001bb80,FUN_0001bb80,func,m1b060,0001bb80,void (int v),engine (engine/audio/music),,,,,FUN_00038dcc,proposed,3
+FUN_0001bbec,FUN_0001bbec,func,m1b060,0001bbec,"void (int k, int fade)",engine (engine/audio/music),,,,,FUN_00038e30,proposed,3
+FUN_0001bc1c,FUN_0001bc1c,func,m1b060,0001bc1c,"void (int song, int a, int b)",engine (engine/audio/music),,,,,FUN_00038e58,proposed,3
+FUN_0001bcb4,FUN_0001bcb4,func,m1b060,0001bcb4,void (void),engine (engine/audio/music),,,,,FUN_00038ef0,proposed,3
+FUN_0001bd20,FUN_0001bd20,func,m1b060,0001bd20,void (int t),engine (engine/audio/music),,,,,FUN_00038f58,proposed,3
+FUN_0001bd84,FUN_0001bd84,func,m1b060,0001bd84,void (int v),engine (engine/audio/music),,,,,FUN_00039008,proposed,3
+FUN_0001bdcc,FUN_0001bdcc,func,m1b060,0001bdcc,int (void),engine (engine/audio/music),,,,,FUN_00039048,proposed,1
+FUN_0001bdd8,FUN_0001bdd8,func,m1b060,0001bdd8,int (void),engine (engine/audio/music),,,,,FUN_00039050,proposed,1
+FUN_0001bde4,FUN_0001bde4,func,m1b060,0001bde4,int (void),engine (engine/audio/music),,,,,FUN_00039058,proposed,3
+FUN_0001be28,FUN_0001be28,func,m1b060,0001be28,int (void),engine (engine/audio/music),,,,,FUN_00039098,proposed,1
+FUN_0001be34,FUN_0001be34,func,m1b060,0001be34,int (void),engine (engine/audio/music),,,,,FUN_000390a0,proposed,1
+FUN_0001be40,FUN_0001be40,func,m1b060,0001be40,void (unsigned char on),engine (engine/audio/music),,,,,FUN_000390a8,proposed,3
+FUN_0001be70,FUN_0001be70,func,m1be70,0001be70,void (unsigned char *pal),engine (engine/gfx/palette + res/palette),,,,,FUN_00042150,proposed,1
+FUN_0001bf38,FUN_0001bf38,func,m1be70,0001bf38,"void (unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b)",engine (engine/gfx/palette + res/palette),,,,,FUN_00042220,proposed,3
+FUN_0001bfe0,FUN_0001bfe0,func,m1be70,0001bfe0,"void (unsigned char *pal, int first, int last, unsigned char r, unsigned char g, unsigned char b)",engine (engine/gfx/palette + res/palette),,,,,FUN_000422ec,proposed,3
+FUN_0001c07c,FUN_0001c07c,func,m1be70,0001c07c,"void (unsigned char *dst, int i, unsigned char *src, int j, int n)",engine (engine/gfx/palette + res/palette),,,,,FUN_000423bc,proposed,1
+FUN_0001c0b8,FUN_0001c0b8,func,m1be70,0001c0b8,"void (unsigned char *pal, int first, unsigned char r, unsigned char g, unsigned char b, int n)",engine (engine/gfx/palette + res/palette),,,,,FUN_00042404,proposed,1
+FUN_0001c110,FUN_0001c110,func,m1be70,0001c110,"void (unsigned char *p, int i, int n, int lvl, int shift, unsigned char *tgt)",engine (engine/gfx/palette + res/palette),,,,,FUN_00042468,proposed,1
+FUN_0001c17c,FUN_0001c17c,func,m1be70,0001c17c,void (void),engine (engine/gfx/palette + res/palette),,,,,FUN_000424cc,proposed,3
+FUN_0001c1b0,FUN_0001c1b0,func,m1be70,0001c1b0,"void (unsigned char *pal, int first, int k, int n)",engine (engine/gfx/palette + res/palette),,,,,FUN_000424f8,proposed,1
+FUN_0001c228,FUN_0001c228,func,m1be70,0001c228,int (char *name),engine (engine/gfx/palette + res/palette),,,,,FUN_00042588,proposed,3
+FUN_0001c254,FUN_0001c254,func,m1be70,0001c254,"void (unsigned char *dst, int i, int k, char *name, int n)",engine (engine/gfx/palette + res/palette),,,,,,,3
+FUN_0001c2d0,FUN_0001c2d0,func,m1c2d0,0001c2d0,"void (char *name, int a, int b, int c, int d)",engine (engine/audio/sfx),,,,,FUN_00037d20,proposed,3
+FUN_0001c4a0,FUN_0001c4a0,func,m1c2d0,0001c4a0,void (void),engine (engine/audio/sfx),,,,,FUN_00037ecc,proposed,3
+FUN_0001c4e0,FUN_0001c4e0,func,m1c2d0,0001c4e0,void (int a),engine (engine/audio/sfx),,likely,sfx_play,docs/REFACTOR.md B.2 (read-through),FUN_00037f24,proposed,3
+FUN_0001c57c,FUN_0001c57c,func,m1c2d0,0001c57c,void (void),engine (engine/audio/sfx),,,,,FUN_00037ff0,proposed,3
+FUN_0001c5b0,FUN_0001c5b0,func,m1c2d0,0001c5b0,"int* (int a, int f)",engine (engine/audio/sfx),,,,,FUN_00038020,proposed,3
+FUN_0001c608,FUN_0001c608,func,m1c2d0,0001c608,void (int p),engine (engine/audio/sfx),,,,,FUN_00038078,proposed,3
+FUN_0001c62c,FUN_0001c62c,func,m1c2d0,0001c62c,void (unsigned char on),engine (engine/audio/sfx),,,,,FUN_00038098,proposed,3
+FUN_0001c650,FUN_0001c650,func,m1c2d0,0001c650,void (int v),engine (engine/audio/sfx),,,,,FUN_000380dc,proposed,1
+FUN_0001c660,FUN_0001c660,func,m1c2d0,0001c660,int (void),engine (engine/audio/sfx),,,,,FUN_000380e8,proposed,3
+FUN_0001c690,FUN_0001c690,func,m1c2d0,0001c690,"void (int h, int b, int slot, int pri)",engine (engine/audio/sfx),,,,,FUN_00038110,proposed,1
+FUN_0001c6f0,FUN_0001c6f0,func,m1c2d0,0001c6f0,void (void),engine (engine/audio/sfx),,,,,FUN_00038164,proposed,1
+FUN_0001c6f8,FUN_0001c6f8,func,m1c2d0,0001c6f8,void (void),engine (engine/audio/sfx),,,,,FUN_00038168,proposed,3
+FUN_0001c7a0,FUN_0001c7a0,asm,a1c7a0,0001c7a0,,engine (engine/gfx/scale (C reference) + platform/dos),,,,,,,4/device
+FUN_0001c8c4,FUN_0001c8c4,asm,a1c7a0,0001c8c4,,engine (engine/gfx/scale (C reference) + platform/dos),,,,,,,4/device
+FUN_0001c9d4,FUN_0001c9d4,asm,a1c7a0,0001c9d4,,engine (engine/gfx/scale (C reference) + platform/dos),,,,,,,4/device
+FUN_0001cacc,FUN_0001cacc,asm,a1c7a0,0001cacc,,engine (engine/gfx/scale (C reference) + platform/dos),,,,,,,4/device
+FUN_0001cbd4,FUN_0001cbd4,asm,a1c7a0,0001cbd4,,engine (engine/gfx/scale (C reference) + platform/dos),,,,,,,1
+FUN_0001cef0,FUN_0001cef0,func,m1cef0,0001cef0,void (void *rmregs),platform (platform/dos/mouse),,,,,FUN_00043aa0,proposed,4/device
+FUN_0001cf44,FUN_0001cf44,func,m1cef0,0001cf44,int (void),platform (platform/dos/mouse),,,,,FUN_00043af4,proposed,3
+FUN_0001cf98,FUN_0001cf98,func,m1cef0,0001cf98,short* (void),platform (platform/dos/mouse),,,,,FUN_00043b44,proposed,4/device
+FUN_0001d08c,FUN_0001d08c,func,m1cef0,0001d08c,"void (int x, int y)",platform (platform/dos/mouse),,,,,FUN_00043c90,proposed,1
+FUN_0001d0b4,FUN_0001d0b4,func,m1cef0,0001d0b4,short* (void),platform (platform/dos/mouse),,,,,FUN_00043cb0,proposed,2
+FUN_0001d10c,FUN_0001d10c,func,m1cef0,0001d10c,"void (int lo, int hi)",platform (platform/dos/mouse),,,,,FUN_00043d18,proposed,1
+FUN_0001d130,FUN_0001d130,func,m1cef0,0001d130,"void (int lo, int hi)",platform (platform/dos/mouse),,,,,FUN_00043d38,proposed,1
+FUN_0001d154,FUN_0001d154,func,m1cef0,0001d154,void (void),platform (platform/dos/mouse),,,,,FUN_00043d58,proposed,2
+FUN_0001d17c,FUN_0001d17c,func,m1cef0,0001d17c,void (void),platform (platform/dos/mouse),,,,,FUN_00043d78,proposed,3
+FUN_0001db80,FUN_0001db80,asm,a1db80,0001db80,,resource (res/lzss),,likely,lzss_unpack,docs/REFACTOR.md B.2 (read-through),FUN_00047700,proposed,3
+FUN_0001dc90,FUN_0001dc90,asm,a1db80,0001dc90,,resource (res/lzss),,,,,,,1
+FUN_0001dde0,FUN_0001dde0,func,m1dde0,0001dde0,void (void),app (app/code1),,,,,,,1
+FUN_0001e0d0,FUN_0001e0d0,func,m1e0d0,0001e0d0,"struct H* (char *hdr, int fd)",resource (res/loaders),,,,,FUN_000474e0,proposed,3
+FUN_0001e174,FUN_0001e174,func,m1e0d0,0001e174,void (int a),resource (res/loaders),,,,,FUN_0004757c,proposed,3
+FUN_0001e190,FUN_0001e190,func,m1e190,0001e190,"unsigned short* (int a, int f)",resource (res/loaders),,,,,FUN_00047590,proposed,3
+FUN_0001e1f4,FUN_0001e1f4,func,m1e190,0001e1f4,void (int a),resource (res/loaders),,,,,,,3
+FUN_0001e208,FUN_0001e208,func,m1e190,0001e208,"unsigned short* (int a, int f)",resource (res/loaders),,,,,,,3
+FUN_0001e26c,FUN_0001e26c,func,m1e190,0001e26c,void (int a),resource (res/loaders),,,,,FUN_000475f0,proposed,3
+FUN_0001e680,FUN_0001e680,asm,a1e3b4,0001e680,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001e6ea,FUN_0001e6ea,asm,a1e3b4,0001e6ea,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ea0b,FUN_0001ea0b,asm,a1e3b4,0001ea0b,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ea9a,FUN_0001ea9a,asm,a1e3b4,0001ea9a,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001eac8,FUN_0001eac8,asm,a1e3b4,0001eac8,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001eae7,FUN_0001eae7,asm,a1e3b4,0001eae7,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001eaf1,FUN_0001eaf1,asm,a1e3b4,0001eaf1,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec1b,FUN_0001ec1b,asm,a1e3b4,0001ec1b,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec25,FUN_0001ec25,asm,a1e3b4,0001ec25,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec2f,FUN_0001ec2f,asm,a1e3b4,0001ec2f,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec39,FUN_0001ec39,asm,a1e3b4,0001ec39,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec43,FUN_0001ec43,asm,a1e3b4,0001ec43,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec89,FUN_0001ec89,asm,a1e3b4,0001ec89,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec93,FUN_0001ec93,asm,a1e3b4,0001ec93,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ec9d,FUN_0001ec9d,asm,a1e3b4,0001ec9d,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001eca7,FUN_0001eca7,asm,a1e3b4,0001eca7,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ecb1,FUN_0001ecb1,asm,a1e3b4,0001ecb1,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ecbb,FUN_0001ecbb,asm,a1e3b4,0001ecbb,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ecc5,FUN_0001ecc5,asm,a1e3b4,0001ecc5,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001eced,FUN_0001eced,asm,a1e3b4,0001eced,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ecf7,FUN_0001ecf7,asm,a1e3b4,0001ecf7,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ed01,FUN_0001ed01,asm,a1e3b4,0001ed01,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ed0b,FUN_0001ed0b,asm,a1e3b4,0001ed0b,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ed15,FUN_0001ed15,asm,a1e3b4,0001ed15,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ed29,FUN_0001ed29,asm,a1e3b4,0001ed29,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ed33,FUN_0001ed33,asm,a1e3b4,0001ed33,,thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001ede0,FUN_0001ede0,func,m1ede0,0001ede0,void (void),app (app/code1),,,,,,,1
+FUN_0001f750,FUN_0001f750,func,m1f750,0001f750,"int (int fd, int off, int flags, void * dst, int n)",thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001f7b8,FUN_0001f7b8,func,m1f750,0001f7b8,"int (char *name, int flags)",thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+FUN_0001f8c4,FUN_0001f8c4,func,m1f750,0001f8c4,"void* (char *name, int flags, char *dst)",thirdparty (thirdparty/ail),,,,,,,4/thirdparty
+DAT_000304b8,DAT_000304b8,data,m10010,000304b8,char *,game (app/code1 + game/chargen),,,,,,,
+PTR_s_Error_opening_INIT_000304bc,PTR_s_Error_opening_INIT_000304bc,data,m10010,000304bc,char *,game (app/code1 + game/chargen),,,,,,,
+DAT_000304c0,DAT_000304c0,data,m10010,000304c0,char *,game (app/code1 + game/chargen),,,,,,,
+DAT_000304c4,DAT_000304c4,data,m10010,000304c4,unsigned char [1],game (app/code1 + game/chargen),,,,,,,
+DAT_000304c5,DAT_000304c5,data,m10010,000304c5,unsigned char,game (app/code1 + game/chargen),,,,,,,
+DAT_000304c6,DAT_000304c6,data,m10010,000304c6,unsigned char [2],game (app/code1 + game/chargen),,,,,,,
+DAT_000304c8,DAT_000304c8,data,m10010,000304c8,int,game (app/code1 + game/chargen),,,,,,,
+DAT_000304cc,DAT_000304cc,data,m10010,000304cc,int,game (app/code1 + game/chargen),,,,,,,
+DAT_000304d0,DAT_000304d0,data,m10010,000304d0,volatile int,game (app/code1 + game/chargen),,,,,,,
+DAT_000304d4,DAT_000304d4,data,m10010,000304d4,int,game (app/code1 + game/chargen),,,,,,,
+DAT_000304d8,DAT_000304d8,data,m10010,000304d8,unsigned char [164],game (app/code1 + game/chargen),,,,,,,
+DAT_0003057c,DAT_0003057c,data,m10010,0003057c,unsigned short [120],game (app/code1 + game/chargen),,,,,,,
+DAT_0003066c,DAT_0003066c,data,m10010,0003066c,unsigned char [1],game (app/code1 + game/chargen),,,,,,,
+DAT_0003066d,DAT_0003066d,data,m10010,0003066d,unsigned char [71],game (app/code1 + game/chargen),,,,,,,
+DAT_000306b4,DAT_000306b4,data,m10010,000306b4,signed char [36],game (app/code1 + game/chargen),,,,,,,
+DAT_000306d8,DAT_000306d8,data,m10010,000306d8,signed char [36],game (app/code1 + game/chargen),,,,,,,
+DAT_000306fc,DAT_000306fc,data,m10010,000306fc,signed char [216],game (app/code1 + game/chargen),,,,,,,
+DAT_000307d4,DAT_000307d4,data,m10010,000307d4,unsigned char [90],game (app/code1 + game/chargen),,,,,,,
+DAT_0003082e,DAT_0003082e,data,m10010,0003082e,unsigned char [1],game (app/code1 + game/chargen),,,,,,,
+DAT_0003082f,DAT_0003082f,data,m10010,0003082f,unsigned char [1],game (app/code1 + game/chargen),,,,,,,
+DAT_00030830,DAT_00030830,data,m10010,00030830,unsigned char [15],game (app/code1 + game/chargen),,,,,,,
+DAT_0003083f,DAT_0003083f,data,m10010,0003083f,signed char [20],game (app/code1 + game/chargen),,,,,,,
+DAT_00030853,DAT_00030853,data,m10010,00030853,signed char [9],game (app/code1 + game/chargen),,,,,,,
+PTR_FUN_0003085c,PTR_FUN_0003085c,data,m10010,0003085c,32 bytes,game (app/code1 + game/chargen),,,,,,,
+DAT_0003087c,DAT_0003087c,data,m10010,0003087c,struct P [15],game (app/code1 + game/chargen),,,,,,,
+DAT_000308f4,DAT_000308f4,data,m10010,000308f4,struct B [12],game (app/code1 + game/chargen),,,,,,,
+DAT_00030954,DAT_00030954,data,m10010,00030954,int [1],game (app/code1 + game/chargen),,,,,,,
+DAT_00030958,DAT_00030958,data,m10010,00030958,int,game (app/code1 + game/chargen),,,,,,,
+DAT_0003095c,DAT_0003095c,data,m10010,0003095c,void *,game (app/code1 + game/chargen),,,,,,,
+DAT_00030960,DAT_00030960,data,m10010,00030960,void *,game (app/code1 + game/chargen),,,,,,,
+DAT_00030964,DAT_00030964,data,m10010,00030964,unsigned char [12],game (app/code1 + game/chargen),,,,,,,
+DAT_00030970,DAT_00030970,data,m10010,00030970,unsigned char [12],game (app/code1 + game/chargen),,,,,,,
+DAT_0003097c,DAT_0003097c,data,m150c0,0003097c,int,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+DAT_00030980,DAT_00030980,data,m15880,00030980,short,engine (engine/gfx/colormatch),,,,,,,
+DAT_00030982,DAT_00030982,data,m15880,00030982,2 bytes,engine (engine/gfx/colormatch),,,,,,,
+DAT_00030984,DAT_00030984,data,m15880,00030984,4 bytes,engine (engine/gfx/colormatch),,,,,,,
+DAT_00030988,DAT_00030988,data,m15d90,00030988,struct T [15][6],game (game/chargen),,,,,,,
+DAT_000323d0,DAT_000323d0,data,m164b0,000323d0,int,engine (engine/gfx/draw),,,,,DAT_0005ef3c,proposed,
+VID_000323d4,VID_000323d4,data,m164b0,000323d4,struct VMODE,engine (engine/gfx/draw),,,,,DAT_0005ef3e,proposed,
+DAT_00032409,DAT_00032409,data,m164b0,00032409,unsigned char [3],engine (engine/gfx/draw),,,,,,,
+DAT_0003240c,DAT_0003240c,data,m164b0,0003240c,struct S24 [4],engine (engine/gfx/draw),,,,,DAT_0005ef3f,proposed,
+DAT_0003246c,DAT_0003246c,data,m164b0,0003246c,int,engine (engine/gfx/draw),,,,,DAT_0005ef41,proposed,
+DAT_00032470,DAT_00032470,data,m172d0,00032470,unsigned char [1024],resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f0d4,proposed,
+DAT_00032870,DAT_00032870,data,m172d0,00032870,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f4d4,proposed,
+DAT_00032874,DAT_00032874,data,m172d0,00032874,int,resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f4d8,proposed,
+DAT_00032878,DAT_00032878,data,m172d0,00032878,unsigned char,resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f4dc,proposed,
+DAT_00032879,DAT_00032879,data,m172d0,00032879,unsigned char [3],resource (res/sprite + res/stream + engine/text),,,,,,,
+DAT_0003287c,DAT_0003287c,data,m172d0,0003287c,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f4e0,proposed,
+DAT_00032880,DAT_00032880,data,m172d0,00032880,unsigned char [1],resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f4e4,proposed,
+DAT_00032881,DAT_00032881,data,m172d0,00032881,unsigned char [131],resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f568,proposed,
+DAT_00032904,DAT_00032904,data,m172d0,00032904,int,resource (res/sprite + res/stream + engine/text),,,,,DAT_0005f56c,proposed,
+DAT_00032908,DAT_00032908,data,m172d0,00032908,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+DAT_0003290c,DAT_0003290c,data,m172d0,0003290c,unsigned char [12],resource (res/sprite + res/stream + engine/text),,,,,,,
+DAT_00032918,DAT_00032918,data,m17f50,00032918,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_0005f570,proposed,
+DAT_00032919,DAT_00032919,data,m17f50,00032919,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_0005f571,proposed,
+DAT_0003291a,DAT_0003291a,data,m17f50,0003291a,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_0005f572,proposed,
+DAT_0003291b,DAT_0003291b,data,m17f50,0003291b,unsigned char,platform (platform/dos/irq),,,,,DAT_0005f573,proposed,
+DAT_0003291c,DAT_0003291c,data,m17f50,0003291c,unsigned char,platform (platform/dos/irq),,,,,DAT_0005f574,proposed,
+DAT_0003291d,DAT_0003291d,data,m17f50,0003291d,unsigned char,platform (platform/dos/irq),,,,,DAT_0005f575,proposed,
+DAT_0003291e,DAT_0003291e,data,m17f50,0003291e,6 bytes,platform (platform/dos/irq),,,,,DAT_0005f576,proposed,
+DAT_00032924,DAT_00032924,data,m17f50,00032924,6 bytes,platform (platform/dos/irq),,,,,DAT_0005f57c,proposed,
+DAT_0003292a,DAT_0003292a,data,m17f50,0003292a,6 bytes,platform (platform/dos/irq),,,,,DAT_0005f582,proposed,
+DAT_00032930,DAT_00032930,data,m17f50,00032930,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_0005f588,proposed,
+DAT_00032931,DAT_00032931,data,m17f50,00032931,unsigned char [3],platform (platform/dos/irq),,,,,,,
+DAT_00032934,DAT_00032934,data,m17f50,00032934,volatile int,platform (platform/dos/irq),,,,,DAT_0005f58c,proposed,
+DAT_00032938,DAT_00032938,data,m17f50,00032938,int [89],platform (platform/dos/irq),,,,,DAT_0005f590,proposed,
+DAT_00032a9c,DAT_00032a9c,data,m184d0,00032a9c,short *,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f04c,proposed,
+DAT_00032aa0,DAT_00032aa0,data,m184d0,00032aa0,unsigned char *,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f050,proposed,
+DAT_00032aa4,DAT_00032aa4,data,m184d0,00032aa4,unsigned char [13],engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f054,proposed,
+DAT_00032ab1,DAT_00032ab1,data,m184d0,00032ab1,unsigned char [80],engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f061,proposed,
+DAT_00032b01,DAT_00032b01,data,m184d0,00032b01,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0b1,proposed,
+DAT_00032b02,DAT_00032b02,data,m184d0,00032b02,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0b2,proposed,
+DAT_00032b03,DAT_00032b03,data,m184d0,00032b03,unsigned char [1],engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_00032b04,DAT_00032b04,data,m184d0,00032b04,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0b4,proposed,
+DAT_00032b08,DAT_00032b08,data,m184d0,00032b08,struct RF *,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0b8,proposed,
+DAT_00032b0c,DAT_00032b0c,data,m184d0,00032b0c,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0bc,proposed,
+DAT_00032b10,DAT_00032b10,data,m184d0,00032b10,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0c0,proposed,
+DAT_00032b14,DAT_00032b14,data,m184d0,00032b14,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0c4,proposed,
+DAT_00032b15,DAT_00032b15,data,m184d0,00032b15,unsigned char [3],engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_00032b18,DAT_00032b18,data,m184d0,00032b18,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0c8,proposed,
+DAT_00032b1c,DAT_00032b1c,data,m184d0,00032b1c,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0cc,proposed,
+DAT_00032b20,DAT_00032b20,data,m184d0,00032b20,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_0005f0d0,proposed,
+DAT_00032b21,DAT_00032b21,data,m184d0,00032b21,unsigned char [7],engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_00032b28,DAT_00032b28,data,a19ca0,00032b28,88 bytes,platform (platform/dos/vga_modex.asm),,,,,DAT_0005efe0,proposed,
+DAT_00032b80,DAT_00032b80,data,m1b060,00032b80,int,engine (engine/audio/music),,,,,DAT_0005ee74,proposed,
+DAT_00032b84,DAT_00032b84,data,m1b060,00032b84,int,engine (engine/audio/music),,,,,DAT_0005ee78,proposed,
+DAT_00032b88,DAT_00032b88,data,m1b060,00032b88,int,engine (engine/audio/music),,,,,DAT_0005ee7c,proposed,
+DAT_00032b8c,DAT_00032b8c,data,m1b060,00032b8c,int,engine (engine/audio/music),,,,,DAT_0005ee80,proposed,
+DAT_00032b90,DAT_00032b90,data,m1b060,00032b90,int,engine (engine/audio/music),,,,,DAT_0005ee84,proposed,
+DAT_00032b94,DAT_00032b94,data,m1b060,00032b94,unsigned char,engine (engine/audio/music),,,,,DAT_0005ee88,proposed,
+DAT_00032b95,DAT_00032b95,data,m1b060,00032b95,unsigned char [3],engine (engine/audio/music),,,,,,,
+DAT_00032b98,DAT_00032b98,data,m1b060,00032b98,void *,engine (engine/audio/music),,,,,DAT_0005ee8c,proposed,
+DAT_00032b9c,DAT_00032b9c,data,m1b060,00032b9c,void *,engine (engine/audio/music),,,,,DAT_0005ee90,proposed,
+DAT_00032ba0,DAT_00032ba0,data,m1b060,00032ba0,int,engine (engine/audio/music),,,,,DAT_0005ee94,proposed,
+DAT_00032ba4,DAT_00032ba4,data,m1b060,00032ba4,unsigned short,engine (engine/audio/music),,,,,DAT_0005ee98,proposed,
+DAT_00032ba6,DAT_00032ba6,data,m1b060,00032ba6,unsigned char [2],engine (engine/audio/music),,,,,,,
+DAT_00032ba8,DAT_00032ba8,data,m1b060,00032ba8,void *[8],engine (engine/audio/music),,,,,DAT_0005ee9c,proposed,
+DAT_00032bc8,DAT_00032bc8,data,m1b060,00032bc8,int [8],engine (engine/audio/music),,,,,DAT_0005eebc,proposed,
+DAT_00032be8,DAT_00032be8,data,m1b060,00032be8,unsigned short [8],engine (engine/audio/music),,,,,DAT_0005eedc,proposed,
+DAT_00032bf8,DAT_00032bf8,data,m1b060,00032bf8,void *,engine (engine/audio/music),,,,,DAT_0005eeec,proposed,
+DAT_00032bfc,DAT_00032bfc,data,m1b060,00032bfc,int,engine (engine/audio/music),,,,,DAT_0005eef0,proposed,
+DAT_00032c00,DAT_00032c00,data,m1b060,00032c00,unsigned short,engine (engine/audio/music),,,,,DAT_0005eef4,proposed,
+DAT_00032c02,DAT_00032c02,data,m1b060,00032c02,unsigned char [2],engine (engine/audio/music),,,,,,,
+DAT_00032c04,DAT_00032c04,data,m1b060,00032c04,int,engine (engine/audio/music),,,,,DAT_0005eef8,proposed,
+DAT_00032c08,DAT_00032c08,data,m1b060,00032c08,int [8],engine (engine/audio/music),,,,,DAT_0005eefc,proposed,
+DAT_00032c28,DAT_00032c28,data,m1b060,00032c28,unsigned char [8],engine (engine/audio/music),,,,,DAT_0005ef1c,proposed,
+DAT_00032c30,DAT_00032c30,data,m1b060,00032c30,int,engine (engine/audio/music),,,,,DAT_0005ef24,proposed,
+DAT_00032c34,DAT_00032c34,data,m1b060,00032c34,int,engine (engine/audio/music),,,,,DAT_0005ef28,proposed,
+DAT_00032c38,DAT_00032c38,data,m1b060,00032c38,int,engine (engine/audio/music),,,,,DAT_0005ef2c,proposed,
+DAT_00032c3c,DAT_00032c3c,data,m1b060,00032c3c,int,engine (engine/audio/music),,,,,DAT_0005ef30,proposed,
+DAT_00032c40,DAT_00032c40,data,m1b060,00032c40,int,engine (engine/audio/music),,,,,DAT_0005ef34,proposed,
+DAT_00032c44,DAT_00032c44,data,m1b060,00032c44,unsigned char,engine (engine/audio/music),,,,,DAT_0005ef38,proposed,
+DAT_00032c48,DAT_00032c48,data,m1be70,00032c48,unsigned char [768],engine (engine/gfx/palette + res/palette),,,,,DAT_0005f9d0,proposed,
+DAT_00032f48,DAT_00032f48,data,m1c2d0,00032f48,int,engine (engine/audio/sfx),,,,,DAT_0005ee40,proposed,
+DAT_00032f4c,DAT_00032f4c,data,m1c2d0,00032f4c,int,engine (engine/audio/sfx),,,,,DAT_0005ee44,proposed,
+DAT_00032f50,DAT_00032f50,data,m1c2d0,00032f50,struct SFX [2],engine (engine/audio/sfx),,,,,DAT_0005ee48,proposed,
+DAT_00032f68,DAT_00032f68,data,m1c2d0,00032f68,void *,engine (engine/audio/sfx),,,,,DAT_0005ee50,proposed,
+DAT_00032f6c,DAT_00032f6c,data,m1c2d0,00032f6c,int,engine (engine/audio/sfx),,,,,DAT_0005ee54,proposed,
+DAT_00032f70,DAT_00032f70,data,m1c2d0,00032f70,unsigned short,engine (engine/audio/sfx),,,,,DAT_0005ee5c,proposed,
+DAT_00032f72,DAT_00032f72,data,m1c2d0,00032f72,unsigned char [2],engine (engine/audio/sfx),,,,,,,
+DAT_00032f74,DAT_00032f74,data,m1c2d0,00032f74,int,engine (engine/audio/sfx),,,,,DAT_0005ee60,proposed,
+DAT_00032f78,DAT_00032f78,data,m1c2d0,00032f78,char,engine (engine/audio/sfx),,,,,DAT_0005ee64,proposed,
+DAT_00032f79,DAT_00032f79,data,m1c2d0,00032f79,unsigned char [15],engine (engine/audio/sfx),,,,,DAT_0005ee68,proposed,
+DAT_000330a4,DAT_000330a4,data,m1cef0,000330a4,unsigned char *,platform (platform/dos/mouse),,,,,DAT_0005fd10,proposed,
+DAT_000330a8,DAT_000330a8,data,m1cef0,000330a8,4 bytes,platform (platform/dos/mouse),,,,,DAT_0005fd14,proposed,
+DAT_000330ac,DAT_000330ac,data,m1cef0,000330ac,4 bytes,platform (platform/dos/mouse),,,,,DAT_0005fd18,proposed,
+B000355f8_eu,B000355f8_eu,bss,m10010,000355f8,char [1024],game (app/code1 + game/chargen),,,,,,,
+B000359f8_eu,B000359f8_eu,bss,m10010,000359f8,char [8],game (app/code1 + game/chargen),,,,,,,
+B00035a00_eu,B00035a00_eu,bss,m10010,00035a00,unsigned char [248],game (app/code1 + game/chargen),,,,,,,
+B00035af8_eu,B00035af8_eu,bss,m10010,00035af8,unsigned char [1280],game (app/code1 + game/chargen),,,,,,,
+B00035ff8_eu,B00035ff8_eu,bss,m10010,00035ff8,unsigned char [1024],game (app/code1 + game/chargen),,,,,,,
+B000363f8_eu,B000363f8_eu,bss,m10010,000363f8,unsigned char [256],game (app/code1 + game/chargen),,,,,,,
+B000364f8_eu,B000364f8_eu,bss,m10010,000364f8,unsigned char [768],game (app/code1 + game/chargen),,,,,,,
+B000367f8_eu,B000367f8_eu,bss,m10010,000367f8,struct PC [4],game (app/code1 + game/chargen),,,,,,,
+B00037118_eu,B00037118_eu,bss,m10010,00037118,int,game (app/code1 + game/chargen),,,,,,,
+B0003711c_eu,B0003711c_eu,bss,m10010,0003711c,int,game (app/code1 + game/chargen),,,,,,,
+B00037120_eu,B00037120_eu,bss,m10010,00037120,int,game (app/code1 + game/chargen),,,,,,,
+B00037124_eu,B00037124_eu,bss,m10010,00037124,int,game (app/code1 + game/chargen),,,,,,,
+B00037128_eu,B00037128_eu,bss,m10010,00037128,void *,game (app/code1 + game/chargen),,,,,,,
+B0003712c_eu,B0003712c_eu,bss,m10010,0003712c,int,game (app/code1 + game/chargen),,,,,,,
+B00037130_eu,B00037130_eu,bss,m10010,00037130,void *,game (app/code1 + game/chargen),,,,,,,
+B00037134_eu,B00037134_eu,bss,m10010,00037134,int,game (app/code1 + game/chargen),,,,,,,
+B00037138_eu,B00037138_eu,bss,m10010,00037138,unsigned char [4],game (app/code1 + game/chargen),,,,,,,
+B0003713c_eu,B0003713c_eu,bss,m10010,0003713c,int,game (app/code1 + game/chargen),,,,,,,
+B00037140_eu,B00037140_eu,bss,m150c0,00037140,char [56],engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B00037178_eu,B00037178_eu,bss,m150c0,00037178,struct CSAVE,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B00037190_eu,B00037190_eu,bss,m150c0,00037190,28 bytes,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000371ac_eu,B000371ac_eu,bss,m150c0,000371ac,28 bytes,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000371c8_eu,B000371c8_eu,bss,m150c0,000371c8,struct SREGS,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000371d4_eu,B000371d4_eu,bss,m150c0,000371d4,struct MCUR,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000373e6_eu,B000373e6_eu,bss,m150c0,000373e6,short,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000373e8_eu,B000373e8_eu,bss,m150c0,000373e8,short,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000373ea_eu,B000373ea_eu,bss,m150c0,000373ea,short,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000373ec_eu,B000373ec_eu,bss,m150c0,000373ec,short,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B000373ee_eu,B000373ee_eu,bss,m150c0,000373ee,2050 bytes,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B00037bf0_eu,B00037bf0_eu,bss,m15880,00037bf0,short [512],engine (engine/gfx/colormatch),,,,,,,
+B00037ff0_eu,B00037ff0_eu,bss,m15880,00037ff0,struct KD [258],engine (engine/gfx/colormatch),,,,,,,
+B00038904_eu,B00038904_eu,bss,m161c0,00038904,struct find_t,platform (platform/dos/file),,,,,,,
+B0003892f_eu,B0003892f_eu,bss,m161c0,0003892f,char [89],platform (platform/dos/file),,,,,,,
+B00038988_eu,B00038988_eu,bss,m172d0,00038988,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,B0007b67c_at,proposed,
+B0003898c_eu,B0003898c_eu,bss,m172d0,0003898c,int,resource (res/sprite + res/stream + engine/text),,,,,B0007b680_az,proposed,
+B00038990_eu,B00038990_eu,bss,m172d0,00038990,int,resource (res/sprite + res/stream + engine/text),,,,,B0007b684_aF,proposed,
+B00038994_eu,B00038994_eu,bss,m172d0,00038994,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,B0007b688_ar,proposed,
+B00038998_eu,B00038998_eu,bss,m172d0,00038998,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B0003899c_eu,B0003899c_eu,bss,m172d0,0003899c,int,resource (res/sprite + res/stream + engine/text),,,,,B0007b68c_a5,proposed,
+B000389a0_eu,B000389a0_eu,bss,m172d0,000389a0,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B000389a4_eu,B000389a4_eu,bss,m172d0,000389a4,int,resource (res/sprite + res/stream + engine/text),,,,,B0007b694_aV,proposed,
+B000389a8_eu,B000389a8_eu,bss,m172d0,000389a8,int [3],resource (res/sprite + res/stream + engine/text),,,,,,,
+B000389b4_eu,B000389b4_eu,bss,m172d0,000389b4,int,resource (res/sprite + res/stream + engine/text),,,,,B0007b698_aB,proposed,
+B000389b8_eu,B000389b8_eu,bss,m172d0,000389b8,int,resource (res/sprite + res/stream + engine/text),,,,,B0007b6a4_d1,proposed,
+B000389bc_eu,B000389bc_eu,bss,m172d0,000389bc,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B000389c0_eu,B000389c0_eu,bss,m172d0,000389c0,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B000389c4_eu,B000389c4_eu,bss,m172d0,000389c4,char *,resource (res/sprite + res/stream + engine/text),,,,,B0007b6b4_da,proposed,
+B000389c8_eu,B000389c8_eu,bss,m172d0,000389c8,char *,resource (res/sprite + res/stream + engine/text),,,,,B0007b6bc_d2,proposed,
+B000389cc_eu,B000389cc_eu,bss,m172d0,000389cc,short,resource (res/sprite + res/stream + engine/text),,,,,,,
+B000389ce_eu,B000389ce_eu,bss,m172d0,000389ce,unsigned char,resource (res/sprite + res/stream + engine/text),,,,,B0007b6c2_dS,proposed,
+B000389cf_eu,B000389cf_eu,bss,m172d0,000389cf,volatile unsigned char,resource (res/sprite + res/stream + engine/text),,,,,B0007b6c3_dR,proposed,
+B000389d0_eu,B000389d0_eu,bss,m17f50,000389d0,volatile unsigned char [24],platform (platform/dos/irq),,,,,B0007b6c4_dQ,proposed,
+B000389e8_eu,B000389e8_eu,bss,m184d0,000389e8,int,engine (res/resfile + engine/core + engine/ui),,,,,B0007b640_gk,proposed,
+B000389ec_eu,B000389ec_eu,bss,m184d0,000389ec,unsigned char [10],engine (res/resfile + engine/core + engine/ui),,,,,B0007b644_dg,proposed,
+B000389f6_eu,B000389f6_eu,bss,m184d0,000389f6,char [34],engine (res/resfile + engine/core + engine/ui),,,,,B0007b64e_bV,proposed,
+B00038a18_eu,B00038a18_eu,bss,m1b060,00038a18,struct SNDCFG *,engine (engine/audio/music),,,,,B000770f0_a0,proposed,
+B00038a1c_eu,B00038a1c_eu,bss,m1b060,00038a1c,int [3],engine (engine/audio/music),,,,,,,
+B00038a28_eu,B00038a28_eu,bss,m1cef0,00038a28,struct RMI,platform (platform/dos/mouse),,,,,B0007b770_gl,proposed,
+B00038a5a_eu,B00038a5a_eu,bss,m1cef0,00038a5a,short,platform (platform/dos/mouse),,,,,B0007b7a2_c0,proposed,
+B00038a5c_eu,B00038a5c_eu,bss,m1cef0,00038a5c,short,platform (platform/dos/mouse),,,,,B0007b7a4_c2,proposed,
+B00038a5e_eu,B00038a5e_eu,bss,m1cef0,00038a5e,short,platform (platform/dos/mouse),,,,,B0007b7a6_c4,proposed,
+B00038a60_eu,B00038a60_eu,bss,m1cef0,00038a60,short,platform (platform/dos/mouse),,,,,B0007b7a8_b6,proposed,
+B00038a62_eu,B00038a62_eu,bss,m1cef0,00038a62,short,platform (platform/dos/mouse),,,,,,,
+B00038a64_eu,B00038a64_eu,bss,m1cef0,00038a64,short,platform (platform/dos/mouse),,,,,B0007b7ac_kp,proposed,
+B00038a66_eu,B00038a66_eu,bss,m1cef0,00038a66,short,platform (platform/dos/mouse),,,,,B0007b7ae_hb,proposed,
+B00036808_eu,B00036808_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003680a_eu,B0003680a_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003680b_eu,B0003680b_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003680c_eu,B0003680c_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003680d_eu,B0003680d_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003680e_eu,B0003680e_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003680f_eu,B0003680f_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036810_eu,B00036810_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036812_eu,B00036812_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036813_eu,B00036813_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036816_eu,B00036816_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036818_eu,B00036818_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003681a_eu,B0003681a_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003681c_eu,B0003681c_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003682a_eu,B0003682a_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036836_eu,B00036836_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B0003685a_eu,B0003685a_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036903_eu,B00036903_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036907_eu,B00036907_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036a40_eu,B00036a40_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036a52_eu,B00036a52_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B00036a53_eu,B00036a53_eu,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+B000373ef_eu,B000373ef_eu,view,m150c0,,,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+B00037ff3_eu,B00037ff3_eu,view,m15880,,,engine (engine/gfx/colormatch),,,,,,,
+B00037ff5_eu,B00037ff5_eu,view,m15880,,,engine (engine/gfx/colormatch),,,,,,,
+B00037ff7_eu,B00037ff7_eu,view,m15880,,,engine (engine/gfx/colormatch),,,,,,,
+B00038919_eu,B00038919_eu,view,m161c0,,,platform (platform/dos/file),,,,,,,
+DAT_00030874,DAT_00030874,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_000308a0,DAT_000308a0,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_000308e4,DAT_000308e4,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_000308f8,DAT_000308f8,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030904,DAT_00030904,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030908,DAT_00030908,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_0003090c,DAT_0003090c,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030910,DAT_00030910,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030924,DAT_00030924,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030928,DAT_00030928,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_0003092c,DAT_0003092c,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030930,DAT_00030930,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030934,DAT_00030934,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030938,DAT_00030938,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030940,DAT_00030940,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_00030948,DAT_00030948,view,m10010,,,game (app/code1 + game/chargen),,,,,,,
+DAT_000323d4,DAT_000323d4,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323d6,DAT_000323d6,view,m184d0,,,engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_000323d7,DAT_000323d7,view,m161c0,,,platform (platform/dos/file),,,,,,,
+DAT_000323d9,DAT_000323d9,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323db,DAT_000323db,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323dd,DAT_000323dd,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323df,DAT_000323df,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323e5,DAT_000323e5,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323e6,DAT_000323e6,view,m150c0,,,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+DAT_000323eb,DAT_000323eb,view,m184d0,,,engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_000323ed,DAT_000323ed,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323f1,DAT_000323f1,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323f5,DAT_000323f5,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_000323f9,DAT_000323f9,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_00032400,DAT_00032400,view,m184d0,,,engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_00032401,DAT_00032401,view,m150c0,,,engine (engine/gfx/cursor + platform/dos/mouse),,,,,,,
+DAT_00032403,DAT_00032403,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_00032405,DAT_00032405,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_00032407,DAT_00032407,view,m164b0,,,engine (engine/gfx/draw),,,,,,,
+DAT_00031360,DAT_00031360,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_00031368,DAT_00031368,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_00031369,DAT_00031369,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_0003136a,DAT_0003136a,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_0003136b,DAT_0003136b,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_0003136c,DAT_0003136c,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_0003136d,DAT_0003136d,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_0003136e,DAT_0003136e,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_000323bf,DAT_000323bf,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_000323c3,DAT_000323c3,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_000323c5,DAT_000323c5,local,a16060,,,platform (platform/dos/mouse_cb.asm),,,,,,,
+DAT_00032b29,DAT_00032b29,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b2d,DAT_00032b2d,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b31,DAT_00032b31,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b35,DAT_00032b35,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b39,DAT_00032b39,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b3d,DAT_00032b3d,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b41,DAT_00032b41,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b45,DAT_00032b45,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b49,DAT_00032b49,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b4d,DAT_00032b4d,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b51,DAT_00032b51,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b55,DAT_00032b55,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b59,DAT_00032b59,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b5d,DAT_00032b5d,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b61,DAT_00032b61,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b65,DAT_00032b65,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b69,DAT_00032b69,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b6d,DAT_00032b6d,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b71,DAT_00032b71,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b75,DAT_00032b75,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032b79,DAT_00032b79,local,a19ca0,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_00032f88,DAT_00032f88,local,a1c7a0,,,engine (engine/gfx/scale (C reference) + platform/dos),,,,,,,
+DAT_000330e0,DAT_000330e0,local,a1db80,,,resource (res/lzss),,,,,,,
+DAT_000330e8,DAT_000330e8,local,a1db80,,,resource (res/lzss),,,,,,,
+DAT_0003510c,DAT_0003510c,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_0003510e,DAT_0003510e,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035110,DAT_00035110,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035150,DAT_00035150,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035154,DAT_00035154,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035174,DAT_00035174,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035176,DAT_00035176,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_000351ba,DAT_000351ba,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_000351fe,DAT_000351fe,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035202,DAT_00035202,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035206,DAT_00035206,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_0003520a,DAT_0003520a,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_0003520e,DAT_0003520e,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035212,DAT_00035212,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035216,DAT_00035216,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035256,DAT_00035256,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00035296,DAT_00035296,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_000352da,DAT_000352da,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_000352e2,DAT_000352e2,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_000352e6,DAT_000352e6,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_000352e8,DAT_000352e8,local,a1e3b4,,,thirdparty (thirdparty/ail),,,,,,,
+DAT_00038922,DAT_00038922,decl,m164b0,,,engine (engine/gfx/draw),,,,,,,
+FUN_0001cbf0,FUN_0001cbf0,decl,m16f10,,,platform (platform/dos/mem),,,,,,,
+FUN_0001cec8,FUN_0001cec8,decl,m164b0,,,engine (engine/gfx/draw),,,,,,,
+FUN_0001d23a,FUN_0001d23a,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d280,FUN_0001d280,decl,m164b0,,,engine (engine/gfx/draw),,,,,,,
+FUN_0001d2ad,FUN_0001d2ad,decl,m164b0,,,engine (engine/gfx/draw),,,,,,,
+FUN_0001d686,FUN_0001d686,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d85f,FUN_0001d85f,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d8d0,FUN_0001d8d0,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d8e8,FUN_0001d8e8,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d906,FUN_0001d906,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d991,FUN_0001d991,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d9a6,FUN_0001d9a6,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001d9ca,FUN_0001d9ca,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001da18,FUN_0001da18,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001da1a,FUN_0001da1a,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001da1c,FUN_0001da1c,decl,m10010,,,game (app/code1 + game/chargen),,,,,,,
+FUN_0001da48,FUN_0001da48,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001da6c,FUN_0001da6c,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001daa6,FUN_0001daa6,decl,m161c0,,,platform (platform/dos/file),,,,,,,
+FUN_0001dac9,FUN_0001dac9,decl,m16f10,,,platform (platform/dos/mem),,,,,,,
+FUN_0001db4b,FUN_0001db4b,decl,m16f10,,,platform (platform/dos/mem),,,,,,,
+FUN_0001df13,FUN_0001df13,decl,m10010,,,game (app/code1 + game/chargen),,,,,,,
+FUN_0001df73,FUN_0001df73,decl,m10010,,,game (app/code1 + game/chargen),,,,,,,

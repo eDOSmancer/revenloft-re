@@ -1,0 +1,1684 @@
+original,new,kind,module,addr,type,area,state,confidence,proposed,evidence,twin,twin_status,testability
+FUN_00010010,FUN_00010010,func,m10010,00010010,"void (int x, int y)",game (game/script/trigger),,,,,,,1
+FUN_00010074,FUN_00010074,func,m10010,00010074,void (void),game (game/script/trigger),,,,,,,3
+FUN_000100b8,FUN_000100b8,func,m10010,000100b8,void (void),game (game/script/trigger),,,,,,,3
+FUN_000101fc,FUN_000101fc,func,m10010,000101fc,int (void),game (game/script/trigger),,,,,,,2
+FUN_000102a8,FUN_000102a8,func,m10010,000102a8,void (int n),game (game/script/trigger),,likely,run_trigger_script,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000106c0,FUN_000106c0,func,m106c0,000106c0,void (void),game (game/ui/automap),,,,,,,2
+FUN_00010700,FUN_00010700,func,m106c0,00010700,"int (int x, int y, int i)",game (game/ui/automap),,,,,,,2
+FUN_00010794,FUN_00010794,func,m106c0,00010794,"int (int x, int y, int i)",game (game/ui/automap),,,,,,,2
+FUN_000107e4,FUN_000107e4,func,m106c0,000107e4,"int (int x, int y, int i)",game (game/ui/automap),,,,,,,1
+FUN_0001083c,FUN_0001083c,func,m106c0,0001083c,"int (int x, int y, int i)",game (game/ui/automap),,,,,,,2
+FUN_00010934,FUN_00010934,func,m106c0,00010934,"int (int x, int y, int i)",game (game/ui/automap),,,,,,,2
+FUN_000109b0,FUN_000109b0,func,m106c0,000109b0,"unsigned (int p, int x, int y)",game (game/ui/automap),,,,,,,2
+FUN_00010b6c,FUN_00010b6c,func,m106c0,00010b6c,"void (int x, int y, int sx, int sy)",game (game/ui/automap),,,,,,,3
+FUN_00010bfc,FUN_00010bfc,func,m106c0,00010bfc,"void (int x, int y)",game (game/ui/automap),,,,,,,3
+FUN_00010cb0,FUN_00010cb0,func,m106c0,00010cb0,"void (int x, int y, int px, int py)",game (game/ui/automap),,,,,,,3
+FUN_000110c4,FUN_000110c4,func,m106c0,000110c4,void (void),game (game/ui/automap),,,,,,,3
+FUN_000111a8,FUN_000111a8,func,m106c0,000111a8,void (void),game (game/ui/automap),,,,,,,3
+FUN_00011228,FUN_00011228,func,m106c0,00011228,"void (int a, int b)",game (game/ui/automap),,,,,,,3
+FUN_0001139c,FUN_0001139c,func,m106c0,0001139c,"void (int x0, int y0, int w, int h, int t)",game (game/ui/automap),,,,,,,3
+FUN_00011558,FUN_00011558,func,m106c0,00011558,void (void),game (game/ui/automap),,,,,,,2
+FUN_00011834,FUN_00011834,func,m106c0,00011834,void (void),game (game/ui/automap),,,,,,,3
+FUN_00011c08,FUN_00011c08,func,m106c0,00011c08,char* (void),game (game/ui/automap),,,,,,,1
+FUN_00011c28,FUN_00011c28,func,m106c0,00011c28,int (void),game (game/ui/automap),,,,,,,1
+FUN_00011c50,FUN_00011c50,func,m106c0,00011c50,"void (char *s, int c, int n)",game (game/ui/automap),,,,,,,3
+FUN_00011ca8,FUN_00011ca8,func,m106c0,00011ca8,"int (unsigned char *s, int font)",game (game/ui/automap),,,,,,,3
+FUN_00011ce4,FUN_00011ce4,func,m106c0,00011ce4,"void (int x, int y, int n, void *save)",game (game/ui/automap),,,,,,,3
+FUN_00011f6c,FUN_00011f6c,func,m106c0,00011f6c,void (int a),game (game/ui/automap),,,,,,,3
+FUN_0001207c,FUN_0001207c,func,m106c0,0001207c,void (void),game (game/ui/automap),,,,,,,3
+FUN_000121d8,FUN_000121d8,func,m106c0,000121d8,void (void),game (game/ui/automap),,,,,,,3
+FUN_00012354,FUN_00012354,func,m106c0,00012354,int (void),game (game/ui/automap),,,,,,,4/device
+FUN_000123b8,FUN_000123b8,func,m106c0,000123b8,"int (int x, int y, char *out)",game (game/ui/automap),,,,,,,1
+FUN_00012474,FUN_00012474,func,m106c0,00012474,"void (FILE *fp, FILE *out, int tofile)",game (game/ui/automap),,,,,,,4/device
+FUN_000126e8,FUN_000126e8,func,m106c0,000126e8,"void (FILE *fp, FILE *out, int tofile)",game (game/ui/automap),,,,,,,4/device
+FUN_00012a34,FUN_00012a34,func,m106c0,00012a34,void (int n),game (game/ui/automap),,,,,,,3
+FUN_00012ae8,FUN_00012ae8,func,m106c0,00012ae8,int (int lev),game (game/ui/automap),,,,,,,3
+FUN_00012db0,FUN_00012db0,func,m106c0,00012db0,"void (int x, int y, int m)",game (game/ui/automap),,,,,,,3
+FUN_000134b0,FUN_000134b0,func,m106c0,000134b0,void (void),game (game/ui/automap),,,,,,,3
+FUN_00013634,FUN_00013634,func,m106c0,00013634,void (int unused),game (game/ui/automap),,likely,automap_screen,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00013810,FUN_00013810,func,m13810,00013810,void (void),resource (res/sintab),,,,,,,3
+FUN_00013820,FUN_00013820,func,m13810,00013820,int (int n),resource (res/sintab),,,,,,,1
+FUN_00013838,FUN_00013838,func,m13810,00013838,void (void),resource (res/sintab),,,,,,,3
+FUN_00013a78,FUN_00013a78,func,m13a78,00013a78,"void (int i, int row)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00013c04,FUN_00013c04,func,m13a78,00013c04,"void (int i, int row)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00013de4,FUN_00013de4,func,m13a78,00013de4,"void (int i, int lvl)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00013ea4,FUN_00013ea4,func,m13a78,00013ea4,"void (int who, int n)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00013f78,FUN_00013f78,func,m13a78,00013f78,"void (char *a, char *b)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00014040,FUN_00014040,func,m13a78,00014040,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00014100,FUN_00014100,func,m13a78,00014100,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00014228,FUN_00014228,func,m13a78,00014228,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_000143f4,FUN_000143f4,func,m13a78,000143f4,"void (int i, int *pm, int *pp)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,1
+FUN_000144d0,FUN_000144d0,func,m13a78,000144d0,"int (int a, int b, int c, int d, int *e, int *f, int g)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_0001461c,FUN_0001461c,func,m13a78,0001461c,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,likely,rest_party,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000150dc,FUN_000150dc,func,m13a78,000150dc,"int (int mode, int i)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,1
+FUN_0001518c,FUN_0001518c,func,m13a78,0001518c,"void (int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015578,FUN_00015578,func,m13a78,00015578,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015698,FUN_00015698,func,m13a78,00015698,"void (int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015984,FUN_00015984,func,m13a78,00015984,"void (int a, int b)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015a14,FUN_00015a14,func,m13a78,00015a14,void (int f),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015aa4,FUN_00015aa4,func,m13a78,00015aa4,"int (int m, int cur, int a, int b, int c, int d, int e)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015bdc,FUN_00015bdc,func,m13a78,00015bdc,"void (int mode, int i, int row, unsigned char *tbl)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00015c84,FUN_00015c84,func,m13a78,00015c84,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015d34,FUN_00015d34,func,m13a78,00015d34,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015dd0,FUN_00015dd0,func,m13a78,00015dd0,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015e38,FUN_00015e38,func,m13a78,00015e38,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00015eec,FUN_00015eec,func,m13a78,00015eec,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00016008,FUN_00016008,func,m13a78,00016008,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_000162ac,FUN_000162ac,func,m13a78,000162ac,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00016354,FUN_00016354,func,m13a78,00016354,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00016444,FUN_00016444,func,m13a78,00016444,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00016548,FUN_00016548,func,m13a78,00016548,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_000166e8,FUN_000166e8,func,m13a78,000166e8,int (int slot),game (game/spellbook + game/rest + game/ui/menu + game/save),,likely,save_write,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00016c68,FUN_00016c68,func,m13a78,00016c68,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,2
+FUN_00017070,FUN_00017070,func,m13a78,00017070,void (int a),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_0001719c,FUN_0001719c,func,m13a78,0001719c,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_000171b8,FUN_000171b8,func,m13a78,000171b8,void (int m),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_00017378,FUN_00017378,func,m13a78,00017378,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,1
+FUN_000173a0,FUN_000173a0,func,m13a78,000173a0,"int (char *src, char *dst)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,4/device
+FUN_000175cc,FUN_000175cc,func,m13a78,000175cc,"int (char *text, int row)",game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_000177a0,FUN_000177a0,func,m13a78,000177a0,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,4/device
+FUN_00017874,FUN_00017874,func,m13a78,00017874,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,4/device
+FUN_00017938,FUN_00017938,func,m13a78,00017938,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,likely,save_read,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000179e0,FUN_000179e0,func,m13a78,000179e0,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,4/device
+FUN_00017b94,FUN_00017b94,func,m13a78,00017b94,int (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,4/device
+FUN_00017d44,FUN_00017d44,func,m13a78,00017d44,int (char *msg),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_0001803c,FUN_0001803c,func,m13a78,0001803c,void (int a),game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,3
+FUN_000180ac,FUN_000180ac,func,m13a78,000180ac,void (void),game (game/spellbook + game/rest + game/ui/menu + game/save),,likely,game_menu,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000186c4,FUN_000186c4,func,m186c4,000186c4,"void (int i, int k)",game (game/spells + game/missile),,,,,,,3
+FUN_0001871c,FUN_0001871c,func,m186c4,0001871c,"void (int who, unsigned e)",game (game/spells + game/missile),,,,,,,3
+FUN_0001893c,FUN_0001893c,func,m186c4,0001893c,void (void),game (game/spells + game/missile),,likely,expire_timed_effects,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00018a80,FUN_00018a80,func,m186c4,00018a80,"void (int t, int dir, int who, union FX x, union FX y)",game (game/spells + game/missile),,likely,launch_missile,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00018c88,FUN_00018c88,func,m186c4,00018c88,void (int i),game (game/spells + game/missile),,,,,,,2
+FUN_00018cf4,FUN_00018cf4,func,m186c4,00018cf4,"int (struct PRJ *p, int f)",game (game/spells + game/missile),,,,,,,3
+FUN_00019070,FUN_00019070,func,m186c4,00019070,"void (struct MS *p, int f)",game (game/spells + game/missile),,,,,,,3
+FUN_00019368,FUN_00019368,func,m186c4,00019368,void (struct MS *m),game (game/spells + game/missile),,,,,,,2
+FUN_00019418,FUN_00019418,func,m186c4,00019418,int (int mode),game (game/spells + game/missile),,,,,,,3
+FUN_000194e0,FUN_000194e0,func,m186c4,000194e0,"int (int x, int y)",game (game/spells + game/missile),,,,,,,3
+FUN_000195c0,FUN_000195c0,func,m186c4,000195c0,int (void),game (game/spells + game/missile),,,,,,,3
+FUN_000196e0,FUN_000196e0,func,m186c4,000196e0,"int (int a, int b, int c, int d, int flag, int i)",game (game/spells + game/missile),,,,,,,3
+FUN_00019790,FUN_00019790,func,m186c4,00019790,"int (int it, int i, int snd, int bit, int k, int a, int b)",game (game/spells + game/missile),,,,,,,3
+FUN_00019b4c,FUN_00019b4c,func,m186c4,00019b4c,"void (int who, int fx, int all)",game (game/spells + game/missile),,,,,,,3
+FUN_00019d90,FUN_00019d90,func,m186c4,00019d90,"int (int spell, int m, int c)",game (game/spells + game/missile),,,,,,,2
+FUN_0001a254,FUN_0001a254,func,m186c4,0001a254,"int (int eff, int spell, int a, int dur, int snd, int lvl, int flag, int mul)",game (game/spells + game/missile),,,,,,,3
+FUN_0001a5bc,FUN_0001a5bc,func,m186c4,0001a5bc,void (void),game (game/spells + game/missile),,,,,,,3
+FUN_0001a60c,FUN_0001a60c,func,m186c4,0001a60c,void (void),game (game/spells + game/missile),,,,,,,3
+FUN_0001a668,FUN_0001a668,func,m186c4,0001a668,void (int i),game (game/spells + game/missile),,,,,,,3
+FUN_0001a794,FUN_0001a794,func,m186c4,0001a794,void (int i),game (game/spells + game/missile),,,,,,,3
+FUN_0001a8a0,FUN_0001a8a0,func,m186c4,0001a8a0,int (int i),game (game/spells + game/missile),,,,,,,3
+FUN_0001aa30,FUN_0001aa30,func,m186c4,0001aa30,int (int i),game (game/spells + game/missile),,,,,,,3
+FUN_0001abc4,FUN_0001abc4,func,m186c4,0001abc4,void (int i),game (game/spells + game/missile),,,,,,,2
+FUN_0001ac2c,FUN_0001ac2c,func,m186c4,0001ac2c,void (int i),game (game/spells + game/missile),,,,,,,3
+FUN_0001ad24,FUN_0001ad24,func,m186c4,0001ad24,void (int who),game (game/spells + game/missile),,,,,,,3
+FUN_0001ae30,FUN_0001ae30,func,m186c4,0001ae30,void (void),game (game/spells + game/missile),,,,,,,3
+FUN_0001aed8,FUN_0001aed8,func,m186c4,0001aed8,void (int who),game (game/spells + game/missile),,,,,,,3
+FUN_0001b02c,FUN_0001b02c,func,m186c4,0001b02c,"void (int a0, int a1, int range, int dmg, int mask, int mark, int kind, int snd, int px, int py)",game (game/spells + game/missile),,,,,,,3
+FUN_0001b410,FUN_0001b410,func,m186c4,0001b410,void (int i),game (game/spells + game/missile),,,,,,,3
+FUN_0001b518,FUN_0001b518,func,m186c4,0001b518,"void (int i, int evil)",game (game/spells + game/missile),,,,,,,3
+FUN_0001b6f4,FUN_0001b6f4,func,m186c4,0001b6f4,void (void),game (game/spells + game/missile),,,,,,,2
+FUN_0001b950,FUN_0001b950,func,m186c4,0001b950,"int (unsigned sp, int who)",game (game/spells + game/missile),,likely,cast_spell,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0001c704,FUN_0001c704,func,m1c704,0001c704,void (void),game (game/combat + game/advance),,,,,,,2
+FUN_0001c7c4,FUN_0001c7c4,func,m1c704,0001c7c4,int (int i),game (game/combat + game/advance),,,,,,,1
+FUN_0001c80c,FUN_0001c80c,func,m1c704,0001c80c,"int (int i, char *obj, char *tgt, int item, int flag)",game (game/combat + game/advance),,,,,,,2
+FUN_0001c910,FUN_0001c910,func,m1c704,0001c910,"int (int d, char *obj, int item)",game (game/combat + game/advance),,,,,,,1
+FUN_0001c9a0,FUN_0001c9a0,func,m1c704,0001c9a0,"int (int i, unsigned char *obj, char *tgt)",game (game/combat + game/advance),,,,,,,3
+FUN_0001ca38,FUN_0001ca38,func,m1c704,0001ca38,void (int who),game (game/combat + game/advance),,,,,,,2
+FUN_0001cadc,FUN_0001cadc,func,m1c704,0001cadc,void (void),game (game/combat + game/advance),,,,,,,3
+FUN_0001cbc8,FUN_0001cbc8,func,m1c704,0001cbc8,void (void),game (game/combat + game/advance),,,,,,,3
+FUN_0001ccf4,FUN_0001ccf4,func,m1c704,0001ccf4,void (void),game (game/combat + game/advance),,,,,,,3
+FUN_0001cd44,FUN_0001cd44,func,m1c704,0001cd44,"void (int i, int dmg)",game (game/combat + game/advance),,likely,damage_member,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0001cee4,FUN_0001cee4,func,m1c704,0001cee4,int (int i),game (game/combat + game/advance),,likely,saving_throw,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_0001cf2c,FUN_0001cf2c,func,m1c704,0001cf2c,"int (int i, int bonus)",game (game/combat + game/advance),,,,,,,1
+FUN_0001cf88,FUN_0001cf88,func,m1c704,0001cf88,int (int c),game (game/combat + game/advance),,,,,,,2
+FUN_0001d0b0,FUN_0001d0b0,func,m1c704,0001d0b0,"void (int c, int k, int l)",game (game/combat + game/advance),,,,,,,2
+FUN_0001d1e0,FUN_0001d1e0,func,m1c704,0001d1e0,void (int p),game (game/combat + game/advance),,,,,,,2
+FUN_0001d4e8,FUN_0001d4e8,func,m1c704,0001d4e8,"int (int i, unsigned char *m)",game (game/combat + game/advance),,,,,,,1
+FUN_0001d550,FUN_0001d550,func,m1c704,0001d550,"void (struct M *m, unsigned char *def, int ctx)",game (game/combat + game/advance),,likely,monster_attacks_party,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0001dacc,FUN_0001dacc,func,m1c704,0001dacc,int (int side),game (game/combat + game/advance),,,,,,,2
+FUN_0001db94,FUN_0001db94,func,m1c704,0001db94,int (unsigned flags),game (game/combat + game/advance),,,,,,,2
+FUN_0001dbd4,FUN_0001dbd4,func,m1c704,0001dbd4,int (int i),game (game/combat + game/advance),,,,,,,1
+FUN_0001dc7c,FUN_0001dc7c,func,m1c704,0001dc7c,"void (int c, int k, int l)",game (game/combat + game/advance),,,,,,,2
+FUN_0001dda4,FUN_0001dda4,func,m1c704,0001dda4,void (int xp),game (game/combat + game/advance),,likely,award_xp,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_0001e028,FUN_0001e028,func,m1c704,0001e028,void (struct O *m),game (game/combat + game/advance),,,,,,,2
+FUN_0001e0bc,FUN_0001e0bc,func,m1c704,0001e0bc,int (void),game (game/combat + game/advance),,,,,,,1
+FUN_0001e0f8,FUN_0001e0f8,func,m1c704,0001e0f8,int (int i),game (game/combat + game/advance),,,,,,,2
+FUN_0001e284,FUN_0001e284,func,m1c704,0001e284,"void (struct M *m, unsigned char *def, int ctx, int dmg, int mode)",game (game/combat + game/advance),,likely,damage_monster,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0001e578,FUN_0001e578,func,m1c704,0001e578,void (int i),game (game/combat + game/advance),,,,,,,1
+FUN_0001e5f0,FUN_0001e5f0,func,m1c704,0001e5f0,"int (int who, int hand, unsigned wpn, int tgt)",game (game/combat + game/advance),,likely,party_attack,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0001ea90,FUN_0001ea90,func,m1ea90,0001ea90,void (void),game (game/ui/credits),,,,,,,3
+FUN_0001eabc,FUN_0001eabc,func,m1ea90,0001eabc,void (void),game (game/ui/credits),,,,,,,3
+FUN_0001ead8,FUN_0001ead8,func,m1ea90,0001ead8,void (int n),game (game/ui/credits),,,,,,,3
+FUN_0001eb3c,FUN_0001eb3c,func,m1ea90,0001eb3c,"void (int n, int flag)",game (game/ui/credits),,,,,,,3
+FUN_0001ec1c,FUN_0001ec1c,func,m1ea90,0001ec1c,void (void),game (game/ui/credits),,,,,,,3
+FUN_0001eee0,FUN_0001eee0,func,m1eee0,0001eee0,int (int i),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001ef14,FUN_0001ef14,func,m1eee0,0001ef14,int (int i),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001ef34,FUN_0001ef34,func,m1eee0,0001ef34,int (int i),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001ef70,FUN_0001ef70,func,m1eee0,0001ef70,int (int it),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001efa0,FUN_0001efa0,func,m1eee0,0001efa0,int (int i),game (game/items + game/ui/inventory),,likely,armour_class,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_0001f168,FUN_0001f168,func,m1eee0,0001f168,int (int k),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f218,FUN_0001f218,func,m1eee0,0001f218,"unsigned char (int i, int bit)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f238,FUN_0001f238,func,m1eee0,0001f238,"void (int i, int bit, int val)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f274,FUN_0001f274,func,m1eee0,0001f274,"unsigned char (int i, int bit)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f290,FUN_0001f290,func,m1eee0,0001f290,"void (int i, int bit, int val)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f2b4,FUN_0001f2b4,func,m1eee0,0001f2b4,int (int k),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f2d4,FUN_0001f2d4,func,m1eee0,0001f2d4,"int (int i, int v)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f308,FUN_0001f308,func,m1eee0,0001f308,"void (int a, int b, int c, int i)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_0001f368,FUN_0001f368,func,m1eee0,0001f368,int (int i),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f390,FUN_0001f390,func,m1eee0,0001f390,"int (short a, short b)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f40c,FUN_0001f40c,func,m1eee0,0001f40c,"int (short a, short b)",game (game/items + game/ui/inventory),,,,,,,2
+FUN_0001f4b0,FUN_0001f4b0,func,m1eee0,0001f4b0,int (short b),game (game/items + game/ui/inventory),,,,,,,2
+FUN_0001f540,FUN_0001f540,func,m1eee0,0001f540,void (int item),game (game/items + game/ui/inventory),,,,,,,3
+FUN_0001f5f8,FUN_0001f5f8,func,m1eee0,0001f5f8,int (int t),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001f66c,FUN_0001f66c,func,m1eee0,0001f66c,void (char *s),game (game/items + game/ui/inventory),,,,,,,3
+FUN_0001f790,FUN_0001f790,func,m1eee0,0001f790,"void (int item, int ident)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_0001fd84,FUN_0001fd84,func,m1eee0,0001fd84,int (int i),game (game/items + game/ui/inventory),,,,,,,2
+FUN_0001fde4,FUN_0001fde4,func,m1eee0,0001fde4,int (int i),game (game/items + game/ui/inventory),,,,,,,1
+FUN_0001fe44,FUN_0001fe44,func,m1eee0,0001fe44,int (int i),game (game/items + game/ui/inventory),,,,,,,2
+FUN_0001fed0,FUN_0001fed0,func,m1eee0,0001fed0,void (int a),game (game/items + game/ui/inventory),,,,,,,3
+FUN_0001ff3c,FUN_0001ff3c,func,m1eee0,0001ff3c,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_000200c8,FUN_000200c8,func,m1eee0,000200c8,"void (unsigned spr, unsigned c)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00020108,FUN_00020108,func,m1eee0,00020108,"void (unsigned spr, unsigned c, int x, int y, int w, int h)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00020158,FUN_00020158,func,m1eee0,00020158,void (int who),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00020a70,FUN_00020a70,func,m1eee0,00020a70,"void (int c, int st)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00020bbc,FUN_00020bbc,func,m1eee0,00020bbc,void (int m),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00020fac,FUN_00020fac,func,m1eee0,00020fac,"void (int k, int a, int b, int c)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_000210b4,FUN_000210b4,func,m1eee0,000210b4,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_0002118c,FUN_0002118c,func,m1eee0,0002118c,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00021268,FUN_00021268,func,m1eee0,00021268,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_000212ec,FUN_000212ec,func,m1eee0,000212ec,void (void),game (game/items + game/ui/inventory),,,,,,,3
+FUN_000213ac,FUN_000213ac,func,m1eee0,000213ac,"int (unsigned a, int b)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_00021404,FUN_00021404,func,m1eee0,00021404,"int (int c, int s, int n, int f)",game (game/items + game/ui/inventory),,,,,,,2
+FUN_00021630,FUN_00021630,func,m1eee0,00021630,"int (int c, int n)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_000217a0,FUN_000217a0,func,m1eee0,000217a0,"void (int i, int s, int mode)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00021ad8,FUN_00021ad8,func,m1eee0,00021ad8,"void (int i, int mode)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00021c20,FUN_00021c20,func,m1eee0,00021c20,int (int mode),game (game/items + game/ui/inventory),,,,,,,1
+FUN_00021c3c,FUN_00021c3c,func,m1eee0,00021c3c,"int (int i, int x, int y, int mode)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00021fb0,FUN_00021fb0,func,m1eee0,00021fb0,"int (int a, int b, int c, int d)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_0002202c,FUN_0002202c,func,m1eee0,0002202c,"int (int i, int n)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_00022098,FUN_00022098,func,m1eee0,00022098,int (int i),game (game/items + game/ui/inventory),,,,,,,1
+FUN_000220bc,FUN_000220bc,func,m1eee0,000220bc,"void (int i, int old, int new)",game (game/items + game/ui/inventory),,,,,,,1
+FUN_00022128,FUN_00022128,func,m1eee0,00022128,int (int k),game (game/items + game/ui/inventory),,,,,,,1
+FUN_00022180,FUN_00022180,func,m1eee0,00022180,"int (int c, int x, int y, int mask)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_00022470,FUN_00022470,func,m1eee0,00022470,void (int a),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00022724,FUN_00022724,func,m1eee0,00022724,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00022988,FUN_00022988,func,m1eee0,00022988,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00022c20,FUN_00022c20,func,m1eee0,00022c20,void (int i),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00022e70,FUN_00022e70,func,m1eee0,00022e70,"void (int x, int y, int mode)",game (game/items + game/ui/inventory),,,,,,,3
+FUN_000230a0,FUN_000230a0,func,m1eee0,000230a0,void (void),game (game/items + game/ui/inventory),,,,,,,3
+FUN_00023118,FUN_00023118,func,m1eee0,00023118,void (void),game (game/items + game/ui/inventory),,likely,inventory_loop,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000231dc,FUN_000231dc,func,m231dc,000231dc,void (void),engine (engine/cine + game/story),,,,,,,1
+FUN_00023248,FUN_00023248,func,m231dc,00023248,int (void),engine (engine/cine + game/story),,,,,,,3
+FUN_00023268,FUN_00023268,func,m231dc,00023268,unsigned char (void),engine (engine/cine + game/story),,,,,,,1
+FUN_00023284,FUN_00023284,func,m231dc,00023284,unsigned short (void),engine (engine/cine + game/story),,,,,,,1
+FUN_0002329c,FUN_0002329c,func,m231dc,0002329c,int (void),engine (engine/cine + game/story),,,,,,,1
+FUN_000232b4,FUN_000232b4,func,m231dc,000232b4,"void (void *dst, int n)",engine (engine/cine + game/story),,,,,,,1
+FUN_000232dc,FUN_000232dc,func,m231dc,000232dc,void (void),engine (engine/cine + game/story),,,,,,,2
+FUN_0002330c,FUN_0002330c,func,m231dc,0002330c,void (void),engine (engine/cine + game/story),,,,,,,3
+FUN_000233cc,FUN_000233cc,func,m231dc,000233cc,void (int c),engine (engine/cine + game/story),,,,,,,3
+FUN_00023488,FUN_00023488,func,m231dc,00023488,void (void),engine (engine/cine + game/story),,,,,,,3
+FUN_000235c4,FUN_000235c4,func,m231dc,000235c4,void (void),engine (engine/cine + game/story),,,,,,,3
+FUN_00023834,FUN_00023834,func,m231dc,00023834,int (void),engine (engine/cine + game/story),,,,,,,3
+FUN_000239ac,FUN_000239ac,func,m231dc,000239ac,int (int n),engine (engine/cine + game/story),,,,,,,3
+FUN_00023ad8,FUN_00023ad8,func,m231dc,00023ad8,"void (int *pmode, int *a, int *b, int *c, int *d)",engine (engine/cine + game/story),,,,,,,3
+FUN_00023c88,FUN_00023c88,func,m231dc,00023c88,"void (int sc, int s, int v, int f, int p)",engine (engine/cine + game/story),,,,,,,3
+FUN_00023ef8,FUN_00023ef8,func,m231dc,00023ef8,int (int a),engine (engine/cine + game/story),,likely,play_cinematic,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00023f70,FUN_00023f70,func,m23f70,00023f70,void (int a),game (game/script/dialogue),,,,,,,3
+FUN_00023fd4,FUN_00023fd4,func,m23f70,00023fd4,"int (int center, int x, int y, int step, int maxw, char *s, int font)",game (game/script/dialogue),,,,,,,3
+FUN_00024118,FUN_00024118,func,m23f70,00024118,"void (unsigned char *s, unsigned char *d, int n)",game (game/script/dialogue),,,,,,,1
+FUN_000241b8,FUN_000241b8,func,m23f70,000241b8,void (void),game (game/script/dialogue),,,,,,,3
+FUN_00024218,FUN_00024218,func,m23f70,00024218,"void (int sel, int all)",game (game/script/dialogue),,,,,,,3
+FUN_0002430c,FUN_0002430c,func,m23f70,0002430c,int (void),game (game/script/dialogue),,,,,,,2
+FUN_000246b8,FUN_000246b8,func,m23f70,000246b8,void (int a),game (game/script/dialogue),,,,,,,3
+FUN_000246dc,FUN_000246dc,func,m23f70,000246dc,void (void),game (game/script/dialogue),,,,,,,3
+FUN_000248f0,FUN_000248f0,func,m23f70,000248f0,void (int who),game (game/script/dialogue),,,,,,,2
+FUN_00024a60,FUN_00024a60,func,m23f70,00024a60,int (const char *name),game (game/script/dialogue),,,,,,,1
+FUN_00024adc,FUN_00024adc,func,m23f70,00024adc,void (int c),game (game/script/dialogue),,,,,,,3
+FUN_00024be0,FUN_00024be0,func,m23f70,00024be0,void (int i),game (game/script/dialogue),,,,,,,1
+FUN_00024c40,FUN_00024c40,func,m23f70,00024c40,void (int i),game (game/script/dialogue),,,,,,,3
+FUN_00024ca4,FUN_00024ca4,func,m23f70,00024ca4,int (void),game (game/script/dialogue),,,,,,,3
+FUN_00024e9c,FUN_00024e9c,func,m23f70,00024e9c,void (int i),game (game/script/dialogue),,,,,,,3
+FUN_00024fc0,FUN_00024fc0,func,m23f70,00024fc0,void (void),game (game/script/dialogue),,,,,,,3
+FUN_00025050,FUN_00025050,func,m23f70,00025050,void (int item),game (game/script/dialogue),,,,,,,3
+FUN_00025144,FUN_00025144,func,m23f70,00025144,void (int t),game (game/script/dialogue),,,,,,,3
+FUN_00025168,FUN_00025168,func,m23f70,00025168,void (int mode),game (game/script/dialogue),,,,,,,3
+FUN_0002520c,FUN_0002520c,func,m23f70,0002520c,void (void),game (game/script/dialogue),,,,,,,3
+FUN_00025280,FUN_00025280,func,m23f70,00025280,void (void),game (game/script/dialogue),,,,,,,2
+FUN_00025320,FUN_00025320,func,m23f70,00025320,void (void),game (game/script/dialogue),,,,,,,3
+FUN_0002538c,FUN_0002538c,func,m23f70,0002538c,"void (short a, short b)",game (game/script/dialogue),,,,,,,2
+FUN_000253fc,FUN_000253fc,func,m23f70,000253fc,int (void),game (game/script/dialogue),,,,,,,2
+FUN_00025534,FUN_00025534,func,m23f70,00025534,int (void),game (game/script/dialogue),,likely,script_step,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00025df8,FUN_00025df8,func,m23f70,00025df8,void (int v),game (game/script/dialogue),,,,,,,3
+FUN_00025e24,FUN_00025e24,func,m23f70,00025e24,void (int v),game (game/script/dialogue),,,,,,,3
+FUN_00025e38,FUN_00025e38,func,m23f70,00025e38,void (int a),game (game/script/dialogue),,,,,,,3
+FUN_00026034,FUN_00026034,func,m23f70,00026034,void (void),game (game/script/dialogue),,,,,,,3
+FUN_0002608c,FUN_0002608c,func,m23f70,0002608c,void (void),game (game/script/dialogue),,,,,,,3
+FUN_0002624c,FUN_0002624c,func,m23f70,0002624c,void (void),game (game/script/dialogue),,,,,,,3
+FUN_0002635c,FUN_0002635c,func,m23f70,0002635c,void (void),game (game/script/dialogue),,,,,,,3
+FUN_000263c4,FUN_000263c4,func,m23f70,000263c4,void (void),game (game/script/dialogue),,,,,,,3
+FUN_00026400,FUN_00026400,func,m23f70,00026400,void (void),game (game/script/dialogue),,,,,,,3
+FUN_00026524,FUN_00026524,func,m23f70,00026524,void (int n),game (game/script/dialogue),,likely,start_encounter,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00026810,FUN_00026810,func,m26810,00026810,void (void),resource (res/gamedata + game/party),,,,,,,3
+FUN_0002686c,FUN_0002686c,func,m26810,0002686c,void (int fd),resource (res/gamedata + game/party),,,,,,,3
+FUN_000268c8,FUN_000268c8,func,m26810,000268c8,void (void),resource (res/gamedata + game/party),,,,,,,3
+FUN_00026934,FUN_00026934,func,m26810,00026934,void (int fd),resource (res/gamedata + game/party),,,,,,,3
+FUN_00026990,FUN_00026990,func,m26810,00026990,void (int h),resource (res/gamedata + game/party),,,,,,,3
+FUN_00026a58,FUN_00026a58,func,m26810,00026a58,"int (int k, int f)",resource (res/gamedata + game/party),,,,,,,3
+FUN_00026a88,FUN_00026a88,func,m26810,00026a88,void (int i),resource (res/gamedata + game/party),,,,,,,1
+FUN_00026adc,FUN_00026adc,func,m26810,00026adc,void (void),resource (res/gamedata + game/party),,,,,,,2
+FUN_00026cd0,FUN_00026cd0,func,m26810,00026cd0,void (void),resource (res/gamedata + game/party),,,,,,,3
+FUN_00026d04,FUN_00026d04,func,m26810,00026d04,void (void),resource (res/gamedata + game/party),,,,,,,3
+FUN_000270ac,FUN_000270ac,func,m270ac,000270ac,void (void),game (game/level (rules) + res/level (format)),,,,,,,2
+FUN_000271d0,FUN_000271d0,func,m270ac,000271d0,"void (void *p, int len, int fd)",game (game/level (rules) + res/level (format)),,,,,,,3
+FUN_000271fc,FUN_000271fc,func,m270ac,000271fc,void (int lvl),game (game/level (rules) + res/level (format)),,likely,level_save_work,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00027838,FUN_00027838,func,m270ac,00027838,void (void),game (game/level (rules) + res/level (format)),,,,,,,3
+FUN_00027a68,FUN_00027a68,func,m270ac,00027a68,void (void),game (game/level (rules) + res/level (format)),,,,,,,3
+FUN_000281b4,FUN_000281b4,func,m270ac,000281b4,void (int lvl),game (game/level (rules) + res/level (format)),,likely,level_enter,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00028d90,FUN_00028d90,func,m28d90,00028d90,void (void),game (game/ui/frontend),,likely,manual_word_check,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000291c0,FUN_000291c0,func,m28d90,000291c0,void (void),game (game/ui/frontend),,,,,,,3
+FUN_000292cc,FUN_000292cc,func,m28d90,000292cc,void (void),game (game/ui/frontend),,,,,,,3
+FUN_00029378,FUN_00029378,func,m28d90,00029378,void (void),game (game/ui/frontend),,,,,,,3
+FUN_0002942c,FUN_0002942c,func,m28d90,0002942c,void (void),game (game/ui/frontend),,,,,,,3
+FUN_00029464,FUN_00029464,func,m28d90,00029464,void (void),game (game/ui/frontend),,,,,,,3
+FUN_000297b8,FUN_000297b8,func,m28d90,000297b8,int (void),game (game/ui/frontend),,,,,,,3
+FUN_00029888,FUN_00029888,func,m28d90,00029888,void (void),game (game/ui/frontend),,likely,intro_and_title,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00029c80,FUN_00029c80,func,m29c80,00029c80,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,likely,tick_hook,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_00029cc4,FUN_00029cc4,func,m29c80,00029cc4,int (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,likely,game_ticks,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_00029ccc,FUN_00029ccc,func,m29c80,00029ccc,void (int v),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,2
+FUN_00029cf4,FUN_00029cf4,func,m29c80,00029cf4,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,2
+FUN_00029d18,FUN_00029d18,func,m29c80,00029d18,"void (int ev, int btn, int x, int y, short *p)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a064,FUN_0002a064,func,m29c80,0002a064,void (int m),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,4/callback
+FUN_0002a0b0,FUN_0002a0b0,func,m29c80,0002a0b0,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a1d0,FUN_0002a1d0,func,m29c80,0002a1d0,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a1f4,FUN_0002a1f4,func,m29c80,0002a1f4,int (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,likely,mouse_buttons,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002a220,FUN_0002a220,func,m29c80,0002a220,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a288,FUN_0002a288,func,m29c80,0002a288,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a344,FUN_0002a344,func,m29c80,0002a344,"void (short a, unsigned char b)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a3b8,FUN_0002a3b8,func,m29c80,0002a3b8,"int (short *px, short *py, short *pb)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,2
+FUN_0002a510,FUN_0002a510,func,m29c80,0002a510,void (int p),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,likely,page_show,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002a5b0,FUN_0002a5b0,func,m29c80,0002a5b0,"void (int pg, short spr, unsigned char c)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a724,FUN_0002a724,func,m29c80,0002a724,"void (int pg, short spr, unsigned char c, int x, int y, int w, int h)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a8c8,FUN_0002a8c8,func,m29c80,0002a8c8,"void (int pg, int x, int y, int w, int h)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002a9f8,FUN_0002a9f8,func,m29c80,0002a9f8,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002aacc,FUN_0002aacc,func,m29c80,0002aacc,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002ab20,FUN_0002ab20,func,m29c80,0002ab20,"void (int x, int y)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002ac0c,FUN_0002ac0c,func,m29c80,0002ac0c,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,1
+FUN_0002ac38,FUN_0002ac38,func,m29c80,0002ac38,"void (int x, int y)",engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,2
+FUN_0002ae30,FUN_0002ae30,func,m29c80,0002ae30,void (void),engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,3
+FUN_0002af90,FUN_0002af90,func,m2af90,0002af90,"int (int px, int py, int r, int n)",game (game/monster),,,,,,,1
+FUN_0002b1c4,FUN_0002b1c4,func,m2af90,0002b1c4,"void (struct MOB *m, int b)",game (game/monster),,,,,,,3
+FUN_0002b27c,FUN_0002b27c,func,m2af90,0002b27c,"void (struct MOB *m, int b)",game (game/monster),,,,,,,3
+FUN_0002b394,FUN_0002b394,func,m2af90,0002b394,void (struct MB3 *m),game (game/monster),,,,,,,1
+FUN_0002b3f8,FUN_0002b3f8,func,m2af90,0002b3f8,"void (int *pb, int *pa, struct MOB *m)",game (game/monster),,,,,,,1
+FUN_0002b4f8,FUN_0002b4f8,func,m2af90,0002b4f8,"void (struct MOB *m, char *mon, char *z)",game (game/monster),,,,,,,3
+FUN_0002b6ec,FUN_0002b6ec,func,m2af90,0002b6ec,int (int a),game (game/monster),,,,,,,1
+FUN_0002b760,FUN_0002b760,func,m2af90,0002b760,"void (struct MOB *m, char *z, int n)",game (game/monster),,likely,monster_think,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002bbd8,FUN_0002bbd8,func,m2af90,0002bbd8,"void (struct MOB *m, char *mon, char *z)",game (game/monster),,likely,monster_move,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002bdac,FUN_0002bdac,func,m2af90,0002bdac,void (void),game (game/monster),,likely,world_step,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002c0c0,FUN_0002c0c0,func,m2c0c0,0002c0c0,void (int a),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002c124,FUN_0002c124,func,m2c0c0,0002c124,void (int i),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,quest_flag_set,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_0002c160,FUN_0002c160,func,m2c0c0,0002c160,void (int i),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,quest_flag_clear,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_0002c1a0,FUN_0002c1a0,func,m2c0c0,0002c1a0,void (int i),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,quest_flag_toggle,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_0002c1dc,FUN_0002c1dc,func,m2c0c0,0002c1dc,int (int i),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,quest_flag_test,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_0002c21c,FUN_0002c21c,func,m2c0c0,0002c21c,void (const char *s),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,2
+FUN_0002c258,FUN_0002c258,func,m2c0c0,0002c258,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002c2c4,FUN_0002c2c4,func,m2c0c0,0002c2c4,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002c2cc,FUN_0002c2cc,func,m2c0c0,0002c2cc,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002c328,FUN_0002c328,func,m2c0c0,0002c328,"int (int n, int d, int b, int bonus)",game (app/code2 + game/story + game/hud + engine/view/frame),,likely,roll_dice,docs/REFACTOR.md B.2 (read-through),,,1
+FUN_0002c368,FUN_0002c368,func,m2c0c0,0002c368,"void (unsigned char *buf, int n)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002c40c,FUN_0002c40c,func,m2c0c0,0002c40c,"void (int win, int x, int y, int w, int h)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002c77c,FUN_0002c77c,func,m2c0c0,0002c77c,"void (int i, int s)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002c924,FUN_0002c924,func,m2c0c0,0002c924,int (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002ca2c,FUN_0002ca2c,func,m2c0c0,0002ca2c,int (int n),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002cd48,FUN_0002cd48,func,m2c0c0,0002cd48,"void (int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002ce68,FUN_0002ce68,func,m2c0c0,0002ce68,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,story_event_dispatch,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002e4a0,FUN_0002e4a0,func,m2c0c0,0002e4a0,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,2
+FUN_0002e534,FUN_0002e534,func,m2c0c0,0002e534,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,2
+FUN_0002e594,FUN_0002e594,func,m2c0c0,0002e594,void (int t),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002e74c,FUN_0002e74c,func,m2c0c0,0002e74c,void (int t),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002e75c,FUN_0002e75c,func,m2c0c0,0002e75c,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002e8c8,FUN_0002e8c8,func,m2c0c0,0002e8c8,"unsigned char* (int x, int y)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,2
+FUN_0002e930,FUN_0002e930,func,m2c0c0,0002e930,unsigned short (int pos),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002e9a0,FUN_0002e9a0,func,m2c0c0,0002e9a0,unsigned short (int pos),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002ea04,FUN_0002ea04,func,m2c0c0,0002ea04,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002ea78,FUN_0002ea78,func,m2c0c0,0002ea78,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002ea90,FUN_0002ea90,func,m2c0c0,0002ea90,"void (int i, int h, int st)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002edac,FUN_0002edac,func,m2c0c0,0002edac,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002ef7c,FUN_0002ef7c,func,m2c0c0,0002ef7c,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,2
+FUN_0002f120,FUN_0002f120,func,m2c0c0,0002f120,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002f1c8,FUN_0002f1c8,func,m2c0c0,0002f1c8,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,render_frame,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0002f3fc,FUN_0002f3fc,func,m2c0c0,0002f3fc,int (int i),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002f494,FUN_0002f494,func,m2c0c0,0002f494,void (int flip),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002f7b0,FUN_0002f7b0,func,m2c0c0,0002f7b0,void (int i),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002f7f8,FUN_0002f7f8,func,m2c0c0,0002f7f8,"void (int i, int v)",game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002f80c,FUN_0002f80c,func,m2c0c0,0002f80c,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,1
+FUN_0002f820,FUN_0002f820,func,m2c0c0,0002f820,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,2
+FUN_0002f86c,FUN_0002f86c,func,m2c0c0,0002f86c,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002f8e0,FUN_0002f8e0,func,m2c0c0,0002f8e0,void (int m),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002f8fc,FUN_0002f8fc,func,m2c0c0,0002f8fc,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002fb80,FUN_0002fb80,func,m2c0c0,0002fb80,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_0002fc14,FUN_0002fc14,func,m2c0c0,0002fc14,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,main_loop,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00030294,FUN_00030294,func,m2c0c0,00030294,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,3
+FUN_000302f0,FUN_000302f0,func,m2c0c0,000302f0,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,4/device
+FUN_00030440,FUN_00030440,func,m2c0c0,00030440,void (int arg),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,game_init,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000305b4,FUN_000305b4,func,m2c0c0,000305b4,void (int code),game (app/code2 + game/story + game/hud + engine/view/frame),,likely,game_exit,docs/REFACTOR.md B.2 (read-through),,,4/device
+main,main,entry,m2c0c0,00030608,void (void),game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,4/device
+FUN_000307e8,FUN_000307e8,func,m307e8,000307e8,"void (int i, int turn, int c, int d)",game (game/interact),,,,,,,2
+FUN_00030850,FUN_00030850,func,m307e8,00030850,void (void),game (game/interact),,,,,,,3
+FUN_00030994,FUN_00030994,func,m307e8,00030994,void (void),game (game/interact),,,,,,,3
+FUN_00030a24,FUN_00030a24,func,m307e8,00030a24,void (unsigned char *e),game (game/interact),,,,,,,2
+FUN_00030b40,FUN_00030b40,func,m307e8,00030b40,void (void),game (game/interact),,,,,,,2
+FUN_00030c0c,FUN_00030c0c,func,m307e8,00030c0c,"int (int x, int y, unsigned char *obj)",game (game/interact),,,,,,,2
+FUN_00030cf4,FUN_00030cf4,func,m307e8,00030cf4,int (int k),game (game/interact),,,,,,,1
+FUN_00030d7c,FUN_00030d7c,func,m307e8,00030d7c,"void (int *w, int *lvl)",game (game/interact),,,,,,,1
+FUN_00030e08,FUN_00030e08,func,m307e8,00030e08,"int (int x, int y, int obj, unsigned char *e)",game (game/interact),,,,,,,3
+FUN_000310b0,FUN_000310b0,func,m307e8,000310b0,"int (int a, int b, unsigned c, struct OBJ *o)",game (game/interact),,,,,,,3
+FUN_000311d8,FUN_000311d8,func,m307e8,000311d8,"void (int m, int a, int b, int flags)",game (game/interact),,,,,,,3
+FUN_000314b8,FUN_000314b8,func,m307e8,000314b8,"void (int m, int s, int flags)",game (game/interact),,,,,,,3
+FUN_00031704,FUN_00031704,func,m307e8,00031704,void (int i),game (game/interact),,,,,,,3
+FUN_00031880,FUN_00031880,func,m307e8,00031880,void (void),game (game/interact),,,,,,,3
+FUN_0003195c,FUN_0003195c,func,m307e8,0003195c,"void (int sx, int t, int flag, int px, int py, int thrown, int redraw)",game (game/interact),,,,,,,3
+FUN_00031adc,FUN_00031adc,func,m307e8,00031adc,"int (int i, int c)",game (game/interact),,,,,,,3
+FUN_00031b44,FUN_00031b44,func,m307e8,00031b44,"int (int e, int t)",game (game/interact),,,,,,,3
+FUN_00031bf0,FUN_00031bf0,func,m307e8,00031bf0,"int (struct SP *e, int min)",game (game/interact),,,,,,,3
+FUN_00031db4,FUN_00031db4,func,m307e8,00031db4,void (int id),game (game/interact),,,,,,,3
+FUN_00031f1c,FUN_00031f1c,func,m307e8,00031f1c,void (int k),game (game/interact),,,,,,,3
+FUN_00031f70,FUN_00031f70,func,m307e8,00031f70,void (void),game (game/interact),,,,,,,3
+FUN_000323f4,FUN_000323f4,func,m307e8,000323f4,"int (int x, int y, int fl)",game (game/interact),,,,,,,3
+FUN_00032894,FUN_00032894,func,m307e8,00032894,"void (int r, int y, int win, int *ph, int *pd, int *res, int *pcol, int *prow)",game (game/interact),,,,,,,1
+FUN_000329cc,FUN_000329cc,func,m307e8,000329cc,"void (int x, int y, int fl)",game (game/interact),,,,,,,3
+FUN_00032ce0,FUN_00032ce0,func,m307e8,00032ce0,"void (int a, int b, int c)",game (game/interact),,,,,,,1
+FUN_00032d70,FUN_00032d70,func,m307e8,00032d70,void (void),game (game/interact),,,,,,,2
+FUN_00032d8c,FUN_00032d8c,func,m307e8,00032d8c,void (void),game (game/interact),,,,,,,3
+FUN_00032e40,FUN_00032e40,func,m32e40,00032e40,"int (int cls, int i)",game (game/ui/spellpanel + game/missile),,,,,,,1
+FUN_00032e90,FUN_00032e90,func,m32e40,00032e90,"void (struct PRJ *p, int flag)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_00032f40,FUN_00032f40,func,m32e40,00032f40,"void (int i, int c)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_00033024,FUN_00033024,func,m32e40,00033024,"void (int s, int flip)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_000331c0,FUN_000331c0,func,m32e40,000331c0,"void (int m, int lvl)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_000333a8,FUN_000333a8,func,m32e40,000333a8,void (int i),game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_00033438,FUN_00033438,func,m32e40,00033438,"void (int s, int x, int y)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_000337e4,FUN_000337e4,func,m32e40,000337e4,"void (int item, int b, int i)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_0003388c,FUN_0003388c,func,m32e40,0003388c,"int (struct O *p, int flag)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_00033b38,FUN_00033b38,func,m32e40,00033b38,"void (int it, int flag, int ang, int who, int x, int y)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_00033d84,FUN_00033d84,func,m32e40,00033d84,"void (int a, int b, int dir, int d4)",game (game/ui/spellpanel + game/missile),,,,,,,3
+FUN_00033df0,FUN_00033df0,func,m33df0,00033df0,void (void),game (game/itemuse),,,,,,,3
+FUN_00033e1c,FUN_00033e1c,func,m33df0,00033e1c,int (int n),game (game/itemuse),,,,,,,1
+FUN_00033e58,FUN_00033e58,func,m33df0,00033e58,int (unsigned k),game (game/itemuse),,,,,,,1
+FUN_00033eac,FUN_00033eac,func,m33df0,00033eac,"int (int i, int v)",game (game/itemuse),,,,,,,1
+FUN_00033ee4,FUN_00033ee4,func,m33df0,00033ee4,int (int v),game (game/itemuse),,,,,,,1
+FUN_00033f34,FUN_00033f34,func,m33df0,00033f34,int (unsigned x),game (game/itemuse),,,,,,,1
+FUN_00033f50,FUN_00033f50,func,m33df0,00033f50,int (int k),game (game/itemuse),,,,,,,1
+FUN_00033fc4,FUN_00033fc4,func,m33df0,00033fc4,int (int k),game (game/itemuse),,,,,,,1
+FUN_00034060,FUN_00034060,func,m33df0,00034060,int (unsigned k),game (game/itemuse),,,,,,,1
+FUN_000340a8,FUN_000340a8,func,m33df0,000340a8,"int (int p, int it, int *kind)",game (game/itemuse),,,,,,,2
+FUN_000343e0,FUN_000343e0,func,m33df0,000343e0,"int (int i, int k)",game (game/itemuse),,,,,,,2
+FUN_00034478,FUN_00034478,func,m33df0,00034478,"int (int who, int hand)",game (game/itemuse),,,,,,,2
+FUN_00034a9c,FUN_00034a9c,func,m33df0,00034a9c,"void (int who, int s)",game (game/itemuse),,,,,,,3
+FUN_00034b48,FUN_00034b48,func,m33df0,00034b48,"void (int i, int k, int c, int dur)",game (game/itemuse),,,,,,,3
+FUN_00034bf4,FUN_00034bf4,func,m33df0,00034bf4,"int (int x, int y, int *px, int *py, int *pw, int *ph)",game (game/itemuse),,,,,,,3
+FUN_00034cc8,FUN_00034cc8,func,m33df0,00034cc8,void (void),game (game/itemuse),,,,,,,3
+FUN_00034f60,FUN_00034f60,func,m33df0,00034f60,"void (int a, int b, int c, int d, int e)",game (game/itemuse),,,,,,,3
+FUN_000351a0,FUN_000351a0,func,m33df0,000351a0,"void (int p, int s, int dx, int dy, int m)",game (game/itemuse),,,,,,,3
+FUN_000353f8,FUN_000353f8,func,m33df0,000353f8,void (int i),game (game/itemuse),,,,,,,3
+FUN_000354d4,FUN_000354d4,func,m33df0,000354d4,"void (int i, int b, int slot)",game (game/itemuse),,,,,,,3
+FUN_000356c4,FUN_000356c4,func,m33df0,000356c4,void (void),game (game/itemuse),,,,,,,2
+FUN_00035798,FUN_00035798,func,m33df0,00035798,void (void),game (game/itemuse),,,,,,,3
+FUN_000358f8,FUN_000358f8,func,m33df0,000358f8,"void (int a, int b, int c)",game (game/itemuse),,,,,,,3
+FUN_00035a10,FUN_00035a10,func,m33df0,00035a10,"void (int a, int b)",game (game/itemuse),,,,,,,3
+FUN_00035acc,FUN_00035acc,func,m33df0,00035acc,"void (char *sp, int who, int slot)",game (game/itemuse),,,,,,,3
+FUN_00035c38,FUN_00035c38,func,m33df0,00035c38,void (void),game (game/itemuse),,,,,,,3
+FUN_00035cac,FUN_00035cac,func,m33df0,00035cac,"void (int i, int slot, int item)",game (game/itemuse),,,,,,,2
+FUN_00035d24,FUN_00035d24,func,m33df0,00035d24,"void (int i, int b, short n)",game (game/itemuse),,,,,,,3
+FUN_00036018,FUN_00036018,func,m33df0,00036018,"void (int i, int j, int tgt)",game (game/itemuse),,likely,use_hand,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000374a4,FUN_000374a4,asm,a373e7,000374a4,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,4/device
+FUN_00037894,FUN_00037894,asm,a373e7,00037894,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,4/callback
+FUN_00037a90,FUN_00037a90,asm,a373e7,00037a90,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,4/device
+FUN_00037aec,FUN_00037aec,asm,a373e7,00037aec,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,4/device
+FUN_00037b84,FUN_00037b84,asm,a373e7,00037b84,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,4/device
+FUN_00037bd8,FUN_00037bd8,asm,a373e7,00037bd8,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,2
+FUN_00037d20,FUN_00037d20,func,m37d20,00037d20,"void (char *name, int a, int b, int c, int d)",engine (engine/audio/sfx),,,,,FUN_0001c2d0,proposed,3
+FUN_00037ecc,FUN_00037ecc,func,m37d20,00037ecc,void (void),engine (engine/audio/sfx),,,,,FUN_0001c4a0,proposed,3
+FUN_00037f24,FUN_00037f24,func,m37d20,00037f24,void (int a),engine (engine/audio/sfx),,likely,sfx_play,docs/REFACTOR.md B.2 (read-through),FUN_0001c4e0,proposed,3
+FUN_00037ff0,FUN_00037ff0,func,m37d20,00037ff0,void (void),engine (engine/audio/sfx),,,,,FUN_0001c57c,proposed,3
+FUN_00038020,FUN_00038020,func,m37d20,00038020,"void* (int unused, int fd)",engine (engine/audio/sfx),,,,,FUN_0001c5b0,proposed,3
+FUN_00038078,FUN_00038078,func,m37d20,00038078,void (void *p),engine (engine/audio/sfx),,,,,FUN_0001c608,proposed,3
+FUN_00038098,FUN_00038098,func,m37d20,00038098,void (unsigned char on),engine (engine/audio/sfx),,,,,FUN_0001c62c,proposed,3
+FUN_000380dc,FUN_000380dc,func,m37d20,000380dc,void (int v),engine (engine/audio/sfx),,,,,FUN_0001c650,proposed,1
+FUN_000380e8,FUN_000380e8,func,m37d20,000380e8,int (void),engine (engine/audio/sfx),,,,,FUN_0001c660,proposed,3
+FUN_00038110,FUN_00038110,func,m37d20,00038110,"void (int id, int vol, int ch, int prio)",engine (engine/audio/sfx),,,,,FUN_0001c690,proposed,1
+FUN_00038164,FUN_00038164,func,m37d20,00038164,"void (int a, int b, unsigned char c)",engine (engine/audio/sfx),,,,,FUN_0001c6f0,proposed,1
+FUN_00038168,FUN_00038168,func,m37d20,00038168,void (void),engine (engine/audio/sfx),,,,,FUN_0001c6f8,proposed,3
+FUN_00038210,FUN_00038210,func,m38210,00038210,void (void),engine (engine/audio/music),,,,,FUN_0001b060,proposed,3
+FUN_000382bc,FUN_000382bc,func,m38210,000382bc,"void (char *name, int a, int b, int c, int d)",engine (engine/audio/music),,,,,FUN_0001b0f8,proposed,3
+FUN_000385d4,FUN_000385d4,func,m38210,000385d4,void (void),engine (engine/audio/music),,,,,FUN_0001b430,proposed,3
+FUN_00038670,FUN_00038670,func,m38210,00038670,"char* (unsigned short a, unsigned short b)",engine (engine/audio/music),,,,,FUN_0001b4d4,proposed,1
+FUN_000386c4,FUN_000386c4,func,m38210,000386c4,"void* (int unused, int fd)",engine (engine/audio/music),,,,,FUN_0001b51c,proposed,3
+FUN_0003871c,FUN_0003871c,func,m38210,0003871c,void (void *p),engine (engine/audio/music),,,,,FUN_0001b574,proposed,3
+FUN_0003873c,FUN_0003873c,func,m38210,0003873c,int (void),engine (engine/audio/music),,,,,FUN_0001b598,proposed,2
+FUN_0003878c,FUN_0003878c,func,m38210,0003878c,void (int k),engine (engine/audio/music),,,,,FUN_0001b5e4,proposed,3
+FUN_0003885c,FUN_0003885c,func,m38210,0003885c,void (int k),engine (engine/audio/music),,,,,FUN_0001b6c0,proposed,3
+FUN_00038884,FUN_00038884,func,m38210,00038884,void (void),engine (engine/audio/music),,,,,FUN_0001b6ec,proposed,3
+FUN_000388e4,FUN_000388e4,func,m38210,000388e4,void (int v),engine (engine/audio/music),,,,,FUN_0001b74c,proposed,1
+FUN_000388f0,FUN_000388f0,func,m38210,000388f0,void (int v),engine (engine/audio/music),,,,,FUN_0001b75c,proposed,1
+FUN_000388fc,FUN_000388fc,func,m38210,000388fc,void (int k),engine (engine/audio/music),,guess,song_start,twin of FUN_0001b76c (docs/refactor/twins.csv),FUN_0001b76c,proposed,3
+FUN_000389e4,FUN_000389e4,func,m38210,000389e4,"void (int k, int t)",engine (engine/audio/music),,,,,FUN_0001b824,proposed,3
+FUN_00038ae0,FUN_00038ae0,func,m38210,00038ae0,"void (int k, int t)",engine (engine/audio/music),,,,,FUN_0001b8f4,proposed,3
+FUN_00038c54,FUN_00038c54,func,m38210,00038c54,"void (int a, int b)",engine (engine/audio/music),,,,,FUN_0001ba04,proposed,3
+FUN_00038ce8,FUN_00038ce8,func,m38210,00038ce8,void (void),engine (engine/audio/music),,,,,FUN_0001ba98,proposed,3
+FUN_00038dcc,FUN_00038dcc,func,m38210,00038dcc,void (int a),engine (engine/audio/music),,,,,FUN_0001bb80,proposed,3
+FUN_00038e30,FUN_00038e30,func,m38210,00038e30,"void (int k, int t)",engine (engine/audio/music),,,,,FUN_0001bbec,proposed,3
+FUN_00038e58,FUN_00038e58,func,m38210,00038e58,"void (int a, int b, int c)",engine (engine/audio/music),,,,,FUN_0001bc1c,proposed,3
+FUN_00038ef0,FUN_00038ef0,func,m38210,00038ef0,void (void),engine (engine/audio/music),,,,,FUN_0001bcb4,proposed,3
+FUN_00038f58,FUN_00038f58,func,m38210,00038f58,void (int v),engine (engine/audio/music),,,,,FUN_0001bd20,proposed,3
+FUN_00039008,FUN_00039008,func,m38210,00039008,void (int v),engine (engine/audio/music),,,,,FUN_0001bd84,proposed,3
+FUN_00039048,FUN_00039048,func,m38210,00039048,int (void),engine (engine/audio/music),,,,,FUN_0001bdcc,proposed,1
+FUN_00039050,FUN_00039050,func,m38210,00039050,int (void),engine (engine/audio/music),,,,,FUN_0001bdd8,proposed,1
+FUN_00039058,FUN_00039058,func,m38210,00039058,int (void),engine (engine/audio/music),,,,,FUN_0001bde4,proposed,3
+FUN_00039098,FUN_00039098,func,m38210,00039098,int (void),engine (engine/audio/music),,,,,FUN_0001be28,proposed,1
+FUN_000390a0,FUN_000390a0,func,m38210,000390a0,int (void),engine (engine/audio/music),,,,,FUN_0001be34,proposed,1
+FUN_000390a8,FUN_000390a8,func,m38210,000390a8,void (int on),engine (engine/audio/music),,,,,FUN_0001be40,proposed,3
+FUN_000390d0,FUN_000390d0,func,m390d0,000390d0,unsigned short (unsigned short p),engine (engine/gfx/draw),,,,,FUN_000164b0,proposed,1
+FUN_000390f4,FUN_000390f4,func,m390d0,000390f4,void (int m),engine (engine/gfx/draw),,,,,FUN_000164dc,proposed,3
+FUN_000391b0,FUN_000391b0,func,m390d0,000391b0,void (unsigned char c),engine (engine/gfx/draw),,likely,set_draw_page,docs/REFACTOR.md B.2 (read-through),FUN_00016588,proposed,1
+FUN_000391c8,FUN_000391c8,func,m390d0,000391c8,void (unsigned char c),engine (engine/gfx/draw),,,,,FUN_000165a4,proposed,1
+FUN_000391e0,FUN_000391e0,func,m390d0,000391e0,"void (int x, int y, int h, unsigned char c)",engine (engine/gfx/draw),,,,,FUN_000165c0,proposed,3
+FUN_00039208,FUN_00039208,func,m390d0,00039208,"void (int x, int y, int w, unsigned char c)",engine (engine/gfx/draw),,,,,FUN_000165e8,proposed,3
+FUN_00039234,FUN_00039234,func,m390d0,00039234,void (int a),engine (engine/gfx/draw),,likely,set_palette,docs/REFACTOR.md B.2 (read-through),FUN_00016618,proposed,3
+FUN_00039248,FUN_00039248,func,m390d0,00039248,"void (int first, int n, int pal)",engine (engine/gfx/draw),,,,,FUN_00016634,proposed,3
+FUN_00039264,FUN_00039264,func,m390d0,00039264,void (int x),engine (engine/gfx/draw),,,,,FUN_00016654,proposed,3
+FUN_00039280,FUN_00039280,func,m390d0,00039280,void (int x),engine (engine/gfx/draw),,,,,FUN_00016674,proposed,3
+FUN_0003929c,FUN_0003929c,func,m390d0,0003929c,void (int v),engine (engine/gfx/draw),,,,,FUN_00016694,proposed,3
+FUN_000392ac,FUN_000392ac,func,m390d0,000392ac,void (int v),engine (engine/gfx/draw),,,,,FUN_000166a8,proposed,3
+FUN_000392bc,FUN_000392bc,func,m390d0,000392bc,"void (int c, int x, int y, int w, int h)",engine (engine/gfx/draw),,,,,FUN_000166c0,proposed,3
+FUN_0003932c,FUN_0003932c,func,m390d0,0003932c,"void (int c, int x, int y, int w, int h)",engine (engine/gfx/draw),,,,,FUN_00016744,proposed,3
+FUN_0003939c,FUN_0003939c,func,m390d0,0003939c,"void (int pg, int x, int y, int img)",engine (engine/gfx/draw),,,,,FUN_000167c8,proposed,3
+FUN_000393c0,FUN_000393c0,func,m390d0,000393c0,"void (int pg, int x, int y, int img, unsigned char c)",engine (engine/gfx/draw),,,,,FUN_000167f4,proposed,3
+FUN_000393ec,FUN_000393ec,func,m390d0,000393ec,"void (int pg, int x, int y, int img, int c)",engine (engine/gfx/draw),,,,,FUN_00016824,proposed,3
+FUN_00039414,FUN_00039414,func,m390d0,00039414,"int (int pg, int x, int y, unsigned char *img, int *c)",engine (engine/gfx/draw),,,,,FUN_00016854,proposed,3
+FUN_00039564,FUN_00039564,func,m390d0,00039564,"int (int pg, int x, int y, unsigned char *img, unsigned char c, struct R *r)",engine (engine/gfx/draw),,,,,FUN_00016a04,proposed,3
+FUN_000396c0,FUN_000396c0,func,m390d0,000396c0,"void (int x0, int y0, int x1, int y1)",engine (engine/gfx/draw),,guess,set_clip,twin of FUN_00016bc0 (docs/refactor/twins.csv),FUN_00016bc0,proposed,2
+FUN_00039738,FUN_00039738,func,m390d0,00039738,void (void *dst),engine (engine/gfx/draw),,,,,FUN_00016c44,proposed,1
+FUN_0003975c,FUN_0003975c,func,m390d0,0003975c,"void (int pg, int x, int y, int id, int sub)",engine (engine/gfx/draw),,,,,FUN_00016c60,proposed,3
+FUN_0003978c,FUN_0003978c,func,m390d0,0003978c,"int (int a, int b, int c, int d, int e)",engine (engine/gfx/draw),,,,,FUN_00016c98,proposed,3
+FUN_000397d0,FUN_000397d0,func,m390d0,000397d0,"void (int a, int b, int c, int d)",engine (engine/gfx/draw),,,,,FUN_00016d00,proposed,3
+FUN_00039804,FUN_00039804,func,m390d0,00039804,"void (int a, int b, int c, int d)",engine (engine/gfx/draw),,,,,FUN_00016d54,proposed,3
+FUN_00039838,FUN_00039838,func,m390d0,00039838,"void (int pg, int x, int y, int id, int sub, unsigned char c)",engine (engine/gfx/draw),,,,,FUN_00016dac,proposed,3
+FUN_0003986c,FUN_0003986c,func,m390d0,0003986c,"void (int a, int b, int c, int d, int e, unsigned char g)",engine (engine/gfx/draw),,,,,FUN_00016de8,proposed,3
+FUN_000398b4,FUN_000398b4,func,m390d0,000398b4,"int (int pg, int x, int y, int img, unsigned char c)",engine (engine/gfx/draw),,,,,FUN_00016e50,proposed,3
+FUN_000398f0,FUN_000398f0,func,m390d0,000398f0,"void (int pg, int x, int y, int id, int sub, int c)",engine (engine/gfx/draw),,,,,FUN_00016eb0,proposed,3
+FUN_00039930,FUN_00039930,asm,a39922,00039930,,platform (platform/dos/vga_modex.asm),,,,,FUN_00019ca0,proposed,4/device
+FUN_00039a84,FUN_00039a84,asm,a39922,00039a84,,platform (platform/dos/vga_modex.asm),,,,,,,4/device
+FUN_00039aa4,FUN_00039aa4,asm,a39922,00039aa4,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001ae0c,proposed,4/device
+FUN_00039b40,FUN_00039b40,asm,a39922,00039b40,,platform (platform/dos/vga_modex.asm),,,,,FUN_00019eb0,proposed,4/device
+FUN_00039ca0,FUN_00039ca0,asm,a39922,00039ca0,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a010,proposed,4/device
+FUN_00039cec,FUN_00039cec,asm,a39922,00039cec,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a05c,proposed,4/device
+FUN_00039eac,FUN_00039eac,asm,a39922,00039eac,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a21c,proposed,4/device
+FUN_00039f40,FUN_00039f40,asm,a39922,00039f40,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a2b0,proposed,4/device
+FUN_00039fec,FUN_00039fec,asm,a39922,00039fec,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a35c,proposed,1
+FUN_00039ffc,FUN_00039ffc,asm,a39922,00039ffc,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a36c,proposed,1
+FUN_0003a020,FUN_0003a020,asm,a39922,0003a020,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a390,proposed,4/device
+FUN_0003a078,FUN_0003a078,asm,a39922,0003a078,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a3e8,proposed,4/device
+FUN_0003a104,FUN_0003a104,asm,a39922,0003a104,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a474,proposed,1
+FUN_0003a114,FUN_0003a114,asm,a39922,0003a114,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a484,proposed,4/device
+FUN_0003a178,FUN_0003a178,asm,a39922,0003a178,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a4e8,proposed,4/device
+FUN_0003a1e8,FUN_0003a1e8,asm,a39922,0003a1e8,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a558,proposed,1
+FUN_0003a20c,FUN_0003a20c,asm,a39922,0003a20c,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a57c,proposed,1
+FUN_0003a258,FUN_0003a258,asm,a39922,0003a258,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a5c8,proposed,1
+FUN_0003a308,FUN_0003a308,asm,a39922,0003a308,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a678,proposed,1
+FUN_0003a380,FUN_0003a380,asm,a39922,0003a380,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a6f0,proposed,4/device
+FUN_0003a478,FUN_0003a478,asm,a39922,0003a478,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a7e8,proposed,4/device
+FUN_0003a584,FUN_0003a584,asm,a39922,0003a584,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001a8f4,proposed,4/device
+FUN_0003a6b0,FUN_0003a6b0,asm,a39922,0003a6b0,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001aa20,proposed,4/device
+FUN_0003a8a0,FUN_0003a8a0,asm,a39922,0003a8a0,,platform (platform/dos/vga_modex.asm),,,,,FUN_0001ac10,proposed,4/device
+FUN_0003aa9c,FUN_0003aa9c,asm,a39922,0003aa9c,,platform (platform/dos/vga_modex.asm),,,,,,,4/device
+FUN_0003ac80,FUN_0003ac80,func,m3ac80,0003ac80,int (int t),engine (engine/view/sprites + game/predicates),,,,,,,1
+FUN_0003acdc,FUN_0003acdc,func,m3ac80,0003acdc,int (int t),engine (engine/view/sprites + game/predicates),,,,,,,1
+FUN_0003ad18,FUN_0003ad18,func,m3ac80,0003ad18,int (int t),engine (engine/view/sprites + game/predicates),,,,,,,1
+FUN_0003ade0,FUN_0003ade0,func,m3ac80,0003ade0,int (int t),engine (engine/view/sprites + game/predicates),,,,,,,1
+FUN_0003ae30,FUN_0003ae30,func,m3ac80,0003ae30,"int (int x, int y)",engine (engine/view/sprites + game/predicates),,,,,,,2
+FUN_0003b088,FUN_0003b088,func,m3ac80,0003b088,"void (int n, int c)",engine (engine/view/sprites + game/predicates),,,,,,,2
+FUN_0003b188,FUN_0003b188,func,m3ac80,0003b188,int (int t),engine (engine/view/sprites + game/predicates),,,,,,,1
+FUN_0003b1bc,FUN_0003b1bc,func,m3ac80,0003b1bc,int (void),engine (engine/view/sprites + game/predicates),,,,,,,3
+FUN_0003b2f4,FUN_0003b2f4,func,m3ac80,0003b2f4,"void (void *o_p, void *e_p, int k, int t, int nf)",engine (engine/view/sprites + game/predicates),,,,,,,2
+FUN_0003b6d0,FUN_0003b6d0,func,m3ac80,0003b6d0,int (int n),engine (engine/view/sprites + game/predicates),,,,,,,3
+FUN_0003bba0,FUN_0003bba0,func,m3ac80,0003bba0,int (int n),engine (engine/view/sprites + game/predicates),,,,,,,3
+FUN_0003bdf4,FUN_0003bdf4,func,m3ac80,0003bdf4,int (int n),engine (engine/view/sprites + game/predicates),,,,,,,3
+FUN_0003bfec,FUN_0003bfec,func,m3ac80,0003bfec,int (int n),engine (engine/view/sprites + game/predicates),,,,,,,3
+FUN_0003c230,FUN_0003c230,func,m3ac80,0003c230,int (int d),engine (engine/view/sprites + game/predicates),,,,,,,1
+FUN_0003c294,FUN_0003c294,func,m3ac80,0003c294,void (void),engine (engine/view/sprites + game/predicates),,likely,draw_view_sprites,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0003c800,FUN_0003c800,func,m3c800,0003c800,"int (unsigned y, unsigned x, int skip)",game (game/party/move),,,,,,,2
+FUN_0003c8e4,FUN_0003c8e4,func,m3c800,0003c8e4,"int (unsigned y, unsigned x, int skip)",game (game/party/move),,,,,,,2
+FUN_0003c9dc,FUN_0003c9dc,func,m3c800,0003c9dc,"int (unsigned y, unsigned x)",game (game/party/move),,,,,,,1
+FUN_0003ca5c,FUN_0003ca5c,func,m3c800,0003ca5c,"int (int y, int x)",game (game/party/move),,,,,,,1
+FUN_0003cad4,FUN_0003cad4,func,m3c800,0003cad4,void (void),game (game/party/move),,,,,,,3
+FUN_0003cc88,FUN_0003cc88,func,m3c800,0003cc88,"int (unsigned y, unsigned x, int who)",game (game/party/move),,,,,,,3
+FUN_0003ceb8,FUN_0003ceb8,func,m3c800,0003ceb8,void (void),game (game/party/move),,,,,,,3
+FUN_0003d004,FUN_0003d004,func,m3c800,0003d004,int (int k),game (game/party/move),,,,,,,3
+FUN_0003d234,FUN_0003d234,func,m3c800,0003d234,void (void),game (game/party/move),,,,,,,3
+FUN_0003d2f4,FUN_0003d2f4,func,m3c800,0003d2f4,void (void),game (game/party/move),,,,,,,3
+FUN_0003d3c4,FUN_0003d3c4,func,m3c800,0003d3c4,void (void),game (game/party/move),,,,,,,1
+FUN_0003d3d8,FUN_0003d3d8,func,m3c800,0003d3d8,"void (int y, int x, int cy, int cx, int dirs, int lev)",game (game/party/move),,,,,,,3
+FUN_0003d5d0,FUN_0003d5d0,func,m3c800,0003d5d0,"short (int x, int y, int who)",game (game/party/move),,likely,can_stand_at,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0003d9fc,FUN_0003d9fc,func,m3c800,0003d9fc,void (void),game (game/party/move),,,,,,,3
+FUN_0003da7c,FUN_0003da7c,func,m3c800,0003da7c,void (int c),game (game/party/move),,,,,,,3
+FUN_0003dbac,FUN_0003dbac,func,m3c800,0003dbac,"void (int dx, int dy)",game (game/party/move),,likely,party_move,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0003df2c,FUN_0003df2c,func,m3c800,0003df2c,"void (int *py, int *px, union FX dist, int ang)",game (game/party/move),,,,,,,2
+FUN_0003e0e4,FUN_0003e0e4,func,m3c800,0003e0e4,"void (int ang, int dist)",game (game/party/move),,,,,,,3
+FUN_0003e120,FUN_0003e120,func,m3c800,0003e120,void (void),game (game/party/move),,likely,party_motion_update,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_0003e340,FUN_0003e340,func,m3e340,0003e340,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000184d0,proposed,1
+FUN_0003e34c,FUN_0003e34c,func,m3e340,0003e34c,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000184e0,proposed,1
+FUN_0003e360,FUN_0003e360,func,m3e340,0003e360,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000184f8,proposed,1
+FUN_0003e374,FUN_0003e374,func,m3e340,0003e374,"void (int x, int y, int w, int h, unsigned char col)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018514,proposed,3
+FUN_0003e404,FUN_0003e404,func,m3e340,0003e404,"void (int a, char *p)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_000185a8,proposed,3
+FUN_0003e438,FUN_0003e438,func,m3e340,0003e438,"void (int y, int x, int first, int last, unsigned short *img)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_000185d4,proposed,3
+FUN_0003e488,FUN_0003e488,func,m3e340,0003e488,"void (int a, int b, int c)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0001862c,proposed,3
+FUN_0003e4a4,FUN_0003e4a4,func,m3e340,0003e4a4,"void (int y, int x, int first, int last, unsigned short *img)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_0001864c,proposed,3
+FUN_0003e4f4,FUN_0003e4f4,func,m3e340,0003e4f4,"void (int a, int b, int c)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_000186a4,proposed,3
+FUN_0003e510,FUN_0003e510,func,m3e340,0003e510,"void (int a, int b, int c, int d)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_000186c4,proposed,3
+FUN_0003e538,FUN_0003e538,func,m3e340,0003e538,void (char *p),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000186f0,proposed,1
+FUN_0003e564,FUN_0003e564,func,m3e340,0003e564,void (unsigned short *img),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018718,proposed,1
+FUN_0003e590,FUN_0003e590,func,m3e340,0003e590,void (unsigned char page),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018740,proposed,2
+FUN_0003e5d4,FUN_0003e5d4,func,m3e340,0003e5d4,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018788,proposed,2
+FUN_0003e608,FUN_0003e608,func,m3e340,0003e608,void (void),engine (res/resfile + engine/core + engine/ui),,likely,frame_mark,docs/REFACTOR.md B.2 (read-through),FUN_000187c4,proposed,1
+FUN_0003e614,FUN_0003e614,func,m3e340,0003e614,"int (unsigned t, int flags)",engine (res/resfile + engine/core + engine/ui),,likely,wait_ticks,docs/REFACTOR.md B.2 (read-through),FUN_000187d8,proposed,3
+FUN_0003e6d0,FUN_0003e6d0,func,m3e340,0003e6d0,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000188b0,proposed,4/device
+FUN_0003e6f0,FUN_0003e6f0,func,m3e340,0003e6f0,char* (int a),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000188d8,proposed,1
+FUN_0003e70c,FUN_0003e70c,func,m3e340,0003e70c,char* (int a),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000188f8,proposed,1
+FUN_0003e728,FUN_0003e728,func,m3e340,0003e728,int (int v),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018918,proposed,1
+FUN_0003e740,FUN_0003e740,func,m3e340,0003e740,"void (void (*c)(int, int))",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018940,proposed,1
+FUN_0003e74c,FUN_0003e74c,func,m3e340,0003e74c,void (void (*c)(void)),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018950,proposed,1
+FUN_0003e758,FUN_0003e758,func,m3e340,0003e758,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018960,proposed,1
+FUN_0003e768,FUN_0003e768,func,m3e340,0003e768,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018978,proposed,3
+FUN_0003e7f0,FUN_0003e7f0,func,m3e340,0003e7f0,"void (char *name, int n)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018a04,proposed,3
+FUN_0003e9cc,FUN_0003e9cc,func,m3e340,0003e9cc,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018b94,proposed,3
+FUN_0003ea28,FUN_0003ea28,func,m3e340,0003ea28,void (unsigned c),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018be4,proposed,1
+FUN_0003ea9c,FUN_0003ea9c,func,m3e340,0003ea9c,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018c40,proposed,3
+FUN_0003eb28,FUN_0003eb28,func,m3e340,0003eb28,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018cd4,proposed,1
+FUN_0003eb60,FUN_0003eb60,func,m3e340,0003eb60,"void (struct RES *r, int pos, int fh, int n)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018d0c,proposed,3
+FUN_0003ec74,FUN_0003ec74,func,m3e340,0003ec74,int (int n),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018df0,proposed,1
+FUN_0003ec84,FUN_0003ec84,func,m3e340,0003ec84,int (int n),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00018e08,proposed,1
+FUN_0003ecb4,FUN_0003ecb4,func,m3e340,0003ecb4,"void (int idx, int grp)",engine (res/resfile + engine/core + engine/ui),,guess,res_load,twin of FUN_00018e3c (docs/refactor/twins.csv),FUN_00018e3c,proposed,3
+FUN_0003efd0,FUN_0003efd0,func,m3e340,0003efd0,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_000191d8,proposed,3
+FUN_0003f0b4,FUN_0003f0b4,func,m3e340,0003f0b4,int (int key),engine (res/resfile + engine/core + engine/ui),,guess,res_evict_lru,twin of FUN_00019378 (docs/refactor/twins.csv),FUN_00019378,proposed,3
+FUN_0003f184,FUN_0003f184,func,m3e340,0003f184,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019440,proposed,1
+FUN_0003f1b4,FUN_0003f1b4,func,m3e340,0003f1b4,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019488,proposed,1
+FUN_0003f1e4,FUN_0003f1e4,func,m3e340,0003f1e4,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000194d0,proposed,2
+FUN_0003f260,FUN_0003f260,func,m3e340,0003f260,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019520,proposed,3
+FUN_0003f29c,FUN_0003f29c,func,m3e340,0003f29c,"int* (int a, int b)",engine (res/resfile + engine/core + engine/ui),,likely,res_get,docs/REFACTOR.md B.2 (read-through),FUN_0001954c,proposed,3
+FUN_0003f2e0,FUN_0003f2e0,func,m3e340,0003f2e0,"int __far (unsigned deverr, unsigned errcode, unsigned __far *devhdr)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_000195a8,proposed,1
+FUN_0003f2ec,FUN_0003f2ec,func,m3e340,0003f2ec,"void (int a, int b)",engine (res/resfile + engine/core + engine/ui),,likely,sys_init,docs/REFACTOR.md B.2 (read-through),FUN_000195bc,proposed,4/device
+FUN_0003f468,FUN_0003f468,func,m3e340,0003f468,"void (char *a, int b, char c)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019724,proposed,3
+FUN_0003f4e0,FUN_0003f4e0,func,m3e340,0003f4e0,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019778,proposed,3
+FUN_0003f540,FUN_0003f540,func,m3e340,0003f540,void (int code),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000197d4,proposed,4/device
+FUN_0003f554,FUN_0003f554,func,m3e340,0003f554,void (int quit),engine (res/resfile + engine/core + engine/ui),,,,,FUN_000197e8,proposed,3
+FUN_0003f580,FUN_0003f580,func,m3e340,0003f580,void (char *msg),engine (res/resfile + engine/core + engine/ui),,likely,fatal,docs/REFACTOR.md B.2 (read-through),FUN_00019814,proposed,4/device
+FUN_0003f5f4,FUN_0003f5f4,func,m3e340,0003f5f4,"int (char *msg, int mode)",engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019874,proposed,3
+FUN_0003f83c,FUN_0003f83c,func,m3e340,0003f83c,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019ab4,proposed,1
+FUN_0003f844,FUN_0003f844,func,m3e340,0003f844,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019ac4,proposed,1
+FUN_0003f84c,FUN_0003f84c,func,m3e340,0003f84c,int (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019ad4,proposed,1
+FUN_0003f860,FUN_0003f860,func,m3e340,0003f860,void (void),engine (res/resfile + engine/core + engine/ui),,,,,,,3
+FUN_0003f868,FUN_0003f868,func,m3e340,0003f868,void (void),engine (res/resfile + engine/core + engine/ui),,,,,FUN_00019ae8,proposed,3
+FUN_0003f960,FUN_0003f960,func,m3f960,0003f960,void (int v),resource (res/sprite + res/stream + engine/text),,,,,FUN_000172d0,proposed,1
+FUN_0003f96c,FUN_0003f96c,func,m3f960,0003f96c,void (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_000172e0,proposed,3
+FUN_0003f9b0,FUN_0003f9b0,func,m3f960,0003f9b0,void (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017328,proposed,3
+FUN_0003f9e4,FUN_0003f9e4,func,m3f960,0003f9e4,unsigned short (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017360,proposed,3
+FUN_0003fa30,FUN_0003fa30,func,m3f960,0003fa30,void (int c),resource (res/sprite + res/stream + engine/text),,,,,FUN_0001738c,proposed,3
+FUN_0003fb04,FUN_0003fb04,func,m3f960,0003fb04,"void (int a, int b, int c, int d, unsigned char e)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0001746c,proposed,3
+FUN_0003fb68,FUN_0003fb68,func,m3f960,0003fb68,"void (int n, char *dst)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000174d0,proposed,3
+FUN_0003fc48,FUN_0003fc48,func,m3f960,0003fc48,unsigned char (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_0001756c,proposed,3
+FUN_0003fd0c,FUN_0003fd0c,func,m3f960,0003fd0c,"void (unsigned char *dst, int w, int h)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000175f0,proposed,3
+FUN_0003fd3c,FUN_0003fd3c,func,m3f960,0003fd3c,"void (unsigned char *dst, int w, int h)",resource (res/sprite + res/stream + engine/text),,,,,FUN_0001762c,proposed,3
+FUN_0003fd9c,FUN_0003fd9c,func,m3f960,0003fd9c,"struct SR* (char *res, int fd)",resource (res/sprite + res/stream + engine/text),,guess,sprite_load,twin of FUN_0001767c (docs/refactor/twins.csv),FUN_0001767c,proposed,3
+FUN_00040040,FUN_00040040,func,m3f960,00040040,void (void *p),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017830,proposed,3
+FUN_00040050,FUN_00040050,func,m3f960,00040050,unsigned short (unsigned short *img),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017844,proposed,1
+FUN_00040070,FUN_00040070,func,m3f960,00040070,"struct SPR* (int x, int y, int w, int h, int key)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017868,proposed,3
+FUN_0004012c,FUN_0004012c,func,m3f960,0004012c,"struct S* (struct S *h, int n, int pg, int x, int y, int w, int key)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017944,proposed,3
+FUN_000401a8,FUN_000401a8,func,m3f960,000401a8,"int* (struct RES *r, int mode)",resource (res/sprite + res/stream + engine/text),,,,,FUN_000179c8,proposed,3
+FUN_0004024c,FUN_0004024c,func,m3f960,0004024c,void (void **p),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017a64,proposed,3
+FUN_00040268,FUN_00040268,func,m3f960,00040268,"char* (char *s, char k)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017a84,proposed,1
+FUN_00040288,FUN_00040288,func,m3f960,00040288,"int (signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017ab4,proposed,3
+FUN_000402cc,FUN_000402cc,func,m3f960,000402cc,"int (signed char *s, int font, int n)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017afc,proposed,3
+FUN_00040318,FUN_00040318,func,m3f960,00040318,"int (int c, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017b50,proposed,3
+FUN_00040338,FUN_00040338,func,m3f960,00040338,int (int font),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017b74,proposed,3
+FUN_00040354,FUN_00040354,func,m3f960,00040354,"void (int c, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017b94,proposed,3
+FUN_000403c8,FUN_000403c8,func,m3f960,000403c8,"void (signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,guess,draw_string,twin of FUN_00017c0c (docs/refactor/twins.csv),FUN_00017c0c,proposed,3
+FUN_00040458,FUN_00040458,func,m3f960,00040458,"void (signed char *s, int font, int n)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017cb0,proposed,3
+FUN_000404f4,FUN_000404f4,func,m3f960,000404f4,"void (int a, int b)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017d68,proposed,1
+FUN_00040508,FUN_00040508,func,m3f960,00040508,"void (int a, int b, int c, signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017d80,proposed,3
+FUN_0004058c,FUN_0004058c,func,m3f960,0004058c,int (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017ddc,proposed,1
+FUN_00040594,FUN_00040594,func,m3f960,00040594,int (void),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017de8,proposed,1
+FUN_0004059c,FUN_0004059c,func,m3f960,0004059c,void (int a),resource (res/sprite + res/stream + engine/text),,,,,FUN_00017df4,proposed,1
+FUN_000405a8,FUN_000405a8,func,m3f960,000405a8,"void (int a, int b, signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017e04,proposed,3
+FUN_0004060c,FUN_0004060c,func,m3f960,0004060c,"void (int a, int b, signed char *s, int font)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017e44,proposed,3
+FUN_00040630,FUN_00040630,func,m3f960,00040630,"void (int y, int x, unsigned char *s, int f, int w)",resource (res/sprite + res/stream + engine/text),,,,,FUN_00017e6c,proposed,3
+FUN_00040700,FUN_00040700,func,m40700,00040700,int (void),platform (platform/dos/irq),,likely,ticks,docs/REFACTOR.md B.2 (read-through),FUN_00017f50,proposed,1
+LAB_00040708,LAB_00040708,label,m40700,00040708,void __interrupt __far (void),platform (platform/dos/irq),,,,,LAB_00017f5c,proposed,2
+FUN_00040738,FUN_00040738,func,m40700,00040738,void (int v),platform (platform/dos/irq),,,,,FUN_00017f8c,proposed,4/handler
+FUN_00040748,FUN_00040748,func,m40700,00040748,void (int key),platform (platform/dos/irq),,,,,FUN_00017fa8,proposed,2
+FUN_000407f0,FUN_000407f0,func,m40700,000407f0,void (int key),platform (platform/dos/irq),,,,,FUN_0001802c,proposed,2
+FUN_000408bc,FUN_000408bc,func,m40700,000408bc,int (int v),platform (platform/dos/irq),,,,,FUN_0001808c,proposed,1
+FUN_000408f4,FUN_000408f4,func,m40700,000408f4,void (void),platform (platform/dos/irq),,,,,FUN_00018270,proposed,1
+LAB_000408f8,LAB_000408f8,label,m40700,000408f8,void __interrupt __far (void),platform (platform/dos/irq),,,,,FUN_000180bc,proposed,4/handler
+FUN_00040abc,FUN_00040abc,func,m40700,00040abc,int (int m),platform (platform/dos/irq),,,,,FUN_00018278,proposed,1
+FUN_00040ac8,FUN_00040ac8,func,m40700,00040ac8,int (void),platform (platform/dos/irq),,,,,FUN_0001828c,proposed,1
+FUN_00040ad8,FUN_00040ad8,func,m40700,00040ad8,int (void),platform (platform/dos/irq),,,,,FUN_000182a4,proposed,3
+FUN_00040aec,FUN_00040aec,func,m40700,00040aec,int (void),platform (platform/dos/irq),,likely,key_get,docs/REFACTOR.md B.2 (read-through),FUN_000182c0,proposed,3
+FUN_00040b1c,FUN_00040b1c,func,m40700,00040b1c,void (void),platform (platform/dos/irq),,,,,FUN_000182ec,proposed,1
+FUN_00040b2c,FUN_00040b2c,func,m40700,00040b2c,void (void),platform (platform/dos/irq),,,,,FUN_00018304,proposed,2
+FUN_00040b40,FUN_00040b40,func,m40700,00040b40,int (void),platform (platform/dos/irq),,likely,key_peek,docs/REFACTOR.md B.2 (read-through),FUN_0001831c,proposed,3
+LAB_00040b54,LAB_00040b54,label,m40700,00040b54,void __interrupt __far (void),platform (platform/dos/irq),,,,,LAB_00018338,proposed,4/handler
+FUN_00040bb4,FUN_00040bb4,func,m40700,00040bb4,void (void),platform (platform/dos/irq),,,,,FUN_00018398,proposed,4/handler
+FUN_00040c38,FUN_00040c38,func,m40700,00040c38,void (void),platform (platform/dos/irq),,,,,FUN_00018424,proposed,4/handler
+FUN_00040c94,FUN_00040c94,func,m40700,00040c94,int (void),platform (platform/dos/irq),,,,,FUN_00018484,proposed,1
+FUN_00040d80,FUN_00040d80,func,m40d80,00040d80,"int (int size, int *seg, unsigned short *sel)",platform (platform/dos/mem),,,,,FUN_00016f10,proposed,4/device
+FUN_00040de8,FUN_00040de8,func,m40d80,00040de8,int (int sel),platform (platform/dos/mem),,,,,FUN_00016f74,proposed,4/device
+FUN_00040e20,FUN_00040e20,func,m40d80,00040e20,int (unsigned short v),platform (platform/dos/mem),,,,,FUN_00016fac,proposed,4/device
+FUN_00040e30,FUN_00040e30,func,m40d80,00040e30,int (int sel),platform (platform/dos/mem),,,,,FUN_00016fc0,proposed,4/device
+FUN_00040e64,FUN_00040e64,func,m40d80,00040e64,char* (int n),platform (platform/dos/mem),,,,,FUN_00016ff4,proposed,4/device
+FUN_00040ee0,FUN_00040ee0,func,m40d80,00040ee0,int (int h),platform (platform/dos/mem),,,,,FUN_0001705c,proposed,4/device
+FUN_00040f1c,FUN_00040f1c,func,m40d80,00040f1c,char* (int size),platform (platform/dos/mem),,,,,FUN_0001709c,proposed,4/device
+FUN_00040f8c,FUN_00040f8c,func,m40d80,00040f8c,int (void),platform (platform/dos/mem),,,,,FUN_000170fc,proposed,4/device
+FUN_00040fcc,FUN_00040fcc,func,m40d80,00040fcc,unsigned (void),platform (platform/dos/mem),,,,,FUN_0001713c,proposed,4/device
+FUN_00041014,FUN_00041014,func,m40d80,00041014,void (void),platform (platform/dos/mem),,,,,FUN_00017184,proposed,3
+FUN_00041044,FUN_00041044,func,m40d80,00041044,unsigned (void),platform (platform/dos/mem),,,,,FUN_000171bc,proposed,4/device
+FUN_0004104c,FUN_0004104c,func,m40d80,0004104c,void* (int n),platform (platform/dos/mem),,likely,mem_alloc,docs/REFACTOR.md B.2 (read-through),FUN_000171c8,proposed,3
+FUN_000410b0,FUN_000410b0,func,m40d80,000410b0,void (void *p),platform (platform/dos/mem),,likely,mem_free,docs/REFACTOR.md B.2 (read-through),FUN_00017240,proposed,3
+FUN_000411e0,FUN_000411e0,func,m411e0,000411e0,int (void),platform (platform/dos/file),,likely,bios_ticks,docs/REFACTOR.md B.2 (read-through),FUN_000161c0,proposed,1
+FUN_000411e8,FUN_000411e8,func,m411e0,000411e8,void (signed char *s),platform (platform/dos/file),,,,,FUN_000161d0,proposed,1
+FUN_00041218,FUN_00041218,func,m411e0,00041218,"int (const char *path, unsigned short mode)",platform (platform/dos/file),,,,,FUN_00016200,proposed,4/device
+FUN_00041234,FUN_00041234,func,m411e0,00041234,"char* (char *path, unsigned short attr)",platform (platform/dos/file),,,,,FUN_00016220,proposed,4/device
+FUN_00041258,FUN_00041258,func,m411e0,00041258,char* (void),platform (platform/dos/file),,,,,FUN_0001624c,proposed,4/device
+FUN_00041274,FUN_00041274,func,m411e0,00041274,char (void),platform (platform/dos/file),,,,,FUN_00016270,proposed,1
+FUN_0004127c,FUN_0004127c,func,m411e0,0004127c,long (const char *path),platform (platform/dos/file),,,,,FUN_0001627c,proposed,4/device
+FUN_000412a0,FUN_000412a0,func,m411e0,000412a0,int (const char *name),platform (platform/dos/file),,likely,file_open_read,docs/REFACTOR.md B.2 (read-through),FUN_000162a8,proposed,4/device
+FUN_000412b4,FUN_000412b4,func,m411e0,000412b4,int (const char *name),platform (platform/dos/file),,,,,FUN_000162c0,proposed,4/device
+FUN_000412c8,FUN_000412c8,func,m411e0,000412c8,int (const char *name),platform (platform/dos/file),,,,,FUN_000162d8,proposed,4/device
+FUN_000412dc,FUN_000412dc,func,m411e0,000412dc,void (int fd),platform (platform/dos/file),,,,,FUN_000162f0,proposed,4/device
+FUN_000412ec,FUN_000412ec,func,m411e0,000412ec,"int (void *buf, unsigned len, int fd)",platform (platform/dos/file),,likely,file_read,docs/REFACTOR.md B.2 (read-through),FUN_00016304,proposed,4/device
+FUN_00041304,FUN_00041304,func,m411e0,00041304,"int (const void *buf, unsigned len, int fd)",platform (platform/dos/file),,likely,file_write,docs/REFACTOR.md B.2 (read-through),FUN_00016320,proposed,4/device
+FUN_0004131c,FUN_0004131c,func,m411e0,0004131c,"long (long off, int whence, int fd)",platform (platform/dos/file),,likely,file_seek,docs/REFACTOR.md B.2 (read-through),FUN_0001633c,proposed,4/device
+FUN_00041334,FUN_00041334,func,m411e0,00041334,"void (int idx, int fd)",platform (platform/dos/file),,,,,FUN_00016358,proposed,4/device
+FUN_00041380,FUN_00041380,func,m411e0,00041380,void (const char *name),platform (platform/dos/file),,,,,FUN_000163a4,proposed,4/device
+FUN_00041390,FUN_00041390,func,m411e0,00041390,int (int a),platform (platform/dos/file),,,,,FUN_000163b8,proposed,4/device
+FUN_000413ac,FUN_000413ac,func,m411e0,000413ac,unsigned (void),platform (platform/dos/file),,,,,FUN_000163d8,proposed,4/device
+FUN_000413c4,FUN_000413c4,func,m411e0,000413c4,unsigned (void),platform (platform/dos/file),,,,,FUN_000163f4,proposed,4/device
+FUN_000413ec,FUN_000413ec,func,m411e0,000413ec,void (void),platform (platform/dos/file),,,,,FUN_0001640c,proposed,4/device
+FUN_000413fc,FUN_000413fc,func,m411e0,000413fc,int (signed char *path),platform (platform/dos/file),,,,,FUN_00016424,proposed,4/device
+FUN_00041484,FUN_00041484,func,m411e0,00041484,int (char *path),platform (platform/dos/file),,,,,FUN_00016490,proposed,4/device
+FUN_000414b0,FUN_000414b0,func,m414b0,000414b0,void (int n),engine (engine/view/sky + engine/view/shade),,likely,draw_sky,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000418b4,FUN_000418b4,func,m414b0,000418b4,void (int lvl),engine (engine/view/sky + engine/view/shade),,,,,,,2
+FUN_00041a14,FUN_00041a14,func,m414b0,00041a14,"void (int lvl, int dark)",engine (engine/view/sky + engine/view/shade),,,,,,,2
+FUN_00041c58,FUN_00041c58,func,m414b0,00041c58,void (int p),engine (engine/view/sky + engine/view/shade),,,,,,,2
+FUN_00041e74,FUN_00041e74,func,m414b0,00041e74,int (void),engine (engine/view/sky + engine/view/shade),,,,,,,1
+FUN_00041edc,FUN_00041edc,func,m414b0,00041edc,void (int v),engine (engine/view/sky + engine/view/shade),,,,,,,2
+FUN_00041f38,FUN_00041f38,func,m414b0,00041f38,void (int v),engine (engine/view/sky + engine/view/shade),,,,,,,2
+FUN_00041f94,FUN_00041f94,func,m414b0,00041f94,void (void),engine (engine/view/sky + engine/view/shade),,,,,,,2
+FUN_00042150,FUN_00042150,func,m42150,00042150,void (unsigned char *pal),engine (engine/gfx/palette + res/palette),,,,,FUN_0001be70,proposed,1
+FUN_00042220,FUN_00042220,func,m42150,00042220,"void (unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b)",engine (engine/gfx/palette + res/palette),,,,,FUN_0001bf38,proposed,3
+FUN_000422ec,FUN_000422ec,func,m42150,000422ec,"void (unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b)",engine (engine/gfx/palette + res/palette),,,,,FUN_0001bfe0,proposed,3
+FUN_000423bc,FUN_000423bc,func,m42150,000423bc,"void (char *dst, int di, char *src, int si, int n)",engine (engine/gfx/palette + res/palette),,,,,FUN_0001c07c,proposed,1
+FUN_00042404,FUN_00042404,func,m42150,00042404,"void (char *pal, int start, char r, char g, char b, int n)",engine (engine/gfx/palette + res/palette),,,,,FUN_0001c0b8,proposed,1
+FUN_00042468,FUN_00042468,func,m42150,00042468,"void (unsigned char *pal, int first, int n, int mul, int sh, unsigned char *target)",engine (engine/gfx/palette + res/palette),,,,,FUN_0001c110,proposed,1
+FUN_000424cc,FUN_000424cc,func,m42150,000424cc,void (void),engine (engine/gfx/palette + res/palette),,,,,FUN_0001c17c,proposed,3
+FUN_000424f8,FUN_000424f8,func,m42150,000424f8,"void (unsigned char *pal, int a, int b, int n)",engine (engine/gfx/palette + res/palette),,,,,FUN_0001c1b0,proposed,1
+FUN_00042588,FUN_00042588,func,m42150,00042588,int (const char *name),engine (engine/gfx/palette + res/palette),,,,,FUN_0001c228,proposed,3
+FUN_000425b0,FUN_000425b0,func,m42150,000425b0,"void (char *buf, int off, int idx, int name, int n)",engine (engine/gfx/palette + res/palette),,,,,,,3
+FUN_000434c4,FUN_000434c4,asm,a42620,000434c4,,engine (engine/view/raycast (C reference) + platform/dos),,likely,view_cast,docs/REFACTOR.md B.2 (read-through),,,2
+FUN_000435dc,FUN_000435dc,asm,a42620,000435dc,,engine (engine/view/raycast (C reference) + platform/dos),,likely,view_draw_walls,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_00043808,FUN_00043808,asm,a42620,00043808,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,2
+FUN_0004395c,FUN_0004395c,asm,a42620,0004395c,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,4/device
+FUN_00043aa0,FUN_00043aa0,func,m43aa0,00043aa0,void (void *rmregs),platform (platform/dos/mouse),,,,,FUN_0001cef0,proposed,4/device
+FUN_00043af4,FUN_00043af4,func,m43aa0,00043af4,int (void),platform (platform/dos/mouse),,,,,FUN_0001cf44,proposed,3
+FUN_00043b44,FUN_00043b44,func,m43aa0,00043b44,short* (void),platform (platform/dos/mouse),,,,,FUN_0001cf98,proposed,4/device
+FUN_00043c90,FUN_00043c90,func,m43aa0,00043c90,"void (int x, int y)",platform (platform/dos/mouse),,,,,FUN_0001d08c,proposed,1
+FUN_00043cb0,FUN_00043cb0,func,m43aa0,00043cb0,short* (void),platform (platform/dos/mouse),,,,,FUN_0001d0b4,proposed,2
+FUN_00043d18,FUN_00043d18,func,m43aa0,00043d18,"void (int lo, int hi)",platform (platform/dos/mouse),,,,,FUN_0001d10c,proposed,1
+FUN_00043d38,FUN_00043d38,func,m43aa0,00043d38,"void (int lo, int hi)",platform (platform/dos/mouse),,,,,FUN_0001d130,proposed,1
+FUN_00043d58,FUN_00043d58,func,m43aa0,00043d58,void (void),platform (platform/dos/mouse),,,,,FUN_0001d154,proposed,2
+FUN_00043d78,FUN_00043d78,func,m43aa0,00043d78,void (void),platform (platform/dos/mouse),,,,,FUN_0001d17c,proposed,3
+FUN_00043de0,FUN_00043de0,asm,a43de0,00043de0,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,4/device
+FUN_00043e28,FUN_00043e28,asm,a43de0,00043e28,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,4/device
+FUN_00043e6c,FUN_00043e6c,asm,a43de0,00043e6c,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,4/device
+FUN_00044998,FUN_00044998,asm,a43de0,00044998,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,1
+FUN_00044a74,FUN_00044a74,asm,a43de0,00044a74,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,1
+FUN_00044bb0,FUN_00044bb0,func,m44bb0,00044bb0,"void (int *ys, int *ds, struct WD *w)",engine (engine/view/decal),,,,,,,3
+FUN_00044de8,FUN_00044de8,func,m44bb0,00044de8,void (void),engine (engine/view/decal),,,,,,,3
+FUN_00045680,FUN_00045680,asm,a45680,00045680,,engine (engine/view/scale + thirdparty/ail),,,,,,,1
+FUN_000456d8,FUN_000456d8,asm,a45680,000456d8,,engine (engine/view/scale + thirdparty/ail),,,,,,,1
+FUN_00045730,FUN_00045730,asm,a45680,00045730,,engine (engine/view/scale + thirdparty/ail),,,,,,,2
+FUN_00045798,FUN_00045798,asm,a45680,00045798,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/device
+FUN_00045a0c,FUN_00045a0c,asm,a45680,00045a0c,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046254,FUN_00046254,asm,a45680,00046254,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000462be,FUN_000462be,asm,a45680,000462be,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000465df,FUN_000465df,asm,a45680,000465df,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_0004666e,FUN_0004666e,asm,a45680,0004666e,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_0004669c,FUN_0004669c,asm,a45680,0004669c,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000466bb,FUN_000466bb,asm,a45680,000466bb,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000466c5,FUN_000466c5,asm,a45680,000466c5,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000467ef,FUN_000467ef,asm,a45680,000467ef,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000467f9,FUN_000467f9,asm,a45680,000467f9,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046803,FUN_00046803,asm,a45680,00046803,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_0004680d,FUN_0004680d,asm,a45680,0004680d,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046817,FUN_00046817,asm,a45680,00046817,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046867,FUN_00046867,asm,a45680,00046867,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046871,FUN_00046871,asm,a45680,00046871,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_0004688f,FUN_0004688f,asm,a45680,0004688f,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046899,FUN_00046899,asm,a45680,00046899,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000468c1,FUN_000468c1,asm,a45680,000468c1,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000468cb,FUN_000468cb,asm,a45680,000468cb,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000468d5,FUN_000468d5,asm,a45680,000468d5,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000468df,FUN_000468df,asm,a45680,000468df,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000468e9,FUN_000468e9,asm,a45680,000468e9,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000468fd,FUN_000468fd,asm,a45680,000468fd,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_00046907,FUN_00046907,asm,a45680,00046907,,engine (engine/view/scale + thirdparty/ail),,,,,,,4/thirdparty
+FUN_000469a7,FUN_000469a7,asm,a45680,000469a7,,engine (engine/view/scale + thirdparty/ail),,,,,,,3
+FUN_00046cec,FUN_00046cec,asm,a45680,00046cec,,engine (engine/view/scale + thirdparty/ail),,likely,draw_scaled_sprite,docs/REFACTOR.md B.2 (read-through),,,3
+FUN_000474e0,FUN_000474e0,func,m474e0,000474e0,"struct H* (char *hdr, int fd)",resource (res/loaders),,,,,FUN_0001e0d0,proposed,3
+FUN_0004757c,FUN_0004757c,func,m474e0,0004757c,void (void *p),resource (res/loaders),,,,,FUN_0001e174,proposed,3
+FUN_00047590,FUN_00047590,func,m47590,00047590,"unsigned short* (int unused, int fd)",resource (res/loaders),,,,,FUN_0001e190,proposed,3
+FUN_000475f0,FUN_000475f0,func,m47590,000475f0,void (void *p),resource (res/loaders),,,,,FUN_0001e26c,proposed,3
+FUN_000476f0,FUN_000476f0,asm,a476f0,000476f0,,resource (res/lzss),,,,,,,1
+FUN_00047700,FUN_00047700,asm,a476f0,00047700,,resource (res/lzss),,likely,lzss_unpack,docs/REFACTOR.md B.2 (read-through),FUN_0001db80,proposed,3
+FUN_00047810,FUN_00047810,asm,a476f0,00047810,,resource (res/lzss),,,,,,,1
+DAT_00051760,DAT_00051760,data,m106c0,00051760,unsigned char [16384],game (game/ui/automap),game-saved,,,,,,
+DAT_00055760,DAT_00055760,data,m106c0,00055760,char [2048],game (game/ui/automap),game-saved,,,,,,
+DAT_00055f60,DAT_00055f60,data,m106c0,00055f60,unsigned char [2],game (game/ui/automap),,,,,,,
+DAT_00055f62,DAT_00055f62,data,m106c0,00055f62,struct B [4],game (game/ui/automap),,,,,,,
+DAT_00055f82,DAT_00055f82,data,m106c0,00055f82,short,game (game/ui/automap),,,,,,,
+DAT_00055f84,DAT_00055f84,data,m106c0,00055f84,short,game (game/ui/automap),,,,,,,
+DAT_00055f86,DAT_00055f86,data,m106c0,00055f86,short,game (game/ui/automap),,,,,,,
+DAT_00055f88,DAT_00055f88,data,m106c0,00055f88,short,game (game/ui/automap),,,,,,,
+DAT_00055f8a,DAT_00055f8a,data,m106c0,00055f8a,short,game (game/ui/automap),,,,,,,
+DAT_00055f8c,DAT_00055f8c,data,m106c0,00055f8c,short,game (game/ui/automap),,,,,,,
+DAT_00055f8e,DAT_00055f8e,data,m106c0,00055f8e,short,game (game/ui/automap),,,,,,,
+DAT_00055f90,DAT_00055f90,data,m106c0,00055f90,short,game (game/ui/automap),,,,,,,
+DAT_00055f92,DAT_00055f92,data,m106c0,00055f92,unsigned char [56],game (game/ui/automap),,,,,,,
+DAT_00055fca,DAT_00055fca,data,m106c0,00055fca,unsigned char,game (game/ui/automap),,,,,,,
+DAT_00055fcb,DAT_00055fcb,data,m106c0,00055fcb,volatile unsigned char,game (game/ui/automap),,,,,,,
+DAT_00055fcc,DAT_00055fcc,data,m106c0,00055fcc,unsigned char [13],game (game/ui/automap),,,,,,,
+DAT_00055fd9,DAT_00055fd9,data,m106c0,00055fd9,unsigned char,game (game/ui/automap),,,,,,,
+s_AUTOMAPS_AUTO_MAP_00055fda,s_AUTOMAPS_AUTO_MAP_00055fda,data,m106c0,00055fda,char [22],game (game/ui/automap),,,,,,,
+DAT_00055ff0,DAT_00055ff0,data,m106c0,00055ff0,unsigned [8],game (game/ui/automap),,,,,,,
+DAT_00056010,DAT_00056010,data,m106c0,00056010,unsigned char [1],game (game/ui/automap),,,,,,,
+DAT_00056011,DAT_00056011,data,m106c0,00056011,unsigned char [31],game (game/ui/automap),,,,,,,
+DAT_00056030,DAT_00056030,data,m106c0,00056030,unsigned char,game (game/ui/automap),,,,,,,
+DAT_00056031,DAT_00056031,data,m106c0,00056031,unsigned char [23],game (game/ui/automap),,,,,,,
+DAT_00056048,DAT_00056048,data,m106c0,00056048,char *,game (game/ui/automap),,,,,,,
+DAT_0005604c,DAT_0005604c,data,m106c0,0005604c,short,game (game/ui/automap),,,,,,,
+DAT_0005604e,DAT_0005604e,data,m106c0,0005604e,unsigned char [2],game (game/ui/automap),,,,,,,
+DAT_00056050,DAT_00056050,data,m106c0,00056050,struct SAVM,game (game/ui/automap),,,,,,,
+DAT_00056058,DAT_00056058,data,m106c0,00056058,unsigned char [52],game (game/ui/automap),,,,,,,
+DAT_0005608c,DAT_0005608c,data,m13810,0005608c,void *,resource (res/sintab),,,,,,,
+DAT_00056090,DAT_00056090,data,m13810,00056090,int,resource (res/sintab),,,,,,,
+DAT_00056098,DAT_00056098,data,m13a78,00056098,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005609c,DAT_0005609c,data,m13a78,0005609c,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560a0,DAT_000560a0,data,m13a78,000560a0,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560a4,DAT_000560a4,data,m13a78,000560a4,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560a8,DAT_000560a8,data,m13a78,000560a8,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560ac,DAT_000560ac,data,m13a78,000560ac,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560b0,DAT_000560b0,data,m13a78,000560b0,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+PTR_s_Could_not_quick_save_000560b4,PTR_s_Could_not_quick_save_000560b4,data,m13a78,000560b4,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+PTR_s_Game_not_quick_saved_000560b8,PTR_s_Game_not_quick_saved_000560b8,data,m13a78,000560b8,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560bc,DAT_000560bc,data,m13a78,000560bc,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560c0,DAT_000560c0,data,m13a78,000560c0,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560c4,DAT_000560c4,data,m13a78,000560c4,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560c8,DAT_000560c8,data,m13a78,000560c8,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560cc,DAT_000560cc,data,m13a78,000560cc,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560d0,DAT_000560d0,data,m13a78,000560d0,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560d4,DAT_000560d4,data,m13a78,000560d4,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560d8,DAT_000560d8,data,m13a78,000560d8,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+PTR_s_cannot_save_game_options_000560dc,PTR_s_cannot_save_game_options_000560dc,data,m13a78,000560dc,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560e0,DAT_000560e0,data,m13a78,000560e0,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560e4,DAT_000560e4,data,m13a78,000560e4,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560e8,DAT_000560e8,data,m13a78,000560e8,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+PTR_s_EMPTY_000560ec,PTR_s_EMPTY_000560ec,data,m13a78,000560ec,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000560f0,DAT_000560f0,data,m13a78,000560f0,char *[8],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056110,DAT_00056110,data,m13a78,00056110,char *[10],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+PTR_s_GAME_OPT_00056138,PTR_s_GAME_OPT_00056138,data,m13a78,00056138,char *,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005613c,DAT_0005613c,data,m13a78,0005613c,unsigned char [3],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005613f,DAT_0005613f,data,m13a78,0005613f,unsigned char [20],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056153,DAT_00056153,data,m13a78,00056153,unsigned char [13],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056160,DAT_00056160,data,m13a78,00056160,unsigned char [168],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056208,DAT_00056208,data,m13a78,00056208,unsigned char [2],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005620a,DAT_0005620a,data,m13a78,0005620a,unsigned char,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005620b,DAT_0005620b,data,m13a78,0005620b,unsigned char [5],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056210,DAT_00056210,data,m13a78,00056210,unsigned char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000562b0,DAT_000562b0,data,m13a78,000562b0,unsigned char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056350,DAT_00056350,data,m13a78,00056350,unsigned char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_000563f0,DAT_000563f0,data,m13a78,000563f0,struct LBOX [6],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056420,DAT_00056420,data,m13a78,00056420,int [1][8],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056440,DAT_00056440,data,m13a78,00056440,int [8],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056460,DAT_00056460,data,m13a78,00056460,unsigned char,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056461,DAT_00056461,data,m13a78,00056461,char [551],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_00056688,DAT_00056688,data,m13a78,00056688,int,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005668c,DAT_0005668c,data,m13a78,0005668c,char [16],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+DAT_0005669c,DAT_0005669c,data,m186c4,0005669c,char *,game (game/spells + game/missile),,,,,,,
+DAT_000566a0,DAT_000566a0,data,m186c4,000566a0,char *,game (game/spells + game/missile),,,,,,,
+PTR_s_error_unloading_spell__000566a4,PTR_s_error_unloading_spell__000566a4,data,m186c4,000566a4,char *,game (game/spells + game/missile),,,,,,,
+PTR_s_where_do_you_wish_to_cast_000566a8,PTR_s_where_do_you_wish_to_cast_000566a8,data,m186c4,000566a8,char *,game (game/spells + game/missile),,,,,,,
+PTR_s_no_visible_creatures_upo_000566ac,PTR_s_no_visible_creatures_upo_000566ac,data,m186c4,000566ac,char *,game (game/spells + game/missile),,,,,,,
+PTR_s_upon_which_creature_is_t_000566b0,PTR_s_upon_which_creature_is_t_000566b0,data,m186c4,000566b0,char *,game (game/spells + game/missile),,,,,,,
+PTR_s__s_is_resurrected__000566b4,PTR_s__s_is_resurrected__000566b4,data,m186c4,000566b4,char *,game (game/spells + game/missile),,,,,,,
+PTR_s__s_cannot_be_resurrected__000566b8,PTR_s__s_cannot_be_resurrected__000566b8,data,m186c4,000566b8,char *,game (game/spells + game/missile),,,,,,,
+PTR_s_you_cannot_resurrect_an_elf__000566bc,PTR_s_you_cannot_resurrect_an_elf__000566bc,data,m186c4,000566bc,char *,game (game/spells + game/missile),,,,,,,
+PTR_s_cast_spell_on_which_character_000566c0,PTR_s_cast_spell_on_which_character_000566c0,data,m186c4,000566c0,char *,game (game/spells + game/missile),,,,,,,
+PTR_s__s_is_still_alive__000566c4,PTR_s__s_is_still_alive__000566c4,data,m186c4,000566c4,char *,game (game/spells + game/missile),,,,,,,
+DAT_000566c8,DAT_000566c8,data,m186c4,000566c8,unsigned char [36],game (game/spells + game/missile),,,,,,,
+DAT_000566ec,DAT_000566ec,data,m186c4,000566ec,struct T13_FX [6],game (game/spells + game/missile),,,,,,,
+DAT_000567b2,DAT_000567b2,data,m186c4,000567b2,signed char [24],game (game/spells + game/missile),,,,,,,
+DAT_000567ca,DAT_000567ca,data,m186c4,000567ca,short [9],game (game/spells + game/missile),,,,,,,
+PTR_s__s_loses_a_level__000567dc,PTR_s__s_loses_a_level__000567dc,data,m1c704,000567dc,char *,game (game/combat + game/advance),,,,,,,
+DAT_000567e0,DAT_000567e0,data,m1c704,000567e0,char *,game (game/combat + game/advance),,,,,,,
+PTR_s__s_gains_a__000567e4,PTR_s__s_gains_a__000567e4,data,m1c704,000567e4,char *,game (game/combat + game/advance),,,,,,,
+DAT_000567e8,DAT_000567e8,data,m1c704,000567e8,char *,game (game/combat + game/advance),,,,,,,
+DAT_000567ec,DAT_000567ec,data,m1c704,000567ec,unsigned char [14],game (game/combat + game/advance),,,,,,,
+DAT_000567fa,DAT_000567fa,data,m1c704,000567fa,signed char [39],game (game/combat + game/advance),,,,,,,
+DAT_00056821,DAT_00056821,data,m1c704,00056821,signed char [6],game (game/combat + game/advance),,,,,,,
+DAT_00056827,DAT_00056827,data,m1c704,00056827,unsigned char,game (game/combat + game/advance),,,,,,,
+DAT_00056828,DAT_00056828,data,m1c704,00056828,unsigned char,game (game/combat + game/advance),,,,,,,
+DAT_00056829,DAT_00056829,data,m1c704,00056829,unsigned char [9],game (game/combat + game/advance),,,,,,,
+DAT_00056832,DAT_00056832,data,m1c704,00056832,signed char [25],game (game/combat + game/advance),,,,,,,
+DAT_0005684b,DAT_0005684b,data,m1c704,0005684b,signed char [51],game (game/combat + game/advance),,,,,,,
+DAT_0005687e,DAT_0005687e,data,m1c704,0005687e,unsigned char [10],game (game/combat + game/advance),,,,,,,
+DAT_00056888,DAT_00056888,data,m1c704,00056888,int,game (game/combat + game/advance),,,,,,,
+DAT_0005688c,DAT_0005688c,data,m1c704,0005688c,unsigned char [548],game (game/combat + game/advance),,,,,,,
+DAT_00056ab0,DAT_00056ab0,data,m1c704,00056ab0,int,game (game/combat + game/advance),,,,,,,
+DAT_00056ab4,DAT_00056ab4,data,m1c704,00056ab4,unsigned char [548],game (game/combat + game/advance),,,,,,,
+DAT_00056cd8,DAT_00056cd8,data,m1ea90,00056cd8,unsigned char [192],game (game/ui/credits),,,,,,,
+DAT_00056d98,DAT_00056d98,data,m1eee0,00056d98,char *,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056d9c,DAT_00056d9c,data,m1eee0,00056d9c,char *,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056da0,DAT_00056da0,data,m1eee0,00056da0,char *,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056da4,DAT_00056da4,data,m1eee0,00056da4,char *,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056da8,DAT_00056da8,data,m1eee0,00056da8,unsigned,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056dac,DAT_00056dac,data,m1eee0,00056dac,unsigned char,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056dad,DAT_00056dad,data,m1eee0,00056dad,unsigned char [1],game (game/items + game/ui/inventory),,,,,,,
+DAT_00056dae,DAT_00056dae,data,m1eee0,00056dae,short [1],game (game/items + game/ui/inventory),,,,,,,
+DAT_00056db0,DAT_00056db0,data,m1eee0,00056db0,char [240],game (game/items + game/ui/inventory),,,,,,,
+DAT_00056ea0,DAT_00056ea0,data,m1eee0,00056ea0,char [240],game (game/items + game/ui/inventory),,,,,,,
+DAT_00056f90,DAT_00056f90,data,m1eee0,00056f90,int [1],game (game/items + game/ui/inventory),,,,,,,
+DAT_00056f94,DAT_00056f94,data,m1eee0,00056f94,int,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056f98,DAT_00056f98,data,m1eee0,00056f98,int,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056f9c,DAT_00056f9c,data,m1eee0,00056f9c,int,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056fa0,DAT_00056fa0,data,m1eee0,00056fa0,struct OPENC [4],game (game/items + game/ui/inventory),,,,,,,
+DAT_00056fb0,DAT_00056fb0,data,m1eee0,00056fb0,signed char [896],game (game/items + game/ui/inventory),,,,,,,
+DAT_00057330,DAT_00057330,data,m1eee0,00057330,struct G [62],game (game/items + game/ui/inventory),static-data,,,,,,
+DAT_0005759c,DAT_0005759c,data,m1eee0,0005759c,char [177],game (game/items + game/ui/inventory),engine,,,,,,
+DAT_0005764d,DAT_0005764d,data,m1eee0,0005764d,unsigned char,game (game/items + game/ui/inventory),,,,,,,
+DAT_0005764e,DAT_0005764e,data,m1eee0,0005764e,unsigned char [3],game (game/items + game/ui/inventory),,,,,,,
+DAT_00057651,DAT_00057651,data,m1eee0,00057651,unsigned char,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057652,DAT_00057652,data,m1eee0,00057652,unsigned char [74],game (game/items + game/ui/inventory),,,,,,,
+DAT_0005769c,DAT_0005769c,data,m1eee0,0005769c,unsigned char [1790],game (game/items + game/ui/inventory),,,,,,,
+DAT_00057d9a,DAT_00057d9a,data,m1eee0,00057d9a,unsigned char [2],game (game/items + game/ui/inventory),,,,,,,
+DAT_00057d9c,DAT_00057d9c,data,m1eee0,00057d9c,unsigned short [6][20],game (game/items + game/ui/inventory),,,,,,,
+DAT_00057e8c,DAT_00057e8c,data,m1eee0,00057e8c,unsigned short [22][5],game (game/items + game/ui/inventory),,,,,,,
+DAT_00057f68,DAT_00057f68,data,m1eee0,00057f68,void *,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057f6c,DAT_00057f6c,data,m1eee0,00057f6c,int,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057f70,DAT_00057f70,data,m1eee0,00057f70,int,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057f74,DAT_00057f74,data,m231dc,00057f74,char *,engine (engine/cine + game/story),,,,,,,
+DAT_00057f78,DAT_00057f78,data,m231dc,00057f78,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057f7c,DAT_00057f7c,data,m231dc,00057f7c,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057f80,DAT_00057f80,data,m231dc,00057f80,unsigned char,engine (engine/cine + game/story),,,,,,,
+DAT_00057f81,DAT_00057f81,data,m231dc,00057f81,unsigned char [3],engine (engine/cine + game/story),,,,,,,
+DAT_00057f84,DAT_00057f84,data,m231dc,00057f84,unsigned char *,engine (engine/cine + game/story),,,,,,,
+DAT_00057f88,DAT_00057f88,data,m231dc,00057f88,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057f8c,DAT_00057f8c,data,m231dc,00057f8c,unsigned char,engine (engine/cine + game/story),,,,,,,
+DAT_00057f8d,DAT_00057f8d,data,m231dc,00057f8d,unsigned char [3],engine (engine/cine + game/story),,,,,,,
+DAT_00057f90,DAT_00057f90,data,m231dc,00057f90,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057f94,DAT_00057f94,data,m231dc,00057f94,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057f98,DAT_00057f98,data,m231dc,00057f98,struct CSEQ,engine (engine/cine + game/story),,,,,,,
+DAT_00057fa0,DAT_00057fa0,data,m231dc,00057fa0,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057fa4,DAT_00057fa4,data,m231dc,00057fa4,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057fa8,DAT_00057fa8,data,m231dc,00057fa8,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057fac,DAT_00057fac,data,m231dc,00057fac,int,engine (engine/cine + game/story),,,,,,,
+DAT_00057fb0,DAT_00057fb0,data,m231dc,00057fb0,int,engine (engine/cine + game/story),,,,,,,
+PTR_s_You_need_to_00057fb4,PTR_s_You_need_to_00057fb4,data,m23f70,00057fb4,char *,game (game/script/dialogue),,,,,,,
+DAT_00057fb8,DAT_00057fb8,data,m23f70,00057fb8,unsigned char,game (game/script/dialogue),,,,,,,
+DAT_00057fb9,DAT_00057fb9,data,m23f70,00057fb9,unsigned char [3],game (game/script/dialogue),,,,,,,
+DAT_00057fbc,DAT_00057fbc,data,m23f70,00057fbc,int [4],game (game/script/dialogue),,,,,,,
+DAT_00057fcc,DAT_00057fcc,data,m23f70,00057fcc,int,game (game/script/dialogue),,,,,,,
+DAT_00057fd0,DAT_00057fd0,data,m23f70,00057fd0,int,game (game/script/dialogue),,,,,,,
+DAT_00057fd4,DAT_00057fd4,data,m23f70,00057fd4,int,game (game/script/dialogue),game,,,,,,
+DAT_00057fd8,DAT_00057fd8,data,m23f70,00057fd8,struct PX [4],game (game/script/dialogue),,,,,,,
+DAT_00057fe8,DAT_00057fe8,data,m23f70,00057fe8,int,game (game/script/dialogue),,,,,,,
+DAT_00057fec,DAT_00057fec,data,m23f70,00057fec,int,game (game/script/dialogue),game,,,,,,
+DAT_00057ff0,DAT_00057ff0,data,m23f70,00057ff0,int,game (game/script/dialogue),,,,,,,
+DAT_00057ff4,DAT_00057ff4,data,m23f70,00057ff4,int,game (game/script/dialogue),,,,,,,
+DAT_00057ff8,DAT_00057ff8,data,m23f70,00057ff8,int,game (game/script/dialogue),,,,,,,
+DAT_00057ffc,DAT_00057ffc,data,m23f70,00057ffc,int,game (game/script/dialogue),,,,,,,
+DAT_00058000,DAT_00058000,data,m23f70,00058000,char [27],game (game/script/dialogue),,,,,,,
+DAT_0005801b,DAT_0005801b,data,m23f70,0005801b,unsigned char,game (game/script/dialogue),,,,,,,
+DAT_0005801c,DAT_0005801c,data,m23f70,0005801c,unsigned char [228],game (game/script/dialogue),,,,,,,
+DAT_00058100,DAT_00058100,data,m23f70,00058100,unsigned char,game (game/script/dialogue),,,,,,,
+DAT_00058101,DAT_00058101,data,m23f70,00058101,unsigned char,game (game/script/dialogue),,,,,,,
+DAT_00058102,DAT_00058102,data,m23f70,00058102,unsigned char,game (game/script/dialogue),,,,,,,
+DAT_00058103,DAT_00058103,data,m23f70,00058103,unsigned char [1],game (game/script/dialogue),,,,,,,
+PTR_s_GLORIANNA_00058104,PTR_s_GLORIANNA_00058104,data,m23f70,00058104,struct N [10],game (game/script/dialogue),,,,,,,
+DAT_0005817c,DAT_0005817c,data,m26810,0005817c,signed char [5][4],resource (res/gamedata + game/party),,,,,,,
+DAT_00058190,DAT_00058190,data,m270ac,00058190,char *,game (game/level (rules) + res/level (format)),,,,,,,
+DAT_00058194,DAT_00058194,data,m270ac,00058194,char *,game (game/level (rules) + res/level (format)),,,,,,,
+DAT_00058198,DAT_00058198,data,m270ac,00058198,char *,game (game/level (rules) + res/level (format)),,,,,,,
+DAT_0005819c,DAT_0005819c,data,m270ac,0005819c,char [16],game (game/level (rules) + res/level (format)),,,,,,,
+DAT_000581ac,DAT_000581ac,data,m270ac,000581ac,unsigned char [1],game (game/level (rules) + res/level (format)),,,,,,,
+DAT_000581ad,DAT_000581ad,data,m270ac,000581ad,unsigned char [1],game (game/level (rules) + res/level (format)),,,,,,,
+DAT_000581ae,DAT_000581ae,data,m270ac,000581ae,unsigned char [98],game (game/level (rules) + res/level (format)),,,,,,,
+DAT_00058210,DAT_00058210,data,m28d90,00058210,struct PT [4],game (game/ui/frontend),,,,,,,
+DAT_00058230,DAT_00058230,data,m28d90,00058230,struct PT [4],game (game/ui/frontend),,,,,,,
+DAT_00058250,DAT_00058250,data,m28d90,00058250,struct PT [4],game (game/ui/frontend),,,,,,,
+DAT_00058270,DAT_00058270,data,m28d90,00058270,struct PT [4],game (game/ui/frontend),,,,,,,
+DAT_00058290,DAT_00058290,data,m28d90,00058290,struct ME [4],game (game/ui/frontend),,,,,,,
+s_Ver_1_2a_000582c0,s_Ver_1_2a_000582c0,data,m28d90,000582c0,char [12],game (game/ui/frontend),,,,,,,
+DAT_000582cc,DAT_000582cc,data,m28d90,000582cc,struct QZ [51],game (game/ui/frontend),,,,,,,
+DAT_000585fc,DAT_000585fc,data,m29c80,000585fc,short [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00058600,DAT_00058600,data,m29c80,00058600,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),game-saved,,,,,,
+DAT_00058602,DAT_00058602,data,m29c80,00058602,unsigned char,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00058603,DAT_00058603,data,m29c80,00058603,unsigned char [522],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005880d,DAT_0005880d,data,m29c80,0005880d,unsigned char [5652],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e21,DAT_00059e21,data,m29c80,00059e21,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e23,DAT_00059e23,data,m29c80,00059e23,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e25,DAT_00059e25,data,m29c80,00059e25,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e27,DAT_00059e27,data,m29c80,00059e27,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e29,DAT_00059e29,data,m29c80,00059e29,unsigned char [8],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e31,DAT_00059e31,data,m29c80,00059e31,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),platform,,,,,,
+DAT_00059e33,DAT_00059e33,data,m29c80,00059e33,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e35,DAT_00059e35,data,m29c80,00059e35,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e37,DAT_00059e37,data,m29c80,00059e37,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e39,DAT_00059e39,data,m29c80,00059e39,unsigned char,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_00059e3a,DAT_00059e3a,data,m29c80,00059e3a,unsigned char [2][0x400],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a63a,DAT_0005a63a,data,m29c80,0005a63a,unsigned char [122],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),platform,,,,,,
+DAT_0005a6b4,DAT_0005a6b4,data,m29c80,0005a6b4,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6b6,DAT_0005a6b6,data,m29c80,0005a6b6,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6b8,DAT_0005a6b8,data,m29c80,0005a6b8,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6ba,DAT_0005a6ba,data,m29c80,0005a6ba,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6bc,DAT_0005a6bc,data,m29c80,0005a6bc,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6be,DAT_0005a6be,data,m29c80,0005a6be,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6c0,DAT_0005a6c0,data,m29c80,0005a6c0,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6c2,DAT_0005a6c2,data,m29c80,0005a6c2,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6c4,DAT_0005a6c4,data,m29c80,0005a6c4,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6c6,DAT_0005a6c6,data,m29c80,0005a6c6,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6c8,DAT_0005a6c8,data,m29c80,0005a6c8,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6ca,DAT_0005a6ca,data,m29c80,0005a6ca,short,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6cc,DAT_0005a6cc,data,m29c80,0005a6cc,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6d0,DAT_0005a6d0,data,m29c80,0005a6d0,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6d4,DAT_0005a6d4,data,m29c80,0005a6d4,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6d8,DAT_0005a6d8,data,m29c80,0005a6d8,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a6dc,DAT_0005a6dc,data,m29c80,0005a6dc,struct R [7],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a730,DAT_0005a730,data,m29c80,0005a730,struct R [8],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a790,DAT_0005a790,data,m29c80,0005a790,unsigned,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a794,DAT_0005a794,data,m29c80,0005a794,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a798,DAT_0005a798,data,m29c80,0005a798,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a79c,DAT_0005a79c,data,m29c80,0005a79c,unsigned char,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a79d,DAT_0005a79d,data,m29c80,0005a79d,unsigned char,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a79e,DAT_0005a79e,data,m29c80,0005a79e,struct SREGS,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7aa,DAT_0005a7aa,data,m29c80,0005a7aa,unsigned char [2],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7ac,DAT_0005a7ac,data,m29c80,0005a7ac,28 bytes,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7c8,DAT_0005a7c8,data,m29c80,0005a7c8,28 bytes,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7e4,DAT_0005a7e4,data,m29c80,0005a7e4,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),game-saved,,,,,,
+DAT_0005a7e8,DAT_0005a7e8,data,m29c80,0005a7e8,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7ec,DAT_0005a7ec,data,m29c80,0005a7ec,unsigned char,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7ed,DAT_0005a7ed,data,m29c80,0005a7ed,unsigned char [3],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7f0,DAT_0005a7f0,data,m29c80,0005a7f0,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7f4,DAT_0005a7f4,data,m29c80,0005a7f4,int,engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+DAT_0005a7f8,DAT_0005a7f8,data,m2af90,0005a7f8,short [8],game (game/monster),,,,,,,
+DAT_0005a808,DAT_0005a808,data,m2af90,0005a808,unsigned char [5840],game (game/monster),game-saved,,,,,,
+DAT_0005bed8,DAT_0005bed8,data,m2c0c0,0005bed8,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bedc,DAT_0005bedc,data,m2c0c0,0005bedc,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_s_Game_is_paused_0005bee0,PTR_s_Game_is_paused_0005bee0,data,m2c0c0,0005bee0,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_DAT_0005bee4,PTR_DAT_0005bee4,data,m2c0c0,0005bee4,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bee8,PTR_0005bee8,data,m2c0c0,0005bee8,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005beec,PTR_0005beec,data,m2c0c0,0005beec,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bef0,PTR_0005bef0,data,m2c0c0,0005bef0,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bef4,PTR_0005bef4,data,m2c0c0,0005bef4,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bef8,PTR_0005bef8,data,m2c0c0,0005bef8,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005befc,PTR_0005befc,data,m2c0c0,0005befc,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf00,PTR_0005bf00,data,m2c0c0,0005bf00,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf04,PTR_0005bf04,data,m2c0c0,0005bf04,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf08,PTR_0005bf08,data,m2c0c0,0005bf08,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf0c,PTR_0005bf0c,data,m2c0c0,0005bf0c,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf10,PTR_0005bf10,data,m2c0c0,0005bf10,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf14,PTR_0005bf14,data,m2c0c0,0005bf14,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf18,PTR_0005bf18,data,m2c0c0,0005bf18,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf1c,PTR_0005bf1c,data,m2c0c0,0005bf1c,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf20,PTR_0005bf20,data,m2c0c0,0005bf20,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf24,PTR_0005bf24,data,m2c0c0,0005bf24,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_0005bf28,PTR_0005bf28,data,m2c0c0,0005bf28,char *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf2c,DAT_0005bf2c,data,m2c0c0,0005bf2c,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf30,DAT_0005bf30,data,m2c0c0,0005bf30,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf34,DAT_0005bf34,data,m2c0c0,0005bf34,unsigned char [4],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf38,DAT_0005bf38,data,m2c0c0,0005bf38,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),game,,,,,,
+DAT_0005bf39,DAT_0005bf39,data,m2c0c0,0005bf39,unsigned char [11],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf44,DAT_0005bf44,data,m2c0c0,0005bf44,unsigned,game (app/code2 + game/story + game/hud + engine/view/frame),game,,,,,,
+DAT_0005bf48,DAT_0005bf48,data,m2c0c0,0005bf48,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf4c,DAT_0005bf4c,data,m2c0c0,0005bf4c,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf50,DAT_0005bf50,data,m2c0c0,0005bf50,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf54,DAT_0005bf54,data,m2c0c0,0005bf54,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf58,DAT_0005bf58,data,m2c0c0,0005bf58,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf5c,DAT_0005bf5c,data,m2c0c0,0005bf5c,int [12],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bf8c,DAT_0005bf8c,data,m2c0c0,0005bf8c,int [12],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bfbc,DAT_0005bfbc,data,m2c0c0,0005bfbc,struct REPL [10],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bfe4,DAT_0005bfe4,data,m2c0c0,0005bfe4,unsigned char [12],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bff0,DAT_0005bff0,data,m2c0c0,0005bff0,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005bff4,DAT_0005bff4,data,m2c0c0,0005bff4,short [6],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c000,DAT_0005c000,data,m2c0c0,0005c000,short [6],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c00c,DAT_0005c00c,data,m2c0c0,0005c00c,short [6],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c018,DAT_0005c018,data,m2c0c0,0005c018,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c01c,DAT_0005c01c,data,m2c0c0,0005c01c,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c020,DAT_0005c020,data,m2c0c0,0005c020,unsigned char [5],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c025,DAT_0005c025,data,m2c0c0,0005c025,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c026,DAT_0005c026,data,m2c0c0,0005c026,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c027,DAT_0005c027,data,m2c0c0,0005c027,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c028,DAT_0005c028,data,m2c0c0,0005c028,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c029,DAT_0005c029,data,m2c0c0,0005c029,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c02a,DAT_0005c02a,data,m2c0c0,0005c02a,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c02b,DAT_0005c02b,data,m2c0c0,0005c02b,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c02c,DAT_0005c02c,data,m2c0c0,0005c02c,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c02d,DAT_0005c02d,data,m2c0c0,0005c02d,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c02e,DAT_0005c02e,data,m2c0c0,0005c02e,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c02f,DAT_0005c02f,data,m2c0c0,0005c02f,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),game,,,,,,
+DAT_0005c030,DAT_0005c030,data,m2c0c0,0005c030,unsigned char [4],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c034,DAT_0005c034,data,m2c0c0,0005c034,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c038,DAT_0005c038,data,m2c0c0,0005c038,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c03c,DAT_0005c03c,data,m2c0c0,0005c03c,unsigned char [4],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c040,DAT_0005c040,data,m2c0c0,0005c040,void *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c044,DAT_0005c044,data,m2c0c0,0005c044,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c048,DAT_0005c048,data,m2c0c0,0005c048,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c04c,DAT_0005c04c,data,m2c0c0,0005c04c,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c050,DAT_0005c050,data,m2c0c0,0005c050,int,game (app/code2 + game/story + game/hud + engine/view/frame),engine,,,,,,
+DAT_0005c054,DAT_0005c054,data,m2c0c0,0005c054,unsigned char [769],game (app/code2 + game/story + game/hud + engine/view/frame),engine,,,,,,
+DAT_0005c355,DAT_0005c355,data,m2c0c0,0005c355,unsigned char [771],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c658,DAT_0005c658,data,m2c0c0,0005c658,int,game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+DAT_0005c65c,DAT_0005c65c,data,m2c0c0,0005c65c,void *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c660,DAT_0005c660,data,m2c0c0,0005c660,void *,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c664,DAT_0005c664,data,m2c0c0,0005c664,unsigned char [100],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6c8,DAT_0005c6c8,data,m2c0c0,0005c6c8,unsigned,game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+DAT_0005c6cc,DAT_0005c6cc,data,m2c0c0,0005c6cc,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6d0,DAT_0005c6d0,data,m2c0c0,0005c6d0,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6d4,DAT_0005c6d4,data,m2c0c0,0005c6d4,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6d8,DAT_0005c6d8,data,m2c0c0,0005c6d8,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6dc,DAT_0005c6dc,data,m2c0c0,0005c6dc,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6e0,DAT_0005c6e0,data,m2c0c0,0005c6e0,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6e4,DAT_0005c6e4,data,m2c0c0,0005c6e4,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6e8,DAT_0005c6e8,data,m2c0c0,0005c6e8,int,game (app/code2 + game/story + game/hud + engine/view/frame),game,,,,,,
+DAT_0005c6ec,DAT_0005c6ec,data,m2c0c0,0005c6ec,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6f0,DAT_0005c6f0,data,m2c0c0,0005c6f0,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c6f4,DAT_0005c6f4,data,m2c0c0,0005c6f4,unsigned char [60],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c730,DAT_0005c730,data,m2c0c0,0005c730,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c734,DAT_0005c734,data,m2c0c0,0005c734,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c738,DAT_0005c738,data,m2c0c0,0005c738,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005c73c,DAT_0005c73c,data,m2c0c0,0005c73c,unsigned char [1024],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cb3c,DAT_0005cb3c,data,m2c0c0,0005cb3c,unsigned char *[128],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+DAT_0005cd3c,DAT_0005cd3c,data,m2c0c0,0005cd3c,unsigned char *[130],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+DAT_0005cf44,DAT_0005cf44,data,m2c0c0,0005cf44,unsigned char [4],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+DAT_0005cf48,DAT_0005cf48,data,m2c0c0,0005cf48,short,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf4a,DAT_0005cf4a,data,m2c0c0,0005cf4a,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf4b,DAT_0005cf4b,data,m2c0c0,0005cf4b,unsigned char [1],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf4c,DAT_0005cf4c,data,m2c0c0,0005cf4c,unsigned,game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+DAT_0005cf50,DAT_0005cf50,data,m2c0c0,0005cf50,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf51,DAT_0005cf51,data,m2c0c0,0005cf51,unsigned char [3],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf54,DAT_0005cf54,data,m2c0c0,0005cf54,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf58,DAT_0005cf58,data,m2c0c0,0005cf58,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf59,DAT_0005cf59,data,m2c0c0,0005cf59,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf5a,DAT_0005cf5a,data,m2c0c0,0005cf5a,unsigned char [1],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf5b,DAT_0005cf5b,data,m2c0c0,0005cf5b,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf5c,DAT_0005cf5c,data,m2c0c0,0005cf5c,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf5d,DAT_0005cf5d,data,m2c0c0,0005cf5d,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf5e,DAT_0005cf5e,data,m2c0c0,0005cf5e,unsigned char [2],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf60,DAT_0005cf60,data,m2c0c0,0005cf60,int [2],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf68,DAT_0005cf68,data,m2c0c0,0005cf68,unsigned char,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf69,DAT_0005cf69,data,m2c0c0,0005cf69,unsigned char [3],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf6c,DAT_0005cf6c,data,m2c0c0,0005cf6c,int,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005cf70,DAT_0005cf70,data,m2c0c0,0005cf70,unsigned char [768],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005d270,DAT_0005d270,data,m2c0c0,0005d270,unsigned char [256],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005d370,DAT_0005d370,data,m2c0c0,0005d370,unsigned char [256],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+DAT_0005d470,DAT_0005d470,data,m2c0c0,0005d470,unsigned char [512],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+PTR_s_Stepping_Mode_On_0005d670,PTR_s_Stepping_Mode_On_0005d670,data,m307e8,0005d670,char *,game (game/interact),,,,,,,
+PTR_s_Stepping_Mode_Off_0005d674,PTR_s_Stepping_Mode_Off_0005d674,data,m307e8,0005d674,char *,game (game/interact),,,,,,,
+PTR_s_NOT_ENOUGH_SPACE_IN_INVENTORY_0005d678,PTR_s_NOT_ENOUGH_SPACE_IN_INVENTORY_0005d678,data,m307e8,0005d678,struct MSGQ,game (game/interact),,,,,,,
+DAT_0005d680,DAT_0005d680,data,m307e8,0005d680,unsigned char,game (game/interact),engine,,,,,,
+DAT_0005d681,DAT_0005d681,data,m307e8,0005d681,unsigned char [1],game (game/interact),,,,,,,
+DAT_0005d682,DAT_0005d682,data,m307e8,0005d682,unsigned char,game (game/interact),,,,,,,
+DAT_0005d683,DAT_0005d683,data,m307e8,0005d683,unsigned char [1],game (game/interact),,,,,,,
+DAT_0005d684,DAT_0005d684,data,m307e8,0005d684,struct BOX [22],game (game/interact),engine,,,,,,
+DAT_0005d734,DAT_0005d734,data,m307e8,0005d734,unsigned short,game (game/interact),,,,,,,
+DAT_0005d736,DAT_0005d736,data,m307e8,0005d736,unsigned char,game (game/interact),,,,,,,
+DAT_0005d737,DAT_0005d737,data,m307e8,0005d737,unsigned char,game (game/interact),,,,,,,
+DAT_0005d738,DAT_0005d738,data,m307e8,0005d738,unsigned char,game (game/interact),,,,,,,
+DAT_0005d739,DAT_0005d739,data,m307e8,0005d739,unsigned char,game (game/interact),,,,,,,
+DAT_0005d73a,DAT_0005d73a,data,m307e8,0005d73a,unsigned char [102],game (game/interact),,,,,,,
+DAT_0005d7a0,DAT_0005d7a0,data,m307e8,0005d7a0,short [68],game (game/interact),,,,,,,
+DAT_0005d828,DAT_0005d828,data,m307e8,0005d828,short [24],game (game/interact),,,,,,,
+DAT_0005d858,DAT_0005d858,data,m307e8,0005d858,short,game (game/interact),,,,,,,
+DAT_0005d85a,DAT_0005d85a,data,m307e8,0005d85a,short,game (game/interact),,,,,,,
+DAT_0005d85c,DAT_0005d85c,data,m307e8,0005d85c,unsigned char [64],game (game/interact),,,,,,,
+DAT_0005d89c,DAT_0005d89c,data,m32e40,0005d89c,char *,game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8a0,DAT_0005d8a0,data,m32e40,0005d8a0,char *,game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8a4,DAT_0005d8a4,data,m32e40,0005d8a4,char *,game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8a8,DAT_0005d8a8,data,m32e40,0005d8a8,int [1],game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8ac,DAT_0005d8ac,data,m32e40,0005d8ac,int,game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8b0,DAT_0005d8b0,data,m32e40,0005d8b0,int [2],game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8b8,DAT_0005d8b8,data,m32e40,0005d8b8,int [1],game (game/ui/spellpanel + game/missile),,,,,,,
+DAT_0005d8bc,DAT_0005d8bc,data,m32e40,0005d8bc,unsigned,game (game/ui/spellpanel + game/missile),,,,,,,
+PTR_s_YOU_DO_NOT_HAVE_A_QUIVER_0005d8c0,PTR_s_YOU_DO_NOT_HAVE_A_QUIVER_0005d8c0,data,m33df0,0005d8c0,char *,game (game/itemuse),,,,,,,
+PTR_s_YOU_DO_NOT_HAVE_ANY_ARROWS_0005d8c4,PTR_s_YOU_DO_NOT_HAVE_ANY_ARROWS_0005d8c4,data,m33df0,0005d8c4,char *,game (game/itemuse),,,,,,,
+PTR_s_YOU_HAVE_NO_STONES_IN_YO_0005d8c8,PTR_s_YOU_HAVE_NO_STONES_IN_YO_0005d8c8,data,m33df0,0005d8c8,char *,game (game/itemuse),,,,,,,
+PTR_s_YOU_MUST_HOLD_A_SLING_ST_0005d8cc,PTR_s_YOU_MUST_HOLD_A_SLING_ST_0005d8cc,data,m33df0,0005d8cc,char *,game (game/itemuse),,,,,,,
+PTR_s_does_not_need_healing_0005d8d0,PTR_s_does_not_need_healing_0005d8d0,data,m33df0,0005d8d0,char *,game (game/itemuse),,,,,,,
+PTR_s_feels_better_0005d8d4,PTR_s_feels_better_0005d8d4,data,m33df0,0005d8d4,char *,game (game/itemuse),,,,,,,
+DAT_0005d8d8,DAT_0005d8d8,data,m33df0,0005d8d8,char *,game (game/itemuse),,,,,,,
+DAT_0005d8dc,DAT_0005d8dc,data,m33df0,0005d8dc,unsigned char [4],game (game/itemuse),,,,,,,
+DAT_0005d8e0,DAT_0005d8e0,data,a373e7,0005d8e0,4 bytes,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d8e4,DAT_0005d8e4,data,a373e7,0005d8e4,5468 bytes,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005ee40,DAT_0005ee40,data,m37d20,0005ee40,int,engine (engine/audio/sfx),,,,,DAT_00032f48,proposed,
+DAT_0005ee44,DAT_0005ee44,data,m37d20,0005ee44,int,engine (engine/audio/sfx),,,,,DAT_00032f4c,proposed,
+DAT_0005ee48,DAT_0005ee48,data,m37d20,0005ee48,int,engine (engine/audio/sfx),,,,,DAT_00032f50,proposed,
+DAT_0005ee4c,DAT_0005ee4c,data,m37d20,0005ee4c,unsigned char [4],engine (engine/audio/sfx),,,,,,,
+DAT_0005ee50,DAT_0005ee50,data,m37d20,0005ee50,int,engine (engine/audio/sfx),,,,,DAT_00032f68,proposed,
+DAT_0005ee54,DAT_0005ee54,data,m37d20,0005ee54,int,engine (engine/audio/sfx),,,,,DAT_00032f6c,proposed,
+DAT_0005ee58,DAT_0005ee58,data,m37d20,0005ee58,unsigned char [4],engine (engine/audio/sfx),,,,,,,
+DAT_0005ee5c,DAT_0005ee5c,data,m37d20,0005ee5c,int,engine (engine/audio/sfx),,,,,DAT_00032f70,proposed,
+DAT_0005ee60,DAT_0005ee60,data,m37d20,0005ee60,void *,engine (engine/audio/sfx),,,,,DAT_00032f74,proposed,
+DAT_0005ee64,DAT_0005ee64,data,m37d20,0005ee64,int,engine (engine/audio/sfx),,,,,DAT_00032f78,proposed,
+DAT_0005ee68,DAT_0005ee68,data,m37d20,0005ee68,unsigned short,engine (engine/audio/sfx),,,,,DAT_00032f79,proposed,
+DAT_0005ee6a,DAT_0005ee6a,data,m37d20,0005ee6a,unsigned char [2],engine (engine/audio/sfx),,,,,,,
+DAT_0005ee6c,DAT_0005ee6c,data,m37d20,0005ee6c,int,engine (engine/audio/sfx),,,,,,,
+DAT_0005ee70,DAT_0005ee70,data,m37d20,0005ee70,unsigned char,engine (engine/audio/sfx),,,,,,,
+DAT_0005ee74,DAT_0005ee74,data,m38210,0005ee74,int,engine (engine/audio/music),,,,,DAT_00032b80,proposed,
+DAT_0005ee78,DAT_0005ee78,data,m38210,0005ee78,int,engine (engine/audio/music),,,,,DAT_00032b84,proposed,
+DAT_0005ee7c,DAT_0005ee7c,data,m38210,0005ee7c,int,engine (engine/audio/music),,,,,DAT_00032b88,proposed,
+DAT_0005ee80,DAT_0005ee80,data,m38210,0005ee80,int,engine (engine/audio/music),,,,,DAT_00032b8c,proposed,
+DAT_0005ee84,DAT_0005ee84,data,m38210,0005ee84,int,engine (engine/audio/music),,,,,DAT_00032b90,proposed,
+DAT_0005ee88,DAT_0005ee88,data,m38210,0005ee88,unsigned char,engine (engine/audio/music),,,,,DAT_00032b94,proposed,
+DAT_0005ee89,DAT_0005ee89,data,m38210,0005ee89,unsigned char [3],engine (engine/audio/music),,,,,,,
+DAT_0005ee8c,DAT_0005ee8c,data,m38210,0005ee8c,void *,engine (engine/audio/music),,,,,DAT_00032b98,proposed,
+DAT_0005ee90,DAT_0005ee90,data,m38210,0005ee90,void *,engine (engine/audio/music),,,,,DAT_00032b9c,proposed,
+DAT_0005ee94,DAT_0005ee94,data,m38210,0005ee94,int,engine (engine/audio/music),,,,,DAT_00032ba0,proposed,
+DAT_0005ee98,DAT_0005ee98,data,m38210,0005ee98,unsigned short,engine (engine/audio/music),,,,,DAT_00032ba4,proposed,
+DAT_0005ee9a,DAT_0005ee9a,data,m38210,0005ee9a,unsigned char [2],engine (engine/audio/music),,,,,,,
+DAT_0005ee9c,DAT_0005ee9c,data,m38210,0005ee9c,void *[8],engine (engine/audio/music),,,,,DAT_00032ba8,proposed,
+DAT_0005eebc,DAT_0005eebc,data,m38210,0005eebc,int [8],engine (engine/audio/music),,,,,DAT_00032bc8,proposed,
+DAT_0005eedc,DAT_0005eedc,data,m38210,0005eedc,unsigned short [8],engine (engine/audio/music),,,,,DAT_00032be8,proposed,
+DAT_0005eeec,DAT_0005eeec,data,m38210,0005eeec,void *,engine (engine/audio/music),,,,,DAT_00032bf8,proposed,
+DAT_0005eef0,DAT_0005eef0,data,m38210,0005eef0,int,engine (engine/audio/music),,,,,DAT_00032bfc,proposed,
+DAT_0005eef4,DAT_0005eef4,data,m38210,0005eef4,unsigned short,engine (engine/audio/music),,,,,DAT_00032c00,proposed,
+DAT_0005eef6,DAT_0005eef6,data,m38210,0005eef6,unsigned char [2],engine (engine/audio/music),,,,,,,
+DAT_0005eef8,DAT_0005eef8,data,m38210,0005eef8,int,engine (engine/audio/music),,,,,DAT_00032c04,proposed,
+DAT_0005eefc,DAT_0005eefc,data,m38210,0005eefc,int [8],engine (engine/audio/music),,,,,DAT_00032c08,proposed,
+DAT_0005ef1c,DAT_0005ef1c,data,m38210,0005ef1c,unsigned char [8],engine (engine/audio/music),,,,,DAT_00032c28,proposed,
+DAT_0005ef24,DAT_0005ef24,data,m38210,0005ef24,int,engine (engine/audio/music),,,,,DAT_00032c30,proposed,
+DAT_0005ef28,DAT_0005ef28,data,m38210,0005ef28,int,engine (engine/audio/music),,,,,DAT_00032c34,proposed,
+DAT_0005ef2c,DAT_0005ef2c,data,m38210,0005ef2c,int,engine (engine/audio/music),,,,,DAT_00032c38,proposed,
+DAT_0005ef30,DAT_0005ef30,data,m38210,0005ef30,int,engine (engine/audio/music),,,,,DAT_00032c3c,proposed,
+DAT_0005ef34,DAT_0005ef34,data,m38210,0005ef34,int,engine (engine/audio/music),,,,,DAT_00032c40,proposed,
+DAT_0005ef38,DAT_0005ef38,data,m38210,0005ef38,unsigned char,engine (engine/audio/music),,,,,DAT_00032c44,proposed,
+DAT_0005ef3c,DAT_0005ef3c,data,m390d0,0005ef3c,unsigned char,engine (engine/gfx/draw),,,,,DAT_000323d0,proposed,
+DAT_0005ef3d,DAT_0005ef3d,data,m390d0,0005ef3d,unsigned char [1],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef3e,DAT_0005ef3e,data,m390d0,0005ef3e,unsigned char,engine (engine/gfx/draw),,,,,VID_000323d4,proposed,
+DAT_0005ef3f,DAT_0005ef3f,data,m390d0,0005ef3f,unsigned char [2],engine (engine/gfx/draw),,,,,DAT_0003240c,proposed,
+DAT_0005ef41,DAT_0005ef41,data,m390d0,0005ef41,unsigned char [2],engine (engine/gfx/draw),,,,,DAT_0003246c,proposed,
+DAT_0005ef43,DAT_0005ef43,data,m390d0,0005ef43,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef45,DAT_0005ef45,data,m390d0,0005ef45,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef47,DAT_0005ef47,data,m390d0,0005ef47,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef49,DAT_0005ef49,data,m390d0,0005ef49,unsigned char [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef4d,DAT_0005ef4d,data,m390d0,0005ef4d,unsigned char,engine (engine/gfx/draw),,,,,,,
+DAT_0005ef4e,DAT_0005ef4e,data,m390d0,0005ef4e,unsigned char,engine (engine/gfx/draw),,,,,,,
+DAT_0005ef4f,DAT_0005ef4f,data,m390d0,0005ef4f,unsigned char [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef53,DAT_0005ef53,data,m390d0,0005ef53,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef55,DAT_0005ef55,data,m390d0,0005ef55,unsigned char [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef59,DAT_0005ef59,data,m390d0,0005ef59,unsigned char [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef5d,DAT_0005ef5d,data,m390d0,0005ef5d,unsigned char [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef61,DAT_0005ef61,data,m390d0,0005ef61,unsigned char [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef65,DAT_0005ef65,data,m390d0,0005ef65,unsigned char [3],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef68,DAT_0005ef68,data,m390d0,0005ef68,unsigned char,engine (engine/gfx/draw),,,,,,,
+DAT_0005ef69,DAT_0005ef69,data,m390d0,0005ef69,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef6b,DAT_0005ef6b,data,m390d0,0005ef6b,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef6d,DAT_0005ef6d,data,m390d0,0005ef6d,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef6f,DAT_0005ef6f,data,m390d0,0005ef6f,unsigned char [2],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef71,DAT_0005ef71,data,m390d0,0005ef71,unsigned char [3],engine (engine/gfx/draw),,,,,,,
+DAT_0005ef74,DAT_0005ef74,data,m390d0,0005ef74,struct S24 [4],engine (engine/gfx/draw),,,,,,,
+DAT_0005efd4,DAT_0005efd4,data,m390d0,0005efd4,int,engine (engine/gfx/draw),,,,,,,
+DAT_0005efd8,DAT_0005efd8,data,m390d0,0005efd8,unsigned char [8],engine (engine/gfx/draw),,,,,,,
+DAT_0005efe0,DAT_0005efe0,data,a39922,0005efe0,88 bytes,platform (platform/dos/vga_modex.asm),,,,,DAT_00032b28,proposed,
+DAT_0005f038,DAT_0005f038,data,m3ac80,0005f038,unsigned short [2],engine (engine/view/sprites + game/predicates),engine,,,,,,
+DAT_0005f03c,DAT_0005f03c,data,m3ac80,0005f03c,short,engine (engine/view/sprites + game/predicates),,,,,,,
+DAT_0005f03e,DAT_0005f03e,data,m3ac80,0005f03e,short,engine (engine/view/sprites + game/predicates),,,,,,,
+DAT_0005f040,DAT_0005f040,data,m3c800,0005f040,int,game (game/party/move),,,,,,,
+DAT_0005f044,DAT_0005f044,data,m3c800,0005f044,int,game (game/party/move),,,,,,,
+DAT_0005f048,DAT_0005f048,data,m3c800,0005f048,int,game (game/party/move),,,,,,,
+DAT_0005f04c,DAT_0005f04c,data,m3e340,0005f04c,short *,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032a9c,proposed,
+DAT_0005f050,DAT_0005f050,data,m3e340,0005f050,char *,engine (res/resfile + engine/core + engine/ui),platform,,,,DAT_00032aa0,proposed,
+DAT_0005f054,DAT_0005f054,data,m3e340,0005f054,unsigned char [13],engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032aa4,proposed,
+DAT_0005f061,DAT_0005f061,data,m3e340,0005f061,unsigned char [80],engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032ab1,proposed,
+DAT_0005f0b1,DAT_0005f0b1,data,m3e340,0005f0b1,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b01,proposed,
+DAT_0005f0b2,DAT_0005f0b2,data,m3e340,0005f0b2,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b02,proposed,
+DAT_0005f0b3,DAT_0005f0b3,data,m3e340,0005f0b3,unsigned char [1],engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_0005f0b4,DAT_0005f0b4,data,m3e340,0005f0b4,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b04,proposed,
+DAT_0005f0b8,DAT_0005f0b8,data,m3e340,0005f0b8,struct RF *,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b08,proposed,
+DAT_0005f0bc,DAT_0005f0bc,data,m3e340,0005f0bc,char *,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b0c,proposed,
+DAT_0005f0c0,DAT_0005f0c0,data,m3e340,0005f0c0,int,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b10,proposed,
+DAT_0005f0c4,DAT_0005f0c4,data,m3e340,0005f0c4,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b14,proposed,
+DAT_0005f0c5,DAT_0005f0c5,data,m3e340,0005f0c5,unsigned char [3],engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_0005f0c8,DAT_0005f0c8,data,m3e340,0005f0c8,4 bytes,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b18,proposed,
+DAT_0005f0cc,DAT_0005f0cc,data,m3e340,0005f0cc,4 bytes,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b1c,proposed,
+DAT_0005f0d0,DAT_0005f0d0,data,m3e340,0005f0d0,unsigned char,engine (res/resfile + engine/core + engine/ui),,,,,DAT_00032b20,proposed,
+DAT_0005f0d4,DAT_0005f0d4,data,m3f960,0005f0d4,unsigned char [1024],resource (res/sprite + res/stream + engine/text),,,,,DAT_00032470,proposed,
+DAT_0005f4d4,DAT_0005f4d4,data,m3f960,0005f4d4,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,DAT_00032870,proposed,
+DAT_0005f4d8,DAT_0005f4d8,data,m3f960,0005f4d8,int,resource (res/sprite + res/stream + engine/text),,,,,DAT_00032874,proposed,
+DAT_0005f4dc,DAT_0005f4dc,data,m3f960,0005f4dc,unsigned char,resource (res/sprite + res/stream + engine/text),,,,,DAT_00032878,proposed,
+DAT_0005f4dd,DAT_0005f4dd,data,m3f960,0005f4dd,unsigned char [3],resource (res/sprite + res/stream + engine/text),,,,,,,
+DAT_0005f4e0,DAT_0005f4e0,data,m3f960,0005f4e0,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,DAT_0003287c,proposed,
+DAT_0005f4e4,DAT_0005f4e4,data,m3f960,0005f4e4,unsigned char [132],resource (res/sprite + res/stream + engine/text),,,,,DAT_00032880,proposed,
+DAT_0005f568,DAT_0005f568,data,m3f960,0005f568,int,resource (res/sprite + res/stream + engine/text),,,,,DAT_00032881,proposed,
+DAT_0005f56c,DAT_0005f56c,data,m3f960,0005f56c,int,resource (res/sprite + res/stream + engine/text),,,,,DAT_00032904,proposed,
+DAT_0005f570,DAT_0005f570,data,m40700,0005f570,volatile unsigned char,platform (platform/dos/irq),platform,,,,DAT_00032918,proposed,
+DAT_0005f571,DAT_0005f571,data,m40700,0005f571,unsigned char,platform (platform/dos/irq),,,,,DAT_00032919,proposed,
+DAT_0005f572,DAT_0005f572,data,m40700,0005f572,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_0003291a,proposed,
+DAT_0005f573,DAT_0005f573,data,m40700,0005f573,unsigned char,platform (platform/dos/irq),,,,,DAT_0003291b,proposed,
+DAT_0005f574,DAT_0005f574,data,m40700,0005f574,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_0003291c,proposed,
+DAT_0005f575,DAT_0005f575,data,m40700,0005f575,unsigned char,platform (platform/dos/irq),,,,,DAT_0003291d,proposed,
+DAT_0005f576,DAT_0005f576,data,m40700,0005f576,6 bytes,platform (platform/dos/irq),,,,,DAT_0003291e,proposed,
+DAT_0005f57c,DAT_0005f57c,data,m40700,0005f57c,6 bytes,platform (platform/dos/irq),,,,,DAT_00032924,proposed,
+DAT_0005f582,DAT_0005f582,data,m40700,0005f582,6 bytes,platform (platform/dos/irq),,,,,DAT_0003292a,proposed,
+DAT_0005f588,DAT_0005f588,data,m40700,0005f588,volatile unsigned char,platform (platform/dos/irq),,,,,DAT_00032930,proposed,
+DAT_0005f589,DAT_0005f589,data,m40700,0005f589,unsigned char [3],platform (platform/dos/irq),,,,,,,
+DAT_0005f58c,DAT_0005f58c,data,m40700,0005f58c,volatile int,platform (platform/dos/irq),platform,,,,DAT_00032934,proposed,
+DAT_0005f590,DAT_0005f590,data,m40700,0005f590,int [89],platform (platform/dos/irq),platform,,,,DAT_00032938,proposed,
+DAT_0005f6f8,DAT_0005f6f8,data,m40d80,0005f6f8,unsigned,platform (platform/dos/mem),,,,,,,
+DAT_0005f910,DAT_0005f910,data,m414b0,0005f910,int,engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f914,DAT_0005f914,data,m414b0,0005f914,int,engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f918,DAT_0005f918,data,m414b0,0005f918,unsigned char,engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f919,DAT_0005f919,data,m414b0,0005f919,unsigned char [3],engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f91c,DAT_0005f91c,data,m414b0,0005f91c,int,engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f920,DAT_0005f920,data,m414b0,0005f920,int,engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f924,DAT_0005f924,data,m414b0,0005f924,short [24],engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f954,DAT_0005f954,data,m414b0,0005f954,short [11],engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f96a,DAT_0005f96a,data,m414b0,0005f96a,unsigned short [24],engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f99a,DAT_0005f99a,data,m414b0,0005f99a,unsigned short [25],engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f9cc,DAT_0005f9cc,data,m414b0,0005f9cc,int,engine (engine/view/sky + engine/view/shade),,,,,,,
+DAT_0005f9d0,DAT_0005f9d0,data,m42150,0005f9d0,unsigned char [768],engine (engine/gfx/palette + res/palette),,,,,DAT_00032c48,proposed,
+DAT_0005fcfa,DAT_0005fcfa,data,a42620,0005fcfa,14 bytes,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fd08,DAT_0005fd08,data,a42620,0005fd08,8 bytes,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fd10,DAT_0005fd10,data,m43aa0,0005fd10,unsigned char *,platform (platform/dos/mouse),,,,,DAT_000330a4,proposed,
+DAT_0005fd14,DAT_0005fd14,data,m43aa0,0005fd14,unsigned,platform (platform/dos/mouse),,,,,DAT_000330a8,proposed,
+DAT_0005fd18,DAT_0005fd18,data,m43aa0,0005fd18,unsigned short,platform (platform/dos/mouse),,,,,DAT_000330ac,proposed,
+DAT_0005fd1a,DAT_0005fd1a,data,m43aa0,0005fd1a,unsigned char [6],platform (platform/dos/mouse),,,,,,,
+DAT_0005fdb4,DAT_0005fdb4,data,a43de0,0005fdb4,4 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdb8,DAT_0005fdb8,data,a43de0,0005fdb8,4 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdbc,DAT_0005fdbc,data,a43de0,0005fdbc,4 bytes,engine (engine/view/floor (C reference) + platform/dos),platform,,,,,,
+DAT_0005fdc0,DAT_0005fdc0,data,a43de0,0005fdc0,84 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe14,DAT_0005fe14,data,a43de0,0005fe14,58 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe4e,DAT_0005fe4e,data,a43de0,0005fe4e,70 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe94,DAT_0005fe94,data,a43de0,0005fe94,176 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff44,DAT_0005ff44,data,a43de0,0005ff44,4 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff48,DAT_0005ff48,data,a43de0,0005ff48,4 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff4c,DAT_0005ff4c,data,a43de0,0005ff4c,4 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff50,DAT_0005ff50,data,a43de0,0005ff50,780 bytes,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+B00062740_gK,B00062740_gK,bss,m106c0,00062740,int,game (game/ui/automap),,,,,,,
+B00062744_fp,B00062744_fp,bss,m106c0,00062744,int,game (game/ui/automap),,,,,,,
+B00062748_f3,B00062748_f3,bss,m106c0,00062748,int,game (game/ui/automap),,,,,,,
+B0006274c_dc,B0006274c_dc,bss,m106c0,0006274c,int,game (game/ui/automap),,,,,,,
+B00062750_gl,B00062750_gl,bss,m106c0,00062750,int,game (game/ui/automap),,,,,,,
+B00062754_gp,B00062754_gp,bss,m106c0,00062754,short,game (game/ui/automap),,,,,,,
+B00062756_ff,B00062756_ff,bss,m106c0,00062756,short,game (game/ui/automap),,,,,,,
+B00062760_fl,B00062760_fl,bss,m13a78,00062760,char [80],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B000627b0_dn,B000627b0_dn,bss,m13a78,000627b0,char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062850_hl,B00062850_hl,bss,m13a78,00062850,char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B000628f0_jm,B000628f0_jm,bss,m13a78,000628f0,char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062990_ll,B00062990_ll,bss,m13a78,00062990,char [160],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062a30_mJ,B00062a30_mJ,bss,m13a78,00062a30,unsigned char [256],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062b30_k9,B00062b30_k9,bss,m13a78,00062b30,void *[10],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062b58_ap,B00062b58_ap,bss,m13a78,00062b58,struct LSP *[6],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062b70_ah,B00062b70_ah,bss,m13a78,00062b70,char [48],game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B00062ba0_hT,B00062ba0_hT,bss,m186c4,00062ba0,int,game (game/spells + game/missile),,,,,,,
+B00062ba4_hh,B00062ba4_hh,bss,m186c4,00062ba4,int,game (game/spells + game/missile),,,,,,,
+B00062bb0_hD,B00062bb0_hD,bss,m1ea90,00062bb0,void *[17],game (game/ui/credits),,,,,,,
+B00062c00_hH,B00062c00_hH,bss,m1eee0,00062c00,struct HS *,game (game/items + game/ui/inventory),,,,,,,
+B00062c10_h8,B00062c10_h8,bss,m231dc,00062c10,int,engine (engine/cine + game/story),,,,,,,
+B00062c20_jH,B00062c20_jH,bss,m23f70,00062c20,unsigned char [1024],game (game/script/dialogue),,,,,,,
+B00063020_bP,B00063020_bP,bss,m23f70,00063020,unsigned char [4096],game (game/script/dialogue),,,,,,,
+B00064020_bW,B00064020_bW,bss,m23f70,00064020,int,game (game/script/dialogue),,,,,,,
+B00064024_ck,B00064024_ck,bss,m23f70,00064024,struct TM [5],game (game/script/dialogue),game,,,,,,
+B00064060_aa,B00064060_aa,bss,m23f70,00064060,int,game (game/script/dialogue),,,,,,,
+B00064064_am,B00064064_am,bss,m23f70,00064064,short [22],game (game/script/dialogue),,,,,,,
+B00064090_dP,B00064090_dP,bss,m28d90,00064090,int,game (game/ui/frontend),,,,,,,
+B00064094_eL,B00064094_eL,bss,m28d90,00064094,int,game (game/ui/frontend),,,,,,,
+B000640a0_hC,B000640a0_hC,bss,m29c80,000640a0,unsigned char [16],engine (engine/gfx/cursor + platform/dos/mouse + game/clock + game/ui),,,,,,,
+B000640b0_h3,B000640b0_h3,bss,m2af90,000640b0,unsigned char [1216],game (game/monster),,,,,,,
+B00064570_dX,B00064570_dX,bss,m2af90,00064570,short,game (game/monster),,,,,,,
+B00064572_eN,B00064572_eN,bss,m2af90,00064572,short,game (game/monster),,,,,,,
+B00064574_eL,B00064574_eL,bss,m2af90,00064574,short,game (game/monster),,,,,,,
+B00064576_dR,B00064576_dR,bss,m2af90,00064576,short,game (game/monster),,,,,,,
+B00064578_eP,B00064578_eP,bss,m2af90,00064578,short,game (game/monster),,,,,,,
+B0006457a_ay,B0006457a_ay,bss,m2af90,0006457a,short,game (game/monster),,,,,,,
+B0006457c_bO,B0006457c_bO,bss,m2af90,0006457c,short,game (game/monster),,,,,,,
+B00064580_eK,B00064580_eK,bss,m2c0c0,00064580,char [2048],game (app/code2 + game/story + game/hud + engine/view/frame),engine,,,,,,
+B00064d80_ay,B00064d80_ay,bss,m2c0c0,00064d80,struct MONR [100],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+B00065618_e1,B00065618_e1,bss,m2c0c0,00065618,int [256],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+B00065a18_cn,B00065a18_cn,bss,m2c0c0,00065a18,struct COL [256],game (app/code2 + game/story + game/hud + engine/view/frame),engine,,,,,,
+B00067618_e7,B00067618_e7,bss,m2c0c0,00067618,struct OBJR [300],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+B00068fe0_eN,B00068fe0_eN,bss,m2c0c0,00068fe0,char *[256],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+B000693e0_hM,B000693e0_hM,bss,m2c0c0,000693e0,char [640],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+B00069660_dl,B00069660_dl,bss,m2c0c0,00069660,char [640],game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+B000698e0_b7,B000698e0_b7,bss,m2c0c0,000698e0,unsigned short [128*128],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+B000718e0_iO,B000718e0_iO,bss,m2c0c0,000718e0,struct PC [4],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+B00072200_ew,B00072200_ew,bss,m2c0c0,00072200,int [8],game (app/code2 + game/story + game/hud + engine/view/frame),game-saved,,,,,,
+B00072220_gw,B00072220_gw,bss,m307e8,00072220,int,game (game/interact),,,,,,,
+B00072224_hh,B00072224_hh,bss,m307e8,00072224,int,game (game/interact),,,,,,,
+B00072228_il,B00072228_il,bss,m307e8,00072228,int,game (game/interact),,,,,,,
+B0007222c_cz,B0007222c_cz,bss,m307e8,0007222c,int,game (game/interact),,,,,,,
+B00072230_c4,B00072230_c4,bss,m307e8,00072230,char *,game (game/interact),static-data,,,,,,
+B00072234_hx,B00072234_hx,bss,m307e8,00072234,void *,game (game/interact),,,,,,,
+B00072238_dL,B00072238_dL,bss,m307e8,00072238,struct OBJR [450],game (game/interact),game-saved,,,,,,
+B000748e4_h8,B000748e4_h8,bss,m307e8,000748e4,int,game (game/interact),,,,,,,
+B000748e8_jD,B000748e8_jD,bss,m307e8,000748e8,int,game (game/interact),,,,,,,
+B000748ec_bk,B000748ec_bk,bss,m307e8,000748ec,struct OBJR [150],game (game/interact),game-saved,,,,,,
+B000755d0_ao,B000755d0_ao,bss,m307e8,000755d0,unsigned char [4],game (game/interact),game-saved,,,,,,
+B000755d4_ak,B000755d4_ak,bss,m307e8,000755d4,unsigned char [4],game (game/interact),game-saved,,,,,,
+B000755d8_aw,B000755d8_aw,bss,m307e8,000755d8,struct IT *,game (game/interact),static-data,,,,,,
+B000755dc_aX,B000755dc_aX,bss,m307e8,000755dc,unsigned char *,game (game/interact),,,,,,,
+B000755e0_bo,B000755e0_bo,bss,m307e8,000755e0,int,game (game/interact),,,,,,,
+B000755e4_bk,B000755e4_bk,bss,m307e8,000755e4,int,game (game/interact),,,,,,,
+B000755e8_ag,B000755e8_ag,bss,m307e8,000755e8,int,game (game/interact),,,,,,,
+B000755ec_aH,B000755ec_aH,bss,m307e8,000755ec,int,game (game/interact),,,,,,,
+B000755f0_co,B000755f0_co,bss,m307e8,000755f0,int,game (game/interact),,,,,,,
+B000755f4_ck,B000755f4_ck,bss,m307e8,000755f4,int,game (game/interact),,,,,,,
+B000755f8_bg,B000755f8_bg,bss,m307e8,000755f8,int,game (game/interact),,,,,,,
+B000755fc_ax,B000755fc_ax,bss,m307e8,000755fc,int,game (game/interact),,,,,,,
+B00075600_b9,B00075600_b9,bss,m307e8,00075600,int,game (game/interact),,,,,,,
+B00075604_mM,B00075604_mM,bss,m307e8,00075604,int,game (game/interact),,,,,,,
+B00075608_c1,B00075608_c1,bss,m307e8,00075608,int,game (game/interact),,,,,,,
+B0007560c_hn,B0007560c_hn,bss,m307e8,0007560c,int,game (game/interact),,,,,,,
+B00075610_a9,B00075610_a9,bss,m307e8,00075610,int,game (game/interact),,,,,,,
+B00075614_lm,B00075614_lm,bss,m307e8,00075614,int,game (game/interact),,,,,,,
+B00075618_b1,B00075618_b1,bss,m307e8,00075618,struct LEV,game (game/interact),game-saved,,,,,,
+B000758bc_al,B000758bc_al,bss,m307e8,000758bc,int,game (game/interact),,,,,,,
+B000758c0_kK,B000758c0_kK,bss,m307e8,000758c0,int,game (game/interact),,,,,,,
+B000758c4_j7,B000758c4_j7,bss,m307e8,000758c4,char *,game (game/interact),,,,,,,
+B000758c8_as,B000758c8_as,bss,m307e8,000758c8,int,game (game/interact),,,,,,,
+B000758cc_fL,B000758cc_fL,bss,m307e8,000758cc,int,game (game/interact),,,,,,,
+B000758d0_jK,B000758d0_jK,bss,m307e8,000758d0,char *,game (game/interact),,,,,,,
+B000758d4_jG,B000758d4_jG,bss,m307e8,000758d4,int,game (game/interact),,,,,,,
+B000758d8_j3,B000758d8_j3,bss,m307e8,000758d8,int [1],game (game/interact),,,,,,,
+B000758dc_cl,B000758dc_cl,bss,m307e8,000758dc,char *,game (game/interact),static-data,,,,,,
+B000758e0_iK,B000758e0_iK,bss,m307e8,000758e0,int,game (game/interact),,,,,,,
+B000758e4_h7,B000758e4_h7,bss,m307e8,000758e4,int,game (game/interact),,,,,,,
+B000758e8_jC,B000758e8_jC,bss,m307e8,000758e8,int,game (game/interact),,,,,,,
+B000758ec_bl,B000758ec_bl,bss,m307e8,000758ec,int,game (game/interact),,,,,,,
+B000758f0_hK,B000758f0_hK,bss,m307e8,000758f0,int,game (game/interact),,,,,,,
+B000758f4_hG,B000758f4_hG,bss,m307e8,000758f4,int,game (game/interact),,,,,,,
+B000758f8_h3,B000758f8_h3,bss,m307e8,000758f8,int,game (game/interact),,,,,,,
+B000758fc_kL,B000758fc_kL,bss,m307e8,000758fc,short,game (game/interact),,,,,,,
+B000758fe_j6,B000758fe_j6,bss,m307e8,000758fe,short,game (game/interact),,,,,,,
+B00075900_a9,B00075900_a9,bss,m32e40,00075900,char [33],game (game/ui/spellpanel + game/missile),,,,,,,
+B00075921_aX,B00075921_aX,bss,m32e40,00075921,unsigned char [6095],game (game/ui/spellpanel + game/missile),,,,,,,
+B000770f0_a0,B000770f0_a0,bss,m38210,000770f0,char *,engine (engine/audio/music),,,,,B00038a18_eu,proposed,
+B00077100_ds,B00077100_ds,bss,m3ac80,00077100,short [4],engine (engine/view/sprites + game/predicates),,,,,,,
+B00077108_dk,B00077108_dk,bss,m3ac80,00077108,short [16],engine (engine/view/sprites + game/predicates),,,,,,,
+B00077128_fk,B00077128_fk,bss,m3ac80,00077128,short [16],engine (engine/view/sprites + game/predicates),,,,,,,
+B00077148_eJ,B00077148_eJ,bss,m3ac80,00077148,struct DE [800],engine (engine/view/sprites + game/predicates),engine,,,,,,
+B0007b608_e2,B0007b608_e2,bss,m3ac80,0007b608,short [10],engine (engine/view/sprites + game/predicates),,,,,,,
+B0007b61c_dd,B0007b61c_dd,bss,m3ac80,0007b61c,short [10],engine (engine/view/sprites + game/predicates),,,,,,,
+B0007b630_hz,B0007b630_hz,bss,m3c800,0007b630,int,game (game/party/move),,,,,,,
+B0007b634_e6,B0007b634_e6,bss,m3c800,0007b634,int,game (game/party/move),,,,,,,
+B0007b638_d2,B0007b638_d2,bss,m3c800,0007b638,int,game (game/party/move),,,,,,,
+B0007b640_gk,B0007b640_gk,bss,m3e340,0007b640,unsigned,engine (res/resfile + engine/core + engine/ui),,,,,B000389e8_eu,proposed,
+B0007b644_dg,B0007b644_dg,bss,m3e340,0007b644,unsigned char [10],engine (res/resfile + engine/core + engine/ui),,,,,B000389ec_eu,proposed,
+B0007b64e_bV,B0007b64e_bV,bss,m3e340,0007b64e,char [34],engine (res/resfile + engine/core + engine/ui),,,,,B000389f6_eu,proposed,
+B0007b670_fk,B0007b670_fk,bss,m3e340,0007b670,struct RES,engine (res/resfile + engine/core + engine/ui),,,,,,,
+B0007b67c_at,B0007b67c_at,bss,m3f960,0007b67c,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,B00038988_eu,proposed,
+B0007b680_az,B0007b680_az,bss,m3f960,0007b680,int,resource (res/sprite + res/stream + engine/text),,,,,B0003898c_eu,proposed,
+B0007b684_aF,B0007b684_aF,bss,m3f960,0007b684,int,resource (res/sprite + res/stream + engine/text),,,,,B00038990_eu,proposed,
+B0007b688_ar,B0007b688_ar,bss,m3f960,0007b688,int,resource (res/sprite + res/stream + engine/text),,,,,B00038994_eu,proposed,
+B0007b68c_a5,B0007b68c_a5,bss,m3f960,0007b68c,int,resource (res/sprite + res/stream + engine/text),,,,,B0003899c_eu,proposed,
+B0007b690_aJ,B0007b690_aJ,bss,m3f960,0007b690,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B0007b694_aV,B0007b694_aV,bss,m3f960,0007b694,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,B000389a4_eu,proposed,
+B0007b698_aB,B0007b698_aB,bss,m3f960,0007b698,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,B000389b4_eu,proposed,
+B0007b69c_b5,B0007b69c_b5,bss,m3f960,0007b69c,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B0007b6a0_dM,B0007b6a0_dM,bss,m3f960,0007b6a0,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B0007b6a4_d1,B0007b6a4_d1,bss,m3f960,0007b6a4,unsigned char *,resource (res/sprite + res/stream + engine/text),,,,,B000389b8_eu,proposed,
+B0007b6a8_dE,B0007b6a8_dE,bss,m3f960,0007b6a8,int [3],resource (res/sprite + res/stream + engine/text),,,,,,,
+B0007b6b4_da,B0007b6b4_da,bss,m3f960,0007b6b4,int,resource (res/sprite + res/stream + engine/text),,,,,B000389c4_eu,proposed,
+B0007b6b8_aE,B0007b6b8_aE,bss,m3f960,0007b6b8,int,resource (res/sprite + res/stream + engine/text),,,,,,,
+B0007b6bc_d2,B0007b6bc_d2,bss,m3f960,0007b6bc,int,resource (res/sprite + res/stream + engine/text),,,,,B000389c8_eu,proposed,
+B0007b6c0_dm,B0007b6c0_dm,bss,m3f960,0007b6c0,short,resource (res/sprite + res/stream + engine/text),,,,,,,
+B0007b6c2_dS,B0007b6c2_dS,bss,m3f960,0007b6c2,unsigned char,resource (res/sprite + res/stream + engine/text),,,,,B000389ce_eu,proposed,
+B0007b6c3_dR,B0007b6c3_dR,bss,m3f960,0007b6c3,unsigned char,resource (res/sprite + res/stream + engine/text),,,,,B000389cf_eu,proposed,
+B0007b6c4_dQ,B0007b6c4_dQ,bss,m40700,0007b6c4,unsigned char [12],platform (platform/dos/irq),,,,,B000389d0_eu,proposed,
+B0007b6d0_hn,B0007b6d0_hn,bss,m40d80,0007b6d0,unsigned char [43],platform (platform/dos/mem),,,,,,,
+B0007b6fb_iP,B0007b6fb_iP,bss,m40d80,0007b6fb,char [81],platform (platform/dos/mem),,,,,,,
+B0007b750_el,B0007b750_el,bss,m414b0,0007b750,short [10],engine (engine/view/sky + engine/view/shade),,,,,,,
+B0007b764_fp,B0007b764_fp,bss,m414b0,0007b764,struct SKY **,engine (engine/view/sky + engine/view/shade),,,,,,,
+B0007b770_gl,B0007b770_gl,bss,m43aa0,0007b770,struct RMI,platform (platform/dos/mouse),,,,,B00038a28_eu,proposed,
+B0007b7a2_c0,B0007b7a2_c0,bss,m43aa0,0007b7a2,short,platform (platform/dos/mouse),,,,,B00038a5a_eu,proposed,
+B0007b7a4_c2,B0007b7a4_c2,bss,m43aa0,0007b7a4,short,platform (platform/dos/mouse),,,,,B00038a5c_eu,proposed,
+B0007b7a6_c4,B0007b7a6_c4,bss,m43aa0,0007b7a6,short,platform (platform/dos/mouse),,,,,B00038a5e_eu,proposed,
+B0007b7a8_b6,B0007b7a8_b6,bss,m43aa0,0007b7a8,short,platform (platform/dos/mouse),,,,,B00038a60_eu,proposed,
+B0007b7aa_kn,B0007b7aa_kn,bss,m43aa0,0007b7aa,short,platform (platform/dos/mouse),,,,,,,
+B0007b7ac_kp,B0007b7ac_kp,bss,m43aa0,0007b7ac,short,platform (platform/dos/mouse),,,,,B00038a64_eu,proposed,
+B0007b7ae_hb,B0007b7ae_hb,bss,m43aa0,0007b7ae,short,platform (platform/dos/mouse),,,,,B00038a66_eu,proposed,
+B0007b7b0_bn,B0007b7b0_bn,bss,m44bb0,0007b7b0,unsigned char [32],engine (engine/view/decal),,,,,,,
+B0007b7d0_ko,B0007b7d0_ko,bss,m44bb0,0007b7d0,unsigned char [32],engine (engine/view/decal),,,,,,,
+B0007b7f0_dN,B0007b7f0_dN,bss,m44bb0,0007b7f0,struct SD [32],engine (engine/view/decal),,,,,,,
+B0007b870_hl,B0007b870_hl,bss,m44bb0,0007b870,struct SD [32],engine (engine/view/decal),,,,,,,
+B0006301e_ak,B0006301e_ak,view,m23f70,,,game (game/script/dialogue),,,,,,,
+B00064018_co,B00064018_co,view,m23f70,,,game (game/script/dialogue),,,,,,,
+B00064d82_aG,B00064d82_aG,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00064d84_aE,B00064d84_aE,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00064d86_aC,B00064d86_aC,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00064d8b_a7,B00064d8b_a7,view,m10010,,,game (game/script/trigger),,,,,,,
+B00064d8c_bX,B00064d8c_bX,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00064d8e_a6,B00064d8e_a6,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00064d92_aW,B00064d92_aW,view,m23f70,,,game (game/script/dialogue),,,,,,,
+B00064d94_aU,B00064d94_aU,view,m307e8,,,game (game/interact),,,,,,,
+B0006761a_hN,B0006761a_hN,view,m106c0,,,game (game/ui/automap),,,,,,,
+B0006761c_g8,B0006761c_g8,view,m106c0,,,game (game/ui/automap),,,,,,,
+B0006761e_g2,B0006761e_g2,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00067624_e3,B00067624_e3,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00067626_hm,B00067626_hm,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B0006762c_ey,B0006762c_ey,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B0006762e_es,B0006762e_es,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00068fe4_eJ,B00068fe4_eJ,view,m13810,,,resource (res/sintab),,,,,,,
+B000698e1_b6,B000698e1_b6,view,m13a78,,,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B0006994c_hI,B0006994c_hI,view,m10010,,,game (game/script/trigger),,,,,,,
+B000718f0_hO,B000718f0_hO,view,m10010,,,game (game/script/trigger),,,,,,,
+B000718f4_h3,B000718f4_h3,view,m2c0c0,,,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+B000718f5_h2,B000718f5_h2,view,m13a78,,,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B000718f6_h5,B000718f6_h5,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B000718f7_h4,B000718f7_h4,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B000718fc_i0,B000718fc_i0,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B000718fe_ar,B000718fe_ar,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071900_bm,B00071900_bm,view,chars,,,,,,,,,,
+B00071906_aG,B00071906_aG,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071913_a2,B00071913_a2,view,chars,,,,,,,,,,
+B00071917_a6,B00071917_a6,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B0007191f_dW,B0007191f_dW,view,chars,,,,,,,,,,
+B00071920_bM,B00071920_bM,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+B0007193c_aB,B0007193c_aB,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B0007193e_bP,B0007193e_bP,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B00071940_lM,B00071940_lM,view,m32e40,,,game (game/ui/spellpanel + game/missile),,,,,,,
+B00071946_l7,B00071946_l7,view,m307e8,,,game (game/interact),,,,,,,
+B0007194a_al,B0007194a_al,view,m13a78,,,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B0007199a_mo,B0007199a_mo,view,m13a78,,,game (game/spellbook + game/rest + game/ui/menu + game/save),,,,,,,
+B000719a1_bm,B000719a1_bm,view,m2c0c0,,,game (app/code2 + game/story + game/hud + engine/view/frame),,,,,,,
+B000719ea_cm,B000719ea_cm,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B000719eb_cp,B000719eb_cp,view,m26810,,,resource (res/gamedata + game/party),,,,,,,
+B000719f3_iO,B000719f3_iO,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071a0f_bd,B00071a0f_bd,view,m32e40,,,game (game/ui/spellpanel + game/missile),,,,,,,
+B00071a10_dz,B00071a10_dz,view,m32e40,,,game (game/ui/spellpanel + game/missile),,,,,,,
+B00071a12_dx,B00071a12_dx,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071a13_eo,B00071a13_eo,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B00071a14_ff,B00071a14_ff,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B00071a6a_fy,B00071a6a_fy,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B00071a7e_dD,B00071a7e_dD,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071a8a_eK,B00071a8a_eK,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071aa2_ht,B00071aa2_ht,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B00071b28_gs,B00071b28_gs,view,m26810,,,resource (res/gamedata + game/party),,,,,,,
+B00071b38_c0,B00071b38_c0,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071c33_jl,B00071c33_jl,view,m26810,,,resource (res/gamedata + game/party),,,,,,,
+B00071d70_aF,B00071d70_aF,view,m26810,,,resource (res/gamedata + game/party),,,,,,,
+B00071d80_d5,B00071d80_d5,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B00071fc8_l9,B00071fc8_l9,view,m1c704,,,game (game/combat + game/advance),,,,,,,
+B0007223a_et,B0007223a_et,view,m10010,,,game (game/script/trigger),,,,,,,
+B0007223c_dz,B0007223c_dz,view,m106c0,,,game (game/ui/automap),,,,,,,
+B0007223e_dx,B0007223e_dx,view,m10010,,,game (game/script/trigger),,,,,,,
+B00072244_c8,B00072244_c8,view,m33df0,,,game (game/itemuse),,,,,,,
+B00072246_dJ,B00072246_dJ,view,m10010,,,game (game/script/trigger),,,,,,,
+B0007224c_ez,B0007224c_ez,view,m10010,,,game (game/script/trigger),,,,,,,
+B00074900_bn,B00074900_bn,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+B000755d2_ai,B000755d2_ai,view,m106c0,,,game (game/ui/automap),,,,,,,
+B000755d6_ae,B000755d6_ae,view,m106c0,,,game (game/ui/automap),,,,,,,
+B00075619_b0,B00075619_b0,view,m2af90,,,game (game/monster),,,,,,,
+B00077106_dq,B00077106_dq,view,m3ac80,,,engine (engine/view/sprites + game/predicates),,,,,,,
+B00077150_dR,B00077150_dR,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+B00077152_el,B00077152_el,view,m186c4,,,game (game/spells + game/missile),,,,,,,
+DAT_00056fa1,DAT_00056fa1,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056fa2,DAT_00056fa2,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+DAT_00056fa3,DAT_00056fa3,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057334,DAT_00057334,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057339,DAT_00057339,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+DAT_00057e94,DAT_00057e94,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+DAT_000581a4,DAT_000581a4,view,m270ac,,,game (game/level (rules) + res/level (format)),,,,,,,
+DAT_000581a5,DAT_000581a5,view,m270ac,,,game (game/level (rules) + res/level (format)),,,,,,,
+DAT_000581a6,DAT_000581a6,view,m270ac,,,game (game/level (rules) + res/level (format)),,,,,,,
+DAT_0005cf4e,DAT_0005cf4e,view,m307e8,,,game (game/interact),,,,,,,
+DAT_0005d67c,DAT_0005d67c,view,m307e8,,,game (game/interact),,,,,,,
+PTR_DAT_00057335,PTR_DAT_00057335,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+VIEW_DAT_00056fa2,VIEW_DAT_00056fa2,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+VIEW_DAT_0005ef55,VIEW_DAT_0005ef55,view,m390d0,,,engine (engine/gfx/draw),,,,,,,
+VIEW_PTR_DAT_00057335,VIEW_PTR_DAT_00057335,view,m1eee0,,,game (game/items + game/ui/inventory),,,,,,,
+ALT_00047590,ALT_00047590,alias,m3e340,,,engine (res/resfile + engine/core + engine/ui),,,,,,,
+ALT_000475f0,ALT_000475f0,alias,m3e340,,,engine (res/resfile + engine/core + engine/ui),,,,,,,
+DAT_00051604,DAT_00051604,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0005d8e8,DAT_0005d8e8,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d910,DAT_0005d910,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d911,DAT_0005d911,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d912,DAT_0005d912,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d913,DAT_0005d913,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d914,DAT_0005d914,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d915,DAT_0005d915,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005d916,DAT_0005d916,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e967,DAT_0005e967,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e96b,DAT_0005e96b,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e96d,DAT_0005e96d,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e9a4,DAT_0005e9a4,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e9aa,DAT_0005e9aa,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e9b1,DAT_0005e9b1,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e9b5,DAT_0005e9b5,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005e9b9,DAT_0005e9b9,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005eaf9,DAT_0005eaf9,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005eb29,DAT_0005eb29,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005ee31,DAT_0005ee31,local,a373e7,,,engine (engine/gfx + platform/dos/mouse_cb.asm),,,,,,,
+DAT_0005efe1,DAT_0005efe1,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005efe5,DAT_0005efe5,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005efe9,DAT_0005efe9,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005efed,DAT_0005efed,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005eff1,DAT_0005eff1,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005eff5,DAT_0005eff5,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005eff9,DAT_0005eff9,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005effd,DAT_0005effd,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f001,DAT_0005f001,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f005,DAT_0005f005,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f009,DAT_0005f009,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f00d,DAT_0005f00d,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f011,DAT_0005f011,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f015,DAT_0005f015,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f019,DAT_0005f019,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f01d,DAT_0005f01d,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f021,DAT_0005f021,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f025,DAT_0005f025,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f029,DAT_0005f029,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f02d,DAT_0005f02d,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005f031,DAT_0005f031,local,a39922,,,platform (platform/dos/vga_modex.asm),,,,,,,
+DAT_0005fcd0,DAT_0005fcd0,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fcd4,DAT_0005fcd4,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fcd8,DAT_0005fcd8,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fcdc,DAT_0005fcdc,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fce0,DAT_0005fce0,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fce4,DAT_0005fce4,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fce8,DAT_0005fce8,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fcec,DAT_0005fcec,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fcf2,DAT_0005fcf2,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fcfc,DAT_0005fcfc,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fd00,DAT_0005fd00,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fd04,DAT_0005fd04,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fd0c,DAT_0005fd0c,local,a42620,,,engine (engine/view/raycast (C reference) + platform/dos),,,,,,,
+DAT_0005fd20,DAT_0005fd20,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fd24,DAT_0005fd24,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fd28,DAT_0005fd28,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fd2c,DAT_0005fd2c,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fd30,DAT_0005fd30,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdac,DAT_0005fdac,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdb0,DAT_0005fdb0,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdc4,DAT_0005fdc4,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdc8,DAT_0005fdc8,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdcc,DAT_0005fdcc,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdd0,DAT_0005fdd0,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdd4,DAT_0005fdd4,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdd8,DAT_0005fdd8,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fddc,DAT_0005fddc,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fde0,DAT_0005fde0,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fde2,DAT_0005fde2,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fde4,DAT_0005fde4,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fde8,DAT_0005fde8,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdec,DAT_0005fdec,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdf0,DAT_0005fdf0,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdf4,DAT_0005fdf4,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdf8,DAT_0005fdf8,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fdfc,DAT_0005fdfc,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe00,DAT_0005fe00,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe04,DAT_0005fe04,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe06,DAT_0005fe06,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe08,DAT_0005fe08,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe0c,DAT_0005fe0c,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005fe10,DAT_0005fe10,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff14,DAT_0005ff14,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff18,DAT_0005ff18,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff40,DAT_0005ff40,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff54,DAT_0005ff54,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_0005ff58,DAT_0005ff58,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_00060258,DAT_00060258,local,a43de0,,,engine (engine/view/floor (C reference) + platform/dos),,,,,,,
+DAT_00060270,DAT_00060270,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060272,DAT_00060272,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060274,DAT_00060274,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000602b4,DAT_000602b4,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000602b8,DAT_000602b8,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000602d8,DAT_000602d8,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000602da,DAT_000602da,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006031e,DAT_0006031e,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060362,DAT_00060362,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060366,DAT_00060366,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006036a,DAT_0006036a,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006036e,DAT_0006036e,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060372,DAT_00060372,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060376,DAT_00060376,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006037a,DAT_0006037a,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000603ba,DAT_000603ba,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000603fa,DAT_000603fa,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006043e,DAT_0006043e,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060446,DAT_00060446,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006044a,DAT_0006044a,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_0006044c,DAT_0006044c,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060450,DAT_00060450,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060454,DAT_00060454,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000604d4,DAT_000604d4,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605d4,DAT_000605d4,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605d5,DAT_000605d5,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605d6,DAT_000605d6,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605d7,DAT_000605d7,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605db,DAT_000605db,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605df,DAT_000605df,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605e3,DAT_000605e3,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_000605e7,DAT_000605e7,local,a45680,,,engine (engine/view/scale + thirdparty/ail),,,,,,,
+DAT_00060604,DAT_00060604,local,a476f0,,,resource (res/lzss),,,,,,,
+DAT_00060610,DAT_00060610,local,a476f0,,,resource (res/lzss),,,,,,,
+DAT_00061e68,DAT_00061e68,decl,m37d20,,,engine (engine/audio/sfx),,,,,,,
+DAT_000718f1,DAT_000718f1,decl,m1c704,,,game (game/combat + game/advance),,,,,,,
+DAT_000719f7,DAT_000719f7,decl,m1c704,,,game (game/combat + game/advance),,,,,,,
+DAT_00071a16,DAT_00071a16,decl,m186c4,,,game (game/spells + game/missile),,,,,,,
+DAT_00071a86,DAT_00071a86,decl,m1c704,,,game (game/combat + game/advance),,,,,,,
+DAT_00071a92,DAT_00071a92,decl,m1c704,,,game (game/combat + game/advance),,,,,,,
+DAT_00071aa6,DAT_00071aa6,decl,m186c4,,,game (game/spells + game/missile),,,,,,,
+DAT_00071ace,DAT_00071ace,decl,m186c4,,,game (game/spells + game/missile),,,,,,,
+FUN_00045fb4,FUN_00045fb4,decl,snd,,,,,,,,,,
+FUN_000463dd,FUN_000463dd,decl,snd,,,,,,,,,,
+FUN_0004685d,FUN_0004685d,decl,m38210,,,engine (engine/audio/music),,,,,,,
+FUN_0004687b,FUN_0004687b,decl,m38210,,,engine (engine/audio/music),,,,,,,
+FUN_00046885,FUN_00046885,decl,m38210,,,engine (engine/audio/music),,,,,,,
+s_IRMGARDE_00050578,s_IRMGARDE_00050578,decl,m1c704,,,game (game/combat + game/advance),,,,,,,
