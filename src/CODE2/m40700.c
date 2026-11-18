@@ -5,19 +5,47 @@ unsigned char g_kbd_held_keys[12];
 #include "c2gfx.h"
 #include "c2pf.h"
 #include "c2world.h"
-/* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, kbd_empty_stub,
-   irq_keyboard_handler, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key,
-   pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
-/* ---- from build/var/mod/parts/p40700.c */
-/* pf_ticks @ 00040700: getter */
+/* Interrupt-level input and timing: the timer (IRQ0), keyboard (IRQ1) and divide-error handlers, their
+   installation and removal, and the key access functions built on the key state they maintain.  The keyboard
+   handler keeps the current key (g_kbd_key, a scan code), the shift state bits, the list of held keypad keys and the
+   hot keys (Alt+Q quit request, P pause request, Space as a click).  Entry points: irq_install / irq_restore,
+   pf_ticks, pf_key_pending / pf_key_get / pf_key_peek, pf_shift_state. */
 
+/* scan codes and shift-state bits */
+#define SCAN_Q            0x10
+#define SCAN_CTRL         0x1d
+#define SCAN_LSHIFT       0x2a
+#define SCAN_RSHIFT       0x36
+#define SCAN_ALT          0x38
+#define SCAN_SPACE        0x39
+#define SCAN_F9           0x43
+#define SCAN_P            0x19
+#define SCAN_KEYPAD_FIRST 0x47          /* Home .. Del of the keypad: 0x47 .. 0x51 */
+#define SCAN_KEYPAD_LAST  0x51
+#define SCAN_HOME         0x47
+#define SCAN_UP           0x48
+#define SCAN_PGUP         0x49
+#define SCAN_LEFT         0x4b
+#define SCAN_RIGHT        0x4d
+#define SCAN_DOWN         0x50
+#define SHIFT_LEFT        1
+#define SHIFT_RIGHT       2
+#define SHIFT_ALT         4
+#define SHIFT_CTRL        8
+/* hardware */
+#define PORT_KBD_DATA     0x60
+#define PORT_KBD_CONTROL  0x61          /* bit 7 set then cleared acknowledges the key to the keyboard */
+#define PORT_PIC_COMMAND  0x20
+#define PIC_EOI           0x20
+#define VECTOR_DIVIDE     0
+#define VECTOR_TIMER      8
+#define VECTOR_KEYBOARD   9
+
+/* Returns the tick count (18.2 Hz). */
 int pf_ticks(void) { return g_ticks; }
 
-/* ---- from build/var/mod/parts/p40708.c */
-/* irq_timer_handler @ 00040708: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
-
-
-
+/* Timer interrupt (IRQ0) handler: counts the tick, runs the per-tick game routine (clock_tick_hook) and chains to
+   the previous handler. */
 void __interrupt __far irq_timer_handler(void)
 {
     g_ticks++;
@@ -25,14 +53,14 @@ void __interrupt __far irq_timer_handler(void)
     (*g_irq_old_timer)();
 }
 
-/* ---- from build/var/mod/parts/p40738.c */
-/* pf_ticks_set @ 00040738: set g_ticks with interrupts disabled (_enable emits sti; cld) */
+/* Sets the tick count with interrupts disabled (the library's _enable emits "sti; cld"). */
 #include <i86.h>
 
-void pf_ticks_set(int v) { _disable(); g_ticks = v; _enable(); }
+void pf_ticks_set(int ticks) { _disable(); g_ticks = ticks; _enable(); }
 
-/* ---- from build/var/mod/parts/p40748.c */
-/* kbd_held_remove, kbd_held_add: remove / add a key in the pressed-key list (the key count and the current key are volatile: the keyboard interrupt updates them); kbd_held_add also turns cursor keys into a move direction */
+/* Removes key from the list of held keypad keys (g_kbd_held_keys, g_kbd_held_count) and makes the most recently
+   held key (or none) the current key.  The key count and current key are volatile: the keyboard interrupt updates
+   them. */
 void *memmove(void *, const void *, unsigned);
 
 extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[12], g_lzss_sprite_mode[];
@@ -46,6 +74,8 @@ void kbd_held_remove(int key)
             break;
         }
     }
+    /* STANDIN: g_lzss_sprite_mode is an alias of the byte just before g_kbd_held_keys, so [count] reads
+       g_kbd_held_keys[count - 1], the newest remaining held key */
     if (g_kbd_held_count == 0) g_kbd_key = 0;
     else g_kbd_key = g_lzss_sprite_mode[g_kbd_held_count];
     g_kbd_last_move_key = g_kbd_key;
@@ -55,7 +85,10 @@ void kbd_held_remove(int key)
 extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[12], g_lzss_sprite_mode[];
 
 
-/* kbd_held_add @ 000407f0: add a key to the pressed-key list and turn cursor keys into a move direction (fc) and sense (fe) */
+/* Adds key to the list of held keys (moving it to the end if it is already there), makes it the current key and
+   remembers it as the last move key.  The cursor / keypad keys also set the movement intent for the main loop:
+   g_move_intent_a is the kind of move (3 on Up, 0 on Down, 2 on Left and Right, 1 on Home and PgUp) and
+   g_move_intent_b its sense (-1 / 1). */
 void kbd_held_add(int key)
 {
     int k;
@@ -68,155 +101,157 @@ void kbd_held_add(int key)
     g_kbd_held_keys[g_kbd_held_count] = key;
     g_kbd_held_count++;
     switch (key) {
-    case 0x48: g_move_intent_a = 3; g_move_intent_b = -1; break;
-    case 0x47: g_move_intent_a = 1; g_move_intent_b = -1; break;
-    case 0x49: g_move_intent_a = 1; g_move_intent_b = 1; break;
-    case 0x4b: g_move_intent_a = 2; g_move_intent_b = -1; break;
-    case 0x4d: g_move_intent_a = 2; g_move_intent_b = 1; break;
-    case 0x50: g_move_intent_a = 0; g_move_intent_b = 1; break;
+    case SCAN_UP: g_move_intent_a = 3; g_move_intent_b = -1; break;
+    case SCAN_HOME: g_move_intent_a = 1; g_move_intent_b = -1; break;
+    case SCAN_PGUP: g_move_intent_a = 1; g_move_intent_b = 1; break;
+    case SCAN_LEFT: g_move_intent_a = 2; g_move_intent_b = -1; break;
+    case SCAN_RIGHT: g_move_intent_a = 2; g_move_intent_b = 1; break;
+    case SCAN_DOWN: g_move_intent_a = 0; g_move_intent_b = 1; break;
     }
     g_kbd_key = key;
     g_kbd_last_move_key = g_kbd_key;
 }
 
-/* ---- from build/var/mod/parts/p408bc.c */
+/* STANDIN: the macro views g_kbd_held_count / g_kbd_key as a plain unsigned char in these functions (the declaration is
+   volatile) to reproduce the original code generation. */
 #define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
-/* pf_key_is_down @ 000408bc, kbd_empty_stub @ 000408f4 (round 15: the original's `pop ebx; nop; ret` is pf_key_is_down's exit
-   falling through the 4-byte procedure alignment into the empty function kbd_empty_stub, whose `ret` it shares: 10.0a's
-   peephole drops a jump to an identical return sequence that follows; kbd_empty_stub is referenced nowhere in the program) */
+/* Returns 1 if the scan code key is in the held-key list, else 0.
+   Note: kbd_empty_stub, which follows, is referenced nowhere in the program; the exit of pf_key_is_down falls
+   through the 4-byte alignment into it and shares its return instruction (the compiler drops a jump to an identical
+   return sequence that follows). */
 extern unsigned char g_kbd_held_keys[];
-int pf_key_is_down(int v)
+int pf_key_is_down(int key)
 {
     int i;
-    for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == v) return 1;
+    for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) return 1;
     return 0;
 }
 
 extern unsigned char g_kbd_held_keys[12];
 
 
+/* Empty function, never called. */
 void kbd_empty_stub(void)
 {
 }
 
 #undef g_kbd_held_count
-/* ---- from build/var/mod/parts/p408f8.c */
- /* module prototype */
- /* module prototype */
-/* irq_keyboard_handler @ 000408f8: keyboard interrupt (IRQ1) handler: read the scan code, acknowledge it on port 0x61, track shift/ctrl/alt state, keypad keys, the last key, and the Alt+Q / F9 / P / Space hot keys */
+/* Keyboard interrupt (IRQ1) handler.  Reads the scan code from port 60h and acknowledges it on port 61h; a break
+   code (bit 7 set) clears a shift-state bit (left / right shift, alt, ctrl), removes a keypad key from the held list
+   or restores the last move key as the current key; a make code sets the shift bit or becomes the current key
+   (keypad keys 0x47..0x51 are also added to the held list).  Hot keys: Alt+Q sets the quit-request bit of
+   g_sys_flags (and the key is dropped), F9 is swallowed (key cleared), P requests the pause screen
+   (g_pause_requested), Space sets g_kbd_space_flag (acts like a mouse click).  Ends with the end-of-interrupt. */
 #include <conio.h>
-#include <i86.h>
 extern volatile unsigned char g_kbd_port61; extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags; extern volatile unsigned char g_kbd_space_flag;
 extern volatile short g_pause_requested;
 
 void __interrupt __far irq_keyboard_handler(void)
 {
-    int k;
-    k = inp(0x60);
-    g_kbd_port61 = inp(0x61);
+    int scan;
+    scan = inp(PORT_KBD_DATA);
+    g_kbd_port61 = inp(PORT_KBD_CONTROL);
     if (g_kbd_port61 == 0x80) {
-        g_kbd_port61 = inp(0x61);
+        g_kbd_port61 = inp(PORT_KBD_CONTROL);
         g_kbd_port61 |= 0x80;
     }
-    outp(0x61, g_kbd_port61 | 0x80);
-    outp(0x61, g_kbd_port61);
+    outp(PORT_KBD_CONTROL, g_kbd_port61 | 0x80);
+    outp(PORT_KBD_CONTROL, g_kbd_port61);
     _disable();
-    if (k > 0x80) {
-        k &= 0x7f;
-        if (k == 0x2a) g_kbd_shift &= ~1;
-        else if (k == 0x36) g_kbd_shift &= ~2;
-        else if (k == 0x38) g_kbd_shift &= ~4;
-        else if (k == 0x1d) g_kbd_shift &= ~8;
-        else if (k >= 0x47 && k <= 0x51) kbd_held_remove(k);
+    if (scan > 0x80) {
+        scan &= 0x7f;
+        if (scan == SCAN_LSHIFT) g_kbd_shift &= ~SHIFT_LEFT;
+        else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~SHIFT_RIGHT;
+        else if (scan == SCAN_ALT) g_kbd_shift &= ~SHIFT_ALT;
+        else if (scan == SCAN_CTRL) g_kbd_shift &= ~SHIFT_CTRL;
+        else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) kbd_held_remove(scan);
         else g_kbd_key = g_kbd_last_move_key;
     } else {
-        if (k == 0x2a) g_kbd_shift |= 1;
-        else if (k == 0x36) g_kbd_shift |= 2;
-        else if (k == 0x38) g_kbd_shift |= 4;
-        else if (k == 0x1d) g_kbd_shift |= 8;
+        if (scan == SCAN_LSHIFT) g_kbd_shift |= SHIFT_LEFT;
+        else if (scan == SCAN_RSHIFT) g_kbd_shift |= SHIFT_RIGHT;
+        else if (scan == SCAN_ALT) g_kbd_shift |= SHIFT_ALT;
+        else if (scan == SCAN_CTRL) g_kbd_shift |= SHIFT_CTRL;
         else {
-            if (k >= 0x47 && k <= 0x51) {
-                kbd_held_add(k);
-                g_kbd_last_move_key = k;
+            if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
+                kbd_held_add(scan);
+                g_kbd_last_move_key = scan;
             }
-            g_kbd_key = k;
+            g_kbd_key = scan;
         }
     }
-    if (g_kbd_key == 0x10 && (g_kbd_shift & 4)) {
+    if (g_kbd_key == SCAN_Q && (g_kbd_shift & SHIFT_ALT)) {
         g_sys_flags |= 1;
         g_kbd_key = 0;
-    } else if (g_kbd_key == 0x43) {
+    } else if (g_kbd_key == SCAN_F9) {
         g_kbd_key = 0;
-        outp(0x20, 0x20);
+        outp(PORT_PIC_COMMAND, PIC_EOI);
         _enable();
         return;
-    } else if (g_kbd_key == 0x19) {
+    } else if (g_kbd_key == SCAN_P) {
         g_pause_requested = 1;
-        outp(0x20, 0x20);
+        outp(PORT_PIC_COMMAND, PIC_EOI);
         _enable();
         return;
-    } else if (g_kbd_key == 0x39) g_kbd_space_flag = 1;
-    outp(0x20, 0x20);
+    } else if (g_kbd_key == SCAN_SPACE) g_kbd_space_flag = 1;
+    outp(PORT_PIC_COMMAND, PIC_EOI);
     _enable();
 }
 
-/* ---- from build/var/mod/parts/p40abc.c */
-/* pf_shift_state @ 00040abc: test bits of the shift-state byte */
+/* Returns the shift-state bits selected by mask (1 left shift, 2 right shift, 4 alt, 8 ctrl). */
 
-int pf_shift_state(int m) { return g_kbd_shift & m; }
+int pf_shift_state(int mask) { return g_kbd_shift & mask; }
 
-/* ---- from build/var/mod/parts/p40ac8.c */
-/* kbd_take_space @ 00040ac8: read and clear the pending mouse click */
+/* Returns the Space-key flag (Space acts like a mouse click) and clears it. */
 
-int kbd_take_space(void) { int r = g_kbd_space_flag; g_kbd_space_flag = 0; return r; }
+int kbd_take_space(void) { int flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
 
-/* ---- from build/var/mod/parts/p40ad8.c */
+/* STANDIN: the macro views g_kbd_key as a plain unsigned char (the declaration is volatile) in this and the next
+   functions, to reproduce the original code generation. */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
-/* pf_key_pending @ 00040ad8: poll input and report whether a key is waiting */
+/* Polls the system (quit request) and returns nonzero if a key is waiting. */
 
 int pf_key_pending(void) { sys_poll_quit(); return g_kbd_key != 0; }
 
 #undef g_kbd_key
-/* ---- from build/var/mod/parts/p40aec.c */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
-/* pf_key_get @ 00040aec: wait for a key and return its code from the table that follows the key byte (one base symbol, so the load stays before the clear) */
+/* Waits for a key and returns its code from g_kbd_code_table (ASCII for letters, digits and punctuation, 0x100 plus
+   the scan code for shift, ctrl and function keys), clearing the key.  STANDIN: the table is addressed as an offset
+   from the key byte (one base symbol, so the load stays before the clear). */
 
  
 int pf_key_get(void)
 {
-    int v;
+    int code;
     while (g_kbd_key == 0) sys_poll_quit();
-    v = ((int *)((char *)&g_kbd_key + 0x1e))[g_kbd_key];
+    code = ((int *)((char *)&g_kbd_key + 0x1e))[g_kbd_key];
     g_kbd_key = 0;
-    return v;
+    return code;
 }
 
 #undef g_kbd_key
-/* ---- from build/var/mod/parts/p40b1c.c */
 #define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
-/* kbd_clear_held @ 00040b1c: clear the keyboard buffer */
+/* Forgets all held keys and the last move key (STANDIN: macro view of the volatile count as above). */
 
 void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
 
 #undef g_kbd_held_count
-/* ---- from build/var/mod/parts/p40b2c.c */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
-/* kbd_restore_last_key @ 00040b2c: copy the last key into the key byte and clear the click */
+/* Makes the last move key the current key again and clears the Space flag. */
 extern unsigned char g_kbd_last_move_key; extern volatile unsigned char g_kbd_space_flag;
 void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; g_kbd_space_flag = 0; }
 
 #undef g_kbd_key
-/* ---- from build/var/mod/parts/p40b40.c */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
-/* pf_key_peek @ 00040b40 */
+/* Polls the system and returns the code (see pf_key_get) of the current key without consuming it; the table entry
+   0 is returned when no key is down. */
 
 
 extern int g_kbd_code_table[];
 int pf_key_peek(void) { sys_poll_quit(); return g_kbd_code_table[g_kbd_key]; }
 
 #undef g_kbd_key
-/* ---- from build/var/mod/parts/p40b54.c */
-/* irq_divide_handler @ 00040b54: divide error handler: shut down, put the keyboard and timer vectors back and chain to the old handler */
+/* Divide-error handler: restores text mode, resets the mouse driver, puts the keyboard and timer vectors back and
+   chains to the previous divide handler. */
 #include <dos.h>
 
 extern void mouse_reset(void);
@@ -224,59 +259,50 @@ void __interrupt __far irq_divide_handler(void)
 {
     gfx_set_mode(0xff);
     mouse_reset();
-    _dos_setvect(9, g_irq_old_kbd);
-    _dos_setvect(8, g_irq_old_timer);
+    _dos_setvect(VECTOR_KEYBOARD, g_irq_old_kbd);
+    _dos_setvect(VECTOR_TIMER, g_irq_old_timer);
     (*g_irq_old_div)();
 }
 
-/* ---- from build/var/mod/parts/p40bb4.c */
- /* module prototype */
- /* module prototype */
- /* module prototype */
-/* irq_install @ 00040bb4: install the keyboard, timer and divide interrupt handlers (old vectors saved) */
+/* Installs the keyboard, timer and divide-error interrupt handlers, saving the old vectors; does nothing if they
+   are already installed. */
 #include <dos.h>
 
 
-/* extern void __interrupt __far; (declared above) */
-/* extern void __interrupt __far; (declared above) */
-/* extern void __interrupt __far; (declared above) */
 void irq_install(void)
 {
     if (!g_irq_installed) {
-        g_irq_old_kbd = _dos_getvect(9);
-        _dos_setvect(9, irq_keyboard_handler);
-        g_irq_old_timer = _dos_getvect(8);
-        _dos_setvect(8, irq_timer_handler);
-        g_irq_old_div = _dos_getvect(0);
-        _dos_setvect(0, irq_divide_handler);
+        g_irq_old_kbd = _dos_getvect(VECTOR_KEYBOARD);
+        _dos_setvect(VECTOR_KEYBOARD, irq_keyboard_handler);
+        g_irq_old_timer = _dos_getvect(VECTOR_TIMER);
+        _dos_setvect(VECTOR_TIMER, irq_timer_handler);
+        g_irq_old_div = _dos_getvect(VECTOR_DIVIDE);
+        _dos_setvect(VECTOR_DIVIDE, irq_divide_handler);
         g_irq_installed = 1;
     }
 }
 
-/* ---- from build/var/mod/parts/p40c38.c */
-/* irq_restore @ 00040c38: restore the keyboard, timer and divide interrupt vectors */
+/* Restores the saved keyboard, timer and divide-error vectors (if installed). */
 #include <dos.h>
 
 
 void irq_restore(void)
 {
     if (g_irq_installed) {
-        _dos_setvect(9, g_irq_old_kbd);
-        _dos_setvect(8, g_irq_old_timer);
-        _dos_setvect(0, g_irq_old_div);
+        _dos_setvect(VECTOR_KEYBOARD, g_irq_old_kbd);
+        _dos_setvect(VECTOR_TIMER, g_irq_old_timer);
+        _dos_setvect(VECTOR_DIVIDE, g_irq_old_div);
         g_irq_installed = 0;
     }
 }
 
-/* ---- from build/var/mod/parts/p40c94.c */
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
 extern unsigned char g_irq_installed; extern char g_cwd_saved[];
-/* irq_installed @ 00040c94 */
+/* Returns nonzero while the interrupt handlers are installed. */
 int irq_installed(void) { return g_irq_installed; }
 
-/* ---- module data _DATA 0005f570-0005f6f4 (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
 volatile unsigned char g_kbd_port61 = 0;
 unsigned char g_kbd_last_move_key = 0;
 volatile unsigned char g_kbd_key = 0;
@@ -287,7 +313,7 @@ void (__interrupt __far *g_irq_old_kbd)() = 0;
 void (__interrupt __far *g_irq_old_div)() = 0;
 void (__interrupt __far *g_irq_old_timer)() = 0;
 volatile unsigned char g_kbd_held_count = 0;
-unsigned char g_kbd_pad[3] = { 0xa, 0x74, 0x79 };   /* bytes before the next name (alignment in the original: compiler buffer contents; STANDIN) */
+unsigned char g_kbd_pad[3] = { 0xa, 0x74, 0x79 };   /* STANDIN: filler bytes before the next object (compiler buffer contents in the original; they exist only to reproduce the data image) */
 volatile int g_ticks = 0;
 int g_kbd_code_table[89] = {
     0, 0x1b, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x30, 0x2d, 0x3d, 8, 9,
@@ -297,4 +323,3 @@ int g_kbd_code_table[89] = {
     0x140, 0x141, 0x142, 0x143, 0x144, 0x145, 0x146, 0x147, 0x148, 0x149, 0x14a, 0x14b, 0x14c, 0x14d, 0x14e, 0x14f,
     0x150, 0x151, 0x152, 0x153, 0, 0x154, 0, 0x157, 0x158
 };
-/* ---- end of module data _DATA */

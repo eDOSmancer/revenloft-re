@@ -2,123 +2,118 @@
 #include "c2eng.h"
 #include "c2gfx.h"
 #include "c2pf.h"
-/* Module: pal_apply_brightness, pal_fade_out, pal_fade_in, pal_copy, pal_fill, pal_blend_toward, pal_blackout,
-   pal_rotate, pal_open_file, pal_load */
-/* ---- from build/var/mod/parts/p42150.c */
-/* pal_apply_brightness @ 00042150: brighten the 256-colour palette by the light level of the current area (0..63), keeping each colour's hue */
+/* Palette routines of the engine: brightness adjustment, fades to and from a colour, colour cycling, loading a
+   palette from the COLORS file.  Palettes are 256 entries of three bytes (red, green, blue; VGA 6-bit values 0..63).
+   Entry points: pal_load, pal_fade_out, pal_fade_in, pal_blackout, pal_rotate.  Owns the working palette g_pal_work. */
+
+/* Brightens the 256-colour palette pal in place by the configured brightness level (byte 0x6c of the configuration
+   block, clamped to 0..63; 0 leaves the palette alone).  For every entry the brightest component max is raised
+   towards 63 by level/63 of the gap and the other components are scaled by the same factor, which keeps the hue. */
 extern char *g_cfg;
 void pal_apply_brightness(unsigned char *pal)
 {
-    int lvl, k, j, max, s, half; unsigned char *p;
-    lvl = *(unsigned char *)(g_cfg + 0x6c);
-    if (lvl > 0x3f) lvl = 0x3f;
-    if (lvl < 0) lvl = 0;
-    if (lvl == 0) return;
-    for (k = 0; k <= 0xff; k++) {
-        p = pal + k * 3;
-        max = 0;
-        for (j = 0; j < 3; j++) if (p[j] > max) max = p[j];
-        s = 0x3f - max;
-        s = (lvl * s + 0x1f) / 0x3f + max;
-        half = max >> 1;
-        for (j = 0; j < 3; j++) if (s && p[j]) p[j] = (p[j] * s + half) / max;
+    int level, entry, comp, brightest, new_brightest, half; unsigned char *rgb;
+    level = *(unsigned char *)(g_cfg + 0x6c);
+    if (level > 0x3f) level = 0x3f;
+    if (level < 0) level = 0;
+    if (level == 0) return;
+    for (entry = 0; entry <= 0xff; entry++) {
+        rgb = pal + entry * 3;
+        brightest = 0;
+        for (comp = 0; comp < 3; comp++) if (rgb[comp] > brightest) brightest = rgb[comp];
+        new_brightest = 0x3f - brightest;
+        new_brightest = (level * new_brightest + 0x1f) / 0x3f + brightest;
+        half = brightest >> 1;
+        for (comp = 0; comp < 3; comp++) if (new_brightest && rgb[comp]) rgb[comp] = (rgb[comp] * new_brightest + half) / brightest;
     }
 }
 
-/* ---- from build/var/mod/parts/p42220.c */
- /* module prototype */
-/* pal_fade_out: matched 2026-11-10 (s = 7 before the length/offset temporaries: the counter is live there in the original, so ebx is taken and the temporaries get ebp) */
 #include <string.h>
 extern unsigned char g_pal_work[];
 extern void gfx_set_palette(unsigned char *);
-/* pal_fade_out @ 00042220: fade palette entries from..to of pal towards the colour (r, g, b) in eight steps */
-void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b)
+/* Fades palette entries from..last (inclusive) of pal towards the colour (r, g, b) in eight steps, showing each step
+   on screen (g_pal_work is the displayed copy: blend multiplier 7/8 down to 0/8 of the original, the entries being
+   restored from pal after every step), then disables the quit key (sys_quit_disable) - the caller re-enables it
+   with pal_fade_in.  The entry pal itself is not modified.  The parameter last_entry is reused as the entry count.
+   STANDIN: the counter is initialised before the length and offset temporaries and the temporaries are declared in
+   this order so that the counter gets ebx and the temporaries ebp; the (int) cast on g is as in the original. */
+void pal_fade_out(unsigned char *pal, int from, int last_entry, unsigned char r, unsigned char g, unsigned char b)
 {
-    int n3; int s; unsigned char *src; unsigned char c[3]; unsigned char *dst;
-    c[0] = r;
-    c[1] = (int)g;
-    c[2] = b;
-    to = to - from + 1;
+    int byte_count; int step; unsigned char *src; unsigned char target[3]; unsigned char *dst;
+    target[0] = r;
+    target[1] = (int)g;
+    target[2] = b;
+    last_entry = last_entry - from + 1;
     memcpy(g_pal_work, pal, 0x300);
-    s = 7;
-    n3 =3 *  to;
+    step = 7;
+    byte_count =3 *  last_entry;
     dst = g_pal_work + from * 3;
     src = pal + from * 3;
-    for (;0 <=  s; s--) {
-        pal_blend_toward(g_pal_work, from, to, s, 3, c);
+    for (;0 <=  step; step--) {
+        pal_blend_toward(g_pal_work, from, last_entry, step, 3, target);
         gfx_set_palette(g_pal_work);
-        memcpy(dst, src, n3);
+        memcpy(dst, src, byte_count);
     }
     sys_quit_disable();
 }
 
-/* ---- from build/var/mod/parts/p422ec.c */
- /* module prototype */
-/* pal_fade_in: matched 2026-11-10 (k = 1 before the length/offset temporaries, as in pal_fade_out) */
-/* pal_fade_in @ 000422ec: flash palette entries first..last towards colour (r, g, b) in 8 steps, restoring them after each step */
-#include <string.h>
-extern unsigned char g_pal_work[0x300];
-extern void gfx_set_palette(unsigned char *);
-void pal_fade_in(unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b)
+/* Fades palette entries first..last_entry (inclusive) of pal from the colour (r, g, b) up to their real values in
+   eight steps (blend multiplier 1/8 .. 8/8), showing each step; then re-enables the quit key (sys_quit_enable).
+   last_entry is reused as the entry count.
+   STANDIN: step counter initialised ahead of the length/offset temporaries as in pal_fade_out; the (int) casts on
+   g, b and g_pal_work exist only to reproduce the original code generation. */
+void pal_fade_in(unsigned char *pal, int first, int last_entry, unsigned char r, unsigned char g, unsigned char b)
 {
-    unsigned char col[3]; int k; unsigned char *src; int len; unsigned char *dst;
-    col[0] = r;
-    col[1] = (int)g;
-    col[2] = (int)b;
-    n = n - first + 1;
+    unsigned char target[3]; int step; unsigned char *src; int byte_count; unsigned char *dst;
+    target[0] = r;
+    target[1] = (int)g;
+    target[2] = (int)b;
+    last_entry = last_entry - first + 1;
     memcpy((int)g_pal_work, pal, 0x300);
-    k = 1;
-    len = n * 3;
+    step = 1;
+    byte_count = last_entry * 3;
     dst = g_pal_work + first * 3;
     src = pal + first * 3;
-    for (;k <= 8; k =k + 1) {
-        pal_blend_toward(g_pal_work, first, n, k, 3, col);
+    for (;step <= 8; step =step + 1) {
+        pal_blend_toward(g_pal_work, first, last_entry, step, 3, target);
         gfx_set_palette(g_pal_work);
-        memcpy(dst, src, len);
+        memcpy(dst, src, byte_count);
     }
     sys_quit_enable();
 }
 
-/* ---- from build/var/mod/parts/p423bc.c */
-/* pal_copy @ 000423bc: copy n palette entries (3 bytes each) from src[si] to dst[di] */
-#include <string.h>
-void pal_copy(char *dst, int di, char *src, int si, int n)
+/* Copies count palette entries from src[src_index ..] to dst[dst_index ..]. */
+void pal_copy(char *dst, int dst_index, char *src, int src_index, int count)
 {
-    memcpy(dst + di * 3, src + si * 3, n * 3);
+    memcpy(dst + dst_index * 3, src + src_index * 3, count * 3);
 }
 
-
-
-/* pal_fill @ 00042404: set n palette entries from pal[start] on to the colour (r, g, b) */
-void pal_fill(char *pal, int start, char r, char g, char b, int n)
+/* Sets count palette entries of pal, starting at index start, to the colour (r, g, b). */
+void pal_fill(char *pal, int start, char r, char g, char b, int count)
 {
-    char c[3]; int i;
-    c[0] = r;
-    c[1] = g;
-    c[2] = b;
+    char colour[3]; int i;
+    colour[0] = r;
+    colour[1] = g;
+    colour[2] = b;
     pal += start * 3;
-    for (i = 0; i < n; i++) {
-        memcpy(pal, c, 3);
+    for (i = 0; i < count; i++) {
+        memcpy(pal, colour, 3);
         pal += 3;
     }
 }
 
-/* ---- from build/var/mod/parts/p42468.c */
-/* Matched 2026-11-11 (tie round, found with the 2002 instrument tools/ow1cc.sh, confirmed with 10.0a): pal itself is the pointer and mul is used directly, no local copies. */
-void pal_blend_toward(unsigned char *pal, int first, int n, int mul, int sh, unsigned char *target)
+/* Moves count palette entries of pal, starting at index first, towards the colour target (three bytes):
+   v = target + (((v - target) * mul) >> shift) per component, so mul / 2^shift is the share of the old colour that
+   remains (the fades use shift 3).  STANDIN: pal itself is advanced and mul used directly, no local copies. */
+void pal_blend_toward(unsigned char *pal, int first, int count, int mul, int shift, unsigned char *target)
 {
-    int k, j;
+    int entry, comp;
     pal += first * 3;
-    for (k = 0; k < n; k++)
-        for (j = 0; j < 3; j++, pal++) *pal = target[j] + (((*pal - target[j]) * mul) >> sh);
+    for (entry = 0; entry < count; entry++)
+        for (comp = 0; comp < 3; comp++, pal++) *pal = target[comp] + (((*pal - target[comp]) * mul) >> shift);
 }
 
-/* ---- from build/var/mod/parts/p424cc.c */
- /* module prototype */
-#include <string.h>
-extern unsigned char g_pal_work[];
-extern void gfx_set_palette(unsigned char *);
-/* pal_blackout @ 000424cc: black out the whole working palette and show it */
+/* Blacks out the whole working palette, shows it, and disables the quit key (see pal_fade_out). */
 void pal_blackout(void)
 {
     pal_fill(g_pal_work, 0, 0, 0, 0, 0x100);
@@ -126,49 +121,46 @@ void pal_blackout(void)
     sys_quit_disable();
 }
 
-/* ---- from build/var/mod/parts/p424f8.c */
-#include <string.h>
-/* pal_rotate @ 000424f8: rotate the n palette entries starting at pal[a + b] down by one (colour cycling) */
-void pal_rotate(unsigned char *pal, int a, int b, int n)
+/* Colour cycling: rotates the count entries starting at pal[a + b] down by one place (the first entry moves to the
+   end).  Does nothing for fewer than two entries. */
+void pal_rotate(unsigned char *pal, int a, int b, int count)
 {
-    unsigned char t[3]; unsigned char *p;
-    if (n > 1) {
-        p = pal + a * 3 + b * 3;
-        n = n * 3 - 3;
-        memcpy(t, p, 3);
-        memcpy(p, p + 3, n);
-        memcpy(p + n, t, 3);
+    unsigned char first_colour[3]; unsigned char *entries;
+    if (count > 1) {
+        entries = pal + a * 3 + b * 3;
+        count = count * 3 - 3;
+        memcpy(first_colour, entries, 3);
+        memcpy(entries, entries + 3, count);
+        memcpy(entries + count, first_colour, 3);
     }
 }
 
-/* ---- from build/var/mod/parts/p42588.c */
-/* pal_open_file @ 00042588 */
+/* Opens the palette file name for reading and returns the handle; a failure is a fatal error. */
 extern int pf_file_open_read(const char *); extern void sys_fatal(const char *);
 
 int pal_open_file(const char *name)
 {
-    int h = pf_file_open_read(name);
-    if (h == -1) sys_fatal("Unable to open palette file");
-    return h;
+    int handle = pf_file_open_read(name);
+    if (handle == -1) sys_fatal("Unable to open palette file");
+    return handle;
 }
 
-/* ---- from build/var/mod/parts/p425b0.c */
- /* module prototype */
- /* module prototype */
+/* STANDIN: pal_load takes the file name as an int; the macro casts pal_open_file to a function taking an int so the
+   call passes the argument without a conversion, as the original code does. */
 #define pal_open_file ((int (*)(int))pal_open_file)
-/* pal_load @ 000425b0: read n palette entries at index idx from a palette file into buf+off */
+/* Reads count palette entries of palette number palette_index from the palette file name (the COLORS file: a 1-byte
+   header, then 768 bytes per palette) into buf starting at entry buf_index, applies the brightness setting to the
+   buffer (pal_apply_brightness(buf): the whole palette from the start of buf) and closes the file. */
  extern void pf_file_seek(int, int, int); extern int pf_file_read(void *, unsigned, int);  extern void pf_file_close(int);
-void pal_load(char *buf, int off, int idx, int name, int n)
+void pal_load(char *buf, int buf_index, int palette_index, int name, int count)
 {
-    int h = pal_open_file(name);
-    pf_file_seek(idx * 768 + 1, 1, h);
-    pf_file_read(buf + off * 3, n * 3, h);
+    int handle = pal_open_file(name);
+    pf_file_seek(palette_index * 768 + 1, 1, handle);
+    pf_file_read(buf + buf_index * 3, count * 3, handle);
     pal_apply_brightness(buf);
-    pf_file_close(h);
+    pf_file_close(handle);
 }
 
 #undef pal_open_file
 
-/* ---- module data _DATA 0005f9d0-0005fcd0 (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */
 unsigned char g_pal_work[768] = { 0 };
-/* ---- end of module data _DATA */
