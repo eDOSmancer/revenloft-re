@@ -33,6 +33,27 @@ int g_ui_saved_panel_left;
 #define EFFECT_SEE_ILLUSIONS    0x00020000  /* effect bit 17, counted in g_see_illusions_count */
 #define EFFECT_DETECT_UNDEAD    0x00040000  /* effect bit 18, counted in g_detect_undead_count */
 #define DOOR_LOCKED             0x40    /* flag bit of a door object (type 1) */
+#define EFFECT_MAX_CURE         0x8000  /* effect bit 15: the member's next cure spell heals the maximum (then cleared) */
+#define MONSTER_ABSENT          0x2000000   /* monster flags: not present (dead or hidden) */
+#define MONSTER_FLEES           0x10        /* monster flags: runs away */
+#define MONSTER_SLOW            0x80        /* monster flags: acts at a third of the speed */
+#define MONSTER_HUNTING         0x10000000  /* monster flags: follows the party */
+#define MONSTER_RECORD_SIZE     0x16    /* bytes of one struct monster */
+#define MONSTER_TYPE_SIZE       0x45    /* bytes of one struct monster_type */
+#define MISSILE_RECORD_SIZE     0x16    /* bytes of one record of g_missiles */
+#define MAX_MISSILES            150
+#define DRAW_ENTRY_SIZE         0x16    /* bytes of one entry of the view draw list */
+#define DRAW_LIST_PAGE_SIZE     0x2260  /* bytes of the draw list of one video page */
+#define CLICK_AREA_X0                 4       /* mouse area of the 3D view: x 4 .. 0x103, y 0x20 .. 0x11f */
+#define CLICK_AREA_X1                 0x104
+#define CLICK_AREA_Y0                 0x20
+#define CLICK_AREA_Y1                 0x120
+#define CLICK_AREA_MID_Y              0xa0
+#define DEGREES                 360
+#define PARTY_HIT_RADIUS        0x8fa0  /* 16.16: distance within which a missile can hurt the party */
+#define TEN_CELLS               0xa0000 /* 16.16 */
+#define RAY_STEP                0xa000  /* 16.16: step of a spell ray */
+#define WIZARD_EYE_STEP         0x5000  /* 16.16: step of the Wizard Eye view */
 /* spell numbers (see MAGE_SPELL / PRIEST_SPELL in codes.h) of the spells this module handles by number */
 #define SPELL_KNOCK             0x0d
 #define SPELL_WIZARD_LOCK       0x0e
@@ -66,9 +87,9 @@ void spell_item_expire(int member, int effect)
 
 #include <string.h>
 #include <stdio.h>
-#define PARTY_BASE ((struct CHR *)&g_party)
+#define PARTY_BASE ((struct member_effects_view *)&g_party)
 #pragma pack(1)
-struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int strength_boost; unsigned char f127; char p128[0xa]; int effects; int dur[0x22]; int giant_strength_saved; char p1c2[0x28]; int absorb_extra; char p1ee[4]; int unk_1f2; char rest[0x52]; };
+struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36[0xed]; int strength_boost; unsigned char dex_boost; char pad_128[0xa]; int effects; int effect_timer[0x22]; int giant_strength_saved; char pad_1c2[0x28]; int absorb_extra; char pad_1ee[4]; int unk_1f2; char rest[0x52]; };
 #pragma pack()
  extern char g_text_buf[], *g_effect_possessive_fmt, *g_effect_wears_off; extern unsigned char g_portrait_dirty; /* STANDIN: g_portrait_dirty (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&g_portrait_dirty)[k]: under -oa a function that stores it only as a scalar (ui_hide_side_panels, ui_restore_side_panels, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int g_light_boost, g_see_illusions_count; extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
@@ -86,7 +107,7 @@ void spell_effect_expire(int member, unsigned effect)
     strcat(g_text_buf, g_effect_wears_off);
     hud_msg_post(g_text_buf);
     (&g_portrait_dirty)[member] = 1;
-    PARTY_BASE[member].dur[effect] = 0;
+    PARTY_BASE[member].effect_timer[effect] = 0;
     switch (effect) {
     case 1:
     case 10:
@@ -102,7 +123,7 @@ void spell_effect_expire(int member, unsigned effect)
         member_add_strength(member, -PARTY_BASE[member].strength_boost);
         break;
     case 13:
-        PARTY_BASE[member].b35 -= PARTY_BASE[member].f127;
+        PARTY_BASE[member].dex_cur -= PARTY_BASE[member].dex_boost;
         break;
     case 17:
         g_see_illusions_count--;
@@ -184,48 +205,47 @@ void party_expire_effects(void)
 #undef PARTY_BASE
 #undef CH
 #undef CHJ
-#define CHR T3_CHR
 #include <stdlib.h>
 #include "world.h"
-#define PARTY_BASE ((struct CHR *)&g_party)
-union FX { int v; struct { unsigned short f; short i; } s; };
-struct MS { int a, b, dir; unsigned short cell, type; short timer, w12; unsigned short unk_bit0 : 1, st : 2, face : 3, f6 : 4, unk_bit10 : 1, own : 3, b14 : 2; };
-struct CELL { unsigned short lo : 6, seen : 1, rest : 9; };
-struct CHR { char p0[0x132]; unsigned short st; char p134[0x16]; int f14a; char p14e[0xc]; int f15a; char rest[0xea]; };
-extern struct MS g_missiles[]; extern struct CELL g_level_map[]; 
+#define PARTY_BASE ((struct missile_caster_view *)&g_party)
+union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
+struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
+struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
+struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
+extern struct missile_view g_missiles[]; extern struct map_cell_view g_level_map[]; 
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
-extern void snd_sfx_queue(char *, int, int, int), missile_step(struct MS *, int);
+extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
 
 /* Launches a missile of type `type` (0..8, see g_missile_dice) from position (row, col) (16.16 fixed point) heading `dir`
    degrees, fired by `caster` (0..3 a party member, 4 and up monsters or traps). Breaks the caster's Invisibility, fills the next free
    record of g_missiles (150 at most), plays the type's sound when the party can perceive it, and for types other than 8 steps
    the missile forward until it is clear of the caster; if it already hit something the view is redrawn once. For a party caster
    the member's casting state is cleared. */
-void missile_launch(int type, int dir, int caster, union FX row, union FX col)
+void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col)
 {
-    int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct MS *missile;
+    int sfx_by_type[9] = { 27, 54, 43, 13, 29, 58, 56, 56, 27 }; struct missile_view *missile;
     party_break_invisibility(caster);
-    if (g_missile_count < 0x96) {
+    if (g_missile_count < MAX_MISSILES) {
         missile = &g_missiles[g_missile_count];
-        missile->a = row.v;
-        missile->b = col.v;
+        missile->row = row.value;
+        missile->col = col.value;
         missile->dir = dir;
-        missile->cell = row.s.i * B00075618_b1.width + col.s.i;
+        missile->cell = row.parts.whole * B00075618_b1.width + col.parts.whole;
         missile->type = type;
         missile->timer = 0;
-        missile->f6 = 0;
-        missile->own = caster;
-        if (type == 8) missile->w12 = ((unsigned)rand() * 10 >> 15) + 0x14;
+        missile->frame = 0;
+        missile->owner = caster;
+        if (type == 8) missile->unk_12 = ((unsigned)rand() * 10 >> 15) + 0x14;
         g_missile_count++;
         missile->st = 0;
-        if ((caster >= 0 && caster < 4) || g_level_map[missile->cell].seen || (abs(missile->a - g_party_y) < 10 && abs(missile->b - g_party_x) < 10))
+        if ((caster >= 0 && caster < 4) || g_level_map[missile->cell].seen || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))
             snd_sfx_queue((char *)(g_snd_base_combat + sfx_by_type[type]), 0xff, 0, 1);
         dir += 0x16;
-        if (dir >= 0x168) dir -= 0x168;
-        if (dir < 0) dir += 0x168;
+        if (dir >= DEGREES) dir -= DEGREES;
+        if (dir < 0) dir += DEGREES;
         missile->face = 8 - dir / 0x2d;
         if (type != 8) {
-            while (move_point_near_party(missile->a, missile->b)) {
+            while (move_point_near_party(missile->row, missile->col)) {
                 missile_step(missile, 0);
                 if (missile->st) break;
             }
@@ -241,29 +261,28 @@ void missile_launch(int type, int dir, int caster, union FX row, union FX col)
             clock_state_pop();
         }
         if (caster >= 0 && caster < 4) {
-            PARTY_BASE[caster].f14a = 0; PARTY_BASE[caster].f15a = 0; PARTY_BASE[caster].st &= 0xfddf; (&g_portrait_dirty)[caster] = 1;
+            PARTY_BASE[caster].invis_timer = 0; PARTY_BASE[caster].invis_undead_timer = 0; PARTY_BASE[caster].effects_lo &= 0xfddf; (&g_portrait_dirty)[caster] = 1;
         }
     }
 }
 
-#undef CHR
 #undef PARTY_BASE
-#define MISSILES_VIEW ((struct SP *)g_missiles)
+#define MISSILES_VIEW ((struct missile_record *)g_missiles)
 void *memmove(void *, const void *, unsigned);
 extern void sys_fatal(const char *);
 extern char *g_missile_unload_error; extern int g_missile_count;
-struct SP { char b[0x16]; }; 
+struct missile_record { char bytes[MISSILE_RECORD_SIZE]; };
 /* Removes missile record `index` from g_missiles by shifting the later records down; a fatal error if the index is out of range. */
 void missile_remove(int index)
 {
     if (index >= g_missile_count) sys_fatal(g_missile_unload_error);
-    memmove(&MISSILES_VIEW[index], &MISSILES_VIEW[index + 1], (g_missile_count - 1 - index) * 0x16);
+    memmove(&MISSILES_VIEW[index], &MISSILES_VIEW[index + 1], (g_missile_count - 1 - index) * MISSILE_RECORD_SIZE);
     g_missile_count--;
 }
 
 #undef MISSILES_VIEW
 #include "world.h"
-struct PRJ { int row, col; short c8, ca; unsigned short cell, type; short timer, w12; unsigned short lo : 11, owner : 3, st : 2; };
+struct thrown_hit_view { int row, col; short unk_8, unk_a; unsigned short cell, type; short timer, unk_12; unsigned short lo : 11, owner : 3, st : 2; };
 extern struct monster g_monsters[100];  extern unsigned char *g_monster_types, g_missile_dice[];
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g_party)
@@ -280,7 +299,7 @@ extern int FUN_0002c328(int, int, int, int), item_is_throwable(int); extern void
    is immune (immunity bits 3) and ends its flight; other throwable items with damage dice do theirs, and item 0x58 slays undead
    outright (ending the flight). Monster types 0x22 and up are skipped except 0x50.
    Returns 0 as soon as any monster box was overlapped (even when nothing was damaged), else 1. */
-int missile_hit_monsters(struct PRJ *missile, int is_spell)
+int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
 {
     int affected; int amount; int row_lo; struct monster_type *mon_type; int col_hi; struct item_type *item; int row_hi; int mon_type_id; int level_mult; int result; unsigned char *dice; int col_lo; int i; int caster;
     result = 1;
@@ -346,20 +365,18 @@ int missile_hit_monsters(struct PRJ *missile, int is_spell)
 
 #undef PARTY_BASE
 
-#define CHR T6_CHR
-#define MS T6_MS
 #include "world.h"
-struct MS { unsigned a, b; int dir; unsigned short cell, type; short timer, w12; unsigned short unk_bit0 : 1, st : 2, face : 3, fr : 3, hit : 1, unk_bit10 : 1, own : 3, b14 : 2; };
-struct DICE { unsigned char n, s, a, mul; };
-struct CHR { char p0[0x10]; unsigned short st; char p12[3]; signed char cls[3]; char p18[8]; short lvl[3]; char p26[0x16]; short mem[0x7c]; };
+struct missile_party_view { unsigned row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 3, hit : 1, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
+struct missile_dice { unsigned char count, sides, add, mult; };
+struct party_cast_view { char pad_0[0x10]; unsigned short st; char pad_12[3]; signed char cls[3]; char pad_18[8]; short lvl[3]; char pad_26[0x16]; short mem[0x7c]; };
 
 #include "dice.h"
-#define g_missile_dice ((struct DICE *)g_missile_dice)
+#define g_missile_dice ((struct missile_dice *)g_missile_dice)
 #define PARTY_BASE ((char *)&g_party)
 #define PARTY_X_UNSIGNED ((unsigned )g_party_x)
 #define PARTY_Y_UNSIGNED ((unsigned )g_party_y)
 extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_throw_spell(int, int); extern void combat_damage_member(int, int);
-#define CH(i) ((struct CHR *)(PARTY_BASE + (i) * MEMBER_SIZE))
+#define CH(i) ((struct party_cast_view *)(PARTY_BASE + (i) * MEMBER_SIZE))
 #undef g_missile_dice
 #undef PARTY_BASE
 #define g_member0_effects_hi (*(int *)((char *)&g_party + 308)) /* STANDIN: view, g_party + 0x134 */
@@ -373,7 +390,7 @@ extern int party_find_npc(char *), party_wears_ring(int, int), combat_saving_thr
    die has two sides less, the saving throw gets +2 and the multiplier is always applied. A successful saving throw
    (combat_saving_throw_spell) halves the damage. A thrown object (`is_spell` clear) hits every such member for its damage dice (1d2
    when it has none) and ends its flight; items 0x57 and 0x59 end their flight at once without hurting anybody. */
-void missile_hit_party(struct MS *missile, int is_spell)
+void missile_hit_party(struct missile_party_view *missile, int is_spell)
 {
     unsigned char *dice; int member_off; int kind_or_owner, level_mult, member, damage, save_bonus;
     unsigned x_lo, x_hi, y_hi, y_lo;
@@ -382,7 +399,7 @@ void missile_hit_party(struct MS *missile, int is_spell)
     if (is_spell) {
         kind_or_owner = missile->type;
         dice = g_missile_dice + kind_or_owner * 4;
-        kind_or_owner = missile->own;
+        kind_or_owner = missile->owner;
         if (kind_or_owner == 4) level_mult = 3;
         else if (kind_or_owner == 7) level_mult = 5;
         else {
@@ -394,11 +411,11 @@ void missile_hit_party(struct MS *missile, int is_spell)
         missile->hit = 0;
         return;
     }
-    x_lo -= 0x8fa0;
-    y_lo -= 0x8fa0;
-    x_hi += 0x8fa0;
-    y_hi += 0x8fa0;
-    if (missile->b < x_lo || x_hi < missile->b || missile->a < y_lo || y_hi < missile->a) return;
+    x_lo -= PARTY_HIT_RADIUS;
+    y_lo -= PARTY_HIT_RADIUS;
+    x_hi += PARTY_HIT_RADIUS;
+    y_hi += PARTY_HIT_RADIUS;
+    if (missile->col < x_lo || x_hi < missile->col || missile->row < y_lo || y_hi < missile->row) return;
     for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
         if (*(unsigned short *)((char *)&g_member0_flags + member_off) & MEMBER_CANNOT_ACT) continue;
         if (party_find_npc("VLADISLAV") == member) continue;
@@ -428,12 +445,10 @@ void missile_hit_party(struct MS *missile, int is_spell)
     }
 }
 
-#undef CHR
 #undef g_missile_dice
 #undef PARTY_BASE
 #undef PARTY_X_UNSIGNED
 #undef PARTY_Y_UNSIGNED
-#undef MS
 #undef CH
 int abs(int);
 #pragma intrinsic(abs)
@@ -442,14 +457,14 @@ int abs(int);
 /* Queues the sound of a missile by its type (type 0 sound 0x1c, 1 0x37, 4 0x1e, 6 0x39 above the combat sound base; the other types are
    silent), except for a missile of owner 4 or higher (a monster or trap) in a map cell the party cannot see and 10 or more cells away on
    either axis. */
-void missile_play_sound(struct MS *missile)
+void missile_play_sound(struct missile_view *missile)
 {
     int dy, dx, sound, delta;
-    { extern int g_view_param_a; int delta; delta = g_view_param_a; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
+    { extern int g_view_param_a; int delta; delta = g_view_param_a; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the register allocator's conflict list; the original image has these as separate globals that overlap the party position ints */
 
-    delta = ((short *)&missile->a)[1] - ((short *)&g_party_y)[1]; /* STANDIN: one reused difference local delta for both abs() arguments: one conflict node fewer (21 -> 20), decides the savings-6 / dx operand ties */
+    delta = ((short *)&missile->row)[1] - ((short *)&g_party_y)[1]; /* STANDIN: one reused difference local delta for both abs() arguments: one conflict node fewer (21 -> 20), decides the savings-6 / dx operand ties */
     dy = abs(delta);
-    delta = ((short *)&missile->b)[1] - g_party_col; /* STANDIN: second use of the reused difference local delta (see above) */
+    delta = ((short *)&missile->col)[1] - g_party_col; /* STANDIN: second use of the reused difference local delta (see above) */
     dx = abs(delta);
     sound = -1;
     switch (missile->type) {
@@ -458,7 +473,7 @@ void missile_play_sound(struct MS *missile)
     case 4: sound = 0x1e; break;
     case 6: sound = 0x39; break;
     }
-    if (missile->own >= 4 && !g_level_map[missile->cell].seen && (dy >= 10 || dx >= 10)) return;
+    if (missile->owner >= 4 && !g_level_map[missile->cell].seen && (dy >= 10 || dx >= 10)) return;
     if (sound != -1) snd_sfx_queue((char *)(g_snd_base_combat + sound), 0xff, 1, 1);
 }
 
@@ -480,12 +495,12 @@ int spell_pick_direction(int mode)
             while (!mouse_poll_buttons()) ;
             click_x = g_mouse;
             click_y = g_mouse_col;
-        } while (click_x < 4 || click_x >= 0x104 || click_y < 0x20 || click_y >= 0x120);
+        } while (click_x < CLICK_AREA_X0 || click_x >= CLICK_AREA_X1 || click_y < CLICK_AREA_Y0 || click_y >= CLICK_AREA_Y1);
         if (mode) {
-            bearing = g_party_facing - (click_y - 0xa0) / 3;
-            if (bearing < 0) bearing += 360;
-            if (bearing >= 360) bearing -= 360;
-        } else bearing = click_y - 0x20;
+            bearing = g_party_facing - (click_y - CLICK_AREA_MID_Y) / 3;
+            if (bearing < 0) bearing += DEGREES;
+            if (bearing >= DEGREES) bearing -= DEGREES;
+        } else bearing = click_y - CLICK_AREA_Y0;
         hud_msg_expire();
         ui_click_flush();
     } else if (mode) bearing = g_party_facing;
@@ -498,7 +513,7 @@ extern unsigned short g_view_draw_list;
 #define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
 extern int g_draw_page; extern unsigned short g_view_draw_count[], g_view_draw_list;
 extern struct monster g_monsters[100];
-#define BTN(page, off) ((char *)&g_view_draw_list + (page) * 0x2260 + (off))
+#define BTN(page, off) ((char *)&g_view_draw_list + (page) * DRAW_LIST_PAGE_SIZE + (off))
 /* Finds the hostile monster drawn under the point (x, y) of the view: walks the previous frame's draw list from the last drawn entry
    backwards and returns the monster index of the first visible hostile whose screen box contains the point, or -1. */
 int spell_monster_at_point(int x, int y)
@@ -506,9 +521,9 @@ int spell_monster_at_point(int x, int y)
     int order, entry; char *ent;
     for (order = g_view_draw_count[g_draw_page ^ 1] - 1; order >= 0; order--) {
         for (entry = 0; entry < g_view_draw_count[g_draw_page ^ 1]; entry++) {
-            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * 0x2260 + entry * 0x16) == order) break;
+            if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * DRAW_LIST_PAGE_SIZE + entry * DRAW_ENTRY_SIZE) == order) break;
         }
-        ent = BTN(g_draw_page ^ 1, entry * 0x16);
+        ent = BTN(g_draw_page ^ 1, entry * DRAW_ENTRY_SIZE);
         if (*(unsigned short *)(ent + 8) == 0 && mon_type_is_hostile(g_monsters[*(unsigned short *)(ent + 6)].type) && view_sprite_screen_box(ent, 0)
             && x >= *(unsigned short *)(ent + 0xe) && x < *(unsigned short *)(ent + 0x10) && y >= *(unsigned short *)(ent + 0x12) && y < *(unsigned short *)(ent + 0x14))
             return *(unsigned short *)(ent + 6);
@@ -517,11 +532,10 @@ int spell_monster_at_point(int x, int y)
 }
 
 #undef BTN
-#define MS T10_MS
 extern void hud_msg_post(char *), gfx_page_show_back(void);
 
 #define g_draw_list0_kind (*(short *)((char *)&g_view_draw_list + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list */
-extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct MS { short x, y, b; };
+extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct mouse_pos_view { short x, y, buttons; };
 
 /* Lets the player pick a visible monster with the mouse. Gives up with -1 at once when the previous frame's draw list has no monster
    sprite entry; otherwise posts the prompt and waits for clicks until one hits a hostile monster (spell_monster_at_point); Escape or the
@@ -530,8 +544,8 @@ extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct MS { 
 int spell_pick_monster(void)
 {
     int entry, entry_off, picked, cancelled, click_x, click_y;
-    for (entry = 0, entry_off = 0; entry <= g_view_draw_count[g_draw_page ^ 1]; entry_off += 0x16, entry++) {
-        if (*(short *)((char *)&g_draw_list0_kind + (g_draw_page ^ 1) * 0x2260 + entry_off) == 0) break;
+    for (entry = 0, entry_off = 0; entry <= g_view_draw_count[g_draw_page ^ 1]; entry_off += DRAW_ENTRY_SIZE, entry++) {
+        if (*(short *)((char *)&g_draw_list0_kind + (g_draw_page ^ 1) * DRAW_LIST_PAGE_SIZE + entry_off) == 0) break;
     }
     if (entry == g_view_draw_count[g_draw_page ^ 1]) {
         hud_msg_post(g_cast_no_monsters);
@@ -552,11 +566,11 @@ int spell_pick_monster(void)
             if (pf_key_peek() == 0x1b) { cancelled = 1; break; }
         }
         if (cancelled) break;
-        if ((*(struct MS *)&g_mouse).b & 2) break;
-        click_x = (*(struct MS *)&g_mouse).x;
-        click_y = (*(struct MS *)&g_mouse).y;
-        if (click_x >= 4 && click_x < 0x104 && click_y >= 0x20 && click_y < 0x120) {
-            picked = spell_monster_at_point(click_x, click_y - 0x20);
+        if ((*(struct mouse_pos_view *)&g_mouse).buttons & 2) break;
+        click_x = (*(struct mouse_pos_view *)&g_mouse).x;
+        click_y = (*(struct mouse_pos_view *)&g_mouse).y;
+        if (click_x >= CLICK_AREA_X0 && click_x < CLICK_AREA_X1 && click_y >= CLICK_AREA_Y0 && click_y < CLICK_AREA_Y1) {
+            picked = spell_monster_at_point(click_x, click_y - CLICK_AREA_Y0);
             if (picked != -1) break;
         }
     } while (picked == -1);
@@ -565,7 +579,6 @@ int spell_pick_monster(void)
     return picked;
 }
 
-#undef MS
 #include "chars.h"
 
 extern int g_party_x, g_party_y;
@@ -683,33 +696,32 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
 }
 
 #undef PARTY_BASE
-#define FX T13_FX
-struct FX { int img, x, y; unsigned char n, fr[20]; };
+struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };
 extern void sys_wait_ticks(unsigned, int);
-extern struct FX g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int g_res_base_hud, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
+extern struct spell_fx_anim g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int g_res_base_hud, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 /* Plays the spell effect animation `anim_index` (g_spell_fx_anims: image, position, frame sequence) over the portrait of party member
    `who`, or over every member still alive when `all_members` is set; one frame per three ticks. Animation 5 is drawn twice, the second copy
    0x21 lower. */
 void spell_play_fx(int who, int anim_index, int all_members)
 {
-    struct FX *anim; unsigned char *frame, *frame_all, *frame_ptr; int panel_y, step, step_all, member;
+    struct spell_fx_anim *anim; unsigned char *frame, *frame_all, *frame_ptr; int panel_y, step, step_all, member;
     anim = &g_spell_fx_anims[anim_index];
-    frame = anim->fr;
+    frame = anim->frames;
     if (!all_members) {
         panel_y = who % 2 * 0x35 + who / 2 * 0xd3;
-        for (step = 0; step < anim->n; step++) {
+        for (step = 0; step < anim->frame_count; step++) {
             sys_frame_mark();
             (&g_portrait_dirty)[who] = 1;
             hud_draw_party_panels(0);
-            gfx_draw_res(*frame, anim->x, panel_y + anim->y, g_res_base_hud + anim->img, 0);
-            if (anim_index == 5) gfx_draw_res(*frame, anim->x, panel_y + 0x21 + anim->y, g_res_base_hud + anim->img, 0);
+            gfx_draw_res(*frame, anim->x, panel_y + anim->y, g_res_base_hud + anim->image, 0);
+            if (anim_index == 5) gfx_draw_res(*frame, anim->x, panel_y + 0x21 + anim->y, g_res_base_hud + anim->image, 0);
             gfx_page_copy_region(g_draw_page, 0x113, panel_y, 0x7d, 0x35);
             snd_sfx_flush_queue();
             frame++;
             sys_wait_ticks(3, 0);
         }
     } else {
-        for (step_all = 0, frame_all = frame; step_all < anim->n; frame_all++, step_all++) {
+        for (step_all = 0, frame_all = frame; step_all < anim->frame_count; frame_all++, step_all++) {
             sys_frame_mark();
             frame_ptr = frame_all;
             for (member = 0; member < 4; member++) {
@@ -717,8 +729,8 @@ void spell_play_fx(int who, int anim_index, int all_members)
                     panel_y = member % 2 * 0x35 + member / 2 * 0xd3;
                     (&g_portrait_dirty)[member] = 1;
                     hud_draw_party_panels(0);
-                    gfx_draw_res(*frame_ptr, anim->x, panel_y + anim->y, g_res_base_hud + anim->img, 0);
-                    if (anim_index == 5) gfx_draw_res(*frame_ptr, anim->x, panel_y + 0x21 + anim->y, g_res_base_hud + anim->img, 0);
+                    gfx_draw_res(*frame_ptr, anim->x, panel_y + anim->y, g_res_base_hud + anim->image, 0);
+                    if (anim_index == 5) gfx_draw_res(*frame_ptr, anim->x, panel_y + 0x21 + anim->y, g_res_base_hud + anim->image, 0);
                 }
             }
             gfx_page_copy_region(g_draw_page, 0x113, 0, 0x7d, 0x140);
@@ -731,13 +743,11 @@ void spell_play_fx(int who, int anim_index, int all_members)
     gfx_page_copy_region(g_draw_page, 0x113, panel_y, 0x7d, 0x35);
 }
 
-#undef FX
-#define PC T14_PC
-#define PARTY_BASE ((struct PC *)&g_party)
+#define PARTY_BASE ((struct party_heal_view *)&g_party)
 int sprintf(char *, const char *, ...);
 
 extern void hud_msg_post(char *);
-struct PC { char name[0x10]; unsigned short status; char p12[2]; unsigned char race; char p15[7]; short hp, hp_max, level[3]; char p26[0x10]; unsigned char b36, b37; char p38[0xfa]; unsigned int st132; char rest[MEMBER_SIZE - 0x136]; };
+struct party_heal_view { char name[0x10]; unsigned short status; char pad_12[2]; unsigned char race; char pad_15[7]; short hp, hp_max, level[3]; char pad_26[0x10]; unsigned char con_rolled, con_cur; char pad_38[0xfa]; unsigned int effects; char rest[MEMBER_SIZE - 0x136]; };
 
 extern char g_text_buf[];
 
@@ -776,11 +786,11 @@ int spell_apply_cure(int spell, int target, int caster)
                 sprintf(g_text_buf, g_member_not_resurrectable, PARTY_BASE[target].name);
                 hud_msg_post(g_text_buf);
                 result = 0;
-            } else if (PARTY_BASE[target].b37 && PARTY_BASE[target].b37 - PARTY_BASE[target].b36 < 5) {
+            } else if (PARTY_BASE[target].con_cur && PARTY_BASE[target].con_cur - PARTY_BASE[target].con_rolled < 5) {
                 PARTY_BASE[target].hp = 1;
                 FL1(target) &= 0xbf;
                 (&g_portrait_dirty)[target] = 1;
-                PARTY_BASE[target].b37--;
+                PARTY_BASE[target].con_cur--;
                 sprintf(g_text_buf, g_member_resurrected, PARTY_BASE[target].name);
                 result = 1;
                 hud_msg_post(g_text_buf);
@@ -796,8 +806,8 @@ int spell_apply_cure(int spell, int target, int caster)
         break;
     case SPELL_CURE_LIGHT:
         amount = FUN_0002c328(result, 8, 0, 0);
-        if (PARTY_BASE[caster].st132 & 0x8000) {
-            PARTY_BASE[caster].st132 &= 0xffff7fff;
+        if (PARTY_BASE[caster].effects & EFFECT_MAX_CURE) {
+            PARTY_BASE[caster].effects &= ~EFFECT_MAX_CURE;
             amount = 8;
         }
         PARTY_BASE[target].hp += amount;
@@ -805,18 +815,18 @@ int spell_apply_cure(int spell, int target, int caster)
         break;
     case SPELL_CURE_SERIOUS:
         amount = FUN_0002c328(2, 8, 0, result);
-        if (PARTY_BASE[caster].st132 & 0x8000) {
+        if (PARTY_BASE[caster].effects & EFFECT_MAX_CURE) {
             amount = 0x10;
-            PARTY_BASE[caster].st132 &= 0xffff7fff;
+            PARTY_BASE[caster].effects &= ~EFFECT_MAX_CURE;
         }
         PARTY_BASE[target].hp += amount;
         if (PARTY_BASE[target].hp > PARTY_BASE[target].hp_max) PARTY_BASE[target].hp = PARTY_BASE[target].hp_max;
         break;
     case SPELL_CURE_CRITICAL:
         amount = FUN_0002c328(3, 8, 0, 3);
-        if (PARTY_BASE[caster].st132 & 0x8000) {
+        if (PARTY_BASE[caster].effects & EFFECT_MAX_CURE) {
             amount = 0x1b;
-            PARTY_BASE[caster].st132 &= 0xffff7fff;
+            PARTY_BASE[caster].effects &= ~EFFECT_MAX_CURE;
         }
         PARTY_BASE[target].hp += amount;
         if (PARTY_BASE[target].hp > PARTY_BASE[target].hp_max) PARTY_BASE[target].hp = PARTY_BASE[target].hp_max;
@@ -845,10 +855,8 @@ int spell_apply_cure(int spell, int target, int caster)
 }
 
 #undef PARTY_BASE
-#undef PC
 #undef FL1
 extern int spell_apply_cure(int spell, int m, int c); /*-*/
-#define MS T15_MS
 extern void hud_msg_post(char *);
 #include "dice.h"
 #define PARTY_BASE ((struct party_member *)&g_party)
@@ -856,7 +864,6 @@ extern void hud_msg_post(char *);
 extern int clock_game_ticks(void);
 extern unsigned char g_portrait_dirty, g_spellpanel_open; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 
-struct MS { short x, y, b; };
 
 extern char g_click_boxes[];
 
@@ -892,12 +899,12 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
     while (!done) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
-        if ((*(struct MS *)&g_mouse).b & 2) {
+        if ((*(struct mouse_pos_view *)&g_mouse).buttons & 2) {
             result = 0;
             done = 1;
         } else {
-            click_x = (*(struct MS *)&g_mouse).x;
-            click_y = (*(struct MS *)&g_mouse).y;
+            click_x = (*(struct mouse_pos_view *)&g_mouse).x;
+            click_y = (*(struct mouse_pos_view *)&g_mouse).y;
             for (box = 4; box <= 16; box += 4) {
                 if (click_x >= g_click_boxes[box][0] && click_x <= g_click_boxes[box][2] && click_y >= g_click_boxes[box][1] && click_y <= g_click_boxes[box][3]) {
                     target = box / 4 - 1;
@@ -948,7 +955,6 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
 
 #undef PARTY_BASE
 #undef snd_sfx_queue
-#undef MS
 #undef g_click_boxes
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right; extern void hud_draw_party_panels(int);
 /* Marks the four portraits dirty, remembers which of the two spell panels were open and closes them, then redraws the party panels. */
@@ -1181,10 +1187,10 @@ void spell_lock_door(int column)
 
 #undef snd_sfx_queue
 #include "world.h"
-#define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object)
+#define level_find_cell_object ((struct cell_object_view *(*)(int, int))level_find_cell_object)
 #define snd_sfx_queue ((void (*)(void *, int, int, int))snd_sfx_queue)
-struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
-extern void script_run_trigger(int), hud_party_say(int, int);  extern int door_try_toggle(int, int, struct OBJ *), interact_lock_key_pickable(int), party_random_able_member(void);
+struct cell_object_view { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char trigger; unsigned char pad_3, pad_4, pad_5, key; };
+extern void script_run_trigger(int), hud_party_say(int, int);  extern int door_try_toggle(int, int, struct cell_object_view *), interact_lock_key_pickable(int), party_random_able_member(void);
 
 /* Knock on the cell seen in view column `column`: a locked door (object type 1) is unlocked; an unlocked door that has a key number
    is toggled through door_try_toggle (with its open flag forced on during the call); a chest-like object (type 4) whose key is pickable
@@ -1193,7 +1199,7 @@ extern void script_run_trigger(int), hud_party_say(int, int);  extern int door_t
 void spell_knock(int column)
 {
     int cell_index = g_view_columns[column].cell;
-    int cell_x, cell_y, saved_open; struct OBJ *object;
+    int cell_x, cell_y, saved_open; struct cell_object_view *object;
     cell_x = cell_index % B00075618_b1.width;
     cell_y = cell_index % B00075618_b1.height;
     snd_sfx_queue(((char *)g_snd_base_combat) + 0x32, 0xff, 0, 1);
@@ -1201,15 +1207,15 @@ void spell_knock(int column)
     if (object) {
         if (object->kind == 1) {
             if (*(int *)((char *)object + 1) & DOOR_LOCKED) *(int *)((char *)object + 1) &= ~DOOR_LOCKED;
-            else if (object->c6) {
+            else if (object->key) {
                 saved_open = object->open;
                 object->open = 1;
                 door_try_toggle(cell_x, cell_y, object);
                 object->open = saved_open;
             }
         } else if (object->kind == 4) {
-            if (interact_lock_key_pickable(object->c6)) {
-                script_run_trigger(object->c2);
+            if (interact_lock_key_pickable(object->key)) {
+                script_run_trigger(object->trigger);
                 *(int *)((char *)object + 1) &= ~4;
                 return;
             }
@@ -1262,7 +1268,7 @@ void spell_wizard_eye(void)
     saved_y = g_party_y;
     snd_sfx_queue((*(char **)&g_snd_base_combat) + 0x48, 0xff, 0, 1);
     while (1) {
-        move_step_vector(&step[1], &step[0], 0x5000, g_party_facing);
+        move_step_vector(&step[1], &step[0], WIZARD_EYE_STEP, g_party_facing);
         g_party_x += step[1];
         g_party_y += step[0];
         if (move_can_stand_at(g_party_y, g_party_x, -2) == 0) break;
@@ -1277,10 +1283,10 @@ void spell_wizard_eye(void)
 
 #undef snd_sfx_queue
 #include "world.h"
-#define MONSTERS_VIEW ((struct ENT *)g_monsters)
-struct ENT { int row, col; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
+#define MONSTERS_VIEW ((struct monster_death_view *)g_monsters)
+struct monster_death_view { int row, col; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-struct MT { char name[0x16]; unsigned short radius; char p18[0x16]; unsigned f2e : 31, nokill : 1; int immunity; char p36[0xf]; };
+struct monster_type_death_view { char name[0x16]; unsigned short radius; char p18[0x16]; unsigned f2e : 31, nokill : 1; int immunity; char p36[0xf]; };
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
   extern unsigned char *g_monster_types;
 /* Death Spell: rolls 4d20, the number of monsters it may kill. On the 2x2 map cells ending at the party's cell every live hostile monster
@@ -1305,9 +1311,9 @@ void spell_death_spell(int who)
                     for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
                         if (!MONSTERS_VIEW[mon].dead && mon_type_is_hostile(MONSTERS_VIEW[mon].type) && MONSTERS_VIEW[mon].type != 8 && MONSTERS_VIEW[mon].cell == cell_index) {
                             if (kills_left <= 0) return;
-                            if (!((struct MT *)(g_monster_types + MONSTERS_VIEW[mon].type * 0x45))->nokill) {
+                            if (!((struct monster_type_death_view *)(g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE))->nokill) {
                                 kills_left--;
-                                combat_damage_monster(&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * 0x45, mon, MONSTERS_VIEW[mon].hp + 1, 0);
+                                combat_damage_monster(&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE, mon, MONSTERS_VIEW[mon].hp + 1, 0);
                             }
                         }
                     }
@@ -1318,12 +1324,12 @@ void spell_death_spell(int who)
 }
 
 #undef MONSTERS_VIEW
-struct SPX { union FX a, b; int dir; unsigned short cell, type; short timer, w12; unsigned short b0 : 1, st : 2, face : 3, fr : 3, rest : 7; };
-struct EFL { int row, col; int fl; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-struct MCELL { unsigned short lo : 6, seen : 1, door : 1, rest : 8; };
-#define MISSILES_VIEW ((struct SPX *)g_missiles)
-#define MONSTERS_VIEW ((struct EFL *)g_monsters)
-#define MAP_CELLS_VIEW ((struct MCELL *)g_level_map)
+struct fan_missile_view { union fixed16 row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short b0 : 1, st : 2, face : 3, frame : 3, rest : 7; };
+struct fan_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+struct fan_map_cell_view { unsigned short lo : 6, seen : 1, door : 1, rest : 8; };
+#define MISSILES_VIEW ((struct fan_missile_view *)g_missiles)
+#define MONSTERS_VIEW ((struct fan_monster_view *)g_monsters)
+#define MAP_CELLS_VIEW ((struct fan_map_cell_view *)g_level_map)
 extern int g_snd_base_world;
 extern short level_door_open_state(int);
 /* Fires rays for the damage spells: one ray per degree from `angle_first` to `angle_last` (relative to the party facing), each
@@ -1337,25 +1343,25 @@ extern short level_door_open_state(int);
    n_monsters; a ray starting outside the map returns at once, leaving the records unremoved and the view undrawn. */
 void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int immunity_mask, int mark_cells, int kind, int sound, int origin_x, int origin_y)
 {
-    union FX pos_x; int step; int angle; int cell_index; int saved_step_mode; int dx; int done; int rec; int dy; int mon; unsigned char *mon_type; int face_frame; int heading; /* STANDIN: ray step as two scalars dx = d[1], dy = d[0]; the declaration order fixes the stack slot order */
+    union fixed16 pos_x; int step; int angle; int cell_index; int saved_step_mode; int dx; int done; int rec; int dy; int mon; unsigned char *mon_type; int face_frame; int heading; /* STANDIN: ray step as two scalars dx = d[1], dy = d[0]; the declaration order fixes the stack slot order */
 
     saved_step_mode = g_opt_step_movement;
     g_opt_step_movement = 0;
     for (angle = angle_first; ; angle++) { if (angle > angle_last) break; { /* STANDIN: exit test as angle break (block order: do-loop zero in EDI) */
-        int blocked; union FX pos_y; /* STANDIN: block-scoped (late ids: slot order) */
+        int blocked; union fixed16 pos_y; /* STANDIN: block-scoped (late ids: slot order) */
         face_frame = rand(); /* STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register */
         face_frame = (unsigned)face_frame * 3 >> 15;
         heading = g_party_facing + angle;
-        while (heading < 0) heading += 360;
-        while (heading >= 360) heading -= 360;
-        move_step_vector(&dx, &dy, 0xa000, heading);
-        pos_y.v = origin_y;
-        pos_x.v = origin_x;
-        while (move_point_near_party(pos_y.v, pos_x.v)) {
-            pos_y.v += dy;
-            pos_x.v += dx;
+        while (heading < 0) heading += DEGREES;
+        while (heading >= DEGREES) heading -= DEGREES;
+        move_step_vector(&dx, &dy, RAY_STEP, heading);
+        pos_y.value = origin_y;
+        pos_x.value = origin_x;
+        while (move_point_near_party(pos_y.value, pos_x.value)) {
+            pos_y.value += dy;
+            pos_x.value += dx;
         }
-        if (pos_y.s.i > B00075618_b1.height || pos_x.s.i > B00075618_b1.width) {
+        if (pos_y.parts.whole > B00075618_b1.height || pos_x.parts.whole > B00075618_b1.width) {
             g_opt_step_movement = saved_step_mode;
             return;
         }
@@ -1365,10 +1371,10 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
             { int c; c = saved_step_mode; saved_step_mode = c; } /* STANDIN: copy out and back (frame slot order) */
             { int c; c = saved_step_mode; saved_step_mode = c; } /* STANDIN: copy out and back (frame slot order) */
             { int c; c = step; step = c; } /* STANDIN: copy out and back (frame slot order) */
-            pos_y.v += dy;
-            pos_x.v += dx;
-            if (pos_y.s.i >= B00075618_b1.height || pos_x.s.i >= B00075618_b1.width) continue;
-            cell_index = pos_y.s.i * B00075618_b1.width + pos_x.s.i;
+            pos_y.value += dy;
+            pos_x.value += dx;
+            if (pos_y.parts.whole >= B00075618_b1.height || pos_x.parts.whole >= B00075618_b1.width) continue;
+            cell_index = pos_y.parts.whole * B00075618_b1.width + pos_x.parts.whole;
             if (MAP_CELLS_VIEW[cell_index].door) {
                 if (level_door_open_state(cell_index)) blocked = 1;
             } else if (MAP_CELLS_VIEW[cell_index].lo) blocked = 1;
@@ -1378,26 +1384,26 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
                     if (MISSILES_VIEW[rec].cell == cell_index) break;
             } else rec = g_missile_count;
             if (rec == g_missile_count) {
-                MISSILES_VIEW[rec].b.v = pos_x.v;
-                MISSILES_VIEW[rec].a.v = pos_y.v;
+                MISSILES_VIEW[rec].col.value = pos_x.value;
+                MISSILES_VIEW[rec].row.value = pos_y.value;
                 if (mark_cells) {
-                    MISSILES_VIEW[rec].b.s.f = 0x8000;
-                    MISSILES_VIEW[rec].a.s.f = 0x8000;
+                    MISSILES_VIEW[rec].col.parts.frac = 0x8000;
+                    MISSILES_VIEW[rec].row.parts.frac = 0x8000;
                 }
                 MISSILES_VIEW[rec].cell = cell_index;
                 MISSILES_VIEW[rec].type = kind;
-                MISSILES_VIEW[rec].fr = face_frame;
-                if (kind == 8) MISSILES_VIEW[rec].fr = (unsigned)rand() * 3 >> 15;
+                MISSILES_VIEW[rec].frame = face_frame;
+                if (kind == 8) MISSILES_VIEW[rec].frame = (unsigned)rand() * 3 >> 15;
                 g_missile_count++;
                 for (mon = 0; mon <= B00075618_b1.n_monsters; mon++) {
-                    if (!(MONSTERS_VIEW[mon].fl & 0x2000000) && MONSTERS_VIEW[mon].cell == cell_index && (MONSTERS_VIEW[mon].fl & 0x10000000) && MONSTERS_VIEW[mon].hp != 0) {
+                    if (!(MONSTERS_VIEW[mon].flags & MONSTER_ABSENT) && MONSTERS_VIEW[mon].cell == cell_index && (MONSTERS_VIEW[mon].flags & MONSTER_HUNTING) && MONSTERS_VIEW[mon].hp != 0) {
                         if (kind == 0xb) {
                             if (MONSTERS_VIEW[mon].type == 8 && MONSTERS_VIEW[mon].hp <= 10) {
                                 MONSTERS_VIEW[mon].hp -= 2;
-                                combat_damage_monster(&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * 0x45, mon, 0, 0);
+                                combat_damage_monster(&MONSTERS_VIEW[mon], g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE, mon, 0, 0);
                             }
                         } else {
-                            mon_type = g_monster_types + MONSTERS_VIEW[mon].type * 0x45;
+                            mon_type = g_monster_types + MONSTERS_VIEW[mon].type * MONSTER_TYPE_SIZE;
                             if (!(*(int *)(mon_type + 0x31) & immunity_mask)) combat_damage_monster(&MONSTERS_VIEW[mon], mon_type, mon, damage, 0);
                         }
                     }
@@ -1442,21 +1448,21 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
 #define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 #define g_monster0_col_frac (*(int *)((char *)&g_monsters + 4)) /* STANDIN: view, g_monsters + 0x4 */
 
-#define NEXT_MISSILE(o) ((char *)&g_missiles + g_missile_count * 0x16 + (o))
+#define NEXT_MISSILE(o) ((char *)&g_missiles + g_missile_count * MISSILE_RECORD_SIZE + (o))
 /* Flame Strike on monster `monster`: puts an explosion record (missile type 10) at its position, deals 6d8 damage unless its immunity bits
    0x21 cover it, plays two sounds over four redrawn frames and removes the record again. */
 void spell_flame_strike(int monster)
 {
     int damage, col; char *mon_type;
-    col = *(int *)((char *)&g_monster0_col_frac + monster * 0x16);
+    col = *(int *)((char *)&g_monster0_col_frac + monster * MONSTER_RECORD_SIZE);
     *(short *)NEXT_MISSILE(0xe) = 10;
     *(int *)NEXT_MISSILE(4) = col;
-    *(int *)NEXT_MISSILE(0) = *(int *)((char *)&(*(int *)&g_monsters) + monster * 0x16);
-    *(unsigned short *)NEXT_MISSILE(0xc) = *(unsigned short *)((char *)&g_monster0_cell + monster * 0x16);
+    *(int *)NEXT_MISSILE(0) = *(int *)((char *)&(*(int *)&g_monsters) + monster * MONSTER_RECORD_SIZE);
+    *(unsigned short *)NEXT_MISSILE(0xc) = *(unsigned short *)((char *)&g_monster0_cell + monster * MONSTER_RECORD_SIZE);
     g_missile_count++;
     damage = FUN_0002c328(6, 8, 0, 0);
-    mon_type = g_monster_types + *(unsigned short *)((char *)&g_monster0_type + monster * 0x16) * 0x45;
-    if (!(*(int *)(mon_type + 0x32) & 0x21)) combat_damage_monster((char *)&(*(int *)&g_monsters) + monster * 0x16, (int)mon_type, monster, damage, 0);
+    mon_type = g_monster_types + *(unsigned short *)((char *)&g_monster0_type + monster * MONSTER_RECORD_SIZE) * MONSTER_TYPE_SIZE;
+    if (!(*(int *)(mon_type + 0x32) & 0x21)) combat_damage_monster((char *)&(*(int *)&g_monsters) + monster * MONSTER_RECORD_SIZE, (int)mon_type, monster, damage, 0);
     snd_sfx_queue(((char *)g_snd_base_combat) + 0x20, 0xff, 0, 1);
     view_render_frame();
     gfx_present_page();
@@ -1495,13 +1501,13 @@ void *memset(void *, int, unsigned);
 #undef g_monster_types
 #undef combat_damage_monster
 #pragma pack(1)
-struct E61 { int row, col; int fl; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-struct MT61 { char name[0x16]; unsigned short radius; char p18[5]; unsigned char hd; char p1e[0x13]; int f31; char p35[5]; int flags; char p3e[7]; };
+struct turn_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+struct turn_monster_type_view { char name[0x16]; unsigned short radius; char p18[5]; unsigned char hd; char p1e[0x13]; int f31; char p35[5]; int flags; char p3e[7]; };
 #pragma pack()
-#define MONSTERS_VIEW ((struct E61 *)g_monsters)
-#define g_monster_types ((struct MT61 *)g_monster_types)
+#define MONSTERS_VIEW ((struct turn_monster_view *)g_monsters)
+#define g_monster_types ((struct turn_monster_type_view *)g_monster_types)
 #define PARTY_BASE ((struct party_member *)&g_party)
-#define combat_damage_monster ((void (*)(struct E61 *, struct MT61 *, int, int, int))combat_damage_monster)
+#define combat_damage_monster ((void (*)(struct turn_monster_view *, struct turn_monster_type_view *, int, int, int))combat_damage_monster)
 /* Turn Undead cast by member `caster`; `is_paladin` is set for a paladin, who turns as a cleric two levels lower. Does nothing when the caster
    has EFFECT_INVIS_UNDEAD. Rolls 1d20 and 2d6 (the budget of monsters to affect). Each undead monster (MTYPE_UNDEAD) in a map cell the party can
    see and less than 10 cells away on both axes is looked up in g_turn_undead_table by hit dice and level: a negative entry destroys it
@@ -1522,10 +1528,10 @@ void spell_turn_undead(int caster, int is_paladin)
     turn_budget = FUN_0002c328(2, 6, 0, 0);
     for (mon = 0; mon < B00075618_b1.n_monsters; mon++) {
         if (!g_level_map[MONSTERS_VIEW[mon].cell].seen) continue;
-        if (!(g_monster_types[MONSTERS_VIEW[mon].type].flags & 0x20)) continue;
+        if (!(g_monster_types[MONSTERS_VIEW[mon].type].flags & MTYPE_UNDEAD)) continue;
         dx = g_party_x - MONSTERS_VIEW[mon].col;
         dy = g_party_y - MONSTERS_VIEW[mon].row;
-        if (abs(dy) >= 0xa0000 || abs(dx) >= 0xa0000) continue;
+        if (abs(dy) >= TEN_CELLS || abs(dx) >= TEN_CELLS) continue;
         hit_dice = g_monster_types[MONSTERS_VIEW[mon].type].hd;
         table_index = 12 - hit_dice + turn_level;
         if (turn_budget || (hit_dice < 6 && remaining_by_hd[hit_dice - 1])) {
@@ -1537,7 +1543,7 @@ void spell_turn_undead(int caster, int is_paladin)
                 if (g_monster_types[MONSTERS_VIEW[mon].type].f31 & 4) roll -= 4;
                 if (g_turn_undead_table[table_index] <= roll) {
                     turn_budget--;
-                    MONSTERS_VIEW[mon].fl |= 0x10;
+                    MONSTERS_VIEW[mon].flags |= MONSTER_FLEES;
                 }
             }
         }
@@ -1551,19 +1557,19 @@ void spell_turn_undead(int caster, int is_paladin)
 #undef combat_damage_monster
 #undef EI
 #undef EU
-struct MF { int row, col; int fl; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
-#define MONSTERS_VIEW ((struct MF *)g_monsters)
-/* Detect Undead: sets flag 0x200 on every live monster whose type is undead (MTYPE_UNDEAD). There is no visibility test here. */
+struct mark_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#define MONSTERS_VIEW ((struct mark_monster_view *)g_monsters)
+/* Detect Undead: sets flag 0x200 on every present monster whose type is undead (MTYPE_UNDEAD); there is no visibility test. No code calls it. */
 void spell_mark_undead_visible(void)
 {
     int mon;
     for (mon = 0; mon < B00075618_b1.n_monsters; mon++)
-        if (!(MONSTERS_VIEW[mon].fl & 0x2000000) && (((struct monster_type *)g_monster_types)[MONSTERS_VIEW[mon].type].flags & 0x20))
-            MONSTERS_VIEW[mon].fl |= 0x200;
+        if (!(MONSTERS_VIEW[mon].flags & MONSTER_ABSENT) && (((struct monster_type *)g_monster_types)[MONSTERS_VIEW[mon].type].flags & MTYPE_UNDEAD))
+            MONSTERS_VIEW[mon].flags |= 0x200;
 }
 #undef MONSTERS_VIEW
 
-extern void missile_launch(int t, int dir, int who, union FX x, union FX y);
+extern void missile_launch(int type, int dir, int caster, union fixed16 row, union fixed16 col);
 extern int g_party_x, g_party_y;
 extern unsigned char g_world_active, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern short g_detect_undead_count, g_detect_magic_count; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 
@@ -1577,8 +1583,8 @@ extern int clock_game_ticks(void);
 #undef g_monster_types
 #undef MASK
 #define PARTY_BASE ((struct party_member *)&g_party)
-#define MONSTERS_VIEW ((struct MF *)g_monsters)
-#define MTF(t, o) (*(int *)(g_monster_types + MONSTERS_VIEW[t].type * 0x45 + (o)))
+#define MONSTERS_VIEW ((struct mark_monster_view *)g_monsters)
+#define MTF(t, o) (*(int *)(g_monster_types + MONSTERS_VIEW[t].type * MONSTER_TYPE_SIZE + (o)))
 #define PF ((unsigned char *)g_click_boxes - 0x72a) /* STANDIN: the portrait flags g_portrait_dirty[] addressed through the neighbouring array g_click_boxes, so that this function takes no address of g_portrait_dirty: the scalar store of the inlined ui_restore_side_panels keeps its -oa memory node */
 /* Casts spell number `spell` (mage spells 0..0x4f, priest spells from 0x50; see MAGE_SPELL / PRIEST_SPELL) for party member `caster` and applies its
    effect with one switch: ray fans, missiles, buffs on one member or the party, cures, conjured hand items, monster debuffs on a picked
@@ -1649,7 +1655,7 @@ int spell_cast(unsigned spell, int caster)
         snd_sfx_queue(g_snd_base_combat + 0x14, 0xff, 0, 1);
         break;
     case 0x70:
-        PARTY_BASE[caster].effects |= 0x8000;
+        PARTY_BASE[caster].effects |= EFFECT_MAX_CURE;
         PF[caster] = 1; /* STANDIN: PF view */
         snd_sfx_queue(g_snd_base_combat + 0x22, 0xff, 0, 1);
         break;
@@ -1751,7 +1757,7 @@ int spell_cast(unsigned spell, int caster)
         temp = spell_pick_monster();
         if (temp != -1) {
             snd_sfx_queue(g_snd_base_combat + 0x43, 0xff, 0, 1);
-            if (!(MTF(temp, 0x32) & 1)) MONSTERS_VIEW[temp].fl |= 0x80;
+            if (!(MTF(temp, 0x32) & 1)) MONSTERS_VIEW[temp].flags |= MONSTER_SLOW;
         } else {
             if (temp == -1) result = -1; else result = 0; /* STANDIN: a second test of temp on the shared temp == -1 path - the dead cmp eax,eax / jne the original keeps there */
         }
@@ -1761,7 +1767,7 @@ int spell_cast(unsigned spell, int caster)
         if (temp != -1) {
             snd_sfx_queue(g_snd_base_combat + 0x2a, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x102)) {
-                MONSTERS_VIEW[temp].fl |= 8;
+                MONSTERS_VIEW[temp].flags |= 8;
                 MONSTERS_VIEW[temp].timer = (party_class_level(CLASS_MAGE, caster) + FUN_0002c328(1, 4, 0, 0)) * TICKS_PER_HOUR;
             }
         } else {
@@ -1773,7 +1779,7 @@ int spell_cast(unsigned spell, int caster)
         if (temp != -1) {
             snd_sfx_queue(g_snd_base_combat + 0x27, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x108)) {
-                MONSTERS_VIEW[temp].fl |= 8;
+                MONSTERS_VIEW[temp].flags |= 8;
                 MONSTERS_VIEW[temp].timer = party_class_level(CLASS_MAGE, caster) * (2 * TICKS_PER_HOUR);
             }
         } else {
@@ -1785,7 +1791,7 @@ int spell_cast(unsigned spell, int caster)
         if (temp != -1) {
             snd_sfx_queue(g_snd_base_combat + 0x28, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x108)) {
-                MONSTERS_VIEW[temp].fl |= 8;
+                MONSTERS_VIEW[temp].flags |= 8;
                 MONSTERS_VIEW[temp].timer = party_class_level(CLASS_CLERIC, caster) * (2 * TICKS_PER_HOUR);
             }
         } else {
@@ -1797,7 +1803,7 @@ int spell_cast(unsigned spell, int caster)
         if (temp != -1) {
             snd_sfx_queue(g_snd_base_combat + 0x29, 0xff, 0, 1);
             if (!(MTF(temp, 0x31) & 0x110)) {
-                MONSTERS_VIEW[temp].fl |= 8;
+                MONSTERS_VIEW[temp].flags |= 8;
                 MONSTERS_VIEW[temp].timer = party_class_level(CLASS_MAGE, caster) * TICKS_PER_HOUR;
             }
         } else {
@@ -1930,7 +1936,7 @@ char *g_no_resurrect_elf = "you cannot resurrect an elf.";
 char *g_cast_pick_member = "cast spell on which character?";
 char *g_member_still_alive = "%s is still alive.";
 unsigned char g_missile_dice[36] = { 1, 6, 0, 1, 1, 6, 0, 1, 2, 4, 0, 0, 1, 4, 1, 1, 4, 6, 0, 0, 1, 4, 0, 1, 1, 4, 0, 1, 1, 4, 0, 1, 1, 2 };
-struct T13_FX g_spell_fx_anims[6] = {
+struct spell_fx_anim g_spell_fx_anims[6] = {
     0x42, 0x138, 4, 0xf, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 1, 5, 0, 0, 0, 0, 0,
     0x43, 0x138, 4, 0x11, 0, 1, 2, 3, 2, 4, 2, 3, 2, 4, 2, 3, 2, 4, 2, 1, 0, 0, 0, 0,
     0x44, 0x138, 4, 0x11, 0, 1, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 3, 4, 2, 1, 0, 0, 0, 0,
