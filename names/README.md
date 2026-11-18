@@ -30,6 +30,12 @@ the names are (docs/REFACTOR.md 5.2, experiment 3). The tool is `tools/names.py`
    string literals never).
 3. `make` (both SHA-1 OK), `make names-check`, `make test`.
 
+`apply new` maps original names to new ones; it does not know a name the row had before. To rename a symbol that
+already has a new name, rename its token in the sources as well (code and comments; `_NAME` labels of the assembler
+files too), or run `names.py apply original` before the edit and `apply new` after it (and restore the few comments
+that cite an original name on purpose). Twins get the same change unless the twin pairing itself was wrong (then fix
+`twin` on both rows).
+
 `names.py check` refuses duplicates, invalid or reserved identifiers, a new name that is another row's original name
 and a name that would mean two different symbols in a header both programs include. Before choosing a name also
 make sure it is not already a token of the files where the symbol is visible (a struct member, macro, local or
@@ -96,6 +102,10 @@ Tags and members are not in the database (they never reach an object file; the b
   literal is replaced only where the context proves the meaning (the member compared with or assigned it, an argument
   position of a known function), never by search and replace of a number.  A record size is `<RECORD>_SIZE`
   defined as `((int)sizeof(struct ...))` (an `int`, like the literal: `sizeof` alone is unsigned and changes code).
+  Constants shared by several files live in one header each: `include/codes.h` (record codes, sizes, offsets, game
+  clock, type numbers, map cells, angles), `keys.h` (input), `pfcodes.h` (platform), `rescodes.h` (resources),
+  `spells.h`, `story.h` (scripts, cut scenes, quest flags); a file keeps a constant of its own only when no other file
+  uses the concept. Two files that use one number for different things keep different names.
 - Every rename of a tag or member is listed in `docs/refactor/member-renames.csv`.
 
 Code-token changes (members, types, constants, declarations) change what `names.py verify` compares: a commit that
@@ -116,6 +126,7 @@ compares a file with the last such commit instead of `phase0-base`.
 | one of the 32 levels | level | map (for the level as a whole) |
 | one of the 256 story bits | quest flag | |
 | 18.2 Hz timer count | tick (raw tick; game clock = ticks while the game runs) | |
+| 0x438 game clock ticks (`CLOCK_TICKS_PER_HOUR`) | game hour (the time of day advances one hour per 0x438 ticks; a rest minute advances the clock by a whole hour) | game minute |
 | one of the two VGA pages | page | |
 | entry of a `RESn` file | resource (`res`) | |
 | dialogue script of `m23f70.c` | dialogue | dlg, dialog |

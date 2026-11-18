@@ -9,7 +9,12 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 | `world.h` | CODE.2 | `struct level_header` and the shared declarations of the level state (item / fixture type pointers, automap size and origin, saved automap notes) |
 | `vmode.h` | CODE.1 | `struct video_mode` (`g_vmode`, packed) |
 | `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
-| `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, spell numbers); included by the files that use them, not by `records.h` |
+| `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, `MAGE_SPELL` / `PRIEST_SPELL`), game clock, record sizes and byte offsets of the item / monster type records, monster flags, item / monster / fixture type numbers, container kinds, class combinations, map cell bits, angles, screen ids, draw list, sound; included by the files that use them, not by `records.h` |
+| `keys.h` | both | character codes (`KEY_*`), scan codes (`SCAN_*`), shift bits, `g_sys_flags` bits, `sys_wait_ticks` flags, mouse button bits |
+| `pfcodes.h` | both | `open()` / `creat()` modes, palette and video constants, cursor sizes |
+| `rescodes.h` | both | resource groups and entries, resource types, sprite set and font block layout |
+| `spells.h` | CODE.2 | spell numbers (`SPELL_*`), spell items, spell name strings |
+| `story.h` | CODE.2 | trigger script and dialogue opcodes, step results, cut scene numbers, the named quest flags |
 | `check.h`, `sizes.h` | both | `SIZE_CHECK`, the record size checks; `sizes.h` is included at the end of m2c0c0 (CODE.2), m10010 and m164b0 (CODE.1) only |
 | `dice.h` | CODE.2 | the dice roll (`FUN_0002c328`, still under its original name: test drivers include this header) |
 | `snd.h` | CODE.2 | the sound / music driver interface (AIL thunks, the sound globals) |
@@ -23,3 +28,7 @@ Areas: `pf` platform, `lib`, `ail`, `res`, `eng` engine, `gfx`, `view`, `text`, 
 `level`, `script`, `story`, `save`, `menu`, `hud`, `front`, `clock`, `amap` (automap), `game`, `chgen` (CODE.1
 character creation).  Symbols declared with several types stay in the files: `docs/refactor/multitype.csv`.
 Not in any header: the declarations of m26810.c (FUN_00026d04 changes when the file's text changes).
+
+The constant headers (`codes.h`, `keys.h`, `pfcodes.h`, `rescodes.h`, `spells.h`, `story.h`) hold `#define`s of plain int
+literals only - one definition per concept; a constant must have the type of the literal it replaces (a `U` suffix or a
+`sizeof` would change the expression). m26810.c includes none of them.
