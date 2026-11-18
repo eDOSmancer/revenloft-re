@@ -7,7 +7,7 @@ short B00077128_fk[16];
 short B00077108_dk[16];
 short B00077100_ds[4];
 /* BSS end */
-/* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for view_draw_sprites's int r[4] = {0}): FUN_0003ac80 .. view_draw_sprites in address order (view_pick_sprite_frame and view_collect_monsters matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines FUN_0003acdc and FUN_0003ac80 into later functions (only in statement-level ifs) */
+/* Debug-info module 0003ac70.. (-3s -d2 -oe -s; the 16 zero bytes at 0003ac70 are the module's const for view_draw_sprites's int r[4] = {0}): FUN_0003ac80 .. view_draw_sprites in address order (view_pick_sprite_frame and view_collect_monsters matched 2026-11-10: the original adds to e->h with +=, which evaluates the term first and adds into the register of e->h; "e->h = e->h + x" in either operand order adds into the term register); built with -ot ahead of -d2 (lea for index scaling); -oe inlines mon_type_is_hostile and FUN_0003ac80 into later functions (only in statement-level ifs) */
 
 #include "world.h"
 struct DE { short f0; unsigned short dist; unsigned short h; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
@@ -34,29 +34,29 @@ int FUN_0003ac80(int t)
     return 0;
 }
 
-int FUN_0003acdc(int t)
+int mon_type_is_hostile(int t)
 {
     if (t < 0x22) return 1;
     if (t == 0x50) return 1;
     return 0;
 }
 
-extern int FUN_0002c1dc(int);
-int FUN_0003ad18(int t)
+extern int quest_flag_test(int);
+int mon_type_is_talk_target(int t)
 {
     if (t == 0x3b) {
-        if (FUN_0002c1dc(0x48)) return 0;
-        if (FUN_0002c1dc(0x35)) return 1;
+        if (quest_flag_test(0x48)) return 0;
+        if (quest_flag_test(0x35)) return 1;
     } else if (t == 0x3c) {
-        if (FUN_0002c1dc(0x48)) return 0;
-        if (FUN_0002c1dc(0x36)) return 1;
+        if (quest_flag_test(0x48)) return 0;
+        if (quest_flag_test(0x36)) return 1;
     } else if (t == 0x3a) return 0;
     else if (t >= 0x22 && t <= 0x46) return 1;
     else if (t == 0x52) return 1;
     return 0;
 }
 
-int FUN_0003ade0(int t)
+int mon_type_is_bystander(int t)
 {
     if (t >= 0x48 && t <= 0x4a) return 1;
     if (t == 0x4d) return 1;
@@ -65,7 +65,7 @@ int FUN_0003ade0(int t)
 }
 
 extern unsigned char DAT_0005d680; extern unsigned short DAT_0005f038[];
-extern int FUN_0003ad18(int), FUN_0003ade0(int);
+extern int mon_type_is_talk_target(int), mon_type_is_bystander(int);
 struct DE2 { short f0; unsigned short dist; unsigned short h, idx, kind, fa, f0c, f0e, f10, f12, f14; };
 struct SO2 { int a, b; unsigned char f8, f9, fa, fb; unsigned short s, type; short timer, w12; unsigned short w14; };
 /* view_target_at_cursor @ 0003ae30: what the cursor at (x, y) in the 3-D view points at: 2 talk/attack target, 1 person, 0 nothing */
@@ -76,15 +76,15 @@ int view_target_at_cursor(int x, int y)
     e = (struct DE2 *)((char *)B00077148_eJ + (DAT_0005c050 ^ 1) * 0x2260);
     for (i = 0; i < DAT_0005f038[DAT_0005c050 ^ 1]; i++) {
         if (e[i].kind == 0) {
-            if (FUN_0003acdc(B00064d80_ay[e[i].idx].type)) {
+            if (mon_type_is_hostile(B00064d80_ay[e[i].idx].type)) {
                 if ((int)(e[i].dist - 0x7d00) >> 3 < 0x39) continue;
             }
         }
         if ((e[i].f0e <= x && e[i].f10 >= x) && (e[i].f12 <= y && e[i].f14 >= y)) {
             if (e[i].kind == 0) {
                 t = B00064d80_ay[e[i].idx].type;
-                if (FUN_0003ad18(t) || FUN_0003ade0(t)) return 2;
-                if (FUN_0003acdc(t)) return 1;
+                if (mon_type_is_talk_target(t) || mon_type_is_bystander(t)) return 2;
+                if (mon_type_is_hostile(t)) return 1;
             } else if (e[i].kind == 1) {
                 t = ((struct SO2 *)B00072238_dL)[e[i].idx].type;
                 if (FUN_0003ac80(t)) return 2;
@@ -128,7 +128,7 @@ int FUN_0003b188(int t)
     return 0;
 }
 
-int FUN_0003b1bc(void)
+int mon_nearest_hostile_dist(void)
 {
     {
         int i, best, d;
@@ -136,7 +136,7 @@ int FUN_0003b1bc(void)
         for (i = 0; i < B00075618_b1.nent; i++) {
             if (B00064d80_ay[i].dead) continue;
             if (B00064d80_ay[i].type == 8) continue;
-            if (FUN_0003acdc(B00064d80_ay[i].type)) {
+            if (mon_type_is_hostile(B00064d80_ay[i].type)) {
                 d = math_abs(B00064d80_ay[i].b - B000755d0_ao) > math_abs(B00064d80_ay[i].a - B000755d4_ak) ? math_abs(B00064d80_ay[i].b - B000755d0_ao) : math_abs(B00064d80_ay[i].a - B000755d4_ak);
                 d += 0x8000;
                 d >>= 16;

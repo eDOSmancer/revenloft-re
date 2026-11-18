@@ -13,11 +13,11 @@ int pf_ticks(void) { return DAT_0005f58c; }
 /* irq_timer_handler @ 00040708: timer interrupt (IRQ0) handler: count the tick, run the per-tick routine and chain to the old handler */
 extern volatile int DAT_0005f58c;
 extern void (__interrupt __far *DAT_0005f582)();
-extern void FUN_00029c80(void);
+extern void clock_tick_hook(void);
 void __interrupt __far irq_timer_handler(void)
 {
     DAT_0005f58c++;
-    FUN_00029c80();
+    clock_tick_hook();
     (*DAT_0005f582)();
 }
 

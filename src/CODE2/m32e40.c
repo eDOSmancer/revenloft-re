@@ -3,13 +3,13 @@
 unsigned char B00075921_aX[6095];
 char B00075900_a9[33];
 /* BSS end */
-/* Module: FUN_00032e40, FUN_00032e90, hud_draw_caster_icon, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
-   FUN_000337e4, FUN_0003388c, FUN_00033b38, FUN_00033d84 */
+/* Module: party_class_level, FUN_00032e90, hud_draw_caster_icon, FUN_00033024, FUN_000331c0, FUN_000333a8, FUN_00033438,
+   member_give_item, thrown_item_step, thrown_item_launch, thrown_item_throw */
 /* ---- from build/var/mod/parts/p32e40.c */
-/* FUN_00032e40 @ 00032e40: level of a character in a given class (three class slots) */
+/* party_class_level @ 00032e40: level of a character in a given class (three class slots) */
 #include "chars.h"
  
-int FUN_00032e40(int cls, int i)
+int party_class_level(int cls, int i)
 {
     if (CH_CLASS_S(i) == cls) return CH_LVLIDX(i);
     if (B000718e0_iO[i].cls[1] == cls) return B000718e0_iO[i].lvl[1];
@@ -66,7 +66,7 @@ void hud_draw_caster_icon(int i, int c)
 extern void hud_draw_caster_icon(int i, int c); /* module prototype */
 /* FUN_00033024 @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_set_colour(unsigned char *), text_draw_at(int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
-extern int FUN_0002f3fc(int);
+extern int party_status_icon(int);
 extern int DAT_0005d8a8[], DAT_0005d8b0[], DAT_0005d8b8[], B000758dc_cl, DAT_0005c034, DAT_0005c050;
 #define B00071a0f_bd ((unsigned char *)((char *)&B000718e0_iO + 303)) /* STANDIN: view, B000718e0_iO + 0x12f */
 #define B00071a10_dz ((unsigned char *)((char *)&B000718e0_iO + 304)) /* STANDIN: view, B000718e0_iO + 0x130 */
@@ -86,7 +86,7 @@ void FUN_00033024(int s, int flip)
     top = B00071a10_dz[who * 0x248];
     hud_draw_caster_icon(who, 4);
     who ^= 1;
-    hud_draw_caster_icon(who, FUN_0002f3fc(who));
+    hud_draw_caster_icon(who, party_status_icon(who));
     gfx_draw_resource_picture(a, b, B000758dc_cl + 0x15 + DAT_0005c034, 0);
     gfx_draw_res(c, a + 3, c * 16 + (b + 8), B000758dc_cl + 0x1a + DAT_0005c034, 0);
     a += 0x11;
@@ -105,7 +105,7 @@ void FUN_00033024(int s, int flip)
 /* ---- from build/var/mod/parts/p331c0.c */
 #define B00075900_a9 ((struct SP (*)[90])B00075900_a9)
 /* FUN_000331c0: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
-extern int FUN_0001eee0(int), FUN_0001f2b4(int);
+extern int party_wears_body_armour(int), item_is_elven_chain(int);
 extern void res_string_get(char *, int);
 extern int DAT_0005d8b0[];
 #define B000718f4_h3 ((unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
@@ -124,9 +124,9 @@ void FUN_000331c0(int m, int lvl)
     s = m / 2;
     DAT_0005d8b0[s] = 0;
     ok = 1;
-    if (FUN_0001eee0(m)) {
+    if (party_wears_body_armour(m)) {
         tt = B000718f4_h3[m * 0x248]; /* STANDIN: race byte through the named temp tt (a no-conflict rough-sort entry) */
-        if (tt != 5 || !FUN_0001f2b4(sh = *(short *)((char *)B00071940_lM + m * 0x248))) ok = 0; /* STANDIN: argument through the named temp sh (a second rough-sort entry: id inductions / pushed-id copies get the original slots) */
+        if (tt != 5 || !item_is_elven_chain(sh = *(short *)((char *)B00071940_lM + m * 0x248))) ok = 0; /* STANDIN: argument through the named temp sh (a second rough-sort entry: id inductions / pushed-id copies get the original slots) */
     }
     for (k = 0; k < 10; k++) {
         if (ok && (n = B0007194a_al[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
@@ -192,7 +192,7 @@ extern void FUN_000331c0(int m, int lvl); /* module prototype */
 extern int DAT_0005d8a8[], DAT_0005d8b0[], DAT_0005d8b8[];
 extern unsigned char DAT_0005d681[];
 extern char DAT_0005759c[], *DAT_0005d89c, *DAT_0005d8a0, *DAT_0005d8a4;
-extern int FUN_0001b950(int, int), FUN_00029cc4(void);
+extern int spell_cast(int, int), clock_game_ticks(void);
 extern void res_string_get(char *, int), hud_msg_post(char *);
 
 void FUN_00033438(int s, int x, int y)
@@ -231,7 +231,7 @@ void FUN_00033438(int s, int x, int y)
     e = (struct SPL *)(n * 0x22); /* STANDIN: n * 0x22 formed first in e's register (original: mov edi,eax; shl edi,4; ...); = &B00075900_a9[s][n] */
     e = (struct SPL *)((char *)e + (int)B00075900_a9[s]); /* STANDIN: row base added second (add eax,base; add edi,eax) */
     sp = e->lvl * 10; sp += e->idx; sp += e->kind * 0x50; /* STANDIN: three statements: lvl * 10 formed in sp's register (esi) */
-    r = FUN_0001b950(sp, DAT_0005d8a8[s]);
+    r = spell_cast(sp, DAT_0005d8a8[s]);
     if (r == 1) {
         if (e->kind == 0) { int o, i, c; o = e->who * 0x248 + e->lvl * 10; i = e->idx; c = i; i = c; (&M000718e0_iO[0].mage[0][0])[o + i].hi--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
         else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->idx; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
@@ -252,20 +252,20 @@ void FUN_00033438(int s, int x, int y)
     } else {
         hud_msg_post(DAT_0005d8a4);
     }
-    DAT_0005d8b8[s] = FUN_00029cc4() + 0x40;
+    DAT_0005d8b8[s] = clock_game_ticks() + 0x40;
     DAT_0005d681[s] = 2;
 }
 
 #undef M000718e0_iO
 #undef B00075900_a9
 /* ---- from build/var/mod/parts/p337e4.c */
-/* FUN_000337e4 @ 000337e4: put an item into the first free pack slot (or a hand) of party member i */
+/* member_give_item @ 000337e4: put an item into the first free pack slot (or a hand) of party member i */
 #include "chars.h"
-extern void FUN_0001f238(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
+extern void party_set_slot_identified(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
 extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 #define EQUIP(i,k) (*(short *)(CHAR_REC(i) + 0x5c + (k) * 2))
-void FUN_000337e4(int item, int b, int i)
+void member_give_item(int item, int b, int i)
 {
     int k, slot = -1;
     if (EQUIP(i, 0) == -1) slot = 0xe;
@@ -275,28 +275,28 @@ void FUN_000337e4(int item, int b, int i)
     }
     if (slot != -1) {
         SLOT(i, slot) = item;
-        FUN_0001f238(i, slot, b);
+        party_set_slot_identified(i, slot, b);
     } else FUN_0003195c(0x80, item, b, B000755d0_ao, B000755d4_ak, 1, 0);
 }
 
 #undef SLOT
 #undef EQUIP
 /* ---- from build/var/mod/parts/p3388c.c */
-extern void FUN_000337e4(int item, int b, int i); /* module prototype */
-/* MATCH (round 27): alone and in module 0x32e40. The original reloads p->type before the 0x5a compare: the two compares convert p->type to different types (0x5aU unsigned, 0x58 int), so the cg CSE does not share the CONVERT (the 0x59/0x57 pair, both int, shares it). Earlier: 2 lines in module 0x32e40 (was 4): p->timer * B00071913_a2[...] in this operand order gives the original load order of the multiply. Left: the reload of p->type between the 0x58 and 0x5a compares (ours CSEs it; the 0x59/0x57 test later shares the load in both). Tried this round: (type == 0x58 && hit || type == 0x5a && hit) && st == 1 (3 lines, +7 bytes), the fully written-out disjunction (7 lines). Earlier: NEAR MISS 677/681, 8 lines under the module flags -3s -ox -oe -oa -ot (2026-11-10): returns int, as the callers' code needs (FUN_00033b38 compares the result with cmp eax,1, no cwde; with the short definition the module's one prototype made it sign-extend), and the st branch ends in an else instead of an inner return (the int version with the inner return added a mov edx,esi copy). Left: the original reloads p->type (movzx eax,[ebx+0xe]) between the 0x58 and 0x5a compares; here the load is shared (everything after is the 4-byte shift). Q1: no call between the two compares. Q2: the original's first load does not reach the second compare. Q3/Q4: n/a (no register differs). Tried 2026-11-10 (5): int return (16 lines, extra copy), int + else (8), short r (17), type as a 16-bit bitfield (37). Earlier: goto, split ifs, a volatile second read, a repeated condition, ((short *)p)[7] for the second compare (6 lines, movsx, other schedule), unsigned-short spellings, a copy q = p, two && groups (+19), a ?: form (+39). */
+extern void member_give_item(int item, int b, int i); /* module prototype */
+/* MATCH (round 27): alone and in module 0x32e40. The original reloads p->type before the 0x5a compare: the two compares convert p->type to different types (0x5aU unsigned, 0x58 int), so the cg CSE does not share the CONVERT (the 0x59/0x57 pair, both int, shares it). Earlier: 2 lines in module 0x32e40 (was 4): p->timer * B00071913_a2[...] in this operand order gives the original load order of the multiply. Left: the reload of p->type between the 0x58 and 0x5a compares (ours CSEs it; the 0x59/0x57 test later shares the load in both). Tried this round: (type == 0x58 && hit || type == 0x5a && hit) && st == 1 (3 lines, +7 bytes), the fully written-out disjunction (7 lines). Earlier: NEAR MISS 677/681, 8 lines under the module flags -3s -ox -oe -oa -ot (2026-11-10): returns int, as the callers' code needs (thrown_item_launch compares the result with cmp eax,1, no cwde; with the short definition the module's one prototype made it sign-extend), and the st branch ends in an else instead of an inner return (the int version with the inner return added a mov edx,esi copy). Left: the original reloads p->type (movzx eax,[ebx+0xe]) between the 0x58 and 0x5a compares; here the load is shared (everything after is the 4-byte shift). Q1: no call between the two compares. Q2: the original's first load does not reach the second compare. Q3/Q4: n/a (no register differs). Tried 2026-11-10 (5): int return (16 lines, extra copy), int + else (8), short r (17), type as a 16-bit bitfield (37). Earlier: goto, split ifs, a volatile second read, a repeated condition, ((short *)p)[7] for the second compare (6 lines, movsx, other schedule), unsigned-short spellings, a copy q = p, two && groups (+19), a ?: form (+39). */
 #include "world.h"
 #define M00071913_a2 ((unsigned char *)&B00071913_a2)
 #define FUN_00018cf4 ((int (*)(struct O *, int))FUN_00018cf4)
 #define FUN_00019070 ((void (*)(struct O *, int))FUN_00019070)
 struct O { int a, b, dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
-extern void FUN_0003df2c(int *, int *, int, int), FUN_0001e578(int), FUN_00018a80(int, int, int, int, int);
+extern void FUN_0003df2c(int *, int *, int, int), party_break_invisibility(int), FUN_00018a80(int, int, int, int, int);
 extern short FUN_0003d5d0(int, int, int);
 
 
 struct T { unsigned short wall : 6, rest : 10; };
 extern struct T B000698e0_b7[];
 extern unsigned char DAT_0005cf5a[];
-int FUN_0003388c(struct O *p, int flag)
+int thrown_item_step(struct O *p, int flag)
 {
     int db, da, r, hit, d;
     short t;
@@ -313,7 +313,7 @@ int FUN_0003388c(struct O *p, int flag)
             if (p->busy) {
                 hit = FUN_00018cf4(p, 0) == 0;
                 if (hit) {
-                    FUN_0001e578(p->owner);
+                    party_break_invisibility(p->owner);
                     p->busy = 0;
                 }
             }
@@ -350,7 +350,7 @@ int FUN_0003388c(struct O *p, int flag)
             p->timer = (p->timer * M00071913_a2[p->owner * 0x248] + 9) / 0x12;
             p->busy = 1;
         } else {
-            FUN_000337e4(p->type, p->side, p->owner);
+            member_give_item(p->type, p->side, p->owner);
             r = 1;
             DAT_0005cf5a[p->owner] = 1;
         }
@@ -362,8 +362,8 @@ int FUN_0003388c(struct O *p, int flag)
 #undef FUN_00018cf4
 #undef FUN_00019070
 /* ---- from build/var/mod/parts/p33b38.c */
-extern int FUN_0003388c(struct O *p, int flag); /* module prototype */
-/* FUN_00033b38 @ 00033b38: throw item it from (x, y) (16.16) in direction ang by party member who (-1: none): add a flying object and step it until it stops */
+extern int thrown_item_step(struct O *p, int flag); /* module prototype */
+/* thrown_item_launch @ 00033b38: throw item it from (x, y) (16.16) in direction ang by party member who (-1: none): add a flying object and step it until it stops */
  
 #include "world.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
@@ -376,7 +376,7 @@ extern struct FO B00067618_e7[];
 struct FB { unsigned short lo : 3, d3 : 3, mid : 3, fly : 1, flag : 1, own : 3, top : 2; };
 struct FO { int x, y, dir; short cell, item, z, pw; struct FB fb; };
 extern struct FO B00067618_e7[];
-void FUN_00033b38(int it, int flag, int ang, int who, int x, int y)
+void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 {
     struct FO *e;
     if (B00075618_b1.n4 == 300) {
@@ -409,7 +409,7 @@ void FUN_00033b38(int it, int flag, int ang, int who, int x, int y)
         e->fb.d3 = (e->fb.d3 + 4) & 7;
     do {
         if (!FUN_0003c9dc(e->x, e->y)) break;
-        if (FUN_0003388c(e, 0) == 1) {
+        if (thrown_item_step(e, 0) == 1) {
             B00075618_b1.n4--;
             break;
         }
@@ -420,16 +420,16 @@ void FUN_00033b38(int it, int flag, int ang, int who, int x, int y)
 #undef M000718e0_iO
 #undef M00071913_a2
 /* ---- from build/var/mod/parts/p33d84.c */
-extern void FUN_00033b38(int it, int flag, int ang, int who, int x, int y); /* module prototype */
-/* FUN_00033d84 @ 00033d84 */
+extern void thrown_item_launch(int it, int flag, int ang, int who, int x, int y); /* module prototype */
+/* thrown_item_throw @ 00033d84 */
 
 extern int DAT_0005c658, B000755d0_ao, B000755d4_ak;
-void FUN_00033d84(int a, int b, int dir, int d4)
+void thrown_item_throw(int a, int b, int dir, int d4)
 {
     int d = DAT_0005c658 - (dir - 0x80) / 3;
     if (d < 0) d += 360;
     if (d >= 360) d -= 360;
-    FUN_00033b38(a, b, d, d4, B000755d4_ak, B000755d0_ao);
+    thrown_item_launch(a, b, d, d4, B000755d4_ak, B000755d0_ao);
 }
 
 /* ---- module data _DATA 0005d89c-0005d8c0 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */

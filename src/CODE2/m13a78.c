@@ -11,7 +11,7 @@ char B000627b0_dn[160];
 char B00062760_fl[80];
 /* BSS end */
 /* Module: FUN_00013a78, FUN_00013c04, FUN_00013de4, FUN_00013ea4, ui_msg_box_wait, FUN_00014040, FUN_00014100,
-   FUN_00014228, FUN_000143f4, FUN_000144d0, FUN_0001461c, FUN_000150dc, FUN_0001518c, FUN_00015578,
+   FUN_00014228, FUN_000143f4, FUN_000144d0, FUN_0001461c, spell_caster_slot, FUN_0001518c, FUN_00015578,
    FUN_00015698, FUN_00015984, FUN_00015a14, FUN_00015aa4, FUN_00015bdc, FUN_00015c84, FUN_00015d34,
    FUN_00015dd0, FUN_00015e38, FUN_00015eec, FUN_00016008, FUN_000162ac, FUN_00016354, FUN_00016444,
    FUN_00016548, FUN_000166e8, FUN_00016c68, FUN_00017070, FUN_0001719c, FUN_000171b8, FUN_00017378,
@@ -227,7 +227,7 @@ extern int FUN_00014040(void); /* module prototype */
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
-extern int FUN_0003acdc(int);
+extern int mon_type_is_hostile(int);
 #define B000698e1_b6 (*(unsigned short *)((char *)&B000698e0_b7 + 1)) /* STANDIN: view, B000698e0_b7 + 0x1 */
 #define B00064d8b_a7 (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
 #define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
@@ -254,7 +254,7 @@ int FUN_00014100(void)
     }
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (ENT_FL(k) & 2) continue;
-        if (!FUN_0003acdc(ENT_ID(k))) continue;
+        if (!mon_type_is_hostile(ENT_ID(k))) continue;
         if (*(int *)((char *)&B000698e0_b7 + ENT_CELL(k) * 2) & 0x40) return 1;
         if (abs(ENT_Y(k) - ((short *)&B000755d4_ak)[1]) < 0xf && abs(ENT_X(k) - ((short *)&B000755d0_ao)[1]) < 0xf && (*(int *)((char *)&B000698e1_b6 + ENT_CELL(k) * 2) & 4)) return 1;
     }
@@ -321,7 +321,7 @@ int FUN_00014228(void)
 }
 
 /* ---- from src/CODE2/f143f4.c */
-extern int FUN_000150dc(int mode, int i); /* module prototype */
+extern int spell_caster_slot(int mode, int i); /* module prototype */
 #define NB T8_NB
 #define M000718e0_iO ((struct CH *)&B000718e0_iO)
 /* FUN_000143f4 @ 000143f4: count the spells still to be memorised (priest -> *pm, mage -> *pp) */
@@ -334,8 +334,8 @@ struct NB { unsigned char lo : 4, hi : 4; };
 void FUN_000143f4(int i, int *pm, int *pp)
 {
     int m, p, lvl, j; struct CH *c;
-    m = FUN_000150dc(0, i);
-    p = FUN_000150dc(1, i);
+    m = spell_caster_slot(0, i);
+    p = spell_caster_slot(1, i);
     c = &M000718e0_iO[i];
     for (lvl = 0; lvl < 8; lvl++) {
         for (j = 0; j < 10; j++) {
@@ -352,7 +352,7 @@ void FUN_000143f4(int i, int *pm, int *pp)
 #define M0007199a_mo ((struct SLOT *)B0007199a_mo)
 /* FUN_000144d0 @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
 struct SLOT { unsigned char lo : 4, hi : 4; };
-extern void FUN_00019d90(int, int, int), hud_draw_party_panels(int);
+extern void spell_apply_cure(int, int, int), hud_draw_party_panels(int);
 #define B000718f0_hO (B000718e0_iO[0].fl)
    extern unsigned char DAT_0005cf5a;
 int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
@@ -367,7 +367,7 @@ int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
         for (k = 0; k < 4; k++) {
             if (!(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0xc000) && B000718e0_iO[k].hp != B000718e0_iO[k].maxhp) {
                 while (M0007199a_mo[idx].hi && B000718e0_iO[k].hp < B000718e0_iO[k].maxhp) {
-                    FUN_00019d90(d, k, a);
+                    spell_apply_cure(d, k, a);
                     (&DAT_0005cf5a)[k] = 1;
                     hud_draw_party_panels(1);
                     M0007199a_mo[idx].hi--;
@@ -414,9 +414,9 @@ int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 #define DAT_0005cf5a ((unsigned char *)&DAT_0005cf5a)
 int rand(void);
-extern int FUN_00014100(void), FUN_00033eac(int, int), ui_confirm_dialogue(char *msg), FUN_00014228(void), pf_key_peek(void), pf_key_get(void);
-extern void hud_msg_post(char *), hud_msg_draw(void), sky_hourly_update(void), FUN_0001893c(void), FUN_0001cd44(int, int);
-extern void FUN_0002e74c(int t), FUN_000331c0(int, int), res_string_get(char *, int);
+extern int FUN_00014100(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), FUN_00014228(void), pf_key_peek(void), pf_key_get(void);
+extern void hud_msg_post(char *), hud_msg_draw(void), sky_hourly_update(void), party_expire_effects(void), combat_damage_member(int, int);
+extern void clock_set(int t), FUN_000331c0(int, int), res_string_get(char *, int);
 extern char DAT_0005759c[], *DAT_000560ac, *DAT_000560d0, *DAT_000560d4, *DAT_000560d8, *DAT_00056098, *DAT_0005609c, *DAT_000560a0;
 extern int DAT_0005a7e4, DAT_0005cf4c, DAT_0005d8a8, DAT_0005d8ac;
 extern unsigned char DAT_0005d681, DAT_0005d682;
@@ -494,7 +494,7 @@ void FUN_0001461c(void)
     if (hurt) {
         for (k = 0; k < 4; k++) {
             if (!(M000718e0_iO[k].fl & 0xc000)) {
-                if (FUN_000150dc(0, k) >= 0) {
+                if (spell_caster_slot(0, k) >= 0) {
                     if ((M000718e0_iO[k].priest[0][1].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
                         || (M000718e0_iO[k].priest[3][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
                         || (M000718e0_iO[k].priest[4][0].lo != 0xf && M000718e0_iO[k].priest[0][1].lo)
@@ -502,7 +502,7 @@ void FUN_0001461c(void)
                         heal = ui_confirm_dialogue(DAT_000560d0);
                         break;
                     }
-                } else if (FUN_00033eac(k, 1)) {
+                } else if (member_has_class(k, 1)) {
                     heal = ui_confirm_dialogue(DAT_000560d0);
                     break;
                 }
@@ -523,7 +523,7 @@ void FUN_0001461c(void)
                             M000718e0_iO[k].priest[0][7].lo = 1;
                             M000718e0_iO[k].priest[0][7].hi = 1;
                         }
-                        if (FUN_000150dc(0, k) >= 0) {
+                        if (spell_caster_slot(0, k) >= 0) {
                             M000718e0_iO[k].priest[0][8].lo = 1;
                             M000718e0_iO[k].priest[0][8].hi = 1;
                         }
@@ -532,9 +532,9 @@ void FUN_0001461c(void)
             }
         }
         if (t >= 0x1e0) done = 1;
-        FUN_0001893c();
+        party_expire_effects();
         if (B00075618_b1.solo != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && FUN_00014228()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
-            FUN_0002e74c(DAT_0005a7e4);
+            clock_set(DAT_0005a7e4);
             return;
         }
         for (k = 0; k < 4; k++) {
@@ -544,12 +544,12 @@ void FUN_0001461c(void)
                         --hurt; /* STANDIN: pre-decrement: changes the constant temps (-1); gives the pass-1 ties t269<t288 / t286<t413 unforced */
                         FUN_000143f4(k, &pr, &mg);
                     }
-                    FUN_0001cd44(k, 1);
+                    combat_damage_member(k, 1);
                     DAT_0005cf5a[k] = 1;
                     if (toldp == 0) {
                         toldp = 1;
                         if (!ui_confirm_dialogue(DAT_000560d4)) {
-                            FUN_0002e74c(DAT_0005a7e4);
+                            clock_set(DAT_0005a7e4);
                             return;
                         }
                     }
@@ -559,12 +559,12 @@ void FUN_0001461c(void)
                         hurt--;
                         FUN_000143f4(k, &pr, &mg);
                     }
-                    FUN_0001cd44(k, 3);
+                    combat_damage_member(k, 3);
                     DAT_0005cf5a[k] = 1;
                     if (toldd == 0) {
                         toldd = 1;
                         if (!ui_confirm_dialogue(DAT_000560d8)) {
-                            FUN_0002e74c(DAT_0005a7e4);
+                            clock_set(DAT_0005a7e4);
                             return;
                         }
                     }
@@ -574,12 +574,12 @@ void FUN_0001461c(void)
         if (heal) {
             for (k = 0; k < 4; k++) {
                 if (!(M000718e0_iO[k].fl & 0xc000)) {
-                    if (FUN_000150dc(0, k) >= 0) {
+                    if (spell_caster_slot(0, k) >= 0) {
                         pr += FUN_000144d0(k, 0, 1, 0x51, &tm[k], &hurt, t);
                         pr += FUN_000144d0(k, 3, 0, 0x6e, &tm[k], &hurt, t);
                         pr += FUN_000144d0(k, 4, 0, 0x78, &tm[k], &hurt, t);
                     }
-                    if (FUN_00033eac(k, 1)) FUN_000144d0(k, 0, 7, 0x57, 0, &hurt, t);
+                    if (member_has_class(k, 1)) FUN_000144d0(k, 0, 7, 0x57, 0, &hurt, t);
                 }
             }
         }
@@ -667,19 +667,19 @@ void FUN_0001461c(void)
     else sprintf(DAT_0005759c, DAT_000560a0, t % 60);
     hud_msg_post(DAT_0005759c);
     hud_msg_draw();
-    FUN_0002e74c(DAT_0005a7e4);
+    clock_set(DAT_0005a7e4);
 }
 
 #undef M000718e0_iO
 #undef DAT_0005cf5a
 
 /* ---- from src/CODE2/f150dc.c */
-/* FUN_000150dc @ 000150dc: which class slot of party member i can cast (mode 0: priest, 1: mage) */
+/* spell_caster_slot @ 000150dc: which class slot of party member i can cast (mode 0: priest, 1: mage) */
 #include "chars.h"
 
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
-int FUN_000150dc(int mode, int i)
+int spell_caster_slot(int mode, int i)
 {
     if ((*(unsigned short *)(CHAR_REC(i) + 0x10) & 0xf240) == 0) {
         if (mode == 0) {
@@ -735,7 +735,7 @@ void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char 
     gfx_draw_resource_picture(0, 0, y, 0);
     gfx_draw_resource_picture(0xc8, 0, y + 1, 0);
     for (k = 0; k < 5; k++) {
-        if (k == 4 || FUN_000150dc(ch, k) >= 0) {
+        if (k == 4 || spell_caster_slot(ch, k) >= 0) {
             gfx_draw_res(k == sel, 0, k * 0x42 + 5, (int)B000758dc_cl + 0x4a + ch, 0);
             if (k == 4) text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, DAT_000560e0, 1);
             else text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, CHAR_REC(k), 1);
@@ -928,7 +928,7 @@ void FUN_00015a14(int f)
 #undef pal_blend_toward
 #undef pal_load
 /* ---- from src/CODE2/f15aa4.c */
-extern int FUN_000150dc(int mode, int i); /* module prototype */
+extern int spell_caster_slot(int mode, int i); /* module prototype */
 extern void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
 extern void FUN_00015578(void); /* module prototype */
 extern void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
@@ -959,7 +959,7 @@ int FUN_00015aa4(int m, int cur, int a, int b, int c, int d, int e)
             r = y % 0x42;
             if (r >= 0 && r < 0x30 && sel != cur) {
                 if (sel == 4) break;
-                if (FUN_000150dc(m, sel) >= 0) break;
+                if (spell_caster_slot(m, sel) >= 0) break;
             }
         }
         x = DAT_00059e31;
@@ -995,14 +995,14 @@ void FUN_00015bdc(int mode, int i, int row, unsigned char *tbl)
 }
 
 /* ---- from src/CODE2/wip/f15c84.c */
-extern int FUN_000150dc(int mode, int i); /* module prototype */
+extern int spell_caster_slot(int mode, int i); /* module prototype */
 extern void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
 extern void FUN_00015578(void); /* module prototype */
 extern void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
 extern void FUN_00015984(int a, int b); /* module prototype */
 extern void FUN_00015a14(int f); /* module prototype */
 /* Round 18: FUN_00015d34 (13 lines): the original keeps r in esi (live across a call) and ok in edi, whose 1 is reused for the constant 1 arguments; ok = 1 at the loop top: 12 lines. */
-/* NEAR MISS module 00015aa4..00015dcf (-oa): FUN_00015aa4 and FUN_00015bdc MATCH here; FUN_00015d34 exits through FUN_00015c84's epilogue. Left in both spell screens: the original evaluates FUN_00015bdc's row argument (with the FUN_000150dc call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: FUN_00015c84 as an if/else of two FUN_00015bdc calls (row expression in both) gives the right size (26 lines left: the original calls FUN_000150dc and loads the row before the class test, here after) */
+/* NEAR MISS module 00015aa4..00015dcf (-oa): FUN_00015aa4 and FUN_00015bdc MATCH here; FUN_00015d34 exits through FUN_00015c84's epilogue. Left in both spell screens: the original evaluates FUN_00015bdc's row argument (with the spell_caster_slot call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: FUN_00015c84 as an if/else of two FUN_00015bdc calls (row expression in both) gives the right size (26 lines left: the original calls spell_caster_slot and loads the row before the class test, here after) */
 #include "chars.h"
 #define B00062b58_ap ((void **)B00062b58_ap)
 /* FUN_00015aa4 @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
@@ -1022,11 +1022,11 @@ extern unsigned char DAT_00056350[], DAT_000562b0[], DAT_00056208[]; extern char
 int FUN_00015c84(void)
 {
     int k, r, ok = 0;
-    for (k = 0; 4 > k; k = k + 1) { r = FUN_000150dc(0, k); if (r >= 0) break; }
+    for (k = 0; 4 > k; k = k + 1) { r = spell_caster_slot(0, k); if (r >= 0) break; }
     if (0 <= r) {
         while (k != 4) {
             ok = 1;
-            r = *(short *)(CHAR_REC(k) + 0x20 + FUN_000150dc(0, k) * 2) - 1;
+            r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(0, k) * 2) - 1;
             if (CB(k, 0x15) == 1) FUN_00015bdc(0, k, r, DAT_00056350);
             else FUN_00015bdc(0, k, r, DAT_000562b0);
             k = FUN_00015aa4(0, k, (int)B000758dc_cl + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)DAT_00056208, 0x92);
@@ -1039,19 +1039,19 @@ extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
  extern short DAT_00059e31, DAT_00059e33;
 
-extern int FUN_0001f2d4(int, int); extern unsigned char DAT_00056210[], DAT_0005620a;
-/* Round 38: MATCH (with FUN_00015c84): the level-index read written CHAR_REC(k) + 0x20 + call * 2 (not CHAR_REC(k) + (0x20 + call * 2)): the base side then has as many tree nodes as the call side and the code generator evaluates k * 0x248 first (into ESI, before the call), as the original; FUN_00015c84 the same with ok = 1 first, which also gives both functions the shared epilogue. Round 32: ok = 1 first in the loop body: the code generator then takes the 1 of FUN_000150dc(1, k) and of the - 1 from ok's register (push edi / sub eax,edi as in the original), 48 -> 36 masked lines in module. Left: the original computes k * 0x248 before the FUN_000150dc call and keeps it in ESI (r's register); here it is computed after the call in EDX. In the twin FUN_00015c84 that product is a CSE shared with the class byte test; 7 index forms of the CW read (array, struct, operand orders): 36-48 */
+extern int party_wears_ring(int, int); extern unsigned char DAT_00056210[], DAT_0005620a;
+/* Round 38: MATCH (with FUN_00015c84): the level-index read written CHAR_REC(k) + 0x20 + call * 2 (not CHAR_REC(k) + (0x20 + call * 2)): the base side then has as many tree nodes as the call side and the code generator evaluates k * 0x248 first (into ESI, before the call), as the original; FUN_00015c84 the same with ok = 1 first, which also gives both functions the shared epilogue. Round 32: ok = 1 first in the loop body: the code generator then takes the 1 of spell_caster_slot(1, k) and of the - 1 from ok's register (push edi / sub eax,edi as in the original), 48 -> 36 masked lines in module. Left: the original computes k * 0x248 before the spell_caster_slot call and keeps it in ESI (r's register); here it is computed after the call in EDX. In the twin FUN_00015c84 that product is a CSE shared with the class byte test; 7 index forms of the CW read (array, struct, operand orders): 36-48 */
 /* FUN_00015d34 @ 00015d34: mage spell memorisation screen for every mage in the party */
 int FUN_00015d34(void)
 {
     int k, r, ok = 0;
-    for (k = 0; k < 4; k += 1) { r = FUN_000150dc(1, k); if (0 <= r) break; }
+    for (k = 0; k < 4; k += 1) { r = spell_caster_slot(1, k); if (0 <= r) break; }
     if (r >= 0) {
         while (4 != k) {
             ok = 1;
-            r = *(short *)(CHAR_REC(k) + 0x20 + FUN_000150dc(1, k) * 2) - 1;
+            r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(1, k) * 2) - 1;
             FUN_00015bdc(1, k, r, DAT_00056210);
-            if (FUN_0001f2d4(k, 0x48)) DAT_0005620a <<= 1;
+            if (party_wears_ring(k, 0x48)) DAT_0005620a <<= 1;
             k = FUN_00015aa4(1, k, (int)B000758dc_cl + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)DAT_00056208, 0x42);
         }
     }
@@ -1472,7 +1472,7 @@ extern unsigned char DAT_000567ec[], DAT_00056fa0[]; extern int DAT_0005d8a8;
 extern int B000755d0_ao, B000755d4_ak, DAT_0005fd08, DAT_0005cf4c, DAT_00056f90, DAT_00056f94, DAT_00056f98, DAT_00056f9c, DAT_0005c6c8, DAT_0005bf44, DAT_0005c038;
 extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
 extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
-extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), FUN_0002e74c(int), shade_set_ambient(int), shade_set_boost(int), FUN_000281b4(int);
+extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), FUN_000281b4(int);
 void *memmove(void *, const void *, unsigned);
 int FUN_00017938(void)
 {
@@ -1517,7 +1517,7 @@ int FUN_00017938(void)
     }
     pf_file_read(&DAT_0005d8a8, 8, fh);
     pf_file_read(&t, 4, fh);
-    FUN_0002e74c(t);
+    clock_set(t);
     for (t = 0; t < 0x3e; t++) {
         pf_file_read(DAT_00057330[t].slots, DAT_00057330[t].n * 2, fh);
         pf_file_read(&DAT_00057330[t].mask, 1, fh);
@@ -1999,7 +1999,7 @@ void ui_msg_panel(int a)
 /* ---- from src/CODE2/wip/f180ac.c */
 /* Round 64 lane AM: MATCH in module context (realcc): the row height 0x28 as the local w (divisor, argument, product), cur and old one variable in the click block, img declared last. */
 /* FUN_000180ac @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
-extern void FUN_00029ccc(int), FUN_00029cf4(void), view_redraw_screen(void), ui_click_flush(void), gfx_draw_image(int, int, int, void *);
+extern void clock_state_push(int), clock_state_pop(void), view_redraw_screen(void), ui_click_flush(void), gfx_draw_image(int, int, int, void *);
 extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void FUN_00013634(int), FUN_000271fc(int), FUN_000305b4(int);
@@ -2015,7 +2015,7 @@ void FUN_000180ac(void)
         return;
     }
     DAT_0005a79d = 1;
-    FUN_00029ccc(0);
+    clock_state_push(0);
     gfx_page_show_back();
     save = DAT_0005d680;
     DAT_0005d680 = 3;
@@ -2150,7 +2150,7 @@ void FUN_000180ac(void)
     DAT_0005a79d = 0;
     DAT_0005a6c2 = 0;
     DAT_0005d680 = save;
-    FUN_00029cf4();
+    clock_state_pop();
     B0006457c_bO = 0;
 }
 

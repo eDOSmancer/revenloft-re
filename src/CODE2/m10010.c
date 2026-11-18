@@ -38,12 +38,12 @@ struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17
 extern unsigned char B00064d80_ay[];
 #define B00064d8b_a7 ((struct R22 *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
  
-extern void FUN_00026524(int); extern void FUN_0002c124(int); extern void view_render_frame(void);
+extern void FUN_00026524(int); extern void quest_flag_set(int); extern void view_render_frame(void);
 void FUN_00010074(void)
 {
     int i;
     FUN_00026524(0x1c);
-    FUN_0002c124(0x3a);
+    quest_flag_set(0x3a);
     for (i = 0; i < B00075618_b1.nent; i++)
         if (B00064d8b_a7[i].type == 8) B00064d8b_a7[i].flags &= ~2;
     view_render_frame();
@@ -55,17 +55,17 @@ void FUN_00010074(void)
 /* FUN_000100b8: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the 0x248 offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
 /* FUN_000100b8 @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
 int strcmp(const char *, const char *);
-extern int FUN_0002c1dc(int); extern void FUN_00026524(int), FUN_0002c124(int), FUN_0002c160(int);
+extern int quest_flag_test(int); extern void FUN_00026524(int), quest_flag_set(int), quest_flag_clear(int);
 #define B000718f0_hO (B000718e0_iO[0].fl)
  extern unsigned char DAT_0005cf5a; 
 void FUN_000100b8(void)
 {
     int k, off; char *name;
-    if (FUN_0002c1dc(0x3d) == 1) return;
-    if (FUN_0002c1dc(0x20)) {
+    if (quest_flag_test(0x3d) == 1) return;
+    if (quest_flag_test(0x20)) {
         FUN_00026524(9);
-        FUN_0002c124(0x3d);
-        FUN_0002c160(0x3c);
+        quest_flag_set(0x3d);
+        quest_flag_clear(0x3c);
         k = 0;
         off = 0;
         while (1) {
@@ -76,7 +76,7 @@ void FUN_000100b8(void)
             if (k >= 4) break;
         }
     } else {
-        if (FUN_0002c1dc(0x3c)) return;
+        if (quest_flag_test(0x3c)) return;
         for (k = 0; k < 4; k++) {
             if (!(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0xe000) && !(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0x80)) break;
         }
@@ -91,7 +91,7 @@ void FUN_000100b8(void)
         FUN_00026524(9);
         *(unsigned short *)((char *)&B000718f0_hO + k * 0x248) |= 0x100;
         (&DAT_0005cf5a)[k] = 1;
-        FUN_0002c124(0x3c);
+        quest_flag_set(0x3c);
     }
 }
 
@@ -100,20 +100,20 @@ void FUN_000100b8(void)
 /* FUN_000101fc @ 000101fc */
 #include "chars.h"
 #include "world.h"
-extern int FUN_0002c1dc(int), FUN_00024a60(char *); extern void FUN_0002c124(int);
+extern int quest_flag_test(int), party_find_npc(char *); extern void quest_flag_set(int);
 extern struct CELL B000698e0_b7[];
 #define B0006994c_hI (*(unsigned short *)((char *)&B000698e0_b7 + 108)) /* STANDIN: view, B000698e0_b7 + 0x6c */
  extern int DAT_0005bf44;  
 int FUN_000101fc(void)
 {
     int k, r;
-    if (FUN_0002c1dc(0x46) == 0) {
-        k = FUN_00024a60("IRMGARDE");
+    if (quest_flag_test(0x46) == 0) {
+        k = party_find_npc("IRMGARDE");
         if (k == -1) { DAT_0005bf44 = 0x4a; return 0; }
         if ((*(unsigned short *)(CHAR_REC(k) + 0x10) & 0x5000) == 0) {
             r = B00075618_b1.w * 0x12;
             ((unsigned short *)&B0006994c_hI)[r] &= 0xffc0;
-            FUN_0002c124(0x46);
+            quest_flag_set(0x46);
             DAT_0005bf44 = 0x33;
             return 1;
         }
@@ -136,7 +136,7 @@ extern unsigned char *DAT_0005cf44, DAT_0005759c[]; extern struct CELL B000698e0
 extern int DAT_0005c050, DAT_0005bf44;
 extern struct OBJ *FUN_0002e8c8(int, int); extern int FUN_00030c0c(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
 extern void FUN_00018a80(int, int, int, int, int), snd_sfx_queue(int, int, int, int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int);
-extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), gfx_set_draw_page(unsigned char), cursor_hide(void), pf_video_copy_page(int), cursor_show(void), ui_draw_stone_frame(int, int, int, int, int), res_string_get(unsigned char *, int);
+extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char), cursor_hide(void), pf_video_copy_page(int), cursor_show(void), ui_draw_stone_frame(int, int, int, int, int), res_string_get(unsigned char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
 void FUN_000102a8(int n)
 {
@@ -202,9 +202,9 @@ void FUN_000102a8(int n)
             break;
         case 5: snd_sfx_queue(*(int *)(p + 4), 0xff, 0, 0); break;
         case 6: snd_music_fade_out(0x9c4); snd_music_wait_fade(); snd_music_play(*(int *)(p + 4), 1); break;
-        case 8: FUN_0002c124(p[4]); break;
-        case 9: FUN_0002c160(p[4]); break;
-        case 10: FUN_0002c1a0(p[4]); break;
+        case 8: quest_flag_set(p[4]); break;
+        case 9: quest_flag_clear(p[4]); break;
+        case 10: quest_flag_toggle(p[4]); break;
         case 7:
             gfx_set_draw_page(DAT_0005c050 ^ 1);
             cursor_hide();

@@ -16,11 +16,11 @@ char B00064580_eK[2048];
 /* BSS end */
 #define B000718f0_hO (*(unsigned char (*)[568])((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
 
-/* Module: view_set_facing, FUN_0002c124, FUN_0002c160, FUN_0002c1a0, FUN_0002c1dc, hud_msg_post, hud_msg_draw,
-   hud_msg_update, hud_msg_expire, FUN_0002c328, res_string_get, ui_draw_stone_frame, hud_party_say, FUN_0002c924,
-   FUN_0002ca2c, FUN_0002cd48, FUN_0002ce68, FUN_0002e4a0, hud_expire_spell_panels, FUN_0002e594, FUN_0002e74c,
-   FUN_0002e75c, FUN_0002e8c8, FUN_0002e930, FUN_0002e9a0, hud_draw_view_frame, gfx_present_page, hud_draw_hand_button,
-   FUN_0002edac, snd_start_area_music, snd_update_ambient, view_render_frame, FUN_0002f3fc, hud_draw_party_panels, FUN_0002f7b0,
+/* Module: view_set_facing, quest_flag_set, quest_flag_clear, quest_flag_toggle, quest_flag_test, hud_msg_post, hud_msg_draw,
+   hud_msg_update, hud_msg_expire, FUN_0002c328, res_string_get, ui_draw_stone_frame, hud_party_say, party_random_able_member,
+   party_find_by_condition, FUN_0002cd48, FUN_0002ce68, party_expire_hand_timers, hud_expire_spell_panels, party_poison_disease_tick, clock_set,
+   clock_advance_time, FUN_0002e8c8, FUN_0002e930, FUN_0002e9a0, hud_draw_view_frame, gfx_present_page, hud_draw_hand_button,
+   FUN_0002edac, snd_start_area_music, snd_update_ambient, view_render_frame, party_status_icon, hud_draw_party_panels, FUN_0002f7b0,
    FUN_0002f7f8, FUN_0002f80c, FUN_0002f820, FUN_0002f86c, view_set_palette_set, view_redraw_screen, FUN_0002fb80,
    FUN_0002fc14, gfx_clear_both_pages, sys_check_disk_space, FUN_00030440, FUN_000305b4, main */
 /* ---- from build/var/mod/parts/p2c0c0.c */
@@ -33,10 +33,10 @@ void view_set_facing(int a)
 }
 
 /* ---- from build/var/mod/parts/p2c124.c */
-/* (FUN_0002c124 and FUN_0002c1dc are defined in this module) */
+/* (quest_flag_set and quest_flag_test are defined in this module) */
 /* MATCH (round 66 lane BA): FUN_0002ce68, 5688/5688, flags -3s -ox -oe -oa -ot -w0
-   (python3 tools/realcc.py match CODE.2 <file> "-3s -ox -oe -oa -ot -w0": FUN_0002c124, FUN_0002c1dc, FUN_0002ce68 MATCH).
-   Key: the flag test / set are the module's own functions FUN_0002c1dc / FUN_0002c124, defined earlier in the module
+   (python3 tools/realcc.py match CODE.2 <file> "-3s -ox -oe -oa -ot -w0": quest_flag_set, quest_flag_test, FUN_0002ce68 MATCH).
+   Key: the flag test / set are the module's own functions quest_flag_test / quest_flag_set, defined earlier in the module
    and expanded in line under -oe (<= 20 nodes).  An expanded call gives the same instructions as the macro but two more
    savings-4 conflicts (the argument copy and the f piece) at the head of its case, and a named result `r = call;`
    adds one more (a copy after the sar result that decides shape A when it is allocated first).  These change the
@@ -45,7 +45,7 @@ void view_set_facing(int a)
    Per site (layout order: shape, source form):  0x92 A macro | 0x84 A call+r | 0x4b(c10) B macro | 0x4c B macro |
    0x30 B call | 0x49 B macro | 0x4b(c28) A call+r | 0x4d C macro | 0xac B macro | 0x3e A call+r | 0x4e B macro |
    0xaf B call+r | 0x2b B macro | 0x38 B call | 0x4a A macro | 0xbd B call | 9 C macro | 0x50 B call | 0x17 B call |
-   0xd1 B call | 0x28 B macro.  Sets: SETF(0x55) macro, FUN_0002c124 for 0xca and 0xcf.  Case 20 as nested ifs (the
+   0xd1 B call | 0x28 B macro.  Sets: SETF(0x55) macro, quest_flag_set for 0xca and 0xcf.  Case 20 as nested ifs (the
    0x30 test is expanded only outside the comma/&& form); case 96 names the
    rand() result in place (one more savings-4 conflict in the tail).  Found with build/var/r66ba/s3.c (splice simulator
    over per-case conflict segments, ShellSort + K/tA/tS/R model, verified against the real compiler).
@@ -53,30 +53,30 @@ void view_set_facing(int a)
 #include <stdlib.h>
 extern int B00072200_ew[8];
 extern unsigned DAT_0005bf44;
-extern void FUN_0003d9fc(void);
-extern int FUN_0001f4b0(int), FUN_00024a60(char *);
-void FUN_0002c124(int i) { B00072200_ew[i / 32] |= 1 << (i % 32); }
+extern void party_elf_vision(void);
+extern int party_has_item(int), party_find_npc(char *);
+void quest_flag_set(int i) { B00072200_ew[i / 32] |= 1 << (i % 32); }
 
 /* ---- from build/var/mod/parts/p2c160.c */
-/* FUN_0002c160, FUN_0002c1dc: bit clear / test in B00072200_ew */
+/* quest_flag_clear, quest_flag_test: bit clear / test in B00072200_ew */
 extern int B00072200_ew[8];
-void FUN_0002c160(int i) { B00072200_ew[i / 32] &= ~(1 << (i % 32)); }
+void quest_flag_clear(int i) { B00072200_ew[i / 32] &= ~(1 << (i % 32)); }
 
 /* ---- from build/var/mod/parts/p2c1a0.c */
 #define B00072200_ew ((unsigned *)B00072200_ew)
-/* FUN_0002c124, FUN_0002c1a0: bit set / toggle in B00072200_ew */
+/* quest_flag_set, quest_flag_toggle: bit set / toggle in B00072200_ew */
 
 
-void FUN_0002c1a0(int i) { B00072200_ew[i / 32] ^= 1 << (i % 32); }
+void quest_flag_toggle(int i) { B00072200_ew[i / 32] ^= 1 << (i % 32); }
 
 #undef B00072200_ew
 /* ---- from build/var/mod/parts/p2c1dc.c */
 extern int B00072200_ew[8];
 extern unsigned DAT_0005bf44;
-extern void FUN_0003d9fc(void);
-extern int FUN_0001f4b0(int), FUN_00024a60(char *);
+extern void party_elf_vision(void);
+extern int party_has_item(int), party_find_npc(char *);
 
-int FUN_0002c1dc(int i) { return (B00072200_ew[i / 32] & (1 << (i % 32))) >> (i % 32); }
+int quest_flag_test(int i) { return (B00072200_ew[i / 32] & (1 << (i % 32))) >> (i % 32); }
 
 /* ---- from build/var/mod/parts/p2c21c.c */
 /* hud_msg_post @ 0002c21c */
@@ -251,13 +251,13 @@ void hud_party_say(int i, int s)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p2c924.c */
-/* FUN_0002c924 @ 0002c924: pick a random living, able party member */
+/* party_random_able_member @ 0002c924: pick a random living, able party member */
 #include "chars.h"
 int rand(void);
 #define M000718f0_hO (*(unsigned short *)((char *)&B000718f0_hO)) /* STANDIN: the first bytes of the object */
 
 #define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * 0x248))
-int FUN_0002c924(void)
+int party_random_able_member(void)
 {
     int k, start;
     start = ((unsigned)rand() << 2) >> 15;
@@ -273,11 +273,11 @@ int FUN_0002c924(void)
 #undef CH10
 /* ---- from build/var/mod/parts/p2ca2c.c */
 /* MATCH (round 47): the record pointer is `p = &B000718e0_iO[i]` at the loop top of an index loop (recipes 127 / 144), struct PC from include/records.h. The stepped pointer in the for clauses put `mov eax, OFFSET` ahead of the hoisted load of n; as a strength-reduction temp its initialiser follows it, as in the original. Earlier notes (rounds 40-41: `for (...; i < 4 && r == -1; ...)`, q = p for the cases) still hold. */
-/* FUN_0002ca2c @ 0002ca2c: first able party member that meets condition n (alignment, high/low ability, race, gender, class), -1 if none */
+/* party_find_by_condition @ 0002ca2c: first able party member that meets condition n (alignment, high/low ability, race, gender, class), -1 if none */
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 
-int FUN_0002ca2c(int n)
+int party_find_by_condition(int n)
 {
     int r, i; struct PC *p, *q;
     r = -1;
@@ -327,33 +327,33 @@ int FUN_0002ca2c(int n)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p2cd48.c */
-extern int FUN_0002c1dc(int i); /* module prototype */
+extern int quest_flag_test(int i); /* module prototype */
 extern void hud_party_say(int i, int s); /* module prototype */
-extern int FUN_0002c924(void); /* module prototype */
-extern int FUN_0002ca2c(int n); /* module prototype */
-/* FUN_0002cd48 @ 0002cd48: unless flag f (+0x80) is already set, say the first of up to four lines whose condition t holds (t == 0x21: always, by the party leader), then set the flag (FUN_0002c924 takes no arguments: the pushed s is the second argument of hud_party_say) */
+extern int party_random_able_member(void); /* module prototype */
+extern int party_find_by_condition(int n); /* module prototype */
+/* FUN_0002cd48 @ 0002cd48: unless flag f (+0x80) is already set, say the first of up to four lines whose condition t holds (t == 0x21: always, by the party leader), then set the flag (party_random_able_member takes no arguments: the pushed s is the second argument of hud_party_say) */
  
 extern int B00072200_ew[8];
 void FUN_0002cd48(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4)
 {
     int r, s;
     if (f != -1) f += 0x80;
-    if (f == -1 || !FUN_0002c1dc(f)) {
+    if (f == -1 || !quest_flag_test(f)) {
         s = s1 + 0x292;
-        if (t1 == 0x21) hud_party_say(FUN_0002c924(), s);
-        else if ((r = FUN_0002ca2c(t1)) != -1) hud_party_say(r, s);
+        if (t1 == 0x21) hud_party_say(party_random_able_member(), s);
+        else if ((r = party_find_by_condition(t1)) != -1) hud_party_say(r, s);
         else {
             s = s2 + 0x292;
-            if (t2 == 0x21) hud_party_say(FUN_0002c924(), s);
-            else if ((r = FUN_0002ca2c(t2)) != -1) hud_party_say(r, s);
+            if (t2 == 0x21) hud_party_say(party_random_able_member(), s);
+            else if ((r = party_find_by_condition(t2)) != -1) hud_party_say(r, s);
             else {
                 s = s3 + 0x292;
-                if (t3 == 0x21) hud_party_say(FUN_0002c924(), s);
-                else if ((r = FUN_0002ca2c(t3)) != -1) hud_party_say(r, s);
+                if (t3 == 0x21) hud_party_say(party_random_able_member(), s);
+                else if ((r = party_find_by_condition(t3)) != -1) hud_party_say(r, s);
                 else {
                     s = s4 + 0x292;
-                    if (t4 == 0x21) hud_party_say(FUN_0002c924(), s);
-                    else if ((r = FUN_0002ca2c(t4)) != -1) hud_party_say(r, s);
+                    if (t4 == 0x21) hud_party_say(party_random_able_member(), s);
+                    else if ((r = party_find_by_condition(t4)) != -1) hud_party_say(r, s);
                 }
             }
         }
@@ -363,12 +363,12 @@ void FUN_0002cd48(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4,
 
 /* ---- from build/var/mod/parts/p2ce68.c */
 extern void hud_party_say(int i, int s); /* module prototype */
-extern int FUN_0002ca2c(int n); /* module prototype */
+extern int party_find_by_condition(int n); /* module prototype */
 extern void FUN_0002cd48(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4); /* module prototype */
 extern int B00072200_ew[8];
 extern unsigned DAT_0005bf44;
-extern void FUN_0003d9fc(void);
-extern int FUN_0001f4b0(int), FUN_00024a60(char *);
+extern void party_elf_vision(void);
+extern int party_has_item(int), party_find_npc(char *);
 
 
 
@@ -389,7 +389,7 @@ void FUN_0002ce68(void)
         break;
     case 4:
         f = 0x84;
-        r = FUN_0002c1dc(f); /* STANDIN: named test result (allocation order) */
+        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
         if (!r) {
             FUN_0002cd48(4, 33, 8, -1, -1, -1, -1, -1, -1);
             FUN_0002cd48(-1, 33, 9, -1, -1, -1, -1, -1, -1);
@@ -409,7 +409,7 @@ void FUN_0002ce68(void)
         break;
     case 10:
         f = 0x4b;
-        if (FLAG(f)) FUN_0002cd48(10, 26, 21, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (FLAG(f)) FUN_0002cd48(10, 26, 21, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
         SETF(0x8a);
         break;
     case 12:
@@ -431,7 +431,7 @@ void FUN_0002ce68(void)
     case 17:
     case 18:
         f = 0x92;
-        if (!FLAG(f)) { /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (!FLAG(f)) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
             FUN_0002cd48(18, 33, 37, -1, -1, -1, -1, -1, -1);
             if (DAT_0005bf44 != 0x12) FUN_0002cd48(-1, 33, 38, -1, -1, -1, -1, -1, -1);
         }
@@ -442,14 +442,14 @@ void FUN_0002ce68(void)
     case 20:
         f = 0x55; SETF(f);
         f = 0x4c;
-        if (FLAG(f) == 1) { /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (FLAG(f) == 1) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
             f = 0x30;
-            if (!FUN_0002c1dc(f)) FUN_0002cd48(20, 33, 41, -1, -1, -1, -1, -1, -1);
+            if (!quest_flag_test(f)) FUN_0002cd48(20, 33, 41, -1, -1, -1, -1, -1, -1);
         }
         break;
     case 21:
         f = 0x49;
-        if (FLAG(f)) FUN_0002cd48(-1, 33, 43, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (FLAG(f)) FUN_0002cd48(-1, 33, 43, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
         else FUN_0002cd48(-1, 33, 42, -1, -1, -1, -1, -1, -1);
         break;
     case 22:
@@ -469,7 +469,7 @@ void FUN_0002ce68(void)
         break;
     case 28:
         f = 0x4b;
-        r = FUN_0002c1dc(f); /* STANDIN: named test result (allocation order) */
+        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
         if (r) FUN_0002cd48(28, 33, 54, -1, -1, -1, -1, -1, -1);
         SETF(0x9c);
         break;
@@ -477,7 +477,7 @@ void FUN_0002ce68(void)
         FUN_0002cd48(29, 33, 55, -1, -1, -1, -1, -1, -1);
         break;
     case 32:
-        FUN_0003d9fc();
+        party_elf_vision();
         break;
     case 36:
         FUN_0002cd48(36, 25, 63, -1, -1, -1, -1, -1, -1);
@@ -493,7 +493,7 @@ void FUN_0002ce68(void)
         break;
     case 41:
         f = 0x4d;
-        if (FLAG(f) == 1) FUN_0002cd48(41, 33, 68, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (FLAG(f) == 1) FUN_0002cd48(41, 33, 68, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
         else FUN_0002cd48(41, 33, 69, -1, -1, -1, -1, -1, -1);
         break;
     case 42:
@@ -504,7 +504,7 @@ void FUN_0002ce68(void)
         break;
     case 44:
         f = 0xac;
-        if (!FLAG(f) && (FUN_0002ca2c(0x1b) != -1 || FUN_0002ca2c(0) != -1)) { /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (!FLAG(f) && (party_find_by_condition(0x1b) != -1 || party_find_by_condition(0) != -1)) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
             FUN_0002cd48(44, 27, 72, 0, 72, -1, -1, -1, -1);
             FUN_0002cd48(-1, 33, 73, -1, -1, -1, -1, -1, -1);
         }
@@ -515,19 +515,19 @@ void FUN_0002ce68(void)
         break;
     case 46:
         f = 0x3e;
-        r = FUN_0002c1dc(f); /* STANDIN: named test result (allocation order) */
+        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
         if (!r) {
             f = 0x4e;
-            if (FLAG(f) == 1) FUN_0002cd48(-1, 33, 76, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+            if (FLAG(f) == 1) FUN_0002cd48(-1, 33, 76, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
             else FUN_0002cd48(-1, 33, 141, -1, -1, -1, -1, -1, -1);
         }
         break;
     case 47:
         f = 0xaf;
-        r = FUN_0002c1dc(f); /* STANDIN: named test result (allocation order) */
+        r = quest_flag_test(f); /* STANDIN: named test result (allocation order) */
         if (!r) {
             FUN_0002cd48(47, 33, 78, -1, -1, -1, -1, -1, -1);
-            if (FUN_0001f4b0(0x74) && FUN_0001f4b0(0x5c) && FUN_0001f4b0(0x76) && FUN_0001f4b0(0x8b) && FUN_0001f4b0(0x77)) FUN_0002cd48(-1, 33, 79, -1, -1, -1, -1, -1, -1);
+            if (party_has_item(0x74) && party_has_item(0x5c) && party_has_item(0x76) && party_has_item(0x8b) && party_has_item(0x77)) FUN_0002cd48(-1, 33, 79, -1, -1, -1, -1, -1, -1);
             else FUN_0002cd48(-1, 33, 80, -1, -1, -1, -1, -1, -1);
         }
         break;
@@ -541,7 +541,7 @@ void FUN_0002ce68(void)
         FUN_0002cd48(50, 21, 83, -1, -1, -1, -1, -1, -1);
         break;
     case 51:
-        hud_party_say(FUN_00024a60("IRMGARDE"), 0x2e6);
+        hud_party_say(party_find_npc("IRMGARDE"), 0x2e6);
         break;
     case 52:
         FUN_0002cd48(52, 10, 85, -1, -1, -1, -1, -1, -1);
@@ -557,8 +557,8 @@ void FUN_0002ce68(void)
         break;
     case 56:
         f = 0x2b;
-        if (FLAG(f) == 1 && !FUN_0002c1dc(0x4a)) FUN_0002cd48(56, 33, 89, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
-        else if (FUN_0002c1dc(0x4a) == 1) FUN_0002cd48(56, 33, 90, -1, -1, -1, -1, -1, -1);
+        if (FLAG(f) == 1 && !quest_flag_test(0x4a)) FUN_0002cd48(56, 33, 89, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+        else if (quest_flag_test(0x4a) == 1) FUN_0002cd48(56, 33, 90, -1, -1, -1, -1, -1, -1);
         SETF(0xb8);
         break;
     case 57:
@@ -569,16 +569,16 @@ void FUN_0002ce68(void)
         break;
     case 59:
         f = 0x38;
-        if (FUN_0002c1dc(f)) FUN_0002cd48(59, 33, 93, -1, -1, -1, -1, -1, -1);
+        if (quest_flag_test(f)) FUN_0002cd48(59, 33, 93, -1, -1, -1, -1, -1, -1);
         break;
     case 60:
         f = 0x4a;
-        if (FLAG(f) == 1) FUN_0002cd48(60, 33, 95, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (FLAG(f) == 1) FUN_0002cd48(60, 33, 95, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
         else FUN_0002cd48(60, 30, 94, -1, -1, -1, -1, -1, -1);
         break;
     case 61:
         f = 0xbd;
-        if (FUN_0002c1dc(f)) break;
+        if (quest_flag_test(f)) break;
         FUN_0002cd48(61, 33, 96, -1, -1, -1, -1, -1, -1);
     case 104:
         FUN_0002cd48(-1, 33, 137, -1, -1, -1, -1, -1, -1);
@@ -621,12 +621,12 @@ void FUN_0002ce68(void)
         break;
     case 74:
         f = 0x9;
-        if (FLAG(f) == 1) { /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
-            f = 0xca; FUN_0002c124(f); /* STANDIN: expanded call instead of SETF (allocation order) */
+        if (FLAG(f) == 1) { /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
+            f = 0xca; quest_flag_set(f); /* STANDIN: expanded call instead of SETF (allocation order) */
             break;
         }
         f = 0x50;
-        if (FUN_0002c1dc(f) == 1) FUN_0002cd48(74, 33, 107, -1, -1, -1, -1, -1, -1);
+        if (quest_flag_test(f) == 1) FUN_0002cd48(74, 33, 107, -1, -1, -1, -1, -1, -1);
         else FUN_0002cd48(74, 33, 106, -1, -1, -1, -1, -1, -1);
         break;
     case 75:
@@ -637,28 +637,28 @@ void FUN_0002ce68(void)
         break;
     case 77:
         f = 0x17;
-        if (FUN_0002c1dc(f) == 1) FUN_0002cd48(77, 27, 113, 0, 113, 33, 114, -1, -1);
+        if (quest_flag_test(f) == 1) FUN_0002cd48(77, 27, 113, 0, 113, 33, 114, -1, -1);
         break;
     case 78:
         FUN_0002cd48(78, 33, 115, -1, -1, -1, -1, -1, -1);
         break;
     case 79:
-        if (FUN_0001f4b0(0x72)) {
-            f = 0xcf; FUN_0002c124(f); /* STANDIN: expanded call instead of SETF (allocation order) */
+        if (party_has_item(0x72)) {
+            f = 0xcf; quest_flag_set(f); /* STANDIN: expanded call instead of SETF (allocation order) */
             break;
         }
         FUN_0002cd48(79, 33, 116, -1, -1, -1, -1, -1, -1);
         break;
     case 80:
-        if (FUN_0001f4b0(0x72)) FUN_0002cd48(80, 33, 117, -1, -1, -1, -1, -1, -1);
+        if (party_has_item(0x72)) FUN_0002cd48(80, 33, 117, -1, -1, -1, -1, -1, -1);
         break;
     case 81:
         f = 0xd1;
-        if (!FUN_0002c1dc(f)) FUN_0002cd48(-1, 33, 118, -1, -1, -1, -1, -1, -1);
+        if (!quest_flag_test(f)) FUN_0002cd48(-1, 33, 118, -1, -1, -1, -1, -1, -1);
         break;
     case 84:
         f = 0x28;
-        if (!FLAG(f) || !FUN_0002c1dc(0x28)) FUN_0002cd48(84, 33, 124, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded FUN_0002c1dc call (allocation order) */
+        if (!FLAG(f) || !quest_flag_test(0x28)) FUN_0002cd48(84, 33, 124, -1, -1, -1, -1, -1, -1); /* STANDIN: macro, not the expanded quest_flag_test call (allocation order) */
         break;
     case 85:
         FUN_0002cd48(85, 33, 125, -1, -1, -1, -1, -1, -1);
@@ -730,17 +730,17 @@ void FUN_0002ce68(void)
 #undef SETF
 #undef RND
 /* ---- from build/var/mod/parts/p2e4a0.c */
-/* FUN_0002e4a0 @ 0002e4a0: expire the five per-character timers (the record offset is written as one
+/* party_expire_hand_timers @ 0002e4a0: expire the five per-character timers (the record offset is written as one
    parenthesised expression so it folds into the displacement) */
-/* FUN_0002e4a0 @ 0002e4a0: expire the five per-character timers */
+/* party_expire_hand_timers @ 0002e4a0: expire the five per-character timers */
 #include "chars.h"
-extern unsigned FUN_00029cc4(void);
+extern unsigned clock_game_ticks(void);
 #define B000719eb_cp (*(unsigned *)((char *)&B000718e0_iO + 267)) /* STANDIN: view, B000718e0_iO + 0x10b */
 #define B00071a7e_dD (*(unsigned *)((char *)&B000718e0_iO + 414)) /* STANDIN: view, B000718e0_iO + 0x19e */
   extern unsigned char DAT_0005cf5a[];
-void FUN_0002e4a0(void)
+void party_expire_hand_timers(void)
 {
-    unsigned t = FUN_00029cc4();
+    unsigned t = clock_game_ticks();
     int k, j;
     for (k = 0; k < 4; k++) {
         if (!(*(unsigned short *)((char *)&M000718f0_hO + k * 0x248) & 0x8000)) {
@@ -756,32 +756,32 @@ void FUN_0002e4a0(void)
 
 /* ---- from build/var/mod/parts/p2e534.c */
 /* hud_expire_spell_panels @ 0002e534 */
-extern unsigned FUN_00029cc4(void);
+extern unsigned clock_game_ticks(void);
 extern unsigned DAT_0005d8b8, DAT_0005d8bc; extern unsigned char DAT_0005d681, DAT_0005d682;
 void hud_expire_spell_panels(void)
 {
-    unsigned t = FUN_00029cc4();
+    unsigned t = clock_game_ticks();
     if (DAT_0005d8b8 && t >= DAT_0005d8b8) { DAT_0005d8b8 = 0; if (DAT_0005d681) DAT_0005d681 = 2; }
     if (DAT_0005d8bc && t >= DAT_0005d8bc) { DAT_0005d8bc = 0; if (DAT_0005d682) DAT_0005d682 = 2; }
 }
 
 /* ---- from build/var/mod/parts/p2e594.c */
-/* FUN_0002e594 @ 0002e594: poison and disease tick for the living party members: damage them and post "<name> FEELS THE EFFECT OF POISON/DISEASE." (poison only every fourth tick for members with slow poison) */
+/* party_poison_disease_tick @ 0002e594: poison and disease tick for the living party members: damage them and post "<name> FEELS THE EFFECT OF POISON/DISEASE." (poison only every fourth tick for members with slow poison) */
 #include <string.h>
 #define DAT_0005759c ((char *)DAT_0005759c)
 #define M000718e0_iO ((struct CHR *)&B000718e0_iO)
 #define pf_ticks ((int (*)(void))pf_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
  extern char B00064580_eK[2048], *DAT_0005bed8, *DAT_0005bedc; extern int DAT_0005cf54; extern unsigned char DAT_0005cf59;
-extern void FUN_0001cd44(int, int); 
-void FUN_0002e594(int t)
+extern void combat_damage_member(int, int); 
+void party_poison_disease_tick(int t)
 {
     int i;
     for (i = 0; i < 4; i++) {
         if (M000718e0_iO[i].st & 0xc000) continue;
         if (M000718e0_iO[i].st & 0x800) {
             if (M000718e0_iO[i].slow && t % 4) return;
-            FUN_0001cd44(i, 1);
+            combat_damage_member(i, 1);
             strcpy(DAT_0005759c, M000718e0_iO[i].name);
             strcat(DAT_0005759c, DAT_0005bed8);
             DAT_0005cf54 = pf_ticks() + 0x5a;
@@ -789,7 +789,7 @@ void FUN_0002e594(int t)
             DAT_0005cf59 = 1;
         }
         if (M000718e0_iO[i].st & 0x400) {
-            FUN_0001cd44(i, 3);
+            combat_damage_member(i, 3);
             strcpy(DAT_0005759c, M000718e0_iO[i].name);
             strcat(DAT_0005759c, DAT_0005bedc);
             DAT_0005cf54 = pf_ticks() + 0x5a;
@@ -803,15 +803,15 @@ void FUN_0002e594(int t)
 #undef M000718e0_iO
 #undef pf_ticks
 /* ---- from build/var/mod/parts/p2e74c.c */
-/* FUN_0002e74c @ 0002e74c: set the game clock and its last-update mark */
+/* clock_set @ 0002e74c: set the game clock and its last-update mark */
 extern int DAT_0005a7e4, DAT_0005bf50;
-void FUN_0002e74c(int t) { DAT_0005a7e4 = t; DAT_0005bf50 = t; }
+void clock_set(int t) { DAT_0005a7e4 = t; DAT_0005bf50 = t; }
 
 /* ---- from build/var/mod/parts/p2e75c.c */
-extern void FUN_0002e594(int t); /* module prototype */
-/* FUN_0002e75c @ 0002e75c: advance the game clock: every 0x438 ticks an hour passes (healing, hunger), every 0x21c ticks the torch flickers */
+extern void party_poison_disease_tick(int t); /* module prototype */
+/* clock_advance_time @ 0002e75c: advance the game clock: every 0x438 ticks an hour passes (healing, hunger), every 0x21c ticks the torch flickers */
 struct ST { unsigned char f : 8; };
-extern void sky_hourly_update(void); extern int FUN_0001f2d4(int, int);
+extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
 #define B000719a1_bm (*(struct ST *)((char *)&B000718e0_iO + 193)) /* STANDIN: view, B000718e0_iO + 0xc1 */
 #define B000718fc_i0 (*(short *)((char *)&B000718e0_iO + 28)) /* STANDIN: view, B000718e0_iO + 0x1c */
 #define B000718fe_ar (*(short *)((char *)&B000718e0_iO + 30)) /* STANDIN: view, B000718e0_iO + 0x1e */
@@ -820,7 +820,7 @@ extern int DAT_0005bf58, DAT_0005bf50, DAT_0005bf54, DAT_0005a7e4; extern unsign
 #define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
 #define HP(o) (*(short *)((char *)&B000718fc_i0 + (o)))
 #define MAXHP(o) (*(short *)((char *)&B000718fe_ar + (o)))
-void FUN_0002e75c(void)
+void clock_advance_time(void)
 {
     int d, k, off;
     if (DAT_0005bf58 == -1) {
@@ -847,7 +847,7 @@ void FUN_0002e75c(void)
                 }
             }
             for (k = 0, off = 0; k < 4; k++, off += 0x248) {
-                if ((CH16(off) < 0x4000 || *((unsigned char *)&B000718f4_h3 + off) != 5) && FUN_0001f2d4(k, 0x47) && HP(off) < MAXHP(off)) {
+                if ((CH16(off) < 0x4000 || *((unsigned char *)&B000718f4_h3 + off) != 5) && party_wears_ring(k, 0x47) && HP(off) < MAXHP(off)) {
                     DAT_0005cf5a[k] = 1;
                     HP(off)++;
                 }
@@ -856,7 +856,7 @@ void FUN_0002e75c(void)
     }
     if (DAT_0005a7e4 - DAT_0005bf54 > 0x21c) {
         DAT_0005bf54 = DAT_0005a7e4;
-        FUN_0002e594(DAT_0005bf58);
+        party_poison_disease_tick(DAT_0005bf58);
         DAT_0005bf58 = (DAT_0005bf58 + 1) % 4;
     }
 }
@@ -950,10 +950,10 @@ void gfx_present_page(void) { gfx_page_show(DAT_0005c050); DAT_0005c050 ^= 1; }
 /* hud_draw_hand_button @ 0002ea90: draw the hand button h of party member i (item picture or the bare-hand glyph) in palette state st (-1: derive it) */
 #include "world.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
-#define FUN_00029cc4 ((int (*)(void))FUN_00029cc4)
+#define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void pf_video_fill_rect(int, int, int, int, int), gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_frame(int, int, int, int, unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
-extern int FUN_00034478(int, int);  extern char *str_int_to_dec(int);
+extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
  extern short DAT_00056dae; extern int B000758dc_cl, DAT_0005cf60[]; extern unsigned char DAT_0005cf70[], DAT_0005cf68;
 #define CH(i, o) (M000718e0_iO + (i) * 0x248 + (o))
 void hud_draw_hand_button(int i, int h, int st)
@@ -970,7 +970,7 @@ void hud_draw_hand_button(int i, int h, int st)
         if (((char *)B000755d8_aw)[*(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x37]) st = 5;
         if (*(short *)(((char *)B000755d8_aw) + *(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x32)) st = 5;
     }
-    if (!FUN_00034478(i, h)) st = 0;
+    if (!member_hand_usable(i, h)) st = 0;
     it = *(short *)CH(i, 0x5c + h * 2);
     if (it != -1) {
         if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)B000755d8_aw) + it * 0x41 + 0x2d), 1));
@@ -985,7 +985,7 @@ void hud_draw_hand_button(int i, int h, int st)
     }
     if (DAT_0005cf68 / 2 == i && DAT_0005cf68 % 2 == h) gfx_draw_frame(0x114, y, 0x20, 0x10, 0x43);
     if (*(int *)CH(i, 0x19e + h * 4)) {
-        if (FUN_00029cc4() > *(int *)CH(i, 0x19e + h * 4)) *(int *)CH(i, 0x19e + h * 4) = 0;
+        if (clock_game_ticks() > *(int *)CH(i, 0x19e + h * 4)) *(int *)CH(i, 0x19e + h * 4) = 0;
         else {
             gfx_draw_res(0, 0x114, y, B000758dc_cl + 0x5c, 0);
             text_draw_centred(0x120, y, 0x10, str_int_to_dec(*(int *)CH(i, 0x1aa + h * 4)), 0);
@@ -994,7 +994,7 @@ void hud_draw_hand_button(int i, int h, int st)
 }
 
 #undef M000718e0_iO
-#undef FUN_00029cc4
+#undef clock_game_ticks
 #undef res_get
 #undef CH
 /* ---- from build/var/mod/parts/p2edac.c */
@@ -1081,10 +1081,10 @@ void snd_start_area_music(void)
 extern void snd_start_area_music(void); /* module prototype */
 /* snd_update_ambient @ 0002f120: ambient sound/music for the current area */
 int rand(void);
-extern int FUN_0003b1bc(void), snd_music_get_song(void); extern void snd_music_switch(int, int), snd_music_start(int), snd_music_set_volume(int), snd_music_set_tempo(int);
+extern int mon_nearest_hostile_dist(void), snd_music_get_song(void); extern void snd_music_switch(int, int), snd_music_start(int), snd_music_set_volume(int), snd_music_set_tempo(int);
 void snd_update_ambient(void)
 {
-    int n = FUN_0003b1bc();
+    int n = mon_nearest_hostile_dist();
     if (n > 1) {
         if (snd_music_get_song() != 1) {
             if (snd_music_get_song() == 2) snd_music_switch(1, 0x9c4);
@@ -1171,11 +1171,11 @@ void view_render_frame(void)
 
 #undef res_get
 /* ---- from build/var/mod/parts/p2f3fc.c */
-/* FUN_0002f3fc @ 0002f3fc: status icon of party member i */
+/* party_status_icon @ 0002f3fc: status icon of party member i */
 #include "chars.h"
 
 #define CH10(i) (*(unsigned short *)((char *)&M000718f0_hO + (i) * 0x248))
-int FUN_0002f3fc(int i)
+int party_status_icon(int i)
 {
     int r = 2;
     if (CH10(i) & 0x4000) r = 0;
@@ -1189,14 +1189,14 @@ int FUN_0002f3fc(int i)
 #undef CH10
 /* ---- from build/var/mod/parts/p2f494.c */
 extern void hud_draw_hand_button(int i, int h, int st); /* module prototype */
-extern int FUN_0002f3fc(int i); /* module prototype */
+extern int party_status_icon(int i); /* module prototype */
 #define DAT_0005d681 ((unsigned char *)&DAT_0005d681)
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
 #define res_get ((int *(*)(int, int))res_get)
 /* hud_draw_party_panels @ 0002f494: redraw the dirty party portraits: dead marker or face, health bar, status overlays and hands, then flip each slot */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_centred(int, int, int, char *, int), hud_draw_caster_icon(int, int), gfx_page_copy_region(int, int, int, int, int), FUN_00033024(int, int);
 
-extern int FUN_0001ef14(int);
+extern int party_effective_hp(int);
 extern char *str_int_to_dec(int);
 extern int DAT_0005c050; extern unsigned char DAT_0005cf5a[], DAT_0005d682, DAT_0005cf70[];
 extern int B000758dc_cl, DAT_0005c034, B000758e4_h7, DAT_0005d8a8[];
@@ -1223,13 +1223,13 @@ void hud_draw_party_panels(int flip)
             else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, res_get(p, vis));
         } else {
             if (vis) {
-                r = FUN_0002f3fc(k);
+                r = party_status_icon(k);
                 face = (signed char)RB(0x12) + (RB(0x13) * 0x17 + B000758e4_h7);
                 if (RW(0x10) & 0x100) face += 0x2e;
                 gfx_draw_res(0, 0x136, y + 1, B000758dc_cl + 0x24 + DAT_0005c034, 0);
                 gfx_draw_res_remap(0, 0x138, y + 4, face, 1, DAT_0005cf70 + r * 0x100);
                 if (RW(0x10) < 0x4000) {
-                    pct = (FUN_0001ef14(k) * 0x50 + (RS(0x1e) >> 1)) / RS(0x1e);
+                    pct = (party_effective_hp(k) * 0x50 + (RS(0x1e) >> 1)) / RS(0x1e);
                     yy = y + 0x30;
                     if (pct > 0x50) pf_video_fill_rect(0x138, yy, 0x50, 4, 0x1b);
                     else {
@@ -1246,7 +1246,7 @@ void hud_draw_party_panels(int flip)
                 }
             }
             if (DAT_0005d681[k / 2] && DAT_0005d8a8[k / 2] == k) hud_draw_caster_icon(k, 4);
-            else hud_draw_caster_icon(k, FUN_0002f3fc(k));
+            else hud_draw_caster_icon(k, party_status_icon(k));
             hud_draw_hand_button(k, 0, -1);
             hud_draw_hand_button(k, 1, -1);
         }
@@ -1289,7 +1289,7 @@ extern void hud_draw_view_frame(void); /* module prototype */
 extern void snd_update_ambient(void); /* module prototype */
 extern void view_render_frame(void); /* module prototype */
 extern void hud_draw_party_panels(int flip); /* module prototype */
-#define FUN_00029cc4 ((int (*)(void))FUN_00029cc4)
+#define clock_game_ticks ((int (*)(void))clock_game_ticks)
 /* Module 0002f820..0002fb80: FUN_0002f820, FUN_0002f86c (switch; its jump table sits between the two), view_set_palette_set (early return jumps to FUN_0002f86c's ret; the tail call to view_redraw_screen falls through), view_redraw_screen. The palette-colour calls of view_redraw_screen go through the helper macros Q1/Q2: their argument p is the stack temporary the original stores and reloads */
 /* view_redraw_screen @ 0002f8fc: redraw the whole main screen: frame, compass, view, panels, palette and the cursor; then flip pages */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
@@ -1321,7 +1321,7 @@ extern int DAT_0005c018, DAT_0005c01c;
 void view_redraw_screen(void);
 void FUN_0002f86c(void)
 {
-    if (FUN_00029cc4() > DAT_0005c01c + 0xb4) {
+    if (clock_game_ticks() > DAT_0005c01c + 0xb4) {
         switch (DAT_0005c018) {
         case 4:
             FUN_000102a8(0x2d);
@@ -1336,7 +1336,7 @@ void FUN_0002f86c(void)
             FUN_000102a8(0x31);
         }
         DAT_0005c018++;
-        DAT_0005c01c = FUN_00029cc4();
+        DAT_0005c01c = clock_game_ticks();
     }
 }
 
@@ -1413,7 +1413,7 @@ void view_redraw_screen(void)
     DAT_0005cf58 = 0;
 }
 
-#undef FUN_00029cc4
+#undef clock_game_ticks
 #undef Q1
 #undef Q2
 /* ---- from build/var/mod/parts/p2fb80.c */
@@ -1423,13 +1423,13 @@ extern void hud_msg_expire(void); /* module prototype */
 /* FUN_0002fb80 @ 0002fb80: pause the game until P is pressed again */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void FUN_00029ccc(int), pf_key_get(void), FUN_00029cf4(void); extern int pf_ticks(void), pf_key_peek(void);
+extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); extern int pf_ticks(void), pf_key_peek(void);
 extern unsigned char DAT_0005bf38, DAT_0005cf59; extern int DAT_0005cf54; extern char B00064580_eK[2048], *PTR_s_Game_is_paused_0005bee0; extern short B0006457c_bO;
 void FUN_0002fb80(void)
 {
     char *s;
     DAT_0005bf38 = 0;
-    FUN_00029ccc(0);
+    clock_state_push(0);
     s = PTR_s_Game_is_paused_0005bee0;
     DAT_0005cf54 = pf_ticks() + 0x5a;
     strcpy(B00064580_eK, s);
@@ -1440,7 +1440,7 @@ void FUN_0002fb80(void)
     pf_key_get();
     DAT_0005cf54 = pf_ticks() - 1;
     hud_msg_expire();
-    FUN_00029cf4();
+    clock_state_pop();
     DAT_0005bf38 = 1;
     B0006457c_bO = 0;
 }
@@ -1449,9 +1449,9 @@ void FUN_0002fb80(void)
 extern void hud_msg_draw(void); /* module prototype */
 extern void hud_msg_expire(void); /* module prototype */
 extern void FUN_0002ce68(void); /* module prototype */
-extern void FUN_0002e4a0(void); /* module prototype */
+extern void party_expire_hand_timers(void); /* module prototype */
 extern void hud_expire_spell_panels(void); /* module prototype */
-extern void FUN_0002e75c(void); /* module prototype */
+extern void clock_advance_time(void); /* module prototype */
 extern void snd_update_ambient(void); /* module prototype */
 extern void view_render_frame(void); /* module prototype */
 extern void hud_draw_party_panels(int flip); /* module prototype */
@@ -1467,7 +1467,7 @@ char *strcpy(char *, const char *);
 void *memset(void *, int, unsigned); int sprintf(char *, const char *, ...);
 extern int pf_key_is_down(int), pf_key_peek(void), pf_shift_state(int), pf_ticks(void), kbd_take_space(void);
 extern void mouse_poll_move_input(void), FUN_00017874(void), FUN_000177a0(void);
-extern void sys_frame_mark(void), FUN_0001893c(void), FUN_0003e120(void), FUN_00030b40(void);
+extern void sys_frame_mark(void), party_expire_effects(void), party_motion_update(void), FUN_00030b40(void);
 extern void gfx_page_show(int), snd_sfx_flush_queue(void), FUN_000180ac(void);
 extern void ui_click_dispatch(void), mouse_toggle_capture(void);
 
@@ -1588,10 +1588,10 @@ void FUN_0002fc14(void)
         }
         B000758fc_kL = -1;
         sys_frame_mark();
-        FUN_0002e4a0();
-        FUN_0001893c();
+        party_expire_hand_timers();
+        party_expire_effects();
         hud_expire_spell_panels();
-        FUN_0003e120();
+        party_motion_update();
         FUN_00030b40();
         view_render_frame();
         gfx_page_show(DAT_0005c050);
@@ -1605,7 +1605,7 @@ void FUN_0002fc14(void)
         ui_click_dispatch();
         hud_msg_draw();
         hud_msg_expire();
-        FUN_0002e75c();
+        clock_advance_time();
         if (DAT_0005cf6c) {
             if (DAT_0005c02f) DAT_0005c658 = (DAT_0005c658 + 0x5a) % 360;
             else DAT_0005c658 = (DAT_0005c658 + 0xf) % 360;
@@ -1681,7 +1681,7 @@ extern void sys_check_disk_space(void); /* module prototype */
 /* FUN_00030440 @ 00030440: start the game: title, palette, music, load or create the party, set up the view; resume a saved game (arg) when one exists */
 void *memset(void *, int, unsigned);
 extern void sys_init(char *, int), ui_set_msgbox_style(char *, int, char), gfx_set_mode(int), gfx_set_palette(unsigned char *), FUN_00015e38(void), snd_music_set_volume(int);
-extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), FUN_00029888(void), FUN_00026cd0(void), pal_load(unsigned char *, int, int, char *, int);
+extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), FUN_00029888(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
 extern void sys_quit_enable(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), res_lock(char *, int), mouse_init_cursor(void), cursor_show(void), FUN_000281b4(int);
 extern char *DAT_0005f050; extern int B000758dc_cl;
 extern unsigned char DAT_0005c054[], DAT_00059e39; extern int DAT_0005c034, DAT_0005c050, B00072224_hh, DAT_0005a7e8; extern unsigned DAT_0005cf4c;
@@ -1703,7 +1703,7 @@ void FUN_00030440(int arg)
     sintab_load();
     if (!r) FUN_00029888();
     else {
-        FUN_00026cd0();
+        party_load_chars();
         gfx_clear_both_pages();
     }
     pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);

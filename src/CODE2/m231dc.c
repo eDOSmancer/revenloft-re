@@ -336,7 +336,7 @@ int cine_open_file(int n)
 extern int cine_open_file(int n); /* module prototype */
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)
 /* cine_begin @ 00023ad8: set up scene *mode: save the audio state (except mode 12), adjust the mode to the party, open its data stream */
-extern void FUN_00029ccc(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
+extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
 extern unsigned char B000718e0_iO[];
 #define B000718f0_hO ((char *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
  extern int B00062c10_h8, DAT_00057f78, DAT_00057f88, DAT_00057f94, DAT_00057fa4, DAT_00057fa0, DAT_00057fb0, DAT_00057f7c, DAT_00057fac;
@@ -347,7 +347,7 @@ void cine_begin(int *pmode, int *a, int *b, int *c, int *d)
 {
     int v4, v2, v1, v3, mode, n, k, fd;
     mode = *pmode;
-    FUN_00029ccc(0);
+    clock_state_push(0);
     if (mode != 0xc) {
         v1 = snd_music_get_song();
         v2 = snd_music_get_group();
@@ -397,8 +397,8 @@ extern void FUN_000231dc(void); /* module prototype */
 /* cine_end @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
 void *memset(void *, int, unsigned);
 extern void mem_free(void *), pf_file_close(int), FUN_0001ec1c(void), snd_sfx_stop(void), snd_music_fade_out(int), gfx_clear_both_pages(void), gfx_set_palette(unsigned char *), cursor_show(void);
-extern void FUN_0002c124(int), snd_music_wait_fade(void), snd_music_stop(void), FUN_000281b4(int), FUN_00025050(int), pal_load(unsigned char *, int, int, char *, int);
-extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), FUN_00029cf4(void);
+extern void quest_flag_set(int), snd_music_wait_fade(void), snd_music_stop(void), FUN_000281b4(int), party_give_item(int), pal_load(unsigned char *, int, int, char *, int);
+extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), clock_state_pop(void);
 extern int snd_music_get_group(void);
  extern int DAT_00057f7c, DAT_0005c658, DAT_0005c034;
 extern short B000755d0_ao;
@@ -419,7 +419,7 @@ void cine_end(int sc, int s, int v, int f, int p)
     gfx_set_palette(DAT_0005c054);
     cursor_show();
     switch (sc) {
-    case 1: FUN_0002c124(0x2b); break;
+    case 1: quest_flag_set(0x2b); break;
     case 2: case 3: case 4: case 5:
         B000755d2_ai = 0x16; B000755d6_ae = 0xd; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0;
         snd_music_wait_fade(); snd_music_stop(); s = -2; FUN_000281b4(0xc);
@@ -430,7 +430,7 @@ void cine_end(int sc, int s, int v, int f, int p)
         break;
     case 7:
         B000755d2_ai = 2; B000755d6_ae = 0x41; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; DAT_0005c658 = 0x10e;
-        snd_music_wait_fade(); snd_music_stop(); FUN_000281b4(0xb); FUN_0002c124(0x25); FUN_00025050(0x6e); s = -2; FUN_000231dc();
+        snd_music_wait_fade(); snd_music_stop(); FUN_000281b4(0xb); quest_flag_set(0x25); party_give_item(0x6e); s = -2; FUN_000231dc();
         break;
     case 9:
         B000755d2_ai = 0x15; B000755d6_ae = 0x2b; DAT_0005c658 = 0xb4;
@@ -449,10 +449,10 @@ void cine_end(int sc, int s, int v, int f, int p)
             }
         }
         view_redraw_screen();
-        FUN_00029cf4();
+        clock_state_pop();
     } else {
         if (snd_music_get_group() != -1) { snd_music_fade_out(0x9c4); snd_music_wait_fade(); }
-        FUN_00029cf4();
+        clock_state_pop();
     }
 }
 
@@ -462,11 +462,11 @@ extern int cine_play_frames(void); /* module prototype */
 extern void cine_begin(int *pmode, int *a, int *b, int *c, int *d); /* module prototype */
 extern void cine_end(int sc, int s, int v, int f, int p); /* module prototype */
 /* cine_play @ 00023ef8 */
-extern int FUN_0002c1dc(int);   
+extern int quest_flag_test(int);   
 int cine_play(int a)
 {
     int l0, l1, l2, l3, r;
-    if (a == 7) { if (FUN_0002c1dc(0x25) == 1) return 0; }
+    if (a == 7) { if (quest_flag_test(0x25) == 1) return 0; }
     cine_begin(&a, &l0, &l1, &l2, &l3);
     r = cine_play_frames();
     cine_end(a, l0, l1, l2, l3);

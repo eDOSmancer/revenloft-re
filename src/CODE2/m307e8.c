@@ -51,8 +51,8 @@ int B00072220_gw;
 /* BSS end */
 extern unsigned char B000755d4_ak[4];
 extern unsigned char B000755d0_ao[4];
-/* Module: FUN_000307e8, FUN_00030850, FUN_00030994, FUN_00030a24, FUN_00030b40, FUN_00030c0c, FUN_00030cf4,
-   FUN_00030d7c, FUN_00030e08, FUN_000310b0, hud_click_member, hud_click_hand, FUN_00031704, FUN_00031880,
+/* Module: mon_grid_step_vector, mon_snap_to_grid, FUN_00030994, FUN_00030a24, FUN_00030b40, FUN_00030c0c, FUN_00030cf4,
+   party_find_thief, FUN_00030e08, FUN_000310b0, hud_click_member, hud_click_hand, FUN_00031704, FUN_00031880,
    FUN_0003195c, FUN_00031adc, FUN_00031b44, view_sprite_screen_box, ui_show_picture, FUN_00031f1c, FUN_00031f70,
    FUN_000323f4, FUN_00032894, FUN_000329cc, ui_click_push, ui_click_flush, ui_click_dispatch */
 /* names inside DAT_0005cf4c (tools/dataview.py): views of the object its module defines */
@@ -62,15 +62,15 @@ extern unsigned char B000755d0_ao[4];
 /* names inside PTR_s_NOT_ENOUGH_SPACE_IN_INVENTORY_0005d678 (tools/dataview.py): views of the object its module defines */
 #define DAT_0005d67c (*(char * *)((char *)&PTR_s_NOT_ENOUGH_SPACE_IN_INVENTORY_0005d678 + 0x4))
 /* ---- from build/var/mod/parts/p307e8.c */
-/* FUN_000307e8 and FUN_00031880 in one file (round 62 lane Z): FUN_00031880's auto initialiser cell[8] is module 0x307e8's lead data at 0x307e0 (ahead of the first function of the object); replaces src/CODE2/f307e8.c and src/CODE2/f31880.c, supersedes asmfb/w307d1.asm */
-/* FUN_000307e8 @ 000307e8: facing angle of a map entity (3-bit direction field) */
+/* mon_grid_step_vector and FUN_00031880 in one file (round 62 lane Z): FUN_00031880's auto initialiser cell[8] is module 0x307e8's lead data at 0x307e0 (ahead of the first function of the object); replaces src/CODE2/f307e8.c and src/CODE2/f31880.c, supersedes asmfb/w307d1.asm */
+/* mon_grid_step_vector @ 000307e8: facing angle of a map entity (3-bit direction field) */
 extern void FUN_0003df2c(int, int, int, int);
 struct ENT { unsigned short f0 : 3, dir : 3, rest : 10; };
 extern char B00064d80_ay[];
 #define B00064d94_aU (*(struct ENT *)((char *)&B00064d80_ay + 20)) /* STANDIN: view, B00064d80_ay + 0x14 */
 
 #define ENT(i) ((struct ENT *)((char *)&B00064d94_aU + (i) * 0x16))
-void FUN_000307e8(int i, int turn, int c, int d)
+void mon_grid_step_vector(int i, int turn, int c, int d)
 {
     int t = 0;
     int ang = ((8 - ENT(i)->dir + 4 + turn) & 7) * 45;
@@ -80,12 +80,12 @@ void FUN_000307e8(int i, int turn, int c, int d)
 
 #undef ENT
 /* ---- from build/var/mod/parts/p30850.c */
-extern void FUN_000307e8(int i, int turn, int c, int d); /* module prototype */
-/* FUN_00030850 @ 00030850: monster wander pass: centre every active wanderer in its cell (keeping its facing), then try a random step for each */
+extern void mon_grid_step_vector(int i, int turn, int c, int d); /* module prototype */
+/* mon_snap_to_grid @ 00030850: monster wander pass: centre every active wanderer in its cell (keeping its facing), then try a random step for each */
 #include "world.h"
-#define FUN_000307e8 ((void (*)(int, unsigned, int *, int *))FUN_000307e8)
+#define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
 
-extern int FUN_0003acdc(int); extern short FUN_0003d5d0(int, int, int); extern void FUN_0001e0f8(int);
+extern int mon_type_is_hostile(int); extern short FUN_0003d5d0(int, int, int); extern void mon_respawn_random_cell(int);
  extern char B00064d80_ay[];
 #define EF(k) (*(int *)(B00064d80_ay + (k) * 0x16 + 0xb))
 #define EID(k) (*(unsigned short *)(B00064d80_ay + (k) * 0x16 + 0xe))
@@ -93,40 +93,40 @@ extern int FUN_0003acdc(int); extern short FUN_0003d5d0(int, int, int); extern v
 #define EY(k) (*(int *)(B00064d80_ay + (k) * 0x16 + 4))
 struct DIR { unsigned short lo : 3, dir : 3, hi : 10; };
 #define ED(k) (*(struct DIR *)(B00064d80_ay + (k) * 0x16 + 0x14))
-void FUN_00030850(void)
+void mon_snap_to_grid(void)
 {
     int k, x, y;
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (EF(k) & 2) continue;
-        if (!FUN_0003acdc(EID(k))) continue;
+        if (!mon_type_is_hostile(EID(k))) continue;
         *(short *)(B00064d80_ay + k * 0x16) = 0x8000;
         *(short *)(B00064d80_ay + k * 0x16 + 4) = 0x8000;
         ED(k).dir &= 6;
     }
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (EF(k) & 2) continue;
-        if (!FUN_0003acdc(EID(k))) continue;
+        if (!mon_type_is_hostile(EID(k))) continue;
         x = EX(k);
         y = EY(k);
         if (FUN_0003d5d0(x, y, k) == 0) {
-            FUN_000307e8(k, (unsigned)(rand() * 8) >> 15, &x, &y);
+            mon_grid_step_vector(k, (unsigned)(rand() * 8) >> 15, &x, &y);
             x += EX(k);
             y += EY(k);
-            if (FUN_0003d5d0(x, y, k) == 0) { FUN_0001e0f8(k); continue; }
+            if (FUN_0003d5d0(x, y, k) == 0) { mon_respawn_random_cell(k); continue; }
         }
         EX(k) = x;
         EY(k) = y;
     }
 }
 
-#undef FUN_000307e8
+#undef mon_grid_step_vector
 #undef EF
 #undef EID
 #undef EX
 #undef EY
 #undef ED
 /* ---- from build/var/mod/parts/p30994.c */
-extern void FUN_00030850(void); /* module prototype */
+extern void mon_snap_to_grid(void); /* module prototype */
 /* FUN_00030994 @ 00030994: toggle stepping mode */
 extern void hud_msg_post(char *);
 #define B000755d0_ao (*(short *)((char *)&B000755d0_ao)) /* STANDIN: the first bytes of the object */
@@ -139,7 +139,7 @@ void FUN_00030994(void)
         DAT_0005c658 = (((DAT_0005c658 / 45 + 1) % 8) / 2) * 90;
         B000755d0_ao = 0x8000;
         B000755d4_ak = 0x8000;
-        FUN_00030850();
+        mon_snap_to_grid();
     }
     if (DAT_0005c02f) hud_msg_post(PTR_s_Stepping_Mode_On_0005d670);
     else hud_msg_post(PTR_s_Stepping_Mode_Off_0005d674);
@@ -273,13 +273,13 @@ int FUN_00030cf4(int k)
 }
 
 /* ---- from build/var/mod/parts/p30d7c.c */
-/* FUN_00030d7c @ 00030d7c: find the first party member holding a level-5 class */
+/* party_find_thief @ 00030d7c: find the first party member holding a level-5 class */
 extern unsigned char B000718e0_iO[];
 #define B000718f0_hO (*(unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
 
 #define CB(off, o) (*(signed char *)((char *)&B000718f0_hO + (off) + (o)))
 #define CW(off, o) (*(short *)((char *)&B000718f0_hO + (off) + (o)))
-void FUN_00030d7c(int *w, int *lvl)
+void party_find_thief(int *w, int *lvl)
 {
     int k; int *who = w; int off; int *l = lvl;
     for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
@@ -297,11 +297,11 @@ void FUN_00030d7c(int *w, int *lvl)
 #undef CW
 /* ---- from build/var/mod/parts/p30e08.c */
 extern int FUN_00030cf4(int k); /* module prototype */
-extern void FUN_00030d7c(int *w, int *lvl); /* module prototype */
+extern void party_find_thief(int *w, int *lvl); /* module prototype */
 /* MATCH (round 47, module 0x307e8 -oa): (1) the thieves-tools branch is one if / else-if nest that falls to a single `return 1;` (no return after each DAT_0005bf44 store, no goto r3f): the compiler duplicates the short return tail itself, and `mov eax,1` then comes from the join block, so it stays behind the `add esp,8` of the cursor_set_held_item call as in the original (written in each arm it was scheduled ahead of it); (2) declaration order `k, pick, r, skill` re-climbed for that form (all 24 orders: x in edi, y in its slot); (3) `== 0x32U` reloads the held item for the != -1 test (recipe 82, TODO types). Earlier notes: rounds 23 / 41. */
 /* FUN_00030e08 @ 00030e08: click (x, y) on locked object obj of entity e: inside its lock area, pick the lock (thieves' tools, item 0x32) or try the held key; 1 when handled */
 #include "dice.h"
- extern int FUN_0001f390(short, short); extern void cursor_set_held_item(short, unsigned char), snd_sfx_queue(int, int, int, int), FUN_000102a8(int);
+ extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), snd_sfx_queue(int, int, int, int), FUN_000102a8(int);
 extern short DAT_00058600, DAT_0005d828[]; extern int DAT_0005bf44, B000758bc_al;
 int FUN_00030e08(int x, int y, int obj, unsigned char *e)
 {
@@ -332,7 +332,7 @@ int FUN_00030e08(int x, int y, int obj, unsigned char *e)
 use:
     if (DAT_00058600 == 0x32U) { /* TODO types: the unsigned constant (another CONVERT than the != -1 test's) keeps the original's reload of the held item, recipe 82 */
         if (FUN_00030cf4(e[6])) {
-            FUN_00030d7c(&pick, &skill);
+            party_find_thief(&pick, &skill);
             if (pick != -1) {
                 r = FUN_0002c328(1, 0x14, 0, 0);
                 skill += 3;
@@ -352,7 +352,7 @@ use:
         return 1;
     }
     if (DAT_00058600 != -1) {
-        if (FUN_0001f390(DAT_00058600, e[6])) {
+        if (item_container_holds(DAT_00058600, e[6])) {
             snd_sfx_queue(B000758bc_al + 6, 0xff, 1, 2);
             FUN_000102a8((signed char)e[2]);
             e[1] &= 0xfb;
@@ -416,7 +416,7 @@ extern struct CURSOR DAT_000585fc; /* STANDIN: held item DAT_00058600 / DAT_0005
 #pragma pack(1)
 struct BAG { unsigned char n, b1, b2, b3, kind; short *slots; char pad; };
 #pragma pack()
-extern void FUN_00033438(int, int, int), FUN_0001f290(int, int, int), hud_msg_post(char *), FUN_00023118(void);
+extern void FUN_00033438(int, int, int), container_set_slot_identified(int, int, int), hud_msg_post(char *), FUN_00023118(void);
 extern unsigned char DAT_0005d681[];
 extern struct BAG DAT_00057330[];
 struct FL { unsigned short x : 15, busy : 1; };
@@ -449,7 +449,7 @@ void hud_click_member(int m, int a, int b, int flags)
                     v = pk->slots[k];
                     if (v == -1) {
                         pk->slots[k] = DAT_000585fc.id;
-                        FUN_0001f290((signed char)ITEM(RS(B00071946_l7), 0x31), k, DAT_000585fc.f);
+                        container_set_slot_identified((signed char)ITEM(RS(B00071946_l7), 0x31), k, DAT_000585fc.f);
                         cursor_set_held_item(v, 0);
                         ok = 0;
                         break;
@@ -476,7 +476,7 @@ void hud_click_member(int m, int a, int b, int flags)
                     v = pk->slots[k];
                     if (v == -1) {
                         pk->slots[k] = DAT_000585fc.id;
-                        FUN_0001f290((signed char)ITEM(*(short *)(B0007193c_aB + slot * 2 + m * 0x248), 0x31), k, DAT_000585fc.f);
+                        container_set_slot_identified((signed char)ITEM(*(short *)(B0007193c_aB + slot * 2 + m * 0x248), 0x31), k, DAT_000585fc.f);
                         cursor_set_held_item(v, 0);
                         ok = 0;
                         break;
@@ -508,10 +508,10 @@ void hud_click_member(int m, int a, int b, int flags)
 /* hud_click_hand: click on hand slot s of party member m: put the held item into the hand (shield / weapon icons redrawn, the ammunition readout of the second hand updated), or use the item in the hand */
 /* r69bp: module 0x307e8 -oa set (-3s -ox -oe -oa -ot -w0): the held item and the item-table pointer read as record members
    (no -oa memory nodes), so the pass-1 list is the plain one, where the tt stand-in already gives the original registers. */
-extern void gfx_set_draw_page(unsigned char), FUN_0001f238(int, int, int), hud_draw_hand_button(int, int, int);
-extern void gfx_page_copy_region(int, int, int, int, int), FUN_00036018(int, int, int);
-extern unsigned char FUN_0001f218(int, int);
-extern int FUN_00034478(int, int);
+extern void gfx_set_draw_page(unsigned char), party_set_slot_identified(int, int, int), hud_draw_hand_button(int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int), item_use_hand(int, int, int);
+extern unsigned char party_slot_identified(int, int);
+extern int member_hand_usable(int, int);
 #define B00071a7e_dD ((char *)((char *)&B000718e0_iO + 414)) /* STANDIN: view, B000718e0_iO + 0x19e */
 
 #include "records.h"
@@ -543,9 +543,9 @@ void hud_click_hand(int m, int s, int flags)
         if (cls == 3 || cls == 4 || cls == 8 || cls == 6 || cls == 7 || cls == 5) return;
         gfx_set_draw_page(DAT_0005c050);
         k = s + 0xe;
-        cursor_set_held_item(it, FUN_0001f218(m, k));
+        cursor_set_held_item(it, party_slot_identified(m, k));
         HAND(m, s) = n;
-        FUN_0001f238(m, k, f);
+        party_set_slot_identified(m, k, f);
         *(int *)(B00071a7e_dD + m * 0x248 + s * 4) = 0;
         hud_draw_hand_button(m, s, -1);
         hud_draw_hand_button(m, s ^ 1, -1);
@@ -567,7 +567,7 @@ void hud_click_hand(int m, int s, int flags)
             }
         }
     } else if (flags & 1) {
-        if (!(FL(m) & 0xf240) && FUN_00034478(m, s)) FUN_00036018(m, s, -1);
+        if (!(FL(m) & 0xf240) && member_hand_usable(m, s)) item_use_hand(m, s, -1);
     }
 }
 
@@ -583,23 +583,23 @@ void hud_click_hand(int m, int s, int flags)
 #include "world.h"
 struct OBJ2 { char pad[0xe]; short f; char pad2[4]; unsigned short b0 : 10, b10 : 1, rest : 5; };
 void *memmove(void *, const void *, unsigned);
-extern void cursor_set_held_item(short, unsigned char); extern int FUN_0001f4b0(short), FUN_0001f2b4(int), FUN_0002c1dc(int);
+extern void cursor_set_held_item(short, unsigned char); extern int party_has_item(short), item_is_elven_chain(int), quest_flag_test(int);
 extern struct OBJ2 B00067618_e7[]; extern short DAT_00058600; extern int DAT_0005bf44;
 void FUN_00031704(int i)
 {
     cursor_set_held_item(B00067618_e7[i].f, B00067618_e7[i].b10);
     memmove(&B00067618_e7[i], &B00067618_e7[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
     B00075618_b1.n4--;
-    if (DAT_00058600 >= 0x61 && DAT_00058600 <= 0x64 && FUN_0001f4b0(0x35)) DAT_0005bf44 = 0xf;
+    if (DAT_00058600 >= 0x61 && DAT_00058600 <= 0x64 && party_has_item(0x35)) DAT_0005bf44 = 0xf;
     if (DAT_00058600 == 0x49) DAT_0005bf44 = 0x25;
     if (DAT_00058600 == 0x9e) DAT_0005bf44 = 0x36;
     if (DAT_00058600 == 0x5f) DAT_0005bf44 = 0x37;
     if (DAT_00058600 == 0x8b) DAT_0005bf44 = 0x38;
-    if (FUN_0001f2b4(DAT_00058600) && DAT_00058600 != 0x5f) DAT_0005bf44 = 0x39;
+    if (item_is_elven_chain(DAT_00058600) && DAT_00058600 != 0x5f) DAT_0005bf44 = 0x39;
     if (DAT_00058600 >= 0xa7 && DAT_00058600 <= 0xc9) DAT_0005bf44 = 0x3a;
     if (DAT_00058600 == 0x77) DAT_0005bf44 = 0x3c;
     if (DAT_00058600 == 0x75) DAT_0005bf44 = 0x29;
-    if (DAT_00058600 == 0x74 && FUN_0002c1dc(0x51)) DAT_0005bf44 = 0x2f;
+    if (DAT_00058600 == 0x74 && quest_flag_test(0x51)) DAT_0005bf44 = 0x2f;
 }
 
 /* ---- from build/var/mod/parts/p31880.c */
@@ -611,8 +611,8 @@ extern void FUN_0003df2c(int, int, int, int);
 #include "world.h"
 #define M00067618_e7 ((struct OBJ *)B00067618_e7)
 void *memset(void *, int, unsigned);
-extern int FUN_0002c1dc(int);
-extern void FUN_0002c124(int), cine_play(int), FUN_00025050(int);
+extern int quest_flag_test(int);
+extern void quest_flag_set(int), cine_play(int), party_give_item(int);
 extern int DAT_0005c6c8;
 struct OBJ { unsigned short yf; short y; unsigned short xf; short x; unsigned char p8[6]; unsigned short type; unsigned char p10[6]; };
 
@@ -622,7 +622,7 @@ void FUN_00031880(void)
     int found[4];
     int i, k;
     if (DAT_0005c6c8 != 16) return;
-    if (FUN_0002c1dc(0x44)) return;
+    if (quest_flag_test(0x44)) return;
     memset(found, 0, sizeof(found));
     for (i = 0; i < B00075618_b1.n4; i++) {
         if (M00067618_e7[i].type == 0x89) {
@@ -635,9 +635,9 @@ void FUN_00031880(void)
         }
     }
     if (found[0] && found[1] && found[2] && found[3]) {
-        FUN_0002c124(0x44);
+        quest_flag_set(0x44);
         cine_play(8);
-        FUN_00025050(0x73);
+        party_give_item(0x73);
     }
 }
 
@@ -717,10 +717,10 @@ void FUN_0003195c(int sx, int t, int flag, int px, int py, int thrown, int redra
 struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
 #define B00064d8b_a7 (*(struct R22 (*)[])((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
 
-extern int FUN_0003ad18(int); extern void FUN_00026524(int);
+extern int mon_type_is_talk_target(int); extern void FUN_00026524(int);
 int FUN_00031adc(int i, int c)
 {
-    if (c == 0 && FUN_0003ad18(B00064d8b_a7[i].type)) {
+    if (c == 0 && mon_type_is_talk_target(B00064d8b_a7[i].type)) {
         if (B00064d8b_a7[i].type == 0x52) FUN_00026524(0x25);
         else FUN_00026524(B00064d8b_a7[i].type - 0x22);
         return 1;
@@ -730,13 +730,13 @@ int FUN_00031adc(int i, int c)
 
 /* ---- from build/var/mod/parts/p31b44.c */
 /* FUN_00031b44 @ 00031b44: on first sight (t == 0) of a talking monster e, say its greeting line; 1 when one was said */
-extern int FUN_0003ade0(int); extern void FUN_0002cd48(int, int, int, int, int, int, int, int, int);
+extern int mon_type_is_bystander(int); extern void FUN_0002cd48(int, int, int, int, int, int, int, int, int);
 #define B00064d8e_a6 (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
 
 int FUN_00031b44(int e, int t)
 {
     int r = 0;
-    if (t == 0 && FUN_0003ade0(*(unsigned short *)((char *)&B00064d8e_a6 + e * 0x16))) {
+    if (t == 0 && mon_type_is_bystander(*(unsigned short *)((char *)&B00064d8e_a6 + e * 0x16))) {
         switch (*(unsigned short *)((char *)&B00064d8e_a6 + e * 0x16)) {
         case 0x48: r = 1; FUN_0002cd48(-1, 0x21, 0x34, -1, -1, -1, -1, -1, -1); break;
         case 0x49: r = 1; FUN_0002cd48(-1, 0x21, 0x33, -1, -1, -1, -1, -1, -1); break;
@@ -833,20 +833,20 @@ void ui_show_picture(int id)
 /* ---- from build/var/mod/parts/p31f1c.c */
 extern void ui_show_picture(int id); /* module prototype */
 /* FUN_00031f1c @ 00031f1c */
- extern void FUN_0002c124(int);
+ extern void quest_flag_set(int);
 void FUN_00031f1c(int k)
 {
     if (k == 0x52) ui_show_picture(1);
     if (k == 0x71) ui_show_picture(2);
-    if (k == 0x6e) { ui_show_picture(8); FUN_0002c124(0x53); }
+    if (k == 0x6e) { ui_show_picture(8); quest_flag_set(0x53); }
     if (k == 0x91) ui_show_picture(9);
 }
 
 /* ---- from build/var/mod/parts/p31f70.c */
 #define snd_sfx_queue ((void (*)(char *, int, int, int))snd_sfx_queue)
 /* FUN_00031f70: end-game walk: turn the party to face the exit and step to row 0x17 / column 7, turn again, play the closing animation and scroll the final text */
-extern void FUN_00029ccc(int), view_render_frame(void), gfx_present_page(void), FUN_0002cd48(int, int, int, int, int, int, int, int, int), sky_hourly_update(void);
-extern void snd_sfx_is_playing(void), sys_frame_mark(void), gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void), snd_sfx_flush_queue(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int), FUN_0001f540(int), FUN_00029cf4(void);
+extern void clock_state_push(int), view_render_frame(void), gfx_present_page(void), FUN_0002cd48(int, int, int, int, int, int, int, int, int), sky_hourly_update(void);
+extern void snd_sfx_is_playing(void), sys_frame_mark(void), gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), hud_draw_view_frame(void), snd_sfx_flush_queue(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int), party_remove_item(int), clock_state_pop(void);
 extern int DAT_0005c658;
 extern int DAT_0005bf30;
 
@@ -858,7 +858,7 @@ extern char *B000758d0_jK, *B000758dc_cl;
 void FUN_00031f70(void)
 {
     int i;
-    FUN_00029ccc(0);
+    clock_state_push(0);
     view_render_frame();
     gfx_present_page();
     DAT_0005bf30 = 1;
@@ -997,10 +997,10 @@ void FUN_00031f70(void)
             FUN_000281b4(0x17);
         }
     }
-    FUN_0001f540(0x87);
-    FUN_0001f540(0x88);
-    FUN_0001f540(0x74);
-    FUN_00029cf4();
+    party_remove_item(0x87);
+    party_remove_item(0x88);
+    party_remove_item(0x74);
+    clock_state_pop();
     DAT_0005bf30 = 0;
 }
 
@@ -1022,9 +1022,9 @@ extern unsigned short B00077148_eJ;
 #define B00072246_dJ (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
 extern int DAT_0005c050, DAT_0005bf44; extern unsigned short DAT_0005f038[], B00077148_eJ;
 extern unsigned char DAT_00058602, DAT_0005cf68; 
-extern int FUN_0003ac80(int), FUN_0001f4b0(short), FUN_0002c1dc(int), FUN_0003ad18(int), FUN_0003ade0(int), FUN_0003acdc(int);
-extern int FUN_00034478(int, int), FUN_000343e0(int, int);
-extern void hud_msg_post(char *), FUN_00036018(int, int, int), FUN_0001c704(void);
+extern int FUN_0003ac80(int), party_has_item(short), quest_flag_test(int), mon_type_is_talk_target(int), mon_type_is_bystander(int), mon_type_is_hostile(int);
+extern int member_hand_usable(int, int), member_hand_can_attack(int, int);
+extern void hud_msg_post(char *), item_use_hand(int, int, int), party_select_next_hand(void);
 extern char *str_int_to_dec(int);
 #define BW(b, o) (*(unsigned short *)((b) + (o)))
 int FUN_000323f4(int x, int y, int fl)
@@ -1051,23 +1051,23 @@ int FUN_000323f4(int x, int y, int fl)
                 strcat(DAT_0005759c, str_int_to_dec((unsigned char)((char *)B000755d8_aw)[item * 0x41 + 0x37]));
             }
             hud_msg_post(DAT_0005759c);
-            if ((item == 0x87 && FUN_0001f4b0(0x88) && FUN_0001f4b0(0x74) && FUN_0001f4b0(0xe9))
-             || (item == 0x88 && FUN_0001f4b0(0x87) && FUN_0001f4b0(0x74) && FUN_0001f4b0(0xe9))
-             || (item == 0x74 && FUN_0001f4b0(0x87) && FUN_0001f4b0(0x88) && FUN_0001f4b0(0xe9))
-             || (item == 0xe9 && FUN_0001f4b0(0x87) && FUN_0001f4b0(0x88) && FUN_0001f4b0(0x74))) FUN_00031f70();
-            if (!FUN_0002c1dc(0x8f) && item >= 0x61 && item <= 0x62 && FUN_0001f4b0(0x35)) DAT_0005bf44 = 0xf;
+            if ((item == 0x87 && party_has_item(0x88) && party_has_item(0x74) && party_has_item(0xe9))
+             || (item == 0x88 && party_has_item(0x87) && party_has_item(0x74) && party_has_item(0xe9))
+             || (item == 0x74 && party_has_item(0x87) && party_has_item(0x88) && party_has_item(0xe9))
+             || (item == 0xe9 && party_has_item(0x87) && party_has_item(0x88) && party_has_item(0x74))) FUN_00031f70();
+            if (!quest_flag_test(0x8f) && item >= 0x61 && item <= 0x62 && party_has_item(0x35)) DAT_0005bf44 = 0xf;
             return 1;
         }
         if (BW(b, 8) == 0) {
             k = *(unsigned short *)((char *)&B00064d8e_a6 + BW(b, 6) * 0x16);
-            if (FUN_0003ad18(k) && (fl & 1)) return FUN_00031adc(id, type);
-            if (FUN_0003ade0(k) && (fl & 1)) return FUN_00031b44(id, type);
-            if (!FUN_0003acdc(k)) continue;
+            if (mon_type_is_talk_target(k) && (fl & 1)) return FUN_00031adc(id, type);
+            if (mon_type_is_bystander(k) && (fl & 1)) return FUN_00031b44(id, type);
+            if (!mon_type_is_hostile(k)) continue;
             if (*(int *)((char *)&(*(int *)&B00064d8b_a7) + BW(b, 6) * 0x16) & 2) continue;
             if (((BW(b, 2) - 0x7d00) >> 3) < 0x39) continue;
-            if ((fl & 1) && FUN_00034478(DAT_0005cf68 / 2, DAT_0005cf68 % 2) && FUN_000343e0(DAT_0005cf68 / 2, DAT_0005cf68 % 2))
-                FUN_00036018(DAT_0005cf68 / 2, DAT_0005cf68 % 2, BW(b, 6));
-            FUN_0001c704();
+            if ((fl & 1) && member_hand_usable(DAT_0005cf68 / 2, DAT_0005cf68 % 2) && member_hand_can_attack(DAT_0005cf68 / 2, DAT_0005cf68 % 2))
+                item_use_hand(DAT_0005cf68 / 2, DAT_0005cf68 % 2, BW(b, 6));
+            party_select_next_hand();
             return 1;
         }
         if (BW(b, 8) == 1) {
@@ -1115,7 +1115,7 @@ extern void ui_show_picture(int id); /* module prototype */
 extern int FUN_000323f4(int x, int y, int fl); /* module prototype */
 extern void FUN_00032894(int r, int y, int win, int *ph, int *pd, int *res, int *pcol, int *prow); /* module prototype */
 /* r69bp: declarations brought in line with module 0x307e8 (DAT_0005d681 an array as in hud_click_member, the party cells short
-   as in FUN_000307e8 with an int view for the 32-bit pushes), so the merged module needs no ALT alias for them; code unchanged.
+   as in mon_grid_step_vector with an int view for the 32-bit pushes), so the merged module needs no ALT alias for them; code unchanged.
    Its 820/788 failure in the merged module was not this function: ui_click_push's file defined `static int next()`, which a
    one-file module emits out of line (32 bytes) right after FUN_000329cc - fixed in final/f32ce0.c (macro). */
 struct BOX { short x0, y0, x1, y1; };
@@ -1123,12 +1123,12 @@ extern struct BOX DAT_0005d684[];
 extern struct COL B00065a18_cn[256];
 extern short DAT_00058600; extern unsigned char DAT_00058602, DAT_0005d681[], DAT_0005d682;
  extern int DAT_0005c738;
-extern void FUN_0001c704(void);
+extern void party_select_next_hand(void);
 
 extern void view_pick_wall_point(int, int, int, int *, int *, int *, int *, int *);
 extern unsigned char *FUN_0002e8c8(int, int);
 
-extern void FUN_00033d84(int, int, int, int), cursor_set_held_item(short, unsigned char), mouse_begin_view_click(void), mouse_click_move(int, int);
+extern void thrown_item_throw(int, int, int, int), cursor_set_held_item(short, unsigned char), mouse_begin_view_click(void), mouse_click_move(int, int);
 extern void FUN_000333a8(int), FUN_00033438(int, int, int);
 void FUN_000329cc(int x, int y, int fl)
 {
@@ -1140,7 +1140,7 @@ void FUN_000329cc(int x, int y, int fl)
         if (x >= DAT_0005d684[i].x0 && x <= DAT_0005d684[i].x1 && y >= DAT_0005d684[i].y0 && y <= DAT_0005d684[i].y1) break;
     switch (i) {
     case 0:
-        if (fl & 2) FUN_0001c704();
+        if (fl & 2) party_select_next_hand();
         else if (DAT_00058600 != -1 && x > 0xbc)
             FUN_0003195c(y, DAT_00058600, DAT_00058602, *(int *)&B000755d0_ao, *(int *)&B000755d4_ak, 1, 1);
         else {
@@ -1164,7 +1164,7 @@ void FUN_000329cc(int x, int y, int fl)
             } else ok = 0;
         }
         if (miss && DAT_00058600 != -1) {
-            FUN_00033d84(DAT_00058600, DAT_00058602, y, -1);
+            thrown_item_throw(DAT_00058600, DAT_00058602, y, -1);
             cursor_set_held_item(-1, 0);
             ok = 0;
         }

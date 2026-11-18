@@ -29,12 +29,12 @@ struct PC {
     struct SPM mage[8][10];             /* +0x6a */
     struct SPM priest[8][10];           /* +0xba */
     unsigned char cost;                 /* +0x10a */
-    int r10b[9];                        /* +0x10b the run-time part starts here (FUN_000248f0 clears +0x10b .. end) */
+    int r10b[9];                        /* +0x10b the run-time part starts here (party_load_npc_template clears +0x10b .. end) */
     signed char f12f;                   /* +0x12f spell level shown */
     unsigned char f130, sp;             /* +0x130 first spell shown, +0x131 caster bits */
     int f132;                           /* +0x132 effect bits */
     int t[26];                          /* +0x136 effect timers */
-    int t19e[3], t1aa[3];               /* +0x19e ready time per hand, +0x1aa last damage per hand (FUN_0001e5f0) */
+    int t19e[3], t1aa[3];               /* +0x19e ready time per hand, +0x1aa last damage per hand (party_attack) */
     int t1b6[2];                        /* +0x1b6 */
     int f1be, f1c2, f1c6;               /* +0x1be */
     char p1ca[0x20];

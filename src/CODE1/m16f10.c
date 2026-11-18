@@ -23,9 +23,9 @@ void pf_dosmem_free_seg(unsigned short a) { _dos_freemem(a); }
 /* ---- from build/var/mod/parts/p16fc0.c */
 struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04; extern struct RF *DAT_00032b08;
-extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int), FUN_00014dc4(void), FUN_00015014(int);
+extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(char *), FUN_0001cbf0(int), chargen_init(void), chargen_finish_and_exit(int);
 #pragma aux FUN_0001cbf0 aborts;
-extern int FUN_00014978(void), lib_int386(int, union REGS *, union REGS *);
+extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
 /* pf_selector_base @ 00016fc0: DPMI 0006h, linear base address of selector sel */
 char *pf_selector_base(unsigned short sel) { union REGS r; r.w.bx = sel; r.w.ax = 6; int386(0x31, &r, &r); return (char *)((r.x.ecx << 16) + r.w.dx); }
 

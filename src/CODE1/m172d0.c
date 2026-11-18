@@ -151,8 +151,8 @@ struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
 extern struct PC B000367f8_eu[4];
 extern int DAT_000304cc, DAT_000304d0; 
-extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
-extern unsigned FUN_0001043c(void);
+extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
+extern unsigned chargen_wait_choice(void);
 /* gfx_grab_sprite_into @ 00017944: fill in the sprite header at s (size, one frame, width, height/8, key flag) and grab the w x h image at (b, c) into it */
 struct SR *gfx_grab_sprite_into(struct SR *s0, int a, int b, int c, int w, int h, int key) { struct SR *s = s0; s->size = a; s->w = w; s->hb = h / 8; s->n = 1; s->flag = (key != 0xff) << 7; gfx_get_block(s->data + (key != 0xff), b, c, w, h); if (key != 0xff) s->data[0] = key; return s; }
 
@@ -187,9 +187,9 @@ void res_font_free(int *p) { int *q = p; res_sprite_free(*q); mem_free(p); }
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04; extern struct RF *DAT_00032b08;
-extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(int), FUN_0001cbf0(int), FUN_00014dc4(void), FUN_00015014(int);
+extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001df73(void), pf_dos_print(int), FUN_0001cbf0(int), chargen_init(void), chargen_finish_and_exit(int);
 #pragma aux FUN_0001cbf0 aborts;
-extern int FUN_00014978(void), lib_int386(int, union REGS *, union REGS *);
+extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
 /* str_shift_chars @ 00017a84: add k to every character of s (simple text cipher); returns s */
 char *str_shift_chars(char *s, char k) { char *r; r = s; if (s) while (*s) { *s += k; s++; } return r; }
 
@@ -229,7 +229,7 @@ int text_font_height(int n) { B00038988_eu = res_get(n, 0); return (*(unsigned s
 struct CHR { char b[0x248]; };
 extern int DAT_00032908, B0003898c_eu, B00038990_eu, DAT_000304cc, DAT_000304d0; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
-extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int);
+extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int);
 /* text_draw_char @ 00017b94: draw character c in font font at the text cursor and advance it (CODE.1 copy of CODE.2 FUN_00040354) */
 void text_draw_char(int c, int font) { B00038988_eu = res_get(font, 0); if (DAT_00032908) gfx_draw_image_remap((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, DAT_00032908); else gfx_draw_image((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += *(B00038988_eu + 4 + (signed char)c); }
 

@@ -9,16 +9,16 @@ short B00064572_eN;
 short B00064570_dX;
 unsigned char B000640b0_h3[1216];
 /* BSS end */
-/* Module: FUN_0002af90, FUN_0002b1c4, FUN_0002b27c, FUN_0002b394, FUN_0002b3f8, FUN_0002b4f8, FUN_0002b6ec,
-   FUN_0002b760, FUN_0002bbd8, FUN_0002bdac */
+/* Module: mon_pick_heading, mon_wander_next_target, mon_think_type8_stalker, mon_think_type15_static, mon_step_toward_party, mon_move_ambient, mon_is_repelled,
+   mon_think, mon_move, FUN_0002bdac */
 /* ---- from build/var/mod/parts/p2af90.c */
-/* FUN_0002af90 @ 0002af90: rank the four step directions towards (dx, dy) (16.16) and return the direction ranked 4 - n (random when n == 4) */
+/* mon_pick_heading @ 0002af90: rank the four step directions towards (dx, dy) (16.16) and return the direction ranked 4 - n (random when n == 4) */
 /* Round 70 (lane BS): under the module set -oa (was -oimert -s alone): both signs as `s = d < 0 ? -1 : d > 0;`, dx declared before dy,
    and one copy out and back on dx (dx / dy / sx tie at savings 58; tietrace forced order dx, dy, sx = MATCH). */
 #include <stdlib.h>
 void *memset(void *, int, unsigned);
 extern unsigned char B000640b0_h3[1216];
-int FUN_0002af90(int px, int py, int r, int n)
+int mon_pick_heading(int px, int py, int r, int n)
 {
     int k; int dx; int dy; int j; int sx; int sy;
     memset(B000640b0_h3, 0, 8);
@@ -67,11 +67,11 @@ int FUN_0002af90(int px, int py, int r, int n)
 }
 
 /* ---- from build/var/mod/parts/p2b1c4.c */
-/* FUN_0002b1c4 @ 0002b1c4: advance a monster's wander step and pick a new random target cell */
+/* mon_wander_next_target @ 0002b1c4: advance a monster's wander step and pick a new random target cell */
 union FIX { int v; struct { short lo, hi; } h; };
 struct MOB { int a, b; int pad[3]; unsigned short f0 : 6, step : 3, f9 : 5, top : 2; };
 int rand(void); extern short FUN_0003d5d0(int, int, int);
-void FUN_0002b1c4(struct MOB *m, int b)
+void mon_wander_next_target(struct MOB *m, int b)
 {
     union FIX pos2, pos;
     m->step = (m->step + 1) % 6;
@@ -89,10 +89,10 @@ void FUN_0002b1c4(struct MOB *m, int b)
 }
 
 /* ---- from build/var/mod/parts/p2b27c.c */
-extern int FUN_0002af90(int px, int py, int r, int n); /* module prototype */
-extern void FUN_0002b1c4(struct MOB *m, int b); /* module prototype */
+extern int mon_pick_heading(int px, int py, int r, int n); /* module prototype */
+extern void mon_wander_next_target(struct MOB *m, int b); /* module prototype */
 #define MOB T2_MOB
-/* FUN_0002b27c: turn monster m toward the party, then decide its next mode */
+/* mon_think_type8_stalker: turn monster m toward the party, then decide its next mode */
 int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
@@ -103,7 +103,7 @@ extern int B000755d0_ao, B000755d4_ak;
 
 
 
-void FUN_0002b27c(struct MOB *m, int b)
+void mon_think_type8_stalker(struct MOB *m, int b)
 {
     int tx, ty, dx, dy, n;
     { extern int B000755e0_bo, B000755e4_bk, B000755e8_ag, B000755ec_aH; int d; d = B000755e0_bo; d = B000755e4_bk; d = B000755e8_ag; d = B000755ec_aH; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
@@ -114,10 +114,10 @@ void FUN_0002b27c(struct MOB *m, int b)
     dx = abs(n);
     n = ((short *)m)[1] - B000755d6_ae;
     dy = abs(n);
-    m->dir = FUN_0002af90(tx, ty, m->dir, 0);
+    m->dir = mon_pick_heading(tx, ty, m->dir, 0);
     m->f0 = 1;
     if (m->top == 3) {
-        FUN_0002b1c4(m, b);
+        mon_wander_next_target(m, b);
         m->f0 = 0;
     } else if ((int)((unsigned)(rand() * 100) >> 15) > 0x5f) {
         m->top = 3;
@@ -139,19 +139,19 @@ void FUN_0002b27c(struct MOB *m, int b)
 
 #undef MOB
 /* ---- from build/var/mod/parts/p2b394.c */
-/* MATCH (round 65 lane AW) FUN_0002b760, -3s -ox -oe -oa -ot -w0, 1141/1141 (realcc). From q3: all eight -oa memory nodes taken out by record views (pre-sort list -8), the dy load copied through tt (+1 in-block node, the cross order of z/dy), and the sum operand order in the dir step; the pass-1 order then is the forced target. */
-/* (FUN_0002b394 is defined in this module) */
-/* FUN_0002b760: choose monster m's heading toward (or, when it flees, away from) the party and its next mode */
+/* MATCH (round 65 lane AW) mon_think, -3s -ox -oe -oa -ot -w0, 1141/1141 (realcc). From q3: all eight -oa memory nodes taken out by record views (pre-sort list -8), the dy load copied through tt (+1 in-block node, the cross order of z/dy), and the sum operand order in the dir step; the pass-1 order then is the forced target. */
+/* (mon_think_type15_static is defined in this module) */
+/* mon_think: choose monster m's heading toward (or, when it flees, away from) the party and its next mode */
 int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
-struct MB3 { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; }; /* struct MOB under its own tag: FUN_0002b394 is a part of its own in the module merge */
+struct MB3 { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; }; /* struct MOB under its own tag: mon_think_type15_static is a part of its own in the module merge */
 struct MT { char p0[0x19]; unsigned char frames; char p1[0xb]; short wait; char p3[0x16]; unsigned short snd; char p2[6]; };
-extern struct MT *B00072230_c4; /* the module declaration; FUN_0002b394 reads the scalar (original: mov edx, [0x72230]) */
+extern struct MT *B00072230_c4; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
 struct TBL { int a[12]; struct MT *p; int q; };
 extern struct TBL B00072200_ew;
 /* STANDIN: the monster-type table pointer B00072230_c4 read as a member (+0x30) of a record view of B00072200_ew: -1 memory node; the module declares B00072230_c4 as a scalar pointer */
-void FUN_0002b394(struct MB3 *m)
+void mon_think_type15_static(struct MB3 *m)
 {
     if ((int)((unsigned)(rand() * 1000) >> 15) >= 0x3cf) {
         m->f12 = 1;
@@ -163,12 +163,12 @@ void FUN_0002b394(struct MB3 *m)
 
 /* ---- from build/var/mod/parts/p2b3f8.c */
 #define MOB T4_MOB
-/* FUN_0002b3f8 @ 0002b3f8: the position one step (0x5000 on the major axis) from monster m toward the party (the party cell is read as the high word of the int position: under the module's -oa a separate short global B000755d2_ai/d6 is a register candidate and moved every register) */
+/* mon_step_toward_party @ 0002b3f8: the position one step (0x5000 on the major axis) from monster m toward the party (the party cell is read as the high word of the int position: under the module's -oa a separate short global B000755d2_ai/d6 is a register candidate and moved every register) */
 int abs(int);
 #pragma intrinsic(abs)
 struct MOB { int a, b; };
 extern int B000755d0_ao, B000755d4_ak;   /* party position x, y (16.16); the cells are their high words */
-void FUN_0002b3f8(int *pb, int *pa, struct MOB *m)
+void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
 {
     int db, da;
     db = ((short *)&B000755d0_ao)[1] - ((short *)m)[3];
@@ -200,7 +200,7 @@ void FUN_0002b3f8(int *pb, int *pa, struct MOB *m)
 #undef MOB
 /* ---- from build/var/mod/parts/p2b4f8.c */
 #define MOB T5_MOB
-/* FUN_0002b4f8: move a monster one step along its heading; a sleeping one wakes when the party comes within 4 cells
+/* mon_move_ambient: move a monster one step along its heading; a sleeping one wakes when the party comes within 4 cells
    (round 63 lane AI: matched with stand-ins - the STANDIN lines only steer the pass-1 conflict list of the register allocator) */
 int abs(int);
 #pragma intrinsic(abs)
@@ -217,7 +217,7 @@ struct POS { unsigned short f; short i; };
 #define PX (*(struct POS *)((char *)&B00075618_b1 - 0x48))
 #define PY (*(struct POS *)((char *)&B00075618_b1 - 0x44))
 /* the map width B00075619_b0 read as the level-record member (world.h): no memory node */
-void FUN_0002b4f8(struct MOB *m, char *mon, char *z)
+void mon_move_ambient(struct MOB *m, char *mon, char *z)
 {
     int sp, ang, dx, dy, n; union FIX nx, ny, d1, d0; short xs;
     if (!m->f0) {
@@ -266,7 +266,7 @@ void FUN_0002b4f8(struct MOB *m, char *mon, char *z)
 #undef PX
 #undef PY
 /* ---- from build/var/mod/parts/p2b6ec.c */
-/* FUN_0002b6ec @ 0002b6ec (module 0x2af90, -oa: n is declared before cnt, which gives n ebx and cnt ecx as in the original, and cnt is cleared first; tools/modclimb.py found the order) */
+/* mon_is_repelled @ 0002b6ec (module 0x2af90, -oa: n is declared before cnt, which gives n ebx and cnt ecx as in the original, and cnt is cleared first; tools/modclimb.py found the order) */
 #include "chars.h"
 #define B000718f0_hO (B000718e0_iO[0].fl)
   
@@ -274,7 +274,7 @@ void FUN_0002b4f8(struct MOB *m, char *mon, char *z)
 extern struct MT *B00072230_c4;
 #define CH10(k) (*(unsigned short *)((char *)&B000718f0_hO + (k) * 0x248))
 #define CHF(k)  (B000718e0_iO[k].f132)
-int FUN_0002b6ec(int a)
+int mon_is_repelled(int a)
 {
     int any, n, cnt, k;
     any = 0; cnt = 0; n = 0;
@@ -294,9 +294,9 @@ int FUN_0002b6ec(int a)
 #undef CH10
 #undef CHF
 /* ---- from build/var/mod/parts/p2b760.c */
-extern int FUN_0002af90(int px, int py, int r, int n); /* module prototype */
-extern void FUN_0002b27c(struct T2_MOB *m, int b); /* module prototype */
-extern int FUN_0002b6ec(int a); /* module prototype */
+extern int mon_pick_heading(int px, int py, int r, int n); /* module prototype */
+extern void mon_think_type8_stalker(struct T2_MOB *m, int b); /* module prototype */
+extern int mon_is_repelled(int a); /* module prototype */
 #define MOB T7_MOB
 extern struct MT *B00072230_c4; 
 extern struct TBL B00072200_ew;
@@ -307,7 +307,7 @@ extern struct T B000698e0_b7[];
 struct V1 { int v; };
 extern struct V1 B000758c0_kK; /* STANDIN: record view, -1 memory node */
 #include "world.h"
-#define FUN_0002b27c ((void (*)(struct MOB *, char *))FUN_0002b27c)
+#define mon_think_type8_stalker ((void (*)(struct MOB *, char *))mon_think_type8_stalker)
 union CELL { int w; struct { unsigned short f; short i; } h; };
 /* STANDIN: the party cells read as records through the level record (0x755d0 = B00075618_b1 - 0x48, 0x755d4 = - 0x44): -4 memory nodes; the module declares the cells as scalars */
 #define CX (*(union CELL *)((char *)&B00075618_b1 - 0x48))
@@ -316,16 +316,16 @@ union CELL { int w; struct { unsigned short f; short i; } h; };
 extern short DAT_0005a7f8[];
 extern int pf_boot_ticks(void);
 extern void rng_seed_from_ticks(int), snd_sfx_queue(int, int, int, int);
-void FUN_0002b760(struct MOB *m, char *z, int n)
+void mon_think(struct MOB *m, char *z, int n)
 {
     int dy, dx, d;
     int tt; /* STANDIN: copy-through temp for dy */
     if (m->type == 8) {
-        FUN_0002b27c(m, z);
+        mon_think_type8_stalker(m, z);
         return;
     }
     if (m->type == 0xf) {
-        if (B000698e0_b7[m->cell].b6) FUN_0002b394((struct MB3 *)m);
+        if (B000698e0_b7[m->cell].b6) mon_think_type15_static((struct MB3 *)m);
         return;
     }
     if (m->fl & 0x40000000) {
@@ -335,7 +335,7 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
         return;
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
-    if (FUN_0002b6ec(m->type)) {
+    if (mon_is_repelled(m->type)) {
         dx = B00075618_b1.w;
         dx *= rand();
         tt = B00075618_b1.h; dy = tt; /* STANDIN: copy through tt (+1 in-block node) */
@@ -348,9 +348,9 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
         dx <<= 16;
         dy <<= 16;
     }
-    d = FUN_0002af90(dx, dy, m->dir, n);
+    d = mon_pick_heading(dx, dy, m->dir, n);
     if ((m->fl & 0x10)) d = (d + 4) % 8;
-    if (FUN_0002b6ec(m->type)) d = (d + 4) % 8;
+    if (mon_is_repelled(m->type)) d = (d + 4) % 8;
     if (abs(dx) == 0 || abs(dy) == 0) m->top = 0;
     if (abs(dx) <= 0xa0000 && abs(dy) <= 0xa0000) {
         if (m->fl & 0x20000000) {
@@ -397,7 +397,7 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
             m->dir = ((int)m->dir + DAT_0005a7f8[(int)(m->dir + 8 - d) % 8]) % 8; /* STANDIN: operand order of the sum (movzx before the table load) */
             m->f0 = 0;
         }
-    } else if (!FUN_0002b6ec(m->type)) {
+    } else if (!mon_is_repelled(m->type)) {
         if (!m->f0) {
             if (n == 0 && (m->fl & 0x30000000)) {
                 m->f12 = 1;
@@ -409,16 +409,16 @@ void FUN_0002b760(struct MOB *m, char *z, int n)
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
 }
 
-#undef FUN_0002b27c
+#undef mon_think_type8_stalker
 #undef MOB
 #undef CX
 #undef CY
 /* ---- from build/var/mod/parts/p2bbd8.c */
-extern void FUN_0002b760(struct T7_MOB *m, char *z, int n); /* module prototype */
+extern void mon_think(struct T7_MOB *m, char *z, int n); /* module prototype */
 #define MOB T8_MOB
-/* MATCH (round 22): alone and in module 0x2af90. First difference was the dead second `je` after `cmp byte [DAT_0005c02f],0`: two source tests of the same global, `!G || (G && !(step & 1))` (the second cmp is dropped as redundant, its jump stays). Then the type-9 block jumps to the last else's f0 clear: one `m->f0 = 0` at the loop end after if (type 9) {...} else {... if (ok) ... else if (type 8) {top, step, f0} else if (tries < 3) {...; continue;} else {flag}}, which replaces the goto stand-in. Registers of the two w*y products and the ny/nx slots: module 0x2af90 reads the map width/height as short scalars B00075619_b0/B0007561b_io (not world.h's LEV members; FUN_0002b4f8 162 / FUN_0002b760 385 lines with scalars, 276 / 659 as members); `union FIX nx, ny, dy, dx`. 7 real compiles. */
-/* history (round 19): the type-9 step is 16-bit (m[3]++; m[6] = xs + m[3]), the success block in FUN_0002b4f8's sibling order (recipe 61), union FIX locals. */
-/* FUN_0002bbd8 @ 0002bbd8: move monster m (kind data mon) until its move flag clears: pick a heading, step, retry up to three times when blocked */
+/* MATCH (round 22): alone and in module 0x2af90. First difference was the dead second `je` after `cmp byte [DAT_0005c02f],0`: two source tests of the same global, `!G || (G && !(step & 1))` (the second cmp is dropped as redundant, its jump stays). Then the type-9 block jumps to the last else's f0 clear: one `m->f0 = 0` at the loop end after if (type 9) {...} else {... if (ok) ... else if (type 8) {top, step, f0} else if (tries < 3) {...; continue;} else {flag}}, which replaces the goto stand-in. Registers of the two w*y products and the ny/nx slots: module 0x2af90 reads the map width/height as short scalars B00075619_b0/B0007561b_io (not world.h's LEV members; mon_move_ambient 162 / mon_think 385 lines with scalars, 276 / 659 as members); `union FIX nx, ny, dy, dx`. 7 real compiles. */
+/* history (round 19): the type-9 step is 16-bit (m[3]++; m[6] = xs + m[3]), the success block in mon_move_ambient's sibling order (recipe 61), union FIX locals. */
+/* mon_move @ 0002bbd8: move monster m (kind data mon) until its move flag clears: pick a heading, step, retry up to three times when blocked */
 #include "world.h"
 #define FUN_0003d5d0 ((short (*)(int, int, char *))FUN_0003d5d0)
 /* struct FIX: defined above */
@@ -426,18 +426,18 @@ struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 6, held : 1, cb7 : 1; sho
 extern void FUN_0003df2c(int *, int *, int, int); 
 #define B00075619_b0 (*(short *)((char *)&B00075618_b1 + 1)) /* STANDIN: view, B00075618_b1 + 0x1 */
 extern unsigned char DAT_0005c02f; 
-void FUN_0002bbd8(struct MOB *m, char *mon, char *z)
+void mon_move(struct MOB *m, char *mon, char *z)
 {
     int tries, ang, sp; union FIX nx, ny, dy, dx; short xs;
     { int d; d = B000755d0_ao; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list, in place of the node the map width had as a global of its own (it is a view of the level record) */
     tries = 0;
     if (m->held) {
-        if (((short *)m)[9] == 0) FUN_0002b760(m, z, 1);
+        if (((short *)m)[9] == 0) mon_think(m, z, 1);
         else {
             ((short *)m)[9]--;
             m->f0 = 1;
         }
-    } else FUN_0002b760(m, z, tries);
+    } else mon_think(m, z, tries);
     while (m->f0) {
         if (((unsigned short *)m)[7] == 9) {
             if (((short *)m)[3] != 0x18 || ((short *)m)[1] != 7)
@@ -471,7 +471,7 @@ void FUN_0002bbd8(struct MOB *m, char *mon, char *z)
             } else if (tries < 3) {
                 tries++;
                 m->top = 0;
-                FUN_0002b760(m, z, tries);
+                mon_think(m, z, tries);
                 continue;
             } else {
                 *((unsigned char *)m + 8) &= 0xef;
@@ -484,8 +484,8 @@ void FUN_0002bbd8(struct MOB *m, char *mon, char *z)
 #undef FUN_0003d5d0
 #undef MOB
 /* ---- from build/var/mod/parts/p2bdac.c */
-extern void FUN_0002b4f8(struct T5_MOB *m, char *mon, char *z); /* module prototype */
-extern void FUN_0002bbd8(struct T8_MOB *m, char *mon, char *z); /* module prototype */
+extern void mon_move_ambient(struct T5_MOB *m, char *mon, char *z); /* module prototype */
+extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype */
 #define MOB T9_MOB
 /* FUN_0002bdac: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
    Natural changes against r62aa m2.c: the three list counts as struct LEV members (world.h: B00075618_b1.nent / n4 / ndoor),
@@ -493,8 +493,8 @@ extern void FUN_0002bbd8(struct T8_MOB *m, char *mon, char *z); /* module protot
    tq (copy of the monster-type record pointer, declared first) and tt (copy of the loop-4 frame remainder). */
 /* FUN_0002bdac: per frame, step every monster, missile, timed object and projectile */
 #include "world.h"
-#define FUN_0002b4f8 ((void (*)(struct MOB *, struct MT *, int))FUN_0002b4f8)
-#define FUN_0002bbd8 ((void (*)(struct MOB *, struct MT *, int))FUN_0002bbd8)
+#define mon_move_ambient ((void (*)(struct MOB *, struct MT *, int))mon_move_ambient)
+#define mon_move ((void (*)(struct MOB *, struct MT *, int))mon_move)
 void *memmove(void *, const void *, unsigned);
 struct MOB { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, del : 1, f10 : 4, top : 2; };
 /* struct MT: defined above */
@@ -504,9 +504,9 @@ extern struct MOB B00064d80_ay[], B00072238_dL[], B00067618_e7[], B000748ec_bk[]
 
 extern int DAT_0005c038;
 extern unsigned char DAT_0005bf38;
-extern void FUN_0001d550(struct MOB *, struct MT *, int);
+extern void combat_monster_attack(struct MOB *, struct MT *, int);
 extern void FUN_00032e90(struct MOB *, int), FUN_00018c88(int), FUN_00019070(struct MOB *, int);
-extern int FUN_0003388c(struct MOB *, int), FUN_00018cf4(struct MOB *, int);
+extern int thrown_item_step(struct MOB *, int), FUN_00018cf4(struct MOB *, int);
 extern short FUN_0003d5d0(int, int, int);
 void FUN_0002bdac(void)
 {
@@ -523,7 +523,7 @@ void FUN_0002bdac(void)
                 switch (m->f12) {
                 case 1:
                     m->f12 = 2;
-                    FUN_0001d550(m, t, i);
+                    combat_monster_attack(m, t, i);
                     m->s10 = t->wait;
                     if (m->fl & 0x80) m->s10 *= 3;
                     break;
@@ -535,8 +535,8 @@ void FUN_0002bdac(void)
                 case 3:
                     m->f12 = 0;
                 case 0:
-                    if (m->fl & 0x70000000) FUN_0002bbd8(m, t, i);
-                    else if (m->fl & 0x4000000) FUN_0002b4f8(m, t, i);
+                    if (m->fl & 0x70000000) mon_move(m, t, i);
+                    else if (m->fl & 0x4000000) mon_move_ambient(m, t, i);
                     else if (t->frames) m->step = (m->step + 1) % t->frames;
                     m->s10 = t->wait;
                     if (m->fl & 0x80) m->s10 *= 3;
@@ -554,7 +554,7 @@ void FUN_0002bdac(void)
     }
     for (i = 0; i < B00075618_b1.n4; i++) {
         m = &B00067618_e7[i];
-        if (m->del && FUN_0003388c(m, 1)) {
+        if (m->del && thrown_item_step(m, 1)) {
             memmove(&B00067618_e7[i], &B00067618_e7[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
             i--;
             B00075618_b1.n4--;
@@ -593,8 +593,8 @@ void FUN_0002bdac(void)
     }
 }
 
-#undef FUN_0002b4f8
-#undef FUN_0002bbd8
+#undef mon_move_ambient
+#undef mon_move
 #undef MOB
 
 /* ---- module data _DATA 0005a7f8-0005bed8 (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */

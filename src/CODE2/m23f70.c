@@ -8,9 +8,9 @@ unsigned char B00063020_bP[4096];
 unsigned char B00062c20_jH[1024];
 /* BSS end */
 /* Module: FUN_00023f70, gfx_draw_text_wrapped, FUN_00024118, FUN_000241b8, FUN_00024218, FUN_0002430c, snd_play_voice,
-   FUN_000246dc, FUN_000248f0, FUN_00024a60, FUN_00024adc, FUN_00024be0, FUN_00024c40, FUN_00024ca4,
-   FUN_00024e9c, FUN_00024fc0, FUN_00025050, FUN_00025144, FUN_00025168, FUN_0002520c, FUN_00025280,
-   FUN_00025320, FUN_0002538c, FUN_000253fc, FUN_00025534, FUN_00025df8, FUN_00025e24, FUN_00025e38,
+   FUN_000246dc, party_load_npc_template, party_find_npc, FUN_00024adc, FUN_00024be0, party_drop_pack, FUN_00024ca4,
+   party_receive_handed_items, party_npc_join, party_give_item, item_drop_at_party, FUN_00025168, FUN_0002520c, FUN_00025280,
+   FUN_00025320, item_count_in_container, party_has_all_item_pieces, FUN_00025534, FUN_00025df8, FUN_00025e24, FUN_00025e38,
    FUN_00026400, FUN_00026034, FUN_0002608c, FUN_0002624c, FUN_0002635c, FUN_000263c4, FUN_00026524
    Verified module (2026-11-17; was a module file from tools/modfile.py, round 61). */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
@@ -316,20 +316,20 @@ void FUN_000246dc(void)
 
 #undef res_string_get
 /* ---- from src/CODE2/f248f0.c */
-/* FUN_000248f0 @ 000248f0: fill party slot who from the next pregenerated character template, reset the run-time part, set up spells */
+/* party_load_npc_template @ 000248f0: fill party slot who from the next pregenerated character template, reset the run-time part, set up spells */
 void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
-extern int FUN_0001dbd4(int); extern void FUN_00013ea4(int, int), FUN_00013de4(int, int);
+extern int advance_thac0(int); extern void FUN_00013ea4(int, int), FUN_00013de4(int, int);
 extern int DAT_00057fec; 
 #include "records.h"
 #define M00063020_bP ((unsigned short *)B00063020_bP)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 extern struct PC DAT_0005a808[];
-void FUN_000248f0(int who)
+void party_load_npc_template(int who)
 {
     int t = M00063020_bP[DAT_00057fec++];
     memmove(&M000718e0_iO[who], (void *)(t * 0x248 + (int)DAT_0005a808), sizeof(struct PC));
     memset((char *)M000718e0_iO[who].r10b, 0, (char *)&M000718e0_iO[who + 1] - (char *)M000718e0_iO[who].r10b);
-    M000718e0_iO[who].cost = FUN_0001dbd4(who);
+    M000718e0_iO[who].cost = advance_thac0(who);
     M000718e0_iO[who].sp = 0;
     if (M000718e0_iO[who].cls[0] == 1) {
         M000718e0_iO[who].sp |= 4;
@@ -357,7 +357,7 @@ void FUN_000248f0(int who)
 #undef M00063020_bP
 #undef M000718e0_iO
 /* ---- from src/CODE2/f24a60.c */
-/* FUN_00024a60: index of the party record named name whose flag word (+0x10) has bit 7 set, -1 if none */
+/* party_find_npc: index of the party record named name whose flag word (+0x10) has bit 7 set, -1 if none */
 /* Round 47: matches in module 0x23f70 under the module flags (-ox -oe -oa -ot, loop optimisation on) written as the plain index
    loop over the record table: `B000718e0_iO[i].name` / `B000718e0_iO[i].fl` (struct PC, include/records.h). The name address
    becomes the stepped register and the flag read keeps `imul edi,ebx,0x248` in every iteration, as the original. The earlier
@@ -367,7 +367,7 @@ void FUN_000248f0(int who)
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 int strcmp(const char *, const char *);
 
-int FUN_00024a60(const char *name)
+int party_find_npc(const char *name)
 {
     int i;
     for (i = 0; i < 4; i++) {
@@ -384,7 +384,7 @@ int strcmp(const char *, const char *);
 struct N { char *name; int pic, voice; };
 extern struct N PTR_s_GLORIANNA_00058104[10];
  extern int DAT_0005bf2c;
-extern void hud_party_say(int, int), FUN_0002c160(int), FUN_0002c124(int);
+extern void hud_party_say(int, int), quest_flag_clear(int), quest_flag_set(int);
 void FUN_00024adc(int c)
 {
     int i;
@@ -394,15 +394,15 @@ void FUN_00024adc(int c)
                 DAT_0005bf2c = PTR_s_GLORIANNA_00058104[i].voice;
                 hud_party_say(c, PTR_s_GLORIANNA_00058104[i].pic);
             }
-            FUN_0002c160(i + 4);
-            if (*(unsigned short *)(M000718e0_iO + c * 0x248 + 0x10) & 0x4000) FUN_0002c124(i + 0xf);
+            quest_flag_clear(i + 4);
+            if (*(unsigned short *)(M000718e0_iO + c * 0x248 + 0x10) & 0x4000) quest_flag_set(i + 0xf);
             switch (i) {
-            case 0: FUN_0002c124(0x19); return;
-            case 1: FUN_0002c124(0x1c); return;
-            case 2: FUN_0002c124(0x11); return;
-            case 3: FUN_0002c124(0x21); return;
-            case 6: FUN_0002c124(0x23); return;
-            case 9: FUN_0002c124(0xe); return;
+            case 0: quest_flag_set(0x19); return;
+            case 1: quest_flag_set(0x1c); return;
+            case 2: quest_flag_set(0x11); return;
+            case 3: quest_flag_set(0x21); return;
+            case 6: quest_flag_set(0x23); return;
+            case 9: quest_flag_set(0xe); return;
             }
             return;
         }
@@ -430,24 +430,24 @@ void FUN_00024be0(int i)
 
 #undef DAT_0005a808
 /* ---- from src/CODE2/f24c40.c */
-/* FUN_00024c40 @ 00024c40 */
+/* party_drop_pack @ 00024c40 */
 #include "chars.h"
-extern unsigned char FUN_0001f218(int, int); extern void FUN_0003195c(int, int, int, int, int, int, int);
+extern unsigned char party_slot_identified(int, int); extern void FUN_0003195c(int, int, int, int, int, int, int);
 extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
-void FUN_00024c40(int i)
+void party_drop_pack(int i)
 {
     int k;
     for (k = 0; k < 21; k++) {
         if (SLOT(i,k) != -1 && SLOT(i,k) != 0xa6)
-            FUN_0003195c(0x80, SLOT(i,k), FUN_0001f218(i, k), B000755d0_ao, B000755d4_ak, 1, 0);
+            FUN_0003195c(0x80, SLOT(i,k), party_slot_identified(i, k), B000755d0_ao, B000755d4_ak, 1, 0);
     }
 }
 
 #undef SLOT
 /* ---- from src/CODE2/f24ca4.c */
 extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f); /* module prototype */
-extern int FUN_00024a60(const char *name); /* module prototype */
+extern int party_find_npc(const char *name); /* module prototype */
 extern void FUN_00024adc(int c); /* module prototype */
 extern void FUN_00024be0(int i); /* module prototype */
 extern void FUN_00026400(void); /* module prototype */
@@ -466,7 +466,7 @@ extern struct MOUSE DAT_00059e31; extern short B00064064_am[22];
 int FUN_00024ca4(void)
 {
     int k, x, m, y, top, who, done;
-    m = FUN_00024a60("IRMGARDE");
+    m = party_find_npc("IRMGARDE");
     done = 0;
     memset(DAT_00057fbc, 0, 0x10);
     for (k = 0; k < 4; ++k) {
@@ -512,11 +512,11 @@ int FUN_00024ca4(void)
 #undef M000718e0_iO
 #undef CF
 /* ---- from src/CODE2/f24e9c.c */
-/* FUN_00024e9c @ 00024e9c: hand the found items to party member i (into free slots, else dropped at the party position); the extra 9 are always dropped */
-extern void FUN_0001f238(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
+/* party_receive_handed_items @ 00024e9c: hand the found items to party member i (into free slots, else dropped at the party position); the extra 9 are always dropped */
+extern void party_set_slot_identified(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
 #define B00071920_bM (*(char (*)[])((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
 extern short B00064064_am[22]; extern int B00064060_aa, B000755d0_ao, B000755d4_ak; 
-void FUN_00024e9c(int i)
+void party_receive_handed_items(int i)
 {
     int k, j;
     for (k = 0; k < 0xc; k++) {
@@ -524,7 +524,7 @@ void FUN_00024e9c(int i)
         for (j = 0; j < 0xc; j++) {
             if (*(short *)(B00071920_bM + i * 0x248 + j * 2) == -1) {
                 *(short *)(B00071920_bM + i * 0x248 + j * 2) = B00064064_am[k];
-                FUN_0001f238(i, j, (B00064060_aa & 1 << k) >> k);
+                party_set_slot_identified(i, j, (B00064060_aa & 1 << k) >> k);
                 break;
             }
         }
@@ -535,24 +535,24 @@ void FUN_00024e9c(int i)
 }
 
 /* ---- from src/CODE2/f24fc0.c */
-extern void FUN_000248f0(int who); /* module prototype */
+extern void party_load_npc_template(int who); /* module prototype */
 extern int FUN_00024ca4(void); /* module prototype */
-extern void FUN_00024e9c(int i); /* module prototype */
-/* FUN_00024fc0 @ 00024fc0 */
+extern void party_receive_handed_items(int i); /* module prototype */
+/* party_npc_join @ 00024fc0 */
 #include "chars.h"
-extern void FUN_0001ad24(int); 
+extern void spell_dispel_magic(int); 
  extern unsigned char DAT_0005d681[], DAT_0005cf5a[], DAT_0005cf5b[]; extern int DAT_0005d8a8[];
-void FUN_00024fc0(void)
+void party_npc_join(void)
 {
     int k, off, who, h;
     for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
-        if (*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000) { FUN_000248f0(k); break; }
+        if (*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000) { party_load_npc_template(k); break; }
     }
     if (k == 4) {
         who = FUN_00024ca4();
-        FUN_0001ad24(who);
-        FUN_000248f0(who);
-        FUN_00024e9c(who);
+        spell_dispel_magic(who);
+        party_load_npc_template(who);
+        party_receive_handed_items(who);
         h = who / 2;
         if (DAT_0005d681[h] && who == DAT_0005d8a8[h]) {
             DAT_0005cf5a[h * 2] = 1;
@@ -563,22 +563,22 @@ void FUN_00024fc0(void)
 }
 
 /* ---- from src/CODE2/f25050.c */
-/* FUN_00025050 @ 00025050: script op: give the party an item (into a free pack slot, or into the hand) */
+/* party_give_item @ 00025050: script op: give the party an item (into a free pack slot, or into the hand) */
 #include "chars.h"
-extern int FUN_0002c1dc(int); extern void FUN_0002c124(int), cursor_set_held_item(short, unsigned char), FUN_0001f238(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
+extern int quest_flag_test(int); extern void quest_flag_set(int), cursor_set_held_item(short, unsigned char), party_set_slot_identified(int, int, int), FUN_0003195c(int, int, int, int, int, int, int);
 extern short DAT_00058600;  extern int B000755d0_ao, B000755d4_ak;
 #define SLOT(off, j) (*(short *)((char *)&B00071920_bM + (off) + (j) * 2))
-void FUN_00025050(int item)
+void party_give_item(int item)
 {
     int k, j, off;
     if (item == 0x90) item = 0x94;
     if (item == 0x78) {
-        if (FUN_0002c1dc(0x58) == 1) return;
-        FUN_0002c124(0x58);
+        if (quest_flag_test(0x58) == 1) return;
+        quest_flag_set(0x58);
     }
     if (item == 0x9b) {
-        if (FUN_0002c1dc(0x59) == 1) return;
-        FUN_0002c124(0x59);
+        if (quest_flag_test(0x59) == 1) return;
+        quest_flag_set(0x59);
     }
     if (DAT_00058600 == -1) { cursor_set_held_item(item, 0); return; }
     for (k = 0, off = 0; off < 0x920; off += 0x248, k++) {
@@ -586,7 +586,7 @@ void FUN_00025050(int item)
             for (j = 0; j < 12; j++) {
                 if (SLOT(off, j) == -1) {
                     SLOT(off, j) = item;
-                    FUN_0001f238(k, j, 0);
+                    party_set_slot_identified(k, j, 0);
                     return;
                 }
             }
@@ -597,9 +597,9 @@ void FUN_00025050(int item)
 
 #undef SLOT
 /* ---- from src/CODE2/f25144.c */
-/* FUN_00025144 @ 00025144: drop object type t at the party position */
+/* item_drop_at_party @ 00025144: drop object type t at the party position */
 extern void FUN_0003195c(int, int, int, int, int, int, int); extern int B000755d0_ao, B000755d4_ak;
-void FUN_00025144(int t) { FUN_0003195c(0x80, t, 0, B000755d0_ao, B000755d4_ak, 1, 0); }
+void item_drop_at_party(int t) { FUN_0003195c(0x80, t, 0, B000755d0_ao, B000755d4_ak, 1, 0); }
 
 /* ---- from src/CODE2/f25168.c */
 extern void FUN_000241b8(void); /* module prototype */
@@ -702,10 +702,10 @@ void FUN_00025320(void)
 }
 
 /* ---- from src/CODE2/f2538c.c */
-/* FUN_0002538c @ 0002538c: count how many times item b is found inside container item a (recursive) */
+/* item_count_in_container @ 0002538c: count how many times item b is found inside container item a (recursive) */
 #include "world.h"
 extern int B00064020_bW;   extern unsigned char DAT_00057330;
-void FUN_0002538c(short a, short b)
+void item_count_in_container(short a, short b)
 {
     int k, t, off; short *p;
     if (a == b) { B00064020_bW++; return; }
@@ -714,29 +714,29 @@ void FUN_0002538c(short a, short b)
         t = (signed char)((char *)B000755d8_aw)[off + 0x31];
         p = *(short **)((char *)&PTR_DAT_00057335 + t * 10);
         for (k = 0; k < *((unsigned char *)&DAT_00057330 + t * 10); p++, k++)
-            if (*p != -1) FUN_0002538c(*p, b);
+            if (*p != -1) item_count_in_container(*p, b);
     }
 }
 
 /* ---- from src/CODE2/f253fc.c */
-extern void FUN_0002538c(short a, short b); /* module prototype */
-/* FUN_000253fc @ 000253fc: does the party hold all fifteen pieces of item 0x75 (item is an int local: the short-prototype conversion keeps it in edi as movsx edx,di) */
+extern void item_count_in_container(short a, short b); /* module prototype */
+/* party_has_all_item_pieces @ 000253fc: does the party hold all fifteen pieces of item 0x75 (item is an int local: the short-prototype conversion keeps it in edi as movsx edx,di) */
 #include "chars.h"
-extern int FUN_0001f390(short, short); 
+extern int item_container_holds(short, short); 
 extern int B00064020_bW; extern short DAT_00058600; 
-int FUN_000253fc(void)
+int party_has_all_item_pieces(void)
 {
     int k, j; int item;
     item = 0x75;
     B00064020_bW = 0;
     if (DAT_00058600 != -1) {
-        if (FUN_0001f390(DAT_00058600, item)) B00064020_bW++;
+        if (item_container_holds(DAT_00058600, item)) B00064020_bW++;
     }
     for (k = 0; k < 4; k++) {
         if (!(*(unsigned short *)((char *)&B000718f0_hO + k * 0x248) & 0x8000)) {
             for (j = 0; j < 21; j++) {
                 if (*(short *)((char *)B00071920_bM + k * 0x248 + j * 2) != -1)
-                    FUN_0002538c(*(short *)((char *)B00071920_bM + k * 0x248 + j * 2), item);
+                    item_count_in_container(*(short *)((char *)B00071920_bM + k * 0x248 + j * 2), item);
             }
         }
     }
@@ -750,16 +750,16 @@ int FUN_000253fc(void)
    permutation comes out as the original's.  Forced orders that match (real 10.0a, build/var/r66bd): on lane AU's draft + the
    case-4 copy-back, FORCE="t29,t28;t210,t209,t35,t34".  Watch-out kept: the head pair t6 (PC load, EAX) / t7 (PC * 2, EDX);
    t7 first gives the 2120-2124-byte form where the cases reuse the head's PC + 1 in EDX. */
-/* NEAR MISS (round 23, module 0x23f70 -oa, 56 worklist lines: a. first difference: register of a table index (mov dx,[eax*2] vs [edx*2]) and three scheduling moves; with registers masked the shape is equal apart from those; allocation, no compile spent) 2241/2241 under the module flags -3s -ox -oe -oa -ot (module 0x23f70; flags.csv now has them), SHAPE 150, 225 byte lines (was 2261/2241 under -oa, SHAPE 294; 2235/2241 SHAPE 203 under plain). Structural round 2026-11-10, from the original: (1) DAT_0005c050 is an int (push dword to gfx_page_show/gfx_page_copy_region, movzx byte only for gfx_set_draw_page's unsigned char) - fixed; (2) the dispatch is k = PC++; switch (S[k]): the new PC goes to eax and is clobbered by the opcode load, so every case reloads PC (with switch (S[PC++]) and an int DAT_0005c050 PC stays in edx and every case changes) - fixed; (3) the FUN_0001f4b0 test is written positively like case 9 (if (f) PC = S[PC]; else PC++;) and case 29 is if (X != 0x1a) {...} else PC++;, so all PC++ tails cross-jump to case 8's - fixed; (4) case 28 reads its operand into an int (movzx straight from S) - fixed. Left (ties/scheduling): cases 3/4 load PC twice before S[pc1] in the original; case 35 pushes before the PC reload and adds into the S[PC] register (3 sum orders tried: worse or equal); RND product in ebx there, a copy in edx here; one byte longer encoding before 0x47 shifts the near jumps. */
+/* NEAR MISS (round 23, module 0x23f70 -oa, 56 worklist lines: a. first difference: register of a table index (mov dx,[eax*2] vs [edx*2]) and three scheduling moves; with registers masked the shape is equal apart from those; allocation, no compile spent) 2241/2241 under the module flags -3s -ox -oe -oa -ot (module 0x23f70; flags.csv now has them), SHAPE 150, 225 byte lines (was 2261/2241 under -oa, SHAPE 294; 2235/2241 SHAPE 203 under plain). Structural round 2026-11-10, from the original: (1) DAT_0005c050 is an int (push dword to gfx_page_show/gfx_page_copy_region, movzx byte only for gfx_set_draw_page's unsigned char) - fixed; (2) the dispatch is k = PC++; switch (S[k]): the new PC goes to eax and is clobbered by the opcode load, so every case reloads PC (with switch (S[PC++]) and an int DAT_0005c050 PC stays in edx and every case changes) - fixed; (3) the party_has_item test is written positively like case 9 (if (f) PC = S[PC]; else PC++;) and case 29 is if (X != 0x1a) {...} else PC++;, so all PC++ tails cross-jump to case 8's - fixed; (4) case 28 reads its operand into an int (movzx straight from S) - fixed. Left (ties/scheduling): cases 3/4 load PC twice before S[pc1] in the original; case 35 pushes before the PC reload and adds into the S[PC] register (3 sum orders tried: worse or equal); RND product in ebx there, a copy in edx here; one byte longer encoding before 0x47 shifts the near jumps. */
 extern void FUN_000241b8(void); /* module prototype */
 extern void FUN_000246dc(void); /* module prototype */
-extern void FUN_00024fc0(void); /* module prototype */
-extern void FUN_00025050(int item); /* module prototype */
+extern void party_npc_join(void); /* module prototype */
+extern void party_give_item(int item); /* module prototype */
 extern void FUN_00025168(int mode); /* module prototype */
 extern void FUN_0002520c(void); /* module prototype */
 extern void FUN_00025280(void); /* module prototype */
 extern void FUN_00025320(void); /* module prototype */
-extern int FUN_000253fc(void); /* module prototype */
+extern int party_has_all_item_pieces(void); /* module prototype */
 /* Round 50 (trace + 18 forced compiles, build/var/r50/fz.py): the EAX / EDX pairs of equal savings in pass 1 that overlap (17, by instruction range) are not the case fetches: forcing t7 before t6 swaps the DISPATCH (k = PC++ before the switch, 0x25547: right as it is) and the case loads then reuse its PC (149 lines); the other 16 single swaps leave the code as it is (76 unmasked lines), two improve it slightly (t90/t89: 68, t233/t232: 71). So the case fetches are not decided by a pass-1 order of their own pair; next step: name the case-25 temps from the trace (their instruction ids lie after the dispatch's) before any replay. */
 /* Round 49 (1 compile): 50 lines in module, 2244/2241; the first differences are the operand fetch `X = S[PC++]` in cases 25 / 23 / 39 / 3 / 4: the original loads PC into EAX and the word into EDX (`mov eax,[PC]; movzx edx,[eax*2+S]; inc eax`), ours the reverse - the same two-temp tie in every case (one statement shape, many copies), so a node-count change flips all of them together. Not traced this round. */
 /* earlier note: 2261/2241 (normalised sdiff 101): all 42 opcodes written in the layout order (Watcom emits cases in source order and places the post-switch return 0 right after the first breaking case, as in the original). Left: per-case register choice for the pc load (eax vs edx; cases 25, 40 and 33/34 come out the other way round), the operand/index load order in cases 3 and 4. Per-case spellings (S[PC]; PC++, temporaries) tried */
@@ -773,12 +773,12 @@ struct TM { int a, b, c; };
  extern int DAT_00057fec, DAT_00057ff4, DAT_00057ff0, DAT_00057ff8, DAT_00057fe8, DAT_00057fd0, DAT_00057fd4;
  extern struct TM B00064024_ck[5]; extern unsigned char DAT_00058101, DAT_00058100, DAT_00058102, DAT_00057fb8; extern int DAT_0005c050;
 extern int B000755d0_ao, B000755d4_ak, B000758cc_fL, B000758c8_as; extern short DAT_0005a6ba;
-extern void FUN_0003195c(int, int, int, int, int, int, int), FUN_0001f540(int);
-extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), gfx_set_draw_page(unsigned char);
+extern void FUN_0003195c(int, int, int, int, int, int, int), party_remove_item(int);
+extern void quest_flag_set(int), quest_flag_clear(int), quest_flag_toggle(int), gfx_set_draw_page(unsigned char);
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_set_clip(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_mirror_picture(int), gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
 extern void snd_music_set_volume(int), snd_music_play_fade(int, int, int), cine_play(int);
-extern int FUN_0001f4b0(int), FUN_0002c1dc(int); extern unsigned pf_ticks(void);
+extern int party_has_item(int), quest_flag_test(int); extern unsigned pf_ticks(void);
 #define S M00063020_bP
 #define PC DAT_00057fec
 #define RND(n) ((unsigned)((n) * rand()) >> 15)
@@ -806,10 +806,10 @@ int FUN_00025534(void)
         { unsigned short c; c = v; v = c; } /* STANDIN: copy out and back: v (case 3) above the PC1 temp, below the word */
         { int w, c; w = S[PC++]; c = w; w = c; c = w; w = c; DAT_00057fd8[w].y = v; } /* STANDIN: word named + two copies out and back: PC2 / word allocated first (EAX), v DX, PC1 EDX */
         break;
-    case 5: FUN_00024fc0(); break;
-    case 6: FUN_00025050(S[PC++]); break;
+    case 5: party_npc_join(); break;
+    case 6: party_give_item(S[PC++]); break;
     case 41: FUN_0003195c(0x80, S[PC++], 0, B000755d0_ao, B000755d4_ak, 1, 0); break;
-    case 40: { int pc, c, w; pc = PC; c = pc; pc = c; w = S[pc++]; PC = pc; FUN_0001f540(w); } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
+    case 40: { int pc, c, w; pc = PC; c = pc; pc = c; w = S[pc++]; PC = pc; party_remove_item(w); } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX) */
     case 4:
         v = S[PC++];
         { unsigned short c; c = v; v = c; } /* STANDIN: copy out and back: v (case 4) above the PC2 temps: v AX, PC2 EDX */
@@ -824,20 +824,20 @@ int FUN_00025534(void)
     case 8:
         if (S[PC] == 0xffff) {
             PC++;
-            if (FUN_000253fc()) PC = S[PC];
+            if (party_has_all_item_pieces()) PC = S[PC];
             else PC++;
             break;
         }
-        if (FUN_0001f4b0(S[PC++])) PC = S[PC];
+        if (party_has_item(S[PC++])) PC = S[PC];
         else PC++;
         break;
     case 24: PC = S[PC]; break;
     case 9:
-        if (FUN_0002c1dc(S[PC++])) PC = S[PC];
+        if (quest_flag_test(S[PC++])) PC = S[PC];
         else PC++;
         break;
     case 13:
-        if (!FUN_0002c1dc(S[PC++])) PC = S[PC];
+        if (!quest_flag_test(S[PC++])) PC = S[PC];
         else PC++;
         break;
     case 33:
@@ -849,9 +849,9 @@ int FUN_00025534(void)
         if (!(DAT_00057fd0 & (1 << S[PC++]))) PC = S[PC];
         else PC++;
         break;
-    case 10: FUN_0002c124(S[PC++]); break;
-    case 11: FUN_0002c160(S[PC++]); break;
-    case 12: FUN_0002c1a0(S[PC++]); break;
+    case 10: quest_flag_set(S[PC++]); break;
+    case 11: quest_flag_clear(S[PC++]); break;
+    case 12: quest_flag_toggle(S[PC++]); break;
     case 30: { int m, c; m = 1 << S[PC++]; c = m; m = c; DAT_00057fd0 |= m; } break; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
     case 31: { int pc, c; pc = PC; c = pc; pc = c; DAT_00057fd0 &= ~(1 << S[pc]); PC = pc + 1; } break; /* STANDIN: PC named per case + copy out and back: PC load allocated first (EAX), mask EDX */
     case 32: { int m, c; m = 1 << S[PC++]; c = m; m = c; DAT_00057fd0 ^= m; } break; /* STANDIN: mask named + copy out and back: the 1 << n temp takes EAX first, PC EDX */
@@ -1006,7 +1006,7 @@ void FUN_00025e38(int a)
 #include "records.h"
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
-extern int FUN_0002f3fc(int), FUN_0001ef14(int);
+extern int party_status_icon(int), party_effective_hp(int);
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 extern int DAT_00057fbc[], B000758cc_fL, B000758e4_h7, DAT_0005c050;
 extern unsigned char DAT_0005cf70[];
@@ -1019,13 +1019,13 @@ void FUN_00026400(void)
         if (M000718e0_iO[k].fl >= 0x8000) continue;
         pic = B000758e4_h7 + M000718e0_iO[k].sex * 0x17 + (signed char)M000718e0_iO[k].f12;
         if (M000718e0_iO[k].fl & 0x100) pic += 0x2e;
-        face = FUN_0002f3fc(k);
+        face = party_status_icon(k);
         if (DAT_00057fbc[k]) face = 0;
         y = k * 0x50 + 0xd + (k >= 2);
         gfx_draw_res_remap(0, 0x136, y, pic, 1, (unsigned char *)DAT_0005cf70[face]);
         if (M000718e0_iO[k].fl & 0x4000) continue;
         pf_video_fill_rect(0x136, y + 0x30, 0x50, 6, 0);
-        len = ((M000718e0_iO[k].maxhp >> 1) + FUN_0001ef14(k) * 0x50) / M000718e0_iO[k].maxhp;
+        len = ((M000718e0_iO[k].maxhp >> 1) + party_effective_hp(k) * 0x50) / M000718e0_iO[k].maxhp;
         y += 0x31;
         if (len > 0x50) pf_video_fill_rect(0x136, y, 0x50, 4, 0x1b);
         else if (len > 0x14) pf_video_fill_rect(0x50 - len + 0x136, y, len, 4, 0x43);
@@ -1160,7 +1160,7 @@ extern int FUN_00025534(void); /* module prototype */
 extern void FUN_0002608c(void); /* module prototype */
 extern void FUN_0002624c(void); /* module prototype */
 /* FUN_0002635c @ 0002635c */
-  extern int FUN_0002c1dc(int);
+  extern int quest_flag_test(int);
 extern int DAT_00057fec, DAT_00057fd4;
 void FUN_0002635c(void)
 {
@@ -1175,7 +1175,7 @@ void FUN_0002635c(void)
         do { r = FUN_00025534(); } while (r != 3);
     }
     if (DAT_00057fd4 == 0x13) {
-        if (FUN_0002c1dc(0x2e) == 1) FUN_0002624c();
+        if (quest_flag_test(0x2e) == 1) FUN_0002624c();
     }
 }
 
@@ -1183,7 +1183,7 @@ void FUN_0002635c(void)
 extern void FUN_00026400(void); /* module prototype */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
-extern int FUN_0002f3fc(int), FUN_0001ef14(int);
+extern int party_status_icon(int), party_effective_hp(int);
 extern int DAT_00057fbc[], B000758cc_fL, B000758e4_h7, DAT_0005c050;
 extern unsigned char DAT_0005cf70[];
 
@@ -1204,7 +1204,7 @@ void FUN_000263c4(void)
 
 /* ---- from src/CODE2/f26524.c */
 extern void FUN_00023f70(int a); /* module prototype */
-extern int FUN_00024a60(const char *name); /* module prototype */
+extern int party_find_npc(const char *name); /* module prototype */
 extern void FUN_00026400(void); /* module prototype */
 extern void FUN_0002635c(void); /* module prototype */
 /* FUN_00026524 @ 00026524: enter level n: save and fade the music, reset per-level state, load the map, apply the level's quest overrides, and resume the music */
@@ -1215,8 +1215,8 @@ extern void FUN_0002635c(void); /* module prototype */
 struct T { unsigned short wall : 6, rest : 10; };
 struct R12 { int a, b, c; };
 struct W2 { short a, b; };
-extern int snd_music_get_group(void), snd_music_get_song(void), snd_music_get_volume(void), snd_music_get_tempo(void), FUN_0002c1dc(int);
-extern void snd_music_fade_out(int), FUN_00029ccc(int), gfx_set_clip(int, int, int, int), gfx_draw_resource_picture(int, int, int, int), FUN_000281b4(int), FUN_0002c160(int), snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), ui_click_flush(void), FUN_00029cf4(void);
+extern int snd_music_get_group(void), snd_music_get_song(void), snd_music_get_volume(void), snd_music_get_tempo(void), quest_flag_test(int);
+extern void snd_music_fade_out(int), clock_state_push(int), gfx_set_clip(int, int, int, int), gfx_draw_resource_picture(int, int, int, int), FUN_000281b4(int), quest_flag_clear(int), snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), ui_click_flush(void), clock_state_pop(void);
 extern unsigned char DAT_0005bf38, DAT_00058100, DAT_00058102, DAT_00058101, DAT_00057fb8, DAT_0005d680, DAT_0005801b;
 extern int DAT_00057ff0, DAT_00057ff8, DAT_00057fd0, DAT_00057fd4, B000758cc_fL, DAT_0005c658, DAT_0005bf44;
 #define B000755d2_ai (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
@@ -1239,8 +1239,8 @@ void FUN_00026524(int n)
     }
     sv = DAT_0005bf38;
     DAT_0005bf38 = 0;
-    q = FUN_0002c1dc(0x26);
-    FUN_00029ccc(0);
+    q = quest_flag_test(0x26);
+    clock_state_push(0);
     DAT_00058100 = 0;
     DAT_00057ff0 = 0;
     DAT_00057ff8 = 0;
@@ -1266,8 +1266,8 @@ void FUN_00026524(int n)
     gfx_draw_resource_picture(0xc8, 0, B000758cc_fL + 1, 9);
     FUN_00026400();
     FUN_0002635c();
-    if (n == 0x1f && FUN_0002c1dc(0x3f)) B000698e0_b7[B00075618_b1.w * 0x71 + 0x49].wall = 0;
-    if (n == 0x14 && !q && FUN_0002c1dc(0x26) == 1) {
+    if (n == 0x1f && quest_flag_test(0x3f)) B000698e0_b7[B00075618_b1.w * 0x71 + 0x49].wall = 0;
+    if (n == 0x14 && !q && quest_flag_test(0x26) == 1) {
         B000755d2_ai = 0x3c;
         B000755d6_ae = 4;
         *(short *)&B000755d4_ak = 0x8000;
@@ -1276,10 +1276,10 @@ void FUN_00026524(int n)
         mus = -1;
         FUN_000281b4(6);
     }
-    if (n == 0x12 && !FUN_0002c1dc(0x2f)) DAT_0005bf44 = 0x16;
-    if (n == 0x20 && FUN_0002c1dc(0x4e) == 1) {
-        FUN_0002c160(0x4e);
-        if (FUN_0002c1dc(0x4f) == 1) DAT_0005bf44 = 0x4b;
+    if (n == 0x12 && !quest_flag_test(0x2f)) DAT_0005bf44 = 0x16;
+    if (n == 0x20 && quest_flag_test(0x4e) == 1) {
+        quest_flag_clear(0x4e);
+        if (quest_flag_test(0x4f) == 1) DAT_0005bf44 = 0x4b;
     }
     if (n != 0x1c && mus != -1 && pos != -1) {
         snd_music_fade_out(0x9c4);
@@ -1288,12 +1288,12 @@ void FUN_00026524(int n)
         snd_music_set_tempo(v4);
         snd_music_play_fade(mus, pos, 0x9c4);
     }
-    if (n == 0x25 && FUN_00024a60("IRMGARDE") != -1) DAT_0005bf44 = 0x69;
+    if (n == 0x25 && party_find_npc("IRMGARDE") != -1) DAT_0005bf44 = 0x69;
     view_redraw_screen();
     ui_click_flush();
     DAT_0005bf38 = sv;
     DAT_0005d680 = sd;
-    FUN_00029cf4();
+    clock_state_pop();
 }
 
 #undef DAT_00057fd8

@@ -149,7 +149,7 @@ void FUN_000271fc(int lvl)
 /* FUN_00027838 @ 00027838: per-day check: a party member who slept badly may fall ill unless the area is safe (branch 1: "{ r = 0; goto roll; }" keeps the original je continue; jmp roll, a bare goto would be folded into the test) */
 /* FUN_00027838 @ 00027838: per-day check: a party member who slept badly may fall ill unless the area is safe */
 int rand(void);
-extern int FUN_0002c1dc(int); extern void hud_party_say(int, int);
+extern int quest_flag_test(int); extern void hud_party_say(int, int);
 extern unsigned char B000718e0_iO[];
 #define B000718f0_hO (*(unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
  extern int DAT_0005c6c8, DAT_0005bf2c;
@@ -160,7 +160,7 @@ void FUN_00027838(void)
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
         if (!(CH16(off) & 0x8000) && (CH16(off) & 0x100)) {
             CH16(off) &= 0xffbf;
-            if (FUN_0002c1dc(0x37)) {
+            if (quest_flag_test(0x37)) {
                 if (DAT_0005c6c8 != 0x15 && DAT_0005c6c8 != 0x14 && DAT_0005c6c8 != 10 && DAT_0005c6c8 != 0xb && DAT_0005c6c8 != 6 && DAT_0005c6c8 != 7 && DAT_0005c6c8 != 0x12 && DAT_0005c6c8 != 8 && DAT_0005c6c8 != 0xf) { r = 0; goto roll; }
             } else {
                 if (DAT_0005c6c8 != 0x15 && DAT_0005c6c8 != 0x14 && DAT_0005c6c8 != 10 && DAT_0005c6c8 != 0xb && DAT_0005c6c8 != 0xc && DAT_0005c6c8 != 0x18 && DAT_0005c6c8 != 5 && DAT_0005c6c8 != 0x12 && DAT_0005c6c8 != 8 && DAT_0005c6c8 != 0xf) goto roll;
@@ -183,7 +183,7 @@ extern void FUN_00027838(void); /* module prototype */
 #define M00064d80_ay ((struct O *)B00064d80_ay)
 struct O { int a; int d4; int d8; unsigned short s, type; short timer, w12; unsigned short st; };
   extern unsigned DAT_0005cf4c; extern int DAT_0005c6c8; extern unsigned char *B00072230_c4;
- extern int FUN_0003acdc(int), FUN_0002c1dc(int), FUN_0002c328(int, int, int, int);
+ extern int mon_type_is_hostile(int), quest_flag_test(int), FUN_0002c328(int, int, int, int);
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 void FUN_00027a68(void)
 {
@@ -192,7 +192,7 @@ void FUN_00027a68(void)
     for (i = 0; i < B00075618_b1.nent; i++) {
         hide = 0;
         ((unsigned char *)&M00064d80_ay[i])[0xb] &= ~2;
-        if (FUN_0003acdc(M00064d80_ay[i].type) && M00064d80_ay[i].w12 <= 0) hide = 1;
+        if (mon_type_is_hostile(M00064d80_ay[i].type) && M00064d80_ay[i].w12 <= 0) hide = 1;
         h = DAT_0005cf4c >> 16;
         switch (M00064d80_ay[i].type) {
         case 0: if ((DAT_0005c6c8 == 0x12 || DAT_0005c6c8 == 0x1f) && h > 4 && h < 0x15) hide = 1; break;
@@ -200,46 +200,46 @@ void FUN_00027a68(void)
         case 0x11: if (DAT_0005c6c8 == 0x12 && h > 4 && h < 0x15) hide = 1; break;
         case 0x15: case 0x50: if (DAT_0005c6c8 == 0x18 && h > 4 && h < 0x15) hide = 1; break;
         case 0x18: case 0x1a: if (DAT_0005c6c8 == 0xb && h > 4 && h < 0x15) hide = 1; break;
-        case 8: if (!FUN_0002c1dc(0x3a)) hide = 1; break;
-        case 0xf: if (FUN_0002c1dc(0x28) && FUN_0002c1dc(0x29)) hide = 1; break;
+        case 8: if (!quest_flag_test(0x3a)) hide = 1; break;
+        case 0xf: if (quest_flag_test(0x28) && quest_flag_test(0x29)) hide = 1; break;
         default:
             switch ((int)M00064d80_ay[i].type) {
-            case 0x22: if (FUN_0002c1dc(0x1d) == 1) hide = 1; break;
-            case 0x24: if (FUN_0002c1dc(0x1e) == 1) hide = 1; break;
-            case 0x26: if (FUN_0002c1dc(0x8) == 1 || FUN_0002c1dc(0x13) == 1) hide = 1; break;
-            case 0x27: if (FUN_0002c1dc(0xe) == 1 || FUN_0002c1dc(0xd) == 1 || FUN_0002c1dc(0x18) == 1) hide = 1; break;
-            case 0x28: if (!FUN_0002c1dc(0xe) || FUN_0002c1dc(0xd) == 1 || FUN_0002c1dc(0x18) == 1) hide = 1; break;
-            case 0x29: if (FUN_0002c1dc(0x2c) == 1) hide = 1; break;
-            case 0x2c: if (FUN_0002c1dc(0x6) == 1 || FUN_0002c1dc(0x11) == 1 || !FUN_0002c1dc(0x30)) hide = 1; break;
-            case 0x2d: if (FUN_0002c1dc(0x4) == 1 || FUN_0002c1dc(0xf) == 1 || FUN_0002c1dc(0x19) == 1) hide = 1; break;
-            case 0x2e: if (FUN_0002c1dc(0x7) == 1 || FUN_0002c1dc(0x12) == 1 || FUN_0002c1dc(0x1b) == 1) hide = 1; break;
-            case 0x2f: if (FUN_0002c1dc(0x7) == 1 || FUN_0002c1dc(0x12) == 1 || !FUN_0002c1dc(0x1b)) hide = 1; break;
-            case 0x30: if (FUN_0002c1dc(0x9) == 1 || FUN_0002c1dc(0x45) == 1 || FUN_0002c1dc(0x14) == 1) hide = 1; break;
-            case 0x31: if (FUN_0002c1dc(0xa) == 1 || FUN_0002c1dc(0x15) == 1 || FUN_0002c1dc(0x23) == 1) hide = 1; break;
-            case 0x33: if (FUN_0002c1dc(0x2d) == 1) hide = 1; break;
-            case 0x34: if (FUN_0002c1dc(0x2f) == 1) hide = 1; break;
-            case 0x35: if (FUN_0002c1dc(0x2e) == 1) hide = 1; break;
-            case 0x36: if (FUN_0002c1dc(0x2f) == 1 || !FUN_0002c1dc(0x39)) hide = 1; break;
-            case 0x37: if (FUN_0002c1dc(0x27) == 1) hide = 1; break;
-            case 0x39: if (FUN_0002c1dc(0x2c) == 1) hide = 1; break;
-            case 0x2a: case 0x3a: if (!FUN_0002c1dc(0x2c)) hide = 1; break;
-            case 0x3d: if (FUN_0002c1dc(0xc) == 1 || FUN_0002c1dc(0x17) == 1) hide = 1; break;
-            case 0x3f: if (FUN_0002c1dc(0x5) == 1 || FUN_0002c1dc(0x10) == 1 || FUN_0002c1dc(0x1c) == 1) hide = 1; break;
-            case 0x40: if (FUN_0002c1dc(0xb) == 1 || FUN_0002c1dc(0x16) == 1) hide = 1; break;
-            case 0x42: if (!FUN_0002c1dc(0x1e)) hide = 1; break;
-            case 0x43: if (FUN_0002c1dc(0x4) == 1 || FUN_0002c1dc(0xf) == 1 || !FUN_0002c1dc(0x19)) hide = 1; break;
-            case 0x44: if (FUN_0002c1dc(0xa) == 1 || FUN_0002c1dc(0x15) == 1 || !FUN_0002c1dc(0x23)) hide = 1; break;
-            case 0x45: if (FUN_0002c1dc(0x5) == 1 || FUN_0002c1dc(0x10) == 1 || !FUN_0002c1dc(0x1c)) hide = 1; break;
-            case 0x46: if (!FUN_0002c1dc(0x1d)) hide = 1; break;
-            case 0x47: if (FUN_0002c1dc(0x2f) == 1 || !FUN_0002c1dc(0x39)) hide = 1; break;
+            case 0x22: if (quest_flag_test(0x1d) == 1) hide = 1; break;
+            case 0x24: if (quest_flag_test(0x1e) == 1) hide = 1; break;
+            case 0x26: if (quest_flag_test(0x8) == 1 || quest_flag_test(0x13) == 1) hide = 1; break;
+            case 0x27: if (quest_flag_test(0xe) == 1 || quest_flag_test(0xd) == 1 || quest_flag_test(0x18) == 1) hide = 1; break;
+            case 0x28: if (!quest_flag_test(0xe) || quest_flag_test(0xd) == 1 || quest_flag_test(0x18) == 1) hide = 1; break;
+            case 0x29: if (quest_flag_test(0x2c) == 1) hide = 1; break;
+            case 0x2c: if (quest_flag_test(0x6) == 1 || quest_flag_test(0x11) == 1 || !quest_flag_test(0x30)) hide = 1; break;
+            case 0x2d: if (quest_flag_test(0x4) == 1 || quest_flag_test(0xf) == 1 || quest_flag_test(0x19) == 1) hide = 1; break;
+            case 0x2e: if (quest_flag_test(0x7) == 1 || quest_flag_test(0x12) == 1 || quest_flag_test(0x1b) == 1) hide = 1; break;
+            case 0x2f: if (quest_flag_test(0x7) == 1 || quest_flag_test(0x12) == 1 || !quest_flag_test(0x1b)) hide = 1; break;
+            case 0x30: if (quest_flag_test(0x9) == 1 || quest_flag_test(0x45) == 1 || quest_flag_test(0x14) == 1) hide = 1; break;
+            case 0x31: if (quest_flag_test(0xa) == 1 || quest_flag_test(0x15) == 1 || quest_flag_test(0x23) == 1) hide = 1; break;
+            case 0x33: if (quest_flag_test(0x2d) == 1) hide = 1; break;
+            case 0x34: if (quest_flag_test(0x2f) == 1) hide = 1; break;
+            case 0x35: if (quest_flag_test(0x2e) == 1) hide = 1; break;
+            case 0x36: if (quest_flag_test(0x2f) == 1 || !quest_flag_test(0x39)) hide = 1; break;
+            case 0x37: if (quest_flag_test(0x27) == 1) hide = 1; break;
+            case 0x39: if (quest_flag_test(0x2c) == 1) hide = 1; break;
+            case 0x2a: case 0x3a: if (!quest_flag_test(0x2c)) hide = 1; break;
+            case 0x3d: if (quest_flag_test(0xc) == 1 || quest_flag_test(0x17) == 1) hide = 1; break;
+            case 0x3f: if (quest_flag_test(0x5) == 1 || quest_flag_test(0x10) == 1 || quest_flag_test(0x1c) == 1) hide = 1; break;
+            case 0x40: if (quest_flag_test(0xb) == 1 || quest_flag_test(0x16) == 1) hide = 1; break;
+            case 0x42: if (!quest_flag_test(0x1e)) hide = 1; break;
+            case 0x43: if (quest_flag_test(0x4) == 1 || quest_flag_test(0xf) == 1 || !quest_flag_test(0x19)) hide = 1; break;
+            case 0x44: if (quest_flag_test(0xa) == 1 || quest_flag_test(0x15) == 1 || !quest_flag_test(0x23)) hide = 1; break;
+            case 0x45: if (quest_flag_test(0x5) == 1 || quest_flag_test(0x10) == 1 || !quest_flag_test(0x1c)) hide = 1; break;
+            case 0x46: if (!quest_flag_test(0x1d)) hide = 1; break;
+            case 0x47: if (quest_flag_test(0x2f) == 1 || !quest_flag_test(0x39)) hide = 1; break;
             case 0x4e:
-                if (FUN_0002c1dc(0x25)) {
+                if (quest_flag_test(0x25)) {
                     M00064d80_ay[i].type = 1;
                     M00064d80_ay[i].d8 = 0x10000000;
                     M00064d80_ay[i].w12 = FUN_0002c328(B00072230_c4[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
                 }
                 break;
-            case 0x52: if (FUN_0002c1dc(0x14) == 1 || FUN_0002c1dc(0x9) == 1) hide = 1; break;
+            case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) hide = 1; break;
             }
             break;
         }
@@ -272,19 +272,19 @@ extern unsigned char DAT_0005bf38, DAT_0005c02f, DAT_0005c02a, DAT_0005c02d, DAT
 extern unsigned char DAT_0005cf50, DAT_0005cf5a, DAT_0005cf5b, DAT_0005cf5c, DAT_0005cf5d, DAT_00051760[], DAT_00055760[];
 extern short B0007b61c_dd[];
 extern unsigned char *DAT_0005cb3c[], *DAT_0005cd3c[];  
-extern void FUN_0002c124(int), FUN_00029ccc(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), snd_music_fade_out(int);
-extern void mem_free(void *), FUN_00030850(void), pf_file_close(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void);
-extern void FUN_00029cf4(void), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), view_set_palette_set(int), FUN_000100b8(void), FUN_0002c160(int), FUN_00010010(int, int), FUN_0001ccf4(void);
-extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), FUN_0002c328(int, int, int, int), FUN_0002c1dc(int), FUN_000253fc(void); extern void *mem_alloc(int);
+extern void quest_flag_set(int), clock_state_push(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), snd_music_fade_out(int);
+extern void mem_free(void *), mon_snap_to_grid(void), pf_file_close(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void);
+extern void clock_state_pop(void), snd_music_wait_fade(void), snd_music_play_fade(int, int, int), view_set_palette_set(int), FUN_000100b8(void), quest_flag_clear(int), FUN_00010010(int, int), party_check_all_down(void);
+extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), FUN_0002c328(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
 void FUN_000281b4(int lvl)
 {
     int t; short n; unsigned char *tmp; int saved; int old; int fh; int k; int off; char name[11] = "levels.dat"; unsigned char it[10]; int j; int from; unsigned char *p; int cnt; int o;
-    if (lvl == 0x1a) FUN_0002c124(0x1d);
-    if (lvl == 0xb) FUN_0002c124(0x1e);
+    if (lvl == 0x1a) quest_flag_set(0x1d);
+    if (lvl == 0xb) quest_flag_set(0x1e);
     old = DAT_0005c6c8;
     if (old == lvl) return;
     FUN_000271fc(old);
-    FUN_00029ccc(0);
+    clock_state_push(0);
     saved = DAT_0005bf38;
     DAT_0005819c[8] = lvl / 100 + '0';
     DAT_0005819c[10] = lvl % 10 + '0';
@@ -434,7 +434,7 @@ void FUN_000281b4(int lvl)
         pf_file_read(M00067618_e7, B00075618_b1.n4 * 0x16, fh);
     }
     FUN_00027a68();
-    if (DAT_0005c02f) FUN_00030850();
+    if (DAT_0005c02f) mon_snap_to_grid();
     DAT_0005cf44 = mem_alloc(0x514);
     pf_file_read(DAT_0005cf44, 0x514, fh);
     pf_file_seek(4, 1, fh);
@@ -449,7 +449,7 @@ void FUN_000281b4(int lvl)
     }
     DAT_0005f9cc = -1;
     sky_hourly_update();
-    FUN_00029cf4();
+    clock_state_pop();
     DAT_0005c038 = 0;
     if (!B00075618_b1.b2) B00075618_b1.b2 = 1;
     DAT_0005c02d = 0x80 - ((0x80 - B00075618_b1.b2) * DAT_0005c02a + 0x40) / 0x80;
@@ -464,16 +464,16 @@ void FUN_000281b4(int lvl)
     if (lvl == 0x15) DAT_0005bf44 = 0xc;
     if (lvl == 0xb) DAT_0005bf44 = 0x3d;
     DAT_0005bf38 = saved;
-    if (lvl == 8 && FUN_0002c1dc(0x20)) {
+    if (lvl == 8 && quest_flag_test(0x20)) {
         FUN_000100b8();
-        FUN_0002c160(0x20);
+        quest_flag_clear(0x20);
     }
     if (6 == old) {
         if (lvl == 0xa) {
-            FUN_0002c124(0xc2);
+            quest_flag_set(0xc2);
             FUN_00010010(0x31, 0x5e);
         }
-        if (FUN_000253fc()) FUN_0002c124(0xd1);
+        if (party_has_all_item_pieces()) quest_flag_set(0xd1);
         else DAT_0005bf44 = 0x51;
     }
     if (lvl == 0xc) DAT_0005bf44 = 0xe;
@@ -483,7 +483,7 @@ void FUN_000281b4(int lvl)
     DAT_0005cf5d = 1;
     DAT_0005c018 = 0;
     DAT_0005c01c = 0;
-    FUN_0001ccf4();
+    party_check_all_down();
 }
 
 #undef DAT_0005cf44

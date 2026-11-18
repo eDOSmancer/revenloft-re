@@ -87,13 +87,13 @@ int res_init_read_entry(int k, int f)
     return r;
 }
 
-/* FUN_00026a88: matched 2026-11-10 (the two nibbles are cleared by two statements, not one chained assignment: with the chain the loaded slot was allocated before the table index) */
+/* party_clear_start_spells: matched 2026-11-10 (the two nibbles are cleared by two statements, not one chained assignment: with the chain the loaded slot was allocated before the table index) */
 #include "chars.h"
 struct NB { unsigned char lo : 4, hi : 4; };
 
 #define B0007194a_al (*(unsigned char *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
 extern signed char DAT_0005817c[][4]; 
-void FUN_00026a88(int i)
+void party_clear_start_spells(int i)
 {
     int r, j;
     for (r = 0; r < 5; r++)
@@ -101,9 +101,9 @@ void FUN_00026a88(int i)
             if (DAT_0005817c[r][j] != -1) { ((struct NB *)&B0007194a_al)[i * 0x248 + r * 10 + DAT_0005817c[r][j]].lo = 0; ((struct NB *)&B0007194a_al)[i * 0x248 + r * 10 + DAT_0005817c[r][j]].hi = 0; }
 }
 
-/* FUN_00026adc @ 00026adc: initialise a new party: members 2 and 3 absent, clear the tables, give each present member class equipment and spells */
+/* party_init_new @ 00026adc: initialise a new party: members 2 and 3 absent, clear the tables, give each present member class equipment and spells */
 void *memset(void *, int, unsigned);
-extern int FUN_0001dbd4(int); extern void FUN_00013ea4(int, int), FUN_00026a88(int), FUN_00013de4(int, int);
+extern int advance_thac0(int); extern void FUN_00013ea4(int, int), party_clear_start_spells(int), FUN_00013de4(int, int);
 #define B000719eb_cp ((char *)((char *)&B000718e0_iO + 267)) /* STANDIN: view, B000718e0_iO + 0x10b */
 #define B00071c33_jl ((char *)((char *)&B000718e0_iO + 851)) /* STANDIN: view, B000718e0_iO + 0x353 */
 #define B000718f0_hO (B000718e0_iO[0].fl)
@@ -118,7 +118,7 @@ extern int FUN_0001dbd4(int); extern void FUN_00013ea4(int, int), FUN_00026a88(i
 #define CB(k, o) (*(unsigned char *)(M000718e0_iO + (k) * 0x248 + (o)))
 #define CS(k, o) (*(short *)(M000718e0_iO + (k) * 0x248 + (o)))
 #define CI(k, o) (*(int *)(M000718e0_iO + (k) * 0x248 + (o)))
-void FUN_00026adc(void)
+void party_init_new(void)
 {
     int k;
     B000718f0_hO = 0;
@@ -138,7 +138,7 @@ void FUN_00026adc(void)
         CI(k, 0x12b) = 0;
         if (*(unsigned short *)(M000718e0_iO + k * 0x248 + 0x10) & 0x8000) continue;
         CB(k, 0x1b) = 10;
-        CB(k, 0x10a) = FUN_0001dbd4(k);
+        CB(k, 0x10a) = advance_thac0(k);
         CB(k, 0x131) = 0;
         if (C8(k, 0x15) == 1) {
             CB(k, 0x131) |= 4;
@@ -147,7 +147,7 @@ void FUN_00026adc(void)
         if (C8(k, 0x15) == 4 || C8(k, 0x16) == 4 || C8(k, 0x17) == 4) {
             CS(k, 0x40) = 0xa6;
             CB(k, 0x131) |= 2;
-            FUN_00026a88(k);
+            party_clear_start_spells(k);
         }
         if (C8(k, 0x15) == 3) {
             CB(k, 0x131) |= 1;
@@ -164,15 +164,15 @@ void FUN_00026adc(void)
     }
 }
 
-/* FUN_00026cd0 @ 00026cd0 */
-extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void FUN_00026adc(void);
+/* party_load_chars @ 00026cd0 */
+extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void party_init_new(void);
 
-void FUN_00026cd0(void)
+void party_load_chars(void)
 {
     int h = pf_file_open_read("CHARS");
     pf_file_read(M000718e0_iO, 0x920, h);
     pf_file_close(h);
-    FUN_00026adc();
+    party_init_new();
 }
 
 

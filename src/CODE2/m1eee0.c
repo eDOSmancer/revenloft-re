@@ -2,14 +2,14 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 struct HS *B00062c00_hH;
 /* BSS end */
-/* Module: FUN_0001eee0, FUN_0001ef14, FUN_0001ef34, FUN_0001ef70, FUN_0001efa0, FUN_0001f168, FUN_0001f218,
-   FUN_0001f238, FUN_0001f274, FUN_0001f290, FUN_0001f2b4, FUN_0001f2d4, FUN_0001f308, FUN_0001f368,
-   FUN_0001f390, FUN_0001f40c, FUN_0001f4b0, FUN_0001f540, FUN_0001f5f8, FUN_0001f66c, FUN_0001f790,
-   FUN_0001fd84, FUN_0001fde4, FUN_0001fe44, FUN_0001fed0, FUN_0001ff3c, FUN_000200c8, FUN_00020108,
+/* Module: party_wears_body_armour, party_effective_hp, item_armour_enchant_bonus, item_armour_ac_value, party_armour_class, item_is_key, party_slot_identified,
+   party_set_slot_identified, container_slot_identified, container_set_slot_identified, item_is_elven_chain, party_wears_ring, FUN_0001f308, party_race_is_medium,
+   item_container_holds, item_container_remove, party_has_item, party_remove_item, item_container_weight, FUN_0001f66c, FUN_0001f790,
+   party_carried_weight, party_max_carry, party_encumbrance_level, FUN_0001fed0, FUN_0001ff3c, FUN_000200c8, FUN_00020108,
    FUN_00020158, FUN_00020a70, FUN_00020bbc, FUN_00020fac, FUN_000210b4, FUN_0002118c, FUN_00021268,
-   FUN_000212ec, FUN_000213ac, FUN_00021404, FUN_00021630, FUN_000217a0, FUN_00021ad8, FUN_00021c20,
-   FUN_00021c3c, FUN_00021fb0, FUN_0002202c, FUN_00022098, FUN_000220bc, FUN_00022128, FUN_00022180,
-   FUN_00022470, FUN_00022724, FUN_00022988, FUN_00022c20, FUN_00022e70, FUN_000230a0, FUN_00023118 */
+   FUN_000212ec, container_accepts_kind, container_put_item, member_scribe_scroll, FUN_000217a0, FUN_00021ad8, FUN_00021c20,
+   FUN_00021c3c, FUN_00021fb0, member_add_strength, member_base_strength, party_slot14_item_effects, item_is_thief_armour, FUN_00022180,
+   party_swap_members, FUN_00022724, FUN_00022988, FUN_00022c20, FUN_00022e70, FUN_000230a0, FUN_00023118 */
 /* names inside DAT_00057330 (tools/dataview.py): views of the object its module defines */
 #define DAT_00057334 ((unsigned char *)((char *)DAT_00057330 + 0x4))
 #define VIEW_PTR_DAT_00057335 (*(short * *)((char *)DAT_00057330 + 0x5))
@@ -28,12 +28,12 @@ extern unsigned short DAT_00057e8c[][5];
 #define DAT_00056fa2 VIEW_DAT_00056fa2
 #define DAT_00056fa3 ((unsigned char *)((char *)DAT_00056fa0 + 0x3))
 /* ---- from build/var/mod/parts/p1eee0.c */
-/* FUN_0001eee0 and FUN_00021630 in one file (round 62 lane Z): FUN_00021630's auto initialiser range[6][2] is the module's lead data at 0x1eeb0 (the compiler emits it ahead of the first function of the object), so it lands at 0x1eeb0 only when FUN_0001eee0 is the first function of the file; replaces src/CODE2/f1eee0.c and src/CODE2/f21630.c, supersedes asmfb/w1eeb0.asm */
-/* FUN_0001eee0 @ 0001eee0 */
+/* party_wears_body_armour and member_scribe_scroll in one file (round 62 lane Z): member_scribe_scroll's auto initialiser range[6][2] is the module's lead data at 0x1eeb0 (the compiler emits it ahead of the first function of the object), so it lands at 0x1eeb0 only when party_wears_body_armour is the first function of the file; replaces src/CODE2/f1eee0.c and src/CODE2/f21630.c, supersedes asmfb/w1eeb0.asm */
+/* party_wears_body_armour @ 0001eee0 */
 #include "world.h"
 #include "chars.h"
  
-int FUN_0001eee0(int i)
+int party_wears_body_armour(int i)
 {
     int t = B000718e0_iO[i].inv[16];
     if (t != -1 && ((unsigned char *)B000755d8_aw)[t * 0x41 + 0x2f] == 4) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the i * 0x248 / t tie as the original under -oa */
@@ -41,9 +41,9 @@ int FUN_0001eee0(int i)
 }
 
 /* ---- from build/var/mod/parts/p1ef14.c */
-/* FUN_0001ef14 @ 0001ef14 */
+/* party_effective_hp @ 0001ef14 */
  
-int FUN_0001ef14(int i)
+int party_effective_hp(int i)
 {
     int r = B000718e0_iO[i].hp;
     r += B000718e0_iO[i].f1ea;
@@ -52,11 +52,11 @@ int FUN_0001ef14(int i)
 }
 
 /* ---- from build/var/mod/parts/p1ef34.c */
-/* round 22: written with a byte pointer (21 expression nodes, so the module calls it as the original does in all six places; with &((struct IT *)B000755d8_aw)[i] it had 19 and FUN_0001ef70/FUN_0001efa0 expanded it, recipe 40). */
-/* FUN_0001ef34 @ 0001ef34: magic bonus of item i (minus the enchantment byte for weapon classes 2..8) */
+/* round 22: written with a byte pointer (21 expression nodes, so the module calls it as the original does in all six places; with &((struct IT *)B000755d8_aw)[i] it had 19 and item_armour_ac_value/party_armour_class expanded it, recipe 40). */
+/* item_armour_enchant_bonus @ 0001ef34: magic bonus of item i (minus the enchantment byte for weapon classes 2..8) */
 #include "world.h"
 
-int FUN_0001ef34(int i)
+int item_armour_enchant_bonus(int i)
 {
     unsigned char *p; int r, t;
     if (i == -1) return 0;
@@ -70,63 +70,63 @@ int FUN_0001ef34(int i)
 }
 
 /* ---- from build/var/mod/parts/p1ef70.c */
-extern int FUN_0001eee0(int i); /* module prototype */
-extern int FUN_0001ef34(int i); /* module prototype */
-extern int FUN_0001f2d4(int i, int v); /* module prototype */
-extern int FUN_0001fe44(int i); /* module prototype */
-/* (FUN_0001ef70: defined in this module) */
-/* The copy of FUN_0001ef70 ahead of the function is the module's own definition (src/CODE2/f1ef70.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
-/* FUN_0001ef70 @ 0001ef70: armour bonus of item it (base value plus magic) */
+extern int party_wears_body_armour(int i); /* module prototype */
+extern int item_armour_enchant_bonus(int i); /* module prototype */
+extern int party_wears_ring(int i, int v); /* module prototype */
+extern int party_encumbrance_level(int i); /* module prototype */
+/* (item_armour_ac_value: defined in this module) */
+/* The copy of item_armour_ac_value ahead of the function is the module's own definition (src/CODE2/f1ef70.c): the original expands it in line here, which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
+/* item_armour_ac_value @ 0001ef70: armour bonus of item it (base value plus magic) */
 #include "world.h"
  
-int FUN_0001ef70(int it)
+int item_armour_ac_value(int it)
 {
     int r;
     if (it == -1) return 0;
     r = *(signed char *)(((char *)B000755d8_aw) + it * 0x41 + 0x34);
-    r += FUN_0001ef34(it);
+    r += item_armour_enchant_bonus(it);
     return r;
 }
 
  
 
-/* FUN_0001efa0 @ 0001efa0: armour class of party member i (base, armour, shield, dexterity, rings, level and conditions) */
+/* party_armour_class @ 0001efa0: armour class of party member i (base, armour, shield, dexterity, rings, level and conditions) */
 #include "world.h"
 #define M000718e0_iO ((char *)&B000718e0_iO)
-extern int FUN_00034478(int, int);
+extern int member_hand_usable(int, int);
  extern signed char DAT_00056fb0[];   /* the table is indexed from 1: 0x56faf = DAT_00056fb0 - 1 */
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
-extern int FUN_0001ef70(int);
-int FUN_0001efa0(int i)
+extern int item_armour_ac_value(int);
+int party_armour_class(int i)
 {
     int it, lv, ac, f;
     ac = *(signed char *)(M000718e0_iO + i * 0x248 + 0x1b);
-    ac += FUN_0001ef70(CS(i, 0x60));
-    if (CS(i, 0x68) == 0x51 && !FUN_0001eee0(i)) {
+    ac += item_armour_ac_value(CS(i, 0x60));
+    if (CS(i, 0x68) == 0x51 && !party_wears_body_armour(i)) {
         if (ac > 5) ac = 5;
-        ac += FUN_0001ef34(CS(i, 0x60));
+        ac += item_armour_enchant_bonus(CS(i, 0x60));
     }
-    ac += FUN_0001ef70(CS(i, 0x62));
+    ac += item_armour_ac_value(CS(i, 0x62));
     ac += (DAT_00056fb0 - 1)[*(unsigned char *)(M000718e0_iO + i * 0x248 + 0x35)];
     it = CS(i, 0x5c);
-    if (it != -1 && FUN_00034478(i, 0)) ac += FUN_0001ef70(it);
+    if (it != -1 && member_hand_usable(i, 0)) ac += item_armour_ac_value(it);
     it = CS(i, 0x5e);
-    if (it != -1 && FUN_00034478(i, 1)) ac += FUN_0001ef70(it);
-    lv = FUN_0001fe44(i);
+    if (it != -1 && member_hand_usable(i, 1)) ac += item_armour_ac_value(it);
+    lv = party_encumbrance_level(i);
     if (lv == 3) ac++;
     if (lv == 4) ac += 3;
     f = *(int *)(M000718e0_iO + i * 0x248 + 0x132);
-    if ((f & 1) && ac > 6 && !FUN_0001eee0(i)) ac = 6;
+    if ((f & 1) && ac > 6 && !party_wears_body_armour(i)) ac = 6;
     if (f & 0x80) ac -= 2;
-    if (FUN_0001f2d4(i, 0x46)) ac--;
+    if (party_wears_ring(i, 0x46)) ac--;
     return ac;
 }
 
 #undef M000718e0_iO
 #undef CS
 /* ---- from build/var/mod/parts/p1f168.c */
-/* FUN_0001f168 @ 0001f168: is item k a key */
-int FUN_0001f168(int k)
+/* item_is_key @ 0001f168: is item k a key */
+int item_is_key(int k)
 {
     if (k == 6) return 1;
     if (k == 0x109) return 1;
@@ -145,17 +145,17 @@ int FUN_0001f168(int k)
 }
 
 /* ---- from build/var/mod/parts/p1f218.c */
-/* (FUN_0001f218, FUN_000200c8: defined in this module) */
-/* round 62 second blind rewrite; the copies of FUN_0001f218 / FUN_000200c8 are the module definitions, expanded in line here */
+/* (party_slot_identified, FUN_000200c8: defined in this module) */
+/* round 62 second blind rewrite; the copies of party_slot_identified / FUN_000200c8 are the module definitions, expanded in line here */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f218.c, f200c8.c) */
 
-unsigned char FUN_0001f218(int i, int bit) { return (B000718e0_iO[i].r10b[8] & (1 << bit)) >> bit; }
+unsigned char party_slot_identified(int i, int bit) { return (B000718e0_iO[i].r10b[8] & (1 << bit)) >> bit; }
 
 /* ---- from build/var/mod/parts/p1f238.c */
-/* FUN_0001f238 @ 0001f238 */
+/* party_set_slot_identified @ 0001f238 */
 #define B00071920_bM (*(short *)((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
  
-void FUN_0001f238(int i, int bit, int val)
+void party_set_slot_identified(int i, int bit, int val)
 {
     if (((short *)((char *)&B00071920_bM + i * 0x248))[bit] != -1) {
         B000718e0_iO[i].r10b[8] &= ~(1 << bit);
@@ -164,16 +164,16 @@ void FUN_0001f238(int i, int bit, int val)
 }
 
 /* ---- from build/var/mod/parts/p1f274.c */
-/* (FUN_0001f274, FUN_0001f290, FUN_000200c8, FUN_00021c20: defined in this module) */
+/* (container_slot_identified, container_set_slot_identified, FUN_000200c8, FUN_00021c20: defined in this module) */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f274.c with the unsigned char return of m23f70's
    declaration, f1f290.c, f200c8.c) */
 
-unsigned char FUN_0001f274(int i, int bit) { return (*((unsigned char *)&DAT_00057339 + i * 10) & (1 << bit)) >> bit; }
+unsigned char container_slot_identified(int i, int bit) { return (*((unsigned char *)&DAT_00057339 + i * 10) & (1 << bit)) >> bit; }
 
 
 
 #define FLAGS(i) (*((unsigned char *)&DAT_00057339 + (i) * 10))
-void FUN_0001f290(int i, int bit, int val)
+void container_set_slot_identified(int i, int bit, int val)
 {
     FLAGS(i) &= ~(1 << bit);
     FLAGS(i) |= val << bit;
@@ -181,8 +181,8 @@ void FUN_0001f290(int i, int bit, int val)
 
 #undef FLAGS
 /* ---- from build/var/mod/parts/p1f2b4.c */
-/* FUN_0001f2b4 and FUN_00022128 (same module: the first is expanded inline into the second) */
-int FUN_0001f2b4(int k)
+/* item_is_elven_chain and item_is_thief_armour (same module: the first is expanded inline into the second) */
+int item_is_elven_chain(int k)
 {
     if (k == 0x10) return 1;
     if (k == 0x5f) return 1;
@@ -190,9 +190,9 @@ int FUN_0001f2b4(int k)
 }
 
 /* ---- from build/var/mod/parts/p1f2d4.c */
-/* FUN_0001f2d4 @ 0001f2d4 */
+/* party_wears_ring @ 0001f2d4 */
 
-int FUN_0001f2d4(int i, int v)
+int party_wears_ring(int i, int v)
 {
     if (B000718e0_iO[i].inv[12] == v) return 1;
     if (B000718e0_iO[i].inv[13] == v) return 1;
@@ -214,22 +214,22 @@ void FUN_0001f308(int a, int b, int c, int i)
 }
 
 /* ---- from build/var/mod/parts/p1f368.c */
-/* FUN_0001f368 @ 0001f368: 0 for a member of class 2, 3 or 4 (the party table byte at +0x14 of the 0x248-byte record), else 1.
+/* party_race_is_medium @ 0001f368: 0 for a member of class 2, 3 or 4 (the party table byte at +0x14 of the 0x248-byte record), else 1.
    The table read is written out in each comparison (recipe 6): the code is the same as with one local, but the function then
    has more than 20 expression nodes, so -oe does not expand it, and the original calls it from FUN_00020bbc and FUN_00022e70
    (round 16; with `int t = ...` it has 16 nodes and is expanded into both callers). */
 
-int FUN_0001f368(int i)
+int party_race_is_medium(int i)
 {
     if (B000718e0_iO[i].race == 4 || B000718e0_iO[i].race == 3 || B000718e0_iO[i].race == 2) return 0;
     return 1;
 }
 
 /* ---- from build/var/mod/parts/p1f390.c */
-/* FUN_0001f390 @ 0001f390: is item b inside container item a (recursive) */
+/* item_container_holds @ 0001f390: is item b inside container item a (recursive) */
 #include "world.h"
   extern struct G DAT_00057330[];
-int FUN_0001f390(short a, short b)
+int item_container_holds(short a, short b)
 {
     int k, t; short *p; char *m;
     if (a == b) return 1;
@@ -239,24 +239,24 @@ int FUN_0001f390(short a, short b)
         { int c; c = t; t = c; } /* STANDIN: copy out and back, +4 savings for t so the item-offset temps keep the original order under -oa */
         p = *(short **)((char *)&PTR_DAT_00057335 + t * 10);
         for (k = 0; k < *((unsigned char *)&DAT_00057330 + t * 10); p++, k++)
-            if (*p != -1 && FUN_0001f390(*p, b)) return 1;
+            if (*p != -1 && item_container_holds(*p, b)) return 1;
     }
     return 0;
 }
 
 /* ---- from build/var/mod/parts/p1f40c.c */
-extern void FUN_0001f290(int i, int bit, int val); /* module prototype */
-/* (FUN_0001f290: defined in this module) */
-/* The copy of FUN_0001f290 ahead of the function is the module's own definition (src/CODE2/f1f290.c): the original expands it in line here (-oe), which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
-/* FUN_0001f290 @ 0001f290 */
+extern void container_set_slot_identified(int i, int bit, int val); /* module prototype */
+/* (container_set_slot_identified: defined in this module) */
+/* The copy of container_set_slot_identified ahead of the function is the module's own definition (src/CODE2/f1f290.c): the original expands it in line here (-oe), which needs both in one compile; it goes away when module 0x1eee0 becomes one module file. */
+/* container_set_slot_identified @ 0001f290 */
 
 #define FLAGS(i) (*((unsigned char *)&DAT_00057339 + (i) * 10))
 
-/* FUN_0001f40c @ 0001f40c: remove item b from inside container item a (recursive) */
+/* item_container_remove @ 0001f40c: remove item b from inside container item a (recursive) */
 #include "world.h"
   extern struct G DAT_00057330[];
 
-int FUN_0001f40c(short a, short b)
+int item_container_remove(short a, short b)
 {
     int off; short *p; int k; int t;
     off = a * 0x41;
@@ -267,10 +267,10 @@ int FUN_0001f40c(short a, short b)
             if (*p != -1) {
                 if (*p == b) {
                     *p = -1;
-                    FUN_0001f290(t, k, 0);
+                    container_set_slot_identified(t, k, 0);
                     return 1;
                 }
-                if (FUN_0001f40c(*p, b)) return 1;
+                if (item_container_remove(*p, b)) return 1;
             }
         }
     }
@@ -279,22 +279,22 @@ int FUN_0001f40c(short a, short b)
 
 #undef FLAGS
 /* ---- from build/var/mod/parts/p1f4b0.c */
-extern int FUN_0001f390(short a, short b); /* module prototype */
-/* FUN_0001f4b0 @ 0001f4b0: does anyone in the party carry item b (in hand or in any slot) */
+extern int item_container_holds(short a, short b); /* module prototype */
+/* party_has_item @ 0001f4b0: does anyone in the party carry item b (in hand or in any slot) */
 #include "chars.h"
 #define B000718f0_hO (B000718e0_iO[0].fl)
  extern short DAT_00058600; 
-int FUN_0001f4b0(short b)
+int party_has_item(short b)
 {
     int off, k;
     if (DAT_00058600 != -1) {
-        if (FUN_0001f390(DAT_00058600, b)) return 1;
+        if (item_container_holds(DAT_00058600, b)) return 1;
     }
     for (off = 0; off < 0x920; off += 0x248) {
         if (!(*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000)) {
             for (k = 0; k < 21; k++) {
                 if (*(short *)((char *)&B00071920_bM + off + k * 2) != -1) {
-                    if (FUN_0001f390(*(short *)((char *)&B00071920_bM + off + k * 2), b)) return 1;
+                    if (item_container_holds(*(short *)((char *)&B00071920_bM + off + k * 2), b)) return 1;
                 }
             }
         }
@@ -303,19 +303,19 @@ int FUN_0001f4b0(short b)
 }
 
 /* ---- from build/var/mod/parts/p1f540.c */
-extern void FUN_0001f238(int i, int bit, int val); /* module prototype */
-extern int FUN_0001f40c(short a, short b); /* module prototype */
-/* FUN_0001f540 @ 0001f540: remove item from the hand or from any party member's pack (also inside containers) */
+extern void party_set_slot_identified(int i, int bit, int val); /* module prototype */
+extern int item_container_remove(short a, short b); /* module prototype */
+/* party_remove_item @ 0001f540: remove item from the hand or from any party member's pack (also inside containers) */
 #include "chars.h"
 extern void cursor_set_held_item(short, unsigned char); 
 extern short DAT_00058600; 
 #define SLOT(off, j) (*(short *)((char *)&B00071920_bM + (off) + (j) * 2))
-void FUN_0001f540(int item)
+void party_remove_item(int item)
 {
     int k, j, off;
     if (DAT_00058600 != -1) {
         if (DAT_00058600 == item) { cursor_set_held_item(-1, 0); return; }
-        if (FUN_0001f40c(DAT_00058600, item)) return;
+        if (item_container_remove(DAT_00058600, item)) return;
     }
     for (k = 0, off = 0; k < 4; k++, off += 0x248) {
         if (!(*(unsigned short *)((char *)&B000718f0_hO + off) & 0x8000)) {
@@ -323,8 +323,8 @@ void FUN_0001f540(int item)
                 if (SLOT(off, j) != -1) {
                     if (SLOT(off, j) == item) {
                         SLOT(off, j) = -1;
-                        FUN_0001f238(k, j, 0);
-                    } else if (FUN_0001f40c(SLOT(off, j), item)) return;
+                        party_set_slot_identified(k, j, 0);
+                    } else if (item_container_remove(SLOT(off, j), item)) return;
                 }
             }
         }
@@ -333,13 +333,13 @@ void FUN_0001f540(int item)
 
 #undef SLOT
 /* ---- from build/var/mod/parts/p1f5f8.c */
-/* FUN_0001f5f8 @ 0001f5f8: total weight of the contents of container type t (nested containers count) */
+/* item_container_weight @ 0001f5f8: total weight of the contents of container type t (nested containers count) */
 #include "world.h"
 #define DAT_00057330 ((unsigned char *)&DAT_00057330)
 #undef PTR_DAT_00057335
 #define PTR_DAT_00057335 ((char *)&VIEW_PTR_DAT_00057335)
   
-int FUN_0001f5f8(int t)
+int item_container_weight(int t)
 {
     unsigned short w = 0; int k; short *p; unsigned char *m;
     if (t != 0x14) {
@@ -347,7 +347,7 @@ int FUN_0001f5f8(int t)
             if (*p != -1) {
                 m = ((unsigned char *)B000755d8_aw) + *p * 0x41;
                 w += m[0x30];
-                if (m[0x2f] == 1) w += FUN_0001f5f8((signed char)m[0x31]);
+                if (m[0x2f] == 1) w += item_container_weight((signed char)m[0x31]);
             }
         }
     } else {
@@ -385,7 +385,7 @@ void FUN_0001f66c(char *s)
 }
 
 /* ---- from build/var/mod/parts/p1f790.c */
-extern int FUN_0001f5f8(int t); /* module prototype */
+extern int item_container_weight(int t); /* module prototype */
 extern void FUN_0001f66c(char *s); /* module prototype */
 /* FUN_0001f790 @ 0001f790: show the description of item (name, enchantment when identified, damage or armour class, weight, capacity or charges) */
 #include <string.h>
@@ -440,7 +440,7 @@ void FUN_0001f790(int item, int ident)
     }
     res_string_get(DAT_0005759c + strlen(DAT_0005759c), 0x3d);
     w = ((struct IT *)B000755d8_aw)[item].wt;
-    if (((struct IT *)B000755d8_aw)[item].cls == 1) w += FUN_0001f5f8(((struct IT *)B000755d8_aw)[item].sub);
+    if (((struct IT *)B000755d8_aw)[item].cls == 1) w += item_container_weight(((struct IT *)B000755d8_aw)[item].sub);
     strcat(DAT_0005759c, str_long_to_dec(w / 2));
     if (w & 1) strcat(DAT_0005759c, ".5");
     if (((struct IT *)B000755d8_aw)[item].cls == 1) {
@@ -462,19 +462,19 @@ void FUN_0001f790(int item, int ident)
 #undef DAT_00057330
 #pragma pack()
 /* ---- from build/var/mod/parts/p1fd84.c */
-extern int FUN_0001f5f8(int t); /* module prototype */
-/* FUN_0001fd84 @ 0001fd84: half the total weight of the 21 item slots */
+extern int item_container_weight(int t); /* module prototype */
+/* party_carried_weight @ 0001fd84: half the total weight of the 21 item slots */
 #include "world.h"
   
 #define MON(s,o) (((char *)B000755d8_aw)[(s) * 0x41 + (o)])
-int FUN_0001fd84(int i)
+int party_carried_weight(int i)
 {
     int sum = 0, k, s;
     for (k = 0; k < 21; k++) {
         s = *(short *)((char *)&B00071920_bM + i * 0x248 + k * 2);
         if (s != -1) {
             sum += (unsigned char)MON(s, 0x30);
-            if ((unsigned char)MON(s, 0x2f) == 1) sum += FUN_0001f5f8((signed char)MON(s, 0x31));
+            if ((unsigned char)MON(s, 0x2f) == 1) sum += item_container_weight((signed char)MON(s, 0x31));
         }
     }
     return sum / 2;
@@ -482,9 +482,9 @@ int FUN_0001fd84(int i)
 
 #undef MON
 /* ---- from build/var/mod/parts/p1fde4.c */
-/* FUN_0001fde4 @ 0001fde4: experience table lookup from class index and level */
+/* party_max_carry @ 0001fde4: experience table lookup from class index and level */
  
-int FUN_0001fde4(int i)
+int party_max_carry(int i)
 {
     int n = B000718e0_iO[i].f32;
     int lv = B000718e0_iO[i].ab[11];
@@ -497,10 +497,10 @@ int FUN_0001fde4(int i)
 }
 
 /* ---- from build/var/mod/parts/p1fe44.c */
-extern int FUN_0001fd84(int i); /* module prototype */
-/* FUN_0001fe44 @ 0001fe44: experience level band (0..4) of party member i; class 0x12 is split by its sub-value */
+extern int party_carried_weight(int i); /* module prototype */
+/* party_encumbrance_level @ 0001fe44: experience level band (0..4) of party member i; class 0x12 is split by its sub-value */
   extern unsigned short DAT_00057e8c[][5];
-int FUN_0001fe44(int i)
+int party_encumbrance_level(int i)
 {
     int c, v, x, k;
     c = *((unsigned char *)&B00071913_a2 + i * 0x248);
@@ -513,23 +513,23 @@ int FUN_0001fe44(int i)
         if (v == 0x64) c += 5;
     }
     c -= 2;
-    x = FUN_0001fd84(i);
+    x = party_carried_weight(i);
     for (k = 0; k < 5; k++) if (x <= DAT_00057e8c[c][k]) return k;
     return 4;
 }
 
 /* ---- from build/var/mod/parts/p1fed0.c */
-extern int FUN_0001efa0(int i); /* module prototype */
-extern int FUN_0001fe44(int i); /* module prototype */
+extern int party_armour_class(int i); /* module prototype */
+extern int party_encumbrance_level(int i); /* module prototype */
 #define text_draw_centred ((void (*)(int, int, int, void *, int))text_draw_centred)
 /* FUN_0001fed0 @ 0001fed0 */
  extern void gfx_draw_res(int, int, int, int, int);  extern void *str_int_to_dec(int); 
 extern int DAT_00057f6c; /* int as in the module's other files (was char *): one declaration for the module */
 void FUN_0001fed0(int a)
 {
-    gfx_draw_res(FUN_0001fe44(a), 0x10, DAT_00057f6c + 0x44, 0x11, 2);
+    gfx_draw_res(party_encumbrance_level(a), 0x10, DAT_00057f6c + 0x44, 0x11, 2);
     gfx_draw_res(0, 0x10, DAT_00057f6c + 0x38, 0x10, 2);
-    text_draw_centred(0x16, DAT_00057f6c + 0x38, 0xe, str_int_to_dec(FUN_0001efa0(a)), 0);
+    text_draw_centred(0x16, DAT_00057f6c + 0x38, 0xe, str_int_to_dec(party_armour_class(a)), 0);
 }
 
 #undef text_draw_centred
@@ -544,7 +544,7 @@ extern void FUN_0001fed0(int a); /* module prototype */
    formed in r's own register (shl ecx,8) instead of a copy (mov edx,ecx; shl edx,8), and the record offset then
    takes other registers (181 lines). Q2: in the original r stays live (ecx) past that use. Not attempted further. */
 extern void gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), pf_video_fill_rect(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
-extern int FUN_0002f3fc(int);
+extern int party_status_icon(int);
 extern int DAT_00057f6c, B000758e4_h7;  extern unsigned char DAT_0005cf70[];
 #define CB(i, o) (*(unsigned char *)(M000718e0_iO + (i) * 0x248 + (o)))
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
@@ -555,7 +555,7 @@ void FUN_0001ff3c(int i)
     int r, pic, hp, mx, bar, y;
     gfx_draw_resource_picture(0, DAT_00057f6c, 0, 2);
     text_draw_centred(2, DAT_00057f6c, 0x50, M000718e0_iO + i * 0x248, 1);
-    r = FUN_0002f3fc(i);
+    r = party_status_icon(i);
     pic = CB(i, 0x13) * 0x17 + B000758e4_h7 + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
     if (CU(i, 0x10) & 0x100) pic += 0x2e;
     gfx_draw_res_remap(0, 0x10, DAT_00057f6c + 3, pic, 1, DAT_0005cf70 + r * 0x100);
@@ -604,7 +604,7 @@ void FUN_00020108(unsigned spr, unsigned c, int x, int y, int w, int h)
 }
 
 /* ---- from build/var/mod/parts/p20158.c */
-extern int FUN_0001efa0(int i); /* module prototype */
+extern int party_armour_class(int i); /* module prototype */
 /* FUN_00020158 @ 00020158: draw the character sheet of party member who: classes, levels, alignment, race and sex, the six ability scores (current and base), armour class, hit points and experience per class */
 /* MATCH round 65 lane AP (real 10.0a, -3s -ox -oe -ot -w0, module 0x1eee0 plain). From the round-42 draft: first ability loop rewritten with t / q / o (copies) - the old pair t149 410 / t316 404 was a savings gap; o and q as copies of one product tie at 404; declaration order searched (40 random, 2 MATCH). */
 #include <stdio.h>
@@ -682,7 +682,7 @@ void FUN_00020158(int who)
     }
     res_string_get(DAT_0005759c, 0x36);
     strcat(DAT_0005759c, " ");
-    strcat(DAT_0005759c, str_int_to_dec(FUN_0001efa0(who)));
+    strcat(DAT_0005759c, str_int_to_dec(party_armour_class(who)));
     text_draw_centred(0x104, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     res_string_get(DAT_0005759c, 0x39);
     strcat(DAT_0005759c, " ");
@@ -758,9 +758,9 @@ void FUN_00020a70(int c, int st)
 
 #undef DAT_00057330
 /* ---- from build/var/mod/parts/p20bbc.c */
-extern int FUN_0001f168(int k); /* module prototype */
+extern int item_is_key(int k); /* module prototype */
 extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
-extern int FUN_0001f368(int i); /* module prototype */
+extern int party_race_is_medium(int i); /* module prototype */
 extern void FUN_00020a70(int c, int st); /* module prototype */
 /* MATCH (round 70 lane BR, module set -3s -ox -oe -oa -ot -w0, real 10.0a): 1005/1005 standalone and in the merged module 0x1eee0. The two -oa memory nodes the plain list lacks are gone: the item-table pointer B000755d8_aw read through the level record (ITEMP, as in m307e8.c) and DAT_00057f6c read through its neighbour DAT_00057f68's address; with B000758d8_j3 as an array (lane BQ) the -oa list equals the plain list and the original registers follow (the +2 bytes were the register-choice mov/add). Before: lane BQ 1007/1005, 19 masked lines. */
 /* MATCH round 65 lane AV (plain -3s -ox -oe -ot -w0, real 10.0a): 1005/1005. From lane AP's 7-line draft (r65ap/best/f20bbc.c).
@@ -792,7 +792,7 @@ void FUN_00020bbc(int m)
 {
     int side, it, spr, x;
     unsigned char *g;
-    side = FUN_0001f368(m) ^ 1;
+    side = party_race_is_medium(m) ^ 1;
     { int a, b; a = side * 2; a += 5; b = RB(0x13); b += a; gfx_draw_resource_picture(0x72, DAT_00057f6c, b, 2); } /* STANDIN: first-block sum built in named locals */
     if (RS(0x66) >= 0) FUN_0001f308(side * 0x15 + 0x72, DAT_00057f6c, SPR(6) + B000758d8_j3[0], 6);
     if (RS(0x60) >= 0) {
@@ -830,7 +830,7 @@ void FUN_00020bbc(int m)
     }
     if (RS(0x5c) >= 0) {
         int r;
-        r = FUN_0001f168(RS(0x5c)); /* STANDIN: result named before x so x is built after the call */
+        r = item_is_key(RS(0x5c)); /* STANDIN: result named before x so x is built after the call */
         x = side * 0x12; x += 0x72; /* STANDIN: two statements raise x's savings above the call result r */
         if (r) FUN_0001f308(x, DAT_00057f6c, SPR(6) + B000758d8_j3[0] + 1, 6);
         else {
@@ -842,7 +842,7 @@ void FUN_00020bbc(int m)
         int c; c = DAT_00056fa0[m * 4]; /* STANDIN: named compare value */
         if (c != -1) FUN_00020a70(m, DAT_00056fa2[m * 4]);
         else {
-            if (FUN_0001f168(RS(0x5e))) {
+            if (item_is_key(RS(0x5e))) {
                 spr = SPR(6) + B000758d8_j3[0];
                 it = 6;
                 spr++; /* STANDIN (round 44): add, load 6, then inc - the original order of the then-arm */
@@ -1022,13 +1022,13 @@ void FUN_000212ec(void)
 }
 
 /* ---- from build/var/mod/parts/p213ac.c */
-extern int FUN_0001f5f8(int t); /* module prototype */
-/* (FUN_0001f290, FUN_000213ac: defined in this module) */
-/* LAYOUT-ONLY copies of the module's FUN_0001f290 (src/CODE2/f1f290.c, expanded in line) and FUN_000213ac (src/CODE2/f213ac.c: the original's jump table of FUN_00021404 follows it directly) */
+extern int item_container_weight(int t); /* module prototype */
+/* (container_set_slot_identified, container_accepts_kind: defined in this module) */
+/* LAYOUT-ONLY copies of the module's container_set_slot_identified (src/CODE2/f1f290.c, expanded in line) and container_accepts_kind (src/CODE2/f213ac.c: the original's jump table of container_put_item follows it directly) */
 
 #define FLAGS(i) (*((unsigned char *)&DAT_00057339 + (i) * 10))
 
-int FUN_000213ac(unsigned a, int b)
+int container_accepts_kind(unsigned a, int b)
 {
     int r = 0;
     switch (a) {
@@ -1041,7 +1041,7 @@ int FUN_000213ac(unsigned a, int b)
 
 
 
-/* FUN_00021404: put item n into slot k of the container held in character c's inventory slot s */
+/* container_put_item: put item n into slot k of the container held in character c's inventory slot s */
 #include "world.h"
 #include "records.h"
 #define DAT_00057330 ((struct CONT *)&DAT_00057330)
@@ -1049,9 +1049,9 @@ int FUN_000213ac(unsigned a, int b)
 
 
 extern void gfx_set_draw_page(unsigned char);
-extern int FUN_000213ac(unsigned, int);
+extern int container_accepts_kind(unsigned, int);
 extern int DAT_0005c050;
-int FUN_00021404(int c, int s, int n, int f)
+int container_put_item(int c, int s, int n, int f)
 {
     int t, k, w;
     short *p;
@@ -1067,21 +1067,21 @@ int FUN_00021404(int c, int s, int n, int f)
         }
     }
     if (DAT_00057330[t].kind >= 2 || n == -1 || !ITEMS[n].kind) {
-        if (n != -1 && ITEMS[n].cls == 1 && n != 0x50 && !FUN_000213ac(DAT_00057330[t].kind, DAT_00057330[ITEMS[n].sub].kind)) return 0;
+        if (n != -1 && ITEMS[n].cls == 1 && n != 0x50 && !container_accepts_kind(DAT_00057330[t].kind, DAT_00057330[ITEMS[n].sub].kind)) return 0;
         if (DAT_00057330[t].kind == 4 && (n == 0x114 || n == 0x115 || n == 0x128)) return 0;
         for (k = 0; k < DAT_00057330[t].n; k++)
             if (p[k] == -1) break;
         if (k == DAT_00057330[t].n) return 0;
-        w = FUN_0001f5f8(t);
+        w = item_container_weight(t);
         w -= ITEMS[t].wt;
         if (n != -1) {
-            if (ITEMS[n].cls == 1) w += FUN_0001f5f8(ITEMS[n].sub);
+            if (ITEMS[n].cls == 1) w += item_container_weight(ITEMS[n].sub);
             w += ITEMS[n].wt;
         }
         if (w > DAT_00057330[t].maxw * 2) return 0;
         gfx_set_draw_page(DAT_0005c050);
         p[k] = n;
-        FUN_0001f290(t, k, f);
+        container_set_slot_identified(t, k, f);
         return 1;
     }
     return 0;
@@ -1094,19 +1094,19 @@ int FUN_00021404(int c, int s, int n, int f)
 extern void FUN_0001f790(int item, int ident); /* module prototype */
  
 
-/* FUN_00021630 @ 00021630: character c reads the mage scroll item n: learn the spell into its empty cell, or say why not; 1 when learnt */
+/* member_scribe_scroll @ 00021630: character c reads the mage scroll item n: learn the spell into its empty cell, or say why not; 1 when learnt */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 
-extern void FUN_0002c124(int), res_string_get(char *, int);
+extern void quest_flag_set(int), res_string_get(char *, int);
 extern unsigned pf_ticks(void);
 extern char DAT_0005759c[], *DAT_00056d9c, *DAT_00056da0, *DAT_00056da4;
 extern unsigned char DAT_00056153[], DAT_00056dac, DAT_00058602;
 extern unsigned DAT_00056da8;
 extern short DAT_00058600;
-int FUN_00021630(int c, int n)
+int member_scribe_scroll(int c, int n)
 {
     int range[6][2] = { { 173, 167 }, { 179, 174 }, { 189, 180 }, { 193, 190 }, { 195, 194 }, { 201, 196 } };
     int lvl, k, cnt, idx, max, sp;
@@ -1116,7 +1116,7 @@ int FUN_00021630(int c, int n)
             break;
         }
     }
-    FUN_0002c124(0xba);
+    quest_flag_set(0xba);
     for (cnt = k = 0; k < 10; k++)
         if (M000718e0_iO[c].mage[lvl][k].lo != 0xf) cnt++;
     max = DAT_00056153[M000718e0_iO[c].ab[6]];
@@ -1144,14 +1144,14 @@ int FUN_00021630(int c, int n)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p217a0.c */
-extern void FUN_0001f238(int i, int bit, int val); /* module prototype */
-extern int FUN_0001f2d4(int i, int v); /* module prototype */
+extern void party_set_slot_identified(int i, int bit, int val); /* module prototype */
+extern int party_wears_ring(int i, int v); /* module prototype */
 extern void FUN_0001f308(int a, int b, int c, int i); /* module prototype */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
 extern void FUN_0001fed0(int a); /* module prototype */
 extern void FUN_00020bbc(int m); /* module prototype */
-extern int FUN_00021404(int c, int s, int n, int f); /* module prototype */
-extern int FUN_00021630(int c, int n); /* module prototype */
+extern int container_put_item(int c, int s, int n, int f); /* module prototype */
+extern int member_scribe_scroll(int c, int n); /* module prototype */
 
 
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0005bf44, DAT_0005c050;
@@ -1163,43 +1163,43 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int DAT_0
 
 extern struct CURSOR DAT_000585fc;
 extern int DAT_00057f6c;
-extern void gfx_set_draw_page(unsigned char), cursor_set_held_item(short, unsigned char), FUN_0002c124(int);
+extern void gfx_set_draw_page(unsigned char), cursor_set_held_item(short, unsigned char), quest_flag_set(int);
 extern void pf_video_fill_rect(int, int, int, int, int);
 extern void FUN_00013a78(int, int);
-extern int FUN_000150dc(int, int);
+extern int spell_caster_slot(int, int);
 void FUN_000217a0(int i, int s, int mode)
 {
     unsigned it, h;
     int hf, f, y, x, r;
     it = M000718e0_iO[i].inv[s];
-    f = FUN_0001f218(i, s);
+    f = party_slot_identified(i, s);
     h = DAT_000585fc.id;
     hf = DAT_000585fc.f;
     if (it >= 0x7e && it <= 0x86) return;
-    r = FUN_0001f2d4(i, 0x48);
+    r = party_wears_ring(i, 0x48);
     if (it == 0xa6) {
-        if (h >= 0xa7 && h <= 0xc9 && FUN_00021630(i, h)) {
+        if (h >= 0xa7 && h <= 0xc9 && member_scribe_scroll(i, h)) {
             cursor_set_held_item(-1, 0);
             FUN_0001f790(-1, 0);
         }
         return;
     }
     if (it == 0x35 && h >= 0x61 && h <= 0x64) {
-        FUN_0002c124(h - 0x61);
+        quest_flag_set(h - 0x61);
         cursor_set_held_item(-1, 0);
         FUN_0001f790(-1, 0);
         return;
     }
     if (h != -1 || it != -1) {
         gfx_set_draw_page(DAT_0005c050);
-        if (h != -1 && it != -1 && ITEMS[it].cls == 1 && mode && FUN_00021404(i, s, h, hf)) {
+        if (h != -1 && it != -1 && ITEMS[it].cls == 1 && mode && container_put_item(i, s, h, hf)) {
             FUN_0001fed0(i);
             FUN_0001f790(-1, 0);
             FUN_000200c8(-1, 0);
             return;
         }
         M000718e0_iO[i].inv[s] = h;
-        FUN_0001f238(i, s, hf);
+        party_set_slot_identified(i, s, hf);
         if (s < 12) {
             y = s / 4 * 0x22 + 0x129;
             x = DAT_00057f6c + 5 + s % 4 * 0x12;
@@ -1211,8 +1211,8 @@ void FUN_000217a0(int i, int s, int mode)
         if (it != -1) FUN_000200c8(it, f);
         else FUN_000200c8(-1, 0);
     }
-    if (!FUN_0001f2d4(i, 0x48) && r == 1 && FUN_000150dc(1, i))
-        FUN_00013a78(i, M000718e0_iO[i].lvl[FUN_000150dc(1, i)]);
+    if (!party_wears_ring(i, 0x48) && r == 1 && spell_caster_slot(1, i))
+        FUN_00013a78(i, M000718e0_iO[i].lvl[spell_caster_slot(1, i)]);
     if (M000718e0_iO[i].inv[14] == 0x67 || M000718e0_iO[i].inv[15] == 0x67) M000718e0_iO[i].f132 |= 0x400000;
     else M000718e0_iO[i].f132 &= ~0x400000;
 }
@@ -1254,7 +1254,7 @@ void FUN_00021ad8(int i, int mode)
 }
 
 /* ---- from build/var/mod/parts/p21c20.c */
-extern int FUN_0001f5f8(int t); /* module prototype */
+extern int item_container_weight(int t); /* module prototype */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
 extern void FUN_00020bbc(int m); /* module prototype */
 
@@ -1302,22 +1302,22 @@ int FUN_00021c3c(int i, int x, int y, int mode)
                     s += row;
                     if (s < DAT_00057330[t].n) {
                         o = p[s];
-                        of = FUN_0001f274(t, s);
+                        of = container_slot_identified(t, s);
                         if (h != -1 || o != -1) {
-                            w = FUN_0001f5f8(t);
+                            w = item_container_weight(t);
                             w -= ITEMS[DAT_00056fa0[i].item].wt;
                             if (o != -1) {
-                                if (ITEMS[o].cls == 1) w -= FUN_0001f5f8(ITEMS[o].sub);
+                                if (ITEMS[o].cls == 1) w -= item_container_weight(ITEMS[o].sub);
                                 w -= ITEMS[o].wt;
                             }
                             if (h != -1) {
-                                if (ITEMS[h].cls == 1) w += FUN_0001f5f8(ITEMS[h].sub);
+                                if (ITEMS[h].cls == 1) w += item_container_weight(ITEMS[h].sub);
                                 w += ITEMS[h].wt;
                             }
                             if (w <= DAT_00057330[t].maxw * 2) {
                                 gfx_set_draw_page(DAT_0005c050);
                                 p[s] = h;
-                                FUN_0001f290(t, s, hf);
+                                container_set_slot_identified(t, s, hf);
                                 FUN_00020bbc(i);
                                 FUN_0001f790(o, of);
                                 if (o != -1) FUN_000200c8(o, of);
@@ -1348,13 +1348,13 @@ int FUN_00021fb0(int a, int b, int c, int d)
 }
 
 /* ---- from build/var/mod/parts/p2202c.c */
-/* FUN_0002202c @ 0002202c: add n levels/charges, capped at 20 */
+/* member_add_strength @ 0002202c: add n levels/charges, capped at 20 */
 #include "chars.h"
   
 #define CH68(i)  (B000718e0_iO[i].inv[20])
 #define CH33(i)  (*((unsigned char *)&B00071913_a2 + (i) * 0x248))
 #define CH1B6(i) (B000718e0_iO[i].t1b6[0])
-int FUN_0002202c(int i, int n)
+int member_add_strength(int i, int n)
 {
     if (CH68(i) == 0x54) {
         if (CH1B6(i) + n > 0x14) n = 0x14 - CH1B6(i);
@@ -1370,9 +1370,9 @@ int FUN_0002202c(int i, int n)
 #undef CH33
 #undef CH1B6
 /* ---- from build/var/mod/parts/p22098.c */
-/* FUN_00022098 @ 00022098 */
+/* member_base_strength @ 00022098 */
   
-int FUN_00022098(int i)
+int member_base_strength(int i)
 {
     if (B000718e0_iO[i].inv[20] == 0x54)
         return B000718e0_iO[i].t1b6[0];
@@ -1380,13 +1380,13 @@ int FUN_00022098(int i)
 }
 
 /* ---- from build/var/mod/parts/p220bc.c */
-/* FUN_000220bc @ 000220bc: class change bookkeeping */
+/* party_slot14_item_effects @ 000220bc: class change bookkeeping */
 #include "chars.h"
  
 #define CH33(i)  (*((unsigned char *)&B00071913_a2 + (i) * 0x248))
 #define CH35(i)  (B000718e0_iO[i].ab[2])
 #define CH1B6(i) (B000718e0_iO[i].t1b6[0])
-void FUN_000220bc(int i, int old, int new)
+void party_slot14_item_effects(int i, int old, int new)
 {
     int t;
     if (old == 0x54) CH33(i) = CH1B6(i);
@@ -1399,19 +1399,19 @@ void FUN_000220bc(int i, int old, int new)
 #undef CH35
 #undef CH1B6
 /* ---- from build/var/mod/parts/p22128.c */
-int FUN_00022128(int k)
+int item_is_thief_armour(int k)
 {
-    if (FUN_0001f2b4(k) || k == 0xc || k == 0xec || k == 0xee) return 1;
+    if (item_is_elven_chain(k) || k == 0xc || k == 0xec || k == 0xee) return 1;
     return 0;
 }
 
 /* ---- from build/var/mod/parts/p22180.c */
-extern int FUN_0001f168(int k); /* module prototype */
+extern int item_is_key(int k); /* module prototype */
 extern void FUN_00020fac(int k, int a, int b, int c); /* module prototype */
 extern void FUN_000210b4(int i); /* module prototype */
 extern void FUN_000217a0(int i, int s, int mode); /* module prototype */
-extern void FUN_000220bc(int i, int old, int new); /* module prototype */
-extern int FUN_00022128(int k); /* module prototype */
+extern void party_slot14_item_effects(int i, int old, int new); /* module prototype */
+extern int item_is_thief_armour(int k); /* module prototype */
 /* FUN_00022180 @ 00022180: drop the item in hand on character c's paper doll at (x, y), or pick the item under (x, y) when the hand is empty; 1 when a slot was used */
 /* In module 0x1eee0 (-ox -oe -ot, 2026-11-10): matches only under -oa (490 lines without, from the first item-table
    access on). Not attempted this round. */
@@ -1426,7 +1426,7 @@ extern struct HS *B00062c00_hH; extern int DAT_00056f90[]; extern short DAT_0005
  
 #define B000718f6_h5 (*(signed char (*)[])((char *)&B000718e0_iO + 22)) /* STANDIN: view, B000718e0_iO + 0x16 */
  
-extern int FUN_00033eac(int, int);
+extern int member_has_class(int, int);
 
 int FUN_00022180(int c, int x, int y, int mask)
 {
@@ -1440,14 +1440,14 @@ int FUN_00022180(int c, int x, int y, int mask)
         case 4:
             s = 0x10;
             if (M000718f5_h2[c * 0x248] == 4 && B000718f6_h5[c * 0x248] == -1) s = -1;
-            if (FUN_00033eac(c, 5) && !FUN_00022128(it)) s = -1;
+            if (member_has_class(c, 5) && !item_is_thief_armour(it)) s = -1;
             break;
         case 8: s = 0x10; break;
         case 6: s = 0x12; break;
         case 7: s = 0x14; break;
         case 5: if (y <= 0x28) s = 0xc; else s = 0xd; break;
         default:
-            if (y <= 0x28) { s = 0xe; if (FUN_0001f168(it)) s = 0x13; }
+            if (y <= 0x28) { s = 0xe; if (item_is_key(it)) s = 0x13; }
             else s = 0xf;
             break;
         }
@@ -1469,7 +1469,7 @@ int FUN_00022180(int c, int x, int y, int mask)
         if (s == 0xf && ((struct I *)((unsigned char *)B000755d8_aw))[it].type == 1)
             FUN_00020fac(c, DAT_00057334[((struct I *)((unsigned char *)B000755d8_aw))[it].kind * 10], ((struct I *)((unsigned char *)B000755d8_aw))[it].kind, it);
     } else {
-        if (s == 0x14) FUN_000220bc(c, v, it);
+        if (s == 0x14) party_slot14_item_effects(c, v, it);
         FUN_000217a0(c, s, 1);
     }
     return 1;
@@ -1480,7 +1480,7 @@ int FUN_00022180(int c, int x, int y, int mask)
 #pragma pack()
 /* ---- from build/var/mod/parts/p22470.c */
 extern void FUN_00021268(int i); /* module prototype */
-/* Round 69 lane BQ: converted to the module set -3s -ox -oe -oa -ot -w0 (two copies out and back below). Before: MATCH (round 65 lane AW) FUN_00022470, module 0x1eee0 plain -3s -ox -oe -ot -w0, 691/691 (realcc). From the b1 draft (c/e byte tie): t = a * 0x50 copied through t2 (+1 in-block node, t web savings 94 -> 88), the first a * 0x50 argument as (a + a * 4) << 4 (same lea/add/shl, other multiply temps), and the declaration order pb, tmp, b, k, c, pa, u, e, t (t2 last; searched with the r64ak model). */
+/* Round 69 lane BQ: converted to the module set -3s -ox -oe -oa -ot -w0 (two copies out and back below). Before: MATCH (round 65 lane AW) party_swap_members, module 0x1eee0 plain -3s -ox -oe -ot -w0, 691/691 (realcc). From the b1 draft (c/e byte tie): t = a * 0x50 copied through t2 (+1 in-block node, t web savings 94 -> 88), the first a * 0x50 argument as (a + a * 4) << 4 (same lea/add/shl, other multiply temps), and the declaration order pb, tmp, b, k, c, pa, u, e, t (t2 last; searched with the r64ak model). */
 #include "world.h"
 #define DAT_00056fa0 ((unsigned char (*)[4])DAT_00056fa0)
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
@@ -1497,7 +1497,7 @@ extern unsigned char B000748ec_bk[];
 extern unsigned char B00067618_e7[];
 #define B0006762c_ey ((struct OB *)((char *)&B00067618_e7 + 20)) /* STANDIN: view, B00067618_e7 + 0x14 */
 
-void FUN_00022470(int a)
+void party_swap_members(int a)
 {
     unsigned char *pb; /* STANDIN: declaration order pb, tmp, b, k, c, pa, u, e, t (pass-1 tie order) */
     unsigned char *tmp;
@@ -1566,9 +1566,9 @@ void FUN_00022470(int a)
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p22724.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern int FUN_0001fd84(int i); /* module prototype */
-extern int FUN_0001fde4(int i); /* module prototype */
-extern int FUN_0001fe44(int i); /* module prototype */
+extern int party_carried_weight(int i); /* module prototype */
+extern int party_max_carry(int i); /* module prototype */
+extern int party_encumbrance_level(int i); /* module prototype */
 extern void FUN_0001ff3c(int i); /* module prototype */
 extern void FUN_00021268(int i); /* module prototype */
 /* (FUN_00020108: defined in this module) */
@@ -1623,9 +1623,9 @@ void FUN_00022724(int i)
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p22988.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern int FUN_0001fd84(int i); /* module prototype */
-extern int FUN_0001fde4(int i); /* module prototype */
-extern int FUN_0001fe44(int i); /* module prototype */
+extern int party_carried_weight(int i); /* module prototype */
+extern int party_max_carry(int i); /* module prototype */
+extern int party_encumbrance_level(int i); /* module prototype */
 extern void FUN_0001ff3c(int i); /* module prototype */
 extern void FUN_00021268(int i); /* module prototype */
 /* (FUN_00020108: defined in this module) */
@@ -1650,9 +1650,9 @@ void FUN_00022988(int i)
     FUN_0001ff3c(i);
     gfx_draw_resource_picture(0x73, DAT_00057f6c, 0x25, 2);
     if (!DAT_00056f90[i]) gfx_draw_res(0, 0x45, DAT_00057f6c + 0x38, 1, 2);
-    wt = FUN_0001fd84(i);
-    band = FUN_0001fe44(i);
-    xp = FUN_0001fde4(i);
+    wt = party_carried_weight(i);
+    band = party_encumbrance_level(i);
+    xp = party_max_carry(i);
     res_string_get(DAT_0005759c, 0x266);
     text_draw_at(0x88, DAT_00057f6c + 7, DAT_0005759c, 1);
     text_draw_right(0x88, DAT_00057f6c + 0x45, str_int_to_dec(xp), 1);
@@ -1675,9 +1675,9 @@ void FUN_00022988(int i)
 
 /* ---- from build/var/mod/parts/p22c20.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
-extern int FUN_0001fd84(int i); /* module prototype */
-extern int FUN_0001fde4(int i); /* module prototype */
-extern int FUN_0001fe44(int i); /* module prototype */
+extern int party_carried_weight(int i); /* module prototype */
+extern int party_max_carry(int i); /* module prototype */
+extern int party_encumbrance_level(int i); /* module prototype */
 extern void FUN_0001ff3c(int i); /* module prototype */
 extern void FUN_00021268(int i); /* module prototype */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
@@ -1727,22 +1727,22 @@ void FUN_00022c20(int i)
 
 #undef M000718e0_iO
 /* ---- from build/var/mod/parts/p22e70.c */
-extern int FUN_0001f368(int i); /* module prototype */
+extern int party_race_is_medium(int i); /* module prototype */
 extern void FUN_00021ad8(int i, int mode); /* module prototype */
 extern int FUN_00021c3c(int i, int x, int y, int mode); /* module prototype */
 extern int FUN_00021fb0(int a, int b, int c, int d); /* module prototype */
 extern int FUN_00022180(int c, int x, int y, int mask); /* module prototype */
-extern void FUN_00022470(int a); /* module prototype */
+extern void party_swap_members(int a); /* module prototype */
 extern void FUN_00022724(int i); /* module prototype */
 extern void FUN_00022988(int i); /* module prototype */
 extern void FUN_00022c20(int i); /* module prototype */
 #define DAT_00056fa0 ((signed char *)DAT_00056fa0)
 #define M000718e0_iO ((char *)&B000718e0_iO)
 /* FUN_00022e70 @ 00022e70: click (x, y) on the party side panel: find the member and the region, run its handler; mode bit 2: free the panel and redraw afterwards */
-/* In module 0x1eee0, 2026-11-10: matches alone, not in context: the module defines FUN_0001f368 (16 nodes) and
-   -oe expands it here; the original calls it (also from FUN_00020bbc). Every spelling of FUN_0001f368 that matches
+/* In module 0x1eee0, 2026-11-10: matches alone, not in context: the module defines party_race_is_medium (16 nodes) and
+   -oe expands it here; the original calls it (also from FUN_00020bbc). Every spelling of party_race_is_medium that matches
    alone has at most 20 nodes (casts 18, CHAR_REC 19, CHAR_REC + (int) 20; tools/nodecount.py); a switch gives
-   other code. Open: the original's FUN_0001f368 had more nodes, or lies in another module. Blocked (6 tries). */
+   other code. Open: the original's party_race_is_medium had more nodes, or lies in another module. Blocked (6 tries). */
 
 extern void mem_free(void *), view_redraw_screen(void), mouse_poll_move_input(void);
 extern int DAT_00057f6c; extern char DAT_00056ea0[], DAT_00056db0[];
@@ -1758,13 +1758,13 @@ void FUN_00022e70(int x, int y, int mode)
     DAT_00057f6c = i * 0x50;
     y -= DAT_00057f6c;
     if (*(unsigned short *)(M000718e0_iO + i * 0x248 + 0x10) & 0x8000) goto done;
-    if (!FUN_0001f368(i)) B00062c00_hH = (struct HS *)DAT_00056ea0;
+    if (!party_race_is_medium(i)) B00062c00_hH = (struct HS *)DAT_00056ea0;
     else B00062c00_hH = (struct HS *)DAT_00056db0;
     if (DAT_00056fa0[i * 4] != -1 && x >= 0xdb && x <= 0x11f && y >= 5 && y <= 0x4d) {
         if (FUN_00021c3c(i, x, y, mode)) return;
     }
     if (x < 0x10) {
-        FUN_00022470(i);
+        party_swap_members(i);
         mode = 0;
         DAT_00057f6c = i * 0x50;
     }
@@ -1822,14 +1822,14 @@ void FUN_000230a0(void)
 /* ---- from build/var/mod/parts/p23118.c */
 extern void FUN_0001f790(int item, int ident); /* module prototype */
 extern void FUN_000212ec(void); /* module prototype */
-/* FUN_00023118 @ 00023118: main loop of the inventory/paperdoll screen (tail-calls FUN_00029cf4) */
-extern void FUN_00029ccc(int), FUN_0003195c(int, int, int, int, int, int, int), ui_click_dispatch(void), FUN_00029cf4(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
+/* FUN_00023118 @ 00023118: main loop of the inventory/paperdoll screen (tail-calls clock_state_pop) */
+extern void clock_state_push(int), FUN_0003195c(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
 extern unsigned DAT_00056da8; extern unsigned char DAT_00056dac, DAT_0005d680[], DAT_00058602; /* STANDIN: DAT_0005d680 as an array, as FUN_000212ec declares it (one declaration for the module) */ extern short DAT_00058600; extern int B000755d0_ao, B000755d4_ak;
 void FUN_00023118(void)
 {
     DAT_00056da8 = 0;
     DAT_00056dac = 0;
-    FUN_00029ccc(0);
+    clock_state_push(0);
     FUN_000212ec();
     while (DAT_0005d680[0] == 1) {
         if (pf_key_peek() == 0x44 && DAT_00058600 != -1)
@@ -1843,7 +1843,7 @@ void FUN_00023118(void)
         }
         ui_click_dispatch();
     }
-    FUN_00029cf4();
+    clock_state_pop();
 }
 
 /* ---- module data _DATA 00056d98-00057f74 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */

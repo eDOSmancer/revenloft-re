@@ -2,7 +2,7 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 unsigned char B000640a0_hC[16];
 /* BSS end */
-/* Module: FUN_00029c80, FUN_00029cc4, FUN_00029ccc, FUN_00029cf4, mouse_event_callback, mouse_install_handler, mouse_init_cursor,
+/* Module: clock_tick_hook, clock_game_ticks, clock_state_push, clock_state_pop, mouse_event_callback, mouse_install_handler, mouse_init_cursor,
    mouse_refresh_cursor, mouse_poll_buttons, mouse_toggle_capture, cursor_set_held_item, mouse_get_clamped, gfx_page_show, gfx_page_show_with_item,
    gfx_page_copy_region_with_item, gfx_page_copy_region, gfx_page_show_back, cursor_hide, cursor_hide_at, cursor_show, mouse_begin_view_click,
    mouse_click_move, mouse_poll_move_input */
@@ -13,10 +13,10 @@ unsigned char B000640a0_hC[16];
 #define CURSV (*(struct CURSOR *)DAT_000585fc)
 #define MOUSEV (*(struct MOUSE *)DAT_00059e31)
 /* ---- from build/var/mod/parts/p29c80.c */
-/* FUN_00029c80 @ 00029c80 */
+/* clock_tick_hook @ 00029c80 */
 extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
 extern unsigned char DAT_0005a79c; extern unsigned DAT_0005a790; extern int DAT_0005a794, DAT_0005a798, DAT_0005a7e8, DAT_0005a7e4;
-void FUN_00029c80(void)
+void clock_tick_hook(void)
 {
     if (DAT_0005a79c) {
         if (pf_ticks() > DAT_0005a790) {
@@ -28,16 +28,16 @@ void FUN_00029c80(void)
 }
 
 /* ---- from build/var/mod/parts/p29cc4.c */
-/* FUN_00029cc4 @ 00029cc4: getter */
+/* clock_game_ticks @ 00029cc4: getter */
 extern int DAT_0005a7e4;
-int FUN_00029cc4(void) { return DAT_0005a7e4; }
+int clock_game_ticks(void) { return DAT_0005a7e4; }
 
 /* ---- from build/var/mod/parts/p29ccc.c */
-/* FUN_00029ccc @ 00029ccc: push onto a small undo stack (14 entries) */
+/* clock_state_push @ 00029ccc: push onto a small undo stack (14 entries) */
 extern unsigned char DAT_0005a7ec;
 extern int DAT_0005a7e8;
 extern unsigned char B000640a0_hC[16];
-void FUN_00029ccc(int v)
+void clock_state_push(int v)
 {
     if (DAT_0005a7ec < 14) {
         B000640a0_hC[DAT_0005a7ec] = DAT_0005a7e8;
@@ -47,11 +47,11 @@ void FUN_00029ccc(int v)
 }
 
 /* ---- from build/var/mod/parts/p29cf4.c */
-/* FUN_00029cf4 @ 00029cf4: pop from the undo stack (module flag -oa caches the counter in dl) */
+/* clock_state_pop @ 00029cf4: pop from the undo stack (module flag -oa caches the counter in dl) */
 extern unsigned char DAT_0005a7ec;
 extern int DAT_0005a7e8;
 extern unsigned char B000640a0_hC[16];
-void FUN_00029cf4(void)
+void clock_state_pop(void)
 {
     if (DAT_0005a7ec) DAT_0005a7e8 = B000640a0_hC[--DAT_0005a7ec];
 }

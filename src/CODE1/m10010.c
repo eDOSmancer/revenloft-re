@@ -23,13 +23,13 @@ char B000355f8_eu[1024];
 
 extern unsigned char B000363f8_eu[256];
 extern unsigned char B00035a00_eu[248];
-/* Module: FUN_00010010, FUN_0001004c, FUN_000100ec, FUN_0001035c, FUN_0001043c, FUN_000104b0, FUN_0001064c,
-   FUN_000107e4, FUN_000110a4, FUN_00011464, FUN_000115b0, FUN_00011a04, FUN_00011bd4, FUN_00011cd0,
-   FUN_00011dd8, FUN_00011e64, FUN_00011ee4, FUN_00011f24, FUN_00012198, FUN_000124d4, FUN_0001266c,
-   FUN_000128e4, FUN_00012994, FUN_00012a64, FUN_00012dfc, FUN_00013020, FUN_00013138, FUN_00013208,
-   FUN_000132f4, FUN_0001334c, FUN_00013404, FUN_000137c0, FUN_00013884, FUN_000138a4, FUN_00013c58,
-   FUN_000140fc, FUN_000144e4, FUN_00014520, FUN_000145fc, FUN_00014978, FUN_00014a0c, FUN_00014b00,
-   FUN_00014b18, res_init_read_entry, FUN_00014cb0, FUN_00014d54, FUN_00014dc4, FUN_00014ef0, FUN_00015014,
+/* Module: dice_roll, chargen_text_load, chargen_draw_card_label, chargen_hit_test, chargen_wait_choice, chargen_draw_sheet_panel, chargen_draw_cards,
+   chargen_flip_cards, chargen_deal_cards, chargen_setup_screen, chargen_pick_card_anim, chargen_build_member_cards, chargen_review_member, chargen_step_select_member,
+   chargen_step_sex, chargen_step_race, chargen_swap_bytes, chargen_order_classes, chargen_allowed_classes, chargen_slide_card, chargen_step_class,
+   chargen_allowed_alignments, chargen_step_alignment, chargen_step_portrait, chargen_edit_name, chargen_enter_name, chargen_keep_or_delete, chargen_set_start_levels,
+   chargen_roll_age, chargen_roll_abilities, chargen_apply_limits, chargen_roll_hit_points, chargen_roll_character, chargen_draw_stat_panel, chargen_edit_attributes,
+   chargen_step_review, chargen_bounce_step, chargen_draw_title_sign, chargen_title_animation, chargen_main_loop, chargen_build_fade_tables, chargen_init_text_map,
+   chargen_build_grey_tables, res_init_read_entry, chargen_load_init, chargen_load_item_types, chargen_init, chargen_write_chars, chargen_finish_and_exit,
    main */
 /* ---- module data _DATA 000304b8-000304c4, ahead of the code: 9.5b writes the literals of data initialisers into CONST where
    they are defined, and these three messages are the first CONST bytes (0x30004); the rest of _DATA is at the end of the file */
@@ -54,23 +54,23 @@ char *DAT_000304c0 = "Error opening T";
 #define DAT_00030938 (*(int *)((char *)DAT_000308f4 + 0x44))
 #define DAT_00030940 (*(int *)((char *)DAT_000308f4 + 0x4c))
 #define DAT_00030948 (*(int *)((char *)DAT_000308f4 + 0x54))
-extern volatile int DAT_000304d0; /* STANDIN: volatile module-wide for FUN_00011cd0's inc dword ptr; the other increments are written prefix (a volatile postfix reloads the value), the decrements go through a plain view at DAT_000304cc + 4 (a volatile decrement is add -1, not dec) */
+extern volatile int DAT_000304d0; /* STANDIN: volatile module-wide for chargen_step_select_member's inc dword ptr; the other increments are written prefix (a volatile postfix reloads the value), the decrements go through a plain view at DAT_000304cc + 4 (a volatile decrement is add -1, not dec) */
 /* ---- from build/var/mod/parts/p10010.c */
-/* FUN_00010010: roll n dice of d sides, each plus b, then add bonus; at least 1 */
+/* dice_roll: roll n dice of d sides, each plus b, then add bonus; at least 1 */
 unsigned rand(void);
-int FUN_00010010(int n, int d, int b, int bonus) { int t, k; t = 0; for (k = 0; k < n; k++) { t += (rand() * d >> 15) + 1; t += b; } t += bonus; if (t < 1) t = 1; return t; }
+int dice_roll(int n, int d, int b, int bonus) { int t, k; t = 0; for (k = 0; k < n; k++) { t += (rand() * d >> 15) + 1; t += b; } t += bonus; if (t < 1) t = 1; return t; }
 
 /* ---- from build/var/mod/parts/p1004c.c */
-/* FUN_0001004c */
+/* chargen_text_load */
 extern void pf_file_seek(int, int, int), pf_file_read(void *, int, int); extern int DAT_000304c8;
-void FUN_0001004c(char *buf, int k) { int off; unsigned short len; pf_file_seek(k * 4 + 4, 0, DAT_000304c8); pf_file_read((void *)&off, 4, DAT_000304c8); pf_file_seek(off, 0, DAT_000304c8); pf_file_read((void *)&len, 2, DAT_000304c8); pf_file_read(buf, len, DAT_000304c8); buf[len] = 0; while (len) { buf[len - 1] ^= 0xdc; len--; } }
+void chargen_text_load(char *buf, int k) { int off; unsigned short len; pf_file_seek(k * 4 + 4, 0, DAT_000304c8); pf_file_read((void *)&off, 4, DAT_000304c8); pf_file_seek(off, 0, DAT_000304c8); pf_file_read((void *)&len, 2, DAT_000304c8); pf_file_read(buf, len, DAT_000304c8); buf[len] = 0; while (len) { buf[len - 1] ^= 0xdc; len--; } }
 
 /* ---- from build/var/mod/parts/p100ec.c */
 unsigned strlen(const char *);
 char *strcpy(char *, const char *);
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), mem_free(void *);
 extern char *mem_alloc(int);
-void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl)
+void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl)
 {
     char *buf, *p, *b2, *q;
     int n, cx;
@@ -118,19 +118,19 @@ void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char
 }
 
 /* ---- from build/var/mod/parts/p1035c.c */
-/* FUN_0001035c */
+/* chargen_hit_test */
 struct P { int x, y; }; extern struct P DAT_0003087c[]; 
-int FUN_0001035c(int x, int y) { int r, k, n; r = -1; if (DAT_000304d0 == 6) { k = 6; n = 9; } else { k = 0; n = 6; } for (; k < n; k++) if (x >= DAT_0003087c[k].x && DAT_0003087c[k].x + 0x7a > x && y >= DAT_0003087c[k].y && DAT_0003087c[k].y + 0x30 > y) r = k + 1; if (x >= 0x114 && x < 0x18e && y >= 0x10c && y < 0x13c) r = 0; if ((DAT_000304d0 == 3 || DAT_000304d0 == 5) && x >= DAT_000308e4 && DAT_000308e4 + 0x7a > x && y >= DAT_000308a0 && DAT_000308a0 + 0x30 > y) r = 0xff; return r; }
+int chargen_hit_test(int x, int y) { int r, k, n; r = -1; if (DAT_000304d0 == 6) { k = 6; n = 9; } else { k = 0; n = 6; } for (; k < n; k++) if (x >= DAT_0003087c[k].x && DAT_0003087c[k].x + 0x7a > x && y >= DAT_0003087c[k].y && DAT_0003087c[k].y + 0x30 > y) r = k + 1; if (x >= 0x114 && x < 0x18e && y >= 0x10c && y < 0x13c) r = 0; if ((DAT_000304d0 == 3 || DAT_000304d0 == 5) && x >= DAT_000308e4 && DAT_000308e4 + 0x7a > x && y >= DAT_000308a0 && DAT_000308a0 + 0x30 > y) r = 0xff; return r; }
 
 /* ---- from build/var/mod/parts/p1043c.c */
-extern int FUN_0001035c(int x, int y); /* module prototype */
+extern int chargen_hit_test(int x, int y); /* module prototype */
 extern int cursor_poll_buttons(void), pf_key_peek(void); extern int DAT_000304d4; extern short B000373e6_eu, B000373e8_eu, B000373ea_eu;
-int FUN_0001043c(void) { int r, v, x, y; while (cursor_poll_buttons()); for (;;) { if (!cursor_poll_buttons()) { if (DAT_000304d0 != 6) continue; if (pf_key_peek() == 0x14e) return 7; if (pf_key_peek() == 0x14a) return 9; continue; } x = B000373e6_eu; y = B000373e8_eu; v = B000373ea_eu; DAT_000304d4 = v; if ((r = FUN_0001035c(x, y)) >= 0) return r; } }
+int chargen_wait_choice(void) { int r, v, x, y; while (cursor_poll_buttons()); for (;;) { if (!cursor_poll_buttons()) { if (DAT_000304d0 != 6) continue; if (pf_key_peek() == 0x14e) return 7; if (pf_key_peek() == 0x14a) return 9; continue; } x = B000373e6_eu; y = B000373e8_eu; v = B000373ea_eu; DAT_000304d4 = v; if ((r = chargen_hit_test(x, y)) >= 0) return r; } }
 
 /* ---- from build/var/mod/parts/p104b0.c */
-extern void FUN_000138a4(int y, int x); /* module prototype */
+extern void chargen_draw_stat_panel(int y, int x); /* module prototype */
 /* Round 32: matches under -ol (the module set; flags.csv now -ol) with the step-5 record index as k (k = DAT_000304cc; DAT_000304c4[k], k * 0x248): k is then a variable with uses in several steps and its step-1/step-4 instances stay in its home ebx; without -ol 410/409. */
-/* FUN_000104b0: draws a panel of the current record (DAT_000304cc) up to step; k doubles as the record offset in steps 1 and 4 (that is what puts it in ebx). Round 25: the round-24 "state carried between functions" reading is withdrawn: the record offset goes to eax only under -ol (alone, after a 60-statement synthetic function, and in module 0x10010 alike: 4 lines); without -ol it matches alone, after a predecessor and in the module. So module 0x10010 has a flag conflict here (-ol for FUN_000100ec, FUN_000110a4, FUN_000115b0, FUN_00012198 ...), not a context effect; tried under -ol: a separate offset variable, c in the loop block, k = R as its own statement, int c, k (8 real compiles). Round 27 (re-derived, 0 compiles): the original recomputes R inside the step-3 loop (imul eax per iteration, k in ebx), so the loop has no invariant hoisted even under -ol; the only -ol effect here is on the dead step-1/step-4 instances of k (k = R, never read before k = 2 / the end): without -ol 9.5b keeps them in k's home ebx, with -ol they become their own temporaries and take eax. A source for -ol needs those instances live: the most likely untested form is k read after the step-1/step-4 calls (e.g. the step-2 and step-5 record reads written through k, B0003680c_eu[k], which the original's fresh imul in step 2 argues against) - not tested for lack of budget */
+/* chargen_draw_sheet_panel: draws a panel of the current record (DAT_000304cc) up to step; k doubles as the record offset in steps 1 and 4 (that is what puts it in ebx). Round 25: the round-24 "state carried between functions" reading is withdrawn: the record offset goes to eax only under -ol (alone, after a 60-statement synthetic function, and in module 0x10010 alike: 4 lines); without -ol it matches alone, after a predecessor and in the module. So module 0x10010 has a flag conflict here (-ol for chargen_draw_card_label, chargen_deal_cards, chargen_pick_card_anim, chargen_allowed_classes ...), not a context effect; tried under -ol: a separate offset variable, c in the loop block, k = R as its own statement, int c, k (8 real compiles). Round 27 (re-derived, 0 compiles): the original recomputes R inside the step-3 loop (imul eax per iteration, k in ebx), so the loop has no invariant hoisted even under -ol; the only -ol effect here is on the dead step-1/step-4 instances of k (k = R, never read before k = 2 / the end): without -ol 9.5b keeps them in k's home ebx, with -ol they become their own temporaries and take eax. A source for -ol needs those instances live: the most likely untested form is k read after the step-1/step-4 calls (e.g. the step-2 and step-5 record reads written through k, B0003680c_eu[k], which the original's fresh imul in step 2 argues against) - not tested for lack of budget */
 #define R (DAT_000304cc * 0x248)
 extern int DAT_000304cc, B0003713c_eu;
 #define B0003680b_eu (*(unsigned char (*)[])((char *)&B000367f8_eu + 19)) /* STANDIN: view, B000367f8_eu + 0x13 */
@@ -141,7 +141,7 @@ extern unsigned char DAT_000304c4[], B00035ff8_eu[];
 #define B0003680a_eu (*(signed char (*)[])((char *)&B000367f8_eu + 18)) /* STANDIN: view, B000367f8_eu + 0x12 */
 
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
-void FUN_000104b0(int step)
+void chargen_draw_sheet_panel(int step)
 {
     int k, c;
     if (step >= 1) gfx_draw_res_remap(0, 0x114, 3, B0003680b_eu[k = R] + 0xc, 7, B00035ff8_eu);
@@ -157,13 +157,13 @@ void FUN_000104b0(int step)
         gfx_draw_res(0, 0x129, 0xd7, B0003680b_eu[R] * 0x17 + B0003713c_eu + B0003680a_eu[R], 1);
         k = DAT_000304cc; if (DAT_000304c4[k]) text_draw_centred(0x116, 0xd7, 0x30, B000367f8_eu[k].name, 0);
     }
-    if (step >= 6) FUN_000138a4(0x114, 0x10c);
+    if (step >= 6) chargen_draw_stat_panel(0x114, 0x10c);
 }
 
 #undef R
 /* ---- from build/var/mod/parts/p1064c.c */
-extern void FUN_0001004c(char *buf, int k); /* module prototype */
-extern void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
+extern void chargen_text_load(char *buf, int k); /* module prototype */
+extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
 /* struct P: defined above */
 struct B { int state, spr; };
 extern struct P DAT_0003087c[];
@@ -172,7 +172,7 @@ extern int B0003713c_eu, DAT_00030954[], DAT_00030958;
 extern unsigned char B00035af8_eu[], B00035ff8_eu[];
 extern char B000355f8_eu[];
 extern void gfx_draw_image(int, int, int, int), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
-void FUN_0001064c(void)
+void chargen_draw_cards(void)
 {
     int k;
     for (k = 0; k < 9; k++) {
@@ -185,19 +185,19 @@ void FUN_0001064c(void)
         } else gfx_draw_res_remap(0, DAT_0003087c[k].x, DAT_0003087c[k].y, DAT_000308f4[k].spr, 7, B00035ff8_eu);
     }
     if (DAT_00030940 != -1) {
-        FUN_0001004c(B000355f8_eu, DAT_00030940);
-        FUN_000100ec(0x114, 0x10c, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
+        chargen_text_load(B000355f8_eu, DAT_00030940);
+        chargen_draw_card_label(0x114, 0x10c, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
     }
     if (DAT_00030948 != -1) {
-        FUN_0001004c(B000355f8_eu, DAT_00030948);
-        FUN_000100ec(0x114, 0xd7, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
+        chargen_text_load(B000355f8_eu, DAT_00030948);
+        chargen_draw_card_label(0x114, 0xd7, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
     }
 }
 
 /* ---- from build/var/mod/parts/p107e4.c */
-extern void FUN_0001004c(char *buf, int k); /* module prototype */
-extern void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
-extern void FUN_0001064c(void); /* module prototype */
+extern void chargen_text_load(char *buf, int k); /* module prototype */
+extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
+extern void chargen_draw_cards(void); /* module prototype */
 #define DAT_0003087c ((struct EMB *)DAT_0003087c)
 #define DAT_000308f4 ((struct VP *)DAT_000308f4)
 #define DAT_00030954 ((void **)DAT_00030954)
@@ -221,7 +221,7 @@ struct VP { int v, pad; };
 #define CUR(k) DAT_000308f8[k].v
 #define OLD(k) DAT_000308f4[k].v
 #define INR(v) ((v) >= B0003713c_eu && B0003713c_eu + 0x2e > (v))
-void FUN_000107e4(int lo, int hi)
+void chargen_flip_cards(int lo, int hi)
 {
     int k1, k2; unsigned char ph[9]; int k3, step, y18;
     memset((void *)ph, 0, 9);
@@ -303,12 +303,12 @@ void FUN_000107e4(int lo, int hi)
         }
         if (step < 2) {
             if (DAT_00030940 != -1) {
-                FUN_0001004c(B000355f8_eu, DAT_00030940);
-                FUN_000100ec(0x114, 0x10c, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
+                chargen_text_load(B000355f8_eu, DAT_00030940);
+                chargen_draw_card_label(0x114, 0x10c, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
             }
             if (DAT_00030948 != -1) {
-                FUN_0001004c(B000355f8_eu, DAT_00030948);
-                FUN_000100ec(0x114, 0xd7, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
+                chargen_text_load(B000355f8_eu, DAT_00030948);
+                chargen_draw_card_label(0x114, 0xd7, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
             }
             cursor_copy_rect(PG, 0xec, 0, 0xa4, 0x140);
         } else {
@@ -317,7 +317,7 @@ void FUN_000107e4(int lo, int hi)
         }
     }
     gfx_set_draw_page(B00037138_eu);
-    FUN_0001064c();
+    chargen_draw_cards();
     cursor_flip_page(PG);
     B00037138_eu ^= 1;
 }
@@ -332,7 +332,7 @@ void FUN_000107e4(int lo, int hi)
 #undef OLD
 #undef INR
 /* ---- from build/var/mod/parts/p110a4.c */
-extern void FUN_000104b0(int step); /* module prototype */
+extern void chargen_draw_sheet_panel(int step); /* module prototype */
 #define DAT_0003087c ((struct EMB *)DAT_0003087c)
 extern void *mem_alloc(int), *res_get(int, int);
 extern void gfx_set_draw_page(int), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), cursor_flip_page(int);
@@ -346,7 +346,7 @@ extern char B00037140_eu[];
 
 struct SPR { char pad[4]; unsigned short w; unsigned char h; };
 #define PG (*(int *)&B00037138_eu)
-void FUN_000110a4(int arg)
+void chargen_deal_cards(int arg)
 {
     int tx; int j; int s; int sw[2]; int px0; int sh[2]; int sx[2]; int px; int sy[2]; int ty; struct SPR *spr; int e; int py0; int py; int k; void *buf[2]; int i;
     buf[0] = mem_alloc(0x3540);
@@ -358,7 +358,7 @@ void FUN_000110a4(int arg)
         gfx_draw_res(0, 5, 0, 0x2a, 7);
         text_draw_centred(5, 0, 0x140, B00037140_eu, 1);
         for (e = 0; e < 9; e++) gfx_draw_res(0, DAT_0003087c[e].x, DAT_0003087c[e].y, e + 0x1e, 7);
-        if (arg) FUN_000104b0(arg);
+        if (arg) chargen_draw_sheet_panel(arg);
         cursor_flip_page(PG);
         B00037138_eu ^= 1;
     }
@@ -410,10 +410,10 @@ void FUN_000110a4(int arg)
 #undef DAT_0003087c
 #undef PG
 /* ---- from build/var/mod/parts/p11464.c */
-extern void FUN_0001004c(char *buf, int k); /* module prototype */
-extern void FUN_000107e4(int lo, int hi); /* module prototype */
-extern void FUN_000110a4(int arg); /* module prototype */
-/* FUN_00011464: set up a menu screen: eleven button slots (sprite, state), the status message, draw the screen and highlight the buttons */
+extern void chargen_text_load(char *buf, int k); /* module prototype */
+extern void chargen_flip_cards(int lo, int hi); /* module prototype */
+extern void chargen_deal_cards(int arg); /* module prototype */
+/* chargen_setup_screen: set up a menu screen: eleven button slots (sprite, state), the status message, draw the screen and highlight the buttons */
 char *strcpy(char *, const char *);
 /* struct B: defined above */
 extern struct B DAT_000308f4[];
@@ -421,7 +421,7 @@ extern char B00037140_eu[], *DAT_000304b8;
 extern int B0003713c_eu;
 
 extern void *res_get(int, int);
-void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg)
+void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg)
 {
     int i, k;
     for (i = 0; i < 11; i++) DAT_000308f4[i].state = 0x15;
@@ -430,20 +430,20 @@ void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b
     DAT_000308f4[8].spr = b8; DAT_000308f4[9].spr = b9; DAT_000308f4[10].spr = b10;
     if (msg == -1) B00037140_eu[0] = 0;
     else if (msg == 0x2b) strcpy(B00037140_eu, DAT_000304b8);
-    else FUN_0001004c(B00037140_eu, msg);
-    FUN_000110a4(scr);
+    else chargen_text_load(B00037140_eu, msg);
+    chargen_deal_cards(scr);
     for (k = 0; k < 9; k++)
         if (DAT_000308f4[k].spr != -1 && DAT_000308f4[k].spr > 10) {
             if (DAT_000308f4[k].spr >= B0003713c_eu && B0003713c_eu + 0x2e > DAT_000308f4[k].spr) res_get(DAT_000308f4[k].spr, 1);
             else res_get(DAT_000308f4[k].spr, 7);
         }
-    if (DAT_000304d0 < 2) FUN_000107e4(2, 4);
-    else if (DAT_000304d0 != 6) FUN_000107e4(0, 6);
-    else FUN_000107e4(6, 9);
+    if (DAT_000304d0 < 2) chargen_flip_cards(2, 4);
+    else if (DAT_000304d0 != 6) chargen_flip_cards(0, 6);
+    else chargen_flip_cards(6, 9);
 }
 
 /* ---- from build/var/mod/parts/p115b0.c */
-extern void FUN_000104b0(int step); /* module prototype */
+extern void chargen_draw_sheet_panel(int step); /* module prototype */
 #define DAT_0003087c ((struct EMB *)DAT_0003087c)
 #define DAT_00030954 ((void **)DAT_00030954)
 #define DAT_00030958 (*(void **)&DAT_00030958)
@@ -459,7 +459,7 @@ extern int B0003713c_eu;
 /* struct VP: defined above */
 
 #define PG (*(int *)&B00037138_eu)
-void FUN_000115b0(int sel, int tx, int ty, int arg)
+void chargen_pick_card_anim(int sel, int tx, int ty, int arg)
 {
     int y0; int px[2]; int x0; void *buf[2]; int f, k, x, y; int py[2];
     cursor_sync_pages();
@@ -517,7 +517,7 @@ void FUN_000115b0(int sel, int tx, int ty, int arg)
     mem_free(buf[1]);
     gfx_set_draw_page(B00037138_eu);
     gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
-    FUN_000104b0(arg);
+    chargen_draw_sheet_panel(arg);
     cursor_flip_page_copy(PG);
     B00037138_eu ^= 1;
 }
@@ -528,14 +528,14 @@ void FUN_000115b0(int sel, int tx, int ty, int arg)
 #undef gfx_draw_image
 #undef PG
 /* ---- from build/var/mod/parts/p11a04.c */
-extern void FUN_0001004c(char *buf, int k); /* module prototype */
-extern void FUN_000100ec(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
+extern void chargen_text_load(char *buf, int k); /* module prototype */
+extern void chargen_draw_card_label(int x, int y, int w, int col, char *s, int mode, unsigned char *tbl); /* module prototype */
 #define DAT_000304c4 (*(unsigned char *)&DAT_000304c4)
 #define M000367f8_eu ((char *)B000367f8_eu)
 #define M0003680a_eu (*(signed char *)&B0003680a_eu)
 #define M0003680b_eu (*(unsigned char *)&B0003680b_eu)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-/* FUN_00011a04: rebuild the two portrait cards (empty slot text or the character's face and name) as grabbed sprites, saving and restoring the screen under them */
+/* chargen_build_member_cards: rebuild the two portrait cards (empty slot text or the character's face and name) as grabbed sprites, saving and restoring the screen under them */
 extern void res_sprite_free(void *), gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void *DAT_0003095c, *DAT_00030960;
@@ -546,7 +546,7 @@ extern unsigned char DAT_000304c5, B00035ff8_eu[];
 #define B00036a40_eu ((char *)((char *)&B000367f8_eu + 584)) /* STANDIN: view, B000367f8_eu + 0x248 */
 extern char B000355f8_eu[];
 extern int B0003713c_eu;
-void FUN_00011a04(void)
+void chargen_build_member_cards(void)
 {
     void *save;
     if (DAT_0003095c) {
@@ -560,8 +560,8 @@ void FUN_00011a04(void)
     gfx_set_draw_page(B00037138_eu);
     save = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
     if (!DAT_000304c4) {
-        FUN_0001004c(B000355f8_eu, 0);
-        FUN_000100ec(0, 0, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
+        chargen_text_load(B000355f8_eu, 0);
+        chargen_draw_card_label(0, 0, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
     } else {
         gfx_draw_res(0, 0, 0, 0x14, 7);
         gfx_draw_res(0, 0x15, 0, M0003680a_eu + B0003713c_eu + M0003680b_eu * 0x17, 1);
@@ -569,8 +569,8 @@ void FUN_00011a04(void)
     }
     DAT_0003095c = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
     if (!DAT_000304c5) {
-        FUN_0001004c(B000355f8_eu, 0);
-        FUN_000100ec(0, 0, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
+        chargen_text_load(B000355f8_eu, 0);
+        chargen_draw_card_label(0, 0, 0x7a, 0x30, B000355f8_eu, 0, B00035ff8_eu);
     } else {
         gfx_draw_res(0, 0, 0, 0x14, 7);
         gfx_draw_res(0, 0x15, 0, B00036a52_eu + B0003713c_eu + B00036a53_eu * 0x17, 1);
@@ -587,69 +587,69 @@ void FUN_00011a04(void)
 #undef M0003680b_eu
 #undef gfx_draw_image
 /* ---- from build/var/mod/parts/p11bd4.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_000104b0(int step); /* module prototype */
-extern void FUN_000107e4(int lo, int hi); /* module prototype */
-extern void FUN_00011a04(void); /* module prototype */
-/* FUN_00011bd4: the "start the adventure?" screen: show the party sheet, wait for yes (4: finish creation) or no (3), then restore the cursor shapes */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_draw_sheet_panel(int step); /* module prototype */
+extern void chargen_flip_cards(int lo, int hi); /* module prototype */
+extern void chargen_build_member_cards(void); /* module prototype */
+/* chargen_review_member: the "start the adventure?" screen: show the party sheet, wait for yes (4: finish creation) or no (3), then restore the cursor shapes */
 extern void gfx_set_draw_page(int), cursor_flip_page_copy_rect(int, int, int, int, int); 
 #define M00036808_eu ((short *)((char *)&B00036808_eu)) /* STANDIN: the first bytes of the object */
 extern int DAT_000304cc; extern unsigned char DAT_000304c4[]; 
-void FUN_00011bd4(void) { int done, r; DAT_00030904 = DAT_00030908; DAT_0003090c = DAT_00030910; DAT_00030908 = 0x2f; DAT_00030910 = 0x30; FUN_000107e4(0, 6); gfx_set_draw_page(B00037138_eu); FUN_000104b0(6); cursor_flip_page_copy_rect(*(int *)&B00037138_eu, 0xc8, 0, 0xc8, 0x140); B00037138_eu ^= 1; done = 0; do { r = FUN_0001043c(); switch (r) { case 4: *(short *)((char *)M00036808_eu + DAT_000304cc * 0x248) = 0x8000; DAT_000304c4[DAT_000304cc] = 0; DAT_00030940 = 2; case 3: done = 1; } } while (!done); DAT_00030904 = DAT_00030908; DAT_0003090c = DAT_00030910; DAT_00030908 = 1; DAT_00030910 = 1; FUN_00011a04(); FUN_000107e4(0, 6); }
+void chargen_review_member(void) { int done, r; DAT_00030904 = DAT_00030908; DAT_0003090c = DAT_00030910; DAT_00030908 = 0x2f; DAT_00030910 = 0x30; chargen_flip_cards(0, 6); gfx_set_draw_page(B00037138_eu); chargen_draw_sheet_panel(6); cursor_flip_page_copy_rect(*(int *)&B00037138_eu, 0xc8, 0, 0xc8, 0x140); B00037138_eu ^= 1; done = 0; do { r = chargen_wait_choice(); switch (r) { case 4: *(short *)((char *)M00036808_eu + DAT_000304cc * 0x248) = 0x8000; DAT_000304c4[DAT_000304cc] = 0; DAT_00030940 = 2; case 3: done = 1; } } while (!done); DAT_00030904 = DAT_00030908; DAT_0003090c = DAT_00030910; DAT_00030908 = 1; DAT_00030910 = 1; chargen_build_member_cards(); chargen_flip_cards(0, 6); }
 
 /* ---- from build/var/mod/parts/p11cd0.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
-extern void FUN_00011a04(void); /* module prototype */
-extern void FUN_00011bd4(void); /* module prototype */
-/* FUN_00011cd0: character creation menu: pick member slot 1 or 2 (start the adventure when it is already made, else start making it), or leave */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+extern void chargen_build_member_cards(void); /* module prototype */
+extern void chargen_review_member(void); /* module prototype */
+/* chargen_step_select_member: character creation menu: pick member slot 1 or 2 (start the adventure when it is already made, else start making it), or leave */
 extern void res_sprite_free(void *); 
 #define B0003685a_eu (*(unsigned char (*)[])((char *)&B000367f8_eu + 98)) /* STANDIN: view, B000367f8_eu + 0x62 */
 
 #define B00036903_eu ((int *)((char *)&B0003685a_eu + 169)) /* STANDIN: view, B0003685a_eu + 0xa9 */
 #define B00036907_eu ((int *)((char *)&B0003685a_eu + 173)) /* STANDIN: view, B0003685a_eu + 0xad */
 extern int DAT_000304cc; extern unsigned char DAT_000304c4[], DAT_000304c5;  extern void *DAT_0003095c, *DAT_00030960;
-void FUN_00011cd0(void) { int done, k; unsigned r; FUN_00011a04(); if (DAT_000304c4[0] && DAT_000304c5) FUN_00011464(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 1, -1, -1); else FUN_00011464(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 2, -1, -1); done = 0; do { r = FUN_0001043c(); if (r > 0) { if (r >= 3 && r <= 4) { k = r - 3; DAT_000304cc = k; if (DAT_000304c4[k]) FUN_00011bd4(); else { FUN_000115b0(-1, -1, -1, -1); ++DAT_000304d0; DAT_000304cc = k; k *= 0x248; *(int *)((char *)B00036903_eu + k) = 0; *(int *)((char *)B00036907_eu + k) = 0; done = 1; } } } else { DAT_000304cc = -1; done = 1; } } while (!done); if (DAT_0003095c) { res_sprite_free(DAT_0003095c); DAT_0003095c = 0; } if (DAT_00030960) { res_sprite_free(DAT_00030960); DAT_00030960 = 0; } }
+void chargen_step_select_member(void) { int done, k; unsigned r; chargen_build_member_cards(); if (DAT_000304c4[0] && DAT_000304c5) chargen_setup_screen(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 1, -1, -1); else chargen_setup_screen(0, -1, -1, 1, 1, -1, -1, -1, -1, -1, 2, -1, -1); done = 0; do { r = chargen_wait_choice(); if (r > 0) { if (r >= 3 && r <= 4) { k = r - 3; DAT_000304cc = k; if (DAT_000304c4[k]) chargen_review_member(); else { chargen_pick_card_anim(-1, -1, -1, -1); ++DAT_000304d0; DAT_000304cc = k; k *= 0x248; *(int *)((char *)B00036903_eu + k) = 0; *(int *)((char *)B00036907_eu + k) = 0; done = 1; } } } else { DAT_000304cc = -1; done = 1; } } while (!done); if (DAT_0003095c) { res_sprite_free(DAT_0003095c); DAT_0003095c = 0; } if (DAT_00030960) { res_sprite_free(DAT_00030960); DAT_00030960 = 0; } }
 
 /* ---- from build/var/mod/parts/p11dd8.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 extern int DAT_000304cc; 
 extern void gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 
-/* FUN_00011dd8 @ 00011dd8: alignment choice screen (buttons 3 and 4) for the current character, or step back */
-void FUN_00011dd8(void) { unsigned k; int done; FUN_00011464(0, -1, -1, 0xc, 0xd, -1, -1, -1, -1, -1, 8, -1, 0x26); done = 0; do { k = FUN_0001043c(); if (k > 0) { if (k >= 3 && k <= 4) { B000367f8_eu[DAT_000304cc].sex = k - 3; ++DAT_000304d0; FUN_000115b0(k - 1, 0x114, 3, 1); done = 1; } } else { (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */ FUN_000115b0(-1, -1, -1, -1); done = 1; } } while (!done); }
+/* chargen_step_sex @ 00011dd8: alignment choice screen (buttons 3 and 4) for the current character, or step back */
+void chargen_step_sex(void) { unsigned k; int done; chargen_setup_screen(0, -1, -1, 0xc, 0xd, -1, -1, -1, -1, -1, 8, -1, 0x26); done = 0; do { k = chargen_wait_choice(); if (k > 0) { if (k >= 3 && k <= 4) { B000367f8_eu[DAT_000304cc].sex = k - 3; ++DAT_000304d0; chargen_pick_card_anim(k - 1, 0x114, 3, 1); done = 1; } } else { (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */ chargen_pick_card_anim(-1, -1, -1, -1); done = 1; } } while (!done); }
 
 #undef gfx_get_block
 /* ---- from build/var/mod/parts/p11e64.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
 #define gfx_draw_image_remap ((void (*)(int, int, int, int, int))gfx_draw_image_remap)
 struct CHR { char b[0x248]; };
 extern unsigned char *B00038988_eu; extern int DAT_00032908, B0003898c_eu, B00038990_eu, DAT_000304cc; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image(int, int, int, int);
  
-/* FUN_00011e64 @ 00011e64: class choice screen for the current character: store the pick (or step back) */
-void FUN_00011e64(void) { int k, done; FUN_00011464(1, 0, 1, 2, 3, 4, 5, -1, -1, -1, 9, -1, 0x27); done = 0; do { k = FUN_0001043c(); if (k) { B000367f8_eu[DAT_000304cc].race = k - 1; ++DAT_000304d0; FUN_000115b0(k - 1, 0x114, 0x38, 2); done = 1; } else { (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */ FUN_000115b0(-1, -1, -1, -1); done = 1; } } while (!done); }
+/* chargen_step_race @ 00011e64: class choice screen for the current character: store the pick (or step back) */
+void chargen_step_race(void) { int k, done; chargen_setup_screen(1, 0, 1, 2, 3, 4, 5, -1, -1, -1, 9, -1, 0x27); done = 0; do { k = chargen_wait_choice(); if (k) { B000367f8_eu[DAT_000304cc].race = k - 1; ++DAT_000304d0; chargen_pick_card_anim(k - 1, 0x114, 0x38, 2); done = 1; } else { (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */ chargen_pick_card_anim(-1, -1, -1, -1); done = 1; } } while (!done); }
 
 #undef gfx_draw_image_remap
 /* ---- from build/var/mod/parts/p11ee4.c */
-/* FUN_00011ee4 */
-void FUN_00011ee4(char *a, char *b) { char t = *a; *a = *b; *b = t; }
+/* chargen_swap_bytes */
+void chargen_swap_bytes(char *a, char *b) { char t = *a; *a = *b; *b = t; }
 
 /* ---- from build/var/mod/parts/p11f24.c */
-extern void FUN_00011ee4(char *a, char *b); /* module prototype */
+extern void chargen_swap_bytes(char *a, char *b); /* module prototype */
 #define M000367f8_eu ((struct CH *)B000367f8_eu)
-/* FUN_00011f24 @ 00011f24: put the classes of the current character into the canonical multi-class order */
+/* chargen_order_classes @ 00011f24: put the classes of the current character into the canonical multi-class order */
 extern int DAT_000304cc; struct CH { char pad[0x15]; signed char cls[3]; char rest[0x248 - 0x18]; };
 
 
-void FUN_00011f24(void)
+void chargen_order_classes(void)
 {
     signed char k;
     if (M000367f8_eu[DAT_000304cc].cls[1] == -1) k = M000367f8_eu[DAT_000304cc].cls[0];
@@ -682,13 +682,13 @@ void FUN_00011f24(void)
     }
     switch (k) {
     case 6: case 7: case 8:
-        if (M000367f8_eu[DAT_000304cc].cls[0] != 0) FUN_00011ee4(&M000367f8_eu[DAT_000304cc].cls[0], &M000367f8_eu[DAT_000304cc].cls[1]);
+        if (M000367f8_eu[DAT_000304cc].cls[0] != 0) chargen_swap_bytes(&M000367f8_eu[DAT_000304cc].cls[0], &M000367f8_eu[DAT_000304cc].cls[1]);
         break;
     case 9: case 10: case 11:
-        if (M000367f8_eu[DAT_000304cc].cls[0] != 3) FUN_00011ee4(&M000367f8_eu[DAT_000304cc].cls[0], &M000367f8_eu[DAT_000304cc].cls[1]);
+        if (M000367f8_eu[DAT_000304cc].cls[0] != 3) chargen_swap_bytes(&M000367f8_eu[DAT_000304cc].cls[0], &M000367f8_eu[DAT_000304cc].cls[1]);
         break;
     case 12:
-        if (M000367f8_eu[DAT_000304cc].cls[0] != 4) FUN_00011ee4(&M000367f8_eu[DAT_000304cc].cls[0], &M000367f8_eu[DAT_000304cc].cls[1]);
+        if (M000367f8_eu[DAT_000304cc].cls[0] != 4) chargen_swap_bytes(&M000367f8_eu[DAT_000304cc].cls[0], &M000367f8_eu[DAT_000304cc].cls[1]);
         break;
     case 13:
         M000367f8_eu[DAT_000304cc].cls[0] = 0; M000367f8_eu[DAT_000304cc].cls[1] = 4; M000367f8_eu[DAT_000304cc].cls[2] = 5;
@@ -709,7 +709,7 @@ extern signed char DAT_000306d8[], DAT_000306fc[];
 #define R B000367f8_eu[DAT_000304cc].race
 #define C0 B000367f8_eu[DAT_000304cc].cls[0]
 #define C1 B000367f8_eu[DAT_000304cc].cls[1]
-int FUN_00012198(int *f, int mode)
+int chargen_allowed_classes(int *f, int mode)
 {
     int k, ok;
     if (mode == 0) {
@@ -779,7 +779,7 @@ int FUN_00012198(int *f, int mode)
 #undef C1
 /* ---- from build/var/mod/parts/p124d4.c */
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-/* FUN_000124d4: slide a button card to (tx, ty) in nine steps, double-buffering the background under it */
+/* chargen_slide_card: slide a button card to (tx, ty) in nine steps, double-buffering the background under it */
 /* struct P: defined above */
 /* struct B: defined above */
 extern struct P DAT_0003087c[];
@@ -788,7 +788,7 @@ extern struct B DAT_000308f4[];
 #define PG (*(int *)&B00037138_eu)
 extern void cursor_sync_pages(void), gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_put_block(void *, int, int, int, int), cursor_flip_page(int), mem_free(void *);
 extern void *mem_alloc(int), *res_get(int, int);
-void FUN_000124d4(int btn, int tx, int ty)
+void chargen_slide_card(int btn, int tx, int ty)
 {
     void *buf[2];
     int px[2];
@@ -827,22 +827,22 @@ void FUN_000124d4(int btn, int tx, int ty)
 #undef gfx_draw_image
 #undef PG
 /* ---- from build/var/mod/parts/p1266c.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_000104b0(int step); /* module prototype */
-extern void FUN_000107e4(int lo, int hi); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
-extern void FUN_00011f24(void); /* module prototype */
-extern int FUN_00012198(int *f, int mode); /* module prototype */
-extern void FUN_000124d4(int btn, int tx, int ty); /* module prototype */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_draw_sheet_panel(int step); /* module prototype */
+extern void chargen_flip_cards(int lo, int hi); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+extern void chargen_order_classes(void); /* module prototype */
+extern int chargen_allowed_classes(int *f, int mode); /* module prototype */
+extern void chargen_slide_card(int btn, int tx, int ty); /* module prototype */
 #define DAT_000308f4 ((struct BT *)DAT_000308f4)
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
 struct BT { int a, b; };
 extern int DAT_000304cc;  
 extern int cursor_poll_buttons(void);
 extern void gfx_set_draw_page(int), gfx_draw_resource_picture(int, int, int, int);
-/* FUN_0001266c @ 0001266c: class choice screen for up to three classes (multi-class): each slot offers the classes still allowed; Esc steps back a slot or leaves, Done (0xff) accepts what has been picked */
-void FUN_0001266c(void)
+/* chargen_step_class @ 0001266c: class choice screen for up to three classes (multi-class): each slot offers the classes still allowed; Esc steps back a slot or leaves, Done (0xff) accepts what has been picked */
+void chargen_step_class(void)
 {
     int b[6]; int k, shown; int i; int j; int res; int slot; int state; int m;
     k = 0;
@@ -851,13 +851,13 @@ void FUN_0001266c(void)
     for (i = 0; i < 3; i++) M0003680d_eu[DAT_000304cc * 0x248 + i] = 0xff;
     state = 0;
     for (slot = 0; slot < 3 && res != -1 && !state; slot++) {
-        if (!FUN_00012198(b, slot)) break;
+        if (!chargen_allowed_classes(b, slot)) break;
         for (m = 0; m < 6; m++) {
             if (b[m]) b[m] = m + 6;
             else b[m] = 0x15;
         }
         if (shown) {
-            if (slot) FUN_000124d4(k - 1, 0x114, 0x6d);
+            if (slot) chargen_slide_card(k - 1, 0x114, 0x6d);
             for (j = 0; j < 6; j++) {
                 if (b[j] != 0x15) {
                     if (!slot) {
@@ -874,18 +874,18 @@ void FUN_0001266c(void)
             }
             gfx_set_draw_page(B00037138_eu);
             gfx_draw_resource_picture(0xc8, 0, 0x19, 7);
-            FUN_000104b0(3);
+            chargen_draw_sheet_panel(3);
             DAT_00030940 = 0xb;
             DAT_00030948 = 3;
-            FUN_000107e4(0, 6);
+            chargen_flip_cards(0, 6);
         } else {
-            FUN_00011464(3, b[0], b[1], b[2], b[3], b[4], b[5], -1, -1, -1, 0xa, -1, 0x28);
+            chargen_setup_screen(3, b[0], b[1], b[2], b[3], b[4], b[5], -1, -1, -1, 0xa, -1, 0x28);
             shown = 1;
         }
         while (cursor_poll_buttons()) ;
         state = 0;
         do {
-            k = FUN_0001043c();
+            k = chargen_wait_choice();
             if (k && k != 0xff) {
                 if (b[k - 1] != 0x15) {
                     M0003680d_eu[DAT_000304cc * 0x248 + slot] = k - 1;
@@ -905,10 +905,10 @@ void FUN_0001266c(void)
         } while (!state);
         state--;
     }
-    if (k && k != 0xff) FUN_000115b0(k - 1, 0x114, 0x6d, 3);
-    else FUN_000115b0(-1, -1, -1, -1);
+    if (k && k != 0xff) chargen_pick_card_anim(k - 1, 0x114, 0x6d, 3);
+    else chargen_pick_card_anim(-1, -1, -1, -1);
     DAT_000304d0 += res;
-    if (res == 1) FUN_00011f24();
+    if (res == 1) chargen_order_classes();
 }
 
 #undef DAT_000308f4
@@ -916,64 +916,64 @@ void FUN_0001266c(void)
 /* ---- from build/var/mod/parts/p128e4.c */
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
 #define M0003680e_eu ((unsigned char *)B0003680e_eu)
-/* FUN_000128e4 */
+/* chargen_allowed_alignments */
 #define B0003680f_eu ((unsigned char *)((char *)&B000367f8_eu + 23)) /* STANDIN: view, B000367f8_eu + 0x17 */
 void *memset(void *, int, unsigned); extern int DAT_000304cc; 
-void FUN_000128e4(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 1; if (M0003680d_eu[DAT_000304cc * 0x248] == 1) { memset(f, 0, 0x18); f[0] = 1; return; } if (M0003680d_eu[DAT_000304cc * 0x248] == 5 || M0003680e_eu[DAT_000304cc * 0x248] == 5 || B000367f8_eu[DAT_000304cc].cls[2] == 5) f[0] = 0; if (M0003680d_eu[DAT_000304cc * 0x248] == 2 || M0003680e_eu[DAT_000304cc * 0x248] == 2) { f[1] = 0; f[3] = 0; f[5] = 0; } }
+void chargen_allowed_alignments(int *f) { int k; for (k = 0; k < 6; k++) f[k] = 1; if (M0003680d_eu[DAT_000304cc * 0x248] == 1) { memset(f, 0, 0x18); f[0] = 1; return; } if (M0003680d_eu[DAT_000304cc * 0x248] == 5 || M0003680e_eu[DAT_000304cc * 0x248] == 5 || B000367f8_eu[DAT_000304cc].cls[2] == 5) f[0] = 0; if (M0003680d_eu[DAT_000304cc * 0x248] == 2 || M0003680e_eu[DAT_000304cc * 0x248] == 2) { f[1] = 0; f[3] = 0; f[5] = 0; } }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
 /* ---- from build/var/mod/parts/p12994.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
-extern void FUN_000128e4(int *f); /* module prototype */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+extern void chargen_allowed_alignments(int *f); /* module prototype */
 extern int DAT_000304cc; 
  
-/* FUN_00012994 @ 00012994: race choice screen: the six race buttons (greyed, 0x15, where the class rules them out); store the pick or step back */
-void FUN_00012994(void)
+/* chargen_step_alignment @ 00012994: race choice screen: the six race buttons (greyed, 0x15, where the class rules them out); store the pick or step back */
+void chargen_step_alignment(void)
 {
     int b[6]; int i, k, done;
-    FUN_000128e4(b);
+    chargen_allowed_alignments(b);
     for (i = 0; i < 6; i++) {
         if (b[i]) b[i] = i + 0xe;
         else b[i] = 0x15;
     }
-    FUN_00011464(3, b[0], b[1], b[2], b[3], b[4], b[5], -1, -1, -1, 0xc, -1, 0x29);
+    chargen_setup_screen(3, b[0], b[1], b[2], b[3], b[4], b[5], -1, -1, -1, 0xc, -1, 0x29);
     done = 0;
     do {
-        k = FUN_0001043c();
+        k = chargen_wait_choice();
         if (k) {
             if (b[k - 1] != 0x15) {
                 B000367f8_eu[DAT_000304cc].align = k - 1;
                 ++DAT_000304d0;
-                FUN_000115b0(k - 1, 0x114, 0xa2, 4);
+                chargen_pick_card_anim(k - 1, 0x114, 0xa2, 4);
                 done = 1;
             }
         } else {
             (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */
-            FUN_000115b0(-1, -1, -1, -1);
+            chargen_pick_card_anim(-1, -1, -1, -1);
             done = 1;
         }
     } while (!done);
 }
 
 /* ---- from build/var/mod/parts/p12a64.c */
-extern int FUN_0001035c(int x, int y); /* module prototype */
-extern void FUN_000107e4(int lo, int hi); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
+extern int chargen_hit_test(int x, int y); /* module prototype */
+extern void chargen_flip_cards(int lo, int hi); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
 #define DAT_000308f4 ((struct BT *)DAT_000308f4)
 #define M00037138_eu (*(int *)&B00037138_eu)
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-/* FUN_00012a64 @ 00012a64: portrait selection for the current character: six portraits per page (three pages), the other character's portrait and slot 17 are not offered; 0xff turns the page, Esc goes back */
+/* chargen_step_portrait @ 00012a64: portrait selection for the current character: six portraits per page (three pages), the other character's portrait and slot 17 are not offered; 0xff turns the page, Esc goes back */
 /* struct BT: defined above */ struct XY { int x, y; };
 extern int DAT_000304cc, B0003713c_eu; extern short B000373e6_eu, B000373e8_eu;
 extern unsigned char DAT_000304c4[], B00035af8_eu[];   
 extern void gfx_draw_res(int, int, int, int, int);
 extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *), cursor_copy_rect(int, int, int, int, int);
 extern int cursor_poll_buttons(void);
-void FUN_00012a64(void)
+void chargen_step_portrait(void)
 {
     int page; int x; int y; int hit; int g; int prev; int state; char ok[6]; int first; int k;
     first = 1;
@@ -996,15 +996,15 @@ void FUN_00012a64(void)
             }
         }
         if (first) {
-            FUN_00011464(4, DAT_000308f4[0].b, DAT_000308f4[1].b, DAT_000308f4[2].b, DAT_000308f4[3].b, DAT_000308f4[4].b, DAT_000308f4[5].b, -1, -1, -1, 0xd, 4, 0x2a);
+            chargen_setup_screen(4, DAT_000308f4[0].b, DAT_000308f4[1].b, DAT_000308f4[2].b, DAT_000308f4[3].b, DAT_000308f4[4].b, DAT_000308f4[5].b, -1, -1, -1, 0xd, 4, 0x2a);
             first = 0;
-        } else FUN_000107e4(0, 6);
+        } else chargen_flip_cards(0, 6);
         while (cursor_poll_buttons()) ;
         state = 0;
         for (;;) {
             prev = -1;
             while (!cursor_poll_buttons()) {
-                x = B000373e6_eu; y = B000373e8_eu; hit = FUN_0001035c(x, y);
+                x = B000373e6_eu; y = B000373e8_eu; hit = chargen_hit_test(x, y);
                 if (prev == hit) continue;
                 gfx_set_draw_page(M00037138_eu);
                 if (prev > 0 && prev != 0xff && ok[prev - 1]) {
@@ -1019,12 +1019,12 @@ void FUN_00012a64(void)
                 }
                 prev = hit;
             }
-            x = B000373e6_eu; y = B000373e8_eu; hit = FUN_0001035c(x, y);
+            x = B000373e6_eu; y = B000373e8_eu; hit = chargen_hit_test(x, y);
             if (hit < 0) continue;
             if (hit != 0 && hit != 0xff) {
                 if (ok[hit - 1]) {
                     B000367f8_eu[DAT_000304cc].f12 = page + (hit - 1);
-                    FUN_000115b0(hit - 1, 0x114, 0xd7, 5);
+                    chargen_pick_card_anim(hit - 1, 0x114, 0xd7, 5);
                     state = 2;
                     ++DAT_000304d0;
                 }
@@ -1033,7 +1033,7 @@ void FUN_00012a64(void)
                 state = 1;
             } else if (hit == 0) {
                 (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */
-                FUN_000115b0(-1, -1, -1, -1);
+                chargen_pick_card_anim(-1, -1, -1, -1);
                 state = 2;
             }
             if (state) break;
@@ -1047,12 +1047,12 @@ void FUN_00012a64(void)
 #undef gfx_set_draw_page
 /* ---- from build/var/mod/parts/p12dfc.c */
 #define M000367f8_eu ((char *)B000367f8_eu)
-/* FUN_00012dfc: type the name of the current character at column x (max characters, 0x30 pixels), with a blinking underscore cursor */
+/* chargen_edit_name: type the name of the current character at column x (max characters, 0x30 pixels), with a blinking underscore cursor */
 void *memset(void *, int, unsigned);
 extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
 extern int text_get_col(void), pf_key_peek(void), pf_key_get(void), text_width(char *, int), text_char_width(int, int);
 extern int DAT_000304cc;  
-void FUN_00012dfc(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; pf_ticks(); key = 0; n = 0; memset(M000367f8_eu + DAT_000304cc * 0x248, 0, 0x10); M000367f8_eu[DAT_000304cc * 0x248] = 0; text_set_pos(x, 0xa0);
+void chargen_edit_name(int x, int max) { int blink; int key, n; unsigned t; int w; blink = 1; pf_ticks(); key = 0; n = 0; memset(M000367f8_eu + DAT_000304cc * 0x248, 0, 0x10); M000367f8_eu[DAT_000304cc * 0x248] = 0; text_set_pos(x, 0xa0);
     while (key != 0xd) {
         gfx_set_draw_page(B00037138_eu);
         key = text_get_col();
@@ -1091,54 +1091,54 @@ void FUN_00012dfc(int x, int max) { int blink; int key, n; unsigned t; int w; bl
 
 #undef M000367f8_eu
 /* ---- from build/var/mod/parts/p13020.c */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
-extern void FUN_00012dfc(int x, int max); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+extern void chargen_edit_name(int x, int max); /* module prototype */
 #define DAT_00030958 (*(void **)&DAT_00030958)
 #define M000367f8_eu ((char *)B000367f8_eu)
-/* FUN_00013020 */
+/* chargen_enter_name */
 extern void gfx_set_draw_page(int), gfx_draw_res(int, int, int, int, int), cursor_flip_page(int), res_sprite_free(void *), text_draw_centred(int, int, int, char *, int); extern void *gfx_grab_sprite(int, int, int, int, int);   extern int DAT_000304cc; 
-void FUN_00013020(void) { FUN_00011464(6, -1, -1, -1, -1, -1, -1, -1, 0x14, -1, -1, -1, 0x2e); gfx_set_draw_page(B00037138_eu); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); cursor_flip_page(*(int *)&B00037138_eu); B00037138_eu ^= 1; FUN_00012dfc(0x93, 0xf); if (DAT_00030958) res_sprite_free(DAT_00030958); gfx_set_draw_page(B00037138_eu); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); text_draw_centred(0x93, 0x88, 0x30, M000367f8_eu + DAT_000304cc * 0x248, 0); DAT_00030958 = gfx_grab_sprite(0x5b, 0x88, 0x7a, 0x30, 0xff); DAT_0003092c = 0; DAT_00030930 = 1; FUN_000115b0(-1, -1, -1, -1); }
+void chargen_enter_name(void) { chargen_setup_screen(6, -1, -1, -1, -1, -1, -1, -1, 0x14, -1, -1, -1, 0x2e); gfx_set_draw_page(B00037138_eu); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); cursor_flip_page(*(int *)&B00037138_eu); B00037138_eu ^= 1; chargen_edit_name(0x93, 0xf); if (DAT_00030958) res_sprite_free(DAT_00030958); gfx_set_draw_page(B00037138_eu); gfx_draw_res(0, 0x5b, 0x88, 0x14, 7); text_draw_centred(0x93, 0x88, 0x30, M000367f8_eu + DAT_000304cc * 0x248, 0); DAT_00030958 = gfx_grab_sprite(0x5b, 0x88, 0x7a, 0x30, 0xff); DAT_0003092c = 0; DAT_00030930 = 1; chargen_pick_card_anim(-1, -1, -1, -1); }
 
 #undef DAT_00030958
 #undef M000367f8_eu
 /* ---- from build/var/mod/parts/p13138.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
-extern void FUN_00013020(void); /* module prototype */
-/* FUN_00013138: run the "keep this character" dialog until it is answered: 3 = keep (back to the roll screen), 4 = done */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+extern void chargen_enter_name(void); /* module prototype */
+/* chargen_keep_or_delete: run the "keep this character" dialog until it is answered: 3 = keep (back to the roll screen), 4 = done */
  
 extern int DAT_000304cc; extern unsigned char DAT_000304c4[]; 
-void FUN_00013138(void) { int done, s, r; ++DAT_000304d0; FUN_00011464(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */ do { s = DAT_000304d0; DAT_000304d0 = 0; r = FUN_0001043c(); DAT_000304d0 = s; switch (r) { case 3: FUN_000115b0(-1, -1, -1, -1); FUN_00013020(); DAT_000304c4[DAT_000304cc] = 1; *(short *)((char *)M00036808_eu + DAT_000304cc * 0x248) = 0; done = 1; break; case 4: FUN_000115b0(-1, -1, -1, -1); DAT_000304c4[DAT_000304cc] = 0; B000367f8_eu[DAT_000304cc].fl |= 0x8000; done = 1; break; } } while (!done); }
+void chargen_keep_or_delete(void) { int done, s, r; ++DAT_000304d0; chargen_setup_screen(6, -1, -1, 0x2f, 0x30, -1, -1, -1, -1, -1, -1, -1, 0x2d); done = 0; (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */ do { s = DAT_000304d0; DAT_000304d0 = 0; r = chargen_wait_choice(); DAT_000304d0 = s; switch (r) { case 3: chargen_pick_card_anim(-1, -1, -1, -1); chargen_enter_name(); DAT_000304c4[DAT_000304cc] = 1; *(short *)((char *)M00036808_eu + DAT_000304cc * 0x248) = 0; done = 1; break; case 4: chargen_pick_card_anim(-1, -1, -1, -1); DAT_000304c4[DAT_000304cc] = 0; B000367f8_eu[DAT_000304cc].fl |= 0x8000; done = 1; break; } } while (!done); }
 
 /* ---- from build/var/mod/parts/p13208.c */
 #define M0003680f_eu ((signed char *)B0003680f_eu)
-/* FUN_00013208: share the starting experience between the classes of the current character and set each class level from the level table */
+/* chargen_set_start_levels: share the starting experience between the classes of the current character and set each class level from the level table */
 #define B0003681c_eu (*(char (*)[])((char *)&B000367f8_eu + 36)) /* STANDIN: view, B000367f8_eu + 0x24 */
 
 #define B00036818_eu ((unsigned short *)((char *)&B000367f8_eu + 32)) /* STANDIN: view, B000367f8_eu + 0x20 */
 extern int DAT_000304cc;   extern unsigned short DAT_0003057c[];
 #define P (DAT_000304cc * 0x248)
-void FUN_00013208(void) { int n, k, lv; n = 1; if (B000367f8_eu[DAT_000304cc].cls[1] != -1) n = 2; if (M0003680f_eu[P] != -1) n++; for (k = 0; k < n; k++) { B000367f8_eu[DAT_000304cc].xp[k] = 35004 / n; for (lv = 0; lv < 20; lv++) if ((unsigned)B000367f8_eu[DAT_000304cc].xp[k] / 1000 < *(unsigned short *)((char *)DAT_0003057c + B000367f8_eu[DAT_000304cc].cls[k] * 40 + lv * 2)) break; *(unsigned short *)((char *)B00036818_eu + k * 2 + P) = lv; } }
+void chargen_set_start_levels(void) { int n, k, lv; n = 1; if (B000367f8_eu[DAT_000304cc].cls[1] != -1) n = 2; if (M0003680f_eu[P] != -1) n++; for (k = 0; k < n; k++) { B000367f8_eu[DAT_000304cc].xp[k] = 35004 / n; for (lv = 0; lv < 20; lv++) if ((unsigned)B000367f8_eu[DAT_000304cc].xp[k] / 1000 < *(unsigned short *)((char *)DAT_0003057c + B000367f8_eu[DAT_000304cc].cls[k] * 40 + lv * 2)) break; *(unsigned short *)((char *)B00036818_eu + k * 2 + P) = lv; } }
 
 #undef M0003680f_eu
 #undef P
 /* ---- from build/var/mod/parts/p132f4.c */
-extern int FUN_00010010(int n, int d, int b, int bonus); /* module prototype */
-/* FUN_000132f4 */
+extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
+/* chargen_roll_age */
 #define B00036810_eu ((char *)((char *)&B000367f8_eu + 24)) /* STANDIN: view, B000367f8_eu + 0x18 */
  extern int DAT_000304cc; extern unsigned char DAT_0003082e[], DAT_0003082f[], DAT_00030830[]; 
-void FUN_000132f4(void) { int i = DAT_000304cc * 0x248, c = B0003680c_eu[i] * 3; *(unsigned short *)(B00036810_eu + i) = DAT_0003082e[c]; *(unsigned short *)(B00036810_eu + i) += FUN_00010010(DAT_0003082f[c], DAT_00030830[c], 0, 0); }
+void chargen_roll_age(void) { int i = DAT_000304cc * 0x248, c = B0003680c_eu[i] * 3; *(unsigned short *)(B00036810_eu + i) = DAT_0003082e[c]; *(unsigned short *)(B00036810_eu + i) += dice_roll(DAT_0003082f[c], DAT_00030830[c], 0, 0); }
 
 /* ---- from build/var/mod/parts/p1334c.c */
-extern int FUN_00010010(int n, int d, int b, int bonus); /* module prototype */
+extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
 #define M0003680e_eu ((unsigned char *)B0003680e_eu)
-/* FUN_0001334c: roll the six ability scores (3d6) of the current character and the exceptional strength percentile */
+/* chargen_roll_abilities: roll the six ability scores (3d6) of the current character and the exceptional strength percentile */
 #define B0003682a_eu (*(unsigned char (*)[])((char *)&B000367f8_eu + 50)) /* STANDIN: view, B000367f8_eu + 0x32 */
 #define B00036836_eu (*(unsigned char (*)[])((char *)&B000367f8_eu + 62)) /* STANDIN: view, B000367f8_eu + 0x3e */
-void *memset(void *, int, unsigned);  extern int DAT_000304cc; void FUN_0001334c(void) { int k; memset(&B000367f8_eu[DAT_000304cc].f32, 0, 14); for (k = 0; k < 6; k++) B0003682a_eu[DAT_000304cc * 0x248 + k * 2] = FUN_00010010(3, 6, 0, 0) + 3; if (B000367f8_eu[DAT_000304cc].f32 >= 0x12 && B000367f8_eu[DAT_000304cc].race != 2 && (M0003680d_eu[DAT_000304cc * 0x248] == 1 || M0003680d_eu[DAT_000304cc * 0x248] == 2 || M0003680d_eu[DAT_000304cc * 0x248] == 0 || M0003680e_eu[DAT_000304cc * 0x248] == 0 || B000367f8_eu[DAT_000304cc].cls[2] == 0)) B000367f8_eu[DAT_000304cc].ab[11] = FUN_00010010(1, 100, 0, 0); }
+void *memset(void *, int, unsigned);  extern int DAT_000304cc; void chargen_roll_abilities(void) { int k; memset(&B000367f8_eu[DAT_000304cc].f32, 0, 14); for (k = 0; k < 6; k++) B0003682a_eu[DAT_000304cc * 0x248 + k * 2] = dice_roll(3, 6, 0, 0) + 3; if (B000367f8_eu[DAT_000304cc].f32 >= 0x12 && B000367f8_eu[DAT_000304cc].race != 2 && (M0003680d_eu[DAT_000304cc * 0x248] == 1 || M0003680d_eu[DAT_000304cc * 0x248] == 2 || M0003680d_eu[DAT_000304cc * 0x248] == 0 || M0003680e_eu[DAT_000304cc * 0x248] == 0 || B000367f8_eu[DAT_000304cc].cls[2] == 0)) B000367f8_eu[DAT_000304cc].ab[11] = dice_roll(1, 100, 0, 0); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
@@ -1146,7 +1146,7 @@ void *memset(void *, int, unsigned);  extern int DAT_000304cc; void FUN_0001334c
 #define DAT_000304d4 ((int (*)[19])&DAT_000304d4)
 #define M0003680f_eu ((signed char *)B0003680f_eu)
 #define M00036818_eu ((short *)B00036818_eu)
-/* FUN_00013404: apply racial limits and class minimums to the abilities, then hit points */
+/* chargen_apply_limits: apply racial limits and class minimums to the abilities, then hit points */
 /* r63aj: byte-exact with three STANDIN named temps (s1, s2, l5a) and a searched declaration order; see STANDIN comments */
 extern int DAT_000304cc, B0003711c_eu, B00037118_eu;
 #define B00036813_eu ((unsigned char *)((char *)&B000367f8_eu + 27)) /* STANDIN: view, B000367f8_eu + 0x1b */
@@ -1155,7 +1155,7 @@ extern unsigned char DAT_0003066c[], DAT_0003066d[], DAT_000307d4[];
 extern signed char DAT_000306b4[], DAT_00030853[];
 #define B00036816_eu ((short *)((char *)&B000367f8_eu + 30)) /* STANDIN: view, B000367f8_eu + 0x1e */
 
-void FUN_00013404(void)
+void chargen_apply_limits(void)
 {
     short ts1;            /* STANDIN: s1 temp; declared first so its rough-sort entry (k=0 conf=0) gets the highest function id */
     int k, n, con, mx, race;
@@ -1226,7 +1226,7 @@ void FUN_00013404(void)
 #undef M0003680f_eu
 #undef M00036818_eu
 /* ---- from build/var/mod/parts/p137c0.c */
-extern int FUN_00010010(int n, int d, int b, int bonus); /* module prototype */
+extern int dice_roll(int n, int d, int b, int bonus); /* module prototype */
 #define DAT_000304d4 ((int (*)[19])&DAT_000304d4)
 #define M0003680f_eu ((signed char *)B0003680f_eu)
 #define M00036818_eu ((short *)B00036818_eu)
@@ -1235,7 +1235,7 @@ extern int DAT_000304cc;
 extern signed char DAT_00030853[];
 
 
-void FUN_000137c0(void)
+void chargen_roll_hit_points(void)
 {
     int n, sum, cls;
     int k;
@@ -1245,7 +1245,7 @@ void FUN_000137c0(void)
     sum = 0;
     for (k = 0; k < n; k++) {
         cls = B000367f8_eu[DAT_000304cc].cls[k];
-        sum += FUN_00010010(*(short *)((char *)M00036818_eu + DAT_000304cc * 0x248 + k * 2), DAT_00030853[cls], 0, 0);
+        sum += dice_roll(*(short *)((char *)M00036818_eu + DAT_000304cc * 0x248 + k * 2), DAT_00030853[cls], 0, 0);
     }
     sum /= n;
     sum += DAT_000304d4[cls / 3][B000367f8_eu[DAT_000304cc].ab[3]];
@@ -1256,17 +1256,17 @@ void FUN_000137c0(void)
 #undef M0003680f_eu
 #undef M00036818_eu
 /* ---- from build/var/mod/parts/p13884.c */
-extern void FUN_00013208(void); /* module prototype */
-extern void FUN_000132f4(void); /* module prototype */
-extern void FUN_0001334c(void); /* module prototype */
-extern void FUN_00013404(void); /* module prototype */
-extern void FUN_000137c0(void); /* module prototype */
-/* FUN_00013884 */
+extern void chargen_set_start_levels(void); /* module prototype */
+extern void chargen_roll_age(void); /* module prototype */
+extern void chargen_roll_abilities(void); /* module prototype */
+extern void chargen_apply_limits(void); /* module prototype */
+extern void chargen_roll_hit_points(void); /* module prototype */
+/* chargen_roll_character */
 
-void FUN_00013884(void) { FUN_00013208(); FUN_000132f4(); FUN_0001334c(); FUN_000137c0(); FUN_00013404(); }
+void chargen_roll_character(void) { chargen_set_start_levels(); chargen_roll_age(); chargen_roll_abilities(); chargen_roll_hit_points(); chargen_apply_limits(); }
 
 /* ---- from build/var/mod/parts/p138a4.c */
-extern void FUN_0001004c(char *buf, int k); /* module prototype */
+extern void chargen_text_load(char *buf, int k); /* module prototype */
 #define M0003680f_eu ((signed char *)B0003680f_eu)
 #define M00036813_eu ((signed char *)B00036813_eu)
 #define M00036816_eu ((char *)B00036816_eu)
@@ -1286,7 +1286,7 @@ extern signed char DAT_0003083f[];
 #define W(a) (*(short *)(a + P))
 
 #define P (DAT_000304cc * 0x248)
-void FUN_000138a4(int y, int x)
+void chargen_draw_stat_panel(int y, int x)
 {
     int k, p, q;
     gfx_draw_res(0, y, x, 0x14, 7);
@@ -1296,7 +1296,7 @@ void FUN_000138a4(int y, int x)
             B00035a00_eu = 0x5a;
             text_set_colour(B000359f8_eu);
         }
-        FUN_0001004c(B000355f8_eu, k + 0x2f);
+        chargen_text_load(B000355f8_eu, k + 0x2f);
         text_draw_at(y, x + 1, B000355f8_eu, 0);
         p = DAT_000304cc * 0x248;
         q = k * 2 + p;
@@ -1312,17 +1312,17 @@ void FUN_000138a4(int y, int x)
         }
     }
     y += 10;
-    FUN_0001004c(B000355f8_eu, k + 0x2f);
+    chargen_text_load(B000355f8_eu, k + 0x2f);
     text_draw_at(y, x + 1, B000355f8_eu, 0);
     text_draw_right(y, x + 0x2f, str_int_to_dec(W(B00036810_eu)), 0);
     y += 10;
-    FUN_0001004c(B000355f8_eu, ++k + 0x2f);
+    chargen_text_load(B000355f8_eu, ++k + 0x2f);
     text_draw_at(y, x + 1, B000355f8_eu, 0);
     text_draw_right(y, x + 0x2f, str_int_to_dec(M00036813_eu[P] + DAT_0003083f[B000367f8_eu[DAT_000304cc].ab[1]]), 0);
     y += 10;
-    FUN_0001004c(B000355f8_eu, ++k + 0x2f);
+    chargen_text_load(B000355f8_eu, ++k + 0x2f);
     k++;
-    if (B000367f8_eu[DAT_000304cc].cls[1] != -1) FUN_0001004c(B000355f8_eu, k + 0x2f);
+    if (B000367f8_eu[DAT_000304cc].cls[1] != -1) chargen_text_load(B000355f8_eu, k + 0x2f);
     text_draw_at(y, x + 1, B000355f8_eu, 0);
     strcpy(B000355f8_eu, str_int_to_dec(W(M00036818_eu)));
     if (B000367f8_eu[DAT_000304cc].cls[1] != -1) {
@@ -1340,7 +1340,7 @@ void FUN_000138a4(int y, int x)
         B00035a00_eu = 0x5a;
         text_set_colour(B000359f8_eu);
     }
-    FUN_0001004c(B000355f8_eu, k + 0x2f);
+    chargen_text_load(B000355f8_eu, k + 0x2f);
     text_draw_at(y, x + 1, B000355f8_eu, 0);
     text_draw_right(y, x + 0x2f, str_int_to_dec(W(M00036816_eu)), 0);
     if (B00037124_eu == 10) {
@@ -1356,10 +1356,10 @@ void FUN_000138a4(int y, int x)
 #undef W
 #undef P
 /* ---- from build/var/mod/parts/p13c58.c */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_000107e4(int lo, int hi); /* module prototype */
-extern void FUN_00013404(void); /* module prototype */
-extern void FUN_000138a4(int y, int x); /* module prototype */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_flip_cards(int lo, int hi); /* module prototype */
+extern void chargen_apply_limits(void); /* module prototype */
+extern void chargen_draw_stat_panel(int y, int x); /* module prototype */
 #define DAT_00030954 (*(void **)&DAT_00030954)
 #define DAT_00030958 (*(void **)&DAT_00030958)
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
@@ -1379,7 +1379,7 @@ extern short B000373e6_eu;
 #define EX B000367f8_eu[DAT_000304cc].ab[11]
 #define C0 M0003680d_eu[P]
 #define HP (*(short *)(M00036816_eu + P))
-void FUN_00013c58(void)
+void chargen_edit_attributes(void)
 {
     int done, key, v;
     void *b;
@@ -1389,12 +1389,12 @@ void FUN_00013c58(void)
     DAT_00030928 = 0x2c;
     DAT_00030938 = 0x2d;
     DAT_00030940 = 3;
-    FUN_000107e4(6, 9);
+    chargen_flip_cards(6, 9);
     cursor_sync_pages();
     B00037124_eu = -1;
     done = 0;
     do {
-        key = FUN_0001043c();
+        key = chargen_wait_choice();
         if (!key) {
             done = 1;
         } else if (key == 7) {
@@ -1415,9 +1415,9 @@ void FUN_00013c58(void)
                     if (DAT_000304d4 & 1) HP++;
                     else HP = 1000;
                 }
-                FUN_00013404();
+                chargen_apply_limits();
                 gfx_set_draw_page(B00037138_eu);
-                FUN_000138a4(0x5b, 0x88);
+                chargen_draw_stat_panel(0x5b, 0x88);
                 cursor_copy_rect(PG, 0x5b, 0x88, 0x7a, 0x30);
                 while (cursor_poll_buttons());
             }
@@ -1426,7 +1426,7 @@ void FUN_00013c58(void)
             if (v >= 0 && v < 6 || v == 10) B00037124_eu = v;
             else B00037124_eu = -1;
             gfx_set_draw_page(B00037138_eu);
-            FUN_000138a4(0x5b, 0x88);
+            chargen_draw_stat_panel(0x5b, 0x88);
             cursor_copy_rect(PG, 0x5b, 0x88, 0x7a, 0x30);
             while (cursor_poll_buttons());
         } else if (key == 9) {
@@ -1448,9 +1448,9 @@ void FUN_00013c58(void)
                     if (DAT_000304d4 & 1) HP--;
                     else HP = 0;
                 }
-                FUN_00013404();
+                chargen_apply_limits();
                 gfx_set_draw_page(B00037138_eu);
-                FUN_000138a4(0x5b, 0x88);
+                chargen_draw_stat_panel(0x5b, 0x88);
                 cursor_copy_rect(PG, 0x5b, 0x88, 0x7a, 0x30);
                 while (cursor_poll_buttons());
             }
@@ -1460,7 +1460,7 @@ void FUN_00013c58(void)
     gfx_set_draw_page(B00037138_eu);
     b = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
     pf_video_fill_rect(0, 0, 0x7a, 0x30, 0xfe);
-    FUN_000138a4(0, 0);
+    chargen_draw_stat_panel(0, 0);
     if (DAT_00030954) {
         res_sprite_free(DAT_00030954);
         DAT_00030954 = 0;
@@ -1479,7 +1479,7 @@ void FUN_00013c58(void)
     DAT_00030928 = 0x16;
     DAT_00030938 = 0x2e;
     DAT_00030940 = 0xe;
-    FUN_000107e4(6, 9);
+    chargen_flip_cards(6, 9);
 }
 
 #undef DAT_00030954
@@ -1494,21 +1494,21 @@ void FUN_00013c58(void)
 #undef C0
 #undef HP
 /* ---- from build/var/mod/parts/p140fc.c */
-extern void FUN_0001004c(char *buf, int k); /* module prototype */
-extern int FUN_0001043c(void); /* module prototype */
-extern void FUN_000107e4(int lo, int hi); /* module prototype */
-extern void FUN_00011464(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
-extern void FUN_000115b0(int sel, int tx, int ty, int arg); /* module prototype */
-extern void FUN_00013138(void); /* module prototype */
-extern void FUN_00013884(void); /* module prototype */
-extern void FUN_000138a4(int y, int x); /* module prototype */
-extern void FUN_00013c58(void); /* module prototype */
+extern void chargen_text_load(char *buf, int k); /* module prototype */
+extern int chargen_wait_choice(void); /* module prototype */
+extern void chargen_flip_cards(int lo, int hi); /* module prototype */
+extern void chargen_setup_screen(int scr, int b0, int b1, int b2, int b3, int b4, int b5, int b6, int b7, int b8, int b9, int b10, int msg); /* module prototype */
+extern void chargen_pick_card_anim(int sel, int tx, int ty, int arg); /* module prototype */
+extern void chargen_keep_or_delete(void); /* module prototype */
+extern void chargen_roll_character(void); /* module prototype */
+extern void chargen_draw_stat_panel(int y, int x); /* module prototype */
+extern void chargen_edit_attributes(void); /* module prototype */
 #define DAT_00030954 (*(void **)&DAT_00030954)
 #define DAT_00030958 (*(void **)&DAT_00030958)
 #define M00037138_eu (*(int *)&B00037138_eu)
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-/* FUN_000140fc @ 000140fc: character review screen: Esc leaves (back), 7 rerolls the portrait and stats, 8 accepts, 9 renames */
+/* chargen_step_review @ 000140fc: character review screen: Esc leaves (back), 7 rerolls the portrait and stats, 8 accepts, 9 renames */
 extern int B00037124_eu; extern char *DAT_000304b8;
  extern char B00037140_eu[];
 extern unsigned pf_ticks(void); void srand(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
@@ -1516,20 +1516,20 @@ extern void res_sprite_free(void *), gfx_draw_res(int, int, int, int, int);
 extern void cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
 extern void cursor_hide(void), pf_video_copy_rect(int, int, int, int, int, int, int), cursor_show(void);
  extern void *gfx_grab_sprite(int, int, int, int, int);
-void FUN_000140fc(void)
+void chargen_step_review(void)
 {
     int r; void *spr; int k;
     srand(pf_ticks());
-    FUN_00013884();
+    chargen_roll_character();
     B00037124_eu = -1;
     gfx_set_draw_page(M00037138_eu);
     spr = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
     pf_video_fill_rect(0, 0, 0x7a, 0x30, 0xfe);
-    FUN_000138a4(0, 0);
+    chargen_draw_stat_panel(0, 0);
     DAT_00030958 = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
     gfx_draw_image(0, 0, 0, spr);
     res_sprite_free(spr);
-    FUN_00011464(5, -1, -1, -1, -1, -1, -1, 0x16, 2, 0x2e, 0xe, -1, 0x2b);
+    chargen_setup_screen(5, -1, -1, -1, -1, -1, -1, 0x16, 2, 0x2e, 0xe, -1, 0x2b);
     do {
         gfx_set_draw_page(M00037138_eu);
         gfx_draw_image(0, 0x5b, 0x88, DAT_00030958);
@@ -1543,19 +1543,19 @@ void FUN_000140fc(void)
         M00037138_eu ^= 1;
         r = 0;
         do {
-            k = FUN_0001043c();
+            k = chargen_wait_choice();
             if (k == 0) {
                 r = 2;
-                FUN_000115b0(-1, -1, -1, -1);
+                chargen_pick_card_anim(-1, -1, -1, -1);
                 (*(int *)((char *)&DAT_000304cc + 4))--; /* STANDIN: plain view of DAT_000304d0 through its neighbour: dec dword ptr */
             } else if (k == 7) {
                 if (DAT_00030954) res_sprite_free(DAT_00030954);
                 DAT_00030954 = DAT_00030958;
-                FUN_00013884();
+                chargen_roll_character();
                 gfx_set_draw_page(M00037138_eu);
                 spr = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
                 pf_video_fill_rect(0, 0, 0x7a, 0x30, 0xfe);
-                FUN_000138a4(0, 0);
+                chargen_draw_stat_panel(0, 0);
                 DAT_00030958 = gfx_grab_sprite(0, 0, 0x7a, 0x30, 0xff);
                 gfx_draw_image(0, 0, 0, spr);
                 res_sprite_free(spr);
@@ -1563,22 +1563,22 @@ void FUN_000140fc(void)
                 DAT_00030934 = DAT_00030938;
                 DAT_0003092c = DAT_00030930;
                 DAT_00030930 ^= 1;
-                FUN_000107e4(7, 8);
+                chargen_flip_cards(7, 8);
                 r = 1;
             } else if (k == 8) {
-                FUN_000115b0(-1, -1, -1, -1);
-                FUN_00013138();
+                chargen_pick_card_anim(-1, -1, -1, -1);
+                chargen_keep_or_delete();
                 r = 2;
                 ++DAT_000304d0;
             } else if (k == 9) {
-                FUN_0001004c(B00037140_eu, 0x2c);
+                chargen_text_load(B00037140_eu, 0x2c);
                 gfx_set_draw_page(M00037138_eu);
                 gfx_draw_res(0, 5, 0, 0x2a, 7);
                 text_draw_centred(5, 0, 0x140, B00037140_eu, 1);
                 cursor_hide();
                 pf_video_copy_rect(M00037138_eu ^ 1, 5, 0, 5, 0, 0x14, 0x140);
                 cursor_show();
-                FUN_00013c58();
+                chargen_edit_attributes();
                 strcpy(B00037140_eu, DAT_000304b8);
                 gfx_set_draw_page(M00037138_eu);
                 gfx_draw_res(0, 5, 0, 0x2a, 7);
@@ -1606,27 +1606,27 @@ void FUN_000140fc(void)
 #undef gfx_set_draw_page
 #undef gfx_draw_image
 /* ---- from build/var/mod/parts/p144e4.c */
-/* FUN_000144e4: normalise a (heading, step) pair: 24 wraps to 20/-2, -4 to 0/2 */
-void FUN_000144e4(int *a, int *b) { int s, t; s = *a; t = *b; s += t; if (s == 0x18) { s = 0x14; t = -2; } if (s == -4) { s = 0; t = 2; } *a = s; *b = t; }
+/* chargen_bounce_step: normalise a (heading, step) pair: 24 wraps to 20/-2, -4 to 0/2 */
+void chargen_bounce_step(int *a, int *b) { int s, t; s = *a; t = *b; s += t; if (s == 0x18) { s = 0x14; t = -2; } if (s == -4) { s = 0; t = 2; } *a = s; *b = t; }
 
 /* ---- from build/var/mod/parts/p14520.c */
-extern void FUN_000144e4(int *a, int *b); /* module prototype */
+extern void chargen_bounce_step(int *a, int *b); /* module prototype */
 #define M00037138_eu (*(int *)&B00037138_eu)
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-/* One module (-3s -ot -d1+): FUN_00014520 draws the hit-point bar, FUN_000145fc the title animation; the
-   initialiser image of FUN_000145fc's frame table sits between them in _TEXT, as in the original */
+/* One module (-3s -ot -d1+): chargen_draw_title_sign draws the hit-point bar, chargen_title_animation the title animation; the
+   initialiser image of chargen_title_animation's frame table sits between them in _TEXT, as in the original */
 extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_draw_res_clip(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
-void FUN_00014520(int a, int b) { int v = a; if (a == 0x16) { gfx_mirror_sprite(0, res_get(0x3d, 7)); gfx_draw_res_clip(0, 0xe5, a - b, 0x3d, 7); gfx_mirror_sprite(0, res_get(0x3d, 7)); } else if (a == -2) { gfx_draw_res_clip(0, 0xe5, a - b, 0x3d, 7); } else { if (b > 0) gfx_mirror_sprite(0, res_get(0x3c, 7)); gfx_draw_res_clip(0, 0xe5, v, 0x3c, 7); if (b > 0) gfx_mirror_sprite(0, res_get(0x3c, 7)); } gfx_draw_res(0, 0xe5, 0, 0x3b, 7); }
+void chargen_draw_title_sign(int a, int b) { int v = a; if (a == 0x16) { gfx_mirror_sprite(0, res_get(0x3d, 7)); gfx_draw_res_clip(0, 0xe5, a - b, 0x3d, 7); gfx_mirror_sprite(0, res_get(0x3d, 7)); } else if (a == -2) { gfx_draw_res_clip(0, 0xe5, a - b, 0x3d, 7); } else { if (b > 0) gfx_mirror_sprite(0, res_get(0x3c, 7)); gfx_draw_res_clip(0, 0xe5, v, 0x3c, 7); if (b > 0) gfx_mirror_sprite(0, res_get(0x3c, 7)); } gfx_draw_res(0, 0xe5, 0, 0x3b, 7); }
 
 extern void *res_get(int, int); extern void gfx_mirror_sprite(int, void *), gfx_draw_res_clip(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
 
-/* FUN_000145fc @ 000145fc: title animation: the logo frames and the two banner passes with their sounds, then the remaining title sprites */
+/* chargen_title_animation @ 000145fc: title animation: the logo frames and the two banner passes with their sounds, then the remaining title sprites */
  extern unsigned char B000364f8_eu[]; extern void *B00037130_eu; extern int B0003712c_eu;
-extern void gfx_draw_resource_picture(int, int, int, int), FUN_00014520(int, int), gfx_draw_res(int, int, int, int, int), pf_video_copy_page(int), gfx_set_show_page(unsigned char);
+extern void gfx_draw_resource_picture(int, int, int, int), chargen_draw_title_sign(int, int), gfx_draw_res(int, int, int, int, int), pf_video_copy_page(int), gfx_set_show_page(unsigned char);
 extern void sys_frame_mark(void), sys_wait_ticks(int, int), snd_music_play_fade(int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void snd_sfx_play(int), res_sprite_free(void *), res_release(int, int); extern void *gfx_grab_sprite(int, int, int, int, int);
-void FUN_000145fc(void)
+void chargen_title_animation(void)
 {
     unsigned char fr[10] = { 0x36, 0x37, 0x38, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x3a };
     int a, b; int k, j; void *spr;
@@ -1636,7 +1636,7 @@ void FUN_000145fc(void)
     gfx_draw_resource_picture(0, 0, 0x1b, 7);
     gfx_draw_resource_picture(0xc8, 0, 0x1c, 7);
     B00037130_eu = gfx_grab_sprite(0xe5, 0, 0xaa, 0x50, 0xff);
-    FUN_00014520(0, 2);
+    chargen_draw_title_sign(0, 2);
     gfx_draw_res(0, 0x15f, 0x74, 0x31, 7);
     pf_video_copy_page(M00037138_eu ^ 1);
     gfx_set_show_page(M00037138_eu);
@@ -1652,7 +1652,7 @@ void FUN_000145fc(void)
             gfx_draw_image(0, 0x96, 0x8c, spr);
             gfx_draw_res(0, 0x96, 0x8c, fr[k * 5 + j / 2], 7);
             gfx_draw_image(0, 0xe5, 0, B00037130_eu);
-            FUN_00014520(a, b);
+            chargen_draw_title_sign(a, b);
             gfx_set_show_page(M00037138_eu);
             M00037138_eu ^= 1;
             sys_wait_ticks(2, 0);
@@ -1661,7 +1661,7 @@ void FUN_000145fc(void)
                 pal_fade_in(B000364f8_eu, 0, 0xff, 0, 0, 0);
             }
             if (j == 1) snd_sfx_play(B0003712c_eu + 0xd);
-            FUN_000144e4((int *)&a, (int *)&b);
+            chargen_bounce_step((int *)&a, (int *)&b);
         }
         for (j = 0; j < 0x19; j++) {
             sys_frame_mark();
@@ -1670,11 +1670,11 @@ void FUN_000145fc(void)
             if (k == 0) gfx_draw_res(0, 0x15f, 0x95, 0x32, 7);
             else gfx_draw_res(0, 0x15f, 0xb2, 0x33, 7);
             gfx_draw_image(0, 0xe5, 0, B00037130_eu);
-            FUN_00014520(a, b);
+            chargen_draw_title_sign(a, b);
             gfx_set_show_page(M00037138_eu);
             M00037138_eu ^= 1;
             sys_wait_ticks(2, 0);
-            FUN_000144e4((int *)&a, (int *)&b);
+            chargen_bounce_step((int *)&a, (int *)&b);
             if (k == 0 && j == 0xf) snd_sfx_play(B0003712c_eu + 0xc);
         }
         res_sprite_free(spr);
@@ -1691,30 +1691,30 @@ void FUN_000145fc(void)
 #undef gfx_set_draw_page
 #undef gfx_draw_image
 /* ---- from build/var/mod/parts/p14978.c */
-extern void FUN_000145fc(void); /* module prototype */
+extern void chargen_title_animation(void); /* module prototype */
 #define DAT_000304c4 (*(unsigned char *)&DAT_000304c4)
-/* FUN_00014978 */
+/* chargen_main_loop */
 extern void pal_load_colours(unsigned char *, int, int, char *, int), cursor_show(void); extern int cursor_poll_buttons(void); extern void (*PTR_FUN_0003085c[])(void); extern int DAT_000304cc; extern unsigned char B000364f8_eu[], B000373ee_eu, DAT_000304c5; 
-int FUN_00014978(void) { DAT_000304d0 = 0; pal_load_colours(B000364f8_eu, 0, 8, "COLORS", 0x100); FUN_000145fc(); B000373ee_eu = B00037138_eu ^ 1; cursor_show(); top: if (DAT_000304d0 == 7) goto reset; (*PTR_FUN_0003085c[DAT_000304d0])(); while (cursor_poll_buttons()); if (DAT_000304cc != -1) goto top; if (DAT_000304c4 && DAT_000304c5) return 10; return 0; reset: DAT_000304d0 = 0; goto top; }
+int chargen_main_loop(void) { DAT_000304d0 = 0; pal_load_colours(B000364f8_eu, 0, 8, "COLORS", 0x100); chargen_title_animation(); B000373ee_eu = B00037138_eu ^ 1; cursor_show(); top: if (DAT_000304d0 == 7) goto reset; (*PTR_FUN_0003085c[DAT_000304d0])(); while (cursor_poll_buttons()); if (DAT_000304cc != -1) goto top; if (DAT_000304c4 && DAT_000304c5) return 10; return 0; reset: DAT_000304d0 = 0; goto top; }
 
 #undef DAT_000304c4
 /* ---- from build/var/mod/parts/p14a0c.c */
 #define B00035ff8_eu ((unsigned char (*)[0x100])B00035ff8_eu)
 extern void colormatch_build(unsigned char *); extern unsigned char colormatch_nearest(unsigned char, unsigned char, unsigned char, int); extern unsigned char B000364f8_eu[];
-void FUN_00014a0c(void) { int lv, g, r, k, b, dr, dg, db; colormatch_build(B000364f8_eu); for (lv = 0; lv < 5; lv++) for (k = 0; k < 0x100; k++) { r = B000364f8_eu[k * 3]; dr = 0x3f - r; g = B000364f8_eu[k * 3 + 1]; dg = 0x3f - g; b = B000364f8_eu[k * 3 + 2]; db = 0x3f - b; dr = (dr * lv + 2) / 4; dg = (dg * lv + 2) / 4; db = (db * lv + 2) / 4; dr += r; dg += g; db += b; B00035ff8_eu[lv][k] = colormatch_nearest(dr, dg, db, 0xf); } }
+void chargen_build_fade_tables(void) { int lv, g, r, k, b, dr, dg, db; colormatch_build(B000364f8_eu); for (lv = 0; lv < 5; lv++) for (k = 0; k < 0x100; k++) { r = B000364f8_eu[k * 3]; dr = 0x3f - r; g = B000364f8_eu[k * 3 + 1]; dg = 0x3f - g; b = B000364f8_eu[k * 3 + 2]; db = 0x3f - b; dr = (dr * lv + 2) / 4; dg = (dg * lv + 2) / 4; db = (db * lv + 2) / 4; dr += r; dg += g; db += b; B00035ff8_eu[lv][k] = colormatch_nearest(dr, dg, db, 0xf); } }
 
 #undef B00035ff8_eu
 /* ---- from build/var/mod/parts/p14b00.c */
 #define B000359f8_eu ((unsigned char *)B000359f8_eu)
-/* FUN_00014b00 */
+/* chargen_init_text_map */
 
-void FUN_00014b00(void) { int k; for (k = 0; k < 0x100; k++) B000359f8_eu[k] = k; }
+void chargen_init_text_map(void) { int k; for (k = 0; k < 0x100; k++) B000359f8_eu[k] = k; }
 
 #undef B000359f8_eu
 /* ---- from build/var/mod/parts/p14b18.c */
-/* FUN_00014b18: build the five grey-level remap tables (luminance of each palette colour, then four steps towards white) and install them */
+/* chargen_build_grey_tables: build the five grey-level remap tables (luminance of each palette colour, then four steps towards white) and install them */
 extern void gfx_set_colour_map(unsigned char *); extern unsigned char B000364f8_eu[], B00035af8_eu[];
-void FUN_00014b18(void) { int c, k; unsigned short r, g, b, t; for (c = 0; c < 0x100; c++) { r = B000364f8_eu[c * 3]; g = B000364f8_eu[c * 3 + 1]; b = B000364f8_eu[c * 3 + 2]; r = r * 300 / 1000; g = g * 590 / 1000; b = b * 110 / 1000; t = g + r + b; for (k = 0; k < 0x1c; k++) if (B000364f8_eu[k * 3] > t) break; k--; B00035af8_eu[c] = k; } for (k = 1; k < 5; k++) for (c = 0; c < 0x100; c++) { r = B000364f8_eu[B00035af8_eu[c] * 3]; t = 0x3f - r; t = (t * k + 2) / 4; r += t; for (t = 0; t < 0x1c; t++) if (B000364f8_eu[t * 3] > r) break; t--; B00035af8_eu[k * 0x100 + c] = t; } gfx_set_colour_map(B00035af8_eu); }
+void chargen_build_grey_tables(void) { int c, k; unsigned short r, g, b, t; for (c = 0; c < 0x100; c++) { r = B000364f8_eu[c * 3]; g = B000364f8_eu[c * 3 + 1]; b = B000364f8_eu[c * 3 + 2]; r = r * 300 / 1000; g = g * 590 / 1000; b = b * 110 / 1000; t = g + r + b; for (k = 0; k < 0x1c; k++) if (B000364f8_eu[k * 3] > t) break; k--; B00035af8_eu[c] = k; } for (k = 1; k < 5; k++) for (c = 0; c < 0x100; c++) { r = B000364f8_eu[B00035af8_eu[c] * 3]; t = 0x3f - r; t = (t * k + 2) / 4; r += t; for (t = 0; t < 0x1c; t++) if (B000364f8_eu[t * 3] > r) break; t--; B00035af8_eu[k * 0x100 + c] = t; } gfx_set_colour_map(B00035af8_eu); }
 
 /* ---- from build/var/mod/parts/p14c80.c */
 /* res_init_read_entry: read the 16-bit entry k of the open table file f */
@@ -1723,27 +1723,27 @@ int res_init_read_entry(int k, int f) { pf_file_seek(k * 2, 0, f); pf_file_read(
 
 /* ---- from build/var/mod/parts/p14cb0.c */
 extern int res_init_read_entry(int k, int f); /* module prototype */
-/* FUN_00014cb0 */
+/* chargen_load_init */
 extern int pf_file_open_read(char *); extern void sys_fatal(char *), pf_file_close(int), snd_music_set_res_type(int), snd_sfx_set_res_type(int); extern char *PTR_s_Error_opening_INIT_000304bc, *DAT_000304c0; extern int B00037134_eu, B0003713c_eu, B0003712c_eu, DAT_000304c8;
-void FUN_00014cb0(void) { int fd = pf_file_open_read("INIT"); if (fd == -1) sys_fatal(PTR_s_Error_opening_INIT_000304bc); B00037134_eu = res_init_read_entry(0, fd); B0003713c_eu = res_init_read_entry(2, fd); B0003712c_eu = res_init_read_entry(0xb, fd); pf_file_close(fd); fd = pf_file_open_read("T"); if (fd == -1) sys_fatal(DAT_000304c0); snd_music_set_res_type(5); snd_sfx_set_res_type(6); DAT_000304c8 = fd; }
+void chargen_load_init(void) { int fd = pf_file_open_read("INIT"); if (fd == -1) sys_fatal(PTR_s_Error_opening_INIT_000304bc); B00037134_eu = res_init_read_entry(0, fd); B0003713c_eu = res_init_read_entry(2, fd); B0003712c_eu = res_init_read_entry(0xb, fd); pf_file_close(fd); fd = pf_file_open_read("T"); if (fd == -1) sys_fatal(DAT_000304c0); snd_music_set_res_type(5); snd_sfx_set_res_type(6); DAT_000304c8 = fd; }
 
 /* ---- from build/var/mod/parts/p14d54.c */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
-/* FUN_00014d54 */
+/* chargen_load_item_types */
 extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_close(int);  extern int B00037120_eu; extern void *B00037128_eu;
-void FUN_00014d54(void) { int fd = pf_file_open_read("OBJECTS.DAT"); pf_file_read(&B00037120_eu, 4, fd); if (B00037120_eu) { B00037128_eu = mem_alloc(B00037120_eu * 0x41); pf_file_read(B00037128_eu, B00037120_eu * 0x41, fd); pf_file_close(fd); } }
+void chargen_load_item_types(void) { int fd = pf_file_open_read("OBJECTS.DAT"); pf_file_read(&B00037120_eu, 4, fd); if (B00037120_eu) { B00037128_eu = mem_alloc(B00037120_eu * 0x41); pf_file_read(B00037128_eu, B00037120_eu * 0x41, fd); pf_file_close(fd); } }
 
 #undef pf_file_read
 /* ---- from build/var/mod/parts/p14dc4.c */
-extern void FUN_00014a0c(void); /* module prototype */
-extern void FUN_00014b00(void); /* module prototype */
-extern void FUN_00014b18(void); /* module prototype */
-extern void FUN_00014cb0(void); /* module prototype */
-extern void FUN_00014d54(void); /* module prototype */
+extern void chargen_build_fade_tables(void); /* module prototype */
+extern void chargen_init_text_map(void); /* module prototype */
+extern void chargen_build_grey_tables(void); /* module prototype */
+extern void chargen_load_init(void); /* module prototype */
+extern void chargen_load_item_types(void); /* module prototype */
 #define M00036903_eu ((char *)B00036903_eu)
 #define gfx_set_show_page ((void (*)(int))gfx_set_show_page)
 void *memset(void *, int, unsigned); extern void sys_init(void *, int), ui_set_msgbox_style(char *, int, int), gfx_set_mode(int), pal_load_colours(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_quit_enable(void), gfx_set_draw_page(int), cursor_init(void);  extern unsigned char B000364f8_eu[]; 
-void FUN_00014dc4(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); FUN_00014d54(); FUN_00014cb0(); gfx_set_mode(3); pal_load_colours(B000364f8_eu, 0, 8, "COLORS", 0x100); gfx_set_palette(B000364f8_eu); sys_quit_enable(); FUN_00014b18(); FUN_00014b00(); FUN_00014a0c(); memset(B000364f8_eu, 0, 0x300); gfx_set_palette(B000364f8_eu); pal_load_colours(B000364f8_eu, 0, 8, "COLORS", 0x100); *(int *)&B00037138_eu = 1; gfx_set_draw_page(B00037138_eu); gfx_set_show_page(B00037138_eu ^ 1); cursor_init(); memset(B000367f8_eu, -1, sizeof B000367f8_eu); for (p = 0; p < 4; p++) { B000367f8_eu[p].fl |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
+void chargen_init(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("Ravenloft", 1, 0x3c); chargen_load_item_types(); chargen_load_init(); gfx_set_mode(3); pal_load_colours(B000364f8_eu, 0, 8, "COLORS", 0x100); gfx_set_palette(B000364f8_eu); sys_quit_enable(); chargen_build_grey_tables(); chargen_init_text_map(); chargen_build_fade_tables(); memset(B000364f8_eu, 0, 0x300); gfx_set_palette(B000364f8_eu); pal_load_colours(B000364f8_eu, 0, 8, "COLORS", 0x100); *(int *)&B00037138_eu = 1; gfx_set_draw_page(B00037138_eu); gfx_set_show_page(B00037138_eu ^ 1); cursor_init(); memset(B000367f8_eu, -1, sizeof B000367f8_eu); for (p = 0; p < 4; p++) { B000367f8_eu[p].fl |= 0x8000; for (k = 0; k < 4; k++) ((int *)(M00036903_eu + p * 0x248))[k] = 0; } }
 
 #undef M00036903_eu
 #undef gfx_set_show_page
@@ -1751,19 +1751,19 @@ void FUN_00014dc4(void) { int p, k; sys_init("RES", 0xb); ui_set_msgbox_style("R
 #define M0003680d_eu ((unsigned char *)B0003680d_eu)
 #define M0003680e_eu ((unsigned char *)B0003680e_eu)
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-void FUN_00014ef0(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(B000367f8_eu[p].r10b, 0, (char *)&B000367f8_eu[p + 1] - (char *)B000367f8_eu[p].r10b); B000367f8_eu[p].f1b = 10; B000367f8_eu[p].hp = B000367f8_eu[p].maxhp; for (k = 0; k < 7; k++) B000367f8_eu[p].ab[k * 2] = B0003682a_eu[p * 0x248 + k * 2]; B000367f8_eu[p].sp = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || B000367f8_eu[p].cls[2] == 3) B000367f8_eu[p].sp |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || B000367f8_eu[p].cls[2] == 4) B000367f8_eu[p].sp |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(B000367f8_eu, sizeof B000367f8_eu, fd); pf_file_close(fd); }
+void chargen_write_chars(void) { int k, p, fd; for (p = 0; p < 2; p++) { memset(B000367f8_eu[p].r10b, 0, (char *)&B000367f8_eu[p + 1] - (char *)B000367f8_eu[p].r10b); B000367f8_eu[p].f1b = 10; B000367f8_eu[p].hp = B000367f8_eu[p].maxhp; for (k = 0; k < 7; k++) B000367f8_eu[p].ab[k * 2] = B0003682a_eu[p * 0x248 + k * 2]; B000367f8_eu[p].sp = 0; if (M0003680d_eu[p * 0x248] == 3 || M0003680e_eu[p * 0x248] == 3 || B000367f8_eu[p].cls[2] == 3) B000367f8_eu[p].sp |= 1; if (M0003680d_eu[p * 0x248] == 4 || M0003680e_eu[p * 0x248] == 4 || B000367f8_eu[p].cls[2] == 4) B000367f8_eu[p].sp |= 2; } pf_file_delete("CHARS"); pf_file_close(pf_file_create("CHARS")); fd = pf_file_open_rw("CHARS"); pf_file_write(B000367f8_eu, sizeof B000367f8_eu, fd); pf_file_close(fd); }
 
 #undef M0003680d_eu
 #undef M0003680e_eu
 /* ---- from build/var/mod/parts/p15014.c */
-extern void FUN_00014ef0(void); /* module prototype */
+extern void chargen_write_chars(void); /* module prototype */
 #define DAT_000304c4 (*(unsigned char *)&DAT_000304c4)
-/* FUN_00015014 @ 00015014: leave character creation with code c (0xb: quit without saving; 0xa: save the party), then exit */
-extern void snd_music_fade_out(int), snd_music_wait_fade(void), pf_file_close(int), cursor_shutdown(void), sys_shutdown_devices(void), gfx_set_mode(int), FUN_00015f4c(void);
+/* chargen_finish_and_exit @ 00015014: leave character creation with code c (0xb: quit without saving; 0xa: save the party), then exit */
+extern void snd_music_fade_out(int), snd_music_wait_fade(void), pf_file_close(int), cursor_shutdown(void), sys_shutdown_devices(void), gfx_set_mode(int), chargen_assign_start_equipment(void);
 void exit(int);
 #pragma aux exit aborts;
 extern int DAT_000304c8; extern unsigned char DAT_000304c5;
-void FUN_00015014(int c)
+void chargen_finish_and_exit(int c)
 {
     snd_music_fade_out(0x9c4);
     snd_music_wait_fade();
@@ -1774,17 +1774,17 @@ void FUN_00015014(int c)
     } else c = 0xa;
     if (c != 0xa) gfx_set_mode(0xff);
     else if (DAT_000304c4 && DAT_000304c5) {
-        FUN_00015f4c();
-        FUN_00014ef0();
+        chargen_assign_start_equipment();
+        chargen_write_chars();
     }
     exit(c);
 }
 
 #undef DAT_000304c4
 /* ---- from build/var/mod/parts/p1508c.c */
-extern int FUN_00014978(void); /* module prototype */
-extern void FUN_00014dc4(void); /* module prototype */
-extern void FUN_00015014(int c); /* module prototype */
+extern int chargen_main_loop(void); /* module prototype */
+extern void chargen_init(void); /* module prototype */
+extern void chargen_finish_and_exit(int c); /* module prototype */
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04; extern struct RF *DAT_00032b08;
@@ -1792,7 +1792,7 @@ extern void lib_unused_0001df13(int), sys_wait_ticks(int, int), lib_unused_0001d
 #pragma aux exit aborts;
 extern int lib_int386(int, union REGS *, union REGS *);
 /* main @ 0001508c: needs exactly one argument (started by the launcher), else print the message and exit(1) */
-void main(int argc, char **argv) { if (argc != 2) { pf_dos_print("Bad command or file name\n"); exit(1); } FUN_00014dc4(); FUN_00015014(FUN_00014978()); }
+void main(int argc, char **argv) { if (argc != 2) { pf_dos_print("Bad command or file name\n"); exit(1); } chargen_init(); chargen_finish_and_exit(chargen_main_loop()); }
 
 /* ---- module data _DATA 000304b8-0003097c (docs/data/dataown.CODE1.csv: inferred), generated by tools/data2c.py */
 
@@ -1862,7 +1862,7 @@ unsigned char DAT_0003082f[1] = { 1 };
 unsigned char DAT_00030830[15] = { 4, 0xf, 1, 6, 0x14, 3, 4, 0x3c, 3, 0xc, 0x28, 5, 6, 0x64, 5 };
 signed char DAT_0003083f[20] = { 6, 5, 5, 4, 3, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0, -1, -2, -3, -4, -4 };
 signed char DAT_00030853[9] = { 10, 10, 10, 8, 4, 6 };
-void (*PTR_FUN_0003085c[8])(void) = { FUN_00011cd0, FUN_00011dd8, FUN_00011e64, FUN_0001266c, FUN_00012994, FUN_00012a64, FUN_000140fc };
+void (*PTR_FUN_0003085c[8])(void) = { chargen_step_select_member, chargen_step_sex, chargen_step_race, chargen_step_class, chargen_step_alignment, chargen_step_portrait, chargen_step_review };
 struct P DAT_0003087c[15] = {
     0xd, 3,
     0x43, 0x38,

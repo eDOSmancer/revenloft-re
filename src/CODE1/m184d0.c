@@ -39,8 +39,8 @@ struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
 extern struct PC B000367f8_eu[4];
 extern int DAT_000304cc, DAT_000304d0; 
-extern void FUN_00011464(int, int, int, int, int, int, int, int, int, int, int, int, int), FUN_000115b0(int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
-extern unsigned FUN_0001043c(void);
+extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
+extern unsigned chargen_wait_choice(void);
 /* gfx_draw_frame @ 00018514: outline of a w x h box at (x, y) in colour col */
 void gfx_draw_frame(int x, int y, int w, int h, unsigned char col) { gfx_vline(x, y, h, col); if (w > 2) gfx_hline(x + 1, y, w - 2, col); if (w > 1) gfx_vline(x + w - 1, y, h, col); if (w > 2 && h > 1) gfx_hline(x + 1, y + h - 1, w - 2, col); }
 
@@ -141,8 +141,8 @@ int sys_wait_ticks(int t, int f) { unsigned end; short *p; int k; if (((unsigned
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04; extern struct RF *DAT_00032b08;
-extern void sys_wait_ticks(int, int), pf_dos_print(char *), FUN_00014dc4(void), FUN_00015014(int);
-extern int FUN_00014978(void), lib_int386(int, union REGS *, union REGS *);
+extern void sys_wait_ticks(int, int), pf_dos_print(char *), chargen_init(void), chargen_finish_and_exit(int);
+extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
 /* sys_beep @ 000188b0 */
 void sys_beep(void) { sound(0x416); sys_wait_ticks(6, 0); nosound(); }
 
@@ -264,8 +264,8 @@ void res_close_files(void) { int k; res_release_all(); for (k = 0; k < DAT_00032
 #include <i86.h>
 struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04;
-extern void sys_wait_ticks(int, int), pf_dos_print(char *), FUN_00014dc4(void), FUN_00015014(int);
-extern int FUN_00014978(void), lib_int386(int, union REGS *, union REGS *);
+extern void sys_wait_ticks(int, int), pf_dos_print(char *), chargen_init(void), chargen_finish_and_exit(int);
+extern int chargen_main_loop(void), lib_int386(int, union REGS *, union REGS *);
 /* res_loaded_count @ 00018cd4: total entry count of all resource files */
 int res_loaded_count(void) { int i, s; for (i = 0, s = 0; i < DAT_00032b04; i++) s += ((struct RF *)DAT_00032b08)[i].n; return s; }
 
@@ -595,10 +595,10 @@ extern unsigned char DAT_00032b01;
 int sys_quit_enabled(void) { return (DAT_00032b01 & 0x80) == 0; }
 
 /* ---- from build/var/mod/parts/p19ae8.c */
-/* sys_poll_quit @ 00019ae8: poll the keyboard hooks: Ctrl-Break-style request 2 runs FUN_00015014(10); the quit request asks "Quit <name> (Y/N) ?" and exits on Y (CODE.1 copy of CODE.2 FUN_0003f868) */
+/* sys_poll_quit @ 00019ae8: poll the keyboard hooks: Ctrl-Break-style request 2 runs chargen_finish_and_exit(10); the quit request asks "Quit <name> (Y/N) ?" and exits on Y (CODE.1 copy of CODE.2 FUN_0003f868) */
 #include <string.h>
 extern unsigned char DAT_00032b01, DAT_00032b02;
-extern void sys_idle(void), FUN_00015014(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
+extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
 void sys_poll_quit(void)
 {
     char buf[80];
@@ -606,7 +606,7 @@ void sys_poll_quit(void)
     if ((DAT_00032b01 & 2) && !(DAT_00032b01 & 0x80) && !DAT_00032b02) {
         DAT_00032b02 = 1;
         DAT_00032b01 = 0;
-        FUN_00015014(10);
+        chargen_finish_and_exit(10);
     }
     if (DAT_00032b01 && !(DAT_00032b01 & 0x80) && !DAT_00032b02) {
         DAT_00032b02 = 1;
