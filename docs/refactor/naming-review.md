@@ -118,64 +118,8 @@ back-translation found the token ambiguous and the build stopped (no SHA-1 chang
 (above). No name was captured by a struct member, macro, local or parameter (each name was checked against every
 code token of the files of its program, and against the identifiers of the Watcom headers, before applying).
 
-## Suspected original bugs (from the lane notes; NOT to be fixed - phase 6)
+## Suspected original bugs
 
-CODE.2:
-
-- `m186c4.c:spell_invisibility` (FUN_0001a794): sets the invisibility bit on the caster inside the loop over members.
-- `m13a78.c:spellbook_fit_priest_slots` (FUN_00013c04): clamps priest cells with the mage per-level counts
-  (`DAT_00056440` instead of `DAT_00056420`).
-- `m13a78.c:rest_party` (FUN_0001461c): tests `priest[0][1]` in all four cure conditions.
-- `m106c0.c:automap_note_mode` (FUN_0001207c): click bounds and note length limit disagree with the save format.
-- `m13a78.c:rest_wandering_monster` (FUN_00014228): east / west fallback probes use the party y as column.
-- `m186c4.c:spell_wizard_eye` (FUN_0001ae30): moves the real party position temporarily (fragile, no failure seen).
-- `a39922.asm:pf_video_scroll_cols` (FUN_00039eac): positive branch misses the page base (function unused).
-- `a42620.asm:view_cast` (FUN_000434c4): the "same view as last frame" shortcut can never trigger (last facing /
-  position never stored).
-- `a43de0.asm:view_fill_floor` / `view_fill_ceiling`: read index 0x80 of a 128-entry shade table (off by one).
-- `a45680.asm:ail_release_driver_handle` (FUN_0004666e): does not release the driver's timer.
-- `a45680.asm:view_project_point` (FUN_00045798): leaves the screen column stale on a miss.
-- `a373e7.asm:cine_unpack_rle_frame`, `gfx_put_linear_row`, `m231dc.c:cine_decode_rle_frame`: no bound on runs.
-- `m1c704.c:advance_max_hp` / `advance_drain_level_hp`: switch on the class slot instead of the class.
-- `m1c704.c:party_award_xp` (FUN_0001dda4): divides by zero when no member can receive xp; `best` unused.
-- `m1c704.c:combat_apply_resistance` (FUN_0001c910): unsigned byte compared with -2 (second immunity never fires).
-- `m23f70.c:dialogue_answer_menu` (FUN_0002608c): `y < 0x17 && y > 0x129` never true.
-- `m23f70.c:story_dissolve_fixture_4e` (FUN_0002624c): moves one record too many, count not decremented.
-- `m1eee0.c:party_max_carry` (FUN_0001fde4): base strength where the encumbrance uses the current one.
-- `m1c704.c:party_drop_pack_inline` (FUN_0001ca38): unreferenced copy of the pack drop.
-- `m23f70.c:gfx_draw_text_wrapped` (FUN_00023fd4): byte 1 also ends the text (undocumented).
-- `m2c0c0.c:party_poison_disease_tick` (FUN_0002e594): `return` where `continue` was meant (slow poison).
-- `m2c0c0.c:clock_advance_time` (FUN_0002e75c): `fl < 0x4000 || race != 5` lets dead members regenerate.
-- `m2c0c0.c:party_random_able_member` (FUN_0002c924): unbounded loop when nobody can act.
-- `m2af90.c:mon_move_ambient` (FUN_0002b4f8): modulo by the frame count without the zero guard.
-- `m2c0c0.c:main`: clears quest flag words 0..3 of 8.
-- `m26810.c:res_load_sky_sets` (FUN_00026990): reads n entries into 10-entry arrays without a bound.
-- `m28d90.c:front_intro_and_title` (FUN_00029888): file name `"COLORS."` with a trailing dot (works under DOS).
-- `m28d90.c:front_manual_word_check` (FUN_00028d90): the copy protection is dead code.
-- `m307e8.c:story_gather_relics_scene` (FUN_00031f70): tests the address of `FUN_000380e8`, not its result.
-- `m307e8.c:interact_click_lock` (FUN_00030e08): a natural 20 fails the lock pick; picks break without a thief.
-- `m33df0.c:story_use_tome_of_evil` (FUN_00035798): tests quest flag 2 twice (3 meant).
-- `m38210.c:snd_music_init` (FUN_000382bc): failure cleanup frees `[i]` with `i` unassigned.
-- `m37d20.c:snd_sfx_queue` (FUN_00038110): stored volume never used; `snd_sfx_queue_pan_stub` (FUN_00038164) empty.
-- `m33df0.c:member_hand_usable` (FUN_00034478): result uninitialised for a hand other than 0 / 1.
-- `m38210.c:snd_music_is_active` (FUN_00039058): returns the raw sequence status, not a boolean.
-- `m38210.c:snd_music_volume_scaled` (FUN_0003873c): unused; the same scaling is inlined five times.
-- `m3e340.c:res_unlock_all_but_font` (FUN_0003f1e4): compares the font index in every group.
-- `m3e340.c:sys_shutdown_devices` (FUN_0003f4e0): the mouse reset allocates a DOS block at every exit.
-- `m3ac80.c:view_draw_sprites` (FUN_0003c294): clears 200 of 400 draw list entries.
-- `m3ac80.c:view_label_row` (FUN_0003c230): redundant terms (`0x84 + d/16`).
-- `m40700.c:kbd_held_remove` / `kbd_held_add`: last held key read through the neighbouring object.
-- `m3e340.c:sys_poll_quit` (FUN_0003f868): the quit prompt also accepts S (another release's "Si").
-
-CODE.1:
-
-- `m10010.c:chargen_finish_and_exit` (FUN_00015014): the 0xb branch skips the shutdown and is dead.
-- `m10010.c:chargen_roll_character` (FUN_00013884): abilities `3d6 + 3`, clamped only by the racial maximum; hit
-  point bonus from the first class only; the minimum / maximum clamp mixes per-class and total values.
-- `m10010.c:chargen_apply_limits` (FUN_00013404): 9 of 15 table columns can never occur.
-- `m10010.c:res_init_read_entry` (FUN_00014c80; the c1 notes call it `chargen_read_init_word`), and its CODE.2 counterpart: the `int` file argument reused as a 16-bit read buffer.
-- `m17f50.c:kbd_empty_stub` (FUN_00018270, CODE.2 FUN_000408f4): empty, referenced nowhere.
-
-Dead code without callers (c2c, c2d): `FUN_000297b8`, `FUN_0002942c`, `FUN_0002b3f8`, `FUN_0002e9a0`, `FUN_0002c2c4`,
-`FUN_0002f80c`, the `gfx_scroll_*` wrappers, `snd_music_switch`, `snd_music_fade_to_song`, `snd_music_release_song`;
-written-only state `DAT_0005ef43/45/53/68`.
+The list that stood here is merged, with the `NOTE (original behaviour)` comments of the sources and the per-file reports,
+into one register: `docs/refactor/original-bugs.md` (not to be fixed - phase 6). The dead code without callers it named
+(c2c, c2d) is listed in `docs/refactor/unknowns.md`.
