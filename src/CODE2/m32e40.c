@@ -12,191 +12,219 @@ char g_spell_list[33];
 #include "c2party.h"
 #include "c2spbook.h"
 #include "c2world.h"
-/* Module: party_class_level, missile_step, hud_draw_caster_icon, spellpanel_draw, spellpanel_build_list, spellpanel_toggle, spellpanel_click,
-   member_give_item, thrown_item_step, thrown_item_launch, thrown_item_throw */
-/* ---- from build/var/mod/parts/p32e40.c */
-/* party_class_level @ 00032e40: level of a character in a given class (three class slots) */
+/* Party spell panel, class levels, giving items to members and thrown items.
+   The spell panel (one per pair of members, drawn at the bottom of the screen) lists the spells a member has
+   memorised, six lines at a time with level tabs, and casts the one that is clicked.
+   Thrown items are floor items that fly: thrown_item_launch creates one, thrown_item_step moves it.
+   Entry points: spellpanel_draw, spellpanel_build_list, spellpanel_toggle, spellpanel_click, member_give_item,
+   thrown_item_throw, thrown_item_step, missile_step, party_class_level, hud_draw_caster_icon. */
+
+/* Spell panel list layout: 2 panels of up to 90 lines of 0x22 bytes (see struct spellpanel_line). */
+#define SPELLPANEL_LINES      90
+#define SPELLPANEL_LINE_SIZE  0x22
+#define SPELLPANEL_SIZE       0xbf4
+#define SPELLPANEL_VISIBLE    6             /* lines shown at a time; also the scroll step */
+#define SPELLPANEL_ROW        0x136         /* screen row of the panel picture */
+#define SPELLPANEL_COL_LEFT   2             /* screen column of the panel of members 0 and 1 */
+#define SPELLPANEL_COL_RIGHT  0xd5          /* ... and of members 2 and 3 */
+#define SPELLPANEL_BUSY_TICKS 0x40          /* game ticks the panel stays greyed out after a cast */
+#define SPELLS_PER_LEVEL      10
+#define PRIEST_SPELL_BASE     0x50          /* spell number of the first priest spell (mage spells are 0 .. 0x4f) */
+#define SPELL_NAME_STRING        0x42       /* string id of the name of spell number 0 (a mage spell) */
+#define SPELL_NAME_STRING_PRIEST 0x92       /* string id of the name of the first priest spell */
+#define ANGLE_FULL            0x168         /* degrees in a circle; directions are degrees */
+#define ANGLE_HALF            0xb4
+#define ANGLE_SECTOR          0x2d          /* 8 facings of the sprites, 45 degrees each */
+#define ANGLE_HALF_SECTOR     0x16
+#define FLOOR_ITEM_MAX        300           /* capacity of the floor item list */
+#define ITEM_FIERY_OIL        0x41          /* OIL OF FIERY BURNING: explodes where it lands */
+#define ITEM_RETURNING_AXE    0x57          /* AXE OF HURLING: flies back to the thrower */
+#define ITEM_RETURNING_DAGGER 0x59          /* DAGGER OF THROWING: flies back to the thrower */
+
 #include "chars.h"
- 
-int party_class_level(int cls, int i)
+/* Level of party member `member` in class `class_id` (one of the member's three class slots); 1 when the member
+   does not have the class. */
+int party_class_level(int class_id, int member)
 {
-    if (CH_CLASS_S(i) == cls) return CH_LVLIDX(i);
-    if (g_party[i].cls[1] == cls) return g_party[i].level[1];
-    if (g_party[i].cls[2] == cls) return g_party[i].level[2];
+    if (CH_CLASS_S(member) == class_id) return CH_LVLIDX(member);
+    if (g_party[member].cls[1] == class_id) return g_party[member].level[1];
+    if (g_party[member].cls[2] == class_id) return g_party[member].level[2];
     return 1;
 }
 
-/* ---- from build/var/mod/parts/p32e90.c */
-/* missile_step @ 00032e90: move a projectile one step */
 #include "world.h"
-struct PRJ { int row, col, dir; short s; short pad; int pad2; unsigned short unk_bit0 : 1, mode : 2, rest : 13; };
-extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct PRJ *, int), missile_play_sound(struct PRJ *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct PRJ *, int);
+/* Missile record seen through its fields: 16.16 row and column, direction in degrees, map cell, state bits. */
+struct missile_view { int row, col, dir; short cell; short pad; int pad2; unsigned short unk_bit0 : 1, state : 2, rest : 13; };
+extern void move_step_vector(int *, int *, int, int), missile_hit_party(struct missile_view *, int), missile_play_sound(struct missile_view *); extern short move_can_stand_at(int, int, int); extern int missile_hit_monsters(struct missile_view *, int);
 
-void missile_step(struct PRJ *p, int flag)
+/* Move missile `missile` one step (0xc000 = 0.75 cell) along its direction and update its map cell. When the new
+   position cannot be stood on (wall, obstacle) the missile ends: with `hits_party` set it first hurts the party,
+   then it hits the monsters there (state 1 = used up when it hit nothing or `hits_party`), and its impact sound
+   plays. */
+void missile_step(struct missile_view *missile, int hits_party)
 {
-    int db, da; short t;
-    move_step_vector(&da, &db, 0xc000, p->dir);
-    p->row += db;
-    t = ((short *)p)[1] * B00075618_b1.width;
-    p->col += da;
-    p->s = t + ((short *)p)[3];
-    if (move_can_stand_at(p->row, p->col, 0x190) == 0) {
-        if (flag) missile_hit_party(p, 1);
-        p->mode = missile_hit_monsters(p, 1) == 0;
-        if (flag) p->mode = 1;
-        missile_play_sound(p);
+    int d_row, d_col; short row_offset;
+    move_step_vector(&d_col, &d_row, 0xc000, missile->dir);
+    missile->row += d_row;
+    row_offset = ((short *)missile)[1] * B00075618_b1.width;
+    missile->col += d_col;
+    missile->cell = row_offset + ((short *)missile)[3];
+    if (move_can_stand_at(missile->row, missile->col, 0x190) == 0) {
+        if (hits_party) missile_hit_party(missile, 1);
+        missile->state = missile_hit_monsters(missile, 1) == 0;
+        if (hits_party) missile->state = 1;
+        missile_play_sound(missile);
     }
 }
 
-/* ---- from build/var/mod/parts/p32f40.c */
-/* hud_draw_caster_icon @ 00032f40: draw the class icon of party member i on the status bar in palette row c (the x position goes through a local) */
 #include "chars.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, void *);
 #define g_member0_flags (g_party[0].status)
  extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
-#define CB(i) (g_party[i].caster)
-void hud_draw_caster_icon(int i, int c)
+#define CASTER_BITS(member) (g_party[member].caster)
+/* Draw the caster class icon of party member `member` on the status bar, recoloured with row `tint_row` of the
+   status tint table (the highlight for the member whose spell panel is open, the status colour otherwise).
+   Nothing for members who are gone and for members without spells. Icons: 0 mage, 1 priest, 2 mage and priest,
+   3 paladin. */
+void hud_draw_caster_icon(int member, int tint_row)
 {
-    int r = -1, x;
-    if (!(*(unsigned short *)((char *)&g_member0_flags + i * MEMBER_SIZE) & 0x8000)) {
-        if (CB(i) == 1) r = 1;
-        if (CB(i) == 2) r = 0;
-        if (CB(i) == 3) r = 2;
-        if (CB(i) == 4) r = 3;
-        if (r != -1) {
-            x = (i % 2) * 53 + (i / 2) * 211;
-            gfx_draw_res_remap(r, 0x113, x + 0x15, g_res_base_hud + 0x1f + g_palette_set, 0, g_status_tint_0_2 + (c << 8));
+    int icon = -1, col;
+    if (!(*(unsigned short *)((char *)&g_member0_flags + member * MEMBER_SIZE) & MEMBER_GONE)) {
+        if (CASTER_BITS(member) == CASTER_PRIEST) icon = 1;
+        if (CASTER_BITS(member) == CASTER_MAGE) icon = 0;
+        if (CASTER_BITS(member) == (CASTER_PRIEST | CASTER_MAGE)) icon = 2;
+        if (CASTER_BITS(member) == CASTER_PALADIN) icon = 3;
+        if (icon != -1) {
+            col = (member % 2) * 53 + (member / 2) * 211;
+            gfx_draw_res_remap(icon, 0x113, col + 0x15, g_res_base_hud + 0x1f + g_palette_set, 0, g_status_tint_0_2 + (tint_row << 8));
         }
     }
 }
 
-#undef CB
-/* ---- from build/var/mod/parts/p33024.c */
- /* module prototype */
-/* spellpanel_draw @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
+#undef CASTER_BITS
 extern void text_set_colour(unsigned char *), text_draw_at(int, int, char *, int);
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud;
 #define g_member0_spell_level ((unsigned char *)((char *)&g_party + 303)) /* STANDIN: view, g_party + 0x12f */
 #define g_member0_spell_top ((unsigned char *)((char *)&g_party + 304)) /* STANDIN: view, g_party + 0x130 */
 extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095], g_spellpanel_open[]; extern char g_spell_list[33];
-void spellpanel_draw(int s, int flip)
+/* Draw spell panel `panel` (0: members 0 and 1, left; 1: members 2 and 3, right): the caster icons of the two
+   members of the pair (the panel's member highlighted), the panel picture with the level tab marker, and up to
+   six spell names from the member's scroll position (mage spells in tint 3, all names greyed while the panel is
+   busy after a cast). With `copy_to_screen` the panel region is copied to the shown page. Marks the panel drawn
+   (open state 1). */
+void spellpanel_draw(int panel, int copy_to_screen)
 {
-    int a, b, who, c, top, k;
-    if (!s) {
-        a = 0x136;
-        b = 2;
+    int row, col, member, level_shown, first_shown, k;
+    if (!panel) {
+        row = SPELLPANEL_ROW;
+        col = SPELLPANEL_COL_LEFT;
     } else {
-        a = 0x136;
-        b = 0xd5;
+        row = SPELLPANEL_ROW;
+        col = SPELLPANEL_COL_RIGHT;
     }
-    who = g_spellpanel_member[s];
-    c = g_member0_spell_level[who * MEMBER_SIZE];
-    top = g_member0_spell_top[who * MEMBER_SIZE];
-    hud_draw_caster_icon(who, 4);
-    who ^= 1;
-    hud_draw_caster_icon(who, party_status_icon(who));
-    gfx_draw_resource_picture(a, b, g_res_base_hud + 0x15 + g_palette_set, 0);
-    gfx_draw_res(c, a + 3, c * 16 + (b + 8), g_res_base_hud + 0x1a + g_palette_set, 0);
-    a += 0x11;
-    for (k = 0; k < 6; k++) {
-        if (top + k == g_spellpanel_count[s]) break;
-        if (g_spellpanel_busy_until[s]) text_set_colour(g_status_tint_0_2);
-        else if (!g_spell_list_tail[(top + k) * 0x22 + s * 0xbf4]) text_set_colour(g_status_tint_3);
-        text_draw_at(a, b + 10, g_spell_list + s * 0xbf4 + (top + k) * 0x22, 1);
-        a += 0xb;
+    member = g_spellpanel_member[panel];
+    level_shown = g_member0_spell_level[member * MEMBER_SIZE];
+    first_shown = g_member0_spell_top[member * MEMBER_SIZE];
+    hud_draw_caster_icon(member, 4);
+    member ^= 1;
+    hud_draw_caster_icon(member, party_status_icon(member));
+    gfx_draw_resource_picture(row, col, g_res_base_hud + 0x15 + g_palette_set, 0);
+    gfx_draw_res(level_shown, row + 3, level_shown * 16 + (col + 8), g_res_base_hud + 0x1a + g_palette_set, 0);
+    row += 0x11;
+    for (k = 0; k < SPELLPANEL_VISIBLE; k++) {
+        if (first_shown + k == g_spellpanel_count[panel]) break;
+        if (g_spellpanel_busy_until[panel]) text_set_colour(g_status_tint_0_2);
+        else if (!g_spell_list_tail[(first_shown + k) * SPELLPANEL_LINE_SIZE + panel * SPELLPANEL_SIZE]) text_set_colour(g_status_tint_3);
+        text_draw_at(row, col + 10, g_spell_list + panel * SPELLPANEL_SIZE + (first_shown + k) * SPELLPANEL_LINE_SIZE, 1);
+        row += 0xb;
         text_set_colour(0);
     }
-    if (flip) gfx_page_copy_region(g_draw_page, 0x113, b, 0x78, 0x70);
-    g_spellpanel_open[s] = 1;
+    if (copy_to_screen) gfx_page_copy_region(g_draw_page, 0x113, col, 0x78, 0x70);
+    g_spellpanel_open[panel] = 1;
 }
 
-/* ---- from build/var/mod/parts/p331c0.c */
-#define g_spell_list ((struct SP (*)[90])g_spell_list)
-/* spellpanel_build_list: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
+#define g_spell_list ((struct spell_line_view (*)[SPELLPANEL_LINES])g_spell_list)
 
 extern void res_string_get(char *, int);
 extern int g_spellpanel_count[];
 #define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
 
-/* local MEM: struct spell_cell */
 #define g_member0_mage_spells ((struct spell_cell *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
 #define g_member0_priest_spells ((struct spell_cell *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
 
 #define g_member0_armour ((short *)((char *)&g_party + 96)) /* STANDIN: view, g_party + 0x60 */
 
-struct SP { char name[0x1e]; unsigned char lvl, k, who, prs; };
+/* One line of a spell panel list (same layout as struct spellpanel_line). */
+struct spell_line_view { char name[0x1e]; unsigned char level, slot, member, kind; };
 
-void spellpanel_build_list(int m, int lvl)
+/* Build the spell list of panel member/2 from the spells member `member` has memorised at spell level `level`
+   (0-based): first the mage spells, then the priest spells, one line per memorised copy that is still left, each
+   with its name, level, slot, member and kind (0 mage, 1 priest). A member in body armour can only cast mage spells
+   when an elf wears elven chain. */
+void spellpanel_build_list(int member, int level)
 {
-    int k, tt, n, sh, ok, s; /* STANDIN: declaration order (k, n first; tt / sh placed): RoughSortTemps chain and frame-slot order */
-    s = m / 2;
-    g_spellpanel_count[s] = 0;
-    ok = 1;
-    if (party_wears_body_armour(m)) {
-        tt = g_member0_race[m * MEMBER_SIZE]; /* STANDIN: race byte through the named temp tt (a no-conflict rough-sort entry) */
-        if (tt != 5 || !item_is_elven_chain(sh = *(short *)((char *)g_member0_armour + m * MEMBER_SIZE))) ok = 0; /* STANDIN: argument through the named temp sh (a second rough-sort entry: id inductions / pushed-id copies get the original slots) */
+    int k, race, copies, armour_item, mage_allowed, panel; /* STANDIN: declaration order and the temporaries race / armour_item, only to reproduce the original register and stack-slot allocation */
+    panel = member / 2;
+    g_spellpanel_count[panel] = 0;
+    mage_allowed = 1;
+    if (party_wears_body_armour(member)) {
+        race = g_member0_race[member * MEMBER_SIZE]; /* STANDIN: race byte through a named temporary, to reproduce the original code generation */
+        if (race != RACE_ELF || !item_is_elven_chain(armour_item = *(short *)((char *)g_member0_armour + member * MEMBER_SIZE))) mage_allowed = 0; /* STANDIN: the armour item through a named temporary, to reproduce the original code generation */
     }
-    for (k = 0; k < 10; k++) {
-        if (ok && (n = g_member0_mage_spells[m * MEMBER_SIZE + lvl * 10 + k].memorised) != 0xf) {
-            for (n = g_member0_mage_spells[m * MEMBER_SIZE + lvl * 10 + k].left; n; n--) {
-                res_string_get(g_spell_list[s][g_spellpanel_count[s]].name, lvl * 10 + 0x42 + k);
-                g_spell_list[s][g_spellpanel_count[s]].prs = 0;
-                g_spell_list[s][g_spellpanel_count[s]].lvl = lvl;
-                g_spell_list[s][g_spellpanel_count[s]].k = k;
-                g_spell_list[s][g_spellpanel_count[s]].who = m;
-                g_spellpanel_count[s]++;
+    for (k = 0; k < SPELLS_PER_LEVEL; k++) {
+        if (mage_allowed && (copies = g_member0_mage_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].memorised) != 0xf) {
+            for (copies = g_member0_mage_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].left; copies; copies--) {
+                res_string_get(g_spell_list[panel][g_spellpanel_count[panel]].name, level * SPELLS_PER_LEVEL + SPELL_NAME_STRING + k);
+                g_spell_list[panel][g_spellpanel_count[panel]].kind = 0;
+                g_spell_list[panel][g_spellpanel_count[panel]].level = level;
+                g_spell_list[panel][g_spellpanel_count[panel]].slot = k;
+                g_spell_list[panel][g_spellpanel_count[panel]].member = member;
+                g_spellpanel_count[panel]++;
             }
         }
-        if ((n = g_member0_priest_spells[m * MEMBER_SIZE + lvl * 10 + k].memorised) != 0xf) {
-            for (n = g_member0_priest_spells[m * MEMBER_SIZE + lvl * 10 + k].left; n; n--) {
-                res_string_get(g_spell_list[s][g_spellpanel_count[s]].name, lvl * 10 + 0x92 + k);
-                g_spell_list[s][g_spellpanel_count[s]].prs = 1;
-                g_spell_list[s][g_spellpanel_count[s]].lvl = lvl;
-                g_spell_list[s][g_spellpanel_count[s]].k = k;
-                g_spell_list[s][g_spellpanel_count[s]].who = m;
-                g_spellpanel_count[s]++;
+        if ((copies = g_member0_priest_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].memorised) != 0xf) {
+            for (copies = g_member0_priest_spells[member * MEMBER_SIZE + level * SPELLS_PER_LEVEL + k].left; copies; copies--) {
+                res_string_get(g_spell_list[panel][g_spellpanel_count[panel]].name, level * SPELLS_PER_LEVEL + SPELL_NAME_STRING_PRIEST + k);
+                g_spell_list[panel][g_spellpanel_count[panel]].kind = 1;
+                g_spell_list[panel][g_spellpanel_count[panel]].level = level;
+                g_spell_list[panel][g_spellpanel_count[panel]].slot = k;
+                g_spell_list[panel][g_spellpanel_count[panel]].member = member;
+                g_spellpanel_count[panel]++;
             }
         }
     }
 }
 
 #undef g_spell_list
-/* ---- from build/var/mod/parts/p333a8.c */
- /* module prototype */
-/* spellpanel_toggle @ 000333a8 */
 #include "chars.h"
 
 extern unsigned char g_spellpanel_open[], g_portrait_dirty[], g_portrait_dirty_1[]; extern int g_spellpanel_member[], g_spellpanel_busy_until[];
-void spellpanel_toggle(int i)
+/* Open or close the spell panel of party member `member`: closing when the panel already shows this member (the
+   portraits are redrawn), otherwise opening it with the spell list of the level the member last viewed. Only for
+   living members who can cast spells. */
+void spellpanel_toggle(int member)
 {
-    int h = i / 2;
-    if (*(unsigned short *)(CHAR_REC(i) + 0x10) < 0x4000 && *(unsigned char *)(CHAR_REC(i) + 0x131)) {
-        if (g_spellpanel_open[h] && i == g_spellpanel_member[h]) {
-            g_portrait_dirty[h * 2] = 1;
-            g_spellpanel_open[h] = 0;
-            g_portrait_dirty_1[h * 2] = 1;
+    int panel = member / 2;
+    if (*(unsigned short *)(CHAR_REC(member) + 0x10) < MEMBER_DEAD && *(unsigned char *)(CHAR_REC(member) + 0x131)) {
+        if (g_spellpanel_open[panel] && member == g_spellpanel_member[panel]) {
+            g_portrait_dirty[panel * 2] = 1;
+            g_spellpanel_open[panel] = 0;
+            g_portrait_dirty_1[panel * 2] = 1;
             return;
         }
-        g_spellpanel_member[h] = i;
-        g_spellpanel_busy_until[h] = 0;
-        spellpanel_build_list(i, *(unsigned char *)(CHAR_REC(i) + 0x12f));
-        g_spellpanel_open[h] = 2;
+        g_spellpanel_member[panel] = member;
+        g_spellpanel_busy_until[panel] = 0;
+        spellpanel_build_list(member, *(unsigned char *)(CHAR_REC(member) + 0x12f));
+        g_spellpanel_open[panel] = 2;
     }
 }
 
-/* ---- from build/var/mod/parts/p33438.c */
- /* module prototype */
-/* MATCH round 65 lane AV (-3s -ox -oe -oa -ot -w0, real 10.0a): 939/939. All remaining differences were pass-1 sort ties, moved with
-   the copy-out-and-back lever (`c = v; v = c;` adds one use + one def = savings +4, the moves vanish after allocation) on named
-   values: b (x2), the index sums / idx of the four spell arms, the new y value in the x arm. Note: y must stay in memory - its
-   ECX candidate is only "too greedy" while the x-arm division result is allocated ahead of it. */
 #include <string.h>
 #include <stdio.h>
 #include "records.h"
-#define M000718e0_iO ((struct party_member *)&g_party)
-#define g_spell_list ((struct spellpanel_line (*)[90])g_spell_list)
-
+#define PARTY_MEMBERS ((struct party_member *)&g_party)
+#define g_spell_list ((struct spellpanel_line (*)[SPELLPANEL_LINES])g_spell_list)
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
 extern unsigned char g_spellpanel_open[];
@@ -204,244 +232,261 @@ extern char g_text_buf[];
 extern int spell_cast(int, int), clock_game_ticks(void);
 extern void res_string_get(char *, int), hud_msg_post(char *);
 
-void spellpanel_click(int s, int x, int y)
+/* Handle a mouse click (row, col) in spell panel `panel`. A click in the strip along the left edge of the panel
+   scrolls the list up (row up to 0x15f) or down by six lines; a click on a level tab changes the spell level
+   shown; a click on a spell line casts that spell (spell_cast) for its member: on success (1) the memorised copy is
+   used up and "<name> CASTS <spell>" is posted, on failure (0) the copy is used up and "THE INCANTATION FAILS" is
+   posted, on -2 the list is rebuilt and the cast message posted without using up a copy, otherwise "THE SPELL IS
+   ABORTED". After a cast the panel is greyed for a short time and redrawn. Nothing for dead members or while the
+   panel is busy. */
+void spellpanel_click(int panel, int row, int col)
 {
-    int sp, top, b, n, r; /* STANDIN: declaration order (one of 5 of 120 that give the size: y stays in memory) */
-    struct spellpanel_line *e;
-    if (!s) b = 2;
-    else b = 0xd5;
-    { int c; c = b; b = c; c = b; b = c; } /* STANDIN: b copied out and back twice: savings 10 -> 18, b sorts ahead of the s*4 temp (EDI) and stays ahead when other ties move */
-    if (M000718e0_iO[g_spellpanel_member[s]].status >= MEMBER_DEAD) return;
-    if (g_spellpanel_busy_until[s]) return;
-    top = M000718e0_iO[g_spellpanel_member[s]].spell_first_shown;
-    if (b <= y && b + 6 >= y) {
-        if (x <= 0x15f) {
-            if (top > 0) {
-                g_spellpanel_open[s] = 2;
-                M000718e0_iO[g_spellpanel_member[s]].spell_first_shown -= 6;
+    int spell_no, first_shown, col0, line, result; /* STANDIN: declaration order (one of 5 of 120 that give the original frame size: col stays in memory) */
+    struct spellpanel_line *entry;
+    if (!panel) col0 = SPELLPANEL_COL_LEFT;
+    else col0 = SPELLPANEL_COL_RIGHT;
+    { int c; c = col0; col0 = c; c = col0; col0 = c; } /* STANDIN: col0 copied out and back twice through a temporary, only to reproduce the original register allocation order */
+    if (PARTY_MEMBERS[g_spellpanel_member[panel]].status >= MEMBER_DEAD) return;
+    if (g_spellpanel_busy_until[panel]) return;
+    first_shown = PARTY_MEMBERS[g_spellpanel_member[panel]].spell_first_shown;
+    if (col0 <= col && col0 + 6 >= col) {
+        if (row <= 0x15f) {
+            if (first_shown > 0) {
+                g_spellpanel_open[panel] = 2;
+                PARTY_MEMBERS[g_spellpanel_member[panel]].spell_first_shown -= SPELLPANEL_VISIBLE;
             }
-        } else if (top + 6 < g_spellpanel_count[s]) {
-            g_spellpanel_open[s] = 2;
-            M000718e0_iO[g_spellpanel_member[s]].spell_first_shown += 6;
+        } else if (first_shown + SPELLPANEL_VISIBLE < g_spellpanel_count[panel]) {
+            g_spellpanel_open[panel] = 2;
+            PARTY_MEMBERS[g_spellpanel_member[panel]].spell_first_shown += SPELLPANEL_VISIBLE;
         }
         return;
     }
-    if (x >= 0x136 && x <= 0x146) {
-        { int c, t; t = (y - (b + 10)) / 16; c = t; t = c; y = t; } /* STANDIN: new y through t, copied out and back: the division result sorts ahead of the record offset (eax; push eax) and y stays in memory */
-        M000718e0_iO[g_spellpanel_member[s]].spell_first_shown = 0;
-        M000718e0_iO[g_spellpanel_member[s]].spell_level_shown = y;
-        spellpanel_build_list(g_spellpanel_member[s], y);
-        g_spellpanel_open[s] = 2;
+    if (row >= SPELLPANEL_ROW && row <= 0x146) {
+        { int c, t; t = (col - (col0 + 10)) / 16; c = t; t = c; col = t; } /* STANDIN: the tab index (new col) through a temporary, copied out and back, only to reproduce the original register allocation order */
+        PARTY_MEMBERS[g_spellpanel_member[panel]].spell_first_shown = 0;
+        PARTY_MEMBERS[g_spellpanel_member[panel]].spell_level_shown = col;
+        spellpanel_build_list(g_spellpanel_member[panel], col);
+        g_spellpanel_open[panel] = 2;
         return;
     }
-    n = (x - 0x147) / 11;
-    n += top;
-    if (n >= g_spellpanel_count[s]) return;
-    e = (struct spellpanel_line *)(n * 0x22); /* STANDIN: n * 0x22 formed first in e's register (original: mov edi,eax; shl edi,4; ...); = &g_spell_list[s][n] */
-    e = (struct spellpanel_line *)((char *)e + (int)g_spell_list[s]); /* STANDIN: row base added second (add eax,base; add edi,eax) */
-    sp = e->level * 10; sp += e->slot; sp += e->kind * 0x50; /* STANDIN: three statements: lvl * 10 formed in sp's register (esi) */
-    r = spell_cast(sp, g_spellpanel_member[s]);
-    if (r == 1) {
-        if (e->kind == 0) { int o, i, c; o = e->member * MEMBER_SIZE + e->level * 10; i = e->slot; c = i; i = c; (&M000718e0_iO[0].mage_spell[0][0])[o + i].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, idx copied out and back (r==1 mage tie) */
-        else { int o, i, c; o = e->member * MEMBER_SIZE + e->level * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->slot; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
-        spellpanel_build_list(e->member, e->level);
-        sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->member].name);
-        res_string_get(g_text_buf + strlen(g_text_buf), sp + 0x42);
+    line = (row - 0x147) / 11;
+    line += first_shown;
+    if (line >= g_spellpanel_count[panel]) return;
+    entry = (struct spellpanel_line *)(line * SPELLPANEL_LINE_SIZE); /* STANDIN: line * 0x22 formed first in the entry pointer's register; = &g_spell_list[panel][line] */
+    entry = (struct spellpanel_line *)((char *)entry + (int)g_spell_list[panel]); /* STANDIN: row base added second, to reproduce the original code generation */
+    spell_no = entry->level * SPELLS_PER_LEVEL; spell_no += entry->slot; spell_no += entry->kind * PRIEST_SPELL_BASE; /* STANDIN: three statements: level * 10 formed in the spell number's register */
+    result = spell_cast(spell_no, g_spellpanel_member[panel]);
+    if (result == 1) {
+        if (entry->kind == 0) { int o, i, c; o = entry->member * MEMBER_SIZE + entry->level * SPELLS_PER_LEVEL; i = entry->slot; c = i; i = c; (&PARTY_MEMBERS[0].mage_spell[0][0])[o + i].left--; } /* STANDIN: mage[level][slot].left--; the index sum named and the slot copied out and back through a temporary, only to reproduce the original register allocation order */
+        else { int o, i, c; o = entry->member * MEMBER_SIZE + entry->level * SPELLS_PER_LEVEL; c = o; o = c; c = o; o = c; c = o; o = c; i = entry->slot; c = i; i = c; c = i; i = c; (&PARTY_MEMBERS[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: priest[level][slot].left--; sum and slot copied out and back several times through a temporary, only to reproduce the original register allocation order */
+        spellpanel_build_list(entry->member, entry->level);
+        sprintf(g_text_buf, g_spell_msg_casts, PARTY_MEMBERS[entry->member].name);
+        res_string_get(g_text_buf + strlen(g_text_buf), spell_no + SPELL_NAME_STRING);
         hud_msg_post(g_text_buf);
-    } else if (r == 0) {
+    } else if (result == 0) {
         hud_msg_post(g_spell_msg_fails);
-        if (e->kind == 0) { int o, c; o = e->member * MEMBER_SIZE + e->level * 10; c = o; o = c; (&M000718e0_iO[0].mage_spell[0][0])[o + e->slot].left--; } /* STANDIN: = mage[lvl][idx]; index sum named, copied out and back (savings +4: r==0 mage sum in eax) */
-        else { int o, i, c; o = e->member * MEMBER_SIZE + e->level * 10; i = e->slot; c = i; i = c; (&M000718e0_iO[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: = priest[lvl][idx]; same spelling (tail tie) */
-        spellpanel_build_list(e->member, e->level);
-    } else if (r == -2) {
-        spellpanel_build_list(e->member, e->level);
-        sprintf(g_text_buf, g_spell_msg_casts, M000718e0_iO[e->member].name);
-        res_string_get(g_text_buf + strlen(g_text_buf), sp + 0x42);
+        if (entry->kind == 0) { int o, c; o = entry->member * MEMBER_SIZE + entry->level * SPELLS_PER_LEVEL; c = o; o = c; (&PARTY_MEMBERS[0].mage_spell[0][0])[o + entry->slot].left--; } /* STANDIN: mage[level][slot].left--; the index sum copied out and back through a temporary, only to reproduce the original register allocation order */
+        else { int o, i, c; o = entry->member * MEMBER_SIZE + entry->level * SPELLS_PER_LEVEL; i = entry->slot; c = i; i = c; (&PARTY_MEMBERS[0].priest_spell[0][0])[o + i].left--; } /* STANDIN: priest[level][slot].left--; the slot copied out and back through a temporary, only to reproduce the original register allocation order */
+        spellpanel_build_list(entry->member, entry->level);
+    } else if (result == -2) {
+        spellpanel_build_list(entry->member, entry->level);
+        sprintf(g_text_buf, g_spell_msg_casts, PARTY_MEMBERS[entry->member].name);
+        res_string_get(g_text_buf + strlen(g_text_buf), spell_no + SPELL_NAME_STRING);
         hud_msg_post(g_text_buf);
     } else {
         hud_msg_post(g_spell_msg_aborted);
     }
-    g_spellpanel_busy_until[s] = clock_game_ticks() + 0x40;
-    g_spellpanel_open[s] = 2;
+    g_spellpanel_busy_until[panel] = clock_game_ticks() + SPELLPANEL_BUSY_TICKS;
+    g_spellpanel_open[panel] = 2;
 }
 
-#undef M000718e0_iO
+#undef PARTY_MEMBERS
 #undef g_spell_list
-/* ---- from build/var/mod/parts/p337e4.c */
-/* member_give_item @ 000337e4: put an item into the first free pack slot (or a hand) of party member i */
 #include "chars.h"
 
 extern int g_party_x, g_party_y;
-#define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
-#define EQUIP(i,k) (*(short *)(CHAR_REC(i) + 0x5c + (k) * 2))
-void member_give_item(int item, int b, int i)
+#define INV_ITEM(member, slot) (*(short *)(CHAR_REC(member) + 0x40 + (slot) * 2))
+#define HAND_ITEM(member, hand) (*(short *)(CHAR_REC(member) + 0x5c + (hand) * 2))
+/* Put `item` into the first free hand (main hand, then off hand) or pack slot of party member `member`, marking
+   it identified when `identified` is set; when nothing is free the item is dropped on the floor at the party's
+   position. */
+void member_give_item(int item, int identified, int member)
 {
     int k, slot = -1;
-    if (EQUIP(i, 0) == -1) slot = 0xe;
-    else if (EQUIP(i, 1) == -1) slot = 0xf;
+    if (HAND_ITEM(member, 0) == -1) slot = SLOT_HAND0;
+    else if (HAND_ITEM(member, 1) == -1) slot = SLOT_HAND1;
     else {
-        for (k = 0; k < 12; k++) if (SLOT(i, k) == -1) { slot = k; break; }
+        for (k = 0; k < PACK_SLOTS; k++) if (INV_ITEM(member, k) == -1) { slot = k; break; }
     }
     if (slot != -1) {
-        SLOT(i, slot) = item;
-        party_set_slot_identified(i, slot, b);
-    } else floor_item_drop(0x80, item, b, g_party_x, g_party_y, 1, 0);
+        INV_ITEM(member, slot) = item;
+        party_set_slot_identified(member, slot, identified);
+    } else floor_item_drop(0x80, item, identified, g_party_x, g_party_y, 1, 0);
 }
 
-#undef SLOT
-#undef EQUIP
-/* ---- from build/var/mod/parts/p3388c.c */
- /* module prototype */
-/* MATCH (round 27): alone and in module 0x32e40. The original reloads p->type before the 0x5a compare: the two compares convert p->type to different types (0x5aU unsigned, 0x58 int), so the cg CSE does not share the CONVERT (the 0x59/0x57 pair, both int, shares it). Earlier: 2 lines in module 0x32e40 (was 4): p->timer * g_member0_abilities[...] in this operand order gives the original load order of the multiply. Left: the reload of p->type between the 0x58 and 0x5a compares (ours CSEs it; the 0x59/0x57 test later shares the load in both). Tried this round: (type == 0x58 && hit || type == 0x5a && hit) && st == 1 (3 lines, +7 bytes), the fully written-out disjunction (7 lines). Earlier: NEAR MISS 677/681, 8 lines under the module flags -3s -ox -oe -oa -ot (2026-11-10): returns int, as the callers' code needs (thrown_item_launch compares the result with cmp eax,1, no cwde; with the short definition the module's one prototype made it sign-extend), and the st branch ends in an else instead of an inner return (the int version with the inner return added a mov edx,esi copy). Left: the original reloads p->type (movzx eax,[ebx+0xe]) between the 0x58 and 0x5a compares; here the load is shared (everything after is the 4-byte shift). Q1: no call between the two compares. Q2: the original's first load does not reach the second compare. Q3/Q4: n/a (no register differs). Tried 2026-11-10 (5): int return (16 lines, extra copy), int + else (8), short r (17), type as a 16-bit bitfield (37). Earlier: goto, split ifs, a volatile second read, a repeated condition, ((short *)p)[7] for the second compare (6 lines, movsx, other schedule), unsigned-short spellings, a copy q = p, two && groups (+19), a ?: form (+39). */
+#undef INV_ITEM
+#undef HAND_ITEM
 #include "world.h"
-#define M00071913_a2 ((unsigned char *)&g_member0_abilities)
-#define missile_hit_monsters ((int (*)(struct O *, int))missile_hit_monsters)
-#define missile_hit_party ((void (*)(struct O *, int))missile_hit_party)
-struct O { int row, col, dir; short s; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
+#define CURRENT_STRENGTH ((unsigned char *)&g_member0_abilities)
+#define missile_hit_monsters ((int (*)(struct thrown_view *, int))missile_hit_monsters)
+#define missile_hit_party ((void (*)(struct thrown_view *, int))missile_hit_party)
+/* Floor item record seen through its fields (a flying thrown item): 16.16 row and column, direction in degrees,
+   map cell, item id, remaining range in steps, and the state bits: facing sprite (face), flying (busy), identified
+   (side), thrower (owner), return state (st). */
+struct thrown_view { int row, col, dir; short cell; unsigned short type; short pad; short timer; unsigned short lo : 3, face : 3, mid : 3, busy : 1, side : 1, owner : 3, st : 2; };
 extern void move_step_vector(int *, int *, int, int), missile_launch(int, int, int, int, int);
 
-
-
-struct T { unsigned short wall : 6, rest : 10; };
-extern struct T g_level_map[];
+/* Wall bits of a map cell. */
+struct cell_wall_view { unsigned short wall : 6, rest : 10; };
+extern struct cell_wall_view g_level_map[];
 extern unsigned char g_portrait_dirty[];
-int thrown_item_step(struct O *p, int flag)
+/* Move the flying thrown item `item` one step. Each step uses up one unit of range (timer); when the new position
+   cannot be stood on: (from a world step only) the item hurts the party unless it is a returning weapon; if it is
+   flying it hits the monsters there (breaking the thrower's invisibility; the item stops); a wall stops it just in
+   front of the wall; fiery oil explodes (missile 8); items 0x58 and 0x5a that hit something in state 1 are finished.
+   A returning weapon (axe of hurling, dagger of throwing) whose outward flight ended turns
+   around (direction + 180, new range from the item weight and the thrower's strength, flying again) and, when its
+   return flight ends, is given back to the thrower (member_give_item). Returns 1 when the item is finished (it hit,
+   exploded or was returned), otherwise 0. `from_world_step` is 0 for the first step made by thrown_item_launch. */
+int thrown_item_step(struct thrown_view *item, int from_world_step)
 {
-    int db, da, r, hit, d;
-    short t;
-    r = 0;
-    if (p->timer) {
-        move_step_vector(&da, &db, 0xc000, p->dir);
-        p->row += db;
-        t = ((short *)p)[1] * B00075618_b1.width;
-        p->col += da;
-        p->s = t + ((short *)p)[3];
-        if (move_can_stand_at(p->row, p->col, 0x190) == 0) {
+    int d_row, d_col, result, hit, facing;
+    short row_offset;
+    result = 0;
+    if (item->timer) {
+        move_step_vector(&d_col, &d_row, 0xc000, item->dir);
+        item->row += d_row;
+        row_offset = ((short *)item)[1] * B00075618_b1.width;
+        item->col += d_col;
+        item->cell = row_offset + ((short *)item)[3];
+        if (move_can_stand_at(item->row, item->col, 0x190) == 0) {
             hit = 0;
-            if (flag && p->type != 0x59 && p->type != 0x57) missile_hit_party(p, r);
-            if (p->busy) {
-                hit = missile_hit_monsters(p, 0) == 0;
+            if (from_world_step && item->type != ITEM_RETURNING_DAGGER && item->type != ITEM_RETURNING_AXE) missile_hit_party(item, result);
+            if (item->busy) {
+                hit = missile_hit_monsters(item, 0) == 0;
                 if (hit) {
-                    party_break_invisibility(p->owner);
-                    p->busy = 0;
+                    party_break_invisibility(item->owner);
+                    item->busy = 0;
                 }
             }
-            if (g_level_map[(unsigned short)p->s].wall) {
-                p->row -= db;
-                t = ((short *)p)[1] * B00075618_b1.width;
-                p->col -= da;
-                p->busy = 0;
-                p->s = t + ((short *)p)[3];
+            if (g_level_map[(unsigned short)item->cell].wall) {
+                item->row -= d_row;
+                row_offset = ((short *)item)[1] * B00075618_b1.width;
+                item->col -= d_col;
+                item->busy = 0;
+                item->cell = row_offset + ((short *)item)[3];
             }
-            if ((flag || hit) && p->type == 0x41) {
-                r = 1;
-                p->busy = 0;
-                missile_launch(8, 0, -1, p->row, p->col);
+            if ((from_world_step || hit) && item->type == ITEM_FIERY_OIL) {
+                result = 1;
+                item->busy = 0;
+                missile_launch(8, 0, -1, item->row, item->col);
             }
-            if ((p->type == 0x58 || p->type == 0x5aU) && hit && p->st == 1) { /* TODO types: an unsigned constant (another CONVERT than 0x58's) keeps the original's reload of p->type */
-                r = 1;
-                p->st = 0;
+            if ((item->type == 0x58 || item->type == 0x5aU) && hit && item->st == 1) { /* STANDIN: the unsigned constant 0x5aU (another conversion than 0x58's) only reproduces the original reload of item->type; types 0x58 / 0x5a are the item ids next to the returning weapons, meaning not established */
+                result = 1;
+                item->st = 0;
             }
         }
-        p->timer--;
-    } else p->busy = 0;
-    if ((p->type == 0x59 || p->type == 0x57) && !p->busy) {
-        if (p->st) {
-            d = (p->dir + 0xb4) % 0x168;
-            p->dir = d;
-            p->st = 0;
-            d += 0x16;
-            if (d >= 0x168) d -= 0x168;
-            p->face = 8 - d / 0x2d;
-            p->timer = 0x1e - ((unsigned char *)g_item_types)[p->type * 0x41 + 0x30] / 10 * 10;
-            p->timer /= 2;
-            if (p->timer < 0) p->timer = 0;
-            p->timer = (p->timer * M00071913_a2[p->owner * MEMBER_SIZE] + 9) / 0x12;
-            p->busy = 1;
+        item->timer--;
+    } else item->busy = 0;
+    if ((item->type == ITEM_RETURNING_DAGGER || item->type == ITEM_RETURNING_AXE) && !item->busy) {
+        if (item->st) {
+            facing = (item->dir + ANGLE_HALF) % ANGLE_FULL;
+            item->dir = facing;
+            item->st = 0;
+            facing += ANGLE_HALF_SECTOR;
+            if (facing >= ANGLE_FULL) facing -= ANGLE_FULL;
+            item->face = 8 - facing / ANGLE_SECTOR;
+            item->timer = 0x1e - ((unsigned char *)g_item_types)[item->type * 0x41 + 0x30] / 10 * 10;
+            item->timer /= 2;
+            if (item->timer < 0) item->timer = 0;
+            item->timer = (item->timer * CURRENT_STRENGTH[item->owner * MEMBER_SIZE] + 9) / 0x12;
+            item->busy = 1;
         } else {
-            member_give_item(p->type, p->side, p->owner);
-            r = 1;
-            g_portrait_dirty[p->owner] = 1;
+            member_give_item(item->type, item->side, item->owner);
+            result = 1;
+            g_portrait_dirty[item->owner] = 1;
         }
     }
-    return r;
+    return result;
 }
 
-#undef M00071913_a2
+#undef CURRENT_STRENGTH
 #undef missile_hit_monsters
 #undef missile_hit_party
-/* ---- from build/var/mod/parts/p33b38.c */
-extern int thrown_item_step(struct O *p, int flag); /* module prototype */
-/* thrown_item_launch @ 00033b38: throw item it from (x, y) (16.16) in direction ang by party member who (-1: none): add a flying object and step it until it stops */
- 
+extern int thrown_item_step(struct thrown_view *item, int from_world_step); /* module prototype */
+
 #include "world.h"
-#define M000718e0_iO ((char *)&g_party)
-#define M00071913_a2 ((unsigned char *)&g_member0_abilities)
+#define CURRENT_STRENGTH ((unsigned char *)&g_member0_abilities)
 void *memmove(void *, const void *, unsigned);
 extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
-extern struct FO g_floor_items[];
+extern struct floor_item_view g_floor_items[];
 #define g_floor_item1 ((char *)((char *)&g_floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
     extern int g_snd_base_world;
-struct FB { unsigned short lo : 3, d3 : 3, mid : 3, fly : 1, flag : 1, own : 3, top : 2; };
-struct FO { int x, y, dir; short cell, item, z, pw; struct FB fb; };
-extern struct FO g_floor_items[];
-void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
+struct floor_item_state { unsigned short lo : 3, face : 3, mid : 3, flying : 1, identified : 1, owner : 3, state : 2; };
+/* Floor item record as seen by the throwing code: 16.16 row and column, direction, map cell, item id, depth, range in
+   steps, state bits. */
+struct floor_item_view { int row, col, dir; short cell, item, z, range; struct floor_item_state state; };
+extern struct floor_item_view g_floor_items[];
+/* Throw `item` (identified flag `identified`) from the 16.16 position (row, col) in direction `angle` (degrees)
+   by party member `thrower` (-1: nobody): appends a flying floor item to the list (dropping the oldest when the list
+   is full), gives it a range (30 minus the item weight rounded down to tens, halved, scaled by the thrower's
+   strength / 18; unlimited for arrows and bullets) and a sprite facing (reversed for some item kinds), then steps it
+   while it is near the party until it stops; an item that ended at once is removed again. Queues the throw sound. */
+void thrown_item_launch(int item, int identified, int angle, int thrower, int row, int col)
 {
-    struct FO *e;
-    if (B00075618_b1.n_floor_items == 300) {
+    struct floor_item_view *entry;
+    if (B00075618_b1.n_floor_items == FLOOR_ITEM_MAX) {
         memmove(g_floor_items, g_floor_item1, 0x19b2);
         B00075618_b1.n_floor_items = 299;
     }
-    e = (struct FO *)(B00075618_b1.n_floor_items * 0x16 + (int)g_floor_items);
-    e->x = x;
-    e->y = y;
-    e->cell = (short)(((short *)&x)[1] * B00075618_b1.width) + ((short *)&y)[1];
-    e->z = 0;
-    e->dir = ang;
-    e->fb.mid = 0;
-    e->fb.flag = flag;
-    e->item = it;
-    e->fb.own = who;
-    if (it == 0x59 || it == 0x57) e->fb.top = 1;
-    else e->fb.top = 0;
-    e->pw = 0x1e - *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x30) / 10 * 10;
-    e->pw /= 2;
-    if (e->pw < 0) e->pw = 0;
-    if (who != -1) e->pw = (e->pw * M00071913_a2[who * MEMBER_SIZE] + 9) / 0x12;
-    if (*(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xf || *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xd) e->pw = 0x7fff;
+    entry = (struct floor_item_view *)(B00075618_b1.n_floor_items * 0x16 + (int)g_floor_items);
+    entry->row = row;
+    entry->col = col;
+    entry->cell = (short)(((short *)&row)[1] * B00075618_b1.width) + ((short *)&col)[1];
+    entry->z = 0;
+    entry->dir = angle;
+    entry->state.mid = 0;
+    entry->state.identified = identified;
+    entry->item = item;
+    entry->state.owner = thrower;
+    if (item == ITEM_RETURNING_DAGGER || item == ITEM_RETURNING_AXE) entry->state.state = 1;
+    else entry->state.state = 0;
+    entry->range = 0x1e - *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x30) / 10 * 10;
+    entry->range /= 2;
+    if (entry->range < 0) entry->range = 0;
+    if (thrower != -1) entry->range = (entry->range * CURRENT_STRENGTH[thrower * MEMBER_SIZE] + 9) / 0x12;
+    if (*(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_ARROW || *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_BULLET) entry->range = 0x7fff;
     B00075618_b1.n_floor_items++;
-    ang += 0x16;
-    e->fb.fly = 1;
-    if (ang >= 0x168) ang -= 0x168;
-    e->fb.d3 = 8 - ang / 0x2d;
-    if ((it >= 0x24 && it <= 0x25) || (it >= 0xf4 && it <= 0xf7) || it == 0x2a || (it >= 0x100 && it <= 0x101) || it == 0x65 || it == 0x69 || *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xf)
-        e->fb.d3 = (e->fb.d3 + 4) & 7;
+    angle += ANGLE_HALF_SECTOR;
+    entry->state.flying = 1;
+    if (angle >= ANGLE_FULL) angle -= ANGLE_FULL;
+    entry->state.face = 8 - angle / ANGLE_SECTOR;
+    if ((item >= 0x24 && item <= 0x25) || (item >= 0xf4 && item <= 0xf7) || item == 0x2a || (item >= 0x100 && item <= 0x101) || item == 0x65 || item == 0x69 || *(unsigned char *)(((char *)g_item_types) + item * 0x41 + 0x2f) == ITEM_CLASS_ARROW)
+        entry->state.face = (entry->state.face + 4) & 7;
     do {
-        if (!move_point_near_party(e->x, e->y)) break;
-        if (thrown_item_step(e, 0) == 1) {
+        if (!move_point_near_party(entry->row, entry->col)) break;
+        if (thrown_item_step((struct thrown_view *)entry, 0) == 1) {
             B00075618_b1.n_floor_items--;
             break;
         }
-    } while (e->fb.fly);
+    } while (entry->state.flying);
     snd_sfx_queue(g_snd_base_world + 1, 0xff, 1, 3);
 }
 
-#undef M000718e0_iO
-#undef M00071913_a2
-/* ---- from build/var/mod/parts/p33d84.c */
- /* module prototype */
-/* thrown_item_throw @ 00033d84 */
+#undef CURRENT_STRENGTH
 
 extern int g_party_x, g_party_y;
-void thrown_item_throw(int a, int b, int dir, int d4)
+/* Throw `item` (identified flag `identified`) by party member `thrower` from the party position towards screen
+   column `screen_col` (0x80 = straight ahead; one degree per three columns). */
+void thrown_item_throw(int item, int identified, int screen_col, int thrower)
 {
-    int d = g_party_facing - (dir - 0x80) / 3;
-    if (d < 0) d += 360;
-    if (d >= 360) d -= 360;
-    thrown_item_launch(a, b, d, d4, g_party_y, g_party_x);
+    int angle = g_party_facing - (screen_col - 0x80) / 3;
+    if (angle < 0) angle += ANGLE_FULL;
+    if (angle >= ANGLE_FULL) angle -= ANGLE_FULL;
+    thrown_item_launch(item, identified, angle, thrower, g_party_y, g_party_x);
 }
 
-/* ---- module data _DATA 0005d89c-0005d8c0 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */
+/* Module data (spell panel state and messages). */
 char *g_spell_msg_casts = "%s CASTS ";
 char *g_spell_msg_fails = "THE INCANTATION FAILS";
 char *g_spell_msg_aborted = "THE SPELL IS ABORTED";
@@ -450,4 +495,3 @@ int g_spellpanel_member_1 = 0;   /* type from another module's declaration */
 int g_spellpanel_count[2] = { 0 };
 int g_spellpanel_busy_until[1] = { 0 };
 unsigned g_spellpanel_busy_until_1 = 0;   /* type from another module's declaration */
-/* ---- end of module data _DATA */
