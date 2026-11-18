@@ -200,7 +200,7 @@ extern int pf_file_seek(int, int, int); extern int DAT_00057f7c, DAT_00057f88;
 void *memset(void *, int, unsigned);
 extern void pf_file_read(void *, unsigned, int), pf_video_fill_rect(int, int, int, int, int), FUN_00039234(unsigned char *);
 extern void FUN_00037bd8(int), FUN_00037aec(int), FUN_00037b84(int), FUN_00038dcc(int), FUN_00038ef0(void), FUN_00039008(int), FUN_00038f58(int), FUN_00038e58(int, int, int);
-extern void FUN_00038110(int, int, int, int), FUN_000246b8(int), FUN_0002c368(void *, int);
+extern void FUN_00038110(int, int, int, int), FUN_000246b8(int), res_string_get(void *, int);
 extern int DAT_00057f7c, DAT_00057f88, DAT_00057f78, DAT_00057fa4, DAT_00057fa8, DAT_0005c050, B000758d0_jK;
 extern unsigned char DAT_00057f80, DAT_00057f8c, DAT_0005c355[], DAT_0005759c[];
 void FUN_000235c4(void)
@@ -251,7 +251,7 @@ void FUN_000235c4(void)
             pf_video_fill_rect(0x140, 0, 0x50, 0x140, 0);
             DAT_00057fa4 = 0;
         } else {
-            FUN_0002c368(DAT_0005759c, a + 0x324);
+            res_string_get(DAT_0005759c, a + 0x324);
             DAT_00057fa4 = 1;
         }
         break;
@@ -311,7 +311,7 @@ int FUN_00023834(void)
 #include <string.h>
 #define DAT_0005759c ((char *)DAT_0005759c)
 extern char DAT_0005f061[], *DAT_00057f74; extern unsigned char DAT_0005c054[];
-extern int pf_file_open_read(char *); extern void FUN_000425b0(unsigned char *, int, int, char *, int), FUN_00039234(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
+extern int pf_file_open_read(char *); extern void pal_load(unsigned char *, int, int, char *, int), FUN_00039234(unsigned char *), sys_fatal(char *), pf_file_seek(int, int, int);
 int FUN_000239ac(int n)
 {
     char name[11] = "CINE00.ANM"; int fh;
@@ -322,7 +322,7 @@ int FUN_000239ac(int n)
     strcat(DAT_0005759c, name);
     fh = pf_file_open_read(DAT_0005759c);
     if (fh == -1) {
-        FUN_000425b0(DAT_0005c054, 0, 0, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, 0, "COLORS", 0x100);
         FUN_00039234(DAT_0005c054);
         strcat(DAT_0005759c, DAT_00057f74);
         sys_fatal(DAT_0005759c);
@@ -397,7 +397,7 @@ extern void FUN_000231dc(void); /* module prototype */
 /* FUN_00023c88 @ 00023c88: end the cut scene: close its file, restore the game screen, place the party where the scene leads, restart the music s (vol v, pan p, fade f) */
 void *memset(void *, int, unsigned);
 extern void mem_free(void *), pf_file_close(int), FUN_0001ec1c(void), FUN_00037ff0(void), FUN_00038dcc(int), FUN_00030294(void), FUN_00039234(unsigned char *), FUN_0002a288(void);
-extern void FUN_0002c124(int), FUN_00038ef0(void), FUN_00038ce8(void), FUN_000281b4(int), FUN_00025050(int), FUN_000425b0(unsigned char *, int, int, char *, int);
+extern void FUN_0002c124(int), FUN_00038ef0(void), FUN_00038ce8(void), FUN_000281b4(int), FUN_00025050(int), pal_load(unsigned char *, int, int, char *, int);
 extern void FUN_00039008(int), FUN_00038f58(int), FUN_00038e58(int, int, int), FUN_0002f8fc(void), FUN_00029cf4(void);
 extern int FUN_00039050(void);
  extern int DAT_00057f7c, DAT_0005c658, DAT_0005c034;
@@ -437,7 +437,7 @@ void FUN_00023c88(int sc, int s, int v, int f, int p)
         break;
     }
     if (sc != 0 && sc != 12) {
-        FUN_000425b0(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
         FUN_00039234(DAT_0005c054);
         if (s != -2) {
             if (FUN_00039050() != -1) { FUN_00038dcc(0x9c4); FUN_00038ef0(); }

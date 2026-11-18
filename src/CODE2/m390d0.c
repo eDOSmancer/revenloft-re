@@ -332,11 +332,11 @@ void FUN_00039738(void *dst) { memcpy(dst, DAT_0005ef55, 16); }
 
 
 
-extern unsigned char *FUN_0003f29c(int, int); extern void sys_idle(void);
+extern unsigned char *res_get(int, int); extern void sys_idle(void);
 /* FUN_0003975c: draw image (id, sub) at (x, y) on page pg when it exists */
 void FUN_0003975c(int pg, int x, int y, int id, int sub)
 {
-    unsigned char *img = FUN_0003f29c(id, sub);
+    unsigned char *img = res_get(id, sub);
     if (!img) return;
     pf_video_blit(pg, x, y, img);
     sys_idle();
@@ -348,7 +348,7 @@ void FUN_0003975c(int pg, int x, int y, int id, int sub)
 /* ---- from build/var/mod/parts/p3978c.c */
 extern int FUN_00039414(int pg, int x, int y, unsigned char *img, int *c); /* module prototype */
 #define FUN_00039414 ((int (*)(int, int, int, int, struct S24 *))FUN_00039414)
-#define FUN_0003f29c ((int (*)(int, int))FUN_0003f29c)
+#define res_get ((int (*)(int, int))res_get)
 /* FUN_0003978c: draw image (id d, sub e) at (b, c) on page a with a clip record from the nesting stack; returns FUN_00039414's
    result like its sibling FUN_000398b4. Matched 2026-11-11 (tie round, found with the 2002 instrument tools/ow1cc.sh): the
    kept result r is one more conflict node, which changes the ShellSort order of the tied temporaries n*24 and p (savings 4
@@ -359,30 +359,30 @@ extern int DAT_0005efd4; extern struct S24 DAT_0005ef74[];
 int FUN_0003978c(int a, int b, int c, int d, int e)
 {
     struct S24 *p = &DAT_0005ef74[DAT_0005efd4++];
-    int r = FUN_00039414(a, b, c, FUN_0003f29c(d, e), p);
+    int r = FUN_00039414(a, b, c, res_get(d, e), p);
     DAT_0005efd4--;
     return r;
 }
 
 #undef FUN_00039414
-#undef FUN_0003f29c
+#undef res_get
 /* ---- from build/var/mod/parts/p397d0.c */
-#define FUN_0003f29c ((int (*)(int, int))FUN_0003f29c)
+#define res_get ((int (*)(int, int))res_get)
 /* FUN_000397d0 @ 000397d0 */
  extern void FUN_0003e488(int, int, int);
 extern int DAT_0005efd4;
 void FUN_000397d0(int a, int b, int c, int d)
 {
-    int r = FUN_0003f29c(c, d);
+    int r = res_get(c, d);
     if (r) { DAT_0005efd4++; FUN_0003e488(a, b, r); DAT_0005efd4--; }
 }
 
-#undef FUN_0003f29c
+#undef res_get
 /* ---- from build/var/mod/parts/p39804.c */
 extern int FUN_00039414(int pg, int x, int y, unsigned char *img, int *c); /* module prototype */
 #define FUN_00039414 ((void (*)(int, int, int, int, struct S24 *))FUN_00039414)
 #define pf_video_blit_shaded ((void (*)(int, int, int, unsigned char *, unsigned char))pf_video_blit_shaded)
-#define FUN_0003f29c ((unsigned char *(*)(int, int))FUN_0003f29c)
+#define res_get ((unsigned char *(*)(int, int))res_get)
 /* FUN_00039804 @ 00039804 */
 /* struct S24: defined above */
 
@@ -400,7 +400,7 @@ extern int DAT_0005efd4; extern struct S24 DAT_0005ef74[];
 /* FUN_00039838: draw image (id, sub) at (x, y) on page pg in colour c when it exists */
 void FUN_00039838(int pg, int x, int y, int id, int sub, unsigned char c)
 {
-    unsigned char *img = FUN_0003f29c(id, sub);
+    unsigned char *img = res_get(id, sub);
     if (!img) return;
     pf_video_blit_shaded(pg, x, y, img, c);
     sys_idle();
@@ -408,29 +408,29 @@ void FUN_00039838(int pg, int x, int y, int id, int sub, unsigned char c)
 
 #undef FUN_00039414
 #undef pf_video_blit_shaded
-#undef FUN_0003f29c
+#undef res_get
 /* ---- from build/var/mod/parts/p3986c.c */
 extern int FUN_00039564(int pg, int x, int y, unsigned char *img, unsigned char c, struct R *r); /* module prototype */
 #define FUN_00039564 ((void (*)(int, int, int, int, int, struct S24 *))FUN_00039564)
-#define FUN_0003f29c ((int (*)(int, int))FUN_0003f29c)
+#define res_get ((int (*)(int, int))res_get)
 /* FUN_0003986c @ 0003986c */
 /* struct S24: defined above */
  
 extern int DAT_0005efd4; extern struct S24 DAT_0005ef74[];
 void FUN_0003986c(int a, int b, int c, int d, int e, unsigned char g)
 {
-    FUN_00039564(a, b, c, FUN_0003f29c(d, e), g, &DAT_0005ef74[DAT_0005efd4++]);
+    FUN_00039564(a, b, c, res_get(d, e), g, &DAT_0005ef74[DAT_0005efd4++]);
     DAT_0005efd4--;
 }
 
 #undef FUN_00039564
-#undef FUN_0003f29c
+#undef res_get
 /* ---- from build/var/mod/parts/p398b4.c */
 extern int FUN_00039564(int pg, int x, int y, unsigned char *img, unsigned char c, struct R *r); /* module prototype */
 #define DAT_0005ef74 ((struct R *)DAT_0005ef74)
 #define FUN_00039564 ((int (*)(int, int, int, int, unsigned char, struct R *))FUN_00039564)
 #define pf_video_blit_remap ((void (*)(int, int, int, unsigned char *, int))pf_video_blit_remap)
-#define FUN_0003f29c ((unsigned char *(*)(int, int))FUN_0003f29c)
+#define res_get ((unsigned char *(*)(int, int))res_get)
 /* FUN_000398b4 @ 000398b4: clipped sprite draw with a clip record from the nesting stack */
 /* struct R: defined above */
   extern int DAT_0005efd4;
@@ -447,7 +447,7 @@ int FUN_000398b4(int pg, int x, int y, int img, unsigned char c)
 /* FUN_000398f0: draw image (id, sub) at (x, y) on page pg with colour remap c when it exists */
 void FUN_000398f0(int pg, int x, int y, int id, int sub, int c)
 {
-    unsigned char *img = FUN_0003f29c(id, sub);
+    unsigned char *img = res_get(id, sub);
     if (!img) return;
     pf_video_blit_remap(pg, x, y, img, c);
     sys_idle();
@@ -456,7 +456,7 @@ void FUN_000398f0(int pg, int x, int y, int id, int sub, int c)
 #undef DAT_0005ef74
 #undef FUN_00039564
 #undef pf_video_blit_remap
-#undef FUN_0003f29c
+#undef res_get
 
 /* ---- module data _DATA 0005ef3c-0005efe0 (docs/data/dataown.CODE2.csv: range given by hand, see docs/MODULES.md Data round), generated by tools/data2c.py */
 #undef DAT_0005ef3f

@@ -19,7 +19,7 @@ extern struct QZ DAT_000582cc[]; extern struct GS *DAT_0005f050; extern int DAT_
 extern int B000758dc_cl; extern char DAT_0005759c[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *FUN_00040070(int, int, int, int, int);
 extern void FUN_0002aacc(void), FUN_00030294(void), FUN_0002a288(void), FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), pf_video_fill_rect(int, int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), FUN_000425b0(unsigned char *, int, int, char *, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void FUN_0003975c(int, int, int, int, int), pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void pf_video_blit(int, int, int, void *), FUN_00040508(int, int, int, char *, int), FUN_00040354(int, int), FUN_0002a8c8(int, int, int, int, int), FUN_000305b4(int);
 void FUN_00028d90(void)
 {
@@ -59,8 +59,8 @@ void FUN_00028d90(void)
         do {
             if (redraw) {
                 if (!loaded) {
-                    FUN_000425b0(DAT_0005c054, 0, 0, "COLORS", 0x100);
-                    FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                    pal_load(DAT_0005c054, 0, 0, "COLORS", 0x100);
+                    pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
                     loaded = 1;
                 }
                 FUN_000391b0(DAT_0005c050);
@@ -89,7 +89,7 @@ void FUN_00028d90(void)
         if (!strcmp(buf, DAT_000582cc[q].ans)) break;
         tries++;
     } while (tries < 3);
-    FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
     if (tries == 3) FUN_000305b4(-1);
 }
 
@@ -174,10 +174,10 @@ void FUN_00029378(void)
 /* ---- from build/var/mod/parts/p2942c.c */
 #define DAT_0005880d ((char *)DAT_0005880d)
 /* FUN_0002942c @ 0002942c: load the 0x1614-byte table from resource B000758dc_cl + 0x2f */
-void *memmove(void *, const void *, unsigned); extern void *FUN_0003f29c(int, int); extern int B000758dc_cl; 
+void *memmove(void *, const void *, unsigned); extern void *res_get(int, int); extern int B000758dc_cl; 
 void FUN_0002942c(void)
 {
-    void *p = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
+    void *p = res_get(B000758dc_cl + 0x2f, 0);
     memmove(DAT_0005880d, p, 0x1614);
 }
 
@@ -190,8 +190,8 @@ void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigne
 struct ME { int x, y, lim; };
 extern struct ME DAT_00058290[4];
 extern void mouse_init_cursor(void), FUN_0002a288(void), FUN_00030294(void), FUN_0002aacc(void), FUN_000305b4(int), FUN_00038ce8(void), FUN_0002ea78(void);
-extern int mouse_poll_buttons(void), FUN_00023ef8(int), FUN_00017b94(void); extern void *FUN_0003f29c(int, int);
-extern void FUN_000425b0(unsigned char *, int, int, char *, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int mouse_poll_buttons(void), FUN_00023ef8(int), FUN_00017b94(void); extern void *res_get(int, int);
+extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_00039234(unsigned char *);
 extern unsigned char DAT_0005c054[], DAT_0005880d[], DAT_00059e39, DAT_0005c02c, DAT_0005c02b; extern int B00064090_dP, B00064094_eL;
 extern int DAT_0005c050, B000758dc_cl; extern short DAT_00059e31, DAT_00059e33; 
@@ -216,42 +216,42 @@ void FUN_00029464(void)
                 memset(DAT_0005c054, 0, 0x300);
                 FUN_00039234(DAT_0005c054);
                 FUN_00030294();
-                FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
+                pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
                 FUN_000292cc();
                 sel = -1;
-                FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 break;
             case 1:
-                FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
-                p = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
+                pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                p = res_get(B000758dc_cl + 0x2f, 0);
                 memmove(DAT_0005880d, p, 0x1614);
                 FUN_0002aacc();
                 FUN_00030294();
                 FUN_0002a288();
-                FUN_000425b0(DAT_0005c054, 0, 0, "COLORS", 0x100);
+                pal_load(DAT_0005c054, 0, 0, "COLORS", 0x100);
                 FUN_00039234(DAT_0005c054);
                 done = FUN_00017b94() == 0;
                 if (done) {
                     DAT_0005c02c = B00064090_dP;
                     DAT_0005c02b = B00064094_eL;
-                    p = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
+                    p = res_get(B000758dc_cl + 0x2f, 0);
                 memmove(DAT_0005880d, p, 0x1614);
                     continue;
                 }
-                FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
-                FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
+                pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
                 FUN_00029378();
                 FUN_000292cc();
-                FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 break;
             case 2:
-                FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
-                p = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
+                pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                p = res_get(B000758dc_cl + 0x2f, 0);
                 memmove(DAT_0005880d, p, 0x1614);
                 FUN_000305b4(10);
                 break;
             case 3:
-                FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
                 FUN_00038ce8();
                 FUN_000305b4(0);
                 break;
@@ -272,8 +272,8 @@ void FUN_00029464(void)
         sel = n;
     } while (done != 1);
     if (sel != 1) {
-        FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
-        p = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
+        pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
+        p = res_get(B000758dc_cl + 0x2f, 0);
                 memmove(DAT_0005880d, p, 0x1614);
     }
 }
@@ -281,8 +281,8 @@ void FUN_00029464(void)
 /* ---- from build/var/mod/parts/p297b8.c */
 #define pf_video_blit ((void (*)(int, int, int, unsigned char *))pf_video_blit)
 /* FUN_000297b8 @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
-extern void FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), sys_frame_mark(void), sys_wait_ticks(unsigned, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
-extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *FUN_0003f29c(int, int);
+extern void FUN_000391b0(unsigned char), FUN_000391c8(unsigned char), sys_frame_mark(void), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
+extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
 extern int DAT_0005c050, B000758dc_cl; extern unsigned char DAT_0005c054[];
 int FUN_000297b8(void)
 {
@@ -293,11 +293,11 @@ int FUN_000297b8(void)
     for (k = 0; k < 0x52; k++) {
         sys_frame_mark();
         t = pf_ticks() + 0x12;
-        img = FUN_0003f29c(B000758dc_cl + 0x7e + k, 0);
+        img = res_get(B000758dc_cl + 0x7e + k, 0);
         if (k == 0) {
             pf_video_blit(0, 0, 0, img);
             sys_wait_ticks(0x12, 0);
-            FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
         } else {
             img[8] = 0xff;
             pf_video_blit(0, 0, 0, img);
@@ -323,7 +323,7 @@ extern void FUN_00029464(void); /* module prototype */
 #define FUN_000391c8 ((void (*)(int))FUN_000391c8)
 /* FUN_00029888 @ 00029888: play the intro (logo, title cards with timed waits, ESC skips) unless the config disables it, then restore the palette and start the main menu */
 void *memset(void *, int, unsigned);
-extern void sys_quit_enable(void), FUN_00039234(unsigned char *), FUN_000425b0(unsigned char *, int, int, char *, int), FUN_00030294(void), FUN_00038ce8(void), FUN_00038e58(int, int, int), sys_wait_ticks(unsigned, int), FUN_0003e510(int, int, int, int), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0003ecb4(int, int);
+extern void sys_quit_enable(void), FUN_00039234(unsigned char *), pal_load(unsigned char *, int, int, char *, int), FUN_00030294(void), FUN_00038ce8(void), FUN_00038e58(int, int, int), sys_wait_ticks(unsigned, int), FUN_0003e510(int, int, int, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), res_load(int, int);
 extern int FUN_00023ef8(int), pf_key_peek(void);
 extern unsigned pf_ticks(void);
 extern unsigned char DAT_0005c02c, DAT_0005c02b, DAT_0005c054[];
@@ -342,7 +342,7 @@ void FUN_00029888(void)
     if (!DAT_0005f050[0x72]) {
         memset(DAT_0005c054, 0, 0x300);
         FUN_00039234(DAT_0005c054);
-        FUN_000425b0(DAT_0005c054, 0, 0, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, 0, "COLORS", 0x100);
         FUN_000391b0(((unsigned char)DAT_0005c050) ^ 1);
         FUN_000391c8(((unsigned char)DAT_0005c050) ^ 1);
         FUN_00030294();
@@ -363,11 +363,11 @@ void FUN_00029888(void)
             FUN_00038e58(0x2c, 1, 0x9c4);
             sys_wait_ticks(0x78, 0);
             FUN_00030294();
-            FUN_000425b0(DAT_0005c054, 0, 0xe, "COLORS.", 0x100);
+            pal_load(DAT_0005c054, 0, 0xe, "COLORS.", 0x100);
             t = pf_ticks() + 0x78;
             FUN_0003e510(0x8f, 0x28, B000758dc_cl + 0x4f, 0);
-            FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
-            FUN_0003ecb4(B000758dc_cl + 0x50, 0);
+            pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            res_load(B000758dc_cl + 0x50, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
@@ -375,12 +375,12 @@ void FUN_00029888(void)
                 }
         }
         if (!skip) {
-            FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_00030294();
             t = pf_ticks() + 0x6a;
             FUN_0003e510(0x8a, 0x24, B000758dc_cl + 0x50, 0);
-            FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
-            FUN_0003ecb4(B000758dc_cl + 0x51, 0);
+            pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            res_load(B000758dc_cl + 0x51, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
@@ -388,27 +388,27 @@ void FUN_00029888(void)
                 }
         }
         if (!skip) {
-            FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
             FUN_00030294();
             t = pf_ticks() + 0x79;
-            FUN_000425b0(DAT_0005c054, 0, 9, "COLORS", 0x100);
+            pal_load(DAT_0005c054, 0, 9, "COLORS", 0x100);
             FUN_0003e510(0, 0, B000758dc_cl + 0x51, 0);
-            FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
-            FUN_0003ecb4(B000758dc_cl + 0x52, 0);
+            pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            res_load(B000758dc_cl + 0x52, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
                     break;
                 }
         }
-        FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+        pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
         FUN_00030294();
-        FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
         if (!skip) {
             t = pf_ticks() + 0x37;
-            FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
+            pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
             FUN_0003e510(0, 0, B000758dc_cl + 0x52, 0);
-            FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+            pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
@@ -418,7 +418,7 @@ void FUN_00029888(void)
         if (!skip) FUN_000291c0();
         else FUN_00038ce8();
     }
-    FUN_000425b0(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
+    pal_load(DAT_0005c054, 0, 0xc, "COLORS", 0x100);
     FUN_00039234(DAT_0005c054);
     FUN_00029464();
 }

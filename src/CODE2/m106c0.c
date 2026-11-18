@@ -379,7 +379,7 @@ void FUN_000111a8(void)
 /* ---- from build/var/mod/parts/p11228.c */
 /* FUN_00011228 @ 00011228: draw the scroll text records that fall inside the visible window (vertical text, CR = next column) */
 struct REC { short x, y, n; };
-extern char *FUN_0003f29c(int, int); extern void FUN_000396c0(int, int, int, int), FUN_00039804(int, int, int, int); extern int FUN_000402cc(char *, int, int);
+extern char *res_get(int, int); extern void FUN_000396c0(int, int, int, int), FUN_00039804(int, int, int, int); extern int FUN_000402cc(char *, int, int);
 extern char DAT_00055760[];
 void FUN_00011228(int a, int b)
 {
@@ -389,7 +389,7 @@ void FUN_00011228(int a, int b)
     x1 = x0 + 0x184;
     y1 = b5 + 0xec;
     p = DAT_00055760;
-    font = FUN_0003f29c(1, 0);
+    font = res_get(1, 0);
     FUN_000396c0(6, 4, 0x189, 0xef);
     while (1) {
         q = (struct REC *)p;
@@ -429,7 +429,7 @@ extern void FUN_000111a8(void); /* module prototype */
 extern void FUN_00011228(int a, int b); /* module prototype */
 /* FUN_0001139c @ 0001139c: redraw automap cells x0..x0+w-1, y0..y0+h-1 (floors, then walls), the coordinates, and with t the area title */
 #include "world.h"
-extern void FUN_0002c368(unsigned char *, int), FUN_00040508(int, int, int, unsigned char *, int);
+extern void res_string_get(unsigned char *, int), FUN_00040508(int, int, int, unsigned char *, int);
  extern unsigned char DAT_00055fd9, DAT_00056058[]; extern int B0006274c_dc;
 void FUN_0001139c(int x0, int y0, int w, int h, int t)
 {
@@ -451,7 +451,7 @@ void FUN_0001139c(int x0, int y0, int w, int h, int t)
     }
     if (DAT_00055fd9) FUN_00011228(x0, y0);
     if (t) {
-        if (!DAT_00056058[0]) FUN_0002c368(DAT_00056058, B0006274c_dc + 0x26d);
+        if (!DAT_00056058[0]) res_string_get(DAT_00056058, B0006274c_dc + 0x26d);
         FUN_00040508(0x26, 4, 0xec, DAT_00056058, 1);
     }
     if (t) FUN_000110c4();
@@ -462,7 +462,7 @@ void FUN_0001139c(int x0, int y0, int w, int h, int t)
 /* FUN_00011558 @ 00011558: build the automap: classify every cell (party marker, unexplored, wall kinds, doors, open floor next to explored floor) into DAT_00051760 */
 #include "world.h"
 #define M000698e0_b7 ((struct T *)&B000698e0_b7)
-#define FUN_0002c368 ((void (*)(char *, int))FUN_0002c368)
+#define res_string_get ((void (*)(char *, int))res_string_get)
 struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
 
 
@@ -545,7 +545,7 @@ void FUN_00011834(void)
         for (x = 0; x < 0x190; x += 0x10) FUN_0003975c((unsigned)rand() * 4 >> 15, x, y, B000758dc_cl + 0x35, 0);
     for (k = 0, x = 0x1a, n = 0xe2; k < 0xd; k++, n++) {
         if (k == 9 && B00075618_b1.solo != 0xff) continue;
-        FUN_0002c368(DAT_0005769c, n);
+        res_string_get(DAT_0005769c, n);
         FUN_0003975c(DAT_00055fcc[k], x, 0xf6, B000758dc_cl + 0x34, 0);
         FUN_0004060c(x, 0xff, DAT_0005769c, 1);
         x += 10;
@@ -635,7 +635,7 @@ void FUN_00011c50(char *s, int c, int n)
 }
 
 #undef M000698e0_b7
-#undef FUN_0002c368
+#undef res_string_get
 #undef W
 #undef H
 #undef OPEN
@@ -777,7 +777,7 @@ extern int mouse_poll_buttons(void);
 extern void FUN_000391b0(unsigned char), FUN_00032d70(void), FUN_0002aacc(void);
 extern void FUN_0003e590(unsigned char), pf_video_copy_page(unsigned char), FUN_0003e5d4(void), FUN_0002a288(void);
 extern void *FUN_00040070(int, int, int, int, int);
-extern void FUN_00040040(void *);
+extern void res_sprite_free(void *);
 
 extern short DAT_00059e31, DAT_00059e33;
 extern short DAT_00055f82, DAT_00055f84, DAT_00055f86, DAT_00055f88;
@@ -810,7 +810,7 @@ void FUN_0001207c(void)
                 p = FUN_00040070(DAT_00059e31, y, n * 12, 0x140 - y, 0xff);
                 FUN_0003e5d4();
                 FUN_00011ce4(DAT_00059e31, DAT_00059e33, n, p);
-                FUN_00040040(p);
+                res_sprite_free(p);
                 FUN_0002a288();
             }
         }
@@ -1127,7 +1127,7 @@ extern char *FUN_00011c08(void); /* module prototype */
 #include "world.h"
 #define DAT_00051760 ((char *)DAT_00051760)
 void *memset(void *, int, unsigned); void *memmove(void *, const void *, unsigned);
- extern void *mem_alloc(int); extern void FUN_0002c368(unsigned char *, int), mem_free(void *), pf_file_read(void *, unsigned, int), pf_file_seek(int, int, int), pf_file_close(int); extern int pf_file_open_read(char *);
+ extern void *mem_alloc(int); extern void res_string_get(unsigned char *, int), mem_free(void *), pf_file_read(void *, unsigned, int), pf_file_seek(int, int, int), pf_file_close(int); extern int pf_file_open_read(char *);
 extern int DAT_0005c6c8; extern char DAT_00055760[], DAT_0005819c[]; extern unsigned char DAT_00056058[]; extern short DAT_0005604c;
 int FUN_00012ae8(int lev)
 {
@@ -1139,7 +1139,7 @@ int FUN_00012ae8(int lev)
     }
     memset(DAT_00051760, 0xff, 0x4000);
     memset(DAT_00055760, 0, 0x800);
-    FUN_0002c368(DAT_00056058, lev + 0x26d);
+    res_string_get(DAT_00056058, lev + 0x26d);
     if (lev == DAT_0005c6c8) {
         FUN_00011558();
         memset(DAT_00055760, 0, 0x800);

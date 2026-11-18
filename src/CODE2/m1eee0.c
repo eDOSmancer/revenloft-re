@@ -394,7 +394,7 @@ extern void FUN_0001f66c(char *s); /* module prototype */
 #define DAT_00057330 ((struct G *)&DAT_00057330)
 struct IT { char name[0x2f]; unsigned char cls, wt; signed char sub; unsigned char p0, p1; signed char acb; unsigned short fl; unsigned char ac, d[6], y[3]; };
   extern char DAT_0005759c[], *DAT_00056d98; extern unsigned char DAT_00056dac, DAT_000567ec[]; extern void *DAT_00057f68; /* void * as in the module's other files (was int) */
-extern void FUN_0003932c(int, int, int, int, int), FUN_0002c368(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
+extern void FUN_0003932c(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
  extern unsigned pf_ticks(void);
 void FUN_0001f790(int item, int ident)
 {
@@ -404,7 +404,7 @@ void FUN_0001f790(int item, int ident)
         FUN_0001f66c(DAT_0005759c);
         return;
     }
-    FUN_0002c368(t, 0x3f);
+    res_string_get(t, 0x3f);
     if (item == -1) return;
     strcpy(DAT_0005759c, ((struct IT *)B000755d8_aw)[item].name);
     if (((struct IT *)B000755d8_aw)[item].ac && ident) {
@@ -417,7 +417,7 @@ void FUN_0001f790(int item, int ident)
         p = ((struct IT *)B000755d8_aw)[item].d;
         lo = p[0] + p[2];
         hi = p[2] + p[0] * p[1];
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), 0x3e);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), 0x3e);
         strcat(DAT_0005759c, " ");
         strcat(DAT_0005759c, str_int_to_dec(lo));
         strcat(DAT_0005759c, "-");
@@ -432,13 +432,13 @@ void FUN_0001f790(int item, int ident)
         strcat(DAT_0005759c, "; ");
         break;
     case 2: case 3: case 4:
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), 0x40);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), 0x40);
         strcat(DAT_0005759c, " ");
         strcat(DAT_0005759c, str_int_to_dec(-((struct IT *)B000755d8_aw)[item].acb));
         strcat(DAT_0005759c, "; ");
         break;
     }
-    FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), 0x3d);
+    res_string_get(DAT_0005759c + strlen(DAT_0005759c), 0x3d);
     w = ((struct IT *)B000755d8_aw)[item].wt;
     if (((struct IT *)B000755d8_aw)[item].cls == 1) w += FUN_0001f5f8(((struct IT *)B000755d8_aw)[item].sub);
     strcat(DAT_0005759c, str_long_to_dec(w / 2));
@@ -446,7 +446,7 @@ void FUN_0001f790(int item, int ident)
     if (((struct IT *)B000755d8_aw)[item].cls == 1) {
         if (DAT_00057330[((struct IT *)B000755d8_aw)[item].sub].maxw != 0x7f) {
             strcat(DAT_0005759c, "; ");
-            FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), 0x41);
+            res_string_get(DAT_0005759c + strlen(DAT_0005759c), 0x41);
             strcat(DAT_0005759c, " ");
             strcat(DAT_0005759c, str_int_to_dec(DAT_00057330[((struct IT *)B000755d8_aw)[item].sub].maxw));
         }
@@ -612,9 +612,9 @@ extern int FUN_0001efa0(int i); /* module prototype */
 #define M000718e0_iO ((unsigned char *)&B000718e0_iO)
 extern char DAT_0005759c[]; extern int DAT_00057f6c; extern unsigned char DAT_00056dac; extern unsigned short DAT_00057d9c[][20];
 
-extern void FUN_0003975c(int, int, int, int, int), FUN_0002c368(char *, int), FUN_00040508(int, int, int, char *, int), FUN_0004060c(int, int, char *, int);
+extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int), FUN_00040508(int, int, int, char *, int), FUN_0004060c(int, int, char *, int);
 extern void FUN_0003e404(char *, int), FUN_000405a8(int, int, char *, int), FUN_0004059c(char *), FUN_000403c8(char *, int);
-extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *FUN_0003f29c(int, int), FUN_00040288(char *, int);
+extern char *str_int_to_dec(int), *str_long_to_dec(int); extern int *res_get(int, int), FUN_00040288(char *, int);
 #define CB(w, o) (*(unsigned char *)(M000718e0_iO + (w) * 0x248 + (o)))
 struct PCREC { char b[0x248]; };
 #define CBS(w, o) (*(unsigned char *)(M000718e0_iO + (w) * sizeof(struct PCREC) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its who * 0x248 with the HP section (round 42) */
@@ -626,21 +626,21 @@ void FUN_00020158(int who)
     unsigned o; int n; int y; int k; unsigned t; int x; unsigned q; int pct; /* STANDIN: declaration order (searched) decides the 404-savings tie order: q before o in the first ability loop, the +4 before the +1 induction in the class loop */
     FUN_0003975c(0, 0x45, DAT_00057f6c + 0x38, 0x24, 2);
     DAT_00056dac = 0;
-    FUN_0002c368(DAT_0005759c, 0x3a);
+    res_string_get(DAT_0005759c, 0x3a);
     FUN_00040508(0x126, DAT_00057f6c, 0x50, DAT_0005759c, 1);
-    FUN_0002c368(DAT_0005759c, 0x3b);
+    res_string_get(DAT_0005759c, 0x3b);
     FUN_00040508(0x15b, DAT_00057f6c, 0x50, DAT_0005759c, 1);
-    FUN_0002c368(DAT_0005759c, CC(who, 0x15) + 0x15);
+    res_string_get(DAT_0005759c, CC(who, 0x15) + 0x15);
     if (CC(who, 0x16) >= 0) {
         strcat(DAT_0005759c, "/");
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), CC(who, 0x16) + 0x15);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), CC(who, 0x16) + 0x15);
     }
     if (CC(who, 0x17) >= 0) {
         strcat(DAT_0005759c, "/");
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), CC(who, 0x17) + 0x15);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), CC(who, 0x17) + 0x15);
     }
     FUN_00040508(0x7b, DAT_00057f6c, 0x50, DAT_0005759c, 1);
-    FUN_0002c368(DAT_0005759c, 0x3c);
+    res_string_get(DAT_0005759c, 0x3c);
     strcat(DAT_0005759c, "  ");
     strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x20)));
     if (CW(who, 0x22) > 0) {
@@ -652,19 +652,19 @@ void FUN_00020158(int who)
         strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x24)));
     }
     FUN_00040508(0x88, DAT_00057f6c, 0x50, DAT_0005759c, 1);
-    FUN_0002c368(DAT_0005759c, CB(who, 0x1a) + 0x1d);
+    res_string_get(DAT_0005759c, CB(who, 0x1a) + 0x1d);
     FUN_00040508(0x95, DAT_00057f6c, 0x50, DAT_0005759c, 1);
-    FUN_0002c368(DAT_0005759c, CB(who, 0x14) + 0xf);
+    res_string_get(DAT_0005759c, CB(who, 0x14) + 0xf);
     strcat(DAT_0005759c, " ");
-    FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), CB(who, 0x13) + 0x1b);
+    res_string_get(DAT_0005759c + strlen(DAT_0005759c), CB(who, 0x13) + 0x1b);
     FUN_00040508(0xa2, DAT_00057f6c, 0x50, DAT_0005759c, 1);
     for (k = 0x2f, y = 0xb8; k != 0x35; k++, y += 0xc) {
-        FUN_0002c368(DAT_0005759c, k);
+        res_string_get(DAT_0005759c, k);
         FUN_0004060c(y, DAT_00057f6c + 0xc, DAT_0005759c, 1);
     }
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
     DAT_0005759c[0x1b] = 0x45;
-    FUN_0003e404(DAT_0005759c, *FUN_0003f29c(1, 0));
+    FUN_0003e404(DAT_0005759c, *res_get(1, 0));
     t = who * sizeof(struct PCREC); q = t; o = t; /* STANDIN: o and q both copies of t (q first) give record offset and stepped offset equal savings 404, so q is allocated first (esi) and t coalesces with o (edi) as in the original */
     for (k = 0, y = 0xb8; k < 6; k++, y += 0xc) {
         if (k == 0 && M000718e0_iO[o + 0x33] == 0x12 && M000718e0_iO[o + 0x3f]) sprintf(DAT_0005759c, "%02d/%02d", M000718e0_iO[q + 0x33], M000718e0_iO[o + 0x3f] % 100);
@@ -674,23 +674,23 @@ void FUN_00020158(int who)
     }
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
     DAT_0005759c[0x45] = 0x1b;
-    FUN_0003e404(DAT_0005759c, *FUN_0003f29c(1, 0));
+    FUN_0003e404(DAT_0005759c, *res_get(1, 0));
     for (k = 0, y = 0xb8; k < 6; k++, y += 0xc) {
         if (k == 0 && CBS(who, 0x3e)) sprintf(DAT_0005759c, "%02d/%02d", CBS(who, 0x32 + k * 2), CBS(who, 0x3e) % 100);
         else sprintf(DAT_0005759c, "%02d", CBS(who, 0x32 + k * 2));
         FUN_000405a8(y, DAT_00057f6c + 0x43, DAT_0005759c, 1);
     }
-    FUN_0002c368(DAT_0005759c, 0x36);
+    res_string_get(DAT_0005759c, 0x36);
     strcat(DAT_0005759c, " ");
     strcat(DAT_0005759c, str_int_to_dec(FUN_0001efa0(who)));
     FUN_00040508(0x104, DAT_00057f6c, 0x50, DAT_0005759c, 1);
-    FUN_0002c368(DAT_0005759c, 0x39);
+    res_string_get(DAT_0005759c, 0x39);
     strcat(DAT_0005759c, " ");
     strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x1c)));
     strcat(DAT_0005759c, "/");
     strcat(DAT_0005759c, str_int_to_dec(CW(who, 0x1e)));
     x = DAT_00057f6c + 0x28 - FUN_00040288(DAT_0005759c, 1) / 2;
-    FUN_0002c368(DAT_0005759c, 0x39);
+    res_string_get(DAT_0005759c, 0x39);
     strcat(DAT_0005759c, " ");
     FUN_0004060c(0x112, x, DAT_0005759c, 1);
     for (k = 0; k < 0x100; k++) DAT_0005759c[k] = k;
@@ -706,7 +706,7 @@ void FUN_00020158(int who)
     for (k = 0; k < 3; k++) if (CC(who, 0x15 + k) >= 0) n++;
     y = 0x145 - n * 0xb / 2;
     for (k = 0; k < n; k++, y += 0xb) {
-        FUN_0002c368(DAT_0005759c, CC(who, 0x15 + k) + 0x15);
+        res_string_get(DAT_0005759c, CC(who, 0x15 + k) + 0x15);
         FUN_000405a8(y, DAT_00057f6c + 0x22, DAT_0005759c, 1);
         FUN_000405a8(y + 0x35, DAT_00057f6c + 0x22, DAT_0005759c, 1);
         FUN_000405a8(y, DAT_00057f6c + 0x43, str_long_to_dec(CI(who, 0x26 + k * 4)), 1);
@@ -772,7 +772,7 @@ extern void FUN_00020a70(int c, int st); /* module prototype */
 #include "world.h"
 #define DAT_00056fa0 ((signed char *)DAT_00056fa0)
 #define M000718e0_iO ((char *)&B000718e0_iO)
-#define FUN_0003f29c ((unsigned char *(*)(int, int))FUN_0003f29c)
+#define res_get ((unsigned char *(*)(int, int))res_get)
 
 extern void FUN_0003e510(int, int, int, int), FUN_0003a258(int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 
@@ -811,7 +811,7 @@ void FUN_00020bbc(int m)
         int x3, i2; /* STANDIN: block-local copies of x / it for the 0x68 block, x3 declared first (slot order) */
         i2 = RS(0x68);
         spr = SPR(i2) + B000758d8_j3[0];
-        g = FUN_0003f29c(spr, 1);
+        g = res_get(spr, 1);
         x3 = side * 0x12 + 0x72;
         FUN_0001f308(x3, DAT_00057f6c, spr, i2);
         FUN_0003a258(0, g);
@@ -850,7 +850,7 @@ void FUN_00020bbc(int m)
                 int s6; it = RS(0x5e);
                 s6 = SPR(it) + B000758d8_j3[0]; spr = s6; /* STANDIN: sprite through a block-local */
             }
-            g = FUN_0003f29c(spr, 1);
+            g = res_get(spr, 1);
             FUN_0003a258(0, g);
             { int x5; x5 = side * 0x12 + 0x72; FUN_0001f308(x5, 0x4f - g[6] * 8 + DAT_00057f6c, spr, it); } /* STANDIN: named x */
             FUN_0003a258(0, g);
@@ -860,7 +860,7 @@ void FUN_00020bbc(int m)
 
 #undef DAT_00056fa0
 #undef M000718e0_iO
-#undef FUN_0003f29c
+#undef res_get
 #undef DAT_00057f6c
 #undef RB
 #undef RS
@@ -877,7 +877,7 @@ extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern 
 
 /* Round 37 (real 10.0a, module m1eee0 plain): the static show is FUN_00020108 expanded; in the merged module `FUN_00020108(DAT_00058600, DAT_00058602, 0xc4, k * 0x50, 100, 0x50);` (the following ^= 1 is the callee's) leaves every matched function unchanged and moves FUN_00020bbc from 1076 to 1004/1005 bytes (show's copy sat in its extent); this function stays 336/264 (structural). */
 /* FUN_00020fac @ 00020fac: start portrait animation of slot k (face a, b, c): preload frames, then play four frames */
-extern void *FUN_0003f29c(int, int); extern void FUN_000391b0(unsigned char), FUN_0002a724(int, short, unsigned char, int, int, int, int);
+extern void *res_get(int, int); extern void FUN_000391b0(unsigned char), FUN_0002a724(int, short, unsigned char, int, int, int, int);
 extern unsigned char DAT_00058602; extern short DAT_00058600; extern int DAT_0005c050, DAT_0005bf44;
 void FUN_00020fac(int k, int a, int b, int c)
 {
@@ -885,7 +885,7 @@ void FUN_00020fac(int k, int a, int b, int c)
     DAT_00056fa0[k * 4] = a;
     DAT_00056fa1[k * 4] = b;
     DAT_00056fa3[k * 4] = c;
-    for (r = 0; r < 4; r++) FUN_0003f29c(a * 2 + 0x14 + r, 2);
+    for (r = 0; r < 4; r++) res_get(a * 2 + 0x14 + r, 2);
     for (i = 0; i <= 3; i++) {
         FUN_000391b0(DAT_0005c050);
         DAT_00056fa2[k * 4] = i;
@@ -1100,7 +1100,7 @@ extern void FUN_0001f790(int item, int ident); /* module prototype */
 #include "records.h"
 #define M000718e0_iO ((struct PC *)&B000718e0_iO)
 
-extern void FUN_0002c124(int), FUN_0002c368(char *, int);
+extern void FUN_0002c124(int), res_string_get(char *, int);
 extern unsigned pf_ticks(void);
 extern char DAT_0005759c[], *DAT_00056d9c, *DAT_00056da0, *DAT_00056da4;
 extern unsigned char DAT_00056153[], DAT_00056dac, DAT_00058602;
@@ -1125,7 +1125,7 @@ int FUN_00021630(int c, int n)
     } else if (M000718e0_iO[c].mage[lvl][idx].lo == 0xf) {
         sp = lvl * 10 + 0x42;
         sp += idx;
-        FUN_0002c368(DAT_0005759c, sp);
+        res_string_get(DAT_0005759c, sp);
         strcat(DAT_0005759c, DAT_00056da0);
         DAT_00056dac = 1;
         DAT_00056da8 = pf_ticks() + 0x36;
@@ -1577,7 +1577,7 @@ extern void FUN_00021268(int i); /* module prototype */
 extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), FUN_0002c368(char *, int);
+extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int);
 extern void FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int);
 extern void FUN_00040508(int, int, int, char *, int), FUN_00032d70(void);
 extern int mouse_poll_buttons(void);
@@ -1600,7 +1600,7 @@ void FUN_00022724(int i)
         y = 0x88;
         for (k = 0, n = 0, m = 1; m <= 0x2000000 && n < 14; k++, m <<= 1) {
             if (M000718e0_iO[i].f132 & m) {
-                FUN_0002c368(DAT_0005759c, 0x24c + k);
+                res_string_get(DAT_0005759c, 0x24c + k);
                 FUN_0003975c(2 + k, y, DAT_00057f6c + 7, B000758dc_cl + 0x4d, 0);
                 FUN_0004060c(y + 4, DAT_00057f6c + 0x10, DAT_0005759c, 1);
                 n++;
@@ -1633,7 +1633,7 @@ extern void FUN_00021268(int i); /* module prototype */
 extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), FUN_0002c368(char *, int);
+extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int);
 extern void FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int);
 extern void FUN_00040508(int, int, int, char *, int), FUN_00032d70(void);
 extern int mouse_poll_buttons(void);
@@ -1653,13 +1653,13 @@ void FUN_00022988(int i)
     wt = FUN_0001fd84(i);
     band = FUN_0001fe44(i);
     xp = FUN_0001fde4(i);
-    FUN_0002c368(DAT_0005759c, 0x266);
+    res_string_get(DAT_0005759c, 0x266);
     FUN_0004060c(0x88, DAT_00057f6c + 7, DAT_0005759c, 1);
     FUN_000405a8(0x88, DAT_00057f6c + 0x45, str_int_to_dec(xp), 1);
-    FUN_0002c368(DAT_0005759c, 0x267);
+    res_string_get(DAT_0005759c, 0x267);
     FUN_0004060c(0x96, DAT_00057f6c + 7, DAT_0005759c, 1);
     FUN_000405a8(0x96, DAT_00057f6c + 0x45, str_int_to_dec(wt), 1);
-    FUN_0002c368(DAT_0005759c, 0x268 + band);
+    res_string_get(DAT_0005759c, 0x268 + band);
     FUN_00040508(0xa4, DAT_00057f6c + 6, 0x3c, DAT_0005759c, 1);
     FUN_0001f790(DAT_000585fc.id, DAT_000585fc.f);
     FUN_00020108(DAT_000585fc.id, DAT_000585fc.f, 0x73, i * 0x50, 0x11d, 0x50);
@@ -1683,7 +1683,7 @@ extern void FUN_00021268(int i); /* module prototype */
 extern void FUN_0002a724(int, short, unsigned char, int, int, int, int); extern int DAT_0005bf44, DAT_0005c050;
 
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int);
-extern void FUN_0003975c(int, int, int, int, int), FUN_0002c368(char *, int);
+extern void FUN_0003975c(int, int, int, int, int), res_string_get(char *, int);
 extern void FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int);
 extern void FUN_00040508(int, int, int, char *, int), FUN_00032d70(void);
 extern int mouse_poll_buttons(void);
@@ -1706,7 +1706,7 @@ void FUN_00022c20(int i)
         y = 0x88;
         for (k = 0, m = 0x100; m <= 0x1000; k++, m <<= 1) {
             if (M000718e0_iO[i].fl & m) {
-                FUN_0002c368(DAT_0005759c, 0x28d + k);
+                res_string_get(DAT_0005759c, 0x28d + k);
                 FUN_0003975c(0x1c + k, y, DAT_00057f6c + 7, B000758dc_cl + 0x4d, 0);
                 FUN_0004060c(y + 4, DAT_00057f6c + 0x10, DAT_0005759c, 1);
                 y += 0x12;

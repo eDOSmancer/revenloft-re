@@ -356,8 +356,8 @@ void FUN_00038c54(int a, int b)
         FUN_00038ce8();
         FUN_00038884();
         if (DAT_0005ef28 != a) {
-            if (*(short *)(DAT_0005f050 + 0x32) == 3 || *(short *)(DAT_0005f050 + 0x32) == 4) p = FUN_0003f29c(a + DAT_0005ee7c, DAT_0005ee74);
-            else p = FUN_0003f29c(a, DAT_0005ee74);
+            if (*(short *)(DAT_0005f050 + 0x32) == 3 || *(short *)(DAT_0005f050 + 0x32) == 4) p = res_get(a + DAT_0005ee7c, DAT_0005ee74);
+            else p = res_get(a, DAT_0005ee74);
             memmove(DAT_0005ee90, p + 1, *p);
             DAT_0005ef28 = a;
         }
@@ -435,8 +435,8 @@ void FUN_00038e58(int a, int b, int c)
         FUN_00038ce8();
         FUN_00038884();
         if (DAT_0005ef28 != a) {
-            if (*(short *)(DAT_0005f050 + 0x32) == 3 || *(short *)(DAT_0005f050 + 0x32) == 4) p = FUN_0003f29c(a + DAT_0005ee7c, DAT_0005ee74);
-            else p = FUN_0003f29c(a, DAT_0005ee74);
+            if (*(short *)(DAT_0005f050 + 0x32) == 3 || *(short *)(DAT_0005f050 + 0x32) == 4) p = res_get(a + DAT_0005ee7c, DAT_0005ee74);
+            else p = res_get(a, DAT_0005ee74);
             memmove(DAT_0005ee90, p + 1, *p);
             DAT_0005ef28 = a;
         }

@@ -47,7 +47,7 @@ char *pf_find_first(int a, unsigned short b) { if (_dos_findfirst((char *)a, b, 
 /* ---- from build/var/mod/parts/p1624c.c */
 extern short *DAT_00032a9c; extern unsigned short **B00038988_eu;
 extern void FUN_000185d4(int, int, int, int, int), FUN_0001864c(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
-extern unsigned short **FUN_0001954c(int, int);
+extern unsigned short **res_get(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* pf_find_next @ 0001624c */
 char *pf_find_next(void) { if (_dos_findnext(&B00038904_eu)) return 0; return B00038904_eu.name; }

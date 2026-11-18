@@ -9,7 +9,7 @@ _TEXT ends
 extrn mouse_event_callback:near
 extrn FUN_000396c0:near
 extrn FUN_00039804:near
-extrn FUN_0003f29c:near
+extrn res_get:near
 extrn __GETDS:near
 extrn DAT_0005759c:byte
 extrn DAT_00057f84:byte
@@ -200,7 +200,7 @@ L_000374e4:
     org $
     add eax, 0x2c
     push eax
-    call FUN_0003f29c
+    call res_get
     add esp, 8
     push eax
     mov eax, 0xa0

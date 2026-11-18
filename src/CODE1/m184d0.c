@@ -3,7 +3,7 @@ char B000389f6_eu[34];
 unsigned char B000389ec_eu[10];
 int B000389e8_eu;
 /* BSS end */
-/* Module: mouse_present, mouse_is_swift, mouse_button_count, FUN_00018514, FUN_000185a8, FUN_000185d4, FUN_0001862c, FUN_0001864c, FUN_000186a4, FUN_000186c4, FUN_000186f0, FUN_00018718, FUN_00018740, FUN_00018788, sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, FUN_00018940, sys_set_idle_hook, sys_idle, FUN_00018978, FUN_00018a04, FUN_00018b94, FUN_00018be4, FUN_00018c40, FUN_00018cd4, FUN_00018d0c, FUN_00018df0, FUN_00018e08, FUN_00018e3c, FUN_000191d8, FUN_00019378, FUN_00019440, FUN_00019488, FUN_000194d0, FUN_00019520, FUN_0001954c, sys_critical_error_handler, sys_init, FUN_00019724, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, FUN_00019874, sys_quit_disable, sys_quit_enable, sys_quit_enabled, sys_poll_quit, sys_request_quit */
+/* Module: mouse_present, mouse_is_swift, mouse_button_count, FUN_00018514, FUN_000185a8, FUN_000185d4, FUN_0001862c, FUN_0001864c, FUN_000186a4, FUN_000186c4, FUN_000186f0, FUN_00018718, FUN_00018740, FUN_00018788, sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook, sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files, res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru, res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init, FUN_00019724, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, FUN_00019874, sys_quit_disable, sys_quit_enable, sys_quit_enabled, sys_poll_quit, sys_request_quit */
 #include "vmode.h"
 #define DAT_000323d4 (VID_000323d4.mode)   /* the object itself is the record */
 #define DAT_000323d6 (VID_000323d4.f6)
@@ -94,7 +94,7 @@ void FUN_000186a4(int a, int b, int c) { FUN_0001864c(a, b, 0, -1, c); }
 /* ---- from build/var/mod/parts/p186c4.c */
 /* FUN_000186c4 */
  
-void FUN_000186c4(int a, int b, int c, int d) { FUN_0001864c(a, b, 0, -1, FUN_0001954c(c, d)); }
+void FUN_000186c4(int a, int b, int c, int d) { FUN_0001864c(a, b, 0, -1, res_get(c, d)); }
 
 /* ---- from build/var/mod/parts/p186f0.c */
 #define SB T10_SB
@@ -169,8 +169,8 @@ int math_sign(int v) { if (v < 0) return -1; if (v > 0) return 1; return 0; }
 /* ---- from build/var/mod/parts/p18940.c */
 extern unsigned char DAT_0003291d, DAT_00032b01; extern int DAT_00032b1c, DAT_00032b18;
 extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
-/* FUN_00018940 @ 00018940 */
-void FUN_00018940(int v) { DAT_00032b1c = v; }
+/* res_set_load_hook @ 00018940 */
+void res_set_load_hook(int v) { DAT_00032b1c = v; }
 
 /* ---- from build/var/mod/parts/p18950.c */
 extern unsigned char DAT_0003291d, DAT_00032b01; extern int DAT_00032b1c, DAT_00032b18;
@@ -184,9 +184,9 @@ void sys_set_idle_hook(int v) { DAT_00032b18 = v; }
 void sys_idle(void) { if (((void (*)(void))DAT_00032b18)) (*((void (*)(void))DAT_00032b18))(); }
 
 /* ---- from build/var/mod/parts/p18978.c */
-/* FUN_00018978 */
+/* res_read_info */
 void *memset(void *, int, unsigned); extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void sys_fatal(char *), pf_file_close(int); extern unsigned char DAT_00032aa4[], DAT_00032ab1[];
-void FUN_00018978(void) { int fd, k; volatile short n; fd = pf_file_open_read("INFO.DAT"); if (fd == -1) sys_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(DAT_00032aa4, 0xd, fd); memset(DAT_00032ab1, 0, 0x50); for (k = 0; k < 0xd; k++) DAT_00032aa4[k] -= 0x30; pf_file_read((void *)&n, 2, fd); pf_file_read(DAT_00032ab1, n, fd); pf_file_close(fd); }
+void res_read_info(void) { int fd, k; volatile short n; fd = pf_file_open_read("INFO.DAT"); if (fd == -1) sys_fatal("Cannot Find INFO.DAT, rerun INSTALL.EXE"); pf_file_read(DAT_00032aa4, 0xd, fd); memset(DAT_00032ab1, 0, 0x50); for (k = 0; k < 0xd; k++) DAT_00032aa4[k] -= 0x30; pf_file_read((void *)&n, 2, fd); pf_file_read(DAT_00032ab1, n, fd); pf_file_close(fd); }
 
 /* ---- from build/var/mod/parts/p18a04.c */
 /* 2026-11-10: as the matched CODE.2 twin FUN_0003e7f0: the first entry byte is a 16-bit bitfield unit (lo:4, used:1, hi:3, b1:8) and lo = -1 gives the and 0xf0 / or 0xf pair */
@@ -196,7 +196,7 @@ char *strcat(char *, const char *);
 struct E { unsigned short lo:4, used:1, hi:3, b1:8; unsigned char b2; short w3; int i5; };
 #pragma pack()
 struct G { int fd; int x4; int count; struct E *tab; };
-extern void FUN_00018978(void), sys_fatal(char *);
+extern void res_read_info(void), sys_fatal(char *);
 extern void *mem_alloc(int);
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
 extern char *str_int_to_dec(int);
@@ -204,11 +204,11 @@ extern char *str_int_to_dec(int);
 extern int DAT_00032b04;
 extern unsigned char DAT_00032aa4[];
 extern char DAT_00032ab1[];
-void FUN_00018a04(char *base, int n)
+void res_open_files(char *base, int n)
 {
     char path[0x50];
     int k, j;
-    FUN_00018978();
+    res_read_info();
     DAT_00032b08 = mem_alloc(n << 4);
     DAT_00032b04 = n;
     for (k = 0; k < n; k++) {
@@ -237,9 +237,9 @@ void FUN_00018a04(char *base, int n)
 /* [2026-11-08: -os gives the right registers but a bottom-tested outer loop; -ot (or -os -ot) gives the right loop (guard test + duplicated epilogue) with g/j in esi/ebx swapped. Guarded do-while under -os is 6 bytes short; declaration/block scope/index forms under -os -ot do not swap them] */
 /* [closest 2026-11-06: -os, 17 instr] */
 /* NEAR MISS (-ot, registers): the original keeps the group index in ebx and the entry index in esi; here the other way round. Declaration order and block scope do not change it */
-/* FUN_00018b94 */
-extern void FUN_00019488(int, int), FUN_000191d8(int, int); extern int DAT_00032b04;
-void FUN_00018b94(void) { int j, g; for (g = 0; g < DAT_00032b04; g++) for (j = 0; j < *(int *)(((char *)DAT_00032b08) + g * 16 + 8); j++) { FUN_00019488(j, g); FUN_000191d8(j, g); } }
+/* res_release_all */
+extern void res_unlock(int, int), res_release(int, int); extern int DAT_00032b04;
+void res_release_all(void) { int j, g; for (g = 0; g < DAT_00032b04; g++) for (j = 0; j < *(int *)(((char *)DAT_00032b08) + g * 16 + 8); j++) { res_unlock(j, g); res_release(j, g); } }
 
 /* ---- from build/var/mod/parts/p18be4.c */
 #define RF T26_RF
@@ -249,15 +249,15 @@ struct RE { unsigned char lo, f1, f2; unsigned short f3; int f5; };
 struct RF { int fh, n, count; struct RE *tab; };
 extern int DAT_0003246c, DAT_00032b04;
 extern void FUN_0001da18(void), FUN_0001da1a(void);
-/* FUN_00018be4 @ 00018be4: stamp every loaded resource entry with time t / 32 */
-void FUN_00018be4(unsigned t) { int i, k; t >>= 5; for (i = 0; i < DAT_00032b04; i++) for (k = 0; k < ((struct RF *)DAT_00032b08)[i].count; k++) if (((struct RF *)DAT_00032b08)[i].tab[k].f2) ((struct RF *)DAT_00032b08)[i].tab[k].f3 = t; }
+/* res_stamp_loaded @ 00018be4: stamp every loaded resource entry with time t / 32 */
+void res_stamp_loaded(unsigned t) { int i, k; t >>= 5; for (i = 0; i < DAT_00032b04; i++) for (k = 0; k < ((struct RF *)DAT_00032b08)[i].count; k++) if (((struct RF *)DAT_00032b08)[i].tab[k].f2) ((struct RF *)DAT_00032b08)[i].tab[k].f3 = t; }
 
 #undef RF
 #pragma pack()
 /* ---- from build/var/mod/parts/p18c40.c */
-/* FUN_00018c40 */
-extern void FUN_00018b94(void), pf_file_close(int), mem_free(void *); extern int DAT_00032b04;
-void FUN_00018c40(void) { int k; FUN_00018b94(); for (k = 0; k < DAT_00032b04; k++) { if (*(int *)(((char *)DAT_00032b08) + k * 16)) { pf_file_close(*(int *)(((char *)DAT_00032b08) + k * 16)); *(int *)(((char *)DAT_00032b08) + k * 16) = 0; *(int *)(((char *)DAT_00032b08) + k * 16 + 8) = 0; } if (*(int *)(((char *)DAT_00032b08) + k * 16 + 12)) { mem_free(*(void **)(((char *)DAT_00032b08) + k * 16 + 12)); *(int *)(((char *)DAT_00032b08) + k * 16 + 12) = 0; } } mem_free(((char *)DAT_00032b08)); DAT_00032b08 = 0; }
+/* res_close_files */
+extern void res_release_all(void), pf_file_close(int), mem_free(void *); extern int DAT_00032b04;
+void res_close_files(void) { int k; res_release_all(); for (k = 0; k < DAT_00032b04; k++) { if (*(int *)(((char *)DAT_00032b08) + k * 16)) { pf_file_close(*(int *)(((char *)DAT_00032b08) + k * 16)); *(int *)(((char *)DAT_00032b08) + k * 16) = 0; *(int *)(((char *)DAT_00032b08) + k * 16 + 8) = 0; } if (*(int *)(((char *)DAT_00032b08) + k * 16 + 12)) { mem_free(*(void **)(((char *)DAT_00032b08) + k * 16 + 12)); *(int *)(((char *)DAT_00032b08) + k * 16 + 12) = 0; } } mem_free(((char *)DAT_00032b08)); DAT_00032b08 = 0; }
 
 /* ---- from build/var/mod/parts/p18cd4.c */
 #define RF T28_RF
@@ -266,19 +266,19 @@ struct RF { int fh, n, count; void *tab; };
 extern int DAT_00032b04;
 extern void sys_wait_ticks(int, int), pf_dos_print(char *), FUN_00014dc4(void), FUN_00015014(int);
 extern int FUN_00014978(void), lib_int386(int, union REGS *, union REGS *);
-/* FUN_00018cd4 @ 00018cd4: total entry count of all resource files */
-int FUN_00018cd4(void) { int i, s; for (i = 0, s = 0; i < DAT_00032b04; i++) s += ((struct RF *)DAT_00032b08)[i].n; return s; }
+/* res_loaded_count @ 00018cd4: total entry count of all resource files */
+int res_loaded_count(void) { int i, s; for (i = 0, s = 0; i < DAT_00032b04; i++) s += ((struct RF *)DAT_00032b08)[i].n; return s; }
 
 #undef RF
 /* ---- from build/var/mod/parts/p18d0c.c */
-/* FUN_00018d0c @ 00018d0c: read the resource at offset pos of file fh into r (5-byte header, then the data in a new buffer); abort with "Attempt to load non-resource file: <file>/<n>" when the magic is not "EH" (CODE.1 copy of CODE.2 FUN_0003eb60; the raw-offset read of the data pointer is pushed straight from memory) */
+/* res_read_entry @ 00018d0c: read the resource at offset pos of file fh into r (5-byte header, then the data in a new buffer); abort with "Attempt to load non-resource file: <file>/<n>" when the magic is not "EH" (CODE.1 copy of CODE.2 FUN_0003eb60; the raw-offset read of the data pointer is pushed straight from memory) */
 #include <string.h>
 #pragma pack(1)
 struct RES { unsigned short magic; unsigned char k; short len; char *data; };
 #pragma pack()
 extern void pf_file_seek_entry(int, int), sys_fatal(char *); extern int pf_file_read(void *, unsigned, int);
 extern char *mem_alloc(int), *str_int_to_dec(int), *str_long_to_dec(int);
-void FUN_00018d0c(struct RES *r, int pos, int fh, int n)
+void res_read_entry(struct RES *r, int pos, int fh, int n)
 {
     char buf[80];
     pf_file_seek_entry(pos, fh);
@@ -300,19 +300,19 @@ void FUN_00018d0c(struct RES *r, int pos, int fh, int n)
 /* ---- from build/var/mod/parts/p18df0.c */
 extern unsigned char DAT_0003291b, DAT_0003291c; extern char B0003892f_eu[]; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* FUN_00018df0 @ 00018df0 */
-int FUN_00018df0(int k) { return *(int *)(((char *)DAT_00032b08) + k * 16); }
+/* res_group_file @ 00018df0 */
+int res_group_file(int k) { return *(int *)(((char *)DAT_00032b08) + k * 16); }
 
 /* ---- from build/var/mod/parts/p18e08.c */
-/* FUN_00018e08: number of entries in menu group g */
+/* res_group_count: number of entries in menu group g */
 struct GRP { int r0, on, n; unsigned char *e; };
 
-int FUN_00018e08(int g) { return ((struct GRP *)((char *)DAT_00032b08))[g].n; }
+int res_group_count(int g) { return ((struct GRP *)((char *)DAT_00032b08))[g].n; }
 
 /* ---- from build/var/mod/parts/p18e3c.c */
 #define GRP T32_GRP
 #define RES T32_RES
-/* FUN_00018e3c @ 00018e3c: make resource idx of group grp resident (CODE.2 FUN_0003ecb4) */
+/* res_load @ 00018e3c: make resource idx of group grp resident (CODE.2 FUN_0003ecb4) */
 #include <string.h>
 #pragma pack(1)
 struct RES { unsigned short magic; unsigned char k; short len; char *data; };
@@ -320,10 +320,10 @@ struct REC { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned
 #pragma pack()
 struct GRP { int fh, nloaded, n; struct REC *rec; };
 
-extern void FUN_00018d0c(struct RES *, int, int, int), sys_fatal(char *), mem_free(void *);
+extern void res_read_entry(struct RES *, int, int, int), sys_fatal(char *), mem_free(void *);
 extern char *str_int_to_dec(int), *str_long_to_dec(int);
-extern void *FUN_0001767c(struct RES *, int), *FUN_000179c8(struct RES *, int), *FUN_0001b51c(struct RES *, int), *FUN_0001c5b0(struct RES *, int), *FUN_0001e0d0(struct RES *, int), *FUN_0001e190(struct RES *, int), *FUN_0001e208(struct RES *, int);
-void FUN_00018e3c(int idx, int grp)
+extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *FUN_0001b51c(struct RES *, int), *FUN_0001c5b0(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *res_load_packed_blob_t7(struct RES *, int);
+void res_load(int idx, int grp)
 {
     char buf[80]; struct RES h;
     if (idx < 0 || idx >= ((struct GRP *)DAT_00032b08)[grp].n) {
@@ -335,15 +335,15 @@ void FUN_00018e3c(int idx, int grp)
     }
     if (!((struct GRP *)DAT_00032b08)[grp].rec[idx].loaded) {
         if (((void (*)(int, int))DAT_00032b1c)) ((void (*)(int, int))DAT_00032b1c)(idx, grp);
-        FUN_00018d0c(&h, idx, ((struct GRP *)DAT_00032b08)[grp].fh, grp);
+        res_read_entry(&h, idx, ((struct GRP *)DAT_00032b08)[grp].fh, grp);
         switch (h.k) {
-        case 1: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001767c(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
-        case 2: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_000179c8(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 1: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_sprite_load(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 2: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_font_load(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         case 3: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001b51c(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         case 4: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001c5b0(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
-        case 5: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001e0d0(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
-        case 6: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001e190(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
-        case 7: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = FUN_0001e208(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 5: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_load_sound_block(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 6: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_load_packed_blob(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
+        case 7: ((struct GRP *)DAT_00032b08)[grp].rec[idx].data = res_load_packed_blob_t7(&h, ((struct GRP *)DAT_00032b08)[grp].fh); break;
         default: sys_fatal("Unknown resource type");
         }
         ((struct GRP *)DAT_00032b08)[grp].rec[idx].loaded = 1;
@@ -360,26 +360,26 @@ void FUN_00018e3c(int idx, int grp)
 #pragma pack()
 /* ---- from build/var/mod/parts/p191d8.c */
 #define E T33_E
-/* FUN_000191d8 @ 0003efd0: release entry a of menu group b: free what it holds by type, then clear it and count it out of the group */
+/* res_release @ 0003efd0: release entry a of menu group b: free what it holds by type, then clear it and count it out of the group */
 #pragma pack(1)
 struct E { unsigned short type : 4, off : 1, rest : 11; unsigned char g; unsigned short pr; int data; };
 #pragma pack()
 struct S { int a, n, c; struct E *t; };
 
-extern void FUN_00017830(int), FUN_00017a64(int), FUN_0001b574(int), FUN_0001c608(int), FUN_0001e174(int), FUN_0001e1f4(int), FUN_0001e26c(int);
-void FUN_000191d8(int a, int b)
+extern void res_sprite_free(int), res_font_free(int), FUN_0001b574(int), FUN_0001c608(int), res_free_sound_block(int), res_free_packed_blob_t6(int), res_free_packed_blob(int);
+void res_release(int a, int b)
 {
     int d;
     if (((struct S *)DAT_00032b08)[b].t[a].off || !((struct S *)DAT_00032b08)[b].t[a].g) return;
     d = ((struct S *)DAT_00032b08)[b].t[a].data;
     switch (((struct S *)DAT_00032b08)[b].t[a].type) {
-    case 1: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) FUN_00017830(d); break;
-    case 2: FUN_00017a64(d); break;
+    case 1: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) res_sprite_free(d); break;
+    case 2: res_font_free(d); break;
     case 3: FUN_0001b574(d); break;
     case 4: FUN_0001c608(d); break;
-    case 5: FUN_0001e174(d); break;
-    case 6: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) FUN_0001e1f4(d); break;
-    case 7: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) FUN_0001e26c(d); break;
+    case 5: res_free_sound_block(d); break;
+    case 6: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) res_free_packed_blob_t6(d); break;
+    case 7: if (((struct S *)DAT_00032b08)[b].t[a].g == 1) res_free_packed_blob(d); break;
     }
     ((struct S *)DAT_00032b08)[b].t[a].g = 0;
     ((struct S *)DAT_00032b08)[b].t[a].pr = 0;
@@ -392,14 +392,14 @@ void FUN_000191d8(int a, int b)
 /* ---- from build/var/mod/parts/p19378.c */
 #define E T34_E
 #define G T34_G
-/* FUN_00019378: select the menu entry with hot key `key` (lowest priority value wins); same routine as CODE.2 FUN_0003f0b4 */
-extern void FUN_000191d8(int, int);
+/* res_evict_lru: select the menu entry with hot key `key` (lowest priority value wins); same routine as CODE.2 FUN_0003f0b4 */
+extern void res_release(int, int);
 #pragma pack(1)
 struct E { unsigned short lo:4, used:1, hi:3, b1:8; unsigned char b2; unsigned short w3; int i5; };
 #pragma pack()
 struct G { int fd; int on; int count; struct E *tab; };
 extern int DAT_00032b04;
-int FUN_00019378(int key)
+int res_evict_lru(int key)
 {
     unsigned best = 0; int fg, found = -1, j, g;
     for (g = 0; g < DAT_00032b04; g++) {
@@ -414,7 +414,7 @@ int FUN_00019378(int key)
         }
     }
     if (found == -1) return 0;
-    FUN_000191d8(found, fg);
+    res_release(found, fg);
     return 1;
 }
 
@@ -422,29 +422,29 @@ int FUN_00019378(int key)
 #undef G
 #pragma pack()
 /* ---- from build/var/mod/parts/p19440.c */
-/* FUN_00019440 */
+/* res_lock */
 
-void FUN_00019440(int a, int b) { if ((*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9 + 2]) (*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9] |= 0x10; }
+void res_lock(int a, int b) { if ((*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9 + 2]) (*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9] |= 0x10; }
 
 /* ---- from build/var/mod/parts/p19488.c */
-/* FUN_00019488 */
+/* res_unlock */
 
-void FUN_00019488(int a, int b) { if ((*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9 + 2]) (*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9] &= ~0x10; }
+void res_unlock(int a, int b) { if ((*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9 + 2]) (*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9] &= ~0x10; }
 
 /* ---- from build/var/mod/parts/p194d0.c */
-/* FUN_000194d0 */
-extern void FUN_00019488(int, int); extern int DAT_00032b04, DAT_00032b10;
-void FUN_000194d0(void) { int g, j; for (g = 0; g < DAT_00032b04; g++) for (j = 0; j < *(int *)(((char *)DAT_00032b08) + g * 16 + 8); j++) if (j != DAT_00032b10) FUN_00019488(j, g); }
+/* res_unlock_all_but_font */
+extern void res_unlock(int, int); extern int DAT_00032b04, DAT_00032b10;
+void res_unlock_all_but_font(void) { int g, j; for (g = 0; g < DAT_00032b04; g++) for (j = 0; j < *(int *)(((char *)DAT_00032b08) + g * 16 + 8); j++) if (j != DAT_00032b10) res_unlock(j, g); }
 
 /* ---- from build/var/mod/parts/p19520.c */
-/* FUN_00019520 */
-extern void FUN_00018b94(void), FUN_00018e3c(int, int), FUN_00019440(int, int); extern int DAT_00032b10;
-void FUN_00019520(void) { FUN_00018b94(); FUN_00018e3c(DAT_00032b10, 0); FUN_00019440(DAT_00032b10, 0); }
+/* res_reload_ui_font */
+extern void res_release_all(void), res_load(int, int), res_lock(int, int); extern int DAT_00032b10;
+void res_reload_ui_font(void) { res_release_all(); res_load(DAT_00032b10, 0); res_lock(DAT_00032b10, 0); }
 
 /* ---- from build/var/mod/parts/p1954c.c */
-/* FUN_0001954c */
-extern void FUN_00018e3c(int, int);
-int FUN_0001954c(int a, int b) { FUN_00018e3c(a, b); if ((*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9 + 2] == 1) return *(int *)(*(char **)(((char *)DAT_00032b08) + b * 16 + 12) + a * 9 + 5); return 0; }
+/* res_get */
+extern void res_load(int, int);
+int res_get(int a, int b) { res_load(a, b); if ((*(unsigned char **)(((char *)DAT_00032b08) + b * 16 + 12))[a * 9 + 2] == 1) return *(int *)(*(char **)(((char *)DAT_00032b08) + b * 16 + 12) + a * 9 + 5); return 0; }
 
 /* ---- from build/var/mod/parts/p195a8.c */
 /* sys_critical_error_handler: critical-error (INT 24h) handler, records the error code and fails the call; sys_init: low-level startup (video defaults, handler, sound config from SOUND.CFG or the parent's block, mouse range) */
@@ -497,18 +497,18 @@ void sys_init(int a, int b)
     }
     mouse_set_range_x(0, 0x27e);
     mouse_set_range_y(0, 0xc7);
-    if (a) FUN_00018a04(a, b);
+    if (a) res_open_files(a, b);
 }
 
 /* ---- from build/var/mod/parts/p19724.c */
 /* FUN_00019724 */
-extern void FUN_00019488(int, int), FUN_00018e3c(int, int), FUN_00019440(int, int); extern int DAT_00032b10, DAT_00032b0c; extern unsigned char DAT_00032b14;
-void FUN_00019724(int a, int b, unsigned char c) { if (DAT_00032b10 != -1) FUN_00019488(DAT_00032b10, 0); DAT_00032b10 = b; FUN_00018e3c(DAT_00032b10, 0); FUN_00019440(DAT_00032b10, 0); DAT_00032b0c = a; DAT_00032b14 = c; }
+extern void res_unlock(int, int), res_load(int, int), res_lock(int, int); extern int DAT_00032b10, DAT_00032b0c; extern unsigned char DAT_00032b14;
+void FUN_00019724(int a, int b, unsigned char c) { if (DAT_00032b10 != -1) res_unlock(DAT_00032b10, 0); DAT_00032b10 = b; res_load(DAT_00032b10, 0); res_lock(DAT_00032b10, 0); DAT_00032b0c = a; DAT_00032b14 = c; }
 
 /* ---- from build/var/mod/parts/p19778.c */
 /* sys_shutdown_devices @ 00019778: shut down sound and music on exit (module compiled for a 486/Pentium target, -5s) */
-extern void mouse_reset(void), FUN_0001b430(void), FUN_0001c4a0(void), ail_shutdown(int), FUN_00018c40(void), irq_restore(void); extern char *DAT_00032aa0; extern int DAT_00032b84, DAT_00032f48;
-void sys_shutdown_devices(void) { char *p; int f; mouse_reset(); p = DAT_00032aa0; f = DAT_00032b84 | DAT_00032f48; if (*(short *)(p + 8) != 0x71) { FUN_0001b430(); if (*(short *)(p + 0x14)) FUN_0001c4a0(); if (f) ail_shutdown(0); } if (((int)DAT_00032b08)) FUN_00018c40(); irq_restore(); }
+extern void mouse_reset(void), FUN_0001b430(void), FUN_0001c4a0(void), ail_shutdown(int), res_close_files(void), irq_restore(void); extern char *DAT_00032aa0; extern int DAT_00032b84, DAT_00032f48;
+void sys_shutdown_devices(void) { char *p; int f; mouse_reset(); p = DAT_00032aa0; f = DAT_00032b84 | DAT_00032f48; if (*(short *)(p + 8) != 0x71) { FUN_0001b430(); if (*(short *)(p + 0x14)) FUN_0001c4a0(); if (f) ail_shutdown(0); } if (((int)DAT_00032b08)) res_close_files(); irq_restore(); }
 
 /* ---- from build/var/mod/parts/p197d4.c */
 /* sys_exit @ 000197d4: shut down and exit with code c */

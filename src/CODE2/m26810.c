@@ -1,14 +1,14 @@
-/* Module 0x26810 (FUN_00026810 .. FUN_00026d04), module-context file, -3s -ox -oe -oa -ot -w0, functions in address order
-   (round 71 lane BT; FUN_00026934 after FUN_000268c8).
-   FUN_00026d04 matches with STANDIN copy chains at reads 0 (3 temps) and 13 (14 temps since the BSS round: refitted when the party-record members became views; round 76: 2 and 2, with the file-name strings as literals: before, with the strings extern, 5 and 15). They leave no code; they move the
-   instruction ids and the instruction-chunk reuse that decide where BlkTooBig cuts the long block of inlined FUN_00026a58
+/* Module 0x26810 (res_load_monster_types .. res_load_game_data), module-context file, -3s -ox -oe -oa -ot -w0, functions in address order
+   (round 71 lane BT; res_load_missile_types after res_load_item_types).
+   res_load_game_data matches with STANDIN copy chains at reads 0 (3 temps) and 13 (14 temps since the BSS round: refitted when the party-record members became views; round 76: 2 and 2, with the file-name strings as literals: before, with the strings extern, 5 and 15). They leave no code; they move the
+   instruction ids and the instruction-chunk reuse that decide where BlkTooBig cuts the long block of inlined res_init_read_entry
    calls for the scheduler. The cut also depends on never-written ins->id fields of recycled chunks (ALLOCATOR.md, stale
    instruction id), whose values differ between DOSBox-X (the build route) and the Unicorn emulator for this file: this form
-   matches under DOSBox (tools/match.py); the emulated 10.0a (tools/realcc.py) reports FUN_00026d04 DIFF. */
-/* FUN_00026810 @ 00026810: load NPCS.DAT */
+   matches under DOSBox (tools/match.py); the emulated 10.0a (tools/realcc.py) reports res_load_game_data DIFF. */
+/* res_load_monster_types @ 00026810: load NPCS.DAT */
 extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void *mem_alloc(int);
  extern int B000758f4_hG; extern void *B00072230_c4;
-void FUN_00026810(void)
+void res_load_monster_types(void)
 {
     int h = pf_file_open_read("NPCS.DAT");
     pf_file_read(&B000758f4_hG, 4, h);
@@ -19,11 +19,11 @@ void FUN_00026810(void)
     }
 }
 
-/* FUN_0002686c, FUN_00026934: load a counted table of 7-byte records */
+/* res_load_fixture_types, res_load_missile_types: load a counted table of 7-byte records */
 #include "world.h"
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
 extern int B000758e0_iK, B000758f0_hK; extern void *B00072234_hx;
-void FUN_0002686c(int fd)
+void res_load_fixture_types(int fd)
 {
     pf_file_read(&B000758e0_iK, 2, fd);
     if (B000758e0_iK) {
@@ -32,11 +32,11 @@ void FUN_0002686c(int fd)
     }
 }
 
-/* FUN_000268c8 @ 000268c8: load OBJECTS.DAT (monster table, 0x41-byte records) */
+/* res_load_item_types @ 000268c8: load OBJECTS.DAT (monster table, 0x41-byte records) */
 #include "world.h"
 extern int pf_file_open_read(char *); extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int); extern void pf_file_close(int);
  extern int B000758e8_jC;
-void FUN_000268c8(void)
+void res_load_item_types(void)
 {
     int h = pf_file_open_read("OBJECTS.DAT");
     pf_file_read(&B000758e8_jC, 4, h);
@@ -47,7 +47,7 @@ void FUN_000268c8(void)
     }
 }
 
-void FUN_00026934(int fd)
+void res_load_missile_types(int fd)
 {
     pf_file_read(&B000758f0_hK, 2, fd);
     if (B000758f0_hK) {
@@ -56,10 +56,10 @@ void FUN_00026934(int fd)
     }
 }
 
-/* FUN_00026990 @ 00026990: load the counted list of 8-byte record tables */
+/* res_load_sky_sets @ 00026990: load the counted list of 8-byte record tables */
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
 extern unsigned short B0007b750_el[]; extern void **B0007b764_fp;
-void FUN_00026990(int h)
+void res_load_sky_sets(int h)
 {
     short n; int k, cnt;
     pf_file_read(&n, 2, h);
@@ -76,9 +76,9 @@ void FUN_00026990(int h)
     }
 }
 
-/* FUN_00026a58 @ 00026a58: read the 16-bit entry k of the open table file f */
+/* res_init_read_entry @ 00026a58: read the 16-bit entry k of the open table file f */
 extern void pf_file_seek(int, int, int);
-int FUN_00026a58(int k, int f)
+int res_init_read_entry(int k, int f)
 {
     int r;
     pf_file_seek(k * 2, 0, f);
@@ -177,37 +177,37 @@ void FUN_00026cd0(void)
 
 
 extern int pf_file_open_read(const char *); extern void pf_file_close(int);
-extern void FUN_00026810(void), FUN_000268c8(void), FUN_0002686c(int), FUN_00026934(int), FUN_00026990(int);
+extern void res_load_monster_types(void), res_load_item_types(void), res_load_fixture_types(int), res_load_missile_types(int), res_load_sky_sets(int);
 extern void FUN_000380dc(int), FUN_000388e4(int), FUN_000388f0(int);
 extern int B000758dc_cl, B000758d8_j3, B000758e4_h7, B000758f8_h3, B000758d0_jK, B000758c0_kK, B000758bc_al;
 extern int B000758d4_jG, B000758c8_as, B000758ec_bl, B000758cc_fL, B00075614_lm;
 extern short B00077100_ds[], DAT_00057fcc;
 
-void FUN_00026d04(void)
+void res_load_game_data(void)
 {
     int f, m;
-    FUN_00026810();
-    FUN_000268c8();
+    res_load_monster_types();
+    res_load_item_types();
     f = pf_file_open_read("INIT");
     { /* STANDIN: copy chain (2 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
-        int t0 = FUN_00026a58(0, f); /* STANDIN */
+        int t0 = res_init_read_entry(0, f); /* STANDIN */
         int t1 = t0; /* STANDIN */
         B000758dc_cl = t1; /* STANDIN */
     }
-    B000758d8_j3 = FUN_00026a58(1, f);
-    B000758e4_h7 = FUN_00026a58(2, f);
-    B00077100_ds[0] = FUN_00026a58(3, f);
-    B00077100_ds[1] = FUN_00026a58(4, f);
-    B00077100_ds[2] = FUN_00026a58(5, f);
-    B00077100_ds[3] = FUN_00026a58(6, f);
-    B000758f8_h3 = FUN_00026a58(7, f);
-    m = FUN_00026a58(8, f);
-    B000758d0_jK = FUN_00026a58(9, f);
-    B000758c0_kK = FUN_00026a58(10, f);
-    B000758bc_al = FUN_00026a58(11, f);
-    B000758d4_jG = FUN_00026a58(12, f);
+    B000758d8_j3 = res_init_read_entry(1, f);
+    B000758e4_h7 = res_init_read_entry(2, f);
+    B00077100_ds[0] = res_init_read_entry(3, f);
+    B00077100_ds[1] = res_init_read_entry(4, f);
+    B00077100_ds[2] = res_init_read_entry(5, f);
+    B00077100_ds[3] = res_init_read_entry(6, f);
+    B000758f8_h3 = res_init_read_entry(7, f);
+    m = res_init_read_entry(8, f);
+    B000758d0_jK = res_init_read_entry(9, f);
+    B000758c0_kK = res_init_read_entry(10, f);
+    B000758bc_al = res_init_read_entry(11, f);
+    B000758d4_jG = res_init_read_entry(12, f);
     { /* STANDIN: copy chain (14 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
-        int t0 = FUN_00026a58(13, f); /* STANDIN */
+        int t0 = res_init_read_entry(13, f); /* STANDIN */
         int t1 = t0; /* STANDIN */
         int t2 = t1; /* STANDIN */
         int t3 = t2; /* STANDIN */
@@ -223,13 +223,13 @@ void FUN_00026d04(void)
         int t13 = t12; /* STANDIN */
         B000758c8_as = t13; /* STANDIN */
     }
-    B000758ec_bl = FUN_00026a58(14, f);
-    B000758cc_fL = FUN_00026a58(15, f);
-    B00075614_lm = FUN_00026a58(16, f);
-    DAT_00057fcc = FUN_00026a58(17, f);
-    FUN_0002686c(f);
-    FUN_00026934(f);
-    FUN_00026990(f);
+    B000758ec_bl = res_init_read_entry(14, f);
+    B000758cc_fL = res_init_read_entry(15, f);
+    B00075614_lm = res_init_read_entry(16, f);
+    DAT_00057fcc = res_init_read_entry(17, f);
+    res_load_fixture_types(f);
+    res_load_missile_types(f);
+    res_load_sky_sets(f);
     pf_file_close(f);
     FUN_000380dc(6);
     FUN_000388e4(5);

@@ -416,7 +416,7 @@ int FUN_000144d0(int a, int b, int c, int d, int *e, int *f, int g)
 int rand(void);
 extern int FUN_00014100(void), FUN_00033eac(int, int), FUN_00017d44(char *msg), FUN_00014228(void), pf_key_peek(void), pf_key_get(void);
 extern void FUN_0002c21c(char *), FUN_0002c258(void), FUN_00041f94(void), FUN_0001893c(void), FUN_0001cd44(int, int);
-extern void FUN_0002e74c(int t), FUN_000331c0(int, int), FUN_0002c368(char *, int);
+extern void FUN_0002e74c(int t), FUN_000331c0(int, int), res_string_get(char *, int);
 extern char DAT_0005759c[], *DAT_000560ac, *DAT_000560d0, *DAT_000560d4, *DAT_000560d8, *DAT_00056098, *DAT_0005609c, *DAT_000560a0;
 extern int DAT_0005a7e4, DAT_0005cf4c, DAT_0005d8a8, DAT_0005d8ac;
 extern unsigned char DAT_0005d681, DAT_0005d682;
@@ -617,7 +617,7 @@ void FUN_0001461c(void)
                                 if (c->priest[lvl][j].lo != 0xf && c->priest[lvl][j].hi != c->priest[lvl][j].lo) {
                                     c->priest[lvl][j].hi = c->priest[lvl][j].lo;
                                     sprintf(DAT_0005759c, DAT_00056098, M000718e0_iO[k].name); /* STANDIN: name through its own hoisted slot ([esp+0x70]), tm/mt slots and ESI/EBP of the priest-learn loop */
-                                    FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), lvl * 10 + 0x92 + j);
+                                    res_string_get(DAT_0005759c + strlen(DAT_0005759c), lvl * 10 + 0x92 + j);
                                     FUN_0002c21c(DAT_0005759c);
                                     FUN_0002c258();
                                 }
@@ -638,7 +638,7 @@ void FUN_0001461c(void)
                                     s = lvl * 10 + 0x42 + j; /* STANDIN: named spell number: add 0x42 in place in ESI before the call, mt[k] store before the call, loop-1 mage nibble dl/dh */
                                     mt[k] = t;
                                     sprintf(DAT_0005759c, DAT_00056098, M000718e0_iO[k].name);
-                                    FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), s);
+                                    res_string_get(DAT_0005759c + strlen(DAT_0005759c), s);
                                     FUN_0002c21c(DAT_0005759c);
                                     FUN_0002c258();
                                     mg--;
@@ -704,10 +704,10 @@ struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
-extern void FUN_0004059c(unsigned char *), FUN_00042220(unsigned char *, int, int, int, int, int), FUN_000422ec(unsigned char *, int, int, int, int, int);
-extern void FUN_000425b0(unsigned char *, int, char *, char *, int), FUN_00042468(unsigned char *, int, int, int, int, unsigned char *);
+extern void FUN_0004059c(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
+extern void pal_load(unsigned char *, int, char *, char *, int), pal_blend_toward(unsigned char *, int, int, int, int, unsigned char *);
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0003975c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int);
-extern void FUN_0004060c(int, int, char *, int), FUN_00040630(int, int, char *, int, int), FUN_0002c368(char *, int), FUN_0003aa9c(int, unsigned char *, unsigned char *);
+extern void FUN_0004060c(int, int, char *, int), FUN_00040630(int, int, char *, int, int), res_string_get(char *, int), FUN_0003aa9c(int, unsigned char *, unsigned char *);
 extern void FUN_0002a5b0(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux FUN_0003aa9c modify [eax ebx ecx edx esi edi];
 extern struct LSP *B00062b58_ap[6];
@@ -757,7 +757,7 @@ void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char 
             if (sk[m + n].lo == 0xf) continue;
             FUN_0004060c(x + j * 0xc, ty + 2, "[-] [+]", 1);
             FUN_0004060c(x + j * 0xc, ty + 0x19, str_int_to_dec(sk[m + n].lo), 1);
-            FUN_0002c368(DAT_0005759c, nm + lev * 10 + n);
+            res_string_get(DAT_0005759c, nm + lev * 10 + n);
             FUN_00040630(x + j * 0xc, ty + 0x20, DAT_0005759c, 1, 0x44);
             B00062b58_ap[lev][j].id = n;
             B00062b58_ap[lev][j].cnt = sk[m + n].lo;
@@ -765,9 +765,9 @@ void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char 
         }
         x = h0; ty = n; ty = lev; /* STANDIN: dead stores (x and ty are reloaded at the loop top): the read keeps h0 through InsDead, +20 each for x, ty, n, lev in the first rough sort only; deleted by AxeDeadCode */
     }
-    FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
-    FUN_000425b0(DAT_0005c054, 0, (char *)pal, "COLORS.", 0x100);
-    FUN_00042468(DAT_0005c054, 0, 0xec, 6, 3, c);
+    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_load(DAT_0005c054, 0, (char *)pal, "COLORS.", 0x100);
+    pal_blend_toward(DAT_0005c054, 0, 0xec, 6, 3, c);
     for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
     B00062a30_mJ[8] = 0xf0;
     B00062a30_mJ[0x1b] = 0xf1;
@@ -791,11 +791,11 @@ void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char 
     FUN_0003aa9c(0, B00062a30_mJ, DAT_0005880d);
     FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
     DAT_0005c050 ^= 1;
-    FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
 }
 /* ---- from src/CODE2/f15578.c */
 #define FUN_0004059c ((void (*)(int))FUN_0004059c)
-#define FUN_00042220 ((void (*)(unsigned char *, int, int, int, int, int))FUN_00042220)
+#define pal_fade_out ((void (*)(unsigned char *, int, int, int, int, int))pal_fade_out)
 /* FUN_00015578 @ 00015578: reset the palette and install the identity colour map with the UI colours (FUN_0003aa9c declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
 void *memset(void *, int, unsigned);
 extern void FUN_0003aa9c(int, unsigned char *, unsigned char *);
@@ -803,7 +803,7 @@ extern unsigned char DAT_0005c054[], B00062a30_mJ[256], DAT_0005880d[];
 void FUN_00015578(void)
 {
     int k;
-    FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
     memset(DAT_0005c054, 0, 0x300);
     for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
     B00062a30_mJ[0xf0] = 8;
@@ -831,7 +831,7 @@ void FUN_00015578(void)
 }
 
 #undef FUN_0004059c
-#undef FUN_00042220
+#undef pal_fade_out
 /* ---- r62ab f15698 */
 /* FUN_00015698 @ 00015698: click on a spell row of the six-level list of member who: raise / lower the memorised count of the spell under (x, y) within the level's points, redraw its cell and store the count in base */
 struct LBOX2 { int x, y; };
@@ -839,7 +839,7 @@ struct LSP2 { signed char id, cnt; };
 #define DAT_000563f0 ((struct LBOX2 *)DAT_000563f0)
 #define B00062b58_ap ((struct LSP2 **)B00062b58_ap)
 #define DAT_00056420 ((int (*)[8])DAT_00056420)
-extern void FUN_000396c0(int, int, int, int), FUN_0003e438(int, int, int, int, int); extern int FUN_0003f29c(int, int);
+extern void FUN_000396c0(int, int, int, int), FUN_0003e438(int, int, int, int, int); extern int res_get(int, int);
 void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names)
 {
     int j; int row; int n; int m; int lev; int d;
@@ -864,12 +864,12 @@ void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned cha
         y = DAT_000563f0[lev].y;
         FUN_000391b0(DAT_0005c050);
         FUN_000396c0(x, y + 1, x + 0xc, y + 0x62);
-        if (lev < 3) FUN_0003e438(x, 0, x, 0xc, FUN_0003f29c(font, 0));
-        else FUN_0003e438(x, 0, x - 0xc8, 0xc, FUN_0003f29c(font + 1, 0));
+        if (lev < 3) FUN_0003e438(x, 0, x, 0xc, res_get(font, 0));
+        else FUN_0003e438(x, 0, x - 0xc8, 0xc, res_get(font + 1, 0));
         FUN_000396c0(0, 0, 0x18f, 0x13f);
         FUN_0004060c(x, y + 2, "[-] [+]", 1);
         FUN_0004060c(x, y + 0x19, str_int_to_dec(B00062b58_ap[lev][row].cnt), 1);
-        FUN_0002c368(DAT_0005759c, names + m + B00062b58_ap[lev][row].id);
+        res_string_get(DAT_0005759c, names + m + B00062b58_ap[lev][row].id);
         FUN_00040630(x, y + 0x20, DAT_0005759c, 1, 0x44);
         base[m + B00062b58_ap[lev][row].id].lo = B00062b58_ap[lev][row].cnt;
         FUN_0002a8c8(DAT_0005c050, x, y, 0xc, 0x64);
@@ -883,7 +883,7 @@ void FUN_00015698(int who, int x, int y, int font, struct NB *base, unsigned cha
 #undef DAT_00056420
 
 /* ---- from src/CODE2/f15984.c */
-#define FUN_000425b0 ((void (*)(void *, int, int, char *, int))FUN_000425b0)
+#define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
 /* FUN_00015984 @ 00015984 */
 extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0002a510(int), FUN_00039234(void *);
 extern unsigned char DAT_00056460, DAT_0005c054[]; extern int DAT_0005c050;
@@ -891,7 +891,7 @@ void FUN_00015984(int a, int b)
 {
     if (DAT_00056460 == 0) {
         DAT_00056460 = 1;
-        FUN_000425b0(DAT_0005c054, 0, b, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, b, "COLORS", 0x100);
         FUN_000391b0(DAT_0005c050);
         FUN_0003e510(0, 0, a, 0);
         FUN_0003e510(0xc8, 0, a + 1, 0);
@@ -901,12 +901,12 @@ void FUN_00015984(int a, int b)
     }
 }
 
-#undef FUN_000425b0
+#undef pal_load
 /* ---- from src/CODE2/f15a14.c */
 #define FUN_0002a5b0 ((void (*)(int, int, int))FUN_0002a5b0)
 #define FUN_00039234 ((void (*)(unsigned char *))FUN_00039234)
-#define FUN_00042468 ((void (*)(unsigned char *, int, int, int, int, unsigned char *))FUN_00042468)
-#define FUN_000425b0 ((void (*)(unsigned char *, int, int, char *, int))FUN_000425b0)
+#define pal_blend_toward ((void (*)(unsigned char *, int, int, int, int, unsigned char *))pal_blend_toward)
+#define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load)
 /* FUN_00015a14 @ 00015a14: on the first call after a level load, load the level palette (COLORS block of file f), darken entries 0..235 by 6/8 and show it, then redraw the status panel and flip pages */
 extern unsigned char DAT_00056460, DAT_0005c054[], DAT_00058602; extern short DAT_00058600; extern int DAT_0005c050;
 
@@ -915,8 +915,8 @@ void FUN_00015a14(int f)
     unsigned char c[3] = { 0, 0, 0 };
     if (DAT_00056460) {
         DAT_00056460 = 0;
-        FUN_000425b0(DAT_0005c054, 0, f, "COLORS", 0x100);
-        FUN_00042468(DAT_0005c054, 0, 0xec, 6, 3, c);
+        pal_load(DAT_0005c054, 0, f, "COLORS", 0x100);
+        pal_blend_toward(DAT_0005c054, 0, 0xec, 6, 3, c);
         FUN_00039234(DAT_0005c054);
         FUN_0002a5b0(DAT_0005c050, DAT_00058600, DAT_00058602);
         DAT_0005c050 ^= 1;
@@ -925,8 +925,8 @@ void FUN_00015a14(int f)
 
 #undef FUN_0002a5b0
 #undef FUN_00039234
-#undef FUN_00042468
-#undef FUN_000425b0
+#undef pal_blend_toward
+#undef pal_load
 /* ---- from src/CODE2/f15aa4.c */
 extern int FUN_000150dc(int mode, int i); /* module prototype */
 extern void FUN_0001518c(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm); /* module prototype */
@@ -1078,7 +1078,7 @@ void FUN_00015dd0(void)
 }
 
 /* ---- from src/CODE2/f15e38.c */
-#define FUN_000425b0 ((void (*)(void *, int, int, char *, int))FUN_000425b0)
+#define pal_load ((void (*)(void *, int, int, char *, int))pal_load)
 /* FUN_00015e38 @ 00015e38: load GAME.OPT */
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int), FUN_00039234(void *), FUN_00038098(unsigned char), FUN_000390a8(int);
 extern char *PTR_s_GAME_OPT_00056138; extern unsigned char DAT_0005c025, DAT_0005c02b, DAT_0005c02c, DAT_0005c02e, DAT_0005c054[]; extern int DAT_0005c034; extern char *DAT_0005f050;
@@ -1089,14 +1089,14 @@ void FUN_00015e38(void)
         pf_file_read(&DAT_0005c025, 0xe, h);
         pf_file_close(h);
         DAT_0005f050[0x6c] = DAT_0005c02e;
-        FUN_000425b0(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
         FUN_00039234(DAT_0005c054);
         FUN_00038098(DAT_0005c02b);
         FUN_000390a8(DAT_0005c02c);
     }
 }
 
-#undef FUN_000425b0
+#undef pal_load
 /* ---- from src/CODE2/f15eec.c */
 /* FUN_00015eec @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
 extern void FUN_000391b0(unsigned char), FUN_0004060c(int, int, char *, int), FUN_0003975c(int, int, int, int, int);
@@ -1131,7 +1131,7 @@ extern void FUN_00015eec(void); /* module prototype */
 #include "world.h"
 #define FUN_00039234 ((void (*)(unsigned char *))FUN_00039234)
 #define FUN_0003975c ((void (*)(int, int, int, char *, int))FUN_0003975c)
-#define FUN_000425b0 ((void (*)(unsigned char *, int, int, char *, int))FUN_000425b0)
+#define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load)
 int rand(void);
 extern void FUN_000391b0(unsigned char), FUN_0003e374(int, int, int, int, unsigned char), FUN_0004060c(int, int, char *, int), FUN_000405a8(int, int, char *, int), FUN_0002a510(int), FUN_0002a9f8(void);
 extern void *FUN_00040070(int, int, int, int, int);
@@ -1217,14 +1217,14 @@ void FUN_00016354(void)
         FUN_0003975c(1, 0xff, v * 10 + 0x78, B000758dc_cl + 0x40, 0);
         FUN_0002a8c8(DAT_0005c050, 0xff, 0x78, 0x19, 0xc8);
         DAT_0005f050[0x6c] = DAT_0005c02e;
-        FUN_000425b0(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
+        pal_load(DAT_0005c054, 0, DAT_0005c034, "COLORS", 0x100);
         FUN_00039234(DAT_0005c054);
     }
 }
 
 #undef FUN_00039234
 #undef FUN_0003975c
-#undef FUN_000425b0
+#undef pal_load
 /* ---- from src/CODE2/f16444.c */
 /* ROUND 22: matches alone under the module set (-oa -j, flags.csv) and in module 0x13a78: `(0x80 - v) * DAT_0005c02a` (the product into the register of 0x80 - v, as in the original); round 21 had lost it in module with the operands the other way. */
 /* FUN_00016444 @ 00016444: drag the brightness slider (the final gamma value reuses the loop variable) */
@@ -1264,7 +1264,7 @@ extern void FUN_00016444(void); /* module prototype */
 #include "world.h"
 extern int mouse_poll_buttons(void);
 extern void FUN_00030994(void), FUN_0002a510(int), FUN_0002a9f8(void);
-extern void FUN_00038098(unsigned char), FUN_000390a8(int), FUN_00038e58(int, int, int), FUN_00040040(void *);
+extern void FUN_00038098(unsigned char), FUN_000390a8(int), FUN_00038e58(int, int, int), res_sprite_free(void *);
 extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
 extern unsigned char DAT_0005c026, DAT_0005c027, DAT_0005c028, DAT_0005c029, DAT_0005c02b, DAT_0005c02c;
 extern int DAT_0005c050; extern void *B00062b30_k9[10];
@@ -1305,7 +1305,7 @@ void FUN_00016548(void)
         FUN_0002a9f8();
         DAT_0005c050 ^= 1;
     }
-    for (i = 0; i < 9; i++) FUN_00040040(B00062b30_k9[i]);
+    for (i = 0; i < 9; i++) res_sprite_free(B00062b30_k9[i]);
 }
 
 /* ---- from src/CODE2/f166e8.c */
@@ -1592,13 +1592,13 @@ void FUN_00017070(int a)
 #undef pf_file_read
 /* ---- from src/CODE2/f1719c.c */
 #define B00062b30_k9 ((int *)B00062b30_k9)
-#define FUN_00040040 ((void (*)(int))FUN_00040040)
+#define res_sprite_free ((void (*)(int))res_sprite_free)
 /* FUN_0001719c @ 0001719c: free the ten sprite handles */
  
-void FUN_0001719c(void) { int k; for (k = 0; k < 10; k++) FUN_00040040(B00062b30_k9[k]); }
+void FUN_0001719c(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]); }
 
 #undef B00062b30_k9
-#undef FUN_00040040
+#undef res_sprite_free
 /* ---- from src/CODE2/f171b8.c */
 extern void FUN_00015eec(void); /* module prototype */
 extern void FUN_00017070(int a); /* module prototype */
@@ -1821,7 +1821,7 @@ extern void FUN_00017378(void); /* module prototype */
 extern int FUN_000173a0(char *src, char *dst); /* module prototype */
 extern int FUN_000175cc(char *text, int row); /* module prototype */
 #define B00062b30_k9 ((int *)B00062b30_k9)
-#define FUN_00040040 ((void (*)(int))FUN_00040040)
+#define res_sprite_free ((void (*)(int))res_sprite_free)
 /* FUN_000179e0 @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
 int mkdir(const char *); int chdir(const char *);
 extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), sys_fatal(char *);
@@ -1867,19 +1867,19 @@ int FUN_000179e0(void)
         }
         break;
     }
-    for (k = 0; k < 10; k++) FUN_00040040(B00062b30_k9[k]);
+    for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
     return r;
 }
 
 #undef B00062b30_k9
-#undef FUN_00040040
+#undef res_sprite_free
 /* ---- from src/CODE2/f17b94.c */
 extern void FUN_000171b8(int m); /* module prototype */
 extern void FUN_00017378(void); /* module prototype */
 extern int FUN_000173a0(char *src, char *dst); /* module prototype */
 extern int FUN_00017938(void); /* module prototype */
 #define B00062b30_k9 ((int *)B00062b30_k9)
-#define FUN_00040040 ((void (*)(int))FUN_00040040)
+#define res_sprite_free ((void (*)(int))res_sprite_free)
 /* FUN_00017b94 @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
 int chdir(const char *);
 extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), FUN_0002a8c8(int, int, int, int, int), sys_fatal(char *);
@@ -1914,18 +1914,18 @@ int FUN_00017b94(void)
         DAT_0005668c[6] = '\\';
         if (r != 1) {
             r = FUN_00017938();
-            for (k = 0; k < 10; k++) FUN_00040040(B00062b30_k9[k]);
+            for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
             return r;
         }
         sys_fatal(DAT_000560c0);
     }
     r = 1;
-    for (k = 0; k < 10; k++) FUN_00040040(B00062b30_k9[k]);
+    for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
     return r;
 }
 
 #undef B00062b30_k9
-#undef FUN_00040040
+#undef res_sprite_free
 /* ---- from src/CODE2/f17d44.c */
 #define FUN_000391b0 ((void (*)(int))FUN_000391b0)
 /* FUN_00017d44 @ 00017d44: yes/no dialog: draw a stone frame from random tiles, the message and the two buttons, then wait for a click on YES (0) or NO (1) */
@@ -2001,7 +2001,7 @@ void FUN_0001803c(int a)
 /* FUN_000180ac @ 000180ac: the game menu at the left edge: eight entries, hover highlight, click runs the entry (spells, save, load, options, quit ...) until the mouse leaves the menu */
 extern void FUN_00029ccc(int), FUN_00029cf4(void), FUN_0002f8fc(void), FUN_00032d70(void), FUN_0003939c(int, int, int, void *);
 extern void FUN_0003975c(int, int, int, int, int), FUN_00040508(int, int, int, char *, int), FUN_0002a8c8(int, int, int, int, int);
-extern void FUN_000422ec(unsigned char *, int, int, int, int, int);
+extern void pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void FUN_00013634(int), FUN_000271fc(int), FUN_000305b4(int);
 extern int mouse_poll_buttons(void);
 extern short DAT_00059e31, DAT_00059e33, DAT_0005a6c2, B0006457c_bO; extern unsigned char DAT_0005a79d, DAT_0005d680, DAT_0005cf58;
@@ -2072,11 +2072,11 @@ void FUN_000180ac(void)
                 DAT_0005cf58 = 0;
                 FUN_0002f8fc();
                 FUN_000391b0(DAT_0005c050);
-                FUN_00040040(img);
+                res_sprite_free(img);
                 img = FUN_00040070(0, 0, 0x40, 0x140, 0xff);
-                FUN_000425b0(DAT_0005c054, 0, (char *)DAT_0005c034, "COLORS", 0x100);
+                pal_load(DAT_0005c054, 0, (char *)DAT_0005c034, "COLORS", 0x100);
                 redraw = 1;
-                FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
             }
             FUN_0002a344(px, pb);
             break;
@@ -2089,11 +2089,11 @@ void FUN_000180ac(void)
                 DAT_0005cf58 = 0;
                 FUN_0002f8fc();
                 FUN_000391b0(DAT_0005c050);
-                FUN_00040040(img);
+                res_sprite_free(img);
                 img = FUN_00040070(0, 0, 0x40, 0x140, 0xff);
-                FUN_000425b0(DAT_0005c054, 0, (char *)DAT_0005c034, "COLORS", 0x100);
+                pal_load(DAT_0005c054, 0, (char *)DAT_0005c034, "COLORS", 0x100);
                 redraw = 1;
-                FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+                pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
             }
             FUN_0002a344(px, pb);
             break;
@@ -2105,7 +2105,7 @@ void FUN_000180ac(void)
             if (FUN_00017b94() == 1) FUN_0001803c((int)DAT_000560c4);
             FUN_0002f8fc();
             FUN_000391b0(DAT_0005c050);
-            FUN_00040040(img);
+            res_sprite_free(img);
             img = FUN_00040070(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
@@ -2116,7 +2116,7 @@ void FUN_000180ac(void)
             if (FUN_000179e0() == 1) FUN_0001803c((int)DAT_000560c8);
             FUN_0002f8fc();
             FUN_000391b0(DAT_0005c050);
-            FUN_00040040(img);
+            res_sprite_free(img);
             img = FUN_00040070(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
@@ -2127,7 +2127,7 @@ void FUN_000180ac(void)
             }
             FUN_0002f8fc();
             FUN_000391b0(DAT_0005c050);
-            FUN_00040040(img);
+            res_sprite_free(img);
             img = FUN_00040070(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
@@ -2136,7 +2136,7 @@ void FUN_000180ac(void)
             FUN_00015dd0();
             FUN_0002f8fc();
             FUN_000391b0(DAT_0005c050);
-            FUN_00040040(img);
+            res_sprite_free(img);
             img = FUN_00040070(0, 0, 0x40, 0x140, 0xff);
             redraw = 1;
             break;
@@ -2144,7 +2144,7 @@ void FUN_000180ac(void)
     }
     FUN_000391b0(DAT_0005c050);
     FUN_0003939c(0, 0, 0, img);
-    FUN_00040040(img);
+    res_sprite_free(img);
     FUN_0002a8c8(DAT_0005c050, 0, 0, 0x40, 0x140);
     FUN_00032d70();
     DAT_0005a79d = 0;

@@ -13,7 +13,7 @@ struct PT { int x, y; };
 struct WD { unsigned char f0; unsigned char b0 : 5, back : 1, b6 : 2; unsigned char f2[7]; unsigned char pic; };
 extern int DAT_0005c738, B00065618_e1[], B000758f8_h3, DAT_0005fdb8, DAT_0005fdb4; extern char *DAT_0005fdc0;
 extern unsigned char DAT_0005c026, DAT_0005c027;
-extern char *FUN_0003f29c(int, int); extern void FUN_00043e6c(struct PT *);
+extern char *res_get(int, int); extern void FUN_00043e6c(struct PT *);
 void FUN_00044bb0(int *ys, int *ds, struct WD *w)
 {
     struct PT p1[4], p2[4]; int i, h, c;
@@ -33,14 +33,14 @@ void FUN_00044bb0(int *ys, int *ds, struct WD *w)
     }
     if (!w->back) {
         if (DAT_0005c026) {
-            DAT_0005fdc0 = FUN_0003f29c(w->pic + B000758f8_h3, 4);
+            DAT_0005fdc0 = res_get(w->pic + B000758f8_h3, 4);
             DAT_0005fdc0 += 2;
             DAT_0005fdb8 = 0x84;
             DAT_0005fdb4 = 0x103;
             FUN_00043e6c(p1);
         }
     } else if (DAT_0005c027) {
-        DAT_0005fdc0 = FUN_0003f29c(w->pic + B000758f8_h3, 4);
+        DAT_0005fdc0 = res_get(w->pic + B000758f8_h3, 4);
         DAT_0005fdc0 += 2;
         DAT_0005fdb8 = 4;
         DAT_0005fdb4 = 0x83;

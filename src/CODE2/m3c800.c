@@ -243,7 +243,7 @@ int FUN_0003cc88(unsigned y, unsigned x, int who)
 /* ---- from build/var/mod/parts/p3ceb8.c */
 /* FUN_0003ceb8 @ 0003ceb8: play the 0x47 frames of the closing flight (Esc skips), then put the party at the castle gate; unoptimised module */
 extern int DAT_0005bf30, B0007b630_hz, B0007b634_e6, DAT_0005c050, B000758ec_bl, DAT_0005c658;
-extern void sys_frame_mark(void), FUN_000391b0(unsigned char), FUN_0002f1c8(void), FUN_0003e510(int, int, int, int), FUN_0003efd0(int, int);
+extern void sys_frame_mark(void), FUN_000391b0(unsigned char), FUN_0002f1c8(void), FUN_0003e510(int, int, int, int), res_release(int, int);
 extern void FUN_0002ea04(void), FUN_0002ea78(void), sys_wait_ticks(unsigned, int), FUN_000281b4(int); extern int pf_key_peek(void);
 #define M000755d0_ao (*(int *)&B000755d0_ao)
 #define M000755d4_ak (*(int *)&B000755d4_ak)
@@ -262,7 +262,7 @@ void FUN_0003ceb8(void)
         FUN_000391b0(DAT_0005c050);
         if (i < 0xb || i > 0x44) FUN_0002f1c8();
         FUN_0003e510(4, 0x20, B000758ec_bl + i, 9);
-        FUN_0003efd0(B000758ec_bl + i, 9);
+        res_release(B000758ec_bl + i, 9);
         FUN_0002ea04();
         FUN_0002ea78();
         sys_wait_ticks(6, 0);

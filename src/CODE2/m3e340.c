@@ -7,10 +7,10 @@ unsigned B0007b640_gk;
 /* BSS end */
 /* Module: mouse_present, mouse_is_swift, mouse_button_count, FUN_0003e374, FUN_0003e404, FUN_0003e438, FUN_0003e488,
    FUN_0003e4a4, FUN_0003e4f4, FUN_0003e510, FUN_0003e538, FUN_0003e564, FUN_0003e590, FUN_0003e5d4,
-   sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, FUN_0003e740,
-   sys_set_idle_hook, sys_idle, FUN_0003e768, FUN_0003e7f0, FUN_0003e9cc, FUN_0003ea28, FUN_0003ea9c,
-   FUN_0003eb28, FUN_0003eb60, FUN_0003ec74, FUN_0003ec84, FUN_0003ecb4, FUN_0003efd0, FUN_0003f0b4,
-   FUN_0003f184, FUN_0003f1b4, FUN_0003f1e4, FUN_0003f260, FUN_0003f29c, sys_critical_error_handler, sys_init,
+   sys_frame_mark, sys_wait_ticks, sys_beep, str_int_to_dec, str_long_to_dec, math_sign, res_set_load_hook,
+   sys_set_idle_hook, sys_idle, res_read_info, res_open_files, res_release_all, res_stamp_loaded, res_close_files,
+   res_loaded_count, res_read_entry, res_group_file, res_group_count, res_load, res_release, res_evict_lru,
+   res_lock, res_unlock, res_unlock_all_but_font, res_reload_ui_font, res_get, sys_critical_error_handler, sys_init,
    FUN_0003f468, sys_shutdown_devices, sys_exit, sys_shutdown, sys_fatal, FUN_0003f5f4, sys_quit_disable,
    sys_quit_enable, sys_quit_enabled, sys_request_quit, sys_poll_quit */
 /* ---- from build/var/mod/parts/p3e340.c */
@@ -100,15 +100,15 @@ void FUN_0003e4f4(int a, int b, int c) { FUN_0003e4a4(a, b, 0, -1, c); }
 #undef FUN_0003e4a4
 /* ---- from build/var/mod/parts/p3e510.c */
 extern void FUN_0003e4a4(int y, int x, int first, int last, unsigned short *img); /* module prototype */
-extern int *FUN_0003f29c(int a, int b); /* module prototype */
+extern int *res_get(int a, int b); /* module prototype */
 #define FUN_0003e4a4 ((void (*)(int, int, int, int, int))FUN_0003e4a4)
-#define FUN_0003f29c ((int (*)(int, int))FUN_0003f29c)
+#define res_get ((int (*)(int, int))res_get)
 /* FUN_0003e510 @ 0003e510 */
  
-void FUN_0003e510(int a, int b, int c, int d) { int r = FUN_0003f29c(c, d); FUN_0003e4a4(a, b, 0, -1, r); }
+void FUN_0003e510(int a, int b, int c, int d) { int r = res_get(c, d); FUN_0003e4a4(a, b, 0, -1, r); }
 
 #undef FUN_0003e4a4
-#undef FUN_0003f29c
+#undef res_get
 /* ---- from build/var/mod/parts/p3e538.c */
 /* FUN_0003e538 @ 0003e538 */
 extern void FUN_0003a258(int, char *);
@@ -220,10 +220,10 @@ int math_sign(int v)
 }
 
 /* ---- from build/var/mod/parts/p3e740.c */
-/* FUN_0003e740 @ 0003e740: install the hook FUN_0003ecb4 calls with (index, group) after loading a resource (round 18: the hook pointer
-   is declared as FUN_0003ecb4 calls it, one declaration per symbol in module 0x3e340) */
+/* res_set_load_hook @ 0003e740: install the hook res_load calls with (index, group) after loading a resource (round 18: the hook pointer
+   is declared as res_load calls it, one declaration per symbol in module 0x3e340) */
 extern void (*DAT_0005f0cc)(int, int);
-void FUN_0003e740(void (*c)(int, int)) { DAT_0005f0cc = c; }
+void res_set_load_hook(void (*c)(int, int)) { DAT_0005f0cc = c; }
 
 /* ---- from build/var/mod/parts/p3e74c.c */
 /* sys_set_idle_hook @ 0003e74c: install the idle/redraw hook that sys_idle and sys_poll_quit call (round 18: declared as they call it) */
@@ -237,11 +237,11 @@ void sys_idle(void) { if (DAT_0005f0c8) DAT_0005f0c8(); }
 
 /* ---- from build/var/mod/parts/p3e768.c */
 extern void sys_fatal(char *msg); /* module prototype */
-/* FUN_0003e768 @ 0003e768: read INFO.DAT */
+/* res_read_info @ 0003e768: read INFO.DAT */
 void *memset(void *, int, unsigned);
 extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int); extern void pf_file_close(int);
  extern unsigned char DAT_0005f054[13], DAT_0005f061[];
-void FUN_0003e768(void)
+void res_read_info(void)
 {
     int k; short n;
     int h = pf_file_open_read("INFO.DAT");
@@ -256,9 +256,9 @@ void FUN_0003e768(void)
 
 /* ---- from build/var/mod/parts/p3e7f0.c */
 extern char *str_int_to_dec(int a); /* module prototype */
-extern void FUN_0003e768(void); /* module prototype */
+extern void res_read_info(void); /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
-/* FUN_0003e7f0 @ 0003e7f0: open the n resource files <path\>name<k> (path only for those flagged in DAT_0005f054), read each one's entry count and allocate its 9-byte entry table, all marked not loaded */
+/* res_open_files @ 0003e7f0: open the n resource files <path\>name<k> (path only for those flagged in DAT_0005f054), read each one's entry count and allocate its 9-byte entry table, all marked not loaded */
 #include <string.h>
 #define DAT_0005f061 ((char *)DAT_0005f061)
 #pragma pack(1)
@@ -267,10 +267,10 @@ struct RE { unsigned short lo : 4, ld : 1, b5 : 3, f1 : 8; unsigned char f2; uns
 struct RF { int fh, f4, count; struct RE *tab; };
 extern struct RF *DAT_0005f0b8; extern int DAT_0005f0b4; extern unsigned char DAT_0005f054[]; 
  extern void *mem_alloc(int);  extern int pf_file_open_read(char *), pf_file_read(void *, unsigned, int);
-void FUN_0003e7f0(char *name, int n)
+void res_open_files(char *name, int n)
 {
     char path[80]; int i, k, off; struct RF *f;
-    FUN_0003e768();
+    res_read_info();
     DAT_0005f0b8 = mem_alloc(n << 4);
     DAT_0005f0b4 = n;
     for (i = 0; i < n; i++) {
@@ -298,19 +298,19 @@ void FUN_0003e7f0(char *name, int n)
 #undef DAT_0005f061
 #pragma pack()
 /* ---- from build/var/mod/parts/p3e9cc.c */
-extern void FUN_0003efd0(int a, int b); /* module prototype */
+extern void res_release(int a, int b); /* module prototype */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003e9cc @ 0003e9cc */
+/* res_release_all @ 0003e9cc */
 
 extern int DAT_0005f0b4; 
-void FUN_0003e9cc(void)
+void res_release_all(void)
 {
     int g, j;
     for (g = 0; g < DAT_0005f0b4; g++) {
         for (j = 0; j < *(int *)(DAT_0005f0b8 + g * 16 + 8); j++) {
             unsigned char *p = *(unsigned char **)(DAT_0005f0b8 + g * 16 + 12) + j * 9;
             if (p[2]) *p &= ~0x10;
-            FUN_0003efd0(j, g);
+            res_release(j, g);
         }
     }
 }
@@ -318,9 +318,9 @@ void FUN_0003e9cc(void)
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3ea28.c */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003ea28 @ 0003ea28: set the colour field of every active menu entry */
+/* res_stamp_loaded @ 0003ea28: set the colour field of every active menu entry */
 extern int DAT_0005f0b4; 
-void FUN_0003ea28(unsigned c)
+void res_stamp_loaded(unsigned c)
 {
     int j, g; unsigned char *p;
     c >>= 5;
@@ -334,8 +334,8 @@ void FUN_0003ea28(unsigned c)
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3ea9c.c */
-extern void FUN_0003e9cc(void); /* module prototype */
-/* FUN_0003ea9c @ 0003ea9c: close the resource files and free their entry tables (round 18: the table is FUN_0003e7f0's struct RF,
+extern void res_release_all(void); /* module prototype */
+/* res_close_files @ 0003ea9c: close the resource files and free their entry tables (round 18: the table is res_open_files's struct RF,
    one declaration of DAT_0005f0b8 in module 0x3e340) */
 #pragma pack(1)
 /* struct RE: defined above */
@@ -343,10 +343,10 @@ extern void FUN_0003e9cc(void); /* module prototype */
 /* struct RF: defined above */
 extern void pf_file_close(int), mem_free(void *);
 extern int DAT_0005f0b4; extern struct RF *DAT_0005f0b8;
-void FUN_0003ea9c(void)
+void res_close_files(void)
 {
     int g;
-    FUN_0003e9cc();
+    res_release_all();
     for (g = 0; g < DAT_0005f0b4; g++) {
         if (DAT_0005f0b8[g].fh) {
             pf_file_close(DAT_0005f0b8[g].fh);
@@ -365,9 +365,9 @@ void FUN_0003ea9c(void)
 #pragma pack()
 /* ---- from build/var/mod/parts/p3eb28.c */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003eb28 @ 0003eb28: total entry count over all menu groups */
+/* res_loaded_count @ 0003eb28: total entry count over all menu groups */
 extern int DAT_0005f0b4; 
-int FUN_0003eb28(void)
+int res_loaded_count(void)
 {
     int k, s = 0;
     for (k = 0; k < DAT_0005f0b4; k++) s += *(int *)(DAT_0005f0b8 + k * 16 + 4);
@@ -379,14 +379,14 @@ int FUN_0003eb28(void)
 extern char *str_int_to_dec(int a); /* module prototype */
 extern char *str_long_to_dec(int a); /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
-/* FUN_0003eb60 @ 0003eb60: read the resource at offset pos of file fh into r (5-byte header, then the data in a new buffer); abort with "Attempt to load non-resource file: <file>/<n>" when the magic is not "EH" */
+/* res_read_entry @ 0003eb60: read the resource at offset pos of file fh into r (5-byte header, then the data in a new buffer); abort with "Attempt to load non-resource file: <file>/<n>" when the magic is not "EH" */
 #include <string.h>
 #pragma pack(1)
 struct RES { unsigned short magic; unsigned char k; short len; char *data; };
 #pragma pack()
 extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
 extern char *mem_alloc(int);
-void FUN_0003eb60(struct RES *r, int pos, int fh, int n)
+void res_read_entry(struct RES *r, int pos, int fh, int n)
 {
     char buf[80];
     pf_file_seek_entry(pos, fh);
@@ -407,24 +407,24 @@ void FUN_0003eb60(struct RES *r, int pos, int fh, int n)
 #pragma pack()
 /* ---- from build/var/mod/parts/p3ec74.c */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003ec74 @ 0003ec74: pointer field of a 16-byte font record */
+/* res_group_file @ 0003ec74: pointer field of a 16-byte font record */
 
-int FUN_0003ec74(int n) { return *(int *)(DAT_0005f0b8 + n * 16); }
+int res_group_file(int n) { return *(int *)(DAT_0005f0b8 + n * 16); }
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3ec84.c */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003ec84 @ 0003ec84: third field of a 16-byte font record */
+/* res_group_count @ 0003ec84: third field of a 16-byte font record */
 
-int FUN_0003ec84(int n) { return *(int *)(DAT_0005f0b8 + n * 16 + 8); }
+int res_group_count(int n) { return *(int *)(DAT_0005f0b8 + n * 16 + 8); }
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3ecb4.c */
 extern char *str_int_to_dec(int a); /* module prototype */
 extern char *str_long_to_dec(int a); /* module prototype */
-extern void FUN_0003eb60(struct RES *r, int pos, int fh, int n); /* module prototype */
+extern void res_read_entry(struct RES *r, int pos, int fh, int n); /* module prototype */
 extern void sys_fatal(char *msg); /* module prototype */
-/* FUN_0003ecb4 @ 0003ecb4 (-oa): types 6 and 7 call the same address under two names (ALT_00047590), so the cases are not merged. Make resource idx of group grp resident: load it through the loader for its type, mark it loaded and stamp its last use */
+/* res_load @ 0003ecb4 (-oa): types 6 and 7 call the same address under two names (ALT_00047590), so the cases are not merged. Make resource idx of group grp resident: load it through the loader for its type, mark it loaded and stamp its last use */
 #include <string.h>
 #define DAT_0005f0b8 ((struct GRP *)DAT_0005f0b8)
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
@@ -436,11 +436,11 @@ struct GRP { int fh, nloaded, n; struct REC *rec; };
  extern void (*DAT_0005f0cc)(int, int); extern struct RES B0007b670_fk;
 extern void mem_free(void *);
  
-extern void *FUN_0003fd9c(struct RES *, int), *FUN_000401a8(struct RES *, int), *FUN_000386c4(struct RES *, int), *FUN_00038020(struct RES *, int), *FUN_000474e0(struct RES *, int), *FUN_00047590(struct RES *, int), *ALT_00047590(struct RES *, int);
-/* the second name of the type-7 loader is an object-level alias of FUN_00047590 (one function, two C names, so the
-   compiler keeps the two cases apart as in the original); the object references FUN_00047590 for both (round 18) */
-#pragma aux ALT_00047590 "FUN_00047590";
-void FUN_0003ecb4(int idx, int grp)
+extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *FUN_000386c4(struct RES *, int), *FUN_00038020(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *ALT_00047590(struct RES *, int);
+/* the second name of the type-7 loader is an object-level alias of res_load_packed_blob (one function, two C names, so the
+   compiler keeps the two cases apart as in the original); the object references res_load_packed_blob for both (round 18) */
+#pragma aux ALT_00047590 "res_load_packed_blob";
+void res_load(int idx, int grp)
 {
     char buf[80];
     if (idx < 0 || idx >= DAT_0005f0b8[grp].n) {
@@ -452,14 +452,14 @@ void FUN_0003ecb4(int idx, int grp)
     }
     if (!DAT_0005f0b8[grp].rec[idx].loaded) {
         if (DAT_0005f0cc) DAT_0005f0cc(idx, grp);
-        FUN_0003eb60(&B0007b670_fk, idx, DAT_0005f0b8[grp].fh, grp);
+        res_read_entry(&B0007b670_fk, idx, DAT_0005f0b8[grp].fh, grp);
         switch (B0007b670_fk.k) {
-        case 1: DAT_0005f0b8[grp].rec[idx].data = FUN_0003fd9c(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 2: DAT_0005f0b8[grp].rec[idx].data = FUN_000401a8(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 1: DAT_0005f0b8[grp].rec[idx].data = res_sprite_load(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 2: DAT_0005f0b8[grp].rec[idx].data = res_font_load(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 3: DAT_0005f0b8[grp].rec[idx].data = FUN_000386c4(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 4: DAT_0005f0b8[grp].rec[idx].data = FUN_00038020(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 5: DAT_0005f0b8[grp].rec[idx].data = FUN_000474e0(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
-        case 6: DAT_0005f0b8[grp].rec[idx].data = FUN_00047590(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 5: DAT_0005f0b8[grp].rec[idx].data = res_load_sound_block(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
+        case 6: DAT_0005f0b8[grp].rec[idx].data = res_load_packed_blob(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         case 7: DAT_0005f0b8[grp].rec[idx].data = ALT_00047590(&B0007b670_fk, DAT_0005f0b8[grp].fh); break;
         default: sys_fatal("Unknown resource type");
         }
@@ -477,29 +477,29 @@ void FUN_0003ecb4(int idx, int grp)
 #pragma pack()
 /* ---- from build/var/mod/parts/p3efd0.c */
 #define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
-/* Round 18: MATCH in module 0x3e340 with d declared in an inner block after the head test (lever catalogue: inner-block scope reorders the cross-block nodes; the b*16+g / a*9 tie flips to the original). Earlier note: NEAR MISS 226/226 with -oa, 16 lines: case 7 calls the same address as case 6 under another name (ALT_000475f0; in CODE.1 the two cases call different functions, FUN_0001e1f4 and FUN_0001e26c), which keeps the compiler from merging the two tails; left: the entry address takes ebx for g + b * 16 and edx for a * 9 (original edx and ebx: "b * 16 + g" operand order); index spellings, casts, pointer locals and parameter types do not change it tried 2026-11-10: the rest of the function matches; only the two index temporaries swap (orig b*16 in edx, a*9 in ebx which the switch value reuses). Without the switch our compile gives the original registers. Switching on a local k gives ebx right but k as int moves the movzx (as unsigned short/short +2 bytes); .n-- forms, store order, b[DAT] and *(DAT+b) spellings change nothing. 2026-11-10 (module round): Q1 no clobber, Q2 no live-range difference, Q3 an allocation tie (recipe 28): the head computes b*16/a*9 in the form FUN_0003f184/f1b4/f29c have alone, the original in the form of its own tail; in FUN_0003f468 the same two forms flip between blocks with the spelling of the other block. Q4 no. Tried: the head test as two returns, the body under the inverted test (both unchanged, 16 lines). Tie round 3 (2026-11-11, gate IDENTICAL in module 0x3e340): (a) b*16+g (t8) and a (t88) tie at savings 6, t88 first; tiemodel: removing one of DAT_0005f0b8's, a's, the type bit-field's or a head temp's node, or one more zero-savings node at positions 0-7, flips it. 600 instrument variants (parameter types of a, b and d, head test forms, n-- forms, (DAT+b)-> and (t+a)-> spellings): none closer; no 10.0a compile. Tie round 4 (2026-11-11, instrument with the reversed declaration chain, gate IDENTICAL): (a) b*16+g (t9) and a*9 (t89) tie at 6; whatif: move a's parameter node, remove DAT_0005f0b8's -oa node or a block-local temp, or one more node at the list front. Levers of the catalogue tried (ALLOCATOR.md "Lever catalogue"): parameter types of a, b and d with the module prototypes (192, int/unsigned/long one code, char/short change the code), tail forms with e/s pointers and n-- spellings (20); DAT_0005f0b8 cannot be a structure member (FUN_0003f1e4 caches its neighbours DAT_0005f0b4/DAT_0005f0c0 as scalars). No match; no 10.0a compile. */
-/* FUN_0003efd0 @ 0003efd0: release entry a of menu group b: free what it holds by type, then clear it and count it out of the group */
+/* Round 18: MATCH in module 0x3e340 with d declared in an inner block after the head test (lever catalogue: inner-block scope reorders the cross-block nodes; the b*16+g / a*9 tie flips to the original). Earlier note: NEAR MISS 226/226 with -oa, 16 lines: case 7 calls the same address as case 6 under another name (ALT_000475f0; in CODE.1 the two cases call different functions, FUN_0001e1f4 and FUN_0001e26c), which keeps the compiler from merging the two tails; left: the entry address takes ebx for g + b * 16 and edx for a * 9 (original edx and ebx: "b * 16 + g" operand order); index spellings, casts, pointer locals and parameter types do not change it tried 2026-11-10: the rest of the function matches; only the two index temporaries swap (orig b*16 in edx, a*9 in ebx which the switch value reuses). Without the switch our compile gives the original registers. Switching on a local k gives ebx right but k as int moves the movzx (as unsigned short/short +2 bytes); .n-- forms, store order, b[DAT] and *(DAT+b) spellings change nothing. 2026-11-10 (module round): Q1 no clobber, Q2 no live-range difference, Q3 an allocation tie (recipe 28): the head computes b*16/a*9 in the form res_lock/f1b4/f29c have alone, the original in the form of its own tail; in FUN_0003f468 the same two forms flip between blocks with the spelling of the other block. Q4 no. Tried: the head test as two returns, the body under the inverted test (both unchanged, 16 lines). Tie round 3 (2026-11-11, gate IDENTICAL in module 0x3e340): (a) b*16+g (t8) and a (t88) tie at savings 6, t88 first; tiemodel: removing one of DAT_0005f0b8's, a's, the type bit-field's or a head temp's node, or one more zero-savings node at positions 0-7, flips it. 600 instrument variants (parameter types of a, b and d, head test forms, n-- forms, (DAT+b)-> and (t+a)-> spellings): none closer; no 10.0a compile. Tie round 4 (2026-11-11, instrument with the reversed declaration chain, gate IDENTICAL): (a) b*16+g (t9) and a*9 (t89) tie at 6; whatif: move a's parameter node, remove DAT_0005f0b8's -oa node or a block-local temp, or one more node at the list front. Levers of the catalogue tried (ALLOCATOR.md "Lever catalogue"): parameter types of a, b and d with the module prototypes (192, int/unsigned/long one code, char/short change the code), tail forms with e/s pointers and n-- spellings (20); DAT_0005f0b8 cannot be a structure member (res_unlock_all_but_font caches its neighbours DAT_0005f0b4/DAT_0005f0c0 as scalars). No match; no 10.0a compile. */
+/* res_release @ 0003efd0: release entry a of menu group b: free what it holds by type, then clear it and count it out of the group */
 #pragma pack(1)
 struct E { unsigned short type : 4, off : 1, rest : 11; unsigned char g; unsigned short pr; int data; };
 #pragma pack()
 struct S { int a, n, c; struct E *t; };
 
-extern void FUN_00040040(int), FUN_0004024c(int), FUN_0003871c(int), FUN_00038078(int), FUN_0004757c(int), FUN_000475f0(int), ALT_000475f0(int);
-/* the type-7 free under its second name: an object-level alias of FUN_000475f0 (see f3ecb4.c) */
-#pragma aux ALT_000475f0 "FUN_000475f0";
-void FUN_0003efd0(int a, int b)
+extern void res_sprite_free(int), res_font_free(int), FUN_0003871c(int), FUN_00038078(int), res_free_sound_block(int), res_free_packed_blob(int), ALT_000475f0(int);
+/* the type-7 free under its second name: an object-level alias of res_free_packed_blob (see f3ecb4.c) */
+#pragma aux ALT_000475f0 "res_free_packed_blob";
+void res_release(int a, int b)
 {
     if (DAT_0005f0b8[b].t[a].off || !DAT_0005f0b8[b].t[a].g) return;
     {
     int d;
     d = DAT_0005f0b8[b].t[a].data;
     switch (DAT_0005f0b8[b].t[a].type) {
-    case 1: if (DAT_0005f0b8[b].t[a].g == 1) FUN_00040040(d); break;
-    case 2: FUN_0004024c(d); break;
+    case 1: if (DAT_0005f0b8[b].t[a].g == 1) res_sprite_free(d); break;
+    case 2: res_font_free(d); break;
     case 3: FUN_0003871c(d); break;
     case 4: FUN_00038078(d); break;
-    case 5: FUN_0004757c(d); break;
-    case 6: if (DAT_0005f0b8[b].t[a].g == 1) FUN_000475f0(d); break;
+    case 5: res_free_sound_block(d); break;
+    case 6: if (DAT_0005f0b8[b].t[a].g == 1) res_free_packed_blob(d); break;
     case 7: if (DAT_0005f0b8[b].t[a].g == 1) ALT_000475f0(d); break;
     }
     }
@@ -512,19 +512,19 @@ void FUN_0003efd0(int a, int b)
 #undef DAT_0005f0b8
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f0b4.c */
-extern void FUN_0003efd0(int a, int b); /* module prototype */
-/* Round 18: MATCH in module 0x3e340. The entry table is the resource table of FUN_0003e7f0/FUN_0003ecb4 (struct RF/RE): key is the
+extern void res_release(int a, int b); /* module prototype */
+/* Round 18: MATCH in module 0x3e340. The entry table is the resource table of res_open_files/res_load (struct RF/RE): key is the
    loaded state f2, ld the lock bit (a 1-bit field test, recipe 43), f3 the last-use stamp; with the struct accesses written out (recipe 6)
    best takes ebp as in the original, and `unsigned best` declared first gives the original frame slots (g@0, fg@8). This is not a menu
-   hot key: it picks the least recently used loaded entry and releases it through FUN_0003efd0. Earlier note: NEAR MISS 207/207 with -oa, 34 lines: struct-indexed group table (GRP), unsigned best and the return-0-first exit give the size and the inner loop; left: the original keeps best in ebp (also used as the zero for g and off) and lays out g@0, off@4, fg@8 and the two off copies at 0xc/0x10; here best is edi and g sits at 0x10. 720 declaration orders tried 2026-11-10 (module round, in context 43 differing lines): Q1 no clobber; Q2 none (best is loop-carried in both, its zero also stores g); Q3 the cause: best (2 uses per inner iteration) and the e[2] temporary (def + compare) are an equal-savings pair; the original allocates the temporary first (edi) and best gets ebp, ours the reverse (recipe 28). Q4 follows from Q3. Tried: unsigned short best (47), int best with an unsigned compare (43), key == e[2] (68, frame grows), best = 0 as a statement (43). */
-/* FUN_0003f0b4 @ 0003f0b4: release the least recently used resource entry whose state is key (unlocked, lowest last-use stamp); -oa module */
+   hot key: it picks the least recently used loaded entry and releases it through res_release. Earlier note: NEAR MISS 207/207 with -oa, 34 lines: struct-indexed group table (GRP), unsigned best and the return-0-first exit give the size and the inner loop; left: the original keeps best in ebp (also used as the zero for g and off) and lays out g@0, off@4, fg@8 and the two off copies at 0xc/0x10; here best is edi and g sits at 0x10. 720 declaration orders tried 2026-11-10 (module round, in context 43 differing lines): Q1 no clobber; Q2 none (best is loop-carried in both, its zero also stores g); Q3 the cause: best (2 uses per inner iteration) and the e[2] temporary (def + compare) are an equal-savings pair; the original allocates the temporary first (edi) and best gets ebp, ours the reverse (recipe 28). Q4 follows from Q3. Tried: unsigned short best (47), int best with an unsigned compare (43), key == e[2] (68, frame grows), best = 0 as a statement (43). */
+/* res_evict_lru @ 0003f0b4: release the least recently used resource entry whose state is key (unlocked, lowest last-use stamp); -oa module */
 #pragma pack(1)
 /* struct RE: defined above */
 #pragma pack()
 /* struct RF: defined above */
 
 extern int DAT_0005f0b4; extern struct RF *DAT_0005f0b8;
-int FUN_0003f0b4(int key)
+int res_evict_lru(int key)
 {
     unsigned best = 0; int g, j, found = -1, fg;
     for (g = 0; g < DAT_0005f0b4; g++) {
@@ -539,23 +539,23 @@ int FUN_0003f0b4(int key)
         }
     }
     if (found == -1) return 0;
-    FUN_0003efd0(found, fg);
+    res_release(found, fg);
     return 1;
 }
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f184.c */
-extern void FUN_0003e9cc(void); /* module prototype */
-extern void FUN_0003ecb4(int idx, int grp); /* module prototype */
+extern void res_release_all(void); /* module prototype */
+extern void res_load(int idx, int grp); /* module prototype */
 #define E T35_E
 #define S T35_S
 #define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
-/* FUN_0003f184, FUN_0003f1b4, FUN_0003f260: set/clear the highlight bit of glyph a in font b, highlight the current glyph (one -oa module: -oe inlines FUN_0003f184 into FUN_0003f260) */
+/* res_lock, res_unlock, res_reload_ui_font: set/clear the highlight bit of glyph a in font b, highlight the current glyph (one -oa module: -oe inlines res_lock into res_reload_ui_font) */
 struct E { unsigned char f, x, g, r[6]; };
 struct S { int a, b, c; struct E *t; };
 
  extern int DAT_0005f0c0;
-void FUN_0003f184(int a, int b)
+void res_lock(int a, int b)
 {
     if (DAT_0005f0b8[b].t[a].g) DAT_0005f0b8[b].t[a].f |= 0x10;
 }
@@ -563,7 +563,7 @@ void FUN_0003f184(int a, int b)
 
  extern int DAT_0005f0c0;
 
-void FUN_0003f1b4(int a, int b)
+void res_unlock(int a, int b)
 {
     if (DAT_0005f0b8[b].t[a].g) DAT_0005f0b8[b].t[a].f &= ~0x10;
 }
@@ -573,10 +573,10 @@ void FUN_0003f1b4(int a, int b)
 #undef S
 /* ---- from build/var/mod/parts/p3f1e4.c */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003f1e4 @ 0003f1e4: clear the highlight flag of every menu entry except the current one (-oa module:
+/* res_unlock_all_but_font @ 0003f1e4: clear the highlight flag of every menu entry except the current one (-oa module:
    the two globals are cached in registers and written back at the end) */
 extern int DAT_0005f0b4, DAT_0005f0c0; 
-void FUN_0003f1e4(void)
+void res_unlock_all_but_font(void)
 {
     int j, g;
     for (g = 0; g < DAT_0005f0b4; g++) {
@@ -591,29 +591,29 @@ void FUN_0003f1e4(void)
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3f260.c */
-extern void FUN_0003e9cc(void); /* module prototype */
-extern void FUN_0003ecb4(int idx, int grp); /* module prototype */
+extern void res_release_all(void); /* module prototype */
+extern void res_load(int idx, int grp); /* module prototype */
 #define DAT_0005f0b8 ((struct S *)DAT_0005f0b8)
 
  extern int DAT_0005f0c0;
 
-void FUN_0003f260(void)
+void res_reload_ui_font(void)
 {
-    FUN_0003e9cc();
-    FUN_0003ecb4(DAT_0005f0c0, 0);
-    FUN_0003f184(DAT_0005f0c0, 0);
+    res_release_all();
+    res_load(DAT_0005f0c0, 0);
+    res_lock(DAT_0005f0c0, 0);
 }
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3f29c.c */
-extern void FUN_0003ecb4(int idx, int grp); /* module prototype */
+extern void res_load(int idx, int grp); /* module prototype */
 #define DAT_0005f0b8 ((char *)DAT_0005f0b8)
-/* FUN_0003f29c @ 0003f29c: glyph entry a of font b: its data pointer when the entry is in use, else 0 */
+/* res_get @ 0003f29c: glyph entry a of font b: its data pointer when the entry is in use, else 0 */
  
-int *FUN_0003f29c(int a, int b)
+int *res_get(int a, int b)
 {
     unsigned char *p;
-    FUN_0003ecb4(a, b);
+    res_load(a, b);
     p = *(unsigned char **)(DAT_0005f0b8 + b * 16 + 12) + a * 9;
     if (p[2] == 1) return *(int **)(p + 5);
     return 0;
@@ -621,13 +621,13 @@ int *FUN_0003f29c(int a, int b)
 
 #undef DAT_0005f0b8
 /* ---- from build/var/mod/parts/p3f2e0.c */
-extern void FUN_0003e7f0(char *name, int n); /* module prototype */
+extern void res_open_files(char *name, int n); /* module prototype */
 /* sys_critical_error_handler, sys_init: critical-error handler and game start-up (error handler, timer, sound config, mouse, sound driver) */
 #include <dos.h>
 #include <conio.h>
 #include <string.h>
 #include <stdlib.h>
-#define FUN_0003e7f0 ((void (*)(int, int))FUN_0003e7f0)
+#define res_open_files ((void (*)(int, int))res_open_files)
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 extern unsigned DAT_0005f6f8; extern short DAT_0005ef53; extern unsigned char DAT_0005ef3e, DAT_0005ef68, DAT_0005ef3c; extern int DAT_0005f0c0; extern short *DAT_0005f04c; extern int _argc; extern char **_argv;
 extern char *DAT_0005f050;
@@ -681,14 +681,14 @@ void sys_init(int a, int b)
     }
     mouse_set_range_x(0, 0x27e);
     mouse_set_range_y(0, 0xc7);
-    if (a) FUN_0003e7f0(a, b);
+    if (a) res_open_files(a, b);
 }
 
-#undef FUN_0003e7f0
+#undef res_open_files
 #undef pf_file_read
 #undef SW
 /* ---- from build/var/mod/parts/p3f468.c */
-extern void FUN_0003ecb4(int idx, int grp); /* module prototype */
+extern void res_load(int idx, int grp); /* module prototype */
 /* FUN_0003f468 @ 0003f468: select menu entry b of the current menu */
 #pragma pack(1)
 /* struct RE: defined above */
@@ -700,7 +700,7 @@ void FUN_0003f468(char *a, int b, char c)
 {
     if (DAT_0005f0c0 != -1) { if (DAT_0005f0b8->tab[DAT_0005f0c0].f2) DAT_0005f0b8->tab[DAT_0005f0c0].ld = 0; }
     DAT_0005f0c0 = b;
-    FUN_0003ecb4(b, 0);
+    res_load(b, 0);
     if (DAT_0005f0b8->tab[DAT_0005f0c0].f2) DAT_0005f0b8->tab[DAT_0005f0c0].ld = 1;
     DAT_0005f0bc = a;
     DAT_0005f0c4 = c;
@@ -708,7 +708,7 @@ void FUN_0003f468(char *a, int b, char c)
 
 #pragma pack()
 /* ---- from build/var/mod/parts/p3f4e0.c */
-extern void FUN_0003ea9c(void); /* module prototype */
+extern void res_close_files(void); /* module prototype */
 /* sys_shutdown_devices @ 0003f4e0: shut down sound, video and input */
 #include "snd.h"
 extern short *mouse_reset(void); extern void FUN_000385d4(void), FUN_00037ecc(void), irq_restore(void);
@@ -724,7 +724,7 @@ void sys_shutdown_devices(void)
         if (*(short *)(p + 0x14)) FUN_00037ecc();
         if (snd) ail_shutdown(0);
     }
-    if (DAT_0005f0b8) FUN_0003ea9c();
+    if (DAT_0005f0b8) res_close_files();
     irq_restore();
 }
 

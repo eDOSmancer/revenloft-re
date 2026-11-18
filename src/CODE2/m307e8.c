@@ -751,7 +751,7 @@ int FUN_00031b44(int e, int t)
 /* ---- from build/var/mod/parts/p31bf0.c */
 /* FUN_00031bf0: scale sprite e (image img, depth from dist) and set its screen box; returns 1 when drawn (lv >= min) */
 struct SP { unsigned short x, dist, img; short idx, kind, fa, f0c, f0e, f10, f12, f14; };
-extern short *FUN_0003f29c(int, int);
+extern short *res_get(int, int);
 int FUN_00031bf0(struct SP *e, int min)
 {
     int oy, cx, q, tt, img, sc, ht, lv, w, base, r, ox, x; /* STANDIN: declaration order (tt placed for the rough / slot sort) */
@@ -761,7 +761,7 @@ int FUN_00031bf0(struct SP *e, int min)
     x = e->x;
     if (lv >= min) {
         r = 1;
-        h = FUN_0003f29c(img, 3) + 1;
+        h = res_get(img, 3) + 1;
         cx = h[0] / 2;
         tt = h[2] - h[1]; /* STANDIN: w copied through the named temp tt: an in-block node of the h block (EDX for the cx product) */
         w = tt;
@@ -791,11 +791,11 @@ int FUN_00031bf0(struct SP *e, int min)
 
 /* ---- from build/var/mod/parts/p31db4.c */
 extern void FUN_00032d70(void); /* module prototype */
-#define FUN_0003f29c ((unsigned char *(*)(int, int))FUN_0003f29c)
+#define res_get ((unsigned char *(*)(int, int))res_get)
 /* (FUN_00032d70, expanded in line here, is defined in this module) */
 /* The copy of FUN_00032d70 after the function is the module's own definition (src/CODE2/f32ce0.c): the original expands it in line here (-oe), which needs both in one compile; it goes away when module 0x307e8 becomes one module file. */
 /* FUN_00031db4 @ 00031db4: show picture id centred on screen (picture 4 gets its caption), wait for a click or key */
- extern void FUN_000391b0(unsigned char), FUN_0003e4f4(int, int, unsigned char *), FUN_0002c368(unsigned char *, int);
+ extern void FUN_000391b0(unsigned char), FUN_0003e4f4(int, int, unsigned char *), res_string_get(unsigned char *, int);
 extern int FUN_00023fd4(int, int, int, int, int, unsigned char *, int); extern void FUN_0002ea04(void), FUN_0002a510(int), FUN_0002a5b0(int, int, int);
 extern int mouse_poll_buttons(void), pf_key_peek(void); 
 extern unsigned char DAT_0005d680, DAT_0005759c[], DAT_00058602, DAT_0005cf4a; extern int DAT_0005c050; extern short DAT_00058600, DAT_0005a6ba;
@@ -804,7 +804,7 @@ void FUN_00031db4(int id)
     unsigned char *img; int old, h, w, x, y;
     old = DAT_0005d680;
     DAT_0005d680 = 2;
-    img = FUN_0003f29c(id, 9);
+    img = res_get(id, 9);
     h = img[6] * 8;
     w = *(unsigned short *)(img + 2) * *(unsigned short *)(img + 4);
     x = 0x84 - w / 2;
@@ -814,7 +814,7 @@ void FUN_00031db4(int id)
     FUN_000391b0(DAT_0005c050);
     FUN_0003e4f4(x, y, img);
     if (id == 4) {
-        FUN_0002c368(DAT_0005759c, 0x36f);
+        res_string_get(DAT_0005759c, 0x36f);
         FUN_00023fd4(0, 0x20, 0x40, 0x12, 0xc0, DAT_0005759c, 2);
     }
     if (w == 0x100 && h == 0x100) FUN_0002ea04();
@@ -829,7 +829,7 @@ void FUN_00031db4(int id)
     DAT_0005d680 = old;
 }
 
-#undef FUN_0003f29c
+#undef res_get
 /* ---- from build/var/mod/parts/p31f1c.c */
 extern void FUN_00031db4(int id); /* module prototype */
 /* FUN_00031f1c @ 00031f1c */

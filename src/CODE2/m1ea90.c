@@ -25,14 +25,14 @@ void FUN_0001eabc(void) { int k; for (k = 0; k < 17; k++) mem_free(B00062bb0_hD[
 /* FUN_0001ead8 @ 0001ead8: scroll the message lines up and load a new last line */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void FUN_0002c368(void *, int);
+extern void res_string_get(void *, int);
 extern char *B00062bb0_hD[17];
 void FUN_0001ead8(int n)
 {
     int k;
     n %= 0xc0;
     for (k = 0; k < 16; k++) strcpy(B00062bb0_hD[k], B00062bb0_hD[k + 1]);
-    FUN_0002c368(B00062bb0_hD[16], n + 0x371);
+    res_string_get(B00062bb0_hD[16], n + 0x371);
 }
 
 /* ---- from build/var/mod/parts/p1eb3c.c */
@@ -61,7 +61,7 @@ void FUN_0001eb3c(int n, int flag)
 /* ---- from build/var/mod/parts/p1ec1c.c */
 /* FUN_0001ec1c @ 0001ec1c: the end-game credits scroll: fade the COLORS palette in, scroll the text until a click or key, then clean up */
 #include "snd.h"
-extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), FUN_000425b0(unsigned char *, int, int, char *, int), FUN_00042404(char *, int, char, char, char, int), FUN_00039234(unsigned char *), FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0001ea90(void), sys_frame_mark(void), FUN_0001eb3c(int, int), pf_video_copy_rect(int, int, int, int, int, int, int), sys_wait_ticks(unsigned, int), FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00030294(void), FUN_000305b4(int);
+extern void FUN_000391b0(unsigned char), FUN_0003975c(int, int, int, int, int), pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), pal_load(unsigned char *, int, int, char *, int), pal_fill(char *, int, char, char, char, int), FUN_00039234(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_0001ea90(void), sys_frame_mark(void), FUN_0001eb3c(int, int), pf_video_copy_rect(int, int, int, int, int, int, int), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), FUN_00030294(void), FUN_000305b4(int);
 extern int mouse_poll_buttons(void), pf_key_peek(void);
 extern int DAT_0005c050, B000758dc_cl, B000758d0_jK; extern unsigned char DAT_0005c054[]; extern void *B00062bb0_hD[17];
 void FUN_0001ec1c(void)
@@ -73,17 +73,17 @@ void FUN_0001ec1c(void)
     pf_video_fill_rect(0xec, 0x53, 0xa0, 0x78, 0);
     pf_video_copy_page(DAT_0005c050 ^ 1);
     DAT_0005c050 ^= 1;
-    FUN_000425b0(DAT_0005c054, 0, 0xd, "COLORS", 0x100);
-    FUN_00042404(DAT_0005c054, 0x90, 0, 0, 0, 0x6f);
+    pal_load(DAT_0005c054, 0, 0xd, "COLORS", 0x100);
+    pal_fill(DAT_0005c054, 0x90, 0, 0, 0, 0x6f);
     FUN_00039234(DAT_0005c054);
-    FUN_000425b0(DAT_0005c054, 0, 0xd, "COLORS", 0x100);
+    pal_load(DAT_0005c054, 0, 0xd, "COLORS", 0x100);
     FUN_000391b0(DAT_0005c050);
     FUN_0003975c(0, 0, 0, B000758dc_cl + 0x65, 0);
     FUN_0003975c(0, 0xc8, 0, B000758dc_cl + 0x66, 0);
     pf_video_copy_page(DAT_0005c050 ^ 1);
     DAT_0005c050 ^= 1;
     FUN_00037f24(B000758d0_jK + 0x11);
-    FUN_000422ec(DAT_0005c054, 0x90, 0xff, 0, 0, 0);
+    pal_fade_in(DAT_0005c054, 0x90, 0xff, 0, 0, 0);
     t = 0xaf0;
     FUN_0001ea90();
     while (!mouse_poll_buttons() && !pf_key_peek()) {
@@ -102,7 +102,7 @@ void FUN_0001ec1c(void)
     }
     for (k = 0; k < 0x11; k++) mem_free(B00062bb0_hD[k]);
     FUN_00038dcc(0x9c4);
-    FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
     FUN_00038ef0();
     FUN_00038ce8();
     FUN_00030294();

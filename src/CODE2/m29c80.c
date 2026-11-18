@@ -166,7 +166,7 @@ extern void FUN_0002aacc(void); /* module prototype */
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
 void *memmove(void *, const void *, unsigned);
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_000396c0(int, int, int, int); extern char *mouse_read_status(void); extern void *FUN_0003f29c(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_000396c0(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
 extern short DAT_0005a6b8, DAT_0005a6b4, DAT_0005a6b6; extern unsigned char DAT_00059e21[]; extern unsigned char DAT_0005ef4e, DAT_0005880d[]; extern int B000758dc_cl;
 void mouse_init_cursor(void)
 {
@@ -192,7 +192,7 @@ void mouse_init_cursor(void)
         MOUSEV.x = mx;
         for (k = 0; k < 2; k++)
             for (j = 0; j < 4; j++) *(short *)((char *)&DAT_00059e21 + (k * 8 + j * 2)) = -1;
-        q = FUN_0003f29c(B000758dc_cl + 0x2f, 0);
+        q = res_get(B000758dc_cl + 0x2f, 0);
         memmove(DAT_0005880d, q, 0x1614);
         FUN_000396c0(0, 0, 0x18f, 0x13f);
         mouse_install_handler(0xffff);
@@ -201,7 +201,7 @@ void mouse_init_cursor(void)
 
 extern short DAT_000585fc[2];
 extern unsigned char DAT_00059e31[2];
-extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_000396c0(int, int, int, int); extern char *mouse_read_status(void); extern void *FUN_0003f29c(int, int);
+extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_000396c0(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
 extern short DAT_0005a6b8, DAT_0005a6b4, DAT_0005a6b6; extern unsigned char DAT_00059e21[]; extern unsigned char DAT_0005ef4e, DAT_0005880d[]; extern int B000758dc_cl;
 
 extern void mouse_reset(void);
@@ -271,7 +271,7 @@ extern void FUN_0002a288(void); /* module prototype */
 extern short DAT_000585fc[2];
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
- extern void *FUN_0003f29c(int, int);
+ extern void *res_get(int, int);
 extern unsigned char DAT_00058603[];  
 void FUN_0002a344(short a, unsigned char b)
 {
@@ -282,7 +282,7 @@ void FUN_0002a344(short a, unsigned char b)
     if (a != -1) {
         CURSV.spr = *(short *)(((char *)B000755d8_aw) + a * 0x41 + 0x2d);
         CURSV.f = b;
-        p = FUN_0003f29c(CURSV.spr, 1);
+        p = res_get(CURSV.spr, 1);
         memmove(DAT_00058603, p, 0x20a);
     }
     FUN_0002a288();
@@ -373,7 +373,7 @@ extern void FUN_0002a288(void); /* module prototype */
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
 extern void FUN_000391c8(unsigned char), FUN_0003e590(int), pf_video_copy_rect(int, int, int, int, int, int, int), FUN_0003e5d4(void);
-extern void *FUN_0003f29c(int, int);
+extern void *res_get(int, int);
 extern short DAT_0005a6ba;
 extern unsigned char DAT_00058603[], DAT_00059e3a[][0x400]; extern unsigned char DAT_00059e31[2];
 extern void pf_video_copy_page(int);
@@ -388,7 +388,7 @@ void FUN_0002a5b0(int pg, short spr, unsigned char c)
             CURSV.spr = spr;
             if (spr != -1) {
                 CURSV.spr = *(short *)(((char *)B000755d8_aw) + spr * 0x41 + 0x2d);
-                img = FUN_0003f29c(CURSV.spr, 1);
+                img = res_get(CURSV.spr, 1);
                 memmove(DAT_00058603, img, 0x20a);
             }
         }
@@ -434,7 +434,7 @@ extern void FUN_0002a288(void); /* module prototype */
 #include "records.h"
 void *memmove(void *, const void *, unsigned);
 extern void FUN_000391c8(unsigned char), FUN_0003e590(int), pf_video_copy_rect(int, int, int, int, int, int, int), FUN_0003e5d4(void);
-extern void *FUN_0003f29c(int, int);
+extern void *res_get(int, int);
 extern short DAT_0005a6ba;
 extern unsigned char DAT_00058603[], DAT_00059e3a[][0x400]; extern unsigned char DAT_00059e31[2];
 extern short DAT_000585fc[2];
@@ -448,7 +448,7 @@ void FUN_0002a724(int pg, short spr, unsigned char c, int x, int y, int w, int h
             CURSV.spr = spr;
             if (spr != -1) {
                 CURSV.spr = *(short *)(((char *)B000755d8_aw) + spr * 0x41 + 0x2d);
-                img = FUN_0003f29c(CURSV.spr, 1);
+                img = res_get(CURSV.spr, 1);
                 memmove(DAT_00058603, img, 0x20a);
             }
         }

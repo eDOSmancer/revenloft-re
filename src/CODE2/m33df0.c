@@ -449,10 +449,10 @@ extern int FUN_00034bf4(int x, int y, int *px, int *py, int *pw, int *ph); /* mo
 /* FUN_00034cc8: magnifying glass over the picture on screen: grab the screen in columns, then follow the mouse with a
    lens window (the background behind it saved and restored on each of the two pages) until a button is pressed */
 extern void *mem_alloc(int); extern void mem_free(void *);
-extern void FUN_000391b0(unsigned char), FUN_0002a9f8(void), FUN_0003939c(int, int, int, int), FUN_00040040(int);
+extern void FUN_000391b0(unsigned char), FUN_0002a9f8(void), FUN_0003939c(int, int, int, int), res_sprite_free(int);
 extern void FUN_00039738(int *), FUN_000396c0(int, int, int, int), FUN_00039804(int, int, int, int);
 extern void FUN_0003978c(int, int, int, int, int), FUN_0002a510(int), sys_poll_quit(void);
-extern void FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern int FUN_00040070(int, int, int, int, int);
 extern int DAT_0005c050, DAT_0005a6c0, B000758dc_cl;
 extern short DAT_00059e31, DAT_00059e33, DAT_00059e35;
@@ -478,7 +478,7 @@ void FUN_00034cc8(void)
         x = mx;
         if (wait == 0) {
             FUN_0003939c(0, sx[DAT_0005c050], sy[DAT_0005c050], save[DAT_0005c050]);
-            FUN_00040040(save[DAT_0005c050]);
+            res_sprite_free(save[DAT_0005c050]);
         } else wait--;
         save[DAT_0005c050] = FUN_00034bf4(x, y, &sx[DAT_0005c050], &sy[DAT_0005c050], &sw[DAT_0005c050], &sh[DAT_0005c050]);
         used[DAT_0005c050] = 1;
@@ -491,7 +491,7 @@ void FUN_00034cc8(void)
         FUN_0003978c(0, x - 7, y - 0x1d, B000758dc_cl + 0x4c, 0);
         FUN_0002a510(DAT_0005c050);
         DAT_0005c050 ^= 1;
-        if (wait == 1) FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+        if (wait == 1) pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
         while (x == mx && (my & ~3) == y) {
             mx = DAT_00059e31;
             my = DAT_00059e33;
@@ -501,19 +501,19 @@ void FUN_00034cc8(void)
         sys_poll_quit();
     }
     DAT_0005a6c0 = 1;
-    if (used[0]) FUN_00040040(save[0]);
-    if (used[1]) FUN_00040040(save[1]);
-    for (i = 0; i < 400; i++) FUN_00040040(col[i]);
+    if (used[0]) res_sprite_free(save[0]);
+    if (used[1]) res_sprite_free(save[1]);
+    for (i = 0; i < 400; i++) res_sprite_free(col[i]);
     mem_free(col);
 }
 
 /* ---- from build/var/mod/parts/p34f60.c */
 extern void FUN_00034cc8(void); /* module prototype */
-/* Round 54: MATCH in module 0x33df0 (-3s -ox -oe -ot): two source errors fixed from the listing - the text box position is (c + sx, d + sy) and the decremented parameter is b (the string id: dec [esp+0x30] runs before the call's add esp, 8, so it addresses b), not d; tx / ty / ww assigned inside the FUN_00023fd4 argument list (the values are pushed from registers and stored to their slots after the push); b-- as a statement before the FUN_0003f29c call (its scheduled place follows); declarations climbed (ww last, sy before sx). Earlier notes: d-- / ww / tx-ty differences were read as scheduling and registers (rounds 22, structural round). */
+/* Round 54: MATCH in module 0x33df0 (-3s -ox -oe -ot): two source errors fixed from the listing - the text box position is (c + sx, d + sy) and the decremented parameter is b (the string id: dec [esp+0x30] runs before the call's add esp, 8, so it addresses b), not d; tx / ty / ww assigned inside the FUN_00023fd4 argument list (the values are pushed from registers and stored to their slots after the push); b-- as a statement before the res_get call (its scheduled place follows); declarations climbed (ww last, sy before sx). Earlier notes: d-- / ww / tx-ty differences were read as scheduling and registers (rounds 22, structural round). */
 /* [2026-11-09: declaration order from an automatic sweep, 191 diff lines with -3s -oimert -oe -s -w0] */
 /* FUN_00034f60 @ 00034f60: show a full-screen picture with a text box (a scroll/letter): fade in, wait, fade out */
 #include "snd.h"
-extern int FUN_00039050(void), FUN_00039048(void); extern void FUN_000391b0(unsigned char), pf_video_fill_rect(int, int, int, int, int), FUN_0003e4f4(int, int, unsigned char *), FUN_0002c368(void *, int), FUN_00023fd4(int, int, int, int, int, unsigned char *, int), FUN_0002a510(int), FUN_0003e404(unsigned char *, unsigned char *), FUN_0004059c(unsigned char *), FUN_0003efd0(int, int), FUN_0002f8fc(void), FUN_00032d70(void); extern void FUN_000422ec(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void FUN_00042220(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern int FUN_00039050(void), FUN_00039048(void); extern void FUN_000391b0(unsigned char), pf_video_fill_rect(int, int, int, int, int), FUN_0003e4f4(int, int, unsigned char *), res_string_get(void *, int), FUN_00023fd4(int, int, int, int, int, unsigned char *, int), FUN_0002a510(int), FUN_0003e404(unsigned char *, unsigned char *), FUN_0004059c(unsigned char *), res_release(int, int), FUN_0002f8fc(void), FUN_00032d70(void); extern void pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char); extern void pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern unsigned char DAT_0005c054[], DAT_0005759c[], DAT_0005d470[]; extern int DAT_0005c050;
 void FUN_00034f60(int a, int b, int c, int d, int e)
 {
@@ -524,18 +524,18 @@ void FUN_00034f60(int a, int b, int c, int d, int e)
     FUN_00038ef0();
     FUN_00038e58(e, 1, 0x9c4);
     b--;
-    img = (unsigned char *)FUN_0003f29c(a + 0xc, 9);
+    img = (unsigned char *)res_get(a + 0xc, 9);
     wd = *(unsigned short *)(img + 2);
     w8 = img[6] * 8;
     sx = 0x84 - wd * *(unsigned short *)(img + 4) / 2;
     sy = 0xa0 - w8 / 2;
     if (sx < 0) sx = 0;
     if (sy < 0) sy = 0;
-    FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
     FUN_000391b0(DAT_0005c050);
     pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
     FUN_0003e4f4(sx, sy, img);
-    FUN_0002c368(DAT_0005759c, b + 0x360);
+    res_string_get(DAT_0005759c, b + 0x360);
     FUN_00023fd4(0, tx = c + sx, ty = d + sy, 0x12, ww = w8 - d * 2, DAT_0005759c, 4);
     FUN_0002a510(DAT_0005c050);
     DAT_0005c050 ^= 1;
@@ -547,20 +547,20 @@ void FUN_00034f60(int a, int b, int c, int d, int e)
     FUN_00023fd4(0, tx, ty, 0x12, ww, DAT_0005759c, 3);
     FUN_0004059c(0);
     FUN_00034cc8();
-    FUN_0003efd0(a + 0xc, 9);
+    res_release(a + 0xc, 9);
     FUN_00038dcc(0x9c4);
-    FUN_00042220(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_out(DAT_0005c054, 0, 0xff, 0, 0, 0);
     FUN_0002f8fc();
     FUN_00032d70();
-    FUN_000422ec(DAT_0005c054, 0, 0xff, 0, 0, 0);
+    pal_fade_in(DAT_0005c054, 0, 0xff, 0, 0, 0);
     FUN_00038ef0();
     if (saved != -1) FUN_00038c54(saved, v);
 }
 
 /* ---- from build/var/mod/parts/p351a0.c */
 #define FUN_00023fd4 ((int (*)(int, int, int, int, int, unsigned char *, int))FUN_00023fd4)
-#define FUN_0002c368 ((void (*)(unsigned char *, int))FUN_0002c368)
-#define FUN_0003f29c ((unsigned char *(*)(int, int))FUN_0003f29c)
+#define res_string_get ((void (*)(unsigned char *, int))res_string_get)
+#define res_get ((unsigned char *(*)(int, int))res_get)
 /* FUN_000351a0 @ 000351a0: show picture p (with caption string s and music m), marks on the map picture (5), wait for a click, then restore the music */
 extern int FUN_00039050(void), FUN_00039048(void), FUN_0002c1dc(int), mouse_poll_buttons(void), pf_key_peek(void);
 extern void FUN_00038dcc(int), FUN_00038ef0(void), FUN_00038c54(int, int), FUN_000391b0(unsigned char), FUN_0003e4f4(int, int, unsigned char *);
@@ -574,7 +574,7 @@ void FUN_000351a0(int p, int s, int dx, int dy, int m)
     FUN_00038dcc(0x9c4);
     FUN_00038ef0();
     FUN_00038c54(m, 1);
-    img = FUN_0003f29c(p + 0xc, 9);
+    img = res_get(p + 0xc, 9);
     h = img[6] * 8;
     x = 0x84 - *(unsigned short *)(img + 2) * *(unsigned short *)(img + 4) / 2;
     y = 0xa0 - h / 2;
@@ -582,11 +582,11 @@ void FUN_000351a0(int p, int s, int dx, int dy, int m)
     if (x < 0) x = 0;
     if (y < 0) y = 0;
     FUN_000391b0(DAT_0005c050);
-    FUN_0003e4f4(x, y, FUN_0003f29c(p + 0xc, 9));
+    FUN_0003e4f4(x, y, res_get(p + 0xc, 9));
     lines = 3;
     if (s == 5 || s == 2) lines = 4;
     if (s != -1) {
-        FUN_0002c368(DAT_0005759c, s + 0x360);
+        res_string_get(DAT_0005759c, s + 0x360);
         FUN_00023fd4(0, x + dx, y + dy, 0x12, h - dy * 2, DAT_0005759c, lines);
     }
     if (p == 5) {
@@ -609,8 +609,8 @@ void FUN_000351a0(int p, int s, int dx, int dy, int m)
 }
 
 #undef FUN_00023fd4
-#undef FUN_0002c368
-#undef FUN_0003f29c
+#undef res_string_get
+#undef res_get
 /* ---- from build/var/mod/parts/p353f8.c */
 /* FUN_000353f8 @ 000353f8: take one arrow out of the quiver of party member i */
 /* r69bp: module 0x33df0 plain set (-3s -ox -oe -ot -w0): the quiver slot item read once into a named local q
@@ -887,7 +887,7 @@ void FUN_00035a10(int a, int b)
 #include <stdio.h>
 #define DAT_0005759c ((char *)DAT_0005759c)
 #define M000718e0_iO ((struct CHR *)&B000718e0_iO)
-#define FUN_0002c368 ((void (*)(char *, char *))FUN_0002c368)
+#define res_string_get ((void (*)(char *, char *))res_string_get)
 struct CHR { char name[0x5c]; short mem[0xf6]; };
  extern char *DAT_0005d89c, *DAT_0005d8a0, *DAT_0005d8a4; extern unsigned char DAT_0005cf5a[];
 extern unsigned char FUN_0001f218(int, int); extern void FUN_0001f238(int, int, int), FUN_0002c21c(char *); extern int FUN_0001b950(char *, int);
@@ -903,13 +903,13 @@ void FUN_00035acc(char *sp, int who, int slot)
     cn = M000718e0_iO[who].name;
     if (r == 1) {
         sprintf(DAT_0005759c, DAT_0005d89c, cn);
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), nm);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), nm);
         FUN_0002c21c(DAT_0005759c);
     } else if (r == 0) {
         FUN_0002c21c(DAT_0005d8a0);
     } else if (r == -2) {
         sprintf(DAT_0005759c, DAT_0005d89c, cn);
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), nm);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), nm);
         FUN_0002c21c(DAT_0005759c);
     } else {
         FUN_0002c21c(DAT_0005d8a4);
@@ -922,7 +922,7 @@ void FUN_00035acc(char *sp, int who, int slot)
 #undef CHR
 #undef DAT_0005759c
 #undef M000718e0_iO
-#undef FUN_0002c368
+#undef res_string_get
 /* ---- from build/var/mod/parts/p35c38.c */
 /* FUN_00035c38 @ 00035c38 */
 extern int FUN_0002c1dc(int); extern void FUN_0003195c(int, int, int, int, int, int, int); extern void FUN_0002c124(int);

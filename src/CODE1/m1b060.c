@@ -192,7 +192,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 void FUN_0001b6c0(int k)
 {
@@ -226,7 +226,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001b75c(int v)
 {
@@ -241,7 +241,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001b76c(int k)
 {
@@ -282,7 +282,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001b8f4(int k, int fade)
 {
@@ -313,7 +313,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001ba04(int bank, int k)
 {
@@ -322,8 +322,8 @@ void FUN_0001ba04(int bank, int k)
         FUN_0001ba98();
         FUN_0001b6ec();
         if (DAT_00032c34 != bank) {
-            if (DAT_00032aa0->mode == 3 || DAT_00032aa0->mode == 4) p = FUN_0001954c(bank + DAT_00032b88, DAT_00032b80);
-            else p = FUN_0001954c(bank, DAT_00032b80);
+            if (DAT_00032aa0->mode == 3 || DAT_00032aa0->mode == 4) p = res_get(bank + DAT_00032b88, DAT_00032b80);
+            else p = res_get(bank, DAT_00032b80);
             memmove(DAT_00032b9c, p + 1, *p);
             DAT_00032c34 = bank;
         }
@@ -363,7 +363,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001bbec(int k, int fade)
 {
@@ -379,8 +379,8 @@ extern void FUN_0001b824(int song, int vol); /* module prototype */
 extern void FUN_0001ba98(void); /* module prototype */
 #define DAT_00032aa0 (*(char **)&DAT_00032aa0)
 /* FUN_0001bc1c */
-void *memmove(void *, const void *, unsigned);  extern int *FUN_0001954c(int, int); extern int DAT_00032b84, DAT_00032c34, DAT_00032b88, DAT_00032b80; extern unsigned char DAT_00032c44;  extern void *DAT_00032b9c;
-void FUN_0001bc1c(int song, int a, int b) { int *p; if (DAT_00032b84 && DAT_00032c44) { FUN_0001ba98(); FUN_0001b6ec(); if (DAT_00032c34 != song) { if (*(short *)(DAT_00032aa0 + 0x32) == 3 || *(short *)(DAT_00032aa0 + 0x32) == 4) p = FUN_0001954c(song + DAT_00032b88, DAT_00032b80); else p = FUN_0001954c(song, DAT_00032b80); memmove(DAT_00032b9c, p + 1, *p); DAT_00032c34 = song; } FUN_0001b824(a, b); } }
+void *memmove(void *, const void *, unsigned);  extern int *res_get(int, int); extern int DAT_00032b84, DAT_00032c34, DAT_00032b88, DAT_00032b80; extern unsigned char DAT_00032c44;  extern void *DAT_00032b9c;
+void FUN_0001bc1c(int song, int a, int b) { int *p; if (DAT_00032b84 && DAT_00032c44) { FUN_0001ba98(); FUN_0001b6ec(); if (DAT_00032c34 != song) { if (*(short *)(DAT_00032aa0 + 0x32) == 3 || *(short *)(DAT_00032aa0 + 0x32) == 4) p = res_get(song + DAT_00032b88, DAT_00032b80); else p = res_get(song, DAT_00032b80); memmove(DAT_00032b9c, p + 1, *p); DAT_00032c34 = song; } FUN_0001b824(a, b); } }
 
 #undef DAT_00032aa0
 /* ---- from build/var/mod/parts/p1bcb4.c */
@@ -407,7 +407,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001bd20(int t)
 {
@@ -425,7 +425,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001bd84(int v)
 {
@@ -443,7 +443,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 int FUN_0001bdcc(void) { return DAT_00032c38; }
 
@@ -455,7 +455,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 int FUN_0001bdd8(void) { return DAT_00032c34; }
 
@@ -467,7 +467,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 int FUN_0001bde4(void)
 {
@@ -488,7 +488,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 int FUN_0001be28(void) { return DAT_00032c40; }
 
@@ -500,7 +500,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 int FUN_0001be34(void) { return DAT_00032c3c; }
 
@@ -512,7 +512,7 @@ extern void *DAT_00032b9c;
 extern struct SNDCFG *DAT_00032aa0;
 
 
-extern int *FUN_0001954c(int, int);
+extern int *res_get(int, int);
 
 void FUN_0001be40(unsigned char on)
 {

@@ -34,7 +34,7 @@ struct CB { char b[0x18]; };
 extern struct CB DAT_0003240c[]; extern int DAT_0003246c;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
 extern int FUN_00016a04(int, int, int, unsigned char *, int, struct CB *), FUN_0001da48(int, unsigned *), pf_drive_get(void), FUN_0001d991(int), FUN_0001d9a6(char *);
-extern unsigned char *FUN_0001954c(int, int); extern char *pf_selector_base(unsigned short);
+extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);
 /* pf_dosmem_alloc_hdr @ 00016ff4: allocate size bytes of DOS memory; returns its linear address (selector stored in the first word) or 0 */
 char *pf_dosmem_alloc_hdr(int size) { unsigned sel; char *p; size = (size + 15) / 16; if (size > 0xffff) return 0; if (_dos_allocmem(size, (unsigned short *)&sel)) return 0; p = pf_selector_base(sel); *(short *)p = sel; *(int *)(p + 2) = 0; return p; }
 
@@ -66,7 +66,7 @@ extern int lib_int386(int, union REGS *, union REGS *);
 int pf_dosmem_largest(void) { volatile union REGS in, out; in.x.eax = 0x100; in.x.ebx = 0xffff; int386(0x31, (union REGS *)&in, (union REGS *)&out); if (out.x.cflag & 1) return out.x.ebx << 4; return 0; }
 
 /* ---- from build/var/mod/parts/p1713c.c */
-extern unsigned char *FUN_0001954c(int, int); extern void pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern unsigned char *res_get(int, int); extern void pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
 extern int lib_int386(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
 /* pf_dpmi_free_bytes @ 0001713c: DPMI 0500h, the largest free memory block in bytes */
 int pf_dpmi_free_bytes(void) { struct SREGS s; union REGS r; int info[12]; r.x.eax = 0x500; memset(&s, 0, sizeof(s)); s.es = FP_SEG(info); r.x.edi = FP_OFF(info); int386x(0x31, &r, &r, &s); return info[0]; }
@@ -84,8 +84,8 @@ int mem_max_block(void) { return _memmax(); }
 
 /* ---- from build/var/mod/parts/p171c8.c */
 /* mem_alloc: allocate n bytes with a 10-byte guarded header; on failure free caches step by step, then give up */
-extern char *FUN_0001dac9(int); extern int FUN_00019378(int); extern void FUN_000194d0(void), FUN_00019520(void), mem_fatal_error(void);
-void *mem_alloc(int n) { unsigned char t = 0; char *p = 0; for (; !p; ) { p = malloc(n + 10); if (p) continue; if (FUN_00019378(1)) continue; switch (t) { case 0: FUN_000194d0(); ++t; break; case 1: FUN_00019520(); ++t; break; case 2: mem_fatal_error(); break; } } *(int *)(p + 6) = 0x12345678; return p + 10; }
+extern char *FUN_0001dac9(int); extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_reload_ui_font(void), mem_fatal_error(void);
+void *mem_alloc(int n) { unsigned char t = 0; char *p = 0; for (; !p; ) { p = malloc(n + 10); if (p) continue; if (res_evict_lru(1)) continue; switch (t) { case 0: res_unlock_all_but_font(); ++t; break; case 1: res_reload_ui_font(); ++t; break; case 2: mem_fatal_error(); break; } } *(int *)(p + 6) = 0x12345678; return p + 10; }
 
 /* ---- from build/var/mod/parts/p17240.c */
 /* mem_free */

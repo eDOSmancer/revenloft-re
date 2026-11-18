@@ -146,16 +146,16 @@ unsigned mem_max_block(void) { return _memmax(); }
 
 /* ---- from build/var/mod/parts/p4104c.c */
 /* mem_alloc @ 0004104c: allocate n bytes behind a 10-byte header; on failure free caches step by step and retry */
-extern int FUN_0003f0b4(int); extern void FUN_0003f1e4(void), FUN_0003e9cc(void), mem_fatal_error(void);
+extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_release_all(void), mem_fatal_error(void);
 void *mem_alloc(int n)
 {
     char *p; unsigned char tries = 0;
     do {
         p = malloc(n + 10);
-        if (p == 0 && FUN_0003f0b4(1) == 0) {
+        if (p == 0 && res_evict_lru(1) == 0) {
             switch (tries) {
-            case 0: FUN_0003f1e4(); tries++; break;
-            case 1: FUN_0003e9cc(); tries++; break;
+            case 0: res_unlock_all_but_font(); tries++; break;
+            case 1: res_release_all(); tries++; break;
             case 2: mem_fatal_error(); break;
             }
         }

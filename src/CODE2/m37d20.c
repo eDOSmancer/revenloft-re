@@ -91,7 +91,7 @@ void FUN_00037f24(int a)
 {
     int *p; unsigned n; int *d;
     if (DAT_0005ee40 && DAT_0005ee70) {
-        p = FUN_0003f29c(a, DAT_0005ee44);
+        p = res_get(a, DAT_0005ee44);
         n = *p; d = p + 1;
         FUN_00037ff0();
         memcpy(DAT_0005ee60, d, n);

@@ -33,12 +33,12 @@ struct CHR { char name[0x35]; unsigned char b35; char p36[0xed]; int f123; unsig
 #pragma pack()
  extern char DAT_0005759c[], *DAT_0005669c, *DAT_000566a0; extern unsigned char DAT_0005cf5a; /* STANDIN: DAT_0005cf5a (the four portrait-redraw flags) is declared as a scalar byte and indexed as (&DAT_0005cf5a)[k]: under -oa a function that stores it only as a scalar (FUN_0001a5bc, FUN_0001a60c, ...) gets its zero-savings memory node, one that takes its address gets none - as with the old per-file array / scalar declarations */
 extern int DAT_0005f91c, DAT_0005fd08; extern short DAT_0005f03c, DAT_0005f03e, DAT_00056dae;
-extern void FUN_0002c368(char *, int), FUN_0002c21c(char *), FUN_00041f38(int), FUN_0002202c(int, int);
+extern void res_string_get(char *, int), FUN_0002c21c(char *), FUN_00041f38(int), FUN_0002202c(int, int);
 void FUN_0001871c(int who, unsigned e)
 {
     M000718e0_iO[who].fx ^= 1 << e;
     sprintf(DAT_0005759c, DAT_0005669c, M000718e0_iO[who].name);
-    FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), e + 0x24c);
+    res_string_get(DAT_0005759c + strlen(DAT_0005759c), e + 0x24c);
     strcat(DAT_0005759c, DAT_000566a0);
     FUN_0002c21c(DAT_0005759c);
     (&DAT_0005cf5a)[who] = 1;

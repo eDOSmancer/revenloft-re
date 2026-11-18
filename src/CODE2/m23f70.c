@@ -18,12 +18,12 @@ extern unsigned char DAT_00057330;
 #define PTR_DAT_00057335 (*(short * *)((char *)&DAT_00057330 + 0x5))
 /* ---- from src/CODE2/f23f70.c */
 /* FUN_00023f70 @ 00023f70: load a script block */
-extern int FUN_0003ec74(int); extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
+extern int res_group_file(int); extern void pf_file_seek_entry(int, int); extern int pf_file_read(void *, unsigned, int);
 extern int B000758cc_fL, DAT_00057fcc, DAT_00057fec; extern unsigned char B00063020_bP[4096];
 void FUN_00023f70(int a)
 {
     int n, h;
-    h = FUN_0003ec74(9);
+    h = res_group_file(9);
     n = 0;
     pf_file_seek_entry(B000758cc_fL + a + DAT_00057fcc, h);
     pf_file_read(&n, 2, h);
@@ -131,7 +131,7 @@ void FUN_00024118(unsigned char *s, unsigned char *d, int n)
 extern void FUN_00024118(unsigned char *s, unsigned char *d, int n); /* module prototype */
 /* FUN_000241b8 @ 000241b8 */
 struct PX { unsigned short id, pad; };
-extern void FUN_0002c368(void *, int); 
+extern void res_string_get(void *, int); 
 extern int DAT_00057fe8, DAT_00057ff4; extern struct PX DAT_00057fd8[4]; extern unsigned char DAT_0005759c[], B00062c20_jH[1024];
 void FUN_000241b8(void)
 {
@@ -141,7 +141,7 @@ void FUN_000241b8(void)
     for (k = 0; k < 4; k++, buf += 0x100) {
         if (DAT_00057fd8[k].id != 0xffff) {
             DAT_00057fe8++;
-            FUN_0002c368(DAT_0005759c, DAT_00057fd8[k].id + DAT_00057ff4);
+            res_string_get(DAT_0005759c, DAT_00057fd8[k].id + DAT_00057ff4);
             FUN_00024118(DAT_0005759c, buf, 0x100);
         }
     }
@@ -265,7 +265,7 @@ extern int FUN_0002430c(void); /* module prototype */
 extern void FUN_00026034(void); /* module prototype */
 /* FUN_000246dc @ 000246dc: show the next dialogue line, play its voice sample (and the reply sample) and wait for a click */
 #include "snd.h"
-#define FUN_0002c368 ((void (*)(unsigned char *, int))FUN_0002c368)
+#define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 extern int mouse_poll_buttons(void); extern void FUN_000391b0(unsigned char), FUN_0003e510(int, int, int, int), FUN_0002a8c8(int, int, int, int, int);
 #define B0006301e_ak ((unsigned short *)((char *)&B00063020_bP - 2)) /* STANDIN: view, B00063020_bP - 2 (element -1 of the table: the code indexes from 1) */
 extern int DAT_00057fec, B000758cc_fL, DAT_00057ff4, DAT_0005c050, B00075614_lm, DAT_00057ff8, DAT_00057fd4;  extern unsigned char DAT_0005759c[], DAT_0005c02b;
@@ -278,7 +278,7 @@ void FUN_000246dc(void)
     r = FUN_0002430c();
     FUN_000391b0(DAT_0005c050);
     FUN_0003e510(0x1e, 0xac, B000758cc_fL + 3, 9);
-    FUN_0002c368(DAT_0005759c, r + DAT_00057ff4);
+    res_string_get(DAT_0005759c, r + DAT_00057ff4);
     FUN_00023fd4(0, 0x20, 0xaf, 0xc, 0x7b, DAT_0005759c, 1);
     if (v != 0xffff && DAT_0005c02b != 0 && DAT_0005ee40 != 0) {
         snd = B00075614_lm + DAT_00057ff8 + v;
@@ -314,7 +314,7 @@ void FUN_000246dc(void)
     FUN_0002a8c8(DAT_0005c050, 8, 0xa0, 0xd2, 0xa0);
 }
 
-#undef FUN_0002c368
+#undef res_string_get
 /* ---- from src/CODE2/f248f0.c */
 /* FUN_000248f0 @ 000248f0: fill party slot who from the next pregenerated character template, reset the run-time part, set up spells */
 void *memmove(void *, const void *, unsigned); void *memset(void *, int, unsigned);
@@ -767,7 +767,7 @@ extern int FUN_000253fc(void); /* module prototype */
 #include <stdlib.h>
 #define DAT_00057fd8 ((struct XY *)DAT_00057fd8)
 #define M00063020_bP ((unsigned short *)B00063020_bP)
-#define FUN_0003f29c ((int (*)(int, int))FUN_0003f29c)
+#define res_get ((int (*)(int, int))res_get)
 struct XY { short x, y; };
 struct TM { int a, b, c; };
  extern int DAT_00057fec, DAT_00057ff4, DAT_00057ff0, DAT_00057ff8, DAT_00057fe8, DAT_00057fd0, DAT_00057fd4;
@@ -878,7 +878,7 @@ int FUN_00025534(void)
         break;
     case 37:
         FUN_000391b0(DAT_0005c050);
-        t = FUN_0003f29c(B000758cc_fL + DAT_00057ff0 + S[PC], 9);
+        t = res_get(B000758cc_fL + DAT_00057ff0 + S[PC], 9);
         FUN_0003e538(t);
         FUN_0003e510(S[PC + 1], S[PC + 2], B000758cc_fL + DAT_00057ff0 + S[PC], 9);
         FUN_0003e538(t);
@@ -934,7 +934,7 @@ int FUN_00025534(void)
 
 #undef DAT_00057fd8
 #undef M00063020_bP
-#undef FUN_0003f29c
+#undef res_get
 #undef S
 #undef PC
 #undef RND

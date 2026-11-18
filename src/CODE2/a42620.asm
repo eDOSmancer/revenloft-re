@@ -8,7 +8,7 @@ _TEXT segment para public use32 'CODE'
 _TEXT ends
 extrn FUN_0002e930:near
 extrn FUN_0002e9a0:near
-extrn FUN_0003f29c:near
+extrn res_get:near
 extrn fixed_mul_trig:near
 extrn fixed_mul_frac:near
 extrn FUN_00045730:near
@@ -1198,7 +1198,7 @@ L_00043625:
     mov dword ptr [B000755e4_bk], eax
     push 4
     push dword ptr [DAT_0005c6f4 + 0ch]
-    call FUN_0003f29c
+    call res_get
     add esp, 8
     add eax, 2
     add dword ptr [B000755e4_bk], eax
@@ -1226,7 +1226,7 @@ L_00043692:
     mov dword ptr [DAT_0005c6f4 + 0ch], eax
     push 4
     push dword ptr [DAT_0005c6f4 + 0ch]
-    call FUN_0003f29c
+    call res_get
     add esp, 8
     add eax, 2
     mov dword ptr [B000755e4_bk], eax
@@ -1257,7 +1257,7 @@ L_000436f7:
     mov dword ptr [B000755e4_bk], eax
     push 4
     push dword ptr [DAT_0005c6f4 + 0ch]
-    call FUN_0003f29c
+    call res_get
     add esp, 8
     add eax, 2
     add dword ptr [B000755e4_bk], eax
@@ -1279,7 +1279,7 @@ L_00043763:
     mov dword ptr [DAT_0005c6f4 + 0ch], eax
     push 4
     push dword ptr [DAT_0005c6f4 + 0ch]
-    call FUN_0003f29c
+    call res_get
     add esp, 8
     add eax, 2
     mov dword ptr [B000755e4_bk], eax

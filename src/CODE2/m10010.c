@@ -136,7 +136,7 @@ extern unsigned char *DAT_0005cf44, DAT_0005759c[]; extern struct CELL B000698e0
 extern int DAT_0005c050, DAT_0005bf44;
 extern struct OBJ *FUN_0002e8c8(int, int); extern int FUN_00030c0c(int, int, struct OBJ *), FUN_00023ef8(int), mouse_poll_buttons(void);
 extern void FUN_00018a80(int, int, int, int, int), FUN_00038110(int, int, int, int), FUN_00038dcc(int), FUN_00038ef0(void), FUN_00038c54(int, int);
-extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), FUN_000391b0(unsigned char), FUN_0002aacc(void), pf_video_copy_page(int), FUN_0002a288(void), FUN_0002c40c(int, int, int, int, int), FUN_0002c368(unsigned char *, int);
+extern void FUN_0002c124(int), FUN_0002c160(int), FUN_0002c1a0(int), FUN_000391b0(unsigned char), FUN_0002aacc(void), pf_video_copy_page(int), FUN_0002a288(void), FUN_0002c40c(int, int, int, int, int), res_string_get(unsigned char *, int);
 extern int FUN_00023fd4(int, int, int, int, int, unsigned char *, int); extern void FUN_0002a510(int); extern void FUN_0002a5b0(int, short, unsigned char);
 void FUN_000102a8(int n)
 {
@@ -212,7 +212,7 @@ void FUN_000102a8(int n)
             FUN_0002a288();
             FUN_000391b0(DAT_0005c050);
             FUN_0002c40c(DAT_0005c050, 0x10, 0x30, 0xc8, 0xc8);
-            FUN_0002c368(DAT_0005759c, p[4]);
+            res_string_get(DAT_0005759c, p[4]);
             FUN_00023fd4(0, 0x10, 0x30, 10, 0xc8, DAT_0005759c, 1);
             FUN_0002a510(DAT_0005c050);
             DAT_0005c050 ^= 1;

@@ -32,7 +32,7 @@ extern int DAT_0005ee48, DAT_0005ee54, DAT_0005ee50, DAT_0005ee5c, DAT_0005ee80,
 extern unsigned char DAT_0005ee88, DAT_0005ef38; extern void *DAT_0005ee8c, *DAT_0005ee90;
 extern unsigned short DAT_0005eef4, DAT_0005eedc[8], DAT_0005ee98; extern char *DAT_0005f050;
 extern void FUN_00037f24(int), FUN_000388fc(int), FUN_000389e4(int, int), mem_free(void *);
-extern int *FUN_0003f29c(int, int);
+extern int *res_get(int, int);
 void *memmove(void *, const void *, unsigned);
 extern int ail_register_sequence(int, int, int, int, int), ail_timbre_request(int, int);
 extern void ail_install_timbre(int, int, int, int);

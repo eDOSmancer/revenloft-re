@@ -76,8 +76,8 @@ extern void mouse_install_handler(int m); /* module prototype */
 /* FUN_000152ac */
 /* struct MCUR: defined above */   /* 0x371d4: mouse cursor shape and position (round 24: one symbol, record cuts of 0x150c0) */
 extern struct MCUR B000371d4_eu;
-void *memmove(void *, const void *, unsigned); extern short mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_00016bc0(int, int, int, int); extern short *mouse_read_status(void); extern void *FUN_0001954c(int, int); extern short B000373e6_eu, B000373e8_eu, B000373ec_eu, B000373ea_eu;  extern int B00037134_eu; 
-void FUN_000152ac(void) { short *p; void *q; if (B000371d4_eu.on = mouse_present()) { mouse_set_range_y(0, 0x18f); mouse_set_range_x(0, 0x27e); mouse_set_pos(0xc8, 0xa0); p = mouse_read_status(); B000373e6_eu = B000371d4_eu.x = p[3]; B000373e8_eu = B000371d4_eu.y = p[2]; B000373ec_eu = 0; B000371d4_eu.shape = 0; B000373ea_eu = 0; B000373ee_eu.pg = DAT_000323e6; q = FUN_0001954c(B00037134_eu + 0x2f, 0); memmove(B000371d4_eu.img, q, 0x20a); FUN_00016bc0(0, 0, 0x18f, 0x13f); mouse_install_handler(0xffff); } }
+void *memmove(void *, const void *, unsigned); extern short mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), FUN_00016bc0(int, int, int, int); extern short *mouse_read_status(void); extern void *res_get(int, int); extern short B000373e6_eu, B000373e8_eu, B000373ec_eu, B000373ea_eu;  extern int B00037134_eu; 
+void FUN_000152ac(void) { short *p; void *q; if (B000371d4_eu.on = mouse_present()) { mouse_set_range_y(0, 0x18f); mouse_set_range_x(0, 0x27e); mouse_set_pos(0xc8, 0xa0); p = mouse_read_status(); B000373e6_eu = B000371d4_eu.x = p[3]; B000373e8_eu = B000371d4_eu.y = p[2]; B000373ec_eu = 0; B000371d4_eu.shape = 0; B000373ea_eu = 0; B000373ee_eu.pg = DAT_000323e6; q = res_get(B00037134_eu + 0x2f, 0); memmove(B000371d4_eu.img, q, 0x20a); FUN_00016bc0(0, 0, 0x18f, 0x13f); mouse_install_handler(0xffff); } }
 
 /* ---- from build/var/mod/parts/p1538c.c */
 extern void FUN_00015780(void); /* module prototype */

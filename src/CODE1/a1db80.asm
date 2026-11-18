@@ -6,8 +6,8 @@
 DGROUP group _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
-extrn FUN_00017360:near
-extrn FUN_0001738c:near
+extrn stream_get_byte:near
+extrn lzss_put_byte:near
 extrn B000389ce_eu:byte
 _DATA segment dword public use32 'DATA'
 DAT_000330e0 label byte
@@ -17,10 +17,10 @@ DAT_000330e8 label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
-public FUN_0001db80
-public FUN_0001dc90
-; ---- FUN_0001db80
-FUN_0001db80:
+public lzss_unpack
+public res_sprite_merge_strips
+; ---- lzss_unpack
+lzss_unpack:
     enter 6, 0
     pushad
     cld
@@ -40,7 +40,7 @@ L_0001dba4:
     jne short L_0001dbbc
     jmp near ptr L_0001dc8a
 L_0001dbbc:
-    call FUN_00017360
+    call stream_get_byte
     mov ah, 0xff
     db 066h, 08bh, 0f0h    ; mov si, ax (WASM encodes it differently)
 L_0001dbc6:
@@ -50,10 +50,10 @@ L_0001dbc6:
     jne short L_0001dbdb
     jmp near ptr L_0001dc8a
 L_0001dbdb:
-    call FUN_00017360
+    call stream_get_byte
     db 032h, 0e4h    ; xor ah, ah (WASM encodes it differently)
     push ax
-    call FUN_0001738c
+    call lzss_put_byte
     pop ax
     mov bx, word ptr [ebp - 6]
     mov byte ptr [ebx + DAT_000330e8], al
@@ -64,11 +64,11 @@ L_0001dbdb:
 L_0001dc05:
     cmp byte ptr [B000389ce_eu], 1
     je short L_0001dc8a
-    call FUN_00017360
+    call stream_get_byte
     mov word ptr [ebp - 2], ax
     cmp byte ptr [B000389ce_eu], 1
     je short L_0001dc8a
-    call FUN_00017360
+    call stream_get_byte
     db 066h, 08bh, 0f8h    ; mov di, ax (WASM encodes it differently)
     and ax, 0xf0
     shl ax, 4
@@ -85,7 +85,7 @@ L_0001dc47:
     db 066h, 033h, 0c0h    ; xor ax, ax (WASM encodes it differently)
     mov al, byte ptr [ebx + DAT_000330e8]
     push ax
-    call FUN_0001738c
+    call lzss_put_byte
     pop ax
     mov bx, word ptr [ebp - 6]
     mov byte ptr [ebx + DAT_000330e8], al
@@ -104,8 +104,8 @@ L_0001dc8a:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001dc90
-FUN_0001dc90:
+; ---- res_sprite_merge_strips
+res_sprite_merge_strips:
     enter 0x24, 0
     pushad
     mov edi, dword ptr [ebp + 8]

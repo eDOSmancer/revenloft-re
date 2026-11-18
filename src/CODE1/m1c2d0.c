@@ -71,7 +71,7 @@ void FUN_0001c4a0(void) { if (DAT_00032f48) { FUN_0001c57c(); ail_release_driver
 /* ---- from build/var/mod/parts/p1c4e0.c */
 /* FUN_0001c4e0 @ 0001c4e0: start music sequence a: copy its data into the sequence buffer, hand it to the driver as a far pointer and start it */
 void *memcpy(void *, const void *, unsigned);
-extern int *FUN_0001954c(int, int); extern void FUN_0001c57c(void);
+extern int *res_get(int, int); extern void FUN_0001c57c(void);
 extern void ail_format_voc_file(int, void __far *, int), ail_register_sound_buffer(int, void __far *, int, int), ail_start_digital_playback(int);
 #pragma aux ail_format_voc_file modify [eax ebx ecx edx];
 #pragma aux ail_register_sound_buffer modify [eax ebx ecx edx];
@@ -81,7 +81,7 @@ void FUN_0001c4e0(int a)
 {
     int *d; int *p; int n;
     if (DAT_00032f48 && DAT_00032f78) {
-        p = FUN_0001954c(a, DAT_00032f4c);
+        p = res_get(a, DAT_00032f4c);
         n = *p; d = p + 1;
         FUN_0001c57c();
         memcpy(DAT_00032f68, d, n);

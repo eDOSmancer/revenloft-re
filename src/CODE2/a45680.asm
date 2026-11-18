@@ -7,7 +7,7 @@ DGROUP group CONST, _DATA
 _TEXT segment para public use32 'CODE'
 _TEXT ends
 extrn strcmp:near
-extrn FUN_0003f29c:near
+extrn res_get:near
 extrn memset:near
 extrn mem_alloc:near
 extrn pf_video_set_plane_mask:near
@@ -2369,7 +2369,7 @@ L_00046e94:
     push 3
     mov eax, dword ptr [ebp + 0xc]
     push eax
-    call FUN_0003f29c
+    call res_get
     add esp, 8
     add eax, 2
     mov dword ptr [ebp - 4], eax

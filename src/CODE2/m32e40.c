@@ -106,7 +106,7 @@ void FUN_00033024(int s, int flip)
 #define B00075900_a9 ((struct SP (*)[90])B00075900_a9)
 /* FUN_000331c0: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
 extern int FUN_0001eee0(int), FUN_0001f2b4(int);
-extern void FUN_0002c368(char *, int);
+extern void res_string_get(char *, int);
 extern int DAT_0005d8b0[];
 #define B000718f4_h3 ((unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
 
@@ -131,7 +131,7 @@ void FUN_000331c0(int m, int lvl)
     for (k = 0; k < 10; k++) {
         if (ok && (n = B0007194a_al[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
             for (n = B0007194a_al[m * 0x248 + lvl * 10 + k].hi; n; n--) {
-                FUN_0002c368(B00075900_a9[s][DAT_0005d8b0[s]].name, lvl * 10 + 0x42 + k);
+                res_string_get(B00075900_a9[s][DAT_0005d8b0[s]].name, lvl * 10 + 0x42 + k);
                 B00075900_a9[s][DAT_0005d8b0[s]].prs = 0;
                 B00075900_a9[s][DAT_0005d8b0[s]].lvl = lvl;
                 B00075900_a9[s][DAT_0005d8b0[s]].k = k;
@@ -141,7 +141,7 @@ void FUN_000331c0(int m, int lvl)
         }
         if ((n = B0007199a_mo[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
             for (n = B0007199a_mo[m * 0x248 + lvl * 10 + k].hi; n; n--) {
-                FUN_0002c368(B00075900_a9[s][DAT_0005d8b0[s]].name, lvl * 10 + 0x92 + k);
+                res_string_get(B00075900_a9[s][DAT_0005d8b0[s]].name, lvl * 10 + 0x92 + k);
                 B00075900_a9[s][DAT_0005d8b0[s]].prs = 1;
                 B00075900_a9[s][DAT_0005d8b0[s]].lvl = lvl;
                 B00075900_a9[s][DAT_0005d8b0[s]].k = k;
@@ -193,7 +193,7 @@ extern int DAT_0005d8a8[], DAT_0005d8b0[], DAT_0005d8b8[];
 extern unsigned char DAT_0005d681[];
 extern char DAT_0005759c[], *DAT_0005d89c, *DAT_0005d8a0, *DAT_0005d8a4;
 extern int FUN_0001b950(int, int), FUN_00029cc4(void);
-extern void FUN_0002c368(char *, int), FUN_0002c21c(char *);
+extern void res_string_get(char *, int), FUN_0002c21c(char *);
 
 void FUN_00033438(int s, int x, int y)
 {
@@ -237,7 +237,7 @@ void FUN_00033438(int s, int x, int y)
         else { int o, i, c; o = e->who * 0x248 + e->lvl * 10; c = o; o = c; c = o; o = c; c = o; o = c; i = e->idx; c = i; i = c; c = i; i = c; (&M000718e0_iO[0].priest[0][0])[o + i].hi--; } /* STANDIN: = priest[lvl][idx]; sum copied out and back 3x, idx 2x: raises this arm so the second s*4 (lea edx,[ebx*4] at 0x33556) sorts ahead of the 12*s row-base copy, sum eax / idx edx */
         FUN_000331c0(e->who, e->lvl);
         sprintf(DAT_0005759c, DAT_0005d89c, M000718e0_iO[e->who].name);
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
         FUN_0002c21c(DAT_0005759c);
     } else if (r == 0) {
         FUN_0002c21c(DAT_0005d8a0);
@@ -247,7 +247,7 @@ void FUN_00033438(int s, int x, int y)
     } else if (r == -2) {
         FUN_000331c0(e->who, e->lvl);
         sprintf(DAT_0005759c, DAT_0005d89c, M000718e0_iO[e->who].name);
-        FUN_0002c368(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
+        res_string_get(DAT_0005759c + strlen(DAT_0005759c), sp + 0x42);
         FUN_0002c21c(DAT_0005759c);
     } else {
         FUN_0002c21c(DAT_0005d8a4);
