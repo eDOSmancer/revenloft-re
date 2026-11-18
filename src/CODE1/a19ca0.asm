@@ -1,4 +1,15 @@
-; a19ca0.asm - assembler module of CODE.1 (4920 bytes of code)
+; a19ca0.asm - CODE.1 assembler module: the VGA mode-X video primitives (4920 bytes of code); twin of CODE.2
+; a39922.asm.
+; Entry points: pf_video_* (mode set, fill, line, palette, page handling, rectangle copy and read/write, sprite
+; blits), gfx_* sprite helpers and vga_pixel_address (also used by the scaled blitters of a1c7a0.asm). In CODE.1 the
+; pixel-put routine of CODE.2 is an empty stub and the text-mode switch is called vga_restore_text_mode.
+; Video primitives of the game: all drawing goes to the 320x400 (or 320x200) unchained VGA mode X. A pixel (row,
+; column) lives in plane column & 3 at byte row * 80 + column / 4 of the page; pages are 0x8000 (400 rows) or 0x4000
+; (200 rows) bytes apart from 0xA0000. Almost all routines take their arguments on the stack, save the registers
+; they use, and return nothing; g_vga_state holds the current raster operation byte. The draw base and page size
+; live in the s_vga_* variables of the data block above. Functions that copy page to page use the VGA latches (write
+; mode 1), the others select planes through the sequencer map mask (port 3C4h index 2) and the graphics controller
+; read map select (3CEh index 4).
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
 ; of the object records, so the code is laid out in the record order of the original object.
@@ -80,7 +91,13 @@ public pf_video_blit_clip
 public pf_video_blit_shaded_clip
 public gfx_remap_sprite
 public vga_pixel_address
-; ---- pf_video_set_mode
+; pf_video_set_mode - switches the VGA into unchained 256-colour "mode X".
+; Stack args: mode (1 = 320x200 with 16 KB pages, 3 = 320x400 with 32 KB pages; bit 7 = keep the screen contents
+; instead of clearing the video memory), info (pointer to the video info record). Sets BIOS mode 13h (unless already
+; active), turns chain-4 off and word/dword addressing off (sequencer index 4, graphics controller index 5/6, CRTC
+; 9, 14h, 17h), resets draw page, start address, split row (0xff = off) and the module state (s_vga_*), and fills
+; the info record: byte +1 = 2, word +3 = rows (200 or 400), word +5 = columns (320). Result: 0x0d.
+; Caller: gfx_set_mode.
 pf_video_set_mode:
     enter 0, 0
     push esi
@@ -193,7 +210,9 @@ L_00019dc6:
     pop esi
     leave
     ret
-; ---- vga_restore_text_mode
+; vga_restore_text_mode - returns to BIOS text mode 3 (int 10h AX = 3) after clearing the video memory (unless the
+; keep-screen flag is set).
+; No args. Caller: gfx_set_mode (mode 0xff).
 vga_restore_text_mode:
     enter 0, 0
     push esi
@@ -296,7 +315,12 @@ L_00019ea7:
     leave
     ret
     xchg ebx, ebx
-; ---- pf_video_fill_rect
+; pf_video_fill_rect - fills a rectangle of the draw page with one colour.
+; Stack args: row, column, rows, columns, colour. Edge columns that do not fill a whole 4-pixel byte use masked
+; stores (masks 0xF << phase on the left, shifted on the right); the middle bytes are stored on all four planes at
+; once (map mask 0xFF, rep stosw / stosb). With a raster operation other than replace every byte is read, combined
+; and written back instead.
+; Callers: many (screen clears, HUD panels, cut scenes, credits).
 pf_video_fill_rect:
     enter 0, 0
     push esi
@@ -528,7 +552,11 @@ L_0001a007:
     leave
     ret
     xchg ebx, ebx
-; ---- pf_video_set_palette
+; pf_video_set_palette - loads a block of the VGA DAC.
+; Stack args: palette (pointer to 6-bit RGB triples), first (first colour index), count (number of BYTES, 3 per
+; colour). Writes the index to port 3C8h and the data to 3C9h with rep outsb, in blocks of 0xC0 bytes (64 colours)
+; with a wait for the vertical retrace before each block to avoid snow. Callers: gfx_set_palette (whole palette,
+; count 0x300), gfx_set_palette_range.
 pf_video_set_palette:
     enter 0, 0
     push esi
@@ -566,7 +594,11 @@ L_0001a052:
     ret
     xchg ebx, ebx
     nop
-; ---- pf_video_draw_line
+; pf_video_draw_line - draws a line with a Bresenham stepper.
+; Stack args: row0, column0, row1, column1, colour. Dispatches on the major axis (x-major / y-major loops with the
+; error terms in the frame); the plane mask is rotated per pixel on x steps. Vertical lines (dx = 0) use one map
+; mask per column; horizontal lines (dy = 0) store whole bytes with edge masks. Callers: gfx_hline, gfx_vline,
+; automap_draw_facing_marker, credits_draw_lines, ui_msgbox.
 pf_video_draw_line:
     enter 0xc, 0
     push esi
@@ -738,6 +770,12 @@ L_0001a209:
     leave
     ret
     xchg ebx, ebx
+; pf_video_scroll_cols - scrolls the contents of the draw page sideways with latch copies (write mode 1, map mask
+; 0xF, rep movsb over a whole page).
+; Stack arg: v, pixels to scroll: forward copy for v >= 0, backward (std) for v < 0; v/4 bytes per plane.
+; NOTE (original behaviour): the forward branch loads esi = v/4 without adding the page base, so it only works for
+; the first page (possible original bug). No caller in the game except the dead wrappers gfx_scroll_cols /
+; gfx_scroll_cols_back.
 pf_video_scroll_cols:
     enter 0, 0
     push esi
@@ -802,6 +840,10 @@ L_0001a269:
     leave
     ret
     xchg ebx, ebx
+; pf_video_scroll_rows - moves whole scanlines of the draw page with latch copies (write mode 1).
+; Stack args: rows (number of scanlines moved), offset (row offset; negative = copy backwards from the bottom with
+; std). Each scanline is 80 bytes. Used only by the scroll wrappers gfx_scroll_rows_a / gfx_scroll_rows_b, which are
+; not called by the game.
 pf_video_scroll_rows:
     enter 0, 0
     push esi
@@ -876,7 +918,9 @@ L_0001a308:
     ret
     xchg ebx, ebx
     nop
-; ---- pf_video_set_draw_page
+; pf_video_set_draw_page - selects the page that all drawing routines write to.
+; Stack arg: page (0 or 1). Sets s_vga_draw_page and the draw base address 0xA0000 + page * page size. Callers:
+; gfx_set_draw_page, gfx_set_mode.
 pf_video_set_draw_page:
     enter 0, 0
     mov eax, dword ptr [ebp + 8]
@@ -884,7 +928,9 @@ pf_video_set_draw_page:
     leave
     ret
     xchg ebx, ebx
-; ---- pf_video_show_page
+; pf_video_show_page - makes a page the visible one.
+; Stack arg: page. Loads the CRTC start address (registers 0Ch / 0Dh) with page * page size / 16 * 16 bytes and
+; waits for the vertical retrace. Callers: gfx_set_show_page, gfx_set_mode.
 pf_video_show_page:
     enter 0, 0
     push edx
@@ -903,7 +949,9 @@ pf_video_show_page:
     ret
     xchg ebx, ebx
     nop
-; ---- pf_video_copy_page
+; pf_video_copy_page - copies the whole current draw page onto another page with latch copies (write mode 1: one
+; read and one write move four pixels).
+; Stack arg: destination page. Used for page flips and to duplicate a finished frame.
 pf_video_copy_page:
     enter 0, 0
     push esi
@@ -940,7 +988,10 @@ pf_video_copy_page:
     ret
     xchg ebx, ebx
     nop
-; ---- pf_video_copy_rect
+; pf_video_copy_rect - copies a rectangle from the current draw page to another page with latch copies.
+; Stack args: destination page, source row, source column, destination row, destination column, rows, columns. The
+; destination address is computed by temporarily switching the draw page to the destination and back. Callers:
+; gfx_page_copy_region(_with_item), gfx_wipe_random_rows, credits_run.
 pf_video_copy_rect:
     enter 0, 0
     push esi
@@ -998,7 +1049,8 @@ L_0001a456:
     leave
     ret
     nop
-; ---- pf_video_set_split_row
+; pf_video_set_split_row - sets the split-screen (line compare) scanline; 0xFF disables the split.
+; Stack arg: row. Calls the CRTC helper below. Callers: gfx_set_mode, ui_msgbox.
 pf_video_set_split_row:
     enter 0, 0
     push ecx
@@ -1007,7 +1059,10 @@ pf_video_set_split_row:
     pop ecx
     leave
     ret
-; ---- pf_video_read_rect
+; pf_video_read_rect - reads a rectangle of the draw page into memory, one plane after the other.
+; Stack args: buffer, row, column, rows, columns. For each plane 0..3 (graphics controller read map select) every
+; row contributes ceil((columns + phase) / 4) bytes, so the buffer is plane-major. Used by gfx_get_block (mouse
+; cursor background, sprite grabbing, screen saves).
 pf_video_read_rect:
     enter 0, 0
     push esi
@@ -1064,7 +1119,9 @@ L_0001a4cc:
     leave
     ret
     nop
-; ---- pf_video_write_rect
+; pf_video_write_rect - writes a plane-major rectangle back to the draw page: the inverse of pf_video_read_rect,
+; with the sequencer map mask rotated per plane.
+; Stack args: buffer, row, column, rows, columns. Used by gfx_put_block (cursor background restore, screen restore).
 pf_video_write_rect:
     enter 0, 0
     push esi
@@ -1114,7 +1171,11 @@ L_0001a8ec:
     pop esi
     leave
     ret
-; ---- pf_video_blit_remap
+; pf_video_blit_remap - draws sprite number n of a picture with every pixel translated through a 256-byte colour
+; table; the key colour is skipped.
+; Stack args: n, row, column, picture, table. SELF-MODIFYING: the table address is patched into the two "mov
+; al,[ebx+imm32]" instructions on entry. Callers: gfx_draw_image_remap, gfx_draw_res_remap (tables for the light
+; levels and damage tints).
 pf_video_blit_remap:
     enter 0, 0
     push esi
@@ -1277,7 +1338,10 @@ L_0001aa18:
     pop esi
     leave
     ret
-; ---- pf_video_blit_clip
+; pf_video_blit_clip - draws sprite number n clipped by a clip record, plane by plane, skipping the key colour.
+; Stack args: n, row, column, clip (six ints computed by gfx_draw_image_clip: bytes to skip at the start and end,
+; visible rows, left and right column skips, visible columns), picture. Copies the clip record into the s_clip_*
+; variables. SELF-MODIFYING: the key colour is patched into the compare. Caller: gfx_draw_image_clip.
 pf_video_blit_clip:
     enter 0, 0
     push esi
@@ -1402,6 +1466,10 @@ L_0001a7e0:
     pop esi
     leave
     ret
+; pf_video_blit_shaded - like pf_video_blit (key colour skipped) but subtracts a colour offset from every pixel:
+; draws the sprite darker or lighter in palette steps.
+; Stack args: n, row, column, picture, shade. SELF-MODIFYING: the shade is patched into the immediate of the "sub
+; al,imm8" instructions. Callers: gfx_draw_image_mono, gfx_draw_res_mono (light level / sky shade).
 pf_video_blit_shaded:
     enter 0, 0
     push esi
@@ -1479,7 +1547,9 @@ L_0001a532:
     ret
     xchg ebx, ebx
     nop
-; ---- gfx_sprite_data_size
+; gfx_sprite_data_size - size in bytes of the pixel data of n sprites.
+; Stack args: n, w, h, 8 (factor), key. Result in eax: n * w * h * 8, plus n when the key colour is not 0xFF (one
+; key byte per sprite). Callers: gfx_grab_sprite, res_sprite_load.
 gfx_sprite_data_size:
     enter 0, 0
     push edx
@@ -1496,7 +1566,11 @@ L_0001a579:
     pop edx
     leave
     ret
-; ---- gfx_sprite_store_chunky
+; gfx_sprite_store_chunky - stores one sprite from a chunky buffer (one byte per pixel) into a sprite record in
+; plane-major layout.
+; Stack args: index, key flag/colour, pixels, picture, count. Writes the key colour first when given, then
+; distributes every group of four source pixels over the four planes (movsb x4 with the destination advancing by
+; count/4 - 1 per plane). Callers: lzss_put_byte (picture row buffer), res_sprite_load.
 gfx_sprite_store_chunky:
     enter 0, 0
     push esi
@@ -1543,7 +1617,10 @@ L_0001a5ab:
     leave
     ret
     xchg ebx, ebx
-; ---- gfx_mirror_sprite
+; gfx_mirror_sprite - mirrors sprite number n of a picture left to right in place.
+; Stack args: n, picture. Reverses every row inside its plane and swaps plane 0 with plane 3 and plane 1 with plane
+; 2 (two loops of xchg with one pointer walking backwards). Callers: gfx_mirror_picture, hud_draw_hand_button,
+; inventory_draw_paper_doll.
 gfx_mirror_sprite:
     enter 0, 0
     push esi
@@ -1636,6 +1713,9 @@ L_0001a658:
     ret
     xchg ebx, ebx
     nop
+; gfx_flip_sprite - flips sprite number n of a picture top to bottom in place.
+; Stack args: n, picture. Per plane, swaps row i with row height-1-i (xchg with one pointer walking backwards by two
+; rows per step). Caller: gfx_flip_picture.
 gfx_flip_sprite:
     enter 0x10, 0
     push esi
@@ -1701,7 +1781,11 @@ L_0001a6cc:
     pop esi
     leave
     ret
-; ---- pf_video_blit
+; pf_video_blit - draws sprite number n of a picture to the draw page.
+; Stack args: n, row, column, picture (header: word +0 bytes per sprite, +4 rows, byte +6 width in 8-pixel units,
+; byte +7 flags, bit 7 = sprite has a key colour byte, data from +8). Four plane passes (map mask 0x11 rotated) with
+; rep movsw / movsb, or byte by byte skipping the key colour when flag bit 0x80 is set. Callers: gfx_draw_image,
+; gfx_draw_res, gfx_draw_image_clip, title and manual screens.
 pf_video_blit:
     enter 0, 0
     push esi
@@ -1987,6 +2071,10 @@ L_0001ac07:
     leave
     ret
     nop
+; pf_video_blit_shaded_clip - clipped variant of pf_video_blit_shaded: clip record (see pf_video_blit_clip) plus a
+; colour offset subtracted from every pixel.
+; Stack args: n, row, column, clip, picture, shade. SELF-MODIFYING: the shade is patched into the "sub al,imm8"
+; instructions. Caller: gfx_draw_image_mono_clip.
 pf_video_blit_shaded_clip:
     enter 0, 0
     push esi
@@ -2163,6 +2251,10 @@ L_0001ae03:
     leave
     ret
     nop
+; gfx_remap_sprite - recolours sprite number n of a picture in place through a 256-byte table (xlatb), leaving the
+; key colour untouched when the picture has one (flag 0x80).
+; Stack args: n, table, picture. Callers: gfx_remap_picture, front_recolour_cursor, spellbook_draw_list,
+; spellbook_leave_palette.
 gfx_remap_sprite:
     enter 0, 0
     push esi
@@ -2266,7 +2358,10 @@ L_0001ae95:
     leave
     ret
     xchg ebx, ebx
-; ---- vga_pixel_address
+; Local helper (register call): pixel address of (row, column). In: edx = row, ecx = column. Out: ebx = draw base +
+; row * 80 + column / 4 (rows shifted by the two shift counts s_vga_row_shift_a/b, 4 and 2, so that the same code
+; serves both page layouts), ecx = column & 3 = the plane of the pixel. Preserves everything else. Also used by the
+; scaled blitters of a1c7a0.asm.
 L_0001aea8:
 vga_pixel_address:
     push esi
@@ -2289,7 +2384,8 @@ vga_pixel_address:
     pop eax
     pop esi
     ret
-; ---- FUN_0001aedc
+; Local helper (register call): sets the draw page. In: eax = page (low byte). Stores it in s_vga_draw_page and
+; computes s_vga_draw_base = 0xA0000 + page * page size.
 L_0001aedc:
     push eax
     push edx
@@ -2307,7 +2403,8 @@ L_0001aedc:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_0001af08
+; Local helper: clears the whole video memory (0x10000 dwords at 0xA0000, all planes) unless s_vga_keep_screen is
+; set. Registers preserved.
 L_0001af08:
     cmp dword ptr [s_vga_noclear], 0
     jne short L_0001af33
@@ -2328,7 +2425,9 @@ L_0001af08:
     pop edi
 L_0001af33:
     ret
-; ---- FUN_0001af34
+; Local helper: waits for the next vertical retrace: first until any running retrace ends, then until the next one
+; starts (port 3DAh bit 3). A second, unlabelled copy that waits for the end of the retrace follows directly after
+; the ret; nothing calls it. Registers preserved.
 L_0001af34:
     push dx
     push ax
@@ -2360,7 +2459,8 @@ L_0001af59:
     pop dx
     ret
     nop
-; ---- FUN_0001af64
+; Local helper (register call): sets the CRTC start address. In: bh:bl = new start address (high:low, registers 0Ch
+; / 0Dh); interrupts are disabled around the register writes, then waits for the retrace.
 L_0001af64:
     push edx
     push ebx
@@ -2377,7 +2477,9 @@ L_0001af64:
     pop ebx
     pop edx
     ret
-; ---- FUN_0001af80
+; Local helper (register call): sets the split-screen row. In: ecx = row (0xFF = off). Stores it in s_vga_split_row,
+; waits for the retrace and programs the line compare register (CRTC 18h) with its overflow bits in CRTC 7 (bit 4)
+; and CRTC 9 (bit 6).
 L_0001af80:
     push edx
     push ecx
