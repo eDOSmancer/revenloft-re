@@ -8,6 +8,7 @@ import os, subprocess, shutil
 CONF = """[sdl]
 output=surface
 [dosbox]
+quit warning = false
 memsize=32
 [cpu]
 cycles=max
