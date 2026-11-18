@@ -1,6 +1,6 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-struct HS *B00062c00_hH;
+struct HS *g_doll_hotspots;
 /* BSS end */
 /* Module: party_wears_body_armour, party_effective_hp, item_armour_enchant_bonus, item_armour_ac_value, party_armour_class, item_is_key, party_slot_identified,
    party_set_slot_identified, container_slot_identified, container_set_slot_identified, item_is_elven_chain, party_wears_ring, inventory_draw_item_icon, party_race_is_medium,
@@ -35,8 +35,8 @@ extern unsigned short g_encumbrance_limits[][5];
  
 int party_wears_body_armour(int i)
 {
-    int t = B000718e0_iO[i].inv[16];
-    if (t != -1 && ((unsigned char *)B000755d8_aw)[t * 0x41 + 0x2f] == 4) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the i * 0x248 / t tie as the original under -oa */
+    int t = g_party[i].inv[16];
+    if (t != -1 && ((unsigned char *)g_item_types)[t * 0x41 + 0x2f] == 4) return 1; /* STANDIN: if / return 1 / return 0 instead of the returned condition - orders the i * 0x248 / t tie as the original under -oa */
     return 0;
 }
 
@@ -45,14 +45,14 @@ int party_wears_body_armour(int i)
  
 int party_effective_hp(int i)
 {
-    int r = B000718e0_iO[i].hp;
-    r += B000718e0_iO[i].f1ea;
-    r += B000718e0_iO[i].r10b[2];
+    int r = g_party[i].hp;
+    r += g_party[i].f1ea;
+    r += g_party[i].r10b[2];
     return r;
 }
 
 /* ---- from build/var/mod/parts/p1ef34.c */
-/* round 22: written with a byte pointer (21 expression nodes, so the module calls it as the original does in all six places; with &((struct IT *)B000755d8_aw)[i] it had 19 and item_armour_ac_value/party_armour_class expanded it, recipe 40). */
+/* round 22: written with a byte pointer (21 expression nodes, so the module calls it as the original does in all six places; with &((struct IT *)g_item_types)[i] it had 19 and item_armour_ac_value/party_armour_class expanded it, recipe 40). */
 /* item_armour_enchant_bonus @ 0001ef34: magic bonus of item i (minus the enchantment byte for weapon classes 2..8) */
 #include "world.h"
 
@@ -62,7 +62,7 @@ int item_armour_enchant_bonus(int i)
     if (i == -1) return 0;
     r = 0;
     { int c; c = i; i = c; } /* STANDIN: copy out and back on i, its memory temp gets savings so the item-table load temps keep their order under -oa */
-    p = (unsigned char *)B000755d8_aw + i * 0x41;
+    p = (unsigned char *)g_item_types + i * 0x41;
     t = p[0x2f];
     if (t >= 2 && t <= 8) r = -p[0x37];
     { int c; c = r; r = c; } /* STANDIN: copy out and back, +4 savings for r so it sorts ahead of t and the i copy (EDX as in the original) under -oa */
@@ -83,7 +83,7 @@ int item_armour_ac_value(int it)
 {
     int r;
     if (it == -1) return 0;
-    r = *(signed char *)(((char *)B000755d8_aw) + it * 0x41 + 0x34);
+    r = *(signed char *)(((char *)g_item_types) + it * 0x41 + 0x34);
     r += item_armour_enchant_bonus(it);
     return r;
 }
@@ -92,7 +92,7 @@ int item_armour_ac_value(int it)
 
 /* party_armour_class @ 0001efa0: armour class of party member i (base, armour, shield, dexterity, rings, level and conditions) */
 #include "world.h"
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 extern int member_hand_usable(int, int);
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: 0x56faf = g_dex_adj_and_slot_store - 1 */
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
@@ -149,17 +149,17 @@ int item_is_key(int k)
 /* round 62 second blind rewrite; the copies of party_slot_identified / inventory_show_item_cursor are the module definitions, expanded in line here */
 /* LAYOUT-ONLY copies of the module's expanded callees (src/CODE2/f1f218.c, f200c8.c) */
 
-unsigned char party_slot_identified(int i, int bit) { return (B000718e0_iO[i].r10b[8] & (1 << bit)) >> bit; }
+unsigned char party_slot_identified(int i, int bit) { return (g_party[i].r10b[8] & (1 << bit)) >> bit; }
 
 /* ---- from build/var/mod/parts/p1f238.c */
 /* party_set_slot_identified @ 0001f238 */
-#define g_member0_inv (*(short *)((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
+#define g_member0_inv (*(short *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
  
 void party_set_slot_identified(int i, int bit, int val)
 {
     if (((short *)((char *)&g_member0_inv + i * 0x248))[bit] != -1) {
-        B000718e0_iO[i].r10b[8] &= ~(1 << bit);
-        B000718e0_iO[i].r10b[8] |= val << bit;
+        g_party[i].r10b[8] &= ~(1 << bit);
+        g_party[i].r10b[8] |= val << bit;
     }
 }
 
@@ -194,8 +194,8 @@ int item_is_elven_chain(int k)
 
 int party_wears_ring(int i, int v)
 {
-    if (B000718e0_iO[i].inv[12] == v) return 1;
-    if (B000718e0_iO[i].inv[13] == v) return 1;
+    if (g_party[i].inv[12] == v) return 1;
+    if (g_party[i].inv[13] == v) return 1;
     return 0;
 }
 
@@ -207,7 +207,7 @@ extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -o
 void inventory_draw_item_icon(int a, int b, int c, int i)
 {
     if (g_detect_magic_count[0]) { /* STANDIN: element 0 of the array view */
-        unsigned char *m = ((unsigned char *)B000755d8_aw) + i * 0x41;
+        unsigned char *m = ((unsigned char *)g_item_types) + i * 0x41;
         if (m[0x37] || *(short *)(m + 0x32)) { gfx_draw_res_remap(0, a, b, c, 1, g_status_tint_5); return; }
     }
     gfx_draw_res(0, a, b, c, 1);
@@ -221,7 +221,7 @@ void inventory_draw_item_icon(int a, int b, int c, int i)
 
 int party_race_is_medium(int i)
 {
-    if (B000718e0_iO[i].race == 4 || B000718e0_iO[i].race == 3 || B000718e0_iO[i].race == 2) return 0;
+    if (g_party[i].race == 4 || g_party[i].race == 3 || g_party[i].race == 2) return 0;
     return 1;
 }
 
@@ -233,7 +233,7 @@ int item_container_holds(short a, short b)
 {
     int k, t; short *p; char *m;
     if (a == b) return 1;
-    m = ((char *)B000755d8_aw) + a * 0x41;
+    m = ((char *)g_item_types) + a * 0x41;
     if ((unsigned char)m[0x2f] == 1) {
         t = (signed char)m[0x31];
         { int c; c = t; t = c; } /* STANDIN: copy out and back, +4 savings for t so the item-offset temps keep the original order under -oa */
@@ -260,8 +260,8 @@ int item_container_remove(short a, short b)
 {
     int off; short *p; int k; int t;
     off = a * 0x41;
-    if ((unsigned char)((char *)B000755d8_aw)[off + 0x2f] == 1) {
-        t = (signed char)((char *)B000755d8_aw)[off + 0x31];
+    if ((unsigned char)((char *)g_item_types)[off + 0x2f] == 1) {
+        t = (signed char)((char *)g_item_types)[off + 0x31];
         p = *(short **)((char *)&g_container_type0_slots_p + t * 10);
         for (k = 0; k < *((unsigned char *)&g_container_types + t * 10); p++, k++) {
             if (*p != -1) {
@@ -282,7 +282,7 @@ int item_container_remove(short a, short b)
 extern int item_container_holds(short a, short b); /* module prototype */
 /* party_has_item @ 0001f4b0: does anyone in the party carry item b (in hand or in any slot) */
 #include "chars.h"
-#define g_member0_flags (B000718e0_iO[0].fl)
+#define g_member0_flags (g_party[0].fl)
  extern short g_held_item; 
 int party_has_item(short b)
 {
@@ -345,13 +345,13 @@ int item_container_weight(int t)
     if (t != 0x14) {
         for (k = 0, p = *(short **)(g_container_type0_slots_p + t * 10); k < g_container_types[t * 10]; p++, k++) {
             if (*p != -1) {
-                m = ((unsigned char *)B000755d8_aw) + *p * 0x41;
+                m = ((unsigned char *)g_item_types) + *p * 0x41;
                 w += m[0x30];
                 if (m[0x2f] == 1) w += item_container_weight((signed char)m[0x31]);
             }
         }
     } else {
-        { unsigned short v; v = (unsigned char)((char *)B000755d8_aw)[0x1480]; w = v; } /* STANDIN: through a named same-width temp - one more in-block node orders the item-offset tie under -oa (recipe 238) */
+        { unsigned short v; v = (unsigned char)((char *)g_item_types)[0x1480]; w = v; } /* STANDIN: through a named same-width temp - one more in-block node orders the item-offset tie under -oa (recipe 238) */
     }
     return w;
 }
@@ -406,15 +406,15 @@ void inventory_describe_item(int item, int ident)
     }
     res_string_get(t, 0x3f);
     if (item == -1) return;
-    strcpy(g_text_buf, ((struct IT *)B000755d8_aw)[item].name);
-    if (((struct IT *)B000755d8_aw)[item].ac && ident) {
+    strcpy(g_text_buf, ((struct IT *)g_item_types)[item].name);
+    if (((struct IT *)g_item_types)[item].ac && ident) {
         strcat(g_text_buf, " +");
-        strcat(g_text_buf, str_int_to_dec(((struct IT *)B000755d8_aw)[item].ac));
+        strcat(g_text_buf, str_int_to_dec(((struct IT *)g_item_types)[item].ac));
     }
     strcat(g_text_buf, "; ");
-    switch (((struct IT *)B000755d8_aw)[item].cls) {
+    switch (((struct IT *)g_item_types)[item].cls) {
     case 9: case 10: case 11:
-        p = ((struct IT *)B000755d8_aw)[item].d;
+        p = ((struct IT *)g_item_types)[item].d;
         lo = p[0] + p[2];
         hi = p[2] + p[0] * p[1];
         res_string_get(g_text_buf + strlen(g_text_buf), 0x3e);
@@ -422,7 +422,7 @@ void inventory_describe_item(int item, int ident)
         strcat(g_text_buf, str_int_to_dec(lo));
         strcat(g_text_buf, "-");
         strcat(g_text_buf, str_int_to_dec(hi));
-        p = ((struct IT *)B000755d8_aw)[item].d + 3;
+        p = ((struct IT *)g_item_types)[item].d + 3;
         lo = p[0] + p[2];
         hi = p[2] + p[0] * p[1];
         strcat(g_text_buf, "/");
@@ -434,25 +434,25 @@ void inventory_describe_item(int item, int ident)
     case 2: case 3: case 4:
         res_string_get(g_text_buf + strlen(g_text_buf), 0x40);
         strcat(g_text_buf, " ");
-        strcat(g_text_buf, str_int_to_dec(-((struct IT *)B000755d8_aw)[item].acb));
+        strcat(g_text_buf, str_int_to_dec(-((struct IT *)g_item_types)[item].acb));
         strcat(g_text_buf, "; ");
         break;
     }
     res_string_get(g_text_buf + strlen(g_text_buf), 0x3d);
-    w = ((struct IT *)B000755d8_aw)[item].wt;
-    if (((struct IT *)B000755d8_aw)[item].cls == 1) w += item_container_weight(((struct IT *)B000755d8_aw)[item].sub);
+    w = ((struct IT *)g_item_types)[item].wt;
+    if (((struct IT *)g_item_types)[item].cls == 1) w += item_container_weight(((struct IT *)g_item_types)[item].sub);
     strcat(g_text_buf, str_long_to_dec(w / 2));
     if (w & 1) strcat(g_text_buf, ".5");
-    if (((struct IT *)B000755d8_aw)[item].cls == 1) {
-        if (g_container_types[((struct IT *)B000755d8_aw)[item].sub].maxw != 0x7f) {
+    if (((struct IT *)g_item_types)[item].cls == 1) {
+        if (g_container_types[((struct IT *)g_item_types)[item].sub].maxw != 0x7f) {
             strcat(g_text_buf, "; ");
             res_string_get(g_text_buf + strlen(g_text_buf), 0x41);
             strcat(g_text_buf, " ");
-            strcat(g_text_buf, str_int_to_dec(g_container_types[((struct IT *)B000755d8_aw)[item].sub].maxw));
+            strcat(g_text_buf, str_int_to_dec(g_container_types[((struct IT *)g_item_types)[item].sub].maxw));
         }
-    } else if ((((struct IT *)B000755d8_aw)[item].sub || item == 0x4a) && ident) {
+    } else if ((((struct IT *)g_item_types)[item].sub || item == 0x4a) && ident) {
         strcat(g_text_buf, g_charges_label);
-        strcat(g_text_buf, str_int_to_dec(g_item_charges[((struct IT *)B000755d8_aw)[item].sub]));
+        strcat(g_text_buf, str_int_to_dec(g_item_charges[((struct IT *)g_item_types)[item].sub]));
     }
     srand(item);
     inventory_draw_title_bar(g_text_buf);
@@ -466,7 +466,7 @@ extern int item_container_weight(int t); /* module prototype */
 /* party_carried_weight @ 0001fd84: half the total weight of the 21 item slots */
 #include "world.h"
   
-#define MON(s,o) (((char *)B000755d8_aw)[(s) * 0x41 + (o)])
+#define MON(s,o) (((char *)g_item_types)[(s) * 0x41 + (o)])
 int party_carried_weight(int i)
 {
     int sum = 0, k, s;
@@ -486,8 +486,8 @@ int party_carried_weight(int i)
  
 int party_max_carry(int i)
 {
-    int n = B000718e0_iO[i].f32;
-    int lv = B000718e0_iO[i].ab[11];
+    int n = g_party[i].f32;
+    int lv = g_party[i].ab[11];
     if (lv >= 1 && lv <= 0x32) n += 1;
     if (lv >= 0x33 && lv <= 0x4b) n += 2;
     if (lv >= 0x4c && lv <= 0x5a) n += 3;
@@ -535,7 +535,7 @@ void inventory_draw_ac_badge(int a)
 #undef text_draw_centred
 /* ---- from build/var/mod/parts/p1ff3c.c */
 extern void inventory_draw_ac_badge(int a); /* module prototype */
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap)
 /* Round 53 (module 0x1eee0 plain, 6 compiles + trace): the difference is the r * 0x100 temp t24 taking r's dying ECX (original EDX): t24 and r tie at savings 4; tw.py t24<t8 accepts only an insert of a 0/1-savings node at pre-sort 4/9/21/26 or one of 0/1/4 at 31 (cross-block). y before hp (19), r * 0x100 + base (5), hp in one statement (15), mx before hp (5), hp/mx/bar/y declared in the if block (5). Most likely untested cause: one more cross-block value of one use (a 0-savings node: under -oa a memory node, which is why the function matches without -ol / with other node sets). */
 /* Round 18 (module 0x1eee0, 5 lines): r * 0x100 is formed in a copy in the original (allocation order of r and its product); r declared last, r or r and pic in an inner block, the call nested in the argument list: no change. Round 27: in module 0x1eee0 it MATCHES under -oa (real 10.0a); under plain -ox (module best set, 36/56 vs 32/56) 181 lines (shift; 1 region). Instrument gate IDENTICAL (plain, truncated module): r = t9 (ECX), r*0x100 = t25 ties with r at savings 4 and follows r into ECX by the move bonus; whatif t25 before r: move r's node or insert a zero-savings node at 4/9/21/26/31 (what the -oa global nodes do); all 720 declaration orders of the six locals: one code. So the function decides for -oa unless a source gives plain -ox one cross-block node more; most likely untested cause: a kept value crossing the pic branch (none found that keeps the code). 0 real, 721 instrument. */
@@ -545,7 +545,7 @@ extern void inventory_draw_ac_badge(int a); /* module prototype */
    takes other registers (181 lines). Q2: in the original r stays live (ecx) past that use. Not attempted further. */
 extern void gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), pf_video_fill_rect(int, int, int, int, int), gfx_draw_res(int, int, int, int, int);
 extern int party_status_icon(int);
-extern int g_panel_y, B000758e4_h7;  extern unsigned char g_status_tint_0_2[];
+extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
 #define CB(i, o) (*(unsigned char *)(M000718e0_iO + (i) * 0x248 + (o)))
 #define CS(i, o) (*(short *)(M000718e0_iO + (i) * 0x248 + (o)))
 #define CU(i, o) (*(unsigned short *)(M000718e0_iO + (i) * 0x248 + (o)))
@@ -556,7 +556,7 @@ void inventory_draw_portrait_box(int i)
     gfx_draw_resource_picture(0, g_panel_y, 0, 2);
     text_draw_centred(2, g_panel_y, 0x50, M000718e0_iO + i * 0x248, 1);
     r = party_status_icon(i);
-    pic = CB(i, 0x13) * 0x17 + B000758e4_h7 + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
+    pic = CB(i, 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
     if (CU(i, 0x10) & 0x100) pic += 0x2e;
     gfx_draw_res_remap(0, 0x10, g_panel_y + 3, pic, 1, g_status_tint_0_2 + r * 0x100);
     if (!(CU(i, 0x10) & 0x4000)) {
@@ -609,7 +609,7 @@ extern int party_armour_class(int i); /* module prototype */
 /* MATCH round 65 lane AP (real 10.0a, -3s -ox -oe -ot -w0, module 0x1eee0 plain). From the round-42 draft: first ability loop rewritten with t / q / o (copies) - the old pair t149 410 / t316 404 was a savings gap; o and q as copies of one product tie at 404; declaration order searched (40 random, 2 MATCH). */
 #include <stdio.h>
 #include <string.h>
-#define M000718e0_iO ((unsigned char *)&B000718e0_iO)
+#define M000718e0_iO ((unsigned char *)&g_party)
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
 extern void gfx_draw_res(int, int, int, int, int), res_string_get(char *, int), text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
@@ -762,7 +762,7 @@ extern int item_is_key(int k); /* module prototype */
 extern void inventory_draw_item_icon(int a, int b, int c, int i); /* module prototype */
 extern int party_race_is_medium(int i); /* module prototype */
 extern void inventory_draw_open_container(int c, int st); /* module prototype */
-/* MATCH (round 70 lane BR, module set -3s -ox -oe -oa -ot -w0, real 10.0a): 1005/1005 standalone and in the merged module 0x1eee0. The two -oa memory nodes the plain list lacks are gone: the item-table pointer B000755d8_aw read through the level record (ITEMP, as in m307e8.c) and g_panel_y read through its neighbour g_desc_bar_save's address; with B000758d8_j3 as an array (lane BQ) the -oa list equals the plain list and the original registers follow (the +2 bytes were the register-choice mov/add). Before: lane BQ 1007/1005, 19 masked lines. */
+/* MATCH (round 70 lane BR, module set -3s -ox -oe -oa -ot -w0, real 10.0a): 1005/1005 standalone and in the merged module 0x1eee0. The two -oa memory nodes the plain list lacks are gone: the item-table pointer g_item_types read through the level record (ITEMP, as in m307e8.c) and g_panel_y read through its neighbour g_desc_bar_save's address; with g_res_base_item_icons as an array (lane BQ) the -oa list equals the plain list and the original registers follow (the +2 bytes were the register-choice mov/add). Before: lane BQ 1007/1005, 19 masked lines. */
 /* MATCH round 65 lane AV (plain -3s -ox -oe -ot -w0, real 10.0a): 1005/1005. From lane AP's 7-line draft (r65ap/best/f20bbc.c).
    The remaining pass-1 ties (class-10 record offsets before the 0x5e m*4 temp and x, the first-block sum, the 0x5c else-arm
    load/copy pair, the 0x5e tail side*0x12 product in esi) were moved by code-neutral node edits, found with a combination
@@ -771,22 +771,22 @@ extern void inventory_draw_open_container(int c, int st); /* module prototype */
    x argument through x5; the 0x5e compare value named c. */
 #include "world.h"
 #define g_open_container ((signed char *)g_open_container)
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_mirror_sprite(int, unsigned char *), pf_video_fill_rect(int, int, int, int, int);
 
-extern int g_panel_y, B000758d8_j3[];
+extern int g_panel_y, g_res_base_item_icons[];
 extern void *g_desc_bar_save;
 struct YV { int v; };
-#define g_panel_y (((struct YV *)((char *)&g_desc_bar_save + 4))->v) /* STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node */ /* STANDIN: B000758d8_j3 declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (recipe 244) */
+#define g_panel_y (((struct YV *)((char *)&g_desc_bar_save + 4))->v) /* STANDIN: g_panel_y read through its neighbour g_desc_bar_save's address (same address and bytes): a record access is no -oa memory node */ /* STANDIN: g_res_base_item_icons declared as an array - under -oa its scalar is a zero-savings memory node; read as element 0 it is none (recipe 244) */
 
 
 
 #define RB(o) ((unsigned char)M000718e0_iO[(o) + m * 0x248])
 #define RS(o) (*(short *)(M000718e0_iO + (o) + m * 0x248))
 struct IP { unsigned char *p; };
-#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer B000755d8_aw read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
+#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node */
 #define SPR(i) (*(short *)((ITEMP) + (i) * 0x41 + 0x2d))
 void inventory_draw_paper_doll(int m)
 {
@@ -794,23 +794,23 @@ void inventory_draw_paper_doll(int m)
     unsigned char *g;
     side = party_race_is_medium(m) ^ 1;
     { int a, b; a = side * 2; a += 5; b = RB(0x13); b += a; gfx_draw_resource_picture(0x72, g_panel_y, b, 2); } /* STANDIN: first-block sum built in named locals */
-    if (RS(0x66) >= 0) inventory_draw_item_icon(side * 0x15 + 0x72, g_panel_y, SPR(6) + B000758d8_j3[0], 6);
+    if (RS(0x66) >= 0) inventory_draw_item_icon(side * 0x15 + 0x72, g_panel_y, SPR(6) + g_res_base_item_icons[0], 6);
     if (RS(0x60) >= 0) {
         it = RS(0x60);
-        inventory_draw_item_icon(0x72, g_panel_y, SPR(it) + B000758d8_j3[0] + side, it);
+        inventory_draw_item_icon(0x72, g_panel_y, SPR(it) + g_res_base_item_icons[0] + side, it);
     }
     if (RS(0x64) >= 0) {
         { int i8; i8 = RS(0x64); /* STANDIN: block-local id */
-        inventory_draw_item_icon(side * 0x13 + 0x72, g_panel_y, SPR(i8) + B000758d8_j3[0], i8); }
+        inventory_draw_item_icon(side * 0x13 + 0x72, g_panel_y, SPR(i8) + g_res_base_item_icons[0], i8); }
     }
     if (RS(0x62) >= 0) {
         it = RS(0x62);
-        inventory_draw_item_icon(side * 0x14 + 0x72, g_panel_y, SPR(it) + B000758d8_j3[0], it);
+        inventory_draw_item_icon(side * 0x14 + 0x72, g_panel_y, SPR(it) + g_res_base_item_icons[0], it);
     }
     if (RS(0x68) >= 0) {
         int x3, i2; /* STANDIN: block-local copies of x / it for the 0x68 block, x3 declared first (slot order) */
         i2 = RS(0x68);
-        spr = SPR(i2) + B000758d8_j3[0];
+        spr = SPR(i2) + g_res_base_item_icons[0];
         g = res_get(spr, 1);
         x3 = side * 0x12 + 0x72;
         inventory_draw_item_icon(x3, g_panel_y, spr, i2);
@@ -832,10 +832,10 @@ void inventory_draw_paper_doll(int m)
         int r;
         r = item_is_key(RS(0x5c)); /* STANDIN: result named before x so x is built after the call */
         x = side * 0x12; x += 0x72; /* STANDIN: two statements raise x's savings above the call result r */
-        if (r) inventory_draw_item_icon(x, g_panel_y, SPR(6) + B000758d8_j3[0] + 1, 6);
+        if (r) inventory_draw_item_icon(x, g_panel_y, SPR(6) + g_res_base_item_icons[0] + 1, 6);
         else {
             int i5; i5 = RS(0x5c); /* STANDIN: block-local id */
-            inventory_draw_item_icon(x, g_panel_y, SPR(i5) + B000758d8_j3[0], i5);
+            inventory_draw_item_icon(x, g_panel_y, SPR(i5) + g_res_base_item_icons[0], i5);
         }
     }
     if (RS(0x5e) >= 0) {
@@ -843,12 +843,12 @@ void inventory_draw_paper_doll(int m)
         if (c != -1) inventory_draw_open_container(m, g_open_container0_st[m * 4]);
         else {
             if (item_is_key(RS(0x5e))) {
-                spr = SPR(6) + B000758d8_j3[0];
+                spr = SPR(6) + g_res_base_item_icons[0];
                 it = 6;
                 spr++; /* STANDIN (round 44): add, load 6, then inc - the original order of the then-arm */
             } else {
                 int s6; it = RS(0x5e);
-                s6 = SPR(it) + B000758d8_j3[0]; spr = s6; /* STANDIN: sprite through a block-local */
+                s6 = SPR(it) + g_res_base_item_icons[0]; spr = s6; /* STANDIN: sprite through a block-local */
             }
             g = res_get(spr, 1);
             gfx_mirror_sprite(0, g);
@@ -946,7 +946,7 @@ extern void inventory_draw_paper_doll(int m); /* module prototype */
    then CSE'd: 217/220), the reread through the record address instead of p (worse). Blocked; the volatile is a
    workaround (recipe 2) and the cause of the reread is open. */
 #include "world.h"
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 extern void gfx_draw_res(int, int, int, int, int), gfx_draw_resource_picture(int, int, int, int);
 extern int g_panel_y; 
 void inventory_draw_pack_grid(int i)
@@ -958,8 +958,8 @@ void inventory_draw_pack_grid(int i)
     for (k = 0; k < 0xc; k++, p++) {
         if (*p != -1) {
             m = *p * 0x41;
-            if (*(volatile short *)p == 0xa6) gfx_draw_res(0, 0x127, g_panel_y, *(short *)(((char *)B000755d8_aw) + m + 0x2d), 1);
-            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, *(short *)(((char *)B000755d8_aw) + m + 0x2d), *p);
+            if (*(volatile short *)p == 0xa6) gfx_draw_res(0, 0x127, g_panel_y, *(short *)(((char *)g_item_types) + m + 0x2d), 1);
+            else inventory_draw_item_icon(k / 4 * 0x22 + 0x129, g_panel_y + 5 + k % 4 * 0x12, *(short *)(((char *)g_item_types) + m + 0x2d), *p);
         }
     }
     inventory_draw_paper_doll(i);
@@ -1045,7 +1045,7 @@ int container_accepts_kind(unsigned a, int b)
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct CONT *)&g_container_types)
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
 
 
 extern void gfx_set_draw_page(unsigned char);
@@ -1098,7 +1098,7 @@ extern void inventory_describe_item(int item, int ident); /* module prototype */
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
 
 extern void quest_flag_set(int), res_string_get(char *, int);
 extern unsigned pf_ticks(void);
@@ -1159,7 +1159,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_pen
 /* inventory_swap_hand_slot: exchange the item in hand with character i's inventory slot s */
 #include "world.h"
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
 
 extern struct CURSOR g_cursor;
 extern int g_panel_y;
@@ -1351,9 +1351,9 @@ int inventory_click_pack_grid(int a, int b, int c, int d)
 /* member_add_strength @ 0002202c: add n levels/charges, capped at 20 */
 #include "chars.h"
   
-#define CH68(i)  (B000718e0_iO[i].inv[20])
+#define CH68(i)  (g_party[i].inv[20])
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
-#define CH1B6(i) (B000718e0_iO[i].t1b6[0])
+#define CH1B6(i) (g_party[i].t1b6[0])
 int member_add_strength(int i, int n)
 {
     if (CH68(i) == 0x54) {
@@ -1374,8 +1374,8 @@ int member_add_strength(int i, int n)
   
 int member_base_strength(int i)
 {
-    if (B000718e0_iO[i].inv[20] == 0x54)
-        return B000718e0_iO[i].t1b6[0];
+    if (g_party[i].inv[20] == 0x54)
+        return g_party[i].t1b6[0];
     return *((unsigned char *)&g_member0_abilities + i * 0x248);
 }
 
@@ -1384,8 +1384,8 @@ int member_base_strength(int i)
 #include "chars.h"
  
 #define CH33(i)  (*((unsigned char *)&g_member0_abilities + (i) * 0x248))
-#define CH35(i)  (B000718e0_iO[i].ab[2])
-#define CH1B6(i) (B000718e0_iO[i].t1b6[0])
+#define CH35(i)  (g_party[i].ab[2])
+#define CH1B6(i) (g_party[i].t1b6[0])
 void party_slot14_item_effects(int i, int old, int new)
 {
     int t;
@@ -1422,9 +1422,9 @@ extern int item_is_thief_armour(int k); /* module prototype */
 struct I { char pad[0x2f]; unsigned char type, weight; signed char kind; char p2[3]; unsigned char flags; char rest[0xb]; };
 #pragma pack()
 struct HS { int slot, mask, x0, y0, x1, y1; };
-extern struct HS *B00062c00_hH; extern int g_member_sheet_mode[]; extern short g_held_item;
+extern struct HS *g_doll_hotspots; extern int g_member_sheet_mode[]; extern short g_held_item;
  
-#define g_member0_class1 (*(signed char (*)[])((char *)&B000718e0_iO + 22)) /* STANDIN: view, B000718e0_iO + 0x16 */
+#define g_member0_class1 (*(signed char (*)[])((char *)&g_party + 22)) /* STANDIN: view, g_party + 0x16 */
  
 extern int member_has_class(int, int);
 
@@ -1435,7 +1435,7 @@ int inventory_click_doll(int c, int x, int y, int mask)
     if ((mask & 2) || g_member_sheet_mode[c]) return 0;
     it = g_held_item;
     if (it != -1) {
-        switch (((unsigned char *)B000755d8_aw)[it * 0x41 + 0x2f]) {
+        switch (((unsigned char *)g_item_types)[it * 0x41 + 0x2f]) {
         case 3: s = 0x11; break;
         case 4:
             s = 0x10;
@@ -1453,9 +1453,9 @@ int inventory_click_doll(int c, int x, int y, int mask)
         }
     } else {
         for (k = 0; k < 10; k++) {
-            if (x >= B00062c00_hH[k].x0 && x <= B00062c00_hH[k].x1 && y >= B00062c00_hH[k].y0 && y <= B00062c00_hH[k].y1 && (mask & B00062c00_hH[k].mask)
-                && *(short *)((char *)M00071920_bM + (B00062c00_hH[k].slot * 2 + c * 0x248)) != -1) {
-                s = B00062c00_hH[k].slot;
+            if (x >= g_doll_hotspots[k].x0 && x <= g_doll_hotspots[k].x1 && y >= g_doll_hotspots[k].y0 && y <= g_doll_hotspots[k].y1 && (mask & g_doll_hotspots[k].mask)
+                && *(short *)((char *)M00071920_bM + (g_doll_hotspots[k].slot * 2 + c * 0x248)) != -1) {
+                s = g_doll_hotspots[k].slot;
                 break;
             }
         }
@@ -1464,10 +1464,10 @@ int inventory_click_doll(int c, int x, int y, int mask)
     v = *(short *)((char *)M00071920_bM + (s * 2 + c * 0x248));
     if ((unsigned)v >= 0x7e && (unsigned)v <= 0x86) return 0;
     if (s == 0xf || s == 0xe) {
-        if (s == 0xf && ((unsigned char *)B000755d8_aw)[v * 0x41 + 0x2f] == 1) inventory_close_container_anim(c);
+        if (s == 0xf && ((unsigned char *)g_item_types)[v * 0x41 + 0x2f] == 1) inventory_close_container_anim(c);
         inventory_swap_hand_slot(c, s, 0);
-        if (s == 0xf && ((struct I *)((unsigned char *)B000755d8_aw))[it].type == 1)
-            inventory_open_container_anim(c, g_container_type0_kind[((struct I *)((unsigned char *)B000755d8_aw))[it].kind * 10], ((struct I *)((unsigned char *)B000755d8_aw))[it].kind, it);
+        if (s == 0xf && ((struct I *)((unsigned char *)g_item_types))[it].type == 1)
+            inventory_open_container_anim(c, g_container_type0_kind[((struct I *)((unsigned char *)g_item_types))[it].kind * 10], ((struct I *)((unsigned char *)g_item_types))[it].kind, it);
     } else {
         if (s == 0x14) party_slot14_item_effects(c, v, it);
         inventory_swap_hand_slot(c, s, 1);
@@ -1483,7 +1483,7 @@ extern void inventory_redraw_member(int i); /* module prototype */
 /* Round 69 lane BQ: converted to the module set -3s -ox -oe -oa -ot -w0 (two copies out and back below). Before: MATCH (round 65 lane AW) party_swap_members, module 0x1eee0 plain -3s -ox -oe -ot -w0, 691/691 (realcc). From the b1 draft (c/e byte tie): t = a * 0x50 copied through t2 (+1 in-block node, t web savings 94 -> 88), the first a * 0x50 argument as (a + a * 4) << 4 (same lea/add/shl, other multiply temps), and the declaration order pb, tmp, b, k, c, pa, u, e, t (t2 last; searched with the r64ak model). */
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container)
-#define M000718e0_iO ((unsigned char *)&B000718e0_iO)
+#define M000718e0_iO ((unsigned char *)&g_party)
 void *memmove(void *, const void *, unsigned);
 struct OB { unsigned short lo : 11, owner : 3, hi : 2; char rest[0x14]; };
 extern void gfx_page_copy_region(int, int, int, int, int), mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
@@ -1492,10 +1492,10 @@ extern void *mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open, g_spellpanel_open_1;
 extern int g_panel_selected, g_panel_y, g_member_sheet_mode[], g_missile_count;
 extern short g_mouse_col;
-extern unsigned char B000748ec_bk[];
-#define g_missile0_state ((struct OB *)((char *)&B000748ec_bk + 20)) /* STANDIN: view, B000748ec_bk + 0x14 */
-extern unsigned char B00067618_e7[];
-#define g_floor_item0_state ((struct OB *)((char *)&B00067618_e7 + 20)) /* STANDIN: view, B00067618_e7 + 0x14 */
+extern unsigned char g_missiles[];
+#define g_missile0_state ((struct OB *)((char *)&g_missiles + 20)) /* STANDIN: view, g_missiles + 0x14 */
+extern unsigned char g_floor_items[];
+#define g_floor_item0_state ((struct OB *)((char *)&g_floor_items + 20)) /* STANDIN: view, g_floor_items + 0x14 */
 
 void party_swap_members(int a)
 {
@@ -1584,9 +1584,9 @@ extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct CURSOR g_cursor;
-extern char g_text_buf[]; extern int B000758dc_cl;
+extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
  extern struct CURSOR g_cursor;
 void inventory_show_effects(int i)
 {
@@ -1601,7 +1601,7 @@ void inventory_show_effects(int i)
         for (k = 0, n = 0, m = 1; m <= 0x2000000 && n < 14; k++, m <<= 1) {
             if (M000718e0_iO[i].f132 & m) {
                 res_string_get(g_text_buf, 0x24c + k);
-                gfx_draw_res(2 + k, y, g_panel_y + 7, B000758dc_cl + 0x4d, 0);
+                gfx_draw_res(2 + k, y, g_panel_y + 7, g_res_base_hud + 0x4d, 0);
                 text_draw_at(y + 4, g_panel_y + 0x10, g_text_buf, 1);
                 n++;
                 y += 0x12;
@@ -1690,9 +1690,9 @@ extern int mouse_poll_buttons(void);
 extern char *str_int_to_dec(int);
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct CURSOR g_cursor;
-extern char g_text_buf[]; extern int B000758dc_cl;
+extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
  extern struct CURSOR g_cursor;
 void inventory_show_ailments(int i)
 {
@@ -1707,7 +1707,7 @@ void inventory_show_ailments(int i)
         for (k = 0, m = 0x100; m <= 0x1000; k++, m <<= 1) {
             if (M000718e0_iO[i].fl & m) {
                 res_string_get(g_text_buf, 0x28d + k);
-                gfx_draw_res(0x1c + k, y, g_panel_y + 7, B000758dc_cl + 0x4d, 0);
+                gfx_draw_res(0x1c + k, y, g_panel_y + 7, g_res_base_hud + 0x4d, 0);
                 text_draw_at(y + 4, g_panel_y + 0x10, g_text_buf, 1);
                 y += 0x12;
             }
@@ -1737,7 +1737,7 @@ extern void inventory_show_effects(int i); /* module prototype */
 extern void inventory_show_load(int i); /* module prototype */
 extern void inventory_show_ailments(int i); /* module prototype */
 #define g_open_container ((signed char *)g_open_container)
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 /* inventory_panel_click @ 00022e70: click (x, y) on the party side panel: find the member and the region, run its handler; mode bit 2: free the panel and redraw afterwards */
 /* In module 0x1eee0, 2026-11-10: matches alone, not in context: the module defines party_race_is_medium (16 nodes) and
    -oe expands it here; the original calls it (also from inventory_draw_paper_doll). Every spelling of party_race_is_medium that matches
@@ -1746,7 +1746,7 @@ extern void inventory_show_ailments(int i); /* module prototype */
 
 extern void mem_free(void *), view_redraw_screen(void), mouse_poll_move_input(void);
 extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
-/* struct HS: defined above */ extern struct HS *B00062c00_hH; /* the hot-spot table pointer typed as in inventory_click_doll (was char *): one declaration for the module */  extern void *g_desc_bar_save;
+/* struct HS: defined above */ extern struct HS *g_doll_hotspots; /* the hot-spot table pointer typed as in inventory_click_doll (was char *): one declaration for the module */  extern void *g_desc_bar_save;
 static int P(int mode)
 {
     return (mode & 2) == 0;
@@ -1758,8 +1758,8 @@ void inventory_panel_click(int x, int y, int mode)
     g_panel_y = i * 0x50;
     y -= g_panel_y;
     if (*(unsigned short *)(M000718e0_iO + i * 0x248 + 0x10) & 0x8000) goto done;
-    if (!party_race_is_medium(i)) B00062c00_hH = (struct HS *)g_doll_hotspots_small;
-    else B00062c00_hH = (struct HS *)g_doll_hotspots_medium;
+    if (!party_race_is_medium(i)) g_doll_hotspots = (struct HS *)g_doll_hotspots_small;
+    else g_doll_hotspots = (struct HS *)g_doll_hotspots_medium;
     if (g_open_container[i * 4] != -1 && x >= 0xdb && x <= 0x11f && y >= 5 && y <= 0x4d) {
         if (inventory_click_container(i, x, y, mode)) return;
     }
@@ -1801,7 +1801,7 @@ done:
 extern void inventory_describe_item(int item, int ident); /* module prototype */
 /* debug_pick_item @ 000230a0: drag the scroll bar with the mouse until a click; a left click jumps there */
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
-extern short g_mouse_col; extern int B000758e8_jC, g_draw_page;
+extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
 void debug_pick_item(void)
 {
     int last, v, r;
@@ -1810,7 +1810,7 @@ void debug_pick_item(void)
     while (!(r = mouse_poll_buttons())) {
         v = g_mouse_col;
         if (v == last) continue;
-        if (v > B000758e8_jC) v = B000758e8_jC;
+        if (v > g_item_type_count) v = g_item_type_count;
         gfx_set_draw_page(g_draw_page);
         inventory_describe_item(v, 0);
         last = v;
@@ -1824,7 +1824,7 @@ extern void inventory_describe_item(int item, int ident); /* module prototype */
 extern void inventory_enter(void); /* module prototype */
 /* inventory_loop @ 00023118: main loop of the inventory/paperdoll screen (tail-calls clock_state_pop) */
 extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
-extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int B000755d0_ao, B000755d4_ak;
+extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int g_party_x, g_party_y;
 void inventory_loop(void)
 {
     g_desc_msg_until = 0;
@@ -1833,7 +1833,7 @@ void inventory_loop(void)
     inventory_enter();
     while (g_ui_screen[0] == 1) {
         if (pf_key_peek() == 0x44 && g_held_item != -1)
-            floor_item_drop(0x80, g_held_item, g_held_item_flag, B000755d0_ao, B000755d4_ak, 1, 1);
+            floor_item_drop(0x80, g_held_item, g_held_item_flag, g_party_x, g_party_y, 1, 1);
         if (g_desc_msg_active) {
             if (pf_ticks() > g_desc_msg_until) {
                 g_desc_msg_until = 0;

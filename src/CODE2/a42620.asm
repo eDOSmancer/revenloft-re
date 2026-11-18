@@ -24,29 +24,29 @@ extrn g_sintab_tile_count:byte
 extrn g_sintab_table_400:byte
 extrn g_doors_moving:byte
 extrn g_gfx_draw_page:byte
-extrn B00065618_e1:byte
-extrn B00065a18_cn:byte
-extrn B00068fe0_eN:byte
-extrn B000698e0_b7:byte
-extrn B00072220_gw:byte
-extrn B000748e4_h8:byte
-extrn B000748e8_jD:byte
-extrn B000755d0_ao:byte
-extrn B000755d4_ak:byte
-extrn B000755e4_bk:byte
-extrn B000755e8_ag:byte
-extrn B000755ec_aH:byte
-extrn B000755f0_co:byte
-extrn B000755f4_ck:byte
-extrn B000755f8_bg:byte
-extrn B000755fc_ax:byte
-extrn B00075600_b9:byte
-extrn B00075604_mM:byte
-extrn B00075608_c1:byte
-extrn B0007560c_hn:byte
-extrn B00075610_a9:byte
+extrn g_view_scale_table:byte
+extrn g_view_columns:byte
+extrn g_tile_data_ptr:byte
+extrn g_level_map:byte
+extrn g_ray_max_depth:byte
+extrn g_ray_aux_x:byte
+extrn g_ray_aux_y:byte
+extrn g_party_x:byte
+extrn g_party_y:byte
+extrn g_ray_column_base:byte
+extrn g_ray_x:byte
+extrn g_ray_origin_y:byte
+extrn g_ray_y:byte
+extrn g_ray_origin_x:byte
+extrn g_view_cos:byte
+extrn g_view_sin:byte
+extrn g_ray_step_a:byte
+extrn g_ray_step_b:byte
+extrn g_ray_step_c:byte
+extrn g_view_scale:byte
+extrn g_ray_aux_offset:byte
 extrn B00075618_b1:byte
-extrn B000758c4_j7:byte
+extrn g_shade_table:byte
 extrn g_sintab_block_a_part:byte
 _DATA segment dword public use32 'DATA'
 DAT_0005fcd0 label byte
@@ -96,7 +96,7 @@ L_00042620:
     push ecx
     mov edi, dword ptr [ebp + 0xc]
     mov ecx, dword ptr [ebp + 0x10]
-    mov esi, dword ptr [B000755e4_bk]
+    mov esi, dword ptr [g_ray_column_base]
     call dword ptr [ebp + 8]
     pop ecx
     pop edi
@@ -122,11 +122,11 @@ L_0004263c:
     mov edx, 0x1c
     mul edx
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
-    mov ebx, dword ptr [ebx + B00065a18_cn]
+    mov ebx, dword ptr [ebx + g_view_columns]
     and ebx, 0xfff8
     shr ebx, 1
     mov dword ptr [ebp - 0x14], ebx
-    mov edi, dword ptr [B000758c4_j7]
+    mov edi, dword ptr [g_shade_table]
     movzx eax, word ptr [edi]
     cmp dword ptr [g_view_scratch_c6f4 + 0ch], 0x242
     jl short L_000426ac
@@ -162,7 +162,7 @@ L_000426e7:
     mov dword ptr [ebp - 0x10], eax
 L_000426f9:
     and ebx, 0xfffc
-    mov eax, dword ptr [ebx + B00068fe0_eN]
+    mov eax, dword ptr [ebx + g_tile_data_ptr]
     mov dword ptr [ebp - 4], eax
     mov dword ptr [ebp - 0x1c], eax
     mov eax, dword ptr [g_view_scratch_c6f4 + 04h]
@@ -275,7 +275,7 @@ L_0004285b:
     cmp eax, dword ptr [g_sintab_shade_max]
     jle short L_000428ee
     push dword ptr [ebp - 8]
-    push dword ptr [B000755e4_bk]
+    push dword ptr [g_ray_column_base]
     push dword ptr [ebp - 0x14]
     push dword ptr [ebp - 0x10]
     call L_000438c8
@@ -288,7 +288,7 @@ L_0004285b:
     mov dx, 0x3c4
     out dx, ax
     push dword ptr [ebp - 8]
-    push dword ptr [B000755e4_bk]
+    push dword ptr [g_ray_column_base]
     push dword ptr [ebp - 0x14]
     push dword ptr [ebp - 0x10]
     call L_000438c8
@@ -302,7 +302,7 @@ L_000428bb:
     mov dx, 0x3c4
     out dx, ax
     push dword ptr [ebp - 8]
-    push dword ptr [B000755e4_bk]
+    push dword ptr [g_ray_column_base]
     push dword ptr [ebp - 0x14]
     push dword ptr [ebp - 0x10]
     call L_000438c8
@@ -335,11 +335,11 @@ L_00042926:
     db 08bh, 0deh    ; mov ebx, esi (WASM encodes it differently)
     sub ebx, 0xa8c
     mov eax, dword ptr [edi + ebx*4]
-    mov dword ptr [B00075608_c1], eax
+    mov dword ptr [g_ray_step_c], eax
     mov ebx, 0xe0f
     db 02bh, 0deh    ; sub ebx, esi (WASM encodes it differently)
     mov eax, dword ptr [edi + ebx*4]
-    mov dword ptr [B00075600_b9], eax
+    mov dword ptr [g_ray_step_a], eax
     push dword ptr [g_view_scratch_c6f4 + 01ch]
     push dword ptr [g_view_scratch_c6f4 + 014h]
     jmp short L_00042b80
@@ -347,27 +347,27 @@ L_00042b75:
     sub esi, 0xe10
     jmp near ptr L_00042a19
 L_00042b80:
-    push dword ptr [B00075608_c1]
+    push dword ptr [g_ray_step_c]
     call fixed_mul_frac
     add esp, 8
-    add eax, dword ptr [B000755ec_aH]
-    mov dword ptr [B000755f0_co], eax
-    movsx ecx, word ptr [B000755f0_co+2]
-    push dword ptr [B00075600_b9]
+    add eax, dword ptr [g_ray_origin_y]
+    mov dword ptr [g_ray_y], eax
+    movsx ecx, word ptr [g_ray_y+2]
+    push dword ptr [g_ray_step_a]
     call fixed_mul_frac
     add esp, 8
-    add eax, dword ptr [B000755f4_ck]
-    mov dword ptr [B000755e8_ag], eax
-    movsx ebx, word ptr [B000755e8_ag+2]
+    add eax, dword ptr [g_ray_origin_x]
+    mov dword ptr [g_ray_x], eax
+    movsx ebx, word ptr [g_ray_x+2]
     mov eax, dword ptr [g_view_scratch_c6f4 + 030h]
     shl eax, 0x10
-    add eax, dword ptr [B00075610_a9]
-    mov dword ptr [B000748e4_h8], eax
+    add eax, dword ptr [g_ray_aux_offset]
+    mov dword ptr [g_ray_aux_x], eax
     mov eax, dword ptr [g_view_scratch_c6f4 + 02ch]
     shl eax, 0x10
-    add eax, dword ptr [B00075604_mM]
-    mov dword ptr [B000748e8_jD], eax
-    movsx eax, word ptr [B000748e4_h8+2]
+    add eax, dword ptr [g_ray_step_b]
+    mov dword ptr [g_ray_aux_y], eax
+    movsx eax, word ptr [g_ray_aux_x+2]
     movsx edx, word ptr [B00075618_b1+1]
     mul edx
     db 003h, 0c3h    ; add eax, ebx (WASM encodes it differently)
@@ -376,11 +376,11 @@ L_00042b80:
     db 08bh, 0c1h    ; mov eax, ecx (WASM encodes it differently)
     movsx edx, word ptr [B00075618_b1+1]
     mul edx
-    add ax, word ptr [B000748e8_jD+2]
+    add ax, word ptr [g_ray_aux_y+2]
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
     shl edi, 1
 L_00042c12:
-    cmp bx, word ptr [B000748e8_jD+2]
+    cmp bx, word ptr [g_ray_aux_y+2]
     db 00fh
 L_00042c1a:
     db 08eh, 0eah, 000h, 000h, 000h
@@ -393,17 +393,17 @@ L_00042c1f:
     jmp near ptr L_000429b2
 L_00042c39:
     shl esi, 1
-    test word ptr [esi + B000698e0_b7], 0x3f
+    test word ptr [esi + g_level_map], 0x3f
     jne short L_00042c89
 L_00042c46:
-    or word ptr [esi + B000698e0_b7], 0x440
+    or word ptr [esi + g_level_map], 0x440
 L_00042c4f:
-    mov eax, dword ptr [B00075610_a9]
-    add dword ptr [B000748e4_h8], eax
-    mov eax, dword ptr [B00075600_b9]
-    add dword ptr [B000755e8_ag], eax
-    movsx ebx, word ptr [B000755e8_ag+2]
-    movsx eax, word ptr [B000748e4_h8+2]
+    mov eax, dword ptr [g_ray_aux_offset]
+    add dword ptr [g_ray_aux_x], eax
+    mov eax, dword ptr [g_ray_step_a]
+    add dword ptr [g_ray_x], eax
+    movsx ebx, word ptr [g_ray_x+2]
+    movsx eax, word ptr [g_ray_aux_x+2]
     movsx edx, word ptr [B00075618_b1+1]
     mul edx
     db 003h, 0c3h    ; add eax, ebx (WASM encodes it differently)
@@ -414,11 +414,11 @@ L_00042c4f:
 L_00042c89:
     test dword ptr [g_see_illusions_count], 0xffffffff
     je short L_00042ca0
-    test word ptr [esi + B000698e0_b7], 0x800
+    test word ptr [esi + g_level_map], 0x800
     jne short L_00042c46
 L_00042ca0:
-    or word ptr [esi + B000698e0_b7], 0x440
-    movzx eax, word ptr [esi + B000698e0_b7]
+    or word ptr [esi + g_level_map], 0x440
+    movzx eax, word ptr [esi + g_level_map]
     push eax
     and eax, 0x200
     shr eax, 9
@@ -426,17 +426,17 @@ L_00042ca0:
     pop eax
     and eax, 0x3f
     mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
-    test word ptr [esi + B000698e0_b7], 0x80
+    test word ptr [esi + g_level_map], 0x80
     jne near ptr L_00042de6
-    mov eax, dword ptr [B000748e4_h8]
+    mov eax, dword ptr [g_ray_aux_x]
     mov ax, 0
-    mov dword ptr [B000755f0_co], eax
-    mov word ptr [B000748e8_jD+2], bx
+    mov dword ptr [g_ray_y], eax
+    mov word ptr [g_ray_aux_y+2], bx
     call L_00042f8c
-    movsx ecx, word ptr [B000755f0_co+2]
+    movsx ecx, word ptr [g_ray_y+2]
     jmp near ptr L_000429b2
 L_00042cfc:
-    cmp cx, word ptr [B000748e4_h8+2]
+    cmp cx, word ptr [g_ray_aux_x+2]
     db 00fh
 L_00042d04:
     db 08eh, 016h, 0ffh, 0ffh, 0ffh
@@ -458,11 +458,11 @@ L_00042d09:
     db 02bh, 0deh    ; sub ebx, esi (WASM encodes it differently)
     mov eax, dword ptr [edi + ebx*4]
     neg eax
-    mov dword ptr [B00075608_c1], eax
+    mov dword ptr [g_ray_step_c], eax
     db 08bh, 0deh    ; mov ebx, esi (WASM encodes it differently)
     sub ebx, 0x708
     mov eax, dword ptr [edi + ebx*4]
-    mov dword ptr [B00075600_b9], eax
+    mov dword ptr [g_ray_step_a], eax
     push dword ptr [g_view_scratch_c6f4 + 018h]
     push dword ptr [g_view_scratch_c6f4 + 014h]
     jmp short L_00042b80
@@ -470,44 +470,44 @@ L_00042b1e:
     cmp esi, 0xe10
     jge short L_00042b75
 L_00042b26:
-    mov dword ptr [B00075610_a9], 0x10000
-    mov dword ptr [B00075604_mM], 0x10000
+    mov dword ptr [g_ray_aux_offset], 0x10000
+    mov dword ptr [g_ray_step_b], 0x10000
     org 0471h
     db 08bh, 0deh    ; mov ebx, esi (WASM encodes it differently)
     sub ebx, 0x384
     mov eax, dword ptr [edi + ebx*4]
     neg eax
-    mov dword ptr [B00075608_c1], eax
+    mov dword ptr [g_ray_step_c], eax
     mov ebx, 0x707
     db 02bh, 0deh    ; sub ebx, esi (WASM encodes it differently)
     mov eax, dword ptr [edi + ebx*4]
     neg eax
-    mov dword ptr [B00075600_b9], eax
+    mov dword ptr [g_ray_step_a], eax
     push dword ptr [g_view_scratch_c6f4 + 018h]
     push dword ptr [g_view_scratch_c6f4 + 010h]
     jmp near ptr L_00042b80
 L_00042ac5:
     cmp esi, 0xa8c
     jge short L_00042b1e
-    mov dword ptr [B00075610_a9], 0xffff0000
-    mov dword ptr [B00075604_mM], 0x10000
+    mov dword ptr [g_ray_aux_offset], 0xffff0000
+    mov dword ptr [g_ray_step_b], 0x10000
     org 041bh
     mov ebx, 0x383
     db 02bh, 0deh    ; sub ebx, esi (WASM encodes it differently)
     mov eax, dword ptr [edi + ebx*4]
-    mov dword ptr [B00075608_c1], eax
+    mov dword ptr [g_ray_step_c], eax
     db 08bh, 0deh    ; mov ebx, esi (WASM encodes it differently)
     mov eax, dword ptr [edi + ebx*4]
     neg eax
-    mov dword ptr [B00075600_b9], eax
+    mov dword ptr [g_ray_step_a], eax
     push dword ptr [g_view_scratch_c6f4 + 01ch]
     push dword ptr [g_view_scratch_c6f4 + 010h]
     jmp near ptr L_00042b80
 L_00042a67:
     cmp esi, 0x708
     jge short L_00042ac5
-    mov dword ptr [B00075610_a9], 0xffff0000
-    mov dword ptr [B00075604_mM], 0xffff0000
+    mov dword ptr [g_ray_aux_offset], 0xffff0000
+    mov dword ptr [g_ray_step_b], 0xffff0000
     org 030fh
     cmp ah, 0
     je short L_0004294d
@@ -537,10 +537,10 @@ L_00042954:
     cmp dword ptr [DAT_0005fd04], eax
     jne short L_0004299c
     mov eax, dword ptr [DAT_0005fcfc]
-    cmp dword ptr [B000755d0_ao], eax
+    cmp dword ptr [g_party_x], eax
     jne short L_0004299c
     mov eax, dword ptr [DAT_0005fd00]
-    cmp dword ptr [B000755d4_ak], eax
+    cmp dword ptr [g_party_y], eax
     je short L_000429a6
 L_0004299c:
     push ebx
@@ -580,28 +580,28 @@ L_00042a11:
     cmp esi, 0x384
     jge short L_00042a67
 L_00042a19:
-    mov dword ptr [B00075610_a9], 0x10000
-    mov dword ptr [B00075604_mM], 0xffff0000
+    mov dword ptr [g_ray_aux_offset], 0x10000
+    mov dword ptr [g_ray_step_b], 0xffff0000
     org 06f7h
     jb short L_00042d23
     call L_00042f4c
     jmp near ptr L_000429b2
 L_00042d23:
     shl edi, 1
-    test word ptr [edi + B000698e0_b7], 0x3f
+    test word ptr [edi + g_level_map], 0x3f
     jne short L_00042d73
 L_00042d30:
-    or word ptr [edi + B000698e0_b7], 0x440
+    or word ptr [edi + g_level_map], 0x440
 L_00042d39:
-    mov eax, dword ptr [B00075604_mM]
-    add dword ptr [B000748e8_jD], eax
-    mov eax, dword ptr [B00075608_c1]
-    add dword ptr [B000755f0_co], eax
-    movsx ecx, word ptr [B000755f0_co+2]
+    mov eax, dword ptr [g_ray_step_b]
+    add dword ptr [g_ray_aux_y], eax
+    mov eax, dword ptr [g_ray_step_c]
+    add dword ptr [g_ray_y], eax
+    movsx ecx, word ptr [g_ray_y+2]
     db 08bh, 0c1h    ; mov eax, ecx (WASM encodes it differently)
     movsx edx, word ptr [B00075618_b1+1]
     mul edx
-    add ax, word ptr [B000748e8_jD+2]
+    add ax, word ptr [g_ray_aux_y+2]
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
     shl edi, 1
     mov dword ptr [DAT_0005fcdc], eax
@@ -609,11 +609,11 @@ L_00042d39:
 L_00042d73:
     test dword ptr [g_see_illusions_count], 0xffffffff
     je short L_00042d8a
-    test word ptr [edi + B000698e0_b7], 0x800
+    test word ptr [edi + g_level_map], 0x800
     jne short L_00042d30
 L_00042d8a:
-    or word ptr [edi + B000698e0_b7], 0x440
-    movzx eax, word ptr [edi + B000698e0_b7]
+    or word ptr [edi + g_level_map], 0x440
+    movzx eax, word ptr [edi + g_level_map]
     push eax
     and eax, 0x200
     shr eax, 9
@@ -621,19 +621,19 @@ L_00042d8a:
     pop eax
     and eax, 0x3f
     mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
-    test word ptr [edi + B000698e0_b7], 0x80
+    test word ptr [edi + g_level_map], 0x80
     jne near ptr L_00042e9d
-    mov eax, dword ptr [B000748e8_jD]
+    mov eax, dword ptr [g_ray_aux_y]
     mov ax, 0
-    mov dword ptr [B000755e8_ag], eax
-    mov word ptr [B000748e4_h8+2], cx
+    mov dword ptr [g_ray_x], eax
+    mov word ptr [g_ray_aux_x+2], cx
     call L_00043124
-    movsx ebx, word ptr [B000755e8_ag+2]
+    movsx ebx, word ptr [g_ray_x+2]
     jmp near ptr L_000429b2
 L_00042de6:
-    mov eax, dword ptr [B00075600_b9]
+    mov eax, dword ptr [g_ray_step_a]
     sar eax, 1
-    add eax, dword ptr [B000755e8_ag]
+    add eax, dword ptr [g_ray_x]
     ror eax, 0x10
     db 066h, 03bh, 0d8h    ; cmp bx, ax (WASM encodes it differently)
     jne near ptr L_00042c4f
@@ -670,18 +670,18 @@ L_00042e49:
     jae short L_00042e71
     jmp near ptr L_00042c4f
 L_00042e71:
-    mov dword ptr [B000755e8_ag], edx
-    mov eax, dword ptr [B000748e4_h8]
+    mov dword ptr [g_ray_x], edx
+    mov eax, dword ptr [g_ray_aux_x]
     mov ax, 0x8000
-    mov dword ptr [B000755f0_co], eax
+    mov dword ptr [g_ray_y], eax
     call L_000432b4
-    movsx ecx, word ptr [B000755f0_co+2]
-    movsx ebx, word ptr [B000755e8_ag+2]
+    movsx ecx, word ptr [g_ray_y+2]
+    movsx ebx, word ptr [g_ray_x+2]
     jmp near ptr L_000429b2
 L_00042e9d:
-    mov eax, dword ptr [B00075608_c1]
+    mov eax, dword ptr [g_ray_step_c]
     sar eax, 1
-    add eax, dword ptr [B000755f0_co]
+    add eax, dword ptr [g_ray_y]
     ror eax, 0x10
     db 066h, 03bh, 0c8h    ; cmp cx, ax (WASM encodes it differently)
     jne near ptr L_00042d39
@@ -716,13 +716,13 @@ L_00042ef6:
     jae short L_00042f1e
     jmp near ptr L_00042d39
 L_00042f1e:
-    mov dword ptr [B000755f0_co], edx
-    mov eax, dword ptr [B000748e8_jD]
+    mov dword ptr [g_ray_y], edx
+    mov eax, dword ptr [g_ray_aux_y]
     mov ax, 0x8000
-    mov dword ptr [B000755e8_ag], eax
+    mov dword ptr [g_ray_x], eax
     call L_000433bc
-    movsx ecx, word ptr [B000755f0_co+2]
-    movsx ebx, word ptr [B000755e8_ag+2]
+    movsx ecx, word ptr [g_ray_y+2]
+    movsx ebx, word ptr [g_ray_x+2]
     org $
     jmp near ptr L_000429b2
     xchg ebx, ebx
@@ -732,7 +732,7 @@ L_00042f4c:
     db 06bh, 005h    ; imul eax, dword ptr [g_view_scratch_c6f4 + 08h], 0x1c (WASM adds the displacement constant to the immediate)
     dd offset g_view_scratch_c6f4 + 08h
     db 01ch
-    add eax, offset B00065a18_cn
+    add eax, offset g_view_columns
     mov dword ptr [eax], 0
     mov dword ptr [eax + 4], 0x93
     mov dword ptr [eax + 8], 0x93
@@ -749,17 +749,17 @@ L_00042f8c:
     push ebx
     push esi
     push edi
-    mov eax, dword ptr [B000755e8_ag]
+    mov eax, dword ptr [g_ray_x]
     shr eax, 4
     and eax, 0xfc0
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
     mov dword ptr [ebp - 4], esi
-    cmp dword ptr [B00075610_a9], 0xffff0000
+    cmp dword ptr [g_ray_aux_offset], 0xffff0000
     jne short L_00042fc2
     mov eax, 0xfc0
     db 02bh, 0c6h    ; sub eax, esi (WASM encodes it differently)
     mov dword ptr [ebp - 4], eax
-    inc word ptr [B000755f0_co+2]
+    inc word ptr [g_ray_y+2]
 L_00042fc2:
     call view_hit_column_height
     mov dword ptr [ebp - 8], eax
@@ -768,24 +768,24 @@ L_00042fc2:
     mov dword ptr [ebp - 0x10], 0
     mov edi, dword ptr [DAT_0005fcdc]
     shl edi, 1
-    or word ptr [edi + B000698e0_b7], 0x440
-    movzx eax, word ptr [edi + B000698e0_b7]
+    or word ptr [edi + g_level_map], 0x440
+    movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
     push eax
-    test word ptr [edi + B000698e0_b7], 0x100
+    test word ptr [edi + g_level_map], 0x100
     je short L_00043049
-    movsx eax, word ptr [B00075610_a9+2]
+    movsx eax, word ptr [g_ray_aux_offset+2]
     movsx edx, word ptr [B00075618_b1+1]
     mul edx
     shl eax, 1
     db 08bh, 0d7h    ; mov edx, edi (WASM encodes it differently)
     db 02bh, 0f8h    ; sub edi, eax (WASM encodes it differently)
-    mov ax, word ptr [B000755e8_ag+2]
-    mov word ptr [B000748e8_jD+2], ax
-    test word ptr [edi + B000698e0_b7], 0x80
+    mov ax, word ptr [g_ray_x+2]
+    mov word ptr [g_ray_aux_y+2], ax
+    test word ptr [edi + g_level_map], 0x80
     je short L_00043049
-    movzx eax, word ptr [edi + B000698e0_b7]
+    movzx eax, word ptr [edi + g_level_map]
     and eax, 0x3f
     mov dword ptr [ebp - 0xc], eax
     mov dword ptr [ebp - 4], esi
@@ -793,8 +793,8 @@ L_00042fc2:
 L_00043049:
     mov edi, dword ptr [DAT_0005fcdc]
     shl edi, 1
-    or word ptr [edi + B000698e0_b7], 0x440
-    test word ptr [edi + B000698e0_b7], 0x1000
+    or word ptr [edi + g_level_map], 0x440
+    test word ptr [edi + g_level_map], 0x1000
     je short L_00043085
     cmp dword ptr [ebp - 0x10], 0
     jne short L_00043085
@@ -813,31 +813,31 @@ L_00043085:
     mul edx
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
     pop eax
-    mov dword ptr [esi + B00065a18_cn+24], eax
+    mov dword ptr [esi + g_view_columns+24], eax
     mov eax, dword ptr [ebp - 8]
-    mov dword ptr [esi + B00065a18_cn], eax
+    mov dword ptr [esi + g_view_columns], eax
     mov eax, dword ptr [ebp - 4]
-    mov dword ptr [esi + B00065a18_cn+16], eax
+    mov dword ptr [esi + g_view_columns+16], eax
     mov ebx, dword ptr [ebp - 0xc]
     shl ebx, 1
     movzx eax, word ptr [ebx + B00075618_b1+394]
     add eax, dword ptr [ebp - 0x10]
-    mov dword ptr [esi + B00065a18_cn+4], eax
+    mov dword ptr [esi + g_view_columns+4], eax
     movzx eax, word ptr [ebx + B00075618_b1+266]
     add eax, dword ptr [ebp - 0x10]
-    mov dword ptr [esi + B00065a18_cn+8], eax
+    mov dword ptr [esi + g_view_columns+8], eax
     mov eax, dword ptr [DAT_0005fcd4]
-    mov dword ptr [esi + B00065a18_cn+12], eax
+    mov dword ptr [esi + g_view_columns+12], eax
     mov eax, dword ptr [DAT_0005fcdc]
-    mov dword ptr [esi + B00065a18_cn+20], eax
-    cmp dword ptr [esi + B00065a18_cn+8], 0x93
+    mov dword ptr [esi + g_view_columns+20], eax
+    cmp dword ptr [esi + g_view_columns+8], 0x93
     jne short L_000430fd
-    mov dword ptr [B00072220_gw], 0
+    mov dword ptr [g_ray_max_depth], 0
 L_000430fd:
-    mov eax, dword ptr [esi + B00065a18_cn]
-    cmp eax, dword ptr [B00072220_gw]
+    mov eax, dword ptr [esi + g_view_columns]
+    cmp eax, dword ptr [g_ray_max_depth]
     jge short L_00043110
-    mov dword ptr [B00072220_gw], eax
+    mov dword ptr [g_ray_max_depth], eax
 L_00043110:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_0004311d
@@ -856,14 +856,14 @@ L_00043124:
     push ebx
     push esi
     push edi
-    mov eax, dword ptr [B000755f0_co]
+    mov eax, dword ptr [g_ray_y]
     shr eax, 4
     and eax, 0xfc0
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
     mov dword ptr [ebp - 4], esi
-    cmp dword ptr [B00075604_mM], 0xffff0000
+    cmp dword ptr [g_ray_step_b], 0xffff0000
     jne short L_00043152
-    inc word ptr [B000755e8_ag+2]
+    inc word ptr [g_ray_x+2]
     jmp short L_0004315c
 L_00043152:
     mov eax, 0xfc0
@@ -877,22 +877,22 @@ L_0004315c:
     mov dword ptr [ebp - 0x10], 0
     mov edi, dword ptr [DAT_0005fcdc]
     shl edi, 1
-    or word ptr [edi + B000698e0_b7], 0x440
-    movzx eax, word ptr [edi + B000698e0_b7]
+    or word ptr [edi + g_level_map], 0x440
+    movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
     push eax
-    test word ptr [edi + B000698e0_b7], 0x100
+    test word ptr [edi + g_level_map], 0x100
     je short L_000431da
-    movsx eax, word ptr [B00075604_mM+2]
+    movsx eax, word ptr [g_ray_step_b+2]
     shl eax, 1
     db 08bh, 0d7h    ; mov edx, edi (WASM encodes it differently)
     db 02bh, 0f8h    ; sub edi, eax (WASM encodes it differently)
-    mov ax, word ptr [B000755f0_co+2]
-    mov word ptr [B000748e4_h8+2], ax
-    test word ptr [edi + B000698e0_b7], 0x80
+    mov ax, word ptr [g_ray_y+2]
+    mov word ptr [g_ray_aux_x+2], ax
+    test word ptr [edi + g_level_map], 0x80
     je short L_000431da
-    movzx eax, word ptr [edi + B000698e0_b7]
+    movzx eax, word ptr [edi + g_level_map]
     and eax, 0x3f
     mov dword ptr [ebp - 0xc], eax
     mov dword ptr [ebp - 4], esi
@@ -900,8 +900,8 @@ L_0004315c:
 L_000431da:
     mov edi, dword ptr [DAT_0005fcdc]
     shl edi, 1
-    or word ptr [edi + B000698e0_b7], 0x440
-    test word ptr [edi + B000698e0_b7], 0x1000
+    or word ptr [edi + g_level_map], 0x440
+    test word ptr [edi + g_level_map], 0x1000
     je short L_00043216
     cmp dword ptr [ebp - 0x10], 0
     jne short L_00043216
@@ -920,31 +920,31 @@ L_00043216:
     mul edx
     db 08bh, 0f0h    ; mov esi, eax (WASM encodes it differently)
     pop eax
-    mov dword ptr [esi + B00065a18_cn+24], eax
+    mov dword ptr [esi + g_view_columns+24], eax
     mov eax, dword ptr [ebp - 8]
-    mov dword ptr [esi + B00065a18_cn], eax
+    mov dword ptr [esi + g_view_columns], eax
     mov eax, dword ptr [ebp - 4]
-    mov dword ptr [esi + B00065a18_cn+16], eax
+    mov dword ptr [esi + g_view_columns+16], eax
     mov ebx, dword ptr [ebp - 0xc]
     shl ebx, 1
     movzx eax, word ptr [ebx + B00075618_b1+138]
     add eax, dword ptr [ebp - 0x10]
-    mov dword ptr [esi + B00065a18_cn+4], eax
+    mov dword ptr [esi + g_view_columns+4], eax
     movzx eax, word ptr [ebx + B00075618_b1+10]
     add eax, dword ptr [ebp - 0x10]
-    mov dword ptr [esi + B00065a18_cn+8], eax
+    mov dword ptr [esi + g_view_columns+8], eax
     mov eax, dword ptr [DAT_0005fcd4]
-    mov dword ptr [esi + B00065a18_cn+12], eax
+    mov dword ptr [esi + g_view_columns+12], eax
     mov eax, dword ptr [DAT_0005fcdc]
-    mov dword ptr [esi + B00065a18_cn+20], eax
-    cmp dword ptr [esi + B00065a18_cn+8], 0x93
+    mov dword ptr [esi + g_view_columns+20], eax
+    cmp dword ptr [esi + g_view_columns+8], 0x93
     jne short L_0004328e
-    mov dword ptr [B00072220_gw], 0
+    mov dword ptr [g_ray_max_depth], 0
 L_0004328e:
-    mov eax, dword ptr [esi + B00065a18_cn]
-    cmp eax, dword ptr [B00072220_gw]
+    mov eax, dword ptr [esi + g_view_columns]
+    cmp eax, dword ptr [g_ray_max_depth]
     jge short L_000432a1
-    mov dword ptr [B00072220_gw], eax
+    mov dword ptr [g_ray_max_depth], eax
 L_000432a1:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000432ae
@@ -962,16 +962,16 @@ L_000432b4:
     push ebx
     push esi
     push edi
-    cmp word ptr [B000755e8_ag], 0x8000
+    cmp word ptr [g_ray_x], 0x8000
     jb short L_000432df
-    mov eax, dword ptr [B000755e8_ag]
+    mov eax, dword ptr [g_ray_x]
     movzx ebx, word ptr [DAT_0005fce4]
     sub ebx, 0x8000
     db 02bh, 0c3h    ; sub eax, ebx (WASM encodes it differently)
     shr eax, 4
     jmp short L_000432f6
 L_000432df:
-    mov eax, dword ptr [B000755e8_ag]
+    mov eax, dword ptr [g_ray_x]
     movzx ebx, word ptr [DAT_0005fce4]
     sub ebx, 0x8000
     db 003h, 0c3h    ; add eax, ebx (WASM encodes it differently)
@@ -981,8 +981,8 @@ L_000432f6:
     and esi, 0xfc0
     mov edi, dword ptr [DAT_0005fcdc]
     shl edi, 1
-    or word ptr [edi + B000698e0_b7], 0x440
-    movzx eax, word ptr [edi + B000698e0_b7]
+    or word ptr [edi + g_level_map], 0x440
+    movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
     push eax
@@ -993,28 +993,28 @@ L_000432f6:
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
     pop eax
-    mov dword ptr [edi + B00065a18_cn], eax
+    mov dword ptr [edi + g_view_columns], eax
     pop eax
-    mov dword ptr [edi + B00065a18_cn+24], eax
-    mov dword ptr [edi + B00065a18_cn+16], esi
+    mov dword ptr [edi + g_view_columns+24], eax
+    mov dword ptr [edi + g_view_columns+16], esi
     mov eax, dword ptr [DAT_0005fcd4]
-    mov dword ptr [edi + B00065a18_cn+12], eax
+    mov dword ptr [edi + g_view_columns+12], eax
     mov eax, dword ptr [DAT_0005fcdc]
-    mov dword ptr [edi + B00065a18_cn+20], eax
+    mov dword ptr [edi + g_view_columns+20], eax
     mov ebx, dword ptr [g_view_scratch_c6f4 + 0ch]
     shl ebx, 1
     movzx eax, word ptr [ebx + B00075618_b1+138]
-    mov dword ptr [edi + B00065a18_cn+4], eax
+    mov dword ptr [edi + g_view_columns+4], eax
     movzx eax, word ptr [ebx + B00075618_b1+10]
-    mov dword ptr [edi + B00065a18_cn+8], eax
-    cmp dword ptr [edi + B00065a18_cn+8], 0x93
+    mov dword ptr [edi + g_view_columns+8], eax
+    cmp dword ptr [edi + g_view_columns+8], 0x93
     jne short L_00043395
-    mov dword ptr [B00072220_gw], 0
+    mov dword ptr [g_ray_max_depth], 0
 L_00043395:
-    mov eax, dword ptr [edi + B00065a18_cn]
-    cmp eax, dword ptr [B00072220_gw]
+    mov eax, dword ptr [edi + g_view_columns]
+    cmp eax, dword ptr [g_ray_max_depth]
     jge short L_000433a8
-    mov dword ptr [B00072220_gw], eax
+    mov dword ptr [g_ray_max_depth], eax
 L_000433a8:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000433b5
@@ -1033,16 +1033,16 @@ L_000433bc:
     push ebx
     push esi
     push edi
-    cmp word ptr [B000755f0_co], 0x8000
+    cmp word ptr [g_ray_y], 0x8000
     jb short L_000433e7
-    mov eax, dword ptr [B000755f0_co]
+    mov eax, dword ptr [g_ray_y]
     movzx ebx, word ptr [DAT_0005fce4]
     sub ebx, 0x8000
     db 02bh, 0c3h    ; sub eax, ebx (WASM encodes it differently)
     shr eax, 4
     jmp short L_000433fe
 L_000433e7:
-    mov eax, dword ptr [B000755f0_co]
+    mov eax, dword ptr [g_ray_y]
     movzx ebx, word ptr [DAT_0005fce4]
     sub ebx, 0x8000
     db 003h, 0c3h    ; add eax, ebx (WASM encodes it differently)
@@ -1052,8 +1052,8 @@ L_000433fe:
     and esi, 0xfc0
     mov edi, dword ptr [DAT_0005fcdc]
     shl edi, 1
-    or word ptr [edi + B000698e0_b7], 0x440
-    movzx eax, word ptr [edi + B000698e0_b7]
+    or word ptr [edi + g_level_map], 0x440
+    movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
     push eax
@@ -1064,28 +1064,28 @@ L_000433fe:
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
     pop eax
-    mov dword ptr [edi + B00065a18_cn], eax
+    mov dword ptr [edi + g_view_columns], eax
     pop eax
-    mov dword ptr [edi + B00065a18_cn+24], eax
-    mov dword ptr [edi + B00065a18_cn+16], esi
+    mov dword ptr [edi + g_view_columns+24], eax
+    mov dword ptr [edi + g_view_columns+16], esi
     mov eax, dword ptr [DAT_0005fcd4]
-    mov dword ptr [edi + B00065a18_cn+12], eax
+    mov dword ptr [edi + g_view_columns+12], eax
     mov eax, dword ptr [DAT_0005fcdc]
-    mov dword ptr [edi + B00065a18_cn+20], eax
+    mov dword ptr [edi + g_view_columns+20], eax
     mov ebx, dword ptr [g_view_scratch_c6f4 + 0ch]
     shl ebx, 1
     movzx eax, word ptr [ebx + B00075618_b1+138]
-    mov dword ptr [edi + B00065a18_cn+4], eax
+    mov dword ptr [edi + g_view_columns+4], eax
     movzx eax, word ptr [ebx + B00075618_b1+10]
-    mov dword ptr [edi + B00065a18_cn+8], eax
-    cmp dword ptr [edi + B00065a18_cn+8], 0x93
+    mov dword ptr [edi + g_view_columns+8], eax
+    cmp dword ptr [edi + g_view_columns+8], 0x93
     jne short L_0004349d
-    mov dword ptr [B00072220_gw], 0
+    mov dword ptr [g_ray_max_depth], 0
 L_0004349d:
-    mov eax, dword ptr [edi + B00065a18_cn]
-    cmp eax, dword ptr [B00072220_gw]
+    mov eax, dword ptr [edi + g_view_columns]
+    cmp eax, dword ptr [g_ray_max_depth]
     jge short L_000434b0
-    mov dword ptr [B00072220_gw], eax
+    mov dword ptr [g_ray_max_depth], eax
 L_000434b0:
     cmp eax, dword ptr [g_pad_0005bf34]
     jle short L_000434bd
@@ -1111,7 +1111,7 @@ view_cast:
     mov ebx, 0
     mov ecx, dword ptr [DAT_0005fd0c]
 L_000434ec:
-    and byte ptr [ebx*2 + B000698e0_b7], 0xbf
+    and byte ptr [ebx*2 + g_level_map], 0xbf
     inc ebx
     dec ecx
     jne short L_000434ec
@@ -1122,46 +1122,46 @@ L_000434ec:
     mov edi, dword ptr [g_sintab_block_a]
     mov ebx, dword ptr [g_party_facing]
     mov eax, dword ptr [edi + ebx*4]
-    mov dword ptr [B000755fc_ax], eax
+    mov dword ptr [g_view_sin], eax
     add ebx, 0x5a
     mov eax, dword ptr [edi + ebx*4]
-    mov dword ptr [B000755f8_bg], eax
-    push dword ptr [B000755f8_bg]
-    push dword ptr [B0007560c_hn]
+    mov dword ptr [g_view_cos], eax
+    push dword ptr [g_view_cos]
+    push dword ptr [g_view_scale]
     call fixed_mul_trig
     add esp, 8
     push eax
     pop ebx
-    mov eax, dword ptr [B000755d4_ak]
+    mov eax, dword ptr [g_party_y]
     db 02bh, 0c3h    ; sub eax, ebx (WASM encodes it differently)
-    mov dword ptr [B000755ec_aH], eax
+    mov dword ptr [g_ray_origin_y], eax
     and eax, 0xffff
     mov dword ptr [g_view_scratch_c6f4 + 018h], eax
     neg eax
     mov dword ptr [g_view_scratch_c6f4 + 01ch], eax
-    push dword ptr [B000755fc_ax]
-    push dword ptr [B0007560c_hn]
+    push dword ptr [g_view_sin]
+    push dword ptr [g_view_scale]
     call fixed_mul_trig
     add esp, 8
     push eax
     pop ebx
-    mov eax, dword ptr [B000755d0_ao]
+    mov eax, dword ptr [g_party_x]
     db 003h, 0c3h    ; add eax, ebx (WASM encodes it differently)
-    mov dword ptr [B000755f4_ck], eax
+    mov dword ptr [g_ray_origin_x], eax
     and eax, 0xffff
     mov dword ptr [g_view_scratch_c6f4 + 010h], eax
     neg eax
     mov dword ptr [g_view_scratch_c6f4 + 014h], eax
-    movsx eax, word ptr [B000755ec_aH+2]
+    movsx eax, word ptr [g_ray_origin_y+2]
     mov dword ptr [g_view_scratch_c6f4 + 030h], eax
-    movsx eax, word ptr [B000755f4_ck+2]
+    movsx eax, word ptr [g_ray_origin_x+2]
     mov dword ptr [g_view_scratch_c6f4 + 02ch], eax
-    movsx eax, word ptr [B000755d4_ak+2]
+    movsx eax, word ptr [g_party_y+2]
     mov dword ptr [g_view_scratch_c6f4 + 028h], eax
-    movsx eax, word ptr [B000755d0_ao+2]
+    movsx eax, word ptr [g_party_x+2]
     mov dword ptr [g_view_scratch_c6f4 + 024h], eax
     mov dword ptr [g_view_scratch_c6f4 + 038h], 0xffffffff
-    mov dword ptr [B00072220_gw], 0x800
+    mov dword ptr [g_ray_max_depth], 0x800
     call L_00042954
     pop esi
     pop edi
@@ -1172,7 +1172,7 @@ L_000434ec:
 view_draw_walls:
     enter 0, 0
     pushad
-    mov esi, offset B00065a18_cn
+    mov esi, offset g_view_columns
     mov edi, 0
     mov dword ptr [DAT_0005fcd0], 1
     mov dword ptr [g_view_scratch_c6f4], 1
@@ -1195,13 +1195,13 @@ L_00043625:
     mov dword ptr [g_view_scratch_c6f4 + 0ch], eax
     mov eax, dword ptr [esi + 0x10]
     shl eax, 1
-    mov dword ptr [B000755e4_bk], eax
+    mov dword ptr [g_ray_column_base], eax
     push 4
     push dword ptr [g_view_scratch_c6f4 + 0ch]
     call res_get
     add esp, 8
     add eax, 2
-    add dword ptr [B000755e4_bk], eax
+    add dword ptr [g_ray_column_base], eax
     jmp short L_000436e2
 L_0004366c:
     cmp dword ptr [esi + 0xc], 1
@@ -1229,10 +1229,10 @@ L_00043692:
     call res_get
     add esp, 8
     add eax, 2
-    mov dword ptr [B000755e4_bk], eax
+    mov dword ptr [g_ray_column_base], eax
     mov eax, dword ptr [esi + 0x10]
     shl eax, 1
-    add dword ptr [B000755e4_bk], eax
+    add dword ptr [g_ray_column_base], eax
     jmp short L_000436e2
 L_000436dc:
     inc dword ptr [g_view_scratch_c6f4]
@@ -1243,7 +1243,7 @@ L_000436e2:
     jne near ptr L_0004366c
     call L_0004263c
 L_000436f7:
-    mov esi, offset B00065a18_cn
+    mov esi, offset g_view_columns
     mov edi, 0
     mov dword ptr [DAT_0005fcd0], 0
     mov dword ptr [g_view_scratch_c6f4], 1
@@ -1254,13 +1254,13 @@ L_000436f7:
     mov dword ptr [DAT_0005fcf2], eax
     mov eax, dword ptr [esi + 0x10]
     shl eax, 1
-    mov dword ptr [B000755e4_bk], eax
+    mov dword ptr [g_ray_column_base], eax
     push 4
     push dword ptr [g_view_scratch_c6f4 + 0ch]
     call res_get
     add esp, 8
     add eax, 2
-    add dword ptr [B000755e4_bk], eax
+    add dword ptr [g_ray_column_base], eax
     jmp short L_000437b3
 L_00043754:
     mov eax, dword ptr [esi]
@@ -1282,10 +1282,10 @@ L_00043763:
     call res_get
     add esp, 8
     add eax, 2
-    mov dword ptr [B000755e4_bk], eax
+    mov dword ptr [g_ray_column_base], eax
     mov eax, dword ptr [esi + 0x10]
     shl eax, 1
-    add dword ptr [B000755e4_bk], eax
+    add dword ptr [g_ray_column_base], eax
     jmp short L_000437b3
 L_000437ad:
     inc dword ptr [g_view_scratch_c6f4]
@@ -1337,13 +1337,13 @@ view_pick_wall_point:
     mul edx
     db 08bh, 0f8h    ; mov edi, eax (WASM encodes it differently)
     mov esi, dword ptr [ebp + 0x14]
-    mov eax, dword ptr [edi + B00065a18_cn+8]
+    mov eax, dword ptr [edi + g_view_columns+8]
     mov dword ptr [esi], eax
     mov esi, dword ptr [ebp + 0x18]
-    mov eax, dword ptr [edi + B00065a18_cn+16]
+    mov eax, dword ptr [edi + g_view_columns+16]
     shr eax, 6
     mov dword ptr [esi], eax
-    mov eax, dword ptr [edi + B00065a18_cn+20]
+    mov eax, dword ptr [edi + g_view_columns+20]
     mov edx, 0
     movsx ebx, word ptr [B00075618_b1+1]
     div ebx
@@ -1358,10 +1358,10 @@ view_pick_wall_point:
     mov ebx, dword ptr [ebp + 8]
     cmp ebx, dword ptr [g_sintab_tile_count]
     jae short L_000438c2
-    mov eax, dword ptr [ebx*4 + B00065618_e1]
+    mov eax, dword ptr [ebx*4 + g_view_scale_table]
     cmp eax, 0
     je short L_000438c2
-    mov edi, dword ptr [ebx*4 + B00068fe0_eN]
+    mov edi, dword ptr [ebx*4 + g_tile_data_ptr]
     sub edi, 0x102
     db 08bh, 0d8h    ; mov ebx, eax (WASM encodes it differently)
     shr eax, 3

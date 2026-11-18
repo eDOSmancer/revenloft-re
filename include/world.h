@@ -34,15 +34,15 @@ extern struct LEV B00075618_b1;
    and grow by 27 and 3 bytes).  struct IT is completed where its fields are used: the files still define different layouts,
    so they read the table through a cast to their own view. */
 struct IT;
-extern struct IT *B000755d8_aw;
-extern unsigned char *B000755dc_aX;
+extern struct IT *g_item_types;
+extern unsigned char *g_fixture_types;
 
 /* automap size (rows, columns), copied from the map size: plain scalars (automap_build_cells and automap_print match only so) */
-extern short B00062754_gp, B00062756_ff;
+extern short g_automap_height, g_automap_width;
 /* automap scroll origin (row, column): plain scalars. automap_scroll's original caches both with the store-back and reloads the
    row dead after a call (memmap SB / SD, round 59); automap_centre_on_party writes the row through because it loses the candidate tie
    there (round 60: it reads the party cells as the high halves of the 16.16 positions) */
-extern int B00062740_gK, B00062744_fp;
+extern int g_automap_origin_row, g_automap_origin_col;
 
 /* saved live automap 0x56050 (block) / 0x56054 (its size): one record (round 27). fit: automap_load_level under the module's -oa
    matches only with two zero-savings global nodes fewer (the W*H product register tie, tiemodel: 4 memory nodes give W's

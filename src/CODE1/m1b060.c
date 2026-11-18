@@ -1,6 +1,6 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-int B00038a1c_eu[3];   /* no code references it */
-struct SNDCFG *B00038a18_eu;
+int g_pad_00038a1c[3];   /* no code references it */
+struct SNDCFG *g_snd_cfg;
 /* BSS end */
 /* Module: snd_music_load_timbres, snd_music_init, snd_music_shutdown, snd_music_find_timbre, snd_music_read_block, snd_music_free_block, snd_music_volume_scaled,
    snd_music_load_song, snd_music_release_song, snd_music_release_all, snd_music_set_res_type, snd_music_set_alt_offset, snd_music_start, snd_music_start_fade_in,
@@ -53,7 +53,7 @@ extern void pf_dosmem_free(int), pf_file_close(int), mem_free(void *), ail_start
 extern int g_snd_music_ready, g_snd_seq_buf_seg, g_snd_music_driver, g_snd_sfx_ready, g_snd_state_size, g_snd_state_buf_seg[], g_snd_timbre_cache_size, g_snd_timbre_cache_seg;
 extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[], g_snd_timbre_cache_sel;
 extern void *g_snd_seq_buf, *g_snd_state_buf[], *g_snd_timbre_cache;
-extern struct SNDCFG *g_cfg, *B00038a18_eu;
+extern struct SNDCFG *g_cfg, *g_snd_cfg;
 void snd_music_init(char *name, int a, int b, int c, int d)
 {
     int fd; int k; int j; int i; void *buf; void *h;
@@ -115,7 +115,7 @@ void snd_music_init(char *name, int a, int b, int c, int d)
         }
         ail_define_timbre_cache(g_snd_music_driver, g_snd_timbre_cache, g_snd_timbre_cache_size);
     }
-    B00038a18_eu = g_cfg;
+    g_snd_cfg = g_cfg;
     if (g_cfg->mode && g_cfg->mode != 3) snd_music_load_timbres();
     g_snd_music_ready = 1;
 }
@@ -153,13 +153,13 @@ void snd_music_free_block(int p) { if (g_snd_music_ready && p) mem_free(p); }
 #undef mem_free
 /* ---- from build/var/mod/parts/p1b598.c */
 #define g_cfg (*(char **)&g_cfg)
-#define B00038a18_eu (*(char **)&B00038a18_eu)
+#define g_snd_cfg (*(char **)&g_snd_cfg)
 /* snd_music_volume_scaled @ 0001b598: current music volume, scaled to 90% in the quiet mode (module compiled for a 486/Pentium target, -5s) */
 extern int g_snd_music_volume; 
-int snd_music_volume_scaled(void) { int vol; B00038a18_eu = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100; else vol = g_snd_music_volume; return vol; }
+int snd_music_volume_scaled(void) { int vol; g_snd_cfg = g_cfg; if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100; else vol = g_snd_music_volume; return vol; }
 
 #undef g_cfg
-#undef B00038a18_eu
+#undef g_snd_cfg
 /* ---- from build/var/mod/parts/p1b5e4.c */
 extern char *snd_music_find_timbre(unsigned short a, unsigned short b); /* module prototype */
 #define g_snd_seq_buf (*(int *)&g_snd_seq_buf)

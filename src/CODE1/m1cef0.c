@@ -1,12 +1,12 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-short B00038a66_eu;
-short B00038a64_eu;
-short B00038a62_eu;   /* no code references it */
-short B00038a60_eu;
-short B00038a5e_eu;
-short B00038a5c_eu;
-short B00038a5a_eu;
-struct RMI B00038a28_eu;
+short g_mouse_status_row;
+short g_mouse_status_col;
+short g_pad_00038a62;   /* no code references it */
+short g_mouse_status_buttons;
+short g_mouse_swift;
+short g_mouse_button_count;
+short g_mouse_present;
+struct RMI g_dpmi_rm_regs;
 /* BSS end */
 /* Module: pf_rm_int33, mouse_query_swift, mouse_reset, mouse_set_pos, mouse_read_status, mouse_set_range_x, mouse_set_range_y, mouse_wait_release, mouse_wait_click_or_key */
 #include <stdlib.h>
@@ -31,14 +31,14 @@ void pf_rm_int33(void *rmregs)
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *);
 unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g_mouse_rm_sel = 0;
 struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
-extern struct RMI B00038a28_eu;
-int mouse_query_swift(void) { memset(&B00038a28_eu, 0, 0x32); B00038a28_eu.eax = 0x53c1; B00038a28_eu.es = g_mouse_rm_seg >> 16; B00038a28_eu.edx = 0; pf_rm_int33(&B00038a28_eu); return B00038a28_eu.eax == 1; }
+extern struct RMI g_dpmi_rm_regs;
+int mouse_query_swift(void) { memset(&g_dpmi_rm_regs, 0, 0x32); g_dpmi_rm_regs.eax = 0x53c1; g_dpmi_rm_regs.es = g_mouse_rm_seg >> 16; g_dpmi_rm_regs.edx = 0; pf_rm_int33(&g_dpmi_rm_regs); return g_dpmi_rm_regs.eax == 1; }
 
 /* ---- from build/var/mod/parts/p1cf98.c */
 /* mouse_reset .. mouse_wait_click_or_key @ 0001cf98: mouse driver interface (int 33h). Each call is inline machine code
    (#pragma aux); the moves between the driver's registers and the C parameters/locals are coded as bytes,
    because the original has the 32-bit displacement forms, which the pragma assembler does not produce. */
-extern short B00038a5a_eu, B00038a5c_eu, B00038a5e_eu, B00038a60_eu, B00038a64_eu, B00038a66_eu;
+extern short g_mouse_present, g_mouse_button_count, g_mouse_swift, g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
 extern int g_snd_music_ready, g_snd_sfx_ready;
 extern struct SNDCFG { char pad[8]; short f8; char pad2[0xa]; short f14; } *g_cfg;
 extern void *pf_dosmem_alloc(int, int *, unsigned short *); extern void pf_dosmem_free(int), pf_dos_print(char *);
@@ -60,13 +60,13 @@ short *mouse_reset(void)
 {
     volatile int ax, bx; struct SNDCFG *cfg;
     ms_reset();
-    B00038a5a_eu = ax;
-    B00038a5c_eu = bx;
-    B00038a5e_eu = 0;
-    if (B00038a5a_eu) {
+    g_mouse_present = ax;
+    g_mouse_button_count = bx;
+    g_mouse_swift = 0;
+    if (g_mouse_present) {
         if ((g_mouse_rm_buf = pf_dosmem_alloc(0x40, (int *)&g_mouse_rm_seg, &g_mouse_rm_sel)) != 0) {
-            if (mouse_query_swift()) B00038a5e_eu = *g_mouse_rm_buf;
-            if (!B00038a5e_eu) pf_dosmem_free(g_mouse_rm_sel);
+            if (mouse_query_swift()) g_mouse_swift = *g_mouse_rm_buf;
+            if (!g_mouse_swift) pf_dosmem_free(g_mouse_rm_sel);
         }
     } else {
         pf_dos_print("No Mouse Installed.  Ravenloft requires a mouse to run.\r\n");
@@ -80,7 +80,7 @@ short *mouse_reset(void)
         irq_restore();
         exit(1);
     }
-    return &B00038a5a_eu;
+    return &g_mouse_present;
 }
 
 /* ---- from build/var/mod/parts/p1d08c.c */
@@ -91,17 +91,17 @@ void mouse_set_pos(int x, int y)
 }
 
 /* ---- from build/var/mod/parts/p1d0b4.c */
-/* mouse_read_status: read buttons and position into B00038a60_eu (buttons), B00038a64_eu (x / 2), B00038a66_eu (y) */
+/* mouse_read_status: read buttons and position into g_mouse_status_buttons (buttons), g_mouse_status_col (x / 2), g_mouse_status_row (y) */
 short *mouse_read_status(void)
 {
     volatile int dy, cx, bx;
     if (mouse_present()) {
         ms_status();
-        B00038a60_eu = bx;
-        B00038a66_eu = dy;
-        B00038a64_eu = (short)cx >> 1;
+        g_mouse_status_buttons = bx;
+        g_mouse_status_row = dy;
+        g_mouse_status_col = (short)cx >> 1;
     }
-    return &B00038a60_eu;
+    return &g_mouse_status_buttons;
 }
 
 /* ---- from build/var/mod/parts/p1d10c.c */

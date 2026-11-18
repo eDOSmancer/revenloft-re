@@ -1,7 +1,7 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-char B0007b6fb_iP[81];
-unsigned char B0007b6d0_hn[43];
+char g_cwd_saved[81];
+unsigned char g_dos_find_buf[43];
 /* BSS end */
 /* Module: pf_dosmem_alloc, pf_dosmem_free, pf_dosmem_free_seg, pf_selector_base, pf_dosmem_alloc_hdr, pf_dpmi_block_free, pf_dpmi_block_alloc, pf_dosmem_largest, pf_dpmi_free_bytes, mem_fatal_error, mem_max_block, mem_alloc, mem_free */
 #include <dos.h>

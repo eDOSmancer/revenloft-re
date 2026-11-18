@@ -11,8 +11,8 @@ extrn g_view_subcell_row:byte
 extrn g_view_subcell_col:byte
 extrn g_party_facing:byte
 extrn g_sintab_block_a:byte
-extrn B000693e0_hM:byte
-extrn B00069660_dl:byte
+extrn g_sintab_table_hm:byte
+extrn g_sintab_table_dl:byte
 _DATA segment dword public use32 'DATA'
 DAT_0005fd20 label byte
     db 000h, 000h, 000h, 000h    ; 0005fd20  ....
@@ -1366,28 +1366,28 @@ L_00044a0f:
     db 066h, 0b8h
 L_00044a11:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B000693e0_hM]
+    mov dx, word ptr [esi + g_sintab_table_hm]
     imul dx
     shld dx, ax, 3
     mov byte ptr [edi + 5], dl
     db 066h, 0b8h
 L_00044a27:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B000693e0_hM]
+    mov dx, word ptr [esi + g_sintab_table_hm]
     imul dx
     shld dx, ax, 3
     mov byte ptr [edi + 4], dl
     db 066h, 0b8h
 L_00044a3d:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B00069660_dl]
+    mov dx, word ptr [esi + g_sintab_table_dl]
     imul dx
     shld dx, ax, 3
     mov word ptr [edi + 2], dx
     db 066h, 0b8h
 L_00044a54:
     db 0dfh, 03ch
-    mov dx, word ptr [esi + B00069660_dl]
+    mov dx, word ptr [esi + g_sintab_table_dl]
     imul dx
     shld dx, ax, 3
     mov word ptr [edi], dx

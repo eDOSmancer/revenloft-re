@@ -38,7 +38,7 @@ void gfx_set_show_page(unsigned char c) { pf_video_show_page(c); g_vmode_show_pa
 
 /* ---- from build/var/mod/parts/p165c0.c */
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char B00038904_eu[], DAT_00038922[];
+extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_vline @ 000165c0: vertical line of length c at (a, b) */
@@ -47,7 +47,7 @@ void gfx_vline(int a, int b, int c, unsigned char d) { pf_video_draw_line(a, b, 
 /* ---- from build/var/mod/parts/p165e8.c */
 #define SB T5_SB
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char B00038904_eu[], DAT_00038922[];
+extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_hline @ 000165e8: horizontal line of length c at (a, b) */
@@ -60,7 +60,7 @@ extern void pf_video_set_palette(void *, int, int);
 void gfx_set_palette(void *p) { pf_video_set_palette(p, 0, 0x300); }
 
 /* ---- from build/var/mod/parts/p16634.c */
-extern short *g_mouse_state; extern unsigned short **B00038988_eu; extern char B00038904_eu[], DAT_00038922[];
+extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
 extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(void *, int, int), pf_video_scroll_rows(int, int);
 extern unsigned short **res_get(int, int); extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
@@ -68,14 +68,14 @@ struct SR { short size, n, w; unsigned char h, f; };
 void gfx_set_palette_range(int a, int b, int c) { pf_video_set_palette((void *)c, a, b * 2 + b); }
 
 /* ---- from build/var/mod/parts/p16654.c */
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char B0003892f_eu[];  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* gfx_scroll_rows_a @ 00016654 */
 void gfx_scroll_rows_a(int x) { pf_video_scroll_rows(g_vmode_cols - x, x); }
 
 /* ---- from build/var/mod/parts/p16674.c */
 #define SR T9_SR
-extern short *g_mouse_state; extern unsigned short **B00038988_eu; extern char B00038904_eu[], DAT_00038922[];
+extern short *g_mouse_state; extern unsigned short **g_text_font; extern char g_find_record[], DAT_00038922[];
 extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(void *, int, int), pf_video_scroll_rows(int, int);
 extern unsigned short **res_get(int, int); extern int FUN_0001d2ad(char *);
 struct SR { short size, n, w; unsigned char h, f; };
@@ -90,7 +90,7 @@ extern void pf_video_scroll_cols(int), sys_poll_quit(void), FUN_0001da6c(int);
 void gfx_scroll_cols(int a) { pf_video_scroll_cols(a); }
 
 /* ---- from build/var/mod/parts/p166a8.c */
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char B0003892f_eu[];  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* gfx_scroll_cols_back @ 000166a8 */
 void gfx_scroll_cols_back(int a) { pf_video_scroll_cols(-a); }
@@ -113,7 +113,7 @@ void gfx_draw_image(int a, int b, int c, int d) { if (d) { pf_video_blit(a, b, c
 /* ---- from build/var/mod/parts/p167f4.c */
 #define SB T15_SB
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char B00038904_eu[], DAT_00038922[];
+extern unsigned char g_kbd_held_count, g_kbd_last_move_key, g_kbd_key, g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* gfx_draw_image_mono @ 000167f4 */

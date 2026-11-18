@@ -1,9 +1,9 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-struct RES B0007b670_fk;
-char B0007b64e_bV[34];
-unsigned char B0007b644_dg[10];
-unsigned B0007b640_gk;
+struct RES g_res_header;
+char g_numstr_buf[34];
+unsigned char g_pagestack[10];
+unsigned g_frame_mark_tick;
 /* BSS end */
 /* Module: mouse_present, mouse_is_swift, mouse_button_count, gfx_draw_frame, gfx_remap_picture, gfx_draw_picture_part_clip, gfx_draw_picture_clip,
    gfx_draw_picture_part, gfx_draw_picture, gfx_draw_resource_picture, gfx_mirror_picture, gfx_flip_picture, pagestack_push, pagestack_pop,
@@ -127,12 +127,12 @@ void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++)
 extern void sys_fatal(char *msg); /* module prototype */
 /* pagestack_push @ 0003e590: push the page stack (the post-increment index form also compiles like the original under the module's -oa; n = count, count = n + 1 does not) */
  extern void gfx_set_draw_page(unsigned char);
-extern unsigned char g_pagestack_depth, B0007b644_dg[10], g_gfx_draw_page;
+extern unsigned char g_pagestack_depth, g_pagestack[10], g_gfx_draw_page;
 
 void pagestack_push(unsigned char page)
 {
     if (g_pagestack_depth == 10) sys_fatal("Page Stack Overflow");
-    B0007b644_dg[g_pagestack_depth++] = g_gfx_draw_page;
+    g_pagestack[g_pagestack_depth++] = g_gfx_draw_page;
     gfx_set_draw_page(page);
 }
 
@@ -140,19 +140,19 @@ void pagestack_push(unsigned char page)
 extern void sys_fatal(char *msg); /* module prototype */
 /* pagestack_pop @ 0003e5d4: pop the page stack */
  extern void gfx_set_draw_page(unsigned char);
-extern unsigned char g_pagestack_depth, B0007b644_dg[10];
+extern unsigned char g_pagestack_depth, g_pagestack[10];
 
 void pagestack_pop(void)
 {
     if (g_pagestack_depth == 0) sys_fatal("Page Stack Underflow");
     g_pagestack_depth--;
-    gfx_set_draw_page(B0007b644_dg[g_pagestack_depth]);
+    gfx_set_draw_page(g_pagestack[g_pagestack_depth]);
 }
 
 /* ---- from build/var/mod/parts/p3e608.c */
 /* sys_frame_mark @ 0003e608: remember the current timer value */
-extern unsigned pf_ticks(void); extern unsigned B0007b640_gk;
-void sys_frame_mark(void) { B0007b640_gk = pf_ticks(); }
+extern unsigned pf_ticks(void); extern unsigned g_frame_mark_tick;
+void sys_frame_mark(void) { g_frame_mark_tick = pf_ticks(); }
 
 /* ---- from build/var/mod/parts/p3e614.c */
 extern int mouse_present(void); /* module prototype */
@@ -160,17 +160,17 @@ extern void sys_poll_quit(void); /* module prototype */
 #define pf_ticks ((int (*)(void))pf_ticks)
 /* sys_wait_ticks @ 0003e614: wait up to t ticks for input (flags: 1 key, 2 mouse button, 4 return at once); returns the key, 0x1f8 + button, 0x1f0 or 0 */
 extern int pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); 
-extern unsigned B0007b640_gk;
+extern unsigned g_frame_mark_tick;
 int sys_wait_ticks(unsigned t, int flags)
 {
     unsigned end; int k; short *p;
-    if (B0007b640_gk) end = B0007b640_gk + t;
+    if (g_frame_mark_tick) end = g_frame_mark_tick + t;
     else end = t + pf_ticks();
     if (flags & 4) flags &= ~4;
     do {
         sys_poll_quit();
         if ((flags & 1) && pf_key_pending()) {
-            B0007b640_gk = 0;
+            g_frame_mark_tick = 0;
             return pf_key_get();
         }
         if ((flags & 2) && mouse_present()) {
@@ -178,16 +178,16 @@ int sys_wait_ticks(unsigned t, int flags)
             if (*p) {
                 k = *p;
                 while (*mouse_read_status()) ;
-                B0007b640_gk = 0;
+                g_frame_mark_tick = 0;
                 return k + 0x1f8;
             }
         }
         if (flags & 4) {
-            B0007b640_gk = 0;
+            g_frame_mark_tick = 0;
             return 0x1f0;
         }
     } while (pf_ticks() < end);
-    B0007b640_gk = 0;
+    g_frame_mark_tick = 0;
     return 0;
 }
 
@@ -201,14 +201,14 @@ void sys_beep(void) { sound(0x416); sys_wait_ticks(6, 0); nosound(); }
 /* ---- from build/var/mod/parts/p3e6f0.c */
 /* str_int_to_dec @ 0003e6f0: a as a decimal string (itoa, the library function at 0x473bf) */
 extern char *itoa(int, char *, int);
-extern char B0007b64e_bV[34];
-char *str_int_to_dec(int a) { itoa(a, B0007b64e_bV, 10); return B0007b64e_bV; }
+extern char g_numstr_buf[34];
+char *str_int_to_dec(int a) { itoa(a, g_numstr_buf, 10); return g_numstr_buf; }
 
 /* ---- from build/var/mod/parts/p3e70c.c */
 /* str_long_to_dec @ 0003e70c: a as a decimal string (ltoa, the library function at 0x47483) */
 extern char *ltoa(long, char *, int);
-extern char B0007b64e_bV[34];
-char *str_long_to_dec(int a) { ltoa(a, B0007b64e_bV, 10); return B0007b64e_bV; }
+extern char g_numstr_buf[34];
+char *str_long_to_dec(int a) { ltoa(a, g_numstr_buf, 10); return g_numstr_buf; }
 
 /* ---- from build/var/mod/parts/p3e728.c */
 /* math_sign @ 0003e728: sign of v (-1, 0, 1) */
@@ -433,7 +433,7 @@ extern void sys_fatal(char *msg); /* module prototype */
 struct REC { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; void *data; };
 #pragma pack()
 struct GRP { int fh, nloaded, n; struct REC *rec; };
- extern void (*g_res_load_hook)(int, int); extern struct RES B0007b670_fk;
+ extern void (*g_res_load_hook)(int, int); extern struct RES g_res_header;
 extern void mem_free(void *);
  
 extern void *res_sprite_load(struct RES *, int), *res_font_load(struct RES *, int), *snd_music_read_block(struct RES *, int), *snd_sfx_read_block(struct RES *, int), *res_load_sound_block(struct RES *, int), *res_load_packed_blob(struct RES *, int), *g_res_load_packed_blob_alt(struct RES *, int);
@@ -452,21 +452,21 @@ void res_load(int idx, int grp)
     }
     if (!g_res_groups[grp].rec[idx].loaded) {
         if (g_res_load_hook) g_res_load_hook(idx, grp);
-        res_read_entry(&B0007b670_fk, idx, g_res_groups[grp].fh, grp);
-        switch (B0007b670_fk.k) {
-        case 1: g_res_groups[grp].rec[idx].data = res_sprite_load(&B0007b670_fk, g_res_groups[grp].fh); break;
-        case 2: g_res_groups[grp].rec[idx].data = res_font_load(&B0007b670_fk, g_res_groups[grp].fh); break;
-        case 3: g_res_groups[grp].rec[idx].data = snd_music_read_block(&B0007b670_fk, g_res_groups[grp].fh); break;
-        case 4: g_res_groups[grp].rec[idx].data = snd_sfx_read_block(&B0007b670_fk, g_res_groups[grp].fh); break;
-        case 5: g_res_groups[grp].rec[idx].data = res_load_sound_block(&B0007b670_fk, g_res_groups[grp].fh); break;
-        case 6: g_res_groups[grp].rec[idx].data = res_load_packed_blob(&B0007b670_fk, g_res_groups[grp].fh); break;
-        case 7: g_res_groups[grp].rec[idx].data = g_res_load_packed_blob_alt(&B0007b670_fk, g_res_groups[grp].fh); break;
+        res_read_entry(&g_res_header, idx, g_res_groups[grp].fh, grp);
+        switch (g_res_header.k) {
+        case 1: g_res_groups[grp].rec[idx].data = res_sprite_load(&g_res_header, g_res_groups[grp].fh); break;
+        case 2: g_res_groups[grp].rec[idx].data = res_font_load(&g_res_header, g_res_groups[grp].fh); break;
+        case 3: g_res_groups[grp].rec[idx].data = snd_music_read_block(&g_res_header, g_res_groups[grp].fh); break;
+        case 4: g_res_groups[grp].rec[idx].data = snd_sfx_read_block(&g_res_header, g_res_groups[grp].fh); break;
+        case 5: g_res_groups[grp].rec[idx].data = res_load_sound_block(&g_res_header, g_res_groups[grp].fh); break;
+        case 6: g_res_groups[grp].rec[idx].data = res_load_packed_blob(&g_res_header, g_res_groups[grp].fh); break;
+        case 7: g_res_groups[grp].rec[idx].data = g_res_load_packed_blob_alt(&g_res_header, g_res_groups[grp].fh); break;
         default: sys_fatal("Unknown resource type");
         }
         g_res_groups[grp].rec[idx].loaded = 1;
-        g_res_groups[grp].rec[idx].type = B0007b670_fk.k;
+        g_res_groups[grp].rec[idx].type = g_res_header.k;
         g_res_groups[grp].rec[idx].locked = 0;
-        if (B0007b670_fk.data) mem_free(B0007b670_fk.data);
+        if (g_res_header.data) mem_free(g_res_header.data);
         g_res_groups[grp].nloaded++;
     }
     g_res_groups[grp].rec[idx].used = pf_ticks() >> 5;

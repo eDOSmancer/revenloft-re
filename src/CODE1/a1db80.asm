@@ -8,7 +8,7 @@ _TEXT segment para public use32 'CODE'
 _TEXT ends
 extrn stream_get_byte:near
 extrn lzss_put_byte:near
-extrn B000389ce_eu:byte
+extrn g_lzss_done:byte
 _DATA segment dword public use32 'DATA'
 DAT_000330e0 label byte
     db 000h, 000h, 000h, 000h, 000h, 000h, 000h, 000h    ; 000330e0  ........
@@ -36,7 +36,7 @@ L_0001dba4:
     shr si, 1
     test si, 0x100
     jne short L_0001dbc6
-    cmp byte ptr [B000389ce_eu], 1
+    cmp byte ptr [g_lzss_done], 1
     jne short L_0001dbbc
     jmp near ptr L_0001dc8a
 L_0001dbbc:
@@ -46,7 +46,7 @@ L_0001dbbc:
 L_0001dbc6:
     test si, 1
     je short L_0001dc05
-    cmp byte ptr [B000389ce_eu], 1
+    cmp byte ptr [g_lzss_done], 1
     jne short L_0001dbdb
     jmp near ptr L_0001dc8a
 L_0001dbdb:
@@ -62,11 +62,11 @@ L_0001dbdb:
     mov word ptr [ebp - 6], bx
     jmp near ptr L_0001dc85
 L_0001dc05:
-    cmp byte ptr [B000389ce_eu], 1
+    cmp byte ptr [g_lzss_done], 1
     je short L_0001dc8a
     call stream_get_byte
     mov word ptr [ebp - 2], ax
-    cmp byte ptr [B000389ce_eu], 1
+    cmp byte ptr [g_lzss_done], 1
     je short L_0001dc8a
     call stream_get_byte
     db 066h, 08bh, 0f8h    ; mov di, ax (WASM encodes it differently)

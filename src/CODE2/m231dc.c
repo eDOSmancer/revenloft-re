@@ -1,6 +1,6 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-int B00062c10_h8;
+int g_cine_timed_delay;
 /* BSS end */
 /* Module: level_remove_story_door, cine_stream_pos, cine_read_u8, cine_read_u16, cine_read_u32, cine_read_bytes, cine_read_palette,
    cine_decode_rle_frame, cine_draw_delta_picture, cine_step_sequence, cine_run_command, cine_play_frames, cine_open_file, cine_begin,
@@ -15,11 +15,11 @@ int B00062c10_h8;
 #include "world.h"
 void *memmove(void *, const void *, unsigned);
 
-#define g_fixture0_type (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
-extern unsigned char B00072238_dL[];
-#define g_fixture0_row (*(short *)((char *)&B00072238_dL + 2)) /* STANDIN: view, B00072238_dL + 0x2 */
-#define g_fixture0_col (*(short *)((char *)&B00072238_dL + 6)) /* STANDIN: view, B00072238_dL + 0x6 */
-   extern unsigned char B00072238_dL[];
+#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
+extern unsigned char g_fixtures[];
+#define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view, g_fixtures + 0x2 */
+#define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view, g_fixtures + 0x6 */
+   extern unsigned char g_fixtures[];
 #define DR_KIND(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * 0x16))
 #define DR_X(i)    (*(short *)((char *)&g_fixture0_col + (i) * 0x16))
 #define DR_Y(i)    (*(short *)((char *)&g_fixture0_row + (i) * 0x16))
@@ -28,7 +28,7 @@ void level_remove_story_door(void)
     int i;
     for (i = 0; i < B00075618_b1.ndoor; i++) {
         if (DR_Y(i) == 0x1f && DR_X(i) == 0xd && DR_KIND(i) == 0x3c) {
-            memmove(B00072238_dL + i * 0x16, B00072238_dL + (i + 1) * 0x16, (B00075618_b1.ndoor - i - 1) * 0x16);
+            memmove(g_fixtures + i * 0x16, g_fixtures + (i + 1) * 0x16, (B00075618_b1.ndoor - i - 1) * 0x16);
             B00075618_b1.ndoor--;
             return;
         }
@@ -201,7 +201,7 @@ void *memset(void *, int, unsigned);
 extern void pf_file_read(void *, unsigned, int), pf_video_fill_rect(int, int, int, int, int), gfx_set_palette(unsigned char *);
 extern void cine_unpack_rle_frame(int), cine_apply_column_delta(int), cine_copy_planar_picture(int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int);
 extern void snd_sfx_queue(int, int, int, int), snd_play_voice(int), res_string_get(void *, int);
-extern int g_cine_handle, g_cine_pos, g_cine_scene, g_cine_caption_on, g_cine_caption_font, g_draw_page, B000758d0_jK;
+extern int g_cine_handle, g_cine_pos, g_cine_scene, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_snd_base_ui;
 extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[], g_text_buf[];
 void cine_run_command(void)
 {
@@ -234,7 +234,7 @@ void cine_run_command(void)
         a = ((short *)g_cine_buf)[0];
         g_cine_pos = 2;
         if (a == 3 || a == 0xf || a == 0x88) break;
-        snd_sfx_queue(a + B000758d0_jK, 0xff, 0, 1);
+        snd_sfx_queue(a + g_snd_base_ui, 0xff, 0, 1);
         break;
     case 9:
         a = ((short *)g_cine_buf)[0];
@@ -265,7 +265,7 @@ extern void cine_run_command(void); /* module prototype */
 extern void pf_file_read(void *, unsigned, int), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), sys_frame_mark(void), pf_ticks(void), sys_poll_quit(void);
 extern void pf_video_fill_rect(int, int, int, int, int), pf_video_copy_page(int), snd_sfx_flush_queue(void), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int), pf_key_peek(void);
-extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, B00062c10_h8, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
+extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 int cine_play_frames(void)
 {
     unsigned short nfr, n, k, j; int r;
@@ -294,7 +294,7 @@ int cine_play_frames(void)
             gfx_set_palette(g_palette_backup);
             g_cine_palette_dirty = 0;
         }
-        if (g_cine_timed) sys_wait_ticks(B00062c10_h8, 0); else sys_wait_ticks(g_cine_frame_delay, 0);
+        if (g_cine_timed) sys_wait_ticks(g_cine_timed_delay, 0); else sys_wait_ticks(g_cine_frame_delay, 0);
         sys_poll_quit();
         if (pf_key_peek() == 0x1b) {
             r = 1;
@@ -337,9 +337,9 @@ extern int cine_open_file(int n); /* module prototype */
 #define pf_file_seek ((int (*)(int, int, int))pf_file_seek)
 /* cine_begin @ 00023ad8: set up scene *mode: save the audio state (except mode 12), adjust the mode to the party, open its data stream */
 extern void clock_state_push(int), snd_music_fade_out(int), cursor_hide(void); extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_get_tempo(void), snd_music_get_volume(void); extern void *mem_alloc(int);
-extern unsigned char B000718e0_iO[];
-#define g_member0_flags ((char *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
- extern int B00062c10_h8, g_cine_scene, g_cine_pos, g_cine_flag_f94, g_cine_caption_on, g_cine_seq_next, g_cine_resume_pos, g_cine_handle, g_cine_data_start;
+extern unsigned char g_party[];
+#define g_member0_flags ((char *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
+ extern int g_cine_timed_delay, g_cine_scene, g_cine_pos, g_cine_flag_f94, g_cine_caption_on, g_cine_seq_next, g_cine_resume_pos, g_cine_handle, g_cine_data_start;
 extern unsigned char g_cine_palette_dirty;
 /* struct CSEQ: defined above */   /* g_cine_seq, DAT_00057f9c: see f23248.c */
 extern struct CSEQ g_cine_seq;
@@ -354,9 +354,9 @@ void cine_begin(int *pmode, int *a, int *b, int *c, int *d)
         v3 = snd_music_get_tempo();
         v4 = snd_music_get_volume();
         snd_music_fade_out(0x9c4);
-        B00062c10_h8 = 6;
+        g_cine_timed_delay = 6;
     } else {
-        B00062c10_h8 = 2;
+        g_cine_timed_delay = 2;
     }
     cursor_hide();
     if (mode == 2) {
@@ -401,11 +401,11 @@ extern void quest_flag_set(int), snd_music_wait_fade(void), snd_music_stop(void)
 extern void snd_music_set_tempo(int), snd_music_set_volume(int), snd_music_play_fade(int, int, int), view_redraw_screen(void), clock_state_pop(void);
 extern int snd_music_get_group(void);
  extern int g_cine_handle, g_party_facing, g_palette_set;
-extern short B000755d0_ao;
-#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-extern short B000755d4_ak;
-#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
-extern short B000755d0_ao, B000755d4_ak;
+extern short g_party_x;
+#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
+extern short g_party_y;
+#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
+extern short g_party_x, g_party_y;
 extern unsigned char g_palette[];
 void cine_end(int sc, int s, int v, int f, int p)
 {
@@ -421,15 +421,15 @@ void cine_end(int sc, int s, int v, int f, int p)
     switch (sc) {
     case 1: quest_flag_set(0x2b); break;
     case 2: case 3: case 4: case 5:
-        g_party_col = 0x16; g_party_row = 0xd; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; g_party_facing = 0;
+        g_party_col = 0x16; g_party_row = 0xd; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0;
         snd_music_wait_fade(); snd_music_stop(); s = -2; level_enter(0xc);
         break;
     case 6:
-        g_party_col = 0x17; g_party_row = 0x17; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; g_party_facing = 0x10e;
+        g_party_col = 0x17; g_party_row = 0x17; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0x10e;
         snd_music_wait_fade(); snd_music_stop(); s = -2; level_enter(0xc);
         break;
     case 7:
-        g_party_col = 2; g_party_row = 0x41; B000755d4_ak = 0x8000; B000755d0_ao = 0x8000; g_party_facing = 0x10e;
+        g_party_col = 2; g_party_row = 0x41; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0x10e;
         snd_music_wait_fade(); snd_music_stop(); level_enter(0xb); quest_flag_set(0x25); party_give_item(0x6e); s = -2; level_remove_story_door();
         break;
     case 9:

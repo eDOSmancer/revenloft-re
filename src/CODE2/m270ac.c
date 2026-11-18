@@ -7,36 +7,36 @@
 /* ---- from build/var/mod/parts/p270ac.c */
 /* level_init_neighbour_offsets @ 000270ac: fill the neighbour-offset tables for the current map width */
 #include "world.h"
-extern short B00077108_dk[8], B00077128_fk[16];
+extern short g_cell_ring1[8], g_cell_ring2[16];
 void level_init_neighbour_offsets(void)
 {
     int w, w2;
     w = B00075618_b1.w;
     w2 = w * 2;
-    B00077108_dk[0] = -1;
-    B00077108_dk[1] = 1;
-    B00077108_dk[2] = -w;
-    B00077108_dk[3] = w;
-    B00077108_dk[4] = w - 1;
-    B00077108_dk[5] = w + 1;
-    B00077108_dk[6] = -1 - w;
-    B00077108_dk[7] = 1 - w;
-    B00077128_fk[0] = -2;
-    B00077128_fk[1] = 2;
-    B00077128_fk[2] = -w2;
-    B00077128_fk[3] = w2;
-    B00077128_fk[4] = w2 - 2;
-    B00077128_fk[5] = w2 + 2;
-    B00077128_fk[6] = -2 - w2;
-    B00077128_fk[7] = 2 - w2;
-    B00077128_fk[8] = -1 - w2;
-    B00077128_fk[9] = 1 - w2;
-    B00077128_fk[10] = w2 - 1;
-    B00077128_fk[11] = w2 + 1;
-    B00077128_fk[12] = w - 2;
-    B00077128_fk[13] = w + 2;
-    B00077128_fk[14] = -2 - w;
-    B00077128_fk[15] = 2 - w;
+    g_cell_ring1[0] = -1;
+    g_cell_ring1[1] = 1;
+    g_cell_ring1[2] = -w;
+    g_cell_ring1[3] = w;
+    g_cell_ring1[4] = w - 1;
+    g_cell_ring1[5] = w + 1;
+    g_cell_ring1[6] = -1 - w;
+    g_cell_ring1[7] = 1 - w;
+    g_cell_ring2[0] = -2;
+    g_cell_ring2[1] = 2;
+    g_cell_ring2[2] = -w2;
+    g_cell_ring2[3] = w2;
+    g_cell_ring2[4] = w2 - 2;
+    g_cell_ring2[5] = w2 + 2;
+    g_cell_ring2[6] = -2 - w2;
+    g_cell_ring2[7] = 2 - w2;
+    g_cell_ring2[8] = -1 - w2;
+    g_cell_ring2[9] = 1 - w2;
+    g_cell_ring2[10] = w2 - 1;
+    g_cell_ring2[11] = w2 + 1;
+    g_cell_ring2[12] = w - 2;
+    g_cell_ring2[13] = w + 2;
+    g_cell_ring2[14] = -2 - w;
+    g_cell_ring2[15] = 2 - w;
 }
 
 /* ---- from build/var/mod/parts/p271d0.c */
@@ -48,9 +48,9 @@ extern unsigned char g_level_save_inhibit, g_doors_moving, g_automap_cells[], g_
 extern char g_level_work_path[], *g_msg_no_work_space, *g_msg_work_open_error;
 
 
-extern unsigned short B000698e0_b7[];
+extern unsigned short g_level_map[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
-extern char B00064d80_ay[], B00072238_dL[2], B00067618_e7[], *g_level_trigger_scripts;
+extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
 void level_write_checked(void *p, int len, int fd)
 {
     if (pf_file_write(p, len, fd) != len) sys_fatal(g_msg_no_work_space);
@@ -60,9 +60,9 @@ extern void pf_file_delete(char *), pf_file_close(int), sys_fatal(char *), autom
 extern int pf_file_create(char *), pf_file_open_rw(char *), pf_file_seek(int, int, int), pf_file_write(void *, unsigned, int), automap_notes_size(void);
 extern unsigned char g_level_save_inhibit, g_doors_moving, g_automap_cells[], g_automap_notes[];
 extern char g_level_work_path[], *g_msg_no_work_space, *g_msg_work_open_error;
-extern unsigned short B000698e0_b7[];
+extern unsigned short g_level_map[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
-extern char B00064d80_ay[], B00072238_dL[2], B00067618_e7[], *g_level_trigger_scripts;
+extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
 
 void level_save_work(int lvl)
 {
@@ -80,7 +80,7 @@ void level_save_work(int lvl)
     level_write_checked(((char *)&B00075618_b1), 0x2a4, fd);
     o1 = o0 + 0x2a4;
     for (n = 0; n < B00075618_b1.h; n++) {
-        level_write_checked(&B000698e0_b7[B00075618_b1.w * n], B00075618_b1.w * sizeof(short), fd);
+        level_write_checked(&g_level_map[B00075618_b1.w * n], B00075618_b1.w * sizeof(short), fd);
         o1 += B00075618_b1.w * 2;
     }
     o2 = o1;
@@ -118,12 +118,12 @@ void level_save_work(int lvl)
             o2 += 2;
         }
     }
-    level_write_checked(B00064d80_ay, B00075618_b1.nent * 0x16, fd);
+    level_write_checked(g_monsters, B00075618_b1.nent * 0x16, fd);
     o3 = o2 + B00075618_b1.nent * 0x16;
     level_write_checked(&B00075618_b1.ndoor, 2, fd);
-    level_write_checked(B00072238_dL, B00075618_b1.ndoor * 0x16, fd);
+    level_write_checked(g_fixtures, B00075618_b1.ndoor * 0x16, fd);
     o4 = o3 + B00075618_b1.ndoor * 0x16 + 2;
-    level_write_checked(B00067618_e7, B00075618_b1.n4 * 0x16, fd);
+    level_write_checked(g_floor_items, B00075618_b1.n4 * 0x16, fd);
     o5 = o4 + B00075618_b1.n4 * 0x16;
     level_write_checked(g_level_trigger_scripts, 0x514, fd);
     o6 = o5 + 0x514;
@@ -150,8 +150,8 @@ void level_save_work(int lvl)
 /* story_possessed_speaks @ 00027838: per-day check: a party member who slept badly may fall ill unless the area is safe */
 int rand(void);
 extern int quest_flag_test(int); extern void hud_party_say(int, int);
-extern unsigned char B000718e0_iO[];
-#define g_member0_flags (*(unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
+extern unsigned char g_party[];
+#define g_member0_flags (*(unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
  extern int g_level, g_speech_voice;
 #define CH16(o) (*(unsigned short *)((char *)&g_member0_flags + (o)))
 void story_possessed_speaks(void)
@@ -180,9 +180,9 @@ void story_possessed_speaks(void)
 extern void story_possessed_speaks(void); /* module prototype */
 /* level_set_monster_presence @ 00027a68: daily update, then decide for every monster whether it is hidden today (time of day, area, quest flags) */
 #include "world.h"
-#define M00064d80_ay ((struct O *)B00064d80_ay)
+#define M00064d80_ay ((struct O *)g_monsters)
 struct O { int a; int d4; int d8; unsigned short s, type; short timer, w12; unsigned short st; };
-  extern unsigned g_time_of_day; extern int g_level; extern unsigned char *B00072230_c4;
+  extern unsigned g_time_of_day; extern int g_level; extern unsigned char *g_monster_types;
  extern int mon_type_is_hostile(int), quest_flag_test(int), FUN_0002c328(int, int, int, int);
 #pragma aux FUN_0002c328 modify [ebx ecx edx];
 void level_set_monster_presence(void)
@@ -236,7 +236,7 @@ void level_set_monster_presence(void)
                 if (quest_flag_test(0x25)) {
                     M00064d80_ay[i].type = 1;
                     M00064d80_ay[i].d8 = 0x10000000;
-                    M00064d80_ay[i].w12 = FUN_0002c328(B00072230_c4[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
+                    M00064d80_ay[i].w12 = FUN_0002c328(g_monster_types[M00064d80_ay[i].type * 0x45 + 0x1d], 8, 0, 0);
                 }
                 break;
             case 0x52: if (quest_flag_test(0x14) == 1 || quest_flag_test(0x9) == 1) hide = 1; break;
@@ -258,11 +258,11 @@ extern void level_set_monster_presence(void); /* module prototype */
 #include <string.h>
 #include "world.h"
 #define g_level_trigger_scripts (*(unsigned char **)&g_level_trigger_scripts)
-#define M00064d80_ay ((struct ENT *)B00064d80_ay)
-#define M00067618_e7 ((struct ENT *)B00067618_e7)
-#define M000698e0_b7 ((short *)B000698e0_b7)
-#define B00072230_c4 (*(char **)&B00072230_c4)
-#define M00072238_dL ((struct ENT *)B00072238_dL)
+#define M00064d80_ay ((struct ENT *)g_monsters)
+#define M00067618_e7 ((struct ENT *)g_floor_items)
+#define M000698e0_b7 ((short *)g_level_map)
+#define g_monster_types (*(char **)&g_monster_types)
+#define M00072238_dL ((struct ENT *)g_fixtures)
 #pragma pack(1)
 struct REC { short kind, a, b, c, d; unsigned char dir; };
 #pragma pack()
@@ -270,7 +270,7 @@ struct ENT { short d, c, b, a; int f8; short cell, kind, w10, hp; unsigned short
 extern int g_level, g_pending_story_event, g_sky_last_hour, g_missile_count, g_palette_set, g_timed_script_phase, g_timed_script_mark; extern char g_level_work_path[], *g_msg_no_levels_dat;
 extern unsigned char g_world_active, g_opt_step_movement, g_opt_distancing, g_view_fog_limit, g_level_env_table[], g_level_env_light[], g_level_env_param3[];
 extern unsigned char g_doors_moving, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_automap_cells[], g_automap_notes[];
-extern short B0007b61c_dd[];
+extern short g_view_group_fixture[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];  
 extern void quest_flag_set(int), clock_state_push(int), pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sys_fatal(char *), snd_music_fade_out(int);
 extern void mem_free(void *), mon_snap_to_grid(void), pf_file_close(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void);
@@ -372,14 +372,14 @@ void level_enter(int lvl)
             M00064d80_ay[k].c = rec.c;
             M00064d80_ay[k].d = rec.d;
             M00064d80_ay[k].kind = rec.kind;
-            M00064d80_ay[k].f8 = *(int *)(B00072230_c4 + rec.kind * 0x45 + 0x35);
+            M00064d80_ay[k].f8 = *(int *)(g_monster_types + rec.kind * 0x45 + 0x35);
             M00064d80_ay[k].dir = rec.dir;
             M00064d80_ay[k].w10 = 0;
             M00064d80_ay[k].b2 = 0;
             M00064d80_ay[k].c3 = 0;
             M00064d80_ay[k].mode = 0;
             M00064d80_ay[k].cell = M00064d80_ay[k].c * B00075618_b1.w + M00064d80_ay[k].a;
-            if (M00064d80_ay[k].f8 & 0x30000000) M00064d80_ay[k].hp = FUN_0002c328((unsigned char)B00072230_c4[(unsigned short)M00064d80_ay[k].kind * 0x45 + 0x1d], 8, 0, 0);
+            if (M00064d80_ay[k].f8 & 0x30000000) M00064d80_ay[k].hp = FUN_0002c328((unsigned char)g_monster_types[(unsigned short)M00064d80_ay[k].kind * 0x45 + 0x1d], 8, 0, 0);
             else M00064d80_ay[k].hp = 0;
             if ((unsigned short)M00064d80_ay[k].kind == 8) M00064d80_ay[k].hp = 0x37;
         }
@@ -394,7 +394,7 @@ void level_enter(int lvl)
             M00072238_dL[k].dir = rec.dir;
             M00072238_dL[k].c3 = 0;
             t = (rec.kind - 2) / 3;
-            if (t >= 0 && t < 10) B0007b61c_dd[t] = k;
+            if (t >= 0 && t < 10) g_view_group_fixture[t] = k;
             M00072238_dL[k].cell = M00072238_dL[k].c * B00075618_b1.w + M00072238_dL[k].a;
         }
         for (k = 0; k < B00075618_b1.n4; k++) {
@@ -490,7 +490,7 @@ void level_enter(int lvl)
 #undef M00064d80_ay
 #undef M00067618_e7
 #undef M000698e0_b7
-#undef B00072230_c4
+#undef g_monster_types
 #undef M00072238_dL
 #pragma pack()
 

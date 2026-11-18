@@ -1,22 +1,22 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-unsigned char B0007b6c3_dR;
-unsigned char B0007b6c2_dS;
-short B0007b6c0_dm;   /* no code references it */
-int B0007b6bc_d2;
-int B0007b6b8_aE;   /* no code references it */
-int B0007b6b4_da;
-int B0007b6a8_dE[3];   /* no code references it */
-unsigned char *B0007b6a4_d1;
-int B0007b6a0_dM;   /* no code references it */
-int B0007b69c_b5;   /* no code references it */
-unsigned char *B0007b698_aB;
-unsigned char *B0007b694_aV;
-int B0007b690_aJ;   /* no code references it */
-int B0007b68c_a5;
-int B0007b688_ar;
-int B0007b684_aF;
-int B0007b680_az;
-unsigned char *B0007b67c_at;
+unsigned char g_lzss_sprite_mode;
+unsigned char g_lzss_done;
+short g_unused_b6c0;   /* no code references it */
+int g_lzss_sprite_set;
+int g_unused_b6b8;   /* no code references it */
+int g_lzss_row_len;
+int g_unused_b6a8[3];   /* no code references it */
+unsigned char *g_lzss_sprite_hdr;
+int g_unused_b6a0;   /* no code references it */
+int g_unused_b69c;   /* no code references it */
+unsigned char *g_lzss_dst;
+unsigned char *g_lzss_row_buf;
+int g_unused_b690;   /* no code references it */
+int g_lzss_row_fill;
+int g_lzss_sprite_index;
+int g_text_row;
+int g_text_col;
+unsigned char *g_text_font;
 /* BSS end */
 /* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read,
    stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite,
@@ -63,45 +63,45 @@ unsigned short stream_get_byte(void)
 /* ---- from build/var/mod/parts/p3fa30.c */
 /* lzss_put_byte @ 0003fa30: append one byte to the current picture row buffer */
 extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, int, int);
-extern unsigned char B0007b6c3_dR, B0007b6c2_dS, *B0007b694_aV, *B0007b698_aB, *B0007b6a4_d1; extern int B0007b68c_a5, B0007b6b4_da, B0007b688_ar, B0007b6bc_d2;
+extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 void lzss_put_byte(int c)
 {
-    int n = B0007b68c_a5 + 1; unsigned char *p;
-    if (B0007b6c3_dR) {
-        if (B0007b6c2_dS) return;
-        p = B0007b694_aV + B0007b68c_a5;
-        B0007b68c_a5 = n;
+    int n = g_lzss_row_fill + 1; unsigned char *p;
+    if (g_lzss_sprite_mode) {
+        if (g_lzss_done) return;
+        p = g_lzss_row_buf + g_lzss_row_fill;
+        g_lzss_row_fill = n;
         *p = c;
-        if (n >= B0007b6b4_da) {
+        if (n >= g_lzss_row_len) {
             sys_poll_quit();
-            gfx_sprite_store_chunky(B0007b688_ar, B0007b6b4_da, B0007b694_aV, B0007b6bc_d2, B0007b6a4_d1[5]);
-            B0007b68c_a5 = 0;
-            B0007b688_ar++;
+            gfx_sprite_store_chunky(g_lzss_sprite_index, g_lzss_row_len, g_lzss_row_buf, g_lzss_sprite_set, g_lzss_sprite_hdr[5]);
+            g_lzss_row_fill = 0;
+            g_lzss_sprite_index++;
         }
-        if (B0007b688_ar < *(short *)B0007b6a4_d1) return;
+        if (g_lzss_sprite_index < *(short *)g_lzss_sprite_hdr) return;
     } else {
-        if (B0007b6c2_dS) return;
-        p = B0007b698_aB + B0007b68c_a5;
-        B0007b68c_a5 = n;
+        if (g_lzss_done) return;
+        p = g_lzss_dst + g_lzss_row_fill;
+        g_lzss_row_fill = n;
         *p = c;
-        if (n < B0007b6b4_da) return;
+        if (n < g_lzss_row_len) return;
         sys_poll_quit();
-        B0007b68c_a5 = 0;
+        g_lzss_row_fill = 0;
     }
-    B0007b6c2_dS = 1;
+    g_lzss_done = 1;
 }
 
 /* ---- from build/var/mod/parts/p3fb04.c */
 /* lzss_unpack_start @ 0003fb04 */
 extern void lzss_unpack(void);
-extern unsigned char B0007b6c3_dR, B0007b6c2_dS, *B0007b694_aV, *B0007b698_aB, *B0007b6a4_d1; extern int B0007b68c_a5, B0007b6b4_da, B0007b688_ar, B0007b6bc_d2;
+extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 void lzss_unpack_start(int a, int b, int c, int d, unsigned char e)
 {
-    B0007b6c3_dR = e; B0007b6c2_dS = 0;
-    B0007b6a4_d1 = (unsigned char *)b; B0007b68c_a5 = 0;
-    B0007b688_ar = 0; B0007b6b4_da = d;
-    B0007b6bc_d2 = a;
-    if (e) B0007b694_aV = (unsigned char *)c; else B0007b698_aB = (unsigned char *)c;
+    g_lzss_sprite_mode = e; g_lzss_done = 0;
+    g_lzss_sprite_hdr = (unsigned char *)b; g_lzss_row_fill = 0;
+    g_lzss_sprite_index = 0; g_lzss_row_len = d;
+    g_lzss_sprite_set = a;
+    if (e) g_lzss_row_buf = (unsigned char *)c; else g_lzss_dst = (unsigned char *)c;
     lzss_unpack();
 }
 
@@ -193,7 +193,7 @@ void stream_read_raw(unsigned char *dst, int w, int h)
 extern void lzss_unpack_start(int a, int b, int c, int d, unsigned char e); /* module prototype */
 extern unsigned char stream_get_rle_byte(void); /* module prototype */
 #define gfx_sprite_store_chunky ((void (*)(int, int, unsigned char *, void *, int))gfx_sprite_store_chunky)
-/* MATCH (2026-11-11, round 17, in module 0x3f960 -ox -oe -oa -ot): case 3 is the expanded call lzss_unpack_start(r, h, buf, len, mode) with an int mode = 1. The parameter e is unsigned char, so the expansion assigns e = (unsigned char)mode, a conversion of a variable: copy propagation (cg cse.c PropMoves) does not carry the constant through it, so e stays a value in al (mov eax,1 ... mov [c3],al ... test al,al) and the if (e) of the body is not folded. With the literal 1 the front end folds (unsigned char)1, the parameter assignment is a constant move, PropMoves puts 1 into the store and the test and ConstFold removes the branch (real 10.0a micro-tests build/var/c3: literal folded, int variable kept). The store order c2, 8c, 88, a4, b4, c3, bc needs lzss_unpack_start's statements in CODE.1's order (B0007b688_ar = 0 before B0007b6b4_da = d, as in the verified twin FUN_0001746c); both orders compile lzss_unpack_start alone the same. Earlier: was NEAR MISS 652/676 with -oa (module m3f96c: stream_begin is inlined), 74 lines (new candidate): gfx_sprite_store_chunky is (i, len, buf, r, f), separate case counters k/i, "p = buf; m = w * h * 8;" loops; everything but case 3 matches. Left: case 3 (the inlined LZW set-up, cf. lzss_unpack_start) keeps the mode 1 in al and tests it at run time, store order c2, 8c, 88, a4, b4, c3, bc; here the test is folded (a local, the inlined lzss_unpack_start and both store orders all fold it) CODE.1 evidence: its twin FUN_0001767c calls the set-up FUN_0001746c(r, h, buf, len, 1), whose matched source tests the global (if (DAT_000389cf)), so this case is the inlined lzss_unpack_start with e = 1; inlining it here (with either test) still folds the constant. Also from CODE.1: cases 0/1 there call the row helpers (FUN_0001762c raw, FUN_000175f0 packed = CODE.2 stream_read_raw / stream_read_rle), so here they are those helpers inlined; stream_read_raw is then "*dst++ = stream_get_byte()" (CODE.1 FUN_0001762c calls the reader), but in a module test our compiler does not inline stream_get_byte into it (original does, without stream_refill). 2026-11-10 (module round): case 3 written as the call lzss_unpack_start((int)r, (int)h, (int)buf, len, 1) is expanded and folds the constant too (35 lines either way); the original keeps e = 1 in eax, stores it as the last of the globals but bc and tests al, so the expanded parameter was not a known constant to its optimiser. Q1-Q4 do not apply (no register question: a missed or extra constant propagation). Not explained. */
+/* MATCH (2026-11-11, round 17, in module 0x3f960 -ox -oe -oa -ot): case 3 is the expanded call lzss_unpack_start(r, h, buf, len, mode) with an int mode = 1. The parameter e is unsigned char, so the expansion assigns e = (unsigned char)mode, a conversion of a variable: copy propagation (cg cse.c PropMoves) does not carry the constant through it, so e stays a value in al (mov eax,1 ... mov [c3],al ... test al,al) and the if (e) of the body is not folded. With the literal 1 the front end folds (unsigned char)1, the parameter assignment is a constant move, PropMoves puts 1 into the store and the test and ConstFold removes the branch (real 10.0a micro-tests build/var/c3: literal folded, int variable kept). The store order c2, 8c, 88, a4, b4, c3, bc needs lzss_unpack_start's statements in CODE.1's order (g_lzss_sprite_index = 0 before g_lzss_row_len = d, as in the verified twin FUN_0001746c); both orders compile lzss_unpack_start alone the same. Earlier: was NEAR MISS 652/676 with -oa (module m3f96c: stream_begin is inlined), 74 lines (new candidate): gfx_sprite_store_chunky is (i, len, buf, r, f), separate case counters k/i, "p = buf; m = w * h * 8;" loops; everything but case 3 matches. Left: case 3 (the inlined LZW set-up, cf. lzss_unpack_start) keeps the mode 1 in al and tests it at run time, store order c2, 8c, 88, a4, b4, c3, bc; here the test is folded (a local, the inlined lzss_unpack_start and both store orders all fold it) CODE.1 evidence: its twin FUN_0001767c calls the set-up FUN_0001746c(r, h, buf, len, 1), whose matched source tests the global (if (DAT_000389cf)), so this case is the inlined lzss_unpack_start with e = 1; inlining it here (with either test) still folds the constant. Also from CODE.1: cases 0/1 there call the row helpers (FUN_0001762c raw, FUN_000175f0 packed = CODE.2 stream_read_raw / stream_read_rle), so here they are those helpers inlined; stream_read_raw is then "*dst++ = stream_get_byte()" (CODE.1 FUN_0001762c calls the reader), but in a module test our compiler does not inline stream_get_byte into it (original does, without stream_refill). 2026-11-10 (module round): case 3 written as the call lzss_unpack_start((int)r, (int)h, (int)buf, len, 1) is expanded and folds the constant too (35 lines either way); the original keeps e = 1 in eax, stores it as the last of the globals but bc and tests al, so the expanded parameter was not a known constant to its optimiser. Q1-Q4 do not apply (no register question: a missed or extra constant propagation). Not explained. */
 /* Buffered byte reader over the level file: stream_begin, stream_refill, stream_get_byte (one -oa module; stream_refill is expanded inline into stream_get_byte, which leaves its test duplicated). */
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
@@ -396,13 +396,13 @@ extern void mem_free(void *);
    text_draw_right calls text_draw_at, which -oe also expands inline. */
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 int text_width(signed char *s, int font)
 {
     int w;
-    B0007b67c_at = res_get(font, 0);
+    g_text_font = res_get(font, 0);
     w = 0;
-    if (s) while (*s) { w += B0007b67c_at[*s + 4]; s++; }
+    if (s) while (*s) { w += g_text_font[*s + 4]; s++; }
     return w;
 }
 
@@ -411,14 +411,14 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 int text_width_n(signed char *s, int font, int n)
 {
     int w;
-    B0007b67c_at = res_get(font, 0);
+    g_text_font = res_get(font, 0);
     w = 0;
-    if (s) while (*s && n) { w += B0007b67c_at[*s++ + 4]; n--; }
+    if (s) while (*s && n) { w += g_text_font[*s++ + 4]; n--; }
     return w;
 }
 
@@ -427,12 +427,12 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 int text_char_width(int c, int font)
 {
-    B0007b67c_at = res_get(font, 0);
-    return B0007b67c_at[(signed char)c + 4];
+    g_text_font = res_get(font, 0);
+    return g_text_font[(signed char)c + 4];
 }
 
 extern void mem_free(void *);
@@ -440,12 +440,12 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 int text_font_height(int font)   /* font height; not in Ghidra's function list */
 {
-    B0007b67c_at = res_get(font, 0);
-    return *(unsigned short *)(*(char **)B0007b67c_at + 4);
+    g_text_font = res_get(font, 0);
+    return *(unsigned short *)(*(char **)g_text_font + 4);
 }
 
 extern void mem_free(void *);
@@ -453,14 +453,14 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_draw_char(int c, int font)
 {
-    B0007b67c_at = res_get(font, 0);
-    if (g_text_colour) gfx_draw_image_remap((signed char)c, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
-    else gfx_draw_image((signed char)c, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
-    B0007b680_az += B0007b67c_at[(signed char)c + 4];
+    g_text_font = res_get(font, 0);
+    if (g_text_colour) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
+    else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(int *)g_text_font);
+    g_text_col += g_text_font[(signed char)c + 4];
 }
 
 extern void mem_free(void *);
@@ -468,15 +468,15 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_draw_string(signed char *s, int font)
 {
-    B0007b67c_at = res_get(font, 0);
+    g_text_font = res_get(font, 0);
     if (s) while (*s) {
-        if (g_text_colour) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
-        else gfx_draw_image(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
-        B0007b680_az += B0007b67c_at[*s + 4];
+        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        g_text_col += g_text_font[*s + 4];
         s++;
     }
 }
@@ -486,15 +486,15 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_draw_string_n(signed char *s, int font, int n)   /* draw at most n characters; not in Ghidra's function list */
 {
-    B0007b67c_at = res_get(font, 0);
+    g_text_font = res_get(font, 0);
     if (s) while (*s && n) {
-        if (g_text_colour) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
-        else gfx_draw_image(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
-        B0007b680_az += B0007b67c_at[*s + 4];
+        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        g_text_col += g_text_font[*s + 4];
         s++;
         n--;
     }
@@ -505,25 +505,25 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
-void text_set_pos(int a, int b) { B0007b684_aF = a; B0007b680_az = b; }
+void text_set_pos(int a, int b) { g_text_row = a; g_text_col = b; }
 
 extern void mem_free(void *);
 
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_draw_centred(int a, int b, int c, signed char *s, int font)
 {
     int w;
     if (s) {
-        B0007b67c_at = res_get(font, 0);
-        B0007b684_aF = a;
+        g_text_font = res_get(font, 0);
+        g_text_row = a;
         w = text_width(s, font);
-        B0007b680_az = b + ((c - w) >> 1);
+        g_text_col = b + ((c - w) >> 1);
         text_draw_string(s, font);
     }
 }
@@ -533,25 +533,25 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
-int text_get_row(void) { return B0007b684_aF; }
-
-extern void mem_free(void *);
-
-
-extern unsigned char *res_get(int, int);
-extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
-
-int text_get_col(void) { return B0007b680_az; }
+int text_get_row(void) { return g_text_row; }
 
 extern void mem_free(void *);
 
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
+
+int text_get_col(void) { return g_text_col; }
+
+extern void mem_free(void *);
+
+
+extern unsigned char *res_get(int, int);
+extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_set_colour(int a) { g_text_colour = a; }
 
@@ -560,7 +560,7 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_draw_right(int a, int b, signed char *s, int font)
 {
@@ -573,11 +573,11 @@ extern void mem_free(void *);
 
 extern unsigned char *res_get(int, int);
 extern void gfx_draw_image(int, int, int, int); extern void gfx_draw_image_remap(int, int, int, int, int);
-extern unsigned char *B0007b67c_at; extern int B0007b680_az, B0007b684_aF, g_text_colour;
+extern unsigned char *g_text_font; extern int g_text_col, g_text_row, g_text_colour;
 
 void text_draw_at(int a, int b, signed char *s, int font)
 {
-    B0007b684_aF = a; B0007b680_az = b;
+    g_text_row = a; g_text_col = b;
     text_draw_string(s, font);
 }
 
@@ -587,19 +587,19 @@ extern void mem_free(void *);
 /* ---- from build/var/mod/parts/p40630.c */
 /* text_draw_clipped @ 00040630: draw string s at (x, y) in font f, stopping when the next glyph would not fit in width w */
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
-extern int B0007b684_aF, B0007b680_az, g_text_colour; extern unsigned char *B0007b67c_at;
+extern int g_text_row, g_text_col, g_text_colour; extern unsigned char *g_text_font;
 void text_draw_clipped(int y, int x, unsigned char *s, int f, int w)
 {
-    B0007b684_aF = y;
-    B0007b680_az = x;
-    B0007b67c_at = res_get(f, 0);
+    g_text_row = y;
+    g_text_col = x;
+    g_text_font = res_get(f, 0);
     if (s == 0) return;
-    w -= B0007b67c_at[*s + 4];
+    w -= g_text_font[*s + 4];
     while (*s && w > 0) {
-        if (g_text_colour) gfx_draw_image_remap(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at, g_text_colour);
-        else gfx_draw_image(*s, B0007b684_aF, B0007b680_az, *(int *)B0007b67c_at);
-        B0007b680_az += B0007b67c_at[*s + 4];
-        w -= B0007b67c_at[s[1] + 4];
+        if (g_text_colour) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        g_text_col += g_text_font[*s + 4];
+        w -= g_text_font[s[1] + 4];
         s++;
     }
 }

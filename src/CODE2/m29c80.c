@@ -1,6 +1,6 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-unsigned char B000640a0_hC[16];
+unsigned char g_clock_state_stack[16];
 /* BSS end */
 /* Module: clock_tick_hook, clock_game_ticks, clock_state_push, clock_state_pop, mouse_event_callback, mouse_install_handler, mouse_init_cursor,
    mouse_refresh_cursor, mouse_poll_buttons, mouse_toggle_capture, cursor_set_held_item, mouse_get_clamped, gfx_page_show, gfx_page_show_with_item,
@@ -36,11 +36,11 @@ int clock_game_ticks(void) { return g_game_clock; }
 /* clock_state_push @ 00029ccc: push onto a small undo stack (14 entries) */
 extern unsigned char g_clock_state_depth;
 extern int g_clock_running;
-extern unsigned char B000640a0_hC[16];
+extern unsigned char g_clock_state_stack[16];
 void clock_state_push(int v)
 {
     if (g_clock_state_depth < 14) {
-        B000640a0_hC[g_clock_state_depth] = g_clock_running;
+        g_clock_state_stack[g_clock_state_depth] = g_clock_running;
         g_clock_state_depth++;
         g_clock_running = v;
     }
@@ -50,10 +50,10 @@ void clock_state_push(int v)
 /* clock_state_pop @ 00029cf4: pop from the undo stack (module flag -oa caches the counter in dl) */
 extern unsigned char g_clock_state_depth;
 extern int g_clock_running;
-extern unsigned char B000640a0_hC[16];
+extern unsigned char g_clock_state_stack[16];
 void clock_state_pop(void)
 {
-    if (g_clock_state_depth) g_clock_running = B000640a0_hC[--g_clock_state_depth];
+    if (g_clock_state_depth) g_clock_running = g_clock_state_stack[--g_clock_state_depth];
 }
 
 /* ---- from build/var/mod/parts/p29d18.c */
@@ -167,7 +167,7 @@ extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 void *memmove(void *, const void *, unsigned);
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int B000758dc_cl;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 void mouse_init_cursor(void)
 {
     int k, j; char *p; void *q; short mx, my;
@@ -192,7 +192,7 @@ void mouse_init_cursor(void)
         MOUSEV.x = mx;
         for (k = 0; k < 2; k++)
             for (j = 0; j < 4; j++) *(short *)((char *)&g_cursor_save_rects + (k * 8 + j * 2)) = -1;
-        q = res_get(B000758dc_cl + 0x2f, 0);
+        q = res_get(g_res_base_hud + 0x2f, 0);
         memmove(g_cursor_shapes, q, 0x1614);
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         mouse_install_handler(0xffff);
@@ -202,7 +202,7 @@ void mouse_init_cursor(void)
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern int mouse_present(void); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern char *mouse_read_status(void); extern void *res_get(int, int);
-extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int B000758dc_cl;
+extern short g_mouse_cb_buttons, g_mouse_cb_row, g_mouse_cb_col; extern unsigned char g_cursor_save_rects[]; extern unsigned char g_gfx_show_page, g_cursor_shapes[]; extern int g_res_base_hud;
 
 extern void mouse_reset(void);
 /* mouse_refresh_cursor @ 0002a1d0: refresh the mouse cursor (redraw it when it is shown) */
@@ -280,7 +280,7 @@ void cursor_set_held_item(short a, unsigned char b)
     CURSV.f = 0;
     CURSV.spr = CURSV.id = a;
     if (a != -1) {
-        CURSV.spr = *(short *)(((char *)B000755d8_aw) + a * 0x41 + 0x2d);
+        CURSV.spr = *(short *)(((char *)g_item_types) + a * 0x41 + 0x2d);
         CURSV.f = b;
         p = res_get(CURSV.spr, 1);
         memmove(g_cursor_item_image, p, 0x20a);
@@ -387,7 +387,7 @@ void gfx_page_show_with_item(int pg, short spr, unsigned char c)
             CURSV.id = spr;
             CURSV.spr = spr;
             if (spr != -1) {
-                CURSV.spr = *(short *)(((char *)B000755d8_aw) + spr * 0x41 + 0x2d);
+                CURSV.spr = *(short *)(((char *)g_item_types) + spr * 0x41 + 0x2d);
                 img = res_get(CURSV.spr, 1);
                 memmove(g_cursor_item_image, img, 0x20a);
             }
@@ -447,7 +447,7 @@ void gfx_page_copy_region_with_item(int pg, short spr, unsigned char c, int x, i
             CURSV.id = spr;
             CURSV.spr = spr;
             if (spr != -1) {
-                CURSV.spr = *(short *)(((char *)B000755d8_aw) + spr * 0x41 + 0x2d);
+                CURSV.spr = *(short *)(((char *)g_item_types) + spr * 0x41 + 0x2d);
                 img = res_get(CURSV.spr, 1);
                 memmove(g_cursor_item_image, img, 0x20a);
             }
@@ -624,7 +624,7 @@ void mouse_begin_view_click(void) { g_view_zone_active = 1; }
 /* mouse_click_move @ 0002ac38: click at (x, y) on the movement panel (big compass) or on the map's scroll arrows: set the move direction, scroll the map */
 struct R { short x0, y0, x1, y1, dx, dy; };
 extern struct R g_move_panel_zones[7], g_view_click_zones[8];
-extern short g_view_zone_active, g_move_panel_active, B000758fc_kL, B000758fe_j6;
+extern short g_view_zone_active, g_move_panel_active, g_move_intent_a, g_move_intent_b;
 extern void move_set_limit(int, int);
 void mouse_click_move(int x, int y)
 {
@@ -633,8 +633,8 @@ void mouse_click_move(int x, int y)
         g_move_panel_active = 1;
         for (i = 0; i < 7; i++) {
             if (x >= g_move_panel_zones[i].x0 && x <= g_move_panel_zones[i].x1 && y >= g_move_panel_zones[i].y0 && y <= g_move_panel_zones[i].y1) {
-                B000758fc_kL = g_move_panel_zones[i].dx;
-                B000758fe_j6 = g_move_panel_zones[i].dy;
+                g_move_intent_a = g_move_panel_zones[i].dx;
+                g_move_intent_b = g_move_panel_zones[i].dy;
                 return;
             }
         }
@@ -642,8 +642,8 @@ void mouse_click_move(int x, int y)
         g_view_zone_active = 1;
         for (i = 0; i < 8; i++) {
             if (x >= g_view_click_zones[i].x0 && x <= g_view_click_zones[i].x1 && y >= g_view_click_zones[i].y0 && y <= g_view_click_zones[i].y1) {
-                B000758fc_kL = g_view_click_zones[i].dx;
-                B000758fe_j6 = g_view_click_zones[i].dy;
+                g_move_intent_a = g_view_click_zones[i].dx;
+                g_move_intent_b = g_view_click_zones[i].dy;
                 switch (i) {
                 case 0: move_set_limit(0, 0x56 - (x - 4)); move_set_limit(1, 0x56 - (y - 0x20)); break;
                 case 1: move_set_limit(0, 0x56 - (x - 4)); break;

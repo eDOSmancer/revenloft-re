@@ -18,7 +18,7 @@ extrn g_party_facing:byte
 extrn g_gfx_draw_page:byte
 extrn g_vga_state:byte
 extrn g_view_page_base:byte
-extrn B000758dc_cl:byte
+extrn g_res_base_hud:byte
 _DATA segment dword public use32 'DATA'
 public g_compass_last_angle
 g_compass_last_angle label byte
@@ -196,7 +196,7 @@ L_000374e4:
     call gfx_set_clip
     add esp, 0x10
     push 0
-    mov eax, dword ptr [B000758dc_cl]
+    mov eax, dword ptr [g_res_base_hud]
     org $
     add eax, 0x2c
     push eax

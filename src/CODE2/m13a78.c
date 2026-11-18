@@ -1,14 +1,14 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-char B00062b70_ah[48];
-struct LSP *B00062b58_ap[6];
-void *B00062b30_k9[10];
-unsigned char B00062a30_mJ[256];
-char B00062990_ll[160];
-char B000628f0_jm[160];
-char B00062850_hl[160];
-char B000627b0_dn[160];
-char B00062760_fl[80];
+char g_fcb_wildcard[48];
+struct LSP *g_spellbook_rows[6];
+void *g_ui_saved_strips[10];
+unsigned char g_ui_colour_map[256];
+char g_save_path[160];
+char g_copy_dir_mask[160];
+char g_copy_src_path[160];
+char g_copy_dst_path[160];
+char g_save_name_edit[80];
 /* BSS end */
 /* Module: spellbook_fit_mage_slots, spellbook_fit_priest_slots, spellbook_init_cleric, spellbook_init_paladin, ui_msg_box_wait, rest_area_enclosed, rest_blocked,
    rest_wandering_monster, rest_count_unlearned, rest_cast_cure, rest_party, spell_caster_slot, spellbook_draw_list, spellbook_leave_palette,
@@ -26,7 +26,7 @@ extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *t
 struct NB { unsigned char lo : 4, hi : 4; };
 
 #include "chars.h"
-#define g_member0_mage_spells ((struct NB *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
+#define g_member0_mage_spells ((struct NB *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
 extern unsigned char g_mage_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_mage_slots(int i, int row)
 {
@@ -49,7 +49,7 @@ void spellbook_fit_mage_slots(int i, int row)
 
 /* ---- from src/CODE2/wip/f13c04.c */
 extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl); /* module prototype */
-#define g_member0_class0 (*(signed char *)((char *)&B000718e0_iO + 21)) /* STANDIN: view, B000718e0_iO + 0x15 */
+#define g_member0_class0 (*(signed char *)((char *)&g_party + 21)) /* STANDIN: view, g_party + 0x15 */
 /* the module declaration (seen through a cast view below) */ 
 #define M000718f5_h2 ((signed char *)&g_member0_class0)
 /* Round 18: MATCH in module 0x13a78: the low-nibble clamp is written like the high one, `lo + e.lo > cap` (the sum is the left operand, so it is evaluated into ebp first and compared against the cap: cmp cap, sum; jae). Earlier: NEAR MISS 477/479: the prelude matches (if/else of two spellbook_slots_for_level calls, nibble bitfields for the two entries, the else-copy merged by the compiler); the clamp loop has the same temp-slot difference as wip/f13a78 (twin function, also tried together in one file) */
@@ -57,7 +57,7 @@ extern void spellbook_slots_for_level(int mode, int i, int row, unsigned char *t
 /* spellbook_fit_priest_slots @ 00013c04: priest twin of spellbook_fit_mage_slots: rebuild the slot row, reset the first two spell entries for clerics, then clamp the memorised (low) and prepared (high) nibbles */
 /* struct NB: defined above */
 
-#define g_member0_priest_spells ((struct NB *)((char *)&B000718e0_iO + 186)) /* STANDIN: view, B000718e0_iO + 0xba */
+#define g_member0_priest_spells ((struct NB *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
 extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern int g_mage_spells_per_level[]; 
 void spellbook_fit_priest_slots(int i, int row)
 {
@@ -96,7 +96,7 @@ void spellbook_fit_priest_slots(int i, int row)
 #undef M000718f5_h2
 /* ---- from src/CODE2/f13de4.c */
 #define NB T2_NB
-#define M000718e0_iO ((struct CH *)&B000718e0_iO)
+#define M000718e0_iO ((struct CH *)&g_party)
 /* spellbook_init_cleric @ 00013de4: reset the priest spell book of party member i for class level lvl */
 #pragma pack(1)
 struct NB { unsigned char lo : 4, hi : 4; };
@@ -188,9 +188,9 @@ void ui_msg_box_wait(char *a, char *b)
 #include "world.h"
 union FX { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short wall : 6, seen : 1, door : 1, rest : 8; };
-#define MAPC ((struct CELL *)&B000698e0_b7)
-extern int B000755d0_ao, B000755d4_ak;
-extern unsigned short B000698e0_b7;
+#define MAPC ((struct CELL *)&g_level_map)
+extern int g_party_x, g_party_y;
+extern unsigned short g_level_map;
 extern void move_step_vector(int *, int *, int, int);
 extern unsigned short level_door_open_state(int);
 extern int move_point_in_hostile(unsigned y, unsigned x, int skip);
@@ -203,8 +203,8 @@ int rest_area_enclosed(void)
 
     step = 0x5000;
     for (a = 0; a < 360; a++) {
-        x.v = B000755d0_ao;
-        y.v = B000755d4_ak;
+        x.v = g_party_x;
+        y.v = g_party_y;
         move_step_vector(&dx, &dy, step, a);
         for (;;) {
             x.v += dx;
@@ -222,20 +222,20 @@ int rest_area_enclosed(void)
 
 /* ---- from src/CODE2/wip/f14100.c */
 extern int rest_area_enclosed(void); /* module prototype */
-/* Round 18: MATCH in module 0x13a78: the party cell is the high word of the int positions B000755d0_ao/B000755d4_ak (recipe 36), and the x distance is abs(ENT_X(k) - x) (the earlier -(x - ENT_X) was a stand-in for the node-count order the high-word read gives). Earlier note: NEAR MISS 293/293, 2 instr: plain abs(ENT_Y - G) for the first distance gives the original load order (G in edx, entity in eax, sub eax,edx); the second distance should load G into eax and compute entity - G in edx then copy (sub edx,eax; mov eax,edx). 36 form combinations and split conditions tried; -(G - E) is the closest */
+/* Round 18: MATCH in module 0x13a78: the party cell is the high word of the int positions g_party_x/g_party_y (recipe 36), and the x distance is abs(ENT_X(k) - x) (the earlier -(x - ENT_X) was a stand-in for the node-count order the high-word read gives). Earlier note: NEAR MISS 293/293, 2 instr: plain abs(ENT_Y - G) for the first distance gives the original load order (G in edx, entity in eax, sub eax,edx); the second distance should load G into eax and compute entity - G in edx then copy (sub edx,eax; mov eax,edx). 36 form combinations and split conditions tried; -(G - E) is the closest */
 /* rest_blocked @ 00014100: may the party rest here? 1 when a monster is near or the spot forbids it */
 #include "world.h"
 int abs(int);
 #pragma intrinsic(abs)
 extern int mon_type_is_hostile(int);
-#define g_map_cell_seen_byte (*(unsigned short *)((char *)&B000698e0_b7 + 1)) /* STANDIN: view, B000698e0_b7 + 0x1 */
-#define g_monster_flags (*(int *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
-#define g_monster0_type (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
-#define g_monster0_cell (*(unsigned short *)((char *)&B00064d80_ay + 12)) /* STANDIN: view, B00064d80_ay + 0xc */
-extern struct ENT B00064d80_ay[];
-#define g_monster0_row (*(short *)((char *)&B00064d80_ay + 2)) /* STANDIN: view, B00064d80_ay + 0x2 */
-#define g_monster0_col (*(short *)((char *)&B00064d80_ay + 6)) /* STANDIN: view, B00064d80_ay + 0x6 */
-extern int g_rest_enclosed, g_level; extern int B000755d0_ao, B000755d4_ak;  extern unsigned short B000698e0_b7; 
+#define g_map_cell_seen_byte (*(unsigned short *)((char *)&g_level_map + 1)) /* STANDIN: view, g_level_map + 0x1 */
+#define g_monster_flags (*(int *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
+#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
+#define g_monster0_cell (*(unsigned short *)((char *)&g_monsters + 12)) /* STANDIN: view, g_monsters + 0xc */
+extern struct ENT g_monsters[];
+#define g_monster0_row (*(short *)((char *)&g_monsters + 2)) /* STANDIN: view, g_monsters + 0x2 */
+#define g_monster0_col (*(short *)((char *)&g_monsters + 6)) /* STANDIN: view, g_monsters + 0x6 */
+extern int g_rest_enclosed, g_level; extern int g_party_x, g_party_y;  extern unsigned short g_level_map; 
 #define ENT(sym, i) (*(&sym + 0) , 0)
 #define ENT_FL(i) (*(int *)((char *)&g_monster_flags + (i) * 0x16))
 #define ENT_ID(i) (*(unsigned short *)((char *)&g_monster0_type + (i) * 0x16))
@@ -246,8 +246,8 @@ int rest_blocked(void)
 {
     int k;
     g_rest_enclosed = 0;
-    if (g_level == 0x1d && ((short *)&B000755d0_ao)[1] > 0x41) return 1;
-    if (g_level == 0xb && ((short *)&B000755d0_ao)[1] >= 4 && ((short *)&B000755d0_ao)[1] <= 7 && ((short *)&B000755d4_ak)[1] >= 7 && ((short *)&B000755d4_ak)[1] <= 0xb) return 0;
+    if (g_level == 0x1d && ((short *)&g_party_x)[1] > 0x41) return 1;
+    if (g_level == 0xb && ((short *)&g_party_x)[1] >= 4 && ((short *)&g_party_x)[1] <= 7 && ((short *)&g_party_y)[1] >= 7 && ((short *)&g_party_y)[1] <= 0xb) return 0;
     if (rest_area_enclosed()) {
         g_rest_enclosed = 1;
         return 0;
@@ -255,8 +255,8 @@ int rest_blocked(void)
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (ENT_FL(k) & 2) continue;
         if (!mon_type_is_hostile(ENT_ID(k))) continue;
-        if (*(int *)((char *)&B000698e0_b7 + ENT_CELL(k) * 2) & 0x40) return 1;
-        if (abs(ENT_Y(k) - ((short *)&B000755d4_ak)[1]) < 0xf && abs(ENT_X(k) - ((short *)&B000755d0_ao)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + ENT_CELL(k) * 2) & 4)) return 1;
+        if (*(int *)((char *)&g_level_map + ENT_CELL(k) * 2) & 0x40) return 1;
+        if (abs(ENT_Y(k) - ((short *)&g_party_y)[1]) < 0xf && abs(ENT_X(k) - ((short *)&g_party_x)[1]) < 0xf && (*(int *)((char *)&g_map_cell_seen_byte + ENT_CELL(k) * 2) & 4)) return 1;
     }
     return 0;
 }
@@ -271,9 +271,9 @@ int rest_blocked(void)
 /* rest_wandering_monster @ 00014228: round 61 lane N blind rewrite */
 struct ENT { union FX y, x; unsigned lo : 24, fb0 : 1, dead : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short w14; };
-extern struct ENT B00064d80_ay[];
-extern unsigned short B000698e0_b7;
-extern int B000755d0_ao, B000755d4_ak;
+extern struct ENT g_monsters[];
+extern unsigned short g_level_map;
+extern int g_party_x, g_party_y;
 extern short move_can_stand_at(int, int, int);
 
 int rest_wandering_monster(void)
@@ -283,36 +283,36 @@ int rest_wandering_monster(void)
     for (k = 0; k < 3; k++) {
         type = B00075618_b1.aa[k];
         for (i = 0; i < B00075618_b1.nent; i++) {
-            if (B00064d80_ay[i].dead) continue;
-            if (MAPC[B00064d80_ay[i].cell].seen) continue;
-            if (B00064d80_ay[i].type != type) continue;
+            if (g_monsters[i].dead) continue;
+            if (MAPC[g_monsters[i].cell].seen) continue;
+            if (g_monsters[i].type != type) continue;
             found = 0;
-            if (abs(B00064d80_ay[i].x.s.i - ((short *)&B000755d0_ao)[1]) > 10 &&
-                abs(B00064d80_ay[i].y.s.i - ((short *)&B000755d4_ak)[1]) > 10) {
-                oy = B00064d80_ay[i].y.v;
-                ox = B00064d80_ay[i].x.v;
-                B00064d80_ay[i].x.v = B000755d0_ao;
-                B00064d80_ay[i].y.v = B000755d4_ak;
-                B00064d80_ay[i].y.s.i++;
-                if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
-                    B00064d80_ay[i].y.v = B000755d4_ak;
-                    B00064d80_ay[i].y.s.i--;
-                    if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
-                        B00064d80_ay[i].x.v = B000755d4_ak;
-                        B00064d80_ay[i].x.s.i--;
-                        if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
-                            B00064d80_ay[i].x.v = B000755d4_ak;
-                            B00064d80_ay[i].x.s.i++;
-                            if (!move_can_stand_at(B00064d80_ay[i].y.v, B00064d80_ay[i].x.v, i)) {
-                                B00064d80_ay[i].x.v = ox;
-                                B00064d80_ay[i].y.v = oy;
+            if (abs(g_monsters[i].x.s.i - ((short *)&g_party_x)[1]) > 10 &&
+                abs(g_monsters[i].y.s.i - ((short *)&g_party_y)[1]) > 10) {
+                oy = g_monsters[i].y.v;
+                ox = g_monsters[i].x.v;
+                g_monsters[i].x.v = g_party_x;
+                g_monsters[i].y.v = g_party_y;
+                g_monsters[i].y.s.i++;
+                if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
+                    g_monsters[i].y.v = g_party_y;
+                    g_monsters[i].y.s.i--;
+                    if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
+                        g_monsters[i].x.v = g_party_y;
+                        g_monsters[i].x.s.i--;
+                        if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
+                            g_monsters[i].x.v = g_party_y;
+                            g_monsters[i].x.s.i++;
+                            if (!move_can_stand_at(g_monsters[i].y.v, g_monsters[i].x.v, i)) {
+                                g_monsters[i].x.v = ox;
+                                g_monsters[i].y.v = oy;
                             } else found = 1;
                         } else found = 1;
                     } else found = 1;
                 } else found = 1;
             }
             if (found) {
-                B00064d80_ay[i].st = 1;
+                g_monsters[i].st = 1;
                 return 1;
             }
         }
@@ -323,7 +323,7 @@ int rest_wandering_monster(void)
 /* ---- from src/CODE2/f143f4.c */
 extern int spell_caster_slot(int mode, int i); /* module prototype */
 #define NB T8_NB
-#define M000718e0_iO ((struct CH *)&B000718e0_iO)
+#define M000718e0_iO ((struct CH *)&g_party)
 /* rest_count_unlearned @ 000143f4: count the spells still to be memorised (priest -> *pm, mage -> *pp) */
 #pragma pack(1)
 struct NB { unsigned char lo : 4, hi : 4; };
@@ -353,7 +353,7 @@ void rest_count_unlearned(int i, int *pm, int *pp)
 /* rest_cast_cure @ 000144d0: memorise spells from a slot: each resting priest/mage learns while charges remain */
 struct SLOT { unsigned char lo : 4, hi : 4; };
 extern void spell_apply_cure(int, int, int), hud_draw_party_panels(int);
-#define g_member0_flags (B000718e0_iO[0].fl)
+#define g_member0_flags (g_party[0].fl)
    extern unsigned char g_portrait_dirty;
 int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 {
@@ -365,8 +365,8 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
         if (!M0007199a_mo[idx].hi) return 0;
         r = 0;
         for (k = 0; k < 4; k++) {
-            if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000) && B000718e0_iO[k].hp != B000718e0_iO[k].maxhp) {
-                while (M0007199a_mo[idx].hi && B000718e0_iO[k].hp < B000718e0_iO[k].maxhp) {
+            if (!(*(unsigned short *)((char *)&g_member0_flags + k * 0x248) & 0xc000) && g_party[k].hp != g_party[k].maxhp) {
+                while (M0007199a_mo[idx].hi && g_party[k].hp < g_party[k].maxhp) {
                     spell_apply_cure(d, k, a);
                     (&g_portrait_dirty)[k] = 1;
                     hud_draw_party_panels(1);
@@ -376,7 +376,7 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
                         *e = g + 0xf0;
                     }
                 }
-                if (B000718e0_iO[k].hp == B000718e0_iO[k].maxhp) (*f)--;
+                if (g_party[k].hp == g_party[k].maxhp) (*f)--;
             }
         }
     }
@@ -411,7 +411,7 @@ int rest_cast_cure(int a, int b, int c, int d, int *e, int *f, int g)
 #include <stdio.h>
 #include <string.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
 int rand(void);
 extern int rest_blocked(void), member_has_class(int, int), ui_confirm_dialogue(char *msg), rest_wandering_monster(void), pf_key_peek(void), pf_key_get(void);
@@ -710,10 +710,10 @@ extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int
 extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), res_string_get(char *, int), gfx_remap_sprite(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char); extern char *str_int_to_dec(int);
 #pragma aux gfx_remap_sprite modify [eax ebx ecx edx esi edi];
-extern struct LSP *B00062b58_ap[6];
+extern struct LSP *g_spellbook_rows[6];
 extern struct LBOX g_spellbook_list_pos[];
-extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *B000758dc_cl; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
-extern unsigned char g_palette[], B00062a30_mJ[256], g_cursor_shapes[], g_held_item_flag;
+extern int g_priest_spells_per_level[1][8], g_draw_page; extern char *g_res_base_hud; /* STANDIN: one char * declaration module-wide (options_drag_palette needs a pointer-typed -oa node; an int node changes its code); the int uses cast it */
+extern unsigned char g_palette[], g_ui_colour_map[256], g_cursor_shapes[], g_held_item_flag;
 extern char g_text_buf[], *g_spell_level_fmt, *g_spell_max_fmt, *g_done; extern short g_held_item;
 void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigned char *mx, int nm)
 {
@@ -728,21 +728,21 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
     int ty;
 
     gfx_set_draw_page(g_draw_page);
-    for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
-    B00062a30_mJ[0x1b] = 0xf1;
-    B00062a30_mJ[0] = 0xf0;
-    text_set_colour(B00062a30_mJ);
+    for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
+    g_ui_colour_map[0x1b] = 0xf1;
+    g_ui_colour_map[0] = 0xf0;
+    text_set_colour(g_ui_colour_map);
     gfx_draw_resource_picture(0, 0, y, 0);
     gfx_draw_resource_picture(0xc8, 0, y + 1, 0);
     for (k = 0; k < 5; k++) {
         if (k == 4 || spell_caster_slot(ch, k) >= 0) {
-            gfx_draw_res(k == sel, 0, k * 0x42 + 5, (int)B000758dc_cl + 0x4a + ch, 0);
+            gfx_draw_res(k == sel, 0, k * 0x42 + 5, (int)g_res_base_hud + 0x4a + ch, 0);
             if (k == 4) text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, g_done, 1);
             else text_draw_centred((k != sel) + 1, k * 0x42 + 6, 0x30, CHAR_REC(k), 1);
         }
     }
     for (lev = 0; lev < 6; lev++) {
-        memset(B00062b58_ap[lev], -1, 0x14);
+        memset(g_spellbook_rows[lev], -1, 0x14);
         m = lev * 10;
         x = g_spellbook_list_pos[lev].x;
         ty = g_spellbook_list_pos[lev].y;
@@ -759,8 +759,8 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
             text_draw_at(x + j * 0xc, ty + 0x19, str_int_to_dec(sk[m + n].lo), 1);
             res_string_get(g_text_buf, nm + lev * 10 + n);
             text_draw_clipped(x + j * 0xc, ty + 0x20, g_text_buf, 1, 0x44);
-            B00062b58_ap[lev][j].id = n;
-            B00062b58_ap[lev][j].cnt = sk[m + n].lo;
+            g_spellbook_rows[lev][j].id = n;
+            g_spellbook_rows[lev][j].cnt = sk[m + n].lo;
             j++;
         }
         x = h0; ty = n; ty = lev; /* STANDIN: dead stores (x and ty are reloaded at the loop top): the read keeps h0 through InsDead, +20 each for x, ty, n, lev in the first rough sort only; deleted by AxeDeadCode */
@@ -768,27 +768,27 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
     pal_load(g_palette, 0, (char *)pal, "COLORS.", 0x100);
     pal_blend_toward(g_palette, 0, 0xec, 6, 3, c);
-    for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
-    B00062a30_mJ[8] = 0xf0;
-    B00062a30_mJ[0x1b] = 0xf1;
-    B00062a30_mJ[0x16] = 0xf2;
-    B00062a30_mJ[0x1a] = 0xf3;
-    B00062a30_mJ[0x12] = 0xf4;
-    B00062a30_mJ[9] = 0xf5;
-    B00062a30_mJ[0x10] = 0xf6;
-    B00062a30_mJ[0xb] = 0xf7;
-    B00062a30_mJ[0xa] = 0xf8;
-    B00062a30_mJ[0x5c] = 0xf9;
-    B00062a30_mJ[0x58] = 0xfa;
-    B00062a30_mJ[0x55] = 0xfb;
-    B00062a30_mJ[0x53] = 0xfc;
-    B00062a30_mJ[0x57] = 0xfd;
-    B00062a30_mJ[0x54] = 0xfe;
-    B00062a30_mJ[0x56] = 0xff;
-    B00062a30_mJ[0x59] = 0xed;
-    B00062a30_mJ[0xd] = 0xee;
-    B00062a30_mJ[0xc] = 0xef;
-    gfx_remap_sprite(0, B00062a30_mJ, g_cursor_shapes);
+    for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
+    g_ui_colour_map[8] = 0xf0;
+    g_ui_colour_map[0x1b] = 0xf1;
+    g_ui_colour_map[0x16] = 0xf2;
+    g_ui_colour_map[0x1a] = 0xf3;
+    g_ui_colour_map[0x12] = 0xf4;
+    g_ui_colour_map[9] = 0xf5;
+    g_ui_colour_map[0x10] = 0xf6;
+    g_ui_colour_map[0xb] = 0xf7;
+    g_ui_colour_map[0xa] = 0xf8;
+    g_ui_colour_map[0x5c] = 0xf9;
+    g_ui_colour_map[0x58] = 0xfa;
+    g_ui_colour_map[0x55] = 0xfb;
+    g_ui_colour_map[0x53] = 0xfc;
+    g_ui_colour_map[0x57] = 0xfd;
+    g_ui_colour_map[0x54] = 0xfe;
+    g_ui_colour_map[0x56] = 0xff;
+    g_ui_colour_map[0x59] = 0xed;
+    g_ui_colour_map[0xd] = 0xee;
+    g_ui_colour_map[0xc] = 0xef;
+    gfx_remap_sprite(0, g_ui_colour_map, g_cursor_shapes);
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
     g_draw_page ^= 1;
     pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
@@ -799,34 +799,34 @@ void spellbook_draw_list(int ch, int sel, int y, int pal, struct NB *sk, unsigne
 /* spellbook_leave_palette @ 00015578: reset the palette and install the identity colour map with the UI colours (gfx_remap_sprite declared with the parameter types of the module's other declaration: with a different prototype the merge aliased it and the #pragma aux, whose name is not macro-expanded, no longer applied to this call) */
 void *memset(void *, int, unsigned);
 extern void gfx_remap_sprite(int, unsigned char *, unsigned char *);
-extern unsigned char g_palette[], B00062a30_mJ[256], g_cursor_shapes[];
+extern unsigned char g_palette[], g_ui_colour_map[256], g_cursor_shapes[];
 void spellbook_leave_palette(void)
 {
     int k;
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
     memset(g_palette, 0, 0x300);
-    for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
-    B00062a30_mJ[0xf0] = 8;
-    B00062a30_mJ[0xf1] = 0x1b;
-    B00062a30_mJ[0xf2] = 0x16;
-    B00062a30_mJ[0xf3] = 0x1a;
-    B00062a30_mJ[0xf4] = 0x12;
-    B00062a30_mJ[0xf5] = 9;
-    B00062a30_mJ[0xf6] = 0x10;
-    B00062a30_mJ[0xf7] = 0xb;
-    B00062a30_mJ[0xf8] = 10;
-    B00062a30_mJ[0xf9] = 0x5c;
-    B00062a30_mJ[0xfa] = 0x58;
-    B00062a30_mJ[0xfb] = 0x55;
-    B00062a30_mJ[0xfc] = 0x53;
-    B00062a30_mJ[0xfd] = 0x57;
-    B00062a30_mJ[0xfe] = 0x54;
-    B00062a30_mJ[0xff] = 0x56;
-    B00062a30_mJ[0xed] = 0x59;
-    B00062a30_mJ[0xee] = 0xd;
-    B00062a30_mJ[0xef] = 0xc;
-    gfx_remap_sprite(0, B00062a30_mJ, g_cursor_shapes);
-    for (k = 0; k < 256; k++) B00062a30_mJ[k] = k;
+    for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
+    g_ui_colour_map[0xf0] = 8;
+    g_ui_colour_map[0xf1] = 0x1b;
+    g_ui_colour_map[0xf2] = 0x16;
+    g_ui_colour_map[0xf3] = 0x1a;
+    g_ui_colour_map[0xf4] = 0x12;
+    g_ui_colour_map[0xf5] = 9;
+    g_ui_colour_map[0xf6] = 0x10;
+    g_ui_colour_map[0xf7] = 0xb;
+    g_ui_colour_map[0xf8] = 10;
+    g_ui_colour_map[0xf9] = 0x5c;
+    g_ui_colour_map[0xfa] = 0x58;
+    g_ui_colour_map[0xfb] = 0x55;
+    g_ui_colour_map[0xfc] = 0x53;
+    g_ui_colour_map[0xfd] = 0x57;
+    g_ui_colour_map[0xfe] = 0x54;
+    g_ui_colour_map[0xff] = 0x56;
+    g_ui_colour_map[0xed] = 0x59;
+    g_ui_colour_map[0xee] = 0xd;
+    g_ui_colour_map[0xef] = 0xc;
+    gfx_remap_sprite(0, g_ui_colour_map, g_cursor_shapes);
+    for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     text_set_colour(0);
 }
 
@@ -837,7 +837,7 @@ void spellbook_leave_palette(void)
 struct LBOX2 { int x, y; };
 struct LSP2 { signed char id, cnt; };
 #define g_spellbook_list_pos ((struct LBOX2 *)g_spellbook_list_pos)
-#define B00062b58_ap ((struct LSP2 **)B00062b58_ap)
+#define g_spellbook_rows ((struct LSP2 **)g_spellbook_rows)
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level)
 extern void gfx_set_clip(int, int, int, int), gfx_draw_picture_part_clip(int, int, int, int, int); extern int res_get(int, int);
 void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names)
@@ -853,13 +853,13 @@ void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, un
         if (d == 0) continue;
         row = x - (g_spellbook_list_pos[lev].x + 0x2d);
         row /= 12;
-        if (B00062b58_ap[lev][row].id == -1) continue;
+        if (g_spellbook_rows[lev][row].id == -1) continue;
         n = 0;
         for (j = 0; j < g_priest_spells_per_level[who][lev]; j++)
-            if (B00062b58_ap[lev][j].id != -1) n += B00062b58_ap[lev][j].cnt;
+            if (g_spellbook_rows[lev][j].id != -1) n += g_spellbook_rows[lev][j].cnt;
         if (n + d > pts[lev]) continue;
-        if (d == -1 && B00062b58_ap[lev][row].cnt == 0) return;
-        B00062b58_ap[lev][row].cnt += d;
+        if (d == -1 && g_spellbook_rows[lev][row].cnt == 0) return;
+        g_spellbook_rows[lev][row].cnt += d;
         x = g_spellbook_list_pos[lev].x + 0x2d + row * 12;
         y = g_spellbook_list_pos[lev].y;
         gfx_set_draw_page(g_draw_page);
@@ -868,10 +868,10 @@ void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, un
         else gfx_draw_picture_part_clip(x, 0, x - 0xc8, 0xc, res_get(font + 1, 0));
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         text_draw_at(x, y + 2, "[-] [+]", 1);
-        text_draw_at(x, y + 0x19, str_int_to_dec(B00062b58_ap[lev][row].cnt), 1);
-        res_string_get(g_text_buf, names + m + B00062b58_ap[lev][row].id);
+        text_draw_at(x, y + 0x19, str_int_to_dec(g_spellbook_rows[lev][row].cnt), 1);
+        res_string_get(g_text_buf, names + m + g_spellbook_rows[lev][row].id);
         text_draw_clipped(x, y + 0x20, g_text_buf, 1, 0x44);
-        base[m + B00062b58_ap[lev][row].id].lo = B00062b58_ap[lev][row].cnt;
+        base[m + g_spellbook_rows[lev][row].id].lo = g_spellbook_rows[lev][row].cnt;
         gfx_page_copy_region(g_draw_page, x, y, 0xc, 0x64);
         return;
     }
@@ -879,7 +879,7 @@ void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, un
 
 
 #undef g_spellbook_list_pos
-#undef B00062b58_ap
+#undef g_spellbook_rows
 #undef g_priest_spells_per_level
 
 /* ---- from src/CODE2/f15984.c */
@@ -934,7 +934,7 @@ extern void spellbook_leave_palette(void); /* module prototype */
 extern void spellbook_adjust_count(int who, int x, int y, int font, struct NB *base, unsigned char *pts, int names); /* module prototype */
 extern void spellbook_palette_peek(int a, int b); /* module prototype */
 extern void spellbook_palette_dim(int f); /* module prototype */
-#define B00062b58_ap ((void **)B00062b58_ap)
+#define g_spellbook_rows ((void **)g_spellbook_rows)
 #define spellbook_draw_list ((void (*)(int, int, int, int, int, int, int))spellbook_draw_list)
 #define spellbook_adjust_count ((void (*)(int, int, int, int, int, int, int))spellbook_adjust_count)
 /* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
@@ -944,7 +944,7 @@ extern int mouse_poll_buttons(void);
 int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
 {
     int k, sel, y, r, x;
-    for (k = 0; k < 6; k++) B00062b58_ap[k] = mem_alloc(0x14);
+    for (k = 0; k < 6; k++) g_spellbook_rows[k] = mem_alloc(0x14);
     spellbook_draw_list(m, cur, a, b, c, d, e);
     for (;;) {
         if (!mouse_poll_buttons()) {
@@ -967,11 +967,11 @@ int spellbook_menu(int m, int cur, int a, int b, int c, int d, int e)
         while (mouse_poll_buttons()) ;
     }
     spellbook_leave_palette();
-    for (k = 0; k < 6; k++) mem_free(B00062b58_ap[k]);
+    for (k = 0; k < 6; k++) mem_free(g_spellbook_rows[k]);
     return sel;
 }
 
-#undef B00062b58_ap
+#undef g_spellbook_rows
 #undef spellbook_draw_list
 #undef spellbook_adjust_count
 /* ---- from src/CODE2/f15bdc.c */
@@ -984,13 +984,13 @@ void spellbook_slots_for_level(int mode, int i, int row, unsigned char *tbl)
     memset(g_spell_slots, 0, 8);
     memmove(g_spell_slots, tbl + row * 8, 8);
     if (mode == 0) {
-        if (B000718e0_iO[i].cls[0] != 1) {
+        if (g_party[i].cls[0] != 1) {
             for (k = 0; k < 8; k++) {
-                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[B000718e0_iO[i].ab[8] * 8 + k];
+                if (g_cleric_slots[row * 8 + k]) g_spell_slots[k] += g_priest_bonus_by_wis[g_party[i].ab[8] * 8 + k];
             }
         }
-    } else if (g_mage_max_level_by_int[B000718e0_iO[i].ab[6]] != 0) {
-        for (k = g_mage_max_level_by_int[B000718e0_iO[i].ab[6]]; k < 8; k++) g_spell_slots[k] = 0;
+    } else if (g_mage_max_level_by_int[g_party[i].ab[6]] != 0) {
+        for (k = g_mage_max_level_by_int[g_party[i].ab[6]]; k < 8; k++) g_spell_slots[k] = 0;
     }
 }
 
@@ -1004,7 +1004,7 @@ extern void spellbook_palette_dim(int f); /* module prototype */
 /* Round 18: spellbook_screen_mage (13 lines): the original keeps r in esi (live across a call) and ok in edi, whose 1 is reused for the constant 1 arguments; ok = 1 at the loop top: 12 lines. */
 /* NEAR MISS module 00015aa4..00015dcf (-oa): spellbook_menu and spellbook_slots_for_level MATCH here; spellbook_screen_mage exits through spellbook_screen_priest's epilogue. Left in both spell screens: the original evaluates spellbook_slots_for_level's row argument (with the spell_caster_slot call inline in the index, which fixes the first-loop r register) before the table ternary, and pushes the two table addresses inside the branches; here the ternary is evaluated first into eax. Tried: row as a statement, if/else with two calls, - ok for - 1. Promote the whole file (dropping f15aa4.c/f15bdc.c) once both match. 2026-11-08: spellbook_screen_priest as an if/else of two spellbook_slots_for_level calls (row expression in both) gives the right size (26 lines left: the original calls spell_caster_slot and loads the row before the class test, here after) */
 #include "chars.h"
-#define B00062b58_ap ((void **)B00062b58_ap)
+#define g_spellbook_rows ((void **)g_spellbook_rows)
 /* spellbook_menu @ 00015aa4: run the six-entry list menu of member m until a valid entry is clicked; returns the entry (4 = cancel) */
 extern void *mem_alloc(int); extern void mem_free(void *);
 extern int mouse_poll_buttons(void);
@@ -1016,7 +1016,7 @@ extern unsigned char g_spell_slots[8], g_cleric_slots[], g_priest_bonus_by_wis[]
 
 /* spellbook_screen_priest near miss (180/176): the first loop result r is kept in ESI in the original (callee-saved) but in EDX here; declaration order and loop phrasing do not change it; otherwise identical */
 /* spellbook_screen_priest @ 00015c84: priest spell memorisation screen for every priest in the party */
-extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *B000758dc_cl;
+extern unsigned char g_paladin_slots[], g_cleric_slots[], g_spell_slots[]; extern char *g_res_base_hud;
 #define CB(i, o) (*(signed char *)(CHAR_REC(i) + (o)))
 #define CW(i, o) (*(short *)(CHAR_REC(i) + (o)))
 int spellbook_screen_priest(void)
@@ -1029,7 +1029,7 @@ int spellbook_screen_priest(void)
             r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(0, k) * 2) - 1;
             if (CB(k, 0x15) == 1) spellbook_slots_for_level(0, k, r, g_paladin_slots);
             else spellbook_slots_for_level(0, k, r, g_cleric_slots);
-            k = spellbook_menu(0, k, (int)B000758dc_cl + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)g_spell_slots, 0x92);
+            k = spellbook_menu(0, k, (int)g_res_base_hud + 0x30, 0xa, (int)(CHAR_REC(k) + 0xba), (int)g_spell_slots, 0x92);
         }
     }
     return ok;
@@ -1052,13 +1052,13 @@ int spellbook_screen_mage(void)
             r = *(short *)(CHAR_REC(k) + 0x20 + spell_caster_slot(1, k) * 2) - 1;
             spellbook_slots_for_level(1, k, r, g_mage_slots);
             if (party_wears_ring(k, 0x48)) g_spell_slots_l3 <<= 1;
-            k = spellbook_menu(1, k, (int)B000758dc_cl + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)g_spell_slots, 0x42);
+            k = spellbook_menu(1, k, (int)g_res_base_hud + 0x32, 0xb, (int)(CHAR_REC(k) + 0x6a), (int)g_spell_slots, 0x42);
         }
     }
     return ok;
 }
 
-#undef B00062b58_ap
+#undef g_spellbook_rows
 #undef CB
 #undef CW
 /* ---- from src/CODE2/f15dd0.c */
@@ -1101,7 +1101,7 @@ void options_load(void)
 /* options_draw @ 00015eec: draw the ten option rows: label k at y = 23 + 30k and the current setting (sliders for 0, 5 and 8, check boxes for the rest) */
 extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), gfx_draw_res(int, int, int, int, int);
 extern int g_draw_page; extern unsigned char g_opt_double_click_speed, g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_distancing, g_opt_sound, g_opt_music, g_opt_palette_intensity, g_opt_step_movement;
-extern char *g_option_labels[]; extern char *B000758dc_cl;
+extern char *g_option_labels[]; extern char *g_res_base_hud;
 void options_draw(void)
 {
     int k, ly, y;
@@ -1110,16 +1110,16 @@ void options_draw(void)
     do {
         text_draw_at(ly, 0xf, g_option_labels[k], 1);
         switch (k) {
-        case 0: gfx_draw_res(0, y, g_opt_double_click_speed * 10 + 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 1: gfx_draw_res(g_opt_floors + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 2: gfx_draw_res(g_opt_ceiling + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 3: gfx_draw_res(g_opt_sky + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 4: gfx_draw_res(g_opt_sprite_dither + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 5: gfx_draw_res(0, y, g_opt_distancing + 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 6: gfx_draw_res(g_opt_sound + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 7: gfx_draw_res(g_opt_music + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 8: gfx_draw_res(0, y, g_opt_palette_intensity * 10 + 0x78, (int)B000758dc_cl + 0x40, 0); break;
-        case 9: gfx_draw_res(g_opt_step_movement + 2, y, 0x78, (int)B000758dc_cl + 0x40, 0); break;
+        case 0: gfx_draw_res(0, y, g_opt_double_click_speed * 10 + 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 1: gfx_draw_res(g_opt_floors + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 2: gfx_draw_res(g_opt_ceiling + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 3: gfx_draw_res(g_opt_sky + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 4: gfx_draw_res(g_opt_sprite_dither + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 5: gfx_draw_res(0, y, g_opt_distancing + 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 6: gfx_draw_res(g_opt_sound + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 7: gfx_draw_res(g_opt_music + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 8: gfx_draw_res(0, y, g_opt_palette_intensity * 10 + 0x78, (int)g_res_base_hud + 0x40, 0); break;
+        case 9: gfx_draw_res(g_opt_step_movement + 2, y, 0x78, (int)g_res_base_hud + 0x40, 0); break;
         }
         ly += 30; k++; y += 30;
     } while (k < 10);
@@ -1135,26 +1135,26 @@ extern void options_draw(void); /* module prototype */
 int rand(void);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page; extern char *B000758dc_cl; extern char *g_min, *g_max; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 void options_draw_background(void)
 {
     int x, y, k;
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
-            gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, B000758dc_cl + 0x35, 0);
+            gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, g_res_base_hud + 0x35, 0);
     for (x = 8; x < 0x138; x += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, x, B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, x, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, x, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, x, g_res_base_hud + 0x35, 0);
     }
     for (y = 0x10; y < 0x180; y += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, y, 0, B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, y, 0x138, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, y, 0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, y, 0x138, g_res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0, 0, B000758dc_cl + 0x35, 0);
-    gfx_draw_res(0xb, 0, 0x138, B000758dc_cl + 0x35, 0);
-    gfx_draw_res(4, 0x180, 0, B000758dc_cl + 0x35, 0);
-    gfx_draw_res(7, 0x180, 0x138, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(8, 0, 0, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, g_res_base_hud + 0x35, 0);
     gfx_draw_frame(0xf, 0x78, 0x18, 0x89, 0x3d);
     gfx_draw_frame(0xa5, 0x78, 0x18, 0xaf, 0x3d);
     gfx_draw_frame(0xff, 0x78, 0x18, 0xbb, 0x3d);
@@ -1165,7 +1165,7 @@ void options_draw_background(void)
     text_draw_right(0xad, 0x122, g_max, 1);
     text_draw_right(0x107, 0x12d, g_max, 1);
     for (k = 0, x = 0xf; k < 10; k++, x += 0x1e)
-        B00062b30_k9[k] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
+        g_ui_saved_strips[k] = gfx_grab_sprite(x, 0x78, 0x19, 0xc8, 0xff);
     options_draw();
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -1174,7 +1174,7 @@ void options_draw_background(void)
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page; extern char *B000758dc_cl; extern char *g_min, *g_max; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
 extern int mouse_poll_buttons(void); extern void pf_video_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
@@ -1190,15 +1190,15 @@ void options_drag_click_speed(void)
         g_opt_double_click_speed = v;
         v *= 10;
         gfx_set_draw_page(g_draw_page);
-        pf_video_blit(0, 0xf, 0x78, B00062b30_k9[0]);
-        gfx_draw_res(1, 0xf, v + 0x78, B000758dc_cl + 0x40, 0);
+        pf_video_blit(0, 0xf, 0x78, g_ui_saved_strips[0]);
+        gfx_draw_res(1, 0xf, v + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xf, 0x78, 0x19, 0xc8);
     }
 }
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page; extern char *B000758dc_cl; extern char *g_min, *g_max; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
 
 extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
@@ -1213,8 +1213,8 @@ void options_drag_palette(void)
         if (v == g_opt_palette_intensity) continue;
         g_opt_palette_intensity = v;
         gfx_set_draw_page(g_draw_page);
-        pf_video_blit(0, 0xff, 0x78, B00062b30_k9[8]);
-        gfx_draw_res(1, 0xff, v * 10 + 0x78, B000758dc_cl + 0x40, 0);
+        pf_video_blit(0, 0xff, 0x78, g_ui_saved_strips[8]);
+        gfx_draw_res(1, 0xff, v * 10 + 0x78, g_res_base_hud + 0x40, 0);
         gfx_page_copy_region(g_draw_page, 0xff, 0x78, 0x19, 0xc8);
         g_cfg[0x6c] = g_opt_palette_intensity;
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
@@ -1231,7 +1231,7 @@ void options_drag_palette(void)
 #include "world.h"
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
-extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *B000758dc_cl;
+extern short g_mouse_col; extern unsigned char g_opt_distancing, g_view_fog_limit; extern int g_draw_page; extern char *g_res_base_hud;
 void options_drag_distancing(void)
 {
     int v;
@@ -1243,8 +1243,8 @@ void options_drag_distancing(void)
         if (v != g_opt_distancing) {
             g_opt_distancing = v;
             gfx_set_draw_page(g_draw_page);
-            pf_video_blit(0, 0xa5, 0x78, B00062b30_k9[5]);
-            gfx_draw_res(1, 0xa5, v + 0x78, (int)B000758dc_cl + 0x40, 0);
+            pf_video_blit(0, 0xa5, 0x78, g_ui_saved_strips[5]);
+            gfx_draw_res(1, 0xa5, v + 0x78, (int)g_res_base_hud + 0x40, 0);
             gfx_page_copy_region(g_draw_page, 0xa5, 0x78, 0x19, 0xc8);
         }
     }
@@ -1267,7 +1267,7 @@ extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_b
 extern void snd_sfx_set_enabled(unsigned char), snd_music_set_enabled(int), snd_music_play_fade(int, int, int), res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_opt_sprite_dither, g_opt_sound, g_opt_music;
-extern int g_draw_page; extern void *B00062b30_k9[10];
+extern int g_draw_page; extern void *g_ui_saved_strips[10];
 void options_screen(void)
 {
     int x, y, i;
@@ -1305,39 +1305,39 @@ void options_screen(void)
         gfx_page_show_back();
         g_draw_page ^= 1;
     }
-    for (i = 0; i < 9; i++) res_sprite_free(B00062b30_k9[i]);
+    for (i = 0; i < 9; i++) res_sprite_free(g_ui_saved_strips[i]);
 }
 
 /* ---- from src/CODE2/f166e8.c */
 /* save_write @ 000166e8: save the game into SAVE.DAT of the save directory under slot name slot (-1: TEMP); 1 on a write error */
 #include <string.h>
 #define g_spellpanel_member ((int *)&g_spellpanel_member)
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 #define pf_file_write ((int (*)(void *, int, int))pf_file_write)
 #pragma pack(1)
 struct G { unsigned char n, cols, maxw, y0, kind; short *slots; unsigned char mask; };
 #pragma pack()
-extern char g_dir_work[], B00062990_ll[160], B00072200_ew[], g_save_slot_names[], B000748ec_bk[], g_npc_member_templates[];
-extern int g_level, B000755d0_ao, B000755d4_ak, g_party_facing, g_see_illusions_count, g_time_of_day, g_missile_count, g_game_clock, g_ambient_level, g_light_boost;
+extern char g_dir_work[], g_save_path[160], g_quest_flags[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
+extern int g_level, g_party_x, g_party_y, g_party_facing, g_see_illusions_count, g_time_of_day, g_missile_count, g_game_clock, g_ambient_level, g_light_boost;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct G g_container_types[];
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
 int save_write(int slot)
 {
     int fh; int t;
-    strcpy(B00062990_ll, g_dir_work);
-    strcat(B00062990_ll, "\\");
-    strcat(B00062990_ll, "SAVE.DAT");
-    pf_file_delete(B00062990_ll);
-    pf_file_close(pf_file_create(B00062990_ll));
-    fh = pf_file_open_rw(B00062990_ll);
+    strcpy(g_save_path, g_dir_work);
+    strcat(g_save_path, "\\");
+    strcat(g_save_path, "SAVE.DAT");
+    pf_file_delete(g_save_path);
+    pf_file_close(pf_file_create(g_save_path));
+    fh = pf_file_open_rw(g_save_path);
     if (fh == -1) return 1;
-    if (slot == -1) strcpy(B00062990_ll, "TEMP");
-    else strcpy(B00062990_ll, g_save_slot_names + slot * 0x32);
-    if (pf_file_write(B00062990_ll, 0x32, fh) != 0x32) {
+    if (slot == -1) strcpy(g_save_path, "TEMP");
+    else strcpy(g_save_path, g_save_slot_names + slot * 0x32);
+    if (pf_file_write(g_save_path, 0x32, fh) != 0x32) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(B00072200_ew, 0x20, fh) != 0x20) {
+    if (pf_file_write(g_quest_flags, 0x20, fh) != 0x20) {
         pf_file_close(fh);
         return 1;
     }
@@ -1345,11 +1345,11 @@ int save_write(int slot)
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&B000755d0_ao, 4, fh) != 4) {
+    if (pf_file_write(&g_party_x, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(&B000755d4_ak, 4, fh) != 4) {
+    if (pf_file_write(&g_party_y, 4, fh) != 4) {
         pf_file_close(fh);
         return 1;
     }
@@ -1398,7 +1398,7 @@ int save_write(int slot)
         pf_file_close(fh);
         return 1;
     }
-    if (pf_file_write(B000748ec_bk, g_missile_count * 0x16, fh) != g_missile_count * 0x16) {
+    if (pf_file_write(g_missiles, g_missile_count * 0x16, fh) != g_missile_count * 0x16) {
         pf_file_close(fh);
         return 1;
     }
@@ -1451,8 +1451,8 @@ int save_write(int slot)
 /* ---- from src/CODE2/f16c68.c */
 /* save_update_fixture_flag @ 00016c68 */
 extern unsigned char *level_find_cell_object(int, int);
-#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
+#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
+#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
  extern int g_view_spin;
 void save_update_fixture_flag(void)
 {
@@ -1465,11 +1465,11 @@ void save_update_fixture_flag(void)
 /* Round 50: defined here, after save_update_fixture_flag, because the original's code for it lies here (0x16cad..0x17070): save_quick_load ends in a call of it (call + ret -> jmp) and StraightenCode pushes the head (entry up to the fh == -1 return) down behind that jump at 0x17938 (recipe 172; srcpos.csv). The body is spliced as save_update_fixture_flag's extent. Matches since round 54 (save_edit_slot_name matched; its 4 extra bytes had moved the head's jne into the body). Written like its twin save_write (the save); the frame (pos, sv, sw, no, lv, t, held, h2 at 0..0x1c) is the reverse declaration order. */
 /* save_read @ 00017938: load the game from SAVE.DAT of the save directory (after the slot name); 1 if it cannot be opened */
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
 extern unsigned char g_spellpanel_open, g_spellpanel_open_1, g_opt_step_movement, g_portrait_dirty, g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3;
-extern char B00062990_ll[160], g_dir_work[], B00072200_ew[], B000748ec_bk[], g_npc_member_templates[];
+extern char g_save_path[160], g_dir_work[], g_quest_flags[], g_missiles[], g_npc_member_templates[];
 extern unsigned char g_item_charges[], g_open_container[]; extern int g_spellpanel_member;
-extern int B000755d0_ao, B000755d4_ak, g_see_illusions_count, g_time_of_day, g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3, g_level, g_pending_story_event, g_missile_count;
+extern int g_party_x, g_party_y, g_see_illusions_count, g_time_of_day, g_member_sheet_mode, g_member_sheet_mode_1, g_member_sheet_mode_2, g_member_sheet_mode_3, g_level, g_pending_story_event, g_missile_count;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count;
 extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
 extern void view_set_facing(int), pf_ticks_set(int), cursor_set_held_item(short, unsigned char), clock_set(int), shade_set_ambient(int), shade_set_boost(int), level_enter(int);
@@ -1480,21 +1480,21 @@ int save_read(void)
     int fh; int r; int i; void *p;
     g_spellpanel_open = 0;
     g_spellpanel_open_1 = 0;
-    strcpy(B00062990_ll, g_dir_work);
-    strcat(B00062990_ll, "\\");
-    strcat(B00062990_ll, "SAVE.DAT");
-    fh = pf_file_open_read(B00062990_ll);
+    strcpy(g_save_path, g_dir_work);
+    strcat(g_save_path, "\\");
+    strcat(g_save_path, "SAVE.DAT");
+    fh = pf_file_open_read(g_save_path);
     if (fh == -1) return 1;
     pf_file_seek(0x32, 0, fh);
-    pf_file_read(B00072200_ew, 0x20, fh);
+    pf_file_read(g_quest_flags, 0x20, fh);
     pf_file_read(&lv, 4, fh);
-    pf_file_read(&B000755d0_ao, 4, fh);
-    pf_file_read(&B000755d4_ak, 4, fh);
+    pf_file_read(&g_party_x, 4, fh);
+    pf_file_read(&g_party_y, 4, fh);
     pf_file_read(&pos, 4, fh);
     view_set_facing(pos);
     if (g_opt_step_movement) {
-        *(unsigned short *)&B000755d0_ao = 0x8000;
-        *(unsigned short *)&B000755d4_ak = 0x8000;
+        *(unsigned short *)&g_party_x = 0x8000;
+        *(unsigned short *)&g_party_y = 0x8000;
     }
     pf_file_read(&g_detect_undead_count, 2, fh);
     pf_file_read(&g_detect_enemies_count, 2, fh);
@@ -1508,7 +1508,7 @@ int save_read(void)
     cursor_set_held_item(held, h2);
     pf_file_read(M000718e0_iO, 0x920, fh);
     pf_file_read(&no, 4, fh);
-    pf_file_read(B000748ec_bk, no * 0x16, fh);
+    pf_file_read(g_missiles, no * 0x16, fh);
     for (i = 0; i < 4; i++) {
         if (M000718e0_iO[i].fl & 0x8000) continue;
         if (M000718e0_iO[i].cls[0] == 1) M000718e0_iO[i].sp |= 4;
@@ -1524,7 +1524,7 @@ int save_read(void)
     }
     pf_file_read(&sw, 4, fh);
     pf_file_read(&sv, 4, fh);
-    if ((r = pf_file_read(B00062990_ll, 0xf, fh)) == 0xf) memmove(g_item_charges, B00062990_ll, r);
+    if ((r = pf_file_read(g_save_path, 0xf, fh)) == 0xf) memmove(g_item_charges, g_save_path, r);
     p = mem_alloc(0x248);
     for (t = 0; t < 10; t++) {
         if ((r = pf_file_read(p, 0x248, fh)) == 0x248) memmove(g_npc_member_templates + r * t, p, r);
@@ -1553,11 +1553,11 @@ int save_read(void)
 
 
 /* ---- from src/CODE2/wip/f17070.c */
-#define B00062b30_k9 ((int *)B00062b30_k9)
+#define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define gfx_grab_sprite ((int (*)(int, int, int, int, int))gfx_grab_sprite)
 #define pf_file_read ((void (*)(char *, int, int))pf_file_read)
 /* save_list_slots matches in module 0x13a78 (round 15): the button coordinates, x = k * 2, y = k * 0x25 + 0x15, y2 = k * 0x25 + 0x1d
-   and the table slot B00062b30_k9[k], are written from the counter, not kept as variables: the loop optimiser makes them
+   and the table slot g_ui_saved_strips[k], are written from the counter, not kept as variables: the loop optimiser makes them
    induction variables and puts their initial stores after the name pointer's (the original order k, ebp, x, y, off, y2);
    `int n, k, fd` gives their frame slots. Earlier note: do-while with k = 0 first put the counter store first. */
 /* save_list_slots @ 00017070: list the ten save-game slots: read each slot name (or EMPTY) and draw the buttons */
@@ -1580,24 +1580,24 @@ void save_list_slots(int a)
             pf_file_read(g_save_slot_names + (k + 1) * 0x32, 0x32, fd);
             pf_file_close(fd);
         }
-        B00062b30_k9[k] = gfx_grab_sprite(k * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
+        g_ui_saved_strips[k] = gfx_grab_sprite(k * 0x25 + 0x1d, 0x64, 0xf, 0xd8, 0xff);
         gfx_draw_res(k * 2, k * 0x25 + 0x15, 0x14, a, 0);
         text_draw_at(k * 0x25 + 0x1d, 0x64, g_save_slot_names + (k + 1) * 0x32, 1);
         k++;
     } while (k < 10);
 }
 
-#undef B00062b30_k9
+#undef g_ui_saved_strips
 #undef gfx_grab_sprite
 #undef pf_file_read
 /* ---- from src/CODE2/f1719c.c */
-#define B00062b30_k9 ((int *)B00062b30_k9)
+#define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_free_slot_images @ 0001719c: free the ten sprite handles */
  
-void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]); }
+void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]); }
 
-#undef B00062b30_k9
+#undef g_ui_saved_strips
 #undef res_sprite_free
 /* ---- from src/CODE2/f171b8.c */
 extern void options_draw(void); /* module prototype */
@@ -1607,7 +1607,7 @@ extern void save_list_slots(int a); /* module prototype */
 int rand(void);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
-extern int g_draw_page; extern char *g_min, *g_max; extern void *B00062b30_k9[10]; extern char *B000758dc_cl;
+extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
 
 void save_draw_slot_screen(int m)
 {
@@ -1615,19 +1615,19 @@ void save_draw_slot_screen(int m)
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
-            gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, (int)B000758dc_cl + 0x35, 0);
+            gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, (int)g_res_base_hud + 0x35, 0);
     for (x = 8; x < 0x138; x += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, x, (int)B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, x, (int)B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, x, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, x, (int)g_res_base_hud + 0x35, 0);
     }
     for (y = 0x10; y < 0x180; y += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, y, 0, (int)B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, y, 0x138, (int)B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, y, 0, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, y, 0x138, (int)g_res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0, 0, (int)B000758dc_cl + 0x35, 0);
-    gfx_draw_res(0xb, 0, 0x138, (int)B000758dc_cl + 0x35, 0);
-    gfx_draw_res(4, 0x180, 0, (int)B000758dc_cl + 0x35, 0);
-    gfx_draw_res(7, 0x180, 0x138, (int)B000758dc_cl + 0x35, 0);
+    gfx_draw_res(8, 0, 0, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0, 0x138, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0x180, 0, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0x180, 0x138, (int)g_res_base_hud + 0x35, 0);
     save_list_slots(m);
     gfx_page_show(g_draw_page);
     g_draw_page ^= 1;
@@ -1639,14 +1639,14 @@ void save_draw_slot_screen(int m)
 /* ---- from src/CODE2/f17378.c */
 /* save_delete_dir_files @ 00017378: delete all files of the current directory through an FCB ("???????????", DOS 13h) */
 #include <string.h>
-extern char B00062b70_ah[48];
+extern char g_fcb_wildcard[48];
 void fcb_delete(char *fcb);
 #pragma aux fcb_delete = 0xb4 0x13 0xcd 0x21 parm [edx] modify [eax];
 void save_delete_dir_files(void)
 {
-    B00062b70_ah[0] = 0;
-    strncpy(B00062b70_ah + 1, "???????????", 11);
-    fcb_delete(B00062b70_ah);
+    g_fcb_wildcard[0] = 0;
+    strncpy(g_fcb_wildcard + 1, "???????????", 11);
+    fcb_delete(g_fcb_wildcard);
 }
 
 /* ---- from src/CODE2/f173a0.c */
@@ -1655,31 +1655,31 @@ void save_delete_dir_files(void)
 #include <dos.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
 #define pf_file_write ((int (*)(void *, int, int))pf_file_write)
-extern char B000628f0_jm[160], B00062850_hl[160], B000627b0_dn[160];
+extern char g_copy_dir_mask[160], g_copy_src_path[160], g_copy_dst_path[160];
 extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char *), pf_file_open_rw(char *);
 extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
 int save_copy_dir(char *src, char *dst)
 {
     struct find_t ff; int size, fh; void *buf;
-    strcpy(B000628f0_jm, src);
-    strcat(B000628f0_jm, "\\*.*");
-    if (_dos_findfirst(B000628f0_jm, 0, &ff)) return 0;
+    strcpy(g_copy_dir_mask, src);
+    strcat(g_copy_dir_mask, "\\*.*");
+    if (_dos_findfirst(g_copy_dir_mask, 0, &ff)) return 0;
     do {
-        strcpy(B00062850_hl, src);
-        strcat(B00062850_hl, "\\");
-        strcat(B00062850_hl, ff.name);
-        size = pf_file_size(B00062850_hl);
-        fh = pf_file_open_read(B00062850_hl);
+        strcpy(g_copy_src_path, src);
+        strcat(g_copy_src_path, "\\");
+        strcat(g_copy_src_path, ff.name);
+        size = pf_file_size(g_copy_src_path);
+        fh = pf_file_open_read(g_copy_src_path);
         if (fh == -1) return 1;
         buf = mem_alloc(size);
         pf_file_read(buf, size, fh);
         pf_file_close(fh);
-        strcpy(B000627b0_dn, dst);
-        strcat(B000627b0_dn, "\\");
-        strcat(B000627b0_dn, ff.name);
-        pf_file_delete(B000627b0_dn);
-        pf_file_close(pf_file_create(B000627b0_dn));
-        fh = pf_file_open_rw(B000627b0_dn);
+        strcpy(g_copy_dst_path, dst);
+        strcat(g_copy_dst_path, "\\");
+        strcat(g_copy_dst_path, ff.name);
+        pf_file_delete(g_copy_dst_path);
+        pf_file_close(pf_file_create(g_copy_dst_path));
+        fh = pf_file_open_rw(g_copy_dst_path);
         if (fh == -1) {
             mem_free(buf);
             return 1;
@@ -1699,31 +1699,31 @@ int save_copy_dir(char *src, char *dst)
 #undef pf_file_write
 /* ---- from src/CODE2/wip/f175cc.c */
 /* Round 54: MATCH in module context: the loop as `key = 0; while (key != 0xd) { ... }` (the do-while had the same code but one temp fewer in the slot sort input, which put key and the hoisted row*4 in each other's slots; sw.py: any single insert at 0-9 / 39-49). */
-/* Round 50 (real 10.0a, 16 compiles + slot trace): the only difference is the frame slots of key (t9) and the hoisted row*4 (t17): sw.py on the trace gives the original order after removing any one of 15 later temps of the slot input (t40 .. t62, among them the loop constants 1 / 0x64 / 0xd / 2 and OFFSET B00062760_fl) or inserting one at input 0..9 / 39..49 (a parity question). Code-neutral rewrites tried, all unchanged (7 lines): first = 1; redraw = 1 / redraw = first = 1 / y in two statements / 0x1d + row*0x25 / != 0 / continue for the Enter test / '\r' / block-scope key / first != 0 / an unused n / a block around the loop / (char)key / strlen into n at either site / the length test as two ifs / the call inside the condition / first set before strcpy / no int* or prototype cast views. This function's 4 extra bytes ([esp+4] for key) are also what keeps save_read's head off: its jne into the body crosses this function. */
+/* Round 50 (real 10.0a, 16 compiles + slot trace): the only difference is the frame slots of key (t9) and the hoisted row*4 (t17): sw.py on the trace gives the original order after removing any one of 15 later temps of the slot input (t40 .. t62, among them the loop constants 1 / 0x64 / 0xd / 2 and OFFSET g_save_name_edit) or inserting one at input 0..9 / 39..49 (a parity question). Code-neutral rewrites tried, all unchanged (7 lines): first = 1; redraw = 1 / redraw = first = 1 / y in two statements / 0x1d + row*0x25 / != 0 / continue for the Enter test / '\r' / block-scope key / first != 0 / an unused n / a block around the loop / (char)key / strlen into n at either site / the length test as two ifs / the call inside the condition / first set before strcpy / no int* or prototype cast views. This function's 4 extra bytes ([esp+4] for key) are also what keeps save_read's head off: its jne into the body crosses this function. */
 /* Round 18: module 0x13a78 is -j (recipe 60): with -ox -oe -oa -ot -j in module context 12 -> 6 lines (key and the row*4 temp slots remain). */
 /* Formerly NEAR MISS (flags -3s -ox -oe -ot -j -w0: the ctype tests read _IsTable with movsx, so plain char is signed in this module), 219 lines from one cause: key and the hoisted row*4 temp swap stack slots ([esp] / [esp+4]; 2 bytes longer). Declaration orders, an explicit offset variable or pointer, assignment forms tried */
 /* save_edit_slot_name @ 000175cc: edit the text line of row row (save-game name): Esc returns 0, Enter copies the edited text back and returns 1; backspace deletes, printable keys append while the text fits (49 chars, 210 pixels); the first key replaces the old text */
 #include <string.h>
 #include <ctype.h>
-#define B00062b30_k9 ((int *)B00062b30_k9)
+#define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define pf_video_blit ((void (*)(int, int, int, int))pf_video_blit)
 #define pf_key_get ((int (*)(void))pf_key_get)
-extern char B00062760_fl[80]; extern int g_draw_page;
+extern char g_save_name_edit[80]; extern int g_draw_page;
 extern void gfx_set_draw_page(unsigned char), text_draw_at(int, int, char *, int), text_draw_char(int, int), gfx_page_copy_region(int, int, int, int, int);
 extern int text_width(char *, int);
 int save_edit_slot_name(char *text, int row)
 {
     int key, y, first, redraw;
     gfx_set_draw_page(g_draw_page);
-    strcpy(B00062760_fl, text);
+    strcpy(g_save_name_edit, text);
     y = row * 0x25 + 0x1d;
     first = 1;
     redraw = first;
     key = 0;
     while (key != 0xd) {
         if (redraw) {
-            pf_video_blit(0, y, 0x64, B00062b30_k9[row]);
-            text_draw_at(y, 0x64, B00062760_fl, 1);
+            pf_video_blit(0, y, 0x64, g_ui_saved_strips[row]);
+            text_draw_at(y, 0x64, g_save_name_edit, 1);
             text_draw_char(0x7c, 1);
             gfx_page_copy_region(g_draw_page, y, 0x64, 0xa, 0xd8);
             redraw = 0;
@@ -1732,25 +1732,25 @@ int save_edit_slot_name(char *text, int row)
         if (key == 0x1b) return 0;
         if (key != 0xd) {
             if (key == 8) {
-                if (strlen(B00062760_fl) > 0) {
+                if (strlen(g_save_name_edit) > 0) {
                     redraw = 1;
-                    B00062760_fl[strlen(B00062760_fl) - 1] = 0;
+                    g_save_name_edit[strlen(g_save_name_edit) - 1] = 0;
                 }
-            } else if (strlen(B00062760_fl) < 0x31 && text_width(B00062760_fl, 1) < 0xd2) {
-                if (first) memset(B00062760_fl, 0, 0x50);
+            } else if (strlen(g_save_name_edit) < 0x31 && text_width(g_save_name_edit, 1) < 0xd2) {
+                if (first) memset(g_save_name_edit, 0, 0x50);
                 if (isalnum(key) || isspace(key) || ispunct(key)) {
                     redraw = 1;
-                    B00062760_fl[strlen(B00062760_fl)] = key;
+                    g_save_name_edit[strlen(g_save_name_edit)] = key;
                 }
             }
             first = 0;
         }
     }
-    strcpy(text, B00062760_fl);
+    strcpy(text, g_save_name_edit);
     return 1;
 }
 
-#undef B00062b30_k9
+#undef g_ui_saved_strips
 #undef pf_video_blit
 #undef pf_key_get
 /* ---- from src/CODE2/f177a0.c */
@@ -1789,7 +1789,7 @@ extern int save_copy_dir(char *src, char *dst); /* module prototype */
 /* save_quick_load @ 00017874: prepare the save directory SAVE00: chdir into it (or report), back to the game directory, then copy the current game into it and continue with save_read (tail call, falls through). save_read is defined after save_update_fixture_flag (round 50) */
 #include <direct.h>
 #include <string.h>
-extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char B00062990_ll[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
+extern unsigned char g_spellpanel_open, g_spellpanel_open_1; extern int pf_file_open_read(char *); extern char g_save_path[160], g_save_dir_template[], g_dir_work[], *g_quick_restore_failed, *g_dos_dir_error, *g_restore_no_space;
 extern void hud_msg_post(char *), sys_fatal(char *); extern int save_read(void);
 void save_quick_load(void)
 {
@@ -1820,18 +1820,18 @@ extern void save_draw_slot_screen(int m); /* module prototype */
 extern void save_delete_dir_files(void); /* module prototype */
 extern int save_copy_dir(char *src, char *dst); /* module prototype */
 extern int save_edit_slot_name(char *text, int row); /* module prototype */
-#define B00062b30_k9 ((int *)B00062b30_k9)
+#define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_screen_save @ 000179e0: the save-game screen: pick a slot, confirm, create the directory and write the game; 2 = right-click cancel */
 int mkdir(const char *); int chdir(const char *);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
 extern int mouse_poll_buttons(void);
-extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *B000758dc_cl;
+extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;
 int save_screen_save(void)
 {
     int x, y, cx, r, n, k;
     r = 0;
-    save_draw_slot_screen((int)B000758dc_cl + 0x41);
+    save_draw_slot_screen((int)g_res_base_hud + 0x41);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -1844,7 +1844,7 @@ int save_screen_save(void)
         x /= 0x25;
         gfx_set_draw_page(g_draw_page);
         cx = x * 0x25 + 0x15;
-        gfx_draw_res(x * 2 + 1, cx, 0x14, (int)B000758dc_cl + 0x41, 0);
+        gfx_draw_res(x * 2 + 1, cx, 0x14, (int)g_res_base_hud + 0x41, 0);
         gfx_page_copy_region(g_draw_page, cx, 0x14, 0x19, 0x48);
         if (save_edit_slot_name(g_save_slot_names + (x + 1) * 0x32, x)) {
             n = x + 1;
@@ -1867,28 +1867,28 @@ int save_screen_save(void)
         }
         break;
     }
-    for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
+    for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]);
     return r;
 }
 
-#undef B00062b30_k9
+#undef g_ui_saved_strips
 #undef res_sprite_free
 /* ---- from src/CODE2/f17b94.c */
 extern void save_draw_slot_screen(int m); /* module prototype */
 extern void save_delete_dir_files(void); /* module prototype */
 extern int save_copy_dir(char *src, char *dst); /* module prototype */
 extern int save_read(void); /* module prototype */
-#define B00062b30_k9 ((int *)B00062b30_k9)
+#define g_ui_saved_strips ((int *)g_ui_saved_strips)
 #define res_sprite_free ((void (*)(int))res_sprite_free)
 /* save_screen_load @ 00017b94: the load-game screen: pick a slot and restore it; 1 when the slot is missing, 2 = right-click cancel */
 int chdir(const char *);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_copy_region(int, int, int, int, int), sys_fatal(char *);
 extern int mouse_poll_buttons(void);
-extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *B000758dc_cl;
+extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
 int save_screen_load(void)
 {
     int x, y, cx, r, n, k;
-    save_draw_slot_screen((int)B000758dc_cl + 0x64);
+    save_draw_slot_screen((int)g_res_base_hud + 0x64);
     while (1) {
         while (mouse_poll_buttons()) ;
         while (!mouse_poll_buttons()) ;
@@ -1901,7 +1901,7 @@ int save_screen_load(void)
         x /= 0x25;
         gfx_set_draw_page(g_draw_page);
         cx = x * 0x25 + 0x15;
-        gfx_draw_res(x * 2 + 1, cx, 0x14, (int)B000758dc_cl + 0x64, 0);
+        gfx_draw_res(x * 2 + 1, cx, 0x14, (int)g_res_base_hud + 0x64, 0);
         n = x + 1;
         gfx_page_copy_region(g_draw_page, cx, 0x14, 0x19, 0x48);
         g_save_dir_template[4] = n / 10 + '0';
@@ -1914,17 +1914,17 @@ int save_screen_load(void)
         g_save_dir_template[6] = '\\';
         if (r != 1) {
             r = save_read();
-            for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
+            for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]);
             return r;
         }
         sys_fatal(g_restore_no_space);
     }
     r = 1;
-    for (k = 0; k < 10; k++) res_sprite_free(B00062b30_k9[k]);
+    for (k = 0; k < 10; k++) res_sprite_free(g_ui_saved_strips[k]);
     return r;
 }
 
-#undef B00062b30_k9
+#undef g_ui_saved_strips
 #undef res_sprite_free
 /* ---- from src/CODE2/f17d44.c */
 #define gfx_set_draw_page ((void (*)(int))gfx_set_draw_page)
@@ -1932,7 +1932,7 @@ int save_screen_load(void)
 int rand(void);
 extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern int mouse_poll_buttons(void);
- extern char *B000758dc_cl;
+ extern char *g_res_base_hud;
 extern short g_mouse, g_mouse_col;
 int ui_confirm_dialogue(char *msg)
 {
@@ -1940,22 +1940,22 @@ int ui_confirm_dialogue(char *msg)
     gfx_set_draw_page(*(unsigned char *)&g_draw_page); /* STANDIN: byte views of the int page flag; the address taken keeps this function without a g_draw_page -oa node */
     for (x = 0xa0; x < 0xf0; x += 0x10)
         for (y = 0x20; y < 0x120; y += 8)
-            gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, (int)B000758dc_cl + 0x35, 0);
+            gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, (int)g_res_base_hud + 0x35, 0);
     for (y = 0x20; y < 0x118; y += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, (int)B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, (int)B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, (int)g_res_base_hud + 0x35, 0);
     }
     for (x = 0xb0; x < 0xe0; x += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0x20, (int)B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x118, (int)B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0x20, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x118, (int)g_res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0xa0, 0x20, (int)B000758dc_cl + 0x35, 0);
-    gfx_draw_res(0xb, 0xa0, 0x118, (int)B000758dc_cl + 0x35, 0);
-    gfx_draw_res(4, 0xe0, 0x20, (int)B000758dc_cl + 0x35, 0);
-    gfx_draw_res(7, 0xe0, 0x118, (int)B000758dc_cl + 0x35, 0);
+    gfx_draw_res(8, 0xa0, 0x20, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0xa0, 0x118, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0xe0, 0x20, (int)g_res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0xe0, 0x118, (int)g_res_base_hud + 0x35, 0);
     text_draw_centred(0xaa, 0x20, 0x100, msg, 1);
-    gfx_draw_res(0, 0xc8, 0x60, (int)B000758dc_cl + 0x63, 0);
-    gfx_draw_res(2, 0xc8, 0xb0, (int)B000758dc_cl + 0x63, 0);
+    gfx_draw_res(0, 0xc8, 0x60, (int)g_res_base_hud + 0x63, 0);
+    gfx_draw_res(2, 0xc8, 0xb0, (int)g_res_base_hud + 0x63, 0);
     gfx_page_show(g_draw_page);
     *(unsigned char *)&g_draw_page ^= 1;
     gfx_page_show_back();
@@ -1965,14 +1965,14 @@ int ui_confirm_dialogue(char *msg)
         while (!mouse_poll_buttons());
         if (g_mouse < 0xc8 || g_mouse > 0xe0) continue;
         if (g_mouse_col >= 0x60 && g_mouse_col < 0x90) {
-            gfx_draw_res(1, 0xc8, 0x60, (int)B000758dc_cl + 0x63, 0);
+            gfx_draw_res(1, 0xc8, 0x60, (int)g_res_base_hud + 0x63, 0);
             gfx_page_show(g_draw_page);
             *(unsigned char *)&g_draw_page ^= 1;
             gfx_set_draw_page(*(unsigned char *)&g_draw_page);
             return 0;
         }
         if (g_mouse_col >= 0xb0 && g_mouse_col < 0xe0) {
-            gfx_draw_res(3, 0xc8, 0xb0, (int)B000758dc_cl + 0x63, 0);
+            gfx_draw_res(3, 0xc8, 0xb0, (int)g_res_base_hud + 0x63, 0);
             gfx_page_show(g_draw_page);
             *(unsigned char *)&g_draw_page ^= 1;
             gfx_set_draw_page(*(unsigned char *)&g_draw_page);
@@ -2004,8 +2004,8 @@ extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, i
 extern void pal_fade_in(unsigned char *, int, int, int, int, int);
 extern void automap_screen(int), level_save_work(int), game_exit(int);
 extern int mouse_poll_buttons(void);
-extern short g_mouse, g_mouse_col, g_menu_request, B0006457c_bO; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
-extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *B000758dc_cl;
+extern short g_mouse, g_mouse_col, g_menu_request, g_pause_requested; extern unsigned char g_level_save_inhibit, g_ui_screen, g_frame_recapture;
+extern char *g_menu_entries[], *g_restore_failed, *g_save_no_space, *g_quit_prompt;  extern char *g_res_base_hud;
 void game_menu(void)
 {
     int k; int cur; int old; int pb; int redraw; int px; int save; int o; int w; void *img; /* STANDIN: img declared last (frame slot order img, redraw, save) */
@@ -2027,7 +2027,7 @@ void game_menu(void)
             gfx_set_draw_page(g_draw_page);
             old = g_mouse_col / 0x28;
             for (k = 0; k < 8; k++) {
-                gfx_draw_res(old == k, 0, k * 0x28, (int)B000758dc_cl + 0x49, 0);
+                gfx_draw_res(old == k, 0, k * 0x28, (int)g_res_base_hud + 0x49, 0);
                 text_draw_centred(0x1b, k * 0x28, 0x28, g_menu_entries[k], 1);
             }
             redraw = 0;
@@ -2039,9 +2039,9 @@ void game_menu(void)
             o = old;
             old = cur;
             gfx_set_draw_page(g_draw_page);
-            gfx_draw_res(0, 0, o * 0x28, (int)B000758dc_cl + 0x49, 0);
+            gfx_draw_res(0, 0, o * 0x28, (int)g_res_base_hud + 0x49, 0);
             text_draw_centred(0x1b, o * 0x28, 0x28, g_menu_entries[o], 1);
-            gfx_draw_res(1, 0, cur * 0x28, (int)B000758dc_cl + 0x49, 0);
+            gfx_draw_res(1, 0, cur * 0x28, (int)g_res_base_hud + 0x49, 0);
             text_draw_centred(0x1b, cur * 0x28, 0x28, g_menu_entries[cur], 1);
             gfx_page_copy_region(g_draw_page, 0, o * 0x28, 0x40, 0x28);
             gfx_page_copy_region(g_draw_page, 0, cur * 0x28, 0x40, 0x28);
@@ -2051,10 +2051,10 @@ void game_menu(void)
         o = old;
         old = g_mouse_col / w;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_res(0, 0, o * 0x28, (int)B000758dc_cl + 0x49, 0);
+        gfx_draw_res(0, 0, o * 0x28, (int)g_res_base_hud + 0x49, 0);
         text_draw_centred(0x1b, o * 0x28, w, g_menu_entries[o], 1);
         w *= old;
-        gfx_draw_res(2, 0, w, (int)B000758dc_cl + 0x49, 0);
+        gfx_draw_res(2, 0, w, (int)g_res_base_hud + 0x49, 0);
         text_draw_centred(0x1b, w, 0x28, g_menu_entries[old], 1);
         gfx_page_copy_region(g_draw_page, 0, o * 0x28, 0x40, 0x28);
         gfx_page_copy_region(g_draw_page, 0, w, 0x40, 0x28);
@@ -2151,7 +2151,7 @@ void game_menu(void)
     g_menu_request = 0;
     g_ui_screen = save;
     clock_state_pop();
-    B0006457c_bO = 0;
+    g_pause_requested = 0;
 }
 
 /* ---- module data _DATA 00056098-0005669c (docs/data/dataown.CODE2.csv: inferred), generated by tools/data2c.py */

@@ -2,10 +2,10 @@
 /* ---- from build/var/mod/parts/p15d90.c */
 /* Round 24: matches only under -ol; module 0x15d90 needs chargen_assign_start_equipment under the same set. Without -ol the first difference is the register of the hoisted C0 address (edx here, eax in the original; C0 and C1 addresses CSEd into the common dominator of both else branches): an allocation tie, no lever found (modmat: -oa, -oi, -or, -oc change nothing) */
 #include "records.h"
-extern struct PC B000367f8_eu[4];
-#define g_chargen_party_class0 ((signed char *)((char *)&B000367f8_eu + 21)) /* STANDIN: view, B000367f8_eu + 0x15 */
-#define g_chargen_party_class1 ((signed char *)((char *)&B000367f8_eu + 22)) /* STANDIN: view, B000367f8_eu + 0x16 */
-#define g_chargen_party_class2 ((signed char *)((char *)&B000367f8_eu + 23)) /* STANDIN: view, B000367f8_eu + 0x17 */
+extern struct PC g_chargen_party[4];
+#define g_chargen_party_class0 ((signed char *)((char *)&g_chargen_party + 21)) /* STANDIN: view, g_chargen_party + 0x15 */
+#define g_chargen_party_class1 ((signed char *)((char *)&g_chargen_party + 22)) /* STANDIN: view, g_chargen_party + 0x16 */
+#define g_chargen_party_class2 ((signed char *)((char *)&g_chargen_party + 23)) /* STANDIN: view, g_chargen_party + 0x17 */
 
 #define C0 g_chargen_party_class0[p * 0x248]
 #define C1 g_chargen_party_class1[p * 0x248]
@@ -49,9 +49,9 @@ int chargen_class_combo(int p)
 extern int chargen_class_combo(int p); /* module prototype */
 /* Round 33: matches in module 0x15d90 under the module set -ol with cls initialised at the declaration (first-definition tie, recipe 96) and the record offset written p * 0x248 + k * 2 like the other stores (the k-loop address node moves the 320-savings tie of the x*0x41 tail sum); found with the 9.5b trace (tietrace class B -> A). Round 24: matched only without -ol. Under -ol (chargen_class_combo needs it) the first difference is cls in ecx and r*0xa8 in esi (original: cls esi), then the *0x41 sum register: identical instructions, an allocation tie; block-scoped k/r/cls (1 real) and modmat -oa/-oi/-or/-oc change nothing */
 struct T { short a, b, c, d, w[10]; };
- extern unsigned char *B00037128_eu; extern struct T g_start_equipment[][6];  
+ extern unsigned char *g_chargen_item_types; extern struct T g_start_equipment[][6];  
 #define W(a, o) (*(short *)((a) + (o)))
-void chargen_assign_start_equipment(void) { int k, r, cls = 0, p, m; for (p = 0; p < 2; p++) { r = chargen_class_combo(p); cls = B000367f8_eu[p].race; B000367f8_eu[p].inv[14] = g_start_equipment[r][cls].c; B000367f8_eu[p].inv[15] = g_start_equipment[r][cls].d; B000367f8_eu[p].inv[16] = g_start_equipment[r][cls].b; B000367f8_eu[p].inv[17] = g_start_equipment[r][cls].a; for (k = 0; k < 10; k++) B000367f8_eu[p].inv[k] = g_start_equipment[r][cls].w[k]; } if (chargen_class_combo(0) == chargen_class_combo(1) && B000367f8_eu[0].race == B000367f8_eu[1].race) for (m = 0; m < 10; m++) if (B00037128_eu[B000367f8_eu[1].inv[m] * 0x41 + 0x2f] == 1) B000367f8_eu[1].inv[m] = -1; }
+void chargen_assign_start_equipment(void) { int k, r, cls = 0, p, m; for (p = 0; p < 2; p++) { r = chargen_class_combo(p); cls = g_chargen_party[p].race; g_chargen_party[p].inv[14] = g_start_equipment[r][cls].c; g_chargen_party[p].inv[15] = g_start_equipment[r][cls].d; g_chargen_party[p].inv[16] = g_start_equipment[r][cls].b; g_chargen_party[p].inv[17] = g_start_equipment[r][cls].a; for (k = 0; k < 10; k++) g_chargen_party[p].inv[k] = g_start_equipment[r][cls].w[k]; } if (chargen_class_combo(0) == chargen_class_combo(1) && g_chargen_party[0].race == g_chargen_party[1].race) for (m = 0; m < 10; m++) if (g_chargen_item_types[g_chargen_party[1].inv[m] * 0x41 + 0x2f] == 1) g_chargen_party[1].inv[m] = -1; }
 
 #undef W
 

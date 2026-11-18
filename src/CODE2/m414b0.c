@@ -1,21 +1,21 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-struct SKY **B0007b764_fp;
-short B0007b750_el[10];
+struct SKY **g_sky_sets;
+short g_sky_tile_base[10];
 /* BSS end */
 /* Module: view_draw_sky, shade_build_indoor, shade_build_table, shade_build_fog, light_party_boost, shade_set_ambient, shade_set_boost, sky_hourly_update */
 /* ---- from build/var/mod/parts/p414b0.c */
 /* view_draw_sky @ 000414b0: draw the outdoor sky for sky set n: the cloud band (random tiles, darker at night) then the sky pictures (sun, moon, mountains) placed by the view angle, wrapping round 360 degrees */
 #include "world.h"
 struct SKY { short id, ang, w, y; };
-extern short B0007b750_el[10]; extern struct SKY **B0007b764_fp; extern int g_party_facing; extern unsigned char g_shade_level;
+extern short g_sky_tile_base[10]; extern struct SKY **g_sky_sets; extern int g_party_facing; extern unsigned char g_shade_level;
 extern void gfx_set_clip(int, int, int, int), gfx_draw_res_mono(int, int, int, int, int, unsigned char), gfx_draw_res_mono_clipped(int, int, int, int, int, unsigned char);
 extern void srand(unsigned); extern unsigned rand(void); extern int pf_ticks(void);
 void view_draw_sky(int n)
 {
     int i, y, x; struct SKY *sky; int a, base, sh, pic;
-    base = B0007b750_el[n];
-    sky = B0007b764_fp[n];
+    base = g_sky_tile_base[n];
+    sky = g_sky_sets[n];
     gfx_set_clip(4, 0x20, 0x83, 0x11f);
     srand(g_party_facing);
     if (g_shade_level <= 8) {
@@ -62,7 +62,7 @@ void view_draw_sky(int n)
 
 /* ---- from build/var/mod/parts/p418b4.c */
 /* shade_build_indoor @ 000418b4: build the shading table for the indoor light level lvl: per distance step the dithered shade pair, full darkness (8) beyond the view distance, and the floor/ceiling fade bytes for the near half */
-extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short *B000758c4_j7; extern unsigned short g_view_far_shade;
+extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
 extern signed char g_view_row_shade_rev[], g_view_row_shade[];
 void shade_build_indoor(int lvl)
 {
@@ -87,7 +87,7 @@ void shade_build_indoor(int lvl)
         v = c2;
         v <<= 8;
         v += c1;
-        B000758c4_j7[i] = v;
+        g_shade_table[i] = v;
         if (i < 0x80) {
             if (c1 > 8) c1 = 8;
             g_view_row_shade_rev[0x7f - i] = c1;
@@ -100,7 +100,7 @@ void shade_build_indoor(int lvl)
 /* ---- from build/var/mod/parts/p41a14.c */
 /* shade_build_table @ 00041a14: build the distance shading table for light level lvl and darkness dark (0..8): per distance step the two shade indices (dithered pair), the floor and ceiling fade bytes */
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short g_light_level_scale[];
-extern short *B000758c4_j7; extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
+extern short *g_shade_table; extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
 void shade_build_table(int lvl, int dark)
 {
     int i, n1, v, l1, t, d1, sub, a, b; signed char c1, c2;
@@ -133,7 +133,7 @@ void shade_build_table(int lvl, int dark)
         v = c2;
         v <<= 8;
         v += c1;
-        B000758c4_j7[i] = v;
+        g_shade_table[i] = v;
         if (c1 > 8) c1 = 8;
         if (i >= 0x46 && i < 0xc6) g_view_row_shade_rev_mid[i] = c1;
         if (i >= 0x32 && i < 0xb2) g_view_row_shade_rev[0x7f - (i - 0x32)] = c1;
@@ -143,7 +143,7 @@ void shade_build_table(int lvl, int dark)
 
 /* ---- from build/var/mod/parts/p41c58.c */
 /* shade_build_fog @ 00041c58: build the fog shading table for fog density p: clear near band, solid fog far band, a linear ramp between (dithered pairs), and the matching floor/ceiling fade bytes */
-extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern short *B000758c4_j7; extern unsigned short g_view_far_shade;
+extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
 extern signed char g_view_row_shade_rev[], g_view_row_shade[];
 void shade_build_fog(int p)
 {
@@ -170,7 +170,7 @@ void shade_build_fog(int p)
         v = c2;
         v <<= 8;
         v |= c1;
-        B000758c4_j7[i] = v;
+        g_shade_table[i] = v;
     }
     g_view_far_shade = v;
     s = a * 5;
@@ -188,9 +188,9 @@ void shade_build_fog(int p)
 
 /* ---- from build/var/mod/parts/p41e74.c */
 /* light_party_boost @ 00041e74: 8 if a living party member carries a light (status bits 0x402), else 0; debug-info module */
-extern unsigned char B000718e0_iO[];
-#define g_member0_effects ((unsigned short *)((char *)&B000718e0_iO + 306)) /* STANDIN: view, B000718e0_iO + 0x132 */
-#define g_member0_flags ((unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
+extern unsigned char g_party[];
+#define g_member0_effects ((unsigned short *)((char *)&g_party + 306)) /* STANDIN: view, g_party + 0x132 */
+#define g_member0_flags ((unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 int light_party_boost(void)
 {
@@ -239,7 +239,7 @@ void sky_hourly_update(void)
     g_time_of_day = ((unsigned)h << 16) + (g_time_of_day & 0xffff);
     if (h != g_sky_last_hour) {
         if (B00075618_b1.solo != 0xff) {
-            p = ((unsigned short **)B0007b764_fp)[B00075618_b1.solo];
+            p = ((unsigned short **)g_sky_sets)[B00075618_b1.solo];
             if (g_hour_light_level[h] < 10) {
                 p[0] = 0x18;
                 g_sky_sun_picture = -1;

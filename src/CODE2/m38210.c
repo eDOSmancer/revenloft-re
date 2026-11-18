@@ -1,6 +1,6 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-char *B000770f0_a0;
+char *g_snd_cfg;
 /* BSS end */
 /* Module: snd_music_load_timbres, snd_music_init, snd_music_shutdown, snd_music_find_timbre, snd_music_read_block, snd_music_free_block, snd_music_volume_scaled,
    snd_music_load_song, snd_music_release_song, snd_music_release_all, snd_music_set_res_type, snd_music_set_alt_offset, snd_music_start, snd_music_start_fade_in,
@@ -43,7 +43,7 @@ extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int), 
 extern int g_snd_music_ready, g_snd_seq_buf_seg, g_snd_sfx_ready, g_snd_music_driver, g_snd_state_size, g_snd_state_buf_seg[], g_snd_timbre_cache_size, g_snd_timbre_cache_seg;
 extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[], g_snd_timbre_cache_sel;
 extern void *g_snd_seq_buf, *g_snd_state_buf[], *g_snd_timbre_cache;
-extern char *g_cfg, *B000770f0_a0;
+extern char *g_cfg, *g_snd_cfg;
 #pragma aux (cdecl) ail_lx_load;
 #pragma aux (cdecl) ail_startup;
 #pragma aux (cdecl) ail_shutdown;
@@ -115,8 +115,8 @@ void snd_music_init(char *name, int a, int b, int c, int d)
         }
         ail_define_timbre_cache_decl(g_snd_music_driver, g_snd_timbre_cache, g_snd_timbre_cache_size);
     }
-    B000770f0_a0 = g_cfg;
-    if (((struct SNDCFG *)B000770f0_a0)->mode && ((struct SNDCFG *)B000770f0_a0)->mode != 3) snd_music_load_timbres();
+    g_snd_cfg = g_cfg;
+    if (((struct SNDCFG *)g_snd_cfg)->mode && ((struct SNDCFG *)g_snd_cfg)->mode != 3) snd_music_load_timbres();
     g_snd_music_ready = 1;
 }
 
@@ -185,7 +185,7 @@ void snd_music_free_block(void *p) { if (g_snd_music_ready && p) mem_free(p); }
 extern int g_snd_music_volume;
 int snd_music_volume_scaled(void)
 {
-    B000770f0_a0 = g_cfg;
+    g_snd_cfg = g_cfg;
     if (*(short *)(g_cfg + 0x32) == 3) return (g_snd_music_volume * 0x5a + 0x32) / 100;
     return g_snd_music_volume;
 }
@@ -274,7 +274,7 @@ void snd_music_start(int k)
     g_snd_cur_song = k;
     g_snd_cur_handle = g_snd_song_handle[k];
     if (g_snd_cur_handle == -1 || k == -1) return;
-    B000770f0_a0 = g_cfg;
+    g_snd_cfg = g_cfg;
     if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
@@ -306,7 +306,7 @@ void snd_music_start_fade_in(int k, int t)
     ail_set_sequence_tempo(g_snd_music_driver, g_snd_cur_handle, g_snd_music_tempo, 0);
     ail_start_sequence(g_snd_music_driver, g_snd_cur_handle);
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
-    B000770f0_a0 = g_cfg;
+    g_snd_cfg = g_cfg;
     if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, t);
@@ -330,14 +330,14 @@ void snd_music_switch(int k, int t)
         snd_music_start_fade_in(k, t);
         return;
     }
-    B000770f0_a0 = g_cfg;
+    g_snd_cfg = g_cfg;
     if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
     else vol = g_snd_music_volume;
     ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);
     ail_resume_sequence(g_snd_music_driver, g_snd_cur_handle);
     if (t) {
         ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, 0, 0);
-        B000770f0_a0 = g_cfg;
+        g_snd_cfg = g_cfg;
         if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
         else vol = g_snd_music_volume;
         ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, t);
@@ -475,7 +475,7 @@ void snd_music_set_volume(int v)
     if (g_snd_music_volume == v) return;
     g_snd_music_volume = v;
     if (g_snd_music_ready && g_snd_cur_song != -1 && ail_sequence_volume(g_snd_music_driver, g_snd_cur_handle) == 0x64) {
-        B000770f0_a0 = g_cfg;
+        g_snd_cfg = g_cfg;
         if (*(short *)(g_cfg + 0x32) == 3) vol = (g_snd_music_volume * 0x5a + 0x32) / 100;
         else vol = g_snd_music_volume;
         ail_set_sequence_volume(g_snd_music_driver, g_snd_cur_handle, vol, 0);

@@ -1,13 +1,13 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-short B0006457c_bO;
-short B0006457a_ay;
-short B00064578_eP;
-short B00064576_dR;
-short B00064574_eL;
-short B00064572_eN;
-short B00064570_dX;
-unsigned char B000640b0_h3[1216];
+short g_pause_requested;
+short g_move_limit_5;
+short g_move_limit_4;
+short g_move_limit_3;
+short g_move_limit_2;
+short g_move_limit_1;
+short g_move_limit;
+unsigned char g_monster_dir_rank[1216];
 /* BSS end */
 /* Module: mon_pick_heading, mon_wander_next_target, mon_think_type8_stalker, mon_think_type15_static, mon_step_toward_party, mon_move_ambient, mon_is_repelled,
    mon_think, mon_move, world_step */
@@ -17,48 +17,48 @@ unsigned char B000640b0_h3[1216];
    and one copy out and back on dx (dx / dy / sx tie at savings 58; tietrace forced order dx, dy, sx = MATCH). */
 #include <stdlib.h>
 void *memset(void *, int, unsigned);
-extern unsigned char B000640b0_h3[1216];
+extern unsigned char g_monster_dir_rank[1216];
 int mon_pick_heading(int px, int py, int r, int n)
 {
     int k; int dx; int dy; int j; int sx; int sy;
-    memset(B000640b0_h3, 0, 8);
+    memset(g_monster_dir_rank, 0, 8);
     dy = py >> 16;
     dx = px >> 16;
     { int c; c = dx; dx = c; } /* STANDIN: copy out and back, dx +4 savings: dx sorts ahead of dy / sx at 58 and takes EBX (original dy ECX, dx EBX, sx ESI) */
     sy = dy < 0 ? -1 : dy > 0;
     sx = dx < 0 ? -1 : dx > 0;
     if (dx == 0) {
-        if (sy == -1) { B000640b0_h3[4] = 3; B000640b0_h3[6] = 2; B000640b0_h3[2] = 1; }
-        else if (sy == 1) { B000640b0_h3[0] = 3; B000640b0_h3[6] = 2; B000640b0_h3[2] = 1; }
+        if (sy == -1) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[2] = 1; }
+        else if (sy == 1) { g_monster_dir_rank[0] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[2] = 1; }
     } else if (dy == 0) {
-        if (sx == -1) { B000640b0_h3[6] = 3; B000640b0_h3[4] = 2; B000640b0_h3[0] = 1; }
-        else if (sx == 1) { B000640b0_h3[2] = 3; B000640b0_h3[4] = 2; B000640b0_h3[0] = 1; }
+        if (sx == -1) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[0] = 1; }
+        else if (sx == 1) { g_monster_dir_rank[2] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[0] = 1; }
     } else if (abs(dx) >= abs(dy)) {
         if (sx == -1) {
-            B000640b0_h3[6] = 4;
-            if (sy == sx) { B000640b0_h3[4] = 3; B000640b0_h3[0] = 2; B000640b0_h3[2] = 1; }
-            else { B000640b0_h3[0] = 3; B000640b0_h3[4] = 2; B000640b0_h3[2] = 1; }
+            g_monster_dir_rank[6] = 4;
+            if (sy == sx) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[0] = 2; g_monster_dir_rank[2] = 1; }
+            else { g_monster_dir_rank[0] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[2] = 1; }
         } else {
-            B000640b0_h3[2] = 4;
-            if (sy == -1) { B000640b0_h3[4] = 3; B000640b0_h3[0] = 2; B000640b0_h3[6] = 1; }
-            else { B000640b0_h3[0] = 3; B000640b0_h3[4] = 2; B000640b0_h3[6] = 1; }
+            g_monster_dir_rank[2] = 4;
+            if (sy == -1) { g_monster_dir_rank[4] = 3; g_monster_dir_rank[0] = 2; g_monster_dir_rank[6] = 1; }
+            else { g_monster_dir_rank[0] = 3; g_monster_dir_rank[4] = 2; g_monster_dir_rank[6] = 1; }
         }
     } else if (abs(dy) > abs(dx)) {
         if (sy == -1) {
-            B000640b0_h3[4] = 4;
-            if (sx == sy) { B000640b0_h3[6] = 3; B000640b0_h3[2] = 2; B000640b0_h3[0] = 1; }
-            else { B000640b0_h3[2] = 3; B000640b0_h3[6] = 2; B000640b0_h3[0] = 1; }
+            g_monster_dir_rank[4] = 4;
+            if (sx == sy) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[2] = 2; g_monster_dir_rank[0] = 1; }
+            else { g_monster_dir_rank[2] = 3; g_monster_dir_rank[6] = 2; g_monster_dir_rank[0] = 1; }
         } else {
-            B000640b0_h3[0] = 4;
-            if (sx == -1) { B000640b0_h3[6] = 3; B000640b0_h3[2] = 2; }
-            else { B000640b0_h3[2] = 3; B000640b0_h3[6] = 2; }
-            B000640b0_h3[4] = 1;
+            g_monster_dir_rank[0] = 4;
+            if (sx == -1) { g_monster_dir_rank[6] = 3; g_monster_dir_rank[2] = 2; }
+            else { g_monster_dir_rank[2] = 3; g_monster_dir_rank[6] = 2; }
+            g_monster_dir_rank[4] = 1;
         }
     }
     k = 4 - n;
     if (k) {
         for (j = 0; j < 8; j++) {
-            if (B000640b0_h3[j] == k) { r = j; break; }
+            if (g_monster_dir_rank[j] == k) { r = j; break; }
         }
     } else {
         r = (unsigned)(rand() * 8) >> 15;
@@ -97,19 +97,19 @@ int rand(void);
 int abs(int);
 #pragma intrinsic(abs)
 struct MOB { int a, b; unsigned char c8, c9, ca, cb; short cell, type, s10, cnt; unsigned short f0 : 1, f1 : 1, f2 : 1, dir : 3, step : 3, f9 : 5, top : 2; };
-extern int B000755d0_ao, B000755d4_ak;
-#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
+extern int g_party_x, g_party_y;
+#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
+#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
 
 
 
 void mon_think_type8_stalker(struct MOB *m, int b)
 {
     int tx, ty, dx, dy, n;
-    { extern int B000755e0_bo, B000755e4_bk, B000755e8_ag, B000755ec_aH; int d; d = B000755e0_bo; d = B000755e4_bk; d = B000755e8_ag; d = B000755ec_aH; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
-    tx = B000755d0_ao;
+    { extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y; int d; d = g_view_param_a; d = g_ray_column_base; d = g_ray_x; d = g_ray_origin_y; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
+    tx = g_party_x;
     tx -= m->b;
-    ty = B000755d4_ak - m->a;
+    ty = g_party_y - m->a;
     n = ((short *)m)[3] - g_party_col;
     dx = abs(n);
     n = ((short *)m)[1] - g_party_row;
@@ -147,10 +147,10 @@ int abs(int);
 #pragma intrinsic(abs)
 struct MB3 { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; }; /* struct MOB under its own tag: mon_think_type15_static is a part of its own in the module merge */
 struct MT { char p0[0x19]; unsigned char frames; char p1[0xb]; short wait; char p3[0x16]; unsigned short snd; char p2[6]; };
-extern struct MT *B00072230_c4; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
+extern struct MT *g_monster_types; /* the module declaration; mon_think_type15_static reads the scalar (original: mov edx, [0x72230]) */
 struct TBL { int a[12]; struct MT *p; int q; };
-extern struct TBL B00072200_ew;
-/* STANDIN: the monster-type table pointer B00072230_c4 read as a member (+0x30) of a record view of B00072200_ew: -1 memory node; the module declares B00072230_c4 as a scalar pointer */
+extern struct TBL g_quest_flags;
+/* STANDIN: the monster-type table pointer g_monster_types read as a member (+0x30) of a record view of g_quest_flags: -1 memory node; the module declares g_monster_types as a scalar pointer */
 void mon_think_type15_static(struct MB3 *m)
 {
     if ((int)((unsigned)(rand() * 1000) >> 15) >= 0x3cf) {
@@ -158,7 +158,7 @@ void mon_think_type15_static(struct MB3 *m)
         return;
     }
     m->f12 = 0;
-    m->step = (m->step + 1) % B00072230_c4[m->type].frames;
+    m->step = (m->step + 1) % g_monster_types[m->type].frames;
 }
 
 /* ---- from build/var/mod/parts/p2b3f8.c */
@@ -167,12 +167,12 @@ void mon_think_type15_static(struct MB3 *m)
 int abs(int);
 #pragma intrinsic(abs)
 struct MOB { int a, b; };
-extern int B000755d0_ao, B000755d4_ak;   /* party position x, y (16.16); the cells are their high words */
+extern int g_party_x, g_party_y;   /* party position x, y (16.16); the cells are their high words */
 void mon_step_toward_party(int *pb, int *pa, struct MOB *m)
 {
     int db, da;
-    db = ((short *)&B000755d0_ao)[1] - ((short *)m)[3];
-    da = ((short *)&B000755d4_ak)[1] - ((short *)m)[1];
+    db = ((short *)&g_party_x)[1] - ((short *)m)[3];
+    da = ((short *)&g_party_y)[1] - ((short *)m)[1];
     if (da == 0) {
         if (db == 0) {
             *pb = m->b;
@@ -209,7 +209,7 @@ struct MOB { int a, b; unsigned char c8, c9, ca, cb0 : 1, gone : 1, cb2 : 6; uns
 extern void snd_sfx_queue(int, int, int, int), move_step_vector(int *, int *, int, int);
  /* STANDIN: declared int (the callee returns a short in AX); with the int local below this adds one pass-1 temp in the call block without a cwde */
 struct T { unsigned short wall : 6, b6 : 1, door : 1, b8 : 2, seen : 1, mark : 1, rest : 4; };
-extern struct T B000698e0_b7[];
+extern struct T g_level_map[];
 #include "world.h"
 #define move_can_stand_at ((int (*)(int, int, char *))move_can_stand_at)
 struct POS { unsigned short f; short i; };
@@ -221,7 +221,7 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
 {
     int sp, ang, dx, dy, n; union FIX nx, ny, d1, d0; short xs;
     if (!m->f0) {
-        if (B000698e0_b7[m->cell].b6) {
+        if (g_level_map[m->cell].b6) {
             dx = abs(((short *)m)[3] - PX.i);
             dy = abs(((short *)m)[1] - PY.i);
             if (dx <= 4 && dy <= 4) {
@@ -268,12 +268,12 @@ void mon_move_ambient(struct MOB *m, char *mon, char *z)
 /* ---- from build/var/mod/parts/p2b6ec.c */
 /* mon_is_repelled @ 0002b6ec (module 0x2af90, -oa: n is declared before cnt, which gives n ebx and cnt ecx as in the original, and cnt is cleared first; tools/modclimb.py found the order) */
 #include "chars.h"
-#define g_member0_flags (B000718e0_iO[0].fl)
+#define g_member0_flags (g_party[0].fl)
   
 /* struct MT: defined above */
-extern struct MT *B00072230_c4;
+extern struct MT *g_monster_types;
 #define CH10(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * 0x248))
-#define CHF(k)  (B000718e0_iO[k].f132)
+#define CHF(k)  (g_party[k].f132)
 int mon_is_repelled(int a)
 {
     int any, n, cnt, k;
@@ -283,7 +283,7 @@ int mon_is_repelled(int a)
             n++;
             if (CHF(k) & 0x20) any = 1;
             if (CHF(k) & 0x200) {
-                if ((*(int *)((char *)B00072230_c4 + a * 0x45 + 0x3a) & 0x20) && *(unsigned char *)((char *)B00072230_c4 + a * 0x45 + 0x1d) <= 4) cnt++;
+                if ((*(int *)((char *)g_monster_types + a * 0x45 + 0x3a) & 0x20) && *(unsigned char *)((char *)g_monster_types + a * 0x45 + 0x1d) <= 4) cnt++;
             }
         }
     }
@@ -298,14 +298,14 @@ extern int mon_pick_heading(int px, int py, int r, int n); /* module prototype *
 extern void mon_think_type8_stalker(struct T2_MOB *m, int b); /* module prototype */
 extern int mon_is_repelled(int a); /* module prototype */
 #define MOB T7_MOB
-extern struct MT *B00072230_c4; 
-extern struct TBL B00072200_ew;
+extern struct MT *g_monster_types; 
+extern struct TBL g_quest_flags;
 
 struct MOB { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, f9 : 5, top : 2; };
 /* struct T: defined above */
-extern struct T B000698e0_b7[];
+extern struct T g_level_map[];
 struct V1 { int v; };
-extern struct V1 B000758c0_kK; /* STANDIN: record view, -1 memory node */
+extern struct V1 g_snd_base_monster; /* STANDIN: record view, -1 memory node */
 #include "world.h"
 #define mon_think_type8_stalker ((void (*)(struct MOB *, char *))mon_think_type8_stalker)
 union CELL { int w; struct { unsigned short f; short i; } h; };
@@ -325,7 +325,7 @@ void mon_think(struct MOB *m, char *z, int n)
         return;
     }
     if (m->type == 0xf) {
-        if (B000698e0_b7[m->cell].b6) mon_think_type15_static((struct MB3 *)m);
+        if (g_level_map[m->cell].b6) mon_think_type15_static((struct MB3 *)m);
         return;
     }
     if (m->fl & 0x40000000) {
@@ -361,7 +361,7 @@ void mon_think(struct MOB *m, char *z, int n)
         if (!(m->fl & 0x10)) {
             m->top = 0;
             if ((int)((unsigned)(rand() * 1000) >> 15) > 0x3de)
-                snd_sfx_queue(B00072200_ew.p[m->type].snd + B000758c0_kK.v, 0xff, 0, 1);
+                snd_sfx_queue(g_quest_flags.p[m->type].snd + g_snd_base_monster.v, 0xff, 0, 1);
             if (abs(dx) <= 0x15000 && abs(dy) <= 0x15000 && n == 0 && m->dir == d) {
                 m->f12 = 1;
                 m->fl &= ~0x30000000;
@@ -429,7 +429,7 @@ extern unsigned char g_opt_step_movement;
 void mon_move(struct MOB *m, char *mon, char *z)
 {
     int tries, ang, sp; union FIX nx, ny, dy, dx; short xs;
-    { int d; d = B000755d0_ao; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list, in place of the node the map width had as a global of its own (it is a view of the level record) */
+    { int d; d = g_party_x; } /* STANDIN: dead read of a scalar this function does not use - one zero-savings -oa memory node in the pass-1 conflict list, in place of the node the map width had as a global of its own (it is a view of the level record) */
     tries = 0;
     if (m->held) {
         if (((short *)m)[9] == 0) mon_think(m, z, 1);
@@ -489,7 +489,7 @@ extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype 
 #define MOB T9_MOB
 /* world_step: per frame, step every monster, missile, timed object and projectile (round 65 lane AO: MATCH under -3s -ox -oe -oa -ot -w0).
    Natural changes against r62aa m2.c: the three list counts as struct LEV members (world.h: B00075618_b1.nent / n4 / ndoor),
-   memmove's destination written &B00067618_e7[i] (not m) with the byte count * 0x16.  Stand-ins (tie order only, code unchanged):
+   memmove's destination written &g_floor_items[i] (not m) with the byte count * 0x16.  Stand-ins (tie order only, code unchanged):
    tq (copy of the monster-type record pointer, declared first) and tt (copy of the loop-4 frame remainder). */
 /* world_step: per frame, step every monster, missile, timed object and projectile */
 #include "world.h"
@@ -498,9 +498,9 @@ extern void mon_move(struct T8_MOB *m, char *mon, char *z); /* module prototype 
 void *memmove(void *, const void *, unsigned);
 struct MOB { int a, b; int fl; unsigned short cell, type; short s10, s12; unsigned short f0 : 1, f12 : 2, dir : 3, step : 3, del : 1, f10 : 4, top : 2; };
 /* struct MT: defined above */
-extern struct MT *B00072230_c4;
-extern unsigned char *B00072234_hx;
-extern struct MOB B00064d80_ay[], B00072238_dL[], B00067618_e7[], B000748ec_bk[];
+extern struct MT *g_monster_types;
+extern unsigned char *g_missile_types;
+extern struct MOB g_monsters[], g_fixtures[], g_floor_items[], g_missiles[];
 
 extern int g_missile_count;
 extern unsigned char g_world_active;
@@ -515,8 +515,8 @@ void world_step(void)
     int tt; /* STANDIN: named temp for the copy below (pass-1 tie order) */
     if (g_world_active) {
         for (i = 0; i < B00075618_b1.nent; i++) {
-            m = &B00064d80_ay[i];
-            tq = &B00072230_c4[m->type]; t = tq; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
+            m = &g_monsters[i];
+            tq = &g_monster_types[m->type]; t = tq; /* STANDIN: copy through a named temp - door-loop table pointer in edi */
             if (m->fl & 0x2000000) continue;
             if (m->s10 == 0) {
                 if (m->fl & 8) m->fl &= ~8;
@@ -546,23 +546,23 @@ void world_step(void)
         }
     }
     for (i = 0; i < B00075618_b1.ndoor; i++) {
-        m = &B00072238_dL[i];
+        m = &g_fixtures[i];
         if (m->type != 0x54) {
-            ot = B000755dc_aX + m->type * 7;
+            ot = g_fixture_types + m->type * 7;
             m->step = (m->step + 1) % ot[5];
         }
     }
     for (i = 0; i < B00075618_b1.n4; i++) {
-        m = &B00067618_e7[i];
+        m = &g_floor_items[i];
         if (m->del && thrown_item_step(m, 1)) {
-            memmove(&B00067618_e7[i], &B00067618_e7[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
+            memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
             i--;
             B00075618_b1.n4--;
         }
     }
     for (i = 0; i < g_missile_count; i++) {
-        m = &B000748ec_bk[i];
-        o = B00072234_hx + m->type * 7;
+        m = &g_missiles[i];
+        o = g_missile_types + m->type * 7;
         if (m->type < 8) {
             if (g_world_active) {
                 missile_step(m, 1);

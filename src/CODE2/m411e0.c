@@ -28,31 +28,31 @@ int pf_file_exists(const char *path, unsigned short mode) { return access(path, 
 /* ---- from build/var/mod/parts/p41234.c */
 /* pf_find_first, pf_find_next: first / next file matching path and attributes; the name, or 0. pf_find_attr: attributes of the found file */
 #include <dos.h>
-extern struct find_t B0007b6d0_hn;
+extern struct find_t g_dos_find_buf;
 char *pf_find_first(char *path, unsigned short attr)
 {
-    if (_dos_findfirst(path, attr, &B0007b6d0_hn)) return 0;
-    return B0007b6d0_hn.name;
+    if (_dos_findfirst(path, attr, &g_dos_find_buf)) return 0;
+    return g_dos_find_buf.name;
 }
 
 /* ---- from build/var/mod/parts/p41258.c */
 char *pf_find_next(void)
 {
-    if (_dos_findnext(&B0007b6d0_hn)) return 0;
-    return B0007b6d0_hn.name;
+    if (_dos_findnext(&g_dos_find_buf)) return 0;
+    return g_dos_find_buf.name;
 }
 
 /* ---- from build/var/mod/parts/p41274.c */
 char pf_find_attr(void)
 {
-    return B0007b6d0_hn.attrib;
+    return g_dos_find_buf.attrib;
 }
 
 /* ---- from build/var/mod/parts/p4127c.c */
 /* pf_file_size @ 0004127c */
 long pf_file_size(const char *path)
 {
-    if (_dos_findfirst(path, 0, &B0007b6d0_hn) == 0) return B0007b6d0_hn.size;
+    if (_dos_findfirst(path, 0, &g_dos_find_buf) == 0) return g_dos_find_buf.size;
     return -1;
 }
 
@@ -113,7 +113,7 @@ int pf_drive_set(int a) { int r; _dos_setdrive(a, (unsigned *)&r); return r; }
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
-extern char B0007b6fb_iP[];
+extern char g_cwd_saved[];
 /* pf_drive_get @ 000413ac: current drive (1 = A:) */
 unsigned pf_drive_get(void) { unsigned d; _dos_getdrive(&d); return d; }
 
@@ -124,8 +124,8 @@ unsigned pf_drive_count(void) { unsigned n, d; _dos_getdrive(&d); _dos_setdrive(
 
 /* ---- from build/var/mod/parts/p413ec.c */
 /* ---- from build/var/mod/parts/p413ec.c */
-/* pf_cwd_save @ 000413ec: remember the current directory in B0007b6fb_iP */
-void pf_cwd_save(void) { getcwd(B0007b6fb_iP, 0x50); }
+/* pf_cwd_save @ 000413ec: remember the current directory in g_cwd_saved */
+void pf_cwd_save(void) { getcwd(g_cwd_saved, 0x50); }
 
 /* ---- from build/var/mod/parts/p413fc.c */
 /* ---- from build/var/mod/parts/p413fc.c */

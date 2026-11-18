@@ -1,7 +1,7 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-int B00064094_eL;
-int B00064090_dP;
+int g_saved_opt_sound;
+int g_saved_opt_music;
 /* BSS end */
 /* Module: front_manual_word_check, front_animate_title_logo, front_draw_title_screen, front_recolour_cursor, cursor_reload_shapes, front_title_menu, front_play_title_animation,
    front_intro_and_title */
@@ -16,7 +16,7 @@ int rand(void);
 struct QZ { int page; char *head, *nth, *ans; };
 struct GS { char p0[0x72]; unsigned char asked; };
 extern struct QZ g_manual_quiz[]; extern struct GS *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
-extern int B000758dc_cl; extern char g_text_buf[];
+extern int g_res_base_hud; extern char g_text_buf[];
 extern unsigned short rng_seed_from_ticks(unsigned short); extern int pf_boot_ticks(void), pf_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void cursor_hide(void), gfx_clear_both_pages(void), cursor_show(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), pf_video_fill_rect(int, int, int, int, int);
 extern void gfx_draw_res(int, int, int, int, int), pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
@@ -34,19 +34,19 @@ void front_manual_word_check(void)
     gfx_set_show_page(g_draw_page ^ 1);
     pf_video_fill_rect(0, 0, 0x190, 0x140, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
-        for (y = 0; y < 0x140; y += 8) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, B000758dc_cl + 0x35, 0);
+        for (y = 0; y < 0x140; y += 8) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
     for (y = 0; y < 0x140; y += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + 0x35, 0);
     }
     for (x = 0xb0; x < 0xe0; x += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, B000758dc_cl + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, B000758dc_cl + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + 0x35, 0);
     }
-    gfx_draw_res(8, 0xa0, 0, B000758dc_cl + 0x35, 0);
-    gfx_draw_res(0xb, 0xa0, 0x138, B000758dc_cl + 0x35, 0);
-    gfx_draw_res(4, 0xe0, 0, B000758dc_cl + 0x35, 0);
-    gfx_draw_res(7, 0xe0, 0x138, B000758dc_cl + 0x35, 0);
+    gfx_draw_res(8, 0xa0, 0, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(0xb, 0xa0, 0x138, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(4, 0xe0, 0, g_res_base_hud + 0x35, 0);
+    gfx_draw_res(7, 0xe0, 0x138, g_res_base_hud + 0x35, 0);
     spr = gfx_grab_sprite(0xa0, 0, 0x50, 0x140, 0xff);
     loaded = 0;
     tries = 0;
@@ -100,7 +100,7 @@ int abs(int);
 #pragma intrinsic(abs)
 struct PT { int x, y; };
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_res_strips(int, int, int, int), gfx_set_show_page(unsigned char);
-extern struct PT g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, B000758dc_cl;
+extern struct PT g_title_logo_start[4], g_title_logo_end[4], g_title_logo_dir[4], g_title_logo_cur[4]; extern int g_draw_page, g_res_base_hud;
 void front_animate_title_logo(void)
 {
     int k, j, dx, dy, tx, ty;
@@ -114,8 +114,8 @@ void front_animate_title_logo(void)
             g_title_logo_cur[j].x = g_title_logo_start[j].x + tx;
             g_title_logo_cur[j].y = g_title_logo_start[j].y + ty;
         }
-        gfx_draw_resource_picture(0, 0, B000758dc_cl + 0x52, 0);
-        for (j = 0; j < 4; j++) gfx_draw_res_strips(g_title_logo_cur[j].x, g_title_logo_cur[j].y, B000758dc_cl + 0x53 + j, 0);
+        gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x52, 0);
+        for (j = 0; j < 4; j++) gfx_draw_res_strips(g_title_logo_cur[j].x, g_title_logo_cur[j].y, g_res_base_hud + 0x53 + j, 0);
         gfx_set_show_page(g_draw_page);
         g_draw_page ^= 1;
     }
@@ -124,15 +124,15 @@ void front_animate_title_logo(void)
 /* ---- from build/var/mod/parts/p292cc.c */
 /* front_draw_title_screen @ 000292cc: draw the title screen */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_at(int, int, char *, int), gfx_present_page(void), gfx_page_show_back(void);
-extern int g_draw_page, B000758dc_cl; extern char g_game_version_text[];
+extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
 void front_draw_title_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    gfx_draw_resource_picture(0, 0, B000758dc_cl + 0x52, 0);
-    gfx_draw_resource_picture(7, 0x55, B000758dc_cl + 0x53, 0);
-    gfx_draw_resource_picture(0x4f, 0, B000758dc_cl + 0x54, 0);
-    gfx_draw_resource_picture(0xc8, 0, B000758dc_cl + 0x55, 0);
-    gfx_draw_resource_picture(0x155, 0x8f, B000758dc_cl + 0x56, 0);
+    gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x52, 0);
+    gfx_draw_resource_picture(7, 0x55, g_res_base_hud + 0x53, 0);
+    gfx_draw_resource_picture(0x4f, 0, g_res_base_hud + 0x54, 0);
+    gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 0x55, 0);
+    gfx_draw_resource_picture(0x155, 0x8f, g_res_base_hud + 0x56, 0);
     text_draw_at(0, 0, g_game_version_text, 1);
     gfx_present_page();
     gfx_page_show_back();
@@ -173,11 +173,11 @@ void front_recolour_cursor(void)
 #undef g_text_buf
 /* ---- from build/var/mod/parts/p2942c.c */
 #define g_cursor_shapes ((char *)g_cursor_shapes)
-/* cursor_reload_shapes @ 0002942c: load the 0x1614-byte table from resource B000758dc_cl + 0x2f */
-void *memmove(void *, const void *, unsigned); extern void *res_get(int, int); extern int B000758dc_cl; 
+/* cursor_reload_shapes @ 0002942c: load the 0x1614-byte table from resource g_res_base_hud + 0x2f */
+void *memmove(void *, const void *, unsigned); extern void *res_get(int, int); extern int g_res_base_hud; 
 void cursor_reload_shapes(void)
 {
-    void *p = res_get(B000758dc_cl + 0x2f, 0);
+    void *p = res_get(g_res_base_hud + 0x2f, 0);
     memmove(g_cursor_shapes, p, 0x1614);
 }
 
@@ -193,12 +193,12 @@ extern void mouse_init_cursor(void), cursor_show(void), gfx_clear_both_pages(voi
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void); extern void *res_get(int, int);
 extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_set_palette(unsigned char *);
-extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int B00064090_dP, B00064094_eL;
-extern int g_draw_page, B000758dc_cl; extern short g_mouse, g_mouse_col; 
+extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
+extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
 {
     int sel, ly, lx, done, n, k; void *p;
-    { extern int B000755d0_ao, B000755d4_ak; int d; d = B000755d0_ao; d = B000755d4_ak; } /* STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node) */
+    { extern int g_party_x, g_party_y; int d; d = g_party_x; d = g_party_y; } /* STANDIN: dead reads of two scalars this function does not use - two zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes of the two saved values (ints that the function reads as bytes: no node) */
     mouse_init_cursor();
     front_recolour_cursor();
     sel = -1;
@@ -223,7 +223,7 @@ void front_title_menu(void)
                 break;
             case 1:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-                p = res_get(B000758dc_cl + 0x2f, 0);
+                p = res_get(g_res_base_hud + 0x2f, 0);
                 memmove(g_cursor_shapes, p, 0x1614);
                 cursor_hide();
                 gfx_clear_both_pages();
@@ -232,9 +232,9 @@ void front_title_menu(void)
                 gfx_set_palette(g_palette);
                 done = save_screen_load() == 0;
                 if (done) {
-                    g_opt_music = B00064090_dP;
-                    g_opt_sound = B00064094_eL;
-                    p = res_get(B000758dc_cl + 0x2f, 0);
+                    g_opt_music = g_saved_opt_music;
+                    g_opt_sound = g_saved_opt_sound;
+                    p = res_get(g_res_base_hud + 0x2f, 0);
                 memmove(g_cursor_shapes, p, 0x1614);
                     continue;
                 }
@@ -246,7 +246,7 @@ void front_title_menu(void)
                 break;
             case 2:
                 pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-                p = res_get(B000758dc_cl + 0x2f, 0);
+                p = res_get(g_res_base_hud + 0x2f, 0);
                 memmove(g_cursor_shapes, p, 0x1614);
                 game_exit(10);
                 break;
@@ -266,14 +266,14 @@ void front_title_menu(void)
         }
         if (n == sel) continue;
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_resource_picture(0xc8, 0, B000758dc_cl + 0x55, 0);
-        if (n != -1) gfx_draw_resource_picture(g_title_menu_items[n].x, g_title_menu_items[n].y, B000758dc_cl + 0x57 + n, 0);
+        gfx_draw_resource_picture(0xc8, 0, g_res_base_hud + 0x55, 0);
+        if (n != -1) gfx_draw_resource_picture(g_title_menu_items[n].x, g_title_menu_items[n].y, g_res_base_hud + 0x57 + n, 0);
         gfx_present_page();
         sel = n;
     } while (done != 1);
     if (sel != 1) {
         pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-        p = res_get(B000758dc_cl + 0x2f, 0);
+        p = res_get(g_res_base_hud + 0x2f, 0);
                 memmove(g_cursor_shapes, p, 0x1614);
     }
 }
@@ -283,7 +283,7 @@ void front_title_menu(void)
 /* front_play_title_animation @ 000297b8: play the 82-frame title animation; 1 when Esc skipped it */
 extern void gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), sys_frame_mark(void), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
 extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
-extern int g_draw_page, B000758dc_cl; extern unsigned char g_palette[];
+extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
 {
     int k, esc; unsigned t; unsigned char *img;
@@ -293,7 +293,7 @@ int front_play_title_animation(void)
     for (k = 0; k < 0x52; k++) {
         sys_frame_mark();
         t = pf_ticks() + 0x12;
-        img = res_get(B000758dc_cl + 0x7e + k, 0);
+        img = res_get(g_res_base_hud + 0x7e + k, 0);
         if (k == 0) {
             pf_video_blit(0, 0, 0, img);
             sys_wait_ticks(0x12, 0);
@@ -327,7 +327,7 @@ extern void sys_quit_enable(void), gfx_set_palette(unsigned char *), pal_load(un
 extern int cine_play(int), pf_key_peek(void);
 extern unsigned pf_ticks(void);
 extern unsigned char g_opt_music, g_opt_sound, g_palette[];
-extern int B000758dc_cl;
+extern int g_res_base_hud;
 
 
 void front_intro_and_title(void)
@@ -335,8 +335,8 @@ void front_intro_and_title(void)
     int skip;
     unsigned t;
     sys_quit_enable();
-    B00064090_dP = g_opt_music;
-    B00064094_eL = g_opt_sound;
+    g_saved_opt_music = g_opt_music;
+    g_saved_opt_sound = g_opt_sound;
     g_opt_music = 1;
     g_opt_sound = 1;
     if (!g_cfg[0x72]) {
@@ -365,9 +365,9 @@ void front_intro_and_title(void)
             gfx_clear_both_pages();
             pal_load(g_palette, 0, 0xe, "COLORS.", 0x100);
             t = pf_ticks() + 0x78;
-            gfx_draw_resource_picture(0x8f, 0x28, B000758dc_cl + 0x4f, 0);
+            gfx_draw_resource_picture(0x8f, 0x28, g_res_base_hud + 0x4f, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(B000758dc_cl + 0x50, 0);
+            res_load(g_res_base_hud + 0x50, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
@@ -378,9 +378,9 @@ void front_intro_and_title(void)
             pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
             gfx_clear_both_pages();
             t = pf_ticks() + 0x6a;
-            gfx_draw_resource_picture(0x8a, 0x24, B000758dc_cl + 0x50, 0);
+            gfx_draw_resource_picture(0x8a, 0x24, g_res_base_hud + 0x50, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(B000758dc_cl + 0x51, 0);
+            res_load(g_res_base_hud + 0x51, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
@@ -392,9 +392,9 @@ void front_intro_and_title(void)
             gfx_clear_both_pages();
             t = pf_ticks() + 0x79;
             pal_load(g_palette, 0, 9, "COLORS", 0x100);
-            gfx_draw_resource_picture(0, 0, B000758dc_cl + 0x51, 0);
+            gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x51, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            res_load(B000758dc_cl + 0x52, 0);
+            res_load(g_res_base_hud + 0x52, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {
                     skip = 1;
@@ -407,7 +407,7 @@ void front_intro_and_title(void)
         if (!skip) {
             t = pf_ticks() + 0x37;
             pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
-            gfx_draw_resource_picture(0, 0, B000758dc_cl + 0x52, 0);
+            gfx_draw_resource_picture(0, 0, g_res_base_hud + 0x52, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             while (t > pf_ticks())
                 if (pf_key_peek() == 0x1b) {

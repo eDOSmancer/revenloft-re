@@ -41,13 +41,13 @@ struct PC {
     int f1ea, f1ee, f1f2;               /* +0x1ea */
     char p1f6[0x52];
 };
-/* each file declares `extern struct PC B000718e0_iO[];` itself: tools/mergemod.py turns a file-level declaration that
+/* each file declares `extern struct PC g_party[];` itself: tools/mergemod.py turns a file-level declaration that
    differs from an earlier part's into a cast view of the one symbol, which it cannot do for a header's */
 
 /* spell panel line: 2 panels of 90 lines of 0x22 bytes at 0x75900 (0xbf4 per panel); spellpanel_build_list fills, spellpanel_click reads */
 struct SPL { char name[0x1e]; signed char lvl, idx, who, kind; };
 
-/* item record: 0x41 bytes each in the block B000755d8_aw points to (the pointer itself is a scalar, world.h) */
+/* item record: 0x41 bytes each in the block g_item_types points to (the pointer itself is a scalar, world.h) */
 struct ITEM {
     char name[0x28];                    /* +0x00 */
     short f28;                          /* +0x28 */
@@ -60,9 +60,9 @@ struct ITEM {
     unsigned short kind : 2, speed : 4, rest : 10;      /* +0x35 */
     unsigned char ac, nd, ds, add, y[6];                /* +0x37 */
 };
-#define ITEMS ((struct ITEM *)B000755d8_aw)      /* world.h leaves struct IT incomplete: unconverted files define their own */
+#define ITEMS ((struct ITEM *)g_item_types)      /* world.h leaves struct IT incomplete: unconverted files define their own */
 
-/* monster type: 0x45 bytes each in the block B00072230_c4 points to (the pointer is a scalar; files declare it char * / unsigned char * / void *) */
+/* monster type: 0x45 bytes each in the block g_monster_types points to (the pointer is a scalar; files declare it char * / unsigned char * / void *) */
 struct MTYPE { char name[0x16]; unsigned short rad; char p18[0x1a]; int imm; char p36[4]; int f3a; char p3e[7]; };
 
 /* container type: 10 bytes each at 0x57330 */

@@ -5,11 +5,11 @@
 /* script_open_door_fixture @ 00010010: mark the door at (x, y) */
  
 #include "world.h"
-#define g_fixture0_type (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
-#define g_fixture0_state (*(unsigned short *)((char *)&B00072238_dL + 20)) /* STANDIN: view, B00072238_dL + 0x14 */
-extern unsigned char B00072238_dL[];
-#define g_fixture0_row (*(short *)((char *)&B00072238_dL + 2)) /* STANDIN: view, B00072238_dL + 0x2 */
-#define g_fixture0_col (*(short *)((char *)&B00072238_dL + 6)) /* STANDIN: view, B00072238_dL + 0x6 */
+#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
+#define g_fixture0_state (*(unsigned short *)((char *)&g_fixtures + 20)) /* STANDIN: view, g_fixtures + 0x14 */
+extern unsigned char g_fixtures[];
+#define g_fixture0_row (*(short *)((char *)&g_fixtures + 2)) /* STANDIN: view, g_fixtures + 0x2 */
+#define g_fixture0_col (*(short *)((char *)&g_fixtures + 6)) /* STANDIN: view, g_fixtures + 0x6 */
  
 #define DR_KIND(i) (*(unsigned short *)((char *)&g_fixture0_type + (i) * 0x16))
 #define DR_X(i)    (*(short *)((char *)&g_fixture0_col + (i) * 0x16))
@@ -35,8 +35,8 @@ void script_open_door_fixture(int x, int y)
 /* story_strahd_returns @ 00010074 */
 #include "world.h"
 struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
-extern unsigned char B00064d80_ay[];
-#define g_monster_flags ((struct R22 *)((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
+extern unsigned char g_monsters[];
+#define g_monster_flags ((struct R22 *)((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
  
 extern void dialogue_start_encounter(int); extern void quest_flag_set(int); extern void view_render_frame(void);
 void story_strahd_returns(void)
@@ -51,12 +51,12 @@ void story_strahd_returns(void)
 
 /* ---- from build/var/mod/parts/p100b8.c */
 #include "chars.h"
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 /* story_possess_member: matched 2026-11-10 in module 0x10010. The else-branch loops count k only (the compiler makes the 0x248 offset itself; with an explicit off it strength-reduces name into a fourth induction register), and the flag is set before the possession byte. */
 /* story_possess_member @ 000100b8: Strahd's possession: pick the first ordinary party member (not Irmgarde, Vladislav or Tatian) and mark them possessed */
 int strcmp(const char *, const char *);
 extern int quest_flag_test(int); extern void dialogue_start_encounter(int), quest_flag_set(int), quest_flag_clear(int);
-#define g_member0_flags (B000718e0_iO[0].fl)
+#define g_member0_flags (g_party[0].fl)
  extern unsigned char g_portrait_dirty; 
 void story_possess_member(void)
 {
@@ -101,8 +101,8 @@ void story_possess_member(void)
 #include "chars.h"
 #include "world.h"
 extern int quest_flag_test(int), party_find_npc(char *); extern void quest_flag_set(int);
-extern struct CELL B000698e0_b7[];
-#define g_map_cell_54 (*(unsigned short *)((char *)&B000698e0_b7 + 108)) /* STANDIN: view, B000698e0_b7 + 0x6c */
+extern struct CELL g_level_map[];
+#define g_map_cell_54 (*(unsigned short *)((char *)&g_level_map + 108)) /* STANDIN: view, g_level_map + 0x6c */
  extern int g_pending_story_event;  
 int story_irmgarde_breaks_wall(void)
 {
@@ -132,7 +132,7 @@ extern int story_irmgarde_breaks_wall(void); /* module prototype */
 struct OBJ { unsigned char kind; unsigned char f0 : 2, open : 1, f3 : 3, b6 : 1, b7 : 1; signed char c2; unsigned char p3, p4, p5, c6; };
 union POS { int v; struct { unsigned short f; short i; } s; };
 struct CELL { unsigned short deco : 6, rest : 10; };
-extern unsigned char *g_level_trigger_scripts, g_text_buf[]; extern struct CELL B000698e0_b7[]; extern short g_held_item; extern unsigned char g_held_item_flag;
+extern unsigned char *g_level_trigger_scripts, g_text_buf[]; extern struct CELL g_level_map[]; extern short g_held_item; extern unsigned char g_held_item_flag;
 extern int g_draw_page, g_pending_story_event;
 extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(int, int, struct OBJ *), cine_play(int), mouse_poll_buttons(void);
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int), snd_music_fade_out(int), snd_music_wait_fade(void), snd_music_play(int, int);
@@ -184,7 +184,7 @@ void script_run_trigger(int n)
             break;
         case 4:
             t = p[2] * B00075618_b1.w + p[3]; /* product first: sum in edx, stored, then copied to eax (original order) */
-            B000698e0_b7[t].deco = p[4];
+            g_level_map[t].deco = p[4];
             break;
         case 3:
             m = p[4];

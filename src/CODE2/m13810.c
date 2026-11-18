@@ -25,9 +25,9 @@ extern int sintab_pool_alloc(int n); /* module prototype */
    counter is a block-scope static (`static int used` at 0x56094, referenced nowhere else): the 10.0a front end drops
    FUNC_OK_TO_INLINE for a function that declares a static variable (OW1 cc/c/csym.c, block exit; round 15). */
 extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_read(void *, unsigned, int), pf_file_close(int);
-extern int B00068fe0_eN;
-#define g_scaler_code_1 (*(int *)((char *)&B00068fe0_eN + 4)) /* STANDIN: view, B00068fe0_eN + 0x4 */
-extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b, *B000758c4_j7; extern char B00069660_dl[], B000693e0_hM[], g_sintab_table_400[]; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, B0007560c_hn, g_sintab_param7, B000755e0_bo, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size, B00065618_e1, B00068fe0_eN;
+extern int g_tile_data_ptr;
+#define g_scaler_code_1 (*(int *)((char *)&g_tile_data_ptr + 4)) /* STANDIN: view, g_tile_data_ptr + 0x4 */
+extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b, *g_shade_table; extern char g_sintab_table_dl[], g_sintab_table_hm[], g_sintab_table_400[]; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size, g_view_scale_table, g_tile_data_ptr;
 void sintab_load(void)
 {
     int fd, k, off, n; char *p;
@@ -37,25 +37,25 @@ void sintab_load(void)
     g_sintab_block_a_part = g_sintab_block_a + 0x168;
     g_sintab_block_b = mem_alloc(0xe10);
     pf_file_read(g_sintab_block_b, 0xe10, fd);
-    pf_file_read(B00069660_dl, 0x100, fd);
-    pf_file_read(B000693e0_hM, 0x100, fd);
+    pf_file_read(g_sintab_table_dl, 0x100, fd);
+    pf_file_read(g_sintab_table_hm, 0x100, fd);
     pf_file_read(&g_sintab_param1, 4, fd);
     pf_file_read(&g_sintab_param2, 4, fd);
     pf_file_read(&g_sintab_param3, 4, fd);
     pf_file_read(&g_sintab_param4, 4, fd);
     pf_file_read(&g_sintab_param5, 4, fd);
-    pf_file_read(&B0007560c_hn, 4, fd);
+    pf_file_read(&g_view_scale, 4, fd);
     pf_file_read(&g_sintab_param7, 4, fd);
-    pf_file_read(&B000755e0_bo, 4, fd);
+    pf_file_read(&g_view_param_a, 4, fd);
     pf_file_read(g_sintab_table_400, 0x400, fd);
     pf_file_read(&g_sintab_tile_count, 4, fd);
     pf_file_read(&g_sintab_shade_max, 4, fd);
     pf_file_read(&g_sintab_param12, 4, fd);
-    B000758c4_j7 = mem_alloc((g_sintab_shade_max + 1) * 2);
-    pf_file_read(B000758c4_j7, (g_sintab_shade_max + 1) * 2, fd);
+    g_shade_table = mem_alloc((g_sintab_shade_max + 1) * 2);
+    pf_file_read(g_shade_table, (g_sintab_shade_max + 1) * 2, fd);
     pf_file_read(&g_sintab_pool_size, 4, fd);
     g_sintab_pool = mem_alloc(g_sintab_pool_size);
-    B00065618_e1 = 0;
+    g_view_scale_table = 0;
     k = 0;
     if (g_sintab_tile_count > 0) {
         off = 4;
@@ -63,17 +63,17 @@ void sintab_load(void)
             n = 0;
             pf_file_read(&n, 2, fd);
             p = (char *)sintab_pool_alloc(n);
-            *(char **)((char *)&B00068fe0_eN + off) = p;
-            *(int *)((char *)&B00065618_e1 + off) = off;
+            *(char **)((char *)&g_tile_data_ptr + off) = p;
+            *(int *)((char *)&g_view_scale_table + off) = off;
             k++;
             pf_file_read(p, n, fd);
-            p = *(char **)((char *)&B00068fe0_eN + off);
+            p = *(char **)((char *)&g_tile_data_ptr + off);
             off += 4;
             p += 0x204;
-            *(char **)((char *)&B00068fe0_eN + off - 4) = p;
+            *(char **)((char *)&g_tile_data_ptr + off - 4) = p;
         } while (k < g_sintab_tile_count);
     }
-    B00068fe0_eN = g_scaler_code_1;
+    g_tile_data_ptr = g_scaler_code_1;
     pf_file_close(fd);
 }
 

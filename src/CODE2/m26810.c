@@ -7,14 +7,14 @@
    matches under DOSBox (tools/match.py); the emulated 10.0a (tools/realcc.py) reports res_load_game_data DIFF. */
 /* res_load_monster_types @ 00026810: load NPCS.DAT */
 extern int pf_file_open_read(const char *); extern int pf_file_read(void *, unsigned, int); extern void pf_file_close(int); extern void *mem_alloc(int);
- extern int B000758f4_hG; extern void *B00072230_c4;
+ extern int g_monster_type_count; extern void *g_monster_types;
 void res_load_monster_types(void)
 {
     int h = pf_file_open_read("NPCS.DAT");
-    pf_file_read(&B000758f4_hG, 4, h);
-    if (B000758f4_hG) {
-        B00072230_c4 = mem_alloc(B000758f4_hG * 0x45);
-        pf_file_read(B00072230_c4, B000758f4_hG * 0x45, h);
+    pf_file_read(&g_monster_type_count, 4, h);
+    if (g_monster_type_count) {
+        g_monster_types = mem_alloc(g_monster_type_count * 0x45);
+        pf_file_read(g_monster_types, g_monster_type_count * 0x45, h);
         pf_file_close(h);
     }
 }
@@ -22,56 +22,56 @@ void res_load_monster_types(void)
 /* res_load_fixture_types, res_load_missile_types: load a counted table of 7-byte records */
 #include "world.h"
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
-extern int B000758e0_iK, B000758f0_hK; extern void *B00072234_hx;
+extern int g_fixture_type_count, g_missile_type_count; extern void *g_missile_types;
 void res_load_fixture_types(int fd)
 {
-    pf_file_read(&B000758e0_iK, 2, fd);
-    if (B000758e0_iK) {
-        B000755dc_aX = mem_alloc(B000758e0_iK * 7);
-        pf_file_read(B000755dc_aX, B000758e0_iK * 7, fd);
+    pf_file_read(&g_fixture_type_count, 2, fd);
+    if (g_fixture_type_count) {
+        g_fixture_types = mem_alloc(g_fixture_type_count * 7);
+        pf_file_read(g_fixture_types, g_fixture_type_count * 7, fd);
     }
 }
 
 /* res_load_item_types @ 000268c8: load OBJECTS.DAT (monster table, 0x41-byte records) */
 #include "world.h"
 extern int pf_file_open_read(char *); extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int); extern void pf_file_close(int);
- extern int B000758e8_jC;
+ extern int g_item_type_count;
 void res_load_item_types(void)
 {
     int h = pf_file_open_read("OBJECTS.DAT");
-    pf_file_read(&B000758e8_jC, 4, h);
-    if (B000758e8_jC) {
-        B000755d8_aw = (struct IT *)mem_alloc(B000758e8_jC * 0x41);
-        pf_file_read(B000755d8_aw, B000758e8_jC * 0x41, h);
+    pf_file_read(&g_item_type_count, 4, h);
+    if (g_item_type_count) {
+        g_item_types = (struct IT *)mem_alloc(g_item_type_count * 0x41);
+        pf_file_read(g_item_types, g_item_type_count * 0x41, h);
         pf_file_close(h);
     }
 }
 
 void res_load_missile_types(int fd)
 {
-    pf_file_read(&B000758f0_hK, 2, fd);
-    if (B000758f0_hK) {
-        B00072234_hx = mem_alloc(B000758f0_hK * 7);
-        pf_file_read(B00072234_hx, B000758f0_hK * 7, fd);
+    pf_file_read(&g_missile_type_count, 2, fd);
+    if (g_missile_type_count) {
+        g_missile_types = mem_alloc(g_missile_type_count * 7);
+        pf_file_read(g_missile_types, g_missile_type_count * 7, fd);
     }
 }
 
 /* res_load_sky_sets @ 00026990: load the counted list of 8-byte record tables */
 extern int pf_file_read(void *, unsigned, int); extern void *mem_alloc(int);
-extern unsigned short B0007b750_el[]; extern void **B0007b764_fp;
+extern unsigned short g_sky_tile_base[]; extern void **g_sky_sets;
 void res_load_sky_sets(int h)
 {
     short n; int k, cnt;
     pf_file_read(&n, 2, h);
     if (n) {
-        B0007b764_fp = mem_alloc(n * 4);
+        g_sky_sets = mem_alloc(n * 4);
         for (k = 0; k < n; k++) {
-            B0007b750_el[k] = 0;
+            g_sky_tile_base[k] = 0;
             cnt = 0;
-            pf_file_read(&B0007b750_el[k], 2, h);
+            pf_file_read(&g_sky_tile_base[k], 2, h);
             pf_file_read(&cnt, 2, h);
-            B0007b764_fp[k] = mem_alloc(cnt * 8);
-            pf_file_read(B0007b764_fp[k], cnt * 8, h);
+            g_sky_sets[k] = mem_alloc(cnt * 8);
+            pf_file_read(g_sky_sets[k], cnt * 8, h);
         }
     }
 }
@@ -91,7 +91,7 @@ int res_init_read_entry(int k, int f)
 #include "chars.h"
 struct NB { unsigned char lo : 4, hi : 4; };
 
-#define g_member0_mage_spells (*(unsigned char *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
+#define g_member0_mage_spells (*(unsigned char *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
 extern signed char g_newparty_mage_clear_spells[][4]; 
 void party_clear_start_spells(int i)
 {
@@ -104,16 +104,16 @@ void party_clear_start_spells(int i)
 /* party_init_new @ 00026adc: initialise a new party: members 2 and 3 absent, clear the tables, give each present member class equipment and spells */
 void *memset(void *, int, unsigned);
 extern int advance_thac0(int); extern void spellbook_init_paladin(int, int), party_clear_start_spells(int), spellbook_init_cleric(int, int);
-#define g_member0_runtime ((char *)((char *)&B000718e0_iO + 267)) /* STANDIN: view, B000718e0_iO + 0x10b */
-#define g_member1_runtime ((char *)((char *)&B000718e0_iO + 851)) /* STANDIN: view, B000718e0_iO + 0x353 */
-#define g_member0_flags (B000718e0_iO[0].fl)
-#define g_member1_flags (B000718e0_iO[1].fl)
-#define g_member2_flags (B000718e0_iO[2].fl)
-#define g_member3_flags (B000718e0_iO[3].fl)
-#define g_member1_name (B000718e0_iO[1].name)
-#define g_member2_name (B000718e0_iO[2].name)
+#define g_member0_runtime ((char *)((char *)&g_party + 267)) /* STANDIN: view, g_party + 0x10b */
+#define g_member1_runtime ((char *)((char *)&g_party + 851)) /* STANDIN: view, g_party + 0x353 */
+#define g_member0_flags (g_party[0].fl)
+#define g_member1_flags (g_party[1].fl)
+#define g_member2_flags (g_party[2].fl)
+#define g_member3_flags (g_party[3].fl)
+#define g_member1_name (g_party[1].name)
+#define g_member2_name (g_party[2].name)
  
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 #define C8(k, o) (*(signed char *)(M000718e0_iO + (k) * 0x248 + (o)))
 #define CB(k, o) (*(unsigned char *)(M000718e0_iO + (k) * 0x248 + (o)))
 #define CS(k, o) (*(short *)(M000718e0_iO + (k) * 0x248 + (o)))
@@ -179,9 +179,9 @@ void party_load_chars(void)
 extern int pf_file_open_read(const char *); extern void pf_file_close(int);
 extern void res_load_monster_types(void), res_load_item_types(void), res_load_fixture_types(int), res_load_missile_types(int), res_load_sky_sets(int);
 extern void snd_sfx_set_res_type(int), snd_music_set_res_type(int), snd_music_set_alt_offset(int);
-extern int B000758dc_cl, B000758d8_j3, B000758e4_h7, B000758f8_h3, B000758d0_jK, B000758c0_kK, B000758bc_al;
-extern int B000758d4_jG, B000758c8_as, B000758ec_bl, B000758cc_fL, B00075614_lm;
-extern short B00077100_ds[], g_dialogue_script_base;
+extern int g_res_base_hud, g_res_base_item_icons, g_res_base_portraits, g_res_base_textures, g_snd_base_ui, g_snd_base_monster, g_snd_base_world;
+extern int g_snd_base_combat, g_snd_base_script, g_res_base_view_pics, g_res_base_dialogue, g_snd_base_dialogue;
+extern short g_view_sprite_base[], g_dialogue_script_base;
 
 void res_load_game_data(void)
 {
@@ -192,20 +192,20 @@ void res_load_game_data(void)
     { /* STANDIN: copy chain (2 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
         int t0 = res_init_read_entry(0, f); /* STANDIN */
         int t1 = t0; /* STANDIN */
-        B000758dc_cl = t1; /* STANDIN */
+        g_res_base_hud = t1; /* STANDIN */
     }
-    B000758d8_j3 = res_init_read_entry(1, f);
-    B000758e4_h7 = res_init_read_entry(2, f);
-    B00077100_ds[0] = res_init_read_entry(3, f);
-    B00077100_ds[1] = res_init_read_entry(4, f);
-    B00077100_ds[2] = res_init_read_entry(5, f);
-    B00077100_ds[3] = res_init_read_entry(6, f);
-    B000758f8_h3 = res_init_read_entry(7, f);
+    g_res_base_item_icons = res_init_read_entry(1, f);
+    g_res_base_portraits = res_init_read_entry(2, f);
+    g_view_sprite_base[0] = res_init_read_entry(3, f);
+    g_view_sprite_base[1] = res_init_read_entry(4, f);
+    g_view_sprite_base[2] = res_init_read_entry(5, f);
+    g_view_sprite_base[3] = res_init_read_entry(6, f);
+    g_res_base_textures = res_init_read_entry(7, f);
     m = res_init_read_entry(8, f);
-    B000758d0_jK = res_init_read_entry(9, f);
-    B000758c0_kK = res_init_read_entry(10, f);
-    B000758bc_al = res_init_read_entry(11, f);
-    B000758d4_jG = res_init_read_entry(12, f);
+    g_snd_base_ui = res_init_read_entry(9, f);
+    g_snd_base_monster = res_init_read_entry(10, f);
+    g_snd_base_world = res_init_read_entry(11, f);
+    g_snd_base_combat = res_init_read_entry(12, f);
     { /* STANDIN: copy chain (14 block-local temps, propagated away; they advance the instruction-id counter that places the BlkTooBig block cuts) */
         int t0 = res_init_read_entry(13, f); /* STANDIN */
         int t1 = t0; /* STANDIN */
@@ -221,11 +221,11 @@ void res_load_game_data(void)
         int t11 = t10; /* STANDIN */
         int t12 = t11; /* STANDIN */
         int t13 = t12; /* STANDIN */
-        B000758c8_as = t13; /* STANDIN */
+        g_snd_base_script = t13; /* STANDIN */
     }
-    B000758ec_bl = res_init_read_entry(14, f);
-    B000758cc_fL = res_init_read_entry(15, f);
-    B00075614_lm = res_init_read_entry(16, f);
+    g_res_base_view_pics = res_init_read_entry(14, f);
+    g_res_base_dialogue = res_init_read_entry(15, f);
+    g_snd_base_dialogue = res_init_read_entry(16, f);
     g_dialogue_script_base = res_init_read_entry(17, f);
     res_load_fixture_types(f);
     res_load_missile_types(f);

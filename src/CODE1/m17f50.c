@@ -1,5 +1,5 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-volatile unsigned char B000389d0_eu[24];
+volatile unsigned char g_kbd_held_keys[24];
 /* BSS end */
 /* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, irq_keyboard_handler, kbd_empty_stub, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key, pf_key_peek, irq_divide_handler, irq_install, irq_restore, irq_installed */
 #include "vmode.h"
@@ -28,18 +28,18 @@ void pf_ticks_set(int v) { _disable(); g_ticks = v; _enable(); }
 
 /* ---- from build/var/mod/parts/p17fa8.c */
 /* kbd_held_remove */
-void *memmove(void *, const void *, unsigned); extern volatile unsigned char g_kbd_held_count, g_kbd_key, g_kbd_last_move_key, B000389d0_eu[], B000389cf_eu[];
-void kbd_held_remove(int k) { int i; for (i = 0; i < g_kbd_held_count; i++) if (B000389d0_eu[i] == k) { memmove((void *)&B000389d0_eu[i], (void *)&B000389d0_eu[i + 1], g_kbd_held_count - i - 1); g_kbd_held_count--; break; } if (!g_kbd_held_count) g_kbd_key = 0; else g_kbd_key = B000389cf_eu[g_kbd_held_count]; g_kbd_last_move_key = g_kbd_key; }
+void *memmove(void *, const void *, unsigned); extern volatile unsigned char g_kbd_held_count, g_kbd_key, g_kbd_last_move_key, g_kbd_held_keys[], g_lzss_sprite_mode[];
+void kbd_held_remove(int k) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == k) { memmove((void *)&g_kbd_held_keys[i], (void *)&g_kbd_held_keys[i + 1], g_kbd_held_count - i - 1); g_kbd_held_count--; break; } if (!g_kbd_held_count) g_kbd_key = 0; else g_kbd_key = g_lzss_sprite_mode[g_kbd_held_count]; g_kbd_last_move_key = g_kbd_key; }
 
 /* ---- from build/var/mod/parts/p1802c.c */
 /* kbd_held_add */
-extern void kbd_held_remove(int); extern volatile unsigned char g_kbd_held_count, g_kbd_key, g_kbd_last_move_key, B000389d0_eu[];
-void kbd_held_add(int k) { int i; for (i = 0; i < g_kbd_held_count; i++) if (B000389d0_eu[i] == k) { kbd_held_remove(k); break; } B000389d0_eu[g_kbd_held_count] = k; g_kbd_held_count++; g_kbd_key = k; g_kbd_last_move_key = g_kbd_key; }
+extern void kbd_held_remove(int); extern volatile unsigned char g_kbd_held_count, g_kbd_key, g_kbd_last_move_key, g_kbd_held_keys[];
+void kbd_held_add(int k) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == k) { kbd_held_remove(k); break; } g_kbd_held_keys[g_kbd_held_count] = k; g_kbd_held_count++; g_kbd_key = k; g_kbd_last_move_key = g_kbd_key; }
 
 /* ---- from build/var/mod/parts/p1808c.c */
 
 /* pf_key_is_down @ 0001808c: 1 when key code c is in the queued key list */
-int pf_key_is_down(int c) { int i; for (i = 0; i < g_kbd_held_count; i++) if (B000389d0_eu[i] == c) return 1; return 0; }
+int pf_key_is_down(int c) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == c) return 1; return 0; }
 
 /* ---- from build/var/mod/parts/p180bc.c */
 #include <conio.h>
@@ -96,13 +96,13 @@ void kbd_empty_stub(void)
 }
 
 /* ---- from build/var/mod/parts/p18278.c */
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char B0003892f_eu[];  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* pf_shift_state @ 00018278 */
 int pf_shift_state(int m) { return g_kbd_shift & m; }
 
 /* ---- from build/var/mod/parts/p1828c.c */
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char B0003892f_eu[];  extern char *g_res_groups;
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* kbd_take_space @ 0001828c: fetch and clear the pending key flag */
 int kbd_take_space(void) { int v; v = g_kbd_space_flag; g_kbd_space_flag = 0; return v; }
@@ -119,7 +119,7 @@ int pf_key_get(void) { int r; while (!g_kbd_key) sys_poll_quit(); r = g_kbd_code
 
 /* ---- from build/var/mod/parts/p182ec.c */
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_space_flag; extern char B00038904_eu[], DAT_00038922[];
+extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* kbd_clear_held @ 000182ec */
@@ -128,7 +128,7 @@ void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
 /* ---- from build/var/mod/parts/p18304.c */
 #define SB T13_SB
 struct SB { short size; unsigned short n; };
-extern unsigned char g_kbd_space_flag; extern char B00038904_eu[], DAT_00038922[];
+extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_draw_line(int, int, int, int, int), pf_video_blit_shaded(int, int, int, int, int), sys_idle(void);
 extern int FUN_0001d280(int, int, char *);
 /* kbd_restore_last_key @ 00018304 */

@@ -1,22 +1,22 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-volatile unsigned char B000389cf_eu;
-unsigned char B000389ce_eu;
-short B000389cc_eu;   /* no code references it */
-char *B000389c8_eu;
-char *B000389c4_eu;
-int B000389c0_eu;   /* no code references it */
-int B000389bc_eu;   /* no code references it */
-int B000389b8_eu;
-int B000389b4_eu;
-int B000389a8_eu[3];   /* no code references it */
-int B000389a4_eu;
-int B000389a0_eu;   /* no code references it */
-int B0003899c_eu;
-int B00038998_eu;   /* no code references it */
-unsigned char *B00038994_eu;
-int B00038990_eu;
-int B0003898c_eu;
-unsigned char *B00038988_eu;
+volatile unsigned char g_lzss_sprite_mode;
+unsigned char g_lzss_done;
+short g_pad_000389cc;   /* no code references it */
+char *g_lzss_sprite_set;
+char *g_lzss_row_len;
+int g_pad_000389c0;   /* no code references it */
+int g_pad_000389bc;   /* no code references it */
+int g_lzss_sprite_hdr;
+int g_lzss_dst;
+int g_pad_000389a8[3];   /* no code references it */
+int g_lzss_row_buf;
+int g_pad_000389a0;   /* no code references it */
+int g_lzss_row_fill;
+int g_pad_00038998;   /* no code references it */
+unsigned char *g_lzss_sprite_index;
+int g_text_row;
+int g_text_col;
+unsigned char *g_text_font;
 /* BSS end */
 /* Module: stream_set_file, stream_begin, stream_refill, stream_get_byte, lzss_put_byte, lzss_unpack_start, stream_read, stream_get_rle_byte, stream_read_rle, stream_read_raw, res_sprite_load, res_sprite_free, sprite_set_size, gfx_grab_sprite, gfx_grab_sprite_into, res_font_load, res_font_free, str_shift_chars, text_width, text_width_n, text_char_width, text_font_height, text_draw_char, text_draw_string, text_draw_string_n, text_set_pos, text_draw_centred, text_get_row, text_get_col, text_set_colour, text_draw_right, text_draw_at, text_draw_clipped */
 #include "vmode.h"
@@ -43,13 +43,13 @@ unsigned short stream_get_byte(void) { unsigned char *p; unsigned short c; if (!
 
 /* ---- from build/var/mod/parts/p1738c.c */
 /* lzss_put_byte */
-extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, void *, int); extern volatile unsigned char B000389cf_eu; extern unsigned char B000389ce_eu; extern char *B000389c8_eu, *B000389c4_eu; extern int B000389b8_eu, B000389a4_eu, B000389b4_eu, B0003899c_eu; extern unsigned char *B00038994_eu;
-void lzss_put_byte(char c) { if (B000389cf_eu) { if (!B000389ce_eu) { B000389c8_eu[B000389b8_eu] = c; B000389b8_eu++; if (B000389b8_eu >= B000389a4_eu) { sys_poll_quit(); gfx_sprite_store_chunky(B000389b4_eu, B000389a4_eu, (unsigned char *)B000389c8_eu, (void *)B0003899c_eu, B00038994_eu[5]); B000389b8_eu = 0; B000389b4_eu++; } if (*(short *)B00038994_eu <= B000389b4_eu) B000389ce_eu = 1; } } else if (!B000389ce_eu) { B000389c4_eu[B000389b8_eu] = c; B000389b8_eu++; if (B000389b8_eu >= B000389a4_eu) { sys_poll_quit(); B000389b8_eu = 0; B000389ce_eu = 1; } } }
+extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, void *, int); extern volatile unsigned char g_lzss_sprite_mode; extern unsigned char g_lzss_done; extern char *g_lzss_sprite_set, *g_lzss_row_len; extern int g_lzss_sprite_hdr, g_lzss_row_buf, g_lzss_dst, g_lzss_row_fill; extern unsigned char *g_lzss_sprite_index;
+void lzss_put_byte(char c) { if (g_lzss_sprite_mode) { if (!g_lzss_done) { g_lzss_sprite_set[g_lzss_sprite_hdr] = c; g_lzss_sprite_hdr++; if (g_lzss_sprite_hdr >= g_lzss_row_buf) { sys_poll_quit(); gfx_sprite_store_chunky(g_lzss_dst, g_lzss_row_buf, (unsigned char *)g_lzss_sprite_set, (void *)g_lzss_row_fill, g_lzss_sprite_index[5]); g_lzss_sprite_hdr = 0; g_lzss_dst++; } if (*(short *)g_lzss_sprite_index <= g_lzss_dst) g_lzss_done = 1; } } else if (!g_lzss_done) { g_lzss_row_len[g_lzss_sprite_hdr] = c; g_lzss_sprite_hdr++; if (g_lzss_sprite_hdr >= g_lzss_row_buf) { sys_poll_quit(); g_lzss_sprite_hdr = 0; g_lzss_done = 1; } } }
 
 /* ---- from build/var/mod/parts/p1746c.c */
 /* lzss_unpack_start */
 extern void lzss_unpack(void);
-void lzss_unpack_start(int a, int b, int c, int d, unsigned char e) { B000389cf_eu = e; B000389ce_eu = 0; B00038994_eu = (unsigned char *)b; B000389b8_eu = 0; B000389b4_eu = 0; B000389a4_eu = d; B0003899c_eu = a; if (B000389cf_eu) B000389c8_eu = (char *)c; else B000389c4_eu = (char *)c; lzss_unpack(); }
+void lzss_unpack_start(int a, int b, int c, int d, unsigned char e) { g_lzss_sprite_mode = e; g_lzss_done = 0; g_lzss_sprite_index = (unsigned char *)b; g_lzss_sprite_hdr = 0; g_lzss_dst = 0; g_lzss_row_buf = d; g_lzss_row_fill = a; if (g_lzss_sprite_mode) g_lzss_sprite_set = (char *)c; else g_lzss_row_len = (char *)c; lzss_unpack(); }
 
 /* ---- from build/var/mod/parts/p174d0.c */
 /* stream_read */
@@ -149,7 +149,7 @@ struct S *gfx_grab_sprite(int pg, int x, int y, int w, int key) { unsigned short
 #define SR T14_SR
 struct SR { short size, n, w; unsigned char hb, flag; unsigned char data[1]; };
 #include "records.h"
-extern struct PC B000367f8_eu[4];
+extern struct PC g_chargen_party[4];
 extern int g_chargen_slot, g_chargen_step; 
 extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int), gfx_get_block(unsigned char *, int, int, int, int), gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 extern unsigned chargen_wait_choice(void);
@@ -195,8 +195,8 @@ char *str_shift_chars(char *s, char k) { char *r; r = s; if (s) while (*s) { *s 
 
 /* ---- from build/var/mod/parts/p17ab4.c */
 /* text_width @ 00017ab4: pixel width of string s in font font (module compiled with -os) */
-extern unsigned char *res_get(int, int); extern unsigned char *B00038988_eu;
-int text_width(signed char *s, int font) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s) { w += (B00038988_eu + 4)[*s]; s++; } return w; }
+extern unsigned char *res_get(int, int); extern unsigned char *g_text_font;
+int text_width(signed char *s, int font) { int w; g_text_font = res_get(font, 0); w = 0; if (s) while (*s) { w += (g_text_font + 4)[*s]; s++; } return w; }
 
 /* ---- from build/var/mod/parts/p17afc.c */
 #define RF T19_RF
@@ -207,14 +207,14 @@ struct RF { int fh, n, count; struct RE *tab; };
 extern int g_gfx_cols, g_res_group_count;
 extern unsigned char *res_get(int, int); extern void FUN_0001da18(void), FUN_0001da1a(void), gfx_draw_picture_clip(int, int, unsigned char *);
 /* text_width_n @ 00017afc: pixel width of the first n characters of s in font font */
-int text_width_n(signed char *s, int font, int n) { int w; B00038988_eu = res_get(font, 0); w = 0; if (s) while (*s && n) { w += (B00038988_eu + 4)[*s]; s++; n--; } return w; }
+int text_width_n(signed char *s, int font, int n) { int w; g_text_font = res_get(font, 0); w = 0; if (s) while (*s && n) { w += (g_text_font + 4)[*s]; s++; n--; } return w; }
 
 #undef RF
 #pragma pack()
 /* ---- from build/var/mod/parts/p17b50.c */
 /* text_char_width */
 extern unsigned char *res_get(int, int);
-int text_char_width(signed char c, int id) { unsigned char *p = res_get(id, 0); B00038988_eu = p; return p[c + 4]; }
+int text_char_width(signed char c, int id) { unsigned char *p = res_get(id, 0); g_text_font = p; return p[c + 4]; }
 
 /* ---- from build/var/mod/parts/p17b74.c */
 #define SR T21_SR
@@ -222,33 +222,33 @@ extern short *g_mouse_state;
 extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int), pf_video_scroll_rows(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* text_font_height @ 00017b74: select font n and return its height */
-int text_font_height(int n) { B00038988_eu = res_get(n, 0); return (*(unsigned short **)B00038988_eu)[2]; }
+int text_font_height(int n) { g_text_font = res_get(n, 0); return (*(unsigned short **)g_text_font)[2]; }
 
 #undef SR
 /* ---- from build/var/mod/parts/p17b94.c */
 struct CHR { char b[0x248]; };
-extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu, g_chargen_slot, g_chargen_step; 
+extern int g_text_colour_map_ptr, g_text_col, g_text_row, g_chargen_slot, g_chargen_step; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 extern void chargen_setup_screen(int, int, int, int, int, int, int, int, int, int, int, int, int), chargen_pick_card_anim(int, int, int, int);
 /* text_draw_char @ 00017b94: draw character c in font font at the text cursor and advance it (CODE.1 copy of CODE.2 FUN_00040354) */
-void text_draw_char(int c, int font) { B00038988_eu = res_get(font, 0); if (g_text_colour_map_ptr) gfx_draw_image_remap((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr); else gfx_draw_image((signed char)c, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += *(B00038988_eu + 4 + (signed char)c); }
+void text_draw_char(int c, int font) { g_text_font = res_get(font, 0); if (g_text_colour_map_ptr) gfx_draw_image_remap((signed char)c, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour_map_ptr); else gfx_draw_image((signed char)c, g_text_row, g_text_col, *(int *)g_text_font); g_text_col += *(g_text_font + 4 + (signed char)c); }
 
 /* ---- from build/var/mod/parts/p17c0c.c */
 /* text_draw_string */
-extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int); extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu;
-void text_draw_string(signed char *s, int font) { B00038988_eu = res_get(font, 0); if (s) while (*s) { if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr); else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu); B0003898c_eu += (B00038988_eu + 4)[*s]; s++; } }
+extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int); extern int g_text_colour_map_ptr, g_text_col, g_text_row;
+void text_draw_string(signed char *s, int font) { g_text_font = res_get(font, 0); if (s) while (*s) { if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour_map_ptr); else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font); g_text_col += (g_text_font + 4)[*s]; s++; } }
 
 /* ---- from build/var/mod/parts/p17cb0.c */
-extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu;
+extern int g_text_colour_map_ptr, g_text_col, g_text_row;
 extern unsigned char *res_get(int, int); extern void gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 /* text_draw_string_n @ 00017cb0: draw at most n characters of s in font font at the text cursor (CODE.1 copy of CODE.2 FUN_00040458) */
 void text_draw_string_n(signed char *s, int font, int n)
 {
-    B00038988_eu = res_get(font, 0);
+    g_text_font = res_get(font, 0);
     if (s) while (*s && n) {
-        if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr);
-        else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
-        B0003898c_eu += *(B00038988_eu + 4 + *s);
+        if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour_map_ptr);
+        else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+        g_text_col += *(g_text_font + 4 + *s);
         s++;
         n--;
     }
@@ -256,23 +256,23 @@ void text_draw_string_n(signed char *s, int font, int n)
 
 /* ---- from build/var/mod/parts/p17d68.c */
 /* text_set_pos */
-extern int B00038990_eu, B0003898c_eu;
-void text_set_pos(int a, int b) { B00038990_eu = a; B0003898c_eu = b; }
+extern int g_text_row, g_text_col;
+void text_set_pos(int a, int b) { g_text_row = a; g_text_col = b; }
 
 /* ---- from build/var/mod/parts/p17d80.c */
 /* text_draw_centred */
-extern unsigned char *res_get(int, int); extern int text_width(char *, int); extern void text_draw_string(char *, int); extern int B00038990_eu, B0003898c_eu;
-void text_draw_centred(int x, int y, int w, char *s, int font) { if (s) { B00038988_eu = res_get(font, 0); B00038990_eu = x; B0003898c_eu = y + ((w - text_width(s, font)) >> 1); text_draw_string(s, font); } }
+extern unsigned char *res_get(int, int); extern int text_width(char *, int); extern void text_draw_string(char *, int); extern int g_text_row, g_text_col;
+void text_draw_centred(int x, int y, int w, char *s, int font) { if (s) { g_text_font = res_get(font, 0); g_text_row = x; g_text_col = y + ((w - text_width(s, font)) >> 1); text_draw_string(s, font); } }
 
 /* ---- from build/var/mod/parts/p17ddc.c */
 /* text_get_row */
-extern int B00038990_eu;
-int text_get_row(void) { return B00038990_eu; }
+extern int g_text_row;
+int text_get_row(void) { return g_text_row; }
 
 /* ---- from build/var/mod/parts/p17de8.c */
 /* text_get_col */
-extern int B0003898c_eu;
-int text_get_col(void) { return B0003898c_eu; }
+extern int g_text_col;
+int text_get_col(void) { return g_text_col; }
 
 /* ---- from build/var/mod/parts/p17df4.c */
 /* text_set_colour */
@@ -290,21 +290,21 @@ void text_draw_right(int a, int b, int c, int d) { if (c) { text_set_pos(a, b - 
 void text_draw_at(int a, int b, int c, int d) { text_set_pos(a, b); text_draw_string(c, d); }
 
 /* ---- from build/var/mod/parts/p17e6c.c */
-extern int g_text_colour_map_ptr, B0003898c_eu, B00038990_eu;
+extern int g_text_colour_map_ptr, g_text_col, g_text_row;
 extern unsigned char *res_get(int, int); extern void text_set_pos(int, int), gfx_draw_image_remap(int, int, int, int, int), gfx_draw_image(int, int, int, int);
 /* text_draw_clipped @ 00017e6c: draw s in font font from (x, y) while it fits in w pixels */
 void text_draw_clipped(int x, int y, unsigned char *s, int font, int w)
 {
     text_set_pos(x, y);
-    B00038988_eu = res_get(font, 0);
+    g_text_font = res_get(font, 0);
     if (s) {
-        w -= B00038988_eu[*s + 4];
+        w -= g_text_font[*s + 4];
         while (*s && w > 0) {
-            if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu, g_text_colour_map_ptr);
-            else gfx_draw_image(*s, B00038990_eu, B0003898c_eu, *(int *)B00038988_eu);
-            B0003898c_eu += (B00038988_eu + 4)[*s];
+            if (g_text_colour_map_ptr) gfx_draw_image_remap(*s, g_text_row, g_text_col, *(int *)g_text_font, g_text_colour_map_ptr);
+            else gfx_draw_image(*s, g_text_row, g_text_col, *(int *)g_text_font);
+            g_text_col += (g_text_font + 4)[*s];
             s++;
-            w -= B00038988_eu[*s + 4];
+            w -= g_text_font[*s + 4];
         }
     }
 }

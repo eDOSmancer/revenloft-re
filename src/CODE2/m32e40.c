@@ -1,7 +1,7 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-unsigned char B00075921_aX[6095];
-char B00075900_a9[33];
+unsigned char g_spell_list_tail[6095];
+char g_spell_list[33];
 /* BSS end */
 /* Module: party_class_level, missile_step, hud_draw_caster_icon, spellpanel_draw, spellpanel_build_list, spellpanel_toggle, spellpanel_click,
    member_give_item, thrown_item_step, thrown_item_launch, thrown_item_throw */
@@ -12,8 +12,8 @@ char B00075900_a9[33];
 int party_class_level(int cls, int i)
 {
     if (CH_CLASS_S(i) == cls) return CH_LVLIDX(i);
-    if (B000718e0_iO[i].cls[1] == cls) return B000718e0_iO[i].lvl[1];
-    if (B000718e0_iO[i].cls[2] == cls) return B000718e0_iO[i].lvl[2];
+    if (g_party[i].cls[1] == cls) return g_party[i].lvl[1];
+    if (g_party[i].cls[2] == cls) return g_party[i].lvl[2];
     return 1;
 }
 
@@ -43,9 +43,9 @@ void missile_step(struct PRJ *p, int flag)
 /* hud_draw_caster_icon @ 00032f40: draw the class icon of party member i on the status bar in palette row c (the x position goes through a local) */
 #include "chars.h"
 extern void gfx_draw_res_remap(int, int, int, int, int, void *);
-#define g_member0_flags (B000718e0_iO[0].fl)
- extern unsigned char g_status_tint_0_2[]; extern int B000758dc_cl, g_palette_set;
-#define CB(i) (B000718e0_iO[i].sp)
+#define g_member0_flags (g_party[0].fl)
+ extern unsigned char g_status_tint_0_2[]; extern int g_res_base_hud, g_palette_set;
+#define CB(i) (g_party[i].sp)
 void hud_draw_caster_icon(int i, int c)
 {
     int r = -1, x;
@@ -56,7 +56,7 @@ void hud_draw_caster_icon(int i, int c)
         if (CB(i) == 4) r = 3;
         if (r != -1) {
             x = (i % 2) * 53 + (i / 2) * 211;
-            gfx_draw_res_remap(r, 0x113, x + 0x15, B000758dc_cl + 0x1f + g_palette_set, 0, g_status_tint_0_2 + (c << 8));
+            gfx_draw_res_remap(r, 0x113, x + 0x15, g_res_base_hud + 0x1f + g_palette_set, 0, g_status_tint_0_2 + (c << 8));
         }
     }
 }
@@ -67,10 +67,10 @@ extern void hud_draw_caster_icon(int i, int c); /* module prototype */
 /* spellpanel_draw @ 00033024: draw the spell list panel of side s (0 top, 1 bottom): caster portrait, class icon, six visible entries from the scroll position */
 extern void gfx_draw_resource_picture(int, int, int, int), gfx_draw_res(int, int, int, int, int), text_set_colour(unsigned char *), text_draw_at(int, int, char *, int), gfx_page_copy_region(int, int, int, int, int);
 extern int party_status_icon(int);
-extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], B000758dc_cl, g_palette_set, g_draw_page;
-#define g_member0_spell_level ((unsigned char *)((char *)&B000718e0_iO + 303)) /* STANDIN: view, B000718e0_iO + 0x12f */
-#define g_member0_spell_top ((unsigned char *)((char *)&B000718e0_iO + 304)) /* STANDIN: view, B000718e0_iO + 0x130 */
-extern unsigned char g_status_tint_0_2[], g_status_tint_3[], B00075921_aX[6095], g_spellpanel_open[]; extern char B00075900_a9[33];
+extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[], g_res_base_hud, g_palette_set, g_draw_page;
+#define g_member0_spell_level ((unsigned char *)((char *)&g_party + 303)) /* STANDIN: view, g_party + 0x12f */
+#define g_member0_spell_top ((unsigned char *)((char *)&g_party + 304)) /* STANDIN: view, g_party + 0x130 */
+extern unsigned char g_status_tint_0_2[], g_status_tint_3[], g_spell_list_tail[6095], g_spellpanel_open[]; extern char g_spell_list[33];
 void spellpanel_draw(int s, int flip)
 {
     int a, b, who, c, top, k;
@@ -87,14 +87,14 @@ void spellpanel_draw(int s, int flip)
     hud_draw_caster_icon(who, 4);
     who ^= 1;
     hud_draw_caster_icon(who, party_status_icon(who));
-    gfx_draw_resource_picture(a, b, B000758dc_cl + 0x15 + g_palette_set, 0);
-    gfx_draw_res(c, a + 3, c * 16 + (b + 8), B000758dc_cl + 0x1a + g_palette_set, 0);
+    gfx_draw_resource_picture(a, b, g_res_base_hud + 0x15 + g_palette_set, 0);
+    gfx_draw_res(c, a + 3, c * 16 + (b + 8), g_res_base_hud + 0x1a + g_palette_set, 0);
     a += 0x11;
     for (k = 0; k < 6; k++) {
         if (top + k == g_spellpanel_count[s]) break;
         if (g_spellpanel_busy_until[s]) text_set_colour(g_status_tint_0_2);
-        else if (!B00075921_aX[(top + k) * 0x22 + s * 0xbf4]) text_set_colour(g_status_tint_3);
-        text_draw_at(a, b + 10, B00075900_a9 + s * 0xbf4 + (top + k) * 0x22, 1);
+        else if (!g_spell_list_tail[(top + k) * 0x22 + s * 0xbf4]) text_set_colour(g_status_tint_3);
+        text_draw_at(a, b + 10, g_spell_list + s * 0xbf4 + (top + k) * 0x22, 1);
         a += 0xb;
         text_set_colour(0);
     }
@@ -103,18 +103,18 @@ void spellpanel_draw(int s, int flip)
 }
 
 /* ---- from build/var/mod/parts/p331c0.c */
-#define B00075900_a9 ((struct SP (*)[90])B00075900_a9)
+#define g_spell_list ((struct SP (*)[90])g_spell_list)
 /* spellpanel_build_list: build side m/2's spell list from member m's memorised spells of level lvl (mage then priest, one entry per memorised copy) */
 extern int party_wears_body_armour(int), item_is_elven_chain(int);
 extern void res_string_get(char *, int);
 extern int g_spellpanel_count[];
-#define g_member0_race ((unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
+#define g_member0_race ((unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
 
 struct MEM { unsigned char lo : 4, hi : 4; };
-#define g_member0_mage_spells ((struct MEM *)((char *)&B000718e0_iO + 106)) /* STANDIN: view, B000718e0_iO + 0x6a */
-#define g_member0_priest_spells ((struct MEM *)((char *)&B000718e0_iO + 186)) /* STANDIN: view, B000718e0_iO + 0xba */
+#define g_member0_mage_spells ((struct MEM *)((char *)&g_party + 106)) /* STANDIN: view, g_party + 0x6a */
+#define g_member0_priest_spells ((struct MEM *)((char *)&g_party + 186)) /* STANDIN: view, g_party + 0xba */
 
-#define g_member0_armour ((short *)((char *)&B000718e0_iO + 96)) /* STANDIN: view, B000718e0_iO + 0x60 */
+#define g_member0_armour ((short *)((char *)&g_party + 96)) /* STANDIN: view, g_party + 0x60 */
 
 struct SP { char name[0x1e]; unsigned char lvl, k, who, prs; };
 
@@ -131,28 +131,28 @@ void spellpanel_build_list(int m, int lvl)
     for (k = 0; k < 10; k++) {
         if (ok && (n = g_member0_mage_spells[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
             for (n = g_member0_mage_spells[m * 0x248 + lvl * 10 + k].hi; n; n--) {
-                res_string_get(B00075900_a9[s][g_spellpanel_count[s]].name, lvl * 10 + 0x42 + k);
-                B00075900_a9[s][g_spellpanel_count[s]].prs = 0;
-                B00075900_a9[s][g_spellpanel_count[s]].lvl = lvl;
-                B00075900_a9[s][g_spellpanel_count[s]].k = k;
-                B00075900_a9[s][g_spellpanel_count[s]].who = m;
+                res_string_get(g_spell_list[s][g_spellpanel_count[s]].name, lvl * 10 + 0x42 + k);
+                g_spell_list[s][g_spellpanel_count[s]].prs = 0;
+                g_spell_list[s][g_spellpanel_count[s]].lvl = lvl;
+                g_spell_list[s][g_spellpanel_count[s]].k = k;
+                g_spell_list[s][g_spellpanel_count[s]].who = m;
                 g_spellpanel_count[s]++;
             }
         }
         if ((n = g_member0_priest_spells[m * 0x248 + lvl * 10 + k].lo) != 0xf) {
             for (n = g_member0_priest_spells[m * 0x248 + lvl * 10 + k].hi; n; n--) {
-                res_string_get(B00075900_a9[s][g_spellpanel_count[s]].name, lvl * 10 + 0x92 + k);
-                B00075900_a9[s][g_spellpanel_count[s]].prs = 1;
-                B00075900_a9[s][g_spellpanel_count[s]].lvl = lvl;
-                B00075900_a9[s][g_spellpanel_count[s]].k = k;
-                B00075900_a9[s][g_spellpanel_count[s]].who = m;
+                res_string_get(g_spell_list[s][g_spellpanel_count[s]].name, lvl * 10 + 0x92 + k);
+                g_spell_list[s][g_spellpanel_count[s]].prs = 1;
+                g_spell_list[s][g_spellpanel_count[s]].lvl = lvl;
+                g_spell_list[s][g_spellpanel_count[s]].k = k;
+                g_spell_list[s][g_spellpanel_count[s]].who = m;
                 g_spellpanel_count[s]++;
             }
         }
     }
 }
 
-#undef B00075900_a9
+#undef g_spell_list
 /* ---- from build/var/mod/parts/p333a8.c */
 extern void spellpanel_build_list(int m, int lvl); /* module prototype */
 /* spellpanel_toggle @ 000333a8 */
@@ -185,8 +185,8 @@ extern void spellpanel_build_list(int m, int lvl); /* module prototype */
 #include <string.h>
 #include <stdio.h>
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
-#define B00075900_a9 ((struct SPL (*)[90])B00075900_a9)
+#define M000718e0_iO ((struct PC *)&g_party)
+#define g_spell_list ((struct SPL (*)[90])g_spell_list)
 
 
 extern int g_spellpanel_member[], g_spellpanel_count[], g_spellpanel_busy_until[];
@@ -228,8 +228,8 @@ void spellpanel_click(int s, int x, int y)
     n = (x - 0x147) / 11;
     n += top;
     if (n >= g_spellpanel_count[s]) return;
-    e = (struct SPL *)(n * 0x22); /* STANDIN: n * 0x22 formed first in e's register (original: mov edi,eax; shl edi,4; ...); = &B00075900_a9[s][n] */
-    e = (struct SPL *)((char *)e + (int)B00075900_a9[s]); /* STANDIN: row base added second (add eax,base; add edi,eax) */
+    e = (struct SPL *)(n * 0x22); /* STANDIN: n * 0x22 formed first in e's register (original: mov edi,eax; shl edi,4; ...); = &g_spell_list[s][n] */
+    e = (struct SPL *)((char *)e + (int)g_spell_list[s]); /* STANDIN: row base added second (add eax,base; add edi,eax) */
     sp = e->lvl * 10; sp += e->idx; sp += e->kind * 0x50; /* STANDIN: three statements: lvl * 10 formed in sp's register (esi) */
     r = spell_cast(sp, g_spellpanel_member[s]);
     if (r == 1) {
@@ -257,12 +257,12 @@ void spellpanel_click(int s, int x, int y)
 }
 
 #undef M000718e0_iO
-#undef B00075900_a9
+#undef g_spell_list
 /* ---- from build/var/mod/parts/p337e4.c */
 /* member_give_item @ 000337e4: put an item into the first free pack slot (or a hand) of party member i */
 #include "chars.h"
 extern void party_set_slot_identified(int, int, int), floor_item_drop(int, int, int, int, int, int, int);
-extern int B000755d0_ao, B000755d4_ak;
+extern int g_party_x, g_party_y;
 #define SLOT(i,k) (*(short *)(CHAR_REC(i) + 0x40 + (k) * 2))
 #define EQUIP(i,k) (*(short *)(CHAR_REC(i) + 0x5c + (k) * 2))
 void member_give_item(int item, int b, int i)
@@ -276,7 +276,7 @@ void member_give_item(int item, int b, int i)
     if (slot != -1) {
         SLOT(i, slot) = item;
         party_set_slot_identified(i, slot, b);
-    } else floor_item_drop(0x80, item, b, B000755d0_ao, B000755d4_ak, 1, 0);
+    } else floor_item_drop(0x80, item, b, g_party_x, g_party_y, 1, 0);
 }
 
 #undef SLOT
@@ -294,7 +294,7 @@ extern short move_can_stand_at(int, int, int);
 
 
 struct T { unsigned short wall : 6, rest : 10; };
-extern struct T B000698e0_b7[];
+extern struct T g_level_map[];
 extern unsigned char g_portrait_dirty[];
 int thrown_item_step(struct O *p, int flag)
 {
@@ -317,7 +317,7 @@ int thrown_item_step(struct O *p, int flag)
                     p->busy = 0;
                 }
             }
-            if (B000698e0_b7[(unsigned short)p->s].wall) {
+            if (g_level_map[(unsigned short)p->s].wall) {
                 p->a -= db;
                 t = ((short *)p)[1] * B00075618_b1.w;
                 p->b -= da;
@@ -344,7 +344,7 @@ int thrown_item_step(struct O *p, int flag)
             d += 0x16;
             if (d >= 0x168) d -= 0x168;
             p->face = 8 - d / 0x2d;
-            p->timer = 0x1e - ((unsigned char *)B000755d8_aw)[p->type * 0x41 + 0x30] / 10 * 10;
+            p->timer = 0x1e - ((unsigned char *)g_item_types)[p->type * 0x41 + 0x30] / 10 * 10;
             p->timer /= 2;
             if (p->timer < 0) p->timer = 0;
             p->timer = (p->timer * M00071913_a2[p->owner * 0x248] + 9) / 0x12;
@@ -366,24 +366,24 @@ extern int thrown_item_step(struct O *p, int flag); /* module prototype */
 /* thrown_item_launch @ 00033b38: throw item it from (x, y) (16.16) in direction ang by party member who (-1: none): add a flying object and step it until it stops */
  
 #include "world.h"
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 #define M00071913_a2 ((unsigned char *)&g_member0_abilities)
 void *memmove(void *, const void *, unsigned);
 extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
-extern struct FO B00067618_e7[];
-#define g_floor_item1 ((char *)((char *)&B00067618_e7 + 22)) /* STANDIN: view, B00067618_e7 + 0x16 */
-    extern int B000758bc_al;
+extern struct FO g_floor_items[];
+#define g_floor_item1 ((char *)((char *)&g_floor_items + 22)) /* STANDIN: view, g_floor_items + 0x16 */
+    extern int g_snd_base_world;
 struct FB { unsigned short lo : 3, d3 : 3, mid : 3, fly : 1, flag : 1, own : 3, top : 2; };
 struct FO { int x, y, dir; short cell, item, z, pw; struct FB fb; };
-extern struct FO B00067618_e7[];
+extern struct FO g_floor_items[];
 void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 {
     struct FO *e;
     if (B00075618_b1.n4 == 300) {
-        memmove(B00067618_e7, g_floor_item1, 0x19b2);
+        memmove(g_floor_items, g_floor_item1, 0x19b2);
         B00075618_b1.n4 = 299;
     }
-    e = (struct FO *)(B00075618_b1.n4 * 0x16 + (int)B00067618_e7);
+    e = (struct FO *)(B00075618_b1.n4 * 0x16 + (int)g_floor_items);
     e->x = x;
     e->y = y;
     e->cell = (short)(((short *)&x)[1] * B00075618_b1.w) + ((short *)&y)[1];
@@ -395,17 +395,17 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
     e->fb.own = who;
     if (it == 0x59 || it == 0x57) e->fb.top = 1;
     else e->fb.top = 0;
-    e->pw = 0x1e - *(unsigned char *)(((char *)B000755d8_aw) + it * 0x41 + 0x30) / 10 * 10;
+    e->pw = 0x1e - *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x30) / 10 * 10;
     e->pw /= 2;
     if (e->pw < 0) e->pw = 0;
     if (who != -1) e->pw = (e->pw * M00071913_a2[who * 0x248] + 9) / 0x12;
-    if (*(unsigned char *)(((char *)B000755d8_aw) + it * 0x41 + 0x2f) == 0xf || *(unsigned char *)(((char *)B000755d8_aw) + it * 0x41 + 0x2f) == 0xd) e->pw = 0x7fff;
+    if (*(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xf || *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xd) e->pw = 0x7fff;
     B00075618_b1.n4++;
     ang += 0x16;
     e->fb.fly = 1;
     if (ang >= 0x168) ang -= 0x168;
     e->fb.d3 = 8 - ang / 0x2d;
-    if ((it >= 0x24 && it <= 0x25) || (it >= 0xf4 && it <= 0xf7) || it == 0x2a || (it >= 0x100 && it <= 0x101) || it == 0x65 || it == 0x69 || *(unsigned char *)(((char *)B000755d8_aw) + it * 0x41 + 0x2f) == 0xf)
+    if ((it >= 0x24 && it <= 0x25) || (it >= 0xf4 && it <= 0xf7) || it == 0x2a || (it >= 0x100 && it <= 0x101) || it == 0x65 || it == 0x69 || *(unsigned char *)(((char *)g_item_types) + it * 0x41 + 0x2f) == 0xf)
         e->fb.d3 = (e->fb.d3 + 4) & 7;
     do {
         if (!move_point_near_party(e->x, e->y)) break;
@@ -414,7 +414,7 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
             break;
         }
     } while (e->fb.fly);
-    snd_sfx_queue(B000758bc_al + 1, 0xff, 1, 3);
+    snd_sfx_queue(g_snd_base_world + 1, 0xff, 1, 3);
 }
 
 #undef M000718e0_iO
@@ -423,13 +423,13 @@ void thrown_item_launch(int it, int flag, int ang, int who, int x, int y)
 extern void thrown_item_launch(int it, int flag, int ang, int who, int x, int y); /* module prototype */
 /* thrown_item_throw @ 00033d84 */
 
-extern int g_party_facing, B000755d0_ao, B000755d4_ak;
+extern int g_party_facing, g_party_x, g_party_y;
 void thrown_item_throw(int a, int b, int dir, int d4)
 {
     int d = g_party_facing - (dir - 0x80) / 3;
     if (d < 0) d += 360;
     if (d >= 360) d -= 360;
-    thrown_item_launch(a, b, d, d4, B000755d4_ak, B000755d0_ao);
+    thrown_item_launch(a, b, d, d4, g_party_y, g_party_x);
 }
 
 /* ---- module data _DATA 0005d89c-0005d8c0 (docs/data/dataown.CODE2.csv: certain (ref; some shared)), generated by tools/data2c.py */

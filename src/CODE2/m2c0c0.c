@@ -1,20 +1,20 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 #include "records.h"
-int B00072200_ew[8];
+int g_quest_flags[8];
 /* the party records, 4 x 0x248 bytes at 0x718e0, are one object (include/chars.h, docs/BSS.md) */
-struct PC B000718e0_iO[4];   /* the four character records (include/records.h, include/chars.h) */
-unsigned short B000698e0_b7[128 * 128];   /* the map: one cell word per square */
-char B00069660_dl[640];
-char B000693e0_hM[640];
-char *B00068fe0_eN[256];
-struct OBJR B00067618_e7[300];
-struct COL B00065a18_cn[256];
-int B00065618_e1[256];
-struct MONR B00064d80_ay[100];
-char B00064580_eK[2048];
+struct PC g_party[4];   /* the four character records (include/records.h, include/chars.h) */
+unsigned short g_level_map[128 * 128];   /* the map: one cell word per square */
+char g_sintab_table_dl[640];
+char g_sintab_table_hm[640];
+char *g_tile_data_ptr[256];
+struct OBJR g_floor_items[300];
+struct COL g_view_columns[256];
+int g_view_scale_table[256];
+struct MONR g_monsters[100];
+char g_msg_text[2048];
 /* BSS end */
-#define g_member0_flags (*(unsigned char (*)[568])((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
+#define g_member0_flags (*(unsigned char (*)[568])((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 /* Module: view_set_facing, quest_flag_set, quest_flag_clear, quest_flag_toggle, quest_flag_test, hud_msg_post, hud_msg_draw,
    hud_msg_update, hud_msg_expire, FUN_0002c328, res_string_get, ui_draw_stone_frame, hud_party_say, party_random_able_member,
@@ -51,56 +51,56 @@ void view_set_facing(int a)
    over per-case conflict segments, ShellSort + K/tA/tS/R model, verified against the real compiler).
    The macro/call choice per site and the named r exist only for the bytes (marked STANDIN). */
 #include <stdlib.h>
-extern int B00072200_ew[8];
+extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 extern void party_elf_vision(void);
 extern int party_has_item(int), party_find_npc(char *);
-void quest_flag_set(int i) { B00072200_ew[i / 32] |= 1 << (i % 32); }
+void quest_flag_set(int i) { g_quest_flags[i / 32] |= 1 << (i % 32); }
 
 /* ---- from build/var/mod/parts/p2c160.c */
-/* quest_flag_clear, quest_flag_test: bit clear / test in B00072200_ew */
-extern int B00072200_ew[8];
-void quest_flag_clear(int i) { B00072200_ew[i / 32] &= ~(1 << (i % 32)); }
+/* quest_flag_clear, quest_flag_test: bit clear / test in g_quest_flags */
+extern int g_quest_flags[8];
+void quest_flag_clear(int i) { g_quest_flags[i / 32] &= ~(1 << (i % 32)); }
 
 /* ---- from build/var/mod/parts/p2c1a0.c */
-#define B00072200_ew ((unsigned *)B00072200_ew)
-/* quest_flag_set, quest_flag_toggle: bit set / toggle in B00072200_ew */
+#define g_quest_flags ((unsigned *)g_quest_flags)
+/* quest_flag_set, quest_flag_toggle: bit set / toggle in g_quest_flags */
 
 
-void quest_flag_toggle(int i) { B00072200_ew[i / 32] ^= 1 << (i % 32); }
+void quest_flag_toggle(int i) { g_quest_flags[i / 32] ^= 1 << (i % 32); }
 
-#undef B00072200_ew
+#undef g_quest_flags
 /* ---- from build/var/mod/parts/p2c1dc.c */
-extern int B00072200_ew[8];
+extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 extern void party_elf_vision(void);
 extern int party_has_item(int), party_find_npc(char *);
 
-int quest_flag_test(int i) { return (B00072200_ew[i / 32] & (1 << (i % 32))) >> (i % 32); }
+int quest_flag_test(int i) { return (g_quest_flags[i / 32] & (1 << (i % 32))) >> (i % 32); }
 
 /* ---- from build/var/mod/parts/p2c21c.c */
 /* hud_msg_post @ 0002c21c */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int pf_ticks(void);
-extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char B00064580_eK[2048];
+extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
 void hud_msg_post(const char *s)
 {
     g_msg_expire_tick = pf_ticks() + 0x5a;
-    strcpy(B00064580_eK, s);
+    strcpy(g_msg_text, s);
     g_msg_pending = 1;
 }
 
 /* ---- from build/var/mod/parts/p2c258.c */
 /* hud_msg_draw @ 0002c258 */
 extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
-extern unsigned char g_msg_pending; extern int g_draw_page, B0007222c_cz; extern char B00064580_eK[2048];
+extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; extern char g_msg_text[2048];
 void hud_msg_draw(void)
 {
     if (g_msg_pending) {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x106, 0x20, B0007222c_cz);
-        text_draw_at(0x107, 0x22, B00064580_eK, 1);
+        gfx_draw_image(0, 0x106, 0x20, g_msgline_saved_rect);
+        text_draw_at(0x107, 0x22, g_msg_text, 1);
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
         g_msg_pending = 0;
     }
@@ -111,20 +111,20 @@ extern void hud_msg_draw(void); /* module prototype */
 #define pf_ticks ((unsigned (*)(void))pf_ticks)
 /* hud_msg_expire @ 0002c2cc */
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, B0007222c_cz;
+extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 void hud_msg_expire(void);
 void hud_msg_update(void) { hud_msg_draw(); hud_msg_expire(); }
 
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
-extern int g_msg_expire_tick; extern int g_draw_page, B0007222c_cz;
+extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 
 void hud_msg_expire(void)
 {
     if (pf_ticks() > g_msg_expire_tick) {
         gfx_set_draw_page(g_draw_page);
-        gfx_draw_image(0, 0x106, 0x20, B0007222c_cz);
+        gfx_draw_image(0, 0x106, 0x20, g_msgline_saved_rect);
         g_msg_expire_tick = -1;
         gfx_page_copy_region(g_draw_page, 0x106, 0x20, 0xc, 0x100);
     }
@@ -150,15 +150,15 @@ int FUN_0002c328(int n, int d, int b, int bonus)
 
 /* ---- from build/var/mod/parts/p2c368.c */
 /* res_string_get @ 0002c368: read string n of the open string file into buf (stored XOR 0xdc) */
-extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int B00072224_hh;
+extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
 void res_string_get(unsigned char *buf, int n)
 {
     int off; unsigned short len;
-    pf_file_seek(n * 4 + 4, 0, B00072224_hh);
-    pf_file_read(&off, 4, B00072224_hh);
-    pf_file_seek(off, 0, B00072224_hh);
-    pf_file_read(&len, 2, B00072224_hh);
-    pf_file_read(buf, len, B00072224_hh);
+    pf_file_seek(n * 4 + 4, 0, g_text_fd);
+    pf_file_read(&off, 4, g_text_fd);
+    pf_file_seek(off, 0, g_text_fd);
+    pf_file_read(&len, 2, g_text_fd);
+    pf_file_read(buf, len, g_text_fd);
     buf[len] = 0;
     if (len) do buf[len - 1] ^= 0xdc; while (--len);
 }
@@ -167,7 +167,7 @@ void res_string_get(unsigned char *buf, int n)
 /* Round 41: MATCH in module 0x2c0c0 (-3s -ox -oe -oa -ot). The top/bottom loop counts from 0 like the right-edge loop (i < (w - 0x40) / 2, x + i and x + w - 0x10 - i): the loop optimiser builds both inductions and the replaced bound, which gives the original preheader (x + w recomputed, one load of x for the bound and the start, bound in a frame slot). Round 15 had this shape but an early ebx/esi tie moved in the module text of that time; in the current module text it does not. Earlier notes (rounds 15-39) described the pointer-form loop. */
 int rand(void);
 extern void res_load(int, int), pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int), pagestack_pop(void);
-extern int B000758dc_cl;
+extern int g_res_base_hud;
 void ui_draw_stone_frame(int win, int x, int y, int w, int h)
 {
     int i, j, k, e;
@@ -175,30 +175,30 @@ void ui_draw_stone_frame(int win, int x, int y, int w, int h)
     if (h < 0x50) h = 0x50;
     w = w + 0x1f & ~0x1f;
     h = h + 0xf & ~0xf;
-    res_load(B000758dc_cl + 0x29, 0);
-    res_load(B000758dc_cl + 0x2a, 0);
-    res_load(B000758dc_cl + 0x2b, 0);
+    res_load(g_res_base_hud + 0x29, 0);
+    res_load(g_res_base_hud + 0x2a, 0);
+    res_load(g_res_base_hud + 0x2b, 0);
     pagestack_push(win);
-    gfx_draw_res_clip(8, x - 0x10, y - 8, B000758dc_cl + 0x29, 0);
-    gfx_draw_res_clip(4, x + w, y - 8, B000758dc_cl + 0x29, 0);
-    gfx_draw_res_clip(7, x + w, y + h, B000758dc_cl + 0x29, 0);
-    gfx_draw_res_clip(0xb, x - 0x10, y + h, B000758dc_cl + 0x29, 0);
-    gfx_draw_res_clip(0, x + (w - 0x40) / 2, y - 0x20, B000758dc_cl + 0x2a, 0);
-    gfx_draw_res_clip(1, x + (w - 0x40) / 2, y + h, B000758dc_cl + 0x2a, 0);
-    gfx_draw_res_clip(0, x + w, (h - 0x50) / 2 + y, B000758dc_cl + 0x2b, 0);
-    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 9, x - 0x10, y + j, B000758dc_cl + 0x29, 0);
+    gfx_draw_res_clip(8, x - 0x10, y - 8, g_res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(4, x + w, y - 8, g_res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(7, x + w, y + h, g_res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(0xb, x - 0x10, y + h, g_res_base_hud + 0x29, 0);
+    gfx_draw_res_clip(0, x + (w - 0x40) / 2, y - 0x20, g_res_base_hud + 0x2a, 0);
+    gfx_draw_res_clip(1, x + (w - 0x40) / 2, y + h, g_res_base_hud + 0x2a, 0);
+    gfx_draw_res_clip(0, x + w, (h - 0x50) / 2 + y, g_res_base_hud + 0x2b, 0);
+    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 9, x - 0x10, y + j, g_res_base_hud + 0x29, 0);
     for (j = 0; j < (h - 0x50) / 2; j += 8) {
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 5, x + w, y + j, B000758dc_cl + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 5, x + w, y + h - 8 - j, B000758dc_cl + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 5, x + w, y + j, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 5, x + w, y + h - 8 - j, g_res_base_hud + 0x29, 0);
     }
     for (i = 0; i < (w - 0x40) / 2; i += 0x10) {
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xc, x + i, y - 8, B000758dc_cl + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, B000758dc_cl + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xe, x + i, y + h, B000758dc_cl + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, B000758dc_cl + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xc, x + i, y - 8, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xe, x + i, y + h, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, g_res_base_hud + 0x29, 0);
     }
     for (i = 0; i < w; i += 0x10)
-        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rand() * 4 >> 15, x + i, y + j, B000758dc_cl + 0x29, 0);
+        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rand() * 4 >> 15, x + i, y + j, g_res_base_hud + 0x29, 0);
     pagestack_pop();
 }
 
@@ -206,13 +206,13 @@ void ui_draw_stone_frame(int win, int x, int y, int w, int h)
 extern void res_string_get(unsigned char *buf, int n); /* module prototype */
 extern void ui_draw_stone_frame(int win, int x, int y, int w, int h); /* module prototype */
 #include "chars.h"
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 /* hud_party_say @ 0002c77c: party member i says string s: bubble sized to the text, portrait, text, wait for a click */
 void *memset(void *, int, unsigned);
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int mouse_poll_buttons(void);
-extern int g_draw_page, B000758e4_h7, g_speech_voice, B00075614_lm; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
+extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 void hud_party_say(int i, int s)
 {
     char *buf; int n, pic;
@@ -224,12 +224,12 @@ void hud_party_say(int i, int s)
     dialogue_expand_alternatives(g_text_buf, buf, 0x800);
     n = gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
     n++;
-    pic = *(unsigned char *)(M000718e0_iO + i * 0x248 + 0x13) * 0x17 + B000758e4_h7 + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
+    pic = *(unsigned char *)(M000718e0_iO + i * 0x248 + 0x13) * 0x17 + g_res_base_portraits + *(signed char *)(M000718e0_iO + i * 0x248 + 0x12);
     if (*(unsigned short *)(M000718e0_iO + i * 0x248 + 0x10) & 0x100) pic += 0x2e;
     ui_draw_stone_frame(g_draw_page, 0x20, 0x50, n * 0xc + 0x5e, 0xa0);
     gfx_draw_res(0, 0x24, 0x86, pic, 1);
     gfx_draw_text_wrapped(1, 0x7e, 0x55, 0xc, 0x96, buf, 1);
-    if (g_speech_voice) snd_play_voice(B00075614_lm + g_speech_voice);
+    if (g_speech_voice) snd_play_voice(g_snd_base_dialogue + g_speech_voice);
     gfx_page_show(g_draw_page);
     g_move_panel_active = 0;
     g_view_zone_active = 0;
@@ -272,10 +272,10 @@ int party_random_able_member(void)
 
 #undef CH10
 /* ---- from build/var/mod/parts/p2ca2c.c */
-/* MATCH (round 47): the record pointer is `p = &B000718e0_iO[i]` at the loop top of an index loop (recipes 127 / 144), struct PC from include/records.h. The stepped pointer in the for clauses put `mov eax, OFFSET` ahead of the hoisted load of n; as a strength-reduction temp its initialiser follows it, as in the original. Earlier notes (rounds 40-41: `for (...; i < 4 && r == -1; ...)`, q = p for the cases) still hold. */
+/* MATCH (round 47): the record pointer is `p = &g_party[i]` at the loop top of an index loop (recipes 127 / 144), struct PC from include/records.h. The stepped pointer in the for clauses put `mov eax, OFFSET` ahead of the hoisted load of n; as a strength-reduction temp its initialiser follows it, as in the original. Earlier notes (rounds 40-41: `for (...; i < 4 && r == -1; ...)`, q = p for the cases) still hold. */
 /* party_find_by_condition @ 0002ca2c: first able party member that meets condition n (alignment, high/low ability, race, gender, class), -1 if none */
 #include "records.h"
-#define M000718e0_iO ((struct PC *)&B000718e0_iO)
+#define M000718e0_iO ((struct PC *)&g_party)
 
 int party_find_by_condition(int n)
 {
@@ -333,7 +333,7 @@ extern int party_random_able_member(void); /* module prototype */
 extern int party_find_by_condition(int n); /* module prototype */
 /* story_party_remark @ 0002cd48: unless flag f (+0x80) is already set, say the first of up to four lines whose condition t holds (t == 0x21: always, by the party leader), then set the flag (party_random_able_member takes no arguments: the pushed s is the second argument of hud_party_say) */
  
-extern int B00072200_ew[8];
+extern int g_quest_flags[8];
 void story_party_remark(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4)
 {
     int r, s;
@@ -358,14 +358,14 @@ void story_party_remark(int f, int t1, int s1, int t2, int s2, int t3, int s3, i
             }
         }
     }
-    if (f != -1) B00072200_ew[f / 32] |= 1 << f % 32;
+    if (f != -1) g_quest_flags[f / 32] |= 1 << f % 32;
 }
 
 /* ---- from build/var/mod/parts/p2ce68.c */
 extern void hud_party_say(int i, int s); /* module prototype */
 extern int party_find_by_condition(int n); /* module prototype */
 extern void story_party_remark(int f, int t1, int s1, int t2, int s2, int t3, int s3, int t4, int s4); /* module prototype */
-extern int B00072200_ew[8];
+extern int g_quest_flags[8];
 extern unsigned g_pending_story_event;
 extern void party_elf_vision(void);
 extern int party_has_item(int), party_find_npc(char *);
@@ -373,8 +373,8 @@ extern int party_has_item(int), party_find_npc(char *);
 
 
 
-#define FLAG(n) ((B00072200_ew[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
-#define SETF(n) (B00072200_ew[(n) / 32] |= 1 << (n) % 32)
+#define FLAG(n) ((g_quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
+#define SETF(n) (g_quest_flags[(n) / 32] |= 1 << (n) % 32)
 #define RND(n) ((unsigned)(rand() * (n)) >> 15)
 void story_event_dispatch(void)
 {
@@ -735,8 +735,8 @@ void story_event_dispatch(void)
 /* party_expire_hand_timers @ 0002e4a0: expire the five per-character timers */
 #include "chars.h"
 extern unsigned clock_game_ticks(void);
-#define g_member0_runtime (*(unsigned *)((char *)&B000718e0_iO + 267)) /* STANDIN: view, B000718e0_iO + 0x10b */
-#define g_member0_ready_time (*(unsigned *)((char *)&B000718e0_iO + 414)) /* STANDIN: view, B000718e0_iO + 0x19e */
+#define g_member0_runtime (*(unsigned *)((char *)&g_party + 267)) /* STANDIN: view, g_party + 0x10b */
+#define g_member0_ready_time (*(unsigned *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
   extern unsigned char g_portrait_dirty[];
 void party_expire_hand_timers(void)
 {
@@ -769,10 +769,10 @@ void hud_expire_spell_panels(void)
 /* party_poison_disease_tick @ 0002e594: poison and disease tick for the living party members: damage them and post "<name> FEELS THE EFFECT OF POISON/DISEASE." (poison only every fourth tick for members with slow poison) */
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
-#define M000718e0_iO ((struct CHR *)&B000718e0_iO)
+#define M000718e0_iO ((struct CHR *)&g_party)
 #define pf_ticks ((int (*)(void))pf_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
- extern char B00064580_eK[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
+ extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 extern void combat_damage_member(int, int); 
 void party_poison_disease_tick(int t)
 {
@@ -785,7 +785,7 @@ void party_poison_disease_tick(int t)
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_poison);
             g_msg_expire_tick = pf_ticks() + 0x5a;
-            strcpy(B00064580_eK, g_text_buf);
+            strcpy(g_msg_text, g_text_buf);
             g_msg_pending = 1;
         }
         if (M000718e0_iO[i].st & 0x400) {
@@ -793,7 +793,7 @@ void party_poison_disease_tick(int t)
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_disease);
             g_msg_expire_tick = pf_ticks() + 0x5a;
-            strcpy(B00064580_eK, g_text_buf);
+            strcpy(g_msg_text, g_text_buf);
             g_msg_pending = 1;
         }
     }
@@ -812,10 +812,10 @@ extern void party_poison_disease_tick(int t); /* module prototype */
 /* clock_advance_time @ 0002e75c: advance the game clock: every 0x438 ticks an hour passes (healing, hunger), every 0x21c ticks the torch flickers */
 struct ST { unsigned char f : 8; };
 extern void sky_hourly_update(void); extern int party_wears_ring(int, int);
-#define g_member0_priest_slot (*(struct ST *)((char *)&B000718e0_iO + 193)) /* STANDIN: view, B000718e0_iO + 0xc1 */
-#define g_member0_hp (*(short *)((char *)&B000718e0_iO + 28)) /* STANDIN: view, B000718e0_iO + 0x1c */
-#define g_member0_maxhp (*(short *)((char *)&B000718e0_iO + 30)) /* STANDIN: view, B000718e0_iO + 0x1e */
-#define g_member0_race (*(unsigned char *)((char *)&B000718e0_iO + 20)) /* STANDIN: view, B000718e0_iO + 0x14 */
+#define g_member0_priest_slot (*(struct ST *)((char *)&g_party + 193)) /* STANDIN: view, g_party + 0xc1 */
+#define g_member0_hp (*(short *)((char *)&g_party + 28)) /* STANDIN: view, g_party + 0x1c */
+#define g_member0_maxhp (*(short *)((char *)&g_party + 30)) /* STANDIN: view, g_party + 0x1e */
+#define g_member0_race (*(unsigned char *)((char *)&g_party + 20)) /* STANDIN: view, g_party + 0x14 */
 extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
 #define CH16(o) (*(unsigned short *)((char *)&M000718f0_hO + (o)))
 #define HP(o) (*(short *)((char *)&g_member0_hp + (o)))
@@ -931,14 +931,14 @@ unsigned short level_cell_object_facing(int pos)
 /* ---- from build/var/mod/parts/p2ea04.c */
 /* hud_draw_view_frame @ 0002ea04 */
 extern void gfx_draw_image(int, int, int, int); extern int res_get(int, int);
-extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int B000758dc_cl;
+extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 void hud_draw_view_frame(void)
 {
     int k;
     gfx_draw_image(0, 0, 0x20, g_frame_strip_left);
     gfx_draw_image(0, 0x104, 0x20, g_frame_strip_right);
     for (k = 0; k < 12; k++)
-        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(B000758dc_cl + 3 + g_palette_set * 3, 0));
+        gfx_draw_image(k, g_view_frame_piece_row[k], g_view_frame_piece_col[k], res_get(g_res_base_hud + 3 + g_palette_set * 3, 0));
 }
 
 /* ---- from build/var/mod/parts/p2ea78.c */
@@ -949,12 +949,12 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 /* ---- from build/var/mod/parts/p2ea90.c */
 /* hud_draw_hand_button @ 0002ea90: draw the hand button h of party member i (item picture or the bare-hand glyph) in palette state st (-1: derive it) */
 #include "world.h"
-#define M000718e0_iO ((char *)&B000718e0_iO)
+#define M000718e0_iO ((char *)&g_party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern void pf_video_fill_rect(int, int, int, int, int), gfx_mirror_sprite(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), gfx_draw_frame(int, int, int, int, unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
 extern int member_hand_usable(int, int);  extern char *str_int_to_dec(int);
- extern short g_detect_magic_count; extern int B000758dc_cl, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
+ extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * 0x248 + (o))
 void hud_draw_hand_button(int i, int h, int st)
 {
@@ -967,27 +967,27 @@ void hud_draw_hand_button(int i, int h, int st)
         else if (*(unsigned short *)CH(i, 0x10) & 0x2000) st = 1;
     }
     if (g_detect_magic_count && *(short *)CH(i, 0x5c + h * 2) != -1) {
-        if (((char *)B000755d8_aw)[*(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x37]) st = 5;
-        if (*(short *)(((char *)B000755d8_aw) + *(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x32)) st = 5;
+        if (((char *)g_item_types)[*(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x37]) st = 5;
+        if (*(short *)(((char *)g_item_types) + *(short *)CH(i, 0x5c + h * 2) * 0x41 + 0x32)) st = 5;
     }
     if (!member_hand_usable(i, h)) st = 0;
     it = *(short *)CH(i, 0x5c + h * 2);
     if (it != -1) {
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)B000755d8_aw) + it * 0x41 + 0x2d), 1));
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + it * 0x41 + 0x2d), 1));
         off = it * 0x41;
-        gfx_draw_res_remap(0, 0x114, y, *(short *)(((char *)B000755d8_aw) + off + 0x2d), 1, g_status_tint_0_2 + st * 0x100);
-        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)B000755d8_aw) + off + 0x2d), 1));
+        gfx_draw_res_remap(0, 0x114, y, *(short *)(((char *)g_item_types) + off + 0x2d), 1, g_status_tint_0_2 + st * 0x100);
+        if (h == 0 && (unsigned)it >= 0x7e && (unsigned)it < 0x86) gfx_mirror_sprite(h, res_get(*(short *)(((char *)g_item_types) + off + 0x2d), 1));
     } else {
         off = (g_hand_glyph_mask[*(unsigned char *)CH(i, 0x13)] & 1 << *(signed char *)CH(i, 0x12)) != 0;
-        if (h == 1) gfx_mirror_sprite(off, res_get(B000758dc_cl + 0x2d, 0));
-        gfx_draw_res_remap(off, 0x114, y, B000758dc_cl + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
-        if (h == 1) gfx_mirror_sprite(off, res_get(B000758dc_cl + 0x2d, 0));
+        if (h == 1) gfx_mirror_sprite(off, res_get(g_res_base_hud + 0x2d, 0));
+        gfx_draw_res_remap(off, 0x114, y, g_res_base_hud + 0x2d, 0, g_status_tint_0_2 + st * 0x100);
+        if (h == 1) gfx_mirror_sprite(off, res_get(g_res_base_hud + 0x2d, 0));
     }
     if (g_active_hand / 2 == i && g_active_hand % 2 == h) gfx_draw_frame(0x114, y, 0x20, 0x10, 0x43);
     if (*(int *)CH(i, 0x19e + h * 4)) {
         if (clock_game_ticks() > *(int *)CH(i, 0x19e + h * 4)) *(int *)CH(i, 0x19e + h * 4) = 0;
         else {
-            gfx_draw_res(0, 0x114, y, B000758dc_cl + 0x5c, 0);
+            gfx_draw_res(0, 0x114, y, g_res_base_hud + 0x5c, 0);
             text_draw_centred(0x120, y, 0x10, str_int_to_dec(*(int *)CH(i, 0x1aa + h * 4)), 0);
         }
     }
@@ -1111,8 +1111,8 @@ extern void level_animate_wall_textures(void); /* module prototype */
 #define res_get ((void *(*)(int, int))res_get)
 extern void gfx_set_draw_page(unsigned char), view_cast(void), view_build_plane_table(void), pf_video_fill_rect(int, int, int, int, int), view_draw_sky(int), view_fill_ceiling(int), view_draw_textured_plane(void), view_fill_floor(int);
 extern void decal_draw_all(void), world_step(void), view_draw_sprites(void), view_draw_compass(void), sys_poll_quit(void); 
-extern int g_draw_page, g_view_page_base, g_view_subcell_row, g_view_subcell_col, g_sky_last_facing, g_party_facing, B00072220_gw, B00065618_e1[256], g_plane_row_count, g_ambient_level, B000758f8_h3, g_plane_direction, g_plane_row_step, g_plane_start_offset;
-  extern unsigned short B000755d4_ak, B000755d0_ao; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
+extern int g_draw_page, g_view_page_base, g_view_subcell_row, g_view_subcell_col, g_sky_last_facing, g_party_facing, g_ray_max_depth, g_view_scale_table[256], g_plane_row_count, g_ambient_level, g_res_base_textures, g_plane_direction, g_plane_row_step, g_plane_start_offset;
+  extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
 void view_render_frame(void)
 {
     int c, b;
@@ -1120,14 +1120,14 @@ void view_render_frame(void)
     g_view_page_base = (g_draw_page << 15) + 0xa0000;
     level_animate_wall_textures();
     view_cast();
-    g_view_subcell_row = B000755d4_ak / 256;
-    g_view_subcell_col = B000755d0_ao / 256;
+    g_view_subcell_row = g_party_y / 256;
+    g_view_subcell_col = g_party_x / 256;
     if ((g_opt_floors || g_opt_ceiling) && g_sky_last_facing != g_party_facing) {
         g_sky_last_facing = g_party_facing;
         view_build_plane_table();
     }
-    if (B00072220_gw != 0x800) {
-        b = B00065618_e1[B00072220_gw / 8];
+    if (g_ray_max_depth != 0x800) {
+        b = g_view_scale_table[g_ray_max_depth / 8];
         g_plane_row_count = 0x80 - b / 2 + b / 8;
     } else {
         g_plane_row_count = 0x80;
@@ -1140,7 +1140,7 @@ void view_render_frame(void)
         else view_fill_ceiling(B00075618_b1.b0);
     } else if (g_opt_ceiling) {
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.s5 + B000758f8_h3, 4);
+            g_view_side_image = res_get(B00075618_b1.s5 + g_res_base_textures, 4);
             g_plane_direction = 1;
             g_plane_row_step = 0x50;
             g_plane_start_offset = 0x148;
@@ -1152,7 +1152,7 @@ void view_render_frame(void)
     if (g_opt_floors) {
         g_plane_row_count = 0x100 - (b + g_plane_row_count);
         if (g_plane_row_count > 0) {
-            g_view_side_image = res_get(B00075618_b1.s7 + B000758f8_h3, 4);
+            g_view_side_image = res_get(B00075618_b1.s7 + g_res_base_textures, 4);
             g_plane_direction = -1;
             g_plane_row_step = -0x50;
             g_plane_start_offset = 0x50f8;
@@ -1191,7 +1191,7 @@ int party_status_icon(int i)
 extern void hud_draw_hand_button(int i, int h, int st); /* module prototype */
 extern int party_status_icon(int i); /* module prototype */
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
-#define M000718e0_iO ((unsigned char *)&B000718e0_iO)
+#define M000718e0_iO ((unsigned char *)&g_party)
 #define res_get ((int *(*)(int, int))res_get)
 /* hud_draw_party_panels @ 0002f494: redraw the dirty party portraits: dead marker or face, health bar, status overlays and hands, then flip each slot */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res(int, int, int, int, int), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), pf_video_fill_rect(int, int, int, int, int), gfx_draw_frame(int, int, int, int, unsigned char), text_draw_centred(int, int, int, char *, int), hud_draw_caster_icon(int, int), gfx_page_copy_region(int, int, int, int, int), spellpanel_draw(int, int);
@@ -1199,7 +1199,7 @@ extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int
 extern int party_effective_hp(int);
 extern char *str_int_to_dec(int);
 extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
-extern int B000758dc_cl, g_palette_set, B000758e4_h7, g_spellpanel_member[];
+extern int g_res_base_hud, g_palette_set, g_res_base_portraits, g_spellpanel_member[];
 
 #define RW(o) (*(unsigned short *)(M000718e0_iO + (o) + k * 0x248))
 #define RS(o) (*(short *)(M000718e0_iO + (o) + k * 0x248))
@@ -1218,15 +1218,15 @@ void hud_draw_party_panels(int flip)
         if (k < 2 && g_spellpanel_open[0]) vis = 0;
         if (k >= 2 && g_spellpanel_open_1) vis = 0;
         if (RW(0x10) & 0x8000) {
-            p = B000758dc_cl + 0x10 + g_palette_set;
+            p = g_res_base_hud + 0x10 + g_palette_set;
             if (vis) gfx_draw_resource_picture(0x113, y + 2, p, 0);
             else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, res_get(p, vis));
         } else {
             if (vis) {
                 r = party_status_icon(k);
-                face = (signed char)RB(0x12) + (RB(0x13) * 0x17 + B000758e4_h7);
+                face = (signed char)RB(0x12) + (RB(0x13) * 0x17 + g_res_base_portraits);
                 if (RW(0x10) & 0x100) face += 0x2e;
-                gfx_draw_res(0, 0x136, y + 1, B000758dc_cl + 0x24 + g_palette_set, 0);
+                gfx_draw_res(0, 0x136, y + 1, g_res_base_hud + 0x24 + g_palette_set, 0);
                 gfx_draw_res_remap(0, 0x138, y + 4, face, 1, g_status_tint_0_2 + r * 0x100);
                 if (RW(0x10) < 0x4000) {
                     pct = (party_effective_hp(k) * 0x50 + (RS(0x1e) >> 1)) / RS(0x1e);
@@ -1241,7 +1241,7 @@ void hud_draw_party_panels(int flip)
                 if (RI(0x132)) gfx_draw_frame(0x138, y + 4, 0x50, 0x30, 0x43);
                 if (RW(0x10) & 0x1e00) gfx_draw_frame(0x139, y + 5, 0x4e, 0x2e, 0x53);
                 if (RI(0x1a6)) {
-                    gfx_draw_res(0, 0x138, y + 4, B000758dc_cl + 0x5b, 0);
+                    gfx_draw_res(0, 0x138, y + 4, g_res_base_hud + 0x5b, 0);
                     text_draw_centred(0x15c, y + 4, 0x30, str_int_to_dec(RI(0x1b2)), 0);
                 }
             }
@@ -1265,17 +1265,17 @@ void hud_draw_party_panels(int flip)
 #undef RB
 /* ---- from build/var/mod/parts/p2f7b0.c */
 /* move_clamp_axis @ 0002f7b0: clamp the value of axis i to plus or minus its limit */
-extern short g_move_vel[], B00064570_dX;
+extern short g_move_vel[], g_move_limit;
 void move_clamp_axis(int i)
 {
-    if (g_move_vel[i] > (&B00064570_dX)[i]) g_move_vel[i] = (&B00064570_dX)[i];
-    else if (g_move_vel[i] < -(&B00064570_dX)[i]) g_move_vel[i] = -(&B00064570_dX)[i];
+    if (g_move_vel[i] > (&g_move_limit)[i]) g_move_vel[i] = (&g_move_limit)[i];
+    else if (g_move_vel[i] < -(&g_move_limit)[i]) g_move_vel[i] = -(&g_move_limit)[i];
 }
 
 /* ---- from build/var/mod/parts/p2f7f8.c */
 /* move_set_limit @ 0002f7f8: store into a short table */
-extern short B00064570_dX;
-void move_set_limit(int i, int v) { (&B00064570_dX)[i] = v; }
+extern short g_move_limit;
+void move_set_limit(int i, int v) { (&g_move_limit)[i] = v; }
 
 /* ---- from build/var/mod/parts/p2f80c.c */
 #define g_move_vel ((char *)g_move_vel)
@@ -1295,26 +1295,26 @@ extern void hud_draw_party_panels(int flip); /* module prototype */
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, B000758dc_cl, g_palette_set, g_frame_strip_left, g_frame_strip_right, B0007222c_cz, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, B000758ec_bl;
+extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
 extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
 extern short g_held_item;
-extern short B00064570_dX, B00064572_eN, B00064574_eL, B00064576_dR, B00064578_eP, B0006457a_ay;
+extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
 /* Q1/Q2 were static helpers that the compiler expanded in line; 10.0a emits every referenced static out of line, so they are macros */
 #define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
 #define Q2(p) res_release((p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product (as Q1) */
 void move_reset_limits(void)
 {
-    B00064570_dX = 0xa0; B00064572_eN = 0x50; B00064574_eL = 0xa0;
-    B00064576_dR = 0xa0; B00064578_eP = 0x50; B0006457a_ay = 0x50;
+    g_move_limit = 0xa0; g_move_limit_1 = 0x50; g_move_limit_2 = 0xa0;
+    g_move_limit_3 = 0xa0; g_move_limit_4 = 0x50; g_move_limit_5 = 0x50;
 }
 
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, B000758dc_cl, g_palette_set, g_frame_strip_left, g_frame_strip_right, B0007222c_cz, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, B000758ec_bl;
+extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
 extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
 extern short g_held_item;
-extern short B00064570_dX, B00064572_eN, B00064574_eL, B00064576_dR, B00064578_eP, B0006457a_ay;
+extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
 
  extern void script_run_trigger(int);
 extern int g_timed_script_phase, g_timed_script_mark;
@@ -1343,10 +1343,10 @@ void script_run_timed_triggers(void)
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, B000758dc_cl, g_palette_set, g_frame_strip_left, g_frame_strip_right, B0007222c_cz, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, B000758ec_bl;
+extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
 extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
 extern short g_held_item;
-extern short B00064570_dX, B00064572_eN, B00064574_eL, B00064576_dR, B00064578_eP, B0006457a_ay;
+extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
 
 void view_set_palette_set(int m)
 {
@@ -1359,27 +1359,27 @@ void view_set_palette_set(int m)
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), res_release(int, int), res_sprite_free(int);
 extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), gfx_page_show_with_item(int, short, unsigned char), ui_click_flush(void), sys_poll_quit(void), kbd_restore_last_key(void);
 extern int gfx_grab_sprite(int, int, int, int, int);
-extern int g_draw_page, B000758dc_cl, g_palette_set, g_frame_strip_left, g_frame_strip_right, B0007222c_cz, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, B000758ec_bl;
+extern int g_draw_page, g_res_base_hud, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_msgline_saved_rect, g_compass_last_angle_page1, g_compass_last_angle, g_view_overlay_mode, g_res_base_view_pics;
 extern unsigned char g_frame_recapture, g_portrait_dirty[], g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1, g_palette[], g_held_item_flag, g_ui_screen;
 extern short g_held_item;
-extern short B00064570_dX, B00064572_eN, B00064574_eL, B00064576_dR, B00064578_eP, B0006457a_ay;
+extern short g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5;
 
 void view_redraw_screen(void)
 {
     gfx_set_draw_page(g_draw_page);
-    Q1(0, B000758dc_cl + 1);
-    Q1(0xc8, B000758dc_cl + 2);
-    Q2(B000758dc_cl + 1);
-    Q2(B000758dc_cl + 2);
+    Q1(0, g_res_base_hud + 1);
+    Q1(0xc8, g_res_base_hud + 2);
+    Q2(g_res_base_hud + 1);
+    Q2(g_res_base_hud + 2);
     if (g_frame_recapture) {
         if (g_frame_strip_left) {
             res_sprite_free(g_frame_strip_left);
             res_sprite_free(g_frame_strip_right);
-            res_sprite_free(B0007222c_cz);
+            res_sprite_free(g_msgline_saved_rect);
         }
         g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
         g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
-        B0007222c_cz = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
+        g_msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
     g_portrait_dirty[0] = 1;
     g_portrait_dirty_1 = 1;
@@ -1397,11 +1397,11 @@ void view_redraw_screen(void)
         gfx_set_palette(g_palette);
     }
     if (g_view_overlay_mode == 1) {
-        gfx_draw_resource_picture(4, 0x20, B000758dc_cl + 0x7b, 0);
+        gfx_draw_resource_picture(4, 0x20, g_res_base_hud + 0x7b, 0);
         hud_draw_view_frame();
     }
     if (g_view_overlay_mode == 2) {
-        gfx_draw_resource_picture(4, 0x20, B000758ec_bl + 0x14, 9);
+        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics + 0x14, 9);
         hud_draw_view_frame();
     }
     gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
@@ -1424,7 +1424,7 @@ extern void hud_msg_expire(void); /* module prototype */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); extern int pf_ticks(void), pf_key_peek(void);
-extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char B00064580_eK[2048], *g_msg_game_paused; extern short B0006457c_bO;
+extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char g_msg_text[2048], *g_msg_game_paused; extern short g_pause_requested;
 void game_pause(void)
 {
     char *s;
@@ -1432,7 +1432,7 @@ void game_pause(void)
     clock_state_push(0);
     s = g_msg_game_paused;
     g_msg_expire_tick = pf_ticks() + 0x5a;
-    strcpy(B00064580_eK, s);
+    strcpy(g_msg_text, s);
     g_msg_pending = 1;
     hud_msg_draw();
     while (pf_key_peek() == 0x50) ;
@@ -1442,7 +1442,7 @@ void game_pause(void)
     hud_msg_expire();
     clock_state_pop();
     g_world_active = 1;
-    B0006457c_bO = 0;
+    g_pause_requested = 0;
 }
 
 /* ---- from build/var/mod/parts/p2fc14.c */
@@ -1473,24 +1473,24 @@ extern void ui_click_dispatch(void), mouse_toggle_capture(void);
 
 
 
-extern short B000758fc_kL, B000758fe_j6, B00064570_dX, B00064572_eN, B00064574_eL, B00064576_dR, B00064578_eP, B0006457a_ay, B0006457c_bO, g_menu_request;
+extern short g_move_intent_a, g_move_intent_b, g_move_limit, g_move_limit_1, g_move_limit_2, g_move_limit_3, g_move_limit_4, g_move_limit_5, g_pause_requested, g_menu_request;
 extern short g_move_vel[], g_move_accel[], g_move_decel[];
 extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw_page, g_view_spin, g_party_facing; extern unsigned g_pending_story_event;
-extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; extern char B00064580_eK[2048];
+extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; extern char g_msg_text[2048];
 extern unsigned char g_msg_pending, g_opt_step_movement, g_mouse_toggle_request;
 void game_main_loop(void)
 {
     int i;
 
-    B000758fc_kL = -1;
+    g_move_intent_a = -1;
     mouse_poll_move_input();
-    B00064570_dX = 0xa0;
-    B00064572_eN = 0x50;
-    B00064574_eL = 0xa0;
-    B00064576_dR = 0xa0;
-    B00064578_eP = 0x50;
-    B0006457a_ay = 0x50;
-    B0006457c_bO = 0;
+    g_move_limit = 0xa0;
+    g_move_limit_1 = 0x50;
+    g_move_limit_2 = 0xa0;
+    g_move_limit_3 = 0xa0;
+    g_move_limit_4 = 0x50;
+    g_move_limit_5 = 0x50;
+    g_pause_requested = 0;
     pf_ticks();
     for (;;) {
         g_move_forward = 0;
@@ -1502,36 +1502,36 @@ void game_main_loop(void)
             save_quick_save();
             break;
         case 0x149:
-            if (pf_key_is_down(0x48)) { B000758fc_kL = 4; B000758fe_j6 = 1; }
-            else if (pf_key_is_down(0x50)) { B000758fc_kL = 5; B000758fe_j6 = 1; }
-            else { B000758fc_kL = 1; B000758fe_j6 = 1; }
+            if (pf_key_is_down(0x48)) { g_move_intent_a = 4; g_move_intent_b = 1; }
+            else if (pf_key_is_down(0x50)) { g_move_intent_a = 5; g_move_intent_b = 1; }
+            else { g_move_intent_a = 1; g_move_intent_b = 1; }
             break;
         case 0x147:
-            if (pf_key_is_down(0x48)) { B000758fc_kL = 4; B000758fe_j6 = -1; }
-            else if (pf_key_is_down(0x50)) { B000758fc_kL = 5; B000758fe_j6 = -1; }
-            else { B000758fc_kL = 1; B000758fe_j6 = -1; }
+            if (pf_key_is_down(0x48)) { g_move_intent_a = 4; g_move_intent_b = -1; }
+            else if (pf_key_is_down(0x50)) { g_move_intent_a = 5; g_move_intent_b = -1; }
+            else { g_move_intent_a = 1; g_move_intent_b = -1; }
             break;
         case 0x148:
-            if (pf_key_is_down(0x47)) { B000758fc_kL = 4; B000758fe_j6 = -1; }
-            else if (pf_key_is_down(0x49)) { B000758fc_kL = 4; B000758fe_j6 = 1; }
-            else { B000758fc_kL = 0; B000758fe_j6 = -1; }
+            if (pf_key_is_down(0x47)) { g_move_intent_a = 4; g_move_intent_b = -1; }
+            else if (pf_key_is_down(0x49)) { g_move_intent_a = 4; g_move_intent_b = 1; }
+            else { g_move_intent_a = 0; g_move_intent_b = -1; }
             break;
         case 0x150:
-            if (pf_key_is_down(0x47)) { B000758fc_kL = 5; B000758fe_j6 = -1; }
-            else if (pf_key_is_down(0x49)) { B000758fc_kL = 5; B000758fe_j6 = 1; }
-            else { B000758fc_kL = 0; B000758fe_j6 = 1; }
+            if (pf_key_is_down(0x47)) { g_move_intent_a = 5; g_move_intent_b = -1; }
+            else if (pf_key_is_down(0x49)) { g_move_intent_a = 5; g_move_intent_b = 1; }
+            else { g_move_intent_a = 0; g_move_intent_b = 1; }
             break;
         case 0x14d:
         case 0x151:
-            B000758fc_kL = 2; B000758fe_j6 = 1;
+            g_move_intent_a = 2; g_move_intent_b = 1;
             break;
         case 0x14b:
         case 0x14f:
-            B000758fc_kL = 2; B000758fe_j6 = -1;
+            g_move_intent_a = 2; g_move_intent_b = -1;
             break;
         case 0x14c:
             memset(g_move_vel, 0, 12);
-            B000758fc_kL = -1;
+            g_move_intent_a = -1;
             break;
         case 0x52:
             if (pf_shift_state(3)) save_quick_load();
@@ -1539,19 +1539,19 @@ void game_main_loop(void)
         case 0x54:
             sprintf(g_text_buf, g_fmt_time_of_day, g_time_of_day >> 16, ((g_time_of_day >> 16) + 1) % 24);
             g_msg_expire_tick = pf_ticks() + 0x5a;
-            strcpy(B00064580_eK, g_text_buf);
+            strcpy(g_msg_text, g_text_buf);
             g_msg_pending = 1;
             hud_msg_draw();
             break;
         }
-        if (B0006457c_bO) game_pause();
+        if (g_pause_requested) game_pause();
         i = 0;
-        if (B000758fc_kL > -1) {
-            if (B000758fc_kL == 4 && g_move_vel[4] == 0) g_move_vel[4] = abs(g_move_vel[0]) * B000758fe_j6;
-            if (B000758fc_kL == 5 && g_move_vel[5] == 0) g_move_vel[5] = abs(g_move_vel[5]) * B000758fe_j6;
-            g_move_vel[B000758fc_kL] += B000758fe_j6 * g_move_accel[B000758fc_kL];
-            move_clamp_axis(B000758fc_kL);
-            if (B000758fc_kL == 4) {
+        if (g_move_intent_a > -1) {
+            if (g_move_intent_a == 4 && g_move_vel[4] == 0) g_move_vel[4] = abs(g_move_vel[0]) * g_move_intent_b;
+            if (g_move_intent_a == 5 && g_move_vel[5] == 0) g_move_vel[5] = abs(g_move_vel[5]) * g_move_intent_b;
+            g_move_vel[g_move_intent_a] += g_move_intent_b * g_move_accel[g_move_intent_a];
+            move_clamp_axis(g_move_intent_a);
+            if (g_move_intent_a == 4) {
                 g_move_vel[0] = abs(g_move_vel[4]);
                 g_move_vel[0] = -g_move_vel[0];
                 g_move_vel[1] = g_move_vel[4];
@@ -1559,7 +1559,7 @@ void game_main_loop(void)
                 i = 2;
                 move_clamp_axis(1);
             }
-            if (B000758fc_kL == 5) {
+            if (g_move_intent_a == 5) {
                 g_move_vel[0] = abs(g_move_vel[5]);
                 g_move_vel[1] = g_move_vel[5];
                 move_clamp_axis(0);
@@ -1568,7 +1568,7 @@ void game_main_loop(void)
             }
         }
         for (; i < 5; i++) {
-            if (i != B000758fc_kL || B000758fe_j6 * g_move_vel[i] < 0) {
+            if (i != g_move_intent_a || g_move_intent_b * g_move_vel[i] < 0) {
                 if (g_move_vel[i] > 0) {
                     g_move_vel[i] -= g_move_decel[i];
                     if (g_move_vel[i] < 0) g_move_vel[i] = 0;
@@ -1586,7 +1586,7 @@ void game_main_loop(void)
             g_move_turn = (short)((unsigned)(g_move_vel[1] * 20) >> 3);
             g_move_forward = (short)((unsigned)((g_move_vel[3] + g_move_vel[0]) * 20) >> 3);
         }
-        B000758fc_kL = -1;
+        g_move_intent_a = -1;
         sys_frame_mark();
         party_expire_hand_timers();
         party_expire_effects();
@@ -1683,8 +1683,8 @@ void *memset(void *, int, unsigned);
 extern void sys_init(char *, int), ui_set_msgbox_style(char *, int, char), gfx_set_mode(int), gfx_set_palette(unsigned char *), options_load(void), snd_music_set_volume(int);
 extern int pf_file_exists(char *, unsigned short), pf_file_open_read(char *); extern void res_load_game_data(void), sintab_load(void), front_intro_and_title(void), party_load_chars(void), pal_load(unsigned char *, int, int, char *, int);
 extern void sys_quit_enable(void), gfx_set_draw_page(unsigned char), gfx_set_show_page(unsigned char), res_lock(char *, int), mouse_init_cursor(void), cursor_show(void), level_enter(int);
-extern char *g_cfg; extern int B000758dc_cl;
-extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, B00072224_hh, g_clock_running; extern unsigned g_time_of_day;
+extern char *g_cfg; extern int g_res_base_hud;
+extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_draw_page, g_text_fd, g_clock_running; extern unsigned g_time_of_day;
 void game_init(int arg)
 {
     int r;
@@ -1698,7 +1698,7 @@ void game_init(int arg)
     options_load();
     snd_music_set_volume(0x5a);
     r = pf_file_exists("CHARS", 0);
-    B00072224_hh = pf_file_open_read("t");
+    g_text_fd = pf_file_open_read("t");
     res_load_game_data();
     sintab_load();
     if (!r) front_intro_and_title();
@@ -1711,8 +1711,8 @@ void game_init(int arg)
     sys_quit_enable();
     gfx_set_draw_page(g_draw_page);
     gfx_set_show_page(g_draw_page ^ 1);
-    res_load((char *)B000758dc_cl + 0x2c, 0);
-    res_lock((char *)B000758dc_cl + 0x2c, 0);
+    res_load((char *)g_res_base_hud + 0x2c, 0);
+    res_lock((char *)g_res_base_hud + 0x2c, 0);
     g_time_of_day = 0xe0000;
     if (r) {
         mouse_init_cursor();
@@ -1732,9 +1732,9 @@ char *getenv(const char *); int atoi(const char *); void exit(int);
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int B000755e0_bo, B000755e4_bk, B000755e8_ag, B000755ec_aH, B000755f0_co, B000755f4_ck, B000755f8_bg, B000755fc_ax;
-extern int B00075600_b9, B00075604_mM, B00075608_c1, B0007560c_hn, B00075610_a9, B000748e4_h8, B000748e8_jD;
-extern int B00072200_ew[8];
+extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y, g_ray_y, g_ray_origin_x, g_view_cos, g_view_sin;
+extern int g_ray_step_a, g_ray_step_b, g_ray_step_c, g_view_scale, g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y;
+extern int g_quest_flags[8];
 #include "world.h"
 struct POS { unsigned short f; short i; };
 /* STANDIN: the party cells 0x755d0 / 0x755d4 read as records through the level record (B00075618_b1 - 0x48 / - 0x44): the module declares them as unsigned short scalars (view_render_frame needs their -oa memory nodes), main needs no node for them */
@@ -1755,9 +1755,9 @@ void game_exit(int code)
 extern void mouse_refresh_cursor(void); extern void mem_free(void *); extern void sintab_free(void); extern void sys_shutdown_devices(void); extern void gfx_set_mode(int);
 
 extern void *g_sintab_block_a, *g_sintab_block_b;
-extern int B000755e0_bo, B000755e4_bk, B000755e8_ag, B000755ec_aH, B000755f0_co, B000755f4_ck, B000755f8_bg, B000755fc_ax;
-extern int B00075600_b9, B00075604_mM, B00075608_c1, B0007560c_hn, B00075610_a9, B000748e4_h8, B000748e8_jD;
-extern int B00072200_ew[8];
+extern int g_view_param_a, g_ray_column_base, g_ray_x, g_ray_origin_y, g_ray_y, g_ray_origin_x, g_view_cos, g_view_sin;
+extern int g_ray_step_a, g_ray_step_b, g_ray_step_c, g_view_scale, g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y;
+extern int g_quest_flags[8];
 extern int g_party_facing; extern unsigned g_pending_story_event;
 
 void main(void)
@@ -1773,25 +1773,25 @@ void main(void)
         y = atoi(getenv("CANLW"));
         n = atoi(getenv("SEPVON"));
     }
-    B000755e0_bo = 0;
-    B0007560c_hn = 0;
-    B000755f8_bg = 0;
-    B000755fc_ax = 0;
-    B000755f4_ck = 0;
-    B000755ec_aH = 0;
-    B000755e4_bk = 0;
-    B00075600_b9 = 0;
-    B00075608_c1 = 0;
-    B000755e8_ag = 0;
-    B000755f0_co = 0;
-    B00075604_mM = 0;
-    B00075610_a9 = 0;
-    B000748e8_jD = 0;
-    B000748e4_h8 = 0;
-    B00072200_ew[0] = 0;
-    B00072200_ew[1] = 0;
-    B00072200_ew[2] = 0;
-    B00072200_ew[3] = 0;
+    g_view_param_a = 0;
+    g_view_scale = 0;
+    g_view_cos = 0;
+    g_view_sin = 0;
+    g_ray_origin_x = 0;
+    g_ray_origin_y = 0;
+    g_ray_column_base = 0;
+    g_ray_step_a = 0;
+    g_ray_step_c = 0;
+    g_ray_x = 0;
+    g_ray_y = 0;
+    g_ray_step_b = 0;
+    g_ray_aux_offset = 0;
+    g_ray_aux_y = 0;
+    g_ray_aux_x = 0;
+    g_quest_flags[0] = 0;
+    g_quest_flags[1] = 0;
+    g_quest_flags[2] = 0;
+    g_quest_flags[3] = 0;
     PX.f = 0x8000;
     PY.f = 0x8000;
     PX.i = x;

@@ -77,7 +77,7 @@ extern void gfx_set_mode(int), mouse_reset(void), irq_restore(void), sys_exit(in
 void mem_fatal_error(void) { gfx_set_mode(0xff); pf_dos_print("Terminal Error: Trouble in memory management.\n\r"); mouse_reset(); irq_restore(); sys_exit(10); }
 
 /* ---- from build/var/mod/parts/p171bc.c */
-extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char B0003892f_eu[]; 
+extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[]; 
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* mem_max_block @ 000171bc */
 int mem_max_block(void) { return _memmax(); }

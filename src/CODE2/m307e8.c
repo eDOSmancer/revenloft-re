@@ -1,56 +1,56 @@
 #include "farproc.h"
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 #include "records.h"
-short B000758fe_j6;
-short B000758fc_kL;
-int B000758f8_h3;
-int B000758f4_hG;
-int B000758f0_hK;
-int B000758ec_bl;
-int B000758e8_jC;
-int B000758e4_h7;
-int B000758e0_iK;
-char *B000758dc_cl;
-int B000758d8_j3[1];
-int B000758d4_jG;
-char *B000758d0_jK;
-int B000758cc_fL;
-int B000758c8_as;
-char *B000758c4_j7;
-int B000758c0_kK;
-int B000758bc_al;
+short g_move_intent_b;
+short g_move_intent_a;
+int g_res_base_textures;
+int g_monster_type_count;
+int g_missile_type_count;
+int g_res_base_view_pics;
+int g_item_type_count;
+int g_res_base_portraits;
+int g_fixture_type_count;
+char *g_res_base_hud;
+int g_res_base_item_icons[1];
+int g_snd_base_combat;
+char *g_snd_base_ui;
+int g_res_base_dialogue;
+int g_snd_base_script;
+char *g_shade_table;
+int g_snd_base_monster;
+int g_snd_base_world;
 struct LEV B00075618_b1;
-int B00075614_lm;
-int B00075610_a9;
-int B0007560c_hn;
-int B00075608_c1;
-int B00075604_mM;
-int B00075600_b9;
-int B000755fc_ax;
-int B000755f8_bg;
-int B000755f4_ck;
-int B000755f0_co;
-int B000755ec_aH;
-int B000755e8_ag;
-int B000755e4_bk;
-int B000755e0_bo;
-unsigned char *B000755dc_aX;
-struct IT *B000755d8_aw;
-unsigned char B000755d4_ak[4];
-unsigned char B000755d0_ao[4];
-struct OBJR B000748ec_bk[150];
-int B000748e8_jD;
-int B000748e4_h8;
-struct OBJR B00072238_dL[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
-void *B00072234_hx;
-char *B00072230_c4;
-int B0007222c_cz;
-int B00072228_il;   /* no code references it */
-int B00072224_hh;
-int B00072220_gw;
+int g_snd_base_dialogue;
+int g_ray_aux_offset;
+int g_view_scale;
+int g_ray_step_c;
+int g_ray_step_b;
+int g_ray_step_a;
+int g_view_sin;
+int g_view_cos;
+int g_ray_origin_x;
+int g_ray_y;
+int g_ray_origin_y;
+int g_ray_x;
+int g_ray_column_base;
+int g_view_param_a;
+unsigned char *g_fixture_types;
+struct IT *g_item_types;
+unsigned char g_party_y[4];
+unsigned char g_party_x[4];
+struct OBJR g_missiles[150];
+int g_ray_aux_y;
+int g_ray_aux_x;
+struct OBJR g_fixtures[450];   /* doors and fixtures; 0x7223a ... 0x7224c are members of record 0 (docs/TYPES.md) */
+void *g_missile_types;
+char *g_monster_types;
+int g_msgline_saved_rect;
+int g_unused_72228;   /* no code references it */
+int g_text_fd;
+int g_ray_max_depth;
 /* BSS end */
-extern unsigned char B000755d4_ak[4];
-extern unsigned char B000755d0_ao[4];
+extern unsigned char g_party_y[4];
+extern unsigned char g_party_x[4];
 /* Module: mon_grid_step_vector, mon_snap_to_grid, interact_toggle_step_mode, door_play_sound, door_anim_step, door_try_toggle, interact_lock_key_pickable,
    party_find_thief, interact_click_lock, interact_click_switch, hud_click_member, hud_click_hand, floor_item_take, story_check_seed_puzzle,
    floor_item_drop, interact_talk_npc, interact_greet_npc, view_sprite_screen_box, ui_show_picture, fixture_show_picture, story_gather_relics_scene,
@@ -66,8 +66,8 @@ extern unsigned char B000755d0_ao[4];
 /* mon_grid_step_vector @ 000307e8: facing angle of a map entity (3-bit direction field) */
 extern void move_step_vector(int, int, int, int);
 struct ENT { unsigned short f0 : 3, dir : 3, rest : 10; };
-extern char B00064d80_ay[];
-#define g_monster0_facing (*(struct ENT *)((char *)&B00064d80_ay + 20)) /* STANDIN: view, B00064d80_ay + 0x14 */
+extern char g_monsters[];
+#define g_monster0_facing (*(struct ENT *)((char *)&g_monsters + 20)) /* STANDIN: view, g_monsters + 0x14 */
 
 #define ENT(i) ((struct ENT *)((char *)&g_monster0_facing + (i) * 0x16))
 void mon_grid_step_vector(int i, int turn, int c, int d)
@@ -86,21 +86,21 @@ extern void mon_grid_step_vector(int i, int turn, int c, int d); /* module proto
 #define mon_grid_step_vector ((void (*)(int, unsigned, int *, int *))mon_grid_step_vector)
 
 extern int mon_type_is_hostile(int); extern short move_can_stand_at(int, int, int); extern void mon_respawn_random_cell(int);
- extern char B00064d80_ay[];
-#define EF(k) (*(int *)(B00064d80_ay + (k) * 0x16 + 0xb))
-#define EID(k) (*(unsigned short *)(B00064d80_ay + (k) * 0x16 + 0xe))
-#define EX(k) (*(int *)(B00064d80_ay + (k) * 0x16))
-#define EY(k) (*(int *)(B00064d80_ay + (k) * 0x16 + 4))
+ extern char g_monsters[];
+#define EF(k) (*(int *)(g_monsters + (k) * 0x16 + 0xb))
+#define EID(k) (*(unsigned short *)(g_monsters + (k) * 0x16 + 0xe))
+#define EX(k) (*(int *)(g_monsters + (k) * 0x16))
+#define EY(k) (*(int *)(g_monsters + (k) * 0x16 + 4))
 struct DIR { unsigned short lo : 3, dir : 3, hi : 10; };
-#define ED(k) (*(struct DIR *)(B00064d80_ay + (k) * 0x16 + 0x14))
+#define ED(k) (*(struct DIR *)(g_monsters + (k) * 0x16 + 0x14))
 void mon_snap_to_grid(void)
 {
     int k, x, y;
     for (k = 0; k < B00075618_b1.nent; k++) {
         if (EF(k) & 2) continue;
         if (!mon_type_is_hostile(EID(k))) continue;
-        *(short *)(B00064d80_ay + k * 0x16) = 0x8000;
-        *(short *)(B00064d80_ay + k * 0x16 + 4) = 0x8000;
+        *(short *)(g_monsters + k * 0x16) = 0x8000;
+        *(short *)(g_monsters + k * 0x16 + 4) = 0x8000;
         ED(k).dir &= 6;
     }
     for (k = 0; k < B00075618_b1.nent; k++) {
@@ -129,16 +129,16 @@ void mon_snap_to_grid(void)
 extern void mon_snap_to_grid(void); /* module prototype */
 /* interact_toggle_step_mode @ 00030994: toggle stepping mode */
 extern void hud_msg_post(char *);
-#define B000755d0_ao (*(short *)((char *)&B000755d0_ao)) /* STANDIN: the first bytes of the object */
-#define B000755d4_ak (*(short *)((char *)&B000755d4_ak)) /* STANDIN: the first bytes of the object */
+#define g_party_x (*(short *)((char *)&g_party_x)) /* STANDIN: the first bytes of the object */
+#define g_party_y (*(short *)((char *)&g_party_y)) /* STANDIN: the first bytes of the object */
 extern unsigned char g_opt_step_movement; extern int g_party_facing;  extern char *g_msg_stepping_on, *g_msg_stepping_off;
 void interact_toggle_step_mode(void)
 {
     g_opt_step_movement ^= 1;
     if (g_opt_step_movement) {
         g_party_facing = (((g_party_facing / 45 + 1) % 8) / 2) * 90;
-        B000755d0_ao = 0x8000;
-        B000755d4_ak = 0x8000;
+        g_party_x = 0x8000;
+        g_party_y = 0x8000;
         mon_snap_to_grid();
     }
     if (g_opt_step_movement) hud_msg_post(g_msg_stepping_on);
@@ -146,27 +146,27 @@ void interact_toggle_step_mode(void)
 }
 
 /* ---- from build/var/mod/parts/p30a24.c */
-/* MATCH (round 36, real 10.0a trace + DOSBox match.py alone and modmerge 0x307e8 19 -> 20/27): the cell sum assigned to type first and type reused for the t0 lookup, as the sibling interact_click_switch writes `id = o->x + W * o->y; id = t0[cell[id] & 0x3f];` (type's web then starts at the sum, which takes ECX); that left a pure pass-1 tie (abs temps t10/t11, t14/t15 and the setg index t27/dist at 46/48 savings) that a replay showed flips with one conflict node fewer; `snd += B000758bc_al;` before the first call (recipe 105, same add edi,[DAT]) is that node. */
+/* MATCH (round 36, real 10.0a trace + DOSBox match.py alone and modmerge 0x307e8 19 -> 20/27): the cell sum assigned to type first and type reused for the t0 lookup, as the sibling interact_click_switch writes `id = o->x + W * o->y; id = t0[cell[id] & 0x3f];` (type's web then starts at the sum, which takes ECX); that left a pure pass-1 tie (abs temps t10/t11, t14/t15 and the setg index t27/dist at 46/48 savings) that a replay showed flips with one conflict node fewer; `snd += g_snd_base_world;` before the first call (recipe 105, same add edi,[DAT]) is that node. */
 /* Round 31 (real 10.0a, module m307e8 -oa, 48 compiles): a named cell variable placed before, between or after the two abs lines x both abs operand orders x four sum orders: best 3 lines (unchanged); the product still receives the sum. */
 /* Round 29 (real 10.0a, module m307e8 -oa, 35 compiles): 3 lines; the sum takes the product's register (add edx,ebx) where the original adds the product into e[5]'s (movzx ecx,e[5]; add ecx,edx). Tried: 16 operand orders / pointer forms of the cell index, casts on e[5], on the product and on the index, (e[5] & 0xff), *(e + 5), the cell in a named variable (type, k, v, dist, vol, snd; 64-80 lines). The split oracle (docs/data/splitoracle.CODE2.csv) changes nothing. */
-/* NEAR MISS (round 22): 6 lines in module 0x307e8 (was 10). First difference was the cell product: the original loads the map width first and multiplies into its register (`imul edx, ebx` with W in edx), i.e. `B00075618_b1.w * e[4]` (left operand W; with the LEV member the operand order of round 19 no longer gives it). Left (also tried c = e[5]; c += W * e[4]: 177 lines; the party y as the cast view ((short *)&B000755d4_ak)[1] as in automap_find_monster_at/missile_play_sound: 8, with e[4] * W 12): the sum e[5] + product goes to the product's register (edx) here, to e[5]'s (ecx) in the original - a register choice of the sum temp; `W * e[4] + e[5]` is worse (8), the scalar short W (as in module 0x2af90) is worse (10). 3 real compiles. Round 27 (gate STRUCTURE, so no trace; 12 real in module): original block - edx=party x, eax=e[4]-x abs -> [esp]; same for y -> [esp+4] (eax stays live to the compare); edx=W, ebx=e[4], imul edx,ebx; ecx=e[5], add ecx,edx (sum in e[5]'s register, which then carries the t0 index and type). Tested: (unsigned)e[5], parenthesised product, the cell as a bit-field view .lo, *(B000698e0_b7 + ...): no change (6); the cell in a named variable (type, dist, k, v, vol, snd reused): the sum goes to ecx as in the original, but the abs operands and the d[] index swap registers (177, +4 bytes). Most likely untested cause: the abs() parts written differently so that the named cell variable keeps them (e.g. differences in variables before abs), or a cell helper the original expanded (-oe parameter copies). */
+/* NEAR MISS (round 22): 6 lines in module 0x307e8 (was 10). First difference was the cell product: the original loads the map width first and multiplies into its register (`imul edx, ebx` with W in edx), i.e. `B00075618_b1.w * e[4]` (left operand W; with the LEV member the operand order of round 19 no longer gives it). Left (also tried c = e[5]; c += W * e[4]: 177 lines; the party y as the cast view ((short *)&g_party_y)[1] as in automap_find_monster_at/missile_play_sound: 8, with e[4] * W 12): the sum e[5] + product goes to the product's register (edx) here, to e[5]'s (ecx) in the original - a register choice of the sum temp; `W * e[4] + e[5]` is worse (8), the scalar short W (as in module 0x2af90) is worse (10). 3 real compiles. Round 27 (gate STRUCTURE, so no trace; 12 real in module): original block - edx=party x, eax=e[4]-x abs -> [esp]; same for y -> [esp+4] (eax stays live to the compare); edx=W, ebx=e[4], imul edx,ebx; ecx=e[5], add ecx,edx (sum in e[5]'s register, which then carries the t0 index and type). Tested: (unsigned)e[5], parenthesised product, the cell as a bit-field view .lo, *(g_level_map + ...): no change (6); the cell in a named variable (type, dist, k, v, vol, snd reused): the sum goes to ecx as in the original, but the abs operands and the d[] index swap registers (177, +4 bytes). Most likely untested cause: the abs() parts written differently so that the named cell variable keeps them (e.g. differences in variables before abs), or a cell helper the original expanded (-oe parameter copies). */
 /* [2026-11-09: declaration order from an automatic sweep, 6 diff lines] */
 /* NEAR MISS 284/284 with -oa, 4 instr: with "e[5] + e[4] * W" the product matches; left: e[5] is loaded into ebx (orig ecx, then add ecx,edx) and the d[] index byte goes through ebp (orig eax). Index local, casts, d[0] < d[1] do not change it */
 /* door_play_sound @ 00030a24: play entity e's ambient sound, its volume falling off with the distance to the party */
 #include <stdlib.h>
 #include "world.h"
 extern void snd_sfx_queue(int, int, int, int), snd_sfx_queue_pan_stub(int, int, unsigned char);
-#define g_party_col (*(short *)((char *)&B000755d0_ao + 2)) /* STANDIN: view, B000755d0_ao + 0x2 */
-#define g_party_row (*(short *)((char *)&B000755d4_ak + 2)) /* STANDIN: view, B000755d4_ak + 0x2 */
-extern short g_door_sound_table[]; extern unsigned short B000698e0_b7[]; extern int B000758bc_al;
+#define g_party_col (*(short *)((char *)&g_party_x + 2)) /* STANDIN: view, g_party_x + 0x2 */
+#define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
+extern short g_door_sound_table[]; extern unsigned short g_level_map[]; extern int g_snd_base_world;
 void door_play_sound(unsigned char *e)
 {
     int dist; int v; int d[2]; int type; int k; int vol; int snd;
-    { extern int B000755e0_bo, B000755e4_bk; int d; d = B000755e0_bo; d = B000755e4_bk; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
+    { extern int g_view_param_a, g_ray_column_base; int d; d = g_view_param_a; d = g_ray_column_base; } /* STANDIN: dead reads of scalars this function does not use - zero-savings -oa memory nodes in the pass-1 conflict list, in place of the nodes the party cell words 0x755d2 / 0x755d6 had as globals of their own (they are views of the position ints) */
     d[0] = abs(e[4] - g_party_row);
     d[1] = abs(e[5] - g_party_col);
     type = e[5] + B00075618_b1.w * e[4];
-    type = B00075618_b1.t0[B000698e0_b7[type] & 0x3f];
+    type = B00075618_b1.t0[g_level_map[type] & 0x3f];
     dist = d[d[1] > d[0]];
     v = 0x40 - dist * 8;
     vol = ((unsigned short)v * 0xff + 0x20) / 0x40;
@@ -175,9 +175,9 @@ void door_play_sound(unsigned char *e)
         for (k = 0; k < 0x22; k++) if (g_door_sound_table[k * 2] == type) break;
         if (k != 0x22) snd = g_door_sound_table[k * 2 + 1];
         if ((e[6] == 0 || e[6] == 8) && e[7]) {
-            snd += B000758bc_al;
+            snd += g_snd_base_world;
             snd_sfx_queue(snd, vol, 0, dist);
-        } else snd_sfx_queue_pan_stub(B000758bc_al + snd, 0, vol);
+        } else snd_sfx_queue_pan_stub(g_snd_base_world + snd, 0, vol);
     }
 }
 
@@ -274,8 +274,8 @@ int interact_lock_key_pickable(int k)
 
 /* ---- from build/var/mod/parts/p30d7c.c */
 /* party_find_thief @ 00030d7c: find the first party member holding a level-5 class */
-extern unsigned char B000718e0_iO[];
-#define g_member0_flags (*(unsigned short *)((char *)&B000718e0_iO + 16)) /* STANDIN: view, B000718e0_iO + 0x10 */
+extern unsigned char g_party[];
+#define g_member0_flags (*(unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
 
 #define CB(off, o) (*(signed char *)((char *)&g_member0_flags + (off) + (o)))
 #define CW(off, o) (*(short *)((char *)&g_member0_flags + (off) + (o)))
@@ -302,7 +302,7 @@ extern void party_find_thief(int *w, int *lvl); /* module prototype */
 /* interact_click_lock @ 00030e08: click (x, y) on locked object obj of entity e: inside its lock area, pick the lock (thieves' tools, item 0x32) or try the held key; 1 when handled */
 #include "dice.h"
  extern int item_container_holds(short, short); extern void cursor_set_held_item(short, unsigned char), snd_sfx_queue(int, int, int, int), script_run_trigger(int);
-extern short g_held_item, g_lock_wall_types[]; extern int g_pending_story_event, B000758bc_al;
+extern short g_held_item, g_lock_wall_types[]; extern int g_pending_story_event, g_snd_base_world;
 int interact_click_lock(int x, int y, int obj, unsigned char *e)
 {
     int k, pick, r, skill;
@@ -337,7 +337,7 @@ use:
                 r = FUN_0002c328(1, 0x14, 0, 0);
                 skill += 3;
                 if (r != 0x14 && r >= skill) {
-                    snd_sfx_queue(B000758bc_al + 6, 0xff, 1, 2);
+                    snd_sfx_queue(g_snd_base_world + 6, 0xff, 1, 2);
                     script_run_trigger((signed char)e[2]);
                     e[1] &= 0xfb;
                 } else if (FUN_0002c328(1, 0x14, 0, 0) <= 2) {
@@ -353,7 +353,7 @@ use:
     }
     if (g_held_item != -1) {
         if (item_container_holds(g_held_item, e[6])) {
-            snd_sfx_queue(B000758bc_al + 6, 0xff, 1, 2);
+            snd_sfx_queue(g_snd_base_world + 6, 0xff, 1, 2);
             script_run_trigger((signed char)e[2]);
             e[1] &= 0xfb;
         } else {
@@ -370,7 +370,7 @@ fail:
 #include "world.h"
 struct OBJ { unsigned char b0; unsigned char dir : 2, flag4 : 1, rest : 5; signed char snd; unsigned char b3, y, x; };
 extern void snd_sfx_queue(int, int, int, int), script_run_trigger(int);
-extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0; extern unsigned short B000698e0_b7[]; extern int B000758bc_al;
+extern unsigned short g_switch_hit_table; extern unsigned char g_switch_hit_v0, g_switch_hit_v1, g_switch_hit_u0, g_switch_hit_u1; extern short g_switch_sound_table, g_switch_sound_table_e0; extern unsigned short g_level_map[]; extern int g_snd_base_world;
 int interact_click_switch(int a, int b, unsigned c, struct OBJ *o)
 {
     int k; int off; int j; int v; int id; int idx; unsigned t;
@@ -387,14 +387,14 @@ int interact_click_switch(int a, int b, unsigned c, struct OBJ *o)
     }
     if (*(unsigned short *)((char *)&g_switch_hit_table + k * 6) == 0xffffffff) goto fail;
     id = o->x + B00075618_b1.w * o->y;
-    id = B00075618_b1.t0[B000698e0_b7[id] & 0x3f];
+    id = B00075618_b1.t0[g_level_map[id] & 0x3f];
     v = 3;
     for (j = 0, off = 0; off < 0x44; j++, off += 4) {
         if (*(short *)((char *)&g_switch_sound_table + off) == id) break;
     }
     if (j != 0x11) v = *(short *)((char *)&g_switch_sound_table_e0 + j * 4);
     o->dir ^= 1;
-    snd_sfx_queue(v + B000758bc_al, 0xff, 1, 2);
+    snd_sfx_queue(v + g_snd_base_world, 0xff, 1, 2);
     script_run_trigger(o->snd);
     return 1;
 fail:
@@ -408,7 +408,7 @@ fail:
    are read as record members, so the list is the one of the plain compile, which gives the original registers. */
 #include "world.h"
 struct IP { unsigned char *p; };
-#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer B000755d8_aw read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node, and the module keeps world.h's one declaration of B000755d8_aw */
+#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node, and the module keeps world.h's one declaration of g_item_types */
 #include "records.h"
 #define M000718f0_hO ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(int, unsigned char))cursor_set_held_item)
@@ -420,11 +420,11 @@ extern void spellpanel_click(int, int, int), container_set_slot_identified(int, 
 extern unsigned char g_spellpanel_open[];
 extern struct BAG g_container_types[];
 struct FL { unsigned short x : 15, busy : 1; };
-extern unsigned char B000718e0_iO[];
-#define g_member0_quiver ((char *)((char *)&B000718e0_iO + 102)) /* STANDIN: view, B000718e0_iO + 0x66 */
-#define g_member0_hand0 ((char *)((char *)&B000718e0_iO + 92)) /* STANDIN: view, B000718e0_iO + 0x5c */
-#define g_member0_hand1 ((char *)((char *)&B000718e0_iO + 94)) /* STANDIN: view, B000718e0_iO + 0x5e */
-#define g_member0_inv ((char *)((char *)&B000718e0_iO + 64)) /* STANDIN: view, B000718e0_iO + 0x40 */
+extern unsigned char g_party[];
+#define g_member0_quiver ((char *)((char *)&g_party + 102)) /* STANDIN: view, g_party + 0x66 */
+#define g_member0_hand0 ((char *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
+#define g_member0_hand1 ((char *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
+#define g_member0_inv ((char *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
 
 struct MSGQ { char *s; int q; }; extern struct MSGQ g_msg_inventory_full; /* STANDIN: message pointer as a record member - removes its -oa memory node */
 #define RS(f) (*(short *)((f) + m * 0x248))
@@ -512,7 +512,7 @@ extern void gfx_set_draw_page(unsigned char), party_set_slot_identified(int, int
 extern void gfx_page_copy_region(int, int, int, int, int), item_use_hand(int, int, int);
 extern unsigned char party_slot_identified(int, int);
 extern int member_hand_usable(int, int);
-#define g_member0_ready_time ((char *)((char *)&B000718e0_iO + 414)) /* STANDIN: view, B000718e0_iO + 0x19e */
+#define g_member0_ready_time ((char *)((char *)&g_party + 414)) /* STANDIN: view, g_party + 0x19e */
 
 #include "records.h"
 extern struct CURSOR g_cursor; /* STANDIN: held item g_held_item / g_held_item_flag as CURSOR members .id / .f - removes two -oa memory nodes */
@@ -521,7 +521,7 @@ extern int g_draw_page;
 #define M000718f0_hO ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(short, int))cursor_set_held_item)
 /* struct IP: defined above */
-#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer B000755d8_aw read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node, and the module keeps world.h's one declaration of B000755d8_aw */
+#define ITEMP (((struct IP *)((char *)&B00075618_b1 - 0x40))->p) /* STANDIN: the item-table pointer g_item_types read through the level record B00075618_b1 (0x75618 - 0x40 = 0x755d8, same address and bytes): a record access is no -oa memory node, and the module keeps world.h's one declaration of g_item_types */
 extern signed char g_open_container[];
 
 #define FL(m) (*(unsigned short *)(M000718f0_hO + (m) * 0x248))
@@ -584,11 +584,11 @@ void hud_click_hand(int m, int s, int flags)
 struct OBJ2 { char pad[0xe]; short f; char pad2[4]; unsigned short b0 : 10, b10 : 1, rest : 5; };
 void *memmove(void *, const void *, unsigned);
 extern void cursor_set_held_item(short, unsigned char); extern int party_has_item(short), item_is_elven_chain(int), quest_flag_test(int);
-extern struct OBJ2 B00067618_e7[]; extern short g_held_item; extern int g_pending_story_event;
+extern struct OBJ2 g_floor_items[]; extern short g_held_item; extern int g_pending_story_event;
 void floor_item_take(int i)
 {
-    cursor_set_held_item(B00067618_e7[i].f, B00067618_e7[i].b10);
-    memmove(&B00067618_e7[i], &B00067618_e7[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
+    cursor_set_held_item(g_floor_items[i].f, g_floor_items[i].b10);
+    memmove(&g_floor_items[i], &g_floor_items[i + 1], (B00075618_b1.n4 - 1 - i) * 0x16);
     B00075618_b1.n4--;
     if (g_held_item >= 0x61 && g_held_item <= 0x64 && party_has_item(0x35)) g_pending_story_event = 0xf;
     if (g_held_item == 0x49) g_pending_story_event = 0x25;
@@ -609,7 +609,7 @@ extern void move_step_vector(int, int, int, int);
 
 /* story_check_seed_puzzle: in area 16, once all four marker objects (type 0x89) stand on their four cells, solve the puzzle */
 #include "world.h"
-#define M00067618_e7 ((struct OBJ *)B00067618_e7)
+#define M00067618_e7 ((struct OBJ *)g_floor_items)
 void *memset(void *, int, unsigned);
 extern int quest_flag_test(int);
 extern void quest_flag_set(int), cine_play(int), party_give_item(int);
@@ -653,7 +653,7 @@ extern void story_check_seed_puzzle(void); /* module prototype */
    swapping the first product's operands (fixes the first site), x + W * y, x + y * W, y * W + x at the second
    site (the product stays in eax); 6 experiments. Blocked. */
 #include "world.h"
-#define M00067618_e7 ((char *)B00067618_e7)
+#define M00067618_e7 ((char *)g_floor_items)
 #define move_step_vector ((void (*)(int *, int *, int, int))move_step_vector)
 void *memmove(void *, const void *, unsigned);
 extern void cursor_set_held_item(short, unsigned char); extern short move_can_stand_at(int, int, int);
@@ -715,7 +715,7 @@ void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int re
 /* ---- from build/var/mod/parts/p31adc.c */
 /* interact_talk_npc @ 00031adc */
 struct R22 { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };
-#define g_monster_flags (*(struct R22 (*)[])((char *)&B00064d80_ay + 11)) /* STANDIN: view, B00064d80_ay + 0xb */
+#define g_monster_flags (*(struct R22 (*)[])((char *)&g_monsters + 11)) /* STANDIN: view, g_monsters + 0xb */
 
 extern int mon_type_is_talk_target(int); extern void dialogue_start_encounter(int);
 int interact_talk_npc(int i, int c)
@@ -731,7 +731,7 @@ int interact_talk_npc(int i, int c)
 /* ---- from build/var/mod/parts/p31b44.c */
 /* interact_greet_npc @ 00031b44: on first sight (t == 0) of a talking monster e, say its greeting line; 1 when one was said */
 extern int mon_type_is_bystander(int); extern void story_party_remark(int, int, int, int, int, int, int, int, int);
-#define g_monster0_type (*(unsigned short *)((char *)&B00064d80_ay + 14)) /* STANDIN: view, B00064d80_ay + 0xe */
+#define g_monster0_type (*(unsigned short *)((char *)&g_monsters + 14)) /* STANDIN: view, g_monsters + 0xe */
 
 int interact_greet_npc(int e, int t)
 {
@@ -854,7 +854,7 @@ extern int g_view_overlay_mode;
 extern unsigned g_time_of_day;
 
 
-extern char *B000758d0_jK, *B000758dc_cl;
+extern char *g_snd_base_ui, *g_res_base_hud;
 void story_gather_relics_scene(void)
 {
     int i;
@@ -879,7 +879,7 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        B000755d0_ao = 0x8000;
+        g_party_x = 0x8000;
         while (g_party_col != 0x17) {
             g_party_col--;
             view_render_frame();
@@ -902,7 +902,7 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        B000755d0_ao = 0x8000;
+        g_party_x = 0x8000;
         while (g_party_col != 0x17) {
             g_party_col++;
             view_render_frame();
@@ -923,7 +923,7 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        B000755d4_ak = 0x8000;
+        g_party_y = 0x8000;
         while (g_party_row != 7) {
             g_party_row--;
             view_render_frame();
@@ -948,7 +948,7 @@ void story_gather_relics_scene(void)
             view_render_frame();
             gfx_present_page();
         }
-        B000755d4_ak = 0x8000;
+        g_party_y = 0x8000;
         while (g_party_row != 7) {
             g_party_row++;
             view_render_frame();
@@ -980,10 +980,10 @@ void story_gather_relics_scene(void)
         gfx_present_page();
     }
     for (i = 0; i < 0x16; i++) {
-        if (!snd_sfx_is_playing) snd_sfx_queue(B000758d0_jK + 5, 0xff, 0, 1);
+        if (!snd_sfx_is_playing) snd_sfx_queue(g_snd_base_ui + 5, 0xff, 0, 1);
         sys_frame_mark();
         gfx_set_draw_page(((unsigned char)g_draw_page));
-        gfx_draw_resource_picture(4, 0x20, (int)(B000758dc_cl + 0x67 + i), 0);
+        gfx_draw_resource_picture(4, 0x20, (int)(g_res_base_hud + 0x67 + i), 0);
         hud_draw_view_frame();
         gfx_present_page();
         snd_sfx_flush_queue();
@@ -992,8 +992,8 @@ void story_gather_relics_scene(void)
             g_party_col = 9;
             g_party_row = 0x3a;
             g_party_facing = 0xb4;
-            B000755d4_ak = 0x8000;
-            B000755d0_ao = 0x8000;
+            g_party_y = 0x8000;
+            g_party_x = 0x8000;
             level_enter(0x17);
         }
     }
@@ -1016,11 +1016,11 @@ extern void story_gather_relics_scene(void); /* module prototype */
 #include <string.h>
 #include "world.h"
 #define g_text_buf ((char *)g_text_buf)
-extern unsigned short B00077148_eJ;
-#define g_draw_list0_order (*(unsigned short *)((char *)&B00077148_eJ + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into B00077148_eJ */
-#define g_floor_item0_type (*(unsigned short *)((char *)&B00067618_e7 + 14)) /* STANDIN: view, B00067618_e7 + 0xe */
-#define g_fixture0_type (*(unsigned short *)((char *)&B00072238_dL + 14)) /* STANDIN: view, B00072238_dL + 0xe */
-extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], B00077148_eJ;
+extern unsigned short g_view_draw_list;
+#define g_draw_list0_order (*(unsigned short *)((char *)&g_view_draw_list + 10)) /* STANDIN: a name of its own in the original image, 10 bytes into g_view_draw_list */
+#define g_floor_item0_type (*(unsigned short *)((char *)&g_floor_items + 14)) /* STANDIN: view, g_floor_items + 0xe */
+#define g_fixture0_type (*(unsigned short *)((char *)&g_fixtures + 14)) /* STANDIN: view, g_fixtures + 0xe */
+extern int g_draw_page, g_pending_story_event; extern unsigned short g_view_draw_count[], g_view_draw_list;
 extern unsigned char g_held_item_flag, g_active_hand; 
 extern int fixture_type_is_clickable(int), party_has_item(short), quest_flag_test(int), mon_type_is_talk_target(int), mon_type_is_bystander(int), mon_type_is_hostile(int);
 extern int member_hand_usable(int, int), member_hand_can_attack(int, int);
@@ -1034,7 +1034,7 @@ int interact_click_sprites(int x, int y, int fl)
         for (k = 0, off = 0; k < g_view_draw_count[g_draw_page ^ 1]; off += 0x16, k++) {
             if (*(unsigned short *)((char *)&g_draw_list0_order + (g_draw_page ^ 1) * 0x2260 + off) == n) break;
         }
-        b = (char *)&B00077148_eJ + (g_draw_page ^ 1) * 0x2260 + k * 0x16;
+        b = (char *)&g_view_draw_list + (g_draw_page ^ 1) * 0x2260 + k * 0x16;
         if (BW(b, 8) == 3) continue;
         if (BW(b, 8) == 1 && !fixture_type_is_clickable(*(unsigned short *)((char *)&g_fixture0_type + BW(b, 6) * 0x16))) continue;
         if (!view_sprite_screen_box(b, 0x1e)) continue;
@@ -1045,10 +1045,10 @@ int interact_click_sprites(int x, int y, int fl)
             item = *(unsigned short *)((char *)&g_floor_item0_type + id * 0x16);
             floor_item_take(id);
             strcpy(g_text_buf, g_msg_you_pick_up);
-            strcat(g_text_buf, ((char *)B000755d8_aw) + item * 0x41);
-            if (g_held_item_flag && ((char *)B000755d8_aw)[item * 0x41 + 0x37]) {
+            strcat(g_text_buf, ((char *)g_item_types) + item * 0x41);
+            if (g_held_item_flag && ((char *)g_item_types)[item * 0x41 + 0x37]) {
                 strcat(g_text_buf, " +");
-                strcat(g_text_buf, str_int_to_dec((unsigned char)((char *)B000755d8_aw)[item * 0x41 + 0x37]));
+                strcat(g_text_buf, str_int_to_dec((unsigned char)((char *)g_item_types)[item * 0x41 + 0x37]));
             }
             hud_msg_post(g_text_buf);
             if ((item == 0x87 && party_has_item(0x88) && party_has_item(0x74) && party_has_item(0xe9))
@@ -1083,11 +1083,11 @@ int interact_click_sprites(int x, int y, int fl)
 /* ---- from build/var/mod/parts/p32894.c */
 /* interact_wall_hit_far @ 00032894: hit-test row y of a perspective strip of width r against window win; report the window geometry and the column index; round 21: the map width is the level header member (the old `const short` fit stood in for the module -oa) */
 #include "world.h"
-extern struct COL B00065a18_cn[256];
+extern struct COL g_view_columns[256];
 void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *res, int *pcol, int *prow)
 {
     struct COL *w; int k, s, base;
-    w = (struct COL *)(win * 0x1c + (int)B00065a18_cn);
+    w = (struct COL *)(win * 0x1c + (int)g_view_columns);
     *ph = w->h;
     *pd = w->d >> 6;
     *pcol = w->cell % B00075618_b1.w;
@@ -1120,7 +1120,7 @@ extern void interact_wall_hit_far(int r, int y, int win, int *ph, int *pd, int *
    one-file module emits out of line (32 bytes) right after interact_click - fixed in final/f32ce0.c (macro). */
 struct BOX { short x0, y0, x1, y1; };
 extern struct BOX g_click_boxes[];
-extern struct COL B00065a18_cn[256];
+extern struct COL g_view_columns[256];
 extern short g_held_item; extern unsigned char g_held_item_flag, g_spellpanel_open[], g_spellpanel_open_1;
  extern int g_sintab_tile_count;
 extern void party_select_next_hand(void);
@@ -1142,11 +1142,11 @@ void interact_click(int x, int y, int fl)
     case 0:
         if (fl & 2) party_select_next_hand();
         else if (g_held_item != -1 && x > 0xbc)
-            floor_item_drop(y, g_held_item, g_held_item_flag, *(int *)&B000755d0_ao, *(int *)&B000755d4_ak, 1, 1);
+            floor_item_drop(y, g_held_item, g_held_item_flag, *(int *)&g_party_x, *(int *)&g_party_y, 1, 1);
         else {
             y -= 0x20;
             if (!interact_click_sprites(x, y, fl)) {
-                v = B00065a18_cn[y].a / 8;
+                v = g_view_columns[y].a / 8;
                 if (v >= 0x2d) {
                     if (v >= g_sintab_tile_count) interact_wall_hit_far(v, x, y, &a, &b, &c, &col, &row);
                     else view_pick_wall_point(v, x, y, &a, &b, &c, &col, &row);

@@ -1,5 +1,5 @@
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
-unsigned char B0007b6c4_dQ[12];
+unsigned char g_kbd_held_keys[12];
 /* BSS end */
 /* Module: pf_ticks, irq_timer_handler, pf_ticks_set, kbd_held_remove, kbd_held_add, pf_key_is_down, kbd_empty_stub,
    irq_keyboard_handler, pf_shift_state, kbd_take_space, pf_key_pending, pf_key_get, kbd_clear_held, kbd_restore_last_key,
@@ -31,45 +31,45 @@ void pf_ticks_set(int v) { _disable(); g_ticks = v; _enable(); }
 /* kbd_held_remove, kbd_held_add: remove / add a key in the pressed-key list (the key count and the current key are volatile: the keyboard interrupt updates them); kbd_held_add also turns cursor keys into a move direction */
 void *memmove(void *, const void *, unsigned);
 extern volatile unsigned char g_kbd_held_count;
-extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, B0007b6c4_dQ[12], B0007b6c3_dR[];
+extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[12], g_lzss_sprite_mode[];
 void kbd_held_remove(int key)
 {
     int k;
     for (k = 0; k < g_kbd_held_count; k++) {
-        if (B0007b6c4_dQ[k] == key) {
-            memmove(&B0007b6c4_dQ[k], &B0007b6c4_dQ[k + 1], g_kbd_held_count - k - 1);
+        if (g_kbd_held_keys[k] == key) {
+            memmove(&g_kbd_held_keys[k], &g_kbd_held_keys[k + 1], g_kbd_held_count - k - 1);
             g_kbd_held_count--;
             break;
         }
     }
     if (g_kbd_held_count == 0) g_kbd_key = 0;
-    else g_kbd_key = B0007b6c3_dR[g_kbd_held_count];
+    else g_kbd_key = g_lzss_sprite_mode[g_kbd_held_count];
     g_kbd_last_move_key = g_kbd_key;
 }
 
 extern volatile unsigned char g_kbd_held_count;
-extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, B0007b6c4_dQ[12], B0007b6c3_dR[];
+extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_held_keys[12], g_lzss_sprite_mode[];
 
-extern short B000758fc_kL, B000758fe_j6;
+extern short g_move_intent_a, g_move_intent_b;
 /* kbd_held_add @ 000407f0: add a key to the pressed-key list and turn cursor keys into a move direction (fc) and sense (fe) */
 void kbd_held_add(int key)
 {
     int k;
     for (k = 0; k < g_kbd_held_count; k++) {
-        if (B0007b6c4_dQ[k] == key) {
+        if (g_kbd_held_keys[k] == key) {
             kbd_held_remove(key);
             break;
         }
     }
-    B0007b6c4_dQ[g_kbd_held_count] = key;
+    g_kbd_held_keys[g_kbd_held_count] = key;
     g_kbd_held_count++;
     switch (key) {
-    case 0x48: B000758fc_kL = 3; B000758fe_j6 = -1; break;
-    case 0x47: B000758fc_kL = 1; B000758fe_j6 = -1; break;
-    case 0x49: B000758fc_kL = 1; B000758fe_j6 = 1; break;
-    case 0x4b: B000758fc_kL = 2; B000758fe_j6 = -1; break;
-    case 0x4d: B000758fc_kL = 2; B000758fe_j6 = 1; break;
-    case 0x50: B000758fc_kL = 0; B000758fe_j6 = 1; break;
+    case 0x48: g_move_intent_a = 3; g_move_intent_b = -1; break;
+    case 0x47: g_move_intent_a = 1; g_move_intent_b = -1; break;
+    case 0x49: g_move_intent_a = 1; g_move_intent_b = 1; break;
+    case 0x4b: g_move_intent_a = 2; g_move_intent_b = -1; break;
+    case 0x4d: g_move_intent_a = 2; g_move_intent_b = 1; break;
+    case 0x50: g_move_intent_a = 0; g_move_intent_b = 1; break;
     }
     g_kbd_key = key;
     g_kbd_last_move_key = g_kbd_key;
@@ -80,15 +80,15 @@ void kbd_held_add(int key)
 /* pf_key_is_down @ 000408bc, kbd_empty_stub @ 000408f4 (round 15: the original's `pop ebx; nop; ret` is pf_key_is_down's exit
    falling through the 4-byte procedure alignment into the empty function kbd_empty_stub, whose `ret` it shares: 10.0a's
    peephole drops a jump to an identical return sequence that follows; kbd_empty_stub is referenced nowhere in the program) */
-extern unsigned char B0007b6c4_dQ[];
+extern unsigned char g_kbd_held_keys[];
 int pf_key_is_down(int v)
 {
     int i;
-    for (i = 0; i < g_kbd_held_count; i++) if (B0007b6c4_dQ[i] == v) return 1;
+    for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == v) return 1;
     return 0;
 }
 
-extern unsigned char B0007b6c4_dQ[12];
+extern unsigned char g_kbd_held_keys[12];
 
 
 void kbd_empty_stub(void)
@@ -103,7 +103,7 @@ extern void kbd_held_add(int key); /* module prototype */
 #include <conio.h>
 #include <i86.h>
 extern volatile unsigned char g_kbd_port61; extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags; extern volatile unsigned char g_kbd_space_flag;
-extern volatile short B0006457c_bO;
+extern volatile short g_pause_requested;
 
 void __interrupt __far irq_keyboard_handler(void)
 {
@@ -147,7 +147,7 @@ void __interrupt __far irq_keyboard_handler(void)
         _enable();
         return;
     } else if (g_kbd_key == 0x19) {
-        B0006457c_bO = 1;
+        g_pause_requested = 1;
         outp(0x20, 0x20);
         _enable();
         return;
@@ -268,7 +268,7 @@ void irq_restore(void)
 #include <dos.h>
 #include <direct.h>
 #include <ctype.h>
-extern unsigned char g_irq_installed; extern char B0007b6fb_iP[];
+extern unsigned char g_irq_installed; extern char g_cwd_saved[];
 /* irq_installed @ 00040c94 */
 int irq_installed(void) { return g_irq_installed; }
 
