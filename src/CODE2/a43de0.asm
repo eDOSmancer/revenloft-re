@@ -1,4 +1,12 @@
-; a43de0.asm - assembler module of CODE.2 (3533 bytes of code)
+; a43de0.asm - CODE.2 assembler module of the 3D view: flat floor / ceiling fill, texture-mapped decal
+; quadrilaterals and the perspective textured floor / ceiling (3533 bytes of code).
+; Entry points: view_fill_floor, view_fill_ceiling, view_draw_decal_quad (called from decal_draw_square),
+; view_build_plane_table and view_draw_textured_plane (all called from view_render_frame). The 3D window is 256
+; pixels wide (columns 0x20..0x120) and 256 rows high on the 320x400 mode-X page; g_view_page_base is the address of
+; its top-left byte on the current page, 80 bytes per row. All textures are 64x64 bytes (4096 bytes).
+; Lookup tables kept here: g_view_row_shade (per distance row, 0..8 colour steps subtracted from the texel so that
+; the world fades into darkness; "_rev" is the mirrored table for the other half of the window). The routines patch
+; immediates of their own inner loops (self-modifying code, see the separate routines); nothing here may be moved.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
 ; of the object records, so the code is laid out in the record order of the original object.
@@ -142,7 +150,10 @@ public view_fill_ceiling
 public view_draw_decal_quad
 public view_build_plane_table
 public view_draw_textured_plane
-; ---- view_fill_floor
+; view_fill_floor - fills the floor half of the 3D window with one colour, darkened with distance.
+; Stack arg: colour (floor colour of the level). 128 scanlines of 64 bytes (all four planes at once, map mask 0xF)
+; from the bottom of the window upward; scanline i is stored with colour - g_view_row_shade[i]. Caller:
+; view_render_frame.
 view_fill_floor:
     enter 0, 0
     push esi
@@ -174,7 +185,9 @@ L_00043e07:
     leave
     ret
     xchg ebx, ebx
-; ---- view_fill_ceiling
+; view_fill_ceiling - fills the ceiling half of the 3D window with one colour, shaded per row like the floor.
+; Stack arg: colour (ceiling colour of the level). 128 scanlines of 64 bytes from row 4 downward, colour -
+; g_view_row_shade[row]. Caller: view_render_frame.
 view_fill_ceiling:
     enter 0, 0
     push esi
@@ -205,7 +218,15 @@ L_00043e4f:
     leave
     ret
     nop
-; ---- view_draw_decal_quad
+; view_draw_decal_quad - draws a texture-mapped quadrilateral (a wall decal or door panel seen at an angle) with a
+; 64x64 texture (g_quad_texture).
+; Stack arg: pointer to four (row, column) corner pairs of 8 bytes each (row first, then column, in screen
+; coordinates). The routine finds the leftmost and rightmost corner, then walks the two edges (A going one way round
+; the quad, B the other) column by column, clipped to rows g_quad_clip_row_min..max and columns 0x20..0x120. For
+; every screen column it interpolates the texture coordinates (u, v, 16.16 fixed point) down the span between the
+; two edges and writes the texels into the single plane of that column (map mask 1 << (column & 3)), minus a shade
+; value that follows the span. Nothing is drawn when the quad is fully outside the window. Caller:
+; decal_draw_square.
 view_draw_decal_quad:
     enter 0x10, 0
     pushad
@@ -297,7 +318,10 @@ L_00043faf:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00043fb4
+; Quad helper (no args): advances both edges by one screen column. Per edge: decrements the remaining column count;
+; when it reaches zero loads the next edge segment (via the edge setup routine below), otherwise adds the per-column
+; steps du, dv (texture) and drow (screen row) to the current u, v and row. Carry set = edge B is still running.
+; Used by view_draw_decal_quad.
 L_00043fb4:
     dec dword ptr [s_quad_edge_a_cols]
     jne short L_00043fcf
@@ -329,7 +353,11 @@ L_00044009:
     add dword ptr [s_quad_edge_b_row_frac], eax
     stc
     ret
-; ---- FUN_0004402c
+; Quad helper: sets up one edge segment. In: esi = vertex index to start from, edi = edge record (s_quad_edge_a or
+; _b; its first dword is the walking direction +1 / +3 = -1 around the four vertices). Skips segments of zero width,
+; stops (carry clear) at the right-most vertex. Stores the column count, next vertex, start u and v (corner texture
+; coordinates << 16), start row, and the steps du, dv, drow per column (signed 16.16 divisions by the column count).
+; Carry set = segment set up.
 L_0004402c:
     enter 0xc, 0
     mov dword ptr [ebp - 4], esi
@@ -411,7 +439,11 @@ L_0004410c:
     leave
     ret
     xchg ebx, ebx
-; ---- FUN_00044110
+; Quad helper (no args): draws the vertical span of the current column. Takes the rows of edge A and edge B at this
+; column (clipped against g_quad_clip_row_min/max), computes the per-row texture steps du, dv across the span, skips
+; the rows above the clip window, selects the plane of the column, then copies texels (texture index = v * 64 + u,
+; minus the per-row shade of s_quad_span_dv) to the page, 80 bytes per row. Returns immediately if the span is
+; outside the window or empty. ebp is used as the row counter inside the loop (saved and restored).
 L_00044110:
     enter 8, 0
     movsx ebx, word ptr [s_quad_edge_a_row]
@@ -522,10 +554,14 @@ L_00044234:
     add byte ptr [eax], al
     add byte ptr [eax], al
     add byte ptr [eax], al
-; ---- FUN_00044270
+; Trig helper, entry 1 (eax = angle in degrees): subtracts 270 and falls into the sine lookup below, i.e. returns
+; the cosine-like value of the angle (phase shifted quarter turn).
 L_00044270:
     sub eax, 0x10e
-; ---- FUN_00044275
+; Trig helper, entry 2 (eax = angle in degrees, ebx = sine table pointer): looks up the sine of the angle in the
+; quarter-wave table (word entries, stride 4 bytes, one per degree up to 90), folding the angle into its quadrant
+; (0x5a, 0xb4, 0x10e = 90, 180, 270 degrees). Result eax = (entry + 1) / 4, negated in the second half of the turn;
+; the angle is first reduced modulo 360 (0x168). Registers edx, edi are clobbered.
 L_00044275:
     test eax, 0x80000000
     jns short L_00044283
@@ -566,7 +602,11 @@ L_000442cf:
 L_000442e1:
     ret
     xchg ebx, ebx
-; ---- FUN_000442e4
+; Textured plane helper: draws one scanline of the textured floor / ceiling at full detail. Called with the start
+; coordinates (u in edx, v in eax) and steps (ebx, ebp) on the stack (four pairs, one per plane, pushed by the
+; caller; the return address is saved in s_plane_ret_save while the stack is used as argument area). For each of the
+; four planes in turn (map mask 8, 4, 2, 1) it calls the unrolled texel run below, so every plane gets every fourth
+; pixel of the 256-pixel row; the steps are multiplied by 4.
 L_000442e4:
     pop dword ptr [s_plane_ret_save]
     mov edi, dword ptr [s_plane_dst]
@@ -602,7 +642,9 @@ L_000442e4:
     org $
     xchg ebx, ebx
     nop
-; ---- FUN_00044350
+; Textured plane helper (unrolled): writes 64 consecutive texels of one plane. Per texel: u += step_u (ebx), v +=
+; step_v (ebp), index = (v >> 26 << 6 | u >> 26) via two shld, texel = texture[index] - shade (ah), stosb. In: edx =
+; u, eax = v, ebx, ebp = steps, ah = shade, edi = destination (s_plane_dst), s_plane_texture = texture base.
 L_00044350:
     db 033h, 0f6h    ; xor esi, esi (WASM encodes it differently)
     db 003h, 0d3h    ; add edx, ebx (WASM encodes it differently)
@@ -1185,7 +1227,10 @@ L_00044350:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00044954
+; Textured plane helper: low-detail variant of the scanline routine above, used for the rows beyond the first 0x50.
+; Draws the row in two passes with the map masks 0xC and 0x3 (each texel stored to two neighbouring planes, so the
+; horizontal resolution is halved) using the same unrolled run; the steps are multiplied by 4. Arguments on the
+; stack as for the full-detail version.
 L_00044954:
     pop dword ptr [s_plane_ret_save]
     mov edi, dword ptr [s_plane_dst]
@@ -1398,7 +1443,14 @@ L_00044a54:
     popad
     leave
     ret
-; ---- view_draw_textured_plane
+; view_draw_textured_plane - draws the perspective textured floor or ceiling of the 3D window.
+; No stack args; the parameters are in the g_plane_* variables (row step, start offset, direction, row count) and in
+; the row table built by view_build_plane_table. For each visible row it walks the 64x64 texture (s_plane_texture)
+; along the line given by the row table (start u, v and the per-pixel steps), writing four planes per four pixels
+; with the shade of that row from g_view_row_shade. The shade bytes are patched into the immediates of the inner
+; loop on entry (self-modifying code); the first 0x50 rows use the full-detail scanline routine, the rows beyond
+; that the low-detail one. The view sub-cell position (g_view_subcell_row / g_view_subcell_col) is read for the
+; texture phase. Caller: view_render_frame.
 view_draw_textured_plane:
     enter 0, 0
     pushad
@@ -1407,7 +1459,11 @@ view_draw_textured_plane:
     ret
     xchg ebx, ebx
     nop
-; ---- view_build_plane_table
+; view_build_plane_table - builds the per-row table s_plane_row_table of the textured floor / ceiling.
+; 128 entries of six bytes (two bytes and two words: start texture offsets and the per-pixel steps for that distance
+; row) computed from the sine / cosine of the facing (g_party_facing; angles 360 - facing and the +90 / -32 degree
+; variants through the trig helpers) and the per-row perspective scales; four immediates of the drawing routine are
+; patched here as well. Rebuilt whenever the facing changes. Caller: view_render_frame.
 view_build_plane_table:
     enter 0, 0
     pushad

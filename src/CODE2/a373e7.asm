@@ -1,4 +1,12 @@
-; a373e7.asm - assembler module of CODE.2 (2174 bytes of code)
+; a373e7.asm - CODE.2 assembler module: HUD compass, mouse driver callback, cut-scene frame decoders and a set of
+; mode-X page-transfer helpers (2174 bytes of code).
+; Main entry points: view_draw_compass (called from view_render_frame), mouse_callback_stub (the real-mode mouse
+; callback installed by mouse_install_handler), gfx_put_linear_row / cine_apply_column_delta /
+; cine_copy_planar_picture / cine_unpack_rle_frame (cut-scene frame types, called from cine_decode_rle_frame and
+; cine_run_command).
+; All video code works on the 320x400 unchained VGA mode (mode X): four bit planes, 80 bytes per row per plane, two
+; 0x8000-byte pages at 0xA0000 (page 1 starts at 0xA8000); the sequencer map mask (port 3C4h index 2) selects the
+; written planes, the graphics controller read map select (port 3CEh index 4) the read plane.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
 ; `org` lines are object record boundaries: the linker writes the relocation records of the executable in the order
 ; of the object records, so the code is laid out in the record order of the original object.
@@ -78,6 +86,11 @@ public gfx_put_linear_row
 public cine_apply_column_delta
 public cine_copy_planar_picture
 public cine_unpack_rle_frame
+; Compass helper (local, called by view_draw_compass only): shades the left and right edges of the compass ribbon so
+; that the strip fades out. For each of the 40 pixel columns of the window it looks up a darkening value in
+; s_compass_edge_shade (0 = untouched, 8/6 = special end shapes) and subtracts it from the 14 pixel rows of that
+; column in the current view page, plane by plane (map mask and read map are rotated per column).
+; Registers: none in, all preserved.
 L_000373f0:
     db 0c8h
     add byte ptr [eax], al
@@ -162,7 +175,13 @@ L_0003748e:
     leave
     ret
     xchg ebx, ebx
-; ---- view_draw_compass
+; view_draw_compass - redraw the compass ribbon of the HUD.
+; Maps the party facing (0..359 degrees, g_party_facing) onto a 192-pixel wide ribbon strip: offset = 0x8c - (facing
+; * 192 + 180) / 360, folded into the window. The ribbon image (HUD resource 0x2c) is drawn twice, side by side,
+; through the 14 x 36 clip window at (0x114,0x8e)-(0x121,0xb1), then the edges are shaded and the clip is restored
+; to the full screen. Skipped when the offset is the same as the last one drawn on this page (cache
+; g_compass_last_angle[page]).
+; Args: none (reads g_party_facing and g_gfx_draw_page). Result: none. Caller: view_render_frame.
 view_draw_compass:
     enter 4, 0
     pushad
@@ -229,6 +248,11 @@ L_0003757b:
     leave
     ret
     add byte ptr [eax], al
+; Unused helper (no caller found): copies an 8-pixel wide column strip of the whole 400-row page into a chunky
+; buffer.
+; Stack args: buf (8 bytes per row, 400 rows), page (0/1), strip (byte offset of the strip in each 80-byte row is
+; strip*2). For every row it reads two bytes of each of the four planes (read map select 0..3) and stores the 8
+; pixels interleaved.
     enter 0, 0
     push esi
     push edi
@@ -273,6 +297,9 @@ L_000375b8:
     leave
     ret
     xchg ebx, ebx
+; Unused helper (no caller found): copies one pixel column of the whole 400-row page into a linear buffer.
+; Stack args: buf (400 bytes), page (0/1), x (pixel column 0..319; byte x/4 of each row, plane x & 3 via the read
+; map select).
     enter 0, 0
     push esi
     push edi
@@ -310,6 +337,9 @@ L_0003761f:
     ret
     xchg ebx, ebx
     nop
+; Unused helper (no caller found): inverse of the strip grab above. Writes an 8-pixel wide strip (8 bytes per row,
+; 400 rows from buf) back to the page, two bytes per plane, with the map mask rotating through the four planes.
+; Stack args: buf, page (0/1), strip (byte offset strip*2 in each row).
     enter 0, 0
     push esi
     push edi
@@ -351,6 +381,11 @@ L_0003766a:
     pop esi
     leave
     ret
+; Unused helper (no caller found): vertical slide of one pixel column. The column x of the destination page is
+; rebuilt from two sources: the first "rows" rows are copied from the same column of the OTHER page (page ^ 1), the
+; remaining 400 - rows rows come from the linear buffer.
+; Stack args: buf (linear column, 400 bytes), page (0/1), rows (0..400), x (pixel column; map mask 1 << (x & 3),
+; byte x/4).
     enter 0, 0
     push esi
     push edi
@@ -419,6 +454,10 @@ L_00037717:
     ret
     xchg ebx, ebx
     nop
+; Unused helper (no caller found): builds a 3200-byte pattern buffer. First copies 0x320 dwords from the third
+; argument to the second, then overlays bytes of the first argument in a stipple whose density depends on the
+; fourth: 0 = all 8 bytes of every group of 8, 1 = 6 of 8, 2 = 4 of 8, 3 = 2 of 8.
+; Stack args: src, dst, base, level (0..3).
     enter 0, 0
     push esi
     push edi
@@ -498,7 +537,9 @@ L_000377dd:
     add byte ptr [eax], al
     add byte ptr [eax], al
     add byte ptr [eax], al
-; ---- FUN_000377f0
+; Local helper of mouse_callback_stub: saves the VGA state (copies the 0x55 bytes of g_vga_state to the callback
+; stack area, reads and stores sequencer index and map mask, graphics controller index, mode and read map select) so
+; that the cursor drawing in the callback may reprogram the chip.
 L_000377f0:
     push ebx
     push edx
@@ -537,7 +578,8 @@ L_000377f8:
     pop ebx
     ret
     xchg ebx, ebx
-; ---- FUN_00037844
+; Local helper of mouse_callback_stub: restores the VGA state saved by the save helper above (copies the 0x55 bytes
+; of g_vga_state back, then sequencer map mask, sequencer index, graphics controller mode, read map and index).
 L_00037844:
     push ebx
     push edx
@@ -570,6 +612,15 @@ L_0003784c:
     ret
     xchg ebx, ebx
     nop
+; mouse_callback_stub - real-mode mouse callback thunk (int 33h function 0Ch handler), installed by
+; mouse_install_handler.
+; Called by the DOS extender with the mouse driver registers: eax = event mask, ebx = buttons, ecx = x, edx = y, esi
+; = real-mode segment (si << 4 gives the linear address passed as p). It saves all registers and segment registers, reloads DS with __GETDS, and if not already
+; running (s_mouse_cb_busy re-entrancy flag) switches to a private stack (s_mouse_cb_stack), saves the VGA register
+; image and the sequencer / graphics controller index, mask and mode registers (so that the interrupted drawing code
+; is not disturbed), calls mouse_event_callback(event, buttons, x, y, p) with p the linear address derived from esi and restores everything. Ends with RETF as
+; the callback must.
+; The 4 KB stack and the saved SS:ESP live in the data block above (s_mouse_cb_*).
 mouse_callback_stub:
     pushf
     pushad
@@ -622,6 +673,8 @@ L_00037909:
     add byte ptr [eax], al
     add byte ptr [eax], al
     db 000h
+; Screenshot helper (local): converts the 256-entry VGA palette read into s_screenshot_palette from 6-bit to 8-bit
+; per channel (each of the 768 bytes shifted left by 2).
 L_00037920:
     db 056h, 051h
     push eax
@@ -636,6 +689,9 @@ L_0003792d:
     pop ecx
     pop esi
     ret
+; Screenshot helper (local): writes the IFF "PBM" picture to the open DOS file handle in ebx. First the 0x338-byte
+; header (FORM/BMHD 320x400, CMAP with the palette, BODY), then 400 rows of 320 pixels, each row gathered from the
+; four planes of the page whose linear address is in s_screenshot_src_addr. Stops silently on a DOS write error.
 L_00037938:
     pushad
     mov dword ptr [s_screenshot_handle], ebx
@@ -692,6 +748,11 @@ L_000379cc:
     popad
     ret
     xchg ebx, ebx
+; Screenshot routine (no caller found in the game; apparently a debug leftover): saves the screen as SCREENnn.LBM.
+; Stack arg: linear address of the page to dump. Tries to create SCREEN00.LBM, SCREEN01.LBM, ... with DOS function
+; 5Bh (create new file) and counts the two digits of s_screenshot_number up while the file already exists (error
+; 0x50); reads the palette with int 10h AX=1017h, converts it, writes the picture, closes the file and advances the
+; number.
     enter 0, 0
     pushad
     mov eax, dword ptr [ebp + 8]
@@ -743,7 +804,8 @@ L_00037a51:
     add byte ptr [eax], al
     add byte ptr [eax], al
     add byte ptr [eax], al
-; ---- FUN_00037a60
+; cine script reader: returns the next byte of the cut-scene buffer (g_cine_buf + g_cine_pos) in eax and advances
+; g_cine_pos by 1.
 L_00037a60:
     mov eax, dword ptr [g_cine_pos]
     add eax, dword ptr [g_cine_buf]
@@ -753,7 +815,8 @@ L_00037a60:
     ret
     xchg ebx, ebx
     nop
-; ---- FUN_00037a78
+; cine script reader: returns the next little-endian word of the cut-scene buffer in eax and advances g_cine_pos by
+; 2.
 L_00037a78:
     mov eax, dword ptr [g_cine_pos]
     add eax, dword ptr [g_cine_buf]
@@ -762,7 +825,12 @@ L_00037a78:
     org $
     ret
     xchg ebx, ebx
-; ---- gfx_put_linear_row
+; gfx_put_linear_row - writes one row of 320 pixels given as linear (chunky) bytes to a mode-X page.
+; Stack args: src (320 bytes, pixel x at src[x]), row, byte column (4 pixels per byte), count (bytes per plane),
+; page (0/1). The destination is 0xA0000 + page*0x8000 + row*80 + column*4. Four passes, one per plane: map mask
+; 0x11 rotated left each pass (3C4h index 2, restored to 0xFF at the end), count bytes moved with movsb while the
+; source steps by 4 (pixel x goes to plane x & 3).
+; Also the local entry used by cine_unpack_rle_frame for each decoded row. Callers: cine_decode_rle_frame.
 L_00037a90:
 gfx_put_linear_row:
     enter 0, 0
@@ -809,7 +877,10 @@ L_00037ad4:
     pop ebx
     leave
     ret
-; ---- cine_apply_column_delta
+; cine_apply_column_delta - cut-scene frame type 3: applies a column-run delta to the current page.
+; Reads the script stream: group count; per group a column skip (words), then pairs of (row skip, run length) with
+; the following bytes written straight down one pixel column (stride 80, plane map mask 0x11 << (x & 3), byte x/4).
+; No args; the page and the stream come from g_cine_buf / g_cine_pos / g_gfx_draw_page. Caller: cine_run_command.
 cine_apply_column_delta:
     enter 0x10, 0
     push ebx
@@ -869,7 +940,10 @@ L_00037b7e:
     leave
     ret
     nop
-; ---- cine_copy_planar_picture
+; cine_copy_planar_picture - cut-scene frame type 8: copies a plane-major picture straight from the script buffer
+; into the page.
+; For plane 0..3 (map mask 1 << plane) it moves 0x5000 bytes (256 rows of 80) from the stream to the page starting
+; at byte 0xff0 (row 51). Caller: cine_run_command.
 cine_copy_planar_picture:
     enter 8, 0
     push ebx
@@ -905,7 +979,10 @@ L_00037baf:
     pop ebx
     leave
     ret
-; ---- cine_unpack_rle_frame
+; cine_unpack_rle_frame - cut-scene frame type 2: decodes 400 PackBits-style rows of 320 pixels from the script
+; buffer into g_text_buf and puts every row on the page with gfx_put_linear_row.
+; Per run byte c: c < 0x80 copies c+1 literal bytes, otherwise the next byte is repeated 0x101 - c times, until a
+; row of 320 pixels is complete. Caller: cine_run_command.
 cine_unpack_rle_frame:
     enter 0xc, 0
     push ecx
