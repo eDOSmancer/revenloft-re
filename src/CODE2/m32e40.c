@@ -327,7 +327,7 @@ void member_give_item(int item, int identified, int member)
 #undef INV_ITEM
 #undef HAND_ITEM
 #include "world.h"
-#define CURRENT_STRENGTH ((unsigned char *)&g_member0_abilities)
+#define CURRENT_STRENGTH ((unsigned char *)&g_member0_str)
 #define missile_hit_monsters ((int (*)(struct thrown_view *, int))missile_hit_monsters)
 #define missile_hit_party ((void (*)(struct thrown_view *, int))missile_hit_party)
 /* Floor item record seen through its fields (a flying thrown item): 16.16 row and column, direction in degrees,
@@ -416,7 +416,7 @@ int thrown_item_step(struct thrown_view *item, int from_world_step)
 extern int thrown_item_step(struct thrown_view *item, int from_world_step); /* module prototype */
 
 #include "world.h"
-#define CURRENT_STRENGTH ((unsigned char *)&g_member0_abilities)
+#define CURRENT_STRENGTH ((unsigned char *)&g_member0_str)
 void *memmove(void *, const void *, unsigned);
 extern int move_point_near_party(unsigned, unsigned); extern void snd_sfx_queue(int, int, int, int);
 extern struct floor_item_view g_floor_items[];

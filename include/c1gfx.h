@@ -3,9 +3,9 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1GFX_H
 #define _C1GFX_H
-extern void gfx_blit_scaled_x(int,int,int,int,int);
 extern void gfx_blit_scaled_x_keyed(int,int,int,int,int);
-extern void gfx_blit_scaled_xy(int,int,int,int,int,int,int);
+extern void gfx_blit_scaled_x_mapped_keyed(int,int,int,int,int);
+extern void gfx_blit_scaled_xy_mapped(int,int,int,int,int,int,int);
 extern void gfx_blit_scaled_xy_keyed(int,int,int,int,int,int,int);
 extern void gfx_draw_frame(int,int,int,int,unsigned char);
 extern void gfx_draw_image(int,int,int,int);
@@ -38,7 +38,7 @@ extern void pal_fill(unsigned char*,int,unsigned char,unsigned char,unsigned cha
 extern void pal_load_colours(unsigned char*,int,int,char*,int);
 extern int pal_open_file(char*);
 extern void pal_rotate(unsigned char*,int,int,int);
-extern int g_gfx_cols;
-extern int g_gfx_mode;
+extern int g_clip_rec_depth;
+extern int g_dos_error_code;
 extern unsigned char g_pad_00032409[3];
 #endif

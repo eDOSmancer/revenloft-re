@@ -480,8 +480,8 @@ extern struct container_type_view g_container_types[];
 struct member_flag_bits { unsigned short x : 15, busy : 1; };
 extern unsigned char g_party[];
 #define g_member0_quiver ((char *)((char *)&g_party + 102)) /* STANDIN: view, g_party + 0x66 */
-#define g_member0_hand0 ((char *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
-#define g_member0_hand1 ((char *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
+#define g_member0_inv_hand0 ((char *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
+#define g_member0_inv_hand1 ((char *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
 #define g_member0_inv ((char *)((char *)&g_party + 64)) /* STANDIN: view, g_party + 0x40 */
 
 struct inventory_messages { char *inventory_full; char *you_pick_up; }; extern struct inventory_messages g_msg_inventory_full; /* STANDIN: the message pointer as a record member - only reproduces the original register allocation (removes its -oa memory node) */
@@ -522,25 +522,25 @@ void hud_click_member(int member, int click_x, int click_y, int flags)
             }
         } else if (ITEM_BYTE(held, ITEM_CLASS_OFFSET) == ITEM_CLASS_BULLET) {
             hand_slot = -1;
-            hand_item = MEMBER_WORD(g_member0_hand0);
+            hand_item = MEMBER_WORD(g_member0_inv_hand0);
             if (hand_item != -1) {
                 if (ITEM_BYTE(hand_item, ITEM_CLASS_OFFSET) == ITEM_CLASS_CONTAINER && g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_CONTAINER_OFFSET)].kind == 3) hand_slot = 0;
                 else hand_item = -1;
             }
             if (hand_item == -1) {
-                hand_item = MEMBER_WORD(g_member0_hand1);
+                hand_item = MEMBER_WORD(g_member0_inv_hand1);
                 if (hand_item != -1) {
                     if (ITEM_BYTE(hand_item, ITEM_CLASS_OFFSET) == ITEM_CLASS_CONTAINER && g_container_types[(signed char)ITEM_BYTE(hand_item, ITEM_CONTAINER_OFFSET)].kind == 3) hand_slot = 1;
                     else hand_item = -1;
                 }
             }
             if (hand_item != -1) {
-                bag = &g_container_types[(signed char)ITEM_BYTE(*(short *)(g_member0_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_CONTAINER_OFFSET)];
+                bag = &g_container_types[(signed char)ITEM_BYTE(*(short *)(g_member0_inv_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_CONTAINER_OFFSET)];
                 for (k = 0; k < bag->slot_count; k++) {
                     slot_item = bag->slots[k];
                     if (slot_item == -1) {
                         bag->slots[k] = g_cursor.held_item;
-                        container_set_slot_identified((signed char)ITEM_BYTE(*(short *)(g_member0_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_CONTAINER_OFFSET), k, g_cursor.held_identified);
+                        container_set_slot_identified((signed char)ITEM_BYTE(*(short *)(g_member0_inv_hand0 + hand_slot * 2 + member * MEMBER_SIZE), ITEM_CONTAINER_OFFSET), k, g_cursor.held_identified);
                         cursor_set_held_item(slot_item, 0);
                         needs_pack_slot = 0;
                         break;
@@ -580,7 +580,7 @@ extern struct cursor_state g_cursor; /* STANDIN: the held item g_held_item / g_h
 extern signed char g_open_container[];
 
 #define MEMBER_FLAG_WORD(member) (*(unsigned short *)(MEMBER0_FLAGS + (member) * MEMBER_SIZE))
-#define HAND_ITEM(member, hand) (*(short *)(g_member0_hand0 + (member) * MEMBER_SIZE + (hand) * 2))
+#define HAND_ITEM(member, hand) (*(short *)(g_member0_inv_hand0 + (member) * MEMBER_SIZE + (hand) * 2))
 #define ITEM_BYTE(item, offset) ITEM_TABLE[(item) * ITEM_RECORD_SIZE + (offset)]
 /* Click on hand button `hand` (0 or 1) of party member `member`; flags bit 3 = the click carries the held item,
    bit 0 = plain click. Carrying an item: it is swapped with the item in the hand, unless that item (types 0x7e..0x86)

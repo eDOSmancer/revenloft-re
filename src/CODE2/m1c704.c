@@ -64,7 +64,7 @@ extern signed char g_str_hit_adj[];
 int party_strength_hit_bonus(int member)
 {
     int str_pct, strength;
-    strength = CH_TYPE(member); str_pct = CH_LEVEL(member);
+    strength = CH_STR(member); str_pct = CH_STR_PCT(member);
     if (strength != STRENGTH_EXCEPTIONAL || (strength == STRENGTH_EXCEPTIONAL && str_pct == 0)) return g_str_hit_adj[strength];
     if (str_pct <= 0x32) return 1;
     if (str_pct <= 0x63) return 2;
@@ -1059,8 +1059,8 @@ extern void combat_damage_monster(struct monster_damage_view *monster, unsigned 
 #include "world.h"
 #define MONSTERS_AS_HP ((struct monster_hp_view *)g_monsters)
 #define PARTY_BYTES ((char *)&g_party)
-#define STRENGTH_BASE ((unsigned char *)&g_member0_abilities)
-#define STR_PCT_BASE ((unsigned char *)&g_member0_byte3f)
+#define STRENGTH_BASE ((unsigned char *)&g_member0_str)
+#define STR_PCT_BASE ((unsigned char *)&g_member0_str_pct)
 #define TEMP_HP_BASE ((int *)&g_member0_temp_hp)
 #define EFFECTS_BASE ((int *)&g_member0_effects)
 /* the item type record (struct item_type) as this function reads it */

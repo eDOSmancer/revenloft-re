@@ -533,9 +533,9 @@ int party_max_carry(int member)
 int party_encumbrance_level(int member)
 {
     int strength, percentile, weight, band;
-    strength = *((unsigned char *)&g_member0_abilities + member * MEMBER_SIZE);
+    strength = *((unsigned char *)&g_member0_str + member * MEMBER_SIZE);
     if (strength == 0x12) {
-        percentile = *((unsigned char *)&g_member0_byte3f + member * MEMBER_SIZE);
+        percentile = *((unsigned char *)&g_member0_str_pct + member * MEMBER_SIZE);
         if (percentile >= 1 && percentile <= 0x32) strength++;
         if (percentile >= 0x33 && percentile <= 0x4b) strength += 2;
         if (percentile >= 0x4c && percentile <= 0x5a) strength += 3;
@@ -1235,9 +1235,9 @@ extern struct open_container g_open_container[];
 extern struct cursor_state g_cursor;
 extern int g_member_sheet_mode[];
 
-/* inventory_mode_is_click: Returns 1 when the right button is not part of the mode; same expression as the test in
+/* inventory_mode_no_right_click: Returns 1 when the right button is not part of the mode; same expression as the test in
    inventory_panel_click. NOTE: never called; it stays here because it is part of the original module. */
-int inventory_mode_is_click(int mode) { return (mode & CLICK_RIGHT) == 0; }
+int inventory_mode_no_right_click(int mode) { return (mode & CLICK_RIGHT) == 0; }
 
 /* inventory_click_container: Click at (x, y) in the open container window of a member: find the slot (columns of
    0x22 along x, rows of 0x12 along y) and exchange the held item with it. Returns 1 when the click belonged to the
@@ -1321,7 +1321,7 @@ int inventory_click_pack_grid(int member, int x, int y, int mode)
 #include "chars.h"
   
 #define GLOVES_ITEM(member)  (g_party[member].inv[SLOT_GLOVES])
-#define STRENGTH_CUR(member)  (*((unsigned char *)&g_member0_abilities + (member) * MEMBER_SIZE))
+#define STRENGTH_CUR(member)  (*((unsigned char *)&g_member0_str + (member) * MEMBER_SIZE))
 #define STRENGTH_SAVED(member) (g_party[member].item_strength_saved[0])
 /* member_add_strength: Add an amount to the current strength of a member (capped at 20) and return the change that
    was applied. With the strength gloves (item 0x54) worn the strength is 20 and fixed: the change goes to the saved
@@ -1348,18 +1348,18 @@ int member_base_strength(int member)
 {
     if (g_party[member].inv[SLOT_GLOVES] == ITEM_STRENGTH_GLOVES)
         return g_party[member].item_strength_saved[0];
-    return *((unsigned char *)&g_member0_abilities + member * MEMBER_SIZE);
+    return *((unsigned char *)&g_member0_str + member * MEMBER_SIZE);
 }
 
 #include "chars.h"
  
-#define STRENGTH_CUR(member)  (*((unsigned char *)&g_member0_abilities + (member) * MEMBER_SIZE))
+#define STRENGTH_CUR(member)  (*((unsigned char *)&g_member0_str + (member) * MEMBER_SIZE))
 #define DEXTERITY_CUR(member)  (g_party[member].ability[ABIL_DEX][AB_CUR])
 #define STRENGTH_SAVED(member) (g_party[member].item_strength_saved[0])
-/* party_slot14_item_effects: Apply the stat effects of a change in the glove slot (inventory slot 20): taking off the
+/* party_glove_item_effects: Apply the stat effects of a change in the glove slot (inventory slot 20): taking off the
    strength gloves (0x54) restores the saved strength, putting them on saves the strength and sets 20; the
    dexterity gloves (0x53) give +1 dexterity while worn. Called with the item taken out and the item put in. */
-void party_slot14_item_effects(int member, int old_item, int new_item)
+void party_glove_item_effects(int member, int old_item, int new_item)
 {
     int strength;
     if (old_item == ITEM_STRENGTH_GLOVES) STRENGTH_CUR(member) = STRENGTH_SAVED(member);
@@ -1442,7 +1442,7 @@ int inventory_click_doll(int member, int x, int y, int click)
         if (slot == SLOT_HAND1 && ((struct item_head *)((unsigned char *)g_item_types))[held].cls == ITEM_CLASS_CONTAINER)
             inventory_open_container_anim(member, g_container_type0_kind[((struct item_head *)((unsigned char *)g_item_types))[held].sub * 10], ((struct item_head *)((unsigned char *)g_item_types))[held].sub, held);
     } else {
-        if (slot == SLOT_GLOVES) party_slot14_item_effects(member, slot_item, held);
+        if (slot == SLOT_GLOVES) party_glove_item_effects(member, slot_item, held);
         inventory_swap_hand_slot(member, slot, 1);
     }
     return 1;

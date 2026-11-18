@@ -830,7 +830,7 @@ void chargen_step_sex(void)
 extern int chargen_wait_choice(void);
 #define gfx_draw_image_remap ((void (*)(int, int, int, int, int))gfx_draw_image_remap)
 struct member_bytes { char b[MEMBER_SIZE]; }; /* unused */
-extern unsigned char *g_text_font; extern int g_text_colour_map_ptr, g_text_col, g_text_row, g_chargen_slot; 
+extern unsigned char *g_text_font; extern int g_text_colour, g_text_col, g_text_row, g_chargen_slot; 
 extern unsigned char *res_get(int, int); extern void gfx_draw_image(int, int, int, int);
  
 /* Race screen: the six race cards (sprites 0..5 = race codes); the pick is stored in the record (card k is race k - 1)

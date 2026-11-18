@@ -3,7 +3,7 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C2MON_H
 #define _C2MON_H
-extern int mon_is_repelled(int);
+extern int mon_cannot_see_party(int);
 extern int mon_nearest_hostile_dist(void);
 extern int mon_pick_heading(int,int,int,int);
 extern int mon_type18_has_company(void);

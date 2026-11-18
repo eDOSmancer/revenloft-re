@@ -9,22 +9,19 @@
    Entry points: gfx_set_mode, gfx_set_draw_page, gfx_set_show_page, gfx_set_clip, gfx_draw_image_clip,
    gfx_draw_res and the gfx_draw_res_* family; rng_seed_from_ticks (seeds rand from the BIOS clock). */
 #include "vmode.h"
-/* Views of the members of g_vmode (the object itself is the record). The database names say cols / rows / left /
-   right / top / bottom; in this program they are: g_vmode_cols = extent of the first (row) coordinate (200 or 400),
-   g_vmode_rows = extent of the second (column, 320) coordinate, clip_left / clip_right = first / last row of the
-   clip window, clip_top / clip_bottom = first / last column of it. */
+/* Views of the members of g_vmode (the object itself is the record). */
 #define g_vmode_mode (g_vmode.mode)
-#define g_vmode_cols (g_vmode.cols)
 #define g_vmode_rows (g_vmode.rows)
-#define g_vmode_fdb (g_vmode.unk_db)   /* number of colours (256) */
-#define g_vmode_fdd (g_vmode.unk_dd)   /* 1 when the mode is planar (unchained) */
-#define g_vmode_fdf (g_vmode.unk_df)   /* split row (0xff: none) */
+#define g_vmode_cols (g_vmode.cols)
+#define g_vmode_colours (g_vmode.colours)   /* number of colours (256) */
+#define g_vmode_planar (g_vmode.planar)   /* 1 when the mode is planar (unchained) */
+#define g_vmode_split_row (g_vmode.split_row)   /* split row (0xff: none) */
 #define g_vmode_draw_page (g_vmode.draw_page)
 #define g_vmode_show_page (g_vmode.show_page)
-#define g_vmode_clip_left (g_vmode.clip_left)
-#define g_vmode_clip_right (g_vmode.clip_right)
-#define g_vmode_clip_top (g_vmode.clip_top)
-#define g_vmode_clip_bottom (g_vmode.clip_bottom)
+#define g_vmode_clip_row0 (g_vmode.clip_row0)
+#define g_vmode_clip_row1 (g_vmode.clip_row1)
+#define g_vmode_clip_col0 (g_vmode.clip_col0)
+#define g_vmode_clip_col1 (g_vmode.clip_col1)
 #define g_vmode_last_rect (g_vmode.last_x)     /* rectangle that the last clipped draw covered: row, */
 #define g_vmode_last_rect_y (g_vmode.last_y)   /* column, */
 #define g_vmode_last_rect_w (g_vmode.last_w)   /* rows, */
@@ -59,14 +56,14 @@ void gfx_set_mode(int mode)
         return;
     }
     mode_flags = pf_video_set_mode((unsigned char)mode, &g_vmode_mode);
-    g_vmode_fdb = PALETTE_COLOURS;
-    g_vmode_fdd = (mode_flags & 4) != 0;
-    if (g_vmode_fdf < SPLIT_ROW_NONE) pf_video_set_split_row(SPLIT_ROW_NONE);
+    g_vmode_colours = PALETTE_COLOURS;
+    g_vmode_planar = (mode_flags & 4) != 0;
+    if (g_vmode_split_row < SPLIT_ROW_NONE) pf_video_set_split_row(SPLIT_ROW_NONE);
     g_vmode_show_page = 0;   /* STANDIN: the page stores are repeated by the two calls below, as in the original */
     g_vmode_draw_page = 0;
     gfx_set_draw_page(0);
     gfx_set_show_page(0);
-    gfx_set_clip(0, 0, g_vmode_cols - 1, g_vmode_rows - 1);
+    gfx_set_clip(0, 0, g_vmode_rows - 1, g_vmode_cols - 1);
     g_vmode_mode = mode & 0x7f;
 }
 
@@ -91,10 +88,10 @@ void gfx_set_palette(void *palette) { pf_video_set_palette(palette, 0, PALETTE_B
 void gfx_set_palette_range(int first, int count, int palette) { pf_video_set_palette((void *)palette, first, count * 2 + count); }
 
 /* Scroll the screen contents by `offset` rows (variant a). */
-void gfx_scroll_rows_a(int offset) { pf_video_scroll_rows(g_vmode_cols - offset, offset); }
+void gfx_scroll_rows_a(int offset) { pf_video_scroll_rows(g_vmode_rows - offset, offset); }
 
 /* Scroll the screen contents by `offset` rows the other way (variant b). */
-void gfx_scroll_rows_b(int offset) { pf_video_scroll_rows(g_vmode_cols - offset, offset - g_vmode_cols); }
+void gfx_scroll_rows_b(int offset) { pf_video_scroll_rows(g_vmode_rows - offset, offset - g_vmode_rows); }
 
 /* Scroll the screen sideways by `pixels`. */
 void gfx_scroll_cols(int pixels) { pf_video_scroll_cols(pixels); }
@@ -107,8 +104,8 @@ void gfx_get_block(int buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
-    if (row + rows > g_vmode_cols) rows = g_vmode_cols - row;
-    if (col + cols > g_vmode_rows) cols = g_vmode_rows - col;
+    if (row + rows > g_vmode_rows) rows = g_vmode_rows - row;
+    if (col + cols > g_vmode_cols) cols = g_vmode_cols - col;
     if (rows > 0 && cols > 0) pf_video_read_rect(buffer, row, col, rows, cols);
 }
 
@@ -119,8 +116,8 @@ void gfx_put_block(int buffer, int row, int col, int rows, int cols)
 {
     if (row < 0) { rows += row; row = 0; }
     if (col < 0) { cols += col; col = 0; }
-    if (row + rows > g_vmode_cols) rows = g_vmode_cols - row;
-    if (col + cols > g_vmode_rows) cols = g_vmode_rows - col;
+    if (row + rows > g_vmode_rows) rows = g_vmode_rows - row;
+    if (col + cols > g_vmode_cols) cols = g_vmode_cols - col;
     if (rows > 0 && cols >= 0) pf_video_write_rect(buffer, row, col, rows, cols);
 }
 
@@ -147,13 +144,13 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *im
     clip->rows = img->rows;
     clip->skip_start = 0;
     clip->skip_end = 0;
-    excess = g_vmode_clip_left - row;
+    excess = g_vmode_clip_row0 - row;
     if (excess > 0) {
         clip->rows -= excess;
         clip->skip_start = excess * (img->cols_div8 * 8);
-        row = g_vmode_clip_left;
+        row = g_vmode_clip_row0;
     }
-    excess = row + clip->rows - 1 - g_vmode_clip_right;
+    excess = row + clip->rows - 1 - g_vmode_clip_row1;
     if (excess > 0) {
         clip->rows -= excess;
         clip->skip_end = excess * (img->cols_div8 * 8);
@@ -161,13 +158,13 @@ int gfx_draw_image_clip(int sprite_no, int row, int col, struct IMAGE_HEADER *im
     clip->cols = img->cols_div8 * 8;
     clip->col_skip_start = 0;
     clip->col_skip_end = 0;
-    excess = g_vmode_clip_top - col;
+    excess = g_vmode_clip_col0 - col;
     if (excess > 0) {
         clip->cols -= excess;
         clip->col_skip_start = excess;
-        col = g_vmode_clip_top;
+        col = g_vmode_clip_col0;
     }
-    excess = col + clip->cols - 1 - g_vmode_clip_bottom;
+    excess = col + clip->cols - 1 - g_vmode_clip_col1;
     if (excess > 0) {
         clip->cols -= excess;
         clip->col_skip_end = excess;
@@ -199,13 +196,13 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
         clip->rows = *(unsigned short *)(img + 4);
         clip->skip_start = 0;
         clip->skip_end = 0;
-        excess = g_vmode_clip_left - row;
+        excess = g_vmode_clip_row0 - row;
         if (excess > 0) {
             clip->rows -= excess;
             clip->skip_start = excess * (img[6] * 8);
-            row = g_vmode_clip_left;
+            row = g_vmode_clip_row0;
         }
-        excess = row + clip->rows - 1 - g_vmode_clip_right;
+        excess = row + clip->rows - 1 - g_vmode_clip_row1;
         if (excess > 0) {
             clip->rows -= excess;
             clip->skip_end = excess * (img[6] * 8);
@@ -213,13 +210,13 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
         clip->cols = img[6] * 8;
         clip->col_skip_start = 0;
         clip->col_skip_end = 0;
-        excess = g_vmode_clip_top - col;
+        excess = g_vmode_clip_col0 - col;
         if (excess > 0) {
             clip->cols -= excess;
             clip->col_skip_start = excess;
-            col = g_vmode_clip_top;
+            col = g_vmode_clip_col0;
         }
-        excess = col + clip->cols - 1 - g_vmode_clip_bottom;
+        excess = col + clip->cols - 1 - g_vmode_clip_col1;
         if (excess > 0) {
             clip->cols -= excess;
             clip->col_skip_end = excess;
@@ -242,11 +239,11 @@ int gfx_draw_image_mono_clip(int sprite_no, int row, int col, unsigned char *img
 
 /* Set the clipping window to rows row0..row1 and columns col0..col1, limited to the screen; the first column is
    rounded down and the last up so that the window covers whole groups of 4 columns (VGA planes). */
-void gfx_set_clip(int row0, int col0, int row1, int col1) { if (row0 < 0) row0 = 0; if (col0 < 0) col0 = 0; if (row1 >= g_vmode_cols) row1 = g_vmode_cols - 1; if (col1 >= g_vmode_rows) col1 = g_vmode_rows - 1; col0 &= ~3; col1 = col1 / 4 * 4 + 3; g_vmode_clip_left = row0; g_vmode_clip_top = col0; g_vmode_clip_right = row1; g_vmode_clip_bottom = col1; }
+void gfx_set_clip(int row0, int col0, int row1, int col1) { if (row0 < 0) row0 = 0; if (col0 < 0) col0 = 0; if (row1 >= g_vmode_rows) row1 = g_vmode_rows - 1; if (col1 >= g_vmode_cols) col1 = g_vmode_cols - 1; col0 &= ~3; col1 = col1 / 4 * 4 + 3; g_vmode_clip_row0 = row0; g_vmode_clip_col0 = col0; g_vmode_clip_row1 = row1; g_vmode_clip_col1 = col1; }
 
 /* Copy the clip window (four ints: first row, last row, first column, last column) to `dst`. */
 void *memcpy(void *, const void *, unsigned);
-void gfx_get_clip(void *dst) { memcpy(dst, &g_vmode_clip_left, CLIP_RECT_BYTES); }
+void gfx_get_clip(void *dst) { memcpy(dst, &g_vmode_clip_row0, CLIP_RECT_BYTES); }
 
 /* Draw sprite number `sprite_no` of the picture resource (res_id, res_group) at (row, col); nothing when the
    resource is not loaded. */
@@ -254,12 +251,12 @@ extern void *res_get(int, int);
 void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit(sprite_no, row, col, img); sys_idle(); } }
 
 /* Draw sprite `sprite_no` of the picture resource (res_id, res_group) at (row, col) clipped to the clip window,
-   using the next free clip record of the nesting stack g_gfx_rows (the database names g_gfx_rows / g_gfx_cols
-   are the stack and its depth counter in this program; the counter is changed with interrupts masked); returns
+   using the next free clip record of the nesting stack g_clip_rec_stack (depth g_clip_rec_depth, changed with
+   interrupts masked); returns
    gfx_draw_image_clip's result (2, 1 or 0). */
 struct S24 { char b[0x18]; };   /* one clip record (6 ints, see struct CLIP_INFO) */
-extern void _disable(void), _enable(void);  extern int g_gfx_cols; extern struct S24 g_gfx_rows[];
-int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group) { struct S24 *slot; int result; _disable(); slot = &g_gfx_rows[g_gfx_cols++]; _enable(); result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), (struct CLIP_INFO *)slot); _disable(); g_gfx_cols--; _enable(); return result; }
+extern void _disable(void), _enable(void);  extern int g_clip_rec_depth; extern struct S24 g_clip_rec_stack[];
+int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
 
 #pragma pack(1)
 #pragma pack()
@@ -267,12 +264,12 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
    one clip record of the nesting stack is reserved meanwhile (interrupts masked while the counter changes).
    Nothing when the resource is not loaded. */
 extern unsigned char *res_get(int, int); extern void gfx_draw_picture_clip(int, int, unsigned char *);
-void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { _disable(); g_gfx_cols++; _enable(); gfx_draw_picture_clip(row, col, picture); _disable(); g_gfx_cols--; _enable(); } }
+void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { _disable(); g_clip_rec_depth++; _enable(); gfx_draw_picture_clip(row, col, picture); _disable(); g_clip_rec_depth--; _enable(); } }
 
 #pragma pack()
 /* Draw sprite `sprite_no` of picture `img` at (row, col) clipped to the clip window, with the next free clip record
    of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_clip. */
-int gfx_draw_image_clipped(int sprite_no, int row, int col, int img) { struct S24 *slot; int result; _disable(); slot = &g_gfx_rows[g_gfx_cols++]; _enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, (struct CLIP_INFO *)slot); _disable(); g_gfx_cols--; _enable(); return result; }
+int gfx_draw_image_clipped(int sprite_no, int row, int col, int img) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
 
 #include <i86.h>
 #include <string.h>
@@ -281,20 +278,20 @@ void gfx_draw_res_mono(int sprite_no, int row, int col, int res_id, int res_grou
 
 /* Like gfx_draw_res_clip, but the sprite is drawn shaded by `shade` palette steps; returns 2, 1 or 0 as
    gfx_draw_image_mono_clip. */
-int gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade) { struct S24 *slot; int result; _disable(); slot = &g_gfx_rows[g_gfx_cols++]; _enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, res_get(res_id, res_group), shade, (struct CLIP_INFO *)slot); _disable(); g_gfx_cols--; _enable(); return result; }
+int gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, res_get(res_id, res_group), shade, (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
 
 /* Draw sprite `sprite_no` of picture `img` at (row, col) shaded by `shade` palette steps and clipped to the clip
    window, with the next free clip record of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_mono_clip. */
-int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade) { struct S24 *slot; int result; _disable(); slot = &g_gfx_rows[g_gfx_cols++]; _enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, (unsigned char *)img, shade, (struct CLIP_INFO *)slot); _disable(); g_gfx_cols--; _enable(); return result; }
+int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, (unsigned char *)img, shade, (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
 
 /* Like gfx_draw_res, but every colour goes through the colour remap table `remap`. */
 extern void *res_get(int, int);
 void gfx_draw_res_remap(int sprite_no, int row, int col, int res_id, int res_group, int remap) { void *img = res_get(res_id, res_group); if (img) { pf_video_blit_remap(sprite_no, row, col, img, remap); sys_idle(); } }
 
 /* Module data (graphics state record, clip record stack and its depth counter). */
-int g_gfx_mode = 0;   /* type from another module's declaration */
+int g_dos_error_code = 0;   /* type from another module's declaration */
 struct video_mode g_vmode = { 0 };
 unsigned char g_pad_00032409[3] = { 0x72, 0x63, 0x65 };   /* STANDIN: filler bytes (alignment in the original, compiler buffer contents) that keep the data layout */
-struct S24 g_gfx_rows[4] = { 0 };
-int g_gfx_cols = 0;
+struct S24 g_clip_rec_stack[4] = { 0 };
+int g_clip_rec_depth = 0;
 #include "sizes.h"

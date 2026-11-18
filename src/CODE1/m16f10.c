@@ -8,7 +8,7 @@
    blocks and extended memory blocks, and the checked heap allocator mem_alloc / mem_free that every
    other module uses. Main entry points: mem_alloc, mem_free, mem_fatal_error. */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.cols)
+#define g_vmode_rows (g_vmode.rows)
 #include <i86.h>
 #include <dos.h>
 #include <malloc.h>
@@ -37,7 +37,7 @@ extern int lib_int386(int, union REGS *, union REGS *);
 char *pf_selector_base(unsigned short sel) { union REGS regs; regs.w.bx = sel; regs.w.ax = 6; int386(0x31, &regs, &regs); return (char *)((regs.x.ecx << 16) + regs.w.dx); }
 
 struct gfx_row_rec { char b[0x18]; };
-extern struct gfx_row_rec g_gfx_rows[]; extern int g_gfx_cols;
+extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
 extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(char *);
 extern unsigned char *res_get(int, int); extern char *pf_selector_base(unsigned short);

@@ -311,7 +311,7 @@ void mon_move_ambient(struct ambient_monster *monster, char *monster_type, char 
 extern struct monster_type_view *g_monster_types;
 #define MEMBER_STATUS_OF(k) (*(unsigned short *)((char *)&g_member0_flags + (k) * MEMBER_SIZE))
 #define MEMBER_EFFECTS_OF(k)  (g_party[k].effects)
-int mon_is_repelled(int type_id)
+int mon_cannot_see_party(int type_id)
 {
     int invisible, living, undead_blind, i;
     invisible = 0; undead_blind = 0; living = 0;
@@ -353,7 +353,7 @@ extern void rng_seed_from_ticks(int), snd_sfx_queue(int, int, int, int);
    (0 = best, higher after a blocked step; 1 for held monsters) and monster_index the monster's own index.
    Types 8 and 15 have their own routines.  Erratic monsters (MONSTER_ERRATIC) just pick a random heading.  Otherwise
    the target is the party's position, or a random point of the map when the party is repellent
-   (mon_is_repelled); mon_pick_heading gives the wanted heading (reversed for fleeing monsters).  Within 10 cells it
+   (mon_cannot_see_party); mon_pick_heading gives the wanted heading (reversed for fleeing monsters).  Within 10 cells it
    hunts and may growl (a sound of the type); within about 1.3 cells and on the right heading it starts an attack;
    beyond 13 cells a hunting monster loses the party and waits.  A monster that is not facing the wanted heading
    turns one step per frame (g_monster_turn_step) and stops moving; one that faces it moves on.  A non-zero top counter
@@ -378,7 +378,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         return;
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
-    if (mon_is_repelled(monster->type)) {
+    if (mon_cannot_see_party(monster->type)) {
         dcol = B00075618_b1.width;
         dcol *= rand();
         tt = B00075618_b1.height; drow = tt; /* STANDIN: copy through tt (+1 in-block node) */
@@ -393,7 +393,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
     }
     want = mon_pick_heading(dcol, drow, monster->heading, choice);
     if ((monster->flags & MONSTER_FLEES)) want = (want + 4) % 8;
-    if (mon_is_repelled(monster->type)) want = (want + 4) % 8;
+    if (mon_cannot_see_party(monster->type)) want = (want + 4) % 8;
     if (abs(dcol) == 0 || abs(drow) == 0) monster->top = 0;
     if (abs(dcol) <= NEAR_DISTANCE && abs(drow) <= NEAR_DISTANCE) {
         if (monster->flags & MONSTER_WAITING) {
@@ -440,7 +440,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
             monster->heading = ((int)monster->heading + g_monster_turn_step[(int)(monster->heading + 8 - want) % 8]) % 8; /* STANDIN: operand order of the sum (movzx before the table load) */
             monster->move_pending = 0;
         }
-    } else if (!mon_is_repelled(monster->type)) {
+    } else if (!mon_cannot_see_party(monster->type)) {
         if (!monster->move_pending) {
             if (choice == 0 && (monster->flags & 0x30000000)) {
                 monster->attack_phase = 1;

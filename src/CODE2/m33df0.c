@@ -121,7 +121,7 @@ int item_is_throwable(int item)
 
 /* The weapons a thief may wield (AD&D thief weapon list): spell items, missiles, daggers, the bow and a list of
    short weapons by item number. */
-int item_allowed_thief(int item)
+int item_thief_may_wield(int item)
 {
     int result; /* STANDIN: the callee results are kept in a local before the tests (original code generation) */
     if ((unsigned)item >= ITEM_SPELL_FIRST && (unsigned)item <= ITEM_SPELL_LAST) return 1;
@@ -135,7 +135,7 @@ int item_allowed_thief(int item)
 
 /* The weapons a mage may wield (AD&D mage weapon list): spell items, daggers, slings (0x31, 0x5b) and the staff-like
    items 0x26, 0xf8, 0xf9. */
-int item_allowed_mage(unsigned item)
+int item_mage_may_wield(unsigned item)
 {
     return (item >= ITEM_SPELL_FIRST && item <= ITEM_SPELL_LAST) || item_is_dagger(item) || item == ITEM_SLING || item == 0x5b || item == 0x26 || item == 0xf8 || item == 0xf9;
 }
@@ -166,17 +166,17 @@ int member_can_use_item(int member, int item, int *kind)
     if (*kind == 1) {
         if (item != -1) {
             if (member_has_class(member, CLASS_MAGE)) {
-                if (!member_has_class(member, CLASS_FIGHTER) && !member_has_class(member, CLASS_THIEF) && !member_has_class(member, CLASS_PALADIN)) ok = item_allowed_mage(item);
+                if (!member_has_class(member, CLASS_FIGHTER) && !member_has_class(member, CLASS_THIEF) && !member_has_class(member, CLASS_PALADIN)) ok = item_mage_may_wield(item);
                 if (member_has_class(member, CLASS_THIEF)) {
                     limited = !member_has_class(member, CLASS_FIGHTER) && !member_has_class(member, CLASS_PALADIN);
                     if (limited) {
-                    ok = item_allowed_mage(item);
-                    ok |= item_allowed_thief(item);
+                    ok = item_mage_may_wield(item);
+                    ok |= item_thief_may_wield(item);
                     }
                 }
             } else if (member_has_class(member, CLASS_THIEF)) {
                 limited = !member_has_class(member, CLASS_FIGHTER) && !member_has_class(member, CLASS_PALADIN) && !member_has_class(member, CLASS_CLERIC);
-                if (limited) ok = item_allowed_thief(item);
+                if (limited) ok = item_thief_may_wield(item);
             }
             if (member_has_class(member, CLASS_CLERIC) && ((struct item_view *)g_item_types)[item].cls == ITEM_CLASS_EDGED) ok = 0;
         }
@@ -205,13 +205,13 @@ int member_can_use_item(int member, int item, int *kind)
 #define member0_status (g_party[0].status)
 #define member1_status (g_party[1].status)
 
-#define g_member0_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing */
+#define g_member0_inv_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view of g_party + 0x5c (inv[SLOT_HAND0]) that only reproduces the original addressing */
 
 /* May party member `member` attack with hand `hand` (0 or 1)?  Yes for a weapon, missile or spell item, and for an
    empty hand (fists) unless the rear-rank rule blocks the member (see party_member_can_act).  Returns 1 / 0. */
 int member_hand_can_attack(int member, int hand)
 {
-    int item = *(short *)(hand * 2 + (char *)&g_member0_hand0 + member * MEMBER_SIZE);
+    int item = *(short *)(hand * 2 + (char *)&g_member0_inv_hand0 + member * MEMBER_SIZE);
     int can_attack, can_act;
     can_attack = item_is_weapon(item);
     if (!can_attack) can_attack = item_is_throwable(item);
@@ -315,7 +315,7 @@ int member_hand_usable(int who, int hand)
 }
 
 #undef party_rec
-#define member_hands ((char *)&g_member0_hand0)
+#define member_hands ((char *)&g_member0_inv_hand0)
 
 /* Empties hand slot `hand` of party member `who`: inventory entry set to -1, identified flag cleared, the hand button
    redrawn empty and copied to the screen. */

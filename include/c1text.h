@@ -13,7 +13,7 @@ extern int text_get_row(void);
 extern void text_set_pos(int,int);
 extern int text_width_n(signed char*,int,int);
 extern int g_text_col;
+extern int g_stream_fd;
 extern int g_text_colour;
-extern int g_text_colour_map_ptr;
 extern int g_text_row;
 #endif

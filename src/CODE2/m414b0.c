@@ -239,9 +239,9 @@ void shade_set_boost(int boost)
     shade_build_table(g_ambient_level, light_party_boost() + g_light_boost);
 }
 
-extern unsigned g_time_of_day; extern int g_sky_last_hour, g_sky_sun_picture, g_sky_next_cloud, g_ambient_level, g_light_boost;
+extern unsigned g_time_of_day; extern int g_sky_last_hour, g_sky_night_picture, g_sky_next_night_picture, g_ambient_level, g_light_boost;
 
-extern short g_hour_light_level[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
+extern short g_hour_darkness[]; extern unsigned short g_hour_sun_angle[], g_hour_sun_row[];
 extern int pf_ticks(void), light_party_boost(void); extern void srand(unsigned), shade_build_table(int, int);
 /* Hourly update of the sky: wraps the hour in the high word of the game time (0xffff becomes 23, then mod 24) and,
    when the hour changed and the level has a sky, sets the first sky object: by day (light level below 10) the sun
@@ -258,31 +258,31 @@ void sky_hourly_update(void)
     if (hour != g_sky_last_hour) {
         if (B00075618_b1.sky_set != 0xff) {
             sky_object = ((unsigned short **)g_sky_sets)[B00075618_b1.sky_set];
-            if (g_hour_light_level[hour] < 10) {
+            if (g_hour_darkness[hour] < 10) {
                 sky_object[0] = SKY_PIC_SUN;
-                g_sky_sun_picture = -1;
-            } else if (g_sky_sun_picture == -1) {
+                g_sky_night_picture = -1;
+            } else if (g_sky_night_picture == -1) {
                 srand(pf_ticks());
-                g_sky_sun_picture = g_sky_next_cloud;
-                sky_object[0] = g_sky_sun_picture;
-                g_sky_next_cloud = (g_sky_next_cloud + 1) % 8;
+                g_sky_night_picture = g_sky_next_night_picture;
+                sky_object[0] = g_sky_night_picture;
+                g_sky_next_night_picture = (g_sky_next_night_picture + 1) % 8;
             }
             sky_object[1] = g_hour_sun_angle[hour];
             sky_object[3] = g_hour_sun_row[hour];
-            g_ambient_level = g_hour_light_level[hour];
+            g_ambient_level = g_hour_darkness[hour];
             shade_build_table(g_ambient_level, light_party_boost() + g_light_boost);
         }
         g_sky_last_hour = hour;
     }
 }
 
-int g_sky_sun_picture = -1;
-int g_sky_next_cloud = 0;
+int g_sky_night_picture = -1;
+int g_sky_next_night_picture = 0;
 unsigned char g_shade_level = 0;
 unsigned char g_shade_pad[3] = { 0x73, 0x74, 0x28 };   /* STANDIN: bytes before the next name: filler bytes that exist only to reproduce the data image */
 int g_light_boost = 0;
 int g_ambient_level = 0;
-short g_hour_light_level[24] = { 10, 10, 10, 10, 10, 10, 10, 9, 8, 7, 5, 4, 2, 1, 0, 1, 2, 4, 5, 7, 8, 9, 10, 10 };
+short g_hour_darkness[24] = { 10, 10, 10, 10, 10, 10, 10, 9, 8, 7, 5, 4, 2, 1, 0, 1, 2, 4, 5, 7, 8, 9, 10, 10 };
 short g_light_level_scale[11] = { 9, 9, 8, 7, 7, 6, 6, 6, 5, 5, 5 };
 unsigned short g_hour_sun_row[24] = {
     0x19, 0xffea, 0xffba, 0xffea, 0x19, 0x49, 0x78, 0x78, 0x5d, 0x42, 0x27, 0xc, 0xfff1, 0xffd6, 0xffba, 0xffd6,

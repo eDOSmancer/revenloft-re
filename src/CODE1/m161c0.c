@@ -14,7 +14,7 @@ struct find_t g_find_record;
 #define OPEN_BINARY_RDWR 0x202 /* open() mode: binary, read and write */
 #define CREATE_MODE_RW 0x180 /* creat() permissions: read and write */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.cols)
+#define g_vmode_rows (g_vmode.rows)
 #include <dos.h>
 #include <io.h>
 #include <direct.h>
@@ -129,7 +129,7 @@ extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); exter
 void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 
 struct gfx_row_rec { char b[0x18]; };
-extern struct gfx_row_rec g_gfx_rows[]; extern int g_gfx_cols;
+extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void), pf_drive_set(int);
 extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int), FUN_0001d9a6(signed char *);
 

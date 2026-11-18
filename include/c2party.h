@@ -51,7 +51,7 @@ extern int party_race_is_medium(int);
 extern int party_random_able_member(void);
 extern void party_receive_handed_items(int);
 extern void party_select_next_hand(void);
-extern void party_slot14_item_effects(int,int,int);
+extern void party_glove_item_effects(int,int,int);
 extern void party_spot_secret_door(int);
 extern int party_status_icon(int);
 extern void party_swap_members(int);

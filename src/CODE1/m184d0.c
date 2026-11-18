@@ -27,9 +27,9 @@ int g_frame_mark_tick;
 #include "vmode.h"
 /* Views of the members of g_vmode (the object itself is the record). */
 #define g_vmode_mode (g_vmode.mode)
-#define g_vmode_f6 (g_vmode.unk_6)      /* height of the message box strip in rows (MSGBOX_ROWS) */
-#define g_vmode_cols (g_vmode.cols)
-#define g_vmode_fdf (g_vmode.unk_df)    /* split row (0xff: none) */
+#define g_vmode_msgbox_rows (g_vmode.msgbox_rows)      /* height of the message box strip in rows (MSGBOX_ROWS) */
+#define g_vmode_rows (g_vmode.rows)
+#define g_vmode_split_row (g_vmode.split_row)    /* split row (0xff: none) */
 #define g_vmode_draw_page (g_vmode.draw_page)
 #define g_vmode_show_page (g_vmode.show_page)
 #define g_vmode_feb (g_vmode.unk_eb)    /* unknown, set to 0x182 at start-up */
@@ -411,7 +411,7 @@ void res_reload_ui_font(void) { res_release_all(); res_load(g_ui_font_index, 0);
 /* Returns the data of resource `index` of group `group`, loading it first if needed; 0 if its state is not 1. */
 int res_get(int index, int group) { res_load(index, group); if ((*(unsigned char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET))[index * RES_ENTRY_SIZE + RES_ENTRY_STATE_OFFSET] == 1) return *(int *)(*(char **)(((char *)g_res_groups) + group * RES_GROUP_SIZE + RES_GROUP_ENTRIES_OFFSET) + index * RES_ENTRY_SIZE + RES_ENTRY_DATA_OFFSET); return 0; }
 
-/* DOS critical-error (_harderr) handler: remembers the error code in g_gfx_mode (the database name of the 4 byte
+/* DOS critical-error (_harderr) handler: remembers the error code in g_dos_error_code (the database name of the 4 byte
    object in front of g_vmode; it is the DOS error code) and ignores the error (returns 0). */
 #include <dos.h>
 void *memset(void *, int, unsigned);
@@ -424,7 +424,7 @@ extern void *mem_alloc(int);
 extern int pf_file_read(void *, unsigned, int), mouse_reset(void);
 int __far sys_critical_error_handler(unsigned deverr, unsigned errcode, unsigned __far *devhdr)
 {
-    g_gfx_mode = errcode;
+    g_dos_error_code = errcode;
     return 0;
 }
 
@@ -443,7 +443,7 @@ void sys_init(int res_name, int res_count)
     int fd;
     short *words;
     g_vmode_feb = 0x182;
-    g_vmode_f6 = MSGBOX_ROWS;
+    g_vmode_msgbox_rows = MSGBOX_ROWS;
     g_vmode_f400 = 1;
     g_vmode_mode = VMODE_TEXT;
     g_ui_font_index = -1;
@@ -521,16 +521,16 @@ int ui_msgbox(char *msg, int mode)
             gfx_set_draw_page(0);
             width -= 8;
         }
-        saved_pixels = mem_alloc(g_vmode_f6 * SCREEN_COLS);
-        gfx_get_block(saved_pixels, 0, 0, g_vmode_f6, SCREEN_COLS);
-        for (k = 0; k < g_vmode_f6; k++) pf_video_draw_line(k, 0, k, width - 1, g_msgbox_colour - k);
+        saved_pixels = mem_alloc(g_vmode_msgbox_rows * SCREEN_COLS);
+        gfx_get_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
+        for (k = 0; k < g_vmode_msgbox_rows; k++) pf_video_draw_line(k, 0, k, width - 1, g_msgbox_colour - k);
         if (g_ui_font_index != -1 && msg) {
             text_set_pos(0, SCREEN_COLS_HALF - text_width(msg, g_ui_font_index) / 2);
             text_draw_string(msg, g_ui_font_index);
         }
         if (g_vmode_mode == 5 && g_vmode_show_page) {
-            saved_split_row = *(unsigned char *)&g_vmode_fdf;
-            if (g_vmode_fdf > SCREEN_ROWS - g_vmode_f6) pf_video_set_split_row(SCREEN_ROWS - g_vmode_f6);
+            saved_split_row = *(unsigned char *)&g_vmode_split_row;
+            if (g_vmode_split_row > SCREEN_ROWS - g_vmode_msgbox_rows) pf_video_set_split_row(SCREEN_ROWS - g_vmode_msgbox_rows);
         }
         if (mode > 1) sys_wait_ticks(mode, 0);
         else if (mode == 1) {
@@ -539,7 +539,7 @@ int ui_msgbox(char *msg, int mode)
         } else {
             do key = pf_key_get(); while (key != ' ' && key != 'T');
         }
-        gfx_put_block(saved_pixels, 0, 0, g_vmode_f6, SCREEN_COLS);
+        gfx_put_block(saved_pixels, 0, 0, g_vmode_msgbox_rows, SCREEN_COLS);
         mem_free(saved_pixels);
         gfx_set_draw_page(saved_page);
         text_set_pos(saved_row, saved_col);

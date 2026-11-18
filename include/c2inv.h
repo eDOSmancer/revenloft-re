@@ -19,7 +19,7 @@ extern void inventory_draw_portrait_box(int);
 extern void inventory_draw_title_bar(char*);
 extern void inventory_enter(void);
 extern void inventory_loop(void);
-extern int inventory_mode_is_click(int);
+extern int inventory_mode_no_right_click(int);
 extern void inventory_open_container_anim(int,int,int,int);
 extern void inventory_panel_click(int,int,int);
 extern void inventory_redraw_member(int);

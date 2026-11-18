@@ -13,7 +13,7 @@ volatile unsigned char g_kbd_held_keys[24];
    Keyboard state: g_kbd_key is the pending key (a scan code, 0 = none); g_kbd_held_keys[0..count-1] are
    the cursor-pad keys (scan codes 0x47..0x51) currently held, in the order they were pressed. */
 #include "vmode.h"
-#define g_vmode_cols (g_vmode.cols)
+#define g_vmode_rows (g_vmode.rows)
 /* scan codes */
 #define SC_ESC 1
 #define SC_Q 0x10

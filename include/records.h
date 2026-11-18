@@ -161,7 +161,7 @@ struct cursor_state { short enabled, sprite, held_item; unsigned char held_ident
    the page it is drawn on (the saved background that follows stays its own array symbol). Round 47:
    dialogue_choose_member_to_drop (x, y, buttons), gfx_page_show_with_item / gfx_page_copy_region_with_item (x, y, on, page).
    struct MS in f1a254 / f195c0 is the first three members. */
-struct mouse_state { short x, y, buttons, on; unsigned char page; };
+struct mouse_state { short x, y, buttons, on; unsigned char page; };   /* x = row (0..399, the first screen coordinate), y = column (0..319) */
 
 /* last clipped draw rectangle at g_last_clip_row (gfx_draw_image_clip writes x, y and the clipped width / height; the
    mouse callback mouse_event_callback saves and restores it around the cursor redraw). Round 49: as one symbol the

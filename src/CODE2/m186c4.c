@@ -73,8 +73,8 @@ int g_ui_saved_panel_left;
 #define SPELL_RAISE_DEAD        0x7b
 #define SPELL_HEAL              0x82
 #define SPELL_CURE_LIGHT        0x51
-#define g_member0_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
-#define g_member0_hand1 (*(short *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
+#define g_member0_inv_hand0 (*(short *)((char *)&g_party + 92)) /* STANDIN: view, g_party + 0x5c */
+#define g_member0_inv_hand1 (*(short *)((char *)&g_party + 94)) /* STANDIN: view, g_party + 0x5e */
 extern short g_spell_item_ids[];
 
 /* The timed spell item effect `effect` (0..8, see g_spell_item_ids) of party member `member` has run out: takes the matching item
@@ -429,7 +429,7 @@ void missile_hit_party(struct missile_party_view *missile, int is_spell)
                     save_bonus = 2;
                 } else save_bonus = 0;
             } else if (missile->type == 1) {
-                if (*(short *)((char *)&g_member0_hand0 + member_off) == 0x67 || *(short *)((char *)&g_member0_hand1 + member_off) == 0x67) {
+                if (*(short *)((char *)&g_member0_inv_hand0 + member_off) == 0x67 || *(short *)((char *)&g_member0_inv_hand1 + member_off) == 0x67) {
                     damage = level_mult * FUN_0002c328(dice[0], dice[1] - 2, dice[2], 0);
                     save_bonus = 2;
                 } else save_bonus = 0;
@@ -1071,7 +1071,7 @@ extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3,
 /* Strength spell (effect bit 12) cast by `member` on themselves: refuses (returns 0) when the member already has it; otherwise plays sound and
    animation, sets the timer to one game hour per cleric level and raises the strength by 1 + cleric level / 3 (the result is capped at 18, 17
    for race 2), remembering the amount actually added in strength_boost. Returns 1. */
-int spell_pray_boost(int member)
+int spell_strength_boost(int member)
 {
     int duration, bonus, result;
     if (CH(g_member0_effects_byte1, member) & 0x10) {
@@ -1120,9 +1120,9 @@ extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); ex
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH8(sym, member) (*((unsigned char *)&sym + (member) * MEMBER_SIZE))
-/* Dexterity spell (effect bit 13) cast by `member` on themselves: like spell_pray_boost for dexterity: +1 + cleric level / 3, the result
+/* Dexterity spell (effect bit 13) cast by `member` on themselves: like spell_strength_boost for dexterity: +1 + cleric level / 3, the result
    capped at 19 for races 2 and 5 and 18 for the others; returns 0 when the member already has it. */
-int spell_study_boost(int member)
+int spell_dexterity_boost(int member)
 {
     int duration, bonus, result;
     if (CH(g_member0_effects_byte1, member) & 0x20) {
@@ -1560,7 +1560,7 @@ void spell_turn_undead(int caster, int is_paladin)
 struct mark_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 #define MONSTERS_VIEW ((struct mark_monster_view *)g_monsters)
 /* Detect Undead: sets flag 0x200 on every present monster whose type is undead (MTYPE_UNDEAD); there is no visibility test. No code calls it. */
-void spell_mark_undead_visible(void)
+void spell_mark_undead(void)
 {
     int mon;
     for (mon = 0; mon < B00075618_b1.n_monsters; mon++)
@@ -1902,10 +1902,10 @@ int spell_cast(unsigned spell, int caster)
         result = -2;
         break;
     case 0x5e:
-        result = spell_pray_boost(caster);
+        result = spell_strength_boost(caster);
         break;
     case 0x5f:
-        result = spell_study_boost(caster);
+        result = spell_dexterity_boost(caster);
         break;
     }
     clock_state_pop();

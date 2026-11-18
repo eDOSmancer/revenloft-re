@@ -1,6 +1,6 @@
 ; a1c7a0.asm - CODE.1 assembler module: scaled sprite blitters for the title and character-creation screens (1103
 ; bytes of code).
-; Entry points: gfx_blit_scaled_x_keyed, gfx_blit_scaled_x, gfx_blit_scaled_xy_keyed, gfx_blit_scaled_xy (called
+; Entry points: gfx_blit_scaled_x_mapped_keyed, gfx_blit_scaled_x_keyed, gfx_blit_scaled_xy_keyed, gfx_blit_scaled_xy_mapped (called
 ; from gfx_draw_sprite_scaled_x / gfx_draw_sprite_scaled), and gfx_set_colour_map (fills the 256-byte table
 ; s_blit_colour_map, called by chargen_build_grey_tables).
 ; Common design: the four blitters draw a sprite (9-byte header: word +0 width in pixels, word +2 height, byte +6
@@ -43,12 +43,12 @@ s_blit_colour_map label byte
 _DATA ends
 _TEXT segment para public use32 'CODE'
 assume cs:_TEXT, ds:DGROUP, ss:DGROUP
+public gfx_blit_scaled_x_mapped_keyed
 public gfx_blit_scaled_x_keyed
-public gfx_blit_scaled_x
 public gfx_blit_scaled_xy_keyed
-public gfx_blit_scaled_xy
+public gfx_blit_scaled_xy_mapped
 public gfx_set_colour_map
-; Prologue part of gfx_blit_scaled_x_keyed: the first object record of the module contains the sprite header
+; Prologue part of gfx_blit_scaled_x_mapped_keyed: the first object record of the module contains the sprite header
 ; decoding of that routine (width, height and key colour read from the sprite header and stored into the patched
 ; immediates); its entry label follows after "org 00h".
     org 042h
@@ -69,7 +69,7 @@ public gfx_set_colour_map
     mov al, byte ptr [esi + 8]
     mov byte ptr [L_0001c858], al
     org 00h
-; gfx_blit_scaled_x_keyed - blit a sprite stretched horizontally by num/den, skipping the key colour, mapping every
+; gfx_blit_scaled_x_mapped_keyed - blit a sprite stretched horizontally by num/den, skipping the key colour, mapping every
 ; pixel through s_blit_colour_map.
 ; Stack args: num, den, sprite pointer, x, y (screen position of the top-left). Only the horizontal direction is
 ; scaled: each source column is output zero or more times according to the Bresenham accumulator (edx += num,
@@ -77,7 +77,7 @@ public gfx_set_colour_map
 ; colour_map[source] (xlatb through the table, with ebp and ebx swapped around the instruction), compared against
 ; the key colour of the sprite header (byte +8, patched into the code); pixels equal to the key are not written.
 ; Self-modifying (see file header). Result: none. Caller: gfx_draw_sprite_scaled_x with a non-zero key flag.
-gfx_blit_scaled_x_keyed:
+gfx_blit_scaled_x_mapped_keyed:
     enter 0, 0
     pushad
     mov al, 0x11
@@ -199,13 +199,11 @@ L_0001c8ad:
     ret
     xchg ebx, ebx
     nop
-; gfx_blit_scaled_x - blit a sprite stretched horizontally by num/den, with the same code structure as
-; gfx_blit_scaled_x_keyed but WITHOUT the colour map lookup: the source byte is compared against the key colour of
+; gfx_blit_scaled_x_keyed - blit a sprite stretched horizontally by num/den, with the same code structure as
+; gfx_blit_scaled_x_mapped_keyed but WITHOUT the colour map lookup: the source byte is compared against the key colour of
 ; the header (byte +8, patched) and written unchanged unless it equals the key.
 ; Stack args: num, den, sprite pointer, x, y. Self-modifying. Caller: gfx_draw_sprite_scaled_x (key flag zero).
-; NOTE: the symbol names suggest that the unkeyed routine has no key test, but this code does test the key colour;
-; only the colour map is missing here.
-gfx_blit_scaled_x:
+gfx_blit_scaled_x_keyed:
     enter 0, 0
     pushad
     mov al, 0x11
@@ -454,12 +452,12 @@ L_0001cab5:
     leave
     ret
     xchg ebx, ebx
-; gfx_blit_scaled_xy - blit a sprite stretched in both directions (same accumulators and arguments as
+; gfx_blit_scaled_xy_mapped - blit a sprite stretched in both directions (same accumulators and arguments as
 ; gfx_blit_scaled_xy_keyed) with every pixel mapped through s_blit_colour_map and NO key colour test (opaque; colour
 ; 0 is drawn too).
 ; Stack args: num_x, den_x, num_y, den_y, sprite pointer, x, y. Self-modifying. Caller: gfx_draw_sprite_scaled when
 ; its first argument is non-zero.
-gfx_blit_scaled_xy:
+gfx_blit_scaled_xy_mapped:
     enter 0, 0
     pushad
     mov al, 0x11
