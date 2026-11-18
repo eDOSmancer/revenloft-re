@@ -372,6 +372,7 @@ def _types(prog):
 def _proposals(text):
     """(program or None, original, proposed name, confidence) from docs/REFACTOR.md appendix B.2"""
     sec = text[text.index('### B.2'):text.index('### B.3')]; out = []
+    if '\nCODE.2 game:' not in sec: return []                                     # B.2 now points to the database itself
     lib, game2, code1 = sec.split('\nCODE.2 game:')[0], sec.split('\nCODE.2 game:')[1].split('\nCODE.1:')[0], sec.split('\nCODE.1:')[1]
     def items(part): return [x.strip() for x in re.sub(r'\s+', ' ', part).split(' · ')]
     for it in items(lib.split('Library (CODE.1 name / CODE.2 twin where known):')[1]):
