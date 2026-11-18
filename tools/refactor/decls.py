@@ -219,9 +219,13 @@ def cmd_multitype():
         for nm in sorted(inv):
             if nm not in d: continue
             tys = inv[nm]
-            if len(tys) > 1 or nm in sk:
+            one = next(iter(tys)) if len(tys) == 1 else None
+            filetype = one is not None and d[nm]['kind'] in ('func', 'asm', 'data', 'bss', 'label') and (
+                any(t in TYPEDEFS for t in re.findall(r'\w+', one)) or
+                any(t not in HEADER_TAGS for t in re.findall(r'\b(?:struct|union|enum)\s+(\w+)', one)))
+            if len(tys) > 1 or nm in sk or filetype:
                 for ty, where in sorted(tys.items()):
-                    rows.append((prog, nm, 'rejected' if len(tys) == 1 else 'types', ty,
+                    rows.append((prog, nm, 'types' if len(tys) > 1 else 'rejected' if nm in sk else 'file type', ty,
                                  ' '.join(sorted({'%s:%d' % (f.split('/')[-1], ln) for f, ln, k in where}))))
     with open(os.path.join(ROOT, 'docs', 'refactor', 'multitype.csv'), 'w', newline='') as fh:
         w = csv.writer(fh); w.writerow(['program', 'symbol', 'why', 'type', 'declared at'])
