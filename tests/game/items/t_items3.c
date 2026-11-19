@@ -18,7 +18,8 @@
                                event 0x35); 0x4b (charged detect enemies, with and without charge); 0x4e, 0x4d 0x14e 0x14f (charged missiles); 0x4f (the staff:
                                no charge, no monster picked, a monster of type 8 untouched, another type flagged with a timer); 0x3d 0x3e 0x40 (potions);
                                0x3f 0x3c (healing potions); 0x42 (the ointment: used when hurt or when not diseased / poisoned: the inverted test; four cases);
-                               0x7c (golden dust); 0x7b; 0x65 (pick); 0x73 (the ray fan, direction relative to the facing); no item (-1); an item number with no case
+                               0x7c (golden dust); 0x7b; 0x65 (pick); 0x73 (the ray fan, direction relative to the facing); an item number with no case
+   no item (-1): the class becomes 10 (edged), so the call is a bare-handed party_attack with item -1.
    Not reached: nothing by arm; the effects inside the called functions are covered by t_items2.  game_exit and cine_play of the ending are fakes. */
 #include <stdio.h>
 #include <stdlib.h>

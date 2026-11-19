@@ -1,0 +1,242 @@
+# hud2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5f60c2a71ac1
+stone w=0 h=0 calls=62 crc=72a4c999 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,4,22,1041,0) clip(4,84,22,1041,0) clip(7,84,110,1041,0) clip(11,4,110,1041,0) clip(0,20,-2,1042,0) clip(1,20,110,1042,0) clip(0,84,30,1043,0) clip
+stone w=64 h=80 calls=62 crc=b89c77c2 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,5,23,1041,0) clip(4,85,23,1041,0) clip(7,85,111,1041,0) clip(11,5,111,1041,0) clip(0,21,-1,1042,0) clip(1,21,111,1042,0) clip(0,85,31,1043,0) clip
+stone w=65 h=81 calls=102 crc=cea07fd8 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,6,24,1041,0) clip(4,118,24,1041,0) clip(7,118,128,1041,0) clip(11,6,128,1041,0) clip(0,38,0,1042,0) clip(1,38,128,1042,0) clip(0,118,40,1043,0) cl
+stone w=63 h=79 calls=62 crc=c65536d4 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,7,25,1041,0) clip(4,87,25,1041,0) clip(7,87,113,1041,0) clip(11,7,113,1041,0) clip(0,23,1,1042,0) clip(1,23,113,1042,0) clip(0,87,33,1043,0) clip(
+stone w=100 h=100 calls=150 crc=0b8aeb4c head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,8,26,1041,0) clip(4,152,26,1041,0) clip(7,152,146,1041,0) clip(11,8,146,1041,0) clip(0,56,2,1042,0) clip(1,56,146,1042,0) clip(0,152,50,1043,0) cl
+stone w=300 h=200 calls=606 crc=01ca4922 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,9,27,1041,0) clip(4,345,27,1041,0) clip(7,345,243,1041,0) clip(11,9,243,1041,0) clip(0,153,3,1042,0) clip(1,153,243,1042,0) clip(0,345,99,1043,0)
+stone w=-5 h=-5 calls=62 crc=95d2d86d head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,10,28,1041,0) clip(4,90,28,1041,0) clip(7,90,116,1041,0) clip(11,10,116,1041,0) clip(0,26,4,1042,0) clip(1,26,116,1042,0) clip(0,90,36,1043,0) cli
+stone w=96 h=144 calls=150 crc=9ea3034d head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,11,29,1041,0) clip(4,123,29,1041,0) clip(7,123,181,1041,0) clip(11,11,181,1041,0) clip(0,43,5,1042,0) clip(1,43,181,1042,0) clip(0,123,69,1043,0)
+stone w=128 h=80 calls=110 crc=c01e5bd3 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,12,30,1041,0) clip(4,156,30,1041,0) clip(7,156,118,1041,0) clip(11,12,118,1041,0) clip(0,60,6,1042,0) clip(1,60,118,1042,0) clip(0,156,38,1043,0)
+stone w=64 h=160 calls=122 crc=9d150a29 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,13,31,1041,0) clip(4,93,31,1041,0) clip(7,93,199,1041,0) clip(11,13,199,1041,0) clip(0,29,7,1042,0) clip(1,29,199,1042,0) clip(0,93,79,1043,0) cli
+view_frame palette=0 calls=26 crc=af32d188 head:image(0,0,32,11) image(0,260,32,22) get(1003,0) image(0,100,200,-77) get(1003,0) image(1,101,201,-77) get(1003,0) image(2,102,202,-77) get(1003,0) image(3,103,203,-77) get(1003,0) image(4,104,204,-77) get(1003,0) image(5,105,205,-77) get(1003,0) image(6,106,206,-77) get(1003,0) image(7,107,207,-77) get(1003,0) image(8,108,208,-77) get(1003,0) image(9,109,209,-77) get(1003,0) image(10,110,210,-77)
+view_frame palette=1 calls=26 crc=ca633f28 head:image(0,0,32,11) image(0,260,32,22) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) get(1006,0) image(7,107,207,-77) get(1006,0) image(8,108,208,-77) get(1006,0) image(9,109,209,-77) get(1006,0) image(10,110,210,-77)
+view_frame palette=2 calls=26 crc=65910cc8 head:image(0,0,32,11) image(0,260,32,22) get(1009,0) image(0,100,200,-77) get(1009,0) image(1,101,201,-77) get(1009,0) image(2,102,202,-77) get(1009,0) image(3,103,203,-77) get(1009,0) image(4,104,204,-77) get(1009,0) image(5,105,205,-77) get(1009,0) image(6,106,206,-77) get(1009,0) image(7,107,207,-77) get(1009,0) image(8,108,208,-77) get(1009,0) image(9,109,209,-77) get(1009,0) image(10,110,210,-77)
+present page=0 -> 1 calls=1 log:show(0)
+present page=1 -> 0 calls=1 log:show(1)
+hand cs=0 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t2)
+hand cs=0 h=0 item=5 st=-1 cool=0 calls=3 crc=db0b3165
+hand cs=0 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t2) get(326,1) mirror(0,1)
+hand cs=0 h=0 item=85 st=-1 cool=0 calls=7 crc=841c6d5e
+hand cs=0 h=0 item=86 st=-1 cool=0 calls=3 crc=c1ee6600
+hand cs=0 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t2) get(1045,0) mirror(1,1)
+hand cs=0 h=1 item=5 st=-1 cool=0 calls=3 crc=759dc189
+hand cs=0 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t2)
+hand cs=0 h=1 item=85 st=-1 cool=0 calls=3 crc=65bd9ff5
+hand cs=0 h=1 item=86 st=-1 cool=0 calls=3 crc=6f7896ec
+hand cs=1 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t0)
+hand cs=1 h=0 item=5 st=-1 cool=0 calls=3 crc=d88fe50b
+hand cs=1 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t0) get(326,1) mirror(0,1)
+hand cs=1 h=0 item=85 st=-1 cool=0 calls=7 crc=91562631
+hand cs=1 h=0 item=86 st=-1 cool=0 calls=3 crc=c26ab26e
+hand cs=1 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t0) get(1045,0) mirror(1,1)
+hand cs=1 h=1 item=5 st=-1 cool=0 calls=3 crc=761915e7
+hand cs=1 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t0)
+hand cs=1 h=1 item=85 st=-1 cool=0 calls=3 crc=66394b9b
+hand cs=1 h=1 item=86 st=-1 cool=0 calls=3 crc=6cfc4282
+hand cs=2 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t0)
+hand cs=2 h=0 item=5 st=-1 cool=0 calls=3 crc=d88fe50b
+hand cs=2 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t0) get(326,1) mirror(0,1)
+hand cs=2 h=0 item=85 st=-1 cool=0 calls=7 crc=91562631
+hand cs=2 h=0 item=86 st=-1 cool=0 calls=3 crc=c26ab26e
+hand cs=2 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t0) get(1045,0) mirror(1,1)
+hand cs=2 h=1 item=5 st=-1 cool=0 calls=3 crc=761915e7
+hand cs=2 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t0)
+hand cs=2 h=1 item=85 st=-1 cool=0 calls=3 crc=66394b9b
+hand cs=2 h=1 item=86 st=-1 cool=0 calls=3 crc=6cfc4282
+hand cs=3 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t0)
+hand cs=3 h=0 item=5 st=-1 cool=0 calls=3 crc=d88fe50b
+hand cs=3 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t0) get(326,1) mirror(0,1)
+hand cs=3 h=0 item=85 st=-1 cool=0 calls=7 crc=91562631
+hand cs=3 h=0 item=86 st=-1 cool=0 calls=3 crc=c26ab26e
+hand cs=3 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t0) get(1045,0) mirror(1,1)
+hand cs=3 h=1 item=5 st=-1 cool=0 calls=3 crc=761915e7
+hand cs=3 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t0)
+hand cs=3 h=1 item=85 st=-1 cool=0 calls=3 crc=66394b9b
+hand cs=3 h=1 item=86 st=-1 cool=0 calls=3 crc=6cfc4282
+hand cs=4 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t0)
+hand cs=4 h=0 item=5 st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(0,276,57,205,1,t0)
+hand cs=4 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t0) get(326,1) mirror(0,1)
+hand cs=4 h=0 item=85 st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(333,1) mirror(0,1) remap(0,276,57,333,1,t0) get(333,1) mirror(0,1)
+hand cs=4 h=0 item=86 st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(0,276,57,334,1,t0)
+hand cs=4 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t0) get(1045,0) mirror(1,1)
+hand cs=4 h=1 item=5 st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,205,1,t0)
+hand cs=4 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t0)
+hand cs=4 h=1 item=85 st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,333,1,t0)
+hand cs=4 h=1 item=86 st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,334,1,t0)
+hand cs=5 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t2)
+hand cs=5 h=0 item=5 st=-1 cool=0 calls=3 crc=db0b3165
+hand cs=5 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t2) get(326,1) mirror(0,1)
+hand cs=5 h=0 item=85 st=-1 cool=0 calls=7 crc=841c6d5e
+hand cs=5 h=0 item=86 st=-1 cool=0 calls=3 crc=c1ee6600
+hand cs=5 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t2) get(1045,0) mirror(1,1)
+hand cs=5 h=1 item=5 st=-1 cool=0 calls=3 crc=759dc189
+hand cs=5 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t2)
+hand cs=5 h=1 item=85 st=-1 cool=0 calls=3 crc=65bd9ff5
+hand cs=5 h=1 item=86 st=-1 cool=0 calls=3 crc=6f7896ec
+hand cs=6 h=0 item=ffff st=0 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t0)
+hand cs=6 h=0 item=5 st=0 cool=0 calls=3 crc=d88fe50b
+hand cs=6 h=0 item=7e st=0 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t0) get(326,1) mirror(0,1)
+hand cs=6 h=0 item=85 st=0 cool=0 calls=7 crc=91562631
+hand cs=6 h=0 item=86 st=0 cool=0 calls=3 crc=c26ab26e
+hand cs=6 h=1 item=ffff st=0 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t0) get(1045,0) mirror(1,1)
+hand cs=6 h=1 item=5 st=0 cool=0 calls=3 crc=761915e7
+hand cs=6 h=1 item=7e st=0 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t0)
+hand cs=6 h=1 item=85 st=0 cool=0 calls=3 crc=66394b9b
+hand cs=6 h=1 item=86 st=0 cool=0 calls=3 crc=6cfc4282
+hand cs=7 h=0 item=ffff st=3 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t3)
+hand cs=7 h=0 item=5 st=3 cool=0 calls=3 crc=dac95b52
+hand cs=7 h=0 item=7e st=3 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t3) get(326,1) mirror(0,1)
+hand cs=7 h=0 item=85 st=3 cool=0 calls=7 crc=6301cbc9
+hand cs=7 h=0 item=86 st=3 cool=0 calls=3 crc=c02c0c37
+hand cs=7 h=1 item=ffff st=3 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t3) get(1045,0) mirror(1,1)
+hand cs=7 h=1 item=5 st=3 cool=0 calls=3 crc=745fabbe
+hand cs=7 h=1 item=7e st=3 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t3)
+hand cs=7 h=1 item=85 st=3 cool=0 calls=3 crc=647ff5c2
+hand cs=7 h=1 item=86 st=3 cool=0 calls=3 crc=6ebafcdb
+hand cs=8 h=0 item=ffff st=5 cool=500 calls=5 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t5) res(0,276,57,1092,0) centred(288,57,16,'42',0)
+hand cs=8 h=0 item=5 st=5 cool=500 calls=5 crc=dd780aa6
+hand cs=8 h=0 item=7e st=5 cool=500 calls=9 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t5) get(326,1) mirror(0,1) res(0,276,57,1092,0) centred(288,57,16,'42',0)
+hand cs=8 h=0 item=85 st=5 cool=500 calls=9 crc=51e15faa
+hand cs=8 h=0 item=86 st=5 cool=500 calls=5 crc=c16e5fab
+hand cs=8 h=1 item=ffff st=5 cool=500 calls=9 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t5) get(1045,0) mirror(1,1) res(0,276,90,1092,0) centred(288,90,16,'42',0)
+hand cs=8 h=1 item=5 st=5 cool=500 calls=5 crc=4cd38829
+hand cs=8 h=1 item=7e st=5 cool=500 calls=5 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t5) res(0,276,90,1092,0) centred(288,90,16,'42',0)
+hand cs=8 h=1 item=85 st=5 cool=500 calls=5 crc=becfc454
+hand cs=8 h=1 item=86 st=5 cool=500 calls=5 crc=50c5dd24
+hand cs=9 h=0 item=ffff st=1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t1)
+hand cs=9 h=0 item=5 st=1 cool=0 calls=3 crc=d94d8f3c
+hand cs=9 h=0 item=7e st=1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t1) get(326,1) mirror(0,1)
+hand cs=9 h=0 item=85 st=1 cool=0 calls=7 crc=764b80a6
+hand cs=9 h=0 item=86 st=1 cool=0 calls=3 crc=c3a8d859
+hand cs=9 h=1 item=ffff st=1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t1) get(1045,0) mirror(1,1)
+hand cs=9 h=1 item=5 st=1 cool=0 calls=3 crc=77db7fd0
+hand cs=9 h=1 item=7e st=1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t1)
+hand cs=9 h=1 item=85 st=1 cool=0 calls=3 crc=67fb21ac
+hand cs=9 h=1 item=86 st=1 cool=0 calls=3 crc=6d3e28b5
+hand cs=10 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t0)
+hand cs=10 h=0 item=5 st=-1 cool=0 calls=3 crc=d88fe50b
+hand cs=10 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t0) get(326,1) mirror(0,1)
+hand cs=10 h=0 item=85 st=-1 cool=0 calls=7 crc=91562631
+hand cs=10 h=0 item=86 st=-1 cool=0 calls=3 crc=c26ab26e
+hand cs=10 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t0) get(1045,0) mirror(1,1)
+hand cs=10 h=1 item=5 st=-1 cool=0 calls=3 crc=761915e7
+hand cs=10 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t0)
+hand cs=10 h=1 item=85 st=-1 cool=0 calls=3 crc=66394b9b
+hand cs=10 h=1 item=86 st=-1 cool=0 calls=3 crc=6cfc4282
+hand cs=11 h=0 item=ffff st=-1 cool=0 calls=3 log:fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t2)
+hand cs=11 h=0 item=5 st=-1 cool=0 calls=3 crc=de4427e0
+hand cs=11 h=0 item=7e st=-1 cool=0 calls=7 log:fill(276,57,32,16,0) usable(1,0) get(326,1) mirror(0,1) remap(0,276,57,326,1,t5) get(326,1) mirror(0,1)
+hand cs=11 h=0 item=85 st=-1 cool=0 calls=7 crc=5cdf1678
+hand cs=11 h=0 item=86 st=-1 cool=0 calls=3 crc=c4a17085
+hand cs=11 h=1 item=ffff st=-1 cool=0 calls=7 log:fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t2) get(1045,0) mirror(1,1)
+hand cs=11 h=1 item=5 st=-1 cool=0 calls=3 crc=70d2d70c
+hand cs=11 h=1 item=7e st=-1 cool=0 calls=3 log:fill(276,90,32,16,0) usable(1,1) remap(0,276,90,326,1,t5)
+hand cs=11 h=1 item=85 st=-1 cool=0 calls=3 crc=60f28970
+hand cs=11 h=1 item=86 st=-1 cool=0 calls=3 crc=6a378069
+panels k=0 flip=0 calls=1 log:page(0)
+panels k=1 flip=1 calls=33 crc=8d1df2d3 head:page(1) res(0,310,1,1037,0) remap(0,312,4,3000,1,t2) ehp(0) fill(312,48,80,4,27) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) res(0,310,212,1037,0) remap(0,312,215,3002,1,t2) ehp(2) fill(312,259,80,4,27) cast
+panels k=2 flip=0 calls=32 crc=33361d60 head:page(0) res(0,310,54,1038,0) remap(0,312,57,3024,1,t2) ehp(1) fill(312,101,80,4,27) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(0,276,57,1045,0,t2) fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(0,1) remap(0,276,90,1045,0,t2) get(1045,0) mirror(0,1) res(0,310,265,1038,0) remap(0,312,268,3026,1,t2) ehp(3) fill(312,312,80,4,27) caster(3,2) fill(276
+panels k=3 flip=1 calls=29 crc=9428e275 head:page(1) caster(0,4) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) res(0,310,212,1036,0) remap(0,312,215,3002,1,t2) ehp(2) fill(312,259,80,4,27) caster(2,2) fill(276,215,32,16,0) usable(2,0) remap(0,276,215,1045,0,t2) fill
+panels k=4 flip=0 calls=28 crc=37435961 head:page(0) caster(1,4) fill(276,57,32,16,0) usable(1,0) remap(0,276,57,1045,0,t2) fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(0,1) remap(0,276,90,1045,0,t2) get(1045,0) mirror(0,1) res(0,310,265,1037,0) remap(0,312,268,3026,1,t2) ehp(3) fill(312,312,80,4,27) caster(3,2) fill(276,268,32,16,0) usable(3,0) remap(0,276,268,1045,0,t2) fill(276,301,32,16,0) u
+panels k=5 flip=1 calls=30 crc=2d4edef6 head:page(1) caster(0,4) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) res(0,310,212,1038,0) remap(0,312,215,3002,1,t2) ehp(2) fill(312,259,80,4,27) caster(2,2) fill(276,215,32,16,0) usable(2,0) remap(0,276,215,1045,0,t2) fill
+panels k=6 flip=0 calls=28 crc=f53cbbef head:page(0) res(0,310,54,1036,0) remap(0,312,57,3024,1,t2) ehp(1) fill(312,101,80,4,27) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(0,276,57,1045,0,t2) fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(0,1) remap(0,276,90,1045,0,t2) get(1045,0) mirror(0,1) caster(3,4) fill(276,268,32,16,0) usable(3,0) remap(0,276,268,1045,0,t2) fill(276,301,32,16,0) usa
+panels k=7 flip=1 calls=30 crc=a697ef73 head:page(1) res(0,310,1,1037,0) remap(0,312,4,3000,1,t2) ehp(0) fill(312,48,80,4,27) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) caster(2,2) fill(276,215,32,16,0) usable(2,0) remap(0,276,215,1045,0,t2) fill(276,
+panels k=8 flip=0 calls=48 crc=aa211f64 head:page(0) picture(275,2,1018,0) res(0,310,54,1038,0) remap(0,312,57,3024,1,t2) ehp(1) fill(312,101,80,4,27) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(0,276,57,1045,0,t2) fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(0,1) remap(0,276,90,1045,0,t2) get(1045,0) mirror(0,1) res(0,310,212,1038,0) remap(0,312,215,3002,1,t2) ehp(2) fill(312,259,80,4,27
+panels k=9 flip=1 calls=49 crc=d15cc4a8 head:page(1) res(0,310,1,1036,0) remap(0,312,4,3000,1,t2) ehp(0) fill(312,48,80,4,27) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) res(0,310,54,1036,0) remap(0,312,57,3024,1,t2) ehp(1) fill(312,101,80,4,27) caster
+panels k=10 flip=0 calls=62 crc=fb0a554f head:page(0) res(0,310,1,1037,0) remap(0,312,4,3000,1,t2) ehp(0) fill(312,48,80,4,27) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) res(0,310,54,1037,0) remap(0,312,57,3070,1,t2) ehp(1) fill(312,101,80,4,27) caster(1,2) fill(276,57,32,
+panels k=11 flip=1 calls=70 crc=8bdcddf1 head:page(1) res(0,310,1,1038,0) remap(0,312,4,3000,1,t2) ehp(0) fill(312,48,80,4,27) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) res(0,310,54,1038,0) remap(0,312,57,3024,1,t4) ehp(1) fill(312,101,80,4,27) frame(
+panels k=12 flip=0 calls=60 crc=4f74e255 head:page(0) res(0,310,1,1036,0) remap(0,312,4,3000,1,t2) ehp(0) fill(312,48,80,4,27) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) res(0,310,54,1036,0) remap(0,312,57,3024,1,t0) caster(1,0) fill(276,57,32,16,0) usable(1,0) remap(0,276
+panels k=13 flip=1 calls=66 crc=4f8877a1 head:page(1) res(0,310,1,1037,0) remap(0,312,4,3000,1,t2) ehp(0) fill(380,48,12,4,87) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) copy(1,275,0,125,53) res(0,310,54,1037,0) remap(0,312,57,3024,1,t2) ehp(1) fill(380,101,12,4,87) caster
+palette_set same=0 recapture=0 now=2 calls=121 crc=b2d2e6b6 head:page(1) picture(0,0,1007,0) picture(200,0,1008,0) release(1007,0) release(1008,0) free(11) free(22) free(0) grab(0,32,4,256,255) grab(260,32,4,256,255) grab(262,32,11,256,255) page(1) res(0,310,1,1038,0) remap(0,312,4,3000,1,t2) ehp(0) fill(380,48,12,4,87) cas
+palette_set same=1 recapture=1 now=1 calls=0 log:
+redraw k=0 recapture=0 overlay=0 screen=0 dirty=0000 panels=0,0 compass=-1,-1 calls=108 crc=d17a704c head:page(0) picture(0,0,1001,0) picture(200,0,1002,0) release(1001,0) release(1002,0) page(0) res(0,310,1,1036,0) remap(0,312,4,3000,1,t2) ehp(0) fill(380,48,12,4,87) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) res(0,310,54,1036,0) remap(0,312,57,3000,1,t2) ehp(1) fill(380,101,12,4,87) caste
+redraw k=1 recapture=0 overlay=1 screen=0 dirty=0000 panels=2,0 compass=-1,-1 calls=128 crc=7752576b head:page(1) picture(0,0,1004,0) picture(200,0,1005,0) release(1004,0) release(1005,0) page(1) caster(0,4) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t2) fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t2)
+redraw k=2 recapture=1 overlay=2 screen=0 dirty=0000 panels=0,0 compass=-1,-1 calls=143 crc=8827f559 head:page(0) picture(0,0,1007,0) picture(200,0,1008,0) release(1007,0) release(1008,0) free(55) free(66) free(77) grab(0,32,4,256,255) grab(260,32,4,256,255) grab(262,32,11,256,255) page(0) res(0,310,1,1038,0) remap(0,312,4,3000,1,t2) ehp(0) fill(380,48,12,4,87) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0
+redraw k=3 recapture=1 overlay=0 screen=0 dirty=0000 panels=2,0 compass=-1,-1 calls=109 crc=295deeb3 head:page(1) picture(0,0,1001,0) picture(200,0,1002,0) release(1001,0) release(1002,0) free(55) free(66) free(77) grab(0,32,4,256,255) grab(260,32,4,256,255) grab(262,32,11,256,255) page(1) caster(0,4) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(1,276,57
+redraw k=4 recapture=0 overlay=1 screen=0 dirty=0000 panels=0,2 compass=-1,-1 calls=128 crc=245863f4 head:page(0) picture(0,0,1004,0) picture(200,0,1005,0) release(1004,0) release(1005,0) page(0) res(0,310,1,1037,0) remap(0,312,4,3000,1,t2) ehp(0) fill(380,48,12,4,87) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) res(0,310,54,1037,0) remap(0,312,57,3000,1,t2) ehp(1) fill(380,101,12,4,87) caste
+redraw k=5 recapture=0 overlay=2 screen=0 dirty=0000 panels=2,2 compass=-1,-1 calls=121 crc=8b993ba4 head:page(1) picture(0,0,1007,0) picture(200,0,1008,0) release(1007,0) release(1008,0) page(1) caster(0,4) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t2) fill(276,90,32,16,0) usable(1,1) get(1045,0) mirror(1,1) remap(1,276,90,1045,0,t2)
+redraw k=6 recapture=1 overlay=0 screen=0 dirty=0000 panels=0,2 compass=-1,-1 calls=106 crc=c8587e5c head:page(0) picture(0,0,1001,0) picture(200,0,1002,0) release(1001,0) release(1002,0) grab(0,32,4,256,255) grab(260,32,4,256,255) grab(262,32,11,256,255) page(0) res(0,310,1,1036,0) remap(0,312,4,3000,1,t2) ehp(0) fill(380,48,12,4,87) caster(0,2) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) res(0,310,54,
+redraw k=7 recapture=1 overlay=1 screen=0 dirty=0000 panels=2,2 compass=-1,-1 calls=126 crc=5797d2d2 head:page(1) picture(0,0,1004,0) picture(200,0,1005,0) release(1004,0) release(1005,0) grab(0,32,4,256,255) grab(260,32,4,256,255) grab(262,32,11,256,255) page(1) caster(0,4) fill(276,4,32,16,0) usable(0,0) remap(1,276,4,1045,0,t2) fill(276,37,32,16,0) usable(0,1) get(1045,0) mirror(1,1) remap(1,276,37,1045,0,t2) get(1045,0) mirror(1,1) caster(1,2) fill(276,57,32,16,0) usable(1,0) remap(1,276,57,1045,0,t2) fill(276,90,32,
+render cs=0 sky=07 ceil=21 floors=0 ceiling=0 skyopt=0 depth=800 rows=128 base=1 subcell=0,0 lastfacing=91 calls=35 crc=54c9b684 head:page(0) cast fillceil(33) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,
+render cs=1 sky=ff ceil=21 floors=0 ceiling=0 skyopt=0 depth=400 rows=-16 base=1 subcell=0,0 lastfacing=91 calls=35 crc=18950300 head:page(1) cast fillceil(33) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,
+render cs=2 sky=07 ceil=2c floors=0 ceiling=0 skyopt=0 depth=7f8 rows=-159 base=1 subcell=0,0 lastfacing=90 calls=35 crc=5dcaf30a head:page(0) cast fill(4,32,128,256,102) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(
+render cs=3 sky=ff ceil=2c floors=0 ceiling=0 skyopt=0 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=35 crc=d5f899c2 head:page(1) cast fillceil(44) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,
+render cs=4 sky=07 ceil=21 floors=1 ceiling=0 skyopt=0 depth=400 rows=-112 base=1 subcell=0,0 lastfacing=90 calls=35 crc=d115458c head:page(0) cast planetable fillceil(33) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77
+render cs=5 sky=ff ceil=21 floors=1 ceiling=0 skyopt=0 depth=7f8 rows=-350 base=1 subcell=0,0 lastfacing=90 calls=35 crc=79b43716 head:page(1) cast planetable fillceil(33) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77
+render cs=6 sky=07 ceil=2c floors=1 ceiling=0 skyopt=0 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=36 crc=82f75f46 head:page(0) cast fill(4,32,128,256,106) get(604,4) plane(dir=-1,row=-80,start=20728,rows=128) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0)
+render cs=7 sky=ff ceil=2c floors=1 ceiling=0 skyopt=0 depth=400 rows=-112 base=1 subcell=0,0 lastfacing=90 calls=34 crc=32b9eb53 head:page(1) cast fillceil(44) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) get(1006,
+render cs=8 sky=07 ceil=21 floors=0 ceiling=1 skyopt=0 depth=7f8 rows=-159 base=1 subcell=0,0 lastfacing=90 calls=36 crc=0dcd5726 head:page(0) cast planetable fillceil(33) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image
+render cs=9 sky=ff ceil=21 floors=0 ceiling=1 skyopt=0 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=37 crc=b0cf3211 head:page(1) cast planetable get(609,4) plane(dir=1,row=80,start=328,rows=128) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) i
+render cs=10 sky=07 ceil=2c floors=0 ceiling=1 skyopt=0 depth=400 rows=-16 base=1 subcell=0,0 lastfacing=90 calls=35 crc=7d5cb1f1 head:page(0) cast fill(4,32,128,256,110) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(
+render cs=11 sky=ff ceil=2c floors=0 ceiling=1 skyopt=0 depth=7f8 rows=-159 base=1 subcell=0,0 lastfacing=90 calls=34 crc=b2d09eec head:page(1) cast fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) get(1006
+render cs=12 sky=07 ceil=21 floors=1 ceiling=1 skyopt=0 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=37 crc=27a49aed head:page(0) cast planetable fillceil(33) get(604,4) plane(dir=-1,row=-80,start=20728,rows=128) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0
+render cs=13 sky=ff ceil=21 floors=1 ceiling=1 skyopt=0 depth=400 rows=-112 base=1 subcell=0,0 lastfacing=90 calls=34 crc=86cc935d head:page(1) cast planetable decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) get(1006,0)
+render cs=14 sky=07 ceil=2c floors=1 ceiling=1 skyopt=0 depth=7f8 rows=-350 base=1 subcell=0,0 lastfacing=90 calls=34 crc=2c2b3f52 head:page(0) cast fill(4,32,128,256,102) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77)
+render cs=15 sky=ff ceil=2c floors=1 ceiling=1 skyopt=0 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=37 crc=5f507530 head:page(1) cast get(609,4) plane(dir=1,row=80,start=328,rows=128) get(604,4) plane(dir=-1,row=-80,start=20728,rows=128) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image
+render cs=16 sky=07 ceil=21 floors=0 ceiling=0 skyopt=1 depth=400 rows=-16 base=1 subcell=0,0 lastfacing=91 calls=35 crc=396913de head:page(0) cast sky(7) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) g
+render cs=17 sky=ff ceil=21 floors=0 ceiling=0 skyopt=1 depth=7f8 rows=-159 base=1 subcell=0,0 lastfacing=91 calls=35 crc=18950300 head:page(1) cast fillceil(33) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,
+render cs=18 sky=07 ceil=2c floors=0 ceiling=0 skyopt=1 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=35 crc=bbf24cc2 head:page(0) cast fill(4,32,128,256,106) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(
+render cs=19 sky=ff ceil=2c floors=0 ceiling=0 skyopt=1 depth=400 rows=-16 base=1 subcell=0,0 lastfacing=90 calls=35 crc=d5f899c2 head:page(1) cast fillceil(44) fillfloor(51) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,
+render cs=20 sky=07 ceil=21 floors=1 ceiling=0 skyopt=1 depth=7f8 rows=-350 base=1 subcell=0,0 lastfacing=90 calls=35 crc=655569ff head:page(0) cast planetable sky(7) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) get(
+render cs=21 sky=ff ceil=21 floors=1 ceiling=0 skyopt=1 depth=800 rows=128 base=1 subcell=0,0 lastfacing=90 calls=37 crc=fd66cd00 head:page(1) cast planetable fillceil(33) get(604,4) plane(dir=-1,row=-80,start=20728,rows=128) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0
+render cs=22 sky=07 ceil=2c floors=1 ceiling=0 skyopt=1 depth=400 rows=-112 base=1 subcell=0,0 lastfacing=90 calls=34 crc=f75b1aeb head:page(0) cast fill(4,32,128,256,110) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77)
+render cs=23 sky=ff ceil=2c floors=1 ceiling=0 skyopt=1 depth=7f8 rows=-350 base=1 subcell=0,0 lastfacing=90 calls=34 crc=32b9eb53 head:page(1) cast fillceil(44) decals world_step sprites image(0,0,32,500) image(0,260,32,760) get(1006,0) image(0,100,200,-77) get(1006,0) image(1,101,201,-77) get(1006,0) image(2,102,202,-77) get(1006,0) image(3,103,203,-77) get(1006,0) image(4,104,204,-77) get(1006,0) image(5,105,205,-77) get(1006,0) image(6,106,206,-77) get(1006,
+ambient hostile=0 song=1 random=quiet calls=5 log:hostile song=1 music_start(2) volume(100) tempo(100)
+ambient hostile=0 song=1 random=fires calls=6 log:hostile song=1 music_start(2) volume(100) tempo(100) sfx(0,255,1,6)
+ambient hostile=0 song=2 random=quiet calls=2 log:hostile song=2
+ambient hostile=0 song=2 random=fires calls=3 log:hostile song=2 sfx(0,255,1,6)
+ambient hostile=0 song=7 random=quiet calls=5 log:hostile song=7 music_start(2) volume(100) tempo(100)
+ambient hostile=0 song=7 random=fires calls=6 log:hostile song=7 music_start(2) volume(100) tempo(100) sfx(0,255,1,6)
+ambient hostile=0 song=1 random=quiet calls=5 log:hostile song=1 music_start(2) volume(100) tempo(100)
+ambient hostile=0 song=1 random=fires calls=6 log:hostile song=1 music_start(2) volume(100) tempo(100) sfx(0,255,1,6)
+ambient hostile=1 song=1 random=quiet calls=5 log:hostile song=1 music_start(2) volume(100) tempo(100)
+ambient hostile=1 song=1 random=fires calls=6 log:hostile song=1 music_start(2) volume(100) tempo(100) sfx(0,255,1,6)
+ambient hostile=1 song=2 random=quiet calls=2 log:hostile song=2
+ambient hostile=1 song=2 random=fires calls=3 log:hostile song=2 sfx(0,255,1,6)
+ambient hostile=1 song=7 random=quiet calls=5 log:hostile song=7 music_start(2) volume(100) tempo(100)
+ambient hostile=1 song=7 random=fires calls=6 log:hostile song=7 music_start(2) volume(100) tempo(100) sfx(0,255,1,6)
+ambient hostile=1 song=1 random=quiet calls=5 log:hostile song=1 music_start(2) volume(100) tempo(100)
+ambient hostile=1 song=1 random=fires calls=6 log:hostile song=1 music_start(2) volume(100) tempo(100) sfx(0,255,1,6)
+ambient hostile=2 song=1 random=quiet calls=4 log:hostile song=1 volume(99) tempo(107)
+ambient hostile=2 song=1 random=fires calls=5 log:hostile song=1 volume(99) tempo(107) sfx(0,255,1,6)
+ambient hostile=2 song=2 random=quiet calls=6 log:hostile song=2 song=2 music_switch(1,2500) volume(99) tempo(107)
+ambient hostile=2 song=2 random=fires calls=7 log:hostile song=2 song=2 music_switch(1,2500) volume(99) tempo(107) sfx(0,255,1,6)
+ambient hostile=2 song=7 random=quiet calls=6 log:hostile song=7 song=7 music_start(1) volume(99) tempo(107)
+ambient hostile=2 song=7 random=fires calls=7 log:hostile song=7 song=7 music_start(1) volume(99) tempo(107) sfx(0,255,1,6)
+ambient hostile=2 song=1 random=quiet calls=4 log:hostile song=1 volume(99) tempo(107)
+ambient hostile=2 song=1 random=fires calls=5 log:hostile song=1 volume(99) tempo(107) sfx(0,255,1,6)
+ambient hostile=5 song=1 random=quiet calls=4 log:hostile song=1 volume(96) tempo(105)
+ambient hostile=5 song=1 random=fires calls=5 log:hostile song=1 volume(96) tempo(105) sfx(0,255,1,6)
+ambient hostile=5 song=2 random=quiet calls=6 log:hostile song=2 song=2 music_switch(1,2500) volume(96) tempo(105)
+ambient hostile=5 song=2 random=fires calls=7 log:hostile song=2 song=2 music_switch(1,2500) volume(96) tempo(105) sfx(0,255,1,6)
+ambient hostile=5 song=7 random=quiet calls=6 log:hostile song=7 song=7 music_start(1) volume(96) tempo(105)
+ambient hostile=5 song=7 random=fires calls=7 log:hostile song=7 song=7 music_start(1) volume(96) tempo(105) sfx(0,255,1,6)
+ambient hostile=5 song=1 random=quiet calls=4 log:hostile song=1 volume(96) tempo(105)
+ambient hostile=5 song=1 random=fires calls=5 log:hostile song=1 volume(96) tempo(105) sfx(0,255,1,6)
+ambient hostile=40 song=1 random=quiet calls=4 log:hostile song=1 volume(61) tempo(88)
+ambient hostile=40 song=1 random=fires calls=5 log:hostile song=1 volume(61) tempo(88) sfx(0,255,1,6)
+ambient hostile=40 song=2 random=quiet calls=6 log:hostile song=2 song=2 music_switch(1,2500) volume(61) tempo(88)
+ambient hostile=40 song=2 random=fires calls=7 log:hostile song=2 song=2 music_switch(1,2500) volume(61) tempo(88) sfx(0,255,1,6)
+ambient hostile=40 song=7 random=quiet calls=6 log:hostile song=7 song=7 music_start(1) volume(61) tempo(88)
+ambient hostile=40 song=7 random=fires calls=7 log:hostile song=7 song=7 music_start(1) volume(61) tempo(88) sfx(0,255,1,6)
+ambient hostile=40 song=1 random=quiet calls=4 log:hostile song=1 volume(61) tempo(88)
+ambient hostile=40 song=1 random=fires calls=5 log:hostile song=1 volume(61) tempo(88) sfx(0,255,1,6)
+seed that fires the area music: found
+pause k=0 world=1 requested=0 pending=0 expire=-1 text=[GAME PAUSED] calls=11 log:page(1) image(0,262,32,762) copy(1,262,32,12,256) peek=50 peek=50 peek=0 peek=50 keyget page(1) image(0,262,32,762) copy(1,262,32,12,256)
+pause k=1 world=1 requested=0 pending=0 expire=-1 text=[GAME PAUSED] calls=10 log:page(1) image(0,262,32,762) copy(1,262,32,12,256) peek=0 peek=0 peek=50 keyget page(1) image(0,262,32,762) copy(1,262,32,12,256)
+pause k=2 world=1 requested=0 pending=0 expire=-1 text=[GAME PAUSED] calls=9 log:page(1) image(0,262,32,762) copy(1,262,32,12,256) peek=11 peek=50 keyget page(1) image(0,262,32,762) copy(1,262,32,12,256)
+clear both pages calls=6 log:push(0) page(0) fill(0,0,400,320,0) page(1) fill(0,0,400,320,0) pop
+disk dos call fails exit=-999 calls=9 log:getdiskfree(0) print[U1] print[U2] print[U3] print[U4] print[U5] print[U6] print[U7] keyget
+disk below 2 MB exit=1 calls=5 log:getdiskfree(0) print[LOW1] print[LOW2] print[LOW3] exit(1)
+disk exactly 2 MB exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
+disk just under 0x306000 (0x2ff000) exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
+disk exactly 0x306000 exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
+disk plenty exit=-999 calls=1 log:getdiskfree(0)
+disk just under 2 MB exit=1 calls=5 log:getdiskfree(0) print[LOW1] print[LOW2] print[LOW3] exit(1)
+game_exit code=10 exit=10 calls=6 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices exit(10)
+game_exit code=12 exit=12 calls=6 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices exit(12)
+game_exit code=0 exit=0 calls=7 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices mode(ff) exit(0)
+game_exit code=-1 exit=-1 calls=7 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices mode(ff) exit(-1)
+ FUN_0004060c x3 FUN_00029ccc x3 FUN_00029cf4 x3stub report above                            1
+PASSED

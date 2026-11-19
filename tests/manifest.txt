@@ -100,3 +100,4 @@ prn2      2     platform/dos/t_prn2.c    link=src/platform/dos/printer.c stubs
 svgame3  2     game/save/t_save3.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=60
 spl3      2     game/spells/t_spl3.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
 items3   2     game/items/t_items3.c   link=src/game/items/use.c stubs timeout=120
+hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
