@@ -52,3 +52,4 @@ spbk1     2     unit/t_spbk1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=15
 ui1       2     unit/t_ui1.c      link=m13a78,unit/t_fk13a78.c stubs timeout=15
 rest1     2     unit/t_rest1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=20
 svgame1  2     unit/t_save1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=20
+amap2     2     unit/t_amap2.c    link=m106c0,unit/t_fk106c0.c stubs timeout=20
