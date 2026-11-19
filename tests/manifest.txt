@@ -94,3 +94,4 @@ sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/g
 # assembler routines without a test yet (test round 3, lane U3; docs/REFACTOR.md 4.7 and step 3.9)
 strips    2     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm stubs
 strips1   1     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm,src/app/code1/exit_hook.c stubs
+vmath     2     engine/view/x86/t_vmath.c   link=src/thirdparty/ail/ail.asm stubs timeout=60
