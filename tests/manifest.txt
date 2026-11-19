@@ -94,3 +94,6 @@ sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/g
 # test round 3: lane U5
 mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs timeout=60
 amap3     2     game/ui/t_amap3.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=60
+amap4     2     game/ui/t_amap4.c    link=src/game/ui/automap.c,game/ui/t_fk106c0.c stubs timeout=120
+prn1      2     platform/dos/t_prn1.c    link=src/platform/dos/printer.c stubs
+prn2      2     platform/dos/t_prn2.c    link=src/platform/dos/printer.c stubs

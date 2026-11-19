@@ -1,0 +1,321 @@
+# amap4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5d7a41b8f23c
+notelist.0 printer bytes=2 crc=14a285ac text:\r\n
+  log: mem_alloc(79) mem_free(1) calls=2
+notelist.1 printer bytes=85 crc=a2cb32b1 text:A : hello                                                                      \r\n\r\n\r\n
+  log: mem_alloc(79) mem_free(1) calls=2
+notelist.2 printer bytes=411 crc=ac6fe694 text:A : two                                                                        \r\n    lines                                                                      \r\n\r\nB :                                                                            \r\n                                                                               \r\n    x
+  log: mem_alloc(79) mem_free(1) calls=2
+notelist.3 printer bytes=2492 crc=5e069e6b text:A : a                                                                          \r\n\r\nB : b                                                                          \r\n\r\nC : c                                                                          \r\n\r\nD : d                                                                          \r\n\r\nE : e
+  log: mem_alloc(79) mem_free(1) calls=2
+notelist.4 file bytes=2 crc=14a285ac text:\r\n
+  log: mem_alloc(79) pf_file_write(1,2,5) mem_free(1) calls=3
+notelist.5 file bytes=84 crc=7743a6ee text:A : hello                                                                      \r\n\n\r\n
+  log: mem_alloc(79) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write(1,2,5) mem_free(1) calls=6
+notelist.6 file bytes=409 crc=023d9b98 text:A : two                                                                        \r\n    lines                                                                      \r\n\nB :                                                                            \r\n                                                                               \r\n    x
+  log: mem_alloc(79) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,79,5) pf_file_write calls=15
+notelist.7 file bytes=2462 crc=0e2f84aa text:A : a                                                                          \r\n\nB : b                                                                          \r\n\nC : c                                                                          \r\n\nD : d                                                                          \r\n\nE : e
+  log: mem_alloc(79) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write( calls=93
+print.0 printer ready=0 height=3 bytes=0 crc=00000000 text:
+  log: sys_beep() calls=1
+print.1 printer ready=1 height=80 bytes=385 crc=b3bf2b77 text:<db><db><db>\r<fe>  \r   \r\n<df> <db>\r   \r A \r\n<b2><db><db>\r * \r  B\r\n <fa><db>\r <fe> \rC  \r\nA : ab                                                                         \r\n\r\nB : c                                                                          \r\n    d                                                                          \r\n\r\nC : e
+  log: mem_alloc(3) mem_alloc(3) mem_alloc(3) mem_alloc(79) mem_free(1) mem_free(1) mem_free(1) mem_free(1) calls=8
+print.2 printer ready=1 height=81 bytes=386 crc=014addde text:<0f><db><db><db>\r<fe>  \r   \r\n<df> <db>\r   \r A \r\n<b2><db><db>\r * \r  B\r\n <fa><db>\r <fe> \rC  \r\nA : ab                                                                         \r\n\r\nB : c                                                                          \r\n    d                                                                          \r\n\r\nC : e
+  log: mem_alloc(3) mem_alloc(3) mem_alloc(3) mem_alloc(79) mem_free(1) mem_free(1) mem_free(1) mem_free(1) calls=8
+print.3 printer ready=1 height=3 bytes=385 crc=b3bf2b77 text:<db><db><db>\r<fe>  \r   \r\n<df> <db>\r   \r A \r\n<b2><db><db>\r * \r  B\r\n <fa><db>\r <fe> \rC  \r\nA : ab                                                                         \r\n\r\nB : c                                                                          \r\n    d                                                                          \r\n\r\nC : e
+  log: mem_alloc(3) mem_alloc(3) mem_alloc(3) mem_alloc(79) mem_free(1) mem_free(1) mem_free(1) mem_free(1) calls=8
+print.4 file bytes=349 crc=daf00920 text:<fe><db><db>\r\n<df>A<db>\r\n<b2>*B\r\nC<fe><db>\r\nA : ab                                                                         \r\n\nB : c                                                                          \r\n    d                                                                          \r\n\nC : e                                                                          \r\n\n\r\n
+  log: mem_alloc(3) mem_alloc(3) mem_alloc(3) pf_file_write(1,3,5) pf_file_write(1,2,5) pf_file_write(1,3,5) pf_file_write(1,2,5) pf_file_write(1,3,5) pf_file_write(1,2,5) pf_file_write(1,3,5) pf_file_write(1,2,5) mem_alloc(79) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write( calls=28
+print.5 file bytes=349 crc=daf00920 text:<fe><db><db>\r\n<df>A<db>\r\n<b2>*B\r\nC<fe><db>\r\nA : ab                                                                         \r\n\nB : c                                                                          \r\n    d                                                                          \r\n\nC : e                                                                          \r\n\n\r\n
+  log: mem_alloc(3) mem_alloc(3) mem_alloc(3) pf_file_write(1,3,5) pf_file_write(1,2,5) pf_file_write(1,3,5) pf_file_write(1,2,5) pf_file_write(1,3,5) pf_file_write(1,2,5) pf_file_write(1,3,5) pf_file_write(1,2,5) mem_alloc(79) pf_file_write(1,79,5) pf_file_write(1,2,5) pf_file_write(1,1,5) pf_file_write( calls=28
+save.0 level=0 name=[AUTOMAPS\AUTO000.MAP] calls=18 log: pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(2) mem_alloc(2) mem_alloc(2) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9)
+  written bytes=10 crc=1d265036 text:<fe><db>\r\n<db>*\r\n\r\n
+save.1 level=7 name=[AUTOMAPS\AUTO070.MAP] calls=18 log: pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(2) mem_alloc(2) mem_alloc(2) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9)
+  written bytes=10 crc=1d265036 text:<fe><db>\r\n<db>*\r\n\r\n
+save.2 level=12 name=[AUTOMAPS\AUTO021.MAP] calls=18 log: pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(2) mem_alloc(2) mem_alloc(2) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9)
+  written bytes=10 crc=1d265036 text:<fe><db>\r\n<db>*\r\n\r\n
+save.3 level=123 name=[AUTOMAPS\AUTO132.MAP] calls=18 log: pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(2) mem_alloc(2) mem_alloc(2) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9)
+  written bytes=10 crc=1d265036 text:<fe><db>\r\n<db>*\r\n\r\n
+save.4 level=31 name=[AUTOMAPS\AUTO013.MAP] calls=18 log: pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(2) mem_alloc(2) mem_alloc(2) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9)
+  written bytes=10 crc=1d265036 text:<fe><db>\r\n<db>*\r\n\r\n
+save.5 level=7 name=[AUTOMAPS\AUTO070.MAP] calls=5 log: pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) sys_beep()
+  written bytes=0 crc=00000000 text:
+load.0 level=3 ret=1 name=[] calls=3 log: mem_alloc(15) res_string_get(1,624) mem_free(1)
+  size=3x3 cells crc=96979cda notes crc=b2db9b89 fixtures=null/0 savednotes=null/0 title=[T624]
+load.1 level=5 ret=1 name=[WORK\LEV005.DAT] calls=16 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) pf_file_read(1,2,7) pf_file_read(1,8
+  size=4x2 cells crc=344c85f9 notes crc=27afdac4 fixtures=null/0 savednotes=set/15 title=[T626]
+load.2 level=5 ret=1 name=[WORK\LEV005.DAT] calls=18 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) p
+  size=4x2 cells crc=344c85f9 notes crc=27afdac4 fixtures=set/2 savednotes=set/15 title=[T626]
+load.3 level=5 ret=1 name=[WORK\LEV005.DAT] calls=19 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_r
+  size=4x2 cells crc=344c85f9 notes crc=27afdac4 fixtures=set/2 savednotes=set/15 title=[T626]
+load.4 level=11 ret=0 name=[WORK\LEV011.DAT] calls=3 log: mem_alloc(15) res_string_get(1,632) pf_file_open_read(1)
+  size=3x3 cells crc=690b37d3 notes crc=f1e8ba9e fixtures=null/0 savednotes=set/15 title=[T632]
+load.5 level=5 ret=1 name=[WORK\LEV005.DAT] calls=17 log: res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) pf_file_read(1,
+  size=4x2 cells crc=344c85f9 notes crc=27afdac4 fixtures=set/2 savednotes=set/8 title=[T626]
+load.6 level=5 ret=1 name=[WORK\LEV005.DAT] calls=17 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) p
+  size=4x2 cells crc=344c85f9 notes crc=f1e8ba9e fixtures=set/2 savednotes=set/15 title=[T626]
+load.7 level=5 ret=1 name=[WORK\LEV005.DAT] calls=18 log: mem_alloc(15) res_string_get(1,626) pf_file_open_read(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file_read(1,44,7) pf_file_seek(25,0,7) pf_file_read(1,4,7) pf_file_seek(160,0,7) pf_file_read(1,2,7) p
+  size=4x2 cells crc=344c85f9 notes crc=ee71dbbf fixtures=set/2 savednotes=set/15 title=[T626]
+buttons:
+  0: 180,3 - 218,12
+  1: 180,231 - 218,240
+  2: 6,110 - 24,132
+  3: 375,110 - 394,132
+  4: 168,248 - 229,281
+  5: 243,245 - 270,286
+  6: 174,292 - 187,302
+  7: 243,292 - 256,302
+  8: 282,256 - 306,303
+  9: 310,256 - 334,303
+  10: 338,256 - 362,303
+  11: 366,256 - 390,303
+click.b0 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=1 show_notes=0
+click.b0 right live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=16 show_notes=0
+click.b0 both live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=16 show_notes=0
+click.b1 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=2 show_notes=0
+click.b1 right live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=32 show_notes=0
+click.b1 both live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=32 show_notes=0
+click.b2 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=4 show_notes=0
+click.b2 right live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=64 show_notes=0
+click.b2 both live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=64 show_notes=0
+click.b3 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=8 show_notes=0
+click.b3 right live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=128 show_notes=0
+click.b3 both live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=128 show_notes=0
+click.b4 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b4 left live=1 notes=0 calls=0 log: | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b4 left live=0 notes=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b4 left live=1 notes=1 calls=231 crc=1863e761 head: gfx_set_draw_page(0) gfx_draw_res_remap(0,168,248,1059,0,1785098) gfx_page_copy_region(0,168,248,63,40) mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b4 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b4 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b4 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b4 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b4 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b4 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b4 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b4 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b5 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b5 left live=1 notes=0 calls=0 log: | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b5 left live=0 notes=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b5 left live=1 notes=1 calls=9 log: gfx_set_draw_page(0) gfx_draw_res_remap(0,243,245,1063,0,1785098) gfx_page_copy_region(0,243,245,26,40) mouse_poll_buttons() mouse_poll_buttons() ui_click_flush() gfx_set_draw_page(0) gfx_draw_res(0,243,245,1063,0) gfx_page_copy_region(0,243,245,26,40) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b5 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b5 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b5 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b5 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b5 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b5 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b5 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b5 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b6 left live=0 notes=0 calls=50 crc=ca709b0b head: mem_alloc(7) res_string_get(1,623) pf_file_open_read(1) res_string_get(1,624) pf_file_open_read(1) res_string_get(1,625) pf_file_open_read(1) pf_file_seek(13,0 | origin=-4,-4 page=1 live=0 level=4 notes crc=ee71dbbf used=10 exh=0
+  scroll=0 show_notes=0
+click.b6 left live=1 notes=0 calls=48 crc=4fa7b824 head: res_string_get(1,652) pf_file_open_read(1) res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7 | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+  scroll=0 show_notes=0
+click.b6 left live=0 notes=1 calls=26 crc=63fcd9da head: res_string_get(1,622) mem_free(1) gfx_set_draw_page(0) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip(0,200,0 | origin=6,-22 page=1 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b6 left live=1 notes=1 calls=55 crc=ca34d089 head: mem_alloc(7) res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_allo | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+  scroll=0 show_notes=1
+click.b6 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b6 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=30 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b6 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=0 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b6 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=31 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b6 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b6 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=30 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b6 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=0 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b6 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=31 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b7 left live=0 notes=0 calls=46 crc=a44b504d head: res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+  scroll=0 show_notes=0
+click.b7 left live=1 notes=0 calls=46 crc=a44b504d head: res_string_get(1,621) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file_seek(100,0,7) pf_file_read(1,2,7) mem_alloc(44) pf_file | origin=-4,-4 page=1 live=0 level=0 notes crc=ee71dbbf used=10 exh=0
+  scroll=0 show_notes=0
+click.b7 left live=0 notes=1 calls=30 crc=b1c65ca1 head: res_string_get(1,624) pf_file_open_read(1) res_string_get(1,623) pf_file_open_read(1) res_string_get(1,622) mem_free(1) gfx_set_draw_page(0) gfx_set_clip(6,4,3 | origin=6,-22 page=1 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b7 left live=1 notes=1 calls=57 crc=63f6d63e head: mem_alloc(7) res_string_get(1,652) pf_file_open_read(1) res_string_get(1,651) pf_file_open_read(1) mem_free(1) pf_file_seek(13,0,7) pf_file_read(1,4,7) pf_file | origin=-4,-4 page=1 live=0 level=30 notes crc=ee71dbbf used=10 exh=0
+  scroll=0 show_notes=1
+click.b7 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b7 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b7 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=4 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b7 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=0 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b7 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b7 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b7 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=4 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b7 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=0 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b8 left live=0 notes=0 calls=26 crc=00403fdd head: gfx_set_draw_page(0) gfx_draw_res(1,282,256,1056,0) gfx_page_copy_region(0,282,256,32,48) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0, | origin=5,6 page=1 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b8 left live=1 notes=0 calls=26 crc=00403fdd head: gfx_set_draw_page(0) gfx_draw_res(1,282,256,1056,0) gfx_page_copy_region(0,282,256,32,48) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0, | origin=5,6 page=1 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b8 left live=0 notes=1 calls=22 crc=6fb806f6 head: gfx_set_draw_page(0) gfx_draw_res(0,282,256,1056,0) gfx_page_copy_region(0,282,256,32,48) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0, | origin=5,6 page=1 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b8 left live=1 notes=1 calls=22 crc=6fb806f6 head: gfx_set_draw_page(0) gfx_draw_res(0,282,256,1056,0) gfx_page_copy_region(0,282,256,32,48) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0, | origin=5,6 page=1 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b8 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b8 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b8 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b8 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b8 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b8 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b8 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b8 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b9 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b9 left live=1 notes=0 calls=6 log: gfx_set_draw_page(0) gfx_draw_res(3,310,256,1056,0) gfx_page_copy_region(0,310,256,32,48) sys_beep() gfx_draw_res(2,310,256,1056,0) gfx_page_copy_region(0,310,256,32,48) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b9 left live=0 notes=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b9 left live=1 notes=1 calls=6 log: gfx_set_draw_page(0) gfx_draw_res(3,310,256,1056,0) gfx_page_copy_region(0,310,256,32,48) sys_beep() gfx_draw_res(2,310,256,1056,0) gfx_page_copy_region(0,310,256,32,48) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b9 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b9 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b9 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b9 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b9 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b9 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b9 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b9 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b10 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b10 left live=1 notes=0 calls=28 log: gfx_set_draw_page(0) gfx_draw_res(5,338,256,1056,0) gfx_page_copy_region(0,338,256,32,48) pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(3) mem_alloc(3) mem_alloc(3) pf_file_write(1,3,9) pf_file_write(1,2,9) pf_file_write(1,3,9) pf_file_write(1,2,9) pf_file_write(1,3,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,79,9) pf_file_write(1,2,9) pf_file_write(1,1,9) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9) gfx_draw_res(4,338,256,1056,0) gfx_page_copy_region(0,338,256,32,48) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b10 left live=0 notes=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b10 left live=1 notes=1 calls=28 log: gfx_set_draw_page(0) gfx_draw_res(5,338,256,1056,0) gfx_page_copy_region(0,338,256,32,48) pf_file_delete(1) pf_file_create(1) pf_file_close(9) pf_file_open_rw(1) mem_alloc(3) mem_alloc(3) mem_alloc(3) pf_file_write(1,3,9) pf_file_write(1,2,9) pf_file_write(1,3,9) pf_file_write(1,2,9) pf_file_write(1,3,9) pf_file_write(1,2,9) mem_alloc(79) pf_file_write(1,79,9) pf_file_write(1,2,9) pf_file_write(1,1,9) pf_file_write(1,2,9) mem_free(1) mem_free(1) mem_free(1) mem_free(1) pf_file_close(9) gfx_draw_res(4,338,256,1056,0) gfx_page_copy_region(0,338,256,32,48) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b10 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b10 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b10 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b10 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b10 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b10 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b10 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b10 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b11 left live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b11 left live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b11 left live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b11 left live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b11 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b11 right live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b11 right live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b11 right live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b11 both live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b11 both live=1 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.b11 both live=0 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b11 both live=1 notes=1 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=1
+click.b12 left live=0 notes=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
+  scroll=0 show_notes=0
+click.outside buttons=0 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=f1e8ba9e used=0 exh=0
+click.outside buttons=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=f1e8ba9e used=0 exh=0
+click.outside buttons=3 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=f1e8ba9e used=0 exh=0
+click.outside buttons=2 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=f1e8ba9e used=0 exh=0
+scroll size=20x15 cmd=00: (-40,100)>(-40,100) (-39,10)>(-39,10) (-4,0)>(-4,0) (-3,-3)>(-3,-3) (0,-4)>(0,-4) (10,-39)>(10,-39) (100,-40)>(100,-40) page=1 calls=20
+scroll size=20x15 cmd=01: (-40,100)>(-40,96) (-39,10)>(-39,6) (-4,0)>(-4,-4) (-3,-3)>(-3,-7) (0,-4)>(0,-8) (10,-39)>(10,-43) (100,-40)>(100,-40) page=1 calls=20
+scroll size=20x15 cmd=02: (-40,100)>(-40,100) (-39,10)>(-39,10) (-4,0)>(-4,0) (-3,-3)>(-3,-3) (0,-4)>(0,-4) (10,-39)>(10,-35) (100,-40)>(100,-36) page=1 calls=20
+scroll size=20x15 cmd=04: (-40,100)>(-40,100) (-39,10)>(-43,10) (-4,0)>(-8,0) (-3,-3)>(-7,-3) (0,-4)>(-4,-4) (10,-39)>(6,-39) (100,-40)>(96,-40) page=1 calls=20
+scroll size=20x15 cmd=08: (-40,100)>(-36,100) (-39,10)>(-35,10) (-4,0)>(-4,0) (-3,-3)>(-3,-3) (0,-4)>(0,-4) (10,-39)>(10,-39) (100,-40)>(100,-40) page=1 calls=20
+scroll size=20x15 cmd=10: (-40,100)>(-40,60) (-39,10)>(-39,-30) (-4,0)>(-4,-40) (-3,-3)>(-3,-40) (0,-4)>(0,-40) (10,-39)>(10,-40) (100,-40)>(100,-40) page=1 calls=20
+scroll size=20x15 cmd=20: (-40,100)>(-40,-32) (-39,10)>(-39,-32) (-4,0)>(-4,-32) (-3,-3)>(-3,-32) (0,-4)>(0,-32) (10,-39)>(10,-32) (100,-40)>(100,-32) page=1 calls=20
+scroll size=20x15 cmd=40: (-40,100)>(-40,100) (-39,10)>(-40,10) (-4,0)>(-40,0) (-3,-3)>(-40,-3) (0,-4)>(-40,-4) (10,-39)>(-30,-39) (100,-40)>(60,-40) page=1 calls=20
+scroll size=20x15 cmd=80: (-40,100)>(-28,100) (-39,10)>(-28,10) (-4,0)>(-28,0) (-3,-3)>(-28,-3) (0,-4)>(-28,-4) (10,-39)>(-28,-39) (100,-40)>(-28,-40) page=1 calls=21
+scroll size=150x120 cmd=00: (-40,100)>(-40,100) (-39,10)>(-39,10) (-4,0)>(-4,0) (-3,-3)>(-3,-3) (0,-4)>(0,-4) (10,-39)>(10,-39) (100,-40)>(100,-40) page=1 calls=20
+scroll size=150x120 cmd=01: (-40,100)>(-40,96) (-39,10)>(-39,6) (-4,0)>(-4,-4) (-3,-3)>(-3,-7) (0,-4)>(0,-8) (10,-39)>(10,-43) (100,-40)>(100,-40) page=1 calls=20
+scroll size=150x120 cmd=02: (-40,100)>(-40,100) (-39,10)>(-39,14) (-4,0)>(-4,4) (-3,-3)>(-3,1) (0,-4)>(0,0) (10,-39)>(10,-35) (100,-40)>(100,-36) page=1 calls=20
+scroll size=150x120 cmd=04: (-40,100)>(-40,100) (-39,10)>(-43,10) (-4,0)>(-8,0) (-3,-3)>(-7,-3) (0,-4)>(-4,-4) (10,-39)>(6,-39) (100,-40)>(96,-40) page=1 calls=20
+scroll size=150x120 cmd=08: (-40,100)>(-36,100) (-39,10)>(-35,10) (-4,0)>(0,0) (-3,-3)>(1,-3) (0,-4)>(4,-4) (10,-39)>(14,-39) (100,-40)>(104,-40) page=1 calls=20
+scroll size=150x120 cmd=10: (-40,100)>(-40,60) (-39,10)>(-39,-30) (-4,0)>(-4,-40) (-3,-3)>(-3,-40) (0,-4)>(0,-40) (10,-39)>(10,-40) (100,-40)>(100,-40) page=1 calls=20
+scroll size=150x120 cmd=20: (-40,100)>(-40,73) (-39,10)>(-39,50) (-4,0)>(-4,40) (-3,-3)>(-3,37) (0,-4)>(0,36) (10,-39)>(10,1) (100,-40)>(100,0) page=1 calls=20
+scroll size=150x120 cmd=40: (-40,100)>(-40,100) (-39,10)>(-40,10) (-4,0)>(-40,0) (-3,-3)>(-40,-3) (0,-4)>(-40,-4) (10,-39)>(-30,-39) (100,-40)>(60,-40) page=1 calls=20
+scroll size=150x120 cmd=80: (-40,100)>(0,100) (-39,10)>(1,10) (-4,0)>(36,0) (-3,-3)>(37,-3) (0,-4)>(40,-4) (10,-39)>(50,-39) (100,-40)>(102,-40) page=1 calls=20
+scroll two bits: origin=0,-4 (the lowest bit wins) page=0
+screen.0 calls=526 crc=3391192d head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96, | origin=-22,26 page=1 live=1 level=2 notes crc=44591250 used=10 exh=0
+  size=4x3 level=2 live=1 scroll=8 text_buf crc=93d70063 title0=84 saved notes=null fixtures=null/0 dispatches=3 screen=5
+screen.1 calls=527 crc=583be960 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96, | origin=-22,26 page=0 live=1 level=2 notes crc=e462c5e3 used=9 exh=0
+  size=4x3 level=2 live=1 scroll=8 text_buf crc=93d70063 title0=84 saved notes=null fixtures=null/0 dispatches=3 screen=5
+screen.2 calls=527 crc=66980958 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96, | origin=-22,26 page=1 live=1 level=2 notes crc=44591250 used=10 exh=0
+  size=4x3 level=2 live=1 scroll=8 text_buf crc=93d70063 title0=84 saved notes=null fixtures=null/0 dispatches=3 screen=5
+screen.3 calls=486 crc=3458ef4a head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96, | origin=-18,26 page=0 live=1 level=2 notes crc=e462c5e3 used=9 exh=0
+  size=4x3 level=2 live=1 scroll=0 text_buf crc=93d70063 title0=84 saved notes=null fixtures=null/0 dispatches=0 screen=0
+scripted input ran out                       0
+PASSED
