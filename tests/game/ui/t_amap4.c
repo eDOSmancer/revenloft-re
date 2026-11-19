@@ -36,7 +36,7 @@ extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; e
 extern int (*fk_fn_pf_key_get)(int, int, int, int, int, int), (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_mem_alloc)(int, int, int, int, int, int),
            (*fk_fn_pf_file_open_read)(int, int, int, int, int, int), (*fk_fn_pf_file_open_rw)(int, int, int, int, int, int), (*fk_fn_pf_file_create)(int, int, int, int, int, int),
            (*fk_fn_pf_file_read)(int, int, int, int, int, int), (*fk_fn_pf_file_seek)(int, int, int, int, int, int), (*fk_fn_pf_file_write)(int, int, int, int, int, int),
-           (*fk_fn_ui_click_dispatch)(int, int, int, int, int, int), (*fk_fn_res_string_get)(int, int, int, int, int, int), (*fk_fn_text_char_width)(int, int, int, int, int, int),
+           (*fk_fn_ui_click_dispatch)(int, int, int, int, int, int), (*fk_fn_res_string_get)(int, int, int, int, int, int), (*fk_fn_res_get)(int, int, int, int, int, int), (*fk_fn_text_char_width)(int, int, int, int, int, int),
            (*fk_fn_level_find_cell_object)(int, int, int, int, int, int), (*fk_fn_level_door_open_state)(int, int, int, int, int, int);
 extern int fk_ret_pf_file_open_rw, fk_ret_pf_file_create, fk_ret_pf_ticks;
 
@@ -55,6 +55,8 @@ static int h_open(int name, int b, int c, int d, int e, int f)
 }
 static int h_seek(int off, int whence, int fd, int d, int e, int f) { fpos = off; return off; }
 static int h_read(int buf, int n, int fd, int d, int e, int f) { memcpy((void *)buf, fimg + fpos, (unsigned)n); fpos += n; return n; }
+static int fontdata[2 + 64];
+static int h_res(int a, int b, int c, int d, int e, int f) { return (int)fontdata; }   /* the font block: notes are drawn through *(int *)font (res_get must not return null) */
 static int h_cw(int c, int font, int x, int d, int e, int f) { return 5; }
 static int h_str(int buf, int n, int c, int d, int e, int f) { sprintf((char *)buf, "T%d", n); return 0; }
 static int h_obj(int x, int y, int c, int d, int e, int f) { return (x + y) % 3 == 0; }
@@ -106,6 +108,7 @@ static void map(int w, int h, int fill)
 int main(void)
 {
     int i, j, k, n; char s[100]; unsigned char *d; FILE *fp;
+    fontdata[0] = 0x777; fk_fn_res_get = h_res;
     t_stub_counting = 1; g_res_base_hud = 1000; g_crlf[0] = '\r'; g_crlf[1] = '\n'; strcpy(g_level_work_path, "WORK\\LEV000.DAT");
     fk_fn_mem_alloc = h_alloc; fk_fn_pf_file_write = h_write; fk_fn_pf_file_open_read = h_open; fk_fn_pf_file_seek = h_seek; fk_fn_pf_file_read = h_read; fk_fn_text_char_width = h_cw;
     fk_fn_res_string_get = h_str; fk_fn_mouse_poll_buttons = h_poll; fk_fn_pf_key_get = h_key; fk_fn_ui_click_dispatch = h_disp; fk_fn_level_find_cell_object = h_obj; fk_fn_level_door_open_state = h_door;

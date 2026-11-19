@@ -116,7 +116,7 @@ void gfx_page_show_with_item(int a, int b, int c) { lg("gfx_page_show_with_item"
 void hud_msg_post(char *s) { lg_s("hud_msg_post", s); }
 void snd_sfx_queue(int a, int b, int c, int d) { lg("snd_sfx_queue", 4, a, b, c, d); }
 void thrown_item_throw(int a, int b, int c, int d) { lg("thrown_item_throw", 4, a, b, c, d); }
-int spell_cast(char *sp, int who) { lg("spell_cast", 2, sp ? sp[0] : -1, who); return cast_result; }
+int spell_cast(char *sp, int who) { lg("spell_cast", 2, (int)sp, who); return cast_result; }   /* item_use_hand passes the spell NUMBER (0 .. 0x83) as the pointer: logged as it is */
 void floor_item_drop(int a, int b, int c, int d, int e, int f, int g) { lg("floor_item_drop", 7, a, b, c, d, e, f, g); }
 void clock_state_push(int a) { lg("clock_state_push", 1, a); }
 

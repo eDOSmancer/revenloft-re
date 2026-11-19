@@ -1,4 +1,4 @@
-# items3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4653c01276cf
+# items3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 8736403d27c1
 region m33df0.data                           1
 cooling down id=3d hand=0 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=303798b1 hands=61,-1,-1 cool=5,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
    log calls=1: clock_state_push(0)
@@ -53,131 +53,131 @@ scroll id=115 hand=1 pend=21 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,
 scroll id=128 hand=0 pend=21 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=9aa6ecb9 hands=296,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
    log calls=1: clock_state_push(0)
 scroll id=a7 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T66] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(-1,1) res_string_get(66) hud_msg_post("BETA CASTS T66")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(66) hud_msg_post("BETA CASTS T66")
 scroll id=a8 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T67] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(202,1) res_string_get(67) hud_msg_post("BETA CASTS T67")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(1,1) res_string_get(67) hud_msg_post("BETA CASTS T67")
 scroll id=a9 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T68] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(68) hud_msg_post("BETA CASTS T68")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(2,1) res_string_get(68) hud_msg_post("BETA CASTS T68")
 scroll id=aa hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T69] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(69) hud_msg_post("BETA CASTS T69")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(3,1) res_string_get(69) hud_msg_post("BETA CASTS T69")
 scroll id=ab hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T70] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(14,1) res_string_get(70) hud_msg_post("BETA CASTS T70")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(4,1) res_string_get(70) hud_msg_post("BETA CASTS T70")
 scroll id=ac hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T71] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(0,1) res_string_get(71) hud_msg_post("BETA CASTS T71")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(5,1) res_string_get(71) hud_msg_post("BETA CASTS T71")
 scroll id=ad hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T72] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(112,1) res_string_get(72) hud_msg_post("BETA CASTS T72")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(6,1) res_string_get(72) hud_msg_post("BETA CASTS T72")
 scroll id=ae hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T76] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(112,1) res_string_get(76) hud_msg_post("BETA CASTS T76")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(10,1) res_string_get(76) hud_msg_post("BETA CASTS T76")
 scroll id=af hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T77] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(77) hud_msg_post("BETA CASTS T77")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(11,1) res_string_get(77) hud_msg_post("BETA CASTS T77")
 scroll id=b0 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T78] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(14,1) res_string_get(78) hud_msg_post("BETA CASTS T78")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(12,1) res_string_get(78) hud_msg_post("BETA CASTS T78")
 scroll id=b1 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T79] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(79) hud_msg_post("BETA CASTS T79")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(13,1) res_string_get(79) hud_msg_post("BETA CASTS T79")
 scroll id=b2 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T80] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(112,1) res_string_get(80) hud_msg_post("BETA CASTS T80")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(14,1) res_string_get(80) hud_msg_post("BETA CASTS T80")
 scroll id=b3 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T81] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(81) hud_msg_post("BETA CASTS T81")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(15,1) res_string_get(81) hud_msg_post("BETA CASTS T81")
 scroll id=b4 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T86] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(84,1) res_string_get(86) hud_msg_post("BETA CASTS T86")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(20,1) res_string_get(86) hud_msg_post("BETA CASTS T86")
 scroll id=b5 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T87] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(255,1) res_string_get(87) hud_msg_post("BETA CASTS T87")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(21,1) res_string_get(87) hud_msg_post("BETA CASTS T87")
 scroll id=b6 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T88] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(0,1) res_string_get(88) hud_msg_post("BETA CASTS T88")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(22,1) res_string_get(88) hud_msg_post("BETA CASTS T88")
 scroll id=b7 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T89] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(240,1) res_string_get(89) hud_msg_post("BETA CASTS T89")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(23,1) res_string_get(89) hud_msg_post("BETA CASTS T89")
 scroll id=b8 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T90] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(96,1) res_string_get(90) hud_msg_post("BETA CASTS T90")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(24,1) res_string_get(90) hud_msg_post("BETA CASTS T90")
 scroll id=b9 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T91] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(202,1) res_string_get(91) hud_msg_post("BETA CASTS T91")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(25,1) res_string_get(91) hud_msg_post("BETA CASTS T91")
 scroll id=d3 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T91] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(202,1) res_string_get(91) hud_msg_post("BETA CASTS T91")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(25,1) res_string_get(91) hud_msg_post("BETA CASTS T91")
 scroll id=ba hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T92] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(92) hud_msg_post("BETA CASTS T92")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(26,1) res_string_get(92) hud_msg_post("BETA CASTS T92")
 scroll id=bb hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T93] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(93) hud_msg_post("BETA CASTS T93")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(27,1) res_string_get(93) hud_msg_post("BETA CASTS T93")
 scroll id=bc hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T94] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(96,1) res_string_get(94) hud_msg_post("BETA CASTS T94")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(28,1) res_string_get(94) hud_msg_post("BETA CASTS T94")
 scroll id=bd hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T95] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(202,1) res_string_get(95) hud_msg_post("BETA CASTS T95")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(29,1) res_string_get(95) hud_msg_post("BETA CASTS T95")
 scroll id=be hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T96] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(96) hud_msg_post("BETA CASTS T96")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(30,1) res_string_get(96) hud_msg_post("BETA CASTS T96")
 scroll id=bf hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T97] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(97) hud_msg_post("BETA CASTS T97")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(31,1) res_string_get(97) hud_msg_post("BETA CASTS T97")
 scroll id=c0 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T98] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(165,1) res_string_get(98) hud_msg_post("BETA CASTS T98")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(32,1) res_string_get(98) hud_msg_post("BETA CASTS T98")
 scroll id=c1 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T99] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(254,1) res_string_get(99) hud_msg_post("BETA CASTS T99")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(33,1) res_string_get(99) hud_msg_post("BETA CASTS T99")
 scroll id=c2 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T106] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(85,1) res_string_get(106) hud_msg_post("BETA CASTS T106")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(40,1) res_string_get(106) hud_msg_post("BETA CASTS T106")
 scroll id=c3 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T107] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(255,1) res_string_get(107) hud_msg_post("BETA CASTS T107")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(41,1) res_string_get(107) hud_msg_post("BETA CASTS T107")
 scroll id=c4 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T116] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(116) hud_msg_post("BETA CASTS T116")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(50,1) res_string_get(116) hud_msg_post("BETA CASTS T116")
 scroll id=c5 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T117] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(117) hud_msg_post("BETA CASTS T117")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(51,1) res_string_get(117) hud_msg_post("BETA CASTS T117")
 scroll id=c6 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T118] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(128,1) res_string_get(118) hud_msg_post("BETA CASTS T118")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(52,1) res_string_get(118) hud_msg_post("BETA CASTS T118")
 scroll id=c7 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T119] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(206,1) res_string_get(119) hud_msg_post("BETA CASTS T119")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(53,1) res_string_get(119) hud_msg_post("BETA CASTS T119")
 scroll id=c8 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T120] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(120) hud_msg_post("BETA CASTS T120")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(54,1) res_string_get(120) hud_msg_post("BETA CASTS T120")
 scroll id=c9 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T121] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(121) hud_msg_post("BETA CASTS T121")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(55,1) res_string_get(121) hud_msg_post("BETA CASTS T121")
 scroll id=ca hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T146] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(128,1) res_string_get(146) hud_msg_post("BETA CASTS T146")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(80,1) res_string_get(146) hud_msg_post("BETA CASTS T146")
 scroll id=cb hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T147] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(203,1) res_string_get(147) hud_msg_post("BETA CASTS T147")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(81,1) res_string_get(147) hud_msg_post("BETA CASTS T147")
 scroll id=cc hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T148] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(148) hud_msg_post("BETA CASTS T148")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(82,1) res_string_get(148) hud_msg_post("BETA CASTS T148")
 scroll id=cd hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T149] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(149) hud_msg_post("BETA CASTS T149")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(83,1) res_string_get(149) hud_msg_post("BETA CASTS T149")
 scroll id=ce hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T150] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(204,1) res_string_get(150) hud_msg_post("BETA CASTS T150")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(84,1) res_string_get(150) hud_msg_post("BETA CASTS T150")
 scroll id=cf hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T151] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(18,1) res_string_get(151) hud_msg_post("BETA CASTS T151")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(85,1) res_string_get(151) hud_msg_post("BETA CASTS T151")
 scroll id=d0 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T152] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(89,1) res_string_get(152) hud_msg_post("BETA CASTS T152")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(86,1) res_string_get(152) hud_msg_post("BETA CASTS T152")
 scroll id=d1 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T156] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(0,1) res_string_get(156) hud_msg_post("BETA CASTS T156")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(90,1) res_string_get(156) hud_msg_post("BETA CASTS T156")
 scroll id=d2 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T157] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(240,1) res_string_get(157) hud_msg_post("BETA CASTS T157")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(91,1) res_string_get(157) hud_msg_post("BETA CASTS T157")
 scroll id=d4 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T159] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(203,1) res_string_get(159) hud_msg_post("BETA CASTS T159")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(93,1) res_string_get(159) hud_msg_post("BETA CASTS T159")
 scroll id=d5 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T160] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(160) hud_msg_post("BETA CASTS T160")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(94,1) res_string_get(160) hud_msg_post("BETA CASTS T160")
 scroll id=d6 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T161] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(161) hud_msg_post("BETA CASTS T161")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(95,1) res_string_get(161) hud_msg_post("BETA CASTS T161")
 scroll id=d7 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T166] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(96,1) res_string_get(166) hud_msg_post("BETA CASTS T166")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(100,1) res_string_get(166) hud_msg_post("BETA CASTS T166")
 scroll id=d8 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T167] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(204,1) res_string_get(167) hud_msg_post("BETA CASTS T167")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(101,1) res_string_get(167) hud_msg_post("BETA CASTS T167")
 scroll id=d9 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T168] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(168) hud_msg_post("BETA CASTS T168")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(102,1) res_string_get(168) hud_msg_post("BETA CASTS T168")
 scroll id=da hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T169] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(169) hud_msg_post("BETA CASTS T169")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(103,1) res_string_get(169) hud_msg_post("BETA CASTS T169")
 scroll id=db hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T170] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(224,1) res_string_get(170) hud_msg_post("BETA CASTS T170")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(104,1) res_string_get(170) hud_msg_post("BETA CASTS T170")
 scroll id=dc hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T176] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(89,1) res_string_get(176) hud_msg_post("BETA CASTS T176")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(110,1) res_string_get(176) hud_msg_post("BETA CASTS T176")
 scroll id=dd hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T177] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(12,1) res_string_get(177) hud_msg_post("BETA CASTS T177")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(111,1) res_string_get(177) hud_msg_post("BETA CASTS T177")
 scroll id=de hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T178] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(0,1) res_string_get(178) hud_msg_post("BETA CASTS T178")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(112,1) res_string_get(178) hud_msg_post("BETA CASTS T178")
 scroll id=df hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T179] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(204,1) res_string_get(179) hud_msg_post("BETA CASTS T179")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(113,1) res_string_get(179) hud_msg_post("BETA CASTS T179")
 scroll id=e0 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T186] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(2,1) res_string_get(186) hud_msg_post("BETA CASTS T186")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(120,1) res_string_get(186) hud_msg_post("BETA CASTS T186")
 scroll id=e1 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T187] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(187) hud_msg_post("BETA CASTS T187")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(121,1) res_string_get(187) hud_msg_post("BETA CASTS T187")
 scroll id=e2 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T188] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(148,1) res_string_get(188) hud_msg_post("BETA CASTS T188")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(122,1) res_string_get(188) hud_msg_post("BETA CASTS T188")
 scroll id=e3 hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T196] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(0,1) res_string_get(196) hud_msg_post("BETA CASTS T196")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(130,1) res_string_get(196) hud_msg_post("BETA CASTS T196")
 scroll id=e4 hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T197] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(240,1) res_string_get(197) hud_msg_post("BETA CASTS T197")
+   log calls=6: clock_state_push(0) party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(131,1) res_string_get(197) hud_msg_post("BETA CASTS T197")
 scroll id=12d hand=1 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[BETA CASTS T189] mon0=1c7ec6e5 world=1
-   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(252,1) res_string_get(189) hud_msg_post("BETA CASTS T189")
+   log calls=6: clock_state_push(0) party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(123,1) res_string_get(189) hud_msg_post("BETA CASTS T189")
 scroll id=1e5 hand=0 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=1a40be42 hands=485,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
    log calls=1: clock_state_push(0)
 item id=7f hand=0 pend=0 dirty=0100 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=f089a600 hands=-1,-1,-1 cool=0,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1

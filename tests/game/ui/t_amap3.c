@@ -27,7 +27,7 @@ extern int g_automap_level, g_draw_page, g_automap_origin_col, g_automap_origin_
 extern short g_mouse, g_mouse_col; extern unsigned char g_gfx_show_page;
 extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
 extern int (*fk_fn_pf_key_get)(int, int, int, int, int, int), (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_text_char_width)(int, int, int, int, int, int),
-           (*fk_fn_text_width_n)(int, int, int, int, int, int), (*fk_fn_res_string_get)(int, int, int, int, int, int), (*fk_fn_gfx_grab_sprite)(int, int, int, int, int, int);
+           (*fk_fn_text_width_n)(int, int, int, int, int, int), (*fk_fn_res_string_get)(int, int, int, int, int, int), (*fk_fn_res_get)(int, int, int, int, int, int), (*fk_fn_gfx_grab_sprite)(int, int, int, int, int, int);
 extern int fk_ret_pf_ticks, fk_ret_gfx_grab_sprite;
 
 static int keys[40], nkeys, kpos; static short polls[40][3]; static int npolls, ppos, exhausted;
@@ -37,6 +37,8 @@ static int h_poll(int a, int b, int c, int d, int e, int f)
     if (ppos >= npolls) { exhausted++; g_mouse = g_automap_note_btn_x0; g_mouse_col = g_automap_note_btn_y0; return 1; }
     g_mouse = polls[ppos][1]; g_mouse_col = polls[ppos][2]; return polls[ppos++][0];
 }
+static int fontdata[2 + 64];
+static int h_res(int a, int b, int c, int d, int e, int f) { return (int)fontdata; }   /* the font block: notes are drawn through *(int *)font (res_get must not return null) */
 static int h_cw(int c, int font, int x, int d, int e, int f) { return 10; }
 static int h_tw(int s, int font, int n, int d, int e, int f) { return n * 5; }
 static int h_str(int buf, int n, int c, int d, int e, int f) { sprintf((char *)buf, "S%d", n); return 0; }
@@ -59,6 +61,7 @@ static void clearnotes(void) { memset(g_automap_notes, 0, sizeof g_automap_notes
 int main(void)
 {
     int i, k; char s[80]; unsigned char img[8]; int bx, by, dx, dy;
+    fontdata[0] = 0x777; fk_fn_res_get = h_res;
     t_stub_counting = 1; g_res_base_hud = 1000;
     fk_fn_pf_key_get = h_key; fk_fn_mouse_poll_buttons = h_poll; fk_fn_text_char_width = h_cw; fk_fn_text_width_n = h_tw; fk_fn_res_string_get = h_str; fk_fn_gfx_grab_sprite = h_grab;
     t_line("button rects note %d..%d x %d..%d, delete %d..%d x %d..%d", g_automap_note_btn_x0, g_automap_note_btn_x1, g_automap_note_btn_y0, g_automap_note_btn_y1,
