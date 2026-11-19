@@ -138,6 +138,7 @@ lib  remove   CLIB3S.LIB
 lib  seg386   CLIB3S.LIB
 # 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
 c    dice     src/core/dice.c                              -3s -ox -oe -oa -ot -w0
+c    rng      src/core/rng.c                               -3s -ox -oe -oa -ot -w0
 c    strconv  src/core/strconv.c                           -3s -ox -oe -oa -ot -w0
 c    irq      src/platform/dos/irq.c                       -3s -ox -oe -ot -w0
 c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0

@@ -124,6 +124,12 @@ def _defining_file(prog, name):
         name = back.get(name, name)
     return idx.get(name)
 
+NEW_FILES = ('src/core/rng.c',)          # files made in phase 3 (no fragment markers): the modular configuration's own object
+
+def rng_objects(prog):
+    """[(object, None)] of src/core/rng.c (step 3.4) in the modular link of prog"""
+    return [(o, None) for o, k, src in _objects_txt(prog) if src == ['src/core/rng.c']]
+
 def link_objects(item, prog, replacing=False):
     """[(object, module or None)] for a game item of a manifest (`src/...` source file or a function / object name) in
     the selected configuration: exact - the original module objects holding the file's fragments (or the name's
@@ -140,6 +146,7 @@ def link_objects(item, prog, replacing=False):
         return [(m, m) for m in mods]
     if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
     mods = fragments.file_modules(f, P)
+    if not mods and f in NEW_FILES: return rng_objects(prog) if f == 'src/core/rng.c' else []     # made in phase 3: no fragments, its own object only
     if not mods: return []                                   # a file of the other program (twin tests name both)
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
@@ -331,7 +338,7 @@ def prepare(t, prog, cfg, root, libs):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
         open(os.path.join(d, dst), 'w').write(txt); return txt
-    define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % define
+    define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % (define + (' -drand=rng_next -dsrand=rng_seed' if CONFIG == 'modular' else ''))
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
@@ -359,6 +366,12 @@ def prepare(t, prog, cfg, root, libs):
     # stubs, stub table, regions
     have = libpublics(prog, cfg, libs) | asmpub; want = []
     for s in srcs + [open(os.path.join(TESTS, 't.c')).read()]: have |= defined_in_source(s)
+    if CONFIG == 'modular':      # step 3.4: the game's code calls rng_seed / rng_next (src/core/rng.c) where the reference calls srand / rand;
+        for o, m in rng_objects(prog):       # the drivers and fakes keep calling srand / rand (cc: -drand=rng_next -dsrand=rng_seed)
+            src = os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ')
+            if not os.path.exists(src): raise SystemExit('%s: no object %s (run %s first)' % (t.name, src, MAKE[CONFIG]))
+            if o.upper() + '.OBJ' not in files:
+                shutil.copy(src, os.path.join(d, o.upper() + '.OBJ')); modobjs.append((o, m)); files.append(o.upper() + '.OBJ')
     pubs = {}
     for o, m in modobjs:
         pub, ext = names(os.path.join(d, o.upper() + '.OBJ')); pubs[o] = pub; have |= pub; want += ext

@@ -116,6 +116,7 @@ lib  qwrite   CLIB3S.LIB
 lib  dosseg   CLIB3S.LIB
 # 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
 c    dice     src/core/dice.c                              -3s -s -of+ -ot -d1+ -ol -w0
+c    rng      src/core/rng.c                               -3s -s -of+ -ot -d1+ -ol -w0
 c    strconv  src/core/strconv.c                           -3s -s -of+ -ot -d1+ -ol -w0
 c    file     src/platform/dos/file.c                      -3s -s -of+ -ot -d1+ -ol -w0
 c    irq      src/platform/dos/irq.c                       -3s -s -of+ -ot -d1+ -ol -w0
