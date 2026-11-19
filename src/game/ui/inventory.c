@@ -1058,7 +1058,7 @@ int container_put_item(int member, int slot, int item, int identified)
 #define party_records ((struct party_member *)&g_party)
 
 extern void res_string_get(char *, int);
-extern unsigned pf_ticks(void);
+extern unsigned clock_ticks(void);
 extern char g_text_buf[];
 extern unsigned char g_mage_max_spells_by_int[];
 
@@ -1090,7 +1090,7 @@ int member_scribe_scroll(int member, int scroll)
         res_string_get(g_text_buf, string_id);
         strcat(g_text_buf, g_spell_scribed);
         g_desc_msg_active = 1;
-        g_desc_msg_until = pf_ticks() + 0x36;
+        g_desc_msg_until = clock_ticks() + 0x36;
         inventory_describe_item(g_held_item, g_held_item_flag);
         party_records[member].mage_spell[spell_level][index].memorised = 0;
         party_records[member].mage_spell[spell_level][index].left = 0;
@@ -1099,7 +1099,7 @@ int member_scribe_scroll(int member, int scroll)
         sprintf(g_text_buf, g_spell_already_known);
     }
     g_desc_msg_active = 1;
-    { unsigned until; until = pf_ticks() + 0x36; g_desc_msg_until = until; } /* STANDIN: the time through a named temp - one more in-block node ahead of the -oa memory nodes puts the hoisted spell level * 10 ahead of the index (index to the frame as in the original) */
+    { unsigned until; until = clock_ticks() + 0x36; g_desc_msg_until = until; } /* STANDIN: the time through a named temp - one more in-block node ahead of the -oa memory nodes puts the hoisted spell level * 10 ahead of the index (index to the frame as in the original) */
     inventory_describe_item(g_held_item, g_held_item_flag);
     return 0;
 }
@@ -1745,7 +1745,7 @@ void debug_pick_item(void)
    item on the floor at the party position (floor_item_drop); a description message (the scribe result) is cleared and
    the held item described again once its time (g_desc_msg_until) has passed; then pending clicks are dispatched. The
    clock state is saved on entry and restored on exit. */
-extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned pf_ticks(void);
+extern void clock_state_push(int), floor_item_drop(int, int, int, int, int, int, int), ui_click_dispatch(void), clock_state_pop(void); extern int pf_key_peek(void); extern unsigned clock_ticks(void);
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int g_party_x, g_party_y;
 void inventory_loop(void)
 {
@@ -1757,7 +1757,7 @@ void inventory_loop(void)
         if (pf_key_peek() == 0x44 && g_held_item != -1)
             floor_item_drop(0x80, g_held_item, g_held_item_flag, g_party_x, g_party_y, 1, 1);
         if (g_desc_msg_active) {
-            if (pf_ticks() > g_desc_msg_until) {
+            if (clock_ticks() > g_desc_msg_until) {
                 g_desc_msg_until = 0;
                 g_desc_msg_active = 0;
                 inventory_describe_item(g_held_item, g_held_item_flag);

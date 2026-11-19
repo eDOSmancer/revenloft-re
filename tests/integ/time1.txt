@@ -1,0 +1,109 @@
+# CODE.2 time through the main loop (docs/REFACTOR.md 6.4, step 3.3: "N frames -> clock values, time of day, expired
+# effects"): from the start of world1 (CHARS of chars1), generator pinned.  The fake's pf_ticks is the virtual clock
+# (+1 per read, the game's tick hook clock_tick_hook runs per tick), so every value below is a function of the frames
+# run.  Per part: the raw tick (g_ticks), the game clock, the time of day, the hour and effect marks of
+# clock_advance_time, the effect phase, the frame mark, the message deadline.  Parts: plain frames; the hour roll-over
+# (0x438 game ticks per hour; the hour mark set back to just short of one hour, then the 23 -> 0 roll-over at
+# midnight); the half-hour poison / disease period (0x21c); a hand lock timer armed through hud_set_hand_cooldown and
+# expired by party_expire_hand_timers (the party's CRC before arming, armed, and after expiry); a message posted
+# through hud_msg_post (the text the pointer g_msg_poison holds) and expired by hud_msg_expire; the game clock frozen by clock_state_push(0) and run again.
+# covers: game_main_loop clock_tick_hook clock_game_ticks clock_advance_time party_expire_hand_timers party_expire_effects hud_msg_post hud_msg_expire sys_frame_mark sys_wait_ticks clock_state_push clock_state_pop
+# reaches: game_main_loop clock_advance_time party_expire_effects party_expire_hand_timers
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+srand 1234
+frames 20
+note after 20 frames
+val ticks g_ticks 4
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+val effmark g_clock_effect_mark 4
+val phase g_effect_tick_phase 4
+val framemark g_frame_mark_tick 4
+dump
+frames 30
+note after 50 frames
+val ticks g_ticks 4
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+val effmark g_clock_effect_mark 4
+val phase g_effect_tick_phase 4
+note hour roll-over: game clock 0x20000, hour mark 0x1fbd0 (0x430 back), effect mark 0x20000, 12 o'clock
+set g_game_clock 4 0x20000
+set g_clock_hour_mark 4 0x1fbd0
+set g_clock_effect_mark 4 0x20000
+set g_time_of_day 4 0xc0000
+frames 1
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+frames 1
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+frames 3
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+dump
+note three hours at once: the hour mark 0xcb0 back
+set g_clock_hour_mark 4 0x1f350
+frames 1
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+note midnight: 23 o'clock, hour mark 0x438 back
+set g_time_of_day 4 0x170000
+set g_clock_hour_mark 4 0x1fbc8
+frames 1
+val gameclock g_game_clock 4
+val tod g_time_of_day 4
+val hourmark g_clock_hour_mark 4
+dump
+note poison / disease period: the effect mark 0x21c back, then 0x21d back
+set g_clock_effect_mark 4 0x1fde4
+frames 1
+val effmark g_clock_effect_mark 4
+val phase g_effect_tick_phase 4
+set g_clock_effect_mark 4 0x1fd00
+frames 1
+val gameclock g_game_clock 4
+val effmark g_clock_effect_mark 4
+val phase g_effect_tick_phase 4
+dump
+note hand lock timer of member 0, hand 0: 40 game ticks
+crc party g_party 0x920
+call hud_set_hand_cooldown 0 0 0 40
+crc party g_party 0x920
+val gameclock g_game_clock 4
+frames 2
+crc party g_party 0x920
+val gameclock g_game_clock 4
+frames 30
+crc party g_party 0x920
+val gameclock g_game_clock 4
+dump
+note message deadline: posted, then expired
+call hud_msg_post g_msg_poison/4
+val msgtick g_msg_expire_tick 4
+val ticks g_ticks 4
+frames 5
+val msgtick g_msg_expire_tick 4
+frames 60
+val msgtick g_msg_expire_tick 4
+val ticks g_ticks 4
+note the game clock frozen and run again
+call clock_state_push 0
+val gameclock g_game_clock 4
+frames 10
+val gameclock g_game_clock 4
+call clock_state_pop
+frames 10
+val gameclock g_game_clock 4
+val ticks g_ticks 4
+dump
+call exit 77

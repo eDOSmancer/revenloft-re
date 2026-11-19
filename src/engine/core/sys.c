@@ -100,16 +100,16 @@ extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pa
 /* @fragment CODE1:m184d0:19 */
 
 /* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */
-extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
-void sys_frame_mark(void) { g_frame_mark_tick = pf_ticks(); }
+extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
+void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
 /* @modular CODE2 */
 extern void sys_fatal(char *msg);
 extern void sys_fatal(char *msg);
 /* @fragment CODE2:m3e340:21 */
 
-extern unsigned pf_ticks(void); extern unsigned g_frame_mark_tick;
+extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
 /* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */
-void sys_frame_mark(void) { g_frame_mark_tick = pf_ticks(); }
+void sys_frame_mark(void) { g_frame_mark_tick = clock_ticks(); }
 /* @fragment CODE1:m184d0:20 */
 
 /* Waits until `ticks` ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
@@ -120,22 +120,22 @@ void sys_frame_mark(void) { g_frame_mark_tick = pf_ticks(); }
    STANDIN: the frame mark is an int that is read and cleared through unsigned views, as in the original. */
 extern void sys_poll_quit(void); extern int pf_key_pending(void), pf_key_get(void), mouse_present(void); extern short *mouse_read_status(void);
 
-int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; if (((unsigned)g_frame_mark_tick)) deadline = ((unsigned)g_frame_mark_tick) + ticks; else deadline = ticks + pf_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { (*(unsigned *)&g_frame_mark_tick) = 0; return pf_key_get(); } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; (*(unsigned *)&g_frame_mark_tick) = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { (*(unsigned *)&g_frame_mark_tick) = 0; return 0x1f0; } } while (pf_ticks() < deadline); (*(unsigned *)&g_frame_mark_tick) = 0; return 0; }
+int sys_wait_ticks(int ticks, int flags) { unsigned deadline; short *status; int buttons; if (((unsigned)g_frame_mark_tick)) deadline = ((unsigned)g_frame_mark_tick) + ticks; else deadline = ticks + clock_ticks(); if (flags & WAIT_RETURN) flags &= ~WAIT_RETURN; do { sys_poll_quit(); if ((flags & WAIT_KEY) && pf_key_pending()) { (*(unsigned *)&g_frame_mark_tick) = 0; return pf_key_get(); } if ((flags & WAIT_MOUSE) && mouse_present() && *(status = mouse_read_status())) { buttons = *status; while (*mouse_read_status()) ; (*(unsigned *)&g_frame_mark_tick) = 0; return buttons + 0x1f8; } if (flags & WAIT_RETURN) { (*(unsigned *)&g_frame_mark_tick) = 0; return 0x1f0; } } while (clock_ticks() < deadline); (*(unsigned *)&g_frame_mark_tick) = 0; return 0; }
 /* @fragment CODE2:m3e340:22 */
 
-#define pf_ticks ((int (*)(void))pf_ticks)
+#define clock_ticks ((int (*)(void))clock_ticks)
 extern int pf_key_pending(void), pf_key_get(void); extern short *mouse_read_status(void); 
 
 /* Waits until ticks ticks have passed since the last sys_frame_mark (or since now, if none) or until an input event
    asked for by flags (1 key, 2 mouse button; 4 return at once): returns the key code, 0x1f8 + button bits (after waiting for the
    release), 0x1f0 for "return at once", or 0 on timeout.  The frame mark is cleared.  Polls the quit key meanwhile.
    NOTE (original behaviour): flag 4 is cleared before the loop, so the "return at once" result 0x1f0 is never produced.
-   STANDIN: the macro casts pf_ticks to return int. */
+   STANDIN: the macro casts clock_ticks to return int. */
 int sys_wait_ticks(unsigned ticks, int flags)
 {
     unsigned deadline; int buttons; short *status;
     if (g_frame_mark_tick) deadline = g_frame_mark_tick + ticks;
-    else deadline = ticks + pf_ticks();
+    else deadline = ticks + clock_ticks();
     if (flags & 4) flags &= ~4;
     do {
         sys_poll_quit();
@@ -156,7 +156,7 @@ int sys_wait_ticks(unsigned ticks, int flags)
             g_frame_mark_tick = 0;
             return 0x1f0;
         }
-    } while (pf_ticks() < deadline);
+    } while (clock_ticks() < deadline);
     g_frame_mark_tick = 0;
     return 0;
 }
@@ -167,7 +167,7 @@ struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count; extern struct res_group *g_res_groups;
 /* @fragment CODE2:m3e340:23 */
 
-#undef pf_ticks
+#undef clock_ticks
 extern int sys_wait_ticks(unsigned t, int flags);
 void sound(unsigned); void nosound(void); 
 /* @fragment CODE1:m184d0:22 CODE2:m3e340:24 */

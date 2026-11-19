@@ -1,5 +1,6 @@
 # CODE.1 character creation through the fake mouse and keyboard (tests/fake/script/script.h): two characters in slots 1
 # reaches: main chargen_main_loop chargen_init chargen_finish_and_exit
+# covers: main
 # and 2, then "back" on the menu, which writes CHARS and exits with code 10.  Positions are the game's (x = row,
 # y = column) at the centres of the cards of the hit-test table g_card_pos (m10010).
 # slot 1: menu card 2 (empty slot 0) / sex card 2 / race card 0 / class card 0 / alignment card 0

@@ -1234,7 +1234,7 @@ void chargen_step_portrait(void)
 #undef gfx_set_draw_page
 #define PARTY_CHARS ((char *)g_chargen_party)
 void *memset(void *, int, unsigned);
-extern unsigned pf_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
+extern unsigned clock_ticks(void); extern void text_set_pos(int, int), gfx_set_draw_page(int), pf_video_fill_rect(int, int, int, int, int), cursor_flip_page_copy_rect(int, int, int, int, int), cursor_flip_page(int), text_draw_centred(int, int, int, char *, int);
 extern int pf_key_get(void), text_width(char *, int), text_char_width(int, int);
 
 /* Lets the player type the name of the current member into the name field at (x, 0x88): up to `max_chars` characters
@@ -1246,7 +1246,7 @@ void chargen_edit_name(int x, int max_chars) {
     unsigned blink_deadline;
     int text_w;
     blink_on = 1;
-    pf_ticks();
+    clock_ticks();
     key_or_col = 0;
     length = 0;
     memset(PARTY_CHARS + g_chargen_slot * MEMBER_SIZE, 0, 0x10);
@@ -1256,14 +1256,14 @@ void chargen_edit_name(int x, int max_chars) {
         gfx_set_draw_page(g_draw_page);
         key_or_col = text_get_col(); /* the cursor column; key_or_col holds the key code again after pf_key_get */
         pf_video_fill_rect(x, key_or_col, 10, 1, 0);
-        blink_deadline = pf_ticks() + 9;
+        blink_deadline = clock_ticks() + 9;
         cursor_flip_page_copy_rect(*(int *)&g_draw_page, x, 0x88, 10, 0x30);
     top:
         g_draw_page ^= 1;
     poll:
         if (pf_key_peek()) goto got;
-        if (blink_deadline >= pf_ticks()) goto poll;
-        blink_deadline = pf_ticks() + 9;
+        if (blink_deadline >= clock_ticks()) goto poll;
+        blink_deadline = clock_ticks() + 9;
         *(char *)&blink_on ^= 1; /* STANDIN: byte-wise toggle of the int flag */
         gfx_set_draw_page(g_draw_page);
         if (blink_on) pf_video_fill_rect(x, key_or_col, 10, 1, 0); else pf_video_fill_rect(x, key_or_col, 10, 1, 0x5f);

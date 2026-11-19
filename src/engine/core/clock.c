@@ -33,12 +33,12 @@ extern unsigned char g_clock_state_stack[16];
 #define MOVE_PANEL_COL1 0xc3
 /* Timer interrupt hook, once per raw tick: runs a deferred click (see mouse_event_callback) once its deadline has
    passed, and counts the game clock while it is running. */
-extern unsigned pf_ticks(void); extern void ui_click_push(int, int, int);
+extern unsigned clock_ticks(void); extern void ui_click_push(int, int, int);
 extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_clock_running, g_game_clock;
 void clock_tick_hook(void)
 {
     if (g_click_defer_pending) {
-        if (pf_ticks() > g_click_defer_deadline) {
+        if (clock_ticks() > g_click_defer_deadline) {
             ui_click_push(g_click_defer_row, g_click_defer_col, 2);
             g_click_defer_pending = 0;
         }

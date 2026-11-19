@@ -51,8 +51,9 @@ extern void clock_on_tick(void), kbd_on_key(int);   /* the logic halves: src/eng
 int pf_ticks(void) { return g_ticks; }
 /* @fragment CODE1:m17f50:4 */
 
-/* Timer interrupt (IRQ 0) handler, the hardware shell (step 3.2a): the tick itself (count, application tick hook)
-   is clock_on_tick (src/engine/input/hwevent.c); the shell chains to the previous handler on every tick. */
+/* Timer interrupt (IRQ 0) handler, the hardware shell (step 3.2a): the tick itself (count, the registered tick hook)
+   is the engine clock's clock_on_tick (src/engine/core/engtick.c); the shell chains to the previous handler on every
+   tick. */
 void __interrupt __far irq_timer_handler(void)
 {
     clock_on_tick();
@@ -60,9 +61,9 @@ void __interrupt __far irq_timer_handler(void)
 }
 /* @fragment CODE2:m40700:4 */
 
-/* Timer interrupt (IRQ0) handler, the hardware shell (step 3.2a): the tick itself (count, the per-tick game routine
-   clock_tick_hook) is clock_on_tick (src/engine/input/hwevent.c); the shell chains to the previous handler on every
-   tick. */
+/* Timer interrupt (IRQ0) handler, the hardware shell (step 3.2a): the tick itself (count, the registered tick hook:
+   the game's clock_tick_hook) is the engine clock's clock_on_tick (src/engine/core/engtick.c); the shell chains to the
+   previous handler on every tick. */
 void __interrupt __far irq_timer_handler(void)
 {
     clock_on_tick();

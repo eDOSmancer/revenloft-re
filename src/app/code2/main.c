@@ -1,4 +1,5 @@
 /* @modular CODE2 */
+extern void clock_set_tick_hook(void (*)(void)), clock_tick_hook(void);   /* the engine clock: src/engine/core/engtick.c */
 #include "farproc.h"
 #include "records.h"
 extern int g_quest_flags[8];
@@ -296,7 +297,7 @@ void view_redraw_screen(void)
 #undef Q2
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); extern int pf_ticks(void), pf_key_peek(void);
+extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); extern int clock_ticks(void), pf_key_peek(void);
 extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char g_msg_text[2048], *g_msg_game_paused; extern short g_pause_requested;
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
@@ -306,14 +307,14 @@ void game_pause(void)
     g_world_active = 0;
     clock_state_push(0);
     s = g_msg_game_paused;
-    g_msg_expire_tick = pf_ticks() + 0x5a;
+    g_msg_expire_tick = clock_ticks() + 0x5a;
     strcpy(g_msg_text, s);
     g_msg_pending = 1;
     hud_msg_draw();
     while (pf_key_peek() == 0x50) ;
     while (pf_key_peek() != 0x50) ;
     pf_key_get();
-    g_msg_expire_tick = pf_ticks() - 1;
+    g_msg_expire_tick = clock_ticks() - 1;
     hud_msg_expire();
     clock_state_pop();
     g_world_active = 1;
@@ -327,7 +328,7 @@ int abs(int);
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 void *memset(void *, int, unsigned); int sprintf(char *, const char *, ...);
-extern int pf_ticks(void);
+extern int clock_ticks(void);
 
 
 extern void gfx_page_show(int);
@@ -353,7 +354,7 @@ void game_main_loop(void)
     g_move_limit_4 = 0x50;
     g_move_limit_5 = 0x50;
     g_pause_requested = 0;
-    pf_ticks();
+    clock_ticks();
     for (;;) {
         g_move_forward = 0;
         g_move_turn = 0;
@@ -400,7 +401,7 @@ void game_main_loop(void)
             break;
         case 0x54:
             sprintf(g_text_buf, g_fmt_time_of_day, g_time_of_day >> 16, ((g_time_of_day >> 16) + 1) % 24);
-            g_msg_expire_tick = pf_ticks() + 0x5a;
+            g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(g_msg_text, g_text_buf);
             g_msg_pending = 1;
             hud_msg_draw();
@@ -543,6 +544,7 @@ extern unsigned char g_palette[], g_cursor_page; extern int g_palette_set, g_dra
 void game_init(int arg)
 {
     int r;
+    clock_set_tick_hook(clock_tick_hook);   /* before sys_init installs the timer interrupt: every tick runs the hook */
     sys_init("RES", 0xb);
     if (!g_cfg[0x72]) sys_check_disk_space();
     ui_set_msgbox_style("Ravenloft", 1, 0x3c);

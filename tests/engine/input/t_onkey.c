@@ -1,5 +1,5 @@
 /* Unit test (docs/REFACTOR.md 6.4, step 3.2a): the logic halves of the timer and keyboard handlers, clock_on_tick and
-   kbd_on_key (src/engine/input/hwevent.c), called directly - no vector, no port, no interrupt.  MODULAR-ONLY: the two
+   kbd_on_key (src/engine/core/engtick.c since step 3.3, src/engine/input/hwevent.c), called directly - no vector, no port, no interrupt.  MODULAR-ONLY: the two
    functions were made in phase 3.  The check list and the inputs are those of the handler test tests/platform/dos/t_irq.c
    (sections "timer handler fired by software" and "keyboard handler", the byte sweep 01..ff and the E0 sequences), and
    so are the expected values: every line of this test's expected output is a line of the reference's irq output for
@@ -23,6 +23,7 @@ short g_move_intent_a, g_move_intent_b;
 volatile short g_pause_requested;
 unsigned char g_sys_flags;
 static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }
+extern void clock_set_tick_hook(void (*)(void));   /* step 3.3: the engine clock runs the registered hook */
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }
 void gfx_set_mode(int m) { m = m; }  int mouse_reset(void) { return 0; }
 
@@ -32,6 +33,7 @@ int main(void)
     int k, t0;
 
     printf("-- clock_on_tick called directly\n");
+    clock_set_tick_hook(clock_tick_hook);
     pf_ticks_set(1000); t_check("set ticks", pf_ticks(), 1000);
     hook_calls = 0; t0 = pf_ticks();
     for (k = 0; k < 100; k++) clock_on_tick();

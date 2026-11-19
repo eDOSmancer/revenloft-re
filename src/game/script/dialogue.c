@@ -750,7 +750,7 @@ extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern 
 extern void gfx_mirror_picture(int), gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
 extern void cine_play(int);
-extern int party_has_item(int), quest_flag_test(int); extern unsigned pf_ticks(void);
+extern int party_has_item(int), quest_flag_test(int); extern unsigned clock_ticks(void);
 #define SCRIPT script_words
 #define SCRIPT_PC g_dialogue_pc
 #define RND(n) ((unsigned)((n) * rng_next()) >> 15)
@@ -831,7 +831,7 @@ int script_step(void)
         k = SCRIPT[SCRIPT_PC++];
         g_dialogue_timers[k].script = SCRIPT[SCRIPT_PC++];
         g_dialogue_timers[k].period = SCRIPT[SCRIPT_PC++];
-        g_dialogue_timers[k].due = pf_ticks() + g_dialogue_timers[k].period;
+        g_dialogue_timers[k].due = clock_ticks() + g_dialogue_timers[k].period;
         if (g_dialogue_timers[k].script == 0xffff) g_dialogue_timers[k].script = -1;
         break;
     case OP_DRAW_PICTURE:
@@ -1006,18 +1006,18 @@ void dialogue_draw_party_panel(void)
 /* dialogue_run_timers: run the script of every dialogue timer (op 15) whose due tick has passed, then reschedule it. */
 struct TM { int script, period, due; };
 #define timer_records ((struct TM *)g_dialogue_timers) /* STANDIN: view of the timer table with this function's member names */
-extern unsigned pf_ticks(void);  extern int g_dialogue_pc;
+extern unsigned clock_ticks(void);  extern int g_dialogue_pc;
 void dialogue_run_timers(void)
 {
     int k, saved_pc;
     for (k = 0; k < DIALOGUE_TIMERS; k++) {
         if (timer_records[k].script != -1) {
-            if (pf_ticks() > (unsigned)timer_records[k].due) {
+            if (clock_ticks() > (unsigned)timer_records[k].due) {
                 saved_pc = g_dialogue_pc;
                 g_dialogue_pc = timer_records[k].script;
                 while (script_step() == 0) ;
                 g_dialogue_pc = saved_pc;
-                timer_records[k].due = pf_ticks() + timer_records[k].period;
+                timer_records[k].due = clock_ticks() + timer_records[k].period;
             }
         }
     }
