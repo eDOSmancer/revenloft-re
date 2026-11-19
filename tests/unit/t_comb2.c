@@ -311,7 +311,7 @@ int main(void)
             memset(g_monsters, 0, sizeof g_monsters); def = mtypes + (t_rand_n(NT)) * 0x45;
             def[0x1c] = (unsigned char)t_rand_n(2); *(unsigned short *)(def + 0x23) = (unsigned short)t_rand_n(900); *(unsigned short *)(def + 0x41) = (unsigned short)t_rand_n(4);
             mk_mon(m, 0x100, 0x200, type, (int)t_rand_n(8), (int)t_rand_n(4), t_rand_n(4) ? 1 + (int)t_rand_n(25) : 11 + (int)t_rand_n(5), (int)t_rand_n(4), (int)t_rand_n(4));
-            { int q; for (q = 0; q < 3; q++) g_level_header.unk_292[q] = (unsigned char)(t_rand_n(3) ? t_rand_n(0x60) : type); }
+            { int q; for (q = 0; q < 3; q++) g_level_header.respawn_types[q] = (unsigned char)(t_rand_n(3) ? t_rand_n(0x60) : type); }
             if (t_rand_n(3) == 0) { memset(g_monsters, 0, 0x16); mk_mon(g_monsters, 0x100, 0x100, 0x18, 0, 0, 5, 0, 0); }
             if (t_rand_n(3) == 0) mk_mon(g_monsters + 5 * 0x16, 0x100, 0x100, 0x18, 0, 0, 5, 0, 0);
             g_level_header.n_monsters = 6; g_level = t_rand_n(2) ? 0x19 : (int)t_rand_n(40); quest_bits[1] = t_rand_n(2) ? 0 : (1 << (0x3b & 31)); hostile_mask = (int)t_rand(); g_world_active = 1;
@@ -348,7 +348,7 @@ int main(void)
             tgt = t_rand_n(2) ? -1 : (int)t_rand_n(6);
             for (q = 0; q < 14; q++) g_item_charges[q] = (unsigned char)t_rand_n(3);
             class_has = (int)t_rand(); class_lvl = 1 + (int)t_rand_n(12); enc_ret = (int)t_rand_n(4); ticks_game = 2000 + n; ac_ret = (int)t_rand_n(12) - 2; ring_ret = (int)t_rand_n(2); npc_ret = -1;
-            hostile_mask = (int)t_rand(); quest_bits[2] = (int)t_rand(); quest_bits[1] = (int)t_rand(); g_level = (int)t_rand_n(40); g_level_header.unk_292[0] = g_level_header.unk_292[1] = g_level_header.unk_292[2] = 0xff;
+            hostile_mask = (int)t_rand(); quest_bits[2] = (int)t_rand(); quest_bits[1] = (int)t_rand(); g_level = (int)t_rand_n(40); g_level_header.respawn_types[0] = g_level_header.respawn_types[1] = g_level_header.respawn_types[2] = 0xff;
             dice_script(8, 1, 20); for (q = 0; q < 8; q += 2) dq[q] = 1 + (int)t_rand_n(25);
             tick_(); snap(); quiet = 1;
             rr = party_attack(who, hand, (unsigned)wpn, tgt); quiet = 0;

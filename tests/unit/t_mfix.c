@@ -85,7 +85,7 @@ int main(void)
             memset(g_fixtures, 0, sizeof g_fixtures); fixture_rec(0, 0, 0, 0, 0xad, 0); *(short *)(g_fixtures + 2) = 11; *(short *)(g_fixtures + 6) = 12;   /* gate at x = 11, y = 12 */
             memset(g_monsters, 0, sizeof g_monsters);
             monster_rec(0, 0x00208000, 0x00108000, 0, 1); monster_rec(1, 0x00208000, 0x00108000, 1, 1); monster_rec(2, 0x00208000, 0x00108000, 0, 0); monster_rec(3, 0x00900000, 0x00900000, 0, 1);
-            memset(&g_level_header, 0, sizeof g_level_header); g_level_header.n_monsters = 4; g_level_header.unk_292[0] = 1; g_level_header.unk_292[1] = 7; g_level_header.unk_292[2] = 0;
+            memset(&g_level_header, 0, sizeof g_level_header); g_level_header.n_monsters = 4; g_level_header.respawn_types[0] = 1; g_level_header.respawn_types[1] = 7; g_level_header.respawn_types[2] = 0;
             g_level = olds[i]; newlevel = news[j] < 0 ? olds[i] : news[j]; g_party_facing = facings[lv]; g_party_x = 5; g_party_y = 6; memset(qf, 0, sizeof qf); memset(g_party, 0x20, sizeof g_party);
             respawn_n = 3; respawn_script[0] = who == 0; respawn_script[1] = who == 1; respawn_script[2] = 1; clear();
             { int cy = 0x10 + (who == 2 ? 0x30 : 0), cx = 0x20 + (who == 2 ? 0x30 : 0); int px = (who == 2) ? 11 : 1, py = (who == 2) ? 12 : 2;

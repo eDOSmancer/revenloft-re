@@ -193,14 +193,14 @@ int main(void)
             int h = H[i], x, y, row;
             make_party(40 + k); reset(); m = 1; g_panel_y = 80; g_open_container[m * 4] = 1; g_open_container[m * 4 + 1] = (signed char)t; g_open_container[m * 4 + 2] = 3; g_open_container[m * 4 + 3] = 20;
             hold(h, i & 1); row = i % 3;
-            x = 0xdb + (i % 4) * 0x22 + 3; y = g_container_types[t].col0 + row * 0x12 + 2;
-            if (i == 11) y = g_container_types[t].col0 + g_container_types[t].cols * 0x12 + 1;
-            if (i == 10) y = g_container_types[t].col0 - 1;
+            x = 0xdb + (i % 4) * 0x22 + 3; y = g_container_types[t].slot_y0 + row * 0x12 + 2;
+            if (i == 11) y = g_container_types[t].slot_y0 + g_container_types[t].slots_per_col * 0x12 + 1;
+            if (i == 10) y = g_container_types[t].slot_y0 - 1;
             { short *sl = g_container_types[t].slots; int q; for (q = 0; q < g_container_types[t].capacity; q++) sl[q] = (short)((q & 1) ? -1 : 60 + q); }
             if (i == 9) g_member_sheet_mode[m] = 1;
             ex_all(); logreset(); fk_maxlines = k == 0 && i < 2 ? 30 : 0;
-            t_line("click_container.%d.%d type %d (kind %d cap %d cols %d col0 %d maxw %d) held %d at %d,%d sheet %d", k, i, t, k, g_container_types[t].capacity, g_container_types[t].cols,
-                   g_container_types[t].col0, g_container_types[t].max_weight, h, x, y, g_member_sheet_mode[m]);
+            t_line("click_container.%d.%d type %d (kind %d cap %d cols %d col0 %d maxw %d) held %d at %d,%d sheet %d", k, i, t, k, g_container_types[t].capacity, g_container_types[t].slots_per_col,
+                   g_container_types[t].slot_y0, g_container_types[t].max_weight, h, x, y, g_member_sheet_mode[m]);
             RUN("inventory_click_container", r = inventory_click_container(m, x, y, i == 8 ? 2 : 1));
             t_line("  ret=%d slots %d %d %d %d %d", r, g_container_types[t].slots[0], g_container_types[t].slots[1], g_container_types[t].slots[2], g_container_types[t].slots[3], g_container_types[t].slots[4]); calls();
         }

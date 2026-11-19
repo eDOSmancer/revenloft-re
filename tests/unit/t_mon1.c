@@ -23,7 +23,7 @@
 struct MOB { int row, col; unsigned fl; unsigned short cell, type; short s10, s12; unsigned short bits; };
 struct PM { unsigned char p0[0x10]; unsigned short status; unsigned char p1[0x248 - 0x12]; };
 #pragma pack()
-extern int mon_pick_heading(int, int, int, int), mon_is_repelled(int);
+extern int mon_pick_heading(int, int, int, int), mon_cannot_see_party(int);
 extern void mon_step_toward_party(int *, int *, struct MOB *), mon_wander_next_target(struct MOB *, int), mon_think_type8_stalker(struct MOB *, int),
             mon_think_type15_static(struct MOB *), mon_move_ambient(struct MOB *, char *, char *), mon_think(struct MOB *, char *, int),
             mon_move(struct MOB *, char *, char *), world_step(void);
@@ -150,17 +150,17 @@ int main(void)
         crc = 0; cnt1 = 0;
         for (n = 0; n < 4096; n++) {
             for (i = 0; i < 4; i++) { s[i] = (n >> (3 * i)) & 7; MEMBER_STATUS(i) = (unsigned short)((s[i] & 1) ? 0x4000 : 0); MEMBER_EFFECTS(i) = eff[s[i] >> 1]; }
-            r = mon_is_repelled(k); crc = t_crc_long(crc, r); cnt1 += r;
+            r = mon_cannot_see_party(k); crc = t_crc_long(crc, r); cnt1 += r;
         }
         t_line("repelled type=%d crc=%08lx yes=%d of 4096", k, crc, cnt1);
       } }
     for (i = 0; i < 4; i++) { MEMBER_STATUS(i) = 0x4000; MEMBER_EFFECTS(i) = 0x20; }
-    t_line("repelled all dead -> %d (effects ignored: n == cnt == 0)", mon_is_repelled(0));
+    t_line("repelled all dead -> %d (effects ignored: n == cnt == 0)", mon_cannot_see_party(0));
     for (i = 0; i < 4; i++) { MEMBER_STATUS(i) = 0; MEMBER_EFFECTS(i) = 0; }
-    t_line("repelled none -> %d", mon_is_repelled(0));
-    MEMBER_EFFECTS(3) = 0x20; t_line("repelled member 3 effect 0x20 -> %d", mon_is_repelled(2));
+    t_line("repelled none -> %d", mon_cannot_see_party(0));
+    MEMBER_EFFECTS(3) = 0x20; t_line("repelled member 3 effect 0x20 -> %d", mon_cannot_see_party(2));
     for (i = 0; i < 4; i++) { MEMBER_STATUS(i) = 0; MEMBER_EFFECTS(i) = 0x200; }
-    t_line("repelled all 0x200 type 0 / 1 / 2 / 3 -> %d %d %d %d", mon_is_repelled(0), mon_is_repelled(1), mon_is_repelled(2), mon_is_repelled(3));
+    t_line("repelled all 0x200 type 0 / 1 / 2 / 3 -> %d %d %d %d", mon_cannot_see_party(0), mon_cannot_see_party(1), mon_cannot_see_party(2), mon_cannot_see_party(3));
 
     /* mon_wander_next_target ----------------------------------------------- */
     for (i = 0; i < 6; i++) for (k = 0; k < 4; k++) {

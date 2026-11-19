@@ -87,7 +87,7 @@ int main(void)
     /* ---- rest_wandering_monster */
     for (k = 0; k < 20; k++) {
         unsigned char *m; healthy_party(); memset(g_monsters, 0, 4 * 0x16); memset(g_level_map, 0, 64);
-        g_level_header.unk_292[0] = 3; g_level_header.unk_292[1] = 4; g_level_header.unk_292[2] = 5; g_level_header.n_monsters = 4;
+        g_level_header.respawn_types[0] = 3; g_level_header.respawn_types[1] = 4; g_level_header.respawn_types[2] = 5; g_level_header.n_monsters = 4;
         for (i = 0; i < 4; i++) {
             m = g_monsters + i * 0x16; *(int *)(m + 4) = (30 + i) << 16 | 0x1111; *(int *)m = (30 + (k & 1 ? i : 0)) << 16 | 0x2222;
             *(unsigned short *)(m + 12) = (unsigned short)i; *(unsigned short *)(m + 14) = (unsigned short)(3 + (i + k) % 4);

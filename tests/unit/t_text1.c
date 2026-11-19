@@ -32,7 +32,7 @@ void gfx_get_block(unsigned char *dst, int pg, int x, int y, int w) { char t[60]
 int main(void)
 {
     static const char *strs[] = { "", "A", "HELLO WORLD", "ZZZ 123", "\x80\xc3\xff x", "THE QUICK BROWN FOX JUMPS" };
-    int i, k, f, r, n, bad = 0; char nm[48]; extern int g_text_colour_map_ptr; unsigned char *p;
+    int i, k, f, r, n, bad = 0; char nm[48]; extern int g_text_colour; unsigned char *p;
     t_stub_counting = 1;
     for (i = 0; i < 256; i++) fontbuf[4 + i] = (unsigned char)(1 + (i * 7 + 3) % 13);
     *(unsigned short **)fontbuf = fonthdr;
@@ -46,20 +46,20 @@ int main(void)
     lreset(); t_line("height -> %d", text_font_height(5)); lprint("height");
     /* character drawing, colour map off and on, negative characters, the cursor advances by the width */
     for (k = 0; k < 2; k++) for (i = -3; i < 300; i += 61) {
-        g_text_colour_map_ptr = k ? 77 : 0; text_set_pos(10 + i, 20); lreset(); text_draw_char(i, 2); sprintf(nm, "char.map%d.c%d", k, i); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
+        g_text_colour = k ? 77 : 0; text_set_pos(10 + i, 20); lreset(); text_draw_char(i, 2); sprintf(nm, "char.map%d.c%d", k, i); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
     }
     for (k = 0; k < 2; k++) for (i = 0; i < 6; i++) {
-        g_text_colour_map_ptr = k ? 5 : 0; text_set_pos(3, 4); lreset(); text_draw_string((signed char *)strs[i], 1); sprintf(nm, "string.map%d.s%d", k, i); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
+        g_text_colour = k ? 5 : 0; text_set_pos(3, 4); lreset(); text_draw_string((signed char *)strs[i], 1); sprintf(nm, "string.map%d.s%d", k, i); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
         for (n = 0; n <= 8; n += 4) { text_set_pos(3, 4); lreset(); text_draw_string_n((signed char *)strs[i], 1, n); sprintf(nm, "stringn.map%d.s%d.n%d", k, i, n); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col()); }
     }
-    g_text_colour_map_ptr = 0;
+    g_text_colour = 0;
     for (i = 0; i < 6; i++) for (n = 0; n < 3; n++) {
         static const int ww[] = { 0, 40, 200 };
         text_set_pos(0, 0); lreset(); text_draw_centred(11, 22, ww[n], (char *)strs[i], 2); sprintf(nm, "centred.s%d.w%d", i, ww[n]); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
         text_set_pos(0, 0); lreset(); text_draw_right(31, 100, (char *)strs[i], 2); sprintf(nm, "right.s%d", i); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
         text_set_pos(0, 0); lreset(); text_draw_at(5, 6, (char *)strs[i], 2); sprintf(nm, "at.s%d", i); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
-        g_text_colour_map_ptr = n ? 9 : 0; text_set_pos(0, 0); lreset(); text_draw_clipped(8, 9, (unsigned char *)strs[i], 2, ww[n]); sprintf(nm, "clipped.s%d.w%d", i, ww[n]); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
-        g_text_colour_map_ptr = 0;
+        g_text_colour = n ? 9 : 0; text_set_pos(0, 0); lreset(); text_draw_clipped(8, 9, (unsigned char *)strs[i], 2, ww[n]); sprintf(nm, "clipped.s%d.w%d", i, ww[n]); lprint(nm); t_line("  cursor %d,%d", text_get_row(), text_get_col());
+        g_text_colour = 0;
     }
     lreset(); text_draw_centred(1, 2, 3, 0, 1); text_draw_right(1, 2, 0, 1); text_draw_clipped(1, 2, 0, 1, 50); lprint("null strings");
     /* the sprite grab: valid and invalid alignment, with / without a key colour */

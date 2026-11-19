@@ -21,9 +21,9 @@ extern int spell_conjure_hand_item(int, int, int, int, int, int, int), spell_app
 extern void spell_play_fx(int, int, int);
 extern struct open_container g_open_container[4]; extern short g_click_boxes[88]; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 extern int g_view_columns[256 * 7];
-extern void spell_lock_door(int), spell_knock(int), spell_dispel_magic(int), spell_wizard_eye(void), spell_death_spell(int), spell_flame_strike(int), spell_mark_undead_visible(void), spell_turn_undead(int, int);
+extern void spell_lock_door(int), spell_knock(int), spell_dispel_magic(int), spell_wizard_eye(void), spell_death_spell(int), spell_flame_strike(int), spell_mark_undead(void), spell_turn_undead(int, int);
 extern void spell_ray_fan(int, int, int, int, int, int, int, int, int, int);
-extern int spell_cast(unsigned, int), spell_cast_on_member(int, int, int, int, int, int, int, int), spell_pray_boost(int), spell_study_boost(int);
+extern int spell_cast(unsigned, int), spell_cast_on_member(int, int, int, int, int, int, int, int), spell_strength_boost(int), spell_dexterity_boost(int);
 extern void ui_hide_side_panels(void), ui_restore_side_panels(void), spell_party_buff(int), spell_invisibility(int);
 extern unsigned char g_view_draw_list[17600]; extern unsigned short g_view_draw_count[2];
 extern void missile_launch(int, int, int, int, int), missile_play_sound(void *), missile_hit_party(void *, int);
@@ -470,7 +470,7 @@ int main(void)
             g_ui_saved_panel_left = 77; g_ui_saved_panel_right = 88; g_draw_page = (int)t_rand_n(2); class_lvl = 1 + (int)t_rand_n(20); ticks_game = 7000 + n; add_str_ret = (int)t_rand_n(5);
             g_party[who].race = (unsigned char)(t_rand_n(3) ? t_rand_n(7) : 2 + 3 * (int)t_rand_n(2)); g_party[who].ability[0][0] = (unsigned char)(8 + t_rand_n(11)); g_party[who].ability[2][1] = (unsigned char)(8 + t_rand_n(11));
             tick_(); sd0 = sdcrc();
-            switch (which) { case 0: ui_hide_side_panels(); break; case 1: ui_restore_side_panels(); break; case 2: spell_party_buff(who); break; case 3: spell_invisibility(who); break; case 4: rr = spell_pray_boost(who); nrun += rr; break; default: rr = spell_study_boost(who); nrun += rr; }
+            switch (which) { case 0: ui_hide_side_panels(); break; case 1: ui_restore_side_panels(); break; case 2: spell_party_buff(who); break; case 3: spell_invisibility(who); break; case 4: rr = spell_strength_boost(who); nrun += rr; break; default: rr = spell_dexterity_boost(who); nrun += rr; }
             cc = t_crc(t_crc_long(t_crc_long(t_crc_long(t_crc_long(cc, rr), (long)t_crc(0, g_party, sizeof g_party)), (long)dirty()), g_ui_saved_panel_left * 256 + g_ui_saved_panel_right), flog, strlen(flog));
             if (n < 12) t_line("sidepanels.s%d fn=%d who=%d -> %d saved=%d,%d panels=%d,%d %s%s", n, which, who, rr, g_ui_saved_panel_left, g_ui_saved_panel_right, g_spellpanel_open, g_spellpanel_open_1, state_str(), flog);
             if (sdcrc() != sd0) badat(__LINE__);
@@ -549,7 +549,7 @@ int main(void)
                 *(int *)(m + 8) = t_rand_n(3) ? 0 : 0x2000000; *(short *)(m + 18) = 5; }
             g_missile_count = (int)t_rand_n(8); dice_script(2, 1, 48); tick_(); sd0 = sdcrc();
             if (n & 1) { spell_flame_strike(mi); ndmg += strstr(flog, "dmgmon") != 0; if (g_missile_count < 0 || sdcrc() != sd0) { /* the table below the count is untouched */ } }
-            else { unsigned long m0 = t_crc(0, g_monsters, sizeof g_monsters); spell_mark_undead_visible(); nmark += m0 != t_crc(0, g_monsters, sizeof g_monsters); }
+            else { unsigned long m0 = t_crc(0, g_monsters, sizeof g_monsters); spell_mark_undead(); nmark += m0 != t_crc(0, g_monsters, sizeof g_monsters); }
             cc = t_crc(t_crc_long(t_crc_long(t_crc(cc, g_monsters, sizeof g_monsters), g_missile_count), (long)t_crc(0, g_missiles, sizeof g_missiles)), flog, strlen(flog));
             if (n < 6) t_line("flame.s%d fn=%d mi=%d count=%d%s", n, n & 1, mi, g_missile_count, flog);
         }

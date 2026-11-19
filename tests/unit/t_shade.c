@@ -19,7 +19,7 @@
 extern void shade_build_indoor(int), shade_build_table(int, int), shade_build_fog(int), shade_set_ambient(int), shade_set_boost(int), sky_hourly_update(void), view_draw_sky(int);
 extern int light_party_boost(void);
 /* module data */
-extern int g_sky_sun_picture, g_sky_next_cloud, g_light_boost, g_ambient_level, g_sky_last_hour;
+extern int g_sky_night_picture, g_sky_next_night_picture, g_light_boost, g_ambient_level, g_sky_last_hour;
 extern unsigned char g_shade_level;
 struct SKY { short id, ang, w, y; };
 extern struct SKY **g_sky_sets; extern short g_sky_tile_base[10];
@@ -142,14 +142,14 @@ int main(void)
             for (i = 0; i < 16; i++) for (j = 0; j < 2; j++) {
                 hv = hrs[i];
                 g_level_header[0x290] = (unsigned char)(sky == 2 ? 0xff : sky); g_time_of_day = hv << 16 | (0x1234 + j);
-                g_sky_last_hour = last == 0 ? -1 : (last == 1 ? (int)(hv % 24) : 5); g_sky_sun_picture = pic ? -1 : 6; g_sky_next_cloud = 7; g_ambient_level = 4; g_light_boost = 2; tickv = 100 * i;
+                g_sky_last_hour = last == 0 ? -1 : (last == 1 ? (int)(hv % 24) : 5); g_sky_night_picture = pic ? -1 : 6; g_sky_next_night_picture = 7; g_ambient_level = 4; g_light_boost = 2; tickv = 100 * i;
                 memset(rec, 0xee, sizeof rec); g_sintab_tile_count = 128; g_sintab_shade_max = 255; clear(); srand(1);
-                ex[0].p = &g_time_of_day; ex[0].n = 4; ex[1].p = &g_sky_last_hour; ex[1].n = 4; ex[2].p = &g_sky_sun_picture; ex[2].n = 4; ex[3].p = &g_sky_next_cloud; ex[3].n = 4;
+                ex[0].p = &g_time_of_day; ex[0].n = 4; ex[1].p = &g_sky_last_hour; ex[1].n = 4; ex[2].p = &g_sky_night_picture; ex[2].n = 4; ex[3].p = &g_sky_next_night_picture; ex[3].n = 4;
                 ex[4].p = &g_ambient_level; ex[4].n = 4; ex[5].p = &g_shade_level; ex[5].n = 1; before = snap(ex, 6);
                 sky_hourly_update(); after = snap(ex, 6); if (before != after) bad++;
-                crc = t_crc(crc, rec, sizeof rec); crc = t_crc_long(crc, g_time_of_day); crc = t_crc_long(crc, g_sky_last_hour); crc = t_crc_long(crc, g_sky_sun_picture);
-                crc = t_crc_long(crc, g_sky_next_cloud); crc = t_crc_long(crc, g_ambient_level); crc = t_crc_long(crc, fixcrc(256)); crc = t_crc_long(crc, rand());
-                if (j == 0 && (i == 3 || i == 4 || i == 7)) sprintf(w + strlen(w), " h%u:[%04x %04x %04x %04x]n%d p%d a%d t%08lx", hv, rec[0][0], rec[0][1], rec[0][2], rec[0][3], g_sky_next_cloud, g_sky_sun_picture, g_ambient_level, g_time_of_day);
+                crc = t_crc(crc, rec, sizeof rec); crc = t_crc_long(crc, g_time_of_day); crc = t_crc_long(crc, g_sky_last_hour); crc = t_crc_long(crc, g_sky_night_picture);
+                crc = t_crc_long(crc, g_sky_next_night_picture); crc = t_crc_long(crc, g_ambient_level); crc = t_crc_long(crc, fixcrc(256)); crc = t_crc_long(crc, rand());
+                if (j == 0 && (i == 3 || i == 4 || i == 7)) sprintf(w + strlen(w), " h%u:[%04x %04x %04x %04x]n%d p%d a%d t%08lx", hv, rec[0][0], rec[0][1], rec[0][2], rec[0][3], g_sky_next_night_picture, g_sky_night_picture, g_ambient_level, g_time_of_day);
             }
             t_line("sky.%d.%d.%d crc=%08lx%s", sky, last, pic, crc, w);
         }
