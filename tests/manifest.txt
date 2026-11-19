@@ -51,3 +51,4 @@ chgen3    1     unit/t_chgen3.c   link=m10010 stubs
 chgen4    1     unit/t_chgen4.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs timeout=60
 chgen5    1     unit/t_chgen5.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs timeout=60
 chgen6    1     unit/t_chgen6.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs timeout=90
+text1     1     unit/t_text1.c    link=m172d0 stubs
