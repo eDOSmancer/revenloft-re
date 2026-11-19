@@ -46,3 +46,4 @@ mlib1 1,2 unit/t_mlib1.c link=m3f960,m411e0,m38210,m37d20,m40700,m390d0 stubs
 mlib2 1,2 unit/t_mlib2.c link=a39922,m43aa0 stubs
 remap     1     unit/t_remap.c    link=a19ca0,a1c7a0,fix/mapend.asm,m184d0 stubs
 cursor    1     unit/t_cursor.c   link=m150c0 stubs
+chgen2    1     unit/t_chgen2.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs
