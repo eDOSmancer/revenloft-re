@@ -60,8 +60,9 @@ of an existing function; that is what the reference tests are for.
 - New code (new functions, new declarations, new objects) goes into `@modular` regions (`/* @modular CODE2 */`,
   `/* @modular CODE1 CODE2 */`), which only the modular build compiles. A new source file starts with such a
   marker on its first line and gets a line in `link/modular/<PROG>/order.txt` (`c OBJ src/... FLAGS`, an object
-  name of at most 8 characters; place a code-only file after the code objects of its layer, behind the data spine,
-  so that the data layout of the existing objects does not move).
+  name of at most 8 characters; place it after the code objects of its layer, behind the data spine). Since
+  step 3.9z the data may move: new data objects (initialised or not) are ordinary C definitions in the new file,
+  and gate b compares the reference's data by symbol (section 4); no data in the code segment to keep addresses.
 - Names: new names of existing symbols go through `names/*.csv` and `tools/names.py apply new` as before. A
   function made in phase 3 has no row (it has no original); its name must not be a database name.
 - No stand-in is added without a `STANDIN` mark; no change outside `src/`, `include/`, `tests/`, `link/modular/`,
@@ -85,7 +86,20 @@ the functions that use it.
 ## 4. The gates (all must pass before a commit that changes code)
 
     make                           modular build + gate b against the reference, both programs: PASS; every
-                                   difference is on the allow-list, nothing missing, data layout identical
+                                   difference is on the allow-list, nothing missing; data compared by symbol, not by
+                                   address: every data object of the reference not on the allow-list exists with the
+                                   same size and initial content (relocated fields by the symbol + offset they point
+                                   to), every uninitialised object with the same size, the constants are the same
+                                   multiset; new data objects are listed; the pairs of link/modular/adjacent.txt
+                                   (objects the original reads across at run time) keep their distance; the data
+                                   layout is reported, not required
+    make PERTURB=1                 the product linked with two perturbation objects (data, BSS, a constant, code; one
+                                   ahead of the game's objects, one in the data spine; build/modular-p1) and gate b on
+                                   it: PASS - the gate does not rest on where the linker put things
+    make test PERTURB=1            the layout-independence gate: the whole suite with the perturbation objects linked
+                                   first and behind the first game object of every unit test program, and into every
+                                   relinked game: all ok with the same expected files (no test depends on the address
+                                   of data or BSS, the distance between unrelated objects, the stack or the heap)
     make names-check               fragment markers / lists OK, names check OK, names verify OK (modules holding an
                                    allow-listed symbol are not compared; headers that changed are reported; verify
                                    compares identifier tokens only - a changed constant or operator is not seen
@@ -156,7 +170,7 @@ run against both.
   the build (the caller would keep the assembler version): replace the caller too, or keep both in assembler.
 - **Gate b in IMPL=c.** `make IMPL=c` runs gate b against the reference as well: the routines of IMPL.TXT are
   allowed to differ there (and only there; lediff reads IMPL.TXT next to B's map), the exported labels are not
-  symbols of B, everything else must be equivalent and the data layout identical.
+  symbols of B, everything else must be equivalent (the data layout is reported, as in the default configuration).
 - **Tests.** `make test IMPL=c` (testrun.py `--impl=c`) runs the suite on the objects of `build/modular-c`: a unit
   test that links an assembler file also links the C references of its routines, so the test's `covers:` routines
   run as C; integration tests relink the IMPL=c program. The expected files are the same (no goldens from IMPL=c);

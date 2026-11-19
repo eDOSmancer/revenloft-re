@@ -24,6 +24,9 @@ Options (besides those of tools/refactor/testrun.py):
   cmp=A=B,...     the same comparison, reported but not a property (a known difference is characterised)
   report=F,...    text files of the run directory copied into the result (FAKE.LOG always)
   runs=N          run N times (fresh copy each time) and require identical results: the determinism proof
+With testrun.py --perturb=N (`make test PERTURB=N`, the layout-independence gate) two perturbation objects
+(tools/build.py perturb_sources) are linked into the relinked program: one ahead of the game's first object, one in the
+data spine (tools/build.py perturb_positions); the result must not change.
 The result text is made on the host: exit code, the reported files, the CRC lines, PASSED / FAILED.
 Scripts and fakes are translated back to the original names (testrun.original_names); in the script every symbol
 of RELINK.MAP becomes @<object>:<offset> (script_text).  With `testrun.py --cover` each test gets one more run with
@@ -43,7 +46,7 @@ def build_program(t, prog, cfg):
     P = build.PROGRAMS[prog]; D = testrun.PDIR[prog]
     d = os.path.join(ROOT, 'build', 'test', D, 'relink', t.name.upper()); os.makedirs(os.path.join(d, 'INC'), exist_ok=True)
     for f in os.listdir(d):
-        if f.endswith(('.OBJ', '.EXE', '.LOG', '.COM', '.MAP')): os.remove(os.path.join(d, f))
+        if f.endswith(('.OBJ', '.EXE', '.LOG', '.COM', '.MAP')) or f in ('PERTA.C', 'PERTB.C'): os.remove(os.path.join(d, f))
     testrun.copy_headers(prog, os.path.join(d, 'INC'))
     for dp, dn, fn in os.walk(os.path.join(TESTS, 'fake')):                    # tests/fake/<topic>/*.h
         for f in fn:
@@ -77,6 +80,10 @@ def build_program(t, prog, cfg):
     if len(replace) != sum(1 for l in open(lnk) if re.match(r'file (\S+)', l) and l.split()[1] in replace):
         raise SystemExit('%s: replace= names a module that is not in the link' % t.name)
     lines = [l for l in lines if not l.startswith('name ')] + ['name RELINK']
+    if testrun.PERTURB:                    # the layout-independence gate (testrun.perturb_files): one object ahead of the game's first
+        fl = [k for k, l in enumerate(lines) if l.startswith('file ')]          # object (behind the library's istable), one in the data spine
+        for p in testrun.perturb_files(d, testrun.PERTURB): cmds.insert(0, 'wcc386 -3s -s -w0 %s.C > %s.LOG' % (p, p))
+        pa, pb = build.perturb_positions(len(fl)); lines.insert(fl[pb] + 1, 'file PERTB.OBJ'); lines.insert(fl[pa] + 1, 'file PERTA.OBJ')
     libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']   # what the fakes use beyond the game's own library objects
     for k, l in enumerate(libs):
         if l in cfg: shutil.copy(cfg[l], os.path.join(d, 'CLIBP%d.LIB' % k)); lines.append('library CLIBP%d.LIB' % k)
