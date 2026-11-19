@@ -217,7 +217,7 @@ extern void gfx_set_draw_page(int), res_sprite_free(void *);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern int g_stat_selected; extern char *g_msg_click_accept;
-extern unsigned pf_ticks(void); void srand(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
+extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
 extern void res_sprite_free(void *);
 extern void cursor_flip_page(int);
 void chargen_step_review(void);

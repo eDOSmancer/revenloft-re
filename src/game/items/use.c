@@ -925,7 +925,7 @@ void item_potion_heal(int member, int hand, short amount)
 #define g_snd_base_world (*(int *)&g_snd_base_world)
 #define snd_sfx_queue ((void (*)(int, int, int, int))snd_sfx_queue)
 
-int rand(void);
+int rng_next(void);
 
 extern void party_attack(int, int, int, int);
 
@@ -1172,7 +1172,7 @@ void item_use_hand(int member, int hand, int target)
                 if (class_or_mon != -1) {
                     if (g_monsters[class_or_mon].type != 8) {
                         g_monsters[class_or_mon].unk_8 |= 8;
-                        g_monsters[class_or_mon].timer = ((unsigned)(rand() * 5) >> 15) * 180;
+                        g_monsters[class_or_mon].timer = ((unsigned)(rng_next() * 5) >> 15) * 180;
                     }
                     staff_off2 = id << 6; staff_off2 += id; /* STANDIN: item offset in two statements (product node before the table base) */
                     if (!--g_item_charges[((struct item_type *)((char *)ITEMS + staff_off2))->sub]) hud_clear_hand(member, hand); /* STANDIN: uses the named offset above */

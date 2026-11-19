@@ -75,7 +75,7 @@ int mon_pick_heading(int col_delta, int row_delta, int heading, int choice)
             if (g_monster_dir_rank[dir] == wanted_rank) { heading = dir; break; }
         }
     } else {
-        heading = (unsigned)(rand() * 8) >> 15;
+        heading = (unsigned)(rng_next() * 8) >> 15;
     }
     return heading;
 }
@@ -85,17 +85,17 @@ int mon_pick_heading(int col_delta, int row_delta, int heading, int choice)
    monster_index is passed to move_can_stand_at to ignore the monster itself. */
 union fixed16 { int value; struct { short frac, cell; } part; };
 struct wander_monster { int row, col; int pad[3]; unsigned short unused_0 : 6, frame : 3, unused_9 : 5, top : 2; };
-int rand(void); extern short move_can_stand_at(int, int, int);
+int rng_next(void); extern short move_can_stand_at(int, int, int);
 void mon_wander_next_target(struct wander_monster *monster, int monster_index)
 {
     union fixed16 pos2, pos;
     monster->frame = (monster->frame + 1) % 6;
     if (monster->frame == 0) {
         do {
-            pos2.part.cell = ((unsigned)(rand() * 12) >> 15) + 0x42;
-            pos2.part.frac = (unsigned)(rand() * 0xffff) >> 15;
-            pos.part.cell = ((unsigned)(rand() * 14) >> 15) + 0x2d;
-            pos.part.frac = (unsigned)(rand() * 0xffff) >> 15;
+            pos2.part.cell = ((unsigned)(rng_next() * 12) >> 15) + 0x42;
+            pos2.part.frac = (unsigned)(rng_next() * 0xffff) >> 15;
+            pos.part.cell = ((unsigned)(rng_next() * 14) >> 15) + 0x2d;
+            pos.part.frac = (unsigned)(rng_next() * 0xffff) >> 15;
         } while (move_can_stand_at(pos.value, pos2.value, monster_index) == 0);
         monster->top = 0;
         monster->row = pos.value;
@@ -108,7 +108,7 @@ extern void mon_wander_next_target(struct wander_monster *m, int b);
    it wanders (mon_wander_next_target) and does not move; each frame there is a 5% chance of entering that mode;
    when next to the party (within 1 cell in both axes) it starts an attack (attack phase 1) and 9% of the time
    switches to mode 1; at a distance there is a 25% chance of starting an attack (mode 2). */
-int rand(void);
+int rng_next(void);
 int abs(int);
 #pragma intrinsic(abs)
 struct stalker_monster { int row, col; unsigned char byte_8, byte_9, byte_a, byte_b; short cell, type, timer, count; unsigned short move_pending : 1, attack_lo : 1, attack_hi : 1, heading : 3, frame : 3, unused_9 : 5, top : 2; };
@@ -134,7 +134,7 @@ void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
     if (monster->top == 3) {
         mon_wander_next_target(monster, monster_index);
         monster->move_pending = 0;
-    } else if ((int)((unsigned)(rand() * 100) >> 15) > 0x5f) {
+    } else if ((int)((unsigned)(rng_next() * 100) >> 15) > 0x5f) {
         monster->top = 3;
         monster->move_pending = 0;
         monster->frame = 0;
@@ -143,8 +143,8 @@ void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
         monster->move_pending = 0;
         monster->attack_hi = 0;
         monster->top = 0;
-        if ((int)((unsigned)(rand() * 100) >> 15) > 0x5a) monster->top = 1;
-    } else if ((int)((unsigned)(rand() * 100) >> 15) < 0x19) {
+        if ((int)((unsigned)(rng_next() * 100) >> 15) > 0x5a) monster->top = 1;
+    } else if ((int)((unsigned)(rng_next() * 100) >> 15) < 0x19) {
         monster->attack_lo = 1;
         monster->top = 2;
         monster->move_pending = 0;
@@ -152,7 +152,7 @@ void mon_think_type8_stalker(struct stalker_monster *monster, int monster_index)
     }
 }
 
-int rand(void);
+int rng_next(void);
 int abs(int);
 #pragma intrinsic(abs)
 /* the monster record as mon_think_type15_static sees it */
@@ -167,7 +167,7 @@ extern struct quest_flags_view g_quest_flags;
    otherwise it only advances its animation frame. */
 void mon_think_type15_static(struct static_monster *monster)
 {
-    if ((int)((unsigned)(rand() * 1000) >> 15) >= 0x3cf) {
+    if ((int)((unsigned)(rng_next() * 1000) >> 15) >= 0x3cf) {
         monster->attack_phase = 1;
         return;
     }
@@ -350,17 +350,17 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         return;
     }
     if (monster->flags & MONSTER_ERRATIC) {
-        monster->heading = (unsigned)(rand() * 8) >> 15;
+        monster->heading = (unsigned)(rng_next() * 8) >> 15;
         monster->move_pending = 1;
-        monster->count = (unsigned)(rand() * 25) >> 15;
+        monster->count = (unsigned)(rng_next() * 25) >> 15;
         return;
     }
     rng_seed_from_ticks((unsigned short)pf_boot_ticks());
     if (mon_cannot_see_party(monster->type)) {
         dcol = g_level_header.width;
-        dcol *= rand();
+        dcol *= rng_next();
         tt = g_level_header.height; drow = tt; /* STANDIN: copy through tt (+1 in-block node) */
-        drow *= rand();
+        drow *= rng_next();
         dcol = PARTY_X.value - ((int)((unsigned)dcol >> 15) << 16);
         drow = PARTY_Y.value - ((int)((unsigned)drow >> 15) << 16);
     } else {
@@ -381,7 +381,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
         monster->move_pending = 1;
         if (!(monster->flags & MONSTER_FLEES)) {
             monster->top = 0;
-            if ((int)((unsigned)(rand() * 1000) >> 15) > 0x3de)
+            if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3de)
                 snd_sfx_queue(g_quest_flags.monster_types[monster->type].snd + g_snd_base_monster.value, 0xff, 0, 1);
             if (abs(dcol) <= ATTACK_DISTANCE && abs(drow) <= ATTACK_DISTANCE && choice == 0 && monster->heading == want) {
                 monster->attack_phase = 1;
@@ -405,7 +405,7 @@ void mon_think(struct thinking_monster *monster, char *monster_index, int choice
     }
     if (choice && monster->type != 0x21) {
         monster->heading = want;
-        monster->top = ((unsigned)(rand() * 2) >> 15) + 1;
+        monster->top = ((unsigned)(rng_next() * 2) >> 15) + 1;
         monster->move_pending = 1;
     }
     if (monster->type == 0x21) {

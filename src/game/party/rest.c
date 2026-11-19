@@ -281,7 +281,7 @@ int rest_cast_cure(int caster, int spell_level_row, int index, int spell_id, int
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g_party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-int rand(void);
+int rng_next(void);
 extern int pf_key_get(void);
 extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
@@ -401,7 +401,7 @@ void rest_party(void)
         }
         if (minute >= REST_MINUTES_MAX) time_up = 1;
         party_expire_effects();
-        if (g_level_header.sky_set != 0xff && (int)((unsigned)(rand() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
+        if (g_level_header.sky_set != 0xff && (int)((unsigned)(rng_next() * 100) / 0x8000) > 0x5f && rest_wandering_monster()) { /* STANDIN: divide instead of >> 15 (constant 0x8000 in the do loop) */
             clock_set(g_game_clock);
             return;
         }

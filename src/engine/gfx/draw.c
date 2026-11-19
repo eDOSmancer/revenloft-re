@@ -39,8 +39,8 @@ struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end,
 
 /* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (at 0x46c) when `seed` is
    0; returns the seed used. */
-void srand(unsigned);
-unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(unsigned short *)0x46c; srand(seed); return seed; }
+void rng_seed(unsigned);
+unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(unsigned short *)0x46c; rng_seed(seed); return seed; }
 /* @fragment CODE2:m390d0:1 */
 #include "farproc.h"
 #include "c2eng.h"
@@ -74,14 +74,14 @@ extern unsigned char g_last_clip_row[2];
 #define g_last_clip_col (*(short *)g_last_clip_col)
 #define g_last_clip_rows (*(short *)g_last_clip_rows)
 #define g_last_clip_cols (*(short *)g_last_clip_cols)
-void srand(unsigned);
+void rng_seed(unsigned);
 /* Seed the C random generator with `seed`, or with the low word of the BIOS tick counter (at 0x46c) when `seed` is
    0; returns the seed used. */
 unsigned short rng_seed_from_ticks(unsigned short seed)
 {
     unsigned short s = seed;   /* STANDIN: copy of the parameter into a local, to reproduce the original code generation */
     if (s == 0) s = *(unsigned short *)0x46c;
-    srand(s);
+    rng_seed(s);
     return s;
 }
 /* @fragment CODE1:m164b0:2 */

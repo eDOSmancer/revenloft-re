@@ -360,9 +360,9 @@ int item_container_weight(int type)
 #define g_container_type0_slots_p g_container_type0_slots_v /* STANDIN: cast view that reproduces the original declaration of the object */
 /* inventory_draw_title_bar: Draw the decorated description bar (a left end piece, a random mix of middle pieces with
    a divider every 0x50 and a right end piece) centred on the screen, with the text centred on it. The middle pieces
-   are picked with rand(); inventory_describe_item reseeds the generator with the item number first so the same item
+   are picked with rng_next(); inventory_describe_item reseeds the generator with the item number first so the same item
    always gets the same bar. */
-int rand(void);
+int rng_next(void);
 extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
 void inventory_draw_title_bar(char *text)
 {
@@ -379,7 +379,7 @@ void inventory_draw_title_bar(char *text)
         if (y == start) gfx_draw_res(0, 0x62, y, 3, 2);
         else if (y < body_end) {
             if (y4 % 0x50 == 0) gfx_draw_res(1, 0x62, y, 3, 2);
-            else gfx_draw_res(((unsigned)(rand() * 3) >> 15) + 2, 0x62, y, 3, 2);
+            else gfx_draw_res(((unsigned)(rng_next() * 3) >> 15) + 2, 0x62, y, 3, 2);
         } else gfx_draw_res(5, 0x62, y, 3, 2);
     }
     text_draw_centred(0x65, 0, 0x140, text, 1);
@@ -457,9 +457,9 @@ void inventory_describe_item(int item, int identified)
         strcat(g_text_buf, g_charges_label);
         strcat(g_text_buf, str_int_to_dec(g_item_charges[((struct IT *)g_item_types)[item].sub]));
     }
-    srand(item);
+    rng_seed(item);
     inventory_draw_title_bar(g_text_buf);
-    srand(pf_ticks());
+    rng_seed(pf_ticks());
 }
 
 #undef g_container_types

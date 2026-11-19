@@ -40,7 +40,7 @@ extern int g_saved_opt_music;
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
-int rand(void);
+int rng_next(void);
 /* one question of the manual check: manual page, heading, which word, and the word wanted */
 struct manual_question { int page; char *heading, *ordinal, *answer; };
 /* the start of the configuration block (g_cfg): the flag at +0x72 says the check / intro has been done */
@@ -64,14 +64,14 @@ void front_manual_word_check(void)
     gfx_set_show_page(g_draw_page ^ 1);
     pf_video_fill_rect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT, 0);
     for (x = 0xa0; x < 0xf0; x += 0x10)
-        for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + RES_PANEL_TILES, 0);
+        for (y = 0; y < SCREEN_HEIGHT; y += 8) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + RES_PANEL_TILES, 0);
     for (y = 0; y < SCREEN_HEIGHT; y += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + RES_PANEL_TILES, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0xa0, y, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0xe0, y, g_res_base_hud + RES_PANEL_TILES, 0);
     }
     for (x = 0xb0; x < 0xe0; x += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + RES_PANEL_TILES, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + RES_PANEL_TILES, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
     }
     gfx_draw_res(8, 0xa0, 0, g_res_base_hud + RES_PANEL_TILES, 0);
     gfx_draw_res(0xb, 0xa0, 0x138, g_res_base_hud + RES_PANEL_TILES, 0);
@@ -81,7 +81,7 @@ void front_manual_word_check(void)
     palette_loaded = 0;
     attempts = 0;
     do {
-        quiz_index = (unsigned)rand() * 0x33 >> 15;
+        quiz_index = (unsigned)rng_next() * 0x33 >> 15;
         memset(typed, 0, sizeof(typed));
         sprintf(g_text_buf, "On page %d, under the heading \"%s\", enter the %s word:", g_manual_quiz[quiz_index].page, g_manual_quiz[quiz_index].heading, g_manual_quiz[quiz_index].ordinal);
         redraw = 1;

@@ -139,3 +139,7 @@ pfile     1,2   platform/dos/t_pfile.c     link=src/platform/dos/file.c stubs
 mouse3    1,2   platform/dos/t_mouse3.c    link=src/platform/dos/mouse.c stubs
 ldrs1     1     res/t_ldrs1.c              link=src/res/packed.c stubs
 chfin     1     game/chargen/t_chfin.c     link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
+rng1      1,2   core/t_rng1.c
+rng2      1,2   core/t_rng2.c    link=src/core/rng.c modular-only
+vcol      2     engine/view/t_vcol.c   link=src/engine/view/sprites.c stubs
+fmw       2     game/ui/t_fmw.c        link=src/game/ui/frontend.c stubs

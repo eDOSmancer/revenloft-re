@@ -35,7 +35,7 @@ struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; extern struct CELL g_level_map[];
  extern int g_draw_page; extern unsigned char g_view_fog_limit;
 extern void view_project_point(int, int, void *, unsigned short *), view_sprite_screen_box(void *, int);
-int rand(void);
+int rng_next(void);
 extern short g_view_sprite_base[4];
 #define g_view_missile_base (*(short *)((char *)&g_view_sprite_base + 6)) /* STANDIN: a name of its own in the original image, 6 bytes into g_view_sprite_base (the missile image base) */
 
@@ -247,7 +247,7 @@ struct TY { unsigned char unk_00[0x14]; unsigned short image_base; unsigned char
 #pragma pack()
 #define g_monster_types (*(struct TY **)&g_monster_types)
 extern short g_view_sprite_base[4];
-int rand(void); void srand(unsigned); extern unsigned pf_ticks(void);
+int rng_next(void); void rng_seed(unsigned); extern unsigned pf_ticks(void);
 /* Adds the visible monsters (alive, on a seen cell, nearer than the fog limit) to the draw list of the page being drawn,
    from entry count on, and returns the new count (capped at 400).  The image number is the type's image base plus
    the frame for the state (attack states use the rows after the walking frames; state 3 picks a random frame, seeded
@@ -270,7 +270,7 @@ int view_collect_monsters(int count)
                 if (monster->top == 3) entry->image += (monster->frame + 0xc);
                 else switch (monster->state) {
                 case 3:
-                    entry->image += (((unsigned)rand() * 2 >> 15) + 0xa);
+                    entry->image += (((unsigned)rng_next() * 2 >> 15) + 0xa);
                     break;
                 case 1:
                 case 2:
@@ -282,11 +282,11 @@ int view_collect_monsters(int count)
                 }
             } else if (monster->state == 3) {
                 entry->image += mtype->unk_19 * mtype->dir_frames;
-                srand(i);
-                entry->image += ((unsigned)rand() * 2 >> 15) * (mtype->unk_1a + 1);
+                rng_seed(i);
+                entry->image += ((unsigned)rng_next() * 2 >> 15) * (mtype->unk_1a + 1);
                 entry->image += mtype->unk_1a;
                 entry->image += g_view_sprite_base[0];
-                srand(pf_ticks());
+                rng_seed(pf_ticks());
             } else if (monster->state) {
                 entry->image += mtype->unk_19 * mtype->dir_frames;
                 entry->image += (mtype->unk_1a + mtype->unk_1c) * (monster->state - 1);
@@ -423,7 +423,7 @@ int view_collect_missiles(int count)
                 view_pick_sprite_frame(missile, entry, 3, missile->type, g_missile_types[missile->type * OBJECT_TYPE_SIZE + 4]);
                 if (missile->type == 0 || missile->type == 3 || missile->type == 4 || missile->type == 7) {
                     if (entry->image == *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 4 + g_view_missile_base) {
-                        if ((int)((unsigned)rand() * 10 >> 15) > 5) entry->image = *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_missile_base + ((unsigned)rand() * 2 >> 15);
+                        if ((int)((unsigned)rng_next() * 10 >> 15) > 5) entry->image = *(unsigned short *)(g_missile_types + missile->type * OBJECT_TYPE_SIZE) + 8 + g_view_missile_base + ((unsigned)rng_next() * 2 >> 15);
                     }
                 }
                 if (g_missile_types[missile->type * OBJECT_TYPE_SIZE + 6]) view_add_light_source(g_missile_types[missile->type * OBJECT_TYPE_SIZE + 6], missile->cell);

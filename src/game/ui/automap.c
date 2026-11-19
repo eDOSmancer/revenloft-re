@@ -569,7 +569,7 @@ extern unsigned short level_door_open_state(int);
    chosen floor tiles at the bottom (seeded from the clock and the seed saved in g_automap_floor_seed), the 13
    legend icons with their labels, the stone border with randomly chosen edge pieces (seed in
    g_automap_border_seed), the corner pieces and the fixed decorations (buttons and the scroll bar parts). */
-int rand(void);
+int rng_next(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), text_draw_at(int, int, char *, int);
 extern int pf_ticks(void);
 extern unsigned char g_automap_legend_tiles[];
@@ -586,7 +586,7 @@ void automap_draw_screen_frame(void)
     g_automap_floor_seed = pf_ticks();
     rng_seed_from_ticks(g_automap_floor_seed);
     for (y = 0xf0; y < 0x140; y += 8)
-        for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rand() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
+        for (x = 0; x < 0x190; x += 0x10) gfx_draw_res((unsigned)rng_next() * 4 >> 15, x, y, g_res_base_hud + 0x35, 0);
     for (k = 0, x = 0x1a, string_id = AUTOMAP_LEGEND_STRING_BASE; k < AUTOMAP_LEGEND_ICONS; k++, string_id++) {
         if (k == AUTOMAP_LEGEND_INDOOR_ONLY && g_level_header.sky_set != 0xff) continue;
         res_string_get(g_automap_text_buf, string_id);
@@ -597,13 +597,13 @@ void automap_draw_screen_frame(void)
     g_automap_border_seed = pf_ticks();
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0x138; y += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, y, g_res_base_hud + 0x35, 0);
     }
     for (x = 0x10; x < 0x180; x += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0x12, x, 0xf0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, x, 0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0x12, x, 0xf0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, x, 0x138, g_res_base_hud + 0x35, 0);
     }
     gfx_draw_res(8, 0, 0, g_res_base_hud + 0x35, 0);
     gfx_draw_res(0xb, 0, 0x138, g_res_base_hud + 0x35, 0);
@@ -801,7 +801,7 @@ void automap_edit_note(int screen_x, int screen_y, int max_lines, void *saved_im
    looks the same each time), then the window at the current scroll origin (48 x 47 cells), then shows the
    page and flips the draw page.  with_title is passed on to automap_redraw_window. */
 #include "world.h"
-int rand(void);
+int rng_next(void);
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_set_draw_page(unsigned char), gfx_draw_res(int, int, int, int, int), gfx_page_show(int);
 extern int g_res_base_hud;
 void automap_redraw_page(int with_title)
@@ -810,12 +810,12 @@ void automap_redraw_page(int with_title)
     gfx_set_draw_page(g_draw_page);
     rng_seed_from_ticks(g_automap_border_seed);
     for (y = 8; y < 0xb8; y += 8) {
-        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 5, 0x180, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 9, 0, y, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 5, 0x180, y, g_res_base_hud + 0x35, 0);
     }
     for (x = 0x10; x < 0x180; x += 0x10) {
-        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 12, x, 0, g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)(rand() * 2) >> 15) + 18, x, 0xf0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 12, x, 0, g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)(rng_next() * 2) >> 15) + 18, x, 0xf0, g_res_base_hud + 0x35, 0);
     }
     automap_redraw_window(g_automap_origin_col, g_automap_origin_row, AUTOMAP_WINDOW_COLS, AUTOMAP_WINDOW_ROWS, with_title);
     gfx_page_show(g_draw_page);

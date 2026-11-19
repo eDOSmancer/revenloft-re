@@ -50,9 +50,9 @@ void hud_msg_expire(void);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 void hud_msg_expire(void);
 #undef pf_ticks
-int rand(void);
+int rng_next(void);
 extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int); extern int g_text_fd;
-int rand(void);
+int rng_next(void);
 extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 #include "chars.h"
@@ -61,7 +61,7 @@ extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_
 extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 #include "chars.h"
-int rand(void);
+int rng_next(void);
 #include "records.h"
 extern int g_quest_flags[8];
 extern int g_quest_flags[8];
@@ -103,7 +103,7 @@ void gfx_present_page(void) { gfx_page_show(g_draw_page); g_draw_page ^= 1; }
 #include "world.h"
 /* @fragment CODE2:m2c0c0:19 */
 
-int rand(void);
+int rng_next(void);
 extern void snd_sfx_queue(int, int, int, int);
 extern unsigned g_time_of_day; extern unsigned g_level;
 /* Chooses a random song variant for the current level (night variants between 21:00 and 4:00) and starts it. */
@@ -116,26 +116,26 @@ void snd_start_area_music(void)
     switch (g_level) {
     case 22: m = 0; break;
     case 9: case 23: case 24: case 25: case 26: case 31:
-        if (night) m = (unsigned)rand() * 3 / 0x8000 + 4; else m = (unsigned)rand() * 3 / 0x8000 + 1; break;
+        if (night) m = (unsigned)rng_next() * 3 / 0x8000 + 4; else m = (unsigned)rng_next() * 3 / 0x8000 + 1; break;
     case 11:
-        if (night) m = (unsigned)rand() * 4 / 0x8000 + 11; else m = (unsigned)rand() * 4 / 0x8000 + 7; break;
+        if (night) m = (unsigned)rng_next() * 4 / 0x8000 + 11; else m = (unsigned)rng_next() * 4 / 0x8000 + 7; break;
     case 1: m = 15; break;
-    case 2: m = (unsigned)rand() * 2 / 0x8000 + 16; break;
-    case 0: m = (unsigned)rand() * 2 / 0x8000 + 18; break;
+    case 2: m = (unsigned)rng_next() * 2 / 0x8000 + 16; break;
+    case 0: m = (unsigned)rng_next() * 2 / 0x8000 + 18; break;
     case 8:
-        if (night) m = (unsigned)rand() * 2 / 0x8000 + 22; else m = (unsigned)rand() * 2 / 0x8000 + 20; break;
-    case 3: m = (unsigned)rand() * 2 / 0x8000 + 24; break;
-    case 4: m = (unsigned)rand() * 2 / 0x8000 + 26; break;
-    case 12: case 13: case 14: m = (unsigned)rand() * 3 / 0x8000 + 28; break;
-    case 28: case 29: m = (unsigned)rand() * 3 / 0x8000 + 32; break;
-    case 6: m = (unsigned)rand() * 4 / 0x8000 + 34; break;
-    case 5: m = (unsigned)rand() * 4 / 0x8000 + 38; break;
-    case 16: case 17: m = (unsigned)rand() * 4 / 0x8000 + 42; break;
+        if (night) m = (unsigned)rng_next() * 2 / 0x8000 + 22; else m = (unsigned)rng_next() * 2 / 0x8000 + 20; break;
+    case 3: m = (unsigned)rng_next() * 2 / 0x8000 + 24; break;
+    case 4: m = (unsigned)rng_next() * 2 / 0x8000 + 26; break;
+    case 12: case 13: case 14: m = (unsigned)rng_next() * 3 / 0x8000 + 28; break;
+    case 28: case 29: m = (unsigned)rng_next() * 3 / 0x8000 + 32; break;
+    case 6: m = (unsigned)rng_next() * 4 / 0x8000 + 34; break;
+    case 5: m = (unsigned)rng_next() * 4 / 0x8000 + 38; break;
+    case 16: case 17: m = (unsigned)rng_next() * 4 / 0x8000 + 42; break;
     }
     if (m != -1) snd_sfx_queue(m, 0xff, 1, 6);
 }
 
-int rand(void);
+int rng_next(void);
 extern int mon_nearest_hostile_dist(void), snd_music_get_song(void); extern void snd_music_switch(int, int), snd_music_start(int), snd_music_set_volume(int), snd_music_set_tempo(int);
 /* Every frame adjusts the ambient music mix and volume from a count of nearby things and occasionally restarts
    the area music. */
@@ -157,7 +157,7 @@ void snd_update_ambient(void)
             snd_music_set_tempo(100);
         }
     }
-    if ((int)((unsigned)(rand() * 1000) >> 15) > 0x3e6) snd_start_area_music();
+    if ((int)((unsigned)(rng_next() * 1000) >> 15) > 0x3e6) snd_start_area_music();
 }
 /* @modular CODE2 */
 #include "world.h"

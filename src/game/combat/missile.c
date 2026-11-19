@@ -70,7 +70,7 @@ void missile_launch(int type, int dir, int caster, union fixed16 row, union fixe
         missile->timer = 0;
         missile->frame = 0;
         missile->owner = caster;
-        if (type == 8) missile->unk_12 = ((unsigned)rand() * 10 >> 15) + 0x14;
+        if (type == 8) missile->unk_12 = ((unsigned)rng_next() * 10 >> 15) + 0x14;
         g_missile_count++;
         missile->st = 0;
         if ((caster >= 0 && caster < 4) || g_level_map[missile->cell].seen || (abs(missile->row - g_party_y) < 10 && abs(missile->col - g_party_x) < 10))

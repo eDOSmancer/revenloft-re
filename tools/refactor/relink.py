@@ -49,6 +49,7 @@ def build_program(t, prog, cfg):
         for f in fn:
             if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []
+    cdef = define + (' -drand=rng_next -dsrand=rng_seed' if testrun.CONFIG == 'modular' else '')   # step 3.4: the modular game seeds through rng_seed
     asm10 = 'E:\\BIN\\' if prog == 'CODE.1' else ''
     be = backend(t, prog)
     for item in [f for f, r in be] + lst(t, 'fakes'):
@@ -59,7 +60,7 @@ def build_program(t, prog, cfg):
         if item.endswith('.asm'):
             cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base)] + (['set PATH=C:\\BIN'] if asm10 else [])
         else:
-            cmds.append('wcc386 -3s -s -w3 %s -i=D:\\INC %s.C > %s.LOG' % (define, base, base))
+            cmds.append('wcc386 -3s -s -w3 %s -i=D:\\INC %s.C > %s.LOG' % (cdef, base, base))
         fake_objs.append(base + '.OBJ')
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
     cmds += ['set PATH=%sBIN' % ('E:\\' if asm10 else 'C:\\'), 'wasm LAUNCH.ASM > LAUNCHA.LOG', 'wlink format dos com name LAUNCH file LAUNCH > LAUNCHL.LOG', 'set PATH=C:\\BIN']

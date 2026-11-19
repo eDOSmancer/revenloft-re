@@ -199,7 +199,7 @@ void party_drop_pack_inline(int who)
 
 #undef PARTY_RECORDS
 
-int rand(void);
+int rng_next(void);
 extern void *mem_alloc(int); extern void gfx_set_draw_page(unsigned char), pf_video_copy_rect(int, int, int, int, int, int, int), mem_free(void *);
 
 /* Screen transition used by the death sequence: 400 strips (9-byte records: x position, random delay, done flag) each
@@ -213,7 +213,7 @@ void gfx_wipe_random_rows(void)
     gfx_set_draw_page(g_draw_page);
     for (k = 0; k < WIPE_STRIP_COUNT; k++) {
         *(int *)(strips + k * 9) = 0;
-        *(int *)(strips + k * 9 + 4) = ((unsigned)(rand() * 15) >> 15) + 10;
+        *(int *)(strips + k * 9 + 4) = ((unsigned)(rng_next() * 15) >> 15) + 10;
         strips[k * 9 + 8] = 0;
     }
     finished = 0;
@@ -222,7 +222,7 @@ void gfx_wipe_random_rows(void)
         do {
             if (strip[8] == 0) {
                 if (*(int *)(strip + 4) == 0) {
-                    *(int *)(strip + 4) = (unsigned)(rand() * 5) >> 15;
+                    *(int *)(strip + 4) = (unsigned)(rng_next() * 5) >> 15;
                     gfx_set_draw_page(g_draw_page);
                     pf_video_copy_rect(g_draw_page ^ 1, k, *(int *)strip, k, *(int *)strip, 1, 4);
                     gfx_set_draw_page(g_draw_page ^ 1);
@@ -393,7 +393,7 @@ int combat_saving_throw_spell(int member, int modifier)
 #define STATUS_BASE ((char *)&g_member0_flags)
 #define HP_BASE ((char *)&g_member0_hp)
 #define LEVEL_BASE ((char *)&g_member0_level)
-int rand(void);
+int rng_next(void);
 int sprintf(char *, const char *, ...);
 #define PARTY_S8(o, i) ((signed char)PARTY_BYTES[(i) + (o)])
 extern char g_text_buf[];
@@ -483,10 +483,10 @@ void combat_monster_attack(struct monster_att_view *monster, unsigned char *mons
     if (abs(dy) > 0x15000) return;
     k = g_party_facing / 45 + monster->dir; /* STANDIN: index built in k */
     target = g_monster_target_by_dir[k & 7];
-    srand(pf_ticks());
+    rng_seed(pf_ticks());
     switch (target) {
-    case 5: case 7: target = (unsigned)rand() * 2 >> 15; break;
-    case 4: case 6: target = ((unsigned)rand() * 2 >> 15) + 1; break;
+    case 5: case 7: target = (unsigned)rng_next() * 2 >> 15; break;
+    case 4: case 6: target = ((unsigned)rng_next() * 2 >> 15) + 1; break;
     }
     first_target = target;
     if (g_level_header.sky_set != 0xff) {
@@ -766,8 +766,8 @@ int mon_respawn_random_cell(int monster)
 
     rng_seed_from_ticks(pf_ticks());
     for (tries = 0; tries < RESPAWN_TRIES; tries++) {
-        col = ((unsigned)(rand() * (g_level_header.width - 2)) >> 15) + 1;
-        row = ((unsigned)(rand() * (g_level_header.height - 2)) >> 15) + 1;
+        col = ((unsigned)(rng_next() * (g_level_header.width - 2)) >> 15) + 1;
+        row = ((unsigned)(rng_next() * (g_level_header.height - 2)) >> 15) + 1;
         cell = col + g_level_header.width * row;
         if (MAP_CELLS[cell].seen) continue;
         if (MAP_CELLS[cell].wall) continue;

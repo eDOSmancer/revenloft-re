@@ -32,14 +32,14 @@
 #define g_caption_second (*(int *)((char *)g_card_state + 0x54))
 extern volatile int g_chargen_step; /* STANDIN: volatile module-wide for chargen_step_select_member's inc dword ptr; the other increments are written prefix (a volatile postfix reloads the value), the decrements go through a plain view at g_chargen_slot + 4 (a volatile decrement is add -1, not dec) */
 /* Rolls `count` dice of `sides` sides, adds `per_die_bonus` to every die and `bonus` to the sum; the result is at least 1.
-   Uses the C library rand(), seeded from the timer by the review screen. */
-unsigned rand(void);
+   Uses the C library rng_next(), seeded from the timer by the review screen. */
+unsigned rng_next(void);
 int dice_roll(int count, int sides, int per_die_bonus, int bonus)
 {
     int total, i;
     total = 0;
     for (i = 0; i < count; i++) {
-        total += (rand() * sides >> 15) + 1;
+        total += (rng_next() * sides >> 15) + 1;
         total += per_die_bonus;
     }
     total += bonus;
@@ -80,7 +80,7 @@ extern int pf_ticks(void);
 /* @fragment CODE2:m2c0c0:5 */
 
 #undef pf_ticks
-int rand(void);
+int rng_next(void);
 /* Roll n dice of d sides, each plus b, add bonus and return at least 1 (the game's dice roll). */
 #pragma aux dice_roll modify [ebx ecx edx];
 int dice_roll(int n, int d, int b, int bonus)
@@ -88,7 +88,7 @@ int dice_roll(int n, int d, int b, int bonus)
     int t, k;
     t = 0;
     for (k = 0; k < n; k++) {
-        t += ((unsigned)rand() * d >> 15) + 1;
+        t += ((unsigned)rng_next() * d >> 15) + 1;
         t += b;
     }
     t += bonus;

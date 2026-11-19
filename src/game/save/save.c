@@ -66,7 +66,7 @@ extern int g_party_x, g_party_y;
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g_party)
 #define g_portrait_dirty ((unsigned char *)&g_portrait_dirty)
-int rand(void);
+int rng_next(void);
 extern int pf_key_get(void);
 extern void hud_msg_post(char *);
 extern void res_string_get(char *, int);
@@ -120,7 +120,7 @@ extern char *g_option_labels[]; extern char *g_res_base_hud;
 #include "world.h"
 #define gfx_set_palette ((void (*)(unsigned char *))gfx_set_palette) /* STANDIN: retypes gfx_set_palette; exists only to reproduce the original code generation */
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res) /* STANDIN: retypes gfx_draw_res; exists only to reproduce the original code generation */
-int rand(void);
+int rng_next(void);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
@@ -453,7 +453,7 @@ void save_free_slot_images(void) { int k; for (k = 0; k < 10; k++) res_sprite_fr
    corner pieces (the same look as the options screen), the ten slot buttons with their names (save_list_slots with
    button picture resource button_res) and shows the page.  As in options_draw_background, the loop variable named
    y runs over the 400 pixel width and x over the 320 pixel height. */
-int rand(void);
+int rng_next(void);
 extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int), gfx_page_show(int), gfx_page_show_back(void);
 
 extern int g_draw_page; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10]; extern char *g_res_base_hud;
@@ -464,14 +464,14 @@ void save_draw_slot_screen(int button_res)
     gfx_set_draw_page(g_draw_page);
     for (y = 0; y < 400; y += 0x10)
         for (x = 0; x < 0x140; x += 8)
-            gfx_draw_res((unsigned)rand() * 4 >> 15, y, x, (int)g_res_base_hud + 0x35, 0);
+            gfx_draw_res((unsigned)rng_next() * 4 >> 15, y, x, (int)g_res_base_hud + 0x35, 0);
     for (x = 8; x < 0x138; x += 8) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 9, 0, x, (int)g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 5, 0x180, x, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 9, 0, x, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 5, 0x180, x, (int)g_res_base_hud + 0x35, 0);
     }
     for (y = 0x10; y < 0x180; y += 0x10) {
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xc, y, 0, (int)g_res_base_hud + 0x35, 0);
-        gfx_draw_res(((unsigned)rand() * 2 >> 15) + 0xe, y, 0x138, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xc, y, 0, (int)g_res_base_hud + 0x35, 0);
+        gfx_draw_res(((unsigned)rng_next() * 2 >> 15) + 0xe, y, 0x138, (int)g_res_base_hud + 0x35, 0);
     }
     gfx_draw_res(8, 0, 0, (int)g_res_base_hud + 0x35, 0);
     gfx_draw_res(0xb, 0, 0x138, (int)g_res_base_hud + 0x35, 0);

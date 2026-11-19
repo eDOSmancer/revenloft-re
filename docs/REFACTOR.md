@@ -1723,6 +1723,22 @@ fake backend.
   those values changed).  The FCB request "???????????" stays built by `save_delete_dir_files` (STANDIN): its literal
   is a constant of m13a78, and moving it to the platform shifted the data layout by 12 bytes.
 
+**Status: 3.4 (branch `refactor-s34`).** Done for both programs. `src/core/rng.c` (`rng_seed`, `rng_next`): the Watcom
+generator written out (`state = state * 1103515245 + 12345`, result `(state >> 16) & 0x7fff`, initial state 1); the 9.5
+and the 10.0a library print identical lines. Test `rng1` (reference: library `rand` / `srand`: the values without a
+seed, the first four and a CRC of 100000 values for 22 seeds, 2000 reseeds in mid-sequence) and its `modular-only`
+twin `rng2` (`rng_seed` / `rng_next`), whose expected files are identical line for line, both programs. Every `rand()`
+and `srand()` of the game goes through the module: 3 functions of CODE.1 and 36 of CODE.2 changed (only the call
+target differs; the seed expressions are untouched, the ticks, the monster number, the facing and the item id stay
+where they are), all on the allow-list with their tests; no expected file was touched, which is the certificate that
+the sequences are identical. Three functions that had no test got one first (`front_manual_word_check`: `fmw`;
+`view_collect_monsters` and `view_collect_missiles`: `vcol`; mutation check killed all). Runner: in the modular
+configuration drivers and fakes are compiled with `-drand=rng_next -dsrand=rng_seed` (the drivers keep pinning the
+seed with `srand`), and `rng.o` is linked, last, where something uses the generator - its four bytes of data stand in
+for the library seed that is no longer linked, so the data addresses the tests print stay equal to the reference's.
+Not done: the library `rand` object stays in the link (`lib rand` in the data spine, now dead) because removing it
+moves the data layout; it goes with the layout clean-up of phase 4.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
