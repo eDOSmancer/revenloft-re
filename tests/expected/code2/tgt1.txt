@@ -1,0 +1,86 @@
+# tgt1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fc1705fa51cc
+dir.0 mode=1 step=1 facing=123 clicks=3 last=(170,280) -> 123
+ui.dir.0 polls=0
+dir.1 mode=0 step=1 facing=257 clicks=3 last=(248,81) -> 128
+ui.dir.1 polls=0
+dir.2 mode=1 step=0 facing=213 clicks=2 last=(111,106) -> 231
+ui.dir.2 polls=4 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.3 mode=1 step=0 facing=44 clicks=3 last=(204,161) -> 44
+ui.dir.3 polls=6 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.4 mode=1 step=0 facing=183 clicks=4 last=(257,236) -> 173
+ui.dir.4 polls=6 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.5 mode=1 step=0 facing=304 clicks=3 last=(259,150) -> 262
+ui.dir.5 polls=2 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.6 mode=1 step=0 facing=39 clicks=2 last=(221,122) -> 51
+ui.dir.6 polls=4 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.7 mode=1 step=0 facing=29 clicks=4 last=(240,287) -> 68
+ui.dir.7 polls=2 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.8 mode=1 step=0 facing=345 clicks=3 last=(43,160) -> 345
+ui.dir.8 polls=6 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.9 mode=1 step=0 facing=51 clicks=1 last=(205,251) -> 21
+ui.dir.9 polls=2 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.10 mode=0 step=0 facing=123 clicks=2 last=(4,148) -> 29
+ui.dir.10 polls=2 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.11 mode=0 step=1 facing=90 clicks=3 last=(4,254) -> 128
+ui.dir.11 polls=0
+dir.12 mode=0 step=1 facing=44 clicks=3 last=(196,238) -> 128
+ui.dir.12 polls=0
+dir.13 mode=1 step=0 facing=210 clicks=2 last=(39,157) -> 211
+ui.dir.13 polls=4 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.14 mode=0 step=0 facing=297 clicks=2 last=(134,287) -> 255
+ui.dir.14 polls=4 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.15 mode=0 step=0 facing=119 clicks=1 last=(4,161) -> 129
+ui.dir.15 polls=2 msg[where do you wish to cast the spell?] msgdraw showback msgexp clickflush
+dir.crc=d9a0b007 sum=64010
+ui.dir.crc=aa377f36
+mon.0 page=0 count=3 clicks=3 -> -1
+ui.mon.0 polls=6 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.1 page=1 count=1 clicks=4 -> -1
+ui.mon.1 polls=8 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.2 page=0 count=5 clicks=3 -> 5
+ui.mon.2 polls=2 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.3 page=0 count=3 clicks=4 -> -1
+ui.mon.3 polls=8 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.4 page=0 count=5 clicks=4 -> -1
+ui.mon.4 polls=8 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.5 page=1 count=4 clicks=2 -> -1
+ui.mon.5 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.6 page=1 count=1 clicks=5 -> -1
+ui.mon.6 polls=0 msg[no visible creatures upon which to cast this spell.] msgdraw
+mon.7 page=1 count=1 clicks=5 -> -1
+ui.mon.7 polls=10 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.8 page=0 count=0 clicks=4 -> -1
+ui.mon.8 polls=0 msg[no visible creatures upon which to cast this spell.] msgdraw
+mon.9 page=1 count=4 clicks=5 -> 3
+ui.mon.9 polls=6 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.10 page=0 count=3 clicks=3 -> -1
+ui.mon.10 polls=6 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.11 page=1 count=5 clicks=3 -> -1
+ui.mon.11 polls=6 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.12 page=0 count=0 clicks=3 -> -1
+ui.mon.12 polls=0 msg[no visible creatures upon which to cast this spell.] msgdraw
+mon.13 page=1 count=5 clicks=4 -> 2
+ui.mon.13 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.14 page=0 count=4 clicks=5 -> -1
+ui.mon.14 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.15 page=0 count=1 clicks=5 -> -1
+ui.mon.15 polls=8 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.16 page=1 count=2 clicks=2 -> -1
+ui.mon.16 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.17 page=0 count=5 clicks=3 -> 0
+ui.mon.17 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.18 page=0 count=2 clicks=3 -> -1
+ui.mon.18 polls=6 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.19 page=1 count=5 clicks=2 -> 2
+ui.mon.19 polls=2 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.20 page=0 count=2 clicks=4 -> 2
+ui.mon.20 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.21 page=0 count=2 clicks=4 -> -1
+ui.mon.21 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.22 page=1 count=4 clicks=5 -> -1
+ui.mon.22 polls=2 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.23 page=0 count=2 clicks=2 -> -1
+ui.mon.23 polls=4 msg[upon which creature is the spell to be cast? (esc aborts)] msgdraw showback msgexp clickflush
+mon.crc=6395af47 picked=113
+ui.mon.crc=201795f4
+PASSED
