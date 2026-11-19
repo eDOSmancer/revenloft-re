@@ -189,30 +189,22 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
 }
 /* @fragment CODE1:m150c0:3 */
 
-/* Installs mouse_callback_stub as the driver's event handler (INT 33h fn 0Ch) for the events in the
-   mask `event_mask`. STANDIN: FP_OFF / FP_SEG of the far handler are used directly instead of a local far
-   pointer, because such a local would give the object an empty paragraph-aligned _BSS and shift the
-   layout; the generated code is the same. */
-#include <i86.h>
-extern union REGS g_mouse_regs_in, g_mouse_regs_out; extern struct SREGS g_mouse_sregs;
+/* Installs the platform's mouse callback (which enters mouse_event_callback) for the events in the mask
+   `event_mask` (pf_mouse_install_callback). */
+#include "pf_input.h"
 
-void mouse_install_handler(int event_mask) { g_mouse_regs_in.w.ax = 0xc; g_mouse_regs_in.w.cx = event_mask; g_mouse_regs_in.x.edx = FP_OFF(mouse_callback_stub); g_mouse_sregs.es = FP_SEG(mouse_callback_stub); int386x(0x33, &g_mouse_regs_in, &g_mouse_regs_out, &g_mouse_sregs); }
+void mouse_install_handler(int event_mask) { pf_mouse_install_callback(event_mask); }
 /* @fragment CODE2:m29c80:4 */
 
 #undef pf_ticks
-/* Install mouse_callback_stub as the mouse driver's event handler for the events in event_mask (INT 33h, function 0Ch). */
-#include <i86.h>
-extern union REGS g_dos_regs_in, g_dos_regs_out; extern struct SREGS g_dos_sregs;
+/* Install the platform's mouse callback (which enters mouse_event_callback) for the events in event_mask
+   (pf_mouse_install_callback). */
+#include "pf_input.h"
 
 #pragma aux mouse_install_handler modify [eax];
 void mouse_install_handler(int event_mask)
 {
-    void (__far *handler)() = mouse_callback_stub;
-    g_dos_regs_in.w.ax = 0xc;
-    g_dos_regs_in.w.cx = event_mask;
-    g_dos_regs_in.x.edx = FP_OFF(handler);
-    g_dos_sregs.es = FP_SEG(handler);
-    int386x(0x33, &g_dos_regs_in, &g_dos_regs_out, &g_dos_sregs);
+    pf_mouse_install_callback(event_mask);
 }
 
 /* Initialise the mouse and the cursor state when a mouse is present: set the driver's position range, put the
@@ -296,13 +288,13 @@ extern unsigned char g_mouse[2];
 
 extern short g_mouse_pointer_mode; extern int g_mouse_saved_row, g_mouse_saved_col;
 
-void mouse_motion(void);
-#pragma aux mouse_motion = 0xb8 0x0b 0x00 0x00 0x00 0xcd 0x33 modify [eax ecx edx];
+#include "pf_input.h"
 /* Switch between pointer mode and captured mouse-look mode (g_mouse_pointer_mode 1 / 0).  Entering pointer
    mode puts the pointer back where it was when it was captured; leaving it saves the position.  Reads the
-   motion counters once (INT 33h function 0Bh) to reset them. */
+   motion counters once (pf_mouse_get_motion) to reset them. */
 void mouse_toggle_capture(void)
 {
+    int drow, dcol;
     cursor_hide();
     g_mouse_pointer_mode ^= 1;
     if (g_mouse_pointer_mode == 1) {
@@ -313,7 +305,7 @@ void mouse_toggle_capture(void)
         g_mouse_saved_row = MOUSE_REC.x;
         g_mouse_saved_col = MOUSE_REC.y;
     }
-    mouse_motion();
+    pf_mouse_get_motion(&drow, &dcol);
     cursor_show();
 }
 /* @modular CODE2 */

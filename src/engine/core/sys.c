@@ -172,7 +172,8 @@ extern int sys_wait_ticks(unsigned t, int flags);
 void sound(unsigned); void nosound(void); 
 /* @fragment CODE1:m184d0:22 CODE2:m3e340:24 */
 /* Sounds the PC speaker at 0x416 Hz for 6 ticks. */
-void sys_beep(void) { sound(0x416); sys_wait_ticks(6, 0); nosound(); }
+#include "pf_audio.h"
+void sys_beep(void) { pf_speaker_on(0x416); sys_wait_ticks(6, 0); pf_speaker_off(); }
 /* @modular CODE1 */
 extern unsigned char g_sys_flags; extern int g_res_load_hook, g_sys_idle_hook;
 /* @fragment CODE1:m184d0:27 */
@@ -432,10 +433,7 @@ void sys_init(int res_name, int res_count)
     g_mouse_state = mouse_reset();
     config = g_cfg;
     if (SW(8) != 0x71) {
-        if (SW(8) == 0x79) {
-            outp(SW(0xa) + 4, 0x83);
-            outp(SW(0xa) + 5, 0xb);
-        }
+        if (SW(8) == 0x79) pf_mixer_write(SW(0xa), 0x83, 0xb);
         if (SW(0x14)) snd_sfx_init(config + 0x24, SW(0xa), SW(0xc), SW(0xe), SW(0x10));
         snd_music_init(config + 0x16, SW(0), SW(2), SW(4), SW(6));
     }

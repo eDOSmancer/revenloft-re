@@ -16,8 +16,8 @@ struct pf_find { char backend[30]; char name[13]; };        /* name: the file fo
 extern int pf_find_open(const char *pattern, struct pf_find *f);   /* normal files: 1 = found (f->name), 0 = none */
 extern int pf_find_more(struct pf_find *f);                /* the next match: 1 = found, 0 = no more */
 extern int pf_dir_change(const char *path);                /* 0 = done */
-extern void pf_dir_delete_all(char *work);                 /* deletes every file of the current directory;
-                                                              work: 12 bytes the DOS backend builds its request in */
+extern void pf_file_delete_fcb(const char *request);       /* deletes the files a request names: drive byte (0 =
+                                                              current), 11 name bytes with '?' wildcards */
 extern int pf_disk_free(unsigned *bytes);                  /* free bytes of the current drive; 0 = known */
 
 #endif

@@ -605,8 +605,9 @@ void gfx_draw_res(int sprite_no, int row, int col, int res_id, int res_group)
    interrupts masked); returns
    gfx_draw_image_clip's result (2, 1 or 0). */
 struct S24 { char b[0x18]; };   /* one clip record (6 ints, see struct CLIP_INFO) */
-extern void _disable(void), _enable(void);  extern int g_clip_rec_depth; extern struct S24 g_clip_rec_stack[];
-int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
+#include "pf_sys.h"
+extern int g_clip_rec_depth; extern struct S24 g_clip_rec_stack[];
+int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group) { struct S24 *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_clip(sprite_no, row, col, res_get(res_id, res_group), (struct CLIP_INFO *)slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:22 */
 
 #undef g_clip_row0
@@ -637,7 +638,7 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
    one clip record of the nesting stack is reserved meanwhile (interrupts masked while the counter changes).
    Nothing when the resource is not loaded. */
 extern unsigned char *res_get(int, int); extern void gfx_draw_picture_clip(int, int, unsigned char *);
-void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { _disable(); g_clip_rec_depth++; _enable(); gfx_draw_picture_clip(row, col, picture); _disable(); g_clip_rec_depth--; _enable(); } }
+void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { pf_irq_disable(); g_clip_rec_depth++; pf_irq_enable(); gfx_draw_picture_clip(row, col, picture); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); } }
 /* @fragment CODE2:m390d0:23 */
 
 #undef gfx_draw_image_clip
@@ -656,7 +657,7 @@ void gfx_draw_res_strips(int row, int col, int res_id, int res_group)
 #pragma pack()
 /* Draw sprite `sprite_no` of picture `img` at (row, col) clipped to the clip window, with the next free clip record
    of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_clip. */
-int gfx_draw_image_clipped(int sprite_no, int row, int col, int img) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
+int gfx_draw_image_clipped(int sprite_no, int row, int col, int img) { struct S24 *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, (struct CLIP_INFO *)slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:24 */
 
 #undef res_get
@@ -694,7 +695,7 @@ void gfx_draw_res_mono(int sprite_no, int row, int col, int res_id, int res_grou
 
 /* Like gfx_draw_res_clip, but the sprite is drawn shaded by `shade` palette steps; returns 2, 1 or 0 as
    gfx_draw_image_mono_clip. */
-int gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, res_get(res_id, res_group), shade, (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
+int gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int res_group, unsigned char shade) { struct S24 *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, res_get(res_id, res_group), shade, (struct CLIP_INFO *)slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:26 */
 
 #undef gfx_draw_image_clip
@@ -715,7 +716,7 @@ void gfx_draw_res_mono_clipped(int sprite_no, int row, int col, int res_id, int 
 
 /* Draw sprite `sprite_no` of picture `img` at (row, col) shaded by `shade` palette steps and clipped to the clip
    window, with the next free clip record of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_mono_clip. */
-int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade) { struct S24 *slot; int result; _disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; _enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, (unsigned char *)img, shade, (struct CLIP_INFO *)slot); _disable(); g_clip_rec_depth--; _enable(); return result; }
+int gfx_draw_image_mono_clipped(int sprite_no, int row, int col, int img, unsigned char shade) { struct S24 *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_mono_clip(sprite_no, row, col, (unsigned char *)img, shade, (struct CLIP_INFO *)slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:27 */
 
 #undef gfx_draw_image_mono_clip

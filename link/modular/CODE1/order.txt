@@ -120,6 +120,7 @@ c    strconv  src/core/strconv.c                           -3s -s -of+ -ot -d1+ 
 c    file     src/platform/dos/file.c                      -3s -s -of+ -ot -d1+ -ol -w0
 c    irq      src/platform/dos/irq.c                       -3s -s -of+ -ot -d1+ -ol -w0
 c    mouse2   src/platform/dos/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0
+c    pfsvc    src/platform/dos/services.c                  -3s -s -of+ -ot -d1+ -ol -w0
 c    font     src/res/font.c                               -3s -s -of+ -ot -d1+ -ol -w0
 c    resfile  src/res/resfile.c                            -3s -s -of+ -ot -d1+ -ol -w0
 c    sprite   src/res/sprite.c                             -3s -s -of+ -ot -d1+ -ol -w0

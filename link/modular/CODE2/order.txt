@@ -143,6 +143,7 @@ c    irq      src/platform/dos/irq.c                       -3s -ox -oe -ot -w0
 c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0
 c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
 c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
+c    pfsvc    src/platform/dos/services.c                  -3s -ox -oe -ot -w0
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
 c    sprite   src/res/sprite.c                             -3s -ox -oe -oa -ot -w0

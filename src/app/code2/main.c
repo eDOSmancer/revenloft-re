@@ -495,17 +495,14 @@ void gfx_clear_both_pages(void)
     pagestack_pop();
 }
 
-struct DF { unsigned short total, avail, spc, bps; };
-extern unsigned _dos_getdiskfree(unsigned, struct DF *); extern void exit(int), pf_dos_print(char *), pf_key_get(void);
+#include "pf_file.h"
+extern void exit(int), pf_dos_print(char *), pf_key_get(void);
 
-/* At start-up checks the free disk space and prints a warning (or exits when under 2 MB) through DOS. */
+/* At start-up checks the free disk space (pf_disk_free) and prints a warning (or exits when under 2 MB) through DOS. */
 void sys_check_disk_space(void)
 {
-    struct DF d; unsigned free;
-    if (_dos_getdiskfree(0, &d) == 0) {
-        free = d.bps;
-        free *= d.spc;
-        free *= d.avail;
+    unsigned free;
+    if (pf_disk_free(&free) == 0) {
         if (free < 0x200000) {
             pf_dos_print(g_msg_disk_low_1);
             pf_dos_print(g_msg_disk_low_2);

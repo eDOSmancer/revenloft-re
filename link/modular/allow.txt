@@ -18,3 +18,21 @@
 # A listed function may differ from the reference or be missing in the modular build; a listed data symbol may
 # differ or move.  An entry whose symbol is still equivalent is reported by lediff (informational).
 # Entries are only added, in the commit that changes the function; keep the file sorted by step, then by name.
+CODE1:gfx_draw_image_clipped       3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
+CODE1:gfx_draw_image_mono_clipped  3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
+CODE1:gfx_draw_res_clip            3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
+CODE1:gfx_draw_res_mono_clipped    3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
+CODE1:gfx_draw_res_strips          3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
+CODE2:mouse_init_cursor            3.1  mou3           # only the displacement of its call of mouse_install_handler (same object)
+mouse_install_handler              3.1  cursor,mou3    # int 33h fn 0Ch through pf_mouse_install_callback
+CODE2:mouse_poll_move_input        3.1  mou3           # int 33h fn 0Bh through pf_mouse_get_motion
+CODE2:mouse_toggle_capture         3.1  mou3           # int 33h fn 0Bh through pf_mouse_get_motion
+CODE2:save_copy_dir                3.1  svgame3        # _dos_findfirst / next through pf_find_open / pf_find_more
+CODE2:save_delete_dir_files        3.1  svgame3        # FCB delete through pf_file_delete_fcb
+CODE2:save_quick_load              3.1  svgame3        # chdir through pf_dir_change
+CODE2:save_quick_save              3.1  svgame3        # chdir / mkdir through pf_dir_change / pf_dir_make
+CODE2:save_screen_load             3.1  svgame1        # chdir through pf_dir_change
+CODE2:save_screen_save             3.1  svgame1        # chdir / mkdir through pf_dir_change / pf_dir_make
+sys_beep                           3.1  mdraw          # sound / nosound through pf_speaker_on / pf_speaker_off
+CODE2:sys_check_disk_space         3.1  hud2           # _dos_getdiskfree through pf_disk_free
+CODE2:sys_init                     3.1  sys2           # the mixer port writes through pf_mixer_write
