@@ -217,13 +217,14 @@ int abs(int);
 
 extern void hud_msg_post(char *), hud_msg_draw(void), gfx_page_show_back(void), hud_msg_expire(void), ui_click_flush(void); extern int mouse_poll_buttons(void);
 extern unsigned char g_opt_step_movement; extern char *g_cast_where_prompt; extern short g_mouse, g_mouse_col; extern int g_party_facing;
-/* Asks the player for a direction. With step movement off: posts the prompt and waits for a mouse click inside the view
-   (first coordinate 4..0x103, second 0x20..0x11f); mode 1 returns a bearing in degrees 0..359 (the party facing minus the second
-   coordinate's offset from the view middle, 3 units per degree), mode 0 the view column 0..255 (second coordinate - 0x20). With step
-   movement on nothing is asked: the party facing (mode 1) or the middle column 0x80 (mode 0). */
+#include "c2rules.h"
+/* Asks the player for a direction (the UI half of the direction picker; what a click means is the rule
+   spell_direction_of_click, step 3.11). With step movement off: posts the prompt and waits for a mouse click inside the
+   view; mode 1 returns a bearing in degrees 0..359, mode 0 the view column 0..255. With step movement on nothing is asked:
+   spell_direction_default (the party facing in mode 1, the middle column 0x80 in mode 0). */
 int spell_pick_direction(int mode)
 {
-    int click_x, click_y, bearing;
+    int bearing;
     if (g_opt_step_movement == 0) {
         hud_msg_post(g_cast_where_prompt);
         hud_msg_draw();
@@ -231,18 +232,11 @@ int spell_pick_direction(int mode)
         do {
             while (mouse_poll_buttons()) ;
             while (!mouse_poll_buttons()) ;
-            click_x = g_mouse;
-            click_y = g_mouse_col;
-        } while (click_x < CLICK_AREA_X0 || click_x >= CLICK_AREA_X1 || click_y < CLICK_AREA_Y0 || click_y >= CLICK_AREA_Y1);
-        if (mode) {
-            bearing = g_party_facing - (click_y - CLICK_AREA_MID_Y) / 3;
-            if (bearing < 0) bearing += DEG_360;
-            if (bearing >= DEG_360) bearing -= DEG_360;
-        } else bearing = click_y - CLICK_AREA_Y0;
+            bearing = spell_direction_of_click(mode, g_mouse, g_mouse_col);
+        } while (bearing == -1);
         hud_msg_expire();
         ui_click_flush();
-    } else if (mode) bearing = g_party_facing;
-    else bearing = 0x80;
+    } else bearing = spell_direction_default(mode);
     return bearing;
 }
 
@@ -275,17 +269,14 @@ extern void hud_msg_post(char *), gfx_page_show_back(void);
 #define g_draw_list0_kind (*(short *)((char *)&g_view_draw_list + 8)) /* STANDIN: a name of its own in the original image, 8 bytes into g_view_draw_list */
 extern int g_draw_page; extern unsigned short g_view_draw_count[];  struct mouse_pos_view { short x, y, buttons; };
 
-/* Lets the player pick a visible monster with the mouse. Gives up with -1 at once when the previous frame's draw list has no monster
-   sprite entry; otherwise posts the prompt and waits for clicks until one hits a hostile monster (spell_monster_at_point); Escape or the
-   right button cancels. Returns the monster index, or -1 when none is visible or the choice was cancelled.
-   NOTE (original behaviour): the scan for a monster entry runs one entry past the end of the list. */
+/* Lets the player pick a visible monster with the mouse (the UI half of the monster picker; the rules are
+   spell_view_has_monster and spell_monster_at_click, step 3.11). Gives up with -1 at once when the previous frame's draw
+   list has no monster sprite entry; otherwise posts the prompt and waits for clicks until one hits a hostile monster;
+   Escape or the right button cancels. Returns the monster index, or -1 when none is visible or the choice was cancelled. */
 int spell_pick_monster(void)
 {
-    int entry, entry_off, picked, cancelled, click_x, click_y;
-    for (entry = 0, entry_off = 0; entry <= g_view_draw_count[g_draw_page ^ 1]; entry_off += DRAW_ENTRY_SIZE, entry++) {
-        if (*(short *)((char *)&g_draw_list0_kind + (g_draw_page ^ 1) * DRAW_LIST_PAGE_BYTES + entry_off) == 0) break;
-    }
-    if (entry == g_view_draw_count[g_draw_page ^ 1]) {
+    int picked, cancelled;
+    if (!spell_view_has_monster()) {
         hud_msg_post(g_cast_no_monsters);
         hud_msg_draw();
         return -1;
@@ -305,12 +296,7 @@ int spell_pick_monster(void)
         }
         if (cancelled) break;
         if ((*(struct mouse_pos_view *)&g_mouse).buttons & 2) break;
-        click_x = (*(struct mouse_pos_view *)&g_mouse).x;
-        click_y = (*(struct mouse_pos_view *)&g_mouse).y;
-        if (click_x >= CLICK_AREA_X0 && click_x < CLICK_AREA_X1 && click_y >= CLICK_AREA_Y0 && click_y < CLICK_AREA_Y1) {
-            picked = spell_monster_at_point(click_x, click_y - CLICK_AREA_Y0);
-            if (picked != -1) break;
-        }
+        picked = spell_monster_at_click((*(struct mouse_pos_view *)&g_mouse).x, (*(struct mouse_pos_view *)&g_mouse).y);
     } while (picked == -1);
     hud_msg_expire();
     ui_click_flush();

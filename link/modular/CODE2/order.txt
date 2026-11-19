@@ -213,4 +213,5 @@ c    viewmark src/game/level/viewmark.c                    -3s -ox -oe -ot -w0
 c    sceneops src/game/level/scene_ops.c                   -3s -ox -oe -ot -w0
 c    cinestry src/game/story/cine_story.c                  -3s -ox -oe -ot -w0
 c    pointer  src/game/ui/pointer.c                        -3s -ox -oe -ot -w0
+c    sptarget src/game/spells/target.c                     -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0

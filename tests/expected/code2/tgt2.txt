@@ -1,0 +1,44 @@
+# tgt2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 94b8cd75e9e0, CODE.2 7e4cb86d91cc); driver fcb65d485f3f
+dir.0 mode=1 step=1 facing=123 clicks=3 last=(170,280) -> 123
+dir.1 mode=0 step=1 facing=257 clicks=3 last=(248,81) -> 128
+dir.2 mode=1 step=0 facing=213 clicks=2 last=(111,106) -> 231
+dir.3 mode=1 step=0 facing=44 clicks=3 last=(204,161) -> 44
+dir.4 mode=1 step=0 facing=183 clicks=4 last=(257,236) -> 173
+dir.5 mode=1 step=0 facing=304 clicks=3 last=(259,150) -> 262
+dir.6 mode=1 step=0 facing=39 clicks=2 last=(221,122) -> 51
+dir.7 mode=1 step=0 facing=29 clicks=4 last=(240,287) -> 68
+dir.8 mode=1 step=0 facing=345 clicks=3 last=(43,160) -> 345
+dir.9 mode=1 step=0 facing=51 clicks=1 last=(205,251) -> 21
+dir.10 mode=0 step=0 facing=123 clicks=2 last=(4,148) -> 29
+dir.11 mode=0 step=1 facing=90 clicks=3 last=(4,254) -> 128
+dir.12 mode=0 step=1 facing=44 clicks=3 last=(196,238) -> 128
+dir.13 mode=1 step=0 facing=210 clicks=2 last=(39,157) -> 211
+dir.14 mode=0 step=0 facing=297 clicks=2 last=(134,287) -> 255
+dir.15 mode=0 step=0 facing=119 clicks=1 last=(4,161) -> 129
+dir.crc=d9a0b007 sum=64010
+mon.0 page=0 count=3 clicks=3 -> -1
+mon.1 page=1 count=1 clicks=4 -> -1
+mon.2 page=0 count=5 clicks=3 -> 5
+mon.3 page=0 count=3 clicks=4 -> -1
+mon.4 page=0 count=5 clicks=4 -> -1
+mon.5 page=1 count=4 clicks=2 -> -1
+mon.6 page=1 count=1 clicks=5 -> -1
+mon.7 page=1 count=1 clicks=5 -> -1
+mon.8 page=0 count=0 clicks=4 -> -1
+mon.9 page=1 count=4 clicks=5 -> 3
+mon.10 page=0 count=3 clicks=3 -> -1
+mon.11 page=1 count=5 clicks=3 -> -1
+mon.12 page=0 count=0 clicks=3 -> -1
+mon.13 page=1 count=5 clicks=4 -> 2
+mon.14 page=0 count=4 clicks=5 -> -1
+mon.15 page=0 count=1 clicks=5 -> -1
+mon.16 page=1 count=2 clicks=2 -> -1
+mon.17 page=0 count=5 clicks=3 -> 0
+mon.18 page=0 count=2 clicks=3 -> -1
+mon.19 page=1 count=5 clicks=2 -> 2
+mon.20 page=0 count=2 clicks=4 -> 2
+mon.21 page=0 count=2 clicks=4 -> -1
+mon.22 page=1 count=4 clicks=5 -> -1
+mon.23 page=0 count=2 clicks=2 -> -1
+mon.crc=6395af47 picked=113
+PASSED

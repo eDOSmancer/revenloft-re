@@ -1,0 +1,15 @@
+/* Rule functions split out of CODE.2 functions that drew, asked or waited (docs/REFACTOR.md 6.4 step 3.11).  Each one
+   is the decision part of a function that keeps its name and its place as the UI wrapper: the wrapper asks (prompt,
+   click, key), calls the rule and shows the result.  The rules take what was asked as arguments and return a result
+   or a request; they draw nothing, read no input and wait for nothing, so a unit test calls them with data stubs only.
+   Made in phase 3: no original, no row in the symbol database. */
+#ifndef C2RULES_H
+#define C2RULES_H
+
+/* src/game/spells/target.c: the spell target pickers (spell_pick_direction, spell_pick_monster) */
+int spell_direction_of_click(int mode, int click_x, int click_y);  /* -1: the click is outside the view */
+int spell_direction_default(int mode);                              /* step movement: nothing is asked */
+int spell_view_has_monster(void);                                   /* 0: "no visible creatures" */
+int spell_monster_at_click(int click_x, int click_y);               /* monster index, or -1 */
+
+#endif
