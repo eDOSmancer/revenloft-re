@@ -125,7 +125,7 @@ def link_objects(item, prog, replacing=False):
     """[(object, module or None)] for a game item of a manifest (`src/...` source file or a function / object name) in
     the selected configuration: exact - the original module objects holding the file's fragments (or the name's
     definition); modular - the file's own object plus the definitions objects of its modules (with `replacing`: only
-    of the modules whose fragments all lie in the file)"""
+    of the modules whose code fragments all lie in the file)"""
     import fragments
     P = PDIR[prog]
     f = item if item.startswith('src/') else _defining_file(prog, item)
@@ -144,7 +144,10 @@ def link_objects(item, prog, replacing=False):
     for m in mods:
         if out[0][1] == m: continue
         frs = {g for n, (g, r) in fragments.table().get((P, m), {}).items()}
-        if replacing and frs - {f}: continue
+        if replacing and {g for g in frs if not g.endswith('_data.c')} - {f}: continue   # code of the module elsewhere: keep its data
+        # (replacing a file that holds all the module's code drops its definitions object as well, as the exact
+        # configuration drops the whole module: otherwise the fakes' own definitions of the module's data would be
+        # ignored by WLINK as redefinitions - warning 1027 - and the game would use the original data objects)
         for o, k, src in objs:
             g = src[0]
             if g != f and g in frs and (g.endswith('_data.c') or fragments.whole_module(g, P) == m): out.append((o, m))

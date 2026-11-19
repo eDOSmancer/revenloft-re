@@ -1630,6 +1630,17 @@ of this section is in place, no function body has changed yet.
   contents come from the reference in every configuration. `make goldens` captures from the reference only. Manifest
   attribute `modular-only`: skipped in the reference with a note. Verdicts per configuration in
   `build/test/results-<config>.json`.
+- *Found on the way.* (1) `relink.py` imported a second copy of the runner whose configuration came from the
+  environment only: integration tests run without `CONFIG` in the environment (`make goldens`, or the runner
+  called directly) relinked the default configuration's objects - the phase 2 result "98 ok on modular" relinked
+  the exact objects for the 9 integration tests. (2) Run on the modular objects for real, they showed three
+  layout dependences, none a behaviour difference: replacing `src/platform/dos/irq.c` / `mouse.c` kept their
+  modules' definitions objects, so WLINK ignored the fakes' own data definitions (W1027) and `chars1` hung - a
+  replaced file that holds all of a module's code now drops its definitions object too, as the exact
+  configuration drops the module; the fakes' log echoed script addresses (`call @1:16810`), now translated back to
+  symbols of `RELINK.MAP` on the host; the CRC of the whole data segment in the dump (code, constant and heap
+  pointers) is no longer part of the result (`data crc -`). The local expected files of the integration tests
+  were regenerated from the reference; with the same normalisation the old and new files are identical.
 - *Coverage gate.* `coverage.py --since phase2` (`make coverage-gate`): every function gate b reports different or
   missing, and every allow-list symbol, must be a `covers:` target of a test whose last reference run passed with
   its current files and expected file.

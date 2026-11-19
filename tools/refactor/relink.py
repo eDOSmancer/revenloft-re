@@ -196,7 +196,26 @@ def one_run(t, prog, cfg, d, k, cover=False):
             '%x' % k for k in [k for k in range(skip, min(len(da), len(db))) if da[k] != db[k]][:8]))
         out.append('same %s %s%s: %s%s' % (a, b, ' from byte %x' % skip if skip else '', 'yes' if eq else 'NO', diff))
         if not eq and not info: ok = False
-    return out, ok, dt
+    return layout_free(out, d), ok, dt
+
+def layout_free(lines, d):
+    """the result lines without what depends on where the linker put things (phase 3: the modular build and the
+    reference link the same code at other addresses): a script address @<object>:<offset> (the script's own
+    translation of a symbol, echoed by the fakes' log) becomes the symbol of RELINK.MAP it falls in (+offset), and
+    the CRC of the game's whole data segment, which holds code and constant pointers and heap addresses, is not
+    part of the result (`data crc -`; the party, flag, palette, file and page CRCs stay)"""
+    import bisect
+    mp = relink_map(d); objs = {}
+    for n, (o, off) in mp.items(): objs.setdefault(o, []).append((off, n))
+    for o in objs: objs[o].sort()
+    keys = {o: [a for a, n in v] for o, v in objs.items()}
+    def sym(m):
+        o, off = int(m.group(1)), int(m.group(2), 16)
+        k = bisect.bisect_right(keys.get(o, []), off) - 1
+        if k < 0: return m.group(0)
+        a, n = objs[o][k]
+        return n if a == off else '%s+%x' % (n, off - a)
+    return [re.sub(r'data crc [0-9a-f]+', 'data crc -', re.sub(r'@([123]):([0-9a-f]+)\b', sym, l)) for l in lines]
 
 def run_test(t, prog, cfg):
     if not cfg['GAMEDIR']: return None, ['needs GAMEDIR']
