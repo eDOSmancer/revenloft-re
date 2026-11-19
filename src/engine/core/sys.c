@@ -578,15 +578,16 @@ void sys_quit_enable(void) { g_sys_flags &= 0x7f; }
 int sys_quit_enabled(void) { return (g_sys_flags & SYS_QUIT_DISABLED) == 0; }
 /* @fragment CODE1:m184d0:80 */
 
-/* Polls the keyboard hooks (runs the idle hook first): an Esc request (bit 2 of g_sys_flags) runs
-   chargen_finish_and_exit(10); a quit request (bit 1, Alt-Q or sys_request_quit) asks "Quit <title> (Y/N) ?" in a
+/* Polls the keyboard hooks (runs the idle hook first): an Esc request (bit 2 of g_sys_flags) runs the application's
+   Esc action g_sys_esc_hook(10) (chargen_finish_and_exit, step 3.12); a quit request (bit 1, Alt-Q or sys_request_quit) asks "Quit <title> (Y/N) ?" in a
    message box and shuts down and exits on Y. Neither is acted on while the quit key is disabled or while a prompt is
    already open (g_sys_quit_prompt_busy).  The requests of the keyboard handler are applied (input_drain, step 3.2b)
    right before each test of g_sys_flags and before it is cleared after the prompt. */
 #include <string.h>
 
-extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
+extern void sys_idle(void), sys_shutdown(int); extern int ui_msgbox(char *, int);
 extern void input_drain(void);
+extern void (*g_sys_esc_hook)(int code);   /* step 3.12: the application's Esc action (src/game/chargen/esc_hook.c) */
 void sys_poll_quit(void)
 {
     char buf[80];
@@ -595,7 +596,7 @@ void sys_poll_quit(void)
     if ((g_sys_flags & SYS_FLAG_ESC) && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {
         g_sys_quit_prompt_busy = 1;
         g_sys_flags = 0;
-        chargen_finish_and_exit(10);
+        g_sys_esc_hook(10);
     }
     input_drain();
     if (g_sys_flags && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {

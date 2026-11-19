@@ -73,24 +73,31 @@ extern int g_view_scale_table[256];
    frame where the original ran it, between the scene (rays, walls, sky / ceiling, floor, decals) and the sprite pass.
    Before the step the game applies the cells the cast crossed to its map (bits 6 and 10, step 3.7): the original's
    cast wrote them itself, and nothing between the cast and this point reads or writes them.
-   The game's redraw entry point: its 14 callers are unchanged; the renderer itself is view_render_scene +
-   view_render_finish, which only draw.  The name is the original's; it calls the game (world_step) from the
-   engine file until the fragment markers go (phase 4) and it can move to game/world under a name of its own. */
+   The game's redraw entry point: its 14 callers are unchanged; the renderer itself is view_render_scene,
+   view_draw_sprites and view_render_finish, which only draw.  Step 3.12: the game's parts of the frame are called here,
+   by the game, instead of by the renderer: the wall texture animation first (the original ran it at the start of the
+   scene, after setting the draw page and the page base, which it neither reads nor writes) and the HUD's view frame
+   between the sprite pass and the compass (where the original drew it).  The name is the original's; it is game code
+   in an engine file (docs/refactor/reclass.csv) until the fragment markers go (phase 4) and it can move to game/world
+   under a name of its own. */
 void view_render_frame(void)
 {
+    level_animate_wall_textures();
     view_render_scene();
     level_apply_view_cells();
     world_step();
+    view_draw_sprites();
+    hud_draw_view_frame();
     view_render_finish();
 }
 /* @modular CODE2 */
-/* The first half of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations. */
+/* The first part of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations (the
+   wall textures animated by the game before, step 3.12). */
 void view_render_scene(void)
 {
     int c, b;
     gfx_set_draw_page(g_draw_page);
     g_view_page_base = (g_draw_page << 15) + 0xa0000;
-    level_animate_wall_textures();
     view_cast();
     g_view_subcell_row = g_party_y / 256;
     g_view_subcell_col = g_party_x / 256;
@@ -135,11 +142,10 @@ void view_render_scene(void)
     }
     decal_draw_all();
 }
-/* The second half: the sprite pass (draw list), the view frame, the compass, the quit poll. */
+/* The last part, after the sprite pass (view_draw_sprites) and the game's view frame (hud_draw_view_frame): the compass
+   and the quit poll. */
 void view_render_finish(void)
 {
-    view_draw_sprites();
-    hud_draw_view_frame();
     view_draw_compass();
     sys_poll_quit();
 }

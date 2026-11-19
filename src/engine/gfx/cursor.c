@@ -398,11 +398,14 @@ extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 
 extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
- extern void gfx_get_block(void *, int, int, int, int); extern int view_target_at_cursor(int, int);
+ extern void gfx_get_block(void *, int, int, int, int);
 extern short g_cursor_shapes_enabled;
+/* step 3.12: what the pointer is over is the game's answer (src/game/ui/pointer.c) */
+struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
+extern struct pointer_game_ops g_pointer_game_ops;
 /* Show the mouse cursor (nested: only the first show draws).  The first show clamps the pointer position
    (mouse_get_clamped), saves the 32 x 16 pixels under it and draws the shape for the spot under the pointer
-   (view_target_at_cursor: 2 = shape 1, 1 = shape 2; the item icon over the arrow while an item is carried; the
+   (the game's g_pointer_game_ops.target_at, view_target_at_cursor: 2 = shape 1, 1 = shape 2; the item icon over the arrow while an item is carried; the
    arrow shape of a view-border zone while one is held; otherwise the normal arrow), unless cursor shapes are switched off.
    NOTE: this function is defined here, after cursor_hide_at, on purpose: mouse_toggle_capture ends in a call of
    it, which the compiler turns into a jump, and the layout of the code depends on the order of the definitions. */
@@ -414,7 +417,7 @@ void cursor_show(void)
         pagestack_push(MOUSE_REC.page);
         mouse_get_clamped(&MOUSE_REC.x, &MOUSE_REC.y, &MOUSE_REC.buttons);
         gfx_get_block(g_cursor_save_under[MOUSE_REC.page], MOUSE_REC.x, MOUSE_REC.y, CURSOR_WIDTH, CURSOR_HEIGHT);
-        target = view_target_at_cursor(MOUSE_REC.x, MOUSE_REC.y);
+        target = g_pointer_game_ops.target_at(MOUSE_REC.x, MOUSE_REC.y);
         if (g_cursor_shapes_enabled) {
             if (target == 2) gfx_draw_image_clipped(1, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);
             else if (target == 1) gfx_draw_image_clipped(2, MOUSE_REC.x, MOUSE_REC.y, g_cursor_shapes);

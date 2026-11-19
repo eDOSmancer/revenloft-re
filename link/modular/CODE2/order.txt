@@ -210,4 +210,7 @@ c    movepane src/game/ui/movepanel.c                      -3s -ox -oe -oa -ot -
 c    spellpan src/game/ui/spellpanel.c                     -3s -ox -oe -oa -ot -w0
 c    interact src/game/world/interact.c                    -3s -ox -oe -oa -ot -w0
 c    viewmark src/game/level/viewmark.c                    -3s -ox -oe -ot -w0
+c    sceneops src/game/level/scene_ops.c                   -3s -ox -oe -ot -w0
+c    cinestry src/game/story/cine_story.c                  -3s -ox -oe -ot -w0
+c    pointer  src/game/ui/pointer.c                        -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0

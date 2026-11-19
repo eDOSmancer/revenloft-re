@@ -128,3 +128,11 @@ CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's 
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
+CODE2:cine_end                     3.12 cine           # credits, story effect and redraw through the game's g_cine_story_ops (closed / effect / redraw)
+CODE2:cine_play                    3.12 cine           # the scene-7-once rule through g_cine_story_ops.may_play
+CODE2:cursor_show                  3.12 mou3,curs2     # the shape's target through the game's g_pointer_game_ops.target_at
+CODE2:decal_draw_all               3.12 decal,curs2    # the cell records through the game's g_view_scene_ops.cell_object
+CODE2:mouse_get_clamped            3.12 clock1         # the end of a held click through g_pointer_game_ops.held_click_ended (move_reset_limits)
+CODE1:sys_poll_quit                3.12 sys1,sys2,kbdev  # the Esc action through the application's g_sys_esc_hook (chargen_finish_and_exit)
+CODE2:view_collect_fixtures        3.12 vfix,curs2     # the screen-box predicate through g_view_scene_ops.fixture_has_box (was fixture_type_is_clickable, expanded in line by -oe)
+CODE2:view_render_frame            3.12 hud2,rstep1,view1  # the game's parts of the frame here: level_animate_wall_textures first, hud_draw_view_frame after the sprite pass

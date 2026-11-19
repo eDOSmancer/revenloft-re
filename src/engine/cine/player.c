@@ -27,6 +27,11 @@ extern unsigned char g_fixtures[];
 #define FIXTURE_COL(i)  (*(short *)((char *)&g_fixture0_col + (i) * OBJECT_RECORD_SIZE))
 #define FIXTURE_ROW(i)  (*(short *)((char *)&g_fixture0_row + (i) * OBJECT_RECORD_SIZE))
 void level_remove_story_door(void);
+/* The story side of a scene (step 3.12), defined by the game (src/game/story/cine_story.c): may_play (cine_play), closed
+   (cine_end, the credits after the endings), effect (cine_end, the story effect; returns the music group), redraw
+   (cine_end, the game screen). */
+struct cine_story_ops { int (*may_play)(int scene); void (*closed)(int scene); int (*effect)(int scene, int group); void (*redraw)(void); };
+extern struct cine_story_ops g_cine_story_ops;
 /* @fragment CODE2:m231dc:3 */
 
 #undef FIXTURE_TYPE
@@ -405,11 +410,13 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
 
 #undef pf_file_seek
 #define g_cine_buf ((void *)g_cine_buf)   /* STANDIN: cast view of the chunk buffer pointer (void *) that reproduces the original call code of mem_free */
-/* cine_end: end scene `scene`: free the chunk buffer, close the file, play the credits after the endings, clear the
-   screen and apply the story effect of the scene (scene 1 sets quest flag 0x2b; scenes 2-6 put the party on level 12
-   at a fixed cell; scene 7 enters level 11, sets quest flag 0x25, gives item type 0x6e and removes the story door;
-   scene 9 places and turns the party).  Then reload the game palette, restore the music saved by cine_begin (group,
-   song, tempo, volume), redraw the game screen and pop the clock state.  The intro and the prologue only fade out
+/* cine_end: end scene `scene`: free the chunk buffer, close the file, let the game follow the scene up (the credits
+   after the endings: g_cine_story_ops.closed), clear the screen and let the game apply the story effect of the scene
+   (g_cine_story_ops.effect, src/game/story/cine_story.c: scene 1 sets quest flag 0x2b; scenes 2-6 put the party on
+   level 12 at a fixed cell; scene 7 enters level 11, sets quest flag 0x25, gives item type 0x6e and removes the story
+   door; scene 9 places and turns the party; it returns the music group to go on with).  Then reload the game palette,
+   restore the music saved by cine_begin (group, song, tempo, volume), redraw the game screen (g_cine_story_ops.redraw)
+   and pop the clock state.  The intro and the prologue only fade out
    music that is playing.  group may be MUSIC_KEEP_ALL (leave the music stopped) or MUSIC_SCENE_OWN (the scene
    started its own music). */
 void *memset(void *, int, unsigned);
@@ -428,31 +435,14 @@ void cine_end(int scene, int group, int song, int tempo, int volume)
 {
     mem_free(g_cine_buf);
     pf_file_close(g_cine_handle);
-    if (scene == CINE_SCENE_ENDING || scene == CINE_SCENE_ENDING_DEAD) credits_run();
+    g_cine_story_ops.closed(scene);
     snd_sfx_stop();
     snd_music_fade_out(MUSIC_FADE_TIME);
     gfx_clear_both_pages();
     memset(g_palette, 0, PALETTE_BYTES);
     gfx_set_palette(g_palette);
     cursor_show();
-    switch (scene) {
-    case 1: quest_flag_set(0x2b); break;
-    case 2: case 3: case 4: case 5:
-        g_party_col = 0x16; g_party_row = 0xd; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0;
-        snd_music_wait_fade(); snd_music_stop(); group = MUSIC_SCENE_OWN; level_enter(0xc);
-        break;
-    case 6:
-        g_party_col = 0x17; g_party_row = 0x17; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0x10e;
-        snd_music_wait_fade(); snd_music_stop(); group = MUSIC_SCENE_OWN; level_enter(0xc);
-        break;
-    case 7:
-        g_party_col = 2; g_party_row = 0x41; g_party_y = 0x8000; g_party_x = 0x8000; g_party_facing = 0x10e;
-        snd_music_wait_fade(); snd_music_stop(); level_enter(0xb); quest_flag_set(0x25); party_give_item(0x6e); group = MUSIC_SCENE_OWN; level_remove_story_door();
-        break;
-    case 9:
-        g_party_col = 0x15; g_party_row = 0x2b; g_party_facing = 0xb4;
-        break;
-    }
+    group = g_cine_story_ops.effect(scene, group);
     if (scene != CINE_SCENE_INTRO && scene != CINE_SCENE_PROLOGUE) {
         pal_load(g_palette, 0, g_palette_set, "COLORS", 0x100);
         gfx_set_palette(g_palette);
@@ -465,7 +455,7 @@ void cine_end(int scene, int group, int song, int tempo, int volume)
                 snd_music_play_fade(group, song, MUSIC_FADE_TIME);
             }
         }
-        view_redraw_screen();
+        g_cine_story_ops.redraw();
         clock_state_pop();
     } else {
         if (snd_music_get_group() != -1) { snd_music_fade_out(MUSIC_FADE_TIME); snd_music_wait_fade(); }
@@ -474,12 +464,12 @@ void cine_end(int scene, int group, int song, int tempo, int volume)
 }
 
 #undef g_cine_buf
-/* cine_play: play cut scene `scene` (begin, frames, end).  Scene 7 plays only once (quest flag 0x25, set by its end
-   effect).  Returns 1 if the player skipped it with Esc, else 0. */
+/* cine_play: play cut scene `scene` (begin, frames, end) if the game lets it (g_cine_story_ops.may_play: scene 7 plays
+   only once, quest flag 0x25, set by its end effect).  Returns 1 if the player skipped it with Esc, else 0. */
 int cine_play(int scene)
 {
     int group, song, tempo, volume, aborted;
-    if (scene == 7) { if (quest_flag_test(0x25) == 1) return 0; }
+    if (!g_cine_story_ops.may_play(scene)) return 0;
     cine_begin(&scene, &group, &song, &tempo, &volume);
     aborted = cine_play_frames();
     cine_end(scene, group, song, tempo, volume);

@@ -121,7 +121,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
 
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #pragma aux mouse_event_callback modify exact [eax gs];
@@ -130,6 +130,9 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
     mouse_on_event(event_mask, buttons, driver_y, driver_x >> 1, swift);
 }
 /* @modular CODE2 */
+/* step 3.12: the end of a held click is the game's business too (src/game/ui/pointer.c: move_reset_limits) */
+struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };
+extern struct pointer_game_ops g_pointer_game_ops;
 extern void input_post_move(int);   /* step 3.2b: a SWIFT axis key requests its movement intent (src/engine/input/queue.c) */
 extern unsigned clock_ticks(void);  /* step 3.3: the engine clock (src/engine/core/engclock.c) */
 
@@ -146,7 +149,7 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
     if (!(buttons & 3)) {
         g_move_panel_active = 0;
         g_view_zone_active = 0;
-        move_reset_limits();
+        g_pointer_game_ops.held_click_ended();
     }
     if (!g_ui_screen && g_mouse_pointer_mode == 1 && (event_mask & 8) && row > 0x113) {
         event_rest = event_mask & ~8;
@@ -372,7 +375,7 @@ int mouse_get_clamped(short *out_x, short *out_y, short *out_buttons)
     } else {
         g_move_panel_active = 0;
         g_view_zone_active = 0;
-        move_reset_limits();
+        g_pointer_game_ops.held_click_ended();
     }
     *out_x = g_mouse_cb_row;
     *out_y = g_mouse_cb_col;

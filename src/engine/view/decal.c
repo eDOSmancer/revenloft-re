@@ -74,10 +74,14 @@ struct cell_marker { unsigned char kind; unsigned char unk_bits0 : 3, unk_bit3 :
 extern struct SD g_decal_near_corner[32], g_decal_far_corner[32]; extern unsigned char g_decal_near_valid[32], g_decal_far_valid[32];
 extern int g_party_x, g_party_y; 
 extern void *memset(void *, int, unsigned), *memmove(void *, const void *, unsigned);
-extern struct cell_marker *level_find_cell_object(int, int); extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
+extern void view_project_point(int, int, short *, unsigned short *), decal_draw_square(int *, int *, void *);
+/* step 3.12: the cell records are the game's (src/game/level/scene_ops.c: level_find_cell_object) */
+struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type); };
+extern struct view_scene_ops g_view_scene_ops;
 
 /* Draws the decals around the party: scans the cells in a 30 x 30 window centred on the party (clipped to the level
-   size) column by column and, for every cell whose wall-object record has the decal bit, projects the four cell
+   size) column by column and, for every cell whose wall-object record (asked of the game: g_view_scene_ops.cell_object)
+   has the decal bit, projects the four cell
    corners to the screen and calls decal_draw_square.  The projected corners of two neighbouring rows are cached in
    g_decal_near_corner / g_decal_far_corner (with valid flags) and shifted by one row after each column; the cache is
    reset first.  Kind-3 markers without their bit 3 are skipped without ending the current run of decal cells.
@@ -101,7 +105,7 @@ void decal_draw_all(void)
     for (cell_x = x_first; cell_x < x_end; cell_x++) {
         in_run = 0;
         for (cell_y = y_first, k = 0; cell_y < y_end; cell_y++, k++) {
-            marker = level_find_cell_object(cell_x, cell_y);
+            marker = (struct cell_marker *)g_view_scene_ops.cell_object(cell_x, cell_y);
             if (marker) {
                 if (marker->deco) {
                     if (marker->kind == 3) {

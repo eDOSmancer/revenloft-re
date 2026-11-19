@@ -150,4 +150,5 @@ c    sprops   src/engine/gfx/sprops.c                      -3s -s -of+ -ot -d1+ 
 cref scalec   src/engine/gfx/scaleblt.c                    -3s -ox -s
 c    chargen  src/game/chargen/chargen.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    equipmen src/game/chargen/equipment.c                 -3s -s -of+ -ot -d1+ -ol -w0
+c    eschook  src/game/chargen/esc_hook.c                  -3s -s -of+ -ot -d1+ -ol -w0
 c    main     src/app/code1/main.c                         -3s -s -of+ -ot -d1+ -ol -w0

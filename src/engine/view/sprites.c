@@ -329,7 +329,9 @@ int view_collect_monsters(int count)
 
 /* Adds the visible fixtures (doors and wall objects on a seen cell, nearer than the fog limit) to the draw list from entry
    count on and returns the new count (capped at 400).  Image number = type's image base + frame * frames per
-   direction; clickable types also get a screen box for hit testing. */
+   direction; clickable types (the game's answer: g_view_scene_ops.fixture_has_box) also get a screen box for hit testing. */
+struct view_scene_ops { unsigned char *(*cell_object)(int col, int row); int (*fixture_has_box)(int type); };
+extern struct view_scene_ops g_view_scene_ops;   /* step 3.12: src/game/level/scene_ops.c */
 int view_collect_fixtures(int count)
 {
     int i; struct DE *entry; struct MO *fixture;
@@ -346,7 +348,7 @@ int view_collect_fixtures(int count)
             entry->box_y0 = 0;
             entry->box_y1 = 0;
             if (entry->dist != 0 && entry->dist > g_view_fog_limit) {
-                if (fixture_type_is_clickable(fixture->type)) {
+                if (g_view_scene_ops.fixture_has_box(fixture->type)) {
                     entry->dist += DIST_DRAWN;
                     view_sprite_screen_box(entry, 0x28);
                     entry->box_y0 += 0x20;

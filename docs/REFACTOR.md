@@ -116,7 +116,7 @@ glossary seed · appendix C considered and not chosen.
 | `docs/refactor/functions.csv` | one row per function (1160): module, address, size, source line, stand-in marks, services |
 | `docs/refactor/calls.csv` | the call graph: 3247 edges (caller, callee, their modules) |
 | `docs/refactor/globals.csv` | the data access matrix: 794 referenced data objects with defining module and the functions per module that use them |
-| `tools/refactor/layers.py` | layer-to-layer call matrix and the upward edges, from the CSV files |
+| `tools/refactor/layers.py` | layer-to-layer call matrix, the upward calls and the upward data references of the modular build, from its objects' fixups (step 3.12; `--inventory`: the phase-0 matrix of section 2.3 from the CSV files; `--check`: exit 1 while an upward call is left) |
 | `tools/refactor/objdiff.py` | compares the objects of two builds and classifies each difference (names / debug / record cuts / relocations / data / code) |
 | `tools/refactor/lediff.py` | compares two executables at the levels a, a', b of section 5 |
 | `tools/refactor/experiments/` | the source transformations and runners of the experiments in section 5.2 |
@@ -2121,6 +2121,76 @@ writes: identical).  Each routine broken once and caught (cref.csv).
 - *Gates.* Default configuration unchanged: gate b PASS in both programs (data layout identical, allow-list 110
   entries), names-check OK, tests modular 173 ok, reference 165 ok, coverage gate OK, `make test-slow` 4 ok; IMPL=c:
   gate b PASS (CODE.2 44 routines replaced), 173 ok; `make cref` 76 / 76.  Original defects B156 - B159.
+
+**Status: 3.12 (branch `refactor-s312`): the engine does not call the game.**  No function of src/engine (C or
+assembler) calls a function of src/game or src/app any more, in either program; 8 functions changed (CODE.2 7, CODE.1
+1) and 3 phase-3 functions (CODE.2 `view_render_scene`, `view_render_finish`, `mouse_on_event`) adjusted, 13 functions
+reclassified for phase 4, 4 hook tables made.
+- *The real call graph.* `tools/refactor/layers.py` now reads the objects of the modular link (`build/modular/<PROG>/link`,
+  `OBJECTS.TXT` for the source file of each object): every FIXUPP of a game object is a reference from the symbol
+  whose extent holds it (self-relative to code = call; other references to code = code-ref; to data = data;
+  calls inside an object without a fixup are read from E8 / E9 displacements); the layer is the source file's
+  directory unless `docs/refactor/reclass.csv` names the function.  `--inventory` prints the old matrix from
+  calls.csv; `--check` exits 1 while an upward call is left.  Before the step (4d8c541): CODE.1 47 upward calls of 707
+  (platform -> engine 29, resource -> engine 16, engine -> app 1, engine -> game 1), CODE.2 75 of 2291 (platform ->
+  engine 28, thirdparty -> engine 1, thirdparty -> resource 1, resource -> engine 19, resource -> game 3, engine ->
+  app 2, engine -> game 21).  After: CODE.1 45 of 706, CODE.2 52 of 2297, engine -> game / app 0 in both; what is
+  left is platform -> engine (handlers, key readers, mouse wrappers, mem fatal path: 29 / 28), resource -> engine
+  (16 / 19, the list of status 3.8 plus CODE.2 `res_load_game_data`'s sound type setters), CODE.2 resource -> game 3
+  (`party_init_new` -> `advance_thac0`, `spellbook_init_cleric`, `spellbook_init_paladin`: gamedata.c, step 3.5's
+  file) and two thirdparty edges that are local labels of ail.asm (`math_abs` -> `pf_video_set_plane_mask` is the
+  extent of an unnamed routine of a45680; `view_draw_scaled_sprite` -> `res_get`).
+- *Hooks* (the 3.8 pattern: a table of function pointers defined with a static initialiser in the upper layer's
+  file, so that no start-up call is needed and the unit tests run without one; STANDIN: in the code segment, so that
+  the data layout does not move; to the data with the layout clean-up, where the registration can become a call):
+  `g_cine_story_ops` (src/game/story/cine_story.c: `may_play` - the scene-7-once rule, `closed` - the credits after
+  the endings, `effect` - the story effect of each scene, returning the music group, `redraw` - view_redraw_screen)
+  for `cine_play` / `cine_end`; `g_pointer_game_ops` (src/game/ui/pointer.c: `target_at` = view_target_at_cursor for
+  `cursor_show`, `held_click_ended` = move_reset_limits for `mouse_on_event` and `mouse_get_clamped`);
+  `g_view_scene_ops` (src/game/level/scene_ops.c: `cell_object` = level_find_cell_object for `decal_draw_all`,
+  `fixture_has_box` = fixture_type_is_clickable for `view_collect_fixtures`, which WCC386 had expanded in line);
+  CODE.1 `g_sys_esc_hook` (src/game/chargen/esc_hook.c: chargen_finish_and_exit for `sys_poll_quit`'s Esc request).
+  Every hook is called at the place and with the arguments of the call it replaces, so the order of all calls is
+  unchanged.  *Wrapper:* `view_render_frame` (game code by reclassification) calls the game's parts of the frame itself:
+  `level_animate_wall_textures` before `view_render_scene` (the original ran it right after setting the draw page and
+  the page base, which it neither reads nor writes; nothing else lies between) and `hud_draw_view_frame` between
+  `view_draw_sprites` and `view_render_finish` (compass, quit poll) - the order of the frame's calls is the original's.
+- *Reclassified, not moved* (docs/refactor/reclass.csv; a body may not leave its fragment in phase 3; phase 4 moves
+  them): to game - `view_render_frame`, `view_target_at_cursor`, `mon_type_is_hostile`, `mon_type_is_talk_target`,
+  `mon_type_is_bystander`, `fixture_type_is_clickable`, `mon_nearest_hostile_dist` (section 4.6: game/ui/target.c,
+  game/monster/kinds.c); to engine - `gfx_draw_text_wrapped`, `snd_play_voice` (dialogue.c), `view_sprite_screen_box`,
+  `ui_click_push` (interact.c; 4.6: the engine click queue), `gfx_clear_both_pages` (app/code2/main.c), CODE.1
+  `app_exit_hook` (the empty exit hook; CODE.2's twin is in lzss.asm).  12 CODE.2 calls and 1 CODE.1 call are upward
+  by file only; layers.py lists them separately.  CODE.2 `fixture_type_is_two_layer` (a drawing property) stays engine.
+- *Twins.* CODE.1 has no cut-scene player, no 3D view and no target query in its cursor (m150c0's cursor_show draws the
+  one image): its only engine -> game call was `sys_poll_quit`'s Esc, and `sys_exit` -> `app_exit_hook`.
+- *Tests* (reference first, committed first): `curs2` (new, integration, game data: on levels 0, 1, 2, 5, 11, 19 the
+  party next to monsters of every kind and fixtures - clickable ones on level 11 - and the cursor probed over their
+  boxes and a grid of the 3D window: view_target_at_cursor's value and the shape cursor_show draws on a cleared block;
+  the draw list entries show the clickable fixtures' boxes; the decal cells and the pages drawn next to them),
+  `decal` and `vfix` (new, synthetic unit tests of decal_draw_all / decal_draw_square and view_collect_fixtures;
+  mutation 3 of 3 killed); `cine` (every scene's end and play, existing) and `cine1` (state after each cinematic,
+  existing) are the cinematic tests; `mhand2` / `onmse2` now log move_reset_limits instead of hitting it as a counting
+  stub (the stub report's order followed the importing object, i.e. the link layout; mhand2 regenerated from the
+  reference, onmse2 identical to it).  Certificates: cine (cine_end, cine_play), mou3 + curs2 (cursor_show), clock1
+  (mouse_get_clamped), decal + curs2 (decal_draw_all), vfix + curs2 (view_collect_fixtures), hud2 + rstep1 + view1
+  (view_render_frame), sys1 + sys2 + kbdev (CODE.1 sys_poll_quit); onmse2, mhand2, swift2 (mouse_on_event).  Broken
+  once: fixture_has_box = the two-layer predicate made vfix and curs2 DIFF, a wrong facing in scene 9's effect cine.
+- *Not done.* The unregistered state of the hooks has no test: with static initialisers there is none (a null pointer
+  would be a crash, not a behaviour); it comes with registration by call.  Data references that remain (layers.py
+  `--data`): CODE.2 engine -> game 55 data references to 25 objects (level header, fixtures, monsters and their type
+  tables, missiles, item types, party position, ray / view parameters the game's sintab owner defines, `g_ui_screen`,
+  the movement intents and pause request of the input drain, `g_shade_table`, `g_res_base_*`, `g_snd_base_ui`,
+  `g_text_buf`) plus the 7 code-refs to the three hook tables; engine -> app 76 to 33 (main_data.c: draw page,
+  options, palette, party record, facing, view tables of m2c0c0); resource -> game 25 to 25 and resource -> app 20 to
+  18 (the type tables and base ids res_load_game_data / sintab_load fill, `g_party` of party_load_chars), resource ->
+  engine 92 to 27 (the stream / LZSS / cache state in engine definitions objects, status 3.8); CODE.1 engine -> game 1
+  (the hook), engine -> app 1 (`g_cursor_res_base`), resource -> engine 70 to 24.  They are the game state of 4.5
+  (step 3.10) and the definitions objects kept for the layout.  Original defects: none new.
+- *Gates.* Gate b PASS in both programs (data layout identical; CODE.1 339 equivalent, 31 allowed; CODE.2 691
+  equivalent, 99 allowed; allow-list 118 entries, +8); names-check OK; tests: modular 176 ok, reference 168 ok (8
+  modular-only skipped); coverage gate OK (130 changed); `layers.py --check`: 97 upward calls left, none engine -> game
+  / app.
 
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
