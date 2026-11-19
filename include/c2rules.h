@@ -12,4 +12,9 @@ int spell_direction_default(int mode);                              /* step move
 int spell_view_has_monster(void);                                   /* 0: "no visible creatures" */
 int spell_monster_at_click(int click_x, int click_y);               /* monster index, or -1 */
 
+/* src/game/script/trigops.c: one operation of a trigger script (script_run_trigger) */
+#define TRIG_DONE (-1)                                              /* the operation is done; otherwise its opcode */
+struct OBJ;
+int script_trigger_op(unsigned char *op, struct OBJ *obj);         /* the state part; returns TRIG_DONE or the opcode */
+
 #endif

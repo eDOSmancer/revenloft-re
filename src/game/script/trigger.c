@@ -166,81 +166,34 @@ extern struct OBJ *level_find_cell_object(int, int); extern int door_try_toggle(
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
 extern void pf_video_copy_page(int), res_string_get(unsigned char *, int);
 extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
+#include "c2rules.h"
 /* Runs trigger script script_id of the current level (-1 = none).  Each operation has a row, a column and
-   arguments (see the header of this file); an operation is one of
-     open / close / toggle the door or object at the cell (doors go through door_try_toggle; the
-     "open" bit of the object is forced to 1 around that call and restored afterwards),
-     set the wall decoration of a cell, launch a missile from a cell in a direction,
-     queue a sound effect, change the music, show a picture/text page and wait for a click,
-     set / clear / toggle a quest flag, start a story event (Strahd returns, possession, Irmgarde breaks
-     the wall) or play a cinematic (which ends the script), or set the pending story event. */
+   arguments (see the header of this file); its state part (open / close / toggle the door or object at the cell, set
+   the wall decoration, set / clear / toggle a quest flag, set the pending story event, Irmgarde breaks the wall) is
+   the rule script_trigger_op (step 3.11), which gets the cell object found here.  What is left is done here: launch a
+   missile from the cell in a direction, queue a sound effect, change the music, show a text page and wait for a
+   click, start a story event (Strahd returns, possession) or play a cinematic (which ends the script). */
 void script_run_trigger(int script_id)
 {
-    unsigned char *script, *op; union POS y_pos, x_pos; int saved_open; volatile int stop; /* STANDIN: volatile keeps stop a memory variable with its frame slot below saved_open (non-volatile: it is enregistered and the saved_open webs take EBX in case 0); a volatile store keeps its place among the memory accesses, see the block below */ int op_index, missile_type; struct OBJ *obj;
+    unsigned char *script, *op; union POS y_pos, x_pos; int op_index;
     if (script_id == -1) return;
-    { /* STANDIN: script = g_level_trigger_scripts + script_id * 0x1a split so that both memory reads (script_id, g_level_trigger_scripts) come before the volatile stop = 0 and the add after it, as in the original */
-        int script_off = script_id * TRIGGER_SCRIPT_SIZE; /* STANDIN: copy-propagated; orders the read of script_id before stop = 0 */
-        unsigned char *b = g_level_trigger_scripts; /* STANDIN: copy-propagated; orders the read of g_level_trigger_scripts before stop = 0 */
-        stop = 0;
-        script = b + script_off; /* STANDIN: the add after stop = 0 */
-    }
+    script = g_level_trigger_scripts + script_id * TRIGGER_SCRIPT_SIZE;
     for (op_index = 0, op = script; op_index < script[0]; op += TRIGGER_OP_SIZE, op_index++) {
-        obj = level_find_cell_object(op[3], op[2]);
-        switch (op[1]) {
-        case TRIG_OPEN:
-            if (obj) {
-                if (obj->kind == 1) {
-                    if (!obj->c6) break;
-                    saved_open = obj->open;
-                    obj->open = 1;
-                    door_try_toggle(op[3], op[2], obj);
-                    obj->open = saved_open;
-                } else obj->open = 1;
-            } else script_open_door_fixture(op[3], op[2]);
-            break;
-        case TRIG_CLOSE:
-            if (!obj) break;
-            if (obj->kind == 1) {
-                if (obj->c6) break;
-                saved_open = obj->open;
-                obj->open = 1;
-                door_try_toggle(op[3], op[2], obj);
-                obj->open = saved_open;
-            } else obj->open = 0;
-            break;
-        case TRIG_TOGGLE:
-            if (!obj) break;
-            if (obj->kind == 1) {
-                saved_open = obj->open;
-                obj->open = 1;
-                door_try_toggle(op[3], op[2], obj);
-                obj->open = saved_open;
-            } else if (obj->kind == 6) obj->open ^= 1;
-            else obj->f0 ^= 1;
-            break;
-        case TRIG_SET_DECORATION:
-            saved_open = op[2] * g_level_header.width + op[3]; /* STANDIN: product first (row * width + column); keeps the original evaluation order */
-            g_level_map[saved_open].deco = op[4];
-            break;
+        switch (script_trigger_op(op, level_find_cell_object(op[3], op[2]))) {
         case TRIG_LAUNCH_MISSILE:
-            missile_type = op[4];
             x_pos.s.i = op[3];
             y_pos.s.i = op[2];
             x_pos.s.f = 0x8000;
             y_pos.s.f = 0x8000;
-            missile_launch(missile_type, (8 - op[5]) % 8 * 45, 4, y_pos.v, x_pos.v);
+            missile_launch(op[4], (8 - op[5]) % 8 * 45, 4, y_pos.v, x_pos.v);
             break;
         case TRIG_STORY:
             if (op[4] == STORY_STRAHD_RETURNS) story_strahd_returns();
             else if (op[4] == STORY_POSSESS_MEMBER) story_possess_member();
-            else if (op[4] == STORY_IRMGARDE_WALL) { if (story_irmgarde_breaks_wall() && obj) obj->open = 0; }
-            else { cine_play(op[4]); stop = 1; }
+            else { cine_play(op[4]); return; }
             break;
         case TRIG_SOUND_EFFECT: snd_sfx_queue(*(int *)(op + 4), 0xff, 0, 0); break;
         case TRIG_MUSIC: snd_music_fade_out(0x9c4); snd_music_wait_fade(); snd_music_play(*(int *)(op + 4), 1); break;
-        case TRIG_QUEST_SET: quest_flag_set(op[4]); break;
-        case TRIG_QUEST_CLEAR: quest_flag_clear(op[4]); break;
-        case TRIG_QUEST_TOGGLE: quest_flag_toggle(op[4]); break;
         case TRIG_SHOW_TEXT:
             gfx_set_draw_page(g_draw_page ^ 1);
             cursor_hide();
@@ -258,9 +211,7 @@ void script_run_trigger(int script_id)
             gfx_page_show_with_item(g_draw_page, g_held_item, g_held_item_flag);
             g_draw_page ^= 1;
             break;
-        case TRIG_STORY_EVENT: g_pending_story_event = op[4]; break;
         }
-        if (stop) break;
     }
 }
 

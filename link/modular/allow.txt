@@ -128,6 +128,7 @@ CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's 
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
+CODE2:script_run_trigger           3.11 script,trig1   # UI half: missile, sound, music, text page and mouse wait, story dialogue, cinematic; the state part is script_trigger_op
 CODE2:spell_pick_direction         3.11 spl2,tgt1      # UI half: prompt and mouse wait; a click's direction is spell_direction_of_click / spell_direction_default
 CODE2:spell_pick_monster           3.11 spl2,tgt1      # UI half: prompt, mouse wait, Escape; the rules are spell_view_has_monster / spell_monster_at_click
 CODE2:cine_end                     3.12 cine           # credits, story effect and redraw through the game's g_cine_story_ops (closed / effect / redraw)

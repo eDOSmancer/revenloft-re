@@ -58,6 +58,7 @@ mlib1 1,2 engine/audio/t_mlib1.c link=src/res/sprite.c,src/res/font.c,src/engine
 mlib2 1,2 platform/dos/t_mlib2.c link=src/platform/dos/vga_modex.asm,src/platform/dos/mouse.c stubs
 script    2     game/script/t_script.c   link=src/game/script/trigger.c stubs
 trig1     2     game/script/t_trig1.c    link=src/game/script/trigger.c,game/script/trigcase.c stubs
+trig2     2     game/script/t_trig2.c    link=src/game/script/trigops.c,src/game/script/trigger.c,game/script/trigcase.c stubs modular-only
 sintab    2     res/t_sintab.c   link=src/res/sintab.c stubs
 amap1     2     game/ui/t_amap1.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=60
 opts1     2     game/ui/t_opts1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=120
