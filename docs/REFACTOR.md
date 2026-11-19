@@ -2191,6 +2191,23 @@ ordinary data again.
   references (view_cast, view_draw_walls, view_draw_scaled_sprite) are no longer blocked by the gate (not linked here).
   The perturbation in the data spine skips cuts that would separate a pair of adjacent.txt (it once sat between the
   B163 pair and gate b caught it).
+- *After the merge with 3.12: the hook tables are the engine's.* `g_cine_story_ops` (src/engine/cine/cinehook.c),
+  `g_pointer_game_ops` (src/engine/input/ptrhook.c), `g_view_scene_ops` (src/engine/view/scenehk.c) and CODE.1
+  `g_sys_esc_hook` (src/engine/core/sysesc.c) are ordinary initialised data of the engine, initialised to engine
+  defaults - the defined unregistered state: every scene may play, no story effect, the music group unchanged, no
+  close / redraw action; the pointer over nothing; no wall object in any cell, no clickable fixture; an Esc request
+  ignored (the quit prompt given free again) - and set by `cine_set_story_ops` / `pointer_set_game_ops` /
+  `view_set_scene_ops` (a copy of the caller's table) / `sys_set_esc_hook`.  The game files keep the functions and a
+  `static const` table and register it: `cine_story_register`, `pointer_register`, `scene_ops_register` as the first
+  statement of `game_init` (before sys_init installs the mouse and timer handlers and before the intro can play a
+  scene), CODE.1 `chargen_register_esc` in `main` before `chargen_init`.  The engine users (cine_play, cine_end,
+  cursor_show, mouse_on_event, mouse_get_clamped, decal_draw_all, view_collect_fixtures, sys_poll_quit) are unchanged
+  but for relocation targets; game_init and CODE.1 main got allow-list lines (3.9z, main1 / chars1).  Tests: hooks2 /
+  hooks1 (new, modular-only: the defaults, then the calls reaching registered functions, the table copied; broken once:
+  a default may_play refusing scene 7 made hooks2 DIFF); the unit tests that run the hooked engine functions with the
+  game's hooks (cine, mou3, mhand2, onmse2, clock1, vfix, decal; CODE.1 sys1, sys2, kbdev) register them under
+  TEST_MODULAR (manifest newlink= the game's hook file): their expected files are unchanged.  `layers.py --data`:
+  engine -> game code-refs 0 in both programs (CODE.2 55 data references remain: the game state of step 3.10).
 - *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
   those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap
   blocks without their pointers, since 3.9a).  Not covered by the perturbation: the order of objects inside one module's
@@ -2218,7 +2235,8 @@ reclassified for phase 4, 4 hook tables made.
   extent of an unnamed routine of a45680; `view_draw_scaled_sprite` -> `res_get`).
 - *Hooks* (the 3.8 pattern: a table of function pointers defined with a static initialiser in the upper layer's
   file, so that no start-up call is needed and the unit tests run without one; STANDIN: in the code segment, so that
-  the data layout does not move; to the data with the layout clean-up, where the registration can become a call):
+  the data layout does not move; to the data with the layout clean-up, where the registration can become a call -
+  done by 3.9z after the merge: the tables are the engine's, in data, and the game registers them):
   `g_cine_story_ops` (src/game/story/cine_story.c: `may_play` - the scene-7-once rule, `closed` - the credits after
   the endings, `effect` - the story effect of each scene, returning the music group, `redraw` - view_redraw_screen)
   for `cine_play` / `cine_end`; `g_pointer_game_ops` (src/game/ui/pointer.c: `target_at` = view_target_at_cursor for
@@ -2253,7 +2271,7 @@ reclassified for phase 4, 4 hook tables made.
   (view_render_frame), sys1 + sys2 + kbdev (CODE.1 sys_poll_quit); onmse2, mhand2, swift2 (mouse_on_event).  Broken
   once: fixture_has_box = the two-layer predicate made vfix and curs2 DIFF, a wrong facing in scene 9's effect cine.
 - *Not done.* The unregistered state of the hooks has no test: with static initialisers there is none (a null pointer
-  would be a crash, not a behaviour); it comes with registration by call.  Data references that remain (layers.py
+  would be a crash, not a behaviour); it comes with registration by call (done by 3.9z: hooks1 / hooks2).  Data references that remain (layers.py
   `--data`): CODE.2 engine -> game 55 data references to 25 objects (level header, fixtures, monsters and their type
   tables, missiles, item types, party position, ray / view parameters the game's sintab owner defines, `g_ui_screen`,
   the movement intents and pause request of the input drain, `g_shade_table`, `g_res_base_*`, `g_snd_base_ui`,

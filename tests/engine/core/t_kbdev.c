@@ -105,9 +105,13 @@ static const struct ev quit2[] = { { 'I', 1, 0x38 }, { 'I', 1, 0x10 }, { 'B', 1,
 static const struct ev esc1[] = { { 'I', 1, 0x01 }, { 'I', 2, 0x81 }, { 'I', 3, 0x39 } };
 static const struct ev latch1[] = { { 'I', 1, 0x48 }, { 'I', 2, 0x39 }, { 'I', 3, 0xb9 }, { 'I', 4, 0x50 } };
 
+extern void chargen_register_esc(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int mask, k;
+#if defined(TEST_MODULAR) && defined(TEST_CODE1)
+    chargen_register_esc();   /* step 3.9z: CODE.1 registers its Esc action with the engine at start-up (the reference has it built in) */
+#endif
     t_stub_counting = 1; g_game_title = "RAVENLOFT";
     sys_set_idle_hook(idle_hook);
     mask = hw_pic_get(); hw_pic_mask(mask | 3);

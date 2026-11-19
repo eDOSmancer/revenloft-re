@@ -1,0 +1,18 @@
+# hooks2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 81a2df857ad4, CODE.2 c6737ff76325); driver 2c18202f0204
+unregistered: every scene may play (of 16)   16
+unregistered: effect keeps the music group   9
+unregistered: effect keeps group -2          -2
+unregistered: closed / redraw return         1
+unregistered: the pointer is over nothing    0
+unregistered: held click end returns         1
+unregistered: no cell holds a wall object    1
+unregistered: no fixture type has a box (of 256) 0
+registered: may_play(7)                      0
+registered: may_play(3)                      1
+registered: effect(2, 5)                     -2
+registered: target_at(40, 80)                2
+registered: cell_object(5, 6) is the game's record 1
+registered: fixture_has_box(0x52)            1
+registered: calls may(7) may(3) effect(2,5) closed(11) redraw target(40,80) held cell(5,6) box(82)
+registered: the order of the calls           0
+PASSED

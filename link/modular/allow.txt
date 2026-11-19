@@ -129,6 +129,8 @@ CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's 
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
+CODE2:game_init                  3.9z main1             # registers the game's hooks with the engine first (cine_story_register, pointer_register, scene_ops_register)
+CODE1:main                       3.9z chars1            # registers the Esc action with the engine (chargen_register_esc) before the tick hook
 CODE2:cine_end                     3.12 cine           # credits, story effect and redraw through the game's g_cine_story_ops (closed / effect / redraw)
 CODE2:cine_play                    3.12 cine           # the scene-7-once rule through g_cine_story_ops.may_play
 CODE2:cursor_show                  3.12 mou3,curs2     # the shape's target through the game's g_pointer_game_ops.target_at

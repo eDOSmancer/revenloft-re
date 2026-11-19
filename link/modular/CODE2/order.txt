@@ -177,6 +177,9 @@ c    engclock src/engine/core/engclock.c                   -3s -ox -oe -ot -w0
 c    engtick  src/engine/core/engtick.c                    -3s -ox -oe -ot -w0
 c    inqueue  src/engine/input/queue.c                     -3s -ox -oe -ot -w0
 c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
+c    cinehook src/engine/cine/cinehook.c                   -3s -ox -oe -ot -w0
+c    ptrhook  src/engine/input/ptrhook.c                   -3s -ox -oe -ot -w0
+c    scenehk  src/engine/view/scenehk.c                    -3s -ox -oe -ot -w0
 asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s

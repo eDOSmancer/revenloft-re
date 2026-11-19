@@ -9,10 +9,9 @@
                music group cine_end goes on with (MUSIC_SCENE_OWN when the effect started the level's own music)
      redraw    cine_end, after the palette and the music are restored (not after the intro and the prologue): the game
                screen is drawn again (view_redraw_screen)
-   The table is registered by this definition (a static initialiser: the player runs the hooks from its first scene on,
-   the unit tests run it without start-up code).  STANDIN: it lies in the code segment, as the hooks of step 3.8, so
-   that the data layout of the program does not move; it goes to the data with the layout clean-up.  Made in phase 3:
-   no original, no row in the symbol database. */
+   The table is the engine's (src/engine/cine/cinehook.c); game_init registers these hooks first thing
+   (cine_story_register; step 3.9z - in 3.12 the table was defined here, a stand-in in the code segment).  Made in
+   phase 3: no original, no row in the symbol database. */
 #include "c2front.h"
 #include "c2eng.h"
 #include "c2level.h"
@@ -63,4 +62,6 @@ int cine_story_effect(int scene, int group)
 }
 
 struct cine_story_ops { int (*may_play)(int scene); void (*closed)(int scene); int (*effect)(int scene, int group); void (*redraw)(void); };
-struct cine_story_ops __based(__segname("_CODE")) g_cine_story_ops = { cine_story_may_play, cine_story_closed, cine_story_effect, view_redraw_screen };
+static const struct cine_story_ops cine_story_ops = { cine_story_may_play, cine_story_closed, cine_story_effect, view_redraw_screen };
+extern void cine_set_story_ops(const struct cine_story_ops *);
+void cine_story_register(void) { cine_set_story_ops(&cine_story_ops); }

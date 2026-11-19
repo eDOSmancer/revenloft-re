@@ -114,10 +114,14 @@ static void f_fatal(void) { sys_fatal(a_str); }
 static void f_init(void) { sys_init(a_int, a_int2); }
 static void f_dev(void) { sys_shutdown_devices(); }
 
+extern void chargen_register_esc(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     static unsigned char cfg[0x100];
     int md, ds, ft, mg, mo, sp, i, k, fl, bz, hk, tl, an, ex; unsigned long crc, c2;
+#if defined(TEST_MODULAR) && defined(TEST_CODE1)
+    chargen_register_esc();   /* step 3.9z: CODE.1 registers its Esc action with the engine at start-up (the reference has it built in) */
+#endif
     t_stub_counting = 1; g_mouse_state = mrec; mrec[0] = 0;
     GFX_ROWS = 12; g_msgbox_colour = 0x30; g_sys_flags = 0; g_sys_quit_prompt_busy = 0;
 

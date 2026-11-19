@@ -5,7 +5,7 @@ dice      2     game/story/t_dice.c     link=src/game/party/movement.c,src/game/
 dice1     1     core/t_dice1.c    link=src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
 roll1     1     game/chargen/t_roll1.c    link=src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
 drop      2     game/combat/t_drop.c     link=src/game/combat/combat.c,src/game/party/advance.c stubs
-mhand2    2     engine/input/t_mhand2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs
+mhand2    2     engine/input/t_mhand2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
 init      2     engine/core/t_init.c     link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs init=DAT_0005c025
 mhand1    1     engine/gfx/t_mhand1.c   link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs
 lzss      1,2   res/x86/t_lzss.c     link=src/res/x86/lzss.asm
@@ -19,8 +19,8 @@ irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform
 irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=hw slow timeout=40
 onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c modular-only
 onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
-onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs modular-only
-kbdev     1,2   engine/core/t_kbdev.c     link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/core/sys.c stubs timeout=60
+onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs modular-only
+kbdev     1,2   engine/core/t_kbdev.c     link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/core/sys.c newlink=src/game/chargen/esc_hook.c stubs timeout=60
 kbdev2    2     game/ui/t_kbdev2.c        link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
 swift2    2     engine/input/t_swift2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,fix/adj_irq.asm,src/platform/dos/irq.c stubs
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
@@ -72,10 +72,10 @@ comb2     2     game/combat/t_comb2.c    link=src/game/combat/combat.c,src/game/
 spl2      2     game/spells/t_spl2.c     link=fix/adj_pf.asm,src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
 dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
 dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
-cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c stubs timeout=60
+cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c newlink=src/game/story/cine_story.c stubs timeout=60
 inv1      2     game/ui/t_inv1.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs timeout=60
 inv2      2     game/ui/t_inv2.c     link=src/game/ui/inventory.c,game/ui/f_inv.c stubs timeout=90
-clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs
+clock1    2     engine/core/t_clock1.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/game/ui/pointer.c stubs
 mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs timeout=60
 ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
@@ -94,7 +94,7 @@ sprdat   1,2   res/t_sprdat.c   link=src/res/sprite.c,src/res/font.c,src/engine/
 text     1,2   engine/gfx/t_text.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 mdraw    1,2   engine/gfx/t_mdraw.c    link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c stubs
 res2     1,2   res/t_res2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
-sys2     1,2   engine/core/t_sys2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c stubs timeout=60
+sys2     1,2   engine/core/t_sys2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c,src/game/chargen/esc_hook.c stubs timeout=60
 story    2     game/party/t_story.c    link=src/game/party/move.c stubs
 mfix     2     game/party/t_mfix.c     link=src/game/party/move.c stubs
 kbd2     1,2   platform/dos/t_kbd2.c     link=src/platform/dos/irq.c stubs
@@ -106,7 +106,7 @@ chgen4    1     game/chargen/t_chgen4.c   link=game/chargen/f_chgen.c,game/charg
 chgen5    1     game/chargen/t_chgen5.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=60
 chgen6    1     game/chargen/t_chgen6.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=90
 text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
-sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
+sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/game/chargen/esc_hook.c stubs
 # mode X module a39922 / a19ca0 read back from the emulated VGA (round 3, U2)
 vga1     1,2   platform/dos/t_vga1.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
 vga2     1,2   platform/dos/t_vga2.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
@@ -133,7 +133,7 @@ move2     2     game/party/t_move2.c    link=src/game/party/move.c,src/thirdpart
 mon2      2     game/monster/t_mon2.c     link=src/game/monster/monster.c stubs timeout=60
 inter2    2     game/world/t_inter2.c   link=src/game/world/interact.c stubs timeout=120
 # test round 3: lane U5
-mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/platform/dos/services.c stubs timeout=60
+mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/platform/dos/services.c,src/game/ui/pointer.c stubs timeout=60
 amap3     2     game/ui/t_amap3.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=60
 amap4     2     game/ui/t_amap4.c    link=src/game/ui/automap.c,game/ui/t_fk106c0.c stubs timeout=120
 prn1      2     platform/dos/t_prn1.c    link=src/platform/dos/printer.c stubs
@@ -156,6 +156,8 @@ chfin     1     game/chargen/t_chfin.c     link=game/chargen/f_chgen.c,game/char
 rng1      1,2   core/t_rng1.c
 rng2      1,2   core/t_rng2.c    link=src/core/rng.c modular-only
 vcol      2     engine/view/t_vcol.c   link=src/engine/view/sprites.c stubs
-vfix      2     engine/view/t_vfix.c   link=src/engine/view/sprites.c stubs
-decal     2     engine/view/t_decal.c  link=src/engine/view/decal.c stubs
+vfix      2     engine/view/t_vfix.c   link=src/engine/view/sprites.c newlink=src/game/level/scene_ops.c stubs
+decal     2     engine/view/t_decal.c  link=src/engine/view/decal.c newlink=src/game/level/scene_ops.c stubs
 fmw       2     game/ui/t_fmw.c        link=src/game/ui/frontend.c stubs
+hooks2    2     engine/core/t_hooks2.c   link=src/engine/cine/cinehook.c,src/engine/input/ptrhook.c,src/engine/view/scenehk.c modular-only
+hooks1    1     engine/core/t_hooks1.c   link=src/engine/core/sysesc.c stubs modular-only

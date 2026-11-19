@@ -84,9 +84,13 @@ static void state(void)
            g_cine_caption_font, g_cine_data_start, g_cine_resume_pos, g_cine_timed_delay, g_draw_page);
 }
 
+extern void cine_story_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     int i, j, k, r, mode, o1, o2, o3, o4;
+#ifdef TEST_MODULAR
+    cine_story_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
+#endif
     t_check("region m231dc.bss known", t_region("m231dc.bss", &blo, &bhi), 1);
     t_check("region m231dc.data known", t_region("m231dc.data", &dlo, &dhi), 1);
 
