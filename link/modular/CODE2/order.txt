@@ -181,6 +181,8 @@ c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
 asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s
+cref raycastc src/engine/view/raycast.c                     -3s -ox -s
+cref floorc   src/engine/view/floor.c                       -3s -ox -s
 c    clock2   src/game/clock/clock.c                       -3s -ox -oe -oa -ot -w0
 c    combat   src/game/combat/combat.c                     -3s -ox -oe -oa -ot -w0
 c    missile  src/game/combat/missile.c                    -3s -ox -oe -oa -ot -w0

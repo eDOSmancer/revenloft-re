@@ -2094,6 +2094,34 @@ properties on the renamed assembler copy under IMPL=c (`-dTEST_IMPL_C` from the 
 147 of 148 ok, res1 DIFF in the 15 font lines of group 0 only (the heap pointer artefact of 3.9a, fixed in the
 harness on refactor-int).
 
+**Status: 3.9c (branch `refactor-s37`, after 3.7): C references of the view routines, partly.** 7 routines of CODE.2
+get a C twin in the manner of 3.9a / 3.9b (`cref` lines, `include/c2xref.h`, docs/refactor/cref.csv; default build
+unchanged): `src/engine/view/floor.c` (object `floorc`): all five routines of `floor.asm` (a43de0) -
+`view_fill_floor`, `view_fill_ceiling`, `view_draw_decal_quad`, `view_build_plane_table`,
+`view_draw_textured_plane`; the self-modified immediates (the four trig values patched by the table builder into
+its own loop, the sub-cell bytes and the row shade patched by the plane drawer) become locals, since each patch is
+executed in the call that writes it; the state between calls is `s_plane_row_table` and the quad's edge records,
+which stay in the assembler object (15 `s_*` labels).  `src/engine/view/raycast.c` (object `raycastc`):
+`view_pick_wall_point`, `pf_video_set_plane_mask`.  Vectors: the unit tests `floor` and `cast` (and `view1`, the
+integration run over the 3.7 position list, `vsprite`, every other test in IMPL=c); before the Watcom build the floor
+reference was compared with the original code bytes under an emulator on 4927 calls (planes, data block, port
+writes: identical).  Each routine broken once and caught (cref.csv).
+- *Not linked, and why.* `view_cast`, `view_draw_walls` (raycast.asm) and `view_draw_scaled_sprite` (ail.asm) were
+  written too (C files kept outside the repository with the step's report): `view_cast` passed `cast` in IMPL=c, the
+  sprite drawer matched the original on 5130 emulated calls and passed `vsprite`.  Linked, they make the IMPL=c code
+  object 0x41745 bytes long: it passes 0x50000, and the linker places the data object 64 KB higher, which gate b's
+  data layout check (absolute addresses) refuses - with the two files above the code object is 0x3fc25, 971 bytes
+  below the boundary.  So any further C reference of size needs gate b to compare data addresses relative to their
+  object (the parallel gate work) or a smaller IMPL=c image.  `view_draw_walls` has a second obstacle: its direct
+  scaler reads a stack slot it never writes (B154); `cast` now defines that slot through its fake `res_get` (0, or the
+  pass-1 tile pointer the scaler thunk saved there), and the draft models the slot as a local with those values; it
+  was not run against the changed fake, and in the game the slot holds whatever the game's `res_get` left.
+- *Test change.* `cast` (committed first, green on the reference): the fake `res_get` zeroes the stack below its
+  frame (three walls lines regenerated from the reference: they depended on the code layout of the test program).
+- *Gates.* Default configuration unchanged: gate b PASS in both programs (data layout identical, allow-list 110
+  entries), names-check OK, tests modular 173 ok, reference 165 ok, coverage gate OK, `make test-slow` 4 ok; IMPL=c:
+  gate b PASS (CODE.2 44 routines replaced), 173 ok; `make cref` 76 / 76.  Original defects B156 - B159.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
