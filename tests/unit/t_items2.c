@@ -32,8 +32,8 @@ extern unsigned short g_level_map[128 * 128];
 extern struct container_type g_container_types[62];
 extern unsigned short g_view_draw_count[2];
 extern struct draw_entry g_view_draw_list[2][400];
-extern struct monster g_monsters_[1];
-extern char *g_msg_no_quiver, *g_msg_no_arrows, *g_msg_no_stones, *g_msg_need_sling_stone, *g_fmt_no_healing_needed, *g_fmt_feels_better, *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted;
+extern char *g_msg_no_quiver, *g_msg_no_arrows, *g_msg_no_stones, *g_msg_need_sling_stone, *g_fmt_no_healing_needed, *g_fmt_feels_better;   /* the module's own strings */
+extern char *g_spell_msg_casts, *g_spell_msg_fails, *g_spell_msg_aborted;   /* m32e40's: data stubs here, set by the driver */
 
 /* ---- fakes */
 static int quest[0x100], quest_set_log;
@@ -149,14 +149,14 @@ static void reset(void)
     for (k = 0; k < 4; k++) memset(g_party[k].inv, 0xff, sizeof g_party[k].inv);
     g_pending_story_event = 0; g_draw_page = 0; g_cursor_shapes_enabled = 1; g_level = 0; g_party_x = 0x00030000 + 0x40; g_party_y = 0x00040000 + 0x80; g_snd_base_world = 500; g_res_base_hud = 200;
     g_mouse = 100; g_mouse_col = 130; g_mouse_buttons = 0; g_held_item = -1; g_held_item_flag = 0;
-    lg_reset(); quest_set_log = 0; ticks = 7000; grab_n = grab_hash = free_hash = free_n = 0; grab_log = 0; sprite_ret = 1000; mouse_script = 0; mi = ki = polls = 0; memset(ms, 0, sizeof ms); memset(ks, 0, sizeof ks);
+    lg_reset(); quest_set_log = 0; ticks = 7000; grab_n = grab_hash = free_hash = free_n = 0; grab_log = 0; sprite_ret = 1000; mouse_script = 0; mi = ki = polls = 0; memset(ms, 0, sizeof ms); memset(ks, 0, sizeof ks); ks[1] = ks[2] = 1;   /* default script: a key press ends item_read_document's waits */
     cast_result = 1; music_group = -1; music_song = 5; party_ident = 1; container_ident = 40;
     memset(pic, 0, sizeof pic); pic[2] = 2; pic[4] = 40; pic[6] = 20;
     g_item_types = (struct IT *)tab;
     strcpy(g_party[0].name, "ALPHA"); strcpy(g_party[1].name, "BETA"); strcpy(g_party[2].name, "GAMMA"); strcpy(g_party[3].name, "DELTA");
 }
 #define ENT(i) (g_monsters + (i) * 0x16)
-static void ent(int i, int type, int cell, int fl) { *(unsigned short *)(ENT(i) + 0xe) = (unsigned short)type; *(unsigned short *)(ENT(i) + 0xc) = (unsigned short)cell; *(int *)(ENT(i) + 0xb) = fl; }
+static void ent(int i, int type, int cell, int fl) { *(int *)(ENT(i) + 0xb) = fl; *(unsigned short *)(ENT(i) + 0xc) = (unsigned short)cell; *(unsigned short *)(ENT(i) + 0xe) = (unsigned short)type; }   /* the flag int at +0xb overlaps the low byte of the type at +0xe: flags first */
 #define ENT_FL(i) (*(int *)(ENT(i) + 0xb))
 
 int main(void)
@@ -166,6 +166,7 @@ int main(void)
     if (!t_region("m33df0.bss", &blo, &bhi)) blo = bhi = 0;
     t_stub_counting = 1;
     for (k = 0; k < (int)sizeof tab; k++) tab[k] = (unsigned char)(k * 5 + 3);
+    g_spell_msg_casts = "%s CASTS "; g_spell_msg_fails = "FAILS"; g_spell_msg_aborted = "ABORTED";
 
     /* ---- story_end_game */
     reset(); before = world_crc(0, 0); story_end_game(); lg_dump("story_end_game"); same("story_end_game", before, 0, 0);
@@ -212,9 +213,9 @@ int main(void)
     for (k = 0; k < 12; k++) {
         reset(); g_mouse_buttons = 1; pic[2] = (unsigned char)((k & 1) ? 2 : 1); pic[4] = (unsigned char)((k & 2) ? 250 : 40); pic[5] = (k & 2) ? 1 : 0; pic[6] = (unsigned char)((k & 4) ? 90 : 20);
         music_group = (k & 8) ? 4 : -1; music_song = 17 + k; g_draw_page = k & 1;
-        ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = &g_cursor_shapes_enabled; ex[1].n = 4; before = world_crc(ex, 2);
+        ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = &g_cursor_shapes_enabled; ex[1].n = 4; ex[2].p = g_text_buf; ex[2].n = sizeof g_text_buf; before = world_crc(ex, 3);
         item_read_with_glass(3 + k, 5 + k, 10 + k, 6 + (k & 3), 40 + k); sprintf(id, "read_with_glass k=%d", k);
-        t_line("%s: grabs=%d frees=%d page=%d", id, grab_n, free_n, g_draw_page); lg_dump("   log"); same(id, before, ex, 2);
+        t_line("%s: grabs=%d frees=%d page=%d", id, grab_n, free_n, g_draw_page); lg_dump("   log"); same(id, before, ex, 3);
     }
 
     /* ---- item_read_document: picture 5 (the quest marks), caption ids, the two click / key scripts, saved music */
@@ -224,9 +225,9 @@ int main(void)
         quest[0] = k & 2; quest[1] = (k >> 2) & 1; quest[2] = (k >> 3) & 1; quest[3] = (k >> 4) & 1; music_group = (k % 5 == 0) ? -1 : 8; music_song = 3 + k; g_held_item = (short)(k * 3); g_held_item_flag = (unsigned char)k; g_draw_page = k & 1;
         if (keyscript) { ms[0] = 0; ks[0] = 0; ks[1] = 1; ks[2] = 1; ks[3] = 0; }
         else { ms[0] = 1; ms[1] = 0; ms[2] = 0; ms[3] = 1; ms[4] = 0; }
-        ex[0].p = &g_draw_page; ex[0].n = 4; before = world_crc(ex, 1);
+        ex[0].p = &g_draw_page; ex[0].n = 4; ex[1].p = g_text_buf; ex[1].n = sizeof g_text_buf; before = world_crc(ex, 2);
         item_read_document(pv, sv, 30 + k % 7, 11, 21 + k % 3); sprintf(id, "read_document k=%d p=%d s=%d keys=%d", k, pv, sv, keyscript);
-        t_line("%s: mouse_polls=%d key_polls=%d polls=%d page=%d", id, mi, ki, polls, g_draw_page); lg_dump("   log"); same(id, before, ex, 1);
+        t_line("%s: mouse_polls=%d key_polls=%d polls=%d page=%d", id, mi, ki, polls, g_draw_page); lg_dump("   log"); same(id, before, ex, 2);
     }
 
     /* ---- item_shoot_bow: no quiver, quiver without arrows, arrows at each slot */
@@ -270,28 +271,32 @@ int main(void)
     /* ---- the quest-flag items: seeded random worlds, a hash per case, sample lines */
     {
         static const int types[] = { 0x29, 0x2a, 0x2c, 0x37, 0x39, 0x3a, 0x3b, 0x3c, 0x10, 0x28 };
-        int t, cases; unsigned long cs, cs_all; int f;
+        int t, cases, np, nd, nq, nr; unsigned long cs, cs_all; int f;
         for (f = 0; f < 3; f++) {
-            cs_all = 0; cases = 0;
+            cs_all = 0; cases = 0; np = nd = nq = nr = 0;
             t_seed(100 + f);
-            for (t = 0; t < 400; t++) {
-                int ne = (int)t_rand_n(5), aa = (int)t_rand_n(4), bb = (int)t_rand_n(4), cc = (int)t_rand_n(2);
+            for (t = 0; t < 600; t++) {
+                static const int rel[3][4] = { { 0x39, 0x29, 0x2a, 0x3a }, { 0x37, 0x37, 0x10, 0x37 }, { 0x3b, 0x3c, 0x3b, 0x10 } };
+                int ne = 1 + (int)t_rand_n(4), aa = (int)t_rand_n(4), bb = (int)t_rand_n(4), cc = (int)t_rand_n(2);
                 reset(); g_level_header.n_monsters = (short)ne;
-                for (j = 0; j < ne; j++) { int cell = (int)t_rand_n(6); ent(j, types[t_rand_n(10)], cell, (int)t_rand_n(8)); }
-                for (j = 0; j < 6; j++) g_level_map[j] = (unsigned short)(t_rand_n(2) ? 0x40 + t_rand_n(3) * 0x100 : t_rand_n(0x40));
-                for (j = 0; j < 0x100; j++) quest[j] = 0;
-                { static const int qs[] = { 0, 1, 2, 3, 0x2c, 0x27, 0x43, 0x32, 0x33, 0x34, 0x35, 0x36 }; for (j = 0; j < 12; j++) quest[qs[j]] = (t_rand_n(5) != 0) == (j > 3 && j != 4 && j != 5 ? 1 : 1) && t_rand_n(3) != 0; }
+                for (j = 0; j < ne; j++) { int cell = (int)t_rand_n(6); ent(j, t_rand_n(6) ? rel[f][t_rand_n(4)] : types[t_rand_n(10)], cell, (int)t_rand_n(8)); }
+                for (j = 0; j < 6; j++) g_level_map[j] = (unsigned short)(t_rand_n(5) ? 0x40 + t_rand_n(3) * 0x100 : t_rand_n(0x40));
+                { static const int on[3][5] = { { 0, 1, 2, 3, 3 }, { 0x43, 0x32, 0x33, 0x34, 0x34 }, { 0x35, 0x36, 0x36, 0x36, 0x36 } };
+                  static const int off[3][2] = { { 0x2c, 0x2c }, { 0x27, 0x27 }, { 0x35, 0x36 } };
+                  for (j = 0; j < 5; j++) quest[on[f][j] & 0xff] = f == 2 ? 0 : (t_rand_n(5) != 0);
+                  quest[off[f][0]] = t_rand_n(5) == 0; if (f == 2) quest[off[f][1]] = t_rand_n(5) == 0; }
                 ex[0].p = g_monsters; ex[0].n = sizeof g_monsters; ex[1].p = &g_pending_story_event; ex[1].n = 4; ex[2].p = g_party; ex[2].n = 4 * sizeof g_party[0]; ex[3].p = g_text_buf; ex[3].n = sizeof g_text_buf;
                 ex[4].p = g_portrait_dirty; ex[4].n = 8; ex[5].p = g_view_draw_list; ex[5].n = sizeof g_view_draw_list; ex[6].p = &g_draw_page; ex[6].n = 4; ex[7].p = &g_cursor_shapes_enabled; ex[7].n = 4;
-                before = world_crc(ex, f == 0 ? 2 : 1);
+                if (t % 50 == 0) before = world_crc(ex, 8);
                 if (f == 0) story_use_tome_of_evil(); else if (f == 1) story_use_special_scroll(0x30 + aa, bb, cc); else story_use_golden_dust(aa, bb);
                 cs = t_crc(0, g_monsters, 22 * 5); cs = t_crc_long(cs, g_pending_story_event); cs = t_crc(cs, quest, sizeof quest); cs = t_crc_long(cs, logcrc());
                 cs_all ^= cs * (unsigned long)(t + 1); cases++;
                 sprintf(id, "%s t=%d", f == 0 ? "tome_of_evil" : f == 1 ? "special_scroll" : "golden_dust", t);
-                if (lg_n > 3 || (t % 40 == 0)) { if (t % 8 == 0) { t_line("%s: ne=%d pending=%d crc=%08lx", id, ne, g_pending_story_event, cs); lg_dump("   log"); } else lg_reset(); } else lg_reset();
-                if (f != 0) { if (before != world_crc(ex, f == 0 ? 2 : 1)) { /* writes to the hand / party only through fakes: nothing in the fixture may differ except entities */ } }
+                np += g_pending_story_event != 0; for (j = 0; j < lg_n && j < LG_MAX; j++) { nd += strncmp(lg_text[j], "dialogue", 8) == 0; nq += strncmp(lg_text[j], "quest_flag_set", 14) == 0; nr += strncmp(lg_text[j], "gfx_page_show_with_item", 23) == 0; }
+                if ((lg_n > 2 && t % 5 == 0) || t % 60 == 0) { t_line("%s: ne=%d pending=%d crc=%08lx", id, ne, g_pending_story_event, cs); lg_dump("   log"); } else lg_reset();
+                if (t % 50 == 0) same(id, before, ex, 8);
             }
-            t_line("%s sweep: cases=%d crc=%08lx", f == 0 ? "tome_of_evil" : f == 1 ? "special_scroll" : "golden_dust", cases, cs_all);
+            t_line("%s sweep: cases=%d crc=%08lx pending_set=%d dialogues=%d flags_set=%d document_shown=%d", f == 0 ? "tome_of_evil" : f == 1 ? "special_scroll" : "golden_dust", cases, cs_all, np, nd, nq, nr);
         }
     }
 
@@ -320,9 +325,10 @@ int main(void)
         reset(); i = k & 3; g_party[i].hp = (short)((k & 4) ? 20 : 5 + k); g_party[i].hp_max = (short)((k & 4) ? 20 : 30); if ((k & 12) == 8) g_party[i].hp_max = 40;
         ticks = 900 + k;
         ex[0].p = &g_party[i].hp; ex[0].n = 2; ex[1].p = g_party[i].hand_cooldown; ex[1].n = 8; ex[2].p = g_party[i].inv; ex[2].n = sizeof g_party[i].inv; ex[3].p = g_text_buf; ex[3].n = sizeof g_text_buf; ex[4].p = g_portrait_dirty; ex[4].n = 8; before = world_crc(ex, 5);
-        item_potion_heal(i, k % 3, (short)(k * 3 - 8)); sprintf(id, "potion_heal k=%d who=%d hp_max=%d n=%d", k, i, g_party[i].hp_max, k * 3 - 8);
+        item_potion_heal(i, k & 1, (short)(k * 3 - 8)); sprintf(id, "potion_heal k=%d who=%d hp_max=%d n=%d", k, i, g_party[i].hp_max, k * 3 - 8);
         t_line("%s: hp=%d dirty=%d cd=%d,%d text=%s", id, g_party[i].hp, g_portrait_dirty[i], g_party[i].hand_cooldown[0], g_party[i].hand_cooldown[1], g_text_buf); lg_dump("   log"); same(id, before, ex, 5);
     }
+    t_line("stubs reached:"); t_stub_report();
     return t_done();
 
 }
