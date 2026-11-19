@@ -96,3 +96,4 @@ strips    2     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm st
 strips1   1     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm,src/app/code1/exit_hook.c stubs
 vmath     2     engine/view/x86/t_vmath.c   link=src/thirdparty/ail/ail.asm stubs timeout=60
 misc      2     engine/gfx/x86/t_misc.c   link=vgat.c,src/engine/gfx/x86/misc.asm stubs timeout=300
+scale     1     engine/gfx/x86/t_scale.c   link=vgat.c,src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm stubs timeout=300
