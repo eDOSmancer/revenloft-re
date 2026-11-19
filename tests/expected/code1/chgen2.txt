@@ -1,0 +1,112 @@
+# chgen2 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 49d722231947
+text n=5 crc=62284476 | seek(4,0,9) read(4,9) seek(20,0,9) read(2,9) read(0,9)
+text.k0 got="" len=0 after=55
+text n=5 crc=05a9ec4d | seek(8,0,9) read(4,9) seek(22,0,9) read(2,9) read(1,9)
+text.k1 got="A" len=1 after=55
+text n=5 crc=d6ffa258 | seek(12,0,9) read(4,9) seek(25,0,9) read(2,9) read(5,9)
+text.k2 got="HELLO" len=5 after=55
+text n=5 crc=2fe85881 | seek(16,0,9) read(4,9) seek(32,0,9) read(2,9) read(48,9)
+text.k3 got="THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG 0123" len=48 after=55
+label.mode-1.s0 n=0 crc=00000000 |
+label.mode-1.s1 n=0 crc=00000000 |
+label.mode-1.s2 n=0 crc=00000000 |
+label.mode-1.s3 n=0 crc=00000000 |
+label.mode-1.s4 n=0 crc=00000000 |
+label.mode0.s0 n=3 crc=cab13d34 | gfx_draw_res_remap(0,10,20,26,7,P) mem_alloc(1)=@0 mem_free(@0)
+label.mode0.s1 n=4 crc=7569dc20 | gfx_draw_res_remap(0,10,20,26,7,P) mem_alloc(3)=@8 text_draw_centred(65,20,8,"OK",0) mem_free(@8)
+label.mode0.s2 n=6 crc=f196da1f | gfx_draw_res_remap(0,10,20,26,7,P) mem_alloc(13)=@16 text_draw_centred(55,20,9,"NEW",0) text_draw_centred(65,20,9,"GAME",0) text_draw_centred(75,20,9,"NOW",0) mem_free(@16)
+label.mode0.s3 n=8 crc=5a6394b1 | gfx_draw_res_remap(0,10,20,26,7,P) mem_alloc(10)=@32 text_draw_centred(45,20,10,"A",0) text_draw_centred(55,20,10,"B",0) text_draw_centred(65,20,10,"C",0) text_draw_centred(75,20,10,"D",0) text_draw_centred(85,20,10,"E",0) mem_free(@32)
+label.mode0.s4 n=6 crc=7182fd25 | gfx_draw_res_remap(0,10,20,26,7,P) mem_alloc(9)=@48 text_draw_centred(55,20,11,"ONE",0) text_draw_centred(65,20,11,"",0) text_draw_centred(75,20,11,"TWO",0) mem_free(@48)
+label.mode1.s0 n=2 crc=82102cb7 | gfx_draw_res(0,11,20,26,7) text_draw_centred(19,20,7,"",0)
+label.mode1.s1 n=2 crc=9bcdc392 | gfx_draw_res(0,11,20,26,7) text_draw_centred(19,20,8,"OK",0)
+label.mode1.s2 n=2 crc=d6ef0db7 | gfx_draw_res(0,11,20,26,7) text_draw_centred(19,20,9,"NEW GAME NOW",0)
+label.mode1.s3 n=2 crc=8fd7a0c7 | gfx_draw_res(0,11,20,26,7) text_draw_centred(19,20,10,"A B C D E",0)
+label.mode1.s4 n=2 crc=e4a1d197 | gfx_draw_res(0,11,20,26,7) text_draw_centred(19,20,11,"ONE  TWO",0)
+label.mode2.s0 n=2 crc=d4d41eb7 | gfx_draw_res(0,12,20,26,7) text_draw_centred(115,20,7,"",0)
+label.mode2.s1 n=2 crc=531ac4d6 | gfx_draw_res(0,12,20,26,7) text_draw_centred(115,20,8,"OK",0)
+label.mode2.s2 n=2 crc=d6f5694d | gfx_draw_res(0,12,20,26,7) text_draw_centred(115,20,9,"NEW GAME NOW",0)
+label.mode2.s3 n=2 crc=31f9ddd3 | gfx_draw_res(0,12,20,26,7) text_draw_centred(115,20,10,"A B C D E",0)
+label.mode2.s4 n=2 crc=c1ccd5e5 | gfx_draw_res(0,12,20,26,7) text_draw_centred(115,20,11,"ONE  TWO",0)
+label.mode3.s0 n=2 crc=5acff3a4 | gfx_draw_res(0,13,20,23,7) text_draw_centred(68,20,7,"",0)
+label.mode3.s1 n=2 crc=ec4e959a | gfx_draw_res(0,13,20,23,7) text_draw_centred(68,20,8,"OK",0)
+label.mode3.s2 n=2 crc=300b1923 | gfx_draw_res(0,13,20,23,7) text_draw_centred(68,20,9,"NEW GAME NOW",0)
+label.mode3.s3 n=2 crc=cfe13d56 | gfx_draw_res(0,13,20,23,7) text_draw_centred(68,20,10,"A B C D E",0)
+label.mode3.s4 n=2 crc=0d37267d | gfx_draw_res(0,13,20,23,7) text_draw_centred(68,20,11,"ONE  TWO",0)
+label.mode4.s0 n=5 crc=f5e9ec69 | gfx_draw_res(0,14,20,26,7) mem_alloc(1)=@64 text_draw_centred(22,20,7,"",0) text_draw_centred(118,20,7,"",0) mem_free(@64)
+label.mode4.s1 n=5 crc=16d21eb0 | gfx_draw_res(0,14,20,26,7) mem_alloc(3)=@72 text_draw_centred(22,20,8,"OK",0) text_draw_centred(118,20,8,"",0) mem_free(@72)
+label.mode4.s2 n=5 crc=362e1f2c | gfx_draw_res(0,14,20,26,7) mem_alloc(13)=@80 text_draw_centred(22,20,9,"NEW",0) text_draw_centred(118,20,9,"GAME",0) mem_free(@80)
+label.mode4.s3 n=5 crc=74fa5a14 | gfx_draw_res(0,14,20,26,7) mem_alloc(10)=@96 text_draw_centred(22,20,10,"A",0) text_draw_centred(118,20,10,"B",0) mem_free(@96)
+label.mode4.s4 n=5 crc=f103f4c1 | gfx_draw_res(0,14,20,26,7) mem_alloc(9)=@112 text_draw_centred(22,20,11,"ONE",0) text_draw_centred(118,20,11,"",0) mem_free(@112)
+label.mode5.s0 n=4 crc=33698aea | mem_alloc(1)=@128 text_draw_centred(23,20,7,"",0) text_draw_centred(119,20,7,"",0) mem_free(@128)
+label.mode5.s1 n=4 crc=c0d2dad2 | mem_alloc(3)=@136 text_draw_centred(23,20,8,"OK",0) text_draw_centred(119,20,8,"",0) mem_free(@136)
+label.mode5.s2 n=4 crc=0f748320 | mem_alloc(13)=@144 text_draw_centred(23,20,9,"NEW",0) text_draw_centred(119,20,9,"GAME",0) mem_free(@144)
+label.mode5.s3 n=4 crc=87198db4 | mem_alloc(10)=@160 text_draw_centred(23,20,10,"A",0) text_draw_centred(119,20,10,"B",0) mem_free(@160)
+label.mode5.s4 n=4 crc=255b40f1 | mem_alloc(9)=@176 text_draw_centred(23,20,11,"ONE",0) text_draw_centred(119,20,11,"",0) mem_free(@176)
+label.mode6.s0 n=0 crc=00000000 |
+label.mode6.s1 n=0 crc=00000000 |
+label.mode6.s2 n=0 crc=00000000 |
+label.mode6.s3 n=0 crc=00000000 |
+label.mode6.s4 n=0 crc=00000000 |
+wait.step0.card0 -> 1 buttons=1
+wait.step0.card1 -> 2 buttons=2
+wait.step0.card2 -> 3 buttons=1
+wait.step0.card3 -> 4 buttons=2
+wait.step0.card4 -> 5 buttons=1
+wait.step0.card5 -> 6 buttons=2
+wait.step0.card6 -> 2 buttons=1
+wait.step0.card7 -> 3 buttons=2
+wait.step0.card8 -> 4 buttons=1
+wait.step3.card0 -> 1 buttons=1
+wait.step3.card1 -> 2 buttons=2
+wait.step3.card2 -> 3 buttons=1
+wait.step3.card3 -> 4 buttons=2
+wait.step3.card4 -> 5 buttons=1
+wait.step3.card5 -> 6 buttons=2
+wait.step3.card6 -> 2 buttons=1
+wait.step3.card7 -> 3 buttons=2
+wait.step3.card8 -> 4 buttons=1
+wait.step5.card0 -> 1 buttons=1
+wait.step5.card1 -> 2 buttons=2
+wait.step5.card2 -> 3 buttons=1
+wait.step5.card3 -> 4 buttons=2
+wait.step5.card4 -> 5 buttons=1
+wait.step5.card5 -> 6 buttons=2
+wait.step5.card6 -> 2 buttons=1
+wait.step5.card7 -> 3 buttons=2
+wait.step5.card8 -> 4 buttons=1
+wait.step6.card0 -> 0 buttons=1
+wait.step6.card1 -> 0 buttons=1
+wait.step6.card2 -> 7 buttons=1
+wait.step6.card3 -> 8 buttons=2
+wait.step6.card4 -> 0 buttons=1
+wait.step6.card5 -> 0 buttons=1
+wait.step6.card6 -> 7 buttons=1
+wait.step6.card7 -> 8 buttons=2
+wait.step6.card8 -> 9 buttons=1
+wait.step0.ok_corner -> 0
+wait.step0.ok_far_corner -> 0
+wait.step0.ok_just_outside -> 0
+wait.step3.ok_corner -> 0
+wait.step3.ok_far_corner -> 0
+wait.step3.ok_just_outside -> 0
+wait.step5.ok_corner -> 0
+wait.step5.ok_far_corner -> 0
+wait.step5.ok_just_outside -> 0
+wait.step6.ok_corner -> 0
+wait.step6.ok_far_corner -> 0
+wait.step6.ok_just_outside -> 0
+wait.step0.key14e -> 0
+wait.step3.key14e -> 0
+wait.step5.key14e -> 0
+wait.step6.key14e -> 7
+wait.step0.key14a -> 0
+wait.step3.key14a -> 0
+wait.step5.key14a -> 0
+wait.step6.key14a -> 9
+wait.step0.key14b -> 0
+wait.step3.key14b -> 0
+wait.step5.key14b -> 0
+wait.step6.key14b -> 0
+stubs reached:
+property failures                            0
+PASSED

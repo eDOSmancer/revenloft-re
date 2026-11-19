@@ -1,0 +1,417 @@
+# text1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 6ddc67799300
+width.s0.f0 -> 0 n=1 crc=32cb9ec8 | res_get(0,0)
+widthn.s0.f0.n-1 -> 0 (1 calls)
+widthn.s0.f0.n2 -> 0 (1 calls)
+widthn.s0.f0.n5 -> 0 (1 calls)
+widthn.s0.f0.n8 -> 0 (1 calls)
+widthn.s0.f0.n11 -> 0 (1 calls)
+width.s0.f1 -> 0 n=1 crc=0fabb778 | res_get(1,0)
+widthn.s0.f1.n-1 -> 0 (1 calls)
+widthn.s0.f1.n2 -> 0 (1 calls)
+widthn.s0.f1.n5 -> 0 (1 calls)
+widthn.s0.f1.n8 -> 0 (1 calls)
+widthn.s0.f1.n11 -> 0 (1 calls)
+width.s0.f2 -> 0 n=1 crc=480bcda8 | res_get(2,0)
+widthn.s0.f2.n-1 -> 0 (1 calls)
+widthn.s0.f2.n2 -> 0 (1 calls)
+widthn.s0.f2.n5 -> 0 (1 calls)
+widthn.s0.f2.n8 -> 0 (1 calls)
+widthn.s0.f2.n11 -> 0 (1 calls)
+width.s1.f0 -> 4 n=1 crc=32cb9ec8 | res_get(0,0)
+widthn.s1.f0.n-1 -> 4 (1 calls)
+widthn.s1.f0.n2 -> 4 (1 calls)
+widthn.s1.f0.n5 -> 4 (1 calls)
+widthn.s1.f0.n8 -> 4 (1 calls)
+widthn.s1.f0.n11 -> 4 (1 calls)
+width.s1.f1 -> 4 n=1 crc=0fabb778 | res_get(1,0)
+widthn.s1.f1.n-1 -> 4 (1 calls)
+widthn.s1.f1.n2 -> 4 (1 calls)
+widthn.s1.f1.n5 -> 4 (1 calls)
+widthn.s1.f1.n8 -> 4 (1 calls)
+widthn.s1.f1.n11 -> 4 (1 calls)
+width.s1.f2 -> 4 n=1 crc=480bcda8 | res_get(2,0)
+widthn.s1.f2.n-1 -> 4 (1 calls)
+widthn.s1.f2.n2 -> 4 (1 calls)
+widthn.s1.f2.n5 -> 4 (1 calls)
+widthn.s1.f2.n8 -> 4 (1 calls)
+widthn.s1.f2.n11 -> 4 (1 calls)
+width.s2.f0 -> 65 n=1 crc=32cb9ec8 | res_get(0,0)
+widthn.s2.f0.n-1 -> 65 (1 calls)
+widthn.s2.f0.n2 -> 7 (1 calls)
+widthn.s2.f0.n5 -> 24 (1 calls)
+widthn.s2.f0.n8 -> 44 (1 calls)
+widthn.s2.f0.n11 -> 65 (1 calls)
+width.s2.f1 -> 65 n=1 crc=0fabb778 | res_get(1,0)
+widthn.s2.f1.n-1 -> 65 (1 calls)
+widthn.s2.f1.n2 -> 7 (1 calls)
+widthn.s2.f1.n5 -> 24 (1 calls)
+widthn.s2.f1.n8 -> 44 (1 calls)
+widthn.s2.f1.n11 -> 65 (1 calls)
+width.s2.f2 -> 65 n=1 crc=480bcda8 | res_get(2,0)
+widthn.s2.f2.n-1 -> 65 (1 calls)
+widthn.s2.f2.n2 -> 7 (1 calls)
+widthn.s2.f2.n5 -> 24 (1 calls)
+widthn.s2.f2.n8 -> 44 (1 calls)
+widthn.s2.f2.n11 -> 65 (1 calls)
+width.s3.f0 -> 59 n=1 crc=32cb9ec8 | res_get(0,0)
+widthn.s3.f0.n-1 -> 59 (1 calls)
+widthn.s3.f0.n2 -> 20 (1 calls)
+widthn.s3.f0.n5 -> 46 (1 calls)
+widthn.s3.f0.n8 -> 59 (1 calls)
+widthn.s3.f0.n11 -> 59 (1 calls)
+width.s3.f1 -> 59 n=1 crc=0fabb778 | res_get(1,0)
+widthn.s3.f1.n-1 -> 59 (1 calls)
+widthn.s3.f1.n2 -> 20 (1 calls)
+widthn.s3.f1.n5 -> 46 (1 calls)
+widthn.s3.f1.n8 -> 59 (1 calls)
+widthn.s3.f1.n11 -> 59 (1 calls)
+width.s3.f2 -> 59 n=1 crc=480bcda8 | res_get(2,0)
+widthn.s3.f2.n-1 -> 59 (1 calls)
+widthn.s3.f2.n2 -> 20 (1 calls)
+widthn.s3.f2.n5 -> 46 (1 calls)
+widthn.s3.f2.n8 -> 59 (1 calls)
+widthn.s3.f2.n11 -> 59 (1 calls)
+width.s4.f0 -> 19 n=1 crc=32cb9ec8 | res_get(0,0)
+widthn.s4.f0.n-1 -> 19 (1 calls)
+widthn.s4.f0.n2 -> 0 (1 calls)
+widthn.s4.f0.n5 -> 19 (1 calls)
+widthn.s4.f0.n8 -> 19 (1 calls)
+widthn.s4.f0.n11 -> 19 (1 calls)
+width.s4.f1 -> 19 n=1 crc=0fabb778 | res_get(1,0)
+widthn.s4.f1.n-1 -> 19 (1 calls)
+widthn.s4.f1.n2 -> 0 (1 calls)
+widthn.s4.f1.n5 -> 19 (1 calls)
+widthn.s4.f1.n8 -> 19 (1 calls)
+widthn.s4.f1.n11 -> 19 (1 calls)
+width.s4.f2 -> 19 n=1 crc=480bcda8 | res_get(2,0)
+widthn.s4.f2.n-1 -> 19 (1 calls)
+widthn.s4.f2.n2 -> 0 (1 calls)
+widthn.s4.f2.n5 -> 19 (1 calls)
+widthn.s4.f2.n8 -> 19 (1 calls)
+widthn.s4.f2.n11 -> 19 (1 calls)
+width.s5.f0 -> 175 n=1 crc=32cb9ec8 | res_get(0,0)
+widthn.s5.f0.n-1 -> 175 (1 calls)
+widthn.s5.f0.n2 -> 8 (1 calls)
+widthn.s5.f0.n5 -> 33 (1 calls)
+widthn.s5.f0.n8 -> 47 (1 calls)
+widthn.s5.f0.n11 -> 74 (1 calls)
+width.s5.f1 -> 175 n=1 crc=0fabb778 | res_get(1,0)
+widthn.s5.f1.n-1 -> 175 (1 calls)
+widthn.s5.f1.n2 -> 8 (1 calls)
+widthn.s5.f1.n5 -> 33 (1 calls)
+widthn.s5.f1.n8 -> 47 (1 calls)
+widthn.s5.f1.n11 -> 74 (1 calls)
+width.s5.f2 -> 175 n=1 crc=480bcda8 | res_get(2,0)
+widthn.s5.f2.n-1 -> 175 (1 calls)
+widthn.s5.f2.n2 -> 8 (1 calls)
+widthn.s5.f2.n5 -> 33 (1 calls)
+widthn.s5.f2.n8 -> 47 (1 calls)
+widthn.s5.f2.n11 -> 74 (1 calls)
+width.null -> 0 0
+null n=2 crc=cc7dce7b | res_get(1,0) res_get(1,0)
+charw.0 -> 4
+charw.17 -> 6
+charw.34 -> 8
+charw.51 -> 10
+charw.68 -> 12
+charw.85 -> 1
+charw.102 -> 3
+charw.119 -> 5
+charw.136 -> 0
+charw.153 -> 0
+charw.170 -> 0
+charw.187 -> 0
+charw.204 -> 0
+charw.221 -> 0
+charw.238 -> 0
+charw.255 -> 0
+height -> 12
+height n=1 crc=fa2b11b8 | res_get(5,0)
+char.map0.c-3 n=2 crc=44c5fc1e | res_get(2,0) image(-3,7,20,H)
+  cursor 7,120
+char.map0.c58 n=2 crc=88d84275 | res_get(2,0) image(58,68,20,H)
+  cursor 68,27
+char.map0.c119 n=2 crc=55f497f9 | res_get(2,0) image(119,129,20,H)
+  cursor 129,25
+char.map0.c180 n=2 crc=56d8ffe2 | res_get(2,0) image(-76,190,20,H)
+  cursor 190,20
+char.map0.c241 n=2 crc=400aba46 | res_get(2,0) image(-15,251,20,H)
+  cursor 251,20
+char.map1.c-3 n=2 crc=8626ec66 | res_get(2,0) remap(-3,7,20,H,77)
+  cursor 7,120
+char.map1.c58 n=2 crc=a2dbb10e | res_get(2,0) remap(58,68,20,H,77)
+  cursor 68,27
+char.map1.c119 n=2 crc=517764a9 | res_get(2,0) remap(119,129,20,H,77)
+  cursor 129,25
+char.map1.c180 n=2 crc=def8a577 | res_get(2,0) remap(-76,190,20,H,77)
+  cursor 190,20
+char.map1.c241 n=2 crc=e55a5865 | res_get(2,0) remap(-15,251,20,H,77)
+  cursor 251,20
+string.map0.s0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s0.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s0.n4 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s0.n8 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+string.map0.s1 n=2 crc=09bb04de | res_get(1,0) image(65,3,4,H)
+  cursor 3,8
+stringn.map0.s1.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s1.n4 n=2 crc=09bb04de | res_get(1,0) image(65,3,4,H)
+  cursor 3,8
+stringn.map0.s1.n8 n=2 crc=09bb04de | res_get(1,0) image(65,3,4,H)
+  cursor 3,8
+string.map0.s2 n=12 crc=89af35b6 | res_get(1,0) image(72,3,4,H) image(69,3,5,H) image(76,3,11,H) image(76,3,14,H) image(79,3,17,H) image(32,3,28,H) image(87,3,35,H) image(79,3,37,H) image(82,3,48,H) image(76,3,54,H) image(68,3,57,H)
+  cursor 3,69
+stringn.map0.s2.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s2.n4 n=5 crc=d1763632 | res_get(1,0) image(72,3,4,H) image(69,3,5,H) image(76,3,11,H) image(76,3,14,H)
+  cursor 3,17
+stringn.map0.s2.n8 n=9 crc=a16ff1bf | res_get(1,0) image(72,3,4,H) image(69,3,5,H) image(76,3,11,H) image(76,3,14,H) image(79,3,17,H) image(32,3,28,H) image(87,3,35,H) image(79,3,37,H)
+  cursor 3,48
+string.map0.s3 n=8 crc=ccc6053a | res_get(1,0) image(90,3,4,H) image(90,3,14,H) image(90,3,24,H) image(32,3,34,H) image(49,3,41,H) image(50,3,50,H) image(51,3,53,H)
+  cursor 3,63
+stringn.map0.s3.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s3.n4 n=5 crc=abf176af | res_get(1,0) image(90,3,4,H) image(90,3,14,H) image(90,3,24,H) image(32,3,34,H)
+  cursor 3,41
+stringn.map0.s3.n8 n=8 crc=ccc6053a | res_get(1,0) image(90,3,4,H) image(90,3,14,H) image(90,3,24,H) image(32,3,34,H) image(49,3,41,H) image(50,3,50,H) image(51,3,53,H)
+  cursor 3,63
+string.map0.s4 n=6 crc=db1421db | res_get(1,0) image(-128,3,4,H) image(-61,3,4,H) image(-1,3,4,H) image(32,3,4,H) image(120,3,11,H)
+  cursor 3,23
+stringn.map0.s4.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s4.n4 n=5 crc=f8946555 | res_get(1,0) image(-128,3,4,H) image(-61,3,4,H) image(-1,3,4,H) image(32,3,4,H)
+  cursor 3,11
+stringn.map0.s4.n8 n=6 crc=db1421db | res_get(1,0) image(-128,3,4,H) image(-61,3,4,H) image(-1,3,4,H) image(32,3,4,H) image(120,3,11,H)
+  cursor 3,23
+string.map0.s5 n=26 crc=4035e9ba | res_get(1,0) image(84,3,4,H) image(72,3,11,H) image(69,3,12,H) image(32,3,18,H) image(81,3,25,H) image(85,3,37,H) image(73,3,38,H) image(67,3,46,H) image(75,3,51,H) image(32,3,60,H) image(66,3,67,H) image(82,3,78,H) image(79,3,84,H) image(87,3,95,H)  ...
+  cursor 3,179
+stringn.map0.s5.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map0.s5.n4 n=5 crc=fae80bec | res_get(1,0) image(84,3,4,H) image(72,3,11,H) image(69,3,12,H) image(32,3,18,H)
+  cursor 3,25
+stringn.map0.s5.n8 n=9 crc=1c2e3088 | res_get(1,0) image(84,3,4,H) image(72,3,11,H) image(69,3,12,H) image(32,3,18,H) image(81,3,25,H) image(85,3,37,H) image(73,3,38,H) image(67,3,46,H)
+  cursor 3,51
+string.map1.s0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s0.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s0.n4 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s0.n8 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+string.map1.s1 n=2 crc=5a9a4abd | res_get(1,0) remap(65,3,4,H,5)
+  cursor 3,8
+stringn.map1.s1.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s1.n4 n=2 crc=5a9a4abd | res_get(1,0) remap(65,3,4,H,5)
+  cursor 3,8
+stringn.map1.s1.n8 n=2 crc=5a9a4abd | res_get(1,0) remap(65,3,4,H,5)
+  cursor 3,8
+string.map1.s2 n=12 crc=7ce2a34e | res_get(1,0) remap(72,3,4,H,5) remap(69,3,5,H,5) remap(76,3,11,H,5) remap(76,3,14,H,5) remap(79,3,17,H,5) remap(32,3,28,H,5) remap(87,3,35,H,5) remap(79,3,37,H,5) remap(82,3,48,H,5) remap(76,3,54,H,5) remap(68,3,57,H,5)
+  cursor 3,69
+stringn.map1.s2.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s2.n4 n=5 crc=4a95ad01 | res_get(1,0) remap(72,3,4,H,5) remap(69,3,5,H,5) remap(76,3,11,H,5) remap(76,3,14,H,5)
+  cursor 3,17
+stringn.map1.s2.n8 n=9 crc=457b00ce | res_get(1,0) remap(72,3,4,H,5) remap(69,3,5,H,5) remap(76,3,11,H,5) remap(76,3,14,H,5) remap(79,3,17,H,5) remap(32,3,28,H,5) remap(87,3,35,H,5) remap(79,3,37,H,5)
+  cursor 3,48
+string.map1.s3 n=8 crc=6bed9ee1 | res_get(1,0) remap(90,3,4,H,5) remap(90,3,14,H,5) remap(90,3,24,H,5) remap(32,3,34,H,5) remap(49,3,41,H,5) remap(50,3,50,H,5) remap(51,3,53,H,5)
+  cursor 3,63
+stringn.map1.s3.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s3.n4 n=5 crc=3257f8c4 | res_get(1,0) remap(90,3,4,H,5) remap(90,3,14,H,5) remap(90,3,24,H,5) remap(32,3,34,H,5)
+  cursor 3,41
+stringn.map1.s3.n8 n=8 crc=6bed9ee1 | res_get(1,0) remap(90,3,4,H,5) remap(90,3,14,H,5) remap(90,3,24,H,5) remap(32,3,34,H,5) remap(49,3,41,H,5) remap(50,3,50,H,5) remap(51,3,53,H,5)
+  cursor 3,63
+string.map1.s4 n=6 crc=54ad5433 | res_get(1,0) remap(-128,3,4,H,5) remap(-61,3,4,H,5) remap(-1,3,4,H,5) remap(32,3,4,H,5) remap(120,3,11,H,5)
+  cursor 3,23
+stringn.map1.s4.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s4.n4 n=5 crc=996ebcfa | res_get(1,0) remap(-128,3,4,H,5) remap(-61,3,4,H,5) remap(-1,3,4,H,5) remap(32,3,4,H,5)
+  cursor 3,11
+stringn.map1.s4.n8 n=6 crc=54ad5433 | res_get(1,0) remap(-128,3,4,H,5) remap(-61,3,4,H,5) remap(-1,3,4,H,5) remap(32,3,4,H,5) remap(120,3,11,H,5)
+  cursor 3,23
+string.map1.s5 n=26 crc=73d3caf2 | res_get(1,0) remap(84,3,4,H,5) remap(72,3,11,H,5) remap(69,3,12,H,5) remap(32,3,18,H,5) remap(81,3,25,H,5) remap(85,3,37,H,5) remap(73,3,38,H,5) remap(67,3,46,H,5) remap(75,3,51,H,5) remap(32,3,60,H,5) remap(66,3,67,H,5) remap(82,3,78,H,5) remap(79,3 ...
+  cursor 3,179
+stringn.map1.s5.n0 n=1 crc=0fabb778 | res_get(1,0)
+  cursor 3,4
+stringn.map1.s5.n4 n=5 crc=265ae1fa | res_get(1,0) remap(84,3,4,H,5) remap(72,3,11,H,5) remap(69,3,12,H,5) remap(32,3,18,H,5)
+  cursor 3,25
+stringn.map1.s5.n8 n=9 crc=fcbbc5ad | res_get(1,0) remap(84,3,4,H,5) remap(72,3,11,H,5) remap(69,3,12,H,5) remap(32,3,18,H,5) remap(81,3,25,H,5) remap(85,3,37,H,5) remap(73,3,38,H,5) remap(67,3,46,H,5)
+  cursor 3,51
+centred.s0.w0 n=3 crc=0238104b | res_get(2,0) res_get(2,0) res_get(2,0)
+  cursor 11,22
+right.s0 n=2 crc=615b69c9 | res_get(2,0) res_get(2,0)
+  cursor 31,100
+at.s0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 5,6
+clipped.s0.w0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s0.w40 n=3 crc=0238104b | res_get(2,0) res_get(2,0) res_get(2,0)
+  cursor 11,42
+right.s0 n=2 crc=615b69c9 | res_get(2,0) res_get(2,0)
+  cursor 31,100
+at.s0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 5,6
+clipped.s0.w40 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s0.w200 n=3 crc=0238104b | res_get(2,0) res_get(2,0) res_get(2,0)
+  cursor 11,122
+right.s0 n=2 crc=615b69c9 | res_get(2,0) res_get(2,0)
+  cursor 31,100
+at.s0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 5,6
+clipped.s0.w200 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s1.w0 n=4 crc=7bdb3bda | res_get(2,0) res_get(2,0) res_get(2,0) image(65,11,20,H)
+  cursor 11,24
+right.s1 n=3 crc=5dddc77c | res_get(2,0) res_get(2,0) image(65,31,96,H)
+  cursor 31,100
+at.s1 n=2 crc=6bb5e067 | res_get(2,0) image(65,5,6,H)
+  cursor 5,10
+clipped.s1.w0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s1.w40 n=4 crc=ad82d8c7 | res_get(2,0) res_get(2,0) res_get(2,0) image(65,11,40,H)
+  cursor 11,44
+right.s1 n=3 crc=5dddc77c | res_get(2,0) res_get(2,0) image(65,31,96,H)
+  cursor 31,100
+at.s1 n=2 crc=6bb5e067 | res_get(2,0) image(65,5,6,H)
+  cursor 5,10
+clipped.s1.w40 n=2 crc=c6e775f9 | res_get(2,0) remap(65,8,9,H,9)
+  cursor 8,13
+centred.s1.w200 n=4 crc=d45890c1 | res_get(2,0) res_get(2,0) res_get(2,0) image(65,11,120,H)
+  cursor 11,124
+right.s1 n=3 crc=5dddc77c | res_get(2,0) res_get(2,0) image(65,31,96,H)
+  cursor 31,100
+at.s1 n=2 crc=6bb5e067 | res_get(2,0) image(65,5,6,H)
+  cursor 5,10
+clipped.s1.w200 n=2 crc=c6e775f9 | res_get(2,0) remap(65,8,9,H,9)
+  cursor 8,13
+centred.s2.w0 n=14 crc=4cc6ae94 | res_get(2,0) res_get(2,0) res_get(2,0) image(72,11,-11,H) image(69,11,-10,H) image(76,11,-4,H) image(76,11,-1,H) image(79,11,2,H) image(32,11,13,H) image(87,11,20,H) image(79,11,22,H) image(82,11,33,H) image(76,11,39,H) image(68,11,42,H)
+  cursor 11,54
+right.s2 n=13 crc=da6997ee | res_get(2,0) res_get(2,0) image(72,31,35,H) image(69,31,36,H) image(76,31,42,H) image(76,31,45,H) image(79,31,48,H) image(32,31,59,H) image(87,31,66,H) image(79,31,68,H) image(82,31,79,H) image(76,31,85,H) image(68,31,88,H)
+  cursor 31,100
+at.s2 n=12 crc=643f5a01 | res_get(2,0) image(72,5,6,H) image(69,5,7,H) image(76,5,13,H) image(76,5,16,H) image(79,5,19,H) image(32,5,30,H) image(87,5,37,H) image(79,5,39,H) image(82,5,50,H) image(76,5,56,H) image(68,5,59,H)
+  cursor 5,71
+clipped.s2.w0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s2.w40 n=14 crc=43d458b9 | res_get(2,0) res_get(2,0) res_get(2,0) image(72,11,9,H) image(69,11,10,H) image(76,11,16,H) image(76,11,19,H) image(79,11,22,H) image(32,11,33,H) image(87,11,40,H) image(79,11,42,H) image(82,11,53,H) image(76,11,59,H) image(68,11,62,H)
+  cursor 11,74
+right.s2 n=13 crc=da6997ee | res_get(2,0) res_get(2,0) image(72,31,35,H) image(69,31,36,H) image(76,31,42,H) image(76,31,45,H) image(79,31,48,H) image(32,31,59,H) image(87,31,66,H) image(79,31,68,H) image(82,31,79,H) image(76,31,85,H) image(68,31,88,H)
+  cursor 31,100
+at.s2 n=12 crc=643f5a01 | res_get(2,0) image(72,5,6,H) image(69,5,7,H) image(76,5,13,H) image(76,5,16,H) image(79,5,19,H) image(32,5,30,H) image(87,5,37,H) image(79,5,39,H) image(82,5,50,H) image(76,5,56,H) image(68,5,59,H)
+  cursor 5,71
+clipped.s2.w40 n=8 crc=84d35393 | res_get(2,0) remap(72,8,9,H,9) remap(69,8,10,H,9) remap(76,8,16,H,9) remap(76,8,19,H,9) remap(79,8,22,H,9) remap(32,8,33,H,9) remap(87,8,40,H,9)
+  cursor 8,42
+centred.s2.w200 n=14 crc=1de1dbe4 | res_get(2,0) res_get(2,0) res_get(2,0) image(72,11,89,H) image(69,11,90,H) image(76,11,96,H) image(76,11,99,H) image(79,11,102,H) image(32,11,113,H) image(87,11,120,H) image(79,11,122,H) image(82,11,133,H) image(76,11,139,H) image(68,11,142,H)
+  cursor 11,154
+right.s2 n=13 crc=da6997ee | res_get(2,0) res_get(2,0) image(72,31,35,H) image(69,31,36,H) image(76,31,42,H) image(76,31,45,H) image(79,31,48,H) image(32,31,59,H) image(87,31,66,H) image(79,31,68,H) image(82,31,79,H) image(76,31,85,H) image(68,31,88,H)
+  cursor 31,100
+at.s2 n=12 crc=643f5a01 | res_get(2,0) image(72,5,6,H) image(69,5,7,H) image(76,5,13,H) image(76,5,16,H) image(79,5,19,H) image(32,5,30,H) image(87,5,37,H) image(79,5,39,H) image(82,5,50,H) image(76,5,56,H) image(68,5,59,H)
+  cursor 5,71
+clipped.s2.w200 n=12 crc=0c4cb8a8 | res_get(2,0) remap(72,8,9,H,9) remap(69,8,10,H,9) remap(76,8,16,H,9) remap(76,8,19,H,9) remap(79,8,22,H,9) remap(32,8,33,H,9) remap(87,8,40,H,9) remap(79,8,42,H,9) remap(82,8,53,H,9) remap(76,8,59,H,9) remap(68,8,62,H,9)
+  cursor 8,74
+centred.s3.w0 n=10 crc=201f4161 | res_get(2,0) res_get(2,0) res_get(2,0) image(90,11,-8,H) image(90,11,2,H) image(90,11,12,H) image(32,11,22,H) image(49,11,29,H) image(50,11,38,H) image(51,11,41,H)
+  cursor 11,51
+right.s3 n=9 crc=4a93142b | res_get(2,0) res_get(2,0) image(90,31,41,H) image(90,31,51,H) image(90,31,61,H) image(32,31,71,H) image(49,31,78,H) image(50,31,87,H) image(51,31,90,H)
+  cursor 31,100
+at.s3 n=8 crc=437b69c2 | res_get(2,0) image(90,5,6,H) image(90,5,16,H) image(90,5,26,H) image(32,5,36,H) image(49,5,43,H) image(50,5,52,H) image(51,5,55,H)
+  cursor 5,65
+clipped.s3.w0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s3.w40 n=10 crc=9cc8ab54 | res_get(2,0) res_get(2,0) res_get(2,0) image(90,11,12,H) image(90,11,22,H) image(90,11,32,H) image(32,11,42,H) image(49,11,49,H) image(50,11,58,H) image(51,11,61,H)
+  cursor 11,71
+right.s3 n=9 crc=4a93142b | res_get(2,0) res_get(2,0) image(90,31,41,H) image(90,31,51,H) image(90,31,61,H) image(32,31,71,H) image(49,31,78,H) image(50,31,87,H) image(51,31,90,H)
+  cursor 31,100
+at.s3 n=8 crc=437b69c2 | res_get(2,0) image(90,5,6,H) image(90,5,16,H) image(90,5,26,H) image(32,5,36,H) image(49,5,43,H) image(50,5,52,H) image(51,5,55,H)
+  cursor 5,65
+clipped.s3.w40 n=5 crc=1e4b40f1 | res_get(2,0) remap(90,8,9,H,9) remap(90,8,19,H,9) remap(90,8,29,H,9) remap(32,8,39,H,9)
+  cursor 8,46
+centred.s3.w200 n=10 crc=ba64780e | res_get(2,0) res_get(2,0) res_get(2,0) image(90,11,92,H) image(90,11,102,H) image(90,11,112,H) image(32,11,122,H) image(49,11,129,H) image(50,11,138,H) image(51,11,141,H)
+  cursor 11,151
+right.s3 n=9 crc=4a93142b | res_get(2,0) res_get(2,0) image(90,31,41,H) image(90,31,51,H) image(90,31,61,H) image(32,31,71,H) image(49,31,78,H) image(50,31,87,H) image(51,31,90,H)
+  cursor 31,100
+at.s3 n=8 crc=437b69c2 | res_get(2,0) image(90,5,6,H) image(90,5,16,H) image(90,5,26,H) image(32,5,36,H) image(49,5,43,H) image(50,5,52,H) image(51,5,55,H)
+  cursor 5,65
+clipped.s3.w200 n=8 crc=6e2ff4d8 | res_get(2,0) remap(90,8,9,H,9) remap(90,8,19,H,9) remap(90,8,29,H,9) remap(32,8,39,H,9) remap(49,8,46,H,9) remap(50,8,55,H,9) remap(51,8,58,H,9)
+  cursor 8,68
+centred.s4.w0 n=8 crc=6780de5c | res_get(2,0) res_get(2,0) res_get(2,0) image(-128,11,12,H) image(-61,11,12,H) image(-1,11,12,H) image(32,11,12,H) image(120,11,19,H)
+  cursor 11,31
+right.s4 n=7 crc=f2ea5cbe | res_get(2,0) res_get(2,0) image(-128,31,81,H) image(-61,31,81,H) image(-1,31,81,H) image(32,31,81,H) image(120,31,88,H)
+  cursor 31,100
+at.s4 n=6 crc=31d382ec | res_get(2,0) image(-128,5,6,H) image(-61,5,6,H) image(-1,5,6,H) image(32,5,6,H) image(120,5,13,H)
+  cursor 5,25
+clipped.s4.w0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s4.w40 n=8 crc=f7dc1ea8 | res_get(2,0) res_get(2,0) res_get(2,0) image(-128,11,32,H) image(-61,11,32,H) image(-1,11,32,H) image(32,11,32,H) image(120,11,39,H)
+  cursor 11,51
+right.s4 n=7 crc=f2ea5cbe | res_get(2,0) res_get(2,0) image(-128,31,81,H) image(-61,31,81,H) image(-1,31,81,H) image(32,31,81,H) image(120,31,88,H)
+  cursor 31,100
+at.s4 n=6 crc=31d382ec | res_get(2,0) image(-128,5,6,H) image(-61,5,6,H) image(-1,5,6,H) image(32,5,6,H) image(120,5,13,H)
+  cursor 5,25
+clipped.s4.w40 n=6 crc=68b570cd | res_get(2,0) remap(128,8,9,H,9) remap(195,8,12,H,9) remap(255,8,16,H,9) remap(32,8,24,H,9) remap(120,8,31,H,9)
+  cursor 8,43
+centred.s4.w200 n=8 crc=be4589f8 | res_get(2,0) res_get(2,0) res_get(2,0) image(-128,11,112,H) image(-61,11,112,H) image(-1,11,112,H) image(32,11,112,H) image(120,11,119,H)
+  cursor 11,131
+right.s4 n=7 crc=f2ea5cbe | res_get(2,0) res_get(2,0) image(-128,31,81,H) image(-61,31,81,H) image(-1,31,81,H) image(32,31,81,H) image(120,31,88,H)
+  cursor 31,100
+at.s4 n=6 crc=31d382ec | res_get(2,0) image(-128,5,6,H) image(-61,5,6,H) image(-1,5,6,H) image(32,5,6,H) image(120,5,13,H)
+  cursor 5,25
+clipped.s4.w200 n=6 crc=68b570cd | res_get(2,0) remap(128,8,9,H,9) remap(195,8,12,H,9) remap(255,8,16,H,9) remap(32,8,24,H,9) remap(120,8,31,H,9)
+  cursor 8,43
+centred.s5.w0 n=28 crc=aff0fa90 | res_get(2,0) res_get(2,0) res_get(2,0) image(84,11,-66,H) image(72,11,-59,H) image(69,11,-58,H) image(32,11,-52,H) image(81,11,-45,H) image(85,11,-33,H) image(73,11,-32,H) image(67,11,-24,H) image(75,11,-19,H) image(32,11,-10,H) image(66,11,-3,H) ima ...
+  cursor 11,109
+right.s5 n=27 crc=6a1aa383 | res_get(2,0) res_get(2,0) image(84,31,-75,H) image(72,31,-68,H) image(69,31,-67,H) image(32,31,-61,H) image(81,31,-54,H) image(85,31,-42,H) image(73,31,-41,H) image(67,31,-33,H) image(75,31,-28,H) image(32,31,-19,H) image(66,31,-12,H) image(82,31,-1, ...
+  cursor 31,100
+at.s5 n=26 crc=de3bd0dd | res_get(2,0) image(84,5,6,H) image(72,5,13,H) image(69,5,14,H) image(32,5,20,H) image(81,5,27,H) image(85,5,39,H) image(73,5,40,H) image(67,5,48,H) image(75,5,53,H) image(32,5,62,H) image(66,5,69,H) image(82,5,80,H) image(79,5,86,H) image(87,5,97,H)  ...
+  cursor 5,181
+clipped.s5.w0 n=1 crc=480bcda8 | res_get(2,0)
+  cursor 8,9
+centred.s5.w40 n=28 crc=62af0e5c | res_get(2,0) res_get(2,0) res_get(2,0) image(84,11,-46,H) image(72,11,-39,H) image(69,11,-38,H) image(32,11,-32,H) image(81,11,-25,H) image(85,11,-13,H) image(73,11,-12,H) image(67,11,-4,H) image(75,11,1,H) image(32,11,10,H) image(66,11,17,H) image(8 ...
+  cursor 11,129
+right.s5 n=27 crc=6a1aa383 | res_get(2,0) res_get(2,0) image(84,31,-75,H) image(72,31,-68,H) image(69,31,-67,H) image(32,31,-61,H) image(81,31,-54,H) image(85,31,-42,H) image(73,31,-41,H) image(67,31,-33,H) image(75,31,-28,H) image(32,31,-19,H) image(66,31,-12,H) image(82,31,-1, ...
+  cursor 31,100
+at.s5 n=26 crc=de3bd0dd | res_get(2,0) image(84,5,6,H) image(72,5,13,H) image(69,5,14,H) image(32,5,20,H) image(81,5,27,H) image(85,5,39,H) image(73,5,40,H) image(67,5,48,H) image(75,5,53,H) image(32,5,62,H) image(66,5,69,H) image(82,5,80,H) image(79,5,86,H) image(87,5,97,H)  ...
+  cursor 5,181
+clipped.s5.w40 n=7 crc=83edad70 | res_get(2,0) remap(84,8,9,H,9) remap(72,8,16,H,9) remap(69,8,17,H,9) remap(32,8,23,H,9) remap(81,8,30,H,9) remap(85,8,42,H,9)
+  cursor 8,43
+centred.s5.w200 n=28 crc=0257fe8e | res_get(2,0) res_get(2,0) res_get(2,0) image(84,11,34,H) image(72,11,41,H) image(69,11,42,H) image(32,11,48,H) image(81,11,55,H) image(85,11,67,H) image(73,11,68,H) image(67,11,76,H) image(75,11,81,H) image(32,11,90,H) image(66,11,97,H) image(82,11,1 ...
+  cursor 11,209
+right.s5 n=27 crc=6a1aa383 | res_get(2,0) res_get(2,0) image(84,31,-75,H) image(72,31,-68,H) image(69,31,-67,H) image(32,31,-61,H) image(81,31,-54,H) image(85,31,-42,H) image(73,31,-41,H) image(67,31,-33,H) image(75,31,-28,H) image(32,31,-19,H) image(66,31,-12,H) image(82,31,-1, ...
+  cursor 31,100
+at.s5 n=26 crc=de3bd0dd | res_get(2,0) image(84,5,6,H) image(72,5,13,H) image(69,5,14,H) image(32,5,20,H) image(81,5,27,H) image(85,5,39,H) image(73,5,40,H) image(67,5,48,H) image(75,5,53,H) image(32,5,62,H) image(66,5,69,H) image(82,5,80,H) image(79,5,86,H) image(87,5,97,H)  ...
+  cursor 5,181
+clipped.s5.w200 n=26 crc=e4d8206b | res_get(2,0) remap(84,8,9,H,9) remap(72,8,16,H,9) remap(69,8,17,H,9) remap(32,8,23,H,9) remap(81,8,30,H,9) remap(85,8,42,H,9) remap(73,8,43,H,9) remap(67,8,51,H,9) remap(75,8,56,H,9) remap(32,8,65,H,9) remap(66,8,72,H,9) remap(82,8,83,H,9) remap(79,8 ...
+  cursor 8,184
+null strings n=1 crc=0fabb778 | res_get(1,0)
+grab.s0 n=3 crc=36679fef | size(1,0,1,8,255) alloc(9) getblock(1,0,0,8,D)
+  header 0100 0100 0000 01 00
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s1 n=3 crc=54547ef5 | size(1,10,2,8,0) alloc(29) getblock(1,4,10,16,D)
+  header 1500 0100 0a00 02 80
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s2 n=3 crc=c4f88a86 | size(1,20,3,8,7) alloc(69) getblock(1,8,20,24,D)
+  header 3d00 0100 1400 03 80
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s3 n=4 crc=cbe01a46 | fatal(Invalid params passed into GrabSprite) size(1,5,1,8,255) alloc(14) getblock(1,3,5,8,D)
+  header 0600 0100 0500 01 00
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s4 n=4 crc=f7fe0e65 | fatal(Invalid params passed into GrabSprite) size(1,7,1,8,3) alloc(16) getblock(1,0,7,12,D)
+  header 0800 0100 0700 01 80
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s5 n=3 crc=c516fe0f | size(1,9,4,8,255) alloc(45) getblock(1,12,9,32,D)
+  header 2500 0100 0900 04 00
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s6 n=3 crc=483b6f4f | size(1,0,1,8,255) alloc(9) getblock(1,16,0,8,D)
+  header 0100 0100 0000 01 00
+  free n=1 crc=ac3ac145 | free(@0)
+grab.s7 n=3 crc=0be6ba97 | size(1,1,5,8,1) alloc(14) getblock(1,0,1,40,D)
+  header 0600 0100 0100 05 80
+  free n=1 crc=ac3ac145 | free(@0)
+stubs reached:
+property failures                            0
+PASSED
