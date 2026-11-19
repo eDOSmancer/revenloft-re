@@ -1,14 +1,23 @@
 #!/usr/bin/env python3
 """The test runner behind `make test`, `make test-slow` and `make goldens` (docs/REFACTOR.md, sections 5.5 - 5.8).
 
-usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [--config=exact|modular] [-v] [TEST ...]
+usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [--config=modular|reference|exact] [-v] [TEST ...]
        tools/refactor/testrun.py --mutate [--prog=...] [TEST ...]     (`make mutate`; run_mutation below)
   --cover     integration tests: one more run each with the executed-function coverage armed (relink.py)
   (default)   build and run every test of tests/manifest.txt that is not marked `slow`, compare each result with its
               expected file and print a summary; exit status 1 on any difference, failure or missing expected file
   --slow      only the tests marked `slow` (hardware-timed);  --all  both
-  --goldens   write the results as the expected files instead of comparing (refused unless build/CODE.1 and
-              build/CODE.2 are the exact build, i.e. their SHA-1 equal expected.sha1)
+  --goldens   write the results as the expected files instead of comparing: only with --config=reference (the
+              build of tag phase2, tools/refactor/reference.py; refused unless its SHA-1 equal expected.sha1);
+              with --config=modular only for tests marked modular-only, named on the command line
+Configurations (--config=, or CONFIG=... in the environment; `make test` = modular):
+  modular     the objects of the working tree's modular build, build/modular/<PROG> (`make`) - the product
+  reference   the objects of the reference, the exact build of tag phase2 (build/ref/src/build/<PROG>, `make
+              reference`): goldens are captured here, and a test must be green here before its target changes;
+              drivers, fakes and scripts are the working tree's (their names are translated to the original ones,
+              which the reference uses); tests marked modular-only are skipped
+  exact       the objects of the working tree's exact configuration (build/<PROG>, `make exact`): diagnostic only
+Every run records its verdicts in build/test/results-<config>.json (coverage.py --gate reads the reference's).
   TEST ...    only these tests (names of the manifest)
   -v          print the differing lines
 
@@ -31,6 +40,9 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
               init=SYM,...    data stubs initialised from the exact image instead of zero (`init=*`: all of them)
               args=TEXT       command line of the test (`_` for a space);  pre=TEXT  a DOS command run just before it
                               (`_` for a space; e.g. pre=AUTOTYPE_-w_1_a_s)
+              modular-only    the test's targets do not exist in the reference (functions made in phase 3):
+                              skipped in the reference (and exact) configuration; its expected file cannot come
+                              from the reference (docs/refactor/phase3-rules.md says where it comes from)
               data            reads the game's files: GAMEDIR (build.cfg [tests] or environment) is mounted read-only
                               as G: and the test gets `G:\\` as its last argument; skipped when GAMEDIR is empty; the
                               expected file is kept under tests/expected-local/ (ignored by git)
@@ -46,30 +58,52 @@ and the data regions of the linked modules for t_region() (from docs/refactor/gl
 import sys, os, re, csv, shutil, struct, time, hashlib, json
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import build, dos, omflib, objdiff, twins
+import build, dos, omflib, objdiff, twins, reference
 
 TESTS = os.path.join(ROOT, 'tests')
 PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
 AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
-CONFIG = os.environ.get('CONFIG', 'exact') or 'exact'     # the build configuration whose objects the tests link
+CONFIG = os.environ.get('CONFIG', 'modular') or 'modular'     # the build configuration whose objects the tests link
+CONFIGS = ('modular', 'reference', 'exact')
+MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact'}
 
-def bdir(prog):
-    """the work directory of the selected configuration's build of prog (build/CODEn, build/modular/CODEn)"""
-    return os.path.join(ROOT, 'build', *(['modular'] if CONFIG == 'modular' else []), PDIR[prog])
+def bdir(prog, config=None):
+    """the work directory of a configuration's build of prog (build/modular/CODEn, build/ref/src/build/CODEn, build/CODEn)"""
+    config = config or CONFIG
+    if config == 'reference': return reference.prog_dir(prog)
+    return os.path.join(ROOT, 'build', *(['modular'] if config == 'modular' else []), PDIR[prog])
+
+def ref_tools():
+    """(fragments, citems, names rows) of the reference's own tree: the modules of the export (build/ref/src),
+    loaded under other names, so that a source file or a name resolves to the reference's module objects"""
+    if 'reftools' not in _cache:
+        import importlib.util
+        def load(name, path):
+            sp = importlib.util.spec_from_file_location(name, path); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m); return m
+        fr = load('ref_fragments', os.path.join(reference.SRC, 'tools', 'fragments.py'))
+        ci = load('ref_citems', os.path.join(reference.SRC, 'tools', 'refactor', 'citems.py'))
+        rows = {P: list(csv.DictReader(open(os.path.join(reference.SRC, 'names', P + '.csv'), newline=''))) for P in ('CODE1', 'CODE2')}
+        _cache['reftools'] = (fr, ci, rows)
+    return _cache['reftools']
 
 def _objects_txt(prog):
     """[(object, kind, [source files])] of the selected configuration's link (written by tools/build.py)"""
     key = ('objs', CONFIG, prog)
     if key not in _cache:
         f = os.path.join(bdir(prog), 'link', 'OBJECTS.TXT')
-        if not os.path.exists(f): raise SystemExit('%s missing: build the %s configuration first (make%s)' % (f, CONFIG, '' if CONFIG == 'exact' else ' modular'))
+        if not os.path.exists(f): raise SystemExit('%s missing: build the %s configuration first (%s)' % (f, CONFIG, MAKE[CONFIG]))
         _cache[key] = [(l.split()[0], l.split()[1], l.split()[2:]) for l in open(f) if l.strip() and not l.startswith('#')]
     return _cache[key]
 
 def _defining_file(prog, name):
-    """the source file (repository-relative) that defines the function or object `name` (a database name) for prog"""
+    """the source file (repository-relative) that defines the function or object `name` (a database name) for prog;
+    in the reference configuration the file of the reference's tree"""
     import fragments, citems
-    key = ('defs', prog)
+    if CONFIG == 'reference':
+        fragments, citems, rows = ref_tools()
+        o = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}.get(name, name)     # the working tree's name -> original
+        name = {r['original']: r['new'] for r in rows[PDIR[prog]]}.get(o, o)                         # -> the name the reference's sources use
+    key = ('defs', prog, CONFIG == 'reference')
     if key not in _cache:
         idx = {}
         for f in fragments.source_files():
@@ -81,7 +115,7 @@ def _defining_file(prog, name):
                 if it.kind in ('func', 'data') and it.names: idx.setdefault(it.names[0], f)
         _cache[key] = idx
     idx = _cache[key]
-    if name not in idx:
+    if name not in idx and CONFIG != 'reference':
         orig = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}
         back = {v: k for k, v in orig.items()}
         name = back.get(name, name)
@@ -95,6 +129,12 @@ def link_objects(item, prog, replacing=False):
     import fragments
     P = PDIR[prog]
     f = item if item.startswith('src/') else _defining_file(prog, item)
+    if CONFIG == 'reference':                                # the original module objects of the reference's own tree
+        if f is None or not os.path.exists(os.path.join(reference.SRC, f)):
+            raise SystemExit('%s: %r is no source file or symbol of the reference (tag %s) for %s: name a function the reference has, '
+                             'or mark the test modular-only' % (prog, item, reference.TAG, P))
+        mods = ref_tools()[0].file_modules(f, P)
+        return [(m, m) for m in mods]
     if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
     mods = fragments.file_modules(f, P)
     if not mods: return []                                   # a file of the other program (twin tests name both)
@@ -136,6 +176,7 @@ class Test:
             k, _, v = o.partition('='); self.opt[k] = v if _ else True
         self.link = [x for x in str(self.opt.get('link', '')).split(',') if x]
         self.slow = 'slow' in self.opt; self.data = 'data' in self.opt; self.verdict = 'verdict' in self.opt
+        self.modonly = 'modular-only' in self.opt
         self.timeout = int(self.opt.get('timeout', 30))
         self.program = self.source == 'program'
 
@@ -164,25 +205,33 @@ def names(path):
     return pub, ext
 
 _cache = {}
-def mapinfo(prog):
-    """{symbol: (segment, offset, size)} from the program's WLINK map (size = distance to the next symbol)"""
-    if ('map', prog) in _cache: return _cache['map', prog]
+def mapinfo(prog, path=None):
+    """{symbol: (segment, offset, size)} from a WLINK map (size = distance to the next symbol): the reference's (data
+    stubs get the original sizes and contents in every configuration), with the selected configuration's own map
+    behind it for symbols the reference does not have (data made in phase 3)"""
+    if ('map', prog, path) in _cache: return _cache['map', prog, path]
+    if path is None:
+        own = os.path.join(bdir(prog), 'link', 'CODE.MAP')
+        out = dict(mapinfo(prog, own)) if os.path.exists(own) and CONFIG != 'reference' else {}
+        out.update(mapinfo(prog, reference.map_path(prog)))
+        _cache['map', prog, path] = out
+        return out
     segs = {1: [], 2: []}
-    for l in open(os.path.join(ROOT, 'build', PDIR[prog], 'link', 'CODE.MAP'), errors='replace'):
+    for l in open(path, errors='replace'):
         m = re.match(r'(000[12]):([0-9a-f]{8})[*+]?\s+(\S+)', l)
         if m: segs[int(m.group(1))].append((int(m.group(2), 16), m.group(3)))
     out = {}
     for s in segs:
         segs[s].sort()
         for k, (o, n) in enumerate(segs[s]): out[n] = (s, o, (segs[s][k + 1][0] - o) if k + 1 < len(segs[s]) else 4)
-    _cache['map', prog] = out
+    _cache['map', prog, path] = out
     return out
 
 def image_bytes(prog, cfg, seg, off, n):
-    """n bytes of LE object `seg` at offset `off` of the exact image build/<PROG> (zero beyond the stored pages)"""
+    """n bytes of LE object `seg` at offset `off` of the reference image (zero beyond the stored pages)"""
     if ('img', prog) not in _cache:
-        img = open(os.path.join(ROOT, 'build', prog), 'rb').read(); le = os.path.getsize(cfg['LOADER'])
-        if img[le:le + 2] != b'LE': raise SystemExit('build/%s: no LE header behind the loader' % prog)
+        img = open(reference.exe(prog), 'rb').read(); le = os.path.getsize(cfg['LOADER'])
+        if img[le:le + 2] != b'LE': raise SystemExit('%s: no LE header behind the loader' % reference.exe(prog))
         _cache['img', prog] = (img, le)
     img, le = _cache['img', prog]
     g = lambda o: struct.unpack_from('<I', img, le + o)[0]
@@ -293,7 +342,7 @@ def prepare(t, prog, cfg, root, libs):
         if item.startswith('src/') or not item.endswith(('.c', '.asm')):
             for o, m in link_objects(item, prog):
                 base = o.upper(); src = os.path.join(bdir(prog), 'cc', base + '.OBJ')
-                if not os.path.exists(src): raise SystemExit('%s: no object %s (run make%s first)' % (t.name, src, '' if CONFIG == 'exact' else ' modular'))
+                if not os.path.exists(src): raise SystemExit('%s: no object %s (run %s first)' % (t.name, src, MAKE[CONFIG]))
                 if base + '.OBJ' in files: continue
                 shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append((o, m))
                 if getattr(t, 'mutate', None):
@@ -314,7 +363,7 @@ def prepare(t, prog, cfg, root, libs):
             if n in have: continue
             s, o, z = mi.get(n, (1 if 'FUN_' in n else 2, 0, 4))
             if s == 1: code.append(n)
-            else: data.append((n, z, image_bytes(prog, cfg, s, o, z) if (n in init or '*' in init) and n in mi else None))
+            else: data.append((n, z, image_bytes(prog, cfg, s, o, z) if (n in init or '*' in init) and n in mapinfo(prog, reference.map_path(prog)) else None))
     with open(os.path.join(d, 'STUBS.C'), 'w') as f:
         f.write('/* generated by tools/refactor/testrun.py */\nextern void test_unexpected(int);\n')
         for k, n in enumerate(code): f.write('void %s(void) { test_unexpected(%d); }\n' % (n, k))
@@ -537,26 +586,53 @@ def expected_path(t, prog):
 
 def body(txt): return [l.rstrip() for l in txt.replace('\r\n', '\n').splitlines() if not l.startswith('#')]
 
-def exact_build_ok():
-    want = dict(l.split()[::-1] for l in open(os.path.join(ROOT, 'expected.sha1')) if l.strip())
-    for p in ('CODE.1', 'CODE.2'):
-        f = os.path.join(ROOT, 'build', p)
-        if not os.path.exists(f) or hashlib.sha1(open(f, 'rb').read()).hexdigest() != want[p]: return False, p
-    return True, None
-
 def header(t, prog):
     sha = lambda p: hashlib.sha1(open(p, 'rb').read()).hexdigest()[:12]
     src = 'program' if t.program else sha(os.path.join(TESTS, t.source))
+    if CONFIG == 'modular':
+        return '# %s %s: expected output of a modular-only test, written from the modular build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
+            t.name, prog, sha(os.path.join(bdir('CODE.1'), '..', 'CODE.1')), sha(os.path.join(bdir('CODE.2'), '..', 'CODE.2')), src)
     return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
-        t.name, prog, sha(os.path.join(ROOT, 'build', 'CODE.1')), sha(os.path.join(ROOT, 'build', 'CODE.2')), src)
+        t.name, prog, sha(reference.exe('CODE.1')), sha(reference.exe('CODE.2')), src)
+
+def files_key(t):
+    """SHA-1 over the test's own files (driver or script, test-side link files, fakes): what a recorded verdict depends
+    on besides the objects"""
+    h = hashlib.sha1(); fs = [t.source] if not t.program else []
+    for k in ('link', 'fakes', 'script'):
+        v = t.opt.get(k)
+        if v not in (None, True): fs += [x for x in str(v).split(',') if x and not x.startswith('src/') and x.endswith(('.c', '.asm', '.h', '.txt'))]
+    for f in fs + ['t.c', 't.h']:
+        p = os.path.join(TESTS, f)
+        if os.path.exists(p): h.update(f.encode() + b'\0' + open(p, 'rb').read())
+    h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str)).encode())
+    return h.hexdigest()
+
+def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s.json' % config)
+
+def record(verdicts, tests):
+    """merge this run's verdicts into build/test/results-<CONFIG>.json: {test: {prog: {status, files, expected}}}"""
+    p = results_path(CONFIG); d = {}
+    if os.path.exists(p):
+        try: d = json.load(open(p))
+        except ValueError: d = {}
+    byname = {t.name: t for t in tests}
+    for (name, prog), status in verdicts.items():
+        t = byname[name]; exp = expected_path(t, prog)
+        d.setdefault(name, {})[prog] = dict(status=status, files=files_key(t), time=int(time.time()),
+                                            expected=hashlib.sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    json.dump(d, open(p, 'w'), indent=1, sort_keys=True)
 
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     goldens = '--goldens' in flags; verbose = '-v' in flags
     global CONFIG
     CONFIG = next((a.split('=', 1)[1] for a in flags if a.startswith('--config=')), CONFIG)
-    if CONFIG not in ('exact', 'modular'): raise SystemExit('--config=exact|modular')
-    if goldens and CONFIG != 'exact': raise SystemExit('make goldens: expected files come from the exact configuration only')
+    sys.modules.setdefault('testrun', sys.modules[__name__])   # relink.py imports `testrun`: this module, not a second copy with
+                                                               # its own CONFIG (that copy took CONFIG from the environment only)
+    if CONFIG not in CONFIGS: raise SystemExit('--config=' + '|'.join(CONFIGS))
+    if goldens and CONFIG == 'exact': raise SystemExit('make goldens: expected files come from the reference (--config=reference), not from the working tree\'s exact build')
     only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
     cfg = config(); tests = manifest()
     if '--mutate' in flags:
@@ -567,15 +643,19 @@ def main():
         if unknown: raise SystemExit('unknown test(s): ' + ' '.join(sorted(unknown)))
         tests = [t for t in tests if t.name in args]
     elif '--all' not in flags: tests = [t for t in tests if t.slow == ('--slow' in flags)]
-    if goldens:
-        ok, p = exact_build_ok()
-        if not ok: raise SystemExit('make goldens: build/%s is not the exact build (SHA-1 differs from expected.sha1); goldens come only from it' % p)
+    if goldens and CONFIG == 'modular':
+        bad = [t.name for t in tests if not t.modonly]
+        if not args or bad: raise SystemExit('goldens from the modular build: only for tests marked modular-only, named on the command line%s' % (
+            (' (not modular-only: %s)' % ' '.join(bad[:10])) if args and bad else ''))
+    reference.require()                                  # data stub sizes and contents, goldens: the reference's
     for p in ('CODE.1', 'CODE.2'):
-        if not os.path.exists(os.path.join(ROOT, 'build', PDIR[p], 'link', 'CODE.MAP')): raise SystemExit('build/%s missing: run make first' % PDIR[p])
-    t0 = time.time(); res = {}; skipped = []
+        if not os.path.exists(os.path.join(bdir(p), 'link', 'CODE.MAP')): raise SystemExit('%s missing: run %s first' % (os.path.relpath(bdir(p), ROOT), MAKE[CONFIG]))
+    t0 = time.time(); res = {}; skipped = []; modskip = []
     for prog in ('CODE.1', 'CODE.2'):
         if only and prog != only: continue
         mine = [t for t in tests if prog in t.progs]
+        if CONFIG != 'modular':
+            modskip += [(t, prog) for t in mine if t.modonly]; mine = [t for t in mine if not t.modonly]
         for t in mine:
             if t.data and not cfg['GAMEDIR']: skipped.append((t, prog))
         mine = [t for t in mine if not (t.data and not cfg['GAMEDIR'])]
@@ -585,7 +665,7 @@ def main():
         for t in [t for t in mine if t.program]:
             import relink; t.want_cover = '--cover' in flags; res[t.name, prog] = relink.run_test(t, prog, cfg)
     print()
-    bad = 0; counts = {}
+    bad = 0; counts = {}; verdicts = {}
     for t in tests:
         for prog in t.progs:
             if (t.name, prog) not in res: continue
@@ -609,17 +689,21 @@ def main():
                         if verbose:
                             for k in diff[:10]: problems.append('  expected: %s\n      got: %s' % (a[k] if k < len(a) else '(none)', b[k] if k < len(b) else '(none)'))
                     elif b[-1:] != ['PASSED']: status = 'FAIL'; problems = ['last line is not PASSED']
-            counts[status] = counts.get(status, 0) + 1
+            counts[status] = counts.get(status, 0) + 1; verdicts[t.name, prog] = status
             if status not in ('ok', 'written'): bad += 1
             print('%-12s %-8s %s%s' % (status, t.name, prog, ('  ' + '; '.join(problems)) if problems else ''))
     for t, prog in skipped:
         print('%-12s %-8s %s  needs the game files: set GAMEDIR in build.cfg [tests]' % ('SKIPPED', t.name, prog)); counts['SKIPPED'] = counts.get('SKIPPED', 0) + 1
+    for t, prog in modskip:
+        print('%-12s %-8s %s  modular-only: its targets do not exist in the %s configuration (run it with CONFIG=modular)' % ('SKIPPED', t.name, prog, CONFIG))
+        counts['SKIPPED modular-only'] = counts.get('SKIPPED modular-only', 0) + 1
+    record(verdicts, tests)
     for t in tests:                                    # twin differences: the two expected files of a twin test
         if t.twin and not goldens and all(os.path.exists(expected_path(t, p)) for p in t.progs):
             a, b = body(open(expected_path(t, 'CODE.1')).read()), body(open(expected_path(t, 'CODE.2')).read())
             n = sum(1 for k in range(max(len(a), len(b))) if (a[k:k + 1]) != (b[k:k + 1]))
             if verbose or n: print('twin %-8s CODE.1 / CODE.2 expected files differ in %d lines' % (t.name, n))
-    print('\n%s in %.0f s: %s' % ('goldens' if goldens else 'tests', time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
+    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG, time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
     return 1 if bad else 0
 
 if __name__ == '__main__': sys.exit(main())

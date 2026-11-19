@@ -4,9 +4,15 @@
 usage: tools/names.py check  [PROG]            the database is consistent and covers every symbol of the sources
        tools/names.py apply  {new|original} [PROG] [--dry]
                                                rewrite the working tree from one name set to the other (token-exact)
-       tools/names.py verify [REV]             back-translate every source (to original names) and compare its code
+       tools/names.py verify [REV] [--allow FILE]
+                                               back-translate every source (to original names) and compare its code
                                                tokens with git revision REV (default: tag phase0-base); comments are
-                                               not compared, so it holds as long as the code changed by renames only
+                                               not compared, so it holds as long as the code changed by renames only.
+                                               --allow (phase 3, link/modular/allow.txt): a module that holds a symbol
+                                               of the allow-list is not compared (its body changed on purpose), and a
+                                               header that differs is reported, not a failure (gate b judges the code
+                                               compiled with it); code new in phase 3 lies in @modular regions, which
+                                               are not part of any module's text
        tools/names.py stats  [PROG]            counts per kind, renamed, proposed, confidence, twins
        tools/names.py seed   [--force]         (re)generate the database from the reference build's maps and
                                                docs/refactor/*.csv and docs/REFACTOR.md appendix B (identity names)
@@ -397,12 +403,18 @@ def module_at(rev, prog, module, kind):
         out += [r.text for r in rs if r.kind == 'fragment' and (prog, module, int(l[1])) in r.tags]
     return ''.join(out)
 
-def verify(rev):
+def verify(rev, allow_file=None):
     """the back-translated code tokens of every module's translation unit (and of every header) equal those at rev, or
     at the last commit that changed them with both SHA-1 values OK (see certified())"""
     if subprocess.run(['git', 'rev-parse', '-q', '--verify', rev + '^{commit}'], cwd=ROOT, capture_output=True).returncode:
         print('names verify: no revision %s - skipped' % rev); return True
-    tr = {p: translator(p) for p in PROGS}; bad = []; n = 0
+    tr = {p: translator(p) for p in PROGS}; bad = []; n = 0; info = []
+    skip = set()                                         # (prog, module) holding an allow-listed symbol
+    if allow_file:
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff
+        for p in PROGS:
+            al = lediff.read_allow(allow_file, p)
+            skip |= {(p, r['module']) for r in load(p) if r['original'] in al}
     units = []
     for prog in PROGS:
         for kind, m, a, fr in modules(prog):
@@ -414,15 +426,20 @@ def verify(rev):
         if f.startswith('include/'):
             units.append((f, [f], tuple(sorted(ps)), lambda f=f: read(os.path.join(ROOT, f)), lambda r, f=f: _show(r, f), lang_of(f)))
     for what, paths, ps, cur, at, lang in units:
+        if not what.startswith('include/') and tuple(what.split()) in skip: info.append(what + ' (holds an allow-listed symbol)'); continue
         base = certified(*paths) or rev
         o = at(base)
         if o is None: bad.append(what + ' (not in %s)' % base[:12]); continue
         t = cur(); n += 1
         if what.startswith('include/') and ps: t = tr[ps[0]](what, t)
         if base != rev and ps: o = tr[ps[0]](what if what.startswith('include/') else 'src/x.' + lang, o)
-        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(o, lang, ('code', 'string'))): bad.append(what)
+        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(o, lang, ('code', 'string'))):
+            if allow_file and what.startswith('include/'): info.append(what + ' (header changed)')
+            else: bad.append(what)
     for b in bad[:20]: print('  differs from %s: %s' % (rev, b))
-    print('names verify: %s (%d modules and headers back-translated, %d differ from %s outside comments)' % ('OK' if not bad else 'FAILED', n, len(bad), rev))
+    if info: print('  not compared / reported only: ' + ', '.join(info[:20]) + (' ... %d more' % (len(info) - 20) if len(info) > 20 else ''))
+    print('names verify: %s (%d modules and headers back-translated, %d differ from %s outside comments%s)' % ('OK' if not bad else 'FAILED', n, len(bad), rev,
+          '; %d skipped or reported only (allow-list)' % len(info) if info else ''))
     return not bad
 
 # ---- seed -----------------------------------------------------------------------------------------------------------
@@ -568,11 +585,14 @@ def stats(progs):
             sum(bool(r['twin']) for r in rows), sum(r['twin_status'] == 'confirmed' for r in rows), sum(bool(r['testability']) for r in rows)))
 
 if __name__ == '__main__':
-    a = [x for x in sys.argv[1:] if not x.startswith('--')]; cmd = a[0] if a else ''
+    argv = sys.argv[1:]; allow_file = None
+    if '--allow' in argv:
+        i = argv.index('--allow'); allow_file = argv[i + 1] if i + 1 < len(argv) else None; del argv[i:i + 2]
+    a = [x for x in argv if not x.startswith('--')]; cmd = a[0] if a else ''
     sel = lambda xs: tuple(x for x in xs if x in PROGS) or PROGS
     if cmd == 'check': sys.exit(0 if check(sel(a[1:]), '--quiet' in sys.argv) else 1)
     elif cmd == 'apply' and len(a) > 1 and a[1] in ('new', 'original'): apply(a[1], sel(a[2:]), '--dry' in sys.argv)
-    elif cmd == 'verify': sys.exit(0 if verify(a[1] if len(a) > 1 else 'phase0-base') else 1)
+    elif cmd == 'verify': sys.exit(0 if verify(a[1] if len(a) > 1 else 'phase0-base', allow_file) else 1)
     elif cmd == 'stats': stats(sel(a[1:]))
     elif cmd == 'seed':
         seed('--force' in sys.argv)

@@ -4,7 +4,9 @@
 usage: tools/refactor/lediff.py A B --prog PROG [options]      A, B: build directories (the `build/` of a checkout)
        tools/refactor/lediff.py EXE_A MAP_A EXE_B MAP_B [options]
        tools/refactor/lediff.py keep BUILD DEST                copy the programs, maps and objects of BUILD to DEST
-                                                               (only if both SHA-1 match expected.sha1: `make reference`)
+                                                               (only if both SHA-1 match expected.sha1; up to phase 2
+                                                               `make reference` - from phase 3 the reference is the build
+                                                               of tag phase2, tools/refactor/reference.py)
   A build directory holds CODE.n and CODEn/link/ (CODE.MAP, LINK.LNK and the linked objects); with EXE/MAP pairs the
   objects are looked for next to the map.
 options:
@@ -14,7 +16,12 @@ options:
                        columns original, new); they are compared as the `original` names.  Without it the map's names
                        are taken as they are.  (The exact build's map always has original names: tools/build.py
                        translates them back.)
-  --allow FILE         symbols (original names, one per line, '#' comments) that are allowed to differ
+  --allow FILE         the symbols that are allowed to differ (link/modular/allow.txt: one per line,
+                       `[CODE1:|CODE2:]NAME STEP TEST[,TEST...]`, '#' comments; NAME original or new - with --prog
+                       new names are translated through names/<PROG>.csv; a name the program does not know is not
+                       its symbol).  An allowed symbol may also be missing in B (a function that was removed), its
+                       constants are not compared and, with --require-layout, it may move.  Entries that are still
+                       equivalent are reported (informational)
   --require-layout     fail also if a data symbol moved (default: the data layout is a verdict, not a condition)
   --list               list every difference, not only the first ones
 
@@ -282,9 +289,38 @@ def compare_symbol(A, B, name):
         i += 1
     return None
 
-def read_allow(path):
-    if not path: return set()
-    return {l.split('#')[0].strip() for l in open(path)} - {''}
+ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?)\s+(\S.*)$')
+
+def allow_entries(path):
+    """[(line number, program or None, name, step, [tests])] of an allow-list (format: --allow above); SystemExit on a
+    malformed line"""
+    out = []
+    if not path or not os.path.exists(path): return out
+    for k, l in enumerate(open(path), 1):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        m = ALLOW_LINE.match(l)
+        if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]NAME STEP TEST[,TEST...]` (STEP like 3.4, 3.2a): %r' % (path, k, l))
+        tests = [t for t in re.split(r'[\s,]+', m.group(4)) if t]
+        out.append((k, m.group(1), m.group(2), m.group(3), tests))
+    return out
+
+NEW = {}                                             # original -> new name (names/<PROG>.csv, with --prog): for the report
+def label(n): return '%s = %s' % (n, NEW[n]) if NEW.get(n, n) != n else n
+
+def read_allow(path, prog=None):
+    """the original names of the allow-list's symbols for prog (CODE1 / CODE2; None: the names as written)"""
+    ents = allow_entries(path)
+    if not prog: return {n for k, p, n, s, t in ents}
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    rows = list(csv.DictReader(open(os.path.join(root, 'names', prog + '.csv'), newline='')))
+    n2o = {r['new']: r['original'] for r in rows}; origs = {r['original'] for r in rows}
+    out = set()
+    for k, p, n, s, t in ents:
+        if p and p != prog: continue
+        if n in n2o: out.add(n2o[n])
+        elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
+    return out
 
 def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
@@ -301,12 +337,16 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
         print('      %d pages differ, %d bytes; first at 0x%x' % (len(d), nb, la.addr_of_page(d[0]) + next(i for i, (u, v) in enumerate(zip(la.pages[d[0]], lb.pages[d[0]])) if u != v)))
     game = [(a, n, m) for a, n, m in A.syms if A.is_game(m)]
     unknown = sorted(set(allow) - {n for a, n, m in game})
-    res = {}
+    res = {}; detail = {}
+    extra = sorted({n for a, n, m in B.syms if B.is_game(m)} - {n for a, n, m in game})
     for kind, sel in (('functions', lambda a: a < A.code_end), ('data objects', lambda a: a >= A.code_end and (A.bss is None or a < A.bss))):
         bad = []; missing = []; ok = 0; moved_syms = 0; allowed_bad = []; allowed_ok = []
         for a, n, m in game:
             if not sel(a): continue
-            if n not in B.byname: missing.append(n); continue
+            if n not in B.byname:
+                if n in allow: allowed_bad.append((n, 'missing in B'))
+                else: missing.append(n)
+                continue
             r = compare_symbol(A, B, n)
             if r and n in allow: allowed_bad.append((n, r))
             elif r: bad.append((n, r))
@@ -314,31 +354,33 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
                 ok += 1; moved_syms += A.byname[n] != B.byname[n]
                 if n in allow: allowed_ok.append(n)
         res[kind] = not bad and not missing
+        detail[kind] = dict(different=bad, missing=missing, allowed_different=allowed_bad, allowed_equivalent=allowed_ok)
         print('b   %-15s %s  (%d symbols of the game\'s objects equivalent, %d of them at another address; %d different, %d allowed to differ, %d missing in B)' % (
             kind + ':', 'EQUIVALENT' if res[kind] else 'DIFFERENT', ok, moved_syms, len(bad), len(allowed_bad), len(missing)))
-        for n, r in bad[:cut]: print('      %s (%s): %s' % (n, A.module[n], r))
+        for n, r in bad[:cut]: print('      %s (%s): %s' % (label(n), A.module[n], r))
         if len(bad) > cut: print('      ... %d more (--list)' % (len(bad) - cut))
-        for n, r in allowed_bad[:cut]: print('      allowed: %s (%s): %s' % (n, A.module[n], r))
-        if allowed_ok: print('      on the allow-list but equivalent: ' + ' '.join(allowed_ok[:cut]))
+        for n, r in allowed_bad[:cut]: print('      allowed: %s (%s): %s' % (label(n), A.module[n], r))
+        if allowed_ok: print('      on the allow-list but equivalent (informational; the entry is not needed for gate b): ' + ' '.join(allowed_ok[:cut]))
         if missing: print('      missing in B: ' + ' '.join(missing[:cut]))
-    ca = A.constants(allow); cb = B.constants(allow)
+    gone = {n for a, n, m in game if n in allow and n not in B.byname}
+    ca = A.constants(set(allow) | gone); cb = B.constants(set(allow) | set(extra))    # constants of new symbols: not compared
     res['constants'] = ca == cb
     print('b   constants:      %s  (%d constants in CONST / CONST2%s)' % ('EQUIVALENT' if ca == cb else 'DIFFERENT', sum(ca.values()),
           '' if ca == cb else ': %d only in A, %d only in B' % (sum((ca - cb).values()), sum((cb - ca).values()))))
     if ca != cb:
         for x in list((ca - cb).elements())[:cut]: print('      only in A: %r' % x[:60])
         for x in list((cb - ca).elements())[:cut]: print('      only in B: %r' % x[:60])
-    data = [(a, n) for a, n, m in game if a >= A.code_end]; mv = [(n, a, B.byname.get(n)) for a, n in data if B.byname.get(n) != a]
+    data = [(a, n) for a, n, m in game if a >= A.code_end]; mv = [(n, a, B.byname.get(n)) for a, n in data if B.byname.get(n) != a and n not in allow]
     res['layout'] = not mv
     print('    data layout:    %s  (%d data and uninitialised symbols%s)' % ('IDENTICAL' if not mv else 'moved', len(data),
           '' if not mv else ', %d at another address in B' % len(mv)))
     for n, a, b in mv[:cut]: print('      %s: %08x -> %s' % (n, a, '%08x' % b if b is not None else 'missing'))
-    extra = sorted({n for a, n, m in B.syms if B.is_game(m)} - {n for a, n, m in game})
+    detail['only_in_b'] = extra; detail['moved'] = mv
     if extra: print('    only in B: %d symbols: %s' % (len(extra), ' '.join(extra[:cut])))
     if unknown: print('    allow-list names that are no symbol of A: ' + ' '.join(unknown[:cut]))
     ok = res['functions'] and res['data objects'] and res['constants'] and (res['layout'] or not require_layout)
     print('gate b: %s' % ('PASS' if ok else 'FAIL'))
-    return fa == fb, same_obj and same_pages and same_set, ok
+    return fa == fb, same_obj and same_pages and same_set, ok, detail
 
 def build_paths(d, prog):
     n = prog[-1]; return [os.path.join(d, 'CODE.' + n), os.path.join(d, 'CODE' + n, 'link', 'CODE.MAP')]
@@ -369,11 +411,14 @@ if __name__ == '__main__':
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
         else: args.append(x)
+    if opts.get('--prog') in ('CODE1', 'CODE2'):
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        NEW.update({r['original']: r['new'] for r in csv.DictReader(open(os.path.join(root, 'names', opts['--prog'] + '.csv'), newline=''))})
     if len(args) == 2 and opts.get('--prog') in ('CODE1', 'CODE2'): args = build_paths(args[0], opts['--prog']) + build_paths(args[1], opts['--prog'])
     if len(args) != 4:
         print(__doc__); sys.exit(2)
     for p in args:
         if not os.path.exists(p): print('%s: no such file' % p); sys.exit(2)
     r = main(*args, verbose='--list' in opts, names_a=load_names(opts.get('--names-a')), names_b=load_names(opts.get('--names-b')),
-             allow=read_allow(opts.get('--allow')), require_layout='--require-layout' in opts)
+             allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts)
     sys.exit(0 if r[2] else 1)

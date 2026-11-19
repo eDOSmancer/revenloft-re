@@ -2,6 +2,7 @@
 """Coverage report (docs/REFACTOR.md, section 5.5 "Coverage and the gate"; `make coverage`).
 
 usage: tools/refactor/coverage.py [-v]       (-v: also list the tested functions per module)
+       tools/refactor/coverage.py --since phase2 [-v]      the coverage gate of phase 3 (`make coverage-gate`; gate() below)
 
 Joins the `covers:` declarations of the tests in tests/manifest.txt with docs/refactor/functions.csv and
 testability.csv and prints, per program, module and testability class:
@@ -22,8 +23,9 @@ whether the tests pass."""
 import sys, os, re, csv, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import testrun, fragments, twins
+import testrun, fragments, twins, reference
 D = os.path.join(ROOT, 'docs', 'refactor')
+ALLOW = os.path.join(ROOT, 'link', 'modular', 'allow.txt')
 
 def source(rel, prog='CODE.2', twin=False):
     """a test file (relative to tests/) with the original names (new names of names/*.csv translated back)"""
@@ -33,8 +35,83 @@ def declared(rel, key, prog='CODE.2', twin=False):
     t = source(rel, prog, twin)
     return set(n for m in re.finditer(r'\b%s:([^\n*]*)' % key, t) for n in re.findall(r'\b(?:(?:FUN|LAB)_[0-9a-f]{8}|main)\b', m.group(1)))
 
+def targets(t, prog, originals):
+    """the original names of the symbols test t declares as its targets for prog (CODE1 / CODE2): every identifier of a
+    `covers:` line of the driver (unit test) or of the script (integration test) that is, after translation to the
+    original names, a symbol of the program's database (originals); twin tests name CODE.2's symbols"""
+    rel = t.opt.get('script') if t.program else t.source
+    if rel in (None, True) or not os.path.exists(os.path.join(testrun.TESTS, rel)): return set()
+    txt = source(rel, t.progs[0], t.twin)
+    out = {n for m in re.finditer(r'\bcovers:([^\n*]*)', txt) for n in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', m.group(1))}
+    if prog == 'CODE1' and t.twin: tw = twins.mapping(); out = {tw.get(n, n) for n in out}
+    return out & originals
+
+def gate(since, verbose=False):
+    """--since phase2 (`make coverage-gate`): every function that gate b reports different from the reference (or
+    missing in the modular build), and every symbol of the allow-list link/modular/allow.txt, must be a declared target
+    (covers:) of a test whose last run on the reference (`make test CONFIG=reference`, build/test/results-reference.json)
+    passed with the test's current files and expected file.  Exit status 0 if that holds for all of them."""
+    import io, contextlib, json, names, lediff
+    if since != reference.TAG: raise SystemExit('coverage --since: the reference is the build of tag %s; --since %s is not available' % (reference.TAG, since))
+    reference.require()
+    ents = lediff.allow_entries(ALLOW); tests = testrun.manifest(); byname = {t.name: t for t in tests}
+    errs = []; lines = []; nchanged = 0
+    for k, p, n, st, ts in ents:
+        for x in ts:
+            if x not in byname: errs.append('link/modular/allow.txt:%d: %s: test %s is not in tests/manifest.txt' % (k, n, x))
+    rp = testrun.results_path('reference'); res = json.load(open(rp)) if os.path.exists(rp) else {}
+    mp = testrun.results_path('modular'); resm = json.load(open(mp)) if os.path.exists(mp) else {}
+    def passed(t, prog, db):
+        r = db.get(t.name, {}).get(prog)
+        if not r: return 'not run'
+        exp = testrun.expected_path(t, prog)
+        cur = __import__('hashlib').sha1(open(exp, 'rb').read()).hexdigest() if os.path.exists(exp) else None
+        if r['files'] != testrun.files_key(t) or r['expected'] != cur: return 'stale (the test or its expected file changed since: rerun it)'
+        return 'ok' if r['status'] in ('ok', 'written') else r['status']
+    for P in ('CODE1', 'CODE2'):
+        prog = 'CODE.' + P[-1]; rows = names.load(P); originals = {r['original'] for r in rows}; o2n = {r['original']: r['new'] for r in rows}
+        allow = lediff.read_allow(ALLOW, P)
+        b_exe = os.path.join(ROOT, 'build', 'modular', prog); b_map = os.path.join(ROOT, 'build', 'modular', P, 'link', 'CODE.MAP')
+        if not os.path.exists(b_exe): raise SystemExit('%s missing: run make' % os.path.relpath(b_exe, ROOT))
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            r = lediff.main(reference.exe(prog), reference.map_path(prog), b_exe, b_map, allow=allow, require_layout=True)
+        det = r[3]; fn = det['functions']; dt = det['data objects']
+        changed = {}                                     # original name -> why it is listed
+        for n, why in fn['different'] + fn['allowed_different']: changed[n] = why
+        for n in fn['missing']: changed[n] = 'missing in the modular build'
+        for n in fn['allowed_equivalent']: changed.setdefault(n, 'on the allow-list (equivalent)')
+        data = {n: why for n, why in dt['different'] + dt['allowed_different']}
+        data.update({n: 'missing in the modular build' for n in dt['missing']})
+        for n in dt['allowed_equivalent']: data.setdefault(n, 'on the allow-list (equivalent)')
+        for n in sorted(allow - set(changed) - set(data)): data[n] = 'on the allow-list'
+        cover = {}                                       # original name -> [tests declaring it for P]
+        for t in tests:
+            if prog not in t.progs: continue
+            for n in targets(t, P, originals): cover.setdefault(n, []).append(t)
+        nchanged += len(changed)
+        lines.append('%s: %d changed function(s), %d data symbol(s) on the allow-list or different, %d new symbol(s) in the modular build' % (
+            P, len(changed), len(data), len(det['only_in_b'])))
+        for n in sorted(changed):
+            ts = cover.get(n, []); st = [(t.name, passed(t, prog, res)) for t in ts]; good = [x for x, s in st if s == 'ok']
+            ok = bool(good) and (n in allow)
+            lines.append('  %-6s %s (%s): %s; tests: %s' % ('ok' if ok else 'FAIL', n, o2n.get(n, n), changed[n],
+                         ', '.join('%s %s on reference%s' % (x, s, '' if s != 'ok' else ' / %s on modular' % passed(byname[x], prog, resm)) for x, s in st) or 'none declares it (covers:)'))
+            if not good: errs.append('%s %s (%s): no test that declares it passes on the reference' % (P, n, o2n.get(n, n)))
+            if n not in allow: errs.append('%s %s (%s): differs from the reference but is not on the allow-list' % (P, n, o2n.get(n, n)))
+        for n in sorted(data): lines.append('  info   %s (%s): data, %s (data is certified through the tests of the functions that use it)' % (n, o2n.get(n, n), data[n]))
+        if det['only_in_b'] and verbose: lines.append('  new: ' + ' '.join(det['only_in_b']))
+    for l in lines: print(l)
+    for e in errs: print('  error: ' + e)
+    print('coverage gate (since %s): %s (%d changed; %d errors)' % (since, 'OK' if not errs else 'FAILED', nchanged, len(errs)))
+    return 0 if not errs else 1
+
 def main():
     verbose = '-v' in sys.argv
+    if '--since' in sys.argv:
+        i = sys.argv.index('--since')
+        if i + 1 >= len(sys.argv): raise SystemExit('--since REV')
+        sys.exit(gate(sys.argv[i + 1], verbose))
     tw = twins.mapping()                                 # CODE.2 name -> CODE.1 name
     tested = {'CODE1': set(), 'CODE2': set()}; entry = {'CODE1': set(), 'CODE2': set()}; twin_named = set(); ntests = 0; linked = []
     for t in testrun.manifest():

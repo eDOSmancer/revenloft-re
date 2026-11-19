@@ -85,29 +85,45 @@ Relative paths are relative to the repository root. The build writes only below 
 
 ### 3. Build and verify
 
-    make            # both programs, about two minutes from scratch
-    make code1      # or code2
+    make reference  # the byte-exact programs: tag phase2 exported to build/ref/src and built there (about 3 minutes)
+    make exact      # the same from the working tree (identical while no function body has changed; see below)
+    make            # the product: the modular build of the working tree and gate b against the reference
     make clean
 
-A successful run ends with
+`make reference` ends with
 
-    ba6b19b88c6b787ffb0ba88700b3930bdb6af35d  CODE.1  277787 bytes  OK
-    2487bd117223ba2865447fd8545ee9755227f10a  CODE.2  558689 bytes  OK
+    ba6b19b88c6b787ffb0ba88700b3930bdb6af35d  CODE.1  ... OK
+    2487bd117223ba2865447fd8545ee9755227f10a  CODE.2  ... OK
 
-and exit status 0. Output: `build/CODE.1`, `build/CODE.2`; work files in `build/CODE1`, `build/CODE2` (objects,
-`link/LINK.LNK`, the WLINK map `link/CODE.MAP`). To run the result, copy the two files over those of an installed
-copy of the game (they are identical to the originals, so nothing changes).
+and exit status 0 only if both SHA-1 values match `expected.sha1`. Output: `build/ref/src/build/CODE.1`, `CODE.2`;
+work files in `build/ref/src/build/CODE1`, `CODE2` (objects, `link/LINK.LNK`, the WLINK map `link/CODE.MAP`). `make
+exact` writes the same to `build/`. To run the result, copy the two files over those of an installed copy of the
+game (they are identical to the originals, so nothing changes).
+
+**Status: 3.0 (phase 3 infrastructure).** From phase 3 on the function bodies change (docs/REFACTOR.md 6.4); the
+procedure is `docs/refactor/phase3-rules.md`. `make` builds the modular configuration (`build/modular/`) and runs
+gate b against the reference, the exact build of tag `phase2`: every function, data object and constant must be
+equivalent and the data layout identical, except the symbols of the allow-list `link/modular/allow.txt` (each with
+its step and its tests). Expected test values come only from the reference (`make goldens`); `make test` runs the
+suite on the modular build, `make test CONFIG=reference` on the reference, and `make coverage-gate` checks that
+every function that differs from the reference is the declared target of a test that passed there. The working
+tree's exact configuration stays buildable as a diagnostic: its SHA-1 mismatch no longer fails once the allow-list
+has an entry.
 
 <!-- tests: section maintained with tests/ and tools/refactor/testrun.py -->
 ## Tests
 
 Characterisation tests of the code as it is (docs/REFACTOR.md, sections 5.5 - 5.9). They run against the objects of
-the build (`make` first) under headless DOSBox-X, with each program's own compiler, linker and C library, bound
-with the game's loader.
+a build under headless DOSBox-X, with each program's own compiler, linker and C library, bound with the game's
+loader. `CONFIG=modular` (the default; `make` first), `CONFIG=reference` (the build of tag phase2; `make
+reference` first) or `CONFIG=exact` (`make exact` first); `T="name ..."` selects tests.
 
     make test        the tests of tests/manifest.txt: compare with tests/expected/, summary, exit status 1 on any difference
     make test-slow   the hardware-timed ones (real timer and keyboard: about a minute)
-    make goldens     rewrite the expected files - refused unless build/CODE.1 and CODE.2 are the exact build
+    make goldens     rewrite the expected files from the reference (the only source of expected values); a test
+                     marked `modular-only` (its target exists only after a phase 3 step) is skipped there
+    make coverage-gate  every function that differs from the reference or is on the allow-list is the `covers:`
+                     target of a test whose last run on the reference passed (build/test/results-reference.json)
     make coverage    which functions the tests certify (tested / reached / executed / untested per module and class)
     make coverage-run  the integration runs once more with every C function instrumented (INT 3 on its first byte,
                      one trap each), recording which functions ran; then the coverage report
@@ -117,8 +133,9 @@ with the game's loader.
 - `tests/t.h`, `tests/t.c`: the framework (C89): one line per case, last line PASSED / FAILED, CRC-32, a seeded
   generator, state dumps, `V(code1, code2)` for twin tests, `covers:` lines.
 - `tests/<layer>/<area>/` (mirroring `src/`): drivers that link the game's objects for named source files of `src/`
-  (`link=src/...`: in the exact configuration the original module objects holding the file's fragments, with
-  `make test CONFIG=modular` the file's own object and its modules' definitions objects) with fakes and generated stubs;
+  (`link=src/...` or a function name: in the reference and exact configurations the original module objects holding
+  the file's fragments - for the reference, in its own tree - in the modular one the file's own object and its
+  modules' definitions objects) with fakes and generated stubs;
   `tests/fix/`: assembler fixtures. A test written with CODE.2's names runs on CODE.1 too (twin test, names
   translated through `docs/refactor/twins.csv`).
 - `tests/fake/<topic>/` (irq, mouse, script), `tests/integ/`, `tests/launch/`: integration runs of the relinked game (all objects of the build,
@@ -282,18 +299,21 @@ while the build keeps producing the original bytes:
   (`tools/fragments.py lists`, `make fragments`) and checked by every build. The texts are joined as they are - no
   `#include`, no `#line` - so a module cut into pieces anywhere in the tree gives the compiler exactly the module's text.
 
-Gates (`docs/REFACTOR.md` 5.2-5.4):
+Gates (`docs/REFACTOR.md` 5.2-5.4; from phase 3 `docs/refactor/phase3-rules.md`):
 
-    make                 gate a: both SHA-1 values
-    make names-check     the symbol database and the back-translation (above)
-    make reference       keep the current verified build in build/reference
-    make check-b         gate b: the current build against build/reference (REF=dir, ALLOW=file): every function,
-                         data object and constant equivalent modulo addresses (tools/refactor/lediff.py)
+    make reference       gate a on the reference (tag phase2): both SHA-1 values
+    make names-check     the symbol database and the back-translation (above); with the allow-list, modules that
+                         hold an allowed symbol are not compared and changed headers are reported
+    make                 the modular build and gate b against the reference (ALLOW=file, default
+                         link/modular/allow.txt): every function, data object and constant equivalent modulo
+                         addresses, data layout identical, except the allowed symbols (tools/refactor/lediff.py)
+    make check-b         gate b again, without building
 
 `tools/refactor/lediff.py A B --prog PROG` compares two builds: file (a), loaded image (a'), and per symbol of the
 game's objects (b): code and data bytes with relocations compared by target (symbol+offset in original names; a
 string constant by its content), the unnamed constants as a multiset, the data layout as a separate verdict;
-`--names-a` / `--names-b` read a map's names through a database, `--allow` lists the functions that may differ.
+`--names-a` / `--names-b` read a map's names through a database, `--allow` lists the symbols that may differ
+(`NAME STEP TESTS` per line, the format is in the header of `link/modular/allow.txt`).
 
     make exact / make modular   the two configurations (section "Two build configurations")
     tools/fragments.py   the markers and the fragment lists        tools/refactor/relayout.py  the phase 2 layout tool
@@ -317,21 +337,28 @@ Every line of a file belongs to the region of the marker above it; the first lin
 check` (run by every build and by `make names-check`) proves that every module of `link/<PROG>/order.txt` is
 covered by its fragments 1..n exactly once and that the lists are up to date.
 
-- **`make exact`** (= `make`): each original module put together from its fragments in order (that is its original
+- **`make exact`**: each original module put together from its fragments in order (that is its original
   text), names translated back, compiled with the module's flags, linked in the original order: both SHA-1 values.
-- **`make modular`**: every source file is its own object, compiled per program with the flags of the module its
+  Until tag `phase2` this was `make`; from phase 3 it is a diagnostic (the reference is the same configuration
+  built from the tag, `make reference`), and its SHA-1 mismatch is reported, not a failure, once
+  `link/modular/allow.txt` has an entry. The markers, the fragment lists and their check stay: they give each
+  program its view of a shared file (the modular build compiles a file with the other program's regions blanked),
+  `names.py` finds a file's program through them, and the check is about markers, not bodies, so a changed body
+  never fails it. Code new in phase 3 goes into `@modular` regions.
+- **`make modular`** (= `make` from phase 3): every source file is its own object, compiled per program with the flags of the module its
   fragments come from (a file holds fragments of at most one module per program; a file both programs use is
   compiled once for each, with the other program's regions blanked), into `build/modular/`; the link order is
   `link/modular/<PROG>/order.txt`: first the *data spine* - every object that holds data (each cut module's
   definitions file `*_data.c` with its `/* BSS */` block and initialised objects, the uncut modules, the assembler
   files, the C library, `xib`) in the original order, which keeps the data layout identical - then the code objects
-  by layer (core, platform, res, engine, thirdparty, game, app). Then gate b against the exact build in `build/`:
-  every function, data object and constant equivalent, data layout identical (`--require-layout`).
+  by layer (core, platform, res, engine, thirdparty, game, app). Then gate b against the reference
+  (`build/ref/src/build`): every function, data object and constant equivalent, data layout identical
+  (`--require-layout`), except the symbols of `link/modular/allow.txt`.
 - `@modular` regions hold what a file needs to compile on its own: copies of the module's preprocessor lines and
   declarations ahead of its fragments that mention a name the file uses, prototypes of the module's functions
   defined ahead of a use in another file, extern declarations of the module's objects. They were generated by
   `tools/refactor/relayout.py`, which applied `docs/refactor/layout-plan.txt` to the tree.
-- `make test CONFIG=modular` runs the suite against the modular objects with the same expected files.
+- `make test` (`CONFIG=modular`) runs the suite against the modular objects with the same expected files.
 
 <!-- ==== end of build side ==== -->
 

@@ -1,75 +1,81 @@
-# Ravenloft: Strahd's Possession - CODE.1 and CODE.2 from source.
-#   make          build both programs and compare their SHA-1 with expected.sha1 (exit status 0 only if both match)
-#   make code1    CODE.1 only            make code2    CODE.2 only
-#   make clean    remove build/
+# Ravenloft: Strahd's Possession - CODE.1 and CODE.2 from source.  Phase 3 on (docs/refactor/phase3-rules.md):
+#   make            the product: the modular build of the working tree (build/modular) and gate b against the reference
+#                   (every function, data object and constant equivalent, data layout identical, except the symbols
+#                   of the allow-list link/modular/allow.txt); builds the reference first if needed
+#   make reference  the reference: tag phase2 exported to build/ref/src and built there in its exact configuration,
+#                   both SHA-1 checked (tools/refactor/reference.py); nothing to do when already built
+#   make code1      CODE.1 only (modular + gate b)        make code2    CODE.2 only
+#   make check-b    gate b again without building          make clean    remove build/ (the reference too)
+#   make exact      the working tree's exact configuration (fragments put together, original link order) and its
+#                   SHA-1: a diagnostic; a mismatch fails only while the allow-list is empty (README.md)
+#   make fragments  rewrite the fragment lists link/exact/<PROG>/*.lst from the markers in the sources
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
 PYTHON ?= python3
-all:
-	$(PYTHON) tools/build.py all
-exact: all
-code1:
-	$(PYTHON) tools/build.py CODE.1
-code2:
-	$(PYTHON) tools/build.py CODE.2
+ALLOW ?= link/modular/allow.txt
+REFBUILD = build/ref/src/build
+GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) build/modular --require-layout --allow $(ALLOW) --prog
+all: reference
+	$(PYTHON) tools/build.py all --config modular
+	$(GATE_B) CODE1
+	$(GATE_B) CODE2
+modular: all
+code1: reference
+	$(PYTHON) tools/build.py CODE.1 --config modular
+	$(GATE_B) CODE1
+code2: reference
+	$(PYTHON) tools/build.py CODE.2 --config modular
+	$(GATE_B) CODE2
+check-b:
+	$(GATE_B) CODE1
+	$(GATE_B) CODE2
+reference:
+	$(PYTHON) tools/refactor/reference.py build
+exact:
+	$(PYTHON) tools/build.py all --config exact
 clean:
 	$(PYTHON) -c "import shutil; shutil.rmtree('build', ignore_errors=True)"
-.PHONY: all exact code1 code2 clean
-
-# ---- two build configurations (docs/REFACTOR.md 6.3, phase 2; README.md "Two build configurations") ---------------
-#   make exact       = make: every original module put together from its fragments, original link order, SHA-1
-#   make modular     every source file its own object, layered link order (link/modular/<PROG>/order.txt) into
-#                    build/modular; then gate b against the exact build in build/ (make exact first): every function,
-#                    data object and constant equivalent, data layout identical (ALLOW=file: functions that may differ)
-#   make fragments   rewrite the fragment lists link/exact/<PROG>/*.lst from the markers in the sources
-MODULAR_ALLOW ?= link/modular/allow.txt
-modular:
-	$(PYTHON) tools/build.py all --config modular
-	$(PYTHON) tools/refactor/lediff.py build build/modular --prog CODE1 --require-layout $(if $(wildcard $(MODULAR_ALLOW)),--allow $(MODULAR_ALLOW))
-	$(PYTHON) tools/refactor/lediff.py build build/modular --prog CODE2 --require-layout $(if $(wildcard $(MODULAR_ALLOW)),--allow $(MODULAR_ALLOW))
 fragments:
 	$(PYTHON) tools/fragments.py lists
-.PHONY: modular fragments
+.PHONY: all modular code1 code2 check-b reference exact clean fragments
 
-# ---- build side (docs/REFACTOR.md 6.1, tasks 0.1-0.5) -------------------------------------------------------------
-#   make names-check   the symbol database names/*.csv is consistent and covers the sources, and the sources
-#                      translated back to the original names have the code of tag phase0-base (tools/names.py)
-#   make reference     keep the current build (both SHA-1 must be OK) in build/reference: the A side of check-b
-#   make check-b       gate b: the current build against REF (default build/reference), both programs: every
-#                      function, data object and constant equivalent modulo addresses (tools/refactor/lediff.py);
-#                      ALLOW=file names the functions that may differ
-REF ?= build/reference
-ALLOW ?=
+# ---- names (docs/REFACTOR.md 6.1, tasks 0.2-0.3) ------------------------------------------------------------------
+#   make names-check   the fragment markers and lists agree; the symbol database names/*.csv is consistent and
+#                      covers the sources; the sources translated back to the original names have the code of tag
+#                      phase0-base (or of the last commit that certified a change), except the modules that hold a
+#                      symbol of the allow-list (tools/names.py verify --allow)
 names-check:
 	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check
-	$(PYTHON) tools/names.py verify phase0-base
-reference:
-	$(PYTHON) tools/refactor/lediff.py keep build $(REF)
-check-b:
-	$(PYTHON) tools/refactor/lediff.py $(REF) build --prog CODE1 $(if $(ALLOW),--allow $(ALLOW))
-	$(PYTHON) tools/refactor/lediff.py $(REF) build --prog CODE2 $(if $(ALLOW),--allow $(ALLOW))
-.PHONY: names-check reference check-b
-# ---- end of build side --------------------------------------------------------------------------------------------
+	$(PYTHON) tools/names.py verify phase0-base --allow $(ALLOW)
+.PHONY: names-check
 
 # --- tests (docs/REFACTOR.md 5.5-5.8; tests/manifest.txt; tools/refactor/testrun.py) -------------------------
-#   make test        build and run the tests of tests/manifest.txt (not the slow ones) on the current build
-#                    (CONFIG=exact, the default, or CONFIG=modular: the objects of make modular),
-#                    compare with tests/expected/; summary, exit status 1 on any difference
-#   make test-slow   the hardware-timed tests only        make goldens   rewrite the expected files (exact build only)
-#   make coverage    which functions the tests certify (tools/refactor/coverage.py)
-CONFIG ?= exact
+#   make test            build and run the tests of tests/manifest.txt (not the slow ones) against the objects of
+#                        CONFIG (modular, the default: the product; reference: the build of tag phase2 - where goldens
+#                        come from and where a test must be green before its target changes; exact: the working
+#                        tree's exact build), compare with tests/expected/; exit status 1 on any difference
+#                        T="name ..." runs only these tests of the manifest (all targets of this block take it)
+#   make test-slow       the hardware-timed tests only
+#   make goldens         rewrite the expected files from the reference (CONFIG is ignored)
+#   make coverage        which functions the tests certify (tools/refactor/coverage.py)
+#   make coverage-gate   every function that differs from the reference or is on the allow-list is the declared
+#                        target of a test that passed on the reference (coverage.py --since phase2)
+CONFIG ?= modular
+T ?=
 test:
-	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG)
+	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG) $(T)
 test-slow:
-	$(PYTHON) tools/refactor/testrun.py --slow --config=$(CONFIG)
+	$(PYTHON) tools/refactor/testrun.py --slow --config=$(CONFIG) $(T)
 goldens:
-	$(PYTHON) tools/refactor/testrun.py --goldens --all
+	$(PYTHON) tools/refactor/testrun.py --goldens --all --config=reference $(T)
 coverage:
 	$(PYTHON) tools/refactor/coverage.py
+coverage-gate:
+	$(PYTHON) tools/refactor/coverage.py --since phase2
 coverage-run:
-	$(PYTHON) tools/refactor/testrun.py --cover
+	$(PYTHON) tools/refactor/testrun.py --cover --config=$(CONFIG)
 	$(PYTHON) tools/refactor/coverage.py
 mutate:
-	$(PYTHON) tools/refactor/testrun.py --mutate
-.PHONY: test test-slow goldens coverage coverage-run mutate
+	$(PYTHON) tools/refactor/testrun.py --mutate --config=$(CONFIG) $(T)
+.PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate
 # --- end of tests ---------------------------------------------------------------------------------------------

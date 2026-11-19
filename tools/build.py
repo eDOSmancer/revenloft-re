@@ -7,7 +7,11 @@ Two configurations over the same sources (README.md "Two build configurations"; 
   exact    (default) every original module put together from its fragments, linked in the original order
            (link/<PROG>/order.txt): the byte-identical programs, build/CODE.1, build/CODE.2;
   modular  every source file of src/ its own object, linked in the order of link/modular/<PROG>/order.txt:
-           build/modular/CODE.1, build/modular/CODE.2 (gate b against the exact build: make modular).
+           build/modular/CODE.1, build/modular/CODE.2 (gate b against the reference: make).
+From phase 3 on the modular configuration is the product and the reference is the exact build of tag phase2
+(tools/refactor/reference.py runs this script in an export of the tag).  The exact configuration of the working tree
+stays buildable as a diagnostic: once a function body differs from the reference (link/modular/allow.txt has an
+entry) its SHA-1 cannot match, and a mismatch is reported but no longer fails the build.
 
 Per program (link/<PROG>/order.txt lists every object in link order):
   0. each module's source is put together in the work directory: its fragments (link/exact/<PROG>/<module>.lst, else
@@ -176,14 +180,21 @@ def build(prog, cfg, config='exact'):
     image = loader + image[le:]                                    # bind
     if config == 'modular':                      # no alignment bytes: they are pinned for the exact layout only
         out = os.path.join(out_dir, prog); open(out, 'wb').write(image)
-        print('%s  %s  %d bytes  modular (gate b: make modular)' % (hashlib.sha1(image).hexdigest(), prog, len(image)))
+        print('%s  %s  %d bytes  modular (gate b against the reference: make)' % (hashlib.sha1(image).hexdigest(), prog, len(image)))
         return not bad
     rows = [(int(r['addr'], 16), int(r['byte'], 16)) for r in csv.DictReader(open(os.path.join(ROOT, 'link', d, 'alignfix.csv')))]
     image = patch(image, len(loader), rows)
     out = os.path.join(ROOT, 'build', prog); open(out, 'wb').write(image)
     sha = hashlib.sha1(image).hexdigest(); ok = sha == want[prog] and not bad
-    print('%s  %s  %d bytes  %s' % (sha, prog, len(image), 'OK' if sha == want[prog] else 'MISMATCH (expected %s)' % want[prog]))
-    return ok
+    allowed = allow_entries()
+    print('%s  %s  %d bytes  %s' % (sha, prog, len(image), 'OK' if sha == want[prog] else 'MISMATCH (expected %s)%s' % (want[prog],
+          '; expected while link/modular/allow.txt has entries (%d): not a failure' % allowed if allowed else '')))
+    return ok or (allowed and not bad)
+
+def allow_entries():
+    """the number of entries of the allow-list link/modular/allow.txt (phase 3: function bodies changed on purpose)"""
+    p = os.path.join(ROOT, 'link', 'modular', 'allow.txt')
+    return sum(1 for l in open(p) if l.split('#')[0].strip()) if os.path.exists(p) else 0
 
 if __name__ == '__main__':
     args = sys.argv[1:]; conf = 'exact'

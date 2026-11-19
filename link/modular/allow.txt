@@ -1,0 +1,20 @@
+# The allow-list of phase 3 (docs/refactor/phase3-rules.md; read by tools/refactor/lediff.py, `make`, and by
+# tools/refactor/coverage.py, `make coverage-gate`).
+#
+# Gate b compares the modular build of the working tree with the reference (the exact build of tag phase2, `make
+# reference`): every function, data object and constant must be equivalent and every data symbol at its address,
+# except the symbols listed here.  One symbol per line:
+#
+#     [CODE1:|CODE2:]NAME  STEP  TEST[,TEST...]        # optional comment
+#
+#   NAME    the symbol as the reference has it: its original name (FUN_0002c328) or its new name from names/*.csv
+#           (dice_roll); a new name is translated through the database of each program that has it, so one line
+#           covers both programs of a shared (twin) name.  CODE1: / CODE2: restricts the line to one program.
+#           A function made in phase 3 (not in the reference) is not listed: it is new, not changed.
+#   STEP    the step of docs/REFACTOR.md 6.4 that changed it: 3.1, 3.2a, ..., 3.12
+#   TEST    the tests of tests/manifest.txt that declare it in a `covers:` line and passed on the reference
+#           (make test CONFIG=reference) before the change; `make coverage-gate` checks that one of them does.
+#
+# A listed function may differ from the reference or be missing in the modular build; a listed data symbol may
+# differ or move.  An entry whose symbol is still equivalent is reported by lediff (informational).
+# Entries are only added, in the commit that changes the function; keep the file sorted by step, then by name.

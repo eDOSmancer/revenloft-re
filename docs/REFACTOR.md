@@ -1611,6 +1611,29 @@ original defects of 4.7: the reference must reproduce what the assembler does on
 Parallel: 3.1, 3.2a, 3.4, 3.5 and 3.8-3.9 are independent of each other; 3.2b and 3.3 follow 3.2a; 3.6, 3.7, 3.10-3.12 touch the same functions and go
 in sequence.
 
+**Status: 3.0 (branch `refactor-p3`; the procedure for the steps is `docs/refactor/phase3-rules.md`).** The workflow
+of this section is in place, no function body has changed yet.
+- *Reference.* `make reference` (`tools/refactor/reference.py`) exports tag `phase2` with `git archive` into
+  `build/ref/src`, builds its exact configuration there with the export's own tools (tool locations from the working
+  tree's `build.cfg`, passed as environment overrides), checks both SHA-1 and keeps objects and maps in
+  `build/ref/src/build`; it does nothing when the stamp and both SHA-1 are current.
+- *Gate b.* `make` = modular build + `lediff.py` against the reference, `--require-layout`, allow-list
+  `link/modular/allow.txt` (`[CODE1:|CODE2:]NAME STEP TESTS`, original or new names). Allowed symbols may differ,
+  be missing in B or move; constants only allowed or new symbols use are not compared; entries that are still
+  equivalent are reported.
+- *Exact and fragments.* `make exact` stays as a diagnostic; its SHA-1 mismatch is not a failure once the allow-list
+  has entries. Markers, `link/exact/*.lst` and their check (every build) stay - they describe regions, not bodies,
+  and give each program its view of shared files; new code goes into `@modular` regions. `names.py verify --allow`
+  skips modules holding an allowed symbol and reports changed headers.
+- *Tests.* `CONFIG=modular` (default), `reference`, `exact`. Drivers of the working tree are linked against the
+  reference's objects, `src/` items and names resolved in the reference's own tree; data stub sizes and `init=`
+  contents come from the reference in every configuration. `make goldens` captures from the reference only. Manifest
+  attribute `modular-only`: skipped in the reference with a note. Verdicts per configuration in
+  `build/test/results-<config>.json`.
+- *Coverage gate.* `coverage.py --since phase2` (`make coverage-gate`): every function gate b reports different or
+  missing, and every allow-list symbol, must be a `covers:` target of a test whose last reference run passed with
+  its current files and expected file.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
