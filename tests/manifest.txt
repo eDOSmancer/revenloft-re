@@ -99,3 +99,10 @@ vga4     1,2   platform/dos/t_vga4.c    link=platform/dos/vgahw.c,src/platform/d
 vga5     1,2   platform/dos/t_vga5.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
 vgapx1   1     platform/dos/t_vgapx.c   link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs
 vgapx2   2     platform/dos/t_vgapx.c   link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs
+# assembler routines without a test yet (test round 3, lane U3; docs/REFACTOR.md 4.7 and step 3.9)
+strips    2     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm stubs
+strips1   1     res/x86/t_strips.c   link=src/res/x86/lzss.asm,fix/modend.asm,src/app/code1/exit_hook.c stubs
+vmath     2     engine/view/x86/t_vmath.c   link=src/thirdparty/ail/ail.asm stubs timeout=60
+misc      2     engine/gfx/x86/t_misc.c   link=vgat.c,src/engine/gfx/x86/misc.asm stubs timeout=300
+scale     1     engine/gfx/x86/t_scale.c   link=vgat.c,src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm stubs timeout=300
+vsprite   2     engine/view/x86/t_vsprite.c   link=vgat.c,src/thirdparty/ail/ail.asm stubs init=DAT_0005c664 timeout=300

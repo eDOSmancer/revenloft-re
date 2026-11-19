@@ -1,0 +1,75 @@
+# vmath CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 8355eea2d069
+trig.a00000000 crc=1bbeadbd x*ffff=00000000 x*-8000=00000000
+trig.a00000001 crc=1bbeadbd x*ffff=00000000 x*-8000=00000000
+trig.a00000002 crc=f8a88b15 x*ffff=00000001 x*-8000=ffffffff
+trig.a00007fff crc=f33ed149 x*ffff=00007ffe x*-8000=ffffc001
+trig.a00008000 crc=d0e95ca3 x*ffff=00007fff x*-8000=ffffc000
+trig.a0000ffff crc=cc3f8a5e x*ffff=0000fffe x*-8000=ffff8001
+trig.a00010000 crc=b332ee21 x*ffff=0000ffff x*-8000=ffff8000
+trig.a00010001 crc=b332ee21 x*ffff=0000ffff x*-8000=ffff8000
+trig.a00012345 crc=6f1bc39a x*ffff=00012343 x*-8000=ffff6e5e
+trig.a7fffffff crc=5b7d1904 x*ffff=7fff7fff x*-8000=c0000001
+trig.a80000000 crc=4d02dff9 x*ffff=80008000 x*-8000=40000000
+trig.a80000001 crc=753d06bd x*ffff=80008001 x*-8000=3fffffff
+trig.affffffff crc=1bbeadbd x*ffff=00000000 x*-8000=00000000
+trig.afffffffe crc=cba0ade6 x*ffff=ffffffff x*-8000=00000001
+trig.affff0000 crc=0a14fc17 x*ffff=ffff0001 x*-8000=00008000
+trig.afffeffff crc=0a14fc17 x*ffff=ffff0001 x*-8000=00008000
+trig.a00ff00ff crc=c91a5221 x*ffff=00feffff x*-8000=ff807f81
+trig.a40000000 crc=311861e3 x*ffff=3fffc000 x*-8000=e0000000
+trig.ac0000000 crc=41f12185 x*ffff=c0004000 x*-8000=20000000
+trig.random4000 crc=7f908e4a table=b9749a5e
+frac.a00000000 crc=1bbeadbd x*ffff=00000000 x*-8000=00000000
+frac.a00000001 crc=1bbeadbd x*ffff=00000000 x*-8000=00000000
+frac.a00000002 crc=525a6fc2 x*ffff=00000001 x*-8000=00000001
+frac.a00007fff crc=76365ea2 x*ffff=00007ffe x*-8000=00003fff
+frac.a00008000 crc=e710d7f4 x*ffff=00007fff x*-8000=00004000
+frac.a0000ffff crc=8b67b8f7 x*ffff=0000fffe x*-8000=00007fff
+frac.a00010000 crc=ce6cd3bf x*ffff=0000ffff x*-8000=00008000
+frac.a00010001 crc=ce6cd3bf x*ffff=0000ffff x*-8000=00008000
+frac.a00012345 crc=68c406de x*ffff=00012343 x*-8000=000091a2
+frac.a7fffffff crc=a7e4b977 x*ffff=7fff7fff x*-8000=3fffffff
+frac.a80000000 crc=5bc9c009 x*ffff=80008000 x*-8000=c0000000
+frac.a80000001 crc=89a4a6ce x*ffff=80008001 x*-8000=c0000001
+frac.affffffff crc=1bbeadbd x*ffff=00000000 x*-8000=00000000
+frac.afffffffe crc=61524931 x*ffff=ffffffff x*-8000=ffffffff
+frac.affff0000 crc=774ac189 x*ffff=ffff0001 x*-8000=ffff8000
+frac.afffeffff crc=774ac189 x*ffff=ffff0001 x*-8000=ffff8000
+frac.a00ff00ff crc=45ed4e50 x*ffff=00feffff x*-8000=007f807f
+frac.a40000000 crc=4dd9ae83 x*ffff=3fffc000 x*-8000=20000000
+frac.ac0000000 crc=3d30eee5 x*ffff=c0004000 x*-8000=e0000000
+frac.random4000 crc=b5038cc2 table=671f5325
+abs.00000000 = 00000000
+abs.00000001 = 00000001
+abs.ffffffff = 00000001
+abs.7fffffff = 7fffffff
+abs.80000000 = 80000000
+abs.80000001 = 7fffffff
+abs.00003039 = 00003039
+abs.ffffcfc7 = 00003039
+abs.random2000 crc=5f6c2033
+height.fixed0 dy=00000000 dx=00000000 h=00002e8b
+height.fixed1 dy=00001680 dx=00000000 h=00002e8b
+height.fixed2 dy=0000167f dx=00000000 h=00002e8b
+height.fixed3 dy=00010000 dx=00000000 h=00001a1a
+height.fixed4 dy=ffff0000 dx=00000000 h=00002e8b
+height.fixed5 dy=7fff0000 dx=00000000 h=00000000
+height.fixed6 dy=00000000 dx=00020000 h=00002e8b
+height.fixed7 dy=00030000 dx=fffd0000 h=000008ad
+height.big h=00000842
+height.random3000 crc=ed459a5b clamp-valued=1563
+project.fixed0 da=00010000 db=00000000 col=00a0 size=1dd8
+project.fixed1 da=00007800 db=00000000 col=1111 size=0000
+project.fixed2 da=00007801 db=00000000 col=00a0 size=4ba2
+project.fixed3 da=000077ff db=00000000 col=1111 size=0000
+project.fixed4 da=00002000 db=00000000 col=1111 size=0000
+project.fixed5 da=00000000 db=00000000 col=1111 size=0000
+project.fixed6 da=ffff0000 db=00000000 col=1111 size=0000
+project.fixed7 da=00030000 db=00008000 col=00bb size=090e
+project.fixed8 da=00030000 db=ffff8000 col=0085 size=090e
+project.fixed9 da=00120000 db=00040000 col=00c3 size=0174
+project.fixed10 da=00008000 db=00030000 col=05a0 size=4610
+project.random3000 crc=2ac0c902 behind=1511 near=126 visible-lo=227 visible-hi=1136
+project: every arm reached                   1
+property failures                            0
+PASSED

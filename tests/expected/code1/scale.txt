@@ -1,0 +1,564 @@
+# scale CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fee40f53b205
+x.1/1.w1.h1.a0 m3.p0 changed=6 crc=96f680ad first=3225 last=3226 ratio1: written<=6 wrong=0
+x.1/1.w1.h5.a1 m3.p0 changed=34 crc=8ace7d4e first=3305 last=3627 ratio1: written<=34 wrong=0
+x.1/1.w1.h16.a2 m3.p0 changed=104 crc=1e0aeee3 first=3385 last=4587 ratio1: written<=104 wrong=0
+x.1/1.w2.h1.a1 m3.p0 changed=13 crc=384f9e23 first=3225 last=3228 ratio1: written<=13 wrong=0
+x.1/1.w2.h5.a2 m3.p0 changed=56 crc=6622fd06 first=3305 last=3628 ratio1: written<=57 wrong=0
+x.1/1.w2.h16.a3 m3.p0 changed=202 crc=47cbb9f4 first=3386 last=4589 ratio1: written<=202 wrong=0
+x.1/1.w3.h1.a2 m3.p0 changed=18 crc=7c44c36d first=3225 last=3231 ratio1: written<=18 wrong=0
+x.1/1.w3.h5.a3 m3.p0 changed=96 crc=27b78b18 first=3305 last=3631 ratio1: written<=96 wrong=0
+x.1/1.w3.h16.a0 m3.p0 changed=291 crc=1e0c27f1 first=3385 last=4590 ratio1: written<=291 wrong=0
+x.1/2.w1.h1.a1 m3.p0 changed=2 crc=413e2336 first=3225 last=3226
+x.1/2.w1.h5.a2 m3.p0 changed=10 crc=c1636492 first=3305 last=3466
+x.1/2.w1.h16.a3 m3.p0 changed=22 crc=83f2b354 first=3386 last=3946
+x.1/2.w2.h1.a2 m3.p0 changed=6 crc=b977ef5e first=3225 last=3227
+x.1/2.w2.h5.a3 m3.p0 changed=14 crc=d0a75551 first=3306 last=3467
+x.1/2.w2.h16.a0 m3.p0 changed=45 crc=5441343c first=3385 last=3946
+x.1/2.w3.h1.a3 m3.p0 changed=8 crc=bb6106dd first=3226 last=3228
+x.1/2.w3.h5.a0 m3.p0 changed=28 crc=a4aac938 first=3305 last=3467
+x.1/2.w3.h16.a1 m3.p0 changed=71 crc=543ae3f4 first=3385 last=3948
+x.2/3.w1.h1.a2 m3.p0 changed=4 crc=f7414d44 first=3225 last=3226
+x.2/3.w1.h5.a3 m3.p0 changed=13 crc=7814b06b first=3305 last=3466
+x.2/3.w1.h16.a0 m3.p0 changed=39 crc=98cd5324 first=3385 last=4185
+x.2/3.w2.h1.a3 m3.p0 changed=8 crc=47512ec6 first=3225 last=3228
+x.2/3.w2.h5.a0 m3.p0 changed=23 crc=45a33020 first=3305 last=3467
+x.2/3.w2.h16.a1 m3.p0 changed=93 crc=aa3c68a0 first=3385 last=4187
+x.2/3.w3.h1.a0 m3.p0 changed=13 crc=8f788d8e first=3225 last=3228
+x.2/3.w3.h5.a1 m3.p0 changed=40 crc=582e41e2 first=3305 last=3468
+x.2/3.w3.h16.a2 m3.p0 changed=125 crc=d953f2f0 first=3385 last=4188
+x.3/2.w1.h1.a3 m3.p0 changed=14 crc=4d7b2179 first=3226 last=3308
+x.3/2.w1.h5.a0 m3.p0 changed=82 crc=d2059850 first=3305 last=3867
+x.3/2.w1.h16.a1 m3.p0 changed=207 crc=365a87f0 first=3385 last=5228
+x.3/2.w2.h1.a0 m3.p0 changed=33 crc=f681e2b6 first=3225 last=3310
+x.3/2.w2.h5.a1 m3.p0 changed=144 crc=6bfe25d5 first=3305 last=3870
+x.3/2.w2.h16.a2 m3.p0 changed=438 crc=51fbda09 first=3385 last=5230
+x.3/2.w3.h1.a1 m3.p0 changed=50 crc=87a9af05 first=3225 last=3314
+x.3/2.w3.h5.a2 m3.p0 changed=223 crc=8ae55594 first=3305 last=3874
+x.3/2.w3.h16.a3 m3.p0 changed=654 crc=f5a82d4e first=3385 last=5233
+x.2/1.w1.h1.a0 m3.p0 changed=28 crc=263ce99b first=3225 last=3308
+x.2/1.w1.h5.a1 m3.p0 changed=107 crc=6b1dbbee first=3305 last=4029
+x.2/1.w1.h16.a2 m3.p0 changed=400 crc=55248001 first=3385 last=5869
+x.2/1.w2.h1.a1 m3.p0 changed=52 crc=50311659 first=3225 last=3313
+x.2/1.w2.h5.a2 m3.p0 changed=223 crc=14c708cd first=3305 last=4032
+x.2/1.w2.h16.a3 m3.p0 changed=765 crc=409d47f1 first=3385 last=5873
+x.2/1.w3.h1.a2 m3.p0 changed=92 crc=74588224 first=3225 last=3317
+x.2/1.w3.h5.a3 m3.p0 changed=395 crc=35d2f374 first=3305 last=4037
+x.2/1.w3.h16.a0 m3.p0 changed=1150 crc=9f3e266e first=3385 last=5876
+x.5/4.w1.h1.a1 m3.p0 changed=7 crc=ec81959c first=3225 last=3227
+x.5/4.w1.h5.a2 m3.p0 changed=43 crc=7ef5ac05 first=3305 last=3707
+x.5/4.w1.h16.a3 m3.p0 changed=159 crc=0ed03db1 first=3385 last=4908
+x.5/4.w2.h1.a2 m3.p0 changed=18 crc=5164d853 first=3225 last=3230
+x.5/4.w2.h5.a3 m3.p0 changed=82 crc=bf467d6a first=3305 last=3710
+x.5/4.w2.h16.a0 m3.p0 changed=299 crc=12d81969 first=3385 last=4909
+x.5/4.w3.h1.a3 m3.p0 changed=17 crc=ddc62706 first=3226 last=3233
+x.5/4.w3.h5.a0 m3.p0 changed=139 crc=216c7cd9 first=3305 last=3712
+x.5/4.w3.h16.a1 m3.p0 changed=444 crc=37af2b50 first=3385 last=4912
+x.1/3.w1.h1.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.1/3.w1.h5.a3 m3.p0 changed=5 crc=4141f4a8 first=3305 last=3386
+x.1/3.w1.h16.a0 m3.p0 changed=12 crc=6f9c27e7 first=3385 last=3705
+x.1/3.w2.h1.a3 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.1/3.w2.h5.a0 m3.p0 changed=8 crc=d79ccac9 first=3305 last=3386
+x.1/3.w2.h16.a1 m3.p0 changed=16 crc=78efc106 first=3385 last=3706
+x.1/3.w3.h1.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.1/3.w3.h5.a1 m3.p0 changed=12 crc=ee49875e first=3305 last=3387
+x.1/3.w3.h16.a2 m3.p0 changed=33 crc=311399f7 first=3385 last=3707
+x.7/10.w1.h1.a3 m3.p0 changed=6 crc=a38ef79a first=3225 last=3227
+x.7/10.w1.h5.a0 m3.p0 changed=15 crc=6ed19272 first=3305 last=3546
+x.7/10.w1.h16.a1 m3.p0 changed=50 crc=37e69855 first=3385 last=4186
+x.7/10.w2.h1.a0 m3.p0 changed=7 crc=71a02f28 first=3225 last=3227
+x.7/10.w2.h5.a1 m3.p0 changed=28 crc=bc6b8022 first=3305 last=3547
+x.7/10.w2.h16.a2 m3.p0 changed=103 crc=f7fb22c4 first=3385 last=4188
+x.7/10.w3.h1.a1 m3.p0 changed=14 crc=c6aba081 first=3225 last=3229
+x.7/10.w3.h5.a2 m3.p0 changed=43 crc=6f018c5c first=3305 last=3549
+x.7/10.w3.h16.a3 m3.p0 changed=138 crc=5ddc2587 first=3385 last=4189
+x.0/5.w1.h1.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w1.h5.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w1.h16.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w2.h1.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w2.h5.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w2.h16.a3 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w3.h1.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w3.h5.a3 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.0/5.w3.h16.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+x.10/10.w1.h1.a1 m3.p0 changed=6 crc=1b06e229 first=3225 last=3227 ratio1: written<=7 wrong=0
+x.10/10.w1.h5.a2 m3.p0 changed=30 crc=a8ecda12 first=3305 last=3627 ratio1: written<=30 wrong=0
+x.10/10.w1.h16.a3 m3.p0 changed=90 crc=71120ef2 first=3385 last=4587 ratio1: written<=90 wrong=0
+x.10/10.w2.h1.a2 m3.p0 changed=15 crc=e934686e first=3225 last=3229 ratio1: written<=15 wrong=0
+x.10/10.w2.h5.a3 m3.p0 changed=64 crc=9b7e3c98 first=3305 last=3629 ratio1: written<=64 wrong=0
+x.10/10.w2.h16.a0 m3.p0 changed=188 crc=279e9eb5 first=3385 last=4588 ratio1: written<=189 wrong=0
+x.10/10.w3.h1.a3 m3.p0 changed=20 crc=d0208dc5 first=3225 last=3231 ratio1: written<=20 wrong=0
+x.10/10.w3.h5.a0 m3.p0 changed=89 crc=4cf09ff0 first=3305 last=3630 ratio1: written<=89 wrong=0
+x.10/10.w3.h16.a1 m3.p0 changed=283 crc=16ed6f34 first=3385 last=4591 ratio1: written<=284 wrong=0
+xmap.0/120.w1.h1.a0 m3.p0 changed=8 crc=13504ce5 first=3225 last=3226 ratio1: written<=8 wrong=0
+xmap.0/120.w1.h5.a1 m3.p0 changed=37 crc=0bda3f33 first=3305 last=3627 ratio1: written<=38 wrong=0
+xmap.0/120.w1.h16.a2 m3.p0 changed=126 crc=e32dd690 first=3385 last=4587 ratio1: written<=127 wrong=0
+xmap.0/120.w2.h1.a1 m3.p0 changed=16 crc=ae184f4f first=3225 last=3229 ratio1: written<=16 wrong=0
+xmap.0/120.w2.h5.a2 m3.p0 changed=80 crc=e93fcf27 first=3305 last=3629 ratio1: written<=80 wrong=0
+xmap.0/120.w2.h16.a3 m3.p0 changed=255 crc=4980d5dc first=3385 last=4589 ratio1: written<=256 wrong=0
+xmap.0/120.w3.h1.a2 m3.p0 changed=24 crc=c77a7525 first=3225 last=3231 ratio1: written<=24 wrong=0
+xmap.0/120.w3.h5.a3 m3.p0 changed=120 crc=81f0b4cd first=3305 last=3631 ratio1: written<=120 wrong=0
+xmap.0/120.w3.h16.a0 m3.p0 changed=382 crc=314d6669 first=3385 last=4590 ratio1: written<=383 wrong=0
+xmap.0/240.w1.h1.a1 m3.p0 changed=4 crc=0e2a3368 first=3225 last=3226
+xmap.0/240.w1.h5.a2 m3.p0 changed=12 crc=ceaa3da5 first=3305 last=3466
+xmap.0/240.w1.h16.a3 m3.p0 changed=32 crc=057f0e1f first=3385 last=3946
+xmap.0/240.w2.h1.a2 m3.p0 changed=8 crc=4625c7a1 first=3225 last=3227
+xmap.0/240.w2.h5.a3 m3.p0 changed=24 crc=ef42d45e first=3305 last=3467
+xmap.0/240.w2.h16.a0 m3.p0 changed=63 crc=55ceb540 first=3385 last=3946
+xmap.0/240.w3.h1.a3 m3.p0 changed=12 crc=89e552f2 first=3225 last=3228
+xmap.0/240.w3.h5.a0 m3.p0 changed=36 crc=2e11e052 first=3305 last=3467
+xmap.0/240.w3.h16.a1 m3.p0 changed=96 crc=c179534c first=3385 last=3948
+xmap.0/100.w1.h1.a2 m3.p0 changed=10 crc=e71849f1 first=3225 last=3227
+xmap.0/100.w1.h5.a3 m3.p0 changed=60 crc=60ea4e9a first=3305 last=3708
+xmap.0/100.w1.h16.a0 m3.p0 changed=186 crc=bb56a042 first=3385 last=4827
+xmap.0/100.w2.h1.a3 m3.p0 changed=19 crc=8ec7da91 first=3225 last=3230
+xmap.0/100.w2.h5.a0 m3.p0 changed=114 crc=3c466f34 first=3305 last=3709
+xmap.0/100.w2.h16.a1 m3.p0 changed=358 crc=bcfa2b4e first=3385 last=4829
+xmap.0/100.w3.h1.a0 m3.p0 changed=29 crc=ea1c0ec2 first=3225 last=3232
+xmap.0/100.w3.h5.a1 m3.p0 changed=170 crc=14d9badb first=3305 last=3712
+xmap.0/100.w3.h16.a2 m3.p0 changed=546 crc=92f91926 first=3385 last=4832
+xmap.0/60.w1.h1.a3 m3.p0 changed=32 crc=7e34a038 first=3225 last=3309
+xmap.0/60.w1.h5.a0 m3.p0 changed=160 crc=bd92177c first=3305 last=4028
+xmap.0/60.w1.h16.a1 m3.p0 changed=504 crc=78c9c5c3 first=3385 last=5869
+xmap.0/60.w2.h1.a0 m3.p0 changed=63 crc=62718eda first=3225 last=3312
+xmap.0/60.w2.h5.a1 m3.p0 changed=320 crc=e0a1f066 first=3305 last=4033
+xmap.0/60.w2.h16.a2 m3.p0 changed=1018 crc=5292a0c8 first=3385 last=5873
+xmap.0/60.w3.h1.a1 m3.p0 changed=96 crc=dc963185 first=3225 last=3317
+xmap.0/60.w3.h5.a2 m3.p0 changed=477 crc=6e7dc23f first=3305 last=4037
+xmap.0/60.w3.h16.a3 m3.p0 changed=1522 crc=16e865c0 first=3385 last=5877
+xmap.1/376.w1.h1.a0 m3.p0 changed=8 crc=5d208f31 first=3225 last=3226
+xmap.1/376.w1.h5.a1 m3.p0 changed=39 crc=897e02a7 first=3305 last=3627
+xmap.1/376.w1.h16.a2 m3.p0 changed=127 crc=6c7ba6c7 first=3385 last=4587
+xmap.1/376.w2.h1.a1 m3.p0 changed=16 crc=5f9f799c first=3225 last=3229
+xmap.1/376.w2.h5.a2 m3.p0 changed=78 crc=8cde7491 first=3305 last=3629
+xmap.1/376.w2.h16.a3 m3.p0 changed=254 crc=797388e3 first=3385 last=4589
+xmap.1/376.w3.h1.a2 m3.p0 changed=24 crc=4949ce03 first=3225 last=3231
+xmap.1/376.w3.h5.a3 m3.p0 changed=120 crc=1c29ee1d first=3305 last=3631
+xmap.1/376.w3.h16.a0 m3.p0 changed=382 crc=5b3d884e first=3385 last=4590
+xmap.1/500.w1.h1.a1 m3.p0 changed=6 crc=b86ce9d1 first=3225 last=3226
+xmap.1/500.w1.h5.a2 m3.p0 changed=24 crc=e8dd19e1 first=3305 last=3546
+xmap.1/500.w1.h16.a3 m3.p0 changed=72 crc=f2a23a34 first=3385 last=4267
+xmap.1/500.w2.h1.a2 m3.p0 changed=12 crc=8cc91cca first=3225 last=3228
+xmap.1/500.w2.h5.a3 m3.p0 changed=48 crc=30b4ac15 first=3305 last=3548
+xmap.1/500.w2.h16.a0 m3.p0 changed=143 crc=fb26fdaf first=3385 last=4267
+xmap.1/500.w3.h1.a3 m3.p0 changed=18 crc=4be347ba first=3225 last=3230
+xmap.1/500.w3.h5.a0 m3.p0 changed=72 crc=d7114956 first=3305 last=3549
+xmap.1/500.w3.h16.a1 m3.p0 changed=215 crc=55fac28a first=3385 last=4269
+xmap.1/752.w1.h1.a2 m3.p0 changed=4 crc=24ddb684 first=3225 last=3226
+xmap.1/752.w1.h5.a3 m3.p0 changed=12 crc=9c6c87c6 first=3305 last=3466
+xmap.1/752.w1.h16.a0 m3.p0 changed=31 crc=3089aaae first=3385 last=3945
+xmap.1/752.w2.h1.a3 m3.p0 changed=8 crc=a15c5e6a first=3225 last=3227
+xmap.1/752.w2.h5.a0 m3.p0 changed=24 crc=72578ad9 first=3305 last=3466
+xmap.1/752.w2.h16.a1 m3.p0 changed=64 crc=311a5be7 first=3385 last=3947
+xmap.1/752.w3.h1.a0 m3.p0 changed=12 crc=18abb85c first=3225 last=3227
+xmap.1/752.w3.h5.a1 m3.p0 changed=36 crc=a7690f97 first=3305 last=3468
+xmap.1/752.w3.h16.a2 m3.p0 changed=96 crc=eb6f4f5e first=3385 last=3948
+xmap.2/632.w1.h1.a3 m3.p0 changed=8 crc=8eb20737 first=3225 last=3227
+xmap.2/632.w1.h5.a0 m3.p0 changed=39 crc=7b8e927f first=3305 last=3626
+xmap.2/632.w1.h16.a1 m3.p0 changed=125 crc=af44fc17 first=3385 last=4587
+xmap.2/632.w2.h1.a0 m3.p0 changed=16 crc=ef5eec0d first=3225 last=3228
+xmap.2/632.w2.h5.a1 m3.p0 changed=80 crc=2c586f5b first=3305 last=3629
+xmap.2/632.w2.h16.a2 m3.p0 changed=254 crc=5501ad3f first=3385 last=4589
+xmap.2/632.w3.h1.a1 m3.p0 changed=23 crc=c45feaf6 first=3225 last=3231
+xmap.2/632.w3.h5.a2 m3.p0 changed=119 crc=a793c28a first=3305 last=3631
+xmap.2/632.w3.h16.a3 m3.p0 changed=379 crc=9c0bef1f first=3385 last=4591
+xmap.2/1264.w1.h1.a0 m3.p0 changed=4 crc=29817362 first=3225 last=3225
+xmap.2/1264.w1.h5.a1 m3.p0 changed=12 crc=8389b38f first=3305 last=3466
+xmap.2/1264.w1.h16.a2 m3.p0 changed=32 crc=946abfc2 first=3385 last=3946
+xmap.2/1264.w2.h1.a1 m3.p0 changed=8 crc=7a00a971 first=3225 last=3227
+xmap.2/1264.w2.h5.a2 m3.p0 changed=24 crc=2df1fa70 first=3305 last=3467
+xmap.2/1264.w2.h16.a3 m3.p0 changed=62 crc=f8a979dd first=3385 last=3947
+xmap.2/1264.w3.h1.a2 m3.p0 changed=12 crc=d30ae935 first=3225 last=3228
+xmap.2/1264.w3.h5.a3 m3.p0 changed=36 crc=5c481437 first=3305 last=3468
+xmap.2/1264.w3.h16.a0 m3.p0 changed=96 crc=49ad5ddc first=3385 last=3947
+xmap.3/1000.w1.h1.a1 m3.p0 changed=7 crc=c2927d53 first=3225 last=3226
+xmap.3/1000.w1.h5.a2 m3.p0 changed=28 crc=ec354cbe first=3305 last=3547
+xmap.3/1000.w1.h16.a3 m3.p0 changed=97 crc=06429237 first=3385 last=4427
+xmap.3/1000.w2.h1.a2 m3.p0 changed=14 crc=7c2f91f1 first=3225 last=3228
+xmap.3/1000.w2.h5.a3 m3.p0 changed=56 crc=c18bb885 first=3305 last=3549
+xmap.3/1000.w2.h16.a0 m3.p0 changed=194 crc=1c6619de first=3385 last=4428
+xmap.3/1000.w3.h1.a3 m3.p0 changed=21 crc=ce31d75d first=3225 last=3230
+xmap.3/1000.w3.h5.a0 m3.p0 changed=84 crc=4a1aba12 first=3305 last=3550
+xmap.3/1000.w3.h16.a1 m3.p0 changed=292 crc=9667c9fb first=3385 last=4430
+xy.0/10,1/1.w1.h1.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w1.h5.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w1.h16.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w2.h1.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w2.h5.a3 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w2.h16.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w3.h1.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w3.h5.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.0/10,1/1.w3.h16.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.1/10,1/1.w1.h1.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xy.1/10,1/1.w1.h5.a2 m3.p0 changed=3 crc=d3cfd5ca first=5090 last=5250
+xy.1/10,1/1.w1.h16.a3 m3.p0 changed=10 crc=1c7e4f2c first=5010 last=6210
+xy.1/10,1/1.w2.h1.a3 m3.p0 changed=2 crc=0f6ccd25 first=4850 last=4851
+xy.1/10,1/1.w2.h5.a0 m3.p0 changed=9 crc=460e1e65 first=4930 last=5250
+xy.1/10,1/1.w2.h16.a1 m3.p0 changed=22 crc=4ad2065e first=5010 last=6210
+xy.1/10,1/1.w3.h1.a1 m3.p0 changed=1 crc=83d77df0 first=4850 last=4850
+xy.1/10,1/1.w3.h5.a2 m3.p0 changed=9 crc=2cca60df first=4930 last=5250
+xy.1/10,1/1.w3.h16.a3 m3.p0 changed=29 crc=33dd7a6e first=5010 last=6211
+xy.3/10,1/1.w1.h1.a2 m3.p0 changed=2 crc=cde0376c first=4850 last=4850
+xy.3/10,1/1.w1.h5.a3 m3.p0 changed=8 crc=ba6c3ed9 first=4930 last=5251
+xy.3/10,1/1.w1.h16.a0 m3.p0 changed=23 crc=c26239ec first=5010 last=6210
+xy.3/10,1/1.w2.h1.a0 m3.p0 changed=4 crc=a523f6e6 first=4850 last=4851
+xy.3/10,1/1.w2.h5.a1 m3.p0 changed=21 crc=4a89dc2e first=4930 last=5251
+xy.3/10,1/1.w2.h16.a2 m3.p0 changed=57 crc=c808dfc3 first=5010 last=6211
+xy.3/10,1/1.w3.h1.a2 m3.p0 changed=4 crc=406cc0e7 first=4850 last=4851
+xy.3/10,1/1.w3.h5.a3 m3.p0 changed=25 crc=06f4ee9d first=4930 last=5252
+xy.3/10,1/1.w3.h16.a0 m3.p0 changed=77 crc=0dfd9b34 first=5010 last=6211
+xy.6/10,1/1.w1.h1.a3 m3.p0 changed=5 crc=7836e017 first=4850 last=4851
+xy.6/10,1/1.w1.h5.a0 m3.p0 changed=18 crc=2d07b281 first=4930 last=5251
+xy.6/10,1/1.w1.h16.a1 m3.p0 changed=62 crc=760474ed first=5010 last=6211
+xy.6/10,1/1.w2.h1.a1 m3.p0 changed=4 crc=e7366e91 first=4850 last=4852
+xy.6/10,1/1.w2.h5.a2 m3.p0 changed=41 crc=85973dac first=4930 last=5252
+xy.6/10,1/1.w2.h16.a3 m3.p0 changed=123 crc=ff3433c5 first=5011 last=6212
+xy.6/10,1/1.w3.h1.a3 m3.p0 changed=10 crc=ca7996b0 first=4850 last=4854
+xy.6/10,1/1.w3.h5.a0 m3.p0 changed=47 crc=ab6b2e6c first=4930 last=5253
+xy.6/10,1/1.w3.h16.a1 m3.p0 changed=156 crc=2b428822 first=5010 last=6213
+xy.1/6,1/1.w1.h1.a0 m3.p0 changed=1 crc=92cf6d9d first=4850 last=4850
+xy.1/6,1/1.w1.h5.a1 m3.p0 changed=5 crc=f8d44cd8 first=4930 last=5250
+xy.1/6,1/1.w1.h16.a2 m3.p0 changed=12 crc=7ca5aca8 first=5010 last=6130
+xy.1/6,1/1.w2.h1.a2 m3.p0 changed=1 crc=309a2a8d first=4850 last=4850
+xy.1/6,1/1.w2.h5.a3 m3.p0 changed=10 crc=4d163134 first=4931 last=5251
+xy.1/6,1/1.w2.h16.a0 m3.p0 changed=38 crc=d8338ef2 first=5010 last=6210
+xy.1/6,1/1.w3.h1.a0 m3.p0 changed=2 crc=1cde4ead first=4850 last=4850
+xy.1/6,1/1.w3.h5.a1 m3.p0 changed=13 crc=6ed343cb first=4930 last=5251
+xy.1/6,1/1.w3.h16.a2 m3.p0 changed=48 crc=53a3f747 first=5010 last=6211
+xy.5/6,1/1.w1.h1.a1 m3.p0 changed=6 crc=e7de221c first=4850 last=4851
+xy.5/6,1/1.w1.h5.a2 m3.p0 changed=27 crc=3295ba72 first=4930 last=5252
+xy.5/6,1/1.w1.h16.a3 m3.p0 changed=85 crc=49a7f1c1 first=5010 last=6212
+xy.5/6,1/1.w2.h1.a3 m3.p0 changed=9 crc=28e5bf80 first=4851 last=4853
+xy.5/6,1/1.w2.h5.a0 m3.p0 changed=43 crc=bbc5c281 first=4930 last=5252
+xy.5/6,1/1.w2.h16.a1 m3.p0 changed=152 crc=1038765d first=5010 last=6213
+xy.5/6,1/1.w3.h1.a1 m3.p0 changed=11 crc=18e8bfe7 first=4850 last=4854
+xy.5/6,1/1.w3.h5.a2 m3.p0 changed=80 crc=deb3e0eb first=4930 last=5255
+xy.5/6,1/1.w3.h16.a3 m3.p0 changed=245 crc=4b6c413f first=5010 last=6215
+xy.6/6,1/1.w1.h1.a2 m3.p0 changed=5 crc=8b68b6be first=4850 last=4852 ratio1: written<=5 wrong=0
+xy.6/6,1/1.w1.h5.a3 m3.p0 changed=28 crc=0d63908d first=4930 last=5252 ratio1: written<=28 wrong=0
+xy.6/6,1/1.w1.h16.a0 m3.p0 changed=85 crc=7802a087 first=5010 last=6211 ratio1: written<=85 wrong=0
+xy.6/6,1/1.w2.h1.a0 m3.p0 changed=11 crc=af20b4ab first=4850 last=4853 ratio1: written<=11 wrong=0
+xy.6/6,1/1.w2.h5.a1 m3.p0 changed=60 crc=0ecb7a6a first=4930 last=5254 ratio1: written<=61 wrong=0
+xy.6/6,1/1.w2.h16.a2 m3.p0 changed=181 crc=02a9c10f first=5010 last=6214 ratio1: written<=182 wrong=0
+xy.6/6,1/1.w3.h1.a2 m3.p0 changed=13 crc=89b69c89 first=4850 last=4856 ratio1: written<=15 wrong=0
+xy.6/6,1/1.w3.h5.a3 m3.p0 changed=95 crc=100de171 first=4930 last=5256 ratio1: written<=95 wrong=0
+xy.6/6,1/1.w3.h16.a0 m3.p0 changed=281 crc=e99eb143 first=5010 last=6215 ratio1: written<=283 wrong=0
+xy.3/2,1/1.w1.h1.a3 m3.p0 changed=9 crc=7d26ac8b first=4851 last=4853
+xy.3/2,1/1.w1.h5.a0 m3.p0 changed=41 crc=0208a3eb first=4930 last=5252
+xy.3/2,1/1.w1.h16.a1 m3.p0 changed=138 crc=ebd9ae68 first=5010 last=6212
+xy.3/2,1/1.w2.h1.a1 m3.p0 changed=15 crc=7b1c70b4 first=4850 last=4855
+xy.3/2,1/1.w2.h5.a2 m3.p0 changed=94 crc=9ef8cce5 first=4930 last=5256
+xy.3/2,1/1.w2.h16.a3 m3.p0 changed=289 crc=10cdfa06 first=5010 last=6215
+xy.3/2,1/1.w3.h1.a3 m3.p0 changed=27 crc=9e3bb754 first=4850 last=4859
+xy.3/2,1/1.w3.h5.a0 m3.p0 changed=134 crc=729d5d62 first=4930 last=5258
+xy.3/2,1/1.w3.h16.a1 m3.p0 changed=428 crc=82d48de4 first=5010 last=6218
+xy.1/1,3/2.w1.h1.a0 m3.p0 changed=12 crc=16871f97 first=4850 last=4931
+xy.1/1,3/2.w1.h5.a1 m3.p0 changed=57 crc=6526f922 first=4930 last=5491
+xy.1/1,3/2.w1.h16.a2 m3.p0 changed=144 crc=d4aebfd5 first=5010 last=6852
+xy.1/1,3/2.w2.h1.a2 m3.p0 changed=20 crc=d92dab0b first=4850 last=4934
+xy.1/1,3/2.w2.h5.a3 m3.p0 changed=83 crc=760ffd62 first=4930 last=5494
+xy.1/1,3/2.w2.h16.a0 m3.p0 changed=288 crc=14a1d0fd first=5010 last=6853
+xy.1/1,3/2.w3.h1.a0 m3.p0 changed=34 crc=ee9e73f9 first=4850 last=4935
+xy.1/1,3/2.w3.h5.a1 m3.p0 changed=140 crc=312487ee first=4930 last=5496
+xy.1/1,3/2.w3.h16.a2 m3.p0 changed=417 crc=1da5303b first=5010 last=6855
+xy.2/3,4/5.w1.h1.a1 m3.p0 changed=4 crc=feec9a1f first=4850 last=4851
+xy.2/3,4/5.w1.h5.a2 m3.p0 changed=14 crc=17e44bb7 first=4930 last=5171
+xy.2/3,4/5.w1.h16.a3 m3.p0 changed=42 crc=6433f363 first=5010 last=5971
+xy.2/3,4/5.w2.h1.a3 m3.p0 changed=6 crc=a792bcb7 first=4850 last=4853
+xy.2/3,4/5.w2.h5.a0 m3.p0 changed=33 crc=1a33201a first=4930 last=5172
+xy.2/3,4/5.w2.h16.a1 m3.p0 changed=116 crc=fc08e134 first=5010 last=5972
+xy.2/3,4/5.w3.h1.a1 m3.p0 changed=14 crc=a4ec8186 first=4850 last=4853
+xy.2/3,4/5.w3.h5.a2 m3.p0 changed=49 crc=8d64c25e first=4931 last=5173
+xy.2/3,4/5.w3.h16.a3 m3.p0 changed=146 crc=7bea046f first=5010 last=5974
+xy.5/4,7/4.w1.h1.a2 m3.p0 changed=14 crc=bf08dc97 first=4850 last=4932
+xy.5/4,7/4.w1.h5.a3 m3.p0 changed=70 crc=6f1c3549 first=4931 last=5573
+xy.5/4,7/4.w1.h16.a0 m3.p0 changed=218 crc=915374ad first=5010 last=7172
+xy.5/4,7/4.w2.h1.a0 m3.p0 changed=34 crc=01d0a43f first=4850 last=4934
+xy.5/4,7/4.w2.h5.a1 m3.p0 changed=128 crc=f369adf8 first=4930 last=5574
+xy.5/4,7/4.w2.h16.a2 m3.p0 changed=388 crc=0758f417 first=5010 last=7175
+xy.5/4,7/4.w3.h1.a2 m3.p0 changed=46 crc=d8f20c59 first=4850 last=4937
+xy.5/4,7/4.w3.h5.a3 m3.p0 changed=200 crc=3b56c26a first=4931 last=5578
+xy.5/4,7/4.w3.h16.a0 m3.p0 changed=604 crc=402d90e9 first=5010 last=7177
+xy.7/3,1/2.w1.h1.a3 m3.p0 changed=8 crc=b929e767 first=4850 last=4853
+xy.7/3,1/2.w1.h5.a0 m3.p0 changed=30 crc=3595ff61 first=4930 last=5093
+xy.7/3,1/2.w1.h16.a1 m3.p0 changed=104 crc=5be565b0 first=5010 last=5574
+xy.7/3,1/2.w2.h1.a1 m3.p0 changed=30 crc=eb999a62 first=4850 last=4859
+xy.7/3,1/2.w2.h5.a2 m3.p0 changed=87 crc=b6999c0c first=4930 last=5099
+xy.7/3,1/2.w2.h16.a3 m3.p0 changed=226 crc=b224b465 first=5012 last=5579
+xy.7/3,1/2.w3.h1.a3 m3.p0 changed=34 crc=97155c88 first=4852 last=4864
+xy.7/3,1/2.w3.h5.a0 m3.p0 changed=117 crc=9b782d03 first=4930 last=5103
+xy.7/3,1/2.w3.h16.a1 m3.p0 changed=320 crc=68ec6b9b first=5010 last=5582
+xy.1/1,1/1.w1.h1.a0 m3.p0 changed=6 crc=fe160e29 first=4850 last=4851 ratio1: written<=6 wrong=0
+xy.1/1,1/1.w1.h5.a1 m3.p0 changed=31 crc=95cf1391 first=4930 last=5251 ratio1: written<=32 wrong=0
+xy.1/1,1/1.w1.h16.a2 m3.p0 changed=91 crc=751c9b76 first=5010 last=6211 ratio1: written<=91 wrong=0
+xy.1/1,1/1.w2.h1.a2 m3.p0 changed=12 crc=6bc9a112 first=4850 last=4854 ratio1: written<=13 wrong=0
+xy.1/1,1/1.w2.h5.a3 m3.p0 changed=54 crc=08d094c0 first=4930 last=5254 ratio1: written<=55 wrong=0
+xy.1/1,1/1.w2.h16.a0 m3.p0 changed=183 crc=257bc5e8 first=5010 last=6213 ratio1: written<=184 wrong=0
+xy.1/1,1/1.w3.h1.a0 m3.p0 changed=18 crc=35d33c9d first=4850 last=4855 ratio1: written<=18 wrong=0
+xy.1/1,1/1.w3.h5.a1 m3.p0 changed=83 crc=ad02c8d1 first=4930 last=5256 ratio1: written<=85 wrong=0
+xy.1/1,1/1.w3.h16.a2 m3.p0 changed=280 crc=7baa481b first=5010 last=6216 ratio1: written<=280 wrong=0
+xy.9/9,9/9.w1.h1.a1.S+4 m3.p0 changed=5 crc=8e2577d4 first=4850 last=4851 ratio1: written<=5 wrong=0
+xy.9/9,9/9.w1.h5.a2.S+4 m3.p0 changed=33 crc=cee344fb first=4930 last=5252 ratio1: written<=33 wrong=0
+xy.9/9,9/9.w1.h16.a3.S+4 m3.p0 changed=91 crc=d6e887c0 first=5011 last=6212 ratio1: written<=92 wrong=0
+xy.9/9,9/9.w2.h1.a3.S+4 m3.p0 changed=11 crc=f14214a3 first=4851 last=4854 ratio1: written<=11 wrong=0
+xy.9/9,9/9.w2.h5.a0.S+4 m3.p0 changed=62 crc=ce92769a first=4930 last=5253 ratio1: written<=62 wrong=0
+xy.9/9,9/9.w2.h16.a1.S+4 m3.p0 changed=191 crc=71b560c8 first=5010 last=6214 ratio1: written<=191 wrong=0
+xy.9/9,9/9.w3.h1.a1.S+4 m3.p0 changed=15 crc=5e40e943 first=4850 last=4856 ratio1: written<=15 wrong=0
+xy.9/9,9/9.w3.h5.a2.S+4 m3.p0 changed=87 crc=5dc98c07 first=4930 last=5256 ratio1: written<=87 wrong=0
+xy.9/9,9/9.w3.h16.a3.S+4 m3.p0 changed=263 crc=c8d37ef1 first=5011 last=6216 ratio1: written<=264 wrong=0
+xymap.0/10,1/1.w1.h1.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w1.h5.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w1.h16.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w2.h1.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w2.h5.a3 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w2.h16.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w3.h1.a0 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w3.h5.a1 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.0/10,1/1.w3.h16.a2 m3.p0 changed=0 crc=00000000 first=-1 last=-1
+xymap.1/10,1/1.w1.h1.a1 m3.p0 changed=1 crc=4400d544 first=4850 last=4850
+xymap.1/10,1/1.w1.h5.a2 m3.p0 changed=5 crc=bb180082 first=4930 last=5250
+xymap.1/10,1/1.w1.h16.a3 m3.p0 changed=16 crc=31d4b1a3 first=5010 last=6210
+xymap.1/10,1/1.w2.h1.a3 m3.p0 changed=2 crc=485ae747 first=4850 last=4851
+xymap.1/10,1/1.w2.h5.a0 m3.p0 changed=10 crc=bafed788 first=4930 last=5250
+xymap.1/10,1/1.w2.h16.a1 m3.p0 changed=32 crc=03e6554c first=5010 last=6210
+xymap.1/10,1/1.w3.h1.a1 m3.p0 changed=2 crc=4b2dd352 first=4850 last=4850
+xymap.1/10,1/1.w3.h5.a2 m3.p0 changed=10 crc=18ed9059 first=4930 last=5250
+xymap.1/10,1/1.w3.h16.a3 m3.p0 changed=32 crc=84075d2b first=5010 last=6211
+xymap.3/10,1/1.w1.h1.a2 m3.p0 changed=2 crc=22599597 first=4850 last=4850
+xymap.3/10,1/1.w1.h5.a3 m3.p0 changed=10 crc=54b04eda first=4930 last=5251
+xymap.3/10,1/1.w1.h16.a0 m3.p0 changed=32 crc=1146375e first=5010 last=6210
+xymap.3/10,1/1.w2.h1.a0 m3.p0 changed=5 crc=6900522a first=4850 last=4851
+xymap.3/10,1/1.w2.h5.a1 m3.p0 changed=25 crc=b77f46e9 first=4930 last=5251
+xymap.3/10,1/1.w2.h16.a2 m3.p0 changed=80 crc=caaccbc2 first=5010 last=6211
+xymap.3/10,1/1.w3.h1.a2 m3.p0 changed=7 crc=c9cb2a15 first=4850 last=4852
+xymap.3/10,1/1.w3.h5.a3 m3.p0 changed=35 crc=e3cbbae7 first=4930 last=5252
+xymap.3/10,1/1.w3.h16.a0 m3.p0 changed=112 crc=5c68e7a0 first=5010 last=6211
+xymap.6/10,1/1.w1.h1.a3 m3.p0 changed=5 crc=8a30a41c first=4850 last=4851
+xymap.6/10,1/1.w1.h5.a0 m3.p0 changed=25 crc=18805e4c first=4930 last=5251
+xymap.6/10,1/1.w1.h16.a1 m3.p0 changed=78 crc=8822d1c5 first=5010 last=6211
+xymap.6/10,1/1.w2.h1.a1 m3.p0 changed=10 crc=a2b6d935 first=4850 last=4852
+xymap.6/10,1/1.w2.h5.a2 m3.p0 changed=50 crc=1fe8051d first=4930 last=5252
+xymap.6/10,1/1.w2.h16.a3 m3.p0 changed=159 crc=c8e1fd40 first=5010 last=6213
+xymap.6/10,1/1.w3.h1.a3 m3.p0 changed=14 crc=80c9105c first=4850 last=4854
+xymap.6/10,1/1.w3.h5.a0 m3.p0 changed=70 crc=cafc92cc first=4930 last=5253
+xymap.6/10,1/1.w3.h16.a1 m3.p0 changed=223 crc=0eafc031 first=5010 last=6213
+xymap.1/6,1/1.w1.h1.a0 m3.p0 changed=1 crc=9b7921b6 first=4850 last=4850
+xymap.1/6,1/1.w1.h5.a1 m3.p0 changed=5 crc=7b3e0eca first=4930 last=5250
+xymap.1/6,1/1.w1.h16.a2 m3.p0 changed=16 crc=33efb6c8 first=5010 last=6210
+xymap.1/6,1/1.w2.h1.a2 m3.p0 changed=3 crc=d655f1e0 first=4850 last=4851
+xymap.1/6,1/1.w2.h5.a3 m3.p0 changed=15 crc=9b42404b first=4930 last=5251
+xymap.1/6,1/1.w2.h16.a0 m3.p0 changed=48 crc=78788885 first=5010 last=6210
+xymap.1/6,1/1.w3.h1.a0 m3.p0 changed=4 crc=57493a01 first=4850 last=4850
+xymap.1/6,1/1.w3.h5.a1 m3.p0 changed=20 crc=2f330ab0 first=4930 last=5251
+xymap.1/6,1/1.w3.h16.a2 m3.p0 changed=64 crc=b0e5402c first=5010 last=6211
+xymap.5/6,1/1.w1.h1.a1 m3.p0 changed=7 crc=720278d6 first=4850 last=4851
+xymap.5/6,1/1.w1.h5.a2 m3.p0 changed=35 crc=0a8c0c39 first=4930 last=5252
+xymap.5/6,1/1.w1.h16.a3 m3.p0 changed=112 crc=b428274c first=5010 last=6212
+xymap.5/6,1/1.w2.h1.a3 m3.p0 changed=12 crc=303a3640 first=4850 last=4853
+xymap.5/6,1/1.w2.h5.a0 m3.p0 changed=64 crc=b117a4dc first=4930 last=5253
+xymap.5/6,1/1.w2.h16.a1 m3.p0 changed=208 crc=2daa95ef first=5010 last=6213
+xymap.5/6,1/1.w3.h1.a1 m3.p0 changed=20 crc=6e97e728 first=4850 last=4855
+xymap.5/6,1/1.w3.h5.a2 m3.p0 changed=100 crc=abb1b235 first=4930 last=5255
+xymap.5/6,1/1.w3.h16.a3 m3.p0 changed=315 crc=9010f815 first=5010 last=6215
+xymap.6/6,1/1.w1.h1.a2 m3.p0 changed=8 crc=e8ac267c first=4850 last=4852 ratio1: written<=8 wrong=0
+xymap.6/6,1/1.w1.h5.a3 m3.p0 changed=40 crc=4e663887 first=4930 last=5252 ratio1: written<=40 wrong=0
+xymap.6/6,1/1.w1.h16.a0 m3.p0 changed=128 crc=045c98ce first=5010 last=6211 ratio1: written<=128 wrong=0
+xymap.6/6,1/1.w2.h1.a0 m3.p0 changed=16 crc=5a330cba first=4850 last=4853 ratio1: written<=16 wrong=0
+xymap.6/6,1/1.w2.h5.a1 m3.p0 changed=79 crc=5462b031 first=4930 last=5254 ratio1: written<=80 wrong=0
+xymap.6/6,1/1.w2.h16.a2 m3.p0 changed=256 crc=3287527e first=5010 last=6214 ratio1: written<=256 wrong=0
+xymap.6/6,1/1.w3.h1.a2 m3.p0 changed=24 crc=b959d393 first=4850 last=4856 ratio1: written<=24 wrong=0
+xymap.6/6,1/1.w3.h5.a3 m3.p0 changed=119 crc=3ed51fcb first=4930 last=5256 ratio1: written<=120 wrong=0
+xymap.6/6,1/1.w3.h16.a0 m3.p0 changed=383 crc=716b9fe4 first=5010 last=6215 ratio1: written<=384 wrong=0
+xymap.3/2,1/1.w1.h1.a3 m3.p0 changed=12 crc=e88c54fb first=4850 last=4853
+xymap.3/2,1/1.w1.h5.a0 m3.p0 changed=60 crc=ce6044a6 first=4930 last=5252
+xymap.3/2,1/1.w1.h16.a1 m3.p0 changed=192 crc=de8722d7 first=5010 last=6213
+xymap.3/2,1/1.w2.h1.a1 m3.p0 changed=23 crc=70c207c0 first=4850 last=4856
+xymap.3/2,1/1.w2.h5.a2 m3.p0 changed=120 crc=89c3ed68 first=4930 last=5256
+xymap.3/2,1/1.w2.h16.a3 m3.p0 changed=382 crc=968d7b1b first=5010 last=6216
+xymap.3/2,1/1.w3.h1.a3 m3.p0 changed=36 crc=14cd904f first=4850 last=4859
+xymap.3/2,1/1.w3.h5.a0 m3.p0 changed=179 crc=108638fd first=4930 last=5258
+xymap.3/2,1/1.w3.h16.a1 m3.p0 changed=574 crc=4a0248d4 first=5010 last=6219
+xymap.1/1,3/2.w1.h1.a0 m3.p0 changed=16 crc=f4fc025a first=4850 last=4931
+xymap.1/1,3/2.w1.h5.a1 m3.p0 changed=63 crc=7359db8f first=4930 last=5492
+xymap.1/1,3/2.w1.h16.a2 m3.p0 changed=192 crc=392beb87 first=5010 last=6852
+xymap.1/1,3/2.w2.h1.a2 m3.p0 changed=31 crc=2e844b76 first=4850 last=4934
+xymap.1/1,3/2.w2.h5.a3 m3.p0 changed=127 crc=1a0c7da1 first=4930 last=5494
+xymap.1/1,3/2.w2.h16.a0 m3.p0 changed=383 crc=d13b0523 first=5010 last=6853
+xymap.1/1,3/2.w3.h1.a0 m3.p0 changed=48 crc=a0df96cc first=4850 last=4935
+xymap.1/1,3/2.w3.h5.a1 m3.p0 changed=190 crc=161614dd first=4930 last=5496
+xymap.1/1,3/2.w3.h16.a2 m3.p0 changed=574 crc=28017986 first=5010 last=6856
+xymap.2/3,4/5.w1.h1.a1 m3.p0 changed=5 crc=85ffe846 first=4850 last=4851
+xymap.2/3,4/5.w1.h5.a2 m3.p0 changed=20 crc=5a73248f first=4930 last=5171
+xymap.2/3,4/5.w1.h16.a3 m3.p0 changed=65 crc=3ff7c6d2 first=5010 last=5971
+xymap.2/3,4/5.w2.h1.a3 m3.p0 changed=11 crc=3915666c first=4850 last=4853
+xymap.2/3,4/5.w2.h5.a0 m3.p0 changed=44 crc=04203cf6 first=4930 last=5172
+xymap.2/3,4/5.w2.h16.a1 m3.p0 changed=141 crc=81656024 first=5010 last=5972
+xymap.2/3,4/5.w3.h1.a1 m3.p0 changed=16 crc=fc2bfae5 first=4850 last=4854
+xymap.2/3,4/5.w3.h5.a2 m3.p0 changed=64 crc=9044eb78 first=4930 last=5174
+xymap.2/3,4/5.w3.h16.a3 m3.p0 changed=207 crc=0bb15b38 first=5010 last=5974
+xymap.5/4,7/4.w1.h1.a2 m3.p0 changed=20 crc=b2b2a688 first=4850 last=4932
+xymap.5/4,7/4.w1.h5.a3 m3.p0 changed=89 crc=978ee3f2 first=4930 last=5573
+xymap.5/4,7/4.w1.h16.a0 m3.p0 changed=280 crc=e04a7342 first=5010 last=7172
+xymap.5/4,7/4.w2.h1.a0 m3.p0 changed=40 crc=a0c44d9d first=4850 last=4934
+xymap.5/4,7/4.w2.h5.a1 m3.p0 changed=180 crc=afc1a376 first=4930 last=5575
+xymap.5/4,7/4.w2.h16.a2 m3.p0 changed=558 crc=db4d4309 first=5010 last=7175
+xymap.5/4,7/4.w3.h1.a2 m3.p0 changed=59 crc=070cdc4a first=4850 last=4937
+xymap.5/4,7/4.w3.h5.a3 m3.p0 changed=270 crc=eb39d8c4 first=4930 last=5578
+xymap.5/4,7/4.w3.h16.a0 m3.p0 changed=838 crc=7189bc5f first=5010 last=7177
+xymap.7/3,1/2.w1.h1.a3 m3.p0 changed=19 crc=acd84c43 first=4850 last=4855
+xymap.7/3,1/2.w1.h5.a0 m3.p0 changed=57 crc=5d5770ea first=4930 last=5094
+xymap.7/3,1/2.w1.h16.a1 m3.p0 changed=151 crc=7747c802 first=5010 last=5574
+xymap.7/3,1/2.w2.h1.a1 m3.p0 changed=36 crc=5b9808e7 first=4850 last=4859
+xymap.7/3,1/2.w2.h5.a2 m3.p0 changed=110 crc=eeec59bf first=4930 last=5099
+xymap.7/3,1/2.w2.h16.a3 m3.p0 changed=296 crc=4f362bac first=5010 last=5579
+xymap.7/3,1/2.w3.h1.a3 m3.p0 changed=56 crc=5565387a first=4850 last=4864
+xymap.7/3,1/2.w3.h5.a0 m3.p0 changed=168 crc=523af336 first=4930 last=5103
+xymap.7/3,1/2.w3.h16.a1 m3.p0 changed=446 crc=836257f2 first=5010 last=5584
+xymap.1/1,1/1.w1.h1.a0 m3.p0 changed=8 crc=18dcdf97 first=4850 last=4851 ratio1: written<=8 wrong=0
+xymap.1/1,1/1.w1.h5.a1 m3.p0 changed=40 crc=a90290b3 first=4930 last=5252 ratio1: written<=40 wrong=0
+xymap.1/1,1/1.w1.h16.a2 m3.p0 changed=128 crc=e3fcb0bb first=5010 last=6212 ratio1: written<=128 wrong=0
+xymap.1/1,1/1.w2.h1.a2 m3.p0 changed=16 crc=04f8c009 first=4850 last=4854 ratio1: written<=16 wrong=0
+xymap.1/1,1/1.w2.h5.a3 m3.p0 changed=80 crc=caab760a first=4930 last=5254 ratio1: written<=80 wrong=0
+xymap.1/1,1/1.w2.h16.a0 m3.p0 changed=256 crc=6569e376 first=5010 last=6213 ratio1: written<=256 wrong=0
+xymap.1/1,1/1.w3.h1.a0 m3.p0 changed=23 crc=016f55dd first=4850 last=4855 ratio1: written<=24 wrong=0
+xymap.1/1,1/1.w3.h5.a1 m3.p0 changed=118 crc=82442201 first=4930 last=5256 ratio1: written<=120 wrong=0
+xymap.1/1,1/1.w3.h16.a2 m3.p0 changed=383 crc=fc4a575b first=5010 last=6216 ratio1: written<=384 wrong=0
+xymap.9/9,9/9.w1.h1.a1.S+4 m3.p0 changed=8 crc=c5341386 first=4850 last=4852 ratio1: written<=8 wrong=0
+xymap.9/9,9/9.w1.h5.a2.S+4 m3.p0 changed=40 crc=cac73901 first=4930 last=5252 ratio1: written<=40 wrong=0
+xymap.9/9,9/9.w1.h16.a3.S+4 m3.p0 changed=126 crc=d3d5f467 first=5010 last=6212 ratio1: written<=128 wrong=0
+xymap.9/9,9/9.w2.h1.a3.S+4 m3.p0 changed=16 crc=b3be7c66 first=4850 last=4854 ratio1: written<=16 wrong=0
+xymap.9/9,9/9.w2.h5.a0.S+4 m3.p0 changed=80 crc=737c6d86 first=4930 last=5253 ratio1: written<=80 wrong=0
+xymap.9/9,9/9.w2.h16.a1.S+4 m3.p0 changed=256 crc=b0d61c2e first=5010 last=6214 ratio1: written<=256 wrong=0
+xymap.9/9,9/9.w3.h1.a1.S+4 m3.p0 changed=24 crc=9f6d38f0 first=4850 last=4856 ratio1: written<=24 wrong=0
+xymap.9/9,9/9.w3.h5.a2.S+4 m3.p0 changed=120 crc=01bfb385 first=4930 last=5256 ratio1: written<=120 wrong=0
+xymap.9/9,9/9.w3.h16.a3.S+4 m3.p0 changed=384 crc=b37b4df8 first=5010 last=6216 ratio1: written<=384 wrong=0
+edge.k0.c316 m1.p0 changed=59 crc=bd3097ac first=12079 last=12402 ratio1: written<=59 wrong=0
+page.k0.a0 m1.p0 changed=111 crc=372671dc first=802 last=1287
+edge.k0.c317 m1.p0 changed=59 crc=fb3f9c25 first=12079 last=12403 ratio1: written<=59 wrong=0
+page.k0.a1 m1.p0 changed=111 crc=254e8aae first=803 last=1287
+edge.k0.c318 m1.p0 changed=62 crc=09fb3434 first=12079 last=12403 ratio1: written<=64 wrong=0
+page.k0.a2 m1.p0 changed=111 crc=ffd8e411 first=802 last=1287
+edge.k0.c319 m1.p0 changed=63 crc=be12f877 first=12079 last=12403 ratio1: written<=63 wrong=0
+page.k0.a3 m1.p0 changed=119 crc=b680ede4 first=802 last=1287
+edge.k1.c316 m1.p0 changed=80 crc=bbbc7f1a first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k1.a0 m1.p0 changed=147 crc=b4b3e865 first=802 last=1287
+edge.k1.c317 m1.p0 changed=79 crc=bbea3921 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a1 m1.p0 changed=147 crc=696a1c67 first=802 last=1287
+edge.k1.c318 m1.p0 changed=79 crc=ddff4039 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a2 m1.p0 changed=147 crc=36244cf2 first=802 last=1287
+edge.k1.c319 m1.p0 changed=80 crc=a98ebdf7 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a3 m1.p0 changed=147 crc=8fb4b0a6 first=802 last=1287
+edge.k2.c316 m1.p0 changed=54 crc=f3e9b364 first=12079 last=12402 ratio1: written<=56 wrong=0
+page.k2.a0 m1.p0 changed=92 crc=c6bb899d first=802 last=1206
+edge.k2.c317 m1.p0 changed=59 crc=9e3a980b first=12079 last=12402 ratio1: written<=59 wrong=0
+page.k2.a1 m1.p0 changed=92 crc=61ef3e7e first=802 last=1207
+edge.k2.c318 m1.p0 changed=61 crc=8a126f43 first=12080 last=12403 ratio1: written<=61 wrong=0
+page.k2.a2 m1.p0 changed=93 crc=ba6fc095 first=803 last=1207
+edge.k2.c319 m1.p0 changed=59 crc=f91e5226 first=12079 last=12403 ratio1: written<=59 wrong=0
+page.k2.a3 m1.p0 changed=87 crc=d984709f first=802 last=1207
+edge.k3.c316 m1.p0 changed=79 crc=7a05da13 first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k3.a0 m1.p0 changed=126 crc=4bb15878 first=802 last=1207
+edge.k3.c317 m1.p0 changed=79 crc=c485971c first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a1 m1.p0 changed=126 crc=43f6268d first=802 last=1207
+edge.k3.c318 m1.p0 changed=79 crc=ded96842 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a2 m1.p0 changed=126 crc=f4cfdf5f first=802 last=1207
+edge.k3.c319 m1.p0 changed=80 crc=97c402e1 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a3 m1.p0 changed=126 crc=511d74bb first=802 last=1207
+edge.k0.c316 m1.p1 changed=62 crc=d59df034 first=12079 last=12402 ratio1: written<=62 wrong=0
+page.k0.a0 m1.p1 changed=107 crc=52cf8f95 first=802 last=1286
+edge.k0.c317 m1.p1 changed=59 crc=9cc38ee1 first=12079 last=12402 ratio1: written<=59 wrong=0
+page.k0.a1 m1.p1 changed=109 crc=d8ec0bb1 first=802 last=1286
+edge.k0.c318 m1.p1 changed=59 crc=a4468ad1 first=12079 last=12403 ratio1: written<=60 wrong=0
+page.k0.a2 m1.p1 changed=112 crc=0c74ab42 first=802 last=1287
+edge.k0.c319 m1.p1 changed=63 crc=34761e5a first=12079 last=12403 ratio1: written<=63 wrong=0
+page.k0.a3 m1.p1 changed=110 crc=31e292dc first=802 last=1287
+edge.k1.c316 m1.p1 changed=80 crc=4c9ca6a8 first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k1.a0 m1.p1 changed=147 crc=93e7a12a first=802 last=1287
+edge.k1.c317 m1.p1 changed=79 crc=dc1ed180 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a1 m1.p1 changed=146 crc=863183db first=802 last=1287
+edge.k1.c318 m1.p1 changed=80 crc=2e328608 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a2 m1.p1 changed=146 crc=33e31670 first=802 last=1287
+edge.k1.c319 m1.p1 changed=80 crc=a1c59b72 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a3 m1.p1 changed=147 crc=01197a59 first=802 last=1287
+edge.k2.c316 m1.p1 changed=65 crc=221d8805 first=12079 last=12402 ratio1: written<=65 wrong=0
+page.k2.a0 m1.p1 changed=100 crc=9bbcd8cb first=802 last=1207
+edge.k2.c317 m1.p1 changed=59 crc=aa7d4e48 first=12079 last=12403 ratio1: written<=59 wrong=0
+page.k2.a1 m1.p1 changed=91 crc=dab4325f first=802 last=1207
+edge.k2.c318 m1.p1 changed=55 crc=fd9134e1 first=12079 last=12403 ratio1: written<=55 wrong=0
+page.k2.a2 m1.p1 changed=80 crc=5732226a first=802 last=1207
+edge.k2.c319 m1.p1 changed=58 crc=df431767 first=12079 last=12403 ratio1: written<=58 wrong=0
+page.k2.a3 m1.p1 changed=91 crc=06ce0ef7 first=802 last=1207
+edge.k3.c316 m1.p1 changed=80 crc=b0a40920 first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k3.a0 m1.p1 changed=126 crc=3c15bd55 first=802 last=1207
+edge.k3.c317 m1.p1 changed=80 crc=30bef25a first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a1 m1.p1 changed=124 crc=a61fd61e first=802 last=1207
+edge.k3.c318 m1.p1 changed=80 crc=c5c7c086 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a2 m1.p1 changed=125 crc=736b4d74 first=802 last=1207
+edge.k3.c319 m1.p1 changed=80 crc=c32f6893 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a3 m1.p1 changed=126 crc=57492245 first=802 last=1207
+edge.k0.c316 m3.p0 changed=59 crc=85b1d3d5 first=12079 last=12402 ratio1: written<=59 wrong=0
+page.k0.a0 m3.p0 changed=111 crc=e46a1d83 first=802 last=1287
+edge.k0.c317 m3.p0 changed=60 crc=4d1f5096 first=12079 last=12403 ratio1: written<=61 wrong=0
+page.k0.a1 m3.p0 changed=111 crc=4cb1fa68 first=802 last=1287
+edge.k0.c318 m3.p0 changed=57 crc=23df7528 first=12079 last=12403 ratio1: written<=57 wrong=0
+page.k0.a2 m3.p0 changed=109 crc=02ce7346 first=802 last=1287
+edge.k0.c319 m3.p0 changed=56 crc=851180be first=12080 last=12403 ratio1: written<=56 wrong=0
+page.k0.a3 m3.p0 changed=102 crc=21a19598 first=803 last=1287
+edge.k1.c316 m3.p0 changed=80 crc=bf6cb7ad first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k1.a0 m3.p0 changed=147 crc=70919cee first=802 last=1287
+edge.k1.c317 m3.p0 changed=80 crc=7c70507a first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a1 m3.p0 changed=147 crc=6ea37243 first=802 last=1287
+edge.k1.c318 m3.p0 changed=80 crc=c60b055f first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a2 m3.p0 changed=147 crc=e019f8b8 first=802 last=1287
+edge.k1.c319 m3.p0 changed=80 crc=1471ae91 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a3 m3.p0 changed=147 crc=bf5bd602 first=802 last=1287
+edge.k2.c316 m3.p0 changed=56 crc=709ea740 first=12079 last=12402 ratio1: written<=56 wrong=0
+page.k2.a0 m3.p0 changed=82 crc=c217f3f3 first=802 last=1207
+edge.k2.c317 m3.p0 changed=55 crc=f6898070 first=12079 last=12403 ratio1: written<=55 wrong=0
+page.k2.a1 m3.p0 changed=84 crc=9903bbe5 first=802 last=1207
+edge.k2.c318 m3.p0 changed=63 crc=ffdeebc8 first=12079 last=12403 ratio1: written<=64 wrong=0
+page.k2.a2 m3.p0 changed=94 crc=69e91165 first=802 last=1207
+edge.k2.c319 m3.p0 changed=56 crc=5677e3b5 first=12079 last=12403 ratio1: written<=56 wrong=0
+page.k2.a3 m3.p0 changed=90 crc=ed9555dd first=802 last=1207
+edge.k3.c316 m3.p0 changed=80 crc=435376e8 first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k3.a0 m3.p0 changed=126 crc=aa556ed7 first=802 last=1207
+edge.k3.c317 m3.p0 changed=80 crc=68381c8f first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a1 m3.p0 changed=126 crc=2e437fc0 first=802 last=1207
+edge.k3.c318 m3.p0 changed=79 crc=4558458f first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a2 m3.p0 changed=126 crc=2eecdbb2 first=802 last=1207
+edge.k3.c319 m3.p0 changed=80 crc=83503d63 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a3 m3.p0 changed=125 crc=454f52ef first=802 last=1207
+edge.k0.c316 m3.p1 changed=64 crc=16f9bf8d first=12079 last=12402 ratio1: written<=64 wrong=0
+page.k0.a0 m3.p1 changed=121 crc=bf79f903 first=802 last=1287
+edge.k0.c317 m3.p1 changed=56 crc=68ee064b first=12079 last=12403 ratio1: written<=56 wrong=0
+page.k0.a1 m3.p1 changed=110 crc=ee10f721 first=802 last=1287
+edge.k0.c318 m3.p1 changed=63 crc=56b8d2f6 first=12079 last=12402 ratio1: written<=64 wrong=0
+page.k0.a2 m3.p1 changed=117 crc=7baf8031 first=802 last=1287
+edge.k0.c319 m3.p1 changed=55 crc=41239abc first=12080 last=12403 ratio1: written<=55 wrong=0
+page.k0.a3 m3.p1 changed=106 crc=49739477 first=803 last=1287
+edge.k1.c316 m3.p1 changed=80 crc=6888253a first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k1.a0 m3.p1 changed=147 crc=5db87cd0 first=802 last=1287
+edge.k1.c317 m3.p1 changed=80 crc=728c3a31 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a1 m3.p1 changed=147 crc=7e37db05 first=802 last=1287
+edge.k1.c318 m3.p1 changed=80 crc=fcc5df21 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a2 m3.p1 changed=147 crc=4c1befee first=802 last=1287
+edge.k1.c319 m3.p1 changed=79 crc=49ef1760 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k1.a3 m3.p1 changed=146 crc=8ff0cc4e first=802 last=1287
+edge.k2.c316 m3.p1 changed=57 crc=f3b1e116 first=12079 last=12402 ratio1: written<=57 wrong=0
+page.k2.a0 m3.p1 changed=88 crc=fa3fd0ff first=802 last=1207
+edge.k2.c317 m3.p1 changed=53 crc=db5e0b6d first=12079 last=12402 ratio1: written<=53 wrong=0
+page.k2.a1 m3.p1 changed=85 crc=3a48cdea first=802 last=1207
+edge.k2.c318 m3.p1 changed=61 crc=58ee2935 first=12079 last=12403 ratio1: written<=61 wrong=0
+page.k2.a2 m3.p1 changed=99 crc=5275148c first=802 last=1207
+edge.k2.c319 m3.p1 changed=64 crc=2fddf872 first=12080 last=12403 ratio1: written<=64 wrong=0
+page.k2.a3 m3.p1 changed=97 crc=21becd5f first=803 last=1207
+edge.k3.c316 m3.p1 changed=80 crc=91095dd5 first=12079 last=12402 ratio1: written<=80 wrong=0
+page.k3.a0 m3.p1 changed=126 crc=def7ddbd first=802 last=1207
+edge.k3.c317 m3.p1 changed=80 crc=70f2b136 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a1 m3.p1 changed=126 crc=dbd26861 first=802 last=1207
+edge.k3.c318 m3.p1 changed=80 crc=713cffa9 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a2 m3.p1 changed=125 crc=8e19367f first=802 last=1207
+edge.k3.c319 m3.p1 changed=79 crc=21f4f461 first=12079 last=12403 ratio1: written<=80 wrong=0
+page.k3.a3 m3.p1 changed=126 crc=c3ba606c first=802 last=1207
+stubs hit total=0
+property failures                            0
+PASSED
