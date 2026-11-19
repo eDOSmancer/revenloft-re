@@ -44,3 +44,5 @@ chgen1    1     unit/t_chgen1.c   link=unit/p_kd.c,unit/p_chgn.c,unit/p_palmap.c
 mres 1,2 unit/t_mres.c link=m3e340 stubs
 mlib1 1,2 unit/t_mlib1.c link=m3f960,m411e0,m38210,m37d20,m40700,m390d0 stubs
 mlib2 1,2 unit/t_mlib2.c link=a39922,m43aa0 stubs
+# twin tests of the library modules, round 2 (T6)
+ldrs     1,2   unit/t_ldrs.c     link=m474e0,m47590 stubs
