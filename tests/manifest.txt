@@ -136,3 +136,4 @@ pfile     1,2   platform/dos/t_pfile.c     link=src/platform/dos/file.c stubs
 mouse3    1,2   platform/dos/t_mouse3.c    link=src/platform/dos/mouse.c stubs
 ldrs1     1     res/t_ldrs1.c              link=src/res/packed.c stubs
 chfin     1     game/chargen/t_chfin.c     link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
+rng1      1,2   core/t_rng1.c
