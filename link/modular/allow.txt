@@ -18,9 +18,6 @@
 # A listed function may differ from the reference or be missing in the modular build; a listed data symbol may
 # differ or move.  An entry whose symbol is still equivalent is reported by lediff (informational).
 # Entries are only added, in the commit that changes the function; keep the file sorted by step, then by name.
-irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
-irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
-mouse_event_callback  3.2a  mhand1,mhand2             # C entry of the callback: screen coordinates to mouse_on_event
 CODE1:gfx_draw_image_clipped       3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
 CODE1:gfx_draw_image_mono_clipped  3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
 CODE1:gfx_draw_res_clip            3.1  gfx            # interrupt flag through pf_irq_disable / pf_irq_enable
@@ -39,45 +36,22 @@ CODE2:save_screen_save             3.1  svgame1        # chdir / mkdir through p
 sys_beep                           3.1  mdraw          # sound / nosound through pf_speaker_on / pf_speaker_off
 CODE2:sys_check_disk_space         3.1  hud2           # _dos_getdiskfree through pf_disk_free
 CODE2:sys_init                     3.1  sys2           # the mixer port writes through pf_mixer_write
-CODE1:chargen_step_review 3.4 chgen6
-CODE1:dice_roll 3.4 dice1,roll1
-CODE1:rng_seed_from_ticks 3.4 mlib1,gfx
-CODE2:advance_drain_level 3.4 comb
-CODE2:automap_draw_screen_frame 3.4 amap3
-CODE2:automap_redraw_page 3.4 amap3
-CODE2:combat_monster_attack 3.4 comb2
-CODE2:dialogue_speak_answer 3.4 dlg2
-CODE2:dice_roll 3.4 dice
-CODE2:front_manual_word_check 3.4 fmw
-CODE2:gfx_wipe_random_rows 3.4 comb2
-CODE2:inventory_describe_item 3.4 inv1
-CODE2:inventory_draw_title_bar 3.4 inv1
-CODE2:item_use_hand 3.4 items3
-CODE2:missile_launch 3.4 spl2
-CODE2:mon_pick_heading 3.4 mon1
-CODE2:mon_respawn_random_cell 3.4 comb
-CODE2:mon_snap_to_grid 3.4 inter
-CODE2:mon_think 3.4 mon1
-CODE2:mon_think_type15_static 3.4 mon1
-CODE2:mon_think_type8_stalker 3.4 mon1
-CODE2:mon_wander_next_target 3.4 mon1
-CODE2:options_draw_background 3.4 opts1
-CODE2:party_random_able_member 3.4 party2
-CODE2:rest_party 3.4 rest1
-CODE2:rng_seed_from_ticks 3.4 mlib1,gfx
-CODE2:save_draw_slot_screen 3.4 svgame1
-CODE2:script_step 3.4 dlg2
-CODE2:sky_hourly_update 3.4 shade
-CODE2:snd_start_area_music 3.4 misc2c
-CODE2:snd_update_ambient 3.4 hud2
-CODE2:spell_ray_fan 3.4 spl2
-CODE2:story_event_dispatch 3.4 story1
-CODE2:story_possessed_speaks 3.4 lev1
-CODE2:ui_confirm_dialogue 3.4 ui1
-CODE2:ui_draw_stone_frame 3.4 hud2
-CODE2:view_collect_missiles 3.4 vcol
-CODE2:view_collect_monsters 3.4 vcol
-CODE2:view_draw_sky 3.4 shade
+irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
+irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
+mouse_event_callback  3.2a  mhand1,mhand2             # C entry of the callback: screen coordinates to mouse_on_event
+game_main_loop        3.2b  main1,kbdev2              # input_drain before the pause and movement requests are read or overwritten
+game_pause            3.2b  hud2,kbdev2               # input_drain before the pause request is cleared
+kbd_clear_held        3.2b  mlib1,kbdev               # key state write, then input_drain
+CODE2:kbd_held_add    3.2b  irq,swift2                # the movement intent is requested by the callers (input_post_move)
+kbd_restore_last_key  3.2b  mlib1,kbdev               # input_drain between the key and the Space latch
+kbd_take_space        3.2b  irq,kbdev,kbdev2          # input_drain before the Space latch is read
+mouse_click_move      3.2b  clock1                    # input_drain before the click writes the movement intent
+pf_key_get            3.2b  kbd2,kbdev,kbdev2         # key read, then input_drain
+pf_key_is_down        3.2b  irq,kbdev2,swift2         # key read, then input_drain
+pf_key_peek           3.2b  irq,kbdev,kbdev2          # key read, then input_drain
+pf_key_pending        3.2b  kbd2,kbdev                # key read, then input_drain
+pf_shift_state        3.2b  irq,kbdev2                # key read, then input_drain
+sys_poll_quit         3.2b  sys1,sys2,kbdev           # input_drain before g_sys_flags is tested and before it is cleared
 CODE1:chargen_edit_name          3.3  chgen5            # tick reads through clock_ticks
 CODE2:cine_play_frames           3.3  cine              # tick read through clock_ticks
 CODE2:clock_tick_hook            3.3  clock1,time1      # tick read through clock_ticks
@@ -99,19 +73,45 @@ CODE2:save_write                 3.3  svgame1           # the raw tick written t
 CODE2:script_step                3.3  dlg2              # tick read through clock_ticks
 sys_frame_mark                   3.3  mres,time1        # frame mark through clock_ticks
 sys_wait_ticks                   3.3  mdraw,sys1,time1  # busy wait on clock_ticks
-game_main_loop        3.2b  main1,kbdev2              # input_drain before the pause and movement requests are read or overwritten
-game_pause            3.2b  hud2,kbdev2               # input_drain before the pause request is cleared
-kbd_clear_held        3.2b  mlib1,kbdev               # key state write, then input_drain
-CODE2:kbd_held_add    3.2b  irq,swift2                # the movement intent is requested by the callers (input_post_move)
-kbd_restore_last_key  3.2b  mlib1,kbdev               # input_drain between the key and the Space latch
-kbd_take_space        3.2b  irq,kbdev,kbdev2          # input_drain before the Space latch is read
-mouse_click_move      3.2b  clock1                    # input_drain before the click writes the movement intent
-pf_key_get            3.2b  kbd2,kbdev,kbdev2         # key read, then input_drain
-pf_key_is_down        3.2b  irq,kbdev2,swift2         # key read, then input_drain
-pf_key_peek           3.2b  irq,kbdev,kbdev2          # key read, then input_drain
-pf_key_pending        3.2b  kbd2,kbdev                # key read, then input_drain
-pf_shift_state        3.2b  irq,kbdev2                # key read, then input_drain
-sys_poll_quit         3.2b  sys1,sys2,kbdev           # input_drain before g_sys_flags is tested and before it is cleared
+CODE2:advance_drain_level 3.4 comb
+CODE2:automap_draw_screen_frame 3.4 amap3
+CODE2:automap_redraw_page 3.4 amap3
+CODE1:chargen_step_review 3.4 chgen6
+CODE2:combat_monster_attack 3.4 comb2
+CODE2:dialogue_speak_answer 3.4 dlg2
+CODE1:dice_roll 3.4 dice1,roll1
+CODE2:dice_roll 3.4 dice
+CODE2:front_manual_word_check 3.4 fmw
+CODE2:gfx_wipe_random_rows 3.4 comb2
+CODE2:inventory_describe_item 3.4 inv1
+CODE2:inventory_draw_title_bar 3.4 inv1
+CODE2:item_use_hand 3.4 items3
+CODE2:missile_launch 3.4 spl2
+CODE2:mon_pick_heading 3.4 mon1
+CODE2:mon_respawn_random_cell 3.4 comb
+CODE2:mon_snap_to_grid 3.4 inter
+CODE2:mon_think 3.4 mon1
+CODE2:mon_think_type15_static 3.4 mon1
+CODE2:mon_think_type8_stalker 3.4 mon1
+CODE2:mon_wander_next_target 3.4 mon1
+CODE2:options_draw_background 3.4 opts1
+CODE2:party_random_able_member 3.4 party2
+CODE2:rest_party 3.4 rest1
+CODE1:rng_seed_from_ticks 3.4 mlib1,gfx
+CODE2:rng_seed_from_ticks 3.4 mlib1,gfx
+CODE2:save_draw_slot_screen 3.4 svgame1
+CODE2:script_step 3.4 dlg2
+CODE2:sky_hourly_update 3.4 shade
+CODE2:snd_start_area_music 3.4 misc2c
+CODE2:snd_update_ambient 3.4 hud2
+CODE2:spell_ray_fan 3.4 spl2
+CODE2:story_event_dispatch 3.4 story1
+CODE2:story_possessed_speaks 3.4 lev1
+CODE2:ui_confirm_dialogue 3.4 ui1
+CODE2:ui_draw_stone_frame 3.4 hud2
+CODE2:view_collect_missiles 3.4 vcol
+CODE2:view_collect_monsters 3.4 vcol
+CODE2:view_draw_sky 3.4 shade
 CODE1:chargen_write_chars          3.5  chgen6         # CHARS through chars_fmt_write (res/record_fmt.c)
 CODE2:level_enter                  3.5  lev1           # reads through the section readers of res/level_fmt.c
 CODE2:level_save_work              3.5  lev1           # writes through the level writer of res/level_fmt.c
