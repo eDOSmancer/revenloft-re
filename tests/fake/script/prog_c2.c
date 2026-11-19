@@ -40,10 +40,21 @@ static void dump(void)
    res_load(idx, g), then a line per entry: type and CRC of the block it holds (length from the C library's
    heap header behind the allocator's 10-byte header, minus 16: no padding byte counted); an entry the game had not
    loaded itself is released again by its res_release (all of a group do not fit in memory).  Entries whose blocks hold
-   pointers have CRCs that depend on the heap layout: valid while the code is byte-identical (phases 1 - 2). */
+   pointers have CRCs that depend on the heap layout: valid while the code is byte-identical (phases 1 - 2), except the
+   fonts' pointer to their sprite set (block_crc). */
 struct fk_rec { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; unsigned char *data; };
 struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
 extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
+/* the CRC of a resident block; a font (type 2) starts with the pointer to its sprite set, another heap block: it is
+   CRCed as the distance between the two, which stays when the heap moves (it moves with the program's uninitialised
+   data, which a change of the game can grow: phase 3 step 3.5) */
+static unsigned long block_crc(int type, unsigned char *p, unsigned long n)
+{
+    unsigned long v;
+    if (type != 2 || n < 4) return crc(0, p, n);
+    v = *(unsigned long *)p - (unsigned long)p;
+    return crc(crc(0, (unsigned char *)&v, 4), p + 4, n - 4);
+}
 static void resources(int g)
 {
     int k, was_loaded; unsigned long all = 0, z; struct fk_rec *r; FILE *f;
@@ -57,7 +68,7 @@ static void resources(int g)
         res_load(k, g); r = &g_res_groups[g].rec[k];
         z = r->data ? (*(unsigned long *)(r->data - 14) & ~1UL) : 0; z = z > 30 ? z - 30 : 0;
         f = fopen("DUMP.TXT", "a");
-        if (f) { fprintf(f, "res %d.%d type %d crc %08lx (%lu)\n", g, k, r->type, r->data ? crc(0, r->data, z) : 0UL, z); fclose(f); }
+        if (f) { fprintf(f, "res %d.%d type %d crc %08lx (%lu)\n", g, k, r->type, r->data ? block_crc(r->type, r->data, z) : 0UL, z); fclose(f); }
         all = crc(all, (unsigned char *)&z, 4);
         if (!was_loaded) res_release(k, g);     /* released again (by the game's own function): memory stays free */
     }
