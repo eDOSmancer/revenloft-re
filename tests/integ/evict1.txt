@@ -1,0 +1,21 @@
+# CODE.2 cache eviction under a small memory limit (docs/REFACTOR.md 6.4 step 3.8): after the start-up, the C heap
+# is filled by the harness (res limit: only the given number of bytes stays free), then every entry of the resource
+# groups 3 and 6 is made resident by the game's res_load and left resident (`res keep G`), so that mem_alloc runs its
+# eviction stages (least recently used unlocked resource first, then unlock all but the font, then release all) as
+# the cache fills.  After each group the resident entries of every group (res map: loaded counts, resident / locked
+# numbers, CRC of the index list) show which entries were evicted; `res` gives type and CRC per entry as in res1.
+# covers: mem_alloc res_evict_lru res_unlock_all_but_font res_release_all res_load res_sprite_load lzss_put_byte
+# reaches: mem_alloc res_evict_lru res_release res_unlock_all_but_font res_release_all res_load res_sprite_load res_font_load lzss_put_byte
+click 200 160
+click 200 160
+frames 2
+auto 200 160 32
+res map
+res limit 300000
+res keep 3
+res map
+res keep 6
+res map
+res keep 0
+res map
+call exit 77
