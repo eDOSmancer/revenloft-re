@@ -5,6 +5,7 @@
    Control variables are shared with the drivers (declared there as extern). */
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include <stdarg.h>
 #include "t.h"
 
@@ -13,7 +14,7 @@ int fk_ncalls; unsigned long fk_crc;         /* number of logged calls, CRC of t
                               /* 0: do not log */
 unsigned char fk_flags[256];                 /* quest flags (quest_flag_*) */
 unsigned char fk_file[512]; int fk_pos;      /* the "file" read by pf_file_read */
-int fk_mouse_seq[16], fk_mouse_n, fk_mouse_i, fk_mouse_calls; /* mouse_poll_buttons: the scripted values, then 1,0,1,0.. */
+int fk_mouse_seq[48], fk_mouse_n, fk_mouse_i, fk_mouse_calls; /* mouse_poll_buttons: the scripted values, then 0,1,0,1.. */
 int fk_play_seq[16], fk_play_n, fk_play_i;   /* snd_sfx_is_playing */
 int fk_ticks;                                /* pf_ticks */
 int fk_has_item = -2;                        /* party_has_item(b) is true for b == fk_has_item */
@@ -50,7 +51,17 @@ void text_draw_char(int c, int font) { L("text_draw_char(%d,%d)", c, font); }
 void snd_sfx_set_res_type(int v) { L("snd_sfx_set_res_type(%d)", v); }
 void snd_sfx_play(int a) { L("snd_sfx_play(%d)", a); }
 void gfx_page_copy_region(int pg, int x, int y, int w, int h) { L("gfx_page_copy_region(%d,%d,%d,%d,%d)", pg, x, y, w, h); }
-int mouse_poll_buttons(void) { int r; fk_mouse_calls++; if (fk_mouse_i < fk_mouse_n) r = fk_mouse_seq[fk_mouse_i]; else r = (fk_mouse_i - fk_mouse_n) % 2 == 0; fk_mouse_i++; return r; }
+void (*fk_poll_hook)(int i);                 /* called at the start of each mouse_poll_buttons with the call index (sets g_mouse) */
+int fk_mouse_end;                            /* after the scripted values: 0 = 0,1,0,1.. ; else this constant */
+int mouse_poll_buttons(void)
+{
+    int r, i = fk_mouse_i++;
+    fk_mouse_calls++;
+    if (fk_mouse_calls > 3000) { printf("runaway: the function never leaves its input loop\nFAILED\n"); t_flush(); exit(1); }
+    if (fk_poll_hook) fk_poll_hook(i);
+    if (i < fk_mouse_n) r = fk_mouse_seq[i]; else if (fk_mouse_end) r = fk_mouse_end; else r = (i - fk_mouse_n) % 2;
+    return r;
+}
 int snd_sfx_is_playing(void) { int r = fk_play_i < fk_play_n ? fk_play_seq[fk_play_i] : 0; fk_play_i++; return r; }
 void snd_sfx_stop(void) { L("snd_sfx_stop()"); }
 int advance_thac0(int i) { L("advance_thac0(%d)", i); return fk_thac0; }
