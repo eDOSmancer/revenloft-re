@@ -41,6 +41,7 @@
      view_pick_wall_point: size >= tile count or scale 0 (nothing but the cell and texture), a row found, no row found
        (stays 0xffff).
      pf_video_set_plane_mask: masks 0..15 read back from the sequencer.
+   The view inside a wall and on the open map edge (step 3.7: the crossed cells, wherever the cast starts).
    Findings (characterised as found): s_cast_last_x / _y / _facing are never stored, so the "unchanged view" early
    return of the caster is dead in practice (it needs facing -1 at position 0,0); the caster writes the largest wall
    height of the frame into g_pad_0005bf34, which the database calls four unreferenced bytes; view_pick_wall_point
@@ -147,7 +148,15 @@ static void tile_build(void)
 
 /* ---- fakes */
 static unsigned char texbuf[24][2 + 64 * 128]; static int texid[24], ntex, resn; static unsigned long rescrc;
-void *res_get(int id, int kind)
+/* res_get returns with ecx = 0: view_draw_walls keeps the ecx a call left (the thunk of the column scaler saves it on
+   the stack) and the direct scaler L_000438c8 reads that stack slot as its start position when the strip is not
+   clipped at the top (an uninitialised local of the original); with the fake's own ecx the walls of some cases
+   depended on the data addresses of this program */
+void *ecx_zero(void *p);
+#pragma aux ecx_zero = 0x31 0xc9 parm [eax] value [eax] modify [ecx];
+static void *res_get_(int id, int kind);
+void *res_get(int id, int kind) { return ecx_zero(res_get_(id, kind)); }
+static void *res_get_(int id, int kind)
 {
     int k, c, r;
     resn++; rescrc = t_crc_long(t_crc_long(rescrc, id), kind);
@@ -308,6 +317,12 @@ int main(void)
     g_gfx_draw_page = 1; cast_case("page1.f270", C(7), C(5), 270, 0); g_gfx_draw_page = 0;
     /* close to a wall: the direct scaler for tall columns */
     cast_case("near.f180", C(7), 0x17000, 180, 1); cast_case("near.f200", C(7), 0x17800, 200, 0);
+    /* the view inside a wall (step 3.7): in a pillar, in the left border (shade class 0x8000), in the corner cell, in
+       the top border; and on a cell of the open stretches of the map edge, looking out of the map */
+    cast_case("inwall.pillar.f90", C(5), C(3), 90, 0); cast_case("inwall.pillar.f0", C(6), C(3), 0, 0);
+    cast_case("inwall.left.f270", C(0), C(5), 270, 0); cast_case("inwall.corner.f315", C(0), C(0), 315, 0);
+    cast_case("inwall.top.f0", C(8), C(0), 0, 0);
+    cast_case("onedge.right.f270", C(15), C(5), 270, 0); cast_case("onedge.bottom.f0", C(6), C(11), 0, 0);
     /* a sweep of headings from one position: columns and bit planes only (CRCs) */
     { unsigned long c1 = 0, c2 = 0, c3 = 0; int k2;
       for (f = 0; f < 360; f += 3) {
