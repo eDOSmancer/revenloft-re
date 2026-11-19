@@ -128,6 +128,7 @@ cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src
 floor     2     engine/view/t_floor.c   link=src/engine/view/x86/floor.asm stubs timeout=60
 view1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/view1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
 rstep1    2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c,fake/view/rstep_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/rstep1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
+curs2     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/curs_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/curs2.txt exit=4d report=DUMP.TXT runs=2 data timeout=300
 move2     2     game/party/t_move2.c    link=src/game/party/move.c,src/thirdparty/ail/ail.asm stubs timeout=60
 mon2      2     game/monster/t_mon2.c     link=src/game/monster/monster.c stubs timeout=60
 inter2    2     game/world/t_inter2.c   link=src/game/world/interact.c stubs timeout=120
@@ -155,4 +156,6 @@ chfin     1     game/chargen/t_chfin.c     link=game/chargen/f_chgen.c,game/char
 rng1      1,2   core/t_rng1.c
 rng2      1,2   core/t_rng2.c    link=src/core/rng.c modular-only
 vcol      2     engine/view/t_vcol.c   link=src/engine/view/sprites.c stubs
+vfix      2     engine/view/t_vfix.c   link=src/engine/view/sprites.c stubs
+decal     2     engine/view/t_decal.c  link=src/engine/view/decal.c stubs
 fmw       2     game/ui/t_fmw.c        link=src/game/ui/frontend.c stubs

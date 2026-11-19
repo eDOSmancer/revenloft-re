@@ -1,0 +1,65 @@
+# CODE.2 cursor shape over the 3D view (docs/REFACTOR.md 6.4 step 3.12: the cursor's shape is asked of the game
+# through a callback; the sprite pass's "clickable" predicate and the decals' cell lookup likewise): the game started
+# as in view1 (CHARS of chars1, two start-up clicks); on levels 0, 1, 2, 5, 11 and 19 (loaded by the game's own
+# level_enter, textured floor and ceiling on) the helpers of tests/fake/view/curs_fk.c (linked into this run only):
+#   fk_c_level 2   up to two present monsters of each kind (hostile, talk target, bystander, other) and two fixtures of
+#                  each kind (clickable, two-layer, other): the party is placed one or two cells from the object and
+#                  turned until the object is in the draw list of the frame (view_render_frame, world frozen,
+#                  generator pinned), and the cursor is probed over the object's box (centre, just above, just left)
+#                  and over a grid of the 3D window plus one point outside it: the target value cursor_show chooses
+#                  the shape by (view_target_at_cursor) and the pixels cursor_show drew on a cleared 32 x 16 block
+#                  (count and CRC, which tell the shape: the talk / click shape, the attack shape, the arrow);
+#                  the draw list entry (distance, image, box) shows the screen box the sprite pass gives a clickable
+#                  fixture and no other
+#   fk_c_decals 2  the cells with a decal record, and the page drawn from each neighbour cell in four facings next to
+#                  the first two of them
+# Observations are values and CRCs of pixels, no addresses.
+# covers: cursor_show view_collect_fixtures decal_draw_all
+# reaches: view_target_at_cursor view_render_frame level_find_cell_object fixture_type_is_clickable mon_type_is_hostile mon_type_is_talk_target mon_type_is_bystander
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+note ---- level 0
+call level_enter 0
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+call fk_c_level 2
+call fk_c_decals 2
+note ---- level 1
+call level_enter 1
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+call fk_c_level 2
+call fk_c_decals 2
+note ---- level 2
+call level_enter 2
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+call fk_c_level 2
+call fk_c_decals 2
+note ---- level 5
+call level_enter 5
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+call fk_c_level 2
+call fk_c_decals 2
+note ---- level 11
+call level_enter 11
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+call fk_c_level 2
+call fk_c_decals 2
+note ---- level 19
+call level_enter 19
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+call fk_c_level 2
+call fk_c_decals 2
+call exit 77

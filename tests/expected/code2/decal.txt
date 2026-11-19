@@ -1,0 +1,120 @@
+# decal CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 15a0377e0b6b
+mid: map 64x64 party 32,30 floors 1 ceiling 1 tiles 128 zero 0
+    quad (599,164) (596,171) (589,168) (593,161) rows 132..259 tex +117
+    quad (-140,220) (-137,217) (-135,224) (-139,227) rows 4..131 tex +141
+    quad (565,241) (563,248) (555,245) (559,238) rows 132..259 tex +110
+    quad (756,353) (754,360) (746,357) (750,350) rows 132..259 tex +108
+    quad (-146,182) (-142,179) (-139,186) (-144,189) rows 4..131 tex +126
+    quad (569,217) (565,224) (558,221) (561,214) rows 132..259 tex +130
+  lookups 900 crc c716de7b  projections 439 crc b6de827f  quads 139 res 139 crc 6a2a044c  caches ad819f0e
+mid.floors: map 64x64 party 32,30 floors 1 ceiling 0 tiles 128 zero 0
+    quad (599,164) (596,171) (589,168) (593,161) rows 132..259 tex +117
+    quad (565,241) (563,248) (555,245) (559,238) rows 132..259 tex +110
+    quad (756,353) (754,360) (746,357) (750,350) rows 132..259 tex +108
+  lookups 900 crc c716de7b  projections 439 crc b6de827f  quads 73 res 73 crc dafb1ff1  caches ad819f0e
+mid.ceiling: map 64x64 party 32,30 floors 0 ceiling 1 tiles 128 zero 0
+    quad (-140,220) (-137,217) (-135,224) (-139,227) rows 4..131 tex +141
+    quad (-146,182) (-142,179) (-139,186) (-144,189) rows 4..131 tex +126
+    quad (-133,231) (-129,228) (-127,235) (-131,238) rows 4..131 tex +135
+  lookups 900 crc c716de7b  projections 439 crc b6de827f  quads 66 res 66 crc 973e6d9f  caches ad819f0e
+mid.none: map 64x64 party 32,30 floors 0 ceiling 0 tiles 128 zero 0
+  lookups 900 crc c716de7b  projections 439 crc b6de827f  quads 0 res 0 crc 00000000  caches ad819f0e
+mid.clamp: map 64x64 party 32,30 floors 1 ceiling 1 tiles 32 zero 0
+    quad (708,164) (708,171) (708,168) (708,161) rows 132..259 tex +117
+    quad (-220,220) (-220,217) (-220,224) (-220,227) rows 4..131 tex +141
+    quad (708,241) (708,248) (708,245) (708,238) rows 132..259 tex +110
+  lookups 900 crc c716de7b  projections 439 crc b6de827f  quads 139 res 139 crc 87b9b9ae  caches ad819f0e
+mid.hidden: map 64x64 party 32,30 floors 1 ceiling 1 tiles 128 zero 7
+    quad (599,164) (596,171) (589,168) (593,161) rows 132..259 tex +117
+    quad (565,241) (563,248) (555,245) (559,238) rows 132..259 tex +110
+    quad (569,217) (565,224) (558,221) (561,214) rows 132..259 tex +130
+  lookups 900 crc c716de7b  projections 439 crc b6de827f  quads 57 res 57 crc 14710f48  caches ff4e6311
+corner.00: map 64x64 party 0,0 floors 1 ceiling 1 tiles 128 zero 0
+    quad (764,103) (760,110) (754,107) (756,100) rows 132..259 tex +126
+    quad (734,173) (730,180) (723,177) (726,170) rows 132..259 tex +139
+  lookups 225 crc c8f0daae  projections 89 crc 5626c397  quads 29 res 29 crc a636aa64  caches c45ee926
+corner.0h: map 64x64 party 0,63 floors 1 ceiling 1 tiles 128 zero 0
+    quad (-164,446) (-160,443) (-158,450) (-163,453) rows 4..131 tex +123
+    quad (-163,453) (-158,450) (-156,457) (-160,460) rows 4..131 tex +124
+  lookups 240 crc f48ccde7  projections 120 crc 8f430a9f  quads 33 res 33 crc 46f3a884  caches 18a40c27
+corner.w0: map 64x64 party 63,0 floors 1 ceiling 1 tiles 128 zero 0
+    quad (679,-48) (678,-41) (670,-44) (674,-51) rows 132..259 tex +108
+    quad (659,1) (655,8) (649,5) (651,-2) rows 132..259 tex +128
+  lookups 240 crc 6db87553  projections 146 crc 0d8df7ef  quads 43 res 43 crc bc58970b  caches 73c8358c
+corner.wh: map 64x64 party 63,63 floors 1 ceiling 1 tiles 128 zero 0
+    quad (-115,288) (-112,285) (-254,292) (-115,295) rows 4..131 tex +126
+    quad (756,330) (753,337) (745,334) (749,327) rows 132..259 tex +141
+  lookups 256 crc feeb7a6c  projections 130 crc c80be9f0  quads 38 res 38 crc 7b156741  caches 0ba197d1
+small: map 9x7 party 4,3 floors 1 ceiling 1 tiles 128 zero 0
+    quad (764,103) (760,110) (754,107) (756,100) rows 132..259 tex +126
+    quad (760,93) (756,100) (750,97) (753,90) rows 132..259 tex +105
+  lookups 63 crc 0e6e352f  projections 35 crc 12b582eb  quads 12 res 12 crc 7c3d62f2  caches adc7574d
+edge: map 40x64 party 39,14 floors 1 ceiling 1 tiles 128 zero 11
+    quad (546,157) (543,164) (535,161) (539,154) rows 132..259 tex +117
+    quad (543,164) (539,171) (533,168) (535,161) rows 132..259 tex +128
+  lookups 464 crc faf5923b  projections 198 crc 5aaf3c19  quads 41 res 41 crc 31d98f66  caches adc7574d
+grid0: map 64x64 party 10,50 floors 1 ceiling 0 tiles 64 zero 0
+    quad (660,341) (656,348) (649,345) (653,338) rows 132..259 tex +130
+  lookups 725 crc 798e66bc  projections 663 crc 62e941be  quads 151 res 151 crc 87e3543a  caches cc8e6cca
+grid1: map 64x64 party 19,43 floors 1 ceiling 0 tiles 96 zero 6
+    quad (588,375) (588,382) (588,379) (588,372) rows 132..259 tex +141
+  lookups 900 crc 25b42cde  projections 42 crc 67d17a86  quads 3 res 3 crc 27bd0015  caches 59ab61b8
+grid2: map 64x64 party 28,36 floors 0 ceiling 1 tiles 128 zero 7
+    quad (-131,330) (-127,327) (-126,334) (-129,337) rows 4..131 tex +139
+  lookups 900 crc 97023b27  projections 496 crc 0959b91a  quads 43 res 43 crc 19415890  caches 4277aa14
+grid3: map 64x64 party 37,29 floors 1 ceiling 1 tiles 160 zero 0
+    quad (569,142) (565,149) (558,146) (561,139) rows 132..259 tex +133
+  lookups 900 crc 434590b1  projections 652 crc b619836d  quads 224 res 224 crc 558727cb  caches ffd22023
+grid4: map 64x64 party 46,22 floors 1 ceiling 0 tiles 192 zero 9
+    quad (698,227) (694,234) (689,231) (690,224) rows 132..259 tex +115
+  lookups 900 crc c27f4367  projections 712 crc 0f2d4fe3  quads 75 res 75 crc 72c79953  caches c1365a8b
+grid5: map 64x64 party 55,15 floors 1 ceiling 0 tiles 224 zero 10
+    quad (713,8) (709,15) (701,12) (705,5) rows 132..259 tex +138
+  lookups 720 crc f846de85  projections 575 crc 61b7c303  quads 78 res 78 crc a84b9534  caches 227c3a49
+run.row: map 64x64 party 15,20 floors 1 ceiling 1 tiles 128 zero 0
+    quad (638,206) (634,213) (626,210) (630,203) rows 132..259 tex +102
+    quad (630,203) (626,210) (621,207) (623,200) rows 132..259 tex +103
+    quad (623,200) (621,207) (614,204) (618,197) rows 132..259 tex +104
+    quad (618,197) (614,204) (608,201) (610,194) rows 132..259 tex +105
+  lookups 900 crc 77a557f5  projections 26 crc f590f1e7  quads 12 res 12 crc 2ca7514b  caches adc7574d
+run.col: map 64x64 party 15,20 floors 1 ceiling 1 tiles 128 zero 0
+    quad (638,206) (634,213) (626,210) (630,203) rows 132..259 tex +102
+    quad (630,203) (626,210) (621,207) (623,200) rows 132..259 tex +103
+    quad (641,158) (640,165) (633,162) (636,155) rows 132..259 tex +122
+    quad (-180,165) (-175,162) (-173,169) (-178,172) rows 4..131 tex +123
+  lookups 900 crc 77a557f5  projections 48 crc 9f73f39c  quads 23 res 23 crc c3639ac6  caches adc7574d
+run.broken: map 64x64 party 15,20 floors 1 ceiling 1 tiles 128 zero 0
+    quad (638,206) (634,213) (626,210) (630,203) rows 132..259 tex +102
+    quad (630,203) (626,210) (621,207) (623,200) rows 132..259 tex +103
+    quad (641,158) (640,165) (633,162) (636,155) rows 132..259 tex +122
+    quad (-180,165) (-175,162) (-173,169) (-178,172) rows 4..131 tex +123
+    quad (636,172) (633,179) (626,176) (629,169) rows 132..259 tex +124
+    quad (630,186) (626,193) (619,190) (623,183) rows 132..259 tex +126
+    quad (623,200) (621,207) (614,204) (618,197) rows 132..259 tex +128
+    quad (615,221) (611,228) (604,225) (608,218) rows 132..259 tex +131
+  lookups 900 crc 77a557f5  projections 46 crc f64862d2  quads 19 res 19 crc cd1c7d6d  caches adc7574d
+square.0 floors 1 ceiling 1 back 0
+  dists 0 328 400 472  quads 0 crc 00000000
+square.1 floors 1 ceiling 1 back 1
+  dists 42 0 480 552  quads 0 crc 00000000
+square.2 floors 1 ceiling 1 back 0
+  dists 52 61 0 632  quads 0 crc 00000000
+square.3 floors 1 ceiling 1 back 1
+  dists 62 71 80 0  quads 0 crc 00000000
+square.4 floors 1 ceiling 1 back 0
+    quad (633,52) (615,69) (599,86) (581,103) rows 132..259 tex +106
+  dists 72 81 90 99  quads 1 crc 37ca4dcc
+square.5 floors 1 ceiling 1 back 1
+    quad (-164,53) (-133,104) (-144,87) (-154,70) rows 4..131 tex +107
+  dists 82 91 100 109  quads 1 crc 0852df61
+square.6 floors 0 ceiling 1 back 0
+  dists 92 101 110 119  quads 0 crc 00000000
+square.7 floors 1 ceiling 0 back 1
+  dists 102 111 120 129  quads 0 crc 00000000
+square.8 floors 1 ceiling 1 back 0
+    quad (678,56) (678,73) (678,90) (678,107) rows 132..259 tex +110
+  dists 48 48 48 48  quads 1 crc 8616f783
+square.9 floors 1 ceiling 1 back 1
+    quad (-119,57) (-88,108) (-99,91) (-109,74) rows 4..131 tex +111
+  dists 122 131 140 149  quads 1 crc e0e9d264
+PASSED
