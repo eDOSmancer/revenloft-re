@@ -1640,15 +1640,16 @@ extern void gfx_set_draw_page(int), res_sprite_free(void *);
 #define STR_PCT g_chargen_party[g_chargen_slot].ability[ABIL_STR_PCT][AB_ROLLED]
 #define CLASS0 CLASS0_BYTES[SLOT_OFFSET]
 #define MAX_HP (*(short *)(MAXHP_BYTES + SLOT_OFFSET))
+#include "c1rules.h"
 /* Edit screen for the ability scores and the hit points of the current member (reached from the review screen).  Card 6
    raises and card 8 lowers the selected value (hit codes 7 and 9, or the keypad + and -): the left mouse button changes
    it by one, another button sets it to the maximum (20, hit points 1000) or minimum (0), and chargen_apply_limits then
-   clamps it back into the legal range.  A click in the stat panel (code 8) selects the line under the cursor
-   (g_stat_selected: 0..5 abilities, 10 hit points).  Back leaves; the stat panel is then grabbed again as the sprites
+   clamps it back into the legal range (the rule chargen_stat_adjust, step 3.11).  A click in the stat panel (code 8)
+   selects the line under the cursor (g_stat_selected: 0..5 abilities, 10 hit points; the rule chargen_stat_line_at).  Back leaves; the stat panel is then grabbed again as the sprites
    of the cards 6..8 for the review screen. */
 void chargen_edit_attributes(void)
 {
-    int done, choice, line;
+    int done, choice;
     void *saved;
     g_card6_old = g_card6_next;
     g_card7_old = g_card7_next;
@@ -1664,63 +1665,19 @@ void chargen_edit_attributes(void)
         choice = chargen_wait_choice();
         if (!choice) {
             done = 1;
-        } else if (choice == 7) { /* raise: + card or keypad + */
-            if (g_stat_selected != -1) {
-                if (g_stat_selected < 6) {
-                    if (g_stat_selected == 0) {
-                        if (g_chargen_buttons & 1) {
-                            if (SELECTED_SCORE == 18) {
-                                if (CLASS0 == CLASS_PALADIN || CLASS0 == CLASS_RANGER || CLASS0 == CLASS_FIGHTER) STR_PCT++;
-                            } else SELECTED_SCORE++;
-                        } else {
-                            SELECTED_SCORE = 20;
-                            STR_PCT = 100;
-                        }
-                    } else if (g_chargen_buttons & 1) SELECTED_SCORE++;
-                    else SELECTED_SCORE = 20;
-                } else if (g_stat_selected == 10) {
-                    if (g_chargen_buttons & 1) MAX_HP++;
-                    else MAX_HP = 1000;
-                }
-                chargen_apply_limits();
+        } else if (choice == 7 || choice == 9) { /* raise: + card or keypad +; lower: - card or keypad - */
+            if (chargen_stat_adjust(choice == 7)) {
                 gfx_set_draw_page(g_draw_page);
                 chargen_draw_stat_panel(0x5b, 0x88);
                 cursor_copy_rect(DRAW_PAGE_INT, 0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT);
                 while (cursor_poll_buttons());
             }
         } else if (choice == 8) { /* the stat panel itself: select the line under the cursor */
-            line = (g_cursor_drawn_x - 0x60) / 10;
-            if (line >= 0 && line < 6 || line == 10) g_stat_selected = line;
-            else g_stat_selected = -1;
+            g_stat_selected = chargen_stat_line_at(g_cursor_drawn_x);
             gfx_set_draw_page(g_draw_page);
             chargen_draw_stat_panel(0x5b, 0x88);
             cursor_copy_rect(DRAW_PAGE_INT, 0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT);
             while (cursor_poll_buttons());
-        } else if (choice == 9) { /* lower: - card or keypad - */
-            if (g_stat_selected != -1) {
-                if (g_stat_selected < 6) {
-                    if (g_stat_selected == 0) {
-                        if (g_chargen_buttons & 1) {
-                            if (SELECTED_SCORE == 18) {
-                                if (STR_PCT != 1) STR_PCT--;
-                                else SELECTED_SCORE--;
-                            } else SELECTED_SCORE--;
-                        } else {
-                            SELECTED_SCORE = 0;
-                            STR_PCT = 0;
-                        }
-                    } else if (g_chargen_buttons & 1) SELECTED_SCORE--;
-                    else SELECTED_SCORE = 0;
-                } else if (g_stat_selected == 10) {
-                    if (g_chargen_buttons & 1) MAX_HP--;
-                    else MAX_HP = 0;
-                }
-                chargen_apply_limits();
-                gfx_set_draw_page(g_draw_page);
-                chargen_draw_stat_panel(0x5b, 0x88);
-                cursor_copy_rect(DRAW_PAGE_INT, 0x5b, 0x88, CARD_WIDTH, CARD_HEIGHT);
-                while (cursor_poll_buttons());
-            }
         }
     } while (!done);
     g_stat_selected = -1;
