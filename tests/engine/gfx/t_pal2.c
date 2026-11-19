@@ -8,7 +8,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "t.h"
-/* covers: pal_fade_out pal_fade_in pal_blackout pal_open_file pal_load */
+/* covers: pal_fade_out pal_fade_in pal_blackout pal_open_file pal_load FUN_0001c254 */
 extern void pal_fade_out(unsigned char *pal, int from, int to, unsigned char r, unsigned char g, unsigned char b);
 extern void pal_fade_in(unsigned char *pal, int first, int n, unsigned char r, unsigned char g, unsigned char b);
 extern void pal_blackout(void);

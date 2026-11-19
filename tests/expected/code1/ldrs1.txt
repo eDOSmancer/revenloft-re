@@ -1,0 +1,39 @@
+# ldrs1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b58badb012ba
+free blob t6 ok=1 bad=2
+blob7.0.0 len=0 alloc=2 first=0 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,0,0) reads=1 fd=0 ret=blk
+blob7.0.1 len=0 alloc=2 first=0 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,0,0) reads=1 fd=3 ret=blk
+blob7.0.2 len=0 alloc=2 first=0 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,0,0) reads=1 fd=17 ret=blk
+blob7.0.3 len=0 alloc=2 first=0 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,0,0) reads=1 fd=-1 ret=blk
+blob7.1.0 len=1 alloc=3 first=1 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,1,0) reads=1 fd=0 ret=blk
+blob7.1.1 len=1 alloc=3 first=1 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,1,0) reads=1 fd=3 ret=blk
+blob7.1.2 len=1 alloc=3 first=1 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,1,0) reads=1 fd=17 ret=blk
+blob7.1.3 len=1 alloc=3 first=1 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,1,0) reads=1 fd=-1 ret=blk
+blob7.2.0 len=2 alloc=4 first=2 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,2,0) reads=1 fd=0 ret=blk
+blob7.2.1 len=2 alloc=4 first=2 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,2,0) reads=1 fd=3 ret=blk
+blob7.2.2 len=2 alloc=4 first=2 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,2,0) reads=1 fd=17 ret=blk
+blob7.2.3 len=2 alloc=4 first=2 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,2,0) reads=1 fd=-1 ret=blk
+blob7.3.0 len=3 alloc=5 first=3 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,3,0) reads=1 fd=0 ret=blk
+blob7.3.1 len=3 alloc=5 first=3 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,3,0) reads=1 fd=3 ret=blk
+blob7.3.2 len=3 alloc=5 first=3 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,3,0) reads=1 fd=17 ret=blk
+blob7.3.3 len=3 alloc=5 first=3 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,3,0) reads=1 fd=-1 ret=blk
+blob7.4.0 len=255 alloc=257 first=255 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,255,0) reads=1 fd=0 ret=blk
+blob7.4.1 len=255 alloc=257 first=255 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,255,0) reads=1 fd=3 ret=blk
+blob7.4.2 len=255 alloc=257 first=255 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,255,0) reads=1 fd=17 ret=blk
+blob7.4.3 len=255 alloc=257 first=255 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,255,0) reads=1 fd=-1 ret=blk
+blob7.5.0 len=256 alloc=258 first=256 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,256,0) reads=1 fd=0 ret=blk
+blob7.5.1 len=256 alloc=258 first=256 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,256,0) reads=1 fd=3 ret=blk
+blob7.5.2 len=256 alloc=258 first=256 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,256,0) reads=1 fd=17 ret=blk
+blob7.5.3 len=256 alloc=258 first=256 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,256,0) reads=1 fd=-1 ret=blk
+blob7.6.0 len=32767 alloc=32769 first=32767 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,32767,0) reads=1 fd=0 ret=blk
+blob7.6.1 len=32767 alloc=32769 first=32767 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,32767,0) reads=1 fd=3 ret=blk
+blob7.6.2 len=32767 alloc=32769 first=32767 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,32767,0) reads=1 fd=17 ret=blk
+blob7.6.3 len=32767 alloc=32769 first=32767 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,32767,0) reads=1 fd=-1 ret=blk
+blob7.7.0 len=65535 alloc=65537 first=65535 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,65535,0) reads=1 fd=0 ret=blk
+blob7.7.1 len=65535 alloc=65537 first=65535 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,65535,0) reads=1 fd=3 ret=blk
+blob7.7.2 len=65535 alloc=65537 first=65535 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,65535,0) reads=1 fd=17 ret=blk
+blob7.7.3 len=65535 alloc=65537 first=65535 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,65535,0) reads=1 fd=-1 ret=blk
+blob7.8.0 len=32768 alloc=32770 first=32768 order=FBU setfile=0 begin=1 unpack=(0,0,off 2,32768,0) reads=1 fd=0 ret=blk
+blob7.8.1 len=32768 alloc=32770 first=32768 order=FBU setfile=3 begin=1 unpack=(0,0,off 2,32768,0) reads=1 fd=3 ret=blk
+blob7.8.2 len=32768 alloc=32770 first=32768 order=FBU setfile=17 begin=1 unpack=(0,0,off 2,32768,0) reads=1 fd=17 ret=blk
+blob7.8.3 len=32768 alloc=32770 first=32768 order=FBU setfile=-1 begin=1 unpack=(0,0,off 2,32768,0) reads=1 fd=-1 ret=blk
+PASSED

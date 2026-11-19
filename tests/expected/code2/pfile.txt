@@ -1,0 +1,101 @@
+# pfile CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5f474ba4d52e
+exists missing mode0=0 mode2=0
+open_read missing=-1 open_rw missing=-1
+size missing=-1
+find missing=null
+create T1.DAT -> handle ok
+write 40 -> 40
+write 0 -> 0
+seek cur 0 -> 40
+seek start 0 -> 0
+read 64 of 40 -> 40
+  data n=40 crc=ab8ae929
+  bytes after the data untouched             238
+read at EOF -> 0
+seek end 0 -> 40
+seek cur -4 -> 36
+read 8 -> 4
+  tail n=4 crc=6fffc9e3
+seek start 10 -> 10
+read 5 -> 5
+  mid n=5 crc=10ae5375
+seek past the end 100 -> 100
+write 3 past the end -> 3
+seek end 0 -> 103
+read closed handle -> -1
+write closed handle -> -1
+seek closed handle -> -1
+size T1.DAT=103 exists=1 mode0=1 mode2=1 mode4=1
+open_read T1.DAT -> ok
+write on a read handle -> -1
+read 100 -> 64
+  all n=64 crc=ba277e58
+seek 50 -> 50 read 4 -> 4
+  gap n=4 crc=2144df1c
+open_rw T1.DAT -> ok
+seek 5 -> 5 write 4 -> 4
+seek 0 -> 0 read 12 -> 12
+  after patch n=12 crc=c42633a0
+size after patch=103
+read-only: mode0=1 mode2=0 mode4=1 open_rw=-1
+create again: size=0
+text mode: write 3 bytes with a LF through the create handle -> 3
+  same handle reads back 3 bytes: 41 0a 42 (seek 0)
+  file size 4
+  binary handle reads 4 bytes: 41 0d 0a 42
+table written 48
+entry 0: read 4 'ABCD'
+entry 1: read 4 'EFGH'
+entry 2: read 4 'KLMN'
+position after entry 1 + 2 bytes: 2
+mkdir DIR.TST -> 0
+mkdir DIR.TST again -> -1
+  attr of file = 20
+  attr of file = 20
+  attr of file = 20
+find *.TST mask 00: 3 found:
+  A1.TST
+  A2.TST
+  B1.TST
+  next after the end -> null
+  attr of DIR.TST = 10
+find *.TST mask 10: 4 found:
+  A1.TST
+  A2.TST
+  B1.TST
+  DIR.TST
+  next after the end -> null
+find A1.* -> A1.TST
+find A1.* then next -> null
+size A1.TST=5 A2.TST=7 B1.TST=0 DIR.TST=-1
+exists DIR.TST=1
+after delete: A1=0 A2=0 B1=0 T1=0 TAB=0
+drive current=4 (D:)
+drive_set(current) -> count ok, drive now 4
+drive_count -> same count
+drive count seen=26
+cwd saved = D:\PFILE
+mkdir SUB -> 0
+mkdir SUB again -> -1
+chdir . -> 0
+  cwd = D:\PFILE
+chdir NOSUCH -> -1
+  drive still 4
+chdir SUB -> 0
+  cwd = D:\PFILE\SUB
+  create IN.DAT in SUB -> ok
+  exists IN.DAT=1
+chdir .. -> 0
+  cwd = D:\PFILE
+  exists SUB\IN.DAT=1 IN.DAT=0
+chdir E:. -> 0 drive now 4
+chdir e:SUB -> 0 drive now 4
+  cwd = D:\PFILE\SUB
+chdir E:NOSUCH -> -1 drive now 4 (restored)
+chdir D:. (selects C:) -> 0 drive now 3
+chdir D:NOSUCH (selects C:, chdir fails) -> -1 drive now 4 (restored)
+chdir Z:. (drive not selectable) -> -1 drive now 4
+chdir A:. -> -1 drive now 4
+drive finally 4, cwd unchanged: D:\PFILE
+leftovers: SUB=0 T1=0
+PASSED
