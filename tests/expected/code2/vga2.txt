@@ -1,0 +1,524 @@
+# vga2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1bb0627f5eee
+== fill
+fill.r0.p0.w1.h1 gc3=00 mm=0f crc=002b77cd n=1 lo=0:7,40 hi=0:7,40
+fill.r0.p0.w1.h3 gc3=00 mm=0f crc=c9770594 n=3 lo=0:7,40 hi=0:9,40
+fill.r0.p0.w2.h1 gc3=00 mm=0f crc=469214a0 n=2 lo=0:7,40 hi=0:7,41
+fill.r0.p0.w2.h3 gc3=00 mm=0f crc=641b2916 n=6 lo=0:7,40 hi=0:9,41
+fill.r0.p0.w3.h1 gc3=00 mm=0f crc=911bc784 n=3 lo=0:7,40 hi=0:7,42
+fill.r0.p0.w3.h3 gc3=00 mm=0f crc=5f74b475 n=9 lo=0:7,40 hi=0:9,42
+fill.r0.p0.w4.h1 gc3=00 mm=0f crc=b937a841 n=4 lo=0:7,40 hi=0:7,43
+fill.r0.p0.w4.h3 gc3=00 mm=0f crc=e0cddf99 n=12 lo=0:7,40 hi=0:9,43
+fill.r0.p0.w5.h1 gc3=00 mm=01 crc=80021bb2 n=5 lo=0:7,40 hi=0:7,44
+fill.r0.p0.w5.h3 gc3=00 mm=01 crc=98b44528 n=15 lo=0:7,40 hi=0:9,44
+fill.r0.p0.w6.h1 gc3=00 mm=03 crc=97266fa0 n=6 lo=0:7,40 hi=0:7,45
+fill.r0.p0.w6.h3 gc3=00 mm=03 crc=d6b5c07b n=18 lo=0:7,40 hi=0:9,45
+fill.r0.p0.w7.h1 gc3=00 mm=07 crc=0c4164fc n=7 lo=0:7,40 hi=0:7,46
+fill.r0.p0.w7.h3 gc3=00 mm=07 crc=fff2dc92 n=21 lo=0:7,40 hi=0:9,46
+fill.r0.p0.w8.h1 gc3=00 mm=0f crc=a3a2eca9 n=8 lo=0:7,40 hi=0:7,47
+fill.r0.p0.w8.h3 gc3=00 mm=0f crc=fee10a02 n=23 lo=0:7,40 hi=0:9,47
+fill.r0.p0.w9.h1 gc3=00 mm=01 crc=2ea71f7e n=9 lo=0:7,40 hi=0:7,48
+fill.r0.p0.w9.h3 gc3=00 mm=01 crc=6eba71ca n=27 lo=0:7,40 hi=0:9,48
+fill.r0.p0.w13.h1 gc3=00 mm=01 crc=142a8ce4 n=13 lo=0:7,40 hi=0:7,52
+fill.r0.p0.w13.h3 gc3=00 mm=01 crc=51b2ee28 n=39 lo=0:7,40 hi=0:9,52
+fill.r0.p0.w37.h1 gc3=00 mm=01 crc=1ca26142 n=37 lo=0:7,40 hi=0:7,76
+fill.r0.p0.w37.h3 gc3=00 mm=01 crc=ab668c4f n=110 lo=0:7,40 hi=0:9,76
+fill.r0.p0.w316.h1 gc3=00 mm=0f crc=e694e5b8 n=315 lo=0:7,40 hi=0:8,35
+fill.r0.p0.w316.h3 gc3=00 mm=0f crc=5588e5e9 n=945 lo=0:7,40 hi=0:10,35
+fill.r0.p1.w1.h1 gc3=00 mm=0f crc=9c971b01 n=1 lo=0:7,41 hi=0:7,41
+fill.r0.p1.w1.h3 gc3=00 mm=0f crc=32ad761d n=3 lo=0:7,41 hi=0:9,41
+fill.r0.p1.w2.h1 gc3=00 mm=0f crc=565b60d2 n=2 lo=0:7,41 hi=0:7,42
+fill.r0.p1.w2.h3 gc3=00 mm=0f crc=1c97de1a n=6 lo=0:7,41 hi=0:9,42
+fill.r0.p1.w3.h1 gc3=00 mm=0f crc=b4a907f2 n=3 lo=0:7,41 hi=0:7,43
+fill.r0.p1.w3.h3 gc3=00 mm=0f crc=7c7d1510 n=9 lo=0:7,41 hi=0:9,43
+fill.r0.p1.w4.h1 gc3=00 mm=01 crc=12c7b9a3 n=4 lo=0:7,41 hi=0:7,44
+fill.r0.p1.w4.h3 gc3=00 mm=01 crc=49004392 n=12 lo=0:7,41 hi=0:9,44
+fill.r0.p1.w5.h1 gc3=00 mm=03 crc=f83ef635 n=5 lo=0:7,41 hi=0:7,45
+fill.r0.p1.w5.h3 gc3=00 mm=03 crc=3ee2d25d n=14 lo=0:7,41 hi=0:9,45
+fill.r0.p1.w6.h1 gc3=00 mm=07 crc=fbf2c6d9 n=6 lo=0:7,41 hi=0:7,46
+fill.r0.p1.w6.h3 gc3=00 mm=07 crc=5b2e6707 n=18 lo=0:7,41 hi=0:9,46
+fill.r0.p1.w7.h1 gc3=00 mm=0f crc=bf312f87 n=6 lo=0:7,41 hi=0:7,47
+fill.r0.p1.w7.h3 gc3=00 mm=0f crc=e2802bb2 n=21 lo=0:7,41 hi=0:9,47
+fill.r0.p1.w8.h1 gc3=00 mm=01 crc=617e6813 n=8 lo=0:7,41 hi=0:7,48
+fill.r0.p1.w8.h3 gc3=00 mm=01 crc=8390ec8b n=24 lo=0:7,41 hi=0:9,48
+fill.r0.p1.w9.h1 gc3=00 mm=03 crc=bbdd7e83 n=9 lo=0:7,41 hi=0:7,49
+fill.r0.p1.w9.h3 gc3=00 mm=03 crc=af76f23a n=27 lo=0:7,41 hi=0:9,49
+fill.r0.p1.w13.h1 gc3=00 mm=03 crc=662846d3 n=13 lo=0:7,41 hi=0:7,53
+fill.r0.p1.w13.h3 gc3=00 mm=03 crc=e2537102 n=39 lo=0:7,41 hi=0:9,53
+fill.r0.p1.w37.h1 gc3=00 mm=03 crc=d970e1f0 n=37 lo=0:7,41 hi=0:7,77
+fill.r0.p1.w37.h3 gc3=00 mm=03 crc=a99a65d1 n=111 lo=0:7,41 hi=0:9,77
+fill.r0.p1.w316.h1 gc3=00 mm=01 crc=caa3c739 n=312 lo=0:7,41 hi=0:8,36
+fill.r0.p1.w316.h3 gc3=00 mm=01 crc=878d76cd n=943 lo=0:7,41 hi=0:10,36
+fill.r0.p2.w1.h1 gc3=00 mm=0f crc=2691b9ec n=1 lo=0:7,42 hi=0:7,42
+fill.r0.p2.w1.h3 gc3=00 mm=0f crc=e813dc7a n=3 lo=0:7,42 hi=0:9,42
+fill.r0.p2.w2.h1 gc3=00 mm=0f crc=c41b84ea n=2 lo=0:7,42 hi=0:7,43
+fill.r0.p2.w2.h3 gc3=00 mm=0f crc=85dcb2ba n=6 lo=0:7,42 hi=0:9,43
+fill.r0.p2.w3.h1 gc3=00 mm=01 crc=58aac20d n=3 lo=0:7,42 hi=0:7,44
+fill.r0.p2.w3.h3 gc3=00 mm=01 crc=054a043d n=9 lo=0:7,42 hi=0:9,44
+fill.r0.p2.w4.h1 gc3=00 mm=03 crc=339d1acb n=4 lo=0:7,42 hi=0:7,45
+fill.r0.p2.w4.h3 gc3=00 mm=03 crc=96bcb4d5 n=12 lo=0:7,42 hi=0:9,45
+fill.r0.p2.w5.h1 gc3=00 mm=07 crc=e74c8bd8 n=5 lo=0:7,42 hi=0:7,46
+fill.r0.p2.w5.h3 gc3=00 mm=07 crc=8bf0d313 n=15 lo=0:7,42 hi=0:9,46
+fill.r0.p2.w6.h1 gc3=00 mm=0f crc=479eec3d n=6 lo=0:7,42 hi=0:7,47
+fill.r0.p2.w6.h3 gc3=00 mm=0f crc=f206aea0 n=18 lo=0:7,42 hi=0:9,47
+fill.r0.p2.w7.h1 gc3=00 mm=01 crc=6a54ce51 n=7 lo=0:7,42 hi=0:7,48
+fill.r0.p2.w7.h3 gc3=00 mm=01 crc=9b45e052 n=21 lo=0:7,42 hi=0:9,48
+fill.r0.p2.w8.h1 gc3=00 mm=03 crc=442274f1 n=8 lo=0:7,42 hi=0:7,49
+fill.r0.p2.w8.h3 gc3=00 mm=03 crc=80d06d69 n=24 lo=0:7,42 hi=0:9,49
+fill.r0.p2.w9.h1 gc3=00 mm=07 crc=5309f72e n=9 lo=0:7,42 hi=0:7,50
+fill.r0.p2.w9.h3 gc3=00 mm=07 crc=2574b217 n=27 lo=0:7,42 hi=0:9,50
+fill.r0.p2.w13.h1 gc3=00 mm=07 crc=41739683 n=13 lo=0:7,42 hi=0:7,54
+fill.r0.p2.w13.h3 gc3=00 mm=07 crc=a9a5bc8c n=39 lo=0:7,42 hi=0:9,54
+fill.r0.p2.w37.h1 gc3=00 mm=07 crc=3f2d461d n=37 lo=0:7,42 hi=0:7,78
+fill.r0.p2.w37.h3 gc3=00 mm=07 crc=6e39caf6 n=110 lo=0:7,42 hi=0:9,77
+fill.r0.p2.w316.h1 gc3=00 mm=03 crc=87b754bc n=316 lo=0:7,42 hi=0:8,37
+fill.r0.p2.w316.h3 gc3=00 mm=03 crc=ed0977d2 n=945 lo=0:7,42 hi=0:10,37
+fill.r0.p3.w1.h1 gc3=00 mm=0f crc=90c580d1 n=1 lo=0:7,43 hi=0:7,43
+fill.r0.p3.w1.h3 gc3=00 mm=0f crc=316eeb0e n=3 lo=0:7,43 hi=0:9,43
+fill.r0.p3.w2.h1 gc3=00 mm=01 crc=22a46256 n=2 lo=0:7,43 hi=0:7,44
+fill.r0.p3.w2.h3 gc3=00 mm=01 crc=f2061bf9 n=6 lo=0:7,43 hi=0:9,44
+fill.r0.p3.w3.h1 gc3=00 mm=03 crc=a87263d7 n=3 lo=0:7,43 hi=0:7,45
+fill.r0.p3.w3.h3 gc3=00 mm=03 crc=23f11ab7 n=9 lo=0:7,43 hi=0:9,45
+fill.r0.p3.w4.h1 gc3=00 mm=07 crc=9522b7ea n=4 lo=0:7,43 hi=0:7,46
+fill.r0.p3.w4.h3 gc3=00 mm=07 crc=7b545987 n=12 lo=0:7,43 hi=0:9,46
+fill.r0.p3.w5.h1 gc3=00 mm=0f crc=6625f473 n=5 lo=0:7,43 hi=0:7,47
+fill.r0.p3.w5.h3 gc3=00 mm=0f crc=d71aaa3a n=15 lo=0:7,43 hi=0:9,47
+fill.r0.p3.w6.h1 gc3=00 mm=01 crc=aa406bda n=6 lo=0:7,43 hi=0:7,48
+fill.r0.p3.w6.h3 gc3=00 mm=01 crc=d69d24a1 n=18 lo=0:7,43 hi=0:9,48
+fill.r0.p3.w7.h1 gc3=00 mm=03 crc=f95010df n=7 lo=0:7,43 hi=0:7,49
+fill.r0.p3.w7.h3 gc3=00 mm=03 crc=c5afe4cf n=21 lo=0:7,43 hi=0:9,49
+fill.r0.p3.w8.h1 gc3=00 mm=07 crc=e1abd088 n=8 lo=0:7,43 hi=0:7,50
+fill.r0.p3.w8.h3 gc3=00 mm=07 crc=54dae564 n=24 lo=0:7,43 hi=0:9,50
+fill.r0.p3.w9.h1 gc3=00 mm=0f crc=005d785e n=9 lo=0:7,43 hi=0:7,51
+fill.r0.p3.w9.h3 gc3=00 mm=0f crc=626c7e3c n=27 lo=0:7,43 hi=0:9,51
+fill.r0.p3.w13.h1 gc3=00 mm=0f crc=a32c3d34 n=13 lo=0:7,43 hi=0:7,55
+fill.r0.p3.w13.h3 gc3=00 mm=0f crc=601b64f7 n=39 lo=0:7,43 hi=0:9,55
+fill.r0.p3.w37.h1 gc3=00 mm=0f crc=7461c787 n=37 lo=0:7,43 hi=0:7,79
+fill.r0.p3.w37.h3 gc3=00 mm=0f crc=e93074f9 n=111 lo=0:7,43 hi=0:9,79
+fill.r0.p3.w316.h1 gc3=00 mm=07 crc=1dd46c3f n=315 lo=0:7,43 hi=0:8,38
+fill.r0.p3.w316.h3 gc3=00 mm=07 crc=a0a93f7a n=943 lo=0:7,43 hi=0:10,38
+fill.r18.p0.w1.h1 gc3=00 mm=01 crc=5273a4f1 n=1 lo=0:7,40 hi=0:7,40
+fill.r18.p0.w2.h1 gc3=00 mm=03 crc=4ea0b531 n=2 lo=0:7,40 hi=0:7,41
+fill.r18.p0.w3.h1 gc3=00 mm=07 crc=a97917c7 n=3 lo=0:7,40 hi=0:7,42
+fill.r18.p0.w4.h1 gc3=00 mm=0f crc=d5b642f6 n=4 lo=0:7,40 hi=0:7,43
+fill.r18.p0.w5.h1 gc3=00 mm=01 crc=e8ae7406 n=5 lo=0:7,40 hi=0:7,44
+fill.r18.p0.w6.h1 gc3=00 mm=03 crc=acc14e88 n=6 lo=0:7,40 hi=0:7,45
+fill.r18.p0.w7.h1 gc3=00 mm=07 crc=291796e1 n=7 lo=0:7,40 hi=0:7,46
+fill.r18.p0.w8.h1 gc3=00 mm=0f crc=02c0ccf0 n=8 lo=0:7,40 hi=0:7,47
+fill.r18.p0.w9.h1 gc3=00 mm=01 crc=a358c828 n=9 lo=0:7,40 hi=0:7,48
+fill.r18.p0.w13.h1 gc3=00 mm=01 crc=089e8b59 n=13 lo=0:7,40 hi=0:7,52
+fill.r18.p0.w37.h1 gc3=00 mm=01 crc=70d89367 n=37 lo=0:7,40 hi=0:7,76
+fill.r18.p0.w316.h1 gc3=00 mm=0f crc=e29887ba n=316 lo=0:7,40 hi=0:8,35
+fill.r18.p1.w1.h1 gc3=00 mm=02 crc=2d4bafe2 n=1 lo=0:7,41 hi=0:7,41
+fill.r18.p1.w2.h1 gc3=00 mm=06 crc=b66d5ac5 n=2 lo=0:7,41 hi=0:7,42
+fill.r18.p1.w3.h1 gc3=00 mm=0e crc=e77d5dc1 n=3 lo=0:7,41 hi=0:7,43
+fill.r18.p1.w4.h1 gc3=00 mm=01 crc=ddd3a546 n=4 lo=0:7,41 hi=0:7,44
+fill.r18.p1.w5.h1 gc3=00 mm=03 crc=c46725ff n=5 lo=0:7,41 hi=0:7,45
+fill.r18.p1.w6.h1 gc3=00 mm=07 crc=a20d7660 n=6 lo=0:7,41 hi=0:7,46
+fill.r18.p1.w7.h1 gc3=00 mm=0f crc=3bf558e6 n=7 lo=0:7,41 hi=0:7,47
+fill.r18.p1.w8.h1 gc3=00 mm=01 crc=30133314 n=8 lo=0:7,41 hi=0:7,48
+fill.r18.p1.w9.h1 gc3=00 mm=03 crc=d3a5989b n=9 lo=0:7,41 hi=0:7,49
+fill.r18.p1.w13.h1 gc3=00 mm=03 crc=383d95fb n=13 lo=0:7,41 hi=0:7,53
+fill.r18.p1.w37.h1 gc3=00 mm=03 crc=22ac409c n=37 lo=0:7,41 hi=0:7,77
+fill.r18.p1.w316.h1 gc3=00 mm=01 crc=c250f386 n=316 lo=0:7,41 hi=0:8,36
+fill.r18.p2.w1.h1 gc3=00 mm=04 crc=0b4c3392 n=1 lo=0:7,42 hi=0:7,42
+fill.r18.p2.w2.h1 gc3=00 mm=0c crc=fdcba35b n=2 lo=0:7,42 hi=0:7,43
+fill.r18.p2.w3.h1 gc3=00 mm=01 crc=e93fb0a9 n=3 lo=0:7,42 hi=0:7,44
+fill.r18.p2.w4.h1 gc3=00 mm=03 crc=cd387c55 n=4 lo=0:7,42 hi=0:7,45
+fill.r18.p2.w5.h1 gc3=00 mm=07 crc=93eabab1 n=5 lo=0:7,42 hi=0:7,46
+fill.r18.p2.w6.h1 gc3=00 mm=0f crc=1af02506 n=6 lo=0:7,42 hi=0:7,47
+fill.r18.p2.w7.h1 gc3=00 mm=01 crc=17e4483e n=7 lo=0:7,42 hi=0:7,48
+fill.r18.p2.w8.h1 gc3=00 mm=03 crc=b5dc456d n=8 lo=0:7,42 hi=0:7,49
+fill.r18.p2.w9.h1 gc3=00 mm=07 crc=e407d9ce n=9 lo=0:7,42 hi=0:7,50
+fill.r18.p2.w13.h1 gc3=00 mm=07 crc=71dbfee4 n=13 lo=0:7,42 hi=0:7,54
+fill.r18.p2.w37.h1 gc3=00 mm=07 crc=38c0c019 n=37 lo=0:7,42 hi=0:7,78
+fill.r18.p2.w316.h1 gc3=00 mm=03 crc=72ebcc32 n=316 lo=0:7,42 hi=0:8,37
+fill.r18.p3.w1.h1 gc3=00 mm=08 crc=6d54db96 n=1 lo=0:7,43 hi=0:7,43
+fill.r18.p3.w2.h1 gc3=00 mm=01 crc=1ca20f44 n=2 lo=0:7,43 hi=0:7,44
+fill.r18.p3.w3.h1 gc3=00 mm=03 crc=384260bb n=3 lo=0:7,43 hi=0:7,45
+fill.r18.p3.w4.h1 gc3=00 mm=07 crc=6f20f333 n=4 lo=0:7,43 hi=0:7,46
+fill.r18.p3.w5.h1 gc3=00 mm=0f crc=cb8d9730 n=5 lo=0:7,43 hi=0:7,47
+fill.r18.p3.w6.h1 gc3=00 mm=01 crc=b5afb113 n=6 lo=0:7,43 hi=0:7,48
+fill.r18.p3.w7.h1 gc3=00 mm=03 crc=f5e957f7 n=7 lo=0:7,43 hi=0:7,49
+fill.r18.p3.w8.h1 gc3=00 mm=07 crc=93e4ff1f n=8 lo=0:7,43 hi=0:7,50
+fill.r18.p3.w9.h1 gc3=00 mm=0f crc=0d56382d n=9 lo=0:7,43 hi=0:7,51
+fill.r18.p3.w13.h1 gc3=00 mm=0f crc=7726e352 n=13 lo=0:7,43 hi=0:7,55
+fill.r18.p3.w37.h1 gc3=00 mm=0f crc=d4d43699 n=37 lo=0:7,43 hi=0:7,79
+fill.r18.p3.w316.h1 gc3=00 mm=07 crc=f76cd937 n=316 lo=0:7,43 hi=0:8,38
+fill.r8.p0.w1.h1 gc3=00 mm=01 crc=e7b34be6 n=1 lo=0:7,40 hi=0:7,40
+fill.r8.p0.w5.h1 gc3=00 mm=01 crc=628e7f39 n=4 lo=0:7,40 hi=0:7,44
+fill.r8.p0.w9.h1 gc3=00 mm=01 crc=818bd5c6 n=9 lo=0:7,40 hi=0:7,48
+fill.r8.p0.w37.h1 gc3=00 mm=01 crc=59cc3c22 n=37 lo=0:7,40 hi=0:7,76
+fill.r8.p1.w1.h1 gc3=00 mm=02 crc=8f3e6f8f n=1 lo=0:7,41 hi=0:7,41
+fill.r8.p1.w5.h1 gc3=00 mm=03 crc=4c174553 n=4 lo=0:7,41 hi=0:7,45
+fill.r8.p1.w9.h1 gc3=00 mm=03 crc=a168a091 n=8 lo=0:7,41 hi=0:7,49
+fill.r8.p1.w37.h1 gc3=00 mm=03 crc=8204ac18 n=35 lo=0:7,41 hi=0:7,77
+fill.r8.p2.w1.h1 gc3=00 mm=04 crc=1a71d7df n=0
+fill.r8.p2.w5.h1 gc3=00 mm=07 crc=c72cd68f n=3 lo=0:7,43 hi=0:7,46
+fill.r8.p2.w9.h1 gc3=00 mm=07 crc=e0bb3be9 n=9 lo=0:7,42 hi=0:7,50
+fill.r8.p2.w37.h1 gc3=00 mm=07 crc=9fe7dbc3 n=36 lo=0:7,42 hi=0:7,78
+fill.r8.p3.w1.h1 gc3=00 mm=08 crc=7eb5fc76 n=1 lo=0:7,43 hi=0:7,43
+fill.r8.p3.w5.h1 gc3=00 mm=0f crc=d0939cbf n=5 lo=0:7,43 hi=0:7,47
+fill.r8.p3.w9.h1 gc3=00 mm=0f crc=9d9dc562 n=9 lo=0:7,43 hi=0:7,51
+fill.r8.p3.w37.h1 gc3=00 mm=0f crc=c086bb59 n=37 lo=0:7,43 hi=0:7,79
+fill.r10.p0.w1.h1 gc3=00 mm=01 crc=3e1b4b24 n=1 lo=0:7,40 hi=0:7,40
+fill.r10.p0.w5.h1 gc3=00 mm=01 crc=ca2bc686 n=5 lo=0:7,40 hi=0:7,44
+fill.r10.p0.w9.h1 gc3=00 mm=01 crc=97d5161e n=8 lo=0:7,40 hi=0:7,48
+fill.r10.p0.w37.h1 gc3=00 mm=01 crc=61961410 n=27 lo=0:7,40 hi=0:7,73
+fill.r10.p1.w1.h1 gc3=00 mm=02 crc=7cd11e66 n=1 lo=0:7,41 hi=0:7,41
+fill.r10.p1.w5.h1 gc3=00 mm=03 crc=b14df807 n=5 lo=0:7,41 hi=0:7,45
+fill.r10.p1.w9.h1 gc3=00 mm=03 crc=cc8e223a n=7 lo=0:7,41 hi=0:7,48
+fill.r10.p1.w37.h1 gc3=00 mm=03 crc=3d26bd64 n=34 lo=0:7,41 hi=0:7,77
+fill.r10.p2.w1.h1 gc3=00 mm=04 crc=355a94f4 n=1 lo=0:7,42 hi=0:7,42
+fill.r10.p2.w5.h1 gc3=00 mm=07 crc=b981360b n=4 lo=0:7,42 hi=0:7,45
+fill.r10.p2.w9.h1 gc3=00 mm=07 crc=0e3f3b16 n=6 lo=0:7,42 hi=0:7,48
+fill.r10.p2.w37.h1 gc3=00 mm=07 crc=9d71954c n=34 lo=0:7,42 hi=0:7,78
+fill.r10.p3.w1.h1 gc3=00 mm=08 crc=4f1f1625 n=1 lo=0:7,43 hi=0:7,43
+fill.r10.p3.w5.h1 gc3=00 mm=0f crc=c992757a n=5 lo=0:7,43 hi=0:7,47
+fill.r10.p3.w9.h1 gc3=00 mm=0f crc=bb4e82be n=5 lo=0:7,44 hi=0:7,51
+fill.r10.p3.w37.h1 gc3=00 mm=0f crc=29c3e0eb n=31 lo=0:7,44 hi=0:7,79
+fill.r0.full gc3=00 mm=0f crc=580e2fef n=1598 lo=0:10,0 hi=0:14,319
+fill.r0.full1 gc3=00 mm=0f crc=f6639349 n=319 lo=0:0,0 hi=0:0,319
+fill.r0.fullpage gc3=00 mm=0f crc=1b6ff103 n=127514 lo=0:0,0 hi=0:399,319
+fill.r18.full gc3=00 mm=0f crc=71d4f3eb n=1600 lo=0:10,0 hi=0:14,319
+fill.r0.c1w319 gc3=00 mm=0f crc=41bcbd34 n=1589 lo=0:10,1 hi=0:14,319
+fill.r0.c0w319 gc3=00 mm=07 crc=b49ed6db n=1585 lo=0:10,0 hi=0:14,318
+fill.r0.c0w324 gc3=00 mm=0f crc=5cbe6993 n=323 lo=0:10,0 hi=0:11,3
+fill.zero.rows gc3=00 mm=0f crc=1a71d7df n=0
+fill.zero.cols gc3=00 mm=0f crc=1a71d7df n=0
+fill.neg.rows gc3=00 mm=0f crc=1a71d7df n=0
+fill.neg.cols gc3=00 mm=0f crc=1a71d7df n=0
+fill.edge.right gc3=00 mm=03 crc=376677de n=27 lo=0:20,317 hi=0:23,5
+fill.edge.right18 gc3=00 mm=03 crc=23ed89bb n=27 lo=0:20,317 hi=0:23,5
+fill.edge.bottom gc3=00 mm=03 crc=bcd64cb2 n=84 lo=0:398,100 hi=1:1,233
+fill.r3 gc3=00 mm=01 crc=9100e385 n=22 lo=0:30,30 hi=0:31,40
+fill.page1 gc3=00 mm=0f crc=132ed64f n=14 lo=1:1,1 hi=1:2,7
+fill.m1.p3 gc3=00 mm=03 crc=b7625594 n=269 lo=3:195,300 hi=3:204,9
+fill.m1.p3.r10 gc3=00 mm=07 crc=23494810 n=15 lo=3:5,5 hi=3:7,10
+fill.m1.p3.full gc3=00 mm=0f crc=b1ac8b13 n=63760 lo=3:0,0 hi=3:199,319
+== line
+line.0.0.p0 gc3=00 crc=8e5543ec n=1 lo=0:100,120 hi=0:100,120
+line.0.0.p1 gc3=00 crc=c768feac n=1 lo=0:100,121 hi=0:100,121
+line.0.0.p2 gc3=00 crc=32efa870 n=1 lo=0:100,122 hi=0:100,122
+line.0.0.p3 gc3=00 crc=1e4b98cb n=1 lo=0:100,123 hi=0:100,123
+line.0.1.p0 gc3=00 crc=0b41729d n=2 lo=0:100,120 hi=0:100,121
+line.0.1.p1 gc3=00 crc=1a8d4a67 n=2 lo=0:100,121 hi=0:100,122
+line.0.1.p2 gc3=00 crc=f4a1085d n=2 lo=0:100,122 hi=0:100,123
+line.0.1.p3 gc3=00 crc=cc6a048b n=2 lo=0:100,123 hi=0:100,124
+line.0.2.p0 gc3=00 crc=8a850911 n=3 lo=0:100,120 hi=0:100,122
+line.0.2.p1 gc3=00 crc=346b25a3 n=3 lo=0:100,121 hi=0:100,123
+line.0.2.p2 gc3=00 crc=2ed5ac9a n=3 lo=0:100,122 hi=0:100,124
+line.0.2.p3 gc3=00 crc=b530efd8 n=3 lo=0:100,123 hi=0:100,125
+line.0.3.p0 gc3=00 crc=30c6ba59 n=4 lo=0:100,120 hi=0:100,123
+line.0.3.p1 gc3=00 crc=73d45135 n=4 lo=0:100,121 hi=0:100,124
+line.0.3.p2 gc3=00 crc=1ed0ed21 n=4 lo=0:100,122 hi=0:100,125
+line.0.3.p3 gc3=00 crc=96983ef7 n=4 lo=0:100,123 hi=0:100,126
+line.0.4.p0 gc3=00 crc=7f12dfc4 n=5 lo=0:100,120 hi=0:100,124
+line.0.4.p1 gc3=00 crc=0c384c4d n=5 lo=0:100,121 hi=0:100,125
+line.0.4.p2 gc3=00 crc=f04deebb n=5 lo=0:100,122 hi=0:100,126
+line.0.4.p3 gc3=00 crc=a8d70619 n=5 lo=0:100,123 hi=0:100,127
+line.0.5.p0 gc3=00 crc=23bdb3a0 n=6 lo=0:100,120 hi=0:100,125
+line.0.5.p1 gc3=00 crc=d1932cfa n=6 lo=0:100,121 hi=0:100,126
+line.0.5.p2 gc3=00 crc=e6f3811f n=6 lo=0:100,122 hi=0:100,127
+line.0.5.p3 gc3=00 crc=d4b8cd3c n=6 lo=0:100,123 hi=0:100,128
+line.0.6.p0 gc3=00 crc=4e3e3a6e n=7 lo=0:100,120 hi=0:100,126
+line.0.6.p1 gc3=00 crc=f2c69a2c n=7 lo=0:100,121 hi=0:100,127
+line.0.6.p2 gc3=00 crc=e9ec5589 n=7 lo=0:100,122 hi=0:100,128
+line.0.6.p3 gc3=00 crc=daf32b8b n=7 lo=0:100,123 hi=0:100,129
+line.0.7.p0 gc3=00 crc=f47112bf n=8 lo=0:100,120 hi=0:100,127
+line.0.7.p1 gc3=00 crc=ba99b4aa n=8 lo=0:100,121 hi=0:100,128
+line.0.7.p2 gc3=00 crc=0cde1462 n=8 lo=0:100,122 hi=0:100,129
+line.0.7.p3 gc3=00 crc=70a265f2 n=8 lo=0:100,123 hi=0:100,130
+line.0.8.p0 gc3=00 crc=6d4c61e4 n=9 lo=0:100,120 hi=0:100,128
+line.0.8.p1 gc3=00 crc=63f84b05 n=9 lo=0:100,121 hi=0:100,129
+line.0.8.p2 gc3=00 crc=7d0ecac5 n=9 lo=0:100,122 hi=0:100,130
+line.0.8.p3 gc3=00 crc=fa9aae13 n=9 lo=0:100,123 hi=0:100,131
+line.0.9.p0 gc3=00 crc=13e61fa8 n=10 lo=0:100,120 hi=0:100,129
+line.0.9.p1 gc3=00 crc=2cee4fe9 n=10 lo=0:100,121 hi=0:100,130
+line.0.9.p2 gc3=00 crc=c5f5e1f7 n=10 lo=0:100,122 hi=0:100,131
+line.0.9.p3 gc3=00 crc=c7ad2d74 n=10 lo=0:100,123 hi=0:100,132
+line.0.23.p0 gc3=00 crc=0926904f n=24 lo=0:100,120 hi=0:100,143
+line.0.23.p1 gc3=00 crc=161a01ba n=24 lo=0:100,121 hi=0:100,144
+line.0.23.p2 gc3=00 crc=ad27efad n=24 lo=0:100,122 hi=0:100,145
+line.0.23.p3 gc3=00 crc=6457fcc8 n=24 lo=0:100,123 hi=0:100,146
+line.0.-1.p0 gc3=00 crc=8fcafcad n=2 lo=0:100,119 hi=0:100,120
+line.0.-1.p1 gc3=00 crc=1bd7bd8f n=2 lo=0:100,120 hi=0:100,121
+line.0.-1.p2 gc3=00 crc=f668a5c4 n=2 lo=0:100,121 hi=0:100,122
+line.0.-1.p3 gc3=00 crc=ba58ce3a n=2 lo=0:100,122 hi=0:100,123
+line.0.-6.p0 gc3=00 crc=a86d6232 n=7 lo=0:100,114 hi=0:100,120
+line.0.-6.p1 gc3=00 crc=7ca85ec4 n=7 lo=0:100,115 hi=0:100,121
+line.0.-6.p2 gc3=00 crc=515a6f41 n=7 lo=0:100,116 hi=0:100,122
+line.0.-6.p3 gc3=00 crc=e82a1b7d n=7 lo=0:100,117 hi=0:100,123
+line.0.-23.p0 gc3=00 crc=bb697892 n=24 lo=0:100,97 hi=0:100,120
+line.0.-23.p1 gc3=00 crc=e96174b0 n=24 lo=0:100,98 hi=0:100,121
+line.0.-23.p2 gc3=00 crc=1eef7e11 n=24 lo=0:100,99 hi=0:100,122
+line.0.-23.p3 gc3=00 crc=1e2ac394 n=24 lo=0:100,100 hi=0:100,123
+line.1.0.p0 gc3=00 crc=60a598f4 n=2 lo=0:100,120 hi=0:101,120
+line.1.0.p1 gc3=00 crc=b932fccc n=2 lo=0:100,121 hi=0:101,121
+line.1.0.p2 gc3=00 crc=d63d1b92 n=2 lo=0:100,122 hi=0:101,122
+line.1.0.p3 gc3=00 crc=39a4520e n=2 lo=0:100,123 hi=0:101,123
+line.6.0.p0 gc3=00 crc=a752a918 n=7 lo=0:100,120 hi=0:106,120
+line.6.0.p1 gc3=00 crc=ff61039f n=7 lo=0:100,121 hi=0:106,121
+line.6.0.p2 gc3=00 crc=9a1ce198 n=7 lo=0:100,122 hi=0:106,122
+line.6.0.p3 gc3=00 crc=b06fed08 n=7 lo=0:100,123 hi=0:106,123
+line.-6.0.p0 gc3=00 crc=063a5eee n=7 lo=0:94,120 hi=0:100,120
+line.-6.0.p1 gc3=00 crc=0c0e0cd8 n=7 lo=0:94,121 hi=0:100,121
+line.-6.0.p2 gc3=00 crc=9eca1d70 n=7 lo=0:94,122 hi=0:100,122
+line.-6.0.p3 gc3=00 crc=c8f68c22 n=7 lo=0:94,123 hi=0:100,123
+line.3.10.p0 gc3=00 crc=f373f17a n=11 lo=0:100,120 hi=0:103,130
+line.3.10.p1 gc3=00 crc=c7e4334e n=11 lo=0:100,121 hi=0:103,131
+line.3.10.p2 gc3=00 crc=b0407783 n=11 lo=0:100,122 hi=0:103,132
+line.3.10.p3 gc3=00 crc=a59c018a n=11 lo=0:100,123 hi=0:103,133
+line.-3.10.p0 gc3=00 crc=3a788654 n=11 lo=0:97,129 hi=0:100,121
+line.-3.10.p1 gc3=00 crc=fb4b8e9d n=11 lo=0:97,130 hi=0:100,122
+line.-3.10.p2 gc3=00 crc=2ad1d64a n=11 lo=0:97,131 hi=0:100,123
+line.-3.10.p3 gc3=00 crc=c26222f0 n=11 lo=0:97,132 hi=0:100,124
+line.3.-10.p0 gc3=00 crc=6ae54d9f n=11 lo=0:100,119 hi=0:103,111
+line.3.-10.p1 gc3=00 crc=1fc93fb2 n=11 lo=0:100,120 hi=0:103,112
+line.3.-10.p2 gc3=00 crc=705e5b2d n=11 lo=0:100,121 hi=0:103,113
+line.3.-10.p3 gc3=00 crc=b4d4d128 n=11 lo=0:100,122 hi=0:103,114
+line.-3.-10.p0 gc3=00 crc=83e2af88 n=11 lo=0:97,110 hi=0:100,120
+line.-3.-10.p1 gc3=00 crc=d4c5e4c9 n=11 lo=0:97,111 hi=0:100,121
+line.-3.-10.p2 gc3=00 crc=4dfeb04c n=11 lo=0:97,112 hi=0:100,122
+line.-3.-10.p3 gc3=00 crc=cf9dfa64 n=11 lo=0:97,113 hi=0:100,123
+line.10.3.p0 gc3=00 crc=fe701646 n=11 lo=0:100,120 hi=0:110,123
+line.10.3.p1 gc3=00 crc=b8b048eb n=11 lo=0:100,121 hi=0:110,124
+line.10.3.p2 gc3=00 crc=9b085a41 n=11 lo=0:100,122 hi=0:110,125
+line.10.3.p3 gc3=00 crc=46f4ffbf n=11 lo=0:100,123 hi=0:110,126
+line.-10.3.p0 gc3=00 crc=7aef35a0 n=11 lo=0:90,123 hi=0:100,120
+line.-10.3.p1 gc3=00 crc=fc00670b n=11 lo=0:90,124 hi=0:100,121
+line.-10.3.p2 gc3=00 crc=ef0a06fa n=11 lo=0:90,125 hi=0:100,122
+line.-10.3.p3 gc3=00 crc=579e6fd5 n=11 lo=0:90,126 hi=0:100,123
+line.10.-3.p0 gc3=00 crc=5cf16a6e n=11 lo=0:100,120 hi=0:110,117
+line.10.-3.p1 gc3=00 crc=45e6a466 n=11 lo=0:100,121 hi=0:110,118
+line.10.-3.p2 gc3=00 crc=173fe5ed n=10 lo=0:100,122 hi=0:110,119
+line.10.-3.p3 gc3=00 crc=81076811 n=11 lo=0:100,123 hi=0:110,120
+line.-10.-3.p0 gc3=00 crc=8a81a3c0 n=11 lo=0:90,117 hi=0:100,120
+line.-10.-3.p1 gc3=00 crc=8c714564 n=11 lo=0:90,118 hi=0:100,121
+line.-10.-3.p2 gc3=00 crc=b981c6a2 n=11 lo=0:90,119 hi=0:100,122
+line.-10.-3.p3 gc3=00 crc=2b08b4e3 n=11 lo=0:90,120 hi=0:100,123
+line.7.7.p0 gc3=00 crc=7e97a414 n=8 lo=0:100,120 hi=0:107,127
+line.7.7.p1 gc3=00 crc=a35b3373 n=8 lo=0:100,121 hi=0:107,128
+line.7.7.p2 gc3=00 crc=e5af8bfb n=8 lo=0:100,122 hi=0:107,129
+line.7.7.p3 gc3=00 crc=d1c49514 n=8 lo=0:100,123 hi=0:107,130
+line.-7.7.p0 gc3=00 crc=d6a670d0 n=8 lo=0:93,127 hi=0:100,120
+line.-7.7.p1 gc3=00 crc=a282dc50 n=8 lo=0:93,128 hi=0:100,121
+line.-7.7.p2 gc3=00 crc=51433836 n=8 lo=0:93,129 hi=0:100,122
+line.-7.7.p3 gc3=00 crc=602d4749 n=8 lo=0:93,130 hi=0:100,123
+line.7.-7.p0 gc3=00 crc=ce02316f n=8 lo=0:100,120 hi=0:107,113
+line.7.-7.p1 gc3=00 crc=d2c4362a n=8 lo=0:100,121 hi=0:107,114
+line.7.-7.p2 gc3=00 crc=1120b043 n=8 lo=0:100,122 hi=0:107,115
+line.7.-7.p3 gc3=00 crc=c12cbf48 n=8 lo=0:100,123 hi=0:107,116
+line.1.2.p0 gc3=00 crc=12f58deb n=3 lo=0:100,120 hi=0:101,122
+line.1.2.p1 gc3=00 crc=986b3306 n=3 lo=0:100,121 hi=0:101,123
+line.1.2.p2 gc3=00 crc=a1b1c13a n=3 lo=0:100,122 hi=0:101,124
+line.1.2.p3 gc3=00 crc=3a7c70bb n=3 lo=0:100,123 hi=0:101,125
+line.2.1.p0 gc3=00 crc=18d0b532 n=3 lo=0:100,120 hi=0:102,121
+line.2.1.p1 gc3=00 crc=d5567c23 n=3 lo=0:100,121 hi=0:102,122
+line.2.1.p2 gc3=00 crc=471ed97f n=3 lo=0:100,122 hi=0:102,123
+line.2.1.p3 gc3=00 crc=3aed7768 n=3 lo=0:100,123 hi=0:102,124
+line.1.40.p0 gc3=00 crc=23fafc86 n=41 lo=0:100,120 hi=0:101,160
+line.1.40.p1 gc3=00 crc=60a125c9 n=41 lo=0:100,121 hi=0:101,161
+line.1.40.p2 gc3=00 crc=8ced926a n=41 lo=0:100,122 hi=0:101,162
+line.1.40.p3 gc3=00 crc=c81a34dc n=41 lo=0:100,123 hi=0:101,163
+line.40.1.p0 gc3=00 crc=ce8490fc n=41 lo=0:100,120 hi=0:140,121
+line.40.1.p1 gc3=00 crc=f8fee26a n=41 lo=0:100,121 hi=0:140,122
+line.40.1.p2 gc3=00 crc=9831ad4d n=41 lo=0:100,122 hi=0:140,123
+line.40.1.p3 gc3=00 crc=3942fdd2 n=41 lo=0:100,123 hi=0:140,124
+line.39.-2.p0 gc3=00 crc=f039f898 n=40 lo=0:100,120 hi=0:139,118
+line.39.-2.p1 gc3=00 crc=fe7311e4 n=40 lo=0:100,121 hi=0:139,119
+line.39.-2.p2 gc3=00 crc=eead161a n=40 lo=0:100,122 hi=0:139,120
+line.39.-2.p3 gc3=00 crc=0ec53c27 n=40 lo=0:100,123 hi=0:139,121
+line.5.13.p0 gc3=00 crc=0e92f1bb n=14 lo=0:100,120 hi=0:105,133
+line.5.13.p1 gc3=00 crc=ac8afd38 n=13 lo=0:100,121 hi=0:105,134
+line.5.13.p2 gc3=00 crc=fd5a58f1 n=14 lo=0:100,122 hi=0:105,135
+line.5.13.p3 gc3=00 crc=65f40a2b n=14 lo=0:100,123 hi=0:105,136
+line.13.5.p0 gc3=00 crc=6584b5ad n=14 lo=0:100,120 hi=0:113,125
+line.13.5.p1 gc3=00 crc=683c2f1c n=14 lo=0:100,121 hi=0:113,126
+line.13.5.p2 gc3=00 crc=ac2e81ea n=14 lo=0:100,122 hi=0:113,127
+line.13.5.p3 gc3=00 crc=4bbc5d6a n=14 lo=0:100,123 hi=0:113,128
+line.rop8.x gc3=00 crc=e13698cd n=21 lo=0:50,50 hi=0:55,70
+line.rop10.y gc3=00 crc=a877dd6e n=21 lo=0:50,50 hi=0:70,55
+line.rop18.h gc3=00 crc=1dc9b8ee n=22 lo=0:50,49 hi=0:50,70
+line.rop18.v gc3=00 crc=415bb175 n=11 lo=0:50,51 hi=0:60,51
+line.rop18.x gc3=00 crc=3c8318d3 n=30 lo=0:50,79 hi=0:60,52
+line.long.x gc3=00 crc=cf14d562 n=398 lo=0:0,0 hi=0:399,319
+line.long.y gc3=00 crc=da9739c4 n=399 lo=0:0,319 hi=0:399,0
+line.long.h gc3=00 crc=35e4a10b n=319 lo=0:200,0 hi=0:200,319
+line.long.v gc3=00 crc=77422647 n=399 lo=0:0,160 hi=0:399,160
+line.edge.right gc3=00 crc=27c0029e n=21 lo=0:30,310 hi=0:35,10
+line.edge.hright gc3=00 crc=b1b180bb n=11 lo=0:31,315 hi=0:32,5
+line.edge.bottom gc3=00 crc=99d13879 n=16 lo=0:395,20 hi=1:0,150
+line.m1.p2.x gc3=00 crc=a9b14751 n=317 lo=2:0,0 hi=2:199,319
+line.m1.p2.h gc3=00 crc=70f881ce n=298 lo=2:199,3 hi=2:199,300
+== rect
+read.p0.w1.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w1.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w2.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w2.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w3.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w3.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w4.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w4.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w5.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w5.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w6.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w6.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w7.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w7.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w8.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w8.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w9.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w9.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w31.h1 buf=67cb2d51 last=32 mm=0f gc4=03 crc=4f7a623e n=0
+read.p0.w31.h3 buf=a38b13ef last=96 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w1.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w1.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w2.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w2.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w3.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w3.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w4.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w4.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w5.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w5.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w6.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w6.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w7.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w7.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w8.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w8.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w9.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w9.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w31.h1 buf=67cb2d51 last=32 mm=0f gc4=03 crc=4f7a623e n=0
+read.p1.w31.h3 buf=a38b13ef last=96 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w1.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w1.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w2.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w2.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w3.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w3.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w4.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w4.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w5.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w5.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w6.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w6.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w7.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w7.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w8.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w8.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w9.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w9.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w31.h1 buf=0e62fd85 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p2.w31.h3 buf=007fced3 last=108 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w1.h1 buf=45e5fc69 last=4 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w1.h3 buf=f7b702de last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w2.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w2.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w3.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w3.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w4.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w4.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w5.h1 buf=ec6b6d11 last=8 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w5.h3 buf=0f9d8172 last=24 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w6.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w6.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w7.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w7.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w8.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w8.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w9.h1 buf=db999add last=12 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w9.h3 buf=b36e1d63 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w31.h1 buf=0e62fd85 last=36 mm=0f gc4=03 crc=4f7a623e n=0
+read.p3.w31.h3 buf=007fced3 last=108 mm=0f gc4=03 crc=4f7a623e n=0
+read.full buf=59ce8bf0 last=128000
+write.p0.w1.h1 mm=0f crc=0b96accc n=4 lo=0:50,88 hi=0:50,91
+write.p0.w1.h3 mm=0f crc=82f79dac n=12 lo=0:50,88 hi=0:52,91
+write.p0.w2.h1 mm=0f crc=35bc03f1 n=4 lo=0:50,88 hi=0:50,91
+write.p0.w2.h3 mm=0f crc=9f01b256 n=12 lo=0:50,88 hi=0:52,91
+write.p0.w3.h1 mm=0f crc=8eeafd40 n=8 lo=0:50,88 hi=0:50,95
+write.p0.w3.h3 mm=0f crc=95052af2 n=24 lo=0:50,88 hi=0:52,95
+write.p0.w4.h1 mm=0f crc=8adaa827 n=8 lo=0:50,88 hi=0:50,95
+write.p0.w4.h3 mm=0f crc=e1657ee2 n=24 lo=0:50,88 hi=0:52,95
+write.p0.w5.h1 mm=0f crc=fb549aea n=8 lo=0:50,88 hi=0:50,95
+write.p0.w5.h3 mm=0f crc=68813822 n=24 lo=0:50,88 hi=0:52,95
+write.p0.w6.h1 mm=0f crc=7d6a9c8b n=8 lo=0:50,88 hi=0:50,95
+write.p0.w6.h3 mm=0f crc=e01dfe3d n=24 lo=0:50,88 hi=0:52,95
+write.p0.w7.h1 mm=0f crc=d1d6d587 n=12 lo=0:50,88 hi=0:50,99
+write.p0.w7.h3 mm=0f crc=5b164c73 n=35 lo=0:50,88 hi=0:52,99
+write.p0.w8.h1 mm=0f crc=f30d5f87 n=12 lo=0:50,88 hi=0:50,99
+write.p0.w8.h3 mm=0f crc=3a21f414 n=36 lo=0:50,88 hi=0:52,99
+write.p0.w9.h1 mm=0f crc=8572bc37 n=12 lo=0:50,88 hi=0:50,99
+write.p0.w9.h3 mm=0f crc=51c8301a n=36 lo=0:50,88 hi=0:52,99
+write.p0.w31.h1 mm=0f crc=117504dd n=36 lo=0:50,88 hi=0:50,123
+write.p0.w31.h3 mm=0f crc=50e24823 n=108 lo=0:50,88 hi=0:52,123
+write.p1.w1.h1 mm=0f crc=cc8f8e00 n=4 lo=0:50,88 hi=0:50,91
+write.p1.w1.h3 mm=0f crc=c3f1591d n=12 lo=0:50,88 hi=0:52,91
+write.p1.w2.h1 mm=0f crc=f2fb750f n=8 lo=0:50,88 hi=0:50,95
+write.p1.w2.h3 mm=0f crc=34eb18db n=24 lo=0:50,88 hi=0:52,95
+write.p1.w3.h1 mm=0f crc=66500c0d n=8 lo=0:50,88 hi=0:50,95
+write.p1.w3.h3 mm=0f crc=11aa3f36 n=24 lo=0:50,88 hi=0:52,95
+write.p1.w4.h1 mm=0f crc=dc9eabf6 n=8 lo=0:50,88 hi=0:50,95
+write.p1.w4.h3 mm=0f crc=ea2a4b54 n=24 lo=0:50,88 hi=0:52,95
+write.p1.w5.h1 mm=0f crc=99c5c513 n=8 lo=0:50,88 hi=0:50,95
+write.p1.w5.h3 mm=0f crc=383ef0b4 n=24 lo=0:50,88 hi=0:52,95
+write.p1.w6.h1 mm=0f crc=30b726e0 n=12 lo=0:50,88 hi=0:50,99
+write.p1.w6.h3 mm=0f crc=bfd304d3 n=36 lo=0:50,88 hi=0:52,99
+write.p1.w7.h1 mm=0f crc=2e2c70ee n=12 lo=0:50,88 hi=0:50,99
+write.p1.w7.h3 mm=0f crc=b50eee8f n=36 lo=0:50,88 hi=0:52,99
+write.p1.w8.h1 mm=0f crc=8b09d0e1 n=12 lo=0:50,88 hi=0:50,99
+write.p1.w8.h3 mm=0f crc=637b3b1a n=36 lo=0:50,88 hi=0:52,99
+write.p1.w9.h1 mm=0f crc=bf0ad8eb n=12 lo=0:50,88 hi=0:50,99
+write.p1.w9.h3 mm=0f crc=98f2577e n=36 lo=0:50,88 hi=0:52,99
+write.p1.w31.h1 mm=0f crc=a095de7a n=35 lo=0:50,88 hi=0:50,122
+write.p1.w31.h3 mm=0f crc=9d4f0bc2 n=107 lo=0:50,88 hi=0:52,123
+write.p2.w1.h1 mm=0f crc=6c5471a0 n=4 lo=0:50,92 hi=0:50,95
+write.p2.w1.h3 mm=0f crc=688e3da5 n=12 lo=0:50,92 hi=0:52,95
+write.p2.w2.h1 mm=0f crc=994c4c4b n=4 lo=0:50,92 hi=0:50,95
+write.p2.w2.h3 mm=0f crc=b87b6aca n=12 lo=0:50,92 hi=0:52,95
+write.p2.w3.h1 mm=0f crc=9e58b13a n=4 lo=0:50,92 hi=0:50,95
+write.p2.w3.h3 mm=0f crc=da24474d n=12 lo=0:50,92 hi=0:52,95
+write.p2.w4.h1 mm=0f crc=b5ca8dfb n=4 lo=0:50,92 hi=0:50,95
+write.p2.w4.h3 mm=0f crc=f64fd0c9 n=12 lo=0:50,92 hi=0:52,95
+write.p2.w5.h1 mm=0f crc=dcdec575 n=8 lo=0:50,92 hi=0:50,99
+write.p2.w5.h3 mm=0f crc=86d881c9 n=24 lo=0:50,92 hi=0:52,99
+write.p2.w6.h1 mm=0f crc=c95f1ebd n=8 lo=0:50,92 hi=0:50,99
+write.p2.w6.h3 mm=0f crc=1bf17e60 n=24 lo=0:50,92 hi=0:52,99
+write.p2.w7.h1 mm=0f crc=722b9306 n=8 lo=0:50,92 hi=0:50,99
+write.p2.w7.h3 mm=0f crc=ce69da79 n=24 lo=0:50,92 hi=0:52,99
+write.p2.w8.h1 mm=0f crc=f911831c n=8 lo=0:50,92 hi=0:50,99
+write.p2.w8.h3 mm=0f crc=32f3298d n=24 lo=0:50,92 hi=0:52,99
+write.p2.w9.h1 mm=0f crc=4cc34aae n=12 lo=0:50,92 hi=0:50,103
+write.p2.w9.h3 mm=0f crc=13a4622a n=36 lo=0:50,92 hi=0:52,103
+write.p2.w31.h1 mm=0f crc=669fb872 n=32 lo=0:50,92 hi=0:50,123
+write.p2.w31.h3 mm=0f crc=0c682de1 n=96 lo=0:50,92 hi=0:52,123
+write.p3.w1.h1 mm=0f crc=081f5c77 n=4 lo=0:50,92 hi=0:50,95
+write.p3.w1.h3 mm=0f crc=cf8b123a n=12 lo=0:50,92 hi=0:52,95
+write.p3.w2.h1 mm=0f crc=71207d52 n=4 lo=0:50,92 hi=0:50,95
+write.p3.w2.h3 mm=0f crc=42283844 n=12 lo=0:50,92 hi=0:52,95
+write.p3.w3.h1 mm=0f crc=6f0e6caf n=4 lo=0:50,92 hi=0:50,95
+write.p3.w3.h3 mm=0f crc=1f557da4 n=12 lo=0:50,92 hi=0:52,95
+write.p3.w4.h1 mm=0f crc=a6bf6cfc n=8 lo=0:50,92 hi=0:50,99
+write.p3.w4.h3 mm=0f crc=4a2e216a n=24 lo=0:50,92 hi=0:52,99
+write.p3.w5.h1 mm=0f crc=74865f24 n=8 lo=0:50,92 hi=0:50,99
+write.p3.w5.h3 mm=0f crc=b69ced4a n=23 lo=0:50,92 hi=0:52,99
+write.p3.w6.h1 mm=0f crc=5d08c230 n=8 lo=0:50,92 hi=0:50,99
+write.p3.w6.h3 mm=0f crc=f4328e60 n=24 lo=0:50,92 hi=0:52,99
+write.p3.w7.h1 mm=0f crc=14a4c50e n=8 lo=0:50,92 hi=0:50,99
+write.p3.w7.h3 mm=0f crc=869a8608 n=24 lo=0:50,92 hi=0:52,99
+write.p3.w8.h1 mm=0f crc=ee220acd n=12 lo=0:50,92 hi=0:50,103
+write.p3.w8.h3 mm=0f crc=ff254eaa n=36 lo=0:50,92 hi=0:52,103
+write.p3.w9.h1 mm=0f crc=32bae7b8 n=12 lo=0:50,92 hi=0:50,103
+write.p3.w9.h3 mm=0f crc=ecd56f88 n=36 lo=0:50,92 hi=0:52,103
+write.p3.w31.h1 mm=0f crc=8d46a91a n=31 lo=0:50,92 hi=0:50,123
+write.p3.w31.h3 mm=0f crc=5365078f n=96 lo=0:50,92 hi=0:52,123
+write.edge.bottom crc=05c5df28 n=158 lo=0:396,300 hi=0:403,319
+write.edge.right crc=79826abf n=36 lo=0:10,316 hi=0:13,7
+rt.p0 crc=4f7a623e n=0
+rt.p1 crc=4f7a623e n=0
+rt.p2 crc=4f7a623e n=0
+rt.p3 crc=4f7a623e n=0
+read.m1.p3 buf=33372a0d
+write.m1.p3 crc=8fafce8a n=142 lo=3:195,0 hi=3:203,15
+stubs hit total=0
+PASSED
