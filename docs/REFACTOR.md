@@ -1954,6 +1954,51 @@ has a CODE.1 counterpart, and names/CODE1.csv has no `view_` / `world_` function
 - *Gates.* Gate b PASS in both programs (data layout identical; allow-list 107 entries, +1); tests: modular 173 ok,
   reference 165 ok (8 modular-only skipped), IMPL=c 173 ok, `make cref` 69 / 69, `make test-slow` 4 ok, coverage gate OK.
 
+**Status: 3.7 (branch `refactor-s37`).** The engine's view code no longer writes the game's map; 3 functions changed
+(CODE.2 `view_cast`, `pf_video_set_plane_mask` (unchanged code, its gate-b extent holds the new helper),
+`view_render_frame`), 1 made; CODE.1 has no 3D view (nothing there).
+- *Cast result.* `view_cast` (`src/engine/view/x86/raycast.asm`, assembled by the original WASM as before) leaves the
+  cells its rays cross in the engine-owned bit set `g_view_cast_cells` (bit n = cell n, 128 x 128 bits;
+  `src/engine/view/x86/castcell.asm`, object `castcell` behind `sprops`): its clear loop clears bits 0 .. width *
+  height - 1 of the set (`btr`, the same 8 bytes as the original `and byte ptr [ebx*2 + g_level_map], 0xbf`) and the
+  ten `or word ptr [.. + g_level_map], 0x440` of the hit routines became `call L_cast_mark_cell` + 4 `nop` (the same 9
+  bytes), a 15-byte helper that sets the bit of `s_cast_cell_index` (at all ten places the ORed word was the one at
+  2 * `s_cast_cell_index`), placed in the 15 alignment bytes behind the module's code: no other byte of the module
+  moves, the `org` record layout is untouched.  STANDIN: the bit set lies in the code segment like the queue slots of
+  3.2b (as uninitialised C data it would move the stack and the heap by 2 KB); back to static data with the layout
+  clean-up.
+- *Applied by the game.* `level_apply_view_cells` (`src/game/level/viewmark.c`, object `viewmark` behind the game
+  code objects): for each of the width * height cells, clear bit 6, then set 0x440 if the cell's bit is set - the same
+  words as the original's clear-all-then-OR (the OR is idempotent, the cells independent: duplicates, the map edge,
+  the view inside a wall give what the original gives).  Called by the "step and render" wrapper `view_render_frame`
+  between `view_render_scene` and `world_step`.  The application point was checked: inside the cast nothing reads
+  bits 6 / 10 (the cast tests 0x3f, 0x80, 0x100, 0x200, 0x800, 0x1000, 0xc000; `level_door_open_state` and
+  `level_cell_object_facing` read the column object lists, not the map); after it the scene half (plane table, sky /
+  ceiling, floor, decals) neither reads nor writes the map; `view_cast` has no caller besides `view_render_scene`
+  (wizard eye, automap, mirror and the other rule sites all redraw through `view_render_frame`), and no interrupt
+  handler reads the map (isr_shared.csv).  So applying at the wrapper is applying right after the cast.
+- *Tests.* Before (reference, committed first): `view1` extended - the bit 6 / bit 10 planes after every frame as
+  well as after the cast, a position inside a wall on levels 0, 1 and 19, the monster wake-up (`fk_v_wake`: monster 0
+  made an ambient sleeper at cells in view / out of view, within and beyond 4 cells; the in-view near cells wake) and
+  a walk through the main loop on level 2 with the bit planes and the automap cells (`automap_build_cells`) after it;
+  `cast` extended with the view inside walls and on cells of the open map edge.  After: cast, view1, rstep1, hud2,
+  mon1, step1 and the whole suite green on the modular build with the reference's expected files.  The drivers see
+  "the cast" as view_cast + level_apply_view_cells under `TEST_MODULAR` (`t_cast.c`, `tests/fake/view/view_fk.c`;
+  `relink.py` now passes `-dTEST_MODULAR` to the fakes in the modular configuration, as testrun.py does for the
+  drivers; manifest `newlink=src/game/level/viewmark.c` for cast).  Broken once: 0x400 instead of 0x440 made cast,
+  view1 and rstep1 DIFF; the application after `world_step` made view1's wake-up lines DIFF.
+- *Found.* The cast's walls lines depended on the test program's data layout (the direct scaler reads an
+  uninitialised stack slot, B154): the fake `res_get` of t_cast returns with ecx = 0, which fixes one case; near.f200
+  keeps the dependence (the slot then holds a pointer into the driver's tile memory; its line changed with the driver,
+  not with the step).  view1's dump prints the distance from `g_automap_cells` to the library's `___Argc`, which
+  includes the paragraph alignment behind `_DATA`: the modular program has 8 bytes of `_DATA` more than the reference,
+  and view_fk.c holds 4 bytes of padding so that both round to the same paragraph.  Gate b does not compare the code
+  of a42620 ahead of its first public symbol (the local hit routines, where the ten ORs were): the change is
+  certified there by the tests only.  Original defects B154 (uninitialised scaler start position), B155 (0-cell map).
+- *Gates.* Gate b PASS in both programs (data layout identical; CODE.2 0 different, 93 allowed to differ; allow-list 110
+  entries, +3); tests: modular 173 ok, reference 165 ok (8 modular-only skipped), IMPL=c 173 ok, `make cref` 69 / 69,
+  `make test-slow` 4 ok, coverage gate OK.
+
 **Status: 3.8 (branch `refactor-s38`).** The sprite loader and the allocator no longer reach upward by name; 6
 functions changed (3 per program: `res_sprite_load`, `lzss_put_byte`, `mem_alloc`), 2 + 2 made per program.
 - *Sprite loader.* `res_sprite_load` and the LZSS callback `lzss_put_byte` call two hooks of the program,

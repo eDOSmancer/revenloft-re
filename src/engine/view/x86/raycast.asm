@@ -7,8 +7,10 @@
 ; Data flow: view_cast fills g_view_columns, one 0x1c-byte record per screen column (dwords: +4 and +8 texture ids,
 ; 0x93 = nothing hit; +0xc flag, 1 = see-through; +0x10 position along the wall; +0x14 map cell; +0x18 shade; the
 ; wall height comes from view_hit_column_height); view_draw_walls turns the records into pixels with the precompiled
-; column scaler code that SINTAB.DAT provides (g_sintab_*, called through a pointer). Map cell words (g_level_map)
-; get bit 6 "in view" and bit 10 "seen" set for every cell a ray hits; view_cast clears all "in view" bits first.
+; column scaler code that SINTAB.DAT provides (g_sintab_*, called through a pointer). The cells the rays cross are
+; left in the bit set g_view_cast_cells (castcell.asm; view_cast clears the bits of all map cells first); the game
+; sets bit 6 "in view" and bit 10 "seen" of those cells in its map from it (step 3.7 of docs/REFACTOR.md 6.4: the
+; original wrote both bits into g_level_map here; level_apply_view_cells, src/game/level/viewmark.c).
 ; Ray positions are 32-bit fixed point with 16 fractional bits (the high word is the map cell); the facing is in
 ; degrees (0..359) and the sine table g_sintab_block_a has one entry per degree.
 ; Instructions written as `db` are encodings the original assembler chose and WASM does not (comment: the instruction).
@@ -40,6 +42,7 @@ extrn g_view_scale_table:byte
 extrn g_view_columns:byte
 extrn g_tile_data_ptr:byte
 extrn g_level_map:byte
+extrn g_view_cast_cells:byte
 extrn g_ray_max_depth:byte
 extrn g_ray_aux_x:byte
 extrn g_ray_aux_y:byte
@@ -415,7 +418,11 @@ L_00042c39:
     test word ptr [esi + g_level_map], 0x3f
     jne short L_00042c89
 L_00042c46:
-    or word ptr [esi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [esi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
 L_00042c4f:
     mov eax, dword ptr [g_ray_aux_offset]
     add dword ptr [g_ray_aux_x], eax
@@ -436,7 +443,11 @@ L_00042c89:
     test word ptr [esi + g_level_map], 0x800
     jne short L_00042c46
 L_00042ca0:
-    or word ptr [esi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [esi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     movzx eax, word ptr [esi + g_level_map]
     push eax
     and eax, 0x200
@@ -614,7 +625,11 @@ L_00042d23:
     test word ptr [edi + g_level_map], 0x3f
     jne short L_00042d73
 L_00042d30:
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
 L_00042d39:
     mov eax, dword ptr [g_ray_step_b]
     add dword ptr [g_ray_aux_y], eax
@@ -635,7 +650,11 @@ L_00042d73:
     test word ptr [edi + g_level_map], 0x800
     jne short L_00042d30
 L_00042d8a:
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     movzx eax, word ptr [edi + g_level_map]
     push eax
     and eax, 0x200
@@ -769,7 +788,7 @@ L_00042f4c:
     nop
 ; Local helper of the ray caster: the ray has crossed a VERTICAL grid line (x step). Computes the position along the
 ; wall (g_ray_x bits 4..9 or mirrored when the ray runs towards -x), gets the wall height with
-; view_hit_column_height, sets the in-view and seen bits (0x440) of the cell in g_level_map, extracts the two top
+; view_hit_column_height, records the cell as crossed (L_cast_mark_cell), extracts the two top
 ; bits (14, 15) of the cell word (wall kind), and for cells with the special flag 0x100 (a door or illusion at the
 ; cell) works out the sub-cell door position and visibility; finally fills the column record (texture ids, height,
 ; cell, shade).
@@ -797,7 +816,11 @@ L_00042fc2:
     mov dword ptr [ebp - 0x10], 0
     mov edi, dword ptr [s_cast_cell_index]
     shl edi, 1
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
@@ -822,7 +845,11 @@ L_00042fc2:
 L_00043049:
     mov edi, dword ptr [s_cast_cell_index]
     shl edi, 1
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     test word ptr [edi + g_level_map], 0x1000
     je short L_00043085
     cmp dword ptr [ebp - 0x10], 0
@@ -907,7 +934,11 @@ L_0004315c:
     mov dword ptr [ebp - 0x10], 0
     mov edi, dword ptr [s_cast_cell_index]
     shl edi, 1
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
@@ -930,7 +961,11 @@ L_0004315c:
 L_000431da:
     mov edi, dword ptr [s_cast_cell_index]
     shl edi, 1
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     test word ptr [edi + g_level_map], 0x1000
     je short L_00043216
     cmp dword ptr [ebp - 0x10], 0
@@ -987,7 +1022,7 @@ L_000432ae:
     ret
     nop
 ; Local helper of the ray caster: handles a ray that meets a thin door leaf standing inside a cell, seen on a
-; vertical grid line (the door edge is offset by s_door_edge_hi). Marks the cell as in view / seen, asks
+; vertical grid line (the door edge is offset by s_door_edge_hi). Records the cell as crossed, asks
 ; view_hit_column_height for the height of the leaf and fills the column record.
 L_000432b4:
     enter 0, 0
@@ -1013,7 +1048,11 @@ L_000432f6:
     and esi, 0xfc0
     mov edi, dword ptr [s_cast_cell_index]
     shl edi, 1
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
@@ -1085,7 +1124,11 @@ L_000433fe:
     and esi, 0xfc0
     mov edi, dword ptr [s_cast_cell_index]
     shl edi, 1
-    or word ptr [edi + g_level_map], 0x440
+    call L_cast_mark_cell    ; step 3.7: was or word ptr [edi + g_level_map], 0x440 (the same 9 bytes)
+    nop
+    nop
+    nop
+    nop
     movzx eax, word ptr [edi + g_level_map]
     and eax, 0xc000
     shr eax, 0xe
@@ -1132,7 +1175,8 @@ L_000434bd:
     ret
     xchg ebx, ebx
 ; view_cast - casts one ray for every screen column and fills the column records.
-; No stack args; reads the party position and facing. Clears the "in view" bit (0x40) of all map cells, derives the
+; No stack args; reads the party position and facing. Clears the bits of all map cells in g_view_cast_cells (the
+; original cleared the "in view" bit 0x40 of the cells in g_level_map), derives the
 ; camera vectors g_view_cos / g_view_sin from the facing, offsets the ray origin by g_view_scale along the view
 ; direction (the eye sits behind the party position), stores the origin cell and the sub-cell fractions in
 ; g_view_scratch_c6f4 and the ray globals, sets the maximum ray depth to 0x800 and runs the caster. Caller:
@@ -1149,7 +1193,8 @@ view_cast:
     mov ebx, 0
     mov ecx, dword ptr [s_map_cell_count]
 L_000434ec:
-    and byte ptr [ebx*2 + g_level_map], 0xbf
+    btr dword ptr [g_view_cast_cells], ebx    ; step 3.7: was and byte ptr [ebx*2 + g_level_map], 0xbf (the same 8 bytes)
+    nop
     inc ebx
     dec ecx
     jne short L_000434ec
@@ -1514,6 +1559,18 @@ pf_video_set_plane_mask:
     out dx, ax
     pop dx
     leave
+    ret
+; Local helper of the ray caster (step 3.7 of docs/REFACTOR.md 6.4; not in the original, it fills the 15 bytes of
+; alignment behind the module's code): records that the ray crossed the cell s_cast_cell_index, by setting its bit in
+; g_view_cast_cells (src/engine/view/x86/castcell.asm).  Called at the ten places where the original ORed 0x440 ("in
+; view", "seen") into the cell's map word; at each of them the word was the one at 2 * s_cast_cell_index (esi or edi).
+; Keeps every register; the flags are changed (no caller reads the flags the OR left).  The game applies the set to
+; its map after the cast (level_apply_view_cells).
+L_cast_mark_cell:
+    push eax
+    mov eax, dword ptr [s_cast_cell_index]
+    bts dword ptr [g_view_cast_cells], eax
+    pop eax
     ret
 _TEXT ends
 end

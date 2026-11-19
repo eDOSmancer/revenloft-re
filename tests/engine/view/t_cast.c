@@ -59,6 +59,15 @@ extern void view_cast(void), view_draw_walls(void), pf_video_set_plane_mask(int)
 extern void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *vrow, int *cx, int *cy);
 extern int g_see_illusions_count; extern unsigned short g_view_far_shade;
 
+/* the cast as the reference does it: in the modular build (step 3.7) view_cast leaves the crossed cells in
+   g_view_cast_cells and the game applies them to the map (level_apply_view_cells, linked by the manifest's newlink=) */
+#ifdef TEST_MODULAR
+extern void level_apply_view_cells(void);
+static void cast(void) { view_cast(); level_apply_view_cells(); }
+#else
+static void cast(void) { view_cast(); }
+#endif
+
 /* ---- fixtures: everything a42620 and the three a45680 helpers read */
 #define W 16
 #define H 12
@@ -234,7 +243,7 @@ static void cast_case(const char *id, int x, int y, int f, int pick)
     for (k = 0; k < W * H; k++) g_level_map[k] = base_map[k];
     g_party_x = x; g_party_y = y; g_party_facing = f; ndoor = nobj = 0; lg_reset(); *(int *)g_pad_0005bf34 = 0;
     memcpy(before, g_level_map, sizeof before);
-    view_cast();
+    cast();
     for (k = 0; k < W * H; k++) if ((g_level_map[k] & ~0x440) != (before[k] & ~0x440)) other++;
     if (other) { bad++; t_line("%s other map bits changed in %d cells", id, other); }
     cc = t_crc(0, g_view_columns, sizeof g_view_columns);
@@ -327,20 +336,20 @@ int main(void)
     { unsigned long c1 = 0, c2 = 0, c3 = 0; int k2;
       for (f = 0; f < 360; f += 3) {
           for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2];
-          g_party_x = C(6); g_party_y = C(6); g_party_facing = f; view_cast();
+          g_party_x = C(6); g_party_y = C(6); g_party_facing = f; cast();
           c1 = t_crc(c1, g_view_columns, sizeof g_view_columns);
           for (k2 = 0; k2 < W * H; k2++) { c2 = t_crc_long(c2, g_level_map[k2] & 0x40); c3 = t_crc_long(c3, g_level_map[k2] & 0x400); }
       }
       t_line("sweep cols=%08lx inview=%08lx seen=%08lx", c1, c2, c3); }
     /* bit 10 accumulates over casts and is never cleared; bit 6 is cleared by every cast */
     { int k2; for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2];
-      for (f = 0; f < 360; f += 90) { g_party_x = C(7); g_party_y = C(5); g_party_facing = f; view_cast(); }
+      for (f = 0; f < 360; f += 90) { g_party_x = C(7); g_party_y = C(5); g_party_facing = f; cast(); }
       grid(w + 0, 0x400); t_line("accum seen n=%d", count(0x400)); t_line("accum inview n=%d", count(0x40)); }
     /* the early return: unreachable from a real position (s_cast_last_* are never stored); facing -1 at 0,0 */
-    { int k2; unsigned long c0; g_party_x = C(7); g_party_y = C(5); g_party_facing = 90; view_cast(); c0 = t_crc(0, g_view_columns, sizeof g_view_columns);
-      g_party_x = 0; g_party_y = 0; g_party_facing = -1; view_cast();
+    { int k2; unsigned long c0; g_party_x = C(7); g_party_y = C(5); g_party_facing = 90; cast(); c0 = t_crc(0, g_view_columns, sizeof g_view_columns);
+      g_party_x = 0; g_party_y = 0; g_party_facing = -1; cast();
       t_line("cache columns kept=%d inview n=%d", c0 == t_crc(0, g_view_columns, sizeof g_view_columns), count(0x40));
-      g_doors_moving[0] = 1; view_cast(); g_doors_moving[0] = 0;
+      g_doors_moving[0] = 1; cast(); g_doors_moving[0] = 0;
       t_line("cache.doors columns kept=%d inview n=%d", c0 == t_crc(0, g_view_columns, sizeof g_view_columns), count(0x40));
       for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2]; }
 

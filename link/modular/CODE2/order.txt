@@ -178,6 +178,7 @@ c    engtick  src/engine/core/engtick.c                    -3s -ox -oe -ot -w0
 c    inqueue  src/engine/input/queue.c                     -3s -ox -oe -ot -w0
 asm  qslots   src/engine/input/qslots.asm                  -3p -mf -c
 c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
+asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s
 c    clock2   src/game/clock/clock.c                       -3s -ox -oe -oa -ot -w0
@@ -206,4 +207,5 @@ c    menu     src/game/ui/menu.c                           -3s -ox -oe -oa -ot -
 c    movepane src/game/ui/movepanel.c                      -3s -ox -oe -oa -ot -w0
 c    spellpan src/game/ui/spellpanel.c                     -3s -ox -oe -oa -ot -w0
 c    interact src/game/world/interact.c                    -3s -ox -oe -oa -ot -w0
+c    viewmark src/game/level/viewmark.c                    -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0

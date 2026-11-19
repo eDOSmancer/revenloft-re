@@ -122,6 +122,9 @@ CODE2:save_read                    3.5  svgame1        # through struct save_ima
 CODE2:save_update_fixture_flag     3.5  svgame4        # unchanged; gate b's extent holds the body of save_read (WCC386 placed it behind this function)
 CODE2:save_write                   3.5  svgame1        # through struct save_image / save_fmt_write
 CODE2:view_render_frame            3.6  hud2,rstep1,view1  # step and render: view_render_scene + world_step + view_render_finish
+CODE2:pf_video_set_plane_mask      3.7  cast           # unchanged; its extent now holds L_cast_mark_cell, appended behind it in the alignment bytes of a42620
+CODE2:view_cast                    3.7  cast,view1     # clears the crossed-cell bits (g_view_cast_cells), not bit 6 of the map; the ten ORs of the hit routines (ahead of its extent) call L_cast_mark_cell
+CODE2:view_render_frame            3.7  view1,rstep1,hud2  # applies the cast's crossed cells to the map (level_apply_view_cells) before world_step
 lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
 mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
 res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
