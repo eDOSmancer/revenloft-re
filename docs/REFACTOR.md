@@ -1572,8 +1572,8 @@ configurations.
 - *Tests.* Manifests name source files (`link=src/...`) or functions; `make test CONFIG=modular`; drivers under
   `tests/<layer>/<area>/`, fakes under `tests/fake/{irq,mouse,script}/`. Five tests observed absolute addresses of
   constants (a fake logged a file-name pointer as an int, a region CRC included string and code pointers); they
-  were made layout-independent and their expected files regenerated from the exact build. Results: see
-  `docs/refactor/phase2-log.md`.
+  were made layout-independent and their expected files regenerated from the exact build. Results (with game
+  data): 98 ok on exact, 98 ok on modular; details in `docs/refactor/phase2-log.md`.
 
 From here on the modular build is the product and the exact build (tag `phase2`) is the reference.
 

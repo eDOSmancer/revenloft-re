@@ -66,3 +66,13 @@ Working notes of the phase, in the order the work was done; the result is summar
 - 5 expected files regenerated from the exact build (item, ui1, spbk1, rest1, opts1): their tests observed absolute
   addresses of constants (a fake logged pal_load's file-name pointer as an int; t_item's region CRC included string
   and function pointers), which the modular link places elsewhere.  Both now observe layout-independent values.
+
+## Exit results (tag `phase2`)
+
+- clean clone: `make exact` both SHA-1 OK; `make modular` gate b PASS for both programs (CODE.2: 790 functions, 531
+  data objects, 301 constants equivalent; data layout identical; empty allow-list); `make names-check` OK.
+- `make test` with game data: exact 98 ok (445 s), `CONFIG=modular` 98 ok (456 s).
+- mutation (sample: lzss, dice, strm, item, both programs): 64 of 64 mutants killed; the full run was done at
+  `phase1` on the same objects.
+- `tools/refactor/isrshared.py` reads modules through the fragment reader and reproduces `isr_shared.csv` byte for
+  byte.
