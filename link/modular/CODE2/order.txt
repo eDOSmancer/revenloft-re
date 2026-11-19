@@ -4,26 +4,26 @@
 #    modules, the uncut modules, the assembler files, the C library - in the original link order (this keeps
 #    the data layout of the exact build)
 lib  istable  CLIB3S.LIB
-c    m10010   src/CODE2/m10010.c                           -3s -ox -oe -oa -ot -w0
+c    m10010   src/game/script/trigger.c                    -3s -ox -oe -oa -ot -w0
 asm  xib      src/platform/dos/xib.asm                     -3p -c
-c    m106c0   src/CODE2/m106c0.c                           -3s -ox -oe -oa -ot -j -w0
+c    d106c0   src/game/ui/automap_data.c                   -3s -ox -oe -oa -ot -j -w0
 c    m13810   src/res/sintab.c                             -3s -ox -oe -ot -w0
-c    m13a78   src/CODE2/m13a78.c                           -3s -ox -oe -oa -ot -j -w0
-c    m186c4   src/CODE2/m186c4.c                           -3s -ox -oe -oa -ot -w0
-c    m1c704   src/CODE2/m1c704.c                           -3s -ox -oe -oa -ot -w0
-c    m1ea90   src/CODE2/m1ea90.c                           -3s -ox -oe -ot -w0
-c    m1eee0   src/CODE2/m1eee0.c                           -3s -ox -oe -oa -ot -w0
+c    d13a78   src/game/ui/menu_data.c                      -3s -ox -oe -oa -ot -j -w0
+c    d186c4   src/game/spells/cast_data.c                  -3s -ox -oe -oa -ot -w0
+c    d1c704   src/game/combat/combat_data.c                -3s -ox -oe -oa -ot -w0
+c    d1ea90   src/game/ui/credits_data.c                   -3s -ox -oe -ot -w0
+c    d1eee0   src/game/ui/inventory_data.c                 -3s -ox -oe -oa -ot -w0
 c    d231dc   src/engine/cine/player_data.c                -3s -ox -oe -oa -ot -w0
-c    m23f70   src/CODE2/m23f70.c                           -3s -ox -oe -oa -ot -j -w0
+c    m23f70   src/game/script/dialogue.c                   -3s -ox -oe -oa -ot -j -w0
 c    m26810   src/res/gamedata.c                           -3s -ox -oe -oa -ot -w0
-c    m270ac   src/CODE2/m270ac.c                           -3s -ox -oe -ot -w0
-c    m28d90   src/CODE2/m28d90.c                           -3s -ox -oe -oa -ot -j -w0
+c    d270ac   src/game/level/load_data.c                   -3s -ox -oe -ot -w0
+c    d28d90   src/game/ui/frontend_data.c                  -3s -ox -oe -oa -ot -j -w0
 c    d29c80   src/engine/input/mouse_data.c                -3s -ox -oe -oa -ot -w0
-c    m2af90   src/CODE2/m2af90.c                           -3s -ox -oe -oa -ot -w0
-c    m2c0c0   src/CODE2/m2c0c0.c                           -3s -ox -oe -oa -ot -w0
-c    m307e8   src/CODE2/m307e8.c                           -3s -ox -oe -oa -ot -w0
-c    m32e40   src/CODE2/m32e40.c                           -3s -ox -oe -oa -ot -w0
-c    m33df0   src/CODE2/m33df0.c                           -3s -ox -oe -ot -w0
+c    d2af90   src/game/monster/monster_data.c              -3s -ox -oe -oa -ot -w0
+c    d2c0c0   src/app/code2/main_data.c                    -3s -ox -oe -oa -ot -w0
+c    d307e8   src/game/world/interact_data.c               -3s -ox -oe -oa -ot -w0
+c    d32e40   src/game/ui/spellpanel_data.c                -3s -ox -oe -oa -ot -w0
+c    d33df0   src/game/items/use_data.c                    -3s -ox -oe -ot -w0
 asm  a373e7   src/engine/gfx/x86/misc.asm                  -3p -mf -c
 lib  cmp386   CLIB3S.LIB
 c    d37d20   src/engine/audio/sfx_data.c                  -3s -ox -oe -ot -w0
@@ -31,7 +31,7 @@ c    d38210   src/engine/audio/music_data.c                -3s -ox -oe -oa -ot -
 c    d390d0   src/engine/gfx/draw_data.c                   -3s -ox -oe -ot -w0
 asm  a39922   src/platform/dos/vga_modex.asm               -3p -mf -c
 c    d3ac80   src/engine/view/sprites_data.c               -3s -ot -d2 -oe -s -w0
-c    m3c800   src/CODE2/m3c800.c                           -3s -ot -d2 -oe -s -w0
+c    d3c800   src/game/party/move_data.c                   -3s -ot -d2 -oe -s -w0
 c    d3e340   src/engine/core/sys_data.c                   -3s -ox -oe -oa -ot -w0
 c    d3f960   src/engine/gfx/text_data.c                   -3s -ox -oe -oa -ot -w0
 c    d40700   src/platform/dos/irq_data.c                  -3s -ox -oe -ot -w0
@@ -137,13 +137,16 @@ lib  ftell    CLIB3S.LIB
 lib  remove   CLIB3S.LIB
 lib  seg386   CLIB3S.LIB
 # 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
+c    dice     src/core/dice.c                              -3s -ox -oe -oa -ot -w0
 c    strconv  src/core/strconv.c                           -3s -ox -oe -oa -ot -w0
 c    irq      src/platform/dos/irq.c                       -3s -ox -oe -ot -w0
 c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0
 c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
+c    printer  src/platform/dos/printer.c                   -3s -ox -oe -oa -ot -j -w0
 c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
 c    sprite   src/res/sprite.c                             -3s -ox -oe -oa -ot -w0
+c    strings  src/res/strings.c                            -3s -ox -oe -oa -ot -w0
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
 c    player   src/engine/cine/player.c                     -3s -ox -oe -oa -ot -w0
@@ -158,7 +161,33 @@ c    mouse    src/engine/input/mouse.c                     -3s -ox -oe -oa -ot -
 c    msgbox   src/engine/ui/msgbox.c                       -3s -ox -oe -oa -ot -w0
 c    pagestac src/engine/ui/pagestack.c                    -3s -ox -oe -oa -ot -w0
 c    decal    src/engine/view/decal.c                      -3s -ot -d2 -oe -s -w0
+c    frame    src/engine/view/frame.c                      -3s -ox -oe -oa -ot -w0
 c    sky      src/engine/view/sky.c                        -3s -ot -d2 -oe -s -w0
 c    sprites  src/engine/view/sprites.c                    -3s -ot -d2 -oe -s -w0
+c    clock2   src/game/clock/clock.c                       -3s -ox -oe -oa -ot -w0
+c    combat   src/game/combat/combat.c                     -3s -ox -oe -oa -ot -w0
+c    missile  src/game/combat/missile.c                    -3s -ox -oe -oa -ot -w0
+c    use      src/game/items/use.c                         -3s -ox -oe -ot -w0
+c    load     src/game/level/load.c                        -3s -ox -oe -ot -w0
+c    rules    src/game/level/rules.c                       -3s -ox -oe -oa -ot -w0
+c    monster  src/game/monster/monster.c                   -3s -ox -oe -oa -ot -w0
+c    advance  src/game/party/advance.c                     -3s -ox -oe -oa -ot -w0
+c    move     src/game/party/move.c                        -3s -ot -d2 -oe -s -w0
+c    movement src/game/party/movement.c                    -3s -ox -oe -oa -ot -w0
+c    party    src/game/party/party.c                       -3s -ox -oe -oa -ot -w0
+c    rest     src/game/party/rest.c                        -3s -ox -oe -oa -ot -j -w0
+c    save     src/game/save/save.c                         -3s -ox -oe -oa -ot -j -w0
+c    book     src/game/spells/book.c                       -3s -ox -oe -oa -ot -j -w0
+c    cast     src/game/spells/cast.c                       -3s -ox -oe -oa -ot -w0
 c    cine_end src/game/story/cine_end.c                    -3s -ox -oe -oa -ot -w0
+c    events   src/game/story/events.c                      -3s -ox -oe -oa -ot -w0
+c    automap  src/game/ui/automap.c                        -3s -ox -oe -oa -ot -j -w0
+c    credits  src/game/ui/credits.c                        -3s -ox -oe -ot -w0
+c    frontend src/game/ui/frontend.c                       -3s -ox -oe -oa -ot -j -w0
+c    hud      src/game/ui/hud.c                            -3s -ox -oe -oa -ot -w0
+c    inventor src/game/ui/inventory.c                      -3s -ox -oe -oa -ot -w0
+c    menu     src/game/ui/menu.c                           -3s -ox -oe -oa -ot -j -w0
 c    movepane src/game/ui/movepanel.c                      -3s -ox -oe -oa -ot -w0
+c    spellpan src/game/ui/spellpanel.c                     -3s -ox -oe -oa -ot -w0
+c    interact src/game/world/interact.c                    -3s -ox -oe -oa -ot -w0
+c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0

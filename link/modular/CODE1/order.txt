@@ -4,11 +4,11 @@
 #    modules, the uncut modules, the assembler files, the C library - in the original link order (this keeps
 #    the data layout of the exact build)
 lib  istable  CLIB3S.LIB
-c    m10010   src/CODE1/m10010.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d10010   src/app/code1/main_data.c                    -3s -s -of+ -ot -d1+ -ol -w0
 asm  xib      src/platform/dos/xib.asm                     -3p -c
 c    d150c0   src/engine/gfx/cursor_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    d15880   src/engine/gfx/colormatch_data.c             -3s -s -of+ -ot -d1+ -ol -w0
-c    m15d90   src/CODE1/m15d90.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d15d90   src/game/chargen/equipment_data.c            -3s -s -of+ -ot -d1+ -ol -w0
 asm  a16060   src/platform/dos/mouse_cb.asm                -3p -mf -c
 lib  rand     CLIB3S.LIB
 c    d161c0   src/platform/dos/file_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
@@ -57,7 +57,7 @@ lib  memmax   CLIB3S.LIB
 lib  nmalloc  CLIB3S.LIB
 lib  nfree    CLIB3S.LIB
 asm  a1db80   src/res/x86/lzss.asm                         -3p -mf -c
-c    m1dde0   src/CODE1/m1dde0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    m1dde0   src/app/code1/tick_hook.c                    -3s -s -of+ -ot -d1+ -ol -w0
 lib  inp      CLIB3S.LIB
 lib  outp     CLIB3S.LIB
 lib  d_setvec CLIB3S.LIB
@@ -71,7 +71,7 @@ c    m1e190   src/res/packed.c                             -3s -s -of+ -ot -d1+ 
 lib  harderr  CLIB3S.LIB
 lib  atoi     CLIB3S.LIB
 asm  a1e3b4   src/thirdparty/ail/ail.asm                   -3p -mf -c
-c    m1ede0   src/CODE1/m1ede0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    m1ede0   src/app/code1/exit_hook.c                    -3s -s -of+ -ot -d1+ -ol -w0
 lib  prtf     3CSDL.A
 c    m1f750   src/thirdparty/ail/lx.c                      -3s -s -of+ -ot -d1+ -w0
 lib  crwdata  CLIB3S.LIB
@@ -115,6 +115,7 @@ lib  remove   CLIB3S.LIB
 lib  qwrite   CLIB3S.LIB
 lib  dosseg   CLIB3S.LIB
 # 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
+c    dice     src/core/dice.c                              -3s -s -of+ -ot -d1+ -ol -w0
 c    strconv  src/core/strconv.c                           -3s -s -of+ -ot -d1+ -ol -w0
 c    file     src/platform/dos/file.c                      -3s -s -of+ -ot -d1+ -ol -w0
 c    irq      src/platform/dos/irq.c                       -3s -s -of+ -ot -d1+ -ol -w0
@@ -134,3 +135,6 @@ c    text     src/engine/gfx/text.c                        -3s -s -of+ -ot -d1+ 
 c    mouse    src/engine/input/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0
 c    msgbox   src/engine/ui/msgbox.c                       -3s -s -of+ -ot -d1+ -ol -w0
 c    pagestac src/engine/ui/pagestack.c                    -3s -s -of+ -ot -d1+ -ol -w0
+c    chargen  src/game/chargen/chargen.c                   -3s -s -of+ -ot -d1+ -ol -w0
+c    equipmen src/game/chargen/equipment.c                 -3s -s -of+ -ot -d1+ -ol -w0
+c    main     src/app/code1/main.c                         -3s -s -of+ -ot -d1+ -ol -w0

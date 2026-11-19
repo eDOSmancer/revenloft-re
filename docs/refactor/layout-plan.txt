@@ -89,3 +89,54 @@ CODE2 m231dc engine/cine/player.c
 CODE1 a1e3b4 thirdparty/ail/ail.asm
 CODE2 a45680 thirdparty/ail/ail.asm
 CODE1 m1f750 thirdparty/ail/lx.c
+# ---- game ----
+CODE2 m10010 game/script/trigger.c
+CODE2 m106c0 game/ui/automap.c
+  pf_*     platform/dos/printer.c
+CODE2 m13a78 game/ui/menu.c
+  # the users of the string "COLORS" stay in one file (a literal used in two files is two constants)
+  spellbook_palette_* game/ui/menu.c
+  spellbook_* game/spells/book.c
+  spell_*  game/spells/book.c
+  rest_*   game/party/rest.c
+  # options_* stay in menu.c: two of them use "COLORS", and options_drag_palette jumps into the tail of the
+  # function ahead of it (cross-function tail merge: it needs its original neighbour)
+  save_*   game/save/save.c
+CODE2 m186c4 game/spells/cast.c
+  missile_* game/combat/missile.c
+CODE2 m1c704 game/combat/combat.c
+  advance_* game/party/advance.c
+CODE2 m1ea90 game/ui/credits.c
+CODE2 m1eee0 game/ui/inventory.c
+  # not cut: party, item and inventory functions expand each other inline (-oe)
+CODE2 m23f70 game/script/dialogue.c -
+CODE2 m270ac game/level/load.c
+CODE2 m28d90 game/ui/frontend.c
+CODE2 m2af90 game/monster/monster.c
+CODE2 m307e8 game/world/interact.c
+CODE2 m32e40 game/ui/spellpanel.c
+CODE2 m33df0 game/items/use.c
+CODE2 m3c800 game/party/move.c
+CODE1 m15d90 game/chargen/equipment.c
+# ---- app (and what main's modules hold of the other layers) ----
+CODE1 m10010 game/chargen/chargen.c app/code1/main_data.c
+  dice_*   core/dice.c
+  main     app/code1/main.c
+CODE1 m1dde0 app/code1/tick_hook.c
+CODE1 m1ede0 app/code1/exit_hook.c
+CODE2 m2c0c0 app/code2/main.c
+  view_set_facing game/party/movement.c
+  move_*   game/party/movement.c
+  quest_*  game/story/events.c
+  dice_*   core/dice.c
+  res_string_get res/strings.c
+  hud_*    game/ui/hud.c
+  ui_draw_stone_frame game/ui/hud.c
+  story_*  game/story/events.c
+  party_*  game/party/party.c
+  clock_*  game/clock/clock.c
+  level_*  game/level/rules.c
+  view_redraw_screen app/code2/main.c
+  # view_set_palette_set jumps into the tail of script_run_timed_triggers ahead of it: they stay neighbours
+  view_set_palette_set app/code2/main.c
+  view_*   engine/view/frame.c

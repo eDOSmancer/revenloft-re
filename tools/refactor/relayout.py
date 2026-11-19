@@ -211,8 +211,8 @@ def context(units_of_module, file, prog):
 def strip_comments_lead(t):
     """drop leading comment blocks / blank lines of a copied context item (the copy is a declaration, not prose)"""
     m = citems.mask(t); k = len(m) - len(m.lstrip())
-    k = t.rfind('\n', 0, k) + 1 if k else 0
-    return t[k:]
+    ls = t.rfind('\n', 0, k) + 1 if k else 0
+    return t[ls if not t[ls:k].strip() else k:]
 
 def build_files(plan):
     """{path: text} of every planned file"""
@@ -224,6 +224,15 @@ def build_files(plan):
         if kind == 'asm' or p['target'].endswith('.asm') or (p['defs'] == '-'):
             units[(prog, module)] = [Unit(prog, module, 0, citems.Item('whole', text, 0, []), p['target'])]
         else: units[(prog, module)] = assign(prog, module, text, p)
+    # a string literal used by functions of one module in two files becomes two constants (gate b: constants)
+    for key, us in units.items():
+        where = {}
+        for u in us:
+            if u.item.kind not in ('func', 'data'): continue
+            for lit in re.findall(r'"(?:[^"\\\n]|\\.)*"', u.item.text if '/*' not in u.item.text else re.sub(r'/\*.*?\*/', '', u.item.text, flags=re.S)):
+                where.setdefault(lit, {}).setdefault(u.target, []).append(u.item.names[0])
+        for lit, fs in where.items():
+            if len(fs) > 1: print('  warning: %s %s: string %s in %s' % (key[0], key[1], lit[:30], '; '.join('%s (%s)' % (f, ' '.join(n)) for f, n in fs.items())))
     files = {}
     for key, us in units.items():
         for u in us: files.setdefault(u.target, []).append(u)

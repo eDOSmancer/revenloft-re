@@ -180,6 +180,14 @@ class Build:
             if F != S and S in nxt and nxt[S][1] == F: self.cut[S] = min(self.cut.get(S, tgt), tgt)
         ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
         self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
+    def incode(self, addr, end):
+        """data in the code (not inside any function) by content: a table of relocated dwords as the symbols it points
+        to (a switch table), else the bytes up to and with the first NUL (a local array initialiser)"""
+        if addr in self.rel:
+            out = []
+            while addr < end and addr in self.rel: out.append(self.sym(self.rel[addr])); addr += 4
+            return ('table', tuple(out), 0)
+        x = self.bytes(addr, end - addr); q = x.find(0); return ('textconst', x[:q + 1] if q >= 0 else x, 0)
     def is_game(self, m): return m in self.game if self.game is not None else bool(GAME.match(m))
     def sym(self, addr):
         k = bisect.bisect_right(self.addrs, addr) - 1
@@ -214,17 +222,19 @@ class Build:
     def constants(self, allow=()):
         """Counter of the constants' contents, without those only allowed symbols refer to"""
         return Counter(x for k, (x, e) in self.items.items() if not (self.users[k] and self.users[k] <= set(allow)))
-    def target(self, addr):
-        """what a relocation to addr refers to: a constant by content, otherwise symbol + offset"""
+    def target(self, addr, frm=None):
+        """what a relocation to addr (in the symbol frm) refers to: a constant by content, data in the code by the
+        function it precedes (if that is frm) or else by content, otherwise symbol + offset"""
         for c0, c1 in self.const:
             if c0 <= addr < c1:
                 s = max(k for k in self.items if k <= addr); return ('const', self.items[s][0], addr - s)
+        n, off = self.sym(addr); end = None
         for b0, b1 in self.blobs:
-            if b0 <= addr < b1:
-                x = self.bytes(addr, b1 - addr); q = x.find(0); return ('textconst', x[:q + 1] if q >= 0 else x, 0)
-        n, off = self.sym(addr)
-        if n in self.cut and addr >= self.cut[n]:
-            k = bisect.bisect_right(self.addrs, addr); return (self.syms[k][1], addr - self.addrs[k])
+            if b0 <= addr < b1: end = b1
+        if end is None and n in self.cut and addr >= self.cut[n]: end = self.addrs[bisect.bisect_right(self.addrs, addr)]
+        if end is not None:
+            k = bisect.bisect_left(self.addrs, end); nxt = self.syms[k][1] if k < len(self.syms) else None
+            return self.incode(addr, end) + ((nxt, addr - end) if nxt is not None and nxt == frm else None,)
         return n, off
 
 FILL = (b'\x90', b'\x8b\xc0', b'\x8d\x40\x00', b'\x8d\x80\x00\x00\x00\x00', b'\x00')
@@ -236,7 +246,7 @@ def trim(code):
             if n >= len(f) and code[n - len(f):n] == f and n - len(f) > 0: n -= len(f); changed = True; break
     return n
 
-def show(t): return 'constant %r+%x' % (t[1][:60], t[2]) if t[0] in ('const', 'textconst') else '%s+%x' % t
+def show(t): return 'constant %r+%x' % (t[1][:60], t[2]) if t[0] in ('const', 'textconst', 'table') else '%s+%x' % t[:2]
 
 def compare_symbol(A, B, name):
     """None if equivalent, else a reason"""
@@ -250,7 +260,8 @@ def compare_symbol(A, B, name):
         ra = A.rel.get(a0 + i); rb = B.rel.get(b0 + i)
         if ra is not None or rb is not None:
             if ra is None or rb is None: return 'relocation at +0x%x on one side only' % i
-            sa = A.target(ra); sb = B.target(rb)
+            sa = A.target(ra, name); sb = B.target(rb, name)
+            if len(sa) == 4 and len(sb) == 4 and (sa[:3] == sb[:3] or sa[3] is not None and sa[3] == sb[3]): sa = sb   # data in the code
             if sa != sb and not (sa[0] == name and sb[0] == name and ra - a0 == rb - b0): return 'relocation at +0x%x: %s -> %s' % (i, show(sa), show(sb))
             i += 4; continue
         if x[i] != y[i]:
