@@ -1,0 +1,467 @@
+# vga1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver db2f10d8bbe0
+== mode
+mode.first3 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.first3 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=00 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.first3 vram-vs-zero crc=e20eea22 n=0
+mode.again3 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.again3 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=00 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.again3 vram crc=e20eea22 n=261119 lo=0:0,0 hi=1:409,191
+mode.keep83 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.keep83 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=00 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.keep83 vram crc=63ccb540 n=0
+mode.1 ret=0d info=ee02eec8004001ee st=0,1,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.1 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.1 vram crc=e20eea22 n=261179 lo=0:0,0 hi=3:204,255
+mode.81 ret=0d info=ee02eec8004001ee st=0,1,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.81 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.81 vram crc=57a12b03 n=0
+mode.0 ret=0d info=ee02eec8004001ee st=0,0,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.0 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.0 vram crc=e20eea22 n=261122 lo=0:0,0 hi=3:204,255
+mode.2 ret=0d info=ee02eec8004001ee st=0,2,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.2 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.2 vram crc=e20eea22 n=261165 lo=0:0,0 hi=3:204,255
+mode.4 ret=0d info=ee02eec8004001ee st=0,4,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.4 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.4 vram crc=e20eea22 n=261121 lo=0:0,0 hi=3:204,255
+mode.7f ret=0d info=ee02eec8004001ee st=0,127,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.7f bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.7f vram crc=e20eea22 n=261115 lo=0:0,0 hi=3:204,255
+mode.103 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.103 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=00 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.103 vram crc=e20eea22 n=261122 lo=0:0,0 hi=1:409,191
+mode.ff ret=0d info=ee02eec8004001ee st=0,127,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.ff bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.ff vram crc=098164d5 n=0
+mode.3 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.3 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=00 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.3 vram crc=e20eea22 n=261126 lo=0:0,0 hi=1:409,191
+mode.83 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.83 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=00 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.83 vram crc=64a6ccb8 n=0
+mode.perturb83 ret=0d info=ee02ee90014001ee st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+mode.perturb83 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=80 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.perturb83 vram crc=2becd565 n=0
+mode.perturb81 ret=0d info=ee02eec8004001ee st=0,1,0,4,2,255,80,200,base+0,psz=4000 rop=0
+mode.perturb81 bios=13 seq4=06 gc3=00 gc5=40 gc6=05 crtc9=01 14=00 17=e3 start=0000 lc=fe c7=1f
+mode.perturb81 vram crc=562dbac3 n=0
+== pages
+page.m3.0 st=0,3,0,4,2,255,80,400,base+0,psz=8000 rop=0
+page.m3.1 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+page.m3.2 st=0,3,2,4,2,255,80,400,base+10000,psz=8000 rop=0
+page.m3.3 st=0,3,3,4,2,255,80,400,base+18000,psz=8000 rop=0
+page.m3.101 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+page.m3.4 st=0,3,4,4,2,255,80,400,base+20000,psz=8000 rop=0
+page.m3.1ff st=0,3,255,4,2,255,80,400,base+7f8000,psz=8000 rop=0
+draw.m3.p0 crc=f4135cad n=15 lo=0:1,2 hi=0:3,6
+draw.m3.p1 crc=f76dc97a n=15 lo=1:1,2 hi=1:3,6
+draw.m3.p101 crc=f76dc97a n=15 lo=1:1,2 hi=1:3,6
+show.m3.0 start=0000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+show.m3.1 start=8000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+show.m3.2 start=0000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+show.m3.3 start=8000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+show.m3.101 start=8000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+show.m3.4 start=0000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+show.m3.1ff start=8000 st=0,3,1,4,2,255,80,400,base+8000,psz=8000 rop=0
+page.m1.0 st=0,1,0,4,2,255,80,200,base+0,psz=4000 rop=0
+page.m1.1 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+page.m1.2 st=0,1,2,4,2,255,80,200,base+8000,psz=4000 rop=0
+page.m1.3 st=0,1,3,4,2,255,80,200,base+c000,psz=4000 rop=0
+page.m1.101 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+page.m1.4 st=0,1,4,4,2,255,80,200,base+10000,psz=4000 rop=0
+page.m1.1ff st=0,1,255,4,2,255,80,200,base+3fc000,psz=4000 rop=0
+draw.m1.p0 crc=506eb69f n=15 lo=0:1,2 hi=0:3,6
+draw.m1.p1 crc=d9fe7358 n=15 lo=1:1,2 hi=1:3,6
+draw.m1.p2 crc=5cba5041 n=15 lo=2:1,2 hi=2:3,6
+draw.m1.p3 crc=ba9fa833 n=15 lo=3:1,2 hi=3:3,6
+draw.m1.p101 crc=d9fe7358 n=15 lo=1:1,2 hi=1:3,6
+show.m1.0 start=0000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+show.m1.1 start=4000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+show.m1.2 start=8000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+show.m1.3 start=c000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+show.m1.101 start=4000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+show.m1.4 start=0000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+show.m1.1ff start=c000 st=0,1,1,4,2,255,80,200,base+4000,psz=4000 rop=0
+== split
+split.m1.init lc=fe c7=1f c9=01 split=255
+split.m1.0 lc=00 c7=1f c9=01 split=0
+split.m1.1 lc=02 c7=1f c9=01 split=1
+split.m1.7f lc=fe c7=1f c9=01 split=127
+split.m1.80 lc=00 c7=1f c9=01 split=128
+split.m1.c8 lc=90 c7=1f c9=01 split=200
+split.m1.ff lc=fe c7=1f c9=01 split=255
+split.m1.100 lc=00 c7=1f c9=41 split=256
+split.m1.1ff lc=fe c7=1f c9=41 split=511
+split.m1.200 lc=00 c7=1f c9=01 split=512
+split.m1.3ff lc=fe c7=1f c9=41 split=1023
+split.m1.keep lc=aa c7=1f c9=bf st=0,1,0,4,2,85,80,200,base+0,psz=4000 rop=0
+split.m1.keep0 lc=54 c7=1f c9=00
+split.m3.init lc=fe c7=1f c9=00 split=255
+split.m3.0 lc=00 c7=1f c9=00 split=0
+split.m3.1 lc=02 c7=1f c9=00 split=1
+split.m3.7f lc=fe c7=1f c9=00 split=127
+split.m3.80 lc=00 c7=1f c9=00 split=128
+split.m3.c8 lc=90 c7=1f c9=00 split=200
+split.m3.ff lc=fe c7=1f c9=00 split=255
+split.m3.100 lc=00 c7=1f c9=40 split=256
+split.m3.1ff lc=fe c7=1f c9=40 split=511
+split.m3.200 lc=00 c7=1f c9=00 split=512
+split.m3.3ff lc=fe c7=1f c9=40 split=1023
+split.m3.keep lc=aa c7=1f c9=bf st=0,3,0,4,2,85,80,400,base+0,psz=8000 rop=0
+split.m3.keep0 lc=54 c7=1f c9=00
+== pal
+pal.f0.c0 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f0.c1 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f0.c2 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f0.c3 dac=2cc1ee7b changed=3 lo=0 hi=2
+pal.f0.c4 dac=2cc1ee7b changed=3 lo=0 hi=2
+pal.f0.cbf dac=e1682c1f changed=187 lo=0 hi=188
+pal.f0.cc0 dac=5d8ccc10 changed=190 lo=0 hi=191
+pal.f0.cc1 dac=5d8ccc10 changed=190 lo=0 hi=191
+pal.f0.c180 dac=bf7463b3 changed=377 lo=0 hi=383
+pal.f0.c2ff dac=6bb859ab changed=753 lo=0 hi=764
+pal.f0.c300 dac=08d7a462 changed=756 lo=0 hi=767
+pal.f1.c0 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f1.c1 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f1.c2 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f1.c3 dac=5a389071 changed=3 lo=3 hi=5
+pal.f1.c4 dac=5a389071 changed=3 lo=3 hi=5
+pal.f1.cbf dac=d03dc81e changed=187 lo=3 hi=191
+pal.f1.cc0 dac=967627a3 changed=190 lo=3 hi=194
+pal.f1.cc1 dac=967627a3 changed=190 lo=3 hi=194
+pal.f200.c0 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f200.c1 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f200.c2 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f200.c3 dac=bf629c1a changed=3 lo=600 hi=602
+pal.f200.c4 dac=bf629c1a changed=3 lo=600 hi=602
+pal.f200.cbf dac=69748309 changed=185 lo=0 hi=767
+pal.f200.cc0 dac=46c975b4 changed=188 lo=0 hi=767
+pal.f200.cc1 dac=46c975b4 changed=188 lo=0 hi=767
+pal.f255.c0 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f255.c1 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f255.c2 dac=f41e66d8 changed=0 lo=-1 hi=-1
+pal.f255.c3 dac=abbd7de8 changed=3 lo=765 hi=767
+pal.f255.c4 dac=abbd7de8 changed=3 lo=765 hi=767
+pal.f255.cbf dac=0e2f15f3 changed=187 lo=0 hi=767
+pal.f255.cc0 dac=52576251 changed=190 lo=0 hi=767
+pal.f255.cc1 dac=52576251 changed=190 lo=0 hi=767
+pal.mask dac=13d08a0e c0=000102 c21=3f0001 c85=3f0001
+== cpage
+cpage.m3.0>0 dst-differs=0 crc=bab73344 n=0
+cpage.m3.0>1 dst-differs=0 crc=b5fe3050 n=130538 lo=1:0,0 hi=1:409,191
+cpage.m3.1>0 dst-differs=0 crc=3147ccae n=130538 lo=0:0,0 hi=0:409,191
+cpage.m3.1>1 dst-differs=0 crc=bab73344 n=0
+cpage.m1.0>0 dst-differs=0 crc=2fbdacaf n=0
+cpage.m1.0>1 dst-differs=0 crc=c3659967 n=65285 lo=1:0,0 hi=1:204,255
+cpage.m1.0>2 dst-differs=0 crc=4eb84651 n=65287 lo=2:0,0 hi=2:204,255
+cpage.m1.0>3 dst-differs=0 crc=affd1554 n=65289 lo=3:0,0 hi=3:204,255
+cpage.m1.1>0 dst-differs=0 crc=97fff0f1 n=65285 lo=0:0,0 hi=0:204,255
+cpage.m1.1>1 dst-differs=0 crc=2fbdacaf n=0
+cpage.m1.1>2 dst-differs=0 crc=9bafb15c n=65287 lo=2:0,0 hi=2:204,255
+cpage.m1.1>3 dst-differs=0 crc=6f23264a n=65275 lo=3:0,0 hi=3:204,255
+cpage.m1.2>0 dst-differs=0 crc=6a231a35 n=65287 lo=0:0,0 hi=0:204,255
+cpage.m1.2>1 dst-differs=0 crc=c5f76ce4 n=65287 lo=1:0,0 hi=1:204,255
+cpage.m1.2>2 dst-differs=0 crc=2fbdacaf n=0
+cpage.m1.2>3 dst-differs=0 crc=8e595b9f n=65270 lo=3:0,0 hi=3:204,255
+cpage.m1.3>0 dst-differs=0 crc=8f9a1d3b n=65289 lo=0:0,0 hi=0:204,255
+cpage.m1.3>1 dst-differs=0 crc=3e3b59f8 n=65275 lo=1:0,0 hi=1:204,255
+cpage.m1.3>2 dst-differs=0 crc=7bf47f09 n=65270 lo=2:0,0 hi=2:204,255
+cpage.m1.3>3 dst-differs=0 crc=2fbdacaf n=0
+== scol
+scol.m3.p0.0 latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.1 latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.4 latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.7 latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.8 latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.28 latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.13f latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.7fff latch=1 crc=b5b0c8e8 n=130541 lo=0:0,0 hi=0:409,191
+scol.m3.p0.ffffffff latch=0 crc=85fb32e3 n=0
+scol.m3.p0.fffffffc latch=0 crc=68757d17 n=130572 lo=0:0,4 hi=0:409,191
+scol.m3.p0.fffffffb latch=0 crc=68757d17 n=130572 lo=0:0,4 hi=0:409,191
+scol.m3.p0.fffffff8 latch=0 crc=ca72324b n=130537 lo=0:0,4 hi=0:409,191
+scol.m3.p0.ffffffd8 latch=0 crc=300b65b0 n=130554 lo=0:0,4 hi=0:409,191
+scol.m3.p0.fffffec1 latch=0 crc=43662c6c n=130540 lo=0:0,4 hi=0:409,191
+scol.m3.p0.280000 latch=0 crc=85fb32e3 n=0
+scol.m3.p0.280028 latch=0 crc=2ec9cb5e n=130558 lo=0:0,0 hi=0:409,191
+scol.m3.p0.280001 latch=0 crc=85fb32e3 n=0
+scol.m3.p1.0 latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.1 latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.4 latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.7 latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.8 latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.28 latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.13f latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.7fff latch=1 crc=947c1cc7 n=130554 lo=1:0,0 hi=1:409,191
+scol.m3.p1.ffffffff latch=0 crc=85fb32e3 n=0
+scol.m3.p1.fffffffc latch=0 crc=38cd3f66 n=130565 lo=1:0,0 hi=1:409,191
+scol.m3.p1.fffffffb latch=0 crc=38cd3f66 n=130565 lo=1:0,0 hi=1:409,191
+scol.m3.p1.fffffff8 latch=0 crc=67afb452 n=130495 lo=1:0,0 hi=1:409,191
+scol.m3.p1.ffffffd8 latch=0 crc=5f0646aa n=130557 lo=1:0,0 hi=1:409,191
+scol.m3.p1.fffffec1 latch=0 crc=bc1965fc n=130575 lo=1:0,0 hi=1:409,191
+scol.m3.p1.280000 latch=0 crc=462bc2d2 n=130538 lo=1:0,0 hi=1:409,191
+scol.m3.p1.280028 latch=0 crc=75ea7151 n=130543 lo=1:0,0 hi=1:409,191
+scol.m3.p1.280001 latch=0 crc=462bc2d2 n=130538 lo=1:0,0 hi=1:409,191
+scol.m3.stale0 latch=94a8bbcf crc=cae19d14 n=130574 lo=1:0,0 hi=1:409,191
+scol.m3.stale1 latch=9027be55 crc=a97de39e n=130593 lo=1:0,0 hi=1:409,191
+scol.m1.p0.0 latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.1 latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.4 latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.7 latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.8 latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.28 latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.13f latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.7fff latch=1 crc=dc8ab6f7 n=65299 lo=0:0,0 hi=0:204,255
+scol.m1.p0.ffffffff latch=0 crc=4bee5b3a n=0
+scol.m1.p0.fffffffc latch=0 crc=9156afde n=65264 lo=0:0,4 hi=0:204,255
+scol.m1.p0.fffffffb latch=0 crc=9156afde n=65264 lo=0:0,4 hi=0:204,255
+scol.m1.p0.fffffff8 latch=0 crc=bf142ca5 n=65277 lo=0:0,4 hi=0:204,255
+scol.m1.p0.ffffffd8 latch=0 crc=7dcf63f5 n=65291 lo=0:0,4 hi=0:204,255
+scol.m1.p0.fffffec1 latch=0 crc=c4b0ff49 n=65248 lo=0:0,4 hi=0:204,255
+scol.m1.p0.280000 latch=0 crc=4bee5b3a n=0
+scol.m1.p0.280028 latch=0 crc=c3b26ee0 n=65294 lo=0:0,0 hi=0:204,255
+scol.m1.p0.280001 latch=0 crc=4bee5b3a n=0
+scol.m1.p3.0 latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.1 latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.4 latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.7 latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.8 latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.28 latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.13f latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.7fff latch=1 crc=94b12ecb n=65275 lo=3:0,0 hi=3:204,255
+scol.m1.p3.ffffffff latch=0 crc=4bee5b3a n=0
+scol.m1.p3.fffffffc latch=0 crc=0fdc5729 n=65282 lo=3:0,0 hi=3:204,255
+scol.m1.p3.fffffffb latch=0 crc=0fdc5729 n=65282 lo=3:0,0 hi=3:204,255
+scol.m1.p3.fffffff8 latch=0 crc=39c6e7db n=65284 lo=3:0,0 hi=3:204,255
+scol.m1.p3.ffffffd8 latch=0 crc=4d3d98d9 n=65268 lo=3:0,0 hi=3:204,255
+scol.m1.p3.fffffec1 latch=0 crc=5ce93140 n=65297 lo=3:0,0 hi=3:204,255
+scol.m1.p3.280000 latch=0 crc=f13259fa n=65281 lo=3:0,0 hi=3:204,255
+scol.m1.p3.280028 latch=0 crc=e7aa02b3 n=65268 lo=3:0,0 hi=3:204,255
+scol.m1.p3.280001 latch=0 crc=f13259fa n=65281 lo=3:0,0 hi=3:204,255
+scol.m1.stale0 latch=63fe9935 crc=2e739805 n=65287 lo=1:0,0 hi=1:204,255
+scol.m1.stale1 latch=232f3b47 crc=06b561ec n=65272 lo=1:0,0 hi=1:204,255
+== srow
+srow.m3.p0.392.8 crc=5828ed5b n=124946 lo=0:0,0 hi=0:391,319
+srow.m3.p0.1.0 crc=ec1ab92f n=0
+srow.m3.p0.1.1 crc=a295d4e6 n=317 lo=0:0,0 hi=0:0,319
+srow.m3.p0.10.195 crc=04dec500 n=3195 lo=0:0,0 hi=0:9,319
+srow.m3.p0.10.395 crc=d7db635a n=3192 lo=0:0,0 hi=0:9,319
+srow.m3.p0.0.5 crc=ec1ab92f n=0
+srow.m3.p0.50.300 crc=6ffbc8fe n=15928 lo=0:0,0 hi=0:49,319
+srow.m3.p0.392.-392 crc=f88ffc97 n=124946 lo=0:8,0 hi=0:399,319
+srow.m3.p0.192.-192 crc=684b1fad n=61203 lo=0:208,0 hi=0:399,319
+srow.m3.p0.10.-5 crc=d8285f8b n=3189 lo=0:390,0 hi=0:399,319
+srow.m3.p0.1.-1 crc=d75ab40b n=318 lo=0:399,0 hi=0:399,319
+srow.m3.p0.3.-10 crc=155206c3 n=959 lo=0:397,0 hi=0:399,319
+srow.m3.p0.0.-5 crc=ec1ab92f n=0
+srow.m3.p1.392.8 crc=690d2fd9 n=124949 lo=1:0,0 hi=1:391,319
+srow.m3.p1.1.0 crc=ec1ab92f n=0
+srow.m3.p1.1.1 crc=de7a1ff4 n=318 lo=1:0,0 hi=1:0,319
+srow.m3.p1.10.195 crc=4832ce69 n=3191 lo=1:0,0 hi=1:9,319
+srow.m3.p1.10.395 crc=5b1b717f n=3181 lo=1:0,0 hi=1:9,319
+srow.m3.p1.0.5 crc=ec1ab92f n=0
+srow.m3.p1.50.300 crc=e04849bb n=15935 lo=1:0,0 hi=1:49,319
+srow.m3.p1.392.-392 crc=b968a410 n=124949 lo=1:8,0 hi=1:399,319
+srow.m3.p1.192.-192 crc=b499884c n=61215 lo=1:208,0 hi=1:399,319
+srow.m3.p1.10.-5 crc=062a47a5 n=3184 lo=1:390,0 hi=1:399,319
+srow.m3.p1.1.-1 crc=e6bb0dfd n=319 lo=1:399,0 hi=1:399,319
+srow.m3.p1.3.-10 crc=f8b8a5d0 n=956 lo=1:397,0 hi=1:399,319
+srow.m3.p1.0.-5 crc=ec1ab92f n=0
+srow.m1.p0.392.8 crc=f1a7f275 n=124938 lo=0:0,0 hi=1:187,63
+srow.m1.p0.1.0 crc=b5e9b785 n=0
+srow.m1.p0.1.1 crc=4f772a82 n=320 lo=0:0,0 hi=0:0,319
+srow.m1.p0.10.195 crc=956831fa n=3189 lo=0:0,0 hi=0:9,319
+srow.m1.p0.10.395 crc=457f31f7 n=3182 lo=0:0,0 hi=0:9,319
+srow.m1.p0.0.5 crc=b5e9b785 n=0
+srow.m1.p0.50.300 crc=42c2e875 n=15946 lo=0:0,0 hi=0:49,319
+srow.m1.p0.392.-392 crc=af61de86 n=63762 lo=0:0,0 hi=0:199,319
+srow.m1.p0.192.-192 crc=fd52982e n=61174 lo=0:8,0 hi=0:199,319
+srow.m1.p0.10.-5 crc=71f3b058 n=3190 lo=0:190,0 hi=0:199,319
+srow.m1.p0.1.-1 crc=dbc7e8e3 n=318 lo=0:199,0 hi=0:199,319
+srow.m1.p0.3.-10 crc=a3c62a0f n=957 lo=0:197,0 hi=0:199,319
+srow.m1.p0.0.-5 crc=b5e9b785 n=0
+srow.m1.p3.392.8 crc=7d873f26 n=65287 lo=3:0,0 hi=3:204,251
+srow.m1.p3.1.0 crc=b5e9b785 n=0
+srow.m1.p3.1.1 crc=64e86ebe n=319 lo=3:0,0 hi=3:0,319
+srow.m1.p3.10.195 crc=896abffb n=3185 lo=3:0,0 hi=3:9,319
+srow.m1.p3.10.395 crc=a9cad714 n=3191 lo=3:0,0 hi=3:9,319
+srow.m1.p3.0.5 crc=b5e9b785 n=0
+srow.m1.p3.50.300 crc=2e9d48f7 n=15955 lo=3:0,0 hi=3:49,319
+srow.m1.p3.392.-392 crc=2a673092 n=124989 lo=2:12,256 hi=3:199,319
+srow.m1.p3.192.-192 crc=2a60f11b n=61211 lo=3:8,0 hi=3:199,319
+srow.m1.p3.10.-5 crc=584a9dda n=3186 lo=3:190,0 hi=3:199,319
+srow.m1.p3.1.-1 crc=2cb278ac n=320 lo=3:199,0 hi=3:199,319
+srow.m1.p3.3.-10 crc=0285b328 n=956 lo=3:197,0 hi=3:199,319
+srow.m1.p3.0.-5 crc=b5e9b785 n=0
+== crect
+crect.s0d0.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d0.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d0.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d0.w4 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d0.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d0.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d0.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d0.w8 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d0.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s0d0.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s0d1.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d1.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d1.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d1.w4 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d1.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d1.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d1.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d1.w8 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d1.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s0d1.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s0d2.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d2.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d2.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d2.w4 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d2.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d2.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d2.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d2.w8 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d2.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s0d2.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s0d3.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d3.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d3.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d3.w4 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s0d3.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d3.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d3.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d3.w8 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s0d3.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s0d3.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s1d0.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d0.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d0.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d0.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d0.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d0.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d0.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d0.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d0.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d0.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s1d1.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d1.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d1.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d1.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d1.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d1.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d1.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d1.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d1.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d1.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s1d2.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d2.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d2.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d2.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d2.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d2.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d2.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d2.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d2.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d2.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s1d3.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d3.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d3.w3 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s1d3.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d3.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d3.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d3.w7 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s1d3.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d3.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s1d3.w23 page=0 crc=cfaf6da7 n=72 lo=1:20,80 hi=1:22,103
+crect.s2d0.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d0.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d0.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d0.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d0.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d0.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d0.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d0.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d0.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d0.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s2d1.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d1.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d1.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d1.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d1.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d1.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d1.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d1.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d1.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d1.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s2d2.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d2.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d2.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d2.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d2.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d2.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d2.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d2.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d2.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d2.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s2d3.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d3.w2 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s2d3.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d3.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d3.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d3.w6 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s2d3.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d3.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d3.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s2d3.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s3d0.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s3d0.w2 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d0.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d0.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d0.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d0.w6 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d0.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d0.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d0.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d0.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s3d1.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s3d1.w2 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d1.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d1.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d1.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d1.w6 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d1.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d1.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d1.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d1.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s3d2.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s3d2.w2 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d2.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d2.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d2.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d2.w6 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d2.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d2.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d2.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d2.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.s3d3.w1 page=0 crc=b8dfadc6 n=12 lo=1:20,80 hi=1:22,83
+crect.s3d3.w2 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d3.w3 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d3.w4 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d3.w5 page=0 crc=25b83d9e n=24 lo=1:20,80 hi=1:22,87
+crect.s3d3.w6 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d3.w7 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d3.w8 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d3.w9 page=0 crc=0ba4897b n=36 lo=1:20,80 hi=1:22,91
+crect.s3d3.w23 page=0 crc=8fac76e6 n=84 lo=1:20,80 hi=1:22,107
+crect.full1>0 crc=72622193 n=127481 lo=0:0,0 hi=0:399,319
+crect.same crc=25dc3f98 n=251 lo=0:50,100 hi=0:56,135
+crect.overlap.down crc=63470d0f n=797 lo=0:6,12 hi=0:25,51
+crect.overlap.up crc=be738420 n=795 lo=0:5,8 hi=0:24,47
+crect.edge.right crc=b90997dd n=79 lo=1:30,300 hi=1:33,319
+crect.edge.bottom crc=040c0f39 n=96 lo=0:396,4 hi=0:403,15
+crect.dst100 page=1 crc=0e3fcaf5 n=72 lo=0:4,4 hi=0:9,15
+crect.m1.3>1 crc=6b33c930 n=518 lo=1:0,0 hi=1:9,51
+crect.m1.2>2 crc=7176d4e1 n=31859 lo=2:100,160 hi=3:95,63
+stubs hit total=0
+PASSED
