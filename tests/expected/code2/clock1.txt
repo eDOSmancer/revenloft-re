@@ -1,0 +1,97 @@
+# clock1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 887f89528ac8
+m29c80.data                                  1
+m29c80.bss                                   1
+tick pend=0 now=99 run=0 -> pend=0 clock=1000 log:
+tick pend=0 now=99 run=1 -> pend=0 clock=1001 log:
+tick pend=0 now=100 run=0 -> pend=0 clock=1000 log:
+tick pend=0 now=100 run=1 -> pend=0 clock=1001 log:
+tick pend=0 now=101 run=0 -> pend=0 clock=1000 log:
+tick pend=0 now=101 run=1 -> pend=0 clock=1001 log:
+tick pend=1 now=99 run=0 -> pend=1 clock=1000 log:
+tick pend=1 now=99 run=1 -> pend=1 clock=1001 log:
+tick pend=1 now=100 run=0 -> pend=1 clock=1000 log:
+tick pend=1 now=100 run=1 -> pend=1 clock=1001 log:
+tick pend=1 now=101 run=0 -> pend=0 clock=1000 log: push(77,88,2)
+tick pend=1 now=101 run=1 -> pend=0 clock=1001 log: push(77,88,2)
+tick unsigned compare: pending=0 clock=-2147483648 log: push(77,88,2)
+game_ticks -4
+game_ticks 123456
+push 0 depth=1 running=100 top=01
+push 1 depth=2 running=103 top=64
+push 2 depth=3 running=106 top=67
+push 3 depth=4 running=109 top=6a
+push 4 depth=5 running=112 top=6d
+push 5 depth=6 running=115 top=70
+push 6 depth=7 running=118 top=73
+push 7 depth=8 running=121 top=76
+push 8 depth=9 running=124 top=79
+push 9 depth=10 running=127 top=7c
+push 10 depth=11 running=130 top=7f
+push 11 depth=12 running=133 top=82
+push 12 depth=13 running=136 top=85
+push 13 depth=14 running=139 top=88
+push 14 depth=14 running=139 top=88
+push 15 depth=14 running=139 top=88
+stack=0164676a6d707376797c7f828588eeee
+pop 0 depth=13 running=136
+pop 1 depth=12 running=133
+pop 2 depth=11 running=130
+pop 3 depth=10 running=127
+pop 4 depth=9 running=124
+pop 5 depth=8 running=121
+pop 6 depth=7 running=118
+pop 7 depth=6 running=115
+pop 8 depth=5 running=112
+pop 9 depth=4 running=109
+pop 10 depth=3 running=106
+pop 11 depth=2 running=103
+pop 12 depth=1 running=100
+pop 13 depth=0 running=1
+pop 14 depth=0 running=1
+pop 15 depth=0 running=1
+pop byte widening running=254 depth=2
+clamped panel=0 view=0 cases=648 crc=01d43d4d
+clamped panel=1 view=0 cases=648 crc=960f6d96
+clamped panel=0 view=1 cases=648 crc=09efe99e
+clamped panel=1 view=1 cases=648 crc=43a08402
+clamped sample r=1 (292,195) log: pos(292,195)
+clamped sample r=1 (259,17) log: pos(259,17)
+screen 3 r=0 panel=0 view=0 log: reset
+begin view click                             1
+click.mode0 cases=21216 crc=dad06944
+click.mode1 cases=8479 crc=be32776f
+click.mode2 cases=21216 crc=d1be4a8b
+click.mode3 cases=8479 crc=88f65340
+panel zone 0 (292,149)-(324,171) d=(3,-1): corner -> panel=1 intent=3,-1
+panel zone 1 (309,126)-(341,148) d=(1,-1): corner -> panel=1 intent=1,-1
+panel zone 2 (309,172)-(341,194) d=(1,1): corner -> panel=1 intent=1,1
+panel zone 3 (325,149)-(357,171) d=(0,-1): corner -> panel=1 intent=0,-1
+panel zone 4 (342,126)-(373,148) d=(2,-1): corner -> panel=1 intent=2,-1
+panel zone 5 (342,172)-(373,194) d=(2,1): corner -> panel=1 intent=2,1
+panel zone 6 (358,149)-(389,171) d=(0,1): corner -> panel=1 intent=0,1
+view zone 0 (4,17)-(88,116) d=(4,-1) at (4,17): active=3 intent=4,-1 log: lim(0,86) lim(1,101)
+view zone 0 (4,17)-(88,116) d=(4,-1) at (88,116): active=3 intent=4,-1 log: lim(0,2) lim(1,2)
+view zone 0 (4,17)-(88,116) d=(4,-1) at (46,66): active=3 intent=4,-1 log: lim(0,44) lim(1,52)
+view zone 1 (4,117)-(88,202) d=(0,-1) at (4,117): active=4 intent=0,-1 log: lim(0,86)
+view zone 1 (4,117)-(88,202) d=(0,-1) at (88,202): active=4 intent=0,-1 log: lim(0,2)
+view zone 1 (4,117)-(88,202) d=(0,-1) at (46,159): active=4 intent=0,-1 log: lim(0,44)
+view zone 2 (4,203)-(88,287) d=(4,1) at (4,203): active=5 intent=4,1 log: lim(0,86) lim(1,1)
+view zone 2 (4,203)-(88,287) d=(4,1) at (88,287): active=5 intent=4,1 log: lim(0,2) lim(1,85)
+view zone 2 (4,203)-(88,287) d=(4,1) at (46,245): active=5 intent=4,1 log: lim(0,44) lim(1,43)
+view zone 3 (88,17)-(174,116) d=(1,-1) at (88,17): active=3 intent=4,-1 log: lim(0,2) lim(1,101)
+view zone 3 (88,17)-(174,116) d=(1,-1) at (174,116): active=6 intent=1,-1 log: lim(1,2)
+view zone 3 (88,17)-(174,116) d=(1,-1) at (131,66): active=6 intent=1,-1 log: lim(1,52)
+view zone 4 (88,203)-(174,287) d=(1,1) at (88,203): active=5 intent=4,1 log: lim(0,2) lim(1,1)
+view zone 4 (88,203)-(174,287) d=(1,1) at (174,287): active=7 intent=1,1 log: lim(1,85)
+view zone 4 (88,203)-(174,287) d=(1,1) at (131,245): active=7 intent=1,1 log: lim(1,43)
+view zone 5 (175,17)-(259,116) d=(2,-1) at (175,17): active=8 intent=2,-1 log: lim(2,101)
+view zone 5 (175,17)-(259,116) d=(2,-1) at (259,116): active=8 intent=2,-1 log: lim(2,2)
+view zone 5 (175,17)-(259,116) d=(2,-1) at (217,66): active=8 intent=2,-1 log: lim(2,52)
+view zone 6 (175,117)-(259,202) d=(0,1) at (175,117): active=9 intent=0,1 log: lim(0,1)
+view zone 6 (175,117)-(259,202) d=(0,1) at (259,202): active=9 intent=0,1 log: lim(0,85)
+view zone 6 (175,117)-(259,202) d=(0,1) at (217,159): active=9 intent=0,1 log: lim(0,43)
+view zone 7 (175,203)-(259,287) d=(2,1) at (175,203): active=10 intent=2,1 log: lim(2,1)
+view zone 7 (175,203)-(259,287) d=(2,1) at (259,287): active=10 intent=2,1 log: lim(2,85)
+view zone 7 (175,203)-(259,287) d=(2,1) at (217,245): active=10 intent=2,1 log: lim(2,43)
+property failures                            0
+PASSED
