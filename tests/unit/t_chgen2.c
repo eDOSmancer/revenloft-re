@@ -22,7 +22,7 @@ struct fev { int ret, x, y, btn; };          /* one poll of the mouse: return va
 void fscript_poll(const struct fev *e, int n);   /* the scripted cursor_poll_buttons; running out of events ends the test */
 void fscript_keys(const int *k, int n);          /* pf_key_peek / pf_key_get; run out: 0 for 40 calls, then the test ends */
 void fscript_file(const char *name, const unsigned char *img, unsigned n);   /* the one file pf_file_open_read finds */
-extern unsigned char fout[2000]; extern unsigned fout_n;                     /* what pf_file_write received */
+extern unsigned char fout[4096]; extern unsigned fout_n;                     /* what pf_file_write received */
 extern unsigned fticks;                                                       /* pf_ticks advances by 5 per call */
 extern int ftext_w;                                                           /* width text_width returns per character */
 /* covers: chargen_text_load chargen_draw_card_label chargen_wait_choice */

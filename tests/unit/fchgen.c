@@ -16,7 +16,7 @@ struct fev { int ret, x, y, btn; };          /* one poll of the mouse: return va
 void fscript_poll(const struct fev *e, int n);   /* the scripted cursor_poll_buttons; running out of events ends the test */
 void fscript_keys(const int *k, int n);          /* pf_key_peek / pf_key_get; run out: 0 for 40 calls, then the test ends */
 void fscript_file(const char *name, const unsigned char *img, unsigned n);   /* the one file pf_file_open_read finds */
-extern unsigned char fout[2000]; extern unsigned fout_n;                     /* what pf_file_write received */
+extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_n;                     /* what pf_file_write received */
 extern unsigned fticks;                                                       /* pf_ticks advances by 5 per call */
 extern int ftext_w;                                                           /* width text_width returns per character */
 
@@ -67,7 +67,7 @@ unsigned fticks;
 unsigned pf_ticks(void) { fticks += 5; return fticks; }
 /* files: up to three scripted files; a file opened for reading gets the handle 5, 6, 7 in script order; any other handle reads the first */
 static const char *fname[3]; static const unsigned char *fimg[3]; static unsigned fn[3], fpos[3]; static int nfile;
-unsigned char fout[2000]; unsigned fout_n;
+int nearest_calls; unsigned char fout[4096]; unsigned fout_n;
 void fscript_file(const char *name, const unsigned char *img, unsigned n) { nfile = 1; fname[0] = name; fimg[0] = img; fn[0] = n; fpos[0] = 0; fout_n = 0; }
 void fscript_file2(const char *name, const unsigned char *img, unsigned n) { if (nfile < 3) { fname[nfile] = name; fimg[nfile] = img; fn[nfile] = n; fpos[nfile] = 0; nfile++; } }
 static int fidx(int fd) { return (fd >= 5 && fd < 5 + nfile) ? fd - 5 : 0; }
@@ -111,5 +111,12 @@ char *str_int_to_dec(int v) { static char b[16]; sprintf(b, "%d", v); say("str_i
 void sys_fatal(char *msg) { sayn("sys_fatal(%s)", msg, 0, 0, 0, 0); }
 void sys_init(char *a, int b) { sayn("sys_init(%s,%d)", a, b, 0, 0, 0); }
 void ui_set_msgbox_style(char *a, int b, int c) { sayn("ui_set_msgbox_style(%s,%d,%d)", a, b, c, 0, 0); }
-void pal_load_colours(unsigned char *dst, int i, int k, char *name, int n) { sayn("pal_load_colours(%s,%d,%d,%d)", name, i, k, n, 0); }
+void pal_load_colours(unsigned char *dst, int i, int k, char *name, int n)
+{
+    int j; sayn("pal_load_colours(%s,%d,%d,%d)", name, i, k, n, 0);
+    for (j = 0; j < 768; j++) dst[j] = (unsigned char)((j * 7 + (j / 3) * 5 + 3) & 0x3f);     /* a fixed palette */
+}
+void colormatch_build(unsigned char *pal) { say("colormatch_build(%d)", pal[3] + pal[100], 0, 0, 0); }
+unsigned char colormatch_nearest(unsigned char r, unsigned char g, unsigned char b, int x) { nearest_calls++; return (unsigned char)(r * 3 + g * 5 + b + x); }
+void gfx_set_colour_map(unsigned char *m) { say("gfx_set_colour_map(%d)", (int)(m[5] + 256 * m[77]), 0, 0, 0); }
 void pf_dos_print(char *s) { sayn("dos_print(%s)", s, 0, 0, 0, 0); }

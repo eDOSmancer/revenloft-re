@@ -1,0 +1,205 @@
+/* Class 3 unit test, CODE.1 (Watcom 9.5b): the rest of the character generator's glue (m10010): start-up loaders and
+   initialisation, the CHARS file writer, the title sign and animation, the review screen with the attribute editor,
+   and the main loop that runs the steps.  The unmodified object build/CODE1/cc/M10010.OBJ; files, allocator, drawing,
+   sound, cursor, palette and colour matching are driver-side fakes that log their arguments (tests/unit/fchgen.c,
+   f_chgen.c); the mouse and keys are scripted.  The log (count, CRC of the whole, the beginning) and the changed
+   state are printed per case; "nothing else changed" is checked on the module's data and uninitialised data.
+   chargen_finish_and_exit and main end in exit(): not tested.
+   Real callees in the module: chargen_build_grey_tables, chargen_build_fade_tables, chargen_init_text_map,
+   chargen_bounce_step, chargen_draw_stat_panel, chargen_apply_limits, chargen_roll_character, every step function,
+   chargen_assign_start_equipment is not in the module (m15d90) and logs as a stub. */
+#include <stdio.h>
+#include <string.h>
+#include "records.h"
+#include "t.h"
+void flogv(const char *name, const char *kinds, ...);
+void flog_reset(void);
+void flog_print(const char *label);
+extern int flog_n; extern unsigned long flog_crc;
+struct fev { int ret, x, y, btn; };
+void fscript_poll(const struct fev *e, int n);
+void fscript_keys(const int *k, int n);
+void fscript_file(const char *name, const unsigned char *img, unsigned n);
+void fscript_file2(const char *name, const unsigned char *img, unsigned n);
+void fset_res(int w, int h); void fpool_reset(void);
+extern int nearest_calls; extern unsigned char fout[4096]; extern unsigned fout_n;
+/* covers: res_init_read_entry chargen_load_init chargen_load_item_types chargen_init chargen_write_chars chargen_draw_title_sign chargen_title_animation chargen_edit_attributes chargen_step_review chargen_main_loop */
+extern int res_init_read_entry(int k, int f);
+extern void chargen_load_init(void), chargen_load_item_types(void), chargen_init(void), chargen_write_chars(void), chargen_title_animation(void);
+extern void chargen_draw_title_sign(int a, int b), chargen_edit_attributes(void), chargen_step_review(void);
+extern int chargen_main_loop(void);
+extern int g_chargen_text_fd; extern volatile int g_chargen_step; extern int g_chargen_slot;
+extern struct party_member g_chargen_party[4]; extern unsigned char g_chargen_made[], g_chargen_made_1;
+extern int g_face_res_base, g_cursor_res_base, g_sfx_base, g_item_type_count; extern void *g_chargen_item_types, *g_title_sprite;
+extern int g_card_state[]; extern unsigned char g_draw_page; extern char g_chargen_text_buf[];
+extern void *g_member_card_0, *g_member_card_1, *g_card_sprite_name; extern int g_card_sprites[];
+extern int g_card_pos[]; extern int g_stat_selected, g_chargen_buttons, g_hp_min, g_hp_max; extern unsigned char g_text_colour_map_hi[];
+extern unsigned char g_palette[768], g_grey_tables[1280], g_fade_tables[1024]; extern char g_text_colour_map[8]; extern unsigned char g_cursor_save;
+extern char g_chargen_msg[]; extern unsigned char g_card_edge_colour[256];
+static int bad;
+static unsigned char timg[1000], iimg[64], oimg[600];
+static unsigned char *lo, *hi, *dlo, *dhi;
+static struct fev evb[800]; static int nev;
+static int keyb[40]; static int nkeys;
+
+static void mk_text(void)
+{
+    int k, pos = 4 + 4 * 64; char s[12];
+    for (k = 0; k < 64; k++) {
+        int i, n; timg[4 + 4 * k] = (unsigned char)pos; timg[5 + 4 * k] = (unsigned char)(pos >> 8);
+        sprintf(s, k & 1 ? "T%d X" : "T%d", k); n = (int)strlen(s); timg[pos] = (unsigned char)n; timg[pos + 1] = 0;
+        for (i = 0; i < n; i++) timg[pos + 2 + i] = (unsigned char)(s[i] ^ 0xdc);
+        pos += 2 + n;
+    }
+    for (k = 0; k < 32; k++) { iimg[2 * k] = (unsigned char)(0x40 + 3 * k); iimg[2 * k + 1] = (unsigned char)(k & 1); }
+    oimg[0] = 3; for (k = 4; k < 4 + 3 * 0x41; k++) oimg[k] = (unsigned char)(k * 7);
+}
+static t_span ex[32]; static int nex_b, nex_d;
+static void spans(void)
+{
+    int n = 0;
+    ex[n].p = &g_draw_page; ex[n++].n = 4;
+    ex[n].p = g_chargen_text_buf; ex[n++].n = 1024;
+    ex[n].p = g_text_colour_map; ex[n++].n = 256;      /* the map is 8 + 248 bytes (two objects) */
+    ex[n].p = g_card_edge_colour; ex[n++].n = 256;
+    ex[n].p = g_chargen_party; ex[n++].n = sizeof g_chargen_party;
+    ex[n].p = g_palette; ex[n++].n = 768;
+    ex[n].p = g_grey_tables; ex[n++].n = 1280;
+    ex[n].p = g_fade_tables; ex[n++].n = 1024;
+    ex[n].p = &g_stat_selected; ex[n++].n = 4;
+    ex[n].p = &g_hp_min; ex[n++].n = 8;
+    ex[n].p = &g_item_type_count; ex[n++].n = 4;
+    ex[n].p = &g_chargen_item_types; ex[n++].n = 4;
+    ex[n].p = &g_title_sprite; ex[n++].n = 4;
+    ex[n].p = &g_cursor_res_base; ex[n++].n = 4;
+    ex[n].p = &g_face_res_base; ex[n++].n = 4;
+    ex[n].p = &g_sfx_base; ex[n++].n = 4;
+    nex_b = n;
+    ex[n].p = g_card_state; ex[n++].n = 12 * 8;
+    ex[n].p = &g_member_card_0; ex[n++].n = 8;
+    ex[n].p = &g_chargen_text_fd; ex[n++].n = 4;
+    ex[n].p = &g_card_sprite_name; ex[n++].n = 4;
+    ex[n].p = &g_chargen_slot; ex[n++].n = 4;
+    ex[n].p = (void *)&g_chargen_step; ex[n++].n = 4;
+    ex[n].p = &g_chargen_buttons; ex[n++].n = 4;
+    ex[n].p = g_chargen_made; ex[n++].n = 2;
+    ex[n].p = &g_cursor_save; ex[n++].n = 1;
+    ex[n].p = g_card_sprites; ex[n++].n = 4;
+    nex_d = n - nex_b;
+}
+static unsigned long snap(void) { return t_crc_except(lo, hi, ex, nex_b) ^ t_crc_except(dlo, dhi, ex + nex_b, nex_d); }
+static int nz = 2;
+static void e_wait(void) { int i; for (i = 0; i < nz; i++) { evb[nev].ret = 0; evb[nev].x = 0; evb[nev].y = 0; evb[nev++].btn = 0; } }
+static void e_click(int x, int y, int b) { evb[nev].ret = 1; evb[nev].x = x; evb[nev].y = y; evb[nev++].btn = b; }
+static void e_card(int r, int btn, int dx)       /* wait, then click card r (1..9) at dx pixels from its left edge, with button btn */
+{ e_wait(); e_click(g_card_pos[2 * (r - 1)] + dx, g_card_pos[2 * (r - 1) + 1] + 5, btn); }
+static void e_choice(int r) { e_wait(); if (r == 0) e_click(0x114, 0x10c, 1); else if (r == 0xff) e_click(g_card_pos[26] + 5, g_card_pos[9] + 5, 1); else e_card(r, 1 + (r & 1), 5); }
+static void e_pad(void) { int i; for (i = 0; i < 4; i++) e_choice(0); }
+static void play(void) { fscript_poll(evb, nev); fscript_keys(keyb, nkeys); }
+static void files(void) { fscript_file("T", timg, sizeof timg); fscript_file2("INIT", iimg, sizeof iimg); fscript_file2("OBJECTS.DAT", oimg, sizeof oimg); }
+static void fixture(int step, int slot, int seed)
+{
+    int i, k; struct party_member *p = &g_chargen_party[slot];
+    t_seed(seed); g_chargen_step = step; g_chargen_slot = slot; *(int *)&g_draw_page = seed & 1;
+    memset(g_chargen_party, 0, sizeof g_chargen_party);
+    for (i = 0; i < 4; i++) { sprintf(g_chargen_party[i].name, "HERO%d", i); g_chargen_party[i].face = (unsigned char)t_rand_n(23); g_chargen_party[i].sex = (unsigned char)(t_rand_n(2)); g_chargen_party[i].cls[0] = (signed char)t_rand_n(6); g_chargen_party[i].cls[1] = g_chargen_party[i].cls[2] = -1;
+        for (k = 0; k < 14; k++) ((unsigned char *)g_chargen_party[i].ability)[k] = (unsigned char)(3 + t_rand_n(16)); g_chargen_party[i].hp = (short)(2 + t_rand_n(30)); g_chargen_party[i].hp_max = (short)(g_chargen_party[i].hp + t_rand_n(5)); g_chargen_party[i].race = (unsigned char)t_rand_n(6); }
+    p->alignment = (unsigned char)t_rand_n(9);
+    g_chargen_made[0] = 0; g_chargen_made[1] = 0; g_chargen_made_1 = 0;
+    g_face_res_base = 0x60; g_sfx_base = 0x80; memset(g_card_state, 0, 12 * 8);
+    for (k = 0; k < 9; k++) { g_card_state[2 * k] = 0x15; g_card_state[2 * k + 1] = -1; }
+    g_stat_selected = -1; g_member_card_0 = 0; g_member_card_1 = 0; g_card_sprite_name = 0; g_card_sprites[0] = 0; g_title_sprite = 0;
+    files(); g_chargen_text_fd = 9; fset_res(0x30, 5); fpool_reset(); nev = 0; nkeys = 0; nearest_calls = 0; t_seed(seed);
+}
+static void report(const char *nm, unsigned long before)
+{
+    unsigned long after = snap(); char b[600]; struct party_member *p = &g_chargen_party[g_chargen_slot & 3];
+    flog_print(nm);
+    sprintf(b, "  state step=%d slot=%d sel=%d btn=%d hp=%d,%d made=%d,%d,%d p0(cls=%d,%d,%d str=%d,%d,%d hp=%d/%d age=%u) all=%08lx cards=%08lx pal=%08lx grey=%08lx fade=%08lx map=%08lx cnt=%d bases=%d,%d,%d mem=%d tx=%d near=%d spr=%d,%d,%d fout=%u,%08lx rest=%s",
+            g_chargen_step, g_chargen_slot, g_stat_selected, g_chargen_buttons, g_hp_min, g_hp_max, g_chargen_made[0], g_chargen_made[1], g_chargen_made_1,
+            p->cls[0], p->cls[1], p->cls[2], p->ability[0][0], p->ability[0][1], p->ability[6][0], p->hp, p->hp_max, p->age,
+            t_crc(0, g_chargen_party, sizeof g_chargen_party), t_crc(0, g_card_state, 12 * 8), t_crc(0, g_palette, 768), t_crc(0, g_grey_tables, 1280), t_crc(0, g_fade_tables, 1024), t_crc(0, g_text_colour_map, 256) ^ t_crc(0, g_card_edge_colour, 256),
+            g_item_type_count, g_cursor_res_base, g_face_res_base, g_sfx_base, g_chargen_item_types != 0, g_chargen_text_fd, nearest_calls,
+            g_card_sprite_name != 0, g_card_sprites[0] != 0, g_title_sprite != 0, fout_n, t_crc(0, fout, fout_n), after == before ? "same" : "CHANGED");
+    t_line("%s", b); if (after != before) bad++;
+}
+#define RUN(call, fmt, a, b) do { sprintf(nm, fmt, a, b); play(); before = snap(); flog_reset(); call; report(nm, before); } while (0)
+
+int main(void)
+{
+    int seed, i, r; unsigned long before; char nm[60];
+    t_stub_counting = 1; mk_text();
+    t_check("region", t_region("m10010.bss", &lo, &hi) && t_region("m10010.data", &dlo, &dhi), 1);
+    spans();
+    /* the table file reader */
+    fixture(0, 0, 1);
+    for (i = 0; i < 32; i += 3) { flog_reset(); r = res_init_read_entry(i, 5); flog_print("entry"); t_line("entry.k%d -> %d", i, r); }
+    /* INIT / T loaders: both there, INIT missing (fatal, the loader goes on), T missing */
+    for (seed = 0; seed < 3; seed++) {
+        fixture(0, 0, seed); if (seed == 1) fscript_file("T", timg, sizeof timg); else if (seed == 2) { fscript_file("INIT", iimg, sizeof iimg); }
+        RUN(chargen_load_init(), "load_init.s%d.%d", seed, 0);
+    }
+    /* the item type file: a count, none */
+    for (seed = 0; seed < 2; seed++) { fixture(0, 0, seed); if (seed == 1) { oimg[0] = 0; fscript_file("OBJECTS.DAT", oimg, sizeof oimg); } RUN(chargen_load_item_types(), "items.s%d.%d", seed, 0); t_line("items.s%d.copy=%08lx", seed, g_item_type_count ? t_crc(0, g_chargen_item_types, g_item_type_count * 0x41) : 0); oimg[0] = 3; }
+    /* whole initialisation: loaders, mode, palette, tables, party */
+    for (seed = 0; seed < 2; seed++) { fixture(0, 0, seed); RUN(chargen_init(), "init.s%d.%d", seed, 0); t_line("init.s%d.party0=%08lx %04x", seed, t_crc(0, &g_chargen_party[1], 0x248), g_chargen_party[2].status); }
+    /* the CHARS writer: two members with class combinations (priest / mage bits), hit points copied, runtime part cleared */
+    for (seed = 0; seed < 8; seed++) {
+        static const int c0[] = { 0, 3, 4, 2, 0, 5, 3, 1 }, c1[] = { -1, -1, -1, 3, 4, 4, -1, -1 }, c2[] = { -1, -1, -1, -1, 3, -1, 4, -1 };
+        fixture(0, 0, seed);
+        for (i = 0; i < 2; i++) { g_chargen_party[i].cls[0] = (signed char)c0[(seed + i * 3) & 7]; g_chargen_party[i].cls[1] = (signed char)c1[(seed + i * 3) & 7]; g_chargen_party[i].cls[2] = (signed char)c2[(seed + i * 3) & 7]; memset(g_chargen_party[i].hand_cooldown, 0x33, 0x20); g_chargen_party[i].ac_base = 0x44; g_chargen_party[i].caster = 0x7f; }
+        fout_n = 0; RUN(chargen_write_chars(), "chars.s%d.%d", seed, 0);
+    }
+    /* the title sign: heading 22, -2, others, with the step positive / not */
+    { static const int ab[][2] = { {0,2}, {2,2}, {4,2}, {0x16,-2}, {0x16,2}, {-2,2}, {-2,-2}, {6,-2}, {20,-2}, {0x10,0}, {0x16,0}, {1,1} };
+      for (seed = 0; seed < 12; seed++) { fixture(0, 0, seed); RUN(chargen_draw_title_sign(ab[seed][0], ab[seed][1]), "sign.a%d.b%d", ab[seed][0], ab[seed][1]); } }
+    /* the title animation, twice with a different page */
+    for (seed = 0; seed < 2; seed++) { fixture(0, 0, seed); RUN(chargen_title_animation(), "title.s%d.%d", seed, 0); }
+    /* attribute editor: pick a stat (click x selects), + and - with the left / other button, the hit point line, back */
+    for (seed = 0; seed < 8; seed++) {
+        int st; fixture(6, seed & 1, seed); g_chargen_party[seed & 1].cls[0] = (signed char)(seed % 4); g_chargen_party[seed & 1].ability[0][0] = (unsigned char)(seed < 4 ? 18 : 12); g_chargen_party[seed & 1].ability[0][1] = (unsigned char)(seed < 4 ? 18 : 12);
+        for (st = 0; st < 12; st++) {
+            if (st == 6 || st == 7 || st == 8 || st == 9) { if (seed != 0) continue; }
+            e_card(8, 1, 96 + 10 * st - g_card_pos[14] + 3);    /* select the line */
+            e_card(7, 1, 5); e_card(7, 2, 5); e_card(9, 1, 5); e_card(9, 2, 5); e_card(7, 1, 5);
+            if (seed >= 4) e_card(7, 1, 5), e_card(9, 1, 5);
+            if (seed == 1 && st == 11) break;
+        }
+        keyb[0] = 0x14b; nkeys = 1;     /* a key that the roll screen ignores: the idle polls of step 6 see it instead of nothing */
+        e_choice(0); e_choice(0); RUN(chargen_edit_attributes(), "attr.s%d.slot%d", seed, seed & 1);
+    }
+    /* the review screen: leave, reroll (the card flip), accept (keep or delete), rename (the editor), then leave */
+    for (seed = 0; seed < 8; seed++) {
+        static const int seq[8][5] = { {0,-1,-1,-1,-1}, {7,0,-1,-1,-1}, {7,7,0,-1,-1}, {8,3,-1,-1,-1}, {8,4,-1,-1,-1}, {9,0,0,-1,-1}, {7,9,8,3,-1}, {9,8,4,-1,-1} };
+        fixture(6, seed & 1, seed);
+        for (i = 0; i < 5 && seq[seed][i] >= 0; i++) {
+            if (seed >= 3 && seq[seed][i] == 3 && seq[seed][i - 1] == 8) { e_wait(); e_click(g_card_pos[4] + 5, g_card_pos[5] + 5, 1); }   /* keep: card 3, in the dialog at step 0 */
+            else if (seed >= 3 && seq[seed][i] == 4 && seq[seed][i - 1] == 8) { e_wait(); e_click(g_card_pos[6] + 5, g_card_pos[7] + 5, 1); }
+            else if (i > 0 && seq[seed][i] == 0 && seq[seed][i - 1] == 9) { e_choice(0); }
+            else e_choice(seq[seed][i]);
+        }
+        e_pad(); keyb[0] = 0x14b; keyb[1] = 'N'; keyb[2] = 'O'; keyb[3] = 13; nkeys = 4;
+        RUN(chargen_step_review(), "review.s%d.slot%d", seed, seed & 1);
+    }
+    /* the main loop: title animation, then the steps until the member selection is left; the result is the exit code (10 with both characters made) */
+    nz = 4;
+    for (seed = 0; seed < 6; seed++) {
+        int creations = seed == 3 || seed == 5 ? 2 : (seed == 2 || seed == 4 ? 1 : 0), c;
+        fixture(seed == 1 ? 7 : 3, 0, seed);
+        if (seed == 0) { g_chargen_made[0] = 1; g_chargen_made[1] = 1; g_chargen_made_1 = 1; }
+        if (seed == 4) { g_chargen_made[1] = 1; g_chargen_made_1 = 1; }
+        for (c = 0; c < creations; c++) {
+            e_choice(c ? 4 : 3);                 /* select the slot */
+            e_choice(3 + (seed & 1)); e_choice(1); e_choice(1); e_choice(0xff); e_choice(1); e_choice(1 + c);   /* sex, race, class (+ accept), alignment, portrait */
+            e_choice(8); e_choice(3);            /* review: accept; keep */
+        }
+        e_choice(0); e_pad();
+        keyb[0] = 'H'; keyb[1] = 'I'; keyb[2] = 13; keyb[3] = 'J'; keyb[4] = 13; nkeys = 5;
+        RUN(r = chargen_main_loop(), "main.s%d.made%d", seed, creations);
+        t_line("main.s%d result=%d", seed, r);
+    }
+    nz = 2;
+    t_line("stubs reached:"); t_stub_report();
+    t_check("property failures", bad, 0);
+    return t_done();
+}

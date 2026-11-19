@@ -1,0 +1,139 @@
+# chgen6 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e764b5caf600
+region                                       1
+entry n=2 crc=1d6456b2 | seek(0,0,5) read(2,5)
+entry.k0 -> 0
+entry n=2 crc=ba50e1ba | seek(6,0,5) read(2,5)
+entry.k3 -> 0
+entry n=2 crc=99698cda | seek(12,0,5) read(2,5)
+entry.k6 -> 270
+entry n=2 crc=ab455383 | seek(18,0,5) read(2,5)
+entry.k9 -> 0
+entry n=2 crc=d4dbe6b0 | seek(24,0,5) read(2,5)
+entry.k12 -> 284
+entry n=2 crc=4881779e | seek(30,0,5) read(2,5)
+entry.k15 -> 0
+entry n=2 crc=efb5c096 | seek(36,0,5) read(2,5)
+entry.k18 -> 300
+entry n=2 crc=7d93ed3d | seek(42,0,5) read(2,5)
+entry.k21 -> 0
+entry n=2 crc=4fbf3264 | seek(48,0,5) read(2,5)
+entry.k24 -> 315
+entry n=2 crc=35f5ecd4 | seek(54,0,5) read(2,5)
+entry.k27 -> 0
+entry n=2 crc=ac7b1679 | seek(60,0,5) read(2,5)
+entry.k30 -> 334
+load_init.s0.0 n=11 crc=254ea17d | open_read(INIT)=6 seek(0,0,6) read(2,6) seek(4,0,6) read(2,6) seek(22,0,6) read(2,6) close(6) open_read(T)=5 snd_music_set_res_type(5) snd_sfx_set_res_type(6)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=16,13,14 hp=22/23 age=0) all=b1790a59 cards=f25a5d38 pal=f5a0f415 grey=fcc39d65 fade=efb5af2e map=00000000 cnt=0 bases=64,70,353 mem=0 tx=5 near=0 spr=0,0,0 fout=0,00000000 rest=same
+load_init.s1.0 n=12 crc=a2aba3f4 | open_read(INIT)=-1 sys_fatal(Error opening INIT) seek(0,0,-1) read(2,-1) seek(4,0,-1) read(2,-1) seek(22,0,-1) read(2,-1) close(-1) open_read(T)=5 snd_music_set_res_type(5) snd_sfx_set_res_type(6)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=14,9,12 hp=31/31 age=0) all=91b453ed cards=f25a5d38 pal=f5a0f415 grey=fcc39d65 fade=efb5af2e map=00000000 cnt=0 bases=-65536,-65276,-65536 mem=0 tx=5 near=0 spr=0,0,0 fout=0,00000000 rest=same
+load_init.s2.0 n=12 crc=cb939746 | open_read(INIT)=5 seek(0,0,5) read(2,5) seek(4,0,5) read(2,5) seek(22,0,5) read(2,5) close(5) open_read(T)=-1 sys_fatal(Error opening T) snd_music_set_res_type(5) snd_sfx_set_res_type(6)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=5,-1,-1 str=12,6,10 hp=8/9 age=0) all=4d652e64 cards=f25a5d38 pal=f5a0f415 grey=fcc39d65 fade=efb5af2e map=00000000 cnt=0 bases=64,70,353 mem=0 tx=-1 near=0 spr=0,0,0 fout=0,00000000 rest=same
+items.s0.0 n=5 crc=48801e7c | open_read(OBJECTS.DAT)=7 read(4,7) mem_alloc(195)=@0 read(195,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=16,13,14 hp=22/23 age=0) all=b1790a59 cards=f25a5d38 pal=f5a0f415 grey=fcc39d65 fade=efb5af2e map=00000000 cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+items.s0.copy=aedd56b4
+items.s1.0 n=2 crc=057387a3 | open_read(OBJECTS.DAT)=5 read(4,5)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=14,9,12 hp=31/31 age=0) all=91b453ed cards=f25a5d38 pal=f5a0f415 grey=fcc39d65 fade=efb5af2e map=00000000 cnt=0 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+items.s1.copy=00000000
+init.s0.0 n=29 crc=999e9f0d | sys_init(RES,11) ui_set_msgbox_style(Ravenloft,1,60) open_read(OBJECTS.DAT)=7 read(4,7) mem_alloc(195)=@0 read(195,7) close(7) open_read(INIT)=6 seek(0,0,6) read(2,6) seek(4,0,6) read(2,6) seek(22,0,6) read(2,6) close(6) open_read(T)=5 snd_music_set_res_type(5) snd_sfx_set_res_type(6) gfx_set_mode(3) pal_load_colours(COLORS,0,8, ...
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=-1,-1,-1 str=255,255,255 hp=-1/-1 age=65535) all=e24d0274 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,70,353 mem=1 tx=5 near=1280 spr=0,0,0 fout=0,00000000 rest=same
+init.s0.party0=5c7f1e48 ffff
+init.s1.0 n=29 crc=999e9f0d | sys_init(RES,11) ui_set_msgbox_style(Ravenloft,1,60) open_read(OBJECTS.DAT)=7 read(4,7) mem_alloc(195)=@0 read(195,7) close(7) open_read(INIT)=6 seek(0,0,6) read(2,6) seek(4,0,6) read(2,6) seek(22,0,6) read(2,6) close(6) open_read(T)=5 snd_music_set_res_type(5) snd_sfx_set_res_type(6) gfx_set_mode(3) pal_load_colours(COLORS,0,8, ...
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=-1,-1,-1 str=255,255,255 hp=-1/-1 age=65535) all=e24d0274 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,70,353 mem=1 tx=5 near=1280 spr=0,0,0 fout=0,00000000 rest=same
+init.s1.party0=5c7f1e48 ffff
+chars.s0.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=0,-1,-1 str=16,16,14 hp=23/23 age=0) all=24fa661f cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,24fa661f rest=same
+chars.s1.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=14,14,12 hp=31/31 age=0) all=381f2256 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,381f2256 rest=same
+chars.s2.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=4,-1,-1 str=12,12,10 hp=9/9 age=0) all=c6114981 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,c6114981 rest=same
+chars.s3.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=2,3,-1 str=10,10,8 hp=2/2 age=0) all=ce00305f cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,ce00305f rest=same
+chars.s4.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=0,4,3 str=8,8,6 hp=13/13 age=0) all=71338221 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,71338221 rest=same
+chars.s5.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=5,4,-1 str=6,6,4 hp=8/8 age=0) all=0cc25bd5 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,0cc25bd5 rest=same
+chars.s6.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,4 str=4,4,18 hp=15/15 age=0) all=3a8d064c cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,3a8d064c rest=same
+chars.s7.0 n=6 crc=c4f47a16 | delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=17,17,17 hp=8/8 age=0) all=216c0ba2 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=2336,216c0ba2 rest=same
+sign.a0.b2 n=6 crc=859ee52e | res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=16,13,14 hp=22/23 age=0) all=b1790a59 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a2.b2 n=6 crc=02f94447 | res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,2,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=14,9,12 hp=31/31 age=0) all=91b453ed cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a4.b2 n=6 crc=5020a1bd | res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,4,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=5,-1,-1 str=12,6,10 hp=8/9 age=0) all=4d652e64 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a22.b-2 n=6 crc=c504d40c | res_get(61,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,24,61,7) res_get(61,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=0,-1,-1 str=10,18,8 hp=2/2 age=0) all=88271911 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a22.b2 n=6 crc=10ba909f | res_get(61,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,20,61,7) res_get(61,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=0,-1,-1 str=8,14,6 hp=9/13 age=0) all=55b865f3 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a-2.b2 n=2 crc=e65def07 | gfx_draw_res_clip(0,229,-4,61,7) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=2,-1,-1 str=6,11,4 hp=4/8 age=0) all=e77060fd cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a-2.b-2 n=2 crc=337e20ce | gfx_draw_res_clip(0,229,0,61,7) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=4,7,18 hp=12/15 age=0) all=184867b5 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a6.b-2 n=2 crc=0e735f17 | gfx_draw_res_clip(0,229,6,60,7) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=17,4,17 hp=5/8 age=0) all=5d157333 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a20.b-2 n=2 crc=524c4914 | gfx_draw_res_clip(0,229,20,60,7) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=15,16,15 hp=12/14 age=0) all=11047b7d cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a16.b0 n=2 crc=fa7b4899 | gfx_draw_res_clip(0,229,16,60,7) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=2,-1,-1 str=13,12,13 hp=8/10 age=0) all=e0005de9 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a22.b0 n=6 crc=97dd31f6 | res_get(61,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,22,61,7) res_get(61,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=2,-1,-1 str=11,9,11 hp=15/16 age=0) all=c682c193 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+sign.a1.b1 n=6 crc=2b95b6ba | res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,1,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7)
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=0,-1,-1 str=9,5,9 hp=9/10 age=0) all=cdd1dd3a cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+title.s0.0 n=823 crc=593f2486 | gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_page(1) gfx_set_show_page(0) res_ ...
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=16,13,14 hp=22/23 age=0) all=b1790a59 cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+title.s1.0 n=823 crc=d2b0b9af | gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_page(0) gfx_set_show_page(1) res_ ...
+  state step=0 slot=0 sel=-1 btn=0 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=14,9,12 hp=31/31 age=0) all=91b453ed cards=f25a5d38 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+attr.s0.slot0 n=4151 crc=4c08e73b | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(0) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=0 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=0,-1,-1 str=10,18,0 hp=22/1 age=0) all=4b8e1850 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s1.slot1 n=3803 crc=ab1dc804 | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(1) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=1 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=13,18,0 hp=18/1 age=0) all=a904242b cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s2.slot0 n=3803 crc=ac87af2e | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(0) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=0 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=2,-1,-1 str=14,18,0 hp=8/1 age=0) all=c180c384 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s3.slot1 n=3803 crc=f464bfaa | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(1) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=1 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=4,18,0 hp=2/1 age=0) all=572cbe06 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s4.slot0 n=4913 crc=4f1ff60d | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(0) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=0 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=0,-1,-1 str=10,12,0 hp=9/1 age=0) all=a8fefe74 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s5.slot1 n=4913 crc=3fee7008 | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(1) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=1 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=1,-1,-1 str=13,12,0 hp=31/1 age=0) all=c4dbf5e1 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s6.slot0 n=4913 crc=8cdb4001 | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(0) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=0 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=2,-1,-1 str=14,12,0 hp=12/1 age=0) all=d5a1e8c6 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+attr.s7.slot1 n=4913 crc=7caaeb25 | res_load(20,7) res_load(44,7) res_load(45,7) gfx_set_draw_page(1) gfx_draw_res(0,91,83,36,7) res_get(-1,7) gfx_draw_sprite_scaled(0,5,10,1,1,P,91,87) gfx_draw_res(0,91,189,-1,7) seek(16,0,9) read(4,9) seek(274,0,9) read(2,9) read(4,9) gfx_draw_res_remap(0,276,268,26,7,P) mem_alloc(5)=@0 text_draw_centred(327,268,48,"T3",0) text_ ...
+  state step=6 slot=1 sel=-1 btn=1 hp=0,0 made=0,0,0 p0(cls=3,-1,-1 str=4,12,0 hp=29/1 age=0) all=fe553ed6 cards=013e07ff pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=1,1,0 fout=0,00000000 rest=same
+review.s0.slot0 n=609 crc=939911bc | gfx_set_draw_page(0) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"17",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"17 ...
+  state step=5 slot=0 sel=-1 btn=1 hp=18,60 made=0,0,0 p0(cls=3,-1,-1 str=17,0,0 hp=22/28 age=56) all=e154b2c4 cards=0e7fe31f pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s1.slot1 n=782 crc=26e1c20b | gfx_set_draw_page(1) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"14",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"12 ...
+  state step=5 slot=1 sel=-1 btn=1 hp=6,60 made=0,0,0 p0(cls=0,-1,-1 str=12,0,0 hp=18/32 age=16) all=d20bc3ed cards=dee77d97 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s2.slot0 n=955 crc=7cddcbbc | gfx_set_draw_page(0) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"15",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"16 ...
+  state step=5 slot=0 sel=-1 btn=1 hp=6,36 made=0,0,0 p0(cls=5,-1,-1 str=15,0,0 hp=8/20 age=26) all=a0d71ba1 cards=e4d33b45 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s3.slot1 n=1579 crc=acd08eae | gfx_set_draw_page(1) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"13",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"17 ...
+  state step=7 slot=1 sel=-1 btn=1 hp=5,50 made=0,1,1 p0(cls=1,-1,-1 str=13,0,0 hp=2/28 age=118) all=f7e1ac82 cards=06772cce pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s4.slot0 n=1144 crc=b13e6dbe | gfx_set_draw_page(0) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"10",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"13 ...
+  state step=7 slot=0 sel=-1 btn=1 hp=6,60 made=0,0,0 p0(cls=0,-1,-1 str=10,0,0 hp=9/33 age=28) all=2ab6d335 cards=f406f598 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s5.slot1 n=1014 crc=cb276902 | gfx_set_draw_page(1) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"15",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"12 ...
+  state step=5 slot=1 sel=-1 btn=1 hp=20,65 made=0,0,0 p0(cls=1,-1,-1 str=15,0,0 hp=31/37 age=17) all=bb33f953 cards=79105b62 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s6.slot0 n=1349 crc=2d0dbdab | gfx_set_draw_page(0) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"15",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"14 ...
+  state step=5 slot=0 sel=-1 btn=1 hp=6,48 made=0,0,0 p0(cls=3,-1,-1 str=17,0,0 hp=12/33 age=18) all=56ac2944 cards=43241db0 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+review.s7.slot1 n=1176 crc=a83d6b11 | gfx_set_draw_page(1) grab_sprite(0,0,122,48) pf_video_fill_rect(0,0,122,48,254) gfx_draw_res(0,0,0,20,7) seek(192,0,9) read(4,9) seek(531,0,9) read(2,9) read(5,9) text_draw_at(4,1,"T47 X",0) text_draw_right(4,47,"09",0) seek(196,0,9) read(4,9) seek(538,0,9) read(2,9) read(3,9) text_draw_at(14,1,"T48",0) text_draw_right(14,47,"15 ...
+  state step=5 slot=1 sel=-1 btn=1 hp=24,78 made=0,0,0 p0(cls=0,-1,-1 str=9,0,0 hp=29/38 age=119) all=4cc0f9b3 cards=79105b62 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,0 fout=0,00000000 rest=same
+main.s0.made0 n=1166 crc=9e9d026c | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=24,78 made=1,1,1 p0(cls=4,-1,-1 str=9,6,7 hp=13/13 age=0) all=b1790a59 cards=03b1de0b pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s0 result=10
+main.s1.made0 n=1175 crc=3959fcd3 | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=24,78 made=0,0,0 p0(cls=4,-1,-1 str=10,12,18 hp=24/28 age=0) all=91b453ed cards=ac1893c1 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s1 result=0
+main.s2.made1 n=7759 crc=03c87b13 | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=6,60 made=1,0,0 p0(cls=3,-1,-1 str=12,18,13 hp=4/6 age=0) all=84ba6a35 cards=ac1893c1 pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s2 result=0
+main.s3.made2 n=14282 crc=c787f258 | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=6,60 made=1,1,1 p0(cls=3,-1,-1 str=14,7,8 hp=14/15 age=0) all=74bb2790 cards=03b1de0b pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s3 result=10
+main.s4.made1 n=7750 crc=586eb0b5 | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=30,84 made=1,1,1 p0(cls=5,-1,-1 str=16,13,3 hp=10/13 age=0) all=7f1d905b cards=03b1de0b pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s4 result=10
+main.s5.made2 n=14282 crc=c0d0dcce | pal_load_colours(COLORS,0,8,256) gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,27,7) gfx_draw_resource_picture(200,0,28,7) grab_sprite(229,0,170,80) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res_clip(0,229,0,60,7) res_get(60,7) gfx_mirror_sprite(0,P) gfx_draw_res(0,229,0,59,7) gfx_draw_res(0,351,116,49,7) pf_video_copy_ ...
+  state step=0 slot=-1 sel=-1 btn=1 hp=6,60 made=1,1,1 p0(cls=4,-1,-1 str=18,3,14 hp=22/24 age=0) all=cc31fa2f cards=03b1de0b pal=f6578acf grey=17157522 fade=8090a4a3 map=bc9fdcfb cnt=3 bases=64,96,128 mem=1 tx=9 near=0 spr=0,0,1 fout=0,00000000 rest=same
+main.s5 result=10
+stubs reached:
+property failures                            0
+PASSED
