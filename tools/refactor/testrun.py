@@ -17,6 +17,10 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
               drivers, fakes and scripts are the working tree's (their names are translated to the original ones,
               which the reference uses); tests marked modular-only are skipped
   exact       the objects of the working tree's exact configuration (build/<PROG>, `make exact`): diagnostic only
+  --impl=c[:OBJ,...]  (with modular; `make test IMPL=c`) the objects of the IMPL=c build, build/modular-c/<PROG>
+              (`make IMPL=c`): a test that links an assembler object also links the C references that replace
+              routines of it (link/IMPL.TXT), so the same expected files check the C versions; verdicts in
+              build/test/results-modular-c.json; no goldens from it
 Every run records its verdicts in build/test/results-<config>.json (coverage.py --gate reads the reference's).
   TEST ...    only these tests (names of the manifest)
   -v          print the differing lines
@@ -67,6 +71,7 @@ TESTS = os.path.join(ROOT, 'tests')
 PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
 AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
 CONFIG = os.environ.get('CONFIG', 'modular') or 'modular'     # the build configuration whose objects the tests link
+IMPL = None                                                   # --impl=c: the modular configuration with the C references
 CONFIGS = ('modular', 'reference', 'exact')
 MAKE = {'modular': 'make', 'reference': 'make reference', 'exact': 'make exact'}
 
@@ -74,7 +79,17 @@ def bdir(prog, config=None):
     """the work directory of a configuration's build of prog (build/modular/CODEn, build/ref/src/build/CODEn, build/CODEn)"""
     config = config or CONFIG
     if config == 'reference': return reference.prog_dir(prog)
-    return os.path.join(ROOT, 'build', *(['modular'] if config == 'modular' else []), PDIR[prog])
+    return os.path.join(ROOT, 'build', *(['modular' + ('-c' if IMPL else '')] if config == 'modular' else []), PDIR[prog])
+
+def impl_crefs(prog):
+    """{assembler object: [C reference objects that replace routines of it]} of the IMPL=c build (link/IMPL.TXT)"""
+    out = {}
+    f = os.path.join(bdir(prog), 'link', 'IMPL.TXT')
+    if IMPL and os.path.exists(f):
+        for l in open(f):
+            w = l.split('#')[0].split()
+            if len(w) >= 3 and w[0] != '-': out.setdefault(w[1], []).append(w[0])
+    return out
 
 def ref_tools():
     """(fragments, citems, names rows) of the reference's own tree: the modules of the export (build/ref/src),
@@ -144,6 +159,7 @@ def link_objects(item, prog, replacing=False):
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
+    out += [(c, None) for c in impl_crefs(prog).get(out[0][0], [])]          # IMPL=c: the C references of its routines
     for m in mods:
         if out[0][1] == m: continue
         frs = {g for n, (g, r) in fragments.table().get((P, m), {}).items()}
@@ -633,7 +649,7 @@ def files_key(t):
     h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str)).encode())
     return h.hexdigest()
 
-def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s.json' % config)
+def results_path(config): return os.path.join(ROOT, 'build', 'test', 'results-%s%s.json' % (config, '-c' if IMPL and config == 'modular' else ''))
 
 def record(verdicts, tests):
     """merge this run's verdicts into build/test/results-<CONFIG>.json: {test: {prog: {status, files, expected}}}"""
@@ -652,8 +668,11 @@ def record(verdicts, tests):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     goldens = '--goldens' in flags; verbose = '-v' in flags
-    global CONFIG
+    global CONFIG, IMPL
     CONFIG = next((a.split('=', 1)[1] for a in flags if a.startswith('--config=')), CONFIG)
+    IMPL = next((a.split('=', 1)[1] for a in flags if a.startswith('--impl=')), None) or None
+    if IMPL and (CONFIG != 'modular' or goldens): raise SystemExit('--impl=c: only with --config=modular, and no goldens (expected files come from the reference)')
+    if IMPL: build.impl_selection(IMPL); MAKE['modular'] = 'make IMPL=%s' % IMPL
     sys.modules.setdefault('testrun', sys.modules[__name__])   # relink.py imports `testrun`: this module, not a second copy with
                                                                # its own CONFIG (that copy took CONFIG from the environment only)
     if CONFIG not in CONFIGS: raise SystemExit('--config=' + '|'.join(CONFIGS))
@@ -728,7 +747,7 @@ def main():
             a, b = body(open(expected_path(t, 'CODE.1')).read()), body(open(expected_path(t, 'CODE.2')).read())
             n = sum(1 for k in range(max(len(a), len(b))) if (a[k:k + 1]) != (b[k:k + 1]))
             if verbose or n: print('twin %-8s CODE.1 / CODE.2 expected files differ in %d lines' % (t.name, n))
-    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG, time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
+    print('\n%s (%s) in %.0f s: %s' % ('goldens' if goldens else 'tests', CONFIG + (' IMPL=' + IMPL if IMPL else ''), time.time() - t0, ', '.join('%d %s' % (v, k) for k, v in sorted(counts.items()))))
     return 1 if bad else 0
 
 if __name__ == '__main__': sys.exit(main())

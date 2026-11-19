@@ -23,6 +23,12 @@ options:
                        constants are not compared and, with --require-layout, it may move.  Entries that are still
                        equivalent are reported (informational)
   --require-layout     fail also if a data symbol moved (default: the data layout is a verdict, not a condition)
+  B built with C references of assembler routines (tools/build.py --impl c, `make IMPL=c`: B's link directory has
+  IMPL.TXT): the routines it lists as replaced are allowed to differ (the C version has their name, the assembler
+  version is there as NAME_asm, a symbol only in B), and the local data labels it made public are not symbols of B
+  (they would cut the extent of the data object ahead of them); a reference into a renamed routine's extent other
+  than its entry (a local helper behind it) is compared as one into the original name, an entry into NAME_asm
+  remains a difference (a caller that would still run the assembler version)
   --list               list every difference, not only the first ones
 
 Verdicts:
@@ -159,10 +165,21 @@ def load_names(path):
     if not path: return {}
     return {r['new']: r['original'] for r in csv.DictReader(open(path, newline=''))}
 
+def impl_file(mp):
+    """(replaced routines, exported data labels) of an IMPL=c build (link/IMPL.TXT next to the map), else (set(), set())"""
+    f = os.path.join(os.path.dirname(mp), 'IMPL.TXT'); rep = set(); exp = set()
+    if os.path.exists(f):
+        for l in open(f):
+            w = l.split('#')[0].split()
+            if len(w) >= 3 and w[0] == '-' and w[2] == 'exported': exp |= set(w[3:])
+            elif len(w) >= 3: rep |= set(w[2:])
+    return rep, exp
+
 class Build:
     def __init__(self, exe, mp, names=None):
         self.le = LE(exe); self.mem, self.rel = self.le.memory(); objs = self.le.objs; ren = names or {}
-        self.syms = [(objs[s - 1][1] + o, ren.get(n, n), m) for s, o, n, m in readmap(mp)]
+        self.replaced, hide = impl_file(mp)
+        self.syms = [(objs[s - 1][1] + o, ren.get(n, n), m) for s, o, n, m in readmap(mp) if n not in hide]
         self.segs = mapsegments(mp); start = {n: objs[o - 1][1] + off for n, (o, off, size) in self.segs.items()}
         have = {a for a, _, _ in self.syms}
         self.syms += [(a, ren.get(n, n), m) for a, n, m in local_symbols(os.path.dirname(mp), objs, start) if a not in have]
@@ -198,7 +215,11 @@ class Build:
     def is_game(self, m): return m in self.game if self.game is not None else bool(GAME.match(m))
     def sym(self, addr):
         k = bisect.bisect_right(self.addrs, addr) - 1
-        return ('?', addr) if k < 0 else (self.syms[k][1], addr - self.syms[k][0])
+        if k < 0: return ('?', addr)
+        n, off = self.syms[k][1], addr - self.syms[k][0]
+        if off and n.endswith('_asm') and n[:-4] in self.replaced: n = n[:-4]   # IMPL=c: code behind a renamed routine (local
+        return (n, off)                                                          # helpers in its extent) is where it was
+
     def bytes(self, a, n):
         for base, m in self.mem:
             if base <= a < base + len(m): return bytes(m[a - base:a - base + n])
@@ -326,6 +347,9 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
     A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b); la, lb = A.le, B.le
+    if B.replaced:
+        print('    IMPL=c: %d routines replaced by C references (allowed to differ in this configuration): %s' % (len(B.replaced), ' '.join(sorted(B.replaced))))
+        allow = set(allow) | B.replaced
     same_obj = la.objs == lb.objs; same_pages = la.pages == lb.pages
     same_set = [sorted(p) for p in la.fix] == [sorted(p) for p in lb.fix]; same_order = la.fix == lb.fix
     moved = sum(1 for p, q in zip(la.fix, lb.fix) if p != q)

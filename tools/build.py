@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
 """Build CODE.1 and CODE.2 from the sources with the original Watcom tools and compare their SHA-1 with expected.sha1.
 
-usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular]
+usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular] [--impl c[:OBJ,...]]
 
 Two configurations over the same sources (README.md "Two build configurations"; tools/fragments.py):
   exact    (default) every original module put together from its fragments, linked in the original order
            (link/<PROG>/order.txt): the byte-identical programs, build/CODE.1, build/CODE.2;
   modular  every source file of src/ its own object, linked in the order of link/modular/<PROG>/order.txt:
            build/modular/CODE.1, build/modular/CODE.2 (gate b against the reference: make).
+  --impl c  (modular only; `make IMPL=c`) the configuration with the C references of
+           assembler routines (docs/refactor/phase3-rules.md, "C references of assembler routines"): the `cref` lines
+           of link/modular/<PROG>/order.txt (all of them, or only the objects named after `c:`) are compiled and
+           linked, and each assembler object is assembled with the routines they define renamed to NAME_asm and the
+           local data labels they use made public; output build/modular-c/ (link/IMPL.TXT says what was replaced).
+           Without --impl the `cref` lines are ignored.
 From phase 3 on the modular configuration is the product and the reference is the exact build of tag phase2
 (tools/refactor/reference.py runs this script in an export of the tag).  The exact configuration of the working tree
 stays buildable as a diagnostic: once a function body differs from the reference (link/modular/allow.txt has an
@@ -31,6 +37,8 @@ import sys, os, re, csv, hashlib, shutil, struct, configparser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import dos, omflib, names, fragments
+sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
+import objdiff
 
 PROGRAMS = {'CODE.1': dict(dir='CODE1', cc='WATCOM95', link='WATCOM95'),
             'CODE.2': dict(dir='CODE2', cc='WATCOM10A', link='WATCOM10A')}
@@ -70,6 +78,48 @@ def modular_order(prog):
         if not re.fullmatch(r'[a-z_][a-z0-9_]{0,7}', obj) or obj in seen: raise SystemExit('link/modular order.txt: bad or repeated object name %s' % obj)
         seen.add(obj); out.append((kind, obj, what, rest[0] if rest else ''))
     return out
+
+def impl_selection(impl):
+    """--impl / IMPL: None (the assembler everywhere), or the set of `cref` objects to take (empty set: all of them)"""
+    if not impl: return None
+    kind, _, objs = impl.partition(':')
+    if kind != 'c': raise SystemExit('--impl c[:OBJ,...] (IMPL=c): unknown implementation %r' % impl)
+    return {o for o in objs.split(',') if o}
+
+def omf_names(path):
+    """(publics, externals) of an OMF object"""
+    pub = set(); ext = []
+    for t, d in objdiff.records(open(path, 'rb').read()):
+        if t in (0x8c, 0xb4, 0xb5):
+            p = 0
+            while p < len(d): ext.append(d[p + 1:p + 1 + d[p]].decode('latin1')); p += 1 + d[p]; _, p = objdiff.idx(d, p)
+        elif t in (0x90, 0x91, 0xb6, 0xb7):
+            g, p = objdiff.idx(d, 0); si, p = objdiff.idx(d, p)
+            if si == 0: p += 2
+            while p + 1 < len(d):
+                pub.add(d[p + 1:p + 1 + d[p]].decode('latin1')); p += 1 + d[p] + (4 if t & 1 else 2)
+                if p < len(d): _, p = objdiff.idx(d, p)
+    return pub, ext
+
+def asm_for_impl(text, crefs):
+    """the assembler text of one object for the IMPL=c configuration: every routine a C reference defines is renamed
+    NAME_asm (label and public line; it stays in the image, public, so that the extents of its neighbours do not
+    change) and every local data label a C reference uses is made public.  crefs: {cref object: (publics, externals)}.
+    Returns (text, {cref object: [renamed]}, [exported])."""
+    t = text.decode('latin-1')
+    labels = set(re.findall(r'^([A-Za-z_$?@][\w$?@]*):', t, re.M)); data = set(re.findall(r'^([A-Za-z_$?@][\w$?@]*)\s+label\s', t, re.M | re.I))
+    pubs = {x.lower() for x in re.findall(r'^\s*public\s+(\S+)', t, re.M | re.I)}
+    renamed = {o: sorted(labels & pub) for o, (pub, ext) in crefs.items()}; ren = set().union(*renamed.values()) if renamed else set()
+    exported = sorted({n for o, (pub, ext) in crefs.items() for n in ext if n in data and n.lower() not in pubs})
+    for n in sorted(ren):
+        t = re.sub(r'^%s:' % re.escape(n), n + '_asm:', t, flags=re.M)
+        t = re.sub(r'^(\s*public\s+)%s\s*$' % re.escape(n), r'\g<1>%s_asm' % n, t, flags=re.M | re.I)
+        if re.search(r'(?<![\w$?@])%s(?![\w$?@])' % re.escape(n), re.sub(r';[^\n]*', '', t)):
+            raise SystemExit('IMPL=c: %s is still referenced inside its assembler file after the rename (a local caller): '
+                             'replace the caller too or keep %s in assembler' % (n, n))
+    if exported:
+        k = t.rfind('\nend'); t = t[:k + 1] + ''.join('public %s\n' % n for n in exported) + t[k + 1:]
+    return t.encode('latin-1'), {o: v for o, v in renamed.items() if v}, exported
 
 def compile_c(cfg, prog, name, flags, work, text, inc_key):
     """wcc386 <flags> -i=D:\\INC NAME.C in a fresh DOSBox-X (the result of one module depends on the compiler's run-time
@@ -128,8 +178,8 @@ def patch(image, le, rows):
         else: raise SystemExit('alignfix: address %08x is in no object' % addr)
     return bytes(out)
 
-def build(prog, cfg, config='exact'):
-    d = PROGRAMS[prog]['dir']; out_dir = os.path.join(ROOT, 'build') if config == 'exact' else os.path.join(ROOT, 'build', 'modular')
+def build(prog, cfg, config='exact', impl=None):
+    d = PROGRAMS[prog]['dir']; out_dir = os.path.join(ROOT, 'build') if config == 'exact' else os.path.join(ROOT, 'build', 'modular' if impl is None else 'modular-c')
     work = os.path.join(out_dir, d); cc = os.path.join(work, 'cc'); lk = os.path.join(work, 'link')
     for p in (cc, lk, os.path.join(cc, 'INC')): os.makedirs(p, exist_ok=True)
     tr = names.translator(d); hs = names.headers(); inc = hashlib.sha1()
@@ -141,14 +191,28 @@ def build(prog, cfg, config='exact'):
         pieces = [(k, n, n, a) for k, n, a in order(prog)]
         text = lambda kind, obj, what: source(prog, kind, what, tr)
     else:
-        pieces = [(k, o, w, a) if k == 'lib' else (k, o, w, a) for k, o, w, a in modular_order(prog)]
+        pieces = [(k, o, w, a) for k, o, w, a in modular_order(prog)
+                  if k != 'cref' or (impl is not None and (not impl or o in impl))]       # cref: only in the IMPL=c configuration
         text = lambda kind, obj, what: tr(what, fragments.modular_text(d, what)).encode('latin-1')
-    files = []; objects = []
-    assemble(cfg, prog, [(o, a, text(k, o, w)) for k, o, w, a in pieces if k == 'asm'], cc)
+    files = []; objects = []; crefs = {}
+    for kind, name, what, arg in pieces:                       # the C references first: their names decide the assembler texts
+        if kind == 'cref': crefs[name] = omf_names(compile_c(cfg, prog, name, arg, cc, text(kind, name, what), inc.digest()))
+    asm = []; impl_lines = []
+    for k, o, w, a in pieces:
+        if k != 'asm': continue
+        t = text(k, o, w)
+        if crefs:
+            t, ren, exp = asm_for_impl(t, crefs)
+            impl_lines += ['%s %s %s' % (c, o, ' '.join(v)) for c, v in sorted(ren.items())] + (['- %s exported %s' % (o, ' '.join(exp))] if exp else [])
+        asm.append((o, a, t))
+    assemble(cfg, prog, asm, cc)
+    if impl is not None:
+        open(os.path.join(lk, 'IMPL.TXT'), 'w').write('# IMPL=c (tools/build.py --impl): C reference object, assembler object, the routines it replaces there '
+                                                      '(renamed NAME_asm in the assembler object); "-" lines: local data labels made public\n' + '\n'.join(impl_lines) + '\n')
     libs = {}
     for kind, name, what, arg in pieces:
         N = name.upper() + '.OBJ'
-        if kind == 'c': shutil.copy(compile_c(cfg, prog, name, arg, cc, text(kind, name, what), inc.digest()), os.path.join(lk, N))
+        if kind in ('c', 'cref'): shutil.copy(compile_c(cfg, prog, name, arg, cc, text(kind, name, what), inc.digest()), os.path.join(lk, N))
         elif kind == 'asm': shutil.copy(os.path.join(cc, N), os.path.join(lk, N))
         elif kind == 'lib':
             lib = arg if config == 'exact' else what
@@ -197,11 +261,17 @@ def allow_entries():
     return sum(1 for l in open(p) if l.split('#')[0].strip()) if os.path.exists(p) else 0
 
 if __name__ == '__main__':
-    args = sys.argv[1:]; conf = 'exact'
+    args = sys.argv[1:]; conf = 'exact'; impl = ''
     if '--config' in args: i = args.index('--config'); conf = args[i + 1]; del args[i:i + 2]
+    if '--impl' in args: i = args.index('--impl'); impl = args[i + 1]; del args[i:i + 2]
     if conf not in ('exact', 'modular'): raise SystemExit('--config exact|modular')
+    impl = impl_selection(impl)
+    if impl:                                                    # every named cref object is a line of one program at least
+        known = {o for p in PROGRAMS for k, o, w, a in modular_order(p) if k == 'cref'}
+        if impl - known: raise SystemExit('--impl c:%s: no such cref line in link/modular/*/order.txt' % ','.join(sorted(impl - known)))
+    if impl is not None and conf != 'modular': raise SystemExit('--impl: only with --config modular')
     which = next((a for a in args if not a.startswith('--')), 'all')
     if not fragments.check(quiet=True): raise SystemExit('fragments: the markers and the fragment lists disagree (tools/fragments.py lists)')
     cfg = config(); ok = True
-    for p in (['CODE.1', 'CODE.2'] if which == 'all' else [which]): ok &= build(p, cfg, conf)
+    for p in (['CODE.1', 'CODE.2'] if which == 'all' else [which]): ok &= build(p, cfg, conf, impl)
     sys.exit(0 if ok else 1)
