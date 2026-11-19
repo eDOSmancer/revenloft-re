@@ -67,10 +67,8 @@ mon1      2     game/monster/t_mon1.c     link=src/game/monster/monster.c stubs 
 ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
 story1   2     game/ui/t_story1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
-gfx       2     engine/gfx/t_gfx.c      link=src/engine/gfx/draw.c stubs
 snd       1,2   engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audio/sfx.c,src/engine/audio/music.c stubs
 gfx       1,2     engine/gfx/t_gfx.c      link=src/engine/gfx/draw.c stubs
-snd       2     engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audio/sfx.c,src/engine/audio/music.c stubs
 spanel    2     game/ui/t_spanel.c   link=src/game/ui/spellpanel.c stubs timeout=120
 items2    2     game/items/t_items2.c   link=src/game/items/use.c stubs timeout=120
 inter     2     game/world/t_inter.c    link=src/game/world/interact.c stubs timeout=120
