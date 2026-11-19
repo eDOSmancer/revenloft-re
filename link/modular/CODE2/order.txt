@@ -147,6 +147,7 @@ c    font     src/res/font.c                               -3s -ox -oe -oa -ot -
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
 c    sprite   src/res/sprite.c                             -3s -ox -oe -oa -ot -w0
 c    strings  src/res/strings.c                            -3s -ox -oe -oa -ot -w0
+cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
 c    player   src/engine/cine/player.c                     -3s -ox -oe -oa -ot -w0
@@ -164,6 +165,8 @@ c    decal    src/engine/view/decal.c                      -3s -ot -d2 -oe -s -w
 c    frame    src/engine/view/frame.c                      -3s -ox -oe -oa -ot -w0
 c    sky      src/engine/view/sky.c                        -3s -ot -d2 -oe -s -w0
 c    sprites  src/engine/view/sprites.c                    -3s -ot -d2 -oe -s -w0
+cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
+cref vmathc   src/engine/view/vmath.c                      -3s -ox -s
 c    clock2   src/game/clock/clock.c                       -3s -ox -oe -oa -ot -w0
 c    combat   src/game/combat/combat.c                     -3s -ox -oe -oa -ot -w0
 c    missile  src/game/combat/missile.c                    -3s -ox -oe -oa -ot -w0

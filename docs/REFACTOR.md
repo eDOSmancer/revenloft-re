@@ -1645,6 +1645,31 @@ of this section is in place, no function body has changed yet.
   missing, and every allow-list symbol, must be a `covers:` target of a test whose last reference run passed with
   its current files and expected file.
 
+**Status: 3.9a (branch `refactor-s39a`): the mechanism and the first group of C references.** The mechanism of docs/refactor/phase3-rules.md section 8 ("C references of assembler routines") is in place
+and used for the first group.  *Mechanism:* `cref` lines in `link/modular/<PROG>/order.txt` (ignored by the default
+build); `make IMPL=c[:OBJ,...]` builds `build/modular-c` with the C references linked and the replaced assembler
+routines renamed `NAME_asm` (local data labels they use made public; `link/IMPL.TXT`), gate b against the reference
+allows exactly the replaced routines there; `make test IMPL=c` runs the same tests and expected files on it
+(a unit test that links an assembler file also links the C references of its routines); `make cref` checks
+`docs/refactor/cref.csv` (routine, C file, tests, verdicts on the reference and in IMPL=c, the break-it fault).
+Headers `include/c1xref.h` / `c2xref.h` (calling conventions; `#pragma aux` for the register call
+`vga_pixel_address`).  *First group:* 18 routines, 6 in CODE.1 + 12 in CODE.2: `src/res/lzss.c` (lzss_unpack,
+res_sprite_merge_strips; both programs, the ring stays in the assembler object), `src/engine/view/vmath.c`
+(fixed_mul_trig, fixed_mul_frac, math_abs, view_hit_column_height, view_project_point; 64-bit product / division
+written out), `src/engine/gfx/misc.c` (gfx_put_linear_row, cine_copy_planar_picture, cine_apply_column_delta,
+cine_unpack_rle_frame, view_draw_compass; direct outpw + video memory as the assembler), `src/engine/gfx/scaleblt.c`
+(the four scaled blitters of CODE.1, the off-by-one patches of x_mapped_keyed reproduced, B100).  Vectors extended
+first on the reference (lzss: dry source at every read, the unrefilled ring tail; scale: num wider than 16 bits).
+Every reference passes its tests (lzss, strips, strips1, vmath, cast, misc, scale and the other tests linking those
+assembler files); each was broken once and caught (cref.csv; the depth clamp 0x1600 of view_hit_column_height
+turned out an equivalent mutant, replaced by another fault).  Default configuration unchanged: gate b PASS with an
+empty allow-list, 148 tests ok, coverage gate OK.  IMPL=c: gate b PASS (6 + 12 allowed), 147 of 148 tests ok; res1
+DIFFs in the 15 font lines of group 0 only because their CRC includes a heap pointer that lies 8 KB higher in the
+larger IMPL=c program (solved from the CRC deltas: xor 0x2000 / 0xe000 in bytes 0..3; every C file alone passes
+res1) - to be fixed in res1 / tests/fake/irq/irq_c2.c (hash the pointed-to sprite set), not done here.  Not in
+3.9a: mode X (vga_modex.asm), ray caster / floor / scaled sprite, AIL, mouse callback stubs, gfx_set_colour_map
+(tested by remap; trivial, left for the mode-X part).  Original defects noted: B100-B102.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
