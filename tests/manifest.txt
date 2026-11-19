@@ -94,3 +94,4 @@ sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/g
 # the 3D view (U4)
 view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/party/move.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/thirdparty/ail/ail.asm stubs timeout=60
 cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src/thirdparty/ail/ail.asm stubs init=DAT_0005c664 timeout=60
+floor     2     engine/view/t_floor.c   link=src/engine/view/x86/floor.asm stubs timeout=60

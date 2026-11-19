@@ -1,0 +1,72 @@
+# floor CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 112148656333
+blank page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6
+floor.c0 page0 9b2e4e65/7360 9b2e4e65/7360 9b2e4e65/7360 9b2e4e65/7360 other=011ffca6 row259=0 row132=248 row131=0 edge=0,0
+ceiling.c0 page0 51462661/7360 51462661/7360 51462661/7360 51462661/7360 other=011ffca6 row4=0 row131=248 row132=0
+floor.c3 page1 60976a41/7680 60976a41/7680 60976a41/7680 60976a41/7680 other=011ffca6 row259=3 row132=251 row131=0 edge=0,0
+ceiling.c3 page1 2e68559d/7680 2e68559d/7680 2e68559d/7680 2e68559d/7680 other=011ffca6 row4=3 row131=251 row132=0
+floor.c80 page0 d8c8b0e8/8192 d8c8b0e8/8192 d8c8b0e8/8192 d8c8b0e8/8192 other=011ffca6 row259=128 row132=120 row131=0 edge=0,0
+ceiling.c80 page0 f6f44d4b/8192 f6f44d4b/8192 f6f44d4b/8192 f6f44d4b/8192 other=011ffca6 row4=128 row131=120 row132=0
+floor.cff page1 df4db75a/8192 df4db75a/8192 df4db75a/8192 df4db75a/8192 other=011ffca6 row259=255 row132=247 row131=0 edge=0,0
+ceiling.cff page1 3499bb51/8192 3499bb51/8192 3499bb51/8192 3499bb51/8192 other=011ffca6 row4=255 row131=247 row132=0
+floor.shade page0 a926bec9/8192 a926bec9/8192 a926bec9/8192 a926bec9/8192 other=011ffca6
+ceiling.shade page0 3aa50401/8192 3aa50401/8192 3aa50401/8192 3aa50401/8192 other=011ffca6
+clip rows 4..104
+quad.inside page0 b2139d67/2025 ac09829e/2025 ddaea394/2025 61732a8a/2025 other=011ffca6 px(132,160)=42 px(100,100)=24
+quad.inside.rot page0 e30146e0/2025 3904f4bf/2025 0709ffd6/2025 e03ab8aa/2025 other=011ffca6 px(132,160)=78 px(100,100)=131
+quad.inside.rot2 page0 18783055/2025 50ad5921/2025 9ab25e04/2025 91dad5e8/2025 other=011ffca6 px(132,160)=58 px(100,100)=211
+quad.trapez page0 08de92d6/3388 f197d26f/3406 4d1bc3b3/3313 db1bf85f/3334 other=011ffca6 px(132,160)=51 px(100,100)=0
+quad.diamond page0 105a0242/4050 ade645af/4050 31cf5871/4050 a9bc827b/4050 other=011ffca6 px(132,160)=32 px(100,100)=0
+quad.left page0 899e6a87/1782 a6c6ad27/1782 1bfe0e44/1782 42dc50bb/1782 other=011ffca6 px(132,160)=0 px(100,100)=180
+quad.right page0 cce68f44/729 f032ec5b/729 de1aa79a/810 4859a61b/810 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.top page0 40883011/1425 417f6498/1425 b4ebf60c/1425 be2fa0d4/1425 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.bottom page0 5a90c789/1525 ebe3e265/1525 1fb6f09f/1525 9336530d/1525 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.allclip page0 c627fb3c/16448 0e626551/16448 a042b756/16448 2ec672e1/16448 other=011ffca6 px(132,160)=65 px(100,100)=109
+quad.out.left page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.out.right page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.out.top page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.out.bottom page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.zero page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.onerow page0 dd7c39bd/50 9e4d552d/50 c5e4dab9/50 29e20c32/50 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.flatrow page0 e265bed5/25 31f15d55/25 255b584c/25 8212f074/25 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.narrow page0 011ffca6/0 011ffca6/0 8961d2fc/81 011ffca6/0 other=011ffca6 px(132,160)=0 px(100,100)=0
+quad.tri page0 dd988623/1011 cbb34291/1012 8d6d1e62/1015 b8bcc107/1013 other=011ffca6 px(132,160)=51 px(100,100)=24
+quad.floorhalf page0 7501286c/2225 46507245/2225 876e976d/2225 5d1eb96a/2225 other=011ffca6 px(132,160)=43 px(100,100)=0
+quad.ceilhalf page0 eb416ed1/1800 88057244/1800 766c7487/1800 bccf9fe4/1800 other=011ffca6 px(132,160)=0 px(100,100)=99
+quad.rand0 page0 011ffca6/0 011ffca6/0 011ffca6/0 011ffca6/0 other=011ffca6
+quad.rand1 page1 a52006ad/2012 2ffd4448/2034 2a219122/2052 4a0c8f1e/2082 other=011ffca6
+quad.rand2 page0 11b2c01c/1980 d7882064/1990 a663b77a/1998 8ba03118/2093 other=011ffca6
+quad.random crc=db30dda9
+plane.f0.n2.ceiling page0 e68e5434/128 e16a0c34/128 092327b1/128 d63ad133/128 other=011ffca6 px=91,0,0
+plane.f0.n2.floor page0 26331cf8/128 a7b38ea4/128 4c54ce94/128 63bee53f/128 other=011ffca6 px=0,0,227
+plane.f0.n1.ceiling page0 0a9aeddc/64 b72046ba/64 1e98a03c/64 5b766ff5/64 other=011ffca6 px=63,0,0
+plane.f0.n1.floor page0 c45d34ca/64 7baea9c0/64 f65ec7d0/64 99ff6cd0/64 other=011ffca6 px=0,0,184
+plane.f0.n50.ceiling page0 b69f654a/5120 c492a3bc/5120 499c504d/5120 15472266/5120 other=011ffca6 px=84,147,0
+plane.f0.n50.floor page0 85abdea4/5120 a95292a0/5120 98fcbe8d/5120 eb8595b6/5120 other=011ffca6 px=0,0,85
+plane.f0.n51.ceiling page0 ff4b7255/5184 1affa20e/5184 c9e1e9ab/5184 86712326/5184 other=011ffca6 px=97,56,0
+plane.f0.n51.floor page0 15e823f4/5184 1ea2edac/5184 81488041/5184 ebabe36a/5184 other=011ffca6 px=0,0,105
+plane.f0.n80.ceiling page0 0d266838/8192 d5c7ea57/8192 ba906d9b/8192 c9e3b92b/8192 other=011ffca6 px=62,84,0
+plane.f0.n80.floor page0 26a68839/8192 fcc19a3a/8192 929c096f/8192 372ee3c0/8192 other=011ffca6 px=0,0,70
+plane.f45.n80.ceiling page0 f138a645/8192 683d1fa1/8192 3171671a/8192 01daaf93/8192 other=011ffca6 px=58,49,0
+plane.f45.n80.floor page0 11fed272/8192 e3c439ac/8192 a725e315/8192 6cf5f4fb/8192 other=011ffca6 px=0,0,235
+plane.f90.n80.ceiling page0 b96959dd/8192 a5ee17c5/8192 1030be4b/8192 e0f5404f/8192 other=011ffca6 px=121,157,0
+plane.f90.n80.floor page0 3cc73913/8192 26d057fe/8192 59e7cde3/8192 2ec02d9c/8192 other=011ffca6 px=0,0,135
+plane.f137.n2.ceiling page0 681314be/128 f1e94629/128 9d1ad59a/128 17a590a1/128 other=011ffca6 px=130,0,0
+plane.f137.n2.floor page0 e85be99f/128 86f817fc/128 9c4a7e00/128 fbffee43/128 other=011ffca6 px=0,0,59
+plane.f137.n1.ceiling page0 55c87ca6/64 2ee39190/64 fa485752/64 daf5c7e6/64 other=011ffca6 px=175,0,0
+plane.f137.n1.floor page0 9fe69071/64 111d6f41/64 3e9d8cd0/64 08064955/64 other=011ffca6 px=0,0,71
+plane.f137.n50.ceiling page0 4a3007c5/5120 c09af4f0/5120 60851112/5120 92184fc6/5120 other=011ffca6 px=147,83,0
+plane.f137.n50.floor page0 22a965dc/5120 5c421b2e/5120 0c9f965c/5120 3aa0dc02/5120 other=011ffca6 px=0,0,172
+plane.f137.n51.ceiling page0 8dc8bc2e/5184 00e0a310/5184 e12f940e/5184 76fdd000/5184 other=011ffca6 px=56,68,0
+plane.f137.n51.floor page0 c2b9f0ab/5184 1db76346/5184 0d484d81/5184 cd60bd8f/5184 other=011ffca6 px=0,0,113
+plane.f137.n80.ceiling page0 0fdd7a47/8192 16d15e3c/8192 fcfe6aa6/8192 304dfdbd/8192 other=011ffca6 px=101,160,0
+plane.f137.n80.floor page0 f0d0ceb3/8192 478552f1/8192 63e29770/8192 5ddfdc21/8192 other=011ffca6 px=0,0,134
+plane.f200.n80.ceiling page0 cac5ef83/8192 da62cf6d/8192 4823d896/8192 f8b61fc7/8192 other=011ffca6 px=80,199,0
+plane.f200.n80.floor page0 009a788f/8192 0feff340/8192 795eabe5/8192 f787ae81/8192 other=011ffca6 px=0,0,231
+plane.f359.n80.ceiling page0 93f8ccca/8192 bc422755/8192 7517870e/8192 ab85d780/8192 other=011ffca6 px=101,69,0
+plane.f359.n80.floor page0 1c38d6c5/8192 3837df2d/8192 660321db/8192 1b04b46b/8192 other=011ffca6 px=0,0,114
+plane.sub0.floor page1 7b190c74/8192 2792473e/8192 5036fc3f/8192 674b5ffc/8192 other=011ffca6
+plane.sub1.floor page1 70c443c1/8192 d9c51b57/8192 6936ef34/8192 d83c5d7c/8192 other=011ffca6
+plane.sub2.floor page1 72a7423f/8192 131b5416/8192 0b12eca4/8192 858925e0/8192 other=011ffca6
+plane.sub3.floor page1 77140b0f/8192 a594c10a/8192 0919b408/8192 57049bcd/8192 other=011ffca6
+plane.sweep crc=c03a771c
+PASSED
