@@ -1,5 +1,6 @@
 /* Generated fakes for tests/unit/t_chgen2.c (logging stand-ins for what m10010 calls in drawing, sound and cursor modules). */
-void flogv(const char *name, const char *kinds, ...);   /* tests/unit/fchgen.c */
+void flogv(const char *name, const char *kinds, ...);
+void flogs(const char *name, int a, int b, const char *s, int d);   /* name(a,b,"s",d) */   /* tests/unit/fchgen.c */
 void cursor_copy_rect(int a1, int a2, int a3, int a4, int a5) { flogv("cursor_copy_rect", "iiiii", a1, a2, a3, a4, a5); }
 void cursor_flip_page(int a1) { flogv("cursor_flip_page", "i", a1); }
 void cursor_flip_page_copy(int a1) { flogv("cursor_flip_page_copy", "i", a1); }
@@ -16,7 +17,7 @@ void gfx_draw_res(int a1, int a2, int a3, int a4, int a5) { flogv("gfx_draw_res"
 int gfx_draw_res_clip(int a1, int a2, int a3, int a4, int a5) { flogv("gfx_draw_res_clip", "iiiii", a1, a2, a3, a4, a5); return 0; }
 void gfx_draw_res_remap(int a1, int a2, int a3, int a4, int a5, int a6) { flogv("gfx_draw_res_remap", "iiiiip", a1, a2, a3, a4, a5, a6); }
 void gfx_draw_resource_picture(int a1, int a2, int a3, int a4) { flogv("gfx_draw_resource_picture", "iiii", a1, a2, a3, a4); }
-void gfx_draw_sprite_scaled(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8) { flogv("gfx_draw_sprite_scaled", "iiiiiiii", a1, a2, a3, a4, a5, a6, a7, a8); }
+void gfx_draw_sprite_scaled(int a1, int a2, int a3, int a4, int a5, int a6, int a7, int a8) { flogv("gfx_draw_sprite_scaled", "iiiiipii", a1, a2, a3, a4, a5, a6, a7, a8); }
 void gfx_get_block(int a1, int a2, int a3, int a4, int a5) { flogv("gfx_get_block", "piiii", a1, a2, a3, a4, a5); }
 void gfx_put_block(int a1, int a2, int a3, int a4, int a5) { flogv("gfx_put_block", "piiii", a1, a2, a3, a4, a5); }
 void gfx_set_draw_page(int a1) { flogv("gfx_set_draw_page", "i", a1); }
@@ -40,9 +41,9 @@ void sys_frame_mark(void) { flogv("sys_frame_mark", "", 0); }
 void sys_quit_enable(void) { flogv("sys_quit_enable", "", 0); }
 void sys_shutdown_devices(void) { flogv("sys_shutdown_devices", "", 0); }
 int sys_wait_ticks(int a1, int a2) { flogv("sys_wait_ticks", "ii", a1, a2); return 0; }
-void text_draw_at(int a1, int a2, int a3, int a4) { flogv("text_draw_at", "iiii", a1, a2, a3, a4); }
-void text_draw_right(int a1, int a2, int a3, int a4) { flogv("text_draw_right", "iiii", a1, a2, a3, a4); }
-void text_set_colour(int a1) { flogv("text_set_colour", "i", a1); }
+void text_draw_at(int a1, int a2, char *a3, int a4) { flogs("text_draw_at", a1, a2, a3, a4); }
+void text_draw_right(int a1, int a2, char *a3, int a4) { flogs("text_draw_right", a1, a2, a3, a4); }
+void text_set_colour(int a1) { flogv("text_set_colour", "p", a1); }
 void text_set_pos(int a1, int a2) { flogv("text_set_pos", "ii", a1, a2); }
 void pf_video_draw_line(int a1, int a2, int a3, int a4, int a5) { flogv("pf_video_draw_line", "iiiii", a1, a2, a3, a4, a5); }
 void gfx_mirror_sprite(int a1, int a2) { flogv("gfx_mirror_sprite", "ip", a1, a2); }

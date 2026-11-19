@@ -7,6 +7,7 @@
 /* declarations shared with tests/unit/fchgen.c (the runner copies only t.h next to the sources: no header of its own) */
 void flogv(const char *name, const char *kinds, ...);   /* append "name(args)"; kinds: i = int, p = pointer (printed P or 0) */
 void flog_reset(void);
+void flogs(const char *name, int a, int b, const char *s, int d) { char t[160]; sprintf(t, "%s(%d,%d,\"%.60s\",%d)", name, a, b, s, d); put(t); }
 void flog_print(const char *label);          /* one line: label, call count, CRC of the whole log, the first 330 characters */
 extern int flog_n;
 extern unsigned long flog_crc;
@@ -64,21 +65,28 @@ int pf_key_peek(void)
 int pf_key_get(void) { if (ikey < nkeys) { say("key_get=%d", keys[ikey], 0, 0, 0); return keys[ikey++]; } if (++idle > 40) die("pf_key_get"); return 0; }
 unsigned fticks;
 unsigned pf_ticks(void) { fticks += 5; return fticks; }
-/* files */
-static const char *fname; static const unsigned char *fimg; static unsigned fn, fpos;
+/* files: up to three scripted files; a file opened for reading gets the handle 5, 6, 7 in script order; any other handle reads the first */
+static const char *fname[3]; static const unsigned char *fimg[3]; static unsigned fn[3], fpos[3]; static int nfile;
 unsigned char fout[2000]; unsigned fout_n;
-void fscript_file(const char *name, const unsigned char *img, unsigned n) { fname = name; fimg = img; fn = n; fpos = 0; fout_n = 0; }
-int pf_file_open_read(char *name) { int r = (fname && strcmp(name, fname) == 0) ? 5 : -1; sayn("open_read(%s)=%d", name, r, 0, 0, 0); return r; }
+void fscript_file(const char *name, const unsigned char *img, unsigned n) { nfile = 1; fname[0] = name; fimg[0] = img; fn[0] = n; fpos[0] = 0; fout_n = 0; }
+void fscript_file2(const char *name, const unsigned char *img, unsigned n) { if (nfile < 3) { fname[nfile] = name; fimg[nfile] = img; fn[nfile] = n; fpos[nfile] = 0; nfile++; } }
+static int fidx(int fd) { return (fd >= 5 && fd < 5 + nfile) ? fd - 5 : 0; }
+int pf_file_open_read(char *name)
+{
+    int i, r = -1;
+    for (i = 0; i < nfile; i++) if (strcmp(name, fname[i]) == 0) { r = 5 + i; fpos[i] = 0; }
+    sayn("open_read(%s)=%d", name, r, 0, 0, 0); return r;
+}
 int pf_file_create(char *name) { sayn("create(%s)", name, 0, 0, 0, 0); return 6; }
 int pf_file_open_rw(char *name) { sayn("open_rw(%s)", name, 0, 0, 0, 0); return 7; }
 void pf_file_delete(char *name) { sayn("delete(%s)", name, 0, 0, 0, 0); }
 void pf_file_close(int fd) { say("close(%d)", fd, 0, 0, 0); }
-int pf_file_seek(int pos, int how, int fd) { say("seek(%d,%d,%d)", pos, how, fd, 0); if (how == 0) fpos = pos; return pos; }
+int pf_file_seek(int pos, int how, int fd) { say("seek(%d,%d,%d)", pos, how, fd, 0); if (how == 0) fpos[fidx(fd)] = pos; return pos; }
 int pf_file_read(void *buf, unsigned n, int fd)
 {
-    unsigned i; say("read(%d,%d)", n, fd, 0, 0);
-    for (i = 0; i < n; i++) ((unsigned char *)buf)[i] = (fimg && fpos + i < fn) ? fimg[fpos + i] : 0xe7;
-    fpos += n; return n;
+    unsigned i; int x = fidx(fd); say("read(%d,%d)", n, fd, 0, 0);
+    for (i = 0; i < n; i++) ((unsigned char *)buf)[i] = (nfile && fimg[x] && fpos[x] + i < fn[x]) ? fimg[x][fpos[x] + i] : 0xe7;
+    fpos[x] += n; return n;
 }
 int pf_file_write(void *buf, unsigned n, int fd)
 {
@@ -93,7 +101,7 @@ void fpool_reset(void) { pooln = 0; }
 void *mem_alloc(int n) { void *p = pool + pooln; say("mem_alloc(%d)=@%d", n, pooln, 0, 0); pooln += (n + 7) & ~7; if (pooln > sizeof pool) die("pool"); return p; }
 void mem_free(int p) { say("mem_free(@%d)", (int)((unsigned char *)p - pool), 0, 0, 0); if (pooln > 2000) pooln = 0; }
 int res_get(int a, int b) { say("res_get(%d,%d)", a, b, 0, 0); return (int)resbuf; }
-void *gfx_grab_sprite(int a, int b, int c, int d, int e) { say("grab_sprite(%d,%d,%d,%d,%d)", a, b, c, d); return spritebuf; }
+void *gfx_grab_sprite(int a, int b, int c, int d, int e) { say("grab_sprite(%d,%d,%d,%d)", a, b, c, d); (void)e; return spritebuf; }
 int ftext_w = 6;
 int text_width(char *s, int font) { int w = (int)strlen(s) * ftext_w; say("text_width(%d)=%d", font, w, 0, 0); return w; }
 int text_char_width(int c, int font) { say("text_char_width(%d,%d)", c, font, 0, 0); return ftext_w; }
