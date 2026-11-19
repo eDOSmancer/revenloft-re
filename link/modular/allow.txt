@@ -18,3 +18,6 @@
 # A listed function may differ from the reference or be missing in the modular build; a listed data symbol may
 # differ or move.  An entry whose symbol is still equivalent is reported by lediff (informational).
 # Entries are only added, in the commit that changes the function; keep the file sorted by step, then by name.
+irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
+irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
+mouse_event_callback  3.2a  mhand1,mhand2             # C entry of the callback: screen coordinates to mouse_on_event

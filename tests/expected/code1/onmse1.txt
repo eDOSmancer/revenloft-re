@@ -1,0 +1,13 @@
+# onmse1 CODE.1: expected output of a modular-only test, written from the modular build (CODE.1 a7bcd564065c, CODE.2 c9c2b67df413); driver 355a37794a1b
+cursor hidden: cursor shape=0 y=0 x=0 | drawn at 0,0 shape 0 shown=0 stubs:
+hidden: position not taken                   0
+page flip running: cursor shape=0 y=0 x=0 | drawn at 0,0 shape 0 shown=1 stubs:
+move: cursor shape=2 y=100 x=100 | drawn at 100,100 shape 2 shown=1 stubs: FUN_00016c44 x1 FUN_00016bc0 x2 FUN_00018740 x2 FUN_00018788 x2 FUN_00016744 x1 FUN_000166c0 x1 FUN_00016d54 x1
+x = DX                                       100
+y = CX / 2                                   100
+cursor drawn at the new position             1
+shown count back to 1                        1
+same position, other buttons: cursor shape=3 y=100 x=100 | drawn at 100,100 shape 2 shown=1 stubs:
+shape updated                                3
+absolute device: cursor shape=0 y=0 x=399 | drawn at 399,0 shape 0 shown=1 stubs: FUN_00016c44 x1 FUN_00016bc0 x2 FUN_00018740 x2 FUN_00018788 x2 FUN_00016744 x1 FUN_000166c0 x1 FUN_00016d54 x1
+PASSED

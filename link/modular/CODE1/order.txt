@@ -135,6 +135,7 @@ c    text     src/engine/gfx/text.c                        -3s -s -of+ -ot -d1+ 
 c    mouse    src/engine/input/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0
 c    msgbox   src/engine/ui/msgbox.c                       -3s -s -of+ -ot -d1+ -ol -w0
 c    pagestac src/engine/ui/pagestack.c                    -3s -s -of+ -ot -d1+ -ol -w0
+c    hwevent  src/engine/input/hwevent.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    chargen  src/game/chargen/chargen.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    equipmen src/game/chargen/equipment.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    main     src/app/code1/main.c                         -3s -s -of+ -ot -d1+ -ol -w0
