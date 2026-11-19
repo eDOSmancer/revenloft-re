@@ -98,7 +98,7 @@ click.b4 left live=1 notes=0 calls=0 log: | origin=5,6 page=0 live=1 level=1 not
   scroll=0 show_notes=0
 click.b4 left live=0 notes=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
-click.b4 left live=1 notes=1 calls=231 crc=1863e761 head: gfx_set_draw_page(0) gfx_draw_res_remap(0,168,248,1059,0,1785098) gfx_page_copy_region(0,168,248,63,40) mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+click.b4 left live=1 notes=1 calls=231 crc=af7c0805 head: gfx_set_draw_page(0) gfx_draw_res_remap(0,168,248,1059,0,1) gfx_page_copy_region(0,168,248,63,40) mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
 click.b4 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=0
@@ -122,7 +122,7 @@ click.b5 left live=1 notes=0 calls=0 log: | origin=5,6 page=0 live=1 level=1 not
   scroll=0 show_notes=0
 click.b5 left live=0 notes=1 calls=0 log: | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
-click.b5 left live=1 notes=1 calls=9 log: gfx_set_draw_page(0) gfx_draw_res_remap(0,243,245,1063,0,1785098) gfx_page_copy_region(0,243,245,26,40) mouse_poll_buttons() mouse_poll_buttons() ui_click_flush() gfx_set_draw_page(0) gfx_draw_res(0,243,245,1063,0) gfx_page_copy_region(0,243,245,26,40) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
+click.b5 left live=1 notes=1 calls=9 log: gfx_set_draw_page(0) gfx_draw_res_remap(0,243,245,1063,0,1) gfx_page_copy_region(0,243,245,26,40) mouse_poll_buttons() mouse_poll_buttons() ui_click_flush() gfx_set_draw_page(0) gfx_draw_res(0,243,245,1063,0) gfx_page_copy_region(0,243,245,26,40) | origin=5,6 page=0 live=1 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=1
 click.b5 right live=0 notes=0 calls=5 log: gfx_set_draw_page(0) gfx_draw_res(7,366,256,1056,0) gfx_page_copy_region(0,366,256,32,48) view_redraw_screen() mouse_poll_move_input() | origin=5,6 page=0 live=0 level=1 notes crc=cd096350 used=7 exh=0
   scroll=0 show_notes=0
