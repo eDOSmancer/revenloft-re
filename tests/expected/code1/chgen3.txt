@@ -1,0 +1,159 @@
+# chgen3 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 66653083227d
+grid.step0 crc=19078cfc kinds=8 none=11072 back=656 accept=0
+  grid.step0.card0=656
+  grid.step0.card1=640
+  grid.step0.card2=640
+  grid.step0.card3=640
+  grid.step0.card4=640
+  grid.step0.card5=640
+  grid.step0.card6=640
+edge.step0.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step0.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step0.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step0.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step0.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step0.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step0.k6 at 91,83: in=2 low=2 hi=-1
+edge.step0.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step0.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step0.k9 at 276,215: in=-1 low=-1 hi=-1
+edge.step0 crc=1976d2f7
+back.step0 0 -1 -1 0 -1 -1
+grid.step1 crc=19078cfc kinds=8 none=11072 back=656 accept=0
+  grid.step1.card0=656
+  grid.step1.card1=640
+  grid.step1.card2=640
+  grid.step1.card3=640
+  grid.step1.card4=640
+  grid.step1.card5=640
+  grid.step1.card6=640
+edge.step1.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step1.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step1.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step1.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step1.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step1.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step1.k6 at 91,83: in=2 low=2 hi=-1
+edge.step1.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step1.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step1.k9 at 276,215: in=-1 low=-1 hi=-1
+edge.step1 crc=1976d2f7
+back.step1 0 -1 -1 0 -1 -1
+grid.step2 crc=19078cfc kinds=8 none=11072 back=656 accept=0
+  grid.step2.card0=656
+  grid.step2.card1=640
+  grid.step2.card2=640
+  grid.step2.card3=640
+  grid.step2.card4=640
+  grid.step2.card5=640
+  grid.step2.card6=640
+edge.step2.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step2.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step2.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step2.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step2.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step2.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step2.k6 at 91,83: in=2 low=2 hi=-1
+edge.step2.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step2.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step2.k9 at 276,215: in=-1 low=-1 hi=-1
+edge.step2 crc=1976d2f7
+back.step2 0 -1 -1 0 -1 -1
+grid.step3 crc=b6a1dc7c kinds=9 none=10416 back=656 accept=656
+  grid.step3.card0=656
+  grid.step3.card1=640
+  grid.step3.card2=640
+  grid.step3.card3=640
+  grid.step3.card4=640
+  grid.step3.card5=640
+  grid.step3.card6=640
+edge.step3.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step3.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step3.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step3.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step3.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step3.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step3.k6 at 91,83: in=2 low=2 hi=-1
+edge.step3.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step3.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step3.k9 at 276,215: in=255 low=-1 hi=-1
+edge.step3 crc=521e4718
+back.step3 0 -1 -1 0 -1 -1
+grid.step4 crc=19078cfc kinds=8 none=11072 back=656 accept=0
+  grid.step4.card0=656
+  grid.step4.card1=640
+  grid.step4.card2=640
+  grid.step4.card3=640
+  grid.step4.card4=640
+  grid.step4.card5=640
+  grid.step4.card6=640
+edge.step4.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step4.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step4.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step4.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step4.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step4.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step4.k6 at 91,83: in=2 low=2 hi=-1
+edge.step4.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step4.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step4.k9 at 276,215: in=-1 low=-1 hi=-1
+edge.step4 crc=1976d2f7
+back.step4 0 -1 -1 0 -1 -1
+grid.step5 crc=b6a1dc7c kinds=9 none=10416 back=656 accept=656
+  grid.step5.card0=656
+  grid.step5.card1=640
+  grid.step5.card2=640
+  grid.step5.card3=640
+  grid.step5.card4=640
+  grid.step5.card5=640
+  grid.step5.card6=640
+edge.step5.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step5.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step5.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step5.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step5.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step5.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step5.k6 at 91,83: in=2 low=2 hi=-1
+edge.step5.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step5.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step5.k9 at 276,215: in=255 low=-1 hi=-1
+edge.step5 crc=521e4718
+back.step5 0 -1 -1 0 -1 -1
+grid.step6 crc=7e1a7a79 kinds=5 none=12992 back=656 accept=0
+  grid.step6.card0=656
+  grid.step6.card7=640
+  grid.step6.card8=640
+  grid.step6.card9=640
+edge.step6.k0 at 13,3: in=-1 low=-1 hi=-1
+edge.step6.k1 at 67,56: in=-1 low=-1 hi=7
+edge.step6.k2 at 91,109: in=7 low=-1 hi=-1
+edge.step6.k3 at 91,162: in=8 low=-1 hi=-1
+edge.step6.k4 at 67,215: in=-1 low=-1 hi=-1
+edge.step6.k5 at 13,268: in=-1 low=-1 hi=-1
+edge.step6.k6 at 91,83: in=7 low=-1 hi=-1
+edge.step6.k7 at 91,136: in=8 low=-1 hi=-1
+edge.step6.k8 at 91,189: in=9 low=-1 hi=-1
+edge.step6.k9 at 276,215: in=-1 low=-1 hi=-1
+edge.step6 crc=fc636c93
+back.step6 0 -1 -1 0 -1 -1
+grid.step7 crc=19078cfc kinds=8 none=11072 back=656 accept=0
+  grid.step7.card0=656
+  grid.step7.card1=640
+  grid.step7.card2=640
+  grid.step7.card3=640
+  grid.step7.card4=640
+  grid.step7.card5=640
+  grid.step7.card6=640
+edge.step7.k0 at 13,3: in=1 low=-1 hi=-1
+edge.step7.k1 at 67,56: in=2 low=-1 hi=-1
+edge.step7.k2 at 91,109: in=3 low=-1 hi=-1
+edge.step7.k3 at 91,162: in=4 low=-1 hi=-1
+edge.step7.k4 at 67,215: in=5 low=-1 hi=-1
+edge.step7.k5 at 13,268: in=6 low=-1 hi=-1
+edge.step7.k6 at 91,83: in=2 low=2 hi=-1
+edge.step7.k7 at 91,136: in=3 low=-1 hi=-1
+edge.step7.k8 at 91,189: in=4 low=-1 hi=-1
+edge.step7.k9 at 276,215: in=-1 low=-1 hi=-1
+edge.step7 crc=1976d2f7
+back.step7 0 -1 -1 0 -1 -1
+PASSED
