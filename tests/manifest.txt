@@ -45,3 +45,4 @@ mres 1,2 unit/t_mres.c link=m3e340 stubs
 mlib1 1,2 unit/t_mlib1.c link=m3f960,m411e0,m38210,m37d20,m40700,m390d0 stubs
 mlib2 1,2 unit/t_mlib2.c link=a39922,m43aa0 stubs
 clock1    2     unit/t_clock1.c   link=m29c80 stubs
+mon1      2     unit/t_mon1.c     link=m2af90 stubs timeout=60
