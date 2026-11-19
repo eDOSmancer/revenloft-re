@@ -20,7 +20,8 @@ Configurations (--config=, or CONFIG=... in the environment; `make test` = modul
   --impl=c[:OBJ,...]  (with modular; `make test IMPL=c`) the objects of the IMPL=c build, build/modular-c/<PROG>
               (`make IMPL=c`): a test that links an assembler object also links the C references that replace
               routines of it (link/IMPL.TXT), so the same expected files check the C versions; verdicts in
-              build/test/results-modular-c.json; no goldens from it
+              build/test/results-modular-c.json; no goldens from it.  The drivers are compiled with -dTEST_IMPL_C
+              there (a driver that reaches an assembler routine by its address names the renamed NAME_asm)
 Every run records its verdicts in build/test/results-<config>.json (coverage.py --gate reads the reference's).
   TEST ...    only these tests (names of the manifest)
   -v          print the differing lines
@@ -347,7 +348,7 @@ def prepare(t, prog, cfg, root, libs):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
         open(os.path.join(d, dst), 'w').write(txt); return txt
-    define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % define
+    define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s%s -i=D:\\INC' % (define, ' -dTEST_IMPL_C' if IMPL else '')
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]

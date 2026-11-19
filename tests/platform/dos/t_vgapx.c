@@ -38,18 +38,37 @@ extern unsigned char g_vga_state;
 extern int pf_video_set_mode(int mode, unsigned char *info);
 extern void pf_video_set_draw_page(int page);
 extern void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic);
+/* IMPL=c (make test IMPL=c; the runner defines TEST_IMPL_C): every public routine of the module is the C reference,
+   and the assembler copy of routine NAME is NAME_asm.  The routines are called by name, so the C runs where there
+   is one (the pixel put of CODE.2, the pixel address of CODE.1); the code reached by an address inside an
+   assembler symbol (the pixel put of CODE.1, the pixel address helper of CODE.2: no public routine of their
+   program, nothing to replace) and the layout properties are those of the assembler copy. */
+#ifdef TEST_IMPL_C
+#define ASMV(n) n##_asm
+#else
+#define ASMV(n) n
+#endif
 #ifdef TEST_CODE1
 extern void vga_restore_text_mode(void);
+extern void ASMV(vga_restore_text_mode)(void);
 extern void vga_pixel_address(void);
+extern void ASMV(vga_pixel_address)(void);
 #define TEXT_MODE vga_restore_text_mode
-#define PUT_AT ((unsigned char *)vga_restore_text_mode + 32)
+#define PUT_AT ((unsigned char *)ASMV(vga_restore_text_mode) + 32)
+#define PUT_CODE PUT_AT
 #define ADDR_AT ((unsigned char *)vga_pixel_address)
+#define ADDR_CODE ((unsigned char *)ASMV(vga_pixel_address))
 #else
 extern void pf_video_set_text_mode(void);
+extern void ASMV(pf_video_set_text_mode)(void);
 extern void pf_video_put_pixel(int row, int col, int colour);
+extern void ASMV(pf_video_put_pixel)(int row, int col, int colour);
+extern void ASMV(gfx_remap_sprite)(int n, unsigned char *table, unsigned char *pic);
 #define TEXT_MODE pf_video_set_text_mode
 #define PUT_AT ((unsigned char *)pf_video_put_pixel)
-#define ADDR_AT ((unsigned char *)gfx_remap_sprite + 0x9c)
+#define PUT_CODE ((unsigned char *)ASMV(pf_video_put_pixel))
+#define ADDR_AT ((unsigned char *)ASMV(gfx_remap_sprite) + 0x9c)
+#define ADDR_CODE ADDR_AT
 #endif
 typedef void (*putfn)(int, int, int);
 
@@ -76,9 +95,10 @@ static void part_put(void)
     static const int rops[] = { 0, 8, 0x10, 0x18, 3 };
     putfn put = (putfn)PUT_AT; char id[48], ex[48]; int ro, ph, k;
     t_line("== put");
-    t_prop("pixel put entry is enter 0,0", PUT_AT[0] == 0xc8 && PUT_AT[1] == 0 && PUT_AT[2] == 0 && PUT_AT[3] == 0);
+    t_prop("pixel put entry is enter 0,0", PUT_CODE[0] == 0xc8 && PUT_CODE[1] == 0 && PUT_CODE[2] == 0 && PUT_CODE[3] == 0);
 #ifndef TEST_CODE1
-    t_prop("pixel put is 32 bytes after the text mode switch", (unsigned char *)pf_video_put_pixel - (unsigned char *)pf_video_set_text_mode == 32);
+    t_prop("pixel put is 32 bytes after the text mode switch",
+           (unsigned char *)ASMV(pf_video_put_pixel) - (unsigned char *)ASMV(pf_video_set_text_mode) == 32);
 #endif
     setm(3); vh_fill(7000);
     for (ro = 0; ro < 5; ro++) for (ph = 0; ph < 4; ph++) {
@@ -103,7 +123,7 @@ static void part_addr(void)
         { 399, 319 }, { 409, 191 }, { 0, 320 }, { 0, 323 }, { 3, 4000 }, { -1, 0 }, { 0, -1 }, { -1, -5 }, { 100, 157 } };
     int m, p, k; unsigned long out[4], a;
     t_line("== addr");
-    t_prop("pixel address helper entry is push esi / push eax / mov ebx,0", ADDR_AT[0] == 0x56 && ADDR_AT[1] == 0x50 && ADDR_AT[2] == 0xbb);
+    t_prop("pixel address helper entry is push esi / push eax / mov ebx,0", ADDR_CODE[0] == 0x56 && ADDR_CODE[1] == 0x50 && ADDR_CODE[2] == 0xbb);
     for (m = 1; m <= 3; m += 2) for (p = 0; p < 2; p++) {
         setm(m); pf_video_set_draw_page(p);
         for (k = 0; k < (int)(sizeof rc / sizeof rc[0]); k++) {

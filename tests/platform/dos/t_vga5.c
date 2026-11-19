@@ -19,6 +19,9 @@ extern void pf_video_set_draw_page(int page);
 static unsigned char info[8];
 static void clip_mode(int m) { pf_video_set_mode(m, info); }
 static void clip_page(int p) { pf_video_set_draw_page(p); }
+extern unsigned char g_vga_state;
+/* the scratch dword and the clip variables of the state block (offsets 0x29 .. 0x54) */
+static unsigned long clip_state(unsigned long crc) { return t_crc(crc, &g_vga_state + 0x29, 0x2c); }
 /* covers: pf_video_blit_shaded_clip */
 extern void pf_video_blit_shaded_clip(int n, int row, int col, int *clip, unsigned char *pic, int shade);
 static int shade;
