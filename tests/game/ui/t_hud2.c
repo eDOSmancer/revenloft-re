@@ -1,0 +1,245 @@
+/* Class 3 / 4 unit test (driver-side fakes with a log), CODE.2 (docs/REFACTOR.md, section 5.5): the screen drawing, the frame and the
+   main-screen functions of m2c0c0 (unmodified objects of the module: hud.c, frame.c, main.c, the other files of the link line; its
+   own data and bss are real).  Everything outside the module is a driver-side fake: the drawing, page and resource calls log their
+   arguments (a log line per call, the head of the log and its CRC are printed per case); pointers are logged as null / non-null or by
+   what they hold; the random generator is the C library's, reseeded by the driver.  The functions of the module that these call
+   (hud_draw_party_panels from view_redraw_screen, hud_msg_draw / hud_msg_expire from game_pause, snd_start_area_music from
+   snd_update_ambient, level_animate_wall_textures, party_status_icon ...) are the real ones.
+   ui_draw_stone_frame     the size clamps (width at least 0x40, height at least 0x50), the rounding to 32 x 16 units, tile choices from rand
+   hud_draw_view_frame     the two strips and the twelve pieces for palette set 0, 1, 2
+   gfx_present_page        page 0 / 1: shown, then the draw page flipped
+   hud_draw_hand_button    state -1 (derived: cooling down or a status bit 0xf240 -> 0, bit 0x2000 -> 1, else 2) and 0..5; detect magic with an
+                           enchanted / flagged item (state 5); a hand that cannot be used (state 0); an item in the main hand with the mirrored
+                           numbers 0x7e..0x85 (sprite mirrored around the draw), another item; no item (the bare-hand glyph by class and race mask,
+                           the second hand mirrored); the active hand frame; the cool-down counter (elapsed: cleared, running: drawn)
+   hud_draw_party_panels   members dirty / clean; dead (0x8000) with the panel visible / hidden by a spell panel; alive: portrait tint, health bar
+                           (full, above 20 %, below), frames for effect / condition bits, the number overlay, the caster icon (spell panel member or
+                           not), both hand buttons; with and without flip; spell panels open (state 2: drawn)
+   view_set_palette_set    the recapture flag set; the same palette set (nothing else); another one (redraw)
+   view_redraw_screen      with and without recapture (strips kept / freed), spell panels open (set to 2), overlay mode 0 / 1 / 2, palette load on recapture
+   view_render_frame       sky set 0xff or not, ceiling texture 0x2c, the options (floors, ceiling, sky) in all combinations, the maximum depth 0x800 or not,
+                           a changed facing (plane table rebuilt), the textured plane rows positive / not
+   snd_update_ambient      hostile distance 0, 1 (the quiet song), 2 and above (the loud song, volume and tempo from the distance), song numbers 1, 2, other;
+                           the random restart of the area music (a seed that makes it fire, one that does not)
+   game_pause              the key script: held key first, then released, then pressed; the message text and deadline
+   gfx_clear_both_pages    both pages cleared with the screen rows
+   sys_check_disk_space    DOS call failing; free space below 2 MB (three lines, exit(1)); between 2 MB and 0x306000 (seven lines and a key);
+                           above (nothing); the boundaries 0x200000, 0x2fffff, 0x306000 (the DOS call is a driver fake, exit is a fake that jumps back)
+   game_exit               code 10 and 12 (text mode kept), others (gfx_set_mode(0xff)); exit(code) is the fake
+   Not reached: nothing by arm in these functions; game_init, main and game_main_loop are in t_main1. */
+#include <stdio.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+#include <setjmp.h>
+#include <dos.h>
+#include "world.h"
+#include "t.h"
+/* covers: ui_draw_stone_frame hud_draw_view_frame gfx_present_page hud_draw_hand_button hud_draw_party_panels view_set_palette_set view_redraw_screen view_render_frame snd_update_ambient game_pause gfx_clear_both_pages sys_check_disk_space game_exit */
+extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_view_frame(void), gfx_present_page(void), hud_draw_hand_button(int i, int h, int st), hud_draw_party_panels(int flip),
+            view_set_palette_set(int m), view_redraw_screen(void), view_render_frame(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);
+extern int g_draw_page, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_res_base_hud, g_level;
+extern short g_detect_magic_count; extern unsigned char g_active_hand, g_portrait_dirty[4], g_spellpanel_open, g_spellpanel_open_1, g_frame_recapture, g_ui_screen, g_world_active, g_msg_pending, g_opt_floors, g_opt_ceiling, g_opt_sky;
+extern unsigned char g_party[4 * 0x248], g_status_tint_0_2[768], g_sky_fill_by_light[12];
+extern int g_hand_glyph_mask[8], g_spellpanel_member[2], g_res_base_portraits, g_game_clock_dummy, g_view_overlay_mode, g_res_base_view_pics, g_msgline_saved_rect, g_compass_last_angle, g_compass_last_angle_page1,
+           g_ray_max_depth, g_plane_row_count, g_plane_direction, g_plane_row_step, g_plane_start_offset, g_ambient_level, g_res_base_textures, g_sky_last_facing, g_party_facing, g_view_scale_table[256], g_view_page_base,
+           g_view_subcell_row, g_view_subcell_col, g_msg_expire_tick;
+extern short g_held_item, g_gfx_rows, g_pause_requested; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048], *g_msg_game_paused;
+extern char *g_msg_disk_low_1, *g_msg_disk_low_2, *g_msg_disk_low_3, *g_msg_disk_warn_1, *g_msg_disk_warn_2, *g_msg_disk_warn_3, *g_msg_disk_warn_4, *g_msg_disk_warn_5, *g_msg_disk_warn_6, *g_msg_press_any_key,
+           *g_msg_disk_unknown_1, *g_msg_disk_unknown_2, *g_msg_disk_unknown_3, *g_msg_disk_unknown_4, *g_msg_disk_unknown_5, *g_msg_disk_unknown_6, *g_msg_disk_unknown_7;
+extern struct IT *g_item_types;
+
+static char L[5000]; static unsigned long lcrc; static int ln, ticks, clk, songs[8], nsong, si, hostile, keys[16], nkeys, ki, usable, rets;
+static void R(const char *fmt, ...)
+{
+    char b[120]; va_list a; int n;
+    va_start(a, fmt); n = vsprintf(b, fmt, a); va_end(a); lcrc = t_crc(lcrc, b, (unsigned)n + 1); ln++;
+    if (strlen(L) + (unsigned)n + 2 < sizeof L) { if (L[0]) strcat(L, " "); strcat(L, b); }
+}
+static void emit(const char *tag, int head)
+{
+    if ((int)strlen(L) <= head) t_line("%s calls=%d log:%s", tag, ln, L); else t_line("%s calls=%d crc=%08lx head:%.*s", tag, ln, lcrc, head, L);
+    L[0] = 0; ln = 0; lcrc = 0;
+}
+static int blk[16];
+int pf_ticks(void) { return ticks; }
+int clock_game_ticks(void) { return clk; }
+void gfx_set_draw_page(unsigned char c) { R("page(%d)", c); }
+void gfx_draw_image(int a, int b, int c, int d) { R("image(%d,%d,%d,%d)", a, b, c, d == (int)blk ? -77 : d); }
+void gfx_page_copy_region(int a, int b, int c, int d, int e) { R("copy(%d,%d,%d,%d,%d)", a, b, c, d, e); }
+void gfx_page_show(int p) { R("show(%d)", p); }
+void gfx_page_show_with_item(int p, int item, int fl) { R("show_item(%d,%d,%d)", p, item, fl); }
+void pagestack_push(int p) { R("push(%d)", p); }
+void pagestack_pop(void) { R("pop"); }
+void res_load(int a, int b) { R("load(%d,%d)", a, b); }
+void res_release(int a, int b) { R("release(%d,%d)", a, b); }
+int *res_get(int a, int b) { R("get(%d,%d)", a, b); return blk; }
+int gfx_draw_res_clip(int a, int b, int c, int d, int e) { R("clip(%d,%d,%d,%d,%d)", a, b, c, d, e); return 0; }
+void gfx_draw_res(int a, int b, int c, int d, int e) { R("res(%d,%d,%d,%d,%d)", a, b, c, d, e); }
+void gfx_draw_res_remap(int a, int b, int c, int d, int e, unsigned char *t) { R("remap(%d,%d,%d,%d,%d,t%d)", a, b, c, d, e, (int)(t - g_status_tint_0_2) / 256); }
+void gfx_draw_resource_picture(int a, int b, int c, int d) { R("picture(%d,%d,%d,%d)", a, b, c, d); }
+void gfx_draw_picture_part(int a, int b, int c, int d, int *p) { R("part(%d,%d,%d,%d,%d)", a, b, c, d, p != 0); }
+void gfx_mirror_sprite(int a, unsigned char *p) { R("mirror(%d,%d)", a, p != 0); }
+void text_draw_centred(int a, int b, int c, char *s, int f) { R("centred(%d,%d,%d,'%s',%d)", a, b, c, s, f); }
+char *str_int_to_dec(int v) { static char b[16]; sprintf(b, "%d", v); return b; }
+void pf_video_fill_rect(int a, int b, int c, int d, int e) { R("fill(%d,%d,%d,%d,%d)", a, b, c, d, e); }
+void gfx_draw_frame(int a, int b, int c, int d, int e) { R("frame(%d,%d,%d,%d,%d)", a, b, c, d, e); }
+int member_hand_usable(int i, int h) { R("usable(%d,%d)", i, h); return (usable >> (i * 2 + h)) & 1; }
+int party_effective_hp(int k) { R("ehp(%d)", k); return rets; }
+void hud_draw_caster_icon(int k, int c) { R("caster(%d,%d)", k, c); }
+void spellpanel_draw(int s, int f) { R("spanel(%d,%d)", s, f); }
+void gfx_set_palette(unsigned char *p) { R("setpal"); }
+void pal_load(unsigned char *p, int a, int b, char *name, int n) { R("palload(%d,%d,%s,%d)", a, b, name, n); }
+void res_sprite_free(int a) { R("free(%d)", a); }
+int gfx_grab_sprite(int a, int b, int c, int d, int e) { R("grab(%d,%d,%d,%d,%d)", a, b, c, d, e); return 500 + a; }
+void ui_click_flush(void) { R("clickflush"); }
+void sys_poll_quit(void) { R("pollquit"); }
+void kbd_restore_last_key(void) { R("restorekey"); }
+void hud_msg_post(const char *s) { R("post"); }
+void view_cast(void) { R("cast"); }
+void view_build_plane_table(void) { R("planetable"); }
+void view_draw_sky(int c) { R("sky(%d)", c); }
+void view_fill_ceiling(int c) { R("fillceil(%d)", c); }
+void view_fill_floor(int c) { R("fillfloor(%d)", c); }
+void view_draw_textured_plane(void) { R("plane(dir=%d,row=%d,start=%d,rows=%d)", g_plane_direction, g_plane_row_step, g_plane_start_offset, g_plane_row_count); }
+void decal_draw_all(void) { R("decals"); }
+void world_step(void) { R("world_step"); }
+void view_draw_sprites(void) { R("sprites"); }
+void view_draw_compass(void) { R("compass"); }
+int mon_nearest_hostile_dist(void) { R("hostile"); return hostile; }
+int snd_music_get_song(void) { int v = songs[si < nsong ? si : nsong - 1]; si++; R("song=%d", v); return v; }
+void snd_music_switch(int a, int b) { R("music_switch(%d,%d)", a, b); }
+void snd_music_start(int a) { R("music_start(%d)", a); }
+void snd_music_set_volume(int a) { R("volume(%d)", a); }
+void snd_music_set_tempo(int a) { R("tempo(%d)", a); }
+void snd_sfx_queue(int a, int b, int c, int d) { R("sfx(%d,%d,%d,%d)", a, b, c, d); }
+int pf_key_peek(void) { int v = ki < nkeys ? keys[ki] : 0x50; ki++; R("peek=%x", v); return v; }
+int pf_key_get(void) { R("keyget"); return 0; }
+void hud_msg_draw_dummy(void) { }
+void gfx_set_mode(int m) { R("mode(%x)", m); }
+void mouse_refresh_cursor(void) { R("refresh_cursor"); }
+void mem_free(void *p) { R("memfree(%d)", p != 0); }
+void sintab_free(void) { R("sintab_free"); }
+void sys_shutdown_devices(void) { R("shutdown_devices"); }
+void pf_dos_print(char *s) { R("print[%s]", s); }
+static jmp_buf jb; static int exit_code = -999, armed;
+void _exit(int);
+void exit(int c) { if (!armed) _exit(c); R("exit(%d)", c); exit_code = c; armed = 0; longjmp(jb, 1); }
+static unsigned dfree_rc, dfree_total, dfree_avail, dfree_spc, dfree_bps;
+unsigned _dos_getdiskfree(unsigned drive, struct diskfree_t *d) { R("getdiskfree(%u)", drive); d->total_clusters = dfree_total; d->avail_clusters = dfree_avail; d->sectors_per_cluster = dfree_spc; d->bytes_per_sector = dfree_bps; return dfree_rc; }
+
+#define P8(i, o) (g_party + (i) * 0x248 + (o))
+#define PW(i, o) (*(unsigned short *)P8(i, o))
+#define PS(i, o) (*(short *)P8(i, o))
+#define PI(i, o) (*(int *)P8(i, o))
+static unsigned char itab[0x41 * 0x90];
+static void party_reset(void)
+{
+    int i, k; memset(g_party, 0, sizeof g_party);
+    for (i = 0; i < 4; i++) { for (k = 0; k < 21; k++) PS(i, 0x40 + k * 2) = -1; PS(i, 0x1e) = 20; PS(i, 0x5c) = -1; PS(i, 0x5e) = -1; }
+}
+
+int main(void)
+{
+    int i, j, k, n;
+    t_stub_counting = 1; g_res_base_hud = 1000; g_item_types = (struct IT *)itab; g_res_base_portraits = 3000;
+    for (i = 0; i < (int)sizeof itab; i++) itab[i] = 0;
+    for (i = 0; i < 0x90; i++) { *(short *)(itab + i * 0x41 + 0x2d) = (short)(200 + i); *(short *)(itab + i * 0x41 + 0x32) = 0; }
+
+    /* ---- ui_draw_stone_frame */
+    {
+        static const int sz[10][2] = { { 0, 0 }, { 0x40, 0x50 }, { 0x41, 0x51 }, { 0x3f, 0x4f }, { 100, 100 }, { 300, 200 }, { -5, -5 }, { 0x60, 0x90 }, { 0x80, 0x50 }, { 0x40, 0xa0 } };
+        for (i = 0; i < 10; i++) { srand(100 + i); L[0] = 0; ln = 0; lcrc = 0; ui_draw_stone_frame(i & 1, 20 + i, 30 + i, sz[i][0], sz[i][1]); { char t[60]; sprintf(t, "stone w=%d h=%d", sz[i][0], sz[i][1]); emit(t, 200); } }
+    }
+    /* ---- the view frame */
+    for (k = 0; k < 3; k++) {
+        g_palette_set = k; g_frame_strip_left = 11; g_frame_strip_right = 22; for (i = 0; i < 12; i++) { g_view_frame_piece_row[i] = 100 + i; g_view_frame_piece_col[i] = 200 + i; }
+        hud_draw_view_frame(); { char t[40]; sprintf(t, "view_frame palette=%d", k); emit(t, 400); }
+    }
+    for (k = 0; k < 2; k++) { g_draw_page = k; gfx_present_page(); { char t[40]; sprintf(t, "present page=%d -> %d", k, g_draw_page); emit(t, 100); } }
+    /* ---- the hand buttons */
+    {
+        int cs, st, it, usb, act, cd;
+        static const int items[5] = { -1, 5, 0x7e, 0x85, 0x86 };
+        for (cs = 0; cs < 12; cs++) for (k = 0; k < 2; k++) for (it = 0; it < 5; it++) {
+            int status = cs == 0 ? 0 : cs == 1 ? 0x0040 : cs == 2 ? 0x2000 : cs == 3 ? 0x8000 : cs == 4 ? 0x0200 : 0;
+            st = cs == 5 ? -1 : cs == 6 ? 0 : cs == 7 ? 3 : cs == 8 ? 5 : cs == 9 ? 1 : -1;
+            party_reset(); usable = cs == 10 ? 0 : 0xff; g_detect_magic_count = (short)(cs == 11 ? 1 : 0); PW(1, 0x10) = (unsigned short)status; PS(1, 0x5c + k * 2) = (short)items[it]; PS(1, 0x5c + (k ^ 1) * 2) = -1;
+            if (cs == 11 && items[it] != -1) { itab[items[it] * 0x41 + 0x37] = (unsigned char)(it & 1 ? 1 : 0); *(short *)(itab + items[it] * 0x41 + 0x32) = (short)(it & 1 ? 0 : 7); } else if (items[it] != -1) { itab[items[it] * 0x41 + 0x37] = 0; *(short *)(itab + items[it] * 0x41 + 0x32) = 0; }
+            PI(1, 0x10b + k * 4) = cs == 4 ? 9 : 0; PI(1, 0x19e + k * 4) = cs == 8 ? 500 : cs == 3 ? 100 : 0; PI(1, 0x1aa + k * 4) = 42; PS(1, 0x12) = 2; PS(1, 0x13) = 1; g_active_hand = (unsigned char)(cs == 9 ? 2 + k : 7); clk = 300;
+            { int gm; for (gm = 0; gm < 8; gm++) g_hand_glyph_mask[gm] = gm * 3 + 1; }
+            L[0] = 0; ln = 0; lcrc = 0; hud_draw_hand_button(1, k, st);
+            { char t[200]; sprintf(t, "hand cs=%d h=%d item=%x st=%d cool=%d", cs, k, items[it] & 0xffff, st, PI(1, 0x19e + k * 4)); if (it == 0 || it == 2 || cs == 4) emit(t, 330); else { t_line("%s calls=%d crc=%08lx", t, ln, lcrc); L[0] = 0; ln = 0; lcrc = 0; } }
+        }
+    }
+    /* ---- the party panels */
+    for (k = 0; k < 14; k++) {
+        party_reset(); usable = 0xff; clk = 10; g_draw_page = k & 1; g_spellpanel_open = (unsigned char)(k == 3 || k == 4 ? 1 : k == 5 ? 2 : 0); g_spellpanel_open_1 = (unsigned char)(k == 6 ? 1 : k == 7 ? 2 : 0);
+        g_spellpanel_member[0] = k == 4 ? 1 : 0; g_spellpanel_member[1] = 3;
+        for (i = 0; i < 4; i++) { g_portrait_dirty[i] = (unsigned char)(k == 0 ? 0 : (k + i) & 1 ? 1 : 0); PS(i, 0x1e) = 20; PW(i, 0x10) = 0; PS(i, 0x12) = (short)i; PS(i, 0x13) = (short)(i & 1); }
+        if (k >= 8) for (i = 0; i < 4; i++) g_portrait_dirty[i] = 1;
+        if (k == 8) PW(0, 0x10) = 0x8000; if (k == 9) { PW(2, 0x10) = 0x8000; g_spellpanel_open_1 = 1; } if (k == 10) PW(1, 0x10) = 0x0100;
+        if (k == 11) { PW(1, 0x10) = 0x1e00; PI(1, 0x132) = 5; PI(1, 0x1a6) = 7; PI(1, 0x1b2) = 9; } if (k == 12) PW(1, 0x10) = 0x4000;
+        rets = k == 12 ? 25 : k == 13 ? 3 : 20 + k;
+        g_palette_set = k % 3;
+        hud_draw_party_panels(k & 1); { char t[60]; sprintf(t, "panels k=%d flip=%d", k, k & 1); emit(t, 360); }
+    }
+    /* ---- the palette set, the redraw */
+    for (k = 0; k < 2; k++) { g_palette_set = 1; g_frame_recapture = 0; party_reset(); view_set_palette_set(k ? 1 : 2); { char t[60]; sprintf(t, "palette_set same=%d recapture=%d now=%d", k, g_frame_recapture, g_palette_set); emit(t, 260); } }
+    for (k = 0; k < 8; k++) {
+        party_reset(); usable = 0xff; g_draw_page = k & 1; g_frame_recapture = (unsigned char)((k >> 1) & 1); g_frame_strip_left = (k & 4) ? 0 : 55; g_frame_strip_right = 66; g_msgline_saved_rect = 77; g_view_overlay_mode = k % 3; g_held_item = (short)(k - 3); g_held_item_flag = (unsigned char)k;
+        g_spellpanel_open = (unsigned char)(k & 1); g_spellpanel_open_1 = (unsigned char)((k >> 2) & 1); g_ui_screen = 9; g_palette_set = k % 3; g_res_base_view_pics = 800; hostile = 0; nsong = 1; songs[0] = 2; si = 0; srand(5);
+        g_level_header.sky_set = 0xff; g_opt_floors = g_opt_ceiling = g_opt_sky = 0;
+        view_redraw_screen(); { char t[300]; sprintf(t, "redraw k=%d recapture=%d overlay=%d screen=%d dirty=%d%d%d%d panels=%d,%d compass=%d,%d", k, (k >> 1) & 1, k % 3, g_ui_screen, g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3], g_spellpanel_open, g_spellpanel_open_1, g_compass_last_angle, g_compass_last_angle_page1); emit(t, 420); }
+    }
+    /* ---- the 3D frame */
+    {
+        int cs;
+        for (cs = 0; cs < 24; cs++) {
+            int sky = cs & 1 ? 0xff : 7, cex = (cs >> 1) & 1, fl = (cs >> 2) & 1, ce = (cs >> 3) & 1, so = (cs >> 4) & 1, dep = cs % 3;
+            g_level_header.sky_set = (unsigned char)sky; g_level_header.ceiling_tex = (unsigned char)(cex ? 0x2c : 0x21); g_level_header.floor_tex = 0x33; g_level_header.scenery_left = 4; g_level_header.scenery_right = 9;
+            g_opt_floors = (unsigned char)fl; g_opt_ceiling = (unsigned char)ce; g_opt_sky = (unsigned char)so; g_ray_max_depth = dep == 0 ? 0x800 : dep == 1 ? 0x400 : 0x7f8; for (i = 0; i < 256; i++) g_view_scale_table[i] = i * 3;
+            g_sky_last_facing = cs & 2 ? 90 : 91; g_party_facing = 90; g_res_base_textures = 600; g_ambient_level = cs % 12; for (i = 0; i < 12; i++) g_sky_fill_by_light[i] = (unsigned char)(i + 100); g_draw_page = cs & 1; g_plane_row_count = 0;
+            view_render_frame(); { char t[300]; sprintf(t, "render cs=%d sky=%02x ceil=%02x floors=%d ceiling=%d skyopt=%d depth=%x rows=%d base=%d subcell=%d,%d lastfacing=%d", cs, sky, g_level_header.ceiling_tex, fl, ce, so, g_ray_max_depth, g_plane_row_count, g_view_page_base != 0, g_view_subcell_row, g_view_subcell_col, g_sky_last_facing); emit(t, 330); }
+        }
+    }
+    /* ---- the ambient sound */
+    {
+        int seed_fire = 0, seed_quiet = 1, s; static const int hs[5] = { 0, 1, 2, 5, 40 };
+        for (s = 1; s < 5000; s++) { srand(s); if ((int)((unsigned)(rand() * 1000) >> 15) > 0x3e6) { seed_fire = s; break; } }
+        for (k = 0; k < 5; k++) for (j = 0; j < 4; j++) for (n = 0; n < 2; n++) {
+            hostile = hs[k]; nsong = 3; songs[0] = j == 0 ? 1 : j == 1 ? 2 : j == 2 ? 7 : 1; songs[1] = songs[0]; songs[2] = songs[0]; si = 0; g_level = n ? 22 : 0;
+            srand(n ? seed_fire : seed_quiet); snd_update_ambient();
+            { char t[80]; sprintf(t, "ambient hostile=%d song=%d random=%s", hs[k], songs[0], n ? "fires" : "quiet"); emit(t, 300); }
+        }
+        t_line("seed that fires the area music: %s", seed_fire ? "found" : "none");
+    }
+    /* ---- pause */
+    for (k = 0; k < 3; k++) {
+        static const int sc[3][4] = { { 0x50, 0x50, 0, 0x50 }, { 0, 0, 0x50, 0 }, { 0x11, 0x50, 0x50, 0x50 } };
+        for (i = 0; i < 4; i++) keys[i] = sc[k][i]; nkeys = 4; ki = 0; ticks = 1000 + k; g_msg_game_paused = "GAME PAUSED"; g_world_active = 1; g_pause_requested = 1; g_msg_pending = 0; g_msg_expire_tick = 0;
+        game_pause(); { char t[100]; sprintf(t, "pause k=%d world=%d requested=%d pending=%d expire=%d text=[%.14s]", k, g_world_active, g_pause_requested, g_msg_pending, g_msg_expire_tick, g_msg_text); emit(t, 400); }
+    }
+    g_gfx_rows = 400; gfx_clear_both_pages(); emit("clear both pages", 300);
+    /* ---- disk space */
+    {
+        static const struct { unsigned rc, total, avail, spc, bps; const char *tag; } d[] = {
+            { 1, 0, 0, 0, 0, "dos call fails" }, { 0, 1000, 100, 8, 1024, "below 2 MB" }, { 0, 1000, 256, 8, 1024, "exactly 2 MB (0x200000)" }, { 0, 1000, 386, 8, 1024, "0x304000, under 0x306000" },
+            { 0, 1000, 387, 8, 1024, "exactly 0x306000" }, { 0, 1000, 5000, 8, 1024, "plenty" }, { 0, 1000, 255, 8, 1024, "0x1fe000, just under 2 MB" } };
+        g_msg_disk_low_1 = "LOW1"; g_msg_disk_low_2 = "LOW2"; g_msg_disk_low_3 = "LOW3"; g_msg_disk_warn_1 = "W1"; g_msg_disk_warn_2 = "W2"; g_msg_disk_warn_3 = "W3"; g_msg_disk_warn_4 = "W4"; g_msg_disk_warn_5 = "W5"; g_msg_disk_warn_6 = "W6";
+        g_msg_press_any_key = "ANYKEY"; g_msg_disk_unknown_1 = "U1"; g_msg_disk_unknown_2 = "U2"; g_msg_disk_unknown_3 = "U3"; g_msg_disk_unknown_4 = "U4"; g_msg_disk_unknown_5 = "U5"; g_msg_disk_unknown_6 = "U6"; g_msg_disk_unknown_7 = "U7";
+        for (i = 0; i < (int)(sizeof d / sizeof d[0]); i++) {
+            dfree_rc = d[i].rc; dfree_total = d[i].total; dfree_avail = d[i].avail; dfree_spc = d[i].spc; dfree_bps = d[i].bps; exit_code = -999;
+            armed = 1; if (!setjmp(jb)) sys_check_disk_space(); armed = 0;
+            { char t[100]; sprintf(t, "disk %s exit=%d", d[i].tag, exit_code); emit(t, 330); }
+        }
+    }
+    /* ---- the exit */
+    for (k = 0; k < 4; k++) {
+        static const int codes[4] = { 10, 12, 0, -1 };
+        exit_code = -999; armed = 1; if (!setjmp(jb)) game_exit(codes[k]); armed = 0;
+        { char t[60]; sprintf(t, "game_exit code=%d exit=%d", codes[k], exit_code); emit(t, 300); }
+    }
+    t_stub_report(); t_check("stub report above", 1, 1);
+    return t_done();
+}

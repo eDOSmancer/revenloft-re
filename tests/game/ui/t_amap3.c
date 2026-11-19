@@ -1,0 +1,149 @@
+/* Class 3 unit test (call-log fakes with hooks), CODE.2 (docs/REFACTOR.md, section 5.5): the automap screens of module m106c0 that wait
+   on the mouse and the keyboard, from the unmodified object build/CODE.2/cc/M106C0.OBJ.  Same fakes as t_amap1 / t_amap2
+   (tests/game/ui/t_fk106c0.c); the mouse polls and the key reads are scripted through their hooks, so the loops that wait on input terminate.
+   automap_draw_screen_frame   the whole frame in two (draw page 0 / 1) with the level sky set 0xff (the indoor-only legend entry shown) and another (skipped);
+                               the time seeds g_automap_floor_seed / g_automap_border_seed come from pf_ticks (fake value), rand reseeded by the driver
+   automap_redraw_page         with_title 0 / 1, draw page 0 / 1: border pieces from rand, the window, the page flip
+   automap_edit_note           room check (note chain at 0x7ee: nothing done); Escape at once (empty note removed, record zeroed); letters, digits,
+                               punctuation, space; Backspace on an empty and a filled note; Enter within the line limit and at it (ends the input);
+                               a key that is not text (ignored); the width limit (0xe3); the buffer limit (letters stop, Enter ignored)
+   automap_note_mode           release wait; click on the button at once; click in the window with room for 4 lines / 2 lines / no room
+                               (g_mouse >= 0x17c: pop and show only); clicks outside the window (ignored); the poll answers are scripted
+   automap_delete_note_mode    click on the button at once; clicks outside the window; a click that hits no note; a click on the first, the last and an
+                               overlapping pair of notes (the later one wins); the chain moves up and the freed bytes are cleared
+   Not reached: a scripted key in automap_edit_note beyond the 1-byte range is not tried (isalnum on it is outside the C library's table).
+   The state line after each case: origin, draw page, notes (CRC of the whole buffer and the used length), the call log. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "world.h"
+#include "t.h"
+/* covers: automap_draw_screen_frame automap_redraw_page automap_edit_note automap_note_mode automap_delete_note_mode */
+extern void automap_draw_screen_frame(void), automap_redraw_page(int t), automap_edit_note(int x, int y, int ml, void *img), automap_note_mode(void), automap_delete_note_mode(void);
+extern char *automap_notes_tail(void);
+extern unsigned char g_automap_cells[16384]; extern char g_automap_notes[2048]; extern volatile unsigned char g_automap_live, g_automap_show_notes;
+extern short g_automap_width, g_automap_height, g_automap_note_btn_x0, g_automap_note_btn_x1, g_automap_note_btn_y0, g_automap_note_btn_y1, g_automap_del_btn_x0, g_automap_del_btn_x1, g_automap_del_btn_y0, g_automap_del_btn_y1;
+extern int g_automap_level, g_draw_page, g_automap_origin_col, g_automap_origin_row, g_automap_floor_seed, g_automap_border_seed, g_res_base_hud;
+extern short g_mouse, g_mouse_col; extern unsigned char g_gfx_show_page;
+extern char fk_lg[]; extern int fk_len, fk_calls; extern unsigned long fk_crc; extern void fk_reset(void);
+extern int (*fk_fn_pf_key_get)(int, int, int, int, int, int), (*fk_fn_mouse_poll_buttons)(int, int, int, int, int, int), (*fk_fn_text_char_width)(int, int, int, int, int, int),
+           (*fk_fn_text_width_n)(int, int, int, int, int, int), (*fk_fn_res_string_get)(int, int, int, int, int, int), (*fk_fn_res_get)(int, int, int, int, int, int), (*fk_fn_gfx_grab_sprite)(int, int, int, int, int, int);
+extern int fk_ret_pf_ticks, fk_ret_gfx_grab_sprite;
+
+static int keys[40], nkeys, kpos; static short polls[40][3]; static int npolls, ppos, exhausted;
+static int h_key(int a, int b, int c, int d, int e, int f) { return kpos < nkeys ? keys[kpos++] : (exhausted++, 27); }
+static int h_poll(int a, int b, int c, int d, int e, int f)
+{
+    if (ppos >= npolls) { exhausted++; g_mouse = g_automap_note_btn_x0; g_mouse_col = g_automap_note_btn_y0; return 1; }
+    g_mouse = polls[ppos][1]; g_mouse_col = polls[ppos][2]; return polls[ppos++][0];
+}
+static int fontdata[2 + 64];
+static int h_res(int a, int b, int c, int d, int e, int f) { return (int)fontdata; }   /* the font block: notes are drawn through *(int *)font (res_get must not return null) */
+static int h_cw(int c, int font, int x, int d, int e, int f) { return 10; }
+static int h_tw(int s, int font, int n, int d, int e, int f) { return n * 5; }
+static int h_str(int buf, int n, int c, int d, int e, int f) { sprintf((char *)buf, "S%d", n); return 0; }
+static int h_grab(int x, int y, int w, int h, int k, int f) { return 0x1234; }
+static int total_exh;
+static void rep(const char *tag)
+{
+    int used = (int)(automap_notes_tail() - g_automap_notes);
+    total_exh += exhausted;
+    if (fk_len < 700) t_line("%s calls=%d log:%s | origin=%d,%d page=%d notes crc=%08lx used=%d exh=%d", tag, fk_calls, fk_lg, g_automap_origin_col, g_automap_origin_row, g_draw_page, t_crc(0, g_automap_notes, 2048), used, exhausted);
+    else t_line("%s calls=%d crc=%08lx head:%.200s | origin=%d,%d page=%d notes crc=%08lx used=%d exh=%d", tag, fk_calls, fk_crc, fk_lg, g_automap_origin_col, g_automap_origin_row, g_draw_page, t_crc(0, g_automap_notes, 2048), used, exhausted);
+}
+static void note(int x, int y, const char *t)
+{
+    char *p = automap_notes_tail(); int n = (int)strlen(t);
+    *(short *)p = (short)x; *(short *)(p + 2) = (short)y; *(short *)(p + 4) = (short)n; memcpy(p + 6, t, (unsigned)n); *(short *)(p + 6 + n + 4) = 0;
+}
+static void clearnotes(void) { memset(g_automap_notes, 0, sizeof g_automap_notes); }
+
+int main(void)
+{
+    int i, k; char s[80]; unsigned char img[8]; int bx, by, dx, dy;
+    fontdata[0] = 0x777; fk_fn_res_get = h_res;
+    t_stub_counting = 1; g_res_base_hud = 1000;
+    fk_fn_pf_key_get = h_key; fk_fn_mouse_poll_buttons = h_poll; fk_fn_text_char_width = h_cw; fk_fn_text_width_n = h_tw; fk_fn_res_string_get = h_str; fk_fn_gfx_grab_sprite = h_grab;
+    t_line("button rects note %d..%d x %d..%d, delete %d..%d x %d..%d", g_automap_note_btn_x0, g_automap_note_btn_x1, g_automap_note_btn_y0, g_automap_note_btn_y1,
+           g_automap_del_btn_x0, g_automap_del_btn_x1, g_automap_del_btn_y0, g_automap_del_btn_y1);
+    bx = g_automap_note_btn_x0; by = g_automap_note_btn_y0; dx = g_automap_del_btn_x0; dy = g_automap_del_btn_y0;
+
+    /* ---- the screen frame */
+    for (k = 0; k < 4; k++) {
+        g_draw_page = k & 1; g_level_header.sky_set = (unsigned char)(k < 2 ? 0xff : 5); g_automap_show_notes = (unsigned char)(k & 1); fk_ret_pf_ticks = 12345 + k;
+        srand(77 + k); fk_reset(); automap_draw_screen_frame();
+        sprintf(s, "frame.%d sky=%02x", k, g_level_header.sky_set); rep(s); t_line("  seeds floor=%d border=%d rand next=%d", g_automap_floor_seed, g_automap_border_seed, rand());
+    }
+    /* ---- the page */
+    g_automap_width = 5; g_automap_height = 4; memset(g_automap_cells, 1, 20); g_automap_cells[7] = 0xff; g_automap_show_notes = 1; g_automap_live = 0; g_automap_origin_col = -2; g_automap_origin_row = 1; g_automap_level = 4;
+    memset(g_automap_cells + 20, 0xff, 100);
+    for (k = 0; k < 4; k++) {
+        g_draw_page = k & 1; g_automap_border_seed = 500 + k; srand(5 + k); fk_reset(); automap_redraw_page(k >> 1);
+        sprintf(s, "page.%d title=%d", k, k >> 1); rep(s);
+    }
+    /* ---- note editing */
+    {
+        struct { const char *tag; int pre; int x, y, ml; int nk; int k[12]; } sc[] = {
+            { "esc at once", 0, 20, 30, 3, 1, { 27 } },
+            { "text", 0, 20, 30, 3, 7, { 'a', 'B', '5', '.', ' ', 'z', 27 } },
+            { "backspace", 0, 20, 30, 3, 6, { 8, 'x', 'y', 8, 8, 27 } },
+            { "enter in limit", 0, 20, 30, 3, 6, { 'a', 13, 'b', 13, 'c', 27 } },
+            { "enter at limit ends", 0, 20, 30, 3, 8, { 'a', 13, 'b', 13, 'c', 13, 'd', 'e' } },
+            { "non text keys", 0, 20, 30, 3, 6, { 7, 0x7f, 'q', 1, 0x1f, 27 } },
+            { "width limit", 0, 20, 0xd0, 3, 6, { 'a', 'b', 'c', 'd', 'e', 27 } },
+            { "after other notes", 1, 20, 30, 3, 3, { 'k', 'l', 27 } },
+            { "buffer limit", 2, 20, 30, 3, 6, { 'a', 'b', 'c', 13, 'd', 27 } },
+            { "no room", 3, 20, 30, 3, 2, { 'a', 27 } },
+        };
+        g_automap_origin_col = 3; g_automap_origin_row = 2; g_automap_width = 0; g_automap_height = 0; g_draw_page = 0;
+        for (i = 0; i < (int)(sizeof sc / sizeof sc[0]); i++) {
+            clearnotes();
+            if (sc[i].pre == 1) { note(10, 11, "one"); note(30, 40, "two"); }
+            if (sc[i].pre == 2) { char *p = g_automap_notes; *(short *)p = 1; *(short *)(p + 2) = 2; *(short *)(p + 4) = 0x7e0; memset(p + 6, 'z', 0x7e0); }
+            if (sc[i].pre == 3) { char *p = g_automap_notes; *(short *)p = 1; *(short *)(p + 2) = 2; *(short *)(p + 4) = 0x7e8; memset(p + 6, 'z', 0x7e8); }
+            nkeys = sc[i].nk; kpos = 0; { int j; for (j = 0; j < sc[i].nk; j++) keys[j] = sc[i].k[j]; }
+            exhausted = 0; fk_reset(); automap_edit_note(sc[i].x, sc[i].y, sc[i].ml, img);
+            sprintf(s, "edit.%s keys=%d", sc[i].tag, kpos); rep(s);
+            { char *t = g_automap_notes; int n = 0; t_line("  chain:"); while (*(short *)(t + 4) && n < 4) { t_line("   rec x=%d y=%d len=%d text-crc=%08lx first=%02x", *(short *)t, *(short *)(t + 2), *(short *)(t + 4), t_crc(0, t + 6, *(short *)(t + 4) > 40 ? 40 : *(short *)(t + 4)), (unsigned char)t[6]); t += 6 + *(short *)(t + 4); n++; } }
+        }
+    }
+    /* ---- the note mode: each script is a list of (buttons, x, y) answers of mouse_poll_buttons */
+    {
+        struct { const char *tag; int np; int p[8][3]; int nk; int k[4]; } sc[] = {
+            { "button at once", 2, { { 0, 0, 0 }, { 1, -1, -1 } }, 0, { 0 } },
+            { "release wait, click in window, 4 lines", 4, { { 1, 0, 0 }, { 0, 0, 0 }, { 1, 100, 50 }, { 1, -1, -1 } }, 2, { 'x', 27 } },
+            { "click, 2 lines", 3, { { 0, 0, 0 }, { 1, 0x170, 60 }, { 1, -1, -1 } }, 1, { 27 } },
+            { "click, 1 line, then none", 5, { { 0, 0, 0 }, { 1, 0x17c, 70 }, { 1, 0x183, 70 }, { 1, 0x188, 60 }, { 1, -1, -1 } }, 1, { 27 } },
+            { "clicks outside", 6, { { 0, 0, 0 }, { 1, 7, 60 }, { 1, 0x189, 60 }, { 1, 100, 3 }, { 1, 100, 0xcf }, { 1, -1, -1 } }, 0, { 0 } },
+            { "window edges", 4, { { 0, 0, 0 }, { 1, 8, 4 }, { 1, 0x188, 0xce }, { 1, -1, -1 } }, 2, { 27, 27 } },
+        };
+        for (i = 0; i < (int)(sizeof sc / sizeof sc[0]); i++) {
+            int j; clearnotes(); note(40, 20, "old"); g_automap_origin_col = 0; g_automap_origin_row = 0; g_draw_page = 0; g_gfx_show_page = 1;
+            npolls = sc[i].np; ppos = 0; for (j = 0; j < npolls; j++) { polls[j][0] = (short)sc[i].p[j][0]; polls[j][1] = (short)sc[i].p[j][1]; polls[j][2] = (short)sc[i].p[j][2]; if (polls[j][1] == -1) { polls[j][1] = (short)bx; polls[j][2] = (short)by; } }
+            nkeys = sc[i].nk; kpos = 0; for (j = 0; j < nkeys; j++) keys[j] = sc[i].k[j];
+            exhausted = 0; fk_reset(); automap_note_mode(); sprintf(s, "notemode.%s polls=%d keys=%d", sc[i].tag, ppos, kpos); rep(s);
+        }
+    }
+    /* ---- the delete mode */
+    {
+        struct { const char *tag; int np; int p[8][3]; } sc[] = {
+            { "button at once", 2, { { 0, 0, 0 }, { 1, -1, -1 } } },
+            { "outside the window", 5, { { 0, 0, 0 }, { 1, 0x1f, 60 }, { 1, 0x170, 60 }, { 1, 100, 0xf }, { 1, -1, -1 } } },
+            { "hit nothing", 3, { { 0, 0, 0 }, { 1, 150, 100 }, { 1, -1, -1 } } },
+            { "first note", 3, { { 0, 0, 0 }, { 1, 101, 55 }, { 1, -1, -1 } } },
+            { "last note", 3, { { 0, 0, 0 }, { 1, 201, 85 }, { 1, -1, -1 } } },
+            { "overlap and edges", 6, { { 0, 0, 0 }, { 1, 100, 55 }, { 1, 111, 55 }, { 1, 110, 50 }, { 1, 110, 59 }, { 1, -1, -1 } } },
+            { "two in a row", 4, { { 0, 0, 0 }, { 1, 101, 55 }, { 1, 201, 85 }, { 1, -1, -1 } } },
+        };
+        for (i = 0; i < (int)(sizeof sc / sizeof sc[0]); i++) {
+            int j; clearnotes(); note(100, 50, "ab"); note(200, 80, "hello"); note(105, 52, "xyz"); g_automap_origin_col = 0; g_automap_origin_row = 0; g_draw_page = 0;
+            if (i == 5) { clearnotes(); note(100, 50, "ab"); note(105, 52, "xyz"); }
+            npolls = sc[i].np; ppos = 0; for (j = 0; j < npolls; j++) { polls[j][0] = (short)sc[i].p[j][0]; polls[j][1] = (short)sc[i].p[j][1]; polls[j][2] = (short)sc[i].p[j][2]; if (polls[j][1] == -1) { polls[j][1] = (short)dx; polls[j][2] = (short)dy; } }
+            exhausted = 0; fk_reset(); automap_delete_note_mode(); sprintf(s, "delmode.%s polls=%d", sc[i].tag, ppos); rep(s);
+            { char *t = g_automap_notes; int n = 0; while (*(short *)(t + 4) && n < 6) { t_line("   rec x=%d y=%d len=%d", *(short *)t, *(short *)(t + 2), *(short *)(t + 4)); t += 6 + *(short *)(t + 4); n++; } }
+        }
+    }
+    t_stub_report();
+    t_check("scripted input ran out", total_exh, 0);
+    return t_done();
+}

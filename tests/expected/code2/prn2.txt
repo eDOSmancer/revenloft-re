@@ -1,0 +1,4 @@
+# prn2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 910106af08b0
+same answer twice                            1
+answer in the test emulator=1
+PASSED

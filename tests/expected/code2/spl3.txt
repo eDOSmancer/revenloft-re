@@ -1,0 +1,65 @@
+# spl3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver e499433bb5b9
+region m186c4.data known                     1
+strength.m1 race=0 lvl=4 rolled=3 e=0 ret=1 eff=9cfeb9b8 timer=11324 boost=5 str/dex=3,5 dirty=148 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=0 lvl=4 rolled=3 e=1 ret=0 eff=95887ff4 timer=0 boost=1 str/dex=3,19 dirty=0 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=0 lvl=4 rolled=3 e=2 ret=1 eff=a61dd702 timer=11324 boost=5 str/dex=3,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=0 lvl=4 rolled=15 e=0 ret=1 eff=97f49ed8 timer=11324 boost=5 str/dex=15,16 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=0 lvl=4 rolled=15 e=1 ret=0 eff=353dd10c timer=8944 boost=3 str/dex=15,11 dirty=0 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=0 lvl=4 rolled=15 e=2 ret=1 eff=7c051848 timer=11324 boost=5 str/dex=15,11 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=0 lvl=4 rolled=19 e=0 ret=1 eff=a936f855 timer=11324 boost=5 str/dex=19,12 dirty=146 light=9 ill=0 det=0/0/0 logcrc=73c00e86 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=0 lvl=4 rolled=19 e=1 ret=0 eff=3f32f1d7 timer=9842 boost=3 str/dex=19,11 dirty=3 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=0 lvl=4 rolled=19 e=2 ret=1 eff=b4ae794c timer=11324 boost=5 str/dex=19,12 dirty=140 light=9 ill=0 det=0/0/0 logcrc=73c00e86 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=2 lvl=4 rolled=3 e=0 ret=1 eff=abf43c4d timer=11324 boost=5 str/dex=3,18 dirty=148 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=2 lvl=4 rolled=3 e=1 ret=0 eff=97eede94 timer=3172 boost=1 str/dex=3,10 dirty=2 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=2 lvl=4 rolled=3 e=2 ret=1 eff=4734ff76 timer=11324 boost=5 str/dex=3,14 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=2 lvl=4 rolled=15 e=0 ret=1 eff=acdcb250 timer=11324 boost=5 str/dex=15,13 dirty=148 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=2 lvl=4 rolled=15 e=1 ret=0 eff=82b97b67 timer=3675 boost=3 str/dex=15,16 dirty=2 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=2 lvl=4 rolled=15 e=2 ret=1 eff=fdf09390 timer=11324 boost=5 str/dex=15,15 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=2 lvl=4 rolled=19 e=0 ret=1 eff=f7eb7d86 timer=11324 boost=5 str/dex=19,13 dirty=142 light=9 ill=0 det=0/0/0 logcrc=6175a168 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=2 lvl=4 rolled=19 e=1 ret=0 eff=984b3153 timer=0 boost=4 str/dex=19,17 dirty=3 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=2 lvl=4 rolled=19 e=2 ret=1 eff=401fd5e5 timer=11324 boost=5 str/dex=19,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=6175a168 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=5 lvl=4 rolled=3 e=0 ret=1 eff=211bd94b timer=11324 boost=5 str/dex=3,8 dirty=146 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=5 lvl=4 rolled=3 e=1 ret=0 eff=5ce779eb timer=2098 boost=4 str/dex=3,9 dirty=4 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=5 lvl=4 rolled=3 e=2 ret=1 eff=0af7597d timer=11324 boost=5 str/dex=3,11 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=5 lvl=4 rolled=15 e=0 ret=1 eff=d78c3f68 timer=11324 boost=5 str/dex=15,19 dirty=142 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=5 lvl=4 rolled=15 e=1 ret=0 eff=76d5355e timer=3177 boost=0 str/dex=15,10 dirty=3 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=5 lvl=4 rolled=15 e=2 ret=1 eff=dea35b95 timer=11324 boost=5 str/dex=15,3 dirty=140 light=9 ill=0 det=0/0/0 logcrc=29489ff2 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=5 lvl=4 rolled=19 e=0 ret=1 eff=4f2bf63b timer=11324 boost=5 str/dex=19,10 dirty=142 light=9 ill=0 det=0/0/0 logcrc=73c00e86 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.m1 race=5 lvl=4 rolled=19 e=1 ret=0 eff=f0519c1e timer=238 boost=4 str/dex=19,16 dirty=0 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+strength.m1 race=5 lvl=4 rolled=19 e=2 ret=1 eff=0806fb81 timer=11324 boost=5 str/dex=19,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=73c00e86 head: sfxq(326,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+strength.crc=aec1426f taken=640 refused=320
+dexterity.m1 race=0 lvl=4 rolled=3 e=0 ret=1 eff=736d6fab timer=11324 boost=2 str/dex=10,5 dirty=146 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=0 lvl=4 rolled=3 e=1 ret=0 eff=1b577efe timer=0 boost=2 str/dex=5,3 dirty=1 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=0 lvl=4 rolled=3 e=2 ret=1 eff=603ef2da timer=11324 boost=2 str/dex=17,5 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=0 lvl=4 rolled=15 e=0 ret=1 eff=ee5b778d timer=11324 boost=2 str/dex=9,17 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=0 lvl=4 rolled=15 e=1 ret=0 eff=82c2a79b timer=704 boost=2 str/dex=4,15 dirty=3 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=0 lvl=4 rolled=15 e=2 ret=1 eff=fbd5b91e timer=11324 boost=2 str/dex=11,17 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=0 lvl=4 rolled=19 e=0 ret=1 eff=58eaebfa timer=11324 boost=-1 str/dex=16,18 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=0 lvl=4 rolled=19 e=1 ret=0 eff=b12bf35b timer=0 boost=3 str/dex=11,19 dirty=2 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=0 lvl=4 rolled=19 e=2 ret=1 eff=d52eb8b0 timer=11324 boost=-1 str/dex=16,18 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=2 lvl=4 rolled=3 e=0 ret=1 eff=9887b84b timer=11324 boost=2 str/dex=18,5 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=2 lvl=4 rolled=3 e=1 ret=0 eff=18febfd6 timer=4785 boost=3 str/dex=18,3 dirty=2 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=2 lvl=4 rolled=3 e=2 ret=1 eff=25277e4b timer=11324 boost=2 str/dex=10,5 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=2 lvl=4 rolled=15 e=0 ret=1 eff=ed186258 timer=11324 boost=2 str/dex=8,17 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=2 lvl=4 rolled=15 e=1 ret=0 eff=fd837ace timer=8024 boost=1 str/dex=7,15 dirty=3 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=2 lvl=4 rolled=15 e=2 ret=1 eff=5e396f2e timer=11324 boost=2 str/dex=19,17 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=2 lvl=4 rolled=19 e=0 ret=1 eff=b5303a16 timer=11324 boost=0 str/dex=18,19 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=2 lvl=4 rolled=19 e=1 ret=0 eff=3001b515 timer=0 boost=4 str/dex=7,19 dirty=1 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=2 lvl=4 rolled=19 e=2 ret=1 eff=a7987f51 timer=11324 boost=0 str/dex=13,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=5 lvl=4 rolled=3 e=0 ret=1 eff=24eab9c8 timer=11324 boost=2 str/dex=12,5 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=5 lvl=4 rolled=3 e=1 ret=0 eff=dc65a411 timer=381 boost=4 str/dex=19,3 dirty=5 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=5 lvl=4 rolled=3 e=2 ret=1 eff=93877f6a timer=11324 boost=2 str/dex=5,5 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=5 lvl=4 rolled=15 e=0 ret=1 eff=b3d0298a timer=11324 boost=2 str/dex=11,17 dirty=146 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=5 lvl=4 rolled=15 e=1 ret=0 eff=63f5a085 timer=3186 boost=4 str/dex=19,15 dirty=1 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=5 lvl=4 rolled=15 e=2 ret=1 eff=d94b7a59 timer=11324 boost=2 str/dex=11,17 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=5 lvl=4 rolled=19 e=0 ret=1 eff=d8f3ac30 timer=11324 boost=0 str/dex=7,19 dirty=142 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.m1 race=5 lvl=4 rolled=19 e=1 ret=0 eff=f3adb41d timer=8868 boost=4 str/dex=8,19 dirty=0 light=9 ill=0 det=0/0/0 logcrc=00000000 head:
+dexterity.m1 race=5 lvl=4 rolled=19 e=2 ret=1 eff=e6c0be19 timer=11324 boost=0 str/dex=15,19 dirty=140 light=9 ill=0 det=0/0/0 logcrc=caf1bbe8 head: sfxq(325,255,0,1) panels(1) mark panels(0) res(0,312,57,568,0) copy(0,275,53,125,53) sfxflush wait(3,0) mark panels(0)
+dexterity.crc=44c86196 taken=640 refused=320
+mark.s0 count=4 monsters crc=57a7dab6 log:
+mark.s1 count=2 monsters crc=d9fdce92 log:
+mark.s2 count=6 monsters crc=ce259b8b log:
+mark.s3 count=1 monsters crc=705572ec log:
+mark.crc=0b6b67d1 changed=111
+bad                                          0
+PASSED

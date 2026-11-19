@@ -181,7 +181,7 @@ void gfx_draw_image_clipped(int a, int b, int c, int d)
 int (*fk_fn_gfx_draw_res_remap)(int, int, int, int, int, int);
 void gfx_draw_res_remap(int pg, int x, int y, int id, int sub, int c)
 {
-    fk_L(" gfx_draw_res_remap(%d,%d,%d,%d,%d,%d)", (int)pg, (int)x, (int)y, (int)id, (int)sub, (int)c);
+    fk_L(" gfx_draw_res_remap(%d,%d,%d,%d,%d,%d)", (int)pg, (int)x, (int)y, (int)id, (int)sub, (c != 0));   /* the last argument is a table pointer: logged as null / non-null */
     if (fk_fn_gfx_draw_res_remap) fk_fn_gfx_draw_res_remap((int)pg, (int)x, (int)y, (int)id, (int)sub, (int)c);
 }
 

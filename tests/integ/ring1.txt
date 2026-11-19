@@ -1,0 +1,76 @@
+# CODE.2: the automap screen driven through the click ring (docs/REFACTOR.md, section 9: "loops that wait only on the interrupt-filled click ring").
+# The automap loop (automap_screen) polls nothing but the quit key (ui_click_dispatch -> sys_poll_quit); clicks arrive only through the mouse driver's
+# callback, which fills the ring (ui_click_push).  The script installs the game's idle hook (g_sys_idle_hook) with `set`, pointing it at the fake of tests/fake/idle/idle_c2.c:
+# sys_poll_quit then polls the mouse fake and advances the virtual clock, so the script's clicks are delivered through the game's own callback stub as the driver's interrupt would
+# deliver them while the loop spins (fake: `click` events are held for 8 polls, `wait` events between them let each handler finish: handlers take hundreds of polls).
+# The call line is a command; the click lines behind it are consumed by the loop; the loop ends with a click on the exit button (which
+# redraws the main screen and sets the screen back to the view).  Buttons (row, column): scroll arrows 200,7 / 200,235 / 15,120 / 385,120, add note 200,265,
+# delete note 255,265, next level 180,297, previous level 250,297, notes on / off 294,280, print 322,280 (not used: it would write to the printer),
+# save to a file 350,280, exit 378,280.
+# Not here: a click inside the map window while the note mode is on (the text input, automap_edit_note): that run stalls inside the note mode before the first key read
+# (cause not found; the unit test amap3 reaches the function with scripted polls and keys).
+# reaches: game_main_loop automap_screen automap_click automap_scroll automap_note_mode automap_delete_note_mode automap_save_file automap_load_level automap_redraw_page ui_click_dispatch ui_click_push
+click 200 160
+click 200 160
+frames 2
+srand 1234
+frames 20
+note automap by clicks through the ring
+val show_notes_before g_automap_show_notes 1
+val live_before g_automap_live 1
+set g_sys_idle_hook 4 fk_idle_fn/4
+call automap_screen 0
+until g_ui_screen 1 4 20000
+wait 2500
+click 200 7
+wait 2500
+click 200 7
+wait 2500
+rclick 200 7
+wait 2500
+rclick 385 120
+wait 2500
+click 15 120
+wait 2500
+click 200 235
+wait 2500
+click 294 280
+wait 2500
+click 180 297
+wait 2500
+click 250 297
+wait 2500
+click 294 280
+wait 2500
+click 200 265
+wait 2500
+click 392 100
+wait 2500
+click 3 3
+wait 2500
+click 200 265
+wait 2500
+click 255 265
+wait 2500
+click 100 100
+wait 2500
+click 20 20
+wait 2500
+click 255 265
+wait 2500
+click 350 280
+wait 2500
+click 378 280
+until g_ui_screen 1 0 60000
+set g_sys_idle_hook 4 0
+frames 3
+dump
+val automap_level g_automap_level 4
+val automap_live g_automap_live 1
+val show_notes g_automap_show_notes 1
+val origin_col g_automap_origin_col 4
+val origin_row g_automap_origin_row 4
+val ui_screen g_ui_screen 1
+crc notes g_automap_notes 2048
+file AUTOMAPS\AUTO022.MAP
+call exit 77
