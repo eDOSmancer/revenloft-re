@@ -1,0 +1,73 @@
+# CODE.2: the automap screen driven through the click ring (docs/REFACTOR.md, section 9: "loops that wait only on the interrupt-filled click ring").
+# The automap loop (automap_screen) polls nothing but the quit key (ui_click_dispatch -> sys_poll_quit); clicks arrive only through the mouse driver's
+# callback, which fills the ring (ui_click_push).  `idle on` installs the game's idle hook (sys_set_idle_hook) from the irq fake: sys_poll_quit then
+# polls the mouse fake, which delivers the script's clicks through the game's own callback stub as the driver's interrupt would, while the loop spins.
+# The call line is a command; the click / key lines behind it are consumed by the loop; the loop ends with a click on the exit button (which
+# redraws the main screen and sets the screen back to the view).  Buttons (row, column): scroll arrows 200,7 / 200,235 / 15,120 / 385,120, add note 200,265,
+# delete note 255,265, next level 180,297, previous level 250,297, notes on / off 294,280, print 322,280 (not used: it would write to the printer),
+# save to a file 350,280, exit 378,280.
+# reaches: game_main_loop automap_screen automap_click automap_scroll automap_note_mode automap_delete_note_mode automap_edit_note automap_save_file automap_load_level automap_redraw_page ui_click_dispatch ui_click_push
+click 200 160
+click 200 160
+frames 2
+srand 1234
+frames 20
+note automap by clicks through the ring
+val show_notes_before g_automap_show_notes 1
+val live_before g_automap_live 1
+idle on
+call automap_screen 0
+until g_ui_screen 1 4 20000
+wait 2500
+click 200 7
+wait 2500
+click 200 7
+wait 2500
+rclick 200 7
+wait 2500
+rclick 385 120
+wait 2500
+click 15 120
+wait 2500
+click 200 235
+wait 2500
+click 294 280
+wait 2500
+click 180 297
+wait 2500
+click 250 297
+wait 2500
+click 294 280
+wait 2500
+click 200 265
+wait 2500
+click 392 100
+wait 2500
+click 3 3
+wait 2500
+click 200 265
+wait 2500
+click 255 265
+wait 2500
+click 100 100
+wait 2500
+click 20 20
+wait 2500
+click 255 265
+wait 2500
+click 350 280
+wait 2500
+click 378 280
+until g_ui_screen 1 0 60000
+idle off
+frames 3
+dump
+val automap_level g_automap_level 4
+val automap_live g_automap_live 1
+val show_notes g_automap_show_notes 1
+val origin_col g_automap_origin_col 4
+val origin_row g_automap_origin_row 4
+val ui_screen g_ui_screen 1
+crc notes g_automap_notes 2048
+file AUTOMAPS\AUTO022.MAP
+call exit 77

@@ -149,7 +149,7 @@ void fk_stall(void)
 }
 
 /* ---- commands (script lines run at a quiet point, see script.h) ---------------------------------------------- */
-static const char *const cmds[] = { "auto", "call", "set", "copy", "val", "crc", "crcp", "srand", "screen", "file", "note", "res", "dump", 0 };
+static const char *const cmds[] = { "auto", "call", "set", "copy", "val", "crc", "crcp", "srand", "screen", "file", "note", "res", "dump", "idle", 0 };
 int fk_is_command(const char *w) { int k; for (k = 0; cmds[k]; k++) if (!strcmp(w, cmds[k])) return 1; return 0; }
 
 unsigned long fk_crc(unsigned long c, const unsigned char *p, unsigned long n)
