@@ -1,0 +1,1395 @@
+# cine CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 3715cb1f5136
+region m231dc.bss known                      1
+region m231dc.data known                     1
+remove_story_door.0 n=0
+  n=0 records: 10 11 12 13 00 00 crc=17981edd
+remove_story_door.1 n=3
+  n=2 records: 10 12 12 13 00 00 crc=a6d9daa4
+remove_story_door.2 n=2
+  n=1 records: 11 11 12 13 00 00 crc=d3b05c29
+remove_story_door.3 n=3
+  n=2 records: 10 11 12 13 00 00 crc=1154ad4b
+remove_story_door.4 n=4
+  n=4 records: 10 11 12 13 00 00 crc=62ffde9f
+remove_story_door.5 n=4
+  n=3 records: 10 12 13 13 00 00 crc=3535ef70
+remove_story_door.6 n=1
+  n=0 records: 10 11 12 13 00 00 crc=40d8b6bd
+remove_story_door.7 n=4
+  n=3 records: 11 12 13 13 00 00 crc=481845cc
+stream_pos.0 file=128000 pos=128000
+    pf_file_seek(0,1,20) -> 128000
+  ret=128000 file=128000
+  calls=1 crc=add3555d
+stream_pos.1 file=129000 pos=128000
+    pf_file_seek(0,1,21) -> 129000
+  ret=129000 file=129000
+  calls=1 crc=4d25a568
+stream_pos.2 file=193536 pos=10
+    pf_file_seek(0,1,22) -> 193536
+  ret=65546 file=193536
+  calls=1 crc=b35ac829
+stream_pos.3 file=100 pos=0
+    pf_file_seek(0,1,23) -> 100
+  ret=-127900 file=100
+  calls=1 crc=299c2827
+stream_pos.4 file=0 pos=128000
+    pf_file_seek(0,1,24) -> 0
+  ret=0 file=0
+  calls=1 crc=6e076686
+stream_pos.5 file=127999 pos=1
+    pf_file_seek(0,1,25) -> 127999
+  ret=0 file=127999
+  calls=1 crc=91b7bed3
+read_u8 at 0 -> 140 pos=1
+read_u16 at 0 -> 11916 pos=2
+read_u32 at 0 -> -70439284 (fbcd2e8c) pos=4
+read_u8 at 1 -> 46 pos=2
+read_u16 at 1 -> 52526 pos=3
+read_u32 at 1 -> 1241238830 (49fbcd2e) pos=5
+read_u8 at 2 -> 205 pos=3
+read_u16 at 2 -> 64461 pos=4
+read_u32 at 2 -> -548799539 (df49fbcd) pos=6
+read_u8 at 3 -> 251 pos=4
+read_u16 at 3 -> 18939 pos=5
+read_u32 at 3 -> -388019717 (e8df49fb) pos=7
+read_u8 at 10 -> 255 pos=11
+read_u16 at 10 -> 65535 pos=12
+read_u32 at 10 -> -1 (ffffffff) pos=14
+read_u8 at 11 -> 255 pos=12
+read_u16 at 11 -> 65535 pos=13
+read_u32 at 11 -> 33554431 (01ffffff) pos=15
+read_u8 at 20 -> 128 pos=21
+read_u16 at 20 -> 128 pos=22
+read_u32 at 20 -> -2147483520 (80000080) pos=24
+read_u8 at 21 -> 0 pos=22
+read_u16 at 21 -> 0 pos=23
+read_u32 at 21 -> -897581056 (ca800000) pos=25
+read_u8 at 33 -> 147 pos=34
+read_u16 at 33 -> 18323 pos=35
+read_u32 at 33 -> 1898858387 (712e4793) pos=37
+read_u8 at 63 -> 110 pos=64
+read_u16 at 63 -> 25966 pos=65
+read_u32 at 63 -> 1555916142 (5cbd656e) pos=67
+read_u8 at 100 -> 72 pos=101
+read_u16 at 100 -> 54344 pos=102
+read_u32 at 100 -> 68211784 (0410d448) pos=104
+read_u8 at 500 -> 36 pos=501
+read_u16 at 500 -> 31524 pos=502
+read_u32 at 500 -> 1152482084 (44b17b24) pos=504
+read_bytes at 0 n=0 pos=0 crc=ccef0d0e tail=aa
+read_bytes at 3 n=1 pos=4 crc=73f0eaa0 tail=aa
+read_bytes at 100 n=5 pos=105 crc=821ca9cc tail=aa
+read_bytes at 7 n=40 pos=47 crc=47db4eac tail=aa
+read_bytes at 600 n=300 pos=900 crc=6207ec94 tail=aa
+read_palette.0 pos=768 dirty=1 crc=30658a04 tail=111111
+read_palette.1 pos=800 dirty=1 crc=e557695c tail=111111
+decode_rle_frame.0 stream 44369 bytes page 0
+    gfx_put_linear_row(row 0,0,80,0) crc=c7325485
+    gfx_put_linear_row(row 1,0,80,0) crc=33b81be3
+    gfx_put_linear_row(row 2,0,80,0) crc=e833d33f
+    gfx_put_linear_row(row 3,0,80,0) crc=b8634431
+    gfx_put_linear_row(row 4,0,80,0) crc=d03c2a7f
+    gfx_put_linear_row(row 5,0,80,0) crc=c1865215
+  pos=44369 textbuf crc=05cd8578
+  calls=400 crc=080de609
+decode_rle_frame.1 stream 43857 bytes page 1
+    gfx_put_linear_row(row 0,0,80,1) crc=3b35bacf
+    gfx_put_linear_row(row 1,0,80,1) crc=bd43c79f
+    gfx_put_linear_row(row 2,0,80,1) crc=18f4b73b
+    gfx_put_linear_row(row 3,0,80,1) crc=0f3e65ca
+    gfx_put_linear_row(row 4,0,80,1) crc=c08dad84
+    gfx_put_linear_row(row 5,0,80,1) crc=8aba5721
+  pos=43857 textbuf crc=d80a2bf9
+  calls=400 crc=69bc98a7
+decode_rle_frame.2 stream 73115 bytes page 0
+    gfx_put_linear_row(row 0,0,80,0) crc=ae3408f6
+    gfx_put_linear_row(row 1,0,80,0) crc=a5763304
+    gfx_put_linear_row(row 2,0,80,0) crc=d6f8cd1f
+    gfx_put_linear_row(row 3,0,80,0) crc=c93771a5
+    gfx_put_linear_row(row 4,0,80,0) crc=a5952532
+    gfx_put_linear_row(row 5,0,80,0) crc=54f0a02c
+  pos=73115 textbuf crc=42032318
+  calls=400 crc=7c6339fd
+draw_delta_picture.0 page 0
+    gfx_set_draw_page(0)
+  pos=2
+  calls=1 crc=945c6dfa
+draw_delta_picture.1 page 1
+    gfx_set_draw_page(1)
+    pf_video_put_pixel(2,3,11)
+    pf_video_put_pixel(3,3,12)
+  pos=12
+  calls=3 crc=b9b6b7c5
+draw_delta_picture.2 page 0
+    gfx_set_draw_page(0)
+    pf_video_put_pixel(1,3,21)
+    pf_video_put_pixel(2,3,22)
+    pf_video_put_pixel(7,3,31)
+    pf_video_put_pixel(0,13,41)
+    pf_video_put_pixel(1,13,42)
+    pf_video_put_pixel(2,13,43)
+  pos=28
+  calls=7 crc=5a5946db
+draw_delta_picture.3 page 1
+    gfx_set_draw_page(1)
+    pf_video_put_pixel(65534,65535,240)
+    pf_video_put_pixel(65535,65535,241)
+    pf_video_put_pixel(65536,65535,242)
+  pos=13
+  calls=4 crc=276b68e0
+draw_delta_picture.4 page 0
+    gfx_set_draw_page(0)
+    pf_video_put_pixel(1,9,1)
+    pf_video_put_pixel(2,9,0)
+    pf_video_put_pixel(3,9,99)
+    pf_video_put_pixel(4,9,0)
+    pf_video_put_pixel(5,9,0)
+    pf_video_put_pixel(6,9,0)
+    pf_video_put_pixel(7,9,0)
+  pos=21
+  calls=8 crc=26a49dfc
+step_sequence.0 on=0 left=0
+    gfx_set_draw_page(1)
+    pf_video_put_pixel(3,2,61)
+    pf_video_put_pixel(4,2,62)
+    pf_file_seek(0,1,9) -> 128768
+    pf_file_seek(4916,0,9) -> 4916
+  pos=128000 handle=9 scene=0 timed=0 dirty=0 delay=0 f94=1 seq=1/3 next=4916 caption=0/0 start=256 resume=786 tdelay=6 page=1
+  calls=5 crc=1cde68b3
+step_sequence.1 on=1 left=3
+    gfx_set_draw_page(1)
+    pf_video_put_pixel(1,1,71)
+    pf_file_seek(1280,0,9) -> 1280
+  pos=128000 handle=9 scene=0 timed=0 dirty=0 delay=0 f94=1 seq=1/2 next=1280 caption=0/0 start=256 resume=1536 tdelay=6 page=1
+  calls=3 crc=b62d6c77
+step_sequence.2 on=1 left=2
+    gfx_set_draw_page(1)
+    pf_file_seek(1280,0,9) -> 1280
+  pos=128000 handle=9 scene=0 timed=0 dirty=0 delay=0 f94=1 seq=1/1 next=1280 caption=0/0 start=256 resume=1536 tdelay=6 page=1
+  calls=2 crc=bb000429
+step_sequence.3 on=1 left=1
+    pf_file_seek(1536,0,9) -> 1536
+  pos=128000 handle=9 scene=0 timed=0 dirty=0 delay=0 f94=0 seq=0/0 next=1280 caption=0/0 start=256 resume=1536 tdelay=6 page=1
+  calls=1 crc=50f2a939
+step_sequence.4 on=0 left=0
+    gfx_set_draw_page(1)
+    pf_file_seek(0,1,9) -> 128775
+    pf_file_seek(256,0,9) -> 263
+  pos=128000 handle=9 scene=0 timed=0 dirty=0 delay=0 f94=1 seq=1/1 next=256 caption=0/0 start=256 resume=783 tdelay=6 page=1
+  calls=3 crc=f43ff69a
+run_command.0 type 0 len 768 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(768,3) at 6
+  palette crc=aa7f1e3b
+  pos=768 handle=3 scene=10 timed=0 dirty=1 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=3 crc=8b84124a
+run_command.1 type 1 len 0 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(0,3) at 6
+    pf_video_fill_rect(0,0,400,320,0)
+    gfx_set_palette(crc=f5a0f415)
+  palette crc=43aa3f2d
+  pos=0 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=5 crc=cf22da40
+run_command.2 type 2 len 3 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(3,3) at 6
+    cine_unpack_rle_frame(0)
+  palette crc=43aa3f2d
+  pos=0 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=4 crc=41562271
+run_command.3 type 3 len 4 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    cine_apply_column_delta(1)
+  palette crc=43aa3f2d
+  pos=0 handle=3 scene=10 timed=1 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=4 crc=b3802f23
+run_command.4 type 4 len 14 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(14,3) at 6
+    gfx_set_draw_page(0)
+    pf_file_seek(0,1,3) -> 20
+    pf_file_seek(80,0,3) -> 80
+  palette crc=43aa3f2d
+  pos=128000 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=1/2 next=80 caption=5/77 start=16 resume=-127972 tdelay=6 page=0
+  calls=6 crc=1c1e0606
+run_command.5 type 8 len 2 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+    cine_copy_planar_picture(1)
+  palette crc=43aa3f2d
+  pos=0 handle=3 scene=10 timed=1 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=4 crc=41597a75
+run_command.6 type 5 len 4 scene 11 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_set_tempo(100)
+    snd_music_set_volume(100)
+    snd_music_play_fade(48,3,2500)
+  palette crc=43aa3f2d
+  pos=4 handle=3 scene=11 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=8 crc=be88d2da
+run_command.7 type 5 len 4 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_set_tempo(100)
+    snd_music_set_volume(100)
+    snd_music_play_fade(21,5,2500)
+  palette crc=43aa3f2d
+  pos=4 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=8 crc=6c473ad4
+run_command.8 type 5 len 4 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_set_tempo(100)
+    snd_music_set_volume(100)
+    snd_music_play_fade(9,0,2500)
+  palette crc=43aa3f2d
+  pos=4 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=8 crc=57689467
+run_command.9 type 6 len 2 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+  palette crc=43aa3f2d
+  pos=2 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=3 crc=8b50d792
+run_command.10 type 6 len 2 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+  palette crc=43aa3f2d
+  pos=2 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=3 crc=8b50d792
+run_command.11 type 6 len 2 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+  palette crc=43aa3f2d
+  pos=2 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=3 crc=8b50d792
+run_command.12 type 6 len 2 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+    snd_sfx_queue(1005,255,0,1)
+  palette crc=43aa3f2d
+  pos=2 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=4 crc=e1b1df1f
+run_command.13 type 9 len 2 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+    snd_play_voice(4660)
+  palette crc=43aa3f2d
+  pos=2 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=4 crc=4058c092
+run_command.14 type 7 len 4 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    pf_video_fill_rect(320,0,80,320,0)
+  palette crc=43aa3f2d
+  pos=4 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=0/3 start=16 resume=0 tdelay=6 page=0
+  calls=4 crc=02639a69
+run_command.15 type 7 len 4 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    res_string_get(textbuf,809)
+  palette crc=43aa3f2d
+  pos=4 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=1/65535 start=16 resume=0 tdelay=6 page=1
+  calls=4 crc=7032f78e
+run_command.16 type 10 len 3 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(3,3) at 6
+  palette crc=43aa3f2d
+  pos=0 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=3 crc=6492bcac
+run_command.17 type 7 len 4 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(4,3) at 6
+    res_string_get(textbuf,1004)
+  palette crc=43aa3f2d
+  pos=4 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=1/1 start=16 resume=0 tdelay=6 page=1
+  calls=4 crc=d2cdc2d7
+run_command.18 type 4 len 2 scene 10 page 0
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(2,3) at 6
+    gfx_set_draw_page(0)
+    pf_file_seek(1024,0,3) -> 1024
+  palette crc=43aa3f2d
+  pos=128000 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=1/1 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=0
+  calls=5 crc=f0ff59f4
+run_command.19 type 65535 len 5 scene 10 page 1
+    pf_file_read(2,3) at 0
+    pf_file_read(4,3) at 2
+    pf_file_read(5,3) at 6
+  palette crc=43aa3f2d
+  pos=0 handle=3 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=1024 caption=5/77 start=16 resume=0 tdelay=6 page=1
+  calls=3 crc=698ccceb
+play_frames.0
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+  ret=0 keys=0
+  pos=0 handle=4 scene=0 timed=0 dirty=0 delay=8 f94=0 seq=0/0 next=0 caption=0/9 start=0 resume=0 tdelay=6 page=0
+  calls=4 crc=8b156f11
+play_frames.1
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(1)
+    gfx_set_show_page(0)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_file_read(2,4) at 6
+    pf_file_read(4,4) at 8
+    pf_file_read(0,4) at 12
+    pf_video_fill_rect(0,0,400,320,0)
+    gfx_set_palette(crc=f5a0f415)
+    sys_poll_quit()
+    pf_file_read(2,4) at 12
+    pf_file_read(4,4) at 14
+    pf_file_read(2,4) at 18
+    snd_sfx_queue(3822,255,0,1)
+    sys_poll_quit()
+    pf_video_copy_page(0)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(7,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 20
+    pf_file_read(2,4) at 22
+    pf_file_read(4,4) at 24
+    pf_file_read(768,4) at 28
+    sys_poll_quit()
+    pf_video_copy_page(0)
+    snd_sfx_flush_queue()
+    gfx_set_palette(crc=43e1dfdc)
+    sys_wait_ticks(7,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+  ret=0 keys=2
+  pos=768 handle=4 scene=0 timed=0 dirty=0 delay=7 f94=1 seq=0/0 next=0 caption=0/9 start=0 resume=0 tdelay=6 page=1
+  calls=36 crc=d4145582
+play_frames.2
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_file_read(2,4) at 6
+    pf_file_read(4,4) at 8
+    pf_file_read(4,4) at 12
+    cine_apply_column_delta(0)
+    sys_poll_quit()
+    pf_video_fill_rect(320,0,80,320,0)
+    gfx_draw_text_wrapped(1,320,0,16,320,"caption text",9)
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(6,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 16
+    pf_file_read(2,4) at 18
+    pf_file_read(4,4) at 20
+    pf_file_read(4,4) at 24
+    res_string_get(textbuf,3883)
+    sys_poll_quit()
+    pf_video_fill_rect(320,0,80,320,0)
+    gfx_draw_text_wrapped(1,320,0,16,320,"string 3883",5649)
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(4,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 28
+    pf_video_fill_rect(320,0,80,320,0)
+    gfx_draw_text_wrapped(1,320,0,16,320,"string 3883",5649)
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(4,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+  ret=0 keys=3
+  pos=4 handle=4 scene=0 timed=0 dirty=0 delay=4 f94=1 seq=0/0 next=0 caption=1/5649 start=0 resume=0 tdelay=6 page=0
+  calls=44 crc=c9a9c87e
+play_frames.3
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(1)
+    gfx_set_show_page(0)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_video_copy_page(0)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(5,0)
+    sys_poll_quit()
+    pf_key_peek() -> 65
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 6
+    pf_video_copy_page(0)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(5,0)
+    sys_poll_quit()
+    pf_key_peek() -> 27
+  ret=1 keys=2
+  pos=0 handle=4 scene=0 timed=0 dirty=0 delay=5 f94=1 seq=0/0 next=0 caption=0/9 start=0 resume=0 tdelay=6 page=1
+  calls=20 crc=7c51855f
+play_frames.4
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(5,0)
+    sys_poll_quit()
+    pf_key_peek() -> 27
+  ret=1 keys=1
+  pos=0 handle=4 scene=0 timed=0 dirty=0 delay=5 f94=0 seq=0/0 next=0 caption=0/9 start=0 resume=0 tdelay=6 page=0
+  calls=12 crc=b8ac70a2
+play_frames.5
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(1)
+    gfx_set_show_page(0)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_file_read(2,4) at 6
+    pf_file_read(4,4) at 8
+    pf_file_read(2,4) at 12
+    cine_copy_planar_picture(1)
+    sys_poll_quit()
+    pf_file_read(2,4) at 14
+    pf_file_read(4,4) at 16
+    pf_file_read(1,4) at 20
+    cine_unpack_rle_frame(1)
+    sys_poll_quit()
+    pf_file_read(2,4) at 21
+    pf_file_read(4,4) at 23
+    pf_file_read(2,4) at 27
+    snd_play_voice(3593)
+    sys_poll_quit()
+    pf_video_copy_page(0)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(6,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+  ret=0 keys=1
+  pos=2 handle=4 scene=0 timed=1 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/9 start=0 resume=0 tdelay=6 page=1
+  calls=27 crc=3a5bc87c
+play_frames.6
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_file_read(2,4) at 6
+    pf_file_read(4,4) at 8
+    pf_file_read(4,4) at 12
+    pf_video_fill_rect(320,0,80,320,0)
+    sys_poll_quit()
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(3,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 16
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(3,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+  ret=0 keys=2
+  pos=4 handle=4 scene=0 timed=0 dirty=0 delay=3 f94=1 seq=0/0 next=0 caption=0/5649 start=0 resume=0 tdelay=6 page=0
+  calls=25 crc=92602699
+play_frames.7
+    pf_file_read(2,4) at 0
+    pf_file_read(2,4) at 2
+    gfx_set_draw_page(1)
+    gfx_set_show_page(0)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,4) at 4
+    pf_file_read(2,4) at 6
+    pf_file_read(4,4) at 8
+    pf_file_read(4,4) at 12
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_set_tempo(100)
+    snd_music_set_volume(100)
+    snd_music_play_fade(2565,5136,2500)
+    sys_poll_quit()
+    pf_video_copy_page(0)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(2,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+  ret=0 keys=1
+  pos=4 handle=4 scene=0 timed=0 dirty=0 delay=2 f94=1 seq=0/0 next=0 caption=0/9 start=0 resume=0 tdelay=6 page=1
+  calls=21 crc=766876b0
+open_file.0 n=0 open returns 11
+    pf_file_open_read("C:\RAV\CINE00.ANM") -> 11
+    pf_file_seek(0,0,11) -> 0
+  ret=11 textbuf="C:\RAV\CINE00.ANM" filepos=0
+  calls=2 crc=25f2f2e3
+open_file.1 n=7 open returns 12
+    pf_file_open_read("C:\RAV\CINE07.ANM") -> 12
+    pf_file_seek(0,0,12) -> 0
+  ret=12 textbuf="C:\RAV\CINE07.ANM" filepos=0
+  calls=2 crc=539e0170
+open_file.2 n=10 open returns 13
+    pf_file_open_read("C:\RAV\CINE10.ANM") -> 13
+    pf_file_seek(0,0,13) -> 0
+  ret=13 textbuf="C:\RAV\CINE10.ANM" filepos=0
+  calls=2 crc=8cab9f05
+open_file.3 n=42 open returns 14
+    pf_file_open_read("C:\RAV\CINE42.ANM") -> 14
+    pf_file_seek(0,0,14) -> 0
+  ret=14 textbuf="C:\RAV\CINE42.ANM" filepos=0
+  calls=2 crc=f9349927
+open_file.4 n=99 open returns 15
+    pf_file_open_read("C:\RAV\CINE99.ANM") -> 15
+    pf_file_seek(0,0,15) -> 0
+  ret=15 textbuf="C:\RAV\CINE99.ANM" filepos=0
+  calls=2 crc=b7371778
+open_file.5 n=3 open returns -1
+    pf_file_open_read("C:\RAV\CINE03.ANM") -> -1
+    pal_load(palette,0,0,"COLORS",256)
+    gfx_set_palette(crc=f1aa9fb2)
+    sys_fatal("C:\RAV\CINE03.ANM...Cannot Find")
+    pf_file_seek(0,0,-1) -> 0
+  ret=-1 textbuf="C:\RAV\CINE03.ANM...Cannot Find" filepos=0
+  calls=5 crc=55b125a3
+begin.0 mode 0 status 0000 0000 0000 0000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE00.ANM") -> 21
+    pf_file_seek(0,0,21) -> 2
+    pf_file_seek(0,1,21) -> 2
+    mem_alloc(128000)
+  mode=0 buf=alloc
+  outputs a=50 b=40 c=60 d=70
+  pos=128000 handle=21 scene=0 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=f6783d72
+begin.1 mode 12 status 0000 0000 0000 0000
+    clock_state_push(0)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE12.ANM") -> 22
+    pf_file_seek(0,0,22) -> 2
+    pf_file_seek(0,1,22) -> 2
+    mem_alloc(128000)
+  mode=12 buf=alloc
+  outputs not set (scene 12)
+  pos=128000 handle=22 scene=12 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=2 page=0
+  calls=6 crc=ea51b1f4
+begin.2 mode 2 status 0000 0000 0000 0000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE05.ANM") -> 23
+    pf_file_seek(0,0,23) -> 2
+    pf_file_seek(0,1,23) -> 2
+    mem_alloc(128000)
+  mode=5 buf=alloc
+  outputs a=52 b=42 c=62 d=72
+  pos=128000 handle=23 scene=5 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=5eb00adc
+begin.3 mode 2 status 8000 0000 8000 0000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE03.ANM") -> 24
+    pf_file_seek(0,0,24) -> 2
+    pf_file_seek(0,1,24) -> 2
+    mem_alloc(128000)
+  mode=3 buf=alloc
+  outputs a=53 b=43 c=63 d=73
+  pos=128000 handle=24 scene=3 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=bbcef115
+begin.4 mode 2 status 8000 8000 8000 8000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE01.ANM") -> 25
+    pf_file_seek(0,0,25) -> 2
+    pf_file_seek(0,1,25) -> 2
+    mem_alloc(128000)
+  mode=1 buf=alloc
+  outputs a=54 b=44 c=64 d=74
+  pos=128000 handle=25 scene=1 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=2f13b985
+begin.5 mode 10 status 0000 0000 0000 0000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE10.ANM") -> 26
+    pf_file_seek(0,0,26) -> 2
+    pf_file_seek(0,1,26) -> 2
+    mem_alloc(128000)
+  mode=10 buf=alloc
+  outputs a=55 b=45 c=65 d=75
+  pos=128000 handle=26 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=1fffded9
+begin.6 mode 10 status 4000 0080 4001 0080
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE11.ANM") -> 27
+    pf_file_seek(0,0,27) -> 2
+    pf_file_seek(0,1,27) -> 2
+    mem_alloc(128000)
+  mode=11 buf=alloc
+  outputs a=56 b=46 c=66 d=76
+  pos=128000 handle=27 scene=11 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=65267718
+begin.7 mode 10 status 4000 0000 0080 4000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE10.ANM") -> 28
+    pf_file_seek(0,0,28) -> 2
+    pf_file_seek(0,1,28) -> 2
+    mem_alloc(128000)
+  mode=10 buf=alloc
+  outputs a=57 b=47 c=67 d=77
+  pos=128000 handle=28 scene=10 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=0082a6cc
+begin.8 mode 4 status 8000 0000 0000 0000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE04.ANM") -> 29
+    pf_file_seek(0,0,29) -> 2
+    pf_file_seek(0,1,29) -> 2
+    mem_alloc(128000)
+  mode=4 buf=alloc
+  outputs a=58 b=48 c=68 d=78
+  pos=128000 handle=29 scene=4 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=98a6f63e
+begin.9 mode 12 status 4000 4000 8000 0000
+    clock_state_push(0)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE12.ANM") -> 30
+    pf_file_seek(0,0,30) -> 2
+    pf_file_seek(0,1,30) -> 2
+    mem_alloc(128000)
+  mode=12 buf=alloc
+  outputs not set (scene 12)
+  pos=128000 handle=30 scene=12 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=2 page=0
+  calls=6 crc=4c7d54e6
+begin.10 mode 2 status 7fff ffff 4000 3fff
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE04.ANM") -> 31
+    pf_file_seek(0,0,31) -> 2
+    pf_file_seek(0,1,31) -> 2
+    mem_alloc(128000)
+  mode=4 buf=alloc
+  outputs a=60 b=50 c=70 d=80
+  pos=128000 handle=31 scene=4 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=a29f4f01
+begin.11 mode 7 status 0000 0000 0000 0000
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE07.ANM") -> 32
+    pf_file_seek(0,0,32) -> 2
+    pf_file_seek(0,1,32) -> 2
+    mem_alloc(128000)
+  mode=7 buf=alloc
+  outputs a=61 b=51 c=71 d=81
+  pos=128000 handle=32 scene=7 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=2 resume=0 tdelay=6 page=0
+  calls=7 crc=2df5b542
+end.0 scene 0 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=10 crc=00296dee
+end.1 scene 0 song 5 vol 11 fade 12 pan 13 group -1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=8 crc=62a22375
+end.2 scene 12 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=10 crc=00296dee
+end.3 scene 12 song 5 vol 11 fade 12 pan 13 group -1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=8 crc=62a22375
+end.4 scene 1 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    quest_flag_set(43)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_stop()
+    snd_music_set_tempo(12)
+    snd_music_set_volume(13)
+    snd_music_play_fade(5,11,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=1
+  calls=18 crc=802f240c
+end.5 scene 1 song -1 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    quest_flag_set(43)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=1
+  calls=14 crc=43f72b19
+end.6 scene 2 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00168000 y=000d8000 facing=0 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.7 scene 3 song -2 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00168000 y=000d8000 facing=0 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.8 scene 4 song 5 vol 11 fade 12 pan 13 group -1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00168000 y=000d8000 facing=0 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.9 scene 5 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00168000 y=000d8000 facing=0 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.10 scene 6 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00178000 y=00178000 facing=270 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.11 scene 7 song 5 vol 11 fade 12 pan 13 group -1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(11)
+    quest_flag_set(37)
+    party_give_item(110)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00028000 y=00418000 facing=270 palette crc=a42b0ee9 fixtures=2 quest0x25=1 quest0x2b=0
+  calls=16 crc=f1631618
+end.12 scene 9 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_stop()
+    snd_music_set_tempo(12)
+    snd_music_set_volume(13)
+    snd_music_play_fade(5,11,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00155678 y=002b6789 facing=180 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=17 crc=feeb0746
+end.13 scene 10 song 6 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    credits_run()
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_stop()
+    snd_music_set_tempo(12)
+    snd_music_set_volume(13)
+    snd_music_play_fade(6,11,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=18 crc=58ba21ba
+end.14 scene 11 song 7 vol 11 fade 12 pan 13 group -1
+    mem_free(alloc)
+    pf_file_close(12)
+    credits_run()
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_stop()
+    snd_music_set_tempo(12)
+    snd_music_set_volume(13)
+    snd_music_play_fade(7,11,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=16 crc=a7f6788a
+end.15 scene 8 song 5 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_stop()
+    snd_music_set_tempo(12)
+    snd_music_set_volume(13)
+    snd_music_play_fade(5,11,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=17 crc=feeb0746
+end.16 scene 8 song -1 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=13 crc=7387b362
+end.17 scene 8 song -2 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=11 crc=03dc3413
+end.18 scene 6 song -1 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00178000 y=00178000 facing=270 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.19 scene 2 song 9 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00168000 y=000d8000 facing=0 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.20 scene 7 song 4 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(11)
+    quest_flag_set(37)
+    party_give_item(110)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00028000 y=00418000 facing=270 palette crc=a42b0ee9 fixtures=2 quest0x25=1 quest0x2b=0
+  calls=16 crc=f1631618
+end.21 scene 9 song 3 vol 11 fade 12 pan 13 group -1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_stop()
+    snd_music_set_tempo(12)
+    snd_music_set_volume(13)
+    snd_music_play_fade(3,11,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00155678 y=002b6789 facing=180 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=15 crc=4aeee3b9
+end.22 scene 3 song 8 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  x=00168000 y=000d8000 facing=0 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=e9b703ef
+end.23 scene 10 song -1 vol 11 fade 12 pan 13 group 1
+    mem_free(alloc)
+    pf_file_close(12)
+    credits_run()
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    view_redraw_screen()
+    clock_state_pop()
+  x=12345678 y=23456789 facing=99 palette crc=a42b0ee9 fixtures=0 quest0x25=0 quest0x2b=0
+  calls=14 crc=6416cbd7
+play.0 scene 7 quest 0x25 = 1
+  ret=0 x=12345678 y=23456789 facing=99
+  pos=0 handle=7 scene=0 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=6 page=0
+  calls=0 crc=00000000
+play.1 scene 7 quest 0x25 = 0
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE07.ANM") -> 8
+    pf_file_seek(0,0,8) -> 0
+    pf_file_seek(0,1,8) -> 0
+    mem_alloc(128000)
+    pf_file_read(2,8) at 0
+    pf_file_read(2,8) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,8) at 4
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(4,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    mem_free(alloc)
+    pf_file_close(8)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(11)
+    quest_flag_set(37)
+    party_give_item(110)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  ret=0 x=00028000 y=00418000 facing=270
+  pos=128000 handle=8 scene=7 timed=0 dirty=0 delay=4 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=6 page=0
+  calls=35 crc=bf39d42f
+play.2 scene 3 quest 0x25 = 0
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE03.ANM") -> 8
+    pf_file_seek(0,0,8) -> 0
+    pf_file_seek(0,1,8) -> 0
+    mem_alloc(128000)
+    pf_file_read(2,8) at 0
+    pf_file_read(2,8) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    mem_free(alloc)
+    pf_file_close(8)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  ret=0 x=00168000 y=000d8000 facing=0
+  pos=128000 handle=8 scene=3 timed=0 dirty=0 delay=0 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=6 page=0
+  calls=25 crc=3a8a6e49
+play.3 scene 2 quest 0x25 = 0
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE03.ANM") -> 8
+    pf_file_seek(0,0,8) -> 0
+    pf_file_seek(0,1,8) -> 0
+    mem_alloc(128000)
+    pf_file_read(2,8) at 0
+    pf_file_read(2,8) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,8) at 4
+    pf_file_read(2,8) at 6
+    pf_file_read(4,8) at 8
+    pf_file_read(0,8) at 12
+    pf_video_fill_rect(0,0,400,320,0)
+    gfx_set_palette(crc=f5a0f415)
+    sys_poll_quit()
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(9,0)
+    sys_poll_quit()
+    pf_key_peek() -> 27
+    mem_free(alloc)
+    pf_file_close(8)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_wait_fade()
+    snd_music_stop()
+    level_enter(12)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    view_redraw_screen()
+    clock_state_pop()
+  ret=1 x=00168000 y=000d8000 facing=0
+  pos=0 handle=8 scene=3 timed=0 dirty=0 delay=9 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=6 page=0
+  calls=39 crc=b4ba7ae4
+play.4 scene 12 quest 0x25 = 0
+    clock_state_push(0)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE12.ANM") -> 8
+    pf_file_seek(0,0,8) -> 0
+    pf_file_seek(0,1,8) -> 0
+    mem_alloc(128000)
+    pf_file_read(2,8) at 0
+    pf_file_read(2,8) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,8) at 4
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(3,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,8) at 6
+    pf_file_read(2,8) at 8
+    pf_file_read(4,8) at 10
+    pf_file_read(2,8) at 14
+    snd_sfx_queue(3822,255,0,1)
+    sys_poll_quit()
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(3,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    mem_free(alloc)
+    pf_file_close(8)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    clock_state_pop()
+  ret=0 x=12345678 y=23456789 facing=99
+  pos=2 handle=8 scene=12 timed=0 dirty=0 delay=3 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=2 page=0
+  calls=41 crc=a22d75b6
+play.5 scene 10 quest 0x25 = 0
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE11.ANM") -> 8
+    pf_file_seek(0,0,8) -> 0
+    pf_file_seek(0,1,8) -> 0
+    mem_alloc(128000)
+    pf_file_read(2,8) at 0
+    pf_file_read(2,8) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,8) at 4
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(4,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    mem_free(alloc)
+    pf_file_close(8)
+    credits_run()
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_stop()
+    snd_music_set_tempo(5)
+    snd_music_set_volume(6)
+    snd_music_play_fade(3,4,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  ret=0 x=12345678 y=23456789 facing=99
+  pos=128000 handle=8 scene=11 timed=0 dirty=0 delay=4 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=6 page=0
+  calls=37 crc=c1a730a0
+play.6 scene 1 quest 0x25 = 0
+    clock_state_push(0)
+    snd_music_fade_out(2500)
+    cursor_hide()
+    pf_file_open_read("C:\RAV\CINE01.ANM") -> 8
+    pf_file_seek(0,0,8) -> 0
+    pf_file_seek(0,1,8) -> 0
+    mem_alloc(128000)
+    pf_file_read(2,8) at 0
+    pf_file_read(2,8) at 2
+    gfx_set_draw_page(0)
+    gfx_set_show_page(1)
+    sys_frame_mark()
+    pf_ticks()
+    pf_file_read(2,8) at 4
+    pf_video_copy_page(1)
+    snd_sfx_flush_queue()
+    sys_wait_ticks(4,0)
+    sys_poll_quit()
+    pf_key_peek() -> 0
+    mem_free(alloc)
+    pf_file_close(8)
+    snd_sfx_stop()
+    snd_music_fade_out(2500)
+    gfx_clear_both_pages()
+    gfx_set_palette(crc=f5a0f415)
+    cursor_show()
+    quest_flag_set(43)
+    pal_load(palette,0,3,"COLORS",256)
+    gfx_set_palette(crc=f5a0f415)
+    snd_music_fade_out(2500)
+    snd_music_wait_fade()
+    snd_music_stop()
+    snd_music_set_tempo(5)
+    snd_music_set_volume(6)
+    snd_music_play_fade(3,4,2500)
+    view_redraw_screen()
+    clock_state_pop()
+  ret=0 x=12345678 y=23456789 facing=99
+  pos=128000 handle=8 scene=1 timed=0 dirty=0 delay=4 f94=1 seq=0/0 next=0 caption=0/0 start=0 resume=0 tdelay=6 page=0
+  calls=37 crc=6327464d
+writes outside the declared sets             0
+PASSED
