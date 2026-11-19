@@ -1,0 +1,513 @@
+# gfx CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 60ffcd09a0ee
+region m390d0.data known                     1
+seed 1 -> 1 rand-matches-srand=1
+seed 10 -> 10 rand-matches-srand=1
+seed 37 -> 37 rand-matches-srand=1
+seed 118 -> 118 rand-matches-srand=1
+seed 361 -> 361 rand-matches-srand=1
+seed 1090 -> 1090 rand-matches-srand=1
+seed 3277 -> 3277 rand-matches-srand=1
+seed 9838 -> 9838 rand-matches-srand=1
+seed 29521 -> 29521 rand-matches-srand=1
+seed 0: rand after equals srand(result)      1
+clip -5 -5 -5 -5 -> 0 -5 0 -1
+clip -5 0 3 0 -> 0 3 0 3
+clip -5 1 100 1 -> 0 100 0 3
+clip -5 3 200 3 -> 0 200 0 3
+clip -5 4 400 4 -> 0 319 4 7
+clip -5 5 1 5 -> 0 1 4 7
+clip -5 100 5 100 -> 0 5 100 103
+clip -5 198 199 198 -> 0 199 196 199
+clip -5 199 320 199 -> 0 319 196 199
+clip -5 200 0 200 -> 0 0 200 199
+clip -5 319 4 319 -> 0 4 316 199
+clip -5 320 198 320 -> 0 198 320 199
+clip -5 400 319 400 -> 0 319 400 199
+clip 0 -5 5 198 -> 0 5 0 199
+clip 0 0 199 199 -> 0 199 0 199
+clip 1 -5 319 0 -> 1 319 0 3
+clip 1 1 3 3 -> 1 3 0 3
+clip 3 -5 1 199 -> 3 1 0 199
+clip 3 3 320 320 -> 3 319 0 199
+clip 4 -5 198 1 -> 4 198 0 3
+clip 4 4 100 100 -> 4 100 4 103
+clip 5 -5 400 200 -> 5 319 0 199
+clip 5 5 0 0 -> 5 0 4 3
+clip 100 -5 4 3 -> 100 4 0 3
+clip 100 100 200 200 -> 100 200 100 199
+clip 198 -5 200 319 -> 198 200 0 199
+clip 198 198 4 4 -> 198 4 196 7
+clip 199 -5 0 4 -> 199 0 0 7
+clip 199 199 400 400 -> 199 319 196 199
+clip 200 -5 100 320 -> 200 100 0 199
+clip 200 200 198 198 -> 200 198 200 199
+clip 319 -5 320 5 -> 319 319 0 7
+clip 319 319 1 1 -> 319 1 316 3
+clip 320 -5 3 400 -> 320 3 0 199
+clip 320 320 319 319 -> 320 319 320 199
+clip 400 -5 199 100 -> 400 199 0 103
+clip 400 400 5 5 -> 400 5 400 7
+clip sweep crc=85c18d0e
+clip to a 100x50 screen -> 0 99 0 51 (order of the record: row0 row1 col0 col1)
+draw_page 1 -> page=1
+  draw_page calls=1: draw_page(1)
+draw_page 101 -> page=101
+  draw_page calls=1: draw_page(101)
+draw_page 201 -> page=201
+  draw_page calls=1: draw_page(201)
+show_page 1 -> page=1
+  show_page calls=1: show_page(1)
+show_page 101 -> page=101
+  show_page calls=1: show_page(101)
+show_page 201 -> page=201
+  show_page calls=1: show_page(201)
+vline calls=1: line(-3,10,-3,7,128)
+hline calls=1: line(-3,10,-6,10,128)
+palette calls=1: palette(0,0,768)
+palette_range calls=1: palette(77,-3,-6)
+scroll_rows_a calls=1: scroll_rows(323,-3)
+scroll_rows_b calls=1: scroll_rows(323,-323)
+scroll_cols calls=1: scroll_cols(-3)
+scroll_cols_back calls=1: scroll_cols(3)
+vline calls=1: line(0,11,0,10,129)
+hline calls=0
+palette calls=1: palette(1000,0,768)
+palette_range calls=1: palette(78,0,0)
+scroll_rows_a calls=1: scroll_rows(320,0)
+scroll_rows_b calls=1: scroll_rows(320,-320)
+scroll_cols calls=1: scroll_cols(0)
+scroll_cols_back calls=1: scroll_cols(0)
+vline calls=1: line(1,12,1,12,130)
+hline calls=1: line(1,12,1,12,130)
+palette calls=1: palette(2000,0,768)
+palette_range calls=1: palette(79,1,3)
+scroll_rows_a calls=1: scroll_rows(319,1)
+scroll_rows_b calls=1: scroll_rows(319,-319)
+scroll_cols calls=1: scroll_cols(1)
+scroll_cols_back calls=1: scroll_cols(-1)
+vline calls=1: line(7,13,7,14,131)
+hline calls=1: line(7,13,8,13,131)
+palette calls=1: palette(3000,0,768)
+palette_range calls=1: palette(80,7,6)
+scroll_rows_a calls=1: scroll_rows(313,7)
+scroll_rows_b calls=1: scroll_rows(313,-313)
+scroll_cols calls=1: scroll_cols(7)
+scroll_cols_back calls=1: scroll_cols(-7)
+vline calls=1: line(319,14,319,313,132)
+hline calls=1: line(319,14,618,14,132)
+palette calls=1: palette(4000,0,768)
+palette_range calls=1: palette(81,319,900)
+scroll_rows_a calls=1: scroll_rows(1,319)
+scroll_rows_b calls=1: scroll_rows(1,-1)
+scroll_cols calls=1: scroll_cols(319)
+scroll_cols_back calls=1: scroll_cols(-319)
+mode ff ret=01: mode=ff colours=0 planar=9 draw=7 show=7 clip=0,99,0,51
+  mode calls=1: text_mode()
+mode ff ret=05: mode=ff colours=0 planar=9 draw=7 show=7 clip=0,99,0,51
+  mode calls=1: text_mode()
+mode ff ret=40: mode=ff colours=0 planar=9 draw=7 show=7 clip=0,99,0,51
+  mode calls=1: text_mode()
+mode ff ret=44: mode=ff colours=0 planar=9 draw=7 show=7 clip=0,99,0,51
+  mode calls=1: text_mode()
+mode 13 ret=01: mode=13 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(19,34) split_row(255) draw_page(0) show_page(0)
+mode 13 ret=05: mode=13 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(19,34) split_row(255) draw_page(0) show_page(0)
+mode 13 ret=40: mode=13 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(19,34) draw_page(0) show_page(0)
+mode 13 ret=44: mode=13 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(19,34) draw_page(0) show_page(0)
+mode 12 ret=01: mode=12 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(18,34) split_row(255) draw_page(0) show_page(0)
+mode 12 ret=05: mode=12 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(18,34) split_row(255) draw_page(0) show_page(0)
+mode 12 ret=40: mode=12 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(18,34) draw_page(0) show_page(0)
+mode 12 ret=44: mode=12 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(18,34) draw_page(0) show_page(0)
+mode 01 ret=01: mode=01 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(1,34) split_row(255) draw_page(0) show_page(0)
+mode 01 ret=05: mode=01 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(1,34) split_row(255) draw_page(0) show_page(0)
+mode 01 ret=40: mode=01 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(1,34) draw_page(0) show_page(0)
+mode 01 ret=44: mode=01 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(1,34) draw_page(0) show_page(0)
+mode 93 ret=01: mode=13 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(147,34) split_row(255) draw_page(0) show_page(0)
+mode 93 ret=05: mode=13 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=4: set_mode(147,34) split_row(255) draw_page(0) show_page(0)
+mode 93 ret=40: mode=13 colours=256 planar=0 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(147,34) draw_page(0) show_page(0)
+mode 93 ret=44: mode=13 colours=256 planar=1 draw=0 show=0 clip=0,639,0,479
+  mode calls=3: set_mode(147,34) draw_page(0) show_page(0)
+get_block -50 -50 -3 -3 -> none
+put_block -50 -50 -3 -3 -> none
+get_block -50 -50 0 0 -> none
+put_block -50 -50 0 0 -> none
+get_block -50 -50 1 1 -> none
+put_block -50 -50 1 1 -> none
+get_block -50 -50 10 10 -> none
+put_block -50 -50 10 10 -> none
+get_block -50 -50 50 50 -> none
+put_block -50 -50 50 50 -> none
+get_block -50 -50 400 400 -> read_rect(3,0,0,320,200)
+put_block -50 -50 400 400 -> write_rect(4,0,0,320,200)
+get_block -50 -1 1 1 -> none
+put_block -50 -1 1 1 -> none
+get_block -50 0 1 1 -> none
+put_block -50 0 1 1 -> none
+get_block -50 1 1 1 -> none
+put_block -50 1 1 1 -> none
+get_block -50 100 1 1 -> none
+put_block -50 100 1 1 -> none
+get_block -50 310 1 1 -> none
+put_block -50 310 1 1 -> none
+get_block -50 319 1 1 -> none
+put_block -50 319 1 1 -> none
+get_block -50 320 1 1 -> none
+put_block -50 320 1 1 -> none
+get_block -50 330 1 1 -> none
+put_block -50 330 1 1 -> none
+get_block -1 -50 1 10 -> none
+put_block -1 -50 1 10 -> none
+get_block -1 -1 -3 0 -> none
+put_block -1 -1 -3 0 -> none
+get_block -1 -1 0 1 -> none
+put_block -1 -1 0 1 -> none
+get_block -1 -1 1 10 -> none
+put_block -1 -1 1 10 -> none
+get_block -1 -1 10 50 -> read_rect(3,0,0,9,49)
+put_block -1 -1 10 50 -> write_rect(4,0,0,9,49)
+get_block -1 -1 50 400 -> read_rect(3,0,0,49,200)
+put_block -1 -1 50 400 -> write_rect(4,0,0,49,200)
+get_block -1 -1 400 -3 -> none
+put_block -1 -1 400 -3 -> none
+get_block -1 0 1 10 -> none
+put_block -1 0 1 10 -> none
+get_block -1 1 1 10 -> none
+put_block -1 1 1 10 -> none
+get_block -1 100 1 10 -> none
+put_block -1 100 1 10 -> none
+get_block -1 310 1 10 -> none
+put_block -1 310 1 10 -> none
+get_block -1 319 1 10 -> none
+put_block -1 319 1 10 -> none
+get_block -1 320 1 10 -> none
+put_block -1 320 1 10 -> none
+get_block -1 330 1 10 -> none
+put_block -1 330 1 10 -> none
+get_block 0 -50 1 50 -> none
+put_block 0 -50 1 50 -> write_rect(4,0,0,1,0)
+get_block 0 -1 1 50 -> read_rect(3,0,0,1,49)
+put_block 0 -1 1 50 -> write_rect(4,0,0,1,49)
+get_block 0 0 -3 1 -> none
+put_block 0 0 -3 1 -> none
+get_block 0 0 0 10 -> none
+put_block 0 0 0 10 -> none
+get_block 0 0 1 50 -> read_rect(3,0,0,1,50)
+put_block 0 0 1 50 -> write_rect(4,0,0,1,50)
+get_block 0 0 10 400 -> read_rect(3,0,0,10,200)
+put_block 0 0 10 400 -> write_rect(4,0,0,10,200)
+get_block 0 0 50 -3 -> none
+put_block 0 0 50 -3 -> none
+get_block 0 0 400 0 -> none
+put_block 0 0 400 0 -> write_rect(4,0,0,320,0)
+get_block 0 1 1 50 -> read_rect(3,0,1,1,50)
+put_block 0 1 1 50 -> write_rect(4,0,1,1,50)
+get_block 0 100 1 50 -> read_rect(3,0,100,1,50)
+put_block 0 100 1 50 -> write_rect(4,0,100,1,50)
+get_block 0 310 1 50 -> none
+put_block 0 310 1 50 -> none
+get_block 0 319 1 50 -> none
+put_block 0 319 1 50 -> none
+get_block 0 320 1 50 -> none
+put_block 0 320 1 50 -> none
+get_block 0 330 1 50 -> none
+put_block 0 330 1 50 -> none
+get_block 1 -50 1 400 -> read_rect(3,1,0,1,200)
+put_block 1 -50 1 400 -> write_rect(4,1,0,1,200)
+get_block 1 -1 1 400 -> read_rect(3,1,0,1,200)
+put_block 1 -1 1 400 -> write_rect(4,1,0,1,200)
+get_block 1 0 1 400 -> read_rect(3,1,0,1,200)
+put_block 1 0 1 400 -> write_rect(4,1,0,1,200)
+get_block 1 1 -3 10 -> none
+put_block 1 1 -3 10 -> none
+get_block 1 1 0 50 -> none
+put_block 1 1 0 50 -> none
+get_block 1 1 1 400 -> read_rect(3,1,1,1,199)
+put_block 1 1 1 400 -> write_rect(4,1,1,1,199)
+get_block 1 1 10 -3 -> none
+put_block 1 1 10 -3 -> none
+get_block 1 1 50 0 -> none
+put_block 1 1 50 0 -> write_rect(4,1,1,50,0)
+get_block 1 1 400 1 -> read_rect(3,1,1,319,1)
+put_block 1 1 400 1 -> write_rect(4,1,1,319,1)
+get_block 1 100 1 400 -> read_rect(3,1,100,1,100)
+put_block 1 100 1 400 -> write_rect(4,1,100,1,100)
+get_block 1 310 1 400 -> none
+put_block 1 310 1 400 -> none
+get_block 1 319 1 400 -> none
+put_block 1 319 1 400 -> none
+get_block 1 320 1 400 -> none
+put_block 1 320 1 400 -> none
+get_block 1 330 1 400 -> none
+put_block 1 330 1 400 -> none
+get_block 100 -50 1 -3 -> none
+put_block 100 -50 1 -3 -> none
+get_block 100 -1 1 -3 -> none
+put_block 100 -1 1 -3 -> none
+get_block 100 0 1 -3 -> none
+put_block 100 0 1 -3 -> none
+get_block 100 1 1 -3 -> none
+put_block 100 1 1 -3 -> none
+get_block 100 100 -3 50 -> none
+put_block 100 100 -3 50 -> none
+get_block 100 100 0 400 -> none
+put_block 100 100 0 400 -> none
+get_block 100 100 1 -3 -> none
+put_block 100 100 1 -3 -> none
+get_block 100 100 10 0 -> none
+put_block 100 100 10 0 -> write_rect(4,100,100,10,0)
+get_block 100 100 50 1 -> read_rect(3,100,100,50,1)
+put_block 100 100 50 1 -> write_rect(4,100,100,50,1)
+get_block 100 100 400 10 -> read_rect(3,100,100,220,10)
+put_block 100 100 400 10 -> write_rect(4,100,100,220,10)
+get_block 100 310 1 -3 -> none
+put_block 100 310 1 -3 -> none
+get_block 100 319 1 -3 -> none
+put_block 100 319 1 -3 -> none
+get_block 100 320 1 -3 -> none
+put_block 100 320 1 -3 -> none
+get_block 100 330 1 -3 -> none
+put_block 100 330 1 -3 -> none
+get_block 310 -50 1 0 -> none
+put_block 310 -50 1 0 -> none
+get_block 310 -1 1 0 -> none
+put_block 310 -1 1 0 -> none
+get_block 310 0 1 0 -> none
+put_block 310 0 1 0 -> write_rect(4,310,0,1,0)
+get_block 310 1 1 0 -> none
+put_block 310 1 1 0 -> write_rect(4,310,1,1,0)
+get_block 310 100 1 0 -> none
+put_block 310 100 1 0 -> write_rect(4,310,100,1,0)
+get_block 310 310 -3 400 -> none
+put_block 310 310 -3 400 -> none
+get_block 310 310 0 -3 -> none
+put_block 310 310 0 -3 -> none
+get_block 310 310 1 0 -> none
+put_block 310 310 1 0 -> none
+get_block 310 310 10 1 -> none
+put_block 310 310 10 1 -> none
+get_block 310 310 50 10 -> none
+put_block 310 310 50 10 -> none
+get_block 310 310 400 50 -> none
+put_block 310 310 400 50 -> none
+get_block 310 319 1 0 -> none
+put_block 310 319 1 0 -> none
+get_block 310 320 1 0 -> none
+put_block 310 320 1 0 -> none
+get_block 310 330 1 0 -> none
+put_block 310 330 1 0 -> none
+get_block 319 -50 1 1 -> none
+put_block 319 -50 1 1 -> none
+get_block 319 -1 1 1 -> none
+put_block 319 -1 1 1 -> write_rect(4,319,0,1,0)
+get_block 319 0 1 1 -> read_rect(3,319,0,1,1)
+put_block 319 0 1 1 -> write_rect(4,319,0,1,1)
+get_block 319 1 1 1 -> read_rect(3,319,1,1,1)
+put_block 319 1 1 1 -> write_rect(4,319,1,1,1)
+get_block 319 100 1 1 -> read_rect(3,319,100,1,1)
+put_block 319 100 1 1 -> write_rect(4,319,100,1,1)
+get_block 319 310 1 1 -> none
+put_block 319 310 1 1 -> none
+get_block 319 319 -3 -3 -> none
+put_block 319 319 -3 -3 -> none
+get_block 319 319 0 0 -> none
+put_block 319 319 0 0 -> none
+get_block 319 319 1 1 -> none
+put_block 319 319 1 1 -> none
+get_block 319 319 10 10 -> none
+put_block 319 319 10 10 -> none
+get_block 319 319 50 50 -> none
+put_block 319 319 50 50 -> none
+get_block 319 319 400 400 -> none
+put_block 319 319 400 400 -> none
+get_block 319 320 1 1 -> none
+put_block 319 320 1 1 -> none
+get_block 319 330 1 1 -> none
+put_block 319 330 1 1 -> none
+get_block 320 -50 1 10 -> none
+put_block 320 -50 1 10 -> none
+get_block 320 -1 1 10 -> none
+put_block 320 -1 1 10 -> none
+get_block 320 0 1 10 -> none
+put_block 320 0 1 10 -> none
+get_block 320 1 1 10 -> none
+put_block 320 1 1 10 -> none
+get_block 320 100 1 10 -> none
+put_block 320 100 1 10 -> none
+get_block 320 310 1 10 -> none
+put_block 320 310 1 10 -> none
+get_block 320 319 1 10 -> none
+put_block 320 319 1 10 -> none
+get_block 320 320 -3 0 -> none
+put_block 320 320 -3 0 -> none
+get_block 320 320 0 1 -> none
+put_block 320 320 0 1 -> none
+get_block 320 320 1 10 -> none
+put_block 320 320 1 10 -> none
+get_block 320 320 10 50 -> none
+put_block 320 320 10 50 -> none
+get_block 320 320 50 400 -> none
+put_block 320 320 50 400 -> none
+get_block 320 320 400 -3 -> none
+put_block 320 320 400 -3 -> none
+get_block 320 330 1 10 -> none
+put_block 320 330 1 10 -> none
+get_block 330 -50 1 50 -> none
+put_block 330 -50 1 50 -> none
+get_block 330 -1 1 50 -> none
+put_block 330 -1 1 50 -> none
+get_block 330 0 1 50 -> none
+put_block 330 0 1 50 -> none
+get_block 330 1 1 50 -> none
+put_block 330 1 1 50 -> none
+get_block 330 100 1 50 -> none
+put_block 330 100 1 50 -> none
+get_block 330 310 1 50 -> none
+put_block 330 310 1 50 -> none
+get_block 330 319 1 50 -> none
+put_block 330 319 1 50 -> none
+get_block 330 320 1 50 -> none
+put_block 330 320 1 50 -> none
+get_block 330 330 -3 1 -> none
+put_block 330 330 -3 1 -> none
+get_block 330 330 0 10 -> none
+put_block 330 330 0 10 -> none
+get_block 330 330 1 50 -> none
+put_block 330 330 1 50 -> none
+get_block 330 330 10 400 -> none
+put_block 330 330 10 400 -> none
+get_block 330 330 50 -3 -> none
+put_block 330 330 50 -3 -> none
+get_block 330 330 400 0 -> none
+put_block 330 330 400 0 -> none
+block sweep crc get=1326a1b0 put=f19d7f4e
+put_block zero height calls=1: write_rect(1,5,5,4,0)
+get_block zero height calls=0
+draw_image calls=0
+draw_image_mono calls=0
+draw_image_remap calls=0
+draw_image calls=2: blit(1,2,3,99) idle()
+draw_image_mono calls=2: blit_shaded(1,2,3,99,255) idle()
+draw_image_remap calls=2: blit_remap(1,2,3,99,77) idle()
+draw_res calls=1: res_get(4,5)
+draw_res_mono calls=1: res_get(4,5)
+draw_res_remap calls=1: res_get(4,5)
+draw_res_strips calls=1: res_get(4,5)
+draw_res_clip calls=2: res_get(4,5) idle()
+  -> 0 depth=1
+draw_res calls=3: res_get(4,5) blit(1,2,3,1) idle()
+draw_res_mono calls=3: res_get(4,5) blit_shaded(1,2,3,1,195) idle()
+draw_res_remap calls=3: res_get(4,5) blit_remap(1,2,3,1,66) idle()
+draw_res_strips calls=2: res_get(4,5) picture_clip(7,8,1,1)
+draw_res_clip calls=3: res_get(4,5) idle() blit_clip(1,2,3,0,52883992,318,0,1091,197,1,0)
+  -> 1 depth=1
+window 0: 0 319 0 199
+image_clip win0 w1 h8: crc=917615b4 results 0:218 1:14 2:168
+mono_clip win0 w1 h8: crc=b10255b8 results 0:218 1:14 2:168
+image_clip win0 w1 h32: crc=0d4e2e74 results 0:176 1:56 2:168
+mono_clip win0 w1 h32: crc=2cdf378a results 0:176 1:56 2:168
+image_clip win0 w8 h8: crc=5efe8f1f results 0:205 1:39 2:156
+mono_clip win0 w8 h8: crc=fc9afff9 results 0:205 1:39 2:156
+image_clip win0 w8 h32: crc=2d103871 results 0:160 1:84 2:156
+mono_clip win0 w8 h32: crc=2f7cc985 results 0:160 1:84 2:156
+image_clip win0 w30 h8: crc=18508a41 results 0:179 1:77 2:144
+mono_clip win0 w30 h8: crc=31ce1530 results 0:179 1:77 2:144
+image_clip win0 w30 h32: crc=07da95da results 0:128 1:128 2:144
+mono_clip win0 w30 h32: crc=191a2065 results 0:128 1:128 2:144
+window 1: 20 99 20 59
+image_clip win1 w1 h8: crc=87200459 results 0:372 1:7 2:21
+mono_clip win1 w1 h8: crc=a45c2a56 results 0:372 1:7 2:21
+image_clip win1 w1 h32: crc=da34af5e results 0:344 1:35 2:21
+mono_clip win1 w1 h32: crc=41f6e290 results 0:344 1:35 2:21
+image_clip win1 w8 h8: crc=60a7df12 results 0:368 1:17 2:15
+mono_clip win1 w8 h8: crc=68c398a1 results 0:368 1:17 2:15
+image_clip w8 h32 at 0,15 -> 0 rec=640,0,-12,5,0,27 last=20,20,-12,27
+  log calls=1: idle()
+mono_clip w8 h32 at 0,15 -> 0 rec=640,0,-12,5,0,27 last=20,20,-12,27
+  log calls=1: idle()
+image_clip w8 h32 at 0,99 -> 0 rec=640,0,-12,0,71,-39 last=20,99,-12,-39
+  log calls=1: idle()
+mono_clip w8 h32 at 0,99 -> 0 rec=640,0,-12,0,71,-39 last=20,99,-12,-39
+  log calls=1: idle()
+image_clip w8 h32 at 15,15 -> 1 rec=160,0,3,5,0,27 last=20,20,3,27
+  log calls=2: idle() blit_clip(2,20,20,160,0,3,5,0,27,0,0)
+mono_clip w8 h32 at 15,15 -> 1 rec=160,0,3,5,0,27 last=20,20,3,27
+  log calls=2: idle() blit_shaded_clip(2,20,20,160,0,3,5,0,27,0,155)
+image_clip w8 h32 at 15,99 -> 0 rec=160,0,3,0,71,-39 last=20,99,3,-39
+  log calls=1: idle()
+mono_clip w8 h32 at 15,99 -> 0 rec=160,0,3,0,71,-39 last=20,99,3,-39
+  log calls=1: idle()
+image_clip w8 h32 at 70,15 -> 1 rec=0,0,8,5,0,27 last=70,20,8,27
+  log calls=2: idle() blit_clip(2,70,20,0,0,8,5,0,27,0,0)
+mono_clip w8 h32 at 70,15 -> 1 rec=0,0,8,5,0,27 last=70,20,8,27
+  log calls=2: idle() blit_shaded_clip(2,70,20,0,0,8,5,0,27,0,155)
+image_clip w8 h32 at 70,99 -> 0 rec=0,0,8,0,71,-39 last=70,99,8,-39
+  log calls=1: idle()
+mono_clip w8 h32 at 70,99 -> 0 rec=0,0,8,0,71,-39 last=70,99,8,-39
+  log calls=1: idle()
+image_clip w8 h32 at 99,15 -> 1 rec=0,224,1,5,0,27 last=99,20,1,27
+  log calls=2: idle() blit_clip(2,99,20,0,224,1,5,0,27,0,0)
+mono_clip w8 h32 at 99,15 -> 1 rec=0,224,1,5,0,27 last=99,20,1,27
+  log calls=2: idle() blit_shaded_clip(2,99,20,0,224,1,5,0,27,0,155)
+image_clip w8 h32 at 99,99 -> 0 rec=0,224,1,0,71,-39 last=99,99,1,-39
+  log calls=1: idle()
+mono_clip w8 h32 at 99,99 -> 0 rec=0,224,1,0,71,-39 last=99,99,1,-39
+  log calls=1: idle()
+image_clip win1 w8 h32: crc=175f89aa results 0:336 1:49 2:15
+mono_clip win1 w8 h32: crc=b2a7c5e4 results 0:336 1:49 2:15
+image_clip win1 w30 h8: crc=6f2296f1 results 0:352 1:33 2:15
+mono_clip win1 w30 h8: crc=ef729409 results 0:352 1:33 2:15
+image_clip win1 w30 h32: crc=e0539f15 results 0:304 1:81 2:15
+mono_clip win1 w30 h32: crc=fd551f6d results 0:304 1:81 2:15
+image_clip null -> 0
+  log calls=2: idle() idle()
+mono_clip null -> 0
+  log calls=1: idle()
+draw_res_clip calls=3: res_get(11,12) idle() blit_clip(1,10,8,80,0,25,2,0,14,1,0)
+  res_clip depth0=0 -> 1 depth=0 rec=80,0,25,2,0,14
+draw_image_clipped calls=2: idle() blit_clip(1,10,8,80,0,25,2,0,14,1,0)
+  image_clipped depth=0 rec=80,0,25,2,0,14
+draw_res_mono_clipped calls=3: res_get(11,12) idle() blit_shaded_clip(1,10,8,80,0,25,2,0,14,1,45)
+  res_mono_clipped depth=0 rec=80,0,25,2,0,14
+draw_image_mono_clipped calls=2: idle() blit_shaded_clip(1,10,8,80,0,25,2,0,14,1,45)
+  -> 1 depth=0
+draw_res_strips calls=2: res_get(4,5) picture_clip(7,8,2,1)
+draw_res_clip (no resource) calls=2: res_get(11,12) idle()
+  -> 0 depth=0
+draw_res_clip calls=3: res_get(11,12) idle() blit_clip(1,10,8,80,0,25,2,0,14,1,0)
+  res_clip depth0=1 -> 1 depth=1 rec=80,0,25,2,0,14
+draw_image_clipped calls=2: idle() blit_clip(1,10,8,80,0,25,2,0,14,1,0)
+  image_clipped depth=1 rec=80,0,25,2,0,14
+draw_res_mono_clipped calls=3: res_get(11,12) idle() blit_shaded_clip(1,10,8,80,0,25,2,0,14,1,45)
+  res_mono_clipped depth=1 rec=80,0,25,2,0,14
+draw_image_mono_clipped calls=2: idle() blit_shaded_clip(1,10,8,80,0,25,2,0,14,1,45)
+  -> 1 depth=1
+draw_res_strips calls=2: res_get(4,5) picture_clip(7,8,2,2)
+draw_res_clip (no resource) calls=2: res_get(11,12) idle()
+  -> 0 depth=1
+draw_res_clip calls=3: res_get(11,12) idle() blit_clip(1,10,8,80,0,25,2,0,14,1,0)
+  res_clip depth0=2 -> 1 depth=2 rec=80,0,25,2,0,14
+draw_image_clipped calls=2: idle() blit_clip(1,10,8,80,0,25,2,0,14,1,0)
+  image_clipped depth=2 rec=80,0,25,2,0,14
+draw_res_mono_clipped calls=3: res_get(11,12) idle() blit_shaded_clip(1,10,8,80,0,25,2,0,14,1,45)
+  res_mono_clipped depth=2 rec=80,0,25,2,0,14
+draw_image_mono_clipped calls=2: idle() blit_shaded_clip(1,10,8,80,0,25,2,0,14,1,45)
+  -> 1 depth=2
+draw_res_strips calls=2: res_get(4,5) picture_clip(7,8,2,3)
+draw_res_clip (no resource) calls=2: res_get(11,12) idle()
+  -> 0 depth=2
+nothing else changed (property failures)     0
+PASSED

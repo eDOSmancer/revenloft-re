@@ -1,0 +1,306 @@
+/* Class 3 unit test, CODE.2: the party panel / projectile module m32e40 (spell list panels, class icons, missiles and
+   thrown items), from the unmodified object build/CODE2/cc/M32E40.OBJ (docs/REFACTOR.md 5.5, class 3 technique).
+   Everything the module calls (movement, missile hits, drawing, text, resources, spell casting, the clock, messages,
+   the slot-identified bits, floor items, the sound queue) is a driver-side fake that logs its arguments (tests/include/lg.h)
+   and returns scripted values; the game state the functions read (party records, level header, item table, map, floor
+   items, the panel arrays) is a fixture set through data stubs.  Per case the output is the function's result, the state it
+   changed, the ordered call log, and "nothing else changed": the CRC of every object the fixture knows, except the
+   objects the function may write.
+   covers: party_class_level missile_step hud_draw_caster_icon spellpanel_draw spellpanel_build_list spellpanel_toggle spellpanel_click member_give_item thrown_item_step thrown_item_launch thrown_item_throw */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "t.h"
+#include "lg.h"
+#include "records.h"
+#include "world.h"
+#include "codes.h"
+
+extern int party_class_level(int cls, int i);
+extern void missile_step(void *p, int flag), hud_draw_caster_icon(int i, int c), spellpanel_draw(int s, int flip), spellpanel_build_list(int m, int lvl);
+extern void spellpanel_toggle(int i), spellpanel_click(int s, int x, int y), member_give_item(int item, int b, int i);
+extern int thrown_item_step(void *p, int flag);
+extern void thrown_item_launch(int it, int flag, int ang, int who, int x, int y), thrown_item_throw(int a, int b, int dir, int who);
+
+extern struct party_member g_party[4];
+extern int g_res_base_hud, g_palette_set, g_draw_page, g_party_facing, g_party_x, g_party_y, g_snd_base_world;
+extern unsigned char g_status_tint_0_2[768], g_status_tint_3[256], g_portrait_dirty[8], g_spellpanel_open[2];
+extern int g_spellpanel_member[2], g_spellpanel_count[2], g_spellpanel_busy_until[2];
+extern char g_text_buf[200];
+extern unsigned short g_level_map[128 * 128];
+extern char g_spell_list[33];                   /* 2 panels of 90 lines of 0x22 bytes, then the six KB tail of the module's bss */
+extern unsigned char g_spell_list_tail[6095];
+
+struct fo { int x, y, dir; short cell, item, z, pw; unsigned short fb; };      /* 22 bytes: g_floor_items */
+extern struct fo g_floor_items[300];
+struct prj { int row, col, dir; short s; unsigned short type; short pad; short timer; unsigned short bits; };   /* 22 bytes, thrown objects */
+
+/* ---- scripted values for the fakes */
+static int sc_vec_da, sc_vec_db, sc_stand, sc_hit_mon, sc_clock, sc_cast, sc_armour, sc_elven, sc_near, sc_status_icon;
+static int sc_near_n;
+static const char *tintname(const unsigned char *p)
+{
+    static char b[24];
+    if (p == 0) return "0";
+    if (p >= g_status_tint_0_2 && p < g_status_tint_0_2 + 768) { sprintf(b, "t02+%d", (int)(p - g_status_tint_0_2)); return b; }
+    if (p == g_status_tint_3) return "t3";
+    return "?";
+}
+void move_step_vector(int *da, int *db, int a, int dir) { lg("move_step_vector", 2, a, dir); *da = sc_vec_da; *db = sc_vec_db; }
+void missile_hit_party(void *p, int a) { lg("missile_hit_party", 1, a); }
+int missile_hit_monsters(void *p, int a) { lg("missile_hit_monsters", 1, a); return sc_hit_mon; }
+void missile_play_sound(void *p) { lg("missile_play_sound", 0); }
+short move_can_stand_at(int r, int c, int a) { lg("move_can_stand_at", 3, r, c, a); return (short)sc_stand; }
+void gfx_draw_res_remap(int a, int b, int c, int d, int e, void *f) { lg("gfx_draw_res_remap", 6, a, b, c, d, e, (int)strcmp(tintname((unsigned char *)f), "?")); lg_s(" tint", tintname((unsigned char *)f)); }
+int party_status_icon(int w) { lg("party_status_icon", 1, w); return sc_status_icon; }
+void gfx_draw_resource_picture(int a, int b, int c, int d) { lg("gfx_draw_resource_picture", 4, a, b, c, d); }
+void gfx_draw_res(int a, int b, int c, int d, int e) { lg("gfx_draw_res", 5, a, b, c, d, e); }
+void text_set_colour(unsigned char *p) { lg_s("text_set_colour", tintname(p)); }
+void text_draw_at(int a, int b, char *s, int c) { char t[48]; sprintf(t, "%d,%d,%d:%s", a, b, c, s); lg_s("text_draw_at", t); }
+void gfx_page_copy_region(int a, int b, int c, int d, int e) { lg("gfx_page_copy_region", 5, a, b, c, d, e); }
+int party_wears_body_armour(int m) { lg("party_wears_body_armour", 1, m); return sc_armour; }
+int item_is_elven_chain(int it) { lg("item_is_elven_chain", 1, it); return sc_elven; }
+void res_string_get(char *d, int id) { lg("res_string_get", 1, id); sprintf(d, "S%d", id); }
+int spell_cast(int sp, int who) { lg("spell_cast", 2, sp, who); return sc_cast; }
+int clock_game_ticks(void) { return sc_clock; }
+void hud_msg_post(char *s) { lg_s("hud_msg_post", s); }
+void party_set_slot_identified(int a, int b, int c) { lg("party_set_slot_identified", 3, a, b, c); }
+void floor_item_drop(int a, int b, int c, int d, int e, int f, int g) { lg("floor_item_drop", 7, a, b, c, d, e, f, g); }
+void party_break_invisibility(int w) { lg("party_break_invisibility", 1, w); }
+void missile_launch(int a, int b, int c, int d, int e) { lg("missile_launch", 5, a, b, c, d, e); }
+int move_point_near_party(unsigned x, unsigned y) { int r = sc_near_n-- > 0; lg("move_point_near_party", 3, (int)x, (int)y, r); return r; }
+void snd_sfx_queue(int a, int b, int c, int d) { lg("snd_sfx_queue", 4, a, b, c, d); }
+
+/* ---- the state the functions can touch, and the CRC of the rest */
+static unsigned char *dlo, *dhi, *blo, *bhi;
+static unsigned long world_crc(const t_span *ex, int n)
+{
+    unsigned long c = 0;
+    c ^= t_crc_except(g_party, g_party + 4, ex, n);
+    c ^= t_crc_except(&g_level_header, &g_level_header + 1, ex, n) * 3;
+    c ^= t_crc_except(g_floor_items, g_floor_items + 300, ex, n) * 5;
+    c ^= t_crc_except(g_portrait_dirty, g_portrait_dirty + 8, ex, n) * 7;
+    c ^= t_crc_except(g_spellpanel_open, g_spellpanel_open + 2, ex, n) * 9;
+    c ^= t_crc_except(g_spellpanel_member, g_spellpanel_member + 2, ex, n) * 11;
+    c ^= t_crc_except(g_spellpanel_count, g_spellpanel_count + 2, ex, n) * 13;
+    c ^= t_crc_except(g_spellpanel_busy_until, g_spellpanel_busy_until + 2, ex, n) * 15;
+    c ^= t_crc_except(g_level_map, g_level_map + 128 * 128, ex, n) * 17;
+    c ^= t_crc_except(dlo, dhi, ex, n) * 19;
+    c ^= t_crc_except(blo, bhi, ex, n) * 21;
+    c ^= t_crc_except(&g_party_x, &g_party_x + 2, ex, n) * 23;
+    c ^= t_crc_except(&g_palette_set, &g_palette_set + 1, ex, n) * 25;
+    return c;
+}
+static unsigned long logcrc(void)
+{
+    unsigned long c = 0; int k;
+    for (k = 0; k < lg_n && k < LG_MAX; k++) c = t_crc(c, lg_text[k], strlen(lg_text[k]));
+    return t_crc_long(c, lg_n);
+}
+/* short check: the function changed nothing outside ex */
+static void same(const char *id, unsigned long before, const t_span *ex, int n)
+{
+    unsigned long after = world_crc(ex, n);
+    if (before != after) { t_line("%s: STATE CHANGED OUTSIDE THE WRITE SET", id); t_fails++; }
+}
+
+static void reset(void)
+{
+    int k;
+    memset(g_party, 0, sizeof g_party); memset(&g_level_header, 0, sizeof g_level_header); memset(g_floor_items, 0, sizeof g_floor_items);
+    memset(g_portrait_dirty, 0, 8); memset(g_spellpanel_open, 0, 2); memset(g_spellpanel_member, 0, 8); memset(g_spellpanel_count, 0, 8); memset(g_spellpanel_busy_until, 0, 8);
+    memset(g_level_map, 0, sizeof g_level_map); memset(g_spell_list, 0, 6128);
+    for (k = 0; k < 4; k++) memset(g_party[k].inv, 0xff, sizeof g_party[k].inv);
+    g_res_base_hud = 100; g_palette_set = 3; g_draw_page = 1; g_party_facing = 90; g_party_x = 0x00050000 + 0x1234; g_party_y = 0x00070000 + 0x4321; g_snd_base_world = 1000;
+    lg_reset(); sc_vec_da = sc_vec_db = 0; sc_stand = 1; sc_hit_mon = 0; sc_clock = 5000; sc_cast = 1; sc_armour = 0; sc_elven = 0; sc_near = 1; sc_near_n = 3; sc_status_icon = 7;
+    g_level_header.width = 40;
+}
+static void showp(const char *id, const struct prj *p)
+{
+    t_line("%s: row=%08x col=%08x dir=%d s=%d type=%x timer=%d bits=%04x lo=%d face=%d mid=%d busy=%d side=%d owner=%d st=%d", id, p->row, p->col, p->dir, p->s, p->type, p->timer, p->bits,
+           p->bits & 7, (p->bits >> 3) & 7, (p->bits >> 6) & 7, (p->bits >> 9) & 1, (p->bits >> 10) & 1, (p->bits >> 11) & 7, (p->bits >> 14) & 3);
+}
+
+int main(void)
+{
+    int i, j, k, m, a, b, c, r, s, n, x, y, lvl; char id[100]; unsigned long before; t_span ex[8]; unsigned long crc;
+    t_check("region m32e40.data", t_region("m32e40.data", &dlo, &dhi), 1);
+    if (!t_region("m32e40.bss", &blo, &bhi)) blo = bhi = 0;
+    t_stub_counting = 1;
+
+    /* ---- party_class_level: every class value over the three slots, member 0..3 */
+    reset(); crc = 0; n = 0;
+    for (a = -1; a <= 5; a++) for (b = -1; b <= 5; b++) for (c = -1; c <= 5; c += 2) {
+        for (i = 0; i < 4; i++) {
+            g_party[i].cls[0] = (signed char)a; g_party[i].cls[1] = (signed char)b; g_party[i].cls[2] = (signed char)c;
+            g_party[i].level[0] = (short)(10 + i); g_party[i].level[1] = (short)(20 + i); g_party[i].level[2] = (short)(30 + i);
+        }
+        before = world_crc(0, 0);
+        for (i = 0; i < 4; i++) for (k = -1; k <= 6; k++) { r = party_class_level(k, i); crc = t_crc_long(crc, r); n += r; }
+        same("party_class_level", before, 0, 0);
+    }
+    t_line("party_class_level sweep crc=%08lx sum=%d", crc, n);
+    g_party[2].cls[0] = 1; g_party[2].cls[1] = 2; g_party[2].cls[2] = 1; g_party[2].level[0] = 4; g_party[2].level[1] = 5; g_party[2].level[2] = 6;
+    t_line("party_class_level first match wins: cls 1 -> %d, cls 2 -> %d, cls 3 -> %d", party_class_level(1, 2), party_class_level(2, 2), party_class_level(3, 2));
+
+    /* ---- hud_draw_caster_icon: status empty bit, caster value, member, tint row */
+    for (i = 0; i < 4; i++) for (k = 0; k < 2; k++) for (a = 0; a <= 5; a++) for (c = 0; c < 4; c += 3) {
+        reset(); g_party[i].status = (unsigned short)(k ? 0x8000 : 0x4000 * (a & 1)); g_party[i].caster = (unsigned char)a; before = world_crc(0, 0);
+        hud_draw_caster_icon(i, c); sprintf(id, "caster_icon i=%d st=%04x caster=%d c=%d", i, g_party[i].status, a, c); lg_dump(id); same(id, before, 0, 0);
+    }
+
+    /* ---- missile_step */
+    for (k = 0; k < 8; k++) {
+        struct prj p; int flag = k & 1; sc_stand = (k >> 1) & 1; sc_hit_mon = (k >> 2) & 1;
+        reset(); sc_vec_da = 0x00018000; sc_vec_db = -0x00004000; memset(&p, 0, sizeof p); p.row = 0x00030000 + 0x2000; p.col = 0x00050000 + 0x1000; p.dir = 45; p.bits = 0xffff; p.s = 99;
+        ex[0].p = &p; ex[0].n = sizeof p; before = world_crc(ex, 0);
+        missile_step(&p, flag); sprintf(id, "missile_step flag=%d stand=%d hit_mon=%d", flag, sc_stand, sc_hit_mon); showp(id, &p); lg_dump("   log"); same(id, before, 0, 0);
+    }
+    /* the module's own type: mode bits unaffected by the other bits */
+    for (k = 0; k < 4; k++) { struct prj p; reset(); sc_stand = 0; sc_hit_mon = k & 1; memset(&p, 0, sizeof p); p.bits = (unsigned short)(k & 2 ? 0x0001 : 0x0006);
+        missile_step(&p, 0); sprintf(id, "missile_step bits-in=%04x hit_mon=%d", (k & 2) ? 1 : 6, sc_hit_mon); showp(id, &p); }
+
+    /* ---- spellpanel_build_list: member m, level, armour / race / elven chain, spells */
+    for (k = 0; k < 24; k++) {
+        m = k & 3; lvl = (k >> 2) % 3; reset();
+        sc_armour = (k >> 3) & 1; sc_elven = (k >> 4) & 1;
+        for (i = 0; i < 4; i++) { memset(g_party[i].mage_spell, 0xff, sizeof g_party[i].mage_spell); memset(g_party[i].priest_spell, 0xff, sizeof g_party[i].priest_spell);
+            g_party[i].race = (unsigned char)((k & 2) ? 5 : 2); g_party[i].inv[SLOT_BODY] = (short)(0x40 + i); }
+        for (j = 0; j < 10; j++) { g_party[m].mage_spell[lvl][j].memorised = (j % 3 == 0) ? 0xf : 1; g_party[m].mage_spell[lvl][j].left = (j % 4); g_party[m].priest_spell[lvl][j].memorised = (j % 2) ? 0xf : 2; g_party[m].priest_spell[lvl][j].left = 1 + j % 3; }
+        g_spellpanel_count[m / 2] = 77;
+        ex[0].p = g_spellpanel_count; ex[0].n = 8; ex[1].p = g_spell_list; ex[1].n = 6128; before = world_crc(ex, 2);
+        spellpanel_build_list(m, lvl);
+        sprintf(id, "build_list m=%d lvl=%d armour=%d elven=%d race=%d", m, lvl, sc_armour, sc_elven, g_party[m].race);
+        { int s2 = m / 2, e; char w[1200]; w[0] = 0; t_line("%s: count=%d crc=%08lx", id, g_spellpanel_count[s2], t_crc(0, g_spell_list + s2 * 0xbf4, 90 * 0x22));
+          for (e = 0; e < g_spellpanel_count[s2] && e < 40; e++) { unsigned char *ln = (unsigned char *)g_spell_list + s2 * 0xbf4 + e * 0x22; sprintf(w + strlen(w), "%s/%d.%d.%d.%d ", ln, ln[30], ln[31], ln[32], ln[33]); }
+          t_line("   lines %s", w); }
+        lg_dump("   log"); same(id, before, ex, 2);
+    }
+
+    /* ---- spellpanel_toggle */
+    for (k = 0; k < 64; k++) {
+        i = k & 3; reset(); g_party[i].status = (unsigned short)((k & 4) ? 0x4000 : (k & 8) ? 0x3fff : 0); g_party[i].caster = (unsigned char)((k & 16) ? 0 : 2); g_party[i].spell_level_shown = (signed char)((k >> 5) ? 1 : 0);
+        g_spellpanel_open[i / 2] = (unsigned char)((k >> 5) & 1 ? 1 : 0); g_spellpanel_member[i / 2] = ((k >> 3) & 1) ? i : (i ^ 1); g_spellpanel_busy_until[i / 2] = 99;
+        for (j = 0; j < 10; j++) { g_party[i].mage_spell[0][j].memorised = 1; g_party[i].mage_spell[0][j].left = 1; g_party[i].priest_spell[0][j].memorised = 0xf; }
+        sc_armour = 0;
+        ex[0].p = g_spellpanel_open; ex[0].n = 2; ex[1].p = g_spellpanel_member; ex[1].n = 8; ex[2].p = g_spellpanel_busy_until; ex[2].n = 8; ex[3].p = g_portrait_dirty; ex[3].n = 8;
+        ex[4].p = g_spellpanel_count; ex[4].n = 8; ex[5].p = g_spell_list; ex[5].n = 6128; before = world_crc(ex, 6);
+        spellpanel_toggle(i); sprintf(id, "toggle i=%d st=%04x caster=%d open0=%d", i, g_party[i].status, g_party[i].caster, (k >> 5) & 1);
+        t_line("%s: open=%d,%d member=%d,%d busy=%d,%d dirty=%d%d%d%d%d%d%d%d count=%d,%d", id, g_spellpanel_open[0], g_spellpanel_open[1], g_spellpanel_member[0], g_spellpanel_member[1],
+               g_spellpanel_busy_until[0], g_spellpanel_busy_until[1], g_portrait_dirty[0], g_portrait_dirty[1], g_portrait_dirty[2], g_portrait_dirty[3], g_portrait_dirty[4], g_portrait_dirty[5], g_portrait_dirty[6], g_portrait_dirty[7],
+               g_spellpanel_count[0], g_spellpanel_count[1]);
+        lg_dump("   log"); same(id, before, ex, 6);
+    }
+
+    /* ---- spellpanel_draw: side, flip, line count, busy, enabled flags */
+    for (k = 0; k < 32; k++) {
+        s = k & 1; reset(); g_spellpanel_member[s] = s ? 3 : 0; g_spellpanel_count[s] = (k & 2) ? 9 : 3; g_spellpanel_busy_until[s] = (k >> 2) & 1; g_draw_page = (k >> 3) & 1;
+        g_party[g_spellpanel_member[s]].spell_level_shown = (signed char)((k >> 4) ? 2 : 0); g_party[g_spellpanel_member[s]].spell_first_shown = (unsigned char)((k & 2) ? 3 : 0);
+        for (j = 0; j < 90; j++) { unsigned char *ln = (unsigned char *)g_spell_list + s * 0xbf4 + j * 0x22; sprintf((char *)ln, "SP%d_%d", s, j); ln[33] = (unsigned char)(j % 3 != 0); }
+        for (j = 0; j < 4; j++) { g_party[j].caster = (unsigned char)(j + 1); g_party[j].status = 0; }
+        sc_status_icon = 2;
+        ex[0].p = g_spellpanel_open; ex[0].n = 2; before = world_crc(ex, 1);
+        spellpanel_draw(s, (k >> 1) & 1 ? 0 : 1); sprintf(id, "spellpanel_draw s=%d flip=%d count=%d busy=%d page=%d", s, !((k >> 1) & 1), g_spellpanel_count[s], g_spellpanel_busy_until[s], g_draw_page);
+        t_line("%s: open=%d,%d", id, g_spellpanel_open[0], g_spellpanel_open[1]); lg_dump("   log"); same(id, before, ex, 1);
+    }
+
+    /* ---- spellpanel_click: the arrows, the level tabs, a spell line with each cast result, the guards */
+    {
+        static const int xs[] = { 0x100, 0x15f, 0x160, 0x136, 0x146, 0x147, 0x147 + 11 * 2 + 3, 0x147 + 11 * 5 };
+        static const int ys[] = { 0, 2, 8, 9, 0xd5, 0xd5 + 6, 0xd5 + 7, 40, 100 };
+        int cnt = 0;
+        for (s = 0; s < 2; s++) for (a = 0; a < 8; a++) for (b = 0; b < 9; b++) {
+            int variant;
+            for (variant = 0; variant < 3; variant++) {
+                reset(); i = s ? 3 : 0; g_spellpanel_member[s] = i; g_spellpanel_count[s] = variant == 0 ? 4 : 20; g_party[i].spell_first_shown = (unsigned char)(variant == 2 ? 6 : variant == 1 ? 6 : 0);
+                g_party[i].status = 0; g_party[i].spell_level_shown = 3; g_party[i].spell_first_shown = (unsigned char)(variant == 0 ? 0 : 6);
+                g_spellpanel_busy_until[s] = 0; sc_cast = 1; strcpy(g_party[i].name, "HERO");
+                for (j = 0; j < 90; j++) { unsigned char *ln = (unsigned char *)g_spell_list + s * 0xbf4 + j * 0x22; sprintf((char *)ln, "L%d", j); ln[30] = (unsigned char)(j % 4); ln[31] = (unsigned char)(j % 5); ln[32] = (unsigned char)i; ln[33] = (unsigned char)(j & 1); }
+                for (j = 0; j < 10; j++) { g_party[i].mage_spell[0][j].memorised = 1; g_party[i].mage_spell[0][j].left = 3; g_party[i].priest_spell[0][j].memorised = 1; g_party[i].priest_spell[0][j].left = 3; }
+                for (j = 0; j < 8; j++) for (k = 0; k < 10; k++) { g_party[i].mage_spell[j][k].memorised = 1; g_party[i].mage_spell[j][k].left = 3; g_party[i].priest_spell[j][k].memorised = 1; g_party[i].priest_spell[j][k].left = 3; }
+                crc = 0;
+                ex[0].p = g_spellpanel_open; ex[0].n = 2; ex[1].p = &g_party[i]; ex[1].n = sizeof g_party[i]; ex[2].p = g_spellpanel_busy_until; ex[2].n = 8; ex[3].p = g_spellpanel_count; ex[3].n = 8;
+                ex[4].p = g_spell_list; ex[4].n = 6128; ex[5].p = g_text_buf; ex[5].n = 200; before = world_crc(ex, 5);
+                spellpanel_click(s, xs[a], ys[b]); cnt++;
+                sprintf(id, "click s=%d x=%x y=%d v=%d", s, xs[a], ys[b], variant);
+                t_line("%s: open=%d,%d first=%d level=%d busy=%d count=%d name_crc=%08lx party_crc=%08lx text=%s", id, g_spellpanel_open[0], g_spellpanel_open[1], g_party[i].spell_first_shown, g_party[i].spell_level_shown, g_spellpanel_busy_until[s], g_spellpanel_count[s],
+                       t_crc(0, g_spell_list + s * 0xbf4, 90 * 0x22), t_crc(0, &g_party[i], sizeof g_party[i]), g_text_buf);
+                lg_dump("   log"); same(id, before, ex, 5);
+            }
+        }
+        t_line("click grid cases=%d", cnt);
+        /* a spell line: each result of the cast, mage and priest line, a dead member, a busy panel */
+        for (k = 0; k < 5 * 2 * 2 * 2; k++) {
+            static const int results[] = { 1, 0, -2, 5, -1 };
+            s = 1; i = 2 + 1; reset(); g_spellpanel_member[s] = i; g_spellpanel_count[s] = 6; g_party[i].spell_first_shown = 0; g_party[i].spell_level_shown = 1;
+            g_party[i].status = (unsigned short)((k & 8) ? 0x4000 : 0); g_spellpanel_busy_until[s] = (k >> 4) & 1 ? 77 : 0; sc_cast = results[k % 5]; strcpy(g_party[i].name, "PRIEST");
+            for (j = 0; j < 8; j++) for (a = 0; a < 10; a++) { g_party[i].mage_spell[j][a].memorised = 1; g_party[i].mage_spell[j][a].left = 3; g_party[i].priest_spell[j][a].memorised = 1; g_party[i].priest_spell[j][a].left = 3; }
+            for (j = 0; j < 6; j++) { unsigned char *ln = (unsigned char *)g_spell_list + s * 0xbf4 + j * 0x22; sprintf((char *)ln, "N%d", j); ln[30] = 2; ln[31] = (unsigned char)(1 + j); ln[32] = (unsigned char)i; ln[33] = (unsigned char)((k >> 2) & 1); }
+            ex[0].p = g_spellpanel_open; ex[0].n = 2; ex[1].p = &g_party[i]; ex[1].n = sizeof g_party[i]; ex[2].p = g_spellpanel_busy_until; ex[2].n = 8; ex[3].p = g_spellpanel_count; ex[3].n = 8;
+            ex[4].p = g_spell_list; ex[4].n = 6128; ex[5].p = g_text_buf; ex[5].n = 200; before = world_crc(ex, 6);
+            spellpanel_click(s, 0x147 + 11 * 2, 100); sprintf(id, "click cast result=%d kind=%d dead=%d busy0=%d", sc_cast, (k >> 2) & 1, (k >> 3) & 1, (k >> 4) & 1);
+            t_line("%s: open=%d,%d busy=%d count=%d left(mage L2 k3)=%d left(priest L2 k3)=%d text=%s", id, g_spellpanel_open[0], g_spellpanel_open[1], g_spellpanel_busy_until[s], g_spellpanel_count[s], g_party[i].mage_spell[2][3].left, g_party[i].priest_spell[2][3].left, g_text_buf);
+            lg_dump("   log"); same(id, before, ex, 6);
+        }
+    }
+
+    /* ---- member_give_item: hand 0 free, hand 1 free, pack slots, full */
+    for (k = 0; k < 16; k++) {
+        reset(); i = k & 3; g_party[i].inv[SLOT_HAND0] = (short)((k & 4) ? 5 : -1); g_party[i].inv[SLOT_HAND0 + 1] = (short)((k & 8) ? 6 : -1);
+        for (j = 0; j < 12; j++) g_party[i].inv[j] = (short)((k & 4 && k & 8 && (k >> 2) != 3) ? 70 + j : (k == 12 ? 70 + j : (j < (k & 3) ? 70 + j : -1)));
+        if ((k & 12) == 12 && (k & 3) == 1) g_party[i].inv[11] = -1;
+        ex[0].p = &g_party[i]; ex[0].n = sizeof g_party[i]; before = world_crc(ex, 1);
+        member_give_item(300 + k, 40 + k, i); sprintf(id, "give_item k=%d", k);
+        t_line("%s: hands=%d,%d pack_crc=%08lx", id, g_party[i].inv[SLOT_HAND0], g_party[i].inv[SLOT_HAND0 + 1], t_crc(0, g_party[i].inv, sizeof g_party[i].inv)); lg_dump("   log"); same(id, before, ex, 1);
+    }
+
+    /* ---- thrown_item_launch: item table of the driver */
+    {
+        static unsigned char tab[0x41 * 0x130]; static const int items[] = { 0x23, 0x24, 0x25, 0x2a, 0x57, 0x59, 0x65, 0x69, 0x100, 0x101, 0xf4, 0xf7, 0xf8, 0x41, 0x58, 0x5a, 0x40, 0x12c };
+        int nit = sizeof items / sizeof items[0]; unsigned long rs = 0;
+        for (k = 0; k < (int)sizeof tab; k++) tab[k] = (unsigned char)(k * 7 + (k >> 3));
+        for (k = 0; k < nit; k++) { tab[items[k] * 0x41 + 0x30] = (unsigned char)(k * 11 % 70); tab[items[k] * 0x41 + 0x2f] = (unsigned char)((k % 5 == 0) ? 0xf : (k % 5 == 1) ? 0xd : 3); }
+        for (k = 0; k < nit * 12; k++) {
+            int it = items[k % nit], who = (k / nit) % 3 - 1 + ((k / nit) % 3 == 2 ? 1 : 0), ang = ((k * 37) % 360), fl = (k >> 1) & 1;
+            reset(); g_item_types = (struct IT *)tab; g_level_header.n_floor_items = (short)(k % 7 == 3 ? 300 : 2); g_level_header.width = 40; sc_near_n = k % 3;
+            for (j = 0; j < 4; j++) g_party[j].ability[0][1] = (unsigned char)(8 + 3 * j);
+            ex[0].p = g_floor_items; ex[0].n = sizeof g_floor_items; ex[1].p = &g_level_header; ex[1].n = sizeof g_level_header; before = world_crc(ex, 2);
+            thrown_item_launch(it, fl, ang, who, 0x00040000 + k * 99, 0x00060000 + k * 57); sprintf(id, "launch it=%x who=%d ang=%d flag=%d nfloor0=%d near=%d", it, who, ang, fl, k % 7 == 3 ? 300 : 2, k % 3);
+            t_line("%s: n=%d floor_crc=%08lx", id, g_level_header.n_floor_items, t_crc(0, g_floor_items, sizeof g_floor_items)); lg_dump("   log"); same(id, before, ex, 2);
+            rs ^= t_crc(0, g_floor_items, sizeof g_floor_items);
+        }
+        t_line("launch sweep crc=%08lx", rs);
+        /* thrown_item_throw: the compass maths (facing - (dir - 0x80) / 3, wrapped), launch logged by its own effects */
+        for (k = 0; k < 24; k++) {
+            reset(); g_item_types = (struct IT *)tab; g_party_facing = (k * 61) % 360; a = (k % 3 == 0) ? 0x80 : (k * 29) % 256; g_level_header.n_floor_items = 1; sc_near_n = 0;
+            g_party[2].ability[0][1] = 12;
+            thrown_item_throw(0x24, k & 1, a, 2); t_line("throw k=%d facing=%d dir=%d -> n=%d item=%d dirfield=%d flag=%d", k, g_party_facing, a, g_level_header.n_floor_items, g_floor_items[1].item, g_floor_items[1].dir, (g_floor_items[1].fb >> 10) & 1);
+            lg_dump("   log");
+        }
+        /* thrown_item_step */
+        {
+            static const int types[] = { 0x41, 0x57, 0x58, 0x59, 0x5a, 0x20 }; int ty, fl, tm, bs, st, sd, hm, wl, cnt = 0; unsigned long sw = 0, tcrc;
+            for (ty = 0; ty < 6; ty++) { tcrc = 0;
+              for (fl = 0; fl < 2; fl++) for (tm = 0; tm < 2; tm++) for (bs = 0; bs < 2; bs++) for (st = 0; st < 3; st++) for (sd = 0; sd < 2; sd++) for (hm = 0; hm < 2; hm++) for (wl = 0; wl < 2; wl++) {
+                struct prj p; int ret, own = (ty + st) & 3;
+                reset(); g_item_types = (struct IT *)tab; g_level_header.width = 40; sc_vec_da = 0x00008000 * (sd ? 1 : -1); sc_vec_db = 0x00010000; sc_stand = sd; sc_hit_mon = hm;
+                memset(&p, 0, sizeof p); p.row = 0x00030000 + 0x1800; p.col = 0x00050000 + 0x2800; p.dir = 100 + 90 * st; p.type = (unsigned short)types[ty]; p.timer = (short)(tm ? 7 : 0);
+                p.bits = (unsigned short)(bs << 9 | sd << 10 | own << 11 | st << 14 | 0x1 | 0x8); p.s = 0;
+                g_level_map[(unsigned short)(3 * 40 + 5)] = (unsigned short)(wl ? 0x3f : 0); g_level_map[(unsigned short)(4 * 40 + 5)] = (unsigned short)(wl ? 0x01 : 0); g_level_map[(unsigned short)(3 * 40 + 4)] = (unsigned short)(wl ? 2 : 0);
+                g_party[own].ability[0][1] = (unsigned char)(10 + own * 2); tab[types[ty] * 0x41 + 0x30] = (unsigned char)(23 + 7 * st);
+                ex[0].p = &p; ex[0].n = sizeof p; ex[1].p = g_portrait_dirty; ex[1].n = 8; ex[2].p = g_party; ex[2].n = 0;
+                before = world_crc(ex, 2);
+                ret = thrown_item_step(&p, fl); cnt++;
+                tcrc = t_crc(tcrc, &p, sizeof p); tcrc = t_crc_long(tcrc, ret); tcrc = t_crc_long(tcrc, logcrc()); tcrc = t_crc(tcrc, g_portrait_dirty, 4);
+                if ((cnt & 7) == 0) same("thrown_item_step", before, ex, 2);
+                if (cnt % 37 == 1) { sprintf(id, "step type=%x flag=%d timer=%d busy=%d st=%d stand=%d hit=%d wall=%d", types[ty], fl, p.timer, bs, st, sd, hm, wl); }
+                if (cnt % 37 == 1) { char q[30]; sprintf(q, "%s ret=%d", id, ret); showp(q, &p); lg_dump("   log"); }
+                sw ^= tcrc;
+              }
+              t_line("step type=%x sweep crc=%08lx", types[ty], tcrc);
+            }
+            t_line("step cases=%d all=%08lx", cnt, sw);
+        }
+    }
+    return t_done();
+}
