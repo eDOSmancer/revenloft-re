@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The test runner behind `make test`, `make test-slow` and `make goldens` (docs/REFACTOR.md, sections 5.5 - 5.8).
 
-usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [-v] [TEST ...]
+usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|CODE.2] [--config=exact|modular] [-v] [TEST ...]
        tools/refactor/testrun.py --mutate [--prog=...] [TEST ...]     (`make mutate`; run_mutation below)
   --cover     integration tests: one more run each with the executed-function coverage armed (relink.py)
   (default)   build and run every test of tests/manifest.txt that is not marked `slow`, compare each result with its
@@ -18,8 +18,12 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
               docs/refactor/twins.csv; one expected file per program)
   SOURCE      the driver, relative to tests/ (a unit test), or `program` (kind 2, an integration run of the relinked
               game: see tools/refactor/relink.py)
-  options     link=ITEM,...   linked after the driver, in this order: a module object of the exact build
-                              (build/<PROG>/cc/NAME.OBJ, given by module name; CODE.2 names for twin tests),
+  options     link=ITEM,...   linked after the driver, in this order: the game's code for a source file
+                              `src/...` or for the file that defines a function / object name (the configuration
+                              selects the objects: --config=exact (default; CONFIG=... in the environment, make test
+                              CONFIG=modular) links the original module objects that hold the file's fragments,
+                              build/<PROG>/cc/*.OBJ; modular the file's own object and the definitions objects of
+                              its modules, build/modular/<PROG>/cc/*.OBJ - link_objects below),
                               a test-side C file (*.c: fakes, compiled like the driver) or an assembler fixture
                               (*.asm, WASM 10.0a), paths relative to tests/
               stubs           generate STUBS.C for every symbol the linked module objects import and nothing linked
@@ -47,6 +51,64 @@ import build, dos, omflib, objdiff, twins
 TESTS = os.path.join(ROOT, 'tests')
 PDIR = {'CODE.1': 'CODE1', 'CODE.2': 'CODE2'}
 AUTOTYPE = 'Z:\\BIN\\AUTOTYPE'
+CONFIG = os.environ.get('CONFIG', 'exact') or 'exact'     # the build configuration whose objects the tests link
+
+def bdir(prog):
+    """the work directory of the selected configuration's build of prog (build/CODEn, build/modular/CODEn)"""
+    return os.path.join(ROOT, 'build', *(['modular'] if CONFIG == 'modular' else []), PDIR[prog])
+
+def _objects_txt(prog):
+    """[(object, kind, [source files])] of the selected configuration's link (written by tools/build.py)"""
+    key = ('objs', CONFIG, prog)
+    if key not in _cache:
+        f = os.path.join(bdir(prog), 'link', 'OBJECTS.TXT')
+        if not os.path.exists(f): raise SystemExit('%s missing: build the %s configuration first (make%s)' % (f, CONFIG, '' if CONFIG == 'exact' else ' modular'))
+        _cache[key] = [(l.split()[0], l.split()[1], l.split()[2:]) for l in open(f) if l.strip() and not l.startswith('#')]
+    return _cache[key]
+
+def _defining_file(prog, name):
+    """the source file (repository-relative) that defines the function or object `name` (a database name) for prog"""
+    import fragments, citems
+    key = ('defs', prog)
+    if key not in _cache:
+        idx = {}
+        for f in fragments.source_files():
+            if PDIR[prog] not in fragments.file_progs(f): continue
+            if f.endswith('.asm'):
+                for n in re.findall(r'^\s*public\s+(\w+)', fragments.modular_text(PDIR[prog], f), re.M | re.I): idx.setdefault(n.lstrip('_'), f)
+                continue
+            for it in citems.items(fragments.modular_text(PDIR[prog], f)):
+                if it.kind in ('func', 'data') and it.names: idx.setdefault(it.names[0], f)
+        _cache[key] = idx
+    idx = _cache[key]
+    if name not in idx:
+        orig = {r['new']: r['original'] for r in __import__('names').load(PDIR[prog])}
+        back = {v: k for k, v in orig.items()}
+        name = back.get(name, name)
+    return idx.get(name)
+
+def link_objects(item, prog, replacing=False):
+    """[(object, module or None)] for a game item of a manifest (`src/...` source file or a function / object name) in
+    the selected configuration: exact - the original module objects holding the file's fragments (or the name's
+    definition); modular - the file's own object plus the definitions objects of its modules (with `replacing`: only
+    of the modules whose fragments all lie in the file)"""
+    import fragments
+    P = PDIR[prog]
+    f = item if item.startswith('src/') else _defining_file(prog, item)
+    if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
+    mods = fragments.file_modules(f, P)
+    if not mods: return []                                   # a file of the other program (twin tests name both)
+    if CONFIG == 'exact': return [(m, m) for m in mods]
+    objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
+    if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
+    for m in mods:
+        if out[0][1] == m: continue
+        frs = {g for n, (g, r) in fragments.table().get((P, m), {}).items()}
+        if replacing and frs - {f}: continue
+        for o, k, src in objs:
+            g = src[0]
+            if g != f and g in frs and (g.endswith('_data.c') or fragments.whole_module(g, P) == m): out.append((o, m))
+    return list(dict.fromkeys(out))
 
 # ---------------------------------------------------------------- configuration and manifest
 def config():
@@ -221,26 +283,30 @@ def prepare(t, prog, cfg, root, libs):
     asmpub = set(); modobjs = []
     for item in t.link:
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
-        if item.endswith('.asm'):
+        if item.startswith('src/'): pass                                      # the game's code: below
+        elif item.endswith('.asm'):
             txt = copy(item, base + '.ASM'); asmpub |= set(re.findall(r'^\s*public\s+(\w+)', txt, re.M | re.I))
             if prog == 'CODE.1': compile_ += ['set PATH=E:\\BIN', 'wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base), 'set PATH=C:\\BIN']
             else: compile_.append('wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base))
         elif item.endswith('.c'):
             srcs.append(copy(item, base + '.C')); compile_.append('%s %s.C > %s.LOG' % (cc, base, base))
-        else:
-            m = mods.get(item.lower(), item.lower()) if tr else item.lower(); base = m.upper()
-            src = os.path.join(ROOT, 'build', P['dir'], 'cc', base + '.OBJ')
-            if not os.path.exists(src): raise SystemExit('%s: no object %s (run make first)' % (t.name, src))
-            shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append(m)
-            if getattr(t, 'mutate', None):
-                if mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate): t.mutated = True
+        if item.startswith('src/') or not item.endswith(('.c', '.asm')):
+            for o, m in link_objects(item, prog):
+                base = o.upper(); src = os.path.join(bdir(prog), 'cc', base + '.OBJ')
+                if not os.path.exists(src): raise SystemExit('%s: no object %s (run make%s first)' % (t.name, src, '' if CONFIG == 'exact' else ' modular'))
+                if base + '.OBJ' in files: continue
+                shutil.copy(src, os.path.join(d, base + '.OBJ')); modobjs.append((o, m))
+                if getattr(t, 'mutate', None):
+                    if mutate_obj(os.path.join(d, base + '.OBJ'), t.mutate): t.mutated = True
+                files.append(base + '.OBJ')
+            continue
         files.append(base + '.OBJ')
     # stubs, stub table, regions
     have = libpublics(prog, cfg, libs) | asmpub; want = []
     for s in srcs + [open(os.path.join(TESTS, 't.c')).read()]: have |= defined_in_source(s)
     pubs = {}
-    for m in modobjs:
-        pub, ext = names(os.path.join(d, m.upper() + '.OBJ')); pubs[m] = pub; have |= pub; want += ext
+    for o, m in modobjs:
+        pub, ext = names(os.path.join(d, o.upper() + '.OBJ')); pubs[o] = pub; have |= pub; want += ext
     code, data = [], []
     if 'stubs' in t.opt:
         mi = mapinfo(prog); init = set(str(t.opt.get('init', '')).split(','))
@@ -254,9 +320,9 @@ def prepare(t, prog, cfg, root, libs):
         for k, n in enumerate(code): f.write('void %s(void) { test_unexpected(%d); }\n' % (n, k))
         f.write('const int t_stub_count = %d;\nint t_stub_hits[%d];\nconst char *const t_stub_name[] = { %s0 };\n' % (len(code), len(code) + 1, ''.join('"%s", ' % n for n in code)))
         reg = regions(prog); back = {v: k for k, v in mods.items()} if tr else {}; ent = []
-        for m in modobjs:
+        for o, m in modobjs:
             for seg, (lo, hi, z) in sorted(reg.get(m, {}).items()):
-                if lo in pubs[m] and hi in pubs[m]:
+                if lo in pubs[o] and hi in pubs[o]:
                     f.write('extern unsigned char %s, %s;\n' % (lo, hi) if lo != hi else 'extern unsigned char %s;\n' % lo)
                     for nm in {m, back.get(m, m)}: ent.append('{ "%s.%s", &%s, &%s + %d }' % (nm, seg, lo, hi, z))
         f.write('struct t_regdef { const char *name; unsigned char *lo, *hi; };\nconst struct t_regdef t_regions[] = { %s };\n' % ''.join(e + ', ' for e in ent + ['{ 0, 0, 0 }'])[:-2])
@@ -487,6 +553,10 @@ def header(t, prog):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('-')]; flags = [a for a in sys.argv[1:] if a.startswith('-')]
     goldens = '--goldens' in flags; verbose = '-v' in flags
+    global CONFIG
+    CONFIG = next((a.split('=', 1)[1] for a in flags if a.startswith('--config=')), CONFIG)
+    if CONFIG not in ('exact', 'modular'): raise SystemExit('--config=exact|modular')
+    if goldens and CONFIG != 'exact': raise SystemExit('make goldens: expected files come from the exact configuration only')
     only = next((a.split('=', 1)[1] for a in flags if a.startswith('--prog=')), None)
     cfg = config(); tests = manifest()
     if '--mutate' in flags:

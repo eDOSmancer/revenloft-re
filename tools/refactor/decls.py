@@ -163,10 +163,15 @@ def statements(text):
     return res
 
 def program_sources(prog):
-    """the program's C files and its area headers (a declaration moved into a header still counts)"""
-    d = 'CODE1' if prog == 'CODE1' else 'CODE2'
-    return (sorted('src/%s/%s' % (d, f) for f in os.listdir(os.path.join(ROOT, 'src', d)) if f.endswith('.c')) +
+    """the program's C modules (as `module:<module>`: the translation unit the exact build puts together from its
+    fragments, docs/REFACTOR.md 6.3 - the @modular copies of declarations do not count twice) and its area headers
+    (a declaration moved into a header still counts)"""
+    return (['module:' + m for k, m, a in names.order(prog) if k == 'c'] +
             sorted('include/' + f for f in os.listdir(os.path.join(ROOT, 'include')) if re.match(PREFIX[prog] + r'\w+\.h$', f)))
+
+def source_text(prog, f):
+    if f.startswith('module:'): return ''.join(t for g, t in names.pieces(prog, f[7:]))
+    return names.read(os.path.join(ROOT, f))
 
 def db(prog):
     return {r['new']: r for r in csv.DictReader(open(os.path.join(ROOT, 'names', prog + '.csv'), newline=''))}
@@ -183,7 +188,7 @@ def inventory(prog):
     """{symbol: {type: [(file, line, kind)]}} over the program's sources (static symbols left out)"""
     inv = collections.defaultdict(lambda: collections.defaultdict(list)); statics = set()
     for f in program_sources(prog):
-        for ln, kind, static, nm, ty, txt in statements(names.read(os.path.join(ROOT, f))):
+        for ln, kind, static, nm, ty, txt in statements(source_text(prog, f)):
             if static: statics.add((f, nm)); continue
             inv[nm][ty].append((f, ln, kind))
     for f, nm in statics: inv.pop(nm, None)
@@ -269,7 +274,9 @@ def cmd_apply(prog, mods):
     for (h, nm), ty in hs.items():
         if h.startswith(PREFIX[prog]): bysym[nm] = (h, ty)
     for mod in mods:
-        f = 'src/%s/%s.c' % (prog, mod); text = names.read(os.path.join(ROOT, f)); lines = text.split('\n')
+        f = 'src/%s/%s.c' % (prog, mod)
+        if not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('decls apply works on the layout before phase 2 (src/<PROG>/<module>.c); edit the fragments instead')
+        text = names.read(os.path.join(ROOT, f)); lines = text.split('\n')
         toks = set(re.findall(r'[A-Za-z_]\w*', strip(text)))
         need = sorted({bysym[t][0] for t in toks if t in bysym})
         if not need: continue

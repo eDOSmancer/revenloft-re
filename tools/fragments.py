@@ -166,6 +166,10 @@ def modular_text(prog, path):
         else: out.append('\n' * (1 + len(r.lines)))
     return ''.join(out)
 
+def fragment_text(path):
+    """the file with its @modular regions blanked (line numbers kept): the text that belongs to the original modules"""
+    return ''.join(r.marker + r.text if r.kind == 'fragment' else '\n' * (1 + len(r.lines)) for r in regions(path))
+
 def file_progs(path): return set().union(*(r.progs() for r in regions(path)))
 
 def file_modules(path, prog):

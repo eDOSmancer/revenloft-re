@@ -1,4 +1,4 @@
-/* Input script of the fake platform modules (docs/REFACTOR.md, section 5.6): tests/fake/script.c.
+/* Input script of the fake platform modules (docs/REFACTOR.md, section 5.6): tests/fake/script/script.c.
    The script is the file SCRIPT.TXT in the current directory, one event per line, consumed strictly in order:
      click X Y      a left click at the game's position (X, Y) as the game's own variables hold it
      key N [S]      one key code as the game's key reader returns it (decimal, or 'c' for a character); S: shift

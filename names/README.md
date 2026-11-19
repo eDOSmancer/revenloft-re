@@ -110,7 +110,13 @@ Tags and members are not in the database (they never reach an object file; the b
 
 Code-token changes (members, types, constants, declarations) change what `names.py verify` compares: a commit that
 makes them on purpose, with both SHA-1 OK, carries the trailer `Code-tokens: certified by SHA-1`; verify then
-compares a file with the last such commit instead of `phase0-base`.
+compares a file with the last such commit instead of `phase0-base`.  Since phase 2 (docs/REFACTOR.md 6.3) verify
+compares each original module's translation unit - its fragments put together as the exact build does
+(`tools/fragments.py`) - with the module at that revision (its fragment list there, or `src/<PROG>/<module>.c`
+before the move), and each header as a file; a commit that moves fragments or changes a file's composition carries
+the trailer too.  `names.py check` reads a source file once per program: the fragments and `@modular` regions of
+that program (a file shared by both programs holds the regions of both; names are looked up in that program's
+database only).
 
 ## Vocabulary (one word per concept)
 

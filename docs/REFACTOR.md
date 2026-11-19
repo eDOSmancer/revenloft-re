@@ -1538,6 +1538,43 @@ the effect only near the start of a file); the `-oe` expansions; `m26810.c`'s `F
 different in the modular build - acceptable there if its tests pass, it only has to stay exact in the exact build.
 Parallel: by area after 2.1; 2.1 itself by module.
 
+**Status (branch `refactor-p2`; working notes in `docs/refactor/phase2-log.md`).** Done: the tree of 4.2 and both
+configurations.
+- *Mechanism.* Fragments are regions of the source files marked by comment lines (`/* @fragment CODE2:m2c0c0:7 */`,
+  several tags for a text both programs share; `/* @modular CODE2 */` for lines only the modular build compiles;
+  `; @...` in assembler); `tools/fragments.py` generates `link/exact/<PROG>/*.lst` from them and proves every
+  module covered by fragments 1..n exactly once (every build checks it). `tools/refactor/relayout.py` applied
+  `docs/refactor/layout-plan.txt` (module -> files, by function name) and checks that every module's text comes back
+  byte for byte; `docs/refactor/layout.csv` maps all 1019 C functions, 853 data objects and the 13 assembler files
+  (module -> file -> fragment).
+- *Tree.* `src/`: 102 C files (33 of them definitions files `*_data.c`) and 9 assembler files in core, platform/dos,
+  res (+x86), engine/{core,gfx,gfx/x86,input,ui,audio,view,view/x86,cine}, thirdparty/ail, game/{chargen,clock,
+  combat,items,level,monster,party,save,script,spells,story,ui,world}, app/{code1,code2}; 768 fragments, 146
+  `@modular` regions. The 66 modules: 14 C modules stay in one file (by size or by the constraints below), the
+  others are cut into 2 to 11 files.
+- *Twins.* 34 files hold fragments of both programs (30 C files - the 13 twin module pairs and their definitions
+  files, cut alike, plus `core/dice.c`: CODE.1's dice with CODE.2's - and 4 assembler files: mode X, LZSS, AIL,
+  `xib`); the twins' texts are mostly not equal (local names, stand-ins,
+  comments written separately): 21 functions per program are textually equal and are one shared fragment, the rest
+  are per-program fragments interleaved function by function (no `#ifdef`).
+- *Gate a.* `make exact`: both SHA-1 OK after every commit (the exact text of every module is its original text).
+- *Gate b.* `make modular`: every function, data object and constant equivalent, data layout identical (both
+  programs), **empty allow-list**. The modular link order is the data spine (every object holding data, in the
+  original order: definitions objects, uncut modules, assembler, C library) followed by the code objects by layer;
+  with code first, a code object's 16-aligned `_BSS` realigned the segment.
+- *Constraints found* (each recorded in the plan): inline expansion (-oe) keeps callee and caller in one file (the
+  stream reader with the sprite loader, m3ac80's type predicates, m1eee0, the quest flags with the event dispatch);
+  a string literal used in two files of a module is two constants (the users of "COLORS" stay together; m23f70 uncut
+  because a data initialiser shares "IRMGARDE"); cross-function tail jumps need the original neighbour (options_* of
+  m13a78, `view_set_palette_set`); an initialised function-local static keeps m13810 whole; m26810 is one fragment.
+  The cut table of 4.6 is followed except for those (m3ac80, m1eee0 and m23f70 stay whole; m184d0 / m3e340, m172d0 /
+  m3f960, m29c80, m2c0c0, m13a78, m186c4, m1c704, m106c0, m231dc are cut).
+- *Tests.* Manifests name source files (`link=src/...`) or functions; `make test CONFIG=modular`; drivers under
+  `tests/<layer>/<area>/`, fakes under `tests/fake/{irq,mouse,script}/`. Five tests observed absolute addresses of
+  constants (a fake logged a file-name pointer as an int, a region CRC included string and code pointers); they
+  were made layout-independent and their expected files regenerated from the exact build. Results: see
+  `docs/refactor/phase2-log.md`.
+
 From here on the modular build is the product and the exact build (tag `phase2`) is the reference.
 
 ### 6.4 Phase 3 - interfaces (gates c' and d'; b for everything not on the allow-list)

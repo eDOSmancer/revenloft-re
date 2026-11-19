@@ -2,7 +2,7 @@
 """Inventory of the STANDIN markers: docs/refactor/standins.csv (file, function, line, kind, text)."""
 import csv, glob, os, re, sys, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(ROOT, 'tools')); import names as N
+sys.path.insert(0, os.path.join(ROOT, 'tools')); import names as N, fragments
 RULES = [  # first match wins; the words of the marker comments
     ('retyping cast macro', r're-?typ|declared (as )?(an? )?(int|array|unsigned)|viewed as|int-returning|through an? (unsigned|signed|int)|scalar declaration'),
     ('alignment', r'compiler buffer contents|first bytes of the object|name of its own in the original image|filler|align|padding|\bpad\b|layout|fitted|hash|_BSS|\bBSS\b|reproduce the .*(placement|order of the data)'),
@@ -18,9 +18,10 @@ def kind(t):
         if re.search(rx, t, re.I): return k
     return 'other'
 rows = []
-files = sorted(glob.glob(os.path.join(ROOT, 'src/CODE*/*.c')) + glob.glob(os.path.join(ROOT, 'src/CODE*/*.asm')) + glob.glob(os.path.join(ROOT, 'include/*.h')))
+files = [os.path.join(ROOT, f) for f in fragments.source_files()] + sorted(glob.glob(os.path.join(ROOT, 'include/*.h')))
 for path in files:
-    f = os.path.relpath(path, ROOT); s = N.read(path); lang = N.lang_of(f)
+    f = os.path.relpath(path, ROOT); lang = N.lang_of(f)
+    s = fragments.fragment_text(f) if f.startswith('src/') else N.read(path)     # without the @modular copies
     segs = list(N.segments(s, lang))
     # function per offset: C by brace depth over code segments, asm by the last label / proc
     funcs = []

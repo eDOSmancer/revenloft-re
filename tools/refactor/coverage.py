@@ -10,7 +10,7 @@ testability.csv and prints, per program, module and testability class:
   reached   not declared, but called (textual call graph, docs/refactor/calls.csv, transitively) by a tested function
             inside the link of that test (callees that were stubs do not count)
   executed  not tested or reached, but run by an integration test: measured by `testrun.py --cover` (an extra run
-            with INT 3 on the first byte of every C function, tests/fake/script.c; build/test/<PROG>/cover/*.txt)
+            with INT 3 on the first byte of every C function, tests/fake/script/script.c; build/test/<PROG>/cover/*.txt)
   integration  only reached from an entry point an integration test drives (`reaches:` lines of its script; the
             textual call graph from main reaches most of a program, so this says little per function)
   untested  the rest
@@ -22,7 +22,7 @@ whether the tests pass."""
 import sys, os, re, csv, collections
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import testrun, twins
+import testrun, fragments, twins
 D = os.path.join(ROOT, 'docs', 'refactor')
 
 def source(rel, prog='CODE.2', twin=False):
@@ -47,12 +47,11 @@ def main():
         names = declared(t.source, 'covers', t.progs[0], t.twin)
         if 'CODE2' in progs: tested['CODE2'] |= names
         if 'CODE1' in progs: tested['CODE1'] |= {tw.get(n, n) for n in names} if t.twin else names
-        mods = [i.lower() for i in t.link if not i.endswith(('.c', '.asm'))]
-        for p in progs:
-            ms = {twins.modules().get(m, m) for m in mods} if (p == 'CODE1' and t.twin) else set(mods)
+        for p in progs:                                  # the modules whose code the test links (its src/ files)
+            ms = {m for i in t.link if i.startswith('src/') for m in fragments.file_modules(i, p)}
             linked.append((p, {tw.get(n, n) for n in names} if (p == 'CODE1' and t.twin) else names, ms))
         if t.twin:                                       # every symbol the driver and its fixtures name: functions and data
-            for f in [t.source] + [i for i in t.link if i.endswith(('.c', '.asm'))]:
+            for f in [t.source] + [i for i in t.link if i.endswith(('.c', '.asm')) and not i.startswith('src/')]:
                 twin_named |= set(re.findall(r'\b(?:FUN|LAB|DAT|PTR)_[0-9a-f]{8}\b|\bB[0-9a-f]{8}_\w\w\b', source(f, 'CODE.2', True)))
     executed = {'CODE1': set(), 'CODE2': set()}; runs = {'CODE1': [], 'CODE2': []}   # measured: relink.py --cover
     for p in executed:

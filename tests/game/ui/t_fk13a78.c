@@ -249,7 +249,7 @@ void pal_fade_out(void *a1, int a2, int a3, unsigned char a4, unsigned char a5, 
 int (*fk_fn_pal_load)(int, int, int, int, int, int);
 void pal_load(void *a1, int a2, int a3, int a4, int a5)
 {
-    fk_L(" pal_load(%d,%d,%d,%d,%d)", (a1 != 0), (int)a2, (int)a3, (int)a4, (int)a5);
+    fk_L(" pal_load(%d,%d,%d,\"%s\",%d)", (a1 != 0), (int)a2, (int)a3, a4 ? (char *)a4 : "", (int)a5);   /* a4: the file name (not its address) */
     if (fk_fn_pal_load) fk_fn_pal_load((int)a1, (int)a2, (int)a3, (int)a4, (int)a5, 0);
 }
 

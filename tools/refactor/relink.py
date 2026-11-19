@@ -10,7 +10,7 @@ by the test launcher tests/launch/launch.asm, which owns the configuration block
 CD image GAMEISO mounted as E: (the copy's INFO.DAT is pointed at E:).
 Options (besides those of tools/refactor/testrun.py):
   replace=M,...   modules taken out             fakes=F,...   test-side files linked in their place
-  script=F        tests/F copied as SCRIPT.TXT (the fakes' input script, tests/fake/script.h)
+  script=F        tests/F copied as SCRIPT.TXT (the fakes' input script, tests/fake/script/script.h)
   block=O:V,...   configuration block bytes for LAUNCH.BLK (O hex offset, V hex byte; default: all zero)
   setup=A>B,...   before the run copy file A of the run directory (or tests/A when it starts with tests/) to B
   clear=F,...     delete F from the run directory before the run (e.g. CHARS)
@@ -42,8 +42,9 @@ def build_program(t, prog, cfg):
     for f in os.listdir(d):
         if f.endswith(('.OBJ', '.EXE', '.LOG', '.COM', '.MAP')): os.remove(os.path.join(d, f))
     testrun.copy_headers(prog, os.path.join(d, 'INC'))
-    for f in os.listdir(os.path.join(TESTS, 'fake')):
-        if f.endswith('.h'): shutil.copy(os.path.join(TESTS, 'fake', f), os.path.join(d, 'INC', f.upper()))
+    for dp, dn, fn in os.walk(os.path.join(TESTS, 'fake')):                    # tests/fake/<topic>/*.h
+        for f in fn:
+            if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []
     asm10 = 'E:\\BIN\\' if prog == 'CODE.1' else ''
     for item in lst(t, 'fakes'):
@@ -58,8 +59,9 @@ def build_program(t, prog, cfg):
         fake_objs.append(base + '.OBJ')
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
     cmds += ['set PATH=%sBIN' % ('E:\\' if asm10 else 'C:\\'), 'wasm LAUNCH.ASM > LAUNCHA.LOG', 'wlink format dos com name LAUNCH file LAUNCH > LAUNCHL.LOG', 'set PATH=C:\\BIN']
-    replace = {m.upper() + '.OBJ' for m in lst(t, 'replace')}; lines = []; placed = False
-    for l in open(os.path.join(ROOT, 'build', D, 'link', 'LINK.LNK')):
+    replace = {o.upper() + '.OBJ' for item in lst(t, 'replace') for o, m in testrun.link_objects(item, prog, replacing=True)}
+    lines = []; placed = False; lnk = os.path.join(testrun.bdir(prog), 'link', 'LINK.LNK')
+    for l in open(lnk):
         l = l.rstrip('\r\n'); m = re.match(r'file (\S+)$', l)
         if m and m.group(1) in replace:
             if not placed: lines += ['file ' + f for f in fake_objs]; placed = True
@@ -67,7 +69,7 @@ def build_program(t, prog, cfg):
         if m: l = 'file F:\\' + m.group(1)
         if l.startswith('option stub='): l = 'option stub=F:\\STUB.EXE'
         lines.append(l.replace('option map', 'option map=RELINK.MAP'))
-    if len(replace) != sum(1 for l in open(os.path.join(ROOT, 'build', D, 'link', 'LINK.LNK')) if re.match(r'file (\S+)', l) and l.split()[1] in replace):
+    if len(replace) != sum(1 for l in open(lnk) if re.match(r'file (\S+)', l) and l.split()[1] in replace):
         raise SystemExit('%s: replace= names a module that is not in the link' % t.name)
     lines = [l for l in lines if not l.startswith('name ')] + ['name RELINK']
     libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']   # what the fakes use beyond the game's own library objects
@@ -76,7 +78,7 @@ def build_program(t, prog, cfg):
         else: lines.append('library C:\\LIB386\\DOS\\' + l)
     open(os.path.join(d, 'RELINK.LNK'), 'w').write('\r\n'.join(lines) + '\r\n')
     cmds.append('wlink @RELINK.LNK > LINK.LOG')
-    mounts = [('f', os.path.join(ROOT, 'build', D, 'link'), '')] + ([('e', cfg[build.ASM], '')] if asm10 else [])
+    mounts = [('f', os.path.join(testrun.bdir(prog), 'link'), '')] + ([('e', cfg[build.ASM], '')] if asm10 else [])
     dt = testrun.session(cfg, prog, d, cmds, 120, mounts).dt
     exe = os.path.join(d, 'RELINK.EXE'); bad = testrun.logs(d)
     if not os.path.exists(exe) or not os.path.exists(os.path.join(d, 'LAUNCH.COM')):
@@ -95,7 +97,7 @@ def relink_map(d):
 def script_text(t, prog, d):
     """the test's script as the fakes read it: names translated back to the original ones (names/*.csv), every
     token that is a symbol of RELINK.MAP replaced by @<object>:<offset>, an `anchor` line first (the offsets of
-    fk_anchor and fk_clock, from which tests/fake/script.c finds the run-time base of the code and data objects)"""
+    fk_anchor and fk_clock, from which tests/fake/script/script.c finds the run-time base of the code and data objects)"""
     rel = t.opt['script']; txt = testrun.original_names(rel, open(os.path.join(TESTS, rel)).read(), prog)
     mp = relink_map(d); out = []
     for l in txt.splitlines():
@@ -106,7 +108,7 @@ def script_text(t, prog, d):
     return 'anchor @1:%x @2:%x\n' % (mp['fk_anchor'][1], mp['fk_clock'][1]) + '\n'.join(out) + '\n'
 
 def write_cover_list(prog, d, run):
-    """COVER.LST for the executed-function coverage (tests/fake/script.c): the code offsets of the game's C functions
+    """COVER.LST for the executed-function coverage (tests/fake/script/script.c): the code offsets of the game's C functions
     (names/<PROG>.csv kind func) in the relinked program, those the fakes define excluded"""
     import names
     mp = relink_map(d); fns = {r['original'] for r in names.load(testrun.PDIR[prog]) if r['kind'] == 'func'}

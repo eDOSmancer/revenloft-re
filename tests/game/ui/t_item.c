@@ -57,6 +57,12 @@ static unsigned long region_crc(void)
         unsigned char *q = (unsigned char *)&g_container_types[j].slots;
         if (q >= dlo && q + 4 <= dhi) memset(dmask + (q - dlo), 0, 4);
     }
+    /* and every other address of code or constants the region holds (string and function pointers): they depend on the
+       link layout (the exact and the modular configuration place code and constants differently) */
+    for (j = (int)((4 - ((unsigned long)dlo & 3)) & 3); j + 4 <= (int)n; j += 4) {
+        unsigned long v; memcpy(&v, dmask + j, 4);
+        if (v >= 0x10000UL && v < (unsigned long)dlo) memset(dmask + j, 0, 4);
+    }
     return t_crc(0, dmask, n);
 }
 

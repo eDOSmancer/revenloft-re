@@ -1,4 +1,4 @@
-# rest1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c6dce7dcfa5b
+# rest1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 7d49d752dfcf
 region m13a78.data known                     1
 region m13a78.bss known                      1
 cure.0 calls=6 log: spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,1,0) hud_draw_party_panels(1)

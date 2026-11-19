@@ -6,7 +6,7 @@ save.error calls=8 log: pf_file_delete(1)[GAME.OPT] pf_file_create(1) pf_file_cl
 load.nofile calls=2 log: pf_file_open_read(1)[GAME.OPT]
   opts 0 0 0 0 0 0 0 0 0 0 fog=0 page=0
   cfg[0x6c]=85 cfg[0x6b]=85
-load.file calls=8 log: pf_file_open_read(1)[GAME.OPT] pf_file_read(1,14,6) pf_file_close(6) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) snd_sfx_set_enabled(1) snd_music_set_enabled(0)
+load.file calls=8 log: pf_file_open_read(1)[GAME.OPT] pf_file_read(1,14,6) pf_file_close(6) pal_load(1,0,0,"COLORS",256) gfx_set_palette(1783405) snd_sfx_set_enabled(1) snd_music_set_enabled(0)
   opts 3 1 0 1 1 70 1 0 1 1 fog=9 page=0
   cfg[0x6c]=1 cfg[0x6b]=85
 draw calls=21 log: gfx_set_draw_page(0) text_draw_at(23,15,1,1) gfx_draw_res(0,15,120,1064,0) text_draw_at(53,15,1,1) gfx_draw_res(2,45,120,1064,0) text_draw_at(83,15,1,1) gfx_draw_res(2,75,120,1064,0) text_draw_at(113,15,1,1) gfx_draw_res(2,105,120,1064,0) text_draw_at(143,15,1,1) gfx_draw_res(2,135,120,1064,0) text_draw_at(173,15,1,1) gfx_draw_res(0,165,120,1064,0) text_draw_at(203,15,1,1) gfx_draw_res(2,195,120,1064,0) text_draw_at(233,15,1,1) gfx_draw_res(2,225,120,1064,0) text_draw_at(263,15,1,1) gfx_draw_res(0,255,120,1064,0) text_draw_at(293,15,1,1) gfx_draw_res(2,285,120,1064,0)
@@ -23,11 +23,11 @@ drag.speed calls=30 crc=db4c1c3f head: mouse_poll_buttons() gfx_set_draw_page(1)
   opts 0 0 0 0 0 50 0 0 5 0 fog=9 page=1
 drag.speed calls=30 crc=7d2ec807 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,200,1064,0) gfx_page_copy_region(1,15,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,210,1064,0) gfx_page_copy_region(1,15
   opts 4 0 0 0 0 100 0 0 10 0 fog=9 page=1
-drag.palette calls=40 crc=f1fade2d head: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,130,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) mous
+drag.palette calls=40 crc=30c3b5b9 head: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,130,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,"COLORS",256) gfx_set_palette(1783405) mou
   opts 0 0 0 0 0 0 0 0 0 0 fog=9 page=1
-drag.palette calls=40 crc=77c33551 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,130,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_v
+drag.palette calls=40 crc=3611a762 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,130,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,"COLORS",256) gfx_set_palette(1783405) mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_
   opts 3 0 0 0 0 50 0 0 0 0 fog=9 page=1
-drag.palette calls=40 crc=347f9568 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,200,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1
+drag.palette calls=40 crc=a908a5c8 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,200,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,"COLORS",256) gfx_set_palette(1783405) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,
   opts 6 0 0 0 0 100 0 0 4 0 fog=9 page=1
 drag.distance calls=38 crc=bd9f5012 head: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,125,1064,0) gfx_page_copy_region(1,165,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_
   opts 0 0 0 0 0 0 0 0 0 0 fog=128 page=1
@@ -63,7 +63,7 @@ screen.8 click x=128 y=228 script used 4 of 4, toggles=0
   screen calls=1207 crc=d3881362 head: gfx_set_draw_page(0) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(3,0,56,1053,0) gfx_draw_res(1,0
   opts 2 1 0 1 0 40 1 1 7 0 fog=128 page=0
 screen.9 click x=128 y=258 script used 9 of 9, toggles=0
-  screen calls=1228 crc=260f46eb head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(3,0,56,1053,0) gfx_draw_res(3,0
+  screen calls=1228 crc=7772ca0f head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(3,0,56,1053,0) gfx_draw_res(3,0
   opts 2 1 0 1 0 40 1 0 11 0 fog=128 page=0
 screen.10 click x=128 y=288 script used 4 of 4, toggles=1
   screen calls=1206 crc=7a8a1888 head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(1,0,56,1053,0) gfx_draw_res(3,0

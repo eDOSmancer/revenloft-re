@@ -9,7 +9,10 @@ usage: tools/bssfit.py classes PROG                 size classes of every label 
                                                     NAME lies inside the object CONTAINER: declare it as a view of it
        tools/bssfit.py check   PROG                 _BSS of every compiled module object: publics in address-name order
        tools/bssfit.py name    PROG STEM            the fitted name for a 10-character stem (e.g. B0007b67c_)
-PROG is CODE1 or CODE2.  `convert` compiles probes under DOSBox-X (build/bss/), verifies the layout of the module's object
+PROG is CODE1 or CODE2.  Since phase 2 (docs/REFACTOR.md 6.3) the modules are fragments in the layered tree: `check`,
+`name`, `classes` and the readers work on any layout; `convert`, `rename`, `view`, `own`, `contain` and `selfview`
+rewrote the files src/<PROG>/m*.c, b*.asm of the earlier layout and are kept as history (every object is fitted).
+`convert` compiled probes under DOSBox-X (build/bss/), verifies the layout of the module's object
 first; then it rewrites m<module>.c, b<module>.asm and
 link/<PROG>/order.txt.  --at: insert the block ahead of this text instead of at the top of the file; --trim: no filler for
 the last 1-3 bytes of the module (the linker's alignment of the next piece); --size: NAME is an object of N bytes (a name the module itself does not
@@ -179,6 +182,11 @@ def _progs(path):
     if r.startswith('include/'): return tuple(sorted(namedb.headers().get(os.path.basename(r)) or namedb.PROGS))
     return None
 
+def module_text(prog, module):
+    """the module's translation unit (its fragments, tools/fragments.py) with the ORIGINAL names"""
+    t = ''.join(t for f, t in namedb.pieces(prog, module))
+    return namedb.translate(t, 'c', namedb.Names((prog,)), 'original', 'src/%s/%s.c' % (prog, module))
+
 def read(path):
     """a source text with the ORIGINAL names (tools/names.py: the sources may use the database's new names; the
     fitting works on the names the compiler sees)"""
@@ -193,7 +201,7 @@ def write(path, text):
 
 def sizes(prog, module, names):
     """{name: (declaration, size or element size, incomplete?)} for the names the module declares (cached per source text)"""
-    text = read(src(prog, module + '.c')); D = declarations(text)
+    text = module_text(prog, module); D = declarations(text)
     for h in re.findall(r'#include\s+"(\w+\.h)"', text):                 # the project headers it includes
         for n, d in declarations(read(os.path.join(ROOT, 'include', h))).items(): D.setdefault(n, d)
     D = {n: D[n] for n in names if n in D}
@@ -277,7 +285,7 @@ def gather(prog, module, L, force={}):
     for n in names:
         if n in own: info[n] = own[n] + (module,); continue
         for m in others:
-            if re.search(r'\b%s\b' % n, read(src(prog, m + '.c'))):
+            if re.search(r'\b%s\b' % n, module_text(prog, m)):
                 s = sizes(prog, m, names)
                 if n in s: info[n] = s[n] + (m,); break
     for n, v in force.items():                                # --size NAME=N: an object of N bytes, whatever is declared

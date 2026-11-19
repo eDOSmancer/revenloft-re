@@ -52,14 +52,16 @@ check-b:
 # ---- end of build side --------------------------------------------------------------------------------------------
 
 # --- tests (docs/REFACTOR.md 5.5-5.8; tests/manifest.txt; tools/refactor/testrun.py) -------------------------
-#   make test        build and run the tests of tests/manifest.txt (not the slow ones) on the current build,
+#   make test        build and run the tests of tests/manifest.txt (not the slow ones) on the current build
+#                    (CONFIG=exact, the default, or CONFIG=modular: the objects of make modular),
 #                    compare with tests/expected/; summary, exit status 1 on any difference
 #   make test-slow   the hardware-timed tests only        make goldens   rewrite the expected files (exact build only)
 #   make coverage    which functions the tests certify (tools/refactor/coverage.py)
+CONFIG ?= exact
 test:
-	$(PYTHON) tools/refactor/testrun.py
+	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG)
 test-slow:
-	$(PYTHON) tools/refactor/testrun.py --slow
+	$(PYTHON) tools/refactor/testrun.py --slow --config=$(CONFIG)
 goldens:
 	$(PYTHON) tools/refactor/testrun.py --goldens --all
 coverage:

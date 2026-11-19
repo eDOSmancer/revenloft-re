@@ -1,5 +1,5 @@
 /* Fake of CODE.1 m17f50 (timer / keyboard) for the relinked program (docs/REFACTOR.md, section 5.6).
-   No interrupt is hooked.  The tick counter is the virtual clock of tests/fake/script.c: every read advances it by
+   No interrupt is hooked.  The tick counter is the virtual clock of tests/fake/script/script.c: every read advances it by
    one, so every busy-wait ends after a fixed number of reads; `tick N` in the script sets it (the roll screen seeds
    srand with it).  Keys come from the script, strictly in order with the clicks.  The game's Esc / quit check
    sys_poll_quit (m184d0) is called where the real key readers call it.  Defines every public symbol of m17f50. */

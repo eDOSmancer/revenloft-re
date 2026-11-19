@@ -1,7 +1,7 @@
 # CODE.2 formats: every entry of every resource file RES0..RES10 (groups 0..10, opened by the start-up
 # sys_init) made resident by the game's FUN_0003ecb4 (its type loaders: sprites with RLE / LZW, LZSS-packed
 # blocks, sound bank entries, length-prefixed packed blocks); one line per entry: type, CRC of the block (see `res`
-# in tests/fake/code2/irq.c).  Then the start-up tables of NPCS.DAT and OBJECTS.DAT loaded again by their loaders
+# in tests/fake/irq/irq_c2.c).  Then the start-up tables of NPCS.DAT and OBJECTS.DAT loaded again by their loaders
 # res_load_monster_types / res_load_item_types and hashed through their pointers (counts from the files).
 # reaches: res_load res_read_entry res_sprite_load res_font_load snd_music_read_block snd_sfx_read_block res_load_sound_block res_load_packed_blob res_load_monster_types res_load_item_types
 click 200 160

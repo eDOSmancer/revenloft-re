@@ -1,4 +1,4 @@
-; Executed-function coverage support (tests/fake/script.c, relink.py --cover):
+; Executed-function coverage support (tests/fake/script/script.c, relink.py --cover):
 ; 1. a run-time initialisation entry (the C library's XI table, struct rt_init: near routine, priority 64 =
 ;    program level, after the library's own) that calls fk_cover_init before main: with a COVER.LST in the run
 ;    directory it arms the coverage, without one it returns at once;

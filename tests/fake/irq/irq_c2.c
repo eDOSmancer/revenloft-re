@@ -1,5 +1,5 @@
 /* Fake of CODE.2 m40700 (timer / keyboard) for the relinked program (docs/REFACTOR.md, section 5.6).
-   No interrupt is hooked.  pf_ticks is the virtual clock of tests/fake/script.c: every read advances it by one
+   No interrupt is hooked.  pf_ticks is the virtual clock of tests/fake/script/script.c: every read advances it by one
    (its low 16 bits are never 0: rng_seed_from_ticks would then seed from the BIOS tick) and calls the game's per-tick hook
    clock_tick_hook as the timer handler does (not re-entered: the hook reads the clock itself).  Keys come from the
    script; a key is held for one main-loop iteration.  The main loop calls the Space latch kbd_take_space exactly once
@@ -145,7 +145,7 @@ void kbd_restore_last_key(void) { }
 extern short *mouse_read_status(void);
 /* the key peek is also where mouse events arrive between the game's own polls: loops of the game that wait on the
    click ring and the keyboard only (the inventory, inventory_loop) get the script's clicks as the driver's interrupt
-   would deliver them (tests/fake/code2/mouse.c) */
+   would deliver them (tests/fake/mouse/mouse_c2.c) */
 int pf_key_peek(void) { fk_count(1); sys_poll_quit(); mouse_read_status(); return key_now(); }
 void __interrupt __far irq_divide_handler(void) { }
 void irq_install(void) { g_irq_installed = 1; fk_clock = 1; fk_log("irq fake: install (nothing hooked)"); }

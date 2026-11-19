@@ -16,9 +16,10 @@ The original executables are not part of the repository and the build does not r
 
 Every byte of the two LE images comes out of the Watcom linker, from ordinary object files:
 
-- `src/CODE1/m*.c` (20 files), `src/CODE2/m*.c` (35 files): one C file per original module, compiled by `WCC386`.
-- `src/CODE1/a*.asm` (5), `src/CODE2/a*.asm` (6): the modules that were written in assembler, assembled by `WASM`.
-- `src/<PROG>/xib.asm`: a stand-in, see "Stand-ins".
+- the original modules: 20 C modules of CODE.1 and 35 of CODE.2, compiled by `WCC386`, and 5 + 6 modules that were
+  written in assembler, assembled by `WASM`.  Their text lives as *fragments* in the layered tree `src/` (section
+  "Two build configurations"); the build puts each module together from its fragments in the original order.
+- `xib` (`src/platform/dos/xib.asm`): a stand-in, see "Stand-ins".
 - the modules of the Watcom C library named in `link/<PROG>/order.txt`, copied unchanged out of the installation's
   `.LIB` files (`tools/omflib.py`; the same bytes `wlib lib *module` extracts).
 
@@ -115,15 +116,17 @@ with the game's loader.
 
 - `tests/t.h`, `tests/t.c`: the framework (C89): one line per case, last line PASSED / FAILED, CRC-32, a seeded
   generator, state dumps, `V(code1, code2)` for twin tests, `covers:` lines.
-- `tests/unit/`: drivers that link single module objects of the build with fakes and generated stubs;
+- `tests/<layer>/<area>/` (mirroring `src/`): drivers that link the game's objects for named source files of `src/`
+  (`link=src/...`: in the exact configuration the original module objects holding the file's fragments, with
+  `make test CONFIG=modular` the file's own object and its modules' definitions objects) with fakes and generated stubs;
   `tests/fix/`: assembler fixtures. A test written with CODE.2's names runs on CODE.1 too (twin test, names
   translated through `docs/refactor/twins.csv`).
-- `tests/fake/`, `tests/integ/`, `tests/launch/`: integration runs of the relinked game (all objects of the build,
+- `tests/fake/<topic>/` (irq, mouse, script), `tests/integ/`, `tests/launch/`: integration runs of the relinked game (all objects of the build,
   the timer / keyboard and mouse modules replaced by scripted fakes, started by a test launcher). They read the
   game's files and therefore need a copy of the installed game and the CD image: set `GAMEDIR` and `GAMEISO` in
   `build.cfg` (section `[tests]`) or in the environment. Without them these tests are reported as SKIPPED. Their
   expected files are derived from the game's data and are kept in `tests/expected-local/` (not tracked).
-- Integration scripts (`tests/integ/*.txt`, language in `tests/fake/script.h`): clicks, keys, the virtual clock,
+- Integration scripts (`tests/integ/*.txt`, language in `tests/fake/script/script.h`): clicks, keys, the virtual clock,
   waits on a game variable, and commands that call game functions, write and hash named state, hash the shown
   page, reseed the generator. Tests: `chars1` (CODE.1 character creation), `world1` (new game, 200 iterations),
   `save1` / `save2` (save and level round trips), `levels1` (all 32 levels of LEVELS.DAT loaded, level files
@@ -220,7 +223,8 @@ Constructs that exist only because they reproduce the original bytes, not becaus
   depends on them. They are left in place because the source text is part of what the byte-exact build was verified
   with (see the next point).
 
-- **One compile is sensitive to the compiler's run-time environment.** `FUN_00026d04` in CODE.2 module `m26810.c`
+- **One compile is sensitive to the compiler's run-time environment.** `FUN_00026d04` in CODE.2 module `m26810`
+  (`src/res/gamedata.c`, kept as one fragment)
   contains two stand-in copy chains whose length was fitted to the behaviour of WCC386 10.0a under DOSBox-X: the
   compiler reads a field it never initialised when it splits an oversized block, so the result depends on memory
   contents. The build runs every C compile in its own fresh DOSBox-X (32 MB, see `tools/dos.py`) and the module
@@ -233,7 +237,10 @@ Constructs that exist only because they reproduce the original bytes, not becaus
 
 ## Layout
 
-    src/CODE1, src/CODE2     C modules (m*.c), assembler modules (a*.asm), stand-in definition (xib.asm)
+    src/core, platform/dos, res, engine/*, thirdparty/ail, game/*, app/code1, app/code2
+                             the sources, by layer (docs/REFACTOR.md 4.1, 4.2): C files and assembler files (x86/),
+                             each a sequence of fragments of the original modules; *_data.c: a module's definitions
+    docs/refactor/layout-plan.txt, layout.csv   where each module / function / object went
     include/                 shared headers of the C modules
     link/CODE1, link/CODE2   order.txt, options.lnk, alignfix.csv
     tools/README.md          where the third-party tools go (tools/watcom, tools/dos4gw: not tracked)
@@ -270,10 +277,10 @@ while the build keeps producing the original bytes:
   12-character names wherever the 10.0a object writer's record cuts depend on name length. An unknown generated
   name or a renamed original left in the code stops the build. Headers shared by both programs are translated
   through both databases.
-- **Exact build from fragments**: `link/exact/<PROG>/<module>.lst` lists, in order, the files whose concatenated text
-  is the module's translation unit (paths relative to the repository root, `#` comments). The texts are joined as
-  they are - no `#include`, no `#line` - so a module cut into pieces anywhere in the tree gives the compiler
-  exactly the module's text. Today every list names the one file `src/<PROG>/<module>.c` / `.asm`.
+- **Exact build from fragments**: `link/exact/<PROG>/<module>.lst` lists, in order, the fragments (file and number)
+  whose concatenated text is the module's translation unit; the lists are generated from the markers in the sources
+  (`tools/fragments.py lists`, `make fragments`) and checked by every build. The texts are joined as they are - no
+  `#include`, no `#line` - so a module cut into pieces anywhere in the tree gives the compiler exactly the module's text.
 
 Gates (`docs/REFACTOR.md` 5.2-5.4):
 
@@ -288,10 +295,44 @@ game's objects (b): code and data bytes with relocations compared by target (sym
 string constant by its content), the unnamed constants as a multiset, the data layout as a separate verdict;
 `--names-a` / `--names-b` read a map's names through a database, `--allow` lists the functions that may differ.
 
+    make exact / make modular   the two configurations (section "Two build configurations")
+    tools/fragments.py   the markers and the fragment lists        tools/refactor/relayout.py  the phase 2 layout tool
     tools/alignpin.py    the alignment bytes of alignfix.csv, derived from a verified build
     tools/names.py       the symbol database: check, apply, verify, stats, seed
     tools/refactor/lediff.py   gates a, a', b
     names/               the symbol database        link/exact/   the fragment lists of the exact build
+    link/modular/        the link order of the modular configuration
+## Two build configurations
+
+Since phase 2 (`docs/REFACTOR.md` 6.3) the sources are a layered tree (`src/core`, `src/platform/dos`, `src/res`,
+`src/engine/*`, `src/thirdparty/ail`, `src/game/*`, `src/app/code1`, `src/app/code2`: 111 files) and every original
+module is a sequence of **fragments**, regions of those files marked by comment lines:
+
+    /* @fragment CODE2:m2c0c0:7 */                     fragment 7 of module m2c0c0 of CODE.2 (to the next marker)
+    /* @fragment CODE1:m161c0:2 CODE2:m411e0:3 */      one text, a fragment of a module of each program (twins)
+    /* @modular CODE2 */                               lines only the modular build compiles (see below)
+    ; @fragment CODE2:a45680:1                         the same in an assembler file
+
+Every line of a file belongs to the region of the marker above it; the first line is a marker. `tools/fragments.py
+check` (run by every build and by `make names-check`) proves that every module of `link/<PROG>/order.txt` is
+covered by its fragments 1..n exactly once and that the lists are up to date.
+
+- **`make exact`** (= `make`): each original module put together from its fragments in order (that is its original
+  text), names translated back, compiled with the module's flags, linked in the original order: both SHA-1 values.
+- **`make modular`**: every source file is its own object, compiled per program with the flags of the module its
+  fragments come from (a file holds fragments of at most one module per program; a file both programs use is
+  compiled once for each, with the other program's regions blanked), into `build/modular/`; the link order is
+  `link/modular/<PROG>/order.txt`: first the *data spine* - every object that holds data (each cut module's
+  definitions file `*_data.c` with its `/* BSS */` block and initialised objects, the uncut modules, the assembler
+  files, the C library, `xib`) in the original order, which keeps the data layout identical - then the code objects
+  by layer (core, platform, res, engine, thirdparty, game, app). Then gate b against the exact build in `build/`:
+  every function, data object and constant equivalent, data layout identical (`--require-layout`).
+- `@modular` regions hold what a file needs to compile on its own: copies of the module's preprocessor lines and
+  declarations ahead of its fragments that mention a name the file uses, prototypes of the module's functions
+  defined ahead of a use in another file, extern declarations of the module's objects. They were generated by
+  `tools/refactor/relayout.py`, which applied `docs/refactor/layout-plan.txt` to the tree.
+- `make test CONFIG=modular` runs the suite against the modular objects with the same expected files.
+
 <!-- ==== end of build side ==== -->
 
 ## Ownership

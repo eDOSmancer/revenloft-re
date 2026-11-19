@@ -1,4 +1,4 @@
-# item CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4f7ec122775d
+# item CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 7b9a8287e69a
 sizeof(struct PC)                            584
 region m1eee0.data known                     1
 region m1eee0.bss known                      1
@@ -666,160 +666,160 @@ f238.i3.bit20.val1.occ1 r10b8=00100000 data=0/00000000 pc=1/d6c140e6
 f238.i3.bit21.val0.occ0 r10b8=ffdfffff data=0/00000000 pc=1/dd1a9fc7
 f238.i3.bit21.val1.occ0 r10b8=00200000 data=0/00000000 pc=1/f018704a
 f238.val3.bit2 r10b8=0000000c data=0/00000000 pc=1/4d80e909
-f274/f290.t0.bit0 get=0 set1=1,dd,4560a39f set0=0,dc,a20f59ed data=0/00000000 pc=0/00000000
-f274/f290.t0.bit1 get=1 set1=1,7e,3d36297a set0=0,7c,2898dbdf data=1/e5088c1e pc=0/00000000
-f274/f290.t0.bit2 get=0 set1=1,25,95d1f3db set0=0,21,be8c1691 data=0/00000000 pc=0/00000000
-f274/f290.t0.bit3 get=0 set1=1,cb,e45c3cf4 set0=0,c3,b2e7f660 data=0/00000000 pc=0/00000000
-f274/f290.t0.bit4 get=0 set1=1,76,8c54adfc set0=0,66,212338d4 data=0/00000000 pc=0/00000000
-f274/f290.t0.bit5 get=0 set1=1,29,da549c57 set0=0,09,5bcab046 data=0/00000000 pc=0/00000000
-f274/f290.t0.bit6 get=0 set1=1,eb,db556866 set0=0,ab,03183605 data=0/00000000 pc=0/00000000
-f274/f290.t0.bit7 get=0 set1=1,ce,3ed96f53 set0=0,4e,5532d5d4 data=0/00000000 pc=0/00000000
-f274/f290.t1.bit0 get=1 set1=1,99,37e61f98 set0=0,98,6af6998b data=1/08dfb2de pc=0/00000000
-f274/f290.t1.bit7 get=1 set1=1,c6,2e353b91 set0=0,46,127bb36c data=1/69b44d0d pc=0/00000000
-f274/f290.t2.bit0 get=0 set1=1,e5,4b537366 set0=0,e4,0cc3975f data=0/00000000 pc=0/00000000
-f274/f290.t2.bit7 get=1 set1=1,eb,f1f2849c set0=0,6b,e0e727eb data=1/f3bb389b pc=0/00000000
-f274/f290.t3.bit0 get=0 set1=1,eb,53dc5127 set0=0,ea,b42d864f data=0/00000000 pc=0/00000000
-f274/f290.t3.bit7 get=1 set1=1,fb,694c67e2 set0=0,7b,4db15065 data=1/a4bc305e pc=0/00000000
-f274/f290.t4.bit0 get=0 set1=1,67,c233b707 set0=0,66,e9e8ba49 data=0/00000000 pc=0/00000000
-f274/f290.t4.bit7 get=0 set1=1,ac,bec1f010 set0=0,2c,896a1e4d data=0/00000000 pc=0/00000000
-f274/f290.t5.bit0 get=0 set1=1,ad,68fd0083 set0=0,ac,d42428ff data=0/00000000 pc=0/00000000
-f274/f290.t5.bit7 get=0 set1=1,92,a4817543 set0=0,12,16ec453b data=0/00000000 pc=0/00000000
-f274/f290.t6.bit0 get=0 set1=1,cb,34c979ac set0=0,ca,3113fe11 data=0/00000000 pc=0/00000000
-f274/f290.t6.bit7 get=1 set1=1,be,6cf71393 set0=0,3e,ec27c7d0 data=1/41f8a16c pc=0/00000000
-f274/f290.t7.bit0 get=1 set1=1,8f,efe2b455 set0=0,8e,86395f5e data=1/6108b2c7 pc=0/00000000
-f274/f290.t7.bit7 get=1 set1=1,bf,460b46bc set0=0,3f,c5273f55 data=1/dd6e31dd pc=0/00000000
-f274/f290.t8.bit0 get=0 set1=1,1b,b31eec73 set0=0,1a,78ea74d1 data=0/00000000 pc=0/00000000
-f274/f290.t8.bit7 get=0 set1=1,88,efcf1252 set0=0,08,a55a850a data=0/00000000 pc=0/00000000
-f274/f290.t9.bit0 get=0 set1=1,3f,b24b6f23 set0=0,3e,0ea95977 data=0/00000000 pc=0/00000000
-f274/f290.t9.bit7 get=0 set1=1,e4,0a62aeb2 set0=0,64,a5808aca data=0/00000000 pc=0/00000000
-f274/f290.t10.bit0 get=0 set1=1,df,fab1d538 set0=0,de,52a21e38 data=0/00000000 pc=0/00000000
-f274/f290.t10.bit7 get=0 set1=1,81,2c5c3af8 set0=0,01,fbee930e data=0/00000000 pc=0/00000000
-f274/f290.t11.bit0 get=1 set1=1,13,06323aee set0=0,12,9c079c3b data=1/92a04e58 pc=0/00000000
-f274/f290.t11.bit7 get=0 set1=1,be,c57224bf set0=0,3e,6dc0165f data=0/00000000 pc=0/00000000
-f274/f290.t12.bit0 get=0 set1=1,b5,8585016b set0=0,b4,e08ea83a data=0/00000000 pc=0/00000000
-f274/f290.t12.bit7 get=1 set1=1,b7,ce0c34cc set0=0,37,93b47f60 data=1/3604f83d pc=0/00000000
-f274/f290.t13.bit0 get=1 set1=1,99,a1f5e2d8 set0=0,98,0d9ca8ec data=1/9bfce663 pc=0/00000000
-f274/f290.t13.bit1 get=0 set1=1,47,d0d10720 set0=0,45,53729509 data=0/00000000 pc=0/00000000
-f274/f290.t13.bit2 get=0 set1=1,f5,9f7ad986 set0=0,f1,434cfb95 data=0/00000000 pc=0/00000000
-f274/f290.t13.bit3 get=1 set1=1,9d,b68b1a86 set0=0,95,d59658e1 data=1/e54d9ade pc=0/00000000
-f274/f290.t13.bit4 get=0 set1=1,59,9f7791e2 set0=0,49,594d152c data=0/00000000 pc=0/00000000
-f274/f290.t13.bit5 get=1 set1=1,f5,d5ce7fc0 set0=0,d5,82ca701d data=1/9391db4e pc=0/00000000
-f274/f290.t13.bit6 get=0 set1=1,e1,a46c8d8a set0=0,a1,0a649230 data=0/00000000 pc=0/00000000
-f274/f290.t13.bit7 get=0 set1=1,ce,d7fc2475 set0=0,4e,509d1d40 data=0/00000000 pc=0/00000000
-f274/f290.t14.bit0 get=1 set1=1,b1,53c752b5 set0=0,b0,a161e193 data=1/1179f0f8 pc=0/00000000
-f274/f290.t14.bit7 get=1 set1=1,9a,8cb5fbf1 set0=0,1a,0354ccf8 data=1/277aba0e pc=0/00000000
-f274/f290.t15.bit0 get=1 set1=1,c5,4e94a41d set0=0,c4,c61628fc data=1/6c41cafe pc=0/00000000
-f274/f290.t15.bit7 get=0 set1=1,87,be998a79 set0=0,07,fbf28995 data=0/00000000 pc=0/00000000
-f274/f290.t16.bit0 get=0 set1=1,7b,002e656d set0=0,7a,f0dfa295 data=0/00000000 pc=0/00000000
-f274/f290.t16.bit7 get=1 set1=1,8c,94b8b0f9 set0=0,0c,eb92eeb1 data=1/8f6c9513 pc=0/00000000
-f274/f290.t17.bit0 get=0 set1=1,f3,2dacab13 set0=0,f2,96e3cc1f data=0/00000000 pc=0/00000000
-f274/f290.t17.bit7 get=1 set1=1,bc,203eaabc set0=0,3c,ef962e46 data=1/e305bd1e pc=0/00000000
-f274/f290.t18.bit0 get=0 set1=1,21,2948dfd6 set0=0,20,82f4b150 data=0/00000000 pc=0/00000000
-f274/f290.t18.bit7 get=1 set1=1,a8,f8274706 set0=0,28,23362bb1 data=1/260f4080 pc=0/00000000
-f274/f290.t19.bit0 get=0 set1=1,a1,8eece573 set0=0,a0,c9a5df2d data=0/00000000 pc=0/00000000
-f274/f290.t19.bit7 get=1 set1=1,c6,ae303757 set0=0,46,d3caa7a0 data=1/c6b5147e pc=0/00000000
-f274/f290.t20.bit0 get=0 set1=1,bf,eb1922c4 set0=0,be,fa8d4e05 data=0/00000000 pc=0/00000000
-f274/f290.t20.bit7 get=1 set1=1,d5,0c2e257d set0=0,55,ab2568b0 data=1/6c6a1886 pc=0/00000000
-f274/f290.t21.bit0 get=0 set1=1,ed,814f85b7 set0=0,ec,3ee66b7c data=0/00000000 pc=0/00000000
-f274/f290.t21.bit7 get=0 set1=1,f8,7838ce7d set0=0,78,a947a3c4 data=0/00000000 pc=0/00000000
-f274/f290.t22.bit0 get=0 set1=1,d5,89cfdd91 set0=0,d4,b2dd20cc data=0/00000000 pc=0/00000000
-f274/f290.t22.bit7 get=0 set1=1,89,8020933d set0=0,09,be4e59ad data=0/00000000 pc=0/00000000
-f274/f290.t23.bit0 get=0 set1=1,cf,40b88f10 set0=0,ce,145cc9b1 data=0/00000000 pc=0/00000000
-f274/f290.t23.bit7 get=1 set1=1,c3,e9d33815 set0=0,43,f4dbfc6e data=1/0f5ad469 pc=0/00000000
-f274/f290.t24.bit0 get=1 set1=1,61,d90fff62 set0=0,60,a54dce8e data=1/429dc739 pc=0/00000000
-f274/f290.t24.bit7 get=0 set1=1,dc,06177c7c set0=0,5c,4978519b data=0/00000000 pc=0/00000000
-f274/f290.t25.bit0 get=1 set1=1,15,4070e22b set0=0,14,7a15dc50 data=1/5f456abd pc=0/00000000
-f274/f290.t25.bit7 get=1 set1=1,a8,2562671c set0=0,28,a0ed3e8c data=1/702a163a pc=0/00000000
-f274/f290.t26.bit0 get=1 set1=1,c1,cd918dcb set0=0,c0,f6a948d3 data=1/c0ea7a97 pc=0/00000000
-f274/f290.t26.bit1 get=1 set1=1,7b,d2e82022 set0=0,79,a499aa12 data=1/725771bf pc=0/00000000
-f274/f290.t26.bit2 get=1 set1=1,34,75d24b3d set0=0,30,99315f5d data=1/7d57888b pc=0/00000000
-f274/f290.t26.bit3 get=1 set1=1,ee,d2f98e24 set0=0,e6,d04ea0a5 data=1/12e7ff6a pc=0/00000000
-f274/f290.t26.bit4 get=0 set1=1,b7,3ec2cd40 set0=0,a7,3bac9042 data=0/00000000 pc=0/00000000
-f274/f290.t26.bit5 get=1 set1=1,60,f05f1c8d set0=0,40,fa83a689 data=1/2d52f9b7 pc=0/00000000
-f274/f290.t26.bit6 get=0 set1=1,5a,bd67a0db set0=0,1a,a8ded4d3 data=0/00000000 pc=0/00000000
-f274/f290.t26.bit7 get=1 set1=1,d3,9f34d619 set0=0,53,b4463e09 data=1/a9ecb869 pc=0/00000000
-f274/f290.t27.bit0 get=0 set1=1,23,6a42d68b set0=0,22,dc433920 data=0/00000000 pc=0/00000000
-f274/f290.t27.bit7 get=0 set1=1,e0,717f3027 set0=0,60,af26f818 data=0/00000000 pc=0/00000000
-f274/f290.t28.bit0 get=0 set1=1,4d,780a4b7c set0=0,4c,c64b5f61 data=0/00000000 pc=0/00000000
-f274/f290.t28.bit7 get=1 set1=1,e8,95d02e03 set0=0,68,b0d228ba data=1/bdf72bce pc=0/00000000
-f274/f290.t29.bit0 get=1 set1=1,65,e25800f7 set0=0,64,65cbf8cd data=1/07239f8b pc=0/00000000
-f274/f290.t29.bit7 get=0 set1=1,cd,a0726c67 set0=0,4d,00671b0f data=0/00000000 pc=0/00000000
-f274/f290.t30.bit0 get=0 set1=1,ab,c883d6c8 set0=0,aa,70982755 data=0/00000000 pc=0/00000000
-f274/f290.t30.bit7 get=1 set1=1,dc,babfbd27 set0=0,5c,042d771c data=1/90119974 pc=0/00000000
-f274/f290.t31.bit0 get=1 set1=1,9b,382c1641 set0=0,9a,f3fada3f data=1/c84671d2 pc=0/00000000
-f274/f290.t31.bit7 get=1 set1=1,9e,34b74f8e set0=0,1e,6f08b6d6 data=1/229336eb pc=0/00000000
-f274/f290.t32.bit0 get=0 set1=1,f7,7807d356 set0=0,f6,c0023204 data=0/00000000 pc=0/00000000
-f274/f290.t32.bit7 get=1 set1=1,bc,f6aaa752 set0=0,3c,47300ae9 data=1/d9923a29 pc=0/00000000
-f274/f290.t33.bit0 get=0 set1=1,c5,100df0e3 set0=0,c4,dbcee2e3 data=0/00000000 pc=0/00000000
-f274/f290.t33.bit7 get=1 set1=1,c3,396074e7 set0=0,43,6830b2bf data=1/53984e25 pc=0/00000000
-f274/f290.t34.bit0 get=1 set1=1,99,ece193be set0=0,98,6e75e532 data=1/9d496c9a pc=0/00000000
-f274/f290.t34.bit7 get=0 set1=1,b4,4b82e8a9 set0=0,34,05c3ce02 data=0/00000000 pc=0/00000000
-f274/f290.t35.bit0 get=0 set1=1,e7,629e98e6 set0=0,e6,8c18d630 data=0/00000000 pc=0/00000000
-f274/f290.t35.bit7 get=1 set1=1,97,25212e37 set0=0,17,6136d336 data=1/aafeea8a pc=0/00000000
-f274/f290.t36.bit0 get=1 set1=1,e3,c3a54e76 set0=0,e2,a2776659 data=1/18e12e81 pc=0/00000000
-f274/f290.t36.bit7 get=0 set1=1,95,6771aee7 set0=0,15,3b9a5088 data=0/00000000 pc=0/00000000
-f274/f290.t37.bit0 get=1 set1=1,83,afb0e39e set0=0,82,b89f8988 data=1/7f03c0fa pc=0/00000000
-f274/f290.t37.bit7 get=0 set1=1,c6,7dfe43d5 set0=0,46,3194691a data=0/00000000 pc=0/00000000
-f274/f290.t38.bit0 get=1 set1=1,69,15b6afd0 set0=0,68,61da983d data=1/80ec75fd pc=0/00000000
-f274/f290.t38.bit7 get=1 set1=1,a7,696dfaa8 set0=0,27,ea27c249 data=1/668f29fc pc=0/00000000
-f274/f290.t39.bit0 get=0 set1=1,db,d5c7d866 set0=0,da,9c265398 data=0/00000000 pc=0/00000000
-f274/f290.t39.bit1 get=1 set1=1,bb,d75b50e4 set0=0,b9,44984718 data=1/9aa93798 pc=0/00000000
-f274/f290.t39.bit2 get=1 set1=1,9c,dc3bc0f9 set0=0,98,20cce940 data=1/d6c027c6 pc=0/00000000
-f274/f290.t39.bit3 get=1 set1=1,7d,2bed69a5 set0=0,75,09723c96 data=1/087bb903 pc=0/00000000
-f274/f290.t39.bit4 get=1 set1=1,5f,67ce72a8 set0=0,4f,22f0d8ce data=1/ce7760b1 pc=0/00000000
-f274/f290.t39.bit5 get=0 set1=1,60,6e0797cc set0=0,40,e47ac300 data=0/00000000 pc=0/00000000
-f274/f290.t39.bit6 get=0 set1=1,61,3bea13d3 set0=0,21,f461bc0a data=0/00000000 pc=0/00000000
-f274/f290.t39.bit7 get=0 set1=1,82,20b4feb1 set0=0,02,64d2a742 data=0/00000000 pc=0/00000000
-f274/f290.t40.bit0 get=0 set1=1,23,810f8eb8 set0=0,22,78da8cdc data=0/00000000 pc=0/00000000
-f274/f290.t40.bit7 get=1 set1=1,af,856dbb8b set0=0,2f,b3033e45 data=1/6c6563cb pc=0/00000000
-f274/f290.t41.bit0 get=0 set1=1,e1,7e255a14 set0=0,e0,c4ba2537 data=0/00000000 pc=0/00000000
-f274/f290.t41.bit7 get=0 set1=1,e9,7ddb92e2 set0=0,69,5a7f0198 data=0/00000000 pc=0/00000000
-f274/f290.t42.bit0 get=1 set1=1,3f,c3ca5b8b set0=0,3e,435274cd data=1/0a870536 pc=0/00000000
-f274/f290.t42.bit7 get=0 set1=1,be,5d989bc5 set0=0,3e,ce845e2f data=0/00000000 pc=0/00000000
-f274/f290.t43.bit0 get=0 set1=1,fd,68e1bb7a set0=0,fc,6d6b929e data=0/00000000 pc=0/00000000
-f274/f290.t43.bit7 get=1 set1=1,b4,6176a29a set0=0,34,c9f15a59 data=1/a0e2f489 pc=0/00000000
-f274/f290.t44.bit0 get=0 set1=1,cd,639006d0 set0=0,cc,7b2a8122 data=0/00000000 pc=0/00000000
-f274/f290.t44.bit7 get=0 set1=1,be,65947b32 set0=0,3e,8eccbaf9 data=0/00000000 pc=0/00000000
-f274/f290.t45.bit0 get=0 set1=1,85,093dea5f set0=0,84,e250f118 data=0/00000000 pc=0/00000000
-f274/f290.t45.bit7 get=1 set1=1,9f,1f1e456a set0=0,1f,c3307a28 data=1/086fcfcc pc=0/00000000
-f274/f290.t46.bit0 get=0 set1=1,0b,019015b6 set0=0,0a,4781e19d data=0/00000000 pc=0/00000000
-f274/f290.t46.bit7 get=1 set1=1,bd,22ba9217 set0=0,3d,f3273860 data=1/623f3049 pc=0/00000000
-f274/f290.t47.bit0 get=0 set1=1,fb,0cc5203f set0=0,fa,ce0d1e6c data=0/00000000 pc=0/00000000
-f274/f290.t47.bit7 get=0 set1=1,9b,c8ee427b set0=0,1b,c70eb825 data=0/00000000 pc=0/00000000
-f274/f290.t48.bit0 get=0 set1=1,8b,59bcd436 set0=0,8a,1805e2e5 data=0/00000000 pc=0/00000000
-f274/f290.t48.bit7 get=1 set1=1,f7,143fbdb6 set0=0,77,a7216743 data=1/1912b219 pc=0/00000000
-f274/f290.t49.bit0 get=0 set1=1,07,b3797be1 set0=0,06,92975f50 data=0/00000000 pc=0/00000000
-f274/f290.t49.bit7 get=1 set1=1,b5,aa934cc8 set0=0,35,87fb4ed2 data=1/cb708a04 pc=0/00000000
-f274/f290.t50.bit0 get=1 set1=1,09,b45a05a1 set0=0,08,01220f74 data=1/4cc8eff6 pc=0/00000000
-f274/f290.t50.bit7 get=0 set1=1,a4,0ea846d8 set0=0,24,b77237a6 data=0/00000000 pc=0/00000000
-f274/f290.t51.bit0 get=0 set1=1,33,818ced3f set0=0,32,9fdb6a24 data=0/00000000 pc=0/00000000
-f274/f290.t51.bit7 get=1 set1=1,c4,6db4e77a set0=0,44,468e5eb3 data=1/7912faec pc=0/00000000
-f274/f290.t52.bit0 get=1 set1=1,0d,64a86171 set0=0,0c,7dd519cf data=1/2f747e68 pc=0/00000000
-f274/f290.t52.bit1 get=0 set1=1,0e,7bfc3c19 set0=0,0c,4906cd65 data=0/00000000 pc=0/00000000
-f274/f290.t52.bit2 get=0 set1=1,0f,b10ee491 set0=0,0b,d4fb0669 data=0/00000000 pc=0/00000000
-f274/f290.t52.bit3 get=1 set1=1,0a,161e1cb5 set0=0,02,ddf5d945 data=1/c8cc536f pc=0/00000000
-f274/f290.t52.bit4 get=0 set1=1,19,6a84b488 set0=0,09,26223929 data=0/00000000 pc=0/00000000
-f274/f290.t52.bit5 get=0 set1=1,28,ef881aab set0=0,08,76c501e9 data=0/00000000 pc=0/00000000
-f274/f290.t52.bit6 get=0 set1=1,47,c375d95c set0=0,07,2a9ee999 data=0/00000000 pc=0/00000000
-f274/f290.t52.bit7 get=0 set1=1,86,8508136e set0=0,06,8daf74a5 data=0/00000000 pc=0/00000000
-f274/f290.t53.bit0 get=0 set1=1,69,b2573015 set0=0,68,815b93e9 data=0/00000000 pc=0/00000000
-f274/f290.t53.bit7 get=0 set1=1,d4,17ecce19 set0=0,54,fd8b418f data=0/00000000 pc=0/00000000
-f274/f290.t54.bit0 get=1 set1=1,43,545a0053 set0=0,42,1436565c data=1/2b7023bd pc=0/00000000
-f274/f290.t54.bit7 get=0 set1=1,b1,bf13e39b set0=0,31,e6bd576e data=0/00000000 pc=0/00000000
-f274/f290.t55.bit0 get=1 set1=1,2b,717ff3bf set0=0,2a,84594b17 data=1/db7b32b9 pc=0/00000000
-f274/f290.t55.bit7 get=1 set1=1,d4,6083a5b5 set0=0,54,9985593e data=1/6cc66e82 pc=0/00000000
-f274/f290.t56.bit0 get=1 set1=1,95,1897bc31 set0=0,94,e9571d1e data=1/1802ce10 pc=0/00000000
-f274/f290.t56.bit7 get=0 set1=1,98,c194ca82 set0=0,18,260dff4a data=0/00000000 pc=0/00000000
-f274/f290.t57.bit0 get=1 set1=1,97,6461dae8 set0=0,96,280b6ad0 data=1/bcbcb79d pc=0/00000000
-f274/f290.t57.bit7 get=1 set1=1,81,6b5a17bd set0=0,01,8732a78d data=1/d2d7b17a pc=0/00000000
-f274/f290.t58.bit0 get=0 set1=1,0f,c298cb42 set0=0,0e,9ede20b3 data=0/00000000 pc=0/00000000
-f274/f290.t58.bit7 get=1 set1=1,da,da0f93ab set0=0,5a,4d77ea56 data=1/307f3fe1 pc=0/00000000
-f274/f290.t59.bit0 get=1 set1=1,19,a6bbbfe8 set0=0,18,f732651a data=1/e21d07fc pc=0/00000000
-f274/f290.t59.bit7 get=1 set1=1,90,dea28b71 set0=0,10,18f76c49 data=1/ecc68fce pc=0/00000000
-f274/f290.t60.bit0 get=1 set1=1,6d,2140366b set0=0,6c,ca352026 data=1/5ad5d0fb pc=0/00000000
-f274/f290.t60.bit7 get=1 set1=1,d1,bcb3e60a set0=0,51,6c9b5c48 data=1/02bd9cea pc=0/00000000
-f274/f290.t61.bit0 get=1 set1=1,ed,c0a79429 set0=0,ec,a58333c2 data=1/ed8a0b71 pc=0/00000000
-f274/f290.t61.bit7 get=0 set1=1,9e,35f6533d set0=0,1e,7fc94591 data=0/00000000 pc=0/00000000
+f274/f290.t0.bit0 get=0 set1=1,dd,023f80d9 set0=0,dc,e5507aab data=0/00000000 pc=0/00000000
+f274/f290.t0.bit1 get=1 set1=1,7e,7a690a3c set0=0,7c,6fc7f899 data=1/e5088c1e pc=0/00000000
+f274/f290.t0.bit2 get=0 set1=1,25,d28ed09d set0=0,21,f9d335d7 data=0/00000000 pc=0/00000000
+f274/f290.t0.bit3 get=0 set1=1,cb,a3031fb2 set0=0,c3,f5b8d526 data=0/00000000 pc=0/00000000
+f274/f290.t0.bit4 get=0 set1=1,76,cb0b8eba set0=0,66,667c1b92 data=0/00000000 pc=0/00000000
+f274/f290.t0.bit5 get=0 set1=1,29,9d0bbf11 set0=0,09,1c959300 data=0/00000000 pc=0/00000000
+f274/f290.t0.bit6 get=0 set1=1,eb,9c0a4b20 set0=0,ab,44471543 data=0/00000000 pc=0/00000000
+f274/f290.t0.bit7 get=0 set1=1,ce,79864c15 set0=0,4e,126df692 data=0/00000000 pc=0/00000000
+f274/f290.t1.bit0 get=1 set1=1,99,70b93cde set0=0,98,2da9bacd data=1/08dfb2de pc=0/00000000
+f274/f290.t1.bit7 get=1 set1=1,c6,696a18d7 set0=0,46,5524902a data=1/69b44d0d pc=0/00000000
+f274/f290.t2.bit0 get=0 set1=1,e5,0c0c5020 set0=0,e4,4b9cb419 data=0/00000000 pc=0/00000000
+f274/f290.t2.bit7 get=1 set1=1,eb,b6ada7da set0=0,6b,a7b804ad data=1/f3bb389b pc=0/00000000
+f274/f290.t3.bit0 get=0 set1=1,eb,14837261 set0=0,ea,f372a509 data=0/00000000 pc=0/00000000
+f274/f290.t3.bit7 get=1 set1=1,fb,2e1344a4 set0=0,7b,0aee7323 data=1/a4bc305e pc=0/00000000
+f274/f290.t4.bit0 get=0 set1=1,67,856c9441 set0=0,66,aeb7990f data=0/00000000 pc=0/00000000
+f274/f290.t4.bit7 get=0 set1=1,ac,f99ed356 set0=0,2c,ce353d0b data=0/00000000 pc=0/00000000
+f274/f290.t5.bit0 get=0 set1=1,ad,2fa223c5 set0=0,ac,937b0bb9 data=0/00000000 pc=0/00000000
+f274/f290.t5.bit7 get=0 set1=1,92,e3de5605 set0=0,12,51b3667d data=0/00000000 pc=0/00000000
+f274/f290.t6.bit0 get=0 set1=1,cb,73965aea set0=0,ca,764cdd57 data=0/00000000 pc=0/00000000
+f274/f290.t6.bit7 get=1 set1=1,be,2ba830d5 set0=0,3e,ab78e496 data=1/41f8a16c pc=0/00000000
+f274/f290.t7.bit0 get=1 set1=1,8f,a8bd9713 set0=0,8e,c1667c18 data=1/6108b2c7 pc=0/00000000
+f274/f290.t7.bit7 get=1 set1=1,bf,015465fa set0=0,3f,82781c13 data=1/dd6e31dd pc=0/00000000
+f274/f290.t8.bit0 get=0 set1=1,1b,f441cf35 set0=0,1a,3fb55797 data=0/00000000 pc=0/00000000
+f274/f290.t8.bit7 get=0 set1=1,88,a8903114 set0=0,08,e205a64c data=0/00000000 pc=0/00000000
+f274/f290.t9.bit0 get=0 set1=1,3f,f5144c65 set0=0,3e,49f67a31 data=0/00000000 pc=0/00000000
+f274/f290.t9.bit7 get=0 set1=1,e4,4d3d8df4 set0=0,64,e2dfa98c data=0/00000000 pc=0/00000000
+f274/f290.t10.bit0 get=0 set1=1,df,bdeef67e set0=0,de,15fd3d7e data=0/00000000 pc=0/00000000
+f274/f290.t10.bit7 get=0 set1=1,81,6b0319be set0=0,01,bcb1b048 data=0/00000000 pc=0/00000000
+f274/f290.t11.bit0 get=1 set1=1,13,416d19a8 set0=0,12,db58bf7d data=1/92a04e58 pc=0/00000000
+f274/f290.t11.bit7 get=0 set1=1,be,822d07f9 set0=0,3e,2a9f3519 data=0/00000000 pc=0/00000000
+f274/f290.t12.bit0 get=0 set1=1,b5,c2da222d set0=0,b4,a7d18b7c data=0/00000000 pc=0/00000000
+f274/f290.t12.bit7 get=1 set1=1,b7,8953178a set0=0,37,d4eb5c26 data=1/3604f83d pc=0/00000000
+f274/f290.t13.bit0 get=1 set1=1,99,e6aac19e set0=0,98,4ac38baa data=1/9bfce663 pc=0/00000000
+f274/f290.t13.bit1 get=0 set1=1,47,978e2466 set0=0,45,142db64f data=0/00000000 pc=0/00000000
+f274/f290.t13.bit2 get=0 set1=1,f5,d825fac0 set0=0,f1,0413d8d3 data=0/00000000 pc=0/00000000
+f274/f290.t13.bit3 get=1 set1=1,9d,f1d439c0 set0=0,95,92c97ba7 data=1/e54d9ade pc=0/00000000
+f274/f290.t13.bit4 get=0 set1=1,59,d828b2a4 set0=0,49,1e12366a data=0/00000000 pc=0/00000000
+f274/f290.t13.bit5 get=1 set1=1,f5,92915c86 set0=0,d5,c595535b data=1/9391db4e pc=0/00000000
+f274/f290.t13.bit6 get=0 set1=1,e1,e333aecc set0=0,a1,4d3bb176 data=0/00000000 pc=0/00000000
+f274/f290.t13.bit7 get=0 set1=1,ce,90a30733 set0=0,4e,17c23e06 data=0/00000000 pc=0/00000000
+f274/f290.t14.bit0 get=1 set1=1,b1,149871f3 set0=0,b0,e63ec2d5 data=1/1179f0f8 pc=0/00000000
+f274/f290.t14.bit7 get=1 set1=1,9a,cbead8b7 set0=0,1a,440befbe data=1/277aba0e pc=0/00000000
+f274/f290.t15.bit0 get=1 set1=1,c5,09cb875b set0=0,c4,81490bba data=1/6c41cafe pc=0/00000000
+f274/f290.t15.bit7 get=0 set1=1,87,f9c6a93f set0=0,07,bcadaad3 data=0/00000000 pc=0/00000000
+f274/f290.t16.bit0 get=0 set1=1,7b,4771462b set0=0,7a,b78081d3 data=0/00000000 pc=0/00000000
+f274/f290.t16.bit7 get=1 set1=1,8c,d3e793bf set0=0,0c,accdcdf7 data=1/8f6c9513 pc=0/00000000
+f274/f290.t17.bit0 get=0 set1=1,f3,6af38855 set0=0,f2,d1bcef59 data=0/00000000 pc=0/00000000
+f274/f290.t17.bit7 get=1 set1=1,bc,676189fa set0=0,3c,a8c90d00 data=1/e305bd1e pc=0/00000000
+f274/f290.t18.bit0 get=0 set1=1,21,6e17fc90 set0=0,20,c5ab9216 data=0/00000000 pc=0/00000000
+f274/f290.t18.bit7 get=1 set1=1,a8,bf786440 set0=0,28,646908f7 data=1/260f4080 pc=0/00000000
+f274/f290.t19.bit0 get=0 set1=1,a1,c9b3c635 set0=0,a0,8efafc6b data=0/00000000 pc=0/00000000
+f274/f290.t19.bit7 get=1 set1=1,c6,e96f1411 set0=0,46,949584e6 data=1/c6b5147e pc=0/00000000
+f274/f290.t20.bit0 get=0 set1=1,bf,ac460182 set0=0,be,bdd26d43 data=0/00000000 pc=0/00000000
+f274/f290.t20.bit7 get=1 set1=1,d5,4b71063b set0=0,55,ec7a4bf6 data=1/6c6a1886 pc=0/00000000
+f274/f290.t21.bit0 get=0 set1=1,ed,c610a6f1 set0=0,ec,79b9483a data=0/00000000 pc=0/00000000
+f274/f290.t21.bit7 get=0 set1=1,f8,3f67ed3b set0=0,78,ee188082 data=0/00000000 pc=0/00000000
+f274/f290.t22.bit0 get=0 set1=1,d5,ce90fed7 set0=0,d4,f582038a data=0/00000000 pc=0/00000000
+f274/f290.t22.bit7 get=0 set1=1,89,c77fb07b set0=0,09,f9117aeb data=0/00000000 pc=0/00000000
+f274/f290.t23.bit0 get=0 set1=1,cf,07e7ac56 set0=0,ce,5303eaf7 data=0/00000000 pc=0/00000000
+f274/f290.t23.bit7 get=1 set1=1,c3,ae8c1b53 set0=0,43,b384df28 data=1/0f5ad469 pc=0/00000000
+f274/f290.t24.bit0 get=1 set1=1,61,9e50dc24 set0=0,60,e212edc8 data=1/429dc739 pc=0/00000000
+f274/f290.t24.bit7 get=0 set1=1,dc,41485f3a set0=0,5c,0e2772dd data=0/00000000 pc=0/00000000
+f274/f290.t25.bit0 get=1 set1=1,15,072fc16d set0=0,14,3d4aff16 data=1/5f456abd pc=0/00000000
+f274/f290.t25.bit7 get=1 set1=1,a8,623d445a set0=0,28,e7b21dca data=1/702a163a pc=0/00000000
+f274/f290.t26.bit0 get=1 set1=1,c1,8aceae8d set0=0,c0,b1f66b95 data=1/c0ea7a97 pc=0/00000000
+f274/f290.t26.bit1 get=1 set1=1,7b,95b70364 set0=0,79,e3c68954 data=1/725771bf pc=0/00000000
+f274/f290.t26.bit2 get=1 set1=1,34,328d687b set0=0,30,de6e7c1b data=1/7d57888b pc=0/00000000
+f274/f290.t26.bit3 get=1 set1=1,ee,95a6ad62 set0=0,e6,971183e3 data=1/12e7ff6a pc=0/00000000
+f274/f290.t26.bit4 get=0 set1=1,b7,799dee06 set0=0,a7,7cf3b304 data=0/00000000 pc=0/00000000
+f274/f290.t26.bit5 get=1 set1=1,60,b7003fcb set0=0,40,bddc85cf data=1/2d52f9b7 pc=0/00000000
+f274/f290.t26.bit6 get=0 set1=1,5a,fa38839d set0=0,1a,ef81f795 data=0/00000000 pc=0/00000000
+f274/f290.t26.bit7 get=1 set1=1,d3,d86bf55f set0=0,53,f3191d4f data=1/a9ecb869 pc=0/00000000
+f274/f290.t27.bit0 get=0 set1=1,23,2d1df5cd set0=0,22,9b1c1a66 data=0/00000000 pc=0/00000000
+f274/f290.t27.bit7 get=0 set1=1,e0,36201361 set0=0,60,e879db5e data=0/00000000 pc=0/00000000
+f274/f290.t28.bit0 get=0 set1=1,4d,3f55683a set0=0,4c,81147c27 data=0/00000000 pc=0/00000000
+f274/f290.t28.bit7 get=1 set1=1,e8,d28f0d45 set0=0,68,f78d0bfc data=1/bdf72bce pc=0/00000000
+f274/f290.t29.bit0 get=1 set1=1,65,a50723b1 set0=0,64,2294db8b data=1/07239f8b pc=0/00000000
+f274/f290.t29.bit7 get=0 set1=1,cd,e72d4f21 set0=0,4d,47383849 data=0/00000000 pc=0/00000000
+f274/f290.t30.bit0 get=0 set1=1,ab,8fdcf58e set0=0,aa,37c70413 data=0/00000000 pc=0/00000000
+f274/f290.t30.bit7 get=1 set1=1,dc,fde09e61 set0=0,5c,4372545a data=1/90119974 pc=0/00000000
+f274/f290.t31.bit0 get=1 set1=1,9b,7f733507 set0=0,9a,b4a5f979 data=1/c84671d2 pc=0/00000000
+f274/f290.t31.bit7 get=1 set1=1,9e,73e86cc8 set0=0,1e,28579590 data=1/229336eb pc=0/00000000
+f274/f290.t32.bit0 get=0 set1=1,f7,3f58f010 set0=0,f6,875d1142 data=0/00000000 pc=0/00000000
+f274/f290.t32.bit7 get=1 set1=1,bc,b1f58414 set0=0,3c,006f29af data=1/d9923a29 pc=0/00000000
+f274/f290.t33.bit0 get=0 set1=1,c5,5752d3a5 set0=0,c4,9c91c1a5 data=0/00000000 pc=0/00000000
+f274/f290.t33.bit7 get=1 set1=1,c3,7e3f57a1 set0=0,43,2f6f91f9 data=1/53984e25 pc=0/00000000
+f274/f290.t34.bit0 get=1 set1=1,99,abbeb0f8 set0=0,98,292ac674 data=1/9d496c9a pc=0/00000000
+f274/f290.t34.bit7 get=0 set1=1,b4,0cddcbef set0=0,34,429ced44 data=0/00000000 pc=0/00000000
+f274/f290.t35.bit0 get=0 set1=1,e7,25c1bba0 set0=0,e6,cb47f576 data=0/00000000 pc=0/00000000
+f274/f290.t35.bit7 get=1 set1=1,97,627e0d71 set0=0,17,2669f070 data=1/aafeea8a pc=0/00000000
+f274/f290.t36.bit0 get=1 set1=1,e3,84fa6d30 set0=0,e2,e528451f data=1/18e12e81 pc=0/00000000
+f274/f290.t36.bit7 get=0 set1=1,95,202e8da1 set0=0,15,7cc573ce data=0/00000000 pc=0/00000000
+f274/f290.t37.bit0 get=1 set1=1,83,e8efc0d8 set0=0,82,ffc0aace data=1/7f03c0fa pc=0/00000000
+f274/f290.t37.bit7 get=0 set1=1,c6,3aa16093 set0=0,46,76cb4a5c data=0/00000000 pc=0/00000000
+f274/f290.t38.bit0 get=1 set1=1,69,52e98c96 set0=0,68,2685bb7b data=1/80ec75fd pc=0/00000000
+f274/f290.t38.bit7 get=1 set1=1,a7,2e32d9ee set0=0,27,ad78e10f data=1/668f29fc pc=0/00000000
+f274/f290.t39.bit0 get=0 set1=1,db,9298fb20 set0=0,da,db7970de data=0/00000000 pc=0/00000000
+f274/f290.t39.bit1 get=1 set1=1,bb,900473a2 set0=0,b9,03c7645e data=1/9aa93798 pc=0/00000000
+f274/f290.t39.bit2 get=1 set1=1,9c,9b64e3bf set0=0,98,6793ca06 data=1/d6c027c6 pc=0/00000000
+f274/f290.t39.bit3 get=1 set1=1,7d,6cb24ae3 set0=0,75,4e2d1fd0 data=1/087bb903 pc=0/00000000
+f274/f290.t39.bit4 get=1 set1=1,5f,209151ee set0=0,4f,65affb88 data=1/ce7760b1 pc=0/00000000
+f274/f290.t39.bit5 get=0 set1=1,60,2958b48a set0=0,40,a325e046 data=0/00000000 pc=0/00000000
+f274/f290.t39.bit6 get=0 set1=1,61,7cb53095 set0=0,21,b33e9f4c data=0/00000000 pc=0/00000000
+f274/f290.t39.bit7 get=0 set1=1,82,67ebddf7 set0=0,02,238d8404 data=0/00000000 pc=0/00000000
+f274/f290.t40.bit0 get=0 set1=1,23,c650adfe set0=0,22,3f85af9a data=0/00000000 pc=0/00000000
+f274/f290.t40.bit7 get=1 set1=1,af,c23298cd set0=0,2f,f45c1d03 data=1/6c6563cb pc=0/00000000
+f274/f290.t41.bit0 get=0 set1=1,e1,397a7952 set0=0,e0,83e50671 data=0/00000000 pc=0/00000000
+f274/f290.t41.bit7 get=0 set1=1,e9,3a84b1a4 set0=0,69,1d2022de data=0/00000000 pc=0/00000000
+f274/f290.t42.bit0 get=1 set1=1,3f,849578cd set0=0,3e,040d578b data=1/0a870536 pc=0/00000000
+f274/f290.t42.bit7 get=0 set1=1,be,1ac7b883 set0=0,3e,89db7d69 data=0/00000000 pc=0/00000000
+f274/f290.t43.bit0 get=0 set1=1,fd,2fbe983c set0=0,fc,2a34b1d8 data=0/00000000 pc=0/00000000
+f274/f290.t43.bit7 get=1 set1=1,b4,262981dc set0=0,34,8eae791f data=1/a0e2f489 pc=0/00000000
+f274/f290.t44.bit0 get=0 set1=1,cd,24cf2596 set0=0,cc,3c75a264 data=0/00000000 pc=0/00000000
+f274/f290.t44.bit7 get=0 set1=1,be,22cb5874 set0=0,3e,c99399bf data=0/00000000 pc=0/00000000
+f274/f290.t45.bit0 get=0 set1=1,85,4e62c919 set0=0,84,a50fd25e data=0/00000000 pc=0/00000000
+f274/f290.t45.bit7 get=1 set1=1,9f,5841662c set0=0,1f,846f596e data=1/086fcfcc pc=0/00000000
+f274/f290.t46.bit0 get=0 set1=1,0b,46cf36f0 set0=0,0a,00dec2db data=0/00000000 pc=0/00000000
+f274/f290.t46.bit7 get=1 set1=1,bd,65e5b151 set0=0,3d,b4781b26 data=1/623f3049 pc=0/00000000
+f274/f290.t47.bit0 get=0 set1=1,fb,4b9a0379 set0=0,fa,89523d2a data=0/00000000 pc=0/00000000
+f274/f290.t47.bit7 get=0 set1=1,9b,8fb1613d set0=0,1b,80519b63 data=0/00000000 pc=0/00000000
+f274/f290.t48.bit0 get=0 set1=1,8b,1ee3f770 set0=0,8a,5f5ac1a3 data=0/00000000 pc=0/00000000
+f274/f290.t48.bit7 get=1 set1=1,f7,53609ef0 set0=0,77,e07e4405 data=1/1912b219 pc=0/00000000
+f274/f290.t49.bit0 get=0 set1=1,07,f42658a7 set0=0,06,d5c87c16 data=0/00000000 pc=0/00000000
+f274/f290.t49.bit7 get=1 set1=1,b5,edcc6f8e set0=0,35,c0a46d94 data=1/cb708a04 pc=0/00000000
+f274/f290.t50.bit0 get=1 set1=1,09,f30526e7 set0=0,08,467d2c32 data=1/4cc8eff6 pc=0/00000000
+f274/f290.t50.bit7 get=0 set1=1,a4,49f7659e set0=0,24,f02d14e0 data=0/00000000 pc=0/00000000
+f274/f290.t51.bit0 get=0 set1=1,33,c6d3ce79 set0=0,32,d8844962 data=0/00000000 pc=0/00000000
+f274/f290.t51.bit7 get=1 set1=1,c4,2aebc43c set0=0,44,01d17df5 data=1/7912faec pc=0/00000000
+f274/f290.t52.bit0 get=1 set1=1,0d,23f74237 set0=0,0c,3a8a3a89 data=1/2f747e68 pc=0/00000000
+f274/f290.t52.bit1 get=0 set1=1,0e,3ca31f5f set0=0,0c,0e59ee23 data=0/00000000 pc=0/00000000
+f274/f290.t52.bit2 get=0 set1=1,0f,f651c7d7 set0=0,0b,93a4252f data=0/00000000 pc=0/00000000
+f274/f290.t52.bit3 get=1 set1=1,0a,51413ff3 set0=0,02,9aaafa03 data=1/c8cc536f pc=0/00000000
+f274/f290.t52.bit4 get=0 set1=1,19,2ddb97ce set0=0,09,617d1a6f data=0/00000000 pc=0/00000000
+f274/f290.t52.bit5 get=0 set1=1,28,a8d739ed set0=0,08,319a22af data=0/00000000 pc=0/00000000
+f274/f290.t52.bit6 get=0 set1=1,47,842afa1a set0=0,07,6dc1cadf data=0/00000000 pc=0/00000000
+f274/f290.t52.bit7 get=0 set1=1,86,c2573028 set0=0,06,caf057e3 data=0/00000000 pc=0/00000000
+f274/f290.t53.bit0 get=0 set1=1,69,f5081353 set0=0,68,c604b0af data=0/00000000 pc=0/00000000
+f274/f290.t53.bit7 get=0 set1=1,d4,50b3ed5f set0=0,54,bad462c9 data=0/00000000 pc=0/00000000
+f274/f290.t54.bit0 get=1 set1=1,43,13052315 set0=0,42,5369751a data=1/2b7023bd pc=0/00000000
+f274/f290.t54.bit7 get=0 set1=1,b1,f84cc0dd set0=0,31,a1e27428 data=0/00000000 pc=0/00000000
+f274/f290.t55.bit0 get=1 set1=1,2b,3620d0f9 set0=0,2a,c3066851 data=1/db7b32b9 pc=0/00000000
+f274/f290.t55.bit7 get=1 set1=1,d4,27dc86f3 set0=0,54,deda7a78 data=1/6cc66e82 pc=0/00000000
+f274/f290.t56.bit0 get=1 set1=1,95,5fc89f77 set0=0,94,ae083e58 data=1/1802ce10 pc=0/00000000
+f274/f290.t56.bit7 get=0 set1=1,98,86cbe9c4 set0=0,18,6152dc0c data=0/00000000 pc=0/00000000
+f274/f290.t57.bit0 get=1 set1=1,97,233ef9ae set0=0,96,6f544996 data=1/bcbcb79d pc=0/00000000
+f274/f290.t57.bit7 get=1 set1=1,81,2c0534fb set0=0,01,c06d84cb data=1/d2d7b17a pc=0/00000000
+f274/f290.t58.bit0 get=0 set1=1,0f,85c7e804 set0=0,0e,d98103f5 data=0/00000000 pc=0/00000000
+f274/f290.t58.bit7 get=1 set1=1,da,9d50b0ed set0=0,5a,0a28c910 data=1/307f3fe1 pc=0/00000000
+f274/f290.t59.bit0 get=1 set1=1,19,e1e49cae set0=0,18,b06d465c data=1/e21d07fc pc=0/00000000
+f274/f290.t59.bit7 get=1 set1=1,90,99fda837 set0=0,10,5fa84f0f data=1/ecc68fce pc=0/00000000
+f274/f290.t60.bit0 get=1 set1=1,6d,661f152d set0=0,6c,8d6a0360 data=1/5ad5d0fb pc=0/00000000
+f274/f290.t60.bit7 get=1 set1=1,d1,fbecc54c set0=0,51,2bc47f0e data=1/02bd9cea pc=0/00000000
+f274/f290.t61.bit0 get=1 set1=1,ed,87f8b76f set0=0,ec,e2dc1084 data=1/ed8a0b71 pc=0/00000000
+f274/f290.t61.bit7 get=0 set1=1,9e,72a9707b set0=0,1e,389666d7 data=0/00000000 pc=0/00000000
 f290.val3.bit2 flags=0c
 f290.val3.bit2 data=1/361f4e8d pc=0/00000000
 f390.d0.a6(type 60) hits=7 crc=c2eb6b98
@@ -988,406 +988,406 @@ f5f8.d2.type23 = 167
 f5f8.d2.type61 = 5
 f5f8.d2.all crc=1d56683f
 f5f8.type20 with item 0x50 weight 200 = 200 (200)
-f40c.0 a=80 b=280 reach=1 removed=1 before=95480c1a data=3/aa94bd64 pc=0/00000000 still=0
-f40c.1 a=121 b=3 reach=1 removed=1 before=00503de1 data=3/43081e54 pc=0/00000000 still=0
-f40c.2 a=331 b=187 reach=0 removed=0 before=92ee663e data=0/00000000 pc=0/00000000 still=0
-f40c.3 a=162 b=193 reach=1 removed=1 before=37b58964 data=3/73a7ceac pc=0/00000000 still=0
-f40c.4 a=128 b=129 reach=0 removed=0 before=7d51c0f5 data=0/00000000 pc=0/00000000 still=0
-f40c.5 a=306 b=104 reach=1 removed=1 before=8b8d2d94 data=3/cd121800 pc=0/00000000 still=0
-f40c.6 a=40 b=64 reach=1 removed=1 before=5e3fddd3 data=3/3f7b1af2 pc=0/00000000 still=0
-f40c.7 a=80 b=150 reach=1 removed=1 before=e5a8db18 data=3/42682989 pc=0/00000000 still=1
-f40c.8 a=314 b=242 reach=1 removed=1 before=f411f9cb data=3/a22f82a0 pc=0/00000000 still=0
-f40c.9 a=277 b=47 reach=0 removed=0 before=af8f15f3 data=0/00000000 pc=0/00000000 still=0
-f40c.10 a=35 b=202 reach=1 removed=1 before=df6635b1 data=3/1aa2edf7 pc=0/00000000 still=0
-f40c.11 a=103 b=37 reach=1 removed=1 before=185aa03f data=3/ccc7e6af pc=0/00000000 still=0
-f40c.12 a=29 b=94 reach=1 removed=1 before=832f400b data=3/262d5421 pc=0/00000000 still=0
-f40c.13 a=27 b=217 reach=1 removed=1 before=35279b8d data=3/55c4157d pc=0/00000000 still=0
-f40c.14 a=80 b=317 reach=0 removed=0 before=763b73fe data=0/00000000 pc=0/00000000 still=0
-f40c.15 a=212 b=192 reach=1 removed=1 before=e8eea0a5 data=3/43081e54 pc=0/00000000 still=0
-f40c.16 a=218 b=120 reach=1 removed=1 before=ccd4a366 data=3/5fbcf4d7 pc=0/00000000 still=0
-f40c.17 a=248 b=148 reach=1 removed=1 before=f372ddc5 data=3/9e07782e pc=0/00000000 still=0
-f40c.18 a=162 b=252 reach=1 removed=1 before=a3ffbf81 data=3/90c3f8a0 pc=0/00000000 still=1
-f40c.19 a=95 b=42 reach=0 removed=0 before=f43ce253 data=0/00000000 pc=0/00000000 still=0
-f40c.20 a=27 b=305 reach=1 removed=1 before=f6a1a774 data=3/09358cbb pc=0/00000000 still=0
-f40c.21 a=80 b=28 reach=1 removed=1 before=f7e3bd3a data=3/9d831e78 pc=0/00000000 still=0
-f40c.22 a=35 b=285 reach=1 removed=1 before=63a65969 data=3/1aa2edf7 pc=0/00000000 still=0
-f40c.23 a=306 b=60 reach=1 removed=1 before=5d10d133 data=3/fc8025fe pc=0/00000000 still=0
-f40c.24 a=154 b=3 reach=1 removed=1 before=f86dee8d data=3/c552ac73 pc=0/00000000 still=0
-f40c.25 a=142 b=322 reach=1 removed=1 before=88b805d5 data=3/8a2f228c pc=0/00000000 still=0
-f40c.26 a=134 b=68 reach=1 removed=1 before=b09b9823 data=3/6413bf62 pc=0/00000000 still=0
-f40c.27 a=326 b=284 reach=1 removed=1 before=12783929 data=3/1d3170d0 pc=0/00000000 still=0
-f40c.28 a=80 b=60 reach=1 removed=1 before=80710274 data=3/7eca3291 pc=0/00000000 still=0
-f40c.29 a=82 b=319 reach=0 removed=0 before=41a5afa2 data=0/00000000 pc=0/00000000 still=0
-f40c.30 a=277 b=186 reach=1 removed=1 before=6c253aa5 data=3/48c0d36e pc=0/00000000 still=0
-f40c.31 a=40 b=97 reach=1 removed=1 before=dc05da77 data=3/fd14169a pc=0/00000000 still=0
-f40c.32 a=50 b=78 reach=1 removed=1 before=4ffe4864 data=3/a09ec4be pc=0/00000000 still=0
-f40c.33 a=91 b=275 reach=1 removed=1 before=db07bf96 data=3/9ee3a17e pc=0/00000000 still=0
-f40c.34 a=56 b=74 reach=0 removed=0 before=ec43cfe7 data=0/00000000 pc=0/00000000 still=0
-f40c.35 a=80 b=149 reach=1 removed=1 before=0a727a4d data=3/c8c27889 pc=0/00000000 still=0
-f40c.36 a=43 b=100 reach=1 removed=1 before=bec012a2 data=3/02052579 pc=0/00000000 still=0
-f40c.37 a=274 b=109 reach=1 removed=1 before=cfe1b64d data=3/ac808014 pc=0/00000000 still=0
-f40c.38 a=82 b=68 reach=1 removed=1 before=1e11adbe data=3/340593c3 pc=0/00000000 still=0
-f40c.39 a=147 b=169 reach=0 removed=0 before=2b39c98a data=0/00000000 pc=0/00000000 still=0
-f40c.40 a=229 b=71 reach=1 removed=1 before=9d33e4ca data=3/8f17817a pc=0/00000000 still=0
-f40c.41 a=28 b=293 reach=1 removed=1 before=2d6ceb8d data=3/d7b49f70 pc=0/00000000 still=0
-f40c.42 a=80 b=151 reach=1 removed=1 before=567fef09 data=3/9d831e78 pc=0/00000000 still=0
-f40c.43 a=188 b=334 reach=1 removed=1 before=4df91be1 data=3/0f7d1468 pc=0/00000000 still=0
-f40c.44 a=43 b=248 reach=0 removed=0 before=3638c690 data=0/00000000 pc=0/00000000 still=0
-f40c.45 a=314 b=130 reach=1 removed=1 before=7078763e data=3/9c56b781 pc=0/00000000 still=0
-f40c.46 a=198 b=245 reach=1 removed=1 before=955ae6cb data=3/4f7fd37c pc=0/00000000 still=0
-f40c.47 a=25 b=48 reach=1 removed=1 before=373a198e data=3/fa4ea664 pc=0/00000000 still=0
-f40c.48 a=142 b=310 reach=1 removed=1 before=3c734b6f data=3/62d3b661 pc=0/00000000 still=0
-f40c.49 a=80 b=76 reach=0 removed=0 before=9ac512f2 data=0/00000000 pc=0/00000000 still=0
-f40c.50 a=314 b=153 reach=1 removed=1 before=90b96ef2 data=3/9c56b781 pc=0/00000000 still=0
-f40c.51 a=306 b=3 reach=1 removed=1 before=a52e2bcf data=3/98537ef1 pc=0/00000000 still=0
-f40c.52 a=292 b=226 reach=1 removed=1 before=60b7865a data=3/d6ffbfd7 pc=0/00000000 still=0
-f40c.53 a=9 b=2 reach=1 removed=1 before=6b2cd317 data=3/5d71fd3c pc=0/00000000 still=0
-f40c.54 a=121 b=293 reach=0 removed=0 before=3590b07b data=0/00000000 pc=0/00000000 still=0
-f40c.55 a=162 b=302 reach=1 removed=1 before=b834067e data=3/1aa568c2 pc=0/00000000 still=0
-f40c.56 a=80 b=133 reach=1 removed=1 before=b4fb5823 data=3/aa94bd64 pc=0/00000000 still=0
-f40c.57 a=277 b=181 reach=1 removed=1 before=47ffa8bf data=3/1969b877 pc=0/00000000 still=0
-f40c.58 a=95 b=301 reach=1 removed=1 before=8a0f7b3d data=3/7c331dc0 pc=0/00000000 still=0
-f40c.59 a=146 b=303 reach=0 removed=0 before=8552862e data=0/00000000 pc=0/00000000 still=0
-f40c.60 a=35 b=148 reach=1 removed=1 before=5ee5611a data=3/a5be4d83 pc=0/00000000 still=0
-f40c.61 a=212 b=306 reach=1 removed=1 before=f6f3b464 data=3/e6cd33d3 pc=0/00000000 still=0
-f40c.62 a=326 b=173 reach=1 removed=1 before=c8e4663c data=3/1d3170d0 pc=0/00000000 still=0
-f40c.63 a=80 b=19 reach=1 removed=1 before=6d8ee124 data=3/9d831e78 pc=0/00000000 still=0
-f40c.64 a=218 b=257 reach=0 removed=0 before=02d658b6 data=0/00000000 pc=0/00000000 still=0
-f40c.65 a=142 b=336 reach=1 removed=1 before=a07a0729 data=3/acf0a13c pc=0/00000000 still=0
-f40c.66 a=6 b=51 reach=1 removed=1 before=1c214f8b data=3/1969b877 pc=0/00000000 still=0
-f40c.67 a=14 b=15 reach=1 removed=1 before=a1aa86af data=3/9ee3a17e pc=0/00000000 still=0
-f40c.68 a=281 b=185 reach=1 removed=1 before=adfd6519 data=3/c388a2e1 pc=0/00000000 still=0
-f40c.69 a=6 b=192 reach=0 removed=0 before=1aa69f54 data=0/00000000 pc=0/00000000 still=0
-f40c.70 a=80 b=338 reach=1 removed=1 before=d3d3a9bb data=3/42682989 pc=0/00000000 still=0
-f40c.71 a=56 b=158 reach=1 removed=1 before=2cc0ba2e data=3/ab114f37 pc=0/00000000 still=0
-f40c.72 a=306 b=177 reach=1 removed=1 before=db4d27d2 data=3/12f92ff1 pc=0/00000000 still=0
-f40c.73 a=279 b=174 reach=1 removed=1 before=4a341d55 data=3/e3645b4a pc=0/00000000 still=0
-f40c.74 a=6 b=65 reach=0 removed=0 before=f30840b6 data=0/00000000 pc=0/00000000 still=0
-f40c.75 a=291 b=295 reach=1 removed=1 before=4f85fd3b data=3/f9bdd6b9 pc=0/00000000 still=0
-f40c.76 a=9 b=87 reach=1 removed=1 before=ecfe991a data=3/61f9c1df pc=0/00000000 still=0
-f40c.77 a=80 b=161 reach=1 removed=1 before=941465be data=3/c8c27889 pc=0/00000000 still=0
-f40c.78 a=331 b=102 reach=1 removed=1 before=1a1fb310 data=3/9e6b7f21 pc=0/00000000 still=0
-f40c.79 a=207 b=256 reach=0 removed=0 before=aaa9a417 data=0/00000000 pc=0/00000000 still=0
-f40c.80 a=142 b=85 reach=1 removed=1 before=6fd185d9 data=3/6a77a0bc pc=0/00000000 still=0
-f40c.81 a=14 b=306 reach=1 removed=1 before=1140e0bd data=3/77492fbb pc=0/00000000 still=0
-f40c.82 a=264 b=219 reach=1 removed=1 before=2a36bd03 data=3/69e31fa3 pc=0/00000000 still=0
-f40c.83 a=279 b=250 reach=1 removed=1 before=2d2f1911 data=3/f0831b2e pc=0/00000000 still=0
-f40c.84 a=80 b=80 reach=1 removed=0 before=d9f77c1b data=0/00000000 pc=0/00000000 still=1
-f40c.85 a=207 b=107 reach=1 removed=1 before=e2170b3a data=3/82513cfb pc=0/00000000 still=0
-f40c.86 a=268 b=211 reach=1 removed=1 before=239e71da data=3/137dc52b pc=0/00000000 still=0
-f40c.87 a=25 b=313 reach=1 removed=1 before=f10c9e50 data=3/b6210526 pc=0/00000000 still=0
-f40c.88 a=221 b=270 reach=1 removed=1 before=9eb6a46b data=3/1d3170d0 pc=0/00000000 still=0
-f40c.89 a=97 b=98 reach=0 removed=0 before=91f8bc02 data=0/00000000 pc=0/00000000 still=0
-f40c.90 a=162 b=265 reach=1 removed=1 before=2ce05cba data=3/a5b9c8b6 pc=0/00000000 still=0
-f40c.91 a=80 b=107 reach=1 removed=1 before=f64c87a0 data=3/c8c27889 pc=0/00000000 still=0
-f40c.92 a=128 b=35 reach=1 removed=1 before=b46fcc4f data=3/08fb6dfb pc=0/00000000 still=0
-f40c.93 a=331 b=241 reach=1 removed=1 before=fbd149ac data=3/140def43 pc=0/00000000 still=0
-f40c.94 a=80 b=137 reach=0 removed=0 before=b356c209 data=0/00000000 pc=0/00000000 still=0
-f40c.95 a=57 b=225 reach=1 removed=1 before=3fd63f52 data=3/18470fdd pc=0/00000000 still=0
-f40c.96 a=188 b=24 reach=1 removed=1 before=2553e6e6 data=3/12f92ff1 pc=0/00000000 still=0
-f40c.97 a=291 b=36 reach=1 removed=1 before=33e9eccf data=3/f0831b2e pc=0/00000000 still=0
-f40c.98 a=80 b=315 reach=1 removed=1 before=a2ba6dad data=3/974a9baf pc=0/00000000 still=0
-f40c.99 a=57 b=274 reach=0 removed=0 before=1a136b26 data=0/00000000 pc=0/00000000 still=0
-f40c.100 a=121 b=273 reach=1 removed=1 before=57a65482 data=3/c96e8e36 pc=0/00000000 still=0
-f40c.101 a=128 b=30 reach=1 removed=1 before=0f91bc4b data=3/8b6ff16c pc=0/00000000 still=0
-f40c.102 a=321 b=16 reach=1 removed=1 before=18ccd0aa data=3/1ab99b82 pc=0/00000000 still=0
-f40c.103 a=75 b=228 reach=1 removed=1 before=1e032738 data=3/5abf366d pc=0/00000000 still=0
-f40c.104 a=290 b=124 reach=0 removed=0 before=f17dec73 data=0/00000000 pc=0/00000000 still=0
-f40c.105 a=80 b=98 reach=1 removed=1 before=e11429c9 data=3/a230abb9 pc=0/00000000 still=0
-f40c.106 a=212 b=10 reach=1 removed=1 before=f6566ad2 data=3/fc14be20 pc=0/00000000 still=0
-f40c.107 a=209 b=181 reach=1 removed=1 before=4a54c3c4 data=3/aa4621cb pc=0/00000000 still=0
-f40c.108 a=306 b=252 reach=1 removed=1 before=1a4c54f0 data=3/0f7d1468 pc=0/00000000 still=1
-f40c.109 a=212 b=193 reach=1 removed=1 before=b49056f2 data=3/bb37651d pc=0/00000000 still=0
-f40c.110 a=312 b=311 reach=1 removed=1 before=0852b444 data=3/e00ca5af pc=0/00000000 still=0
-f40c.111 a=108 b=113 reach=1 removed=1 before=036507bc data=3/bcdb342a pc=0/00000000 still=0
-f40c.112 a=80 b=257 reach=1 removed=1 before=64cdd7bc data=3/42682989 pc=0/00000000 still=0
-f40c.113 a=312 b=30 reach=1 removed=1 before=ab5a4638 data=3/13f19439 pc=0/00000000 still=0
-f40c.114 a=27 b=169 reach=0 removed=0 before=691d5a40 data=0/00000000 pc=0/00000000 still=0
-f40c.115 a=282 b=223 reach=1 removed=1 before=e8f07689 data=3/46480244 pc=0/00000000 still=0
-f40c.116 a=80 b=259 reach=1 removed=1 before=e527335a data=3/9d831e78 pc=0/00000000 still=0
-f40c.117 a=326 b=69 reach=1 removed=1 before=02a14c39 data=3/8521aeb8 pc=0/00000000 still=0
-f40c.118 a=56 b=310 reach=1 removed=1 before=f745f6ea data=3/73a7ceac pc=0/00000000 still=0
-f40c.119 a=80 b=67 reach=0 removed=0 before=a695c0ce data=0/00000000 pc=0/00000000 still=0
-f40c.120 a=91 b=238 reach=1 removed=1 before=0e872324 data=3/28c1cc9d pc=0/00000000 still=0
-f40c.121 a=75 b=85 reach=1 removed=1 before=cf397015 data=3/77f4ff06 pc=0/00000000 still=0
-f40c.122 a=14 b=48 reach=1 removed=1 before=929bac4f data=3/42331fad pc=0/00000000 still=0
-f40c.123 a=120 b=269 reach=1 removed=1 before=cfdc4a45 data=3/be15c17a pc=0/00000000 still=0
-f40c.124 a=147 b=274 reach=0 removed=0 before=2706f0f0 data=0/00000000 pc=0/00000000 still=0
-f40c.125 a=57 b=337 reach=1 removed=1 before=dc536d5b data=3/4e7f13cc pc=0/00000000 still=0
-f40c.126 a=80 b=337 reach=1 removed=1 before=f7fd9518 data=3/974a9baf pc=0/00000000 still=0
-f40c.127 a=95 b=333 reach=1 removed=1 before=ab982130 data=3/7c331dc0 pc=0/00000000 still=0
-f40c.128 a=292 b=122 reach=1 removed=1 before=e8d2e71b data=3/42331fad pc=0/00000000 still=0
-f40c.129 a=50 b=45 reach=0 removed=0 before=542b7e54 data=0/00000000 pc=0/00000000 still=0
-f40c.130 a=279 b=42 reach=1 removed=1 before=4a6d8409 data=3/46a176cd pc=0/00000000 still=0
-f40c.131 a=288 b=67 reach=1 removed=1 before=afaa830c data=3/36f3a71f pc=0/00000000 still=1
-f40c.132 a=279 b=96 reach=1 removed=1 before=08ebe79c data=3/1a50ef0b pc=0/00000000 still=0
-f40c.133 a=80 b=15 reach=1 removed=1 before=23fcf321 data=3/03899709 pc=0/00000000 still=0
-f40c.134 a=95 b=332 reach=0 removed=0 before=91c5a283 data=0/00000000 pc=0/00000000 still=0
-f40c.135 a=95 b=143 reach=1 removed=1 before=56751427 data=3/1f7131c7 pc=0/00000000 still=0
-f40c.136 a=9 b=17 reach=1 removed=1 before=fe8a9ba5 data=3/c43cec58 pc=0/00000000 still=0
-f40c.137 a=221 b=93 reach=1 removed=1 before=4784f257 data=3/8521aeb8 pc=0/00000000 still=0
-f40c.138 a=232 b=208 reach=1 removed=1 before=b119f291 data=3/fa4ea664 pc=0/00000000 still=0
-f40c.139 a=162 b=150 reach=0 removed=0 before=b70412a5 data=0/00000000 pc=0/00000000 still=0
-f40c.140 a=80 b=168 reach=1 removed=1 before=cf5434e8 data=3/aa94bd64 pc=0/00000000 still=0
-f40c.141 a=35 b=290 reach=1 removed=1 before=94ebd412 data=3/ac808014 pc=0/00000000 still=0
-f40c.142 a=120 b=147 reach=1 removed=1 before=6f86d368 data=3/efbb25eb pc=0/00000000 still=0
-f40c.143 a=123 b=140 reach=1 removed=1 before=48537b2a data=3/673b3526 pc=0/00000000 still=0
-f40c.144 a=232 b=126 reach=0 removed=0 before=cacb6898 data=0/00000000 pc=0/00000000 still=0
-f40c.145 a=227 b=303 reach=0 removed=0 before=dfd1b443 data=0/00000000 pc=0/00000000 still=0
-f40c.146 a=218 b=275 reach=1 removed=1 before=3715527f data=3/5fbcf4d7 pc=0/00000000 still=0
-f40c.147 a=80 b=64 reach=1 removed=1 before=69a215b6 data=3/c17287be pc=0/00000000 still=0
-f40c.148 a=27 b=141 reach=1 removed=1 before=ed2dad62 data=3/beafc2c3 pc=0/00000000 still=1
-f40c.149 a=229 b=245 reach=0 removed=0 before=77657f55 data=0/00000000 pc=0/00000000 still=0
-f40c.150 a=230 b=14 reach=1 removed=1 before=542924c4 data=3/72dcb1c8 pc=0/00000000 still=0
-f40c.151 a=218 b=118 reach=1 removed=1 before=90fbb55a data=3/45e09ea0 pc=0/00000000 still=0
-f40c.152 a=43 b=309 reach=1 removed=1 before=a1cdd27f data=3/69e31fa3 pc=0/00000000 still=0
-f40c.153 a=232 b=189 reach=1 removed=1 before=3d26a99c data=3/835b3530 pc=0/00000000 still=0
-f40c.154 a=80 b=111 reach=0 removed=0 before=136941bd data=0/00000000 pc=0/00000000 still=0
-f40c.155 a=264 b=284 reach=1 removed=1 before=d9fd57d5 data=3/cc263224 pc=0/00000000 still=0
-f40c.156 a=108 b=209 reach=1 removed=1 before=b4c5be4f data=3/805308c9 pc=0/00000000 still=0
-f40c.157 a=290 b=30 reach=1 removed=1 before=94fbf06f data=3/cd0fd5aa pc=0/00000000 still=0
-f40c.158 a=314 b=141 reach=1 removed=1 before=99e40734 data=3/a0124a00 pc=0/00000000 still=0
-f40c.159 a=330 b=24 reach=0 removed=0 before=f7829586 data=0/00000000 pc=0/00000000 still=0
-f40c.160 a=321 b=36 reach=1 removed=1 before=00737e43 data=3/4ff8fd73 pc=0/00000000 still=0
-f40c.161 a=80 b=15 reach=1 removed=1 before=bcc13855 data=3/aa94bd64 pc=0/00000000 still=0
-f40c.162 a=81 b=261 reach=1 removed=1 before=b68eb5c0 data=3/18470fdd pc=0/00000000 still=0
-f40c.163 a=75 b=11 reach=1 removed=1 before=806fd4cc data=3/7eca3291 pc=0/00000000 still=0
-f40c.164 a=95 b=22 reach=0 removed=0 before=908da800 data=0/00000000 pc=0/00000000 still=0
-f40c.165 a=314 b=15 reach=1 removed=1 before=f6ac422f data=3/8fb1f7e5 pc=0/00000000 still=0
-f40c.166 a=230 b=44 reach=1 removed=1 before=c49ec34b data=3/f876e0c8 pc=0/00000000 still=0
-f40c.167 a=154 b=69 reach=1 removed=1 before=c1f62176 data=3/cf4acfa0 pc=0/00000000 still=0
-f40c.168 a=80 b=256 reach=1 removed=1 before=e07d5362 data=3/974a9baf pc=0/00000000 still=0
-f40c.169 a=9 b=21 reach=0 removed=0 before=1e0e2755 data=0/00000000 pc=0/00000000 still=0
-f40c.170 a=292 b=273 reach=1 removed=1 before=f6f53540 data=3/69e31fa3 pc=0/00000000 still=0
-f40c.171 a=162 b=169 reach=1 removed=1 before=c665a943 data=3/1aa568c2 pc=0/00000000 still=0
-f40c.172 a=134 b=251 reach=1 removed=1 before=a2c32c64 data=3/77f4ff06 pc=0/00000000 still=0
-f40c.173 a=306 b=141 reach=1 removed=1 before=0b2de76a data=3/12f92ff1 pc=0/00000000 still=0
-f40c.174 a=248 b=119 reach=0 removed=0 before=99acd4f9 data=0/00000000 pc=0/00000000 still=0
-f40c.175 a=80 b=108 reach=0 removed=0 before=a30ee7b0 data=0/00000000 pc=0/00000000 still=0
-f40c.176 a=292 b=73 reach=1 removed=1 before=c7a4078e data=3/69e31fa3 pc=0/00000000 still=0
-f40c.177 a=291 b=79 reach=1 removed=1 before=343a9169 data=3/f9bdd6b9 pc=0/00000000 still=0
-f40c.178 a=25 b=294 reach=1 removed=1 before=02eb0921 data=3/5f8b8be3 pc=0/00000000 still=0
-f40c.179 a=312 b=259 reach=0 removed=0 before=3ed0b6a1 data=0/00000000 pc=0/00000000 still=0
-f40c.180 a=230 b=211 reach=1 removed=1 before=38941e81 data=3/dea96378 pc=0/00000000 still=0
-f40c.181 a=288 b=295 reach=1 removed=1 before=40e9c88c data=3/03899709 pc=0/00000000 still=0
-f40c.182 a=80 b=73 reach=1 removed=1 before=212722a6 data=3/64b7aa39 pc=0/00000000 still=0
-f40c.183 a=324 b=196 reach=1 removed=1 before=3dff461d data=3/cd6d1283 pc=0/00000000 still=0
-f40c.184 a=103 b=22 reach=0 removed=0 before=72f78dfc data=0/00000000 pc=0/00000000 still=0
-f40c.185 a=281 b=170 reach=1 removed=1 before=c1135ab4 data=3/ba9d31b5 pc=0/00000000 still=0
-f40c.186 a=221 b=338 reach=1 removed=1 before=0db77ef8 data=3/b05b9eae pc=0/00000000 still=0
-f40c.187 a=232 b=238 reach=0 removed=0 before=306ce439 data=0/00000000 pc=0/00000000 still=0
-f40c.188 a=82 b=337 reach=1 removed=1 before=6d332dc8 data=3/beafc2c3 pc=0/00000000 still=0
-f40c.189 a=80 b=40 reach=0 removed=0 before=ba9c5dd2 data=0/00000000 pc=0/00000000 still=0
-f40c.190 a=324 b=8 reach=1 removed=1 before=f3da5224 data=3/ac870521 pc=0/00000000 still=0
-f40c.191 a=56 b=107 reach=1 removed=1 before=208781ee data=3/2885d3a0 pc=0/00000000 still=0
-f40c.192 a=268 b=173 reach=1 removed=1 before=549d079f data=3/137dc52b pc=0/00000000 still=0
-f40c.193 a=281 b=310 reach=1 removed=1 before=097fe508 data=3/5d13666e pc=0/00000000 still=0
-f40c.194 a=22 b=61 reach=0 removed=0 before=f06480a4 data=0/00000000 pc=0/00000000 still=0
-f40c.195 a=232 b=47 reach=1 removed=1 before=e535f89b data=3/5f8b8be3 pc=0/00000000 still=0
-f40c.196 a=80 b=186 reach=1 removed=1 before=d6e59c87 data=3/64b7aa39 pc=0/00000000 still=0
-f40c.197 a=35 b=286 reach=1 removed=1 before=1adf2f5e data=3/ac808014 pc=0/00000000 still=0
-f40c.198 a=290 b=205 reach=1 removed=1 before=af764da8 data=3/1969b877 pc=0/00000000 still=0
-f40c.199 a=120 b=300 reach=0 removed=0 before=b370decc data=0/00000000 pc=0/00000000 still=0
-f40c.200 a=27 b=331 reach=1 removed=1 before=3504668d data=3/09358cbb pc=0/00000000 still=0
-f40c.201 a=27 b=97 reach=1 removed=1 before=f0e781a6 data=3/5f0d90aa pc=0/00000000 still=0
-f40c.202 a=188 b=2 reach=1 removed=1 before=836a7be3 data=3/98537ef1 pc=0/00000000 still=0
-f40c.203 a=80 b=296 reach=1 removed=1 before=01ae53ee data=3/9d831e78 pc=0/00000000 still=0
-f40c.204 a=146 b=232 reach=0 removed=0 before=e6d2727b data=0/00000000 pc=0/00000000 still=0
-f40c.205 a=218 b=206 reach=1 removed=1 before=732c1a77 data=3/79a46321 pc=0/00000000 still=0
-f40c.206 a=154 b=226 reach=1 removed=1 before=54b78451 data=3/5607dec4 pc=0/00000000 still=0
-f40c.207 a=113 b=295 reach=1 removed=1 before=37cca472 data=3/15089f33 pc=0/00000000 still=0
-f40c.208 a=40 b=152 reach=1 removed=1 before=c8ba0e1f data=3/9abe3775 pc=0/00000000 still=0
-f40c.209 a=118 b=69 reach=0 removed=0 before=ba706cdc data=0/00000000 pc=0/00000000 still=0
-f40c.210 a=80 b=277 reach=1 removed=1 before=3e440b88 data=3/aa94bd64 pc=0/00000000 still=0
-f40c.211 a=134 b=37 reach=1 removed=1 before=cd22116c data=3/fd5eae06 pc=0/00000000 still=0
-f40c.212 a=162 b=197 reach=1 removed=1 before=be670a4c data=3/a5b9c8b6 pc=0/00000000 still=0
-f40c.213 a=56 b=236 reach=1 removed=1 before=fb4079f6 data=3/73a7ceac pc=0/00000000 still=0
-f40c.214 a=282 b=168 reach=0 removed=0 before=c70bc06f data=0/00000000 pc=0/00000000 still=0
-f40c.215 a=108 b=124 reach=1 removed=1 before=249eda1c data=3/0a3598ab pc=0/00000000 still=0
-f40c.216 a=230 b=255 reach=1 removed=1 before=278f4b2b data=2/6793ef8f pc=0/00000000 still=0
-f40c.217 a=80 b=200 reach=1 removed=1 before=a8435a75 data=3/9d831e78 pc=0/00000000 still=0
-f40c.218 a=274 b=80 reach=0 removed=0 before=a7d55a1a data=0/00000000 pc=0/00000000 still=0
-f40c.219 a=118 b=87 reach=0 removed=0 before=31e7010f data=0/00000000 pc=0/00000000 still=0
-f40c.220 a=330 b=38 reach=1 removed=1 before=c94cf9ee data=3/ac870521 pc=0/00000000 still=0
-f40c.221 a=330 b=328 reach=1 removed=1 before=34a7453b data=3/bf604545 pc=0/00000000 still=0
-f40c.222 a=123 b=228 reach=1 removed=1 before=c69b5f6f data=3/673b3526 pc=0/00000000 still=0
-f40c.223 a=110 b=150 reach=1 removed=1 before=7bf58af7 data=3/a9394427 pc=0/00000000 still=0
-f40c.224 a=80 b=177 reach=0 removed=0 before=1138924a data=0/00000000 pc=0/00000000 still=0
-f40c.225 a=43 b=155 reach=1 removed=1 before=61f8d1af data=3/e3858fc1 pc=0/00000000 still=1
-f40c.226 a=232 b=267 reach=1 removed=1 before=6bd982cc data=3/b6210526 pc=0/00000000 still=0
-f40c.227 a=97 b=0 reach=1 removed=1 before=e972105a data=3/3b268cf9 pc=0/00000000 still=0
-f40c.228 a=82 b=176 reach=1 removed=1 before=d009a6ab data=3/beafc2c3 pc=0/00000000 still=0
-f40c.229 a=80 b=309 reach=0 removed=0 before=9845427d data=0/00000000 pc=0/00000000 still=0
-f40c.230 a=264 b=205 reach=1 removed=1 before=8bc21287 data=3/35128665 pc=0/00000000 still=0
-f40c.231 a=80 b=173 reach=1 removed=1 before=403d2e81 data=3/a22f82a0 pc=0/00000000 still=1
-f40c.232 a=75 b=99 reach=1 removed=1 before=2c347972 data=3/fd5eae06 pc=0/00000000 still=0
-f40c.233 a=50 b=297 reach=1 removed=1 before=29153c5e data=3/664d8f66 pc=0/00000000 still=0
-f40c.234 a=142 b=204 reach=1 removed=1 before=ec4e3163 data=3/1aa2edf7 pc=0/00000000 still=0
-f40c.235 a=118 b=188 reach=1 removed=1 before=ac63cdff data=3/c0b4f2fb pc=0/00000000 still=0
-f40c.236 a=22 b=56 reach=1 removed=1 before=8100adff data=3/2228a831 pc=0/00000000 still=0
-f40c.237 a=22 b=62 reach=1 removed=1 before=7a84f606 data=3/d1d599a7 pc=0/00000000 still=0
-f40c.238 a=80 b=254 reach=1 removed=1 before=36bf344b data=3/c17287be pc=0/00000000 still=0
-f40c.239 a=123 b=173 reach=0 removed=0 before=e6599ee4 data=0/00000000 pc=0/00000000 still=0
-f40c.240 a=321 b=30 reach=1 removed=1 before=1d4cf3bc data=3/46480244 pc=0/00000000 still=0
-f40c.241 a=171 b=285 reach=1 removed=1 before=c20cf77f data=3/d38f9eb3 pc=0/00000000 still=0
-f40c.242 a=43 b=308 reach=1 removed=1 before=b5d0d1d8 data=3/cc263224 pc=0/00000000 still=0
-f40c.243 a=28 b=148 reach=1 removed=1 before=398e7a1c data=3/e2ceaf66 pc=0/00000000 still=0
-f40c.244 a=108 b=52 reach=0 removed=0 before=e9cad803 data=0/00000000 pc=0/00000000 still=0
-f40c.245 a=80 b=11 reach=1 removed=1 before=6688eaf4 data=3/a230abb9 pc=0/00000000 still=0
-f40c.246 a=146 b=270 reach=1 removed=1 before=43793183 data=3/bb97dcd9 pc=0/00000000 still=0
-f40c.247 a=290 b=76 reach=1 removed=1 before=a3d4a432 data=3/68caf82d pc=0/00000000 still=0
-f40c.248 a=306 b=16 reach=1 removed=1 before=4a21d0aa data=3/12f92ff1 pc=0/00000000 still=0
-f40c.249 a=321 b=64 reach=0 removed=0 before=176c4f8c data=0/00000000 pc=0/00000000 still=0
-f40c.250 a=232 b=191 reach=1 removed=1 before=d24f7375 data=3/835b3530 pc=0/00000000 still=0
-f40c.251 a=203 b=323 reach=1 removed=1 before=6201fb33 data=3/2c9c5a96 pc=0/00000000 still=0
-f40c.252 a=80 b=113 reach=1 removed=1 before=3acc97bc data=3/42682989 pc=0/00000000 still=0
-f40c.253 a=25 b=195 reach=1 removed=1 before=a069810b data=3/835b3530 pc=0/00000000 still=0
-f40c.254 a=81 b=330 reach=0 removed=0 before=afd0b95b data=0/00000000 pc=0/00000000 still=0
-f40c.255 a=232 b=323 reach=1 removed=1 before=dcd9080f data=3/5f8b8be3 pc=0/00000000 still=0
-f40c.256 a=281 b=96 reach=1 removed=1 before=1d8eae7c data=3/c388a2e1 pc=0/00000000 still=0
-f40c.257 a=118 b=300 reach=1 removed=1 before=1966da13 data=3/95f5940a pc=0/00000000 still=0
-f40c.258 a=9 b=85 reach=1 removed=1 before=e14bda47 data=3/5d71fd3c pc=0/00000000 still=0
-f40c.259 a=80 b=47 reach=0 removed=0 before=9fa40dc0 data=0/00000000 pc=0/00000000 still=0
-f40c.260 a=188 b=11 reach=1 removed=1 before=f7565f09 data=3/c9fa15e8 pc=0/00000000 still=0
-f40c.261 a=147 b=240 reach=1 removed=1 before=29efb469 data=3/835b3530 pc=0/00000000 still=0
-f40c.262 a=80 b=175 reach=1 removed=1 before=8670019a data=3/aa94bd64 pc=0/00000000 still=0
-f40c.263 a=264 b=255 reach=1 removed=1 before=05ff8226 data=2/2a1e090f pc=0/00000000 still=0
-f40c.264 a=29 b=69 reach=0 removed=0 before=f20f7c26 data=0/00000000 pc=0/00000000 still=0
-f40c.265 a=145 b=166 reach=1 removed=1 before=f0dfc279 data=3/44b06db0 pc=0/00000000 still=0
-f40c.266 a=80 b=124 reach=1 removed=1 before=d4075d42 data=3/64b7aa39 pc=0/00000000 still=0
-f40c.267 a=248 b=145 reach=1 removed=1 before=0c3f46be data=3/74d48c0b pc=0/00000000 still=0
-f40c.268 a=120 b=152 reach=1 removed=1 before=238b7443 data=3/980d568c pc=0/00000000 still=0
-f40c.269 a=27 b=336 reach=0 removed=0 before=39bfa63d data=0/00000000 pc=0/00000000 still=0
-f40c.270 a=288 b=32 reach=1 removed=1 before=3bd4132c data=3/36f3a71f pc=0/00000000 still=0
-f40c.271 a=312 b=322 reach=1 removed=1 before=d4160045 data=3/45c98828 pc=0/00000000 still=0
-f40c.272 a=281 b=216 reach=0 removed=0 before=b2e0422f data=0/00000000 pc=0/00000000 still=0
-f40c.273 a=80 b=20 reach=1 removed=1 before=b3d09b50 data=3/c26a826e pc=0/00000000 still=1
-f40c.274 a=123 b=160 reach=0 removed=0 before=adcce213 data=0/00000000 pc=0/00000000 still=0
-f40c.275 a=221 b=328 reach=1 removed=1 before=3a4a9e3b data=3/1d3170d0 pc=0/00000000 still=0
-f40c.276 a=268 b=294 reach=1 removed=1 before=5a1bc5be data=3/f9ae310e pc=0/00000000 still=0
-f40c.277 a=279 b=323 reach=1 removed=1 before=5f5034a9 data=3/f0831b2e pc=0/00000000 still=0
-f40c.278 a=9 b=126 reach=1 removed=1 before=1278ffa9 data=3/61f9c1df pc=0/00000000 still=0
-f40c.279 a=171 b=182 reach=0 removed=0 before=8b0914bf data=0/00000000 pc=0/00000000 still=0
-f40c.280 a=80 b=267 reach=1 removed=1 before=e20fbac3 data=3/64b7aa39 pc=0/00000000 still=0
-f40c.281 a=146 b=80 reach=1 removed=1 before=4af26622 data=3/048b7cad pc=0/00000000 still=0
-f40c.282 a=29 b=124 reach=1 removed=1 before=dffa630e data=3/bf604545 pc=0/00000000 still=0
-f40c.283 a=75 b=137 reach=1 removed=1 before=c7ec5f6d data=3/6da89571 pc=0/00000000 still=0
-f40c.284 a=123 b=224 reach=0 removed=0 before=01529243 data=0/00000000 pc=0/00000000 still=0
-f40c.285 a=113 b=60 reach=1 removed=1 before=4ef0a5b7 data=3/6a04c572 pc=0/00000000 still=0
-f40c.286 a=29 b=247 reach=1 removed=1 before=0dc222d5 data=3/1aa568c2 pc=0/00000000 still=0
-f40c.287 a=80 b=313 reach=1 removed=1 before=829182a5 data=3/42682989 pc=0/00000000 still=0
-f40c.288 a=40 b=262 reach=1 removed=1 before=915ed22f data=3/3f7b1af2 pc=0/00000000 still=0
-f40c.289 a=103 b=41 reach=0 removed=0 before=e86a1d0b data=0/00000000 pc=0/00000000 still=0
-f40c.290 a=91 b=2 reach=1 removed=1 before=7feab395 data=3/3b268cf9 pc=0/00000000 still=0
-f40c.291 a=81 b=308 reach=1 removed=1 before=bad36f65 data=3/0afd80b5 pc=0/00000000 still=0
-f40c.292 a=282 b=97 reach=1 removed=1 before=ba1522f4 data=3/e38d2fc3 pc=0/00000000 still=0
-f40c.293 a=82 b=158 reach=1 removed=1 before=d812fa02 data=3/a4f3a8b4 pc=0/00000000 still=0
-f40c.294 a=80 b=254 reach=0 removed=0 before=11e4eae5 data=0/00000000 pc=0/00000000 still=0
-f40c.295 a=169 b=55 reach=1 removed=1 before=55fe044b data=3/a910db32 pc=0/00000000 still=0
-f40c.296 a=288 b=258 reach=1 removed=1 before=9c1308df data=3/36f3a71f pc=0/00000000 still=0
-f40c.297 a=162 b=83 reach=1 removed=1 before=dc69d497 data=3/90c3f8a0 pc=0/00000000 still=0
-f40c.298 a=169 b=233 reach=1 removed=1 before=cb90cf48 data=3/9e07782e pc=0/00000000 still=0
-f40c.299 a=118 b=328 reach=0 removed=0 before=4fe31b48 data=0/00000000 pc=0/00000000 still=0
-f40c.300 a=321 b=150 reach=1 removed=1 before=63295361 data=3/250a2e43 pc=0/00000000 still=0
-f40c.301 a=80 b=283 reach=1 removed=1 before=73a3a36c data=3/64b7aa39 pc=0/00000000 still=0
-f40c.302 a=198 b=103 reach=1 removed=1 before=92192983 data=3/c519431e pc=0/00000000 still=0
-f40c.303 a=159 b=273 reach=1 removed=1 before=017fb3c0 data=3/fcac57b6 pc=0/00000000 still=0
-f40c.304 a=134 b=117 reach=0 removed=0 before=2a1ac14b data=0/00000000 pc=0/00000000 still=0
-f40c.305 a=292 b=112 reach=1 removed=1 before=b6c3d2f2 data=3/cc263224 pc=0/00000000 still=0
-f40c.306 a=218 b=280 reach=1 removed=1 before=642b1372 data=3/7c331dc0 pc=0/00000000 still=1
-f40c.307 a=248 b=204 reach=1 removed=1 before=e6120216 data=3/74d48c0b pc=0/00000000 still=0
-f40c.308 a=80 b=155 reach=1 removed=1 before=eff6752f data=3/fa05bb1c pc=0/00000000 still=0
-f40c.309 a=40 b=2 reach=0 removed=0 before=19a0be92 data=0/00000000 pc=0/00000000 still=0
-f40c.310 a=207 b=242 reach=1 removed=1 before=9d2d30b1 data=3/980d568c pc=0/00000000 still=0
-f40c.311 a=128 b=191 reach=1 removed=1 before=49617b7e data=3/be15c17a pc=0/00000000 still=0
-f40c.312 a=203 b=64 reach=1 removed=1 before=d4a003aa data=3/9abe3775 pc=0/00000000 still=0
-f40c.313 a=28 b=84 reach=1 removed=1 before=b9b8428f data=3/68a83f04 pc=0/00000000 still=0
-f40c.314 a=28 b=327 reach=0 removed=0 before=527b2993 data=0/00000000 pc=0/00000000 still=0
-f40c.315 a=80 b=24 reach=1 removed=1 before=33f43fbd data=3/64b7aa39 pc=0/00000000 still=0
-f40c.316 a=171 b=332 reach=1 removed=1 before=acb76fca data=3/d38f9eb3 pc=0/00000000 still=0
-f40c.317 a=97 b=117 reach=1 removed=1 before=ed1bc4ee data=3/9ee3a17e pc=0/00000000 still=0
-f40c.318 a=142 b=69 reach=1 removed=1 before=4f546223 data=3/6a77a0bc pc=0/00000000 still=0
-f40c.319 a=25 b=112 reach=0 removed=0 before=98816ceb data=0/00000000 pc=0/00000000 still=0
-f40c.320 a=29 b=38 reach=1 removed=1 before=934f36d9 data=3/a5b9c8b6 pc=0/00000000 still=0
-f40c.321 a=227 b=110 reach=1 removed=1 before=68a678cc data=3/9e843246 pc=0/00000000 still=0
-f40c.322 a=80 b=134 reach=1 removed=1 before=3b44c6f9 data=3/a230abb9 pc=0/00000000 still=0
-f40c.323 a=248 b=254 reach=1 removed=1 before=9b241b46 data=3/a910db32 pc=0/00000000 still=0
-f40c.324 a=154 b=129 reach=0 removed=0 before=99365004 data=0/00000000 pc=0/00000000 still=0
-f40c.325 a=169 b=291 reach=1 removed=1 before=3c6a262c data=3/fe7edd0b pc=0/00000000 still=0
-f40c.326 a=50 b=68 reach=1 removed=1 before=06200af9 data=3/16bca95d pc=0/00000000 still=0
-f40c.327 a=28 b=307 reach=1 removed=1 before=b113dc97 data=3/cd6d1283 pc=0/00000000 still=0
-f40c.328 a=128 b=244 reach=1 removed=1 before=ccbb26da data=3/34735118 pc=0/00000000 still=0
-f40c.329 a=80 b=248 reach=0 removed=0 before=49be250e data=0/00000000 pc=0/00000000 still=0
-f40c.330 a=95 b=180 reach=1 removed=1 before=2847aa97 data=3/17d5271a pc=0/00000000 still=0
-f40c.331 a=248 b=161 reach=1 removed=1 before=a20aa081 data=3/4890718a pc=0/00000000 still=0
-f40c.332 a=113 b=60 reach=1 removed=1 before=c1b2d29e data=3/d38f9eb3 pc=0/00000000 still=0
-f40c.333 a=169 b=0 reach=1 removed=1 before=71918c05 data=3/9e07782e pc=0/00000000 still=0
-f40c.334 a=56 b=7 reach=0 removed=0 before=d3be0639 data=0/00000000 pc=0/00000000 still=0
-f40c.335 a=113 b=177 reach=1 removed=1 before=e1bbc7d2 data=3/6a04c572 pc=0/00000000 still=0
-f40c.336 a=80 b=21 reach=1 removed=1 before=5e6694b0 data=3/a230abb9 pc=0/00000000 still=1
-f40c.337 a=81 b=152 reach=1 removed=1 before=7489465a data=3/4e7f13cc pc=0/00000000 still=0
-f40c.338 a=25 b=54 reach=1 removed=1 before=249b99b3 data=3/b6210526 pc=0/00000000 still=0
-f40c.339 a=145 b=329 reach=0 removed=0 before=bc9adc70 data=0/00000000 pc=0/00000000 still=0
-f40c.340 a=264 b=81 reach=1 removed=1 before=58d24036 data=3/d6ffbfd7 pc=0/00000000 still=0
-f40c.341 a=288 b=253 reach=1 removed=1 before=02fa010d data=3/bd043913 pc=0/00000000 still=0
-f40c.342 a=268 b=219 reach=1 removed=1 before=042a3780 data=3/1a4308bc pc=0/00000000 still=0
-f40c.343 a=80 b=327 reach=1 removed=1 before=9db5a09c data=3/42682989 pc=0/00000000 still=0
-f40c.344 a=282 b=144 reach=0 removed=0 before=6bfa992e data=0/00000000 pc=0/00000000 still=0
-f40c.345 a=326 b=129 reach=1 removed=1 before=b48f7f37 data=3/0ed630b4 pc=0/00000000 still=0
-f40c.346 a=330 b=270 reach=1 removed=1 before=cd948535 data=3/71435218 pc=0/00000000 still=0
-f40c.347 a=212 b=190 reach=1 removed=1 before=691452de data=3/bb37651d pc=0/00000000 still=0
-f40c.348 a=43 b=53 reach=1 removed=1 before=831219ec data=3/35128665 pc=0/00000000 still=0
-f40c.349 a=282 b=84 reach=0 removed=0 before=511d70f4 data=0/00000000 pc=0/00000000 still=0
-f40c.350 a=80 b=318 reach=1 removed=1 before=17986728 data=3/42682989 pc=0/00000000 still=0
-f40c.351 a=35 b=337 reach=1 removed=1 before=f6645a99 data=3/90c47d95 pc=0/00000000 still=0
-f40c.352 a=162 b=87 reach=1 removed=1 before=4926200f data=3/71435218 pc=0/00000000 still=0
-f40c.353 a=34 b=174 reach=1 removed=1 before=85523524 data=3/b6210526 pc=0/00000000 still=0
-f40c.354 a=145 b=220 reach=0 removed=0 before=f36f5746 data=0/00000000 pc=0/00000000 still=0
-f40c.355 a=268 b=318 reach=1 removed=1 before=c2491beb data=3/f9ae310e pc=0/00000000 still=0
-f40c.356 a=207 b=2 reach=1 removed=1 before=1c1f0049 data=3/980d568c pc=0/00000000 still=0
-f40c.357 a=80 b=214 reach=1 removed=1 before=9a94dca7 data=3/64b7aa39 pc=0/00000000 still=0
-f40c.358 a=120 b=272 reach=1 removed=1 before=fb222167 data=3/efbb25eb pc=0/00000000 still=0
-f40c.359 a=97 b=45 reach=0 removed=0 before=eb47e46b data=0/00000000 pc=0/00000000 still=0
-f40c.360 a=56 b=160 reach=1 removed=1 before=1f07d005 data=3/9e6b7f21 pc=0/00000000 still=0
-f40c.361 a=108 b=283 reach=1 removed=1 before=741eaacd data=3/805308c9 pc=0/00000000 still=0
-f40c.362 a=123 b=276 reach=1 removed=1 before=911156fd data=3/673b3526 pc=0/00000000 still=0
-f40c.363 a=227 b=187 reach=1 removed=1 before=e12f2f98 data=3/28c1cc9d pc=0/00000000 still=0
-f40c.364 a=80 b=237 reach=0 removed=0 before=8d762153 data=0/00000000 pc=0/00000000 still=0
-f40c.365 a=198 b=9 reach=1 removed=1 before=809ad3b2 data=3/7a05e36a pc=0/00000000 still=0
-f40c.366 a=264 b=38 reach=1 removed=1 before=a4c38865 data=3/d6ffbfd7 pc=0/00000000 still=0
-f40c.367 a=306 b=132 reach=1 removed=1 before=1831e9de data=3/fc8025fe pc=0/00000000 still=0
-f40c.368 a=134 b=124 reach=1 removed=1 before=e8c28376 data=3/fd5eae06 pc=0/00000000 still=0
-f40c.369 a=290 b=191 reach=0 removed=0 before=289497f4 data=0/00000000 pc=0/00000000 still=0
-f40c.370 a=28 b=308 reach=1 removed=1 before=b382195c data=3/e2ceaf66 pc=0/00000000 still=0
-f40c.371 a=80 b=225 reach=1 removed=1 before=c1557a25 data=3/974a9baf pc=0/00000000 still=0
-f40c.372 a=279 b=201 reach=1 removed=1 before=1e17284e data=3/f9bdd6b9 pc=0/00000000 still=0
-f40c.373 a=22 b=266 reach=1 removed=1 before=3db29a66 data=3/e4afa9b1 pc=0/00000000 still=0
-f40c.374 a=43 b=271 reach=0 removed=0 before=a1fb9f1a data=0/00000000 pc=0/00000000 still=0
-f40c.375 a=103 b=104 reach=1 removed=1 before=28e20d36 data=3/46a176cd pc=0/00000000 still=0
-f40c.376 a=81 b=11 reach=1 removed=1 before=a1bd2e10 data=3/2d3d3fcb pc=0/00000000 still=0
-f40c.377 a=314 b=301 reach=1 removed=1 before=33d68649 data=3/b11d7eea pc=0/00000000 still=0
-f40c.378 a=80 b=284 reach=1 removed=1 before=810cc5de data=3/64b7aa39 pc=0/00000000 still=0
-f40c.379 a=50 b=158 reach=0 removed=0 before=b87dd250 data=0/00000000 pc=0/00000000 still=0
-f40c.380 a=330 b=56 reach=1 removed=1 before=ed039657 data=3/ac870521 pc=0/00000000 still=0
-f40c.381 a=95 b=214 reach=1 removed=1 before=4c70c1b1 data=3/7583e2f7 pc=0/00000000 still=0
-f40c.382 a=306 b=308 reach=1 removed=1 before=89f2f087 data=3/12f92ff1 pc=0/00000000 still=0
-f40c.383 a=171 b=206 reach=1 removed=1 before=364b6738 data=3/b0cdb2b4 pc=0/00000000 still=0
-f40c.384 a=331 b=97 reach=0 removed=0 before=e0816a0e data=0/00000000 pc=0/00000000 still=0
-f40c.385 a=80 b=5 reach=1 removed=1 before=af885169 data=3/64b7aa39 pc=0/00000000 still=0
-f40c.386 a=248 b=12 reach=1 removed=1 before=2da17636 data=3/74d48c0b pc=0/00000000 still=0
-f40c.387 a=203 b=142 reach=1 removed=1 before=9aa1b8d7 data=3/2c9c5a96 pc=0/00000000 still=0
-f40c.388 a=169 b=104 reach=1 removed=1 before=544f65d3 data=3/9e07782e pc=0/00000000 still=0
-f40c.389 a=6 b=294 reach=0 removed=0 before=10570a73 data=0/00000000 pc=0/00000000 still=0
-f40c.390 a=29 b=80 reach=1 removed=1 before=a92994f9 data=3/90c3f8a0 pc=0/00000000 still=0
-f40c.391 a=128 b=244 reach=1 removed=1 before=916d15e6 data=3/91b67c9f pc=0/00000000 still=0
-f40c.392 a=80 b=286 reach=1 removed=1 before=18eb698a data=3/9d831e78 pc=0/00000000 still=0
-f40c.393 a=331 b=53 reach=1 removed=1 before=1860636a data=3/44b06db0 pc=0/00000000 still=0
-f40c.394 a=29 b=251 reach=0 removed=0 before=4b60495d data=0/00000000 pc=0/00000000 still=0
-f40c.395 a=212 b=254 reach=0 removed=0 before=c62c9439 data=0/00000000 pc=0/00000000 still=0
-f40c.396 a=221 b=190 reach=1 removed=1 before=d25c629d data=3/979b21d0 pc=0/00000000 still=0
-f40c.397 a=29 b=217 reach=1 removed=1 before=13236915 data=3/262d5421 pc=0/00000000 still=0
-f40c.398 a=154 b=190 reach=1 removed=1 before=9fba84f3 data=3/5fbcf4d7 pc=0/00000000 still=0
-f40c.399 a=80 b=303 reach=0 removed=0 before=d2858a7a data=0/00000000 pc=0/00000000 still=0
+f40c.0 a=80 b=280 reach=1 removed=1 before=10f70986 data=3/aa94bd64 pc=0/00000000 still=0
+f40c.1 a=121 b=3 reach=1 removed=1 before=fbcf54b6 data=3/43081e54 pc=0/00000000 still=0
+f40c.2 a=331 b=187 reach=0 removed=0 before=f4876639 data=0/00000000 pc=0/00000000 still=0
+f40c.3 a=162 b=193 reach=1 removed=1 before=2113d929 data=3/73a7ceac pc=0/00000000 still=0
+f40c.4 a=128 b=129 reach=0 removed=0 before=5b5bb30b data=0/00000000 pc=0/00000000 still=0
+f40c.5 a=306 b=104 reach=1 removed=1 before=55bc0277 data=3/cd121800 pc=0/00000000 still=0
+f40c.6 a=40 b=64 reach=1 removed=1 before=133119ab data=3/3f7b1af2 pc=0/00000000 still=0
+f40c.7 a=80 b=150 reach=1 removed=1 before=e1952604 data=3/42682989 pc=0/00000000 still=1
+f40c.8 a=314 b=242 reach=1 removed=1 before=7a715612 data=3/a22f82a0 pc=0/00000000 still=0
+f40c.9 a=277 b=47 reach=0 removed=0 before=d00dbda9 data=0/00000000 pc=0/00000000 still=0
+f40c.10 a=35 b=202 reach=1 removed=1 before=52160b3a data=3/1aa2edf7 pc=0/00000000 still=0
+f40c.11 a=103 b=37 reach=1 removed=1 before=82643f08 data=3/ccc7e6af pc=0/00000000 still=0
+f40c.12 a=29 b=94 reach=1 removed=1 before=64e789ac data=3/262d5421 pc=0/00000000 still=0
+f40c.13 a=27 b=217 reach=1 removed=1 before=fd956f95 data=3/55c4157d pc=0/00000000 still=0
+f40c.14 a=80 b=317 reach=0 removed=0 before=4fd1989b data=0/00000000 pc=0/00000000 still=0
+f40c.15 a=212 b=192 reach=1 removed=1 before=3286f084 data=3/43081e54 pc=0/00000000 still=0
+f40c.16 a=218 b=120 reach=1 removed=1 before=c101e660 data=3/5fbcf4d7 pc=0/00000000 still=0
+f40c.17 a=248 b=148 reach=1 removed=1 before=278e6c79 data=3/9e07782e pc=0/00000000 still=0
+f40c.18 a=162 b=252 reach=1 removed=1 before=4d86e343 data=3/90c3f8a0 pc=0/00000000 still=1
+f40c.19 a=95 b=42 reach=0 removed=0 before=401c1ec4 data=0/00000000 pc=0/00000000 still=0
+f40c.20 a=27 b=305 reach=1 removed=1 before=ef1b490f data=3/09358cbb pc=0/00000000 still=0
+f40c.21 a=80 b=28 reach=1 removed=1 before=e384e836 data=3/9d831e78 pc=0/00000000 still=0
+f40c.22 a=35 b=285 reach=1 removed=1 before=90c6e571 data=3/1aa2edf7 pc=0/00000000 still=0
+f40c.23 a=306 b=60 reach=1 removed=1 before=695a1914 data=3/fc8025fe pc=0/00000000 still=0
+f40c.24 a=154 b=3 reach=1 removed=1 before=14254de0 data=3/c552ac73 pc=0/00000000 still=0
+f40c.25 a=142 b=322 reach=1 removed=1 before=7da69263 data=3/8a2f228c pc=0/00000000 still=0
+f40c.26 a=134 b=68 reach=1 removed=1 before=12a0fc4a data=3/6413bf62 pc=0/00000000 still=0
+f40c.27 a=326 b=284 reach=1 removed=1 before=eba9ab10 data=3/1d3170d0 pc=0/00000000 still=0
+f40c.28 a=80 b=60 reach=1 removed=1 before=723b895b data=3/7eca3291 pc=0/00000000 still=0
+f40c.29 a=82 b=319 reach=0 removed=0 before=d57a4b83 data=0/00000000 pc=0/00000000 still=0
+f40c.30 a=277 b=186 reach=1 removed=1 before=dc0c1ae5 data=3/48c0d36e pc=0/00000000 still=0
+f40c.31 a=40 b=97 reach=1 removed=1 before=7647a41e data=3/fd14169a pc=0/00000000 still=0
+f40c.32 a=50 b=78 reach=1 removed=1 before=a3b119b5 data=3/a09ec4be pc=0/00000000 still=0
+f40c.33 a=91 b=275 reach=1 removed=1 before=7a49b82a data=3/9ee3a17e pc=0/00000000 still=0
+f40c.34 a=56 b=74 reach=0 removed=0 before=7633967f data=0/00000000 pc=0/00000000 still=0
+f40c.35 a=80 b=149 reach=1 removed=1 before=b9a8a443 data=3/c8c27889 pc=0/00000000 still=0
+f40c.36 a=43 b=100 reach=1 removed=1 before=ef76c5b4 data=3/02052579 pc=0/00000000 still=0
+f40c.37 a=274 b=109 reach=1 removed=1 before=569cdf3d data=3/ac808014 pc=0/00000000 still=0
+f40c.38 a=82 b=68 reach=1 removed=1 before=4090e690 data=3/340593c3 pc=0/00000000 still=0
+f40c.39 a=147 b=169 reach=0 removed=0 before=708b1023 data=0/00000000 pc=0/00000000 still=0
+f40c.40 a=229 b=71 reach=1 removed=1 before=d38279a1 data=3/8f17817a pc=0/00000000 still=0
+f40c.41 a=28 b=293 reach=1 removed=1 before=139d1b87 data=3/d7b49f70 pc=0/00000000 still=0
+f40c.42 a=80 b=151 reach=1 removed=1 before=8b34edcd data=3/9d831e78 pc=0/00000000 still=0
+f40c.43 a=188 b=334 reach=1 removed=1 before=a07841c5 data=3/0f7d1468 pc=0/00000000 still=0
+f40c.44 a=43 b=248 reach=0 removed=0 before=a5a83d0a data=0/00000000 pc=0/00000000 still=0
+f40c.45 a=314 b=130 reach=1 removed=1 before=369d8644 data=3/9c56b781 pc=0/00000000 still=0
+f40c.46 a=198 b=245 reach=1 removed=1 before=7e953a1b data=3/4f7fd37c pc=0/00000000 still=0
+f40c.47 a=25 b=48 reach=1 removed=1 before=086bc3e2 data=3/fa4ea664 pc=0/00000000 still=0
+f40c.48 a=142 b=310 reach=1 removed=1 before=57afdd35 data=3/62d3b661 pc=0/00000000 still=0
+f40c.49 a=80 b=76 reach=0 removed=0 before=0a40d636 data=0/00000000 pc=0/00000000 still=0
+f40c.50 a=314 b=153 reach=1 removed=1 before=a2b9f8d3 data=3/9c56b781 pc=0/00000000 still=0
+f40c.51 a=306 b=3 reach=1 removed=1 before=69a3066f data=3/98537ef1 pc=0/00000000 still=0
+f40c.52 a=292 b=226 reach=1 removed=1 before=910a0add data=3/d6ffbfd7 pc=0/00000000 still=0
+f40c.53 a=9 b=2 reach=1 removed=1 before=04e84675 data=3/5d71fd3c pc=0/00000000 still=0
+f40c.54 a=121 b=293 reach=0 removed=0 before=e2718882 data=0/00000000 pc=0/00000000 still=0
+f40c.55 a=162 b=302 reach=1 removed=1 before=4f03d2f5 data=3/1aa568c2 pc=0/00000000 still=0
+f40c.56 a=80 b=133 reach=1 removed=1 before=d52188fa data=3/aa94bd64 pc=0/00000000 still=0
+f40c.57 a=277 b=181 reach=1 removed=1 before=1fe4aa0a data=3/1969b877 pc=0/00000000 still=0
+f40c.58 a=95 b=301 reach=1 removed=1 before=eb88171b data=3/7c331dc0 pc=0/00000000 still=0
+f40c.59 a=146 b=303 reach=0 removed=0 before=1ba90c71 data=0/00000000 pc=0/00000000 still=0
+f40c.60 a=35 b=148 reach=1 removed=1 before=a771fa29 data=3/a5be4d83 pc=0/00000000 still=0
+f40c.61 a=212 b=306 reach=1 removed=1 before=b29304d7 data=3/e6cd33d3 pc=0/00000000 still=0
+f40c.62 a=326 b=173 reach=1 removed=1 before=37324e13 data=3/1d3170d0 pc=0/00000000 still=0
+f40c.63 a=80 b=19 reach=1 removed=1 before=bd8e2dcb data=3/9d831e78 pc=0/00000000 still=0
+f40c.64 a=218 b=257 reach=0 removed=0 before=75b561a2 data=0/00000000 pc=0/00000000 still=0
+f40c.65 a=142 b=336 reach=1 removed=1 before=3fe952d2 data=3/acf0a13c pc=0/00000000 still=0
+f40c.66 a=6 b=51 reach=1 removed=1 before=5917c35a data=3/1969b877 pc=0/00000000 still=0
+f40c.67 a=14 b=15 reach=1 removed=1 before=d38a64f6 data=3/9ee3a17e pc=0/00000000 still=0
+f40c.68 a=281 b=185 reach=1 removed=1 before=97dd578d data=3/c388a2e1 pc=0/00000000 still=0
+f40c.69 a=6 b=192 reach=0 removed=0 before=b626d5d7 data=0/00000000 pc=0/00000000 still=0
+f40c.70 a=80 b=338 reach=1 removed=1 before=3ba8f253 data=3/42682989 pc=0/00000000 still=0
+f40c.71 a=56 b=158 reach=1 removed=1 before=5c649c35 data=3/ab114f37 pc=0/00000000 still=0
+f40c.72 a=306 b=177 reach=1 removed=1 before=e6a6ad7f data=3/12f92ff1 pc=0/00000000 still=0
+f40c.73 a=279 b=174 reach=1 removed=1 before=8dc9887e data=3/e3645b4a pc=0/00000000 still=0
+f40c.74 a=6 b=65 reach=0 removed=0 before=dc60f7b9 data=0/00000000 pc=0/00000000 still=0
+f40c.75 a=291 b=295 reach=1 removed=1 before=219eb2ee data=3/f9bdd6b9 pc=0/00000000 still=0
+f40c.76 a=9 b=87 reach=1 removed=1 before=b7f973f1 data=3/61f9c1df pc=0/00000000 still=0
+f40c.77 a=80 b=161 reach=1 removed=1 before=2e7dee5c data=3/c8c27889 pc=0/00000000 still=0
+f40c.78 a=331 b=102 reach=1 removed=1 before=0c2a10f2 data=3/9e6b7f21 pc=0/00000000 still=0
+f40c.79 a=207 b=256 reach=0 removed=0 before=ae07c597 data=0/00000000 pc=0/00000000 still=0
+f40c.80 a=142 b=85 reach=1 removed=1 before=57c8cc3b data=3/6a77a0bc pc=0/00000000 still=0
+f40c.81 a=14 b=306 reach=1 removed=1 before=5b868573 data=3/77492fbb pc=0/00000000 still=0
+f40c.82 a=264 b=219 reach=1 removed=1 before=cae11255 data=3/69e31fa3 pc=0/00000000 still=0
+f40c.83 a=279 b=250 reach=1 removed=1 before=676dcfb9 data=3/f0831b2e pc=0/00000000 still=0
+f40c.84 a=80 b=80 reach=1 removed=0 before=9daf157c data=0/00000000 pc=0/00000000 still=1
+f40c.85 a=207 b=107 reach=1 removed=1 before=6bc93616 data=3/82513cfb pc=0/00000000 still=0
+f40c.86 a=268 b=211 reach=1 removed=1 before=ec633fea data=3/137dc52b pc=0/00000000 still=0
+f40c.87 a=25 b=313 reach=1 removed=1 before=fa0c7a1a data=3/b6210526 pc=0/00000000 still=0
+f40c.88 a=221 b=270 reach=1 removed=1 before=af3afbb9 data=3/1d3170d0 pc=0/00000000 still=0
+f40c.89 a=97 b=98 reach=0 removed=0 before=ff40f6e5 data=0/00000000 pc=0/00000000 still=0
+f40c.90 a=162 b=265 reach=1 removed=1 before=431845b9 data=3/a5b9c8b6 pc=0/00000000 still=0
+f40c.91 a=80 b=107 reach=1 removed=1 before=7144e550 data=3/c8c27889 pc=0/00000000 still=0
+f40c.92 a=128 b=35 reach=1 removed=1 before=98f35772 data=3/08fb6dfb pc=0/00000000 still=0
+f40c.93 a=331 b=241 reach=1 removed=1 before=580a5abe data=3/140def43 pc=0/00000000 still=0
+f40c.94 a=80 b=137 reach=0 removed=0 before=c2c68cc9 data=0/00000000 pc=0/00000000 still=0
+f40c.95 a=57 b=225 reach=1 removed=1 before=88e62e44 data=3/18470fdd pc=0/00000000 still=0
+f40c.96 a=188 b=24 reach=1 removed=1 before=dcfa9659 data=3/12f92ff1 pc=0/00000000 still=0
+f40c.97 a=291 b=36 reach=1 removed=1 before=e6c99fba data=3/f0831b2e pc=0/00000000 still=0
+f40c.98 a=80 b=315 reach=1 removed=1 before=85a4edd6 data=3/974a9baf pc=0/00000000 still=0
+f40c.99 a=57 b=274 reach=0 removed=0 before=00cc29d7 data=0/00000000 pc=0/00000000 still=0
+f40c.100 a=121 b=273 reach=1 removed=1 before=c589a0eb data=3/c96e8e36 pc=0/00000000 still=0
+f40c.101 a=128 b=30 reach=1 removed=1 before=c9ffb48e data=3/8b6ff16c pc=0/00000000 still=0
+f40c.102 a=321 b=16 reach=1 removed=1 before=ddd583d4 data=3/1ab99b82 pc=0/00000000 still=0
+f40c.103 a=75 b=228 reach=1 removed=1 before=d38197a3 data=3/5abf366d pc=0/00000000 still=0
+f40c.104 a=290 b=124 reach=0 removed=0 before=51e9ef33 data=0/00000000 pc=0/00000000 still=0
+f40c.105 a=80 b=98 reach=1 removed=1 before=7f2f54a4 data=3/a230abb9 pc=0/00000000 still=0
+f40c.106 a=212 b=10 reach=1 removed=1 before=ed34ab24 data=3/fc14be20 pc=0/00000000 still=0
+f40c.107 a=209 b=181 reach=1 removed=1 before=b59f9a45 data=3/aa4621cb pc=0/00000000 still=0
+f40c.108 a=306 b=252 reach=1 removed=1 before=ea747c6a data=3/0f7d1468 pc=0/00000000 still=1
+f40c.109 a=212 b=193 reach=1 removed=1 before=61cbc86c data=3/bb37651d pc=0/00000000 still=0
+f40c.110 a=312 b=311 reach=1 removed=1 before=7b5420ef data=3/e00ca5af pc=0/00000000 still=0
+f40c.111 a=108 b=113 reach=1 removed=1 before=53012db8 data=3/bcdb342a pc=0/00000000 still=0
+f40c.112 a=80 b=257 reach=1 removed=1 before=26f29852 data=3/42682989 pc=0/00000000 still=0
+f40c.113 a=312 b=30 reach=1 removed=1 before=e6069c31 data=3/13f19439 pc=0/00000000 still=0
+f40c.114 a=27 b=169 reach=0 removed=0 before=dd7a2322 data=0/00000000 pc=0/00000000 still=0
+f40c.115 a=282 b=223 reach=1 removed=1 before=41d1d8c3 data=3/46480244 pc=0/00000000 still=0
+f40c.116 a=80 b=259 reach=1 removed=1 before=1497e740 data=3/9d831e78 pc=0/00000000 still=0
+f40c.117 a=326 b=69 reach=1 removed=1 before=165388ea data=3/8521aeb8 pc=0/00000000 still=0
+f40c.118 a=56 b=310 reach=1 removed=1 before=15a34613 data=3/73a7ceac pc=0/00000000 still=0
+f40c.119 a=80 b=67 reach=0 removed=0 before=27218c15 data=0/00000000 pc=0/00000000 still=0
+f40c.120 a=91 b=238 reach=1 removed=1 before=13e468ac data=3/28c1cc9d pc=0/00000000 still=0
+f40c.121 a=75 b=85 reach=1 removed=1 before=9c345eff data=3/77f4ff06 pc=0/00000000 still=0
+f40c.122 a=14 b=48 reach=1 removed=1 before=d0c47033 data=3/42331fad pc=0/00000000 still=0
+f40c.123 a=120 b=269 reach=1 removed=1 before=9f13317a data=3/be15c17a pc=0/00000000 still=0
+f40c.124 a=147 b=274 reach=0 removed=0 before=4515c96e data=0/00000000 pc=0/00000000 still=0
+f40c.125 a=57 b=337 reach=1 removed=1 before=c519b357 data=3/4e7f13cc pc=0/00000000 still=0
+f40c.126 a=80 b=337 reach=1 removed=1 before=4f32920a data=3/974a9baf pc=0/00000000 still=0
+f40c.127 a=95 b=333 reach=1 removed=1 before=d3058c2e data=3/7c331dc0 pc=0/00000000 still=0
+f40c.128 a=292 b=122 reach=1 removed=1 before=501fcf1e data=3/42331fad pc=0/00000000 still=0
+f40c.129 a=50 b=45 reach=0 removed=0 before=dbb89cdd data=0/00000000 pc=0/00000000 still=0
+f40c.130 a=279 b=42 reach=1 removed=1 before=2f37c90d data=3/46a176cd pc=0/00000000 still=0
+f40c.131 a=288 b=67 reach=1 removed=1 before=c7667e23 data=3/36f3a71f pc=0/00000000 still=1
+f40c.132 a=279 b=96 reach=1 removed=1 before=f09a99c2 data=3/1a50ef0b pc=0/00000000 still=0
+f40c.133 a=80 b=15 reach=1 removed=1 before=67cb9e46 data=3/03899709 pc=0/00000000 still=0
+f40c.134 a=95 b=332 reach=0 removed=0 before=39f59ed1 data=0/00000000 pc=0/00000000 still=0
+f40c.135 a=95 b=143 reach=1 removed=1 before=4a37a162 data=3/1f7131c7 pc=0/00000000 still=0
+f40c.136 a=9 b=17 reach=1 removed=1 before=eda98220 data=3/c43cec58 pc=0/00000000 still=0
+f40c.137 a=221 b=93 reach=1 removed=1 before=fd3e8274 data=3/8521aeb8 pc=0/00000000 still=0
+f40c.138 a=232 b=208 reach=1 removed=1 before=6c729411 data=3/fa4ea664 pc=0/00000000 still=0
+f40c.139 a=162 b=150 reach=0 removed=0 before=e392cde8 data=0/00000000 pc=0/00000000 still=0
+f40c.140 a=80 b=168 reach=1 removed=1 before=55e11bdd data=3/aa94bd64 pc=0/00000000 still=0
+f40c.141 a=35 b=290 reach=1 removed=1 before=45aadf61 data=3/ac808014 pc=0/00000000 still=0
+f40c.142 a=120 b=147 reach=1 removed=1 before=f2211e56 data=3/efbb25eb pc=0/00000000 still=0
+f40c.143 a=123 b=140 reach=1 removed=1 before=147ba903 data=3/673b3526 pc=0/00000000 still=0
+f40c.144 a=232 b=126 reach=0 removed=0 before=2a72c1e7 data=0/00000000 pc=0/00000000 still=0
+f40c.145 a=227 b=303 reach=0 removed=0 before=f30369d2 data=0/00000000 pc=0/00000000 still=0
+f40c.146 a=218 b=275 reach=1 removed=1 before=87c70ba1 data=3/5fbcf4d7 pc=0/00000000 still=0
+f40c.147 a=80 b=64 reach=1 removed=1 before=1d91e784 data=3/c17287be pc=0/00000000 still=0
+f40c.148 a=27 b=141 reach=1 removed=1 before=43b38e3e data=3/beafc2c3 pc=0/00000000 still=1
+f40c.149 a=229 b=245 reach=0 removed=0 before=33d54f9e data=0/00000000 pc=0/00000000 still=0
+f40c.150 a=230 b=14 reach=1 removed=1 before=ec420adb data=3/72dcb1c8 pc=0/00000000 still=0
+f40c.151 a=218 b=118 reach=1 removed=1 before=c0140c45 data=3/45e09ea0 pc=0/00000000 still=0
+f40c.152 a=43 b=309 reach=1 removed=1 before=7107f0a9 data=3/69e31fa3 pc=0/00000000 still=0
+f40c.153 a=232 b=189 reach=1 removed=1 before=7229e9d3 data=3/835b3530 pc=0/00000000 still=0
+f40c.154 a=80 b=111 reach=0 removed=0 before=1889328d data=0/00000000 pc=0/00000000 still=0
+f40c.155 a=264 b=284 reach=1 removed=1 before=127ea139 data=3/cc263224 pc=0/00000000 still=0
+f40c.156 a=108 b=209 reach=1 removed=1 before=8ea91e36 data=3/805308c9 pc=0/00000000 still=0
+f40c.157 a=290 b=30 reach=1 removed=1 before=d5f63a22 data=3/cd0fd5aa pc=0/00000000 still=0
+f40c.158 a=314 b=141 reach=1 removed=1 before=37627387 data=3/a0124a00 pc=0/00000000 still=0
+f40c.159 a=330 b=24 reach=0 removed=0 before=631962ff data=0/00000000 pc=0/00000000 still=0
+f40c.160 a=321 b=36 reach=1 removed=1 before=54c9673a data=3/4ff8fd73 pc=0/00000000 still=0
+f40c.161 a=80 b=15 reach=1 removed=1 before=6fd986e7 data=3/aa94bd64 pc=0/00000000 still=0
+f40c.162 a=81 b=261 reach=1 removed=1 before=c8cd6cd7 data=3/18470fdd pc=0/00000000 still=0
+f40c.163 a=75 b=11 reach=1 removed=1 before=016ba4fa data=3/7eca3291 pc=0/00000000 still=0
+f40c.164 a=95 b=22 reach=0 removed=0 before=ceeaf6c6 data=0/00000000 pc=0/00000000 still=0
+f40c.165 a=314 b=15 reach=1 removed=1 before=53d0653f data=3/8fb1f7e5 pc=0/00000000 still=0
+f40c.166 a=230 b=44 reach=1 removed=1 before=2b41f288 data=3/f876e0c8 pc=0/00000000 still=0
+f40c.167 a=154 b=69 reach=1 removed=1 before=9a571294 data=3/cf4acfa0 pc=0/00000000 still=0
+f40c.168 a=80 b=256 reach=1 removed=1 before=9ba5d2e2 data=3/974a9baf pc=0/00000000 still=0
+f40c.169 a=9 b=21 reach=0 removed=0 before=8282f9ed data=0/00000000 pc=0/00000000 still=0
+f40c.170 a=292 b=273 reach=1 removed=1 before=cf5bd5ea data=3/69e31fa3 pc=0/00000000 still=0
+f40c.171 a=162 b=169 reach=1 removed=1 before=9bc48459 data=3/1aa568c2 pc=0/00000000 still=0
+f40c.172 a=134 b=251 reach=1 removed=1 before=964bb89b data=3/77f4ff06 pc=0/00000000 still=0
+f40c.173 a=306 b=141 reach=1 removed=1 before=65f3a78e data=3/12f92ff1 pc=0/00000000 still=0
+f40c.174 a=248 b=119 reach=0 removed=0 before=eab4d443 data=0/00000000 pc=0/00000000 still=0
+f40c.175 a=80 b=108 reach=0 removed=0 before=22f22576 data=0/00000000 pc=0/00000000 still=0
+f40c.176 a=292 b=73 reach=1 removed=1 before=e924ccd3 data=3/69e31fa3 pc=0/00000000 still=0
+f40c.177 a=291 b=79 reach=1 removed=1 before=07a980b9 data=3/f9bdd6b9 pc=0/00000000 still=0
+f40c.178 a=25 b=294 reach=1 removed=1 before=65e890ce data=3/5f8b8be3 pc=0/00000000 still=0
+f40c.179 a=312 b=259 reach=0 removed=0 before=ec9034cb data=0/00000000 pc=0/00000000 still=0
+f40c.180 a=230 b=211 reach=1 removed=1 before=afc83d98 data=3/dea96378 pc=0/00000000 still=0
+f40c.181 a=288 b=295 reach=1 removed=1 before=b8c29e46 data=3/03899709 pc=0/00000000 still=0
+f40c.182 a=80 b=73 reach=1 removed=1 before=3d4585f4 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.183 a=324 b=196 reach=1 removed=1 before=39b1aeda data=3/cd6d1283 pc=0/00000000 still=0
+f40c.184 a=103 b=22 reach=0 removed=0 before=11e2ae63 data=0/00000000 pc=0/00000000 still=0
+f40c.185 a=281 b=170 reach=1 removed=1 before=93956c3f data=3/ba9d31b5 pc=0/00000000 still=0
+f40c.186 a=221 b=338 reach=1 removed=1 before=31f9de72 data=3/b05b9eae pc=0/00000000 still=0
+f40c.187 a=232 b=238 reach=0 removed=0 before=08a0a809 data=0/00000000 pc=0/00000000 still=0
+f40c.188 a=82 b=337 reach=1 removed=1 before=ce7f5fc8 data=3/beafc2c3 pc=0/00000000 still=0
+f40c.189 a=80 b=40 reach=0 removed=0 before=9d4d0326 data=0/00000000 pc=0/00000000 still=0
+f40c.190 a=324 b=8 reach=1 removed=1 before=78c9b5bb data=3/ac870521 pc=0/00000000 still=0
+f40c.191 a=56 b=107 reach=1 removed=1 before=24cf79cd data=3/2885d3a0 pc=0/00000000 still=0
+f40c.192 a=268 b=173 reach=1 removed=1 before=7a96bb2c data=3/137dc52b pc=0/00000000 still=0
+f40c.193 a=281 b=310 reach=1 removed=1 before=40823ec0 data=3/5d13666e pc=0/00000000 still=0
+f40c.194 a=22 b=61 reach=0 removed=0 before=e0aff55c data=0/00000000 pc=0/00000000 still=0
+f40c.195 a=232 b=47 reach=1 removed=1 before=3453e745 data=3/5f8b8be3 pc=0/00000000 still=0
+f40c.196 a=80 b=186 reach=1 removed=1 before=07d880f2 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.197 a=35 b=286 reach=1 removed=1 before=8349b84b data=3/ac808014 pc=0/00000000 still=0
+f40c.198 a=290 b=205 reach=1 removed=1 before=a6c1ba94 data=3/1969b877 pc=0/00000000 still=0
+f40c.199 a=120 b=300 reach=0 removed=0 before=02619856 data=0/00000000 pc=0/00000000 still=0
+f40c.200 a=27 b=331 reach=1 removed=1 before=3f760771 data=3/09358cbb pc=0/00000000 still=0
+f40c.201 a=27 b=97 reach=1 removed=1 before=fb4ea8f4 data=3/5f0d90aa pc=0/00000000 still=0
+f40c.202 a=188 b=2 reach=1 removed=1 before=a96701a1 data=3/98537ef1 pc=0/00000000 still=0
+f40c.203 a=80 b=296 reach=1 removed=1 before=e1087bd8 data=3/9d831e78 pc=0/00000000 still=0
+f40c.204 a=146 b=232 reach=0 removed=0 before=be86e256 data=0/00000000 pc=0/00000000 still=0
+f40c.205 a=218 b=206 reach=1 removed=1 before=62b20ca4 data=3/79a46321 pc=0/00000000 still=0
+f40c.206 a=154 b=226 reach=1 removed=1 before=ec117b9c data=3/5607dec4 pc=0/00000000 still=0
+f40c.207 a=113 b=295 reach=1 removed=1 before=75fcc162 data=3/15089f33 pc=0/00000000 still=0
+f40c.208 a=40 b=152 reach=1 removed=1 before=983b1c32 data=3/9abe3775 pc=0/00000000 still=0
+f40c.209 a=118 b=69 reach=0 removed=0 before=e320db71 data=0/00000000 pc=0/00000000 still=0
+f40c.210 a=80 b=277 reach=1 removed=1 before=f1ca6881 data=3/aa94bd64 pc=0/00000000 still=0
+f40c.211 a=134 b=37 reach=1 removed=1 before=b6ccae23 data=3/fd5eae06 pc=0/00000000 still=0
+f40c.212 a=162 b=197 reach=1 removed=1 before=a51d17ce data=3/a5b9c8b6 pc=0/00000000 still=0
+f40c.213 a=56 b=236 reach=1 removed=1 before=a34b06e6 data=3/73a7ceac pc=0/00000000 still=0
+f40c.214 a=282 b=168 reach=0 removed=0 before=2d9b8b92 data=0/00000000 pc=0/00000000 still=0
+f40c.215 a=108 b=124 reach=1 removed=1 before=873f9ba9 data=3/0a3598ab pc=0/00000000 still=0
+f40c.216 a=230 b=255 reach=1 removed=1 before=428b8b95 data=2/6793ef8f pc=0/00000000 still=0
+f40c.217 a=80 b=200 reach=1 removed=1 before=8dc528c1 data=3/9d831e78 pc=0/00000000 still=0
+f40c.218 a=274 b=80 reach=0 removed=0 before=d66fd251 data=0/00000000 pc=0/00000000 still=0
+f40c.219 a=118 b=87 reach=0 removed=0 before=b1551eef data=0/00000000 pc=0/00000000 still=0
+f40c.220 a=330 b=38 reach=1 removed=1 before=004da8b6 data=3/ac870521 pc=0/00000000 still=0
+f40c.221 a=330 b=328 reach=1 removed=1 before=701df32e data=3/bf604545 pc=0/00000000 still=0
+f40c.222 a=123 b=228 reach=1 removed=1 before=dd448154 data=3/673b3526 pc=0/00000000 still=0
+f40c.223 a=110 b=150 reach=1 removed=1 before=3e743e01 data=3/a9394427 pc=0/00000000 still=0
+f40c.224 a=80 b=177 reach=0 removed=0 before=ea3a0133 data=0/00000000 pc=0/00000000 still=0
+f40c.225 a=43 b=155 reach=1 removed=1 before=159066f6 data=3/e3858fc1 pc=0/00000000 still=1
+f40c.226 a=232 b=267 reach=1 removed=1 before=d3ad5736 data=3/b6210526 pc=0/00000000 still=0
+f40c.227 a=97 b=0 reach=1 removed=1 before=f3adad7e data=3/3b268cf9 pc=0/00000000 still=0
+f40c.228 a=82 b=176 reach=1 removed=1 before=5a894043 data=3/beafc2c3 pc=0/00000000 still=0
+f40c.229 a=80 b=309 reach=0 removed=0 before=99111d91 data=0/00000000 pc=0/00000000 still=0
+f40c.230 a=264 b=205 reach=1 removed=1 before=7a120e79 data=3/35128665 pc=0/00000000 still=0
+f40c.231 a=80 b=173 reach=1 removed=1 before=53a6f966 data=3/a22f82a0 pc=0/00000000 still=1
+f40c.232 a=75 b=99 reach=1 removed=1 before=61fe9bc9 data=3/fd5eae06 pc=0/00000000 still=0
+f40c.233 a=50 b=297 reach=1 removed=1 before=475f1318 data=3/664d8f66 pc=0/00000000 still=0
+f40c.234 a=142 b=204 reach=1 removed=1 before=721bae99 data=3/1aa2edf7 pc=0/00000000 still=0
+f40c.235 a=118 b=188 reach=1 removed=1 before=6de6bc08 data=3/c0b4f2fb pc=0/00000000 still=0
+f40c.236 a=22 b=56 reach=1 removed=1 before=a2f6c8d3 data=3/2228a831 pc=0/00000000 still=0
+f40c.237 a=22 b=62 reach=1 removed=1 before=f9447322 data=3/d1d599a7 pc=0/00000000 still=0
+f40c.238 a=80 b=254 reach=1 removed=1 before=6c761010 data=3/c17287be pc=0/00000000 still=0
+f40c.239 a=123 b=173 reach=0 removed=0 before=e4e985de data=0/00000000 pc=0/00000000 still=0
+f40c.240 a=321 b=30 reach=1 removed=1 before=d1f822e4 data=3/46480244 pc=0/00000000 still=0
+f40c.241 a=171 b=285 reach=1 removed=1 before=da105494 data=3/d38f9eb3 pc=0/00000000 still=0
+f40c.242 a=43 b=308 reach=1 removed=1 before=e0afcdd5 data=3/cc263224 pc=0/00000000 still=0
+f40c.243 a=28 b=148 reach=1 removed=1 before=b2888094 data=3/e2ceaf66 pc=0/00000000 still=0
+f40c.244 a=108 b=52 reach=0 removed=0 before=2da1c579 data=0/00000000 pc=0/00000000 still=0
+f40c.245 a=80 b=11 reach=1 removed=1 before=9eeee578 data=3/a230abb9 pc=0/00000000 still=0
+f40c.246 a=146 b=270 reach=1 removed=1 before=84366e1f data=3/bb97dcd9 pc=0/00000000 still=0
+f40c.247 a=290 b=76 reach=1 removed=1 before=47651330 data=3/68caf82d pc=0/00000000 still=0
+f40c.248 a=306 b=16 reach=1 removed=1 before=5282994f data=3/12f92ff1 pc=0/00000000 still=0
+f40c.249 a=321 b=64 reach=0 removed=0 before=516aff7c data=0/00000000 pc=0/00000000 still=0
+f40c.250 a=232 b=191 reach=1 removed=1 before=9e7c8b8f data=3/835b3530 pc=0/00000000 still=0
+f40c.251 a=203 b=323 reach=1 removed=1 before=6f45562d data=3/2c9c5a96 pc=0/00000000 still=0
+f40c.252 a=80 b=113 reach=1 removed=1 before=a3a66496 data=3/42682989 pc=0/00000000 still=0
+f40c.253 a=25 b=195 reach=1 removed=1 before=c430babe data=3/835b3530 pc=0/00000000 still=0
+f40c.254 a=81 b=330 reach=0 removed=0 before=fcbae8bc data=0/00000000 pc=0/00000000 still=0
+f40c.255 a=232 b=323 reach=1 removed=1 before=f444802b data=3/5f8b8be3 pc=0/00000000 still=0
+f40c.256 a=281 b=96 reach=1 removed=1 before=1861bd79 data=3/c388a2e1 pc=0/00000000 still=0
+f40c.257 a=118 b=300 reach=1 removed=1 before=037480cf data=3/95f5940a pc=0/00000000 still=0
+f40c.258 a=9 b=85 reach=1 removed=1 before=84e8f07b data=3/5d71fd3c pc=0/00000000 still=0
+f40c.259 a=80 b=47 reach=0 removed=0 before=1aac0363 data=0/00000000 pc=0/00000000 still=0
+f40c.260 a=188 b=11 reach=1 removed=1 before=dba3589e data=3/c9fa15e8 pc=0/00000000 still=0
+f40c.261 a=147 b=240 reach=1 removed=1 before=54eec766 data=3/835b3530 pc=0/00000000 still=0
+f40c.262 a=80 b=175 reach=1 removed=1 before=07949900 data=3/aa94bd64 pc=0/00000000 still=0
+f40c.263 a=264 b=255 reach=1 removed=1 before=7e4533d9 data=2/2a1e090f pc=0/00000000 still=0
+f40c.264 a=29 b=69 reach=0 removed=0 before=fbf910bd data=0/00000000 pc=0/00000000 still=0
+f40c.265 a=145 b=166 reach=1 removed=1 before=2a6b5e75 data=3/44b06db0 pc=0/00000000 still=0
+f40c.266 a=80 b=124 reach=1 removed=1 before=fa3eddea data=3/64b7aa39 pc=0/00000000 still=0
+f40c.267 a=248 b=145 reach=1 removed=1 before=69b9eb1d data=3/74d48c0b pc=0/00000000 still=0
+f40c.268 a=120 b=152 reach=1 removed=1 before=12ec3e0f data=3/980d568c pc=0/00000000 still=0
+f40c.269 a=27 b=336 reach=0 removed=0 before=d08e3e34 data=0/00000000 pc=0/00000000 still=0
+f40c.270 a=288 b=32 reach=1 removed=1 before=6e1ca33d data=3/36f3a71f pc=0/00000000 still=0
+f40c.271 a=312 b=322 reach=1 removed=1 before=9d96e62e data=3/45c98828 pc=0/00000000 still=0
+f40c.272 a=281 b=216 reach=0 removed=0 before=c68c34fe data=0/00000000 pc=0/00000000 still=0
+f40c.273 a=80 b=20 reach=1 removed=1 before=c6c981a7 data=3/c26a826e pc=0/00000000 still=1
+f40c.274 a=123 b=160 reach=0 removed=0 before=1ac6cc30 data=0/00000000 pc=0/00000000 still=0
+f40c.275 a=221 b=328 reach=1 removed=1 before=491a8581 data=3/1d3170d0 pc=0/00000000 still=0
+f40c.276 a=268 b=294 reach=1 removed=1 before=679fbcea data=3/f9ae310e pc=0/00000000 still=0
+f40c.277 a=279 b=323 reach=1 removed=1 before=0c7ed110 data=3/f0831b2e pc=0/00000000 still=0
+f40c.278 a=9 b=126 reach=1 removed=1 before=98078820 data=3/61f9c1df pc=0/00000000 still=0
+f40c.279 a=171 b=182 reach=0 removed=0 before=ae70d508 data=0/00000000 pc=0/00000000 still=0
+f40c.280 a=80 b=267 reach=1 removed=1 before=51b8a231 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.281 a=146 b=80 reach=1 removed=1 before=5a167b0c data=3/048b7cad pc=0/00000000 still=0
+f40c.282 a=29 b=124 reach=1 removed=1 before=ca98faa7 data=3/bf604545 pc=0/00000000 still=0
+f40c.283 a=75 b=137 reach=1 removed=1 before=3a3c4cc3 data=3/6da89571 pc=0/00000000 still=0
+f40c.284 a=123 b=224 reach=0 removed=0 before=6ff4a56e data=0/00000000 pc=0/00000000 still=0
+f40c.285 a=113 b=60 reach=1 removed=1 before=46e91e9b data=3/6a04c572 pc=0/00000000 still=0
+f40c.286 a=29 b=247 reach=1 removed=1 before=369e3410 data=3/1aa568c2 pc=0/00000000 still=0
+f40c.287 a=80 b=313 reach=1 removed=1 before=eef1a6fe data=3/42682989 pc=0/00000000 still=0
+f40c.288 a=40 b=262 reach=1 removed=1 before=7600f9d5 data=3/3f7b1af2 pc=0/00000000 still=0
+f40c.289 a=103 b=41 reach=0 removed=0 before=7e53b973 data=0/00000000 pc=0/00000000 still=0
+f40c.290 a=91 b=2 reach=1 removed=1 before=45ca724a data=3/3b268cf9 pc=0/00000000 still=0
+f40c.291 a=81 b=308 reach=1 removed=1 before=907c12bd data=3/0afd80b5 pc=0/00000000 still=0
+f40c.292 a=282 b=97 reach=1 removed=1 before=f3142f16 data=3/e38d2fc3 pc=0/00000000 still=0
+f40c.293 a=82 b=158 reach=1 removed=1 before=7905174c data=3/a4f3a8b4 pc=0/00000000 still=0
+f40c.294 a=80 b=254 reach=0 removed=0 before=4c549bca data=0/00000000 pc=0/00000000 still=0
+f40c.295 a=169 b=55 reach=1 removed=1 before=2bdc4617 data=3/a910db32 pc=0/00000000 still=0
+f40c.296 a=288 b=258 reach=1 removed=1 before=338c01ea data=3/36f3a71f pc=0/00000000 still=0
+f40c.297 a=162 b=83 reach=1 removed=1 before=24c34aad data=3/90c3f8a0 pc=0/00000000 still=0
+f40c.298 a=169 b=233 reach=1 removed=1 before=0a3849d0 data=3/9e07782e pc=0/00000000 still=0
+f40c.299 a=118 b=328 reach=0 removed=0 before=a4b46184 data=0/00000000 pc=0/00000000 still=0
+f40c.300 a=321 b=150 reach=1 removed=1 before=f12f12eb data=3/250a2e43 pc=0/00000000 still=0
+f40c.301 a=80 b=283 reach=1 removed=1 before=67a26130 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.302 a=198 b=103 reach=1 removed=1 before=b1c25eb3 data=3/c519431e pc=0/00000000 still=0
+f40c.303 a=159 b=273 reach=1 removed=1 before=00493528 data=3/fcac57b6 pc=0/00000000 still=0
+f40c.304 a=134 b=117 reach=0 removed=0 before=babe439b data=0/00000000 pc=0/00000000 still=0
+f40c.305 a=292 b=112 reach=1 removed=1 before=e4b46eb1 data=3/cc263224 pc=0/00000000 still=0
+f40c.306 a=218 b=280 reach=1 removed=1 before=cc22ee99 data=3/7c331dc0 pc=0/00000000 still=1
+f40c.307 a=248 b=204 reach=1 removed=1 before=8ac98cff data=3/74d48c0b pc=0/00000000 still=0
+f40c.308 a=80 b=155 reach=1 removed=1 before=b85e02ce data=3/fa05bb1c pc=0/00000000 still=0
+f40c.309 a=40 b=2 reach=0 removed=0 before=b60f0fd8 data=0/00000000 pc=0/00000000 still=0
+f40c.310 a=207 b=242 reach=1 removed=1 before=dd910a1f data=3/980d568c pc=0/00000000 still=0
+f40c.311 a=128 b=191 reach=1 removed=1 before=79831785 data=3/be15c17a pc=0/00000000 still=0
+f40c.312 a=203 b=64 reach=1 removed=1 before=8898ef7d data=3/9abe3775 pc=0/00000000 still=0
+f40c.313 a=28 b=84 reach=1 removed=1 before=1f698c65 data=3/68a83f04 pc=0/00000000 still=0
+f40c.314 a=28 b=327 reach=0 removed=0 before=f3761b3f data=0/00000000 pc=0/00000000 still=0
+f40c.315 a=80 b=24 reach=1 removed=1 before=986c6259 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.316 a=171 b=332 reach=1 removed=1 before=9822a949 data=3/d38f9eb3 pc=0/00000000 still=0
+f40c.317 a=97 b=117 reach=1 removed=1 before=66346c83 data=3/9ee3a17e pc=0/00000000 still=0
+f40c.318 a=142 b=69 reach=1 removed=1 before=3132ca1d data=3/6a77a0bc pc=0/00000000 still=0
+f40c.319 a=25 b=112 reach=0 removed=0 before=b2c790b3 data=0/00000000 pc=0/00000000 still=0
+f40c.320 a=29 b=38 reach=1 removed=1 before=2233d8d9 data=3/a5b9c8b6 pc=0/00000000 still=0
+f40c.321 a=227 b=110 reach=1 removed=1 before=7eb5fd5d data=3/9e843246 pc=0/00000000 still=0
+f40c.322 a=80 b=134 reach=1 removed=1 before=e5942a61 data=3/a230abb9 pc=0/00000000 still=0
+f40c.323 a=248 b=254 reach=1 removed=1 before=bc8841c1 data=3/a910db32 pc=0/00000000 still=0
+f40c.324 a=154 b=129 reach=0 removed=0 before=59a03a00 data=0/00000000 pc=0/00000000 still=0
+f40c.325 a=169 b=291 reach=1 removed=1 before=3547a2f0 data=3/fe7edd0b pc=0/00000000 still=0
+f40c.326 a=50 b=68 reach=1 removed=1 before=4c2de522 data=3/16bca95d pc=0/00000000 still=0
+f40c.327 a=28 b=307 reach=1 removed=1 before=6ad8739d data=3/cd6d1283 pc=0/00000000 still=0
+f40c.328 a=128 b=244 reach=1 removed=1 before=6caa6f37 data=3/34735118 pc=0/00000000 still=0
+f40c.329 a=80 b=248 reach=0 removed=0 before=ca4f2efe data=0/00000000 pc=0/00000000 still=0
+f40c.330 a=95 b=180 reach=1 removed=1 before=aded9aec data=3/17d5271a pc=0/00000000 still=0
+f40c.331 a=248 b=161 reach=1 removed=1 before=0530592a data=3/4890718a pc=0/00000000 still=0
+f40c.332 a=113 b=60 reach=1 removed=1 before=baa321c6 data=3/d38f9eb3 pc=0/00000000 still=0
+f40c.333 a=169 b=0 reach=1 removed=1 before=dab49042 data=3/9e07782e pc=0/00000000 still=0
+f40c.334 a=56 b=7 reach=0 removed=0 before=00741091 data=0/00000000 pc=0/00000000 still=0
+f40c.335 a=113 b=177 reach=1 removed=1 before=7f33e25a data=3/6a04c572 pc=0/00000000 still=0
+f40c.336 a=80 b=21 reach=1 removed=1 before=fde71323 data=3/a230abb9 pc=0/00000000 still=1
+f40c.337 a=81 b=152 reach=1 removed=1 before=0a74cb1e data=3/4e7f13cc pc=0/00000000 still=0
+f40c.338 a=25 b=54 reach=1 removed=1 before=4146c0d2 data=3/b6210526 pc=0/00000000 still=0
+f40c.339 a=145 b=329 reach=0 removed=0 before=fc8f7c7f data=0/00000000 pc=0/00000000 still=0
+f40c.340 a=264 b=81 reach=1 removed=1 before=84b3691a data=3/d6ffbfd7 pc=0/00000000 still=0
+f40c.341 a=288 b=253 reach=1 removed=1 before=bf953614 data=3/bd043913 pc=0/00000000 still=0
+f40c.342 a=268 b=219 reach=1 removed=1 before=3fefa070 data=3/1a4308bc pc=0/00000000 still=0
+f40c.343 a=80 b=327 reach=1 removed=1 before=55e56114 data=3/42682989 pc=0/00000000 still=0
+f40c.344 a=282 b=144 reach=0 removed=0 before=8484295b data=0/00000000 pc=0/00000000 still=0
+f40c.345 a=326 b=129 reach=1 removed=1 before=102d67ad data=3/0ed630b4 pc=0/00000000 still=0
+f40c.346 a=330 b=270 reach=1 removed=1 before=43c24ff4 data=3/71435218 pc=0/00000000 still=0
+f40c.347 a=212 b=190 reach=1 removed=1 before=c03138e2 data=3/bb37651d pc=0/00000000 still=0
+f40c.348 a=43 b=53 reach=1 removed=1 before=8db0a269 data=3/35128665 pc=0/00000000 still=0
+f40c.349 a=282 b=84 reach=0 removed=0 before=4c57e69f data=0/00000000 pc=0/00000000 still=0
+f40c.350 a=80 b=318 reach=1 removed=1 before=741a6f49 data=3/42682989 pc=0/00000000 still=0
+f40c.351 a=35 b=337 reach=1 removed=1 before=b463f70d data=3/90c47d95 pc=0/00000000 still=0
+f40c.352 a=162 b=87 reach=1 removed=1 before=8a8d8488 data=3/71435218 pc=0/00000000 still=0
+f40c.353 a=34 b=174 reach=1 removed=1 before=3c42909c data=3/b6210526 pc=0/00000000 still=0
+f40c.354 a=145 b=220 reach=0 removed=0 before=8e735ad3 data=0/00000000 pc=0/00000000 still=0
+f40c.355 a=268 b=318 reach=1 removed=1 before=d7988458 data=3/f9ae310e pc=0/00000000 still=0
+f40c.356 a=207 b=2 reach=1 removed=1 before=d999b9fb data=3/980d568c pc=0/00000000 still=0
+f40c.357 a=80 b=214 reach=1 removed=1 before=1b35b9bc data=3/64b7aa39 pc=0/00000000 still=0
+f40c.358 a=120 b=272 reach=1 removed=1 before=ac026f34 data=3/efbb25eb pc=0/00000000 still=0
+f40c.359 a=97 b=45 reach=0 removed=0 before=515afec1 data=0/00000000 pc=0/00000000 still=0
+f40c.360 a=56 b=160 reach=1 removed=1 before=01462540 data=3/9e6b7f21 pc=0/00000000 still=0
+f40c.361 a=108 b=283 reach=1 removed=1 before=a696d201 data=3/805308c9 pc=0/00000000 still=0
+f40c.362 a=123 b=276 reach=1 removed=1 before=06207b8c data=3/673b3526 pc=0/00000000 still=0
+f40c.363 a=227 b=187 reach=1 removed=1 before=99631fd6 data=3/28c1cc9d pc=0/00000000 still=0
+f40c.364 a=80 b=237 reach=0 removed=0 before=d9fd05ea data=0/00000000 pc=0/00000000 still=0
+f40c.365 a=198 b=9 reach=1 removed=1 before=189fc431 data=3/7a05e36a pc=0/00000000 still=0
+f40c.366 a=264 b=38 reach=1 removed=1 before=dab4382f data=3/d6ffbfd7 pc=0/00000000 still=0
+f40c.367 a=306 b=132 reach=1 removed=1 before=c199e597 data=3/fc8025fe pc=0/00000000 still=0
+f40c.368 a=134 b=124 reach=1 removed=1 before=538d2528 data=3/fd5eae06 pc=0/00000000 still=0
+f40c.369 a=290 b=191 reach=0 removed=0 before=29ae5b24 data=0/00000000 pc=0/00000000 still=0
+f40c.370 a=28 b=308 reach=1 removed=1 before=14b50cc4 data=3/e2ceaf66 pc=0/00000000 still=0
+f40c.371 a=80 b=225 reach=1 removed=1 before=30fda585 data=3/974a9baf pc=0/00000000 still=0
+f40c.372 a=279 b=201 reach=1 removed=1 before=2fa2ce16 data=3/f9bdd6b9 pc=0/00000000 still=0
+f40c.373 a=22 b=266 reach=1 removed=1 before=f93f340f data=3/e4afa9b1 pc=0/00000000 still=0
+f40c.374 a=43 b=271 reach=0 removed=0 before=a9d31ac1 data=0/00000000 pc=0/00000000 still=0
+f40c.375 a=103 b=104 reach=1 removed=1 before=9b08e8ab data=3/46a176cd pc=0/00000000 still=0
+f40c.376 a=81 b=11 reach=1 removed=1 before=c614168e data=3/2d3d3fcb pc=0/00000000 still=0
+f40c.377 a=314 b=301 reach=1 removed=1 before=01ddd955 data=3/b11d7eea pc=0/00000000 still=0
+f40c.378 a=80 b=284 reach=1 removed=1 before=a1c67212 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.379 a=50 b=158 reach=0 removed=0 before=7c56160f data=0/00000000 pc=0/00000000 still=0
+f40c.380 a=330 b=56 reach=1 removed=1 before=50cac613 data=3/ac870521 pc=0/00000000 still=0
+f40c.381 a=95 b=214 reach=1 removed=1 before=a0cee006 data=3/7583e2f7 pc=0/00000000 still=0
+f40c.382 a=306 b=308 reach=1 removed=1 before=0a35a176 data=3/12f92ff1 pc=0/00000000 still=0
+f40c.383 a=171 b=206 reach=1 removed=1 before=ba9d50f9 data=3/b0cdb2b4 pc=0/00000000 still=0
+f40c.384 a=331 b=97 reach=0 removed=0 before=1b73f61e data=0/00000000 pc=0/00000000 still=0
+f40c.385 a=80 b=5 reach=1 removed=1 before=f8dd2e91 data=3/64b7aa39 pc=0/00000000 still=0
+f40c.386 a=248 b=12 reach=1 removed=1 before=325b6921 data=3/74d48c0b pc=0/00000000 still=0
+f40c.387 a=203 b=142 reach=1 removed=1 before=48e74edc data=3/2c9c5a96 pc=0/00000000 still=0
+f40c.388 a=169 b=104 reach=1 removed=1 before=5d98ee62 data=3/9e07782e pc=0/00000000 still=0
+f40c.389 a=6 b=294 reach=0 removed=0 before=cd52e561 data=0/00000000 pc=0/00000000 still=0
+f40c.390 a=29 b=80 reach=1 removed=1 before=cb29d0f2 data=3/90c3f8a0 pc=0/00000000 still=0
+f40c.391 a=128 b=244 reach=1 removed=1 before=70e924e0 data=3/91b67c9f pc=0/00000000 still=0
+f40c.392 a=80 b=286 reach=1 removed=1 before=eb965cf8 data=3/9d831e78 pc=0/00000000 still=0
+f40c.393 a=331 b=53 reach=1 removed=1 before=f14631fc data=3/44b06db0 pc=0/00000000 still=0
+f40c.394 a=29 b=251 reach=0 removed=0 before=295dfe3a data=0/00000000 pc=0/00000000 still=0
+f40c.395 a=212 b=254 reach=0 removed=0 before=aa767558 data=0/00000000 pc=0/00000000 still=0
+f40c.396 a=221 b=190 reach=1 removed=1 before=eab5dab6 data=3/979b21d0 pc=0/00000000 still=0
+f40c.397 a=29 b=217 reach=1 removed=1 before=28dcd58b data=3/262d5421 pc=0/00000000 still=0
+f40c.398 a=154 b=190 reach=1 removed=1 before=71ed2d20 data=3/5fbcf4d7 pc=0/00000000 still=0
+f40c.399 a=80 b=303 reach=0 removed=0 before=9c8776e1 data=0/00000000 pc=0/00000000 still=0
 f4b0.0 hand=-1 b=25 gone=00000000 -> 0
 f540.0 b=25 hand=-1->-1 fakecalls=0,0 data=0/00000000 pc=0/00000000 after=0
 f4b0.1 hand=308 b=248 gone=00000000 -> 0

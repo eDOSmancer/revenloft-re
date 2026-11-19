@@ -1,5 +1,5 @@
 /* Fake of CODE.1 m1cef0 (mouse, int 33h) for the relinked program (docs/REFACTOR.md, section 5.6).
-   A mouse with two buttons is reported present.  Clicks come from the script (tests/fake/script.c): the status poll
+   A mouse with two buttons is reported present.  Clicks come from the script (tests/fake/script/script.c): the status poll
    mouse_read_status reports "no button" for 8 polls, delivering the position through the game's own mouse callback (the
    stub mouse_callback_stub entered by tests/fake/fire.asm as the driver would; repeated until the game's position
    variables g_cursor_drawn_x / g_cursor_drawn_y hold it), then "left button" for one poll.  Script coordinates are the

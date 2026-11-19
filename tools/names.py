@@ -250,7 +250,7 @@ def test_files():
         items = [] if f[2] == 'program' else [f[2]]
         for o in f[3:]:
             k, _, v = o.partition('=')
-            if k in ('link', 'fakes'): items += [x for x in v.split(',') if x.endswith(('.c', '.asm', '.h'))]
+            if k in ('link', 'fakes'): items += [x for x in v.split(',') if x.endswith(('.c', '.asm', '.h')) and not x.startswith('src/')]
             elif k == 'script': items.append(v)
         for x in items:
             if os.path.exists(os.path.join(ROOT, 'tests', x)): out.setdefault('tests/' + x, set()).add(prog)

@@ -67,9 +67,19 @@ def macros(text, table):
     for m in re.finditer(r'^[ \t]*#[ \t]*define[ \t]+(\w+)(\([^)]*\))?[ \t]*((?:.*\\\n)*.*)$', text, re.M):
         table.setdefault(m.group(1), set()).update(GLOB.findall(m.group(3)) + re.findall(r'\bFUN_[0-9a-f]{8}\b', m.group(3)))
 
+def _read(path):
+    """a module's source: src/<PROG>/<module>.c|.asm names the module's translation unit (since phase 2 put together
+    from its fragments, tools/fragments.py), read with the original names (tools/names.py) as this inventory expects"""
+    m = re.search(r'src/(CODE[12])/(\w+)\.(c|asm)$', path.replace(os.sep, '/'))
+    if m and not os.path.exists(path):
+        sys.path.insert(0, os.path.join(ROOT, 'tools')); import names
+        t = ''.join(t for f, t in names.pieces(m.group(1), m.group(2)))
+        return names.translator(m.group(1))('src/x.' + m.group(3), t)
+    return open(path, errors='replace').read()
+
 def cfile(path, incmac):
     """[(name, startline, nlines, body)], macro table, strings [(position, text)], stripped text"""
-    raw = open(path, errors='replace').read(); text, strs = strip(raw); mac = {k: set(v) for k, v in incmac.items()}; macros(text, mac)
+    raw = _read(path); text, strs = strip(raw); mac = {k: set(v) for k, v in incmac.items()}; macros(text, mac)
     funs = []; depth = 0; i = 0; n = len(text); start = None
     while i < n:
         c = text[i]
@@ -108,7 +118,7 @@ def expand(tokens, mac):
 
 def asmfile(path):
     """[(name, startline, nlines, text)] for the public FUN_ labels, data labels defined, whole text without comments"""
-    lines = [l.split(';')[0] for l in open(path, errors='replace').read().split('\n')]
+    lines = [l.split(';')[0] for l in _read(path).split('\n')]
     pub = set(re.findall(r'^\s*public\s+(\w+)', '\n'.join(lines), re.M | re.I))
     marks = [(k, m.group(1)) for k, l in enumerate(lines) for m in [re.match(r'\s*(\w+)\s*(?::|proc\b|label\b)', l, re.I)] if m and m.group(1) in pub and m.group(1).startswith(('FUN_', 'LAB_', '_FUN_'))]
     funs = [(nm, k + 1, (marks[x + 1][0] if x + 1 < len(marks) else len(lines)) - k, '\n'.join(lines[k:marks[x + 1][0] if x + 1 < len(marks) else len(lines)])) for x, (k, nm) in enumerate(marks)]
