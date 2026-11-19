@@ -59,6 +59,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #undef res_get
 #include "world.h"
 void level_animate_wall_textures(void);
+void view_render_scene(void), view_render_finish(void);
 /* @fragment CODE2:m2c0c0:20 */
 
 #include "world.h"
@@ -67,9 +68,20 @@ void level_animate_wall_textures(void);
 
 extern int g_view_scale_table[256];
   extern unsigned short g_party_y, g_party_x; extern unsigned char g_opt_floors, g_opt_ceiling, g_opt_sky, g_sky_fill_by_light[];  extern void *g_view_side_image;
-/* Draws one 3D frame: casts rays, walls, sky or ceiling, floor, side overlays, decorations, then runs
-   world_step, draws sprites and the frame. */
+/* Step and render (step 3.6 of docs/REFACTOR.md 6.4): draws one 3D frame and runs the world step at the point of the
+   frame where the original ran it, between the scene (rays, walls, sky / ceiling, floor, decals) and the sprite pass.
+   The game's redraw entry point: its 14 callers are unchanged; the renderer itself is view_render_scene +
+   view_render_finish, which only draw.  The name is the original's; it calls the game (world_step) from the
+   engine file until the fragment markers go (phase 4) and it can move to game/world under a name of its own. */
 void view_render_frame(void)
+{
+    view_render_scene();
+    world_step();
+    view_render_finish();
+}
+/* @modular CODE2 */
+/* The first half of the 3D view: casts rays, then walls, sky or ceiling, floor, side overlays and decorations. */
+void view_render_scene(void)
 {
     int c, b;
     gfx_set_draw_page(g_draw_page);
@@ -118,7 +130,10 @@ void view_render_frame(void)
         view_fill_floor(g_level_header.floor_tex);
     }
     decal_draw_all();
-    world_step();
+}
+/* The second half: the sprite pass (draw list), the view frame, the compass, the quit poll. */
+void view_render_finish(void)
+{
     view_draw_sprites();
     hud_draw_view_frame();
     view_draw_compass();

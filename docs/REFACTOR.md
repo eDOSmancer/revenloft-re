@@ -1892,6 +1892,68 @@ field through `res`; the bytes written are the original's (decision 7.8: format 
   trigger scripts, the automap cells and notes are byte data and are copied as they are.  Counts beyond the game's
   tables (an invalid file the original overran) are clipped to the scratch buffer.
 
+**Status: 3.6 (branch `refactor-s36`).** The renderer no longer runs the world step; 1 function changed (CODE.2
+`view_render_frame`), 2 made; CODE.1 has no twin (no 3D view, no world step: neither `m2c0c0`'s frame nor `m2af90`
+has a CODE.1 counterpart, and names/CODE1.csv has no `view_` / `world_` function), so nothing there.
+- *Split.* The original frame ran `world_step` in the middle: after the cast, the planes and the decals, before the
+  sprite pass.  It cannot move in front of or behind the whole frame without changing behaviour: the step reads bit 6
+  of the cells the cast has just marked (monster wake-up, `mon_move_ambient` / `mon_think`; missile sounds), the sprite
+  pass draws the positions after the step, and the generator is consumed in that order (the sky reseeds with the facing
+  and draws clouds before the step; the sprite pass reseeds with the monster index and the tick after it).  So the
+  renderer is two engine functions in a `@modular` region of `engine/view/frame.c`: `view_render_scene` (page, wall
+  textures, cast, plane table, sky / ceiling, floor, decals) and `view_render_finish` (sprite pass and draw list,
+  view frame, compass, quit poll); neither calls game code.  `view_render_frame` (FUN_0002f1c8, its fragment) is now
+  the wrapper "step and render": `view_render_scene(); world_step(); view_render_finish();`.  The 14 callers (7
+  modules) call it as before and are gate-b equivalent.  It keeps its original name and its place in the engine file
+  (a body may not leave its fragment); the rename to a `world_` name and the move to `game/world` belong to the names
+  pass and phase 4 (a rename now would touch the 8 caller files, a header and about a dozen test drivers that fake it).  No new data: gate b
+  PASS, data layout identical in both programs.
+- *Tests.* Before (reference, committed first): `rstep1` (new, integration, game data): on level 0, the call sites
+  that can run as script commands - one main-loop iteration, `view_redraw_screen`, `spell_flame_strike`,
+  `spell_ray_fan`, `spell_wizard_eye` at two positions, `story_mirror_touch` (no mirror flag) - each between two
+  counter records of `tests/fake/view/rstep_fk.c` on a cell outside the level (a monster whose timer only the world
+  step decrements while `g_world_active` is set, a fixture whose frame only the world step advances): the counts are
+  the redraws of the site (1, 1, 4, 4, 1, 4, 3), followed by the CRCs of the monster, fixture, missile, floor item and
+  map tables and of the page drawn.  `view1` (existing; `covers: view_render_frame` added): view alone (cast:
+  column records, depth, the bit planes), world step alone (1 / 5 / 20 / 50 steps, pinned seed), "step and render" (10
+  frames -> tables, draw list, page CRC) and a frame per position (page, draw list, columns).  `hud2` (unit): the call
+  order inside the frame in every option combination, with `world_step` logged at its place.  After: all three green on
+  the modular build; breaking it once (world step before the scene) made all three DIFF.  Sites that cannot run as
+  commands (the virtual clock stands still inside one, or the program ends) keep their certificate in the unit tests,
+  which log every redraw call, and the callers are unchanged code: `missile_launch` (spl2; its redraw needs a missile
+  that hits in its first step), `story_strahd_returns` (script; its dialogue loops on auto clicks), `story_mirror_flight`
+  (story), `game_over_sequence` and `combat_damage_monster` (comb2), `story_gather_relics_scene` (inter2),
+  `story_end_game` (items2), `item_use_hand` (items3), `game_main_loop` also in main1 / kbdev2 / time1 / step1.
+- *Sites that would want "render without step" (none changed).* Of the 14 callers only `game_main_loop` redraws as
+  the game's tick.  Four clear `g_world_active` around their redraw, so the monsters stand but fixtures, thrown floor
+  items and missile frames still advance one step: `missile_launch` (missile hits next to the party),
+  `story_end_game`, `item_use_hand` (the five-relic ending, the same code in line) and `combat_damage_monster` (the
+  type 0x18 encounter on level 0x19).  The others redraw for an animation or a scripted camera with the world running
+  one step per picture: `spell_wizard_eye` (one per step of the eye, plus one), `spell_ray_fan` (4),
+  `spell_flame_strike` (4; its explosion record is a missile of type 10 whose frame the step animates, so it needs at
+  least the missile-frame part), `story_mirror_touch` (3), `story_mirror_flight` (13 of 0x47 pictures),
+  `story_gather_relics_scene` (one per turn and walk step of the closing walk), `story_strahd_returns` (1),
+  `game_over_sequence` (1), `view_redraw_screen` (1: every screen that closes advances the world one step).
+- *For step 3.7 (cast returns crossed cells, game applies bits 6 and 10 after the cast, before the world step).* The
+  bits are written only by `view_cast` (`src/engine/view/x86/raycast.asm`): the cell loop at `L_000434ec` clears bit 6
+  of every cell (`and byte ptr [ebx*2 + g_level_map], 0xbf`, line 1152), and ten `or word ptr [... + g_level_map],
+  0x440` in the ray loop set bits 6 and 10 of each crossed cell (lines 418, 439, 617, 638, 800, 825, 910, 933, 1016,
+  1088).  The wrapper is the place: `view_render_scene` casts first, nothing
+  of the scene half reads the bits (sky, planes and decals do not), and the world step reads bit 6 next
+  (`mon_move_ambient`, `mon_think` for type 0xf, `missile_play_sound`); the sprite pass (`view_collect_*`, in
+  `view_render_finish`) reads bit 6 after the step; outside the frame `missile_launch`, `spell_*` targeting
+  (cast.c:1268), `combat.c:772` and the automap (bit 10, saved with the level) read them.  So 3.7 can split
+  `view_render_scene` after the cast, or apply the returned set in the wrapper before `world_step`, provided the cast's
+  clear-then-set order is kept (a cell crossed this frame ends with bit 6 set, every other cell with it clear).  Tests
+  that already observe the bits: `view1` (planes of bit 6, bit 10 and the other bits after each cast, map CRC after
+  the frames and steps), `rstep1` (map CRC after each site: it changes at the wizard eye and the mirror), the `cast`
+  unit test (synthetic map), `step1` / `world1` / `levels1` / `levels2` (the level files hold the map with bit 10),
+  `mon1` (wake-up on a synthetic in-view bit).
+- *Not done.* The rename / move of the wrapper (above); no caller was switched to the halves.  Original defects: none
+  new.
+- *Gates.* Gate b PASS in both programs (data layout identical; allow-list 107 entries, +1); tests: modular 173 ok,
+  reference 165 ok (8 modular-only skipped), IMPL=c 173 ok, `make cref` 69 / 69, `make test-slow` 4 ok, coverage gate OK.
+
 **Status: 3.8 (branch `refactor-s38`).** The sprite loader and the allocator no longer reach upward by name; 6
 functions changed (3 per program: `res_sprite_load`, `lzss_put_byte`, `mem_alloc`), 2 + 2 made per program.
 - *Sprite loader.* `res_sprite_load` and the LZSS callback `lzss_put_byte` call two hooks of the program,
