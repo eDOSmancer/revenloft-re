@@ -5,13 +5,11 @@
 ; height - 1 where the original cleared bit 6 of those cells, and sets the bit of a cell where the original ORed 0x440
 ; into its word; the game applies the set to its map after the cast (level_apply_view_cells, src/game/level/viewmark.c).
 ; 128 x 128 cells, the size of g_level_map.  Made in phase 3: no original, no row in the symbol database.
-; STANDIN: placed in the code segment (written through DS like the code this program patches elsewhere, which DOS/4GW
-; allows), as qslots.asm (step 3.2b) does: as uninitialised C data it would follow the C library's _BSS and move the
-; stack and the heap by 2 KB.  Back to static data in the engine's view module when that layout no longer has to be
-; kept.
+; Uninitialised data (_BSS) since step 3.9z; in 3.7 it was a stand-in in the code segment, to keep the data layout.
 .386p
-_TEXT segment dword public use32 'CODE'
+DGROUP group _BSS
+_BSS segment dword public use32 'BSS'
 public g_view_cast_cells
-g_view_cast_cells   db 2048 dup (0)
-_TEXT ends
+g_view_cast_cells   db 2048 dup (?)
+_BSS ends
 end

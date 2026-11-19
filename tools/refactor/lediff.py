@@ -47,7 +47,9 @@ Verdicts:
                     same size and bytes, relocated fields compared as in (1).  A data object's extent ends at the next
                     symbol or at the end of its object's part of the segment, whichever comes first (alignment gaps and
                     what the linker puts behind it are not its bytes); a part that begins ahead of its object's first
-                    symbol (an assembler file's local data, statics) gets a symbol `@object.SEGMENT` of its own
+                    symbol (an assembler file's local data, statics) gets a symbol `@object.SEGMENT` of its own; so does
+                    the code of a game assembler object ahead of its first public symbol (local routines), as
+                    LAB_<object address> (e.g. LAB_00042620 for a42620), compared as a function
       uninitialised every public symbol of _BSS of the game's objects: exists in B, with the same size (same extent rule)
       constants     the unnamed constants (CONST, CONST2: string literals and the like, cut at every address a
                     relocation points to, alignment bytes behind a string removed) are the same multiset of contents;
@@ -228,7 +230,19 @@ class Build:
         # next function refers to belongs to that function, not to the tail of the symbol ahead of it
         # data at the start of an object's code (initialisers of local arrays: WCC386 puts them ahead of the first
         # function): no symbol's extent runs into the next object, and a reference into that data is compared by content
-        self.objstarts = sorted(a for a, m in object_bases(os.path.dirname(mp), start))
+        bases = object_bases(os.path.dirname(mp), start)
+        # code of a game assembler object ahead of its first symbol (local routines: a42620): a symbol of its own,
+        # LAB_<the object's original address> (the object's name, the same in every configuration), so that it is
+        # compared as code; an allow-list line and a test's covers: line can name it
+        have = set(self.addrs); n0 = len(self.syms)
+        for a, m in bases:
+            k = bisect.bisect_left(self.addrs, a)
+            if re.fullmatch(r'a[0-9a-f]{5}', m) and a not in have and k < len(self.addrs) and self.addrs[k] < self.code_end:
+                self.syms.append((a, 'LAB_000' + m[1:], m))
+        if len(self.syms) != n0:
+            self.syms.sort(); self.addrs = [a for a, _, _ in self.syms]; self.byname = {n: a for a, n, _ in self.syms}
+            self.module = {n: m for a, n, m in self.syms}
+        self.objstarts = sorted(a for a, m in bases)
         self.blobs = []
         for a in self.objstarts:
             k = bisect.bisect_left(self.addrs, a)

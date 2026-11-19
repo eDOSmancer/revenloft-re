@@ -806,7 +806,9 @@ segment, whichever comes first, so that alignment gaps and whatever the linker p
 part that begins ahead of its object's first symbol (the local data of an assembler file) is compared as a symbol
 `@object.SEGMENT` of its own, and references into it resolve there; a reference into the gap between two objects'
 parts (an address computed ahead of an object, `tbl - 1` for `tbl[i - 1]`) resolves to the next object's first symbol
-with a negative offset. The data layout ("every data and uninitialised
+with a negative offset; the code of a game assembler object ahead of its first public symbol (local routines,
+a42620) is compared as a function named LAB_<object address> (LAB_00042620). A data object moved as a whole (the
+IMPL=c code object crossing a 64 KB step) passes. The data layout ("every data and uninitialised
 symbol at the same address") is printed as a verdict; `--require-layout` still makes it a condition (diagnostic). What
 this keeps: an unchanged function reads and writes the same objects at the same offsets, and every object starts with
 the same contents; what it does not see is a run-time index that leaves its object (an overrun into the neighbour):
@@ -1987,9 +1989,9 @@ has a CODE.1 counterpart, and names/CODE1.csv has no `view_` / `world_` function
   ten `or word ptr [.. + g_level_map], 0x440` of the hit routines became `call L_cast_mark_cell` + 4 `nop` (the same 9
   bytes), a 15-byte helper that sets the bit of `s_cast_cell_index` (at all ten places the ORed word was the one at
   2 * `s_cast_cell_index`), placed in the 15 alignment bytes behind the module's code: no other byte of the module
-  moves, the `org` record layout is untouched.  STANDIN: the bit set lies in the code segment like the queue slots of
-  3.2b (as uninitialised C data it would move the stack and the heap by 2 KB); back to static data with the layout
-  clean-up.
+  moves, the `org` record layout is untouched.  STANDIN (removed by 3.9z): the bit set lay in the code segment like the
+  queue slots of 3.2b (as uninitialised data it would move the stack and the heap by 2 KB); since 3.9z it is `_BSS` of
+  castcell.asm.
 - *Applied by the game.* `level_apply_view_cells` (`src/game/level/viewmark.c`, object `viewmark` behind the game
   code objects): for each of the width * height cells, clear bit 6, then set 0x440 if the cell's bit is set - the same
   words as the original's clear-all-then-OR (the OR is idempotent, the cells independent: duplicates, the map edge,
@@ -2177,7 +2179,8 @@ ordinary data again.
   B098, B149, B161, B162, B163 (8 pairs), new data listed.
 - *Stand-ins removed.* `src/engine/input/qslots.asm` deleted (object `qslots` out of both `order.txt`); the slot bytes
   are `static volatile` data of `queue.c`; `g_res_sprite_ops` (sprops.c) and `g_mem_reclaim` (reclaim.c) are plain
-  initialised globals.  No function's code changed apart from relocation targets (gate b: equivalent; no allow-list
+  initialised globals; after the merge of 3.7, its bit set `g_view_cast_cells` (castcell.asm) is `_BSS` instead of
+  code.  No function's code changed apart from relocation targets (gate b: equivalent; no allow-list
   line); `_BSS` of both programs moves by 16 bytes, the new data objects are listed by gate b.
 - *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
   those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap

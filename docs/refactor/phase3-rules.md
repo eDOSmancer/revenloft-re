@@ -91,8 +91,10 @@ the functions that use it.
                                    same size and initial content (relocated fields by the symbol + offset they point
                                    to), every uninitialised object with the same size, the constants are the same
                                    multiset; new data objects are listed; the pairs of link/modular/adjacent.txt
-                                   (objects the original reads across at run time) keep their distance; the data
-                                   layout is reported, not required
+                                   (objects the original reads across at run time) keep their distance; the code
+                                   of a game assembler object ahead of its first public symbol is compared as
+                                   LAB_<object address> (allow-list and covers: name it so); the data layout is
+                                   reported, not required
     make PERTURB=1                 the product linked with two perturbation objects (data, BSS, a constant, code; one
                                    ahead of the game's objects, one in the data spine; build/modular-p1) and gate b on
                                    it: PASS - the gate does not rest on where the linker put things
@@ -170,7 +172,9 @@ run against both.
   the build (the caller would keep the assembler version): replace the caller too, or keep both in assembler.
 - **Gate b in IMPL=c.** `make IMPL=c` runs gate b against the reference as well: the routines of IMPL.TXT are
   allowed to differ there (and only there; lediff reads IMPL.TXT next to B's map), the exported labels are not
-  symbols of B, everything else must be equivalent (the data layout is reported, as in the default configuration).
+  symbols of B, everything else must be equivalent (the data layout is reported, as in the default configuration:
+  a data object moved as a whole - the IMPL=c code object growing past a 64 KB step, so that the linker places the
+  data object 64 KB higher - is accepted, since gate b compares data and references by symbol).
 - **Tests.** `make test IMPL=c` (testrun.py `--impl=c`) runs the suite on the objects of `build/modular-c`: a unit
   test that links an assembler file also links the C references of its routines, so the test's `covers:` routines
   run as C; integration tests relink the IMPL=c program. The expected files are the same (no goldens from IMPL=c);
