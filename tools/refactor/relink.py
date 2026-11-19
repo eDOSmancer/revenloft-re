@@ -83,7 +83,8 @@ def build_program(t, prog, cfg):
     if testrun.PERTURB:                    # the layout-independence gate (testrun.perturb_files): one object ahead of the game's first
         fl = [k for k, l in enumerate(lines) if l.startswith('file ')]          # object (behind the library's istable), one in the data spine
         for p in testrun.perturb_files(d, testrun.PERTURB): cmds.insert(0, 'wcc386 -3s -s -w0 %s.C > %s.LOG' % (p, p))
-        pa, pb = build.perturb_positions(len(fl)); lines.insert(fl[pb] + 1, 'file PERTB.OBJ'); lines.insert(fl[pa] + 1, 'file PERTA.OBJ')
+        pa, pb = build.perturb_positions([lines[k].split(None, 1)[1] for k in fl], testrun.PDIR[prog])
+        lines.insert(fl[pb] + 1, 'file PERTB.OBJ'); lines.insert(fl[pa] + 1, 'file PERTA.OBJ')
     libs = ['3CSDL.B', '3CSDL.A', 'CLIB3S.LIB'] if prog == 'CODE.1' else ['CLIB3S.LIB']   # what the fakes use beyond the game's own library objects
     for k, l in enumerate(libs):
         if l in cfg: shutil.copy(cfg[l], os.path.join(d, 'CLIBP%d.LIB' % k)); lines.append('library CLIBP%d.LIB' % k)

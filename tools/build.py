@@ -68,10 +68,23 @@ def perturb_sources(variant):
                variant, k, nd, pat, k, nb, k, 'P' * (nc - 1), k, ''.join('x * %d + ' % (j + 3) for j in range(ni)), k, k, k)))
     return out
 
-def perturb_positions(n):
-    """indices into a list of n link files after which PERTA and PERTB go: behind the first file, and behind file n // 6
-    (in the data spine of both programs' modular links)"""
-    return 0, max(1, n // 6)
+def perturb_positions(files, prog_dir):
+    """indices into the link's file list after which PERTA and PERTB go: behind the first file (the library's istable),
+    and behind file n // 6 (in the data spine of both programs' modular links) or the next file after which no pair of
+    link/modular/adjacent.txt (objects the original reads across at run time: they must stay where they are) is cut
+    apart; the objects of the pairs come from the map of the unperturbed modular build"""
+    n = len(files); base = [os.path.basename(f.replace('\\', '/')).upper() for f in files]; forbidden = set()
+    mp = os.path.join(ROOT, 'build', 'modular', prog_dir, 'link', 'CODE.MAP')
+    if os.path.exists(mp):
+        sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor')); import lediff
+        where = {nm: m.upper() + '.OBJ' for seg, off, nm, m in lediff.readmap(mp)}
+        for f, g, d in lediff.read_adjacent(os.path.join(ROOT, 'link', 'modular', 'adjacent.txt'), prog_dir):
+            if where.get(f) in base and where.get(g) in base:
+                i, j = sorted((base.index(where[f]), base.index(where[g])))
+                forbidden |= set(range(i, j))
+    pb = max(1, n // 6)
+    while pb in forbidden and pb + 1 < n: pb += 1
+    return 0, pb
 
 def config():
     cp = configparser.ConfigParser(); cp.optionxform = str
@@ -253,7 +266,7 @@ def build(prog, cfg, config='exact', impl=None, perturb=None):
             src = [f for f, t in names.pieces(d, what)] if config == 'exact' else [what]
             objects.append('%s %s %s' % (name, kind, ' '.join(dict.fromkeys(src))))
     if perturb:                                  # the layout-independence gate: not game objects (not in OBJECTS.TXT)
-        pa, pb = perturb_positions(len(files)); per = []
+        pa, pb = perturb_positions(files, d); per = []
         for n, t in perturb_sources(perturb): shutil.copy(compile_c(cfg, prog, n.lower(), '-3s -s -w0', cc, t.encode('latin-1'), b''), os.path.join(lk, n + '.OBJ')); per.append(n + '.OBJ')
         files.insert(pb + 1, per[1]); files.insert(pa + 1, per[0])
     open(os.path.join(lk, 'OBJECTS.TXT'), 'w').write('# the game\'s objects of this link: object, kind, source files (tools/build.py)\n' + '\n'.join(objects) + '\n')
