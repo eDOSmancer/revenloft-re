@@ -3,7 +3,7 @@
 The installation directory is mounted as C: (WATCOM=C:\\, PATH=C:\\BIN, INCLUDE=C:\\H) and a work directory as D:
 (the current directory).  One DOSBox-X process per call; the commands are the lines of a generated AUTOEXEC section.
 """
-import os, subprocess, shutil
+import os, subprocess, shutil, time
 
 CONF = """[sdl]
 output=surface
@@ -42,15 +42,24 @@ def dosbox():
     if not exe: raise SystemExit('dosbox-x not found (set DOSBOX)')
     return exe
 
-def run(watcom, work, commands, name='RUN', timeout=120, env=()):
-    """commands: DOS command lines, run in `work` (D:\\).  The configuration file is written to `work` and removed."""
+def run(watcom, work, commands, name='RUN', timeout=120, env=(), stop=None):
+    """commands: DOS command lines, run in `work` (D:\\).  The configuration file is written to `work` and removed.
+    stop: optional callable polled once a second; when it returns true the DOSBox-X process is terminated (a hang watchdog)."""
     conf = os.path.join(work, 'dosbox-%s.conf' % name)
     with open(conf, 'w') as f:
         f.write(CONF % dict(watcom=os.path.abspath(watcom), work=os.path.abspath(work),
                             env='\n'.join('set ' + e for e in env), commands='\n'.join(commands)))
     e = dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy')
     try:
-        subprocess.run(['timeout', '-k', '5', str(timeout), dosbox(), '-conf', conf, '-fastlaunch'],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e)
+        cmd = ['timeout', '-k', '5', str(timeout), dosbox(), '-conf', conf, '-fastlaunch']
+        if stop is None: subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e)
+        else:
+            pr = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=e)
+            while pr.poll() is None:
+                time.sleep(1)
+                if stop():
+                    pr.terminate()                     # `timeout` passes SIGTERM on to DOSBox-X
+                    try: pr.wait(10)
+                    except subprocess.TimeoutExpired: pr.kill(); pr.wait()
     finally:
         os.remove(conf)

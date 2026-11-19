@@ -11,6 +11,9 @@ usage: tools/refactor/testrun.py [--goldens] [--slow | --all] [--prog=CODE.1|COD
               build/CODE.2 are the exact build, i.e. their SHA-1 equal expected.sha1)
   TEST ...    only these tests (names of the manifest)
   -v          print the differing lines
+  --mutate    a mutant that hangs is killed after 3 x its test's normal run time + 5 s (the normal times are measured in a first
+              run of the unmutated tests; the runner polls once a second) and counts as "killed (hang)", instead of waiting for the
+              session limit (20 s + the tests' timeout= values)
 
 Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
   NAME        at most 8 characters [a-z0-9_]; the work directory build/test/<CODE1|CODE2>/<NAME>
@@ -410,7 +413,11 @@ def run_mutation(tests, cfg, only):
         if only and prog != only: continue
         ms = mutants([t for t in tests if prog in t.progs and not t.slow and not (t.data and not cfg['GAMEDIR'])], prog)
         if not ms: continue
-        res = run_unit(ms, prog, cfg, False)
+        pt = {}; base = [t for t in tests if prog in t.progs and not t.slow and not (t.data and not cfg['GAMEDIR']) and os.path.exists(expected_path(t, prog))]
+        run_unit([t for t in base if any(m.parent is t for m in ms)], prog, cfg, False, times=pt)      # normal run times
+        # a mutant that hangs is killed after 3 x its test's normal run time + 5 s (session() adds 10 s to the first item: DOSBox-X starts)
+        budgets = {m.name: 3 * max(1.0, pt.get(m.parent.name, m.parent.timeout)) + 5 for m in ms}
+        res = run_unit(ms, prog, cfg, False, budgets=budgets)
         per = {}
         for m in ms:
             txt, problems = res.get(m.name, (None, ['not run']))
@@ -418,10 +425,10 @@ def run_mutation(tests, cfg, only):
             else:
                 a = body(open(expected_path(m.parent, prog)).read())
                 st = 'NOT-RUN' if txt is None and problems[:1] in (['no executable'], ['not run']) else \
-                     'SURVIVED' if (txt is not None and not problems and body(txt) == a) else 'killed'
+                     'SURVIVED' if (txt is not None and not problems and body(txt) == a) else 'killed (hang)' if problems[:1] and problems[0].startswith('hang') else 'killed'
             per.setdefault(m.parent.name, []).append((m.mutate, st))
         for n, v in per.items():
-            k = sum(1 for _, s in v if s == 'killed'); total += len(v); killed += k
+            k = sum(1 for _, s in v if s.startswith('killed')); total += len(v); killed += k
             print('%-8s %s  mutants killed %d of %d%s' % (n, prog, k, len(v), ''.join('  %s %s' % (f, s) for f, s in v if s != 'killed')))
     print('\nmutation in %.0f s: %d of %d mutants killed' % (time.time() - t0, killed, total))
     return 0 if killed == total else 1
@@ -457,20 +464,29 @@ class Session:
     def __init__(self, dt, ended): self.dt, self.ended = dt, ended
     def __float__(self): return self.dt
 
-def session(cfg, prog, root, cmds, timeout, mounts=()):
+def session(cfg, prog, root, cmds, timeout, mounts=(), watch=None):
+    """watch: [(done file, seconds)] in the order the batch writes the done files; the session is killed when the
+    first unfinished item takes longer than its seconds (counted from the previous item; the DOSBox-X start counts
+    for the first).  The times (seconds from the start, 1 s resolution) at which the done files were seen are left in Session.times."""
     pre = []
     if mounts: pre = ['set PATH=Z:\\;Z:\\SYSTEM;Z:\\BIN;Z:\\DOS;C:\\BIN'] + ['mount %s "%s" %s> MOUNT%s.LOG' % (l, os.path.abspath(p), o, l.upper()) for l, p, o in mounts] + ['set PATH=C:\\BIN']
     tag = 'R%05d' % (os.getpid() % 100000); bat = os.path.join(root, tag + '.BAT'); mark = os.path.join(root, tag + '.END')
     with open(bat, 'w') as f: f.write('\r\n'.join(['@echo off'] + cmds + ['echo end> D:\\%s.END' % tag]) + '\r\n')
     if os.path.exists(mark): os.remove(mark)
-    t0 = time.time()
-    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call D:\\%s.BAT' % tag], name='T%d' % os.getpid(), timeout=timeout)
+    t0 = time.time(); st = {'k': 0, 'last': t0, 'hung': False}; times = []
+    def stop():
+        while watch and st['k'] < len(watch) and os.path.exists(watch[st['k']][0]):
+            m = time.time(); times.append(m - t0); st['last'] = m; st['k'] += 1      # seen by the poll (the done files' own mtimes are too coarse)
+        if watch and st['k'] < len(watch) and time.time() - st['last'] > watch[st['k']][1] + (10 if st['k'] == 0 else 0): st['hung'] = True; return True
+        return False
+    try: dos.run(cfg[build.PROGRAMS[prog]['cc']], root, pre + ['D:', 'cd \\', 'call D:\\%s.BAT' % tag], name='T%d' % os.getpid(), timeout=timeout, stop=stop if watch else None)
     finally:
         ended = os.path.exists(mark)
-        for f in (bat, mark):
+        if watch: stop()
+        for f in (bat, mark) + tuple(w[0] for w in watch or ()):
             if os.path.exists(f): os.remove(f)
-    s = Session(time.time() - t0, ended)
-    if not ended and s.dt < timeout - 1: print('  %s: the DOSBox-X session ended after %.1f s without reaching the end of its batch (did not start, or a program exited DOSBox-X)' % (prog, s.dt))
+    s = Session(time.time() - t0, ended); s.times = times; s.hung = st['hung']
+    if not ended and not s.hung and s.dt < timeout - 1: print('  %s: the DOSBox-X session ended after %.1f s without reaching the end of its batch (did not start, or a program exited DOSBox-X)' % (prog, s.dt))
     return s
 
 def result(root, t):
@@ -488,8 +504,10 @@ def copy_headers(prog, dst):
         if f.endswith('.h') and PDIR[prog] in hs.get(f, ()): nm.write(os.path.join(dst, f), htr('include/' + f, nm.read(os.path.join(ROOT, 'include', f))))
         else: shutil.copy(os.path.join(ROOT, 'include', f), os.path.join(dst, f))
 
-def run_unit(tests, prog, cfg, verbose):
-    """build all tests of one program in one session, run them in another; returns {name: (text or None, problems)}"""
+def run_unit(tests, prog, cfg, verbose, budgets=None, times=None):
+    """build all tests of one program in one session, run them in another; returns {name: (text or None, problems)}
+    times: a dict that receives the measured run time of each test (name -> seconds; from the done files the batch writes);
+    budgets: {name: seconds} a test may take (mutation runs): a longer one is a hang, the session is killed and the rest runs anew"""
     root = os.path.join(ROOT, 'build', 'test', PDIR[prog]); os.makedirs(os.path.join(root, 'INC'), exist_ok=True)
     copy_headers(prog, os.path.join(root, 'INC'))
     shutil.copy(os.path.join(TESTS, 't.h'), os.path.join(root, 'INC', 'T.H'))
@@ -512,9 +530,13 @@ def run_unit(tests, prog, cfg, verbose):
     while todo:
         mounts = [('g', cfg['GAMEDIR'], '-ro ')] if any(t.data for t in todo) and cfg['GAMEDIR'] else []
         cmds = []
-        for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\']
+        for t in todo: cmds += ['cd \\' + t.name.upper()] + runline(t, cfg) + ['cd \\', 'echo x> D:\\%s.DON' % t.name.upper()]
         limit = 20 + sum(t.timeout for t in todo)
-        ss = session(cfg, prog, root, cmds, limit, mounts); dt = ss.dt
+        watch = [(os.path.join(root, t.name.upper() + '.DON'), budgets[t.name] if budgets else 1e9) for t in todo] if (budgets or times is not None) else None
+        ss = session(cfg, prog, root, cmds, limit, mounts, watch); dt = ss.dt
+        if times is not None:
+            prev = 0.0
+            for t, x in zip(todo, ss.times): times[t.name] = x - prev; prev = x
         print('  %s: %d tests run in one DOSBox-X session, %.1f s' % (prog, len(todo), dt))
         rest = []; t_start = time.time() - dt
         for k, t in enumerate(todo):
@@ -524,9 +546,9 @@ def run_unit(tests, prog, cfg, verbose):
                 print('    %s %s measured (%s):' % (prog, t.name, os.path.relpath(ml, ROOT)))
                 for l in open(ml, errors='replace'): print('      ' + l.rstrip())
             if finished(txt): out[t.name] = (txt, [])
-            elif ss.ended or dt < limit - 1: out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
+            elif ss.ended or (dt < limit - 1 and not ss.hung): out[t.name] = (txt, ['ended without a PASSED / FAILED line (crashed?)'])
             else:                                       # the session was killed: the first test without an end hung it
-                out[t.name] = (txt, ['timeout: no PASSED / FAILED line after %.0f s of the session (limit %d s = 20 + the tests\' timeout= values; output so far kept: %d lines)' % (dt, limit, len((txt or '').splitlines()))])
+                out[t.name] = (txt, ['hang: no PASSED / FAILED line within %.0f s (3 x the normal run time + 5 s)' % budgets[t.name]] if ss.hung else ['timeout: no PASSED / FAILED line after %.0f s of the session (limit %d s = 20 + the tests\' timeout= values; output so far kept: %d lines)' % (dt, limit, len((txt or '').splitlines()))])
                 rest = todo[k + 1:]; break
         todo = rest
     return out

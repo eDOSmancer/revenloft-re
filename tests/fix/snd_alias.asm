@@ -1,6 +1,7 @@
 ; Fixture of tests/unit/t_snd.c: m38210 calls ten sound-library entry points as cdecl (symbol with a leading underscore),
 ; m37d20 as plain stack-convention names.  The driver's fakes carry the plain names; these are the underscore aliases.
 .386p
+IFNDEF TEST_CODE1
 _TEXT segment dword public use32 'CODE'
 assume cs:_TEXT
 extrn FUN_00045a0c:near
@@ -44,4 +45,5 @@ public _FUN_00046885
 _FUN_00046885:
     jmp FUN_00046885
 _TEXT ends
+ENDIF
 end

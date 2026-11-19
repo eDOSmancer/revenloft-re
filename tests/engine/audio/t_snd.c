@@ -1,4 +1,10 @@
-/* Class 3 unit test, CODE.2: the sound front ends, digital effects m37d20 and music m38210, from the unmodified objects
+/* Twin test (round 3): the same driver runs on CODE.1's pair m1c2d0 (effects) / m1b060 (music) - every one of the 41 functions behaves
+   as in CODE.2, the whole output equals CODE.2's except the size of the sample buffer (the first dosmem_alloc of the effects
+   init: 398000 bytes in CODE.1, 401000 in CODE.2).  Differences handled in the driver: CODE.1's sound library is another
+   module with other symbols (macros below), its LX loader is FUN_0001f8c4 (lx_load), the effect queue is one array
+   (DAT_00032f50) instead of six objects, and twins.csv does not pair five of the effect data objects (named by address).
+   Original description:
+   Class 3 unit test, CODE.2: the sound front ends, digital effects m37d20 and music m38210, from the unmodified objects
    build/CODE2/cc/M37D20.OBJ and M38210.OBJ (class 3 technique, docs/REFACTOR.md 5.5).  The sound library (ail_*), the platform
    (files, DOS memory), the heap, the resource lookup and the fatal-error exit are driver-side fakes that log their arguments
    (tests/include/lg.h) and return scripted values (file sizes, driver types, sequence status, ...); the sequence-status
@@ -25,9 +31,44 @@ extern void snd_music_play(int, int), snd_music_stop(void), snd_music_fade_out(i
 extern void snd_music_wait_fade(void), snd_music_set_volume(int), snd_music_set_tempo(int), snd_music_set_enabled(int);
 extern int snd_music_get_song(void), snd_music_get_group(void), snd_music_is_active(void), snd_music_get_tempo(void), snd_music_get_volume(void);
 
-extern int g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_q0_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_id, g_snd_sfx_q1_prio, g_snd_sfx_buf_seg, g_snd_sfx_driver;
-extern void *g_snd_sfx_buf; extern unsigned short g_snd_sfx_buf_sel; extern unsigned char g_snd_sfx_enabled;
+extern int g_snd_sfx_ready, g_snd_sfx_res_type;
+#ifdef TEST_CODE1
+/* twins.csv does not pair these five data objects of the digital effects (the layouts differ: CODE.1 has a 12-byte queue array
+   and CODE.2 six objects in front of them), so the CODE.1 ones are named by their original addresses */
+extern int DAT_00032f6c, DAT_00032f74; extern void *DAT_00032f68; extern unsigned short DAT_00032f70; extern char DAT_00032f78;
+#define SFX_BUF DAT_00032f68
+#define SFX_BUF_SEG DAT_00032f6c
+#define SFX_BUF_SEL DAT_00032f70
+#define SFX_DRIVER DAT_00032f74
+#define SFX_ENABLED DAT_00032f78
+#else
+extern int g_snd_sfx_buf_seg, g_snd_sfx_driver; extern void *g_snd_sfx_buf; extern unsigned short g_snd_sfx_buf_sel; extern unsigned char g_snd_sfx_enabled;
+#define SFX_BUF g_snd_sfx_buf
+#define SFX_BUF_SEG g_snd_sfx_buf_seg
+#define SFX_BUF_SEL g_snd_sfx_buf_sel
+#define SFX_DRIVER g_snd_sfx_driver
+#define SFX_ENABLED g_snd_sfx_enabled
+#endif
+#ifdef TEST_CODE1
+/* CODE.1 keeps the two queue slots as one array of { sound, unk_04, priority } (DAT_00032f50, 12 bytes each); CODE.2 as six
+   separate objects ({ id, vol[4], prio }); the views below give both the same names */
+extern int DAT_00032f50[6];
+#define SFX_Q0_ID DAT_00032f50[0]
+#define SFX_Q0_VOL ((unsigned char *)&DAT_00032f50[1])
+#define SFX_Q0_PRIO DAT_00032f50[2]
+#define SFX_Q1_ID DAT_00032f50[3]
+#define SFX_Q1_VOL ((unsigned char *)&DAT_00032f50[4])
+#define SFX_Q1_PRIO DAT_00032f50[5]
+#else
+extern int g_snd_sfx_q0_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_id, g_snd_sfx_q1_prio;
 extern unsigned char g_snd_sfx_q0_vol[4], g_snd_sfx_q1_vol[4];
+#define SFX_Q0_ID g_snd_sfx_q0_id
+#define SFX_Q0_VOL g_snd_sfx_q0_vol
+#define SFX_Q0_PRIO g_snd_sfx_q0_prio
+#define SFX_Q1_ID g_snd_sfx_q1_id
+#define SFX_Q1_VOL g_snd_sfx_q1_vol
+#define SFX_Q1_PRIO g_snd_sfx_q1_prio
+#endif
 extern int g_snd_music_res_type, g_snd_music_ready, g_snd_music_alt_offset, g_snd_timbre_cache_size, g_snd_music_driver, g_snd_seq_buf_seg, g_snd_state_buf_seg[8];
 extern unsigned char g_snd_timbres_loaded, g_snd_song_loaded[8], g_snd_music_enabled;
 extern void *g_snd_timbre_bank, *g_snd_seq_buf, *g_snd_state_buf[8], *g_snd_timbre_cache; extern unsigned short g_snd_seq_buf_sel, g_snd_state_buf_sel[8], g_snd_timbre_cache_sel;
@@ -45,6 +86,38 @@ static unsigned char pool[16][256], mpool[8][512]; static int dinfo[2];
 static struct { int len; unsigned char b[40]; } resbuf[4]; static int res_none;
 static int idx_pool(const void *p) { int k; for (k = 0; k < 16; k++) if (p == pool[k]) return k; for (k = 0; k < 8; k++) if (p == mpool[k]) return 100 + k; return p ? 999 : -1; }
 
+#ifdef TEST_CODE1
+/* The sound library of CODE.1 is a different assembler module (a1e3b4) than CODE.2's (a45680), with other symbols and no underscore
+   aliases (CODE.1 calls it with the stack convention and a register-clobber pragma); the fakes below are written with CODE.2's names
+   and renamed here (the database names translate to CODE.2's originals first). */
+#define ail_lx_load FUN_0001f8c4
+#define ail_startup FUN_0001e680
+#define ail_shutdown FUN_0001e6ea
+#define ail_register_driver FUN_0001ea0b
+#define ail_describe_driver FUN_0001eac8
+#define ail_detect_device FUN_0001eae7
+#define ail_init_driver FUN_0001eaf1
+#define ail_state_table_size_decl FUN_0001ec89
+#define ail_timbre_cache_size_decl FUN_0001eca7
+#define ail_define_timbre_cache_decl FUN_0001ecb1
+#define ail_release_driver_handle FUN_0001ea9a
+#define ail_format_voc_file FUN_0001ec25
+#define ail_register_sound_buffer FUN_0001ec1b
+#define ail_start_digital_playback FUN_0001ec39
+#define ail_digital_playback_status FUN_0001ec2f
+#define ail_stop_digital_playback FUN_0001ec43
+#define ail_register_sequence FUN_0001ec93
+#define ail_timbre_request FUN_0001ecbb
+#define ail_install_timbre FUN_0001ecc5
+#define ail_release_sequence_handle FUN_0001ec9d
+#define ail_sequence_status FUN_0001ed0b
+#define ail_stop_sequence FUN_0001ecf7
+#define ail_start_sequence FUN_0001eced
+#define ail_resume_sequence FUN_0001ed01
+#define ail_set_sequence_volume FUN_0001ed29
+#define ail_set_sequence_tempo FUN_0001ed33
+#define ail_sequence_volume FUN_0001ed15
+#endif
 /* ---- fakes: platform, heap, resources */
 int pf_dosmem_alloc(int size, int *seg, unsigned short *sel) { int k = n_alloc++; lg("dosmem_alloc", 2, size, k); if (k == f_alloc_fail_at) return 0; *seg = 0x100 + k; *sel = (unsigned short)(0x200 + k); return (int)pool[k & 15]; }
 int pf_dosmem_free(int sel) { lg("dosmem_free", 1, sel); return 0; }
@@ -102,8 +175,8 @@ static void show(const char *id)
     for (k = 0, sg[0] = 0; k < 8; k++) sprintf(sg + strlen(sg), "%d,", g_snd_song_handle[k]);
     for (k = 0; k < 8; k++) sl[k] = (char)('0' + g_snd_song_loaded[k]); sl[8] = 0;
     t_line("%s: sfx ready=%d res=%d en=%d drv=%d q0=%d/%d q1=%d/%d buf=%d seg=%d sel=%d v=%02x%02x%02x%02x,%02x%02x%02x%02x | mus ready=%d en=%d drv=%d res=%d alt=%d cache=%d,%d,%d,%d tl=%d bank=%d seq=%d,%d,%d st=%d cur=%d/%d grp=%d vol=%d tmp=%d songs=%s loaded=%s",
-           id, g_snd_sfx_ready, g_snd_sfx_res_type, g_snd_sfx_enabled, g_snd_sfx_driver, g_snd_sfx_q0_id, g_snd_sfx_q0_prio, g_snd_sfx_q1_id, g_snd_sfx_q1_prio, g_snd_sfx_buf != 0, g_snd_sfx_buf_seg, g_snd_sfx_buf_sel,
-           g_snd_sfx_q0_vol[0], g_snd_sfx_q0_vol[1], g_snd_sfx_q0_vol[2], g_snd_sfx_q0_vol[3], g_snd_sfx_q1_vol[0], g_snd_sfx_q1_vol[1], g_snd_sfx_q1_vol[2], g_snd_sfx_q1_vol[3],
+           id, g_snd_sfx_ready, g_snd_sfx_res_type, SFX_ENABLED, SFX_DRIVER, SFX_Q0_ID, SFX_Q0_PRIO, SFX_Q1_ID, SFX_Q1_PRIO, SFX_BUF != 0, SFX_BUF_SEG, SFX_BUF_SEL,
+           SFX_Q0_VOL[0], SFX_Q0_VOL[1], SFX_Q0_VOL[2], SFX_Q0_VOL[3], SFX_Q1_VOL[0], SFX_Q1_VOL[1], SFX_Q1_VOL[2], SFX_Q1_VOL[3],
            g_snd_music_ready, g_snd_music_enabled, g_snd_music_driver, g_snd_music_res_type, g_snd_music_alt_offset, g_snd_timbre_cache_size, g_snd_timbre_cache != 0, g_snd_timbre_cache_seg, g_snd_timbre_cache_sel,
            g_snd_timbres_loaded, g_snd_timbre_bank != 0, g_snd_seq_buf != 0, g_snd_seq_buf_seg, g_snd_seq_buf_sel, g_snd_state_size, g_snd_cur_song, g_snd_cur_handle, g_snd_cur_group, g_snd_music_volume, g_snd_music_tempo, sg, sl);
     for (k = 0, sg[0] = 0; k < 8; k++) sprintf(sg + strlen(sg), "%d/%d/%d ", g_snd_state_buf[k] != 0, g_snd_state_buf_seg[k], g_snd_state_buf_sel[k]);
@@ -136,16 +209,16 @@ int main(void)
     }
     /* play / stop / enabled / playing / shutdown / blocks */
     for (i = 0; i < 4; i++) for (m = 0; m < 3; m++) {
-        reset(); g_snd_sfx_ready = i & 1; g_snd_sfx_enabled = (unsigned char)(i >> 1); g_snd_sfx_res_type = 5; g_snd_sfx_driver = 9; g_snd_sfx_buf = pool[0]; g_snd_sfx_buf_seg = 77; g_snd_sfx_buf_sel = 78;
+        reset(); g_snd_sfx_ready = i & 1; SFX_ENABLED = (unsigned char)(i >> 1); g_snd_sfx_res_type = 5; SFX_DRIVER = 9; SFX_BUF = pool[0]; SFX_BUF_SEG = 77; SFX_BUF_SEL = 78;
         setsc(&s_dig_status, 1, m == 1 ? 2 : 0, 0, 0, 0, 0, 0); snd_sfx_play(2 + m); show("sfx_play");
         t_line("   copied=%08lx", t_crc(0, pool[0], 64));
     }
-    for (i = 0; i < 3; i++) for (m = 0; m < 2; m++) { reset(); g_snd_sfx_ready = m; g_snd_sfx_driver = 9; setsc(&s_dig_status, 1, i + 1, 0, 0, 0, 0, 0); snd_sfx_stop(); show("sfx_stop");
+    for (i = 0; i < 3; i++) for (m = 0; m < 2; m++) { reset(); g_snd_sfx_ready = m; SFX_DRIVER = 9; setsc(&s_dig_status, 1, i + 1, 0, 0, 0, 0, 0); snd_sfx_stop(); show("sfx_stop");
         lg_reset(); r = snd_sfx_is_playing(); t_line("  is_playing -> %d", r); show("sfx_is_playing"); }
-    for (i = 0; i < 4; i++) { reset(); g_snd_sfx_ready = i & 1; g_snd_sfx_driver = 9; g_snd_sfx_enabled = 7; setsc(&s_dig_status, 1, i == 3 ? 2 : 1, 0, 0, 0, 0, 0);
+    for (i = 0; i < 4; i++) { reset(); g_snd_sfx_ready = i & 1; SFX_DRIVER = 9; SFX_ENABLED = 7; setsc(&s_dig_status, 1, i == 3 ? 2 : 1, 0, 0, 0, 0, 0);
         snd_sfx_set_enabled((unsigned char)(i == 0 ? 0x100 : (i >> 1) ? 0 : 5)); show("sfx_set_enabled"); }
-    reset(); g_snd_sfx_ready = 1; g_snd_sfx_enabled = 1; snd_sfx_set_enabled(1); show("sfx_set_enabled(1) with ready");
-    for (i = 0; i < 4; i++) { reset(); g_snd_sfx_ready = i & 1; g_snd_sfx_driver = 9; g_snd_sfx_buf_sel = 55; setsc(&s_dig_status, 1, i >> 1 ? 2 : 0, 0, 0, 0, 0, 0); snd_sfx_shutdown(); show("sfx_shutdown"); }
+    reset(); g_snd_sfx_ready = 1; SFX_ENABLED = 1; snd_sfx_set_enabled(1); show("sfx_set_enabled(1) with ready");
+    for (i = 0; i < 4; i++) { reset(); g_snd_sfx_ready = i & 1; SFX_DRIVER = 9; SFX_BUF_SEL = 55; setsc(&s_dig_status, 1, i >> 1 ? 2 : 0, 0, 0, 0, 0, 0); snd_sfx_shutdown(); show("sfx_shutdown"); }
     reset(); snd_sfx_set_res_type(-3); show("sfx_set_res_type");
     for (i = 0; i < 2; i++) { reset(); g_snd_sfx_ready = i; f_blk_len = 20; p = snd_sfx_read_block(1, 8); t_line("  read_block -> %d len=%d data=%02x%02x", idx_pool(p), p ? *(int *)p : -1, p ? ((unsigned char *)p)[4] : 0, p ? ((unsigned char *)p)[23] : 0); show("sfx_read_block"); }
     for (i = 0; i < 4; i++) { reset(); g_snd_sfx_ready = i & 1; snd_sfx_free_block((i >> 1) ? mpool[3] : 0); show("sfx_free_block"); }
@@ -161,8 +234,8 @@ int main(void)
     { static const int idv[] = { -1, 11, 12 }; static const int pv[] = { 3, 3, 4 }; int a, b, c, d, rd;
       for (a = 0; a < 3; a++) for (b = 0; b < 3; b++) for (c = 0; c < 2; c++) for (d = 0; d < 3; d++) for (rd = 0; rd < 2; rd++) { char id[60];
         if (rd == 0 && (a || b || c || d)) continue;
-        reset(); g_snd_sfx_ready = rd; g_snd_sfx_enabled = 1; g_snd_sfx_q0_id = idv[a]; g_snd_sfx_q1_id = idv[b]; g_snd_sfx_q0_prio = pv[c ? 2 : 0] + d; g_snd_sfx_q1_prio = pv[d % 3] + (c ? 1 : 0);
-        g_snd_sfx_res_type = 2; g_snd_sfx_driver = 9; g_snd_sfx_buf = pool[0]; setsc(&s_dig_status, 1, 0, 0, 0, 0, 0, 0);
+        reset(); g_snd_sfx_ready = rd; SFX_ENABLED = 1; SFX_Q0_ID = idv[a]; SFX_Q1_ID = idv[b]; SFX_Q0_PRIO = pv[c ? 2 : 0] + d; SFX_Q1_PRIO = pv[d % 3] + (c ? 1 : 0);
+        g_snd_sfx_res_type = 2; SFX_DRIVER = 9; SFX_BUF = pool[0]; setsc(&s_dig_status, 1, 0, 0, 0, 0, 0, 0);
         snd_sfx_flush_queue(); sprintf(id, "flush q0=%d q1=%d c%d d%d rd%d", idv[a], idv[b], c, d, rd); show(id); } }
 
     /* ================= music ================= */
