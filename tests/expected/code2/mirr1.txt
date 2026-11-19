@@ -1,0 +1,84 @@
+# mirr1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a8bd504c1c74
+mirr.0 slot=1 -> 1 state=07890a71 log: qt3e lvl11
+ui.mirr.0 log: mark page(0) render pic(4,32,665,9) rel(665,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,666,9) rel(666,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,667,9) rel(667,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,668,9) rel(668,9) hud present wait(6,0) key=0
+mirr.1 slot=49 -> 1 state=9c229c37 log: qt3e dice(1,2,0,0)=1 dmg(3,1)
+ui.mirr.1 log: render present render pic(4,32,843,9) hud present render pic(4,32,843,9) hud present
+mirr.2 slot=24 -> 1 state=b4cd6742 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=1 dmg(1,1) dice(1,2,0,0)=1 dmg(2,1)
+ui.mirr.2 log: render present render pic(4,32,288,9) hud present render pic(4,32,288,9) hud present
+mirr.3 slot=4 -> 1 state=abf91e8d log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=1 dmg(2,1)
+ui.mirr.3 log: render present render pic(4,32,188,9) hud present render pic(4,32,188,9) hud present
+mirr.4 slot=17 -> 1 state=356e3b99 log: qt3e lvl11
+ui.mirr.4 log: mark page(1) render pic(4,32,917,9) rel(917,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,918,9) rel(918,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,919,9) rel(919,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,920,9) rel(920,9) hud present wait(6,0) key=0
+mirr.5 slot=26 -> 0 state=62e37d50 log: qt3e
+ui.mirr.5 log:
+mirr.6 slot=50 -> 1 state=03d83cc7 log: qt3e dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=1 dmg(2,1) dice(1,2,0,0)=1 dmg(3,1)
+ui.mirr.6 log: render present render pic(4,32,480,9) hud present render pic(4,32,480,9) hud present
+mirr.7 slot=44 -> 1 state=9894ba24 log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=1 dmg(2,1)
+ui.mirr.7 log: render present render pic(4,32,807,9) hud present render pic(4,32,807,9) hud present
+mirr.8 slot=18 -> 1 state=f702d42e log: qt3e dice(1,2,0,0)=2 dmg(2,2) dice(1,2,0,0)=2 dmg(3,2)
+ui.mirr.8 log: render present render pic(4,32,653,9) hud present render pic(4,32,653,9) hud present
+mirr.9 slot=55 -> 1 state=f356cc83 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=2 dmg(1,2)
+ui.mirr.9 log: render present render pic(4,32,251,9) hud present render pic(4,32,251,9) hud present
+mirr.10 slot=56 -> 1 state=26efdc18 log: qt3e dice(1,2,0,0)=2 dmg(2,2) dice(1,2,0,0)=2 dmg(3,2)
+ui.mirr.10 log: render present render pic(4,32,559,9) hud present render pic(4,32,559,9) hud present
+mirr.11 slot=24 -> 1 state=d3f47396 log: qt3e dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=1 dmg(2,1)
+ui.mirr.11 log: render present render pic(4,32,597,9) hud present render pic(4,32,597,9) hud present
+mirr.12 slot=4 -> 1 state=1ed07927 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=1 dmg(1,1) dice(1,2,0,0)=2 dmg(3,2)
+ui.mirr.12 log: render present render pic(4,32,501,9) hud present render pic(4,32,501,9) hud present
+mirr.13 slot=4 -> 0 state=7199754e log: qt3e
+ui.mirr.13 log:
+mirr.14 slot=42 -> 0 state=7921230f log: qt3e
+ui.mirr.14 log:
+mirr.15 slot=40 -> 0 state=0db5492f log: qt3e
+ui.mirr.15 log:
+mirr.16 slot=30 -> 1 state=ba9ae5fd log: qt3e lvl11
+ui.mirr.16 log: mark page(1) render pic(4,32,477,9) rel(477,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,478,9) rel(478,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,479,9) rel(479,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,480,9) rel(480,9) hud present wait(6,0) key=0
+mirr.17 slot=36 -> 1 state=b080c108 log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=2 dmg(1,2)
+ui.mirr.17 log: render present render pic(4,32,549,9) hud present render pic(4,32,549,9) hud present
+mirr.18 slot=53 -> 0 state=08647a96 log: qt3e
+ui.mirr.18 log:
+mirr.19 slot=4 -> 1 state=caff75d5 log: qt3e lvl1f
+ui.mirr.19 log:
+mirr.20 slot=2 -> 1 state=5895244a log: qt3e lvl11
+ui.mirr.20 log: mark page(1) render pic(4,32,409,9) rel(409,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,410,9) rel(410,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,411,9) rel(411,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,412,9) rel(412,9) hud present wait(6,0) key=0
+mirr.21 slot=54 -> 1 state=6f02a2d0 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=2 dmg(2,2)
+ui.mirr.21 log: render present render pic(4,32,643,9) hud present render pic(4,32,643,9) hud present
+mirr.22 slot=56 -> 1 state=79e931a8 log: qt3e lvl1f
+ui.mirr.22 log:
+mirr.23 slot=40 -> 1 state=18979532 log: qt3e lvl11
+ui.mirr.23 log: mark page(1) render pic(4,32,629,9) rel(629,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,630,9) rel(630,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,631,9) rel(631,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,632,9) rel(632,9) hud present wait(6,0) key=0
+mirr.24 slot=20 -> 0 state=fc6ca9f2 log: qt3e
+ui.mirr.24 log:
+mirr.25 slot=15 -> 0 state=f18917af log: qt3e
+ui.mirr.25 log:
+mirr.26 slot=32 -> 1 state=b8b5e869 log: qt3e lvl11
+ui.mirr.26 log: mark page(1) render pic(4,32,291,9) rel(291,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,292,9) rel(292,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,293,9) rel(293,9) hud present wait(6,0) key=0 mark page(1) render pic(4,32,294,9) rel(294,9) hud present wait(6,0) key=0
+mirr.27 slot=51 -> 1 state=2ed42b7a log: qt3e dice(1,2,0,0)=1 dmg(1,1)
+ui.mirr.27 log: render present render pic(4,32,589,9) hud present render pic(4,32,589,9) hud present
+mirr.28 slot=16 -> 1 state=c4828c01 log: qt3e lvl11
+ui.mirr.28 log: mark page(0) render pic(4,32,895,9) rel(895,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,896,9) rel(896,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,897,9) rel(897,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,898,9) rel(898,9) hud present wait(6,0) key=0
+mirr.29 slot=43 -> 1 state=279a89d1 log: qt3e dice(1,2,0,0)=1 dmg(0,1)
+ui.mirr.29 log: render present render pic(4,32,745,9) hud present render pic(4,32,745,9) hud present
+mirr.30 slot=57 -> 1 state=1d1580ec log: qt3e lvl11
+ui.mirr.30 log: mark page(0) render pic(4,32,14,9) rel(14,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,15,9) rel(15,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,16,9) rel(16,9) hud present wait(6,0) key=0 mark page(0) render pic(4,32,17,9) rel(17,9) hud present wait(6,0) key=0 mark pa
+mirr.31 slot=25 -> 0 state=32af06f5 log: qt3e
+ui.mirr.31 log:
+mirr.32 slot=4 -> 1 state=5e6100b2 log: qt3e lvl1f
+ui.mirr.32 log:
+mirr.33 slot=42 -> 0 state=eb875a06 log: qt3e
+ui.mirr.33 log:
+mirr.34 slot=42 -> 1 state=a514cde9 log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=1 dmg(1,1) dice(1,2,0,0)=1 dmg(3,1)
+ui.mirr.34 log: render present render pic(4,32,44,9) hud present render pic(4,32,44,9) hud present
+mirr.35 slot=38 -> 0 state=9ec37006 log: qt3e
+ui.mirr.35 log:
+mirr.36 slot=26 -> 0 state=08aad5e9 log: qt3e
+ui.mirr.36 log:
+mirr.37 slot=2 -> 0 state=94ca14b5 log: qt3e
+ui.mirr.37 log:
+mirr.38 slot=49 -> 0 state=5c2393e1 log: qt3e
+ui.mirr.38 log:
+mirr.39 slot=5 -> 1 state=4aea3268 log: qt3e lvl1f
+ui.mirr.39 log:
+mirr.crc=e0491c4d cases=3000
+ui.mirr.crc=5aa1ea15
+PASSED
