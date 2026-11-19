@@ -1,0 +1,78 @@
+# svgame1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0a6a6dcad1b3
+region m13a78.data known                     1
+region m13a78.bss known                      1
+write.0 calls=304 crc=6fd7d26a head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:7e691152] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
+  returned 0 writes=148 size=8638 file crc=5413f144
+write.1 calls=304 crc=bd6967f2 head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:5a3e795f] pf_file_write(1,32,5)[32:82e3d465] pf_file_write(1,4,5)[4:042f80c0] pf_file_write(1,4,5)[4:b2d5ebba] p
+  returned 0 writes=148 size=8660 file crc=5c759934
+write.2 calls=304 crc=aca6fca3 head: pf_file_delete(1) pf_file_create(1)[WORK\SAVE.DAT] pf_file_close(6) pf_file_open_rw(1)[WORK\SAVE.DAT] pf_file_write(1,50,5)[50:9660c576] pf_file_write(1,32,5)[32:e8433d3f] pf_file_write(1,4,5)[4:169a2f2e] pf_file_write(1,4,5)[4:0a698cdf] p
+  returned 0 writes=148 size=8638 file crc=6002728f
+write.noopen returned 1 calls=6
+write.fail crc=9b67d04f (failing write: result/calls) 1:1/9 9:1/25 17:1/42 25:1/58 33:1/74 41:1/90 49:1/106 57:1/122 65:1/138 73:1/154 81:1/170 89:1/186 97:1/202 105:1/218 113:1/234 121:1/250 129:1/266 137:1/282 145:1/298 146:1/300 147:1/302 148:1/304 149:0/304
+read.0 calls=326 crc=39a5e805 head: pf_file_open_read(1)[WORK\SAVE.DAT] pf_file_seek(50,0,5) pf_file_read(1,32,5)[32:32] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] view_set_facing(0) pf_file_read(1,2,5)[2:2] pf_file_re
+  returned 0 level=-1 pos=30000,40000 facing=0 held=0/0 clock=0 tod=1234 missiles=2 counts=3,4,5 flags crc=e8433d3f
+  party crc=75dff579 (written b2e2d8dd) charges crc=69ef56c8 templates crc=371f61aa open crc=094c80f1 slots crc=3a66c437,d7ac6db4 panels=0,0 dirty=1111 casters=4212
+read.1 calls=326 crc=a46de0c1 head: pf_file_open_read(1)[WORK\SAVE.DAT] pf_file_seek(50,0,5) pf_file_read(1,32,5)[32:32] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] view_set_facing(90) pf_file_read(1,2,5)[2:2] pf_file_r
+  returned 0 level=-1 pos=30001,40001 facing=0 held=0/0 clock=0 tod=1235 missiles=3 counts=3,4,5 flags crc=82e3d465
+  party crc=1c3a3572 (written a497eea3) charges crc=69ef56c8 templates crc=5afb5636 open crc=094c80f1 slots crc=3a66c437,d7ac6db4 panels=0,0 dirty=1111 casters=0320
+read.2 calls=326 crc=39a5e805 head: pf_file_open_read(1)[WORK\SAVE.DAT] pf_file_seek(50,0,5) pf_file_read(1,32,5)[32:32] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] pf_file_read(1,4,5)[4:4] view_set_facing(0) pf_file_read(1,2,5)[2:2] pf_file_re
+  returned 0 level=-1 pos=38000,48000 facing=0 held=0/0 clock=0 tod=1234 missiles=2 counts=3,4,5 flags crc=e8433d3f
+  party crc=75dff579 (written b2e2d8dd) charges crc=69ef56c8 templates crc=371f61aa open crc=094c80f1 slots crc=3a66c437,d7ac6db4 panels=0,0 dirty=1111 casters=4212
+read.3 calls=2 log: pf_file_open_read(1)[WORK\SAVE.DAT]
+  returned 1 level=0 pos=0,0 facing=0 held=0/0 clock=0 tod=0 missiles=0 counts=0,0,0 flags crc=190a55ad
+  party crc=4f5b4730 (written a497eea3) charges crc=d1bb79c7 templates crc=620571ef open crc=ecbb4b55 slots crc=77eda223,77eda223 panels=0,0 dirty=1111 casters=0000
+slots.0 calls=70 crc=a8e21988 head: pf_file_open_read(1)[SAVE01\SAVE.DAT] pf_file_read(1,50,21) pf_file_close(21) gfx_grab_sprite(29,100,15,216,255) gfx_draw_res(0,21,20,1000,0) text_draw_at(29,100,1,1) pf_file_open_read(1)[SAVE02\SAVE.DAT] pf_file_read(1,50,22) pf_file_clos
+  names: SLOT1 SLOT2 SLOT3 SLOT4 SLOT5 SLOT6 SLOT7 SLOT8 SLOT9 SLOT10 tail=10\SAVE.DAT
+  free calls=10 log: res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1)
+slotscreen.0 calls=1194 crc=04024886 head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(2,0,56,1053
+  page=1
+slots.1 calls=50 crc=13146474 head: pf_file_open_read(1)[SAVE01\SAVE.DAT] gfx_grab_sprite(29,100,15,216,255) gfx_draw_res(0,21,20,1001,0) text_draw_at(29,100,1,1) pf_file_open_read(1)[SAVE02\SAVE.DAT] gfx_grab_sprite(66,100,15,216,255) gfx_draw_res(2,58,20,1001,0) text_draw_
+  names: EMPTY EMPTY EMPTY EMPTY EMPTY EMPTY EMPTY EMPTY EMPTY EMPTY tail=10\SAVE.DAT
+  free calls=10 log: res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1)
+slotscreen.1 calls=1194 crc=04bfde31 head: gfx_set_draw_page(1) gfx_draw_res(0,0,0,1053,0) gfx_draw_res(3,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(1,0,56,1053
+  page=0
+slots.2 calls=60 crc=3fa5195e head: pf_file_open_read(1)[SAVE01\SAVE.DAT] gfx_grab_sprite(29,100,15,216,255) gfx_draw_res(0,21,20,1002,0) text_draw_at(29,100,1,1) pf_file_open_read(1)[SAVE02\SAVE.DAT] pf_file_read(1,50,22) pf_file_close(22) gfx_grab_sprite(66,100,15,216,255)
+  names: EMPTY SLOT2 EMPTY SLOT4 EMPTY SLOT6 EMPTY SLOT8 EMPTY SLOT10 tail=10\SAVE.DAT
+  free calls=10 log: res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1) res_sprite_free(1)
+slotscreen.2 calls=1194 crc=2315a195 head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(3,0,56,1053
+  page=1
+edit.0 calls=24 log: gfx_set_draw_page(0) pf_video_blit(0,29,100,1) text_draw_at(29,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,29,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,29,100,1) text_draw_at(29,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,29,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,29,100,1) text_draw_at(29,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,29,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,29,100,1) text_draw_at(29,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,29,100,10,216) pf_key_get()
+  returned 1 text=[abc] keys used 4 edit buffer=[abc]
+edit.1 calls=31 crc=d4b6d43a head: gfx_set_draw_page(1) pf_video_blit(0,66,100,1) text_draw_at(66,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,66,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,66,100,1) text_draw_at(66,100,1,1) text_draw_char(124,1) gfx_p
+  returned 1 text=[qr] keys used 7 edit buffer=[qr]
+edit.2 calls=6 log: gfx_set_draw_page(0) pf_video_blit(0,103,100,1) text_draw_at(103,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,103,100,10,216) pf_key_get()
+  returned 0 text=[ELD] keys used 1 edit buffer=[ELD]
+edit.3 calls=16 log: gfx_set_draw_page(1) pf_video_blit(0,140,100,1) text_draw_at(140,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,140,100,10,216) pf_key_get() pf_video_blit(0,140,100,1) text_draw_at(140,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,140,100,10,216) pf_key_get() pf_video_blit(0,140,100,1) text_draw_at(140,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,140,100,10,216) pf_key_get()
+  returned 1 text=[E] keys used 3 edit buffer=[E]
+edit.4 calls=34 crc=162bc513 head: gfx_set_draw_page(0) pf_video_blit(0,177,100,1) text_draw_at(177,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,177,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,177,100,1) text_draw_at(177,100,1,1) text_draw_char(124,1)
+  returned 1 text=[ M!9] keys used 7 edit buffer=[ M!9]
+edit.5 calls=18 log: gfx_set_draw_page(1) pf_video_blit(0,214,100,1) text_draw_at(214,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,214,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,214,100,1) text_draw_at(214,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,214,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,214,100,1) text_draw_at(214,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,214,100,10,216) pf_key_get()
+  returned 1 text=[ab] keys used 3 edit buffer=[ab]
+edit.6 calls=6 log: gfx_set_draw_page(0) pf_video_blit(0,251,100,1) text_draw_at(251,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,251,100,10,216) pf_key_get()
+  returned 1 text=[KEEP] keys used 1 edit buffer=[KEEP]
+edit.7 calls=17 log: gfx_set_draw_page(1) pf_video_blit(0,288,100,1) text_draw_at(288,100,1,1) text_draw_char(124,1) gfx_page_copy_region(1,288,100,10,216) pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get() pf_key_get()
+  returned 1 text=[WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW] keys used 12 edit buffer=[WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW]
+edit.8 calls=17 log: gfx_set_draw_page(0) pf_video_blit(0,325,100,1) text_draw_at(325,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,325,100,10,216) pf_key_get() pf_video_blit(0,325,100,1) text_draw_at(325,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,325,100,10,216) pf_key_get() text_width(1,1) pf_video_blit(0,325,100,1) text_draw_at(325,100,1,1) text_draw_char(124,1) gfx_page_copy_region(0,325,100,10,216) pf_key_get()
+  returned 0 text=[ABC] keys used 3 edit buffer=[ABk]
+screen.save.0 calls=1202 crc=87cdef75 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(2,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(2,0,56,1053
+  returned 2 used 2 of 2 page=1
+screen.load.0 calls=1202 crc=6b081013 head: gfx_set_draw_page(1) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(1,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(1,0,56,1053
+  returned 2 used 2 of 2 page=0
+screen.save.1 calls=1210 crc=db3dd700 head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(0,0,56,1053
+  returned 2 used 10 of 10 page=1
+screen.load.1 calls=1210 crc=6f103db5 head: gfx_set_draw_page(1) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(0,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(2,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(2,0,56,1053
+  returned 2 used 10 of 10 page=0
+screen.save.2 calls=1221 crc=59f30d88 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(1,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(3,0,56,1053
+  returned 0 used 2 of 2 page=1
+screen.save.3 calls=1221 crc=e553497a head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(1,0,24,1053,0) gfx_draw_res(2,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(0,0,48,1053,0) gfx_draw_res(1,0,56,1053
+  returned 0 used 2 of 2 page=1
+screen.save.4 calls=1204 crc=0654c934 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(0,0,56,1053
+  returned 2 used 4 of 4 page=1
+screen.load.4 calls=1204 crc=fa2c0ead head: gfx_set_draw_page(1) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(0,0,48,1053,0) gfx_draw_res(2,0,56,1053
+  returned 2 used 4 of 4 page=0
+screen.save.5 calls=1204 crc=437e3133 head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(2,0,56,1053
+  returned 2 used 4 of 4 page=1
+screen.load.5 calls=1204 crc=420303a6 head: gfx_set_draw_page(1) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(0,0,56,1053
+  returned 2 used 4 of 4 page=0
+property failures                            0
+PASSED
