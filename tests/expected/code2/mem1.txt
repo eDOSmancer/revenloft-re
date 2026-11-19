@@ -1,0 +1,192 @@
+# mem1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4816d719bb51
+mem1 start
+dosmem_alloc size=0 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,1)
+dosmem_alloc size=0 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,1)
+dosmem_alloc size=1 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,1)
+dosmem_alloc size=1 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,1)
+dosmem_alloc size=15 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,1)
+dosmem_alloc size=15 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,1)
+dosmem_alloc size=16 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,2)
+dosmem_alloc size=16 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,2)
+dosmem_alloc size=17 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,2)
+dosmem_alloc size=17 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,2)
+dosmem_alloc size=4096 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,257)
+dosmem_alloc size=4096 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,257)
+dosmem_alloc size=524272 cflag=0 -> 23450 seg=23450000 sel=42
+   log calls=1: dpmi 0100 alloc(256,32768)
+dosmem_alloc size=524272 cflag=1 -> 0 seg=7 sel=9
+   log calls=1: dpmi 0100 alloc(256,32768)
+dosmem_free cflag=0 -> 0
+   log calls=1: dpmi 0101 free(66)
+dosmem_free cflag=1 -> -1
+   log calls=1: dpmi 0101 free(67)
+dosmem_free_seg calls=1: dos_freemem(4660)
+selector_base -> buf
+   log calls=1: dpmi 0006 base(291)
+alloc_hdr size=0 rc=0 -> buf
+   buf=003000000000cccc
+   log calls=2: dos_allocmem(0) dpmi 0006 base(12288)
+alloc_hdr size=0 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dos_allocmem(0)
+alloc_hdr size=1 rc=0 -> buf
+   buf=013000000000cccc
+   log calls=2: dos_allocmem(1) dpmi 0006 base(12289)
+alloc_hdr size=1 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dos_allocmem(1)
+alloc_hdr size=10 rc=0 -> buf
+   buf=023000000000cccc
+   log calls=2: dos_allocmem(1) dpmi 0006 base(12290)
+alloc_hdr size=10 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dos_allocmem(1)
+alloc_hdr size=11 rc=0 -> buf
+   buf=033000000000cccc
+   log calls=2: dos_allocmem(2) dpmi 0006 base(12291)
+alloc_hdr size=11 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dos_allocmem(2)
+alloc_hdr size=ffff0 rc=0 -> buf
+   buf=043000000000cccc
+   log calls=2: dos_allocmem(65535) dpmi 0006 base(12292)
+alloc_hdr size=ffff0 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dos_allocmem(65535)
+alloc_hdr size=fffff0 rc=0 -> null
+   buf=cccccccccccccccc
+   log calls=0
+alloc_hdr size=fffff0 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=0
+alloc_hdr size=ffff10 rc=0 -> null
+   buf=cccccccccccccccc
+   log calls=0
+alloc_hdr size=ffff10 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=0
+alloc_hdr size=100000 rc=0 -> null
+   buf=cccccccccccccccc
+   log calls=0
+alloc_hdr size=100000 rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=0
+alloc_hdr size=7fffffff rc=0 -> buf
+   buf=083000000000cccc
+   log calls=2: dos_allocmem(-134217727) dpmi 0006 base(12296)
+alloc_hdr size=7fffffff rc=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dos_allocmem(-134217727)
+dpmi_block_free cflag=0 -> 0
+   log calls=1: dpmi 0502 free(4660,22136)
+dpmi_block_free cflag=1 -> 1
+   log calls=1: dpmi 0502 free(4660,22137)
+dpmi_block_alloc cflag=0 -> buf
+   buf=000078563412cccc
+   log calls=1: dpmi 0501 alloc(18,13398)
+dpmi_block_alloc cflag=1 -> null
+   buf=cccccccccccccccc
+   log calls=1: dpmi 0501 alloc(18,13399)
+dosmem_largest cflag=0 -> 0
+   log calls=1: dpmi 0100 alloc(256,65535)
+dosmem_largest cflag=1 -> bcd0
+   log calls=1: dpmi 0100 alloc(256,65535)
+dpmi_free_bytes -> a1b2c3
+   log calls=1: dpmi %04x info(1280,1)
+dpmi_free_bytes -> ffffffff
+   log calls=1: dpmi %04x info(1280,1)
+mem_max_block -> 3456
+   log calls=1: memmax()
+mem_fatal_error calls=5: gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10)
+mem_alloc mal=0 ev=0 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=0 ev=1 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=0 ev=2 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=0 ev=3 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=0 ev=4 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=0 ev=5 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=0 ev=6 -> pool+10 magic=12345678
+   log calls=1: malloc(110,1)
+mem_alloc mal=1 ev=0 -> pool+10 magic=12345678
+   log calls=4: malloc(111,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(111,1)
+mem_alloc mal=1 ev=1 -> pool+10 magic=12345678
+   log calls=3: malloc(111,0) res_evict_lru(1,1) malloc(111,1)
+mem_alloc mal=1 ev=2 -> pool+10 magic=12345678
+   log calls=3: malloc(111,0) res_evict_lru(1,1) malloc(111,1)
+mem_alloc mal=1 ev=3 -> pool+10 magic=12345678
+   log calls=4: malloc(111,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(111,1)
+mem_alloc mal=1 ev=4 -> pool+10 magic=12345678
+   log calls=4: malloc(111,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(111,1)
+mem_alloc mal=1 ev=5 -> pool+10 magic=12345678
+   log calls=3: malloc(111,0) res_evict_lru(1,1) malloc(111,1)
+mem_alloc mal=1 ev=6 -> pool+10 magic=12345678
+   log calls=4: malloc(111,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(111,1)
+mem_alloc mal=2 ev=0 -> pool+10 magic=12345678
+   log calls=7: malloc(112,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(112,0) res_evict_lru(1,0) res_release_all() malloc(112,1)
+mem_alloc mal=2 ev=1 -> pool+10 magic=12345678
+   log calls=6: malloc(112,0) res_evict_lru(1,1) malloc(112,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(112,1)
+mem_alloc mal=2 ev=2 -> pool+10 magic=12345678
+   log calls=5: malloc(112,0) res_evict_lru(1,1) malloc(112,0) res_evict_lru(1,1) malloc(112,1)
+mem_alloc mal=2 ev=3 -> pool+10 magic=12345678
+   log calls=7: malloc(112,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(112,0) res_evict_lru(1,0) res_release_all() malloc(112,1)
+mem_alloc mal=2 ev=4 -> pool+10 magic=12345678
+   log calls=6: malloc(112,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(112,0) res_evict_lru(1,1) malloc(112,1)
+mem_alloc mal=2 ev=5 -> pool+10 magic=12345678
+   log calls=6: malloc(112,0) res_evict_lru(1,1) malloc(112,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(112,1)
+mem_alloc mal=2 ev=6 -> pool+10 magic=12345678
+   log calls=7: malloc(112,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(112,0) res_evict_lru(1,0) res_release_all() malloc(112,1)
+mem_alloc mal=3 ev=0 -> pool+10 magic=12345678
+   log calls=14: malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,0) res_evict_lru(1,0) res_release_all() malloc(113,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(113,1)
+mem_alloc mal=3 ev=1 -> pool+10 magic=12345678
+   log calls=9: malloc(113,0) res_evict_lru(1,1) malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,0) res_evict_lru(1,0) res_release_all() malloc(113,1)
+mem_alloc mal=3 ev=2 -> pool+10 magic=12345678
+   log calls=8: malloc(113,0) res_evict_lru(1,1) malloc(113,0) res_evict_lru(1,1) malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,1)
+mem_alloc mal=3 ev=3 -> pool+10 magic=12345678
+   log calls=14: malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,0) res_evict_lru(1,0) res_release_all() malloc(113,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(113,1)
+mem_alloc mal=3 ev=4 -> pool+10 magic=12345678
+   log calls=9: malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,0) res_evict_lru(1,1) malloc(113,0) res_evict_lru(1,0) res_release_all() malloc(113,1)
+mem_alloc mal=3 ev=5 -> pool+10 magic=12345678
+   log calls=9: malloc(113,0) res_evict_lru(1,1) malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,0) res_evict_lru(1,0) res_release_all() malloc(113,1)
+mem_alloc mal=3 ev=6 -> pool+10 magic=12345678
+   log calls=9: malloc(113,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(113,0) res_evict_lru(1,0) res_release_all() malloc(113,0) res_evict_lru(1,1) malloc(113,1)
+mem_alloc mal=4 ev=0 -> pool+10 magic=12345678
+   log calls=21: malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,1)
+mem_alloc mal=4 ev=1 -> pool+10 magic=12345678
+   log calls=16: malloc(114,0) res_evict_lru(1,1) malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,1)
+mem_alloc mal=4 ev=2 -> pool+10 magic=12345678
+   log calls=11: malloc(114,0) res_evict_lru(1,1) malloc(114,0) res_evict_lru(1,1) malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,1)
+mem_alloc mal=4 ev=3 -> pool+10 magic=12345678
+   log calls=21: malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,1)
+mem_alloc mal=4 ev=4 -> pool+10 magic=12345678
+   log calls=16: malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,1) malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,1)
+mem_alloc mal=4 ev=5 -> pool+10 magic=12345678
+   log calls=16: malloc(114,0) res_evict_lru(1,1) malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,1)
+mem_alloc mal=4 ev=6 -> pool+10 magic=12345678
+   log calls=16: malloc(114,0) res_evict_lru(1,0) res_unlock_all_but_font() malloc(114,0) res_evict_lru(1,0) res_release_all() malloc(114,0) res_evict_lru(1,1) malloc(114,0) res_evict_lru(1,0) gfx_set_mode(255) pf_dos_print("Terminal Error: Trouble in memory manage") mouse_reset() irq_restore() sys_exit(10) malloc(114,1)
+mem_free(10): the NULL warning calls=1: ui_msgbox("Memory Warning: Attempt to free NULL poi")
+mem_free freed marker: header abcdef98
+   log calls=1: sys_fatal("Attempt to free dealloc ptr.")
+mem_free no marker: header 0badf00d
+   log calls=1: sys_fatal("Attempt to free unalloc ptr.")
+mem_free allocated: header abcdef98
+   log calls=1: free(0)
+alloc then free: header abcdef98
+   log calls=2: malloc(50,1) free(0)
+PASSED
