@@ -1,0 +1,320 @@
+/* Class 3 unit test with fakes, CODE.2: monster movement and AI (m2af90, unmodified object).  Every callee outside the
+   module is a driver-side fake that LOGS its arguments (move_can_stand_at with scripted results, move_step_vector with a
+   deterministic arithmetic stand-in, snd_sfx_queue, rng_seed_from_ticks, pf_boot_ticks, the combat / missile / thrown
+   item callees of world_step); the library rand() is the real one, pinned with srand.  The game state (party position
+   and members, level header, level map, monster / fixture / item / missile tables and their type tables) is set in the
+   data stubs.  Per group "nothing else changed" is a CRC of the module's data and bss and of all data stubs without the
+   objects the group may write (pointers into the driver's own tables are excluded).
+   mon_pick_heading        rank of the headings toward (dx, dy): 8 x 8 inputs, n = 0..5, the rank bytes
+   mon_step_toward_party   the next position one step toward the party on the major axis
+   mon_is_repelled         all 4096 member states x 4 monster types
+   mon_wander_next_target  wander counter and new target (scripted stand tests)
+   mon_think_type15_static, mon_think_type8_stalker, mon_think, mon_move_ambient, mon_move: seeded random states with
+   the log of calls
+   world_step              steps of a world with monsters, fixtures, floor items and missiles
+   mon_think and mon_move call mon_pick_heading / mon_is_repelled / mon_think_type8_stalker of the same module (real). */
+#include <stdio.h>
+#include <stdarg.h>
+#include <stdlib.h>
+#include <string.h>
+#include "t.h"
+/* covers: mon_pick_heading mon_wander_next_target mon_think_type8_stalker mon_think_type15_static mon_step_toward_party mon_move_ambient mon_is_repelled mon_think mon_move world_step */
+#pragma pack(1)
+struct MOB { int row, col; unsigned fl; unsigned short cell, type; short s10, s12; unsigned short bits; };
+struct PM { unsigned char p0[0x10]; unsigned short status; unsigned char p1[0x248 - 0x12]; };
+#pragma pack()
+extern int mon_pick_heading(int, int, int, int), mon_is_repelled(int);
+extern void mon_step_toward_party(int *, int *, struct MOB *), mon_wander_next_target(struct MOB *, int), mon_think_type8_stalker(struct MOB *, int),
+            mon_think_type15_static(struct MOB *), mon_move_ambient(struct MOB *, char *, char *), mon_think(struct MOB *, char *, int),
+            mon_move(struct MOB *, char *, char *), world_step(void);
+extern unsigned char g_monster_dir_rank[8];
+extern unsigned char g_world_active, g_opt_step_movement;
+extern int g_missile_count, g_party_x, g_party_y, g_snd_base_monster;
+extern struct MOB g_monsters[100], g_floor_items[300], g_fixtures[450], g_missiles[150];
+extern unsigned short g_level_map[128 * 128];
+extern unsigned char g_level_header[676];
+extern unsigned char g_party[4 * 0x248];
+extern char *g_monster_types; extern unsigned char *g_missile_types, *g_fixture_types;
+extern int g_quest_flags[8];
+
+#define HDR_W (*(short *)(g_level_header + 1))
+#define HDR_H (*(short *)(g_level_header + 3))
+#define HDR_NMON (*(short *)(g_level_header + 0x28a))
+#define HDR_NITEM (*(short *)(g_level_header + 0x28c))
+#define HDR_NFIX (*(short *)(g_level_header + 0x28e))
+#define MEMBER_STATUS(k) (*(unsigned short *)(g_party + (k) * 0x248 + 0x10))
+#define MEMBER_EFFECTS(k) (*(int *)(g_party + (k) * 0x248 + 0x132))
+#define QF_TYPES (*(char **)((char *)g_quest_flags + 0x30))   /* the game reads the type table pointer here; in the stub layout it aliases g_fixtures[0].fl */
+#define DIR(m) (((m)->bits >> 3) & 7)
+#define STEP(m) (((m)->bits >> 6) & 7)
+#define TOP(m) ((m)->bits >> 14)
+
+/* fakes ---------------------------------------------------------------- */
+static char lg[2400];
+static void LOGF(const char *fmt, ...)
+{
+    va_list ap; va_start(ap, fmt); if (strlen(lg) < 2000) vsprintf(lg + strlen(lg), fmt, ap); va_end(ap);
+}
+static int can_q[16], can_n, can_i, can_def;
+static int thrown_q[8], thrown_n, thrown_i;
+static int tick_ctr;
+short move_can_stand_at(int x, int y, int who)
+{
+    int r = can_i < can_n ? can_q[can_i++] : can_def;
+    LOGF(" can(%x,%x,%d)=%d", x, y, who, r); return (short)r;
+}
+void move_step_vector(int *py, int *px, int dist, int ang)
+{
+    LOGF(" vec(%x,%d)", dist, ang);
+    *py = (dist >> 8) * (ang / 45 - 3); *px = (dist >> 8) * (2 - ang / 90);
+}
+void snd_sfx_queue(int a, int b, int c, int d) { LOGF(" sfx(%d,%d,%d,%d)", a, b, c, d); }
+unsigned short rng_seed_from_ticks(unsigned short p) { LOGF(" seed(%u)", p); return 0; }
+int pf_boot_ticks(void) { tick_ctr += 0x1111; return tick_ctr; }
+void combat_monster_attack(struct MOB *m, unsigned char *def, int ctx)
+{
+    LOGF(" attack(%d,t%d)", ctx, (int)(((char *)def - g_monster_types) / 0x45)); m->s12 = (short)(m->s12 + 100);
+}
+int thrown_item_step(struct MOB *p, int flag)
+{
+    int r = thrown_i < thrown_n ? thrown_q[thrown_i++] : 0;
+    LOGF(" thrown(%d,%d)=%d", (int)(p - g_floor_items), flag, r); return r;
+}
+void missile_step(struct MOB *p, int flag)
+{
+    LOGF(" mstep(%d,%d)", (int)(p - g_missiles), flag);
+    if (p->s10 & 1) p->bits |= 0x2;       /* scripted: odd s10 marks the missile for removal (the member world_step tests) */
+}
+void missile_remove(int i)
+{
+    LOGF(" mremove(%d)", i);
+    memmove(&g_missiles[i], &g_missiles[i + 1], (g_missile_count - 1 - i) * sizeof(struct MOB)); g_missile_count--;
+}
+void missile_hit_party(struct MOB *p, int f) { LOGF(" hitparty(%d,%d)", (int)(p - g_missiles), f); }
+int missile_hit_monsters(struct MOB *p, int f) { LOGF(" hitmon(%d,%d)", (int)(p - g_missiles), f); return 0; }
+
+static unsigned char *dlo, *dhi, *blo, *bhi;
+static unsigned long snap(const t_span *ex, int n)
+{
+    return t_crc_except(dlo, dhi, ex, n) ^ t_crc_except(blo, bhi, ex, n) ^ t_crc_except(&g_world_active, (char *)&g_snd_base_monster + 4, ex, n);
+}
+
+static char types[48 * 0x45], ftypes[64 * 7], mtypes[16 * 7];
+#define SPAN(o) { (const void *)&(o), sizeof(o) }
+
+static void party_at(int col, int row, unsigned fx, unsigned fy) { g_party_x = (col << 16) | (int)fx; g_party_y = (row << 16) | (int)fy; }
+static void pm(const char *tag, struct MOB *m) { t_line("%s row=%08x col=%08x fl=%08x cell=%u type=%u s10=%d s12=%d bits=%04x", tag, m->row, m->col, m->fl, m->cell, m->type, m->s10, m->s12, m->bits); }
+static unsigned long crc_mob(unsigned long c, const struct MOB *m) { return t_crc(c, m, sizeof *m); }
+
+int main(void)
+{
+    int bad = 0, i, j, k, a, n, r, pa, pb, dx, dy; unsigned long crc, c2, before, after; t_span ex[12]; struct MOB m, m2;
+    static const int sv[8] = { 0, 0x8000, -0x8000, 0x10000, -0x10000, 0x20000, -0x30000, 0x7fff0000 };
+    t_check("m2af90.data", t_region("m2af90.data", &dlo, &dhi), 1);
+    t_check("m2af90.bss", t_region("m2af90.bss", &blo, &bhi), 1);
+    ex[0].p = &g_monster_types; ex[0].n = 4; ex[1].p = &g_missile_types; ex[1].n = 4; ex[2].p = &g_fixture_types; ex[2].n = 4;
+    ex[3].p = g_monster_dir_rank; ex[3].n = 8;
+    g_monster_types = types; g_missile_types = (unsigned char *)mtypes; g_fixture_types = (unsigned char *)ftypes;
+
+    /* mon_pick_heading ------------------------------------------------- */
+    srand(11);
+    for (i = 0; i < 8; i++) for (j = 0; j < 8; j++) {
+        char w[80]; w[0] = 0; before = snap(ex, 4);
+        for (n = 0; n <= 5; n++) { r = mon_pick_heading(sv[i], sv[j], 77, n); sprintf(w + strlen(w), " %d", r); }
+        after = snap(ex, 4); if (before != after) bad++;
+        t_line("pick px=%08x py=%08x rank=%02x%02x%02x%02x%02x%02x%02x%02x n0..5:%s", sv[i], sv[j], g_monster_dir_rank[0], g_monster_dir_rank[1],
+               g_monster_dir_rank[2], g_monster_dir_rank[3], g_monster_dir_rank[4], g_monster_dir_rank[5], g_monster_dir_rank[6], g_monster_dir_rank[7], w);
+    }
+    /* the major axis comparison: |dx| vs |dy| for unequal / equal pairs of both signs */
+    crc = 0;
+    for (dx = -4; dx <= 4; dx++) for (dy = -4; dy <= 4; dy++) for (n = 0; n <= 4; n++) { crc = t_crc_long(crc, mon_pick_heading(dx << 16, dy << 16, 9, n)); crc = t_crc(crc, g_monster_dir_rank, 8); }
+    t_line("pick grid -4..4 crc=%08lx", crc);
+
+    /* mon_step_toward_party ---------------------------------------------- */
+    party_at(40, 30, 0x1234, 0x4321);
+    crc = 0;
+    for (i = -3; i <= 3; i++) for (j = -3; j <= 3; j++) {
+        memset(&m, 0, sizeof m); m.col = ((40 + i) << 16) | 0x2222; m.row = ((30 + j) << 16) | 0x0f0f; pa = pb = 0x5a5a5a5a;
+        before = snap(ex, 4); mon_step_toward_party(&pb, &pa, &m); after = snap(ex, 4); if (before != after) bad++;
+        crc = t_crc_long(crc, pb); crc = t_crc_long(crc, pa);
+        if (i * j == 0 || abs(i) == abs(j) || (abs(i) + abs(j) == 5)) t_line("step dcol=%d drow=%d -> pb=%x pa=%x", i, j, pb, pa);
+    }
+    t_line("step grid crc=%08lx", crc);
+
+    /* mon_is_repelled: 8 states per member (status < 0x4000 or not; effects 0, 0x20, 0x200, 0x220), 4 monster types ---- */
+    memset(types, 0, sizeof types);
+    { static const unsigned f[4] = { 0x20, 0x20, 0, 0x2f }, lv[4] = { 4, 5, 0, 1 };
+      for (i = 0; i < 4; i++) { *(unsigned *)(types + i * 0x45 + 0x3a) = f[i]; types[i * 0x45 + 0x1d] = (char)lv[i]; } }
+    { static const int eff[4] = { 0, 0x20, 0x200, 0x220 }; int s[4], cnt1 = 0;
+      for (k = 0; k < 4; k++) {
+        crc = 0; cnt1 = 0;
+        for (n = 0; n < 4096; n++) {
+            for (i = 0; i < 4; i++) { s[i] = (n >> (3 * i)) & 7; MEMBER_STATUS(i) = (unsigned short)((s[i] & 1) ? 0x4000 : 0); MEMBER_EFFECTS(i) = eff[s[i] >> 1]; }
+            r = mon_is_repelled(k); crc = t_crc_long(crc, r); cnt1 += r;
+        }
+        t_line("repelled type=%d crc=%08lx yes=%d of 4096", k, crc, cnt1);
+      } }
+    for (i = 0; i < 4; i++) { MEMBER_STATUS(i) = 0x4000; MEMBER_EFFECTS(i) = 0x20; }
+    t_line("repelled all dead -> %d (effects ignored: n == cnt == 0)", mon_is_repelled(0));
+    for (i = 0; i < 4; i++) { MEMBER_STATUS(i) = 0; MEMBER_EFFECTS(i) = 0; }
+    t_line("repelled none -> %d", mon_is_repelled(0));
+    MEMBER_EFFECTS(3) = 0x20; t_line("repelled member 3 effect 0x20 -> %d", mon_is_repelled(2));
+    for (i = 0; i < 4; i++) { MEMBER_STATUS(i) = 0; MEMBER_EFFECTS(i) = 0x200; }
+    t_line("repelled all 0x200 type 0 / 1 / 2 / 3 -> %d %d %d %d", mon_is_repelled(0), mon_is_repelled(1), mon_is_repelled(2), mon_is_repelled(3));
+
+    /* mon_wander_next_target ----------------------------------------------- */
+    for (i = 0; i < 6; i++) for (k = 0; k < 4; k++) {
+        static const int q[4][6] = { { 1 }, { 0, 0, 1 }, { 0, 1 }, { 0, 0, 0, 0, 0, 1 } };
+        srand(100 + i * 4 + k); memset(&m, 0, sizeof m); m.row = 0x11111111; m.col = 0x22222222; m.bits = (unsigned short)((i << 6) | 0xc000 | 1);
+        { static const int len[4] = { 1, 3, 2, 6 }; can_n = len[k]; for (a = 0; a < can_n; a++) can_q[a] = q[k][a]; }
+        can_i = 0; can_def = 1; lg[0] = 0; before = snap(ex, 4); mon_wander_next_target(&m, 5 + k); after = snap(ex, 4); if (before != after) bad++;
+        t_line("wander step=%d script=%d -> step=%d top=%d row=%08x col=%08x bits=%04x log:%s", i, k, STEP(&m), TOP(&m), m.row, m.col, m.bits, lg);
+    }
+
+    /* mon_think_type15_static ------------------------------------------------ */
+    srand(15); memset(types, 0, sizeof types);
+    for (i = 0; i < 48; i++) types[i * 0x45 + 0x19] = (char)(1 + i % 7);
+    crc = 0;
+    for (i = 0; i < 400; i++) {
+        memset(&m, 0, sizeof m); m.type = (unsigned short)(i % 48); m.bits = (unsigned short)((i % 8) << 6 | (i & 1 ? 0x2 : 0) | 0x3800);
+        m2 = m; before = snap(ex, 4); mon_think_type15_static(&m); after = snap(ex, 4); if (before != after) bad++;
+        crc = crc_mob(crc, &m);
+        if (i < 16) t_line("type15 i=%d type=%d step %d -> state=%d step=%d", i, m.type, STEP(&m2), (m.bits >> 1) & 3, STEP(&m));
+    }
+    t_line("type15 400 calls crc=%08lx next rand=%d", crc, rand());
+
+    /* mon_think_type8_stalker ---------------------------------------------- */
+    party_at(40, 30, 0x1000, 0x2000); srand(8); crc = 0; c2 = 0;
+    for (i = 0; i < 600; i++) {
+        memset(&m, 0, sizeof m); m.col = ((40 + (int)t_rand_n(7) - 3) << 16) | 0x7777; m.row = ((30 + (int)t_rand_n(7) - 3) << 16) | 0x0101;
+        m.bits = (unsigned short)(t_rand_n(8) << 3 | t_rand_n(4) << 14 | t_rand_n(8) << 6); m.cell = (unsigned short)t_rand_n(4);
+        can_n = 0; for (j = 0; j < 3; j++) can_q[can_n++] = (int)t_rand_n(2); can_def = 1; can_i = 0; lg[0] = 0; m2 = m;   /* the target search loops until the stand test passes */
+        before = snap(ex, 4); mon_think_type8_stalker(&m, 3); after = snap(ex, 4); if (before != after) bad++;
+        crc = crc_mob(crc, &m); crc = t_crc(crc, lg, strlen(lg)); crc = t_crc_long(crc, rand());
+        if (i < 24) t_line("stalker i=%d d=(%d,%d) top=%d dir %d -> bits %04x -> %04x row=%08x col=%08x log:%s", i, (m2.col >> 16) - 40, (m2.row >> 16) - 30, TOP(&m2), DIR(&m2), m2.bits, m.bits, m.row, m.col, lg);
+    }
+    t_line("stalker 600 calls crc=%08lx", crc);
+
+    /* mon_think: types 1, 2, 8, 9, 0xf, 0x21; flag words; both n; every direction; party members that repel -------- */
+    memset(types, 0, sizeof types);
+    for (i = 0; i < 48; i++) { types[i * 0x45 + 0x19] = (char)(2 + i % 5); *(short *)(types + i * 0x45 + 0x25) = (short)(3 + i % 4); *(unsigned short *)(types + i * 0x45 + 0x3d) = (unsigned short)(i * 3); *(unsigned *)(types + i * 0x45 + 0x3a) = 0x20 * (unsigned)(i & 1); types[i * 0x45 + 0x1d] = (char)(i % 6); }
+    HDR_W = 64; HDR_H = 48; g_snd_base_monster = 1000;
+    memset(g_level_map, 0, 16 * 2); for (i = 0; i < 8; i++) g_level_map[i] = (unsigned short)(i & 1 ? 0x40 : 0x3f);
+    QF_TYPES = types;      /* aliases g_fixtures[0].fl in the stubs: restored below */
+    { static const int typ[7] = { 1, 2, 8, 9, 0xf, 0x21, 9 };
+      static const unsigned flw[8] = { 0, 0x10, 0x20000000, 0x10000000, 0x40000000, 0x30000000, 0x10000010, 0x20000010 };
+      static const int cx[2] = { 40, 0x18 }, cy[2] = { 30, 7 }, dd[14] = { 0, 1, -1, 2, 9, 10, 11, 12, 13, 14, -9, -10, -13, -14 };
+      unsigned long grp[7]; int cnt[7], tot = 0;
+      for (k = 0; k < 7; k++) {
+        srand(500 + k); t_seed(77 + k); grp[k] = 0; cnt[k] = 0;
+        for (i = 0; i < 700; i++) {
+            int pcol, prow, ddx, ddy, rep;
+            memset(&m, 0, sizeof m); pcol = cx[k == 6 ? 1 : t_rand_n(2) ? 0 : (int)(k & 1)]; prow = cy[pcol == 0x18];
+            party_at(pcol, prow, 0x100 * t_rand_n(4), 0x80 * t_rand_n(4));
+            ddx = dd[t_rand_n(14)]; ddy = dd[t_rand_n(14)]; if (typ[k] == 9 && t_rand_n(3) == 0) { ddx = 0; ddy = 0; }
+            m.col = ((pcol - ddx) << 16) | (int)t_rand_n(0x10000); m.row = ((prow - ddy) << 16) | (int)t_rand_n(0x10000);
+            m.fl = flw[t_rand_n(8)] | (t_rand_n(5) ? 0 : 0x4000000); m.type = (unsigned short)typ[k]; m.cell = (unsigned short)t_rand_n(8);
+            m.bits = (unsigned short)(t_rand_n(8) << 3 | t_rand_n(3) << 14 | t_rand_n(8) << 6 | t_rand_n(2) | t_rand_n(4) << 1);
+            m.s12 = (short)t_rand_n(30); n = (int)t_rand_n(2);
+            rep = (int)t_rand_n(4); for (j = 0; j < 4; j++) { MEMBER_STATUS(j) = (unsigned short)(t_rand_n(5) ? 0 : 0x4000); MEMBER_EFFECTS(j) = (int)(rep == 1 && j == 0 ? 0x20 : rep == 2 ? 0x200 : 0); }
+            if (typ[k] == 9 && ddx == 0 && ddy == 0) { m.col = (0x18 << 16) | 5; m.row = (7 << 16) | 9; }
+            can_n = 0; can_def = 1; can_i = 0; lg[0] = 0; tick_ctr = 0; m2 = m;
+            before = snap(ex, 4); mon_think(&m, (char *)3, n); after = snap(ex, 4); if (before != after) bad++;
+            grp[k] = crc_mob(grp[k], &m); grp[k] = t_crc(grp[k], lg, strlen(lg)); grp[k] = t_crc_long(grp[k], rand());
+            if (m.bits != m2.bits || m.fl != m2.fl) cnt[k]++;
+            if (i < 14 || (i % 90) == 0) t_line("think k=%d i=%d type=%d n=%d d=(%d,%d) fl=%08x bits=%04x -> fl=%08x bits=%04x s12=%d log:%s", k, i, typ[k], n, ddx, ddy, m2.fl, m2.bits, m.fl, m.bits, m.s12, lg);
+        }
+        t_line("think k=%d type=%d 700 calls crc=%08lx changed=%d", k, typ[k], grp[k], cnt[k]); tot += cnt[k];
+      }
+      t_prop("some state changes", tot > 0);
+    }
+    QF_TYPES = 0;
+
+    /* mon_move_ambient ---------------------------------------------------------------- */
+    HDR_W = 64; HDR_H = 48;
+    { static const int typ[5] = { 1, 0x4b, 0x4c, 0x51, 0x30 }; unsigned long grp[5];
+      for (k = 0; k < 5; k++) {
+        srand(900 + k); t_seed(300 + k); grp[k] = 0;
+        for (i = 0; i < 400; i++) {
+            memset(&m, 0, sizeof m); party_at(40, 30, 0x555, 0x666);
+            m.col = ((40 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000); m.row = ((30 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000);
+            m.fl = 0x4000000 | (t_rand_n(8) == 0 ? 0x2000000 : 0); m.type = (unsigned short)typ[k]; m.cell = (unsigned short)t_rand_n(8);
+            m.bits = (unsigned short)(t_rand_n(2) | t_rand_n(8) << 3 | t_rand_n(8) << 6 | t_rand_n(4) << 14);
+            if (typ[k] == 0x51 && t_rand_n(2)) { m.bits = (unsigned short)((m.bits & ~0x1c0) | 3 << 6 | 1); m.bits = (unsigned short)((m.bits & 0x3fff) | 2 << 14); }
+            can_n = 0; can_def = (int)t_rand_n(2); can_i = 0; lg[0] = 0; m2 = m;
+            memset(types, 0, 0x45); types[0x19] = (char)(2 + t_rand_n(6));
+            before = snap(ex, 4); mon_move_ambient(&m, types, (char *)5); after = snap(ex, 4); if (before != after) bad++;
+            grp[k] = crc_mob(grp[k], &m); grp[k] = t_crc(grp[k], lg, strlen(lg));
+            if (i < 8) t_line("ambient type=%x i=%d bits=%04x frames=%d -> bits=%04x fl=%08x cell=%u row=%08x col=%08x log:%s", typ[k], i, m2.bits, types[0x19], m.bits, m.fl, m.cell, m.row, m.col, lg);
+        }
+        t_line("ambient type=%x 400 calls crc=%08lx", typ[k], grp[k]);
+      } }
+
+    /* mon_move: types 1, 8, 9; step movement option; held monsters with a counter ----------------------------------- */
+    memset(types, 0, sizeof types);
+    for (i = 0; i < 48; i++) { types[i * 0x45 + 0x19] = (char)(2 + i % 5); *(short *)(types + i * 0x45 + 0x25) = 4; for (j = 0; j < 8; j++) *(unsigned short *)(types + i * 0x45 + 0x29 + j * 2) = (unsigned short)(0x1000 * (1 + (j + i) % 5)); }
+    QF_TYPES = types;
+    { static const int typ[4] = { 1, 8, 9, 0x21 }; unsigned long grp[8];
+      for (k = 0; k < 8; k++) {
+        g_opt_step_movement = (unsigned char)(k >> 2); srand(1200 + k); t_seed(600 + k); grp[k] = 0;
+        for (i = 0; i < 400; i++) {
+            int rep;
+            memset(&m, 0, sizeof m); party_at(40, 30, 0x300, 0x400); rep = (int)t_rand_n(4);
+            for (j = 0; j < 4; j++) { MEMBER_STATUS(j) = 0; MEMBER_EFFECTS(j) = (int)(rep == 1 ? 0x20 : 0); }
+            m.col = ((40 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000); m.row = ((30 + (int)t_rand_n(13) - 6) << 16) | (int)t_rand_n(0x10000);
+            if (typ[k & 3] == 9 && t_rand_n(2)) { m.col = (0x17 << 16) | 3; m.row = (7 << 16) | 4; }
+            m.fl = (t_rand_n(2) ? 0x10 : 0) | (t_rand_n(3) == 0 ? 0x10000000 : t_rand_n(3) == 0 ? 0x20000000 : 0) | (t_rand_n(5) == 0 ? 0x40000000 : 0);
+            m.type = (unsigned short)typ[k & 3]; m.cell = (unsigned short)t_rand_n(8);
+            m.bits = (unsigned short)(t_rand_n(2) | t_rand_n(4) << 1 | t_rand_n(8) << 3 | t_rand_n(8) << 6 | t_rand_n(3) << 14);
+            if (t_rand_n(3) == 0) m.fl |= 0x800000; m.s12 = (short)t_rand_n(4);
+            can_n = 0; for (j = 0; j < 4; j++) can_q[can_n++] = (int)t_rand_n(2); can_def = typ[k & 3] == 8 ? 1 : (int)t_rand_n(2); can_i = 0; lg[0] = 0; m2 = m; tick_ctr = 0;
+            before = snap(ex, 4); mon_move(&m, types + m.type * 0x45, (char *)7); after = snap(ex, 4); if (before != after) bad++;
+            grp[k] = crc_mob(grp[k], &m); grp[k] = t_crc(grp[k], lg, strlen(lg)); grp[k] = t_crc_long(grp[k], rand());
+            if (i < 6) t_line("move k=%d i=%d type=%d held=%d bits=%04x s12=%d -> bits=%04x s12=%d fl=%08x cell=%u row=%08x col=%08x log:%s", k, i, m.type, (m2.fl >> 30) & 1, m2.bits, m2.s12, m.bits, m.s12, m.fl, m.cell, m.row, m.col, lg);
+        }
+        t_line("move k=%d type=%d step_option=%d 400 calls crc=%08lx", k, typ[k & 3], k >> 2, grp[k]);
+      } }
+    g_opt_step_movement = 0; QF_TYPES = 0;
+
+    /* world_step ------------------------------------------------------------------------------------------------- */
+    for (i = 0; i < 64; i++) { ftypes[i * 7 + 5] = (char)(2 + i % 4); }
+    for (i = 0; i < 16; i++) { mtypes[i * 7 + 5] = (char)(3 + i % 3); }
+    for (i = 0; i < 48; i++) { types[i * 0x45 + 0x19] = (char)(i % 5); *(short *)(types + i * 0x45 + 0x25) = (short)(i % 4); }
+    memset(g_monsters, 0, sizeof g_monsters); memset(g_fixtures, 0, 9 * 22); memset(g_floor_items, 0, 8 * 22); memset(g_missiles, 0, sizeof g_missiles);
+    { unsigned long grp; int phase;
+      for (phase = 0; phase < 6; phase++) {
+        static const struct { int active; } ph[6] = { { 1 }, { 1 }, { 0 }, { 1 }, { 1 }, { 1 } };
+        srand(2000 + phase); t_seed(900 + phase); grp = 0; g_opt_step_movement = (unsigned char)(phase & 1); thrown_n = 0; tick_ctr = 0;
+        HDR_NMON = (short)(phase == 5 ? 0 : 8); HDR_NFIX = 5; HDR_NITEM = 6; g_missile_count = phase == 5 ? 0 : 7; g_world_active = (unsigned char)ph[phase].active;
+        for (i = 0; i < 8; i++) {
+            struct MOB *q = &g_monsters[i]; memset(q, 0, sizeof *q);
+            q->col = ((40 + i) << 16) | 0x100; q->row = (30 << 16) | 0x200; q->cell = (unsigned short)(i & 7); q->type = (unsigned short)(1 + i * 5);
+            q->fl = (t_rand_n(4) == 0 ? 0x2000000 : 0) | (t_rand_n(2) ? 0x70000000 & (0x10000000 << t_rand_n(3)) : t_rand_n(2) ? 0x4000000 : 0) | (t_rand_n(3) == 0 ? 8 : 0) | (t_rand_n(3) == 0 ? 0x80 : 0);
+            q->s10 = (short)(t_rand_n(3) == 0 ? 0 : t_rand_n(4)); q->bits = (unsigned short)(t_rand_n(4) << 1 | t_rand_n(8) << 3 | t_rand_n(8) << 6 | t_rand_n(3) << 14);
+            if (i == 7) q->type = 9;
+        }
+        for (i = 0; i < 9; i++) { struct MOB *q = &g_fixtures[i]; memset(q, 0, sizeof *q); q->type = (unsigned short)(i == 2 ? 0x54 : 5 + i); q->bits = (unsigned short)(t_rand_n(8) << 6); }
+        for (i = 0; i < 8; i++) { struct MOB *q = &g_floor_items[i]; memset(q, 0, sizeof *q); q->row = i; q->bits = (unsigned short)(i & 1 ? 0x200 : t_rand_n(2) << 9); }
+        thrown_q[0] = 1; thrown_q[1] = 0; thrown_q[2] = 1; thrown_q[3] = 1; thrown_n = 4;
+        for (i = 0; i < 7; i++) {
+            struct MOB *q = &g_missiles[i]; memset(q, 0, sizeof *q); q->type = (unsigned short)(i == 0 ? 3 : i == 1 ? 8 : i == 2 ? 8 : i == 3 ? 9 : i == 4 ? 4 : i == 5 ? 12 : 8);
+            q->s10 = (short)(i & 1 ? 1 : 0); q->s12 = (short)(i == 1 ? 0 : i == 2 ? 3 : 2); q->bits = (unsigned short)((i == 2 ? 0 : 1) << 6);
+        }
+        can_n = 0; can_def = phase == 1 ? 1 : 0;
+        for (k = 0; k < 4; k++) {
+            lg[0] = 0; can_i = 0; if (phase == 3) { can_n = 3; can_q[0] = 1; can_q[1] = 0; can_q[2] = 1; }
+            if (phase == 4) { can_n = 0; can_def = 1; }
+            ex[4].p = g_monsters; ex[4].n = sizeof g_monsters; ex[5].p = g_fixtures; ex[5].n = sizeof g_fixtures; ex[6].p = g_floor_items; ex[6].n = sizeof g_floor_items; ex[7].p = g_missiles; ex[7].n = sizeof g_missiles;
+            ex[8].p = &g_missile_count; ex[8].n = 4; ex[9].p = g_level_header; ex[9].n = sizeof g_level_header; ex[10].p = &g_monsters; ex[10].n = 0;
+            before = snap(ex, 10); world_step(); after = snap(ex, 10); if (before != after) bad++;
+            grp = t_crc(grp, g_monsters, 8 * 22); grp = t_crc(grp, g_fixtures, 9 * 22); grp = t_crc(grp, g_floor_items, 8 * 22); grp = t_crc(grp, g_missiles, 7 * 22);
+            grp = t_crc_long(grp, g_missile_count); grp = t_crc_long(grp, HDR_NITEM); grp = t_crc(grp, lg, strlen(lg)); grp = t_crc_long(grp, rand());
+            if (phase < 2 || k == 0) t_line("world phase=%d step=%d items=%d missiles=%d log:%s", phase, k, HDR_NITEM, g_missile_count, lg);
+        }
+        t_line("world phase=%d crc=%08lx", phase, grp);
+        if (phase == 0) for (i = 0; i < 8; i++) pm("  monster", &g_monsters[i]);
+      } }
+    g_world_active = 0; HDR_NMON = HDR_NFIX = HDR_NITEM = 0; g_missile_count = 0;
+    t_check("property failures", bad, 0);
+    return t_done();
+}

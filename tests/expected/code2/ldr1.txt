@@ -1,0 +1,169 @@
+# ldr1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a88247b86a76
+m26810.data                                  1
+monsters counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
+monsters  log: open(NPCS.DAT)=5 read(4,5)
+items counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
+items  log: open(OBJECTS.DAT)=5 read(4,5)
+fixtures counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
+fixtures  log: read(2,5)
+missiles counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
+missiles  log: read(2,5)
+monsters counts mon=1 item=0 fix=0 mis=0 ptr mon=0 item=-1 fix=-1 mis=-1 sky=-1 arena_used=72 crc=61a235ba
+monsters  log: open(NPCS.DAT)=5 read(4,5) alloc(69) read(69,5) close(5)
+monster record bytes                         0
+items counts mon=0 item=1 fix=0 mis=0 ptr mon=-1 item=0 fix=-1 mis=-1 sky=-1 arena_used=68 crc=fc35a7b3
+items  log: open(OBJECTS.DAT)=5 read(4,5) alloc(65) read(65,5) close(5)
+fixtures counts mon=0 item=0 fix=1 mis=0 ptr mon=-1 item=-1 fix=0 mis=-1 sky=-1 arena_used=8 crc=327a4f6e
+fixtures  log: read(2,5) alloc(7) read(7,5)
+missiles counts mon=0 item=0 fix=0 mis=1 ptr mon=-1 item=-1 fix=-1 mis=0 sky=-1 arena_used=8 crc=327a4f6e
+missiles  log: read(2,5) alloc(7) read(7,5)
+missile record bytes                         0
+monsters counts mon=5 item=0 fix=0 mis=0 ptr mon=0 item=-1 fix=-1 mis=-1 sky=-1 arena_used=348 crc=3c44d265
+monsters  log: open(NPCS.DAT)=5 read(4,5) alloc(345) read(345,5) close(5)
+monster record bytes                         0
+items counts mon=0 item=5 fix=0 mis=0 ptr mon=-1 item=0 fix=-1 mis=-1 sky=-1 arena_used=328 crc=c665b7af
+items  log: open(OBJECTS.DAT)=5 read(4,5) alloc(325) read(325,5) close(5)
+fixtures counts mon=0 item=0 fix=5 mis=0 ptr mon=-1 item=-1 fix=0 mis=-1 sky=-1 arena_used=36 crc=bba5de5c
+fixtures  log: read(2,5) alloc(35) read(35,5)
+missiles counts mon=0 item=0 fix=0 mis=5 ptr mon=-1 item=-1 fix=-1 mis=0 sky=-1 arena_used=36 crc=bba5de5c
+missiles  log: read(2,5) alloc(35) read(35,5)
+missile record bytes                         0
+monsters counts mon=40 item=0 fix=0 mis=0 ptr mon=0 item=-1 fix=-1 mis=-1 sky=-1 arena_used=2760 crc=da8e271d
+monsters  log: open(NPCS.DAT)=5 read(4,5) alloc(2760) read(2760,5) close(5)
+monster record bytes                         0
+items counts mon=0 item=40 fix=0 mis=0 ptr mon=-1 item=0 fix=-1 mis=-1 sky=-1 arena_used=2600 crc=5751e917
+items  log: open(OBJECTS.DAT)=5 read(4,5) alloc(2600) read(2600,5) close(5)
+fixtures counts mon=0 item=0 fix=40 mis=0 ptr mon=-1 item=-1 fix=0 mis=-1 sky=-1 arena_used=280 crc=c6a51b11
+fixtures  log: read(2,5) alloc(280) read(280,5)
+missiles counts mon=0 item=0 fix=0 mis=40 ptr mon=-1 item=-1 fix=-1 mis=0 sky=-1 arena_used=280 crc=c6a51b11
+missiles  log: read(2,5) alloc(280) read(280,5)
+missile record bytes                         0
+monsters short file counts mon=6 item=0 fix=0 mis=0 ptr mon=0 item=-1 fix=-1 mis=-1 sky=-1 arena_used=416 crc=79ef72c4
+monsters short file  log: open(NPCS.DAT)=5 read(4,5) alloc(414) read(414,5)=138 close(5)
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
+sky  log: read(2,5)
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=12 crc=db6e8e52
+sky  log: read(2,5) alloc(4) read(2,5) read(2,5) alloc(8) read(8,5)
+sky  sky_base[0]=0400 set=4
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=44 crc=ac9f86d4
+sky  log: read(2,5) alloc(12) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(0) read(0,5) read(2,5) read(2,5) alloc(24) read(24,5)
+sky  sky_base[0]=0400 set=12
+sky  sky_base[1]=0401 set=20
+sky  sky_base[2]=0402 set=20
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=176 crc=39a8b099
+sky  log: read(2,5) alloc(40) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(0) read(0,5) read(2,5) read(2,5) alloc(24) read(24,5) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(16) read(16,5) read(2,5) read(2,5) alloc(24) read(24,5) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(16) read(16,5) read(2,5) read(2,5) alloc(24) read(24,5) read(2,5) read(2,5) alloc(8) read(8,5)
+sky  sky_base[0]=0400 set=40
+sky  sky_base[1]=0401 set=48
+sky  sky_base[2]=0402 set=48
+sky  sky_base[3]=0403 set=72
+sky  sky_base[4]=0404 set=80
+sky  sky_base[5]=0405 set=96
+sky  sky_base[6]=0406 set=120
+sky  sky_base[7]=0407 set=128
+sky  sky_base[8]=0408 set=144
+sky  sky_base[9]=0409 set=168
+read_entry k=0 -> 100 log: seek(0,0,5) read(2,5)
+read_entry k=5 -> 155 log: seek(10,0,5) read(2,5)
+read_entry k=10 -> 1aa log: seek(20,0,5) read(2,5)
+read_entry k=15 -> 1ff log: seek(30,0,5) read(2,5)
+read_entry k=8 -> 8123 (high bit of the entry)
+read_entry high handle bytes: -> 70133 log: seek(6,0,70005) read(2,70005)
+game_data counts mon=3 item=4 fix=3 mis=5 ptr mon=0 item=208 fix=468 mis=492 sky=528 arena_used=576 crc=4d997453
+game_data  log: open(NPCS.DAT)=5 read(4,5) alloc(207) read(207,5) close(5) open(OBJECTS.DAT)=6 read(4,6) alloc(260) read(260,6) close(6) open(INIT)=7 seek(0,0,7) read(2,7) seek(2,0,7) read(2,7) seek(4,0,7) read(2,7) seek(6,0,7) read(2,7) seek(8,0,7) read(2,7) seek(10,0,7) read(2,7) seek(12,0,7) read(2,7) seek(14,0,7) read(2,7) seek(16,0,7) read(2,7) seek(18,0,7) read(2,7) seek(20,0,7) read(2,7) seek(22,0,7) read(2,7) seek(24,0,7) read(2,7) seek(26,0,7) read(2,7) seek(28,0,7) read(2,7) seek(30,0,7) read(2,7) seek(32,0,7) read(2,7) seek(34,0,7) read(2,7) read(2,7) alloc(21) read(21,7) read(2,7) alloc(35) read(35,7) read(2,7) alloc(8) read(2,7) read(2,7) alloc(16) read(16,7) read(2,7) read(2,7) alloc(24) read(24,7) close(7) sfx_type(6) music_type(5) music_alt(33059)
+game_data  sky_base[0]=0300 set=536
+game_data  sky_base[1]=0301 set=552
+game_data v=0 bases hud=100 icons=111 port=122 sprites=133,144,155,166 tex=177 ui=199 mon=1aa world=1bb combat=1cc script=1dd views=1ee dlg=1ff sdlg=210 dscript=ffff0221
+game_data counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
+game_data  log: open(NPCS.DAT)=5 read(4,5) open(OBJECTS.DAT)=6 read(4,6) open(INIT)=7 seek(0,0,7) read(2,7) seek(2,0,7) read(2,7) seek(4,0,7) read(2,7) seek(6,0,7) read(2,7) seek(8,0,7) read(2,7) seek(10,0,7) read(2,7) seek(12,0,7) read(2,7) seek(14,0,7) read(2,7) seek(16,0,7) read(2,7) seek(18,0,7) read(2,7) seek(20,0,7) read(2,7) seek(22,0,7) read(2,7) seek(24,0,7) read(2,7) seek(26,0,7) read(2,7) seek(28,0,7) read(2,7) seek(30,0,7) read(2,7) seek(32,0,7) read(2,7) seek(34,0,7) read(2,7) read(2,7) read(2,7) read(2,7) close(7) sfx_type(6) music_type(5) music_alt(33059)
+game_data v=1 bases hud=101 icons=112 port=123 sprites=134,145,156,167 tex=178 ui=19a mon=1ab world=1bc combat=1cd script=1de views=1ef dlg=200 sdlg=211 dscript=ffff0222
+game_data counts mon=5 item=6 fix=5 mis=3 ptr mon=0 item=348 fix=740 mis=776 sky=800 arena_used=860 crc=896f66b9
+game_data  log: open(NPCS.DAT)=5 read(4,5) alloc(345) read(345,5) close(5) open(OBJECTS.DAT)=6 read(4,6) alloc(390) read(390,6) close(6) open(INIT)=7 seek(0,0,7) read(2,7) seek(2,0,7) read(2,7) seek(4,0,7) read(2,7) seek(6,0,7) read(2,7) seek(8,0,7) read(2,7) seek(10,0,7) read(2,7) seek(12,0,7) read(2,7) seek(14,0,7) read(2,7) seek(16,0,7) read(2,7) seek(18,0,7) read(2,7) seek(20,0,7) read(2,7) seek(22,0,7) read(2,7) seek(24,0,7) read(2,7) seek(26,0,7) read(2,7) seek(28,0,7) read(2,7) seek(30,0,7) read(2,7) seek(32,0,7) read(2,7) seek(34,0,7) read(2,7) read(2,7) alloc(35) read(35,7) read(2,7) alloc(21) read(21,7) read(2,7) alloc(12) read(2,7) read(2,7) alloc(16) read(16,7) read(2,7) read(2,7) alloc(0) read(0,7) read(2,7) read(2,7) alloc(32) read(32,7) close(7) sfx_type(6) music_type(5) music_alt(33059)
+game_data  sky_base[0]=0300 set=812
+game_data  sky_base[1]=0301 set=828
+game_data  sky_base[2]=0302 set=828
+game_data v=2 bases hud=102 icons=113 port=124 sprites=135,146,157,168 tex=179 ui=19b mon=1ac world=1bd combat=1ce script=1df views=1f0 dlg=201 sdlg=212 dscript=ffff0223
+clear_spells member 0: 13 bytes changed: 6a=00 6e=00 6f=00 70=00 74=00 75=00 76=00 80=00 82=00 85=00 88=00 8b=00 93=00
+clear_spells member 1: 13 bytes changed: 6a=00 6e=00 6f=00 70=00 74=00 75=00 76=00 80=00 82=00 85=00 88=00 8b=00 93=00
+clear_spells member 2: 13 bytes changed: 6a=00 6e=00 6f=00 70=00 74=00 75=00 76=00 80=00 82=00 85=00 88=00 8b=00 93=00
+clear_spells member 3: 13 bytes changed: 6a=00 6e=00 6f=00 70=00 74=00 75=00 76=00 80=00 82=00 85=00 88=00 8b=00 93=00
+clear_spells over 0x5c: 13 bytes, non-zero among them: 0
+init_new sample 0 classes m0=-1,-1,1 m1=1,1,4 status=0000 0000 8000 8000 log: thac0(0) thac0(1) paladin(1,-26371)
+init_new sample 0 changed (member:offset): 0:10-11 0:1b 0:6a-1a9 0:1ab-1ef 0:1f1-247 1:10-11 1:1b 1:40-41 1:6a-247 2:10-11 2:6a-109 2:113-11a 2:12b-12e 2:19e-1a9 3:10-11 3:6a-bd 3:bf-106 3:108-109 3:113-11a 3:12b-12e 3:19e-1a9
+init_new sample 1 classes m0=1,4,3 m1=3,-1,-1 status=0000 0000 8000 8000 log: thac0(0) paladin(0,-26994) cleric(0,23528) thac0(1) cleric(1,21181)
+init_new sample 1 changed (member:offset): 0:10-11 0:1b 0:40-41 0:6a-22f 0:231-247 1:10-11 1:1b 1:6a-d5 1:d7-247 2:10-11 2:6a-109 2:113-11a 2:12b-12e 2:19e-1a9 3:10-11 3:6a-109 3:113-11a 3:12b-12e 3:19e-1a9
+init_new sample 2 classes m0=3,3,4 m1=4,4,1 status=0000 0000 8000 8000 log: thac0(0) cleric(0,-17786) cleric(0,2607) thac0(1)
+init_new sample 2 changed (member:offset): 0:10-11 0:1b 0:40-41 0:6a-247 1:10-11 1:1b 1:40-41 1:6a-7e 1:80-88 1:8a-93 1:95-247 2:10-11 2:6a-94 2:96-109 2:113-11a 2:12b-12e 2:19e-1a9 3:10-11 3:6a-85 3:87-e1 3:e3-f0 3:f2-109 3:113-11a 3:12b-12e 3:19e-1a9
+init_new sample 3 classes m0=4,1,-1 m1=-1,3,3 status=0000 0000 8000 8000 log: thac0(0) thac0(1) cleric(1,27488) cleric(1,30113)
+init_new sample 3 changed (member:offset): 0:10-11 0:1b 0:40-41 0:6a-6f 0:71-73 0:75-84 0:86-f0 0:f2-12d 0:12f-160 0:162-247 1:10-11 1:1b 1:6a-109 1:10b-247 2:10-11 2:6a-90 2:92-f9 2:fb-109 2:113-11a 2:12b-12e 2:19e-1a9 3:10-11 3:6a-109 3:113-11a 3:12b-12e 3:19e-1a9
+init_new sample 4 classes m0=-1,-1,1 m1=1,1,4 status=0000 0000 8000 8000 log: thac0(0) thac0(1) paladin(1,-32513)
+init_new sample 4 changed (member:offset): 0:10-11 0:1b 0:6a-cb 0:cd-247 1:10-11 1:1b 1:40-41 1:6a-117 1:119-221 1:223-241 1:243-247 2:10-11 2:6a-d4 2:d6-109 2:113-11a 2:12b-12e 2:19e-1a9 3:10-11 3:6b-109 3:113-11a 3:12b-12e 3:19e-1a9
+init_new sample 5 classes m0=1,4,3 m1=3,-1,-1 status=0000 0000 8000 8000 log: thac0(0) paladin(0,10349) cleric(0,14450) thac0(1) cleric(1,15040)
+init_new sample 5 changed (member:offset): 0:10-11 0:1b 0:40-41 0:6a-247 1:10-11 1:1b 1:6a-dd 1:df-157 1:159-247 2:10-11 2:6a-109 2:113-11a 2:12b-12e 2:19e-1a9 3:10-11 3:6a-109 3:113-11a 3:12b-12e 3:19e-1a9
+init_new m0 classes -1,-1,-1 x 64 m1 combos crc=d4221cef
+init_new m0 classes 1,-1,-1 x 64 m1 combos crc=09a6a7ba
+init_new m0 classes 3,-1,-1 x 64 m1 combos crc=361ab5ea
+init_new m0 classes 4,-1,-1 x 64 m1 combos crc=335cb455
+init_new m0 classes -1,1,-1 x 64 m1 combos crc=07170328
+init_new m0 classes 1,1,-1 x 64 m1 combos crc=7f5971a0
+init_new m0 classes 3,1,-1 x 64 m1 combos crc=e1f9c64f
+init_new m0 classes 4,1,-1 x 64 m1 combos crc=8303a070
+init_new m0 classes -1,3,-1 x 64 m1 combos crc=04a889c0
+init_new m0 classes 1,3,-1 x 64 m1 combos crc=44ce3ccb
+init_new m0 classes 3,3,-1 x 64 m1 combos crc=13dd3080
+init_new m0 classes 4,3,-1 x 64 m1 combos crc=328c9dba
+init_new m0 classes -1,4,-1 x 64 m1 combos crc=a5e7a3f4
+init_new m0 classes 1,4,-1 x 64 m1 combos crc=744d7d91
+init_new m0 classes 3,4,-1 x 64 m1 combos crc=528e17c1
+init_new m0 classes 4,4,-1 x 64 m1 combos crc=06cd59bc
+init_new m0 classes -1,-1,1 x 64 m1 combos crc=365bdded
+init_new m0 classes 1,-1,1 x 64 m1 combos crc=929b6f0a
+init_new m0 classes 3,-1,1 x 64 m1 combos crc=930c7465
+init_new m0 classes 4,-1,1 x 64 m1 combos crc=bc9cb415
+init_new m0 classes -1,1,1 x 64 m1 combos crc=ec93c15b
+init_new m0 classes 1,1,1 x 64 m1 combos crc=52137100
+init_new m0 classes 3,1,1 x 64 m1 combos crc=b1058088
+init_new m0 classes 4,1,1 x 64 m1 combos crc=4eb08ce7
+init_new m0 classes -1,3,1 x 64 m1 combos crc=29bcb65d
+init_new m0 classes 1,3,1 x 64 m1 combos crc=68befeaa
+init_new m0 classes 3,3,1 x 64 m1 combos crc=781537ce
+init_new m0 classes 4,3,1 x 64 m1 combos crc=d9304446
+init_new m0 classes -1,4,1 x 64 m1 combos crc=aa76ff7f
+init_new m0 classes 1,4,1 x 64 m1 combos crc=a9acfb88
+init_new m0 classes 3,4,1 x 64 m1 combos crc=39c8c42f
+init_new m0 classes 4,4,1 x 64 m1 combos crc=5b75cb64
+init_new m0 classes -1,-1,3 x 64 m1 combos crc=ca85e401
+init_new m0 classes 1,-1,3 x 64 m1 combos crc=4a25a534
+init_new m0 classes 3,-1,3 x 64 m1 combos crc=73c21043
+init_new m0 classes 4,-1,3 x 64 m1 combos crc=2f632724
+init_new m0 classes -1,1,3 x 64 m1 combos crc=b823645f
+init_new m0 classes 1,1,3 x 64 m1 combos crc=75404bfa
+init_new m0 classes 3,1,3 x 64 m1 combos crc=1daf1ae0
+init_new m0 classes 4,1,3 x 64 m1 combos crc=c82aee7f
+init_new m0 classes -1,3,3 x 64 m1 combos crc=f669871b
+init_new m0 classes 1,3,3 x 64 m1 combos crc=745c666f
+init_new m0 classes 3,3,3 x 64 m1 combos crc=c66746ca
+init_new m0 classes 4,3,3 x 64 m1 combos crc=69446a6b
+init_new m0 classes -1,4,3 x 64 m1 combos crc=20500783
+init_new m0 classes 1,4,3 x 64 m1 combos crc=68160263
+init_new m0 classes 3,4,3 x 64 m1 combos crc=ef92abdc
+init_new m0 classes 4,4,3 x 64 m1 combos crc=abb53182
+init_new m0 classes -1,-1,4 x 64 m1 combos crc=002b8cd9
+init_new m0 classes 1,-1,4 x 64 m1 combos crc=31d2bbd8
+init_new m0 classes 3,-1,4 x 64 m1 combos crc=3e6cc1ba
+init_new m0 classes 4,-1,4 x 64 m1 combos crc=f48b0d7a
+init_new m0 classes -1,1,4 x 64 m1 combos crc=cf7d93b1
+init_new m0 classes 1,1,4 x 64 m1 combos crc=faa841ac
+init_new m0 classes 3,1,4 x 64 m1 combos crc=137df1a9
+init_new m0 classes 4,1,4 x 64 m1 combos crc=4acd4992
+init_new m0 classes -1,3,4 x 64 m1 combos crc=84448592
+init_new m0 classes 1,3,4 x 64 m1 combos crc=700a7ac6
+init_new m0 classes 3,3,4 x 64 m1 combos crc=8e482d5e
+init_new m0 classes 4,3,4 x 64 m1 combos crc=bef6bf34
+init_new m0 classes -1,4,4 x 64 m1 combos crc=641957e3
+init_new m0 classes 1,4,4 x 64 m1 combos crc=9bd77f43
+init_new m0 classes 3,4,4 x 64 m1 combos crc=86c19ed0
+init_new m0 classes 4,4,4 x 64 m1 combos crc=9552a741
+init_new random party crc=4ca5c8e8 log: thac0(0) thac0(1)
+load_chars crc=149966eb status=0000 0000 8000 8000 log: open(CHARS)=5 read(2336,5) close(5) thac0(0) thac0(1)
+property failures                            0
+PASSED

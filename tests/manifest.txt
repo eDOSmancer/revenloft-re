@@ -60,3 +60,8 @@ dlg2      2     unit/t_dlg2.c     link=m23f70,unit/f_dlg.c stubs timeout=60
 cine      2     unit/t_cine.c     link=m231dc,unit/f_cine.c stubs timeout=60
 inv1      2     unit/t_inv1.c     link=m1eee0,unit/f_inv.c stubs timeout=60
 inv2      2     unit/t_inv2.c     link=m1eee0,unit/f_inv.c stubs timeout=90
+clock1    2     unit/t_clock1.c   link=m29c80 stubs
+mon1      2     unit/t_mon1.c     link=m2af90 stubs timeout=60
+ldr1      2     unit/t_ldr1.c     link=m26810 stubs timeout=60
+lev1      2     unit/t_lev1.c     link=m270ac,unit/f_lev1.c stubs timeout=100
+story1   2     unit/t_story1.c   link=m2c0c0 stubs timeout=60
