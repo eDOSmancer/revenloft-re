@@ -1,0 +1,67 @@
+# CODE.1 character creation, the ways back and out (fake mouse and keyboard, tests/fake/script/script.h): the bottom card of the
+# sheet column (337,292) steps back from every screen; a halfling and a dwarf thief are started and left again; a finished character
+# is thrown away on the "keep" dialog and another one kept; a made member is reviewed from the menu (kept); the second member is a
+# female human thief.  Card centres: 0 (74,27) 1 (128,80) 2 (152,133) 3 (152,186) 4 (128,239) 5 (74,292); review cards 6 (152,107)
+# 7 (152,160) 8 (152,213); the accept card of the class and portrait screens (300,235).
+# reaches: main chargen_main_loop chargen_init chargen_finish_and_exit
+# menu card 2, then straight back to the menu from the sex screen
+click 152 133
+click 337 292
+# menu card 2, male, back from the race screen to the sex screen, female, halfling (card 2)
+click 152 133
+click 152 133
+click 337 292
+click 152 186
+click 152 133
+# classes (halfling: fighter / cleric / thief): fighter, then back on the second class screen (the classes are cleared), then cleric
+# (no second class exists for a halfling cleric: the screen ends)
+click 74 27
+click 337 292
+click 152 186
+# alignment: back to the class screen, back from there to the race screen (first class screen: leaves)
+click 337 292
+click 337 292
+# race: dwarf (card 4); classes: thief (card 5) then fighter (card 0), no third class; alignment: neutral good (card 2)
+click 128 239
+click 74 292
+click 74 27
+click 152 133
+# portrait: back to the alignment screen, true neutral (card 3), portrait card 0
+click 337 292
+click 152 186
+tick 6000
+click 74 27
+# review: back to the portrait screen, portrait card 1, accept, throw the character away (card 4 of the dialog)
+click 337 292
+tick 12000
+click 128 80
+click 152 160
+click 152 186
+# a new character in the same slot: male (card 2), human (card 0), fighter (card 0), lawful good (card 0), portrait card 0
+click 152 133
+click 152 133
+click 74 27
+click 74 27
+click 74 27
+tick 18000
+click 74 27
+click 152 160
+click 152 133
+keys ONE
+enter
+# the made member from the menu: the review dialog, keep (card 3)
+click 152 133
+click 152 133
+# slot 2: menu card 3, female (card 3), human, thief, neutral good (card 2), portrait card 1 (card 0 is taken)
+click 152 186
+click 152 186
+click 74 27
+click 74 292
+click 152 133
+tick 24000
+click 128 80
+click 152 160
+click 152 133
+keys TWO
+enter
+click 337 292
