@@ -125,6 +125,7 @@ c    pfsvc    src/platform/dos/services.c                  -3s -s -of+ -ot -d1+ 
 c    font     src/res/font.c                               -3s -s -of+ -ot -d1+ -ol -w0
 c    resfile  src/res/resfile.c                            -3s -s -of+ -ot -d1+ -ol -w0
 c    sprite   src/res/sprite.c                             -3s -s -of+ -ot -d1+ -ol -w0
+c    recfmt   src/res/record_fmt.c                         -3s -s -of+ -ot -d1+ -ol -w0
 cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -s -of+ -ot -d1+ -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -s -of+ -ot -d1+ -w0
