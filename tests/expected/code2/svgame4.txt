@@ -1,35 +1,35 @@
-# svgame4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b5bbbcb0f7cc
+# svgame4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0567298d6d86
 write.0 missiles=0 returned 0 writes=148 size=8594 file crc=d0a7f890 log crc=137411aa calls=154
 write.1 missiles=1 returned 0 writes=148 size=8616 file crc=2e5a12ed log crc=38fdc9c0 calls=154
 write.2 missiles=150 returned 0 writes=148 size=11894 file crc=8a47f96c log crc=3d12ed71 calls=154
 file size=8660 crc=4bcc014a mandatory=2789
 read.0 size=8660 returned 0 log crc=d3c60018 calls=169 pool crc=bc0b3606
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=371f61aa open=094c80f1 path=1e65753d stubs=2de03fc9
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=371f61aa open=094c80f1 path=1e65753d after charges=05
 read.1 size=8659 returned 0 log crc=d3c60018 calls=169 pool crc=b7c1a38c
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=371f61aa open=d0f330de path=1e65753d stubs=be6d5193
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=371f61aa open=d0f330de path=1e65753d after charges=05
 read.2 size=8644 returned 0 log crc=d3c60018 calls=169 pool crc=9dc86511
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=371f61aa open=d0f330de path=1e65753d stubs=be6d5193
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=371f61aa open=d0f330de path=1e65753d after charges=05
 read.3 size=8060 returned 0 log crc=d3c60018 calls=169 pool crc=08bb20c8
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=f845196a open=d0f330de path=1e65753d stubs=caccd7f7
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=f845196a open=d0f330de path=1e65753d after charges=05
 read.4 size=3288 returned 0 log crc=d3c60018 calls=169 pool crc=d49ca77a
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=5afb5636 open=d0f330de path=1e65753d stubs=cc91c45d
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=5afb5636 open=d0f330de path=1e65753d after charges=05
 read.5 size=3388 returned 0 log crc=d3c60018 calls=169 pool crc=c4601141
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=1bdaf6b8 open=d0f330de path=1e65753d stubs=85bb1809
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=1bdaf6b8 open=d0f330de path=1e65753d after charges=05
 read.6 size=2804 returned 0 log crc=d3c60018 calls=169 pool crc=a0b925ac
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=5afb5636 open=d0f330de path=1e65753d stubs=cc91c45d
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=69ef56c8 templates=5afb5636 open=d0f330de path=1e65753d after charges=05
 read.7 size=2796 returned 0 log crc=d3c60018 calls=169 pool crc=a0b925ac
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=82bc3922 stubs=a590920a
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=82bc3922 after charges=05
 read.8 size=2789 returned 0 log crc=d3c60018 calls=169 pool crc=a0b925ac
    level=-1 pos=30000,40000 tod=1234 held=13/2 clock=778 missiles=3 counts=3,4,5,06 panels=1,2 light=10,5
-  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=043968d2 stubs=a590920a
+  crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=043968d2 after charges=05
 read.9 size=2787 returned 0 crc flags=e8433d3f party=a88383dc missiles=03a3f590 slots=770497a5 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=043968d2 pos=30000,40000 tod=1234
 read.10 size=2489 returned 0 crc flags=e8433d3f party=a88383dc missiles=3e4e3ef5 slots=1d173997 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=043968d2 pos=30000,40000 tod=1234
 read.11 size=375 returned 0 crc flags=e8433d3f party=18dcd1a4 missiles=7b307eaa slots=1d173997 charges=f1c3e8f6 templates=5afb5636 open=d0f330de path=043968d2 pos=30000,40000 tod=1234

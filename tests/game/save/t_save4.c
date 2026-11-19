@@ -4,8 +4,8 @@
    save_write  missile counts 0, 1, 150 (the whole table): the writes (length, CRC), the file's size and CRC
    save_read   one file (3 missiles) cut at every block boundary of the tail (open container, each NPC template, the item
                charges), inside them, inside the mandatory blocks (quest flags, party, missiles, light boost) and empty:
-               every object the reader writes, the path buffer it reads the charges through and the data stubs (the byte
-               after the 14-byte charge table), over a state that differs from the file's in every object; for a cut
+               every object the reader writes, the path buffer it reads the charges through and the byte after the 14-byte
+               charge table (the reader writes 15), over a state that differs from the file's in every object; for a cut
                inside the mandatory blocks only the objects read directly (the rest depends on uninitialised locals)
    round trip  the full file read and written again: the same bytes behind the slot name */
 #include <stdio.h>
@@ -15,7 +15,7 @@
 #include "records.h"
 #include "codes.h"
 #include "t.h"
-/* covers: save_write save_read */
+/* covers: save_write save_read save_update_fixture_flag */
 extern struct party_member g_party[4]; extern struct container_type g_container_types[62];
 extern int save_write(int slot), save_read(void);
 extern int g_level, g_party_x, g_party_y, g_party_facing, g_time_of_day, g_game_clock, g_missile_count, g_ambient_level, g_light_boost, g_spellpanel_member[2], g_pending_story_event;
@@ -65,18 +65,13 @@ static void world(int v, int missiles)
     memset(g_save_path, 'p' + v, sizeof g_save_path);
     g_opt_step_movement = 0;
 }
-static unsigned long stubs(void)    /* the data stubs without the container table (it holds pointers into this driver) */
-{
-    t_span ex[1]; ex[0].p = g_container_types; ex[0].n = sizeof g_container_types;
-    return t_crc_except(t_stubdata_lo, t_stubdata_hi, ex, 1);
-}
 static void state(const char *tag)
 {
     t_line("%s level=%d pos=%x,%x tod=%x held=%d/%d clock=%d missiles=%d counts=%d,%d,%d,%02x panels=%d,%d light=%d,%d", tag, g_level, g_party_x, g_party_y, g_time_of_day, g_held_item, g_held_item_flag, g_game_clock, g_missile_count,
            g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_see_illusions_count[0], g_spellpanel_member[0], g_spellpanel_member[1], g_ambient_level, g_light_boost);
-    t_line("  crc flags=%08lx party=%08lx missiles=%08lx slots=%08lx charges=%08lx templates=%08lx open=%08lx path=%08lx stubs=%08lx", t_crc(0, g_quest_flags, 0x20), t_crc(0, g_party, sizeof g_party),
+    t_line("  crc flags=%08lx party=%08lx missiles=%08lx slots=%08lx charges=%08lx templates=%08lx open=%08lx path=%08lx after charges=%02x", t_crc(0, g_quest_flags, 0x20), t_crc(0, g_party, sizeof g_party),
            t_crc(0, g_missiles, sizeof g_missiles), t_crc(0, slots_a, sizeof slots_a), t_crc(0, g_item_charges, 14), t_crc(0, g_npc_member_templates, 5840), t_crc(0, g_open_container, 16),
-           t_crc(0, g_save_path, sizeof g_save_path), stubs());
+           t_crc(0, g_save_path, sizeof g_save_path), ((unsigned char *)g_item_charges)[14]);
 }
 
 int main(void)

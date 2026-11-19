@@ -1,4 +1,4 @@
-# ldr1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a88247b86a76
+# ldr1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 56705c9716ee
 m26810.data                                  1
 monsters counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
 monsters  log: open(NPCS.DAT)=5 read(4,5)
@@ -42,15 +42,15 @@ monsters short file counts mon=6 item=0 fix=0 mis=0 ptr mon=0 item=-1 fix=-1 mis
 monsters short file  log: open(NPCS.DAT)=5 read(4,5) alloc(414) read(414,5)=138 close(5)
 sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
 sky  log: read(2,5)
-sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=12 crc=db6e8e52
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=12 crc=fdbfa6c8
 sky  log: read(2,5) alloc(4) read(2,5) read(2,5) alloc(8) read(8,5)
 sky  sky_base[0]=0400 set=4
-sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=44 crc=ac9f86d4
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=44 crc=cdaa9de1
 sky  log: read(2,5) alloc(12) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(0) read(0,5) read(2,5) read(2,5) alloc(24) read(24,5)
 sky  sky_base[0]=0400 set=12
 sky  sky_base[1]=0401 set=20
 sky  sky_base[2]=0402 set=20
-sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=176 crc=39a8b099
+sky counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=0 arena_used=176 crc=70b79b74
 sky  log: read(2,5) alloc(40) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(0) read(0,5) read(2,5) read(2,5) alloc(24) read(24,5) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(16) read(16,5) read(2,5) read(2,5) alloc(24) read(24,5) read(2,5) read(2,5) alloc(8) read(8,5) read(2,5) read(2,5) alloc(16) read(16,5) read(2,5) read(2,5) alloc(24) read(24,5) read(2,5) read(2,5) alloc(8) read(8,5)
 sky  sky_base[0]=0400 set=40
 sky  sky_base[1]=0401 set=48
@@ -68,7 +68,7 @@ read_entry k=10 -> 1aa log: seek(20,0,5) read(2,5)
 read_entry k=15 -> 1ff log: seek(30,0,5) read(2,5)
 read_entry k=8 -> 8123 (high bit of the entry)
 read_entry high handle bytes: -> 70133 log: seek(6,0,70005) read(2,70005)
-game_data counts mon=3 item=4 fix=3 mis=5 ptr mon=0 item=208 fix=468 mis=492 sky=528 arena_used=576 crc=4d997453
+game_data counts mon=3 item=4 fix=3 mis=5 ptr mon=0 item=208 fix=468 mis=492 sky=528 arena_used=576 crc=1e72e625
 game_data  log: open(NPCS.DAT)=5 read(4,5) alloc(207) read(207,5) close(5) open(OBJECTS.DAT)=6 read(4,6) alloc(260) read(260,6) close(6) open(INIT)=7 seek(0,0,7) read(2,7) seek(2,0,7) read(2,7) seek(4,0,7) read(2,7) seek(6,0,7) read(2,7) seek(8,0,7) read(2,7) seek(10,0,7) read(2,7) seek(12,0,7) read(2,7) seek(14,0,7) read(2,7) seek(16,0,7) read(2,7) seek(18,0,7) read(2,7) seek(20,0,7) read(2,7) seek(22,0,7) read(2,7) seek(24,0,7) read(2,7) seek(26,0,7) read(2,7) seek(28,0,7) read(2,7) seek(30,0,7) read(2,7) seek(32,0,7) read(2,7) seek(34,0,7) read(2,7) read(2,7) alloc(21) read(21,7) read(2,7) alloc(35) read(35,7) read(2,7) alloc(8) read(2,7) read(2,7) alloc(16) read(16,7) read(2,7) read(2,7) alloc(24) read(24,7) close(7) sfx_type(6) music_type(5) music_alt(33059)
 game_data  sky_base[0]=0300 set=536
 game_data  sky_base[1]=0301 set=552
@@ -76,7 +76,7 @@ game_data v=0 bases hud=100 icons=111 port=122 sprites=133,144,155,166 tex=177 u
 game_data counts mon=0 item=0 fix=0 mis=0 ptr mon=-1 item=-1 fix=-1 mis=-1 sky=-1 arena_used=0 crc=00000000
 game_data  log: open(NPCS.DAT)=5 read(4,5) open(OBJECTS.DAT)=6 read(4,6) open(INIT)=7 seek(0,0,7) read(2,7) seek(2,0,7) read(2,7) seek(4,0,7) read(2,7) seek(6,0,7) read(2,7) seek(8,0,7) read(2,7) seek(10,0,7) read(2,7) seek(12,0,7) read(2,7) seek(14,0,7) read(2,7) seek(16,0,7) read(2,7) seek(18,0,7) read(2,7) seek(20,0,7) read(2,7) seek(22,0,7) read(2,7) seek(24,0,7) read(2,7) seek(26,0,7) read(2,7) seek(28,0,7) read(2,7) seek(30,0,7) read(2,7) seek(32,0,7) read(2,7) seek(34,0,7) read(2,7) read(2,7) read(2,7) read(2,7) close(7) sfx_type(6) music_type(5) music_alt(33059)
 game_data v=1 bases hud=101 icons=112 port=123 sprites=134,145,156,167 tex=178 ui=19a mon=1ab world=1bc combat=1cd script=1de views=1ef dlg=200 sdlg=211 dscript=ffff0222
-game_data counts mon=5 item=6 fix=5 mis=3 ptr mon=0 item=348 fix=740 mis=776 sky=800 arena_used=860 crc=896f66b9
+game_data counts mon=5 item=6 fix=5 mis=3 ptr mon=0 item=348 fix=740 mis=776 sky=800 arena_used=860 crc=7d72a1cf
 game_data  log: open(NPCS.DAT)=5 read(4,5) alloc(345) read(345,5) close(5) open(OBJECTS.DAT)=6 read(4,6) alloc(390) read(390,6) close(6) open(INIT)=7 seek(0,0,7) read(2,7) seek(2,0,7) read(2,7) seek(4,0,7) read(2,7) seek(6,0,7) read(2,7) seek(8,0,7) read(2,7) seek(10,0,7) read(2,7) seek(12,0,7) read(2,7) seek(14,0,7) read(2,7) seek(16,0,7) read(2,7) seek(18,0,7) read(2,7) seek(20,0,7) read(2,7) seek(22,0,7) read(2,7) seek(24,0,7) read(2,7) seek(26,0,7) read(2,7) seek(28,0,7) read(2,7) seek(30,0,7) read(2,7) seek(32,0,7) read(2,7) seek(34,0,7) read(2,7) read(2,7) alloc(35) read(35,7) read(2,7) alloc(21) read(21,7) read(2,7) alloc(12) read(2,7) read(2,7) alloc(16) read(16,7) read(2,7) read(2,7) alloc(0) read(0,7) read(2,7) read(2,7) alloc(32) read(32,7) close(7) sfx_type(6) music_type(5) music_alt(33059)
 game_data  sky_base[0]=0300 set=812
 game_data  sky_base[1]=0301 set=828

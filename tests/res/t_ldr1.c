@@ -108,11 +108,20 @@ static void make_counted(int f, unsigned recsz, unsigned count, unsigned long se
 {
     put32(f, 0, count); fill(f, 4, count * recsz, seed); flen[f] = 4 + count * recsz;
 }
+/* the CRC of the arena with the pointers into it (the sky set table holds them) as offsets: the arena's address moves
+   with the size of the test program's code */
+static unsigned long arena_crc(void)
+{
+    static unsigned char copy[sizeof arena]; unsigned k; unsigned long v;
+    memcpy(copy, arena, apos);
+    for (k = 0; k + 4 <= apos; k += 4) { v = *(unsigned long *)(copy + k); if (v >= (unsigned long)arena && v < (unsigned long)(arena + sizeof arena)) *(unsigned long *)(copy + k) = v - (unsigned long)arena; }
+    return t_crc(0, copy, apos);
+}
 static void report(const char *tag)
 {
     int i;
     t_line("%s counts mon=%d item=%d fix=%d mis=%d ptr mon=%d item=%d fix=%d mis=%d sky=%d arena_used=%u crc=%08lx", tag, g_monster_type_count, g_item_type_count, g_fixture_type_count, g_missile_type_count,
-           off_(g_monster_types), off_(g_item_types), off_(g_fixture_types), off_(g_missile_types), off_(g_sky_sets), apos, t_crc(0, arena, apos));
+           off_(g_monster_types), off_(g_item_types), off_(g_fixture_types), off_(g_missile_types), off_(g_sky_sets), apos, arena_crc());
     t_line("%s  log:%s", tag, lg);
     for (i = 0; i < 10; i++) if (g_sky_tile_base[i]) { t_line("%s  sky_base[%d]=%04x set=%d", tag, i, g_sky_sets ? (unsigned short)g_sky_tile_base[i] : 0, g_sky_sets ? off_(g_sky_sets[i]) : -1); }
 }
