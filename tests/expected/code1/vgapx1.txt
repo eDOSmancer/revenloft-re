@@ -1,0 +1,216 @@
+# vgapx1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 212980988e18
+== put
+put.r0.p0 gc3=00 gc4=00 mm=01 crc=dafcc120 n=1 lo=0:17,40 hi=0:17,40
+put.r0.p1 gc3=00 gc4=01 mm=02 crc=df9086de n=1 lo=0:17,41 hi=0:17,41
+put.r0.p2 gc3=00 gc4=02 mm=04 crc=0068a898 n=1 lo=0:17,42 hi=0:17,42
+put.r0.p3 gc3=00 gc4=03 mm=08 crc=911393b5 n=1 lo=0:17,43 hi=0:17,43
+put.r8.p0 gc3=00 gc4=00 mm=01 crc=c413945b n=1 lo=0:17,40 hi=0:17,40
+put.r8.p1 gc3=00 gc4=01 mm=02 crc=0f62c295 n=1 lo=0:17,41 hi=0:17,41
+put.r8.p2 gc3=00 gc4=02 mm=04 crc=fe8481ca n=1 lo=0:17,42 hi=0:17,42
+put.r8.p3 gc3=00 gc4=03 mm=08 crc=911393b5 n=1 lo=0:17,43 hi=0:17,43
+put.r10.p0 gc3=00 gc4=00 mm=01 crc=b9b494fd n=1 lo=0:17,40 hi=0:17,40
+put.r10.p1 gc3=00 gc4=01 mm=02 crc=77a985cd n=1 lo=0:17,41 hi=0:17,41
+put.r10.p2 gc3=00 gc4=02 mm=04 crc=59b7e8d4 n=1 lo=0:17,42 hi=0:17,42
+put.r10.p3 gc3=00 gc4=03 mm=08 crc=a75bc186 n=0
+put.r18.p0 gc3=00 gc4=00 mm=01 crc=f9772add n=1 lo=0:17,40 hi=0:17,40
+put.r18.p1 gc3=00 gc4=01 mm=02 crc=77a985cd n=1 lo=0:17,41 hi=0:17,41
+put.r18.p2 gc3=00 gc4=02 mm=04 crc=8a1c77aa n=1 lo=0:17,42 hi=0:17,42
+put.r18.p3 gc3=00 gc4=03 mm=08 crc=104e5221 n=1 lo=0:17,43 hi=0:17,43
+put.r3.p0 gc3=00 gc4=00 mm=01 crc=c070c354 n=1 lo=0:17,40 hi=0:17,40
+put.r3.p1 gc3=00 gc4=01 mm=02 crc=27ab8f28 n=1 lo=0:17,41 hi=0:17,41
+put.r3.p2 gc3=00 gc4=02 mm=04 crc=88e64e3f n=1 lo=0:17,42 hi=0:17,42
+put.r3.p3 gc3=00 gc4=03 mm=08 crc=0ebcae55 n=1 lo=0:17,43 hi=0:17,43
+put.row8 crc=ff5bf4ac n=8 lo=0:5,96 hi=0:5,103
+put.corners crc=8e382a36 n=2 lo=0:0,0 hi=0:399,319
+put.edge crc=bc975647 n=3 lo=0:4,0 hi=1:0,128
+put.colour-low-byte crc=b43a47d1 n=1 lo=0:2,256 hi=0:2,256
+put.page1 crc=da9d59f2 n=1 lo=1:1,2 hi=1:1,2
+put.m1.page3 crc=2ea3ee51 n=2 lo=3:0,1 hi=3:199,318
+== addr
+addr.m1.p0.0.0 off=0 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p0.0.1 off=0 plane=1 eax=kept edx=kept esi=kept
+addr.m1.p0.0.2 off=0 plane=2 eax=kept edx=kept esi=kept
+addr.m1.p0.0.3 off=0 plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.0.4 off=1 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p0.1.0 off=50 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p0.1.319 off=9f plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.199.319 off=3e7f plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.399.319 off=7cff plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.409.191 off=7fff plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.0.320 off=50 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p0.0.323 off=50 plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.3.4000 off=4d8 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p0.-1.0 off=ffffffb0 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p0.0.-1 off=3fffffff plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.-1.-5 off=3fffffae plane=3 eax=kept edx=kept esi=kept
+addr.m1.p0.100.157 off=1f67 plane=1 eax=kept edx=kept esi=kept
+addr.m1.p1.0.0 off=4000 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p1.0.1 off=4000 plane=1 eax=kept edx=kept esi=kept
+addr.m1.p1.0.2 off=4000 plane=2 eax=kept edx=kept esi=kept
+addr.m1.p1.0.3 off=4000 plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.0.4 off=4001 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p1.1.0 off=4050 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p1.1.319 off=409f plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.199.319 off=7e7f plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.399.319 off=bcff plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.409.191 off=bfff plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.0.320 off=4050 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p1.0.323 off=4050 plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.3.4000 off=44d8 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p1.-1.0 off=3fb0 plane=0 eax=kept edx=kept esi=kept
+addr.m1.p1.0.-1 off=40003fff plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.-1.-5 off=40003fae plane=3 eax=kept edx=kept esi=kept
+addr.m1.p1.100.157 off=5f67 plane=1 eax=kept edx=kept esi=kept
+addr.m3.p0.0.0 off=0 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p0.0.1 off=0 plane=1 eax=kept edx=kept esi=kept
+addr.m3.p0.0.2 off=0 plane=2 eax=kept edx=kept esi=kept
+addr.m3.p0.0.3 off=0 plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.0.4 off=1 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p0.1.0 off=50 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p0.1.319 off=9f plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.199.319 off=3e7f plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.399.319 off=7cff plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.409.191 off=7fff plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.0.320 off=50 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p0.0.323 off=50 plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.3.4000 off=4d8 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p0.-1.0 off=ffffffb0 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p0.0.-1 off=3fffffff plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.-1.-5 off=3fffffae plane=3 eax=kept edx=kept esi=kept
+addr.m3.p0.100.157 off=1f67 plane=1 eax=kept edx=kept esi=kept
+addr.m3.p1.0.0 off=8000 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p1.0.1 off=8000 plane=1 eax=kept edx=kept esi=kept
+addr.m3.p1.0.2 off=8000 plane=2 eax=kept edx=kept esi=kept
+addr.m3.p1.0.3 off=8000 plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.0.4 off=8001 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p1.1.0 off=8050 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p1.1.319 off=809f plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.199.319 off=be7f plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.399.319 off=fcff plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.409.191 off=ffff plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.0.320 off=8050 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p1.0.323 off=8050 plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.3.4000 off=84d8 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p1.-1.0 off=7fb0 plane=0 eax=kept edx=kept esi=kept
+addr.m3.p1.0.-1 off=40007fff plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.-1.-5 off=40007fae plane=3 eax=kept edx=kept esi=kept
+addr.m3.p1.100.157 off=9f67 plane=1 eax=kept edx=kept esi=kept
+== remap
+remap.t0.plain.sz1.n0 changed=0 outside=0 overrun=0 crc=b38cd348
+remap.t0.plain.sz1.n1 changed=0 outside=0 overrun=0 crc=19ed97c6
+remap.t0.plain.sz1.n2 changed=0 outside=0 overrun=0 crc=5991562e
+remap.t0.plain.sz2.n0 changed=0 outside=0 overrun=0 crc=06e1d8a8
+remap.t0.plain.sz2.n1 changed=0 outside=0 overrun=0 crc=4c066dfb
+remap.t0.plain.sz2.n2 changed=0 outside=0 overrun=0 crc=82095012
+remap.t0.plain.sz3.n0 changed=0 outside=0 overrun=0 crc=855cf585
+remap.t0.plain.sz3.n1 changed=0 outside=0 overrun=0 crc=a8840b55
+remap.t0.plain.sz3.n2 changed=0 outside=0 overrun=0 crc=327a9d6d
+remap.t0.plain.sz5.n0 changed=0 outside=0 overrun=0 crc=06f5c5c0
+remap.t0.plain.sz5.n1 changed=0 outside=0 overrun=0 crc=40698a34
+remap.t0.plain.sz5.n2 changed=0 outside=0 overrun=0 crc=7e406c3f
+remap.t0.plain.sz64.n0 changed=0 outside=0 overrun=0 crc=76d00c33
+remap.t0.plain.sz64.n1 changed=0 outside=0 overrun=0 crc=f83127f0
+remap.t0.plain.sz64.n2 changed=0 outside=0 overrun=0 crc=9056fa88
+remap.t0.plain.sz300.n0 changed=0 outside=0 overrun=0 crc=2f8d3840
+remap.t0.plain.sz300.n1 changed=0 outside=0 overrun=0 crc=67172136
+remap.t0.plain.sz300.n2 changed=0 outside=0 overrun=0 crc=c360de65
+remap.t0.key.sz1.n0 changed=0 outside=0 overrun=0 crc=ac8b57e4
+remap.t0.key.sz1.n1 changed=0 outside=0 overrun=0 crc=4403eb80
+remap.t0.key.sz1.n2 changed=0 outside=0 overrun=0 crc=9c4cede3
+remap.t0.key.sz2.n0 changed=0 outside=0 overrun=0 crc=422bf0b0
+remap.t0.key.sz2.n1 changed=0 outside=0 overrun=0 crc=a19ef6b3
+remap.t0.key.sz2.n2 changed=0 outside=0 overrun=0 crc=28e9ee92
+remap.t0.key.sz3.n0 changed=0 outside=0 overrun=0 crc=dc20c2ac
+remap.t0.key.sz3.n1 changed=0 outside=0 overrun=0 crc=0e906ce5
+remap.t0.key.sz3.n2 changed=0 outside=0 overrun=0 crc=e13f52d1
+remap.t0.key.sz5.n0 changed=0 outside=0 overrun=0 crc=fc01c19e
+remap.t0.key.sz5.n1 changed=0 outside=0 overrun=0 crc=ba0fb0cc
+remap.t0.key.sz5.n2 changed=0 outside=0 overrun=0 crc=eadaf187
+remap.t0.key.sz64.n0 changed=0 outside=0 overrun=0 crc=8b44118d
+remap.t0.key.sz64.n1 changed=0 outside=0 overrun=0 crc=1002578b
+remap.t0.key.sz64.n2 changed=0 outside=0 overrun=0 crc=ca921116
+remap.t0.key.sz300.n0 changed=0 outside=0 overrun=0 crc=a88b0567
+remap.t0.key.sz300.n1 changed=0 outside=0 overrun=0 crc=4dff2fbd
+remap.t0.key.sz300.n2 changed=0 outside=0 overrun=0 crc=eec848bd
+remap.t1.plain.sz1.n0 changed=1 outside=0 overrun=0 crc=1228e3fd
+remap.t1.plain.sz1.n1 changed=1 outside=0 overrun=0 crc=a541d335
+remap.t1.plain.sz1.n2 changed=1 outside=0 overrun=0 crc=1d089bd4
+remap.t1.plain.sz2.n0 changed=2 outside=0 overrun=0 crc=5425622d
+remap.t1.plain.sz2.n1 changed=2 outside=0 overrun=0 crc=c64123cc
+remap.t1.plain.sz2.n2 changed=2 outside=0 overrun=0 crc=c92a72c1
+remap.t1.plain.sz3.n0 changed=3 outside=0 overrun=0 crc=0f574301
+remap.t1.plain.sz3.n1 changed=3 outside=0 overrun=0 crc=9fc568e1
+remap.t1.plain.sz3.n2 changed=3 outside=0 overrun=0 crc=1f751fd3
+remap.t1.plain.sz5.n0 changed=5 outside=0 overrun=0 crc=a8820b07
+remap.t1.plain.sz5.n1 changed=5 outside=0 overrun=0 crc=5137cf85
+remap.t1.plain.sz5.n2 changed=5 outside=0 overrun=0 crc=95b5dfd9
+remap.t1.plain.sz64.n0 changed=64 outside=0 overrun=0 crc=7790c32a
+remap.t1.plain.sz64.n1 changed=64 outside=0 overrun=0 crc=dca209b9
+remap.t1.plain.sz64.n2 changed=64 outside=0 overrun=0 crc=cfc6e8b9
+remap.t1.plain.sz300.n0 changed=300 outside=0 overrun=0 crc=133dc089
+remap.t1.plain.sz300.n1 changed=300 outside=0 overrun=0 crc=ecffb3e5
+remap.t1.plain.sz300.n2 changed=300 outside=0 overrun=0 crc=eb954a00
+remap.t1.key.sz1.n0 changed=0 outside=0 overrun=0 crc=6d46558c
+remap.t1.key.sz1.n1 changed=1 outside=0 overrun=1 crc=76013ee7
+remap.t1.key.sz1.n2 changed=1 outside=0 overrun=1 crc=ebbef27a
+remap.t1.key.sz2.n0 changed=2 outside=0 overrun=1 crc=aa53c6f8
+remap.t1.key.sz2.n1 changed=2 outside=0 overrun=1 crc=3cb05f7c
+remap.t1.key.sz2.n2 changed=2 outside=0 overrun=1 crc=6bea7a85
+remap.t1.key.sz3.n0 changed=2 outside=0 overrun=1 crc=953dff15
+remap.t1.key.sz3.n1 changed=3 outside=0 overrun=1 crc=d2e3deed
+remap.t1.key.sz3.n2 changed=2 outside=0 overrun=1 crc=30ebb93b
+remap.t1.key.sz5.n0 changed=4 outside=0 overrun=1 crc=5cb67d31
+remap.t1.key.sz5.n1 changed=3 outside=0 overrun=0 crc=56581f25
+remap.t1.key.sz5.n2 changed=5 outside=0 overrun=1 crc=33672960
+remap.t1.key.sz64.n0 changed=56 outside=0 overrun=1 crc=298add46
+remap.t1.key.sz64.n1 changed=52 outside=0 overrun=1 crc=24c2afec
+remap.t1.key.sz64.n2 changed=53 outside=0 overrun=1 crc=056fe5bd
+remap.t1.key.sz300.n0 changed=248 outside=0 overrun=1 crc=347d3742
+remap.t1.key.sz300.n1 changed=244 outside=0 overrun=0 crc=2277dfbd
+remap.t1.key.sz300.n2 changed=257 outside=0 overrun=1 crc=938f1980
+remap.t2.plain.sz1.n0 changed=1 outside=0 overrun=0 crc=f4326ad1
+remap.t2.plain.sz1.n1 changed=1 outside=0 overrun=0 crc=0feef5f3
+remap.t2.plain.sz1.n2 changed=1 outside=0 overrun=0 crc=66f8bc13
+remap.t2.plain.sz2.n0 changed=2 outside=0 overrun=0 crc=fc610775
+remap.t2.plain.sz2.n1 changed=2 outside=0 overrun=0 crc=8eaa87d0
+remap.t2.plain.sz2.n2 changed=2 outside=0 overrun=0 crc=3b76d4ef
+remap.t2.plain.sz3.n0 changed=3 outside=0 overrun=0 crc=7abe1c6a
+remap.t2.plain.sz3.n1 changed=3 outside=0 overrun=0 crc=e98a6d61
+remap.t2.plain.sz3.n2 changed=3 outside=0 overrun=0 crc=9e6e9c49
+remap.t2.plain.sz5.n0 changed=5 outside=0 overrun=0 crc=79eae91b
+remap.t2.plain.sz5.n1 changed=5 outside=0 overrun=0 crc=6692fbb2
+remap.t2.plain.sz5.n2 changed=5 outside=0 overrun=0 crc=1d4584ec
+remap.t2.plain.sz64.n0 changed=64 outside=0 overrun=0 crc=fdf8dec7
+remap.t2.plain.sz64.n1 changed=64 outside=0 overrun=0 crc=6c0716b7
+remap.t2.plain.sz64.n2 changed=64 outside=0 overrun=0 crc=70dca71d
+remap.t2.plain.sz300.n0 changed=300 outside=0 overrun=0 crc=e80fd7a7
+remap.t2.plain.sz300.n1 changed=300 outside=0 overrun=0 crc=09db795b
+remap.t2.plain.sz300.n2 changed=300 outside=0 overrun=0 crc=31f8832d
+remap.t2.key.sz1.n0 changed=1 outside=0 overrun=1 crc=b7cee477
+remap.t2.key.sz1.n1 changed=1 outside=0 overrun=1 crc=40a56fc5
+remap.t2.key.sz1.n2 changed=1 outside=0 overrun=1 crc=98af79a5
+remap.t2.key.sz2.n0 changed=2 outside=0 overrun=1 crc=2099f86f
+remap.t2.key.sz2.n1 changed=1 outside=0 overrun=0 crc=3840ff51
+remap.t2.key.sz2.n2 changed=1 outside=0 overrun=1 crc=dd2a0c14
+remap.t2.key.sz3.n0 changed=3 outside=0 overrun=1 crc=ed540115
+remap.t2.key.sz3.n1 changed=3 outside=0 overrun=1 crc=8ba11937
+remap.t2.key.sz3.n2 changed=2 outside=0 overrun=1 crc=97d2857f
+remap.t2.key.sz5.n0 changed=4 outside=0 overrun=1 crc=66377ccc
+remap.t2.key.sz5.n1 changed=4 outside=0 overrun=1 crc=49f99c0b
+remap.t2.key.sz5.n2 changed=4 outside=0 overrun=1 crc=bf33ba2b
+remap.t2.key.sz64.n0 changed=53 outside=0 overrun=1 crc=9d8cd9f4
+remap.t2.key.sz64.n1 changed=56 outside=0 overrun=1 crc=041e5063
+remap.t2.key.sz64.n2 changed=49 outside=0 overrun=1 crc=7847d54e
+remap.t2.key.sz300.n0 changed=251 outside=0 overrun=1 crc=e7bc9b98
+remap.t2.key.sz300.n1 changed=257 outside=0 overrun=1 crc=1b7a1868
+remap.t2.key.sz300.n2 changed=253 outside=0 overrun=1 crc=16655d38
+remap.overrun0 block=0909fc09 next=fb
+remap.overrun1 block=0909fc09 next=09
+remap.flagff crc=83cad26c
+== text
+text.clear bios=03 plane3=011ffca6 same-as-before=254 keep=0
+text.clear.again bios=03 crtc-start=0000
+text.keep bios=03 plane3=0f7e3aee same-as-before=32887 keep=128
+text.keep.again bios=03 crtc-start=0000
+stubs hit total=0
+PASSED

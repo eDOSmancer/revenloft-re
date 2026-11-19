@@ -91,3 +91,11 @@ chgen5    1     game/chargen/t_chgen5.c   link=game/chargen/f_chgen.c,game/charg
 chgen6    1     game/chargen/t_chgen6.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=90
 text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
+# mode X module a39922 / a19ca0 read back from the emulated VGA (round 3, U2)
+vga1     1,2   platform/dos/t_vga1.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
+vga2     1,2   platform/dos/t_vga2.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
+vga3     1,2   platform/dos/t_vga3.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
+vga4     1,2   platform/dos/t_vga4.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
+vga5     1,2   platform/dos/t_vga5.c    link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs timeout=60
+vgapx1   1     platform/dos/t_vgapx.c   link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs
+vgapx2   2     platform/dos/t_vgapx.c   link=platform/dos/vgahw.c,src/platform/dos/vga_modex.asm stubs
