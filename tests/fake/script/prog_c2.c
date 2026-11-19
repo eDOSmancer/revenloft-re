@@ -14,7 +14,6 @@ extern void save_read(void), level_save_work(int);
 extern int save_write(int);
 extern int g_level, g_game_clock, g_party_facing, g_party_x, g_party_y;
 extern unsigned char g_gfx_show_page, g_palette[768], g_party[0x920], g_quest_flags[0x20];
-extern unsigned char g_automap_cells, ___Argc;  /* first game data object, first library object behind the game's data */
 
 int fk_frozen;                              /* a command or call event runs: the virtual clock stands still */
 #define crc fk_crc
@@ -32,8 +31,9 @@ static void dump(void)
     FILE *f = fopen("DUMP.TXT", "a");
     if (!f) return;
     fprintf(f, "frame %lu clock %lu gameclock %d level %d pos %08x,%08x facing %d\n", fk_frames, fk_clock, g_game_clock, g_level, g_party_x, g_party_y, g_party_facing);
-    fprintf(f, "party crc %08lx flags crc %08lx palette crc %08lx data crc %08lx (%lu bytes)\n", crc(0, g_party, 0x920), crc(0, g_quest_flags, 0x20),
-            crc(0, g_palette, 768), crc(0, &g_automap_cells, (unsigned long)(&___Argc - &g_automap_cells)), (unsigned long)(&___Argc - &g_automap_cells));
+    fprintf(f, "party crc %08lx flags crc %08lx palette crc %08lx\n", crc(0, g_party, 0x920), crc(0, g_quest_flags, 0x20), crc(0, g_palette, 768));
+    /* (no CRC or size of the whole data segment: it holds code, constant and heap pointers, and its size is that of
+       the link - both depend on the layout, step 3.9z) */
     screen(f); fclose(f);
 }
 /* resource group g (sys_init opens RES0..RES10 as groups 0..10): every entry made resident by the game's own

@@ -5,33 +5,33 @@ leave calls=4 log: pal_fade_out(1,0,255,0,0,0) gfx_remap_sprite(0,1,1)[map crc 9
   map crc=29058c73 palette crc=bf2aab92
 leave calls=4 log: pal_fade_out(1,0,255,0,0,0) gfx_remap_sprite(0,1,1)[map crc 950bcdae] text_set_colour(0)
   map crc=29058c73 palette crc=00faca84
-peek calls=6 log: pal_load(1,0,7,"COLORS",256) gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,40,0) gfx_draw_resource_picture(200,0,41,0) gfx_page_show(0) gfx_set_palette(data-46231)
+peek calls=6 log: pal_load(1,0,7,"COLORS",256) gfx_set_draw_page(0) gfx_draw_resource_picture(0,0,40,0) gfx_draw_resource_picture(200,0,41,0) gfx_page_show(0) gfx_set_palette(palette+0)
   bright=1 page=1
 dim calls=0 log:
   bright=0 page=1
-dim calls=4 log: pal_load(1,0,10,"COLORS",256) pal_blend_toward(1,0,236,6,3,1) gfx_set_palette(data-46231) gfx_page_show_with_item(0,0,0)
+dim calls=4 log: pal_load(1,0,10,"COLORS",256) pal_blend_toward(1,0,236,6,3,1) gfx_set_palette(palette+0) gfx_page_show_with_item(0,0,0)
   bright=0 page=1
 peek calls=0 log:
   bright=1 page=1
-peek calls=6 log: pal_load(1,0,9,"COLORS",256) gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,42,0) gfx_draw_resource_picture(200,0,43,0) gfx_page_show(1) gfx_set_palette(data-46231)
+peek calls=6 log: pal_load(1,0,9,"COLORS",256) gfx_set_draw_page(1) gfx_draw_resource_picture(0,0,42,0) gfx_draw_resource_picture(200,0,43,0) gfx_page_show(1) gfx_set_palette(palette+0)
   bright=1 page=0
 dim calls=0 log:
   bright=0 page=0
-dim calls=4 log: pal_load(1,0,12,"COLORS",256) pal_blend_toward(1,0,236,6,3,1) gfx_set_palette(data-46231) gfx_page_show_with_item(1,10,2)
+dim calls=4 log: pal_load(1,0,12,"COLORS",256) pal_blend_toward(1,0,236,6,3,1) gfx_set_palette(palette+0) gfx_page_show_with_item(1,10,2)
   bright=0 page=0
 peek calls=0 log:
   bright=1 page=0
-drawlist.v0.ch0 calls=149 crc=12e7c976 head: gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_draw_centred(1,6,48,1,1) gfx_draw_res(0,0,203,1074,0) text_draw_centred(2,204,48,1,1) gf
+drawlist.v0.ch0 calls=149 crc=5c76045c head: gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_draw_centred(1,6,48,1,1) gfx_draw_res(0,0,203,1074,0) text_draw_centred(2,204,48,1,1
   rows crc=ff27190e page=1 slot=0,0
-drawlist.v0.ch1 calls=182 crc=6f32ded1 head: gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,71,1075,0) text_draw_centred(1,72,48,1,1) gfx_draw_res(0,0,269,1075,0) text_draw_centred(2,270,48,1,1)
+drawlist.v0.ch1 calls=182 crc=a21e954a head: gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,71,1075,0) text_draw_centred(1,72,48,1,1) gfx_draw_res(0,0,269,1075,0) text_draw_centred(2,270,48,1
   rows crc=9add0c9e page=1 slot=0,0
-drawlist.v1.ch0 calls=161 crc=515aae9a head: gfx_set_draw_page(1) text_set_colour(data-368) gfx_draw_resource_picture(0,0,12,0) gfx_draw_resource_picture(200,0,13,0) gfx_draw_res(0,0,5,1074,0) text_draw_centred(2,6,48,1,1) gfx_draw_res(0,0,137,1074,0) text_draw_centred(2,138,48,1,1)
+drawlist.v1.ch0 calls=161 crc=55792700 head: gfx_set_draw_page(1) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,12,0) gfx_draw_resource_picture(200,0,13,0) gfx_draw_res(0,0,5,1074,0) text_draw_centred(2,6,48,1,1) gfx_draw_res(0,0,137,1074,0) text_draw_centred(2,138,48,1
   rows crc=13abd30d page=0 slot=0,0
-drawlist.v1.ch1 calls=192 crc=4b778d14 head: gfx_set_draw_page(1) text_set_colour(data-368) gfx_draw_resource_picture(0,0,12,0) gfx_draw_resource_picture(200,0,13,0) gfx_draw_res(0,0,71,1075,0) text_draw_centred(2,72,48,1,1) gfx_draw_res(0,0,269,1075,0) text_draw_centred(2,270,48,1,1
+drawlist.v1.ch1 calls=192 crc=3fedd77e head: gfx_set_draw_page(1) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,12,0) gfx_draw_resource_picture(200,0,13,0) gfx_draw_res(0,0,71,1075,0) text_draw_centred(2,72,48,1,1) gfx_draw_res(0,0,269,1075,0) text_draw_centred(2,270,48
   rows crc=f4e54e4c page=0 slot=0,0
-drawlist.v2.ch0 calls=139 crc=be21bf8e head: gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,20,0) gfx_draw_resource_picture(200,0,21,0) gfx_draw_res(1,0,137,1074,0) text_draw_centred(1,138,48,1,1) gfx_draw_res(0,0,203,1074,0) text_draw_centred(2,204,48,1
+drawlist.v2.ch0 calls=139 crc=b24d621e head: gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,20,0) gfx_draw_resource_picture(200,0,21,0) gfx_draw_res(1,0,137,1074,0) text_draw_centred(1,138,48,1,1) gfx_draw_res(0,0,203,1074,0) text_draw_centred(2,204,
   rows crc=a9c85474 page=1 slot=0,0
-drawlist.v2.ch1 calls=172 crc=fc5e3fba head: gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,20,0) gfx_draw_resource_picture(200,0,21,0) gfx_draw_res(0,0,71,1075,0) text_draw_centred(2,72,48,1,1) gfx_draw_res(0,0,269,1075,0) text_draw_centred(2,270,48,1,1
+drawlist.v2.ch1 calls=172 crc=44c6fe68 head: gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,20,0) gfx_draw_resource_picture(200,0,21,0) gfx_draw_res(0,0,71,1075,0) text_draw_centred(2,72,48,1,1) gfx_draw_res(0,0,269,1075,0) text_draw_centred(2,270,48
   rows crc=caf54b9e page=1 slot=0,0
   adjust.ch0 lev3 (46,2) calls=11 log: gfx_set_draw_page(1) gfx_set_clip(270,9,282,106) res_get(51,0) gfx_draw_picture_part_clip(270,0,70,12,1) gfx_set_clip(0,0,399,319) text_draw_at(270,10,1,1) str_int_to_dec(0) text_draw_at(270,33,1,1)
   adjust.ch0 lev3 (46,13) calls=11 log: gfx_set_draw_page(1) gfx_set_clip(270,9,282,106) res_get(51,0) gfx_draw_picture_part_clip(270,0,70,12,1) gfx_set_clip(0,0,399,319) text_draw_at(270,10,1,1) str_int_to_dec(1) text_draw_at(270,33,1,1)
@@ -63,25 +63,25 @@ adjust.ch0 calls-crc=0215eea0 drawn=49 sk-crc=d64127e6 rows=5582529a
   adjust.ch1 lev3 (71,2) calls=11 log: gfx_set_draw_page(1) gfx_set_clip(294,9,306,106) res_get(51,0) gfx_draw_picture_part_clip(294,0,94,12,1) gfx_set_clip(0,0,399,319) text_draw_at(294,10,1,1) str_int_to_dec(0) text_draw_at(294,33,1,1)
   adjust.ch1 lev3 (71,13) calls=11 log: gfx_set_draw_page(1) gfx_set_clip(294,9,306,106) res_get(51,0) gfx_draw_picture_part_clip(294,0,94,12,1) gfx_set_clip(0,0,399,319) text_draw_at(294,10,1,1) str_int_to_dec(1) text_draw_at(294,33,1,1)
 adjust.ch1 calls-crc=620055e5 drawn=29 sk-crc=7b4d3622 rows=72bc1c69
-menu.v0 calls=210 crc=e55ddd18 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_draw
+menu.v0 calls=210 crc=494a6ad6 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_
   returned 4 script used 6 of 6 sk-crc=162cf75d
-menu.v1 calls=200 crc=69ed8aed head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_draw
+menu.v1 calls=200 crc=353eb19e head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_
   returned 3 script used 5 of 6 sk-crc=bec02d83
-menu.v2 calls=197 crc=10918188 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_draw
+menu.v2 calls=197 crc=2c8d04bb head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_
   returned 4 script used 3 of 3 sk-crc=bc80e81f
-menu.v3 calls=209 crc=e7319fb0 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_draw
+menu.v3 calls=209 crc=83851755 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,4,0) gfx_draw_resource_picture(200,0,5,0) gfx_draw_res(1,0,5,1074,0) text_
   returned 4 script used 3 of 3 sk-crc=b677a28a
-screen.priest.v0 calls=332 crc=4453980c head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,1048,0) gfx_draw_resource_picture(200,0,1049,0) gfx_draw_res(1,0,5,1074,0) tex
+screen.priest.v0 calls=332 crc=da90fad7 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,1048,0) gfx_draw_resource_picture(200,0,1049,0) gfx_draw_res(1,0,5,1074,0)
   returned 1 script used 4 of 4 slots=3,2 l3=0 party crc=e3f11076
-screen.mage.v0 calls=205 crc=8b6eef52 head: party_wears_ring(1,72) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,1050,0) gfx_draw_resource_picture(200,0,1051,0) gfx_dra
+screen.mage.v0 calls=205 crc=63cbdec9 head: party_wears_ring(1,72) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,1050,0) gfx_draw_resource_picture(200,0,1051,0) gfx
   returned 1 script used 4 of 4 slots=2,1 l3=0 party crc=e3f11076
-screen.priest.v1 calls=499 crc=27447229 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(1) text_set_colour(data-368) gfx_draw_resource_picture(0,0,1048,0) gfx_draw_resource_picture(200,0,1049,0) gfx_draw_res(1,0,5,1074,0) tex
+screen.priest.v1 calls=499 crc=6d34a7fa head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(1) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,1048,0) gfx_draw_resource_picture(200,0,1049,0) gfx_draw_res(1,0,5,1074,0)
   returned 1 script used 4 of 4 slots=3,2 l3=0 party crc=744e4fdc
-screen.mage.v1 calls=205 crc=8b6eef52 head: party_wears_ring(1,72) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(data-368) gfx_draw_resource_picture(0,0,1050,0) gfx_draw_resource_picture(200,0,1051,0) gfx_dra
+screen.mage.v1 calls=205 crc=63cbdec9 head: party_wears_ring(1,72) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(0) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,1050,0) gfx_draw_resource_picture(200,0,1051,0) gfx
   returned 1 script used 4 of 4 slots=3,2 l3=0 party crc=744e4fdc
-screen.priest.v2 calls=312 crc=445ef7e1 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(1) text_set_colour(data-368) gfx_draw_resource_picture(0,0,1048,0) gfx_draw_resource_picture(200,0,1049,0) gfx_draw_res(1,0,137,1074,0) t
+screen.priest.v2 calls=312 crc=d33bdb58 head: mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(1) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,1048,0) gfx_draw_resource_picture(200,0,1049,0) gfx_draw_res(1,0,137,1074,
   returned 1 script used 4 of 4 slots=3,2 l3=0 party crc=ac814eb2
-screen.mage.v2 calls=205 crc=3a5dc32a head: party_wears_ring(1,72) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(1) text_set_colour(data-368) gfx_draw_resource_picture(0,0,1050,0) gfx_draw_resource_picture(200,0,1051,0) gfx_dra
+screen.mage.v2 calls=205 crc=601b695f head: party_wears_ring(1,72) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) mem_alloc(20) gfx_set_draw_page(1) text_set_colour(colour_map+0) gfx_draw_resource_picture(0,0,1050,0) gfx_draw_resource_picture(200,0,1051,0) gfx
   returned 1 script used 4 of 4 slots=4,2 l3=2 party crc=ac814eb2
 property failures                            0
 PASSED

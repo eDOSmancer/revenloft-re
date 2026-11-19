@@ -39,6 +39,7 @@ extern unsigned char t_stubdata_lo, t_stubdata_hi;
 extern int fk_log, fk_ncalls, fk_has_item, fk_holds_a, fk_slot_ident[4][21], fk_ticks, fk_mouse_seq[48], fk_mouse_n, fk_mouse_i, fk_mouse_calls, fk_mouse_end,
     fk_play_seq[16], fk_play_n, fk_play_i;
 extern unsigned long fk_crc; extern unsigned char fk_flags[256], fk_file[512], *fk_tint, *fk_remap; extern void (*fk_poll_hook)(int);
+extern unsigned char g_status_tint_0_2[];
 
 struct mouse_state g_mouse;                         /* the real record is 9 bytes: defined here instead of a (2-byte) data stub */
 static int ms_x[48], ms_y[48];                      /* position the poll with this index reports */
@@ -116,7 +117,7 @@ int main(void)
 {
     int i, j, k, r, a; unsigned long crc;
     t_check("region m23f70.bss known", t_region("m23f70.bss", &blo, &bhi), 1);
-    fk_tint = (unsigned char *)0; fk_remap = g_dialogue_text_remap;
+    fk_tint = g_status_tint_0_2; fk_remap = g_dialogue_text_remap;   /* the tint argument as its row of the tint tables (a data stub): not an absolute address */
 
     /* ================= script_step: every opcode ================= */
     reset(); words("27"); g_dialogue_abort = 1; broad(); t_line("step abort flag"); RUN("abort", r = script_step()); show(r);

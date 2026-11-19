@@ -78,7 +78,7 @@ int g_view_scale_table[256];
 unsigned char *g_tile_data_ptr[256];
 int *g_sintab_block_a, *g_sintab_block_b;
 unsigned short *g_shade_table;
-extern unsigned char g_sintab_block_a_part[100]; /* a data stub with the image's bytes (init=): +4.. the plane mask table */
+extern unsigned char g_sintab_block_a_part[100]; /* tests/fix/planemask.asm: +4.. the plane mask tables, and the bytes behind them */
 unsigned char g_opt_sprite_dither;
 
 static int sintab[460], tantab[900];
@@ -203,6 +203,24 @@ static void page_crc(char *out, int page)
       sprintf(out, "page%d %08lx %08lx %08lx %08lx other=%08lx", page, c[0], c[1], c[2], c[3], o); }
 }
 
+/* the direct scaler of view_draw_walls (a wall taller than the tiles) starts its texture row
+   accumulator from an uninitialised stack slot when the wall's top row is inside the window (B156: only the
+   branch for a top above the window sets it): the pixels of such columns are what the stack held, which depends on
+   what earlier calls left there - return addresses and pointers among them.  They are zeroed on all four planes
+   before the page CRC, and the number of such columns is printed instead. */
+static int mask_uninit_columns(void)
+{
+    int c, r, p, n = 0, hh, top; unsigned char *base = (unsigned char *)0xa0000 + g_gfx_draw_page * 0x8000 + g_sintab_param5;
+    for (c = 0; c < 256; c++) {
+        hh = (int)(((unsigned)g_view_columns[c * 7] & 0xfff8) >> 1); top = ((0x100 - hh) >> 1) + (hh >> 3);
+        if (hh <= g_sintab_shade_max || top < 0) continue;
+        n++;
+        for (p = 0; p < 4; p++) { outpw(0x3c4, (unsigned short)(0x0002 | (0x100 << p))); for (r = 0; r < 256; r++) base[(c >> 2) + r * 80] = 0; }
+    }
+    outpw(0x3c4, 0x0f02);
+    return n;
+}
+
 /* ---- observation */
 static void grid(char *out, unsigned mask)
 {
@@ -237,8 +255,9 @@ static void cast_case(const char *id, int x, int y, int f, int pick)
     /* the walls of this cast */
     page_clear(); resn = 0; rescrc = 0;
     view_draw_walls();
+    k = mask_uninit_columns();
     page_crc(g, g_gfx_draw_page);
-    t_line("%s walls %s res=%d/%08lx", id, g, resn, rescrc);
+    t_line("%s walls %s res=%d/%08lx%s", id, g, resn, rescrc, k ? " (columns from the uninitialised accumulator zeroed)" : "");
     if (pick) {
         static const int rows[] = { 0, 4, 60, 100, 131, 132, 133, 180, 259, 300 }; static const int cols[] = { 0, 37, 128, 200, 255 };
         int i, j; unsigned long pc = 0;

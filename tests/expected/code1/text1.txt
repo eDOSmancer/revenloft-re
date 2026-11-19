@@ -1,4 +1,4 @@
-# text1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 6ddc67799300
+# text1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 726e34b6aa8e
 width.s0.f0 -> 0 n=1 crc=32cb9ec8 | res_get(0,0)
 widthn.s0.f0.n-1 -> 0 (1 calls)
 widthn.s0.f0.n2 -> 0 (1 calls)
@@ -128,7 +128,7 @@ charw.255 -> 0
 height -> 12
 height n=1 crc=fa2b11b8 | res_get(5,0)
 char.map0.c-3 n=2 crc=44c5fc1e | res_get(2,0) image(-3,7,20,H)
-  cursor 7,120
+  cursor 7,20+font[1]
 char.map0.c58 n=2 crc=88d84275 | res_get(2,0) image(58,68,20,H)
   cursor 68,27
 char.map0.c119 n=2 crc=55f497f9 | res_get(2,0) image(119,129,20,H)
@@ -138,7 +138,7 @@ char.map0.c180 n=2 crc=56d8ffe2 | res_get(2,0) image(-76,190,20,H)
 char.map0.c241 n=2 crc=400aba46 | res_get(2,0) image(-15,251,20,H)
   cursor 251,20
 char.map1.c-3 n=2 crc=8626ec66 | res_get(2,0) remap(-3,7,20,H,77)
-  cursor 7,120
+  cursor 7,20+font[1]
 char.map1.c58 n=2 crc=a2dbb10e | res_get(2,0) remap(58,68,20,H,77)
   cursor 68,27
 char.map1.c119 n=2 crc=517764a9 | res_get(2,0) remap(119,129,20,H,77)
