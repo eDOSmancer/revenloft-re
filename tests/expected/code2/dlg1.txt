@@ -1,0 +1,1000 @@
+# dlg1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ae8312cbf1e4
+region m23f70.bss known                      1
+load_script.0 index=0 words=5
+    res_group_file(9)
+    pf_file_seek_entry(107,7)
+    pf_file_read(len=2,fd=7)
+    pf_file_read(len=10,fd=7)
+  pc=0 script crc=d1546b82 first=1118 last=50 next=ee
+load_script.1 index=3 words=0
+    res_group_file(9)
+    pf_file_seek_entry(110,7)
+    pf_file_read(len=2,fd=7)
+    pf_file_read(len=0,fd=7)
+  pc=0 script crc=d036f404 first=eeee last=00 next=ee
+load_script.2 index=9 words=1
+    res_group_file(9)
+    pf_file_seek_entry(116,7)
+    pf_file_read(len=2,fd=7)
+    pf_file_read(len=2,fd=7)
+  pc=0 script crc=4f35168e first=1118 last=18 next=ee
+load_script.3 index=1 words=250
+    res_group_file(9)
+    pf_file_seek_entry(108,7)
+    pf_file_read(len=2,fd=7)
+    pf_file_read(len=500,fd=7)
+  pc=0 script crc=6ce94bc0 first=1118 last=b6 next=ee
+wrap.s0.c0.w60 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c0.w75 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c0.w90 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c0.w130 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c0.w400 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c1.w60 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c1.w75 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c1.w90 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c1.w130 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s0.c1.w400 lines=0 calls=0 crc=00000000 string=d202ef8d
+wrap.s1.c0.w60 lines=1 calls=1 crc=47aa0df0 string=d6efd93e
+    text_draw_at(11,20,"hello",1)
+wrap.s1.c0.w75 lines=1 calls=1 crc=e9c29c61 string=d6efd93e
+wrap.s1.c0.w90 lines=1 calls=1 crc=c00a2893 string=d6efd93e
+wrap.s1.c0.w130 lines=1 calls=1 crc=6e62b902 string=d6efd93e
+wrap.s1.c0.w400 lines=1 calls=1 crc=939b4177 string=d6efd93e
+wrap.s1.c1.w60 lines=1 calls=1 crc=46a5058f string=d6efd93e
+    text_draw_centred(11,0,320,"hello",1)
+wrap.s1.c1.w75 lines=1 calls=1 crc=914785d7 string=d6efd93e
+wrap.s1.c1.w90 lines=1 calls=1 crc=3211037e string=d6efd93e
+wrap.s1.c1.w130 lines=1 calls=1 crc=e5f38326 string=d6efd93e
+wrap.s1.c1.w400 lines=1 calls=1 crc=afcd086d string=d6efd93e
+wrap.s2.c0.w60 lines=7 calls=7 crc=35856058 string=a5f3c7ba
+    text_draw_at(11,20,"one two",0)
+    text_draw_at(22,20,"three four",0)
+    text_draw_at(33,20,"five six",0)
+    text_draw_at(44,20,"seven",0)
+    text_draw_at(55,20,"eight nine",0)
+    text_draw_at(66,20,"ten",0)
+wrap.s2.c0.w75 lines=6 calls=6 crc=05f6ceea string=a5f3c7ba
+wrap.s2.c0.w90 lines=5 calls=5 crc=f152dff6 string=a5f3c7ba
+wrap.s2.c0.w130 lines=3 calls=3 crc=442b2927 string=a5f3c7ba
+wrap.s2.c0.w400 lines=1 calls=1 crc=2a233918 string=a5f3c7ba
+wrap.s2.c1.w60 lines=7 calls=7 crc=807ec890 string=a5f3c7ba
+    text_draw_centred(11,0,320,"one two",0)
+    text_draw_centred(22,0,320,"three four",0)
+    text_draw_centred(33,0,320,"five six",0)
+    text_draw_centred(44,0,320,"seven",0)
+    text_draw_centred(55,0,320,"eight nine",0)
+    text_draw_centred(66,0,320,"ten",0)
+wrap.s2.c1.w75 lines=6 calls=6 crc=d303816d string=a5f3c7ba
+wrap.s2.c1.w90 lines=5 calls=5 crc=4b8db190 string=a5f3c7ba
+wrap.s2.c1.w130 lines=3 calls=3 crc=68fcca44 string=a5f3c7ba
+wrap.s2.c1.w400 lines=1 calls=1 crc=2466717d string=a5f3c7ba
+wrap.s3.c0.w60 lines=2 calls=2 crc=945c051f string=0843ec6a
+wrap.s3.c0.w75 lines=1 calls=1 crc=c75c2783 string=0843ec6a
+wrap.s3.c0.w90 lines=1 calls=1 crc=fe248ac3 string=0843ec6a
+wrap.s3.c0.w130 lines=1 calls=1 crc=e90cee03 string=0843ec6a
+wrap.s3.c0.w400 lines=1 calls=1 crc=8cd5d043 string=0843ec6a
+wrap.s3.c1.w60 lines=2 calls=2 crc=bf728018 string=0843ec6a
+wrap.s3.c1.w75 lines=1 calls=1 crc=e65a5df9 string=0843ec6a
+wrap.s3.c1.w90 lines=1 calls=1 crc=d3b7ebaa string=0843ec6a
+wrap.s3.c1.w130 lines=1 calls=1 crc=763c7ba4 string=0843ec6a
+wrap.s3.c1.w400 lines=1 calls=1 crc=b86c870c string=0843ec6a
+wrap.s4.c0.w60 lines=1 calls=1 crc=aa354b9e string=2c4ac7b3
+    text_draw_at(11,20,"abc ",0)
+wrap.s4.c0.w75 lines=1 calls=1 crc=13ce9076 string=2c4ac7b3
+wrap.s4.c0.w90 lines=1 calls=1 crc=02b3fa0f string=2c4ac7b3
+wrap.s4.c0.w130 lines=1 calls=1 crc=bb4821e7 string=2c4ac7b3
+wrap.s4.c0.w400 lines=1 calls=1 crc=20492efd string=2c4ac7b3
+wrap.s4.c1.w60 lines=1 calls=1 crc=7e4c32df string=2c4ac7b3
+    text_draw_centred(11,0,320,"abc ",0)
+wrap.s4.c1.w75 lines=1 calls=1 crc=911e843e string=2c4ac7b3
+wrap.s4.c1.w90 lines=1 calls=1 crc=7b98595c string=2c4ac7b3
+wrap.s4.c1.w130 lines=1 calls=1 crc=94caefbd string=2c4ac7b3
+wrap.s4.c1.w400 lines=1 calls=1 crc=75e4e5d9 string=2c4ac7b3
+wrap.s5.c0.w60 lines=2 calls=2 crc=02ae28cc string=a6f3eb96
+    text_draw_at(11,20,"ab",1)
+    text_draw_at(22,20,"cd ef",1)
+wrap.s5.c0.w75 lines=2 calls=2 crc=6c756ac5 string=a6f3eb96
+wrap.s5.c0.w90 lines=2 calls=2 crc=0b29e059 string=a6f3eb96
+wrap.s5.c0.w130 lines=2 calls=2 crc=b1c3eed7 string=a6f3eb96
+wrap.s5.c0.w400 lines=2 calls=2 crc=11a1b9e6 string=a6f3eb96
+wrap.s5.c1.w60 lines=2 calls=2 crc=d96f6927 string=a6f3eb96
+    text_draw_centred(11,0,320,"ab",1)
+    text_draw_centred(22,0,320,"cd ef",1)
+wrap.s5.c1.w75 lines=2 calls=2 crc=7b9c4638 string=a6f3eb96
+wrap.s5.c1.w90 lines=2 calls=2 crc=ae903cba string=a6f3eb96
+wrap.s5.c1.w130 lines=2 calls=2 crc=e50b1e47 string=a6f3eb96
+wrap.s5.c1.w400 lines=2 calls=2 crc=3691c21d string=a6f3eb96
+wrap.s6.c0.w60 lines=8 calls=8 crc=119d8d18 string=985db741
+wrap.s6.c0.w75 lines=6 calls=6 crc=7f590a70 string=985db741
+wrap.s6.c0.w90 lines=5 calls=5 crc=d85cee13 string=985db741
+wrap.s6.c0.w130 lines=3 calls=3 crc=b274b6bb string=985db741
+wrap.s6.c0.w400 lines=1 calls=1 crc=72c40521 string=985db741
+wrap.s6.c1.w60 lines=8 calls=8 crc=d59da28c string=985db741
+wrap.s6.c1.w75 lines=6 calls=6 crc=98d322e9 string=985db741
+wrap.s6.c1.w90 lines=5 calls=5 crc=3f171fd7 string=985db741
+wrap.s6.c1.w130 lines=3 calls=3 crc=b18723a9 string=985db741
+wrap.s6.c1.w400 lines=1 calls=1 crc=6a03482f string=985db741
+wrap.s7.c0.w60 lines=1 calls=1 crc=55fc41e9 string=a63fe101
+wrap.s7.c0.w75 lines=1 calls=1 crc=ce590d86 string=a63fe101
+wrap.s7.c0.w90 lines=1 calls=1 crc=b9c7df76 string=a63fe101
+wrap.s7.c0.w130 lines=1 calls=1 crc=22629319 string=a63fe101
+wrap.s7.c0.w400 lines=1 calls=1 crc=56fa7a96 string=a63fe101
+wrap.s7.c1.w60 lines=1 calls=1 crc=6dad5eee string=a63fe101
+wrap.s7.c1.w75 lines=1 calls=1 crc=d4568506 string=a63fe101
+wrap.s7.c1.w90 lines=1 calls=1 crc=c52bef7f string=a63fe101
+wrap.s7.c1.w130 lines=1 calls=1 crc=7cd03497 string=a63fe101
+wrap.s7.c1.w400 lines=1 calls=1 crc=e7d13b8d string=a63fe101
+expand.k00.t0 "plain text" tail=5555
+expand.k00.t1 "Him there" tail=5555
+expand.k00.t2 "a x b zz c" tail=5555
+expand.k00.t3 "" tail=5555
+expand.k00.t4 "oneend" tail=5555
+expand.k00.t5 "tail p" tail=5555
+expand.k01.t0 "plain text" tail=5555
+expand.k01.t1 "Him there" tail=5555
+expand.k01.t2 "a x b zz c" tail=5555
+expand.k01.t3 "" tail=5555
+expand.k01.t4 "oneend" tail=5555
+expand.k01.t5 "tail p" tail=5555
+expand.k02.t0 "plain text" tail=5555
+expand.k02.t1 "Him there" tail=5555
+expand.k02.t2 "a x b zz c" tail=5555
+expand.k02.t3 "" tail=5555
+expand.k02.t4 "oneend" tail=5555
+expand.k02.t5 "tail p" tail=5555
+expand.k03.t0 "plain text" tail=5555
+expand.k03.t1 "Him there" tail=5555
+expand.k03.t2 "a x b zz c" tail=5555
+expand.k03.t3 "" tail=5555
+expand.k03.t4 "oneend" tail=5555
+expand.k03.t5 "tail p" tail=5555
+expand.k04.t0 "plain text" tail=5555
+expand.k04.t1 "Him there" tail=5555
+expand.k04.t2 "a x b zz c" tail=5555
+expand.k04.t3 "" tail=5555
+expand.k04.t4 "oneend" tail=5555
+expand.k04.t5 "tail p" tail=5555
+expand.k05.t0 "plain text" tail=5555
+expand.k05.t1 "Him there" tail=5555
+expand.k05.t2 "a x b zz c" tail=5555
+expand.k05.t3 "" tail=5555
+expand.k05.t4 "oneend" tail=5555
+expand.k05.t5 "tail p" tail=5555
+expand.k06.t0 "plain text" tail=5555
+expand.k06.t1 "Him there" tail=5555
+expand.k06.t2 "a x b zz c" tail=5555
+expand.k06.t3 "" tail=5555
+expand.k06.t4 "oneend" tail=5555
+expand.k06.t5 "tail p" tail=5555
+expand.k07.t0 "plain text" tail=5555
+expand.k07.t1 "Her there" tail=5555
+expand.k07.t2 "a y b w c" tail=5555
+expand.k07.t3 "only" tail=5555
+expand.k07.t4 "end" tail=5555
+expand.k07.t5 "tail q" tail=5555
+expand.k08.t0 "plain text" tail=5555
+expand.k08.t1 "Him there" tail=5555
+expand.k08.t2 "a x b zz c" tail=5555
+expand.k08.t3 "" tail=5555
+expand.k08.t4 "oneend" tail=5555
+expand.k08.t5 "tail p" tail=5555
+expand.k09.t0 "plain text" tail=5555
+expand.k09.t1 "Him there" tail=5555
+expand.k09.t2 "a x b zz c" tail=5555
+expand.k09.t3 "" tail=5555
+expand.k09.t4 "oneend" tail=5555
+expand.k09.t5 "tail p" tail=5555
+expand.k10.t0 "plain text" tail=5555
+expand.k10.t1 "Him there" tail=5555
+expand.k10.t2 "a x b zz c" tail=5555
+expand.k10.t3 "" tail=5555
+expand.k10.t4 "oneend" tail=5555
+expand.k10.t5 "tail p" tail=5555
+expand.k11.t0 "plain text" tail=5555
+expand.k11.t1 "Her there" tail=5555
+expand.k11.t2 "a y b w c" tail=5555
+expand.k11.t3 "only" tail=5555
+expand.k11.t4 "end" tail=5555
+expand.k11.t5 "tail q" tail=5555
+expand.k12.t0 "plain text" tail=5555
+expand.k12.t1 "Him there" tail=5555
+expand.k12.t2 "a x b zz c" tail=5555
+expand.k12.t3 "" tail=5555
+expand.k12.t4 "oneend" tail=5555
+expand.k12.t5 "tail p" tail=5555
+expand.k13.t0 "plain text" tail=5555
+expand.k13.t1 "Her there" tail=5555
+expand.k13.t2 "a y b w c" tail=5555
+expand.k13.t3 "only" tail=5555
+expand.k13.t4 "end" tail=5555
+expand.k13.t5 "tail q" tail=5555
+expand.k14.t0 "plain text" tail=5555
+expand.k14.t1 "Her there" tail=5555
+expand.k14.t2 "a y b w c" tail=5555
+expand.k14.t3 "only" tail=5555
+expand.k14.t4 "end" tail=5555
+expand.k14.t5 "tail q" tail=5555
+expand.k15.t0 "plain text" tail=5555
+expand.k15.t1 "Him there" tail=5555
+expand.k15.t2 "a x b zz c" tail=5555
+expand.k15.t3 "" tail=5555
+expand.k15.t4 "oneend" tail=5555
+expand.k15.t5 "tail p" tail=5555
+    res_string_get(530)
+    res_string_get(535)
+    res_string_get(540)
+    res_string_get(545)
+answers.k00 count=4 text=ec4c914c a0="T530 A530 end" a1="T535 A535 end" a3="T545 A545 end"
+answers.k01 count=3 text=84245063 a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT535 A535 end" a1="T535 A535 end" a3="T545 A545 end"
+answers.k02 count=3 text=fd1bf514 a0="T530 A530 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT540 A540 end" a3="T545 A545 end"
+answers.k03 count=2 text=9573343b a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT540 A540 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT540 A540 end" a3="T545 A545 end"
+answers.k04 count=3 text=cf40a016 a0="T530 A530 end" a1="T535 A535 end" a3="T545 A545 end"
+    res_string_get(535)
+    res_string_get(545)
+answers.k05 count=2 text=a7286139 a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT535 A535 end" a1="T535 A535 end" a3="T545 A545 end"
+answers.k06 count=2 text=de17c44e a0="T530 A530 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT545 A545 end" a3="T545 A545 end"
+answers.k07 count=1 text=b67f0561 a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT545 A545 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT545 A545 end" a3="T545 A545 end"
+answers.k08 count=3 text=4de0b20d a0="T530 A530 end" a1="T535 A535 end" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k09 count=2 text=25887322 a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT535 A535 end" a1="T535 A535 end" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k10 count=2 text=5cb7d655 a0="T530 A530 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT540 A540 end" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k11 count=1 text=34df177a a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT540 A540 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT540 A540 end" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k12 count=2 text=6eec8357 a0="T530 A530 end" a1="T535 A535 end" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k13 count=1 text=06844278 a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffT535 A535 end" a1="T535 A535 end" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k14 count=1 text=7fbbe70f a0="T530 A530 end" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+answers.k15 count=0 text=17d32620 a0="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������" a1="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������" a3="ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff&-4;BIPW^elsz�������������������
+")07>ELSZahov}������������������	
+%,3:AHOV]dkry�������������������
+!(/6=DKRY`gnu|������������������
+$+29@GNU\cjqx������������������
+ '.5<CJQX_fmt{������������������"
+draw_answers.sel-1.all0
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(30,172,103,9)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_set_colour(0)
+    text_set_colour(0)
+    text_set_colour(0)
+draw_answers.sel-1.all1
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(30,172,103,9)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_draw_at(221,23,"1",1)
+    text_draw_char(58,1)
+    text_draw_at(221,31,"answer 0 text",1)
+    text_set_colour(0)
+    text_draw_at(265,23,"3",1)
+    text_draw_char(58,1)
+    text_draw_at(265,31,"answer 2 text",1)
+    text_set_colour(0)
+    text_draw_at(287,23,"4",1)
+    text_draw_char(58,1)
+    text_draw_at(287,31,"answer 3 text",1)
+    text_set_colour(0)
+draw_answers.sel0.all0
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(remap)
+    text_draw_at(221,23,"1",1)
+    text_draw_char(58,1)
+    text_draw_at(221,31,"answer 0 text",1)
+    text_set_colour(0)
+    text_set_colour(0)
+    text_set_colour(0)
+draw_answers.sel0.all1
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(remap)
+    text_draw_at(221,23,"1",1)
+    text_draw_char(58,1)
+    text_draw_at(221,31,"answer 0 text",1)
+    text_set_colour(0)
+    text_draw_at(265,23,"3",1)
+    text_draw_char(58,1)
+    text_draw_at(265,31,"answer 2 text",1)
+    text_set_colour(0)
+    text_draw_at(287,23,"4",1)
+    text_draw_char(58,1)
+    text_draw_at(287,31,"answer 3 text",1)
+    text_set_colour(0)
+draw_answers.sel1.all0
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_set_colour(0)
+    text_set_colour(0)
+    text_set_colour(0)
+draw_answers.sel1.all1
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_draw_at(221,23,"1",1)
+    text_draw_char(58,1)
+    text_draw_at(221,31,"answer 0 text",1)
+    text_set_colour(0)
+    text_draw_at(265,23,"3",1)
+    text_draw_char(58,1)
+    text_draw_at(265,31,"answer 2 text",1)
+    text_set_colour(0)
+    text_draw_at(287,23,"4",1)
+    text_draw_char(58,1)
+    text_draw_at(287,31,"answer 3 text",1)
+    text_set_colour(0)
+draw_answers.sel2.all0
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_set_colour(remap)
+    text_draw_at(265,23,"3",1)
+    text_draw_char(58,1)
+    text_draw_at(265,31,"answer 2 text",1)
+    text_set_colour(0)
+    text_set_colour(0)
+draw_answers.sel2.all1
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_draw_at(221,23,"1",1)
+    text_draw_char(58,1)
+    text_draw_at(221,31,"answer 0 text",1)
+    text_set_colour(remap)
+    text_draw_at(265,23,"3",1)
+    text_draw_char(58,1)
+    text_draw_at(265,31,"answer 2 text",1)
+    text_set_colour(0)
+    text_draw_at(287,23,"4",1)
+    text_draw_char(58,1)
+    text_draw_at(287,31,"answer 3 text",1)
+    text_set_colour(0)
+draw_answers.sel3.all0
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_set_colour(0)
+    text_set_colour(remap)
+    text_draw_at(287,23,"4",1)
+    text_draw_char(58,1)
+    text_draw_at(287,31,"answer 3 text",1)
+    text_set_colour(0)
+draw_answers.sel3.all1
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(220,0,102,9)
+    text_set_colour(0)
+    text_draw_at(221,23,"1",1)
+    text_draw_char(58,1)
+    text_draw_at(221,31,"answer 0 text",1)
+    text_set_colour(0)
+    text_draw_at(265,23,"3",1)
+    text_draw_char(58,1)
+    text_draw_at(265,31,"answer 2 text",1)
+    text_set_colour(remap)
+    text_draw_at(287,23,"4",1)
+    text_draw_char(58,1)
+    text_draw_at(287,31,"answer 3 text",1)
+    text_set_colour(0)
+variant.c00.k0 -> 100 pc=4
+variant.c00.k1 -> 200 pc=4
+variant.c00.k2 -> 200 pc=4
+variant.c00 crc=1c83c124 pc crc=bf087f58
+variant.c01.k0 -> 200 pc=4
+variant.c01.k1 -> 100 pc=4
+variant.c01.k2 -> 100 pc=4
+variant.c01 crc=704be39a pc crc=bf087f58
+variant.c02.k0 -> 200 pc=4
+variant.c02.k1 -> 200 pc=4
+variant.c02.k2 -> 200 pc=4
+variant.c02 crc=855469aa pc crc=bf087f58
+variant.c03.k0 -> 200 pc=4
+variant.c03.k1 -> 200 pc=4
+variant.c03.k2 -> 200 pc=4
+variant.c03 crc=8e97c973 pc crc=bf087f58
+variant.c04.k0 -> 200 pc=4
+variant.c04.k1 -> 200 pc=4
+variant.c04.k2 -> 100 pc=4
+variant.c04 crc=0d790e79 pc crc=bf087f58
+variant.c05.k0 -> 200 pc=4
+variant.c05.k1 -> 200 pc=4
+variant.c05.k2 -> 200 pc=4
+variant.c05 crc=79592962 pc crc=bf087f58
+variant.c06.k0 -> 100 pc=4
+variant.c06.k1 -> 200 pc=4
+variant.c06.k2 -> 200 pc=4
+variant.c06 crc=f6015eb2 pc crc=bf087f58
+variant.c07.k0 -> 100 pc=4
+variant.c07.k1 -> 200 pc=4
+variant.c07.k2 -> 200 pc=4
+variant.c07 crc=511fd118 pc crc=bf087f58
+variant.c08.k0 -> 200 pc=4
+variant.c08.k1 -> 100 pc=4
+variant.c08.k2 -> 200 pc=4
+variant.c08 crc=cddae32b pc crc=bf087f58
+variant.c09.k0 -> 200 pc=4
+variant.c09.k1 -> 200 pc=4
+variant.c09.k2 -> 200 pc=4
+variant.c09 crc=afa26869 pc crc=bf087f58
+variant.c0a.k0 -> 200 pc=4
+variant.c0a.k1 -> 200 pc=4
+variant.c0a.k2 -> 200 pc=4
+variant.c0a crc=1f81869c pc crc=bf087f58
+variant.c0b.k0 -> 200 pc=4
+variant.c0b.k1 -> 100 pc=4
+variant.c0b.k2 -> 100 pc=4
+variant.c0b crc=b25277be pc crc=bf087f58
+variant.c0c.k0 -> 200 pc=4
+variant.c0c.k1 -> 200 pc=4
+variant.c0c.k2 -> 200 pc=4
+variant.c0c crc=a78631c2 pc crc=bf087f58
+variant.c0d.k0 -> 100 pc=4
+variant.c0d.k1 -> 200 pc=4
+variant.c0d.k2 -> 200 pc=4
+variant.c0d crc=66da6421 pc crc=bf087f58
+variant.c0e.k0 -> 200 pc=4
+variant.c0e.k1 -> 200 pc=4
+variant.c0e.k2 -> 200 pc=4
+variant.c0e crc=aa454794 pc crc=bf087f58
+variant.c0f.k0 -> 200 pc=4
+variant.c0f.k1 -> 200 pc=4
+variant.c0f.k2 -> 100 pc=4
+variant.c0f crc=3092f7ef pc crc=bf087f58
+variant.c10.k0 -> 200 pc=6
+variant.c10.k1 -> 200 pc=6
+variant.c10.k2 -> 200 pc=6
+variant.c10 crc=246c2052 pc crc=58376a65
+variant.c11.k0 -> 200 pc=4
+variant.c11.k1 -> 200 pc=4
+variant.c11.k2 -> 200 pc=4
+variant.c11 crc=e55ccf7e pc crc=bf087f58
+variant.c12.k0 -> 200 pc=4
+variant.c12.k1 -> 200 pc=4
+variant.c12.k2 -> 200 pc=4
+variant.c12 crc=f1bf2084 pc crc=bf087f58
+variant.c13.k0 -> 200 pc=4
+variant.c13.k1 -> 200 pc=4
+variant.c13.k2 -> 200 pc=4
+variant.c13 crc=11e10335 pc crc=bf087f58
+variant.c14.k0 -> 200 pc=4
+variant.c14.k1 -> 200 pc=4
+variant.c14.k2 -> 200 pc=4
+variant.c14 crc=3f68f1e8 pc crc=bf087f58
+variant.c15.k0 -> 200 pc=4
+variant.c15.k1 -> 200 pc=4
+variant.c15.k2 -> 200 pc=4
+variant.c15 crc=3a7e8e87 pc crc=bf087f58
+variant.c16.k0 -> 200 pc=4
+variant.c16.k1 -> 200 pc=4
+variant.c16.k2 -> 200 pc=4
+variant.c16 crc=878ab011 pc crc=bf087f58
+variant.c17.k0 -> 100 pc=4
+variant.c17.k1 -> 200 pc=4
+variant.c17.k2 -> 100 pc=4
+variant.c17 crc=69d2f7dc pc crc=bf087f58
+variant.c18.k0 -> 100 pc=4
+variant.c18.k1 -> 100 pc=4
+variant.c18.k2 -> 100 pc=4
+variant.c18 crc=3fa3a57e pc crc=bf087f58
+variant.c19.k0 -> 200 pc=4
+variant.c19.k1 -> 200 pc=4
+variant.c19.k2 -> 200 pc=4
+variant.c19 crc=848b7847 pc crc=bf087f58
+variant.c1a.k0 -> 200 pc=4
+variant.c1a.k1 -> 100 pc=4
+variant.c1a.k2 -> 200 pc=4
+variant.c1a crc=58ea77db pc crc=bf087f58
+variant.c1b.k0 -> 100 pc=4
+variant.c1b.k1 -> 100 pc=4
+variant.c1b.k2 -> 200 pc=4
+variant.c1b crc=614f00bf pc crc=bf087f58
+variant.c1c.k0 -> 100 pc=4
+variant.c1c.k1 -> 100 pc=4
+variant.c1c.k2 -> 100 pc=4
+variant.c1c crc=0e072900 pc crc=bf087f58
+variant.c1d.k0 -> 200 pc=4
+variant.c1d.k1 -> 200 pc=4
+variant.c1d.k2 -> 200 pc=4
+variant.c1d crc=9ca4f1be pc crc=bf087f58
+variant.c1e.k0 -> 200 pc=4
+variant.c1e.k1 -> 100 pc=4
+variant.c1e.k2 -> 200 pc=4
+variant.c1e crc=694475f5 pc crc=bf087f58
+variant.c1f.k0 -> 100 pc=4
+variant.c1f.k1 -> 100 pc=4
+variant.c1f.k2 -> 100 pc=4
+variant.c1f crc=0fd141b9 pc crc=bf087f58
+variant.c20.k0 -> 100 pc=4
+variant.c20.k1 -> 200 pc=4
+variant.c20.k2 -> 200 pc=4
+variant.c20 crc=cf882b78 pc crc=bf087f58
+variant.c21.k0 -> 100 pc=2
+variant.c21.k1 -> 100 pc=2
+variant.c21.k2 -> 100 pc=2
+variant.c21 crc=9cf2db71 pc crc=4d38465e
+variant.c22.k0 -> 200 pc=4
+variant.c22.k1 -> 200 pc=4
+variant.c22.k2 -> 200 pc=4
+variant.c22 crc=c7ec4347 pc crc=bf087f58
+variant.c23.k0 -> 200 pc=4
+variant.c23.k1 -> 200 pc=4
+variant.c23.k2 -> 200 pc=4
+variant.c23 crc=c7ec4347 pc crc=bf087f58
+variant.multi -> 11 pc=6
+variant.from2 -> 33 pc=6
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(77)
+    snd_sfx_set_res_type(6)
+    snd_sfx_set_res_type(10)
+    snd_sfx_play(-1)
+    snd_sfx_set_res_type(6)
+npc_template.0 who=0 tmpl=0 classes 0 -1 -1
+    advance_thac0(0)
+  pc=10 rec crc=8e24a4df thac0=30 caster=0 status=0180 inv0=9ced run-time part crc=d582dd5c level0=3
+  calls=1 crc=8e871506
+npc_template.1 who=1 tmpl=1 classes 1 -1 -1
+    advance_thac0(1)
+    spellbook_init_paladin(1,4)
+  pc=10 rec crc=4aa384f3 thac0=31 caster=4 status=0180 inv0=f915 run-time part crc=9dcc9a0d level0=4
+  calls=2 crc=6cf63f08
+npc_template.2 who=2 tmpl=2 classes 4 -1 -1
+    advance_thac0(2)
+  pc=10 rec crc=1a1dd890 thac0=32 caster=2 status=0180 inv0=00a6 run-time part crc=1c1d7dd4 level0=5
+  calls=1 crc=8d03c168
+npc_template.3 who=3 tmpl=3 classes 3 -1 -1
+    advance_thac0(3)
+    spellbook_init_cleric(3,6)
+  pc=10 rec crc=141ba91c thac0=33 caster=1 status=0180 inv0=bf92 run-time part crc=b14d0d18 level0=6
+  calls=2 crc=a1132cfe
+npc_template.4 who=0 tmpl=4 classes 0 3 -1
+    advance_thac0(0)
+    spellbook_init_cleric(0,8)
+  pc=10 rec crc=2279b379 thac0=34 caster=1 status=0180 inv0=2051 run-time part crc=b14d0d18 level0=7
+  calls=2 crc=a88c5e3c
+npc_template.5 who=1 tmpl=5 classes 0 -1 3
+    advance_thac0(1)
+    spellbook_init_cleric(1,10)
+  pc=10 rec crc=3ae8985c thac0=35 caster=1 status=0180 inv0=2a31 run-time part crc=b14d0d18 level0=8
+  calls=2 crc=12c76cbe
+npc_template.6 who=2 tmpl=6 classes 5 4 -1
+    advance_thac0(2)
+  pc=10 rec crc=504d85fe thac0=36 caster=2 status=0180 inv0=00a6 run-time part crc=1c1d7dd4 level0=9
+  calls=1 crc=8d03c168
+npc_template.7 who=3 tmpl=7 classes 2 5 4
+    advance_thac0(3)
+  pc=10 rec crc=9191ddfe thac0=37 caster=2 status=0180 inv0=00a6 run-time part crc=1c1d7dd4 level0=10
+  calls=1 crc=8cc1ab5f
+npc_template.8 who=0 tmpl=8 classes 1 3 4
+    advance_thac0(0)
+    spellbook_init_paladin(0,11)
+    spellbook_init_cleric(0,12)
+  pc=10 rec crc=1c104c2a thac0=38 caster=7 status=0180 inv0=00a6 run-time part crc=309ceac1 level0=11
+  calls=3 crc=a5d28c84
+npc_template.9 who=1 tmpl=9 classes 3 3 3
+    advance_thac0(1)
+    spellbook_init_cleric(1,12)
+    spellbook_init_cleric(1,13)
+    spellbook_init_cleric(1,14)
+  pc=10 rec crc=fdbdd664 thac0=39 caster=1 status=0180 inv0=7668 run-time part crc=b14d0d18 level0=12
+  calls=4 crc=3ac57a9f
+npc_template.10 who=2 tmpl=0 classes 0 5 -1
+    advance_thac0(2)
+  pc=10 rec crc=63bcb597 thac0=40 caster=0 status=0180 inv0=7ea6 run-time part crc=d582dd5c level0=13
+  calls=1 crc=8d03c168
+find_npc IRMGARDE=0 VUKO=-1 ALPHA=2 ZZZ=-1 ""=-1
+find_npc after clearing member 0: 3
+find_npc none flagged: -1
+find_npc ALPHA flagged: 2
+farewell.0.GLORIANNA alive
+    hud_party_say(1,385)
+    quest_flag_clear(4)
+    quest_flag_set(25)
+  voice=67 flags set: 25
+farewell.0.GLORIANNA dead
+    quest_flag_clear(4)
+    quest_flag_set(15)
+    quest_flag_set(25)
+  voice=-5 flags set: 15 25
+farewell.1.VELIKA alive
+    hud_party_say(1,561)
+    quest_flag_clear(5)
+    quest_flag_set(28)
+  voice=158 flags set: 28
+farewell.1.VELIKA dead
+    quest_flag_clear(5)
+    quest_flag_set(16)
+    quest_flag_set(28)
+  voice=-5 flags set: 16 28
+farewell.2.MISCHA alive
+    hud_party_say(1,369)
+    quest_flag_clear(6)
+    quest_flag_set(17)
+  voice=61 flags set: 17
+farewell.2.MISCHA dead
+    quest_flag_clear(6)
+    quest_flag_set(17)
+    quest_flag_set(17)
+  voice=-5 flags set: 17
+farewell.3.VUKO alive
+    hud_party_say(1,395)
+    quest_flag_clear(7)
+    quest_flag_set(33)
+  voice=72 flags set: 33
+farewell.3.VUKO dead
+    quest_flag_clear(7)
+    quest_flag_set(18)
+    quest_flag_set(33)
+  voice=-5 flags set: 18 33
+farewell.4.TATIAN alive
+    hud_party_say(1,310)
+    quest_flag_clear(8)
+  voice=34 flags set:
+farewell.4.TATIAN dead
+    quest_flag_clear(8)
+    quest_flag_set(19)
+  voice=-5 flags set: 19
+farewell.5.IRMGARDE alive
+    hud_party_say(1,408)
+    quest_flag_clear(9)
+  voice=79 flags set:
+farewell.5.IRMGARDE dead
+    quest_flag_clear(9)
+    quest_flag_set(20)
+  voice=-5 flags set: 20
+farewell.6.ANSHELM alive
+    hud_party_say(1,418)
+    quest_flag_clear(10)
+    quest_flag_set(35)
+  voice=84 flags set: 35
+farewell.6.ANSHELM dead
+    quest_flag_clear(10)
+    quest_flag_set(21)
+    quest_flag_set(35)
+  voice=-5 flags set: 21 35
+farewell.7.RYSZARD alive
+    hud_party_say(1,572)
+    quest_flag_clear(11)
+  voice=163 flags set:
+farewell.7.RYSZARD dead
+    quest_flag_clear(11)
+    quest_flag_set(22)
+  voice=-5 flags set: 22
+farewell.8.VLADISLAV alive
+    hud_party_say(1,527)
+    quest_flag_clear(12)
+  voice=0 flags set:
+farewell.8.VLADISLAV dead
+    quest_flag_clear(12)
+    quest_flag_set(23)
+  voice=-5 flags set: 23
+farewell.9.FHALKEN alive
+    hud_party_say(1,328)
+    quest_flag_clear(13)
+    quest_flag_set(14)
+  voice=43 flags set: 14
+farewell.9.FHALKEN dead
+    quest_flag_clear(13)
+    quest_flag_set(24)
+    quest_flag_set(14)
+  voice=-5 flags set: 14 24
+farewell.10.NOBODY alive
+  voice=-5 flags set:
+farewell.10.NOBODY dead
+  voice=-5 flags set:
+store_template.0 who=0 changed=1 tmpl crc=141bf570 pack=ffff..ff
+  neighbour byte after the pack: 68, name still TM0
+store_template.1 who=1 changed=1 tmpl crc=cc71a8a6 pack=ffff..ff
+  neighbour byte after the pack: b6, name still TM1
+store_template.2 who=2 changed=1 tmpl crc=506ad201 pack=ffff..ff
+  neighbour byte after the pack: 05, name still TM2
+store_template.3 who=3 changed=1 tmpl crc=75abacaf pack=ffff..ff
+  neighbour byte after the pack: 54, name still TM3
+store_template.4 who=0 changed=1 tmpl crc=723afbe4 pack=ffff..ff
+  neighbour byte after the pack: a2, name still TM4
+store_template.5 who=1 changed=1 tmpl crc=aa79dc8c pack=ffff..ff
+  neighbour byte after the pack: f1, name still TM5
+store_template.6 who=2 changed=1 tmpl crc=83d28652 pack=ffff..ff
+  neighbour byte after the pack: 40, name still TM6
+store_template.7 who=3 changed=1 tmpl crc=14ae4263 pack=ffff..ff
+  neighbour byte after the pack: 8f, name still TM7
+store_template.8 who=0 changed=1 tmpl crc=487b5a53 pack=ffff..ff
+  neighbour byte after the pack: dd, name still TM8
+store_template.9 who=1 changed=1 tmpl crc=101ce809 pack=ffff..ff
+  neighbour byte after the pack: 2c, name still TM9
+store_template.10 who=2 changed=0 tmpl crc=88d2959d pack=d882..73
+store_template.11 who=3 changed=0 tmpl crc=debb98c9 pack=3474..5b
+drop_pack.2
+    floor_item_drop(128,101,1,294912,229376,1,0)
+    floor_item_drop(128,102,0,294912,229376,1,0)
+    floor_item_drop(128,104,0,294912,229376,1,0)
+    floor_item_drop(128,106,0,294912,229376,1,0)
+    floor_item_drop(128,107,1,294912,229376,1,0)
+    floor_item_drop(128,108,0,294912,229376,1,0)
+    floor_item_drop(128,109,1,294912,229376,1,0)
+    floor_item_drop(128,111,1,294912,229376,1,0)
+    floor_item_drop(128,112,0,294912,229376,1,0)
+    floor_item_drop(128,113,1,294912,229376,1,0)
+    floor_item_drop(128,114,0,294912,229376,1,0)
+    floor_item_drop(128,116,0,294912,229376,1,0)
+    floor_item_drop(128,118,0,294912,229376,1,0)
+    floor_item_drop(128,119,1,294912,229376,1,0)
+  inventory unchanged: 1
+drop_pack.3
+    floor_item_drop(128,101,1,294913,229377,1,0)
+    floor_item_drop(128,102,0,294913,229377,1,0)
+    floor_item_drop(128,104,0,294913,229377,1,0)
+    floor_item_drop(128,106,0,294913,229377,1,0)
+    floor_item_drop(128,107,1,294913,229377,1,0)
+    floor_item_drop(128,108,0,294913,229377,1,0)
+    floor_item_drop(128,109,1,294913,229377,1,0)
+    floor_item_drop(128,111,1,294913,229377,1,0)
+    floor_item_drop(128,112,0,294913,229377,1,0)
+    floor_item_drop(128,113,1,294913,229377,1,0)
+    floor_item_drop(128,114,0,294913,229377,1,0)
+    floor_item_drop(128,116,0,294913,229377,1,0)
+    floor_item_drop(128,118,0,294913,229377,1,0)
+    floor_item_drop(128,119,1,294913,229377,1,0)
+  inventory unchanged: 1
+receive.0 who=0 bits=155555
+    party_set_slot_identified(0,0,1)
+    party_set_slot_identified(0,3,0)
+    party_set_slot_identified(0,6,1)
+    party_set_slot_identified(0,9,1)
+    floor_item_drop(128,207,0,294912,229376,1,0)
+    floor_item_drop(128,210,1,294912,229376,1,0)
+    floor_item_drop(128,211,0,294912,229376,1,0)
+    floor_item_drop(128,212,1,294912,229376,1,0)
+    floor_item_drop(128,166,1,294912,229376,1,0)
+    floor_item_drop(128,215,0,294912,229376,1,0)
+    floor_item_drop(128,216,1,294912,229376,1,0)
+    floor_item_drop(128,218,1,294912,229376,1,0)
+    floor_item_drop(128,219,0,294912,229376,1,0)
+    floor_item_drop(128,166,1,294912,229376,1,0)
+  inv: 200 9 9 203 9 9 204 9 9 206 9 9
+receive.1 who=1 bits=2aaaaa
+    party_set_slot_identified(1,0,0)
+    party_set_slot_identified(1,3,1)
+    party_set_slot_identified(1,6,0)
+    party_set_slot_identified(1,9,0)
+    floor_item_drop(128,207,1,294912,229376,1,0)
+    floor_item_drop(128,210,0,294912,229376,1,0)
+    floor_item_drop(128,211,1,294912,229376,1,0)
+    floor_item_drop(128,212,0,294912,229376,1,0)
+    floor_item_drop(128,166,0,294912,229376,1,0)
+    floor_item_drop(128,215,1,294912,229376,1,0)
+    floor_item_drop(128,216,0,294912,229376,1,0)
+    floor_item_drop(128,218,0,294912,229376,1,0)
+    floor_item_drop(128,219,1,294912,229376,1,0)
+    floor_item_drop(128,166,0,294912,229376,1,0)
+  inv: 200 9 9 203 9 9 204 9 9 206 9 9
+receive.2 who=2 bits=155555
+    floor_item_drop(128,200,1,294912,229376,1,0)
+    floor_item_drop(128,203,0,294912,229376,1,0)
+    floor_item_drop(128,204,1,294912,229376,1,0)
+    floor_item_drop(128,206,1,294912,229376,1,0)
+    floor_item_drop(128,207,0,294912,229376,1,0)
+    floor_item_drop(128,210,1,294912,229376,1,0)
+    floor_item_drop(128,211,0,294912,229376,1,0)
+    floor_item_drop(128,212,1,294912,229376,1,0)
+    floor_item_drop(128,166,1,294912,229376,1,0)
+    floor_item_drop(128,215,0,294912,229376,1,0)
+    floor_item_drop(128,216,1,294912,229376,1,0)
+    floor_item_drop(128,218,1,294912,229376,1,0)
+    floor_item_drop(128,219,0,294912,229376,1,0)
+    floor_item_drop(128,166,1,294912,229376,1,0)
+  inv: 9 9 9 9 9 9 9 9 9 9 9 9
+receive.3 who=3 bits=2aaaaa
+    party_set_slot_identified(3,11,0)
+    floor_item_drop(128,203,1,294912,229376,1,0)
+    floor_item_drop(128,204,0,294912,229376,1,0)
+    floor_item_drop(128,206,0,294912,229376,1,0)
+    floor_item_drop(128,207,1,294912,229376,1,0)
+    floor_item_drop(128,210,0,294912,229376,1,0)
+    floor_item_drop(128,211,1,294912,229376,1,0)
+    floor_item_drop(128,212,0,294912,229376,1,0)
+    floor_item_drop(128,166,0,294912,229376,1,0)
+    floor_item_drop(128,215,1,294912,229376,1,0)
+    floor_item_drop(128,216,0,294912,229376,1,0)
+    floor_item_drop(128,218,0,294912,229376,1,0)
+    floor_item_drop(128,219,1,294912,229376,1,0)
+    floor_item_drop(128,166,0,294912,229376,1,0)
+  inv: 9 9 9 9 9 9 9 9 9 9 9 200
+give_item.0 item=90 held=-1 flags 58=0 59=0 layout=0
+    cursor_set_held_item(148,0)
+  held=148 placed: party crc=2a0aa97a
+give_item.1 item=78 held=-1 flags 58=0 59=0 layout=0
+    quest_flag_set(88)
+    cursor_set_held_item(120,0)
+  held=120 placed: party crc=2a0aa97a
+give_item.2 item=78 held=5 flags 58=1 59=0 layout=0
+  held=5 placed: party crc=2a0aa97a
+give_item.3 item=9b held=-1 flags 58=0 59=0 layout=0
+    quest_flag_set(89)
+    cursor_set_held_item(155,0)
+  held=155 placed: party crc=2a0aa97a
+give_item.4 item=9b held=-1 flags 58=0 59=1 layout=0
+  held=-1 placed: party crc=2a0aa97a
+give_item.5 item=55 held=-1 flags 58=0 59=0 layout=0
+    cursor_set_held_item(85,0)
+  held=85 placed: party crc=6a77d123
+give_item.6 item=55 held=5 flags 58=0 59=0 layout=0
+    party_set_slot_identified(2,5,0)
+  held=5 placed: m2.s5=85 party crc=14d541b1
+give_item.7 item=55 held=5 flags 58=0 59=0 layout=1
+    party_set_slot_identified(2,5,0)
+  held=5 placed: m2.s5=85 party crc=4ff8f6ec
+give_item.8 item=55 held=5 flags 58=0 59=0 layout=2
+    party_set_slot_identified(1,5,0)
+  held=5 placed: m1.s5=85 party crc=3c640d24
+give_item.9 item=55 held=5 flags 58=0 59=0 layout=3
+    party_set_slot_identified(0,3,0)
+  held=5 placed: m0.s3=85 party crc=f8539e82
+    floor_item_drop(128,44,0,74565,424090,1,0)
+add_answer.mode0.used0 pc=5 ans=006f/00de ffff/0051 ffff/0052 ffff/0053 count=1 calls=1
+add_answer.mode1.used0 pc=5 ans=006f/00de ffff/0050 ffff/0051 ffff/0052 count=1 calls=1
+add_answer.mode0.used1 pc=5 ans=0046/0050 006f/00de ffff/0052 ffff/0053 count=2 calls=2
+add_answer.mode1.used1 pc=5 ans=006f/00de 0046/0050 ffff/0051 ffff/0052 count=2 calls=2
+add_answer.mode0.used2 pc=5 ans=0046/0050 0047/0051 006f/00de ffff/0053 count=3 calls=3
+add_answer.mode1.used2 pc=5 ans=006f/00de 0046/0050 0047/0051 ffff/0052 count=3 calls=3
+add_answer.mode0.used3 pc=5 ans=0046/0050 0047/0051 0048/0052 006f/00de count=4 calls=4
+add_answer.mode1.used3 pc=5 ans=006f/00de 0046/0050 0047/0051 0048/0052 count=4 calls=4
+remove_answer.0 id=70 pc=7 ans=0047/0051 0048/0052 0049/0053 ffff/0053 count=3
+remove_answer.1 id=71 pc=7 ans=0046/0050 0048/0052 0049/0053 ffff/0053 count=3
+remove_answer.2 id=73 pc=7 ans=0046/0050 0047/0051 0048/0052 ffff/0053 count=3
+remove_answer.3 id=72 pc=7 ans=0046/0050 0047/0051 0049/0053 ffff/0053 count=3
+remove_answer.4 id=99 pc=7 ans=0046/0050 0047/0051 0048/0052 0049/0053 count=4
+remove_answer.5 id=70 pc=7 ans=0047/0051 0048/0052 ffff/0053 ffff/0053 count=2
+hide_monsters.0 id=ffff n=8 pc=5: 2/50 0/51 2/52 0/53 3/54 2/55 0/56 0/57
+hide_monsters.1 id=18 n=8 pc=5: 2/0 0/51 2/52 0/53 3/0 2/55 0/56 0/57
+hide_monsters.2 id=7 n=8 pc=5: 0/50 2/0 2/52 0/53 1/54 2/55 0/56 0/57
+hide_monsters.3 id=29 n=8 pc=5: 0/50 0/51 2/52 2/0 1/54 2/55 0/56 2/0
+hide_monsters.4 id=2a n=8 pc=5: 0/50 0/51 2/52 0/53 1/54 2/55 2/0 0/57
+hide_monsters.5 id=29 n=0 pc=5: 0/50 0/51 2/52 0/53 1/54 2/55 0/56 0/57
+frame_corners
+    gfx_draw_res(0,8,12,105,9)
+    gfx_draw_res(1,8,116,105,9)
+    gfx_draw_res(2,166,12,105,9)
+    gfx_draw_res(3,166,116,105,9)
+screen_frame (all members gone)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(0,0,100,9)
+    gfx_draw_resource_picture(200,0,101,9)
+    gfx_set_draw_page(1)
+    gfx_draw_res(0,310,142,106,9)
+    gfx_draw_resource_picture(308,11,104,9)
+    gfx_draw_resource_picture(308,91,104,9)
+    gfx_draw_resource_picture(308,172,104,9)
+    gfx_draw_resource_picture(308,252,104,9)
+count_in_container.0 a=117 b=117 -> 1
+count_in_container.1 a=117 b=5 -> 0
+count_in_container.2 a=10 b=117 -> 2
+count_in_container.3 a=10 b=11 -> 1
+count_in_container.4 a=12 b=117 -> 2
+count_in_container.5 a=13 b=117 -> 0
+count_in_container.6 a=11 b=11 -> 1
+count_in_container capacity 2 -> 2
+all_pieces.0 held=-1 -> 0 count=7
+all_pieces.1 held=7 -> 0 count=7
+all_pieces.2 held=10 -> 0 count=12
+all_pieces.3 held=7 -> 0 count=14
+all_pieces.4 held=7 -> 1 count=15
+all_pieces.5 held=7 -> 0 count=7
+all_pieces 15 loose -> 1 count=15
+all_pieces 14 loose -> 0 count=14
+all_pieces 14 loose + held -> 1 count=15
+party_panel.0
+    gfx_set_draw_page(0)
+    gfx_draw_res_remap(0,310,13,1003,1,tint row 0)
+    pf_video_fill_rect(310,61,80,6,0)
+    pf_video_fill_rect(310,62,80,4,67)
+    gfx_draw_res_remap(0,310,93,1073,1,tint row 1)
+    pf_video_fill_rect(310,141,80,6,0)
+    pf_video_fill_rect(318,142,72,4,67)
+    gfx_draw_res_remap(0,310,174,998,1,tint row 2)
+    gfx_draw_res(0,310,142,106,9)
+    gfx_draw_resource_picture(308,252,104,9)
+party_panel.1
+    gfx_set_draw_page(0)
+    gfx_draw_res_remap(0,310,254,1029,1,tint row 1)
+    pf_video_fill_rect(310,302,80,6,0)
+    pf_video_fill_rect(388,303,2,4,87)
+    gfx_draw_res(0,310,142,106,9)
+    gfx_draw_resource_picture(308,11,104,9)
+    gfx_draw_resource_picture(308,91,104,9)
+    gfx_draw_resource_picture(308,172,104,9)
+party_panel.2
+    gfx_set_draw_page(0)
+    gfx_draw_res_remap(0,310,13,1003,1,tint row 0)
+    pf_video_fill_rect(310,61,80,6,0)
+    pf_video_fill_rect(310,62,80,4,67)
+    gfx_draw_res_remap(0,310,93,1027,1,tint row 0)
+    pf_video_fill_rect(310,141,80,6,0)
+    pf_video_fill_rect(386,142,4,4,87)
+    gfx_draw_res_remap(0,310,174,998,1,tint row 1)
+    pf_video_fill_rect(310,222,80,6,0)
+    pf_video_fill_rect(310,223,80,4,67)
+    gfx_draw_res_remap(0,310,254,1029,1,tint row 2)
+    pf_video_fill_rect(310,302,80,6,0)
+    pf_video_fill_rect(311,303,79,4,67)
+    gfx_draw_res(0,310,142,106,9)
+party_panel.3
+    gfx_set_draw_page(0)
+    gfx_draw_res_remap(0,310,13,1049,1,tint row 0)
+    gfx_draw_res_remap(0,310,93,1073,1,tint row 0)
+    pf_video_fill_rect(310,141,80,6,0)
+    pf_video_fill_rect(350,142,40,4,67)
+    gfx_draw_res_remap(0,310,254,1029,1,tint row 0)
+    gfx_draw_res(0,310,142,106,9)
+    gfx_draw_resource_picture(308,172,104,9)
+dissolve.0 n=6
+    floor_item_drop(128,82,0,50529027,50529027,0,0)
+    floor_item_drop(128,92,0,50529027,50529027,0,0)
+    floor_item_drop(128,95,0,50529027,50529027,0,0)
+    floor_item_drop(128,102,0,50529027,50529027,0,0)
+    floor_item_drop(128,105,0,50529027,50529027,0,0)
+  entities: 01/10 02/11 04/4e 05/14 06/15 07/16 00/0
+dissolve.1 n=6
+    floor_item_drop(128,82,0,101058054,101058054,0,0)
+    floor_item_drop(128,92,0,101058054,101058054,0,0)
+    floor_item_drop(128,95,0,101058054,101058054,0,0)
+    floor_item_drop(128,102,0,101058054,101058054,0,0)
+    floor_item_drop(128,105,0,101058054,101058054,0,0)
+  entities: 01/10 02/11 03/12 04/13 05/14 07/16 00/0
+dissolve.2 n=6
+    floor_item_drop(128,82,0,16843009,16843009,0,0)
+    floor_item_drop(128,92,0,16843009,16843009,0,0)
+    floor_item_drop(128,95,0,16843009,16843009,0,0)
+    floor_item_drop(128,102,0,16843009,16843009,0,0)
+    floor_item_drop(128,105,0,16843009,16843009,0,0)
+  entities: 02/11 03/12 04/13 05/14 06/15 07/16 00/0
+dissolve.3 n=0
+  entities: 01/10 02/11 03/12 04/13 05/14 06/15 07/16
+writes outside the declared sets             0
+PASSED

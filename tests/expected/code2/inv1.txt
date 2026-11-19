@@ -1,0 +1,1435 @@
+# inv1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver de5d6b9ffb24
+region m1eee0.bss known                      1
+region m1eee0.data known                     1
+item_icon.0.0 item 0 bonus byte 0 word 1
+    gfx_draw_res(0,10,20,30,1)
+item_icon.0.1 item 7 bonus byte 0 word 0
+    gfx_draw_res(0,11,20,31,1)
+item_icon.0.2 item 14 bonus byte 0 word 0
+    gfx_draw_res(0,12,20,32,1)
+item_icon.0.3 item 21 bonus byte 0 word 0
+    gfx_draw_res(0,13,20,33,1)
+item_icon.0.4 item 28 bonus byte 0 word 0
+    gfx_draw_res(0,14,20,34,1)
+item_icon.0.5 item 35 bonus byte 0 word 0
+    gfx_draw_res(0,15,20,35,1)
+item_icon.0.6 item 42 bonus byte 0 word 0
+    gfx_draw_res(0,16,20,36,1)
+item_icon.0.7 item 49 bonus byte 0 word 0
+    gfx_draw_res(0,17,20,37,1)
+item_icon.0.8 item 56 bonus byte 0 word 0
+    gfx_draw_res(0,18,20,38,1)
+item_icon.0.9 item 63 bonus byte 0 word 0
+    gfx_draw_res(0,19,20,39,1)
+item_icon.0.10 item 70 bonus byte 0 word 0
+    gfx_draw_res(0,20,20,40,1)
+item_icon.0.11 item 77 bonus byte 0 word 78
+    gfx_draw_res(0,21,20,41,1)
+item_icon.0.12 item 84 bonus byte 0 word 0
+    gfx_draw_res(0,22,20,42,1)
+item_icon.0.13 item 92 bonus byte 2 word -5119
+    gfx_draw_res(0,23,20,43,1)
+item_icon.1.0 item 0 bonus byte 0 word 1
+    gfx_draw_res_remap(0,10,21,30,1,tint5)
+item_icon.1.1 item 7 bonus byte 0 word 0
+    gfx_draw_res(0,11,21,31,1)
+item_icon.1.2 item 14 bonus byte 0 word 0
+    gfx_draw_res(0,12,21,32,1)
+item_icon.1.3 item 21 bonus byte 0 word 0
+    gfx_draw_res(0,13,21,33,1)
+item_icon.1.4 item 28 bonus byte 0 word 0
+    gfx_draw_res(0,14,21,34,1)
+item_icon.1.5 item 35 bonus byte 0 word 0
+    gfx_draw_res(0,15,21,35,1)
+item_icon.1.6 item 42 bonus byte 0 word 0
+    gfx_draw_res(0,16,21,36,1)
+item_icon.1.7 item 49 bonus byte 0 word 0
+    gfx_draw_res(0,17,21,37,1)
+item_icon.1.8 item 56 bonus byte 0 word 0
+    gfx_draw_res(0,18,21,38,1)
+item_icon.1.9 item 63 bonus byte 0 word 0
+    gfx_draw_res(0,19,21,39,1)
+item_icon.1.10 item 70 bonus byte 0 word 0
+    gfx_draw_res(0,20,21,40,1)
+item_icon.1.11 item 77 bonus byte 0 word 78
+    gfx_draw_res_remap(0,21,21,41,1,tint5)
+item_icon.1.12 item 84 bonus byte 0 word 0
+    gfx_draw_res(0,22,21,42,1)
+item_icon.1.13 item 92 bonus byte 2 word -5119
+    gfx_draw_res_remap(0,23,21,43,1,tint5)
+title_bar.0 length 0
+    gfx_draw_res(0,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(5,98,164,3,2)
+    text_draw_centred(101,0,320,"",1)
+  calls=4 crc=c824c7c5
+title_bar.1 length 1
+  calls=4 crc=dfe18ae4
+title_bar.2 length 2
+  calls=6 crc=e1c46211
+title_bar.3 length 3
+  calls=6 crc=434a7881
+title_bar.4 length 4
+  calls=6 crc=9b8e563a
+title_bar.5 length 5
+  calls=8 crc=2109a9d1
+title_bar.6 length 6
+  calls=8 crc=3da1ce05
+title_bar.7 length 7
+  calls=10 crc=a04b0724
+title_bar.8 length 8
+  calls=10 crc=ba9d957b
+title_bar.9 length 9
+  calls=10 crc=d381bccf
+title_bar.10 length 10
+  calls=12 crc=12e407a6
+title_bar.11 length 11
+  calls=12 crc=5500d1ce
+title_bar.12 length 12
+  calls=12 crc=e17fddca
+title_bar.13 length 13
+  calls=14 crc=d445ef8b
+title_bar.14 length 14
+  calls=14 crc=763ba0b1
+title_bar.15 length 15
+  calls=16 crc=aaba3503
+title_bar.16 length 16
+  calls=16 crc=638ecf32
+title_bar.17 length 17
+  calls=16 crc=9500de1d
+title_bar.18 length 18
+  calls=18 crc=522a5e7c
+title_bar.19 length 19
+  calls=18 crc=7c31927c
+title_bar.20 length 20
+    gfx_draw_res(0,98,92,3,2)
+    gfx_draw_res(4,98,100,3,2)
+    gfx_draw_res(4,98,108,3,2)
+    gfx_draw_res(3,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(2,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(2,98,188,3,2)
+    gfx_draw_res(4,98,196,3,2)
+    gfx_draw_res(4,98,204,3,2)
+    gfx_draw_res(2,98,212,3,2)
+    gfx_draw_res(5,98,220,3,2)
+    text_draw_centred(101,0,320,"xxxxxxxxxxxxxxxxxxxx",1)
+  calls=18 crc=431e2242
+title_bar.21 length 21
+  calls=20 crc=6b6731f3
+title_bar.22 length 22
+  calls=20 crc=8a3b2527
+title_bar.23 length 23
+  calls=24 crc=a2883c42
+title_bar.24 length 24
+  calls=24 crc=eab8d6ad
+title_bar.25 length 25
+  calls=24 crc=162d1a5f
+title_bar.26 length 26
+  calls=24 crc=4df08b17
+title_bar.27 length 27
+  calls=24 crc=b4b066dc
+title_bar.28 length 28
+  calls=24 crc=384c5b12
+title_bar.29 length 29
+  calls=26 crc=f00c7869
+title_bar.30 length 30
+  calls=26 crc=e26c3f36
+title_bar.31 length 31
+  calls=28 crc=4b52fb08
+title_bar.32 length 32
+  calls=28 crc=8b5e62bb
+title_bar.33 length 33
+  calls=28 crc=60a11d51
+title_bar.34 length 34
+  calls=30 crc=8f9c6721
+title_bar.35 length 35
+  calls=30 crc=9da3f5fc
+title_bar.36 length 36
+  calls=30 crc=0309aec6
+title_bar.37 length 37
+  calls=32 crc=56d9ea49
+title_bar.38 length 38
+  calls=32 crc=28212140
+title_bar.39 length 39
+  calls=34 crc=c61634bc
+title_bar.40 length 40
+  calls=34 crc=425651ef
+title_bar.41 length 41
+  calls=34 crc=f03b49d7
+title_bar.42 length 42
+  calls=36 crc=c52ac271
+title_bar.43 length 43
+  calls=36 crc=bf776a59
+title_bar.44 length 44
+  calls=36 crc=20ef6ae0
+title_bar.45 length 45
+  calls=38 crc=9c1e243c
+title_bar.46 length 46
+  calls=38 crc=f93313fb
+title_bar.47 length 47
+  calls=40 crc=c6eb6bff
+title_bar.48 length 48
+  calls=40 crc=9bacbc94
+title_bar.49 length 49
+  calls=40 crc=59fb326c
+title_bar.50 length 50
+  calls=44 crc=f85859d4
+title_bar.51 length 51
+  calls=44 crc=168bdbc1
+title_bar.52 length 52
+    gfx_draw_res(0,98,-12,3,2)
+    gfx_draw_res(1,98,-4,3,2)
+    gfx_draw_res(2,98,4,3,2)
+    gfx_draw_res(2,98,12,3,2)
+    gfx_draw_res(3,98,20,3,2)
+    gfx_draw_res(4,98,28,3,2)
+    gfx_draw_res(2,98,36,3,2)
+    gfx_draw_res(4,98,44,3,2)
+    gfx_draw_res(3,98,52,3,2)
+    gfx_draw_res(2,98,60,3,2)
+    gfx_draw_res(3,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(4,98,84,3,2)
+    gfx_draw_res(4,98,92,3,2)
+    gfx_draw_res(4,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(2,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(2,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(2,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(2,98,196,3,2)
+    gfx_draw_res(4,98,204,3,2)
+    gfx_draw_res(4,98,212,3,2)
+    gfx_draw_res(4,98,220,3,2)
+    gfx_draw_res(4,98,228,3,2)
+    gfx_draw_res(1,98,236,3,2)
+    gfx_draw_res(2,98,244,3,2)
+    gfx_draw_res(2,98,252,3,2)
+    gfx_draw_res(2,98,260,3,2)
+    gfx_draw_res(2,98,268,3,2)
+    gfx_draw_res(4,98,276,3,2)
+    gfx_draw_res(2,98,284,3,2)
+    gfx_draw_res(4,98,292,3,2)
+    gfx_draw_res(3,98,300,3,2)
+    gfx_draw_res(2,98,308,3,2)
+    gfx_draw_res(1,98,316,3,2)
+    gfx_draw_res(5,98,324,3,2)
+    text_draw_centred(101,0,320,"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",1)
+  calls=44 crc=def4f885
+describe.-2 item -1 ident 1 text="" msg=0 calls=2 crc=fc8c83cc rand next=83
+describe.-1 item -1 ident 1 text="message active" msg=1 calls=15 crc=4a86fe25 rand next=109
+describe.0 item 0 ident 0 text="ITEM 0; <61>22" msg=0 calls=18 crc=1f7e21b2 rand next=162
+describe.1 item 1 ident 1 text="ITEM 1 +2; <61>122; <65> 30" msg=0 calls=29 crc=72707265 rand next=162
+describe.2 item 2 ident 0 text="ITEM 2; <64> -2; <61>12" msg=0 calls=29 crc=1bd56916 rand next=162
+describe.3 item 3 ident 1 text="ITEM 3 +2; <64> -2; <61>24; CHARGES: 3" msg=0 calls=37 crc=5bce1dbc rand next=162
+describe.4 item 4 ident 0 text="ITEM 4; <64> -4; <61>28" msg=0 calls=29 crc=6929416e rand next=162
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,60,3,2)
+    gfx_draw_res(3,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(2,98,84,3,2)
+    gfx_draw_res(2,98,92,3,2)
+    gfx_draw_res(4,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(3,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(3,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(3,98,204,3,2)
+    gfx_draw_res(4,98,212,3,2)
+    gfx_draw_res(2,98,220,3,2)
+    gfx_draw_res(4,98,228,3,2)
+    gfx_draw_res(1,98,236,3,2)
+    gfx_draw_res(4,98,244,3,2)
+    gfx_draw_res(5,98,252,3,2)
+    text_draw_centred(101,0,320,"ITEM 5 +1; <61>12; CHARGES: 30",1)
+    pf_ticks()
+describe.5 item 5 ident 1 text="ITEM 5 +1; <61>12; CHARGES: 30" msg=0 calls=30 crc=2c1fab01 rand next=162
+describe.6 item 6 ident 0 text="ITEM 6; <61>1" msg=0 calls=18 crc=d8b52559 rand next=162
+describe.7 item 7 ident 1 text="ITEM 7; <61>22.5; CHARGES: 15" msg=0 calls=30 crc=8ae9cbed rand next=162
+describe.8 item 8 ident 0 text="ITEM 8; <61>21.5" msg=0 calls=20 crc=93a23cd7 rand next=162
+describe.9 item 9 ident 1 text="ITEM 9 +3; <62> 5-8/3-24; <61>6; CHARGES: 3" msg=0 calls=41 crc=06c26f7d rand next=162
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(62)
+    res_string_get(61)
+    gfx_draw_res(0,98,52,3,2)
+    gfx_draw_res(2,98,60,3,2)
+    gfx_draw_res(4,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(3,98,84,3,2)
+    gfx_draw_res(2,98,92,3,2)
+    gfx_draw_res(3,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(3,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(3,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(3,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(2,98,172,3,2)
+    gfx_draw_res(2,98,180,3,2)
+    gfx_draw_res(2,98,188,3,2)
+    gfx_draw_res(2,98,196,3,2)
+    gfx_draw_res(4,98,204,3,2)
+    gfx_draw_res(2,98,212,3,2)
+    gfx_draw_res(3,98,220,3,2)
+    gfx_draw_res(4,98,228,3,2)
+    gfx_draw_res(1,98,236,3,2)
+    gfx_draw_res(3,98,244,3,2)
+    gfx_draw_res(2,98,252,3,2)
+describe.10 item 10 ident 0 text="ITEM 10; <62> 2-2/1-3; <61>19.5" msg=0 calls=33 crc=8c2cd321 rand next=162
+describe.11 item 11 ident 1 text="ITEM 11 +3; <62> 1-2/3-3; <61>29.5; CHARGES: 9" msg=0 calls=43 crc=d2cc3c64 rand next=162
+describe.12 item 12 ident 0 text="ITEM 12; <61>14" msg=0 calls=20 crc=139efa58 rand next=162
+describe.13 item 13 ident 1 text="ITEM 13 +2; <61>3.5; CHARGES: 6" msg=0 calls=32 crc=2bf13cff rand next=162
+describe.14 item 14 ident 0 text="ITEM 14; <61>69; <65> 100" msg=0 calls=29 crc=f91c50c7 rand next=162
+describe.15 item 15 ident 1 text="ITEM 15 +1; <64> -4; <61>20.5; CHARGES: 12" msg=0 calls=41 crc=4cdf2428 rand next=162
+describe.16 item 16 ident 0 text="ITEM 16; <64> -2; <61>7" msg=0 calls=29 crc=542f9a49 rand next=162
+describe.17 item 17 ident 1 text="ITEM 17 +3; <64> -1; <61>17.5; CHARGES: 21" msg=0 calls=41 crc=c3df6675 rand next=162
+describe.18 item 18 ident 0 text="ITEM 18; <61>1.5" msg=0 calls=20 crc=284bab10 rand next=162
+describe.19 item 19 ident 1 text="ITEM 19 +3; <61>7; CHARGES: 24" msg=0 calls=30 crc=8466a362 rand next=162
+describe.20 item 20 ident 0 text="ITEM 20; <61>16.5" msg=0 calls=20 crc=cd130806 rand next=162
+describe.21 item 21 ident 1 text="ITEM 21; <61>19; CHARGES: 12" msg=0 calls=28 crc=808cef10 rand next=162
+describe.22 item 22 ident 0 text="ITEM 22; <62> 5-11/4-18; <61>18.5" msg=0 calls=33 crc=3c6e56c2 rand next=162
+describe.23 item 23 ident 1 text="ITEM 23; <62> 5-9/3-19; <61>2.5; CHARGES: 12" msg=0 calls=41 crc=a40a205f rand next=162
+describe.24 item 24 ident 0 text="ITEM 24; <62> 6-24/2-6; <61>23" msg=0 calls=31 crc=2ced5c4a rand next=162
+describe.25 item 25 ident 1 text="ITEM 25 +1; <61>19.5; CHARGES: 3" msg=0 calls=32 crc=3e1a1846 rand next=162
+describe.26 item 26 ident 0 text="ITEM 26; <61>0.5" msg=0 calls=20 crc=6f38f8c9 rand next=162
+describe.27 item 27 ident 1 text="ITEM 27; <61>34; <65> 8" msg=0 calls=29 crc=1deee3dc rand next=162
+describe.28 item 28 ident 0 text="ITEM 28; <64> 0; <61>12.5" msg=0 calls=29 crc=be332ed0 rand next=162
+describe.29 item 29 ident 1 text="ITEM 29; <64> -3; <61>17; CHARGES: 36" msg=0 calls=37 crc=f680949e rand next=162
+describe.30 item 30 ident 0 text="ITEM 30; <64> -5; <61>12.5" msg=0 calls=29 crc=1e04c210 rand next=162
+describe.31 item 31 ident 1 text="ITEM 31; <61>22.5; CHARGES: 24" msg=0 calls=30 crc=5c22bb34 rand next=162
+describe.32 item 32 ident 0 text="ITEM 32; <61>0.5" msg=0 calls=20 crc=448aaba3 rand next=162
+describe.33 item 33 ident 1 text="ITEM 33; <61>15; CHARGES: 39" msg=0 calls=28 crc=fdca9f58 rand next=162
+describe.34 item 34 ident 0 text="ITEM 34; <61>4.5" msg=0 calls=20 crc=d982edea rand next=162
+describe.35 item 35 ident 1 text="ITEM 35; <62> 7-11/3-5; <61>9; CHARGES: 12" msg=0 calls=41 crc=76f23a61 rand next=162
+describe.36 item 36 ident 0 text="ITEM 36; <62> 4-25/2-11; <61>7.5" msg=0 calls=33 crc=3254bde8 rand next=162
+describe.37 item 37 ident 1 text="ITEM 37 +3; <62> 1-2/5-26; <61>3.5; CHARGES: 6" msg=0 calls=43 crc=75eb1d55 rand next=162
+describe.38 item 38 ident 0 text="ITEM 38; <61>6" msg=0 calls=18 crc=5a3d5698 rand next=162
+describe.39 item 39 ident 1 text="ITEM 39 +3; <61>16; CHARGES: 6" msg=0 calls=30 crc=9d712ff8 rand next=162
+describe.40 item 40 ident 0 text="ITEM 40; <61>33" msg=0 calls=20 crc=990406f6 rand next=162
+describe.41 item 41 ident 1 text="ITEM 41 +1; <64> -2; <61>23; CHARGES: 27" msg=0 calls=39 crc=dbdb0b8c rand next=162
+describe.42 item 42 ident 0 text="ITEM 42; <64> -5; <61>9.5" msg=0 calls=29 crc=6654dabc rand next=162
+describe.43 item 43 ident 1 text="ITEM 43 +3; <64> -5; <61>4; CHARGES: 15" msg=0 calls=39 crc=bf4323c8 rand next=162
+describe.44 item 44 ident 0 text="ITEM 44; <61>18" msg=0 calls=20 crc=fb84d8a0 rand next=162
+describe.45 item 45 ident 1 text="ITEM 45 +3; <61>14; CHARGES: 18" msg=0 calls=32 crc=1b906d72 rand next=162
+describe.46 item 46 ident 0 text="ITEM 46; <61>15.5" msg=0 calls=20 crc=aeacc4ce rand next=162
+describe.47 item 47 ident 1 text="ITEM 47 +1; <61>27; CHARGES: 3" msg=0 calls=30 crc=6f90ccee rand next=162
+describe.48 item 48 ident 0 text="ITEM 48; <62> 5-8/3-4; <61>1.5" msg=0 calls=31 crc=facd1cfd rand next=162
+describe.49 item 49 ident 1 text="ITEM 49; <62> 6-6/4-6; <61>3; CHARGES: 9" msg=0 calls=39 crc=fdc4f8db rand next=162
+describe.50 item 50 ident 0 text="ITEM 50; <62> 5-13/5-8; <61>21" msg=0 calls=31 crc=354d34ba rand next=162
+describe.51 item 51 ident 1 text="ITEM 51 +2; <61>12.5; CHARGES: 9" msg=0 calls=32 crc=237b2c51 rand next=162
+describe.52 item 52 ident 0 text="ITEM 52; <61>22" msg=0 calls=20 crc=fe32e197 rand next=162
+describe.53 item 53 ident 1 text="ITEM 53 +1; <61>39" msg=0 calls=22 crc=851737fe rand next=162
+describe.54 item 54 ident 0 text="ITEM 54; <64> -3; <61>6.5" msg=0 calls=29 crc=5fab1e33 rand next=162
+describe.55 item 55 ident 1 text="ITEM 55 +1; <64> -1; <61>5.5" msg=0 calls=29 crc=d0ffc913 rand next=162
+describe.56 item 56 ident 0 text="ITEM 56; <64> -4; <61>5.5" msg=0 calls=29 crc=a3b65dd2 rand next=162
+describe.57 item 57 ident 1 text="ITEM 57 +2; <61>3.5; CHARGES: 30" msg=0 calls=32 crc=0b1a47d6 rand next=162
+describe.58 item 58 ident 0 text="ITEM 58; <61>22.5" msg=0 calls=20 crc=06d9c722 rand next=162
+describe.59 item 59 ident 1 text="ITEM 59 +1; <61>23.5; CHARGES: 9" msg=0 calls=32 crc=0653102a rand next=162
+describe.60 item 60 ident 0 text="ITEM 60; <61>23.5" msg=0 calls=20 crc=f1f660cd rand next=162
+describe.61 item 61 ident 1 text="ITEM 61 +1; <62> 4-7/4-4; <61>20.5; CHARGES: 39" msg=0 calls=45 crc=c9d3ef0f rand next=162
+describe.62 item 62 ident 0 text="ITEM 62; <62> 3-15/2-5; <61>17" msg=0 calls=31 crc=908ff04a rand next=162
+describe.63 item 63 ident 1 text="ITEM 63; <62> 4-13/5-14; <61>2; CHARGES: 15" msg=0 calls=41 crc=6852bf53 rand next=162
+describe.64 item 64 ident 0 text="ITEM 64; <61>18.5" msg=0 calls=20 crc=07127c22 rand next=162
+describe.65 item 65 ident 1 text="ITEM 65 +2; <61>28.5; CHARGES: 27" msg=0 calls=32 crc=d51e0f7b rand next=162
+describe.66 item 66 ident 0 text="ITEM 66; <61>25" msg=0 calls=20 crc=c24ad235 rand next=162
+describe.67 item 67 ident 1 text="ITEM 67; <64> -5; <61>0; CHARGES: 33" msg=0 calls=35 crc=b192bc30 rand next=162
+describe.68 item 68 ident 0 text="ITEM 68; <64> -5; <61>13" msg=0 calls=29 crc=dac76d08 rand next=162
+describe.69 item 69 ident 1 text="ITEM 69; <64> -4; <61>2; CHARGES: 9" msg=0 calls=35 crc=f6d648d4 rand next=162
+describe.70 item 70 ident 0 text="ITEM 70; <61>10" msg=0 calls=20 crc=d6e54923 rand next=162
+describe.71 item 71 ident 1 text="ITEM 71 +2; <61>16; CHARGES: 6" msg=0 calls=30 crc=eb475ba8 rand next=162
+describe.72 item 72 ident 0 text="ITEM 72; <61>5" msg=0 calls=18 crc=d5a5662a rand next=162
+describe.73 item 73 ident 1 text="ITEM 73 +2; <61>1.5; CHARGES: 21" msg=0 calls=32 crc=d37f6005 rand next=162
+describe.74 item 74 ident 1 text="ITEM 74 +3; <62> 5-11/1-6; <61>5.5; CHARGES: 18" msg=0 calls=45 crc=7b04bae6 rand next=162
+describe.75 item 75 ident 1 text="ITEM 75 +3; <62> 1-2/2-6; <61>19" msg=0 calls=33 crc=70232dca rand next=162
+describe.76 item 76 ident 0 text="ITEM 76; <62> 2-14/2-6; <61>29" msg=0 calls=31 crc=57fd4f09 rand next=162
+describe.77 item 77 ident 1 text="ITEM 77; <61>18; CHARGES: 21" msg=0 calls=28 crc=a99be3c8 rand next=162
+describe.78 item 78 ident 0 text="ITEM 78; <61>15.5" msg=0 calls=20 crc=b4a94cee rand next=162
+describe.79 item 79 ident 1 text="ITEM 79 +1; <61>6.5; <65> 8" msg=0 calls=29 crc=1b3c6723 rand next=162
+describe.80 item 80 ident 0 text="ITEM 80; <64> -1; <61>23" msg=0 calls=29 crc=66f283de rand next=162
+describe.81 item 81 ident 1 text="ITEM 81 +2; <64> -3; <61>20; CHARGES: 18" msg=0 calls=39 crc=cae9e18d rand next=162
+describe.82 item 82 ident 0 text="ITEM 82; <64> -4; <61>13.5" msg=0 calls=29 crc=a9ed8169 rand next=162
+describe.83 item 83 ident 1 text="ITEM 83 +2; <61>1.5; CHARGES: 3" msg=0 calls=32 crc=cf1be09f rand next=162
+describe.84 item 84 ident 0 text="ITEM 84; <61>6" msg=0 calls=18 crc=76c640fa rand next=162
+describe.85 item 85 ident 1 text="ITEM 85 +1; <61>17.5; CHARGES: 6" msg=0 calls=32 crc=5d51169b rand next=162
+describe.86 item 86 ident 0 text="ITEM 86; <61>1.5" msg=0 calls=20 crc=b5c51b31 rand next=162
+describe.87 item 87 ident 1 text="ITEM 87; <62> 5-7/3-7; <61>10.5; CHARGES: 18" msg=0 calls=41 crc=6cb010c0 rand next=162
+describe.88 item 88 ident 0 text="ITEM 88; <62> 2-3/4-14; <61>22.5" msg=0 calls=33 crc=e9b85397 rand next=162
+describe.89 item 89 ident 1 text="ITEM 89 +3; <62> 5-13/1-6; <61>22.5; CHARGES: 6" msg=0 calls=45 crc=2ad8fad0 rand next=162
+describe.90 item 90 ident 0 text="ITEM 90; <61>14.5" msg=0 calls=20 crc=7b9cfc19 rand next=162
+describe.91 item 91 ident 1 text="ITEM 91; <61>1.5; CHARGES: 39" msg=0 calls=30 crc=038f92a8 rand next=162
+describe.92 item 92 ident 0 text="ITEM 92; <61>36.5; <65> 100" msg=0 calls=29 crc=12784de1 rand next=162
+describe.93 item 93 ident 1 text="ITEM 93 +2; <64> -2; <61>25.5; CHARGES: 27" msg=0 calls=41 crc=f1a0e529 rand next=162
+describe.94 item 94 ident 0 text="ITEM 94; <64> -1; <61>14" msg=0 calls=29 crc=72feeebf rand next=162
+describe.95 item 95 ident 1 text="ITEM 95; <64> 0; <61>1.5; CHARGES: 3" msg=0 calls=35 crc=108462e0 rand next=162
+describe.96 item 96 ident 0 text="ITEM 96; <61>4" msg=0 calls=18 crc=b25060ca rand next=162
+describe.97 item 97 ident 1 text="ITEM 97 +2; <61>24.5; CHARGES: 30" msg=0 calls=32 crc=56f9991e rand next=162
+describe.98 item 98 ident 0 text="ITEM 98; <61>23.5" msg=0 calls=20 crc=cca7c354 rand next=162
+describe.99 item 99 ident 1 text="ITEM 99 +3; <61>23; CHARGES: 27" msg=0 calls=32 crc=af36fc60 rand next=162
+describe.100 item 100 ident 0 text="ITEM 100; <62> 4-4/4-12; <61>9.5" msg=0 calls=33 crc=0c429294 rand next=162
+describe.101 item 101 ident 1 text="ITEM 101 +2; <62> 3-11/2-6; <61>28" msg=0 calls=35 crc=08abea7d rand next=162
+describe.102 item 102 ident 0 text="ITEM 102; <62> 3-7/2-16; <61>16" msg=0 calls=33 crc=bf849f22 rand next=162
+describe.103 item 103 ident 1 text="ITEM 103; <61>25.5; CHARGES: 30" msg=0 calls=32 crc=a08c6ad6 rand next=162
+describe.104 item 104 ident 0 text="ITEM 104; <61>23.5" msg=0 calls=22 crc=80ffcb33 rand next=162
+describe.105 item 105 ident 1 text="ITEM 105; <61>192.5" msg=0 calls=22 crc=4aae92d0 rand next=162
+describe.106 item 106 ident 0 text="ITEM 106; <64> -4; <61>16" msg=0 calls=29 crc=30c57f05 rand next=162
+describe.107 item 107 ident 1 text="ITEM 107 +2; <64> -5; <61>5.5; CHARGES: 27" msg=0 calls=41 crc=9debe905 rand next=162
+describe.108 item 108 ident 0 text="ITEM 108; <64> -2; <61>22" msg=0 calls=29 crc=c211407e rand next=162
+describe.109 item 109 ident 1 text="ITEM 109 +3; <61>8.5" msg=0 calls=22 crc=706ac4aa rand next=162
+describe.110 item 110 ident 0 text="ITEM 110; <61>22" msg=0 calls=20 crc=238f7878 rand next=162
+describe.111 item 111 ident 1 text="ITEM 111 +1; <61>1.5; CHARGES: 3" msg=0 calls=32 crc=3256409c rand next=162
+describe.112 item 112 ident 0 text="ITEM 112; <61>11.5" msg=0 calls=22 crc=b4a1b447 rand next=162
+describe.113 item 113 ident 1 text="ITEM 113; <62> 6-34/2-3; <61>22; CHARGES: 12" msg=0 calls=41 crc=4d6b1e4c rand next=162
+describe.114 item 114 ident 0 text="ITEM 114; <62> 2-2/4-28; <61>1" msg=0 calls=31 crc=4d8ea56c rand next=162
+describe.115 item 115 ident 1 text="ITEM 115 +3; <62> 4-12/4-4; <61>0; CHARGES: 18" msg=0 calls=43 crc=228f20fd rand next=162
+describe.116 item 116 ident 0 text="ITEM 116; <61>0" msg=0 calls=20 crc=b3850d59 rand next=162
+describe.117 item 117 ident 1 text="ITEM 117 +3; <61>29.5; CHARGES: 12" msg=0 calls=34 crc=ccaf9280 rand next=162
+describe.118 item 118 ident 0 text="ITEM 118; <61>17; <65> 8" msg=0 calls=29 crc=0e251403 rand next=162
+describe.119 item 119 ident 1 text="ITEM 119; <64> 0; <61>19; CHARGES: 33" msg=0 calls=37 crc=b8aee043 rand next=162
+describe.120 item 120 ident 0 text="ITEM 120; <64> -4; <61>1.5" msg=0 calls=29 crc=2f7d33f9 rand next=162
+describe.121 item 121 ident 1 text="ITEM 121; <64> -1; <61>17.5; CHARGES: 39" msg=0 calls=39 crc=28251667 rand next=162
+describe.122 item 122 ident 0 text="ITEM 122; <61>14" msg=0 calls=20 crc=6a3ed155 rand next=162
+describe.123 item 123 ident 1 text="ITEM 123 +3; <61>21.5; CHARGES: 3" msg=0 calls=32 crc=e65aac91 rand next=162
+describe.124 item 124 ident 0 text="ITEM 124; <61>17" msg=0 calls=20 crc=91866ac3 rand next=162
+describe.125 item 125 ident 1 text="ITEM 125; <61>24.5; CHARGES: 12" msg=0 calls=32 crc=085a0a30 rand next=162
+describe.126 item 126 ident 0 text="ITEM 126; <62> 4-12/3-7; <61>17" msg=0 calls=33 crc=e0cbfc9e rand next=162
+describe.127 item 127 ident 1 text="ITEM 127; <62> 5-11/2-9; <61>19.5" msg=0 calls=33 crc=74810d3f rand next=162
+describe.128 item 128 ident 0 text="ITEM 128; <62> 3-13/1-5; <61>26" msg=0 calls=33 crc=0245c261 rand next=162
+describe.129 item 129 ident 1 text="ITEM 129 +1; <61>18.5; CHARGES: 12" msg=0 calls=34 crc=57b9f66e rand next=162
+describe.130 item 130 ident 0 text="ITEM 130; <61>25.5" msg=0 calls=22 crc=d9523943 rand next=162
+describe.131 item 131 ident 1 text="ITEM 131; <61>34.5" msg=0 calls=22 crc=f8a51993 rand next=162
+describe.132 item 132 ident 0 text="ITEM 132; <64> -5; <61>3" msg=0 calls=29 crc=9243ff42 rand next=162
+describe.133 item 133 ident 1 text="ITEM 133; <64> -3; <61>24; CHARGES: 12" msg=0 calls=37 crc=4ff8313a rand next=162
+describe.134 item 134 ident 0 text="ITEM 134; <64> 0; <61>19" msg=0 calls=29 crc=607004bc rand next=162
+describe.135 item 135 ident 1 text="ITEM 135 +1; <61>28.5; CHARGES: 6" msg=0 calls=32 crc=2a86ff3c rand next=162
+describe.136 item 136 ident 0 text="ITEM 136; <61>16.5" msg=0 calls=22 crc=d48f9830 rand next=162
+describe.137 item 137 ident 1 text="ITEM 137; <61>28.5; CHARGES: 39" msg=0 calls=32 crc=b18a5581 rand next=162
+describe.138 item 138 ident 0 text="ITEM 138; <61>3.5" msg=0 calls=20 crc=6fe09cad rand next=162
+describe.139 item 139 ident 1 text="ITEM 139 +1; <62> 3-17/3-3; <61>24" msg=0 calls=35 crc=61e0f6b7 rand next=162
+describe.140 item 140 ident 0 text="ITEM 140; <62> 6-15/5-8; <61>19.5" msg=0 calls=33 crc=a5baacdb rand next=162
+describe.141 item 141 ident 1 text="ITEM 141 +2; <62> 5-8/3-5; <61>3.5" msg=0 calls=35 crc=3087206f rand next=162
+describe.142 item 142 ident 0 text="ITEM 142; <61>4.5" msg=0 calls=20 crc=2c6afaa7 rand next=162
+describe.143 item 143 ident 1 text="ITEM 143 +1; <61>6; CHARGES: 27" msg=0 calls=32 crc=bef33724 rand next=162
+describe.144 item 144 ident 0 text="ITEM 144; <61>28.5; <65> 255" msg=0 calls=29 crc=db1b79ff rand next=162
+describe.145 item 145 ident 1 text="ITEM 145; <64> -5; <61>11.5; CHARGES: 6" msg=0 calls=39 crc=cffd66ac rand next=162
+describe.146 item 146 ident 0 text="ITEM 146; <64> -3; <61>7" msg=0 calls=29 crc=93068285 rand next=162
+describe.147 item 147 ident 1 text="ITEM 147; <64> -1; <61>8" msg=0 calls=29 crc=3547239c rand next=162
+describe.148 item 148 ident 0 text="ITEM 148; <61>15.5" msg=0 calls=22 crc=0d1e7df8 rand next=162
+describe.149 item 149 ident 1 text="ITEM 149 +1; <61>22; CHARGES: 30" msg=0 calls=32 crc=a4d3d614 rand next=162
+describe.150 item 150 ident 0 text="ITEM 150; <61>2" msg=0 calls=20 crc=ebcfe420 rand next=162
+describe.151 item 151 ident 1 text="ITEM 151; <61>11.5; CHARGES: 3" msg=0 calls=30 crc=042fa41e rand next=162
+describe.152 item 152 ident 0 text="ITEM 152; <62> 4-6/1-8; <61>12.5" msg=0 calls=33 crc=0e4527f9 rand next=162
+describe.153 item 153 ident 1 text="ITEM 153 +1; <62> 2-5/4-18; <61>13; CHARGES: 9" msg=0 calls=43 crc=e39ce464 rand next=162
+describe.154 item 154 ident 0 text="ITEM 154; <62> 6-24/1-2; <61>28.5" msg=0 calls=33 crc=a28d15a6 rand next=162
+describe.155 item 155 ident 1 text="ITEM 155; <61>20; CHARGES: 15" msg=0 calls=30 crc=3c1a6e14 rand next=162
+describe.156 item 156 ident 0 text="ITEM 156; <61>12.5" msg=0 calls=22 crc=79dc6f51 rand next=162
+describe.157 item 157 ident 1 text="ITEM 157 +2; <61>14; <65> 100" msg=0 calls=31 crc=fc6be612 rand next=162
+describe.158 item 158 ident 0 text="ITEM 158; <64> -5; <61>15" msg=0 calls=29 crc=855c7539 rand next=162
+describe.159 item 159 ident 1 text="ITEM 159 +3; <64> -1; <61>0; CHARGES: 39" msg=0 calls=39 crc=ade84e05 rand next=162
+describe.160 item 160 ident 0 text="ITEM 160; <64> -1; <61>20" msg=0 calls=29 crc=2d580552 rand next=162
+describe.161 item 161 ident 1 text="ITEM 161; <61>6; CHARGES: 3" msg=0 calls=28 crc=863b5ebf rand next=162
+describe.162 item 162 ident 0 text="ITEM 162; <61>16.5" msg=0 calls=22 crc=41d6bc15 rand next=162
+describe.163 item 163 ident 1 text="ITEM 163 +3; <61>24; CHARGES: 33" msg=0 calls=32 crc=2d210ca8 rand next=162
+describe.164 item 164 ident 0 text="ITEM 164; <61>10" msg=0 calls=20 crc=fd03fad2 rand next=162
+describe.165 item 165 ident 1 text="ITEM 165 +3; <62> 5-19/2-16; <61>3; CHARGES: 15" msg=0 calls=45 crc=42940442 rand next=162
+describe.166 item 166 ident 0 text="ITEM 166; <62> 2-7/3-12; <61>14.5" msg=0 calls=33 crc=c73697f8 rand next=162
+describe.167 item 167 ident 1 text="ITEM 167 +1; <62> 3-10/2-16; <61>16.5; CHARGES: 9" msg=0 calls=45 crc=7a90a02f rand next=162
+describe.168 item 168 ident 0 text="ITEM 168; <61>15.5" msg=0 calls=22 crc=23d650e8 rand next=162
+describe.169 item 169 ident 1 text="ITEM 169 +2; <61>17.5; CHARGES: 30" msg=0 calls=34 crc=4cb1925f rand next=162
+describe.170 item 170 ident 0 text="ITEM 170; <61>6" msg=0 calls=20 crc=4b0af50e rand next=162
+describe.171 item 171 ident 1 text="ITEM 171 +3; <64> -4; <61>18; CHARGES: 9" msg=0 calls=39 crc=0a2cf8c9 rand next=162
+describe.172 item 172 ident 0 text="ITEM 172; <64> -3; <61>13" msg=0 calls=29 crc=6ecf825a rand next=162
+describe.173 item 173 ident 1 text="ITEM 173 +1; <64> 0; <61>28.5" msg=0 calls=31 crc=39346c86 rand next=162
+describe.174 item 174 ident 0 text="ITEM 174; <61>11" msg=0 calls=20 crc=76c46a16 rand next=162
+describe.175 item 175 ident 1 text="ITEM 175; <61>10.5; CHARGES: 24" msg=0 calls=32 crc=8e704e03 rand next=162
+describe.176 item 176 ident 0 text="ITEM 176; <61>25.5" msg=0 calls=22 crc=3938bb72 rand next=162
+describe.177 item 177 ident 1 text="ITEM 177 +2; <61>8; CHARGES: 24" msg=0 calls=32 crc=e8be85de rand next=162
+describe.178 item 178 ident 0 text="ITEM 178; <62> 5-9/5-26; <61>11" msg=0 calls=33 crc=08510e75 rand next=162
+describe.179 item 179 ident 1 text="ITEM 179 +3; <62> 2-9/2-10; <61>16.5; CHARGES: 15" msg=0 calls=45 crc=4197dced rand next=162
+describe.180 item 180 ident 0 text="ITEM 180; <62> 5-9/3-30; <61>26.5" msg=0 calls=33 crc=29b781db rand next=162
+describe.181 item 181 ident 1 text="ITEM 181 +3; <61>4.5; CHARGES: 30" msg=0 calls=32 crc=d0af3e7a rand next=162
+describe.182 item 182 ident 0 text="ITEM 182; <61>14" msg=0 calls=20 crc=0832de3e rand next=162
+describe.183 item 183 ident 1 text="ITEM 183 +1; <61>57" msg=0 calls=22 crc=ca79df68 rand next=162
+describe.184 item 184 ident 0 text="ITEM 184; <64> -3; <61>28.5" msg=0 calls=29 crc=d2f9fb9c rand next=162
+describe.185 item 185 ident 1 text="ITEM 185 +3; <64> 0; <61>8" msg=0 calls=29 crc=87a0d0bb rand next=162
+describe.186 item 186 ident 0 text="ITEM 186; <64> 0; <61>18" msg=0 calls=29 crc=b8bb2be2 rand next=162
+describe.187 item 187 ident 1 text="ITEM 187 +1; <61>10.5; CHARGES: 33" msg=0 calls=34 crc=b65b62f7 rand next=162
+describe.188 item 188 ident 0 text="ITEM 188; <61>24.5" msg=0 calls=22 crc=cf418717 rand next=162
+describe.189 item 189 ident 1 text="ITEM 189; <61>25; CHARGES: 36" msg=0 calls=30 crc=fa90f2f4 rand next=162
+describe.190 item 190 ident 0 text="ITEM 190; <61>0" msg=0 calls=20 crc=70ccc848 rand next=162
+describe.191 item 191 ident 1 text="ITEM 191 +1; <62> 4-16/3-5; <61>1; CHARGES: 30" msg=0 calls=43 crc=09701a6c rand next=162
+describe.192 item 192 ident 0 text="ITEM 192; <62> 5-19/2-10; <61>1" msg=0 calls=33 crc=f40398cb rand next=162
+describe.193 item 193 ident 1 text="ITEM 193 +2; <62> 5-9/4-22; <61>13.5; CHARGES: 24" msg=0 calls=45 crc=b752aedb rand next=162
+describe.194 item 194 ident 0 text="ITEM 194; <61>28.5" msg=0 calls=22 crc=cd72ff88 rand next=162
+describe.195 item 195 ident 1 text="ITEM 195; <61>23.5" msg=0 calls=22 crc=f85065de rand next=162
+describe.196 item 196 ident 0 text="ITEM 196; <61>15.5; <65> 8" msg=0 calls=29 crc=b564ab36 rand next=162
+describe.197 item 197 ident 1 text="ITEM 197; <64> -4; <61>22" msg=0 calls=29 crc=0158d4aa rand next=162
+describe.198 item 198 ident 0 text="ITEM 198; <64> -5; <61>19" msg=0 calls=29 crc=c08de4ff rand next=162
+describe.199 item 199 ident 1 text="ITEM 199 +3; <64> 0; <61>8.5; CHARGES: 6" msg=0 calls=39 crc=faa0472c rand next=162
+describe.200 item 74 ident 1 text="ITEM 74 +3; <62> 5-11/1-6; <61>5.5; CHARGES: 18" msg=0 calls=45 crc=7b04bae6 rand next=162
+ac_badge.0.0 status 8000
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"22",0)
+  calls=4 crc=8016aaa8
+portrait_box.0.0 status 8000 hp 59/11
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2007,1,tint row 0)
+    pf_video_fill_rect(16,47,80,4,27)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"22",0)
+    gfx_draw_res(0,42,68,19,2)
+  calls=9 crc=d6da04d1
+character_sheet.0.0
+    gfx_draw_res(0,69,56,36,2)
+    res_string_get(58)
+    text_draw_centred(294,0,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,0,80,"<59>",1)
+    res_string_get(21)
+    text_draw_centred(123,0,80,"<21>",1)
+    res_string_get(60)
+    text_draw_centred(136,0,80,"<60>  8",1)
+    res_string_get(32)
+    text_draw_centred(149,0,80,"<32>",1)
+    res_string_get(20)
+    res_string_get(27)
+    text_draw_centred(162,0,80,"<20> <27>",1)
+    res_string_get(47)
+    text_draw_at(184,12,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,12,"<48>",1)
+    res_string_get(49)
+    text_draw_at(208,12,"<49>",1)
+    res_string_get(50)
+    text_draw_at(220,12,"<50>",1)
+    res_string_get(51)
+    text_draw_at(232,12,"<51>",1)
+    res_string_get(52)
+    text_draw_at(244,12,"<52>",1)
+    res_get(1,0) -> res1
+    gfx_remap_picture(crc=60c63efd,0)
+    text_draw_right(184,44,"10",1)
+    text_draw_right(196,44,"11",1)
+    text_draw_right(208,44,"14",1)
+    text_draw_right(220,44,"08",1)
+    text_draw_right(232,44,"10",1)
+    text_draw_right(244,44,"14",1)
+    res_get(1,0) -> res1
+    gfx_remap_picture(crc=f7424e87,0)
+    text_draw_right(184,67,"09",1)
+    text_draw_right(196,67,"10",1)
+    text_draw_right(208,67,"17",1)
+    text_draw_right(220,67,"14",1)
+    text_draw_right(232,67,"11",1)
+    text_draw_right(244,67,"16",1)
+    res_string_get(54)
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(260,0,80,"<54> 22",1)
+    res_string_get(57)
+    res_string_get(57)
+    text_draw_at(274,10,"<57> ",1)
+    text_set_colour(crc=29058c73)
+    text_draw_string("59",1)
+    text_set_colour(null)
+    text_draw_string("/",1)
+    text_draw_string("11",1)
+    res_string_get(21)
+    text_draw_right(320,34,"<21>",1)
+    text_draw_right(373,34,"<21>",1)
+    text_draw_right(320,67,"41442",1)
+    text_draw_right(373,67,"208558",1)
+  textbuf crc=3eb2aec4
+  calls=58 crc=f1330320
+paper_doll.0.0 race medium 5
+    gfx_draw_resource_picture(114,0,5,2)
+    gfx_draw_res(0,114,0,25816,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+  calls=10 crc=2d2df8c2
+pack_grid.0.0
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,295,0,9,1)
+    gfx_draw_res(0,295,0,9,1)
+    gfx_draw_res(0,297,59,10,1)
+    gfx_draw_res(0,331,5,19,1)
+    gfx_draw_res(0,331,41,27,1)
+    gfx_draw_res(0,295,0,9,1)
+    gfx_draw_res(0,365,5,37,1)
+    gfx_draw_res(0,365,41,17,1)
+    gfx_draw_resource_picture(114,0,5,2)
+    gfx_draw_res(0,114,0,25816,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,63,1000,1)
+    gfx_mirror_sprite(0,res0)
+  calls=24 crc=8570d6b8
+ac_badge.0.1 status 1f00
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,56,14,"24",0)
+  calls=5 crc=ad820c16
+portrait_box.0.1 status 1f00 hp 18/58
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,3,2058,1,tint row 1)
+    pf_video_fill_rect(53,47,43,4,67)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,56,14,"24",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,42,56,18,2)
+  calls=11 crc=e33a4b2e
+character_sheet.0.1
+  textbuf crc=91f58b98
+  calls=71 crc=508dc803
+paper_doll.0.1 race medium 0
+    gfx_draw_resource_picture(114,0,5,2)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,0,1)
+    gfx_draw_res(0,114,0,1000,1)
+  calls=12 crc=80c2549a
+pack_grid.0.1
+  calls=26 crc=5c7b29e2
+ac_badge.0.2 status 0001
+  calls=4 crc=b632a4fa
+portrait_box.0.2 status 0001 hp 36/56
+  calls=9 crc=b0e60086
+character_sheet.0.2
+  textbuf crc=f1d304f1
+  calls=58 crc=60552fca
+paper_doll.0.2 race medium 1
+  calls=14 crc=f56f1b8a
+pack_grid.0.2
+  calls=31 crc=12de19e2
+ac_badge.0.3 status 4100
+  calls=4 crc=d5ff92d2
+portrait_box.0.3 status 4100 hp 20/26
+  calls=9 crc=8363b6b5
+character_sheet.0.3
+  textbuf crc=91f58b98
+  calls=64 crc=12cf6a8f
+paper_doll.0.3 race medium 3
+  calls=11 crc=e0e2f513
+pack_grid.0.3
+  calls=26 crc=a059ee91
+ac_badge.1.0 status 1f00
+  calls=5 crc=f2872e7e
+portrait_box.1.0 status 1f00 hp 2/19
+  calls=11 crc=8ba854dc
+character_sheet.1.0
+  textbuf crc=0c654542
+  calls=71 crc=f472eb09
+paper_doll.1.0 race medium 0
+  calls=12 crc=f2d207da
+pack_grid.1.0
+  calls=27 crc=99a44204
+ac_badge.1.1 status 0001
+  calls=4 crc=16092d9f
+portrait_box.1.1 status 0001 hp 57/29
+  calls=9 crc=2ad21a7a
+character_sheet.1.1
+  textbuf crc=e3196a50
+  calls=58 crc=19ec0f74
+paper_doll.1.1 race medium 0
+  calls=11 crc=9b6d4818
+pack_grid.1.1
+  calls=21 crc=a897c325
+ac_badge.1.2 status 4100
+  calls=5 crc=577a57a0
+portrait_box.1.2 status 4100 hp 48/50
+  calls=10 crc=979a6f7d
+character_sheet.1.2
+  textbuf crc=b1e80ebf
+  calls=65 crc=3e12bf24
+paper_doll.1.2 race medium 1
+  calls=13 crc=e7a4d9ab
+pack_grid.1.2
+  calls=26 crc=e01afb2a
+ac_badge.1.3 status 0200
+  calls=3 crc=7335127f
+portrait_box.1.3 status 0200 hp 13/67
+  calls=9 crc=307ee2f1
+character_sheet.1.3
+  textbuf crc=4c5e4f0c
+  calls=63 crc=e93f08f3
+paper_doll.1.3 race medium 0
+  calls=7 crc=131747fe
+pack_grid.1.3
+  calls=17 crc=60f3d707
+ac_badge.2.0 status 0001
+  calls=5 crc=523ba179
+portrait_box.2.0 status 0001 hp 16/38
+  calls=10 crc=167bc595
+character_sheet.2.0
+  textbuf crc=6c43ca2b
+  calls=59 crc=45c90b6e
+paper_doll.2.0 race medium 2
+  calls=8 crc=ad58286b
+pack_grid.2.0
+  calls=24 crc=0b34d239
+ac_badge.2.1 status 4100
+  calls=5 crc=8f42dae0
+portrait_box.2.1 status 4100 hp 57/62
+  calls=10 crc=59a70c89
+character_sheet.2.1
+  textbuf crc=b1e80ebf
+  calls=65 crc=39dccc60
+paper_doll.2.1 race medium 2
+  calls=11 crc=e78f2095
+pack_grid.2.1
+  calls=24 crc=9f24ad8f
+ac_badge.2.2 status 0200
+  calls=5 crc=b1985e86
+portrait_box.2.2 status 0200 hp 12/13
+  calls=11 crc=efa698ff
+character_sheet.2.2
+  textbuf crc=c304ef77
+  calls=65 crc=976ae07a
+paper_doll.2.2 race medium 1
+  calls=10 crc=190c2cb1
+pack_grid.2.2
+  calls=24 crc=203b013b
+ac_badge.2.3 status 0000
+  calls=5 crc=9841b718
+portrait_box.2.3 status 0000 hp 60/16
+  calls=10 crc=d0fb9d0c
+character_sheet.2.3
+  textbuf crc=3eb2aec4
+  calls=65 crc=51f0744c
+paper_doll.2.3 race medium 2
+  calls=6 crc=442cb4cf
+pack_grid.2.3
+  calls=22 crc=8910e969
+ac_badge.3.0 status 4100
+  calls=5 crc=76b58aa6
+portrait_box.3.0 status 4100 hp 22/17
+  calls=10 crc=2b747400
+character_sheet.3.0
+  textbuf crc=a322601e
+  calls=65 crc=11bc8f4f
+paper_doll.3.0 race medium 5
+  calls=13 crc=052bfb28
+pack_grid.3.0
+  calls=24 crc=86898985
+ac_badge.3.1 status 0200
+  calls=5 crc=1946b9de
+portrait_box.3.1 status 0200 hp 6/57
+  calls=11 crc=f840095c
+character_sheet.3.1
+  textbuf crc=4c5e4f0c
+  calls=65 crc=add8d9b1
+paper_doll.3.1 race medium 1
+  calls=16 crc=fdce1fe6
+pack_grid.3.1
+  calls=29 crc=6a75bc56
+ac_badge.3.2 status 0000
+  calls=5 crc=06ee68ea
+portrait_box.3.2 status 0000 hp 12/31
+  calls=10 crc=41a62368
+character_sheet.3.2
+  textbuf crc=b1e80ebf
+  calls=65 crc=619d5440
+paper_doll.3.2 race medium 0
+  calls=18 crc=bc94ec80
+pack_grid.3.2
+  calls=30 crc=17d67b02
+ac_badge.3.3 status 0100
+  calls=5 crc=1340e49e
+portrait_box.3.3 status 0100 hp 5/29
+  calls=11 crc=9d97b7e8
+character_sheet.3.3
+  textbuf crc=f1d304f1
+  calls=59 crc=f4bd7f6c
+paper_doll.3.3 race medium 0
+  calls=17 crc=a4c9a2c8
+pack_grid.3.3
+  calls=27 crc=d95e4723
+ac_badge.4.0 status 0200
+  calls=3 crc=43cf927b
+portrait_box.4.0 status 0200 hp 42/40
+  calls=9 crc=818a01ed
+character_sheet.4.0
+  textbuf crc=c304ef77
+  calls=63 crc=da4e93d0
+paper_doll.4.0 race medium 1
+  calls=14 crc=f56f1b8a
+pack_grid.4.0
+  calls=23 crc=05884eaa
+ac_badge.4.1 status 0000
+  calls=5 crc=b28e1c2b
+portrait_box.4.1 status 0000 hp 64/48
+  calls=10 crc=5540e367
+character_sheet.4.1
+  textbuf crc=3eb2aec4
+  calls=65 crc=09f24007
+paper_doll.4.1 race medium 3
+  calls=12 crc=6b0cd7b3
+pack_grid.4.1
+  calls=28 crc=92d007fe
+ac_badge.4.2 status 0100
+  calls=4 crc=e6ff3549
+portrait_box.4.2 status 0100 hp 62/16
+  calls=10 crc=39465c2e
+character_sheet.4.2
+  textbuf crc=a322601e
+  calls=58 crc=adc45e43
+paper_doll.4.2 race medium 3
+  calls=14 crc=1dc4644e
+pack_grid.4.2
+  calls=27 crc=fe651ff4
+ac_badge.4.3 status 4000
+  calls=4 crc=983733d9
+portrait_box.4.3 status 4000 hp 42/40
+  calls=8 crc=1c1f2a08
+character_sheet.4.3
+  textbuf crc=3eb2aec4
+  calls=70 crc=f1023027
+paper_doll.4.3 race medium 3
+  calls=9 crc=6203ff70
+pack_grid.4.3
+  calls=26 crc=4adf492f
+ac_badge.5.0 status 0000
+  calls=5 crc=f2872e7e
+portrait_box.5.0 status 0000 hp 45/47
+  calls=10 crc=504e3030
+character_sheet.5.0
+  textbuf crc=7e89a48a
+  calls=65 crc=28a0b834
+paper_doll.5.0 race medium 2
+  calls=12 crc=456d77bd
+pack_grid.5.0
+  calls=24 crc=c7952d70
+ac_badge.5.1 status 0100
+  calls=5 crc=ffb74a76
+portrait_box.5.1 status 0100 hp 52/21
+  calls=11 crc=b994221c
+character_sheet.5.1
+  textbuf crc=3eb2aec4
+  calls=59 crc=854a3c4c
+paper_doll.5.1 race medium 4
+  calls=7 crc=6c247629
+pack_grid.5.1
+  calls=21 crc=87513571
+ac_badge.5.2 status 4000
+  calls=5 crc=7b34bc50
+portrait_box.5.2 status 4000 hp 16/30
+  calls=9 crc=36423fbc
+character_sheet.5.2
+  textbuf crc=6c43ca2b
+  calls=71 crc=d1177ef5
+paper_doll.5.2 race medium 3
+  calls=12 crc=9ba4180a
+pack_grid.5.2
+  calls=28 crc=9f4bc409
+ac_badge.5.3 status 8000
+  calls=5 crc=3bcc7953
+portrait_box.5.3 status 8000 hp 18/66
+  calls=10 crc=0a5cdfec
+character_sheet.5.3
+  textbuf crc=0c654542
+  calls=59 crc=90b7294f
+paper_doll.5.3 race medium 1
+  calls=9 crc=1053c043
+pack_grid.5.3
+  calls=21 crc=61d0dc6c
+show_item_cursor.0 sprite 0 flag 0 page 0
+    gfx_page_show_with_item(0,0,0)
+  event=0 page=1
+  calls=1 crc=3735793e
+show_item_cursor_rect.0 sprite 0
+    gfx_page_copy_region_with_item(0,0,0,10,20,30,40)
+  event=0 page=1
+  calls=1 crc=e1b257ea
+show_item_cursor.1 sprite 166 flag 3 page 1
+    gfx_page_show_with_item(1,166,3)
+  event=0 page=0
+  calls=1 crc=e0710895
+show_item_cursor_rect.1 sprite 166
+    gfx_page_copy_region_with_item(1,166,3,11,20,30,41)
+  event=0 page=0
+  calls=1 crc=4080bdeb
+show_item_cursor.2 sprite 167 flag 6 page 0
+    gfx_page_show_with_item(0,167,6)
+  event=58 page=1
+  calls=1 crc=cca1f78d
+show_item_cursor_rect.2 sprite 167
+    gfx_page_copy_region_with_item(0,167,6,12,20,30,42)
+  event=58 page=1
+  calls=1 crc=1ea32714
+show_item_cursor.3 sprite 176 flag 9 page 1
+    gfx_page_show_with_item(1,176,9)
+  event=58 page=0
+  calls=1 crc=26ba5ee6
+show_item_cursor_rect.3 sprite 176
+    gfx_page_copy_region_with_item(1,176,9,13,20,30,43)
+  event=58 page=0
+  calls=1 crc=27623ced
+show_item_cursor.4 sprite 201 flag 12 page 0
+    gfx_page_show_with_item(0,201,12)
+  event=58 page=1
+  calls=1 crc=b3238be0
+show_item_cursor_rect.4 sprite 201
+    gfx_page_copy_region_with_item(0,201,12,14,20,30,44)
+  event=58 page=1
+  calls=1 crc=b114ff07
+show_item_cursor.5 sprite 202 flag 15 page 1
+    gfx_page_show_with_item(1,202,15)
+  event=0 page=0
+  calls=1 crc=df3a84f5
+show_item_cursor_rect.5 sprite 202
+    gfx_page_copy_region_with_item(1,202,15,15,20,30,45)
+  event=0 page=0
+  calls=1 crc=4ddc6fe7
+show_item_cursor.6 sprite 4294967295 flag 18 page 0
+    gfx_page_show_with_item(0,-1,18)
+  event=0 page=1
+  calls=1 crc=ce073554
+show_item_cursor_rect.6 sprite 4294967295
+    gfx_page_copy_region_with_item(0,-1,18,16,20,30,46)
+  event=0 page=1
+  calls=1 crc=a8cc7c6b
+show_item_cursor.7 sprite 5 flag 21 page 1
+    gfx_page_show_with_item(1,5,21)
+  event=0 page=0
+  calls=1 crc=7349f3da
+show_item_cursor_rect.7 sprite 5
+    gfx_page_copy_region_with_item(1,5,21,17,20,30,47)
+  event=0 page=0
+  calls=1 crc=82d33797
+open_container.0.1 kind 0 type 0 state 1
+    gfx_draw_resource_picture(196,160,20,2)
+  calls=1 crc=9d1e9dcc
+open_container.0.2 kind 0 type 0 state 2
+    gfx_draw_resource_picture(196,160,21,2)
+  calls=1 crc=a07eb47c
+open_container.0.3 kind 0 type 0 state 3
+    gfx_draw_resource_picture(206,160,9,2)
+    pf_video_fill_rect(219,174,32,16,0)
+    gfx_draw_res(0,219,174,34,1)
+    pf_video_fill_rect(219,192,32,16,0)
+    pf_video_fill_rect(253,174,32,16,0)
+    pf_video_fill_rect(253,192,32,16,0)
+  calls=6 crc=1a51a147
+open_container.0.4 kind 0 type 0 state 4
+  calls=0 crc=00000000
+open_container.1.1 kind 1 type 5 state 1
+  calls=1 crc=e7deceac
+open_container.1.2 kind 1 type 5 state 2
+  calls=1 crc=dabee71c
+open_container.1.3 kind 1 type 5 state 3
+    gfx_draw_resource_picture(206,160,10,2)
+    pf_video_fill_rect(219,174,32,16,0)
+    pf_video_fill_rect(219,192,32,16,0)
+    pf_video_fill_rect(219,210,32,16,0)
+    pf_video_fill_rect(253,174,32,16,0)
+    pf_video_fill_rect(253,192,32,16,0)
+    pf_video_fill_rect(253,210,32,16,0)
+  calls=7 crc=5d2d3639
+open_container.1.4 kind 1 type 5 state 4
+  calls=0 crc=00000000
+open_container.2.1 kind 2 type 20 state 1
+  calls=1 crc=689e3b0c
+open_container.2.2 kind 2 type 20 state 2
+  calls=1 crc=55fe12bc
+open_container.2.3 kind 2 type 20 state 3
+  calls=17 crc=52d92c40
+open_container.2.4 kind 2 type 20 state 4
+  calls=0 crc=00000000
+open_container.3.1 kind 3 type 33 state 1
+  calls=1 crc=125e686c
+open_container.3.2 kind 3 type 33 state 2
+  calls=1 crc=2f3e41dc
+open_container.3.3 kind 3 type 33 state 3
+  calls=10 crc=d6178806
+open_container.3.4 kind 3 type 33 state 4
+  calls=0 crc=00000000
+open_container.4.1 kind 1 type 61 state 1
+  calls=1 crc=e7deceac
+open_container.4.2 kind 1 type 61 state 2
+  calls=1 crc=dabee71c
+open_container.4.3 kind 1 type 61 state 3
+  calls=17 crc=3f5b4f34
+open_container.4.4 kind 1 type 61 state 4
+  calls=0 crc=00000000
+open_container.5.1 kind 0 type 12 state 1
+  calls=1 crc=9d1e9dcc
+open_container.5.2 kind 0 type 12 state 2
+  calls=1 crc=a07eb47c
+open_container.5.3 kind 0 type 12 state 3
+  calls=11 crc=859d2c63
+open_container.5.4 kind 0 type 12 state 4
+  calls=0 crc=00000000
+open_anim.0 slot 0 face 1 type 0 item 40
+    res_get(22,2) -> res2
+    res_get(23,2) -> res3
+    res_get(24,2) -> res0
+    res_get(25,2) -> res1
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_resource_picture(196,80,22,2)
+    gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_resource_picture(196,80,23,2)
+    gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_resource_picture(206,80,10,2)
+    pf_video_fill_rect(219,14,32,16,0)
+    gfx_draw_res(0,219,14,34,1)
+    pf_video_fill_rect(219,32,32,16,0)
+    pf_video_fill_rect(253,14,32,16,0)
+    pf_video_fill_rect(253,32,32,16,0)
+    gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
+  open container: 01 00 03 28 | ff ff ff ff
+  calls=64 crc=ca34bdc8
+close_anim.0
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_resource_picture(206,80,10,2)
+    pf_video_fill_rect(219,14,32,16,0)
+    gfx_draw_res(0,219,14,34,1)
+    pf_video_fill_rect(219,32,32,16,0)
+    pf_video_fill_rect(253,14,32,16,0)
+    pf_video_fill_rect(253,32,32,16,0)
+    gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_resource_picture(196,80,23,2)
+    gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_draw_resource_picture(196,80,22,2)
+    gfx_page_copy_region_with_item(0,96,0,196,0,100,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,133,80,4161,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_page_copy_region_with_item(1,96,0,196,0,100,80)
+  open container: ff ff 00 ff
+  calls=60 crc=6abed374
+open_anim.1 slot 1 face 2 type 7 item 41
+  open container: ff ff ff ff | 02 07 03 29
+  calls=72 crc=2ab11c86
+close_anim.1
+  open container: ff ff 00 ff
+  calls=68 crc=3fb3f37e
+open_anim.2 slot 2 face 3 type 14 item 42
+  open container: ff ff ff ff | ff ff ff ff
+  calls=70 crc=7247d358
+close_anim.2
+  open container: ff ff 00 ff
+  calls=66 crc=132c8551
+redraw_member.0.0 status 4100 sheet 0 selected 0
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2074,1,tint row 0)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"14",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,42,56,18,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,41,37,1)
+    gfx_draw_res(0,297,59,32,1)
+    gfx_draw_res(0,331,23,4,1)
+    gfx_draw_res(0,331,59,12,1)
+    gfx_draw_res(0,365,5,23,1)
+    gfx_draw_res(0,365,41,23,1)
+    gfx_draw_res(0,365,59,16,1)
+    gfx_draw_resource_picture(114,0,6,2)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1202,1) -> res2
+    gfx_draw_res(0,114,0,1202,1)
+    gfx_mirror_sprite(0,res2)
+    gfx_draw_res(0,114,48,1202,1)
+    gfx_mirror_sprite(0,res2)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,0,1)
+    pf_video_fill_rect(248,61,32,16,0)
+  calls=37 crc=7d2afa3c
+redraw_member.0.1 status 0200 sheet 1 selected 0
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2029,1,tint row 1)
+    pf_video_fill_rect(67,127,29,4,67)
+    gfx_draw_res(4,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,136,14,"6",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,42,136,18,2)
+    gfx_draw_res(0,69,136,36,2)
+    res_string_get(58)
+    text_draw_centred(294,80,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,80,80,"<59>",1)
+    res_string_get(22)
+    text_draw_centred(123,80,80,"<22>",1)
+    res_string_get(60)
+    text_draw_centred(136,80,80,"<60>  2",1)
+    res_string_get(33)
+    text_draw_centred(149,80,80,"<33>",1)
+    res_string_get(18)
+    res_string_get(28)
+    text_draw_centred(162,80,80,"<18> <28>",1)
+    res_string_get(47)
+    text_draw_at(184,92,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,92,"<48>",1)
+    res_string_get(49)
+  calls=70 crc=8a75d99f
+redraw_member.0.2 status 0000 sheet 0 selected 0
+    gfx_draw_resource_picture(0,160,0,2)
+    text_draw_centred(2,160,80,"HERO2",1)
+    gfx_draw_res_remap(0,16,163,2017,1,tint row 2)
+    pf_video_fill_rect(16,207,80,4,27)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"6",0)
+    gfx_draw_res(0,42,228,19,2)
+    gfx_draw_res(0,69,216,1,2)
+    gfx_draw_resource_picture(296,160,4,2)
+    gfx_draw_res(0,297,183,35,1)
+    gfx_draw_res(0,297,201,19,1)
+    gfx_draw_res(0,331,165,34,1)
+    gfx_draw_res(0,331,183,33,1)
+    gfx_draw_res(0,331,201,16,1)
+    gfx_draw_res(0,331,219,24,1)
+    gfx_draw_res(0,365,165,3,1)
+    gfx_draw_res(0,365,201,28,1)
+    gfx_draw_res(0,365,219,11,1)
+    gfx_draw_resource_picture(114,160,7,2)
+    gfx_draw_res(0,133,160,1000,1)
+    gfx_draw_res(0,134,160,1000,1)
+    pf_video_fill_rect(248,163,32,16,0)
+    gfx_draw_res(0,248,163,0,1)
+    pf_video_fill_rect(248,221,32,16,0)
+    gfx_draw_res(0,248,221,0,1)
+    gfx_draw_res(0,132,160,25817,1)
+    res_get(25817,1) -> res1
+  calls=33 crc=13633ba0
+redraw_member.0.3 status 0100 sheet 1 selected 0
+    gfx_draw_resource_picture(0,240,0,2)
+    text_draw_centred(2,240,80,"HERO3",1)
+    gfx_draw_res_remap(0,16,243,2074,1,tint row 0)
+    pf_video_fill_rect(16,287,80,4,27)
+    gfx_draw_res(4,16,308,17,2)
+    gfx_draw_res(0,16,296,16,2)
+    member_hand_usable(3,0) -> 1
+    member_hand_usable(3,1) -> 1
+    text_draw_centred(22,296,14,"16",0)
+    gfx_draw_res(0,42,308,19,2)
+    gfx_draw_res(0,42,296,18,2)
+    gfx_draw_res(0,69,296,36,2)
+    res_string_get(58)
+    text_draw_centred(294,240,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,240,80,"<59>",1)
+    res_string_get(26)
+    text_draw_centred(123,240,80,"<26>",1)
+    res_string_get(60)
+    text_draw_centred(136,240,80,"<60>  9",1)
+    res_string_get(36)
+    text_draw_centred(149,240,80,"<36>",1)
+    res_string_get(19)
+    res_string_get(28)
+    text_draw_centred(162,240,80,"<19> <28>",1)
+    res_string_get(47)
+    text_draw_at(184,252,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,252,"<48>",1)
+    res_string_get(49)
+  calls=70 crc=1be28bad
+redraw_member.1.0 status 0200 sheet 1 selected 1
+  calls=70 crc=c5ceb075
+redraw_member.1.1 status 0000 sheet 0 selected 1
+  calls=36 crc=860334a3
+redraw_member.1.2 status 0100 sheet 1 selected 1
+  calls=68 crc=d945c6db
+redraw_member.1.3 status 4000 sheet 0 selected 1
+  calls=36 crc=dce84041
+redraw_member.2.0 status 0000 sheet 0 selected 2
+  calls=35 crc=e5eff6ef
+redraw_member.2.1 status 0100 sheet 1 selected 2
+  calls=68 crc=3175e3cb
+redraw_member.2.2 status 4000 sheet 0 selected 2
+  calls=35 crc=cfda8677
+redraw_member.2.3 status 8000 sheet 1 selected 2
+  calls=1 crc=0e04172f
+redraw_member.3.0 status 0100 sheet 1 selected 3
+  calls=70 crc=4da8ba61
+redraw_member.3.1 status 4000 sheet 0 selected 3
+  calls=35 crc=d910b0c2
+redraw_member.3.2 status 8000 sheet 1 selected 3
+  calls=1 crc=75ac2c97
+redraw_member.3.3 status 1f00 sheet 0 selected 3
+  calls=40 crc=97d65f57
+enter.0 held -1 flag 0
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2032,1,tint row 0)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"4",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,41,9,1)
+    gfx_draw_res(0,331,23,36,1)
+    gfx_draw_res(0,331,41,18,1)
+    gfx_draw_res(0,365,5,8,1)
+    gfx_draw_res(0,365,41,21,1)
+    gfx_draw_res(0,365,59,14,1)
+    gfx_draw_resource_picture(114,0,6,2)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,0,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,63,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_resource_picture(0,80,2,2)
+    gfx_draw_frame(0,80,400,80,26)
+    gfx_draw_resource_picture(0,160,0,2)
+    text_draw_centred(2,160,80,"HERO2",1)
+    gfx_draw_res_remap(0,16,163,2073,1,tint row 2)
+    pf_video_fill_rect(18,207,78,4,67)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"10",0)
+    gfx_draw_res(0,42,228,19,2)
+    gfx_draw_res(0,42,216,18,2)
+    gfx_draw_res(0,69,216,1,2)
+    gfx_draw_resource_picture(296,160,4,2)
+    gfx_draw_res(0,297,183,40,1)
+    gfx_draw_res(0,297,201,22,1)
+    gfx_draw_res(0,297,219,22,1)
+    gfx_draw_res(0,331,165,33,1)
+    gfx_draw_res(0,331,183,35,1)
+    gfx_draw_res(0,331,201,25,1)
+    gfx_draw_res(0,331,219,37,1)
+    gfx_draw_res(0,365,183,37,1)
+    gfx_draw_res(0,365,219,17,1)
+    gfx_draw_resource_picture(114,160,6,2)
+    gfx_draw_res(0,114,160,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,160,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,224,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,163,32,16,0)
+    gfx_draw_res(0,248,163,0,1)
+    pf_video_fill_rect(248,221,32,16,0)
+    gfx_draw_res(0,248,221,0,1)
+    gfx_draw_res(0,114,160,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,223,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_resource_picture(0,240,0,2)
+    text_draw_centred(2,240,80,"HERO3",1)
+    gfx_draw_res_remap(0,16,243,2012,1,tint row 0)
+    pf_video_fill_rect(32,287,64,4,67)
+    gfx_draw_res(4,16,308,17,2)
+    gfx_draw_res(0,16,296,16,2)
+    member_hand_usable(3,0) -> 1
+    member_hand_usable(3,1) -> 1
+    text_draw_centred(22,296,14,"22",0)
+    gfx_draw_res(0,42,308,19,2)
+    gfx_draw_res(0,69,296,1,2)
+    gfx_draw_resource_picture(296,240,4,2)
+    gfx_draw_res(0,297,299,6,1)
+    gfx_draw_res(0,331,245,13,1)
+    gfx_draw_res(0,331,281,41,1)
+    gfx_draw_res(0,331,299,5,1)
+    gfx_draw_res(0,365,281,15,1)
+    gfx_draw_res(0,365,299,38,1)
+    gfx_draw_resource_picture(114,240,5,2)
+    gfx_draw_res(0,114,240,25816,1)
+    gfx_draw_res(0,114,240,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,240,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,304,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,243,32,16,0)
+    gfx_draw_res(0,248,243,0,1)
+    pf_video_fill_rect(248,301,32,16,0)
+    gfx_draw_res(0,248,301,0,1)
+    gfx_draw_res(0,114,240,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,303,1000,1)
+    gfx_mirror_sprite(0,res0)
+    mem_alloc(5120)
+    gfx_get_block(alloc,98,0,16,320)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_show_with_item(0,-1,0)
+    ui_click_flush()
+  ui=1 panel_y=240 event=0 page=1 bar=set
+  calls=112 crc=9e83e295
+enter.1 held 12 flag 1
+  ui=1 panel_y=240 event=0 page=1 bar=set
+  calls=190 crc=217c3d87
+enter.2 held 176 flag 2
+  ui=1 panel_y=240 event=58 page=1 bar=set
+  calls=224 crc=fd39a068
+writes outside the declared sets             0
+PASSED

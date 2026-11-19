@@ -1,0 +1,2215 @@
+# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 63154713c470
+region m1eee0.bss known                      1
+region m1eee0.data known                     1
+module data fits the copy                    1
+scribe.0 scroll 167 level 0 index 0 mode 0
+    quest_flag_set(186)
+    res_string_get(66)
+    pf_ticks()
+    gfx_put_block(alloc,98,0,16,320)
+    gfx_draw_res(0,98,92,3,2)
+    gfx_draw_res(3,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(2,98,116,3,2)
+    gfx_draw_res(3,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(2,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(2,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(2,98,180,3,2)
+    gfx_draw_res(2,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(2,98,204,3,2)
+    gfx_draw_res(3,98,212,3,2)
+    gfx_draw_res(5,98,220,3,2)
+    text_draw_centred(101,0,320,"<66> SPELL SCRIBED.",1)
+  ret=1 text="<66> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=72a1f7a2
+scribe.1 scroll 173 level 0 index 6 mode 0
+    quest_flag_set(186)
+    res_string_get(72)
+    pf_ticks()
+    gfx_put_block(alloc,98,0,16,320)
+    gfx_draw_res(0,98,92,3,2)
+    gfx_draw_res(4,98,100,3,2)
+    gfx_draw_res(3,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(3,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(2,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(2,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(4,98,196,3,2)
+    gfx_draw_res(3,98,204,3,2)
+    gfx_draw_res(3,98,212,3,2)
+    gfx_draw_res(5,98,220,3,2)
+    text_draw_centred(101,0,320,"<72> SPELL SCRIBED.",1)
+  ret=1 text="<72> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=9b636643
+scribe.2 scroll 174 level 1 index 0 mode 0
+    quest_flag_set(186)
+    res_string_get(76)
+    pf_ticks()
+    gfx_put_block(alloc,98,0,16,320)
+    gfx_draw_res(0,98,92,3,2)
+    gfx_draw_res(3,98,100,3,2)
+    gfx_draw_res(4,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+    gfx_draw_res(2,98,188,3,2)
+    gfx_draw_res(4,98,196,3,2)
+    gfx_draw_res(3,98,204,3,2)
+    gfx_draw_res(3,98,212,3,2)
+    gfx_draw_res(5,98,220,3,2)
+    text_draw_centred(101,0,320,"<76> SPELL SCRIBED.",1)
+  ret=1 text="<76> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=2db46a88
+scribe.3 scroll 179 level 1 index 5 mode 0
+  ret=1 text="<81> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=23ee5f6a
+scribe.4 scroll 180 level 2 index 0 mode 0
+  ret=1 text="<86> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=859e46fc
+scribe.5 scroll 189 level 2 index 9 mode 0
+  ret=1 text="<95> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=906fbe1e
+scribe.6 scroll 190 level 3 index 0 mode 0
+  ret=1 text="<96> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=e8487db8
+scribe.7 scroll 193 level 3 index 3 mode 0
+  ret=1 text="<99> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=2350756c
+scribe.8 scroll 194 level 4 index 0 mode 0
+  ret=1 text="<106> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=0375fdd3
+scribe.9 scroll 195 level 4 index 1 mode 0
+  ret=1 text="<107> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=74d5b44f
+scribe.10 scroll 196 level 5 index 0 mode 0
+  ret=1 text="<116> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=928c7960
+scribe.11 scroll 201 level 5 index 5 mode 0
+  ret=1 text="<121> SPELL SCRIBED." msg=1 until=1054 cell=0/0
+  calls=22 crc=8b56a131
+scribe.12 scroll 167 level 0 index 0 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=b4877bfa
+scribe.13 scroll 173 level 0 index 6 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=984e4ca5
+scribe.14 scroll 174 level 1 index 0 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=7113910e
+scribe.15 scroll 179 level 1 index 5 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=19b85bbb
+scribe.16 scroll 180 level 2 index 0 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=e8c0c5aa
+scribe.17 scroll 189 level 2 index 9 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=4a19e952
+scribe.18 scroll 190 level 3 index 0 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=21b7c6e1
+scribe.19 scroll 193 level 3 index 3 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=08801711
+scribe.20 scroll 194 level 4 index 0 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=b92e3990
+scribe.21 scroll 195 level 4 index 1 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=44856676
+scribe.22 scroll 196 level 5 index 0 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=ea34c28d
+scribe.23 scroll 201 level 5 index 5 mode 1
+  ret=0 text="that spell is already in your spell book." msg=1 until=1054 cell=2/3
+  calls=37 crc=f4a3a0a6
+scribe.24 scroll 167 level 0 index 0 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=8ce8b382
+scribe.25 scroll 173 level 0 index 6 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=927ece28
+scribe.26 scroll 174 level 1 index 0 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=e15a6556
+scribe.27 scroll 179 level 1 index 5 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=e5184fc2
+scribe.28 scroll 180 level 2 index 0 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=9c5e43f2
+scribe.29 scroll 189 level 2 index 9 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=327e37c5
+scribe.30 scroll 190 level 3 index 0 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=a74bd6e1
+scribe.31 scroll 193 level 3 index 3 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=40d5f577
+scribe.32 scroll 194 level 4 index 0 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=ea76a73c
+scribe.33 scroll 195 level 4 index 1 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=c95f63d6
+scribe.34 scroll 196 level 5 index 0 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=ec7b2566
+scribe.35 scroll 201 level 5 index 5 mode 2
+  ret=0 text="you do not understand this spell to scribe it." msg=1 until=1054 cell=15/3
+  calls=41 crc=7bd89a45
+swap_hand_slot.0 slot 0 item 5 hand -1 mode 1
+    gfx_set_draw_page(0)
+    pf_video_fill_rect(297,165,32,16,0)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"17",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,60,3,2)
+    gfx_draw_res(3,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(2,98,84,3,2)
+    gfx_draw_res(2,98,92,3,2)
+    gfx_draw_res(4,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(3,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(3,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(3,98,204,3,2)
+    gfx_draw_res(4,98,212,3,2)
+    gfx_draw_res(2,98,220,3,2)
+    gfx_draw_res(4,98,228,3,2)
+    gfx_draw_res(1,98,236,3,2)
+    gfx_draw_res(4,98,244,3,2)
+    gfx_draw_res(5,98,252,3,2)
+    text_draw_centred(101,0,320,"ITEM 5 +3; <61>26; CHARGES: 21",1)
+    pf_ticks()
+    gfx_page_show_with_item(0,5,1)
+  slot=-1 ident=-864684891
+  member 2: inv0..2=-1,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=38 crc=05b248d6
+swap_hand_slot.1 slot 0 item -1 hand 7 mode 1
+    gfx_set_draw_page(0)
+    pf_video_fill_rect(297,165,32,16,0)
+    gfx_draw_res(0,297,165,10,1)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"20",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_show_with_item(0,-1,0)
+  slot=7 ident=1553263565
+  member 2: inv0..2=7,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=11 crc=dfee1557
+swap_hand_slot.2 slot 0 item 5 hand 7 mode 1
+    gfx_set_draw_page(0)
+    pf_video_fill_rect(297,165,32,16,0)
+    gfx_draw_res(0,297,165,10,1)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"17",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,108,3,2)
+    gfx_draw_res(3,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(4,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(5,98,204,3,2)
+    text_draw_centred(101,0,320,"ITEM 5; <61>26",1)
+    pf_ticks()
+    gfx_page_show_with_item(0,5,0)
+  slot=7 ident=-1302701134
+  member 2: inv0..2=7,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=27 crc=da0bf038
+swap_hand_slot.3 slot 3 item 5 hand 7 mode 0
+    gfx_set_draw_page(0)
+    pf_video_fill_rect(297,219,32,16,0)
+    gfx_draw_res(0,297,219,10,1)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"14",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,108,3,2)
+    gfx_draw_res(3,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(4,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(5,98,204,3,2)
+    text_draw_centred(101,0,320,"ITEM 5; <61>26",1)
+    pf_ticks()
+    gfx_page_show_with_item(0,5,0)
+  slot=7 ident=-779241985
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=27 crc=c64d57ee
+swap_hand_slot.4 slot 11 item 20 hand -1 mode 1
+  slot=-1 ident=-864684891
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=28 crc=a3bab7e1
+swap_hand_slot.5 slot 12 item -1 hand 33 mode 1
+  slot=33 ident=1553267661
+  member 2: inv0..2=100,101,102 hands=114,115 rings=33,113 effects=00000000
+  calls=28 crc=10a31fe4
+swap_hand_slot.6 slot 14 item 40 hand 41 mode 1
+  slot=41 ident=-1302717518
+  member 2: inv0..2=100,101,102 hands=41,115 rings=112,113 effects=00000000
+  calls=50 crc=f517c4d6
+swap_hand_slot.7 slot 15 item 103 hand -1 mode 1
+  slot=-1 ident=-779241993
+  member 2: inv0..2=100,101,102 hands=114,-1 rings=112,113 effects=00000000
+  calls=53 crc=df7f2086
+swap_hand_slot.8 slot 14 item -1 hand 103 mode 1
+  slot=103 ident=-864701275
+  member 2: inv0..2=100,101,102 hands=103,115 rings=112,113 effects=00400000
+  calls=28 crc=91b71733
+swap_hand_slot.9 slot 15 item 5 hand 103 mode 1
+  slot=103 ident=1553263565
+  member 2: inv0..2=100,101,102 hands=114,103 rings=112,113 effects=00400000
+  calls=56 crc=68991c8a
+swap_hand_slot.10 slot 2 item 126 hand 9 mode 1
+  slot=126 ident=-1302701134
+  member 2: inv0..2=100,101,126 hands=114,115 rings=112,113 effects=00000000
+  calls=0 crc=00000000
+swap_hand_slot.11 slot 2 item 134 hand 9 mode 1
+  slot=134 ident=-779241993
+  member 2: inv0..2=100,101,134 hands=114,115 rings=112,113 effects=00400000
+  calls=0 crc=00000000
+swap_hand_slot.12 slot 2 item 135 hand 9 mode 1
+  slot=9 ident=-864684895
+  member 2: inv0..2=100,101,9 hands=114,115 rings=112,113 effects=00000000
+  calls=43 crc=77a5a2a4
+swap_hand_slot.13 slot 2 item 166 hand 170 mode 1
+  slot=166 ident=1553263565
+  member 2: inv0..2=100,101,166 hands=114,115 rings=112,113 effects=00400000
+  calls=42 crc=c2f1c87a
+swap_hand_slot.14 slot 2 item 166 hand 5 mode 1
+  slot=166 ident=-1302701134
+  member 2: inv0..2=100,101,166 hands=114,115 rings=112,113 effects=00000000
+  calls=0 crc=00000000
+swap_hand_slot.15 slot 2 item 166 hand -1 mode 1
+  slot=166 ident=-779241993
+  member 2: inv0..2=100,101,166 hands=114,115 rings=112,113 effects=00400000
+  calls=0 crc=00000000
+swap_hand_slot.16 slot 4 item 53 hand 97 mode 1
+  slot=53 ident=-864684891
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=4 crc=8b4eaeca
+swap_hand_slot.17 slot 4 item 53 hand 100 mode 1
+  slot=53 ident=1553263565
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00400000
+  calls=4 crc=0b9d8b44
+swap_hand_slot.18 slot 4 item 53 hand 96 mode 1
+  slot=96 ident=-1302701150
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=31 crc=54594946
+swap_hand_slot.19 slot 5 item 14 hand 15 mode 1
+  slot=14 ident=-779241993
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00400000
+  calls=10 crc=4274a96c
+swap_hand_slot.20 slot 5 item 14 hand 15 mode 0
+  slot=15 ident=-864684923
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=38 crc=b7f4e2ab
+swap_hand_slot.21 slot 5 item 27 hand 8 mode 1
+  slot=8 ident=1553263597
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=38 crc=6d78b866
+swap_hand_slot.22 slot 12 item 72 hand 9 mode 1
+  slot=9 ident=-1302705230
+  member 2: inv0..2=100,101,102 hands=114,115 rings=9,113 effects=00000000
+  calls=61 crc=539ab827
+swap_hand_slot.23 slot 12 item 9 hand 72 mode 1
+  slot=72 ident=-779241993
+  member 2: inv0..2=100,101,102 hands=114,115 rings=72,113 effects=00000000
+  calls=67 crc=341d77df
+swap_hand_slot.24 slot 13 item 72 hand -1 mode 1
+  slot=-1 ident=-864684891
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,-1 effects=00000000
+  calls=59 crc=a4a0c76e
+swap_hand_slot.25 slot 12 item -1 hand 72 mode 1
+  slot=72 ident=1553267661
+  member 2: inv0..2=100,101,102 hands=114,115 rings=72,113 effects=00000000
+  calls=28 crc=10a31fe4
+swap_hand_slot.26 slot 6 item 1 hand 14 mode 1
+  slot=14 ident=-1302701134
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=38 crc=5bb90a6b
+swap_hand_slot.27 slot 7 item 1 hand 27 mode 1
+  slot=27 ident=-779241993
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=40 crc=524ebe74
+swap_hand_slot.28 slot 8 item 40 hand 53 mode 1
+  slot=53 ident=-864684891
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=31 crc=b93a9b44
+swap_hand_slot.29 slot 20 item 3 hand 4 mode 1
+  slot=4 ident=1553263565
+  member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
+  calls=65 crc=1d007c10
+toggle_sheet.0 member 1 mode 0 sheet 0
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2011,1,tint row 1)
+    gfx_draw_res(4,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    text_draw_centred(22,136,14,"15",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,36,2)
+    res_string_get(58)
+    text_draw_centred(294,80,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,80,80,"<59>",1)
+    res_string_get(23)
+    text_draw_centred(123,80,80,"<23>",1)
+    res_string_get(60)
+    text_draw_centred(136,80,80,"<60>  11",1)
+    res_string_get(37)
+    text_draw_centred(149,80,80,"<37>",1)
+    res_string_get(16)
+    res_string_get(27)
+    text_draw_centred(162,80,80,"<16> <27>",1)
+    res_string_get(47)
+    text_draw_at(184,92,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,92,"<48>",1)
+    res_string_get(49)
+    text_draw_at(208,92,"<49>",1)
+    res_string_get(50)
+    text_draw_at(220,92,"<50>",1)
+  sheet modes 0 1 0 0 panel_y=80 page=1
+  calls=68 crc=7cba37f8
+toggle_sheet.1 member 1 mode 1 sheet 1
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2011,1,tint row 1)
+    gfx_draw_res(4,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    text_draw_centred(22,136,14,"15",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,1,2)
+    gfx_draw_resource_picture(296,80,4,2)
+    gfx_draw_res(0,297,85,31,1)
+    gfx_draw_res(0,297,103,34,1)
+    gfx_draw_res(0,297,121,33,1)
+    gfx_draw_res(0,331,85,34,1)
+    gfx_draw_res(0,331,103,27,1)
+    gfx_draw_res(0,331,121,35,1)
+    gfx_draw_res(0,365,85,19,1)
+    gfx_draw_res(0,365,121,33,1)
+    gfx_draw_resource_picture(114,80,5,2)
+    gfx_draw_res(0,114,80,1000,1)
+    gfx_draw_res(0,114,80,1000,1)
+    gfx_draw_res(0,114,80,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,83,32,16,0)
+    gfx_draw_res(0,248,83,0,1)
+    pf_video_fill_rect(248,141,32,16,0)
+  sheet modes 0 0 0 0 panel_y=80 page=1
+  calls=34 crc=1f0c7d87
+toggle_sheet.2 member 1 mode 2 sheet 0
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2004,1,tint row 0)
+    pf_video_fill_rect(93,47,3,4,87)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    text_draw_centred(22,56,14,"6",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,69,56,36,2)
+    res_string_get(58)
+    text_draw_centred(294,0,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,0,80,"<59>",1)
+    res_string_get(21)
+    text_draw_centred(123,0,80,"<21>",1)
+    res_string_get(60)
+    text_draw_centred(136,0,80,"<60>  9",1)
+    res_string_get(37)
+    text_draw_centred(149,0,80,"<37>",1)
+    res_string_get(19)
+    res_string_get(27)
+    text_draw_centred(162,0,80,"<19> <27>",1)
+    res_string_get(47)
+    text_draw_at(184,12,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,12,"<48>",1)
+    res_string_get(49)
+    text_draw_at(208,12,"<49>",1)
+  sheet modes 1 1 1 1 panel_y=240 page=1
+  calls=292 crc=d25f30a4
+toggle_sheet.3 member 1 mode 0 sheet 1
+  sheet modes 0 0 0 0 panel_y=80 page=1
+  calls=34 crc=1f0c7d87
+toggle_sheet.4 member 1 mode 1 sheet 0
+  sheet modes 0 1 0 0 panel_y=80 page=1
+  calls=68 crc=7cba37f8
+toggle_sheet.5 member 1 mode 2 sheet 1
+  sheet modes 0 0 0 0 panel_y=240 page=1
+  calls=141 crc=9fdcc51d
+click_container.0.0 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held -1 at 222,16 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.1 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 3 at 256,34 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.2 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 14 at 290,52 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.3 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 27 at 324,16 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.4 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 5 at 222,34 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.5 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 2 at 256,52 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.6 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 4 at 290,16 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.7 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 6 at 324,34 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.8 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 8 at 222,52 sheet 0
+  ret=0 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.9 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 12 at 256,16 sheet 1
+  ret=0 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.10 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 7 at 290,13 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.0.11 type 0 (kind 0 cap 4 cols 2 col0 14 maxw 8) held 11 at 324,51 sheet 0
+  ret=1 slots 60 -1 62 -1 -1
+  calls=0 crc=00000000
+click_container.1.0 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held -1 at 222,7 sheet 0
+  ret=1 slots -1 -1 62 -1 64
+  calls=45 crc=ed3d819c
+click_container.1.1 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 3 at 256,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.2 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 14 at 290,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.3 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 27 at 324,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.4 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 5 at 222,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.5 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 2 at 256,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.6 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 4 at 290,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.7 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 6 at 324,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.8 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 8 at 222,43 sheet 0
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.9 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 12 at 256,7 sheet 1
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.10 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 7 at 290,4 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.1.11 type 1 (kind 1 cap 8 cols 4 col0 5 maxw 30) held 11 at 324,78 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.0 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held -1 at 222,7 sheet 0
+  ret=1 slots -1 -1 62 -1 64
+  calls=31 crc=0b235876
+click_container.2.1 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 3 at 256,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=13 crc=dbeaccc4
+click_container.2.2 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 14 at 290,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.3 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 27 at 324,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.4 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 5 at 222,25 sheet 0
+  ret=1 slots 60 5 62 -1 64
+  calls=13 crc=dbeaccc4
+click_container.2.5 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 2 at 256,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=31 crc=19265d26
+click_container.2.6 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 4 at 290,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.7 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 6 at 324,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.8 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 8 at 222,43 sheet 0
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.9 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 12 at 256,7 sheet 1
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.10 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 7 at 290,4 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.2.11 type 2 (kind 2 cap 8 cols 4 col0 5 maxw 100) held 11 at 324,78 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.0 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held -1 at 222,7 sheet 0
+  ret=1 slots -1 -1 62 -1 64
+  calls=45 crc=f6b6a5d9
+click_container.3.1 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 3 at 256,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.2 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 14 at 290,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.3 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 27 at 324,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.4 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 5 at 222,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.5 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 2 at 256,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.6 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 4 at 290,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.7 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 6 at 324,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.8 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 8 at 222,43 sheet 0
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.9 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 12 at 256,7 sheet 1
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.10 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 7 at 290,4 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.3.11 type 3 (kind 3 cap 8 cols 4 col0 5 maxw 127) held 11 at 324,78 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.0 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held -1 at 222,16 sheet 0
+  ret=1 slots -1 -1 62 -1 64
+  calls=44 crc=eaf7a1b9
+click_container.4.1 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 3 at 256,34 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.2 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 14 at 290,52 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.3 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 27 at 324,16 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.4 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 5 at 222,34 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.5 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 2 at 256,52 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.6 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 4 at 290,16 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.7 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 6 at 324,34 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.8 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 8 at 222,52 sheet 0
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.9 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 12 at 256,16 sheet 1
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.10 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 7 at 290,13 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.4.11 type 4 (kind 4 cap 6 cols 3 col0 14 maxw 127) held 11 at 324,69 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.0 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held -1 at 222,16 sheet 0
+  ret=1 slots -1 -1 62 -1 64
+  calls=38 crc=b83f9664
+click_container.5.1 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 3 at 256,34 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.2 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 14 at 290,52 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.3 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 27 at 324,16 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.4 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 5 at 222,34 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.5 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 2 at 256,52 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.6 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 4 at 290,16 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.7 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 6 at 324,34 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.8 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 8 at 222,52 sheet 0
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.9 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 12 at 256,16 sheet 1
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.10 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 7 at 290,13 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.5.11 type 5 (kind 5 cap 6 cols 3 col0 14 maxw 127) held 11 at 324,69 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.0 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held -1 at 222,7 sheet 0
+  ret=1 slots -1 -1 62 -1 64
+  calls=48 crc=9842a29b
+click_container.6.1 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 3 at 256,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.2 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 14 at 290,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.3 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 27 at 324,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.4 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 5 at 222,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.5 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 2 at 256,43 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.6 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 4 at 290,7 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.7 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 6 at 324,25 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.8 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 8 at 222,43 sheet 0
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.9 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 12 at 256,7 sheet 1
+  ret=0 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.10 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 7 at 290,4 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_container.6.11 type 6 (kind 6 cap 8 cols 4 col0 5 maxw 127) held 11 at 324,78 sheet 0
+  ret=1 slots 60 -1 62 -1 64
+  calls=0 crc=00000000
+click_pack_grid.0 at 297,5 mode 1 sheet 0
+    gfx_set_draw_page(0)
+    pf_video_fill_rect(297,5,32,16,0)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    text_draw_centred(22,56,14,"4",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,60,3,2)
+    gfx_draw_res(4,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(4,98,84,3,2)
+    gfx_draw_res(3,98,92,3,2)
+    gfx_draw_res(2,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(2,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(2,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(2,98,196,3,2)
+    gfx_draw_res(4,98,204,3,2)
+    gfx_draw_res(2,98,212,3,2)
+    gfx_draw_res(2,98,220,3,2)
+    gfx_draw_res(4,98,228,3,2)
+  ret=1 inv0..11 crc=8113f98d
+  calls=36 crc=224eab4d
+click_pack_grid.1 at 331,23 mode 1 sheet 0
+    gfx_set_draw_page(0)
+    pf_video_fill_rect(331,23,32,16,0)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    text_draw_centred(22,56,14,"4",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    res_string_get(65)
+    gfx_draw_res(0,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(4,98,84,3,2)
+    gfx_draw_res(4,98,92,3,2)
+    gfx_draw_res(2,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(2,98,196,3,2)
+    gfx_draw_res(2,98,204,3,2)
+    gfx_draw_res(4,98,212,3,2)
+    gfx_draw_res(3,98,220,3,2)
+    gfx_draw_res(3,98,228,3,2)
+  ret=1 inv0..11 crc=b66981db
+  calls=35 crc=fe532440
+click_pack_grid.2 at 365,41 mode 1 sheet 0
+  ret=1 inv0..11 crc=5cd2f1e2
+  calls=35 crc=30c06fb4
+click_pack_grid.3 at 396,74 mode 1 sheet 0
+  ret=1 inv0..11 crc=993f816f
+  calls=28 crc=c532e4ce
+click_pack_grid.4 at 297,5 mode 2 sheet 0
+  ret=0 inv0..11 crc=6f697224
+  calls=0 crc=00000000
+click_pack_grid.5 at 331,23 mode 3 sheet 0
+  ret=0 inv0..11 crc=6f697224
+  calls=0 crc=00000000
+click_pack_grid.6 at 365,41 mode 0 sheet 1
+  ret=0 inv0..11 crc=6f697224
+  calls=0 crc=00000000
+click_pack_grid.7 at 304,48 mode 1 sheet 0
+  ret=1 inv0..11 crc=6f697224
+  calls=0 crc=00000000
+click_doll.0 held 3 class 3 at y 16
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,240,6,2)
+    gfx_draw_res(0,114,240,-12728,1)
+    gfx_draw_res(4,16,308,17,2)
+    gfx_draw_res(0,16,296,16,2)
+    text_draw_centred(22,296,14,"9",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_show_with_item(0,-1,0)
+  ret=1 inv12..20 crc=0727e9d8 hand=3
+  calls=9 crc=be6b03ba
+click_doll.1 held 4 class 4 at y 16
+    member_has_class(3,5) -> 0
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,240,5,2)
+    gfx_draw_res(0,114,240,25816,1)
+    gfx_draw_res(0,114,240,1202,1)
+    gfx_draw_res(0,114,240,1000,1)
+    gfx_draw_res(0,114,240,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,240,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,304,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,243,32,16,0)
+    gfx_draw_res(0,248,243,0,1)
+    pf_video_fill_rect(248,301,32,16,0)
+    gfx_draw_res(0,248,301,0,1)
+    gfx_draw_res(0,114,240,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,303,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(4,16,308,17,2)
+    gfx_draw_res(0,16,296,16,2)
+    member_hand_usable(3,0) -> 1
+    member_hand_usable(3,1) -> 1
+    text_draw_centred(22,296,14,"13",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(62)
+    res_string_get(61)
+  ret=1 inv12..20 crc=1c50def4 hand=4
+  calls=78 crc=69afefd2
+click_doll.2 held 8 class 8 at y 16
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,240,7,2)
+    gfx_draw_res(0,135,240,25816,1)
+    gfx_draw_res(0,114,240,1001,1)
+    gfx_draw_res(0,133,240,1000,1)
+    gfx_draw_res(0,134,240,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,240,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,304,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,243,32,16,0)
+    gfx_draw_res(0,248,243,0,1)
+    pf_video_fill_rect(248,301,32,16,0)
+    gfx_draw_res(0,248,301,0,1)
+    gfx_draw_res(0,132,240,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,303,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(4,16,308,17,2)
+    gfx_draw_res(0,16,296,16,2)
+    member_hand_usable(3,0) -> 1
+    member_hand_usable(3,1) -> 1
+    text_draw_centred(22,296,14,"6",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(62)
+    res_string_get(61)
+    gfx_draw_res(0,98,-20,3,2)
+  ret=1 inv12..20 crc=066c3e7a hand=8
+  calls=77 crc=a8713b35
+click_doll.3 held 6 class 6 at y 16
+  ret=1 inv12..20 crc=723611a1 hand=6
+  calls=46 crc=435e5a3c
+click_doll.4 held 7 class 7 at y 16
+  ret=1 inv12..20 crc=ccb226d5 hand=7
+  calls=13 crc=ad06f9bc
+click_doll.5 held 5 class 5 at y 16
+  ret=1 inv12..20 crc=d81b262b hand=5
+  calls=59 crc=d223b88a
+click_doll.6 held 5 class 5 at y 16
+  ret=1 inv12..20 crc=d81b262b hand=5
+  calls=47 crc=e3ca4c04
+click_doll.7 held 0 class 0 at y 16
+  ret=1 inv12..20 crc=02b3b4ca hand=0
+  calls=77 crc=83344230
+click_doll.8 held 1 class 1 at y 16
+  ret=1 inv12..20 crc=a2bc276c hand=1
+  calls=10 crc=0e31ef07
+click_doll.9 held 14 class 1 at y 16
+  ret=1 inv12..20 crc=c928e14a hand=14
+  calls=77 crc=e52261b6
+click_doll.10 held 28 class 2 at y 16
+  ret=1 inv12..20 crc=4ef4198b hand=28
+  calls=65 crc=191a69f1
+click_doll.11 held 3 class 3 at y 53
+  ret=1 inv12..20 crc=ad2a497f hand=3
+  calls=56 crc=8343dcf1
+click_doll.12 held 4 class 4 at y 53
+  ret=1 inv12..20 crc=9c36d9c8 hand=4
+  calls=10 crc=44386541
+click_doll.13 held 8 class 8 at y 53
+  ret=1 inv12..20 crc=066c3e7a hand=8
+  calls=77 crc=8fdec602
+click_doll.14 held 6 class 6 at y 53
+  ret=1 inv12..20 crc=723611a1 hand=6
+  calls=46 crc=36ceb852
+click_doll.15 held 7 class 7 at y 53
+  ret=1 inv12..20 crc=64c75233 hand=7
+  calls=63 crc=9fc7b875
+click_doll.16 held 5 class 5 at y 53
+  ret=1 inv12..20 crc=56aeafa6 hand=5
+  calls=10 crc=504e372c
+click_doll.17 held 5 class 5 at y 53
+  ret=1 inv12..20 crc=1861bc92 hand=5
+  calls=56 crc=ecf592c4
+click_doll.18 held 0 class 0 at y 53
+  ret=1 inv12..20 crc=d0cc8a5e hand=0
+  calls=71 crc=94aff955
+click_doll.19 held 1 class 1 at y 53
+  ret=1 inv12..20 crc=4b69c631 hand=1
+  calls=159 crc=c289df7e
+click_doll.20 held 14 class 1 at y 53
+  ret=1 inv12..20 crc=f8c6933c hand=14
+  calls=43 crc=d0db42fa
+click_doll.21 held 28 class 2 at y 53
+  ret=1 inv12..20 crc=d9de2a23 hand=28
+  calls=71 crc=f67a4367
+click_doll.22 held 3 class 3 at y 53
+  ret=1 inv12..20 crc=ad2a497f hand=3
+  calls=46 crc=7e027a64
+click_doll.23 held 4 class 4 at y 53
+  ret=0 inv12..20 crc=913d99a0 hand=4
+  calls=1 crc=f26f6332
+click_doll.24 held 8 class 8 at y 53
+  ret=1 inv12..20 crc=860a3946 hand=8
+  calls=9 crc=f04e1669
+click_doll.25 held 6 class 6 at y 53
+  ret=1 inv12..20 crc=723611a1 hand=6
+  calls=54 crc=9b63feff
+click_doll.26 held 7 class 7 at y 53
+  ret=1 inv12..20 crc=64c75233 hand=7
+  calls=55 crc=1f7bb9da
+click_doll.27 held 5 class 5 at y 53
+  ret=1 inv12..20 crc=1861bc92 hand=5
+  calls=56 crc=ecf592c4
+click_doll.28 held 5 class 5 at y 53
+  ret=1 inv12..20 crc=56aeafa6 hand=5
+  calls=10 crc=5987158f
+click_doll.29 held 0 class 0 at y 53
+  ret=1 inv12..20 crc=d0cc8a5e hand=0
+  calls=71 crc=409746c8
+click_doll.30 held 1 class 1 at y 53
+  ret=1 inv12..20 crc=4b69c631 hand=1
+  calls=159 crc=9e31df76
+click_doll.31 held 14 class 1 at y 53
+  ret=1 inv12..20 crc=39fd5940 hand=14
+  calls=157 crc=ec4ff7ce
+click_doll.32 held 28 class 2 at y 53
+  ret=1 inv12..20 crc=18e5e05f hand=28
+  calls=13 crc=f466c12e
+click_doll_empty.0 hotspot 0 slot 17 at 140,39 mask 1
+  ret=0 inv12..20 crc=939e550e
+  calls=0 crc=00000000
+click_doll_empty.1 hotspot 1 slot 18 at 180,39 mask 1
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(114,160,7,2)
+    gfx_draw_res(0,135,160,25816,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,160,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,224,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,163,32,16,0)
+    gfx_draw_res(0,248,163,0,1)
+    gfx_draw_res(0,132,160,1000,1)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    text_draw_centred(22,216,14,"6",0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,84,3,2)
+    gfx_draw_res(3,98,92,3,2)
+    gfx_draw_res(3,98,100,3,2)
+    gfx_draw_res(3,98,108,3,2)
+    gfx_draw_res(2,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(3,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(4,98,172,3,2)
+  ret=1 inv12..20 crc=fbb7e084
+  calls=40 crc=187a3618
+click_doll_empty.2 hotspot 2 slot 16 at 222,39 mask 1
+  ret=0 inv12..20 crc=8f44e5a5
+  calls=0 crc=00000000
+click_doll_empty.3 hotspot 3 slot 19 at 164,24 mask 1
+  ret=1 inv12..20 crc=7369f776
+  calls=45 crc=3ac3f114
+click_doll_empty.4 hotspot 4 slot 20 at 186,21 mask 1
+  ret=1 inv12..20 crc=1fd7387c
+  calls=51 crc=a4cfeb56
+click_doll_empty.5 hotspot 5 slot 20 at 204,57 mask 1
+  ret=1 inv12..20 crc=84e4249e
+  calls=47 crc=8b62ab8d
+click_doll_empty.6 hotspot 6 slot 12 at 263,10 mask 1
+  ret=1 inv12..20 crc=312f827a
+  calls=40 crc=0fb2daae
+click_doll_empty.7 hotspot 7 slot 13 at 263,68 mask 1
+  ret=0 inv12..20 crc=3ee80b9f
+  calls=0 crc=00000000
+click_doll_empty.8 hotspot 8 slot 14 at 200,14 mask 1
+  ret=1 inv12..20 crc=74cf6633
+  calls=63 crc=a8bf56e1
+click_doll_empty.9 hotspot 9 slot 15 at 209,64 mask 1
+  ret=0 inv12..20 crc=f5d83a3e
+  calls=0 crc=00000000
+click_doll_empty.10 hotspot 0 slot 17 at 140,39 mask 1
+  ret=0 inv12..20 crc=4a401809
+  calls=0 crc=00000000
+click_doll_empty.11 hotspot 1 slot 18 at 180,39 mask 1
+  ret=1 inv12..20 crc=4e16d460
+  calls=51 crc=3b631cdd
+click_doll_empty.12 hotspot 2 slot 16 at 222,39 mask 1
+  ret=1 inv12..20 crc=8c07b433
+  calls=43 crc=e34b9c69
+click_doll_empty.13 hotspot 3 slot 19 at 164,24 mask 1
+  ret=1 inv12..20 crc=d6aa0869
+  calls=36 crc=3c5a71ae
+click_doll_empty.14 hotspot 4 slot 20 at 186,21 mask 1
+  ret=1 inv12..20 crc=d99127bd
+  calls=60 crc=270fecf4
+click_doll_empty.15 hotspot 5 slot 20 at 204,57 mask 1
+  ret=1 inv12..20 crc=a29c5685
+  calls=34 crc=c7fab965
+click_doll_empty.16 hotspot 6 slot 12 at 263,10 mask 1
+  ret=1 inv12..20 crc=52809a0e
+  calls=59 crc=0de72fc5
+click_doll_empty.17 hotspot 7 slot 13 at 263,68 mask 1
+  ret=1 inv12..20 crc=e12231d4
+  calls=34 crc=259a8f72
+click_doll_empty.18 hotspot 8 slot 14 at 200,14 mask 1
+  ret=1 inv12..20 crc=8cfba9c1
+  calls=40 crc=0bb742a2
+click_doll_empty.19 hotspot 9 slot 15 at 209,64 mask 1
+  ret=0 inv12..20 crc=3ee80b9f
+  calls=0 crc=00000000
+click_doll_empty.20 hotspot 0 slot 17 at 140,39 mask 2
+  ret=0 inv12..20 crc=8f44e5a5
+  calls=0 crc=00000000
+click_doll_empty.21 hotspot 1 slot 18 at 180,39 mask 2
+  ret=0 inv12..20 crc=f5d83a3e
+  calls=0 crc=00000000
+click_doll_empty.22 hotspot 2 slot 16 at 222,39 mask 2
+  ret=0 inv12..20 crc=8b4dd7e3
+  calls=0 crc=00000000
+click_doll_empty.23 hotspot 3 slot 19 at 164,24 mask 2
+  ret=0 inv12..20 crc=5abcd950
+  calls=0 crc=00000000
+click_doll_empty.24 hotspot 4 slot 20 at 0,21 mask 2
+  ret=0 inv12..20 crc=8f898547
+  calls=0 crc=00000000
+click_doll_empty.25 hotspot 5 slot 20 at 0,57 mask 2
+  ret=0 inv12..20 crc=3ee80b9f
+  calls=0 crc=00000000
+click_doll_empty.26 hotspot 6 slot 12 at 0,10 mask 2
+  ret=0 inv12..20 crc=8f44e5a5
+  calls=0 crc=00000000
+click_doll_empty.27 hotspot 7 slot 13 at 0,68 mask 2
+  ret=0 inv12..20 crc=f5d83a3e
+  calls=0 crc=00000000
+click_doll_empty.28 hotspot 8 slot 14 at 0,200 mask 1
+  ret=0 inv12..20 crc=8b4dd7e3
+  calls=0 crc=00000000
+click_doll_empty.29 hotspot 9 slot 15 at 0,200 mask 1
+  ret=0 inv12..20 crc=5abcd950
+  calls=0 crc=00000000
+swap_members.0 from 1 to 1
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"BBB",1)
+    gfx_draw_res_remap(0,16,83,2002,1,tint row 1)
+    gfx_draw_res(4,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    text_draw_centred(22,136,14,"6",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,36,2)
+    res_string_get(58)
+    text_draw_centred(294,80,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,80,80,"<59>",1)
+    res_string_get(21)
+    text_draw_centred(123,80,80,"<21>",1)
+    res_string_get(60)
+    text_draw_centred(136,80,80,"<60>  8",1)
+    res_string_get(29)
+    text_draw_centred(149,80,80,"<29>",1)
+    res_string_get(17)
+    res_string_get(27)
+    text_draw_centred(162,80,80,"<17> <27>",1)
+    res_string_get(47)
+    text_draw_at(184,92,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,92,"<48>",1)
+    res_string_get(49)
+    text_draw_at(208,92,"<49>",1)
+    res_string_get(50)
+    text_draw_at(220,92,"<50>",1)
+    res_string_get(51)
+    text_draw_at(232,92,"<51>",1)
+    res_string_get(52)
+    text_draw_at(244,92,"<52>",1)
+    res_get(1,0) -> res1
+    gfx_remap_picture(crc=60c63efd,0)
+    text_draw_right(184,124,"15",1)
+    text_draw_right(196,124,"08",1)
+    text_draw_right(208,124,"08",1)
+  names HERO0 BBB HERO2 HERO3 sheet 0101 open 0,1,2,3 panel selected -1 spellpanels 11 missile owners 01230 floor owners 12301
+  calls=137 crc=48e8c4a5
+swap_members.1 from 0 to 2
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"AAA",1)
+    gfx_draw_res_remap(0,16,83,2032,1,tint row 0)
+    pf_video_fill_rect(16,127,80,4,27)
+    gfx_draw_res(3,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,136,14,"6",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,1,2)
+    gfx_draw_resource_picture(296,80,4,2)
+    gfx_draw_res(0,297,103,36,1)
+    gfx_draw_res(0,297,121,20,1)
+    gfx_draw_res(0,297,139,21,1)
+    gfx_draw_res(0,331,85,30,1)
+    gfx_draw_res(0,331,139,9,1)
+    gfx_draw_res(0,365,121,36,1)
+    gfx_draw_res(0,365,139,18,1)
+    gfx_draw_resource_picture(114,80,6,2)
+    gfx_draw_res(0,114,80,1000,1)
+    gfx_draw_res(0,114,80,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_frame(0,0,400,80,26)
+    gfx_page_copy_region(0,0,0,400,80)
+    mem_alloc(584)
+    mem_free(alloc)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"BBB",1)
+    gfx_draw_res_remap(0,16,3,2056,1,tint row 0)
+    pf_video_fill_rect(16,47,80,4,27)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+  names BBB HERO1 AAA HERO3 sheet 0101 open 2,1,0,3 panel selected -1 spellpanels 00 missile owners 21032 floor owners 10321
+  calls=100 crc=04e71d21
+swap_members.2 from 3 to 1
+  names HERO0 AAA HERO2 BBB sheet 0101 open 0,3,2,1 panel selected -1 spellpanels 00 missile owners 03210 floor owners 32103
+  calls=204 crc=d71feba6
+swap_members.3 from 2 to 0
+  names AAA HERO1 BBB HERO3 sheet 0101 open 2,1,0,3 panel selected -1 spellpanels 00 missile owners 21032 floor owners 10321
+  calls=108 crc=6f03d3f5
+show_effects.0 member 0 effects 00000000
+  polls=0 msg=0
+  calls=0 crc=00000000
+show_ailments.0 member 0 status 0100
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2047,1,tint row 0)
+    pf_video_fill_rect(20,47,76,4,67)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    text_draw_centred(22,56,14,"12",0)
+    gfx_draw_res(0,42,56,18,2)
+    gfx_draw_resource_picture(115,0,37,2)
+    gfx_draw_res(0,69,56,1,2)
+    res_string_get(653)
+    gfx_draw_res(28,136,7,3077,0)
+    text_draw_at(140,16,"<653>",1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(0,-1,0,115,0,285,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2047,1,tint row 0)
+    pf_video_fill_rect(20,47,76,4,67)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    text_draw_centred(22,56,14,"12",0)
+    gfx_draw_res(0,42,56,18,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,23,18,1)
+    gfx_draw_res(0,297,41,34,1)
+    gfx_draw_res(0,297,59,29,1)
+    gfx_draw_res(0,331,5,6,1)
+    gfx_draw_res(0,331,41,16,1)
+    gfx_draw_res(0,331,59,17,1)
+    gfx_draw_res(0,365,5,42,1)
+    gfx_draw_res(0,365,41,28,1)
+    gfx_draw_res(0,365,59,18,1)
+    gfx_draw_resource_picture(114,0,5,2)
+    gfx_draw_res(0,114,0,25816,1)
+    gfx_draw_res(0,114,0,1000,1)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,0,1)
+    pf_video_fill_rect(248,61,32,16,0)
+    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(1,-1,0,0,0,400,80)
+    ui_click_flush()
+  polls=3
+  calls=51 crc=4221a936
+show_load.0 member 0
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2047,1,tint row 0)
+    pf_video_fill_rect(20,47,76,4,67)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    text_draw_centred(22,56,14,"12",0)
+    gfx_draw_res(0,42,56,18,2)
+    gfx_draw_resource_picture(115,0,37,2)
+    gfx_draw_res(0,69,56,1,2)
+    res_string_get(614)
+    text_draw_at(136,7,"<614>",1)
+    text_draw_right(136,69,"25",1)
+    res_string_get(615)
+    text_draw_at(150,7,"<615>",1)
+    text_draw_right(150,69,"342",1)
+    res_string_get(620)
+    text_draw_centred(164,6,60,"<620>",1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(0,-1,0,115,0,285,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2047,1,tint row 0)
+    pf_video_fill_rect(20,47,76,4,67)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    text_draw_centred(22,56,14,"12",0)
+    gfx_draw_res(0,42,56,18,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,23,18,1)
+    gfx_draw_res(0,297,41,34,1)
+    gfx_draw_res(0,297,59,29,1)
+    gfx_draw_res(0,331,5,6,1)
+    gfx_draw_res(0,331,41,16,1)
+    gfx_draw_res(0,331,59,17,1)
+    gfx_draw_res(0,365,5,42,1)
+    gfx_draw_res(0,365,41,28,1)
+    gfx_draw_res(0,365,59,18,1)
+    gfx_draw_resource_picture(114,0,5,2)
+    gfx_draw_res(0,114,0,25816,1)
+    gfx_draw_res(0,114,0,1000,1)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,0,1)
+    pf_video_fill_rect(248,61,32,16,0)
+    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(1,-1,0,0,0,400,80)
+    ui_click_flush()
+  polls=3
+  calls=56 crc=2e265602
+show_effects.1 member 1 effects 00001010
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2035,1,tint row 1)
+    pf_video_fill_rect(36,127,60,4,67)
+    gfx_draw_res(3,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,136,14,"14",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_resource_picture(115,80,37,2)
+    gfx_draw_res(0,69,136,1,2)
+    res_string_get(592)
+    gfx_draw_res(6,136,87,3077,0)
+    text_draw_at(140,96,"<592>",1)
+    res_string_get(600)
+    gfx_draw_res(14,154,87,3077,0)
+    text_draw_at(158,96,"<600>",1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(0,-1,0,115,80,285,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2035,1,tint row 1)
+    pf_video_fill_rect(36,127,60,4,67)
+    gfx_draw_res(3,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,136,14,"14",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,1,2)
+    gfx_draw_resource_picture(296,80,4,2)
+    gfx_draw_res(0,297,85,22,1)
+    gfx_draw_res(0,297,103,33,1)
+    gfx_draw_res(0,297,121,13,1)
+    gfx_draw_res(0,297,139,10,1)
+    gfx_draw_res(0,331,121,22,1)
+    gfx_draw_res(0,365,103,13,1)
+    gfx_draw_res(0,365,121,41,1)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,114,80,1001,1)
+    gfx_draw_res(0,133,80,1000,1)
+    gfx_draw_res(0,134,80,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,83,32,16,0)
+    gfx_draw_res(0,248,83,0,1)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,143,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(1,-1,0,0,80,400,80)
+    ui_click_flush()
+  polls=3 msg=0
+  calls=65 crc=66ca0b95
+show_ailments.1 member 1 status 0000
+  polls=0
+  calls=0 crc=00000000
+show_load.1 member 1
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2035,1,tint row 1)
+    pf_video_fill_rect(36,127,60,4,67)
+    gfx_draw_res(3,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,136,14,"14",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_resource_picture(115,80,37,2)
+    gfx_draw_res(0,69,136,1,2)
+    res_string_get(614)
+    text_draw_at(136,87,"<614>",1)
+    text_draw_right(136,149,"220",1)
+    res_string_get(615)
+    text_draw_at(150,87,"<615>",1)
+    text_draw_right(150,149,"209",1)
+    res_string_get(619)
+    text_draw_centred(164,86,60,"<619>",1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(0,-1,0,115,80,285,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2035,1,tint row 1)
+    pf_video_fill_rect(36,127,60,4,67)
+    gfx_draw_res(3,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,136,14,"14",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,1,2)
+    gfx_draw_resource_picture(296,80,4,2)
+    gfx_draw_res(0,297,85,22,1)
+    gfx_draw_res(0,297,103,33,1)
+    gfx_draw_res(0,297,121,13,1)
+    gfx_draw_res(0,297,139,10,1)
+    gfx_draw_res(0,331,121,22,1)
+    gfx_draw_res(0,365,103,13,1)
+    gfx_draw_res(0,365,121,41,1)
+    gfx_draw_resource_picture(114,80,8,2)
+    gfx_draw_res(0,135,80,25816,1)
+    gfx_draw_res(0,114,80,1001,1)
+    gfx_draw_res(0,133,80,1000,1)
+    gfx_draw_res(0,134,80,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,80,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,144,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,83,32,16,0)
+    gfx_draw_res(0,248,83,0,1)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,132,80,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,143,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(1,-1,0,0,80,400,80)
+    ui_click_flush()
+  polls=3
+  calls=67 crc=0dde972d
+show_effects.2 member 2 effects 03ffffff
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,160,0,2)
+    text_draw_centred(2,160,80,"HERO2",1)
+    gfx_draw_res_remap(0,16,163,2082,1,tint row 2)
+    pf_video_fill_rect(16,207,80,4,27)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"3",0)
+    gfx_draw_res(0,42,228,19,2)
+    gfx_draw_res(0,42,216,18,2)
+    gfx_draw_resource_picture(115,160,37,2)
+    gfx_draw_res(0,69,216,1,2)
+    res_string_get(588)
+    gfx_draw_res(2,136,167,3077,0)
+    text_draw_at(140,176,"<588>",1)
+    res_string_get(589)
+    gfx_draw_res(3,154,167,3077,0)
+    text_draw_at(158,176,"<589>",1)
+    res_string_get(590)
+    gfx_draw_res(4,172,167,3077,0)
+    text_draw_at(176,176,"<590>",1)
+    res_string_get(591)
+    gfx_draw_res(5,190,167,3077,0)
+    text_draw_at(194,176,"<591>",1)
+    res_string_get(592)
+    gfx_draw_res(6,208,167,3077,0)
+    text_draw_at(212,176,"<592>",1)
+    res_string_get(593)
+    gfx_draw_res(7,226,167,3077,0)
+    text_draw_at(230,176,"<593>",1)
+    res_string_get(594)
+    gfx_draw_res(8,244,167,3077,0)
+    text_draw_at(248,176,"<594>",1)
+    res_string_get(595)
+    gfx_draw_res(9,262,167,3077,0)
+    text_draw_at(266,176,"<595>",1)
+    res_string_get(596)
+    gfx_draw_res(10,280,167,3077,0)
+    text_draw_at(284,176,"<596>",1)
+    res_string_get(597)
+    gfx_draw_res(11,298,167,3077,0)
+    text_draw_at(302,176,"<597>",1)
+    res_string_get(598)
+    gfx_draw_res(12,316,167,3077,0)
+    text_draw_at(320,176,"<598>",1)
+    res_string_get(599)
+    gfx_draw_res(13,334,167,3077,0)
+    text_draw_at(338,176,"<599>",1)
+    res_string_get(600)
+    gfx_draw_res(14,352,167,3077,0)
+    text_draw_at(356,176,"<600>",1)
+    res_string_get(601)
+    gfx_draw_res(15,370,167,3077,0)
+    text_draw_at(374,176,"<601>",1)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    gfx_page_copy_region_with_item(0,-1,0,115,160,285,80)
+    gfx_set_draw_page(1)
+    gfx_draw_resource_picture(0,160,0,2)
+    text_draw_centred(2,160,80,"HERO2",1)
+    gfx_draw_res_remap(0,16,163,2082,1,tint row 2)
+    pf_video_fill_rect(16,207,80,4,27)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"3",0)
+    gfx_draw_res(0,42,228,19,2)
+  polls=3 msg=0
+  calls=99 crc=c0fea924
+show_ailments.2 member 2 status 1f00
+  polls=3
+  calls=72 crc=8559ab2b
+show_load.2 member 2
+  polls=3
+  calls=65 crc=564d206b
+show_effects.3 member 3 effects 00000000
+  polls=0 msg=0
+  calls=0 crc=00000000
+show_ailments.3 member 3 status 0100
+  polls=3
+  calls=55 crc=01624e8d
+show_load.3 member 3
+  polls=3
+  calls=60 crc=821f5042
+show_effects.4 member 0 effects 00001010
+  polls=3 msg=0
+  calls=92 crc=f1575cf7
+show_ailments.4 member 0 status 0000
+  polls=0
+  calls=0 crc=00000000
+show_load.4 member 0
+  polls=3
+  calls=94 crc=12a9aab2
+show_effects.5 member 1 effects 03ffffff
+  polls=3 msg=0
+  calls=169 crc=a1f4326d
+show_ailments.5 member 1 status 1f00
+  polls=3
+  calls=142 crc=2d4333f9
+show_load.5 member 1
+  polls=3
+  calls=135 crc=62eaa880
+show_effects.6 member 2 effects 00000000
+  polls=0 msg=0
+  calls=0 crc=00000000
+show_ailments.6 member 2 status 0100
+  polls=3
+  calls=92 crc=c74c5ea0
+show_load.6 member 2
+  polls=3
+  calls=97 crc=fdf3ab40
+show_effects.7 member 3 effects 00001010
+  polls=3 msg=0
+  calls=95 crc=d39093e0
+show_ailments.7 member 3 status 0000
+  polls=0
+  calls=0 crc=00000000
+show_load.7 member 3
+  polls=3
+  calls=97 crc=e0f419f6
+show_effects.8 member 0 effects 03ffffff
+  polls=3 msg=0
+  calls=93 crc=66922e78
+show_ailments.8 member 0 status 5f00
+  polls=3
+  calls=66 crc=39cbfbfb
+show_load.8 member 0
+  polls=3
+  calls=59 crc=d50e284c
+show_effects.9 member 1 effects 00000000
+  polls=0 msg=0
+  calls=0 crc=00000000
+show_ailments.9 member 1 status 4100
+  polls=3
+  calls=50 crc=9fafd92d
+show_load.9 member 1
+  polls=3
+  calls=55 crc=4e3249fc
+show_effects.10 member 2 effects 00001010
+  polls=3 msg=0
+  calls=58 crc=1de5c9df
+show_ailments.10 member 2 status 0000
+  polls=0
+  calls=0 crc=00000000
+show_load.10 member 2
+  polls=3
+  calls=60 crc=aa645485
+show_effects.11 member 3 effects 03ffffff
+  polls=3 msg=0
+  calls=97 crc=38b1f536
+show_ailments.11 member 3 status 1f00
+  polls=3
+  calls=70 crc=7094907c
+show_load.11 member 3
+  polls=3
+  calls=63 crc=8adb2594
+panel_click.0 member 0 at 5,3 mode 1 status 0000
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2006,1,tint row 0)
+    pf_video_fill_rect(16,47,80,4,27)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"13",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,5,10,1)
+    gfx_draw_res(0,297,23,32,1)
+    gfx_draw_res(0,297,41,13,1)
+    gfx_draw_res(0,331,41,27,1)
+    gfx_draw_res(0,331,59,38,1)
+    gfx_draw_res(0,365,5,28,1)
+    gfx_draw_res(0,365,41,7,1)
+    gfx_draw_res(0,365,59,15,1)
+    gfx_draw_resource_picture(114,0,5,2)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,0,1)
+    pf_video_fill_rect(248,61,32,16,0)
+  panel_y=0 polls=2 sheet 0000 hotspots=medium
+  calls=67 crc=347bb710
+panel_click.1 member 1 at 32,112 mode 1 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=0 crc=00000000
+panel_click.2 member 2 at 80,224 mode 1 status 0100
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,160,0,2)
+    text_draw_centred(2,160,80,"HERO2",1)
+    gfx_draw_res_remap(0,16,163,2053,1,tint row 2)
+    pf_video_fill_rect(20,207,76,4,67)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    text_draw_centred(22,216,14,"18",0)
+    gfx_draw_res(0,42,228,19,2)
+    gfx_draw_res(0,42,216,18,2)
+    gfx_draw_res(0,69,216,36,2)
+    res_string_get(58)
+    text_draw_centred(294,160,80,"<58>",1)
+    res_string_get(59)
+    text_draw_centred(347,160,80,"<59>",1)
+    res_string_get(21)
+    text_draw_centred(123,160,80,"<21>",1)
+    res_string_get(60)
+    text_draw_centred(136,160,80,"<60>  11",1)
+    res_string_get(32)
+    text_draw_centred(149,160,80,"<32>",1)
+    res_string_get(15)
+    res_string_get(27)
+    text_draw_centred(162,160,80,"<15> <27>",1)
+    res_string_get(47)
+    text_draw_at(184,172,"<47>",1)
+    res_string_get(48)
+    text_draw_at(196,172,"<48>",1)
+    res_string_get(49)
+  panel_y=160 polls=0 sheet 0010 hotspots=medium
+  calls=72 crc=befb698c
+panel_click.3 member 0 at 304,32 mode 1 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=37 crc=ca32bc98
+panel_click.4 member 0 at 256,16 mode 1 status 0000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=40 crc=c04cd6df
+panel_click.5 member 1 at 128,112 mode 1 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=0 crc=00000000
+panel_click.6 member 2 at 20,232 mode 1 status 0100
+  panel_y=160 polls=3 sheet 0000 hotspots=medium
+  calls=114 crc=79dd298a
+panel_click.7 member 0 at 48,60 mode 1 status 0100
+  panel_y=0 polls=3 sheet 0000 hotspots=medium
+  calls=60 crc=ea933bdd
+panel_click.8 member 0 at 48,72 mode 1 status 8000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=0 crc=00000000
+panel_click.9 member 1 at 512,82 mode 1 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=0 crc=00000000
+panel_click.10 member 2 at 224,192 mode 1 status 0100
+  panel_y=160 polls=0 sheet 0000 hotspots=medium
+  calls=0 crc=00000000
+panel_click.11 member 0 at 280,74 mode 1 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=54 crc=f290694c
+panel_click.12 member 0 at 122,44 mode 1 status 0000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=25 crc=275e1b76
+panel_click.13 member 1 at 37,108 mode 1 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=0 crc=00000000
+panel_click.14 member 2 at 5,163 mode 3 status 0100
+  panel_y=160 polls=2 sheet 0000 hotspots=medium
+  calls=67 crc=63582a6a
+panel_click.15 member 0 at 32,32 mode 3 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.16 member 0 at 80,64 mode 3 status 0000
+  panel_y=240 polls=0 sheet 1111 hotspots=medium
+  calls=276 crc=9949b982
+panel_click.17 member 1 at 304,112 mode 3 status 8100
+  panel_y=80 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.18 member 2 at 256,176 mode 3 status 0100
+  panel_y=160 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.19 member 0 at 128,32 mode 3 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.20 member 0 at 20,72 mode 3 status 0000
+  panel_y=0 polls=3 sheet 0000 hotspots=medium
+  calls=63 crc=46328ae6
+panel_click.21 member 1 at 48,140 mode 3 status 0100
+  panel_y=80 polls=3 sheet 0000 hotspots=small
+  calls=119 crc=5b6c8fc2
+panel_click.22 member 2 at 48,232 mode 3 status 0100
+  panel_y=160 polls=3 sheet 0000 hotspots=medium
+  calls=64 crc=65bfdf88
+panel_click.23 member 0 at 512,2 mode 3 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.24 member 0 at 224,32 mode 3 status 0000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.25 member 1 at 280,154 mode 3 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=3 crc=f1948b3f
+panel_click.26 member 2 at 122,204 mode 3 status 8000
+  panel_y=160 polls=0 sheet 0000 hotspots=small
+  calls=3 crc=f1948b3f
+panel_click.27 member 0 at 37,28 mode 3 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.28 member 0 at 5,3 mode 2 status 0000
+  panel_y=0 polls=2 sheet 0000 hotspots=medium
+  calls=75 crc=414490ab
+panel_click.29 member 1 at 32,112 mode 2 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=3 crc=f1948b3f
+panel_click.30 member 2 at 80,224 mode 2 status 0100
+  panel_y=240 polls=0 sheet 1111 hotspots=medium
+  calls=300 crc=81988469
+panel_click.31 member 0 at 304,32 mode 2 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.32 member 0 at 256,16 mode 2 status 0000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.33 member 1 at 128,112 mode 2 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=3 crc=f1948b3f
+panel_click.34 member 2 at 20,232 mode 2 status 0100
+  panel_y=160 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.35 member 0 at 48,60 mode 2 status 8100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.36 member 0 at 48,72 mode 2 status 0000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.37 member 1 at 512,82 mode 2 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=3 crc=f1948b3f
+panel_click.38 member 2 at 224,192 mode 2 status 0100
+  panel_y=160 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.39 member 0 at 280,74 mode 2 status 0100
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.40 member 0 at 122,44 mode 2 status 0000
+  panel_y=0 polls=0 sheet 0000 hotspots=medium
+  calls=3 crc=f1948b3f
+panel_click.41 member 1 at 37,108 mode 2 status 0100
+  panel_y=80 polls=0 sheet 0000 hotspots=small
+  calls=3 crc=f1948b3f
+debug_pick_item.0 rows 5 5 7 200 200 9 9 end button 1
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,108,3,2)
+    gfx_draw_res(3,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(4,98,180,3,2)
+    gfx_draw_res(4,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(5,98,204,3,2)
+    text_draw_centred(101,0,320,"ITEM 5; <61>26",1)
+    pf_ticks()
+    gfx_page_copy_region(0,98,0,16,320)
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,100,3,2)
+    gfx_draw_res(3,98,108,3,2)
+    gfx_draw_res(2,98,116,3,2)
+    gfx_draw_res(2,98,124,3,2)
+    gfx_draw_res(4,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(4,98,172,3,2)
+    gfx_draw_res(2,98,180,3,2)
+    gfx_draw_res(2,98,188,3,2)
+    gfx_draw_res(3,98,196,3,2)
+    gfx_draw_res(4,98,204,3,2)
+    gfx_draw_res(5,98,212,3,2)
+    text_draw_centred(101,0,320,"ITEM 7; <61>19.5",1)
+  polls=7 text="ITEM 9; <62> 385-44825/143-20192; <61>27"
+  calls=128 crc=6f34a022
+debug_pick_item.1 rows 0 3 3 3 3 3 3 end button 2
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,108,3,2)
+    gfx_draw_res(2,98,116,3,2)
+    gfx_draw_res(3,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(4,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(2,98,196,3,2)
+    gfx_draw_res(5,98,204,3,2)
+    text_draw_centred(101,0,320,"ITEM 0; <61>22",1)
+    pf_ticks()
+    gfx_page_copy_region(0,98,0,16,320)
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(64)
+    res_string_get(61)
+    gfx_draw_res(0,98,68,3,2)
+    gfx_draw_res(1,98,76,3,2)
+    gfx_draw_res(3,98,84,3,2)
+    gfx_draw_res(2,98,92,3,2)
+    gfx_draw_res(2,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(3,98,116,3,2)
+    gfx_draw_res(3,98,124,3,2)
+    gfx_draw_res(2,98,132,3,2)
+    gfx_draw_res(3,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(3,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+  polls=7 text="ITEM 3; <64> -2; <61>22.5"
+  calls=51 crc=7bd900d6
+debug_pick_item.2 rows 149 150 151 4 4 4 4 end button 1
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,92,3,2)
+    gfx_draw_res(3,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(3,98,132,3,2)
+    gfx_draw_res(2,98,140,3,2)
+    gfx_draw_res(2,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(4,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+    gfx_draw_res(2,98,188,3,2)
+    gfx_draw_res(4,98,196,3,2)
+    gfx_draw_res(4,98,204,3,2)
+    gfx_draw_res(4,98,212,3,2)
+    gfx_draw_res(5,98,220,3,2)
+    text_draw_centred(101,0,320,"ITEM 149; <61>27.5",1)
+    pf_ticks()
+    gfx_page_copy_region(0,98,0,16,320)
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,100,3,2)
+    gfx_draw_res(2,98,108,3,2)
+    gfx_draw_res(4,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(3,98,132,3,2)
+    gfx_draw_res(2,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(3,98,164,3,2)
+    gfx_draw_res(2,98,172,3,2)
+    gfx_draw_res(2,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+  polls=7 text="ITEM 4; <64> -3; <61>16"
+  calls=100 crc=b066e848
+debug_pick_item.3 rows 8 8 8 8 8 8 8 end button 3
+    gfx_set_draw_page(0)
+    gfx_put_block(alloc,98,0,16,320)
+    res_string_get(63)
+    res_string_get(61)
+    gfx_draw_res(0,98,108,3,2)
+    gfx_draw_res(2,98,116,3,2)
+    gfx_draw_res(4,98,124,3,2)
+    gfx_draw_res(3,98,132,3,2)
+    gfx_draw_res(3,98,140,3,2)
+    gfx_draw_res(4,98,148,3,2)
+    gfx_draw_res(1,98,156,3,2)
+    gfx_draw_res(4,98,164,3,2)
+    gfx_draw_res(2,98,172,3,2)
+    gfx_draw_res(3,98,180,3,2)
+    gfx_draw_res(3,98,188,3,2)
+    gfx_draw_res(2,98,196,3,2)
+    gfx_draw_res(5,98,204,3,2)
+    text_draw_centred(101,0,320,"ITEM 8; <61>15",1)
+    pf_ticks()
+    gfx_page_copy_region(0,98,0,16,320)
+    cursor_set_held_item(8,0)
+  polls=7 text="ITEM 8; <61>15"
+  calls=21 crc=544f51b3
+inventory_loop.0 held -1 ticks 1000 dispatches 3
+    clock_state_push(0)
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2041,1,tint row 0)
+    pf_video_fill_rect(16,47,80,4,27)
+    gfx_draw_res(1,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"14",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,5,29,1)
+    gfx_draw_res(0,297,41,14,1)
+    gfx_draw_res(0,297,59,38,1)
+    gfx_draw_res(0,331,5,40,1)
+    gfx_draw_res(0,331,23,40,1)
+    gfx_draw_res(0,365,5,21,1)
+    gfx_draw_res(0,365,23,35,1)
+    gfx_draw_resource_picture(114,0,6,2)
+    gfx_draw_res(0,114,0,25816,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,63,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2003,1,tint row 1)
+    gfx_draw_res(4,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    text_draw_centred(22,136,14,"13",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,1,2)
+    gfx_draw_resource_picture(296,80,4,2)
+    gfx_draw_res(0,297,85,7,1)
+    gfx_draw_res(0,297,139,27,1)
+    gfx_draw_res(0,331,85,9,1)
+    gfx_draw_res(0,331,103,7,1)
+    gfx_draw_res(0,331,121,26,1)
+    gfx_draw_res(0,365,121,21,1)
+    gfx_draw_resource_picture(114,80,5,2)
+    gfx_draw_res(0,114,80,1000,1)
+    gfx_draw_res(0,114,80,1000,1)
+    pf_video_fill_rect(248,83,32,16,0)
+    gfx_draw_res(0,248,83,0,1)
+    pf_video_fill_rect(248,141,32,16,0)
+    gfx_draw_res(0,248,141,0,1)
+    gfx_draw_res(0,114,80,1202,1)
+    gfx_draw_resource_picture(0,160,0,2)
+    text_draw_centred(2,160,80,"HERO2",1)
+    gfx_draw_res_remap(0,16,163,2080,1,tint row 2)
+    pf_video_fill_rect(90,207,6,4,87)
+    gfx_draw_res(4,16,228,17,2)
+    gfx_draw_res(0,16,216,16,2)
+    member_hand_usable(2,0) -> 0
+    member_hand_usable(2,1) -> 1
+    text_draw_centred(22,216,14,"16",0)
+    gfx_draw_res(0,42,228,19,2)
+    gfx_draw_res(0,42,216,18,2)
+    gfx_draw_res(0,69,216,1,2)
+    gfx_draw_resource_picture(296,160,4,2)
+    gfx_draw_res(0,297,165,19,1)
+    gfx_draw_res(0,297,183,8,1)
+    gfx_draw_res(0,297,201,5,1)
+    gfx_draw_res(0,297,219,35,1)
+    gfx_draw_res(0,331,201,3,1)
+    gfx_draw_res(0,365,219,30,1)
+    gfx_draw_resource_picture(114,160,6,2)
+    gfx_draw_res(0,114,160,25816,1)
+    gfx_draw_res(0,114,160,1000,1)
+    gfx_draw_res(0,114,160,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,160,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,224,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,163,32,16,0)
+    gfx_draw_res(0,248,163,0,1)
+    gfx_draw_res(0,114,160,1000,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,223,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_resource_picture(0,240,0,2)
+    text_draw_centred(2,240,80,"HERO3",1)
+    gfx_draw_res_remap(0,16,243,2008,1,tint row 0)
+    pf_video_fill_rect(21,287,75,4,67)
+    gfx_draw_res(4,16,308,17,2)
+    gfx_draw_res(0,16,296,16,2)
+    member_hand_usable(3,0) -> 1
+    text_draw_centred(22,296,14,"5",0)
+    gfx_draw_res(0,42,308,19,2)
+    gfx_draw_res(0,69,296,1,2)
+    gfx_draw_resource_picture(296,240,4,2)
+    gfx_draw_res(0,297,245,18,1)
+    gfx_draw_res(0,297,263,28,1)
+  ui=0 msg=0 until=0 dispatches=3 keys=3
+  calls=133 crc=035b738b
+inventory_loop.1 held 25 ticks 1000 dispatches 3
+    clock_state_push(0)
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2070,1,tint row 0)
+    pf_video_fill_rect(65,47,31,4,67)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    member_hand_usable(0,0) -> 0
+    member_hand_usable(0,1) -> 1
+    text_draw_centred(22,56,14,"6",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,42,56,18,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,5,19,1)
+    gfx_draw_res(0,297,23,17,1)
+    gfx_draw_res(0,297,41,20,1)
+    gfx_draw_res(0,297,59,35,1)
+    gfx_draw_res(0,331,5,6,1)
+    gfx_draw_res(0,331,41,32,1)
+    gfx_draw_res(0,365,5,22,1)
+    gfx_draw_res(0,365,41,15,1)
+    gfx_draw_resource_picture(114,0,6,2)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,-13728,1)
+    pf_video_fill_rect(248,61,32,16,0)
+    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_res(0,114,0,-12728,1)
+    res_get(1000,1) -> res0
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,63,1000,1)
+    gfx_mirror_sprite(0,res0)
+  ui=0 msg=0 until=0 dispatches=3 keys=3
+  calls=196 crc=1306b6b2
+inventory_loop.2 held 25 ticks 5000 dispatches 3
+    clock_state_push(0)
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2023,1,tint row 0)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    text_draw_centred(22,56,14,"4",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,23,10,1)
+    gfx_draw_res(0,331,5,31,1)
+    gfx_draw_res(0,331,23,16,1)
+    gfx_draw_res(0,331,59,24,1)
+    gfx_draw_res(0,365,5,23,1)
+    gfx_draw_res(0,365,41,7,1)
+    gfx_draw_res(0,365,59,22,1)
+    gfx_draw_resource_picture(114,0,6,2)
+    gfx_draw_res(0,114,0,25816,1)
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_draw_res(0,114,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,114,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,114,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,3,32,16,0)
+    gfx_draw_res(0,248,3,28928,1)
+    pf_video_fill_rect(248,61,32,16,0)
+    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2049,1,tint row 1)
+    pf_video_fill_rect(16,127,80,4,27)
+    gfx_draw_res(4,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    member_hand_usable(1,0) -> 1
+    member_hand_usable(1,1) -> 1
+    text_draw_centred(22,136,14,"16",0)
+  ui=0 msg=0 until=0 dispatches=3 keys=3
+  calls=177 crc=affaf352
+inventory_loop.3 held 25 ticks 1000 dispatches 3
+    clock_state_push(0)
+    gfx_set_draw_page(0)
+    gfx_draw_resource_picture(0,0,0,2)
+    text_draw_centred(2,0,80,"HERO0",1)
+    gfx_draw_res_remap(0,16,3,2035,1,tint row 0)
+    pf_video_fill_rect(16,47,80,4,27)
+    gfx_draw_res(4,16,68,17,2)
+    gfx_draw_res(0,16,56,16,2)
+    text_draw_centred(22,56,14,"6",0)
+    gfx_draw_res(0,42,68,19,2)
+    gfx_draw_res(0,69,56,1,2)
+    gfx_draw_resource_picture(296,0,4,2)
+    gfx_draw_res(0,297,5,7,1)
+    gfx_draw_res(0,297,23,35,1)
+    gfx_draw_res(0,297,41,38,1)
+    gfx_draw_res(0,297,59,15,1)
+    gfx_draw_res(0,331,5,23,1)
+    gfx_draw_res(0,331,23,18,1)
+    gfx_draw_res(0,331,59,42,1)
+    gfx_draw_res(0,365,5,26,1)
+    gfx_draw_res(0,365,59,36,1)
+    gfx_draw_resource_picture(114,0,8,2)
+    gfx_draw_res(0,135,0,25816,1)
+    gfx_draw_res(0,133,0,1000,1)
+    res_get(1000,1) -> res0
+    gfx_draw_res(0,132,0,1000,1)
+    gfx_mirror_sprite(0,res0)
+    gfx_draw_res(0,132,64,1000,1)
+    gfx_mirror_sprite(0,res0)
+    pf_video_fill_rect(248,61,32,16,0)
+    gfx_draw_res(0,248,61,0,1)
+    gfx_draw_resource_picture(0,80,0,2)
+    text_draw_centred(2,80,80,"HERO1",1)
+    gfx_draw_res_remap(0,16,83,2004,1,tint row 1)
+    pf_video_fill_rect(71,127,25,4,67)
+    gfx_draw_res(2,16,148,17,2)
+    gfx_draw_res(0,16,136,16,2)
+    text_draw_centred(22,136,14,"6",0)
+    gfx_draw_res(0,42,148,19,2)
+    gfx_draw_res(0,69,136,1,2)
+  ui=0 msg=0 until=0 dispatches=3 keys=3
+  calls=168 crc=f8cdf6f4
+writes outside the declared sets             0
+PASSED

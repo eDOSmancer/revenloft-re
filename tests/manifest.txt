@@ -55,3 +55,8 @@ svgame1  2     unit/t_save1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=20
 amap2     2     unit/t_amap2.c    link=m106c0,unit/t_fk106c0.c stubs timeout=20
 comb2     2     unit/t_comb2.c    link=m1c704 stubs timeout=120
 spl2      2     unit/t_spl2.c     link=m186c4 stubs timeout=60
+dlg1      2     unit/t_dlg1.c     link=m23f70,unit/f_dlg.c stubs timeout=60
+dlg2      2     unit/t_dlg2.c     link=m23f70,unit/f_dlg.c stubs timeout=60
+cine      2     unit/t_cine.c     link=m231dc,unit/f_cine.c stubs timeout=60
+inv1      2     unit/t_inv1.c     link=m1eee0,unit/f_inv.c stubs timeout=60
+inv2      2     unit/t_inv2.c     link=m1eee0,unit/f_inv.c stubs timeout=90
