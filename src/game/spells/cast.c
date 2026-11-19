@@ -792,6 +792,7 @@ extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); ex
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH8(sym, member) (*((unsigned char *)&sym + (member) * MEMBER_SIZE))
+#include "c2rules.h"
 /* Strength spell (effect bit 12) cast by `member` on themselves: refuses (returns 0) when the member already has it; otherwise plays sound and
    animation, sets the timer to one game hour per cleric level and raises the strength by 1 + cleric level / 3 (the result is capped at 18, 17
    for race 2), remembering the amount actually added in strength_boost. Returns 1. */
@@ -821,17 +822,7 @@ int spell_strength_boost(int member)
         g_portrait_dirty_2 = 1;
         g_portrait_dirty_3 = 1;
         hud_draw_party_panels(1);
-        CH(g_member0_effects_byte1, member) |= 0x10;
-        duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
-        CH(g_party[0].effect_timer[12], member) = clock_game_ticks() + duration;
-        bonus = party_class_level(CLASS_CLERIC, member) / 3;
-        bonus++;
-        if (CH8(g_party[0].race, member) == 2) {
-            if (CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], member) + bonus > 0x11) bonus = 0x11 - CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], member);
-        } else {
-            if (CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], member) + bonus > 0x12) bonus = 0x12 - CH8(g_party[0].ability[ABIL_STR][AB_ROLLED], member);
-        }
-        CH(g_party[0].strength_boost, member) = member_add_strength(member, bonus);
+        spell_strength_boost_apply(member);
         result = 1;
     }
     return result;
@@ -872,17 +863,7 @@ int spell_dexterity_boost(int member)
         g_portrait_dirty_2 = 1;
         g_portrait_dirty_3 = 1;
         hud_draw_party_panels(1);
-        CH(g_member0_effects_byte1, member) |= 0x20;
-        duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
-        CH(g_party[0].effect_timer[13], member) = clock_game_ticks() + duration;
-        bonus = party_class_level(CLASS_CLERIC, member) / 3 + 1;
-        if (CH8(g_party[0].race, member) == 2 || CH8(g_party[0].race, member) == 5) {
-            if (CH8(g_party[0].ability[ABIL_DEX][AB_CUR], member) + bonus > 0x13) bonus = 0x13 - CH8(g_party[0].ability[ABIL_DEX][AB_CUR], member);
-        } else {
-            if (CH8(g_party[0].ability[ABIL_DEX][AB_CUR], member) + bonus > 0x12) bonus = 0x12 - CH8(g_party[0].ability[ABIL_DEX][AB_CUR], member);
-        }
-        CH(g_party[0].dex_boost, member) = bonus;
-        CH8(g_party[0].ability[ABIL_DEX][AB_CUR], member) += bonus;
+        spell_dexterity_boost_apply(member);
         result = 1;
     }
     return result;

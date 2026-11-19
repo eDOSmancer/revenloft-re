@@ -27,5 +27,8 @@ int story_mirror_kind(int slot);
 int combat_member_absorb_damage(int member, int dmg, int now);    /* 1: the member died */
 void combat_member_died(int member, int irmgarde);                  /* panel, Irmgarde's story event */
 int combat_party_all_down(void);                                    /* 1: game over */
+/* src/game/spells/boost.c: the strength and dexterity spells (spell_strength_boost, spell_dexterity_boost) */
+void spell_strength_boost_apply(int member);                         /* effect bit 12, duration, capped bonus */
+void spell_dexterity_boost_apply(int member);                        /* effect bit 13, duration, capped bonus */
 
 #endif

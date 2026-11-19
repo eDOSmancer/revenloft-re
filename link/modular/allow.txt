@@ -134,6 +134,8 @@ CODE2:spell_pick_monster           3.11 spl2,tgt1      # UI half: prompt, mouse 
 CODE2:story_mirror_touch           3.11 story,mirr1    # UI half: flight, level change, renders, pictures, presents, damage loop and turn; the kind of the slot is story_mirror_kind
 CODE2:combat_damage_member         3.11 comb2,cdm1     # UI half: clock read, dispel magic, the Irmgarde lookup, game over; the rules are combat_member_absorb_damage / combat_member_died / combat_party_all_down
 CODE1:chargen_edit_attributes      3.11 chgen6,sted1   # UI half: cards, cursor, stat panel drawing, waits; the rules are chargen_stat_line_at / chargen_stat_adjust
+CODE2:spell_dexterity_boost        3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_dexterity_boost_apply
+CODE2:spell_strength_boost         3.11 spl2,spb1      # UI half: sound, panels, animation; the effect is spell_strength_boost_apply
 CODE2:cine_end                     3.12 cine           # credits, story effect and redraw through the game's g_cine_story_ops (closed / effect / redraw)
 CODE2:cine_play                    3.12 cine           # the scene-7-once rule through g_cine_story_ops.may_play
 CODE2:cursor_show                  3.12 mou3,curs2     # the shape's target through the game's g_pointer_game_ops.target_at

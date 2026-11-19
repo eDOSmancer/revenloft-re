@@ -1,0 +1,43 @@
+/* @modular CODE2 */
+/* The strength and dexterity spells' effect (docs/REFACTOR.md 6.4 step 3.11): what spell_strength_boost and
+   spell_dexterity_boost (cast.c) do to the member once their sound, panel redraw and animation are over.  Made in
+   phase 3: no original, no row in the symbol database. */
+#include "records.h"
+#include "codes.h"
+#include "c2rules.h"
+extern struct party_member g_party[4];
+extern int party_class_level(int, int), clock_game_ticks(void), member_add_strength(int, int);
+#define EFFECT_STRENGTH  0x1000     /* effect bit 12 */
+#define EFFECT_DEXTERITY 0x2000     /* effect bit 13 */
+
+/* Strength (effect bit 12) on `member`: the effect runs for cleric level hours of the game clock; the bonus is
+   1 + cleric level / 3, capped so that the rolled strength reaches at most 17 for race 2 and 18 for the others; it is
+   added through member_add_strength, whose result is kept to be taken back when the effect ends. */
+void spell_strength_boost_apply(int member)
+{
+    struct party_member *p = &g_party[member];
+    int duration, bonus;
+    p->effects |= EFFECT_STRENGTH;
+    duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
+    p->effect_timer[12] = clock_game_ticks() + duration;
+    bonus = party_class_level(CLASS_CLERIC, member) / 3 + 1;
+    if (p->race == 2) { if (p->ability[ABIL_STR][AB_ROLLED] + bonus > 0x11) bonus = 0x11 - p->ability[ABIL_STR][AB_ROLLED]; }
+    else if (p->ability[ABIL_STR][AB_ROLLED] + bonus > 0x12) bonus = 0x12 - p->ability[ABIL_STR][AB_ROLLED];
+    p->strength_boost = member_add_strength(member, bonus);
+}
+
+/* Dexterity (effect bit 13) on `member`: as strength, for the current dexterity, capped at 19 for races 2 and 5 and 18
+   for the others; the bonus is added to the current dexterity and kept. */
+void spell_dexterity_boost_apply(int member)
+{
+    struct party_member *p = &g_party[member];
+    int duration, bonus;
+    p->effects |= EFFECT_DEXTERITY;
+    duration = party_class_level(CLASS_CLERIC, member) * CLOCK_TICKS_PER_HOUR;
+    p->effect_timer[13] = clock_game_ticks() + duration;
+    bonus = party_class_level(CLASS_CLERIC, member) / 3 + 1;
+    if (p->race == 2 || p->race == 5) { if (p->ability[ABIL_DEX][AB_CUR] + bonus > 0x13) bonus = 0x13 - p->ability[ABIL_DEX][AB_CUR]; }
+    else if (p->ability[ABIL_DEX][AB_CUR] + bonus > 0x12) bonus = 0x12 - p->ability[ABIL_DEX][AB_CUR];
+    p->dex_boost = bonus;
+    p->ability[ABIL_DEX][AB_CUR] += bonus;
+}

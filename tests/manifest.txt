@@ -151,6 +151,7 @@ spl3      2     game/spells/t_spl3.c     link=src/game/spells/cast.c,src/game/co
 tgt1      2     game/spells/t_tgt1.c     link=src/game/spells/cast.c,game/spells/tgtcase.c stubs
 tgt2      2     game/spells/t_tgt2.c     link=src/game/spells/target.c,src/game/spells/cast.c,game/spells/tgtcase.c stubs modular-only
 spb1      2     game/spells/t_spb1.c     link=src/game/spells/cast.c,game/spells/spbcase.c stubs
+spb2      2     game/spells/t_spb2.c     link=src/game/spells/boost.c,game/spells/spbcase.c stubs modular-only
 items3   2     game/items/t_items3.c   link=src/game/items/use.c stubs timeout=120
 hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
 main1     2     game/ui/t_main1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
