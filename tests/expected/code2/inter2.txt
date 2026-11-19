@@ -1,0 +1,869 @@
+# inter2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 2277dd54e25d
+region m307e8.data                           1
+sizeof party_member                          584
+sizeof ctype                                 10
+sizeof sent                                  22
+sizeof cring                                 122
+lock.notlocked -> 0
+   log calls=0
+lock.area tex=15b rows=12..33 cols=15..29 -> 0000011001100000
+   log calls=0
+lock.area tex=182 rows=26..42 cols=17..29 -> 0000011001100000
+   log calls=0
+lock.area tex=18b rows=1c..35 cols=19..29 -> 0000011001100000
+   log calls=0
+lock.area tex=14b rows=1d..35 cols=1d..28 -> 0000011001100000
+   log calls=0
+lock.area tex=1dd rows=1d..35 cols=1d..28 -> 0000011001100000
+   log calls=0
+lock.area tex=100 rows=1d..35 cols=1d..28 -> 0000000000000000
+   log calls=0
+lock.area tex=14a rows=1d..35 cols=1d..28 -> 0000000000000000
+   log calls=0
+lock.area tex=1de rows=1d..35 cols=1d..28 -> 0000000000000000
+   log calls=0
+lock.use k=0 held=ffffffff type=6a thief=0/5 rolls=0,0 holds=0 -> 1 flags=0d event=0 held=-1
+   log calls=0
+lock.use k=1 held=32 type=10 thief=0/5 rolls=0,0 holds=0 -> 1 flags=0d event=3f held=50
+   log calls=0
+lock.use k=2 held=32 type=6a thief=-1/5 rolls=2,0 holds=0 -> 1 flags=0d event=41 held=-1
+   log calls=2: dice_roll(1,20,0,0,2) cursor_set_held_item(-1,0)
+lock.use k=3 held=32 type=6a thief=-1/5 rolls=3,0 holds=0 -> 1 flags=0d event=40 held=50
+   log calls=1: dice_roll(1,20,0,0,3)
+lock.use k=4 held=32 type=90 thief=0/5 rolls=7,3 holds=0 -> 1 flags=0d event=40 held=50
+   log calls=2: dice_roll(1,20,0,0,7) dice_roll(1,20,0,0,3)
+lock.use k=5 held=32 type=90 thief=0/5 rolls=7,1 holds=0 -> 1 flags=0d event=41 held=-1
+   log calls=3: dice_roll(1,20,0,0,7) dice_roll(1,20,0,0,1) cursor_set_held_item(-1,0)
+lock.use k=6 held=32 type=91 thief=0/5 rolls=8,0 holds=0 -> 1 flags=09 event=0 held=50
+   log calls=3: dice_roll(1,20,0,0,8) snd_sfx_queue(306,255,1,2) script_run_trigger(3)
+lock.use k=7 held=32 type=91 thief=0/5 rolls=19,0 holds=0 -> 1 flags=09 event=0 held=50
+   log calls=3: dice_roll(1,20,0,0,19) snd_sfx_queue(306,255,1,2) script_run_trigger(-16)
+lock.use k=8 held=32 type=91 thief=0/5 rolls=20,3 holds=0 -> 1 flags=0d event=40 held=50
+   log calls=2: dice_roll(1,20,0,0,20) dice_roll(1,20,0,0,3)
+lock.use k=9 held=32 type=91 thief=0/5 rolls=20,2 holds=0 -> 1 flags=0d event=41 held=-1
+   log calls=3: dice_roll(1,20,0,0,20) dice_roll(1,20,0,0,2) cursor_set_held_item(-1,0)
+lock.use k=10 held=32 type=a3 thief=1/1 rolls=4,0 holds=0 -> 1 flags=09 event=0 held=50
+   log calls=3: dice_roll(1,20,0,0,4) snd_sfx_queue(306,255,1,2) script_run_trigger(7)
+lock.use k=11 held=32 type=a3 thief=1/1 rolls=3,9 holds=0 -> 1 flags=0d event=40 held=50
+   log calls=2: dice_roll(1,20,0,0,3) dice_roll(1,20,0,0,9)
+lock.use k=12 held=32 type=9c thief=2/12 rolls=15,9 holds=0 -> 1 flags=09 event=0 held=50
+   log calls=3: dice_roll(1,20,0,0,15) snd_sfx_queue(306,255,1,2) script_run_trigger(7)
+lock.use k=13 held=32 type=9c thief=2/12 rolls=16,0 holds=0 -> 1 flags=09 event=0 held=50
+   log calls=3: dice_roll(1,20,0,0,16) snd_sfx_queue(306,255,1,2) script_run_trigger(-128)
+lock.use k=14 held=40 type=10 thief=0/5 rolls=0,0 holds=1 -> 1 flags=09 event=0 held=64
+   log calls=3: item_container_holds(64,16,1) snd_sfx_queue(306,255,1,2) script_run_trigger(-16)
+lock.use k=15 held=40 type=10 thief=0/5 rolls=0,0 holds=0 -> 1 flags=0d event=3e held=64
+   log calls=1: item_container_holds(64,16,0)
+lock.use k=16 held=33 type=6a thief=0/5 rolls=0,0 holds=1 -> 1 flags=09 event=0 held=51
+   log calls=3: item_container_holds(51,106,1) snd_sfx_queue(306,255,1,2) script_run_trigger(127)
+sw.disabled -> 0
+   log calls=0
+sw.grid tex=64 -> 0000011001100000
+   log calls=8: snd_sfx_queue(303,255,1,2) script_run_trigger(0) snd_sfx_queue(303,255,1,2) script_run_trigger(0) snd_sfx_queue(303,255,1,2) script_run_trigger(0) snd_sfx_queue(303,255,1,2) script_run_trigger(0)
+sw.grid tex=65 -> 0000011001100000
+   log calls=8: snd_sfx_queue(303,255,1,2) script_run_trigger(0) snd_sfx_queue(303,255,1,2) script_run_trigger(0) snd_sfx_queue(303,255,1,2) script_run_trigger(0) snd_sfx_queue(303,255,1,2) script_run_trigger(0)
+sw.entry k=0 tex=64 walltype=64 -> 1 bits=05
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(0)
+sw.entry k=1 tex=d2 walltype=d7 -> 1 bits=04
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(1)
+sw.entry k=2 tex=d7 walltype=142 -> 1 bits=07
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(2)
+sw.entry k=3 tex=143 walltype=149 -> 1 bits=06
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(3)
+sw.entry k=4 tex=149 walltype=14d -> 1 bits=05
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(4)
+sw.entry k=5 tex=14e walltype=153 -> 1 bits=04
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(-2)
+sw.entry k=6 tex=153 walltype=155 -> 1 bits=07
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(6)
+sw.entry k=7 tex=156 walltype=16b -> 1 bits=06
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(7)
+sw.entry k=8 tex=157 walltype=180 -> 1 bits=05
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(8)
+sw.entry k=9 tex=16a walltype=18e -> 1 bits=04
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(9)
+sw.entry k=10 tex=16b walltype=d1 -> 1 bits=07
+   log calls=2: snd_sfx_queue(304,255,1,2) script_run_trigger(10)
+sw.entry k=11 tex=17f walltype=169 -> 1 bits=06
+   log calls=2: snd_sfx_queue(304,255,1,2) script_run_trigger(11)
+sw.entry k=12 tex=180 walltype=240 -> 1 bits=05
+   log calls=2: snd_sfx_queue(304,255,1,2) script_run_trigger(12)
+sw.entry k=13 tex=18a walltype=157 -> 1 bits=04
+   log calls=2: snd_sfx_queue(305,255,1,2) script_run_trigger(13)
+sw.entry k=14 tex=18e walltype=17e -> 1 bits=07
+   log calls=2: snd_sfx_queue(305,255,1,2) script_run_trigger(14)
+sw.entry k=15 tex=1be walltype=189 -> 1 bits=06
+   log calls=2: snd_sfx_queue(305,255,1,2) script_run_trigger(15)
+sw.entry k=16 tex=240 walltype=1bd -> 1 bits=05
+   log calls=2: snd_sfx_queue(305,255,1,2) script_run_trigger(16)
+sw.entry k=17 tex=65 walltype=99 -> 1 bits=04
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(17)
+sw.overrun tex=ffff row=ff col=ff -> 1 bits=05
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(0)
+sw.overrun tex=fffe row=ff col=ff -> 0 bits=04
+   log calls=0
+sw.overrun tex=ffff row=fe col=ff -> 0 bits=04
+   log calls=0
+sw.overrun tex=195 row=0 col=10 -> 1 bits=05
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(0)
+sw.overrun tex=196 row=0 col=e -> 1 bits=05
+   log calls=2: snd_sfx_queue(303,255,1,2) script_run_trigger(0)
+sw.overrun tex=195 row=1 col=10 -> 0 bits=04
+   log calls=0
+sw.overrun tex=195 row=0 col=21 -> 0 bits=04
+   log calls=0
+member k=0 m=0 flags=0 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=1
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: spellpanel_click(0,336,32)
+member k=1 m=1 flags=1 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=1
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,1
+    m1 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: spellpanel_click(0,337,33)
+member k=2 m=2 flags=8 held=12 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=2
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=18,0
+    m2 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: spellpanel_click(1,338,34)
+member k=3 m=3 flags=0 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=2
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,1
+    m3 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: spellpanel_click(1,339,35)
+member k=4 m=2 flags=0 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=1
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m2 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=0
+member k=5 m=0 flags=8 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,1
+    m0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=0
+member k=6 m=0 flags=8 held=10 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=16,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=7 m=1 flags=8 held=10 quiver=20 hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=16,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m1 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=2: container_set_slot_identified(2,0,1) cursor_set_held_item(-1,0)
+member k=8 m=1 flags=8 held=10 quiver=20 hands=ffffffff,ffffffff pre=1 pack=0 panels=0
+    quiver=80,16,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m1 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=2: container_set_slot_identified(2,1,0) cursor_set_held_item(-1,0)
+member k=9 m=1 flags=8 held=10 quiver=20 hands=ffffffff,ffffffff pre=3 pack=0 panels=0
+    quiver=80,81,16 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m1 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=2: container_set_slot_identified(2,2,1) cursor_set_held_item(-1,0)
+member k=10 m=1 flags=8 held=10 quiver=20 hands=ffffffff,ffffffff pre=7 pack=5 panels=0
+    quiver=80,81,82 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m1 inv=112,113,114,115,116,16,-1,119,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=11 m=3 flags=8 held=10 quiver=20 hands=ffffffff,ffffffff pre=7 pack=12 panels=0
+    quiver=80,81,82 pouch=-1,-1 bag=-1,-1 held=16,1
+    m3 inv=112,113,114,115,116,117,118,119,120,121,122,123,-1,-1,-1,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=1: hud_msg_post("NOT ENOUGH SPACE IN INVENTORY.")
+member k=12 m=2 flags=8 held=10 quiver=22 hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=16,-1 held=-1,0
+    m2 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,34,-1 ready=0,0
+   log calls=2: container_set_slot_identified(4,0,0) cursor_set_held_item(-1,0)
+member k=13 m=0 flags=8 held=11 quiver=ffffffff hands=21,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=17,-1 bag=-1,-1 held=-1,0
+    m0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,33,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=2: container_set_slot_identified(3,0,1) cursor_set_held_item(-1,0)
+member k=14 m=0 flags=8 held=11 quiver=ffffffff hands=21,21 pre=8 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=96,17 bag=-1,-1 held=-1,0
+    m0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,33,33,-1,-1,-1,-1,-1 ready=0,0
+   log calls=2: container_set_slot_identified(3,1,0) cursor_set_held_item(-1,0)
+member k=15 m=0 flags=8 held=11 quiver=ffffffff hands=ffffffff,21 pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=17,-1 bag=-1,-1 held=-1,0
+    m0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,33,-1,-1,-1,-1,-1 ready=0,0
+   log calls=2: container_set_slot_identified(3,0,1) cursor_set_held_item(-1,0)
+member k=16 m=0 flags=8 held=11 quiver=ffffffff hands=22,21 pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=17,-1 bag=-1,-1 held=-1,0
+    m0 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,34,33,-1,-1,-1,-1,-1 ready=0,0
+   log calls=2: container_set_slot_identified(3,0,0) cursor_set_held_item(-1,0)
+member k=17 m=0 flags=8 held=11 quiver=ffffffff hands=12,13 pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=17,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,18,19,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=18 m=0 flags=8 held=11 quiver=ffffffff hands=22,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=17,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,34,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=19 m=0 flags=8 held=11 quiver=ffffffff hands=21,ffffffff pre=18 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=96,97 bag=-1,-1 held=-1,0
+    m0 inv=17,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,33,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=20 m=0 flags=8 held=11 quiver=20 hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=17,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=21 m=0 flags=8 held=12 quiver=20 hands=21,ffffffff pre=0 pack=5 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=112,113,114,115,116,18,-1,119,-1,-1,-1,-1,-1,-1,33,-1,-1,-1,-1,32,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=22 m=0 flags=8 held=12 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=11 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=112,113,114,115,116,117,118,119,120,121,122,18,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=23 m=0 flags=8 held=12 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=12 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=18,1
+    m0 inv=112,113,114,115,116,117,118,119,120,121,122,123,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: hud_msg_post("NOT ENOUGH SPACE IN INVENTORY.")
+member k=24 m=0 flags=9 held=12 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m0 inv=18,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: cursor_set_held_item(-1,0)
+member k=25 m=2 flags=1 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,1
+    m2 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: inventory_loop()
+member k=26 m=2 flags=1 held=ffffffff quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=4
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=-1,0
+    m2 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=0
+member k=27 m=3 flags=1 held=12 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=18,1
+    m3 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=1: inventory_loop()
+member k=28 m=3 flags=0 held=12 quiver=ffffffff hands=ffffffff,ffffffff pre=0 pack=0 panels=0
+    quiver=-1,-1,-1 pouch=-1,-1 bag=-1,-1 held=18,0
+    m3 inv=-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1 ready=0,0
+   log calls=0
+hand k=0 m=0 h=0 flags=8 item=12 held=13 status=8000 open=-1 usable=1 guard=0
+    hands=18,19 held=19,1 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=1 m=0 h=0 flags=1 item=12 held=ffffffff status=8000 open=-1 usable=1 guard=0
+    hands=18,19 held=-1,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=2 m=0 h=0 flags=8 item=7d held=13 status=0 open=-1 usable=1 guard=0
+    hands=19,19 held=125,0 ready=0,222 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(0) party_slot_identified(0,14,0) cursor_set_held_item(125,0) party_set_slot_identified(0,14,0) hud_draw_hand_button(0,0,-1) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,4,125,53) gfx_page_copy_region(0,275,37,125,53)
+hand k=3 m=1 h=0 flags=8 item=7e held=13 status=0 open=-1 usable=1 guard=0
+    hands=126,19 held=19,1 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=4 m=1 h=1 flags=8 item=86 held=13 status=0 open=-1 usable=1 guard=0
+    hands=19,134 held=19,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=5 m=2 h=0 flags=8 item=87 held=13 status=0 open=-1 usable=1 guard=0
+    hands=19,19 held=135,1 ready=0,222 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(1) party_slot_identified(2,14,1) cursor_set_held_item(135,1) party_set_slot_identified(2,14,0) hud_draw_hand_button(2,0,-1) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(1,275,215,125,53) gfx_page_copy_region(1,275,248,125,53)
+hand k=6 m=0 h=0 flags=8 item=ffffffff held=30 status=0 open=-1 usable=1 guard=0
+    hands=-1,19 held=48,1 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=7 m=0 h=0 flags=8 item=ffffffff held=31 status=0 open=-1 usable=1 guard=0
+    hands=-1,19 held=49,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=8 m=0 h=1 flags=8 item=ffffffff held=37 status=0 open=-1 usable=1 guard=0
+    hands=19,-1 held=55,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=9 m=0 h=1 flags=8 item=ffffffff held=34 status=0 open=-1 usable=1 guard=0
+    hands=19,-1 held=52,1 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=10 m=0 h=0 flags=8 item=ffffffff held=36 status=0 open=-1 usable=1 guard=0
+    hands=-1,19 held=54,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=11 m=0 h=0 flags=8 item=ffffffff held=33 status=0 open=-1 usable=1 guard=0
+    hands=-1,19 held=51,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=12 m=3 h=0 flags=8 item=12 held=13 status=0 open=-1 usable=1 guard=0
+    hands=19,19 held=18,0 ready=0,222 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(0) party_slot_identified(3,14,0) cursor_set_held_item(18,0) party_set_slot_identified(3,14,1) hud_draw_hand_button(3,0,-1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,268,125,53) gfx_page_copy_region(0,275,301,125,53)
+hand k=13 m=3 h=1 flags=8 item=12 held=13 status=0 open=2 usable=1 guard=0
+    hands=19,19 held=18,1 ready=111,0 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(1) party_slot_identified(3,15,1) cursor_set_held_item(18,1) party_set_slot_identified(3,15,0) hud_draw_hand_button(3,1,-1) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(1,275,268,125,53) gfx_page_copy_region(1,275,301,125,53)
+hand k=14 m=2 h=1 flags=8 item=ffffffff held=21 status=0 open=-1 usable=1 guard=0
+    hands=19,33 held=-1,0 ready=111,0 open=3,3,3,33
+   log calls=8: gfx_set_draw_page(0) party_slot_identified(2,15,0) cursor_set_held_item(-1,0) party_set_slot_identified(2,15,0) hud_draw_hand_button(2,1,-1) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) gfx_page_copy_region(0,275,248,125,53)
+hand k=15 m=1 h=1 flags=8 item=21 held=22 status=0 open=3 usable=1 guard=0
+    hands=19,34 held=33,1 ready=111,0 open=0,4,3,34
+   log calls=8: gfx_set_draw_page(1) party_slot_identified(1,15,1) cursor_set_held_item(33,1) party_set_slot_identified(1,15,1) hud_draw_hand_button(1,1,-1) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(1,275,57,125,53) gfx_page_copy_region(1,275,90,125,53)
+hand k=16 m=1 h=1 flags=8 item=22 held=12 status=0 open=-1 usable=1 guard=0
+    hands=19,18 held=34,0 ready=111,0 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(0) party_slot_identified(1,15,0) cursor_set_held_item(34,0) party_set_slot_identified(1,15,0) hud_draw_hand_button(1,1,-1) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) gfx_page_copy_region(0,275,90,125,53)
+hand k=17 m=0 h=0 flags=8 item=12 held=ffffffff status=0 open=-1 usable=1 guard=0
+    hands=-1,19 held=18,1 ready=0,222 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(1) party_slot_identified(0,14,1) cursor_set_held_item(18,1) party_set_slot_identified(0,14,0) hud_draw_hand_button(0,0,-1) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(1,275,4,125,53) gfx_page_copy_region(1,275,37,125,53)
+hand k=18 m=0 h=1 flags=8 item=21 held=ffffffff status=0 open=3 usable=1 guard=4
+    hands=19,33 held=-1,1 ready=111,222 open=3,5,6,7
+   log calls=0
+hand k=19 m=2 h=0 flags=9 item=12 held=10 status=0 open=-1 usable=1 guard=0
+    hands=16,19 held=18,1 ready=0,222 open=-1,-1,-1,-1
+   log calls=8: gfx_set_draw_page(1) party_slot_identified(2,14,1) cursor_set_held_item(18,1) party_set_slot_identified(2,14,0) hud_draw_hand_button(2,0,-1) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(1,275,215,125,53) gfx_page_copy_region(1,275,248,125,53)
+hand k=20 m=0 h=0 flags=1 item=12 held=ffffffff status=40 open=-1 usable=1 guard=0
+    hands=18,19 held=-1,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=21 m=1 h=1 flags=1 item=12 held=ffffffff status=1000 open=-1 usable=1 guard=0
+    hands=19,18 held=-1,1 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+hand k=22 m=2 h=0 flags=1 item=12 held=ffffffff status=1 open=-1 usable=0 guard=0
+    hands=18,19 held=-1,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=1: member_hand_usable(2,0,0)
+hand k=23 m=3 h=1 flags=1 item=12 held=ffffffff status=4 open=-1 usable=1 guard=0
+    hands=19,18 held=-1,0 ready=111,222 open=-1,-1,-1,-1
+   log calls=2: member_hand_usable(3,1,1) item_use_hand(3,1,-1)
+hand k=24 m=3 h=1 flags=0 item=12 held=13 status=0 open=-1 usable=1 guard=0
+    hands=19,18 held=19,1 ready=111,222 open=-1,-1,-1,-1
+   log calls=0
+drop k=0 col=160 facing=0 thrown=0 step=0 stand=1 n=0 redraw=0 ident=0 item=12
+    n=1 held=18 rec.row=00074321 rec.col=00051234 cell=285 type=12 bits=aa02 first=12 list_crc=151c9980
+    rec=2143070034120500aaaaaaaa1d011200aaaaaaaa02aa
+   log calls=1: move_can_stand_at(475937,332340,400,1)
+drop k=1 col=160 facing=90 thrown=1 step=0 stand=1 n=3 redraw=1 ident=1 item=12
+    n=4 held=-1 rec.row=00094051 rec.col=000617d4 cell=366 type=12 bits=ae02 first=100 list_crc=ed852413
+    rec=51400900d4170600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=3: move_step_vector(4,98304,90) move_can_stand_at(606289,399316,400,1) cursor_set_held_item(-1,0)
+drop k=2 col=0 facing=0 thrown=1 step=0 stand=1 n=3 redraw=1 ident=0 item=12
+    n=4 held=-1 rec.row=00094179 rec.col=00061584 cell=366 type=12 bits=aa02 first=100 list_crc=f4d49f40
+    rec=7941090084150600aaaaaaaa6e011200aaaaaaaa02aa
+   log calls=3: move_step_vector(4,98304,53) move_can_stand_at(606585,398724,400,1) cursor_set_held_item(-1,0)
+drop k=3 col=319 facing=0 thrown=1 step=0 stand=1 n=3 redraw=0 ident=1 item=12
+    n=4 held=18 rec.row=00093989 rec.col=00062564 cell=366 type=12 bits=ae02 first=100 list_crc=7c79ccb2
+    rec=8939090064250600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=2: move_step_vector(4,98304,307) move_can_stand_at(604553,402788,400,1)
+drop k=4 col=319 facing=355 thrown=1 step=0 stand=1 n=3 redraw=0 ident=1 item=12
+    n=4 held=18 rec.row=000939b1 rec.col=00062514 cell=366 type=12 bits=ae02 first=100 list_crc=7d2ec695
+    rec=b139090014250600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=2: move_step_vector(4,98304,302) move_can_stand_at(604593,402708,400,1)
+drop k=5 col=0 facing=359 thrown=1 step=0 stand=1 n=3 redraw=0 ident=1 item=12
+    n=4 held=18 rec.row=00094181 rec.col=00061574 cell=366 type=12 bits=ae02 first=100 list_crc=ef0091b8
+    rec=8141090074150600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=2: move_step_vector(4,98304,52) move_can_stand_at(606593,398708,400,1)
+drop k=6 col=512 facing=5 thrown=1 step=0 stand=1 n=3 redraw=0 ident=1 item=12
+    n=4 held=18 rec.row=00093b61 rec.col=000621b4 cell=366 type=12 bits=ae02 first=100 list_crc=e7eb3368
+    rec=613b0900b4210600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=2: move_step_vector(4,98304,248) move_can_stand_at(605025,401844,400,1)
+drop k=7 col=-768 facing=5 thrown=1 step=0 stand=1 n=3 redraw=0 ident=1 item=12
+    n=4 held=18 rec.row=00093951 rec.col=000625d4 cell=366 type=12 bits=ae02 first=100 list_crc=fa8dd46e
+    rec=51390900d4250600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=2: move_step_vector(4,98304,314) move_can_stand_at(604497,402900,400,1)
+drop k=8 col=128 facing=180 thrown=1 step=1 stand=1 n=3 redraw=1 ident=1 item=12
+    n=4 held=-1 rec.row=00098000 rec.col=00068000 cell=366 type=12 bits=ae02 first=100 list_crc=cc5f6125
+    rec=0080090000800600aaaaaaaa6e011200aaaaaaaa02ae
+   log calls=3: move_step_vector(4,98304,190) move_can_stand_at(622592,425984,400,1) cursor_set_held_item(-1,0)
+drop k=9 col=128 facing=180 thrown=0 step=1 stand=1 n=3 redraw=1 ident=1 item=12
+    n=4 held=-1 rec.row=00078000 rec.col=00058000 cell=285 type=12 bits=ae02 first=100 list_crc=ab23cc66
+    rec=0080070000800500aaaaaaaa1d011200aaaaaaaa02ae
+   log calls=2: move_can_stand_at(491520,360448,400,1) cursor_set_held_item(-1,0)
+drop k=10 col=128 facing=180 thrown=1 step=0 stand=0 n=3 redraw=1 ident=1 item=12
+    n=4 held=-1 rec.row=00074321 rec.col=00051234 cell=285 type=12 bits=ae02 first=100 list_crc=4c6795a0
+    rec=2143070034120500aaaaaaaa1d011200aaaaaaaa02ae
+   log calls=3: move_step_vector(4,98304,190) move_can_stand_at(605489,400916,400,0) cursor_set_held_item(-1,0)
+drop k=11 col=128 facing=180 thrown=1 step=1 stand=0 n=3 redraw=1 ident=0 item=12
+    n=4 held=-1 rec.row=00074321 rec.col=00051234 cell=285 type=12 bits=aa02 first=100 list_crc=1fb3382d
+    rec=2143070034120500aaaaaaaa1d011200aaaaaaaa02aa
+   log calls=3: move_step_vector(4,98304,190) move_can_stand_at(622592,425984,400,0) cursor_set_held_item(-1,0)
+drop k=12 col=163 facing=270 thrown=1 step=0 stand=1 n=300 redraw=1 ident=1 item=13
+    n=301 held=-1 rec.row=00093ab9 rec.col=00062304 cell=366 type=13 bits=ae02 first=101 list_crc=5e39e458
+    rec=b93a090004230600aaaaaaaa6e011300aaaaaaaa02ae
+   log calls=3: move_step_vector(4,98304,269) move_can_stand_at(604857,402180,400,1) cursor_set_held_item(-1,0)
+drop k=13 col=163 facing=270 thrown=0 step=0 stand=1 n=299 redraw=1 ident=1 item=13
+    n=300 held=-1 rec.row=00074321 rec.col=00051234 cell=285 type=13 bits=ae02 first=100 list_crc=e9e4c099
+    rec=2143070034120500aaaaaaaa1d011300aaaaaaaa02ae
+   log calls=2: move_can_stand_at(475937,332340,400,1) cursor_set_held_item(-1,0)
+drop k=14 col=160 facing=0 thrown=0 step=0 stand=1 n=2 redraw=0 ident=1 item=89
+    n=3 held=18 rec.row=00154321 rec.col=000f1234 cell=855 type=89 bits=ae02 first=89 list_crc=7884cc1a
+    rec=2143150034120f00aaaaaaaa57038900aaaaaaaa02ae
+   log calls=2: move_can_stand_at(1393441,987700,400,1) quest_flag_test(68,0)
+drop k=15 col=160 facing=0 thrown=0 step=0 stand=1 n=3 redraw=0 ident=1 item=89
+    n=4 held=18 rec.row=00154321 rec.col=000f1234 cell=855 type=89 bits=ae02 first=89 list_crc=0f425139
+    rec=2143150034120f00aaaaaaaa57038900aaaaaaaa02ae
+   log calls=5: move_can_stand_at(1393441,987700,400,1) quest_flag_test(68,0) quest_flag_set(68) cine_play(8) party_give_item(115)
+talk type=52 kind=0 -> 1
+   log calls=2: mon_type_is_talk_target(82,1) dialogue_start_encounter(37)
+greet type=52 kind=0 -> 0
+   log calls=1: mon_type_is_bystander(82,0)
+talk type=52 kind=1 -> 0
+   log calls=0
+greet type=52 kind=1 -> 0
+   log calls=0
+talk type=43 kind=0 -> 1
+   log calls=2: mon_type_is_talk_target(67,1) dialogue_start_encounter(33)
+greet type=43 kind=0 -> 0
+   log calls=1: mon_type_is_bystander(67,0)
+talk type=43 kind=1 -> 0
+   log calls=0
+greet type=43 kind=1 -> 0
+   log calls=0
+talk type=22 kind=0 -> 1
+   log calls=2: mon_type_is_talk_target(34,1) dialogue_start_encounter(0)
+greet type=22 kind=0 -> 0
+   log calls=1: mon_type_is_bystander(34,0)
+talk type=22 kind=1 -> 0
+   log calls=0
+greet type=22 kind=1 -> 0
+   log calls=0
+talk type=10 kind=0 -> 1
+   log calls=2: mon_type_is_talk_target(16,1) dialogue_start_encounter(-18)
+greet type=10 kind=0 -> 0
+   log calls=1: mon_type_is_bystander(16,0)
+talk type=10 kind=1 -> 0
+   log calls=0
+greet type=10 kind=1 -> 0
+   log calls=0
+talk type=48 kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(72,0)
+greet type=48 kind=0 -> 1
+   log calls=2: mon_type_is_bystander(72,1) story_party_remark(-1,33,52,-1,-1,-1,-1,-1,-1)
+talk type=48 kind=1 -> 0
+   log calls=0
+greet type=48 kind=1 -> 0
+   log calls=0
+talk type=49 kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(73,0)
+greet type=49 kind=0 -> 1
+   log calls=2: mon_type_is_bystander(73,1) story_party_remark(-1,33,51,-1,-1,-1,-1,-1,-1)
+talk type=49 kind=1 -> 0
+   log calls=0
+greet type=49 kind=1 -> 0
+   log calls=0
+talk type=4a kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(74,0)
+greet type=4a kind=0 -> 1
+   log calls=2: mon_type_is_bystander(74,1) story_party_remark(-1,33,49,-1,-1,-1,-1,-1,-1)
+talk type=4a kind=1 -> 0
+   log calls=0
+greet type=4a kind=1 -> 0
+   log calls=0
+talk type=4d kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(77,0)
+greet type=4d kind=0 -> 1
+   log calls=2: mon_type_is_bystander(77,1) story_party_remark(-1,33,50,-1,-1,-1,-1,-1,-1)
+talk type=4d kind=1 -> 0
+   log calls=0
+greet type=4d kind=1 -> 0
+   log calls=0
+talk type=4f kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(79,0)
+greet type=4f kind=0 -> 1
+   log calls=2: mon_type_is_bystander(79,1) story_party_remark(-1,33,53,-1,-1,-1,-1,-1,-1)
+talk type=4f kind=1 -> 0
+   log calls=0
+greet type=4f kind=1 -> 0
+   log calls=0
+talk type=4b kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(75,0)
+greet type=4b kind=0 -> 0
+   log calls=1: mon_type_is_bystander(75,1)
+talk type=4b kind=1 -> 0
+   log calls=0
+greet type=4b kind=1 -> 0
+   log calls=0
+talk type=5e kind=0 -> 0
+   log calls=1: mon_type_is_talk_target(94,0)
+greet type=5e kind=0 -> 0
+   log calls=1: mon_type_is_bystander(94,0)
+talk type=5e kind=1 -> 0
+   log calls=0
+greet type=5e kind=1 -> 0
+   log calls=0
+box h=0 min=0 dist=32000 -> 1 box t=132 b=134 l=63 r=65
+box h=0 min=0 dist=32008 -> 1 box t=130 b=132 l=63 r=65
+box h=0 min=0 dist=33016 -> 1 box t=-5 b=219 l=-48 r=176
+box h=0 min=1e dist=31992 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=0 min=1e dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=0 min=1e dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=0 min=1e dist=32120 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=0 min=1e dist=32248 -> 1 box t=97 b=153 l=36 r=92
+box h=0 min=1e dist=32376 -> 1 box t=80 b=164 l=22 r=106
+box h=0 min=1e dist=32504 -> 1 box t=63 b=175 l=8 r=120
+box h=0 min=1e dist=32632 -> 1 box t=46 b=186 l=-6 r=134
+box h=0 min=1e dist=32760 -> 1 box t=29 b=197 l=-20 r=148
+box h=0 min=1e dist=32888 -> 1 box t=12 b=208 l=-34 r=162
+box h=0 min=1e dist=33016 -> 1 box t=-5 b=219 l=-48 r=176
+box h=0 min=39 dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=0 min=39 dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=0 min=39 dist=33016 -> 1 box t=-5 b=219 l=-48 r=176
+box h=1 min=0 dist=32000 -> 1 box t=2179 b=260 l=2141 r=2142
+box h=1 min=0 dist=32008 -> 1 box t=2177 b=260 l=2141 r=2142
+box h=1 min=0 dist=33016 -> 1 box t=32693 b=260 l=32764 r=-32639
+box h=1 min=1e dist=31992 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=1 min=1e dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=1 min=1e dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=1 min=1e dist=32120 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=1 min=1e dist=32248 -> 1 box t=-8112 b=260 l=-8123 r=-8090
+box h=1 min=1e dist=32376 -> 1 box t=20534 b=260 l=20538 r=20588
+box h=1 min=1e dist=32504 -> 1 box t=-16356 b=260 l=-16339 r=-16272
+box h=1 min=1e dist=32632 -> 1 box t=12290 b=260 l=12321 r=12404
+box h=1 min=1e dist=32760 -> 1 box t=-24599 b=260 l=-24556 r=-24456
+box h=1 min=1e dist=32888 -> 1 box t=4047 b=260 l=4105 r=4221
+box h=1 min=1e dist=33016 -> 1 box t=32693 b=260 l=32764 r=-32639
+box h=1 min=39 dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=1 min=39 dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=1 min=39 dist=33016 -> 1 box t=32693 b=260 l=32764 r=-32639
+box h=2 min=0 dist=32000 -> 1 box t=133 b=145 l=122 r=125
+box h=2 min=0 dist=32008 -> 1 box t=131 b=143 l=122 r=125
+box h=2 min=0 dist=33016 -> 1 box t=100 b=260 l=-16 r=264
+box h=2 min=1e dist=31992 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=2 min=1e dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=2 min=1e dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=2 min=1e dist=32120 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=2 min=1e dist=32248 -> 1 box t=123 b=260 l=89 r=159
+box h=2 min=1e dist=32376 -> 1 box t=119 b=260 l=71 r=176
+box h=2 min=1e dist=32504 -> 1 box t=116 b=260 l=54 r=194
+box h=2 min=1e dist=32632 -> 1 box t=112 b=260 l=37 r=212
+box h=2 min=1e dist=32760 -> 1 box t=108 b=260 l=19 r=229
+box h=2 min=1e dist=32888 -> 1 box t=104 b=260 l=2 r=247
+box h=2 min=1e dist=33016 -> 1 box t=100 b=260 l=-16 r=264
+box h=2 min=39 dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=2 min=39 dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=2 min=39 dist=33016 -> 1 box t=100 b=260 l=-16 r=264
+box h=3 min=0 dist=32000 -> 1 box t=132 b=132 l=154 r=154
+box h=3 min=0 dist=32008 -> 1 box t=130 b=130 l=154 r=154
+box h=3 min=0 dist=33016 -> 1 box t=-5 b=-1 l=154 r=158
+box h=3 min=1e dist=31992 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=3 min=1e dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=3 min=1e dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=3 min=1e dist=32120 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=3 min=1e dist=32248 -> 1 box t=97 b=98 l=154 r=155
+box h=3 min=1e dist=32376 -> 1 box t=80 b=81 l=154 r=155
+box h=3 min=1e dist=32504 -> 1 box t=63 b=65 l=154 r=156
+box h=3 min=1e dist=32632 -> 1 box t=46 b=48 l=154 r=156
+box h=3 min=1e dist=32760 -> 1 box t=29 b=32 l=154 r=157
+box h=3 min=1e dist=32888 -> 1 box t=12 b=15 l=154 r=157
+box h=3 min=1e dist=33016 -> 1 box t=-5 b=-1 l=154 r=158
+box h=3 min=39 dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=3 min=39 dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=3 min=39 dist=33016 -> 1 box t=-5 b=-1 l=154 r=158
+box h=4 min=0 dist=32000 -> 1 box t=156 b=260 l=-320 r=-312
+box h=4 min=0 dist=32008 -> 1 box t=154 b=260 l=-320 r=-312
+box h=4 min=0 dist=33016 -> 1 box t=2683 b=260 l=9275 r=10171
+box h=4 min=1e dist=31992 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=4 min=1e dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=4 min=1e dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=4 min=1e dist=32120 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=4 min=1e dist=32248 -> 1 box t=769 b=260 l=-13927 r=-13703
+box h=4 min=1e dist=32376 -> 1 box t=1088 b=260 l=-20983 r=-20647
+box h=4 min=1e dist=32504 -> 1 box t=1407 b=260 l=-28038 r=-27590
+box h=4 min=1e dist=32632 -> 1 box t=1726 b=260 l=30442 r=31002
+box h=4 min=1e dist=32760 -> 1 box t=2045 b=260 l=23387 r=24059
+box h=4 min=1e dist=32888 -> 1 box t=2364 b=260 l=16331 r=17115
+box h=4 min=1e dist=33016 -> 1 box t=2683 b=260 l=9275 r=10171
+box h=4 min=39 dist=32000 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=4 min=39 dist=32008 -> 0 box t=21845 b=21845 l=21845 r=21845
+box h=4 min=39 dist=33016 -> 1 box t=2683 b=260 l=9275 r=10171
+box.sweep drawn=1485 crc=7bc1cfa5 calls=1485 logcrc=8472ee0c
+wallfar size=2d v=-40 col=0 w=128 -> tex=100 u=0 row=0 cell=7,0
+wallfar size=2d v=2 col=42 w=128 -> tex=12a u=24 row=0 cell=57,17
+wallfar size=2d v=62 col=102 w=128 -> tex=166 u=58 row=0 cell=37,42
+wallfar size=2d v=122 col=162 w=128 -> tex=1a2 u=93 row=42 cell=17,67
+wallfar size=2d v=182 col=222 w=128 -> tex=1de u=128 row=85 cell=125,91
+wallfar size=2d v=242 col=26 w=128 -> tex=11a u=15 row=127 cell=105,10
+wallfar size=2d v=302 col=86 w=128 -> tex=156 u=49 row=-7777 cell=85,35
+wallfar size=2d v=338 col=122 w=128 -> tex=17a u=70 row=-7777 cell=73,50
+wallfar size=40 v=-40 col=0 w=40 -> tex=100 u=0 row=0 cell=7,0
+wallfar size=40 v=2 col=42 w=40 -> tex=12a u=24 row=0 cell=33,55
+wallfar size=40 v=62 col=102 w=40 -> tex=166 u=58 row=14 cell=13,135
+wallfar size=40 v=122 col=162 w=40 -> tex=1a2 u=93 row=44 cell=33,214
+wallfar size=40 v=182 col=222 w=40 -> tex=1de u=128 row=74 cell=13,294
+wallfar size=40 v=242 col=26 w=40 -> tex=11a u=15 row=104 cell=25,34
+wallfar size=40 v=302 col=86 w=40 -> tex=156 u=49 row=-7777 cell=5,114
+wallfar size=40 v=338 col=122 w=40 -> tex=17a u=70 row=-7777 cell=33,161
+wallfar size=60 v=-40 col=0 w=128 -> tex=100 u=0 row=0 cell=7,0
+wallfar size=60 v=2 col=42 w=128 -> tex=12a u=24 row=5 cell=57,17
+wallfar size=60 v=62 col=102 w=128 -> tex=166 u=58 row=25 cell=37,42
+wallfar size=60 v=122 col=162 w=128 -> tex=1a2 u=93 row=45 cell=17,67
+wallfar size=60 v=182 col=222 w=128 -> tex=1de u=128 row=65 cell=125,91
+wallfar size=60 v=242 col=26 w=128 -> tex=11a u=15 row=85 cell=105,10
+wallfar size=60 v=302 col=86 w=128 -> tex=156 u=49 row=105 cell=85,35
+wallfar size=60 v=338 col=122 w=128 -> tex=17a u=70 row=117 cell=73,50
+wallfar size=80 v=-40 col=0 w=40 -> tex=100 u=0 row=6 cell=7,0
+wallfar size=80 v=2 col=42 w=40 -> tex=12a u=24 row=16 cell=33,55
+wallfar size=80 v=62 col=102 w=40 -> tex=166 u=58 row=31 cell=13,135
+wallfar size=80 v=122 col=162 w=40 -> tex=1a2 u=93 row=46 cell=33,214
+wallfar size=80 v=182 col=222 w=40 -> tex=1de u=128 row=61 cell=13,294
+wallfar size=80 v=242 col=26 w=40 -> tex=11a u=15 row=76 cell=25,34
+wallfar size=80 v=302 col=86 w=40 -> tex=156 u=49 row=91 cell=5,114
+wallfar size=80 v=338 col=122 w=40 -> tex=17a u=70 row=100 cell=33,161
+wallfar size=100 v=-40 col=0 w=128 -> tex=100 u=0 row=27 cell=7,0
+wallfar size=100 v=2 col=42 w=128 -> tex=12a u=24 row=32 cell=57,17
+wallfar size=100 v=62 col=102 w=128 -> tex=166 u=58 row=40 cell=37,42
+wallfar size=100 v=122 col=162 w=128 -> tex=1a2 u=93 row=47 cell=17,67
+wallfar size=100 v=182 col=222 w=128 -> tex=1de u=128 row=55 cell=125,91
+wallfar size=100 v=242 col=26 w=128 -> tex=11a u=15 row=62 cell=105,10
+wallfar size=100 v=302 col=86 w=128 -> tex=156 u=49 row=70 cell=85,35
+wallfar size=100 v=338 col=122 w=128 -> tex=17a u=70 row=74 cell=73,50
+wallfar size=200 v=-40 col=0 w=40 -> tex=100 u=0 row=38 cell=7,0
+wallfar size=200 v=2 col=42 w=40 -> tex=12a u=24 row=40 cell=33,55
+wallfar size=200 v=62 col=102 w=40 -> tex=166 u=58 row=44 cell=13,135
+wallfar size=200 v=122 col=162 w=40 -> tex=1a2 u=93 row=48 cell=33,214
+wallfar size=200 v=182 col=222 w=40 -> tex=1de u=128 row=52 cell=13,294
+wallfar size=200 v=242 col=26 w=40 -> tex=11a u=15 row=55 cell=25,34
+wallfar size=200 v=302 col=86 w=40 -> tex=156 u=49 row=59 cell=5,114
+wallfar size=200 v=338 col=122 w=40 -> tex=17a u=70 row=61 cell=33,161
+wallfar.sweep found=713 crc=9c74bc71
+   log calls=0
+push screen=0 tail=0 head=19 q0=0,100,0 q2=6 q18=54,82,2 q19=0
+   log calls=0
+push screen=1 tail=0 head=19 q0=0,100,0 q2=6 q18=54,82,2 q19=0
+   log calls=0
+push screen=2 tail=0 head=0 q0=0,0,0 q2=0 q18=0,0,0 q19=0
+   log calls=0
+push screen=3 tail=0 head=0 q0=0,0,0 q2=0 q18=0,0,0 q19=0
+   log calls=0
+push screen=4 tail=0 head=19 q0=0,100,0 q2=6 q18=54,82,2 q19=0
+   log calls=0
+push screen=5 tail=0 head=0 q0=0,0,0 q2=0 q18=0,0,0 q19=0
+   log calls=0
+push.wrap tail=17 head=1 q18=1 q19=4 q0=7
+flush tail=7 head=7 request=0 busy=0
+   log calls=0
+dispatch s=0 screen=1 tail=1 head=1 rects=-1,-1,-1,-1
+   log calls=7: sys_poll_quit() inventory_panel_click(10,20,1) sys_poll_quit() inventory_panel_click(11,21,2) sys_poll_quit() inventory_panel_click(12,22,3) sys_poll_quit()
+dispatch s=1 screen=4 tail=1 head=1 rects=-1,-1,-1,-1
+   log calls=7: sys_poll_quit() automap_click(10,20,1) sys_poll_quit() automap_click(11,21,2) sys_poll_quit() automap_click(12,22,3) sys_poll_quit()
+dispatch s=2 screen=2 tail=1 head=1 rects=-1,-1,-1,-1
+   log calls=4: sys_poll_quit() sys_poll_quit() sys_poll_quit() sys_poll_quit()
+dispatch s=3 screen=0 tail=1 head=1 rects=-1,-1,-1,-1
+   log calls=7: sys_poll_quit() inventory_loop() sys_poll_quit() mouse_click_move(337,160) sys_poll_quit() inventory_loop() sys_poll_quit()
+dispatch s=4 screen=1 tail=2 head=2 rects=-1,-1,-1,-1
+   log calls=9: sys_poll_quit() inventory_panel_click(10,20,1) sys_poll_quit() inventory_panel_click(11,21,2) sys_poll_quit() inventory_panel_click(12,22,3) sys_poll_quit() inventory_panel_click(1010,20,1) sys_poll_quit()
+dispatch s=5 screen=3 tail=0 head=0 rects=0,0,0,0
+   log calls=1: sys_poll_quit()
+dispatch s=6 screen=1 tail=18 head=18 rects=0,0,0,0
+   log calls=1: sys_poll_quit()
+picture id=1 script=0 screen=4 page=0 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(1,9) gfx_set_draw_page(0) gfx_draw_picture(92,112,8) gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+picture id=4 script=0 screen=0 page=1 tail=9 head=9 request=0 busy=0
+   log calls=13: res_get(4,9) gfx_set_draw_page(1) gfx_draw_picture(100,128,32) res_string_get(1,879) gfx_draw_text_wrapped(0,32,64,18,192,2)    text("THE CAPTION") gfx_page_show(1) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(0,-1,0)
+picture id=2 script=0 screen=4 page=0 tail=9 head=9 request=0 busy=0
+   log calls=11: res_get(2,9) gfx_set_draw_page(0) gfx_draw_picture(4,32,16) hud_draw_view_frame() gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+picture id=3 script=0 screen=0 page=1 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(3,9) gfx_set_draw_page(1) gfx_draw_picture(0,0,24) gfx_page_show(1) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(0,18,1)
+picture id=5 script=0 screen=4 page=0 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(5,9) gfx_set_draw_page(0) gfx_draw_picture(0,152,40) gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+picture id=6 script=0 screen=0 page=1 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(6,9) gfx_set_draw_page(1) gfx_draw_picture(130,0,48) gfx_page_show(1) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(0,-1,0)
+picture id=0 script=0 screen=4 page=0 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(0,9) gfx_set_draw_page(0) gfx_draw_picture(4,96,0) gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+picture id=1 script=0 screen=0 page=1 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(1,9) gfx_set_draw_page(1) gfx_draw_picture(92,112,8) gfx_page_show(1) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(0,-1,0)
+picture id=1 script=1 screen=4 page=0 tail=9 head=9 request=0 busy=0
+   log calls=20 crc=50f844d4 first=res_get(1,9) last=gfx_page_show_with_item(1,-1,0)
+picture id=1 script=2 screen=0 page=1 tail=9 head=9 request=0 busy=0
+   log calls=13: res_get(1,9) gfx_set_draw_page(1) gfx_draw_picture(92,112,8) gfx_page_show(1) mouse(0) mouse(0) key(0) mouse(1) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(0,-1,0)
+picture id=1 script=3 screen=4 page=0 tail=9 head=9 request=0 busy=0
+   log calls=10: res_get(1,9) gfx_set_draw_page(0) gfx_draw_picture(92,112,8) gfx_page_show(0) mouse(1) mouse(0) mouse(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+fixture type=52 screen=0 q53=0
+   log calls=10: res_get(1,9) gfx_set_draw_page(0) gfx_draw_picture(92,112,8) gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+fixture type=71 screen=0 q53=0
+   log calls=11: res_get(2,9) gfx_set_draw_page(0) gfx_draw_picture(4,32,16) hud_draw_view_frame() gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+fixture type=6e screen=0 q53=1
+   log calls=11: res_get(8,9) gfx_set_draw_page(0) gfx_draw_picture(4,96,0) gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0) quest_flag_set(83)
+fixture type=91 screen=0 q53=0
+   log calls=10: res_get(9,9) gfx_set_draw_page(0) gfx_draw_picture(92,112,8) gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0)
+fixture type=10 screen=0 q53=0
+   log calls=0
+fixture type=53 screen=0 q53=0
+   log calls=0
+scene k=0 col=20 row=10 facing=90 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=223 crc=0229a20b first=clock_state_push(0) last=clock_state_pop()
+scene k=1 col=20 row=10 facing=87 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=225 crc=7bad63f1 first=clock_state_push(0) last=clock_state_pop()
+scene k=2 col=18 row=10 facing=200 hour=0 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=235 crc=2858dd3c first=clock_state_push(0) last=clock_state_pop()
+scene k=3 col=20 row=10 facing=300 hour=5 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=288 crc=f3504d4f first=clock_state_push(0) last=clock_state_pop()
+scene k=4 col=20 row=10 facing=40 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=233 crc=7a051974 first=clock_state_push(0) last=clock_state_pop()
+scene k=5 col=20 row=10 facing=82 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=225 crc=414a4483 first=clock_state_push(0) last=clock_state_pop()
+scene k=6 col=17 row=7 facing=270 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=245 crc=848f5e70 first=clock_state_push(0) last=clock_state_pop()
+scene k=7 col=10 row=7 facing=265 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=261 crc=949dbb3a first=clock_state_push(0) last=clock_state_pop()
+scene k=8 col=10 row=3 facing=0 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=271 crc=298dad30 first=clock_state_push(0) last=clock_state_pop()
+scene k=9 col=10 row=3 facing=300 hour=1 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=276 crc=1f581f37 first=clock_state_push(0) last=clock_state_pop()
+scene k=10 col=10 row=3 facing=100 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=301 crc=1ba93a36 first=clock_state_push(0) last=clock_state_pop()
+scene k=11 col=17 row=0 facing=266 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=261 crc=abb87707 first=clock_state_push(0) last=clock_state_pop()
+scene k=12 col=20 row=10 facing=270 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=225 crc=35aba85a first=clock_state_push(0) last=clock_state_pop()
+scene k=13 col=20 row=8 facing=90 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=207 crc=cb70e35d first=clock_state_push(0) last=clock_state_pop()
+scene k=14 col=10 row=10 facing=273 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=221 crc=2492f382 first=clock_state_push(0) last=clock_state_pop()
+scene k=15 col=10 row=2 facing=272 hour=23 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=280 crc=46f69474 first=clock_state_push(0) last=clock_state_pop()
+scene k=16 col=10 row=10 facing=270 hour=2 -> col=9 row=58 facing=180 fr=8000,8000 time=00020123 overlay=0
+   log calls=219 crc=49dc0468 first=clock_state_push(0) last=clock_state_pop()
+sprites.empty -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=0
+sprites.floor front=idx3 ident -> 1 held=18,1 n=3 event=0 msg="You pick up SWORD +3"
+   log calls=6: res_get(0,3) cursor_set_held_item(18,1) item_is_elven_chain(18) str_int_to_dec(3) hud_msg_post("You pick up SWORD +3") quest_flag_test(143,0)
+sprites.floor unident -> 1 held=18,0 n=3 event=0 msg="You pick up SWORD"
+   log calls=5: res_get(0,3) cursor_set_held_item(18,0) item_is_elven_chain(18) hud_msg_post("You pick up SWORD") quest_flag_test(143,0)
+sprites.floor ring ident -> 1 held=51,1 n=3 event=0 msg="You pick up RING +2"
+   log calls=6: res_get(0,3) cursor_set_held_item(51,1) item_is_elven_chain(51) str_int_to_dec(2) hud_msg_post("You pick up RING +2") quest_flag_test(143,0)
+sprites.floor plain ident -> 1 held=19,1 n=3 event=0 msg="You pick up SHIELD"
+   log calls=5: res_get(0,3) cursor_set_held_item(19,1) item_is_elven_chain(19) hud_msg_post("You pick up SHIELD") quest_flag_test(143,0)
+sprites.floor nobutton -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=1: res_get(0,3)
+sprites.edge x=63 y=100 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=1: res_get(0,3)
+sprites.edge x=64 y=100 -> 1 held=18,0 n=3 event=0 msg="You pick up SWORD"
+   log calls=5: res_get(0,3) cursor_set_held_item(18,0) item_is_elven_chain(18) hud_msg_post("You pick up SWORD") quest_flag_test(143,0)
+sprites.edge x=176 y=100 -> 1 held=18,0 n=3 event=0 msg="You pick up SWORD"
+   log calls=5: res_get(0,3) cursor_set_held_item(18,0) item_is_elven_chain(18) hud_msg_post("You pick up SWORD") quest_flag_test(143,0)
+sprites.edge x=177 y=100 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=1: res_get(0,3)
+sprites.edge x=100 y=43 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=1: res_get(0,3)
+sprites.edge x=100 y=44 -> 1 held=18,0 n=3 event=0 msg="You pick up SWORD"
+   log calls=5: res_get(0,3) cursor_set_held_item(18,0) item_is_elven_chain(18) hud_msg_post("You pick up SWORD") quest_flag_test(143,0)
+sprites.edge x=100 y=156 -> 1 held=18,0 n=3 event=0 msg="You pick up SWORD"
+   log calls=5: res_get(0,3) cursor_set_held_item(18,0) item_is_elven_chain(18) hud_msg_post("You pick up SWORD") quest_flag_test(143,0)
+sprites.edge x=100 y=157 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=1: res_get(0,3)
+sprites.leftedge col=20 y=30 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=1: res_get(0,3)
+sprites.toosmall -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=0
+sprites.minscale -> 1 held=18,0 n=3 event=0 msg="You pick up SWORD"
+   log calls=5: res_get(0,3) cursor_set_held_item(18,0) item_is_elven_chain(18) hud_msg_post("You pick up SWORD") quest_flag_test(143,0)
+sprites.skip missile,fixture,kind4 -> 1 held=19,0 n=3 event=0 msg="You pick up SHIELD"
+   log calls=7: fixture_type_is_clickable(119,0) res_get(0,3) res_get(0,3) cursor_set_held_item(19,0) item_is_elven_chain(19) hud_msg_post("You pick up SHIELD") quest_flag_test(143,0)
+sprites.page1 -> 1 held=20,0 n=3 event=0 msg="You pick up ITEM 14"
+   log calls=5: res_get(0,3) cursor_set_held_item(20,0) item_is_elven_chain(20) hud_msg_post("You pick up ITEM 14") quest_flag_test(143,0)
+sprites.ordergap -> 1 held=20,0 n=3 event=0 msg="You pick up ITEM 14"
+   log calls=5: res_get(0,3) cursor_set_held_item(20,0) item_is_elven_chain(20) hud_msg_post("You pick up ITEM 14") quest_flag_test(143,0)
+sprites.relic item=87 has=3 -> 1 held=135,0 n=3 event=0 msg="You pick up FINGER"
+   log calls=253 crc=4bfac3d5 first=res_get(0,3) last=quest_flag_test(143,0)
+sprites.relic item=88 has=3 -> 1 held=136,0 n=3 event=0 msg="You pick up HEART"
+   log calls=253 crc=22435c4f first=res_get(0,3) last=quest_flag_test(143,0)
+sprites.relic item=74 has=3 -> 1 held=116,0 n=3 event=0 msg="You pick up SYMBOL"
+   log calls=254 crc=14328118 first=res_get(0,3) last=quest_flag_test(143,0)
+sprites.relic item=e9 has=3 -> 1 held=233,0 n=3 event=0 msg="You pick up PARCHMENT"
+   log calls=253 crc=e03e46e4 first=res_get(0,3) last=quest_flag_test(143,0)
+sprites.relic item=87 has=2 -> 1 held=135,0 n=3 event=0 msg="You pick up FINGER"
+   log calls=7: res_get(0,3) cursor_set_held_item(135,0) item_is_elven_chain(135) hud_msg_post("You pick up FINGER") party_has_item(136,1) party_has_item(116,0) quest_flag_test(143,0)
+sprites.piece item=61 q8f=0 -> 1 held=97,0 n=3 event=f msg="You pick up PIECE A"
+   log calls=7: res_get(0,3) cursor_set_held_item(97,0) party_has_item(53,1) item_is_elven_chain(97) hud_msg_post("You pick up PIECE A") quest_flag_test(143,0) party_has_item(53,1)
+sprites.piece item=61 q8f=1 -> 1 held=97,0 n=3 event=f msg="You pick up PIECE A"
+   log calls=6: res_get(0,3) cursor_set_held_item(97,0) party_has_item(53,1) item_is_elven_chain(97) hud_msg_post("You pick up PIECE A") quest_flag_test(143,1)
+sprites.piece item=62 q8f=0 -> 1 held=98,0 n=3 event=f msg="You pick up PIECE B"
+   log calls=7: res_get(0,3) cursor_set_held_item(98,0) party_has_item(53,1) item_is_elven_chain(98) hud_msg_post("You pick up PIECE B") quest_flag_test(143,0) party_has_item(53,1)
+sprites.piece item=62 q8f=1 -> 1 held=98,0 n=3 event=f msg="You pick up PIECE B"
+   log calls=6: res_get(0,3) cursor_set_held_item(98,0) party_has_item(53,1) item_is_elven_chain(98) hud_msg_post("You pick up PIECE B") quest_flag_test(143,1)
+sprites.piece item=63 q8f=0 -> 1 held=99,0 n=3 event=f msg="You pick up ITEM 63"
+   log calls=6: res_get(0,3) cursor_set_held_item(99,0) party_has_item(53,1) item_is_elven_chain(99) hud_msg_post("You pick up ITEM 63") quest_flag_test(143,0)
+sprites.piece item=63 q8f=1 -> 1 held=99,0 n=3 event=f msg="You pick up ITEM 63"
+   log calls=6: res_get(0,3) cursor_set_held_item(99,0) party_has_item(53,1) item_is_elven_chain(99) hud_msg_post("You pick up ITEM 63") quest_flag_test(143,1)
+sprites.monster type=44 fl=1 absent=0 level=64 usable=1 attack=1 hand=0 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=4: res_get(0,3) mon_type_is_talk_target(68,1) mon_type_is_talk_target(68,1) dialogue_start_encounter(34)
+sprites.monster type=44 fl=2 absent=0 level=64 usable=1 attack=1 hand=1 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=5: res_get(0,3) mon_type_is_talk_target(68,1) mon_type_is_bystander(68,0) mon_type_is_hostile(68,0) res_get(0,3)
+sprites.monster type=45 fl=1 absent=0 level=64 usable=1 attack=1 hand=2 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=4: res_get(0,3) mon_type_is_talk_target(69,0) mon_type_is_bystander(69,1) mon_type_is_bystander(69,1)
+sprites.monster type=48 fl=1 absent=0 level=64 usable=1 attack=1 hand=3 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=5: res_get(0,3) mon_type_is_talk_target(72,0) mon_type_is_bystander(72,1) mon_type_is_bystander(72,1) story_party_remark(-1,33,52,-1,-1,-1,-1,-1,-1)
+sprites.monster type=48 fl=0 absent=0 level=64 usable=1 attack=1 hand=4 -> 0 held=-1,0 n=4 event=0 msg=""
+   log calls=5: res_get(0,3) mon_type_is_talk_target(72,0) mon_type_is_bystander(72,1) mon_type_is_hostile(72,0) res_get(0,3)
+sprites.monster type=46 fl=1 absent=0 level=64 usable=1 attack=1 hand=5 -> 1 held=20,0 n=3 event=0 msg="You pick up ITEM 14"
+   log calls=9: res_get(0,3) mon_type_is_talk_target(70,0) mon_type_is_bystander(70,0) mon_type_is_hostile(70,0) res_get(0,3) cursor_set_held_item(20,0) item_is_elven_chain(20) hud_msg_post("You pick up ITEM 14") quest_flag_test(143,0)
+sprites.monster type=41 fl=1 absent=1 level=64 usable=1 attack=1 hand=6 -> 1 held=20,0 n=3 event=0 msg="You pick up ITEM 14"
+   log calls=9: res_get(0,3) mon_type_is_talk_target(65,0) mon_type_is_bystander(65,0) mon_type_is_hostile(65,1) res_get(0,3) cursor_set_held_item(20,0) item_is_elven_chain(20) hud_msg_post("You pick up ITEM 14") quest_flag_test(143,0)
+sprites.monster type=41 fl=1 absent=0 level=56 usable=1 attack=1 hand=7 -> 1 held=20,0 n=3 event=0 msg="You pick up ITEM 14"
+   log calls=9: res_get(0,3) mon_type_is_talk_target(65,0) mon_type_is_bystander(65,0) mon_type_is_hostile(65,1) res_get(0,3) cursor_set_held_item(20,0) item_is_elven_chain(20) hud_msg_post("You pick up ITEM 14") quest_flag_test(143,0)
+sprites.monster type=41 fl=1 absent=0 level=57 usable=1 attack=1 hand=0 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=8: res_get(0,3) mon_type_is_talk_target(65,0) mon_type_is_bystander(65,0) mon_type_is_hostile(65,1) member_hand_usable(0,0,1) member_hand_can_attack(0,0,1) item_use_hand(0,0,4) party_select_next_hand()
+sprites.monster type=42 fl=1 absent=0 level=64 usable=0 attack=1 hand=1 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=6: res_get(0,3) mon_type_is_talk_target(66,0) mon_type_is_bystander(66,0) mon_type_is_hostile(66,1) member_hand_usable(0,1,0) party_select_next_hand()
+sprites.monster type=42 fl=1 absent=0 level=64 usable=1 attack=0 hand=2 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=7: res_get(0,3) mon_type_is_talk_target(66,0) mon_type_is_bystander(66,0) mon_type_is_hostile(66,1) member_hand_usable(1,0,1) member_hand_can_attack(1,0,0) party_select_next_hand()
+sprites.monster type=43 fl=2 absent=0 level=64 usable=1 attack=1 hand=3 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=5: res_get(0,3) mon_type_is_talk_target(67,0) mon_type_is_bystander(67,0) mon_type_is_hostile(67,1) party_select_next_hand()
+sprites.fixture type=10 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=2: fixture_type_is_clickable(16,1) res_get(0,3)
+sprites.fixture type=52 -> 1 held=-1,0 n=4 event=0 msg=""
+   log calls=12: fixture_type_is_clickable(82,1) res_get(0,3) res_get(1,9) gfx_set_draw_page(1) gfx_draw_picture(92,112,8) gfx_page_show(1) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(0,-1,0)
+click.none (0,0) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=0
+click.none (0x190,0x150) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=0
+click.box 1 panels=0 (123,b) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(0,0,1) item_use_hand(0,0,-1)
+click.box 2 panels=0 (123,1c) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: spellpanel_toggle(0)
+click.box 3 panels=0 (123,2c) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(0,1,1) item_use_hand(0,1,-1)
+click.box 4 panels=0 (15f,1b) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=0
+click.box 5 panels=0 (123,40) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(1,0,1) item_use_hand(1,0,-1)
+click.box 6 panels=0 (123,51) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: spellpanel_toggle(1)
+click.box 7 panels=0 (123,61) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(1,1,1) item_use_hand(1,1,-1)
+click.box 8 panels=0 (15f,50) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: inventory_loop()
+click.box 9 panels=0 (123,de) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(2,0,1) item_use_hand(2,0,-1)
+click.box 10 panels=0 (123,ef) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: spellpanel_toggle(2)
+click.box 11 panels=0 (123,ff) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(2,1,1) item_use_hand(2,1,-1)
+click.box 12 panels=0 (15f,ee) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: inventory_loop()
+click.box 13 panels=0 (123,113) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(3,0,1) item_use_hand(3,0,-1)
+click.box 14 panels=0 (123,124) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: spellpanel_toggle(3)
+click.box 15 panels=0 (123,134) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: member_hand_usable(3,1,1) item_use_hand(3,1,-1)
+click.box 16 panels=0 (15f,123) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: inventory_loop()
+click.box 17 panels=0 (15f,36) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=0
+click.box 18 panels=0 (15f,109) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=0
+click.box 19 panels=0 (11a,9f) held=-1,0 step=1 obj=00,00,00,00 n=4
+   log calls=1: hud_msg_post("Stepping Mode On")
+click.box 20 panels=0 (155,a0) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: mouse_click_move(341,160)
+click.box 17 panels=1 (15f,36) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: spellpanel_click(0,351,54)
+click.box 18 panels=1 (15f,109) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: spellpanel_click(1,351,265)
+click.view other-button held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=3: party_select_next_hand() mouse_begin_view_click() mouse_click_move(96,128)
+click.view held x>bc (drop) held=-1,0 step=0 obj=00,00,00,00 n=3
+   log calls=5: move_step_vector(4,98304,100) move_can_stand_at(606209,399476,400,1) cursor_set_held_item(-1,0) mouse_begin_view_click() mouse_click_move(192,128)
+click.view held x=bc no wall (throw) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: thrown_item_throw(18,0,96,-1) cursor_set_held_item(-1,0)
+click.view no wall (walk) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: mouse_begin_view_click() mouse_click_move(96,96)
+click.view sprite (floor item) held=19,0 step=0 obj=00,00,00,00 n=3
+   log calls=5: res_get(0,3) cursor_set_held_item(19,0) item_is_elven_chain(19) hud_msg_post("You pick up SHIELD") quest_flag_test(143,0)
+click.view wall 0x2c (miss, throw) held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=2: thrown_item_throw(19,0,96,-1) cursor_set_held_item(-1,0)
+click.view far no object held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=3: level_find_cell_object(5,7,0) mouse_begin_view_click() mouse_click_move(128,96)
+click.view far door ok held=-1,0 step=0 obj=05,00,01,00 n=4
+   log calls=5: level_find_cell_object(5,7,1) move_hits_monster(491520,360448,-1) move_point_in_hostile(491520,360448,-1) move_point_near_party(491520,360448) snd_sfx_queue(314,255,0,0)
+click.view far door blocked held=-1,0 step=0 obj=01,00,00,00 n=4
+   log calls=3: level_find_cell_object(5,7,1) mouse_begin_view_click() mouse_click_move(128,96)
+click.view far switch held=-1,0 step=0 obj=05,00,00,09 n=4
+   log calls=3: level_find_cell_object(5,7,1) snd_sfx_queue(303,255,1,2) script_run_trigger(9)
+click.view far switch miss held=-1,0 step=0 obj=04,00,00,09 n=4
+   log calls=3: level_find_cell_object(5,7,1) mouse_begin_view_click() mouse_click_move(67,96)
+click.view far lock held=-1,0 step=0 obj=04,6a,00,11 n=4
+   log calls=1: level_find_cell_object(5,7,1)
+click.view far lock miss held=-1,0 step=0 obj=04,6a,00,11 n=4
+   log calls=3: level_find_cell_object(5,7,1) mouse_begin_view_click() mouse_click_move(128,96)
+click.view far picture held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=16: level_find_cell_object(5,7,1) res_get(4,9) gfx_set_draw_page(0) gfx_draw_picture(100,128,32) res_string_get(1,879) gfx_draw_text_wrapped(0,32,64,18,192,2)    text("THE CAPTION") gfx_page_show(0) mouse(0) mouse(0) key(1) mouse(0) key(0) gfx_page_show_with_item(1,-1,0) mouse_begin_view_click() mouse_click_move(128,96)
+click.view far kind 3 held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=3: level_find_cell_object(5,7,1) thrown_item_throw(18,0,96,-1) cursor_set_held_item(-1,0)
+click.view near k=0 tc=32 obj=1 held=-1 held=-1,0 step=0 obj=05,00,00,21 n=4
+   log calls=4: view_pick_wall_point(64,96,96) level_find_cell_object(9,11,1) snd_sfx_queue(303,255,1,2) script_run_trigger(33)
+click.view near k=1 tc=-1 obj=1 held=-1 held=-1,0 step=0 obj=04,00,00,21 n=4
+   log calls=4: view_pick_wall_point(64,96,96) level_find_cell_object(9,11,1) mouse_begin_view_click() mouse_click_move(96,96)
+click.view near k=2 tc=32 obj=0 held=-1 held=-1,0 step=0 obj=04,00,00,21 n=4
+   log calls=4: view_pick_wall_point(64,96,96) level_find_cell_object(9,11,0) mouse_begin_view_click() mouse_click_move(96,96)
+click.view near k=3 tc=32 obj=1 held=18 held=18,0 step=0 obj=05,00,00,21 n=4
+   log calls=4: view_pick_wall_point(64,96,96) level_find_cell_object(9,11,1) snd_sfx_queue(303,255,1,2) script_run_trigger(33)
+click.box 19 step on->off held=-1,0 step=0 obj=00,00,00,00 n=4
+   log calls=1: hud_msg_post("Stepping Mode Off")
+PASSED
