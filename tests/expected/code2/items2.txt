@@ -1,0 +1,1095 @@
+# items2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d3e72068382f
+region m33df0.data                           1
+story_end_game calls=5: view_render_frame() gfx_present_page() snd_sfx_flush_queue() cine_play(10) game_exit(12)
+hud_clear_hand who=0 s=0 page=0 inv=-1,115,116 calls=4: party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+hud_clear_hand who=0 s=0 page=1 inv=-1,115,116 calls=4: party_set_slot_identified(0,14,0) gfx_set_draw_page(1) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(1,275,4,125,53)
+hud_clear_hand who=0 s=1 page=0 inv=114,-1,116 calls=4: party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+hud_clear_hand who=0 s=1 page=1 inv=114,-1,116 calls=4: party_set_slot_identified(0,15,0) gfx_set_draw_page(1) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(1,275,37,125,53)
+hud_clear_hand who=0 s=2 page=0 inv=114,115,-1 calls=4: party_set_slot_identified(0,16,0) gfx_set_draw_page(0) hud_draw_hand_button(0,2,-1) gfx_page_copy_region(0,275,70,125,53)
+hud_clear_hand who=0 s=2 page=1 inv=114,115,-1 calls=4: party_set_slot_identified(0,16,0) gfx_set_draw_page(1) hud_draw_hand_button(0,2,-1) gfx_page_copy_region(1,275,70,125,53)
+hud_clear_hand who=1 s=0 page=0 inv=-1,115,116 calls=4: party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+hud_clear_hand who=1 s=0 page=1 inv=-1,115,116 calls=4: party_set_slot_identified(1,14,0) gfx_set_draw_page(1) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(1,275,57,125,53)
+hud_clear_hand who=1 s=1 page=0 inv=114,-1,116 calls=4: party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+hud_clear_hand who=1 s=1 page=1 inv=114,-1,116 calls=4: party_set_slot_identified(1,15,0) gfx_set_draw_page(1) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(1,275,90,125,53)
+hud_clear_hand who=1 s=2 page=0 inv=114,115,-1 calls=4: party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+hud_clear_hand who=1 s=2 page=1 inv=114,115,-1 calls=4: party_set_slot_identified(1,16,0) gfx_set_draw_page(1) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(1,275,123,125,53)
+hud_clear_hand who=2 s=0 page=0 inv=-1,115,116 calls=4: party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+hud_clear_hand who=2 s=0 page=1 inv=-1,115,116 calls=4: party_set_slot_identified(2,14,0) gfx_set_draw_page(1) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(1,275,215,125,53)
+hud_clear_hand who=2 s=1 page=0 inv=114,-1,116 calls=4: party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+hud_clear_hand who=2 s=1 page=1 inv=114,-1,116 calls=4: party_set_slot_identified(2,15,0) gfx_set_draw_page(1) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(1,275,248,125,53)
+hud_clear_hand who=2 s=2 page=0 inv=114,115,-1 calls=4: party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53)
+hud_clear_hand who=2 s=2 page=1 inv=114,115,-1 calls=4: party_set_slot_identified(2,16,0) gfx_set_draw_page(1) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(1,275,281,125,53)
+hud_clear_hand who=3 s=0 page=0 inv=-1,115,116 calls=4: party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+hud_clear_hand who=3 s=0 page=1 inv=-1,115,116 calls=4: party_set_slot_identified(3,14,0) gfx_set_draw_page(1) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(1,275,268,125,53)
+hud_clear_hand who=3 s=1 page=0 inv=114,-1,116 calls=4: party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+hud_clear_hand who=3 s=1 page=1 inv=114,-1,116 calls=4: party_set_slot_identified(3,15,0) gfx_set_draw_page(1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(1,275,301,125,53)
+hud_clear_hand who=3 s=2 page=0 inv=114,115,-1 calls=4: party_set_slot_identified(3,16,0) gfx_set_draw_page(0) hud_draw_hand_button(3,2,-1) gfx_page_copy_region(0,275,334,125,53)
+hud_clear_hand who=3 s=2 page=1 inv=114,115,-1 calls=4: party_set_slot_identified(3,16,0) gfx_set_draw_page(1) hud_draw_hand_button(3,2,-1) gfx_page_copy_region(1,275,334,125,53)
+set_hand_cooldown i=0 k=0 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,276,4,32,16)
+set_hand_cooldown i=0 k=0 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(1,276,4,32,16)
+set_hand_cooldown i=0 k=0 c=4 dur=33 page=0 -> 12378,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(0,0,4) gfx_page_copy_region(0,276,4,32,16)
+set_hand_cooldown i=0 k=0 c=4 dur=33 page=1 -> 12378,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(0,0,4) gfx_page_copy_region(1,276,4,32,16)
+set_hand_cooldown i=0 k=1 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,276,37,32,16)
+set_hand_cooldown i=0 k=1 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(1,276,37,32,16)
+set_hand_cooldown i=0 k=1 c=4 dur=33 page=0 -> 1,12378 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(0,1,4) gfx_page_copy_region(0,276,37,32,16)
+set_hand_cooldown i=0 k=1 c=4 dur=33 page=1 -> 1,12378 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(0,1,4) gfx_page_copy_region(1,276,37,32,16)
+set_hand_cooldown i=1 k=0 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,276,57,32,16)
+set_hand_cooldown i=1 k=0 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(1,276,57,32,16)
+set_hand_cooldown i=1 k=0 c=4 dur=33 page=0 -> 12378,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(1,0,4) gfx_page_copy_region(0,276,57,32,16)
+set_hand_cooldown i=1 k=0 c=4 dur=33 page=1 -> 12378,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(1,0,4) gfx_page_copy_region(1,276,57,32,16)
+set_hand_cooldown i=1 k=1 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,276,90,32,16)
+set_hand_cooldown i=1 k=1 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(1,276,90,32,16)
+set_hand_cooldown i=1 k=1 c=4 dur=33 page=0 -> 1,12378 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(1,1,4) gfx_page_copy_region(0,276,90,32,16)
+set_hand_cooldown i=1 k=1 c=4 dur=33 page=1 -> 1,12378 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(1,1,4) gfx_page_copy_region(1,276,90,32,16)
+set_hand_cooldown i=2 k=0 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,276,215,32,16)
+set_hand_cooldown i=2 k=0 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(1,276,215,32,16)
+set_hand_cooldown i=2 k=0 c=4 dur=33 page=0 -> 12378,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(2,0,4) gfx_page_copy_region(0,276,215,32,16)
+set_hand_cooldown i=2 k=0 c=4 dur=33 page=1 -> 12378,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(2,0,4) gfx_page_copy_region(1,276,215,32,16)
+set_hand_cooldown i=2 k=1 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,276,248,32,16)
+set_hand_cooldown i=2 k=1 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(1,276,248,32,16)
+set_hand_cooldown i=2 k=1 c=4 dur=33 page=0 -> 1,12378 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(2,1,4) gfx_page_copy_region(0,276,248,32,16)
+set_hand_cooldown i=2 k=1 c=4 dur=33 page=1 -> 1,12378 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(2,1,4) gfx_page_copy_region(1,276,248,32,16)
+set_hand_cooldown i=3 k=0 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,276,268,32,16)
+set_hand_cooldown i=3 k=0 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(1,276,268,32,16)
+set_hand_cooldown i=3 k=0 c=4 dur=33 page=0 -> 12378,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(3,0,4) gfx_page_copy_region(0,276,268,32,16)
+set_hand_cooldown i=3 k=0 c=4 dur=33 page=1 -> 12378,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(3,0,4) gfx_page_copy_region(1,276,268,32,16)
+set_hand_cooldown i=3 k=1 c=-1 dur=0 page=0 -> 1,2 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,276,301,32,16)
+set_hand_cooldown i=3 k=1 c=-1 dur=0 page=1 -> 1,2 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(1,276,301,32,16)
+set_hand_cooldown i=3 k=1 c=4 dur=33 page=0 -> 1,12378 calls=3: gfx_set_draw_page(0) hud_draw_hand_button(3,1,4) gfx_page_copy_region(0,276,301,32,16)
+set_hand_cooldown i=3 k=1 c=4 dur=33 page=1 -> 1,12378 calls=3: gfx_set_draw_page(1) hud_draw_hand_button(3,1,4) gfx_page_copy_region(1,276,301,32,16)
+save_rect x=-20 y=-40 -> r=3001 rect=0,0,58,96
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(0,0,58,96,255)
+save_rect x=-20 y=34 -> r=3008 rect=0,4,58,168
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(0,4,58,168,255)
+save_rect x=-20 y=300 -> r=3015 rect=0,264,58,56
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(0,264,58,56,255)
+save_rect x=0 y=31 -> r=3022 rect=0,0,78,168
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(0,0,78,168,255)
+save_rect x=0 y=173 -> r=3029 rect=0,144,78,160
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(0,144,78,160,255)
+save_rect x=6 y=29 -> r=3036 rect=0,0,84,160
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(0,0,84,160,255)
+save_rect x=6 y=171 -> r=3043 rect=0,140,84,168
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(0,140,84,168,255)
+save_rect x=7 y=0 -> r=3050 rect=0,0,85,136
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(0,0,85,136,255)
+save_rect x=7 y=100 -> r=3057 rect=0,68,85,168
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(0,68,85,168,255)
+save_rect x=7 y=319 -> r=3064 rect=0,288,85,32
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(0,288,85,32,255)
+save_rect x=8 y=33 -> r=3071 rect=1,4,85,160
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(1,4,85,160,255)
+save_rect x=8 y=200 -> r=3078 rect=1,168,85,152
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(1,168,85,152,255)
+save_rect x=100 y=30 -> r=3085 rect=93,0,85,168
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(93,0,85,168,255)
+save_rect x=100 y=172 -> r=3092 rect=93,140,85,168
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(93,140,85,168,255)
+save_rect x=314 y=28 -> r=3099 rect=307,0,85,160
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(307,0,85,160,255)
+save_rect x=314 y=170 -> r=3106 rect=307,140,85,168
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(307,140,85,168,255)
+save_rect x=315 y=-40 -> r=3113 rect=308,0,85,96
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(308,0,85,96,255)
+save_rect x=315 y=34 -> r=3120 rect=308,4,85,168
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(308,4,85,168,255)
+save_rect x=315 y=300 -> r=3127 rect=308,264,85,56
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(308,264,85,56,255)
+save_rect x=316 y=31 -> r=3134 rect=309,0,85,168
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(309,0,85,168,255)
+save_rect x=316 y=173 -> r=3141 rect=309,144,85,160
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(309,144,85,160,255)
+save_rect x=399 y=29 -> r=3148 rect=392,0,8,160
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(392,0,8,160,255)
+save_rect x=399 y=171 -> r=3155 rect=392,140,8,168
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(392,140,8,168,255)
+save_rect x=450 y=0 -> r=3162 rect=443,0,-43,136
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(443,0,-43,136,255)
+save_rect x=450 y=100 -> r=3169 rect=443,68,-43,168
+   log calls=2: gfx_set_draw_page(0) gfx_grab_sprite(443,68,-43,168,255)
+save_rect x=450 y=319 -> r=3176 rect=443,288,-43,32
+   log calls=2: gfx_set_draw_page(1) gfx_grab_sprite(443,288,-43,32,255)
+save_rect sweep crc=a05b6f3d
+magnifier_run k=0: polls=3 grabs=401 grab_hash=0ad7e0f1 frees=401 free_hash=44271341 cursor=1 page=1 mouse=100,85 buttons=1
+   log calls=12: mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(100,128,139,227) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,99,276,0) gfx_page_show(0) pal_fade_in(1,0,255,0,0,0) mem_free()
+magnifier_run k=1: polls=5 grabs=402 grab_hash=f4b56a00 frees=402 free_hash=569e3207 cursor=1 page=1 mouse=180,145 buttons=1
+   log calls=19: mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_get_clip() gfx_set_clip(100,128,139,227) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,99,276,0) gfx_page_show(1) pal_fade_in(1,0,255,0,0,0) gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(20,24,59,123) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,13,-5,276,0) gfx_page_show(0) mem_free()
+magnifier_run k=2: polls=7 grabs=403 grab_hash=abfce28d frees=403 free_hash=478d7a60 cursor=1 page=1 mouse=260,205 buttons=1
+   log calls=27: mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(100,4,139,103) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,-25,276,0) gfx_page_show(0) pal_fade_in(1,0,255,0,0,0) gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_get_clip() gfx_set_clip(20,24,59,123) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,13,-5,276,0) gfx_page_show(1) gfx_set_draw_page(0) gfx_draw_image(0,93,0,1145) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(100,84,139,183) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,55,276,0) gfx_page_show(0) mem_free()
+magnifier_run k=3: polls=9 grabs=404 grab_hash=351fec7c frees=404 free_hash=dfcdeb28 cursor=1 page=1 mouse=340,265 buttons=1
+   log calls=35: mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_get_clip() gfx_set_clip(100,4,139,103) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,-25,276,0) gfx_page_show(1) pal_fade_in(1,0,255,0,0,0) gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(20,24,59,123) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,13,-5,276,0) gfx_page_show(0) gfx_set_draw_page(1) gfx_draw_image(0,93,0,1145) gfx_set_draw_page(1) gfx_get_clip() gfx_set_clip(100,84,139,183) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,55,276,0) gfx_page_show(1) gfx_set_draw_page(0) gfx_draw_image(0,13,0,1146) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(180,144,219,243) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,173,115,276,0) gfx_page_show(0) mem_free()
+magnifier_run k=4: polls=3 grabs=401 grab_hash=8c395529 frees=401 free_hash=44271341 cursor=1 page=1 mouse=100,85 buttons=1
+   log calls=12: mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(390,128,429,227) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,383,99,276,0) gfx_page_show(0) pal_fade_in(1,0,255,0,0,0) mem_free()
+magnifier_run k=5: polls=5 grabs=402 grab_hash=b146d0c8 frees=402 free_hash=569e3207 cursor=1 page=1 mouse=180,145 buttons=1
+   log calls=19: mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_get_clip() gfx_set_clip(390,128,429,227) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,383,99,276,0) gfx_page_show(1) pal_fade_in(1,0,255,0,0,0) gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(20,24,59,123) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,13,-5,276,0) gfx_page_show(0) mem_free()
+magnifier_run k=6: polls=7 grabs=403 grab_hash=5aee40c5 frees=403 free_hash=478d7a60 cursor=1 page=1 mouse=260,205 buttons=1
+   log calls=27: mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(390,4,429,103) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,383,-25,276,0) gfx_page_show(0) pal_fade_in(1,0,255,0,0,0) gfx_set_draw_page(1) gfx_set_draw_page(1) gfx_get_clip() gfx_set_clip(20,24,59,123) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,13,-5,276,0) gfx_page_show(1) gfx_set_draw_page(0) gfx_draw_image(0,383,0,1145) gfx_set_draw_page(0) gfx_get_clip() gfx_set_clip(100,84,139,183) gfx_set_clip(11,33,22,44) gfx_draw_res_clip(0,93,55,276,0) gfx_page_show(0) mem_free()
+magnifier_run k=7: polls=0 grabs=400 grab_hash=43794778 frees=400 free_hash=7506d0c8 cursor=1 page=1 mouse=390,5 buttons=1
+   log calls=4: mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free()
+read_with_glass k=0: grabs=400 frees=400 page=1
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(40,1,2500) res_get(15,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(112,80,1) res_string_get(868) gfx_draw_text_wrapped("0,122,86,18,148,4:T868") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(112,80,1) gfx_draw_text_wrapped("0,122,86,18,148,3:T868") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(15,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=1: grabs=400 frees=400 page=0
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(41,1,2500) res_get(16,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,80,1) res_string_get(869) gfx_draw_text_wrapped("0,103,87,18,146,4:T869") gfx_page_show(1) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,80,1) gfx_draw_text_wrapped("0,103,87,18,146,3:T869") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() mem_free() res_release(16,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=2: grabs=400 frees=400 page=1
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(42,1,2500) res_get(17,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) res_string_get(870) gfx_draw_text_wrapped("0,12,88,18,144,4:T870") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) gfx_draw_text_wrapped("0,12,88,18,144,3:T870") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(17,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=3: grabs=400 frees=400 page=0
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(43,1,2500) res_get(18,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) res_string_get(871) gfx_draw_text_wrapped("0,13,89,18,142,4:T871") gfx_page_show(1) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) gfx_draw_text_wrapped("0,13,89,18,142,3:T871") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() mem_free() res_release(18,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=4: grabs=400 frees=400 page=1
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(44,1,2500) res_get(19,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(112,0,1) res_string_get(872) gfx_draw_text_wrapped("0,126,6,18,708,4:T872") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(112,0,1) gfx_draw_text_wrapped("0,126,6,18,708,3:T872") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(19,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=5: grabs=400 frees=400 page=0
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(45,1,2500) res_get(20,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,0,1) res_string_get(873) gfx_draw_text_wrapped("0,107,7,18,706,4:T873") gfx_page_show(1) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,0,1) gfx_draw_text_wrapped("0,107,7,18,706,3:T873") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() mem_free() res_release(20,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=6: grabs=400 frees=400 page=1
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(46,1,2500) res_get(21,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,0,1) res_string_get(874) gfx_draw_text_wrapped("0,16,8,18,704,4:T874") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,0,1) gfx_draw_text_wrapped("0,16,8,18,704,3:T874") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(21,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=7: grabs=400 frees=400 page=0
+   log calls=31: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(47,1,2500) res_get(22,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,0,1) res_string_get(875) gfx_draw_text_wrapped("0,17,9,18,702,4:T875") gfx_page_show(1) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,0,1) gfx_draw_text_wrapped("0,17,9,18,702,3:T875") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() mem_free() res_release(22,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade()
+read_with_glass k=8: grabs=400 frees=400 page=1
+   log calls=32: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(48,1,2500) res_get(23,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(112,80,1) res_string_get(876) gfx_draw_text_wrapped("0,130,86,18,148,4:T876") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(112,80,1) gfx_draw_text_wrapped("0,130,86,18,148,3:T876") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(23,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade() snd_music_play(4,25)
+read_with_glass k=9: grabs=400 frees=400 page=0
+   log calls=32: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(49,1,2500) res_get(24,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,80,1) res_string_get(877) gfx_draw_text_wrapped("0,111,87,18,146,4:T877") gfx_page_show(1) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(92,80,1) gfx_draw_text_wrapped("0,111,87,18,146,3:T877") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() mem_free() res_release(24,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade() snd_music_play(4,26)
+read_with_glass k=10: grabs=400 frees=400 page=1
+   log calls=32: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(50,1,2500) res_get(25,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) res_string_get(878) gfx_draw_text_wrapped("0,20,88,18,144,4:T878") gfx_page_show(0) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) gfx_draw_text_wrapped("0,20,88,18,144,3:T878") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(1) gfx_page_show_back() mem_free() res_release(25,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade() snd_music_play(4,27)
+read_with_glass k=11: grabs=400 frees=400 page=0
+   log calls=32: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play_fade(51,1,2500) res_get(26,9) pal_fade_out(1,0,255,0,0,0) gfx_set_draw_page(1) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) res_string_get(879) gfx_draw_text_wrapped("0,21,89,18,142,4:T879") gfx_page_show(1) gfx_remap_picture(1,1) text_set_colour(5) gfx_set_draw_page(0) pf_video_fill_rect(0,0,400,320,0) gfx_draw_picture(0,80,1) gfx_draw_text_wrapped("0,21,89,18,142,3:T879") text_set_colour(0) mem_alloc(1600) gfx_set_draw_page(0) gfx_page_show_back() mem_free() res_release(26,9) snd_music_fade_out(2500) pal_fade_out(1,0,255,0,0,0) view_redraw_screen() ui_click_flush() pal_fade_in(1,0,255,0,0,0) snd_music_wait_fade() snd_music_play(4,28)
+read_document k=0 p=2 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=14: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) gfx_page_show(0) gfx_page_show_with_item(1,0,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=1 p=5 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) gfx_page_show(1) gfx_page_show_with_item(0,3,1) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,4)
+read_document k=2 p=2 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) res_string_get(866) gfx_draw_text_wrapped("0,124,91,18,138,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,6,2) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,5)
+read_document k=3 p=5 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(866) gfx_draw_text_wrapped("0,125,91,18,138,4:T866") gfx_draw_resource_picture(3,38,27,9) gfx_page_show(1) gfx_page_show_with_item(0,9,3) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,6)
+read_document k=4 p=2 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) res_string_get(869) gfx_draw_text_wrapped("0,126,91,18,138,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,12,4) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,7)
+read_document k=5 p=5 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(869) gfx_draw_text_wrapped("0,127,91,18,138,4:T869") gfx_draw_resource_picture(4,92,28,9) gfx_page_show(1) gfx_page_show_with_item(0,15,5) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=6 p=2 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) gfx_page_show(0) gfx_page_show_with_item(1,18,6) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,9)
+read_document k=7 p=5 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_page_show(1) gfx_page_show_with_item(0,21,7) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,10)
+read_document k=8 p=2 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) res_string_get(866) gfx_draw_text_wrapped("0,123,91,18,138,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,24,8) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,11)
+read_document k=9 p=5 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(866) gfx_draw_text_wrapped("0,124,91,18,138,4:T866") gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,27,9) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,12)
+read_document k=10 p=2 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=16: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) res_string_get(869) gfx_draw_text_wrapped("0,125,91,18,138,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,30,10) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=11 p=5 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(869) gfx_draw_text_wrapped("0,126,91,18,138,4:T869") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,33,11) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,14)
+read_document k=12 p=2 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) gfx_page_show(0) gfx_page_show_with_item(1,36,12) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,15)
+read_document k=13 p=5 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,39,13) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,16)
+read_document k=14 p=2 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,80,1) res_string_get(866) gfx_draw_text_wrapped("0,122,91,18,138,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,42,14) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,17)
+read_document k=15 p=5 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(866) gfx_draw_text_wrapped("0,123,91,18,138,4:T866") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,45,15) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=16 p=2 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) res_string_get(869) gfx_draw_text_wrapped("0,32,91,18,138,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,48,16) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,19)
+read_document k=17 p=5 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) res_string_get(869) gfx_draw_text_wrapped("0,33,91,18,138,4:T869") gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,51,17) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,20)
+read_document k=18 p=2 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) gfx_page_show(0) gfx_page_show_with_item(1,54,18) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,21)
+read_document k=19 p=5 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,57,19) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,22)
+read_document k=20 p=2 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=16: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) res_string_get(866) gfx_draw_text_wrapped("0,36,91,18,138,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,60,20) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=21 p=5 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) res_string_get(866) gfx_draw_text_wrapped("0,30,91,18,138,4:T866") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,63,21) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,24)
+read_document k=22 p=2 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) res_string_get(869) gfx_draw_text_wrapped("0,31,91,18,138,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,66,22) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,25)
+read_document k=23 p=5 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) res_string_get(869) gfx_draw_text_wrapped("0,32,91,18,138,4:T869") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,69,23) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,26)
+read_document k=24 p=2 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) gfx_page_show(0) gfx_page_show_with_item(1,72,24) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,27)
+read_document k=25 p=5 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=16: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,75,25) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=26 p=2 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) res_string_get(866) gfx_draw_text_wrapped("0,35,91,18,138,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,78,26) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,29)
+read_document k=27 p=5 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) res_string_get(866) gfx_draw_text_wrapped("0,36,91,18,138,4:T866") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,81,27) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,30)
+read_document k=28 p=2 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) res_string_get(869) gfx_draw_text_wrapped("0,30,91,18,138,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,84,28) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,31)
+read_document k=29 p=5 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) res_string_get(869) gfx_draw_text_wrapped("0,31,91,18,138,4:T869") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,87,29) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,32)
+read_document k=30 p=2 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=14: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(0,80,1) gfx_page_show(0) gfx_page_show_with_item(1,90,30) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=31 p=5 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(0,80,1) gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(1) gfx_page_show_with_item(0,93,31) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,34)
+read_document k=32 p=2 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) res_string_get(866) gfx_draw_text_wrapped("0,126,11,18,698,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,96,32) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,35)
+read_document k=33 p=5 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) res_string_get(866) gfx_draw_text_wrapped("0,127,11,18,698,4:T866") gfx_page_show(1) gfx_page_show_with_item(0,99,33) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,36)
+read_document k=34 p=2 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) res_string_get(869) gfx_draw_text_wrapped("0,128,11,18,698,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,102,34) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,37)
+read_document k=35 p=5 s=6 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) res_string_get(869) gfx_draw_text_wrapped("0,122,11,18,698,4:T869") gfx_draw_resource_picture(3,38,27,9) gfx_page_show(1) gfx_page_show_with_item(0,105,35) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=36 p=2 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) gfx_page_show(0) gfx_page_show_with_item(1,108,36) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,39)
+read_document k=37 p=5 s=0 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=16: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) gfx_draw_resource_picture(4,92,28,9) gfx_page_show(1) gfx_page_show_with_item(0,111,37) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,40)
+read_document k=38 p=2 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) res_string_get(866) gfx_draw_text_wrapped("0,125,11,18,698,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,114,38) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,41)
+read_document k=39 p=5 s=3 keys=0: mouse_polls=7 key_polls=4 polls=4 page=1
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) res_string_get(866) gfx_draw_text_wrapped("0,126,11,18,698,4:T866") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_page_show(1) gfx_page_show_with_item(0,117,39) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,42)
+read_document k=40 p=2 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=16: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) res_string_get(869) gfx_draw_text_wrapped("0,127,11,18,698,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,120,40) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=41 p=5 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) res_string_get(869) gfx_draw_text_wrapped("0,128,11,18,698,4:T869") gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,123,41) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,44)
+read_document k=42 p=2 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=15: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) gfx_page_show(0) gfx_page_show_with_item(1,126,42) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,45)
+read_document k=43 p=5 s=0 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,129,43) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,46)
+read_document k=44 p=2 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) res_string_get(866) gfx_draw_text_wrapped("0,124,11,18,698,4:T866") gfx_page_show(0) gfx_page_show_with_item(1,132,44) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,47)
+read_document k=45 p=5 s=3 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(21,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) res_string_get(866) gfx_draw_text_wrapped("0,125,11,18,698,4:T866") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,135,45) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+read_document k=46 p=2 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=0
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(22,1) res_get(14,9) gfx_set_draw_page(0) res_get(14,9) gfx_draw_picture(92,0,1) res_string_get(869) gfx_draw_text_wrapped("0,126,11,18,698,4:T869") gfx_page_show(0) gfx_page_show_with_item(1,138,46) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,49)
+read_document k=47 p=5 s=6 keys=1: mouse_polls=5 key_polls=4 polls=2 page=1
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(23,1) res_get(17,9) gfx_set_draw_page(1) res_get(17,9) gfx_draw_picture(92,0,1) res_string_get(869) gfx_draw_text_wrapped("0,127,11,18,698,4:T869") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(1) gfx_page_show_with_item(0,141,47) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(8,50)
+sizeof container_type                        10
+shoot_bow k=0 who=0 cap=4: slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU DO NOT HAVE A QUIVER EQUIPPED")
+shoot_bow k=1 who=1 cap=4: slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU DO NOT HAVE ANY ARROWS IN YOUR QUIVE")
+shoot_bow k=2 who=2 cap=4: slots=-1,-1,-1,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,0) thrown_item_throw(62,80,128,2) container_set_slot_identified(5,0,0)
+shoot_bow k=3 who=3 cap=4: slots=-1,-1,-1,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,1) thrown_item_throw(63,81,128,3) container_set_slot_identified(5,1,0)
+shoot_bow k=4 who=0 cap=4: slots=-1,-1,-1,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,2) thrown_item_throw(64,82,128,0) container_set_slot_identified(5,2,0)
+shoot_bow k=5 who=1 cap=4: slots=-1,-1,-1,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,3) thrown_item_throw(65,83,128,1) container_set_slot_identified(5,3,0)
+shoot_bow k=6 who=2 cap=4: slots=-1,-1,-1,76
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,1) thrown_item_throw(86,81,128,2) container_set_slot_identified(5,1,0)
+shoot_bow k=7 who=3 cap=4: slots=-1,-1,-1,77
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,1) thrown_item_throw(87,81,128,3) container_set_slot_identified(5,1,0)
+shoot_bow k=8 who=0 cap=4: slots=-1,-1,-1,78
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,1) thrown_item_throw(88,81,128,0) container_set_slot_identified(5,1,0)
+shoot_bow k=9 who=1 cap=0: slots=99,-1,98,-1
+   log calls=1: hud_msg_post("YOU DO NOT HAVE ANY ARROWS IN YOUR QUIVE")
+shoot_bow k=10 who=2 cap=1: slots=-1,-1,98,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,0) thrown_item_throw(99,80,128,2) container_set_slot_identified(5,0,0)
+shoot_bow k=11 who=3 cap=2: slots=-1,-1,98,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,0) thrown_item_throw(99,80,128,3) container_set_slot_identified(5,0,0)
+shoot_bow k=12 who=0 cap=3: slots=-1,-1,98,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,0) thrown_item_throw(99,80,128,0) container_set_slot_identified(5,0,0)
+shoot_bow k=13 who=1 cap=4: slots=-1,-1,98,-1
+   log calls=4: snd_sfx_queue(508,255,1,2) container_slot_identified(5,0) thrown_item_throw(99,80,128,1) container_set_slot_identified(5,0,0)
+fire_sling k=0 mode=0 b=10 lay=0 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=1 mode=1 b=10 lay=0 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(0,15) thrown_item_throw(4,18,100,0) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+fire_sling k=2 mode=2 b=10 lay=0 slot=0: hand=5,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,100,1) container_set_slot_identified(6,1,0)
+fire_sling k=3 mode=3 b=10 lay=0 slot=1: hand=-1,6 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=4 mode=4 b=10 lay=0 slot=0: hand=7,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=5 mode=5 b=10 lay=0 slot=1: hand=-1,3 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=6 mode=0 b=31 lay=0 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=7 mode=1 b=31 lay=0 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(3,15) thrown_item_throw(5,30,128,3) party_set_slot_identified(3,15,0) gfx_set_draw_page(1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(1,275,301,125,53)
+fire_sling k=8 mode=2 b=31 lay=0 slot=0: hand=6,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,0) container_set_slot_identified(6,1,0)
+fire_sling k=9 mode=3 b=31 lay=0 slot=1: hand=-1,7 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=10 mode=4 b=31 lay=0 slot=0: hand=3,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=11 mode=5 b=31 lay=0 slot=1: hand=-1,4 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=12 mode=0 b=10 lay=1 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=13 mode=1 b=10 lay=1 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(2,15) thrown_item_throw(6,26,140,2) party_set_slot_identified(2,15,0) gfx_set_draw_page(1) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(1,275,248,125,53)
+fire_sling k=14 mode=2 b=10 lay=1 slot=0: hand=7,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,140,3) container_set_slot_identified(6,1,0)
+fire_sling k=15 mode=3 b=10 lay=1 slot=1: hand=-1,3 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=16 mode=4 b=10 lay=1 slot=0: hand=4,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=17 mode=5 b=10 lay=1 slot=1: hand=-1,5 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=18 mode=0 b=31 lay=1 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=19 mode=1 b=31 lay=1 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(1,15) thrown_item_throw(7,22,128,1) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+fire_sling k=20 mode=2 b=31 lay=1 slot=0: hand=3,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,2) container_set_slot_identified(6,1,0)
+fire_sling k=21 mode=3 b=31 lay=1 slot=1: hand=-1,4 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=22 mode=4 b=31 lay=1 slot=0: hand=5,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=23 mode=5 b=31 lay=1 slot=1: hand=-1,6 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=24 mode=0 b=10 lay=2 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=25 mode=1 b=10 lay=2 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(0,15) thrown_item_throw(3,18,130,0) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+fire_sling k=26 mode=2 b=10 lay=2 slot=0: hand=4,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,130,1) container_set_slot_identified(6,1,0)
+fire_sling k=27 mode=3 b=10 lay=2 slot=1: hand=-1,5 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=28 mode=4 b=10 lay=2 slot=0: hand=6,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=29 mode=5 b=10 lay=2 slot=1: hand=-1,7 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=30 mode=0 b=31 lay=2 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=31 mode=1 b=31 lay=2 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(3,15) thrown_item_throw(4,30,128,3) party_set_slot_identified(3,15,0) gfx_set_draw_page(1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(1,275,301,125,53)
+fire_sling k=32 mode=2 b=31 lay=2 slot=0: hand=5,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,0) container_set_slot_identified(6,1,0)
+fire_sling k=33 mode=3 b=31 lay=2 slot=1: hand=-1,6 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=34 mode=4 b=31 lay=2 slot=0: hand=7,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=35 mode=5 b=31 lay=2 slot=1: hand=-1,3 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=36 mode=0 b=10 lay=3 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=37 mode=1 b=10 lay=3 slot=1: hand=-1,5 slots=-1,-1,92,93
+   log calls=1: party_slot_identified(2,15)
+fire_sling k=38 mode=2 b=10 lay=3 slot=0: hand=6,-1 slots=-1,55,92,93
+   log calls=1: container_slot_identified(6,1)
+fire_sling k=39 mode=3 b=10 lay=3 slot=1: hand=-1,7 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=40 mode=4 b=10 lay=3 slot=0: hand=3,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=41 mode=5 b=10 lay=3 slot=1: hand=-1,4 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=42 mode=0 b=31 lay=3 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=43 mode=1 b=31 lay=3 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(1,15) thrown_item_throw(6,22,128,1) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+fire_sling k=44 mode=2 b=31 lay=3 slot=0: hand=7,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,2) container_set_slot_identified(6,1,0)
+fire_sling k=45 mode=3 b=31 lay=3 slot=1: hand=-1,3 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=46 mode=4 b=31 lay=3 slot=0: hand=4,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=47 mode=5 b=31 lay=3 slot=1: hand=-1,5 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=48 mode=0 b=10 lay=4 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=49 mode=1 b=10 lay=4 slot=1: hand=-1,7 slots=-1,-1,92,93
+   log calls=1: party_slot_identified(0,15)
+fire_sling k=50 mode=2 b=10 lay=4 slot=0: hand=3,-1 slots=-1,55,92,93
+   log calls=1: container_slot_identified(6,1)
+fire_sling k=51 mode=3 b=10 lay=4 slot=1: hand=-1,4 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=52 mode=4 b=10 lay=4 slot=0: hand=5,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=53 mode=5 b=10 lay=4 slot=1: hand=-1,6 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=54 mode=0 b=31 lay=4 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=55 mode=1 b=31 lay=4 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(3,15) thrown_item_throw(3,30,128,3) party_set_slot_identified(3,15,0) gfx_set_draw_page(1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(1,275,301,125,53)
+fire_sling k=56 mode=2 b=31 lay=4 slot=0: hand=4,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,0) container_set_slot_identified(6,1,0)
+fire_sling k=57 mode=3 b=31 lay=4 slot=1: hand=-1,5 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=58 mode=4 b=31 lay=4 slot=0: hand=6,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=59 mode=5 b=31 lay=4 slot=1: hand=-1,7 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=60 mode=0 b=10 lay=5 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=61 mode=1 b=10 lay=5 slot=1: hand=-1,4 slots=-1,-1,92,93
+   log calls=1: party_slot_identified(2,15)
+fire_sling k=62 mode=2 b=10 lay=5 slot=0: hand=5,-1 slots=-1,55,92,93
+   log calls=1: container_slot_identified(6,1)
+fire_sling k=63 mode=3 b=10 lay=5 slot=1: hand=-1,6 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=64 mode=4 b=10 lay=5 slot=0: hand=7,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=65 mode=5 b=10 lay=5 slot=1: hand=-1,3 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=66 mode=0 b=31 lay=5 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=67 mode=1 b=31 lay=5 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(1,15) thrown_item_throw(5,22,128,1) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+fire_sling k=68 mode=2 b=31 lay=5 slot=0: hand=6,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,2) container_set_slot_identified(6,1,0)
+fire_sling k=69 mode=3 b=31 lay=5 slot=1: hand=-1,7 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=70 mode=4 b=31 lay=5 slot=0: hand=3,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=71 mode=5 b=31 lay=5 slot=1: hand=-1,4 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=72 mode=0 b=10 lay=6 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=73 mode=1 b=10 lay=6 slot=1: hand=-1,6 slots=-1,-1,92,93
+   log calls=1: party_slot_identified(0,15)
+fire_sling k=74 mode=2 b=10 lay=6 slot=0: hand=7,-1 slots=-1,55,92,93
+   log calls=1: container_slot_identified(6,1)
+fire_sling k=75 mode=3 b=10 lay=6 slot=1: hand=-1,3 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=76 mode=4 b=10 lay=6 slot=0: hand=4,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=77 mode=5 b=10 lay=6 slot=1: hand=-1,5 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=78 mode=0 b=31 lay=6 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=79 mode=1 b=31 lay=6 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(3,15) thrown_item_throw(7,30,128,3) party_set_slot_identified(3,15,0) gfx_set_draw_page(1) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(1,275,301,125,53)
+fire_sling k=80 mode=2 b=31 lay=6 slot=0: hand=3,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,0) container_set_slot_identified(6,1,0)
+fire_sling k=81 mode=3 b=31 lay=6 slot=1: hand=-1,4 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=82 mode=4 b=31 lay=6 slot=0: hand=5,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=83 mode=5 b=31 lay=6 slot=1: hand=-1,6 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=84 mode=0 b=10 lay=7 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=85 mode=1 b=10 lay=7 slot=1: hand=-1,3 slots=-1,-1,92,93
+   log calls=1: party_slot_identified(2,15)
+fire_sling k=86 mode=2 b=10 lay=7 slot=0: hand=4,-1 slots=-1,55,92,93
+   log calls=1: container_slot_identified(6,1)
+fire_sling k=87 mode=3 b=10 lay=7 slot=1: hand=-1,5 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=88 mode=4 b=10 lay=7 slot=0: hand=6,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=89 mode=5 b=10 lay=7 slot=1: hand=-1,7 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=90 mode=0 b=31 lay=7 slot=0: hand=-1,-1 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU MUST HOLD A SLING STONE OR SLING POU")
+fire_sling k=91 mode=1 b=31 lay=7 slot=1: hand=-1,-1 slots=-1,-1,92,93
+   log calls=6: party_slot_identified(1,15) thrown_item_throw(4,22,128,1) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+fire_sling k=92 mode=2 b=31 lay=7 slot=0: hand=5,-1 slots=-1,-1,92,93
+   log calls=3: container_slot_identified(6,1) thrown_item_throw(55,99,128,2) container_set_slot_identified(6,1,0)
+fire_sling k=93 mode=3 b=31 lay=7 slot=1: hand=-1,6 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=94 mode=4 b=31 lay=7 slot=0: hand=7,-1 slots=-1,-1,-1,-1
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+fire_sling k=95 mode=5 b=31 lay=7 slot=1: hand=-1,3 slots=-1,-1,92,93
+   log calls=1: hud_msg_post("YOU HAVE NO STONES IN YOUR POUCH")
+tome_of_evil t=0: ne=1 pending=0 crc=46fb5fab
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=5: ne=1 pending=0 crc=efe0d8a8
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=10: ne=2 pending=25 crc=6909e85f
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=20: ne=3 pending=0 crc=5c8a9fc7
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=25: ne=1 pending=25 crc=d1d649fc
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=30: ne=2 pending=25 crc=fe1405b0
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=35: ne=1 pending=0 crc=856eef80
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=40: ne=4 pending=25 crc=03751d69
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=45: ne=2 pending=0 crc=c705f513
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=50: ne=1 pending=25 crc=ed006688
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=55: ne=4 pending=0 crc=ed551352
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=60: ne=1 pending=0 crc=465fa016
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=65: ne=1 pending=0 crc=9a218caf
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=70: ne=1 pending=0 crc=94e93962
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=75: ne=3 pending=0 crc=5510073b
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=80: ne=1 pending=25 crc=b99122db
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=85: ne=1 pending=0 crc=babc2013
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=90: ne=3 pending=0 crc=06cdf518
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=95: ne=3 pending=0 crc=2de7b373
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=100: ne=3 pending=25 crc=89aee35a
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=105: ne=2 pending=0 crc=a458937f
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=110: ne=4 pending=25 crc=d3c76773
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=115: ne=1 pending=25 crc=5e619767
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=120: ne=4 pending=0 crc=6dcc59b3
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=125: ne=2 pending=0 crc=f4320479
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=130: ne=1 pending=0 crc=f049fb9f
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=135: ne=1 pending=0 crc=a095c3aa
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=145: ne=2 pending=0 crc=b8c48e8c
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=155: ne=3 pending=25 crc=dee79037
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=160: ne=3 pending=25 crc=be72239b
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=165: ne=2 pending=0 crc=257f99a8
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=170: ne=3 pending=0 crc=d4cbd73e
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=180: ne=3 pending=25 crc=1ff57990
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=185: ne=3 pending=0 crc=9273f535
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=195: ne=1 pending=0 crc=e736a225
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=200: ne=2 pending=25 crc=5c7339dd
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=205: ne=3 pending=0 crc=1cf3aecc
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=210: ne=1 pending=0 crc=ccfa0e6f
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=215: ne=3 pending=0 crc=9050dd55
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=220: ne=4 pending=25 crc=82d69fea
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=225: ne=1 pending=0 crc=a042729e
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=230: ne=4 pending=25 crc=f5bfd280
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=235: ne=1 pending=0 crc=c91f1465
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=240: ne=3 pending=0 crc=63f9d3ae
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=245: ne=4 pending=0 crc=8cd042c3
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=250: ne=2 pending=25 crc=ed63b594
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=255: ne=1 pending=0 crc=501ac382
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=260: ne=1 pending=0 crc=e6c94e3d
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=265: ne=1 pending=0 crc=1c2d1945
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=270: ne=1 pending=25 crc=1c1e428b
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=280: ne=2 pending=0 crc=3453eae7
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=285: ne=4 pending=0 crc=14175828
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=290: ne=1 pending=25 crc=08688504
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=295: ne=4 pending=0 crc=ceef42dd
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=300: ne=1 pending=0 crc=7bb19441
+   log calls=2: quest_flag_set(44) dialogue_start_encounter(23)
+tome_of_evil t=305: ne=1 pending=0 crc=e1394795
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=310: ne=4 pending=25 crc=4d9d11e5
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=320: ne=2 pending=0 crc=aa4979dc
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=325: ne=3 pending=0 crc=2a7cb451
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=330: ne=3 pending=25 crc=56642254
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=335: ne=4 pending=0 crc=d38c518b
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=340: ne=3 pending=25 crc=cc46968c
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=345: ne=2 pending=0 crc=cc570b3b
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=350: ne=2 pending=0 crc=a103cc3a
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=355: ne=2 pending=25 crc=693f510f
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=360: ne=1 pending=0 crc=ffe70091
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=365: ne=1 pending=25 crc=d4c4391e
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=370: ne=3 pending=25 crc=41443ca9
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=380: ne=4 pending=0 crc=42ae6174
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=390: ne=2 pending=0 crc=63f7c3e7
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=395: ne=1 pending=25 crc=c3e71449
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=400: ne=2 pending=25 crc=e729fa72
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=405: ne=4 pending=0 crc=b577cc76
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=410: ne=3 pending=0 crc=dfec7c0e
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=415: ne=3 pending=0 crc=30d2a8f9
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=420: ne=3 pending=0 crc=b02bd8b3
+   log calls=2: quest_flag_set(44) dialogue_start_encounter(23)
+tome_of_evil t=430: ne=2 pending=25 crc=8f7b2cb1
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=435: ne=4 pending=0 crc=870e8a5e
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=440: ne=2 pending=0 crc=13ff1037
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=445: ne=1 pending=0 crc=422b9e37
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=450: ne=3 pending=0 crc=acba2558
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=455: ne=4 pending=25 crc=2dfb17be
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=460: ne=2 pending=0 crc=0295c954
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=465: ne=1 pending=0 crc=b2c91bde
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=470: ne=2 pending=25 crc=0a844a2f
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=475: ne=4 pending=0 crc=8412d0a1
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=480: ne=2 pending=0 crc=18e4755b
+   log calls=2: quest_flag_set(44) dialogue_start_encounter(23)
+tome_of_evil t=485: ne=1 pending=0 crc=5a34f802
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=490: ne=3 pending=0 crc=dbc36e98
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=495: ne=3 pending=0 crc=10ac308d
+   log calls=17: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=500: ne=1 pending=25 crc=1a8b4812
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=505: ne=4 pending=0 crc=b6945b6f
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=510: ne=1 pending=0 crc=1cc87927
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=515: ne=2 pending=0 crc=e33706a5
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=520: ne=3 pending=0 crc=b7d7d904
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=525: ne=4 pending=0 crc=96cf321e
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=530: ne=4 pending=0 crc=4c745734
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=540: ne=1 pending=0 crc=145923ff
+   log calls=2: quest_flag_set(44) dialogue_start_encounter(23)
+tome_of_evil t=545: ne=2 pending=25 crc=c35dae39
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=550: ne=3 pending=0 crc=e235a135
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=555: ne=2 pending=25 crc=50acc725
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=560: ne=2 pending=0 crc=13bbe854
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=565: ne=1 pending=25 crc=b8abf4db
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=570: ne=1 pending=25 crc=0050e0d4
+   log calls=19: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=575: ne=4 pending=0 crc=a2a83edc
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=580: ne=2 pending=0 crc=5c20fc0c
+   log calls=20: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_draw_resource_picture(269,55,30,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=585: ne=2 pending=0 crc=cbc08e11
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(4,92,28,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil t=595: ne=2 pending=0 crc=c21d18f0
+   log calls=18: snd_music_get_group() snd_music_get_song() snd_music_fade_out(2500) snd_music_wait_fade() snd_music_play(15,1) res_get(17,9) gfx_set_draw_page(0) res_get(17,9) gfx_draw_picture(92,80,1) res_string_get(867) gfx_draw_text_wrapped("0,156,135,18,50,3:T867") gfx_draw_resource_picture(3,38,27,9) gfx_draw_resource_picture(129,27,29,9) gfx_page_show(0) gfx_page_show_with_item(1,-1,0) ui_click_flush() snd_music_fade_out(2500) snd_music_wait_fade()
+tome_of_evil sweep: cases=600 crc=d4252674 pending_set=135 dialogues=93 flags_set=93 document_shown=507
+special_scroll t=0: ne=4 pending=0 crc=03b4f263
+   log calls=7: quest_flag_set(49) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=5: ne=4 pending=0 crc=63c0311e
+   log calls=7: quest_flag_set(48) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=20: ne=2 pending=0 crc=6aaf7319
+   log calls=10: quest_flag_set(49) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(49) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+special_scroll t=25: ne=1 pending=0 crc=7a06d3b9
+   log calls=7: quest_flag_set(49) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=35: ne=3 pending=0 crc=9c180cba
+   log calls=7: quest_flag_set(50) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=45: ne=3 pending=0 crc=85fe7e96
+   log calls=5: quest_flag_set(49) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+special_scroll t=50: ne=2 pending=0 crc=92d8cf96
+   log calls=7: quest_flag_set(48) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=55: ne=1 pending=0 crc=8bf4c715
+   log calls=7: quest_flag_set(50) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=60: ne=1 pending=21 crc=b86481f3
+   log calls=0
+special_scroll t=65: ne=2 pending=0 crc=d4263c79
+   log calls=7: quest_flag_set(51) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=95: ne=4 pending=0 crc=e294cccc
+   log calls=5: quest_flag_set(48) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+special_scroll t=100: ne=3 pending=0 crc=583c3152
+   log calls=10: quest_flag_set(50) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(50) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+special_scroll t=110: ne=4 pending=0 crc=911ec453
+   log calls=10: quest_flag_set(48) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(48) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+special_scroll t=120: ne=1 pending=21 crc=1196e023
+   log calls=0
+special_scroll t=125: ne=3 pending=0 crc=4b027b5b
+   log calls=5: quest_flag_set(50) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+special_scroll t=130: ne=3 pending=0 crc=4aac4dd6
+   log calls=15: quest_flag_set(51) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(51) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(51) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+special_scroll t=135: ne=2 pending=0 crc=ea1424bf
+   log calls=7: quest_flag_set(48) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=140: ne=2 pending=0 crc=f0a65e3d
+   log calls=7: quest_flag_set(51) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=145: ne=2 pending=0 crc=c4612d06
+   log calls=10: quest_flag_set(50) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(50) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+special_scroll t=155: ne=4 pending=0 crc=77fb01f4
+   log calls=7: quest_flag_set(48) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=160: ne=4 pending=0 crc=46187328
+   log calls=20: quest_flag_set(51) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(51) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(51) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(51) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+special_scroll t=165: ne=2 pending=0 crc=489cf60f
+   log calls=7: quest_flag_set(51) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=170: ne=2 pending=0 crc=d5d10f86
+   log calls=5: quest_flag_set(48) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+special_scroll t=175: ne=2 pending=0 crc=18f8a057
+   log calls=7: quest_flag_set(50) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=180: ne=2 pending=21 crc=5597142c
+   log calls=0
+special_scroll t=185: ne=2 pending=0 crc=5c6f956b
+   log calls=7: quest_flag_set(49) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=195: ne=1 pending=0 crc=4626e7e3
+   log calls=7: quest_flag_set(49) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=205: ne=1 pending=0 crc=956a0c61
+   log calls=7: quest_flag_set(48) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=210: ne=2 pending=0 crc=b516db89
+   log calls=5: quest_flag_set(49) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+special_scroll t=220: ne=4 pending=0 crc=87a8c529
+   log calls=10: quest_flag_set(49) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(49) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+special_scroll t=225: ne=3 pending=0 crc=56a81e0d
+   log calls=7: quest_flag_set(51) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=230: ne=2 pending=0 crc=e6f1dabc
+   log calls=7: quest_flag_set(50) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=235: ne=3 pending=0 crc=7cca2887
+   log calls=15: quest_flag_set(49) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(49) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(49) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+special_scroll t=240: ne=2 pending=21 crc=a639d1f0
+   log calls=0
+special_scroll t=245: ne=2 pending=0 crc=c3cfaf62
+   log calls=10: quest_flag_set(48) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(48) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+special_scroll t=250: ne=1 pending=0 crc=b12c3562
+   log calls=5: quest_flag_set(49) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+special_scroll t=255: ne=4 pending=0 crc=731cd63b
+   log calls=5: quest_flag_set(51) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+special_scroll t=260: ne=3 pending=0 crc=a332bebd
+   log calls=7: quest_flag_set(49) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=270: ne=4 pending=0 crc=0ead37f5
+   log calls=7: quest_flag_set(48) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=285: ne=4 pending=0 crc=d5bc42b1
+   log calls=7: quest_flag_set(50) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=295: ne=4 pending=0 crc=2ec289bd
+   log calls=10: quest_flag_set(50) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(50) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+special_scroll t=300: ne=2 pending=21 crc=56696581
+   log calls=0
+special_scroll t=325: ne=4 pending=0 crc=a85f9956
+   log calls=15: quest_flag_set(49) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(49) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(49) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+special_scroll t=345: ne=4 pending=0 crc=c5703fa7
+   log calls=7: quest_flag_set(50) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=360: ne=2 pending=0 crc=fb201dbc
+   log calls=0
+special_scroll t=365: ne=4 pending=0 crc=50d0db69
+   log calls=7: quest_flag_set(50) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=370: ne=1 pending=0 crc=63093eb0
+   log calls=7: quest_flag_set(50) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=375: ne=4 pending=0 crc=bbab1dee
+   log calls=7: quest_flag_set(50) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=380: ne=3 pending=0 crc=674c149f
+   log calls=7: quest_flag_set(50) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=385: ne=3 pending=0 crc=0767ba22
+   log calls=7: quest_flag_set(49) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=400: ne=4 pending=0 crc=b465a1c5
+   log calls=7: quest_flag_set(48) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=410: ne=1 pending=0 crc=81465110
+   log calls=5: quest_flag_set(50) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+special_scroll t=420: ne=3 pending=0 crc=8a758805
+   log calls=0
+special_scroll t=430: ne=1 pending=0 crc=31c38be8
+   log calls=5: quest_flag_set(49) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+special_scroll t=435: ne=3 pending=0 crc=856020c3
+   log calls=7: quest_flag_set(49) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=465: ne=1 pending=0 crc=63b2987a
+   log calls=7: quest_flag_set(49) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=480: ne=2 pending=0 crc=f1d2c780
+   log calls=10: quest_flag_set(48) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) quest_flag_set(48) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+special_scroll t=490: ne=1 pending=0 crc=2a5301a7
+   log calls=7: quest_flag_set(50) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=495: ne=2 pending=0 crc=296eb3ff
+   log calls=7: quest_flag_set(49) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=515: ne=3 pending=0 crc=e629da5d
+   log calls=7: quest_flag_set(49) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=535: ne=4 pending=0 crc=f860c120
+   log calls=7: quest_flag_set(51) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=540: ne=1 pending=0 crc=ef803dd2
+   log calls=5: quest_flag_set(51) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+special_scroll t=545: ne=2 pending=0 crc=846f1166
+   log calls=10: quest_flag_set(48) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) quest_flag_set(48) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+special_scroll t=550: ne=3 pending=0 crc=b97e86f9
+   log calls=7: quest_flag_set(51) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=570: ne=2 pending=0 crc=6414c6f5
+   log calls=5: quest_flag_set(48) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+special_scroll t=585: ne=2 pending=0 crc=1c2b1a25
+   log calls=7: quest_flag_set(50) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53) quest_flag_set(39) dialogue_start_encounter(21)
+special_scroll t=595: ne=2 pending=0 crc=adfe7556
+   log calls=10: quest_flag_set(50) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) quest_flag_set(50) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+special_scroll sweep: cases=600 crc=e2856c24 pending_set=186 dialogues=170 flags_set=562 document_shown=0
+golden_dust t=0: ne=2 pending=0 crc=c34ea8db
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,16,0) gfx_set_draw_page(0) hud_draw_hand_button(3,2,-1) gfx_page_copy_region(0,275,334,125,53)
+golden_dust t=5: ne=4 pending=0 crc=941fff2f
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=10: ne=3 pending=0 crc=693fdc6f
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust t=15: ne=1 pending=0 crc=5b529a5a
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust t=20: ne=2 pending=0 crc=46477d59
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+golden_dust t=25: ne=4 pending=0 crc=ed3244bc
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,17,0) gfx_set_draw_page(0) hud_draw_hand_button(2,3,-1) gfx_page_copy_region(0,275,314,125,53)
+golden_dust t=30: ne=4 pending=0 crc=271859ae
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+golden_dust t=35: ne=2 pending=0 crc=8cf67e56
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+golden_dust t=40: ne=3 pending=0 crc=486378b5
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+golden_dust t=55: ne=4 pending=0 crc=64ec4d8b
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+golden_dust t=60: ne=4 pending=0 crc=feeb7c67
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=65: ne=2 pending=0 crc=b897e682
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=70: ne=3 pending=0 crc=3a0a05f4
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+golden_dust t=75: ne=4 pending=0 crc=f0f23d2e
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+golden_dust t=85: ne=2 pending=0 crc=eccf3305
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,16,0) gfx_set_draw_page(0) hud_draw_hand_button(0,2,-1) gfx_page_copy_region(0,275,70,125,53)
+golden_dust t=100: ne=2 pending=0 crc=4fac691b
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53)
+golden_dust t=105: ne=3 pending=0 crc=48779a8f
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53)
+golden_dust t=110: ne=3 pending=0 crc=1dafe95a
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+golden_dust t=115: ne=1 pending=0 crc=30a1fee3
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+golden_dust t=120: ne=4 pending=0 crc=51d9f35f
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+golden_dust t=125: ne=4 pending=0 crc=ae2fea30
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=135: ne=2 pending=0 crc=e50de67e
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=140: ne=3 pending=0 crc=f7069c05
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+golden_dust t=145: ne=3 pending=0 crc=d1e5955a
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust t=150: ne=1 pending=0 crc=5ddec6e3
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+golden_dust t=165: ne=3 pending=0 crc=20435138
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=170: ne=3 pending=0 crc=f7f104e9
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,17,0) gfx_set_draw_page(0) hud_draw_hand_button(2,3,-1) gfx_page_copy_region(0,275,314,125,53)
+golden_dust t=175: ne=3 pending=0 crc=98887f5f
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,17,0) gfx_set_draw_page(0) hud_draw_hand_button(3,3,-1) gfx_page_copy_region(0,275,367,125,53)
+golden_dust t=180: ne=3 pending=0 crc=10f35aa8
+   log calls=0
+golden_dust t=185: ne=1 pending=0 crc=2f2de90e
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+golden_dust t=205: ne=1 pending=0 crc=d9383b1b
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust t=210: ne=4 pending=0 crc=8c68ba70
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,16,0) gfx_set_draw_page(0) hud_draw_hand_button(0,2,-1) gfx_page_copy_region(0,275,70,125,53)
+golden_dust t=235: ne=2 pending=0 crc=2e9406e1
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+golden_dust t=240: ne=1 pending=0 crc=c58efb7f
+   log calls=0
+golden_dust t=245: ne=3 pending=0 crc=e918fbec
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+golden_dust t=255: ne=1 pending=0 crc=2454c49c
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(2,17,0) gfx_set_draw_page(0) hud_draw_hand_button(2,3,-1) gfx_page_copy_region(0,275,314,125,53)
+golden_dust t=260: ne=1 pending=0 crc=ada43727
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=265: ne=3 pending=0 crc=0f26e5d2
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,17,0) gfx_set_draw_page(0) hud_draw_hand_button(3,3,-1) gfx_page_copy_region(0,275,367,125,53)
+golden_dust t=270: ne=1 pending=0 crc=f1592c3c
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,17,0) gfx_set_draw_page(0) hud_draw_hand_button(2,3,-1) gfx_page_copy_region(0,275,314,125,53)
+golden_dust t=275: ne=2 pending=0 crc=38d012a9
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=285: ne=4 pending=0 crc=a8190a89
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=290: ne=2 pending=0 crc=a2abd4f2
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+golden_dust t=295: ne=2 pending=0 crc=c26081e6
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53)
+golden_dust t=300: ne=4 pending=0 crc=8bad7634
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust t=305: ne=4 pending=0 crc=b7b56333
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=320: ne=1 pending=0 crc=046037e6
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=335: ne=3 pending=0 crc=ffb210b6
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+golden_dust t=340: ne=3 pending=0 crc=12fb2f73
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,15,0) gfx_set_draw_page(0) hud_draw_hand_button(2,1,-1) gfx_page_copy_region(0,275,248,125,53)
+golden_dust t=345: ne=2 pending=0 crc=9e6285cf
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+golden_dust t=355: ne=4 pending=0 crc=155b5d9e
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=360: ne=4 pending=0 crc=0fad6438
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=375: ne=4 pending=0 crc=f4935b27
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+golden_dust t=385: ne=4 pending=0 crc=b116fba4
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+golden_dust t=390: ne=4 pending=0 crc=08beb8a0
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=395: ne=4 pending=0 crc=ec67652c
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=400: ne=4 pending=0 crc=6a0c7580
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=405: ne=3 pending=0 crc=5491ade2
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,16,0) gfx_set_draw_page(0) hud_draw_hand_button(3,2,-1) gfx_page_copy_region(0,275,334,125,53)
+golden_dust t=415: ne=2 pending=0 crc=fa592d20
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=420: ne=2 pending=0 crc=e768157a
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,17,0) gfx_set_draw_page(0) hud_draw_hand_button(3,3,-1) gfx_page_copy_region(0,275,367,125,53)
+golden_dust t=425: ne=4 pending=0 crc=d40e9dc9
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,17,0) gfx_set_draw_page(0) hud_draw_hand_button(2,3,-1) gfx_page_copy_region(0,275,314,125,53)
+golden_dust t=430: ne=2 pending=0 crc=806ea502
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,14,0) gfx_set_draw_page(0) hud_draw_hand_button(3,0,-1) gfx_page_copy_region(0,275,268,125,53)
+golden_dust t=435: ne=1 pending=0 crc=9e84d020
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53)
+golden_dust t=440: ne=1 pending=0 crc=91d36517
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=445: ne=1 pending=0 crc=ee36c040
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=450: ne=2 pending=0 crc=c2499a87
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=460: ne=4 pending=0 crc=4b703a15
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53)
+golden_dust t=465: ne=1 pending=0 crc=bf0478b7
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+golden_dust t=470: ne=3 pending=0 crc=5dd773b7
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+golden_dust t=480: ne=4 pending=0 crc=94176dd3
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,14,0) gfx_set_draw_page(0) hud_draw_hand_button(1,0,-1) gfx_page_copy_region(0,275,57,125,53)
+golden_dust t=485: ne=2 pending=0 crc=6ceb4e2b
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
+golden_dust t=495: ne=2 pending=0 crc=4e672eb9
+   log calls=12: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53) dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53)
+golden_dust t=500: ne=4 pending=0 crc=a3d5679a
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=505: ne=4 pending=0 crc=9cf6d4a7
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,16,0) gfx_set_draw_page(0) hud_draw_hand_button(0,2,-1) gfx_page_copy_region(0,275,70,125,53)
+golden_dust t=510: ne=3 pending=0 crc=9db712d5
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53)
+golden_dust t=515: ne=2 pending=0 crc=3f52773b
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=520: ne=4 pending=0 crc=582cf9bb
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=535: ne=1 pending=0 crc=e8535e37
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=540: ne=3 pending=0 crc=91cde7db
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,17,0) gfx_set_draw_page(0) hud_draw_hand_button(0,3,-1) gfx_page_copy_region(0,275,103,125,53)
+golden_dust t=550: ne=2 pending=0 crc=07ec6336
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=555: ne=2 pending=0 crc=251cafb5
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(0,15,0) gfx_set_draw_page(0) hud_draw_hand_button(0,1,-1) gfx_page_copy_region(0,275,37,125,53)
+golden_dust t=560: ne=4 pending=0 crc=a2c342fc
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,16,0) gfx_set_draw_page(0) hud_draw_hand_button(3,2,-1) gfx_page_copy_region(0,275,334,125,53)
+golden_dust t=565: ne=3 pending=0 crc=96abd48c
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,17,0) gfx_set_draw_page(0) hud_draw_hand_button(1,3,-1) gfx_page_copy_region(0,275,156,125,53)
+golden_dust t=575: ne=2 pending=0 crc=6d4c02a4
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(2,16,0) gfx_set_draw_page(0) hud_draw_hand_button(2,2,-1) gfx_page_copy_region(0,275,281,125,53)
+golden_dust t=580: ne=4 pending=0 crc=8c794336
+   log calls=12: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(3,17,0) gfx_set_draw_page(0) hud_draw_hand_button(3,3,-1) gfx_page_copy_region(0,275,367,125,53) dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(3,17,0) gfx_set_draw_page(0) hud_draw_hand_button(3,3,-1) gfx_page_copy_region(0,275,367,125,53)
+golden_dust t=590: ne=1 pending=0 crc=be1f839d
+   log calls=6: dialogue_start_encounter(26) quest_flag_set(54) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust t=595: ne=2 pending=0 crc=54493295
+   log calls=6: dialogue_start_encounter(25) quest_flag_set(53) party_set_slot_identified(1,16,0) gfx_set_draw_page(0) hud_draw_hand_button(1,2,-1) gfx_page_copy_region(0,275,123,125,53)
+golden_dust sweep: cases=600 crc=3a5ffaa5 pending_set=0 dialogues=462 flags_set=462 document_shown=0
+spell_from_scroll k=0 who=0 slot=0 result=1: hands=-1,-1 dirty=1 text=ALPHA CASTS T100066
+   log calls=5: party_slot_identified(0,14) party_set_slot_identified(0,14,0) spell_cast(65,0) res_string_get(100066) hud_msg_post("ALPHA CASTS T100066")
+spell_from_scroll k=1 who=1 slot=0 result=1: hands=-1,-1 dirty=1 text=BETA CASTS T100066
+   log calls=5: party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(66,1) res_string_get(100066) hud_msg_post("BETA CASTS T100066")
+spell_from_scroll k=2 who=2 slot=0 result=1: hands=-1,-1 dirty=1 text=GAMMA CASTS T100066
+   log calls=5: party_slot_identified(2,14) party_set_slot_identified(2,14,0) spell_cast(67,2) res_string_get(100066) hud_msg_post("GAMMA CASTS T100066")
+spell_from_scroll k=3 who=3 slot=0 result=1: hands=-1,-1 dirty=1 text=DELTA CASTS T100066
+   log calls=5: party_slot_identified(3,14) party_set_slot_identified(3,14,0) spell_cast(68,3) res_string_get(100066) hud_msg_post("DELTA CASTS T100066")
+spell_from_scroll k=4 who=0 slot=1 result=0: hands=-1,-1 dirty=1 text=
+   log calls=4: party_slot_identified(0,15) party_set_slot_identified(0,15,0) spell_cast(69,0) hud_msg_post("FAILS")
+spell_from_scroll k=5 who=1 slot=1 result=0: hands=-1,-1 dirty=1 text=
+   log calls=4: party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(70,1) hud_msg_post("FAILS")
+spell_from_scroll k=6 who=2 slot=1 result=0: hands=-1,-1 dirty=1 text=
+   log calls=4: party_slot_identified(2,15) party_set_slot_identified(2,15,0) spell_cast(71,2) hud_msg_post("FAILS")
+spell_from_scroll k=7 who=3 slot=1 result=0: hands=-1,-1 dirty=1 text=
+   log calls=4: party_slot_identified(3,15) party_set_slot_identified(3,15,0) spell_cast(72,3) hud_msg_post("FAILS")
+spell_from_scroll k=8 who=0 slot=0 result=-2: hands=-1,-1 dirty=1 text=ALPHA CASTS T100066
+   log calls=5: party_slot_identified(0,14) party_set_slot_identified(0,14,0) spell_cast(73,0) res_string_get(100066) hud_msg_post("ALPHA CASTS T100066")
+spell_from_scroll k=9 who=1 slot=0 result=-2: hands=-1,-1 dirty=1 text=BETA CASTS T100066
+   log calls=5: party_slot_identified(1,14) party_set_slot_identified(1,14,0) spell_cast(74,1) res_string_get(100066) hud_msg_post("BETA CASTS T100066")
+spell_from_scroll k=10 who=2 slot=0 result=-2: hands=-1,-1 dirty=1 text=GAMMA CASTS T100066
+   log calls=5: party_slot_identified(2,14) party_set_slot_identified(2,14,0) spell_cast(75,2) res_string_get(100066) hud_msg_post("GAMMA CASTS T100066")
+spell_from_scroll k=11 who=3 slot=0 result=-2: hands=-1,-1 dirty=1 text=DELTA CASTS T100066
+   log calls=5: party_slot_identified(3,14) party_set_slot_identified(3,14,0) spell_cast(76,3) res_string_get(100066) hud_msg_post("DELTA CASTS T100066")
+spell_from_scroll k=12 who=0 slot=1 result=3: hands=-1,45 dirty=1 text=
+   log calls=5: party_slot_identified(0,15) party_set_slot_identified(0,15,0) spell_cast(77,0) hud_msg_post("ABORTED") party_set_slot_identified(0,15,24)
+spell_from_scroll k=13 who=1 slot=1 result=3: hands=-1,46 dirty=1 text=
+   log calls=5: party_slot_identified(1,15) party_set_slot_identified(1,15,0) spell_cast(78,1) hud_msg_post("ABORTED") party_set_slot_identified(1,15,28)
+spell_from_scroll k=14 who=2 slot=1 result=3: hands=-1,47 dirty=1 text=
+   log calls=5: party_slot_identified(2,15) party_set_slot_identified(2,15,0) spell_cast(79,2) hud_msg_post("ABORTED") party_set_slot_identified(2,15,32)
+spell_from_scroll k=15 who=3 slot=1 result=3: hands=-1,48 dirty=1 text=
+   log calls=5: party_slot_identified(3,15) party_set_slot_identified(3,15,0) spell_cast(80,3) hud_msg_post("ABORTED") party_set_slot_identified(3,15,36)
+dig level=11 col=2 row=77 flag=0
+   log calls=3: floor_item_drop(128,113,0,135732,7815969,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=2 row=78 flag=0
+   log calls=3: floor_item_drop(128,113,0,135732,7881505,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=2 row=79 flag=0
+   log calls=3: floor_item_drop(128,113,0,135732,7947041,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=3 row=77 flag=0
+   log calls=3: floor_item_drop(128,113,0,201268,7815969,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=3 row=78 flag=0
+   log calls=3: floor_item_drop(128,113,0,201268,7881505,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=3 row=79 flag=0
+   log calls=3: floor_item_drop(128,113,0,201268,7947041,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=4 row=77 flag=0
+   log calls=3: floor_item_drop(128,113,0,266804,7815969,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=4 row=78 flag=0
+   log calls=3: floor_item_drop(128,113,0,266804,7881505,1,0) quest_flag_set(64) quest_flag_set(157)
+dig level=11 col=4 row=79 flag=0
+   log calls=3: floor_item_drop(128,113,0,266804,7947041,1,0) quest_flag_set(64) quest_flag_set(157)
+dig sweep crc=64151d5f hits=9
+potion_heal k=0 who=0 hp_max=30 n=-8: hp=-3 dirty=1 cd=910,0 text=ALPHA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("ALPHA feels better.") party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) gfx_set_draw_page(0) hud_draw_hand_button(0,0,0) gfx_page_copy_region(0,276,4,32,16)
+potion_heal k=1 who=1 hp_max=30 n=-5: hp=1 dirty=1 cd=0,911 text=BETA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("BETA feels better.") party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) gfx_set_draw_page(0) hud_draw_hand_button(1,1,0) gfx_page_copy_region(0,276,90,32,16)
+potion_heal k=2 who=2 hp_max=30 n=-2: hp=5 dirty=1 cd=912,0 text=GAMMA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("GAMMA feels better.") party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) gfx_set_draw_page(0) hud_draw_hand_button(2,0,0) gfx_page_copy_region(0,276,215,32,16)
+potion_heal k=3 who=3 hp_max=30 n=1: hp=9 dirty=1 cd=0,913 text=DELTA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("DELTA feels better.") party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53) gfx_set_draw_page(0) hud_draw_hand_button(3,1,0) gfx_page_copy_region(0,276,301,32,16)
+potion_heal k=4 who=0 hp_max=20 n=4: hp=20 dirty=0 cd=0,0 text=ALPHA does not need healing.
+   log calls=1: hud_msg_post("ALPHA does not need healing.")
+potion_heal k=5 who=1 hp_max=20 n=7: hp=20 dirty=0 cd=0,0 text=BETA does not need healing.
+   log calls=1: hud_msg_post("BETA does not need healing.")
+potion_heal k=6 who=2 hp_max=20 n=10: hp=20 dirty=0 cd=0,0 text=GAMMA does not need healing.
+   log calls=1: hud_msg_post("GAMMA does not need healing.")
+potion_heal k=7 who=3 hp_max=20 n=13: hp=20 dirty=0 cd=0,0 text=DELTA does not need healing.
+   log calls=1: hud_msg_post("DELTA does not need healing.")
+potion_heal k=8 who=0 hp_max=40 n=16: hp=29 dirty=1 cd=918,0 text=ALPHA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("ALPHA feels better.") party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) gfx_set_draw_page(0) hud_draw_hand_button(0,0,0) gfx_page_copy_region(0,276,4,32,16)
+potion_heal k=9 who=1 hp_max=40 n=19: hp=33 dirty=1 cd=0,919 text=BETA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("BETA feels better.") party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) gfx_set_draw_page(0) hud_draw_hand_button(1,1,0) gfx_page_copy_region(0,276,90,32,16)
+potion_heal k=10 who=2 hp_max=40 n=22: hp=37 dirty=1 cd=920,0 text=GAMMA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("GAMMA feels better.") party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) gfx_set_draw_page(0) hud_draw_hand_button(2,0,0) gfx_page_copy_region(0,276,215,32,16)
+potion_heal k=11 who=3 hp_max=40 n=25: hp=40 dirty=1 cd=0,921 text=DELTA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("DELTA feels better.") party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53) gfx_set_draw_page(0) hud_draw_hand_button(3,1,0) gfx_page_copy_region(0,276,301,32,16)
+potion_heal k=12 who=0 hp_max=20 n=28: hp=20 dirty=0 cd=0,0 text=ALPHA does not need healing.
+   log calls=1: hud_msg_post("ALPHA does not need healing.")
+potion_heal k=13 who=1 hp_max=20 n=31: hp=20 dirty=0 cd=0,0 text=BETA does not need healing.
+   log calls=1: hud_msg_post("BETA does not need healing.")
+potion_heal k=14 who=2 hp_max=20 n=34: hp=20 dirty=0 cd=0,0 text=GAMMA does not need healing.
+   log calls=1: hud_msg_post("GAMMA does not need healing.")
+potion_heal k=15 who=3 hp_max=20 n=37: hp=20 dirty=0 cd=0,0 text=DELTA does not need healing.
+   log calls=1: hud_msg_post("DELTA does not need healing.")
+potion_heal k=16 who=0 hp_max=30 n=40: hp=30 dirty=1 cd=926,0 text=ALPHA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("ALPHA feels better.") party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53) gfx_set_draw_page(0) hud_draw_hand_button(0,0,0) gfx_page_copy_region(0,276,4,32,16)
+potion_heal k=17 who=1 hp_max=30 n=43: hp=30 dirty=1 cd=0,927 text=BETA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("BETA feels better.") party_set_slot_identified(1,15,0) gfx_set_draw_page(0) hud_draw_hand_button(1,1,-1) gfx_page_copy_region(0,275,90,125,53) gfx_set_draw_page(0) hud_draw_hand_button(1,1,0) gfx_page_copy_region(0,276,90,32,16)
+potion_heal k=18 who=2 hp_max=30 n=46: hp=30 dirty=1 cd=928,0 text=GAMMA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("GAMMA feels better.") party_set_slot_identified(2,14,0) gfx_set_draw_page(0) hud_draw_hand_button(2,0,-1) gfx_page_copy_region(0,275,215,125,53) gfx_set_draw_page(0) hud_draw_hand_button(2,0,0) gfx_page_copy_region(0,276,215,32,16)
+potion_heal k=19 who=3 hp_max=30 n=49: hp=30 dirty=1 cd=0,929 text=DELTA feels better.
+   log calls=9: snd_sfx_queue(502,255,1,1) hud_msg_post("DELTA feels better.") party_set_slot_identified(3,15,0) gfx_set_draw_page(0) hud_draw_hand_button(3,1,-1) gfx_page_copy_region(0,275,301,125,53) gfx_set_draw_page(0) hud_draw_hand_button(3,1,0) gfx_page_copy_region(0,276,301,32,16)
+potion_heal k=20 who=0 hp_max=20 n=52: hp=20 dirty=0 cd=0,0 text=ALPHA does not need healing.
+   log calls=1: hud_msg_post("ALPHA does not need healing.")
+potion_heal k=21 who=1 hp_max=20 n=55: hp=20 dirty=0 cd=0,0 text=BETA does not need healing.
+   log calls=1: hud_msg_post("BETA does not need healing.")
+potion_heal k=22 who=2 hp_max=20 n=58: hp=20 dirty=0 cd=0,0 text=GAMMA does not need healing.
+   log calls=1: hud_msg_post("GAMMA does not need healing.")
+potion_heal k=23 who=3 hp_max=20 n=61: hp=20 dirty=0 cd=0,0 text=DELTA does not need healing.
+   log calls=1: hud_msg_post("DELTA does not need healing.")
+stubs reached:
+PASSED

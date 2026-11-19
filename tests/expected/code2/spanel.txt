@@ -1,0 +1,1915 @@
+# spanel CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver af52e9b7303b
+region m32e40.data                           1
+party_class_level sweep crc=6fc97ab9 sum=45848
+party_class_level first match wins: cls 1 -> 4, cls 2 -> 5, cls 3 -> 1
+caster_icon i=0 st=0000 caster=0 c=0 calls=0
+caster_icon i=0 st=0000 caster=0 c=3 calls=0
+caster_icon i=0 st=4000 caster=1 c=0 calls=2: gfx_draw_res_remap(1,275,21,134,0,1)  tint("t02+0")
+caster_icon i=0 st=4000 caster=1 c=3 calls=2: gfx_draw_res_remap(1,275,21,134,0,1)  tint("t3")
+caster_icon i=0 st=0000 caster=2 c=0 calls=2: gfx_draw_res_remap(0,275,21,134,0,1)  tint("t02+0")
+caster_icon i=0 st=0000 caster=2 c=3 calls=2: gfx_draw_res_remap(0,275,21,134,0,1)  tint("t3")
+caster_icon i=0 st=4000 caster=3 c=0 calls=2: gfx_draw_res_remap(2,275,21,134,0,1)  tint("t02+0")
+caster_icon i=0 st=4000 caster=3 c=3 calls=2: gfx_draw_res_remap(2,275,21,134,0,1)  tint("t3")
+caster_icon i=0 st=0000 caster=4 c=0 calls=2: gfx_draw_res_remap(3,275,21,134,0,1)  tint("t02+0")
+caster_icon i=0 st=0000 caster=4 c=3 calls=2: gfx_draw_res_remap(3,275,21,134,0,1)  tint("t3")
+caster_icon i=0 st=4000 caster=5 c=0 calls=0
+caster_icon i=0 st=4000 caster=5 c=3 calls=0
+caster_icon i=0 st=8000 caster=0 c=0 calls=0
+caster_icon i=0 st=8000 caster=0 c=3 calls=0
+caster_icon i=0 st=8000 caster=1 c=0 calls=0
+caster_icon i=0 st=8000 caster=1 c=3 calls=0
+caster_icon i=0 st=8000 caster=2 c=0 calls=0
+caster_icon i=0 st=8000 caster=2 c=3 calls=0
+caster_icon i=0 st=8000 caster=3 c=0 calls=0
+caster_icon i=0 st=8000 caster=3 c=3 calls=0
+caster_icon i=0 st=8000 caster=4 c=0 calls=0
+caster_icon i=0 st=8000 caster=4 c=3 calls=0
+caster_icon i=0 st=8000 caster=5 c=0 calls=0
+caster_icon i=0 st=8000 caster=5 c=3 calls=0
+caster_icon i=1 st=0000 caster=0 c=0 calls=0
+caster_icon i=1 st=0000 caster=0 c=3 calls=0
+caster_icon i=1 st=4000 caster=1 c=0 calls=2: gfx_draw_res_remap(1,275,74,134,0,1)  tint("t02+0")
+caster_icon i=1 st=4000 caster=1 c=3 calls=2: gfx_draw_res_remap(1,275,74,134,0,1)  tint("t3")
+caster_icon i=1 st=0000 caster=2 c=0 calls=2: gfx_draw_res_remap(0,275,74,134,0,1)  tint("t02+0")
+caster_icon i=1 st=0000 caster=2 c=3 calls=2: gfx_draw_res_remap(0,275,74,134,0,1)  tint("t3")
+caster_icon i=1 st=4000 caster=3 c=0 calls=2: gfx_draw_res_remap(2,275,74,134,0,1)  tint("t02+0")
+caster_icon i=1 st=4000 caster=3 c=3 calls=2: gfx_draw_res_remap(2,275,74,134,0,1)  tint("t3")
+caster_icon i=1 st=0000 caster=4 c=0 calls=2: gfx_draw_res_remap(3,275,74,134,0,1)  tint("t02+0")
+caster_icon i=1 st=0000 caster=4 c=3 calls=2: gfx_draw_res_remap(3,275,74,134,0,1)  tint("t3")
+caster_icon i=1 st=4000 caster=5 c=0 calls=0
+caster_icon i=1 st=4000 caster=5 c=3 calls=0
+caster_icon i=1 st=8000 caster=0 c=0 calls=0
+caster_icon i=1 st=8000 caster=0 c=3 calls=0
+caster_icon i=1 st=8000 caster=1 c=0 calls=0
+caster_icon i=1 st=8000 caster=1 c=3 calls=0
+caster_icon i=1 st=8000 caster=2 c=0 calls=0
+caster_icon i=1 st=8000 caster=2 c=3 calls=0
+caster_icon i=1 st=8000 caster=3 c=0 calls=0
+caster_icon i=1 st=8000 caster=3 c=3 calls=0
+caster_icon i=1 st=8000 caster=4 c=0 calls=0
+caster_icon i=1 st=8000 caster=4 c=3 calls=0
+caster_icon i=1 st=8000 caster=5 c=0 calls=0
+caster_icon i=1 st=8000 caster=5 c=3 calls=0
+caster_icon i=2 st=0000 caster=0 c=0 calls=0
+caster_icon i=2 st=0000 caster=0 c=3 calls=0
+caster_icon i=2 st=4000 caster=1 c=0 calls=2: gfx_draw_res_remap(1,275,232,134,0,1)  tint("t02+0")
+caster_icon i=2 st=4000 caster=1 c=3 calls=2: gfx_draw_res_remap(1,275,232,134,0,1)  tint("t3")
+caster_icon i=2 st=0000 caster=2 c=0 calls=2: gfx_draw_res_remap(0,275,232,134,0,1)  tint("t02+0")
+caster_icon i=2 st=0000 caster=2 c=3 calls=2: gfx_draw_res_remap(0,275,232,134,0,1)  tint("t3")
+caster_icon i=2 st=4000 caster=3 c=0 calls=2: gfx_draw_res_remap(2,275,232,134,0,1)  tint("t02+0")
+caster_icon i=2 st=4000 caster=3 c=3 calls=2: gfx_draw_res_remap(2,275,232,134,0,1)  tint("t3")
+caster_icon i=2 st=0000 caster=4 c=0 calls=2: gfx_draw_res_remap(3,275,232,134,0,1)  tint("t02+0")
+caster_icon i=2 st=0000 caster=4 c=3 calls=2: gfx_draw_res_remap(3,275,232,134,0,1)  tint("t3")
+caster_icon i=2 st=4000 caster=5 c=0 calls=0
+caster_icon i=2 st=4000 caster=5 c=3 calls=0
+caster_icon i=2 st=8000 caster=0 c=0 calls=0
+caster_icon i=2 st=8000 caster=0 c=3 calls=0
+caster_icon i=2 st=8000 caster=1 c=0 calls=0
+caster_icon i=2 st=8000 caster=1 c=3 calls=0
+caster_icon i=2 st=8000 caster=2 c=0 calls=0
+caster_icon i=2 st=8000 caster=2 c=3 calls=0
+caster_icon i=2 st=8000 caster=3 c=0 calls=0
+caster_icon i=2 st=8000 caster=3 c=3 calls=0
+caster_icon i=2 st=8000 caster=4 c=0 calls=0
+caster_icon i=2 st=8000 caster=4 c=3 calls=0
+caster_icon i=2 st=8000 caster=5 c=0 calls=0
+caster_icon i=2 st=8000 caster=5 c=3 calls=0
+caster_icon i=3 st=0000 caster=0 c=0 calls=0
+caster_icon i=3 st=0000 caster=0 c=3 calls=0
+caster_icon i=3 st=4000 caster=1 c=0 calls=2: gfx_draw_res_remap(1,275,285,134,0,1)  tint("t02+0")
+caster_icon i=3 st=4000 caster=1 c=3 calls=2: gfx_draw_res_remap(1,275,285,134,0,1)  tint("t3")
+caster_icon i=3 st=0000 caster=2 c=0 calls=2: gfx_draw_res_remap(0,275,285,134,0,1)  tint("t02+0")
+caster_icon i=3 st=0000 caster=2 c=3 calls=2: gfx_draw_res_remap(0,275,285,134,0,1)  tint("t3")
+caster_icon i=3 st=4000 caster=3 c=0 calls=2: gfx_draw_res_remap(2,275,285,134,0,1)  tint("t02+0")
+caster_icon i=3 st=4000 caster=3 c=3 calls=2: gfx_draw_res_remap(2,275,285,134,0,1)  tint("t3")
+caster_icon i=3 st=0000 caster=4 c=0 calls=2: gfx_draw_res_remap(3,275,285,134,0,1)  tint("t02+0")
+caster_icon i=3 st=0000 caster=4 c=3 calls=2: gfx_draw_res_remap(3,275,285,134,0,1)  tint("t3")
+caster_icon i=3 st=4000 caster=5 c=0 calls=0
+caster_icon i=3 st=4000 caster=5 c=3 calls=0
+caster_icon i=3 st=8000 caster=0 c=0 calls=0
+caster_icon i=3 st=8000 caster=0 c=3 calls=0
+caster_icon i=3 st=8000 caster=1 c=0 calls=0
+caster_icon i=3 st=8000 caster=1 c=3 calls=0
+caster_icon i=3 st=8000 caster=2 c=0 calls=0
+caster_icon i=3 st=8000 caster=2 c=3 calls=0
+caster_icon i=3 st=8000 caster=3 c=0 calls=0
+caster_icon i=3 st=8000 caster=3 c=3 calls=0
+caster_icon i=3 st=8000 caster=4 c=0 calls=0
+caster_icon i=3 st=8000 caster=4 c=3 calls=0
+caster_icon i=3 st=8000 caster=5 c=0 calls=0
+caster_icon i=3 st=8000 caster=5 c=3 calls=0
+missile_step flag=0 stand=0 hit_mon=0: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=fffb lo=3 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=4: move_step_vector(49152,45) move_can_stand_at(188416,430080,400) missile_hit_monsters(1) missile_play_sound()
+missile_step flag=1 stand=0 hit_mon=0: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=fffb lo=3 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=5: move_step_vector(49152,45) move_can_stand_at(188416,430080,400) missile_hit_party(1) missile_hit_monsters(1) missile_play_sound()
+missile_step flag=0 stand=1 hit_mon=0: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=ffff lo=7 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=2: move_step_vector(49152,45) move_can_stand_at(188416,430080,400)
+missile_step flag=1 stand=1 hit_mon=0: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=ffff lo=7 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=2: move_step_vector(49152,45) move_can_stand_at(188416,430080,400)
+missile_step flag=0 stand=0 hit_mon=1: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=fff9 lo=1 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=4: move_step_vector(49152,45) move_can_stand_at(188416,430080,400) missile_hit_monsters(1) missile_play_sound()
+missile_step flag=1 stand=0 hit_mon=1: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=fffb lo=3 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=5: move_step_vector(49152,45) move_can_stand_at(188416,430080,400) missile_hit_party(1) missile_hit_monsters(1) missile_play_sound()
+missile_step flag=0 stand=1 hit_mon=1: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=ffff lo=7 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=2: move_step_vector(49152,45) move_can_stand_at(188416,430080,400)
+missile_step flag=1 stand=1 hit_mon=1: row=0002e000 col=00069000 dir=45 s=86 type=0 timer=0 bits=ffff lo=7 face=7 mid=7 busy=1 side=1 owner=7 st=3
+   log calls=2: move_step_vector(49152,45) move_can_stand_at(188416,430080,400)
+missile_step bits-in=0006 hit_mon=0: row=00000000 col=00000000 dir=0 s=0 type=0 timer=0 bits=0002 lo=2 face=0 mid=0 busy=0 side=0 owner=0 st=0
+missile_step bits-in=0006 hit_mon=1: row=00000000 col=00000000 dir=0 s=0 type=0 timer=0 bits=0000 lo=0 face=0 mid=0 busy=0 side=0 owner=0 st=0
+missile_step bits-in=0001 hit_mon=0: row=00000000 col=00000000 dir=0 s=0 type=0 timer=0 bits=0003 lo=3 face=0 mid=0 busy=0 side=0 owner=0 st=0
+missile_step bits-in=0001 hit_mon=1: row=00000000 col=00000000 dir=0 s=0 type=0 timer=0 bits=0001 lo=1 face=0 mid=0 busy=0 side=0 owner=0 st=0
+build_list m=0 lvl=0 armour=0 elven=0 race=2: count=17 crc=b3ef1dd3
+   lines S146/0.0.0.1 S67/0.1.0.0 S68/0.2.0.0 S68/0.2.0.0 S148/0.2.0.1 S148/0.2.0.1 S148/0.2.0.1 S150/0.4.0.1 S150/0.4.0.1 S71/0.5.0.0 S152/0.6.0.1 S73/0.7.0.0 S73/0.7.0.0 S73/0.7.0.0 S154/0.8.0.1 S154/0.8.0.1 S154/0.8.0.1
+   log calls=18 crc=ecfdd87f first=party_wears_body_armour(0) last=res_string_get(154)
+build_list m=1 lvl=0 armour=0 elven=0 race=2: count=17 crc=cc29c555
+   lines S146/0.0.1.1 S67/0.1.1.0 S68/0.2.1.0 S68/0.2.1.0 S148/0.2.1.1 S148/0.2.1.1 S148/0.2.1.1 S150/0.4.1.1 S150/0.4.1.1 S71/0.5.1.0 S152/0.6.1.1 S73/0.7.1.0 S73/0.7.1.0 S73/0.7.1.0 S154/0.8.1.1 S154/0.8.1.1 S154/0.8.1.1
+   log calls=18 crc=7d0b68fd first=party_wears_body_armour(1) last=res_string_get(154)
+build_list m=2 lvl=0 armour=0 elven=0 race=5: count=17 crc=4c62acdf
+   lines S146/0.0.2.1 S67/0.1.2.0 S68/0.2.2.0 S68/0.2.2.0 S148/0.2.2.1 S148/0.2.2.1 S148/0.2.2.1 S150/0.4.2.1 S150/0.4.2.1 S71/0.5.2.0 S152/0.6.2.1 S73/0.7.2.0 S73/0.7.2.0 S73/0.7.2.0 S154/0.8.2.1 S154/0.8.2.1 S154/0.8.2.1
+   log calls=18 crc=1461bf3a first=party_wears_body_armour(2) last=res_string_get(154)
+build_list m=3 lvl=0 armour=0 elven=0 race=5: count=17 crc=33a47459
+   lines S146/0.0.3.1 S67/0.1.3.0 S68/0.2.3.0 S68/0.2.3.0 S148/0.2.3.1 S148/0.2.3.1 S148/0.2.3.1 S150/0.4.3.1 S150/0.4.3.1 S71/0.5.3.0 S152/0.6.3.1 S73/0.7.3.0 S73/0.7.3.0 S73/0.7.3.0 S154/0.8.3.1 S154/0.8.3.1 S154/0.8.3.1
+   log calls=18 crc=85970fb8 first=party_wears_body_armour(3) last=res_string_get(154)
+build_list m=0 lvl=1 armour=0 elven=0 race=2: count=17 crc=19e89b69
+   lines S156/1.0.0.1 S77/1.1.0.0 S78/1.2.0.0 S78/1.2.0.0 S158/1.2.0.1 S158/1.2.0.1 S158/1.2.0.1 S160/1.4.0.1 S160/1.4.0.1 S81/1.5.0.0 S162/1.6.0.1 S83/1.7.0.0 S83/1.7.0.0 S83/1.7.0.0 S164/1.8.0.1 S164/1.8.0.1 S164/1.8.0.1
+   log calls=18 crc=b4bb8439 first=party_wears_body_armour(0) last=res_string_get(164)
+build_list m=1 lvl=1 armour=0 elven=0 race=2: count=17 crc=662e43ef
+   lines S156/1.0.1.1 S77/1.1.1.0 S78/1.2.1.0 S78/1.2.1.0 S158/1.2.1.1 S158/1.2.1.1 S158/1.2.1.1 S160/1.4.1.1 S160/1.4.1.1 S81/1.5.1.0 S162/1.6.1.1 S83/1.7.1.0 S83/1.7.1.0 S83/1.7.1.0 S164/1.8.1.1 S164/1.8.1.1 S164/1.8.1.1
+   log calls=18 crc=254d34bb first=party_wears_body_armour(1) last=res_string_get(164)
+build_list m=2 lvl=1 armour=0 elven=0 race=5: count=17 crc=e6652a65
+   lines S156/1.0.2.1 S77/1.1.2.0 S78/1.2.2.0 S78/1.2.2.0 S158/1.2.2.1 S158/1.2.2.1 S158/1.2.2.1 S160/1.4.2.1 S160/1.4.2.1 S81/1.5.2.0 S162/1.6.2.1 S83/1.7.2.0 S83/1.7.2.0 S83/1.7.2.0 S164/1.8.2.1 S164/1.8.2.1 S164/1.8.2.1
+   log calls=18 crc=4c27e37c first=party_wears_body_armour(2) last=res_string_get(164)
+build_list m=3 lvl=1 armour=0 elven=0 race=5: count=17 crc=99a3f2e3
+   lines S156/1.0.3.1 S77/1.1.3.0 S78/1.2.3.0 S78/1.2.3.0 S158/1.2.3.1 S158/1.2.3.1 S158/1.2.3.1 S160/1.4.3.1 S160/1.4.3.1 S81/1.5.3.0 S162/1.6.3.1 S83/1.7.3.0 S83/1.7.3.0 S83/1.7.3.0 S164/1.8.3.1 S164/1.8.3.1 S164/1.8.3.1
+   log calls=18 crc=ddd153fe first=party_wears_body_armour(3) last=res_string_get(164)
+build_list m=0 lvl=2 armour=1 elven=0 race=2: count=10 crc=570328f3
+   lines S166/2.0.0.1 S168/2.2.0.1 S168/2.2.0.1 S168/2.2.0.1 S170/2.4.0.1 S170/2.4.0.1 S172/2.6.0.1 S174/2.8.0.1 S174/2.8.0.1 S174/2.8.0.1
+   log calls=11: party_wears_body_armour(0) res_string_get(166) res_string_get(168) res_string_get(168) res_string_get(168) res_string_get(170) res_string_get(170) res_string_get(172) res_string_get(174) res_string_get(174) res_string_get(174)
+build_list m=1 lvl=2 armour=1 elven=0 race=2: count=10 crc=3ff46826
+   lines S166/2.0.1.1 S168/2.2.1.1 S168/2.2.1.1 S168/2.2.1.1 S170/2.4.1.1 S170/2.4.1.1 S172/2.6.1.1 S174/2.8.1.1 S174/2.8.1.1 S174/2.8.1.1
+   log calls=11: party_wears_body_armour(1) res_string_get(166) res_string_get(168) res_string_get(168) res_string_get(168) res_string_get(170) res_string_get(170) res_string_get(172) res_string_get(174) res_string_get(174) res_string_get(174)
+build_list m=2 lvl=2 armour=1 elven=0 race=5: count=10 crc=86eda959
+   lines S166/2.0.2.1 S168/2.2.2.1 S168/2.2.2.1 S168/2.2.2.1 S170/2.4.2.1 S170/2.4.2.1 S172/2.6.2.1 S174/2.8.2.1 S174/2.8.2.1 S174/2.8.2.1
+   log calls=12: party_wears_body_armour(2) item_is_elven_chain(66) res_string_get(166) res_string_get(168) res_string_get(168) res_string_get(168) res_string_get(170) res_string_get(170) res_string_get(172) res_string_get(174) res_string_get(174) res_string_get(174)
+build_list m=3 lvl=2 armour=1 elven=0 race=5: count=10 crc=ee1ae98c
+   lines S166/2.0.3.1 S168/2.2.3.1 S168/2.2.3.1 S168/2.2.3.1 S170/2.4.3.1 S170/2.4.3.1 S172/2.6.3.1 S174/2.8.3.1 S174/2.8.3.1 S174/2.8.3.1
+   log calls=12: party_wears_body_armour(3) item_is_elven_chain(67) res_string_get(166) res_string_get(168) res_string_get(168) res_string_get(168) res_string_get(170) res_string_get(170) res_string_get(172) res_string_get(174) res_string_get(174) res_string_get(174)
+build_list m=0 lvl=0 armour=1 elven=0 race=2: count=10 crc=029d3169
+   lines S146/0.0.0.1 S148/0.2.0.1 S148/0.2.0.1 S148/0.2.0.1 S150/0.4.0.1 S150/0.4.0.1 S152/0.6.0.1 S154/0.8.0.1 S154/0.8.0.1 S154/0.8.0.1
+   log calls=11: party_wears_body_armour(0) res_string_get(146) res_string_get(148) res_string_get(148) res_string_get(148) res_string_get(150) res_string_get(150) res_string_get(152) res_string_get(154) res_string_get(154) res_string_get(154)
+build_list m=1 lvl=0 armour=1 elven=0 race=2: count=10 crc=6a6a71bc
+   lines S146/0.0.1.1 S148/0.2.1.1 S148/0.2.1.1 S148/0.2.1.1 S150/0.4.1.1 S150/0.4.1.1 S152/0.6.1.1 S154/0.8.1.1 S154/0.8.1.1 S154/0.8.1.1
+   log calls=11: party_wears_body_armour(1) res_string_get(146) res_string_get(148) res_string_get(148) res_string_get(148) res_string_get(150) res_string_get(150) res_string_get(152) res_string_get(154) res_string_get(154) res_string_get(154)
+build_list m=2 lvl=0 armour=1 elven=0 race=5: count=10 crc=d373b0c3
+   lines S146/0.0.2.1 S148/0.2.2.1 S148/0.2.2.1 S148/0.2.2.1 S150/0.4.2.1 S150/0.4.2.1 S152/0.6.2.1 S154/0.8.2.1 S154/0.8.2.1 S154/0.8.2.1
+   log calls=12: party_wears_body_armour(2) item_is_elven_chain(66) res_string_get(146) res_string_get(148) res_string_get(148) res_string_get(148) res_string_get(150) res_string_get(150) res_string_get(152) res_string_get(154) res_string_get(154) res_string_get(154)
+build_list m=3 lvl=0 armour=1 elven=0 race=5: count=10 crc=bb84f016
+   lines S146/0.0.3.1 S148/0.2.3.1 S148/0.2.3.1 S148/0.2.3.1 S150/0.4.3.1 S150/0.4.3.1 S152/0.6.3.1 S154/0.8.3.1 S154/0.8.3.1 S154/0.8.3.1
+   log calls=12: party_wears_body_armour(3) item_is_elven_chain(67) res_string_get(146) res_string_get(148) res_string_get(148) res_string_get(148) res_string_get(150) res_string_get(150) res_string_get(152) res_string_get(154) res_string_get(154) res_string_get(154)
+build_list m=0 lvl=1 armour=0 elven=1 race=2: count=17 crc=19e89b69
+   lines S156/1.0.0.1 S77/1.1.0.0 S78/1.2.0.0 S78/1.2.0.0 S158/1.2.0.1 S158/1.2.0.1 S158/1.2.0.1 S160/1.4.0.1 S160/1.4.0.1 S81/1.5.0.0 S162/1.6.0.1 S83/1.7.0.0 S83/1.7.0.0 S83/1.7.0.0 S164/1.8.0.1 S164/1.8.0.1 S164/1.8.0.1
+   log calls=18 crc=b4bb8439 first=party_wears_body_armour(0) last=res_string_get(164)
+build_list m=1 lvl=1 armour=0 elven=1 race=2: count=17 crc=662e43ef
+   lines S156/1.0.1.1 S77/1.1.1.0 S78/1.2.1.0 S78/1.2.1.0 S158/1.2.1.1 S158/1.2.1.1 S158/1.2.1.1 S160/1.4.1.1 S160/1.4.1.1 S81/1.5.1.0 S162/1.6.1.1 S83/1.7.1.0 S83/1.7.1.0 S83/1.7.1.0 S164/1.8.1.1 S164/1.8.1.1 S164/1.8.1.1
+   log calls=18 crc=254d34bb first=party_wears_body_armour(1) last=res_string_get(164)
+build_list m=2 lvl=1 armour=0 elven=1 race=5: count=17 crc=e6652a65
+   lines S156/1.0.2.1 S77/1.1.2.0 S78/1.2.2.0 S78/1.2.2.0 S158/1.2.2.1 S158/1.2.2.1 S158/1.2.2.1 S160/1.4.2.1 S160/1.4.2.1 S81/1.5.2.0 S162/1.6.2.1 S83/1.7.2.0 S83/1.7.2.0 S83/1.7.2.0 S164/1.8.2.1 S164/1.8.2.1 S164/1.8.2.1
+   log calls=18 crc=4c27e37c first=party_wears_body_armour(2) last=res_string_get(164)
+build_list m=3 lvl=1 armour=0 elven=1 race=5: count=17 crc=99a3f2e3
+   lines S156/1.0.3.1 S77/1.1.3.0 S78/1.2.3.0 S78/1.2.3.0 S158/1.2.3.1 S158/1.2.3.1 S158/1.2.3.1 S160/1.4.3.1 S160/1.4.3.1 S81/1.5.3.0 S162/1.6.3.1 S83/1.7.3.0 S83/1.7.3.0 S83/1.7.3.0 S164/1.8.3.1 S164/1.8.3.1 S164/1.8.3.1
+   log calls=18 crc=ddd153fe first=party_wears_body_armour(3) last=res_string_get(164)
+build_list m=0 lvl=2 armour=0 elven=1 race=2: count=17 crc=c170aae1
+   lines S166/2.0.0.1 S87/2.1.0.0 S88/2.2.0.0 S88/2.2.0.0 S168/2.2.0.1 S168/2.2.0.1 S168/2.2.0.1 S170/2.4.0.1 S170/2.4.0.1 S91/2.5.0.0 S172/2.6.0.1 S93/2.7.0.0 S93/2.7.0.0 S93/2.7.0.0 S174/2.8.0.1 S174/2.8.0.1 S174/2.8.0.1
+   log calls=18 crc=c60a968d first=party_wears_body_armour(0) last=res_string_get(174)
+build_list m=1 lvl=2 armour=0 elven=1 race=2: count=17 crc=beb67267
+   lines S166/2.0.1.1 S87/2.1.1.0 S88/2.2.1.0 S88/2.2.1.0 S168/2.2.1.1 S168/2.2.1.1 S168/2.2.1.1 S170/2.4.1.1 S170/2.4.1.1 S91/2.5.1.0 S172/2.6.1.1 S93/2.7.1.0 S93/2.7.1.0 S93/2.7.1.0 S174/2.8.1.1 S174/2.8.1.1 S174/2.8.1.1
+   log calls=18 crc=57fc260f first=party_wears_body_armour(1) last=res_string_get(174)
+build_list m=2 lvl=2 armour=0 elven=1 race=5: count=17 crc=3efd1bed
+   lines S166/2.0.2.1 S87/2.1.2.0 S88/2.2.2.0 S88/2.2.2.0 S168/2.2.2.1 S168/2.2.2.1 S168/2.2.2.1 S170/2.4.2.1 S170/2.4.2.1 S91/2.5.2.0 S172/2.6.2.1 S93/2.7.2.0 S93/2.7.2.0 S93/2.7.2.0 S174/2.8.2.1 S174/2.8.2.1 S174/2.8.2.1
+   log calls=18 crc=3e96f1c8 first=party_wears_body_armour(2) last=res_string_get(174)
+build_list m=3 lvl=2 armour=0 elven=1 race=5: count=17 crc=413bc36b
+   lines S166/2.0.3.1 S87/2.1.3.0 S88/2.2.3.0 S88/2.2.3.0 S168/2.2.3.1 S168/2.2.3.1 S168/2.2.3.1 S170/2.4.3.1 S170/2.4.3.1 S91/2.5.3.0 S172/2.6.3.1 S93/2.7.3.0 S93/2.7.3.0 S93/2.7.3.0 S174/2.8.3.1 S174/2.8.3.1 S174/2.8.3.1
+   log calls=18 crc=af60414a first=party_wears_body_armour(3) last=res_string_get(174)
+toggle i=0 st=0000 caster=2 open0=0: open=2,0 member=0,0 busy=0,0 dirty=00000000 count=10,0
+   log calls=11: party_wears_body_armour(0) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=1 st=0000 caster=2 open0=0: open=2,0 member=1,0 busy=0,0 dirty=00000000 count=10,0
+   log calls=11: party_wears_body_armour(1) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=2 st=0000 caster=2 open0=0: open=0,2 member=0,2 busy=0,0 dirty=00000000 count=0,10
+   log calls=11: party_wears_body_armour(2) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=3 st=0000 caster=2 open0=0: open=0,2 member=0,3 busy=0,0 dirty=00000000 count=0,10
+   log calls=11: party_wears_body_armour(3) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=0 st=4000 caster=2 open0=0: open=0,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=2 open0=0: open=0,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=2 open0=0: open=0,0 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=2 open0=0: open=0,0 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=3fff caster=2 open0=0: open=2,0 member=0,0 busy=0,0 dirty=00000000 count=10,0
+   log calls=11: party_wears_body_armour(0) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=1 st=3fff caster=2 open0=0: open=2,0 member=1,0 busy=0,0 dirty=00000000 count=10,0
+   log calls=11: party_wears_body_armour(1) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=2 st=3fff caster=2 open0=0: open=0,2 member=0,2 busy=0,0 dirty=00000000 count=0,10
+   log calls=11: party_wears_body_armour(2) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=3 st=3fff caster=2 open0=0: open=0,2 member=0,3 busy=0,0 dirty=00000000 count=0,10
+   log calls=11: party_wears_body_armour(3) res_string_get(66) res_string_get(67) res_string_get(68) res_string_get(69) res_string_get(70) res_string_get(71) res_string_get(72) res_string_get(73) res_string_get(74) res_string_get(75)
+toggle i=0 st=4000 caster=2 open0=0: open=0,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=2 open0=0: open=0,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=2 open0=0: open=0,0 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=2 open0=0: open=0,0 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=0000 caster=0 open0=0: open=0,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=0000 caster=0 open0=0: open=0,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=0000 caster=0 open0=0: open=0,0 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=0000 caster=0 open0=0: open=0,0 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=4000 caster=0 open0=0: open=0,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=0 open0=0: open=0,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=0 open0=0: open=0,0 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=0 open0=0: open=0,0 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=3fff caster=0 open0=0: open=0,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=3fff caster=0 open0=0: open=0,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=3fff caster=0 open0=0: open=0,0 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=3fff caster=0 open0=0: open=0,0 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=4000 caster=0 open0=0: open=0,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=0 open0=0: open=0,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=0 open0=0: open=0,0 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=0 open0=0: open=0,0 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=0000 caster=2 open0=1: open=2,0 member=0,0 busy=0,0 dirty=00000000 count=0,0
+   log calls=1: party_wears_body_armour(0)
+toggle i=1 st=0000 caster=2 open0=1: open=2,0 member=1,0 busy=0,0 dirty=00000000 count=0,0
+   log calls=1: party_wears_body_armour(1)
+toggle i=2 st=0000 caster=2 open0=1: open=0,2 member=0,2 busy=0,0 dirty=00000000 count=0,0
+   log calls=1: party_wears_body_armour(2)
+toggle i=3 st=0000 caster=2 open0=1: open=0,2 member=0,3 busy=0,0 dirty=00000000 count=0,0
+   log calls=1: party_wears_body_armour(3)
+toggle i=0 st=4000 caster=2 open0=1: open=1,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=2 open0=1: open=1,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=2 open0=1: open=0,1 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=2 open0=1: open=0,1 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=3fff caster=2 open0=1: open=0,0 member=0,0 busy=99,0 dirty=11000000 count=0,0
+   log calls=0
+toggle i=1 st=3fff caster=2 open0=1: open=0,0 member=1,0 busy=99,0 dirty=11000000 count=0,0
+   log calls=0
+toggle i=2 st=3fff caster=2 open0=1: open=0,0 member=0,2 busy=0,99 dirty=00110000 count=0,0
+   log calls=0
+toggle i=3 st=3fff caster=2 open0=1: open=0,0 member=0,3 busy=0,99 dirty=00110000 count=0,0
+   log calls=0
+toggle i=0 st=4000 caster=2 open0=1: open=1,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=2 open0=1: open=1,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=2 open0=1: open=0,1 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=2 open0=1: open=0,1 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=0000 caster=0 open0=1: open=1,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=0000 caster=0 open0=1: open=1,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=0000 caster=0 open0=1: open=0,1 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=0000 caster=0 open0=1: open=0,1 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=4000 caster=0 open0=1: open=1,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=0 open0=1: open=1,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=0 open0=1: open=0,1 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=0 open0=1: open=0,1 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=3fff caster=0 open0=1: open=1,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=3fff caster=0 open0=1: open=1,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=3fff caster=0 open0=1: open=0,1 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=3fff caster=0 open0=1: open=0,1 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=0 st=4000 caster=0 open0=1: open=1,0 member=0,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=1 st=4000 caster=0 open0=1: open=1,0 member=1,0 busy=99,0 dirty=00000000 count=0,0
+   log calls=0
+toggle i=2 st=4000 caster=0 open0=1: open=0,1 member=0,2 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+toggle i=3 st=4000 caster=0 open0=1: open=0,1 member=0,3 busy=0,99 dirty=00000000 count=0,0
+   log calls=0
+spellpanel_draw s=0 flip=1 count=3 busy=0 page=0: open=1,0
+   log calls=15 crc=7b4d7908 first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(0,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=0 page=0: open=0,1
+   log calls=15 crc=a1b43a80 first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(0,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=0 page=0: open=1,0
+   log calls=21 crc=e1ed3fd9 first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=0 page=0: open=0,1
+   log calls=21 crc=71505357 first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=1 page=0: open=1,0
+   log calls=17 crc=c2404535 first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(0,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=1 page=0: open=0,1
+   log calls=17 crc=00921e58 first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(0,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=1 page=0: open=1,0
+   log calls=25 crc=96487adf first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=1 page=0: open=0,1
+   log calls=25 crc=0e098d72 first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=0 page=1: open=1,0
+   log calls=15 crc=1e2a424e first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(1,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=0 page=1: open=0,1
+   log calls=15 crc=b69c5e40 first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(1,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=0 page=1: open=1,0
+   log calls=21 crc=e1ed3fd9 first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=0 page=1: open=0,1
+   log calls=21 crc=71505357 first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=1 page=1: open=1,0
+   log calls=17 crc=a7277e73 first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(1,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=1 page=1: open=0,1
+   log calls=17 crc=17ba7a98 first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(1,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=1 page=1: open=1,0
+   log calls=25 crc=96487adf first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=1 page=1: open=0,1
+   log calls=25 crc=0e098d72 first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=0 page=0: open=1,0
+   log calls=15 crc=e2a38b1a first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(0,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=0 page=0: open=0,1
+   log calls=15 crc=5c9fc478 first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(0,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=0 page=0: open=1,0
+   log calls=21 crc=40ce647e first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=0 page=0: open=0,1
+   log calls=21 crc=4550b35d first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=1 page=0: open=1,0
+   log calls=17 crc=5ba0e089 first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(0,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=1 page=0: open=0,1
+   log calls=17 crc=eafe43ed first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(0,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=1 page=0: open=1,0
+   log calls=25 crc=42635c9e first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=1 page=0: open=0,1
+   log calls=25 crc=f39d9e55 first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=0 page=1: open=1,0
+   log calls=15 crc=87c4b05c first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(1,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=0 page=1: open=0,1
+   log calls=15 crc=4bb7a0b8 first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(1,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=0 page=1: open=1,0
+   log calls=21 crc=40ce647e first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=0 page=1: open=0,1
+   log calls=21 crc=4550b35d first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+spellpanel_draw s=0 flip=1 count=3 busy=1 page=1: open=1,0
+   log calls=17 crc=3ec7dbcf first=gfx_draw_res_remap(1,275,21,13 last=gfx_page_copy_region(1,275,2,1
+spellpanel_draw s=1 flip=1 count=3 busy=1 page=1: open=0,1
+   log calls=17 crc=fdd6272d first=gfx_draw_res_remap(3,275,285,1 last=gfx_page_copy_region(1,275,213
+spellpanel_draw s=0 flip=0 count=9 busy=1 page=1: open=1,0
+   log calls=25 crc=42635c9e first=gfx_draw_res_remap(1,275,21,13 last=text_set_colour("0")
+spellpanel_draw s=1 flip=0 count=9 busy=1 page=1: open=0,1
+   log calls=25 crc=f39d9e55 first=gfx_draw_res_remap(3,275,285,1 last=text_set_colour("0")
+click s=0 x=146 y=0 v=0: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=0 v=1: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=0 v=2: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=
+   log calls=0
+click s=0 x=146 y=2 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=
+   log calls=0
+click s=0 x=146 y=2 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=
+   log calls=0
+click s=0 x=146 y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=
+   log calls=0
+click s=0 x=146 y=8 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=
+   log calls=0
+click s=0 x=146 y=8 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=
+   log calls=0
+click s=0 x=146 y=9 v=0: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=9 v=1: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=9 v=2: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=213 v=0: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=213 v=1: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=213 v=2: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=219 v=0: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=219 v=1: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=219 v=2: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=220 v=0: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=220 v=1: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=220 v=2: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=40 v=0: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=146 y=40 v=1: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=146 y=40 v=2: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=146 y=100 v=0: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=100 v=1: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=100 v=2: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=15f y=0 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=0 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=0 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=15f y=2 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=15f y=2 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=15f y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=15f y=8 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=15f y=8 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=15f y=9 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=9 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=9 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=213 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=213 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=213 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=219 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=219 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=219 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=220 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=220 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=220 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=40 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=40 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=40 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=100 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=15f y=100 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=15f y=100 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=0 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=0 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=0 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=2 v=1: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=2 v=2: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=8 v=1: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=8 v=2: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=9 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=9 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=9 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=213 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=213 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=213 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=219 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=219 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=219 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=220 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=220 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=220 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=40 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=40 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=40 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=100 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=100 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=100 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=136 y=0 v=0: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=136 y=0 v=1: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=136 y=0 v=2: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=136 y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=136 y=2 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=136 y=2 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=136 y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=136 y=8 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=136 y=8 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=136 y=9 v=0: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=136 y=9 v=1: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=136 y=9 v=2: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=136 y=213 v=0: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=136 y=213 v=1: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=136 y=213 v=2: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=136 y=219 v=0: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=136 y=219 v=1: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=136 y=219 v=2: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=136 y=220 v=0: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=HERO CASTS S69
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=136 y=220 v=1: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=HERO CASTS S69
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=136 y=220 v=2: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=HERO CASTS S69
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=136 y=40 v=0: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=HERO CASTS S69
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=136 y=40 v=1: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=HERO CASTS S69
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=136 y=40 v=2: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=HERO CASTS S69
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=136 y=100 v=0: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=HERO CASTS S69
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=136 y=100 v=1: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=HERO CASTS S69
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=136 y=100 v=2: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=HERO CASTS S69
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=0 v=0: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=0 v=1: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=0 v=2: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=146 y=2 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=146 y=2 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=146 y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=146 y=8 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=146 y=8 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=146 y=9 v=0: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=9 v=1: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=9 v=2: open=2,0 first=0 level=0 busy=0 count=60 name_crc=3a229b01 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=027b59ba first=party_wears_body_armour(0) last=res_string_get(155)
+click s=0 x=146 y=213 v=0: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=213 v=1: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=213 v=2: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=219 v=0: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=219 v=1: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=219 v=2: open=2,0 first=0 level=12 busy=0 count=30 name_crc=1f952f30 party_crc=885c29f9 text=HERO CASTS S69
+   log calls=31 crc=e78161ff first=party_wears_body_armour(0) last=res_string_get(195)
+click s=0 x=146 y=220 v=0: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=HERO CASTS S69
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=220 v=1: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=HERO CASTS S69
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=220 v=2: open=2,0 first=0 level=13 busy=0 count=30 name_crc=9e9e60f9 party_crc=9a9a15e3 text=HERO CASTS S69
+   log calls=31 crc=59d6866f first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=40 v=0: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=HERO CASTS S69
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=146 y=40 v=1: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=HERO CASTS S69
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=146 y=40 v=2: open=2,0 first=0 level=1 busy=0 count=60 name_crc=df7a3b02 party_crc=47b3055b text=HERO CASTS S69
+   log calls=61 crc=178ac81a first=party_wears_body_armour(0) last=res_string_get(165)
+click s=0 x=146 y=100 v=0: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=HERO CASTS S69
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=100 v=1: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=HERO CASTS S69
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=146 y=100 v=2: open=2,0 first=0 level=5 busy=0 count=60 name_crc=0a931fe9 party_crc=0cabf533 text=HERO CASTS S69
+   log calls=61 crc=a010f664 first=party_wears_body_armour(0) last=res_string_get(205)
+click s=0 x=147 y=0 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=0 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=0 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=0 x=147 y=2 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=0 x=147 y=2 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=0 x=147 y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=0 x=147 y=8 v=1: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=0 x=147 y=8 v=2: open=2,0 first=0 level=3 busy=0 count=20 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=0 x=147 y=9 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=9 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=9 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=213 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=213 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=213 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=219 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=219 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=219 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=220 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=220 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=220 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=40 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=40 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=40 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=100 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=0492d467 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=756e7f9a first=spell_cast(0,0) last=hud_msg_post("HERO CASTS S66")
+click s=0 x=147 y=100 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=147 y=100 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=63bada4c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=707abebc first=spell_cast(21,0) last=hud_msg_post("HERO CASTS S87")
+click s=0 x=160 y=0 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=0 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=0 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=2 v=1: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=2 v=2: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=8 v=1: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=8 v=2: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=0 x=160 y=9 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=9 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=9 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=213 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=213 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=213 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=219 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=219 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=219 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=220 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=220 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=220 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=40 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=40 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=40 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=100 v=0: open=2,0 first=0 level=3 busy=5064 count=59 name_crc=84c94fec party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=2c6faf40 first=spell_cast(22,0) last=hud_msg_post("HERO CASTS S88")
+click s=0 x=160 y=100 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=160 y=100 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=035c9aac party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=9d811dd1 first=spell_cast(3,0) last=hud_msg_post("HERO CASTS S69")
+click s=0 x=17e y=0 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=0 x=17e y=0 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=0 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=2 v=1: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=2 v=2: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=8 v=1: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=8 v=2: open=2,0 first=12 level=3 busy=0 count=20 name_crc=8209f254 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=9 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=9 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=9 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=213 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=213 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=219 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=219 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=220 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=220 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=220 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=40 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=40 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=40 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=100 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=8209f254 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=0 x=17e y=100 v=1: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=0 x=17e y=100 v=2: open=2,0 first=6 level=3 busy=5064 count=59 name_crc=7acd7f3b party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=daffcf93 first=spell_cast(111,0) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=146 y=0 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=0 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=0 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=2 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=2 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=2 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=8 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=8 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=8 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=9 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=9 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=9 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S177
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=146 y=213 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=146 y=213 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=146 y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=146 y=219 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=146 y=219 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=146 y=220 v=0: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S177
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=146 y=220 v=1: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S177
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=146 y=220 v=2: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S177
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=146 y=40 v=0: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S177
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=146 y=40 v=1: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S177
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=146 y=40 v=2: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S177
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=146 y=100 v=0: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S177
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=146 y=100 v=1: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S177
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=146 y=100 v=2: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S177
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=15f y=0 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=0 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=0 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=2 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=2 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=2 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=8 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=8 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=8 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=9 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=9 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=9 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=15f y=213 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=15f y=213 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=15f y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=15f y=219 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=15f y=219 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=15f y=220 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=220 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=220 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=40 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=40 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=40 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=100 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=15f y=100 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=15f y=100 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=0 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=0 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=0 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=2 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=2 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=2 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=8 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=8 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=8 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=9 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=9 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=9 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=213 v=1: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=213 v=2: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=219 v=1: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=219 v=2: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=220 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=220 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=220 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=40 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=40 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=40 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=100 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=100 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=100 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=136 y=0 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=0 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=0 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=2 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=2 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=2 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=8 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=8 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=8 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=9 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=9 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=9 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=136 y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=136 y=213 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=136 y=213 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=136 y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=136 y=219 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=136 y=219 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=136 y=220 v=0: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=136 y=220 v=1: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=136 y=220 v=2: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=136 y=40 v=0: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S69
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=136 y=40 v=1: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S69
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=136 y=40 v=2: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S69
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=136 y=100 v=0: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S69
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=136 y=100 v=1: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S69
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=136 y=100 v=2: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S69
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=146 y=0 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=0 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=0 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=2 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=2 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=2 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=8 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=8 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=8 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=9 v=0: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=9 v=1: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=9 v=2: open=0,2 first=0 level=-13 busy=0 count=0 name_crc=2f0ebe94 party_crc=1f820607 text=HERO CASTS S69
+   log calls=1: party_wears_body_armour(3)
+click s=1 x=146 y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=146 y=213 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=146 y=213 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=146 y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=146 y=219 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=146 y=219 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=146 y=220 v=0: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=146 y=220 v=1: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=146 y=220 v=2: open=0,2 first=0 level=0 busy=0 count=60 name_crc=9725d7c1 party_crc=55753941 text=HERO CASTS S69
+   log calls=61 crc=82bb7e11 first=party_wears_body_armour(3) last=res_string_get(155)
+click s=1 x=146 y=40 v=0: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S69
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=146 y=40 v=1: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S69
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=146 y=40 v=2: open=0,2 first=0 level=-11 busy=0 count=13 name_crc=bbe1d9b6 party_crc=71168e5b text=HERO CASTS S69
+   log calls=14 crc=bbadc70a first=party_wears_body_armour(3) last=res_string_get(-38)
+click s=1 x=146 y=100 v=0: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S69
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=146 y=100 v=1: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S69
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=146 y=100 v=2: open=0,2 first=0 level=-7 busy=0 count=30 name_crc=896b418b party_crc=ac3f9ee3 text=HERO CASTS S69
+   log calls=31 crc=d9e35b97 first=party_wears_body_armour(3) last=res_string_get(85)
+click s=1 x=147 y=0 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=0 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=0 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=2 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=2 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=2 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=8 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=8 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=8 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=9 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=9 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=9 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=1 x=147 y=213 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=1 x=147 y=213 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=1 x=147 y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=1 x=147 y=219 v=1: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=1 x=147 y=219 v=2: open=0,2 first=0 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S87
+   log calls=0
+click s=1 x=147 y=220 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=220 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=220 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=40 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=40 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=40 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=100 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=a99598a7 party_crc=b84e9397 text=HERO CASTS S66
+   log calls=63 crc=1c3f7c33 first=spell_cast(0,3) last=hud_msg_post("HERO CASTS S66")
+click s=1 x=147 y=100 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=147 y=100 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=cebd968c party_crc=f00e9848 text=HERO CASTS S87
+   log calls=63 crc=192bbd15 first=spell_cast(21,3) last=hud_msg_post("HERO CASTS S87")
+click s=1 x=160 y=0 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=0 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=0 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=2 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=2 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=2 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=8 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=8 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=8 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=9 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=9 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=9 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=213 v=1: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=213 v=2: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=219 v=1: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=219 v=2: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S69
+   log calls=0
+click s=1 x=160 y=220 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=220 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=220 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=40 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=40 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=40 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=100 v=0: open=0,2 first=0 level=3 busy=5064 count=59 name_crc=29ce032c party_crc=0085267a text=HERO CASTS S88
+   log calls=63 crc=453eace9 first=spell_cast(22,3) last=hud_msg_post("HERO CASTS S88")
+click s=1 x=160 y=100 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=160 y=100 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=ae5bd66c party_crc=d633388c text=HERO CASTS S69
+   log calls=63 crc=f4d01e78 first=spell_cast(3,3) last=hud_msg_post("HERO CASTS S69")
+click s=1 x=17e y=0 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S69
+   log calls=0
+click s=1 x=17e y=0 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=0 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=2 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=2 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=2 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=8 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=8 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=8 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=9 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=9 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=9 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=213 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=213 v=1: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=213 v=2: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=219 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=219 v=1: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=219 v=2: open=0,2 first=12 level=3 busy=0 count=20 name_crc=2f0ebe94 party_crc=46530c00 text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=220 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=220 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=220 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=40 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=40 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=40 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=100 v=0: open=0,0 first=0 level=3 busy=0 count=4 name_crc=2f0ebe94 party_crc=623f7d6f text=HERO CASTS S177
+   log calls=0
+click s=1 x=17e y=100 v=1: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click s=1 x=17e y=100 v=2: open=0,2 first=6 level=3 busy=5064 count=59 name_crc=d7ca33fb party_crc=bc193069 text=HERO CASTS S177
+   log calls=63 crc=7b2495fb first=spell_cast(111,3) last=hud_msg_post("HERO CASTS S177"
+click grid cases=432
+click cast result=1 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=59 left(mage L2 k3)=2 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=63 crc=cecda60d first=spell_cast(23,3) last=hud_msg_post("PRIEST CASTS S89
+click cast result=0 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=59 left(mage L2 k3)=2 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=62 crc=435108de first=spell_cast(23,3) last=res_string_get(175)
+click cast result=-2 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=60 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=64 crc=cab5e006 first=spell_cast(23,3) last=hud_msg_post("PRIEST CASTS S89
+click cast result=5 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=2: spell_cast(23,3) hud_msg_post("THE SPELL IS ABORTED")
+click cast result=-1 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=2: spell_cast(103,3) hud_msg_post("THE SPELL IS ABORTED")
+click cast result=1 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=59 left(mage L2 k3)=3 left(priest L2 k3)=2 text=PRIEST CASTS S169
+   log calls=63 crc=23c15a29 first=spell_cast(103,3) last=hud_msg_post("PRIEST CASTS S16
+click cast result=0 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=59 left(mage L2 k3)=3 left(priest L2 k3)=2 text=PRIEST CASTS S169
+   log calls=62 crc=e0e48c36 first=spell_cast(103,3) last=res_string_get(175)
+click cast result=-2 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=60 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=64 crc=22ab57a6 first=spell_cast(103,3) last=hud_msg_post("PRIEST CASTS S16
+click cast result=5 kind=0 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-1 kind=0 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=1 kind=0 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=0 kind=0 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-2 kind=1 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=5 kind=1 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-1 kind=1 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=1 kind=1 dead=1 busy0=0: open=0,0 busy=0 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=0 kind=0 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-2 kind=0 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=5 kind=0 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-1 kind=0 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=1 kind=1 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=0 kind=1 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-2 kind=1 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=5 kind=1 dead=0 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-1 kind=0 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=1 kind=0 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=0 kind=0 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-2 kind=0 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=5 kind=1 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-1 kind=1 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=1 kind=1 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=0 kind=1 dead=1 busy0=1: open=0,0 busy=77 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=0
+click cast result=-2 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=60 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=64 crc=cab5e006 first=spell_cast(23,3) last=hud_msg_post("PRIEST CASTS S89
+click cast result=5 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=2: spell_cast(23,3) hud_msg_post("THE SPELL IS ABORTED")
+click cast result=-1 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=2: spell_cast(23,3) hud_msg_post("THE SPELL IS ABORTED")
+click cast result=1 kind=0 dead=0 busy0=0: open=0,2 busy=5064 count=59 left(mage L2 k3)=2 left(priest L2 k3)=3 text=PRIEST CASTS S89
+   log calls=63 crc=cecda60d first=spell_cast(23,3) last=hud_msg_post("PRIEST CASTS S89
+click cast result=0 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=59 left(mage L2 k3)=3 left(priest L2 k3)=2 text=PRIEST CASTS S89
+   log calls=62 crc=e0e48c36 first=spell_cast(103,3) last=res_string_get(175)
+click cast result=-2 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=60 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=64 crc=22ab57a6 first=spell_cast(103,3) last=hud_msg_post("PRIEST CASTS S16
+click cast result=5 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=2: spell_cast(103,3) hud_msg_post("THE SPELL IS ABORTED")
+click cast result=-1 kind=1 dead=0 busy0=0: open=0,2 busy=5064 count=6 left(mage L2 k3)=3 left(priest L2 k3)=3 text=PRIEST CASTS S169
+   log calls=2: spell_cast(103,3) hud_msg_post("THE SPELL IS ABORTED")
+give_item k=0: hands=300,-1 pack_crc=bce6ffd9
+   log calls=1: party_set_slot_identified(0,14,40)
+give_item k=1: hands=301,-1 pack_crc=18935f96
+   log calls=1: party_set_slot_identified(1,14,41)
+give_item k=2: hands=302,-1 pack_crc=e5f5af03
+   log calls=1: party_set_slot_identified(2,14,42)
+give_item k=3: hands=303,-1 pack_crc=7c9494b9
+   log calls=1: party_set_slot_identified(3,14,43)
+give_item k=4: hands=5,304 pack_crc=fbc7aacf
+   log calls=1: party_set_slot_identified(0,15,44)
+give_item k=5: hands=5,305 pack_crc=5918a799
+   log calls=1: party_set_slot_identified(1,15,45)
+give_item k=6: hands=5,306 pack_crc=af81a027
+   log calls=1: party_set_slot_identified(2,15,46)
+give_item k=7: hands=5,307 pack_crc=304a3684
+   log calls=1: party_set_slot_identified(3,15,47)
+give_item k=8: hands=308,6 pack_crc=2a129aac
+   log calls=1: party_set_slot_identified(0,14,48)
+give_item k=9: hands=309,6 pack_crc=8e673ae3
+   log calls=1: party_set_slot_identified(1,14,49)
+give_item k=10: hands=310,6 pack_crc=7301ca76
+   log calls=1: party_set_slot_identified(2,14,50)
+give_item k=11: hands=311,6 pack_crc=ea60f1cc
+   log calls=1: party_set_slot_identified(3,14,51)
+give_item k=12: hands=5,6 pack_crc=f3cba763
+   log calls=1: floor_item_drop(128,312,52,332340,475937,1,0)
+give_item k=13: hands=5,6 pack_crc=bb8598e3
+   log calls=1: party_set_slot_identified(1,1,53)
+give_item k=14: hands=5,6 pack_crc=8320964b
+   log calls=1: party_set_slot_identified(2,2,54)
+give_item k=15: hands=5,6 pack_crc=3173568c
+   log calls=1: party_set_slot_identified(3,3,55)
+launch it=23 who=-1 ang=0 flag=0 nfloor0=2 near=0: n=3 floor_crc=16895b0c
+   log calls=2: move_point_near_party(262144,393216,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=-1 ang=37 flag=0 nfloor0=2 near=1: n=3 floor_crc=f2e98447
+   log calls=5: move_point_near_party(262243,393273,1) move_step_vector(49152,37) move_can_stand_at(262243,393273,400) move_point_near_party(262243,393273,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=-1 ang=74 flag=1 nfloor0=2 near=2: n=3 floor_crc=68402eda
+   log calls=8: move_point_near_party(262342,393330,1) move_step_vector(49152,74) move_can_stand_at(262342,393330,400) move_point_near_party(262342,393330,1) move_step_vector(49152,74) move_can_stand_at(262342,393330,400) move_point_near_party(262342,393330,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=-1 ang=111 flag=1 nfloor0=300 near=0: n=300 floor_crc=bb536c87
+   log calls=2: move_point_near_party(262441,393387,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=-1 ang=148 flag=0 nfloor0=2 near=1: n=3 floor_crc=5ac5bf16
+   log calls=3: move_point_near_party(262540,393444,1) move_point_near_party(262540,393444,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=-1 ang=185 flag=0 nfloor0=2 near=2: n=3 floor_crc=e99a8b83
+   log calls=8: move_point_near_party(262639,393501,1) move_step_vector(49152,185) move_can_stand_at(262639,393501,400) move_point_near_party(262639,393501,1) move_step_vector(49152,185) move_can_stand_at(262639,393501,400) move_point_near_party(262639,393501,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=-1 ang=222 flag=1 nfloor0=2 near=0: n=3 floor_crc=0c5ea66d
+   log calls=2: move_point_near_party(262738,393558,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=-1 ang=259 flag=1 nfloor0=2 near=1: n=3 floor_crc=71ac97e8
+   log calls=5: move_point_near_party(262837,393615,1) move_step_vector(49152,259) move_can_stand_at(262837,393615,400) move_point_near_party(262837,393615,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=-1 ang=296 flag=0 nfloor0=2 near=2: n=3 floor_crc=de3f55dc
+   log calls=8: move_point_near_party(262936,393672,1) move_step_vector(49152,296) move_can_stand_at(262936,393672,400) move_point_near_party(262936,393672,1) move_step_vector(49152,296) move_can_stand_at(262936,393672,400) move_point_near_party(262936,393672,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=-1 ang=333 flag=0 nfloor0=2 near=0: n=3 floor_crc=37b91a69
+   log calls=2: move_point_near_party(263035,393729,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=-1 ang=10 flag=1 nfloor0=300 near=1: n=300 floor_crc=d89888ef
+   log calls=5: move_point_near_party(263134,393786,1) move_step_vector(49152,10) move_can_stand_at(263134,393786,400) move_point_near_party(263134,393786,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=-1 ang=47 flag=1 nfloor0=2 near=2: n=3 floor_crc=53ecfa1e
+   log calls=8: move_point_near_party(263233,393843,1) move_step_vector(49152,47) move_can_stand_at(263233,393843,400) move_point_near_party(263233,393843,1) move_step_vector(49152,47) move_can_stand_at(263233,393843,400) move_point_near_party(263233,393843,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=-1 ang=84 flag=0 nfloor0=2 near=0: n=3 floor_crc=fe1b8e8f
+   log calls=2: move_point_near_party(263332,393900,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=-1 ang=121 flag=0 nfloor0=2 near=1: n=3 floor_crc=4292f0d8
+   log calls=5: move_point_near_party(263431,393957,1) move_step_vector(49152,121) move_can_stand_at(263431,393957,400) move_point_near_party(263431,393957,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=-1 ang=158 flag=1 nfloor0=2 near=2: n=3 floor_crc=6d2e713d
+   log calls=8: move_point_near_party(263530,394014,1) move_step_vector(49152,158) move_can_stand_at(263530,394014,400) move_point_near_party(263530,394014,1) move_step_vector(49152,158) move_can_stand_at(263530,394014,400) move_point_near_party(263530,394014,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=-1 ang=195 flag=1 nfloor0=2 near=0: n=3 floor_crc=2047ea39
+   log calls=2: move_point_near_party(263629,394071,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=-1 ang=232 flag=0 nfloor0=2 near=1: n=3 floor_crc=ae31397f
+   log calls=5: move_point_near_party(263728,394128,1) move_step_vector(49152,232) move_can_stand_at(263728,394128,400) move_point_near_party(263728,394128,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=-1 ang=269 flag=0 nfloor0=300 near=2: n=300 floor_crc=a3f95142
+   log calls=2: move_point_near_party(263827,394185,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=0 ang=306 flag=1 nfloor0=2 near=0: n=3 floor_crc=c3fb5fb6
+   log calls=2: move_point_near_party(263926,394242,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=0 ang=343 flag=1 nfloor0=2 near=1: n=3 floor_crc=569f52e8
+   log calls=5: move_point_near_party(264025,394299,1) move_step_vector(49152,343) move_can_stand_at(264025,394299,400) move_point_near_party(264025,394299,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=0 ang=20 flag=0 nfloor0=2 near=2: n=3 floor_crc=91f73e22
+   log calls=8: move_point_near_party(264124,394356,1) move_step_vector(49152,20) move_can_stand_at(264124,394356,400) move_point_near_party(264124,394356,1) move_step_vector(49152,20) move_can_stand_at(264124,394356,400) move_point_near_party(264124,394356,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=0 ang=57 flag=0 nfloor0=2 near=0: n=3 floor_crc=ca1a9715
+   log calls=2: move_point_near_party(264223,394413,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=0 ang=94 flag=1 nfloor0=2 near=1: n=3 floor_crc=7a979239
+   log calls=3: move_point_near_party(264322,394470,1) move_point_near_party(264322,394470,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=0 ang=131 flag=1 nfloor0=2 near=2: n=3 floor_crc=8b746422
+   log calls=8: move_point_near_party(264421,394527,1) move_step_vector(49152,131) move_can_stand_at(264421,394527,400) move_point_near_party(264421,394527,1) move_step_vector(49152,131) move_can_stand_at(264421,394527,400) move_point_near_party(264421,394527,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=0 ang=168 flag=0 nfloor0=300 near=0: n=300 floor_crc=01ccd6ca
+   log calls=2: move_point_near_party(264520,394584,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=0 ang=205 flag=0 nfloor0=2 near=1: n=3 floor_crc=ceea19f0
+   log calls=5: move_point_near_party(264619,394641,1) move_step_vector(49152,205) move_can_stand_at(264619,394641,400) move_point_near_party(264619,394641,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=0 ang=242 flag=1 nfloor0=2 near=2: n=3 floor_crc=a38ecfdc
+   log calls=8: move_point_near_party(264718,394698,1) move_step_vector(49152,242) move_can_stand_at(264718,394698,400) move_point_near_party(264718,394698,1) move_step_vector(49152,242) move_can_stand_at(264718,394698,400) move_point_near_party(264718,394698,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=0 ang=279 flag=1 nfloor0=2 near=0: n=3 floor_crc=7ecc27a0
+   log calls=2: move_point_near_party(264817,394755,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=0 ang=316 flag=0 nfloor0=2 near=1: n=3 floor_crc=d3d47fb7
+   log calls=5: move_point_near_party(264916,394812,1) move_step_vector(49152,316) move_can_stand_at(264916,394812,400) move_point_near_party(264916,394812,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=0 ang=353 flag=0 nfloor0=2 near=2: n=3 floor_crc=b629496e
+   log calls=8: move_point_near_party(265015,394869,1) move_step_vector(49152,353) move_can_stand_at(265015,394869,400) move_point_near_party(265015,394869,1) move_step_vector(49152,353) move_can_stand_at(265015,394869,400) move_point_near_party(265015,394869,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=0 ang=30 flag=1 nfloor0=2 near=0: n=3 floor_crc=37caa135
+   log calls=2: move_point_near_party(265114,394926,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=0 ang=67 flag=1 nfloor0=300 near=1: n=300 floor_crc=31f47d57
+   log calls=5: move_point_near_party(265213,394983,1) move_step_vector(49152,67) move_can_stand_at(265213,394983,400) move_point_near_party(265213,394983,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=0 ang=104 flag=0 nfloor0=2 near=2: n=3 floor_crc=4cc83eb1
+   log calls=8: move_point_near_party(265312,395040,1) move_step_vector(49152,104) move_can_stand_at(265312,395040,400) move_point_near_party(265312,395040,1) move_step_vector(49152,104) move_can_stand_at(265312,395040,400) move_point_near_party(265312,395040,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=0 ang=141 flag=0 nfloor0=2 near=0: n=3 floor_crc=79926c38
+   log calls=2: move_point_near_party(265411,395097,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=0 ang=178 flag=1 nfloor0=2 near=1: n=3 floor_crc=1386dce9
+   log calls=5: move_point_near_party(265510,395154,1) move_step_vector(49152,178) move_can_stand_at(265510,395154,400) move_point_near_party(265510,395154,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=0 ang=215 flag=1 nfloor0=2 near=2: n=3 floor_crc=ae0b57d5
+   log calls=2: move_point_near_party(265609,395211,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=2 ang=252 flag=0 nfloor0=2 near=0: n=3 floor_crc=e93a086a
+   log calls=2: move_point_near_party(265708,395268,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=2 ang=289 flag=0 nfloor0=2 near=1: n=3 floor_crc=a52f5166
+   log calls=5: move_point_near_party(265807,395325,1) move_step_vector(49152,289) move_can_stand_at(265807,395325,400) move_point_near_party(265807,395325,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=2 ang=326 flag=1 nfloor0=300 near=2: n=300 floor_crc=513eb9d0
+   log calls=8: move_point_near_party(265906,395382,1) move_step_vector(49152,326) move_can_stand_at(265906,395382,400) move_point_near_party(265906,395382,1) move_step_vector(49152,326) move_can_stand_at(265906,395382,400) move_point_near_party(265906,395382,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=2 ang=3 flag=1 nfloor0=2 near=0: n=3 floor_crc=59b0a059
+   log calls=2: move_point_near_party(266005,395439,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=2 ang=40 flag=0 nfloor0=2 near=1: n=3 floor_crc=1a0adbc1
+   log calls=3: move_point_near_party(266104,395496,1) move_point_near_party(266104,395496,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=2 ang=77 flag=0 nfloor0=2 near=2: n=3 floor_crc=53e0045c
+   log calls=8: move_point_near_party(266203,395553,1) move_step_vector(49152,77) move_can_stand_at(266203,395553,400) move_point_near_party(266203,395553,1) move_step_vector(49152,77) move_can_stand_at(266203,395553,400) move_point_near_party(266203,395553,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=2 ang=114 flag=1 nfloor0=2 near=0: n=3 floor_crc=83e7eb7d
+   log calls=2: move_point_near_party(266302,395610,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=2 ang=151 flag=1 nfloor0=2 near=1: n=3 floor_crc=aa01ba02
+   log calls=5: move_point_near_party(266401,395667,1) move_step_vector(49152,151) move_can_stand_at(266401,395667,400) move_point_near_party(266401,395667,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=2 ang=188 flag=0 nfloor0=2 near=2: n=3 floor_crc=0043fc49
+   log calls=8: move_point_near_party(266500,395724,1) move_step_vector(49152,188) move_can_stand_at(266500,395724,400) move_point_near_party(266500,395724,1) move_step_vector(49152,188) move_can_stand_at(266500,395724,400) move_point_near_party(266500,395724,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=2 ang=225 flag=0 nfloor0=300 near=0: n=300 floor_crc=83032885
+   log calls=2: move_point_near_party(266599,395781,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=2 ang=262 flag=1 nfloor0=2 near=1: n=3 floor_crc=0ca48355
+   log calls=5: move_point_near_party(266698,395838,1) move_step_vector(49152,262) move_can_stand_at(266698,395838,400) move_point_near_party(266698,395838,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=2 ang=299 flag=1 nfloor0=2 near=2: n=3 floor_crc=252a92b7
+   log calls=8: move_point_near_party(266797,395895,1) move_step_vector(49152,299) move_can_stand_at(266797,395895,400) move_point_near_party(266797,395895,1) move_step_vector(49152,299) move_can_stand_at(266797,395895,400) move_point_near_party(266797,395895,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=2 ang=336 flag=0 nfloor0=2 near=0: n=3 floor_crc=42021bb0
+   log calls=2: move_point_near_party(266896,395952,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=2 ang=13 flag=0 nfloor0=2 near=1: n=3 floor_crc=e7dc1313
+   log calls=5: move_point_near_party(266995,396009,1) move_step_vector(49152,13) move_can_stand_at(266995,396009,400) move_point_near_party(266995,396009,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=2 ang=50 flag=1 nfloor0=2 near=2: n=3 floor_crc=caebd808
+   log calls=8: move_point_near_party(267094,396066,1) move_step_vector(49152,50) move_can_stand_at(267094,396066,400) move_point_near_party(267094,396066,1) move_step_vector(49152,50) move_can_stand_at(267094,396066,400) move_point_near_party(267094,396066,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=2 ang=87 flag=1 nfloor0=2 near=0: n=3 floor_crc=e3c32481
+   log calls=2: move_point_near_party(267193,396123,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=2 ang=124 flag=0 nfloor0=300 near=1: n=300 floor_crc=60ceb973
+   log calls=5: move_point_near_party(267292,396180,1) move_step_vector(49152,124) move_can_stand_at(267292,396180,400) move_point_near_party(267292,396180,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=2 ang=161 flag=0 nfloor0=2 near=2: n=3 floor_crc=ad968840
+   log calls=2: move_point_near_party(267391,396237,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=-1 ang=198 flag=1 nfloor0=2 near=0: n=3 floor_crc=4aa2280b
+   log calls=2: move_point_near_party(267490,396294,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=-1 ang=235 flag=1 nfloor0=2 near=1: n=3 floor_crc=dc514729
+   log calls=5: move_point_near_party(267589,396351,1) move_step_vector(49152,235) move_can_stand_at(267589,396351,400) move_point_near_party(267589,396351,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=-1 ang=272 flag=0 nfloor0=2 near=2: n=3 floor_crc=40d3d467
+   log calls=8: move_point_near_party(267688,396408,1) move_step_vector(49152,272) move_can_stand_at(267688,396408,400) move_point_near_party(267688,396408,1) move_step_vector(49152,272) move_can_stand_at(267688,396408,400) move_point_near_party(267688,396408,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=-1 ang=309 flag=0 nfloor0=2 near=0: n=3 floor_crc=de6b84aa
+   log calls=2: move_point_near_party(267787,396465,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=-1 ang=346 flag=1 nfloor0=2 near=1: n=3 floor_crc=386c916d
+   log calls=3: move_point_near_party(267886,396522,1) move_point_near_party(267886,396522,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=-1 ang=23 flag=1 nfloor0=300 near=2: n=300 floor_crc=41119ea9
+   log calls=8: move_point_near_party(267985,396579,1) move_step_vector(49152,23) move_can_stand_at(267985,396579,400) move_point_near_party(267985,396579,1) move_step_vector(49152,23) move_can_stand_at(267985,396579,400) move_point_near_party(267985,396579,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=-1 ang=60 flag=0 nfloor0=2 near=0: n=3 floor_crc=aba5de0c
+   log calls=2: move_point_near_party(268084,396636,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=-1 ang=97 flag=0 nfloor0=2 near=1: n=3 floor_crc=9f9a4c7e
+   log calls=5: move_point_near_party(268183,396693,1) move_step_vector(49152,97) move_can_stand_at(268183,396693,400) move_point_near_party(268183,396693,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=-1 ang=134 flag=1 nfloor0=2 near=2: n=3 floor_crc=b8e2278d
+   log calls=8: move_point_near_party(268282,396750,1) move_step_vector(49152,134) move_can_stand_at(268282,396750,400) move_point_near_party(268282,396750,1) move_step_vector(49152,134) move_can_stand_at(268282,396750,400) move_point_near_party(268282,396750,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=-1 ang=171 flag=1 nfloor0=2 near=0: n=3 floor_crc=69ff465f
+   log calls=2: move_point_near_party(268381,396807,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=-1 ang=208 flag=0 nfloor0=2 near=1: n=3 floor_crc=28f51fd8
+   log calls=5: move_point_near_party(268480,396864,1) move_step_vector(49152,208) move_can_stand_at(268480,396864,400) move_point_near_party(268480,396864,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=-1 ang=245 flag=0 nfloor0=2 near=2: n=3 floor_crc=cb8698b3
+   log calls=8: move_point_near_party(268579,396921,1) move_step_vector(49152,245) move_can_stand_at(268579,396921,400) move_point_near_party(268579,396921,1) move_step_vector(49152,245) move_can_stand_at(268579,396921,400) move_point_near_party(268579,396921,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=-1 ang=282 flag=1 nfloor0=300 near=0: n=300 floor_crc=ae4b75fe
+   log calls=2: move_point_near_party(268678,396978,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=-1 ang=319 flag=1 nfloor0=2 near=1: n=3 floor_crc=f0fe3aee
+   log calls=5: move_point_near_party(268777,397035,1) move_step_vector(49152,319) move_can_stand_at(268777,397035,400) move_point_near_party(268777,397035,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=-1 ang=356 flag=0 nfloor0=2 near=2: n=3 floor_crc=6ff0e55b
+   log calls=8: move_point_near_party(268876,397092,1) move_step_vector(49152,356) move_can_stand_at(268876,397092,400) move_point_near_party(268876,397092,1) move_step_vector(49152,356) move_can_stand_at(268876,397092,400) move_point_near_party(268876,397092,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=-1 ang=33 flag=0 nfloor0=2 near=0: n=3 floor_crc=fc11cef9
+   log calls=2: move_point_near_party(268975,397149,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=-1 ang=70 flag=1 nfloor0=2 near=1: n=3 floor_crc=01c20999
+   log calls=5: move_point_near_party(269074,397206,1) move_step_vector(49152,70) move_can_stand_at(269074,397206,400) move_point_near_party(269074,397206,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=-1 ang=107 flag=1 nfloor0=2 near=2: n=3 floor_crc=2123dfac
+   log calls=2: move_point_near_party(269173,397263,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=0 ang=144 flag=0 nfloor0=2 near=0: n=3 floor_crc=c59dd0d8
+   log calls=2: move_point_near_party(269272,397320,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=0 ang=181 flag=0 nfloor0=300 near=1: n=300 floor_crc=acc9cd23
+   log calls=5: move_point_near_party(269371,397377,1) move_step_vector(49152,181) move_can_stand_at(269371,397377,400) move_point_near_party(269371,397377,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=0 ang=218 flag=1 nfloor0=2 near=2: n=3 floor_crc=9a68a194
+   log calls=8: move_point_near_party(269470,397434,1) move_step_vector(49152,218) move_can_stand_at(269470,397434,400) move_point_near_party(269470,397434,1) move_step_vector(49152,218) move_can_stand_at(269470,397434,400) move_point_near_party(269470,397434,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=0 ang=255 flag=1 nfloor0=2 near=0: n=3 floor_crc=af3a1900
+   log calls=2: move_point_near_party(269569,397491,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=0 ang=292 flag=0 nfloor0=2 near=1: n=3 floor_crc=10f9bbf6
+   log calls=3: move_point_near_party(269668,397548,1) move_point_near_party(269668,397548,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=0 ang=329 flag=0 nfloor0=2 near=2: n=3 floor_crc=8575d6a6
+   log calls=8: move_point_near_party(269767,397605,1) move_step_vector(49152,329) move_can_stand_at(269767,397605,400) move_point_near_party(269767,397605,1) move_step_vector(49152,329) move_can_stand_at(269767,397605,400) move_point_near_party(269767,397605,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=0 ang=6 flag=1 nfloor0=2 near=0: n=3 floor_crc=2e75d3bc
+   log calls=2: move_point_near_party(269866,397662,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=0 ang=43 flag=1 nfloor0=2 near=1: n=3 floor_crc=6fdf7d0a
+   log calls=5: move_point_near_party(269965,397719,1) move_step_vector(49152,43) move_can_stand_at(269965,397719,400) move_point_near_party(269965,397719,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=0 ang=80 flag=0 nfloor0=300 near=2: n=300 floor_crc=2c301fb0
+   log calls=8: move_point_near_party(270064,397776,1) move_step_vector(49152,80) move_can_stand_at(270064,397776,400) move_point_near_party(270064,397776,1) move_step_vector(49152,80) move_can_stand_at(270064,397776,400) move_point_near_party(270064,397776,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=0 ang=117 flag=0 nfloor0=2 near=0: n=3 floor_crc=d6d0591b
+   log calls=2: move_point_near_party(270163,397833,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=0 ang=154 flag=1 nfloor0=2 near=1: n=3 floor_crc=30bc65e3
+   log calls=5: move_point_near_party(270262,397890,1) move_step_vector(49152,154) move_can_stand_at(270262,397890,400) move_point_near_party(270262,397890,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=0 ang=191 flag=1 nfloor0=2 near=2: n=3 floor_crc=8295c1b7
+   log calls=8: move_point_near_party(270361,397947,1) move_step_vector(49152,191) move_can_stand_at(270361,397947,400) move_point_near_party(270361,397947,1) move_step_vector(49152,191) move_can_stand_at(270361,397947,400) move_point_near_party(270361,397947,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=0 ang=228 flag=0 nfloor0=2 near=0: n=3 floor_crc=8e8bcb0a
+   log calls=2: move_point_near_party(270460,398004,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=0 ang=265 flag=0 nfloor0=2 near=1: n=3 floor_crc=a03c667b
+   log calls=5: move_point_near_party(270559,398061,1) move_step_vector(49152,265) move_can_stand_at(270559,398061,400) move_point_near_party(270559,398061,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=0 ang=302 flag=1 nfloor0=2 near=2: n=3 floor_crc=de9420e3
+   log calls=8: move_point_near_party(270658,398118,1) move_step_vector(49152,302) move_can_stand_at(270658,398118,400) move_point_near_party(270658,398118,1) move_step_vector(49152,302) move_can_stand_at(270658,398118,400) move_point_near_party(270658,398118,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=0 ang=339 flag=1 nfloor0=300 near=0: n=300 floor_crc=28fde0db
+   log calls=2: move_point_near_party(270757,398175,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=0 ang=16 flag=0 nfloor0=2 near=1: n=3 floor_crc=4152693c
+   log calls=5: move_point_near_party(270856,398232,1) move_step_vector(49152,16) move_can_stand_at(270856,398232,400) move_point_near_party(270856,398232,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=0 ang=53 flag=0 nfloor0=2 near=2: n=3 floor_crc=ac8d4bad
+   log calls=2: move_point_near_party(270955,398289,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=2 ang=90 flag=1 nfloor0=2 near=0: n=3 floor_crc=2973a65d
+   log calls=2: move_point_near_party(271054,398346,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=2 ang=127 flag=1 nfloor0=2 near=1: n=3 floor_crc=3ec14a21
+   log calls=5: move_point_near_party(271153,398403,1) move_step_vector(49152,127) move_can_stand_at(271153,398403,400) move_point_near_party(271153,398403,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=2 ang=164 flag=0 nfloor0=2 near=2: n=3 floor_crc=1222ecd0
+   log calls=8: move_point_near_party(271252,398460,1) move_step_vector(49152,164) move_can_stand_at(271252,398460,400) move_point_near_party(271252,398460,1) move_step_vector(49152,164) move_can_stand_at(271252,398460,400) move_point_near_party(271252,398460,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=2 ang=201 flag=0 nfloor0=2 near=0: n=3 floor_crc=3d5c5171
+   log calls=2: move_point_near_party(271351,398517,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=2 ang=238 flag=1 nfloor0=300 near=1: n=300 floor_crc=b5dd10ab
+   log calls=3: move_point_near_party(271450,398574,1) move_point_near_party(271450,398574,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=2 ang=275 flag=1 nfloor0=2 near=2: n=3 floor_crc=1a2638b3
+   log calls=8: move_point_near_party(271549,398631,1) move_step_vector(49152,275) move_can_stand_at(271549,398631,400) move_point_near_party(271549,398631,1) move_step_vector(49152,275) move_can_stand_at(271549,398631,400) move_point_near_party(271549,398631,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=2 ang=312 flag=0 nfloor0=2 near=0: n=3 floor_crc=b41b4355
+   log calls=2: move_point_near_party(271648,398688,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=2 ang=349 flag=0 nfloor0=2 near=1: n=3 floor_crc=525d025c
+   log calls=5: move_point_near_party(271747,398745,1) move_step_vector(49152,349) move_can_stand_at(271747,398745,400) move_point_near_party(271747,398745,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=2 ang=26 flag=1 nfloor0=2 near=2: n=3 floor_crc=5e22d0b9
+   log calls=8: move_point_near_party(271846,398802,1) move_step_vector(49152,26) move_can_stand_at(271846,398802,400) move_point_near_party(271846,398802,1) move_step_vector(49152,26) move_can_stand_at(271846,398802,400) move_point_near_party(271846,398802,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=2 ang=63 flag=1 nfloor0=2 near=0: n=3 floor_crc=77946c43
+   log calls=2: move_point_near_party(271945,398859,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=2 ang=100 flag=0 nfloor0=2 near=1: n=3 floor_crc=ccb5719b
+   log calls=5: move_point_near_party(272044,398916,1) move_step_vector(49152,100) move_can_stand_at(272044,398916,400) move_point_near_party(272044,398916,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=2 ang=137 flag=0 nfloor0=300 near=2: n=300 floor_crc=558281ce
+   log calls=8: move_point_near_party(272143,398973,1) move_step_vector(49152,137) move_can_stand_at(272143,398973,400) move_point_near_party(272143,398973,1) move_step_vector(49152,137) move_can_stand_at(272143,398973,400) move_point_near_party(272143,398973,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=2 ang=174 flag=1 nfloor0=2 near=0: n=3 floor_crc=bbdf3ae8
+   log calls=2: move_point_near_party(272242,399030,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=2 ang=211 flag=1 nfloor0=2 near=1: n=3 floor_crc=68b88bbb
+   log calls=5: move_point_near_party(272341,399087,1) move_step_vector(49152,211) move_can_stand_at(272341,399087,400) move_point_near_party(272341,399087,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=2 ang=248 flag=0 nfloor0=2 near=2: n=3 floor_crc=e73421d8
+   log calls=8: move_point_near_party(272440,399144,1) move_step_vector(49152,248) move_can_stand_at(272440,399144,400) move_point_near_party(272440,399144,1) move_step_vector(49152,248) move_can_stand_at(272440,399144,400) move_point_near_party(272440,399144,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=2 ang=285 flag=0 nfloor0=2 near=0: n=3 floor_crc=71099748
+   log calls=2: move_point_near_party(272539,399201,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=2 ang=322 flag=1 nfloor0=2 near=1: n=3 floor_crc=ff5a353a
+   log calls=5: move_point_near_party(272638,399258,1) move_step_vector(49152,322) move_can_stand_at(272638,399258,400) move_point_near_party(272638,399258,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=2 ang=359 flag=1 nfloor0=2 near=2: n=3 floor_crc=5d9ca5fe
+   log calls=2: move_point_near_party(272737,399315,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=-1 ang=36 flag=0 nfloor0=300 near=0: n=300 floor_crc=4a0f53ae
+   log calls=2: move_point_near_party(272836,399372,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=-1 ang=73 flag=0 nfloor0=2 near=1: n=3 floor_crc=39c65891
+   log calls=5: move_point_near_party(272935,399429,1) move_step_vector(49152,73) move_can_stand_at(272935,399429,400) move_point_near_party(272935,399429,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=-1 ang=110 flag=1 nfloor0=2 near=2: n=3 floor_crc=10d70e90
+   log calls=8: move_point_near_party(273034,399486,1) move_step_vector(49152,110) move_can_stand_at(273034,399486,400) move_point_near_party(273034,399486,1) move_step_vector(49152,110) move_can_stand_at(273034,399486,400) move_point_near_party(273034,399486,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=-1 ang=147 flag=1 nfloor0=2 near=0: n=3 floor_crc=ce585e9f
+   log calls=2: move_point_near_party(273133,399543,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=-1 ang=184 flag=0 nfloor0=2 near=1: n=3 floor_crc=1bd137c2
+   log calls=3: move_point_near_party(273232,399600,1) move_point_near_party(273232,399600,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=-1 ang=221 flag=0 nfloor0=2 near=2: n=3 floor_crc=31511625
+   log calls=8: move_point_near_party(273331,399657,1) move_step_vector(49152,221) move_can_stand_at(273331,399657,400) move_point_near_party(273331,399657,1) move_step_vector(49152,221) move_can_stand_at(273331,399657,400) move_point_near_party(273331,399657,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=-1 ang=258 flag=1 nfloor0=2 near=0: n=3 floor_crc=3a85f4da
+   log calls=2: move_point_near_party(273430,399714,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=-1 ang=295 flag=1 nfloor0=300 near=1: n=300 floor_crc=1dd56986
+   log calls=5: move_point_near_party(273529,399771,1) move_step_vector(49152,295) move_can_stand_at(273529,399771,400) move_point_near_party(273529,399771,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=-1 ang=332 flag=0 nfloor0=2 near=2: n=3 floor_crc=f396d356
+   log calls=8: move_point_near_party(273628,399828,1) move_step_vector(49152,332) move_can_stand_at(273628,399828,400) move_point_near_party(273628,399828,1) move_step_vector(49152,332) move_can_stand_at(273628,399828,400) move_point_near_party(273628,399828,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=-1 ang=9 flag=0 nfloor0=2 near=0: n=3 floor_crc=415d6540
+   log calls=2: move_point_near_party(273727,399885,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=-1 ang=46 flag=1 nfloor0=2 near=1: n=3 floor_crc=c3552597
+   log calls=5: move_point_near_party(273826,399942,1) move_step_vector(49152,46) move_can_stand_at(273826,399942,400) move_point_near_party(273826,399942,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=-1 ang=83 flag=1 nfloor0=2 near=2: n=3 floor_crc=42352859
+   log calls=8: move_point_near_party(273925,399999,1) move_step_vector(49152,83) move_can_stand_at(273925,399999,400) move_point_near_party(273925,399999,1) move_step_vector(49152,83) move_can_stand_at(273925,399999,400) move_point_near_party(273925,399999,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=-1 ang=120 flag=0 nfloor0=2 near=0: n=3 floor_crc=e9d3b495
+   log calls=2: move_point_near_party(274024,400056,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=-1 ang=157 flag=0 nfloor0=2 near=1: n=3 floor_crc=d9d078c1
+   log calls=5: move_point_near_party(274123,400113,1) move_step_vector(49152,157) move_can_stand_at(274123,400113,400) move_point_near_party(274123,400113,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=-1 ang=194 flag=1 nfloor0=300 near=2: n=300 floor_crc=7405c938
+   log calls=8: move_point_near_party(274222,400170,1) move_step_vector(49152,194) move_can_stand_at(274222,400170,400) move_point_near_party(274222,400170,1) move_step_vector(49152,194) move_can_stand_at(274222,400170,400) move_point_near_party(274222,400170,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=-1 ang=231 flag=1 nfloor0=2 near=0: n=3 floor_crc=5a7a46aa
+   log calls=2: move_point_near_party(274321,400227,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=-1 ang=268 flag=0 nfloor0=2 near=1: n=3 floor_crc=37055f51
+   log calls=5: move_point_near_party(274420,400284,1) move_step_vector(49152,268) move_can_stand_at(274420,400284,400) move_point_near_party(274420,400284,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=-1 ang=305 flag=0 nfloor0=2 near=2: n=3 floor_crc=9e05d361
+   log calls=2: move_point_near_party(274519,400341,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=0 ang=342 flag=1 nfloor0=2 near=0: n=3 floor_crc=49288019
+   log calls=2: move_point_near_party(274618,400398,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=0 ang=19 flag=1 nfloor0=2 near=1: n=3 floor_crc=5502708d
+   log calls=5: move_point_near_party(274717,400455,1) move_step_vector(49152,19) move_can_stand_at(274717,400455,400) move_point_near_party(274717,400455,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=0 ang=56 flag=0 nfloor0=2 near=2: n=3 floor_crc=6845ef7a
+   log calls=8: move_point_near_party(274816,400512,1) move_step_vector(49152,56) move_can_stand_at(274816,400512,400) move_point_near_party(274816,400512,1) move_step_vector(49152,56) move_can_stand_at(274816,400512,400) move_point_near_party(274816,400512,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=0 ang=93 flag=0 nfloor0=300 near=0: n=300 floor_crc=b926ec12
+   log calls=2: move_point_near_party(274915,400569,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=0 ang=130 flag=1 nfloor0=2 near=1: n=3 floor_crc=90a19f27
+   log calls=3: move_point_near_party(275014,400626,1) move_point_near_party(275014,400626,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=0 ang=167 flag=1 nfloor0=2 near=2: n=3 floor_crc=d98f9c2f
+   log calls=8: move_point_near_party(275113,400683,1) move_step_vector(49152,167) move_can_stand_at(275113,400683,400) move_point_near_party(275113,400683,1) move_step_vector(49152,167) move_can_stand_at(275113,400683,400) move_point_near_party(275113,400683,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=0 ang=204 flag=0 nfloor0=2 near=0: n=3 floor_crc=ae0376aa
+   log calls=2: move_point_near_party(275212,400740,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=0 ang=241 flag=0 nfloor0=2 near=1: n=3 floor_crc=01c94979
+   log calls=5: move_point_near_party(275311,400797,1) move_step_vector(49152,241) move_can_stand_at(275311,400797,400) move_point_near_party(275311,400797,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=0 ang=278 flag=1 nfloor0=2 near=2: n=3 floor_crc=cce989a9
+   log calls=8: move_point_near_party(275410,400854,1) move_step_vector(49152,278) move_can_stand_at(275410,400854,400) move_point_near_party(275410,400854,1) move_step_vector(49152,278) move_can_stand_at(275410,400854,400) move_point_near_party(275410,400854,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=0 ang=315 flag=1 nfloor0=2 near=0: n=3 floor_crc=00c7f6d9
+   log calls=2: move_point_near_party(275509,400911,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=0 ang=352 flag=0 nfloor0=300 near=1: n=300 floor_crc=370abe93
+   log calls=5: move_point_near_party(275608,400968,1) move_step_vector(49152,352) move_can_stand_at(275608,400968,400) move_point_near_party(275608,400968,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=0 ang=29 flag=0 nfloor0=2 near=2: n=3 floor_crc=660c077e
+   log calls=8: move_point_near_party(275707,401025,1) move_step_vector(49152,29) move_can_stand_at(275707,401025,400) move_point_near_party(275707,401025,1) move_step_vector(49152,29) move_can_stand_at(275707,401025,400) move_point_near_party(275707,401025,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=0 ang=66 flag=1 nfloor0=2 near=0: n=3 floor_crc=a4426880
+   log calls=2: move_point_near_party(275806,401082,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=0 ang=103 flag=1 nfloor0=2 near=1: n=3 floor_crc=e22cbdcc
+   log calls=5: move_point_near_party(275905,401139,1) move_step_vector(49152,103) move_can_stand_at(275905,401139,400) move_point_near_party(275905,401139,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=0 ang=140 flag=0 nfloor0=2 near=2: n=3 floor_crc=6d7c8fc8
+   log calls=8: move_point_near_party(276004,401196,1) move_step_vector(49152,140) move_can_stand_at(276004,401196,400) move_point_near_party(276004,401196,1) move_step_vector(49152,140) move_can_stand_at(276004,401196,400) move_point_near_party(276004,401196,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=0 ang=177 flag=0 nfloor0=2 near=0: n=3 floor_crc=3eaa064e
+   log calls=2: move_point_near_party(276103,401253,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=0 ang=214 flag=1 nfloor0=2 near=1: n=3 floor_crc=29c14797
+   log calls=5: move_point_near_party(276202,401310,1) move_step_vector(49152,214) move_can_stand_at(276202,401310,400) move_point_near_party(276202,401310,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=0 ang=251 flag=1 nfloor0=300 near=2: n=300 floor_crc=d109bc8f
+   log calls=2: move_point_near_party(276301,401367,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=2 ang=288 flag=0 nfloor0=2 near=0: n=3 floor_crc=8d7f7fe2
+   log calls=2: move_point_near_party(276400,401424,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=2 ang=325 flag=0 nfloor0=2 near=1: n=3 floor_crc=c2d65fa3
+   log calls=5: move_point_near_party(276499,401481,1) move_step_vector(49152,325) move_can_stand_at(276499,401481,400) move_point_near_party(276499,401481,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=2 ang=2 flag=1 nfloor0=2 near=2: n=3 floor_crc=d8b5d7a6
+   log calls=8: move_point_near_party(276598,401538,1) move_step_vector(49152,2) move_can_stand_at(276598,401538,400) move_point_near_party(276598,401538,1) move_step_vector(49152,2) move_can_stand_at(276598,401538,400) move_point_near_party(276598,401538,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=2 ang=39 flag=1 nfloor0=2 near=0: n=3 floor_crc=83f77b11
+   log calls=2: move_point_near_party(276697,401595,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=2 ang=76 flag=0 nfloor0=2 near=1: n=3 floor_crc=3b6c21a1
+   log calls=3: move_point_near_party(276796,401652,1) move_point_near_party(276796,401652,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=2 ang=113 flag=0 nfloor0=2 near=2: n=3 floor_crc=73e25a48
+   log calls=8: move_point_near_party(276895,401709,1) move_step_vector(49152,113) move_can_stand_at(276895,401709,400) move_point_near_party(276895,401709,1) move_step_vector(49152,113) move_can_stand_at(276895,401709,400) move_point_near_party(276895,401709,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=2 ang=150 flag=1 nfloor0=300 near=0: n=300 floor_crc=7e8e038f
+   log calls=2: move_point_near_party(276994,401766,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=2 ang=187 flag=1 nfloor0=2 near=1: n=3 floor_crc=cac5fbe6
+   log calls=5: move_point_near_party(277093,401823,1) move_step_vector(49152,187) move_can_stand_at(277093,401823,400) move_point_near_party(277093,401823,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=2 ang=224 flag=0 nfloor0=2 near=2: n=3 floor_crc=88af9b2f
+   log calls=8: move_point_near_party(277192,401880,1) move_step_vector(49152,224) move_can_stand_at(277192,401880,400) move_point_near_party(277192,401880,1) move_step_vector(49152,224) move_can_stand_at(277192,401880,400) move_point_near_party(277192,401880,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=2 ang=261 flag=0 nfloor0=2 near=0: n=3 floor_crc=4dddf654
+   log calls=2: move_point_near_party(277291,401937,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=2 ang=298 flag=1 nfloor0=2 near=1: n=3 floor_crc=78994c43
+   log calls=5: move_point_near_party(277390,401994,1) move_step_vector(49152,298) move_can_stand_at(277390,401994,400) move_point_near_party(277390,401994,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=2 ang=335 flag=1 nfloor0=2 near=2: n=3 floor_crc=4ffd03b6
+   log calls=8: move_point_near_party(277489,402051,1) move_step_vector(49152,335) move_can_stand_at(277489,402051,400) move_point_near_party(277489,402051,1) move_step_vector(49152,335) move_can_stand_at(277489,402051,400) move_point_near_party(277489,402051,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=2 ang=12 flag=0 nfloor0=2 near=0: n=3 floor_crc=2585a3c1
+   log calls=2: move_point_near_party(277588,402108,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=2 ang=49 flag=0 nfloor0=300 near=1: n=300 floor_crc=4c0f599a
+   log calls=5: move_point_near_party(277687,402165,1) move_step_vector(49152,49) move_can_stand_at(277687,402165,400) move_point_near_party(277687,402165,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=2 ang=86 flag=1 nfloor0=2 near=2: n=3 floor_crc=a8b20c94
+   log calls=8: move_point_near_party(277786,402222,1) move_step_vector(49152,86) move_can_stand_at(277786,402222,400) move_point_near_party(277786,402222,1) move_step_vector(49152,86) move_can_stand_at(277786,402222,400) move_point_near_party(277786,402222,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=2 ang=123 flag=1 nfloor0=2 near=0: n=3 floor_crc=e45513b7
+   log calls=2: move_point_near_party(277885,402279,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=2 ang=160 flag=0 nfloor0=2 near=1: n=3 floor_crc=9ac976b1
+   log calls=5: move_point_near_party(277984,402336,1) move_step_vector(49152,160) move_can_stand_at(277984,402336,400) move_point_near_party(277984,402336,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=2 ang=197 flag=0 nfloor0=2 near=2: n=3 floor_crc=9b6a8b75
+   log calls=2: move_point_near_party(278083,402393,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=-1 ang=234 flag=1 nfloor0=2 near=0: n=3 floor_crc=69f2ad58
+   log calls=2: move_point_near_party(278182,402450,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=-1 ang=271 flag=1 nfloor0=2 near=1: n=3 floor_crc=bdab8b34
+   log calls=5: move_point_near_party(278281,402507,1) move_step_vector(49152,271) move_can_stand_at(278281,402507,400) move_point_near_party(278281,402507,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=-1 ang=308 flag=0 nfloor0=300 near=2: n=300 floor_crc=ad27663c
+   log calls=8: move_point_near_party(278380,402564,1) move_step_vector(49152,308) move_can_stand_at(278380,402564,400) move_point_near_party(278380,402564,1) move_step_vector(49152,308) move_can_stand_at(278380,402564,400) move_point_near_party(278380,402564,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=-1 ang=345 flag=0 nfloor0=2 near=0: n=3 floor_crc=64a0c827
+   log calls=2: move_point_near_party(278479,402621,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=-1 ang=22 flag=1 nfloor0=2 near=1: n=3 floor_crc=bfa87367
+   log calls=3: move_point_near_party(278578,402678,1) move_point_near_party(278578,402678,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=-1 ang=59 flag=1 nfloor0=2 near=2: n=3 floor_crc=6704e77d
+   log calls=8: move_point_near_party(278677,402735,1) move_step_vector(49152,59) move_can_stand_at(278677,402735,400) move_point_near_party(278677,402735,1) move_step_vector(49152,59) move_can_stand_at(278677,402735,400) move_point_near_party(278677,402735,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=-1 ang=96 flag=0 nfloor0=2 near=0: n=3 floor_crc=f914171a
+   log calls=2: move_point_near_party(278776,402792,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=-1 ang=133 flag=0 nfloor0=2 near=1: n=3 floor_crc=8130205b
+   log calls=5: move_point_near_party(278875,402849,1) move_step_vector(49152,133) move_can_stand_at(278875,402849,400) move_point_near_party(278875,402849,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=-1 ang=170 flag=1 nfloor0=2 near=2: n=3 floor_crc=e0668e6b
+   log calls=8: move_point_near_party(278974,402906,1) move_step_vector(49152,170) move_can_stand_at(278974,402906,400) move_point_near_party(278974,402906,1) move_step_vector(49152,170) move_can_stand_at(278974,402906,400) move_point_near_party(278974,402906,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=-1 ang=207 flag=1 nfloor0=300 near=0: n=300 floor_crc=e85810d4
+   log calls=2: move_point_near_party(279073,402963,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=-1 ang=244 flag=0 nfloor0=2 near=1: n=3 floor_crc=e96b37c0
+   log calls=5: move_point_near_party(279172,403020,1) move_step_vector(49152,244) move_can_stand_at(279172,403020,400) move_point_near_party(279172,403020,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=-1 ang=281 flag=0 nfloor0=2 near=2: n=3 floor_crc=c12b62bb
+   log calls=8: move_point_near_party(279271,403077,1) move_step_vector(49152,281) move_can_stand_at(279271,403077,400) move_point_near_party(279271,403077,1) move_step_vector(49152,281) move_can_stand_at(279271,403077,400) move_point_near_party(279271,403077,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=-1 ang=318 flag=1 nfloor0=2 near=0: n=3 floor_crc=0c138277
+   log calls=2: move_point_near_party(279370,403134,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=-1 ang=355 flag=1 nfloor0=2 near=1: n=3 floor_crc=8e05224a
+   log calls=5: move_point_near_party(279469,403191,1) move_step_vector(49152,355) move_can_stand_at(279469,403191,400) move_point_near_party(279469,403191,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=-1 ang=32 flag=0 nfloor0=2 near=2: n=3 floor_crc=83fbec5e
+   log calls=8: move_point_near_party(279568,403248,1) move_step_vector(49152,32) move_can_stand_at(279568,403248,400) move_point_near_party(279568,403248,1) move_step_vector(49152,32) move_can_stand_at(279568,403248,400) move_point_near_party(279568,403248,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=-1 ang=69 flag=0 nfloor0=2 near=0: n=3 floor_crc=4b4db740
+   log calls=2: move_point_near_party(279667,403305,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=-1 ang=106 flag=1 nfloor0=300 near=1: n=300 floor_crc=25eaea80
+   log calls=5: move_point_near_party(279766,403362,1) move_step_vector(49152,106) move_can_stand_at(279766,403362,400) move_point_near_party(279766,403362,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=-1 ang=143 flag=1 nfloor0=2 near=2: n=3 floor_crc=13e21cb7
+   log calls=2: move_point_near_party(279865,403419,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=0 ang=180 flag=0 nfloor0=2 near=0: n=3 floor_crc=5956c4c0
+   log calls=2: move_point_near_party(279964,403476,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=0 ang=217 flag=0 nfloor0=2 near=1: n=3 floor_crc=e4a3ce7e
+   log calls=5: move_point_near_party(280063,403533,1) move_step_vector(49152,217) move_can_stand_at(280063,403533,400) move_point_near_party(280063,403533,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=0 ang=254 flag=1 nfloor0=2 near=2: n=3 floor_crc=2af5a5a3
+   log calls=8: move_point_near_party(280162,403590,1) move_step_vector(49152,254) move_can_stand_at(280162,403590,400) move_point_near_party(280162,403590,1) move_step_vector(49152,254) move_can_stand_at(280162,403590,400) move_point_near_party(280162,403590,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=0 ang=291 flag=1 nfloor0=2 near=0: n=3 floor_crc=69625966
+   log calls=2: move_point_near_party(280261,403647,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=0 ang=328 flag=0 nfloor0=2 near=1: n=3 floor_crc=42d476cd
+   log calls=3: move_point_near_party(280360,403704,1) move_point_near_party(280360,403704,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=0 ang=5 flag=0 nfloor0=300 near=2: n=300 floor_crc=5c94de3f
+   log calls=8: move_point_near_party(280459,403761,1) move_step_vector(49152,5) move_can_stand_at(280459,403761,400) move_point_near_party(280459,403761,1) move_step_vector(49152,5) move_can_stand_at(280459,403761,400) move_point_near_party(280459,403761,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=0 ang=42 flag=1 nfloor0=2 near=0: n=3 floor_crc=f6f2cad6
+   log calls=2: move_point_near_party(280558,403818,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=0 ang=79 flag=1 nfloor0=2 near=1: n=3 floor_crc=80fafda2
+   log calls=5: move_point_near_party(280657,403875,1) move_step_vector(49152,79) move_can_stand_at(280657,403875,400) move_point_near_party(280657,403875,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=0 ang=116 flag=0 nfloor0=2 near=2: n=3 floor_crc=c76667aa
+   log calls=8: move_point_near_party(280756,403932,1) move_step_vector(49152,116) move_can_stand_at(280756,403932,400) move_point_near_party(280756,403932,1) move_step_vector(49152,116) move_can_stand_at(280756,403932,400) move_point_near_party(280756,403932,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=0 ang=153 flag=0 nfloor0=2 near=0: n=3 floor_crc=adf4aa50
+   log calls=2: move_point_near_party(280855,403989,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=0 ang=190 flag=1 nfloor0=2 near=1: n=3 floor_crc=4b7d050b
+   log calls=5: move_point_near_party(280954,404046,1) move_step_vector(49152,190) move_can_stand_at(280954,404046,400) move_point_near_party(280954,404046,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=0 ang=227 flag=1 nfloor0=2 near=2: n=3 floor_crc=d5784076
+   log calls=8: move_point_near_party(281053,404103,1) move_step_vector(49152,227) move_can_stand_at(281053,404103,400) move_point_near_party(281053,404103,1) move_step_vector(49152,227) move_can_stand_at(281053,404103,400) move_point_near_party(281053,404103,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=0 ang=264 flag=0 nfloor0=300 near=0: n=300 floor_crc=a4a6fe30
+   log calls=2: move_point_near_party(281152,404160,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=0 ang=301 flag=0 nfloor0=2 near=1: n=3 floor_crc=b0c673ef
+   log calls=5: move_point_near_party(281251,404217,1) move_step_vector(49152,301) move_can_stand_at(281251,404217,400) move_point_near_party(281251,404217,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=0 ang=338 flag=1 nfloor0=2 near=2: n=3 floor_crc=61f500e8
+   log calls=8: move_point_near_party(281350,404274,1) move_step_vector(49152,338) move_can_stand_at(281350,404274,400) move_point_near_party(281350,404274,1) move_step_vector(49152,338) move_can_stand_at(281350,404274,400) move_point_near_party(281350,404274,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=0 ang=15 flag=1 nfloor0=2 near=0: n=3 floor_crc=b83c050c
+   log calls=2: move_point_near_party(281449,404331,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=0 ang=52 flag=0 nfloor0=2 near=1: n=3 floor_crc=e7b4e87d
+   log calls=5: move_point_near_party(281548,404388,1) move_step_vector(49152,52) move_can_stand_at(281548,404388,400) move_point_near_party(281548,404388,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=0 ang=89 flag=0 nfloor0=2 near=2: n=3 floor_crc=0f1395c8
+   log calls=2: move_point_near_party(281647,404445,1) snd_sfx_queue(1001,255,1,3)
+launch it=23 who=2 ang=126 flag=1 nfloor0=2 near=0: n=3 floor_crc=2ed9a39e
+   log calls=2: move_point_near_party(281746,404502,0) snd_sfx_queue(1001,255,1,3)
+launch it=24 who=2 ang=163 flag=1 nfloor0=300 near=1: n=300 floor_crc=6cb0fe4e
+   log calls=5: move_point_near_party(281845,404559,1) move_step_vector(49152,163) move_can_stand_at(281845,404559,400) move_point_near_party(281845,404559,0) snd_sfx_queue(1001,255,1,3)
+launch it=25 who=2 ang=200 flag=0 nfloor0=2 near=2: n=3 floor_crc=c35a303e
+   log calls=8: move_point_near_party(281944,404616,1) move_step_vector(49152,200) move_can_stand_at(281944,404616,400) move_point_near_party(281944,404616,1) move_step_vector(49152,200) move_can_stand_at(281944,404616,400) move_point_near_party(281944,404616,0) snd_sfx_queue(1001,255,1,3)
+launch it=2a who=2 ang=237 flag=0 nfloor0=2 near=0: n=3 floor_crc=477c0f05
+   log calls=2: move_point_near_party(282043,404673,0) snd_sfx_queue(1001,255,1,3)
+launch it=57 who=2 ang=274 flag=1 nfloor0=2 near=1: n=3 floor_crc=a4dfbd2a
+   log calls=3: move_point_near_party(282142,404730,1) move_point_near_party(282142,404730,0) snd_sfx_queue(1001,255,1,3)
+launch it=59 who=2 ang=311 flag=1 nfloor0=2 near=2: n=3 floor_crc=00c9e82a
+   log calls=8: move_point_near_party(282241,404787,1) move_step_vector(49152,311) move_can_stand_at(282241,404787,400) move_point_near_party(282241,404787,1) move_step_vector(49152,311) move_can_stand_at(282241,404787,400) move_point_near_party(282241,404787,0) snd_sfx_queue(1001,255,1,3)
+launch it=65 who=2 ang=348 flag=0 nfloor0=2 near=0: n=3 floor_crc=482d3600
+   log calls=2: move_point_near_party(282340,404844,0) snd_sfx_queue(1001,255,1,3)
+launch it=69 who=2 ang=25 flag=0 nfloor0=2 near=1: n=3 floor_crc=743cdbd9
+   log calls=5: move_point_near_party(282439,404901,1) move_step_vector(49152,25) move_can_stand_at(282439,404901,400) move_point_near_party(282439,404901,0) snd_sfx_queue(1001,255,1,3)
+launch it=100 who=2 ang=62 flag=1 nfloor0=300 near=2: n=300 floor_crc=57a587e1
+   log calls=8: move_point_near_party(282538,404958,1) move_step_vector(49152,62) move_can_stand_at(282538,404958,400) move_point_near_party(282538,404958,1) move_step_vector(49152,62) move_can_stand_at(282538,404958,400) move_point_near_party(282538,404958,0) snd_sfx_queue(1001,255,1,3)
+launch it=101 who=2 ang=99 flag=1 nfloor0=2 near=0: n=3 floor_crc=faff4861
+   log calls=2: move_point_near_party(282637,405015,0) snd_sfx_queue(1001,255,1,3)
+launch it=f4 who=2 ang=136 flag=0 nfloor0=2 near=1: n=3 floor_crc=0e4201d1
+   log calls=5: move_point_near_party(282736,405072,1) move_step_vector(49152,136) move_can_stand_at(282736,405072,400) move_point_near_party(282736,405072,0) snd_sfx_queue(1001,255,1,3)
+launch it=f7 who=2 ang=173 flag=0 nfloor0=2 near=2: n=3 floor_crc=9de8a738
+   log calls=8: move_point_near_party(282835,405129,1) move_step_vector(49152,173) move_can_stand_at(282835,405129,400) move_point_near_party(282835,405129,1) move_step_vector(49152,173) move_can_stand_at(282835,405129,400) move_point_near_party(282835,405129,0) snd_sfx_queue(1001,255,1,3)
+launch it=f8 who=2 ang=210 flag=1 nfloor0=2 near=0: n=3 floor_crc=595f0891
+   log calls=2: move_point_near_party(282934,405186,0) snd_sfx_queue(1001,255,1,3)
+launch it=41 who=2 ang=247 flag=1 nfloor0=2 near=1: n=3 floor_crc=6ee0e70f
+   log calls=5: move_point_near_party(283033,405243,1) move_step_vector(49152,247) move_can_stand_at(283033,405243,400) move_point_near_party(283033,405243,0) snd_sfx_queue(1001,255,1,3)
+launch it=58 who=2 ang=284 flag=0 nfloor0=2 near=2: n=3 floor_crc=e621ad7a
+   log calls=8: move_point_near_party(283132,405300,1) move_step_vector(49152,284) move_can_stand_at(283132,405300,400) move_point_near_party(283132,405300,1) move_step_vector(49152,284) move_can_stand_at(283132,405300,400) move_point_near_party(283132,405300,0) snd_sfx_queue(1001,255,1,3)
+launch it=5a who=2 ang=321 flag=0 nfloor0=300 near=0: n=300 floor_crc=c7f2a73e
+   log calls=2: move_point_near_party(283231,405357,0) snd_sfx_queue(1001,255,1,3)
+launch it=40 who=2 ang=358 flag=1 nfloor0=2 near=1: n=3 floor_crc=289be941
+   log calls=5: move_point_near_party(283330,405414,1) move_step_vector(49152,358) move_can_stand_at(283330,405414,400) move_point_near_party(283330,405414,0) snd_sfx_queue(1001,255,1,3)
+launch it=12c who=2 ang=35 flag=1 nfloor0=2 near=2: n=3 floor_crc=9bc17f65
+   log calls=2: move_point_near_party(283429,405471,1) snd_sfx_queue(1001,255,1,3)
+launch sweep crc=05404fcf
+throw k=0 facing=0 dir=128 -> n=2 item=36 dirfield=0 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=1 facing=61 dir=29 -> n=2 item=36 dirfield=94 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=2 facing=122 dir=58 -> n=2 item=36 dirfield=145 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=3 facing=183 dir=128 -> n=2 item=36 dirfield=183 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=4 facing=244 dir=116 -> n=2 item=36 dirfield=248 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=5 facing=305 dir=145 -> n=2 item=36 dirfield=300 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=6 facing=6 dir=128 -> n=2 item=36 dirfield=6 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=7 facing=67 dir=203 -> n=2 item=36 dirfield=42 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=8 facing=128 dir=232 -> n=2 item=36 dirfield=94 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=9 facing=189 dir=128 -> n=2 item=36 dirfield=189 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=10 facing=250 dir=34 -> n=2 item=36 dirfield=281 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=11 facing=311 dir=63 -> n=2 item=36 dirfield=332 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=12 facing=12 dir=128 -> n=2 item=36 dirfield=12 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=13 facing=73 dir=121 -> n=2 item=36 dirfield=75 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=14 facing=134 dir=150 -> n=2 item=36 dirfield=127 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=15 facing=195 dir=128 -> n=2 item=36 dirfield=195 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=16 facing=256 dir=208 -> n=2 item=36 dirfield=230 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=17 facing=317 dir=237 -> n=2 item=36 dirfield=281 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=18 facing=18 dir=128 -> n=2 item=36 dirfield=18 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=19 facing=79 dir=39 -> n=2 item=36 dirfield=108 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=20 facing=140 dir=68 -> n=2 item=36 dirfield=160 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=21 facing=201 dir=128 -> n=2 item=36 dirfield=201 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=22 facing=262 dir=126 -> n=2 item=36 dirfield=262 flag=0
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+throw k=23 facing=323 dir=155 -> n=2 item=36 dirfield=314 flag=1
+   log calls=2: move_point_near_party(475937,332340,0) snd_sfx_queue(1001,255,1,3)
+step type=41 flag=0 timer=0 busy=0 st=0 stand=0 hit=0 wall=0 ret=0: row=00031800 col=00052800 dir=100 s=0 type=41 timer=0 bits=0009 lo=1 face=1 mid=0 busy=0 side=0 owner=0 st=0
+   log calls=0
+step type=41 flag=0 timer=0 busy=1 st=1 stand=1 hit=0 wall=1 ret=0: row=00031800 col=00052800 dir=190 s=0 type=41 timer=0 bits=4c09 lo=1 face=1 mid=0 busy=0 side=1 owner=1 st=1
+   log calls=0
+step type=41 flag=0 timer=6 busy=1 st=0 stand=0 hit=1 wall=0 ret=0: row=00041800 col=0004a800 dir=100 s=164 type=41 timer=6 bits=0209 lo=1 face=1 mid=0 busy=1 side=0 owner=0 st=0
+   log calls=3: move_step_vector(49152,100) move_can_stand_at(268288,305152,400) missile_hit_monsters(0)
+step type=41 flag=1 timer=0 busy=0 st=1 stand=1 hit=1 wall=1 ret=0: row=00031800 col=00052800 dir=190 s=0 type=41 timer=0 bits=4c09 lo=1 face=1 mid=0 busy=0 side=1 owner=1 st=1
+   log calls=0
+step type=41 flag=1 timer=6 busy=0 st=0 stand=1 hit=0 wall=0 ret=0: row=00041800 col=0005a800 dir=100 s=165 type=41 timer=6 bits=0409 lo=1 face=1 mid=0 busy=0 side=1 owner=0 st=0
+   log calls=2: move_step_vector(49152,100) move_can_stand_at(268288,370688,400)
+step type=41 flag=1 timer=6 busy=1 st=2 stand=0 hit=0 wall=1 ret=1: row=00041800 col=0004a800 dir=280 s=164 type=41 timer=6 bits=9009 lo=1 face=1 mid=0 busy=0 side=0 owner=2 st=2
+   log calls=6: move_step_vector(49152,280) move_can_stand_at(268288,305152,400) missile_hit_party(0) missile_hit_monsters(0) party_break_invisibility(2) missile_launch(8,0,-1,268288,305152)
+step type=41 sweep crc=65fcaf3b
+step type=57 flag=0 timer=0 busy=1 st=0 stand=1 hit=1 wall=0 ret=1: row=00031800 col=00052800 dir=100 s=0 type=57 timer=0 bits=0c09 lo=1 face=1 mid=0 busy=0 side=1 owner=1 st=0
+   log calls=1: party_set_slot_identified(1,14,1)
+step type=57 flag=0 timer=0 busy=0 st=2 stand=0 hit=1 wall=1 ret=0: row=00041800 col=0004a800 dir=100 s=164 type=57 timer=0 bits=1a31 lo=1 face=6 mid=0 busy=1 side=0 owner=3 st=0
+   log calls=2: move_step_vector(49152,280) move_can_stand_at(268288,305152,400)
+step type=57 flag=1 timer=0 busy=0 st=1 stand=0 hit=0 wall=0 ret=0: row=00031800 col=00052800 dir=10 s=0 type=57 timer=0 bits=1201 lo=1 face=0 mid=0 busy=1 side=0 owner=2 st=0
+   log calls=0
+step type=57 flag=1 timer=0 busy=1 st=2 stand=1 hit=0 wall=1 ret=0: row=00031800 col=00052800 dir=100 s=0 type=57 timer=0 bits=1e31 lo=1 face=6 mid=0 busy=1 side=1 owner=3 st=0
+   log calls=0
+step type=57 flag=1 timer=6 busy=1 st=1 stand=0 hit=1 wall=0 ret=0: row=00041800 col=0004a800 dir=190 s=164 type=57 timer=6 bits=5209 lo=1 face=1 mid=0 busy=1 side=0 owner=2 st=1
+   log calls=3: move_step_vector(49152,190) move_can_stand_at(268288,305152,400) missile_hit_monsters(0)
+step type=57 sweep crc=2a620acd
+step type=58 flag=0 timer=0 busy=0 st=2 stand=1 hit=1 wall=1 ret=0: row=00031800 col=00052800 dir=280 s=0 type=58 timer=0 bits=8409 lo=1 face=1 mid=0 busy=0 side=1 owner=0 st=2
+   log calls=0
+step type=58 flag=0 timer=6 busy=0 st=1 stand=1 hit=0 wall=0 ret=0: row=00041800 col=0005a800 dir=190 s=165 type=58 timer=6 bits=5c09 lo=1 face=1 mid=0 busy=0 side=1 owner=3 st=1
+   log calls=2: move_step_vector(49152,190) move_can_stand_at(268288,370688,400)
+step type=58 flag=1 timer=0 busy=0 st=0 stand=0 hit=0 wall=1 ret=0: row=00031800 col=00052800 dir=100 s=0 type=58 timer=0 bits=1009 lo=1 face=1 mid=0 busy=0 side=0 owner=2 st=0
+   log calls=0
+step type=58 flag=1 timer=0 busy=1 st=1 stand=1 hit=1 wall=0 ret=0: row=00031800 col=00052800 dir=190 s=0 type=58 timer=0 bits=5c09 lo=1 face=1 mid=0 busy=0 side=1 owner=3 st=1
+   log calls=0
+step type=58 flag=1 timer=6 busy=1 st=0 stand=0 hit=1 wall=1 ret=0: row=00041800 col=0004a800 dir=100 s=164 type=58 timer=6 bits=1209 lo=1 face=1 mid=0 busy=1 side=0 owner=2 st=0
+   log calls=4: move_step_vector(49152,100) move_can_stand_at(268288,305152,400) missile_hit_party(0) missile_hit_monsters(0)
+step type=58 sweep crc=89bcc043
+step type=59 flag=0 timer=0 busy=0 st=2 stand=0 hit=0 wall=0 ret=0: row=00031800 col=00052800 dir=100 s=0 type=59 timer=0 bits=0a31 lo=1 face=6 mid=0 busy=1 side=0 owner=1 st=0
+   log calls=0
+step type=59 flag=0 timer=6 busy=0 st=0 stand=1 hit=0 wall=1 ret=1: row=00041800 col=0005a800 dir=100 s=165 type=59 timer=6 bits=1c09 lo=1 face=1 mid=0 busy=0 side=1 owner=3 st=0
+   log calls=3: move_step_vector(49152,100) move_can_stand_at(268288,370688,400) party_set_slot_identified(3,14,1)
+step type=59 flag=0 timer=6 busy=1 st=2 stand=0 hit=1 wall=0 ret=0: row=00041800 col=0004a800 dir=280 s=164 type=59 timer=6 bits=8a09 lo=1 face=1 mid=0 busy=1 side=0 owner=1 st=2
+   log calls=3: move_step_vector(49152,280) move_can_stand_at(268288,305152,400) missile_hit_monsters(0)
+step type=59 flag=1 timer=0 busy=1 st=0 stand=1 hit=1 wall=1 ret=1: row=00031800 col=00052800 dir=100 s=0 type=59 timer=0 bits=1c09 lo=1 face=1 mid=0 busy=0 side=1 owner=3 st=0
+   log calls=1: party_set_slot_identified(3,14,1)
+step type=59 flag=1 timer=0 busy=0 st=2 stand=1 hit=0 wall=0 ret=0: row=00041800 col=0005a800 dir=100 s=165 type=59 timer=0 bits=0e31 lo=1 face=6 mid=0 busy=1 side=1 owner=1 st=0
+   log calls=2: move_step_vector(49152,280) move_can_stand_at(268288,370688,400)
+step type=59 sweep crc=c4d81688
+step type=5a flag=0 timer=0 busy=0 st=1 stand=0 hit=0 wall=1 ret=0: row=00031800 col=00052800 dir=190 s=0 type=5a timer=0 bits=4809 lo=1 face=1 mid=0 busy=0 side=0 owner=1 st=1
+   log calls=0
+step type=5a flag=0 timer=0 busy=1 st=2 stand=1 hit=1 wall=0 ret=0: row=00031800 col=00052800 dir=280 s=0 type=5a timer=0 bits=9409 lo=1 face=1 mid=0 busy=0 side=1 owner=2 st=2
+   log calls=0
+step type=5a flag=0 timer=6 busy=1 st=1 stand=0 hit=1 wall=1 ret=0: row=00041800 col=0004a800 dir=190 s=164 type=5a timer=6 bits=4a09 lo=1 face=1 mid=0 busy=1 side=0 owner=1 st=1
+   log calls=3: move_step_vector(49152,190) move_can_stand_at(268288,305152,400) missile_hit_monsters(0)
+step type=5a flag=1 timer=0 busy=1 st=0 stand=0 hit=0 wall=0 ret=0: row=00031800 col=00052800 dir=100 s=0 type=5a timer=0 bits=0009 lo=1 face=1 mid=0 busy=0 side=0 owner=0 st=0
+   log calls=0
+step type=5a flag=1 timer=6 busy=0 st=1 stand=1 hit=0 wall=1 ret=0: row=00041800 col=0005a800 dir=190 s=165 type=5a timer=6 bits=4c09 lo=1 face=1 mid=0 busy=0 side=1 owner=1 st=1
+   log calls=2: move_step_vector(49152,190) move_can_stand_at(268288,370688,400)
+step type=5a sweep crc=675f429c
+step type=20 flag=0 timer=0 busy=0 st=0 stand=0 hit=1 wall=0 ret=0: row=00031800 col=00052800 dir=100 s=0 type=20 timer=0 bits=0809 lo=1 face=1 mid=0 busy=0 side=0 owner=1 st=0
+   log calls=0
+step type=20 flag=0 timer=0 busy=1 st=1 stand=1 hit=1 wall=1 ret=0: row=00031800 col=00052800 dir=190 s=0 type=20 timer=0 bits=5409 lo=1 face=1 mid=0 busy=0 side=1 owner=2 st=1
+   log calls=0
+step type=20 flag=0 timer=6 busy=1 st=0 stand=1 hit=0 wall=0 ret=0: row=00041800 col=0005a800 dir=100 s=165 type=20 timer=6 bits=0e09 lo=1 face=1 mid=0 busy=1 side=1 owner=1 st=0
+   log calls=2: move_step_vector(49152,100) move_can_stand_at(268288,370688,400)
+step type=20 flag=1 timer=0 busy=0 st=2 stand=0 hit=0 wall=1 ret=0: row=00031800 col=00052800 dir=280 s=0 type=20 timer=0 bits=9809 lo=1 face=1 mid=0 busy=0 side=0 owner=3 st=2
+   log calls=0
+step type=20 flag=1 timer=6 busy=0 st=0 stand=1 hit=1 wall=0 ret=0: row=00041800 col=0005a800 dir=100 s=165 type=20 timer=6 bits=0c09 lo=1 face=1 mid=0 busy=0 side=1 owner=1 st=0
+   log calls=2: move_step_vector(49152,100) move_can_stand_at(268288,370688,400)
+step type=20 flag=1 timer=6 busy=1 st=2 stand=0 hit=1 wall=1 ret=0: row=00041800 col=0004a800 dir=280 s=164 type=20 timer=6 bits=9a09 lo=1 face=1 mid=0 busy=1 side=0 owner=3 st=2
+   log calls=4: move_step_vector(49152,280) move_can_stand_at(268288,305152,400) missile_hit_party(0) missile_hit_monsters(0)
+step type=20 sweep crc=794cc986
+step cases=1152 all=cc1402d0
+stubs reached:
+PASSED

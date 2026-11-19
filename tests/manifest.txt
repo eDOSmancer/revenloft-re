@@ -65,3 +65,8 @@ mon1      2     unit/t_mon1.c     link=m2af90 stubs timeout=60
 ldr1      2     unit/t_ldr1.c     link=m26810 stubs timeout=60
 lev1      2     unit/t_lev1.c     link=m270ac,unit/f_lev1.c stubs timeout=100
 story1   2     unit/t_story1.c   link=m2c0c0 stubs timeout=60
+gfx       2     unit/t_gfx.c      link=m390d0 stubs
+snd       2     unit/t_snd.c      link=fix/snd_alias.asm,m37d20,m38210 stubs
+spanel    2     unit/t_spanel.c   link=m32e40 stubs timeout=120
+items2    2     unit/t_items2.c   link=m33df0 stubs timeout=120
+inter     2     unit/t_inter.c    link=m307e8 stubs timeout=120
