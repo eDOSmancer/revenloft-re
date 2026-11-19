@@ -47,3 +47,4 @@ mlib2 1,2 unit/t_mlib2.c link=a39922,m43aa0 stubs
 dlg1      2     unit/t_dlg1.c     link=m23f70,unit/f_dlg.c stubs timeout=60
 dlg2      2     unit/t_dlg2.c     link=m23f70,unit/f_dlg.c stubs timeout=60
 cine      2     unit/t_cine.c     link=m231dc,unit/f_cine.c stubs timeout=60
+inv1      2     unit/t_inv1.c     link=m1eee0,unit/f_inv.c stubs timeout=60
