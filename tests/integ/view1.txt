@@ -1,0 +1,948 @@
+# CODE.2 3D view and world step on real levels (docs/REFACTOR.md 6.4 steps 3.6, 3.7, 3.9): the game started as in
+# levels1 (CHARS of chars1, two start-up clicks); then on levels 0, 1 and 19 (loaded by the game's own level_enter)
+# the party is placed (g_party_x / g_party_y at a cell centre, g_party_facing) at positions chosen so that a door at
+# distance 1, 2 and 3, a door frame, a grating, an illusion wall, an object wall, the four kinds of corner, the map
+# border (from the cell next to it, looking along / into it), the open map edge (rays leaving the map) and a cell ON
+# the map edge are in view (each feature where the level has it; positions picked from the level data by a host-side
+# scan, the notes name the cell).  Per position, observed separately:
+#   view_cast alone: the 256 column records (crc .cols), g_ray_max_depth, the map's bit 6 "in view" plane (bits 40),
+#   bit 10 "seen" plane (bits 400; it accumulates over the positions of a level) and all other map bits (bits fbbf:
+#   unchanged by the cast, changed only by the world step inside the frame): count and CRC of the masked words;
+#   view_render_frame (generator pinned with srand before each frame; the frame also runs world_step, docs 3.3):
+#   the page drawn to (CRCs of its four planes), the draw list and its counts, the column records again.
+# The helpers fk_v_* (tests/fake/view/view_fk.c, linked into this run only) call the void game functions and print
+# the bit planes and the drawn page; the result lines follow the `note` line of their position in DUMP.TXT.
+# Textured floor and ceiling (g_opt_floors / g_opt_ceiling = 1) everywhere; on level 19 three positions also with the
+# flat fills.  A few positions are repeated with the facing turned by 17 degrees (rays off the grid axes).
+# Then the world step alone on level 0 (pinned generator): monsters, fixtures, missiles, floor items, map and the
+# moving-door count after 1, 5, 20 and 50 calls of world_step; and "step and render": 10 frames of view_render_frame
+# at one position, then the same objects and the call fk_v_drawn
+# The positions only reach what these levels contain; the synthetic unit tests cast and floor cover the arms these
+# do not (see their headers).
+# reaches: level_enter view_cast view_draw_walls view_render_frame world_step view_build_plane_table view_draw_textured_plane view_fill_floor view_fill_ceiling
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+note ---- level 0 (45 x 44)
+call level_enter 0
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+note L0.door1 cell 10,25 facing 90
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+call fk_v_cast
+crc L0.door1.cols g_view_columns 7168
+val L0.door1.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.door1.dcount g_view_draw_count 4
+crc L0.door1.dlist g_view_draw_list 17600
+crc L0.door1.cols2 g_view_columns 7168
+note L0.door1.r17 cell 10,25 facing 107
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 107
+call fk_v_cast
+crc L0.door1.r17.cols g_view_columns 7168
+val L0.door1.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.door1.r17.dcount g_view_draw_count 4
+crc L0.door1.r17.dlist g_view_draw_list 17600
+crc L0.door1.r17.cols2 g_view_columns 7168
+note L0.door2 cell 20,25 facing 180
+set g_party_x 4 0x148000
+set g_party_y 4 0x198000
+set g_party_facing 4 180
+call fk_v_cast
+crc L0.door2.cols g_view_columns 7168
+val L0.door2.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.door2.dcount g_view_draw_count 4
+crc L0.door2.dlist g_view_draw_list 17600
+crc L0.door2.cols2 g_view_columns 7168
+note L0.door3 cell 20,28 facing 180
+set g_party_x 4 0x148000
+set g_party_y 4 0x1c8000
+set g_party_facing 4 180
+call fk_v_cast
+crc L0.door3.cols g_view_columns 7168
+val L0.door3.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.door3.dcount g_view_draw_count 4
+crc L0.door3.dlist g_view_draw_list 17600
+crc L0.door3.cols2 g_view_columns 7168
+note L0.frame cell 39,28 facing 180
+set g_party_x 4 0x278000
+set g_party_y 4 0x1c8000
+set g_party_facing 4 180
+call fk_v_cast
+crc L0.frame.cols g_view_columns 7168
+val L0.frame.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.frame.dcount g_view_draw_count 4
+crc L0.frame.dlist g_view_draw_list 17600
+crc L0.frame.cols2 g_view_columns 7168
+note L0.illusion cell 3,14 facing 0
+set g_party_x 4 0x38000
+set g_party_y 4 0xe8000
+set g_party_facing 4 0
+call fk_v_cast
+crc L0.illusion.cols g_view_columns 7168
+val L0.illusion.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.illusion.dcount g_view_draw_count 4
+crc L0.illusion.dlist g_view_draw_list 17600
+crc L0.illusion.cols2 g_view_columns 7168
+note L0.object cell 24,21 facing 270
+set g_party_x 4 0x188000
+set g_party_y 4 0x158000
+set g_party_facing 4 270
+call fk_v_cast
+crc L0.object.cols g_view_columns 7168
+val L0.object.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.object.dcount g_view_draw_count 4
+crc L0.object.dlist g_view_draw_list 17600
+crc L0.object.cols2 g_view_columns 7168
+note L0.corner45 cell 10,26 facing 45
+set g_party_x 4 0xa8000
+set g_party_y 4 0x1a8000
+set g_party_facing 4 45
+call fk_v_cast
+crc L0.corner45.cols g_view_columns 7168
+val L0.corner45.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.corner45.dcount g_view_draw_count 4
+crc L0.corner45.dlist g_view_draw_list 17600
+crc L0.corner45.cols2 g_view_columns 7168
+note L0.corner135 cell 37,25 facing 135
+set g_party_x 4 0x258000
+set g_party_y 4 0x198000
+set g_party_facing 4 135
+call fk_v_cast
+crc L0.corner135.cols g_view_columns 7168
+val L0.corner135.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.corner135.dcount g_view_draw_count 4
+crc L0.corner135.dlist g_view_draw_list 17600
+crc L0.corner135.cols2 g_view_columns 7168
+note L0.corner135.r17 cell 37,25 facing 152
+set g_party_x 4 0x258000
+set g_party_y 4 0x198000
+set g_party_facing 4 152
+call fk_v_cast
+crc L0.corner135.r17.cols g_view_columns 7168
+val L0.corner135.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.corner135.r17.dcount g_view_draw_count 4
+crc L0.corner135.r17.dlist g_view_draw_list 17600
+crc L0.corner135.r17.cols2 g_view_columns 7168
+note L0.corner225 cell 14,24 facing 225
+set g_party_x 4 0xe8000
+set g_party_y 4 0x188000
+set g_party_facing 4 225
+call fk_v_cast
+crc L0.corner225.cols g_view_columns 7168
+val L0.corner225.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.corner225.dcount g_view_draw_count 4
+crc L0.corner225.dlist g_view_draw_list 17600
+crc L0.corner225.cols2 g_view_columns 7168
+note L0.corner315 cell 8,25 facing 315
+set g_party_x 4 0x88000
+set g_party_y 4 0x198000
+set g_party_facing 4 315
+call fk_v_cast
+crc L0.corner315.cols g_view_columns 7168
+val L0.corner315.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.corner315.dcount g_view_draw_count 4
+crc L0.corner315.dlist g_view_draw_list 17600
+crc L0.corner315.cols2 g_view_columns 7168
+note L0.border cell 43,13 facing 270
+set g_party_x 4 0x2b8000
+set g_party_y 4 0xd8000
+set g_party_facing 4 270
+call fk_v_cast
+crc L0.border.cols g_view_columns 7168
+val L0.border.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.border.dcount g_view_draw_count 4
+crc L0.border.dlist g_view_draw_list 17600
+crc L0.border.cols2 g_view_columns 7168
+note L0.border.r17 cell 43,13 facing 287
+set g_party_x 4 0x2b8000
+set g_party_y 4 0xd8000
+set g_party_facing 4 287
+call fk_v_cast
+crc L0.border.r17.cols g_view_columns 7168
+val L0.border.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.border.r17.dcount g_view_draw_count 4
+crc L0.border.r17.dlist g_view_draw_list 17600
+crc L0.border.r17.cols2 g_view_columns 7168
+note L0.edge1 cell 43,5 facing 270
+set g_party_x 4 0x2b8000
+set g_party_y 4 0x58000
+set g_party_facing 4 270
+call fk_v_cast
+crc L0.edge1.cols g_view_columns 7168
+val L0.edge1.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.edge1.dcount g_view_draw_count 4
+crc L0.edge1.dlist g_view_draw_list 17600
+crc L0.edge1.cols2 g_view_columns 7168
+note L0.edge3 cell 39,11 facing 270
+set g_party_x 4 0x278000
+set g_party_y 4 0xb8000
+set g_party_facing 4 270
+call fk_v_cast
+crc L0.edge3.cols g_view_columns 7168
+val L0.edge3.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.edge3.dcount g_view_draw_count 4
+crc L0.edge3.dlist g_view_draw_list 17600
+crc L0.edge3.cols2 g_view_columns 7168
+note L0.onedge cell 0,27 facing 270
+set g_party_x 4 0x8000
+set g_party_y 4 0x1b8000
+set g_party_facing 4 270
+call fk_v_cast
+crc L0.onedge.cols g_view_columns 7168
+val L0.onedge.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L0.onedge.dcount g_view_draw_count 4
+crc L0.onedge.dlist g_view_draw_list 17600
+crc L0.onedge.cols2 g_view_columns 7168
+note ---- level 1 (29 x 33)
+call level_enter 1
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+note L1.door1 cell 19,15 facing 270
+set g_party_x 4 0x138000
+set g_party_y 4 0xf8000
+set g_party_facing 4 270
+call fk_v_cast
+crc L1.door1.cols g_view_columns 7168
+val L1.door1.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.door1.dcount g_view_draw_count 4
+crc L1.door1.dlist g_view_draw_list 17600
+crc L1.door1.cols2 g_view_columns 7168
+note L1.door1.r17 cell 19,15 facing 287
+set g_party_x 4 0x138000
+set g_party_y 4 0xf8000
+set g_party_facing 4 287
+call fk_v_cast
+crc L1.door1.r17.cols g_view_columns 7168
+val L1.door1.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.door1.r17.dcount g_view_draw_count 4
+crc L1.door1.r17.dlist g_view_draw_list 17600
+crc L1.door1.r17.cols2 g_view_columns 7168
+note L1.door2 cell 26,12 facing 180
+set g_party_x 4 0x1a8000
+set g_party_y 4 0xc8000
+set g_party_facing 4 180
+call fk_v_cast
+crc L1.door2.cols g_view_columns 7168
+val L1.door2.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.door2.dcount g_view_draw_count 4
+crc L1.door2.dlist g_view_draw_list 17600
+crc L1.door2.cols2 g_view_columns 7168
+note L1.door3 cell 26,11 facing 90
+set g_party_x 4 0x1a8000
+set g_party_y 4 0xb8000
+set g_party_facing 4 90
+call fk_v_cast
+crc L1.door3.cols g_view_columns 7168
+val L1.door3.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.door3.dcount g_view_draw_count 4
+crc L1.door3.dlist g_view_draw_list 17600
+crc L1.door3.cols2 g_view_columns 7168
+note L1.grate cell 1,14 facing 180
+set g_party_x 4 0x18000
+set g_party_y 4 0xe8000
+set g_party_facing 4 180
+call fk_v_cast
+crc L1.grate.cols g_view_columns 7168
+val L1.grate.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.grate.dcount g_view_draw_count 4
+crc L1.grate.dlist g_view_draw_list 17600
+crc L1.grate.cols2 g_view_columns 7168
+note L1.corner45 cell 10,14 facing 45
+set g_party_x 4 0xa8000
+set g_party_y 4 0xe8000
+set g_party_facing 4 45
+call fk_v_cast
+crc L1.corner45.cols g_view_columns 7168
+val L1.corner45.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.corner45.dcount g_view_draw_count 4
+crc L1.corner45.dlist g_view_draw_list 17600
+crc L1.corner45.cols2 g_view_columns 7168
+note L1.corner135 cell 10,16 facing 135
+set g_party_x 4 0xa8000
+set g_party_y 4 0x108000
+set g_party_facing 4 135
+call fk_v_cast
+crc L1.corner135.cols g_view_columns 7168
+val L1.corner135.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.corner135.dcount g_view_draw_count 4
+crc L1.corner135.dlist g_view_draw_list 17600
+crc L1.corner135.cols2 g_view_columns 7168
+note L1.corner135.r17 cell 10,16 facing 152
+set g_party_x 4 0xa8000
+set g_party_y 4 0x108000
+set g_party_facing 4 152
+call fk_v_cast
+crc L1.corner135.r17.cols g_view_columns 7168
+val L1.corner135.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.corner135.r17.dcount g_view_draw_count 4
+crc L1.corner135.r17.dlist g_view_draw_list 17600
+crc L1.corner135.r17.cols2 g_view_columns 7168
+note L1.corner225 cell 19,11 facing 225
+set g_party_x 4 0x138000
+set g_party_y 4 0xb8000
+set g_party_facing 4 225
+call fk_v_cast
+crc L1.corner225.cols g_view_columns 7168
+val L1.corner225.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.corner225.dcount g_view_draw_count 4
+crc L1.corner225.dlist g_view_draw_list 17600
+crc L1.corner225.cols2 g_view_columns 7168
+note L1.corner315 cell 23,9 facing 315
+set g_party_x 4 0x178000
+set g_party_y 4 0x98000
+set g_party_facing 4 315
+call fk_v_cast
+crc L1.corner315.cols g_view_columns 7168
+val L1.corner315.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.corner315.dcount g_view_draw_count 4
+crc L1.corner315.dlist g_view_draw_list 17600
+crc L1.corner315.cols2 g_view_columns 7168
+note L1.border cell 27,18 facing 270
+set g_party_x 4 0x1b8000
+set g_party_y 4 0x128000
+set g_party_facing 4 270
+call fk_v_cast
+crc L1.border.cols g_view_columns 7168
+val L1.border.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.border.dcount g_view_draw_count 4
+crc L1.border.dlist g_view_draw_list 17600
+crc L1.border.cols2 g_view_columns 7168
+note L1.border.r17 cell 27,18 facing 287
+set g_party_x 4 0x1b8000
+set g_party_y 4 0x128000
+set g_party_facing 4 287
+call fk_v_cast
+crc L1.border.r17.cols g_view_columns 7168
+val L1.border.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.border.r17.dcount g_view_draw_count 4
+crc L1.border.r17.dlist g_view_draw_list 17600
+crc L1.border.r17.cols2 g_view_columns 7168
+note L1.edge3 cell 1,26 facing 0
+set g_party_x 4 0x18000
+set g_party_y 4 0x1a8000
+set g_party_facing 4 0
+call fk_v_cast
+crc L1.edge3.cols g_view_columns 7168
+val L1.edge3.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.edge3.dcount g_view_draw_count 4
+crc L1.edge3.dlist g_view_draw_list 17600
+crc L1.edge3.cols2 g_view_columns 7168
+note L1.onedge cell 0,23 facing 270
+set g_party_x 4 0x8000
+set g_party_y 4 0x178000
+set g_party_facing 4 270
+call fk_v_cast
+crc L1.onedge.cols g_view_columns 7168
+val L1.onedge.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L1.onedge.dcount g_view_draw_count 4
+crc L1.onedge.dlist g_view_draw_list 17600
+crc L1.onedge.cols2 g_view_columns 7168
+note ---- level 19 (10 x 15)
+call level_enter 19
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+note L19.door1 cell 3,8 facing 180
+set g_party_x 4 0x38000
+set g_party_y 4 0x88000
+set g_party_facing 4 180
+call fk_v_cast
+crc L19.door1.cols g_view_columns 7168
+val L19.door1.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.door1.dcount g_view_draw_count 4
+crc L19.door1.dlist g_view_draw_list 17600
+crc L19.door1.cols2 g_view_columns 7168
+note L19.door1.r17 cell 3,8 facing 197
+set g_party_x 4 0x38000
+set g_party_y 4 0x88000
+set g_party_facing 4 197
+call fk_v_cast
+crc L19.door1.r17.cols g_view_columns 7168
+val L19.door1.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.door1.r17.dcount g_view_draw_count 4
+crc L19.door1.r17.dlist g_view_draw_list 17600
+crc L19.door1.r17.cols2 g_view_columns 7168
+note L19.door2 cell 5,8 facing 270
+set g_party_x 4 0x58000
+set g_party_y 4 0x88000
+set g_party_facing 4 270
+call fk_v_cast
+crc L19.door2.cols g_view_columns 7168
+val L19.door2.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.door2.dcount g_view_draw_count 4
+crc L19.door2.dlist g_view_draw_list 17600
+crc L19.door2.cols2 g_view_columns 7168
+note L19.door3 cell 2,4 facing 180
+set g_party_x 4 0x28000
+set g_party_y 4 0x48000
+set g_party_facing 4 180
+call fk_v_cast
+crc L19.door3.cols g_view_columns 7168
+val L19.door3.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.door3.dcount g_view_draw_count 4
+crc L19.door3.dlist g_view_draw_list 17600
+crc L19.door3.cols2 g_view_columns 7168
+note L19.frame cell 3,4 facing 270
+set g_party_x 4 0x38000
+set g_party_y 4 0x48000
+set g_party_facing 4 270
+call fk_v_cast
+crc L19.frame.cols g_view_columns 7168
+val L19.frame.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.frame.dcount g_view_draw_count 4
+crc L19.frame.dlist g_view_draw_list 17600
+crc L19.frame.cols2 g_view_columns 7168
+note L19.object cell 3,9 facing 0
+set g_party_x 4 0x38000
+set g_party_y 4 0x98000
+set g_party_facing 4 0
+call fk_v_cast
+crc L19.object.cols g_view_columns 7168
+val L19.object.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.object.dcount g_view_draw_count 4
+crc L19.object.dlist g_view_draw_list 17600
+crc L19.object.cols2 g_view_columns 7168
+note L19.corner45 cell 5,10 facing 45
+set g_party_x 4 0x58000
+set g_party_y 4 0xa8000
+set g_party_facing 4 45
+call fk_v_cast
+crc L19.corner45.cols g_view_columns 7168
+val L19.corner45.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.corner45.dcount g_view_draw_count 4
+crc L19.corner45.dlist g_view_draw_list 17600
+crc L19.corner45.cols2 g_view_columns 7168
+note L19.corner135 cell 5,8 facing 135
+set g_party_x 4 0x58000
+set g_party_y 4 0x88000
+set g_party_facing 4 135
+call fk_v_cast
+crc L19.corner135.cols g_view_columns 7168
+val L19.corner135.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.corner135.dcount g_view_draw_count 4
+crc L19.corner135.dlist g_view_draw_list 17600
+crc L19.corner135.cols2 g_view_columns 7168
+note L19.corner135.r17 cell 5,8 facing 152
+set g_party_x 4 0x58000
+set g_party_y 4 0x88000
+set g_party_facing 4 152
+call fk_v_cast
+crc L19.corner135.r17.cols g_view_columns 7168
+val L19.corner135.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.corner135.r17.dcount g_view_draw_count 4
+crc L19.corner135.r17.dlist g_view_draw_list 17600
+crc L19.corner135.r17.cols2 g_view_columns 7168
+note L19.corner225 cell 3,8 facing 225
+set g_party_x 4 0x38000
+set g_party_y 4 0x88000
+set g_party_facing 4 225
+call fk_v_cast
+crc L19.corner225.cols g_view_columns 7168
+val L19.corner225.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.corner225.dcount g_view_draw_count 4
+crc L19.corner225.dlist g_view_draw_list 17600
+crc L19.corner225.cols2 g_view_columns 7168
+note L19.corner315 cell 6,10 facing 315
+set g_party_x 4 0x68000
+set g_party_y 4 0xa8000
+set g_party_facing 4 315
+call fk_v_cast
+crc L19.corner315.cols g_view_columns 7168
+val L19.corner315.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.corner315.dcount g_view_draw_count 4
+crc L19.corner315.dlist g_view_draw_list 17600
+crc L19.corner315.cols2 g_view_columns 7168
+note L19.border cell 1,8 facing 90
+set g_party_x 4 0x18000
+set g_party_y 4 0x88000
+set g_party_facing 4 90
+call fk_v_cast
+crc L19.border.cols g_view_columns 7168
+val L19.border.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.border.dcount g_view_draw_count 4
+crc L19.border.dlist g_view_draw_list 17600
+crc L19.border.cols2 g_view_columns 7168
+note L19.border.r17 cell 1,8 facing 107
+set g_party_x 4 0x18000
+set g_party_y 4 0x88000
+set g_party_facing 4 107
+call fk_v_cast
+crc L19.border.r17.cols g_view_columns 7168
+val L19.border.r17.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.border.r17.dcount g_view_draw_count 4
+crc L19.border.r17.dlist g_view_draw_list 17600
+crc L19.border.r17.cols2 g_view_columns 7168
+note L19.edge1 cell 1,5 facing 90
+set g_party_x 4 0x18000
+set g_party_y 4 0x58000
+set g_party_facing 4 90
+call fk_v_cast
+crc L19.edge1.cols g_view_columns 7168
+val L19.edge1.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.edge1.dcount g_view_draw_count 4
+crc L19.edge1.dlist g_view_draw_list 17600
+crc L19.edge1.cols2 g_view_columns 7168
+note L19.edge3 cell 3,6 facing 90
+set g_party_x 4 0x38000
+set g_party_y 4 0x68000
+set g_party_facing 4 90
+call fk_v_cast
+crc L19.edge3.cols g_view_columns 7168
+val L19.edge3.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.edge3.dcount g_view_draw_count 4
+crc L19.edge3.dlist g_view_draw_list 17600
+crc L19.edge3.cols2 g_view_columns 7168
+note L19.onedge cell 0,11 facing 270
+set g_party_x 4 0x8000
+set g_party_y 4 0xb8000
+set g_party_facing 4 270
+call fk_v_cast
+crc L19.onedge.cols g_view_columns 7168
+val L19.onedge.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.onedge.dcount g_view_draw_count 4
+crc L19.onedge.dlist g_view_draw_list 17600
+crc L19.onedge.cols2 g_view_columns 7168
+set g_opt_floors 1 0
+set g_opt_ceiling 1 0
+note L19.door1.flat cell 3,8 facing 180
+set g_party_x 4 0x38000
+set g_party_y 4 0x88000
+set g_party_facing 4 180
+call fk_v_cast
+crc L19.door1.flat.cols g_view_columns 7168
+val L19.door1.flat.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.door1.flat.dcount g_view_draw_count 4
+crc L19.door1.flat.dlist g_view_draw_list 17600
+crc L19.door1.flat.cols2 g_view_columns 7168
+note L19.object.flat cell 3,9 facing 0
+set g_party_x 4 0x38000
+set g_party_y 4 0x98000
+set g_party_facing 4 0
+call fk_v_cast
+crc L19.object.flat.cols g_view_columns 7168
+val L19.object.flat.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.object.flat.dcount g_view_draw_count 4
+crc L19.object.flat.dlist g_view_draw_list 17600
+crc L19.object.flat.cols2 g_view_columns 7168
+note L19.border.flat cell 1,8 facing 90
+set g_party_x 4 0x18000
+set g_party_y 4 0x88000
+set g_party_facing 4 90
+call fk_v_cast
+crc L19.border.flat.cols g_view_columns 7168
+val L19.border.flat.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+crc L19.border.flat.dcount g_view_draw_count 4
+crc L19.border.flat.dlist g_view_draw_list 17600
+crc L19.border.flat.cols2 g_view_columns 7168
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+
+note ---- world step alone, level 0
+call level_enter 0
+frames 1
+srand 99
+call fk_v_step
+crc ws1.monsters g_monsters 2200
+crc ws1.fixtures g_fixtures 9900
+crc ws1.missiles g_missiles 3300
+crc ws1.items g_floor_items 6600
+crc ws1.map g_level_map 32768
+val ws1.doors_moving g_doors_moving 1
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+crc ws5.monsters g_monsters 2200
+crc ws5.fixtures g_fixtures 9900
+crc ws5.missiles g_missiles 3300
+crc ws5.items g_floor_items 6600
+crc ws5.map g_level_map 32768
+val ws5.doors_moving g_doors_moving 1
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+crc ws20.monsters g_monsters 2200
+crc ws20.fixtures g_fixtures 9900
+crc ws20.missiles g_missiles 3300
+crc ws20.items g_floor_items 6600
+crc ws20.map g_level_map 32768
+val ws20.doors_moving g_doors_moving 1
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+call fk_v_step
+crc ws50.monsters g_monsters 2200
+crc ws50.fixtures g_fixtures 9900
+crc ws50.missiles g_missiles 3300
+crc ws50.items g_floor_items 6600
+crc ws50.map g_level_map 32768
+val ws50.doors_moving g_doors_moving 1
+note ---- step and render: 10 frames at one position, level 0
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 7
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+call fk_v_frame
+crc sr10.monsters g_monsters 2200
+crc sr10.fixtures g_fixtures 9900
+crc sr10.missiles g_missiles 3300
+crc sr10.items g_floor_items 6600
+crc sr10.map g_level_map 32768
+call fk_v_drawn
+crc sr10.dlist g_view_draw_list 17600
+dump
+call exit 77
