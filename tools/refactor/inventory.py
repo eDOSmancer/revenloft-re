@@ -34,7 +34,9 @@ def order(prog):
 def readmap(prog):
     """symbols {name: (seg, off, module)}, per segment sorted [(off, name, module)], segment table"""
     syms = {}; segs = {1: [], 2: []}; mod = None; table = []
-    for l in open(os.path.join(ROOT, 'build', prog, 'link', 'CODE.MAP'), errors='replace'):
+    mp = os.path.join(ROOT, 'build', prog, 'link', 'CODE.MAP')
+    if not os.path.exists(mp): mp = os.path.join(ROOT, 'build', 'ref', 'src', 'build', prog, 'link', 'CODE.MAP')   # phase 3: the reference's (same layout)
+    for l in open(mp, errors='replace'):
         m = re.match(r'Module: (\S+?)\.OBJ', l)
         if m: mod = m.group(1).lower(); continue
         m = re.match(r'(000[12]):([0-9a-f]{8})[*+]?\s+(\S+)', l)

@@ -13,7 +13,7 @@ An object is listed if a handler-context function and a main-context function re
 heuristic (assignment, ++/--, compound assignment to the name; a `mov`/`inc`/`or`... with the name as destination in
 assembler).  step = "single" for a scalar of at most 4 bytes (one store or one read-modify-write instruction on this
 CPU; an interrupt cannot fall inside it), "multi" for arrays, records and anything larger."""
-import sys, os, re, csv, collections
+import sys, os, re, csv, collections, bisect
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import inventory as I
 ROOTS = {'CODE1': dict(timer=['LAB_00017f5c'], keyboard=['FUN_000180bc'], mouse=['FUN_00016104']),
          'CODE2': dict(timer=['LAB_00040708'], keyboard=['LAB_000408f8'], mouse=['FUN_00037894'])}
@@ -33,8 +33,53 @@ for prog in I.PROGS:
             for name, line, nl, body, b0, b1 in funs: bodies[(prog, name)] = ('c', body)
         elif kind == 'asm' and mod != 'xib':
             for name, line, nl, body in I.asmfile(os.path.join(I.ROOT, 'src', prog, mod + '.asm'))[0]: bodies[(prog, name)] = ('asm', body)
+def phase3_functions(prog, known, G):
+    """functions made in phase 3 (from step 3.2a: the logic halves of the handlers): the C functions of the @modular
+    regions of prog whose names the inventory (the original modules' fragments) does not have, read with the original
+    names, as records like the inventory's; a call of one is found by its name (it has no FUN_ token), also in the
+    bodies of the original functions (the shells that call it)"""
+    sys.path.insert(0, os.path.join(I.ROOT, 'tools')); import fragments, names, tempfile
+    tr = names.translator(prog); recs = []; incmac = {}
+    for h in sorted(os.listdir(os.path.join(I.ROOT, 'include'))): I.macros(I.strip(open(os.path.join(I.ROOT, 'include', h), errors='replace').read())[0], incmac)
+    syms, segs, table = I.readmap(prog)                              # the data objects of the map, as the inventory finds them
+    dbase = next(int(m.group(1), 16) - o for o, nm, _ in segs[2] for m in [re.match(r'DAT_([0-9a-f]{8})$', nm)] if m)
+    bss0 = dbase + next(o for nm, s_, o, z in table if nm == '_BSS'); dend = dbase + max(o + z for nm, s_, o, z in table if s_ == 2)
+    daddr = [dbase + o for o, _, _ in segs[2]]
+    def owner(a):
+        k = bisect.bisect_right(daddr, a) - 1
+        if k < 0 or not dbase <= a < dend: return None
+        o, nm, mod = segs[2][k]
+        if (prog, nm) not in G:
+            G[(prog, nm)] = dict(prog=prog, object=nm, addr='%08x' % (dbase + o), size=(daddr[k + 1] if k + 1 < len(daddr) else dend) - dbase - o,
+                                 seg='bss' if dbase + o >= bss0 else 'data', owner=mod, users=collections.defaultdict(set))
+        return nm
+    for f in fragments.source_files():
+        if not f.endswith('.c') or not any(r.kind == 'modular' and prog in r.progs() for r in fragments.regions(f)): continue
+        with tempfile.NamedTemporaryFile('w', suffix='.c', delete=False) as t: t.write(tr(f, fragments.modular_text(prog, f)))
+        try: funs, mac = I.cfile(t.name, incmac)[:2]       # the whole text the modular build compiles: its macros count
+        finally: os.unlink(t.name)
+        for name, line, nl, body, b0, b1 in funs:
+            if name in known: continue
+            globs = sorted(t for t in I.expand(set(re.findall(r'\b\w+\b', body)), mac) if I.GLOB.match(t))
+            objs = {}
+            for t in globs:
+                a = int(I.ADDR.search(t).group(1), 16)
+                o = owner(a)
+                if o: objs[o] = (o,)
+            recs.append(dict(prog=prog, module='phase3:' + f, kind='c', name=name, calls=[], globs=globs, objs=objs, body=body))
+    new = {r['name'] for r in recs}
+    for r in recs: r['calls'] = sorted(t for t in set(re.findall(r'\b\w+\b', r['body'])) if (re.match(r'_?FUN_[0-9a-f]{8}$', t) or t in new) and t != r['name'])
+    return recs, new
+
 for prog in I.PROGS:
     fs = {r['name']: r for r in allF if r['prog'] == prog}
+    p3, p3names = phase3_functions(prog, set(fs), G)
+    for r in p3: fs[r['name']] = r; bodies[(prog, r['name'])] = ('c', r['body'])
+    for n, r in list(fs.items()):                                    # calls of the new functions from the original ones
+        if r['module'].startswith('phase3:'): continue
+        extra = p3names & set(re.findall(r'\b\w+\b', bodies.get((prog, n), ('c', ''))[1]))
+        if extra: r['calls'] = sorted(set(r['calls']) | extra)
+    if p3: print('%s: phase 3 functions (@modular regions): %s' % (prog, ' '.join(sorted(p3names))))
     def closure(roots, cut=()):
         seen = set(roots); todo = list(roots)
         while todo:
@@ -43,6 +88,12 @@ for prog in I.PROGS:
         return seen
     H = {h: closure(r, CUT[prog] if h == 'mouse' else ()) for h, r in ROOTS[prog].items()}
     allroots = [x for r in ROOTS[prog].values() for x in r]
+    # the logic half a phase 3 split took out of a root (handler) counts as the root: the main side reaches the roots
+    # only through the install routines (the address of the handler), and a root is not counted on the main side
+    todo = list(allroots)
+    while todo:
+        for c in fs[todo.pop()]['calls']:
+            if c in p3names and c not in allroots: allroots.append(c); todo.append(c)
     main = closure(['main'])
     def writes(fn, tokens):
         kind, body = bodies.get((prog, fn), ('c', ''))

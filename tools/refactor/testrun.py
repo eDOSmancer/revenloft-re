@@ -35,7 +35,9 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               selects the objects: --config=exact (default; CONFIG=... in the environment, make test
                               CONFIG=modular) links the original module objects that hold the file's fragments,
                               build/<PROG>/cc/*.OBJ; modular the file's own object and the definitions objects of
-                              its modules, build/modular/<PROG>/cc/*.OBJ - link_objects below),
+                              its modules, build/modular/<PROG>/cc/*.OBJ - link_objects below; in modular,
+                              an object of a file made in phase 3 that defines a symbol the linked game objects
+                              import is linked too: the logic half split out of a linked handler follows it),
                               a test-side C file (*.c: fakes, compiled like the driver) or an assembler fixture
                               (*.asm, WASM 10.0a), paths relative to tests/
               stubs           generate STUBS.C for every symbol the linked module objects import and nothing linked
@@ -140,7 +142,10 @@ def link_objects(item, prog, replacing=False):
         return [(m, m) for m in mods]
     if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
     mods = fragments.file_modules(f, P)
-    if not mods: return []                                   # a file of the other program (twin tests name both)
+    if not mods:
+        if CONFIG == 'modular' and P in fragments.file_progs(f):    # a file made in phase 3 (no fragments): its own object
+            return [(o, None) for o, k, src in _objects_txt(prog) if src == [f]]
+        return []                                            # a file of the other program (twin tests name both)
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
@@ -155,6 +160,13 @@ def link_objects(item, prog, replacing=False):
             g = src[0]
             if g != f and g in frs and (g.endswith('_data.c') or fragments.whole_module(g, P) == m): out.append((o, m))
     return list(dict.fromkeys(out))
+
+def phase3_objects(prog):
+    """[(object, source file)] of the modular link whose source file was made in phase 3 (it holds no fragment of
+    either program: only @modular regions)"""
+    import fragments
+    return [(o, src[0]) for o, k, src in _objects_txt(prog)
+            if k == 'c' and len(src) == 1 and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
 
 # ---------------------------------------------------------------- configuration and manifest
 def config():
@@ -356,6 +368,20 @@ def prepare(t, prog, cfg, root, libs):
                 files.append(base + '.OBJ')
             continue
         files.append(base + '.OBJ')
+    if CONFIG == 'modular':
+        # code that phase 3 moved out of a linked function into a file of its own (the logic half of a handler) goes
+        # with it: a phase 3 object that defines a symbol the linked game objects import is linked as well (the
+        # manifest names only what the reference has, so it cannot name such a file)
+        p3 = [(o, names(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'))[0]) for o, f in phase3_objects(prog)]
+        while True:
+            pub_, ext_ = set(), set()
+            for o, m in modobjs:
+                a, b = names(os.path.join(d, o.upper() + '.OBJ')); pub_ |= a; ext_ |= set(b)
+            add = [o for o, pub in p3 if o.upper() + '.OBJ' not in files and pub & (ext_ - pub_)]
+            if not add: break
+            for o in add:
+                shutil.copy(os.path.join(bdir(prog), 'cc', o.upper() + '.OBJ'), os.path.join(d, o.upper() + '.OBJ'))
+                modobjs.append((o, None)); files.append(o.upper() + '.OBJ')
     # stubs, stub table, regions
     have = libpublics(prog, cfg, libs) | asmpub; want = []
     for s in srcs + [open(os.path.join(TESTS, 't.c')).read()]: have |= defined_in_source(s)
