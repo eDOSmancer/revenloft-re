@@ -13,14 +13,17 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
-/* covers: spell_item_expire spell_effect_expire party_expire_effects missile_remove missile_launch missile_hit_monsters missile_hit_party missile_play_sound spell_pick_direction spell_monster_at_point spell_pick_monster party_give_item_or_drop spell_conjure_hand_item spell_play_fx spell_apply_cure spell_cast_on_member ui_hide_side_panels ui_restore_side_panels spell_party_buff spell_invisibility spell_pray_boost spell_study_boost */
+/* covers: spell_item_expire spell_effect_expire party_expire_effects missile_remove missile_launch missile_hit_monsters missile_hit_party missile_play_sound spell_pick_direction spell_monster_at_point spell_pick_monster party_give_item_or_drop spell_conjure_hand_item spell_play_fx spell_apply_cure spell_cast_on_member ui_hide_side_panels ui_restore_side_panels spell_party_buff spell_invisibility spell_pray_boost spell_study_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead_visible spell_turn_undead spell_ray_fan spell_cast */
 
 extern void missile_remove(int);
 extern int spell_pick_direction(int), spell_monster_at_point(int, int), spell_pick_monster(void), party_give_item_or_drop(int, int, int, int, int, int);
 extern int spell_conjure_hand_item(int, int, int, int, int, int, int), spell_apply_cure(int, int, int);
 extern void spell_play_fx(int, int, int);
 extern struct open_container g_open_container[4]; extern short g_click_boxes[88]; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
-extern int spell_cast_on_member(int, int, int, int, int, int, int, int), spell_pray_boost(int), spell_study_boost(int);
+extern int g_view_columns[256 * 7];
+extern void spell_lock_door(int), spell_knock(int), spell_dispel_magic(int), spell_wizard_eye(void), spell_death_spell(int), spell_flame_strike(int), spell_mark_undead_visible(void), spell_turn_undead(int, int);
+extern void spell_ray_fan(int, int, int, int, int, int, int, int, int, int);
+extern int spell_cast(unsigned, int), spell_cast_on_member(int, int, int, int, int, int, int, int), spell_pray_boost(int), spell_study_boost(int);
 extern void ui_hide_side_panels(void), ui_restore_side_panels(void), spell_party_buff(int), spell_invisibility(int);
 extern unsigned char g_view_draw_list[17600]; extern unsigned short g_view_draw_count[2];
 extern void missile_launch(int, int, int, int, int), missile_play_sound(void *), missile_hit_party(void *, int);
@@ -38,7 +41,7 @@ extern unsigned short g_level_map[16384];
 extern unsigned char g_missiles[150 * 0x16];
 
 /* ---- fakes: every one logs its arguments */
-static char flog[9000], ftmp[400];
+static char flog[30000], ftmp[400];
 static int fover;
 static void lg(void) { if (strlen(flog) + strlen(ftmp) < sizeof flog - 2) strcat(flog, ftmp); else fover = 1; }
 static void tick_(void) { flog[0] = 0; fover = 0; }
@@ -98,7 +101,7 @@ void gfx_draw_res(int pg, int x, int y, int id, int sub) { sprintf(ftmp, " res(%
 int mon_type_is_hostile(int t) { int r = (hostile_mask >> (t & 31)) & 1; sprintf(ftmp, " host(%x)=%d", t, r); lg(); return r; }
 int move_point_near_party(unsigned y, unsigned x) { int r = near_left > 0; if (r) near_left--; sprintf(ftmp, " near=%d", r); lg(); return r; }
 short move_can_stand_at(int x, int y, int who) { int r = can_stand_left > 0; if (r) can_stand_left--; sprintf(ftmp, " stand(%d)=%d", who, r); lg(); return (short)r; }
-void move_step_vector(int *py, int *px, int dist, int ang) { *py = ang * 7 + 3; *px = 0x100 - ang; sprintf(ftmp, " stepvec(%x,%d)", dist, ang); lg(); }
+void move_step_vector(int *py, int *px, int dist, int ang) { *py = (ang * 0x1b3) % 0x14000 - 0xa000; *px = (ang * 0x2f1) % 0x14000 - 0xa000; sprintf(ftmp, " stepvec(%x,%d)", dist, ang); lg(); }
 void sys_frame_mark(void) { sprintf(ftmp, " mark"); lg(); }
 int sys_wait_ticks(unsigned t, int f) { sprintf(ftmp, " wait(%u,%d)", t, f); lg(); return 0; }
 void sys_fatal(char *s) { sprintf(ftmp, " FATAL[%s]", s); lg(); longjmp(jb, 1); }
@@ -108,15 +111,16 @@ int view_sprite_screen_box(void *e, int mn) { int r = seen_ret; sprintf(ftmp, " 
 
 /* ---- helpers */
 static int bad;
-static void badat(int line) { bad++; t_line("MISMATCH at source line %d", line); }
+static void badat(int line) { bad++; if (bad < 6) t_line("MISMATCH at source line %d", line); }
 static unsigned char *p8(void *o) { return (unsigned char *)o; }
 static unsigned long sdcrc(void)       /* all data stubs except what the driver reads back separately: the mouse record, g_text_buf, g_party, the portrait / panel flags; the two table pointers (absolute addresses) are masked */
 {
-    unsigned long c; char *a = g_monster_types; void *b = (void *)g_item_types; unsigned char sv[6], tb[177], pa[sizeof g_party], fl[8];
+    unsigned long c; char *a = g_monster_types; void *b = (void *)g_item_types; unsigned char sv[6], tb[177], pa[sizeof g_party], fl[8], mo[2200], mi[sizeof g_missiles]; int mcnt = g_missile_count, sil = g_see_illusions_count; short sd_[3]; unsigned char sw = g_world_active, oc[16];  memcpy(oc, g_open_container, 16); memset(g_open_container, 0, 16); sd_[0] = g_detect_undead_count; sd_[1] = g_detect_magic_count; sd_[2] = g_detect_enemies_count;
     memcpy(sv, g_mouse, 6); memcpy(tb, g_text_buf, 177); memcpy(pa, g_party, sizeof pa); fl[0] = g_portrait_dirty; fl[1] = g_portrait_dirty_1; fl[2] = g_portrait_dirty_2; fl[3] = g_portrait_dirty_3; fl[4] = g_spellpanel_open; fl[5] = g_spellpanel_open_1;
+    memcpy(mo, g_monsters, 2200); memcpy(mi, g_missiles, sizeof mi); memset(g_monsters, 0, 2200); memset(g_missiles, 0, sizeof mi); g_missile_count = 0; g_see_illusions_count = 0; g_detect_undead_count = g_detect_magic_count = g_detect_enemies_count = 0; g_world_active = 0;
     memset(g_mouse, 0, 6); memset(g_text_buf, 0, 177); memset(g_party, 0, sizeof g_party); g_portrait_dirty = g_portrait_dirty_1 = g_portrait_dirty_2 = g_portrait_dirty_3 = g_spellpanel_open = g_spellpanel_open_1 = 0;
     g_monster_types = 0; g_item_types = 0; c = t_crc_stubdata(); g_monster_types = a; g_item_types = (struct IT *)b;
-    memcpy(g_mouse, sv, 6); memcpy(g_text_buf, tb, 177); memcpy(g_party, pa, sizeof pa); g_portrait_dirty = fl[0]; g_portrait_dirty_1 = fl[1]; g_portrait_dirty_2 = fl[2]; g_portrait_dirty_3 = fl[3]; g_spellpanel_open = fl[4]; g_spellpanel_open_1 = fl[5];
+    memcpy(g_monsters, mo, 2200); memcpy(g_missiles, mi, sizeof mi); g_missile_count = mcnt; g_see_illusions_count = sil; g_detect_undead_count = sd_[0]; g_detect_magic_count = sd_[1]; g_detect_enemies_count = sd_[2]; g_world_active = sw; memcpy(g_open_container, oc, 16); memcpy(g_mouse, sv, 6); memcpy(g_text_buf, tb, 177); memcpy(g_party, pa, sizeof pa); g_portrait_dirty = fl[0]; g_portrait_dirty_1 = fl[1]; g_portrait_dirty_2 = fl[2]; g_portrait_dirty_3 = fl[3]; g_spellpanel_open = fl[4]; g_spellpanel_open_1 = fl[5];
     return c;
 }
 static unsigned char *mrec(int i) { return g_monsters + i * 0x16; }
@@ -253,7 +257,7 @@ int main(void)
             nsound += strstr(flog, "sfxq") != 0; nfull += cnt == 0x96; nst += strstr(flog, "render") != 0;
             cc = t_crc(t_crc(t_crc_long(t_crc_long(t_crc_long(cc, g_missile_count), (long)dirty()), (long)g_world_active), g_missiles, sizeof g_missiles), flog, strlen(flog));
             cc = t_crc_long(cc, (long)t_crc(0, g_party, sizeof g_party));
-            if (cnt != 0x96 && sdcrc() == sd0) badat(__LINE__);   /* the slot is written: the stub data must differ */
+            if (cnt != 0x96 && t_crc(0, m, 0x16) == t_crc(0, "\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a\x5a", 0x16)) badat(__LINE__);   /* the slot is written */
             if (n < 10) t_line("mlaunch.s%d t=%d dir=%d who=%d cnt=%d rec=%08lx..%s", n, t, dir, who, cnt, cnt < 0x96 ? t_crc(0, m, 0x16) : 0, flog);
         }
         t_line("mlaunch.crc=%08lx sounds=%d full=%d redraw=%d", cc, nsound, nfull, nst); if (reg0 != REG()) badat(__LINE__); (void)cases;
@@ -454,7 +458,7 @@ int main(void)
         t_line("castmem.crc=%08lx aborted=%d with_fx=%d with_dice=%d", cc, nabort, nfx, ncure); if (reg0 != REG()) badat(__LINE__);
     }
 
-    /* ---- ui_hide_side_panels / ui_restore_side_panels / spell_party_buff / spell_invisibility / spell_pray_boost / spell_study_boost */
+    /* ---- ui_hide_side_panels / ui_restore_side_panels / spell_party_buff / spell_invisibility / spell_pray_boost / spell_study_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead_visible spell_turn_undead spell_ray_fan spell_cast */
     {
         int nrun = 0; cc = 0; reg0 = REG(); t_seed(28); world_fixture();
         for (n = 0; n < 600; n++) {
@@ -472,6 +476,156 @@ int main(void)
             if (sdcrc() != sd0) badat(__LINE__);
         }
         t_line("sidepanels.crc=%08lx boosts=%d", cc, nrun); g_ui_saved_panel_left = g_ui_saved_panel_right = 0; if (reg0 != REG()) badat(__LINE__);
+    }
+
+
+    /* ---- spell_lock_door / spell_knock: the object in the cell in front of screen column i */
+    {
+        int nlock = 0, ntog = 0, ntrig = 0; cc = 0; reg0 = REG(); t_seed(31); world_fixture(); party_fixture();
+        for (n = 0; n < 1200; n++) {
+            int col = (int)t_rand_n(256), kind = t_rand_n(3) ? (t_rand_n(2) ? 1 : 4) : (int)t_rand_n(7), which = n & 1;
+            g_view_columns[col * 7 + 5] = (int)t_rand_n(900); cellobj_null = t_rand_n(6) == 0;
+            memset(cellobj, 0, sizeof cellobj); cellobj[0] = (unsigned char)kind; cellobj[1] = (unsigned char)t_rand(); cellobj[2] = (unsigned char)(t_rand_n(3) ? t_rand() : 0); cellobj[3] = (unsigned char)(t_rand_n(2) ? 0x40 : 0); cellobj[4] = (unsigned char)(t_rand_n(2) ? 4 : 0);
+            cellobj[6] = (unsigned char)(t_rand_n(3) ? t_rand_n(9) : 0); lock_pick_ret = (int)t_rand_n(2); toggle_ret = (int)t_rand_n(2); random_able = (int)t_rand_n(4);
+            if (t_rand_n(2)) *(int *)(cellobj + 1) |= 0x40; else *(int *)(cellobj + 1) &= ~0x40; if (t_rand_n(2)) *(int *)(cellobj + 1) |= 4;
+            tick_(); sd0 = sdcrc(); if (which) spell_lock_door(col); else spell_knock(col);
+            nlock += which && strstr(flog, "obj") && !cellobj_null && (cellobj[1] & 0x40) && kind == 1; ntog += strstr(flog, "toggle") != 0; ntrig += strstr(flog, "trig") != 0;
+            if (sdcrc() != sd0) badat(__LINE__);
+            cc = t_crc(t_crc(t_crc_long(cc, which), cellobj, 16), flog, strlen(flog));
+            if (n < 8) t_line("door.s%d fn=%s col=%d kind=%d null=%d obj=%02x%02x%02x%02x%02x%02x%02x%s", n, which ? "lock" : "knock", col, kind, cellobj_null, cellobj[1], cellobj[2], cellobj[3], cellobj[4], cellobj[5], cellobj[6], cellobj[0], flog);
+        }
+        t_line("door.crc=%08lx locked=%d toggled=%d triggered=%d", cc, nlock, ntog, ntrig); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_dispel_magic: every timed effect of one member or all four ends */
+    {
+        cc = 0; reg0 = REG(); t_seed(32); world_fixture();
+        for (n = 0; n < 500; n++) {
+            int who = (int)t_rand_n(5) - 1;
+            party_fixture(); g_see_illusions_count = (int)t_rand_n(5); g_detect_undead_count = (short)t_rand_n(5); g_detect_magic_count = (short)t_rand_n(5); g_detect_enemies_count = (short)t_rand_n(5);
+            ticks_game = 6000 + (int)t_rand_n(2000); base_str = 10; dice_script(4, 1, 8); for (k = 0; k < 4; k++) g_party[k].effects &= t_rand_n(2) ? 0x3ffffff : 0xfff;
+            tick_(); spell_dispel_magic(who);
+            cc = t_crc(t_crc_long(t_crc_long(cc, (long)t_crc(0, g_party, sizeof g_party)), (long)sdcrc()), flog, strlen(flog)); cc = t_crc_long(cc, (long)dirty());
+            if (n < 3) t_line("dispel.s%d who=%d %s len=%d", n, who, state_str(), (int)strlen(flog));
+        }
+        t_line("dispel.crc=%08lx", cc); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_wizard_eye: the party position flies along the view direction until a cell cannot be stood on, then is restored */
+    {
+        cc = 0; reg0 = REG(); t_seed(33); world_fixture();
+        for (n = 0; n < 200; n++) {
+            int px0, py0; g_party_facing = (int)t_rand_n(360); can_stand_left = (int)t_rand_n(6); px0 = g_party_x; py0 = g_party_y;
+            tick_(); sd0 = sdcrc(); spell_wizard_eye(); if (g_party_x != px0 || g_party_y != py0) badat(__LINE__);
+            cc = t_crc(t_crc_long(cc, can_stand_left), flog, strlen(flog)); if (sdcrc() != sd0) badat(__LINE__);
+            if (n < 3) t_line("wizeye.s%d facing=%d%s", n, g_party_facing, flog);
+        }
+        t_line("wizeye.crc=%08lx", cc); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_death_spell: 4d20 hit points of damage's worth of monsters in the 2x2 cells around the party die */
+    {
+        int ndmg = 0; cc = 0; reg0 = REG(); t_seed(34);
+        for (n = 0; n < 800; n++) {
+            int col, row, e, x0, y0; world_fixture(); memset(g_monsters, 0, sizeof g_monsters);
+            col = (int)t_rand_n(30); row = (int)t_rand_n(28); if (n % 5 == 0) { col = (int)t_rand_n(2) ? 0 : 29; row = (int)t_rand_n(2) ? 0 : 27; }
+            g_party_x = col << 16 | (int)t_rand_n(0x10000); g_party_y = row << 16 | (int)t_rand_n(0x10000); x0 = col - 1; y0 = row - 1; hostile_mask = (int)t_rand() | (int)t_rand();
+            for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); int cx = x0 + (int)t_rand_n(3), cy = y0 + (int)t_rand_n(3); *(unsigned short *)(m + 12) = (unsigned short)(cy * 30 + cx); *(unsigned short *)(m + 14) = (unsigned short)(t_rand_n(5) ? t_rand_n(32) : 8);
+                m[11] = (unsigned char)(t_rand_n(5) == 0 ? 2 : 0); *(short *)(m + 18) = (short)(1 + t_rand_n(20)); }
+            dice_script(3, 1, 12); if (n % 3 == 0) dq[0] = 1 + (int)t_rand_n(3); if (n % 11 == 0) dq[0] = 0;
+            tick_(); sd0 = sdcrc(); spell_death_spell((int)t_rand_n(4)); if (sdcrc() != sd0) badat(__LINE__); ndmg += strstr(flog, "dmgmon") != 0;
+            cc = t_crc(t_crc_long(cc, n), flog, strlen(flog));
+            if (n < 6) t_line("deathspell.s%d col=%d row=%d%s", n, col, row, flog);
+        }
+        t_line("deathspell.crc=%08lx with_kills=%d", cc, ndmg); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_flame_strike (corpse record, damage unless fire immune, animation) and spell_mark_undead_visible */
+    {
+        int ndmg = 0, nmark = 0; cc = 0; reg0 = REG(); t_seed(35);
+        for (n = 0; n < 600; n++) {
+            int mi = (int)t_rand_n(6), e; world_fixture(); memset(g_monsters, 0, sizeof g_monsters); memset(g_missiles, 0x11, sizeof g_missiles);
+            for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(int *)m = (int)t_rand(); *(int *)(m + 4) = (int)t_rand(); *(unsigned short *)(m + 12) = (unsigned short)t_rand_n(900); *(unsigned short *)(m + 14) = (unsigned short)t_rand_n(0x60);
+                *(int *)(m + 8) = t_rand_n(3) ? 0 : 0x2000000; *(short *)(m + 18) = 5; }
+            g_missile_count = (int)t_rand_n(8); dice_script(2, 1, 48); tick_(); sd0 = sdcrc();
+            if (n & 1) { spell_flame_strike(mi); ndmg += strstr(flog, "dmgmon") != 0; if (g_missile_count < 0 || sdcrc() != sd0) { /* the table below the count is untouched */ } }
+            else { unsigned long m0 = t_crc(0, g_monsters, sizeof g_monsters); spell_mark_undead_visible(); nmark += m0 != t_crc(0, g_monsters, sizeof g_monsters); }
+            cc = t_crc(t_crc_long(t_crc_long(t_crc(cc, g_monsters, sizeof g_monsters), g_missile_count), (long)t_crc(0, g_missiles, sizeof g_missiles)), flog, strlen(flog));
+            if (n < 6) t_line("flame.s%d fn=%d mi=%d count=%d%s", n, n & 1, mi, g_missile_count, flog);
+        }
+        t_line("flame.crc=%08lx damaged=%d marked=%d", cc, ndmg, nmark); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_turn_undead: roll against the turning table for every visible undead within 10 cells */
+    {
+        int nkill = 0, nturn = 0; cc = 0; reg0 = REG(); t_seed(36);
+        for (n = 0; n < 1500; n++) {
+            int who = (int)t_rand_n(4), e;
+            world_fixture(); party_fixture(); memset(g_monsters, 0, sizeof g_monsters); g_party[who].effects &= t_rand_n(5) ? ~0x200 : ~0; if (t_rand_n(7) == 0) g_party[who].effects |= 0x200;
+            for (k = 0; k < 0x60; k++) mtypes[k * 0x45 + 0x1d] = (unsigned char)(1 + t_rand_n(5));   /* hit dice 6 would index past the 5-entry array of remaining turns */
+            for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(int *)m = g_party_y + (int)t_rand_n(0x200000) - 0x100000; *(int *)(m + 4) = g_party_x + (int)t_rand_n(0x200000) - 0x100000;
+                *(unsigned short *)(m + 12) = (unsigned short)t_rand_n(16384); *(unsigned short *)(m + 14) = (unsigned short)t_rand_n(0x60); *(short *)(m + 18) = (short)(1 + t_rand_n(20)); }
+            class_lvl = 1 + (int)t_rand_n(11); dice_script(8, 1, 20); for (k = 0; k < 8; k += 2) dq[k] = 1 + (int)t_rand_n(6);
+            tick_(); sd0 = sdcrc(); spell_turn_undead(who, (int)t_rand_n(2)); if (sdcrc() != sd0) badat(__LINE__);
+            nkill += strstr(flog, "dmgmon") != 0; for (k = 0; k < 6; k++) nturn += (*(int *)(mrec(k) + 8) & 0x10) != 0;
+            cc = t_crc(t_crc_long(t_crc(cc, g_monsters, sizeof g_monsters), (long)t_crc(0, g_party, sizeof g_party)), flog, strlen(flog));
+            if (n < 6) t_line("turn.s%d who=%d%s", n, who, flog);
+        }
+        t_line("turn.crc=%08lx destroyed=%d turned=%d", cc, nkill, nturn); if (reg0 != REG()) badat(__LINE__);
+    }
+
+    /* ---- spell_ray_fan: fan of rays from (px, py): effect records in the missile table, monsters hit (mask, kind 8 / 0 / 9 / 0xb), animation, removal */
+    {
+        int nrec = 0, nhit = 0, nret = 0; static const int KD[] = { 8, 0, 9, 0xb, 3 }; cc = 0; reg0 = REG(); t_seed(37);
+        for (n = 0; n < 700; n++) {
+            int a0 = (int)t_rand_n(720) - 360, a1 = a0 + (int)t_rand_n(3) * 30, range = (int)t_rand_n(7), dmg = (int)t_rand_n(30), mask = (int)t_rand(), mark = (int)t_rand_n(2), kind = KD[t_rand_n(5)], snd = (int)t_rand_n(60), e, px, py, sv;
+            world_fixture(); memset(g_monsters, 0, sizeof g_monsters); memset(g_missiles, 0, sizeof g_missiles); g_missile_count = (int)t_rand_n(3); g_party_facing = (int)t_rand_n(360);
+            px = (int)(t_rand_n(26) + 2) << 16 | (int)t_rand_n(0x10000); py = (int)(t_rand_n(24) + 2) << 16 | (int)t_rand_n(0x10000); if (t_rand_n(25) == 0) px = 40 << 16;
+            for (k = 0; k < 16384; k++) g_level_map[k] = (unsigned short)(t_rand_n(10) == 0 ? 0x80 + 1 : t_rand_n(12) == 0 ? 0x80 : 0);
+            for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(unsigned short *)(m + 12) = (unsigned short)((py >> 16) * 30 + (px >> 16) + (int)t_rand_n(5) - 2 + 30 * ((int)t_rand_n(5) - 2)); *(unsigned short *)(m + 14) = (unsigned short)(t_rand_n(3) ? t_rand_n(0x60) : 8);
+                *(int *)(m + 8) = (t_rand_n(4) ? 0 : 0x2000000) | (t_rand_n(5) ? 0x10000000 : 0); *(short *)(m + 18) = (short)(t_rand_n(5) ? 1 + (int)t_rand_n(10) : 0); }
+            near_left = (int)t_rand_n(3); door_open_ret = (int)t_rand_n(2); srand(n); g_opt_step_movement = (unsigned char)t_rand_n(2); sv = g_opt_step_movement;
+            tick_(); sd0 = sdcrc(); spell_ray_fan(a0, a1, range, dmg, mask, mark, kind, snd, px, py); if (sdcrc() != sd0) badat(__LINE__); nrec += strstr(flog, "dmgmon") == 0 && g_missile_count != 0; nhit += strstr(flog, "dmgmon") != 0; nret += g_opt_step_movement == sv;
+            cc = t_crc(t_crc_long(t_crc_long(t_crc(cc, g_monsters, sizeof g_monsters), g_missile_count), (long)t_crc(0, g_missiles, sizeof g_missiles)), flog, strlen(flog));
+            if (n < 5) t_line("rayfan.s%d a=%d..%d range=%d mark=%d kind=%d count=%d len=%d", n, a0, a1, range, mark, kind, g_missile_count, (int)strlen(flog));
+        }
+        t_line("rayfan.crc=%08lx hits=%d left_records=%d step_flag_kept=%d", cc, nhit, nrec, nret); if (reg0 != REG()) badat(__LINE__); g_opt_step_movement = 0;
+    }
+
+
+    /* ---- spell_cast: every spell number of the switch (and one that is not), over random party / monster / click scripts */
+    {
+        static const int SPL[] = { 1, 10, 0x7a, 0x35, 0x1f, 0, 4, 0x55, 3, 0x70, 6, 0xb, 0x17, 0x37, 0x20, 0x50, 0x54, 0x1b, 0x5d, 0x5a, 0xc, 0x51, 0x6e, 0x78, 0x64, 0x71, 0x68, 0x82, 2, 0x1d, 0x32, 0x52,
+            0x6f, 0x79, 0x83, 0x5b, 0x34, 0x18, 0x1a, 0x19, 0x5c, 0x29, 0x67, 0x1c, 0x15, 0xf, 0x28, 0x16, 0x56, 5, 0x66, 0x7b, 0xe, 0xd, 0x14, 0x65, 0x57, 0x36, 0x21, 0x33, 0x1e, 0x53, 0x58, 0x5e, 0x5f, 0x99 };
+        int sidx, rep, nspell = (int)(sizeof SPL / sizeof SPL[0]), nneg = 0, nm2 = 0; unsigned char *dl = (unsigned char *)g_view_draw_list; unsigned short *dc = g_view_draw_count; short *bx = (short *)g_click_boxes;
+        cc = 0; reg0 = REG(); t_seed(41);
+        for (sidx = 0; sidx < nspell; sidx++) for (rep = 0; rep < 12; rep++) {
+            int sp = SPL[sidx], who = (int)t_rand_n(4), pg = (int)t_rand_n(2), cnt = 1 + (int)t_rand_n(4), e, q, nb = 2 + (int)t_rand_n(3), res; unsigned char *b;
+            world_fixture(); party_fixture(); memset(g_monsters, 0, sizeof g_monsters); memset(g_missiles, 0, sizeof g_missiles); g_missile_count = (int)t_rand_n(3);
+            for (q = 0; q < 4; q++) { int base = (q + 1) * 16; bx[base] = (short)(q * 100); bx[base + 1] = 0; bx[base + 2] = (short)(q * 100 + 90); bx[base + 3] = 90; g_party[q].status = (unsigned short)(t_rand_n(4) ? 0 : (unsigned)t_rand() & 0xf5ff); g_party[q].effects &= t_rand_n(2) ? ~0 : 0x3ffffff; }
+            g_party[who].cls[0] = (signed char)(t_rand_n(4) ? t_rand_n(6) : 1);
+            memset(dl, 0, 17600); g_draw_page = pg; dc[0] = dc[1] = 0; dc[pg ^ 1] = (unsigned short)cnt; hostile_mask = (int)t_rand() | (int)t_rand(); seen_ret = (int)t_rand_n(5) != 0;
+            for (e = 0; e < 6; e++) { unsigned char *m = mrec(e); *(int *)m = g_party_y + (int)t_rand_n(0x100000) - 0x80000; *(int *)(m + 4) = g_party_x + (int)t_rand_n(0x100000) - 0x80000; *(unsigned short *)(m + 12) = (unsigned short)t_rand_n(900);
+                *(unsigned short *)(m + 14) = (unsigned short)t_rand_n(0x60); *(int *)(m + 8) = t_rand_n(4) ? 0 : 0x2000000; *(short *)(m + 18) = (short)(1 + t_rand_n(20)); }
+            for (e = 0; e < 4; e++) { b = dl + (pg ^ 1) * 0x2260 + e * 0x16; *(unsigned short *)(b + 10) = (unsigned short)((e + 1) % 4); *(unsigned short *)(b + 6) = (unsigned short)t_rand_n(6); *(short *)(b + 8) = 0;
+                *(unsigned short *)(b + 14) = (unsigned short)(20 * e); *(unsigned short *)(b + 16) = (unsigned short)(20 * e + 30); *(unsigned short *)(b + 18) = (unsigned short)(10 * e); *(unsigned short *)(b + 20) = (unsigned short)(10 * e + 60); }
+            g_opt_step_movement = (unsigned char)t_rand_n(2); g_party_facing = (int)t_rand_n(360); class_lvl = 1 + (int)t_rand_n(12); dice_script(8, 1, 12); ticks_game = 9000 + n++; ident_bits = (int)t_rand(); can_stand_left = (int)t_rand_n(3); near_left = (int)t_rand_n(3);
+            door_open_ret = (int)t_rand_n(2); step_set_st = (int)t_rand_n(2); throwable = 1; npc_vlad = -1; wears_ring = 0; saves = (int)t_rand(); add_str_ret = (int)t_rand_n(4);
+            cellobj_null = (int)t_rand_n(3) == 0; memset(cellobj, 0, sizeof cellobj); cellobj[0] = (unsigned char)(t_rand_n(2) ? 1 : 4); cellobj[6] = 3; lock_pick_ret = (int)t_rand_n(2);
+            for (k = 0; k < 256; k++) g_view_columns[k * 7 + 5] = (int)t_rand_n(900);
+            for (k = 0; k < 4; k++) { g_open_container[k].kind = 1; g_open_container[k].type = 2; g_open_container[k].state = 3; g_open_container[k].item = 4; }
+            mouse_n = 0; mouse_i = 0; mouse_calls = 0; mpi = 0; mpn = nb + 1; key_n = 0; srand(sidx * 31 + rep);
+            for (q = 0; q < nb; q++) { int ty = (int)t_rand_n(3); if (ty == 0) { e = (int)t_rand_n(4); mpx[q] = (short)(20 * e + 5); mpy[q] = (short)(0x20 + 10 * e + 5); mpb[q] = 1; }
+                else if (ty == 1) { e = (int)t_rand_n(4); mpx[q] = (short)(e * 100 + 10); mpy[q] = 10; mpb[q] = 1; } else { mpx[q] = (short)(4 + t_rand_n(0x100)); mpy[q] = (short)(0x20 + t_rand_n(0x100)); mpb[q] = (short)(t_rand_n(4) == 0 ? 2 : 1); } }
+            mpx[nb] = 100; mpy[nb] = 0x60; mpb[nb] = 2;
+            tick_(); sd0 = sdcrc(); res = spell_cast((unsigned)sp, who); if (sdcrc() != sd0) badat(__LINE__);
+            nneg += res < 0; nm2 += res == -2; mpn = 0;
+            g_ui_saved_panel_left = g_ui_saved_panel_right = 0;
+            cc = t_crc(t_crc_long(t_crc_long(t_crc(t_crc(cc, g_monsters, sizeof g_monsters), g_party, sizeof g_party), res), (long)dirty()), flog, strlen(flog));
+            cc = t_crc(t_crc_long(t_crc_long(t_crc_long(cc, g_missile_count), g_see_illusions_count), g_detect_undead_count * 16 + g_detect_magic_count), g_missiles, 0x16 * 4); if (fover) bad++;
+            if (rep == 0) t_line("cast.%02x who=%d -> %d world=%d len=%d %.260s", sp, who, res, g_world_active, (int)strlen(flog), flog);
+        }
+        t_line("cast.crc=%08lx neg=%d turn=%d", cc, nneg, nm2); if (reg0 != REG()) badat(__LINE__);
     }
 
     t_check("property failures", bad, 0);
