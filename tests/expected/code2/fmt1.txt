@@ -1,0 +1,19 @@
+# fmt1 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 375a0fc27df3, CODE.2 59806567d280); driver 091ad8121568
+records sizes member=584 object=22 header=676 bad=0
+records: encode = memory bytes, decode = record 0
+record11=3412feff78560700bc9ade
+record11 round trip                          1
+save.write returned 0 size=8720 crc=6b9f34f8 calls crc=6a974662
+  calls w50 w32 w4 w4 w4 w4 w2 w2 w4 w2 w4 w4 w2 w1 w2336 w4 w66 w8 w4 w0 w1 w2 w1 w4 w1 w6 w1 w8 w1 w0 w1 w2 w1 w4 w1 w6 w1 w8 w1 w0 w1 w2 w1 w4 w1 w6 w1 w8 w1 w0 w1 w2 w1 w4 w1 w6 w1 w8 w1 w0 w1 w2 w1 w4 w1
+save.write = the blocks of A.1               1
+save.read calls crc=1b84c773 got=15,584,16
+save.read: the image back (written again: the same file) 1
+save.cut.0 at 887 got=0,0,0,0 hp=-26374,20211,1002,1003 template4.hp=99 open1=55 charge3=77
+save.cut.1 at 2864 got=15,0,0,0 hp=-26374,20211,23871,4567 template4.hp=99 open1=55 charge3=be
+save.cut.2 at 5209 got=15,584,9,0 hp=-26374,20211,23871,4567 template4.hp=99 open1=55 charge3=be
+save.cut.3 at 8704 got=15,584,584,0 hp=-26374,20211,23871,4567 template4.hp=-4809 open1=55 charge3=be
+level.write size=2470 crc=8bb26488 calls crc=dfc36ec1
+  offsets=1d000000210300006a030000ac030000da0300003204000046090000
+level.read: the same values                  1
+level.pristine position=21d calls s16 r4 s541
+PASSED

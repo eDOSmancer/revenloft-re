@@ -1723,6 +1723,61 @@ fake backend.
   those values changed).  The FCB request "???????????" stays built by `save_delete_dir_files` (STANDIN): its literal
   is a constant of m13a78, and moving it to the platform shifted the data layout by 12 bytes.
 
+**Status: 3.5 (branch `refactor-s35`).** The save file, the level files and CHARS are read and written field by
+field through `res`; the bytes written are the original's (decision 7.8: format version 0).
+- *Formats* (new, `@modular`, objects `recfmt` (both programs), `savefmt`, `levfmt` (CODE.2) behind the res code
+  objects; headers `include/res_fmt.h`, `save_fmt.h`, `lev_fmt.h`): `src/res/record_fmt.c` - little-endian helpers,
+  the party member record (0x248), the placed object record (0x16, its state word by explicit bit positions), CHARS;
+  `src/res/save_fmt.c` - `struct save_image` (typed fields; the container capacities, which give the block lengths,
+  come from the game's table) and `save_fmt_write` / `save_fmt_read` over ranges of blocks; `src/res/level_fmt.c` - the
+  level header and the 11-byte LEVELS.DAT record, a level writer (`struct level_writer`: section offsets as the
+  file position) and section readers.  Every byte of a record is a field (unknown ones as byte arrays).  A read goes
+  over the destination's present value (a scratch buffer holding its encoding), so a short read leaves what the
+  original left when it read into the object itself.
+- *Why ranges and sections, not one `res_save_read` / `res_level_read` call (4.4):* the unit tests pin the order of
+  every file call relative to the other calls (svgame1, svgame3, svgame4, lev1 log the calls): `save_write` samples
+  the tick count between two blocks, `save_read` calls `view_set_facing`, `pf_ticks_set`, `cursor_set_held_item`,
+  `clock_set` and `mem_alloc` between blocks, `level_enter` allocates each column list between the read of its count
+  and its records and runs the monster presence rules (quest flag tests) between the object tables and the scripts,
+  `level_save_work` builds the automap cells between two writes and its short write is fatal per write.  So the game
+  calls the format a range or a section at a time, in the original order; the rules of `level_enter` (hit point
+  rolls, record expansion, quest flags, music, story events) stay where they are (moving them is a later step: their
+  tests are the same call logs).
+- *Changed* (allow-list, step 3.5): CODE.2 9 - `save_write`, `save_read` (svgame1), `save_update_fixture_flag`
+  (unchanged; WCC386 placed the body of `save_read` behind it, so gate b's extent of FUN_00016c68 holds it -
+  FUN_00017938 is `save_read`'s entry, the names are right; svgame4), `level_save_work`, `level_enter`,
+  `level_write_checked` (unchanged; its address is now passed to the writer and gate b counts it as data ahead of
+  `level_save_work`; lev1), `party_load_chars`, `res_load_game_data` (m26810 is one fragment: the first `#include`
+  added for `party_load_chars` changed the scheduling of this function, as README "include/" warns; ldr1); CODE.1 1 -
+  `chargen_write_chars` (chgen6).  Data layout identical in both programs; the save image (`save_fmt_image`) and the
+  scratch buffer are new uninitialised data behind the rest (no new initialised data: it would move the
+  uninitialised data of every test program).
+- *Tests.* Before (on the reference, committed first): svgame4 (every optional block present / absent, cuts inside
+  each, missiles 0 / 1 / 150, round trip), save3 (the sample save with 3 and 150 missile records written, read and
+  written again: equal files), levels2 (all 32 levels from LEVELS.DAT, then all from their work files: 64 work files
+  as size and CRC).  After, `modular-only`: fmt1 (synthetic: encodings equal the original's memory images of the
+  records, the save file equals its blocks put together after A.1, reads and cut reads back), fmt2 (`data`: the sample
+  SAVE.DAT and LEV022.DAT decoded and encoded again byte for byte, byte 0 of the level file excepted, and the headers
+  and records of all 32 levels of LEVELS.DAT).  Test fixes: ldr1 CRCed absolute pointers into its arena, svgame4 a
+  data-stub CRC whose stub set differs between the configurations (both regenerated from the reference); res1 CRCed
+  the fonts' pointer to their sprite set (another heap block), and the heap moves with the new uninitialised data:
+  the harness (tests/fake/script/prog_c2.c) CRCs it as the distance between the two blocks (local golden
+  regenerated from the reference: the 15 font lines).  Found by step1 on the way: the tick sampled between the blocks
+  advances the game clock (the clock hook), so `save_write` takes the image again after it (the first version wrote
+  the clock from before the tick: one tick less in the file).
+- *Garbage the original writes or reads, and how the tests pin it:* the slot name block is `g_save_path` after the
+  name was copied over the path (bytes behind the terminator: older contents; save1 / save2 compare from 0x32,
+  svgame1 pins it for its own path history); 15 bytes of the 14-byte charge table (the 15th is `g_con_hp_bonus[0]`,
+  deterministic; svgame4 prints it); byte 0 of a work file is never written (DOSBox gives 0; fmt2 shows 0xdf in the
+  sample, so the file system's gap); `save_read` reads level, facing, ticks, held item, missile count, clock and
+  light into uninitialised locals: for a file cut inside the mandatory blocks they are stack garbage (svgame4 prints
+  only the objects read directly there; the new code starts from the game's values).  Original defects B147 - B151.
+- *Not done, and why.* The game data tables of m26810 (NPCS.DAT, OBJECTS.DAT, INIT: fixture, missile and sky
+  tables) stay block reads: the game reads them through byte offsets everywhere (phase 4), and any text change in
+  m26810 moves `res_load_game_data`; only CHARS goes through the member codec.  The 10-byte cell object record, the
+  trigger scripts, the automap cells and notes are byte data and are copied as they are.  Counts beyond the game's
+  tables (an invalid file the original overran) are clipped to the scratch buffer.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

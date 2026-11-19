@@ -2163,7 +2163,9 @@ void chargen_init(void)
 #define CLASS0_BYTES ((unsigned char *)g_chargen_party_class0)
 #define CLASS1_BYTES ((unsigned char *)g_chargen_party_class1)
 void *memset(void *, int, unsigned); extern void pf_file_delete(char *), pf_file_close(int), pf_file_write(void *, int, int); extern int pf_file_create(char *), pf_file_open_rw(char *);  
-/* Finishes the two new members and writes the file CHARS (the four records of g_chargen_party, 0x920 bytes): the run-time
+#include "res_fmt.h"
+/* Finishes the two new members and writes the file CHARS (the four records of g_chargen_party, 0x920 bytes, through
+   res/record_fmt.c): the run-time
    part of each record is cleared, armour class base 10, hit points = maximum, the current ability scores = the rolled
    ones, and the caster flags follow the classes (cleric: priest, mage: mage). */
 void chargen_write_chars(void)
@@ -2181,7 +2183,7 @@ void chargen_write_chars(void)
     pf_file_delete("CHARS");
     pf_file_close(pf_file_create("CHARS"));
     fd = pf_file_open_rw("CHARS");
-    pf_file_write(g_chargen_party, sizeof g_chargen_party, fd);
+    chars_fmt_write(fd, g_chargen_party);
     pf_file_close(fd);
 }
 

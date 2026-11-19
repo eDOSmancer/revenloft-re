@@ -60,6 +60,8 @@ ui1       2     game/ui/t_ui1.c      link=src/game/spells/book.c,src/game/ui/men
 rest1     2     game/party/t_rest1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=20
 svgame1  2     game/save/t_save1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=20
 svgame4  2     game/save/t_save4.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=20
+fmt1      2     res/t_fmt1.c      link=src/res/record_fmt.c,src/res/save_fmt.c,src/res/level_fmt.c modular-only
+fmt2      2     res/t_fmt2.c      link=src/res/record_fmt.c,src/res/save_fmt.c,src/res/level_fmt.c,src/game/ui/inventory_data.c stubs modular-only data timeout=60
 amap2     2     game/ui/t_amap2.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=20
 comb2     2     game/combat/t_comb2.c    link=src/game/combat/combat.c,src/game/party/advance.c stubs timeout=120
 spl2      2     game/spells/t_spl2.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60

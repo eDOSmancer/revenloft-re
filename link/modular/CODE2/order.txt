@@ -148,6 +148,9 @@ c    font     src/res/font.c                               -3s -ox -oe -oa -ot -
 c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
 c    sprite   src/res/sprite.c                             -3s -ox -oe -oa -ot -w0
 c    strings  src/res/strings.c                            -3s -ox -oe -oa -ot -w0
+c    recfmt   src/res/record_fmt.c                         -3s -ox -oe -ot -w0
+c    savefmt  src/res/save_fmt.c                           -3s -ox -oe -ot -w0
+c    levfmt   src/res/level_fmt.c                          -3s -ox -oe -ot -w0
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
 c    player   src/engine/cine/player.c                     -3s -ox -oe -oa -ot -w0

@@ -145,22 +145,53 @@ extern void interact_toggle_step_mode(void), gfx_page_show(int), gfx_page_show_b
 extern void res_sprite_free(void *);
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern int g_draw_page; extern void *g_ui_saved_strips[10];
+/* SAVE.DAT through struct save_image (phase 3 step 3.5): the file format is res/save_fmt.c; here the game state is
+   copied into the image (save_write; save_read first, so that what a short read leaves is the game's present value,
+   as when the original read into the objects themselves) and back (save_read, block by block). */
+#include "save_fmt.h"
+extern char g_quest_flags[], g_missiles[], g_npc_member_templates[];
+extern int g_level, g_party_x, g_party_y, g_time_of_day, g_spellpanel_member;
+extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item;
+extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[];
+extern struct container_type g_container_types[];
+static void save_image_collect(struct save_image *img)
+{
+    int t, i, n;
+    memcpy(img->name, g_save_path, SAVE_NAME_BYTES);
+    memcpy(img->quest_flags, g_quest_flags, SAVE_QUEST_BYTES);
+    img->level = g_level; img->party_x = g_party_x; img->party_y = g_party_y; img->facing = g_party_facing;
+    img->detect_undead = g_detect_undead_count; img->detect_enemies = g_detect_enemies_count;
+    img->see_illusions = g_see_illusions_count; img->detect_magic = g_detect_magic_count;
+    img->time_of_day = g_time_of_day; img->held_item = g_held_item; img->held_flag = g_held_item_flag;
+    memcpy(img->party, &g_party, sizeof img->party);
+    img->missile_count = g_missile_count;
+    memcpy(img->missiles, g_missiles, sizeof img->missiles);      /* the whole table: a read over it starts from it */
+    img->spellpanel_member[0] = (&g_spellpanel_member)[0]; img->spellpanel_member[1] = (&g_spellpanel_member)[1];    /* NOTE: the member of the second panel is the object after the first one */
+    img->game_clock = g_game_clock;
+    for (t = n = 0; t < SAVE_CONTAINER_TYPES; t++) {
+        img->container_capacity[t] = g_container_types[t].capacity;
+        for (i = 0; i < g_container_types[t].capacity; i++) img->container_slots[n + i] = g_container_types[t].slots ? g_container_types[t].slots[i] : 0;
+        n += g_container_types[t].capacity;
+        img->container_mask[t] = g_container_types[t].id_mask;
+        img->container_listed[t] = g_container_types[t].slots != 0;
+    }
+    img->ambient_level = g_ambient_level; img->light_boost = g_light_boost;
+    memcpy(img->item_charges, g_item_charges, SAVE_CHARGES_BYTES);    /* NOTE (original behaviour): 15 bytes of the 14-byte table: the 15th is the first byte of the object after it */
+    memcpy(img->npc_templates, g_npc_member_templates, sizeof img->npc_templates);
+    memcpy(img->open_container, g_open_container, SAVE_OPEN_BYTES);
+    img->charges_buffer = img->template_buffer = 0;
+}
 /* @fragment CODE2:m13a78:9 */
 
 /* Writes the game state to SAVE.DAT in the work directory (replacing the file).  slot is the save slot whose name
-   is stored first (-1 = the name TEMP; slot 0 is the quick save, slots 1-10 the save screen).  Blocks in file
-   order: slot name (SAVE_NAME_SIZE bytes), quest flags (0x20),
-   level, party x, y and facing (4 each), detect-undead, detect-enemies counts (2 each), see-illusions (4),
-   detect-magic (2), raw tick count (4), time of day (4), held item (2) and its flag (1), the four party
-   members (0x920), missile count (4) and the missile records (OBJECT_RECORD_SIZE each), the spell panel members (8), the game
-   clock (4), the container types (slot array of capacity * 2 bytes plus the identified mask byte each),
-   ambient light level and light boost (4 each), item charges (0xf), the ten NPC member templates (0x16d0) and the
-   open container (0x10).  Returns 1 when the file cannot be created or a write comes up short, else 0.
-   `tmp` is first the raw tick count that is written, then the container type index. */
+   is stored first (-1 = the name TEMP; slot 0 is the quick save, slots 1-10 the save screen): the first
+   SAVE_NAME_SIZE bytes of g_save_path after the name was copied there (NOTE (original behaviour): behind the name's
+   terminator they are what the path buffer held before).  The state goes into the image (save_image_collect) and
+   from there into the file (save_fmt_write; the blocks: res/save_fmt.c, docs/REFACTOR.md A.1); the raw tick count
+   is taken between the effect counters and the time of day, where the original took it, and the blocks behind it
+   are taken from the state after it.  Returns 1 when the file
+   cannot be created or a write comes up short (nothing after it is written), else 0. */
 #include <string.h>
-#define g_spellpanel_member ((int *)&g_spellpanel_member) /* STANDIN: views the spell panel members as an int array; exists only to reproduce the original code generation */
-#define M000718e0_iO ((char *)&g_party) /* STANDIN: views the party as bytes; exists only to reproduce the original code generation */
-#define pf_file_write ((int (*)(void *, int, int))pf_file_write) /* STANDIN: retypes pf_file_write; exists only to reproduce the original code generation */
 #pragma pack(1)
 /* local G: struct container_type */
 #pragma pack()
@@ -170,7 +201,7 @@ extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count
 extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
 int save_write(int slot)
 {
-    int file; int tmp;
+    int file;
     strcpy(g_save_path, g_dir_work);
     strcat(g_save_path, "\\");
     strcat(g_save_path, "SAVE.DAT");
@@ -180,120 +211,20 @@ int save_write(int slot)
     if (file == -1) return 1;
     if (slot == -1) strcpy(g_save_path, "TEMP");
     else strcpy(g_save_path, g_save_slot_names + slot * SAVE_NAME_SIZE);
-    if (pf_file_write(g_save_path, SAVE_NAME_SIZE, file) != SAVE_NAME_SIZE) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(g_quest_flags, 0x20, file) != 0x20) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_level, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_party_x, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_party_y, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_party_facing, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_detect_undead_count, 2, file) != 2) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_detect_enemies_count, 2, file) != 2) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_see_illusions_count, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_detect_magic_count, 2, file) != 2) {
-        pf_file_close(file);
-        return 1;
-    }
-    tmp = pf_ticks();
-    if (pf_file_write(&tmp, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_time_of_day, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_held_item, 2, file) != 2) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_held_item_flag, 1, file) != 1) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(M000718e0_iO, 0x920, file) != 0x920) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_missile_count, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(g_missiles, g_missile_count * OBJECT_RECORD_SIZE, file) != g_missile_count * OBJECT_RECORD_SIZE) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(g_spellpanel_member, 8, file) != 8) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_game_clock, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    for (tmp = 0; tmp < CONTAINER_TYPE_COUNT; tmp++) {
-        if (pf_file_write(g_container_types[tmp].slots, g_container_types[tmp].capacity * 2, file) != g_container_types[tmp].capacity * 2) {
+    save_image_collect(&save_fmt_image);
+    if (save_fmt_write(file, &save_fmt_image, SAVE_NAME, SAVE_TICKS) == 0) {
+        save_fmt_image.ticks = pf_ticks();
+        save_image_collect(&save_fmt_image);    /* again: the tick advances the game clock (the clock hook), which the
+                                                   original wrote after the tick */
+        if (save_fmt_write(file, &save_fmt_image, SAVE_TICKS, SAVE_END) == 0) {
             pf_file_close(file);
-            return 1;
+            return 0;
         }
-        if (pf_file_write(&g_container_types[tmp].id_mask, 1, file) != 1) {
-            pf_file_close(file);
-            return 1;
-        }
-    }
-    if (pf_file_write(&g_ambient_level, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(&g_light_boost, 4, file) != 4) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(g_item_charges, 0xf, file) != 0xf) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(g_npc_member_templates, 0x16d0, file) != 0x16d0) {
-        pf_file_close(file);
-        return 1;
-    }
-    if (pf_file_write(g_open_container, 0x10, file) != 0x10) {
-        pf_file_close(file);
-        return 1;
     }
     pf_file_close(file);
-    return 0;
+    return 1;
 }
 
-#undef g_spellpanel_member
-#undef M000718e0_iO
-#undef pf_file_write
 #pragma pack()
 /* Recomputes g_view_spin after a game is loaded: 1 when the party stands on a cell object of kind 6 whose flag
    word has bit 2 set and whose byte at +6 is non-zero (the meaning of this object kind is not established; it
@@ -315,6 +246,11 @@ void save_update_fixture_flag(void)
    clock, the container contents, ambient light and boost, item charges, NPC templates and the open
    container (the item charges are read through g_save_path as scratch buffer).  Then marks all portraits for redraw, clears the member sheet modes, re-enters the level
    (g_level is set to -1 just before) and resets the pending story event.
+   The blocks are read into the image over the game's present values (save_image_collect: a short read leaves them, as
+   when the original read into the objects) and copied back group by group, each before the call that followed it in
+   the original (view_set_facing, pf_ticks_set, cursor_set_held_item, clock_set, mem_alloc of the template buffer).
+   The last three blocks count only when complete; the item charges are read through g_save_path, the templates and
+   the open container through the allocated block, as the original did.
    Returns 1 when the file cannot be opened, else 0. */
 #include "records.h"
 #define PARTY_MEMBERS ((struct party_member *)&g_party)
@@ -328,8 +264,7 @@ extern int pf_file_open_read(char *); extern long pf_file_seek(long, int, int);
 void *memmove(void *, const void *, unsigned);
 int save_read(void)
 {
-    int tmp; int level_number; int missile_count; int ambient_level; int light_boost; int facing; short held_item; unsigned char held_flag;
-    int file; int count_read; int member; void *buffer;
+    struct save_image *img = &save_fmt_image; int file, member, t, n, i; void *buffer;
     g_spellpanel_open = 0;
     g_spellpanel_open_1 = 0;
     strcpy(g_save_path, g_dir_work);
@@ -337,67 +272,68 @@ int save_read(void)
     strcat(g_save_path, "SAVE.DAT");
     file = pf_file_open_read(g_save_path);
     if (file == -1) return 1;
-    pf_file_seek(SAVE_NAME_SIZE, 0, file);
-    pf_file_read(g_quest_flags, 0x20, file);
-    pf_file_read(&level_number, 4, file);
-    pf_file_read(&g_party_x, 4, file);
-    pf_file_read(&g_party_y, 4, file);
-    pf_file_read(&facing, 4, file);
-    view_set_facing(facing);
+    save_image_collect(img);
+    save_fmt_read(file, img, SAVE_NAME, SAVE_DETECT_UNDEAD);
+    memcpy(g_quest_flags, img->quest_flags, SAVE_QUEST_BYTES);
+    g_party_x = img->party_x;
+    g_party_y = img->party_y;
+    view_set_facing(img->facing);
     if (g_opt_step_movement) {
         *(unsigned short *)&g_party_x = 0x8000;
         *(unsigned short *)&g_party_y = 0x8000;
     }
-    pf_file_read(&g_detect_undead_count, 2, file);
-    pf_file_read(&g_detect_enemies_count, 2, file);
-    pf_file_read(&g_see_illusions_count, 4, file);
-    pf_file_read(&g_detect_magic_count, 2, file);
-    pf_file_read(&tmp, 4, file);
-    pf_ticks_set(tmp);
-    pf_file_read(&g_time_of_day, 4, file);
-    pf_file_read(&held_item, 2, file);
-    pf_file_read(&held_flag, 1, file);
-    cursor_set_held_item(held_item, held_flag);
-    pf_file_read(PARTY_MEMBERS, 0x920, file);
-    pf_file_read(&missile_count, 4, file);
-    pf_file_read(g_missiles, missile_count * OBJECT_RECORD_SIZE, file);
+    save_fmt_read(file, img, SAVE_DETECT_UNDEAD, SAVE_TIME_OF_DAY);
+    g_detect_undead_count = img->detect_undead;
+    g_detect_enemies_count = img->detect_enemies;
+    g_see_illusions_count = img->see_illusions;
+    g_detect_magic_count = img->detect_magic;
+    pf_ticks_set(img->ticks);
+    save_fmt_read(file, img, SAVE_TIME_OF_DAY, SAVE_PARTY);
+    g_time_of_day = img->time_of_day;
+    cursor_set_held_item(img->held_item, img->held_flag);
+    save_fmt_read(file, img, SAVE_PARTY, SAVE_SPELLPANEL);
+    memcpy(PARTY_MEMBERS, img->party, sizeof img->party);
+    n = img->missile_count < 0 ? 0 : img->missile_count > SAVE_MISSILES_MAX ? SAVE_MISSILES_MAX : img->missile_count;
+    memcpy(g_missiles, img->missiles, n * OBJECT_RECORD_SIZE);
     for (member = 0; member < PARTY_SIZE; member++) {
         if (PARTY_MEMBERS[member].status & MEMBER_GONE) continue;
         if (PARTY_MEMBERS[member].cls[0] == CLASS_PALADIN) PARTY_MEMBERS[member].caster |= CASTER_PALADIN;
         if (PARTY_MEMBERS[member].cls[0] == CLASS_MAGE || PARTY_MEMBERS[member].cls[1] == CLASS_MAGE || PARTY_MEMBERS[member].cls[2] == CLASS_MAGE) PARTY_MEMBERS[member].caster |= CASTER_MAGE;
         if (PARTY_MEMBERS[member].cls[0] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[1] == CLASS_CLERIC || PARTY_MEMBERS[member].cls[2] == CLASS_CLERIC) PARTY_MEMBERS[member].caster |= CASTER_PRIEST;
     }
-    pf_file_read(&g_spellpanel_member, 8, file);
-    pf_file_read(&tmp, 4, file);
-    clock_set(tmp);
-    for (tmp = 0; tmp < CONTAINER_TYPE_COUNT; tmp++) {
-        pf_file_read(g_container_types[tmp].slots, g_container_types[tmp].capacity * 2, file);
-        pf_file_read(&g_container_types[tmp].id_mask, 1, file);
+    save_fmt_read(file, img, SAVE_SPELLPANEL, SAVE_CONTAINERS);
+    (&g_spellpanel_member)[0] = img->spellpanel_member[0];
+    (&g_spellpanel_member)[1] = img->spellpanel_member[1];
+    clock_set(img->game_clock);
+    img->charges_buffer = (unsigned char *)g_save_path;
+    save_fmt_read(file, img, SAVE_CONTAINERS, SAVE_TEMPLATES);
+    for (t = n = 0; t < CONTAINER_TYPE_COUNT; t++) {
+        if (img->container_listed[t]) for (i = 0; i < g_container_types[t].capacity; i++) g_container_types[t].slots[i] = img->container_slots[n + i];
+        n += g_container_types[t].capacity;
+        g_container_types[t].id_mask = img->container_mask[t];
     }
-    pf_file_read(&ambient_level, 4, file);
-    pf_file_read(&light_boost, 4, file);
-    if ((count_read = pf_file_read(g_save_path, 0xf, file)) == 0xf) memmove(g_item_charges, g_save_path, count_read);
+    if (img->got_charges == SAVE_CHARGES_BYTES) memmove(g_item_charges, img->item_charges, SAVE_CHARGES_BYTES);
     buffer = mem_alloc(MEMBER_SIZE);
-    for (tmp = 0; tmp < 10; tmp++) {
-        if ((count_read = pf_file_read(buffer, MEMBER_SIZE, file)) == MEMBER_SIZE) memmove(g_npc_member_templates + count_read * tmp, buffer, count_read);
-    }
-    if ((count_read = pf_file_read(buffer, 0x10, file)) == 0x10) memmove(g_open_container, buffer, count_read);
+    img->template_buffer = buffer;
+    save_fmt_read(file, img, SAVE_TEMPLATES, SAVE_END);
+    for (t = 0; t < SAVE_TEMPLATE_COUNT; t++) if (img->got_template[t] == MEMBER_SIZE) memmove(g_npc_member_templates + MEMBER_SIZE * t, &img->npc_templates[t], MEMBER_SIZE);
+    if (img->got_open == SAVE_OPEN_BYTES) memmove(g_open_container, img->open_container, SAVE_OPEN_BYTES);
     mem_free(buffer);
     pf_file_close(file);
     g_portrait_dirty = 1;
     g_portrait_dirty_1 = 1;
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
-    shade_set_ambient(ambient_level);
-    shade_set_boost(light_boost);
+    shade_set_ambient(img->ambient_level);
+    shade_set_boost(img->light_boost);
     g_member_sheet_mode = 0;
     g_member_sheet_mode_1 = 0;
     g_member_sheet_mode_2 = 0;
     g_member_sheet_mode_3 = 0;
     g_level = -1;
-    level_enter(level_number);
+    level_enter(img->level);
     g_pending_story_event = 9999;
-    g_missile_count = missile_count;
+    g_missile_count = img->missile_count;
     save_update_fixture_flag();
     return 0;
 }

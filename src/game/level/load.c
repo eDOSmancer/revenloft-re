@@ -86,6 +86,7 @@ extern char g_level_work_path[];
 extern unsigned short g_level_map[];
 extern unsigned char *g_level_col_wall_objects[], *g_level_col_doors[];
 extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scripts;
+#include "lev_fmt.h"
 /* Write length bytes to the open file; a short write (disk full) is fatal. */
 void level_write_checked(void *data, int length, int file)
 {
@@ -105,10 +106,14 @@ extern char g_monsters[], g_fixtures[2], g_floor_items[], *g_level_trigger_scrip
    the moving-doors flag byte, for every column the doors, the monsters, the fixture count and fixtures, the
    floor items, the trigger scripts, map width and height, the automap cells and the automap notes (size + data).
    Finally the seven section offsets are written at file offset 1 so level_enter can find the sections again.
+   The file format is res/level_fmt.c (docs/REFACTOR.md A.2); this function hands it the level's tables and the
+   column list lengths (a wall object list ends at an entry of kind 0 without flag 0x10, a door list at kind 0), and
+   builds the automap cells between the automap size and the cells, as the original did.  Every write goes through
+   level_write_checked (a short write is fatal).
    Does nothing for level -1 (no level yet) or while saving is inhibited. */
 void level_save_work(int level_no)
 {
-    int file, col, count, off_header, off_columns, off_monsters, off_fixtures, off_floor_items, off_triggers, off_automap;
+    int file, col, count; struct level_writer writer;
     if (level_no == -1 || g_level_save_inhibit) return;
     g_level_work_digit_hundreds = level_no / 100 + '0';
     g_level_work_digit_units = level_no % 10 + '0';
@@ -117,73 +122,32 @@ void level_save_work(int level_no)
     pf_file_close(pf_file_create(g_level_work_path));
     file = pf_file_open_rw(g_level_work_path);
     if (file == -1) sys_fatal(g_msg_work_open_error);
-    off_header = LEVEL_FILE_HEADER_OFFSET;
-    pf_file_seek(LEVEL_FILE_HEADER_OFFSET, 0, file);
-    level_write_checked(((char *)&g_level_header), LEVEL_HEADER_SIZE, file);
-    off_columns = off_header + LEVEL_HEADER_SIZE;
-    for (count = 0; count < g_level_header.height; count++) {
-        level_write_checked(&g_level_map[g_level_header.width * count], g_level_header.width * sizeof(short), file);
-        off_columns += g_level_header.width * 2;
-    }
-    off_monsters = off_columns;
+    level_fmt_begin(&writer, file, level_write_checked);
+    level_fmt_put_header(&writer, &g_level_header);
+    level_fmt_put_map(&writer, g_level_map, g_level_header.width, g_level_header.height);
     for (col = 0; col < g_level_header.width; col++) {
-        if (g_level_col_wall_objects[col]) {
-            count = 0;
+        count = 0;
+        if (g_level_col_wall_objects[col])
             while (g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE] || *(int *)&g_level_col_wall_objects[col][count * COLUMN_ENTRY_SIZE + 1] & 0x10) count++;
-            level_write_checked(&count, 2, file);
-            off_monsters += 2;
-            if (count) {
-                level_write_checked(g_level_col_wall_objects[col], count * COLUMN_ENTRY_SIZE, file);
-                off_monsters += count * COLUMN_ENTRY_SIZE;
-            }
-        } else {
-            count = 0;
-            level_write_checked(&count, 2, file);
-            off_monsters += 2;
-        }
+        level_fmt_put_cell_list(&writer, g_level_col_wall_objects[col], count);
     }
-    level_write_checked(&g_doors_moving, 1, file);
-    off_monsters++;
+    level_fmt_put_byte(&writer, &g_doors_moving);
     for (col = 0; col < g_level_header.width; col++) {
-        if (g_level_col_doors[col]) {
-            count = 0;
+        count = 0;
+        if (g_level_col_doors[col])
             while (g_level_col_doors[col][count * COLUMN_ENTRY_SIZE]) count++;
-            level_write_checked(&count, 2, file);
-            off_monsters += 2;
-            if (count) {
-                level_write_checked(g_level_col_doors[col], count * COLUMN_ENTRY_SIZE, file);
-                off_monsters += count * COLUMN_ENTRY_SIZE;
-            }
-        } else {
-            count = 0;
-            level_write_checked(&count, 2, file);
-            off_monsters += 2;
-        }
+        level_fmt_put_cell_list(&writer, g_level_col_doors[col], count);
     }
-    level_write_checked(g_monsters, g_level_header.n_monsters * OBJECT_RECORD_SIZE, file);
-    off_fixtures = off_monsters + g_level_header.n_monsters * OBJECT_RECORD_SIZE;
-    level_write_checked(&g_level_header.n_fixtures, 2, file);
-    level_write_checked(g_fixtures, g_level_header.n_fixtures * OBJECT_RECORD_SIZE, file);
-    off_floor_items = off_fixtures + g_level_header.n_fixtures * OBJECT_RECORD_SIZE + 2;
-    level_write_checked(g_floor_items, g_level_header.n_floor_items * OBJECT_RECORD_SIZE, file);
-    off_triggers = off_floor_items + g_level_header.n_floor_items * OBJECT_RECORD_SIZE;
-    level_write_checked(g_level_trigger_scripts, TRIGGER_SCRIPTS_SIZE, file);
-    off_automap = off_triggers + TRIGGER_SCRIPTS_SIZE;
-    level_write_checked(&g_level_header.width, 2, file);
-    level_write_checked(&g_level_header.height, 2, file);
+    level_fmt_put_objects(&writer, LEVEL_SEC_MONSTERS, (struct placed_object *)g_monsters, g_level_header.n_monsters, 0);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FIXTURES, (struct placed_object *)g_fixtures, g_level_header.n_fixtures, 1);
+    level_fmt_put_objects(&writer, LEVEL_SEC_FLOOR_ITEMS, (struct placed_object *)g_floor_items, g_level_header.n_floor_items, 0);
+    level_fmt_put_scripts(&writer, (unsigned char *)g_level_trigger_scripts);
+    level_fmt_put_automap_size(&writer, g_level_header.width, g_level_header.height);
     automap_build_cells();
-    level_write_checked(g_automap_cells, g_level_header.width * g_level_header.height, file);
+    level_fmt_put_automap_cells(&writer, g_automap_cells, g_level_header.width * g_level_header.height);
     count = automap_notes_size();
-    level_write_checked(&count, 4, file);
-    level_write_checked(g_automap_notes, count, file);
-    pf_file_seek(1, 0, file);
-    level_write_checked(&off_header, 4, file);
-    level_write_checked(&off_columns, 4, file);
-    level_write_checked(&off_monsters, 4, file);
-    level_write_checked(&off_fixtures, 4, file);
-    level_write_checked(&off_floor_items, 4, file);
-    level_write_checked(&off_triggers, 4, file);
-    level_write_checked(&off_automap, 4, file);
+    level_fmt_put_notes(&writer, g_automap_notes, count);
+    level_fmt_end(&writer);
     pf_file_close(file);
 }
 
@@ -316,10 +280,7 @@ void level_set_monster_presence(void)
 #define level_map_words ((short *)g_level_map)
 #define g_monster_types (*(char **)&g_monster_types)
 #define fixture_table ((struct level_entity *)g_fixtures)
-/* a record of levels.dat: type, position (cell and fraction per axis) and facing; 11 bytes */
-#pragma pack(1)
-struct level_record { short type, col_cell, col_frac, row_cell, row_frac; unsigned char facing; };
-#pragma pack()
+/* a record of levels.dat: struct level_file_record (lev_fmt.h) */
 /* the 22-byte live record of a monster, fixture or floor item (struct placed_object in records.h, with the
    position as four halves: fraction and cell of the row, then of the column) */
 struct level_entity { short row_frac, row_cell, col_frac, col_cell; int flags; short cell, type, timer, hp; unsigned short unused_bit0 : 1, state : 2, facing : 3, frame : 3, unused_5 : 5, mode : 2; };
@@ -334,7 +295,7 @@ extern void pf_file_seek(int, int, int), pf_file_read(void *, unsigned, int), sy
 extern int pf_file_open_read(char *), snd_music_get_group(void), snd_music_get_song(void), dice_roll(int, int, int, int), quest_flag_test(int), party_has_all_item_pieces(void); extern void *mem_alloc(int);
 void level_enter(int level_no)
 {
-    int fixture_group; short count; unsigned char *door_scratch; int saved_world_active; int old_level; int file; int k; int file_offset; char levels_file_name[11] = "levels.dat"; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; int from_levels_dat; unsigned char *cursor; int door_count; int out_off;
+    int fixture_group; short count; unsigned char *door_scratch; int saved_world_active; int old_level; int file; int k; char levels_file_name[11] = "levels.dat"; unsigned char entry[COLUMN_ENTRY_SIZE]; int j; int from_levels_dat; unsigned char *cursor; int door_count; int out_off;
     if (level_no == 0x1a) quest_flag_set(0x1d);
     if (level_no == 0xb) quest_flag_set(0x1e);
     old_level = g_level;
@@ -349,22 +310,20 @@ void level_enter(int level_no)
     file = pf_file_open_read(g_level_work_path);
     if (file != -1) {
         from_levels_dat = 0;
-        pf_file_seek(LEVEL_FILE_HEADER_OFFSET, 0, file);
+        level_fmt_seek_work(file);
     } else {
         file = pf_file_open_read(levels_file_name);
         if (file == -1) sys_fatal(g_msg_no_levels_dat);
-        pf_file_seek(level_no * 4 + 4, 0, file);
-        pf_file_read(&file_offset, 4, file);
+        level_fmt_seek_pristine(file, level_no);
         from_levels_dat = 1;
-        pf_file_seek(file_offset + LEVEL_FILE_HEADER_OFFSET, 0, file);
     }
     g_level = level_no;
-    pf_file_read(((unsigned char *)&g_level_header), LEVEL_HEADER_SIZE, file);
+    level_fmt_get_header(file, &g_level_header);
     j = g_level_header.music;
     if (snd_music_get_group() != j || snd_music_get_song() != 1) snd_music_fade_out(MUSIC_FADE_TIME);
     level_init_neighbour_offsets();
     memset(level_map_words, 0, MAP_BYTES);
-    for (k = 0; k < g_level_header.height; k++) pf_file_read(level_map_words + g_level_header.width * k, g_level_header.width * sizeof(short), file);
+    for (k = 0; k < g_level_header.height; k++) level_fmt_get_map_row(file, (unsigned short *)level_map_words + g_level_header.width * k, g_level_header.width);
     for (k = 0; k < MAX_MAP_WIDTH; k++) {
         if (g_level_col_wall_objects[k]) {
             mem_free(g_level_col_wall_objects[k]);
@@ -384,16 +343,16 @@ void level_enter(int level_no)
         g_level_trigger_scripts = 0;
     }
     door_count = 0;
-    if (from_levels_dat == 1) { struct level_record rec;
+    if (from_levels_dat == 1) { struct level_file_record rec;
         door_scratch = mem_alloc(0x2bc);
         for (k = door_count; k < g_level_header.width; k++) {
-            pf_file_read(&count, 2, file);
+            level_fmt_get_count(file, &count);
             if (count) {
                 g_level_col_wall_objects[k] = mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
                 memset(g_level_col_wall_objects[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
                 cursor = door_scratch + door_count * COLUMN_ENTRY_SIZE;
                 for (j = 0, out_off = 0; j < count; j++) {
-                    pf_file_read(entry, COLUMN_ENTRY_SIZE, file);
+                    level_fmt_get_cell_objects(file, entry, 1);
                     if (entry[0] == 1) {
                         door_count++;
                         memmove(cursor, entry, COLUMN_ENTRY_SIZE);
@@ -422,7 +381,7 @@ void level_enter(int level_no)
         }
         mem_free(door_scratch);
         for (k = 0; g_level_header.n_monsters > k; k++) {
-            pf_file_read(&rec, LEVEL_FILE_RECORD_SIZE, file);
+            level_fmt_get_record(file, &rec);
             monster_table[k].col_cell = rec.col_cell;
             monster_table[k].col_frac = rec.col_frac;
             monster_table[k].row_cell = rec.row_cell;
@@ -440,7 +399,7 @@ void level_enter(int level_no)
             if ((unsigned short)monster_table[k].type == 8) monster_table[k].hp = 0x37;
         }
         for (k = 0; k < g_level_header.n_fixtures; k++) {
-            pf_file_read(&rec, LEVEL_FILE_RECORD_SIZE, file);
+            level_fmt_get_record(file, &rec);
             fixture_table[k].col_cell = rec.col_cell;
             fixture_table[k].col_frac = rec.col_frac;
             fixture_table[k].row_cell = rec.row_cell;
@@ -454,7 +413,7 @@ void level_enter(int level_no)
             fixture_table[k].cell = fixture_table[k].row_cell * g_level_header.width + fixture_table[k].col_cell;
         }
         for (k = 0; k < g_level_header.n_floor_items; k++) {
-            pf_file_read(&rec, LEVEL_FILE_RECORD_SIZE, file);
+            level_fmt_get_record(file, &rec);
             if (rec.type == 0x54) rec.type = 0x58;
             floor_item_table[k].col_cell = rec.col_cell;
             floor_item_table[k].col_frac = rec.col_frac;
@@ -468,36 +427,36 @@ void level_enter(int level_no)
         }
     } else {
         for (k = door_count; k < g_level_header.width; k++) {
-            pf_file_read(&count, 2, file);
+            level_fmt_get_count(file, &count);
             if (count) {
                 g_level_col_wall_objects[k] = mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
                 memset(g_level_col_wall_objects[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
-                pf_file_read(g_level_col_wall_objects[k], count * COLUMN_ENTRY_SIZE, file);
+                level_fmt_get_cell_objects(file, g_level_col_wall_objects[k], count);
             }
         }
-        pf_file_read(&g_doors_moving, 1, file);
+        level_fmt_get_byte(file, &g_doors_moving);
         for (k = 0; k < g_level_header.width; k++) {
-            pf_file_read(&count, 2, file);
+            level_fmt_get_count(file, &count);
             if (count) {
                 g_level_col_doors[k] = mem_alloc((count + 1) * COLUMN_ENTRY_SIZE);
                 memset(g_level_col_doors[k], 0, (count + 1) * COLUMN_ENTRY_SIZE);
-                pf_file_read(g_level_col_doors[k], count * COLUMN_ENTRY_SIZE, file);
+                level_fmt_get_cell_objects(file, g_level_col_doors[k], count);
             }
         }
-        pf_file_read(monster_table, g_level_header.n_monsters * OBJECT_RECORD_SIZE, file);
-        pf_file_read(&k, 2, file);
-        pf_file_read(fixture_table, g_level_header.n_fixtures * OBJECT_RECORD_SIZE, file);
-        pf_file_read(floor_item_table, g_level_header.n_floor_items * OBJECT_RECORD_SIZE, file);
+        level_fmt_get_objects(file, (struct placed_object *)monster_table, g_level_header.n_monsters);
+        level_fmt_get_count(file, &count);      /* the fixture count again (the header's is used) */
+        level_fmt_get_objects(file, (struct placed_object *)fixture_table, g_level_header.n_fixtures);
+        level_fmt_get_objects(file, (struct placed_object *)floor_item_table, g_level_header.n_floor_items);
     }
     level_set_monster_presence();
     if (g_opt_step_movement) mon_snap_to_grid();
     g_level_trigger_scripts = mem_alloc(TRIGGER_SCRIPTS_SIZE);
-    pf_file_read(g_level_trigger_scripts, TRIGGER_SCRIPTS_SIZE, file);
-    pf_file_seek(4, 1, file);
-    pf_file_read(g_automap_cells, g_level_header.width * g_level_header.height, file);
-    pf_file_read(&k, 4, file);
+    level_fmt_get_scripts(file, g_level_trigger_scripts);
+    level_fmt_skip_automap_size(file);
+    level_fmt_get_automap_cells(file, g_automap_cells, g_level_header.width * g_level_header.height);
+    level_fmt_get_notes_length(file, &k);
     memset(g_automap_notes, 0, AUTOMAP_NOTES_SIZE);
-    if (k < 0x7ff) pf_file_read(g_automap_notes, k, file);
+    if (k < 0x7ff) level_fmt_get_notes(file, g_automap_notes, k);
     pf_file_close(file);
     if (g_level_header.sky_set == 0xff) {
         shade_set_ambient(g_level_env_light[level_no * 3]);
