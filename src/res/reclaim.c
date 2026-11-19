@@ -7,8 +7,7 @@
      stage 1   CODE.1: release everything and reload the UI font (res_reload_ui_font);
                CODE.2: release everything (res_release_all)
    and returns 0.  The cache registers it by this definition (a static initialiser, so that mem_alloc sees it from the
-   first allocation on, as it saw the calls written out before); the pointer lies in the code segment, so that the
-   data layout does not move. */
+   first allocation on, as it saw the calls written out before). */
 extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_reload_ui_font(void);
 int res_mem_reclaim(int stage)
 {
@@ -17,7 +16,7 @@ int res_mem_reclaim(int stage)
     else if (stage == 1) res_reload_ui_font();
     return 0;
 }
-int (* __based(__segname("_CODE")) g_mem_reclaim)(int stage) = res_mem_reclaim;
+int (*g_mem_reclaim)(int stage) = res_mem_reclaim;
 /* @modular CODE2 */
 extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_release_all(void);
 int res_mem_reclaim(int stage)
@@ -27,4 +26,4 @@ int res_mem_reclaim(int stage)
     else if (stage == 1) res_release_all();
     return 0;
 }
-int (* __based(__segname("_CODE")) g_mem_reclaim)(int stage) = res_mem_reclaim;
+int (*g_mem_reclaim)(int stage) = res_mem_reclaim;

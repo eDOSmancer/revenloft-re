@@ -794,6 +794,27 @@ byte) and a changed string literal fail with the function, the referencing funct
 pass with both functions on the allow-list; a map with 475 names renamed passes with the name table and fails
 without it.
 
+From step 3.9z (phase 3) the data may move, and gate b compares it by symbol only. The condition, per program:
+(1) every function of the game's objects not on the allow-list is equivalent as in 3. (relocated fields and call
+displacements by symbol + offset); (2) every initialised data object not on the allow-list exists in B with the same
+size and the same initial bytes, relocated fields by symbol + offset; (3) every uninitialised object not on the
+allow-list exists in B with the same size; (4) the constants are the same multiset; (5) the pairs of
+`link/modular/adjacent.txt` - objects the original code reaches across at run time, an index past one object into the
+next (original defects B098, B149, B155, B157, B158) - keep their distance; (6) new data objects of B are listed with their
+sizes. A data object's extent ends at the next symbol or at the end of its object's part of the
+segment, whichever comes first, so that alignment gaps and whatever the linker places behind it are not compared; a
+part that begins ahead of its object's first symbol (the local data of an assembler file) is compared as a symbol
+`@object.SEGMENT` of its own, and references into it resolve there; a reference into the gap between two objects'
+parts (an address computed ahead of an object, `tbl - 1` for `tbl[i - 1]`) resolves to the next object's first symbol
+with a negative offset. The data layout ("every data and uninitialised
+symbol at the same address") is printed as a verdict; `--require-layout` still makes it a condition (diagnostic). What
+this keeps: an unchanged function reads and writes the same objects at the same offsets, and every object starts with
+the same contents; what it does not see is a run-time index that leaves its object (an overrun into the neighbour):
+such reads are original defects (docs/refactor/original-bugs.md) whose tests pin the memory they read, and the
+perturbed runs of the suite (`make test PERTURB=1`) show that no test result depends on the layout. `make
+PERTURB=1` links the product with two perturbation objects (data, BSS, a constant and code; one ahead of the game's
+objects, one in the data spine) and runs gate b on that build: it must pass there too.
+
 Certifies: file splits, moves between files and directories, link order changes, reordering of functions, merging
 the twins into one source compiled twice - any step after which every function is expected to be the same machine
 code. A function that does come out different (first-of-file effect, lost inline expansion, another declaration
@@ -1725,10 +1746,12 @@ program), 4 functions made per program; the state written is today's (3.2b / 3.3
 
 **Status: 3.2b (branch `refactor-s32b`).** The handlers no longer write game-visible requests at interrupt time: they
 post them to the input event queue `src/engine/input/queue.c` (new, `@modular`, object `inqueue` after `hwevent` in
-both `order.txt`, its two slot bytes in `src/engine/input/qslots.asm`, object `qslots`), and `input_drain()` applies
+both `order.txt`; its two slot bytes were first in `src/engine/input/qslots.asm`, object `qslots`, and are static data of
+`queue.c` since 3.9z), and `input_drain()` applies
 them on the main side.  22 functions changed (CODE.1 9, CODE.2 13), 4 (CODE.1) / 5 (CODE.2) functions made; data
-layout, stack and heap start identical.  STANDIN: the slot bytes are in the code segment - as uninitialised C data
-they would follow the C library's `_BSS`, whose class ends on a paragraph boundary, and move the stack by 16 bytes.
+layout, stack and heap start identical.  STANDIN (removed by 3.9z): the slot bytes were in the code segment - as
+uninitialised C data they would follow the C library's `_BSS`, whose class ends on a paragraph boundary, and move the
+stack by 16 bytes; since 3.9z gate b no longer requires the layout and they are `static` data of `queue.c`.
 - *Moved (posted, applied by the drain):* the quit bit (Alt+Q, both: `g_sys_flags |= 1`), the Esc bit (CODE.1, its
   hot key), the pause request (CODE.2, P: `g_pause_requested`), the movement intent (CODE.2 `g_move_intent_a / _b`:
   the key-to-intent switch left `kbd_held_add` and is `input_post_move`, called by `kbd_on_key` and by the SWIFT axes
@@ -1907,10 +1930,11 @@ functions changed (3 per program: `res_sprite_load`, `lzss_put_byte`, `mem_alloc
   stage 1 is `res_reload_ui_font`, CODE.2's `res_release_all`.
 - *Registration.* Both hooks are registered by static initialisers in the upper layer's file, not by a call: the
   unit tests (strm, mem1, mres, text, ...) run the loader and the allocator without any start-up code, and a call
-  in `sys_init` would come after its own first `mem_alloc`.  The three pointers are placed in the code segment
+  in `sys_init` would come after its own first `mem_alloc`.  The three pointers were placed in the code segment
   (`__based(__segname("_CODE"))`): as `_DATA` they fit the 12 bytes of slack before the paragraph-aligned XIB
   segment of the game link, but in the relinked integration programs (fakes in the link) they moved `_BSS` and so
-  ring1's dump; in the code object the data layout of every link stays as it was.
+  ring1's dump; in the code object the data layout of every link stayed as it was.  Since 3.9z they are ordinary
+  initialised data (`_DATA`) of sprops.c / reclaim.c: the data layout may move, and the tests no longer depend on it.
 - *Tests.* New: `sprdat` (twin, game data: all 723 sprite sets and 15 fonts of RES0..RES8 through the loaders and
   the real unpacker; per resource a CRC over the ordered events, the set and the width table) and `evict1` (CODE.2
   integration: heap filled to 300000 free bytes, groups 3, 6, 0 loaded and kept resident; the resident map shows LRU
@@ -1986,6 +2010,45 @@ properties on the renamed assembler copy under IMPL=c (`-dTEST_IMPL_C` from the 
 (cref.csv).  Default configuration unchanged (gate b PASS, empty allow-list, 148 tests ok); IMPL=c: gate b PASS,
 147 of 148 ok, res1 DIFF in the 15 font lines of group 0 only (the heap pointer artefact of 3.9a, fixed in the
 harness on refactor-int).
+
+**Status: 3.9z (branch `refactor-pre310`): data may move.** Preparation of 3.10: no test and no gate depends on
+where the linker puts data, BSS, the stack or the heap any more, and the code-segment stand-ins of 3.2b and 3.8 are
+ordinary data again.
+- *Layout-independence gate.* `make test PERTURB=1` (testrun.py `--perturb`; variant 2 has other sizes) links two
+  perturbation objects (initialised data, BSS, a constant, code; odd sizes) into every test program - one first, one
+  behind the objects of the first game item (a fixture of `tests/fix` next to it stays there) - and into every
+  relinked game (behind istable and in the data spine); same expected files.  `make PERTURB=1` builds the product so
+  (`build/modular-p1`) and runs gate b on it.  Both are gates of phase3-rules section 4.
+- *Found and fixed (25 tests: the 12 CODE.2 integration runs through their harness, 13 unit tests; irq / irqint
+  only after the stand-ins moved).*
+  Printed addresses or distances between unrelated objects: the integration harness's data segment size (dump line of
+  world1, save1..3, levels1/2, step1, combat1, cine1, time1, ring1, view1), opts1 / spbk1 / ui1 (fake log), dlg2 (tint
+  row as address / 256).  Reads outside the test's own objects: amap1 (record -1 of the saved table), inv2 (item ids
+  up to 274 in a 200-item table), spl2 / spl3 (the STANDIN view `g_click_boxes - 0x72a` wrote the portrait flags 0x724
+  bytes ahead of them: as stubs the two objects were 6 bytes apart; `tests/fix/adj_pf.asm`).  Original reads past an
+  object or of uninitialised memory, pinned and registered: text1 (B154, negative character width), cast (B155 plane
+  mask past its table, `tests/fix/planemask.asm`; B156 direct scaler's uninitialised accumulator: those columns are
+  zeroed before the page CRC), item (B157 strength rows past the table, `tests/fix/zerotail.asm`); irq / irqint / onkey
+  / kbdev (B098) and strips / strips1 already had fixtures, which the perturbation now keeps next to their module.
+  Found by the gate run after the stand-ins moved: irq / irqint (CODE.2) overflow the 12-byte held-key list (B158),
+  whose two extra bytes then lay on the queue's slot bytes; `tests/fix/bsstail.asm` pins them (expected unchanged).
+  Expected files regenerated from the reference: only those lines changed (listed per test in the commit); mutation
+  check of the changed unit tests 140 of 140 killed.
+- *Gate b by symbol* (docs 5.4): no layout condition; data objects by size and content with object-part extents,
+  uninitialised objects by size (new), `@object.SEGMENT` for unnamed leading data, references into a gap as
+  next-object-minus-offset (found by the perturbed product: `tbl - 1` references in automap_pick_wall_tile,
+  automap_edit_note, save_edit_slot_name), `link/modular/adjacent.txt` for the cross-object reads and writes of
+  B098, B149, B155, B157, B158 (8 pairs), new data listed.
+- *Stand-ins removed.* `src/engine/input/qslots.asm` deleted (object `qslots` out of both `order.txt`); the slot bytes
+  are `static volatile` data of `queue.c`; `g_res_sprite_ops` (sprops.c) and `g_mem_reclaim` (reclaim.c) are plain
+  initialised globals.  No function's code changed apart from relocation targets (gate b: equivalent; no allow-list
+  line); `_BSS` of both programs moves by 16 bytes, the new data objects are listed by gate b.
+- *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
+  those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap
+  blocks without their pointers, since 3.9a).  Not covered by the perturbation: the order of objects inside one module's
+  data (every perturbation sits between objects), the stack contents a function inherits (B156 is masked, not
+  perturbed); a reader that walks a run-time index from one object into another that is not in adjacent.txt is not
+  seen by gate b - the perturbed suite is the net for those that tests reach.
 
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
