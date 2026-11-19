@@ -109,3 +109,15 @@ res2     1,2   unit/t_res2.c     link=m3e340 stubs
 sys2     1,2   unit/t_sys2.c     link=m3e340 stubs timeout=60
 story    2     unit/t_story.c    link=m3c800 stubs
 mfix     2     unit/t_mfix.c     link=m3c800 stubs
+# twin tests of the library modules, round 2 (T6)
+ldrs     1,2   unit/t_ldrs.c     link=m474e0,m47590 stubs
+shade    2     unit/t_shade.c    link=m414b0 stubs
+pal2     1,2   unit/t_pal2.c     link=m42150 stubs
+strm     1,2   unit/t_strm.c     link=m3f960 stubs
+text     1,2   unit/t_text.c     link=m3f960 stubs
+mdraw    1,2   unit/t_mdraw.c    link=m3e340 stubs
+res2     1,2   unit/t_res2.c     link=m3e340 stubs
+sys2     1,2   unit/t_sys2.c     link=m3e340 stubs timeout=60
+story    2     unit/t_story.c    link=m3c800 stubs
+mfix     2     unit/t_mfix.c     link=m3c800 stubs
+kbd2     1,2   unit/t_kbd2.c     link=m40700 stubs
