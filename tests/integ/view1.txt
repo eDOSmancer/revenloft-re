@@ -19,6 +19,7 @@
 # at one position, then the same objects and the call fk_v_drawn
 # The positions only reach what these levels contain; the synthetic unit tests cast and floor cover the arms these
 # do not (see their headers).
+# covers: view_render_frame
 # reaches: level_enter view_cast view_draw_walls view_render_frame world_step view_build_plane_table view_draw_textured_plane view_fill_floor view_fill_ceiling
 click 200 160
 click 200 160

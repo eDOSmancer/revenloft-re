@@ -1,0 +1,133 @@
+# CODE.2 world step at the call sites of the 3D view redraw (docs/REFACTOR.md 6.4 step 3.6): every call of
+# view_render_frame runs the world step once (between the decal and the sprite pass).  The game is started as in view1
+# (CHARS of chars1, two start-up clicks); on level 0 each reachable call site is run between fk_rs_mark and
+# fk_rs_count (tests/fake/view/rstep_fk.c: two counter records on a cell outside the level; "active" = world steps
+# made with g_world_active set, "all" = every world step, modulo the counter fixture's frame count), with the
+# generator pinned before each, and followed by the world's tables (CRCs of monsters, fixtures, missiles, floor
+# items, map) and the page drawn last (fk_v_drawn of tests/fake/view/view_fk.c).
+# Sites (redraws expected): one main-loop iteration of game_main_loop (1), view_redraw_screen (1),
+# spell_flame_strike (4), spell_ray_fan (4), spell_wizard_eye at cell 10,25 facing 90 (blocked at once: 1) and at
+# cell 20,25 facing 180 (3 steps of the eye + 1), story_mirror_touch without the mirror quest flag (3).
+# Not run here: missile_launch (its redraw needs a missile that hits within the first step next to the party),
+# story_strahd_returns (its dialogue loops on the auto clicks), and the sites that wait on the clock
+# (story_mirror_flight, game_over_sequence, story_gather_relics_scene: the virtual clock stands still inside a
+# command) or end the program (story_end_game, item_use_hand with the ending item, combat_damage_monster's Strahd
+# branch starts a dialogue): their redraw counts are in the unit tests spl2, story, script, comb2, inter2, items2,
+# items3, and hud2 shows the one world step inside each redraw.
+# covers: view_render_frame
+# reaches: game_main_loop view_render_frame world_step view_redraw_screen spell_flame_strike spell_ray_fan spell_wizard_eye story_mirror_touch
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+note ---- level 0 (45 x 44)
+call level_enter 0
+frames 1
+set g_opt_floors 1 1
+set g_opt_ceiling 1 1
+note mainloop
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_rs_mark
+frames 1
+call fk_rs_count
+crc mainloop.monsters g_monsters 2200
+crc mainloop.fixtures g_fixtures 9900
+crc mainloop.missiles g_missiles 3300
+crc mainloop.items g_floor_items 6600
+crc mainloop.map g_level_map 32768
+val mainloop.nmissiles g_missile_count 4
+call fk_v_drawn
+note redraw
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_rs_mark
+call fk_rs_redraw
+call fk_rs_count
+crc redraw.monsters g_monsters 2200
+crc redraw.fixtures g_fixtures 9900
+crc redraw.missiles g_missiles 3300
+crc redraw.items g_floor_items 6600
+crc redraw.map g_level_map 32768
+val redraw.nmissiles g_missile_count 4
+call fk_v_drawn
+note flame
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_rs_mark
+call fk_rs_flame
+call fk_rs_count
+crc flame.monsters g_monsters 2200
+crc flame.fixtures g_fixtures 9900
+crc flame.missiles g_missiles 3300
+crc flame.items g_floor_items 6600
+crc flame.map g_level_map 32768
+val flame.nmissiles g_missile_count 4
+call fk_v_drawn
+note rayfan
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_rs_mark
+call fk_rs_ray_fan
+call fk_rs_count
+crc rayfan.monsters g_monsters 2200
+crc rayfan.fixtures g_fixtures 9900
+crc rayfan.missiles g_missiles 3300
+crc rayfan.items g_floor_items 6600
+crc rayfan.map g_level_map 32768
+val rayfan.nmissiles g_missile_count 4
+call fk_v_drawn
+note eye
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_rs_mark
+call fk_rs_eye
+call fk_rs_count
+crc eye.monsters g_monsters 2200
+crc eye.fixtures g_fixtures 9900
+crc eye.missiles g_missiles 3300
+crc eye.items g_floor_items 6600
+crc eye.map g_level_map 32768
+val eye.nmissiles g_missile_count 4
+call fk_v_drawn
+note eye2
+set g_party_x 4 0x148000
+set g_party_y 4 0x198000
+set g_party_facing 4 180
+srand 4321
+call fk_rs_mark
+call fk_rs_eye
+call fk_rs_count
+crc eye2.monsters g_monsters 2200
+crc eye2.fixtures g_fixtures 9900
+crc eye2.missiles g_missiles 3300
+crc eye2.items g_floor_items 6600
+crc eye2.map g_level_map 32768
+val eye2.nmissiles g_missile_count 4
+call fk_v_drawn
+note mirror
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+srand 4321
+call fk_rs_mark
+call fk_rs_mirror 2
+call fk_rs_count
+crc mirror.monsters g_monsters 2200
+crc mirror.fixtures g_fixtures 9900
+crc mirror.missiles g_missiles 3300
+crc mirror.items g_floor_items 6600
+crc mirror.map g_level_map 32768
+val mirror.nmissiles g_missile_count 4
+call fk_v_drawn
+call exit 77
