@@ -1,0 +1,119 @@
+# misc CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1eec3b191bf2
+row.p0.r0.c0.n1 changed=4 crc=82a15e32 first=0 last=0 map=0f
+row.p0.r0.c0.n3 changed=11 crc=af8fa246 first=0 last=2 map=0f
+row.p0.r0.c0.n80 changed=317 crc=4e952be7 first=0 last=79 map=0f
+row.p0.r0.c1.n1 changed=4 crc=ba5bd6b2 first=4 last=4 map=0f
+row.p0.r0.c1.n3 changed=12 crc=c98b002f first=4 last=6 map=0f
+row.p0.r0.c1.n80 changed=319 crc=87e35d0c first=4 last=83 map=0f
+row.p0.r0.c5.n1 changed=4 crc=59b1f4b2 first=20 last=20 map=0f
+row.p0.r0.c5.n3 changed=12 crc=f8ec841d first=20 last=22 map=0f
+row.p0.r0.c5.n80 changed=319 crc=9b77698c first=20 last=99 map=0f
+row.p0.r1.c0.n1 changed=4 crc=5801f8b0 first=80 last=80 map=0f
+row.p0.r1.c0.n3 changed=12 crc=dc93f6f9 first=80 last=82 map=0f
+row.p0.r1.c0.n80 changed=318 crc=1367769e first=80 last=159 map=0f
+row.p0.r1.c1.n1 changed=4 crc=60fb7030 first=84 last=84 map=0f
+row.p0.r1.c1.n3 changed=11 crc=ba22c450 first=84 last=86 map=0f
+row.p0.r1.c1.n80 changed=319 crc=66b683ef first=84 last=163 map=0f
+row.p0.r1.c5.n1 changed=4 crc=9fb41071 first=100 last=100 map=0f
+row.p0.r1.c5.n3 changed=11 crc=70a815f0 first=100 last=102 map=0f
+row.p0.r1.c5.n80 changed=317 crc=74671e94 first=100 last=179 map=0f
+row.p0.r399.c0.n1 changed=4 crc=60988bab first=31920 last=31920 map=0f
+row.p0.r399.c0.n3 changed=12 crc=ffc48352 first=31920 last=31922 map=0f
+row.p0.r399.c0.n80 changed=320 crc=b3f3e602 first=31920 last=31999 map=0f
+row.p0.r399.c1.n1 changed=4 crc=5862032b first=31924 last=31924 map=0f
+row.p0.r399.c1.n3 changed=12 crc=1e25e17e first=31924 last=31926 map=0f
+row.p0.r399.c1.n80 changed=318 crc=10ee3029 first=31924 last=32003 map=0f
+row.p0.r399.c5.n1 changed=4 crc=9e67e7e8 first=31940 last=31940 map=0f
+row.p0.r399.c5.n3 changed=12 crc=88137de0 first=31940 last=31942 map=0f
+row.p0.r399.c5.n80 changed=320 crc=9f1e80d2 first=31940 last=32019 map=0f
+row.p1.r0.c0.n1 changed=4 crc=10cfdff4 first=0 last=0 map=0f
+row.p1.r0.c0.n3 changed=12 crc=603c8f73 first=0 last=2 map=0f
+row.p1.r0.c0.n80 changed=319 crc=8572c262 first=0 last=79 map=0f
+row.p1.r0.c1.n1 changed=4 crc=28355774 first=4 last=4 map=0f
+row.p1.r0.c1.n3 changed=12 crc=81dded5f first=4 last=6 map=0f
+row.p1.r0.c1.n80 changed=319 crc=64420fbc first=4 last=83 map=0f
+row.p1.r0.c5.n1 changed=4 crc=cbdf7574 first=20 last=20 map=0f
+row.p1.r0.c5.n3 changed=12 crc=b0ba696d first=20 last=22 map=0f
+row.p1.r0.c5.n80 changed=319 crc=2a7a2bc9 first=20 last=99 map=0f
+row.p1.r1.c0.n1 changed=4 crc=ca6f7976 first=80 last=80 map=0f
+row.p1.r1.c0.n3 changed=12 crc=94c51b89 first=80 last=82 map=0f
+row.p1.r1.c0.n80 changed=317 crc=b322796e first=80 last=159 map=0f
+row.p1.r1.c1.n1 changed=4 crc=f295f1f6 first=84 last=84 map=0f
+row.p1.r1.c1.n3 changed=12 crc=752479a5 first=84 last=86 map=0f
+row.p1.r1.c1.n80 changed=318 crc=0cc33538 first=84 last=163 map=0f
+row.p1.r1.c5.n1 changed=4 crc=0dda91b7 first=100 last=100 map=0f
+row.p1.r1.c5.n3 changed=12 crc=268cf5f3 first=100 last=102 map=0f
+row.p1.r1.c5.n80 changed=319 crc=464b15ec first=100 last=179 map=0f
+row.p1.r399.c0.n1 changed=4 crc=f2f60a6d first=31920 last=31920 map=0f
+row.p1.r399.c0.n3 changed=12 crc=b7926e22 first=31920 last=31922 map=0f
+row.p1.r399.c0.n80 changed=318 crc=884c5aad first=31920 last=31999 map=0f
+row.p1.r399.c1.n1 changed=4 crc=ca0c82ed first=31924 last=31924 map=0f
+row.p1.r399.c1.n3 changed=12 crc=56730c0e first=31924 last=31926 map=0f
+row.p1.r399.c1.n80 changed=319 crc=e263abee first=31924 last=32003 map=0f
+row.p1.r399.c5.n1 changed=4 crc=0c09662e first=31940 last=31940 map=0f
+row.p1.r399.c5.n3 changed=12 crc=c0459090 first=31940 last=31942 map=0f
+row.p1.r399.c5.n80 changed=319 crc=3eeb9934 first=31940 last=32019 map=0f
+planar.p0 changed=81600 outside=0 crc=874a55e8 first=4080 last=24559 map=08
+planar.p0 pos=1234 rect=5649ecf3
+planar.p1 changed=81609 outside=0 crc=bcae0b61 first=36848 last=57327 map=08
+planar.p1 pos=1234 rect=5649ecf3
+delta.none.p0 changed=0 crc=00000000 first=-1 last=-1 pos=2/2 map=0f
+delta.nopairs.p0 changed=0 crc=00000000 first=-1 last=-1 pos=6/6 map=02
+delta.one.p0 changed=1 crc=a4ffeac2 first=0 last=0 pos=11/11 map=01
+delta.x100.p0 changed=5 crc=bdd4dbe0 first=825 last=1145 pos=15/15 map=01
+delta.x101.p0 changed=5 crc=d90b34f9 first=825 last=1145 pos=15/15 map=02
+delta.x102.p0 changed=5 crc=746b05d2 first=825 last=1145 pos=15/15 map=04
+delta.x103.p0 changed=5 crc=10b4eacb first=825 last=1145 pos=15/15 map=08
+delta.groups.p0 changed=14 crc=db51d43f first=2 last=31997 pos=44/44 map=01
+delta.x330.p0 changed=3 crc=b8fd6441 first=242 last=402 pos=13/13 map=04
+delta.pos9.p0 changed=2 crc=bf6ac627 first=0 last=80 pos=21/21 map=04
+delta.column.p0 changed=396 crc=2e41d480 first=2 last=31922 pos=410/410 map=02
+delta.none.p1 changed=0 crc=00000000 first=-1 last=-1 pos=2/2 map=0f
+delta.nopairs.p1 changed=0 crc=00000000 first=-1 last=-1 pos=6/6 map=02
+delta.one.p1 changed=1 crc=49a65cf9 first=32768 last=32768 pos=11/11 map=01
+delta.x100.p1 changed=5 crc=6203af4c first=33593 last=33913 pos=15/15 map=01
+delta.x101.p1 changed=5 crc=06dc4055 first=33593 last=33913 pos=15/15 map=02
+delta.x102.p1 changed=5 crc=abbc717e first=33593 last=33913 pos=15/15 map=04
+delta.x103.p1 changed=5 crc=cf639e67 first=33593 last=33913 pos=15/15 map=08
+delta.groups.p1 changed=14 crc=89c04030 first=32770 last=64765 pos=44/44 map=01
+delta.x330.p1 changed=3 crc=b0823dd7 first=33010 last=33170 pos=13/13 map=04
+delta.pos9.p1 changed=2 crc=34667053 first=32768 last=32848 pos=21/21 map=04
+delta.column.p1 changed=400 crc=e8010601 first=32770 last=64690 pos=410/410 map=02
+rle.literal.p0 changed=127465 outside=0 crc=b68d3729 pos=129203/129203 buf=d70db7fc beyond177=143 beyond320=0 map=0f rect=3ce3759f
+rle.repeat.p0 changed=127485 outside=0 crc=b62cff36 pos=4797/4803 buf=f9de67e6 beyond177=149 beyond320=6 map=0f rect=2dc6a5f9
+rle.mixed.p0 changed=127476 outside=0 crc=33f5975f pos=75346/75346 buf=6f63c455 beyond177=269 beyond320=126 map=0f rect=e3c8c63f
+rle.overshoot.p0 changed=127535 outside=0 crc=40e9eaca pos=2403/2403 buf=af008572 beyond177=210 beyond320=67 map=0f rect=21d2fa4a
+rle.literal.p1 changed=127524 outside=0 crc=f863d1e8 pos=129203/129203 buf=d70db7fc beyond177=143 beyond320=0 map=0f rect=3ce3759f
+rle.repeat.p1 changed=127512 outside=0 crc=7b38423f pos=4797/4803 buf=f9de67e6 beyond177=149 beyond320=6 map=0f rect=2dc6a5f9
+rle.mixed.p1 changed=127466 outside=0 crc=0e2cfa2c pos=79650/79650 buf=80d55985 beyond177=265 beyond320=122 map=0f rect=f1dc1dee
+rle.overshoot.p1 changed=127530 outside=0 crc=7eeb4c6d pos=2403/2403 buf=af008572 beyond177=210 beyond320=67 map=0f rect=21d2fa4a
+compass.f0 f=0 p=0 cache=140,-1 changed=280 outside=0 crc=d8720aa1 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,20,img) image(0,114,212,img) clip(0,0,18f,13f)
+compass.f1 f=1 p=1 cache=-1,139 changed=280 outside=0 crc=476531bf map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,21,img) image(0,114,213,img) clip(0,0,18f,13f)
+compass.f2 f=2 p=0 cache=139,-1 changed=280 outside=0 crc=6650e063 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,21,img) image(0,114,213,img) clip(0,0,18f,13f)
+compass.f3 f=45 p=1 cache=-1,116 changed=280 outside=0 crc=ba575931 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,44,img) image(0,114,236,img) clip(0,0,18f,13f)
+compass.f4 f=89 p=0 cache=93,-1 changed=279 outside=0 crc=e93a17f2 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,67,img) image(0,114,259,img) clip(0,0,18f,13f)
+compass.f5 f=90 p=1 cache=-1,92 changed=280 outside=0 crc=a4c2d6be map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,68,img) image(0,114,260,img) clip(0,0,18f,13f)
+compass.f6 f=91 p=0 cache=91,-1 changed=280 outside=0 crc=8bc55c43 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,69,img) image(0,114,261,img) clip(0,0,18f,13f)
+compass.f7 f=92 p=1 cache=-1,91 changed=280 outside=0 crc=d760e062 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,69,img) image(0,114,261,img) clip(0,0,18f,13f)
+compass.f8 f=135 p=0 cache=68,-1 changed=280 outside=0 crc=2112fca4 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,92,img) image(0,114,284,img) clip(0,0,18f,13f)
+compass.f9 f=179 p=1 cache=-1,45 changed=280 outside=0 crc=ee132555 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,115,img) image(0,114,307,img) clip(0,0,18f,13f)
+compass.f10 f=180 p=0 cache=44,-1 changed=280 outside=0 crc=1ddb4c62 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,116,img) image(0,114,308,img) clip(0,0,18f,13f)
+compass.f11 f=181 p=1 cache=-1,43 changed=280 outside=0 crc=fbbde237 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,117,img) image(0,114,309,img) clip(0,0,18f,13f)
+compass.f12 f=270 p=0 cache=188,-1 changed=280 outside=0 crc=fd566fa5 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,-28,img) image(0,114,164,img) clip(0,0,18f,13f)
+compass.f13 f=300 p=1 cache=-1,172 changed=279 outside=0 crc=92a59ec2 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,-12,img) image(0,114,180,img) clip(0,0,18f,13f)
+compass.f14 f=359 p=0 cache=141,-1 changed=280 outside=0 crc=1316ad98 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,19,img) image(0,114,211,img) clip(0,0,18f,13f)
+compass.f15 f=360 p=1 cache=-1,140 changed=280 outside=0 crc=d8b01c0e map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,20,img) image(0,114,212,img) clip(0,0,18f,13f)
+compass.f16 f=719 p=0 cache=-51,-1 changed=280 outside=0 crc=26695d6f map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,211,img) image(0,114,403,img) clip(0,0,18f,13f)
+compass.f17 f=1000 p=1 cache=-1,-201 changed=280 outside=0 crc=b14930c3 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,361,img) image(0,114,553,img) clip(0,0,18f,13f)
+compass.f18 f=2147483647 p=0 cache=-17144,-1 changed=280 outside=0 crc=843e50af map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,17304,img) image(0,114,17496,img) clip(0,0,18f,13f)
+compass.f19 f=-2147483648 p=1 cache=-1,-17144 changed=280 outside=0 crc=c6e49c0b map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,17304,img) image(0,114,17496,img) clip(0,0,18f,13f)
+compass.f20 f=-1 p=0 cache=30532,-1 changed=280 outside=0 crc=b88f182d map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,-30372,img) image(0,114,-30180,img) clip(0,0,18f,13f)
+compass.f21 f=-90 p=1 cache=-1,30579 changed=279 outside=0 crc=ef794bd7 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,-30419,img) image(0,114,-30227,img) clip(0,0,18f,13f)
+compass.c.first f=100 p=0 cache=87,-1 changed=280 outside=0 crc=c81f763b map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,73,img) image(0,114,265,img) clip(0,0,18f,13f)
+compass.c.again f=100 p=0 cache=87,-1 changed=0 outside=0 crc=00000000 map=0f read=0 log:
+compass.c.other f=100 p=1 cache=87,87 changed=280 outside=0 crc=2789f680 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,73,img) image(0,114,265,img) clip(0,0,18f,13f)
+compass.c.near f=101 p=0 cache=86,87 changed=280 outside=0 crc=90252bb5 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,74,img) image(0,114,266,img) clip(0,0,18f,13f)
+compass.c.moved f=110 p=0 cache=81,87 changed=280 outside=0 crc=1a520354 map=08 read=3 log: clip(114,8e,121,b1) res_get(hud+2c,0) image(0,114,79,img) image(0,114,271,img) clip(0,0,18f,13f)
+compass.sweep360 offsets crc=59bf608d last=141
+property failures                            0
+PASSED
