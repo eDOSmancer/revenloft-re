@@ -1,0 +1,556 @@
+# text CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 6318f2edcee9
+width.f0.s0 w=0 n0=0 n1=0 n3=0 n99=0 gets=5 font=0 grp=0
+width.f0.s1 w=7 n0=0 n1=7 n3=7 n99=7 gets=5 font=0 grp=0
+width.f0.s2 w=88 n0=0 n1=1 n3=16 n99=88 gets=5 font=0 grp=0
+width.f0.s3 w=134 n0=0 n1=2 n3=8 n99=134 gets=5 font=0 grp=0
+width.f0.s4 w=38 n0=0 n1=8 n3=17 n99=38 gets=5 font=0 grp=0
+width.f0.s5 w=36 n0=0 n1=11 n3=28 n99=36 gets=5 font=0 grp=0
+width.f0 null w=0 n=0
+charwidth.f0 crc=3e2b7e69 a=7 tilde=8 c200=12
+height.f0 8 (-1 would be a bad font)
+width.f1.s0 w=0 n0=0 n1=0 n3=0 n99=0 gets=5 font=1 grp=0
+width.f1.s1 w=12 n0=0 n1=12 n3=12 n99=12 gets=5 font=1 grp=0
+width.f1.s2 w=76 n0=0 n1=4 n3=21 n99=76 gets=5 font=1 grp=0
+width.f1.s3 w=129 n0=0 n1=10 n3=22 n99=129 gets=5 font=1 grp=0
+width.f1.s4 w=44 n0=0 n1=3 n3=18 n99=44 gets=5 font=1 grp=0
+width.f1.s5 w=18 n0=0 n1=7 n3=17 n99=18 gets=5 font=1 grp=0
+width.f1 null w=0 n=0
+charwidth.f1 crc=5472d047 a=12 tilde=3 c200=12
+height.f1 11 (-1 would be a bad font)
+char.f0.k0 c=0 log=I0,11,7,A; row=11 col=17
+char.f0.k0 c=17 log=I17,11,7,A; row=11 col=18
+char.f0.k0 c=34 log=I34,11,7,A; row=11 col=15
+char.f0.k0 c=51 log=I51,11,7,A; row=11 col=14
+char.f0.k0 c=68 log=I68,11,7,A; row=11 col=9
+char.f0.k0 c=85 log=I85,11,7,A; row=11 col=8
+char.f0.k0 c=102 log=I102,11,7,A; row=11 col=10
+char.f0.k0 c=119 log=I119,11,7,A; row=11 col=19
+char.f0.k0 c=136 log=I-120,11,7,A; row=11 col=12
+char.f0.k0 c=153 log=I-103,11,7,A; row=11 col=11
+char.f0.k0 c=170 log=I-86,11,7,A; row=11 col=19
+char.f0.k0 c=187 log=I-69,11,7,A; row=11 col=9
+char.f0.k0 c=204 log=I-52,11,7,A; row=11 col=9
+char.f0.k0 c=221 log=I-35,11,7,A; row=11 col=12
+char.f0.k0 c=238 log=I-18,11,7,A; row=11 col=19
+string.f0.k0.s0 n=0 crc=00000000 first= row=3 col=20
+stringn.f0.k0.s0.n0 crc=00000000 len=0 col=20
+stringn.f0.k0.s0.n1 crc=00000000 len=0 col=20
+stringn.f0.k0.s0.n2 crc=00000000 len=0 col=20
+stringn.f0.k0.s0.n5 crc=00000000 len=0 col=20
+stringn.f0.k0.s0.n100 crc=00000000 len=0 col=20
+clipped.f0.k0.s0.w-5 crc=00000000 first= row=30 col=40
+clipped.f0.k0.s0.w0 crc=00000000 first= row=30 col=41
+clipped.f0.k0.s0.w1 crc=00000000 first= row=30 col=42
+clipped.f0.k0.s0.w5 crc=00000000 first= row=30 col=43
+clipped.f0.k0.s0.w12 crc=00000000 first= row=30 col=44
+clipped.f0.k0.s0.w13 crc=00000000 first= row=30 col=45
+clipped.f0.k0.s0.w30 crc=00000000 first= row=30 col=46
+clipped.f0.k0.s0.w60 crc=00000000 first= row=30 col=47
+clipped.f0.k0.s0.w200 crc=00000000 first= row=30 col=48
+at.f0.k0.s0 crc=00000000 row=50 col=60
+centred.f0.k0.s0 crc=00000000 row=70 col=60 w=0
+centred narrow.f0.k0.s0 crc=00000000 col=12
+right.f0.k0.s0 crc=00000000 row=90 col=200
+string.f0.k0.s1 n=1 crc=c201d75c first=I65,3,20,A; row=3 col=27
+stringn.f0.k0.s1.n0 crc=00000000 len=0 col=20
+stringn.f0.k0.s1.n1 crc=c201d75c len=11 col=27
+stringn.f0.k0.s1.n2 crc=c201d75c len=11 col=27
+stringn.f0.k0.s1.n5 crc=c201d75c len=11 col=27
+stringn.f0.k0.s1.n100 crc=c201d75c len=11 col=27
+clipped.f0.k0.s1.w-5 crc=00000000 first= row=31 col=40
+clipped.f0.k0.s1.w0 crc=00000000 first= row=31 col=41
+clipped.f0.k0.s1.w1 crc=00000000 first= row=31 col=42
+clipped.f0.k0.s1.w5 crc=00000000 first= row=31 col=43
+clipped.f0.k0.s1.w12 crc=cb3194fb first=I65,31,44,A; row=31 col=51
+clipped.f0.k0.s1.w13 crc=738df39e first=I65,31,45,A; row=31 col=52
+clipped.f0.k0.s1.w30 crc=61385c70 first=I65,31,46,A; row=31 col=53
+clipped.f0.k0.s1.w60 crc=d9843b15 first=I65,31,47,A; row=31 col=54
+clipped.f0.k0.s1.w200 crc=81e72b43 first=I65,31,48,A; row=31 col=55
+at.f0.k0.s1 crc=f8fc594b row=51 col=67
+centred.f0.k0.s1 crc=80716b6c row=71 col=66 w=7
+centred narrow.f0.k0.s1 crc=2bde8463 col=16
+right.f0.k0.s1 crc=e97b4df3 row=91 col=200
+string.f0.k0.s2 n=11 crc=e3842a25 first=I72,3,20,A;I101,3,21,A;I108,3,24,A;I108, row=3 col=108
+stringn.f0.k0.s2.n0 crc=00000000 len=0 col=20
+stringn.f0.k0.s2.n1 crc=49a2d1ab len=11 col=21
+stringn.f0.k0.s2.n2 crc=cb1f90fb len=23 col=24
+stringn.f0.k0.s2.n5 crc=e3ec49b5 len=59 col=58
+stringn.f0.k0.s2.n100 crc=e3842a25 len=130 col=108
+clipped.f0.k0.s2.w-5 crc=00000000 first= row=32 col=40
+clipped.f0.k0.s2.w0 crc=00000000 first= row=32 col=41
+clipped.f0.k0.s2.w1 crc=00000000 first= row=32 col=42
+clipped.f0.k0.s2.w5 crc=f4eafa2a first=I72,32,43,A;I101,32,44,A; row=32 col=47
+clipped.f0.k0.s2.w12 crc=6cc4e104 first=I72,32,44,A;I101,32,45,A; row=32 col=48
+clipped.f0.k0.s2.w13 crc=f9d785a9 first=I72,32,45,A;I101,32,46,A; row=32 col=49
+clipped.f0.k0.s2.w30 crc=a20005f5 first=I72,32,46,A;I101,32,47,A;I108, row=32 col=74
+clipped.f0.k0.s2.w60 crc=7e033713 first=I72,32,47,A;I101,32,48,A;I108, row=32 col=99
+clipped.f0.k0.s2.w200 crc=0e034d49 first=I72,32,48,A;I101,32,49,A;I108, row=32 col=136
+at.f0.k0.s2 crc=59ec35d4 row=52 col=148
+centred.f0.k0.s2 crc=f636755f row=72 col=109 w=88
+centred narrow.f0.k0.s2 crc=255649f5 col=56
+right.f0.k0.s2 crc=033874d5 row=92 col=200
+string.f0.k0.s3 n=19 crc=ecdf4fca first=I84,3,20,A;I104,3,22,A;I101,3,25,A;I32,3 row=3 col=154
+stringn.f0.k0.s3.n0 crc=00000000 len=0 col=20
+stringn.f0.k0.s3.n1 crc=cbb3f3ac len=11 col=22
+stringn.f0.k0.s3.n2 crc=b99a67dc len=23 col=25
+stringn.f0.k0.s3.n5 crc=bb93b92e len=58 col=44
+stringn.f0.k0.s3.n100 crc=ecdf4fca len=228 col=154
+clipped.f0.k0.s3.w-5 crc=00000000 first= row=33 col=40
+clipped.f0.k0.s3.w0 crc=00000000 first= row=33 col=41
+clipped.f0.k0.s3.w1 crc=00000000 first= row=33 col=42
+clipped.f0.k0.s3.w5 crc=7ccdfd53 first=I84,33,43,A; row=33 col=45
+clipped.f0.k0.s3.w12 crc=5033cda4 first=I84,33,44,A;I104,33,46,A;I101, row=33 col=52
+clipped.f0.k0.s3.w13 crc=ab9d83d5 first=I84,33,45,A;I104,33,47,A;I101, row=33 col=53
+clipped.f0.k0.s3.w30 crc=d54a0a66 first=I84,33,46,A;I104,33,48,A;I101, row=33 col=75
+clipped.f0.k0.s3.w60 crc=f4e83490 first=I84,33,47,A;I104,33,49,A;I101, row=33 col=106
+clipped.f0.k0.s3.w200 crc=9641ff5f first=I84,33,48,A;I104,33,50,A;I101, row=33 col=182
+at.f0.k0.s3 crc=517f58c5 row=53 col=194
+centred.f0.k0.s3 crc=a8430807 row=73 col=134 w=134
+centred narrow.f0.k0.s3 crc=b809a788 col=79
+right.f0.k0.s3 crc=6d4d52f2 row=93 col=200
+string.f0.k0.s4 n=7 crc=057724da first=I-128,3,20,A;I-112,3,28,A;I-55,3,34,A;I- row=3 col=58
+stringn.f0.k0.s4.n0 crc=00000000 len=0 col=20
+stringn.f0.k0.s4.n1 crc=a63195fc len=13 col=28
+stringn.f0.k0.s4.n2 crc=246677a0 len=26 col=34
+stringn.f0.k0.s4.n5 crc=55f072ee len=60 col=49
+stringn.f0.k0.s4.n100 crc=057724da len=84 col=58
+clipped.f0.k0.s4.w-5 crc=00000000 first= row=34 col=40
+clipped.f0.k0.s4.w0 crc=00000000 first= row=34 col=41
+clipped.f0.k0.s4.w1 crc=00000000 first= row=34 col=42
+clipped.f0.k0.s4.w5 crc=2d069773 first=I128,34,43,A; row=34 col=47
+clipped.f0.k0.s4.w12 crc=b0d1afca first=I128,34,44,A; row=34 col=48
+clipped.f0.k0.s4.w13 crc=086dc8af first=I128,34,45,A; row=34 col=49
+clipped.f0.k0.s4.w30 crc=9d68c65b first=I128,34,46,A;I144,34,50,A;I201 row=34 col=73
+clipped.f0.k0.s4.w60 crc=9df352fb first=I128,34,47,A;I144,34,51,A;I201 row=34 col=92
+clipped.f0.k0.s4.w200 crc=17196c47 first=I128,34,48,A;I144,34,52,A;I201 row=34 col=93
+at.f0.k0.s4 crc=43dd885f row=54 col=98
+centred.f0.k0.s4 crc=4ad3133e row=74 col=89 w=38
+centred narrow.f0.k0.s4 crc=cdb5c7bd col=31
+right.f0.k0.s4 crc=03f3aceb row=94 col=200
+string.f0.k0.s5 n=4 crc=3882ba3e first=I-23,3,20,A;I-24,3,31,A;I32,3,39,A;I-127 row=3 col=56
+stringn.f0.k0.s5.n0 crc=00000000 len=0 col=20
+stringn.f0.k0.s5.n1 crc=e56511f4 len=12 col=31
+stringn.f0.k0.s5.n2 crc=6b44f718 len=24 col=39
+stringn.f0.k0.s5.n5 crc=3882ba3e len=48 col=56
+stringn.f0.k0.s5.n100 crc=3882ba3e len=48 col=56
+clipped.f0.k0.s5.w-5 crc=00000000 first= row=35 col=40
+clipped.f0.k0.s5.w0 crc=00000000 first= row=35 col=41
+clipped.f0.k0.s5.w1 crc=00000000 first= row=35 col=42
+clipped.f0.k0.s5.w5 crc=00000000 first= row=35 col=43
+clipped.f0.k0.s5.w12 crc=585652b9 first=I233,35,44,A; row=35 col=51
+clipped.f0.k0.s5.w13 crc=e0ea35dc first=I233,35,45,A; row=35 col=52
+clipped.f0.k0.s5.w30 crc=b6cf1343 first=I233,35,46,A;I232,35,53,A;I32, row=35 col=73
+clipped.f0.k0.s5.w60 crc=a0451221 first=I233,35,47,A;I232,35,54,A;I32, row=35 col=82
+clipped.f0.k0.s5.w200 crc=f0b1515b first=I233,35,48,A;I232,35,55,A;I32, row=35 col=83
+at.f0.k0.s5 crc=99170e02 row=55 col=96
+centred.f0.k0.s5 crc=558ea048 row=75 col=90 w=36
+centred narrow.f0.k0.s5 crc=265401c5 col=30
+right.f0.k0.s5 crc=3c390897 row=95 col=200
+null.f0.k0 plain row=1 col=2 drawn=0
+null.f0.k0 at row=8 col=9 drawn=0
+null.f0.k0 centred row=1 col=2
+null.f0.k0 right row=1 col=2
+null.f0.k0 clipped row=8 col=9 drawn=0
+char.f0.k1 c=0 log=R0,11,7,A,5; row=11 col=17
+char.f0.k1 c=17 log=R17,11,7,A,5; row=11 col=18
+char.f0.k1 c=34 log=R34,11,7,A,5; row=11 col=15
+char.f0.k1 c=51 log=R51,11,7,A,5; row=11 col=14
+char.f0.k1 c=68 log=R68,11,7,A,5; row=11 col=9
+char.f0.k1 c=85 log=R85,11,7,A,5; row=11 col=8
+char.f0.k1 c=102 log=R102,11,7,A,5; row=11 col=10
+char.f0.k1 c=119 log=R119,11,7,A,5; row=11 col=19
+char.f0.k1 c=136 log=R-120,11,7,A,5; row=11 col=12
+char.f0.k1 c=153 log=R-103,11,7,A,5; row=11 col=11
+char.f0.k1 c=170 log=R-86,11,7,A,5; row=11 col=19
+char.f0.k1 c=187 log=R-69,11,7,A,5; row=11 col=9
+char.f0.k1 c=204 log=R-52,11,7,A,5; row=11 col=9
+char.f0.k1 c=221 log=R-35,11,7,A,5; row=11 col=12
+char.f0.k1 c=238 log=R-18,11,7,A,5; row=11 col=19
+string.f0.k1.s0 n=0 crc=00000000 first= row=3 col=20
+stringn.f0.k1.s0.n0 crc=00000000 len=0 col=20
+stringn.f0.k1.s0.n1 crc=00000000 len=0 col=20
+stringn.f0.k1.s0.n2 crc=00000000 len=0 col=20
+stringn.f0.k1.s0.n5 crc=00000000 len=0 col=20
+stringn.f0.k1.s0.n100 crc=00000000 len=0 col=20
+clipped.f0.k1.s0.w-5 crc=00000000 first= row=30 col=40
+clipped.f0.k1.s0.w0 crc=00000000 first= row=30 col=41
+clipped.f0.k1.s0.w1 crc=00000000 first= row=30 col=42
+clipped.f0.k1.s0.w5 crc=00000000 first= row=30 col=43
+clipped.f0.k1.s0.w12 crc=00000000 first= row=30 col=44
+clipped.f0.k1.s0.w13 crc=00000000 first= row=30 col=45
+clipped.f0.k1.s0.w30 crc=00000000 first= row=30 col=46
+clipped.f0.k1.s0.w60 crc=00000000 first= row=30 col=47
+clipped.f0.k1.s0.w200 crc=00000000 first= row=30 col=48
+at.f0.k1.s0 crc=00000000 row=50 col=60
+centred.f0.k1.s0 crc=00000000 row=70 col=60 w=0
+centred narrow.f0.k1.s0 crc=00000000 col=12
+right.f0.k1.s0 crc=00000000 row=90 col=200
+string.f0.k1.s1 n=1 crc=16fd02cf first=R65,3,20,A,5; row=3 col=27
+stringn.f0.k1.s1.n0 crc=00000000 len=0 col=20
+stringn.f0.k1.s1.n1 crc=16fd02cf len=13 col=27
+stringn.f0.k1.s1.n2 crc=16fd02cf len=13 col=27
+stringn.f0.k1.s1.n5 crc=16fd02cf len=13 col=27
+stringn.f0.k1.s1.n100 crc=16fd02cf len=13 col=27
+clipped.f0.k1.s1.w-5 crc=00000000 first= row=31 col=40
+clipped.f0.k1.s1.w0 crc=00000000 first= row=31 col=41
+clipped.f0.k1.s1.w1 crc=00000000 first= row=31 col=42
+clipped.f0.k1.s1.w5 crc=00000000 first= row=31 col=43
+clipped.f0.k1.s1.w12 crc=622a2f03 first=R65,31,44,A,5; row=31 col=51
+clipped.f0.k1.s1.w13 crc=a976fca6 first=R65,31,45,A,5; row=31 col=52
+clipped.f0.k1.s1.w30 crc=2fe28e08 first=R65,31,46,A,5; row=31 col=53
+clipped.f0.k1.s1.w60 crc=e4be5dad first=R65,31,47,A,5; row=31 col=54
+clipped.f0.k1.s1.w200 crc=15e8ef78 first=R65,31,48,A,5; row=31 col=55
+at.f0.k1.s1 crc=633a0c7b row=51 col=67
+centred.f0.k1.s1 crc=71289713 row=71 col=66 w=7
+centred narrow.f0.k1.s1 crc=bc41c162 col=16
+right.f0.k1.s1 crc=e6e0d301 row=91 col=200
+string.f0.k1.s2 n=11 crc=e9f82f72 first=R72,3,20,A,5;R101,3,21,A,5;R108,3,24,A,5 row=3 col=108
+stringn.f0.k1.s2.n0 crc=00000000 len=0 col=20
+stringn.f0.k1.s2.n1 crc=a4635b23 len=13 col=21
+stringn.f0.k1.s2.n2 crc=68f8230e len=27 col=24
+stringn.f0.k1.s2.n5 crc=a6657919 len=69 col=58
+stringn.f0.k1.s2.n100 crc=e9f82f72 len=152 col=108
+clipped.f0.k1.s2.w-5 crc=00000000 first= row=32 col=40
+clipped.f0.k1.s2.w0 crc=00000000 first= row=32 col=41
+clipped.f0.k1.s2.w1 crc=00000000 first= row=32 col=42
+clipped.f0.k1.s2.w5 crc=0dd39fed first=R72,32,43,A,5;R101,32,44,A,5; row=32 col=47
+clipped.f0.k1.s2.w12 crc=af68ca10 first=R72,32,44,A,5;R101,32,45,A,5; row=32 col=48
+clipped.f0.k1.s2.w13 crc=b6263b20 first=R72,32,45,A,5;R101,32,46,A,5; row=32 col=49
+clipped.f0.k1.s2.w30 crc=e16bc050 first=R72,32,46,A,5;R101,32,47,A,5;R row=32 col=74
+clipped.f0.k1.s2.w60 crc=75a68ca0 first=R72,32,47,A,5;R101,32,48,A,5;R row=32 col=99
+clipped.f0.k1.s2.w200 crc=3ad3e063 first=R72,32,48,A,5;R101,32,49,A,5;R row=32 col=136
+at.f0.k1.s2 crc=b150d61f row=52 col=148
+centred.f0.k1.s2 crc=09f1187f row=72 col=109 w=88
+centred narrow.f0.k1.s2 crc=fd799bc8 col=56
+right.f0.k1.s2 crc=b90d264f row=92 col=200
+string.f0.k1.s3 n=19 crc=71b861f0 first=R84,3,20,A,5;R104,3,22,A,5;R101,3,25,A,5 row=3 col=154
+stringn.f0.k1.s3.n0 crc=00000000 len=0 col=20
+stringn.f0.k1.s3.n1 crc=3e420e11 len=13 col=22
+stringn.f0.k1.s3.n2 crc=790ac7de len=27 col=25
+stringn.f0.k1.s3.n5 crc=f2e19ac4 len=68 col=44
+stringn.f0.k1.s3.n100 crc=71b861f0 len=266 col=154
+clipped.f0.k1.s3.w-5 crc=00000000 first= row=33 col=40
+clipped.f0.k1.s3.w0 crc=00000000 first= row=33 col=41
+clipped.f0.k1.s3.w1 crc=00000000 first= row=33 col=42
+clipped.f0.k1.s3.w5 crc=309a77e2 first=R84,33,43,A,5; row=33 col=45
+clipped.f0.k1.s3.w12 crc=1969fb21 first=R84,33,44,A,5;R104,33,46,A,5;R row=33 col=52
+clipped.f0.k1.s3.w13 crc=92bbf656 first=R84,33,45,A,5;R104,33,47,A,5;R row=33 col=53
+clipped.f0.k1.s3.w30 crc=5f443d1b first=R84,33,46,A,5;R104,33,48,A,5;R row=33 col=75
+clipped.f0.k1.s3.w60 crc=e9ff3a7a first=R84,33,47,A,5;R104,33,49,A,5;R row=33 col=106
+clipped.f0.k1.s3.w200 crc=ad636601 first=R84,33,48,A,5;R104,33,50,A,5;R row=33 col=182
+at.f0.k1.s3 crc=51fc4eea row=53 col=194
+centred.f0.k1.s3 crc=59b9efb8 row=73 col=134 w=134
+centred narrow.f0.k1.s3 crc=d192b7b8 col=79
+right.f0.k1.s3 crc=0de384d9 row=93 col=200
+string.f0.k1.s4 n=7 crc=f8db7342 first=R-128,3,20,A,5;R-112,3,28,A,5;R-55,3,34, row=3 col=58
+stringn.f0.k1.s4.n0 crc=00000000 len=0 col=20
+stringn.f0.k1.s4.n1 crc=e970da62 len=15 col=28
+stringn.f0.k1.s4.n2 crc=632d9d10 len=30 col=34
+stringn.f0.k1.s4.n5 crc=4e36a0fe len=70 col=49
+stringn.f0.k1.s4.n100 crc=f8db7342 len=98 col=58
+clipped.f0.k1.s4.w-5 crc=00000000 first= row=34 col=40
+clipped.f0.k1.s4.w0 crc=00000000 first= row=34 col=41
+clipped.f0.k1.s4.w1 crc=00000000 first= row=34 col=42
+clipped.f0.k1.s4.w5 crc=bb65b4fd first=R128,34,43,A,5; row=34 col=47
+clipped.f0.k1.s4.w12 crc=a6608445 first=R128,34,44,A,5; row=34 col=48
+clipped.f0.k1.s4.w13 crc=6d3c57e0 first=R128,34,45,A,5; row=34 col=49
+clipped.f0.k1.s4.w30 crc=d40fa4d9 first=R128,34,46,A,5;R144,34,50,A,5; row=34 col=73
+clipped.f0.k1.s4.w60 crc=27e145a7 first=R128,34,47,A,5;R144,34,51,A,5; row=34 col=92
+clipped.f0.k1.s4.w200 crc=5d342400 first=R128,34,48,A,5;R144,34,52,A,5; row=34 col=93
+at.f0.k1.s4 crc=ac5b6fbf row=54 col=98
+centred.f0.k1.s4 crc=45106fb2 row=74 col=89 w=38
+centred narrow.f0.k1.s4 crc=08e57a4d col=31
+right.f0.k1.s4 crc=24a25848 row=94 col=200
+string.f0.k1.s5 n=4 crc=d68dc56e first=R-23,3,20,A,5;R-24,3,31,A,5;R32,3,39,A,5 row=3 col=56
+stringn.f0.k1.s5.n0 crc=00000000 len=0 col=20
+stringn.f0.k1.s5.n1 crc=78606a37 len=14 col=31
+stringn.f0.k1.s5.n2 crc=aa742a17 len=28 col=39
+stringn.f0.k1.s5.n5 crc=d68dc56e len=56 col=56
+stringn.f0.k1.s5.n100 crc=d68dc56e len=56 col=56
+clipped.f0.k1.s5.w-5 crc=00000000 first= row=35 col=40
+clipped.f0.k1.s5.w0 crc=00000000 first= row=35 col=41
+clipped.f0.k1.s5.w1 crc=00000000 first= row=35 col=42
+clipped.f0.k1.s5.w5 crc=00000000 first= row=35 col=43
+clipped.f0.k1.s5.w12 crc=617ec856 first=R233,35,44,A,5; row=35 col=51
+clipped.f0.k1.s5.w13 crc=aa221bf3 first=R233,35,45,A,5; row=35 col=52
+clipped.f0.k1.s5.w30 crc=91ed8dd8 first=R233,35,46,A,5;R232,35,53,A,5; row=35 col=73
+clipped.f0.k1.s5.w60 crc=262527d3 first=R233,35,47,A,5;R232,35,54,A,5; row=35 col=82
+clipped.f0.k1.s5.w200 crc=8922fa06 first=R233,35,48,A,5;R232,35,55,A,5; row=35 col=83
+at.f0.k1.s5 crc=6f8419a2 row=55 col=96
+centred.f0.k1.s5 crc=15a083a8 row=75 col=90 w=36
+centred narrow.f0.k1.s5 crc=c9725dde col=30
+right.f0.k1.s5 crc=44c01d42 row=95 col=200
+null.f0.k1 plain row=1 col=2 drawn=0
+null.f0.k1 at row=8 col=9 drawn=0
+null.f0.k1 centred row=1 col=2
+null.f0.k1 right row=1 col=2
+null.f0.k1 clipped row=8 col=9 drawn=0
+char.f1.k0 c=0 log=I0,11,7,B; row=11 col=19
+char.f1.k0 c=17 log=I17,11,7,B; row=11 col=12
+char.f1.k0 c=34 log=I34,11,7,B; row=11 col=15
+char.f1.k0 c=51 log=I51,11,7,B; row=11 col=17
+char.f1.k0 c=68 log=I68,11,7,B; row=11 col=9
+char.f1.k0 c=85 log=I85,11,7,B; row=11 col=17
+char.f1.k0 c=102 log=I102,11,7,B; row=11 col=17
+char.f1.k0 c=119 log=I119,11,7,B; row=11 col=15
+char.f1.k0 c=136 log=I-120,11,7,B; row=11 col=9
+char.f1.k0 c=153 log=I-103,11,7,B; row=11 col=11
+char.f1.k0 c=170 log=I-86,11,7,B; row=11 col=16
+char.f1.k0 c=187 log=I-69,11,7,B; row=11 col=19
+char.f1.k0 c=204 log=I-52,11,7,B; row=11 col=19
+char.f1.k0 c=221 log=I-35,11,7,B; row=11 col=13
+char.f1.k0 c=238 log=I-18,11,7,B; row=11 col=17
+string.f1.k0.s0 n=0 crc=00000000 first= row=3 col=20
+stringn.f1.k0.s0.n0 crc=00000000 len=0 col=20
+stringn.f1.k0.s0.n1 crc=00000000 len=0 col=20
+stringn.f1.k0.s0.n2 crc=00000000 len=0 col=20
+stringn.f1.k0.s0.n5 crc=00000000 len=0 col=20
+stringn.f1.k0.s0.n100 crc=00000000 len=0 col=20
+clipped.f1.k0.s0.w-5 crc=00000000 first= row=30 col=40
+clipped.f1.k0.s0.w0 crc=00000000 first= row=30 col=41
+clipped.f1.k0.s0.w1 crc=00000000 first= row=30 col=42
+clipped.f1.k0.s0.w5 crc=00000000 first= row=30 col=43
+clipped.f1.k0.s0.w12 crc=00000000 first= row=30 col=44
+clipped.f1.k0.s0.w13 crc=00000000 first= row=30 col=45
+clipped.f1.k0.s0.w30 crc=00000000 first= row=30 col=46
+clipped.f1.k0.s0.w60 crc=00000000 first= row=30 col=47
+clipped.f1.k0.s0.w200 crc=00000000 first= row=30 col=48
+at.f1.k0.s0 crc=00000000 row=50 col=60
+centred.f1.k0.s0 crc=00000000 row=70 col=60 w=0
+centred narrow.f1.k0.s0 crc=00000000 col=12
+right.f1.k0.s0 crc=00000000 row=90 col=200
+string.f1.k0.s1 n=1 crc=e92c849f first=I65,3,20,B; row=3 col=32
+stringn.f1.k0.s1.n0 crc=00000000 len=0 col=20
+stringn.f1.k0.s1.n1 crc=e92c849f len=11 col=32
+stringn.f1.k0.s1.n2 crc=e92c849f len=11 col=32
+stringn.f1.k0.s1.n5 crc=e92c849f len=11 col=32
+stringn.f1.k0.s1.n100 crc=e92c849f len=11 col=32
+clipped.f1.k0.s1.w-5 crc=00000000 first= row=31 col=40
+clipped.f1.k0.s1.w0 crc=00000000 first= row=31 col=41
+clipped.f1.k0.s1.w1 crc=00000000 first= row=31 col=42
+clipped.f1.k0.s1.w5 crc=00000000 first= row=31 col=43
+clipped.f1.k0.s1.w12 crc=00000000 first= row=31 col=44
+clipped.f1.k0.s1.w13 crc=58a0a05d first=I65,31,45,B; row=31 col=57
+clipped.f1.k0.s1.w30 crc=4a150fb3 first=I65,31,46,B; row=31 col=58
+clipped.f1.k0.s1.w60 crc=f2a968d6 first=I65,31,47,B; row=31 col=59
+clipped.f1.k0.s1.w200 crc=aaca7880 first=I65,31,48,B; row=31 col=60
+at.f1.k0.s1 crc=d3d10a88 row=51 col=72
+centred.f1.k0.s1 crc=f33f28f9 row=71 col=68 w=12
+centred narrow.f1.k0.s1 crc=5890c7f6 col=18
+right.f1.k0.s1 crc=2837b081 row=91 col=200
+string.f1.k0.s2 n=11 crc=3b4a9a3a first=I72,3,20,B;I101,3,24,B;I108,3,31,B;I108, row=3 col=96
+stringn.f1.k0.s2.n0 crc=00000000 len=0 col=20
+stringn.f1.k0.s2.n1 crc=628f8268 len=11 col=24
+stringn.f1.k0.s2.n2 crc=ab8d16d1 len=23 col=31
+stringn.f1.k0.s2.n5 crc=da9e1db1 len=59 col=61
+stringn.f1.k0.s2.n100 crc=3b4a9a3a len=129 col=96
+clipped.f1.k0.s2.w-5 crc=00000000 first= row=32 col=40
+clipped.f1.k0.s2.w0 crc=00000000 first= row=32 col=41
+clipped.f1.k0.s2.w1 crc=00000000 first= row=32 col=42
+clipped.f1.k0.s2.w5 crc=6f7121a5 first=I72,32,43,B; row=32 col=47
+clipped.f1.k0.s2.w12 crc=a4fe0063 first=I72,32,44,B;I101,32,48,B; row=32 col=55
+clipped.f1.k0.s2.w13 crc=9be4ac45 first=I72,32,45,B;I101,32,49,B; row=32 col=56
+clipped.f1.k0.s2.w30 crc=36299992 first=I72,32,46,B;I101,32,50,B;I108, row=32 col=67
+clipped.f1.k0.s2.w60 crc=60b6110d first=I72,32,47,B;I101,32,51,B;I108, row=32 col=104
+clipped.f1.k0.s2.w200 crc=e557f707 first=I72,32,48,B;I101,32,52,B;I108, row=32 col=124
+at.f1.k0.s2 crc=654f3cf1 row=52 col=136
+centred.f1.k0.s2 crc=e05c4427 row=72 col=103 w=76
+centred narrow.f1.k0.s2 crc=58ff3b83 col=50
+right.f1.k0.s2 crc=5daea869 row=92 col=200
+string.f1.k0.s3 n=19 crc=b0c2116b first=I84,3,20,B;I104,3,30,B;I101,3,35,B;I32,3 row=3 col=149
+stringn.f1.k0.s3.n0 crc=00000000 len=0 col=20
+stringn.f1.k0.s3.n1 crc=e09ea06f len=11 col=30
+stringn.f1.k0.s3.n2 crc=79bff0ff len=23 col=35
+stringn.f1.k0.s3.n5 crc=1b8e984d len=58 col=49
+stringn.f1.k0.s3.n100 crc=b0c2116b len=228 col=149
+clipped.f1.k0.s3.w-5 crc=00000000 first= row=33 col=40
+clipped.f1.k0.s3.w0 crc=00000000 first= row=33 col=41
+clipped.f1.k0.s3.w1 crc=00000000 first= row=33 col=42
+clipped.f1.k0.s3.w5 crc=00000000 first= row=33 col=43
+clipped.f1.k0.s3.w12 crc=ca379629 first=I84,33,44,B; row=33 col=54
+clipped.f1.k0.s3.w13 crc=728bf14c first=I84,33,45,B; row=33 col=55
+clipped.f1.k0.s3.w30 crc=a58fa633 first=I84,33,46,B;I104,33,56,B;I101, row=33 col=75
+clipped.f1.k0.s3.w60 crc=40ad8f69 first=I84,33,47,B;I104,33,57,B;I101, row=33 col=104
+clipped.f1.k0.s3.w200 crc=0d91a5f4 first=I84,33,48,B;I104,33,58,B;I101, row=33 col=177
+at.f1.k0.s3 crc=17d4f259 row=53 col=189
+centred.f1.k0.s3 crc=41cf5c16 row=73 col=132 w=129
+centred narrow.f1.k0.s3 crc=18924c47 col=77
+right.f1.k0.s3 crc=0248fb9b row=93 col=200
+string.f1.k0.s4 n=7 crc=d129e911 first=I-128,3,20,B;I-112,3,23,B;I-55,3,34,B;I- row=3 col=64
+stringn.f1.k0.s4.n0 crc=00000000 len=0 col=20
+stringn.f1.k0.s4.n1 crc=8d1cc63f len=13 col=23
+stringn.f1.k0.s4.n2 crc=c937c91b len=26 col=34
+stringn.f1.k0.s4.n5 crc=2caf211f len=60 col=50
+stringn.f1.k0.s4.n100 crc=d129e911 len=84 col=64
+clipped.f1.k0.s4.w-5 crc=00000000 first= row=34 col=40
+clipped.f1.k0.s4.w0 crc=00000000 first= row=34 col=41
+clipped.f1.k0.s4.w1 crc=00000000 first= row=34 col=42
+clipped.f1.k0.s4.w5 crc=00000000 first= row=34 col=43
+clipped.f1.k0.s4.w12 crc=00000000 first= row=34 col=44
+clipped.f1.k0.s4.w13 crc=23409b6c first=I128,34,45,B; row=34 col=57
+clipped.f1.k0.s4.w30 crc=e0d4d345 first=I128,34,46,B;I144,34,58,B;I201 row=34 col=74
+clipped.f1.k0.s4.w60 crc=75fed3c4 first=I128,34,47,B;I144,34,59,B;I201 row=34 col=103
+clipped.f1.k0.s4.w200 crc=22012d98 first=I128,34,48,B;I144,34,60,B;I201 row=34 col=104
+at.f1.k0.s4 crc=c9551e2c row=54 col=104
+centred.f1.k0.s4 crc=6bae277a row=74 col=92 w=44
+centred narrow.f1.k0.s4 crc=b0e8cdf6 col=34
+right.f1.k0.s4 crc=f9519225 row=94 col=200
+string.f1.k0.s5 n=4 crc=841f612d first=I-23,3,20,B;I-24,3,27,B;I32,3,32,B;I-127 row=3 col=38
+stringn.f1.k0.s5.n0 crc=00000000 len=0 col=20
+stringn.f1.k0.s5.n1 crc=ce484237 len=12 col=27
+stringn.f1.k0.s5.n2 crc=2403f76c len=24 col=32
+stringn.f1.k0.s5.n5 crc=841f612d len=48 col=38
+stringn.f1.k0.s5.n100 crc=841f612d len=48 col=38
+clipped.f1.k0.s5.w-5 crc=00000000 first= row=35 col=40
+clipped.f1.k0.s5.w0 crc=00000000 first= row=35 col=41
+clipped.f1.k0.s5.w1 crc=00000000 first= row=35 col=42
+clipped.f1.k0.s5.w5 crc=00000000 first= row=35 col=43
+clipped.f1.k0.s5.w12 crc=737b017a first=I233,35,44,B; row=35 col=53
+clipped.f1.k0.s5.w13 crc=cbc7661f first=I233,35,45,B; row=35 col=54
+clipped.f1.k0.s5.w30 crc=83fd7799 first=I233,35,46,B;I232,35,55,B;I32, row=35 col=74
+clipped.f1.k0.s5.w60 crc=b440a6c1 first=I233,35,47,B;I232,35,56,B;I32, row=35 col=75
+clipped.f1.k0.s5.w200 crc=9a81bdf7 first=I233,35,48,B;I232,35,57,B;I32, row=35 col=76
+at.f1.k0.s5 crc=da240fbe row=55 col=78
+centred.f1.k0.s5 crc=a1ff8a0d row=75 col=81 w=18
+centred narrow.f1.k0.s5 crc=fb1a0f1b col=21
+right.f1.k0.s5 crc=72203282 row=95 col=200
+null.f1.k0 plain row=1 col=2 drawn=0
+null.f1.k0 at row=8 col=9 drawn=0
+null.f1.k0 centred row=1 col=2
+null.f1.k0 right row=1 col=2
+null.f1.k0 clipped row=8 col=9 drawn=0
+char.f1.k1 c=0 log=R0,11,7,B,5; row=11 col=19
+char.f1.k1 c=17 log=R17,11,7,B,5; row=11 col=12
+char.f1.k1 c=34 log=R34,11,7,B,5; row=11 col=15
+char.f1.k1 c=51 log=R51,11,7,B,5; row=11 col=17
+char.f1.k1 c=68 log=R68,11,7,B,5; row=11 col=9
+char.f1.k1 c=85 log=R85,11,7,B,5; row=11 col=17
+char.f1.k1 c=102 log=R102,11,7,B,5; row=11 col=17
+char.f1.k1 c=119 log=R119,11,7,B,5; row=11 col=15
+char.f1.k1 c=136 log=R-120,11,7,B,5; row=11 col=9
+char.f1.k1 c=153 log=R-103,11,7,B,5; row=11 col=11
+char.f1.k1 c=170 log=R-86,11,7,B,5; row=11 col=16
+char.f1.k1 c=187 log=R-69,11,7,B,5; row=11 col=19
+char.f1.k1 c=204 log=R-52,11,7,B,5; row=11 col=19
+char.f1.k1 c=221 log=R-35,11,7,B,5; row=11 col=13
+char.f1.k1 c=238 log=R-18,11,7,B,5; row=11 col=17
+string.f1.k1.s0 n=0 crc=00000000 first= row=3 col=20
+stringn.f1.k1.s0.n0 crc=00000000 len=0 col=20
+stringn.f1.k1.s0.n1 crc=00000000 len=0 col=20
+stringn.f1.k1.s0.n2 crc=00000000 len=0 col=20
+stringn.f1.k1.s0.n5 crc=00000000 len=0 col=20
+stringn.f1.k1.s0.n100 crc=00000000 len=0 col=20
+clipped.f1.k1.s0.w-5 crc=00000000 first= row=30 col=40
+clipped.f1.k1.s0.w0 crc=00000000 first= row=30 col=41
+clipped.f1.k1.s0.w1 crc=00000000 first= row=30 col=42
+clipped.f1.k1.s0.w5 crc=00000000 first= row=30 col=43
+clipped.f1.k1.s0.w12 crc=00000000 first= row=30 col=44
+clipped.f1.k1.s0.w13 crc=00000000 first= row=30 col=45
+clipped.f1.k1.s0.w30 crc=00000000 first= row=30 col=46
+clipped.f1.k1.s0.w60 crc=00000000 first= row=30 col=47
+clipped.f1.k1.s0.w200 crc=00000000 first= row=30 col=48
+at.f1.k1.s0 crc=00000000 row=50 col=60
+centred.f1.k1.s0 crc=00000000 row=70 col=60 w=0
+centred narrow.f1.k1.s0 crc=00000000 col=12
+right.f1.k1.s0 crc=00000000 row=90 col=200
+string.f1.k1.s1 n=1 crc=0448ad21 first=R65,3,20,B,5; row=3 col=32
+stringn.f1.k1.s1.n0 crc=00000000 len=0 col=20
+stringn.f1.k1.s1.n1 crc=0448ad21 len=13 col=32
+stringn.f1.k1.s1.n2 crc=0448ad21 len=13 col=32
+stringn.f1.k1.s1.n5 crc=0448ad21 len=13 col=32
+stringn.f1.k1.s1.n100 crc=0448ad21 len=13 col=32
+clipped.f1.k1.s1.w-5 crc=00000000 first= row=31 col=40
+clipped.f1.k1.s1.w0 crc=00000000 first= row=31 col=41
+clipped.f1.k1.s1.w1 crc=00000000 first= row=31 col=42
+clipped.f1.k1.s1.w5 crc=00000000 first= row=31 col=43
+clipped.f1.k1.s1.w12 crc=00000000 first= row=31 col=44
+clipped.f1.k1.s1.w13 crc=bbc35348 first=R65,31,45,B,5; row=31 col=57
+clipped.f1.k1.s1.w30 crc=3d5721e6 first=R65,31,46,B,5; row=31 col=58
+clipped.f1.k1.s1.w60 crc=f60bf243 first=R65,31,47,B,5; row=31 col=59
+clipped.f1.k1.s1.w200 crc=075d4096 first=R65,31,48,B,5; row=31 col=60
+at.f1.k1.s1 crc=718fa395 row=51 col=72
+centred.f1.k1.s1 crc=92cb8a28 row=71 col=68 w=12
+centred narrow.f1.k1.s1 crc=5fa2dc59 col=18
+right.f1.k1.s1 crc=38e58798 row=91 col=200
+string.f1.k1.s2 n=11 crc=1dd133f6 first=R72,3,20,B,5;R101,3,24,B,5;R108,3,31,B,5 row=3 col=96
+stringn.f1.k1.s2.n0 crc=00000000 len=0 col=20
+stringn.f1.k1.s2.n1 crc=b6d6f4cd len=13 col=24
+stringn.f1.k1.s2.n2 crc=c006c031 len=27 col=31
+stringn.f1.k1.s2.n5 crc=28ae1d72 len=69 col=61
+stringn.f1.k1.s2.n100 crc=1dd133f6 len=151 col=96
+clipped.f1.k1.s2.w-5 crc=00000000 first= row=32 col=40
+clipped.f1.k1.s2.w0 crc=00000000 first= row=32 col=41
+clipped.f1.k1.s2.w1 crc=00000000 first= row=32 col=42
+clipped.f1.k1.s2.w5 crc=fd19bc9a first=R72,32,43,B,5; row=32 col=47
+clipped.f1.k1.s2.w12 crc=a215f089 first=R72,32,44,B,5;R101,32,48,B,5; row=32 col=55
+clipped.f1.k1.s2.w13 crc=f693a0b2 first=R72,32,45,B,5;R101,32,49,B,5; row=32 col=56
+clipped.f1.k1.s2.w30 crc=2836d890 first=R72,32,46,B,5;R101,32,50,B,5;R row=32 col=67
+clipped.f1.k1.s2.w60 crc=59f60664 first=R72,32,47,B,5;R101,32,51,B,5;R row=32 col=104
+clipped.f1.k1.s2.w200 crc=537ec0bb first=R72,32,48,B,5;R101,32,52,B,5;R row=32 col=124
+at.f1.k1.s2 crc=c4254384 row=52 col=136
+centred.f1.k1.s2 crc=8283b177 row=72 col=103 w=76
+centred narrow.f1.k1.s2 crc=fa22fb38 col=50
+right.f1.k1.s2 crc=70073030 row=92 col=200
+string.f1.k1.s3 n=19 crc=7ffee988 first=R84,3,20,B,5;R104,3,30,B,5;R101,3,35,B,5 row=3 col=149
+stringn.f1.k1.s3.n0 crc=00000000 len=0 col=20
+stringn.f1.k1.s3.n1 crc=2cf7a1ff len=13 col=30
+stringn.f1.k1.s3.n2 crc=6a861fed len=27 col=35
+stringn.f1.k1.s3.n5 crc=32ab91eb len=68 col=49
+stringn.f1.k1.s3.n100 crc=7ffee988 len=266 col=149
+clipped.f1.k1.s3.w-5 crc=00000000 first= row=33 col=40
+clipped.f1.k1.s3.w0 crc=00000000 first= row=33 col=41
+clipped.f1.k1.s3.w1 crc=00000000 first= row=33 col=42
+clipped.f1.k1.s3.w5 crc=00000000 first= row=33 col=43
+clipped.f1.k1.s3.w12 crc=3f2ae8b4 first=R84,33,44,B,5; row=33 col=54
+clipped.f1.k1.s3.w13 crc=f4763b11 first=R84,33,45,B,5; row=33 col=55
+clipped.f1.k1.s3.w30 crc=0cce08c2 first=R84,33,46,B,5;R104,33,56,B,5;R row=33 col=75
+clipped.f1.k1.s3.w60 crc=72d1a26b first=R84,33,47,B,5;R104,33,57,B,5;R row=33 col=104
+clipped.f1.k1.s3.w200 crc=401c1141 first=R84,33,48,B,5;R104,33,58,B,5;R row=33 col=177
+at.f1.k1.s3 crc=22659b04 row=53 col=189
+centred.f1.k1.s3 crc=765f0a36 row=73 col=132 w=129
+centred narrow.f1.k1.s3 crc=78c4ecf4 col=77
+right.f1.k1.s3 crc=3c272086 row=93 col=200
+string.f1.k1.s4 n=7 crc=1d8c40c3 first=R-128,3,20,B,5;R-112,3,23,B,5;R-55,3,34, row=3 col=64
+stringn.f1.k1.s4.n0 crc=00000000 len=0 col=20
+stringn.f1.k1.s4.n1 crc=fbc5758c len=15 col=23
+stringn.f1.k1.s4.n2 crc=b8094494 len=30 col=34
+stringn.f1.k1.s4.n5 crc=55b24ceb len=70 col=50
+stringn.f1.k1.s4.n100 crc=1d8c40c3 len=98 col=64
+clipped.f1.k1.s4.w-5 crc=00000000 first= row=34 col=40
+clipped.f1.k1.s4.w0 crc=00000000 first= row=34 col=41
+clipped.f1.k1.s4.w1 crc=00000000 first= row=34 col=42
+clipped.f1.k1.s4.w5 crc=00000000 first= row=34 col=43
+clipped.f1.k1.s4.w12 crc=00000000 first= row=34 col=44
+clipped.f1.k1.s4.w13 crc=7f89f80e first=R128,34,45,B,5; row=34 col=57
+clipped.f1.k1.s4.w30 crc=06f966cd first=R128,34,46,B,5;R144,34,58,B,5; row=34 col=74
+clipped.f1.k1.s4.w60 crc=01795f87 first=R128,34,47,B,5;R144,34,59,B,5; row=34 col=103
+clipped.f1.k1.s4.w200 crc=6d26a879 first=R128,34,48,B,5;R144,34,60,B,5; row=34 col=104
+at.f1.k1.s4 crc=3350435d row=54 col=104
+centred.f1.k1.s4 crc=969a52c4 row=74 col=92 w=44
+centred narrow.f1.k1.s4 crc=ec0da57a col=34
+right.f1.k1.s4 crc=25b92cea row=94 col=200
+string.f1.k1.s5 n=4 crc=50a5be91 first=R-23,3,20,B,5;R-24,3,27,B,5;R32,3,32,B,5 row=3 col=38
+stringn.f1.k1.s5.n0 crc=00000000 len=0 col=20
+stringn.f1.k1.s5.n1 crc=6ad5c5d9 len=14 col=27
+stringn.f1.k1.s5.n2 crc=2269b032 len=28 col=32
+stringn.f1.k1.s5.n5 crc=50a5be91 len=56 col=38
+stringn.f1.k1.s5.n100 crc=50a5be91 len=56 col=38
+clipped.f1.k1.s5.w-5 crc=00000000 first= row=35 col=40
+clipped.f1.k1.s5.w0 crc=00000000 first= row=35 col=41
+clipped.f1.k1.s5.w1 crc=00000000 first= row=35 col=42
+clipped.f1.k1.s5.w5 crc=00000000 first= row=35 col=43
+clipped.f1.k1.s5.w12 crc=73cb67b8 first=R233,35,44,B,5; row=35 col=53
+clipped.f1.k1.s5.w13 crc=b897b41d first=R233,35,45,B,5; row=35 col=54
+clipped.f1.k1.s5.w30 crc=69a82fe5 first=R233,35,46,B,5;R232,35,55,B,5; row=35 col=74
+clipped.f1.k1.s5.w60 crc=2e46fc00 first=R233,35,47,B,5;R232,35,56,B,5; row=35 col=75
+clipped.f1.k1.s5.w200 crc=284d81a3 first=R233,35,48,B,5;R232,35,57,B,5; row=35 col=76
+at.f1.k1.s5 crc=3b92d637 row=55 col=78
+centred.f1.k1.s5 crc=3c345119 row=75 col=81 w=18
+centred narrow.f1.k1.s5 crc=75f1e583 col=21
+right.f1.k1.s5 crc=abf9e7b1 row=95 col=200
+null.f1.k1 plain row=1 col=2 drawn=0
+null.f1.k1 at row=8 col=9 drawn=0
+null.f1.k1 centred row=1 col=2
+null.f1.k1 right row=1 col=2
+null.f1.k1 clipped row=8 col=9 drawn=0
+PASSED
