@@ -1,0 +1,70 @@
+# pal2 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ad8973055179
+fade_out.r0.c0 shown=8 dis=1 en=0 work=7b8b211a steps: 0d2a6224 cf9d8382 f5a0f415
+fade_out.r0.c1 shown=8 dis=1 en=0 work=c3f21350 steps: 5e9ba8aa 35bd3b37 3a68fa08
+fade_out.r0.c2 shown=8 dis=1 en=0 work=edd0db90 steps: dede2fb7 99089cff 3a078a5d
+fade_out.r0.c3 shown=8 dis=1 en=0 work=0ef2404b steps: b8e93c96 644387a6 234db7c7
+fade_out.r1.c0 shown=8 dis=1 en=0 work=35aa70b6 steps: f42fbadf 2b27fd06 978c7ba9
+fade_out.r1.c1 shown=8 dis=1 en=0 work=b7510a63 steps: 39a9f528 52080968 8a4a4539
+fade_out.r1.c2 shown=8 dis=1 en=0 work=05802892 steps: 15257eff 923341e6 880bd6ac
+fade_out.r1.c3 shown=8 dis=1 en=0 work=35969409 steps: a99249a6 1caf3d8f 6cde5954
+fade_out.r2.c0 shown=8 dis=1 en=0 work=929398d4 steps: fbadbbc3 3db261cd b86b50af
+fade_out.r2.c1 shown=8 dis=1 en=0 work=84e2750a steps: 2e66be3a 73f7dbd1 22854c04
+fade_out.r2.c2 shown=8 dis=1 en=0 work=2e0ded30 steps: 318edb1c 4c74d0e6 54ece7cf
+fade_out.r2.c3 shown=8 dis=1 en=0 work=f5a050ae steps: e1bb4d13 f4c83dd4 26061a70
+fade_out.r3.c0 shown=8 dis=1 en=0 work=a9bf25a2 steps: b5e55a6f 8422c220 0e2435c8
+fade_out.r3.c1 shown=8 dis=1 en=0 work=e9af49f8 steps: eee1743c 147308db a1ff557a
+fade_out.r3.c2 shown=8 dis=1 en=0 work=36d56790 steps: e8c7b722 a57e83f9 69975d27
+fade_out.r3.c3 shown=8 dis=1 en=0 work=63f1e080 steps: 16f5b68b 5323fd49 3ea6393e
+fade_out.r4.c0 shown=8 dis=1 en=0 work=b7bd81b1 steps: b1fb3142 1c69c1b9 193371aa
+fade_out.r4.c1 shown=8 dis=1 en=0 work=9ed930dc steps: 6aace079 cefebff0 f250c746
+fade_out.r4.c2 shown=8 dis=1 en=0 work=05e52743 steps: 36d4f1a9 86f0e827 42db7955
+fade_out.r4.c3 shown=8 dis=1 en=0 work=3d21acee steps: b379b42a fe1c9ab5 281e209b
+fade_out.r5.c0 shown=8 dis=1 en=0 work=c867dad5 steps: 9ba89317 79bf1c34 15ebfbb4
+fade_out.r5.c1 shown=8 dis=1 en=0 work=12d6d9b4 steps: 47234d50 6727c285 fc9a5c62
+fade_out.r5.c2 shown=8 dis=1 en=0 work=48d5f23e steps: 359921e1 194f9ee7 723762c9
+fade_out.r5.c3 shown=8 dis=1 en=0 work=7e3234b1 steps: af7fbb17 155bddec 0aee6888
+fade_out.r6.c0 shown=8 dis=1 en=0 work=85ed4868 steps: 85ed4868 85ed4868 85ed4868
+fade_out.r6.c1 shown=8 dis=1 en=0 work=c020d03b steps: c020d03b c020d03b c020d03b
+fade_out.r6.c2 shown=8 dis=1 en=0 work=37deb121 steps: 37deb121 37deb121 37deb121
+fade_out.r6.c3 shown=8 dis=1 en=0 work=0b723de3 steps: 0b723de3 0b723de3 0b723de3
+fade_in.r0.c0 shown=8 dis=0 en=1 work=7b8b211a steps: 52ccb19c cf9d8382 7b8b211a
+fade_in.r0.c1 shown=8 dis=0 en=1 work=c3f21350 steps: 669c69bf 35bd3b37 c3f21350
+fade_in.r0.c2 shown=8 dis=0 en=1 work=edd0db90 steps: 4b2c0388 99089cff edd0db90
+fade_in.r0.c3 shown=8 dis=0 en=1 work=0ef2404b steps: d6e4214f 644387a6 0ef2404b
+fade_in.r1.c0 shown=8 dis=0 en=1 work=35aa70b6 steps: 13e945c5 2b27fd06 35aa70b6
+fade_in.r1.c1 shown=8 dis=0 en=1 work=b7510a63 steps: 44e6daf9 52080968 b7510a63
+fade_in.r1.c2 shown=8 dis=0 en=1 work=05802892 steps: bec960f3 923341e6 05802892
+fade_in.r1.c3 shown=8 dis=0 en=1 work=35969409 steps: c1e702eb 1caf3d8f 35969409
+fade_in.r2.c0 shown=8 dis=0 en=1 work=929398d4 steps: 09b849a8 3db261cd 929398d4
+fade_in.r2.c1 shown=8 dis=0 en=1 work=84e2750a steps: fd1202ba 73f7dbd1 84e2750a
+fade_in.r2.c2 shown=8 dis=0 en=1 work=2e0ded30 steps: 5e417112 4c74d0e6 2e0ded30
+fade_in.r2.c3 shown=8 dis=0 en=1 work=f5a050ae steps: 46c0147a f4c83dd4 f5a050ae
+fade_in.r3.c0 shown=8 dis=0 en=1 work=a9bf25a2 steps: 78d28f3b 8422c220 a9bf25a2
+fade_in.r3.c1 shown=8 dis=0 en=1 work=e9af49f8 steps: 37a1aac8 147308db e9af49f8
+fade_in.r3.c2 shown=8 dis=0 en=1 work=36d56790 steps: e4a12110 a57e83f9 36d56790
+fade_in.r3.c3 shown=8 dis=0 en=1 work=63f1e080 steps: 6d4f904a 5323fd49 63f1e080
+fade_in.r4.c0 shown=8 dis=0 en=1 work=b7bd81b1 steps: bce85ced 1c69c1b9 b7bd81b1
+fade_in.r4.c1 shown=8 dis=0 en=1 work=9ed930dc steps: aedb1e5b cefebff0 9ed930dc
+fade_in.r4.c2 shown=8 dis=0 en=1 work=05e52743 steps: a1f2a9bf 86f0e827 05e52743
+fade_in.r4.c3 shown=8 dis=0 en=1 work=3d21acee steps: 21ad6bfa fe1c9ab5 3d21acee
+fade_in.r5.c0 shown=8 dis=0 en=1 work=c867dad5 steps: 24d9f197 79bf1c34 c867dad5
+fade_in.r5.c1 shown=8 dis=0 en=1 work=12d6d9b4 steps: c7b26a76 6727c285 12d6d9b4
+fade_in.r5.c2 shown=8 dis=0 en=1 work=48d5f23e steps: c7aa62d8 194f9ee7 48d5f23e
+fade_in.r5.c3 shown=8 dis=0 en=1 work=7e3234b1 steps: 06db6608 155bddec 7e3234b1
+fade_in.r6.c0 shown=8 dis=0 en=1 work=85ed4868 steps: 85ed4868 85ed4868 85ed4868
+fade_in.r6.c1 shown=8 dis=0 en=1 work=c020d03b steps: c020d03b c020d03b c020d03b
+fade_in.r6.c2 shown=8 dis=0 en=1 work=37deb121 steps: 37deb121 37deb121 37deb121
+fade_in.r6.c3 shown=8 dis=0 en=1 work=0b723de3 steps: 0b723de3 0b723de3 0b723de3
+blackout shown=1 dis=1 en=0 crc=f5a0f415
+open COLORS -> 7 fatal=0
+open XYZ -> -1 fatal=0 msg=Unable to open palette file
+open log O(COLORS);O(XYZ);
+load.0 idx=0 off=0 n=256 lvl=0 fatal=0 crc=5bd73cb5 log=O(COLORS);S(1,1,7);R(768,7);C(7);
+load.1 idx=1 off=0 n=1 lvl=0 fatal=0 crc=86ef0b33 log=O(COLORS);S(769,1,7);R(3,7);C(7);
+load.2 idx=3 off=5 n=20 lvl=20 fatal=0 crc=1ca71584 log=O(COLORS);S(2305,1,7);R(60,7);C(7);
+load.3 idx=10 off=100 n=100 lvl=63 fatal=0 crc=4ae73fc5 log=O(COLORS);S(7681,1,7);R(300,7);C(7);
+load.4 idx=0 off=250 n=6 lvl=40 fatal=0 crc=a595c967 log=O(COLORS);S(1,1,7);R(18,7);C(7);
+load.5 idx=2 off=0 n=0 lvl=70 fatal=0 crc=b4ed65b9 log=O(COLORS);S(1537,1,7);R(0,7);C(7);
+load missing file fatal=1 msg=Unable to open palette file log=O(NOSUCH);S(3073,1,-1);R(9,-1);C(-1);
+property failures                            0
+PASSED
