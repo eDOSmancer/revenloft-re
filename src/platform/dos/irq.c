@@ -1,6 +1,7 @@
 /* @modular CODE1 */
 extern volatile unsigned char g_kbd_held_keys[24];
 extern void clock_on_tick(void), kbd_on_key(int);   /* the logic halves: src/engine/input/hwevent.c */
+extern void input_drain(void);   /* step 3.2b: the key readers apply the handler's requests (src/engine/input/queue.c) */
 /* @fragment CODE1:m17f50:3 */
 #include "c1app.h"
 #include "c1eng.h"
@@ -25,6 +26,7 @@ unsigned pf_ticks(void) { return g_ticks; }
 /* @modular CODE2 */
 extern unsigned char g_kbd_held_keys[12];
 extern void clock_on_tick(void), kbd_on_key(int);   /* the logic halves: src/engine/input/hwevent.c */
+extern void input_drain(void);   /* step 3.2b: the key readers apply the handler's requests (src/engine/input/queue.c) */
 /* @fragment CODE2:m40700:3 */
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -123,9 +125,8 @@ extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_ke
 
 
 /* Adds key to the list of held keys (moving it to the end if it is already there), makes it the current key and
-   remembers it as the last move key.  The cursor / keypad keys also set the movement intent for the main loop:
-   g_move_intent_a is the kind of move (3 on Up, 0 on Down, 2 on Left and Right, 1 on Home and PgUp) and
-   g_move_intent_b its sense (-1 / 1). */
+   remembers it as the last move key.  (Until step 3.2b it also set the movement intent of the cursor keys; the
+   callers now request it: input_post_move in src/engine/input/queue.c.) */
 void kbd_held_add(int key)
 {
     int k;
@@ -137,36 +138,30 @@ void kbd_held_add(int key)
     }
     g_kbd_held_keys[g_kbd_held_count] = key;
     g_kbd_held_count++;
-    switch (key) {
-    case SCAN_UP: g_move_intent_a = 3; g_move_intent_b = -1; break;
-    case SCAN_HOME: g_move_intent_a = 1; g_move_intent_b = -1; break;
-    case SCAN_PAGE_UP: g_move_intent_a = 1; g_move_intent_b = 1; break;
-    case SCAN_LEFT: g_move_intent_a = 2; g_move_intent_b = -1; break;
-    case SCAN_RIGHT: g_move_intent_a = 2; g_move_intent_b = 1; break;
-    case SCAN_DOWN: g_move_intent_a = 0; g_move_intent_b = 1; break;
-    }
     g_kbd_key = key;
     g_kbd_last_move_key = g_kbd_key;
 }
 /* @fragment CODE1:m17f50:8 */
 
-/* Returns 1 if the scan code `key` is in the list of held keys, else 0. */
-int pf_key_is_down(int key) { int i; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) return 1; return 0; }
+/* Returns 1 if the scan code `key` is in the list of held keys, else 0 (then applies the requests of the handler:
+   input_drain, step 3.2b). */
+int pf_key_is_down(int key) { int i, down = 0; for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { down = 1; break; } input_drain(); return down; }
 /* @fragment CODE2:m40700:8 */
 
 /* STANDIN: the macro views g_kbd_held_count / g_kbd_key as a plain unsigned char in these functions (the declaration is
    volatile) to reproduce the original code generation. */
 #define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
-/* Returns 1 if the scan code key is in the held-key list, else 0.
+/* Returns 1 if the scan code key is in the held-key list, else 0, after which the handler's requests are applied.
    Note: kbd_empty_stub, which follows, is referenced nowhere in the program; the exit of pf_key_is_down falls
    through the 4-byte alignment into it and shares its return instruction (the compiler drops a jump to an identical
    return sequence that follows). */
 extern unsigned char g_kbd_held_keys[];
 int pf_key_is_down(int key)
 {
-    int i;
-    for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) return 1;
-    return 0;
+    int i, down = 0;
+    for (i = 0; i < g_kbd_held_count; i++) if (g_kbd_held_keys[i] == key) { down = 1; break; }
+    input_drain();      /* step 3.2b: a key read applies the handler's requests (src/engine/input/queue.c) */
+    return down;
 }
 /* @fragment CODE1:m17f50:9 */
 
@@ -238,42 +233,47 @@ void __interrupt __far irq_keyboard_handler(void)
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
 /* Returns the bits of `mask` (KBD_SHIFT_* values 1 left shift, 2 right shift, 4 alt, 8 ctrl) that are
-   currently set in the shift state. */
-int pf_shift_state(int mask) { return g_kbd_shift & mask; }
+   currently set in the shift state (then applies the handler's requests: input_drain, step 3.2b). */
+int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; input_drain(); return bits; }
 /* @fragment CODE2:m40700:10 */
 
-/* Returns the shift-state bits selected by mask (1 left shift, 2 right shift, 4 alt, 8 ctrl). */
+/* Returns the shift-state bits selected by mask (1 left shift, 2 right shift, 4 alt, 8 ctrl); then applies the
+   handler's requests (input_drain, step 3.2b). */
 
-int pf_shift_state(int mask) { return g_kbd_shift & mask; }
+int pf_shift_state(int mask) { int bits = g_kbd_shift & mask; input_drain(); return bits; }
 /* @fragment CODE1:m17f50:11 */
 
 extern unsigned char g_kbd_shift, g_kbd_space_flag; extern char g_cwd[];  extern char *g_res_groups;
 extern int FUN_0001daa6(void), pf_drive_get(void), FUN_0001d23a(int, int); extern int pf_drive_set(int); extern void FUN_0001d9ca(int), pf_video_scroll_cols(int), FUN_0001d906(char *, int), FUN_0001d8d0(int *), FUN_0001d8e8(int, int *), pf_video_scroll_rows(int, int);
-/* Returns the "space bar pressed" flag and clears it. */
-int kbd_take_space(void) { int flag; flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
+/* Returns the "space bar pressed" flag and clears it (the handler's requests applied first: input_drain, step 3.2b). */
+int kbd_take_space(void) { int flag; input_drain(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
 /* @fragment CODE2:m40700:11 */
 
-/* Returns the Space-key flag (Space acts like a mouse click) and clears it. */
+/* Returns the Space-key flag (Space acts like a mouse click) and clears it; the handler's requests are applied first
+   (input_drain, step 3.2b). */
 
-int kbd_take_space(void) { int flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
+int kbd_take_space(void) { int flag; input_drain(); flag = g_kbd_space_flag; g_kbd_space_flag = 0; return flag; }
 /* @fragment CODE1:m17f50:12 */
 
-/* Runs the quit check (sys_poll_quit) and returns non-zero if a key is pending. */
-int pf_key_pending(void) { sys_poll_quit(); return g_kbd_key != 0; }
+/* Runs the quit check (sys_poll_quit) and returns non-zero if a key is pending (then applies the handler's
+   requests: input_drain, step 3.2b). */
+int pf_key_pending(void) { int pending; sys_poll_quit(); pending = g_kbd_key != 0; input_drain(); return pending; }
 /* @fragment CODE2:m40700:12 */
 
 /* STANDIN: the macro views g_kbd_key as a plain unsigned char (the declaration is volatile) in this and the next
    functions, to reproduce the original code generation. */
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
-/* Polls the system (quit request) and returns nonzero if a key is waiting. */
+/* Polls the system (quit request) and returns nonzero if a key is waiting; then applies the handler's requests
+   (input_drain, step 3.2b). */
 
-int pf_key_pending(void) { sys_poll_quit(); return g_kbd_key != 0; }
+int pf_key_pending(void) { int pending; sys_poll_quit(); pending = g_kbd_key != 0; input_drain(); return pending; }
 /* @fragment CODE1:m17f50:13 */
 
 /* Waits (running the quit check) until a key is pending, consumes it and returns its key code from
-   g_kbd_code_table (ASCII, or 0x100 + code for function and cursor keys). */
+   g_kbd_code_table (ASCII, or 0x100 + code for function and cursor keys); then applies the handler's requests
+   (input_drain, step 3.2b). */
 extern void sys_poll_quit(void); extern int g_kbd_code_table[];
-int pf_key_get(void) { int code; while (!g_kbd_key) sys_poll_quit(); code = g_kbd_code_table[g_kbd_key]; g_kbd_key = 0; return code; }
+int pf_key_get(void) { int code; while (!g_kbd_key) sys_poll_quit(); code = g_kbd_code_table[g_kbd_key]; g_kbd_key = 0; input_drain(); return code; }
 /* @fragment CODE2:m40700:13 */
 
 #undef g_kbd_key
@@ -289,6 +289,7 @@ int pf_key_get(void)
     while (g_kbd_key == 0) sys_poll_quit();
     code = ((int *)((char *)&g_kbd_key + 0x1e))[g_kbd_key];
     g_kbd_key = 0;
+    input_drain();      /* step 3.2b: a key read applies the handler's requests */
     return code;
 }
 /* @fragment CODE1:m17f50:14 */
@@ -297,15 +298,17 @@ struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
-/* Forgets all held keys (empties the list and the last cursor-pad key). */
-void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
+/* Forgets all held keys (empties the list and the last cursor-pad key); then applies the handler's requests
+   (input_drain, step 3.2b). */
+void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; input_drain(); }
 /* @fragment CODE2:m40700:14 */
 
 #undef g_kbd_key
 #define g_kbd_held_count (*(unsigned char *)&g_kbd_held_count)
-/* Forgets all held keys and the last move key (STANDIN: macro view of the volatile count as above). */
+/* Forgets all held keys and the last move key (STANDIN: macro view of the volatile count as above); then applies the
+   handler's requests (input_drain, step 3.2b). */
 
-void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; }
+void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; input_drain(); }
 /* @fragment CODE1:m17f50:15 */
 
 /* STANDIN: the tag SB is renamed by a macro here because struct SB is declared with other uses elsewhere in the file */
@@ -314,15 +317,17 @@ struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern char g_find_record[], DAT_00038922[];
 extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
 extern int FUN_0001d280(int, int, char *);
-/* Makes the last cursor-pad key the pending key again and clears the space flag. */
-void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; g_kbd_space_flag = 0; }
+/* Makes the last cursor-pad key the pending key again and clears the space flag (the handler's requests are applied
+   between the two: input_drain, step 3.2b). */
+void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; input_drain(); g_kbd_space_flag = 0; }
 /* @fragment CODE2:m40700:15 */
 
 #undef g_kbd_held_count
 #define g_kbd_key (*(unsigned char *)&g_kbd_key)
-/* Makes the last move key the current key again and clears the Space flag. */
+/* Makes the last move key the current key again and clears the Space flag (the handler's requests are applied between
+   the two: input_drain, step 3.2b). */
 extern unsigned char g_kbd_last_move_key; extern volatile unsigned char g_kbd_space_flag;
-void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; g_kbd_space_flag = 0; }
+void kbd_restore_last_key(void) { g_kbd_key = g_kbd_last_move_key; input_drain(); g_kbd_space_flag = 0; }
 /* @fragment CODE1:m17f50:16 */
 
 #undef SB
@@ -339,7 +344,7 @@ extern void sys_poll_quit(void); extern int g_kbd_code_table[];
 
 extern int g_kbd_code_table[];
 /* @fragment CODE1:m17f50:17 CODE2:m40700:17 */
-int pf_key_peek(void) { sys_poll_quit(); return g_kbd_code_table[g_kbd_key]; }
+int pf_key_peek(void) { int code; sys_poll_quit(); code = g_kbd_code_table[g_kbd_key]; input_drain(); return code; }   /* then the handler's requests (step 3.2b) */
 /* @fragment CODE1:m17f50:18 */
 
 /* Divide error (INT 0) handler: restores the text mode, resets the mouse, puts the keyboard and timer

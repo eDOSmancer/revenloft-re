@@ -54,10 +54,13 @@ static int same(void (__interrupt __far *a)(), void (__interrupt __far *b)()) { 
 static long bios(void) { return hw_bios_ticks(); }
 #define inject hw_inject
 static void (__interrupt __far *vec)();     /* a global, called as the game's own handlers call the old vector */
-static void key(int sc)                     /* scan code into port 60h, then the handler through the vector */
+static void key(int sc)                     /* scan code into port 60h, then the handler through the vector, then a key read */
 {
     vec = _dos_getvect(9);
     inject(sc); (*vec)();
+    (void)pf_shift_state(0);                /* the requests the handler makes (axis, sense, pause, quit bits, Space latch) are
+                                               applied, from step 3.2b, when the main side reads the keys (docs/REFACTOR.md 6.4
+                                               3.2b): this test looks at them as the program does, after a key read */
 }
 int main(int argc, char **argv)
 {

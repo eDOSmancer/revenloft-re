@@ -301,6 +301,7 @@ extern void clock_state_push(int), pf_key_get(void), clock_state_pop(void); exte
 extern unsigned char g_world_active, g_msg_pending; extern int g_msg_expire_tick; extern char g_msg_text[2048], *g_msg_game_paused; extern short g_pause_requested;
 /* Pauses the game (world and clock frozen, message "Game is paused...Press 'P' to continue") until P is
    pressed again. */
+extern void input_drain(void);
 void game_pause(void)
 {
     char *s;
@@ -318,6 +319,7 @@ void game_pause(void)
     hud_msg_expire();
     clock_state_pop();
     g_world_active = 1;
+    input_drain();      /* step 3.2b: a P pressed meanwhile is applied before the request is cleared, as before */
     g_pause_requested = 0;
 }
 
@@ -340,11 +342,13 @@ extern int g_move_forward, g_move_turn, g_move_strafe, g_msg_expire_tick, g_draw
 extern unsigned g_time_of_day; extern char *g_fmt_time_of_day; extern char g_msg_text[2048];
 
 /* The main loop: reads movement keys and mouse, updates velocities, moves, renders, flips pages, handles story
-   events, menu, messages, clock. */
+   events, menu, messages, clock.  Step 3.2b: the requests of the keyboard handler (pause, movement intent) are
+   applied by input_drain right before the loop reads or overwrites them (the key reads apply them too). */
 void game_main_loop(void)
 {
     int i;
 
+    input_drain();
     g_move_intent_a = -1;
     mouse_poll_move_input();
     g_move_limit = 0xa0;
@@ -353,6 +357,7 @@ void game_main_loop(void)
     g_move_limit_3 = 0xa0;
     g_move_limit_4 = 0x50;
     g_move_limit_5 = 0x50;
+    input_drain();
     g_pause_requested = 0;
     clock_ticks();
     for (;;) {
@@ -407,7 +412,9 @@ void game_main_loop(void)
             hud_msg_draw();
             break;
         }
+        input_drain();
         if (g_pause_requested) game_pause();
+        input_drain();
         i = 0;
         if (g_move_intent_a > -1) {
             if (g_move_intent_a == 4 && g_move_vel[4] == 0) g_move_vel[4] = abs(g_move_vel[0]) * g_move_intent_b;
@@ -449,6 +456,7 @@ void game_main_loop(void)
             g_move_turn = (short)((unsigned)(g_move_vel[1] * 20) >> 3);
             g_move_forward = (short)((unsigned)((g_move_vel[3] + g_move_vel[0]) * 20) >> 3);
         }
+        input_drain();
         g_move_intent_a = -1;
         sys_frame_mark();
         party_expire_hand_timers();

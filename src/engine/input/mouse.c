@@ -130,6 +130,8 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
     mouse_on_event(event_mask, buttons, driver_y, driver_x >> 1, swift);
 }
 /* @modular CODE2 */
+extern void input_post_move(int);   /* step 3.2b: a SWIFT axis key requests its movement intent (src/engine/input/queue.c) */
+extern unsigned clock_ticks(void);  /* step 3.3: the engine clock (src/engine/core/engclock.c) */
 
 /* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c), position in screen coordinates (row
    0..399, col 0..319): what mouse_event_callback above describes, from the SWIFT position and axes on. */
@@ -150,12 +152,12 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
         event_rest = event_mask & ~8;
         if (!g_click_defer_pending) {
             g_click_defer_pending = 1;
-            tmp = pf_ticks();
+            tmp = clock_ticks();
             event_mask = event_rest;
             g_click_defer_row = row;
             g_click_defer_col = col;
             g_click_defer_deadline = tmp + g_opt_double_click_speed;
-        } else if ((unsigned)pf_ticks() < g_click_defer_deadline) {
+        } else if (clock_ticks() < g_click_defer_deadline) {
             ui_click_push(g_click_defer_row, g_click_defer_col, 8);
             g_click_defer_pending = 0;
             event_mask = event_rest;
@@ -166,20 +168,20 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
         if (event_mask & 0x1000) {
             kbd_held_remove(SCAN_UP);
             kbd_held_remove(SCAN_DOWN);
-            if (swift[3] < -SWIFT_THRESHOLD) kbd_held_add(SCAN_UP);
-            if (swift[3] > SWIFT_THRESHOLD) kbd_held_add(SCAN_DOWN);
+            if (swift[3] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_UP); input_post_move(SCAN_UP); }
+            if (swift[3] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_DOWN); input_post_move(SCAN_DOWN); }
         }
         if (event_mask & 0x4000) {
             kbd_held_remove(SCAN_HOME);
             kbd_held_remove(SCAN_PAGE_UP);
-            if (swift[5] < -SWIFT_THRESHOLD) kbd_held_add(SCAN_PAGE_UP);
-            if (swift[5] > SWIFT_THRESHOLD) kbd_held_add(SCAN_HOME);
+            if (swift[5] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_PAGE_UP); input_post_move(SCAN_PAGE_UP); }
+            if (swift[5] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_HOME); input_post_move(SCAN_HOME); }
         }
         if (event_mask & 0x2000) {
             kbd_held_remove(SCAN_END);
             kbd_held_remove(SCAN_PAGE_DOWN);
-            if (swift[4] > SWIFT_THRESHOLD) kbd_held_add(SCAN_END);
-            if (swift[4] < -SWIFT_THRESHOLD) kbd_held_add(SCAN_PAGE_DOWN);
+            if (swift[4] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_END); input_post_move(SCAN_END); }
+            if (swift[4] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_PAGE_DOWN); input_post_move(SCAN_PAGE_DOWN); }
         }
     }
     if (MOUSE_REC.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {

@@ -6,37 +6,43 @@
    the review checklist docs/refactor/isr_shared.csv applies to what they touch; a fake backend calls them directly.
    The shells in src/platform/dos/irq.c keep what needs the machine (chaining to the old timer
    handler; port 60h, the acknowledge on port 61h, interrupts off, the end-of-interrupt) and call these with the
-   event.  The state they write is today's: the tick counter and the key state of irq.c (steps 3.2b / 3.3 move it).
-   The code is the code of the handlers before the split; the programs differ in the tick hook and in one hot key
-   (kbd_hot_key below). */
+   event.  kbd_on_key writes the key state the polling functions of irq.c read (held list, current key, last move
+   key, shift bits); since step 3.2b the requests the game reads (quit and Esc
+   bits, pause, movement intent, Space latch) are posted to the input event queue (src/engine/input/queue.c) and
+   applied by its drain on the main side.
+   The code is the code of the handlers before the split; the programs differ in one hot key (kbd_hot_key below). */
 #include "keys.h"
 extern void kbd_held_add(int), kbd_held_remove(int);
+extern void input_post_quit(void), input_post_space(void);   /* the input event queue: src/engine/input/queue.c */
 /* @modular CODE1 */
 extern volatile unsigned char g_kbd_key, g_kbd_last_move_key;
-extern unsigned char g_kbd_shift, g_kbd_space_flag, g_sys_flags;
+extern unsigned char g_kbd_shift;
+extern void input_post_esc(void);
+#define kbd_post_move(key) ((void)0)    /* CODE.1 has no movement intent */
 
-/* The program's own hot key: Esc sets the Esc bit of g_sys_flags (the key stays readable). */
+/* The program's own hot key: Esc requests the Esc bit of g_sys_flags (the key stays readable). */
 static void kbd_hot_key(int key)
 {
-    if (key == SCAN_ESC) g_sys_flags |= SYS_FLAG_ESC;
+    if (key == SCAN_ESC) input_post_esc();
 }
 /* @modular CODE2 */
-extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags;
-extern volatile unsigned char g_kbd_space_flag;
-extern volatile short g_pause_requested;
+extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift;
+extern void input_post_pause(void), input_post_move(int);
+#define kbd_post_move(key) input_post_move(key)    /* the movement intent of a cursor-pad key */
 
 /* The program's own hot key: P requests the pause screen (the key stays readable). */
 static void kbd_hot_key(int key)
 {
-    if (key == SCAN_P) g_pause_requested = 1;
+    if (key == SCAN_P) input_post_pause();
 }
 /* @modular CODE1 CODE2 */
 
 /* One byte from the keyboard.  A release code (bit 7 set; 0x80 itself counts as a press) clears a shift-state bit
    (left / right shift, alt, ctrl), removes a keypad key (0x47..0x51) from the held list, or makes the last move key
    the current key again; a press sets the shift bit, or becomes the current key (keypad keys are also added to the
-   held list and become the last move key).  Hot keys on the current key: Alt+Q sets the quit-request bit and drops
-   the key, F9 is dropped, Space sets the Space latch, and the program's own key (kbd_hot_key). */
+   held list and become the last move key; in CODE.2 they also request their movement intent).  Hot keys on the
+   current key: Alt+Q requests the quit bit and drops the key, F9 is dropped, Space requests the Space latch, and the
+   program's own key (kbd_hot_key).  The requests go to the input event queue. */
 void kbd_on_key(int scan)
 {
     if (scan > 0x80) {
@@ -55,15 +61,16 @@ void kbd_on_key(int scan)
         else {
             if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
                 kbd_held_add(scan);
+                kbd_post_move(scan);
                 g_kbd_last_move_key = scan;
             }
             g_kbd_key = scan;
         }
     }
     if (g_kbd_key == SCAN_Q && (g_kbd_shift & KBD_SHIFT_ALT)) {
-        g_sys_flags |= SYS_FLAG_QUIT;
+        input_post_quit();
         g_kbd_key = 0;
     } else if (g_kbd_key == SCAN_F9) g_kbd_key = 0;
-    else if (g_kbd_key == SCAN_SPACE) g_kbd_space_flag = 1;
+    else if (g_kbd_key == SCAN_SPACE) input_post_space();
     else kbd_hot_key(g_kbd_key);
 }
