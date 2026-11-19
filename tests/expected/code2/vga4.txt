@@ -1,4 +1,4 @@
-# vga4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 52b5838436da
+# vga4 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 337a59577102
 w1.k1.in r=2 at=60,105 rec=0,0,4,0,0,8 model=0 crc=cce8f101 n=27 lo=0:60,105 hi=0:63,112
 w1.k1.left1 r=1 at=70,100 rec=0,0,4,1,0,7 model=0 crc=ad9e9fc3 n=23 lo=0:70,100 hi=0:73,106
 w1.k1.left2 r=1 at=70,100 rec=0,0,4,2,0,6 model=0 crc=f884544d n=18 lo=0:70,100 hi=0:73,105
@@ -32,6 +32,7 @@ w1.k1.both1 r=1 at=90,104 rec=0,0,4,1,3,4 model=0 crc=64bf6367 n=12 lo=0:90,104 
 w1.k1.both2 r=1 at=90,104 rec=0,0,4,2,2,4 model=0 crc=38b20a1d n=11 lo=0:90,104 hi=0:93,107
 w1.k1.both3 r=1 at=90,104 rec=0,0,4,3,1,4 model=0 crc=e688f769 n=13 lo=0:90,105 hi=0:93,107
 w1.k1.al cases=28 differ-from-model=0
+w1.k1.al.state crc=b71d27dc
 w1.k1.un.left1.c101 r=1 at=70,101 rec=0,0,4,1,0,7 model=25 crc=e7e4f0c7 n=14 lo=0:70,100 hi=0:73,103
 w1.k1.un.left2.c101 r=1 at=70,101 rec=0,0,4,2,0,6 model=0 crc=ad9e9fc3 n=23 lo=0:70,100 hi=0:73,106
 w1.k1.un.left3.c101 r=1 at=70,101 rec=0,0,4,3,0,5 model=0 crc=f884544d n=18 lo=0:70,100 hi=0:73,105
@@ -77,6 +78,7 @@ w1.k1.un.right7.c222 r=1 at=80,222 rec=0,0,4,0,7,1 model=0 crc=6417f8bc n=8 lo=0
 w1.k1.un.corner.tl r=1 at=50,101 rec=8,0,3,3,0,5 model=0 crc=7f16fe02 n=14 lo=0:50,101 hi=0:52,105
 w1.k1.un.corner.br r=1 at=147,219 rec=0,8,3,0,6,2 model=3 crc=e120bd65 n=3 lo=0:147,219 hi=0:149,219
 w1.k1.un cases=44 differ-from-model=32
+w1.k1.un.state crc=caf28e64
 w1.k0.in r=2 at=60,105 rec=0,0,4,0,0,8 model=0 crc=ec7048de n=29 lo=0:60,105 hi=0:63,112
 w1.k0.left1 r=1 at=70,100 rec=0,0,4,1,0,7 model=0 crc=a90325d4 n=27 lo=0:70,100 hi=0:73,106
 w1.k0.left2 r=1 at=70,100 rec=0,0,4,2,0,6 model=0 crc=b4d8c84f n=23 lo=0:70,100 hi=0:73,105
@@ -110,6 +112,7 @@ w1.k0.both1 r=1 at=90,104 rec=0,0,4,1,3,4 model=0 crc=78d7855d n=16 lo=0:90,104 
 w1.k0.both2 r=1 at=90,104 rec=0,0,4,2,2,4 model=0 crc=456d6613 n=15 lo=0:90,104 hi=0:93,106
 w1.k0.both3 r=1 at=90,104 rec=0,0,4,3,1,4 model=0 crc=e0dca943 n=15 lo=0:90,104 hi=0:93,107
 w1.k0.al cases=28 differ-from-model=0
+w1.k0.al.state crc=b71d27dc
 w1.k0.un.left1.c101 r=1 at=70,101 rec=0,0,4,1,0,7 model=25 crc=f56db0ed n=15 lo=0:70,100 hi=0:73,103
 w1.k0.un.left2.c101 r=1 at=70,101 rec=0,0,4,2,0,6 model=0 crc=a90325d4 n=27 lo=0:70,100 hi=0:73,106
 w1.k0.un.left3.c101 r=1 at=70,101 rec=0,0,4,3,0,5 model=0 crc=b4d8c84f n=23 lo=0:70,100 hi=0:73,105
@@ -155,6 +158,7 @@ w1.k0.un.right7.c222 r=1 at=80,222 rec=0,0,4,0,7,1 model=0 crc=88ccdaae n=5 lo=0
 w1.k0.un.corner.tl r=1 at=50,101 rec=8,0,3,3,0,5 model=0 crc=aebffb3f n=17 lo=0:50,100 hi=0:52,105
 w1.k0.un.corner.br r=1 at=147,219 rec=0,8,3,0,6,2 model=3 crc=d12b9570 n=2 lo=0:147,219 hi=0:149,219
 w1.k0.un cases=44 differ-from-model=38
+w1.k0.un.state crc=caf28e64
 w2.k1.in r=2 at=60,105 rec=0,0,3,0,0,16 model=0 crc=159fb5e7 n=40 lo=0:60,106 hi=0:62,120
 w2.k1.left1 r=1 at=70,100 rec=0,0,3,1,0,15 model=0 crc=5d25201a n=39 lo=0:70,100 hi=0:72,114
 w2.k1.left2 r=1 at=70,100 rec=0,0,3,2,0,14 model=0 crc=c002e71b n=34 lo=0:70,100 hi=0:72,113
@@ -206,6 +210,7 @@ w2.k1.both5 r=1 at=90,104 rec=0,0,3,5,3,8 model=0 crc=c2f61318 n=20 lo=0:90,104 
 w2.k1.both6 r=1 at=90,104 rec=0,0,3,6,2,8 model=0 crc=884ac42d n=20 lo=0:90,104 hi=0:92,111
 w2.k1.both7 r=1 at=90,104 rec=0,0,3,7,1,8 model=0 crc=553bb764 n=20 lo=0:90,104 hi=0:92,111
 w2.k1.al cases=46 differ-from-model=0
+w2.k1.al.state crc=10e2bb56
 w2.k1.un.left1.c101 r=1 at=70,101 rec=0,0,3,1,0,15 model=39 crc=bce10eaf n=31 lo=0:70,100 hi=0:72,111
 w2.k1.un.left2.c101 r=1 at=70,101 rec=0,0,3,2,0,14 model=0 crc=5d25201a n=39 lo=0:70,100 hi=0:72,114
 w2.k1.un.left3.c101 r=1 at=70,101 rec=0,0,3,3,0,13 model=0 crc=c002e71b n=34 lo=0:70,100 hi=0:72,113
@@ -299,6 +304,7 @@ w2.k1.un.right15.c222 r=1 at=80,222 rec=0,0,3,0,15,1 model=0 crc=1832f22e n=4 lo
 w2.k1.un.corner.tl r=1 at=50,101 rec=16,0,2,3,0,13 model=0 crc=28934318 n=23 lo=0:50,100 hi=0:51,113
 w2.k1.un.corner.br r=1 at=148,211 rec=0,16,2,0,6,10 model=2 crc=b8d07aca n=15 lo=0:148,212 hi=0:149,219
 w2.k1.un cases=92 differ-from-model=58
+w2.k1.un.state crc=8d02b221
 w2.k0.in r=2 at=60,105 rec=0,0,3,0,0,16 model=0 crc=64edd01c n=45 lo=0:60,105 hi=0:62,120
 w2.k0.left1 r=1 at=70,100 rec=0,0,3,1,0,15 model=0 crc=06a5ece9 n=41 lo=0:70,100 hi=0:72,114
 w2.k0.left2 r=1 at=70,100 rec=0,0,3,2,0,14 model=0 crc=22cd6865 n=39 lo=0:70,100 hi=0:72,113
@@ -350,6 +356,7 @@ w2.k0.both5 r=1 at=90,104 rec=0,0,3,5,3,8 model=0 crc=781311d7 n=22 lo=0:90,104 
 w2.k0.both6 r=1 at=90,104 rec=0,0,3,6,2,8 model=0 crc=7ab34632 n=21 lo=0:90,105 hi=0:92,111
 w2.k0.both7 r=1 at=90,104 rec=0,0,3,7,1,8 model=0 crc=fff6c717 n=22 lo=0:90,104 hi=0:92,111
 w2.k0.al cases=46 differ-from-model=0
+w2.k0.al.state crc=10e2bb56
 w2.k0.un.left1.c101 r=1 at=70,101 rec=0,0,3,1,0,15 model=38 crc=fd905a5f n=33 lo=0:70,100 hi=0:72,111
 w2.k0.un.left2.c101 r=1 at=70,101 rec=0,0,3,2,0,14 model=0 crc=06a5ece9 n=41 lo=0:70,100 hi=0:72,114
 w2.k0.un.left3.c101 r=1 at=70,101 rec=0,0,3,3,0,13 model=0 crc=22cd6865 n=39 lo=0:70,100 hi=0:72,113
@@ -443,6 +450,7 @@ w2.k0.un.right15.c222 r=1 at=80,222 rec=0,0,3,0,15,1 model=0 crc=b5d75108 n=6 lo
 w2.k0.un.corner.tl r=1 at=50,101 rec=16,0,2,3,0,13 model=0 crc=6129ac79 n=28 lo=0:50,100 hi=0:51,113
 w2.k0.un.corner.br r=1 at=148,211 rec=0,16,2,0,6,10 model=2 crc=9bacb375 n=17 lo=0:148,211 hi=0:149,219
 w2.k0.un cases=92 differ-from-model=78
+w2.k0.un.state crc=8d02b221
 w5.k1.in r=2 at=60,105 rec=0,0,2,0,0,40 model=0 crc=316661d7 n=67 lo=0:60,105 hi=0:61,144
 w5.k1.left1 r=1 at=70,100 rec=0,0,2,1,0,39 model=0 crc=4e1ad2ac n=66 lo=0:70,101 hi=0:71,138
 w5.k1.left2 r=1 at=70,100 rec=0,0,2,2,0,38 model=0 crc=c29ecd3d n=65 lo=0:70,100 hi=0:71,137
@@ -540,6 +548,7 @@ w5.k1.both13 r=1 at=90,104 rec=0,0,2,13,7,20 model=0 crc=f3d80c7e n=33 lo=0:90,1
 w5.k1.both16 r=1 at=90,104 rec=0,0,2,16,4,20 model=0 crc=f9496c8a n=35 lo=0:90,104 hi=0:91,123
 w5.k1.both19 r=1 at=90,104 rec=0,0,2,19,1,20 model=0 crc=735e1507 n=35 lo=0:90,104 hi=0:91,123
 w5.k1.al cases=92 differ-from-model=0
+w5.k1.al.state crc=61b6e35a
 w5.k1.un.left1.c101 r=1 at=70,101 rec=0,0,2,1,0,39 model=71 crc=f8edbdad n=62 lo=0:70,100 hi=0:71,135
 w5.k1.un.left3.c101 r=1 at=70,101 rec=0,0,2,3,0,37 model=0 crc=c29ecd3d n=65 lo=0:70,100 hi=0:71,137
 w5.k1.un.left5.c101 r=1 at=70,101 rec=0,0,2,5,0,35 model=64 crc=06bf4615 n=54 lo=0:70,100 hi=0:71,131
@@ -663,8 +672,10 @@ w5.k1.un.right39.c222 r=1 at=80,222 rec=0,0,2,0,39,1 model=0 crc=e45d3752 n=3 lo
 w5.k1.un.corner.tl r=1 at=50,101 rec=40,0,1,3,0,37 model=0 crc=107585b9 n=31 lo=0:50,101 hi=0:50,137
 w5.k1.un.corner.br r=1 at=149,187 rec=0,40,1,0,6,34 model=1 crc=84e5705f n=28 lo=0:149,187 hi=0:149,219
 w5.k1.un cases=122 differ-from-model=70
+w5.k1.un.state crc=0f78befa
 m1.p3.bottom r=1 at=195,50 rec=0,24,5,0,0,24 model=0 crc=7573dd53 n=107 lo=3:195,51 hi=3:199,73
 m1.p3.left r=1 at=20,0 rec=0,0,6,5,0,19 model=0 crc=da0b8607 n=101 lo=3:20,0 hi=3:25,18
 m1.p3.right r=1 at=192,300 rec=0,0,6,0,4,20 model=0 crc=8dc3c73c n=108 lo=3:192,301 hi=3:197,319
+m1.p3.state crc=8ab559aa
 stubs hit total=0
 PASSED

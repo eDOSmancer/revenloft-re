@@ -14,7 +14,10 @@
    rectangle that differ from the plain model (sprite pixel (y0 + dy, x0 + dx) at (row + dy, col + dx), key and
    0xff transparent; nothing outside the visible rectangle may change)> - a characterisation value, not a property:
    where it is not 0 the original draws something else than the plain model, and the count of such cases is
-   printed at the end of each group. */
+   printed at the end of each group.  After each group summary a line "<group>.<al|un>.state crc=" with the CRC of
+   the blit's working variables after every case of it (the driver's clip_state: the scratch dword and the clip
+   variables of the module's state block, which a C implementation of the blit has to leave as the assembler
+   does). */
 #ifndef VGACLIP_H
 #define VGACLIP_H
 #include <stdio.h>
@@ -26,6 +29,7 @@
 static void clip_draw(int n, int row, int col, int *clip, unsigned char *pic);
 static void clip_mode(int m);
 static void clip_page(int p);
+static unsigned long clip_state(unsigned long crc);
 static void setm(int m) { clip_mode(m); vh_psz = (m & 0x7f) == 3 ? 0x8000L : 0x4000L; }
 
 static unsigned char pic[8 + 3 * (64 * 160 + 1)];
@@ -81,11 +85,13 @@ static long model(int pg, int b)
 }
 
 static int g_cases, g_off;
+static unsigned long g_scrc;
 static void ccase(const char *id, int pg, int b, int row, int col)
 {
     char ex[96]; unsigned long c; long m, inside; int r = mkclip(row, col);
     if (r == 0) { t_line("%s invisible (not drawn by the wrapper)", id); return; }
     clip_draw(b, c_row, c_col, clip, pic);
+    g_scrc = clip_state(g_scrc);
     c = vh_scan(); m = model(pg, b);
     inside = (long)clip[2] * clip[5];
     sprintf(ex, "r=%d at=%d,%d rec=%d,%d,%d,%d,%d,%d model=%ld", r, c_row, c_col, clip[0], clip[1], clip[2], clip[3], clip[4], clip[5], m);
@@ -101,7 +107,7 @@ static void cgroup(const char *name, int w8, int rows, int keyed, unsigned long 
 {
     char id[64]; int c0, l, w = w8 * 8, r;
     mkpic(w8, rows, keyed, seed);
-    g_cases = g_off = 0;
+    g_cases = g_off = 0; g_scrc = 0;
     w_r0 = 50; w_r1 = 149; w_c0 = 100; w_c1 = 219;
     sprintf(id, "%s.in", name); ccase(id, 0, 1, 60, 105);
     for (l = 1; l < w; l++) { sprintf(id, "%s.left%d", name, l); ccase(id, 0, 1, 70, 100 - l); }
@@ -121,7 +127,8 @@ static void cgroup(const char *name, int w8, int rows, int keyed, unsigned long 
     w_c0 = 104; w_c1 = 104 + w / 2 - 1;           /* a window narrower than the sprite: both sides cut */
     for (l = 1; l < w / 2; l += (w > 16 ? 3 : 1)) { sprintf(id, "%s.both%d", name, l); ccase(id, 0, 1, 90, 104 - l); }
     t_line("%s.al cases=%d differ-from-model=%d", name, g_cases, g_off);
-    g_cases = g_off = 0;
+    t_line("%s.al.state crc=%08lx", name, g_scrc);
+    g_cases = g_off = 0; g_scrc = 0;
     for (c0 = 101; c0 < 104; c0++) {
         w_c0 = c0; w_c1 = c0 + 119;
         for (l = 1; l < w; l += (w > 16 ? 2 : 1)) { sprintf(id, "%s.un.left%d.c%d", name, l, c0); ccase(id, 0, 1, 70, c0 - l); }
@@ -131,6 +138,7 @@ static void cgroup(const char *name, int w8, int rows, int keyed, unsigned long 
     sprintf(id, "%s.un.corner.tl", name); ccase(id, 0, 1, 50 - 1, 101 - 3);
     sprintf(id, "%s.un.corner.br", name); ccase(id, 0, 1, 149 - rows + 2, 220 - w + 1 + 6);
     t_line("%s.un cases=%d differ-from-model=%d", name, g_cases, g_off);
+    t_line("%s.un.state crc=%08lx", name, g_scrc);
 }
 
 static void clip_main(int kind, int shade)
@@ -144,8 +152,9 @@ static void clip_main(int kind, int shade)
     cgroup("w5.k1", 5, 2, 1, 15);
     setm(1); vh_fill(kind ? 6001 : 5001);         /* 16 KB pages, draw page 3 */
     clip_page(3);
-    { int save = g_cases; mkpic(3, 6, 1, 16); w_r0 = 0; w_r1 = 199; w_c0 = 0; w_c1 = 319; g_cases = 0;
-      ccase("m1.p3.bottom", 3, 0, 195, 50); ccase("m1.p3.left", 3, 0, 20, -5); ccase("m1.p3.right", 3, 0, 192, 300); g_cases = save; }
+    { int save = g_cases; mkpic(3, 6, 1, 16); w_r0 = 0; w_r1 = 199; w_c0 = 0; w_c1 = 319; g_cases = 0; g_scrc = 0;
+      ccase("m1.p3.bottom", 3, 0, 195, 50); ccase("m1.p3.left", 3, 0, 20, -5); ccase("m1.p3.right", 3, 0, 192, 300); g_cases = save;
+      t_line("m1.p3.state crc=%08lx", g_scrc); }
     clip_page(0);
     setm(3);
 }
