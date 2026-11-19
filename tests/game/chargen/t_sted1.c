@@ -52,7 +52,7 @@ int main(void)
         cc = t_crc_long(cc, sted_state()); uc = t_crc_long(t_crc_long(uc, flog_n), flog_crc);
         if (n < 60) {
             t_line("sted.%d slot=%d race=%d cls=%d,%d,%d x=%d acts=%d -> str=%d/%d abil=%d,%d,%d,%d,%d hpmax=%d sel=%d state=%08lx", n, sted_slot, p->race, p->cls[0], p->cls[1], p->cls[2], sted_x, sted_nact,
-                   p->ability[0][0], p->ability[1][0], p->ability[2][0], p->ability[3][0], p->ability[4][0], p->ability[5][0], p->ability[6][0], p->hp_max, g_stat_selected, sted_state());
+                   p->ability[0][0], p->ability[6][0], p->ability[1][0], p->ability[2][0], p->ability[3][0], p->ability[4][0], p->ability[5][0], p->hp_max, g_stat_selected, sted_state());
             t_line("ui.sted.%d n=%d crc=%08lx", n, flog_n, flog_crc);
         }
     }

@@ -9,6 +9,7 @@
    line 0), then one to five raise / lower actions with the left button (one step) or another button (to the limit). */
 #include <string.h>
 #include "records.h"
+#include "codes.h"
 #include "t.h"
 extern struct party_member g_chargen_party[4]; extern int g_chargen_slot; extern volatile int g_chargen_step;
 struct sted_act { int raise, button; };
@@ -22,7 +23,7 @@ void sted_case(void)
     p->race = (unsigned char)t_rand_n(6); p->cls[0] = CL[t_rand_n(10)]; p->cls[1] = p->cls[2] = -1;
     if (t_rand_n(4) == 0) { p->cls[1] = CL[t_rand_n(10)]; if (t_rand_n(2)) p->cls[2] = CL[t_rand_n(10)]; }
     for (k = 0; k < 7; k++) p->ability[k][0] = p->ability[k][1] = (unsigned char)(3 + t_rand_n(16));
-    if (t_rand_n(2)) { p->ability[0][0] = 18; p->ability[1][0] = (unsigned char)(t_rand_n(3) ? t_rand_n(101) : (t_rand_n(2) ? 1 : 100)); }
+    if (t_rand_n(2)) { p->ability[0][0] = 18; p->ability[ABIL_STR_PCT][0] = (unsigned char)(t_rand_n(3) ? t_rand_n(101) : (t_rand_n(2) ? 1 : 100)); }
     p->hp_max = (short)(t_rand_n(6) ? 1 + t_rand_n(60) : t_rand_n(1100)); p->hp = p->hp_max;
     for (k = 0; k < 3; k++) p->level[k] = (short)(1 + t_rand_n(3));
     sted_x = 0x5b + (int)t_rand_n(0x7a);
