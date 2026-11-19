@@ -21,6 +21,8 @@ CUT = {'CODE1': ('m184d0', 'm172d0', 'm161c0', 'm16f10', 'm1b060', 'm1c2d0', 'a1
        'CODE2': ('m3e340', 'm3f960', 'm411e0', 'm40d80', 'm38210', 'm37d20', 'a45680', 'a476f0', 'm474e0', 'm47590')}
 WRITE = r'(?:\b%s\b\s*(?:\[[^\]]*\]|\.\w+|->\w+)*\s*(?:=(?!=)|\+\+|--|[-+*/|&^%%]=|<<=|>>=)|(?:\+\+|--)\s*\(?\s*\b%s\b)'
 AWRITE = r'^\s*(?:mov|inc|dec|add|sub|or|and|xor|xchg|not|neg|shl|shr|stos\w*)\s+(?:byte|word|dword)?\s*(?:ptr)?\s*\[?[^,;\n]*\b%s\b'
+# the paths below are logical module names (src/<PROG>/<module>.c|.asm); inventory._read assembles each module from its
+# fragments in the phase 2 tree and applies the original names, so no direct src/<PROG>/ file is needed
 allF, allM, G = I.run(); rows = []
 bodies = {}
 for prog in I.PROGS:
