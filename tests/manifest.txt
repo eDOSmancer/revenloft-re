@@ -19,6 +19,8 @@ irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform
 irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=hw slow timeout=40
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
 chars1    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
+chars2    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars2.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
+chars3    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars3.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=120
 world1    2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/world1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS exit=4d files=WORK/SAVE.DAT,WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=90
 save1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/save1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS,SAVE01/SAVE.DAT>WORK/SAVE.DAT,SAVE01/LEV022.DAT>WORK/LEV022.DAT,SAVE01/SAVE.DAT>ORIG.DAT,SAVE01/LEV022.DAT>ORIGLEV.DAT exit=4e same=ORIG.DAT=WORK/SAVE.DAT@32 cmp=ORIGLEV.DAT=WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=60
 # save2: the same on the save and level files test world1 wrote: both round trips are exact
@@ -66,7 +68,7 @@ ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
 story1   2     game/ui/t_story1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
 gfx       2     engine/gfx/t_gfx.c      link=src/engine/gfx/draw.c stubs
-snd       2     engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audio/sfx.c,src/engine/audio/music.c stubs
+snd       1,2   engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audio/sfx.c,src/engine/audio/music.c stubs
 spanel    2     game/ui/t_spanel.c   link=src/game/ui/spellpanel.c stubs timeout=120
 items2    2     game/items/t_items2.c   link=src/game/items/use.c stubs timeout=120
 inter     2     game/world/t_inter.c    link=src/game/world/interact.c stubs timeout=120
@@ -126,3 +128,6 @@ items3   2     game/items/t_items3.c   link=src/game/items/use.c stubs timeout=1
 hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
 main1     2     game/ui/t_main1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
 ring1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm,fake/idle/idle_c2.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/ring1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
+mem1      1,2   platform/dos/t_mem1.c   link=src/platform/dos/mem.c stubs
+lx1       1     thirdparty/t_lx1.c   link=src/thirdparty/ail/lx.c stubs
+scale1    1     engine/gfx/t_scale1.c   link=src/engine/gfx/scale.c,src/app/code1/tick_hook.c,src/app/code1/exit_hook.c stubs

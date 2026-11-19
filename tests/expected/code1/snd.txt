@@ -1,0 +1,1313 @@
+# snd CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 022a75c5d713
+region m37d20.data                           1
+region m38210.data                           1
+region sizes fit the snapshot                1
+sfx_init fail: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_init fail: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: dosmem_alloc(398000,0)
+sfx_init fail: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: dosmem_alloc(398000,0) file_open("SFX.DRV") dosmem_free(512)
+sfx_init fail: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) dosmem_free(512)
+sfx_init fail: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=10: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) file_size("SFX.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) dosmem_free(512) mem_free(100)
+sfx_init fail: sfx ready=0 res=0 en=1 drv=-1 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=13: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) file_size("SFX.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) dosmem_free(512) shutdown(0)
+sfx_init fail: sfx ready=0 res=0 en=1 drv=3 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) file_size("SFX.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+sfx_init fail: sfx ready=0 res=0 en=1 drv=3 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=15: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) file_size("SFX.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,11) shutdown(0) dosmem_free(512)
+sfx_init success: sfx ready=1 res=0 en=1 drv=3 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) file_size("SFX.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,12) init_driver(3,1,2,3,12)
+sfx_init success again: sfx ready=1 res=0 en=1 drv=3 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(398000,0) file_open("SFX.DRV") file_size("SFX.DRV") mem_alloc(1000) file_size("SFX.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,13) init_driver(3,1,2,3,13)
+sfx_init when ready: sfx ready=1 res=0 en=1 drv=3 q0=-1/-1 q1=-1/-1 buf=1 seg=256 sel=512 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_play: sfx ready=0 res=5 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=0 res=5 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=0 res=5 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=1 res=5 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=1 res=5 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=1 res=5 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=0 res=5 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=0 res=5 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=0 res=5 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+   copied=758d6336
+sfx_play: sfx ready=1 res=5 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(2,5) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,77,-1) start_digital(9)
+   copied=98153d14
+sfx_play: sfx ready=1 res=5 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=6: res_get(3,5) digital_status(9,2) stop_digital(9) format_voc(9,1,-1) register_buffer(9,1,77,-1) start_digital(9)
+   copied=d53acb49
+sfx_play: sfx ready=1 res=5 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=1 seg=77 sel=78 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(4,5) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,77,-1) start_digital(9)
+   copied=78d6d12b
+sfx_stop: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  is_playing -> 0
+sfx_is_playing: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_stop: sfx ready=1 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: digital_status(9,1)
+  is_playing -> 0
+sfx_is_playing: sfx ready=1 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: digital_status(9,1)
+sfx_stop: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  is_playing -> 0
+sfx_is_playing: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_stop: sfx ready=1 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: digital_status(9,2) stop_digital(9)
+  is_playing -> 1
+sfx_is_playing: sfx ready=1 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: digital_status(9,2)
+sfx_stop: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  is_playing -> 0
+sfx_is_playing: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_stop: sfx ready=1 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: digital_status(9,3)
+  is_playing -> 0
+sfx_is_playing: sfx ready=1 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: digital_status(9,3)
+sfx_set_enabled: sfx ready=0 res=0 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_set_enabled: sfx ready=1 res=0 en=5 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_set_enabled: sfx ready=0 res=0 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_set_enabled: sfx ready=1 res=0 en=0 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: digital_status(9,2) stop_digital(9)
+sfx_set_enabled(1) with ready: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_shutdown: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=55 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_shutdown: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=55 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: digital_status(9,0) release_driver(9) dosmem_free(55)
+sfx_shutdown: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=55 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_shutdown: sfx ready=0 res=0 en=1 drv=9 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=55 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=4: digital_status(9,2) stop_digital(9) release_driver(9) dosmem_free(55)
+sfx_set_res_type: sfx ready=0 res=-3 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  read_block -> -1 len=-1 data=0000
+sfx_read_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  read_block -> 100 len=20 data=5c5c
+sfx_read_block: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: file_read(4,8) mem_alloc(24) file_read(20,8)
+sfx_free_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_free_block: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_free_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_free_block: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: mem_free(103)
+sfx_queue ch0 once p1 p0: sfx ready=1 res=0 en=1 drv=0 q0=100/1 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p1 p0: sfx ready=1 res=0 en=1 drv=0 q0=100/1 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p1 p0: sfx ready=1 res=0 en=1 drv=0 q0=100/1 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p5 p0: sfx ready=1 res=0 en=1 drv=0 q0=101/5 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p5 p0: sfx ready=1 res=0 en=1 drv=0 q0=101/5 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p5 p0: sfx ready=1 res=0 en=1 drv=0 q0=101/5 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p9 p0: sfx ready=1 res=0 en=1 drv=0 q0=102/9 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p9 p0: sfx ready=1 res=0 en=1 drv=0 q0=102/9 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 once p9 p0: sfx ready=1 res=0 en=1 drv=0 q0=102/9 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p1 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=100/1 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p1 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=100/1 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p1 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=100/1 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p5 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=101/5 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p5 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=101/5 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p5 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=101/5 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p9 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=102/9 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p9 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=102/9 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 once p9 p0: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=102/9 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p1 p1: sfx ready=1 res=0 en=1 drv=0 q0=200/1 q1=-1/-1 buf=0 seg=0 sel=0 v=3c000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p1 p5: sfx ready=1 res=0 en=1 drv=0 q0=100/1 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p1 p9: sfx ready=1 res=0 en=1 drv=0 q0=100/1 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p5 p1: sfx ready=1 res=0 en=1 drv=0 q0=200/1 q1=-1/-1 buf=0 seg=0 sel=0 v=3c000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p5 p5: sfx ready=1 res=0 en=1 drv=0 q0=201/5 q1=-1/-1 buf=0 seg=0 sel=0 v=3d000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p5 p9: sfx ready=1 res=0 en=1 drv=0 q0=101/5 q1=-1/-1 buf=0 seg=0 sel=0 v=32000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p9 p1: sfx ready=1 res=0 en=1 drv=0 q0=200/1 q1=-1/-1 buf=0 seg=0 sel=0 v=3c000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p9 p5: sfx ready=1 res=0 en=1 drv=0 q0=201/5 q1=-1/-1 buf=0 seg=0 sel=0 v=3d000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch0 twice p9 p9: sfx ready=1 res=0 en=1 drv=0 q0=202/9 q1=-1/-1 buf=0 seg=0 sel=0 v=3e000000,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p1 p1: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=200/1 buf=0 seg=0 sel=0 v=ffffffff,3c000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p1 p5: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=100/1 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p1 p9: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=100/1 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p5 p1: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=200/1 buf=0 seg=0 sel=0 v=ffffffff,3c000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p5 p5: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=201/5 buf=0 seg=0 sel=0 v=ffffffff,3d000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p5 p9: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=101/5 buf=0 seg=0 sel=0 v=ffffffff,32000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p9 p1: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=200/1 buf=0 seg=0 sel=0 v=ffffffff,3c000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p9 p5: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=201/5 buf=0 seg=0 sel=0 v=ffffffff,3d000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue ch1 twice p9 p9: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=202/9 buf=0 seg=0 sel=0 v=ffffffff,3e000000 | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+sfx_queue not ready: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c0 d0 rd0: sfx ready=0 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=-1 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+flush q0=-1 q1=11 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=11 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=11 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=11 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=11 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=11 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=12 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=12 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=12 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=12 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=12 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=-1 q1=12 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=-1 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=-1 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=-1 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=-1 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=-1 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=-1 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=11 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=11 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=11 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=11 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=11 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=11 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=12 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=12 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=12 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=12 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=12 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=11 q1=12 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=-1 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=-1 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=-1 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=-1 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=-1 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=-1 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=11 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=11 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=11 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=11 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=11 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=11 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(11,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=12 c0 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/3 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=12 c0 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/3 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=12 c0 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=12 c1 d0 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/4 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=12 c1 d1 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/5 q1=-1/4 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+flush q0=12 q1=12 c1 d2 rd1: sfx ready=1 res=2 en=1 drv=9 q0=-1/6 q1=-1/5 buf=1 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: res_get(12,2) digital_status(9,0) format_voc(9,1,-1) register_buffer(9,1,0,-1) start_digital(9)
+load_timbres: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: file_size("SAMPLE.AD") mem_alloc(300) file_open("SAMPLE.AD") file_read(300,5) file_close(5)
+load_timbres missing file: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=6: file_size("SAMPLE.AD") mem_alloc(300) file_open("SAMPLE.AD") fatal("Timber file "SAMPLE.AD" not found
+") file_read(300,-1) file_close(-1)
+music_init case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_init case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: dosmem_alloc(51200,0)
+music_init case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: dosmem_alloc(51200,0) file_open("MUS.DRV") dosmem_free(512)
+music_init case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=5: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) dosmem_free(512)
+music_init case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=10: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) dosmem_free(512) mem_free(100)
+music_init case 5: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=-1 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=11: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) register_driver(16384) dosmem_free(512)
+music_init case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=-1 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=13: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) shutdown(0) dosmem_free(512)
+music_init case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=-1 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=13: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) shutdown(0) dosmem_free(512)
+music_init case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+music_init case 9: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=12: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) register_driver(16384) describe_driver(3) dosmem_free(512)
+music_init case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=15: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,10) shutdown(0) dosmem_free(512)
+music_init case 11: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=13: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) register_driver(16384) describe_driver(3) detect_device(3,1,2,3,11) dosmem_free(512)
+music_init case 12: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=1
+   log calls=16: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,12) init_driver(3,1,2,3,12) state_table_size(3) cache_size(3)
+music_init case 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=512 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=20: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,13) init_driver(3,1,2,3,13) state_table_size(3) dosmem_alloc(512,1) dosmem_alloc(512,2) shutdown(0) dosmem_free(513) dosmem_free(512)
+music_init case 14: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=512 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=24: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,14) init_driver(3,1,2,3,14) state_table_size(3) dosmem_alloc(512,1) dosmem_alloc(512,2) dosmem_alloc(512,3) dosmem_alloc(512,4) shutdown(0) dosmem_free(513) dosmem_free(514) dosmem_free(515) dosmem_free(512)
+music_init case 15: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=512 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 1/260/516 1/261/517 1/262/518 1/263/519 0/0/0  cfg=0
+   log calls=30: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) register_driver(16384) describe_driver(3) detect_device(3,1,2,3,15) init_driver(3,1,2,3,15) state_table_size(3) dosmem_alloc(512,1) dosmem_alloc(512,2) dosmem_alloc(512,3) dosmem_alloc(512,4) dosmem_alloc(512,5) dosmem_alloc(512,6) dosmem_alloc(512,7) dosmem_alloc(512,8) dosmem_free(513) dosmem_free(514) dosmem_free(515) dosmem_free(516) dosmem_free(517) dosmem_free(518) dosmem_free(519) dosmem_free(512)
+music_init case 16: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=512 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 1/260/516 1/261/517 1/262/518 1/263/519 1/264/520  cfg=1
+   log calls=24: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,16) init_driver(3,1,2,3,16) state_table_size(3) dosmem_alloc(512,1) dosmem_alloc(512,2) dosmem_alloc(512,3) dosmem_alloc(512,4) dosmem_alloc(512,5) dosmem_alloc(512,6) dosmem_alloc(512,7) dosmem_alloc(512,8) cache_size(3)
+music_init case 17: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,257,513 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=1
+   log calls=18: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,17) init_driver(3,1,2,3,17) state_table_size(3) cache_size(3) dosmem_alloc(768,1) define_cache(3,1,768)
+music_init case 18: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,265,521 tl=1 bank=1 seq=1,256,512 st=256 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 1/260/516 1/261/517 1/262/518 1/263/519 1/264/520  cfg=1
+   log calls=31: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,18) init_driver(3,1,2,3,18) state_table_size(3) dosmem_alloc(256,1) dosmem_alloc(256,2) dosmem_alloc(256,3) dosmem_alloc(256,4) dosmem_alloc(256,5) dosmem_alloc(256,6) dosmem_alloc(256,7) dosmem_alloc(256,8) cache_size(3) dosmem_alloc(768,9) define_cache(3,1,768) file_size("SAMPLE.AD") mem_alloc(1000) file_open("SAMPLE.AD") file_read(1000,7) file_close(7)
+music_init case 19: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,257,513 tl=1 bank=1 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=1
+   log calls=23: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,19) init_driver(3,1,2,3,19) state_table_size(3) cache_size(3) dosmem_alloc(768,1) define_cache(3,1,768) file_size("SAMPLE.AD") mem_alloc(1000) file_open("SAMPLE.AD") file_read(1000,7) file_close(7)
+music_init case 20: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,265,521 tl=0 bank=0 seq=1,256,512 st=256 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 1/260/516 1/261/517 1/262/518 1/263/519 1/264/520  cfg=1
+   log calls=26: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,20) init_driver(3,1,2,3,20) state_table_size(3) dosmem_alloc(256,1) dosmem_alloc(256,2) dosmem_alloc(256,3) dosmem_alloc(256,4) dosmem_alloc(256,5) dosmem_alloc(256,6) dosmem_alloc(256,7) dosmem_alloc(256,8) cache_size(3) dosmem_alloc(768,9) define_cache(3,1,768)
+music_init case 21: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,257,513 tl=1 bank=1 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=1
+   log calls=23: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,21) init_driver(3,1,2,3,21) state_table_size(3) cache_size(3) dosmem_alloc(768,1) define_cache(3,1,768) file_size("SAMPLE.AD") mem_alloc(1000) file_open("SAMPLE.AD") file_read(1000,7) file_close(7)
+music_init case 22: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,265,521 tl=0 bank=0 seq=1,256,512 st=256 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 1/260/516 1/261/517 1/262/518 1/263/519 1/264/520  cfg=1
+   log calls=26: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) detect_device(3,1,2,3,22) init_driver(3,1,2,3,22) state_table_size(3) dosmem_alloc(256,1) dosmem_alloc(256,2) dosmem_alloc(256,3) dosmem_alloc(256,4) dosmem_alloc(256,5) dosmem_alloc(256,6) dosmem_alloc(256,7) dosmem_alloc(256,8) cache_size(3) dosmem_alloc(768,9) define_cache(3,1,768)
+music_init case 23: sfx ready=1 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=3 res=0 alt=0 cache=768,1,265,521 tl=1 bank=1 seq=1,256,512 st=256 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/257/513 1/258/514 1/259/515 1/260/516 1/261/517 1/262/518 1/263/519 1/264/520  cfg=1
+   log calls=30: dosmem_alloc(51200,0) file_open("MUS.DRV") file_size("MUS.DRV") mem_alloc(1000) file_size("MUS.DRV") file_read(1000,7) file_close(7) lx_load(100,5,0) mem_free(100) register_driver(16384) describe_driver(3) detect_device(3,1,2,3,23) init_driver(3,1,2,3,23) state_table_size(3) dosmem_alloc(256,1) dosmem_alloc(256,2) dosmem_alloc(256,3) dosmem_alloc(256,4) dosmem_alloc(256,5) dosmem_alloc(256,6) dosmem_alloc(256,7) dosmem_alloc(256,8) cache_size(3) dosmem_alloc(768,9) define_cache(3,1,768) file_size("SAMPLE.AD") mem_alloc(1000) file_open("SAMPLE.AD") file_read(1000,7) file_close(7)
+music_init cfg mode 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(51200,0) file_open("M2.DRV") file_size("M2.DRV") mem_alloc(300) file_size("M2.DRV") file_read(300,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+music_init cfg mode 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(51200,0) file_open("M2.DRV") file_size("M2.DRV") mem_alloc(300) file_size("M2.DRV") file_read(300,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+music_init cfg mode 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(51200,0) file_open("M2.DRV") file_size("M2.DRV") mem_alloc(300) file_size("M2.DRV") file_read(300,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+music_init cfg mode 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(51200,0) file_open("M2.DRV") file_size("M2.DRV") mem_alloc(300) file_size("M2.DRV") file_read(300,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+music_init cfg mode 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=3 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,256,512 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=14: dosmem_alloc(51200,0) file_open("M2.DRV") file_size("M2.DRV") mem_alloc(300) file_size("M2.DRV") file_read(300,7) file_close(7) lx_load(100,5,0) mem_free(100) startup() register_driver(16384) describe_driver(3) shutdown(0) dosmem_free(512)
+music_shutdown 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=0 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_shutdown 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=0 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: release_driver(4) dosmem_free(70)
+music_shutdown 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=0 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_shutdown 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=0 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: release_driver(4) dosmem_free(31) dosmem_free(70)
+music_shutdown 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=0 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=0
+music_shutdown 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=0 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=10: release_driver(4) dosmem_free(60) dosmem_free(61) dosmem_free(62) dosmem_free(63) dosmem_free(64) dosmem_free(65) dosmem_free(66) dosmem_free(67) dosmem_free(70)
+music_shutdown 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=0 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=0
+music_shutdown 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=0 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=11: release_driver(4) dosmem_free(31) dosmem_free(60) dosmem_free(61) dosmem_free(62) dosmem_free(63) dosmem_free(64) dosmem_free(65) dosmem_free(66) dosmem_free(67) dosmem_free(70)
+music_shutdown 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=1 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_shutdown 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=0 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: release_driver(4) dosmem_free(70) mem_free(105)
+music_shutdown 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=1 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_shutdown 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=0 bank=1 seq=0,0,70 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=4: release_driver(4) dosmem_free(31) dosmem_free(70) mem_free(105)
+music_shutdown 12: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=1 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=0
+music_shutdown 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,31 tl=0 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=11: release_driver(4) dosmem_free(60) dosmem_free(61) dosmem_free(62) dosmem_free(63) dosmem_free(64) dosmem_free(65) dosmem_free(66) dosmem_free(67) dosmem_free(70) mem_free(105)
+music_shutdown 14: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=1 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=0
+music_shutdown 15: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=8,0,0,31 tl=0 bank=1 seq=0,0,70 st=8 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 0/0/60 0/0/61 0/0/62 0/0/63 0/0/64 0/0/65 0/0/66 0/0/67  cfg=0
+   log calls=12: release_driver(4) dosmem_free(31) dosmem_free(60) dosmem_free(61) dosmem_free(62) dosmem_free(63) dosmem_free(64) dosmem_free(65) dosmem_free(66) dosmem_free(67) dosmem_free(70) mem_free(105)
+music_shutdown while playing: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,41,-1,-1,-1,45,-1,-1, loaded=00000000
+   cfg=0
+   log calls=15: seq_status(0,42,1) stop_sequence(0,42) register_sequence(0,0,0,0,0) set_volume(0,40,0,0) set_tempo(0,40,100,0) start_sequence(0,40) seq_status(0,40,2) seq_status(0,40,2) release_sequence(0,40) seq_status(0,41,2) release_sequence(0,41) seq_status(0,45,2) release_sequence(0,45) release_driver(0) dosmem_free(0)
+find_timbre a=1 b=3 -> offset 256
+find_timbre a=1 b=4 -> offset 512
+find_timbre a=2 b=4 -> offset 768
+find_timbre sweep crc=598d1007
+find_timbre: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=1 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  read_block -> -1 len=-1 data=00
+music_read_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+  read_block -> 100 len=24 data=5c
+music_read_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=3: file_read(4,8) mem_alloc(28) file_read(24,8)
+music_free_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_free_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_free_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_free_block: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=0 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: mem_free(102)
+volume_scaled vol=0 mode=2 -> 0 cfg=1
+volume_scaled vol=0 mode=3 -> 0 cfg=1
+volume_scaled vol=0 mode=4 -> 0 cfg=1
+volume_scaled vol=1 mode=2 -> 1 cfg=1
+volume_scaled vol=1 mode=3 -> 1 cfg=1
+volume_scaled vol=1 mode=4 -> 1 cfg=1
+volume_scaled vol=10 mode=2 -> 10 cfg=1
+volume_scaled vol=10 mode=3 -> 9 cfg=1
+volume_scaled vol=10 mode=4 -> 10 cfg=1
+volume_scaled vol=55 mode=2 -> 55 cfg=1
+volume_scaled vol=55 mode=3 -> 50 cfg=1
+volume_scaled vol=55 mode=4 -> 55 cfg=1
+volume_scaled vol=100 mode=2 -> 100 cfg=1
+volume_scaled vol=100 mode=3 -> 90 cfg=1
+volume_scaled vol=100 mode=4 -> 100 cfg=1
+volume_scaled vol=127 mode=2 -> 127 cfg=1
+volume_scaled vol=127 mode=3 -> 114 cfg=1
+volume_scaled vol=127 mode=4 -> 127 cfg=1
+volume_scaled vol=-4 mode=2 -> -4 cfg=1
+volume_scaled vol=-4 mode=3 -> -3 cfg=1
+volume_scaled vol=-4 mode=4 -> -4 cfg=1
+load_song case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+load_song case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00010000
+   cfg=0
+   log calls=0
+load_song case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00010000
+   cfg=0
+   log calls=1: register_sequence(4,1,3,1,0)
+load_song case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00010000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,65535)
+load_song case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,43,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: register_sequence(4,1,3,1,0) timbre_request(4,43,258)
+load_song with a real timbre table case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=2: register_sequence(4,1,0,1,0) timbre_request(4,40,513)
+load_song with a real timbre table case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=2: register_sequence(4,1,0,1,0) timbre_request(4,40,513)
+load_song with a real timbre table case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=1 bank=1 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=2: register_sequence(4,1,0,1,0) timbre_request(4,40,513)
+release_song: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+release_song: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: release_sequence(4,42)
+release_all: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=30,31,32,33,34,35,36,37, loaded=01010101
+   cfg=0
+   log calls=0
+release_all: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=30,31,32,33,34,35,36,37, loaded=00000000
+   cfg=0
+   log calls=6: seq_status(4,31,0) release_sequence(4,31) seq_status(4,33,1) seq_status(4,35,2) release_sequence(4,35) seq_status(4,37,3)
+release_all: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=30,31,32,33,34,35,36,37, loaded=00000000
+   cfg=0
+   log calls=4: seq_status(4,31,1) seq_status(4,33,1) seq_status(4,35,1) seq_status(4,37,1)
+release_all: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=30,31,32,33,34,35,36,37, loaded=00000000
+   cfg=0
+   log calls=8: seq_status(4,31,2) release_sequence(4,31) seq_status(4,33,2) release_sequence(4,33) seq_status(4,35,2) release_sequence(4,35) seq_status(4,37,2) release_sequence(4,37)
+release_all: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=30,31,32,33,34,35,36,37, loaded=00000000
+   cfg=0
+   log calls=4: seq_status(4,31,3) seq_status(4,33,3) seq_status(4,35,3) seq_status(4,37,3)
+release_all: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=30,31,32,33,34,35,36,37, loaded=00000000
+   cfg=0
+   log calls=10: seq_status(4,30,0) release_sequence(4,30) seq_status(4,31,1) seq_status(4,32,2) release_sequence(4,32) seq_status(4,33,3) seq_status(4,34,3) seq_status(4,35,3) seq_status(4,36,3) seq_status(4,37,3)
+set_res_type, set_alt_offset: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=0 res=-9 alt=321 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+music_start case 0 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=77 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,77,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 1 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=78 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 2 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=79 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,79,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 3 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=80 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,72,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 4 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=77 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 5 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=78 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 6 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=79 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 7 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=80 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 8 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=77 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 9 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=78 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 10 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=79 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 11 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=80 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 12 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=77 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 13 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=78 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 14 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=79 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 15 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=80 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 16 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=77 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,69,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 17 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=78 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,70,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 18 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=79 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,71,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 19 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=80 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,72,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 20 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=77 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 21 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=78 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 22 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=79 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 23 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=80 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 24 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=77 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 25 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=78 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 26 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=79 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 27 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/42 grp=-1 vol=80 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 28 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=77 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 29 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=78 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 30 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=79 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 31 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=80 tmp=91 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,91,0) start_sequence(4,40) seq_status(4,40,2)
+music_start case 32 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=77 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,69,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 33 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=78 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,70,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 34 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=79 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,71,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 35 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=80 tmp=91 songs=-1,-1,42,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=4: register_sequence(4,1,2,1,0) set_volume(4,42,72,0) set_tempo(4,42,91,0) start_sequence(4,42)
+music_start case 36 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=77 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 37 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=78 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 38 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=79 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_start case 39 song 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=2/42 grp=-1 vol=80 tmp=91 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00100000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 0 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/42 grp=-1 vol=70 tmp=92 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 1 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/43 grp=-1 vol=70 tmp=92 songs=40,-1,-1,43,-1,-1,-1,-1, loaded=10010000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=11: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2) register_sequence(4,1,3,1,0) set_tempo(4,43,92,0) start_sequence(4,43) set_volume(4,43,0,0) set_volume(4,43,70,25)
+start_fade_in case 2 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/42 grp=-1 vol=70 tmp=92 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 3 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/43 grp=-1 vol=70 tmp=92 songs=40,-1,-1,43,-1,-1,-1,-1, loaded=10010000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=11: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2) register_sequence(4,1,3,1,0) set_tempo(4,43,92,0) start_sequence(4,43) set_volume(4,43,0,0) set_volume(4,43,63,25)
+start_fade_in case 4 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/42 grp=-1 vol=70 tmp=92 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 5 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/42 grp=-1 vol=70 tmp=92 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 6 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/42 grp=-1 vol=70 tmp=92 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 7 song 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/42 grp=-1 vol=70 tmp=92 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+start_fade_in case 8 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 9 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 10 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 11 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 12 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 13 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 14 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+start_fade_in case 15 song -1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=70 tmp=92 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=6: seq_status(4,42,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,92,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 0 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 1 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 2 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 3 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 4 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 5 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 6 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 7 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 8 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 9 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 10 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 11 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 12 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 13 song -1 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 14 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 15 song -1 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/0 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 16 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/44 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 17 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/44 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=10: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2) set_volume(4,44,59,0) resume_sequence(4,44) set_tempo(4,44,93,0)
+music_switch case 18 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/44 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=11: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2) set_volume(4,44,66,0) resume_sequence(4,44) set_volume(4,44,0,0) set_volume(4,44,66,13)
+music_switch case 19 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/44 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,44,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=11: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2) set_volume(4,44,59,0) resume_sequence(4,44) set_volume(4,44,0,0) set_volume(4,44,59,13)
+music_switch case 20 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 21 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 22 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 23 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,44,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 24 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/-1 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 25 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/-1 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 26 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/-1 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 27 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/-1 grp=-1 vol=66 tmp=93 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=7: seq_status(4,42,1) stop_sequence(4,42) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,93,0) start_sequence(4,40) seq_status(4,40,2)
+music_switch case 28 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 29 song 4 t 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 30 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_switch case 31 song 4 t 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=4/42 grp=-1 vol=66 tmp=93 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00001000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+music_play case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+   seq buffer 758d6336
+music_play case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+   seq buffer 758d6336
+music_play case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: seq_status(4,45,1) res_get(2,7) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 98153d14
+music_play case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: seq_status(4,45,1) res_get(2,7) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 98153d14
+music_play case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: seq_status(4,45,1) res_get(2,7) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 98153d14
+music_play case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: seq_status(4,45,1) res_get(2,7) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 98153d14
+music_play case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,100,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 12: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: seq_status(4,45,1) res_get(12,7) register_sequence(4,1,5,1,0) set_volume(4,45,90,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 78d6d12b
+music_play case 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: seq_status(4,45,1) res_get(12,7) register_sequence(4,1,5,1,0) set_volume(4,45,90,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 78d6d12b
+music_play case 14: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,90,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+music_play case 15: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: seq_status(4,45,1) register_sequence(4,1,5,1,0) set_volume(4,45,90,0) set_tempo(4,45,100,0) start_sequence(4,45)
+   seq buffer 758d6336
+play_fade case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+   seq buffer 758d6336
+play_fade case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000000
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=0
+   log calls=0
+   seq buffer 758d6336
+play_fade case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 758d6336
+play_fade case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 758d6336
+play_fade case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: res_get(2,7) register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 98153d14
+play_fade case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: res_get(2,7) register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 98153d14
+play_fade case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 758d6336
+play_fade case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 758d6336
+play_fade case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: res_get(2,7) register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 98153d14
+play_fade case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: res_get(2,7) register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 98153d14
+play_fade case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 758d6336
+play_fade case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,100,17)
+   seq buffer 758d6336
+play_fade case 12: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: res_get(12,7) register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,90,17)
+   seq buffer 78d6d12b
+play_fade case 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=6: res_get(12,7) register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,90,17)
+   seq buffer 78d6d12b
+play_fade case 14: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,90,17)
+   seq buffer 758d6336
+play_fade case 15: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=7 alt=10 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=5/45 grp=2 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,45,-1,-1, loaded=00000100
+   state buffers 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0 1/0/0  cfg=1
+   log calls=5: register_sequence(4,1,5,1,0) set_tempo(4,45,100,0) start_sequence(4,45) set_volume(4,45,0,0) set_volume(4,45,90,17)
+   seq buffer 758d6336
+music_stop case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=6/46 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+music_stop case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/46 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+music_stop case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=8: seq_status(4,46,2) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=8: seq_status(4,46,3) stop_sequence(4,46) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=8: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=2: seq_status(4,46,1) stop_sequence(4,46)
+music_stop case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=7: seq_status(4,46,2) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=8: seq_status(4,46,3) stop_sequence(4,46) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=9: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,0) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=9: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,0) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=9: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,0) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=9: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,0) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 12: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=9: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,0) seq_status(4,40,1) seq_status(4,40,2)
+music_stop case 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=88 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=9: seq_status(4,46,0) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,88,0) start_sequence(4,40) seq_status(4,40,1) seq_status(4,40,0) seq_status(4,40,1) seq_status(4,40,2)
+fade_out case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+fade_out case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+fade_out case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: seq_status(4,43,2)
+fade_out case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: seq_status(4,43,3) set_volume(4,43,0,33)
+fade_out case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: seq_status(4,43,0)
+fade_out case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: seq_status(4,43,1) set_volume(4,43,0,35)
+fade_out case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: seq_status(4,43,2)
+fade_out case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=2: seq_status(4,43,3) set_volume(4,43,0,37)
+fade_to_song case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/41 grp=-1 vol=100 tmp=100 songs=-1,41,-1,-1,-1,-1,-1,-1, loaded=01000000
+   state buffers 1/0/0 0/0/0 0/0/0 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+fade_to_song case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/41 grp=-1 vol=100 tmp=100 songs=-1,41,-1,-1,-1,-1,-1,-1, loaded=01000000
+   state buffers 1/0/0 0/0/0 0/0/0 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+fade_to_song case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=1/41 grp=-1 vol=100 tmp=100 songs=-1,41,-1,-1,-1,-1,-1,-1, loaded=01000000
+   state buffers 1/0/0 0/0/0 0/0/0 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+fade_to_song case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=40,41,-1,43,-1,-1,-1,-1, loaded=11010000
+   state buffers 1/0/0 0/0/0 0/0/0 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=1
+   log calls=12: seq_status(4,41,1) stop_sequence(4,41) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,100,0) start_sequence(4,40) seq_status(4,40,2) register_sequence(4,1,3,1,0) set_tempo(4,43,100,0) start_sequence(4,43) set_volume(4,43,0,0) set_volume(4,43,100,9)
+wait_fade case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+wait_fade case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=0
+wait_fade case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=11: seq_status(4,43,1) seq_volume(4,43,6) seq_volume(4,43,3) seq_volume(4,43,0) seq_status(4,43,1) stop_sequence(4,43) register_sequence(4,1,0,1,0) set_volume(4,40,0,0) set_tempo(4,40,100,0) start_sequence(4,40) seq_status(4,40,2)
+wait_fade case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=1: seq_status(4,43,2)
+wait_fade case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=1: seq_status(4,43,0)
+wait_fade case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=1,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   state buffers 1/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0 0/0/0  cfg=0
+   log calls=1: seq_status(4,43,0)
+set_volume case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=50 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=51 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=52 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=53 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: seq_volume(4,43,50)
+set_volume case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=54 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=55 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=56 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=57 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: seq_volume(4,43,50)
+set_volume case 8: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=58 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 9: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=59 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 10: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=60 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 11: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=61 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=1
+   log calls=2: seq_volume(4,43,100) set_volume(4,43,61,0)
+set_volume case 12: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=62 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 13: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=63 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 14: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=64 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_volume case 15: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=80 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_tempo case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=120 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_tempo case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=121 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_tempo case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=122 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_tempo case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=123 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=1: set_tempo(4,43,123,0)
+set_tempo case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_tempo case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=1 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=125 songs=-1,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+case 0: song=-1 group=9 tempo=5 volume=15 active=0
+   log calls=0
+case 1: song=-1 group=10 tempo=6 volume=16 active=0
+   log calls=0
+case 2: song=3 group=11 tempo=7 volume=17 active=0
+   log calls=0
+case 3: song=3 group=12 tempo=8 volume=18 active=1
+   log calls=1: seq_status(4,43,0)
+case 4: song=-1 group=13 tempo=9 volume=19 active=0
+   log calls=0
+case 5: song=-1 group=14 tempo=10 volume=20 active=0
+   log calls=0
+case 6: song=3 group=15 tempo=11 volume=21 active=0
+   log calls=0
+case 7: song=3 group=16 tempo=12 volume=22 active=1
+   log calls=1: seq_status(4,43,2)
+set_enabled case 0: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=3 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 1: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 2: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=3 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 3: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=3 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 4: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 5: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 6: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=0 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=3/43 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=00000000
+   cfg=0
+   log calls=0
+set_enabled case 7: sfx ready=0 res=0 en=1 drv=0 q0=-1/-1 q1=-1/-1 buf=0 seg=0 sel=0 v=ffffffff,ffffffff | mus ready=1 en=0 drv=4 res=0 alt=0 cache=0,0,0,0 tl=0 bank=0 seq=0,0,0 st=0 cur=-1/-1 grp=-1 vol=100 tmp=100 songs=40,-1,-1,-1,-1,-1,-1,-1, loaded=10000000
+   cfg=0
+   log calls=7: seq_status(4,43,1) stop_sequence(4,43) register_sequence(4,0,0,0,0) set_volume(4,40,0,0) set_tempo(4,40,100,0) start_sequence(4,40) seq_status(4,40,2)
+PASSED

@@ -1,0 +1,62 @@
+# CODE.1 character creation, paths chars1 does not take (fake mouse and keyboard, tests/fake/script/script.h): a triple-class elf
+# (female, fighter / mage / thief, chaotic good) with the second portrait page, two re-rolls and the attribute editor, a name typed
+# with a backspace and digits; then a half-elf ranger that stops after one class ("accept" on the second class screen), with a
+# neutral good alignment.  Card centres (x = row, y = column): 0 (74,27) 1 (128,80) 2 (152,133) 3 (152,186) 4 (128,239) 5 (74,292);
+# review screen cards 6 (152,107) 7 (152,160) 8 (152,213); back (337,292); the accept card of the class and portrait screens (300,235).
+# reaches: main chargen_main_loop chargen_init chargen_finish_and_exit
+# ---- slot 1: menu card 2, sex card 3 (female), race card 5 (elf)
+click 152 133
+click 152 186
+click 74 292
+# classes: fighter, then mage (second screen), then thief (third screen)
+click 74 27
+click 128 239
+click 74 292
+# alignment: lawful good is ruled out by the thief; chaotic good (card 4)
+click 128 239
+# portrait: the accept card turns the page, then card 3 of the second page; the clock seeds the roll screen
+click 300 235
+tick 5000
+click 152 186
+# review: re-roll twice (card 6), then the attribute editor (card 8)
+click 152 107
+click 152 107
+click 152 213
+# select strength (line 0 of the stat panel), raise twice and lower once
+click 100 160
+click 152 107
+click 152 107
+click 152 213
+# select dexterity (line 1), raise; select hit points (line 10), raise and lower; click on the panel outside the lines (selects none)
+click 110 160
+click 152 107
+click 200 160
+click 152 107
+click 152 213
+click 210 160
+click 152 107
+# back out of the editor, accept the character (card 7), keep it (card 3), name: ZED, a mistake, backspace, a digit and a space
+click 337 292
+click 152 160
+click 152 133
+keys ZED
+keys Q
+key 8
+keys 9 X
+enter
+# ---- slot 2: menu card 3, sex card 2 (male), race card 1 (half-elf)
+click 152 186
+click 152 133
+click 128 80
+# class: ranger (card 2), then the accept card ends the class list with one class
+click 152 133
+click 300 235
+# alignment: neutral good (card 2)
+click 152 133
+tick 8000
+click 74 27
+click 152 160
+click 152 133
+keys RANGER
+enter
+click 337 292
