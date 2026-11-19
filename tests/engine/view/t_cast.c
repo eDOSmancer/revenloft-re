@@ -164,7 +164,11 @@ static unsigned char texbuf[24][2 + 64 * 128]; static int texid[24], ntex, resn;
 void *ecx_zero(void *p);
 #pragma aux ecx_zero = 0x31 0xc9 parm [eax] value [eax] modify [ecx];
 static void *res_get_(int id, int kind);
-void *res_get(int id, int kind) { return ecx_zero(res_get_(id, kind)); }
+/* and the 256 bytes of stack below its frame zeroed: the slot also lies in the area the fake's own calls used (return
+   addresses, saved registers), so a tall column's start position depended on the code addresses of the test program
+   (near.f200 changed with the objects linked, e.g. the C references of IMPL=c) */
+static void stack_wipe(void) { volatile unsigned long a[64]; int i; for (i = 0; i < 64; i++) a[i] = 0; }
+void *res_get(int id, int kind) { void *p = res_get_(id, kind); stack_wipe(); return ecx_zero(p); }
 static void *res_get_(int id, int kind)
 {
     int k, c, r;
