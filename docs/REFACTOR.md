@@ -1679,6 +1679,50 @@ program), 4 functions made per program; the state written is today's (3.2b / 3.3
   on the private stack inside the stub's save / restore), so every hazard of 5.8 stands as it was and none is new.
 - *Not done:* 3.2b / 3.3 (event queue, engine clock) are later steps; the shells are final for the DOS backend.
 
+**Status: 3.1 (branch `refactor-s31`).** Platform headers, the services game and engine asked of DOS directly, the
+fake backend.
+- *Headers.* `include/pf_file.h`, `pf_mem.h`, `pf_time.h`, `pf_input.h`, `pf_video.h`, `pf_audio.h`, `pf_sys.h` (in
+  `include/`, not `src/platform/`: every tool - build, names, tests - takes headers from there).  They declare the
+  portable functions made in this step and list the present wrappers of their topic; the wrappers themselves stay
+  declared per program in `c1pf.h` / `c2pf.h`, because a header both programs include may only hold names that mean
+  one symbol (`names.py check`) and the twin wrappers still differ in their STANDIN parameter types (phase 4).  No
+  renames were made: the non-`pf_` wrappers (`irq_*`, `kbd_*`, `mouse_*` of `platform/dos/mouse.c`) touch the files
+  of 3.2a and many lines of the parallel steps; they are left for a pass after the merge.
+- *Services.* New file `src/platform/dos/services.c` (object `pfsvc`, behind the platform code objects; each
+  program gets only what it calls, its modular link holds only the original C library objects):
+  `pf_mouse_get_motion` (int 33h 0Bh), `pf_mouse_install_callback` (0Ch, on the program's own register blocks: a test
+  sees them), `pf_find_open` / `pf_find_more` (a search with the caller's record `struct pf_find`), `pf_dir_change`,
+  `pf_file_delete_fcb`, `pf_disk_free`, `pf_speaker_on` / `pf_speaker_off`, `pf_mixer_write`, `pf_irq_disable` /
+  `pf_irq_enable`.  Changed: CODE.2 12 functions + 1 neighbour (`mouse_poll_move_input`, `mouse_toggle_capture`,
+  `mouse_install_handler`, the six save-slot directory functions of m13a78, `sys_beep`, `sys_init` (mixer port),
+  `sys_check_disk_space`; `mouse_init_cursor` only by the displacement of its call into the same object); CODE.1 7
+  (`mouse_install_handler`, `sys_beep`, the five clip-stack draws of m164b0 that masked interrupts).  Certified by
+  mou3, cursor, svgame1, svgame3, mdraw, sys2, hud2, gfx (green on the reference before, on the modular build after;
+  manifest `newlink=src/platform/dos/services.c`: linked in the modular configuration only).  After the step no game,
+  res or engine C function calls a DOS / BIOS service or `inp` / `outp` / `int386` directly except the ones below.
+- *Not done, and why.* `main` (CODE.2: `getenv` of the debug start position; no test reaches `main`);
+  `_harderr` in both `sys_init` (its handler `sys_critical_error_handler` is engine code; t_sys2 checks the handler
+  passed: moving it into the platform is a restructuring, not a re-wiring); `rng_seed_from_ticks` (BIOS tick at
+  0x46c; its function is an `srand` site of 3.4); `view_render_frame` (video page address 0xa0000; the function is
+  restructured by 3.6); `thirdparty/ail/lx.c` (the driver loader's own file calls; not a game / engine / res layer);
+  the save / level formats (3.5) and resource loaders (3.8) already call the `pf_file_*` wrappers only.
+- *Fake backend.* `src/platform/fake/irq_c1.c`, `irq_c2.c` (virtual clock, scripted keyboard), `mouse_c1.c`,
+  `mouse_c2.c` (scripted mouse), made from tests/fake/irq and tests/fake/mouse; each names the DOS file it replaces on
+  its line `backend fake: replaces src/platform/dos/....c`.  The test-only parts of the CODE.2 timer fake (dump /
+  screen / res commands, the script's call events) are the harness `tests/fake/script/prog_c2.c` (`fk_quiet_point`).
+  Manifest option `backend=fake` (relink.py) links them in place of the DOS files, compiled from the working tree in
+  both configurations; the 12 integration tests use it instead of `replace=` + `fakes=` of two modules, with unchanged
+  goldens; `replace=` stays for other uses.  Video, files and sound of the integration runs stay as they were (the
+  emulated VGA, the run directory, no sound device), and so does services.c (the emulator's mouse driver reports no
+  motion, as before).
+- *Tools.* testrun.py `newlink=` (and `link_objects` resolves a file made in phase 3 to its own object); relink.py
+  `backend=fake`; names.py verify reports a header new in phase 3 instead of failing on it.
+- *Found on the way.* opts1, spbk1 and ui1 printed two data addresses (the arguments of `gfx_set_palette` /
+  `text_set_colour` in t_fk13a78.c) as absolute numbers, which move with the size of the code of the test program;
+  they print the distance from the fake file's own buffer now (expected files regenerated from the reference, only
+  those values changed).  The FCB request "???????????" stays built by `save_delete_dir_files` (STANDIN): its literal
+  is a constant of m13a78, and moving it to the platform shifted the data layout by 12 bytes.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

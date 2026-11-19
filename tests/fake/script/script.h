@@ -57,5 +57,10 @@ void fk_command(const char *line);
 void fk_out(const char *fmt, ...);
 unsigned long fk_crc(unsigned long c, const unsigned char *p, unsigned long n);
 int fk_program_command(const char *w, int n, char a[5][48]);   /* per program (irq fake): 1 if it knew the command */
+/* the fake platform backend (src/platform/fake) and the harness of the integration runs (tests/fake/script/prog_c*.c) */
+extern int fk_frozen;                       /* (CODE.2) a command runs: the virtual clock stands still */
+extern int fk_auto_keys;                    /* (CODE.2) auto keys answered in the current command */
+void fk_quiet_point(void);                  /* (CODE.2) the main loop's quiet point: the script's call events */
+void fk_count(int k);                       /* (CODE.2) calls of the fake entry points (progress lines) */
 void fk_cover_init(void);                        /* called by every poll that delivered nothing: ends a run that waits forever */
 #endif

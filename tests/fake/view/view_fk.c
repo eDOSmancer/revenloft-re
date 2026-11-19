@@ -1,5 +1,5 @@
 /* Helpers of the view integration test (tests/integ/view1.txt), linked into that relinked program only, so that the
-   shared fakes (tests/fake/script, tests/fake/irq) and the layouts of the other integration runs stay as they are.
+   shared fakes (tests/fake/script, the fake backend src/platform/fake) and the layouts of the other integration runs stay as they are.
    The script calls them with `call` (each returns 0, so the log shows no stray eax of a void game function):
      fk_v_cast     view_cast                 fk_v_frame   view_render_frame        fk_v_step   world_step
      fk_v_bits M   DUMP.TXT: number of the 128 x 128 map words with a bit of M set, CRC of the masked words

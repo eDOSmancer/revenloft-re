@@ -21,20 +21,20 @@ onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/
 onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
 onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs modular-only
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
-chars1    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
-chars2    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars2.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
-chars3    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars3.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=120
-world1    2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/world1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS exit=4d files=WORK/SAVE.DAT,WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=90
-save1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/save1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS,SAVE01/SAVE.DAT>WORK/SAVE.DAT,SAVE01/LEV022.DAT>WORK/LEV022.DAT,SAVE01/SAVE.DAT>ORIG.DAT,SAVE01/LEV022.DAT>ORIGLEV.DAT exit=4e same=ORIG.DAT=WORK/SAVE.DAT@32 cmp=ORIGLEV.DAT=WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=60
+chars1    1     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c1.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
+chars2    1     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c1.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars2.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
+chars3    1     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c1.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars3.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=120
+world1    2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm script=integ/world1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS exit=4d files=WORK/SAVE.DAT,WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=90
+save1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm script=integ/save1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS,SAVE01/SAVE.DAT>WORK/SAVE.DAT,SAVE01/LEV022.DAT>WORK/LEV022.DAT,SAVE01/SAVE.DAT>ORIG.DAT,SAVE01/LEV022.DAT>ORIGLEV.DAT exit=4e same=ORIG.DAT=WORK/SAVE.DAT@32 cmp=ORIGLEV.DAT=WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=60
 # save2: the same on the save and level files test world1 wrote: both round trips are exact
-save2     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/save1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS,build/test/CODE2/run/WORLD1/WORK/SAVE.DAT>WORK/SAVE.DAT,build/test/CODE2/run/WORLD1/WORK/LEV022.DAT>WORK/LEV022.DAT,WORK/SAVE.DAT>ORIG.DAT,WORK/LEV022.DAT>ORIGLEV.DAT exit=4e same=ORIG.DAT=WORK/SAVE.DAT@32,ORIGLEV.DAT=WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=60
+save2     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm script=integ/save1.txt block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS,build/test/CODE2/run/WORLD1/WORK/SAVE.DAT>WORK/SAVE.DAT,build/test/CODE2/run/WORLD1/WORK/LEV022.DAT>WORK/LEV022.DAT,WORK/SAVE.DAT>ORIG.DAT,WORK/LEV022.DAT>ORIGLEV.DAT exit=4e same=ORIG.DAT=WORK/SAVE.DAT@32,ORIGLEV.DAT=WORK/LEV022.DAT report=DUMP.TXT runs=2 data timeout=60
 # formats (docs/REFACTOR.md 5.6, task 1.12): every level of LEVELS.DAT; every resource entry, NPCS.DAT, OBJECTS.DAT
-levels1   2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/levels1.txt exit=4d report=DUMP.TXT runs=2 data timeout=60
-res1      2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/res1.txt exit=4d report=DUMP.TXT runs=2 data timeout=50
+levels1   2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/levels1.txt exit=4d report=DUMP.TXT runs=2 data timeout=60
+res1      2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/res1.txt exit=4d report=DUMP.TXT runs=2 data timeout=50
 # world step, screens, combat, cinematics (task 1.12)
-step1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/step1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
-combat1   2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/combat1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
-cine1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/cine1.txt exit=00 report=DUMP.TXT runs=2 data timeout=100
+step1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/step1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
+combat1   2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/combat1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
+cine1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/cine1.txt exit=00 report=DUMP.TXT runs=2 data timeout=100
 mapq      2     game/level/t_mapq.c     link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs
 party2    2     game/party/t_party2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs
 misc2c    2     game/party/t_misc2c.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs
@@ -52,11 +52,11 @@ mlib2 1,2 platform/dos/t_mlib2.c link=src/platform/dos/vga_modex.asm,src/platfor
 script    2     game/script/t_script.c   link=src/game/script/trigger.c stubs
 sintab    2     res/t_sintab.c   link=src/res/sintab.c stubs
 amap1     2     game/ui/t_amap1.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=60
-opts1     2     game/ui/t_opts1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=120
-spbk1     2     game/spells/t_spbk1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=15
-ui1       2     game/ui/t_ui1.c      link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=15
+opts1     2     game/ui/t_opts1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=120
+spbk1     2     game/spells/t_spbk1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=15
+ui1       2     game/ui/t_ui1.c      link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=15
 rest1     2     game/party/t_rest1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=20
-svgame1  2     game/save/t_save1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=20
+svgame1  2     game/save/t_save1.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=20
 amap2     2     game/ui/t_amap2.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=20
 comb2     2     game/combat/t_comb2.c    link=src/game/combat/combat.c,src/game/party/advance.c stubs timeout=120
 spl2      2     game/spells/t_spl2.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
@@ -71,7 +71,7 @@ ldr1      2     res/t_ldr1.c     link=src/res/gamedata.c stubs timeout=60
 lev1      2     game/level/t_lev1.c     link=src/game/level/load.c,game/level/f_lev1.c stubs timeout=100
 story1   2     game/ui/t_story1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
 snd       1,2   engine/audio/t_snd.c      link=fix/snd_alias.asm,src/engine/audio/sfx.c,src/engine/audio/music.c stubs
-gfx       1,2     engine/gfx/t_gfx.c      link=src/engine/gfx/draw.c stubs
+gfx       1,2     engine/gfx/t_gfx.c      link=src/engine/gfx/draw.c newlink=src/platform/dos/services.c stubs
 spanel    2     game/ui/t_spanel.c   link=src/game/ui/spellpanel.c stubs timeout=120
 items2    2     game/items/t_items2.c   link=src/game/items/use.c stubs timeout=120
 inter     2     game/world/t_inter.c    link=src/game/world/interact.c stubs timeout=120
@@ -81,14 +81,14 @@ shade    2     engine/view/t_shade.c    link=src/engine/view/sky.c stubs
 pal2     1,2   engine/gfx/t_pal2.c     link=src/engine/gfx/palette.c stubs
 strm     1,2   res/t_strm.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 text     1,2   engine/gfx/t_text.c     link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
-mdraw    1,2   engine/gfx/t_mdraw.c    link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
+mdraw    1,2   engine/gfx/t_mdraw.c    link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c stubs
 res2     1,2   res/t_res2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
-sys2     1,2   engine/core/t_sys2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs timeout=60
+sys2     1,2   engine/core/t_sys2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c stubs timeout=60
 story    2     game/party/t_story.c    link=src/game/party/move.c stubs
 mfix     2     game/party/t_mfix.c     link=src/game/party/move.c stubs
 kbd2     1,2   platform/dos/t_kbd2.c     link=src/platform/dos/irq.c stubs
 remap     1     platform/dos/t_remap.c    link=src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm,fix/mapend.asm,src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
-cursor    1     engine/gfx/t_cursor.c   link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs
+cursor    1     engine/gfx/t_cursor.c   link=src/engine/input/mouse.c,src/engine/gfx/cursor.c newlink=src/platform/dos/services.c stubs
 chgen2    1     game/chargen/t_chgen2.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
 chgen3    1     game/chargen/t_chgen3.c   link=src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs
 chgen4    1     game/chargen/t_chgen4.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=60
@@ -115,22 +115,22 @@ vsprite   2     engine/view/x86/t_vsprite.c   link=vgat.c,src/thirdparty/ail/ail
 view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/party/move.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/thirdparty/ail/ail.asm stubs timeout=60
 cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src/thirdparty/ail/ail.asm stubs init=DAT_0005c664 timeout=60
 floor     2     engine/view/t_floor.c   link=src/engine/view/x86/floor.asm stubs timeout=60
-view1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/view1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
+view1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/view1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
 move2     2     game/party/t_move2.c    link=src/game/party/move.c,src/thirdparty/ail/ail.asm stubs timeout=60
 mon2      2     game/monster/t_mon2.c     link=src/game/monster/monster.c stubs timeout=60
 inter2    2     game/world/t_inter2.c   link=src/game/world/interact.c stubs timeout=120
 # test round 3: lane U5
-mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs timeout=60
+mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c newlink=src/platform/dos/services.c stubs timeout=60
 amap3     2     game/ui/t_amap3.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=60
 amap4     2     game/ui/t_amap4.c    link=src/game/ui/automap.c,game/ui/t_fk106c0.c stubs timeout=120
 prn1      2     platform/dos/t_prn1.c    link=src/platform/dos/printer.c stubs
 prn2      2     platform/dos/t_prn2.c    link=src/platform/dos/printer.c stubs
-svgame3  2     game/save/t_save3.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=60
+svgame3  2     game/save/t_save3.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=60
 spl3      2     game/spells/t_spl3.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
 items3   2     game/items/t_items3.c   link=src/game/items/use.c stubs timeout=120
-hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
-main1     2     game/ui/t_main1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
-ring1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm,fake/idle/idle_c2.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/ring1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
+hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
+main1     2     game/ui/t_main1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
+ring1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/idle/idle_c2.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/ring1.txt exit=4d report=DUMP.TXT runs=2 data timeout=100
 mem1      1,2   platform/dos/t_mem1.c   link=src/platform/dos/mem.c stubs
 lx1       1     thirdparty/t_lx1.c   link=src/thirdparty/ail/lx.c stubs
 scale1    1     engine/gfx/t_scale1.c   link=src/engine/gfx/scale.c,src/app/code1/tick_hook.c,src/app/code1/exit_hook.c stubs

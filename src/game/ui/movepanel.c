@@ -139,8 +139,8 @@ void mouse_click_move(int x, int y)
 }
 
 /* Read the mouse as movement input for this frame (sets g_move_forward, g_move_turn, g_move_strafe).  The
-   button state goes to g_mouse.buttons.  In captured mouse-look mode the motion counters (INT 33h function 0Bh)
-   give the forward speed (vertical motion) and the turn speed (horizontal motion); holding the right button
+   button state goes to g_mouse.buttons.  In captured mouse-look mode the motion counters of the mouse
+   (pf_mouse_get_motion) give the forward speed (vertical motion) and the turn speed (horizontal motion); holding the right button
    turns the forward axis into a growing drag value (-8 per frame), clamped to +-0xa0.  In pointer mode there is no
    motion; the left button runs mouse_click_move, releasing both buttons ends the held zones.  Without a mouse all three are 0. */
 #include "records.h"
@@ -150,18 +150,17 @@ extern unsigned char g_mouse[2];
 
 
 
-short mickeys(void);
-#pragma aux mickeys = 0xb8 0x0b 0x00 0x00 0x00 0xcd 0x33 value [dx] modify [eax];
-short mickeys_y(void);
-#pragma aux mickeys_y = value [cx];
+#include "pf_input.h"
 void mouse_poll_move_input(void)
 {
+    int forward, turn;
     if (CURSOR_REC.enabled) {
         sys_poll_quit();
         if (CURSOR_REC.enabled) MOUSE_REC.buttons = *mouse_read_status();
         if (!g_mouse_pointer_mode) {
-            g_move_forward = mickeys();
-            g_move_turn = mickeys_y();
+            pf_mouse_get_motion(&forward, &turn);
+            g_move_forward = forward;
+            g_move_turn = turn;
             g_move_strafe = 0;
             if (MOUSE_REC.buttons & 2) {
                 if (!g_mouse_turn_accum) g_mouse_turn_accum = g_move_forward;

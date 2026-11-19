@@ -40,6 +40,10 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               import is linked too: the logic half split out of a linked handler follows it),
                               a test-side C file (*.c: fakes, compiled like the driver) or an assembler fixture
                               (*.asm, WASM 10.0a), paths relative to tests/
+              newlink=ITEM,...  like link=, for game files made in phase 3 (they do not exist in the reference): linked
+                              in the modular configuration only, after the link= items; the reference and exact
+                              configurations run the same driver without them (a function the changed code calls
+                              there instead, e.g. a new pf_* platform function)
               stubs           generate STUBS.C for every symbol the linked module objects import and nothing linked
                               defines (functions: calls end in test_unexpected(); data: zero bytes of the map's size)
               init=SYM,...    data stubs initialised from the exact image instead of zero (`init=*`: all of them)
@@ -142,13 +146,11 @@ def link_objects(item, prog, replacing=False):
         return [(m, m) for m in mods]
     if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
     mods = fragments.file_modules(f, P)
-    if not mods:
-        if CONFIG == 'modular' and P in fragments.file_progs(f):    # a file made in phase 3 (no fragments): its own object
-            return [(o, None) for o, k, src in _objects_txt(prog) if src == [f]]
-        return []                                            # a file of the other program (twin tests name both)
+    if not mods and (CONFIG != 'modular' or P not in fragments.file_progs(f)): return []   # a file of the other program (twin tests name both)
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
+    if not mods: return out                                  # a file made in phase 3 (only @modular regions): its own object
     for m in mods:
         if out[0][1] == m: continue
         frs = {g for n, (g, r) in fragments.table().get((P, m), {}).items()}
@@ -193,6 +195,7 @@ class Test:
         for o in f[3:]:
             k, _, v = o.partition('='); self.opt[k] = v if _ else True
         self.link = [x for x in str(self.opt.get('link', '')).split(',') if x]
+        self.newlink = [x for x in str(self.opt.get('newlink', '')).split(',') if x]
         self.slow = 'slow' in self.opt; self.data = 'data' in self.opt; self.verdict = 'verdict' in self.opt
         self.modonly = 'modular-only' in self.opt
         self.timeout = int(self.opt.get('timeout', 30))
@@ -348,7 +351,7 @@ def prepare(t, prog, cfg, root, libs):
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]
     asmpub = set(); modobjs = []
-    for item in t.link:
+    for item in t.link + (t.newlink if CONFIG == 'modular' else []):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if item.startswith('src/'): pass                                      # the game's code: below
         elif item.endswith('.asm'):
@@ -656,6 +659,9 @@ def files_key(t):
     for f in fs + ['t.c', 't.h']:
         p = os.path.join(TESTS, f)
         if os.path.exists(p): h.update(f.encode() + b'\0' + open(p, 'rb').read())
+    if t.opt.get('backend') == 'fake':                  # the fake platform backend, compiled from the working tree
+        d = os.path.join(ROOT, 'src', 'platform', 'fake')
+        for f in sorted(os.listdir(d)): h.update(f.encode() + b'\0' + open(os.path.join(d, f), 'rb').read())
     h.update(' '.join('%s=%s' % kv for kv in sorted(t.opt.items(), key=str)).encode())
     return h.hexdigest()
 

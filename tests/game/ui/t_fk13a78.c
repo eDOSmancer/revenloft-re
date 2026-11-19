@@ -19,6 +19,16 @@ void fk_L(const char *fmt, ...)
     if (fk_len + n < FK_CAP) { memcpy(fk_lg + fk_len, b, (unsigned)n + 1); fk_len += n; } else fk_over = 1;
 }
 
+/* a data address (the palette and colour tables): as its distance from this file's own log buffer, which does not
+   depend on where the linker puts the data segment (the absolute value changes with the size of the code, phase 3) */
+static const char *fk_ptr(int p)
+{
+    static char b[4][16]; static int k; k = (k + 1) & 3;
+    if (p == 0) return "0";
+    sprintf(b[k], "data%+d", p - (int)fk_lg);
+    return b[k];
+}
+
 int (*fk_fn_gfx_set_draw_page)(int, int, int, int, int, int);
 void gfx_set_draw_page(unsigned char a1)
 {
@@ -199,7 +209,7 @@ void clock_set(int a1)
 int (*fk_fn_text_set_colour)(int, int, int, int, int, int);
 void text_set_colour(int a1)
 {
-    fk_L(" text_set_colour(%d)", (int)a1);
+    fk_L(" text_set_colour(%s)", fk_ptr(a1));
     if (fk_fn_text_set_colour) fk_fn_text_set_colour((int)a1, 0, 0, 0, 0, 0);
 }
 
@@ -306,7 +316,7 @@ void gfx_page_copy_region(int a1, int a2, int a3, int a4, int a5)
 int (*fk_fn_gfx_set_palette)(int, int, int, int, int, int);
 void gfx_set_palette(int a1)
 {
-    fk_L(" gfx_set_palette(%d)", (int)a1);
+    fk_L(" gfx_set_palette(%s)", fk_ptr(a1));
     if (fk_fn_gfx_set_palette) fk_fn_gfx_set_palette((int)a1, 0, 0, 0, 0, 0);
 }
 
@@ -625,3 +635,8 @@ void clock_state_pop(void)
     fk_L(" clock_state_pop()");
     if (fk_fn_clock_state_pop) fk_fn_clock_state_pop(0, 0, 0, 0, 0, 0);
 }
+/* phase 3 (step 3.1): the save directory functions of m13a78 call the platform's pf_dir_make instead of the C library's
+   mkdir in the modular build; not a logged fake: it makes the directory as mkdir did (the drivers read the directories
+   back).  The reference's objects do not call it. */
+#include <direct.h>
+int pf_dir_make(char *path) { return mkdir(path); }

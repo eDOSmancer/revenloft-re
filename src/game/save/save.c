@@ -485,17 +485,17 @@ void save_draw_slot_screen(int button_res)
 }
 
 #undef gfx_grab_sprite
-/* Deletes all files of the current directory: builds the DOS FCB wildcard "???????????" (drive 0 = current) and
-   calls the DOS delete-file-through-FCB function (INT 21h, AH=13h). */
+/* Deletes all files of the current directory: builds the wildcard request "???????????" on drive 0 (= current) and
+   hands it to pf_file_delete_fcb.  STANDIN: the request is built here, not in the platform, because its literal
+   belongs to this object's constants (moving it shifts the data layout of the program). */
 #include <string.h>
+#include "pf_file.h"
 
-void fcb_delete(char *fcb);
-#pragma aux fcb_delete = 0xb4 0x13 0xcd 0x21 parm [edx] modify [eax];
 void save_delete_dir_files(void)
 {
     g_fcb_wildcard[0] = 0;
     strncpy(g_fcb_wildcard + 1, "???????????", 11);
-    fcb_delete(g_fcb_wildcard);
+    pf_file_delete_fcb(g_fcb_wildcard);
 }
 
 /* Copies every file of directory src into directory dst (the work directory <-> a save slot directory): each
@@ -510,10 +510,10 @@ extern int pf_file_size(char *), pf_file_open_read(char *), pf_file_create(char 
 extern void *mem_alloc(int); extern void pf_file_close(int), pf_file_delete(char *), mem_free(void *);
 int save_copy_dir(char *src, char *dst)
 {
-    struct find_t found; int size, file; void *buffer;
+    struct pf_find found; int size, file; void *buffer;
     strcpy(g_copy_dir_mask, src);
     strcat(g_copy_dir_mask, "\\*.*");
-    if (_dos_findfirst(g_copy_dir_mask, 0, &found)) return 0;
+    if (!pf_find_open(g_copy_dir_mask, &found)) return 0;
     do {
         strcpy(g_copy_src_path, src);
         strcat(g_copy_src_path, "\\");
@@ -541,7 +541,7 @@ int save_copy_dir(char *src, char *dst)
         }
         pf_file_close(file);
         mem_free(buffer);
-    } while (!_dos_findnext(&found));
+    } while (pf_find_more(&found));
     return 0;
 }
 
@@ -608,7 +608,6 @@ int save_edit_slot_name(char *text, int slot)
    when the directory or the copy fails, a "no space" panel when SAVE.DAT cannot be written.
    NOTE (original behaviour): on the two failure returns g_save_dir_template[6] keeps its terminating 0 (the
    template is not restored to SAVEnn\SAVE.DAT). */
-int mkdir(const char *); int chdir(const char *);
 extern void hud_msg_post(char *), sys_fatal(char *);
 extern unsigned char g_level_save_inhibit; extern int g_level; extern char g_save_dir_template[], g_dir_work[];
 
@@ -621,10 +620,10 @@ void save_quick_save(void)
         g_save_dir_template[4] = '0';
         g_save_dir_template[5] = '0';
         g_save_dir_template[6] = 0;
-        mkdir(g_save_dir_template);
-        if (chdir(g_save_dir_template)) { hud_msg_post(g_quick_save_failed); return; }
+        pf_dir_make(g_save_dir_template);
+        if (pf_dir_change(g_save_dir_template)) { hud_msg_post(g_quick_save_failed); return; }
         save_delete_dir_files();
-        if (chdir("..")) sys_fatal(g_dos_dir_error);
+        if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
         if (save_copy_dir(g_dir_work, g_save_dir_template) == 1) { hud_msg_post(g_quick_save_failed); return; }
         g_save_dir_template[6] = '\\';
     } else ui_msg_panel(g_quick_save_no_space);
@@ -644,17 +643,17 @@ void save_quick_load(void)
     g_save_dir_template[4] = '0';
     g_save_dir_template[5] = '0';
     g_save_dir_template[6] = 0;
-    if (chdir(g_save_dir_template)) {
+    if (pf_dir_change(g_save_dir_template)) {
         hud_msg_post(g_quick_restore_failed);
         return;
     }
-    if (chdir("..")) sys_fatal(g_dos_dir_error);
-    if (chdir(g_dir_work)) {
+    if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
+    if (pf_dir_change(g_dir_work)) {
         hud_msg_post(g_quick_restore_failed);
         return;
     }
     save_delete_dir_files();
-    if (chdir("..")) sys_fatal(g_dos_dir_error);
+    if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
     if (save_copy_dir(g_save_dir_template, g_dir_work) == 1) sys_fatal(g_restore_no_space);
     g_save_dir_template[6] = '\\';
     save_read();
@@ -669,7 +668,6 @@ void save_quick_load(void)
    directory into it.  Returns 0 on success (or when the name edit is cancelled), 1 on a write or directory
    error, 2 when the right mouse button is pressed.
    NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
-int mkdir(const char *); int chdir(const char *);
 extern void sys_fatal(char *);
 
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_slot_names[], g_save_dir_template[], g_dir_work[], *g_dos_dir_error; extern char *g_res_base_hud;
@@ -698,10 +696,10 @@ int save_screen_save(void)
                 g_save_dir_template[4] = slot_number / 10 + '0';
                 g_save_dir_template[5] = slot_number % 10 + '0';
                 g_save_dir_template[6] = 0;
-                mkdir(g_save_dir_template);
-                if (chdir(g_save_dir_template) == 0) {
+                pf_dir_make(g_save_dir_template);
+                if (pf_dir_change(g_save_dir_template) == 0) {
                     save_delete_dir_files();
-                    if (chdir("..")) sys_fatal(g_dos_dir_error);
+                    if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
                     result = save_copy_dir(g_dir_work, g_save_dir_template);
                     g_save_dir_template[6] = '\\';
                 } else {
@@ -726,7 +724,6 @@ int save_screen_save(void)
    Returns save_read's result on success, 1 when the work directory is missing, 2 when the right mouse button is
    pressed.
    NOTE (original behaviour): the right-click exit returns without freeing the ten saved screen strips. */
-int chdir(const char *);
 extern void sys_fatal(char *);
 
 extern int g_draw_page; extern short g_mouse, g_mouse_col, g_mouse_buttons; extern char g_save_dir_template[], g_dir_work[], *g_dos_dir_error, *g_restore_no_space; extern char *g_res_base_hud;
@@ -752,9 +749,9 @@ int save_screen_load(void)
         g_save_dir_template[4] = slot_number / 10 + '0';
         g_save_dir_template[5] = slot_number % 10 + '0';
         g_save_dir_template[6] = 0;
-        if (chdir(g_dir_work) != 0) break;
+        if (pf_dir_change(g_dir_work) != 0) break;
         save_delete_dir_files();
-        if (chdir("..")) sys_fatal(g_dos_dir_error);
+        if (pf_dir_change("..")) sys_fatal(g_dos_dir_error);
         result = save_copy_dir(g_save_dir_template, g_dir_work);
         g_save_dir_template[6] = '\\';
         if (result != 1) {

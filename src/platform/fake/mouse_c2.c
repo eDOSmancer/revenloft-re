@@ -1,13 +1,17 @@
-/* Fake of CODE.2 m43aa0 (mouse, int 33h) for the relinked program (docs/REFACTOR.md, section 5.6).
+/* @modular CODE2 */
+/* backend fake: replaces src/platform/dos/mouse.c */
+/* The fake platform backend of CODE.2, mouse (pf_input.h; docs/REFACTOR.md 4.2, 5.6 and 6.4 step 3.1): what
+   src/platform/dos/mouse.c (m43aa0, int 33h) provides, for the relinked program of the integration tests
+   (`backend=fake`, tools/refactor/relink.py).
    A two-button mouse is reported present.  Clicks come from the script: the press and the release are delivered
-   through the game's own mouse callback (the stub mouse_callback_stub entered by tests/fake/fire.asm as the driver would:
+   through the game's own mouse callback (the stub mouse_callback_stub entered by tests/fake/script/fire.asm as the driver would:
    it queues the click and moves the cursor), the status poll mouse_read_status reports the button for 8 polls after the
    press.  Script coordinates are the game's (row, column).  The reset is the first call after the start-up seed
    (rng_seed_from_ticks(0) reads the BIOS tick): it re-seeds the generator with a constant.  Defines every public symbol. */
 #include <stdlib.h>
+#include "pf_input.h"
 #include "script.h"
 extern void fk_fire(int ax, int bx, int cx, int dx);
-extern void fk_count(int k);
 
 int g_mouse_rm_buf, g_mouse_rm_seg; short g_mouse_rm_sel; unsigned char g_mouse_pad_fd1a[6];
 unsigned char g_dpmi_rm_regs[0x32];

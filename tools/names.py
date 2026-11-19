@@ -429,6 +429,7 @@ def verify(rev, allow_file=None):
         if not what.startswith('include/') and tuple(what.split()) in skip: info.append(what + ' (holds an allow-listed symbol)'); continue
         base = certified(*paths) or rev
         o = at(base)
+        if o is None and allow_file and what.startswith('include/'): info.append(what + ' (new header)'); continue   # phase 3
         if o is None: bad.append(what + ' (not in %s)' % base[:12]); continue
         t = cur(); n += 1
         if what.startswith('include/') and ps: t = tr[ps[0]](what, t)
