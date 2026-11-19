@@ -91,3 +91,5 @@ chgen5    1     game/chargen/t_chgen5.c   link=game/chargen/f_chgen.c,game/charg
 chgen6    1     game/chargen/t_chgen6.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=90
 text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
+# test round 3: lane U5
+mou3      2     engine/input/t_mou3.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs timeout=60
