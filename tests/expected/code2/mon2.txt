@@ -1,0 +1,32 @@
+# mon2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a3fb57645224
+region m2af90.bss                            1
+mon2.types all 0x200: 1 0 0 1 0 0 0 0 0 1 1 0
+mon2.types three 0x200: 0 0 0 0 0 0 0 0 0 0 0 0
+mon2.types three living 0x200: 1 0 0 1 0 0 0 0 0 1 1 0
+mon2.status 0000: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 0
+mon2.status 0001: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 0
+mon2.status 3fff: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 0
+mon2.status 4000: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 1
+mon2.status 4001: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 1
+mon2.status 8000: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 1
+mon2.status ffff: eff20 type2 -> 1, eff200 type0 -> 1, none (others dead with 0x20) type2 -> 1
+mon2.bits effect=00000000 -> type0 0 type1 0 type2 0
+mon2.bits effect=0000001f -> type0 0 type1 0 type2 0
+mon2.bits effect=00000020 -> type0 1 type1 1 type2 1
+mon2.bits effect=00000040 -> type0 0 type1 0 type2 0
+mon2.bits effect=00000100 -> type0 0 type1 0 type2 0
+mon2.bits effect=00000200 -> type0 1 type1 0 type2 0
+mon2.bits effect=00000400 -> type0 0 type1 0 type2 0
+mon2.bits effect=00000220 -> type0 1 type1 1 type2 1
+mon2.bits effect=00020000 -> type0 0 type1 0 type2 0
+mon2.bits effect=02000000 -> type0 0 type1 0 type2 0
+mon2.bits effect=ffffffff -> type0 1 type1 1 type2 1
+mon2.bits effect=fffffddf -> type0 0 type1 0 type2 0
+mon2.alldead none -> 1 1
+mon2.alldead effects -> 1 1
+mon2.grid type=0 crc=4ac97fbf yes=3425 of 4096
+mon2.grid type=1 crc=4b9830d7 yes=3056 of 4096
+mon2.grid type=2 crc=4b9830d7 yes=3056 of 4096
+mon2.grid type=3 crc=4ac97fbf yes=3425 of 4096
+property failures                            0
+PASSED

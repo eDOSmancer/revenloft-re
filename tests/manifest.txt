@@ -96,3 +96,5 @@ view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/
 cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src/thirdparty/ail/ail.asm stubs init=DAT_0005c664 timeout=60
 floor     2     engine/view/t_floor.c   link=src/engine/view/x86/floor.asm stubs timeout=60
 view1     2     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c2.c,fake/mouse/mouse_c2.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/view1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
+move2     2     game/party/t_move2.c    link=src/game/party/move.c,src/thirdparty/ail/ail.asm stubs timeout=60
+mon2      2     game/monster/t_mon2.c     link=src/game/monster/monster.c stubs timeout=60
