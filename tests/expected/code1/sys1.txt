@@ -1,0 +1,121 @@
+# sys1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d0d2e43c12dd
+wait.f0.j0 -> 0 n=4 crc=fab964ad | ticks=101 ticks=102 ticks=103 ticks=104
+  mark=0
+wait.f0.j1 -> 0 n=5 crc=75698744 | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105
+  mark=0
+wait.f0.j2 -> 0 n=6 crc=ee4ba315 | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105 ticks=106
+  mark=0
+wait.f0.j3 -> 0 n=7 crc=2807eb60 | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105 ticks=106 ticks=107
+  mark=0
+wait.f0.j4 -> 0 n=8 crc=0b4a657f | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105 ticks=106 ticks=107 ticks=108
+  mark=0
+wait.f0.j5 -> 0 n=1 crc=459bbb92 | ticks=101
+  mark=0
+wait.f1.j0 -> 0 n=7 crc=d78710b9 | ticks=101 key?0 ticks=102 key?0 ticks=103 key?0 ticks=104
+  mark=0
+wait.f1.j1 -> 66 n=3 crc=a1333277 | ticks=101 key?1 key_get=66
+  mark=0
+wait.f1.j2 -> 66 n=7 crc=39088763 | ticks=101 key?0 ticks=102 key?0 ticks=103 key?1 key_get=66
+  mark=0
+wait.f1.j3 -> 0 n=13 crc=d79de51d | ticks=101 key?0 ticks=102 key?0 ticks=103 key?0 ticks=104 key?0 ticks=105 key?0 ticks=106 key?0 ticks=107
+  mark=0
+wait.f1.j4 -> 0 n=15 crc=afa9fc4e | ticks=101 key?0 ticks=102 key?0 ticks=103 key?0 ticks=104 key?0 ticks=105 key?0 ticks=106 key?0 ticks=107 key?0 ticks=108
+  mark=0
+wait.f1.j5 -> 0 n=2 crc=289087f8 | key?0 ticks=101
+  mark=0
+wait.f2.j0 -> 0 n=7 crc=add044ae | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=0 ticks=104
+  mark=0
+wait.f2.j1 -> 0 n=9 crc=80dba9bc | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=0 ticks=104 mouse=0 ticks=105
+  mark=0
+wait.f2.j2 -> 0 n=11 crc=7546953f | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=0 ticks=104 mouse=0 ticks=105 mouse=0 ticks=106
+  mark=0
+wait.f2.j3 -> 508 n=5 crc=b5029371 | ticks=101 mouse=4 mouse=4 mouse=4 mouse=0
+  mark=0
+wait.f2.j4 -> 509 n=9 crc=3bcab68d | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=5 mouse=5 mouse=5 mouse=0
+  mark=0
+wait.f2.j5 -> 0 n=2 crc=8e11fb02 | mouse=0 ticks=101
+  mark=0
+wait.f3.j0 -> 0 n=10 crc=85317ea8 | ticks=101 key?0 mouse=0 ticks=102 key?0 mouse=0 ticks=103 key?0 mouse=0 ticks=104
+  mark=0
+wait.f3.j1 -> 68 n=3 crc=3fb01ff9 | ticks=101 key?1 key_get=68
+  mark=0
+wait.f3.j2 -> 68 n=9 crc=37d21741 | ticks=101 key?0 mouse=0 ticks=102 key?0 mouse=0 ticks=103 key?1 key_get=68
+  mark=0
+wait.f3.j3 -> 508 n=6 crc=a8136bfd | ticks=101 key?0 mouse=4 mouse=4 mouse=4 mouse=0
+  mark=0
+wait.f3.j4 -> 509 n=12 crc=11415727 | ticks=101 key?0 mouse=0 ticks=102 key?0 mouse=0 ticks=103 key?0 mouse=5 mouse=5 mouse=5 mouse=0
+  mark=0
+wait.f3.j5 -> 0 n=3 crc=ab9ccb68 | key?0 mouse=0 ticks=101
+  mark=0
+wait.f4.j0 -> 0 n=4 crc=fab964ad | ticks=101 ticks=102 ticks=103 ticks=104
+  mark=0
+wait.f4.j1 -> 0 n=5 crc=75698744 | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105
+  mark=0
+wait.f4.j2 -> 0 n=6 crc=ee4ba315 | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105 ticks=106
+  mark=0
+wait.f4.j3 -> 0 n=7 crc=2807eb60 | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105 ticks=106 ticks=107
+  mark=0
+wait.f4.j4 -> 0 n=8 crc=0b4a657f | ticks=101 ticks=102 ticks=103 ticks=104 ticks=105 ticks=106 ticks=107 ticks=108
+  mark=0
+wait.f4.j5 -> 0 n=1 crc=459bbb92 | ticks=101
+  mark=0
+wait.f5.j0 -> 0 n=7 crc=d78710b9 | ticks=101 key?0 ticks=102 key?0 ticks=103 key?0 ticks=104
+  mark=0
+wait.f5.j1 -> 70 n=3 crc=f6abffc6 | ticks=101 key?1 key_get=70
+  mark=0
+wait.f5.j2 -> 70 n=7 crc=6e904ad2 | ticks=101 key?0 ticks=102 key?0 ticks=103 key?1 key_get=70
+  mark=0
+wait.f5.j3 -> 0 n=13 crc=d79de51d | ticks=101 key?0 ticks=102 key?0 ticks=103 key?0 ticks=104 key?0 ticks=105 key?0 ticks=106 key?0 ticks=107
+  mark=0
+wait.f5.j4 -> 0 n=15 crc=afa9fc4e | ticks=101 key?0 ticks=102 key?0 ticks=103 key?0 ticks=104 key?0 ticks=105 key?0 ticks=106 key?0 ticks=107 key?0 ticks=108
+  mark=0
+wait.f5.j5 -> 0 n=2 crc=289087f8 | key?0 ticks=101
+  mark=0
+wait.f6.j0 -> 0 n=7 crc=add044ae | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=0 ticks=104
+  mark=0
+wait.f6.j1 -> 0 n=9 crc=80dba9bc | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=0 ticks=104 mouse=0 ticks=105
+  mark=0
+wait.f6.j2 -> 0 n=11 crc=7546953f | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=0 ticks=104 mouse=0 ticks=105 mouse=0 ticks=106
+  mark=0
+wait.f6.j3 -> 508 n=5 crc=b5029371 | ticks=101 mouse=4 mouse=4 mouse=4 mouse=0
+  mark=0
+wait.f6.j4 -> 509 n=9 crc=3bcab68d | ticks=101 mouse=0 ticks=102 mouse=0 ticks=103 mouse=5 mouse=5 mouse=5 mouse=0
+  mark=0
+wait.f6.j5 -> 0 n=2 crc=8e11fb02 | mouse=0 ticks=101
+  mark=0
+wait.f7.j0 -> 0 n=10 crc=85317ea8 | ticks=101 key?0 mouse=0 ticks=102 key?0 mouse=0 ticks=103 key?0 mouse=0 ticks=104
+  mark=0
+wait.f7.j1 -> 72 n=3 crc=c49d9d44 | ticks=101 key?1 key_get=72
+  mark=0
+wait.f7.j2 -> 72 n=9 crc=ccff95fc | ticks=101 key?0 mouse=0 ticks=102 key?0 mouse=0 ticks=103 key?1 key_get=72
+  mark=0
+wait.f7.j3 -> 508 n=6 crc=a8136bfd | ticks=101 key?0 mouse=4 mouse=4 mouse=4 mouse=0
+  mark=0
+wait.f7.j4 -> 509 n=12 crc=11415727 | ticks=101 key?0 mouse=0 ticks=102 key?0 mouse=0 ticks=103 key?0 mouse=5 mouse=5 mouse=5 mouse=0
+  mark=0
+wait.f7.j5 -> 0 n=3 crc=ab9ccb68 | key?0 mouse=0 ticks=101
+  mark=0
+frame_mark n=1 crc=04410eac | ticks=51
+  mark=51
+poll.f0.busy0.hook0 n=0 crc=00000000 |
+  flags=0 busy=0
+poll.f2.busy0.hook0 n=1 crc=73cd04ad | finish_and_exit(10)
+  flags=0 busy=1
+poll.f2.busy1.hook0 n=0 crc=00000000 |
+  flags=2 busy=1
+poll.f2.busy0.hook1 n=2 crc=7ba3306a | idle_hook finish_and_exit(10)
+  flags=0 busy=1
+poll.f82.busy0.hook0 n=0 crc=00000000 |
+  flags=130 busy=0
+poll.f80.busy0.hook1 n=1 crc=63601e58 | idle_hook
+  flags=128 busy=0
+poll.f1.busy1.hook1 n=1 crc=63601e58 | idle_hook
+  flags=1 busy=1
+request_quit n=0 crc=00000000 |
+  flags=11 busy=1
+request_quit2 n=0 crc=00000000 |
+  flags=83 busy=1
+picture n=4 crc=3ff633b3 | res_get(33,7) image(0,10,20,I) image(1,30,20,I) image(2,50,20,I)
+stubs reached:
+property failures                            0
+PASSED
