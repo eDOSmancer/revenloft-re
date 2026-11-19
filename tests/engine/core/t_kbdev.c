@@ -51,7 +51,9 @@ static void idle_hook(void) { site('I'); if (++polls > 60 && armed) { armed = 0;
 #ifdef TEST_CODE1
 void FUN_00015014(int c) { R("finish_and_exit(%d)", c, 0); }
 #else
-int ui_msgbox(char *m, int mode) { R("msgbox(%d)", mode, 0); sprintf(L + strlen(L), "[%s]", m); site('B'); return 'N'; }
+#define FAKE_MSGBOX ui_msgbox               /* CODE.2's message box (msgbox.c, not linked); spelt through a macro so that the
+                                               runner does not take it for a definition in CODE.1, whose box is in sys.c */
+int FAKE_MSGBOX(char *m, int mode) { R("msgbox(%d)", mode, 0); sprintf(L + strlen(L), "[%s]", m); site('B'); return 'N'; }
 #endif
 
 static void state(const char *name, int r)
