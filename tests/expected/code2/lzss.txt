@@ -1,4 +1,4 @@
-# lzss CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d54b2975737a
+# lzss CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 158a450fcde1
 fill-fe                in=591 out=5000 src=591 sink=5000 crc=47a9d812 ok
 ramp                   in=969 out=6000 src=969 sink=6000 crc=f674b160 ok
 text                   in=977 out=8192 src=977 sink=8192 crc=68b2e507 ok
@@ -20,5 +20,20 @@ random-9               in=6689 out=6600 src=6689 sink=6600 crc=496b23ef ok
 random-10              in=7237 out=7000 src=7237 sink=7000 crc=881739da ok
 random-11              in=7806 out=7400 src=7806 sink=7400 crc=bdff9213 ok
 truncated-input        in=5 out=5 src=6 sink=5 crc=8e5c5fd4 -
+cut-1                  in=1 out=1 src=2 sink=1 crc=d202ef8d -
+cut-2                  in=2 out=2 src=3 sink=2 crc=5cd0098b -
+cut-3                  in=3 out=3 src=4 sink=3 crc=d4d23fca -
+cut-4                  in=4 out=4 src=5 sink=4 crc=d002c86c -
+cut-5                  in=5 out=5 src=6 sink=5 crc=8e5c5fd4 -
+cut-6                  in=6 out=6 src=7 sink=6 crc=a84ce336 -
+cut-7                  in=7 out=7 src=8 sink=7 crc=d458125c -
+cut-8                  in=8 out=8 src=9 sink=8 crc=526edd28 -
+cut-9                  in=9 out=8 src=10 sink=8 crc=f6bf1945 -
+cut-10                 in=10 out=9 src=11 sink=9 crc=d442e58b -
+cut-11                 in=11 out=9 src=12 sink=9 crc=832a50ae -
+cut-12                 in=12 out=12 src=13 sink=12 crc=22c7708b -
+cut-13                 in=13 out=27 src=14 sink=27 crc=15e21190 -
+cut-14                 in=14 out=30 src=15 sink=30 crc=8d7af362 -
+ring-tail              in=7 out=31 src=7 sink=31 crc=b6e6c59f
 complete vectors not reproduced              0
 PASSED
