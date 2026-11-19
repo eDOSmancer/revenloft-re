@@ -17,6 +17,8 @@ int fk_icon[4] = { 0, 1, 2, 0 };             /* party_status_icon */
 int fk_btn[64], fk_nbtn, fk_ibtn;            /* mouse_poll_buttons: scripted values, then 0 */
 int fk_keys[16], fk_nkeys, fk_ikey;          /* pf_key_peek: scripted values, then 0 */
 int fk_ticks = 1000;
+void (*fk_poll_hook)(int i);                 /* called at the start of each mouse_poll_buttons with the call index */
+void (*fk_dispatch_hook)(int i); int fk_ndispatch;  /* ui_click_dispatch: called with its call index */
 unsigned char fk_res[4][16];                 /* res_get results */
 unsigned char fk_alloc[0x1400];              /* mem_alloc result */
 static char sbuf[4][24]; static int isb;
@@ -71,11 +73,11 @@ int spell_caster_slot(int mode, int i) { int r = fk_caster[mode & 1][i & 3]; L("
 void spellbook_fit_mage_slots(int i, int row) { L("spellbook_fit_mage_slots(%d,%d)", i, row); }
 int member_has_class(int i, int v) { int r = fk_has_class[i & 3][v & 7]; L("member_has_class(%d,%d) -> %d", i, v, r); return r; }
 void gfx_page_copy_region(int pg, int x, int y, int w, int h) { L("gfx_page_copy_region(%d,%d,%d,%d,%d)", pg, x, y, w, h); }
-int mouse_poll_buttons(void) { int r = fk_ibtn < fk_nbtn ? fk_btn[fk_ibtn] : 0; fk_ibtn++; if (fk_ibtn > 3000) { t_line("runaway: input loop\nFAILED"); exit(1); } return r; }
+int mouse_poll_buttons(void) { int r; if (fk_poll_hook) fk_poll_hook(fk_ibtn); r = fk_ibtn < fk_nbtn ? fk_btn[fk_ibtn] : 0; fk_ibtn++; if (fk_ibtn > 3000) { t_line("runaway: input loop\nFAILED"); exit(1); } return r; }
 void view_redraw_screen(void) { L("view_redraw_screen()"); }
 void mouse_poll_move_input(void) { L("mouse_poll_move_input()"); }
 void clock_state_push(int v) { L("clock_state_push(%d)", v); }
 void clock_state_pop(void) { L("clock_state_pop()"); }
 int pf_key_peek(void) { int r = fk_ikey < fk_nkeys ? fk_keys[fk_ikey] : 0; fk_ikey++; L("pf_key_peek() -> %d", r); return r; }
 void floor_item_drop(int sx, int t, int flag, int px, int py, int thrown, int redraw) { L("floor_item_drop(%d,%d,%d,%d,%d,%d,%d)", sx, t, flag, px, py, thrown, redraw); }
-void ui_click_dispatch(void) { L("ui_click_dispatch()"); }
+void ui_click_dispatch(void) { L("ui_click_dispatch()"); if (fk_dispatch_hook) fk_dispatch_hook(fk_ndispatch); fk_ndispatch++; if (fk_ndispatch > 500) { t_line("runaway: dispatch loop\nFAILED"); exit(1); } }
