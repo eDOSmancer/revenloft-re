@@ -138,7 +138,7 @@ def includes(text): return re.findall(r'^\s*#\s*include\s*"([^"]+)"', text, re.M
 
 def headers():
     """{header file name: {programs}} for include/*: the programs whose C files include it, directly or not"""
-    inc = os.path.join(ROOT, 'include'); names = sorted(f for f in os.listdir(inc) if os.path.isfile(os.path.join(inc, f)))
+    inc = os.path.join(ROOT, 'include'); names = sorted(f for f in os.listdir(inc) if f.endswith('.h') and os.path.isfile(os.path.join(inc, f)))
     nested = {f: includes(read(os.path.join(inc, f))) for f in names}; out = {f: set() for f in names}
     for prog in PROGS:
         todo = [h for k, m, a, fr in modules(prog) if k == 'c' for f, t in pieces(prog, m) for h in includes(t)]
@@ -325,7 +325,7 @@ def check(progs, quiet=False):
         for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
             for x in fn:
                 f = rel(os.path.join(dp, x))
-                if f not in files: warn.append('%s is not a fragment of any module and not a header' % f)
+                if f not in files and not x.endswith('.md'): warn.append('%s is not a fragment of any module and not a header' % f)
     for p in progs:
         for r in db[p]:
             if r['new'] not in used[p] and r['kind'] != 'entry': warn.append('%s: %s (%s) is not used in the sources' % (p, r['new'], r['original']))
