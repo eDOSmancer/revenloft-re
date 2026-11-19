@@ -176,7 +176,6 @@ c    hwevent  src/engine/input/hwevent.c                   -3s -ox -oe -ot -w0
 c    engclock src/engine/core/engclock.c                   -3s -ox -oe -ot -w0
 c    engtick  src/engine/core/engtick.c                    -3s -ox -oe -ot -w0
 c    inqueue  src/engine/input/queue.c                     -3s -ox -oe -ot -w0
-asm  qslots   src/engine/input/qslots.asm                  -3p -mf -c
 c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
 asm  castcell src/engine/view/x86/castcell.asm             -3p -mf -c
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s

@@ -1,4 +1,4 @@
-# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 63154713c470
+# inv2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5716520ff9d1
 region m1eee0.bss known                      1
 region m1eee0.data known                     1
 module data fits the copy                    1
@@ -362,7 +362,7 @@ swap_hand_slot.19 slot 5 item 14 hand 15 mode 1
 swap_hand_slot.20 slot 5 item 14 hand 15 mode 0
   slot=15 ident=-864684923
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
-  calls=38 crc=b7f4e2ab
+  calls=38 crc=906efc05
 swap_hand_slot.21 slot 5 item 27 hand 8 mode 1
   slot=8 ident=1553263597
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
@@ -386,11 +386,11 @@ swap_hand_slot.25 slot 12 item -1 hand 72 mode 1
 swap_hand_slot.26 slot 6 item 1 hand 14 mode 1
   slot=14 ident=-1302701134
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
-  calls=38 crc=5bb90a6b
+  calls=38 crc=173fd73a
 swap_hand_slot.27 slot 7 item 1 hand 27 mode 1
   slot=27 ident=-779241993
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
-  calls=40 crc=524ebe74
+  calls=38 crc=7120efd8
 swap_hand_slot.28 slot 8 item 40 hand 53 mode 1
   slot=53 ident=-864684891
   member 2: inv0..2=100,101,102 hands=114,115 rings=112,113 effects=00000000
@@ -971,7 +971,7 @@ click_doll.18 held 0 class 0 at y 53
   calls=71 crc=94aff955
 click_doll.19 held 1 class 1 at y 53
   ret=1 inv12..20 crc=4b69c631 hand=1
-  calls=159 crc=c289df7e
+  calls=159 crc=8224bb89
 click_doll.20 held 14 class 1 at y 53
   ret=1 inv12..20 crc=f8c6933c hand=14
   calls=43 crc=d0db42fa
@@ -1004,7 +1004,7 @@ click_doll.29 held 0 class 0 at y 53
   calls=71 crc=409746c8
 click_doll.30 held 1 class 1 at y 53
   ret=1 inv12..20 crc=4b69c631 hand=1
-  calls=159 crc=9e31df76
+  calls=159 crc=f3b9ae84
 click_doll.31 held 14 class 1 at y 53
   ret=1 inv12..20 crc=39fd5940 hand=14
   calls=157 crc=ec4ff7ce
@@ -1076,7 +1076,7 @@ click_doll_empty.10 hotspot 0 slot 17 at 140,39 mask 1
   calls=0 crc=00000000
 click_doll_empty.11 hotspot 1 slot 18 at 180,39 mask 1
   ret=1 inv12..20 crc=4e16d460
-  calls=51 crc=3b631cdd
+  calls=51 crc=1cf90273
 click_doll_empty.12 hotspot 2 slot 16 at 222,39 mask 1
   ret=1 inv12..20 crc=8c07b433
   calls=43 crc=e34b9c69
@@ -1298,7 +1298,7 @@ show_load.0 member 0
     text_draw_right(136,69,"25",1)
     res_string_get(615)
     text_draw_at(150,7,"<615>",1)
-    text_draw_right(150,69,"342",1)
+    text_draw_right(150,69,"298",1)
     res_string_get(620)
     text_draw_centred(164,6,60,"<620>",1)
     gfx_put_block(alloc,98,0,16,320)
@@ -1338,7 +1338,7 @@ show_load.0 member 0
     gfx_page_copy_region_with_item(1,-1,0,0,0,400,80)
     ui_click_flush()
   polls=3
-  calls=56 crc=2e265602
+  calls=56 crc=32b03576
 show_effects.1 member 1 effects 00001010
     gfx_set_draw_page(0)
     gfx_draw_resource_picture(0,80,0,2)
@@ -1576,7 +1576,7 @@ show_ailments.4 member 0 status 0000
   calls=0 crc=00000000
 show_load.4 member 0
   polls=3
-  calls=94 crc=12a9aab2
+  calls=94 crc=31ba2bb9
 show_effects.5 member 1 effects 03ffffff
   polls=3 msg=0
   calls=169 crc=a1f4326d
@@ -1720,7 +1720,7 @@ panel_click.5 member 1 at 128,112 mode 1 status 0100
   calls=0 crc=00000000
 panel_click.6 member 2 at 20,232 mode 1 status 0100
   panel_y=160 polls=3 sheet 0000 hotspots=medium
-  calls=114 crc=79dd298a
+  calls=114 crc=c8ec8d89
 panel_click.7 member 0 at 48,60 mode 1 status 0100
   panel_y=0 polls=3 sheet 0000 hotspots=medium
   calls=60 crc=ea933bdd

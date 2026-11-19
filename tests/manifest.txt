@@ -12,11 +12,11 @@ lzss      1,2   res/x86/t_lzss.c     link=src/res/x86/lzss.asm
 pal       1,2   engine/gfx/t_pal.c      link=src/engine/gfx/palette.c stubs
 sndq      1,2   engine/audio/t_sndq.c     link=src/engine/audio/sfx.c,src/engine/audio/music.c stubs
 # interrupt level (docs/REFACTOR.md, 5.8)
-irq       1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c
-irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=int
+irq       1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm
+irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=int
 mcb       1,2   engine/gfx/x86/t_mcb.c      link=fix/fire_mcb.asm,src/engine/gfx/x86/misc.asm,src/platform/dos/mouse_cb.asm stubs
-irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
-irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=hw slow timeout=40
+irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
+irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=hw slow timeout=40
 onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c modular-only
 onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
 onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs modular-only
@@ -49,7 +49,7 @@ spells    2     game/spells/t_spells.c   link=src/game/spells/book.c,src/game/ui
 view      2     game/party/t_view.c     link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/game/party/move.c,src/engine/view/sprites.c,src/thirdparty/ail/ail.asm stubs
 items     2     game/items/t_items.c    link=src/game/items/use.c stubs
 comb      2     game/combat/t_comb.c     link=src/game/combat/combat.c,src/game/party/advance.c,src/game/items/use.c,src/engine/gfx/draw.c stubs
-item      2     game/ui/t_item.c     link=src/game/ui/inventory.c stubs
+item      2     game/ui/t_item.c     link=src/game/ui/inventory.c,fix/zerotail.asm stubs
 ac        2     game/ui/t_ac.c       link=src/game/ui/inventory.c,src/game/items/use.c stubs
 chgen1    1     game/chargen/t_chgen1.c   link=game/chargen/p_kd.c,game/chargen/p_chgn.c,game/chargen/p_palmap.c,game/chargen/p_equip.c,game/chargen/p_curpos.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c,src/engine/gfx/colormatch.c,src/game/chargen/equipment.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs
 # twin tests of the shared library (T5)
@@ -69,7 +69,7 @@ fmt1      2     res/t_fmt1.c      link=src/res/record_fmt.c,src/res/save_fmt.c,s
 fmt2      2     res/t_fmt2.c      link=src/res/record_fmt.c,src/res/save_fmt.c,src/res/level_fmt.c,src/game/ui/inventory_data.c stubs modular-only data timeout=60
 amap2     2     game/ui/t_amap2.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=20
 comb2     2     game/combat/t_comb2.c    link=src/game/combat/combat.c,src/game/party/advance.c stubs timeout=120
-spl2      2     game/spells/t_spl2.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
+spl2      2     game/spells/t_spl2.c     link=fix/adj_pf.asm,src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
 dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
 dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
 cine      2     engine/cine/t_cine.c     link=src/game/story/cine_end.c,src/engine/cine/player.c,engine/cine/f_cine.c stubs timeout=60
@@ -124,7 +124,7 @@ scale     1     engine/gfx/x86/t_scale.c   link=vgat.c,src/platform/dos/vga_mode
 vsprite   2     engine/view/x86/t_vsprite.c   link=vgat.c,src/thirdparty/ail/ail.asm stubs init=DAT_0005c664 timeout=300
 # the 3D view (U4)
 view2     2     engine/view/t_view2.c   link=src/engine/view/sprites.c,src/game/party/move.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c,src/thirdparty/ail/ail.asm stubs timeout=60
-cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src/thirdparty/ail/ail.asm newlink=src/game/level/viewmark.c stubs init=DAT_0005c664 timeout=60
+cast      2     engine/view/t_cast.c    link=src/engine/view/x86/raycast.asm,src/thirdparty/ail/ail.asm,fix/planemask.asm newlink=src/game/level/viewmark.c stubs timeout=60
 floor     2     engine/view/t_floor.c   link=src/engine/view/x86/floor.asm stubs timeout=60
 view1     2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/view1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
 rstep1    2     program           backend=fake fakes=fake/script/script.c,fake/script/prog_c2.c,fake/script/fire.asm,fake/script/cover.asm,fake/view/view_fk.c,fake/view/rstep_fk.c block=64:1,08:71,72:1 freeze setup=build/test/CODE1/run/CHARS1/CHARS>CHARS script=integ/rstep1.txt exit=4d report=DUMP.TXT runs=2 data timeout=120
@@ -139,7 +139,7 @@ amap4     2     game/ui/t_amap4.c    link=src/game/ui/automap.c,game/ui/t_fk106c
 prn1      2     platform/dos/t_prn1.c    link=src/platform/dos/printer.c stubs
 prn2      2     platform/dos/t_prn2.c    link=src/platform/dos/printer.c stubs
 svgame3  2     game/save/t_save3.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c newlink=src/platform/dos/services.c stubs timeout=60
-spl3      2     game/spells/t_spl3.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
+spl3      2     game/spells/t_spl3.c     link=fix/adj_pf.asm,src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
 items3   2     game/items/t_items3.c   link=src/game/items/use.c stubs timeout=120
 hud2      2     game/ui/t_hud2.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60
 main1     2     game/ui/t_main1.c   link=src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c newlink=src/platform/dos/services.c stubs timeout=60

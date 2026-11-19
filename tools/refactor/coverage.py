@@ -44,7 +44,7 @@ def targets(t, prog, originals):
     txt = source(rel, t.progs[0], t.twin)
     out = {n for m in re.finditer(r'\bcovers:([^\n*]*)', txt) for n in re.findall(r'[A-Za-z_][A-Za-z0-9_]*', m.group(1))}
     if prog == 'CODE1' and t.twin: tw = twins.mapping(); out = {tw.get(n, n) for n in out}
-    return out & originals
+    return out & (originals | {n for n in out if re.fullmatch(r'LAB_000[0-9a-f]{5}', n)})   # also the head of an assembler object (lediff.py)
 
 def gate(since, verbose=False):
     """--since phase2 (`make coverage-gate`): every function that gate b reports different from the reference (or

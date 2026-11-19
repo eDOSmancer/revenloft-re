@@ -13,10 +13,10 @@
    Every posted request is a plain store (or an OR into g_sys_flags), and no handler reads these globals, so the queue
    keeps one slot per kind: a second request of a kind that is still pending replaces it, which is what applying both
    in order would leave.  It cannot overflow, and the order between kinds does not matter (each writes its own global;
-   the two flag bits are ORed).  The slots are two bytes, a bit per request and the movement intent as one code; they
-   live in src/engine/input/qslots.asm (STANDIN: in the code segment, see there), so that the program's data, stack
-   and heap stay where they were.  Only the keyboard handler sets bits (with interrupts off); a movement code is one
-   byte store.
+   the two flag bits are ORed).  The slots are two bytes, a bit per request and the movement intent as one code
+   (ordinary uninitialised data of this file since step 3.9z; in 3.2b they were a stand-in in the code segment, to
+   keep the data layout).  Only the keyboard handler sets bits (with interrupts off); a movement code is one byte
+   store.
    input_drain takes the pending requests with interrupts disabled (the previous interrupt flag is restored) and
    applies them in the main context.
    Where the drain runs (the readers are listed in the Status paragraph of 3.2b in docs/REFACTOR.md 6.4): every
@@ -33,8 +33,7 @@ void input_irq_restore(unsigned);       /* push eax; popfd: the flags (interrupt
 #define Q_SPACE 2
 #define Q_KEY   4                       /* the program's hot key: CODE.1 Esc, CODE.2 P */
 extern unsigned char g_sys_flags;
-extern volatile unsigned char input_q_flags;     /* the pending requests (bits Q_*): src/engine/input/qslots.asm */
-#define q_flags input_q_flags
+static volatile unsigned char q_flags;          /* the pending requests (bits Q_*) */
 /* @modular CODE1 */
 extern unsigned char g_kbd_space_flag;
 
@@ -57,8 +56,7 @@ void input_drain(void)
 /* @modular CODE2 */
 extern volatile unsigned char g_kbd_space_flag;
 extern short g_move_intent_a, g_move_intent_b, g_pause_requested;
-extern volatile unsigned char input_q_move;      /* 0: none; else 1 + kind * 2 + (sense > 0); qslots.asm */
-#define q_move input_q_move
+static volatile unsigned char q_move;           /* the pending movement intent: 0 none, else 1 + kind * 2 + (sense > 0) */
 
 /* P (CODE.2's hot key): request the pause screen. */
 void input_post_pause(void) { q_flags |= Q_KEY; }

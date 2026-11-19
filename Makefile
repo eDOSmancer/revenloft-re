@@ -1,7 +1,10 @@
 # Ravenloft: Strahd's Possession - CODE.1 and CODE.2 from source.  Phase 3 on (docs/refactor/phase3-rules.md):
 #   make            the product: the modular build of the working tree (build/modular) and gate b against the reference
-#                   (every function, data object and constant equivalent, data layout identical, except the symbols
-#                   of the allow-list link/modular/allow.txt); builds the reference first if needed
+#                   (every function, data object, uninitialised object and constant equivalent - compared by symbol,
+#                   not by address - except the symbols of the allow-list link/modular/allow.txt; the data layout is
+#                   reported, not required); builds the reference first if needed
+#   make PERTURB=N  the same with perturbation objects linked first and in the middle (build/modular-pN): gate b must
+#                   pass there too (tools/build.py --perturb; with `make test PERTURB=N` the layout-independence gate)
 #   make reference  the reference: tag phase2 exported to build/ref/src and built there in its exact configuration,
 #                   both SHA-1 checked (tools/refactor/reference.py); nothing to do when already built
 #   make code1      CODE.1 only (modular + gate b)        make code2    CODE.2 only
@@ -19,9 +22,10 @@ PYTHON ?= python3
 ALLOW ?= link/modular/allow.txt
 REFBUILD = build/ref/src/build
 IMPL ?=
-MODDIR = build/modular$(if $(IMPL),-c)
-IMPLOPT = $(if $(IMPL),--impl $(IMPL))
-GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --require-layout --allow $(ALLOW) --prog
+PERTURB ?=
+MODDIR = build/modular$(if $(IMPL),-c)$(if $(PERTURB),-p$(PERTURB))
+IMPLOPT = $(if $(IMPL),--impl $(IMPL)) $(if $(PERTURB),--perturb $(PERTURB))
+GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --allow $(ALLOW) --adjacent link/modular/adjacent.txt --prog
 all: reference
 	$(PYTHON) tools/build.py all --config modular $(IMPLOPT)
 	$(GATE_B) CODE1
@@ -63,6 +67,9 @@ names-check:
 #                        come from and where a test must be green before its target changes; exact: the working
 #                        tree's exact build), compare with tests/expected/; exit status 1 on any difference
 #                        T="name ..." runs only these tests of the manifest (all targets of this block take it)
+#   make test PERTURB=1  the layout-independence gate: the same tests and expected files with perturbation objects
+#                        (initialised and uninitialised data, a constant, code) linked first and in the middle of every
+#                        test program and relinked game (PERTURB=2: other sizes); verdicts in results-<config>-perturbN.json
 #   make test-slow       the hardware-timed tests only
 #   make goldens         rewrite the expected files from the reference (CONFIG is ignored)
 #   make coverage        which functions the tests certify (tools/refactor/coverage.py)
@@ -71,7 +78,7 @@ names-check:
 CONFIG ?= modular
 T ?=
 test:
-	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
+	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(if $(PERTURB),--perturb=$(PERTURB)) $(T)
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py --slow --config=$(CONFIG) $(T)
 goldens:

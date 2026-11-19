@@ -19,13 +19,17 @@ void fk_L(const char *fmt, ...)
     if (fk_len + n < FK_CAP) { memcpy(fk_lg + fk_len, b, (unsigned)n + 1); fk_len += n; } else fk_over = 1;
 }
 
-/* a data address (the palette and colour tables): as its distance from this file's own log buffer, which does not
-   depend on where the linker puts the data segment (the absolute value changes with the size of the code, phase 3) */
+/* a data address (the palette and the colour remap the module passes): as the object it points into and the offset,
+   which do not depend on where the linker puts the objects (an address, or a distance between two unrelated objects,
+   does; step 3.9z) */
+extern unsigned char g_palette[769], g_ui_colour_map[256];
 static const char *fk_ptr(int p)
 {
-    static char b[4][16]; static int k; k = (k + 1) & 3;
+    static char b[4][32]; static int k; k = (k + 1) & 3;
     if (p == 0) return "0";
-    sprintf(b[k], "data%+d", p - (int)fk_lg);
+    if (p >= (int)g_palette && p < (int)(g_palette + 769)) sprintf(b[k], "palette+%d", p - (int)g_palette);
+    else if (p >= (int)g_ui_colour_map && p < (int)(g_ui_colour_map + 256)) sprintf(b[k], "colour_map+%d", p - (int)g_ui_colour_map);
+    else return "data?";
     return b[k];
 }
 

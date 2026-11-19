@@ -45,7 +45,11 @@ extern void (*fk_poll_hook)(int), (*fk_dispatch_hook)(int);
 
 #define NITEMS 200
 #define ITSZ 0x41
-static unsigned char itemtab[NITEMS * ITSZ];
+#define NTABLE 1024         /* the item table holds more types than the party gets (NITEMS): the container slot lists of the
+                               module's data name items up to 274, and item -1 is read for an empty hand (B061): the table and a
+                               record ahead of it are pinned, so that no read depends on what the linker put around it */
+static unsigned char itemtab_area[(1 + NTABLE) * ITSZ];
+#define itemtab (itemtab_area + ITSZ)
 static unsigned char *dlo, *dhi, *blo, *bhi, dsv[0x2000];
 static t_span ex[24]; static int nex, bad;
 #define EX(ptr, len) do { ex[nex].p = (ptr); ex[nex].n = (len); nex++; } while (0)
@@ -83,6 +87,11 @@ static void make_items(void)
         p[0x34] = (unsigned char)(t_rand() % 6);
         p[0x35] = (unsigned char)(i % 3);                       /* grip (hands needed) */
     }
+    for (i = NITEMS; i < NTABLE; i++) {                         /* the rest: plain items, no random numbers used */
+        unsigned char *p = itemtab + i * ITSZ;
+        memset(p, 0, ITSZ); sprintf((char *)p, "ITEM %d", i); p[0x2f] = (unsigned char)(2 + i % 11); p[0x30] = (unsigned char)(i % 59); p[0x31] = (unsigned char)(i % 14);
+    }
+    memset(itemtab_area, 0, ITSZ);
 }
 static void make_party(unsigned seed)
 {

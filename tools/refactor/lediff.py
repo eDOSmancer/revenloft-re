@@ -23,6 +23,8 @@ options:
                        constants are not compared and, with --require-layout, it may move.  Entries that are still
                        equivalent are reported (informational)
   --require-layout     fail also if a data symbol moved (default: the data layout is a verdict, not a condition)
+  --adjacent FILE      pairs of objects the original reads across at run time (link/modular/adjacent.txt:
+                       `[CODE1:|CODE2:]FIRST SECOND Bnnn`): SECOND must lie at the same distance behind FIRST in B
   B built with C references of assembler routines (tools/build.py --impl c, `make IMPL=c`: B's link directory has
   IMPL.TXT): the routines it lists as replaced are allowed to differ (the C version has their name, the assembler
   version is there as NAME_asm, a symbol only in B), and the local data labels it made public are not symbols of B
@@ -42,13 +44,21 @@ Verdicts:
                     trailing alignment filler (90, 8b c0, 8d 40 00, ..., 00) is not compared.  Local symbols the
                     objects declare (LPUBDEF) split the extents further.
       data objects  every public symbol of _DATA (and the other initialised segments) of the game's objects: the
-                    same bytes, relocated fields compared as in (1); uninitialised symbols have no content
+                    same size and bytes, relocated fields compared as in (1).  A data object's extent ends at the next
+                    symbol or at the end of its object's part of the segment, whichever comes first (alignment gaps and
+                    what the linker puts behind it are not its bytes); a part that begins ahead of its object's first
+                    symbol (an assembler file's local data, statics) gets a symbol `@object.SEGMENT` of its own; so does
+                    the code of a game assembler object ahead of its first public symbol (local routines), as
+                    LAB_<object address> (e.g. LAB_00042620 for a42620), compared as a function
+      uninitialised every public symbol of _BSS of the game's objects: exists in B, with the same size (same extent rule)
       constants     the unnamed constants (CONST, CONST2: string literals and the like, cut at every address a
                     relocation points to, alignment bytes behind a string removed) are the same multiset of contents;
                     constants that only allowed symbols refer to are left out
-      data layout   every data / uninitialised symbol of A at the same address in B (a verdict: b allows moves)
-Exit status: 0 if b holds (functions not on the allow-list, data objects, constants; with --require-layout also the
-data layout), 1 if not, 2 on a usage error.
+      data layout   every data / uninitialised symbol of A at the same address in B (a verdict: b allows moves; the
+                    relocations of (1) are what keeps the references, by symbol + offset)
+      new data      the data objects of game objects only B has are listed with their sizes
+Exit status: 0 if b holds (functions not on the allow-list, data objects, uninitialised, constants; with
+--require-layout also the data layout), 1 if not, 2 on a usage error.
 """
 import sys, os, re, struct, bisect, csv
 from collections import Counter
@@ -144,6 +154,25 @@ def local_symbols(lk, objs, start):
                     if si < len(bases) and bases[si] is not None: out.append((bases[si] + off, nm, mod))
     return out
 
+def contributions(lk, start):
+    """[(base, end, module, segment)] of every object's part of a segment other than the code (_TEXT, BEGTEXT), placed
+    as WLINK places them (LINK.LNK order, each part at its SEGDEF alignment): the extent of a data object ends with its
+    object's part, so that alignment gaps and whatever the linker puts behind it are not part of it; [] if the objects
+    are missing"""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import alignpin
+    lnk = os.path.join(lk, 'LINK.LNK')
+    if not os.path.exists(lnk): return []
+    files = [l.split(None, 1)[1].strip() for l in open(lnk) if l.lower().startswith('file ')]
+    if not all(os.path.exists(os.path.join(lk, f)) for f in files): return []
+    cur = dict(start); out = []
+    for f in files:
+        for name, length, align, recs, refs, fixed in alignpin.segments(os.path.join(lk, f)):
+            if name not in cur: continue
+            base = start[name] + (cur[name] - start[name] + align - 1) // align * align; cur[name] = base + length
+            if name not in ('_TEXT', 'BEGTEXT') and length: out.append((base, base + length, os.path.splitext(f)[0].lower(), name))
+    return sorted(out)
+
 def object_bases(lk, start):
     """[(address, module)] where each object of the link directory lk starts in _TEXT (placed as WLINK places it)"""
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -183,7 +212,16 @@ class Build:
         self.segs = mapsegments(mp); start = {n: objs[o - 1][1] + off for n, (o, off, size) in self.segs.items()}
         have = {a for a, _, _ in self.syms}
         self.syms += [(a, ren.get(n, n), m) for a, n, m in local_symbols(os.path.dirname(mp), objs, start) if a not in have]
+        # data parts of an object that begin ahead of its first symbol (the local data of an assembler file, the statics of
+        # a C file): a symbol `@object.SEGMENT` at the part's start, so that the bytes are compared and a reference into
+        # them is resolved within its own object, not as an offset from the last symbol of whatever lies ahead of it
+        self.parts = contributions(os.path.dirname(mp), start); have = {a for a, _, _ in self.syms}
+        self.syms.sort(); addrs = [a for a, _, _ in self.syms]
+        for b0, b1, m, sg in self.parts:
+            if sg in ('CONST', 'CONST2') or b0 in have: continue
+            self.syms.append((b0, '@%s.%s' % (m, sg), m)); have.add(b0)
         self.syms.sort(); self.addrs = [a for a, _, _ in self.syms]; self.byname = {n: a for a, n, _ in self.syms}
+        self.partstarts = [b0 for b0, b1, m, sg in self.parts]
         self.module = {n: m for a, n, m in self.syms}
         self.code_end = objs[0][1] + objs[0][0]
         self.bss = start.get('_BSS'); self.const = [(start[n], start[n] + self.segs[n][2]) for n in ('CONST', 'CONST2') if n in self.segs]
@@ -192,7 +230,19 @@ class Build:
         # next function refers to belongs to that function, not to the tail of the symbol ahead of it
         # data at the start of an object's code (initialisers of local arrays: WCC386 puts them ahead of the first
         # function): no symbol's extent runs into the next object, and a reference into that data is compared by content
-        self.objstarts = sorted(a for a, m in object_bases(os.path.dirname(mp), start))
+        bases = object_bases(os.path.dirname(mp), start)
+        # code of a game assembler object ahead of its first symbol (local routines: a42620): a symbol of its own,
+        # LAB_<the object's original address> (the object's name, the same in every configuration), so that it is
+        # compared as code; an allow-list line and a test's covers: line can name it
+        have = set(self.addrs); n0 = len(self.syms)
+        for a, m in bases:
+            k = bisect.bisect_left(self.addrs, a)
+            if re.fullmatch(r'a[0-9a-f]{5}', m) and a not in have and k < len(self.addrs) and self.addrs[k] < self.code_end:
+                self.syms.append((a, 'LAB_000' + m[1:], m))
+        if len(self.syms) != n0:
+            self.syms.sort(); self.addrs = [a for a, _, _ in self.syms]; self.byname = {n: a for a, n, _ in self.syms}
+            self.module = {n: m for a, n, m in self.syms}
+        self.objstarts = sorted(a for a, m in bases)
         self.blobs = []
         for a in self.objstarts:
             k = bisect.bisect_left(self.addrs, a)
@@ -231,6 +281,9 @@ class Build:
         for c0, c1 in self.const:                                             # a symbol ahead of CONST does not run into it
             if a < c0: lim = min(lim, c0)
         if name in self.cut: e = min(e, self.cut[name]) if e else self.cut[name]
+        if a >= self.code_end and self.parts:                                 # a data object ends with its object's part
+            k = bisect.bisect_right(self.partstarts, a) - 1
+            if k >= 0 and a < self.parts[k][1]: lim = min(lim, self.parts[k][1])
         k = bisect.bisect_right(self.objstarts, a)
         if a < self.code_end and k < len(self.objstarts): e = min(e, self.objstarts[k]) if e else self.objstarts[k]
         return a, min(e, lim) if e else lim
@@ -238,7 +291,7 @@ class Build:
         """{start address: (content, end)} of the constants: CONST / CONST2 cut at every relocation target"""
         out = {}
         for c0, c1 in self.const:
-            st = sorted({t for t in self.rel.values() if c0 <= t < c1} | {c0}) + [c1]
+            st = sorted({t for t in self.rel.values() if c0 <= t < c1 and not self.gap(t)} | {c0}) + [c1]   # (a target in a gap: gap())
             for s, t in zip(st, st[1:]):
                 x = self.bytes(s, t - s); q = x.find(0, max(0, len(x) - 4))
                 if t % 4 == 0 and 0 <= q < len(x) - 1 and 0 not in x[:max(0, len(x) - 4)]: x = x[:q + 1]   # alignment bytes behind a string
@@ -250,9 +303,21 @@ class Build:
     def constants(self, allow=()):
         """Counter of the constants' contents, without those only allowed symbols refer to"""
         return Counter(x for k, (x, e) in self.items.items() if not (self.users[k] and self.users[k] <= set(allow)))
+    def gap(self, addr):
+        """(first symbol of the next object's part, negative offset) for a data address in no object's part, else None"""
+        if addr < self.code_end or not self.parts: return None
+        k = bisect.bisect_right(self.partstarts, addr) - 1
+        if k >= 0 and addr < self.parts[k][1]: return None
+        if k + 1 >= len(self.parts): return None
+        j = bisect.bisect_left(self.addrs, self.parts[k + 1][0])
+        return (self.syms[j][1], addr - self.addrs[j]) if j < len(self.addrs) else None
     def target(self, addr, frm=None):
         """what a relocation to addr (in the symbol frm) refers to: a constant by content, data in the code by the
-        function it precedes (if that is frm) or else by content, otherwise symbol + offset"""
+        function it precedes (if that is frm) or else by content, otherwise symbol + offset; an address in a gap
+        between two objects' parts (alignment) is one computed ahead of the next object (tbl - 1 for tbl[i - 1]):
+        that object's first symbol with a negative offset"""
+        g = self.gap(addr)
+        if g: return g
         for c0, c1 in self.const:
             if c0 <= addr < c1:
                 s = max(k for k in self.items if k <= addr); return ('const', self.items[s][0], addr - s)
@@ -281,7 +346,9 @@ def compare_symbol(A, B, name):
     a0, a1 = A.extent(name); b0, b1 = B.extent(name); x = A.bytes(a0, a1 - a0); y = B.bytes(b0, b1 - b0); code = a0 < A.code_end
     if code: n = max(trim(x), trim(y)) if abs(trim(x) - trim(y)) > 8 else min(trim(x), trim(y), len(x), len(y))
     else: n = min(len(x), len(y))
-    if not code and len(x) != len(y) and not (x[n:].count(0) == len(x) - n and y[n:].count(0) == len(y) - n): return 'size %d -> %d' % (len(x), len(y))
+    if not code and len(x) != len(y) and not (A.parts and B.parts) and not (x[n:].count(0) == len(x) - n and y[n:].count(0) == len(y) - n): return 'size %d -> %d' % (len(x), len(y))
+    if not code and len(x) != len(y) and A.parts and B.parts: return 'size %d -> %d' % (len(x), len(y))   # extents end with the object's part: exact
+    if not code and A.bss is not None and a0 >= A.bss: return None if len(x) == len(y) else 'size %d -> %d' % (len(x), len(y))   # uninitialised: the size only
     if len(x) < n or len(y) < n: return 'size %d -> %d' % (len(x), len(y))
     i = 0
     while i < n:
@@ -309,6 +376,25 @@ def compare_symbol(A, B, name):
             continue
         i += 1
     return None
+
+ADJ_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_]\w*)\s+([A-Za-z_]\w*)\s+(B\d+)\s*$')
+
+def read_adjacent(path, prog=None):
+    """[(first, second, defect)] of an adjacency list (link/modular/adjacent.txt) for prog, original names"""
+    out = []
+    if not path or not os.path.exists(path): return out
+    n2o = {}
+    if prog:
+        root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        n2o = {r['new']: r['original'] for r in csv.DictReader(open(os.path.join(root, 'names', prog + '.csv'), newline=''))}
+    for k, l in enumerate(open(path), 1):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        m = ADJ_LINE.match(l)
+        if not m: raise SystemExit('%s:%d: not `[CODE1:|CODE2:]FIRST SECOND Bnnn`: %r' % (path, k, l))
+        if m.group(1) and prog and m.group(1) != prog: continue
+        out.append((n2o.get(m.group(2), m.group(2)), n2o.get(m.group(3), m.group(3)), m.group(4)))
+    return out
 
 ALLOW_LINE = re.compile(r'(?:(CODE[12]):)?([A-Za-z_][A-Za-z0-9_]*)\s+(3\.[0-9]+[a-z]?)\s+(\S.*)$')
 
@@ -343,7 +429,7 @@ def read_allow(path, prog=None):
         elif n in origs or p: out.add(n)           # an original name, or one the entry names for this program only
     return out
 
-def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False):
+def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, allow=(), require_layout=False, adjacent=()):
     fa = open(a_exe, 'rb').read(); fb = open(b_exe, 'rb').read(); cut = 1000 if verbose else 12
     print('a   file:          %s  (%d / %d bytes)' % ('IDENTICAL' if fa == fb else 'different', len(fa), len(fb)))
     A = Build(a_exe, a_map, names_a); B = Build(b_exe, b_map, names_b); la, lb = A.le, B.le
@@ -363,7 +449,8 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     unknown = sorted(set(allow) - {n for a, n, m in game})
     res = {}; detail = {}
     extra = sorted({n for a, n, m in B.syms if B.is_game(m)} - {n for a, n, m in game})
-    for kind, sel in (('functions', lambda a: a < A.code_end), ('data objects', lambda a: a >= A.code_end and (A.bss is None or a < A.bss))):
+    for kind, sel in (('functions', lambda a: a < A.code_end), ('data objects', lambda a: a >= A.code_end and (A.bss is None or a < A.bss)),
+                      ('uninitialised', lambda a: A.bss is not None and a >= A.bss)):
         bad = []; missing = []; ok = 0; moved_syms = 0; allowed_bad = []; allowed_ok = []
         for a, n, m in game:
             if not sel(a): continue
@@ -402,7 +489,16 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     detail['only_in_b'] = extra; detail['moved'] = mv
     if extra: print('    only in B: %d symbols: %s' % (len(extra), ' '.join(extra[:cut])))
     if unknown: print('    allow-list names that are no symbol of A: ' + ' '.join(unknown[:cut]))
-    ok = res['functions'] and res['data objects'] and res['constants'] and (res['layout'] or not require_layout)
+    bad_adj = []
+    for f, g, d in adjacent:
+        da = A.byname[g] - A.byname[f] if f in A.byname and g in A.byname else None
+        db = B.byname[g] - B.byname[f] if f in B.byname and g in B.byname else None
+        if da is None or da != db: bad_adj.append('%s -> %s (%s): %s in A, %s in B' % (label(f), label(g), d, da, db))
+    res['adjacent'] = not bad_adj
+    if adjacent: print('    adjacent:       %s  (%d pairs the original reads across at run time%s)' % ('KEPT' if not bad_adj else 'BROKEN', len(adjacent), '' if not bad_adj else ': ' + '; '.join(bad_adj[:cut])))
+    newdata = [n for n in extra if B.byname[n] >= B.code_end]
+    if newdata: print('    new data objects in B: %d: %s' % (len(newdata), ' '.join('%s (%d)' % (n, B.extent(n)[1] - B.extent(n)[0]) for n in newdata[:cut])))
+    ok = res['functions'] and res['data objects'] and res['uninitialised'] and res['constants'] and res['adjacent'] and (res['layout'] or not require_layout)
     print('gate b: %s' % ('PASS' if ok else 'FAIL'))
     return fa == fb, same_obj and same_pages and same_set, ok, detail
 
@@ -430,7 +526,7 @@ if __name__ == '__main__':
     argv = sys.argv[1:]; opts = {}; args = []
     while argv:
         x = argv.pop(0)
-        if x in ('--prog', '--names-a', '--names-b', '--allow'):
+        if x in ('--prog', '--names-a', '--names-b', '--allow', '--adjacent'):
             if not argv: print(__doc__); sys.exit(2)
             opts[x] = argv.pop(0)
         elif x.startswith('--'): opts[x] = True
@@ -444,5 +540,6 @@ if __name__ == '__main__':
     for p in args:
         if not os.path.exists(p): print('%s: no such file' % p); sys.exit(2)
     r = main(*args, verbose='--list' in opts, names_a=load_names(opts.get('--names-a')), names_b=load_names(opts.get('--names-b')),
-             allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts)
+             allow=read_allow(opts.get('--allow'), opts.get('--prog')), require_layout='--require-layout' in opts,
+             adjacent=read_adjacent(opts.get('--adjacent'), opts.get('--prog')))
     sys.exit(0 if r[2] else 1)
