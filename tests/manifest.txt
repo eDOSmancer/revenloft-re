@@ -72,6 +72,7 @@ fmt2      2     res/t_fmt2.c      link=src/res/record_fmt.c,src/res/save_fmt.c,s
 amap2     2     game/ui/t_amap2.c    link=src/game/ui/automap.c,src/platform/dos/printer.c,game/ui/t_fk106c0.c stubs timeout=20
 comb2     2     game/combat/t_comb2.c    link=src/game/combat/combat.c,src/game/party/advance.c stubs timeout=120
 cdm1      2     game/combat/t_cdm1.c     link=src/game/combat/combat.c,game/combat/cdmcase.c stubs timeout=60
+cdm2      2     game/combat/t_cdm2.c     link=src/game/combat/damage.c,game/combat/cdmcase.c stubs modular-only
 spl2      2     game/spells/t_spl2.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
 dlg1      2     game/script/t_dlg1.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60
 dlg2      2     game/script/t_dlg2.c     link=src/game/script/dialogue.c,game/script/f_dlg.c stubs timeout=60

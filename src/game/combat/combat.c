@@ -298,58 +298,19 @@ extern int g_party0_last_dmg_taken, g_party0_hurt_until, g_party0_armour_hp, g_p
 #define CH(sym, member) (*(int *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CH16(sym, member) (*(short *)((char *)&sym + (member) * MEMBER_SIZE))
 #define CHU16(sym, member) (*(unsigned short *)((char *)&sym + (member) * MEMBER_SIZE))
-/* Party member `member` takes `dmg` points of damage. Records the damage and the tick until which the member shows the hurt
-   portrait (now + 54), then the damage is absorbed in turn by the armour spell pool (+0x117, ending Armour when used up), the
-   second absorption pool (+0x1ea) and the temporary hit points (+0x113) before it reduces the hit points (+0x1c). At 0 or
-   less hit points the member dies (status +0x10: dead set, disease/poison/paralysis cleared), its magic effects are dispelled
-   and an open spell panel of that member is closed; when it is Irmgarde and quest flag 0x46 is not set the story event 0x6a
-   is queued. Finally checks whether the whole party is down. */
+#include "c2rules.h"
+/* Party member `member` takes `dmg` points of damage (the UI half; the rules are combat_member_absorb_damage,
+   combat_member_died and combat_party_all_down, step 3.11): the damage is absorbed and the hit points reduced at the
+   game clock's time; a member who dies has its magic effects dispelled, an open spell panel of that member is closed,
+   and Irmgarde's death without quest flag 0x46 queues story event 0x6a.  Finally the game over sequence runs when the
+   whole party is down. */
 void combat_damage_member(int member, int dmg)
 {
-    int panel;
-    (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1b2)) = dmg;
-    (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1a6)) = clock_game_ticks() + 0x36;
-    if ((*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x117)) != 0) {
-        (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x117)) -= dmg;
-        if ((*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x117)) <= 0) {
-            (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x117)) = 0;
-            (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x132)) &= ~1;
-        }
-    }
-    if ((*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1ea)) != 0) {
-        if (dmg >= (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1ea))) {
-            dmg -= (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1ea));
-            (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1ea)) = 0;
-        } else {
-            (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1ea)) -= dmg;
-            dmg = 0;
-        }
-    }
-    if ((*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x113)) != 0) {
-        if (dmg >= (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x113))) {
-            dmg -= (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x113));
-            (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x113)) = 0;
-        } else {
-            (*(int *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x113)) -= dmg;
-            dmg = 0;
-        }
-    }
-    (*(short *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1c)) -= dmg;
-    g_portrait_dirty[member] = 1;
-    if ((*(short *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1c)) <= 0) {
-        (*(short *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x1c)) = 0;
-        (*(unsigned short *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x10)) |= 0x4000;
-        (*(unsigned short *)(PARTY_BYTES + (member) * MEMBER_SIZE + 0x10)) &= 0xe3ff;
+    if (combat_member_absorb_damage(member, dmg, clock_game_ticks())) {
         spell_dispel_magic(member);
-        panel = member / 2;
-        if ((&g_spellpanel_open)[panel] && member == g_spellpanel_member[panel]) {
-            g_portrait_dirty[panel * 2] = 1;
-            (&g_spellpanel_open)[panel] = 0;
-            g_portrait_dirty[panel * 2 + 1] = 1;
-        }
-        if (member == party_find_npc("IRMGARDE") && quest_flag_test(0x46) == 0) g_pending_story_event = 0x6a;
+        combat_member_died(member, party_find_npc("IRMGARDE"));
     }
-    if (((*(unsigned short *)(PARTY_BYTES + 0 * MEMBER_SIZE + 0x10)) & MEMBER_DOWN_MASK) && ((*(unsigned short *)(PARTY_BYTES + 1 * MEMBER_SIZE + 0x10)) & MEMBER_DOWN_MASK) && ((*(unsigned short *)(PARTY_BYTES + 2 * MEMBER_SIZE + 0x10)) & MEMBER_DOWN_MASK) && ((*(unsigned short *)(PARTY_BYTES + 3 * MEMBER_SIZE + 0x10)) & MEMBER_DOWN_MASK)) game_over_sequence();
+    if (combat_party_all_down()) game_over_sequence();
 }
 
 #undef PARTY_BYTES

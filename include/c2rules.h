@@ -23,5 +23,9 @@ int script_trigger_op(unsigned char *op, struct OBJ *obj);         /* the state 
 #define MIRROR_GATE   2                                             /* the party goes to level 0x1f */
 #define MIRROR_HURT   3                                             /* every living member is hurt, the party turns round */
 int story_mirror_kind(int slot);
+/* src/game/combat/damage.c: damage to a party member (combat_damage_member) */
+int combat_member_absorb_damage(int member, int dmg, int now);    /* 1: the member died */
+void combat_member_died(int member, int irmgarde);                  /* panel, Irmgarde's story event */
+int combat_party_all_down(void);                                    /* 1: game over */
 
 #endif

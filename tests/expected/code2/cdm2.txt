@@ -1,0 +1,144 @@
+# cdm2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 94b8cd75e9e0, CODE.2 3fdc2b4cabff); driver 2b48f1e4fce8
+dmg.0 member=3 dmg=41 over=0 state=6c356b94 clock=29845 dispel(3) npc(IRMGARDE)=3 quest(46)=0
+dmg.1 member=3 dmg=15 over=0 state=88108443 clock=62662 dispel(3) npc(IRMGARDE)=-1
+dmg.2 member=1 dmg=10 over=1 state=c8c45c15 clock=69070
+dmg.3 member=0 dmg=11 over=0 state=6345ed73 clock=99122
+dmg.4 member=0 dmg=56 over=0 state=af8489b0 clock=96041 dispel(0) npc(IRMGARDE)=-1
+dmg.5 member=0 dmg=23 over=1 state=be9ab015 clock=6302 dispel(0) npc(IRMGARDE)=1
+dmg.6 member=0 dmg=5 over=0 state=100314da clock=83842
+dmg.7 member=3 dmg=4 over=0 state=eab036a8 clock=29202
+dmg.8 member=3 dmg=5 over=0 state=da75656c clock=6357
+dmg.9 member=1 dmg=69 over=1 state=5849db65 clock=75196 dispel(1) npc(IRMGARDE)=0
+dmg.10 member=3 dmg=6 over=1 state=1a7814ca clock=29784
+dmg.11 member=0 dmg=63 over=0 state=0fbdc1a4 clock=77067 dispel(0) npc(IRMGARDE)=0 quest(46)=1
+dmg.12 member=3 dmg=17 over=0 state=fb5a7cf8 clock=74957
+dmg.13 member=2 dmg=12 over=0 state=684c29bf clock=60517
+dmg.14 member=0 dmg=15 over=0 state=054b5b6e clock=64844 dispel(0) npc(IRMGARDE)=4
+dmg.15 member=0 dmg=17 over=0 state=e61a243f clock=56135
+dmg.16 member=1 dmg=17 over=1 state=1b6a70da clock=29763 dispel(1) npc(IRMGARDE)=-1
+dmg.17 member=1 dmg=6 over=0 state=65f81df8 clock=63519
+dmg.18 member=0 dmg=13 over=0 state=2901f58f clock=85589
+dmg.19 member=3 dmg=6 over=1 state=f80bebc4 clock=75382 dispel(3) npc(IRMGARDE)=-1
+dmg.20 member=3 dmg=11 over=0 state=bd4b50a2 clock=65461 dispel(3) npc(IRMGARDE)=4
+dmg.21 member=3 dmg=2 over=1 state=048ceb20 clock=35090
+dmg.22 member=3 dmg=3 over=0 state=099e141b clock=86599
+dmg.23 member=1 dmg=12 over=0 state=ecae1c33 clock=75284
+dmg.24 member=1 dmg=10 over=0 state=60c6002f clock=18272
+dmg.25 member=0 dmg=20 over=1 state=d5690acb clock=57233 dispel(0) npc(IRMGARDE)=0 quest(46)=0
+dmg.26 member=2 dmg=59 over=0 state=e9ee4523 clock=42121 dispel(2) npc(IRMGARDE)=3
+dmg.27 member=1 dmg=77 over=1 state=3f6a6574 clock=28600 dispel(1) npc(IRMGARDE)=2
+dmg.28 member=0 dmg=64 over=0 state=1b43e0e4 clock=1123 dispel(0) npc(IRMGARDE)=2
+dmg.29 member=1 dmg=20 over=0 state=a8fba085 clock=52431 dispel(1) npc(IRMGARDE)=-1
+dmg.30 member=3 dmg=18 over=1 state=15e06a21 clock=791 dispel(3) npc(IRMGARDE)=0
+dmg.31 member=0 dmg=15 over=1 state=5db273ea clock=28581
+dmg.35 member=0 dmg=5 over=1 state=26034e36 clock=9533
+dmg.38 member=3 dmg=21 over=1 state=7edbb4ba clock=7180
+dmg.41 member=0 dmg=16 over=1 state=a41589ed clock=68154
+dmg.47 member=2 dmg=22 over=1 state=d786248b clock=44982 dispel(2) npc(IRMGARDE)=-1
+dmg.49 member=1 dmg=20 over=1 state=f7d49c14 clock=68951
+dmg.51 member=1 dmg=13 over=1 state=00afce2c clock=82564 dispel(1) npc(IRMGARDE)=-1
+dmg.65 member=0 dmg=16 over=1 state=9c217bf8 clock=75205 dispel(0) npc(IRMGARDE)=2
+dmg.68 member=2 dmg=9 over=1 state=e27637f2 clock=53210
+dmg.69 member=3 dmg=13 over=1 state=ccaf3eb6 clock=50498 dispel(3) npc(IRMGARDE)=3 quest(46)=0
+dmg.70 member=1 dmg=10 over=1 state=61f1bb0f clock=33667
+dmg.73 member=2 dmg=4 over=1 state=f8d787fe clock=78351
+dmg.74 member=2 dmg=16 over=1 state=85ce015d clock=76448
+dmg.77 member=3 dmg=21 over=1 state=1fc84386 clock=87219 dispel(3) npc(IRMGARDE)=2
+dmg.78 member=1 dmg=14 over=1 state=baff29bf clock=34476 dispel(1) npc(IRMGARDE)=0
+dmg.79 member=3 dmg=12 over=1 state=81cc5b99 clock=93450
+dmg.80 member=3 dmg=19 over=1 state=934f0109 clock=87637 dispel(3) npc(IRMGARDE)=2
+dmg.82 member=1 dmg=16 over=1 state=5a1a20a4 clock=66349
+dmg.85 member=0 dmg=11 over=1 state=b340cdcf clock=46810 dispel(0) npc(IRMGARDE)=4
+dmg.90 member=0 dmg=59 over=1 state=9804ac97 clock=45364 dispel(0) npc(IRMGARDE)=0 quest(46)=0
+dmg.92 member=1 dmg=24 over=1 state=7c9f1a0b clock=76955 dispel(1) npc(IRMGARDE)=2
+dmg.97 member=3 dmg=0 over=1 state=8b0a9999 clock=74821
+dmg.98 member=1 dmg=14 over=1 state=d39d4a27 clock=98038
+dmg.100 member=3 dmg=9 over=1 state=116a2ed5 clock=94668 dispel(3) npc(IRMGARDE)=3 quest(46)=1
+dmg.104 member=2 dmg=10 over=1 state=5bb50269 clock=77596
+dmg.109 member=3 dmg=18 over=1 state=f8d5821a clock=57700 dispel(3) npc(IRMGARDE)=1
+dmg.116 member=1 dmg=0 over=1 state=1c37117f clock=16280
+dmg.117 member=1 dmg=63 over=1 state=80d6e9aa clock=62403 dispel(1) npc(IRMGARDE)=1 quest(46)=0
+dmg.120 member=3 dmg=11 over=1 state=800c8632 clock=84941 dispel(3) npc(IRMGARDE)=0
+dmg.122 member=0 dmg=12 over=1 state=efb76720 clock=42098 dispel(0) npc(IRMGARDE)=4
+dmg.127 member=3 dmg=20 over=1 state=5d5610c1 clock=62804
+dmg.132 member=3 dmg=5 over=1 state=467ee5bb clock=49801 dispel(3) npc(IRMGARDE)=4
+dmg.134 member=2 dmg=1 over=1 state=38ca2c59 clock=12204
+dmg.135 member=1 dmg=10 over=1 state=2c944ff4 clock=42774 dispel(1) npc(IRMGARDE)=1 quest(46)=1
+dmg.140 member=0 dmg=20 over=1 state=113e7622 clock=81055 dispel(0) npc(IRMGARDE)=4
+dmg.144 member=3 dmg=7 over=1 state=f1783460 clock=18681
+dmg.146 member=3 dmg=44 over=1 state=c32b30f2 clock=39997 dispel(3) npc(IRMGARDE)=4
+dmg.158 member=0 dmg=56 over=1 state=1819dab8 clock=27021 dispel(0) npc(IRMGARDE)=0 quest(46)=0
+dmg.161 member=2 dmg=9 over=1 state=953f9600 clock=69680 dispel(2) npc(IRMGARDE)=4
+dmg.170 member=2 dmg=68 over=1 state=086499e3 clock=48380 dispel(2) npc(IRMGARDE)=2 quest(46)=1
+dmg.172 member=0 dmg=17 over=1 state=eea12b54 clock=34393
+dmg.177 member=3 dmg=13 over=1 state=1a70f157 clock=944 dispel(3) npc(IRMGARDE)=0
+dmg.179 member=0 dmg=14 over=1 state=08027734 clock=73515 dispel(0) npc(IRMGARDE)=3
+dmg.181 member=1 dmg=17 over=1 state=cc124ef3 clock=26788
+dmg.183 member=1 dmg=8 over=1 state=50ad63a2 clock=38398
+dmg.184 member=2 dmg=19 over=1 state=9fa4afe7 clock=82649 dispel(2) npc(IRMGARDE)=1
+dmg.189 member=3 dmg=22 over=1 state=8b44389a clock=63787 dispel(3) npc(IRMGARDE)=-1
+dmg.194 member=1 dmg=16 over=1 state=56d649c2 clock=57719
+dmg.196 member=2 dmg=51 over=1 state=39fcd90e clock=3912 dispel(2) npc(IRMGARDE)=3
+dmg.198 member=0 dmg=1 over=1 state=c9ec8a6d clock=22051 dispel(0) npc(IRMGARDE)=2
+dmg.200 member=1 dmg=19 over=1 state=cbba7803 clock=99493 dispel(1) npc(IRMGARDE)=-1
+dmg.201 member=0 dmg=0 over=1 state=bab567bd clock=80002
+dmg.204 member=2 dmg=14 over=1 state=f194b3ed clock=66543 dispel(2) npc(IRMGARDE)=0
+dmg.207 member=2 dmg=13 over=1 state=0d2f216c clock=76147 dispel(2) npc(IRMGARDE)=0
+dmg.210 member=2 dmg=11 over=1 state=f151e576 clock=3694 dispel(2) npc(IRMGARDE)=0
+dmg.211 member=0 dmg=14 over=1 state=03880eff clock=52675 dispel(0) npc(IRMGARDE)=0 quest(46)=1
+dmg.214 member=0 dmg=15 over=1 state=f7d22d5a clock=60718
+dmg.216 member=0 dmg=57 over=1 state=554d77c6 clock=89171 dispel(0) npc(IRMGARDE)=2
+dmg.228 member=2 dmg=15 over=1 state=c151dcc2 clock=95249 dispel(2) npc(IRMGARDE)=0
+dmg.229 member=3 dmg=21 over=1 state=893a22a0 clock=78241 dispel(3) npc(IRMGARDE)=-1
+dmg.230 member=0 dmg=10 over=1 state=6c74a720 clock=57989
+dmg.236 member=1 dmg=4 over=1 state=78b69658 clock=99782
+dmg.241 member=3 dmg=56 over=1 state=178e77da clock=78856 dispel(3) npc(IRMGARDE)=-1
+dmg.246 member=1 dmg=1 over=1 state=9f75cde6 clock=68835
+dmg.248 member=1 dmg=12 over=1 state=1c1750c9 clock=35689 dispel(1) npc(IRMGARDE)=0
+dmg.254 member=1 dmg=0 over=1 state=b640a648 clock=78728
+dmg.256 member=1 dmg=72 over=1 state=0ae290ba clock=83734 dispel(1) npc(IRMGARDE)=0
+dmg.258 member=2 dmg=22 over=1 state=eef1520a clock=99653 dispel(2) npc(IRMGARDE)=1
+dmg.264 member=3 dmg=2 over=1 state=dd1dc59b clock=44071
+dmg.267 member=3 dmg=23 over=1 state=4910a533 clock=51470 dispel(3) npc(IRMGARDE)=0
+dmg.272 member=1 dmg=14 over=1 state=ef2ad6d0 clock=90678
+dmg.274 member=0 dmg=20 over=1 state=57f5bc1d clock=73481
+dmg.276 member=1 dmg=10 over=1 state=876545f5 clock=92833
+dmg.280 member=1 dmg=16 over=1 state=a6e595fc clock=87765 dispel(1) npc(IRMGARDE)=0
+dmg.282 member=1 dmg=61 over=1 state=41170a0b clock=22751 dispel(1) npc(IRMGARDE)=1 quest(46)=1
+dmg.284 member=2 dmg=24 over=1 state=25194d83 clock=20954
+dmg.286 member=3 dmg=4 over=1 state=6026a4c8 clock=26641
+dmg.290 member=2 dmg=21 over=1 state=60b039e9 clock=65147 dispel(2) npc(IRMGARDE)=2 quest(46)=0
+dmg.291 member=0 dmg=22 over=1 state=f0bf3328 clock=82874 dispel(0) npc(IRMGARDE)=1
+dmg.297 member=0 dmg=12 over=1 state=c440f0e2 clock=61225
+dmg.298 member=1 dmg=19 over=1 state=560bc9b3 clock=60338 dispel(1) npc(IRMGARDE)=4
+dmg.300 member=2 dmg=58 over=1 state=b8383fcc clock=93826 dispel(2) npc(IRMGARDE)=4
+dmg.310 member=1 dmg=22 over=1 state=96226048 clock=11485 dispel(1) npc(IRMGARDE)=2
+dmg.315 member=1 dmg=10 over=1 state=f7925fc7 clock=63306 dispel(1) npc(IRMGARDE)=0
+dmg.324 member=3 dmg=73 over=1 state=ab5d8f2a clock=28986 dispel(3) npc(IRMGARDE)=1
+dmg.328 member=0 dmg=21 over=1 state=a28548f1 clock=18624 dispel(0) npc(IRMGARDE)=-1
+dmg.334 member=2 dmg=71 over=1 state=7f5a25d2 clock=37399 dispel(2) npc(IRMGARDE)=3
+dmg.335 member=0 dmg=77 over=1 state=a8e9cda0 clock=81717 dispel(0) npc(IRMGARDE)=2
+dmg.336 member=3 dmg=17 over=1 state=8d87dc16 clock=49096 dispel(3) npc(IRMGARDE)=-1
+dmg.339 member=2 dmg=17 over=1 state=018673e9 clock=68334 dispel(2) npc(IRMGARDE)=1
+dmg.341 member=2 dmg=70 over=1 state=645d4e0d clock=36485 dispel(2) npc(IRMGARDE)=2 quest(46)=1
+dmg.344 member=0 dmg=4 over=1 state=c8e40f62 clock=94088
+dmg.349 member=3 dmg=13 over=1 state=ac75859e clock=5018 dispel(3) npc(IRMGARDE)=2
+dmg.350 member=3 dmg=21 over=1 state=d198975e clock=29920
+dmg.352 member=2 dmg=5 over=1 state=64334101 clock=8135
+dmg.356 member=2 dmg=24 over=1 state=8317fbb2 clock=9152 dispel(2) npc(IRMGARDE)=3
+dmg.357 member=3 dmg=15 over=1 state=1122f4d3 clock=21061
+dmg.364 member=3 dmg=20 over=1 state=a913b579 clock=63403 dispel(3) npc(IRMGARDE)=2
+dmg.366 member=1 dmg=66 over=1 state=585a5849 clock=11359 dispel(1) npc(IRMGARDE)=3
+dmg.373 member=1 dmg=50 over=1 state=15ced766 clock=26569 dispel(1) npc(IRMGARDE)=2
+dmg.374 member=2 dmg=8 over=1 state=c41012ae clock=92402 dispel(2) npc(IRMGARDE)=2 quest(46)=1
+dmg.375 member=2 dmg=55 over=1 state=f68b4a7c clock=21301 dispel(2) npc(IRMGARDE)=1
+dmg.377 member=2 dmg=0 over=1 state=fc1ef7e0 clock=17331
+dmg.379 member=2 dmg=49 over=1 state=dadc0275 clock=90775 dispel(2) npc(IRMGARDE)=-1
+dmg.382 member=3 dmg=3 over=1 state=8b8b8ead clock=82140
+dmg.383 member=3 dmg=21 over=1 state=49de843f clock=25071 dispel(3) npc(IRMGARDE)=4
+dmg.386 member=2 dmg=13 over=1 state=d80f7ddc clock=4967
+dmg.389 member=0 dmg=0 over=1 state=b6b3afc6 clock=87647
+dmg.395 member=3 dmg=13 over=1 state=cf426356 clock=17644 dispel(3) npc(IRMGARDE)=4
+dmg.396 member=2 dmg=42 over=1 state=238fec15 clock=61124 dispel(2) npc(IRMGARDE)=0
+dmg.crc=ccb7784f
+PASSED

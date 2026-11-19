@@ -216,4 +216,5 @@ c    pointer  src/game/ui/pointer.c                        -3s -ox -oe -ot -w0
 c    sptarget src/game/spells/target.c                     -3s -ox -oe -ot -w0
 c    trigops  src/game/script/trigops.c                   -3s -ox -oe -ot -w0
 c    mirror   src/game/party/mirror.c                     -3s -ox -oe -ot -w0
+c    damage   src/game/combat/damage.c                     -3s -ox -oe -ot -w0
 c    main     src/app/code2/main.c                         -3s -ox -oe -oa -ot -w0
