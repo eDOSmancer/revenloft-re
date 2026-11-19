@@ -1,5 +1,5 @@
-# mhand2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 66453bcaea23
-release: stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+# mhand2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1a5a3fa7c5c6
+release: reset_limits stubs: | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
 release clears the drag state                0
 left press: push(100,100,1) stubs: | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
 press, capture mode: stubs: | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
@@ -11,14 +11,14 @@ right press, re-arm: stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b
 second right press too late: push(288,150,2) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
 right press above the view row: push(256,150,2) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
 right press, other screen mode: push(288,150,2) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
-joystick y: up(48) up(50) down(48) stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
-joystick x: up(4f) up(51) down(4f) stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
-joystick z: up(47) up(49) down(49) stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
-move with the cursor shown: stubs: FUN_0002f820 x1 FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=32 a6b6=32 a6b8=0 a6c2=0 clip=1,2,3,4
+joystick y: reset_limits up(48) up(50) down(48) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+joystick x: reset_limits up(4f) up(51) down(4f) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+joystick z: reset_limits up(47) up(49) down(49) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+move with the cursor shown: reset_limits stubs: FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=32 a6b6=32 a6b8=0 a6c2=0 clip=1,2,3,4
 cursor position row                          32
 cursor position column                       32
-move, cursor locked: stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=32 a6b6=32 a6b8=0 a6c2=0 clip=1,2,3,4
-row 0 opens the game menu: stubs: FUN_0002f820 x1 FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=32 a6b8=0 a6c2=1 clip=1,2,3,4
+move, cursor locked: reset_limits stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=32 a6b6=32 a6b8=0 a6c2=0 clip=1,2,3,4
+row 0 opens the game menu: reset_limits stubs: FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=32 a6b8=0 a6c2=1 clip=1,2,3,4
 menu request                                 1
 3D device: position from the record: push(399,0,1) stubs: FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=399 a6b6=0 a6b8=1 a6c2=1 clip=1,2,3,4
 PASSED

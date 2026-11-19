@@ -3,7 +3,8 @@
    mouse_event_callback passes on).  MODULAR-ONLY: the function was made in phase 3.  Inputs, fakes and printed lines are
    those of t_mhand2.c, the test of mouse_event_callback, so the expected output is the reference's mhand2 output
    (tests/expected/code2/mhand2.txt) line for line.  Its callees outside m29c80 are fakes that record what arrives (click queue push
-   ui_click_push, held-key list kbd_held_remove / kbd_held_add, clock pf_ticks, device type mouse_is_swift) or
+   ui_click_push, held-key list kbd_held_remove / kbd_held_add, clock pf_ticks, device type mouse_is_swift, the
+   movement limits reset move_reset_limits) or
    counting stubs (the cursor drawing).  The state it reads is set by name (m2c0c0's mode flags, m307e8's screen mode,
    m390d0's clip record are data stubs).  Per case: the pushes, the key operations, the stubs hit and the state after.
    Not a twin: CODE.1's handler FUN_000150c0 only moves the cursor (t_mhand1.c). */
@@ -26,6 +27,7 @@ void kbd_held_remove(int k) { add(" up(%x)", k, 0, 0); }
 void kbd_held_add(int k) { add(" down(%x)", k, 0, 0); }
 int pf_ticks(void) { return clock_; }
 int mouse_is_swift(void) { return swift; }
+void move_reset_limits(void) { add(" reset_limits", 0, 0, 0); }   /* the end of a held click (step 3.12: a game hook; logged, not a stub) */
 
 static void ev(const char *name, int e, int btn, int cx, int dx, short *p)
 {
