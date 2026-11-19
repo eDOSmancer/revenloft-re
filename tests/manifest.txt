@@ -98,3 +98,4 @@ amap4     2     game/ui/t_amap4.c    link=src/game/ui/automap.c,game/ui/t_fk106c
 prn1      2     platform/dos/t_prn1.c    link=src/platform/dos/printer.c stubs
 prn2      2     platform/dos/t_prn2.c    link=src/platform/dos/printer.c stubs
 svgame3  2     game/save/t_save3.c    link=src/game/spells/book.c,src/game/ui/menu.c,src/game/party/rest.c,src/game/save/save.c,game/ui/t_fk13a78.c stubs timeout=60
+spl3      2     game/spells/t_spl3.c     link=src/game/spells/cast.c,src/game/combat/missile.c stubs timeout=60
