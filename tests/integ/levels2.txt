@@ -1,0 +1,144 @@
+# CODE.2 level round trip for every level (docs/REFACTOR.md 6.4 step 3.5): the game started as in levels1, then at the
+# covers: level_enter level_save_work
+# quiet point every level of LEVELS.DAT entered in turn without a frame between (level_enter; each one first writes the
+# level it leaves: level_save_work), and level 0 again: the 32 work files as size and CRC.  Then every level entered
+# again, now from its work file, and level 0 once more: the work files written from the levels read back, as size
+# and CRC.  A state dump after each pass.
+click 200 160
+click 200 160
+frames 2
+auto 200 160 27
+note pass 1
+call level_enter 0
+call level_enter 1
+call level_enter 2
+call level_enter 3
+call level_enter 4
+call level_enter 5
+call level_enter 6
+call level_enter 7
+call level_enter 8
+call level_enter 9
+call level_enter 10
+call level_enter 11
+call level_enter 12
+call level_enter 13
+call level_enter 14
+call level_enter 15
+call level_enter 16
+call level_enter 17
+call level_enter 18
+call level_enter 19
+call level_enter 20
+call level_enter 21
+call level_enter 22
+call level_enter 23
+call level_enter 24
+call level_enter 25
+call level_enter 26
+call level_enter 27
+call level_enter 28
+call level_enter 29
+call level_enter 30
+call level_enter 31
+call level_enter 0
+dump
+file WORK\LEV000.DAT
+file WORK\LEV001.DAT
+file WORK\LEV002.DAT
+file WORK\LEV003.DAT
+file WORK\LEV004.DAT
+file WORK\LEV005.DAT
+file WORK\LEV006.DAT
+file WORK\LEV007.DAT
+file WORK\LEV008.DAT
+file WORK\LEV009.DAT
+file WORK\LEV010.DAT
+file WORK\LEV011.DAT
+file WORK\LEV012.DAT
+file WORK\LEV013.DAT
+file WORK\LEV014.DAT
+file WORK\LEV015.DAT
+file WORK\LEV016.DAT
+file WORK\LEV017.DAT
+file WORK\LEV018.DAT
+file WORK\LEV019.DAT
+file WORK\LEV020.DAT
+file WORK\LEV021.DAT
+file WORK\LEV022.DAT
+file WORK\LEV023.DAT
+file WORK\LEV024.DAT
+file WORK\LEV025.DAT
+file WORK\LEV026.DAT
+file WORK\LEV027.DAT
+file WORK\LEV028.DAT
+file WORK\LEV029.DAT
+file WORK\LEV030.DAT
+file WORK\LEV031.DAT
+note pass 2
+call level_enter 1
+call level_enter 2
+call level_enter 3
+call level_enter 4
+call level_enter 5
+call level_enter 6
+call level_enter 7
+call level_enter 8
+call level_enter 9
+call level_enter 10
+call level_enter 11
+call level_enter 12
+call level_enter 13
+call level_enter 14
+call level_enter 15
+call level_enter 16
+call level_enter 17
+call level_enter 18
+call level_enter 19
+call level_enter 20
+call level_enter 21
+call level_enter 22
+call level_enter 23
+call level_enter 24
+call level_enter 25
+call level_enter 26
+call level_enter 27
+call level_enter 28
+call level_enter 29
+call level_enter 30
+call level_enter 31
+call level_enter 0
+dump
+file WORK\LEV000.DAT
+file WORK\LEV001.DAT
+file WORK\LEV002.DAT
+file WORK\LEV003.DAT
+file WORK\LEV004.DAT
+file WORK\LEV005.DAT
+file WORK\LEV006.DAT
+file WORK\LEV007.DAT
+file WORK\LEV008.DAT
+file WORK\LEV009.DAT
+file WORK\LEV010.DAT
+file WORK\LEV011.DAT
+file WORK\LEV012.DAT
+file WORK\LEV013.DAT
+file WORK\LEV014.DAT
+file WORK\LEV015.DAT
+file WORK\LEV016.DAT
+file WORK\LEV017.DAT
+file WORK\LEV018.DAT
+file WORK\LEV019.DAT
+file WORK\LEV020.DAT
+file WORK\LEV021.DAT
+file WORK\LEV022.DAT
+file WORK\LEV023.DAT
+file WORK\LEV024.DAT
+file WORK\LEV025.DAT
+file WORK\LEV026.DAT
+file WORK\LEV027.DAT
+file WORK\LEV028.DAT
+file WORK\LEV029.DAT
+file WORK\LEV030.DAT
+file WORK\LEV031.DAT
+call exit 77

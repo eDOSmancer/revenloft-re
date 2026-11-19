@@ -1,0 +1,26 @@
+# CODE.2 save round trip with missiles (docs/REFACTOR.md 6.4 step 3.5): the game starts as in save1 on the sample save
+# covers: save_read save_write
+# SAVE01 (its SAVE.DAT has no missile records).  At the quiet point the save is loaded, the missile table gets 3
+# records (copies of the first monster records) and the save is written (save_write(-1)), loaded again and written
+# again: both files as size and CRC (they must be equal); then the same with all 150 missile records (copies of
+# fixture records), and a state dump after each load.
+click 200 160
+click 200 160
+call load
+set g_missile_count 4 3
+copy g_missiles g_monsters 66
+call save -1
+file WORK\SAVE.DAT
+call load
+call dump
+call save -1
+file WORK\SAVE.DAT
+set g_missile_count 4 150
+copy g_missiles g_fixtures 3300
+call save -1
+file WORK\SAVE.DAT
+call load
+call dump
+call save -1
+file WORK\SAVE.DAT
+call exit 78
