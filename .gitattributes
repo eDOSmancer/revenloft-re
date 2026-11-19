@@ -1,1 +1,2 @@
 tests/manifest.txt merge=union
+link/modular/allow.txt merge=union
