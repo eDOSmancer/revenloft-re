@@ -144,10 +144,11 @@ def link_objects(item, prog, replacing=False):
         return [(m, m) for m in mods]
     if f is None or not os.path.exists(os.path.join(ROOT, f)): raise SystemExit('%s: no source file or symbol %r for %s' % (prog, item, P))
     mods = fragments.file_modules(f, P)
-    if not mods: return []                                   # a file of the other program (twin tests name both)
+    if not mods and (CONFIG == 'exact' or P not in fragments.file_progs(f)): return []   # a file of the other program (twin tests name both)
     if CONFIG == 'exact': return [(m, m) for m in mods]
     objs = _objects_txt(prog); out = [(o, fragments.whole_module(f, P)) for o, k, src in objs if src == [f]]
     if not out: raise SystemExit('%s: not an object of the modular link of %s' % (f, P))
+    if not mods: return out                                  # a file made in phase 3 (only @modular regions): its own object
     for m in mods:
         if out[0][1] == m: continue
         frs = {g for n, (g, r) in fragments.table().get((P, m), {}).items()}

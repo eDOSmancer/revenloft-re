@@ -75,9 +75,9 @@ gamemenu.1 calls=63 crc=f2c686ae head: clock_state_push(0) gfx_page_show_back() 
   used 6 of 6 request=0 pause=0 inhibit=0 screen=7 page=0
 gamemenu.2 calls=58 crc=02bd3475 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
   used 3 of 3 request=0 pause=0 inhibit=0 screen=7 page=0
-gamemenu.3 calls=247 crc=b762e1fe head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+gamemenu.3 calls=247 crc=7c6c3039 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
   used 4 of 4 request=0 pause=0 inhibit=0 screen=7 page=1
-gamemenu.4 calls=283 crc=8ac18254 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+gamemenu.4 calls=283 crc=b51f2a22 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
   used 4 of 4 request=0 pause=0 inhibit=0 screen=7 page=1
 gamemenu.5 calls=285 crc=f1555a99 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
   used 4 of 5 request=0 pause=0 inhibit=0 screen=7 page=0
