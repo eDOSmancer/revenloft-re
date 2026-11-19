@@ -1,0 +1,74 @@
+# amap3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 3d74e57e54e1
+button rects note 168..229 x 248..281, delete 243..270 x 245..286
+frame.0 sky=ff calls=461 crc=13159f29 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12345 border=12345 rand next=3524
+frame.1 sky=ff calls=461 crc=f32d4ef6 head: gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=1 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12346 border=12346 rand next=31838
+frame.2 sky=05 calls=458 crc=f73fc2c2 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12347 border=12347 rand next=27385
+frame.3 sky=05 calls=458 crc=7ad7a333 head: gfx_set_draw_page(1) gfx_draw_res(0,0,0,1062,0) gfx_draw_res(0,200,0,1062,0) gfx_draw_res(0,0,96,1062,0) gfx_draw_res(0,200,96,1062,0) gfx_draw_res(0,0,192,1062,0) gfx_draw_res(0,200,192,1062,0) pf_t | origin=0,0 page=1 notes crc=f1e8ba9e used=0 exh=0
+  seeds floor=12348 border=12348 rand next=22932
+page.0 title=0 calls=119 crc=131749ca head: gfx_set_draw_page(0) rng_seed_from_ticks(500) gfx_draw_res(10,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(9,0,24,1053,0) gfx_draw_r | origin=-2,1 page=1 notes crc=f1e8ba9e used=0 exh=0
+page.1 title=0 calls=119 crc=e36ed4be head: gfx_set_draw_page(1) rng_seed_from_ticks(501) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(9,0,24,1053,0) gfx_draw_re | origin=-2,1 page=0 notes crc=f1e8ba9e used=0 exh=0
+page.2 title=1 calls=129 crc=e5339dcb head: gfx_set_draw_page(0) rng_seed_from_ticks(502) gfx_draw_res(10,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(10,0,24,1053,0) gfx_draw_ | origin=-2,1 page=1 notes crc=f1e8ba9e used=0 exh=0
+page.3 title=1 calls=128 crc=89e8a1cd head: gfx_set_draw_page(1) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(10,0,24,1053,0) gfx_draw_r | origin=-2,1 page=0 notes crc=f1e8ba9e used=0 exh=0
+edit.esc at once keys=1 calls=12 log: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() gfx_page_copy_region(0,20,30,36,290) | origin=3,2 page=0 notes crc=f1e8ba9e used=0 exh=0
+  chain:
+edit.text keys=7 calls=96 crc=d4efada6 head: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_ge | origin=3,2 page=0 notes crc=8ce3fa10 used=12 exh=0
+  chain:
+   rec x=44 y=40 len=6 text-crc=802ba98c first=61
+edit.backspace keys=6 calls=46 crc=d8680bf1 head: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(2 | origin=3,2 page=0 notes crc=f1e8ba9e used=0 exh=0
+  chain:
+edit.enter in limit keys=6 calls=70 crc=31e9a01b head: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_ge | origin=3,2 page=0 notes crc=56fe8f37 used=11 exh=0
+  chain:
+   rec x=44 y=40 len=5 text-crc=ba5c20dc first=61
+edit.enter at limit ends keys=6 calls=70 crc=31e9a01b head: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_ge | origin=3,2 page=0 notes crc=56fe8f37 used=11 exh=0
+  chain:
+   rec x=44 y=40 len=5 text-crc=ba5c20dc first=61
+edit.non text keys keys=6 calls=25 log: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_key_get() pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(113,1) text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_key_get() pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(113,1) gfx_page_copy_region(0,20,30,36,290) | origin=3,2 page=0 notes crc=5be74392 used=7 exh=0
+  chain:
+   rec x=44 y=40 len=1 text-crc=f500ae27 first=71
+edit.width limit keys=6 calls=41 crc=823a2d8c head: pf_video_blit(0,20,208,1) text_set_pos(20,208) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,208,36,112) pf_key_get() pf_video_blit(0,20,208,1) text_set_pos(20,208) te | origin=3,2 page=0 notes crc=a13f7464 used=8 exh=0
+  chain:
+   rec x=44 y=218 len=2 text-crc=9e83486d first=61
+edit.after other notes keys=3 calls=32 log: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(107,1) text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() text_char_width(107,1) pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(107,1) text_draw_char(108,1) text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(107,1) text_draw_char(108,1) gfx_page_copy_region(0,20,30,36,290) | origin=3,2 page=0 notes crc=ad50ea08 used=26 exh=0
+  chain:
+   rec x=10 y=11 len=3 text-crc=7a6c86f1 first=6f
+   rec x=30 y=40 len=3 text-crc=11ca8a66 first=74
+   rec x=44 y=40 len=2 text-crc=83d48de0 first=6b
+edit.buffer limit keys=6 calls=35 crc=e697c1cc head: pf_video_blit(0,20,24,1) text_set_pos(20,30) text_get_row() text_get_col() text_draw_char(124,1) gfx_page_copy_region(0,20,30,36,290) pf_key_get() pf_video_blit(0,20,24,1) text_set_pos(20,30) text_ge | origin=3,2 page=0 notes crc=29d2f72c used=2030 exh=0
+  chain:
+   rec x=1 y=2 len=2016 text-crc=a14a0065 first=7a
+   rec x=44 y=40 len=2 text-crc=9e83486d first=61
+edit.no room keys=0 calls=0 log: | origin=3,2 page=0 notes crc=80971914 used=2030 exh=0
+  chain:
+   rec x=1 y=2 len=2024 text-crc=a14a0065 first=7a
+notemode.button at once polls=2 keys=0 calls=231 crc=b7edeed4 head: mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(5,384,16,1053,0) gfx_draw_res(9,0,2 | origin=0,0 page=0 notes crc=174c8ba4 used=9 exh=0
+notemode.release wait, click in window, 4 lines polls=4 keys=2 calls=263 crc=ed673875 head: mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(10,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053 | origin=0,0 page=0 notes crc=d833854a used=16 exh=0
+notemode.click, 2 lines polls=3 keys=1 calls=251 crc=4c0ded0e head: mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(10,0, | origin=0,0 page=0 notes crc=174c8ba4 used=9 exh=0
+notemode.click, 1 line, then none polls=5 keys=1 calls=263 crc=428c5bbd head: mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(5,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(5,384,16,1053,0) gfx_draw_res(10,0, | origin=0,0 page=0 notes crc=174c8ba4 used=9 exh=0
+notemode.clicks outside polls=6 keys=0 calls=235 crc=0f9f2cdb head: mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(10,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(6,384,16,1053,0) gfx_draw_res(10,0 | origin=0,0 page=0 notes crc=174c8ba4 used=9 exh=0
+notemode.window edges polls=4 keys=1 calls=257 crc=ebf88dcf head: mouse_poll_buttons() gfx_set_draw_page(0) rng_seed_from_ticks(503) gfx_draw_res(9,0,8,1053,0) gfx_draw_res(6,384,8,1053,0) gfx_draw_res(9,0,16,1053,0) gfx_draw_res(5,384,16,1053,0) gfx_draw_res(10,0, | origin=0,0 page=0 notes crc=174c8ba4 used=9 exh=0
+delmode.button at once polls=2 calls=3 log: mouse_poll_buttons() mouse_poll_buttons() ui_click_flush() | origin=0,0 page=0 notes crc=d5c9261d used=28 exh=0
+   rec x=100 y=50 len=2
+   rec x=200 y=80 len=5
+   rec x=105 y=52 len=3
+delmode.outside the window polls=5 calls=6 log: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() ui_click_flush() | origin=0,0 page=0 notes crc=d5c9261d used=28 exh=0
+   rec x=100 y=50 len=2
+   rec x=200 y=80 len=5
+   rec x=105 y=52 len=3
+delmode.hit nothing polls=3 calls=7 log: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,5) text_width_n(1,1,3) mouse_poll_buttons() ui_click_flush() | origin=0,0 page=0 notes crc=d5c9261d used=28 exh=0
+   rec x=100 y=50 len=2
+   rec x=200 y=80 len=5
+   rec x=105 y=52 len=3
+delmode.first note polls=3 calls=39 crc=f20b386c head: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,5) text_width_n(1,1,3) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip( | origin=0,0 page=1 notes crc=16fae6b5 used=20 exh=0
+   rec x=200 y=80 len=5
+   rec x=105 y=52 len=3
+delmode.last note polls=3 calls=36 crc=2eee43d5 head: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,5) text_width_n(1,1,3) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip( | origin=0,0 page=1 notes crc=88d01c6a used=17 exh=0
+   rec x=100 y=50 len=2
+   rec x=105 y=52 len=3
+delmode.overlap and edges polls=6 calls=60 crc=7f439b95 head: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,3) mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,3) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_ | origin=0,0 page=0 notes crc=f1e8ba9e used=0 exh=0
+delmode.two in a row polls=4 calls=68 crc=1a4365c6 head: mouse_poll_buttons() mouse_poll_buttons() text_width_n(1,1,2) text_width_n(1,1,5) text_width_n(1,1,3) gfx_set_clip(6,4,393,239) gfx_set_draw_page(0) gfx_draw_res_clip(0,0,0,1062,0) gfx_draw_res_clip( | origin=0,0 page=0 notes crc=5826dc09 used=9 exh=0
+   rec x=105 y=52 len=3
+scripted input ran out                       0
+PASSED
