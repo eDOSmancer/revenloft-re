@@ -1,4 +1,5 @@
 /* @modular CODE1 */
+extern void mouse_on_event(int event, int buttons, int row, int col, short *extra);   /* the logic half, below */
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_y;
 extern short g_cursor_drawn_x;
@@ -35,24 +36,31 @@ extern struct MCUR g_cursor;
 
 extern void gfx_get_clip(int *);
 
-/* C handler behind the INT 33h callback stub (mouse_callback_stub). Arguments: the event mask (unused),
-   the button state, y (driver horizontal coordinate, halved here) and x (driver vertical coordinate),
-   and the position words of the SWIFT device. With a SWIFT device (mouse_is_swift) x and y are
-   computed from its two position words (range -0x1fc0..0x1fc0, scaled to the screen with rounding).
-   When the cursor is drawn (draw depth >= 1) and no page flip is in progress, a changed position makes it
-   erase and redraw the cursor with the full screen as clip rectangle (clip and last-draw rectangle are
-   saved around the redraw); the new button state is recorded either way. */
+/* C entry of the INT 33h callback (step 3.2a: the driver half): called by the assembler stub mouse_callback_stub
+   (private stack, VGA state saved) with the event mask, the button state, y (the driver's horizontal coordinate,
+   0..0x27e) and x (the driver's vertical coordinate) and the position words of the SWIFT device; passes the event on
+   to mouse_on_event with the position in screen coordinates (row = x, col = y / 2). */
 void mouse_event_callback(int event, int buttons, int y, int x, short *swift_pos)
 {
-    y >>= 1;
+    mouse_on_event(event, buttons, x, y >> 1, swift_pos);
+}
+/* @modular CODE1 */
+
+/* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c): with a SWIFT device (mouse_is_swift)
+   row and col are computed from its two position words (range -0x1fc0..0x1fc0, scaled to the screen with rounding).
+   When the cursor is drawn (draw depth >= 1) and no page flip is in progress, a changed position makes it erase and
+   redraw the cursor with the full screen as clip rectangle (clip and last-draw rectangle are saved around the
+   redraw); the new button state is recorded either way.  The cursor record keeps the row in .x and the column in .y. */
+void mouse_on_event(int event, int buttons, int row, int col, short *swift_pos)
+{
     if (mouse_is_swift()) {
-        x = ((swift_pos[1] + 0x1fc0) * CURSOR_MAX_X + 0x1fa0) / 0x3f40;
-        y = ((swift_pos[0] + 0x1fc0) * CURSOR_MAX_Y + 0x1fa0) / 0x3f40;
+        row = ((swift_pos[1] + 0x1fc0) * CURSOR_MAX_X + 0x1fa0) / 0x3f40;
+        col = ((swift_pos[0] + 0x1fc0) * CURSOR_MAX_Y + 0x1fa0) / 0x3f40;
     }
     if (g_cursor_draw_depth >= 1 && !g_cursor_busy) {
-        if (g_cursor_drawn_x != x || g_cursor_drawn_y != y) {
-            g_cursor.x = x;
-            g_cursor.y = y;
+        if (g_cursor_drawn_x != row || g_cursor_drawn_y != col) {
+            g_cursor.x = row;
+            g_cursor.y = col;
             g_cursor.buttons = buttons;
             g_cursor_clip_save.save.x = g_vmode_last_rect.x;
             g_cursor_clip_save.save.y = g_vmode_last_rect.y;
@@ -72,6 +80,7 @@ void mouse_event_callback(int event, int buttons, int y, int x, short *swift_pos
     }
 }
 /* @modular CODE2 */
+extern void mouse_on_event(int event, int buttons, int row, int col, short *extra);   /* the logic half, below */
 #include "farproc.h"
 #include "c2clock.h"
 #include "c2eng.h"
@@ -99,13 +108,15 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 
 /* Callback of the mouse driver (INT 33h function 0Ch), called for every mouse event with the event mask,
    the button state and the driver position (driver_x is halved to the 0..319 range; the game's "row" is the
-   driver's y, 0..399).  On a SWIFT / Cyberman device the position is computed from the device record `swift`
-   instead and its three axes are turned into cursor key presses (scan codes 0x47..0x51).  Releasing all buttons
-   ends a held movement-panel or view-border click.  In pointer mode a right button press in the lower part of the
-   screen (row > 0x113) is held back for the double-click time (g_opt_double_click_speed ticks): a second press
-   within that time is queued as a double click (flag 8), otherwise clock_tick_hook queues it later as a single
-   click (flag 2).  Other left/right presses are queued with ui_click_push.  Finally the cursor is moved to the
-   new position (the clip rectangle is saved around the redraw) and moving it to row 0 asks for the game menu.
+   driver's y, 0..399).  Step 3.2a: this is the C entry of the driver half (behind the stub mouse_callback_stub); it
+   passes the event on in screen coordinates to mouse_on_event, which does the rest described here.  On a SWIFT /
+   Cyberman device the position is computed from the device record `swift` instead and its three axes are turned
+   into cursor key presses (scan codes 0x47..0x51).  Releasing all buttons ends a held movement-panel or view-border
+   click.  In pointer mode a right button press in the lower part of the screen (row > 0x113) is held back for the
+   double-click time (g_opt_double_click_speed ticks): a second press within that time is queued as a double click
+   (flag 8), otherwise clock_tick_hook queues it later as a single click (flag 2).  Other left/right presses are
+   queued with ui_click_push.  Finally the cursor is moved to the new position (the clip rectangle is saved around
+   the redraw) and moving it to row 0 asks for the game menu.
    The pragma makes it save every register except eax (it is called from an interrupt stub). */
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
@@ -116,26 +127,33 @@ extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_spee
 #pragma aux mouse_event_callback modify exact [eax gs];
 void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_y, short *swift)
 {
+    mouse_on_event(event_mask, buttons, driver_y, driver_x >> 1, swift);
+}
+/* @modular CODE2 */
+
+/* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c), position in screen coordinates (row
+   0..399, col 0..319): what mouse_event_callback above describes, from the SWIFT position and axes on. */
+void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
+{
     int tmp, event_rest;
     tmp = mouse_is_swift();
-    driver_x >>= 1;
     if (tmp) {
-        driver_y = ((swift[1] + 0x1fc0) * 0x18f + 0x1fa0) / 0x3f40;
-        driver_x = ((swift[0] + 0x1fc0) * 0x13f + 0x1fa0) / 0x3f40;
+        row = ((swift[1] + 0x1fc0) * 0x18f + 0x1fa0) / 0x3f40;
+        col = ((swift[0] + 0x1fc0) * 0x13f + 0x1fa0) / 0x3f40;
     }
     if (!(buttons & 3)) {
         g_move_panel_active = 0;
         g_view_zone_active = 0;
         move_reset_limits();
     }
-    if (!g_ui_screen && g_mouse_pointer_mode == 1 && (event_mask & 8) && driver_y > 0x113) {
+    if (!g_ui_screen && g_mouse_pointer_mode == 1 && (event_mask & 8) && row > 0x113) {
         event_rest = event_mask & ~8;
         if (!g_click_defer_pending) {
             g_click_defer_pending = 1;
             tmp = pf_ticks();
             event_mask = event_rest;
-            g_click_defer_row = driver_y;
-            g_click_defer_col = driver_x;
+            g_click_defer_row = row;
+            g_click_defer_col = col;
             g_click_defer_deadline = tmp + g_opt_double_click_speed;
         } else if ((unsigned)pf_ticks() < g_click_defer_deadline) {
             ui_click_push(g_click_defer_row, g_click_defer_col, 8);
@@ -143,7 +161,7 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
             event_mask = event_rest;
         }
     }
-    if (g_mouse_pointer_mode == 1 && (event_mask & 0xa)) ui_click_push(driver_y, driver_x, buttons);
+    if (g_mouse_pointer_mode == 1 && (event_mask & 0xa)) ui_click_push(row, col, buttons);
     if (event_mask & 0xff80) {
         if (event_mask & 0x1000) {
             kbd_held_remove(SCAN_UP);
@@ -165,14 +183,14 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
         }
     }
     if (MOUSE_REC.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {
-        if (MOUSE_REC.x != driver_y || MOUSE_REC.y != driver_x) {
+        if (MOUSE_REC.x != row || MOUSE_REC.y != col) {
             g_mouse_cb_buttons = buttons;
             g_cb_saved_clip_x = g_last_clip_row.x;
             g_cb_saved_clip_y = g_last_clip_row.y;
             g_cb_saved_clip_w = g_last_clip_row.w;
-            g_mouse_cb_row = driver_y;
+            g_mouse_cb_row = row;
             g_cb_saved_clip_h = g_last_clip_row.h;
-            g_mouse_cb_col = driver_x;
+            g_mouse_cb_col = col;
             gfx_get_clip(&g_cb_clip_row0);
             gfx_set_clip(0, 0, 0x18f, 0x13f);
             cursor_hide();

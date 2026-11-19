@@ -1,0 +1,24 @@
+# onmse2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 a7bcd564065c, CODE.2 c9c2b67df413); driver 066b117650a5
+release: stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+release clears the drag state                0
+left press: push(100,100,1) stubs: | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+press, capture mode: stubs: | a6be=0 a6bc=0 a79c=0 a790=0 a794=0 a798=0 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+right press below the view: stubs: | a6be=0 a6bc=0 a79c=1 a790=59 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+double click armed                           1
+deadline = clock + DAT_0005c025              59
+second right press in time: push(288,150,8) stubs: | a6be=0 a6bc=0 a79c=0 a790=59 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+right press, re-arm: stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+second right press too late: push(288,150,2) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+right press above the view row: push(256,150,2) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+right press, other screen mode: push(288,150,2) stubs: | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+joystick y: up(48) up(50) down(48) stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+joystick x: up(4f) up(51) down(4f) stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+joystick z: up(47) up(49) down(49) stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=0 a6b8=0 a6c2=0 clip=1,2,3,4
+move with the cursor shown: stubs: FUN_0002f820 x1 FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=32 a6b6=32 a6b8=0 a6c2=0 clip=1,2,3,4
+cursor position row                          32
+cursor position column                       32
+move, cursor locked: stubs: FUN_0002f820 x1 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=32 a6b6=32 a6b8=0 a6c2=0 clip=1,2,3,4
+row 0 opens the game menu: stubs: FUN_0002f820 x1 FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=0 a6b6=32 a6b8=0 a6c2=1 clip=1,2,3,4
+menu request                                 1
+3D device: position from the record: push(399,0,1) stubs: FUN_00039738 x1 FUN_000396c0 x2 | a6be=0 a6bc=0 a79c=1 a790=69 a794=288 a798=150 a6b4=399 a6b6=0 a6b8=1 a6c2=1 clip=1,2,3,4
+PASSED

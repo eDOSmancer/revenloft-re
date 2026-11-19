@@ -1645,6 +1645,40 @@ of this section is in place, no function body has changed yet.
   missing, and every allow-list symbol, must be a `covers:` target of a test whose last reference run passed with
   its current files and expected file.
 
+**Status: 3.2a (branch `refactor-s32a`).** The three handlers of both programs are split; 6 functions changed (3 per
+program), 4 functions made per program; the state written is today's (3.2b / 3.3 move it).
+- *Shells* (`platform/dos`, bodies changed in their fragments): `irq_timer_handler` = `clock_on_tick()` + chain to the
+  old vector; `irq_keyboard_handler` = port 60h, the 61h strobe, interrupts off, `kbd_on_key(scan)`, EOI, interrupts
+  on (CODE.2's early returns for F9 / P did the same EOI + `sti`). The mouse stub (`mouse_cb.asm`, the stub in
+  `misc.asm`) is unchanged - it already was the hardware half; its C entry `mouse_event_callback` (keeps its name, its
+  `#pragma aux ... modify exact` and its fragment in `engine/input/mouse.c`) now only turns the driver position into
+  screen coordinates (row = DX, col = CX / 2) and calls `mouse_on_event`.
+- *Logic* (engine side, `@modular` code): `src/engine/input/hwevent.c` (new; one object per program with the flags of
+  the handler module, after the engine objects in `order.txt`): `clock_on_tick` (per program: `app_tick_hook`, empty
+  in CODE.1 as before, / `clock_tick_hook`) and `kbd_on_key` (one text for both programs) with the per-program hot key
+  `kbd_hot_key` (CODE.1 Esc -> quit-request bit 1, CODE.2 P -> pause request: the one difference of the twins'
+  handlers; the movement intent stays in `kbd_held_add`); `mouse_on_event(event, buttons, row, col, extra)` per
+  program in `engine/input/mouse.c` (the old bodies without the halving). No new header: the prototypes are `@modular`
+  externs (a new header fails `names verify` against `phase0-base`).
+- *Tests.* Before = after, unchanged: `irq`, `irqint` (both programs), `mhand1`, `mhand2`, `mcb`, and `kbd2`, `mlib1`,
+  `clock1`, `scale1`, which link the changed files; `irqhw` / `irqauto` (`make test-slow`) green after the change.
+  New, `modular-only`: `onkey` (twin; `clock_on_tick` and `kbd_on_key` called directly with the inputs of `t_irq.c`:
+  every value line is a line of the reference's `irq` output, the 255-code sweep and the E0 lines identical),
+  `onmse1` / `onmse2` (`mouse_on_event` with the inputs of `t_mhand1.c` / `t_mhand2.c`: output identical to the
+  reference's `mhand1` / `mhand2` files); each was broken once and failed.
+- *Runner* (`tools/refactor/testrun.py`): in the modular configuration a test that links a file also gets the
+  objects of phase-3 files that define a symbol the linked game objects import (the logic half follows its shell; the
+  manifest can name only what the reference has), and a phase-3 file can be named in `link=`.
+- *Checklist re-review* (`isrshared.py` now also reads the functions of `@modular` regions and counts the logic half
+  called from a handler root as part of that root; `inventory.py` falls back to the reference's map): the regenerated
+  `isr_shared.csv` has the same 107 rows (21 objects in CODE.1, 72 in CODE.2) with the same sizes, step classes and
+  main-side counts. Changed: the user names (`kbd_on_key`, `clock_on_tick`, `mouse_on_event`, `kbd_hot_key` instead
+  of the shells; the lists are cut at 8 names, so three main-side lists show another eighth name), and CODE.1
+  `g_sys_flags` (`DAT_00032b01`) has two handler-side writers (`kbd_on_key`, `kbd_hot_key`) instead of one. On the DOS
+  backend the logic runs in the same context as before (keyboard with interrupts off, timer before the chain, mouse
+  on the private stack inside the stub's save / restore), so every hazard of 5.8 stands as it was and none is new.
+- *Not done:* 3.2b / 3.3 (event queue, engine clock) are later steps; the shells are final for the DOS backend.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

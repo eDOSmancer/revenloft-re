@@ -1,5 +1,6 @@
 /* @modular CODE1 */
 extern volatile unsigned char g_kbd_held_keys[24];
+extern void clock_on_tick(void), kbd_on_key(int);   /* the logic halves: src/engine/input/hwevent.c */
 /* @fragment CODE1:m17f50:3 */
 #include "c1app.h"
 #include "c1eng.h"
@@ -23,6 +24,7 @@ extern volatile unsigned char g_kbd_held_keys[24];
 unsigned pf_ticks(void) { return g_ticks; }
 /* @modular CODE2 */
 extern unsigned char g_kbd_held_keys[12];
+extern void clock_on_tick(void), kbd_on_key(int);   /* the logic halves: src/engine/input/hwevent.c */
 /* @fragment CODE2:m40700:3 */
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -49,22 +51,21 @@ extern unsigned char g_kbd_held_keys[12];
 int pf_ticks(void) { return g_ticks; }
 /* @fragment CODE1:m17f50:4 */
 
-/* Timer interrupt (IRQ 0) handler: counts the tick, runs the application tick hook and chains to the
-   previous handler. */
+/* Timer interrupt (IRQ 0) handler, the hardware shell (step 3.2a): the tick itself (count, application tick hook)
+   is clock_on_tick (src/engine/input/hwevent.c); the shell chains to the previous handler on every tick. */
 void __interrupt __far irq_timer_handler(void)
 {
-    g_ticks++;
-    app_tick_hook();
+    clock_on_tick();
     (*g_irq_old_timer)();
 }
 /* @fragment CODE2:m40700:4 */
 
-/* Timer interrupt (IRQ0) handler: counts the tick, runs the per-tick game routine (clock_tick_hook) and chains to
-   the previous handler. */
+/* Timer interrupt (IRQ0) handler, the hardware shell (step 3.2a): the tick itself (count, the per-tick game routine
+   clock_tick_hook) is clock_on_tick (src/engine/input/hwevent.c); the shell chains to the previous handler on every
+   tick. */
 void __interrupt __far irq_timer_handler(void)
 {
-    g_ticks++;
-    clock_tick_hook();
+    clock_on_tick();
     (*g_irq_old_timer)();
 }
 /* @fragment CODE1:m17f50:5 */
@@ -172,11 +173,10 @@ int pf_key_is_down(int key)
 #include <conio.h>
 extern volatile unsigned char g_kbd_port61; extern unsigned char g_kbd_shift, g_kbd_space_flag, g_sys_flags;
 extern void _disable(void), _enable(void);
-/* Keyboard interrupt (IRQ 1) handler: reads the scan code from port 0x60 and acknowledges the keyboard
-   controller (port 0x61 strobe), tracks the shift / alt / ctrl state in g_kbd_shift, keeps the list of held
-   cursor-pad keys, and sets the pending key g_kbd_key. A key release (scan code > 0x80) of an ordinary key
-   makes the last cursor-pad key pending again. Alt-Q sets the quit flag, Esc the Esc flag and space the
-   space flag; F9 is dropped. Ends with the end-of-interrupt to the PIC (port 0x20). */
+/* Keyboard interrupt (IRQ 1) handler, the hardware shell (step 3.2a): reads the scan code from port 0x60 and
+   acknowledges the keyboard controller (port 0x61 strobe), then, with interrupts disabled, hands the byte to
+   kbd_on_key (src/engine/input/hwevent.c: shift state, held cursor-pad keys, pending key, Alt-Q / Esc / space
+   flags, F9 dropped). Ends with the end-of-interrupt to the PIC (port 0x20). */
 void __interrupt __far irq_keyboard_handler(void)
 {
     int scan;
@@ -189,33 +189,7 @@ void __interrupt __far irq_keyboard_handler(void)
     outp(0x61, g_kbd_port61 | 0x80);
     outp(0x61, g_kbd_port61);
     _disable();
-    if (scan > 0x80) {
-        scan &= 0x7f;
-        if (scan == SCAN_LSHIFT) g_kbd_shift &= ~KBD_SHIFT_LEFT;
-        else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~KBD_SHIFT_RIGHT;
-        else if (scan == SCAN_ALT) g_kbd_shift &= ~KBD_SHIFT_ALT;
-        else if (scan == SCAN_CTRL) g_kbd_shift &= ~KBD_SHIFT_CTRL;
-        else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) kbd_held_remove(scan);
-        else g_kbd_key = g_kbd_last_move_key;
-    } else {
-        if (scan == SCAN_LSHIFT) g_kbd_shift |= KBD_SHIFT_LEFT;
-        else if (scan == SCAN_RSHIFT) g_kbd_shift |= KBD_SHIFT_RIGHT;
-        else if (scan == SCAN_ALT) g_kbd_shift |= KBD_SHIFT_ALT;
-        else if (scan == SCAN_CTRL) g_kbd_shift |= KBD_SHIFT_CTRL;
-        else {
-            if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
-                kbd_held_add(scan);
-                g_kbd_last_move_key = scan;
-            }
-            g_kbd_key = scan;
-        }
-    }
-    if (g_kbd_key == SCAN_Q && (g_kbd_shift & KBD_SHIFT_ALT)) {
-        g_sys_flags |= SYS_FLAG_QUIT;
-        g_kbd_key = 0;
-    } else if (g_kbd_key == SCAN_F9) g_kbd_key = 0;
-    else if (g_kbd_key == SCAN_ESC) g_sys_flags |= SYS_FLAG_ESC;
-    else if (g_kbd_key == SCAN_SPACE) g_kbd_space_flag = 1;
+    kbd_on_key(scan);
     outp(0x20, 0x20);
     _enable();
 }
@@ -235,12 +209,9 @@ void kbd_empty_stub(void)
 }
 
 #undef g_kbd_held_count
-/* Keyboard interrupt (IRQ1) handler.  Reads the scan code from port 60h and acknowledges it on port 61h; a break
-   code (bit 7 set) clears a shift-state bit (left / right shift, alt, ctrl), removes a keypad key from the held list
-   or restores the last move key as the current key; a make code sets the shift bit or becomes the current key
-   (keypad keys 0x47..0x51 are also added to the held list).  Hot keys: Alt+Q sets the quit-request bit of
-   g_sys_flags (and the key is dropped), F9 is swallowed (key cleared), P requests the pause screen
-   (g_pause_requested), Space sets g_kbd_space_flag (acts like a mouse click).  Ends with the end-of-interrupt. */
+/* Keyboard interrupt (IRQ1) handler, the hardware shell (step 3.2a).  Reads the scan code from port 60h and
+   acknowledges it on port 61h, then, with interrupts disabled, hands it to kbd_on_key (src/engine/input/hwevent.c:
+   shift state, held keypad keys, current key, the hot keys Alt+Q, F9, P, Space).  Ends with the end-of-interrupt. */
 #include <conio.h>
 extern volatile unsigned char g_kbd_port61; extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags; extern volatile unsigned char g_kbd_space_flag;
 extern volatile short g_pause_requested;
@@ -257,41 +228,7 @@ void __interrupt __far irq_keyboard_handler(void)
     outp(PORT_KBD_CONTROL, g_kbd_port61 | 0x80);
     outp(PORT_KBD_CONTROL, g_kbd_port61);
     _disable();
-    if (scan > 0x80) {
-        scan &= 0x7f;
-        if (scan == SCAN_LSHIFT) g_kbd_shift &= ~KBD_SHIFT_LEFT;
-        else if (scan == SCAN_RSHIFT) g_kbd_shift &= ~KBD_SHIFT_RIGHT;
-        else if (scan == SCAN_ALT) g_kbd_shift &= ~KBD_SHIFT_ALT;
-        else if (scan == SCAN_CTRL) g_kbd_shift &= ~KBD_SHIFT_CTRL;
-        else if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) kbd_held_remove(scan);
-        else g_kbd_key = g_kbd_last_move_key;
-    } else {
-        if (scan == SCAN_LSHIFT) g_kbd_shift |= KBD_SHIFT_LEFT;
-        else if (scan == SCAN_RSHIFT) g_kbd_shift |= KBD_SHIFT_RIGHT;
-        else if (scan == SCAN_ALT) g_kbd_shift |= KBD_SHIFT_ALT;
-        else if (scan == SCAN_CTRL) g_kbd_shift |= KBD_SHIFT_CTRL;
-        else {
-            if (scan >= SCAN_KEYPAD_FIRST && scan <= SCAN_KEYPAD_LAST) {
-                kbd_held_add(scan);
-                g_kbd_last_move_key = scan;
-            }
-            g_kbd_key = scan;
-        }
-    }
-    if (g_kbd_key == SCAN_Q && (g_kbd_shift & KBD_SHIFT_ALT)) {
-        g_sys_flags |= 1;
-        g_kbd_key = 0;
-    } else if (g_kbd_key == SCAN_F9) {
-        g_kbd_key = 0;
-        outp(PORT_PIC_COMMAND, PIC_EOI);
-        _enable();
-        return;
-    } else if (g_kbd_key == SCAN_P) {
-        g_pause_requested = 1;
-        outp(PORT_PIC_COMMAND, PIC_EOI);
-        _enable();
-        return;
-    } else if (g_kbd_key == SCAN_SPACE) g_kbd_space_flag = 1;
+    kbd_on_key(scan);
     outp(PORT_PIC_COMMAND, PIC_EOI);
     _enable();
 }

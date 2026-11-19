@@ -164,6 +164,7 @@ c    decal    src/engine/view/decal.c                      -3s -ot -d2 -oe -s -w
 c    frame    src/engine/view/frame.c                      -3s -ox -oe -oa -ot -w0
 c    sky      src/engine/view/sky.c                        -3s -ot -d2 -oe -s -w0
 c    sprites  src/engine/view/sprites.c                    -3s -ot -d2 -oe -s -w0
+c    hwevent  src/engine/input/hwevent.c                   -3s -ox -oe -ot -w0
 c    clock2   src/game/clock/clock.c                       -3s -ox -oe -oa -ot -w0
 c    combat   src/game/combat/combat.c                     -3s -ox -oe -oa -ot -w0
 c    missile  src/game/combat/missile.c                    -3s -ox -oe -oa -ot -w0

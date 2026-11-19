@@ -17,6 +17,9 @@ irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform
 mcb       1,2   engine/gfx/x86/t_mcb.c      link=fix/fire_mcb.asm,src/engine/gfx/x86/misc.asm,src/platform/dos/mouse_cb.asm stubs
 irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
 irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=hw slow timeout=40
+onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c modular-only
+onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
+onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs modular-only
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
 chars1    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
 chars2    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars2.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
