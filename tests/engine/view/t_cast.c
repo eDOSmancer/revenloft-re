@@ -47,7 +47,8 @@
    height of the frame into g_pad_0005bf34, which the database calls four unreferenced bytes; view_pick_wall_point
    stores the "no row" value as a 16-bit 0xffff into an int result (the upper half keeps the caller's value);
    a ray leaving through the right map edge continues in the next row (no column bound).
-   covers: view_cast view_draw_walls view_pick_wall_point pf_video_set_plane_mask view_hit_column_height fixed_mul_frac fixed_mul_trig */
+   covers: view_cast view_draw_walls view_pick_wall_point pf_video_set_plane_mask view_hit_column_height fixed_mul_frac fixed_mul_trig LAB_00042620
+   (LAB_00042620: the local routines of raycast.asm ahead of its first public symbol - hit routines, scalers) */
 #include <stdio.h>
 #include <string.h>
 #include <conio.h>
