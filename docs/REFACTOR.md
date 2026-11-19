@@ -2182,6 +2182,15 @@ ordinary data again.
   initialised globals; after the merge of 3.7, its bit set `g_view_cast_cells` (castcell.asm) is `_BSS` instead of
   code.  No function's code changed apart from relocation targets (gate b: equivalent; no allow-list
   line); `_BSS` of both programs moves by 16 bytes, the new data objects are listed by gate b.
+- *After the merge of 3.6 / 3.7 / 3.9c.* Defects renumbered B160 - B163 (3.7 / 3.9c used B154 - B159; the scaler's
+  uninitialised accumulator is their B154).  3.7's `g_view_cast_cells` is `_BSS`; its `view_fk.c` padding (kept the
+  paragraph-rounded dump size equal) is gone; its pin of the scaler's stack slot in the cast fake replaces 3.9z's
+  column zeroing.  Gate b compares the code of an assembler object ahead of its first public symbol as
+  LAB_<object> (the 3.7 change of the a42620 hit routines got its allow-list line `LAB_00042620 3.7 cast`).  For 3.9c:
+  a data object that moves as a whole (the IMPL=c code object past 0x40000) passes gate b now - the three unlinked C
+  references (view_cast, view_draw_walls, view_draw_scaled_sprite) are no longer blocked by the gate (not linked here).
+  The perturbation in the data spine skips cuts that would separate a pair of adjacent.txt (it once sat between the
+  B163 pair and gate b caught it).
 - *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
   those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap
   blocks without their pointers, since 3.9a).  Not covered by the perturbation: the order of objects inside one module's
