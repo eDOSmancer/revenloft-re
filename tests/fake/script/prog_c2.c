@@ -39,14 +39,21 @@ static void dump(void)
 /* resource group g (sys_init opens RES0..RES10 as groups 0..10): every entry made resident by the game's own
    res_load(idx, g), then a line per entry: type and CRC of the block it holds (length from the C library's
    heap header behind the allocator's 10-byte header, minus 16: no padding byte counted); an entry the game had not
-   loaded itself is released again by its res_release (all of a group do not fit in memory).  Entries whose blocks hold
-   pointers have CRCs that depend on the heap layout: valid while the code is byte-identical (phases 1 - 2). */
+   loaded itself is released again by its res_release (all of a group do not fit in memory).  The CRC does not depend on
+   where the heap lies: a font block (type 2) starts with a pointer to its glyph sprite set, so its CRC is that of the
+   block from byte 4 (the width table) continued over the sprite set it points to (the only block type that holds a
+   pointer: sprite sets, sound, music and packed blocks are plain data). */
 struct fk_rec { unsigned short type : 4, locked : 1; unsigned char loaded; unsigned short used; unsigned char *data; };
 struct fk_grp { int fh, nloaded, n; struct fk_rec *rec; };
 extern struct fk_grp *g_res_groups; extern void res_load(int, int), res_release(int, int);
+static unsigned long block_size(unsigned char *p)      /* the bytes of a mem_alloc block (heap headers, see above) */
+{
+    unsigned long z = p ? (*(unsigned long *)(p - 14) & ~1UL) : 0;
+    return z > 30 ? z - 30 : 0;
+}
 static void resources(int g)
 {
-    int k, was_loaded; unsigned long all = 0, z; struct fk_rec *r; FILE *f;
+    int k, was_loaded; unsigned long all = 0, z, c; struct fk_rec *r; FILE *f;
     for (k = 0; k < g_res_groups[g].n; k++) {
         was_loaded = g_res_groups[g].rec[k].loaded; fk_auto_keys = 0;
         if (!was_loaded) {                      /* an unused slot of the offset table: the game would stop ("non-resource") */
@@ -55,9 +62,12 @@ static void resources(int g)
             if (magic != 0x4845) { fk_out("res %d.%d no resource (offset %lx)", g, k, off); continue; }
         }
         res_load(k, g); r = &g_res_groups[g].rec[k];
-        z = r->data ? (*(unsigned long *)(r->data - 14) & ~1UL) : 0; z = z > 30 ? z - 30 : 0;
+        z = block_size(r->data);
+        if (!r->data) c = 0;
+        else if (r->type == 2 && z >= 4) { unsigned char *set = *(unsigned char **)r->data; c = crc(0, r->data + 4, z - 4); if (set) c = crc(c, set, block_size(set)); }
+        else c = crc(0, r->data, z);
         f = fopen("DUMP.TXT", "a");
-        if (f) { fprintf(f, "res %d.%d type %d crc %08lx (%lu)\n", g, k, r->type, r->data ? crc(0, r->data, z) : 0UL, z); fclose(f); }
+        if (f) { fprintf(f, "res %d.%d type %d crc %08lx (%lu)\n", g, k, r->type, c, z); fclose(f); }
         all = crc(all, (unsigned char *)&z, 4);
         if (!was_loaded) res_release(k, g);     /* released again (by the game's own function): memory stays free */
     }

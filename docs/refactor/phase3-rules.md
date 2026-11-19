@@ -160,12 +160,10 @@ run against both.
 - **Tests.** `make test IMPL=c` (testrun.py `--impl=c`) runs the suite on the objects of `build/modular-c`: a unit
   test that links an assembler file also links the C references of its routines, so the test's `covers:` routines
   run as C; integration tests relink the IMPL=c program. The expected files are the same (no goldens from IMPL=c);
-  verdicts go to `build/test/results-modular-c.json`. Known artefact: the expected file of the integration test
-  `res1` holds the CRC of each font block, whose first dword is a heap pointer; the IMPL=c program is larger, and
-  with all C references linked its heap blocks lie 8 KB higher, so res1 reports the 15 font lines of group 0 as
-  DIFF (the CRC deltas solve to an xor of 0x2000 / 0xe000 in bytes 0..3 of the block, nothing else; each C file
-  alone passes res1). It is not a behaviour difference; the fix is a res1 that hashes what the pointer points to
-  (a change of the shared fake tests/fake/irq/irq_c2.c and of res1's local expected file, not made in 3.9a).
+  verdicts go to `build/test/results-modular-c.json`. The integration results must not depend on where the heap
+  lies (the IMPL=c program is larger; with all C references linked its heap blocks lie 8 KB higher): the `res`
+  listing of `tests/fake/script/prog_c2.c` hashes a font block (whose first dword is a heap pointer) without the
+  pointer and continues over the sprite set it points to, and `relink.py` drops the CRC of the whole data segment.
 - **The procedure** for a routine: (1) find its tests (`covers:`), green on the reference; extend them (reference
   first, rule 1) where a branch of the routine is not taken or where the C version could differ unseen (a state
   the routine leaves: registers callers depend on, VGA registers, static data, its own patched code); (2) write the

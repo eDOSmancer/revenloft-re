@@ -1126,7 +1126,7 @@ delivered at the key peek `FUN_00040b40`: the inventory loop polls only the keyb
 function of the game (`names/*.csv` kind func, minus the fakes) by INT 3 and installs a DPMI exception-3 handler
 (int 31h 0203h) that records the function, restores the byte and resumes it - one trap per function, so the run is
 the same run: its result equals the normal run's except the CRC of the whole data segment (which contains the
-fakes' tables; for `res1` also block CRCs that hold heap pointers). It is exact for C functions that ran; it does
+fakes' tables). It is exact for C functions that ran; it does
 not see assembler routines, static functions, or code that ran before the C library's initialisers.
 
 | test | script | per run | functions that ran | what it pins / found |
@@ -1760,7 +1760,9 @@ turned out an equivalent mutant, replaced by another fault).  Default configurat
 empty allow-list, 148 tests ok, coverage gate OK.  IMPL=c: gate b PASS (6 + 12 allowed), 147 of 148 tests ok; res1
 DIFFs in the 15 font lines of group 0 only because their CRC includes a heap pointer that lies 8 KB higher in the
 larger IMPL=c program (solved from the CRC deltas: xor 0x2000 / 0xe000 in bytes 0..3; every C file alone passes
-res1) - to be fixed in res1 / tests/fake/irq/irq_c2.c (hash the pointed-to sprite set), not done here.  Not in
+res1) - fixed at the merge into refactor-int: the harness tests/fake/script/prog_c2.c hashes a font block without
+the pointer and then the sprite set it points to (res1's local expected file regenerated from the reference: only
+the 15 type-2 lines changed).  Not in
 3.9a: mode X (vga_modex.asm), ray caster / floor / scaled sprite, AIL, mouse callback stubs, gfx_set_colour_map
 (tested by remap; trivial, left for the mode-X part).  Original defects noted: B147, B148 (B124, found by the tests of the phase-3 round, is the third).
 
@@ -1941,7 +1943,8 @@ how many vectors it takes before a deliberate fault in the C unpacker is caught 
   polling fakes cannot reach them); a real encounter (the moved monster does not hit back within 120 iterations:
   not read why); dialogue `FUN_00026524` (argument range unknown); CODE.1 creation paths other than chars1's;
   the request log of the sound entry points; the sample level file's automap difference (5.6) is not explained.
-  The `res` CRCs include heap pointers inside some loaded blocks: valid while the code is byte-identical.
+  The `res` CRCs included the heap pointer of the font blocks (valid while the code was byte-identical); since the
+  3.9a merge a font block is hashed without it, through the sprite set it points to.
 - **Unit test mechanism**: in `make test` (0.7): 18 test runs in two sessions per program, 22 s, all bound; a class 2
   test in CODE.2 with other modules' state as data stubs (`t_drop.c`). Not tried: a test linking several large
   modules. `init=` is exercised by test `init` (phase 1).
