@@ -27,7 +27,7 @@ extern unsigned char g_portrait_dirty[];
 #include "chars.h"
 #include "dice.h"
 #include "world.h"
-int rand(void);
+int rng_next(void);
 #define g_member0_flags (g_party[0].status)
 #define PARTY_BYTES ((char *)&g_party)
 #define g_member0_hp (*(short *)((char *)&g_party + 28)) /* STANDIN: view, g_party + 0x1c */
@@ -112,7 +112,7 @@ void advance_drain_level_hp(int member, int class_code, int old_level)
 #define STATUS_BASE ((char *)&g_member0_flags)
 #define HP_BASE ((char *)&g_member0_hp)
 #define LEVEL_BASE ((char *)&g_member0_level)
-int rand(void);
+int rng_next(void);
 int sprintf(char *, const char *, ...);
 /* the high byte of the member status word (bit 0x100 and up) */
 struct status_hi { unsigned char possessed_held : 2, ailments : 3, state_2000 : 1, dead : 1, gone : 1; };
@@ -138,11 +138,11 @@ void advance_drain_level(int member)
     int class_slot, old_level;
     if (PARTY_S8(0x16, member * MEMBER_SIZE) == CLASS_NONE) class_slot = 0;
     else if (PARTY_S8(0x17, member * MEMBER_SIZE) == CLASS_NONE) {
-        class_slot = (unsigned)rand() * 2 >> 15;
+        class_slot = (unsigned)rng_next() * 2 >> 15;
         if (LEVEL1 > LEVEL0) class_slot = 1;
         if (LEVEL0 > LEVEL1) class_slot = 0;
     } else {
-        class_slot = (unsigned)rand() * 3 >> 15;
+        class_slot = (unsigned)rng_next() * 3 >> 15;
         if (LEVEL2 > LEVEL0 && LEVEL2 > LEVEL1) class_slot = 2;
         if (LEVEL1 > LEVEL0 && LEVEL1 > LEVEL2) class_slot = 1;
         if (LEVEL0 > LEVEL1 && LEVEL0 > LEVEL2) class_slot = 0;

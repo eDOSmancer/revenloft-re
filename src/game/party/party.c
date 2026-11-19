@@ -46,8 +46,8 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 #undef pf_ticks
-int rand(void);
-int rand(void);
+int rng_next(void);
+int rng_next(void);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g_party)
 extern void *mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char), dialogue_expand_alternatives(unsigned char *, char *, int);
@@ -57,7 +57,7 @@ extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogu
 
 #undef M000718e0_iO
 #include "chars.h"
-int rand(void);
+int rng_next(void);
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
 
 #define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * MEMBER_SIZE))
@@ -65,7 +65,7 @@ int rand(void);
 int party_random_able_member(void)
 {
     int member, start;
-    start = ((unsigned)rand() << 2) >> 15;
+    start = ((unsigned)rng_next() << 2) >> 15;
     member = start;
     do {
         if (!(CH10(member) & 0x80) && !(CH10(member) & 0xf240)) break;
@@ -134,7 +134,7 @@ extern int g_quest_flags[8];
 extern int g_quest_flags[8];
 #define FLAG(n) ((g_quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
 #define SETF(n) (g_quest_flags[(n) / 32] |= 1 << (n) % 32)
-#define RND(n) ((unsigned)(rand() * (n)) >> 15)
+#define RND(n) ((unsigned)(rng_next() * (n)) >> 15)
 /* @fragment CODE2:m2c0c0:10 */
 
 #undef FLAG
@@ -217,9 +217,9 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #undef clock_game_ticks
 #undef res_get
 #include "world.h"
-int rand(void);
+int rng_next(void);
 extern unsigned g_time_of_day; extern unsigned g_level;
-int rand(void);
+int rng_next(void);
 #include "world.h"
 #define res_get ((void *(*)(int, int))res_get)
 /* @fragment CODE2:m2c0c0:21 */

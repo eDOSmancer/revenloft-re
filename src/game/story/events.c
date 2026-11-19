@@ -62,14 +62,14 @@ int quest_flag_test(int i) { return (g_quest_flags[i / 32] & (1 << (i % 32))) >>
 /* @modular CODE2 */
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-int rand(void);
-int rand(void);
+int rng_next(void);
+int rng_next(void);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g_party)
 void hud_party_say(int member, int string_no);
 #undef M000718e0_iO
 #include "chars.h"
-int rand(void);
+int rng_next(void);
 int party_random_able_member(void);
 #include "records.h"
 #define M000718e0_iO ((struct party_member *)&g_party)
@@ -116,7 +116,7 @@ extern int party_has_item(int), party_find_npc(char *);
 
 #define FLAG(n) ((g_quest_flags[(n) / 32] & 1 << (n) % 32) >> (n) % 32)
 #define SETF(n) (g_quest_flags[(n) / 32] |= 1 << (n) % 32)
-#define RND(n) ((unsigned)(rand() * (n)) >> 15)
+#define RND(n) ((unsigned)(rng_next() * (n)) >> 15)
 /* Handles the pending story event id (g_pending_story_event): a big switch that makes the party comment on the place,
    sets quest flags and triggers visions. */
 void story_event_dispatch(void)
@@ -434,7 +434,7 @@ void story_event_dispatch(void)
         story_party_remark(-1, 33, 135, -1, -1, -1, -1, -1, -1);
         break;
     case 96:
-        story_party_remark(96, 19, 110, 33, ((unsigned)((r = rand()) * 2) >> 15) + 0x6f, -1, -1, -1, -1); /* STANDIN: named rand() result (one more tie conflict) */
+        story_party_remark(96, 19, 110, 33, ((unsigned)((r = rng_next()) * 2) >> 15) + 0x6f, -1, -1, -1, -1); /* STANDIN: named rng_next() result (one more tie conflict) */
         break;
     case 97:
         story_party_remark(97, 33, RND(2) + 0x6f, -1, -1, -1, -1, -1, -1);

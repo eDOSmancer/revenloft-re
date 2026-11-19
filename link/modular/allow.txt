@@ -18,3 +18,42 @@
 # A listed function may differ from the reference or be missing in the modular build; a listed data symbol may
 # differ or move.  An entry whose symbol is still equivalent is reported by lediff (informational).
 # Entries are only added, in the commit that changes the function; keep the file sorted by step, then by name.
+CODE1:chargen_step_review 3.4 chgen6
+CODE1:dice_roll 3.4 dice1,roll1
+CODE1:rng_seed_from_ticks 3.4 mlib1,gfx
+CODE2:advance_drain_level 3.4 comb
+CODE2:automap_draw_screen_frame 3.4 amap3
+CODE2:automap_redraw_page 3.4 amap3
+CODE2:combat_monster_attack 3.4 comb2
+CODE2:dialogue_speak_answer 3.4 dlg2
+CODE2:dice_roll 3.4 dice
+CODE2:front_manual_word_check 3.4 fmw
+CODE2:gfx_wipe_random_rows 3.4 comb2
+CODE2:inventory_describe_item 3.4 inv1
+CODE2:inventory_draw_title_bar 3.4 inv1
+CODE2:item_use_hand 3.4 items3
+CODE2:missile_launch 3.4 spl2
+CODE2:mon_pick_heading 3.4 mon1
+CODE2:mon_respawn_random_cell 3.4 comb
+CODE2:mon_snap_to_grid 3.4 inter
+CODE2:mon_think 3.4 mon1
+CODE2:mon_think_type15_static 3.4 mon1
+CODE2:mon_think_type8_stalker 3.4 mon1
+CODE2:mon_wander_next_target 3.4 mon1
+CODE2:options_draw_background 3.4 opts1
+CODE2:party_random_able_member 3.4 party2
+CODE2:rest_party 3.4 rest1
+CODE2:rng_seed_from_ticks 3.4 mlib1,gfx
+CODE2:save_draw_slot_screen 3.4 svgame1
+CODE2:script_step 3.4 dlg2
+CODE2:sky_hourly_update 3.4 shade
+CODE2:snd_start_area_music 3.4 misc2c
+CODE2:snd_update_ambient 3.4 hud2
+CODE2:spell_ray_fan 3.4 spl2
+CODE2:story_event_dispatch 3.4 story1
+CODE2:story_possessed_speaks 3.4 lev1
+CODE2:ui_confirm_dialogue 3.4 ui1
+CODE2:ui_draw_stone_frame 3.4 hud2
+CODE2:view_collect_missiles 3.4 vcol
+CODE2:view_collect_monsters 3.4 vcol
+CODE2:view_draw_sky 3.4 shade

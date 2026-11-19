@@ -193,7 +193,7 @@ void level_save_work(int level_no)
    voice 0x32 + n) is said through hud_party_say and the 0x40 bit is set again.
    STANDIN: "{ r = 0; goto roll; }" in the first branch keeps the original je/jmp pair; a bare goto would be
    folded into the test. */
-int rand(void);
+int rng_next(void);
 extern int quest_flag_test(int); extern void hud_party_say(int, int);
 extern unsigned char g_party[];
 #define g_member0_flags (*(unsigned short *)((char *)&g_party + 16)) /* STANDIN: view, g_party + 0x10 */
@@ -212,7 +212,7 @@ void story_possessed_speaks(void)
             }
             continue;
         roll:
-            voice = (unsigned)(rand() * 4) >> 15;
+            voice = (unsigned)(rng_next() * 4) >> 15;
             g_speech_voice = voice + 0x32;
             hud_party_say(member, voice + 0x15f);
             MEMBER_FLAGS_AT(member_off) |= MEMBER_STATE_0040;

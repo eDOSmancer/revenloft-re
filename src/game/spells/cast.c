@@ -1087,7 +1087,7 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
     g_opt_step_movement = 0;
     for (angle = angle_first; ; angle++) { if (angle > angle_last) break; { /* STANDIN: exit test as angle break (block order: do-loop zero in EDI) */
         int blocked; union fixed16 pos_y; /* STANDIN: block-scoped (late ids: slot order) */
-        face_frame = rand(); /* STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register */
+        face_frame = rng_next(); /* STANDIN: face_frame built in two statements: the hoisted (face_frame & 7) << 6 is computed in face_frame's register */
         face_frame = (unsigned)face_frame * 3 >> 15;
         heading = g_party_facing + angle;
         while (heading < 0) heading += DEG_360;
@@ -1131,7 +1131,7 @@ void spell_ray_fan(int angle_first, int angle_last, int range, int damage, int i
                 MISSILES_VIEW[rec].cell = cell_index;
                 MISSILES_VIEW[rec].type = kind;
                 MISSILES_VIEW[rec].frame = face_frame;
-                if (kind == 8) MISSILES_VIEW[rec].frame = (unsigned)rand() * 3 >> 15;
+                if (kind == 8) MISSILES_VIEW[rec].frame = (unsigned)rng_next() * 3 >> 15;
                 g_missile_count++;
                 for (mon = 0; mon <= g_level_header.n_monsters; mon++) {
                     if (!(MONSTERS_VIEW[mon].flags & MONSTER_ABSENT) && MONSTERS_VIEW[mon].cell == cell_index && (MONSTERS_VIEW[mon].flags & MONSTER_HUNTING) && MONSTERS_VIEW[mon].hp != 0) {

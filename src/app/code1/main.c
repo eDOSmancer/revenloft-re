@@ -87,7 +87,7 @@ extern void gfx_set_draw_page(int), res_sprite_free(void *);
 #undef gfx_draw_image
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
-extern unsigned pf_ticks(void); void srand(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
+extern unsigned pf_ticks(void); void rng_seed(unsigned); extern void pf_video_fill_rect(int, int, int, int, int);
 extern void res_sprite_free(void *);
 extern void cursor_flip_page(int);
 #undef gfx_set_draw_page

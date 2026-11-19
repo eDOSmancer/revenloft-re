@@ -110,7 +110,7 @@ void mon_snap_to_grid(void)
         row = MON_ROW(mon);
         col = MON_COL(mon);
         if (move_can_stand_at(row, col, mon) == 0) {
-            mon_grid_step_vector(mon, (unsigned)(rand() * 8) >> 15, &row, &col);
+            mon_grid_step_vector(mon, (unsigned)(rng_next() * 8) >> 15, &row, &col);
             row += MON_ROW(mon);
             col += MON_COL(mon);
             if (move_can_stand_at(row, col, mon) == 0) { mon_respawn_random_cell(mon); continue; }

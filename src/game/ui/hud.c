@@ -81,11 +81,11 @@ void hud_msg_expire(void)
 }
 /* @modular CODE2 */
 #undef pf_ticks
-int rand(void);
+int rng_next(void);
 void res_string_get(unsigned char *buf, int string_no);
 /* @fragment CODE2:m2c0c0:7 */
 
-int rand(void);
+int rng_next(void);
 extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
 extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
@@ -108,19 +108,19 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
     gfx_draw_res_clip(0, x + (w - 0x40) / 2, y - 0x20, g_res_base_hud + 0x2a, 0);
     gfx_draw_res_clip(1, x + (w - 0x40) / 2, y + h, g_res_base_hud + 0x2a, 0);
     gfx_draw_res_clip(0, x + w, (h - 0x50) / 2 + y, g_res_base_hud + 0x2b, 0);
-    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 9, x - 0x10, y + j, g_res_base_hud + 0x29, 0);
+    for (j = 0; j < h; j += 8) gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 9, x - 0x10, y + j, g_res_base_hud + 0x29, 0);
     for (j = 0; j < (h - 0x50) / 2; j += 8) {
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 5, x + w, y + j, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 5, x + w, y + h - 8 - j, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + j, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 5, x + w, y + h - 8 - j, g_res_base_hud + 0x29, 0);
     }
     for (i = 0; i < (w - 0x40) / 2; i += 0x10) {
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xc, x + i, y - 8, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xe, x + i, y + h, g_res_base_hud + 0x29, 0);
-        gfx_draw_res_clip(((unsigned)rand() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xc, x + i, y - 8, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xc, x + w - 0x10 - i, y - 8, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xe, x + i, y + h, g_res_base_hud + 0x29, 0);
+        gfx_draw_res_clip(((unsigned)rng_next() * 2 >> 15) + 0xe, x + w - 0x10 - i, y + h, g_res_base_hud + 0x29, 0);
     }
     for (i = 0; i < w; i += 0x10)
-        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rand() * 4 >> 15, x + i, y + j, g_res_base_hud + 0x29, 0);
+        for (j = 0; j < h; j += 8) gfx_draw_res_clip((unsigned)rng_next() * 4 >> 15, x + i, y + j, g_res_base_hud + 0x29, 0);
     pagestack_pop();
 }
 
@@ -172,7 +172,7 @@ void hud_party_say(int member, int string_no)
 /* @modular CODE2 */
 #undef M000718e0_iO
 #include "chars.h"
-int rand(void);
+int rng_next(void);
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
 #define CH10(k) (*(unsigned short *)((char *)&M000718f0_hO + (k) * MEMBER_SIZE))
 #undef CH10
@@ -277,9 +277,9 @@ void hud_draw_hand_button(int i, int h, int st)
 #undef res_get
 #undef CH
 #include "world.h"
-int rand(void);
+int rng_next(void);
 extern unsigned g_time_of_day; extern unsigned g_level;
-int rand(void);
+int rng_next(void);
 #include "world.h"
 #define res_get ((void *(*)(int, int))res_get)
 #undef res_get

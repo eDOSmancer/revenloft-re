@@ -753,7 +753,7 @@ extern void cine_play(int);
 extern int party_has_item(int), quest_flag_test(int); extern unsigned pf_ticks(void);
 #define SCRIPT script_words
 #define SCRIPT_PC g_dialogue_pc
-#define RND(n) ((unsigned)((n) * rand()) >> 15)
+#define RND(n) ((unsigned)((n) * rng_next()) >> 15)
 int script_step(void)
 {
     int count; int tmp; unsigned short word; int k;
@@ -929,7 +929,7 @@ extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *
    or in state 0x40; the choice cycles through the party from a random start), show the party panel with the others greyed
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
-int rand(void); void *memset(void *, int, unsigned);
+int rng_next(void); void *memset(void *, int, unsigned);
 extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
@@ -938,7 +938,7 @@ extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int
 void dialogue_speak_answer(int answer)
 {
     int roll, k, speaker;
-    roll = (unsigned)(rand() * 6) >> 15;
+    roll = (unsigned)(rng_next() * 6) >> 15;
     for (k = 0, speaker = 0; k < roll + 4; k++) {
         if (!(party_records[k % PARTY_SIZE].status & (MEMBER_GONE | MEMBER_DEAD | MEMBER_PARALYSED | MEMBER_STATE_0040))) speaker = k;
     }
