@@ -20,6 +20,9 @@ irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform
 onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c modular-only
 onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
 onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs modular-only
+kbdev     1,2   engine/core/t_kbdev.c     link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/core/sys.c stubs timeout=60
+kbdev2    2     game/ui/t_kbdev2.c        link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,src/game/party/movement.c,src/game/story/events.c,src/game/ui/hud.c,src/core/dice.c,src/res/strings.c,src/game/party/party.c,src/game/clock/clock.c,src/game/level/rules.c,src/app/code2/main.c,src/engine/view/frame.c stubs timeout=60
+swift2    2     engine/input/t_swift2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c,fix/adj_irq.asm,src/platform/dos/irq.c stubs
 # integration: the relinked game with fake platform modules (tools/refactor/relink.py; needs GAMEDIR and GAMEISO)
 chars1    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars1.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60
 chars2    1     program           replace=src/platform/dos/irq.c,src/platform/dos/mouse.c fakes=fake/irq/irq_c1.c,fake/mouse/mouse_c1.c,fake/script/script.c,fake/script/fire.asm,fake/script/cover.asm script=integ/chars2.txt clear=CHARS exit=0a files=CHARS runs=2 data timeout=60

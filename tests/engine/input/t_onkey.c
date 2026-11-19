@@ -26,7 +26,12 @@ static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }
 void gfx_set_mode(int m) { m = m; }  int mouse_reset(void) { return 0; }
 
-#define key kbd_on_key
+static void key(int sc)                     /* the byte, then a key read: from step 3.2b kbd_on_key posts its requests (axis, sense,
+                                               pause, quit bits, Space latch) and the main side's key readers apply them (as in t_irq.c) */
+{
+    kbd_on_key(sc);
+    (void)pf_shift_state(0);
+}
 int main(void)
 {
     int k, t0;

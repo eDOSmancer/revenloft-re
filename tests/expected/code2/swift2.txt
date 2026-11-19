@@ -1,0 +1,18 @@
+# swift2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c9d2b722ca61
+y forward (mask 1000 y -2000 x 0 z 0): held 48 | count=1 key=48 last=48 intent=3,-1 8down=1
+y forward again (mask 1000 y -1500 x 0 z 0): held 48 | count=1 key=48 last=48 intent=3,-1 8down=1
+y centre (mask 1000 y 0 x 0 z 0): held | count=0 key=00 last=00 intent=3,-1 8down=0
+y back (mask 1000 y 2000 x 0 z 0): held 50 | count=1 key=50 last=50 intent=0,1 8down=0
+y just inside the dead zone (mask 1000 y 1000 x 0 z 0): held | count=0 key=00 last=00 intent=0,1 8down=0
+y just outside (mask 1000 y -1001 x 0 z 0): held 48 | count=1 key=48 last=48 intent=3,-1 8down=1
+z left (Home) (mask 4000 y 0 x 0 z 2000): held 48 47 | count=2 key=47 last=47 intent=1,-1 8down=1
+z right (PgUp) (mask 4000 y 0 x 0 z -2000): held 48 49 | count=2 key=49 last=49 intent=1,1 8down=1
+x (End): no intent (mask 2000 y 0 x 2000 z 0): held 48 49 4f | count=3 key=4f last=4f intent=-1,1 8down=1
+x (PgDn): no intent (mask 2000 y 0 x -2000 z 0): held 48 49 51 | count=3 key=51 last=51 intent=-1,1 8down=1
+x centre (mask 2000 y 0 x 0 z 0): held 48 49 | count=2 key=49 last=49 intent=-1,1 8down=1
+all three axes (mask 7000 y -3000 x 3000 z 3000): held 48 47 4f | count=3 key=4f last=4f intent=1,-1 8down=1
+y and z centred, x held (mask 5000 y 0 x 3000 z 0): held 4f | count=1 key=4f last=4f intent=1,-1 8down=0
+all centred (mask 7000 y 0 x 0 z 0): held | count=0 key=00 last=00 intent=1,-1 8down=0
+no axis bit (mask 80 y -3000 x -3000 z -3000): held | count=0 key=00 last=00 intent=1,-1 8down=0
+buttons only (mask 2 y -3000 x -3000 z -3000): held | count=0 key=00 last=00 intent=1,-1 8down=0
+PASSED

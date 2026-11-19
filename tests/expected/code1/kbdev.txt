@@ -1,0 +1,54 @@
+# kbdev CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver af214a30605a
+-- pf_key_peek: one press or release per idle poll
+peek -> 41 | key=1e last=00 shift=0 held=0 sys=00 busy=0 | I1:1e
+peek -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=0 | I2:9e
+peek -> 148 | key=48 last=48 shift=0 held=1 sys=00 busy=0 | I3:48
+peek -> 14b | key=4b last=4b shift=0 held=2 sys=00 busy=0 | I4:4b
+peek -> 148 | key=48 last=48 shift=0 held=1 sys=00 busy=0 | I5:cb
+peek -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=0 | I6:c8
+peek -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=0 |
+peek, then the Space latch -> 20 | key=39 last=00 shift=0 held=0 sys=00 busy=1 | I1:39 space=1
+peek, then the Space latch -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 | I2:b9 space=0
+peek, then the Space latch -> 50 | key=19 last=00 shift=0 held=0 sys=00 busy=1 | I3:19 space=0
+peek, then the Space latch -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 | I4:99 space=0
+peek, then the Space latch -> 1b | key=01 last=00 shift=0 held=0 sys=02 busy=1 | I5:01 space=0
+peek, then the Space latch -> 0 | key=00 last=00 shift=0 held=0 sys=02 busy=1 | I6:81 space=0
+peek, then the Space latch -> 0 | key=00 last=00 shift=0 held=0 sys=02 busy=1 | space=0
+-- pf_key_pending until a key, pf_key_get waiting for one
+pending -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 |
+pending -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 |
+pending -> 1 | key=50 last=50 shift=0 held=1 sys=00 busy=1 | I3:50
+get -> 150 | key=00 last=50 shift=0 held=1 sys=00 busy=1 |
+pending -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 | I4:d0
+get -> 53 | key=00 last=00 shift=1 held=0 sys=00 busy=1 | I6:2a I8:1f
+peek -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 | I9:9f I9:aa
+get -> 20 | key=00 last=49 shift=0 held=1 sys=00 busy=1 | I2:49 I2:39
+then the latch -> 0 | key=00 last=49 shift=0 held=1 sys=00 busy=1 | space=1
+get -> 54 | key=00 last=00 shift=0 held=0 sys=00 busy=1 | I4:c9 I5:b9 I7:43 I8:14
+get -> ffffffff | key=00 last=00 shift=0 held=0 sys=00 busy=1 | stuck
+pending -> ffffffff | key=00 last=00 shift=0 held=0 sys=00 busy=1 | stuck
+-- sys_poll_quit: Alt+Q at the idle hook
+poll, prompt busy -> 0 | key=00 last=00 shift=4 held=0 sys=01 busy=1 | I1:38 I1:10
+poll, prompt busy -> 0 | key=00 last=00 shift=4 held=0 sys=01 busy=1 | I2:90
+poll, prompt busy -> 0 | key=00 last=00 shift=0 held=0 sys=01 busy=1 | I3:b8
+poll, prompt busy -> 0 | key=00 last=00 shift=0 held=0 sys=01 busy=1 |
+poll, quit disabled -> 0 | key=00 last=00 shift=4 held=0 sys=81 busy=0 | I1:38 I1:10
+poll, quit disabled -> 0 | key=00 last=00 shift=4 held=0 sys=81 busy=0 | I2:90
+poll, quit disabled -> 0 | key=00 last=00 shift=0 held=0 sys=81 busy=0 | I3:b8
+poll, quit disabled -> 0 | key=00 last=00 shift=0 held=0 sys=81 busy=0 |
+poll, Esc -> 0 | key=01 last=00 shift=0 held=0 sys=00 busy=1 | I1:01 finish_and_exit(10)
+poll, Esc -> 0 | key=00 last=00 shift=0 held=0 sys=00 busy=1 | I2:81
+poll, Esc -> 0 | key=39 last=00 shift=0 held=0 sys=00 busy=1 | I3:39
+poll, Esc -> 0 | key=39 last=00 shift=0 held=0 sys=00 busy=1 |
+-- kbd_restore_last_key / kbd_clear_held after the handler
+peek -> 148 | key=48 last=48 shift=0 held=1 sys=00 busy=1 | I1:48
+peek -> 20 | key=39 last=48 shift=0 held=1 sys=00 busy=1 | I2:39
+restore -> 0 | key=48 last=48 shift=0 held=1 sys=00 busy=1 |
+then the latch -> 0 | key=48 last=48 shift=0 held=1 sys=00 busy=1 | space=0
+peek -> 148 | key=48 last=48 shift=0 held=1 sys=00 busy=1 | I3:b9
+clear -> 0 | key=48 last=00 shift=0 held=0 sys=00 busy=1 |
+peek -> 150 | key=50 last=50 shift=0 held=1 sys=00 busy=1 | I4:50
+restore -> 0 | key=50 last=50 shift=0 held=1 sys=00 busy=1 |
+pending -> 1 | key=50 last=50 shift=0 held=1 sys=00 busy=1 |
+stub report above                            1
+PASSED
