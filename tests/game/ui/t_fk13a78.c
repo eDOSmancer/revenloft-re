@@ -625,3 +625,8 @@ void clock_state_pop(void)
     fk_L(" clock_state_pop()");
     if (fk_fn_clock_state_pop) fk_fn_clock_state_pop(0, 0, 0, 0, 0, 0);
 }
+/* phase 3 (step 3.1): the save directory functions of m13a78 call the platform's pf_dir_make instead of the C library's
+   mkdir in the modular build; not a logged fake: it makes the directory as mkdir did (the drivers read the directories
+   back).  The reference's objects do not call it. */
+#include <direct.h>
+int pf_dir_make(char *path) { return mkdir(path); }

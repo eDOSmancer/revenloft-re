@@ -10,6 +10,9 @@ by the test launcher tests/launch/launch.asm, which owns the configuration block
 CD image GAMEISO mounted as E: (the copy's INFO.DAT is pointed at E:).
 Options (besides those of tools/refactor/testrun.py):
   replace=M,...   modules taken out             fakes=F,...   test-side files linked in their place
+  backend=fake    the fake platform backend (docs/REFACTOR.md 6.4, step 3.1): every file of src/platform/fake/ whose
+                  @modular region names the program replaces the DOS file named on its line `backend fake: replaces
+                  src/...` and is linked first among the fakes (compiled from the working tree in every configuration)
   script=F        tests/F copied as SCRIPT.TXT (the fakes' input script, tests/fake/script/script.h)
   block=O:V,...   configuration block bytes for LAUNCH.BLK (O hex offset, V hex byte; default: all zero)
   setup=A>B,...   before the run copy file A of the run directory (or tests/A when it starts with tests/) to B
@@ -47,10 +50,11 @@ def build_program(t, prog, cfg):
             if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []
     asm10 = 'E:\\BIN\\' if prog == 'CODE.1' else ''
-    for item in lst(t, 'fakes'):
+    be = backend(t, prog)
+    for item in [f for f, r in be] + lst(t, 'fakes'):
         base = os.path.splitext(os.path.basename(item))[0].upper()[:8]
         if base + '.OBJ' in fake_objs: base = (os.path.basename(os.path.dirname(item))[:3] + base)[:8].upper()
-        src = testrun.original_names(item, open(os.path.join(TESTS, item), errors='replace').read(), prog)
+        src = testrun.original_names(item, fake_text(item, prog), prog)
         open(os.path.join(d, base + ('.ASM' if item.endswith('.asm') else '.C')), 'w').write(src)
         if item.endswith('.asm'):
             cmds += (['set PATH=E:\\BIN'] if asm10 else []) + ['wasm -3p -mf %s %s.ASM > %s.LOG' % (define, base, base)] + (['set PATH=C:\\BIN'] if asm10 else [])
@@ -59,7 +63,7 @@ def build_program(t, prog, cfg):
         fake_objs.append(base + '.OBJ')
     shutil.copy(os.path.join(TESTS, 'launch', 'launch.asm'), os.path.join(d, 'LAUNCH.ASM'))
     cmds += ['set PATH=%sBIN' % ('E:\\' if asm10 else 'C:\\'), 'wasm LAUNCH.ASM > LAUNCHA.LOG', 'wlink format dos com name LAUNCH file LAUNCH > LAUNCHL.LOG', 'set PATH=C:\\BIN']
-    replace = {o.upper() + '.OBJ' for item in lst(t, 'replace') for o, m in testrun.link_objects(item, prog, replacing=True)}
+    replace = {o.upper() + '.OBJ' for item in lst(t, 'replace') + [r for f, r in be] for o, m in testrun.link_objects(item, prog, replacing=True)}
     lines = []; placed = False; lnk = os.path.join(testrun.bdir(prog), 'link', 'LINK.LNK')
     for l in open(lnk):
         l = l.rstrip('\r\n'); m = re.match(r'file (\S+)$', l)
@@ -85,6 +89,29 @@ def build_program(t, prog, cfg):
         return None, ['relink failed'] + bad[:10]
     testrun.bind(exe, cfg)
     return d, ['build %.1f s' % dt] + [b for b in bad if 'W1027' not in b][:6]
+
+def backend(t, prog):
+    """[(fake file, the DOS file it replaces)] of the fake platform backend for prog (manifest `backend=fake`): the files
+    of src/platform/fake/ whose @modular region names the program, in name order"""
+    v = t.opt.get('backend')
+    if v in (None, True): return []
+    if v != 'fake': raise SystemExit('%s: backend=%s: only backend=fake exists' % (t.name, v))
+    import fragments
+    out = []
+    for f in sorted(os.listdir(os.path.join(ROOT, 'src', 'platform', 'fake'))):
+        rel = 'src/platform/fake/' + f
+        if not f.endswith(('.c', '.asm')) or testrun.PDIR[prog] not in fragments.file_progs(rel): continue
+        m = re.search(r'backend fake: replaces (src/\S+)', fragments.read(os.path.join(ROOT, rel)))
+        if not m: raise SystemExit('%s: no line "backend fake: replaces src/..."' % rel)
+        out.append((rel, m.group(1)))
+    return out
+
+def fake_text(item, prog):
+    """the text of a fake: a src/ file as the modular build sees it for prog (its regions of the program), else tests/<item>"""
+    if item.startswith('src/'):
+        import fragments
+        return fragments.modular_text(testrun.PDIR[prog], item)
+    return open(os.path.join(TESTS, item), errors='replace').read()
 
 def relink_map(d):
     """{symbol: (LE object, offset)} of the relinked program (RELINK.MAP)"""
