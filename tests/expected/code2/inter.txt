@@ -1,0 +1,827 @@
+# inter CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fbf0999cda68
+region m307e8.data                           1
+lock_key_pickable crc=07e0008f hits=10
+grid_step_vector i=0 dirbits=0 turn=-1 calls=1: move_step_vector(200,100,0,135)
+grid_step_vector i=0 dirbits=1 turn=0 calls=1: move_step_vector(200,101,0,135)
+grid_step_vector i=0 dirbits=2 turn=1 calls=1: move_step_vector(200,102,0,135)
+grid_step_vector i=0 dirbits=3 turn=2 calls=1: move_step_vector(200,103,0,135)
+grid_step_vector i=0 dirbits=4 turn=3 calls=1: move_step_vector(200,104,0,135)
+grid_step_vector i=0 dirbits=5 turn=4 calls=1: move_step_vector(200,105,0,135)
+grid_step_vector i=0 dirbits=6 turn=5 calls=1: move_step_vector(200,106,0,135)
+grid_step_vector i=0 dirbits=7 turn=6 calls=1: move_step_vector(200,107,0,135)
+grid_step_vector i=0 dirbits=0 turn=7 calls=1: move_step_vector(200,108,0,135)
+grid_step_vector i=1 dirbits=3 turn=-1 calls=1: move_step_vector(201,100,0,0)
+grid_step_vector i=1 dirbits=4 turn=0 calls=1: move_step_vector(201,101,0,0)
+grid_step_vector i=1 dirbits=5 turn=1 calls=1: move_step_vector(201,102,0,0)
+grid_step_vector i=1 dirbits=6 turn=2 calls=1: move_step_vector(201,103,0,0)
+grid_step_vector i=1 dirbits=7 turn=3 calls=1: move_step_vector(201,104,0,0)
+grid_step_vector i=1 dirbits=0 turn=4 calls=1: move_step_vector(201,105,0,0)
+grid_step_vector i=1 dirbits=1 turn=5 calls=1: move_step_vector(201,106,0,0)
+grid_step_vector i=1 dirbits=2 turn=6 calls=1: move_step_vector(201,107,0,0)
+grid_step_vector i=1 dirbits=3 turn=7 calls=1: move_step_vector(201,108,0,0)
+grid_step_vector i=2 dirbits=6 turn=-1 calls=1: move_step_vector(202,100,0,225)
+grid_step_vector i=2 dirbits=7 turn=0 calls=1: move_step_vector(202,101,0,225)
+grid_step_vector i=2 dirbits=0 turn=1 calls=1: move_step_vector(202,102,0,225)
+grid_step_vector i=2 dirbits=1 turn=2 calls=1: move_step_vector(202,103,0,225)
+grid_step_vector i=2 dirbits=2 turn=3 calls=1: move_step_vector(202,104,0,225)
+grid_step_vector i=2 dirbits=3 turn=4 calls=1: move_step_vector(202,105,0,225)
+grid_step_vector i=2 dirbits=4 turn=5 calls=1: move_step_vector(202,106,0,225)
+grid_step_vector i=2 dirbits=5 turn=6 calls=1: move_step_vector(202,107,0,225)
+grid_step_vector i=2 dirbits=6 turn=7 calls=1: move_step_vector(202,108,0,225)
+snap_to_grid k=0 n=1: monsters_crc=d91c309b
+   log calls=6: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,180) move_can_stand_at(232032,371520,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=1 n=2: monsters_crc=5feed2e0 calls=5 logcrc=f68a5e04
+snap_to_grid k=2 n=3: monsters_crc=94cd0a78 calls=9 logcrc=a772a3cf
+snap_to_grid k=3 n=4: monsters_crc=2d1f4510 calls=8 logcrc=63adeb3b
+snap_to_grid k=4 n=1: monsters_crc=15b63005 calls=3 logcrc=124fb947
+snap_to_grid k=5 n=2: monsters_crc=a14d7ff1 calls=6 logcrc=fdf5bfdf
+snap_to_grid k=6 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=7 n=4: monsters_crc=c8737deb calls=2 logcrc=50482764
+snap_to_grid k=8 n=1: monsters_crc=9b3937e6
+   log calls=6: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,225) move_can_stand_at(231672,372240,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=9 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=10 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=11 n=4: monsters_crc=93bafc8b calls=5 logcrc=b20066fe
+snap_to_grid k=12 n=1: monsters_crc=d91c309b calls=3 logcrc=5d5a1907
+snap_to_grid k=13 n=2: monsters_crc=13a29b1a calls=6 logcrc=c87822f2
+snap_to_grid k=14 n=3: monsters_crc=60e0ae17 calls=3 logcrc=5d5a1907
+snap_to_grid k=15 n=4: monsters_crc=fba0cb77 calls=0 logcrc=2144df1c
+snap_to_grid k=16 n=1: monsters_crc=ea193885
+   log calls=5: mon_type_is_hostile(1,1) mon_type_is_hostile(1,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,270) move_can_stand_at(231312,372960,0,1)
+snap_to_grid k=17 n=2: monsters_crc=a14d7ff1 calls=3 logcrc=0fdb5919
+snap_to_grid k=18 n=3: monsters_crc=17be4abd calls=4 logcrc=56828be8
+snap_to_grid k=19 n=4: monsters_crc=46a04a4d calls=5 logcrc=b8e6d42a
+snap_to_grid k=20 n=1: monsters_crc=9b3937e6 calls=6 logcrc=11ec27fa
+snap_to_grid k=21 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=22 n=3: monsters_crc=c3221d7a calls=2 logcrc=df6839dc
+snap_to_grid k=23 n=4: monsters_crc=2a960dec calls=2 logcrc=6d382250
+snap_to_grid k=24 n=1: monsters_crc=d91c309b
+   log calls=3: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=25 n=2: monsters_crc=13a29b1a calls=6 logcrc=3cfe2564
+snap_to_grid k=26 n=3: monsters_crc=c16ec4ca calls=8 logcrc=05762c20
+snap_to_grid k=27 n=4: monsters_crc=7573fcd1 calls=3 logcrc=81545efa
+snap_to_grid k=28 n=1: monsters_crc=15b63005 calls=6 logcrc=926c494a
+snap_to_grid k=29 n=2: monsters_crc=a14d7ff1 calls=3 logcrc=0fdb5919
+snap_to_grid k=30 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=31 n=4: monsters_crc=901fc42a calls=0 logcrc=2144df1c
+snap_to_grid k=32 n=1: monsters_crc=9b3937e6
+   log calls=3: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=33 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=34 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=35 n=4: monsters_crc=a4453a4a calls=8 logcrc=bcf5612f
+snap_to_grid k=36 n=1: monsters_crc=bc5b108d calls=5 logcrc=214ebeb8
+snap_to_grid k=37 n=2: monsters_crc=13a29b1a calls=3 logcrc=dee5b9d9
+snap_to_grid k=38 n=3: monsters_crc=60e0ae17 calls=6 logcrc=bf4d399f
+snap_to_grid k=39 n=4: monsters_crc=a3cc72b6 calls=2 logcrc=e2183ce8
+snap_to_grid k=40 n=1: monsters_crc=15b63005
+   log calls=6: mon_type_is_hostile(1,1) mon_type_is_hostile(1,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,45) move_can_stand_at(233112,369360,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=41 n=2: monsters_crc=d8137c79 calls=5 logcrc=94b2f001
+snap_to_grid k=42 n=3: monsters_crc=17be4abd calls=4 logcrc=56828be8
+snap_to_grid k=43 n=4: monsters_crc=1eccf38c calls=6 logcrc=a1cf5517
+snap_to_grid k=44 n=1: monsters_crc=9b3937e6 calls=3 logcrc=c3715987
+snap_to_grid k=45 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=46 n=3: monsters_crc=c3221d7a calls=2 logcrc=df6839dc
+snap_to_grid k=47 n=4: monsters_crc=72fab42d calls=0 logcrc=2144df1c
+snap_to_grid k=48 n=1: monsters_crc=d91c309b
+   log calls=6: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,90) move_can_stand_at(232752,370080,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=49 n=2: monsters_crc=13a29b1a calls=3 logcrc=dee5b9d9
+snap_to_grid k=50 n=3: monsters_crc=f18a2a6e calls=11 logcrc=0b968057
+snap_to_grid k=51 n=4: monsters_crc=ebd28207 calls=7 logcrc=40bfc6f4
+snap_to_grid k=52 n=1: monsters_crc=15b63005 calls=3 logcrc=124fb947
+snap_to_grid k=53 n=2: monsters_crc=a14d7ff1 calls=6 logcrc=11624f28
+snap_to_grid k=54 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=55 n=4: monsters_crc=c8737deb calls=2 logcrc=50482764
+snap_to_grid k=56 n=1: monsters_crc=f8ee1157
+   log calls=5: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,135) move_can_stand_at(232392,370800,0,1)
+snap_to_grid k=57 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=58 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=59 n=4: monsters_crc=fc29838b calls=3 logcrc=f858993b
+snap_to_grid k=60 n=1: monsters_crc=d91c309b calls=6 logcrc=6c1e9e61
+snap_to_grid k=61 n=2: monsters_crc=63a5d8b5 calls=5 logcrc=5b10514d
+snap_to_grid k=62 n=3: monsters_crc=60e0ae17 calls=3 logcrc=5d5a1907
+snap_to_grid k=63 n=4: monsters_crc=fba0cb77 calls=0 logcrc=2144df1c
+snap_to_grid k=64 n=1: monsters_crc=15b63005
+   log calls=3: mon_type_is_hostile(1,1) mon_type_is_hostile(1,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=65 n=2: monsters_crc=a14d7ff1 calls=6 logcrc=4ee5276b
+snap_to_grid k=66 n=3: monsters_crc=17be4abd calls=4 logcrc=56828be8
+snap_to_grid k=67 n=4: monsters_crc=46a04a4d calls=5 logcrc=b8e6d42a
+snap_to_grid k=68 n=1: monsters_crc=9b3937e6 calls=6 logcrc=28df64ab
+snap_to_grid k=69 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=70 n=3: monsters_crc=c3221d7a calls=2 logcrc=df6839dc
+snap_to_grid k=71 n=4: monsters_crc=2a960dec calls=2 logcrc=6d382250
+snap_to_grid k=72 n=1: monsters_crc=d91c309b
+   log calls=3: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=73 n=2: monsters_crc=13a29b1a calls=6 logcrc=becb3b3f
+snap_to_grid k=74 n=3: monsters_crc=94cd0a78 calls=6 logcrc=de3f9f36
+snap_to_grid k=75 n=4: monsters_crc=7573fcd1 calls=6 logcrc=bc413cdf
+snap_to_grid k=76 n=1: monsters_crc=6ce8338d calls=5 logcrc=da66fce1
+snap_to_grid k=77 n=2: monsters_crc=a14d7ff1 calls=3 logcrc=0fdb5919
+snap_to_grid k=78 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=79 n=4: monsters_crc=901fc42a calls=0 logcrc=2144df1c
+snap_to_grid k=80 n=1: monsters_crc=9b3937e6
+   log calls=6: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,225) move_can_stand_at(231672,372240,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=81 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=82 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=83 n=4: monsters_crc=a4453a4a calls=8 logcrc=ec7e7333
+snap_to_grid k=84 n=1: monsters_crc=d91c309b calls=3 logcrc=5d5a1907
+snap_to_grid k=85 n=2: monsters_crc=13a29b1a calls=6 logcrc=c87822f2
+snap_to_grid k=86 n=3: monsters_crc=a1e655e0 calls=5 logcrc=42077521
+snap_to_grid k=87 n=4: monsters_crc=a3cc72b6 calls=2 logcrc=e2183ce8
+snap_to_grid k=88 n=1: monsters_crc=15b63005
+   log calls=6: mon_type_is_hostile(1,1) mon_type_is_hostile(1,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,270) move_can_stand_at(231312,372960,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=89 n=2: monsters_crc=a14d7ff1 calls=3 logcrc=0fdb5919
+snap_to_grid k=90 n=3: monsters_crc=17be4abd calls=4 logcrc=56828be8
+snap_to_grid k=91 n=4: monsters_crc=91c5df06 calls=5 logcrc=3348eea0
+snap_to_grid k=92 n=1: monsters_crc=9b3937e6 calls=3 logcrc=c3715987
+snap_to_grid k=93 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=94 n=3: monsters_crc=c3221d7a calls=2 logcrc=df6839dc
+snap_to_grid k=95 n=4: monsters_crc=72fab42d calls=0 logcrc=2144df1c
+snap_to_grid k=96 n=1: monsters_crc=a91b7334
+   log calls=5: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,315) move_can_stand_at(230952,373680,0,1)
+snap_to_grid k=97 n=2: monsters_crc=13a29b1a calls=3 logcrc=dee5b9d9
+snap_to_grid k=98 n=3: monsters_crc=94cd0a78 calls=9 logcrc=4d75732c
+snap_to_grid k=99 n=4: monsters_crc=2d1f4510 calls=5 logcrc=a6c0ca6e
+snap_to_grid k=100 n=1: monsters_crc=15b63005 calls=6 logcrc=926c494a
+snap_to_grid k=101 n=2: monsters_crc=030e907e calls=5 logcrc=6197ab02
+snap_to_grid k=102 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=103 n=4: monsters_crc=c8737deb calls=2 logcrc=50482764
+snap_to_grid k=104 n=1: monsters_crc=9b3937e6
+   log calls=3: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=105 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=106 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=107 n=4: monsters_crc=fc29838b calls=3 logcrc=f858993b
+snap_to_grid k=108 n=1: monsters_crc=d91c309b calls=6 logcrc=a0b73092
+snap_to_grid k=109 n=2: monsters_crc=13a29b1a calls=3 logcrc=dee5b9d9
+snap_to_grid k=110 n=3: monsters_crc=60e0ae17 calls=6 logcrc=bf4d399f
+snap_to_grid k=111 n=4: monsters_crc=fba0cb77 calls=0 logcrc=2144df1c
+snap_to_grid k=112 n=1: monsters_crc=15b63005
+   log calls=3: mon_type_is_hostile(1,1) mon_type_is_hostile(1,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=113 n=2: monsters_crc=a14d7ff1 calls=6 logcrc=909ff0b0
+snap_to_grid k=114 n=3: monsters_crc=17be4abd calls=4 logcrc=56828be8
+snap_to_grid k=115 n=4: monsters_crc=46a04a4d calls=8 logcrc=80f4d107
+snap_to_grid k=116 n=1: monsters_crc=d7757e1c calls=5 logcrc=4cd8e1cc
+snap_to_grid k=117 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=118 n=3: monsters_crc=c3221d7a calls=2 logcrc=df6839dc
+snap_to_grid k=119 n=4: monsters_crc=2a960dec calls=2 logcrc=6d382250
+snap_to_grid k=120 n=1: monsters_crc=d91c309b
+   log calls=6: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,90) move_can_stand_at(232752,370080,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=121 n=2: monsters_crc=ec0d939a calls=5 logcrc=9ec35e27
+snap_to_grid k=122 n=3: monsters_crc=94cd0a78 calls=9 logcrc=1ab434a3
+snap_to_grid k=123 n=4: monsters_crc=7573fcd1 calls=6 logcrc=400a5edb
+snap_to_grid k=124 n=1: monsters_crc=15b63005 calls=3 logcrc=124fb947
+snap_to_grid k=125 n=2: monsters_crc=a14d7ff1 calls=6 logcrc=11624f28
+snap_to_grid k=126 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=127 n=4: monsters_crc=901fc42a calls=0 logcrc=2144df1c
+snap_to_grid k=128 n=1: monsters_crc=9b3937e6
+   log calls=6: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,135) move_can_stand_at(232392,370800,0,0) mon_respawn_random_cell(0)
+snap_to_grid k=129 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=130 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=131 n=4: monsters_crc=a9d839b1 calls=7 logcrc=27c393cc
+snap_to_grid k=132 n=1: monsters_crc=d91c309b calls=3 logcrc=5d5a1907
+snap_to_grid k=133 n=2: monsters_crc=13a29b1a calls=6 logcrc=817df457
+snap_to_grid k=134 n=3: monsters_crc=60e0ae17 calls=3 logcrc=5d5a1907
+snap_to_grid k=135 n=4: monsters_crc=a3cc72b6 calls=2 logcrc=e2183ce8
+snap_to_grid k=136 n=1: monsters_crc=766116b4
+   log calls=5: mon_type_is_hostile(1,1) mon_type_is_hostile(1,1) move_can_stand_at(229376,360448,0,0) move_step_vector(-1,0,135) move_can_stand_at(232392,370800,0,1)
+snap_to_grid k=137 n=2: monsters_crc=a14d7ff1 calls=3 logcrc=0fdb5919
+snap_to_grid k=138 n=3: monsters_crc=17be4abd calls=4 logcrc=56828be8
+snap_to_grid k=139 n=4: monsters_crc=1eccf38c calls=3 logcrc=ce41feba
+snap_to_grid k=140 n=1: monsters_crc=9b3937e6 calls=6 logcrc=28df64ab
+snap_to_grid k=141 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=142 n=3: monsters_crc=c3221d7a calls=2 logcrc=df6839dc
+snap_to_grid k=143 n=4: monsters_crc=72fab42d calls=0 logcrc=2144df1c
+snap_to_grid k=144 n=1: monsters_crc=d91c309b
+   log calls=3: mon_type_is_hostile(0,1) mon_type_is_hostile(0,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=145 n=2: monsters_crc=13a29b1a calls=6 logcrc=1988ad03
+snap_to_grid k=146 n=3: monsters_crc=a532e05a calls=8 logcrc=ad7f5589
+snap_to_grid k=147 n=4: monsters_crc=2d1f4510 calls=5 logcrc=a6c0ca6e
+snap_to_grid k=148 n=1: monsters_crc=15b63005 calls=6 logcrc=000e231d
+snap_to_grid k=149 n=2: monsters_crc=a14d7ff1 calls=3 logcrc=0fdb5919
+snap_to_grid k=150 n=3: monsters_crc=4fd2f37c calls=2 logcrc=98f83680
+snap_to_grid k=151 n=4: monsters_crc=c8737deb calls=2 logcrc=50482764
+snap_to_grid k=152 n=1: monsters_crc=9b3937e6
+   log calls=3: mon_type_is_hostile(2,1) mon_type_is_hostile(2,1) move_can_stand_at(229376,360448,0,1)
+snap_to_grid k=153 n=2: monsters_crc=b49084bd calls=2 logcrc=e2183ce8
+snap_to_grid k=154 n=3: monsters_crc=9b4ea4bb calls=4 logcrc=e1db5954
+snap_to_grid k=155 n=4: monsters_crc=fc29838b calls=6 logcrc=4c8f2cd2
+snap_to_grid k=156 n=1: monsters_crc=26b3381b calls=5 logcrc=42077521
+snap_to_grid k=157 n=2: monsters_crc=13a29b1a calls=3 logcrc=dee5b9d9
+snap_to_grid k=158 n=3: monsters_crc=60e0ae17 calls=6 logcrc=e1cb28d1
+snap_to_grid k=159 n=4: monsters_crc=fba0cb77 calls=0 logcrc=2144df1c
+toggle_step_mode k=0: step=1 facing=0 pos=8000,8000 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode On")
+toggle_step_mode k=1: step=0 facing=0 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=2: step=1 facing=0 pos=8000,8000 mon_crc=e65bbc35
+   log calls=7: mon_type_is_hostile(3,1) mon_type_is_hostile(4,1) mon_type_is_hostile(3,1) move_can_stand_at(229376,360448,0,1) mon_type_is_hostile(4,1) move_can_stand_at(229376,360448,1,1) hud_msg_post("Stepping Mode On")
+toggle_step_mode k=3: step=0 facing=37 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=4: step=1 facing=90 pos=8000,8000 mon_crc=e65bbc35
+   log calls=7: mon_type_is_hostile(3,1) mon_type_is_hostile(4,1) mon_type_is_hostile(3,1) move_can_stand_at(229376,360448,0,1) mon_type_is_hostile(4,1) move_can_stand_at(229376,360448,1,1) hud_msg_post("Stepping Mode On")
+toggle_step_mode k=5: step=0 facing=74 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=6: step=1 facing=90 pos=8000,8000 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode On")
+toggle_step_mode k=7: step=0 facing=111 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=8: step=1 facing=180 pos=8000,8000 mon_crc=e65bbc35
+   log calls=7: mon_type_is_hostile(3,1) mon_type_is_hostile(4,1) mon_type_is_hostile(3,1) move_can_stand_at(229376,360448,0,1) mon_type_is_hostile(4,1) move_can_stand_at(229376,360448,1,1) hud_msg_post("Stepping Mode On")
+toggle_step_mode k=9: step=0 facing=148 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=10: step=1 facing=180 pos=8000,8000 mon_crc=e65bbc35
+   log calls=7: mon_type_is_hostile(3,1) mon_type_is_hostile(4,1) mon_type_is_hostile(3,1) move_can_stand_at(229376,360448,0,1) mon_type_is_hostile(4,1) move_can_stand_at(229376,360448,1,1) hud_msg_post("Stepping Mode On")
+toggle_step_mode k=11: step=0 facing=185 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=12: step=1 facing=180 pos=8000,8000 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode On")
+toggle_step_mode k=13: step=0 facing=222 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=14: step=1 facing=270 pos=8000,8000 mon_crc=e65bbc35
+   log calls=7: mon_type_is_hostile(3,1) mon_type_is_hostile(4,1) mon_type_is_hostile(3,1) move_can_stand_at(229376,360448,0,1) mon_type_is_hostile(4,1) move_can_stand_at(229376,360448,1,1) hud_msg_post("Stepping Mode On")
+toggle_step_mode k=15: step=0 facing=259 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=16: step=1 facing=270 pos=8000,8000 mon_crc=e65bbc35
+   log calls=7: mon_type_is_hostile(3,1) mon_type_is_hostile(4,1) mon_type_is_hostile(3,1) move_can_stand_at(229376,360448,0,1) mon_type_is_hostile(4,1) move_can_stand_at(229376,360448,1,1) hud_msg_post("Stepping Mode On")
+toggle_step_mode k=17: step=0 facing=296 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+toggle_step_mode k=18: step=1 facing=0 pos=8000,8000 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode On")
+toggle_step_mode k=19: step=0 facing=333 pos=1234,4321 mon_crc=433ef045
+   log calls=1: hud_msg_post("Stepping Mode Off")
+door_play_sound k=0 dist=-5,-2 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=1 dist=-4,-2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,128,0,4)
+door_play_sound k=2 dist=-3,-2 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,159,0,3)
+door_play_sound k=3 dist=-2,-2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=4 dist=-1,-2 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,191)
+door_play_sound k=5 dist=0,-2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,191,0,2)
+door_play_sound k=6 dist=1,-2 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=7 dist=2,-2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=8 dist=3,-2 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,159)
+door_play_sound k=9 dist=4,-2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=10 dist=5,-2 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,96,0,5)
+door_play_sound k=11 dist=-5,-1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,96,0,5)
+door_play_sound k=12 dist=-4,-1 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=13 dist=-3,-1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,159,0,3)
+door_play_sound k=14 dist=-2,-1 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,191,0,2)
+door_play_sound k=15 dist=-1,-1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,223)
+door_play_sound k=16 dist=0,-1 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,223)
+door_play_sound k=17 dist=1,-1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,223,0,1)
+door_play_sound k=18 dist=2,-1 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=19 dist=3,-1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,159,0,3)
+door_play_sound k=20 dist=4,-1 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,128)
+door_play_sound k=21 dist=5,-1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=22 dist=-5,0 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,96,0,5)
+door_play_sound k=23 dist=-4,0 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,128,0,4)
+door_play_sound k=24 dist=-3,0 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,159)
+door_play_sound k=25 dist=-2,0 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=26 dist=-1,0 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,223,0,1)
+door_play_sound k=27 dist=0,0 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,255)
+door_play_sound k=28 dist=1,0 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,223)
+door_play_sound k=29 dist=2,0 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,191,0,2)
+door_play_sound k=30 dist=3,0 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,159)
+door_play_sound k=31 dist=4,0 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,128,0,4)
+door_play_sound k=32 dist=5,0 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,96)
+door_play_sound k=33 dist=-5,1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=34 dist=-4,1 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,128,0,4)
+door_play_sound k=35 dist=-3,1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,159,0,3)
+door_play_sound k=36 dist=-2,1 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=37 dist=-1,1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,223,0,1)
+door_play_sound k=38 dist=0,1 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,223,0,1)
+door_play_sound k=39 dist=1,1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,223)
+door_play_sound k=40 dist=2,1 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,191)
+door_play_sound k=41 dist=3,1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,159,0,3)
+door_play_sound k=42 dist=4,1 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=43 dist=5,1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,96,0,5)
+door_play_sound k=44 dist=-5,2 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,96)
+door_play_sound k=45 dist=-4,2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=46 dist=-3,2 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,159,0,3)
+door_play_sound k=47 dist=-2,2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,191,0,2)
+door_play_sound k=48 dist=-1,2 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=49 dist=0,2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=50 dist=1,2 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,191,0,2)
+door_play_sound k=51 dist=2,2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=52 dist=3,2 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,159)
+door_play_sound k=53 dist=4,2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,128,0,4)
+door_play_sound k=54 dist=5,2 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=55 dist=-5,-2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,96,0,5)
+door_play_sound k=56 dist=-4,-2 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,128)
+door_play_sound k=57 dist=-3,-2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,159)
+door_play_sound k=58 dist=-2,-2 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,191,0,2)
+door_play_sound k=59 dist=-1,-2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,191,0,2)
+door_play_sound k=60 dist=0,-2 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=61 dist=1,-2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=62 dist=2,-2 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,191,0,2)
+door_play_sound k=63 dist=3,-2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,159)
+door_play_sound k=64 dist=4,-2 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,128)
+door_play_sound k=65 dist=5,-2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,96,0,5)
+door_play_sound k=66 dist=-5,-1 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=67 dist=-4,-1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,128,0,4)
+door_play_sound k=68 dist=-3,-1 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,159)
+door_play_sound k=69 dist=-2,-1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=70 dist=-1,-1 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,223,0,1)
+door_play_sound k=71 dist=0,-1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,223,0,1)
+door_play_sound k=72 dist=1,-1 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,223)
+door_play_sound k=73 dist=2,-1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=74 dist=3,-1 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,159,0,3)
+door_play_sound k=75 dist=4,-1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=76 dist=5,-1 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,96)
+door_play_sound k=77 dist=-5,0 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,96,0,5)
+door_play_sound k=78 dist=-4,0 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=79 dist=-3,0 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,159,0,3)
+door_play_sound k=80 dist=-2,0 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,191)
+door_play_sound k=81 dist=-1,0 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,223)
+door_play_sound k=82 dist=0,0 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,255,0,0)
+door_play_sound k=83 dist=1,0 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,223,0,1)
+door_play_sound k=84 dist=2,0 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=85 dist=3,0 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,159,0,3)
+door_play_sound k=86 dist=4,0 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,128,0,4)
+door_play_sound k=87 dist=5,0 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=88 dist=-5,1 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,96)
+door_play_sound k=89 dist=-4,1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,128,0,4)
+door_play_sound k=90 dist=-3,1 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,159)
+door_play_sound k=91 dist=-2,1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=92 dist=-1,1 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,223)
+door_play_sound k=93 dist=0,1 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,223)
+door_play_sound k=94 dist=1,1 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,223,0,1)
+door_play_sound k=95 dist=2,1 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,191,0,2)
+door_play_sound k=96 dist=3,1 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,159)
+door_play_sound k=97 dist=4,1 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,128,0,4)
+door_play_sound k=98 dist=5,1 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,96,0,5)
+door_play_sound k=99 dist=-5,2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,96)
+door_play_sound k=100 dist=-4,2 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,128)
+door_play_sound k=101 dist=-3,2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,159,0,3)
+door_play_sound k=102 dist=-2,2 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=103 dist=-1,2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=104 dist=0,2 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,191)
+door_play_sound k=105 dist=1,2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=106 dist=2,2 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,191,0,2)
+door_play_sound k=107 dist=3,2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,159,0,3)
+door_play_sound k=108 dist=4,2 state=3 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=109 dist=5,2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,96,0,5)
+door_play_sound k=110 dist=-5,-2 state=0 moving=1 wall=1c4 calls=1: snd_sfx_queue(317,96,0,5)
+door_play_sound k=111 dist=-4,-2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,128)
+door_play_sound k=112 dist=-3,-2 state=3 moving=1 wall=fd calls=1: snd_sfx_queue_pan(321,0,159)
+door_play_sound k=113 dist=-2,-2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,191,0,2)
+door_play_sound k=114 dist=-1,-2 state=0 moving=0 wall=195 calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=115 dist=0,-2 state=8 moving=1 wall=20 calls=1: snd_sfx_queue(315,191,0,2)
+door_play_sound k=116 dist=1,-2 state=3 moving=1 wall=1c4 calls=1: snd_sfx_queue_pan(317,0,191)
+door_play_sound k=117 dist=2,-2 state=8 moving=0 wall=1fe calls=1: snd_sfx_queue_pan(314,0,191)
+door_play_sound k=118 dist=3,-2 state=0 moving=1 wall=fd calls=1: snd_sfx_queue(321,159,0,3)
+door_play_sound k=119 dist=4,-2 state=8 moving=1 wall=15 calls=1: snd_sfx_queue(314,128,0,4)
+door_anim_step k=0: moving=1 d0=255/255 d1=9/1 d2=1/0
+   log calls=0
+door_anim_step k=1: moving=1 d0=2/1 d1=8/0 d2=1/255
+   log calls=0
+door_anim_step k=2: moving=3 d0=1/255 d1=6/0 d2=2/255
+   log calls=0
+door_anim_step k=3: moving=0 d0=3/1 d1=8/0 d2=4/255
+   log calls=0
+door_anim_step k=4: moving=1 d0=3/255 d1=8/0 d2=4/255
+   log calls=0
+door_anim_step k=5: moving=3 d0=6/1 d1=7/1 d2=6/0
+   log calls=0
+door_anim_step k=6: moving=1 d0=5/255 d1=8/0 d2=6/255
+   log calls=0
+door_anim_step k=7: moving=0 d0=7/1 d1=7/0 d2=1/255
+   log calls=0
+door_anim_step k=8: moving=3 d0=7/255 d1=7/1 d2=1/255
+   log calls=0
+door_anim_step k=9: moving=1 d0=1/1 d1=9/1 d2=2/255
+   log calls=0
+door_anim_step k=10: moving=1 d0=0/0 d1=7/0 d2=4/0
+   log calls=0
+door_anim_step k=11: moving=0 d0=2/1 d1=6/0 d2=5/255
+   log calls=0
+door_try_toggle k=0 flags=00 mode=0 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=1 flags=04 mode=0 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=3: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520)
+door_try_toggle k=2 flags=01 mode=1 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=3 flags=05 mode=1 state=8 motion=255 hit=0 hostile=0 near=0: -> 1 obj=8,255 moving=1
+   log calls=4: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520) snd_sfx_queue(314,255,0,0)
+door_try_toggle k=4 flags=02 mode=2 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=5 flags=06 mode=2 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=1: move_hits_monster(622592,491520,-1)
+door_try_toggle k=6 flags=03 mode=3 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=7 flags=07 mode=3 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=1: move_hits_monster(622592,491520,-1)
+door_try_toggle k=8 flags=00 mode=0 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=9 flags=04 mode=0 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=2: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1)
+door_try_toggle k=10 flags=01 mode=1 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=11 flags=05 mode=1 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=2: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1)
+door_try_toggle k=12 flags=02 mode=2 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=13 flags=06 mode=2 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=1: move_hits_monster(622592,491520,-1)
+door_try_toggle k=14 flags=03 mode=3 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=15 flags=07 mode=3 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=1: move_hits_monster(622592,491520,-1)
+door_try_toggle k=16 flags=00 mode=0 state=8 motion=1 hit=0 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=17 flags=04 mode=0 state=8 motion=1 hit=0 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=18 flags=01 mode=1 state=8 motion=1 hit=0 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=19 flags=05 mode=1 state=8 motion=1 hit=0 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=20 flags=02 mode=2 state=8 motion=1 hit=1 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=21 flags=06 mode=2 state=8 motion=1 hit=1 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=22 flags=03 mode=3 state=8 motion=1 hit=1 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=23 flags=07 mode=3 state=8 motion=1 hit=1 hostile=0 near=1: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=24 flags=00 mode=0 state=0 motion=1 hit=0 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=25 flags=04 mode=0 state=0 motion=1 hit=0 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=26 flags=01 mode=1 state=0 motion=1 hit=0 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=27 flags=05 mode=1 state=0 motion=1 hit=0 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=28 flags=02 mode=2 state=0 motion=1 hit=1 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=29 flags=06 mode=2 state=0 motion=1 hit=1 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=30 flags=03 mode=3 state=0 motion=1 hit=1 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=31 flags=07 mode=3 state=0 motion=1 hit=1 hostile=1 near=1: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=32 flags=40 mode=0 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=33 flags=44 mode=0 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=34 flags=41 mode=1 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=35 flags=45 mode=1 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=36 flags=42 mode=2 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=37 flags=46 mode=2 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=38 flags=43 mode=3 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=39 flags=47 mode=3 state=8 motion=0 hit=1 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=40 flags=40 mode=0 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=41 flags=44 mode=0 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=42 flags=41 mode=1 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=43 flags=45 mode=1 state=0 motion=0 hit=0 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=44 flags=42 mode=2 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=45 flags=46 mode=2 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=46 flags=43 mode=3 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=47 flags=47 mode=3 state=0 motion=0 hit=1 hostile=1 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=48 flags=40 mode=0 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=49 flags=44 mode=0 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=50 flags=41 mode=1 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=51 flags=45 mode=1 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=52 flags=42 mode=2 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=53 flags=46 mode=2 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=54 flags=43 mode=3 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=55 flags=47 mode=3 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=56 flags=40 mode=0 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=57 flags=44 mode=0 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=58 flags=41 mode=1 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=59 flags=45 mode=1 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=60 flags=42 mode=2 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=61 flags=46 mode=2 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=62 flags=43 mode=3 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=63 flags=47 mode=3 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=64 flags=00 mode=0 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=65 flags=04 mode=0 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=3: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520)
+door_try_toggle k=66 flags=01 mode=1 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=67 flags=05 mode=1 state=8 motion=255 hit=0 hostile=0 near=0: -> 1 obj=8,255 moving=1
+   log calls=4: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520) snd_sfx_queue(314,255,0,0)
+door_try_toggle k=68 flags=02 mode=2 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=69 flags=06 mode=2 state=8 motion=255 hit=0 hostile=0 near=0: -> 1 obj=8,255 moving=1
+   log calls=4: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520) snd_sfx_queue(314,255,0,0)
+door_try_toggle k=70 flags=03 mode=3 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=0
+door_try_toggle k=71 flags=07 mode=3 state=8 motion=0 hit=0 hostile=0 near=0: -> 0 obj=8,0 moving=0
+   log calls=3: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520)
+door_try_toggle k=72 flags=00 mode=0 state=0 motion=0 hit=0 hostile=0 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=73 flags=04 mode=0 state=0 motion=0 hit=0 hostile=0 near=0: -> 0 obj=0,0 moving=0
+   log calls=3: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520)
+door_try_toggle k=74 flags=01 mode=1 state=0 motion=0 hit=0 hostile=0 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=75 flags=05 mode=1 state=0 motion=1 hit=0 hostile=0 near=0: -> 1 obj=0,1 moving=1
+   log calls=4: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520) snd_sfx_queue(314,255,0,0)
+door_try_toggle k=76 flags=02 mode=2 state=0 motion=0 hit=0 hostile=0 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=77 flags=06 mode=2 state=0 motion=255 hit=0 hostile=0 near=0: -> 1 obj=0,255 moving=1
+   log calls=4: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520) snd_sfx_queue(314,255,0,0)
+door_try_toggle k=78 flags=03 mode=3 state=0 motion=0 hit=0 hostile=0 near=0: -> 0 obj=0,0 moving=0
+   log calls=0
+door_try_toggle k=79 flags=07 mode=3 state=0 motion=0 hit=0 hostile=0 near=0: -> 0 obj=0,0 moving=0
+   log calls=3: move_hits_monster(622592,491520,-1) move_point_in_hostile(622592,491520,-1) move_point_near_party(622592,491520)
+door_try_toggle k=80 flags=00 mode=0 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=81 flags=04 mode=0 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=82 flags=01 mode=1 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=83 flags=05 mode=1 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=84 flags=02 mode=2 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=85 flags=06 mode=2 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=86 flags=03 mode=3 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=87 flags=07 mode=3 state=8 motion=1 hit=0 hostile=0 near=0: -> 0 obj=8,1 moving=0
+   log calls=0
+door_try_toggle k=88 flags=00 mode=0 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=89 flags=04 mode=0 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=90 flags=01 mode=1 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=91 flags=05 mode=1 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=92 flags=02 mode=2 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=93 flags=06 mode=2 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=94 flags=03 mode=3 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+door_try_toggle k=95 flags=07 mode=3 state=0 motion=1 hit=0 hostile=0 near=0: -> 0 obj=0,1 moving=0
+   log calls=0
+find_thief k=0 -> who=0 level=10 (status 0000 0000 0000 0000)
+find_thief k=3 -> who=1 level=21 (status 0200 0400 0000 0000)
+find_thief k=6 -> who=0 level=20 (status 0000 0080 0100 0000)
+find_thief k=9 -> who=-1 level=-1 (status 0200 0000 0000 0040)
+find_thief k=12 -> who=0 level=30 (status 0000 0000 0100 0200)
+find_thief k=15 -> who=1 level=31 (status 0200 0400 0800 0040)
+find_thief k=18 -> who=2 level=22 (status 0000 0080 0000 0000)
+find_thief k=21 -> who=1 level=11 (status 0200 0000 0800 0000)
+find_thief k=24 -> who=1 level=31 (status 0000 0000 0000 0200)
+find_thief k=27 -> who=-1 level=-1 (status 0200 0400 0000 0040)
+find_thief k=30 -> who=0 level=10 (status 0000 0080 0100 0200)
+find_thief k=33 -> who=1 level=21 (status 0200 0000 0000 0000)
+find_thief k=36 -> who=0 level=20 (status 0000 0000 0100 0000)
+find_thief k=39 -> who=-1 level=-1 (status 0200 0400 0800 0000)
+find_thief k=42 -> who=0 level=30 (status 0000 0080 0000 0200)
+find_thief k=45 -> who=1 level=31 (status 0200 0000 0800 0040)
+find_thief k=48 -> who=2 level=22 (status 0000 0000 0000 0000)
+find_thief k=51 -> who=1 level=11 (status 0200 0400 0000 0000)
+find_thief k=54 -> who=1 level=31 (status 0000 0080 0100 0000)
+find_thief k=57 -> who=-1 level=-1 (status 0200 0000 0000 0040)
+find_thief k=60 -> who=0 level=10 (status 0000 0000 0100 0200)
+find_thief k=63 -> who=1 level=21 (status 0200 0400 0800 0040)
+find_thief k=66 -> who=0 level=20 (status 0000 0080 0000 0000)
+find_thief k=69 -> who=3 level=33 (status 0200 0000 0800 0000)
+find_thief k=72 -> who=0 level=30 (status 0000 0000 0000 0200)
+find_thief k=75 -> who=1 level=31 (status 0200 0400 0000 0040)
+find_thief k=78 -> who=2 level=22 (status 0000 0080 0100 0200)
+find_thief k=81 -> who=1 level=11 (status 0200 0000 0000 0000)
+find_thief k=84 -> who=1 level=31 (status 0000 0000 0100 0000)
+find_thief k=87 -> who=3 level=23 (status 0200 0400 0800 0000)
+find_thief k=90 -> who=0 level=10 (status 0000 0080 0000 0200)
+find_thief k=93 -> who=1 level=21 (status 0200 0000 0800 0040)
+find_thief k=96 -> who=0 level=20 (status 0000 0000 0000 0000)
+find_thief k=99 -> who=-1 level=-1 (status 0200 0400 0000 0000)
+find_thief k=102 -> who=0 level=30 (status 0000 0080 0100 0000)
+find_thief k=105 -> who=1 level=31 (status 0200 0000 0000 0040)
+find_thief k=108 -> who=2 level=22 (status 0000 0000 0100 0200)
+find_thief k=111 -> who=1 level=11 (status 0200 0400 0800 0040)
+find_thief k=114 -> who=1 level=31 (status 0000 0080 0000 0000)
+find_thief k=117 -> who=-1 level=-1 (status 0200 0000 0800 0000)
+find_thief last crc=2144df1c
+floor_item_take item=10 idx=0 flag=0 q51=0: n=3 held=16,0 pending=0 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(16,0) item_is_elven_chain(16)
+floor_item_take item=61 idx=0 flag=1 q51=0: n=3 held=97,0 pending=15 floor_crc=480e4fe4
+   log calls=3: cursor_set_held_item(97,0) party_has_item(53) item_is_elven_chain(97)
+floor_item_take item=64 idx=0 flag=0 q51=1: n=3 held=100,0 pending=0 floor_crc=480e4fe4
+   log calls=3: cursor_set_held_item(100,0) party_has_item(53) item_is_elven_chain(100)
+floor_item_take item=65 idx=0 flag=1 q51=1: n=3 held=101,0 pending=0 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(101,0) item_is_elven_chain(101)
+floor_item_take item=49 idx=0 flag=0 q51=0: n=3 held=73,0 pending=37 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(73,0) item_is_elven_chain(73)
+floor_item_take item=9e idx=0 flag=1 q51=0: n=3 held=158,0 pending=54 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(158,0) item_is_elven_chain(158)
+floor_item_take item=5f idx=0 flag=0 q51=1: n=3 held=95,0 pending=55 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(95,0) item_is_elven_chain(95)
+floor_item_take item=8b idx=0 flag=1 q51=1: n=3 held=139,0 pending=56 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(139,0) item_is_elven_chain(139)
+floor_item_take item=fa idx=0 flag=0 q51=0: n=3 held=250,0 pending=57 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(250,0) item_is_elven_chain(250)
+floor_item_take item=a6 idx=0 flag=1 q51=0: n=3 held=166,0 pending=0 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(166,0) item_is_elven_chain(166)
+floor_item_take item=a7 idx=0 flag=0 q51=1: n=3 held=167,0 pending=58 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(167,0) item_is_elven_chain(167)
+floor_item_take item=c9 idx=0 flag=1 q51=1: n=3 held=201,0 pending=58 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(201,0) item_is_elven_chain(201)
+floor_item_take item=ca idx=0 flag=0 q51=0: n=3 held=202,0 pending=0 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(202,0) item_is_elven_chain(202)
+floor_item_take item=77 idx=0 flag=1 q51=0: n=3 held=119,0 pending=60 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(119,0) item_is_elven_chain(119)
+floor_item_take item=75 idx=0 flag=0 q51=1: n=3 held=117,0 pending=41 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(117,0) item_is_elven_chain(117)
+floor_item_take item=74 idx=0 flag=1 q51=1: n=3 held=116,0 pending=47 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(116,0) item_is_elven_chain(116)
+floor_item_take item=ffffffff idx=0 flag=0 q51=0: n=3 held=-1,0 pending=0 floor_crc=480e4fe4
+   log calls=2: cursor_set_held_item(-1,0) item_is_elven_chain(-1)
+floor_item_take item=10 idx=1 flag=1 q51=0: n=3 held=16,0 pending=0 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(16,0) item_is_elven_chain(16)
+floor_item_take item=61 idx=1 flag=0 q51=1: n=3 held=97,0 pending=0 floor_crc=78579a2d
+   log calls=3: cursor_set_held_item(97,0) party_has_item(53) item_is_elven_chain(97)
+floor_item_take item=64 idx=1 flag=1 q51=1: n=3 held=100,0 pending=15 floor_crc=78579a2d
+   log calls=3: cursor_set_held_item(100,0) party_has_item(53) item_is_elven_chain(100)
+floor_item_take item=65 idx=1 flag=0 q51=0: n=3 held=101,0 pending=0 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(101,0) item_is_elven_chain(101)
+floor_item_take item=49 idx=1 flag=1 q51=0: n=3 held=73,0 pending=37 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(73,0) item_is_elven_chain(73)
+floor_item_take item=9e idx=1 flag=0 q51=1: n=3 held=158,0 pending=54 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(158,0) item_is_elven_chain(158)
+floor_item_take item=5f idx=1 flag=1 q51=1: n=3 held=95,0 pending=55 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(95,0) item_is_elven_chain(95)
+floor_item_take item=8b idx=1 flag=0 q51=0: n=3 held=139,0 pending=56 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(139,0) item_is_elven_chain(139)
+floor_item_take item=fa idx=1 flag=1 q51=0: n=3 held=250,0 pending=57 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(250,0) item_is_elven_chain(250)
+floor_item_take item=a6 idx=1 flag=0 q51=1: n=3 held=166,0 pending=0 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(166,0) item_is_elven_chain(166)
+floor_item_take item=a7 idx=1 flag=1 q51=1: n=3 held=167,0 pending=58 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(167,0) item_is_elven_chain(167)
+floor_item_take item=c9 idx=1 flag=0 q51=0: n=3 held=201,0 pending=58 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(201,0) item_is_elven_chain(201)
+floor_item_take item=ca idx=1 flag=1 q51=0: n=3 held=202,0 pending=0 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(202,0) item_is_elven_chain(202)
+floor_item_take item=77 idx=1 flag=0 q51=1: n=3 held=119,0 pending=60 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(119,0) item_is_elven_chain(119)
+floor_item_take item=75 idx=1 flag=1 q51=1: n=3 held=117,0 pending=41 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(117,0) item_is_elven_chain(117)
+floor_item_take item=74 idx=1 flag=0 q51=0: n=3 held=116,0 pending=0 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(116,0) item_is_elven_chain(116)
+floor_item_take item=ffffffff idx=1 flag=1 q51=0: n=3 held=-1,0 pending=0 floor_crc=78579a2d
+   log calls=2: cursor_set_held_item(-1,0) item_is_elven_chain(-1)
+floor_item_take item=10 idx=2 flag=0 q51=1: n=3 held=16,0 pending=0 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(16,0) item_is_elven_chain(16)
+floor_item_take item=61 idx=2 flag=1 q51=1: n=3 held=97,0 pending=15 floor_crc=73d2693b
+   log calls=3: cursor_set_held_item(97,0) party_has_item(53) item_is_elven_chain(97)
+floor_item_take item=64 idx=2 flag=0 q51=0: n=3 held=100,0 pending=0 floor_crc=73d2693b
+   log calls=3: cursor_set_held_item(100,0) party_has_item(53) item_is_elven_chain(100)
+floor_item_take item=65 idx=2 flag=1 q51=0: n=3 held=101,0 pending=0 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(101,0) item_is_elven_chain(101)
+floor_item_take item=49 idx=2 flag=0 q51=1: n=3 held=73,0 pending=37 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(73,0) item_is_elven_chain(73)
+floor_item_take item=9e idx=2 flag=1 q51=1: n=3 held=158,0 pending=54 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(158,0) item_is_elven_chain(158)
+floor_item_take item=5f idx=2 flag=0 q51=0: n=3 held=95,0 pending=55 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(95,0) item_is_elven_chain(95)
+floor_item_take item=8b idx=2 flag=1 q51=0: n=3 held=139,0 pending=56 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(139,0) item_is_elven_chain(139)
+floor_item_take item=fa idx=2 flag=0 q51=1: n=3 held=250,0 pending=57 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(250,0) item_is_elven_chain(250)
+floor_item_take item=a6 idx=2 flag=1 q51=1: n=3 held=166,0 pending=0 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(166,0) item_is_elven_chain(166)
+floor_item_take item=a7 idx=2 flag=0 q51=0: n=3 held=167,0 pending=58 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(167,0) item_is_elven_chain(167)
+floor_item_take item=c9 idx=2 flag=1 q51=0: n=3 held=201,0 pending=58 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(201,0) item_is_elven_chain(201)
+floor_item_take item=ca idx=2 flag=0 q51=1: n=3 held=202,0 pending=0 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(202,0) item_is_elven_chain(202)
+floor_item_take item=77 idx=2 flag=1 q51=1: n=3 held=119,0 pending=60 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(119,0) item_is_elven_chain(119)
+floor_item_take item=75 idx=2 flag=0 q51=0: n=3 held=117,0 pending=41 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(117,0) item_is_elven_chain(117)
+floor_item_take item=74 idx=2 flag=1 q51=0: n=3 held=116,0 pending=0 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(116,0) item_is_elven_chain(116)
+floor_item_take item=ffffffff idx=2 flag=0 q51=1: n=3 held=-1,0 pending=0 floor_crc=73d2693b
+   log calls=2: cursor_set_held_item(-1,0) item_is_elven_chain(-1)
+seed_puzzle k=0 level=16 mask=0 q44=0 calls=0
+seed_puzzle k=1 level=16 mask=1 q44=0 calls=0
+seed_puzzle k=2 level=16 mask=2 q44=0 calls=0
+seed_puzzle k=3 level=16 mask=3 q44=0 calls=0
+seed_puzzle k=4 level=16 mask=4 q44=0 calls=0
+seed_puzzle k=5 level=16 mask=5 q44=0 calls=0
+seed_puzzle k=6 level=16 mask=6 q44=0 calls=0
+seed_puzzle k=7 level=16 mask=7 q44=0 calls=0
+seed_puzzle k=8 level=16 mask=8 q44=0 calls=0
+seed_puzzle k=9 level=16 mask=9 q44=0 calls=0
+seed_puzzle k=10 level=16 mask=a q44=0 calls=0
+seed_puzzle k=11 level=16 mask=b q44=0 calls=0
+seed_puzzle k=12 level=16 mask=c q44=0 calls=0
+seed_puzzle k=13 level=16 mask=d q44=0 calls=0
+seed_puzzle k=14 level=16 mask=e q44=0 calls=0
+seed_puzzle k=15 level=16 mask=f q44=1 calls=3: quest_flag_set(68) cine_play(8) party_give_item(115)
+seed_puzzle k=16 level=16 mask=0 q44=0 calls=0
+seed_puzzle k=17 level=16 mask=1 q44=0 calls=0
+seed_puzzle k=18 level=16 mask=2 q44=0 calls=0
+seed_puzzle k=19 level=16 mask=3 q44=0 calls=0
+seed_puzzle k=20 level=16 mask=4 q44=0 calls=0
+seed_puzzle k=21 level=16 mask=5 q44=0 calls=0
+seed_puzzle k=22 level=16 mask=6 q44=0 calls=0
+seed_puzzle k=23 level=16 mask=7 q44=0 calls=0
+seed_puzzle k=24 level=16 mask=8 q44=0 calls=0
+seed_puzzle k=25 level=16 mask=9 q44=0 calls=0
+seed_puzzle k=26 level=16 mask=a q44=0 calls=0
+seed_puzzle k=27 level=16 mask=b q44=0 calls=0
+seed_puzzle k=28 level=16 mask=c q44=0 calls=0
+seed_puzzle k=29 level=16 mask=d q44=0 calls=0
+seed_puzzle k=30 level=16 mask=e q44=0 calls=0
+seed_puzzle k=31 level=16 mask=f q44=0 calls=0
+seed_puzzle k=32 level=16 mask=0 q44=0 calls=0
+seed_puzzle k=33 level=16 mask=1 q44=0 calls=0
+seed_puzzle k=34 level=16 mask=2 q44=0 calls=0
+seed_puzzle k=35 level=16 mask=3 q44=0 calls=0
+seed_puzzle k=36 level=16 mask=4 q44=0 calls=0
+seed_puzzle k=37 level=16 mask=5 q44=0 calls=0
+seed_puzzle k=38 level=16 mask=6 q44=0 calls=0
+seed_puzzle k=39 level=16 mask=7 q44=0 calls=0
+seed_puzzle k=40 level=16 mask=8 q44=0 calls=0
+seed_puzzle k=41 level=16 mask=9 q44=0 calls=0
+seed_puzzle k=42 level=16 mask=a q44=0 calls=0
+seed_puzzle k=43 level=16 mask=b q44=0 calls=0
+seed_puzzle k=44 level=16 mask=c q44=0 calls=0
+seed_puzzle k=45 level=16 mask=d q44=0 calls=0
+seed_puzzle k=46 level=16 mask=e q44=0 calls=0
+seed_puzzle k=47 level=16 mask=f q44=0 calls=0
+seed_puzzle k=48 level=16 mask=0 q44=0 calls=0
+seed_puzzle k=49 level=16 mask=1 q44=0 calls=0
+seed_puzzle k=50 level=16 mask=2 q44=0 calls=0
+seed_puzzle k=51 level=16 mask=3 q44=0 calls=0
+seed_puzzle k=52 level=16 mask=4 q44=0 calls=0
+seed_puzzle k=53 level=16 mask=5 q44=0 calls=0
+seed_puzzle k=54 level=16 mask=6 q44=0 calls=0
+seed_puzzle k=55 level=16 mask=7 q44=0 calls=0
+seed_puzzle k=56 level=16 mask=8 q44=0 calls=0
+seed_puzzle k=57 level=16 mask=9 q44=0 calls=0
+seed_puzzle k=58 level=16 mask=a q44=0 calls=0
+seed_puzzle k=59 level=16 mask=b q44=0 calls=0
+seed_puzzle k=60 level=16 mask=c q44=0 calls=0
+seed_puzzle k=61 level=16 mask=d q44=0 calls=0
+seed_puzzle k=62 level=16 mask=e q44=0 calls=0
+seed_puzzle k=63 level=16 mask=f q44=1 calls=3: quest_flag_set(68) cine_play(8) party_give_item(115)
+seed_puzzle k=64 level=16 mask=0 q44=1 calls=0
+seed_puzzle k=65 level=16 mask=1 q44=1 calls=0
+seed_puzzle k=66 level=16 mask=2 q44=1 calls=0
+seed_puzzle k=67 level=16 mask=3 q44=1 calls=0
+seed_puzzle k=68 level=16 mask=4 q44=1 calls=0
+seed_puzzle k=69 level=16 mask=5 q44=1 calls=0
+seed_puzzle k=70 level=16 mask=6 q44=1 calls=0
+seed_puzzle k=71 level=16 mask=7 q44=1 calls=0
+seed_puzzle k=72 level=16 mask=8 q44=1 calls=0
+seed_puzzle k=73 level=16 mask=9 q44=1 calls=0
+seed_puzzle k=74 level=16 mask=a q44=1 calls=0
+seed_puzzle k=75 level=16 mask=b q44=1 calls=0
+seed_puzzle k=76 level=16 mask=c q44=1 calls=0
+seed_puzzle k=77 level=16 mask=d q44=1 calls=0
+seed_puzzle k=78 level=16 mask=e q44=1 calls=0
+seed_puzzle k=79 level=16 mask=f q44=1 calls=0
+seed_puzzle k=80 level=3 mask=0 q44=0 calls=0
+seed_puzzle k=81 level=3 mask=1 q44=0 calls=0
+seed_puzzle k=82 level=3 mask=2 q44=0 calls=0
+seed_puzzle k=83 level=3 mask=3 q44=0 calls=0
+seed_puzzle k=84 level=3 mask=4 q44=0 calls=0
+seed_puzzle k=85 level=3 mask=5 q44=0 calls=0
+seed_puzzle k=86 level=3 mask=6 q44=0 calls=0
+seed_puzzle k=87 level=3 mask=7 q44=0 calls=0
+seed_puzzle k=88 level=3 mask=8 q44=0 calls=0
+seed_puzzle k=89 level=3 mask=9 q44=0 calls=0
+seed_puzzle k=90 level=3 mask=a q44=0 calls=0
+seed_puzzle k=91 level=3 mask=b q44=0 calls=0
+seed_puzzle k=92 level=3 mask=c q44=0 calls=0
+seed_puzzle k=93 level=3 mask=d q44=0 calls=0
+seed_puzzle k=94 level=3 mask=e q44=0 calls=0
+seed_puzzle k=95 level=3 mask=f q44=0 calls=0
+stubs reached:
+PASSED
