@@ -99,6 +99,7 @@ res2     1,2   res/t_res2.c     link=src/engine/core/sys.c,src/engine/gfx/pictur
 sys2     1,2   engine/core/t_sys2.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c newlink=src/platform/dos/services.c stubs timeout=60
 story    2     game/party/t_story.c    link=src/game/party/move.c stubs
 mirr1     2     game/party/t_mirr1.c     link=src/game/party/move.c,game/party/mirrcase.c stubs
+mirr2     2     game/party/t_mirr2.c     link=src/game/party/mirror.c,src/game/party/move.c,game/party/mirrcase.c stubs modular-only
 mfix     2     game/party/t_mfix.c     link=src/game/party/move.c stubs
 kbd2     1,2   platform/dos/t_kbd2.c     link=src/platform/dos/irq.c stubs
 remap     1     platform/dos/t_remap.c    link=src/platform/dos/vga_modex.asm,src/engine/gfx/x86/scale.asm,fix/mapend.asm,src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs

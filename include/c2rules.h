@@ -17,4 +17,11 @@ int spell_monster_at_click(int click_x, int click_y);               /* monster i
 struct OBJ;
 int script_trigger_op(unsigned char *op, struct OBJ *obj);         /* the state part; returns TRIG_DONE or the opcode */
 
+/* src/game/party/mirror.c: the mirror wall textures (story_mirror_touch) */
+#define MIRROR_NONE   0                                             /* not a mirror, or one that does nothing */
+#define MIRROR_FLIGHT 1                                             /* the closing flight (story_mirror_flight) */
+#define MIRROR_GATE   2                                             /* the party goes to level 0x1f */
+#define MIRROR_HURT   3                                             /* every living member is hurt, the party turns round */
+int story_mirror_kind(int slot);
+
 #endif

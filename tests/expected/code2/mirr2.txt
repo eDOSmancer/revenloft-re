@@ -1,0 +1,43 @@
+# mirr2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 94b8cd75e9e0, CODE.2 d1638cec7a0c); driver 762090b2b7a3
+mirr.0 slot=1 -> 1 state=07890a71 log: qt3e lvl11
+mirr.1 slot=49 -> 1 state=9c229c37 log: qt3e dice(1,2,0,0)=1 dmg(3,1)
+mirr.2 slot=24 -> 1 state=b4cd6742 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=1 dmg(1,1) dice(1,2,0,0)=1 dmg(2,1)
+mirr.3 slot=4 -> 1 state=abf91e8d log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=1 dmg(2,1)
+mirr.4 slot=17 -> 1 state=356e3b99 log: qt3e lvl11
+mirr.5 slot=26 -> 0 state=62e37d50 log: qt3e
+mirr.6 slot=50 -> 1 state=03d83cc7 log: qt3e dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=1 dmg(2,1) dice(1,2,0,0)=1 dmg(3,1)
+mirr.7 slot=44 -> 1 state=9894ba24 log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=1 dmg(2,1)
+mirr.8 slot=18 -> 1 state=f702d42e log: qt3e dice(1,2,0,0)=2 dmg(2,2) dice(1,2,0,0)=2 dmg(3,2)
+mirr.9 slot=55 -> 1 state=f356cc83 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=2 dmg(1,2)
+mirr.10 slot=56 -> 1 state=26efdc18 log: qt3e dice(1,2,0,0)=2 dmg(2,2) dice(1,2,0,0)=2 dmg(3,2)
+mirr.11 slot=24 -> 1 state=d3f47396 log: qt3e dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=1 dmg(2,1)
+mirr.12 slot=4 -> 1 state=1ed07927 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=1 dmg(1,1) dice(1,2,0,0)=2 dmg(3,2)
+mirr.13 slot=4 -> 0 state=7199754e log: qt3e
+mirr.14 slot=42 -> 0 state=7921230f log: qt3e
+mirr.15 slot=40 -> 0 state=0db5492f log: qt3e
+mirr.16 slot=30 -> 1 state=ba9ae5fd log: qt3e lvl11
+mirr.17 slot=36 -> 1 state=b080c108 log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=2 dmg(1,2)
+mirr.18 slot=53 -> 0 state=08647a96 log: qt3e
+mirr.19 slot=4 -> 1 state=caff75d5 log: qt3e lvl1f
+mirr.20 slot=2 -> 1 state=5895244a log: qt3e lvl11
+mirr.21 slot=54 -> 1 state=6f02a2d0 log: qt3e dice(1,2,0,0)=2 dmg(0,2) dice(1,2,0,0)=2 dmg(1,2) dice(1,2,0,0)=2 dmg(2,2)
+mirr.22 slot=56 -> 1 state=79e931a8 log: qt3e lvl1f
+mirr.23 slot=40 -> 1 state=18979532 log: qt3e lvl11
+mirr.24 slot=20 -> 0 state=fc6ca9f2 log: qt3e
+mirr.25 slot=15 -> 0 state=f18917af log: qt3e
+mirr.26 slot=32 -> 1 state=b8b5e869 log: qt3e lvl11
+mirr.27 slot=51 -> 1 state=2ed42b7a log: qt3e dice(1,2,0,0)=1 dmg(1,1)
+mirr.28 slot=16 -> 1 state=c4828c01 log: qt3e lvl11
+mirr.29 slot=43 -> 1 state=279a89d1 log: qt3e dice(1,2,0,0)=1 dmg(0,1)
+mirr.30 slot=57 -> 1 state=1d1580ec log: qt3e lvl11
+mirr.31 slot=25 -> 0 state=32af06f5 log: qt3e
+mirr.32 slot=4 -> 1 state=5e6100b2 log: qt3e lvl1f
+mirr.33 slot=42 -> 0 state=eb875a06 log: qt3e
+mirr.34 slot=42 -> 1 state=a514cde9 log: qt3e dice(1,2,0,0)=1 dmg(0,1) dice(1,2,0,0)=1 dmg(1,1) dice(1,2,0,0)=1 dmg(3,1)
+mirr.35 slot=38 -> 0 state=9ec37006 log: qt3e
+mirr.36 slot=26 -> 0 state=08aad5e9 log: qt3e
+mirr.37 slot=2 -> 0 state=94ca14b5 log: qt3e
+mirr.38 slot=49 -> 0 state=5c2393e1 log: qt3e
+mirr.39 slot=5 -> 1 state=4aea3268 log: qt3e lvl1f
+mirr.crc=e0491c4d cases=3000
+PASSED

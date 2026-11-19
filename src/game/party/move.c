@@ -322,54 +322,47 @@ void story_mirror_flight(void)
 
 #define party_col_fx (*(int *)&g_party_x)
 #define party_row_fx (*(int *)&g_party_y)
-/* The party touched wall texture slot slot.  If it is one of the mirror textures 0x242..0x247: with quest flag 0x3e
-   set, the mirror in levels 8, 0x12, 0x17-0x1a and 0x1f starts the flight (story_mirror_flight), the ones in levels
-   0x10 / 0x11 take the party to level 0x1f; without the flag the mirror hurts every living member (1d2) and turns
-   the party round (story event 0x2e).  Returns 1 if handled, else 0. */
+#include "c2rules.h"
+/* The party touched wall texture slot slot (the UI half; what the slot does is the rule story_mirror_kind, step 3.11).
+   MIRROR_FLIGHT starts the flight (story_mirror_flight), MIRROR_GATE takes the party to level 0x1f, MIRROR_HURT
+   hurts every living member (1d2) between the renders and turns the party round (story event 0x2e).  Returns 1 if
+   handled, else 0. */
 int story_mirror_touch(int slot)
 {
-    int saved_row, saved_col, i;
-    if (quest_flag_test(0x3e)) {
-        if (g_level_header.wall_tex0[slot] >= 0x242 && g_level_header.wall_tex0[slot] <= 0x247) {
-            if (g_level == 8 || g_level == 0x12 || g_level == 0x17 || g_level == 0x18 || g_level == 0x19 || g_level == 0x1a || g_level == 0x1f) {
-                story_mirror_flight();
-                return 1;
-            }
-            if (g_level == 0x10 || g_level == 0x11) {
-                ((short *)&party_col_fx)[1] = 0x21;
-                ((short *)&party_col_fx)[0] = CELL_CENTRE;
-                ((short *)&party_row_fx)[1] = 2;
-                ((short *)&party_row_fx)[0] = CELL_CENTRE;
-                g_party_facing = 0;
-                level_enter(0x1f);
-                return 1;
-            }
+    int i;
+    switch (story_mirror_kind(slot)) {
+    case MIRROR_FLIGHT:
+        story_mirror_flight();
+        return 1;
+    case MIRROR_GATE:
+        ((short *)&party_col_fx)[1] = 0x21;
+        ((short *)&party_col_fx)[0] = CELL_CENTRE;
+        ((short *)&party_row_fx)[1] = 2;
+        ((short *)&party_row_fx)[0] = CELL_CENTRE;
+        g_party_facing = 0;
+        level_enter(0x1f);
+        return 1;
+    case MIRROR_HURT:
+        party_col_fx = g_party_prev_col;
+        party_row_fx = g_party_prev_row;
+        view_render_frame();
+        gfx_present_page();
+        for (i = 0; i < 4; i++) {
+            if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= MEMBER_DEAD) continue;
+            combat_damage_member(i, dice_roll(1, 2, 0, 0));
         }
-    } else {
-        if (g_level_header.wall_tex0[slot] >= 0x242 && g_level_header.wall_tex0[slot] <= 0x247) {
-            saved_row = party_col_fx;
-            saved_col = party_row_fx;
-            party_col_fx = g_party_prev_col;
-            party_row_fx = g_party_prev_row;
-            view_render_frame();
-            gfx_present_page();
-            for (i = 0; i < 4; i++) {
-                if (*(unsigned short *)((char *)g_member0_flags + i * MEMBER_SIZE) >= MEMBER_DEAD) continue;
-                combat_damage_member(i, dice_roll(1, 2, 0, 0));
-            }
-            view_render_frame();
-            gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
-            hud_draw_view_frame();
-            gfx_present_page();
-            g_party_facing += DEG_180;
-            g_party_facing %= DEG_360;
-            view_render_frame();
-            gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
-            hud_draw_view_frame();
-            gfx_present_page();
-            g_pending_story_event = 0x2e;
-            return 1;
-        }
+        view_render_frame();
+        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
+        hud_draw_view_frame();
+        gfx_present_page();
+        g_party_facing += DEG_180;
+        g_party_facing %= DEG_360;
+        view_render_frame();
+        gfx_draw_resource_picture(4, 0x20, g_res_base_view_pics, 9);
+        hud_draw_view_frame();
+        gfx_present_page();
+        g_pending_story_event = 0x2e;
+        return 1;
     }
     return 0;
 }

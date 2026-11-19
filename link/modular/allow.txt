@@ -131,6 +131,7 @@ res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite st
 CODE2:script_run_trigger           3.11 script,trig1   # UI half: missile, sound, music, text page and mouse wait, story dialogue, cinematic; the state part is script_trigger_op
 CODE2:spell_pick_direction         3.11 spl2,tgt1      # UI half: prompt and mouse wait; a click's direction is spell_direction_of_click / spell_direction_default
 CODE2:spell_pick_monster           3.11 spl2,tgt1      # UI half: prompt, mouse wait, Escape; the rules are spell_view_has_monster / spell_monster_at_click
+CODE2:story_mirror_touch           3.11 story,mirr1    # UI half: flight, level change, renders, pictures, presents, damage loop and turn; the kind of the slot is story_mirror_kind
 CODE2:cine_end                     3.12 cine           # credits, story effect and redraw through the game's g_cine_story_ops (closed / effect / redraw)
 CODE2:cine_play                    3.12 cine           # the scene-7-once rule through g_cine_story_ops.may_play
 CODE2:cursor_show                  3.12 mou3,curs2     # the shape's target through the game's g_pointer_game_ops.target_at
