@@ -1,0 +1,110 @@
+# sys2 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 585871813446
+msgbox mode=ff pages=0/1 font=3 msg=1 ans=0 split=150 -> 0 log=P(Hello box);
+msgbox mode=00 pages=0/1 font=3 msg=1 ans=0 split=150 -> 32 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP0;TP11,22;
+msgbox mode=00 pages=0/1 font=3 msg=1 ans=0 split=199 -> 32 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP0;TP11,22;
+msgbox mode=00 pages=0/1 font=3 msg=1 ans=1 split=150 -> 89 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP0;TP11,22;
+msgbox mode=00 pages=0/1 font=3 msg=1 ans=1 split=199 -> 89 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP0;TP11,22;
+msgbox mode=00 pages=0/1 font=3 msg=1 ans=7 split=150 -> -1 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP0;TP11,22;
+msgbox mode=00 pages=0/1 font=3 msg=1 ans=7 split=199 -> -1 log=DP1;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP0;TP11,22;
+msgbox mode=00 pages=1/1 font=3 msg=1 ans=0 split=150 -> 32 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/1 font=3 msg=1 ans=0 split=199 -> 32 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/1 font=3 msg=1 ans=1 split=150 -> 89 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/1 font=3 msg=1 ans=1 split=199 -> 89 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/1 font=3 msg=1 ans=7 split=150 -> -1 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/1 font=3 msg=1 ans=7 split=199 -> -1 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/0 font=3 msg=1 ans=0 split=150 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/0 font=3 msg=1 ans=0 split=199 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/0 font=3 msg=1 ans=1 split=150 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/0 font=3 msg=1 ans=1 split=199 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/0 font=3 msg=1 ans=7 split=150 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=00 pages=1/0 font=3 msg=1 ans=7 split=199 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=05 pages=0/1 font=3 msg=1 ans=0 split=150 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP0;TP11,22;SR150;
+msgbox mode=05 pages=0/1 font=3 msg=1 ans=0 split=199 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);SR188;K09;K20;PB0,0,12,320;F;DP0;TP11,22;SR199;
+msgbox mode=05 pages=0/1 font=3 msg=1 ans=1 split=150 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP0;TP11,22;SR150;
+msgbox mode=05 pages=0/1 font=3 msg=1 ans=1 split=199 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);SR188;K09;K53;PB0,0,12,320;F;DP0;TP11,22;SR199;
+msgbox mode=05 pages=0/1 font=3 msg=1 ans=7 split=150 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP0;TP11,22;SR150;
+msgbox mode=05 pages=0/1 font=3 msg=1 ans=7 split=199 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);SR188;PB0,0,12,320;F;DP0;TP11,22;SR199;
+msgbox mode=05 pages=1/1 font=3 msg=1 ans=0 split=150 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;SR150;
+msgbox mode=05 pages=1/1 font=3 msg=1 ans=0 split=199 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);SR188;K09;K20;PB0,0,12,320;F;DP1;TP11,22;SR199;
+msgbox mode=05 pages=1/1 font=3 msg=1 ans=1 split=150 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;SR150;
+msgbox mode=05 pages=1/1 font=3 msg=1 ans=1 split=199 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);SR188;K09;K53;PB0,0,12,320;F;DP1;TP11,22;SR199;
+msgbox mode=05 pages=1/1 font=3 msg=1 ans=7 split=150 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;SR150;
+msgbox mode=05 pages=1/1 font=3 msg=1 ans=7 split=199 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);SR188;PB0,0,12,320;F;DP1;TP11,22;SR199;
+msgbox mode=05 pages=1/0 font=3 msg=1 ans=0 split=150 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=05 pages=1/0 font=3 msg=1 ans=0 split=199 -> 32 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K20;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=05 pages=1/0 font=3 msg=1 ans=1 split=150 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=05 pages=1/0 font=3 msg=1 ans=1 split=199 -> 89 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);K09;K53;PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=05 pages=1/0 font=3 msg=1 ans=7 split=150 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;
+msgbox mode=05 pages=1/0 font=3 msg=1 ans=7 split=199 -> -1 log=DP0;A3840;GB0,0,12,320;L0,0,0,311,48;L1,0,1,311,47;L2,0,2,311,46;L3,0,3,311,45;L4,0,4,311,44;L5,0,5,311,43;L6,0,6,311,42;L7,0,7,311,41;L8,0,8,311,40;L9,0,9,311,39;L10,0,10,311,38;L11,0,11,311,37;TW3;TP0,151;TS3(Hello box);PB0,0,12,320;F;DP1;TP11,22;
+msgbox.all cases=324 crc=da960a6a
+msgbox.key 20 mode=0 -> 20 reads=1
+msgbox.key 54 mode=0 -> 54 reads=1
+msgbox.key 4e mode=1 -> 4e reads=1
+msgbox.key 59 mode=1 -> 59 reads=1
+msgbox.key 53 mode=1 -> 59 reads=1
+msgbox.key 4f mode=1 -> 59 reads=2
+request start flags=00 -> exited=0 flags=00 busy=0 title=Quit  (Y/N) ? log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,
+poll flags=00 -> exited=0 flags=00 busy=0 title= log=IDLE;
+request start flags=01 -> exited=0 flags=00 busy=0 title=Quit  (Y/N) ? log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,
+poll flags=01 -> exited=1 flags=00 busy=1 title=Quit RAVENLOFT (Y/N) ? log=IDLE;A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,138;TS3(Quit RAVENLOFT (Y/N) ?);K59;PB0,0,12,320;F;DP0;TP11,22;SM255;MR;MS;SS;IR;Z;X1;
+request start flags=02 -> exited=0 flags=00 busy=1 title= log=CHARGEN10;
+poll flags=02 -> exited=0 flags=00 busy=1 title= log=IDLE;CHARGEN10;
+request start flags=03 -> exited=0 flags=00 busy=1 title= log=CHARGEN10;
+poll flags=03 -> exited=0 flags=00 busy=1 title= log=IDLE;CHARGEN10;
+request start flags=80 -> exited=0 flags=81 busy=0 title= log=
+poll flags=80 -> exited=0 flags=80 busy=0 title= log=IDLE;
+request start flags=81 -> exited=0 flags=81 busy=0 title= log=
+poll flags=81 -> exited=0 flags=81 busy=0 title= log=IDLE;
+request start flags=82 -> exited=0 flags=83 busy=0 title= log=
+poll flags=82 -> exited=0 flags=82 busy=0 title= log=IDLE;
+poll.all cases=336 crc=be6e0c56
+devices cfg8=71 cfg14=0 ready=11 -> MR;IR;
+devices cfg8=71 cfg14=1 ready=11 -> MR;IR;
+devices cfg8=79 cfg14=0 ready=11 -> MR;MS;AIL0;IR;
+devices cfg8=79 cfg14=1 ready=11 -> MR;MS;SS;AIL0;IR;
+devices cfg8=05 cfg14=0 ready=11 -> MR;MS;AIL0;IR;
+devices cfg8=05 cfg14=1 ready=11 -> MR;MS;SS;AIL0;IR;
+devices.all cases=48 crc=16dac143
+shutdown(0) log=SM255;MR;MS;SS;AIL0;IR;
+shutdown(1) log=SM255;MR;MS;SS;AIL0;IR;Z;X1;
+shutdown(2) log=SM255;MR;MS;SS;AIL0;IR;Z;X1;
+exit(0) log=Z;X0;
+exit(7) log=Z;X7;
+exit(14) log=Z;X14;
+fatal.0 font=-1 flags=00 video=ff ans=20 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.1 font=3 flags=00 video=ff ans=20 exits=1 code=1 log=P(Fatal text);SM255;MR;IR;Z;X1;
+fatal.2 font=-1 flags=80 video=ff ans=20 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.3 font=3 flags=80 video=ff ans=20 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.4 font=-1 flags=00 video=00 ans=54 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.5 font=3 flags=00 video=00 ans=54 exits=1 code=1 log=A3840;GB0,0,12,320;L0,0,0,319,48;L1,0,1,319,47;L2,0,2,319,46;L3,0,3,319,45;L4,0,4,319,44;L5,0,5,319,43;L6,0,6,319,42;L7,0,7,319,41;L8,0,8,319,40;L9,0,9,319,39;L10,0,10,319,38;L11,0,11,319,37;TW3;TP0,150;TS3(Fatal text);K54;PB0,0,12,320;F;DP0;TP11,22;SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.6 font=-1 flags=80 video=00 ans=54 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.7 font=3 flags=80 video=00 ans=54 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.8 font=-1 flags=00 video=ff ans=20 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.9 font=3 flags=00 video=ff ans=20 exits=1 code=1 log=P(Fatal text);SM255;MR;IR;Z;X1;
+fatal.10 font=-1 flags=80 video=ff ans=20 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+fatal.11 font=3 flags=80 video=ff ans=20 exits=1 code=1 log=SM255;MR;IR;P(Fatal text);Z;X1;
+init.0 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.1 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.2 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.3 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;SS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+init.4 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.5 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.6 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.7 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;SS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+init.8 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.9 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.10 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.11 argc=1 cfg=own b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;A256;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;SS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+init.12 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.13 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.14 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.15 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;SS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+init.16 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.17 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;O(sound.cfg);R59@55;C55;MR;SFX(36,31610,32124,32638,-32384);MUS(22,29040,29554,30068,30582);MX0,638;MY0,199;
+init.18 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;MX0,638;MY0,199;
+init.19 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;MUS(22,1,2,3,4);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+init.20 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;MUS(22,1,2,3,4);MX0,638;MY0,199;
+init.21 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;MX0,638;MY0,199;
+init.22 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;SFX(36,544,7,1,5);MUS(22,1,2,3,4);MX0,638;MY0,199;
+init.23 argc=2 cfg=argument b64=1 flags: 182=0182 rows=12 f68=1 mode=ff font=-1 title=RAVENLOFT log=HE(module);II;RNG0;MR;SFX(36,544,7,1,5);MUS(22,1,2,3,4);MX0,638;MY0,199;O(INFO.DAT);SM255;MR;MS;SS;IR;P(Cannot Find INFO.DAT, rerun IN);Z;X1;
+PASSED
