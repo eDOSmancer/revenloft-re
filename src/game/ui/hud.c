@@ -32,13 +32,13 @@ extern char g_msg_text[2048];
 
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern int pf_ticks(void);
+extern int clock_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; extern char g_msg_text[2048];
 /* Posts a one-line message: copies it to the message buffer, sets its expiry 90 ticks ahead and marks it
    pending. */
 void hud_msg_post(const char *text)
 {
-    g_msg_expire_tick = pf_ticks() + 0x5a;
+    g_msg_expire_tick = clock_ticks() + 0x5a;
     strcpy(g_msg_text, text);
     g_msg_pending = 1;
 }
@@ -57,7 +57,7 @@ void hud_msg_draw(void)
     }
 }
 
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
+#define clock_ticks ((unsigned (*)(void))clock_ticks)
  extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
@@ -72,7 +72,7 @@ extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 /* When the message deadline has passed, restores the message strip and marks no message. */
 void hud_msg_expire(void)
 {
-    if (pf_ticks() > g_msg_expire_tick) {
+    if (clock_ticks() > g_msg_expire_tick) {
         gfx_set_draw_page(g_draw_page);
         gfx_draw_image(0, 0x106, 0x20, g_msgline_saved_rect);
         g_msg_expire_tick = -1;
@@ -80,7 +80,7 @@ void hud_msg_expire(void)
     }
 }
 /* @modular CODE2 */
-#undef pf_ticks
+#undef clock_ticks
 int rand(void);
 void res_string_get(unsigned char *buf, int string_no);
 /* @fragment CODE2:m2c0c0:7 */

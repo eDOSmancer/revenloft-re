@@ -1,5 +1,6 @@
 /* @modular CODE2 */
 #include "farproc.h"
+extern void clock_ticks_set(int);     /* the engine clock: src/engine/core/engclock.c */
 extern char g_fcb_wildcard[48];
 extern void *g_ui_saved_strips[10];
 extern char g_save_path[160];
@@ -167,7 +168,7 @@ extern int g_draw_page; extern void *g_ui_saved_strips[10];
 extern char g_dir_work[], g_quest_flags[], g_save_slot_names[], g_missiles[], g_npc_member_templates[];
 extern int g_level, g_party_x, g_party_y, g_time_of_day;
 extern short g_detect_undead_count, g_detect_enemies_count, g_detect_magic_count, g_held_item; extern unsigned char g_held_item_flag, g_item_charges[], g_open_container[]; extern struct container_type g_container_types[];
-extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned pf_ticks(void);
+extern int pf_file_create(char *), pf_file_open_rw(char *); extern void pf_file_delete(char *), pf_file_close(int); extern unsigned clock_ticks(void);
 int save_write(int slot)
 {
     int file; int tmp;
@@ -220,7 +221,7 @@ int save_write(int slot)
         pf_file_close(file);
         return 1;
     }
-    tmp = pf_ticks();
+    tmp = clock_ticks();
     if (pf_file_write(&tmp, 4, file) != 4) {
         pf_file_close(file);
         return 1;
@@ -353,7 +354,7 @@ int save_read(void)
     pf_file_read(&g_see_illusions_count, 4, file);
     pf_file_read(&g_detect_magic_count, 2, file);
     pf_file_read(&tmp, 4, file);
-    pf_ticks_set(tmp);
+    clock_ticks_set(tmp);
     pf_file_read(&g_time_of_day, 4, file);
     pf_file_read(&held_item, 2, file);
     pf_file_read(&held_flag, 1, file);

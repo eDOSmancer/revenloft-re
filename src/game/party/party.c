@@ -164,12 +164,13 @@ void party_expire_hand_timers(void)
 }
 /* @modular CODE2 */
 extern unsigned clock_game_ticks(void);
+extern int clock_ticks(void);
 /* @fragment CODE2:m2c0c0:12 */
 
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)
 #define M000718e0_iO ((struct CHR *)&g_party)
-#define pf_ticks ((int (*)(void))pf_ticks)
+#define clock_ticks ((int (*)(void))clock_ticks)
 struct CHR { char name[0x10]; unsigned short st; char p12[0x122]; unsigned char slow : 1, b1 : 7; char rest[0x113]; };
  extern char g_msg_text[2048], *g_msg_poison, *g_msg_disease; extern int g_msg_expire_tick; extern unsigned char g_msg_pending;
 
@@ -185,7 +186,7 @@ void party_poison_disease_tick(int tick)
             combat_damage_member(i, 1);
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_poison);
-            g_msg_expire_tick = pf_ticks() + 0x5a;
+            g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(g_msg_text, g_text_buf);
             g_msg_pending = 1;
         }
@@ -193,7 +194,7 @@ void party_poison_disease_tick(int tick)
             combat_damage_member(i, 3);
             strcpy(g_text_buf, M000718e0_iO[i].name);
             strcat(g_text_buf, g_msg_disease);
-            g_msg_expire_tick = pf_ticks() + 0x5a;
+            g_msg_expire_tick = clock_ticks() + 0x5a;
             strcpy(g_msg_text, g_text_buf);
             g_msg_pending = 1;
         }
@@ -202,7 +203,7 @@ void party_poison_disease_tick(int tick)
 /* @modular CODE2 */
 #undef g_text_buf
 #undef M000718e0_iO
-#undef pf_ticks
+#undef clock_ticks
 extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_clock; extern unsigned g_time_of_day;   extern unsigned char g_portrait_dirty[];  
 #include "world.h"
 #include "world.h"

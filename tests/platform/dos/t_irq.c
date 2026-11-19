@@ -36,6 +36,9 @@ short g_move_intent_a, g_move_intent_b;           /* movement axis and sense, wr
 volatile short g_pause_requested;                /* pause request */
 unsigned char g_sys_flags;                 /* quit request bits */
 static volatile int hook_calls;  void clock_tick_hook(void) { hook_calls++; }     /* the game's per-tick routine */
+#ifdef TEST_MODULAR
+extern void clock_set_tick_hook(void (*)(void));   /* step 3.3: the hook is registered with the engine clock (as game_init does) */
+#endif
 static int idle_calls;           void sys_poll_quit(void) { idle_calls++; }     /* idle poll of the key readers */
 static int video_mode = -1, video_calls, mouse_resets;                         /* the divide handler's shutdown calls */
 void gfx_set_mode(int m) { video_mode = m; video_calls++; }  int mouse_reset(void) { mouse_resets++; return 0; }
@@ -69,6 +72,9 @@ int main(int argc, char **argv)
         printf("keys seen by the handler: %d :", ns); for (k = 0; k < ns; k++) printf(" %02x", seq[k]); printf("\n%s\n", ns ? "PASSED" : "FAILED");
         return ns == 0;
     }
+#ifdef TEST_MODULAR
+    clock_set_tick_hook(clock_tick_hook);
+#endif
     old8 = _dos_getvect(8); old9 = _dos_getvect(9); old0 = _dos_getvect(0);
 
     printf("-- install\n");

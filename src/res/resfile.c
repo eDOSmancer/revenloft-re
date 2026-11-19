@@ -26,7 +26,7 @@ extern int g_frame_mark_tick;
 #include <stdlib.h>
 #include "records.h"
 extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
-extern unsigned pf_ticks(void); extern int g_frame_mark_tick;
+extern unsigned clock_ticks(void); extern int g_frame_mark_tick;
 #include <i86.h>
 struct res_group { int fh, loaded_count, count; void *entries; };
 extern int g_res_group_count; extern struct res_group *g_res_groups;
@@ -57,7 +57,7 @@ extern int *res_get(int a, int b);
 #undef res_get
 extern void sys_fatal(char *msg);
 extern void sys_fatal(char *msg);
-extern unsigned pf_ticks(void); extern unsigned g_frame_mark_tick;
+extern unsigned clock_ticks(void); extern unsigned g_frame_mark_tick;
 #define pf_ticks ((int (*)(void))pf_ticks)
 #undef pf_ticks
 char *str_int_to_dec(int value);
@@ -393,7 +393,7 @@ extern void res_read_entry(struct RES *r, int pos, int fh, int n);
 extern void sys_fatal(char *msg);
 #include <string.h>
 #define g_res_groups ((struct GRP *)g_res_groups)
-#define pf_ticks ((unsigned (*)(void))pf_ticks)
+#define clock_ticks ((unsigned (*)(void))clock_ticks)
 /* @fragment CODE1:m184d0:50 CODE2:m3e340:54 */
 #pragma pack(1)
 /* @fragment CODE1:m184d0:51 */
@@ -440,7 +440,7 @@ void res_load(int index, int group)
         if (header.data) mem_free(header.data);
         LOAD_GROUP(group).loaded_count++;
     }
-    LOAD_ENTRY(group, index).last_used = pf_ticks() >> RES_STAMP_SHIFT;
+    LOAD_ENTRY(group, index).last_used = clock_ticks() >> RES_STAMP_SHIFT;
 }
 /* @fragment CODE2:m3e340:57 */
 struct GRP { int fh, loaded_count, count; struct REC *entries; };
@@ -484,7 +484,7 @@ void res_load(int idx, int grp)
         if (g_res_header.data) mem_free(g_res_header.data);
         g_res_groups[grp].loaded_count++;
     }
-    g_res_groups[grp].entries[idx].last_used = pf_ticks() >> 5;
+    g_res_groups[grp].entries[idx].last_used = clock_ticks() >> 5;
 }
 /* @fragment CODE1:m184d0:54 */
 
@@ -493,7 +493,7 @@ void res_load(int idx, int grp)
 /* @fragment CODE2:m3e340:58 */
 
 #undef g_res_groups
-#undef pf_ticks
+#undef clock_ticks
 /* @fragment CODE1:m184d0:55 CODE2:m3e340:59 */
 #pragma pack()
 /* @fragment CODE1:m184d0:56 */

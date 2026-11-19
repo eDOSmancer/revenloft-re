@@ -313,7 +313,7 @@ void front_title_menu(void)
    18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
 extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pf_video_copy_page(int);
-extern unsigned pf_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
+extern unsigned clock_ticks(void); extern int pf_key_peek(void); extern unsigned char *res_get(int, int);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
 {
@@ -323,7 +323,7 @@ int front_play_title_animation(void)
     skipped = 0;
     for (frame = 0; frame < 0x52; frame++) {
         sys_frame_mark();
-        frame_end = pf_ticks() + 0x12;
+        frame_end = clock_ticks() + 0x12;
         image = res_get(g_res_base_hud + RES_TITLE_ANIMATION + frame, 0);
         if (frame == 0) {
             pf_video_blit(0, 0, 0, image);
@@ -334,7 +334,7 @@ int front_play_title_animation(void)
             pf_video_blit(0, 0, 0, image);
         }
         pf_video_copy_page(g_draw_page ^ 1);
-        while (frame_end > pf_ticks()) {
+        while (frame_end > clock_ticks()) {
             if (pf_key_peek() == KEY_ESCAPE) {
                 skipped = 1;
                 break;
@@ -355,7 +355,7 @@ int front_play_title_animation(void)
 void *memset(void *, int, unsigned);
 extern void gfx_set_palette(unsigned char *), pal_load(unsigned char *, int, int, char *, int), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
 extern int cine_play(int);
-extern unsigned pf_ticks(void);
+extern unsigned clock_ticks(void);
 extern unsigned char g_palette[];
 extern int g_res_base_hud;
 
@@ -394,11 +394,11 @@ void front_intro_and_title(void)
             sys_wait_ticks(0x78, 0);
             gfx_clear_both_pages();
             pal_load(g_palette, 0, 0xe, "COLORS.", 0x100);
-            deadline = pf_ticks() + 0x78;
+            deadline = clock_ticks() + 0x78;
             gfx_draw_resource_picture(0x8f, 0x28, g_res_base_hud + RES_INTRO_CARD0, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
-            while (deadline > pf_ticks())
+            while (deadline > clock_ticks())
                 if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
@@ -407,11 +407,11 @@ void front_intro_and_title(void)
         if (!skipped) {
             pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
             gfx_clear_both_pages();
-            deadline = pf_ticks() + 0x6a;
+            deadline = clock_ticks() + 0x6a;
             gfx_draw_resource_picture(0x8a, 0x24, g_res_base_hud + RES_INTRO_CARD0 + 1, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
-            while (deadline > pf_ticks())
+            while (deadline > clock_ticks())
                 if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
@@ -420,12 +420,12 @@ void front_intro_and_title(void)
         if (!skipped) {
             pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
             gfx_clear_both_pages();
-            deadline = pf_ticks() + 0x79;
+            deadline = clock_ticks() + 0x79;
             pal_load(g_palette, 0, 9, "COLORS", 0x100);
             gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_INTRO_CARD0 + 2, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
             res_load(g_res_base_hud + RES_TITLE_BACKGROUND, 0);
-            while (deadline > pf_ticks())
+            while (deadline > clock_ticks())
                 if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;
@@ -435,11 +435,11 @@ void front_intro_and_title(void)
         gfx_clear_both_pages();
         pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
         if (!skipped) {
-            deadline = pf_ticks() + 0x37;
+            deadline = clock_ticks() + 0x37;
             pal_load(g_palette, 0, 0xc, "COLORS", 0x100);
             gfx_draw_resource_picture(0, 0, g_res_base_hud + RES_TITLE_BACKGROUND, 0);
             pal_fade_in(g_palette, 0, 0xff, 0, 0, 0);
-            while (deadline > pf_ticks())
+            while (deadline > clock_ticks())
                 if (pf_key_peek() == KEY_ESCAPE) {
                     skipped = 1;
                     break;

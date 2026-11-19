@@ -55,7 +55,8 @@ Manifest (tests/manifest.txt): one test per line,  NAME PROGS SOURCE OPTION ...
                               that depends on real time; t_measure() makes that unnecessary: its output says only "within lo..hi",
               the measured value goes to MEASURE.LOG, which the runner prints and never compares);  timeout=S  seconds this test may take (default 30)
 Every test executable is linked with the program's own linker and C library (CODE.1: 9.5b with the patch libraries
-of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2, bound with the game's DOS/4GW
+of levels B and A searched first), compiled `-3s -s` with -dTEST_CODE1 / -dTEST_CODE2 (and -dTEST_MODULAR in the modular configuration: wiring
+that exists only there, such as registering a hook with the engine clock), bound with the game's DOS/4GW
 Professional loader (build.cfg LOADER) and run under it.  All tests of a program are compiled and linked in ONE
 DOSBox-X session and run in a second one; a test that hangs is reported and the rest run in a new session.
 Every test also links tests/t.c and the generated STUBS.C, which holds the stub table (names for failure messages)
@@ -343,7 +344,7 @@ def prepare(t, prog, cfg, root, libs):
         txt = original_names(src, open(os.path.join(TESTS, src), errors='replace').read(), prog, t.twin)
         if tr: txt = tr(txt)
         open(os.path.join(d, dst), 'w').write(txt); return txt
-    define = '-dTEST_CODE%s' % prog[-1]; cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % define
+    define = '-dTEST_CODE%s' % prog[-1] + (' -dTEST_MODULAR' if CONFIG == 'modular' else ''); cc = 'wcc386 -3s -s -w3 %s -i=D:\\INC' % define
     srcs = [copy(t.source, 'TEST.C')]; cmds = ['cd \\' + N]; files = ['TEST.OBJ', 'T.OBJ']
     shutil.copy(os.path.join(TESTS, 't.c'), os.path.join(d, 'T.C'))
     compile_ = ['%s TEST.C > CC.LOG' % cc, '%s T.C > T.LOG' % cc]

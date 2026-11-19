@@ -21,3 +21,24 @@
 irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
 irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
 mouse_event_callback  3.2a  mhand1,mhand2             # C entry of the callback: screen coordinates to mouse_on_event
+CODE1:chargen_edit_name          3.3  chgen5            # tick reads through clock_ticks
+CODE2:cine_play_frames           3.3  cine              # tick read through clock_ticks
+CODE2:clock_tick_hook            3.3  clock1,time1      # tick read through clock_ticks
+CODE2:dialogue_run_timers        3.3  dlg2              # tick reads through clock_ticks
+CODE2:front_intro_and_title      3.3  front1            # tick reads through clock_ticks
+CODE2:front_play_title_animation 3.3  front1            # tick reads through clock_ticks
+CODE2:game_init                  3.3  main1             # registers clock_tick_hook with the engine clock before sys_init
+CODE2:game_main_loop             3.3  main1,time1       # tick reads through clock_ticks
+CODE2:game_pause                 3.3  hud2              # tick reads through clock_ticks
+CODE2:hud_msg_expire             3.3  story1,time1      # tick read through clock_ticks
+CODE2:hud_msg_post               3.3  misc2c,time1      # tick read through clock_ticks
+CODE2:inventory_loop             3.3  inv2              # tick read through clock_ticks
+CODE1:main                       3.3  chars1            # registers app_tick_hook with the engine clock before chargen_init
+CODE2:member_scribe_scroll       3.3  inv2              # tick reads through clock_ticks
+CODE2:party_poison_disease_tick  3.3  story1            # tick reads through clock_ticks
+res_load                         3.3  res2              # LRU stamp through clock_ticks
+CODE2:save_update_fixture_flag   3.3  view,svgame1      # the extent of FUN_00016c68 holds save_read's code: pf_ticks_set -> clock_ticks_set
+CODE2:save_write                 3.3  svgame1           # the raw tick written to SAVE.DAT through clock_ticks
+CODE2:script_step                3.3  dlg2              # tick read through clock_ticks
+sys_frame_mark                   3.3  mres,time1        # frame mark through clock_ticks
+sys_wait_ticks                   3.3  mdraw,sys1,time1  # busy wait on clock_ticks

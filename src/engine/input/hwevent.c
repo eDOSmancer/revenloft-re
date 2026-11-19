@@ -1,6 +1,6 @@
 /* @modular CODE1 CODE2 */
 /* The logic halves of the timer and keyboard interrupt handlers (docs/REFACTOR.md 6.4, step 3.2a).  The engine's
-   entry points for the events the platform delivers are clock_on_tick, kbd_on_key (here) and mouse_on_event
+   entry points for the events the platform delivers are clock_on_tick (the engine clock, src/engine/core/engtick.c, since step 3.3), kbd_on_key (here) and mouse_on_event
    (src/engine/input/mouse.c); they take no hardware input.  On the DOS backend they still run in interrupt context
    (keyboard: interrupts disabled; mouse: on the callback's private stack, video state saved around the call), so
    the review checklist docs/refactor/isr_shared.csv applies to what they touch; a fake backend calls them directly.
@@ -12,17 +12,8 @@
 #include "keys.h"
 extern void kbd_held_add(int), kbd_held_remove(int);
 /* @modular CODE1 */
-extern volatile int g_ticks;
 extern volatile unsigned char g_kbd_key, g_kbd_last_move_key;
 extern unsigned char g_kbd_shift, g_kbd_space_flag, g_sys_flags;
-extern void app_tick_hook(void);
-
-/* One timer tick: count it and run the application tick hook (empty in CODE.1). */
-void clock_on_tick(void)
-{
-    g_ticks++;
-    app_tick_hook();
-}
 
 /* The program's own hot key: Esc sets the Esc bit of g_sys_flags (the key stays readable). */
 static void kbd_hot_key(int key)
@@ -30,18 +21,9 @@ static void kbd_hot_key(int key)
     if (key == SCAN_ESC) g_sys_flags |= SYS_FLAG_ESC;
 }
 /* @modular CODE2 */
-extern volatile int g_ticks;
 extern volatile unsigned char g_kbd_key; extern unsigned char g_kbd_last_move_key, g_kbd_shift, g_sys_flags;
 extern volatile unsigned char g_kbd_space_flag;
 extern volatile short g_pause_requested;
-extern void clock_tick_hook(void);
-
-/* One timer tick: count it and run the game's per-tick routine (clock_tick_hook). */
-void clock_on_tick(void)
-{
-    g_ticks++;
-    clock_tick_hook();
-}
 
 /* The program's own hot key: P requests the pause screen (the key stays readable). */
 static void kbd_hot_key(int key)

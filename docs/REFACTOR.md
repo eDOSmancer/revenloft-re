@@ -1679,6 +1679,43 @@ program), 4 functions made per program; the state written is today's (3.2b / 3.3
   on the private stack inside the stub's save / restore), so every hazard of 5.8 stands as it was and none is new.
 - *Not done:* 3.2b / 3.3 (event queue, engine clock) are later steps; the shells are final for the DOS backend.
 
+**Status: 3.3 (branch `refactor-s33`).** One engine clock; 24 functions changed (CODE.2 19, CODE.1 5), 3 made and 1 moved
+per program (both programs: one text); behaviour as before (busy waits, the raw tick in `SAVE.DAT`, 0x438 game ticks per hour untouched).
+- *Module.* Two new files, both programs, after `hwevent` in `order.txt`: `src/engine/core/engclock.c` (the module
+  description; `clock_ticks` / `clock_ticks_set`, the raw tick through `pf_ticks` / `pf_ticks_set`, which only this
+  file calls now) and `src/engine/core/engtick.c` (`clock_on_tick`, moved from `hwevent.c`: the timer shell's entry,
+  counts the tick and runs the registered hook; `clock_set_tick_hook` and the hook pointer, an initialised static).
+  Two objects because the runner links a phase-3 object into every unit test whose game objects import from it: with
+  the pointer in the raw-tick object, `spbk1` / `ui1` (which link `save.c`) printed data addresses shifted by 4, and
+  as uninitialised data it lay behind the held-key list that `irq` dumps 8 bytes past. The counter `g_ticks` keeps
+  its place in the DOS interrupt module: moving it would move the data layout. The rest of
+  the clock keeps its fragments and names: game clock `clock_game_ticks` / `clock_set` / `clock_state_push|pop` /
+  `clock_tick_hook` (CODE.2), frame mark `sys_frame_mark`, wait `sys_wait_ticks`; their 17 + 9 + 13 (CODE.2) and
+  1 + 3 (CODE.1) call sites already went through them and are unchanged (a rename to one prefix touches the lines
+  3.2b changes; left for the names pass of phase 4).
+- *Registration.* CODE.2 `game_init` registers `clock_tick_hook`, CODE.1 `main` its empty `app_tick_hook`, each as
+  the first statement before `sys_init` (CODE.1: before `chargen_init` -> `sys_init`), whose `irq_install` hooks the
+  timer: no tick can reach `clock_on_tick` before the hook is set, so every tick runs it as the by-name call did.
+- *Raw tick sites.* Of the 25 CODE.2 callers of `pf_ticks`, 17 now call `clock_ticks` (31 calls: save_write,
+  member_scribe_scroll, inventory_loop, cine_play_frames, script_step, dialogue_run_timers, the two front-end waits,
+  clock_tick_hook, hud_msg_post / _expire, party_poison_disease_tick, game_pause, game_main_loop, sys_frame_mark,
+  sys_wait_ticks, res_load) and `save_read` calls `clock_ticks_set`; CODE.1: chargen_edit_name, sys_frame_mark,
+  sys_wait_ticks, res_load (8 calls). Left: the 7 + 1 sites that seed the generator from the tick (view_draw_sky,
+  sky_hourly_update, view_collect_monsters, combat_monster_attack, mon_respawn_random_cell, inventory_describe_item,
+  automap_draw_screen_frame; CODE.1 chargen_step_review: step 3.4) and `mouse_on_event` (step 3.2b owns it). Every
+  changed function differs from the reference only in those call targets (checked field by field), `game_init` /
+  `main` by the registration call; gate b: data layout identical in both programs.
+- *Tests.* New on the reference first: `front1` (unit, the two front-end waits on a virtual clock), `time1`
+  (integration: N frames -> raw tick, game clock, time of day, the hour roll-over one / three hours / past midnight,
+  the 0x21c poison period, a hand lock timer and a message deadline expiring, the clock frozen and resumed),
+  `covers: main` in `chars1`. Before = after: `irq`, `irqint`, `onkey`, `clock1`, `story1` (roll-over, poison
+  period), `spl2` (`party_expire_effects`), `party2` (`party_expire_hand_timers`), `save1` / `save2`, `svgame1`, and
+  the tests of every changed function. `irq` / `irqint` register their hook fake under `TEST_MODULAR` (the runner
+  defines it in the modular configuration only), `onkey` always: the expected files are unchanged.
+- *Found.* The extent gate b gives `FUN_00016c68` (`save_update_fixture_flag`) runs to the next public symbol and holds
+  the code of `save_read`, whose database address `FUN_00017938` is a 168-byte function calling only `FUN_000412a0`:
+  the allow-list names the extent; the name / address of `save_read` in `names/CODE2.csv` is to be checked.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset
