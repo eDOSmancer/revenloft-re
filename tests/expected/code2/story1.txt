@@ -1,0 +1,254 @@
+# story1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5bcbe63dfdf8
+m2c0c0.data                                  1
+m2c0c0.bss                                   1
+msg case 0 pending=0 tick=99 fn=0 -> pending=0 expire=100 log:
+msg case 1 pending=1 tick=99 fn=1 -> pending=1 expire=100 log:
+msg case 2 pending=0 tick=100 fn=2 -> pending=0 expire=100 log:
+msg case 3 pending=1 tick=100 fn=0 -> pending=0 expire=100 log: setpage(1) image(0,106,20,7003) text(107,22,'HELLO',1) copy(1,106,20,c,100)
+msg case 4 pending=0 tick=101 fn=1 -> pending=0 expire=-1 log: setpage(0) image(0,106,20,7004) copy(0,106,20,c,100)
+msg case 5 pending=1 tick=101 fn=2 -> pending=0 expire=-1 log: setpage(0) image(0,106,20,7005) text(107,22,'HELLO',1) copy(0,106,20,c,100) setpage(0) image(0,106,20,7005) copy(0,106,20,c,100)
+msg case 6 pending=0 tick=-1 fn=0 -> pending=0 expire=100 log:
+msg case 7 pending=1 tick=-1 fn=1 -> pending=1 expire=-1 log: setpage(1) image(0,106,20,7007) copy(1,106,20,c,100)
+msg update pending=0 ticks=50 -> pending=0 expire=50 log:
+msg update pending=1 ticks=50 -> pending=0 expire=50 log: setpage(1) image(0,106,20,7007) text(107,22,'HELLO',1) copy(1,106,20,c,100)
+msg update pending=0 ticks=51 -> pending=0 expire=-1 log: setpage(1) image(0,106,20,7007) copy(1,106,20,c,100)
+msg update pending=1 ticks=51 -> pending=0 expire=-1 log: setpage(1) image(0,106,20,7007) text(107,22,'HELLO',1) copy(1,106,20,c,100) setpage(1) image(0,106,20,7007) copy(1,106,20,c,100)
+msg update pending=0 ticks=10 -> pending=0 expire=50 log:
+msg update pending=1 ticks=10 -> pending=0 expire=50 log: setpage(1) image(0,106,20,7007) text(107,22,'HELLO',1) copy(1,106,20,c,100)
+string 0 -> 'S0 WITH TEXT' tail=5555 len=12
+string 1 -> 'S1.' tail=5555 len=3
+string 7 -> 'S7 WITH TEXT' tail=5555 len=12
+string 8 -> 'S8.' tail=5555 len=3
+string 14 -> 'S14 WITH TEXT' tail=5555 len=13
+string 399 -> '' tail=5555 len=0
+say member=0 possessed=0 voice=0 -> page=0 voice=0 zones=0,0 polls=5 gfx=1293 crc=5380010a log: alloc(2048) setpage(0) says('S7 WITH TEXT',2048) portrait(310) free(1)
+say member=1 possessed=0 voice=0 -> page=1 voice=0 zones=0,0 polls=5 gfx=1293 crc=a514a44a log: alloc(2048) setpage(1) says('S14 WITH TEXT',2048) portrait(311) free(1)
+say member=2 possessed=0 voice=5 -> page=0 voice=0 zones=0,0 polls=5 gfx=1293 crc=1101dcdc log: alloc(2048) setpage(0) says('S21 WITH TEXT',2048) portrait(312) voice(1285) sfxstop free(1)
+say member=3 possessed=0 voice=5 -> page=1 voice=0 zones=0,0 polls=5 gfx=1293 crc=f9cded4a log: alloc(2048) setpage(1) says('S28 WITH TEXT',2048) portrait(313) voice(1285) sfxstop free(1)
+say member=0 possessed=1 voice=0 -> page=0 voice=0 zones=0,0 polls=5 gfx=1293 crc=d90d483c log: alloc(2048) setpage(0) says('S35 WITH TEXT',2048) portrait(355) free(1)
+say member=1 possessed=1 voice=0 -> page=1 voice=0 zones=0,0 polls=5 gfx=1293 crc=4202609a log: alloc(2048) setpage(1) says('S42 WITH TEXT',2048) portrait(356) free(1)
+say member=2 possessed=1 voice=5 -> page=0 voice=0 zones=0,0 polls=5 gfx=1293 crc=1a701bda log: alloc(2048) setpage(0) says('S49 WITH TEXT',2048) portrait(340) voice(1285) sfxstop free(1)
+say member=3 possessed=1 voice=5 -> page=1 voice=0 zones=0,0 polls=5 gfx=1293 crc=82328827 log: alloc(2048) setpage(1) says('S56 WITH TEXT',2048) portrait(358) voice(1285) sfxstop free(1)
+remark f=-1 conds 33 19 10 -1 flagset=0 -> flags crc=190a55ad w4=00000000 w5=00000000 w3=00000000 says: says('S758.',2048) portrait(313) free(1)
+remark f=3 conds -1 26 34 34 flagset=0 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says: says('S789.',2048) portrait(312) free(1)
+remark f=50 conds 0 10 25 19 flagset=0 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says: says('S760.',2048) portrait(355) free(1)
+remark f=-1 conds 19 34 33 33 flagset=0 -> flags crc=190a55ad w4=00000000 w5=00000000 w3=00000000 says: says('S761.',2048) portrait(312) free(1)
+remark f=3 conds 26 25 -1 10 flagset=0 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says: says('S762.',2048) portrait(310) free(1)
+remark f=50 conds 10 33 0 0 flagset=0 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says: says('S793.',2048) portrait(312) free(1)
+remark f=-1 conds 34 -1 19 25 flagset=0 -> flags crc=190a55ad w4=00000000 w5=00000000 w3=00000000 says: says('S764.',2048) portrait(313) free(1)
+remark f=3 conds 25 0 26 26 flagset=0 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says: says('S765.',2048) portrait(310) free(1)
+remark f=50 conds 33 19 10 -1 flagset=1 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says:(none)
+remark f=-1 conds -1 26 34 34 flagset=1 -> flags crc=a3869e45 w4=00000000 w5=00000000 w3=80000000 says: says('S797.',2048) portrait(327) free(1)
+remark f=3 conds 0 10 25 19 flagset=1 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says:(none)
+remark f=50 conds 19 34 33 33 flagset=1 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says:(none)
+remark f=-1 conds 26 25 -1 10 flagset=1 -> flags crc=a3869e45 w4=00000000 w5=00000000 w3=80000000 says: says('S856.',2048) portrait(32a) free(1)
+remark f=3 conds 10 33 0 0 flagset=1 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says:(none)
+remark f=50 conds 34 -1 19 25 flagset=1 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says:(none)
+remark f=-1 conds 25 0 26 26 flagset=1 -> flags crc=a3869e45 w4=00000000 w5=00000000 w3=80000000 says: says('S773.',2048) portrait(328) free(1)
+remark f=3 conds 33 19 10 -1 flagset=0 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says: says('S774.',2048) portrait(310) free(1)
+remark f=50 conds -1 26 34 34 flagset=0 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says:(none)
+remark f=-1 conds 0 10 25 19 flagset=0 -> flags crc=190a55ad w4=00000000 w5=00000000 w3=00000000 says: says('S776.',2048) portrait(327) free(1)
+remark f=3 conds 19 34 33 33 flagset=0 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says: says('S837.',2048) portrait(32a) free(1)
+remark f=50 conds 26 25 -1 10 flagset=0 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says: says('S778.',2048) portrait(328) free(1)
+remark f=-1 conds 10 33 0 0 flagset=0 -> flags crc=190a55ad w4=00000000 w5=00000000 w3=00000000 says: says('S809.',2048) portrait(329) free(1)
+remark f=3 conds 34 -1 19 25 flagset=0 -> flags crc=6a19cae2 w4=00000008 w5=00000000 w3=00000000 says: says('S840 WITH TEXT',2048) portrait(32a) free(1)
+remark f=50 conds 25 0 26 26 flagset=0 -> flags crc=10e1f5d7 w4=00000000 w5=00040000 w3=00000000 says: says('S781.',2048) portrait(32a) free(1)
+event 0: said in 0 of 6 runs; crc=035d64ba; run 0 log:
+event 1: said in 5 of 6 runs; crc=f9355bda; run 0 log: alloc(2048) setpage(0) says('S663.',2048) portrait(311) free(1)
+event 2: said in 0 of 6 runs; crc=660a7bde; run 0 log:
+event 3: said in 0 of 6 runs; crc=446e04c1; run 0 log:
+event 4: said in 6 of 6 runs; crc=254b4530; run 0 log: alloc(2048) setpage(0) says('S666.',2048) portrait(327) free(1) alloc(2048) setpage(0) says('S667.',2048) portrait(327) free(1)
+event 5: said in 5 of 6 runs; crc=505598a1; run 0 log: alloc(2048) setpage(0) says('S669.',2048) portrait(313) free(1)
+event 6: said in 0 of 6 runs; crc=e3b9e048; run 0 log:
+event 7: said in 6 of 6 runs; crc=ce7454d4; run 0 log: alloc(2048) setpage(0) says('S674.',2048) portrait(328) free(1)
+event 8: said in 5 of 6 runs; crc=f269b124; run 0 log: alloc(2048) setpage(0) says('S677.',2048) portrait(327) free(1)
+event 9: said in 5 of 6 runs; crc=afe4bcdf; run 0 log: alloc(2048) setpage(0) says('S678.',2048) portrait(32a) free(1)
+event 10: said in 0 of 6 runs; crc=ec076008; run 0 log:
+event 11: said in 0 of 6 runs; crc=6a05d2e8; run 0 log:
+event 12: said in 3 of 6 runs; crc=44dea837; run 0 log:
+event 13: said in 5 of 6 runs; crc=ee60c35b; run 0 log: alloc(2048) setpage(0) says('S685.',2048) portrait(313) free(1)
+event 14: said in 6 of 6 runs; crc=50e5baa1; run 0 log: alloc(2048) setpage(0) says('S686 WITH TEXT',2048) portrait(312) free(1)
+event 15: said in 0 of 6 runs; crc=e0c2693d; run 0 log:
+event 16: said in 6 of 6 runs; crc=5f5faae7; run 0 log: alloc(2048) setpage(0) says('S689.',2048) portrait(327) free(1) alloc(2048) setpage(0) says('S692.',2048) portrait(312) free(1)
+event 17: said in 6 of 6 runs; crc=5f3d77ef; run 0 log: alloc(2048) setpage(0) says('S695.',2048) portrait(32a) free(1) alloc(2048) setpage(0) says('S696.',2048) portrait(310) free(1)
+event 18: said in 6 of 6 runs; crc=7ead3dcb; run 0 log: alloc(2048) setpage(0) says('S695.',2048) portrait(329) free(1)
+event 19: said in 5 of 6 runs; crc=02375580; run 0 log: alloc(2048) setpage(0) says('S698.',2048) portrait(327) free(1)
+event 20: said in 1 of 6 runs; crc=187d1b83; run 0 log:
+event 21: said in 6 of 6 runs; crc=d8e51433; run 0 log: alloc(2048) setpage(0) says('S700 WITH TEXT',2048) portrait(310) free(1)
+event 22: said in 6 of 6 runs; crc=7ba65635; run 0 log: alloc(2048) setpage(0) says('S702.',2048) portrait(355) free(1)
+event 23: said in 6 of 6 runs; crc=1dd1ab38; run 0 log: alloc(2048) setpage(0) says('S703.',2048) portrait(327) free(1)
+event 24: said in 6 of 6 runs; crc=077c83af; run 0 log: alloc(2048) setpage(0) says('S704.',2048) portrait(358) free(1)
+event 25: said in 6 of 6 runs; crc=32568de5; run 0 log: alloc(2048) setpage(0) says('S705.',2048) portrait(340) free(1)
+event 26: said in 6 of 6 runs; crc=aad94ba9; run 0 log: alloc(2048) setpage(0) says('S706.',2048) portrait(355) free(1)
+event 27: said in 0 of 6 runs; crc=0240c040; run 0 log:
+event 28: said in 0 of 6 runs; crc=a871c24d; run 0 log:
+event 29: said in 5 of 6 runs; crc=2671e87f; run 0 log: alloc(2048) setpage(0) says('S713.',2048) portrait(329) free(1)
+event 30: said in 0 of 6 runs; crc=69053838; run 0 log:
+event 31: said in 0 of 6 runs; crc=d2e18c26; run 0 log:
+event 32: said in 0 of 6 runs; crc=82ea3f82; run 0 log: elfvision
+event 33: said in 0 of 6 runs; crc=c45e66de; run 0 log:
+event 34: said in 0 of 6 runs; crc=41ec3069; run 0 log:
+event 35: said in 0 of 6 runs; crc=5cbfbadf; run 0 log:
+event 36: said in 4 of 6 runs; crc=53b6b112; run 0 log:
+event 37: said in 4 of 6 runs; crc=ed514e88; run 0 log: alloc(2048) setpage(0) says('S722.',2048) portrait(311) free(1)
+event 38: said in 5 of 6 runs; crc=24241770; run 0 log: alloc(2048) setpage(0) says('S723.',2048) portrait(32a) free(1)
+event 39: said in 5 of 6 runs; crc=fcddb952; run 0 log: alloc(2048) setpage(0) says('S724.',2048) portrait(341) free(1)
+event 40: said in 0 of 6 runs; crc=6e6358c3; run 0 log:
+event 41: said in 5 of 6 runs; crc=c09f96bc; run 0 log: alloc(2048) setpage(0) says('S727.',2048) portrait(32a) free(1)
+event 42: said in 6 of 6 runs; crc=ed1274f2; run 0 log: alloc(2048) setpage(0) says('S728 WITH TEXT',2048) portrait(312) free(1)
+event 43: said in 5 of 6 runs; crc=c46c298d; run 0 log: alloc(2048) setpage(0) says('S729.',2048) portrait(312) free(1)
+event 44: said in 6 of 6 runs; crc=3ffde3a8; run 0 log: alloc(2048) setpage(0) says('S730.',2048) portrait(310) free(1) alloc(2048) setpage(0) says('S731.',2048) portrait(310) free(1)
+event 45: said in 6 of 6 runs; crc=f19782e6; run 0 log: alloc(2048) setpage(0) says('S732.',2048) portrait(357) free(1) alloc(2048) setpage(0) says('S733.',2048) portrait(327) free(1)
+event 46: said in 5 of 6 runs; crc=8bd0b450; run 0 log: alloc(2048) setpage(0) says('S799.',2048) portrait(312) free(1)
+event 47: said in 5 of 6 runs; crc=6deaabe5; run 0 log: alloc(2048) setpage(0) says('S736.',2048) portrait(32a) free(1) hasitem(74) hasitem(5c) alloc(2048) setpage(0) says('S738.',2048) portrait(312) free(1)
+event 48: said in 6 of 6 runs; crc=9a345caf; run 0 log: alloc(2048) setpage(0) says('S739.',2048) portrait(310) free(1)
+event 49: said in 5 of 6 runs; crc=cd088b7c; run 0 log: alloc(2048) setpage(0) says('S740.',2048) portrait(313) free(1)
+event 50: said in 0 of 6 runs; crc=c42b359f; run 0 log:
+event 51: said in 6 of 6 runs; crc=e8131893; run 0 log: findnpc(IRMGARDE) alloc(2048) setpage(0) says('S742 WITH TEXT',2048) portrait(310) free(1)
+event 52: said in 3 of 6 runs; crc=d1ca353e; run 0 log: alloc(2048) setpage(0) says('S743.',2048) portrait(310) free(1)
+event 53: said in 6 of 6 runs; crc=0843582f; run 0 log: alloc(2048) setpage(0) says('S744.',2048) portrait(328) free(1)
+event 54: said in 5 of 6 runs; crc=61167b03; run 0 log: alloc(2048) setpage(0) says('S745.',2048) portrait(311) free(1)
+event 55: said in 1 of 6 runs; crc=ce610330; run 0 log:
+event 56: said in 0 of 6 runs; crc=43d8926d; run 0 log:
+event 57: said in 3 of 6 runs; crc=32037b44; run 0 log:
+event 58: said in 5 of 6 runs; crc=ef543abd; run 0 log: alloc(2048) setpage(0) says('S750.',2048) portrait(33e) free(1)
+event 59: said in 1 of 6 runs; crc=a839fc82; run 0 log:
+event 60: said in 3 of 6 runs; crc=1002ab47; run 0 log: alloc(2048) setpage(0) says('S752.',2048) portrait(313) free(1)
+event 61: said in 5 of 6 runs; crc=f74f3952; run 0 log: alloc(2048) setpage(0) says('S754.',2048) portrait(313) free(1) alloc(2048) setpage(0) says('S795.',2048) portrait(313) free(1)
+event 62: said in 6 of 6 runs; crc=6e281627; run 0 log: alloc(2048) setpage(0) says('S755.',2048) portrait(329) free(1)
+event 63: said in 6 of 6 runs; crc=ddefe090; run 0 log: alloc(2048) setpage(0) says('S756 WITH TEXT',2048) portrait(328) free(1)
+event 64: said in 6 of 6 runs; crc=9f7a0f36; run 0 log: alloc(2048) setpage(0) says('S757.',2048) portrait(327) free(1)
+event 65: said in 6 of 6 runs; crc=495068a8; run 0 log: alloc(2048) setpage(0) says('S758.',2048) portrait(327) free(1)
+event 66: said in 5 of 6 runs; crc=b90ea88d; run 0 log: alloc(2048) setpage(0) says('S759.',2048) portrait(329) free(1)
+event 67: said in 6 of 6 runs; crc=7762de2a; run 0 log: alloc(2048) setpage(0) says('S760.',2048) portrait(328) free(1)
+event 68: said in 6 of 6 runs; crc=d7da2de4; run 0 log: alloc(2048) setpage(0) says('S761.',2048) portrait(340) free(1)
+event 69: said in 4 of 6 runs; crc=44a0b655; run 0 log: alloc(2048) setpage(0) says('S761.',2048) portrait(313) free(1)
+event 70: said in 5 of 6 runs; crc=91eb57f1; run 0 log: alloc(2048) setpage(0) says('S761.',2048) portrait(33f) free(1)
+event 71: said in 6 of 6 runs; crc=b0cfbca8; run 0 log: alloc(2048) setpage(0) says('S761.',2048) portrait(33e) free(1)
+event 72: said in 5 of 6 runs; crc=2e42aa40; run 0 log: alloc(2048) setpage(0) says('S761.',2048) portrait(32a) free(1)
+event 73: said in 6 of 6 runs; crc=288ee3f5; run 0 log: alloc(2048) setpage(0) says('S762.',2048) portrait(311) free(1)
+event 74: said in 5 of 6 runs; crc=f7255f10; run 0 log: alloc(2048) setpage(0) says('S764.',2048) portrait(312) free(1)
+event 75: said in 6 of 6 runs; crc=4bbbb9a0; run 0 log: alloc(2048) setpage(0) says('S766.',2048) portrait(310) free(1)
+event 76: said in 4 of 6 runs; crc=df8ecc1c; run 0 log: alloc(2048) setpage(0) says('S769.',2048) portrait(327) free(1)
+event 77: said in 0 of 6 runs; crc=65178526; run 0 log:
+event 78: said in 3 of 6 runs; crc=39a5a799; run 0 log: alloc(2048) setpage(0) says('S773.',2048) portrait(329) free(1)
+event 79: said in 3 of 6 runs; crc=24023abf; run 0 log: hasitem(72)
+event 80: said in 3 of 6 runs; crc=4538781f; run 0 log: hasitem(72) alloc(2048) setpage(0) says('S775.',2048) portrait(311) free(1)
+event 81: said in 3 of 6 runs; crc=1a89543f; run 0 log: alloc(2048) setpage(0) says('S776.',2048) portrait(310) free(1)
+event 82: said in 0 of 6 runs; crc=b100fc1d; run 0 log:
+event 83: said in 0 of 6 runs; crc=5c085551; run 0 log:
+event 84: said in 3 of 6 runs; crc=c737baa9; run 0 log: alloc(2048) setpage(0) says('S782.',2048) portrait(313) free(1)
+event 85: said in 5 of 6 runs; crc=8455eec8; run 0 log: alloc(2048) setpage(0) says('S783.',2048) portrait(357) free(1)
+event 86: said in 4 of 6 runs; crc=403ccb9c; run 0 log: alloc(2048) setpage(0) says('S784 WITH TEXT',2048) portrait(312) free(1)
+event 87: said in 5 of 6 runs; crc=5a67bd82; run 0 log: alloc(2048) setpage(0) says('S785.',2048) portrait(328) free(1)
+event 88: said in 4 of 6 runs; crc=1c31ef6e; run 0 log: alloc(2048) setpage(0) says('S786.',2048) portrait(327) free(1)
+event 89: said in 6 of 6 runs; crc=cb07e125; run 0 log: alloc(2048) setpage(0) says('S787.',2048) portrait(329) free(1)
+event 90: said in 5 of 6 runs; crc=bcdeb1ed; run 0 log: alloc(2048) setpage(0) says('S788.',2048) portrait(310) free(1)
+event 91: said in 5 of 6 runs; crc=e87873fb; run 0 log: alloc(2048) setpage(0) says('S789.',2048) portrait(311) free(1)
+event 92: said in 4 of 6 runs; crc=2633901b; run 0 log: alloc(2048) setpage(0) says('S790.',2048) portrait(329) free(1)
+event 93: said in 3 of 6 runs; crc=d5e08331; run 0 log: alloc(2048) setpage(0) says('S791 WITH TEXT',2048) portrait(328) free(1)
+event 94: said in 0 of 6 runs; crc=c3e754e4; run 0 log:
+event 95: said in 6 of 6 runs; crc=e8e8de55; run 0 log: alloc(2048) setpage(0) says('S793.',2048) portrait(311) free(1)
+event 96: said in 5 of 6 runs; crc=3ddfdc83; run 0 log: alloc(2048) setpage(0) says('S770 WITH TEXT',2048) portrait(32a) free(1)
+event 97: said in 5 of 6 runs; crc=77497459; run 0 log: alloc(2048) setpage(0) says('S769.',2048) portrait(32a) free(1)
+event 98: said in 6 of 6 runs; crc=1e044655; run 0 log: alloc(2048) setpage(0) says('S769.',2048) portrait(327) free(1)
+event 99: said in 0 of 6 runs; crc=c85dda8c; run 0 log:
+event 100: said in 5 of 6 runs; crc=f9bfa468; run 0 log: alloc(2048) setpage(0) says('S680.',2048) portrait(310) free(1)
+event 101: said in 5 of 6 runs; crc=db4704c6; run 0 log: alloc(2048) setpage(0) says('S681.',2048) portrait(329) free(1)
+event 102: said in 6 of 6 runs; crc=bc2443e7; run 0 log: alloc(2048) setpage(0) says('S682.',2048) portrait(32a) free(1)
+event 103: said in 6 of 6 runs; crc=dfa93587; run 0 log: alloc(2048) setpage(0) says('S683.',2048) portrait(341) free(1)
+event 104: said in 6 of 6 runs; crc=6578a168; run 0 log: alloc(2048) setpage(0) says('S795.',2048) portrait(341) free(1)
+event 105: said in 6 of 6 runs; crc=71f2dc2f; run 0 log: alloc(2048) setpage(0) says('S801.',2048) portrait(33f) free(1)
+event 106: said in 6 of 6 runs; crc=1d6f7839; run 0 log: alloc(2048) setpage(0) says('S802.',2048) portrait(329) free(1)
+event 107: said in 5 of 6 runs; crc=1fa5e791; run 0 log: alloc(2048) setpage(0) says('S803.',2048) portrait(327) free(1)
+event 108: said in 0 of 6 runs; crc=14d5de5b; run 0 log:
+event 109: said in 0 of 6 runs; crc=74ea4ac1; run 0 log:
+event 110: said in 0 of 6 runs; crc=61be8e8e; run 0 log:
+event 111: said in 0 of 6 runs; crc=190f0333; run 0 log:
+event 112: said in 0 of 6 runs; crc=58b89c1b; run 0 log:
+event 113: said in 0 of 6 runs; crc=5886ed13; run 0 log:
+event 114: said in 0 of 6 runs; crc=773ea9f3; run 0 log:
+event 115: said in 0 of 6 runs; crc=2389ce05; run 0 log:
+event 116: said in 0 of 6 runs; crc=8310e1da; run 0 log:
+event 117: said in 0 of 6 runs; crc=d6d84591; run 0 log:
+event 118: said in 0 of 6 runs; crc=f362fd5b; run 0 log:
+event 119: said in 0 of 6 runs; crc=4cbc67dc; run 0 log:
+event 120: said in 0 of 6 runs; crc=9228652a; run 0 log:
+event 121: said in 0 of 6 runs; crc=df8f037f; run 0 log:
+event 122: said in 0 of 6 runs; crc=e40f12fb; run 0 log:
+event 123: said in 0 of 6 runs; crc=06e01718; run 0 log:
+event 124: said in 0 of 6 runs; crc=dd42f865; run 0 log:
+event 125: said in 0 of 6 runs; crc=193474ee; run 0 log:
+event 126: said in 0 of 6 runs; crc=c5f16d95; run 0 log:
+event 127: said in 0 of 6 runs; crc=07fe9aea; run 0 log:
+event 128: said in 0 of 6 runs; crc=a25631fe; run 0 log:
+event 129: said in 0 of 6 runs; crc=1c56e248; run 0 log:
+event 130: said in 0 of 6 runs; crc=59dedc4e; run 0 log:
+event 9999: said in 6 of 6 runs; crc=7e7ea334; run 0 log: alloc(2048) setpage(0) says('S659.',2048) portrait(310) free(1)
+poison states=0 t=3 -> pending=0 expire=0 text='MEMBER3 FEELS THE EFFECT OF DISEASE.' log:
+poison states=1 t=3 -> pending=0 expire=0 text='MEMBER2 FEELS THE EFFECT OF DISEASE.' log:
+poison states=2 t=3 -> pending=1 expire=132 text='MEMBER0 FEELS THE EFFECT OF DISEASE.' log: damage(0,3)
+poison states=3 t=3 -> pending=0 expire=0 text='MEMBER0 FEELS THE EFFECT OF DISEASE.' log:
+poison states=4 t=3 -> pending=0 expire=0 text='MEMBER3 FEELS THE EFFECT OF POISON.' log:
+poison states=5 t=3 -> pending=0 expire=0 text='MEMBER3 FEELS THE EFFECT OF DISEASE.' log:
+poison tick 72 cases crc=bd540767
+poison phase=0 slow=0 log: damage(1,1)
+poison phase=1 slow=1 log:
+poison phase=2 slow=0 log: damage(1,1)
+poison phase=3 slow=1 log:
+poison phase=4 slow=0 log: damage(1,1)
+poison phase=5 slow=1 log:
+poison phase=6 slow=0 log: damage(1,1)
+poison phase=7 slow=1 log:
+clock gap=0 phase0=-1 tod=00170000 ring=0 -> phase=0 hourmark=10000 effmark=10000 tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=0 phase0=0 tod=00170000 ring=1 -> phase=0 hourmark=10000 effmark=10000 tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=0 phase0=1 tod=00170000 ring=2 -> phase=1 hourmark=10000 effmark=10000 tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=0 phase0=2 tod=00170000 ring=3 -> phase=2 hourmark=10000 effmark=10000 tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=437 phase0=-1 tod=ffff0000 ring=1 -> phase=0 hourmark=10437 effmark=10437 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=437 phase0=0 tod=ffff0000 ring=2 -> phase=1 hourmark=10000 effmark=10437 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=437 phase0=1 tod=ffff0000 ring=3 -> phase=2 hourmark=10000 effmark=10437 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=437 phase0=2 tod=ffff0000 ring=4 -> phase=3 hourmark=10000 effmark=10437 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=438 phase0=-1 tod=00170000 ring=2 -> phase=0 hourmark=10438 effmark=10438 tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=438 phase0=0 tod=00170000 ring=3 -> phase=1 hourmark=10438 effmark=10438 tod=00180000 hp=10,10,8,7 dirty=0100 log: sky ring(1,47) ring(2,47) ring(3,47)
+clock gap=438 phase0=1 tod=00170000 ring=4 -> phase=2 hourmark=10438 effmark=10438 tod=00180000 hp=10,9,9,7 dirty=0010 log: sky ring(1,47) ring(2,47) ring(3,47)
+clock gap=438 phase0=2 tod=00170000 ring=5 -> phase=3 hourmark=10438 effmark=10438 tod=00180000 hp=10,9,9,7 dirty=0010 log: sky ring(1,47) ring(2,47) ring(3,47)
+clock gap=439 phase0=-1 tod=ffff0000 ring=3 -> phase=0 hourmark=10439 effmark=10439 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=439 phase0=0 tod=ffff0000 ring=4 -> phase=1 hourmark=10439 effmark=10439 tod=00000000 hp=11,10,10,8 dirty=1111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+clock gap=439 phase0=1 tod=ffff0000 ring=5 -> phase=2 hourmark=10439 effmark=10439 tod=00000000 hp=12,10,10,8 dirty=1111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+clock gap=439 phase0=2 tod=ffff0000 ring=6 -> phase=3 hourmark=10439 effmark=10439 tod=00000000 hp=11,10,10,8 dirty=1111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+clock gap=870 phase0=-1 tod=00170000 ring=4 -> phase=0 hourmark=10870 effmark=10870 tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=870 phase0=0 tod=00170000 ring=5 -> phase=1 hourmark=10870 effmark=10870 tod=00190000 hp=12,9,10,7 dirty=1010 log: sky ring(0,47) ring(2,47) ring(3,47) sky ring(0,47) ring(2,47) ring(3,47)
+clock gap=870 phase0=1 tod=00170000 ring=6 -> phase=2 hourmark=10870 effmark=10870 tod=00190000 hp=10,9,10,7 dirty=0010 log: sky ring(0,47) ring(2,47) ring(3,47) sky ring(0,47) ring(2,47) ring(3,47)
+clock gap=870 phase0=2 tod=00170000 ring=7 -> phase=3 hourmark=10870 effmark=10870 tod=00190000 hp=12,9,10,7 dirty=1010 log: sky ring(0,47) ring(2,47) ring(3,47) sky ring(0,47) ring(2,47) ring(3,47)
+clock gap=21c phase0=-1 tod=ffff0000 ring=5 -> phase=0 hourmark=1021c effmark=1021c tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21c phase0=0 tod=ffff0000 ring=6 -> phase=0 hourmark=10000 effmark=10000 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21c phase0=1 tod=ffff0000 ring=7 -> phase=1 hourmark=10000 effmark=10000 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21c phase0=2 tod=ffff0000 ring=8 -> phase=2 hourmark=10000 effmark=10000 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21d phase0=-1 tod=00170000 ring=6 -> phase=0 hourmark=1021d effmark=1021d tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21d phase0=0 tod=00170000 ring=7 -> phase=1 hourmark=10000 effmark=1021d tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21d phase0=1 tod=00170000 ring=8 -> phase=2 hourmark=10000 effmark=1021d tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=21d phase0=2 tod=00170000 ring=9 -> phase=3 hourmark=10000 effmark=1021d tod=00170000 hp=10,9,8,7 dirty=0000 log:
+clock gap=1500 phase0=-1 tod=ffff0000 ring=7 -> phase=0 hourmark=11500 effmark=11500 tod=ffff0000 hp=10,9,8,7 dirty=0000 log:
+clock gap=1500 phase0=0 tod=ffff0000 ring=8 -> phase=1 hourmark=11500 effmark=11500 tod=00030000 hp=10,10,9,10 dirty=0111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+clock gap=1500 phase0=1 tod=ffff0000 ring=9 -> phase=2 hourmark=11500 effmark=11500 tod=00030000 hp=14,10,9,10 dirty=1111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+clock gap=1500 phase0=2 tod=ffff0000 ring=a -> phase=3 hourmark=11500 effmark=11500 tod=00030000 hp=10,10,9,10 dirty=0111 log: sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47) sky ring(0,47) ring(1,47) ring(2,47) ring(3,47)
+timed phase=0 clock=180 -> phase=0 mark=1000 log:
+timed phase=0 clock=181 -> phase=1 mark=1181 log: trigger(31)
+timed phase=0 clock=4000 -> phase=1 mark=5000 log: trigger(31)
+timed phase=1 clock=180 -> phase=1 mark=1000 log:
+timed phase=1 clock=181 -> phase=2 mark=1181 log: trigger(30) trigger(31)
+timed phase=1 clock=4000 -> phase=2 mark=5000 log: trigger(30) trigger(31)
+timed phase=2 clock=180 -> phase=2 mark=1000 log:
+timed phase=2 clock=181 -> phase=3 mark=1181 log: trigger(2f) trigger(30) trigger(31)
+timed phase=2 clock=4000 -> phase=3 mark=5000 log: trigger(2f) trigger(30) trigger(31)
+timed phase=3 clock=180 -> phase=3 mark=1000 log:
+timed phase=3 clock=181 -> phase=4 mark=1181 log: trigger(2e) trigger(2f) trigger(30) trigger(31)
+timed phase=3 clock=4000 -> phase=4 mark=5000 log: trigger(2e) trigger(2f) trigger(30) trigger(31)
+timed phase=4 clock=180 -> phase=4 mark=1000 log:
+timed phase=4 clock=181 -> phase=0 mark=1181 log: trigger(2d) trigger(2e) trigger(2f) trigger(30) trigger(31)
+timed phase=4 clock=4000 -> phase=0 mark=5000 log: trigger(2d) trigger(2e) trigger(2f) trigger(30) trigger(31)
+timed phase=5 clock=180 -> phase=5 mark=1000 log:
+timed phase=5 clock=181 -> phase=6 mark=1181 log:
+timed phase=5 clock=4000 -> phase=6 mark=5000 log:
+property failures                            0
+PASSED
