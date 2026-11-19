@@ -93,3 +93,4 @@ text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src
 sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
 mem1      1,2   platform/dos/t_mem1.c   link=src/platform/dos/mem.c stubs
 lx1       1     thirdparty/t_lx1.c   link=src/thirdparty/ail/lx.c stubs
+scale1    1     engine/gfx/t_scale1.c   link=src/engine/gfx/scale.c,src/app/code1/tick_hook.c,src/app/code1/exit_hook.c stubs

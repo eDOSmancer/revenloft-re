@@ -1,0 +1,83 @@
+# scale1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d538b6d38bed
+scale1 start
+scaled_x keyed=0 num=1 den=1
+   log calls=1: draw_picture(200,300,100)
+scaled_x keyed=1 num=1 den=1
+   log calls=1: draw_picture(200,300,101)
+scaled_x keyed=2 num=1 den=1
+   log calls=1: draw_picture(200,300,102)
+scaled_x keyed=0 num=1 den=8
+   log calls=1: blit_x_keyed(1,8,100,200,301)
+scaled_x keyed=1 num=1 den=8
+   log calls=1: blit_x_mapped_keyed(1,8,101,200,301)
+scaled_x keyed=2 num=1 den=8
+   log calls=1: blit_x_mapped_keyed(1,8,102,200,301)
+scaled_x keyed=0 num=1 den=-3
+   log calls=1: blit_x_keyed(1,-3,100,200,302)
+scaled_x keyed=1 num=1 den=-3
+   log calls=1: blit_x_mapped_keyed(1,-3,101,200,302)
+scaled_x keyed=2 num=1 den=-3
+   log calls=1: blit_x_mapped_keyed(1,-3,102,200,302)
+scaled_x keyed=0 num=1 den=7
+   log calls=1: blit_x_keyed(1,7,100,200,303)
+scaled_x keyed=1 num=1 den=7
+   log calls=1: blit_x_mapped_keyed(1,7,101,200,303)
+scaled_x keyed=2 num=1 den=7
+   log calls=1: blit_x_mapped_keyed(1,7,102,200,303)
+scaled_x keyed=0 num=7 den=1
+   log calls=1: blit_x_keyed(7,1,100,201,300)
+scaled_x keyed=1 num=7 den=1
+   log calls=1: blit_x_mapped_keyed(7,1,101,201,300)
+scaled_x keyed=2 num=7 den=1
+   log calls=1: blit_x_mapped_keyed(7,1,102,201,300)
+scaled_x keyed=0 num=7 den=8
+   log calls=1: blit_x_keyed(7,8,100,201,301)
+scaled_x keyed=1 num=7 den=8
+   log calls=1: blit_x_mapped_keyed(7,8,101,201,301)
+scaled_x keyed=2 num=7 den=8
+   log calls=1: blit_x_mapped_keyed(7,8,102,201,301)
+scaled_x keyed=0 num=7 den=-3
+   log calls=1: blit_x_keyed(7,-3,100,201,302)
+scaled_x keyed=1 num=7 den=-3
+   log calls=1: blit_x_mapped_keyed(7,-3,101,201,302)
+scaled_x keyed=2 num=7 den=-3
+   log calls=1: blit_x_mapped_keyed(7,-3,102,201,302)
+scaled_x keyed=0 num=7 den=7
+   log calls=1: draw_picture(201,303,100)
+scaled_x keyed=1 num=7 den=7
+   log calls=1: draw_picture(201,303,101)
+scaled_x keyed=2 num=7 den=7
+   log calls=1: draw_picture(201,303,102)
+scaled_x keyed=0 num=-3 den=1
+   log calls=1: blit_x_keyed(-3,1,100,202,300)
+scaled_x keyed=1 num=-3 den=1
+   log calls=1: blit_x_mapped_keyed(-3,1,101,202,300)
+scaled_x keyed=2 num=-3 den=1
+   log calls=1: blit_x_mapped_keyed(-3,1,102,202,300)
+scaled_x keyed=0 num=-3 den=8
+   log calls=1: blit_x_keyed(-3,8,100,202,301)
+scaled_x keyed=1 num=-3 den=8
+   log calls=1: blit_x_mapped_keyed(-3,8,101,202,301)
+scaled_x keyed=2 num=-3 den=8
+   log calls=1: blit_x_mapped_keyed(-3,8,102,202,301)
+scaled_x keyed=0 num=-3 den=-3
+   log calls=1: draw_picture(202,302,100)
+scaled_x keyed=1 num=-3 den=-3
+   log calls=1: draw_picture(202,302,101)
+scaled_x keyed=2 num=-3 den=-3
+   log calls=1: draw_picture(202,302,102)
+scaled_x keyed=0 num=-3 den=7
+   log calls=1: blit_x_keyed(-3,7,100,202,303)
+scaled_x keyed=1 num=-3 den=7
+   log calls=1: blit_x_mapped_keyed(-3,7,101,202,303)
+scaled_x keyed=2 num=-3 den=7
+   log calls=1: blit_x_mapped_keyed(-3,7,102,202,303)
+scaled opaque=0
+   log calls=1: blit_xy_keyed(1,2,3,4,5,6,7)
+scaled opaque=0
+   log calls=1: blit_xy_keyed(1,2,3,4,5,6,8)
+scaled opaque=2
+   log calls=1: blit_xy_mapped(1,2,3,4,5,6,9)
+hooks calls=0
+stub calls: 0
+PASSED
