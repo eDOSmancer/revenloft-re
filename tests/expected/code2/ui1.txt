@@ -1,0 +1,89 @@
+# ui1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 644765eed356
+region m13a78.data known                     1
+region m13a78.bss known                      1
+msgbox.0 calls=10 log: gfx_set_draw_page(0) ui_draw_stone_frame(0,80,80,240,160) text_draw_centred(196,80,160,1,1) text_draw_centred(206,80,160,1,1) gfx_page_show(0) mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() pf_key_peek() gfx_page_show_with_item(1,0,0)
+  page=0 script used 3 of 3 keys used 0
+msgbox.1 calls=13 log: gfx_set_draw_page(1) ui_draw_stone_frame(1,80,80,240,160) text_draw_centred(196,80,160,1,1) text_draw_centred(206,80,160,1,1) gfx_page_show(1) mouse_poll_buttons() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() pf_key_peek() gfx_page_show_with_item(0,3,1)
+  page=1 script used 3 of 3 keys used 3
+msgbox.2 calls=14 log: gfx_set_draw_page(0) ui_draw_stone_frame(0,80,80,240,160) text_draw_centred(196,80,160,1,1) text_draw_centred(206,80,160,1,1) gfx_page_show(0) mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() pf_key_peek() gfx_page_show_with_item(1,6,2)
+  page=0 script used 6 of 6 keys used 2
+msgbox.3 calls=18 log: gfx_set_draw_page(1) ui_draw_stone_frame(1,80,80,240,160) text_draw_centred(196,80,160,1,1) text_draw_centred(206,80,160,1,1) gfx_page_show(1) mouse_poll_buttons() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() mouse_poll_buttons() pf_key_peek() mouse_poll_buttons() pf_key_peek() gfx_page_show_with_item(0,9,3)
+  page=1 script used 6 of 6 keys used 5
+panel.0 calls=4 log: gfx_page_show_back() ui_draw_stone_frame(0,15,64,50,192) gfx_draw_text_wrapped(0,20,70,18,180,1,1) gfx_page_show(0)
+  page=1
+panel.1 calls=4 log: gfx_page_show_back() ui_draw_stone_frame(1,15,64,50,192) gfx_draw_text_wrapped(0,20,70,18,180,1,1) gfx_page_show(1)
+  page=0
+confirm.xc7.c5f calls=246 crc=f11d0f3d head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 4 of 4
+confirm.xc7.c60 calls=246 crc=51f97829 head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 4 of 4
+confirm.xc7.c8f calls=246 crc=f11d0f3d head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 4 of 4
+confirm.xc7.c90 calls=246 crc=51f97829 head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 4 of 4
+confirm.xc7.caf calls=246 crc=f11d0f3d head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 4 of 4
+confirm.xc7.cb0 calls=246 crc=51f97829 head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 4 of 4
+confirm.xc7.cdf calls=246 crc=f11d0f3d head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 4 of 4
+confirm.xc7.ce0 calls=246 crc=51f97829 head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(0,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(0,160,56,1053,0) gfx_draw_res(3,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 4 of 4
+confirm.xc8.c5f returned 0 calls=246 crc=68199dec used 4
+confirm.xc8.c60 returned 0 calls=244 crc=e5f889d9 used 2
+confirm.xc8.c8f returned 0 calls=244 crc=6b6202a2 used 2
+confirm.xc8.c90 returned 0 calls=246 crc=9e73dc69 used 4
+confirm.xc8.caf returned 0 calls=246 crc=68199dec used 4
+confirm.xc8.cb0 returned 1 calls=244 crc=109587d0 used 2
+confirm.xc8.cdf returned 1 calls=244 crc=d543616a used 2
+confirm.xc8.ce0 returned 0 calls=246 crc=9e73dc69 used 4
+confirm.xd0.c5f calls=246 crc=b8da6cfd head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 4 of 4
+confirm.xd0.c60 calls=244 crc=f7b012e9 head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 2 of 4
+confirm.xd0.c8f calls=244 crc=50e8f75b head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 2 of 4
+confirm.xd0.c90 calls=246 crc=1cf035be head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 4 of 4
+confirm.xd0.caf calls=246 crc=b8da6cfd head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 0 page=0 used 4 of 4
+confirm.xd0.cb0 calls=244 crc=34d12b62 head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 1 page=1 used 2 of 4
+confirm.xd0.cdf calls=244 crc=139675a2 head: gfx_set_draw_page(0) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 1 page=0 used 2 of 4
+confirm.xd0.ce0 calls=246 crc=1cf035be head: gfx_set_draw_page(1) gfx_draw_res(3,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(0,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  returned 0 page=1 used 4 of 4
+confirm.xe0.c5f returned 0 calls=246 crc=56f59778 used 4
+confirm.xe0.c60 returned 0 calls=244 crc=92e8a39b used 2
+confirm.xe0.c8f returned 0 calls=244 crc=d3b911fd used 2
+confirm.xe0.c90 returned 0 calls=246 crc=8444c7f1 used 4
+confirm.xe0.caf returned 0 calls=246 crc=56f59778 used 4
+confirm.xe0.cb0 returned 1 calls=244 crc=8830b746 used 2
+confirm.xe0.cdf returned 1 calls=244 crc=2e2ff61c used 2
+confirm.xe0.ce0 returned 0 calls=246 crc=8444c7f1 used 4
+confirm.xe1.c5f returned 0 calls=246 crc=3190ef8f used 4
+confirm.xe1.c60 returned 0 calls=246 crc=d02ffe5a used 4
+confirm.xe1.c8f returned 0 calls=246 crc=3190ef8f used 4
+confirm.xe1.c90 returned 0 calls=246 crc=d02ffe5a used 4
+confirm.xe1.caf returned 0 calls=246 crc=3190ef8f used 4
+confirm.xe1.cb0 returned 0 calls=246 crc=d02ffe5a used 4
+confirm.xe1.cdf returned 0 calls=246 crc=3190ef8f used 4
+confirm.xe1.ce0 returned 0 calls=246 crc=d02ffe5a used 4
+gamemenu.0 calls=0 log:
+  used 0 of 0 request=0 pause=1 inhibit=0 screen=7 page=0
+gamemenu.1 calls=63 crc=f2c686ae head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 6 of 6 request=0 pause=0 inhibit=0 screen=7 page=0
+gamemenu.2 calls=58 crc=02bd3475 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 3 of 3 request=0 pause=0 inhibit=0 screen=7 page=0
+gamemenu.3 calls=247 crc=b1420782 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 4 of 4 request=0 pause=0 inhibit=0 screen=7 page=1
+gamemenu.4 calls=283 crc=58efa05a head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 4 of 4 request=0 pause=0 inhibit=0 screen=7 page=1
+gamemenu.5 calls=285 crc=f1555a99 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 4 of 5 request=0 pause=0 inhibit=0 screen=7 page=0
+gamemenu.6 calls=282 crc=5dfe1251 head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 4 of 5 request=0 pause=0 inhibit=0 screen=7 page=0
+gamemenu.7 calls=1247 crc=ff90965b head: clock_state_push(0) gfx_page_show_back() gfx_set_draw_page(0) gfx_grab_sprite(0,0,64,320,255) gfx_set_draw_page(0) gfx_draw_res(1,0,0,1073,0) text_draw_centred(27,0,40,1,1) gfx_draw_res(0,0,40,1073,0) text_draw_centred(27,40,40,1,1) gfx_dr
+  used 5 of 5 request=0 pause=0 inhibit=0 screen=7 page=1
+property failures                            0
+PASSED

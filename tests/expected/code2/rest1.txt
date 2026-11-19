@@ -1,0 +1,85 @@
+# rest1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver c6dce7dcfa5b
+region m13a78.data known                     1
+region m13a78.bss known                      1
+cure.0 calls=6 log: spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,1,0) hud_draw_party_panels(1)
+  returned 1 e=340 f=3 cell=05 hp 20/20 17/21 10/22 1/23
+cure.1 calls=6 log: spell_apply_cure(81,1,1) hud_draw_party_panels(1) spell_apply_cure(81,1,1) hud_draw_party_panels(1) spell_apply_cure(81,1,1) hud_draw_party_panels(1)
+  returned 0 e=5 f=3 cell=05 hp 20/20 17/21 10/22 1/23
+cure.2 calls=6 log: spell_apply_cure(81,1,2) hud_draw_party_panels(1) spell_apply_cure(81,1,2) hud_draw_party_panels(1) spell_apply_cure(81,1,2) hud_draw_party_panels(1)
+  returned 1 e=342 f=3 cell=05 hp 20/20 17/21 10/22 1/23
+cure.3 calls=6 log: spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,1,0) hud_draw_party_panels(1)
+  returned 0 e=5 f=3 cell=05 hp 20/20 17/21 10/22 1/23
+cure.4 calls=4 log: spell_apply_cure(87,1,1) hud_draw_party_panels(1) spell_apply_cure(87,2,1) hud_draw_party_panels(1)
+  returned 0 e=0 f=1 cell=15 hp 20/20 21/21 22/22 1/23
+cure.5 calls=0 log:
+  returned 0 e=5 f=3 cell=0f hp 20/20 5/21 10/22 1/23
+cure.6 calls=4 log: spell_apply_cure(81,1,0) hud_draw_party_panels(1) spell_apply_cure(81,2,0) hud_draw_party_panels(1)
+  returned 1 e=346 f=1 cell=10 hp 20/20 21/21 22/22 1/23
+cure.7 calls=4 log: spell_apply_cure(81,1,1) hud_draw_party_panels(1) spell_apply_cure(81,2,1) hud_draw_party_panels(1)
+  returned 0 e=5 f=1 cell=15 hp 20/20 21/21 22/22 1/23
+wander.0 calls=2 log: move_can_stand_at(589824,327680,0)[stand 1]
+  returned 1 stand calls 1 monsters crc=6dbe86fc st=1,0,0,0
+wander.1 calls=8 log: move_can_stand_at(589824,327680,3)[stand 0] move_can_stand_at(458752,327680,3)[stand 0] move_can_stand_at(458752,458752,3)[stand 0] move_can_stand_at(458752,589824,3)[stand 1]
+  returned 1 stand calls 4 monsters crc=f6aa8a95 st=0,0,0,1
+wander.2 calls=2 log: move_can_stand_at(589824,327680,2)[stand 1]
+  returned 1 stand calls 1 monsters crc=eab8f99a st=0,0,1,0
+wander.3 calls=4 log: move_can_stand_at(589824,327680,1)[stand 0] move_can_stand_at(458752,327680,1)[stand 1]
+  returned 1 stand calls 2 monsters crc=7b523d31 st=0,1,0,0
+wander.4 calls=2 log: move_can_stand_at(589824,327680,0)[stand 1]
+  returned 1 stand calls 1 monsters crc=6dbe86fc st=1,0,0,0
+wander.5 calls=6 log: move_can_stand_at(589824,327680,3)[stand 0] move_can_stand_at(458752,327680,3)[stand 0] move_can_stand_at(458752,458752,3)[stand 1]
+  returned 1 stand calls 3 monsters crc=d6287c3e st=0,0,0,1
+wander.6 calls=2 log: move_can_stand_at(589824,327680,2)[stand 1]
+  returned 1 stand calls 1 monsters crc=eab8f99a st=0,0,1,0
+wander.7 calls=4 log: move_can_stand_at(589824,327680,1)[stand 0] move_can_stand_at(458752,327680,1)[stand 1]
+  returned 1 stand calls 2 monsters crc=7b523d31 st=0,1,0,0
+wander.8 calls=2 log: move_can_stand_at(589824,327680,0)[stand 1]
+  returned 1 stand calls 1 monsters crc=1e9b89ec st=1,0,0,0
+wander.9 calls=14 log: move_can_stand_at(589824,327680,3)[stand 0] move_can_stand_at(458752,327680,3)[stand 0] move_can_stand_at(458752,458752,3)[stand 0] move_can_stand_at(458752,589824,3)[stand 0] move_can_stand_at(589824,327680,0)[stand 0] move_can_stand_at(458752,327680,0)[stand 0] move_can_stand_at(458752,458752,0)[stand 1]
+  returned 1 stand calls 7 monsters crc=0595b7a6 st=1,0,0,0
+wander.10 calls=2 log: move_can_stand_at(589824,327680,3)[stand 1]
+  returned 1 stand calls 1 monsters crc=3a459254 st=0,0,0,1
+wander.11 calls=4 log: move_can_stand_at(589824,327680,1)[stand 0] move_can_stand_at(458752,327680,1)[stand 1]
+  returned 1 stand calls 2 monsters crc=44c1abc2 st=0,1,0,0
+wander.12 calls=2 log: move_can_stand_at(589824,327680,0)[stand 1]
+  returned 1 stand calls 1 monsters crc=1e9b89ec st=1,0,0,0
+wander.13 calls=6 log: move_can_stand_at(589824,327680,3)[stand 0] move_can_stand_at(458752,327680,3)[stand 0] move_can_stand_at(458752,458752,3)[stand 1]
+  returned 1 stand calls 3 monsters crc=e9bbeacd st=0,0,0,1
+wander.14 calls=2 log: move_can_stand_at(589824,327680,3)[stand 1]
+  returned 1 stand calls 1 monsters crc=3a459254 st=0,0,0,1
+wander.15 calls=4 log: move_can_stand_at(589824,327680,1)[stand 0] move_can_stand_at(458752,327680,1)[stand 1]
+  returned 1 stand calls 2 monsters crc=44c1abc2 st=0,1,0,0
+wander.16 calls=0 log:
+  returned 0 stand calls 0 monsters crc=603655ed st=0,0,0,0
+wander.17 calls=0 log:
+  returned 0 stand calls 0 monsters crc=266aa093 st=0,0,0,0
+wander.18 calls=0 log:
+  returned 0 stand calls 0 monsters crc=a06a2393 st=0,0,0,0
+wander.19 calls=0 log:
+  returned 0 stand calls 0 monsters crc=0bd0e3ee st=0,0,0,0
+rest.0 calls=2 log: hud_msg_post(1) hud_msg_draw()
+  clock=1000 tod=20064 keys=0 script used 0 of 0 text=[You cannot rest here...too many monsters about] hp 20/20 21/21 22/22 23/23 status 0 0 0 0 spellopen=0,0 party crc=63d48db2
+rest.1 calls=4 log: pf_key_peek() hud_msg_post(1) hud_msg_draw() clock_set(1000)
+  clock=1000 tod=20064 keys=1 script used 0 of 0 text=[RESTED 0 MINUTES] hp 20/20 21/21 22/22 23/23 status 0 0 0 0 spellopen=0,0 party crc=63d48db2
+rest.2 calls=1972 crc=dc640e72 head: member_has_class(0,1) member_has_class(1,1) member_has_class(2,1) member_has_class(3,1) sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_
+  clock=1631800 tod=1b2f62 keys=152 script used 0 of 0 text=[RESTED 25 HOURS 10 MINUTES] hp 8/20 6/21 22/22 23/23 status 0 0 0 0 spellopen=0,0 party crc=ab345c6e
+rest.3 calls=324 crc=80d0d4ec head: member_has_class(0,1) member_has_class(1,1) member_has_class(2,1) member_has_class(3,1) sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_
+  clock=44200 tod=2ab2c keys=5 script used 2 of 2 text=[RESTED 40 MINUTES] hp 9/20 1/21 22/22 23/23 status 0 800 0 0 spellopen=0,0 party crc=be24d4f1
+rest.4 calls=261 crc=be30382d head: member_has_class(0,1) member_has_class(1,1) member_has_class(2,1) member_has_class(3,1) sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_
+  clock=11800 tod=22b16 keys=0 script used 2 of 2 text=[RESTED 40 MINUTES] hp 9/20 2/21 22/22 23/23 status 0 800 0 0 spellopen=0,0 party crc=a0003e08
+rest.5 calls=288 crc=e5f904f4 head: member_has_class(0,1) member_has_class(1,1) member_has_class(2,1) member_has_class(3,1) sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_
+  clock=22600 tod=255c8 keys=3 script used 2 of 2 text=[RESTED 20 MINUTES] hp 20/20 21/21 1/22 9/23 status 0 0 400 0 spellopen=0,0 party crc=b4e67ee9
+rest.6 calls=261 crc=40cf8823 head: member_has_class(0,1) member_has_class(1,1) member_has_class(2,1) member_has_class(3,1) sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_update() sky_hourly_
+  clock=11800 tod=22b16 keys=0 script used 2 of 2 text=[RESTED 20 MINUTES] hp 20/20 21/21 1/22 9/23 status 0 0 400 0 spellopen=0,0 party crc=b4e67ee9
+rest.7 calls=323 crc=50711184 head: gfx_set_draw_page(0) gfx_draw_res(0,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(2,160,48,1053,0) gfx_draw_res(3,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(1,160,80,1053,0) gfx_draw
+  clock=44200 tod=2ab2c keys=5 script used 2 of 2 text=[RESTED 40 MINUTES] hp 20/20 21/21 22/22 8/23 status 0 0 0 0 spellopen=0,0 party crc=f58ee038
+rest.8 calls=301 crc=638c32bb head: gfx_set_draw_page(0) gfx_draw_res(2,160,32,1053,0) gfx_draw_res(3,160,40,1053,0) gfx_draw_res(2,160,48,1053,0) gfx_draw_res(2,160,56,1053,0) gfx_draw_res(2,160,64,1053,0) gfx_draw_res(0,160,72,1053,0) gfx_draw_res(2,160,80,1053,0) gfx_draw
+  clock=44200 tod=2ab2c keys=5 script used 2 of 2 text=[RESTED 40 MINUTES] hp 20/20 6/21 22/22 8/23 status 0 0 0 0 spellopen=0,0 party crc=ccb37b01
+rest.9 calls=1302 crc=7dde6e0e head: gfx_set_draw_page(0) gfx_draw_res(0,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(2,160,48,1053,0) gfx_draw_res(2,160,56,1053,0) gfx_draw_res(1,160,64,1053,0) gfx_draw_res(3,160,72,1053,0) gfx_draw_res(3,160,80,1053,0) gfx_draw
+  clock=659800 tod=c2cce keys=62 script used 2 of 2 text=[RESTED 10 HOURS 10 MINUTES] hp 20/20 21/21 22/22 8/23 status 0 0 0 0 spellopen=2,0 party crc=667369e6
+rest.10 calls=1241 crc=69fe7878 head: gfx_set_draw_page(0) gfx_draw_res(2,160,32,1053,0) gfx_draw_res(3,160,40,1053,0) gfx_draw_res(2,160,48,1053,0) gfx_draw_res(1,160,56,1053,0) gfx_draw_res(1,160,64,1053,0) gfx_draw_res(2,160,72,1053,0) gfx_draw_res(3,160,80,1053,0) gfx_draw
+  clock=659800 tod=c2cce keys=62 script used 2 of 2 text=[RESTED 10 HOURS 10 MINUTES] hp 20/20 21/21 22/22 8/23 status 0 0 0 4000 spellopen=2,0 party crc=0fdc5be0
+rest.11 calls=1303 crc=d0edd78b head: gfx_set_draw_page(0) gfx_draw_res(0,160,32,1053,0) gfx_draw_res(1,160,40,1053,0) gfx_draw_res(2,160,48,1053,0) gfx_draw_res(1,160,56,1053,0) gfx_draw_res(0,160,64,1053,0) gfx_draw_res(0,160,72,1053,0) gfx_draw_res(0,160,80,1053,0) gfx_draw
+  clock=659800 tod=c2cce keys=62 script used 2 of 2 text=[RESTED 10 HOURS 10 MINUTES] hp 20/20 21/21 22/22 8/23 status 0 0 0 0 spellopen=2,2 party crc=667369e6
+property failures                            0
+PASSED

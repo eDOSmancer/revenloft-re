@@ -1,0 +1,228 @@
+# script CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b43cfe7a474c
+stub data present                            1
+door.s0 n=0 cells=36 crc=00000000 twice(1,2)=00000000
+door.s1 n=6 cells=36 crc=3ab95123 twice(1,2)=dfbae433
+door.s2 n=12 cells=36 crc=55a299fa twice(1,2)=f7c8190a
+door.s3 n=18 cells=36 crc=57da4899 twice(1,2)=413df2d1
+door.bits 0000>0040 ffff>fe7f 01c0>0040 003f>007f 0040>0040 0180>0040 fe3f>fe7f 1234>1274
+strahd.s0 n=0 monsters=1e39cd4a first40=e44304bf92ac984a498190c9f77c42a625c84599fa4827dea9eaeab36e91b2684325dbe5058a59c0 flag3a=1 log: dlg28 qs58 render
+strahd.s1 n=8 monsters=5e167591 first40=852020bdd859d0598babed6ab08ac1a1e5bcc62b78c3f71f0b816a1043c7a988870e43439f27d578 flag3a=1 log: dlg28 qs58 render
+strahd.s2 n=16 monsters=a19efd32 first40=292fb91ff01ecc45bcaccd88ede8b419bdf632773dddb5d13236fa4785266c3cacf21fc4d78927db flag3a=1 log: dlg28 qs58 render
+possess.c0.s0 flags(3d,20,3c)=000>001 members: 6080/0 00ff/0 0100/1 0000/0 oob=0000/0 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s1 flags(3d,20,3c)=000>001 members: e000/0 4000/0 febf/0 4000/0 oob=0100/1 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s2 flags(3d,20,3c)=000>001 members: 4000/0 8000/0 febf/0 0100/1 oob=0000/0 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s3 flags(3d,20,3c)=000>001 members: 0100/1 0000/0 0000/0 0000/0 oob=0000/0 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s4 flags(3d,20,3c)=000>001 members: 2000/0 2000/0 2000/0 2000/0 oob=0100/1 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s5 flags(3d,20,3c)=000>001 members: 0080/0 0080/0 0080/0 0080/0 oob=0100/1 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s6 flags(3d,20,3c)=000>001 members: e000/0 febf/0 0100/1 8000/0 oob=0000/0 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s7 flags(3d,20,3c)=000>001 members: e000/0 0080/0 0100/1 febf/0 oob=0000/0 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s8 flags(3d,20,3c)=000>001 members: 0080/0 4000/0 0100/1 8000/0 oob=0000/0 log: qt61 qt32 qt60 dlg9 qs60
+possess.c0.s9 flags(3d,20,3c)=000>001 members: 2000/0 6080/0 6080/0 febf/0 oob=0100/1 log: qt61 qt32 qt60 dlg9 qs60
+possess.c1.s0 flags(3d,20,3c)=100>100 members: 8000/0 0000/0 00ff/0 4000/0 oob=0000/0 log: qt61
+possess.c1.s1 flags(3d,20,3c)=100>100 members: 6080/0 0080/0 4000/0 00ff/0 oob=0000/0 log: qt61
+possess.c1.s2 flags(3d,20,3c)=100>100 members: 0100/0 2000/0 4000/0 0100/0 oob=0000/0 log: qt61
+possess.c1.s3 flags(3d,20,3c)=100>100 members: 0000/0 0000/0 0000/0 0000/0 oob=0000/0 log: qt61
+possess.c1.s4 flags(3d,20,3c)=100>100 members: 2000/0 2000/0 2000/0 2000/0 oob=0000/0 log: qt61
+possess.c1.s5 flags(3d,20,3c)=100>100 members: 0080/0 0080/0 0080/0 0080/0 oob=0000/0 log: qt61
+possess.c1.s6 flags(3d,20,3c)=100>100 members: 8000/0 00ff/0 0140/0 febf/0 oob=0000/0 log: qt61
+possess.c1.s7 flags(3d,20,3c)=100>100 members: 8000/0 febf/0 e000/0 0100/0 oob=0000/0 log: qt61
+possess.c1.s8 flags(3d,20,3c)=100>100 members: 0100/0 2000/0 4000/0 febf/0 oob=0000/0 log: qt61
+possess.c1.s9 flags(3d,20,3c)=100>100 members: 0100/0 e000/0 0000/0 0100/0 oob=0000/0 log: qt61
+possess.c2.s0 flags(3d,20,3c)=010>110 members: e000/1 00bf/1 2000/1 0080/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s1 flags(3d,20,3c)=010>110 members: e000/1 0000/1 0080/1 8000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s2 flags(3d,20,3c)=010>110 members: 0080/1 e000/1 00bf/1 e000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s3 flags(3d,20,3c)=010>110 members: 0000/1 0000/1 0000/1 0000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s4 flags(3d,20,3c)=010>110 members: 2000/1 2000/1 2000/1 2000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s5 flags(3d,20,3c)=010>110 members: 0080/1 0080/1 0080/1 0080/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s6 flags(3d,20,3c)=010>110 members: 4000/1 6080/1 2000/1 e000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s7 flags(3d,20,3c)=010>110 members: 4000/1 0080/1 8000/1 0000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s8 flags(3d,20,3c)=010>110 members: 0000/1 0000/1 0080/1 0000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c2.s9 flags(3d,20,3c)=010>110 members: 0000/1 febf/1 0080/1 e000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c3.s0 flags(3d,20,3c)=110>110 members: 8000/0 6080/0 febf/0 8000/0 oob=0000/0 log: qt61
+possess.c3.s1 flags(3d,20,3c)=110>110 members: 8000/0 0100/0 febf/0 febf/0 oob=0000/0 log: qt61
+possess.c3.s2 flags(3d,20,3c)=110>110 members: 0000/0 2000/0 febf/0 2000/0 oob=0000/0 log: qt61
+possess.c3.s3 flags(3d,20,3c)=110>110 members: 0000/0 0000/0 0000/0 0000/0 oob=0000/0 log: qt61
+possess.c3.s4 flags(3d,20,3c)=110>110 members: 2000/0 2000/0 2000/0 2000/0 oob=0000/0 log: qt61
+possess.c3.s5 flags(3d,20,3c)=110>110 members: 0080/0 0080/0 0080/0 0080/0 oob=0000/0 log: qt61
+possess.c3.s6 flags(3d,20,3c)=110>110 members: 0080/0 00ff/0 0000/0 0140/0 oob=0000/0 log: qt61
+possess.c3.s7 flags(3d,20,3c)=110>110 members: 2000/0 0000/0 0000/0 4000/0 oob=0000/0 log: qt61
+possess.c3.s8 flags(3d,20,3c)=110>110 members: febf/0 0080/0 8000/0 0140/0 oob=0000/0 log: qt61
+possess.c3.s9 flags(3d,20,3c)=110>110 members: febf/0 8000/0 8000/0 4000/0 oob=0000/0 log: qt61
+possess.c4.s0 flags(3d,20,3c)=001>001 members: 4000/0 0140/0 00ff/0 febf/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s1 flags(3d,20,3c)=001>001 members: 4000/0 0080/0 0100/0 2000/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s2 flags(3d,20,3c)=001>001 members: 0080/0 0000/0 0100/0 6080/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s3 flags(3d,20,3c)=001>001 members: 0000/0 0000/0 0000/0 0000/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s4 flags(3d,20,3c)=001>001 members: 2000/0 2000/0 2000/0 2000/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s5 flags(3d,20,3c)=001>001 members: 0080/0 0080/0 0080/0 0080/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s6 flags(3d,20,3c)=001>001 members: 0100/0 6080/0 00ff/0 2000/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s7 flags(3d,20,3c)=001>001 members: 0100/0 0140/0 4000/0 00ff/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s8 flags(3d,20,3c)=001>001 members: 00ff/0 0100/0 4000/0 2000/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c4.s9 flags(3d,20,3c)=001>001 members: 00ff/0 4000/0 0000/0 00ff/0 oob=0000/0 log: qt61 qt32 qt60
+possess.c5.s0 flags(3d,20,3c)=101>101 members: 2000/0 febf/0 0080/0 00ff/0 oob=0000/0 log: qt61
+possess.c5.s1 flags(3d,20,3c)=101>101 members: 2000/0 0000/0 0080/0 6080/0 oob=0000/0 log: qt61
+possess.c5.s2 flags(3d,20,3c)=101>101 members: 0000/0 2000/0 00ff/0 0000/0 oob=0000/0 log: qt61
+possess.c5.s3 flags(3d,20,3c)=101>101 members: 0000/0 0000/0 0000/0 0000/0 oob=0000/0 log: qt61
+possess.c5.s4 flags(3d,20,3c)=101>101 members: 2000/0 2000/0 2000/0 2000/0 oob=0000/0 log: qt61
+possess.c5.s5 flags(3d,20,3c)=101>101 members: 0080/0 0080/0 0080/0 0080/0 oob=0000/0 log: qt61
+possess.c5.s6 flags(3d,20,3c)=101>101 members: 0080/0 e000/0 2000/0 0000/0 oob=0000/0 log: qt61
+possess.c5.s7 flags(3d,20,3c)=101>101 members: 0080/0 0100/0 0140/0 0080/0 oob=0000/0 log: qt61
+possess.c5.s8 flags(3d,20,3c)=101>101 members: 6080/0 0000/0 00ff/0 6080/0 oob=0000/0 log: qt61
+possess.c5.s9 flags(3d,20,3c)=101>101 members: febf/0 2000/0 00ff/0 0080/0 oob=0000/0 log: qt61
+possess.c6.s0 flags(3d,20,3c)=011>110 members: 0000/1 6080/1 6080/1 0080/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s1 flags(3d,20,3c)=011>110 members: 0000/1 0080/1 8000/1 e000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s2 flags(3d,20,3c)=011>110 members: 00bf/1 0000/1 8000/1 0000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s3 flags(3d,20,3c)=011>110 members: 0000/1 0000/1 0000/1 0000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s4 flags(3d,20,3c)=011>110 members: 2000/1 2000/1 2000/1 2000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s5 flags(3d,20,3c)=011>110 members: 0080/1 0080/1 0080/1 0080/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s6 flags(3d,20,3c)=011>110 members: 0000/1 febf/1 6080/1 4000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s7 flags(3d,20,3c)=011>110 members: 0000/1 0000/1 6080/1 febf/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s8 flags(3d,20,3c)=011>110 members: 00bf/1 0000/1 2000/1 4000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c6.s9 flags(3d,20,3c)=011>110 members: 00bf/1 e000/1 4000/1 8000/1 oob=0000/0 log: qt61 qt32 dlg9 qs61 qc60
+possess.c7.s0 flags(3d,20,3c)=111>111 members: 0080/0 e000/0 4000/0 e000/0 oob=0000/0 log: qt61
+possess.c7.s1 flags(3d,20,3c)=111>111 members: 0080/0 0000/0 0000/0 0140/0 oob=0000/0 log: qt61
+possess.c7.s2 flags(3d,20,3c)=111>111 members: 6080/0 0080/0 0000/0 4000/0 oob=0000/0 log: qt61
+possess.c7.s3 flags(3d,20,3c)=111>111 members: 0000/0 0000/0 0000/0 0000/0 oob=0000/0 log: qt61
+possess.c7.s4 flags(3d,20,3c)=111>111 members: 2000/0 2000/0 2000/0 2000/0 oob=0000/0 log: qt61
+possess.c7.s5 flags(3d,20,3c)=111>111 members: 0080/0 0080/0 0080/0 0080/0 oob=0000/0 log: qt61
+possess.c7.s6 flags(3d,20,3c)=111>111 members: 0140/0 00ff/0 0100/0 febf/0 oob=0000/0 log: qt61
+possess.c7.s7 flags(3d,20,3c)=111>111 members: 0140/0 febf/0 0100/0 0100/0 oob=0000/0 log: qt61
+possess.c7.s8 flags(3d,20,3c)=111>111 members: 6080/0 0100/0 0000/0 febf/0 oob=0000/0 log: qt61
+possess.c7.s9 flags(3d,20,3c)=111>111 members: 6080/0 8000/0 00ff/0 0100/0 oob=0000/0 log: qt61
+irmgarde.c0.w1 ret=1 event=51 changed-cell=72 value=ff80 flag46=1 log: qt70 find(IRMGARDE) qs70
+irmgarde.c0.w5 ret=1 event=51 changed-cell=144 value=ff40 flag46=1 log: qt70 find(IRMGARDE) qs70
+irmgarde.c0.w20 ret=1 event=51 changed-cell=414 value=ff40 flag46=1 log: qt70 find(IRMGARDE) qs70
+irmgarde.c1.w1 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c1.w5 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c1.w20 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c2.w1 ret=0 event=74 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c2.w5 ret=0 event=74 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c2.w20 ret=0 event=74 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c3.w1 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c3.w5 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c3.w20 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c4.w1 ret=0 event=99 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c4.w5 ret=0 event=99 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c4.w20 ret=0 event=99 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c5.w1 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c5.w5 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c5.w20 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c6.w1 ret=0 event=74 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c6.w5 ret=0 event=74 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c6.w20 ret=0 event=74 changed-cell=-1 value=0000 flag46=0 log: qt70 find(IRMGARDE)
+irmgarde.c7.w1 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c7.w5 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+irmgarde.c7.w20 ret=0 event=99 changed-cell=-1 value=0000 flag46=1 log: qt70
+trig.minus1
+trig.t0.o0 obj=00000000000000 map0=0000 fix0=007f ev=99 page=0 wr=2b5ea1dd log: find(3,4)
+trig.t0.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=70c9f417 log: find(3,4)
+trig.t0.o2 obj=01930000000001 map0=0000 fix0=01ff ev=99 page=0 wr=9e46ddfb log: find(3,4) door(3,4,open=1)
+trig.t0.o3 obj=06970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=d2f0c5b8 log: find(3,4)
+trig.t0.o4 obj=06970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=d2f0c5b8 log: find(3,4)
+trig.t0.o5 obj=00970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=0e672535 log: find(3,4)
+trig.t0.o6 obj=00970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=0e672535 log: find(3,4)
+trig.t0.o7 obj=03970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=8d945653 log: find(3,4)
+trig.t0.o8 obj=03970000000001 map0=0000 fix0=01ff ev=99 page=0 wr=1dad038b log: find(3,4)
+trig.t0.o9 obj=03970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=8d945653 log: find(3,4)
+trig.t1.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=80c2ece9 log: find(3,4)
+trig.t1.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=57b2a4b0 log: find(3,4) door(3,4,open=1)
+trig.t1.o2 obj=01930000000001 map0=0000 fix0=01ff ev=99 page=0 wr=b93d8d5c log: find(3,4)
+trig.t1.o3 obj=06930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=8b3de92b log: find(3,4)
+trig.t1.o4 obj=06930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=8b3de92b log: find(3,4)
+trig.t1.o5 obj=00930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=57aa09a6 log: find(3,4)
+trig.t1.o6 obj=00930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=57aa09a6 log: find(3,4)
+trig.t1.o7 obj=03930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=d4597ac0 log: find(3,4)
+trig.t1.o8 obj=03930000000001 map0=0000 fix0=01ff ev=99 page=0 wr=44602f18 log: find(3,4)
+trig.t1.o9 obj=03930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=d4597ac0 log: find(3,4)
+trig.t2.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=35524f43 log: find(3,4)
+trig.t2.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=e222071a log: find(3,4) door(3,4,open=1)
+trig.t2.o2 obj=01930000000001 map0=0000 fix0=01ff ev=99 page=0 wr=0cad2ef6 log: find(3,4) door(3,4,open=1)
+trig.t2.o3 obj=06930000000000 map0=0000 fix0=01ff ev=99 page=0 wr=3ead4a81 log: find(3,4)
+trig.t2.o4 obj=06970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=401b36b5 log: find(3,4)
+trig.t2.o5 obj=00960000000000 map0=0000 fix0=01ff ev=99 page=0 wr=83214935 log: find(3,4)
+trig.t2.o6 obj=00920000000000 map0=0000 fix0=01ff ev=99 page=0 wr=fd973501 log: find(3,4)
+trig.t2.o7 obj=03960000000000 map0=0000 fix0=01ff ev=99 page=0 wr=00d23a53 log: find(3,4)
+trig.t2.o8 obj=03920000000001 map0=0000 fix0=01ff ev=99 page=0 wr=ee5d13bf log: find(3,4)
+trig.t2.o9 obj=03960000000000 map0=0000 fix0=01ff ev=99 page=0 wr=00d23a53 log: find(3,4)
+trig.t3.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=3b86d177 log: find(3,4) missile(43,225,4,00048000,00038000)
+trig.t3.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=ecf6992e log: find(3,4) missile(43,225,4,00048000,00038000)
+trig.t4.o0 obj=00000000000000 map0=002b fix0=01ff ev=99 page=0 wr=c4064fa8 log: find(3,4)
+trig.t4.o1 obj=01970000000000 map0=002b fix0=01ff ev=99 page=0 wr=137607f1 log: find(3,4)
+trig.t5.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=38118c71 log: find(3,4) sfx(-286391509,255,0,0)
+trig.t5.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=ef61c428 log: find(3,4) sfx(-286391509,255,0,0)
+trig.t6.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=7bfd7eab log: find(3,4) fade(2500) waitfade music(-286391509,1)
+trig.t6.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=ac8d36f2 log: find(3,4) fade(2500) waitfade music(-286391509,1)
+trig.t7.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=fffe756e log: find(3,4) page(1) curoff copy(0) curon page(0) frame(0,16,48,200,200) str(textbuf,43) text(0,16,48,10,200,TXT,1) show(0) m1 m0 m0 m1 m1 m0 showitem(1,85,7)
+trig.t7.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=288e3d37 log: find(3,4) page(1) curoff copy(0) curon page(0) frame(0,16,48,200,200) str(textbuf,43) text(0,16,48,10,200,TXT,1) show(0) m1 m0 m0 m1 m1 m0 showitem(1,85,7)
+trig.t8.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=f483e063 log: find(3,4) qs43
+trig.t8.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=23f3a83a log: find(3,4) qs43
+trig.t9.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=c379ad5a log: find(3,4) qc43
+trig.t9.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=1409e503 log: find(3,4) qc43
+trig.t10.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=5e8658ed log: find(3,4) qx43
+trig.t10.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=89f610b4 log: find(3,4) qx43
+trig.t11.o0 obj=00000000000000 map0=0000 fix0=01ff ev=99 page=0 wr=28c8c18d log: find(3,4) dlg28 qs58 render
+trig.t11.o1 obj=01970000000000 map0=0000 fix0=01ff ev=99 page=0 wr=b85d885a log: find(3,4) qt61 qt32 qt60 dlg9 qs60
+trig.t11.o2 obj=01930000000001 map0=0000 fix0=01ff ev=51 page=0 wr=7eb64ef9 log: find(3,4) qt70 find(IRMGARDE) qs70
+trig.t11.o3 obj=06970000000000 map0=0000 fix0=01ff ev=51 page=0 wr=90fa005b log: find(3,4) cine14
+trig.t11.o4 obj=06930000000000 map0=0000 fix0=01ff ev=51 page=0 wr=604b92b5 log: find(3,4) dlg28 qs58 render
+trig.t11.o5 obj=00970000000000 map0=0000 fix0=01ff ev=51 page=0 wr=30a45fbb log: find(3,4) qt61 qt32 qt60 dlg9 qs60
+trig.t11.o6 obj=00930000000000 map0=0000 fix0=01ff ev=74 page=0 wr=810cd98a log: find(3,4) qt70 find(IRMGARDE)
+trig.t11.o7 obj=03970000000000 map0=0000 fix0=01ff ev=74 page=0 wr=7c49d6d8 log: find(3,4) cine14
+trig.t11.o8 obj=03930000000001 map0=0000 fix0=01ff ev=74 page=0 wr=1cc111ee log: find(3,4) dlg28 qs58 render
+trig.t11.o9 obj=03970000000000 map0=0000 fix0=01ff ev=74 page=0 wr=008069b5 log: find(3,4) qt61 qt32 qt60 dlg9 qs60
+trig.t12.o0 obj=00000000000000 map0=0000 fix0=01ff ev=43 page=0 wr=6b6fbb2a log: find(3,4)
+trig.t12.o1 obj=01970000000000 map0=0000 fix0=01ff ev=43 page=0 wr=bc1ff373 log: find(3,4)
+trig.t13.o0 obj=00000000000000 map0=0000 fix0=01ff ev=43 page=0 wr=61fa3b39 log: find(3,4)
+trig.t13.o1 obj=01970000000000 map0=0000 fix0=01ff ev=43 page=0 wr=b68a7360 log: find(3,4)
+trig.t13.o2 obj=01930000000001 map0=0000 fix0=01ff ev=43 page=0 wr=58055a8c log: find(3,4)
+trig.t13.o3 obj=06970000000000 map0=0000 fix0=01ff ev=43 page=0 wr=14b342cf log: find(3,4)
+trig.t13.o4 obj=06930000000000 map0=0000 fix0=01ff ev=43 page=0 wr=6a053efb log: find(3,4)
+trig.t13.o5 obj=00970000000000 map0=0000 fix0=01ff ev=43 page=0 wr=c824a242 log: find(3,4)
+trig.t13.o6 obj=00930000000000 map0=0000 fix0=01ff ev=43 page=0 wr=b692de76 log: find(3,4)
+trig.t13.o7 obj=03970000000000 map0=0000 fix0=01ff ev=43 page=0 wr=4bd7d124 log: find(3,4)
+trig.t13.o8 obj=03930000000001 map0=0000 fix0=01ff ev=43 page=0 wr=a558f8c8 log: find(3,4)
+trig.t13.o9 obj=03970000000000 map0=0000 fix0=01ff ev=43 page=0 wr=4bd7d124 log: find(3,4)
+trig.sub11.c0 obj=04 flags46=0 ev=43 log: find(3,4) dlg28 qs58 render find(1,1) sfx(1192961,255,0,0)
+trig.sub12.c0 obj=04 flags46=0 ev=43 log: find(3,4) qt61 qt32 qt60 dlg9 qs60 find(1,1) sfx(1192961,255,0,0)
+trig.sub13.c0 obj=00 flags46=1 ev=51 log: find(3,4) qt70 find(IRMGARDE) qs70 find(1,1) sfx(1192961,255,0,0)
+trig.sub14.c0 obj=04 flags46=0 ev=51 log: find(3,4) cine14
+trig.sub11.c1 obj=04 flags46=0 ev=51 log: find(3,4) dlg28 qs58 render find(1,1) sfx(1192961,255,0,0)
+trig.sub12.c1 obj=04 flags46=0 ev=51 log: find(3,4) qt61 qt32 qt60 dlg9 qs60 find(1,1) sfx(1192961,255,0,0)
+trig.sub13.c1 obj=04 flags46=0 ev=51 log: find(3,4) qt70 find(IRMGARDE) find(1,1) sfx(1192961,255,0,0)
+trig.sub14.c1 obj=04 flags46=0 ev=51 log: find(3,4) cine14
+trig.sub11.c2 obj=04 flags46=0 ev=51 log: find(3,4) dlg28 qs58 render find(1,1) sfx(1192961,255,0,0)
+trig.sub12.c2 obj=04 flags46=0 ev=51 log: find(3,4) qt61 qt32 qt60 dlg9 qs60 find(1,1) sfx(1192961,255,0,0)
+trig.sub13.c2 obj=04 flags46=0 ev=74 log: find(3,4) qt70 find(IRMGARDE) find(1,1) sfx(1192961,255,0,0)
+trig.sub14.c2 obj=04 flags46=0 ev=74 log: find(3,4) cine14
+trig.sub11.c3 obj=04 flags46=1 ev=74 log: find(3,4) dlg28 qs58 render find(1,1) sfx(1192961,255,0,0)
+trig.sub12.c3 obj=04 flags46=1 ev=74 log: find(3,4) qt61 qt32 qt60 dlg9 qs60 find(1,1) sfx(1192961,255,0,0)
+trig.sub13.c3 obj=04 flags46=1 ev=74 log: find(3,4) qt70 find(1,1) sfx(1192961,255,0,0)
+trig.sub14.c3 obj=04 flags46=1 ev=74 log: find(3,4) cine14
+trig.chain5 find(2,1) sfx(17175092,255,0,0) find(2,1) fade(2500) waitfade music(546424,1) find(0,0) qs20 find(0,0) qc21 find(0,0) qx22
+trig.chain.count1 find(2,1) sfx(17175092,255,0,0)
+trig.chain.count2 find(2,1) sfx(17175092,255,0,0) find(2,1) fade(2500) waitfade music(546424,1)
+trig.chain.count3 find(2,1) sfx(17175092,255,0,0) find(2,1) fade(2500) waitfade music(546424,1) find(0,0) qs20
+trig.chain.count4 find(2,1) sfx(17175092,255,0,0) find(2,1) fade(2500) waitfade music(546424,1) find(0,0) qs20 find(0,0) qc21
+trig.chain.count5 find(2,1) sfx(17175092,255,0,0) find(2,1) fade(2500) waitfade music(546424,1) find(0,0) qs20 find(0,0) qc21 find(0,0) qx22
+trig.missile0 ev=64 find(5,2) missile(48,0,4,00028000,00058000) find(0,0)
+trig.missile1 ev=65 find(6,3) missile(49,315,4,00038000,00068000) find(0,0)
+trig.missile2 ev=66 find(7,4) missile(50,270,4,00048000,00078000) find(0,0)
+trig.missile3 ev=67 find(8,5) missile(51,225,4,00058000,00088000) find(0,0)
+trig.missile4 ev=68 find(9,6) missile(52,180,4,00068000,00098000) find(0,0)
+trig.missile5 ev=69 find(10,7) missile(53,135,4,00078000,000a8000) find(0,0)
+trig.missile6 ev=70 find(11,8) missile(54,90,4,00088000,000b8000) find(0,0)
+trig.missile7 ev=71 find(12,9) missile(55,45,4,00098000,000c8000) find(0,0)
+trig.missile8 ev=72 find(13,10) missile(56,0,4,000a8000,000d8000) find(0,0)
+trig.picture.page0>0 find(0,0) page(1) curoff copy(0) curon page(0) frame(0,16,48,200,200) str(textbuf,33) text(0,16,48,10,200,TXT,1) show(0) m1 m0 m0 m1 m1 m0 showitem(1,85,7) find(0,0) sfx(119,255,0,0)
+trig.picture.page1>1 find(0,0) page(0) curoff copy(1) curon page(1) frame(1,16,48,200,200) str(textbuf,33) text(0,16,48,10,200,TXT,1) show(1) m1 m0 m0 m1 m1 m0 showitem(0,85,7) find(0,0) sfx(119,255,0,0)
+trig.index0 find(0,0) sfx(100,255,0,0)
+trig.index13 find(0,0) sfx(113,255,0,0)
+trig.index26 find(0,0) sfx(126,255,0,0)
+trig.index39 find(0,0) sfx(139,255,0,0)
+trig.random.s0 150 scripts log=fa35f3ac written=dd0f2136 cinematics=11
+trig.random.s1 150 scripts log=960bd8ac written=721ca1af cinematics=12
+trig.random.s2 150 scripts log=610589df written=1886189d cinematics=24
+trig.random.s3 150 scripts log=cddcad40 written=8d8e57f2 cinematics=19
+trig.random.s4 150 scripts log=c2c99eae written=b47dda9d cinematics=17
+trig.random.s5 150 scripts log=24e8d4c8 written=0c990636 cinematics=11
+property failures                            0
+PASSED

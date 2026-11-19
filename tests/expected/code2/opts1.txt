@@ -1,0 +1,84 @@
+# opts1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b01ad3fa353d
+region m13a78.data known                     1
+region m13a78.bss known                      1
+save.ok calls=9 log: pf_file_delete(1)[GAME.OPT] pf_file_create(1) pf_file_close(0) pf_file_open_rw(1)[GAME.OPT] pf_file_write(1,14,5)[crc cf5ff2f7] pf_file_close(5)
+save.error calls=8 log: pf_file_delete(1)[GAME.OPT] pf_file_create(1) pf_file_close(0) pf_file_open_rw(1)[GAME.OPT] ui_msgbox(1,54)[cannot save game options]
+load.nofile calls=2 log: pf_file_open_read(1)[GAME.OPT]
+  opts 0 0 0 0 0 0 0 0 0 0 fog=0 page=0
+  cfg[0x6c]=85 cfg[0x6b]=85
+load.file calls=8 log: pf_file_open_read(1)[GAME.OPT] pf_file_read(1,14,6) pf_file_close(6) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) snd_sfx_set_enabled(1) snd_music_set_enabled(0)
+  opts 3 1 0 1 1 70 1 0 1 1 fog=9 page=0
+  cfg[0x6c]=1 cfg[0x6b]=85
+draw calls=21 log: gfx_set_draw_page(0) text_draw_at(23,15,1,1) gfx_draw_res(0,15,120,1064,0) text_draw_at(53,15,1,1) gfx_draw_res(2,45,120,1064,0) text_draw_at(83,15,1,1) gfx_draw_res(2,75,120,1064,0) text_draw_at(113,15,1,1) gfx_draw_res(2,105,120,1064,0) text_draw_at(143,15,1,1) gfx_draw_res(2,135,120,1064,0) text_draw_at(173,15,1,1) gfx_draw_res(0,165,120,1064,0) text_draw_at(203,15,1,1) gfx_draw_res(2,195,120,1064,0) text_draw_at(233,15,1,1) gfx_draw_res(2,225,120,1064,0) text_draw_at(263,15,1,1) gfx_draw_res(0,255,120,1064,0) text_draw_at(293,15,1,1) gfx_draw_res(2,285,120,1064,0)
+draw calls=21 log: gfx_set_draw_page(1) text_draw_at(23,15,1,1) gfx_draw_res(0,15,210,1064,0) text_draw_at(53,15,1,1) gfx_draw_res(3,45,120,1064,0) text_draw_at(83,15,1,1) gfx_draw_res(3,75,120,1064,0) text_draw_at(113,15,1,1) gfx_draw_res(3,105,120,1064,0) text_draw_at(143,15,1,1) gfx_draw_res(3,135,120,1064,0) text_draw_at(173,15,1,1) gfx_draw_res(0,165,248,1064,0) text_draw_at(203,15,1,1) gfx_draw_res(3,195,120,1064,0) text_draw_at(233,15,1,1) gfx_draw_res(3,225,120,1064,0) text_draw_at(263,15,1,1) gfx_draw_res(0,255,260,1064,0) text_draw_at(293,15,1,1) gfx_draw_res(3,285,120,1064,0)
+draw calls=21 log: gfx_set_draw_page(0) text_draw_at(23,15,1,1) gfx_draw_res(0,15,160,1064,0) text_draw_at(53,15,1,1) gfx_draw_res(3,45,120,1064,0) text_draw_at(83,15,1,1) gfx_draw_res(2,75,120,1064,0) text_draw_at(113,15,1,1) gfx_draw_res(3,105,120,1064,0) text_draw_at(143,15,1,1) gfx_draw_res(2,135,120,1064,0) text_draw_at(173,15,1,1) gfx_draw_res(0,165,184,1064,0) text_draw_at(203,15,1,1) gfx_draw_res(2,195,120,1064,0) text_draw_at(233,15,1,1) gfx_draw_res(3,225,120,1064,0) text_draw_at(263,15,1,1) gfx_draw_res(0,255,190,1064,0) text_draw_at(293,15,1,1) gfx_draw_res(2,285,120,1064,0)
+draw calls=21 log: gfx_set_draw_page(1) text_draw_at(23,15,1,1) gfx_draw_res(0,15,130,1064,0) text_draw_at(53,15,1,1) gfx_draw_res(2,45,120,1064,0) text_draw_at(83,15,1,1) gfx_draw_res(3,75,120,1064,0) text_draw_at(113,15,1,1) gfx_draw_res(2,105,120,1064,0) text_draw_at(143,15,1,1) gfx_draw_res(3,135,120,1064,0) text_draw_at(173,15,1,1) gfx_draw_res(0,165,121,1064,0) text_draw_at(203,15,1,1) gfx_draw_res(3,195,120,1064,0) text_draw_at(233,15,1,1) gfx_draw_res(2,225,120,1064,0) text_draw_at(263,15,1,1) gfx_draw_res(0,255,130,1064,0) text_draw_at(293,15,1,1) gfx_draw_res(3,285,120,1064,0)
+draw calls=21 log: gfx_set_draw_page(0) text_draw_at(23,15,1,1) gfx_draw_res(0,15,170,1064,0) text_draw_at(53,15,1,1) gfx_draw_res(3,45,120,1064,0) text_draw_at(83,15,1,1) gfx_draw_res(3,75,120,1064,0) text_draw_at(113,15,1,1) gfx_draw_res(2,105,120,1064,0) text_draw_at(143,15,1,1) gfx_draw_res(2,135,120,1064,0) text_draw_at(173,15,1,1) gfx_draw_res(0,165,220,1064,0) text_draw_at(203,15,1,1) gfx_draw_res(2,195,120,1064,0) text_draw_at(233,15,1,1) gfx_draw_res(2,225,120,1064,0) text_draw_at(263,15,1,1) gfx_draw_res(0,255,150,1064,0) text_draw_at(293,15,1,1) gfx_draw_res(3,285,120,1064,0)
+background calls=1169 crc=304a935b head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(1,0
+  opts 5 1 1 0 0 100 0 0 3 1 fog=9 page=1
+  strips 1001 1002 1003 1004 1005 1006 1007 1008 1009 100a
+drag.speed calls=30 crc=9b4268c7 head: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,130,1064,0) gfx_page_copy_region(1,15,120,25,200) mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(
+  opts 0 0 0 0 0 0 0 0 0 0 fog=9 page=1
+drag.speed calls=30 crc=db4c1c3f head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,130,1064,0) gfx_page_copy_region(1,15,120,25,200) mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,160,1064,0) gfx_
+  opts 0 0 0 0 0 50 0 0 5 0 fog=9 page=1
+drag.speed calls=30 crc=7d2ec807 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,200,1064,0) gfx_page_copy_region(1,15,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,15,120,1) gfx_draw_res(1,15,210,1064,0) gfx_page_copy_region(1,15
+  opts 4 0 0 0 0 100 0 0 10 0 fog=9 page=1
+drag.palette calls=40 crc=f1fade2d head: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,130,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) mous
+  opts 0 0 0 0 0 0 0 0 0 0 fog=9 page=1
+drag.palette calls=40 crc=77c33551 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,130,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_v
+  opts 3 0 0 0 0 50 0 0 0 0 fog=9 page=1
+drag.palette calls=40 crc=347f9568 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1) gfx_draw_res(1,255,200,1064,0) gfx_page_copy_region(1,255,120,25,200) pal_load(1,0,0,1766972,256) gfx_set_palette(1783401) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,255,120,1
+  opts 6 0 0 0 0 100 0 0 4 0 fog=9 page=1
+drag.distance calls=38 crc=bd9f5012 head: mouse_poll_buttons() mouse_poll_buttons() mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,125,1064,0) gfx_page_copy_region(1,165,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_
+  opts 0 0 0 0 0 0 0 0 0 0 fog=128 page=1
+drag.distance calls=38 crc=6276d5af head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,130,1064,0) gfx_page_copy_region(1,165,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,136,1064,0) gfx_page_copy_region
+  opts 3 0 0 0 0 5 0 0 5 0 fog=128 page=1
+drag.distance calls=38 crc=7008c3c8 head: mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,200,1064,0) gfx_page_copy_region(1,165,120,25,200) mouse_poll_buttons() gfx_set_draw_page(1) pf_video_blit(0,165,120,1) gfx_draw_res(1,165,248,1064,0) gfx_page_copy_region
+  opts 6 0 0 0 0 48 0 0 10 0 fog=128 page=1
+screen.0 click x=128 y=18 script used 9 of 9, toggles=0
+  screen calls=1222 crc=90a2789f head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(0,0,8,1053,0) gfx_draw_res(2,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(1,0,56,1053,0) gfx_draw_res(2,0
+  opts 0 1 0 1 0 40 1 0 7 0 fog=128 page=0
+screen.1 click x=128 y=48 script used 4 of 4, toggles=0
+  screen calls=1205 crc=e1f32dd3 head: gfx_set_draw_page(0) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(0,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(2,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(2,0
+  opts 2 0 0 1 0 40 1 0 7 0 fog=128 page=0
+screen.2 click x=176 y=48 script used 4 of 4, toggles=0
+  screen calls=1205 crc=9144ca5f head: gfx_set_draw_page(0) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(2,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(2,0
+  opts 2 1 0 1 0 40 1 0 7 0 fog=128 page=0
+screen.3 click x=128 y=78 script used 4 of 4, toggles=0
+  screen calls=1205 crc=61404604 head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(2,0,40,1053,0) gfx_draw_res(0,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(3,0
+  opts 2 1 1 1 0 40 1 0 7 0 fog=128 page=0
+screen.4 click x=128 y=108 script used 4 of 4, toggles=0
+  screen calls=1205 crc=f0d31561 head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(2,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(1,0
+  opts 2 1 0 0 0 40 1 0 7 0 fog=128 page=0
+screen.5 click x=128 y=138 script used 4 of 4, toggles=0
+  screen calls=1205 crc=6e215498 head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(2,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(1,0,40,1053,0) gfx_draw_res(0,0,48,1053,0) gfx_draw_res(1,0,56,1053,0) gfx_draw_res(0,0
+  opts 2 1 0 1 1 40 1 0 7 0 fog=128 page=0
+screen.6 click x=128 y=168 script used 9 of 9, toggles=0
+  screen calls=1226 crc=0fdd37ec head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(0,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(2,0,40,1053,0) gfx_draw_res(0,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(1,0
+  opts 2 1 0 1 0 0 1 0 7 0 fog=128 page=0
+screen.7 click x=128 y=198 script used 4 of 4, toggles=0
+  screen calls=1206 crc=87567336 head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(3,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(2,0,56,1053,0) gfx_draw_res(3,0
+  opts 2 1 0 1 0 40 0 0 7 0 fog=128 page=0
+screen.8 click x=128 y=228 script used 4 of 4, toggles=0
+  screen calls=1207 crc=d3881362 head: gfx_set_draw_page(0) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(3,0,56,1053,0) gfx_draw_res(1,0
+  opts 2 1 0 1 0 40 1 1 7 0 fog=128 page=0
+screen.9 click x=128 y=258 script used 9 of 9, toggles=0
+  screen calls=1228 crc=260f46eb head: gfx_set_draw_page(0) gfx_draw_res(2,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(3,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(3,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(3,0,56,1053,0) gfx_draw_res(3,0
+  opts 2 1 0 1 0 40 1 0 11 0 fog=128 page=0
+screen.10 click x=128 y=288 script used 4 of 4, toggles=1
+  screen calls=1206 crc=7a8a1888 head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(1,0,56,1053,0) gfx_draw_res(3,0
+  opts 2 1 0 1 0 40 1 0 7 1 fog=128 page=0
+screen.11 click x=112 y=78 script used 4 of 4, toggles=0
+  screen calls=1182 crc=0a728807 head: gfx_set_draw_page(0) gfx_draw_res(3,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(2,0,40,1053,0) gfx_draw_res(0,0,48,1053,0) gfx_draw_res(2,0,56,1053,0) gfx_draw_res(2,0
+  opts 2 1 0 1 0 40 1 0 7 0 fog=128 page=1
+screen.12 click x=128 y=130 script used 4 of 4, toggles=0
+  screen calls=1182 crc=d6c3399d head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1053,0) gfx_draw_res(1,0,8,1053,0) gfx_draw_res(0,0,16,1053,0) gfx_draw_res(0,0,24,1053,0) gfx_draw_res(1,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(2,0,48,1053,0) gfx_draw_res(2,0,56,1053,0) gfx_draw_res(1,0
+  opts 2 1 0 1 0 40 1 0 7 0 fog=128 page=1
+screen.13 click x=128 y=10 script used 9 of 9, toggles=0
+  screen calls=1226 crc=1bc360a0 head: gfx_set_draw_page(0) gfx_draw_res(1,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(1,0,16,1053,0) gfx_draw_res(2,0,24,1053,0) gfx_draw_res(2,0,32,1053,0) gfx_draw_res(3,0,40,1053,0) gfx_draw_res(1,0,48,1053,0) gfx_draw_res(3,0,56,1053,0) gfx_draw_res(3,0
+  opts 0 1 0 1 0 40 1 0 7 0 fog=128 page=0
+screen.14 click x=128 y=159 script used 4 of 4, toggles=0
+  screen calls=1205 crc=4ef903a7 head: gfx_set_draw_page(0) gfx_draw_res(0,0,0,1053,0) gfx_draw_res(2,0,8,1053,0) gfx_draw_res(2,0,16,1053,0) gfx_draw_res(3,0,24,1053,0) gfx_draw_res(0,0,32,1053,0) gfx_draw_res(0,0,40,1053,0) gfx_draw_res(3,0,48,1053,0) gfx_draw_res(0,0,56,1053,0) gfx_draw_res(3,0
+  opts 2 1 0 1 1 40 1 0 7 0 fog=128 page=0
+property failures                            0
+PASSED

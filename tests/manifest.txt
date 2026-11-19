@@ -44,3 +44,12 @@ chgen1    1     unit/t_chgen1.c   link=unit/p_kd.c,unit/p_chgn.c,unit/p_palmap.c
 mres 1,2 unit/t_mres.c link=m3e340 stubs
 mlib1 1,2 unit/t_mlib1.c link=m3f960,m411e0,m38210,m37d20,m40700,m390d0 stubs
 mlib2 1,2 unit/t_mlib2.c link=a39922,m43aa0 stubs
+script    2     unit/t_script.c   link=m10010 stubs
+sintab    2     unit/t_sintab.c   link=m13810 stubs
+amap1     2     unit/t_amap1.c    link=m106c0,unit/t_fk106c0.c stubs timeout=60
+opts1     2     unit/t_opts1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=120
+spbk1     2     unit/t_spbk1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=15
+ui1       2     unit/t_ui1.c      link=m13a78,unit/t_fk13a78.c stubs timeout=15
+rest1     2     unit/t_rest1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=20
+svgame1  2     unit/t_save1.c    link=m13a78,unit/t_fk13a78.c stubs timeout=20
+amap2     2     unit/t_amap2.c    link=m106c0,unit/t_fk106c0.c stubs timeout=20
