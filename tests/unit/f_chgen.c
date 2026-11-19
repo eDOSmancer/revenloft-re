@@ -44,3 +44,5 @@ void text_draw_at(int a1, int a2, int a3, int a4) { flogv("text_draw_at", "iiii"
 void text_draw_right(int a1, int a2, int a3, int a4) { flogv("text_draw_right", "iiii", a1, a2, a3, a4); }
 void text_set_colour(int a1) { flogv("text_set_colour", "i", a1); }
 void text_set_pos(int a1, int a2) { flogv("text_set_pos", "ii", a1, a2); }
+void pf_video_draw_line(int a1, int a2, int a3, int a4, int a5) { flogv("pf_video_draw_line", "iiiii", a1, a2, a3, a4, a5); }
+void gfx_mirror_sprite(int a1, int a2) { flogv("gfx_mirror_sprite", "ip", a1, a2); }

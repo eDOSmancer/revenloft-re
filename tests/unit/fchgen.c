@@ -19,12 +19,12 @@ extern unsigned char fout[2000]; extern unsigned fout_n;                     /* 
 extern unsigned fticks;                                                       /* pf_ticks advances by 5 per call */
 extern int ftext_w;                                                           /* width text_width returns per character */
 
-static char logbuf[3000]; int flog_n; unsigned long flog_crc;
-void flog_reset(void) { logbuf[0] = 0; flog_n = 0; flog_crc = 0; }
+static char logbuf[3000]; static unsigned loglen; int flog_n; unsigned long flog_crc;
+void flog_reset(void) { logbuf[0] = 0; loglen = 0; flog_n = 0; flog_crc = 0; }
 static void put(const char *s)
 {
     flog_crc = t_crc(flog_crc, s, strlen(s) + 1); flog_n++;
-    if (strlen(logbuf) + strlen(s) + 2 < sizeof logbuf) { if (logbuf[0]) strcat(logbuf, " "); strcat(logbuf, s); }
+    { unsigned l = strlen(s); if (loglen + l + 2 < sizeof logbuf) { if (loglen) logbuf[loglen++] = ' '; memcpy(logbuf + loglen, s, l + 1); loglen += l; } }
 }
 void flogv(const char *name, const char *kinds, ...)
 {
@@ -36,7 +36,7 @@ void flogv(const char *name, const char *kinds, ...)
 void flog_print(const char *label)
 {
     char t[336]; strncpy(t, logbuf, 330); t[330] = 0;
-    t_line("%s n=%d crc=%08lx | %s%s", label, flog_n, flog_crc, t, strlen(logbuf) > 330 ? " ..." : "");
+    t_line("%s n=%d crc=%08lx | %s%s", label, flog_n, flog_crc, t, loglen > 330 ? " ..." : "");
 }
 static void say(const char *fmt, int a, int b, int c, int d) { char t[200]; sprintf(t, fmt, a, b, c, d); put(t); }
 static void sayn(const char *fmt, const char *s, int a, int b, int c, int d) { char t[200]; sprintf(t, fmt, s, a, b, c, d); put(t); }
@@ -87,7 +87,9 @@ int pf_file_write(void *buf, unsigned n, int fd)
     return n;
 }
 /* allocator, resources, text metrics */
-static unsigned char pool[6000]; static unsigned pooln; static unsigned char resbuf[64], spritebuf[64];
+static unsigned char pool[40000]; static unsigned pooln; static unsigned char resbuf[64], spritebuf[64];
+void fset_res(int w, int h) { resbuf[4] = (unsigned char)w; resbuf[5] = (unsigned char)(w >> 8); resbuf[6] = (unsigned char)h; }
+void fpool_reset(void) { pooln = 0; }
 void *mem_alloc(int n) { void *p = pool + pooln; say("mem_alloc(%d)=@%d", n, pooln, 0, 0); pooln += (n + 7) & ~7; if (pooln > sizeof pool) die("pool"); return p; }
 void mem_free(int p) { say("mem_free(@%d)", (int)((unsigned char *)p - pool), 0, 0, 0); if (pooln > 2000) pooln = 0; }
 int res_get(int a, int b) { say("res_get(%d,%d)", a, b, 0, 0); return (int)resbuf; }

@@ -48,3 +48,4 @@ remap     1     unit/t_remap.c    link=a19ca0,a1c7a0,fix/mapend.asm,m184d0 stubs
 cursor    1     unit/t_cursor.c   link=m150c0 stubs
 chgen2    1     unit/t_chgen2.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs
 chgen3    1     unit/t_chgen3.c   link=m10010 stubs
+chgen4    1     unit/t_chgen4.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs timeout=60
