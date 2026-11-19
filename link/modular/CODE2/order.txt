@@ -7,33 +7,33 @@ lib  istable  CLIB3S.LIB
 c    m10010   src/CODE2/m10010.c                           -3s -ox -oe -oa -ot -w0
 asm  xib      src/platform/dos/xib.asm                     -3p -c
 c    m106c0   src/CODE2/m106c0.c                           -3s -ox -oe -oa -ot -j -w0
-c    m13810   src/CODE2/m13810.c                           -3s -ox -oe -ot -w0
+c    m13810   src/res/sintab.c                             -3s -ox -oe -ot -w0
 c    m13a78   src/CODE2/m13a78.c                           -3s -ox -oe -oa -ot -j -w0
 c    m186c4   src/CODE2/m186c4.c                           -3s -ox -oe -oa -ot -w0
 c    m1c704   src/CODE2/m1c704.c                           -3s -ox -oe -oa -ot -w0
 c    m1ea90   src/CODE2/m1ea90.c                           -3s -ox -oe -ot -w0
 c    m1eee0   src/CODE2/m1eee0.c                           -3s -ox -oe -oa -ot -w0
-c    m231dc   src/CODE2/m231dc.c                           -3s -ox -oe -oa -ot -w0
+c    d231dc   src/engine/cine/player_data.c                -3s -ox -oe -oa -ot -w0
 c    m23f70   src/CODE2/m23f70.c                           -3s -ox -oe -oa -ot -j -w0
-c    m26810   src/CODE2/m26810.c                           -3s -ox -oe -oa -ot -w0
+c    m26810   src/res/gamedata.c                           -3s -ox -oe -oa -ot -w0
 c    m270ac   src/CODE2/m270ac.c                           -3s -ox -oe -ot -w0
 c    m28d90   src/CODE2/m28d90.c                           -3s -ox -oe -oa -ot -j -w0
-c    m29c80   src/CODE2/m29c80.c                           -3s -ox -oe -oa -ot -w0
+c    d29c80   src/engine/input/mouse_data.c                -3s -ox -oe -oa -ot -w0
 c    m2af90   src/CODE2/m2af90.c                           -3s -ox -oe -oa -ot -w0
 c    m2c0c0   src/CODE2/m2c0c0.c                           -3s -ox -oe -oa -ot -w0
 c    m307e8   src/CODE2/m307e8.c                           -3s -ox -oe -oa -ot -w0
 c    m32e40   src/CODE2/m32e40.c                           -3s -ox -oe -oa -ot -w0
 c    m33df0   src/CODE2/m33df0.c                           -3s -ox -oe -ot -w0
-asm  a373e7   src/CODE2/a373e7.asm                         -3p -mf -c
+asm  a373e7   src/engine/gfx/x86/misc.asm                  -3p -mf -c
 lib  cmp386   CLIB3S.LIB
-c    m37d20   src/CODE2/m37d20.c                           -3s -ox -oe -ot -w0
-c    m38210   src/CODE2/m38210.c                           -3s -ox -oe -oa -ot -w0
-c    m390d0   src/CODE2/m390d0.c                           -3s -ox -oe -ot -w0
+c    d37d20   src/engine/audio/sfx_data.c                  -3s -ox -oe -ot -w0
+c    d38210   src/engine/audio/music_data.c                -3s -ox -oe -oa -ot -w0
+c    d390d0   src/engine/gfx/draw_data.c                   -3s -ox -oe -ot -w0
 asm  a39922   src/platform/dos/vga_modex.asm               -3p -mf -c
-c    m3ac80   src/CODE2/m3ac80.c                           -3s -ot -d2 -oe -s -w0
+c    d3ac80   src/engine/view/sprites_data.c               -3s -ot -d2 -oe -s -w0
 c    m3c800   src/CODE2/m3c800.c                           -3s -ot -d2 -oe -s -w0
-c    m3e340   src/CODE2/m3e340.c                           -3s -ox -oe -oa -ot -w0
-c    m3f960   src/CODE2/m3f960.c                           -3s -ox -oe -oa -ot -w0
+c    d3e340   src/engine/core/sys_data.c                   -3s -ox -oe -oa -ot -w0
+c    d3f960   src/engine/gfx/text_data.c                   -3s -ox -oe -oa -ot -w0
 c    d40700   src/platform/dos/irq_data.c                  -3s -ox -oe -ot -w0
 lib  rand     CLIB3S.LIB
 lib  memmove  CLIB3S.LIB
@@ -44,34 +44,34 @@ lib  iob      CLIB3S.LIB
 lib  fputc    CLIB3S.LIB
 c    m411e0   src/platform/dos/file.c                      -3s -ox -oe -ot -w0
 lib  fflush   CLIB3S.LIB
-c    m414b0   src/CODE2/m414b0.c                           -3s -ot -d2 -oe -s -w0
+c    d414b0   src/engine/view/sky_data.c                   -3s -ot -d2 -oe -s -w0
 lib  sprintf  CLIB3S.LIB
-c    m42150   src/CODE2/m42150.c                           -3s -ox -oe -ot -w0
-asm  a42620   src/CODE2/a42620.asm                         -3p -mf -c
+c    d42150   src/engine/gfx/palette_data.c                -3s -ox -oe -ot -w0
+asm  a42620   src/engine/view/x86/raycast.asm              -3p -mf -c
 lib  strncpy  CLIB3S.LIB
 lib  find386  CLIB3S.LIB
 lib  mkdir    CLIB3S.LIB
 lib  chdir    CLIB3S.LIB
 lib  intx386  CLIB3S.LIB
 c    d43aa0   src/platform/dos/mouse_data.c                -3s -ox -oe -ot -w0
-asm  a43de0   src/CODE2/a43de0.asm                         -3p -mf -c
-c    m44bb0   src/CODE2/m44bb0.c                           -3s -ot -d2 -oe -s -w0
+asm  a43de0   src/engine/view/x86/floor.asm                -3p -mf -c
+c    d44bb0   src/engine/view/decal_data.c                 -3s -ot -d2 -oe -s -w0
 lib  ddisk386 CLIB3S.LIB
 lib  exit     CLIB3S.LIB
 lib  getenv   CLIB3S.LIB
 lib  atoi     CLIB3S.LIB
 lib  cstrt386 CLIB3S.LIB
-asm  a45680   src/CODE2/a45680.asm                         -3p -mf -c
+asm  a45680   src/thirdparty/ail/ail.asm                   -3p -mf -c
 lib  sound    CLIB3S.LIB
 lib  itoa     CLIB3S.LIB
 lib  ltoa     CLIB3S.LIB
-c    m474e0   src/CODE2/m474e0.c                           -3s -ox -oe -ot -w0
-c    m47590   src/CODE2/m47590.c                           -3s -ox -oe -oa -ot -w0
+c    m474e0   src/res/soundblk.c                           -3s -ox -oe -ot -w0
+c    m47590   src/res/packed.c                             -3s -ox -oe -oa -ot -w0
 lib  hrder386 CLIB3S.LIB
 lib  argcv386 CLIB3S.LIB
 lib  stinit   CLIB3S.LIB
 lib  heapmod  CLIB3S.LIB
-asm  a476f0   src/CODE2/a476f0.asm                         -3p -mf -c
+asm  a476f0   src/res/x86/lzss.asm                         -3p -mf -c
 lib  d_setvec CLIB3S.LIB
 lib  d_getvec CLIB3S.LIB
 lib  __stos   CLIB3S.LIB
@@ -137,6 +137,28 @@ lib  ftell    CLIB3S.LIB
 lib  remove   CLIB3S.LIB
 lib  seg386   CLIB3S.LIB
 # 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
+c    strconv  src/core/strconv.c                           -3s -ox -oe -oa -ot -w0
 c    irq      src/platform/dos/irq.c                       -3s -ox -oe -ot -w0
 c    mem      src/platform/dos/mem.c                       -3s -ox -oe -ot -w0
-c    mouse    src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
+c    mouse2   src/platform/dos/mouse.c                     -3s -ox -oe -ot -w0
+c    font     src/res/font.c                               -3s -ox -oe -oa -ot -w0
+c    resfile  src/res/resfile.c                            -3s -ox -oe -oa -ot -w0
+c    sprite   src/res/sprite.c                             -3s -ox -oe -oa -ot -w0
+c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
+c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
+c    player   src/engine/cine/player.c                     -3s -ox -oe -oa -ot -w0
+c    clock    src/engine/core/clock.c                      -3s -ox -oe -oa -ot -w0
+c    sys      src/engine/core/sys.c                        -3s -ox -oe -oa -ot -w0
+c    cursor   src/engine/gfx/cursor.c                      -3s -ox -oe -oa -ot -w0
+c    draw     src/engine/gfx/draw.c                        -3s -ox -oe -ot -w0
+c    palette  src/engine/gfx/palette.c                     -3s -ox -oe -ot -w0
+c    picture  src/engine/gfx/picture.c                     -3s -ox -oe -oa -ot -w0
+c    text     src/engine/gfx/text.c                        -3s -ox -oe -oa -ot -w0
+c    mouse    src/engine/input/mouse.c                     -3s -ox -oe -oa -ot -w0
+c    msgbox   src/engine/ui/msgbox.c                       -3s -ox -oe -oa -ot -w0
+c    pagestac src/engine/ui/pagestack.c                    -3s -ox -oe -oa -ot -w0
+c    decal    src/engine/view/decal.c                      -3s -ot -d2 -oe -s -w0
+c    sky      src/engine/view/sky.c                        -3s -ot -d2 -oe -s -w0
+c    sprites  src/engine/view/sprites.c                    -3s -ot -d2 -oe -s -w0
+c    cine_end src/game/story/cine_end.c                    -3s -ox -oe -oa -ot -w0
+c    movepane src/game/ui/movepanel.c                      -3s -ox -oe -oa -ot -w0

@@ -131,6 +131,8 @@ def file_sequence(units):
 def head_of(text):
     """the head of a function definition (comments ahead of it removed): prototype text"""
     m = citems.mask(text); k = m.index('{'); s = len(m) - len(m.lstrip())
+    mm = re.match(r'([^(]*\w\s*)\(\s*[A-Za-z_][\w\s,]*\)\s*[^;(){}]*;', m[s:k])
+    if mm and ';' in m[s:k]: return text[s:s + mm.end(1)].rstrip() + '();'        # K&R definition: no prototype
     return text[s:k].rstrip() + ';'
 
 def extern_of(text):

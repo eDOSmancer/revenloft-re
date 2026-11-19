@@ -90,7 +90,20 @@ def _scan(text, m, j):
                     kind = 'func'; break
             depth += 1
         elif c == '}': depth -= 1
-        elif c == ';' and depth == 0: k += 1; kind = 'decl'; break
+        elif c == ';' and depth == 0:
+            mm = re.search(r'\w\s*\(\s*([A-Za-z_]\w*(?:\s*,\s*[A-Za-z_]\w*)*)\s*\)\s*([^;(){}]*)$', m[j:k])
+            if mm and not set(re.split(r'\s*,\s*', mm.group(1).strip())) & KEYWORDS:
+                # K&R definition: identifier list, then declarations of those parameters, then the body
+                ids = set(re.split(r'\s*,\s*', mm.group(1).strip())); q = k + 1; ok = False
+                decl_ids = set(IDENT.findall(mm.group(2)))
+                while q < n:
+                    while q < n and m[q] in ' \t\r\n': q += 1
+                    if q < n and m[q] == '{': ok = bool(decl_ids & ids); break
+                    e2 = m.find(';', q)
+                    if e2 < 0 or re.search(r'[(){}=]', m[q:e2]): break
+                    decl_ids |= set(IDENT.findall(m[q:e2])); q = e2 + 1
+                if ok: k += 1; continue
+            k += 1; kind = 'decl'; break
         k += 1
     if kind is None: raise ValueError('unterminated item at offset %d: %r' % (j, text[j:j + 60]))
     body = m[j:k]
@@ -132,8 +145,8 @@ def items(text):
         kind, names, e = None, [], None; j0 = j
         while True:
             k, kd, nm = _scan(text, m, j)
-            if kind is None or (kind == 'decl' and kd in ('func', 'data')): kind = kd
-            names += nm
+            if kind is None or (kind == 'decl' and kd in ('func', 'data')): kind = kd; names = nm + names   # the definition's names first
+            else: names += nm
             e = text.find('\n', k); e = n if e < 0 else e + 1
             rest = m[k:e]
             if not rest.strip(): break

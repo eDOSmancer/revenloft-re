@@ -131,6 +131,22 @@ def local_symbols(lk, objs, start):
                     if si < len(bases) and bases[si] is not None: out.append((bases[si] + off, nm, mod))
     return out
 
+def object_bases(lk, start):
+    """[(address, module)] where each object of the link directory lk starts in _TEXT (placed as WLINK places it)"""
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    import alignpin
+    lnk = os.path.join(lk, 'LINK.LNK')
+    if not os.path.exists(lnk) or '_TEXT' not in start: return []
+    files = [l.split(None, 1)[1].strip() for l in open(lnk) if l.lower().startswith('file ')]
+    if not all(os.path.exists(os.path.join(lk, f)) for f in files): return []
+    cur = start['_TEXT']; out = []
+    for f in files:
+        for name, length, align, recs, refs, fixed in alignpin.segments(os.path.join(lk, f)):
+            if name != '_TEXT': continue
+            base = start['_TEXT'] + (cur - start['_TEXT'] + align - 1) // align * align; cur = base + length
+            out.append((base, os.path.splitext(f)[0].lower()))
+    return out
+
 def load_names(path):
     """{name in the map: original name} from a names/<PROG>.csv-style table"""
     if not path: return {}
@@ -148,6 +164,20 @@ class Build:
         self.code_end = objs[0][1] + objs[0][0]
         self.bss = start.get('_BSS'); self.const = [(start[n], start[n] + self.segs[n][2]) for n in ('CONST', 'CONST2') if n in self.segs]
         self.items = self._items()
+        # data ahead of a function in the code (Watcom's switch tables precede their function): a code address that the
+        # next function refers to belongs to that function, not to the tail of the symbol ahead of it
+        # data at the start of an object's code (initialisers of local arrays: WCC386 puts them ahead of the first
+        # function): no symbol's extent runs into the next object, and a reference into that data is compared by content
+        self.objstarts = sorted(a for a, m in object_bases(os.path.dirname(mp), start))
+        self.blobs = []
+        for a in self.objstarts:
+            k = bisect.bisect_left(self.addrs, a)
+            if k < len(self.addrs) and self.addrs[k] > a and self.addrs[k] < self.code_end: self.blobs.append((a, self.addrs[k]))
+        self.cut = {}; nxt = {self.syms[k][1]: self.syms[k + 1] for k in range(len(self.syms) - 1)}
+        for src, tgt in self.rel.items():
+            if not (tgt < self.code_end and src < self.code_end): continue
+            S = self.sym(tgt)[0]; F = self.sym(src)[0]
+            if F != S and S in nxt and nxt[S][1] == F: self.cut[S] = min(self.cut.get(S, tgt), tgt)
         ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
         self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
     def is_game(self, m): return m in self.game if self.game is not None else bool(GAME.match(m))
@@ -164,6 +194,9 @@ class Build:
         if self.bss and a < self.bss: lim = min(lim, self.bss)
         for c0, c1 in self.const:                                             # a symbol ahead of CONST does not run into it
             if a < c0: lim = min(lim, c0)
+        if name in self.cut: e = min(e, self.cut[name]) if e else self.cut[name]
+        k = bisect.bisect_right(self.objstarts, a)
+        if a < self.code_end and k < len(self.objstarts): e = min(e, self.objstarts[k]) if e else self.objstarts[k]
         return a, min(e, lim) if e else lim
     def _items(self):
         """{start address: (content, end)} of the constants: CONST / CONST2 cut at every relocation target"""
@@ -186,7 +219,13 @@ class Build:
         for c0, c1 in self.const:
             if c0 <= addr < c1:
                 s = max(k for k in self.items if k <= addr); return ('const', self.items[s][0], addr - s)
-        return self.sym(addr)
+        for b0, b1 in self.blobs:
+            if b0 <= addr < b1:
+                x = self.bytes(addr, b1 - addr); q = x.find(0); return ('textconst', x[:q + 1] if q >= 0 else x, 0)
+        n, off = self.sym(addr)
+        if n in self.cut and addr >= self.cut[n]:
+            k = bisect.bisect_right(self.addrs, addr); return (self.syms[k][1], addr - self.addrs[k])
+        return n, off
 
 FILL = (b'\x90', b'\x8b\xc0', b'\x8d\x40\x00', b'\x8d\x80\x00\x00\x00\x00', b'\x00')
 def trim(code):
@@ -197,7 +236,7 @@ def trim(code):
             if n >= len(f) and code[n - len(f):n] == f and n - len(f) > 0: n -= len(f); changed = True; break
     return n
 
-def show(t): return 'constant %r+%x' % (t[1][:60], t[2]) if t[0] == 'const' else '%s+%x' % t
+def show(t): return 'constant %r+%x' % (t[1][:60], t[2]) if t[0] in ('const', 'textconst') else '%s+%x' % t
 
 def compare_symbol(A, B, name):
     """None if equivalent, else a reason"""

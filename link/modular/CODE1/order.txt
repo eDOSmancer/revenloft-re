@@ -6,28 +6,28 @@
 lib  istable  CLIB3S.LIB
 c    m10010   src/CODE1/m10010.c                           -3s -s -of+ -ot -d1+ -ol -w0
 asm  xib      src/platform/dos/xib.asm                     -3p -c
-c    m150c0   src/CODE1/m150c0.c                           -3s -s -of+ -ot -d1+ -ol -w0
-c    m15880   src/CODE1/m15880.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d150c0   src/engine/gfx/cursor_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
+c    d15880   src/engine/gfx/colormatch_data.c             -3s -s -of+ -ot -d1+ -ol -w0
 c    m15d90   src/CODE1/m15d90.c                           -3s -s -of+ -ot -d1+ -ol -w0
 asm  a16060   src/platform/dos/mouse_cb.asm                -3p -mf -c
 lib  rand     CLIB3S.LIB
 c    d161c0   src/platform/dos/file_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
-c    m164b0   src/CODE1/m164b0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d164b0   src/engine/gfx/draw_data.c                   -3s -s -of+ -ot -d1+ -ol -w0
 lib  strlen   CLIB3S.LIB
 c    m16f10   src/platform/dos/mem.c                       -3s -s -of+ -ot -d1+ -ol -w0
 lib  strcpy   CLIB3S.LIB
-c    m172d0   src/CODE1/m172d0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d172d0   src/engine/gfx/text_data.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    d17f50   src/platform/dos/irq_data.c                  -3s -s -of+ -ot -d1+ -ol -w0
 lib  memset   CLIB3S.LIB
-c    m184d0   src/CODE1/m184d0.c                           -3s -s -of+ -ot -d1+ -ol -w0
-c    m19be0   src/CODE1/m19be0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d184d0   src/engine/core/sys_data.c                   -3s -s -of+ -ot -d1+ -ol -w0
+c    m19be0   src/engine/gfx/scale.c                       -3s -s -of+ -ot -d1+ -ol -w0
 asm  a19ca0   src/platform/dos/vga_modex.asm               -3p -mf -c
 lib  sprintf  CLIB3S.LIB
 lib  strcat   CLIB3S.LIB
-c    m1b060   src/CODE1/m1b060.c                           -3s -s -of+ -ot -d1+ -w0
-c    m1be70   src/CODE1/m1be70.c                           -3s -s -of+ -ot -d1+ -w0
-c    m1c2d0   src/CODE1/m1c2d0.c                           -3s -s -of+ -ot -d1+ -w0
-asm  a1c7a0   src/CODE1/a1c7a0.asm                         -3p -mf -c
+c    d1b060   src/engine/audio/music_data.c                -3s -s -of+ -ot -d1+ -w0
+c    d1be70   src/engine/gfx/palette_data.c                -3s -s -of+ -ot -d1+ -w0
+c    d1c2d0   src/engine/audio/sfx_data.c                  -3s -s -of+ -ot -d1+ -w0
+asm  a1c7a0   src/engine/gfx/x86/scale.asm                 -3p -mf -c
 lib  exit     3CSDL.B
 lib  cstart   3CSDL.B
 lib  argcargv CLIB3S.LIB
@@ -56,7 +56,7 @@ lib  dosmem   CLIB3S.LIB
 lib  memmax   CLIB3S.LIB
 lib  nmalloc  CLIB3S.LIB
 lib  nfree    CLIB3S.LIB
-asm  a1db80   src/CODE1/a1db80.asm                         -3p -mf -c
+asm  a1db80   src/res/x86/lzss.asm                         -3p -mf -c
 c    m1dde0   src/CODE1/m1dde0.c                           -3s -s -of+ -ot -d1+ -ol -w0
 lib  inp      CLIB3S.LIB
 lib  outp     CLIB3S.LIB
@@ -66,14 +66,14 @@ lib  __stos   CLIB3S.LIB
 lib  sound    CLIB3S.LIB
 lib  itoa     3CSDL.A
 lib  ltoa     3CSDL.A
-c    m1e0d0   src/CODE1/m1e0d0.c                           -3s -s -of+ -ot -d1+ -ol -w0
-c    m1e190   src/CODE1/m1e190.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    m1e0d0   src/res/soundblk.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    m1e190   src/res/packed.c                             -3s -s -of+ -ot -d1+ -ol -w0
 lib  harderr  CLIB3S.LIB
 lib  atoi     CLIB3S.LIB
-asm  a1e3b4   src/CODE1/a1e3b4.asm                         -3p -mf -c
+asm  a1e3b4   src/thirdparty/ail/ail.asm                   -3p -mf -c
 c    m1ede0   src/CODE1/m1ede0.c                           -3s -s -of+ -ot -d1+ -ol -w0
 lib  prtf     3CSDL.A
-c    m1f750   src/CODE1/m1f750.c                           -3s -s -of+ -ot -d1+ -w0
+c    m1f750   src/thirdparty/ail/lx.c                      -3s -s -of+ -ot -d1+ -w0
 lib  crwdata  CLIB3S.LIB
 lib  cmain386 CLIB3S.LIB
 lib  initrtns CLIB3S.LIB
@@ -115,6 +115,22 @@ lib  remove   CLIB3S.LIB
 lib  qwrite   CLIB3S.LIB
 lib  dosseg   CLIB3S.LIB
 # 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
+c    strconv  src/core/strconv.c                           -3s -s -of+ -ot -d1+ -ol -w0
 c    file     src/platform/dos/file.c                      -3s -s -of+ -ot -d1+ -ol -w0
 c    irq      src/platform/dos/irq.c                       -3s -s -of+ -ot -d1+ -ol -w0
-c    mouse    src/platform/dos/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0
+c    mouse2   src/platform/dos/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0
+c    font     src/res/font.c                               -3s -s -of+ -ot -d1+ -ol -w0
+c    resfile  src/res/resfile.c                            -3s -s -of+ -ot -d1+ -ol -w0
+c    sprite   src/res/sprite.c                             -3s -s -of+ -ot -d1+ -ol -w0
+c    music    src/engine/audio/music.c                     -3s -s -of+ -ot -d1+ -w0
+c    sfx      src/engine/audio/sfx.c                       -3s -s -of+ -ot -d1+ -w0
+c    sys      src/engine/core/sys.c                        -3s -s -of+ -ot -d1+ -ol -w0
+c    colormat src/engine/gfx/colormatch.c                  -3s -s -of+ -ot -d1+ -ol -w0
+c    cursor   src/engine/gfx/cursor.c                      -3s -s -of+ -ot -d1+ -ol -w0
+c    draw     src/engine/gfx/draw.c                        -3s -s -of+ -ot -d1+ -ol -w0
+c    palette  src/engine/gfx/palette.c                     -3s -s -of+ -ot -d1+ -w0
+c    picture  src/engine/gfx/picture.c                     -3s -s -of+ -ot -d1+ -ol -w0
+c    text     src/engine/gfx/text.c                        -3s -s -of+ -ot -d1+ -ol -w0
+c    mouse    src/engine/input/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0
+c    msgbox   src/engine/ui/msgbox.c                       -3s -s -of+ -ot -d1+ -ol -w0
+c    pagestac src/engine/ui/pagestack.c                    -3s -s -of+ -ot -d1+ -ol -w0
