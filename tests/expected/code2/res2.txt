@@ -1,0 +1,74 @@
+# res2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver a43099c6fdbc
+info.0 flags=0100110100110 path=C:\GAMES\RAVEN rest=00,00 log=O(INFO.DAT);R13@100;R2@100;R14@100;C100;
+info.1 flags=1111111111111 path=D rest=00,00 log=O(INFO.DAT);R13@100;R2@100;R1@100;C100;
+info.2 flags=0000000000000 path= rest=00,00 log=O(INFO.DAT);R13@100;R2@100;R0@100;C100;
+info.long path len=70 last=70,00
+info.missing fatal=1 msg=Cannot Find INFO.DAT, rerun INSTALL.EXE log=O(INFO.DAT);
+open.0 groups=3 g0[fh=101 f4=0 cnt=4 tab=da5b0c46] g1[fh=102 f4=0 cnt=0 tab=00000000] g2[fh=103 f4=0 cnt=6 tab=e2514047]
+  entry0=cfcd00000000000000
+open.log0 fatal=0  log=O(INFO.DAT);R13@100;R2@100;R8@100;C100;O(RES0);R4@101;O(C:\RAVEN\RES1);R4@102;O(RES2);R4@103; allocs=A48@0;A36@56;A0@100;A54@108;
+open.1 groups=1 g0[fh=101 f4=0 cnt=4 tab=da5b0c46]
+  entry0=cfcd00000000000000
+open.log1 fatal=0  log=O(INFO.DAT);R13@100;R2@100;R8@100;C100;O(RES0);R4@101; allocs=A16@0;A36@24;
+open.log2 fatal=1 Unable to open resource file log=O(INFO.DAT);R13@100;R2@100;R8@100;C100;O(RES0);R4@101;O(C:\RAVEN\RES1); allocs=A48@0;A36@56;
+release_all fatal=0  log=f1(501);f2(502);f3(503);f6(504);f4(511);f6(531); allocs=
+release_all state g0[fh=101 n=-1 cnt=4 01/0/0/0 02/0/0/0 03/0/0/0 06/0/0/0] g1[fh=102 n=-1 cnt=3 04/0/0/0 05/0/0/0 07/0/0/0] g2[fh=103 n=0 cnt=0] g3[fh=104 n=0 cnt=2 06/0/0/0 09/0/0/0]
+release.t1.g1 log=f1(901); g0[fh=101 n=0 cnt=2 03/0/1/5 01/0/0/0]
+release.t1.g2 log= g0[fh=101 n=0 cnt=2 03/0/1/5 01/0/0/0]
+release.t1.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 11/1/77/901]
+release.t2.g1 log=f2(902); g0[fh=101 n=0 cnt=2 03/0/1/5 02/0/0/0]
+release.t2.g2 log=f2(902); g0[fh=101 n=0 cnt=2 03/0/1/5 02/0/0/0]
+release.t2.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 12/1/77/902]
+release.t3.g1 log=f3(903); g0[fh=101 n=0 cnt=2 03/0/1/5 03/0/0/0]
+release.t3.g2 log=f3(903); g0[fh=101 n=0 cnt=2 03/0/1/5 03/0/0/0]
+release.t3.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 13/1/77/903]
+release.t4.g1 log=f4(904); g0[fh=101 n=0 cnt=2 03/0/1/5 04/0/0/0]
+release.t4.g2 log=f4(904); g0[fh=101 n=0 cnt=2 03/0/1/5 04/0/0/0]
+release.t4.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 14/1/77/904]
+release.t5.g1 log=f5(905); g0[fh=101 n=0 cnt=2 03/0/1/5 05/0/0/0]
+release.t5.g2 log=f5(905); g0[fh=101 n=0 cnt=2 03/0/1/5 05/0/0/0]
+release.t5.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 15/1/77/905]
+release.t6.g1 log=f6(906); g0[fh=101 n=0 cnt=2 03/0/1/5 06/0/0/0]
+release.t6.g2 log= g0[fh=101 n=0 cnt=2 03/0/1/5 06/0/0/0]
+release.t6.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 16/1/77/906]
+release.t7.g1 log=f6(907); g0[fh=101 n=0 cnt=2 03/0/1/5 07/0/0/0]
+release.t7.g2 log= g0[fh=101 n=0 cnt=2 03/0/1/5 07/0/0/0]
+release.t7.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 17/1/77/907]
+release.t8.g1 log= g0[fh=101 n=0 cnt=2 03/0/1/5 08/0/0/0]
+release.t8.g2 log= g0[fh=101 n=0 cnt=2 03/0/1/5 08/0/0/0]
+release.t8.locked log= g0[fh=101 n=1 cnt=2 03/0/1/5 18/1/77/908]
+release.empty log= g0[fh=101 n=1 cnt=2 01/0/1/5 01/0/0/0]
+evict.0 key=2 -> 1 log= g0[fh=101 n=0 cnt=6 03/0/8/700 13/0/13/701 16/0/0/702 07/0/11/703 14/0/0/704 02/0/0/705] g1[fh=102 n=0 cnt=5 05/2/12/710 03/0/9/711 02/0/9/712 02/1/14/713 12/0/3/714] g2[fh=103 n=4 cnt=7 01/0/0/0 05/0/19/721 02/1/13/722 01/0/18/723 02/1/17/724 04/1/11/725 17/1/8/726]
+evict.1 key=1 -> 1 log=f2(722); g0[fh=101 n=0 cnt=6 12/2/13/700 17/1/17/701 01/1/0/702 11/2/18/703 03/1/17/704 14/0/13/705] g1[fh=102 n=0 cnt=5 05/0/5/710 03/0/11/711 01/1/14/712 16/1/19/713 17/1/17/714] g2[fh=103 n=3 cnt=7 03/0/4/720 02/2/4/721 02/0/0/0 03/2/1/723 07/0/0/724 05/2/9/725 01/0/15/726]
+evict.2 key=2 -> 1 log=f4(705); g0[fh=101 n=3 cnt=6 03/0/0/700 05/0/1/701 02/0/6/702 02/0/14/703 07/1/0/704 04/0/0/0] g1[fh=102 n=0 cnt=5 16/2/6/710 04/0/2/711 16/0/0/712 14/2/18/713 03/1/11/714] g2[fh=103 n=0 cnt=7 02/0/12/720 04/2/2/721 06/1/5/722 02/0/13/723 14/0/6/724 02/1/15/725 07/0/16/726]
+evict.3 key=1 -> 1 log=f5(711); g0[fh=101 n=5 cnt=6 04/0/17/700 13/0/5/701 13/2/7/702 11/1/5/703 13/2/8/704 01/1/7/705] g1[fh=102 n=3 cnt=5 01/2/0/710 05/0/0/0 03/1/14/712 05/0/5/713 12/2/3/714] g2[fh=103 n=1 cnt=7 06/0/10/720 03/2/16/721 07/1/0/722 02/0/15/723 02/1/8/724 06/0/2/725 02/1/15/726]
+evict.random crc=21dd89ba
+evict group without loaded count -> 0 log=
+evict only-late -> 1 log=f1(5);
+close log=f1(61);f2(62);C101; groups=null
+entry.0 head=454801 len=6 datafield=set fatal=0 msg= log=E12,102;R5@102;R6@102; allocs=A6@0;
+entry.1 head=454802 len=0 datafield=null fatal=0 msg= log=E13,102;R5@102; allocs=
+entry.2 head=484501 len=3 datafield=set fatal=1 msg=Attempt to load non-resource file: 14/5 log=E14,102;R5@102;R3@102; allocs=A3@0;
+entry.3 head=454807 len=288 datafield=set fatal=0 msg= log=E15,102;R5@102;R288@102; allocs=A288@0;
+entry.4 head=585800 len=0 datafield=null fatal=1 msg=Attempt to load non-resource file: 16/7 log=E16,102;R5@102; allocs=
+load.0 idx=-1 grp=0 fatal=1 msg=Attempt to load out-of-range: -1/0 log= allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
+load.1 idx=4 grp=0 fatal=1 msg=Attempt to load out-of-range: 4/0 log= allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
+load.2 idx=0 grp=0 fatal=0 msg= log= allocs= g0[fh=101 n=1 cnt=4 01/1/41/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
+load.3 idx=1 grp=0 fatal=0 msg= log=H1,0;E1,101;R5@101;L4(k=4,fd=101); allocs= g0[fh=101 n=2 cnt=4 01/1/11/301 04/1/43/5011 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
+load.4 idx=1 grp=1 fatal=0 msg= log=E1,102;R5@102;R4@102;L5(k=5,fd=102); allocs=A4@0;F@0; g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=1 cnt=3 00/0/0/0 05/1/45/6021 00/0/0/0]
+load.5 idx=2 grp=1 fatal=0 msg= log=H2,1;E2,102;R5@102;R4@102;L6(k=6,fd=102); allocs=A4@0;F@0; g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=1 cnt=3 00/0/0/0 00/0/0/0 06/1/47/7021]
+load.6 idx=0 grp=1 fatal=0 msg= log=E0,102;R5@102;L6(k=7,fd=102); allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=1 cnt=3 07/1/49/8021 00/0/0/0 00/0/0/0]
+load.7 idx=1 grp=1 fatal=1 msg=Unknown resource type log=H1,1;E1,102;R5@102;R4@102; allocs=A4@0; g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
+load.8 idx=2 grp=1 fatal=0 msg= log=E2,102;R5@102;R4@102;L1(k=1,fd=102); allocs=A4@0;F@0; g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=1 cnt=3 00/0/0/0 00/0/0/0 01/1/53/2021]
+load.9 idx=0 grp=1 fatal=0 msg= log=H0,1;E0,102;R5@102;L2(k=2,fd=102); allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=1 cnt=3 02/1/55/3021 00/0/0/0 00/0/0/0]
+load.10 idx=3 grp=1 fatal=1 msg=Attempt to load out-of-range: 3/1 log= allocs= g0[fh=101 n=1 cnt=4 01/1/11/301 00/0/0/0 00/0/0/0 14/1/12/302] g1[fh=102 n=0 cnt=3 00/0/0/0 00/0/0/0 00/0/0/0]
+load.11 idx=0 grp=2 fatal=1 msg=Attempt to load out-of-range: 0/2 log= allocs=
+get a=301 b=0 c=303 stamp=145 log=
+drawres log=D33,44,0,-1,301;
+drawres state2 log=D33,44,0,-1,0;
+style.0 font=2 title=Test Title colour=40 log= g0[fh=101 n=6 cnt=6 00/0/0/0 00/0/0/0 12/1/0/401 02/1/1/402 02/0/1/0 00/0/0/0]
+style.1 font=2 title=Test Title colour=41 log= g0[fh=101 n=6 cnt=6 00/0/0/0 00/0/0/0 12/1/0/401 02/1/1/402 02/0/1/0 00/0/0/0]
+style.2 font=4 title=Test Title colour=42 log=E4,101;R5@101;L2(k=2,fd=101); g0[fh=101 n=7 cnt=6 00/0/0/0 00/0/0/0 12/1/1/401 02/1/1/402 12/1/0/3011 00/0/0/0]
+style.3 font=3 title=Test Title colour=43 log= g0[fh=101 n=6 cnt=6 00/0/0/0 00/0/0/0 02/1/1/401 12/1/0/402 02/0/1/0 00/0/0/0]
+reload fatal=0 log=f2(401);f1(402);f3(403);E3,101;R5@101;L2(k=2,fd=101); g0[fh=101 n=4 cnt=6 00/0/0/0 00/0/0/0 02/0/0/0 12/1/0/3011 00/0/0/0 03/0/0/0]
+PASSED
