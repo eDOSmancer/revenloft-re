@@ -1,38 +1,265 @@
 #!/usr/bin/env python3
-"""Layer matrix: how the modules, taken with the layer of docs/refactor/modules.csv, call each other today.
+"""Layer matrix: who calls whom and who refers to whose data, by layer, in the modular build as it is linked.
 
-usage: tools/refactor/layers.py [--edges]     (reads docs/refactor/{modules,calls,globals}.csv)
-Prints per program the number of call edges (caller function -> callee function) from layer to layer, the edges that
-go UP (a lower layer calling a higher one: platform/thirdparty < resource < engine < game/app), the modules ordered by
-"instability" (calls out / (calls in + calls out)), and the data objects shared across layers."""
-import csv, os, sys, collections
-D = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'docs', 'refactor')
-RANK = {'platform': 0, 'thirdparty': 0, 'resource': 1, 'engine': 2, 'game': 3, 'app': 3}; ORDER = ['platform', 'thirdparty', 'resource', 'engine', 'game', 'app']
-mods = {(r['prog'], r['module']): r for r in csv.DictReader(open(os.path.join(D, 'modules.csv')))}
-calls = list(csv.DictReader(open(os.path.join(D, 'calls.csv')))); globs = list(csv.DictReader(open(os.path.join(D, 'globals.csv'))))
-for prog in ('CODE1', 'CODE2'):
-    M = collections.Counter(); up = collections.Counter(); upf = collections.defaultdict(set); out = collections.Counter(); inn = collections.Counter()
-    for c in calls:
-        if c['prog'] != prog or c['callee_module'] == '?' or c['caller_module'] == c['callee_module']: continue
-        a = mods[(prog, c['caller_module'])]['layer']; b = mods[(prog, c['callee_module'])]['layer']; M[(a, b)] += 1
-        out[c['caller_module']] += 1; inn[c['callee_module']] += 1
-        if RANK[a] < RANK[b]: up[(c['caller_module'], c['callee_module'])] += 1; upf[(c['caller_module'], c['callee_module'])].add('%s->%s' % (c['caller'], c['callee']))
-    print('%s: cross-module call edges, caller layer (rows) -> callee layer (columns)' % prog)
-    print('  %-11s' % '' + ''.join('%11s' % l for l in ORDER))
+usage: tools/refactor/layers.py [--edges] [--data] [--prog CODE1|CODE2] [--build DIR] [--check]
+       tools/refactor/layers.py --inventory [--edges]       the phase-0 inventory (docs/refactor/{modules,calls}.csv)
+
+The graph comes from the object files of the modular link (DIR/<PROG>/link, default build/modular; `make` builds
+it): every FIXUPP record of a game object is one reference from the symbol (public or local, of that object) whose
+extent holds the fixed-up location to the symbol it names.  A self-relative fixup to code is a CALL (call or jmp),
+any other reference to code is a CODE-REF (a function address taken, or a variable kept in the code segment), a
+reference into a data segment is DATA; `init-` marks a reference from initialised data.  Calls that WCC386 resolves
+without a fixup (to a function of the same object) are read from the object's code bytes: E8 / E9 with a 32-bit
+displacement onto a symbol of the same object, at bytes no fixup covers.
+
+The layer of a symbol is the layer of the source file of its object (link/OBJECTS.TXT: src/platform, thirdparty,
+res, core, engine, game, app; objects of the C library: clib), unless docs/refactor/reclass.csv names it: then it
+counts in the layer given there (a function whose body lies in a file of the wrong layer and moves in phase 4;
+calls that are upward only by file are listed separately).  Ranks: clib, platform, thirdparty, core 0; resource 1;
+engine 2; game, app 3.  An UPWARD reference goes from a lower rank to a higher one.
+
+Prints per program the call matrix (distinct caller -> callee pairs between source files), the upward calls, and with
+--data the upward non-call references.  --check exits with 1 if an upward call is left (the exit check of phase 3).
+"""
+import csv, os, sys, struct, collections
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+D = os.path.join(ROOT, 'docs', 'refactor')
+RANK = {'clib': 0, 'platform': 0, 'thirdparty': 0, 'core': 0, 'resource': 1, 'engine': 2, 'game': 3, 'app': 3}
+ORDER = ['clib', 'platform', 'thirdparty', 'core', 'resource', 'engine', 'game', 'app']
+DIRS = {'platform': 'platform', 'thirdparty': 'thirdparty', 'res': 'resource', 'core': 'core', 'engine': 'engine',
+        'game': 'game', 'app': 'app'}
+
+
+def inventory():
+    """the phase-0 view: module call edges from docs/refactor/calls.csv (made before phases 2 and 3)"""
+    RK = {'platform': 0, 'thirdparty': 0, 'resource': 1, 'engine': 2, 'game': 3, 'app': 3}; OR = ['platform', 'thirdparty', 'resource', 'engine', 'game', 'app']
+    mods = {(r['prog'], r['module']): r for r in csv.DictReader(open(os.path.join(D, 'modules.csv')))}
+    calls = list(csv.DictReader(open(os.path.join(D, 'calls.csv'))))
+    for prog in ('CODE1', 'CODE2'):
+        M = collections.Counter(); up = collections.Counter(); upf = collections.defaultdict(set)
+        for c in calls:
+            if c['prog'] != prog or c['callee_module'] == '?' or c['caller_module'] == c['callee_module']: continue
+            a = mods[(prog, c['caller_module'])]['layer']; b = mods[(prog, c['callee_module'])]['layer']; M[(a, b)] += 1
+            if RK[a] < RK[b]: up[(c['caller_module'], c['callee_module'])] += 1; upf[(c['caller_module'], c['callee_module'])].add('%s->%s' % (c['caller'], c['callee']))
+        print('%s (inventory): cross-module call edges, caller layer (rows) -> callee layer (columns)' % prog)
+        print('  %-11s' % '' + ''.join('%11s' % l for l in OR))
+        for a in OR:
+            if any(M[(a, b)] for b in OR): print('  %-11s' % a + ''.join('%11d' % M[(a, b)] for b in OR))
+        print('  upward edges: %d of %d' % (sum(up.values()), sum(M.values())))
+        for (a, b), n in sorted(up.items(), key=lambda kv: -kv[1]):
+            print('    %s -> %s: %d%s' % (a, b, n, '  ' + ' '.join(sorted(upf[(a, b)])) if '--edges' in sys.argv else ''))
+
+
+# ---- OMF -------------------------------------------------------------------------------------------------------------
+def records(b):
+    o = 0
+    while o + 3 <= len(b):
+        t = b[o]; n = struct.unpack_from('<H', b, o + 1)[0]; yield t, b[o + 3:o + 3 + n - 1]; o += 3 + n
+
+def idx(d, o): return (((d[o] & 0x7f) << 8) | d[o + 1], o + 2) if d[o] & 0x80 else (d[o], o + 1)
+
+class Obj:
+    """one object file: segments (name, class), public / local symbols, external names, references"""
+    def __init__(self, path):
+        b = open(path, 'rb').read(); ln = ['']; self.segs = [None]; self.ext = [None]; self.syms = []   # (seg, off, name, public)
+        self.refs = []       # (seg, off, self-relative, ('ext', name) | ('seg', segidx, offset))
+        self.data = collections.defaultdict(bytearray); self.fixed = collections.defaultdict(set)
+        last = None; threads = {}; easy = False
+        for t, d in records(b):
+            if t == 0x88 and len(d) >= 2 and d[1] == 0xAA: easy = True                # Easy OMF-386: 32-bit fields
+            if easy and t in (0x98, 0xa0, 0xa2, 0x9c, 0x90, 0xb6): t += 1
+            big = t & 1
+            if t == 0x96:
+                p = 0
+                while p < len(d): ln.append(d[p + 1:p + 1 + d[p]].decode('latin1')); p += 1 + d[p]
+            elif t in (0x98, 0x99):
+                a = d[0] >> 5; p = 1 + (3 if a == 0 else 0); p += 4 if big else 2
+                ni, p = idx(d, p); ci, p = idx(d, p); self.segs.append((ln[ni], ln[ci]))
+            elif t in (0x8c, 0xb4):                                                    # EXTDEF, LEXTDEF
+                p = 0
+                while p < len(d): n = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]; _, p = idx(d, p); self.ext.append(n)
+            elif t == 0xb0:                                                            # COMDEF: external names too
+                p = 0
+                while p < len(d):
+                    n = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]; _, p = idx(d, p); kind = d[p]; p += 1
+                    for _ in range(2 if kind == 0x61 else 1):
+                        v = d[p]; p += 1 + {0x81: 2, 0x84: 3, 0x88: 4}.get(v, 0)
+                    self.ext.append(n)
+            elif t in (0x90, 0x91, 0xb6, 0xb7):                                        # PUBDEF, LPUBDEF
+                g, p = idx(d, 0); si, p = idx(d, p)
+                if si == 0: p += 2
+                while p < len(d):
+                    n = d[p + 1:p + 1 + d[p]].decode('latin1'); p += 1 + d[p]
+                    off = struct.unpack_from('<I' if big else '<H', d, p)[0]; p += 4 if big else 2; _, p = idx(d, p)
+                    self.syms.append((si, off, n, t in (0x90, 0x91)))
+            elif t in (0xa0, 0xa1):
+                si, p = idx(d, 0); off = struct.unpack_from('<I' if big else '<H', d, p)[0]; p += 4 if big else 2
+                buf = self.data[si]
+                if len(buf) < off + len(d) - p: buf.extend(bytes(off + len(d) - p - len(buf)))
+                buf[off:off + len(d) - p] = d[p:]; last = (si, off)
+            elif t in (0xa2, 0xa3): last = None
+            elif t in (0x9c, 0x9d):
+                p = 0
+                while p < len(d):
+                    if d[p] & 0x80:
+                        rel = not d[p] & 0x40; loc = (d[p] >> 2) & 15; ro = ((d[p] & 3) << 8) | d[p + 1]; fd = d[p + 2]; p += 3
+                        if not fd & 0x80 and ((fd >> 4) & 7) < 3: _, p = idx(d, p)
+                        if fd & 8: method, ti = threads[fd & 3]
+                        else: method = fd & 3; ti, p = idx(d, p)
+                        disp = 0
+                        if not fd & 4: disp = struct.unpack_from('<I' if big else '<H', d, p)[0]; p += 4 if big else 2
+                        if last is None: continue
+                        si, base = last; w = 4 if loc in (9, 13, 3, 11) or (easy and loc == 5) else 2
+                        self.fixed[si].update(range(base + ro, base + ro + w))
+                        if method == 2: tgt = ('ext', self.ext[ti])
+                        elif method == 0:
+                            v = int.from_bytes(self.data[si][base + ro:base + ro + w], 'little', signed=rel)
+                            tgt = ('seg', ti, disp + (v + base + ro + w if rel and ti == si else v))
+                        else: continue
+                        self.refs.append((si, base + ro, rel, tgt))
+                    else:
+                        m = (d[p] >> 2) & 7; isf = d[p] & 0x40; n = d[p] & 3; p += 1; ti = 0
+                        if not isf or m < 3: ti, p = idx(d, p)
+                        if not isf: threads[n] = (m & 3, ti)
+        self.sorted = collections.defaultdict(list)
+        for s, o, n, pub in self.syms: self.sorted[s].append((o, n))
+        for s in self.sorted: self.sorted[s].sort()
+    def is_code(self, si): return 0 < si < len(self.segs) and self.segs[si][1].upper() == 'CODE'
+    def owner(self, si, off):
+        """the symbol of this object whose extent holds (si, off): the last one at or before it in that segment"""
+        best = None
+        for o, n in self.sorted.get(si, ()):
+            if o <= off: best = n
+            else: break
+        return best
+    def at(self, si, off):
+        for o, n in self.sorted.get(si, ()):
+            if o == off: return n
+        return None
+    def local_calls(self):
+        """calls / jumps inside a code segment that need no fixup: E8 / E9 rel32 onto a symbol start of the segment,
+        on bytes no fixup covers (read from the code bytes)"""
+        out = []
+        for si, buf in self.data.items():
+            if not self.is_code(si): continue
+            starts = {o: n for o, n in self.sorted.get(si, ())}; fx = self.fixed[si]
+            for i in range(len(buf) - 4):
+                if buf[i] not in (0xe8, 0xe9) or any(k in fx for k in range(i, i + 5)): continue
+                tgt = i + 5 + int.from_bytes(buf[i + 1:i + 5], 'little', signed=True)
+                if tgt in starts and self.owner(si, i) is not None: out.append((si, i, starts[tgt]))
+        return out
+
+
+def load_names(prog):
+    p = os.path.join(ROOT, 'names', prog + '.csv')
+    return {r['original']: r['new'] for r in csv.DictReader(open(p, newline=''))} if os.path.exists(p) else {}
+
+def load_reclass(prog, ren):
+    """{symbol (original and new name): layer} of docs/refactor/reclass.csv"""
+    p = os.path.join(D, 'reclass.csv'); out = {}
+    if os.path.exists(p):
+        for r in csv.DictReader(open(p, newline='')):
+            if r['prog'] == prog: out[r['function']] = r['layer']
+    back = {v: k for k, v in ren.items()}
+    return {**out, **{back[k]: v for k, v in out.items() if k in back}}
+
+def file_layer(f): return DIRS.get(f.split('/')[1], '?') if f and f.startswith('src/') else 'clib'
+
+
+def graph(prog, build):
+    """edges {(kind, src, dst)}, layer and file of each symbol, names, reclassified symbols"""
+    lk = os.path.join(build, prog, 'link')
+    objs = {}; files = {}
+    for l in open(os.path.join(lk, 'OBJECTS.TXT')):
+        w = l.split()
+        if w and not l.startswith('#'): files[w[0].lower()] = w[2] if len(w) > 2 else '?'
+    for l in open(os.path.join(lk, 'LINK.LNK')):
+        if l.lower().startswith('file '):
+            f = l.split(None, 1)[1].strip(); objs[os.path.splitext(f)[0].lower()] = Obj(os.path.join(lk, f))
+    defs = {}                                                                         # public name -> object
+    for m, o in objs.items():
+        for s, off, n, pub in o.syms:
+            if pub: defs.setdefault(n, (m, o.is_code(s)))
+    ren = load_names(prog); recl = load_reclass(prog, ren)
+    F = {}; L = {}
+    def key(m, n):
+        k = n if defs.get(n, (None,))[0] == m else '%s:%s' % (m, n)
+        if k not in F: F[k] = files.get(m, 'clib'); L[k] = recl.get(n, file_layer(files.get(m)))
+        return k
+    edges = set()
+    for m, o in objs.items():
+        if m not in files: continue                                                   # the C library's own references
+        for si, off, rel, tgt in o.refs:
+            src = o.owner(si, off)
+            if src is None: continue
+            if tgt[0] == 'ext':
+                if tgt[1] not in defs: continue
+                dm, code = defs[tgt[1]]; dst = key(dm, tgt[1])
+            else:
+                if not (0 < tgt[1] < len(o.segs)): continue
+                code = o.is_code(tgt[1])
+                if code and o.at(tgt[1], tgt[2]) is None: continue                   # a jump or a switch table inside the object's code
+                n = o.owner(tgt[1], tgt[2]) or o.segs[tgt[1]][0]; dst = key(m, n)
+            s = key(m, src)
+            if s == dst: continue
+            kind = 'call' if (code and rel) else 'code-ref' if code else 'data'
+            if not o.is_code(si): kind = 'init-' + kind
+            edges.add((kind, s, dst))
+        for si, off, n in o.local_calls():
+            s = key(m, o.owner(si, off)); d = key(m, n)
+            if s != d: edges.add(('call', s, d))
+    return edges, L, F, ren, recl
+
+
+def show(k, ren):
+    m, _, s = k.rpartition(':'); s2 = ren.get(s, s)
+    return s2 if not m else '%s(local, %s)' % (s2, m)
+
+
+def report(prog, build):
+    edges, L, F, ren, recl = graph(prog, build)
+    M = collections.Counter(); up = collections.defaultdict(set); upd = collections.defaultdict(set); byfile = collections.defaultdict(set)
+    for kind, s, d in edges:
+        a, b = L[s], L[d]; fa, fb = file_layer(F[s]) if F[s] != 'clib' else 'clib', file_layer(F[d]) if F[d] != 'clib' else 'clib'
+        if F[s] == F[d] and (a, b) == (fa, fb): continue
+        if kind == 'call': M[(a, b)] += 1
+        if RANK.get(a, 9) < RANK.get(b, 9): (up if kind == 'call' else upd)[(a, b)].add((kind, s, d))
+        elif kind == 'call' and RANK.get(fa, 9) < RANK.get(fb, 9): byfile[(fa, fb)].add((kind, s, d))
+    print('%s: calls between source files (distinct caller -> callee), caller layer (rows) -> callee layer (columns)' % prog)
+    cols = [l for l in ORDER if any(M[(a, l)] for a in ORDER)]
+    print('  %-11s' % '' + ''.join('%11s' % l for l in cols))
     for a in ORDER:
-        if any(M[(a, b)] for b in ORDER): print('  %-11s' % a + ''.join('%11d' % M[(a, b)] for b in ORDER))
-    tot = sum(M.values()); nu = sum(up.values())
-    print('  upward edges: %d of %d (%.1f%%)' % (nu, tot, 100.0 * nu / tot))
-    for (a, b), n in sorted(up.items(), key=lambda kv: -kv[1]):
-        print('    %s (%s) -> %s (%s): %d%s' % (a, mods[(prog, a)]['layer'], b, mods[(prog, b)]['layer'], n, '  ' + ' '.join(sorted(upf[(a, b)])) if '--edges' in sys.argv else ''))
-    G = collections.Counter(); cross = 0; n = 0
-    for g in globs:
-        if g['prog'] != prog: continue
-        ls = {mods[(prog, u.split(':')[0])]['layer'] for u in g['users'].split()} | {mods.get((prog, g['owner']), {'layer': 'thirdparty'})['layer']}
-        n += 1; ls = {('game' if l == 'app' else l) for l in ls}
-        if len(ls) > 1: cross += 1; G[' + '.join(sorted(ls, key=lambda l: RANK[l]))] += 1
-    print('  data objects: %d referenced, %d touched by more than one layer: %s' % (n, cross, ', '.join('%s %d' % kv for kv in G.most_common())))
-    low = [g for g in globs if g['prog'] == prog and mods.get((prog, g['owner']), {}).get('layer') in ('game', 'app') and any(mods[(prog, u.split(':')[0])]['layer'] in ('platform', 'resource', 'engine', 'thirdparty') for u in g['users'].split())]
-    print('  objects defined by game modules and used by lower layers: %d' % len(low))
-    for g in sorted(low, key=lambda g: -int(g['nfunctions']))[:14]:
-        print('    %s (%s, %s bytes): %s' % (g['object'], g['owner'], g['size'], ' '.join(u for u in g['users'].split() if mods[(prog, u.split(':')[0])]['layer'] not in ('game', 'app'))))
+        if any(M[(a, b)] for b in ORDER): print('  %-11s' % a + ''.join('%11d' % M[(a, b)] for b in cols))
+    nu = sum(len(v) for v in up.values())
+    print('  upward calls: %d of %d' % (nu, sum(M.values())))
+    for (a, b), es in sorted(up.items(), key=lambda kv: (RANK[kv[0][0]], kv[0])):
+        print('    %s -> %s: %d' % (a, b, len(es)))
+        if '--edges' in sys.argv:
+            for k, s, d in sorted(es, key=lambda e: (show(e[1], ren), show(e[2], ren))): print('      %s -> %s' % (show(s, ren), show(d, ren)))
+    if recl:
+        print('  calls upward by file only (callers / callees reclassified in docs/refactor/reclass.csv, to move in phase 4): %d'
+              % sum(len(v) for v in byfile.values()))
+        for (a, b), es in sorted(byfile.items()):
+            print('    %s -> %s by file: %d' % (a, b, len(es)))
+            if '--edges' in sys.argv:
+                for k, s, d in sorted(es, key=lambda e: (show(e[1], ren), show(e[2], ren))): print('      %s -> %s' % (show(s, ren), show(d, ren)))
+    if '--data' in sys.argv or '--edges' in sys.argv:
+        print('  upward references other than calls (data; code-ref = address of code or a variable in the code segment; init- = from initialised data):')
+        for (a, b), es in sorted(upd.items(), key=lambda kv: (RANK[kv[0][0]], kv[0])):
+            ks = collections.Counter(k for k, s, d in es); tg = collections.defaultdict(set)
+            for k, s, d in es: tg[(k, d)].add(show(s, ren))
+            print('    %s -> %s: %d references to %d symbols (%s)' % (a, b, len(es), len({d for k, d in tg}), ', '.join('%s %d' % kv for kv in sorted(ks.items()))))
+            if '--edges' in sys.argv:
+                for (k, d), ss in sorted(tg.items(), key=lambda kv: (kv[0][0], show(kv[0][1], ren))): print('      %s %s <- %s' % (k, show(d, ren), ' '.join(sorted(ss))))
+    return nu
+
+
+if __name__ == '__main__':
+    if '--inventory' in sys.argv: inventory(); sys.exit(0)
+    a = sys.argv[1:]
+    build = a[a.index('--build') + 1] if '--build' in a else os.path.join(ROOT, 'build', 'modular')
+    progs = [a[a.index('--prog') + 1]] if '--prog' in a else ['CODE1', 'CODE2']
+    n = sum(report(p, build) for p in progs)
+    if '--check' in a:
+        print('layers: %d upward calls' % n)
+        sys.exit(1 if n else 0)
