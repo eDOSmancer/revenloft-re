@@ -1,0 +1,38 @@
+# chfin CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 95cfc840c036
+== child c1
+case 1: code=b made=1,1
+exit(): calls n=8 crc=3a759ab6 | snd_music_fade_out(2500) snd_music_wait_fade() delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  CHARS bytes written: 2336 crc=91e91b57
+PASSED
+child c1 finished, spawn result ok
+== child c2
+case 2: code=a made=1,1
+exit(): calls n=11 crc=f51d7e43 | snd_music_fade_out(2500) snd_music_wait_fade() close(41) cursor_shutdown() sys_shutdown_devices() delete(CHARS) create(CHARS) close(6) open_rw(CHARS) write(2336,7) close(7)
+  CHARS bytes written: 2336 crc=91e91b57
+PASSED
+child c2 finished, spawn result ok
+== child c3
+case 3: code=a made=1,0
+exit(): calls n=5 crc=0004f700 | snd_music_fade_out(2500) snd_music_wait_fade() close(41) cursor_shutdown() sys_shutdown_devices()
+  CHARS bytes written: 0 crc=00000000
+PASSED
+child c3 finished, spawn result ok
+== child c4
+case 4: code=a made=0,1
+exit(): calls n=5 crc=0004f700 | snd_music_fade_out(2500) snd_music_wait_fade() close(41) cursor_shutdown() sys_shutdown_devices()
+  CHARS bytes written: 0 crc=00000000
+PASSED
+child c4 finished, spawn result ok
+== child c5
+case 5: code=4d made=1,1
+exit(): calls n=6 crc=1be96f63 | snd_music_fade_out(2500) snd_music_wait_fade() close(41) cursor_shutdown() sys_shutdown_devices() gfx_set_mode(255)
+  CHARS bytes written: 0 crc=00000000
+PASSED
+child c5 finished, spawn result ok
+== child c6
+case 6: code=0 made=1,1
+exit(): calls n=6 crc=1be96f63 | snd_music_fade_out(2500) snd_music_wait_fade() close(41) cursor_shutdown() sys_shutdown_devices() gfx_set_mode(255)
+  CHARS bytes written: 0 crc=00000000
+PASSED
+child c6 finished, spawn result ok
+PASSED

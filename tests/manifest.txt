@@ -91,3 +91,8 @@ chgen5    1     game/chargen/t_chgen5.c   link=game/chargen/f_chgen.c,game/charg
 chgen6    1     game/chargen/t_chgen6.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=90
 text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
+# test round 3, lane U1: the DOS file wrappers on real files, the real-mode mouse call, the type-7 blob routines, the leave routine of character creation
+pfile     1,2   platform/dos/t_pfile.c     link=src/platform/dos/file.c stubs
+mouse3    1,2   platform/dos/t_mouse3.c    link=src/platform/dos/mouse.c stubs
+ldrs1     1     res/t_ldrs1.c              link=src/res/packed.c stubs
+chfin     1     game/chargen/t_chfin.c     link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs

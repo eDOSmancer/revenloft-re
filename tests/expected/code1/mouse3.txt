@@ -1,0 +1,43 @@
+# mouse3 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5c8506c98b33
+rm_int33 fn0: ax=ffff bx=0003 cx=55
+rm_int33 fn0, no mouse: ax=0000 bx=0003
+rm_int33 fn53c1: ax=0001 buf[3]=5a buf[0]=00 es=same
+rm_int33 fn7: ax=7 cx=11 dx=22
+query_swift answer=1 -> 1; regs: ax=0001 dx=0 es=buffer buf0=40
+  other registers cleared: ebx=0 ecx=0 edi=0 flags=2
+query_swift answer=0 -> 0; regs: ax=0000 dx=0 es=buffer buf0=41
+  other registers cleared: ebx=0 ecx=0 edi=0 flags=2
+query_swift answer=2 -> 0; regs: ax=0002 dx=0 es=buffer buf0=42
+  other registers cleared: ebx=0 ecx=0 edi=0 flags=2
+reset [swift]: ret=&present
+  swift: present=-1 buttons=3 swift=90 rm_buf=block rm_seg=block rm_sel=0077
+  calls calls=1: dosmem_alloc(64)
+reset [noswift]: ret=&present
+  noswift: present=-1 buttons=3 swift=0 rm_buf=block rm_seg=block rm_sel=0077
+  calls calls=2: dosmem_alloc(64) dosmem_free(119)
+reset [zero byte]: ret=&present
+  zero: present=-1 buttons=3 swift=0 rm_buf=block rm_seg=block rm_sel=0077
+  calls calls=2: dosmem_alloc(64) dosmem_free(119)
+reset [noalloc]: ret=&present
+  noalloc: present=1 buttons=3 swift=0 rm_buf=null rm_seg=other rm_sel=0000
+  calls calls=1: dosmem_alloc(64)
+stubs hit total=0
+== child n1
+no mouse, case 1
+exit(1) reached: calls follow
+  calls calls=2: dos_print("No Mouse Installed.  Ravenloft requires ") irq_restore()
+PASSED
+child n1 finished, spawn result 1 (exit status 1)
+== child n2
+no mouse, case 2
+exit(1) reached: calls follow
+  calls calls=5: dos_print("No Mouse Installed.  Ravenloft requires ") sfx_shutdown() music_shutdown() ail_shutdown(0) irq_restore()
+PASSED
+child n2 finished, spawn result 1 (exit status 1)
+== child n3
+no mouse, case 3
+exit(1) reached: calls follow
+  calls calls=3: dos_print("No Mouse Installed.  Ravenloft requires ") music_shutdown() irq_restore()
+PASSED
+child n3 finished, spawn result 1 (exit status 1)
+PASSED
