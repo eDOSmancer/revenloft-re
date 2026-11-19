@@ -1,3 +1,4 @@
+; @fragment CODE2:a39922:1
 ; a39922.asm - CODE.2 assembler module: the VGA mode-X video primitives (4920 bytes of code).
 ; Entry points: pf_video_* (mode set, fill, line, palette, page handling, rectangle copy and read/write, sprite
 ; blits) and gfx_* sprite helpers (size, store, mirror, flip, remap); called from the C graphics layer (gfx_*,

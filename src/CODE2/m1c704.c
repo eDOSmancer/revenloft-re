@@ -1,3 +1,4 @@
+/* @fragment CODE2:m1c704:1 */
 #include "farproc.h"
 #include "c2combat.h"
 #include "c2eng.h"

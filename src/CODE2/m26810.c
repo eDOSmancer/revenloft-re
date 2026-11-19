@@ -1,3 +1,4 @@
+/* @fragment CODE2:m26810:1 */
 /* Loading of the static game data tables and start-up of a new party: monster types (NPCS.DAT), item types
    (OBJECTS.DAT), the tables read from the INIT file (fixture, missile and sky types and the base resource numbers of
    every resource family), the initial state of a new party, and loading of CHARS.  Entry points: res_load_game_data,

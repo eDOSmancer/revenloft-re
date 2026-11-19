@@ -1,3 +1,4 @@
+/* @fragment CODE1:m1f750:1 */
 #include "c1ail.h"
 /* Loader for the sound library (AIL drivers), which are LX executables (the DOS/4G format): lx_read reads
    from a file or a memory image, lx_image_size computes the memory an image needs and lx_load loads it

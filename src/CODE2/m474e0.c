@@ -1,3 +1,4 @@
+/* @fragment CODE2:m474e0:1 */
 #include "farproc.h"
 #include "c2pf.h"
 /* Resource loader for resource type 5 (a block with a 0x1c-byte header followed by data), and its free routine.

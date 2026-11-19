@@ -1,3 +1,4 @@
+/* @fragment CODE1:m15d90:1 */
 #include "c1chgen.h"
 #include "codes.h"
 /* Character creation: class combination index and starting equipment of the two new party members

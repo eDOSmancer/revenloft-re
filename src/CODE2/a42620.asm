@@ -1,3 +1,4 @@
+; @fragment CODE2:a42620:1
 ; a42620.asm - CODE.2 assembler module: the ray caster and the wall column drawer of the first-person 3D view (4945
 ; bytes of code).
 ; Entry points: view_cast and view_draw_walls (called from view_render_frame), view_pick_wall_point (called from

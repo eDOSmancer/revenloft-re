@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Build CODE.1 and CODE.2 from the sources with the original Watcom tools and compare their SHA-1 with expected.sha1.
 
-usage: tools/build.py [CODE.1|CODE.2|all] [--keep-going]
+usage: tools/build.py [CODE.1|CODE.2|all] [--config exact|modular]
+
+Two configurations over the same sources (README.md "Two build configurations"; tools/fragments.py):
+  exact    (default) every original module put together from its fragments, linked in the original order
+           (link/<PROG>/order.txt): the byte-identical programs, build/CODE.1, build/CODE.2;
+  modular  every source file of src/ its own object, linked in the order of link/modular/<PROG>/order.txt:
+           build/modular/CODE.1, build/modular/CODE.2 (gate b against the exact build: make modular).
 
 Per program (link/<PROG>/order.txt lists every object in link order):
   0. each module's source is put together in the work directory: its fragments (link/exact/<PROG>/<module>.lst, else
@@ -20,7 +26,7 @@ Configuration: build.cfg, each entry overridable by an environment variable of t
 import sys, os, re, csv, hashlib, shutil, struct, configparser
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import dos, omflib, names
+import dos, omflib, names, fragments
 
 PROGRAMS = {'CODE.1': dict(dir='CODE1', cc='WATCOM95', link='WATCOM95'),
             'CODE.2': dict(dir='CODE2', cc='WATCOM10A', link='WATCOM10A')}
@@ -48,7 +54,18 @@ def stamp_ok(path, key):
 
 def source(prog, kind, name, tr):
     """the text the tool gets for a module: its fragments concatenated, names translated back to the original ones"""
-    return ''.join(tr(f, names.read(os.path.join(ROOT, f))) for f in names.fragments(PROGRAMS[prog]['dir'], name, kind)).encode('latin-1')
+    return ''.join(tr(f, t) for f, t in names.pieces(PROGRAMS[prog]['dir'], name)).encode('latin-1')
+
+def modular_order(prog):
+    """[(kind, object, source path or library, options)] of link/modular/<PROG>/order.txt"""
+    out = []; seen = set()
+    for l in open(os.path.join(ROOT, 'link', 'modular', PROGRAMS[prog]['dir'], 'order.txt')):
+        l = l.split('#')[0].strip()
+        if not l: continue
+        kind, obj, what, *rest = l.split(None, 3)
+        if not re.fullmatch(r'[a-z_][a-z0-9_]{0,7}', obj) or obj in seen: raise SystemExit('link/modular order.txt: bad or repeated object name %s' % obj)
+        seen.add(obj); out.append((kind, obj, what, rest[0] if rest else ''))
+    return out
 
 def compile_c(cfg, prog, name, flags, work, text, inc_key):
     """wcc386 <flags> -i=D:\\INC NAME.C in a fresh DOSBox-X (the result of one module depends on the compiler's run-time
@@ -107,27 +124,39 @@ def patch(image, le, rows):
         else: raise SystemExit('alignfix: address %08x is in no object' % addr)
     return bytes(out)
 
-def build(prog, cfg):
-    d = PROGRAMS[prog]['dir']; work = os.path.join(ROOT, 'build', d); cc = os.path.join(work, 'cc'); lk = os.path.join(work, 'link')
+def build(prog, cfg, config='exact'):
+    d = PROGRAMS[prog]['dir']; out_dir = os.path.join(ROOT, 'build') if config == 'exact' else os.path.join(ROOT, 'build', 'modular')
+    work = os.path.join(out_dir, d); cc = os.path.join(work, 'cc'); lk = os.path.join(work, 'link')
     for p in (cc, lk, os.path.join(cc, 'INC')): os.makedirs(p, exist_ok=True)
     tr = names.translator(d); hs = names.headers(); inc = hashlib.sha1()
     for f in sorted(os.listdir(os.path.join(ROOT, 'include'))):
         text = names.read(os.path.join(ROOT, 'include', f))
         if d in hs.get(f, ()): text = tr('include/' + f, text)                  # headers the program does not include: as they are
         open(os.path.join(cc, 'INC', f), 'wb').write(text.encode('latin-1')); inc.update(f.encode() + b'\0' + text.encode('latin-1'))
-    pieces = order(prog); files = []
-    assemble(cfg, prog, [(n, a, source(prog, k, n, tr)) for k, n, a in pieces if k == 'asm'], cc)
+    if config == 'exact':
+        pieces = [(k, n, n, a) for k, n, a in order(prog)]
+        text = lambda kind, obj, what: source(prog, kind, what, tr)
+    else:
+        pieces = [(k, o, w, a) if k == 'lib' else (k, o, w, a) for k, o, w, a in modular_order(prog)]
+        text = lambda kind, obj, what: tr(what, fragments.modular_text(d, what)).encode('latin-1')
+    files = []; objects = []
+    assemble(cfg, prog, [(o, a, text(k, o, w)) for k, o, w, a in pieces if k == 'asm'], cc)
     libs = {}
-    for kind, name, arg in pieces:
+    for kind, name, what, arg in pieces:
         N = name.upper() + '.OBJ'
-        if kind == 'c': shutil.copy(compile_c(cfg, prog, name, arg, cc, source(prog, kind, name, tr), inc.digest()), os.path.join(lk, N))
+        if kind == 'c': shutil.copy(compile_c(cfg, prog, name, arg, cc, text(kind, name, what), inc.digest()), os.path.join(lk, N))
         elif kind == 'asm': shutil.copy(os.path.join(cc, N), os.path.join(lk, N))
         elif kind == 'lib':
-            if arg not in libs: libs[arg] = omflib.modules(libpath(cfg, prog, arg))
-            if name.lower() not in libs[arg]: raise SystemExit('%s: no module %s' % (libpath(cfg, prog, arg), name))
-            open(os.path.join(lk, N), 'wb').write(libs[arg][name.lower()])
+            lib = arg if config == 'exact' else what
+            if lib not in libs: libs[lib] = omflib.modules(libpath(cfg, prog, lib))
+            if name.lower() not in libs[lib]: raise SystemExit('%s: no module %s' % (libpath(cfg, prog, lib), name))
+            open(os.path.join(lk, N), 'wb').write(libs[lib][name.lower()])
         else: raise SystemExit('order.txt: unknown kind ' + kind)
         files.append(N)
+        if kind != 'lib':
+            src = [f for f, t in names.pieces(d, what)] if config == 'exact' else [what]
+            objects.append('%s %s %s' % (name, kind, ' '.join(dict.fromkeys(src))))
+    open(os.path.join(lk, 'OBJECTS.TXT'), 'w').write('# the game\'s objects of this link: object, kind, source files (tools/build.py)\n' + '\n'.join(objects) + '\n')
     opts = [l.strip() for l in open(os.path.join(ROOT, 'link', d, 'options.lnk')) if l.strip() and not l.startswith('#')]
     write_stub(os.path.join(lk, 'STUB.EXE'))
     with open(os.path.join(lk, 'LINK.LNK'), 'w') as f:
@@ -145,6 +174,10 @@ def build(prog, cfg):
     want = dict(l.split()[::-1] for l in open(os.path.join(ROOT, 'expected.sha1')) if l.strip())
     if hashlib.sha1(loader).hexdigest() != want['LOADER']: raise SystemExit('%s is not the expected loader (SHA-1 %s)' % (cfg['LOADER'], want['LOADER']))
     image = loader + image[le:]                                    # bind
+    if config == 'modular':                      # no alignment bytes: they are pinned for the exact layout only
+        out = os.path.join(out_dir, prog); open(out, 'wb').write(image)
+        print('%s  %s  %d bytes  modular (gate b: make modular)' % (hashlib.sha1(image).hexdigest(), prog, len(image)))
+        return not bad
     rows = [(int(r['addr'], 16), int(r['byte'], 16)) for r in csv.DictReader(open(os.path.join(ROOT, 'link', d, 'alignfix.csv')))]
     image = patch(image, len(loader), rows)
     out = os.path.join(ROOT, 'build', prog); open(out, 'wb').write(image)
@@ -153,7 +186,11 @@ def build(prog, cfg):
     return ok
 
 if __name__ == '__main__':
-    which = next((a for a in sys.argv[1:] if not a.startswith('--')), 'all')
+    args = sys.argv[1:]; conf = 'exact'
+    if '--config' in args: i = args.index('--config'); conf = args[i + 1]; del args[i:i + 2]
+    if conf not in ('exact', 'modular'): raise SystemExit('--config exact|modular')
+    which = next((a for a in args if not a.startswith('--')), 'all')
+    if not fragments.check(quiet=True): raise SystemExit('fragments: the markers and the fragment lists disagree (tools/fragments.py lists)')
     cfg = config(); ok = True
-    for p in (['CODE.1', 'CODE.2'] if which == 'all' else [which]): ok &= build(p, cfg)
+    for p in (['CODE.1', 'CODE.2'] if which == 'all' else [which]): ok &= build(p, cfg, conf)
     sys.exit(0 if ok else 1)

@@ -1,3 +1,4 @@
+; @fragment CODE1:a1e3b4:1
 ; a1e3b4.asm - CODE.1 assembler module: the Miles AIL sound library run-time (2591 bytes of code); twin of the AIL
 ; part of CODE.2 a45680.asm (CODE.1 loads the LX driver images with the C function lx_load).
 ; Entry points: ail_* (driver registration and calls, see below).

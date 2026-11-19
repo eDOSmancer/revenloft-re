@@ -1,3 +1,4 @@
+/* @fragment CODE2:m13810:1 */
 #include "farproc.h"
 #include "c2pf.h"
 #include "c2res.h"

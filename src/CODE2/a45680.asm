@@ -1,3 +1,4 @@
+; @fragment CODE2:a45680:1
 ; a45680.asm - CODE.2 assembler module: fixed-point helpers of the 3D view, the Miles AIL sound library run-time,
 ; math_abs and the scaled sprite drawer (7286 bytes of code).
 ; Entry points: fixed_mul_trig, fixed_mul_frac, view_hit_column_height, view_project_point (3D projection helpers),

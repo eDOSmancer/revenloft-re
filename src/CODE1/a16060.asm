@@ -1,3 +1,4 @@
+; @fragment CODE1:a16060:1
 ; a16060.asm - CODE.1 assembler module (twin of the mouse part of CODE.2 a373e7.asm): the real-mode mouse callback
 ; (292 bytes of code).
 ; Entry point: mouse_callback_stub, installed by mouse_install_handler as the int 33h function 0Ch event handler.

@@ -1,3 +1,4 @@
+/* @fragment CODE1:m1e190:1 */
 #include "c1res.h"
 /* Resource types 6 and 7 (LZSS-packed blobs): loaders and free routines.
    Two identical copies of each exist, one per resource type. */

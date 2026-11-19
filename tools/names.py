@@ -30,6 +30,8 @@ src/<PROG>/<module>.c|.asm); a header in include/ belongs to every program one o
 (directly or through another header) - names in a shared header are looked up in the databases of all of them.
 """
 import sys, os, re, csv, subprocess
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import fragments as fragmod
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PROGS = ('CODE1', 'CODE2')
 COLUMNS = ['original', 'new', 'kind', 'module', 'addr', 'type', 'area', 'state', 'confidence', 'proposed', 'evidence',
@@ -112,23 +114,25 @@ def order(prog):
     return out
 
 def fragments(prog, module, kind):
-    """the source files (repository-relative) whose concatenation is the module's translation unit:
-    link/exact/<PROG>/<module>.lst, one path per line ('#' comments); without the directory link/exact/<PROG>,
-    src/<PROG>/<module>.c / .asm.  The texts are concatenated as they are (no #include, no #line): the compiler gets
-    one file, and if the fragments were cut from the module, exactly the module's text."""
-    lst = os.path.join(ROOT, 'link', 'exact', prog, module + '.lst')
-    if not os.path.exists(lst) and os.path.isdir(os.path.dirname(lst)): raise SystemExit('%s missing: every module has a fragment list' % rel(lst))
-    if os.path.exists(lst):
-        out = [l.split('#')[0].strip() for l in open(lst)]; out = [l for l in out if l]
-        if not out: raise SystemExit('%s: no fragment listed' % rel(lst))
-        for f in out:
-            if not os.path.isfile(os.path.join(ROOT, f)): raise SystemExit('%s: fragment %s does not exist' % (rel(lst), f))
-        return out
-    return ['src/%s/%s.%s' % (prog, module, 'asm' if kind == 'asm' else 'c')]
+    """the source files (repository-relative) that hold the module's fragments, in the order of the fragment list
+    link/exact/<PROG>/<module>.lst (tools/fragments.py: generated from the markers in the files)"""
+    out = []
+    for f, t in fragmod.module_pieces(prog, module):
+        if f not in out: out.append(f)
+    return out
+
+def pieces(prog, module):
+    """[(path, text)]: the module's translation unit as the exact build puts it together (tools/fragments.py)"""
+    return fragmod.module_pieces(prog, module)
 
 def modules(prog):
-    """[(kind, module, options, [fragments])] for the compiled and assembled objects of order.txt"""
+    """[(kind, module, options, [fragment files])] for the compiled and assembled objects of order.txt"""
     return [(k, n, a, fragments(prog, n, k)) for k, n, a in order(prog) if k in ('c', 'asm')]
+
+def text_of(prog, f):
+    """the text of a source file as seen by prog: a file of src/ with the regions of prog only (other program's
+    regions blank), a header as it is"""
+    return fragmod.modular_text(prog, f) if f.startswith('src/') else read(os.path.join(ROOT, f))
 
 def includes(text): return re.findall(r'^\s*#\s*include\s*"([^"]+)"', text, re.M)
 
@@ -137,7 +141,7 @@ def headers():
     inc = os.path.join(ROOT, 'include'); names = sorted(f for f in os.listdir(inc) if os.path.isfile(os.path.join(inc, f)))
     nested = {f: includes(read(os.path.join(inc, f))) for f in names}; out = {f: set() for f in names}
     for prog in PROGS:
-        todo = [h for k, m, a, fr in modules(prog) if k == 'c' for f in fr for h in includes(read(os.path.join(ROOT, f)))]
+        todo = [h for k, m, a, fr in modules(prog) if k == 'c' for f, t in pieces(prog, m) for h in includes(t)]
         while todo:
             h = todo.pop()
             if h in out and prog not in out[h]: out[h].add(prog); todo += nested.get(h, [])
@@ -300,20 +304,23 @@ def check(progs, quiet=False):
             if r['new'] != r['original'] and od[t]['new'] != od[t]['original'] and r['new'] != od[t]['new']:
                 warn.append('twins %s / %s have different new names %s / %s' % (r['original'], t, r['new'], od[t]['new']))
     # the sources: every generated-shape code token is a database name; every database name is in the sources once
-    files = all_files(); used = {p: {} for p in progs}
+    files = all_files(); used = {p: {} for p in progs}; newnames = {p: {r['new'] for r in db[p]} for p in PROGS}
     for f, ps in sorted(files.items()):
         ps = [p for p in sorted(ps) if p in progs]
         if not ps: continue
-        n = Names(tuple(ps), db)
-        text = read(os.path.join(ROOT, f)); lang = lang_of(f)
-        for t in set(tokens(text, lang)):
-            known = n.is_new(t) or (t[:1] == '_' and n.is_new(t[1:]))
-            try: n.to_original(t)
-            except NameError as e: errs.append('%s: %s' % (f, e)); continue
-            if known:
-                for p in ps:
-                    nm = {r['new'] for r in db[p]}
-                    if t in nm or t[1:] in nm: used[p].setdefault(t if t in nm else t[1:], []).append(f)
+        lang = lang_of(f)
+        # a source file is read per program (its regions for that program); a header with all its programs' names
+        views = [((p,), text_of(p, f)) for p in ps] if f.startswith('src/') else [(tuple(ps), read(os.path.join(ROOT, f)))]
+        for vps, text in views:
+            n = Names(vps, db)
+            for t in set(tokens(text, lang)):
+                known = n.is_new(t) or (t[:1] == '_' and n.is_new(t[1:]))
+                try: n.to_original(t)
+                except NameError as e: errs.append('%s: %s' % (f, e)); continue
+                if known:
+                    for p in vps:
+                        nm = newnames[p]
+                        if t in nm or t[1:] in nm: used[p].setdefault(t if t in nm else t[1:], []).append(f)
     for d in ('src', 'include'):                                            # files no build reads
         for dp, dn, fn in os.walk(os.path.join(ROOT, d)):
             for x in fn:
@@ -361,31 +368,61 @@ def apply(direction, progs, dry=False):
 # ---- verify ---------------------------------------------------------------------------------------------------------
 CERTIFIED = 'Code-tokens: certified by SHA-1'
 
-def certified(f):
-    """the last commit that changed the code tokens of f on purpose (member names, types, constants, declarations:
-    docs/REFACTOR.md 6.2, tasks 1.3-1.6), each one certified by both SHA-1 values; its message carries the trailer
-    CERTIFIED.  None if there is none."""
-    r = subprocess.run(['git', 'log', '-1', '--format=%H', '--fixed-strings', '--grep=' + CERTIFIED, '--', f], cwd=ROOT,
+def certified(*paths):
+    """the last commit that changed the code tokens of the given files on purpose (member names, types, constants,
+    declarations: docs/REFACTOR.md 6.2, tasks 1.3-1.6; file composition: 6.3), each one certified by both SHA-1
+    values; its message carries the trailer CERTIFIED.  None if there is none."""
+    r = subprocess.run(['git', 'log', '-1', '--format=%H', '--fixed-strings', '--grep=' + CERTIFIED, '--'] + list(paths), cwd=ROOT,
                        capture_output=True, text=True).stdout.strip()
     return r or None
 
+def _show(rev, f):
+    r = subprocess.run(['git', 'show', '%s:%s' % (rev, f)], cwd=ROOT, capture_output=True)
+    return None if r.returncode else r.stdout.decode('latin-1')
+
+def module_at(rev, prog, module, kind):
+    """the module's translation unit at revision rev: from its fragment list there (markers or, before phase 2, a list
+    of whole files), else the file src/<PROG>/<module>.c|.asm; None if neither exists"""
+    lst = _show(rev, 'link/exact/%s/%s.lst' % (prog, module))
+    if lst is None:
+        return _show(rev, 'src/%s/%s.%s' % (prog, module, 'asm' if kind == 'asm' else 'c'))
+    out = []
+    for l in lst.splitlines():
+        l = l.split('#')[0].split()
+        if not l: continue
+        t = _show(rev, l[0])
+        if t is None: return None
+        if len(l) == 1: out.append(t); continue
+        rs = fragmod.parse(l[0], t)
+        out += [r.text for r in rs if r.kind == 'fragment' and (prog, module, int(l[1])) in r.tags]
+    return ''.join(out)
+
 def verify(rev):
-    """the back-translated code tokens of every source equal those of the same file at rev, or at the last commit
-    that changed them with both SHA-1 values OK (see certified())"""
+    """the back-translated code tokens of every module's translation unit (and of every header) equal those at rev, or
+    at the last commit that changed them with both SHA-1 values OK (see certified())"""
     if subprocess.run(['git', 'rev-parse', '-q', '--verify', rev + '^{commit}'], cwd=ROOT, capture_output=True).returncode:
         print('names verify: no revision %s - skipped' % rev); return True
     tr = {p: translator(p) for p in PROGS}; bad = []; n = 0
+    units = []
+    for prog in PROGS:
+        for kind, m, a, fr in modules(prog):
+            old = 'src/%s/%s.%s' % (prog, m, 'asm' if kind == 'asm' else 'c')
+            units.append(('%s %s' % (prog, m), [old, 'link/exact/%s/%s.lst' % (prog, m)] + fr, (prog,),
+                          lambda prog=prog, m=m: ''.join(tr[prog](f, t) for f, t in pieces(prog, m)),
+                          lambda r, prog=prog, m=m, kind=kind: module_at(r, prog, m, kind), 'asm' if kind == 'asm' else 'c'))
     for f, ps in sorted(all_files().items()):
-        base = certified(f) or rev
-        old = subprocess.run(['git', 'show', '%s:%s' % (base, f)], cwd=ROOT, capture_output=True)
-        if old.returncode: bad.append(f + ' (not in %s)' % rev); continue
-        t = read(os.path.join(ROOT, f)); lang = lang_of(f); n += 1
-        if ps: t = tr[sorted(ps)[0]](f, t)
-        o = old.stdout.decode('latin-1')
-        if base != rev and ps: o = tr[sorted(ps)[0]](f, o)      # a certified commit holds the new names as well
-        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(o, lang, ('code', 'string'))): bad.append(f)
+        if f.startswith('include/'):
+            units.append((f, [f], tuple(sorted(ps)), lambda f=f: read(os.path.join(ROOT, f)), lambda r, f=f: _show(r, f), lang_of(f)))
+    for what, paths, ps, cur, at, lang in units:
+        base = certified(*paths) or rev
+        o = at(base)
+        if o is None: bad.append(what + ' (not in %s)' % base[:12]); continue
+        t = cur(); n += 1
+        if what.startswith('include/') and ps: t = tr[ps[0]](what, t)
+        if base != rev and ps: o = tr[ps[0]](what if what.startswith('include/') else 'src/x.' + lang, o)
+        if list(tokens(t, lang, ('code', 'string'))) != list(tokens(o, lang, ('code', 'string'))): bad.append(what)
     for b in bad[:20]: print('  differs from %s: %s' % (rev, b))
-    print('names verify: %s (%d files back-translated, %d differ from %s outside comments)' % ('OK' if not bad else 'FAILED', n, len(bad), rev))
+    print('names verify: %s (%d modules and headers back-translated, %d differ from %s outside comments)' % ('OK' if not bad else 'FAILED', n, len(bad), rev))
     return not bad
 
 # ---- seed -----------------------------------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+/* @fragment CODE1:m19be0:1 */
 #include "c1gfx.h"
 /* Scaled sprite drawing: horizontal-only and two-axis variants (used for the character card flip). */
 struct gfx_row_rec { char b[0x18]; };

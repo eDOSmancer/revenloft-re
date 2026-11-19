@@ -1,3 +1,4 @@
+/* @fragment CODE2:m411e0:1 */
 #include "farproc.h"
 #include "c2pf.h"
 /* Platform layer: DOS file, directory and drive services (thin wrappers over the C library), the BIOS tick counter

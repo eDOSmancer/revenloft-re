@@ -1,3 +1,4 @@
+; @fragment CODE2:a476f0:1
 ; a476f0.asm - CODE.2 assembler module: the LZSS unpacker and the sprite strip merger of the resource loader (616
 ; bytes of code).
 ; Entry points: lzss_unpack (called from lzss_unpack_start), res_sprite_merge_strips (called from res_sprite_load),

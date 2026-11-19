@@ -1,3 +1,4 @@
+; @fragment CODE1:a1c7a0:1
 ; a1c7a0.asm - CODE.1 assembler module: scaled sprite blitters for the title and character-creation screens (1103
 ; bytes of code).
 ; Entry points: gfx_blit_scaled_x_mapped_keyed, gfx_blit_scaled_x_keyed, gfx_blit_scaled_xy_keyed, gfx_blit_scaled_xy_mapped (called

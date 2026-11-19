@@ -1,3 +1,4 @@
+; @fragment CODE1:a1db80:1
 ; a1db80.asm - CODE.1 assembler module (twin of CODE.2 a476f0.asm): the LZSS unpacker and the sprite strip merger of
 ; the resource loader (600 bytes of code).
 ; Entry points: lzss_unpack (called from lzss_unpack_start), res_sprite_merge_strips (called from res_sprite_load).

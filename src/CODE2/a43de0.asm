@@ -1,3 +1,4 @@
+; @fragment CODE2:a43de0:1
 ; a43de0.asm - CODE.2 assembler module of the 3D view: flat floor / ceiling fill, texture-mapped decal
 ; quadrilaterals and the perspective textured floor / ceiling (3533 bytes of code).
 ; Entry points: view_fill_floor, view_fill_ceiling, view_draw_decal_quad (called from decal_draw_square),

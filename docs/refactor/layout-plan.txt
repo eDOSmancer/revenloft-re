@@ -1,0 +1,9 @@
+# The layout plan of phase 2 (docs/REFACTOR.md 4.6, 6.3): where each original module goes, read by
+# tools/refactor/relayout.py.  Paths are relative to src/.
+#   PROG module target [defs]          the module's functions go to target, its object definitions (the /* BSS */
+#                                      block and the initialised objects) to defs (default: target with _data before
+#                                      the extension; '-': the module stays one file, data and all)
+#     name-glob target                 (indented) functions whose name matches go to another file
+# A file that both programs' modules name is one file with the fragments of both (shared where the text is equal).
+CODE1 m16f10 platform/dos/mem.c
+CODE2 m40d80 platform/dos/mem.c

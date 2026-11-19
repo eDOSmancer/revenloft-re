@@ -148,6 +148,9 @@ class Build:
         self.code_end = objs[0][1] + objs[0][0]
         self.bss = start.get('_BSS'); self.const = [(start[n], start[n] + self.segs[n][2]) for n in ('CONST', 'CONST2') if n in self.segs]
         self.items = self._items()
+        ol = os.path.join(os.path.dirname(mp), 'OBJECTS.TXT')         # the game's objects, written by tools/build.py
+        self.game = {l.split()[0] for l in open(ol) if l.strip() and not l.startswith('#')} if os.path.exists(ol) else None
+    def is_game(self, m): return m in self.game if self.game is not None else bool(GAME.match(m))
     def sym(self, addr):
         k = bisect.bisect_right(self.addrs, addr) - 1
         return ('?', addr) if k < 0 else (self.syms[k][1], addr - self.syms[k][0])
@@ -215,7 +218,7 @@ def compare_symbol(A, B, name):
             if not code: return 'byte at +0x%x (%02x -> %02x)' % (i, x[i], y[i])
             ok = False
             for j in range(max(0, i - 3), i + 1):                       # a rel32 field that contains byte i
-                if j + 4 > n or j < 1: continue
+                if j + 4 > min(len(x), len(y)) or j < 1: continue     # (n may have cut the tail of a displacement as filler)
                 if not (x[j - 1] in (0xe8, 0xe9) or (j >= 2 and x[j - 2] == 0x0f and 0x80 <= x[j - 1] <= 0x8f)) or x[j - 1] != y[j - 1]: continue
                 ta = a0 + j + 4 + struct.unpack_from('<i', x, j)[0]; tb = b0 + j + 4 + struct.unpack_from('<i', y, j)[0]
                 if A.sym(ta) == B.sym(tb): ok = True; i = j + 4; break
@@ -246,7 +249,7 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     if not same_pages and same_obj:
         d = [i for i, (p, q) in enumerate(zip(la.pages, lb.pages)) if p != q]; nb = sum(sum(1 for u, v in zip(p, q) if u != v) for p, q in zip(la.pages, lb.pages))
         print('      %d pages differ, %d bytes; first at 0x%x' % (len(d), nb, la.addr_of_page(d[0]) + next(i for i, (u, v) in enumerate(zip(la.pages[d[0]], lb.pages[d[0]])) if u != v)))
-    game = [(a, n, m) for a, n, m in A.syms if GAME.match(m)]
+    game = [(a, n, m) for a, n, m in A.syms if A.is_game(m)]
     unknown = sorted(set(allow) - {n for a, n, m in game})
     res = {}
     for kind, sel in (('functions', lambda a: a < A.code_end), ('data objects', lambda a: a >= A.code_end and (A.bss is None or a < A.bss))):
@@ -280,7 +283,7 @@ def main(a_exe, a_map, b_exe, b_map, verbose=False, names_a=None, names_b=None, 
     print('    data layout:    %s  (%d data and uninitialised symbols%s)' % ('IDENTICAL' if not mv else 'moved', len(data),
           '' if not mv else ', %d at another address in B' % len(mv)))
     for n, a, b in mv[:cut]: print('      %s: %08x -> %s' % (n, a, '%08x' % b if b is not None else 'missing'))
-    extra = sorted({n for a, n, m in B.syms if GAME.match(m)} - {n for a, n, m in game})
+    extra = sorted({n for a, n, m in B.syms if B.is_game(m)} - {n for a, n, m in game})
     if extra: print('    only in B: %d symbols: %s' % (len(extra), ' '.join(extra[:cut])))
     if unknown: print('    allow-list names that are no symbol of A: ' + ' '.join(unknown[:cut]))
     ok = res['functions'] and res['data objects'] and res['constants'] and (res['layout'] or not require_layout)

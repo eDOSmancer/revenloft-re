@@ -1,3 +1,4 @@
+/* @fragment CODE2:m270ac:1 */
 #include "farproc.h"
 #include "c2amap.h"
 #include "c2eng.h"

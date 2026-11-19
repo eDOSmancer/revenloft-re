@@ -1,3 +1,4 @@
+/* @fragment CODE2:m33df0:1 */
 #include "farproc.h"
 #include "c2amap.h"
 #include "c2combat.h"

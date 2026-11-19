@@ -1,3 +1,4 @@
+/* @fragment CODE1:m1c2d0:1 */
 #include "c1ail.h"
 #include "c1pf.h"
 #include "c1snd.h"

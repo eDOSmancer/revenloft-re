@@ -1,3 +1,4 @@
+/* @fragment CODE2:m37d20:1 */
 #include "farproc.h"
 #include "c2ail.h"
 #include "c2pf.h"

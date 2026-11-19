@@ -1,3 +1,4 @@
+/* @fragment CODE1:m1e0d0:1 */
 #include "c1res.h"
 /* Resource type 5 (sound block): loader and free routine. */
 

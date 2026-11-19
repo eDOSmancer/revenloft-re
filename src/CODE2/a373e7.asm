@@ -1,3 +1,4 @@
+; @fragment CODE2:a373e7:1
 ; a373e7.asm - CODE.2 assembler module: HUD compass, mouse driver callback, cut-scene frame decoders and a set of
 ; mode-X page-transfer helpers (2174 bytes of code).
 ; Main entry points: view_draw_compass (called from view_render_frame), mouse_callback_stub (the real-mode mouse

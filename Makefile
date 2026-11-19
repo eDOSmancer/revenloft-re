@@ -6,13 +6,29 @@
 PYTHON ?= python3
 all:
 	$(PYTHON) tools/build.py all
+exact: all
 code1:
 	$(PYTHON) tools/build.py CODE.1
 code2:
 	$(PYTHON) tools/build.py CODE.2
 clean:
 	$(PYTHON) -c "import shutil; shutil.rmtree('build', ignore_errors=True)"
-.PHONY: all code1 code2 clean
+.PHONY: all exact code1 code2 clean
+
+# ---- two build configurations (docs/REFACTOR.md 6.3, phase 2; README.md "Two build configurations") ---------------
+#   make exact       = make: every original module put together from its fragments, original link order, SHA-1
+#   make modular     every source file its own object, layered link order (link/modular/<PROG>/order.txt) into
+#                    build/modular; then gate b against the exact build in build/ (make exact first): every function,
+#                    data object and constant equivalent, data layout identical (ALLOW=file: functions that may differ)
+#   make fragments   rewrite the fragment lists link/exact/<PROG>/*.lst from the markers in the sources
+MODULAR_ALLOW ?= link/modular/allow.txt
+modular:
+	$(PYTHON) tools/build.py all --config modular
+	$(PYTHON) tools/refactor/lediff.py build build/modular --prog CODE1 --require-layout $(if $(wildcard $(MODULAR_ALLOW)),--allow $(MODULAR_ALLOW))
+	$(PYTHON) tools/refactor/lediff.py build build/modular --prog CODE2 --require-layout $(if $(wildcard $(MODULAR_ALLOW)),--allow $(MODULAR_ALLOW))
+fragments:
+	$(PYTHON) tools/fragments.py lists
+.PHONY: modular fragments
 
 # ---- build side (docs/REFACTOR.md 6.1, tasks 0.1-0.5) -------------------------------------------------------------
 #   make names-check   the symbol database names/*.csv is consistent and covers the sources, and the sources
@@ -24,6 +40,7 @@ clean:
 REF ?= build/reference
 ALLOW ?=
 names-check:
+	$(PYTHON) tools/fragments.py check
 	$(PYTHON) tools/names.py check
 	$(PYTHON) tools/names.py verify phase0-base
 reference:

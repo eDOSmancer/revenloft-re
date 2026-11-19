@@ -1,3 +1,4 @@
+/* @fragment CODE1:m150c0:1 */
 /* BSS: the uninitialised data of this module (tools/bssfit.py, docs/BSS.md). wcc386 emits these objects by size class and, in a class, last declared first; every name lies in one chain of its symbol table, so the declarations run from the highest address down. STANDIN: the names (fitted to the hash) and the F... filler objects (bytes no code names). */
 struct MSAVE { unsigned char pg; unsigned char buf[2][0x400]; } g_cursor_save;   /* 0x373ee: the page the cursor is drawn on and what was under it, per page */
 short g_cursor_draw_depth;

@@ -1,3 +1,4 @@
+; @fragment CODE1:a19ca0:1
 ; a19ca0.asm - CODE.1 assembler module: the VGA mode-X video primitives (4920 bytes of code); twin of CODE.2
 ; a39922.asm.
 ; Entry points: pf_video_* (mode set, fill, line, palette, page handling, rectangle copy and read/write, sprite

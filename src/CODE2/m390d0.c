@@ -1,3 +1,4 @@
+/* @fragment CODE2:m390d0:1 */
 #include "farproc.h"
 #include "c2eng.h"
 #include "c2gfx.h"

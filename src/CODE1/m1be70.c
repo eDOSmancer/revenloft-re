@@ -1,3 +1,4 @@
+/* @fragment CODE1:m1be70:1 */
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1pf.h"
