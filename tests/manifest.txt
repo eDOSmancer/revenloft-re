@@ -53,3 +53,8 @@ shade    2     unit/t_shade.c    link=m414b0 stubs
 ldrs     1,2   unit/t_ldrs.c     link=m474e0,m47590 stubs
 shade    2     unit/t_shade.c    link=m414b0 stubs
 pal2     1,2   unit/t_pal2.c     link=m42150 stubs
+# twin tests of the library modules, round 2 (T6)
+ldrs     1,2   unit/t_ldrs.c     link=m474e0,m47590 stubs
+shade    2     unit/t_shade.c    link=m414b0 stubs
+pal2     1,2   unit/t_pal2.c     link=m42150 stubs
+strm     1,2   unit/t_strm.c     link=m3f960 stubs
