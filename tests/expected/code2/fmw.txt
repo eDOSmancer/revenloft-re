@@ -1,0 +1,46 @@
+# fmw CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d89dba92c226
+plan.r.0 asked=1 log=338 crc=9d43f8da keys=6 attempts=1 exit=0/0 boot=1 next=1660
+plan.r.1 asked=1 log=362 crc=7febefa8 keys=10 attempts=1 exit=0/0 boot=1 next=16187
+plan.r.2 asked=1 log=350 crc=43c2cfa8 keys=8 attempts=1 exit=0/0 boot=1 next=30714
+plan.r.3 asked=1 log=326 crc=91026800 keys=4 attempts=1 exit=0/0 boot=1 next=12474
+plan.r.4 asked=1 log=356 crc=6e2d87ed keys=9 attempts=1 exit=0/0 boot=1 next=27001
+plan.r.5 asked=1 log=326 crc=06328d88 keys=4 attempts=1 exit=0/0 boot=1 next=8760
+plan.wr.0 asked=1 log=363 crc=1c06469d keys=10 attempts=2 exit=0/0 boot=1 next=19750
+plan.wr.1 asked=1 log=351 crc=31191964 keys=8 attempts=2 exit=0/0 boot=1 next=26443
+plan.wr.2 asked=1 log=363 crc=0dc37e54 keys=10 attempts=2 exit=0/0 boot=1 next=368
+plan.wr.3 asked=1 log=357 crc=dcfc5bfe keys=9 attempts=2 exit=0/0 boot=1 next=7061
+plan.wr.4 asked=1 log=357 crc=3bdc8695 keys=9 attempts=2 exit=0/0 boot=1 next=13753
+plan.wr.5 asked=1 log=351 crc=c8255600 keys=8 attempts=2 exit=0/0 boot=1 next=20446
+plan.wwr.0 asked=1 log=352 crc=fb3afdd2 keys=8 attempts=3 exit=0/0 boot=1 next=10143
+plan.wwr.1 asked=1 log=358 crc=0c35cb53 keys=9 attempts=3 exit=0/0 boot=1 next=31086
+plan.wwr.2 asked=1 log=370 crc=7dba9803 keys=11 attempts=3 exit=0/0 boot=1 next=19260
+plan.wwr.3 asked=1 log=394 crc=608ecdcf keys=15 attempts=3 exit=0/0 boot=1 next=7435
+plan.wwr.4 asked=1 log=346 crc=8539396c keys=7 attempts=3 exit=0/0 boot=1 next=28378
+plan.wwr.5 asked=1 log=352 crc=163e958c keys=8 attempts=3 exit=0/0 boot=1 next=16552
+plan.www.0 asked=1 log=322 crc=b897e338 keys=3 attempts=3 exit=1/-1 boot=1 next=10143
+plan.www.1 asked=1 log=322 crc=eb60c281 keys=3 attempts=3 exit=1/-1 boot=1 next=31086
+plan.www.2 asked=1 log=322 crc=7c92974f keys=3 attempts=3 exit=1/-1 boot=1 next=19260
+plan.www.3 asked=1 log=322 crc=f0e81f9e keys=3 attempts=3 exit=1/-1 boot=1 next=7435
+plan.www.4 asked=1 log=322 crc=2530d5b0 keys=3 attempts=3 exit=1/-1 boot=1 next=28378
+plan.www.5 asked=1 log=322 crc=82ea73fd keys=3 attempts=3 exit=1/-1 boot=1 next=16552
+plan.er.0 asked=1 log=398 crc=e982cb42 keys=16 attempts=1 exit=0/0 boot=1 next=1660
+plan.er.1 asked=1 log=422 crc=562827a5 keys=20 attempts=1 exit=0/0 boot=1 next=16187
+plan.er.2 asked=1 log=410 crc=67b51920 keys=18 attempts=1 exit=0/0 boot=1 next=30714
+plan.er.3 asked=1 log=386 crc=7baa1e34 keys=14 attempts=1 exit=0/0 boot=1 next=12474
+plan.er.4 asked=1 log=416 crc=063f61d9 keys=19 attempts=1 exit=0/0 boot=1 next=27001
+plan.er.5 asked=1 log=386 crc=84572a16 keys=14 attempts=1 exit=0/0 boot=1 next=8760
+plan.wer.0 asked=1 log=423 crc=27ee96f4 keys=20 attempts=2 exit=0/0 boot=1 next=19750
+plan.wer.1 asked=1 log=411 crc=079a98f9 keys=18 attempts=2 exit=0/0 boot=1 next=26443
+plan.wer.2 asked=1 log=423 crc=abfeb639 keys=20 attempts=2 exit=0/0 boot=1 next=368
+plan.wer.3 asked=1 log=417 crc=e242ced5 keys=19 attempts=2 exit=0/0 boot=1 next=7061
+plan.wer.4 asked=1 log=417 crc=53a825f5 keys=19 attempts=2 exit=0/0 boot=1 next=13753
+plan.wer.5 asked=1 log=411 crc=dec6408a keys=18 attempts=2 exit=0/0 boot=1 next=20446
+plan.wwe.0 asked=1 log=412 crc=d7eccf0e keys=18 attempts=3 exit=0/0 boot=1 next=10143
+plan.wwe.1 asked=1 log=418 crc=9fd1dda0 keys=19 attempts=3 exit=0/0 boot=1 next=31086
+plan.wwe.2 asked=1 log=430 crc=0d5d3093 keys=21 attempts=3 exit=0/0 boot=1 next=19260
+plan.wwe.3 asked=1 log=454 crc=3d706c0e keys=25 attempts=3 exit=0/0 boot=1 next=7435
+plan.wwe.4 asked=1 log=406 crc=7c3ccef3 keys=17 attempts=3 exit=0/0 boot=1 next=28378
+plan.wwe.5 asked=1 log=412 crc=a78af97d keys=18 attempts=3 exit=0/0 boot=1 next=16552
+asked log=0 keys=0 boot=0 next=18655
+first calls of the last case: rs 255,0,0,0ch 0000cb 0000
+PASSED
