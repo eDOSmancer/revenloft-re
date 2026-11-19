@@ -1723,6 +1723,50 @@ fake backend.
   those values changed).  The FCB request "???????????" stays built by `save_delete_dir_files` (STANDIN): its literal
   is a constant of m13a78, and moving it to the platform shifted the data layout by 12 bytes.
 
+**Status: 3.8 (branch `refactor-s38`).** The sprite loader and the allocator no longer reach upward by name; 6
+functions changed (3 per program: `res_sprite_load`, `lzss_put_byte`, `mem_alloc`), 2 + 2 made per program.
+- *Sprite loader.* `res_sprite_load` and the LZSS callback `lzss_put_byte` call two hooks of the program,
+  `g_res_sprite_ops.progress()` where they polled the quit key (before each raw / run-length sprite, after each LZSS
+  row) and `g_res_sprite_ops.store(index, bytes, chunky, set, key)` for each decoded sprite, instead of
+  `sys_poll_quit` and `gfx_sprite_store_chunky`.  The engine defines the hooks (`src/engine/gfx/sprops.c`, object
+  `sprops`: `{ sys_poll_quit, gfx_sprite_store_chunky }`), so the order of polls, reads and stores is the one of the
+  calls written out (sprdat hashes that order per resource).  Decoding stays in one file with the stream reader that
+  CODE.2 expands inline.
+- *Allocator.* `mem_alloc` calls the reclaim hook `g_mem_reclaim(stage)` (evict the LRU resource and return 1, else
+  do the stage's step and return 0; mem_alloc advances the stage and calls `mem_fatal_error` at stage 2; no hook: the
+  stages advance with nothing released).  The cache defines it (`src/res/reclaim.c`, object `reclaim`): CODE.1's
+  stage 1 is `res_reload_ui_font`, CODE.2's `res_release_all`.
+- *Registration.* Both hooks are registered by static initialisers in the upper layer's file, not by a call: the
+  unit tests (strm, mem1, mres, text, ...) run the loader and the allocator without any start-up code, and a call
+  in `sys_init` would come after its own first `mem_alloc`.  The three pointers are placed in the code segment
+  (`__based(__segname("_CODE"))`): as `_DATA` they fit the 12 bytes of slack before the paragraph-aligned XIB
+  segment of the game link, but in the relinked integration programs (fakes in the link) they moved `_BSS` and so
+  ring1's dump; in the code object the data layout of every link stays as it was.
+- *Tests.* New: `sprdat` (twin, game data: all 723 sprite sets and 15 fonts of RES0..RES8 through the loaders and
+  the real unpacker; per resource a CRC over the ordered events, the set and the width table) and `evict1` (CODE.2
+  integration: heap filled to 300000 free bytes, groups 3, 6, 0 loaded and kept resident; the resident map shows LRU
+  eviction, unlock-all and release-all; harness `tests/fake/script/evict_c2.c`, a copy of prog_c2.c, because growing
+  prog_c2.c changes the data size printed by dump).  res1 hashes font blocks without their sprite set pointer now:
+  the heap's linear address moves by a page with the size of the relinked executable (local golden rewritten from
+  the reference, only the 15 font lines).  Certified by strm, sprdat
+  (res_sprite_load, lzss_put_byte) and mem1 (mem_alloc), green on the reference before and on the modular build
+  after, with evict1, res1, res2, ldrs, ldrs1, lzss, mlib1, text, text1, mres; breaking the reclaim hook once made
+  evict1 and mem1 fail.
+- *Calls from res into engine / game that remain* (from the modular objects' fixups; removed: `sys_poll_quit` from
+  res_sprite_load and lzss_put_byte, and the planar store, in both programs): `sys_fatal` (res_read_info,
+  res_open_files, res_read_entry, res_load, res_sprite_load, gfx_grab_sprite: the fatal path draws a message box);
+  `snd_music_read_block` / `snd_sfx_read_block` (res_load) and `snd_music_free_block` / `snd_sfx_free_block`
+  (res_release): the type loaders of the cache are named, a registered table would need data room or a start-up
+  call; `sys_quit_enabled` / `disable` / `enable` (res_font_load: its flag is read uninitialised when the quit key is
+  off - moving the calls changes what that read sees); `gfx_get_block` (gfx_grab_sprite, gfx_grab_sprite_into: two
+  screen grabbers whose fragments lie in res/sprite.c and may not move); CODE.2 `gamedata.c` (step 3.5).  Data: the
+  stream, RLE, LZSS and cache state and the load hook are defined in engine definitions objects (text_data.c,
+  sys_data.c), kept for the layout.
+- *Not done.* The unpacker through a function pointer pair: `lzss.asm` calls `stream_get_byte` / `lzss_put_byte` by
+  name (step 3.9 owns it; its C reference can take the pair).  The font fetched by the caller: the text functions
+  (engine) take a font number and call `res_get` (engine -> res, allowed); handing them a font pointer changes every
+  caller of the text functions in the game, which no test of this step certifies.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

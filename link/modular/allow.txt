@@ -39,3 +39,6 @@ CODE2:save_screen_save             3.1  svgame1        # chdir / mkdir through p
 sys_beep                           3.1  mdraw          # sound / nosound through pf_speaker_on / pf_speaker_off
 CODE2:sys_check_disk_space         3.1  hud2           # _dos_getdiskfree through pf_disk_free
 CODE2:sys_init                     3.1  sys2           # the mixer port writes through pf_mixer_write
+lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
+mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
+res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)

@@ -8,6 +8,10 @@ extern int g_lzss_sprite_index;
 extern int g_lzss_row_len;
 extern int g_lzss_sprite_set;
 extern unsigned char *g_lzss_sprite_hdr;
+/* The program's side of the sprite-set loader (defined by the engine, src/engine/gfx/sprops.c): progress() at each
+   point where the loader used to poll the quit key, store() for each unpacked sprite (the planar conversion). */
+struct res_sprite_ops { void (*progress)(void); void (*store)(int index, int bytes, unsigned char *chunky, void *set, int key); };
+extern struct res_sprite_ops g_res_sprite_ops;
 /* @fragment CODE1:m172d0:9 */
 #include "c1chgen.h"
 #include "c1eng.h"
@@ -47,6 +51,10 @@ extern unsigned char *g_lzss_dst;
 extern unsigned char *g_lzss_row_buf;
 extern int g_lzss_row_fill;
 extern int g_lzss_sprite_index;
+/* The program's side of the sprite-set loader (defined by the engine, src/engine/gfx/sprops.c): progress() at each
+   point where the loader used to poll the quit key, store() for each unpacked sprite (the planar conversion). */
+struct res_sprite_ops { void (*progress)(void); void (*store)(int index, int bytes, unsigned char *chunky, void *set, int key); };
+extern struct res_sprite_ops g_res_sprite_ops;
 /* @fragment CODE2:m3f960:8 */
 #include "c2eng.h"
 #include "c2gfx.h"
@@ -118,18 +126,20 @@ unsigned short stream_get_byte(void)
 /* @fragment CODE1:m172d0:13 */
 
 /* Output callback of the LZSS unpacker: appends byte `value` to the current row buffer. In sprite mode a full row
-   (g_lzss_row_len bytes) is converted and stored as the next sprite of the set (gfx_sprite_store_chunky) and the
+   (g_lzss_row_len bytes) is handed to the store hook as the next sprite of the set and the
    unpacking is done when all sprites of the header's count are stored; in plain mode the unpacking is done when
-   one row length of bytes has been written to the destination. Calls sys_poll_quit once per completed row. */
-extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, void *, int); extern volatile unsigned char g_lzss_sprite_mode; extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
-void lzss_put_byte(char value) { if (g_lzss_sprite_mode) { if (!g_lzss_done) { g_lzss_row_buf[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { sys_poll_quit(); gfx_sprite_store_chunky(g_lzss_sprite_index, g_lzss_row_len, (unsigned char *)g_lzss_row_buf, (void *)g_lzss_sprite_set, g_lzss_sprite_hdr[5]); g_lzss_row_fill = 0; g_lzss_sprite_index++; } if (*(short *)g_lzss_sprite_hdr <= g_lzss_sprite_index) g_lzss_done = 1; } } else if (!g_lzss_done) { g_lzss_dst[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { sys_poll_quit(); g_lzss_row_fill = 0; g_lzss_done = 1; } } }
+   one row length of bytes has been written to the destination. Calls the program's progress hook once per completed
+   row; the sprite store is the program's store hook (g_res_sprite_ops). */
+extern volatile unsigned char g_lzss_sprite_mode; extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
+void lzss_put_byte(char value) { if (g_lzss_sprite_mode) { if (!g_lzss_done) { g_lzss_row_buf[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { g_res_sprite_ops.progress(); g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, (unsigned char *)g_lzss_row_buf, (void *)g_lzss_sprite_set, g_lzss_sprite_hdr[5]); g_lzss_row_fill = 0; g_lzss_sprite_index++; } if (*(short *)g_lzss_sprite_hdr <= g_lzss_sprite_index) g_lzss_done = 1; } } else if (!g_lzss_done) { g_lzss_dst[g_lzss_row_fill] = value; g_lzss_row_fill++; if (g_lzss_row_fill >= g_lzss_row_len) { g_res_sprite_ops.progress(); g_lzss_row_fill = 0; g_lzss_done = 1; } } }
 /* @fragment CODE2:m3f960:12 */
 
 extern unsigned char g_lzss_sprite_mode, g_lzss_done, *g_lzss_row_buf, *g_lzss_dst, *g_lzss_sprite_hdr; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set;
 /* Output callback of the LZSS unpacker: appends byte value to the current row buffer.  In sprite mode a full row (g_lzss_row_len
-   bytes) is converted and stored as the next sprite of the set (gfx_sprite_store_chunky) and the unpacking is
+   bytes) is handed to the store hook as the next sprite of the set and the unpacking is
    done when all sprites of the header's count are stored; in plain mode the unpacking is done when g_lzss_row_len
-   bytes have been written to the destination.  Calls sys_poll_quit once per completed row. */
+   bytes have been written to the destination.  Calls the program's progress hook once per completed row; the sprite
+   store is the program's store hook (g_res_sprite_ops). */
 void lzss_put_byte(int value)
 {
     int next_fill = g_lzss_row_fill + 1; unsigned char *target;
@@ -139,8 +149,8 @@ void lzss_put_byte(int value)
         g_lzss_row_fill = next_fill;
         *target = value;
         if (next_fill >= g_lzss_row_len) {
-            sys_poll_quit();
-            gfx_sprite_store_chunky(g_lzss_sprite_index, g_lzss_row_len, g_lzss_row_buf, g_lzss_sprite_set, g_lzss_sprite_hdr[5]);
+            g_res_sprite_ops.progress();
+            g_res_sprite_ops.store(g_lzss_sprite_index, g_lzss_row_len, g_lzss_row_buf, (void *)g_lzss_sprite_set, g_lzss_sprite_hdr[5]);
             g_lzss_row_fill = 0;
             g_lzss_sprite_index++;
         }
@@ -151,7 +161,7 @@ void lzss_put_byte(int value)
         g_lzss_row_fill = next_fill;
         *target = value;
         if (next_fill < g_lzss_row_len) return;
-        sys_poll_quit();
+        g_res_sprite_ops.progress();
         g_lzss_row_fill = 0;
     }
     g_lzss_done = 1;
@@ -280,8 +290,6 @@ void stream_read_raw(unsigned char *dst, int w, int h)
     }
 }
 
-/* STANDIN: casts gfx_sprite_store_chunky to the prototype below so that the call passes the arguments as the original does. */
-#define gfx_sprite_store_chunky ((void (*)(int, int, unsigned char *, void *, int))gfx_sprite_store_chunky)
 extern long pf_file_seek(long, int, int); extern int pf_file_read(void *, unsigned, int);
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr; extern unsigned char g_stream_buf[];
 
@@ -301,8 +309,9 @@ struct sprite_set { short size, count, width; unsigned char height_div8, flags; 
    count sprites of size bytes each; flags bit 7 = a key colour is present). The sprite file header (count, width,
    height / 8, key colour (0xff = none), compression type, strip-merge flag) is found through the resource entry
    (+5). Compression 0 = raw, 1 = run-length, 2 = LZW (not supported: fatal), 3 = LZSS; each sprite is unpacked
-   into a temporary buffer and stored in the planar form of the screen (gfx_sprite_store_chunky). Afterwards a set
-   with the strip-merge flag is merged (res_sprite_merge_strips). */
+   into a temporary buffer and handed to the program's store hook (g_res_sprite_ops.store: the engine converts it to
+   the planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the
+   quit key there). Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips). */
 extern void mem_free(void *), res_sprite_merge_strips(struct sprite_set *);
 extern int gfx_sprite_data_size(int, int, int, int, int); extern void *mem_alloc(int);
 struct sprite_set *res_sprite_load(char *res, int fd)
@@ -325,16 +334,16 @@ struct sprite_set *res_sprite_load(char *res, int fd)
     switch (header->compression) {
     case COMPRESSION_RAW:
         for (i = 0; i < header->count; i++) {
-            sys_poll_quit();
+            g_res_sprite_ops.progress();
             stream_read_raw(sprite_buf, header->width, header->height_div8);
-            gfx_sprite_store_chunky(i, sprite_bytes, sprite_buf, set, header->key_colour);
+            g_res_sprite_ops.store(i, sprite_bytes, sprite_buf, set, header->key_colour);
         }
         break;
     case COMPRESSION_RLE:
         for (k = 0; k < header->count; k++) {
-            sys_poll_quit();
+            g_res_sprite_ops.progress();
             stream_read_rle(sprite_buf, header->width, header->height_div8);
-            gfx_sprite_store_chunky(k, sprite_bytes, sprite_buf, set, header->key_colour);
+            g_res_sprite_ops.store(k, sprite_bytes, sprite_buf, set, header->key_colour);
         }
         break;
     case COMPRESSION_LZW:
@@ -356,8 +365,9 @@ struct sprite_set *res_sprite_load(char *res, int fd)
    count sprites of size bytes each; flags bit 7 = a key colour is present).  The sprite file header (count, width,
    height / 8, key colour (0xff = none), compression type, strip-merge flag) is found through the resource entry (+5).
    Compression 0 = raw, 1 = run-length, 2 = LZW (not supported: fatal), 3 = LZSS; each sprite is unpacked into a
-   temporary buffer and stored in the planar form of the screen (gfx_sprite_store_chunky).  Afterwards a set with
-   the strip-merge flag is merged (res_sprite_merge_strips).
+   temporary buffer and handed to the program's store hook (g_res_sprite_ops.store: the engine converts it to the
+   planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the quit
+   key there).  Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips).
    STANDIN: the int variable sprite_mode (not the literal 1) is passed to lzss_unpack_start so that the call is not
    folded by the optimiser. */
 struct sprite_set *res_sprite_load(char *res, int fd)
@@ -380,20 +390,20 @@ struct sprite_set *res_sprite_load(char *res, int fd)
     switch (header->compression) {
     case 0:
         for (i = 0; i < header->count; i++) {
-            sys_poll_quit();
+            g_res_sprite_ops.progress();
             out = sprite_buf;
             pixel_count = header->width * header->height_div8 * 8;
             for (j = 0; j < pixel_count; j++) *out++ = stream_get_byte();
-            gfx_sprite_store_chunky(i, sprite_bytes, sprite_buf, set, header->key_colour);
+            g_res_sprite_ops.store(i, sprite_bytes, sprite_buf, set, header->key_colour);
         }
         break;
     case 1:
         for (k = 0; k < header->count; k++) {
-            sys_poll_quit();
+            g_res_sprite_ops.progress();
             out = sprite_buf;
             pixel_count = header->width * header->height_div8 * 8;
             for (j = 0; j < pixel_count; j++) *out++ = stream_get_rle_byte();
-            gfx_sprite_store_chunky(k, sprite_bytes, sprite_buf, set, header->key_colour);
+            g_res_sprite_ops.store(k, sprite_bytes, sprite_buf, set, header->key_colour);
         }
         break;
     case 2:
@@ -418,7 +428,6 @@ struct sprite_set *res_sprite_load(char *res, int fd)
 void res_sprite_free(int set) { mem_free((void *)set); }
 /* @fragment CODE2:m3f960:20 */
 
-#undef gfx_sprite_store_chunky
 #pragma pack()
 extern struct sprite_set *res_sprite_load(char *res, int fd);
 /* Frees a sprite set. */
