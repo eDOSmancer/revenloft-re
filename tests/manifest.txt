@@ -49,3 +49,4 @@ cursor    1     unit/t_cursor.c   link=m150c0 stubs
 chgen2    1     unit/t_chgen2.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs
 chgen3    1     unit/t_chgen3.c   link=m10010 stubs
 chgen4    1     unit/t_chgen4.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs timeout=60
+chgen5    1     unit/t_chgen5.c   link=unit/f_chgen.c,unit/fchgen.c,m10010 stubs timeout=60
