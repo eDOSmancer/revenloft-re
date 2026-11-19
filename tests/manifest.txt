@@ -47,3 +47,4 @@ mlib2 1,2 unit/t_mlib2.c link=a39922,m43aa0 stubs
 clock1    2     unit/t_clock1.c   link=m29c80 stubs
 mon1      2     unit/t_mon1.c     link=m2af90 stubs timeout=60
 ldr1      2     unit/t_ldr1.c     link=m26810 stubs timeout=60
+lev1      2     unit/t_lev1.c     link=m270ac,unit/f_lev1.c stubs timeout=100

@@ -1,0 +1,182 @@
+# lev1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b0cffc27925e
+m270ac.data                                  1
+neighbours w=0 ring1: -1 1 0 0 -1 1 -1 1 ring2: -2 2 0 0 -2 2 -2 2 -1 1 -1 1 -2 2 -2 2 untouched=5555,0002
+neighbours w=1 ring1: -1 1 -1 1 0 2 -2 0 ring2: -2 2 -2 2 0 4 -4 0 -3 -1 1 3 -1 3 -3 1 untouched=5555,0001
+neighbours w=2 ring1: -1 1 -2 2 1 3 -3 -1 ring2: -2 2 -4 4 2 6 -6 -2 -5 -3 3 5 0 4 -4 0 untouched=5555,0000
+neighbours w=3 ring1: -1 1 -3 3 2 4 -4 -2 ring2: -2 2 -6 6 4 8 -8 -4 -7 -5 5 7 1 5 -5 -1 untouched=5555,ffff
+neighbours w=64 ring1: -1 1 -64 64 63 65 -65 -63 ring2: -2 2 -128 128 126 130 -130 -126 -129 -127 127 129 62 66 -66 -62 untouched=5555,ffc2
+neighbours w=127 ring1: -1 1 -127 127 126 128 -128 -126 ring2: -2 2 -254 254 252 256 -256 -252 -255 -253 253 255 125 129 -129 -125 untouched=5555,ff83
+neighbours w=128 ring1: -1 1 -128 128 127 129 -129 -127 ring2: -2 2 -256 256 254 258 -258 -254 -257 -255 255 257 126 130 -130 -126 untouched=5555,ff82
+neighbours w=200 ring1: -1 1 -200 200 199 201 -201 -199 ring2: -2 2 -400 400 398 402 -402 -398 -401 -399 399 401 198 202 -202 -198 untouched=5555,ff3a
+neighbours w=-3 ring1: -1 1 3 -3 -4 -2 2 4 ring2: -2 2 6 -6 -8 -4 4 8 5 7 -7 -5 -5 -1 1 5 untouched=5555,0005
+write_checked mode=0 log: create(t.dat) file len=27
+write_checked mode=1 log: create(t.dat) write#1(20) FAILS FATAL(No Space Available For Temporary Work Area) file len=7
+possessed flag37=0 level=0 status=0140 0140 0140 0140 voice=52 log: say(0,15f) say(1,161) say(2,160) say(3,161)
+possessed flag37=0 level=5 status=1100 1100 8100 8000 voice=-1 log:
+possessed flag37=0 level=21 status=8100 0100 0100 1100 voice=-1 log:
+possessed flag37=0 say calls per level 0..0x20: 4 3 3 1 0 0 3 2 0 0 0 0 0 3 3 0 0 1 0 1 0 0 3 1 0 2 2 3 2 1 2 1 1 crc=36e32bbe
+possessed flag37=1 level=0 status=0140 0140 0140 0140 voice=52 log: say(0,161) say(1,15f) say(2,160) say(3,161)
+possessed flag37=1 level=5 status=1140 1140 8100 8000 voice=53 log: say(0,15f) say(1,162)
+possessed flag37=1 level=21 status=8100 0100 0100 1100 voice=-1 log:
+possessed flag37=1 say calls per level 0..0x20: 4 3 3 1 0 2 0 0 0 0 0 0 2 3 3 0 0 1 0 1 0 0 3 1 1 2 2 3 2 1 2 1 1 crc=ecc3f4fe
+possessed flag37=0 all patterns crc=cef55c34
+possessed flag37=1 all patterns crc=46cfa4b0
+presence level=3 hour=0 flags=3 hidden types 0..85: 01001001101001001001001001001001001001011011001101001011001001001011111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=3 hour=12 flags=3 hidden types 0..85: 01001001101001001001001001001001001001011011111111011111001001001011111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=3 7 hours x 6 flag sets crc=9073f0d6 queries=6152 qcrc=9eecca2d
+presence level=12 hour=0 flags=3 hidden types 0..85: 01001001101001001001001001001001001011011011101101011111001001001001111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=12 hour=12 flags=3 hidden types 0..85: 11001001001001001101001001001001001001011011111101001011001001011011101101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=12 7 hours x 6 flag sets crc=bc57b5bc queries=6184 qcrc=63496c68
+presence level=1f hour=0 flags=3 hidden types 0..85: 01001001101001001001001001001001001001011101011111001011011001011011111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=1f hour=12 flags=3 hidden types 0..85: 11001001101001001001001001001001001011111011111111001011001001011001111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=1f 7 hours x 6 flag sets crc=04f303d6 queries=6112 qcrc=835460cc
+presence level=19 hour=0 flags=3 hidden types 0..85: 01001001001001001001001001001001001001111011101101001011001001001011111101001001001001
+presence  retyped: type[0x4e..] 1 3080 log: dice(3,8,0,0)
+presence level=19 hour=12 flags=3 hidden types 0..85: 01001011101001001001001001001001001001111011111111001001001001001011111001001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=19 7 hours x 6 flag sets crc=dba971bb queries=6172 qcrc=fe9b2072
+presence level=1a hour=0 flags=3 hidden types 0..85: 01001001101001001001001001001001001001111011101101011011001001011011001101001001001001
+presence  retyped: type[0x4e..] 1 3080 log: dice(3,8,0,0)
+presence level=1a hour=12 flags=3 hidden types 0..85: 01001011101001001001001001001001001001111101111111001001011001011011001001001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=1a 7 hours x 6 flag sets crc=c5283ab9 queries=6128 qcrc=e239611b
+presence level=b hour=0 flags=3 hidden types 0..85: 01001001101001001001001001001001001001111011101101001011001001011011011101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=b hour=12 flags=3 hidden types 0..85: 01001001101001001001001011101001001001111011011111001011001001011011111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=b 7 hours x 6 flag sets crc=9c8f86aa queries=6167 qcrc=b19dd41a
+presence level=18 hour=0 flags=3 hidden types 0..85: 01001001001001001001001001001001001001011011101101001011001001011011111101001001001001
+presence  retyped: type[0x4e..] 78 -1 log:
+presence level=18 hour=12 flags=3 hidden types 0..85: 01001001101001001001011001001001001011001011111101001111001001001001111101001001101001
+presence  retyped: type[0x4e..] 1 3080 log: dice(3,8,0,0)
+presence level=18 7 hours x 6 flag sets crc=5423e7d1 queries=6175 qcrc=ef180ee2
+presence type 0x4e: type=1 d8=10000000 hp=3080 log: dice(3,8,0,0)
+save level=3 as 0 -> 'work\lev000.dat' created len=2344 crc=3cb9386e nwrites=42 path=work\lev000.dat
+save  offsets: 0000001d 000002eb 0000034e 00000390 000003d4 000003ea 000008fe first=ef070003
+header image                                 0
+save  log: delete(work\lev000.dat) create(work\lev000.dat) close(10) openrw(work\lev000.dat)=10 seek(29,0,10) buildcells notes_size=13 seek(1,0,10) close(10)
+save level=4 as 7 -> 'work\lev007.dat' created len=2636 crc=6dec4030 nwrites=46 path=work\lev007.dat
+save  offsets: 0000001d 00000301 00000372 00000372 000003a0 000003cc 000008e0 first=91080004
+header image                                 0
+save  log: delete(work\lev007.dat) create(work\lev007.dat) close(10) openrw(work\lev007.dat)=10 seek(29,0,10) buildcells notes_size=324 seek(1,0,10) close(10)
+save level=8 as 42 -> 'work\lev042.dat' created len=2994 crc=51b3204b nwrites=45 path=work\lev042.dat
+save  offsets: 0000001d 00000307 00000388 00000388 000003b6 000003f8 0000090c first=1c070005
+header image                                 0
+save  log: delete(work\lev042.dat) create(work\lev042.dat) close(10) openrw(work\lev042.dat)=10 seek(29,0,10) buildcells notes_size=635 seek(1,0,10) close(10)
+save level=15 as 123 -> 'work\lev123.dat' created len=3238 crc=9d720adc nwrites=34 path=work\lev123.dat
+save  offsets: 0000001d 000002d9 00000330 00000372 000003b6 000003cc 000008e0 first=8e040003
+header image                                 0
+save  log: delete(work\lev123.dat) create(work\lev123.dat) close(10) openrw(work\lev123.dat)=10 seek(29,0,10) buildcells notes_size=946 seek(1,0,10) close(10)
+save level=27 as 255 -> 'work\lev255.dat' created len=3585 crc=85e8696a nwrites=40 path=work\lev255.dat
+save  offsets: 0000001d 000002e5 0000034e 00000390 000003d4 000003ea 000008fe first=2d060003
+header image                                 0
+save  log: delete(work\lev255.dat) create(work\lev255.dat) close(10) openrw(work\lev255.dat)=10 seek(29,0,10) buildcells notes_size=1257 seek(1,0,10) close(10)
+save level -1 -> log:
+save inhibited -> log:
+save write #1 short: log tail:9.dat) create(work\lev009.dat) close(10) openrw(work\lev009.dat)=10 seek(29,0,10) write#1(676) FAILS FATAL(No Space Available For Temporary Work Area) buildcells notes_size=1257 seek(1,0,10) close(10)
+save write #5 short: log tail:009.dat) create(work\lev009.dat) close(10) openrw(work\lev009.dat)=10 seek(29,0,10) write#5(2) FAILS FATAL(No Space Available For Temporary Work Area) buildcells notes_size=1257 seek(1,0,10) close(10)
+save write #12 short: log tail:09.dat) create(work\lev009.dat) close(10) openrw(work\lev009.dat)=10 seek(29,0,10) write#12(2) FAILS FATAL(No Space Available For Temporary Work Area) buildcells notes_size=1257 seek(1,0,10) close(10)
+save write #40 short: log tail:09.dat) create(work\lev009.dat) close(10) openrw(work\lev009.dat)=10 seek(29,0,10) buildcells notes_size=1257 seek(1,0,10) write#40(4) FAILS FATAL(No Space Available For Temporary Work Area) close(10)
+save write #99 short: log tail: delete(work\lev009.dat) create(work\lev009.dat) close(10) openrw(work\lev009.dat)=10 seek(29,0,10) buildcells notes_size=1257 seek(1,0,10) close(10)
+save open fails: log: delete(work\lev009.dat) create(work\lev009.dat) close(10) openrw(work\lev009.dat)=-1 FATAL(Error trying to open level temp file.) seek(29,0,-1) BAD write(676,-1) BAD FATAL(No Space Available For Temporary Work Area) write(12,-1) BAD FATAL(No Space Available For Temporary Work Area) write(12,-1) BAD FATAL(No Space Available For Temporary Work Area) write(12,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(20,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(10,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(1,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(10,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(20,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(10,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(10,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(66,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(66,-1) BAD FATAL(No Space Available For Temporary Work Area) write(22,-1) BAD FATAL(No Space Available For Temporary Work Area) write(1300,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) write(2,-1) BAD FATAL(No Space Available For Temporary Work Area) buildcells write(18,-1) BAD FATAL(No Space Available For Temporary Work Area) notes_size=1257 write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(1257,-1) BAD FATAL(No Space Available For Temporary Work Area) seek(1,0,-1) BAD write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) write(4,-1) BAD FATAL(No Space Available For Temporary Work Area) close(-1)
+enter same level 5 -> flags 1d=0 1e=0 log:
+enter same level 1a -> flags 1d=1 1e=0 log: qset(1d)
+enter same level b -> flags 1d=0 1e=1 log: qset(1e)
+enter-dat level=0 w=4 h=3 mon=0 items=1 fix=2 music=1 sky=ff fog=1
+enter-dat  crc header=75c56eb6 map=6ae2cc91 walls=8c5f7b46 doors=23bdd247 mon=00000000 fix=c80691fa items=2bd21ae2 trig=d71d8d33 cells=96a7d9f4 notes=f1e8ba9e
+enter-dat  state pending=0 palette=5 missiles=0 world=0 fog_limit=128 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0000.ffff.ffff ring1=4,-3 ring2=8,-2
+enter-dat  log: clkpush(0) openr(work\lev000.dat)=-1 openr(levels.dat)=10 seek(4,0,10) seek(1053,0,10) alloc(700)=0 alloc(30)=700 alloc(30)=732 alloc(30)=764 alloc(30)=796 alloc(20)=828 free(0) alloc(1300)=848 seek(4,1,10) close(10) ambient(10) boost(3) sky(-1) clkpop palset(4) alldown
+enter-dat level=1 w=5 h=4 mon=1 items=2 fix=3 music=2 sky=01 fog=41
+enter-dat  crc header=270a0098 map=5060d591 walls=c7917788 doors=2cf772b0 mon=a93c992d fix=cc04688a items=25472a15 trig=71b38b0a cells=f56a505e notes=eafcdaef
+enter-dat  state pending=0 palette=0 missiles=0 world=1 fog_limit=125 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.ffff ring1=5,-4 ring2=10,-3
+enter-dat  log: clkpush(0) openr(work\lev001.dat)=-1 openr(levels.dat)=10 seek(8,0,10) seek(6173,0,10) fadeout(9c4) alloc(700)=0 alloc(20)=700 alloc(20)=720 alloc(30)=740 free(0) dice(2,8,0,0) alloc(1300)=772 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(2,1,9c4) palset(4) alldown
+enter-dat level=2 w=6 h=5 mon=2 items=3 fix=2 music=3 sky=02 fog=42
+enter-dat  crc header=052a798d map=95532fcb walls=ccac51fb doors=98122075 mon=893bab2c fix=246a9a12 items=2dd56787 trig=cc16724d cells=f41e1773 notes=7a4f4346
+enter-dat  state pending=0 palette=0 missiles=0 world=0 fog_limit=121 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.ffff ring1=6,-5 ring2=12,-4
+enter-dat  log: clkpush(0) openr(work\lev002.dat)=-1 openr(levels.dat)=10 seek(12,0,10) seek(11293,0,10) fadeout(9c4) alloc(700)=0 alloc(30)=700 alloc(30)=732 alloc(40)=764 alloc(20)=804 alloc(30)=824 alloc(30)=856 alloc(20)=888 free(0) snap alloc(1300)=908 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(3,1,9c4) palset(4) alldown
+enter-dat level=3 crc state=df4d34e2 pending=0 fog=113 palette=0 log=84c179b7
+enter-dat level=4 crc state=e99769a5 pending=0 fog=115 palette=5 log=d85b1efc
+enter-dat level=5 crc state=f164de18 pending=0 fog=112 palette=0 log=495b98c7
+enter-dat level=6 crc state=503cf7f2 pending=0 fog=98 palette=0 log=b4e0b11b
+enter-dat level=7 crc state=ae08e47b pending=0 fog=106 palette=0 log=1c57c539
+enter-dat level=8 w=7 h=5 mon=0 items=3 fix=2 music=3 sky=ff fog=48
+enter-dat  crc header=bf95e07f map=29b4b76d walls=9a291473 doors=c571e529 mon=00000000 fix=a161892e items=732de4c5 trig=395bdf8b cells=117f485b notes=8f28965c
+enter-dat  state pending=0 palette=5 missiles=0 world=0 fog_limit=103 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.ffff ring1=7,-6 ring2=14,-5
+enter-dat  log: clkpush(0) openr(work\lev008.dat)=-1 openr(levels.dat)=10 seek(36,0,10) seek(42013,0,10) fadeout(9c4) alloc(700)=0 alloc(40)=700 alloc(30)=740 alloc(20)=772 alloc(40)=792 alloc(30)=832 alloc(20)=864 alloc(20)=884 free(0) alloc(1300)=904 seek(4,1,10) close(10) ambient(0) boost(0) sky(-1) clkpop waitfade playfade(3,1,9c4) palset(4) possess qclr(20) alldown
+enter-dat level=9 crc state=28f384fc pending=0 fog=83 palette=0 log=19975d8a
+enter-dat level=10 crc state=11012240 pending=0 fog=98 palette=0 log=05f4c443
+enter-dat level=11 w=5 h=5 mon=3 items=3 fix=3 music=6 sky=03 fog=51
+enter-dat  crc header=5f4a107f map=b0cb9616 walls=3829fd3a doors=8e60fb0f mon=21efa182 fix=725e0255 items=7a0fc668 trig=8afb8757 cells=f1c78424 notes=7b637775
+enter-dat  state pending=61 palette=0 missiles=0 world=1 fog_limit=95 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.0002.ffff ring1=5,-4 ring2=10,-3
+enter-dat  log: qset(1e) clkpush(0) openr(work\lev011.dat)=-1 openr(levels.dat)=10 seek(48,0,10) seek(57373,0,10) fadeout(9c4) alloc(700)=0 alloc(40)=700 alloc(20)=740 alloc(40)=760 alloc(20)=800 free(0) dice(3,8,0,0) snap alloc(1300)=820 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(6,1,9c4) palset(3) alldown
+enter-dat level=12 w=6 h=3 mon=0 items=1 fix=2 music=1 sky=ff fog=1
+enter-dat  crc header=42ad5b16 map=4c402ff5 walls=1139b13b doors=aa2b20fa mon=00000000 fix=2be605ff items=1c632f5f trig=27b2750c cells=befbe834 notes=083dbd36
+enter-dat  state pending=14 palette=5 missiles=0 world=0 fog_limit=68 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0000.0001.ffff ring1=6,-5 ring2=12,-4
+enter-dat  log: clkpush(0) openr(work\lev012.dat)=-1 openr(levels.dat)=10 seek(52,0,10) seek(62493,0,10) alloc(700)=0 alloc(20)=700 alloc(20)=720 alloc(30)=740 alloc(30)=772 alloc(40)=804 alloc(40)=844 alloc(20)=884 alloc(20)=904 alloc(30)=924 free(0) alloc(1300)=956 seek(4,1,10) close(10) ambient(10) boost(3) sky(-1) clkpop palset(2) alldown
+enter-dat level=13 crc state=ad7f83bd pending=0 fog=90 palette=0 log=cd9627a1
+enter-dat level=14 crc state=83300912 pending=0 fog=88 palette=0 log=36bf33ba
+enter-dat level=15 crc state=78060d55 pending=0 fog=54 palette=0 log=80488b34
+enter-dat level=16 crc state=5b9f85be pending=0 fog=83 palette=5 log=7c8fefa4
+enter-dat level=17 crc state=bf25074b pending=0 fog=81 palette=0 log=76f3b847
+enter-dat level=18 crc state=0b5c5c94 pending=0 fog=39 palette=0 log=76dd4146
+enter-dat level=19 crc state=e4eb440b pending=0 fog=77 palette=0 log=437afa10
+enter-dat level=20 crc state=891ad51d pending=0 fog=75 palette=5 log=fbc9c32d
+enter-dat level=21 w=5 h=3 mon=1 items=1 fix=3 music=4 sky=01 fog=1
+enter-dat  crc header=9a8d254f map=2a82847a walls=2cb42f30 doors=8410cfc5 mon=c85a2ebc fix=d5d7959c items=6c757deb trig=6ccffa43 cells=6da90073 notes=e87a15b0
+enter-dat  state pending=12 palette=0 missiles=0 world=1 fog_limit=24 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.0002 ring1=5,-4 ring2=10,-3
+enter-dat  log: clkpush(0) openr(work\lev021.dat)=-1 openr(levels.dat)=10 seek(88,0,10) seek(108573,0,10) alloc(700)=0 alloc(40)=700 alloc(20)=740 alloc(40)=760 alloc(30)=800 alloc(20)=832 alloc(20)=852 alloc(20)=872 free(0) dice(3,8,0,0) alloc(1300)=892 seek(4,1,10) close(10) sky(-1) clkpop palset(3) alldown
+enter-dat level=22 crc state=c01b3745 pending=0 fog=71 palette=0 log=9d2a67db
+enter-dat level=23 w=7 h=5 mon=3 items=3 fix=3 music=6 sky=03 fog=63
+enter-dat  crc header=bdeb9349 map=dc5d75e7 walls=afd95e99 doors=c58f5735 mon=ceabf27c fix=9833112a items=cfcea1e8 trig=b9146f3d cells=89efd03e notes=ab88d0c7
+enter-dat  state pending=4 palette=0 missiles=0 world=1 fog_limit=70 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.ffff ring1=7,-6 ring2=14,-5
+enter-dat  log: clkpush(0) openr(work\lev023.dat)=-1 openr(levels.dat)=10 seek(96,0,10) seek(118813,0,10) fadeout(9c4) alloc(700)=0 alloc(20)=700 alloc(30)=720 alloc(40)=752 alloc(30)=792 alloc(20)=824 alloc(30)=844 alloc(30)=876 alloc(20)=908 alloc(40)=928 alloc(30)=968 free(0) dice(6,8,0,0) dice(3,8,0,0) snap alloc(1300)=1000 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(6,1,9c4) palset(3) alldown
+enter-dat level=24 crc state=a078cb0d pending=0 fog=9 palette=5 log=b0737c92
+enter-dat level=25 crc state=d61a52a8 pending=0 fog=66 palette=0 log=fb869fd1
+enter-dat level=26 w=5 h=5 mon=2 items=3 fix=2 music=3 sky=02 fog=66
+enter-dat  crc header=093f103c map=7c524ae4 walls=384db65e doors=2cf772b0 mon=9b513e07 fix=7ee37335 items=afe30ed8 trig=1c597704 cells=ccf3f40f notes=f42b9648
+enter-dat  state pending=0 palette=0 missiles=0 world=0 fog_limit=65 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.ffff ring1=5,-4 ring2=10,-3
+enter-dat  log: qset(1d) clkpush(0) openr(work\lev026.dat)=-1 openr(levels.dat)=10 seek(108,0,10) seek(134173,0,10) fadeout(9c4) alloc(700)=0 alloc(20)=700 alloc(40)=720 alloc(20)=760 free(0) snap alloc(1300)=780 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(3,1,9c4) palset(4) alldown
+enter-dat level=27 crc state=64866c75 pending=0 fog=250 palette=0 log=3133d83b
+enter-dat level=28 crc state=8cdb0b31 pending=0 fog=62 palette=5 log=49a4ad0c
+enter-dat level=29 crc state=9189d065 pending=0 fog=61 palette=-1 log=48528985
+enter-dat level=30 crc state=74bc8e63 pending=0 fog=235 palette=0 log=d803b3f6
+enter-dat level=31 w=5 h=4 mon=3 items=2 fix=3 music=2 sky=03 fog=71
+enter-dat  crc header=fe949fae map=002e211a walls=bd296309 doors=f2fa63fc mon=1ac1abeb fix=ce2e8f02 items=4196a0f1 trig=1ca9dd1c cells=d92b0076 notes=832cf55a
+enter-dat  state pending=0 palette=0 missiles=0 world=1 fog_limit=59 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=ffff.ffff.0001 ring1=5,-4 ring2=10,-3
+enter-dat  log: clkpush(0) openr(work\lev031.dat)=-1 openr(levels.dat)=10 seek(128,0,10) seek(159773,0,10) fadeout(9c4) alloc(700)=0 alloc(20)=700 alloc(20)=720 alloc(30)=740 alloc(40)=772 alloc(30)=812 free(0) dice(1,8,0,0) snap alloc(1300)=844 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(2,1,9c4) palset(4) alldown
+trip level=3 w=7 h=3 mon=3 items=1 fix=3 music=4 sky=03 fog=1
+trip  crc header=1ae2b5c6 map=37adf025 walls=bd6d4950 doors=265f18d0 mon=a4150f55 fix=fc81c8d6 items=67b2fe9b trig=476f0c22 cells=6b846219 notes=05b977ed
+trip  state pending=0 palette=0 missiles=0 world=1 fog_limit=230 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0000.ffff.ffff ring1=7,-6 ring2=14,-5
+trip  log: clkpush(0) openr(work\lev003.dat)=-1 openr(levels.dat)=10 seek(16,0,10) seek(16413,0,10) fadeout(9c4) alloc(700)=0 alloc(40)=700 alloc(20)=740 alloc(20)=760 alloc(20)=780 alloc(20)=800 alloc(20)=820 alloc(20)=840 free(0) dice(3,8,0,0) dice(3,8,0,0) alloc(1300)=860 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(4,1,9c4) palset(2) alldown
+trip level=5 w=4 h=5 mon=1 items=3 fix=3 music=6 sky=01 fog=45
+trip  crc header=fb5da91c map=db48d91e walls=fd8df24d doors=cb20723c mon=13ae0b89 fix=8e1260b9 items=d04c61b8 trig=22a267ad cells=135961ae notes=f1e8ba9e
+trip  state pending=0 palette=0 missiles=0 world=1 fog_limit=27 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0000.ffff.0000 ring1=4,-3 ring2=8,-2
+trip  log: delete(work\lev003.dat) create(work\lev003.dat) close(10) openrw(work\lev003.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev005.dat)=-1 openr(levels.dat)=10 seek(24,0,10) seek(26653,0,10) fadeout(9c4) free(700) free(740) free(760) free(780) free(800) free(820) free(840) free(860) alloc(700)=2160 alloc(20)=2860 alloc(30)=2880 alloc(30)=2912 alloc(30)=2944 alloc(20)=2976 free(2160) dice(6,8,0,0) alloc(1300)=2996 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(6,1,9c4) palset(3) alldown
+trip level=3 w=7 h=3 mon=3 items=1 fix=3 music=4 sky=03 fog=1
+trip  crc header=1ae2b5c6 map=37adf025 walls=223da344 doors=265f18d0 mon=a4150f55 fix=fc81c8d6 items=67b2fe9b trig=476f0c22 cells=cf150d57 notes=05b977ed
+trip  state pending=0 palette=0 missiles=0 world=1 fog_limit=230 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0000.ffff.0000 ring1=7,-6 ring2=14,-5
+trip  log: delete(work\lev005.dat) create(work\lev005.dat) close(10) openrw(work\lev005.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev003.dat)=10 seek(29,0,10) fadeout(9c4) free(2860) free(2880) free(2912) free(2944) free(2976) free(2996) alloc(30)=4296 alloc(20)=4328 alloc(20)=4348 alloc(20)=4368 alloc(20)=4388 alloc(20)=4408 alloc(1300)=4428 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(4,1,9c4) palset(2) alldown
+trip level=5 w=4 h=5 mon=1 items=3 fix=3 music=6 sky=01 fog=45
+trip  crc header=fb5da91c map=db48d91e walls=fd8df24d doors=cb20723c mon=13ae0b89 fix=8e1260b9 items=d04c61b8 trig=22a267ad cells=a0f2be9f notes=f1e8ba9e
+trip  state pending=0 palette=0 missiles=0 world=1 fog_limit=27 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0000.ffff.0000 ring1=4,-3 ring2=8,-2
+trip  log: delete(work\lev003.dat) create(work\lev003.dat) close(10) openrw(work\lev003.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev005.dat)=10 seek(29,0,10) fadeout(9c4) free(4296) free(4328) free(4348) free(4368) free(4388) free(4408) free(4428) alloc(20)=5728 alloc(30)=5748 alloc(20)=5780 alloc(30)=5800 alloc(20)=5832 alloc(1300)=5852 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(6,1,9c4) palset(3) alldown
+trip level=6 w=5 h=3 mon=2 items=1 fix=2 music=1 sky=02 fog=1
+trip  crc header=e5993845 map=f4e00253 walls=1f079f70 doors=d0b5ef0c mon=8d043cc6 fix=23bd6ea8 items=4bbb130a trig=527441c6 cells=10aca9ab notes=24f845fa
+trip  state pending=0 palette=0 missiles=0 world=1 fog_limit=230 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0001.ffff.0000 ring1=5,-4 ring2=10,-3
+trip  log: delete(work\lev005.dat) create(work\lev005.dat) close(10) openrw(work\lev005.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev006.dat)=-1 openr(levels.dat)=10 seek(28,0,10) seek(31773,0,10) free(5728) free(5748) free(5780) free(5800) free(5832) free(5852) alloc(700)=7152 alloc(20)=7852 alloc(40)=7872 alloc(30)=7912 alloc(30)=7944 alloc(30)=7976 alloc(20)=8008 free(7152) dice(6,8,0,0) dice(6,8,0,0) alloc(1300)=8028 seek(4,1,10) close(10) sky(-1) clkpop palset(3) alldown
+trip level=3 w=7 h=3 mon=3 items=1 fix=3 music=4 sky=03 fog=1
+trip  crc header=1ae2b5c6 map=37adf025 walls=223da344 doors=265f18d0 mon=a4150f55 fix=fc81c8d6 items=67b2fe9b trig=476f0c22 cells=cf150d57 notes=05b977ed
+trip  state pending=0 palette=0 missiles=0 world=1 fog_limit=230 sky_hour=-1 phase=0 mark=0 portraits=1111 doors_moving=0 groupfix=0001.ffff.0000 ring1=7,-6 ring2=14,-5
+trip  log: delete(work\lev006.dat) create(work\lev006.dat) close(10) openrw(work\lev006.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev003.dat)=10 seek(29,0,10) fadeout(9c4) free(7852) free(7872) free(7912) free(7944) free(7976) free(8008) free(8028) alloc(30)=9328 alloc(20)=9360 alloc(20)=9380 alloc(20)=9400 alloc(20)=9420 alloc(20)=9440 alloc(1300)=9460 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(4,1,9c4) palset(2) pieces=1 qset(d1) alldown
+enter 6 -> 0xa pieces=0 flags c2=1 d1=0 pending=51 log: delete(work\lev006.dat) create(work\lev006.dat) close(10) openrw(work\lev006.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev010.dat)=-1 openr(levels.dat)=10 seek(44,0,10) seek(52253,0,10) fadeout(9c4) alloc(700)=0 alloc(20)=700 alloc(40)=720 alloc(40)=760 alloc(20)=800 free(0) dice(6,8,0,0) dice(1,8,0,0) alloc(1300)=820 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(5,1,9c4) palset(3) qset(c2) opendoor(31,5e) pieces=0 alldown
+enter 6 -> 0xc pieces=0 pending=e
+enter 6 -> 0xa pieces=1 flags c2=1 d1=1 pending=0 log: delete(work\lev006.dat) create(work\lev006.dat) close(10) openrw(work\lev006.dat)=10 seek(29,0,10) buildcells notes_size=100 seek(1,0,10) close(10) clkpush(0) openr(work\lev010.dat)=-1 openr(levels.dat)=10 seek(44,0,10) seek(52253,0,10) fadeout(9c4) alloc(700)=0 alloc(20)=700 alloc(40)=720 alloc(40)=760 alloc(20)=800 free(0) dice(6,8,0,0) dice(1,8,0,0) alloc(1300)=820 seek(4,1,10) close(10) sky(-1) clkpop waitfade playfade(5,1,9c4) palset(3) qset(c2) opendoor(31,5e) pieces=1 qset(d1) alldown
+enter 6 -> 0xc pieces=1 pending=e
+property failures                            0
+PASSED
