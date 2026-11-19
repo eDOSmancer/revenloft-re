@@ -126,6 +126,7 @@ c    font     src/res/font.c                               -3s -s -of+ -ot -d1+ 
 c    resfile  src/res/resfile.c                            -3s -s -of+ -ot -d1+ -ol -w0
 c    sprite   src/res/sprite.c                             -3s -s -of+ -ot -d1+ -ol -w0
 c    recfmt   src/res/record_fmt.c                         -3s -s -of+ -ot -d1+ -ol -w0
+c    reclaim  src/res/reclaim.c                            -3s -s -of+ -ot -d1+ -ol -w0
 cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -s -of+ -ot -d1+ -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -s -of+ -ot -d1+ -w0
@@ -144,6 +145,7 @@ c    engclock src/engine/core/engclock.c                   -3s -s -of+ -ot -d1+ 
 c    engtick  src/engine/core/engtick.c                    -3s -s -of+ -ot -d1+ -ol -w0
 c    inqueue  src/engine/input/queue.c                     -3s -s -of+ -ot -d1+ -ol -w0
 asm  qslots   src/engine/input/qslots.asm                  -3p -mf -c
+c    sprops   src/engine/gfx/sprops.c                      -3s -s -of+ -ot -d1+ -ol -w0
 cref scalec   src/engine/gfx/scaleblt.c                    -3s -ox -s
 c    chargen  src/game/chargen/chargen.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    equipmen src/game/chargen/equipment.c                 -3s -s -of+ -ot -d1+ -ol -w0

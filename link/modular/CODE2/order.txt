@@ -152,6 +152,7 @@ c    strings  src/res/strings.c                            -3s -ox -oe -oa -ot -
 c    recfmt   src/res/record_fmt.c                         -3s -ox -oe -ot -w0
 c    savefmt  src/res/save_fmt.c                           -3s -ox -oe -ot -w0
 c    levfmt   src/res/level_fmt.c                          -3s -ox -oe -ot -w0
+c    reclaim  src/res/reclaim.c                            -3s -ox -oe -ot -w0
 cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -ox -oe -oa -ot -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -ox -oe -ot -w0
@@ -175,6 +176,7 @@ c    engclock src/engine/core/engclock.c                   -3s -ox -oe -ot -w0
 c    engtick  src/engine/core/engtick.c                    -3s -ox -oe -ot -w0
 c    inqueue  src/engine/input/queue.c                     -3s -ox -oe -ot -w0
 asm  qslots   src/engine/input/qslots.asm                  -3p -mf -c
+c    sprops   src/engine/gfx/sprops.c                      -3s -ox -oe -ot -w0
 cref miscc    src/engine/gfx/misc.c                        -3s -ox -s
 cref vmathc   src/engine/view/vmath.c                      -3s -ox -s
 c    clock2   src/game/clock/clock.c                       -3s -ox -oe -oa -ot -w0

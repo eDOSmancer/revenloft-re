@@ -121,3 +121,6 @@ CODE2:res_load_game_data           3.5  ldr1           # unchanged text; m26810 
 CODE2:save_read                    3.5  svgame1        # through struct save_image / save_fmt_read; its body lies in the extent of save_update_fixture_flag
 CODE2:save_update_fixture_flag     3.5  svgame4        # unchanged; gate b's extent holds the body of save_read (WCC386 placed it behind this function)
 CODE2:save_write                   3.5  svgame1        # through struct save_image / save_fmt_write
+lzss_put_byte                      3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)
+mem_alloc                          3.8  mem1           # eviction stages through the cache's reclaim hook g_mem_reclaim
+res_sprite_load                    3.8  strm,sprdat    # quit poll and sprite store through g_res_sprite_ops (progress / store)

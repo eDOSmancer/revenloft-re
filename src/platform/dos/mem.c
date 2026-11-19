@@ -265,30 +265,30 @@ unsigned mem_max_block(void) { return _memmax(); }
 
 /* Allocates `size` bytes from the heap behind a 10-byte header (the magic word 0x12345678 at offset 6
    marks the block as allocated; mem_free checks it). Returns the address behind the header. When malloc
-   fails, memory is made available step by step and the allocation retried: first evict the least
-   recently used resource (as often as that helps), then unlock all resources but the font, then reload
-   the UI font, and finally abort through mem_fatal_error. */
-extern char *FUN_0001dac9(int); extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_reload_ui_font(void), mem_fatal_error(void);
-void *mem_alloc(int size) { unsigned char stage = 0; char *blk = 0; for (; !blk; ) { blk = malloc(size + 10); if (blk) continue; if (res_evict_lru(1)) continue; switch (stage) { case 0: res_unlock_all_but_font(); ++stage; break; case 1: res_reload_ui_font(); ++stage; break; case 2: mem_fatal_error(); break; } } *(int *)(blk + 6) = 0x12345678; return blk + 10; }
+   fails, memory is made available step by step and the allocation retried through the reclaim hook that the
+   resource cache registers (g_mem_reclaim, src/res/reclaim.c): it evicts the least recently used resource (as
+   often as that helps: it returns nonzero), else does the step of the current stage (0: unlock all resources but
+   the font, 1: reload the UI font) and returns 0, which advances the stage; at stage 2 the allocation aborts
+   through mem_fatal_error. Without a hook the stages advance with nothing released. */
+extern char *FUN_0001dac9(int); extern int (*g_mem_reclaim)(int); extern void mem_fatal_error(void);
+void *mem_alloc(int size) { unsigned char stage = 0; char *blk = 0; for (; !blk; ) { blk = malloc(size + 10); if (blk) continue; if (g_mem_reclaim && g_mem_reclaim(stage)) continue; if (stage == 2) mem_fatal_error(); else ++stage; } *(int *)(blk + 6) = 0x12345678; return blk + 10; }
 /* @fragment CODE2:m40d80:15 */
 
 /* Allocates size bytes behind a 10-byte header (the magic word MEM_MAGIC_ALLOCATED at +6) and returns the pointer
-   past the header.  When malloc fails the caches are released step by step and the allocation retried: first the
-   least recently used resource (res_evict_lru) as long as that finds one; when none is left, in turn all locked
-   resources but the font are unlocked, then every resource is released, and the third failure is fatal
-   (mem_fatal_error). */
-extern int res_evict_lru(int); extern void res_unlock_all_but_font(void), res_release_all(void), mem_fatal_error(void);
+   past the header.  When malloc fails the caches are released step by step and the allocation retried, through the
+   reclaim hook that the resource cache registers (g_mem_reclaim, src/res/reclaim.c): it releases the least recently
+   used resource as long as that finds one (it returns nonzero); when none is left it does the step of the current
+   stage (0: unlock all locked resources but the font, 1: release every resource) and returns 0, which advances the
+   stage; the failure at stage 2 is fatal (mem_fatal_error).  Without a hook the stages advance with nothing released. */
+extern int (*g_mem_reclaim)(int); extern void mem_fatal_error(void);
 void *mem_alloc(int size)
 {
     char *block; unsigned char stage = 0;
     do {
         block = malloc(size + MEM_HEADER_SIZE);
-        if (block == 0 && res_evict_lru(1) == 0) {
-            switch (stage) {
-            case 0: res_unlock_all_but_font(); stage++; break;
-            case 1: res_release_all(); stage++; break;
-            case 2: mem_fatal_error(); break;
-            }
+        if (block == 0 && (g_mem_reclaim == 0 || g_mem_reclaim(stage) == 0)) {
+            if (stage == 2) mem_fatal_error();
+            else stage++;
         }
     } while (block == 0);
     *(int *)(block + MEM_MAGIC_OFFSET) = MEM_MAGIC_ALLOCATED;
