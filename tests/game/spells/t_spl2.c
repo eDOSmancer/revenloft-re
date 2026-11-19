@@ -13,7 +13,7 @@
 #include "records.h"
 #include "world.h"
 #include "t.h"
-/* covers: spell_item_expire spell_effect_expire party_expire_effects missile_remove missile_launch missile_hit_monsters missile_hit_party missile_play_sound spell_pick_direction spell_monster_at_point spell_pick_monster party_give_item_or_drop spell_conjure_hand_item spell_play_fx spell_apply_cure spell_cast_on_member ui_hide_side_panels ui_restore_side_panels spell_party_buff spell_invisibility spell_pray_boost spell_study_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead_visible spell_turn_undead spell_ray_fan spell_cast */
+/* covers: spell_item_expire spell_effect_expire party_expire_effects missile_remove missile_launch missile_hit_monsters missile_hit_party missile_play_sound spell_pick_direction spell_monster_at_point spell_pick_monster party_give_item_or_drop spell_conjure_hand_item spell_play_fx spell_apply_cure spell_cast_on_member ui_hide_side_panels ui_restore_side_panels spell_party_buff spell_invisibility spell_strength_boost spell_dexterity_boost spell_lock_door spell_knock spell_dispel_magic spell_wizard_eye spell_death_spell spell_flame_strike spell_mark_undead spell_turn_undead spell_ray_fan spell_cast */
 
 extern void missile_remove(int);
 extern int spell_pick_direction(int), spell_monster_at_point(int, int), spell_pick_monster(void), party_give_item_or_drop(int, int, int, int, int, int);

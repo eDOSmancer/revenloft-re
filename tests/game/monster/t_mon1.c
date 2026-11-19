@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "t.h"
-/* covers: mon_pick_heading mon_wander_next_target mon_think_type8_stalker mon_think_type15_static mon_step_toward_party mon_move_ambient mon_is_repelled mon_think mon_move world_step */
+/* covers: mon_pick_heading mon_wander_next_target mon_think_type8_stalker mon_think_type15_static mon_step_toward_party mon_move_ambient mon_cannot_see_party mon_think mon_move world_step */
 #pragma pack(1)
 struct MOB { int row, col; unsigned fl; unsigned short cell, type; short s10, s12; unsigned short bits; };
 struct PM { unsigned char p0[0x10]; unsigned short status; unsigned char p1[0x248 - 0x12]; };
