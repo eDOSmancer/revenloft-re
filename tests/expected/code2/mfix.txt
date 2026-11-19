@@ -1,0 +1,24 @@
+# mfix CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 597ac2be5f87
+fixture type=54 level=3 who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=54 level=3 who=-1 at (20,27) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=54 level=a who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=54 level=a who=-1 at (20,27) -> 2 pos=00068000,003e8000 face=5 log=FACE180;LVL6;
+fixture type=54 level=17 who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=54 level=17 who=-1 at (20,27) -> 2 pos=00038000,000a8000 face=5 log=FACE180;LVL13;
+fixture type=7a level=3 who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=7a level=3 who=-1 at (20,27) -> 2 pos=00268000,00378000 face=90 log=LVL18;N(VLA);N(IRM);N(TAT);ALLDOWN;
+fixture type=7a level=a who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=7a level=a who=-1 at (20,27) -> 2 pos=00268000,00378000 face=90 log=LVL18;N(VLA);N(IRM);N(TAT);ALLDOWN;
+fixture type=7a level=17 who=-1 at (15,25) -> 0 pos=00000111,00000222 face=5 log=
+fixture type=7a level=17 who=-1 at (20,27) -> 2 pos=00268000,00378000 face=90 log=LVL18;N(VLA);N(IRM);N(TAT);ALLDOWN;
+fixture.all cases=2646 crc=c67a58b3
+fixture monster 0 type 0 -> 1
+fixture monster 1 type 1 -> 0
+fixture monster 2 type 2 -> 1
+fixture monster 3 type 0 -> 1
+fixture past end (y wraps) -> 0
+teleport old=5 new=3 facing=300 dirs=1 who=0 -> pos=00108000,00208000 face=345 level=3 log=FACE345;LVL3;RESP0=1;RESP2=0;N(VLA);ALLDOWN;
+teleport old=b new=ffffffff facing=300 dirs=1 who=0 -> pos=00108000,00208000 face=345 level=b log=FACE345;LVLb;RESP0=1;RESP2=0;SFX7,255,1,1;
+teleport old=a new=b facing=300 dirs=1 who=0 -> pos=00108000,00208000 face=345 level=b log=FACE345;LVLb;RESP0=1;RESP2=0;N(IRM);ALLDOWN;
+teleport.all cases=720 crc=c58d7ca4
+PASSED

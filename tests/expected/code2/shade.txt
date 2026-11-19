@@ -1,0 +1,124 @@
+# shade CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 0d77c4191c8b
+region m414b0.data known                     1
+region m414b0.bss known                      1
+indoor.0 tile=128 max=255 crc=e93baf80 l0=2bc20944 lvl=0 far=0808 t0=0000 t255=0808 l5=9e22871c lvl=5 far=0808 t0=0000 t255=0808 l10=98582c3f lvl=10 far=0808 t0=0000 t255=0808
+table.0 crc=f6716ed8 l3d0=6512b6a5 far=0000 l3d4=c35370bb far=0000 l3d8=0e7095d7 far=0000 l10d0=d0625bf3 far=0000 l10d4=39057c92 far=0000 l10d8=02e21bb1 far=0000
+fog.0 crc=85d277ae p0=3265850f far=0809 p4=7e8918ad far=0809 p12=2c8d4aa7 far=0809
+indoor.1 tile=100 max=200 crc=53b451f0 l0=04703d69 lvl=0 far=0808 t0=0000 t200=0808 l5=a0d04502 lvl=5 far=0808 t0=0000 t200=0808 l10=a31628d8 lvl=10 far=0808 t0=0000 t200=0808
+table.1 crc=ac514243 l3d0=f66e3141 far=0000 l3d4=5bd14fe5 far=0000 l3d8=87637011 far=0000 l10d0=b264f198 far=0000 l10d4=fae61d0c far=0000 l10d8=cde9afb2 far=0000
+fog.1 crc=8e251a81 p0=da058f71 far=0909 p4=8b140951 far=0909 p12=9e123f41 far=0909
+indoor.2 tile=90 max=180 crc=31855246 l0=ba23f140 lvl=0 far=0808 t0=0000 t180=0808 l5=c1505058 lvl=5 far=0808 t0=0000 t180=0808 l10=6f8d6795 lvl=10 far=0808 t0=0000 t180=0808
+table.2 crc=ce633b12 l3d0=0564f2b2 far=0000 l3d4=8ca5e7ad far=0000 l3d8=7822936e far=0000 l10d0=94c48ef0 far=0000 l10d4=58bd66d3 far=0000 l10d8=35eda19a far=0000
+fog.2 crc=5c9c12ce p0=2962e1ba far=0909 p4=ac9a115f far=0909 p12=003c9447 far=0909
+indoor.3 tile=64 max=127 crc=f4ff8159 l0=90af04ed lvl=0 far=0808 t0=0000 t127=0808 l5=91608d88 lvl=5 far=0808 t0=0000 t127=0808 l10=41d77d8e lvl=10 far=0808 t0=0000 t127=0808
+table.3 crc=3ade2452 l3d0=8999b876 far=0000 l3d4=f3d8a692 far=0000 l3d8=cab6f225 far=0000 l10d0=59909969 far=0000 l10d4=4e906037 far=0000 l10d8=09f03891 far=0000
+fog.3 crc=44d4c123 p0=0dbf0120 far=0809 p4=a614c034 far=0000 p12=a614c034 far=0000
+indoor.4 tile=200 max=400 crc=725f9b71 l0=2a2ad975 lvl=0 far=0808 t0=0000 t400=0808 l5=fae4ab78 lvl=5 far=0808 t0=0000 t400=0808 l10=6277e035 lvl=10 far=0808 t0=0000 t400=0808
+table.4 crc=df68614b l3d0=0ff8cc83 far=0000 l3d4=3e0059da far=0000 l3d8=207cee18 far=0000 l10d0=97040abe far=0000 l10d4=baafa99f far=0000 l10d8=4dbdf274 far=0000
+fog.4 crc=ae42f030 p0=4b9162ba far=0909 p4=2f1170d4 far=0909 p12=22828b3f far=0909
+indoor.5 tile=45 max=100 crc=99e97138 l0=0365fb86 lvl=0 far=0808 t0=0000 t100=0808 l5=54699ce1 lvl=5 far=0808 t0=0000 t100=0808 l10=bef6568b lvl=10 far=0808 t0=0000 t100=0808
+table.5 crc=cee2a29a l3d0=f4d3b0c4 far=0000 l3d4=dbc47098 far=0000 l3d8=9fedcbfb far=0000 l10d0=921dde64 far=0000 l10d4=7ba52ea4 far=0000 l10d8=41335b10 far=0000
+fog.5 crc=1b3c9006 p0=0f7911e5 far=0000 p4=0f7911e5 far=0000 p12=0f7911e5 far=0000
+indoor.6 tile=160 max=255 crc=0e63bbe6 l0=8c684b96 lvl=0 far=0808 t0=0000 t255=0808 l5=d597d370 lvl=5 far=0808 t0=0000 t255=0808 l10=7ed3ba91 lvl=10 far=0808 t0=0000 t255=0808
+table.6 crc=506cf49a l3d0=6512b6a5 far=0000 l3d4=92acd67e far=0000 l3d8=0e7095d7 far=0000 l10d0=d0625bf3 far=0000 l10d4=6f720e26 far=0000 l10d8=833cb31a far=0000
+fog.6 crc=85d277ae p0=3265850f far=0809 p4=7e8918ad far=0809 p12=2c8d4aa7 far=0809
+table(5,0) 0505 0304 0304 0303 0303 0202 0202 0101
+table(2,6) 0202 0000 0000 0000 0000 0000 0000 0000 mid=0,0 rev=0,0
+boost.single crc=5aa944aa
+boost.random crc=938c2ace
+boost m3 light=8
+boost m3 light dead=0
+ambient.0.0 v=-5 -> ambient=0 boost=3 lvl=0 tbl=59d64814
+boost.0.0 v=-5 -> ambient=4 boost=0 lvl=4 tbl=b5d8c737
+ambient.0.1 v=-1 -> ambient=0 boost=3 lvl=0 tbl=59d64814
+boost.0.1 v=-1 -> ambient=4 boost=0 lvl=4 tbl=b5d8c737
+ambient.0.2 v=0 -> ambient=0 boost=3 lvl=0 tbl=59d64814
+boost.0.2 v=0 -> ambient=4 boost=0 lvl=4 tbl=b5d8c737
+ambient.0.3 v=1 -> ambient=1 boost=3 lvl=1 tbl=59d64814
+boost.0.3 v=1 -> ambient=4 boost=1 lvl=4 tbl=f2595d82
+ambient.0.4 v=5 -> ambient=5 boost=3 lvl=5 tbl=fe4e6168
+boost.0.4 v=5 -> ambient=4 boost=5 lvl=4 tbl=c4416466
+ambient.0.5 v=9 -> ambient=9 boost=3 lvl=9 tbl=5d270d9b
+boost.0.5 v=9 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.0.6 v=10 -> ambient=10 boost=3 lvl=10 tbl=217fcfbc
+boost.0.6 v=10 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.0.7 v=11 -> ambient=10 boost=3 lvl=10 tbl=217fcfbc
+boost.0.7 v=11 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.0.8 v=20 -> ambient=10 boost=3 lvl=10 tbl=217fcfbc
+boost.0.8 v=20 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.0.9 v=32767 -> ambient=10 boost=3 lvl=10 tbl=217fcfbc
+boost.0.9 v=32767 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.0.10 v=-32768 -> ambient=0 boost=3 lvl=0 tbl=59d64814
+boost.0.10 v=-32768 -> ambient=4 boost=0 lvl=4 tbl=b5d8c737
+ambient.1.0 v=-5 -> ambient=0 boost=3 lvl=0 tbl=d57c8022
+boost.1.0 v=-5 -> ambient=4 boost=0 lvl=4 tbl=382b2453
+ambient.1.1 v=-1 -> ambient=0 boost=3 lvl=0 tbl=d57c8022
+boost.1.1 v=-1 -> ambient=4 boost=0 lvl=4 tbl=382b2453
+ambient.1.2 v=0 -> ambient=0 boost=3 lvl=0 tbl=d57c8022
+boost.1.2 v=0 -> ambient=4 boost=0 lvl=4 tbl=382b2453
+ambient.1.3 v=1 -> ambient=1 boost=3 lvl=1 tbl=d57c8022
+boost.1.3 v=1 -> ambient=4 boost=1 lvl=4 tbl=382b2453
+ambient.1.4 v=5 -> ambient=5 boost=3 lvl=5 tbl=b815ad89
+boost.1.4 v=5 -> ambient=4 boost=5 lvl=4 tbl=382b2453
+ambient.1.5 v=9 -> ambient=9 boost=3 lvl=9 tbl=6525f24f
+boost.1.5 v=9 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.1.6 v=10 -> ambient=10 boost=3 lvl=10 tbl=02e21bb1
+boost.1.6 v=10 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.1.7 v=11 -> ambient=10 boost=3 lvl=10 tbl=02e21bb1
+boost.1.7 v=11 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.1.8 v=20 -> ambient=10 boost=3 lvl=10 tbl=02e21bb1
+boost.1.8 v=20 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.1.9 v=32767 -> ambient=10 boost=3 lvl=10 tbl=02e21bb1
+boost.1.9 v=32767 -> ambient=4 boost=8 lvl=4 tbl=382b2453
+ambient.1.10 v=-32768 -> ambient=0 boost=3 lvl=0 tbl=d57c8022
+boost.1.10 v=-32768 -> ambient=4 boost=0 lvl=4 tbl=382b2453
+sky.0.0.0 crc=57ec47cd h8:[0018 0000 eeee 005d]n7 p-1 a8 t00081234 h12:[0018 0000 eeee fff1]n7 p-1 a2 t000c1234 h22:[eeee 002d eeee 0078]n7 p6 a10 t00161234
+sky.0.0.1 crc=e8721281 h8:[0018 0000 eeee 005d]n7 p-1 a8 t00081234 h12:[0018 0000 eeee fff1]n7 p-1 a2 t000c1234 h22:[0007 002d eeee 0078]n0 p7 a10 t00161234
+sky.0.1.0 crc=22b0e4ca h8:[eeee eeee eeee eeee]n7 p6 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p6 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a4 t00161234
+sky.0.1.1 crc=a4098d18 h8:[eeee eeee eeee eeee]n7 p-1 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p-1 a4 t00161234
+sky.0.2.0 crc=57ec47cd h8:[0018 0000 eeee 005d]n7 p-1 a8 t00081234 h12:[0018 0000 eeee fff1]n7 p-1 a2 t000c1234 h22:[eeee 002d eeee 0078]n7 p6 a10 t00161234
+sky.0.2.1 crc=e8721281 h8:[0018 0000 eeee 005d]n7 p-1 a8 t00081234 h12:[0018 0000 eeee fff1]n7 p-1 a2 t000c1234 h22:[0007 002d eeee 0078]n0 p7 a10 t00161234
+sky.1.0.0 crc=5bf3bea5 h8:[eeee eeee eeee eeee]n7 p-1 a8 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a2 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a10 t00161234
+sky.1.0.1 crc=032c7021 h8:[eeee eeee eeee eeee]n7 p-1 a8 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a2 t000c1234 h22:[eeee eeee eeee eeee]n0 p7 a10 t00161234
+sky.1.1.0 crc=c73a90ad h8:[eeee eeee eeee eeee]n7 p6 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p6 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a4 t00161234
+sky.1.1.1 crc=d7522f77 h8:[eeee eeee eeee eeee]n7 p-1 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p-1 a4 t00161234
+sky.1.2.0 crc=5bf3bea5 h8:[eeee eeee eeee eeee]n7 p-1 a8 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a2 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a10 t00161234
+sky.1.2.1 crc=032c7021 h8:[eeee eeee eeee eeee]n7 p-1 a8 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a2 t000c1234 h22:[eeee eeee eeee eeee]n0 p7 a10 t00161234
+sky.2.0.0 crc=45fcc3ee h8:[eeee eeee eeee eeee]n7 p6 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p6 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a4 t00161234
+sky.2.0.1 crc=79e889e3 h8:[eeee eeee eeee eeee]n7 p-1 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p-1 a4 t00161234
+sky.2.1.0 crc=45fcc3ee h8:[eeee eeee eeee eeee]n7 p6 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p6 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a4 t00161234
+sky.2.1.1 crc=79e889e3 h8:[eeee eeee eeee eeee]n7 p-1 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p-1 a4 t00161234
+sky.2.2.0 crc=45fcc3ee h8:[eeee eeee eeee eeee]n7 p6 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p6 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p6 a4 t00161234
+sky.2.2.1 crc=79e889e3 h8:[eeee eeee eeee eeee]n7 p-1 a4 t00081234 h12:[eeee eeee eeee eeee]n7 p-1 a4 t000c1234 h22:[eeee eeee eeee eeee]n7 p-1 a4 t00161234
+draw.0.0.0 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,20,8,0;M0,4,40,24,8,0;M0,4,48,22,8,0;M ... last=142,32,8,0;K0,15,109,5,8,0;C0,0,399,319;
+draw.0.0.340 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,24,8,0;M0,4,40,24,8,0;M0,4,48,24,8,0;M ... last=2,72,32,8,0;K0,15,38,5,8,0;C0,0,399,319;
+draw.0.0 crc=55a6037a
+draw.0.1 crc=8c31eb42
+draw.0.2 crc=6398aacd
+draw.0.3 crc=ba0f42f5
+draw.0.4 crc=39db5014
+draw.0.5.0 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,20,8,5;M0,4,40,24,8,5;M0,4,48,22,8,5;M ... last=142,32,8,5;K0,15,109,5,8,5;C0,0,399,319;
+draw.0.5.340 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,24,8,5;M0,4,40,24,8,5;M0,4,48,24,8,5;M ... last=2,72,32,8,5;K0,15,38,5,8,5;C0,0,399,319;
+draw.0.5 crc=e04cb82c
+draw.0.6 crc=0fe5f9a3
+draw.0.7 crc=d672119b
+draw.0.8 crc=8d5ca5a6
+draw.0.9.0 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,28,8,8;M0,4,40,32,8,8;M0,4,48,30,8,8;M ... last=142,32,8,8;K0,15,109,5,8,8;C0,0,399,319;
+draw.0.9.340 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,32,8,8;M0,4,40,32,8,8;M0,4,48,32,8,8;M ... last=2,72,32,8,8;K0,15,38,5,8,8;C0,0,399,319;
+draw.0.9 crc=24509b06
+draw.0.10.0 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,36,8,8;M0,4,40,40,8,8;M0,4,48,38,8,8;M ... last=142,32,8,8;K0,15,109,5,8,8;C0,0,399,319;
+draw.0.10.340 clips=2 mono=32 clipped=5 first=C4,32,131,287;M0,4,32,40,8,8;M0,4,40,40,8,8;M0,4,48,40,8,8;M ... last=2,72,32,8,8;K0,15,38,5,8,8;C0,0,399,319;
+draw.0.10 crc=66b415c7
+draw.1.0 crc=61241592
+draw.1.1 crc=1ff61191
+draw.1.2 crc=9c801d94
+draw.1.3 crc=e2521997
+draw.1.4 crc=411d03df
+draw.1.5 crc=3fcf07dc
+draw.1.6 crc=bcb90bd9
+draw.1.7 crc=c26b0fda
+draw.1.8 crc=21563908
+draw.1.9 crc=1cf391dc
+draw.1.10 crc=b50999bd
+property failures                            0
+PASSED
