@@ -1,0 +1,84 @@
+# som1 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b9b1d366722d
+som.0 spell=5 mask=200000 clicks=2 -> 0 state=0d5cb7e4
+ui.som.0 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.1 spell=100 mask=200000 clicks=3 -> 0 state=14e5b9ee
+ui.som.1 polls=4 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.2 spell=104 mask=800 clicks=1 -> 0 state=2c91be36
+ui.som.2 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.3 spell=4 mask=800 clicks=2 -> 0 state=cf6c0471
+ui.som.3 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.4 spell=113 mask=10 clicks=4 -> 1 state=68a0d0b8
+ui.som.4 polls=4 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.5 spell=100 mask=200000 clicks=1 -> 0 state=721528e5
+ui.som.5 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.6 spell=18 mask=800 clicks=4 -> 1 state=ed70291e clock=65960 d(1,8,0,0)=8
+ui.som.6 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait panels0 copy msgexp panels1
+som.7 spell=93 mask=40 clicks=3 -> 1 state=615bd760 lvl(4,2)=4 d(1,4,0,2)=3
+ui.som.7 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.8 spell=7 mask=1 clicks=2 -> 0 state=c773b4ce
+ui.som.8 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.9 spell=12 mask=200000 clicks=3 -> 1 state=d9b39680 clock=44919
+ui.som.9 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait mark panels0 res(312,268,0) copy sfxflush wait panels0 copy msgexp panels1
+som.10 spell=4 mask=40 clicks=1 -> 0 state=544e96be
+ui.som.10 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.11 spell=123 mask=10 clicks=3 -> 1 state=466d8d94
+ui.som.11 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.12 spell=21 mask=1 clicks=2 -> 0 state=4a7a14ce
+ui.som.12 polls=4 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.13 spell=123 mask=1 clicks=4 -> 1 state=75f2f8aa
+ui.som.13 polls=6 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.14 spell=0 mask=10 clicks=2 -> 0 state=7c7434de
+ui.som.14 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.15 spell=21 mask=10 clicks=2 -> 1 state=a6b254ae
+ui.som.15 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.16 spell=12 mask=1 clicks=3 -> 1 state=eb8f16cc clock=71625
+ui.som.16 polls=2 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.17 spell=1 mask=800 clicks=2 -> 1 state=12c6f288 clock=70019 d(1,8,0,0)=6
+ui.som.17 polls=2 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.18 spell=25 mask=200000 clicks=1 -> 0 state=5b036c78
+ui.som.18 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.19 spell=21 mask=800 clicks=4 -> 1 state=c1eddb2d clock=18243 d(1,8,0,0)=6
+ui.som.19 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) panels0 copy msgexp panels1 clickflush
+som.20 spell=10 mask=10 clicks=4 -> 1 state=63cb3719 clock=47030
+ui.som.20 polls=6 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait mark panels0 res(276,215,0) res(276,248,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.21 spell=104 mask=40 clicks=4 -> 1 state=efd74c7e lvl(4,3)=2 d(1,4,0,1)=8
+ui.som.21 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait mark panels0 res(312,4,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.22 spell=123 mask=10 clicks=2 -> 1 state=695c226b
+ui.som.22 polls=2 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait mark panels0 res(312,57,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.23 spell=2 mask=800 clicks=1 -> 0 state=5519dc18
+ui.som.23 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.24 spell=100 mask=1 clicks=1 -> 0 state=98547043
+ui.som.24 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.25 spell=25 mask=800 clicks=2 -> 1 state=2c0ce0bc clock=921 d(1,8,0,0)=2
+ui.som.25 polls=2 panels1 msg[cast spell on which character?] msgdraw sfxq(255,0,1) mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait mark panels0 res(353703189,219157268,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.26 spell=5 mask=10 clicks=3 -> 0 state=42be688e
+ui.som.26 polls=4 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.27 spell=25 mask=10 clicks=1 -> 0 state=f1622693
+ui.som.27 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.28 spell=100 mask=1 clicks=4 -> 0 state=304aec84
+ui.som.28 polls=8 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.29 spell=93 mask=40 clicks=3 -> 0 state=6b3f2b9a
+ui.som.29 polls=6 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.30 spell=4 mask=200000 clicks=2 -> 0 state=108703c3
+ui.som.30 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.31 spell=13 mask=200000 clicks=1 -> 0 state=016b9253
+ui.som.31 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.32 spell=7 mask=1 clicks=1 -> 0 state=0cfdb3e4
+ui.som.32 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.33 spell=104 mask=800 clicks=3 -> 0 state=30132e84
+ui.som.33 polls=6 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.34 spell=11 mask=800 clicks=1 -> 0 state=5ccae111
+ui.som.34 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.35 spell=93 mask=800 clicks=1 -> 0 state=01005c0f
+ui.som.35 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.36 spell=2 mask=200000 clicks=4 -> 0 state=b38bd242
+ui.som.36 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.37 spell=123 mask=1 clicks=1 -> 0 state=06f79d38
+ui.som.37 polls=2 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.38 spell=113 mask=800 clicks=3 -> 0 state=f6d2d6df
+ui.som.38 polls=6 panels1 msg[cast spell on which character?] msgdraw msgexp panels1 clickflush
+som.39 spell=8 mask=1 clicks=2 -> 1 state=7d8f8ef2
+ui.som.39 polls=2 panels1 msg[cast spell on which character?] msgdraw mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait mark panels0 res(312,215,0) copy sfxflush wait panels0 copy msgexp panels1 clickflush
+som.crc=1da531a3
+ui.som.crc=3aa90563
+PASSED
