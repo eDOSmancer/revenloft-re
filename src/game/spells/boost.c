@@ -1,11 +1,12 @@
 /* @modular CODE2 */
-/* The strength and dexterity spells' effect (docs/REFACTOR.md 6.4 step 3.11): what spell_strength_boost and
-   spell_dexterity_boost (cast.c) do to the member once their sound, panel redraw and animation are over.  Made in
+/* The effects of the spells that buff the party or a member (docs/REFACTOR.md 6.4 step 3.11): what spell_party_buff,
+   spell_invisibility, spell_strength_boost and spell_dexterity_boost (cast.c) do to the party once their sound, panel
+   redraw and animation are over.  Made in
    phase 3: no original, no row in the symbol database. */
 #include "records.h"
 #include "codes.h"
 #include "c2rules.h"
-extern struct party_member g_party[4];
+extern struct party_member g_party[4]; extern unsigned char g_portrait_dirty[];
 extern int party_class_level(int, int), clock_game_ticks(void), member_add_strength(int, int);
 #define EFFECT_STRENGTH  0x1000     /* effect bit 12 */
 #define EFFECT_DEXTERITY 0x2000     /* effect bit 13 */
@@ -40,4 +41,30 @@ void spell_dexterity_boost_apply(int member)
     else if (p->ability[ABIL_DEX][AB_CUR] + bonus > 0x12) bonus = 0x12 - p->ability[ABIL_DEX][AB_CUR];
     p->dex_boost = bonus;
     p->ability[ABIL_DEX][AB_CUR] += bonus;
+}
+
+/* The party buff (effect bit 21) cast by `caster`: every member who is not gone gets it (portrait marked for redraw),
+   running for the caster's cleric level hours of the game clock (the level and the clock are read per member). */
+void spell_party_buff_apply(int caster)
+{
+    int member, duration;
+    for (member = 0; member < 4; member++) {
+        if (g_party[member].status & MEMBER_GONE) continue;
+        g_portrait_dirty[member] = 1;
+        g_party[member].effects |= 0x200000;
+        duration = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
+        g_party[member].effect_timer[21] = clock_game_ticks() + duration;
+    }
+}
+
+/* Invisibility cast by `caster`: the portraits of the members who are not gone are marked for redraw and the caster
+   becomes invisible (EFFECT_INVISIBLE; set once per such member, so not at all when every member is gone). */
+void spell_invisibility_apply(int caster)
+{
+    int member;
+    for (member = 0; member < 4; member++) {
+        if (g_party[member].status & MEMBER_GONE) continue;
+        g_portrait_dirty[member] = 1;
+        g_party[caster].effects |= EFFECT_INVISIBLE;
+    }
 }

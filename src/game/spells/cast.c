@@ -691,6 +691,7 @@ void ui_restore_side_panels(void)
 extern void snd_sfx_queue(char *, int, int, int), hud_draw_party_panels(int); extern int party_class_level(int, int), clock_game_ticks(void);
 #define g_member0_timer21 (*(int *)((char *)&g_party + 394)) /* STANDIN: view, g_party + 0x18a */
 extern unsigned char g_portrait_dirty_1, g_portrait_dirty_2, g_portrait_dirty_3, g_spellpanel_open, g_spellpanel_open_1; extern int g_ui_saved_panel_left, g_ui_saved_panel_right;
+#include "c2rules.h"
 /* Party-wide timed buff cast by member `caster` (a priest spell): plays a sound and the spell animation over every member, then gives every
    member who is not gone the effect bit 21 (0x200000) for one game hour per cleric level of the caster. */
 void spell_party_buff(int caster)
@@ -716,14 +717,7 @@ void spell_party_buff(int caster)
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
-    for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + member_off) & MEMBER_GONE)) {
-            (&g_portrait_dirty)[member] = 1;
-            *(int *)((char *)&g_member0_effects_hi + member_off) |= 0x20;
-            duration = party_class_level(CLASS_CLERIC, caster) * CLOCK_TICKS_PER_HOUR;
-            *(int *)((char *)&g_member0_timer21 + member_off) = clock_game_ticks() + duration;
-        }
-    }
+    spell_party_buff_apply(caster);
 }
 
 #include "chars.h"
@@ -755,12 +749,7 @@ void spell_invisibility(int caster)
     g_portrait_dirty_2 = 1;
     g_portrait_dirty_3 = 1;
     hud_draw_party_panels(1);
-    for (member = 0, member_off = 0; member < 4; member++, member_off += MEMBER_SIZE) {
-        if (!(*(unsigned short *)((char *)&(*(unsigned short *)&g_member0_flags) + member_off) & MEMBER_GONE)) {
-            (&g_portrait_dirty)[member] = 1;
-            g_party[caster].effects |= EFFECT_INVISIBLE;
-        }
-    }
+    spell_invisibility_apply(caster);
 }
 
 #undef snd_sfx_queue

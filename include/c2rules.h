@@ -27,9 +27,12 @@ int story_mirror_kind(int slot);
 int combat_member_absorb_damage(int member, int dmg, int now);    /* 1: the member died */
 void combat_member_died(int member, int irmgarde);                  /* panel, Irmgarde's story event */
 int combat_party_all_down(void);                                    /* 1: game over */
-/* src/game/spells/boost.c: the strength and dexterity spells (spell_strength_boost, spell_dexterity_boost) */
+/* src/game/spells/boost.c: the party and member buffs (spell_party_buff, spell_invisibility, spell_strength_boost,
+   spell_dexterity_boost) */
 void spell_strength_boost_apply(int member);                         /* effect bit 12, duration, capped bonus */
 void spell_dexterity_boost_apply(int member);                        /* effect bit 13, duration, capped bonus */
+void spell_party_buff_apply(int caster);                             /* effect bit 21 on the members not gone */
+void spell_invisibility_apply(int caster);                           /* the caster invisible */
 /* src/game/spells/memtgt.c: the member target of a spell (spell_cast_on_member) */
 int spell_member_at_click(int click_x, int click_y);                /* member 0..3 whose portrait holds the click, or -1 */
 int spell_member_targetable(int spell_or_effect, int target);       /* may the member receive it? */

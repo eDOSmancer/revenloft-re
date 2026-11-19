@@ -1,0 +1,43 @@
+# pbf2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 54de2a7fa1ab, CODE.2 1da96bea5506); driver 05dc7c34b4a3
+party.0 buff caster=2 state=59a04677 lvl(3,2)=11 clock=10974 lvl(3,2)=11 clock=10974 lvl(3,2)=11 clock=10974
+party.1 invis caster=1 state=8f168abd
+party.2 buff caster=1 state=8166a174 lvl(3,1)=0 clock=68065 lvl(3,1)=0 clock=68065 lvl(3,1)=0 clock=68065 lvl(3,1)=0 clock=68065
+party.3 invis caster=3 state=9658d30c
+party.4 buff caster=0 state=90b1c3d2 lvl(3,0)=12 clock=47008 lvl(3,0)=12 clock=47008 lvl(3,0)=12 clock=47008 lvl(3,0)=12 clock=47008
+party.5 invis caster=2 state=a2944840
+party.6 buff caster=3 state=37ae7c3c lvl(3,3)=8 clock=33595 lvl(3,3)=8 clock=33595
+party.7 invis caster=1 state=b1fe2d54
+party.8 buff caster=1 state=c99c33b2 lvl(3,1)=0 clock=52669 lvl(3,1)=0 clock=52669 lvl(3,1)=0 clock=52669 lvl(3,1)=0 clock=52669
+party.9 invis caster=3 state=676aa77e
+party.10 buff caster=3 state=6de9d511 lvl(3,3)=14 clock=28040 lvl(3,3)=14 clock=28040 lvl(3,3)=14 clock=28040 lvl(3,3)=14 clock=28040
+party.11 invis caster=1 state=d7cc9655
+party.12 buff caster=2 state=0dd8ed01 lvl(3,2)=0 clock=82322 lvl(3,2)=0 clock=82322 lvl(3,2)=0 clock=82322
+party.13 invis caster=3 state=541530bd
+party.14 buff caster=2 state=6cbef8c3 lvl(3,2)=4 clock=93683 lvl(3,2)=4 clock=93683 lvl(3,2)=4 clock=93683 lvl(3,2)=4 clock=93683
+party.15 invis caster=2 state=45b5cbef
+party.16 buff caster=1 state=cb225958 lvl(3,1)=13 clock=76090 lvl(3,1)=13 clock=76090 lvl(3,1)=13 clock=76090
+party.17 invis caster=3 state=c973f1e5
+party.18 buff caster=2 state=b94605f4 lvl(3,2)=6 clock=44803
+party.19 invis caster=0 state=3e2abb4f
+party.20 buff caster=3 state=b90e4ad0 lvl(3,3)=15 clock=13609 lvl(3,3)=15 clock=13609
+party.21 invis caster=3 state=b4755383
+party.22 buff caster=1 state=29e950d7 lvl(3,1)=6 clock=18556 lvl(3,1)=6 clock=18556 lvl(3,1)=6 clock=18556 lvl(3,1)=6 clock=18556
+party.23 invis caster=3 state=38aa9ecc
+party.24 buff caster=2 state=4b7aaf13 lvl(3,2)=6 clock=35538 lvl(3,2)=6 clock=35538
+party.25 invis caster=1 state=e0d8c01e
+party.26 buff caster=0 state=5ae690d6 lvl(3,0)=11 clock=24638
+party.27 invis caster=0 state=c4fd20c7
+party.28 buff caster=3 state=7c81cc8a lvl(3,3)=4 clock=12290 lvl(3,3)=4 clock=12290 lvl(3,3)=4 clock=12290 lvl(3,3)=4 clock=12290
+party.29 invis caster=0 state=fc69a8ad
+party.30 buff caster=1 state=bc0d587c lvl(3,1)=2 clock=71780 lvl(3,1)=2 clock=71780 lvl(3,1)=2 clock=71780 lvl(3,1)=2 clock=71780
+party.31 invis caster=3 state=1b95430e
+party.32 buff caster=1 state=ac14aace lvl(3,1)=17 clock=39010 lvl(3,1)=17 clock=39010 lvl(3,1)=17 clock=39010
+party.33 invis caster=2 state=c9764296
+party.34 buff caster=1 state=b5ff19af lvl(3,1)=11 clock=20198 lvl(3,1)=11 clock=20198 lvl(3,1)=11 clock=20198
+party.35 invis caster=2 state=a3ccfcee
+party.36 buff caster=0 state=81863397 lvl(3,0)=2 clock=98296 lvl(3,0)=2 clock=98296 lvl(3,0)=2 clock=98296 lvl(3,0)=2 clock=98296
+party.37 invis caster=3 state=ca9340b1
+party.38 buff caster=3 state=24392999 lvl(3,3)=13 clock=41815 lvl(3,3)=13 clock=41815
+party.39 invis caster=1 state=b6afccd8
+party.crc=7a7a0f01
+PASSED
