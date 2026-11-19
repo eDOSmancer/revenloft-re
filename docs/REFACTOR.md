@@ -2132,7 +2132,7 @@ which stay in the assembler object (15 `s_*` labels).  `src/engine/view/raycast.
 integration run over the 3.7 position list, `vsprite`, every other test in IMPL=c); before the Watcom build the floor
 reference was compared with the original code bytes under an emulator on 4927 calls (planes, data block, port
 writes: identical).  Each routine broken once and caught (cref.csv).
-- *Not linked, and why.* `view_cast`, `view_draw_walls` (raycast.asm) and `view_draw_scaled_sprite` (ail.asm) were
+- *Not linked, and why* (linked by 3.9z, see there). `view_cast`, `view_draw_walls` (raycast.asm) and `view_draw_scaled_sprite` (ail.asm) were
   written too (C files kept outside the repository with the step's report): `view_cast` passed `cast` in IMPL=c, the
   sprite drawer matched the original on 5130 emulated calls and passed `vsprite`.  Linked, they make the IMPL=c code
   object 0x41745 bytes long: it passes 0x50000, and the linker places the data object 64 KB higher, which gate b's
@@ -2208,6 +2208,16 @@ ordinary data again.
   game's hooks (cine, mou3, mhand2, onmse2, clock1, vfix, decal; CODE.1 sys1, sys2, kbdev) register them under
   TEST_MODULAR (manifest newlink= the game's hook file): their expected files are unchanged.  `layers.py --data`:
   engine -> game code-refs 0 in both programs (CODE.2 55 data references remain: the game state of step 3.10).
+- *The three remaining C references of 3.9c, linked* (IMPL=c only; the default build is unchanged): view_cast and
+  view_draw_walls in src/engine/view/raycast.c (the draft of 3.9c: view_cast marks `g_view_cast_cells` as 3.7's
+  assembler does), view_draw_scaled_sprite in src/engine/view/sprscale.c (new cref object `sprscc`); include/c2xref.h
+  declares the globals and the assembler labels they use.  The IMPL=c code object is now 0x50000 + bytes long and the
+  linker places the data object 64 KB higher: gate b passes (data by symbol).  view_draw_walls reads an uninitialised
+  stack slot in the original (B154): the C models it as a variable that follows what the module's own routines leave
+  there and is 0 after every res_get - what the cast test pins (its fake res_get zeroes the stack below its frame);
+  cref.csv says so.  Tests: cast (view_cast, view_draw_walls), vsprite (view_draw_scaled_sprite), every other test in
+  IMPL=c; broken once each (mark_cell no-op: cast DIFF in the inview lines; the first mask at +5: cast DIFF in the walls
+  lines; the shade >> 2: vsprite DIFF).
 - *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
   those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap
   blocks without their pointers, since 3.9a).  Not covered by the perturbation: the order of objects inside one module's

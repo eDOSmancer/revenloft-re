@@ -107,4 +107,36 @@ extern long s_quad_span_du, s_quad_span_dv;        /* the shade of quad row r is
 extern unsigned long s_plane_dst, s_plane_texture;
 extern unsigned char s_plane_row_table[];          /* 128 x 6 bytes */
 
+/* the ray caster and wall drawer (raycast.asm, C reference src/engine/view/raycast.c: also view_cast, view_draw_walls)
+   and the scaled sprite drawer of ail.asm (a45680, C reference src/engine/view/sprscale.c), step 3.9z after 3.9c: the
+   globals they read and write and the local labels of the assembler modules (exported in IMPL=c) */
+extern void view_cast(void);
+extern void view_draw_walls(void);
+extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut, int depth);
+extern unsigned char g_doors_moving[];
+extern unsigned short g_level_map[];
+extern unsigned char g_pad_0005bf34[];
+extern int g_party_x, g_party_y;
+extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_b, g_ray_step_c, g_ray_max_depth, g_ray_column_base;
+extern int g_see_illusions_count;
+extern unsigned short *g_shade_table;
+extern unsigned char g_sintab_block_a_part[];
+extern long *g_sintab_block_b;
+extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;
+extern int g_sintab_table_400[];
+extern unsigned long g_view_cast_cells[];
+extern unsigned short g_view_far_shade;
+extern int g_view_scale;
+extern unsigned char g_view_scratch_c6f4[];
+extern unsigned char g_opt_sprite_dither;
+extern unsigned long s_wall_pass, s_hit_see_through, s_cast_unused_a, s_cast_cell_index, s_door_edge_lo, s_door_edge_hi;
+extern unsigned long s_door_cache_cell, s_cast_unused_b, s_run_shade_val, s_cast_last_x, s_cast_last_y, s_cast_last_facing;
+extern unsigned long s_map_cell_count;
+extern int s_sprite_row_offset, s_sprite_run_len, s_sprite_run_col;
+extern unsigned char s_scaler_saved_bytes[];        /* 128 */
+extern unsigned short s_scaler_saved_words[];       /* 128 */
+extern unsigned char s_run_mask_first, s_run_mask_mid, s_run_mask_last;
+extern unsigned char *s_sprite_scaler_table, *s_sprite_column_ptr;
+extern unsigned long s_sprite_shade_word;
+
 #endif
