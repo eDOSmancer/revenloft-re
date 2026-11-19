@@ -1,0 +1,124 @@
+# sted1 CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 1d958b5a458d
+sted.0 slot=1 race=5 cls=3,-1,-1 x=212 acts=2 -> str=10/17 abil=4,5,17,4,4 hpmax=39 sel=-1 state=9f3d4a03
+ui.sted.0 n=532 crc=0c313d41
+sted.1 slot=1 race=2 cls=0,1,-1 x=106 acts=5 -> str=12/8 abil=15,18,13,17,0 hpmax=11 sel=-1 state=ca0621cc
+ui.sted.1 n=971 crc=e8011520
+sted.2 slot=1 race=5 cls=3,-1,-1 x=180 acts=2 -> str=18/72 abil=16,12,3,11,10 hpmax=17 sel=-1 state=669ca14d
+ui.sted.2 n=532 crc=6108f02a
+sted.3 slot=0 race=2 cls=2,-1,-1 x=132 acts=1 -> str=17/13 abil=18,11,14,6,0 hpmax=14 sel=-1 state=b86a7e6e
+ui.sted.3 n=613 crc=5f1e2a04
+sted.4 slot=1 race=5 cls=0,3,-1 x=200 acts=2 -> str=18/7 abil=10,17,12,10,18 hpmax=19 sel=-1 state=0c8f07b8
+ui.sted.4 n=716 crc=f0f4d15f
+sted.5 slot=0 race=5 cls=0,-1,-1 x=146 acts=4 -> str=14/7 abil=6,17,7,15,0 hpmax=10 sel=-1 state=c05827d7
+ui.sted.5 n=850 crc=1d803807
+sted.6 slot=0 race=0 cls=0,-1,-1 x=114 acts=3 -> str=15/9 abil=14,7,8,11,0 hpmax=30 sel=-1 state=f23ac0dd
+ui.sted.6 n=771 crc=34fc279c
+sted.7 slot=1 race=4 cls=1,1,2 x=142 acts=2 -> str=18/17 abil=14,16,18,17,14 hpmax=5 sel=-1 state=94e8c39b
+ui.sted.7 n=720 crc=0f7df30e
+sted.8 slot=0 race=3 cls=0,-1,-1 x=179 acts=3 -> str=4/8 abil=13,15,3,7,17 hpmax=18 sel=-1 state=6b6e050f
+ui.sted.8 n=532 crc=fd771b46
+sted.9 slot=0 race=5 cls=0,-1,-1 x=101 acts=5 -> str=18/14 abil=13,8,7,8,98 hpmax=20 sel=-1 state=eec7666d
+ui.sted.9 n=929 crc=58df73ca
+sted.10 slot=0 race=0 cls=1,2,0 x=110 acts=2 -> str=15/13 abil=18,17,14,17,0 hpmax=17 sel=-1 state=911e5062
+ui.sted.10 n=720 crc=943f234a
+sted.11 slot=1 race=3 cls=1,1,3 x=151 acts=4 -> str=18/3 abil=9,7,13,18,15 hpmax=8 sel=-1 state=043d7d23
+ui.sted.11 n=892 crc=655e9fd0
+sted.12 slot=0 race=0 cls=4,-1,-1 x=184 acts=1 -> str=18/37 abil=18,13,5,16,11 hpmax=944 sel=-1 state=4dd9369f
+ui.sted.12 n=532 crc=4d63a467
+sted.13 slot=1 race=3 cls=1,-1,-1 x=95 acts=4 -> str=13/14 abil=9,17,13,17,0 hpmax=30 sel=-1 state=6db8ae2c
+ui.sted.13 n=850 crc=ae6308cb
+sted.14 slot=0 race=0 cls=0,-1,-1 x=196 acts=3 -> str=18/18 abil=17,15,5,4,4 hpmax=13 sel=-1 state=21479a03
+ui.sted.14 n=771 crc=ba57ef6c
+sted.15 slot=0 race=4 cls=5,4,-1 x=172 acts=3 -> str=18/39 abil=12,12,3,9,10 hpmax=55 sel=-1 state=0b010f5d
+ui.sted.15 n=544 crc=848df2fa
+sted.16 slot=0 race=3 cls=1,-1,-1 x=115 acts=1 -> str=18/18 abil=13,10,13,18,18 hpmax=10 sel=-1 state=4f1664d0
+ui.sted.16 n=613 crc=41e4958b
+sted.17 slot=0 race=1 cls=5,2,-1 x=164 acts=2 -> str=18/42 abil=14,3,14,9,12 hpmax=38 sel=-1 state=0a93f3ac
+ui.sted.17 n=544 crc=1cd9fe76
+sted.18 slot=1 race=2 cls=0,-1,-1 x=105 acts=2 -> str=9/19 abil=10,9,15,8,0 hpmax=10 sel=-1 state=de0f96d6
+ui.sted.18 n=692 crc=06639475
+sted.19 slot=0 race=4 cls=1,-1,-1 x=166 acts=5 -> str=18/35 abil=7,17,15,11,12 hpmax=14 sel=-1 state=e2efd968
+ui.sted.19 n=532 crc=34b7cc3b
+sted.20 slot=1 race=2 cls=2,-1,-1 x=139 acts=2 -> str=17/19 abil=14,18,14,8,0 hpmax=10 sel=-1 state=5a74bd43
+ui.sted.20 n=692 crc=46b12ff5
+sted.21 slot=1 race=5 cls=2,-1,-1 x=170 acts=3 -> str=18/96 abil=17,8,10,9,12 hpmax=26 sel=-1 state=6370f210
+ui.sted.21 n=532 crc=8ba2bc57
+sted.22 slot=1 race=0 cls=1,0,-1 x=115 acts=1 -> str=12/18 abil=17,11,13,17,0 hpmax=15 sel=-1 state=b590eada
+ui.sted.22 n=631 crc=db8a0395
+sted.23 slot=0 race=4 cls=0,1,-1 x=200 acts=5 -> str=12/13 abil=12,17,16,17,0 hpmax=1 sel=-1 state=0bf702bf
+ui.sted.23 n=971 crc=25269606
+sted.24 slot=1 race=3 cls=3,1,5 x=201 acts=3 -> str=18/18 abil=9,17,13,18,0 hpmax=13 sel=-1 state=2bd2759c
+ui.sted.24 n=806 crc=2aa63758
+sted.25 slot=1 race=0 cls=0,0,-1 x=183 acts=4 -> str=18/46 abil=12,4,8,7,11 hpmax=21 sel=-1 state=4eae8d01
+ui.sted.25 n=544 crc=211d4d54
+sted.26 slot=0 race=5 cls=5,-1,-1 x=122 acts=1 -> str=18/19 abil=10,8,6,16,0 hpmax=12 sel=-1 state=9c3cd0fa
+ui.sted.26 n=613 crc=c83e5782
+sted.27 slot=1 race=2 cls=5,-1,-1 x=142 acts=5 -> str=17/19 abil=16,18,3,14,0 hpmax=4 sel=-1 state=ebce4227
+ui.sted.27 n=929 crc=c35433a8
+sted.28 slot=1 race=1 cls=2,-1,-1 x=163 acts=3 -> str=18/1 abil=6,4,10,8,6 hpmax=46 sel=-1 state=6971a577
+ui.sted.28 n=532 crc=75c3c7fe
+sted.29 slot=1 race=2 cls=4,-1,-1 x=122 acts=2 -> str=17/19 abil=11,18,9,13,0 hpmax=12 sel=-1 state=7d50c7c5
+ui.sted.29 n=692 crc=df988f8f
+sted.30 slot=1 race=5 cls=4,-1,-1 x=180 acts=4 -> str=11/18 abil=12,11,4,10,3 hpmax=17 sel=-1 state=95ddfc68
+ui.sted.30 n=532 crc=2c4dd83d
+sted.31 slot=0 race=1 cls=1,-1,-1 x=138 acts=1 -> str=12/13 abil=13,5,13,17,0 hpmax=10 sel=-1 state=7febdd47
+ui.sted.31 n=613 crc=e76533f6
+sted.32 slot=0 race=4 cls=3,-1,-1 x=97 acts=4 -> str=10/3 abil=12,11,13,3,0 hpmax=16 sel=-1 state=1298cc3b
+ui.sted.32 n=850 crc=c4238654
+sted.33 slot=0 race=3 cls=1,-1,-1 x=169 acts=1 -> str=18/1 abil=9,5,14,9,17 hpmax=673 sel=-1 state=add30379
+ui.sted.33 n=532 crc=d6b9cbbd
+sted.34 slot=0 race=5 cls=2,0,3 x=203 acts=5 -> str=16/18 abil=14,8,14,11,0 hpmax=2 sel=-1 state=d3ca813e
+ui.sted.34 n=978 crc=319b077d
+sted.35 slot=0 race=3 cls=3,-1,-1 x=114 acts=1 -> str=18/18 abil=17,18,17,4,0 hpmax=10 sel=-1 state=e265bda9
+ui.sted.35 n=613 crc=7a29baa2
+sted.36 slot=1 race=3 cls=2,2,-1 x=121 acts=1 -> str=18/18 abil=16,16,14,6,15 hpmax=31 sel=-1 state=52603ccd
+ui.sted.36 n=631 crc=4bc55866
+sted.37 slot=0 race=5 cls=0,-1,-1 x=192 acts=1 -> str=8/6 abil=10,14,3,18,10 hpmax=56 sel=-1 state=99d3a238
+ui.sted.37 n=532 crc=4b48189e
+sted.38 slot=1 race=3 cls=2,-1,-1 x=187 acts=4 -> str=14/6 abil=5,18,4,12,13 hpmax=51 sel=-1 state=51efa60b
+ui.sted.38 n=532 crc=c0de4473
+sted.39 slot=0 race=3 cls=1,-1,-1 x=111 acts=2 -> str=18/18 abil=16,8,13,17,13 hpmax=12 sel=-1 state=1ce1f8cc
+ui.sted.39 n=692 crc=a576815d
+sted.40 slot=0 race=0 cls=0,0,-1 x=105 acts=1 -> str=18/18 abil=16,12,11,13,16 hpmax=36 sel=-1 state=2fb3f5b1
+ui.sted.40 n=631 crc=8a56116d
+sted.41 slot=1 race=4 cls=3,4,-1 x=197 acts=1 -> str=10/13 abil=12,18,9,9,0 hpmax=14 sel=-1 state=56f59513
+ui.sted.41 n=631 crc=3043a809
+sted.42 slot=1 race=1 cls=5,-1,-1 x=182 acts=5 -> str=5/13 abil=9,13,4,15,7 hpmax=580 sel=-1 state=cb908505
+ui.sted.42 n=532 crc=dffc6b52
+sted.43 slot=1 race=5 cls=4,-1,-1 x=154 acts=4 -> str=18/19 abil=6,17,4,14,0 hpmax=4 sel=-1 state=f3be7209
+ui.sted.43 n=850 crc=1dd6e088
+sted.44 slot=1 race=5 cls=0,-1,-1 x=151 acts=1 -> str=15/7 abil=7,8,17,18,0 hpmax=30 sel=-1 state=61dd71b9
+ui.sted.44 n=613 crc=78eedfdc
+sted.45 slot=1 race=0 cls=0,-1,-1 x=196 acts=2 -> str=18/14 abil=15,16,18,5,16 hpmax=21 sel=-1 state=ec8718aa
+ui.sted.45 n=692 crc=3ec4589d
+sted.46 slot=0 race=1 cls=4,-1,-1 x=124 acts=2 -> str=17/7 abil=7,12,4,12,0 hpmax=12 sel=-1 state=a2d72fa7
+ui.sted.46 n=692 crc=f36b5ab0
+sted.47 slot=1 race=3 cls=0,-1,-1 x=194 acts=3 -> str=18/81 abil=8,5,7,13,8 hpmax=50 sel=-1 state=9dc0c683
+ui.sted.47 n=532 crc=b9d2add0
+sted.48 slot=0 race=4 cls=1,1,1 x=108 acts=2 -> str=18/16 abil=12,10,18,17,12 hpmax=16 sel=-1 state=29d440f5
+ui.sted.48 n=720 crc=9d69a91b
+sted.49 slot=0 race=4 cls=0,-1,-1 x=144 acts=3 -> str=18/5 abil=12,7,18,9,17 hpmax=30 sel=-1 state=53749de5
+ui.sted.49 n=771 crc=37cd8470
+sted.50 slot=0 race=5 cls=4,-1,-1 x=203 acts=3 -> str=18/19 abil=10,9,9,13,0 hpmax=12 sel=-1 state=c8e39efc
+ui.sted.50 n=771 crc=5466b1b8
+sted.51 slot=1 race=1 cls=1,-1,-1 x=140 acts=3 -> str=16/8 abil=13,16,13,17,0 hpmax=3 sel=-1 state=ef913186
+ui.sted.51 n=771 crc=e2b8b5f7
+sted.52 slot=0 race=0 cls=0,-1,-1 x=97 acts=2 -> str=18/12 abil=3,4,17,5,11 hpmax=30 sel=-1 state=0146f2ac
+ui.sted.52 n=692 crc=851b7941
+sted.53 slot=0 race=5 cls=2,-1,-1 x=153 acts=4 -> str=13/13 abil=14,8,15,17,0 hpmax=10 sel=-1 state=912952d4
+ui.sted.53 n=850 crc=265800f7
+sted.54 slot=1 race=5 cls=0,1,-1 x=138 acts=1 -> str=18/19 abil=9,10,13,17,6 hpmax=15 sel=-1 state=2d823b59
+ui.sted.54 n=631 crc=64ab85e1
+sted.55 slot=1 race=4 cls=0,-1,-1 x=202 acts=4 -> str=18/17 abil=16,13,13,11,17 hpmax=9 sel=-1 state=adbcde23
+ui.sted.55 n=850 crc=9fd51153
+sted.56 slot=0 race=5 cls=3,-1,-1 x=127 acts=4 -> str=14/10 abil=6,16,15,13,0 hpmax=13 sel=-1 state=e5e11d2b
+ui.sted.56 n=850 crc=29945031
+sted.57 slot=0 race=3 cls=2,-1,-1 x=187 acts=3 -> str=18/1 abil=18,8,16,18,12 hpmax=42 sel=-1 state=b7ce0a33
+ui.sted.57 n=532 crc=5cef8585
+sted.58 slot=0 race=4 cls=0,2,0 x=136 acts=4 -> str=18/17 abil=14,15,18,8,14 hpmax=10 sel=-1 state=921cb65e
+ui.sted.58 n=892 crc=add4f5a7
+sted.59 slot=1 race=3 cls=3,0,5 x=143 acts=2 -> str=18/18 abil=13,7,17,3,4 hpmax=3 sel=-1 state=c469426a
+ui.sted.59 n=720 crc=c3e202d7
+sted.crc=aa6a8259
+ui.sted.crc=3cb0e9e2
+PASSED

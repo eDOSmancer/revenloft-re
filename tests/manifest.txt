@@ -111,6 +111,7 @@ chgen3    1     game/chargen/t_chgen3.c   link=src/core/dice.c,src/game/chargen/
 chgen4    1     game/chargen/t_chgen4.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=60
 chgen5    1     game/chargen/t_chgen5.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=60
 chgen6    1     game/chargen/t_chgen6.c   link=game/chargen/f_chgen.c,game/chargen/fchgen.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=90
+sted1     1     game/chargen/t_sted1.c    link=game/chargen/f_chgen.c,game/chargen/fchgen.c,game/chargen/stedcase.c,src/core/dice.c,src/game/chargen/chargen.c,src/app/code1/main.c stubs timeout=60
 text1     1     engine/gfx/t_text1.c    link=src/res/sprite.c,src/res/font.c,src/engine/gfx/text.c stubs
 sys1      1     engine/core/t_sys1.c     link=src/engine/core/sys.c,src/engine/gfx/picture.c,src/engine/ui/pagestack.c,src/core/strconv.c,src/res/resfile.c,src/engine/ui/msgbox.c stubs
 # mode X module a39922 / a19ca0 read back from the emulated VGA (round 3, U2)
