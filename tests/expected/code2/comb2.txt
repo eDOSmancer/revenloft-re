@@ -1,0 +1,99 @@
+# comb2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver ffa36f2d17a5
+region m1c704.data known                     1
+attackroll.r10.f0.t0 r=1 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f0.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f40.t0 r=0 d(1,20,0,0)=10 ac(2)=0 expire(2,6)
+attackroll.r10.f40.t1 r=0 d(1,20,0,0)=10 ac(2)=0 expire(2,6)
+attackroll.r10.f20.t0 r=1 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f20.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f100.t0 r=1 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f100.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f8.t0 r=1 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f8.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f28.t0 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f28.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f108.t0 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f108.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f128.t0 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.r10.f128.t1 r=0 d(1,20,0,0)=10 ac(2)=0
+attackroll.c9a0 crc=b80724fd hit=630 miss=906 expired=128
+alldown.cd44 crc=5f08ebd3 exits=19 of 259 mouse_polls_on_exit=4
+gameover.page0 polls=5 wipe_calls=96011 wipe_crc=def45351 log: render present panels(1) sfxflush showback panels(0) mark pic(4,32,593,0) frame music(11,1) present wait(18,0) mark pic(4,32,594,0) frame present wait(18,0) mark pic(4,32,593,0) frame present wait(18,0) mark pic(4,32,594,0) frame present wait(18,0) mark pic(4,32,593,0) frame present wait(18,0) mark pic(4,32,595,0) frame present wait(18,0) mark pic(4,32,596,0) frame present pic(4,32,597,0) frame curhide sfx(401) alloc(3600) free(1) curshow mark pic(4,32,598,0) frame present wait(18,0) EXIT(12)
+wipe.page0.seed1 calls=96001 crc=2a3b8ccc rand_next=15773 arena=50040ef3 alloc(3600) free(1)
+wipe.page1.seed2 calls=96001 crc=c03fe5e9 rand_next=1112 arena=72bc1e06 alloc(3600) free(1)
+dmg.s0 who=3 dmg=1 hp=15 temp=7 absorb=8 extra=0 status=1000 fx=0 last=1 until=154 story=0 dirty=01 panel=0/0 clock=100
+dmg.s1 who=2 dmg=120 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=40 last=120 until=155 story=0 dirty=10 panel=0/2 clock=101 dispel(2) npc(IRMGARDE)=-1
+dmg.s2 who=1 dmg=13 hp=26 temp=0 absorb=0 extra=0 status=0000 fx=0 last=13 until=156 story=0 dirty=01 panel=1/0 clock=102
+dmg.s3 who=3 dmg=2 hp=4 temp=0 absorb=8 extra=3 status=0800 fx=4000 last=2 until=157 story=0 dirty=01 panel=1/0 clock=103
+dmg.s4 who=1 dmg=13 hp=13 temp=0 absorb=0 extra=0 status=0000 fx=4000 last=13 until=158 story=0 dirty=01 panel=0/3 clock=104
+dmg.s37 who=2 dmg=120 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=200 last=120 until=191 story=0 dirty=10 panel=1/1 clock=137 dispel(2) npc(IRMGARDE)=-1
+dmg.s148 who=2 dmg=40 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=4000 last=40 until=302 story=6a dirty=10 panel=1/0 clock=248 dispel(2) npc(IRMGARDE)=2 qt(46)=0
+dmg.s185 who=0 dmg=13 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=8 last=13 until=339 story=6a dirty=10 panel=0/3 clock=285 dispel(0) npc(IRMGARDE)=0 qt(46)=0
+dmg.s259 who=2 dmg=40 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=40 last=40 until=413 story=6a dirty=10 panel=1/1 clock=359 dispel(2) npc(IRMGARDE)=2 qt(46)=0 render present panels(1) sfxflush showback panels(0) mark pic(4,32,593,0) frame music(11,1) present wait(18,0) mark pic(4,32,594,0) frame present wait(18,0) mark pic(4,32,593,0) frame present wait(18,0) mark pic(4,32,594,0) frame present wait(18,0) mark pic(4,32,593,0) frame present wait(18,0) mark pic(4,32,595,0) frame present wait(18,0) mark pic(4,32,596,0) frame present pic(4,32,597,0) frame curhide sfx(401) alloc(3600) free(1) curshow mark pic(4,32,598,0) frame present wait(18,0) EXIT(12)
+dmg.s296 who=2 dmg=40 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=100 last=40 until=450 story=0 dirty=10 panel=1/3 clock=396 dispel(2) npc(IRMGARDE)=-1
+dmg.s333 who=2 dmg=120 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=220 last=120 until=487 story=0 dirty=10 panel=0/0 clock=433 dispel(2) npc(IRMGARDE)=-1
+dmg.s370 who=2 dmg=8 hp=0 temp=0 absorb=0 extra=0 status=4000 fx=4000 last=8 until=524 story=0 dirty=10 panel=1/0 clock=470 dispel(2) npc(IRMGARDE)=-1
+dmg.cd44 crc=d49a1e9d dead=551 dispels=551 game_over=293 story=151 dirty=1500
+mattack.s0 type=8 dir=6 st=1 facing=45 npc(VLADISLAV)=3 d(1,20,0,0)=3 ac(1)=-3 msg[NDHGBMPBBNMIGAEGEMJPKEJEFHP swings and misses.] sfxq(109,255,0,1)
+mattack.s1 type=8 dir=7 st=2 facing=211 missile(0,45,-1,1049097,1078997)
+mattack.s2 type=11 dir=2 st=1 facing=139 npc(VLADISLAV)=-1 d(1,20,0,0)=9 ac(1)=6 expire(1,6) msg[NMIJALHMFCHAJLENIMIHJGIPOIE swings and misses.] sfxq(109,255,0,1)
+mattack.s3 type=11 dir=2 st=1 facing=284 npc(VLADISLAV)=-1 d(1,20,0,0)=11 ac(0)=6 d(8,5,8,0)=11 d(1,20,0,0)=12 d(1,20,0,0)=13 clock=1015 sfxq(201,255,0,1)
+mattack.s4 type=11 dir=2 st=1 facing=90 npc(VLADISLAV)=-1 d(1,20,0,0)=5 ac(0)=0 msg[NMIJALHMFCHAJLENIMIHJGIPOIE swings and misses.] sfxq(109,255,0,1)
+mattack.s5 type=8 dir=1 st=3 facing=188 npc(VLADISLAV)=-1 d(1,20,0,0)=11 ac(1)=-1 expire(1,6) msg[NDHGBMPBBNMIGAEGEMJPKEJEFHP swings and misses.] sfxq(109,255,0,1)
+mattack.s23 type=11 dir=0 st=0 facing=180 npc(VLADISLAV)=1 d(1,20,0,0)=9 ac(2)=6 d(3,6,2,0)=14 d(1,20,0,0)=17 d(1,20,0,0)=9 clock=1115 sfxq(201,255,0,1)
+mattack.s46 type=4 dir=4 st=0 facing=23 npc(VLADISLAV)=-1 d(1,20,0,0)=19 ac(0)=4 d(1,2,7,0)=13 clock=1230 sfxq(203,255,0,1)
+mattack.s69 type=11 dir=2 st=1 facing=110 npc(VLADISLAV)=-1 d(1,20,0,0)=2 ac(0)=1 d(4,8,5,0)=8 d(1,20,0,0)=14 clock=1345 sfxq(201,255,0,1)
+mattack.s92 type=11 dir=5 st=3 facing=135 npc(VLADISLAV)=-1 d(1,20,0,0)=3 ac(0)=5 d(5,7,3,0)=7 d(1,20,0,0)=16 clock=1460 sfxq(201,255,0,1)
+mattack.s115 type=f dir=5 st=3 facing=90 d(1,20,0,0)=20 d(1,20,0,0)=20 d(1,20,0,0)=19 d(1,20,0,0)=2 clock=1575 dispel(3) npc(IRMGARDE)=-1 sfxq(204,255,0,1)
+mattack.s138 type=11 dir=7 st=2 facing=315
+mattack.s161 type=3 dir=5 st=2 facing=275
+mattack.s184 type=12 dir=7 st=0 facing=180 npc(VLADISLAV)=-1 d(1,20,0,0)=3 ac(0)=7 d(3,4,3,0)=10 clock=1920 sfxq(204,255,0,1)
+mattack.d550 crc=76489212 miss=278 hit_sfx=947 rolls=1225 strength=58 msg=81 ring=80 missile=127 dispel=308 exit=15 counter2d6=123 vlad=1089 sfx109=303 silent=123 type15=136
+dmon.s0 type=12 mode=0 dmg=15 hp=-2 rec=9b8bc3ee host(12)=1 qs(20) sfxq(100,255,0,1) seed(840) slot(0,0)=-1 msg[ gains a level.] d(1,4,0,0)=3 slot(0,1)=-1 msg[ gains a level.] d(1,10,0,0)=5 slot(0,1)=-1 msg[ gains a level.] d(1,4,0,0)=2 slot(0,2)=-1 msg[ gains a level.] d(1,8,0,0)=3 slot(0,3)=-1 msg[ gains a level.] d(1,10,0,0)=2 slot(0,3)=-1 msg[ gains a level.] d(1,10,0,0)=3
+dmon.s1 type=9 mode=0 dmg=15 hp=2 rec=fa92e9b6 host(9)=1 sfxq(202,255,0,1)
+dmon.s2 type=f mode=0 dmg=16 hp=25 rec=87fb636e host(f)=1 sfxq(202,255,0,1)
+dmon.s3 type=9 mode=1 dmg=28 hp=-26 rec=6ef2a0b6 host(9)=0 drop(6e,88,0,512,256,1,0) drop(78,87,0,512,256,1,0) drop(82,e9,0,512,256,1,0) drop(8c,74,0,512,256,1,0) sfxq(100,255,0,1) seed(840) seed(840)
+dmon.s4 type=8 mode=1 dmg=17 hp=7 rec=b5440936 host(8)=1 sfxq(202,255,0,1)
+dmon.s5 type=8 mode=1 dmg=22 hp=19 rec=de9524ab host(8)=0 sfxq(201,255,0,1)
+dmon.s17 type=50 mode=0 dmg=1 hp=10 rec=a06eeedb host(50)=0 sfxq(200,255,0,1)
+dmon.s34 type=50 mode=0 dmg=26 hp=-20 rec=d04a97f6 host(50)=1 qs(43) sfxq(100,255,0,1)
+dmon.s51 type=8 mode=0 dmg=13 hp=10 rec=02acf730 host(8)=1 sfxq(201,255,0,1)
+dmon.s68 type=30 mode=0 dmg=2 hp=3 rec=c4347352 host(30)=1 sfxq(200,255,0,1)
+dmon.s85 type=9 mode=0 dmg=24 hp=-4 rec=0c03449e host(9)=0 drop(6e,88,0,512,256,1,0) drop(78,87,0,512,256,1,0) drop(82,e9,0,512,256,1,0) drop(8c,74,0,512,256,1,0) sfxq(100,255,0,1)
+dmon.s102 type=f mode=1 dmg=28 hp=9 rec=d04ead71 host(f)=0 sfxq(201,255,0,1)
+dmon.s119 type=21 mode=0 dmg=21 hp=-17 rec=56c270df host(21)=1 qs(b0) sfxq(100,255,0,1)
+dmon.s136 type=50 mode=1 dmg=14 hp=2 rec=f0561fef host(50)=1 sfxq(202,255,0,1)
+dmon.s153 type=f mode=1 dmg=14 hp=18 rec=54bdd9c9 host(f)=1 sfxq(202,255,0,1)
+dmon.s170 type=30 mode=0 dmg=19 hp=-14 rec=327c8fb8 host(30)=1 sfxq(100,255,0,1) seed(840) seed(840) seed(840)
+dmon.s187 type=21 mode=1 dmg=24 hp=-10 rec=4e4993c8 host(21)=0 qs(b0) sfxq(100,255,0,1)
+dmon.s204 type=18 mode=0 dmg=3 hp=6 rec=9b5745d8 host(18)=0 sfxq(200,255,0,1)
+dmon.s221 type=9 mode=1 dmg=29 hp=-8 rec=94f6924b host(9)=0 drop(6e,88,0,512,256,1,0) drop(78,87,0,512,256,1,0) drop(82,e9,0,512,256,1,0) drop(8c,74,0,512,256,1,0) sfxq(100,255,0,1) seed(840) seed(840) seed(840)
+dmon.s238 type=5 mode=1 dmg=22 hp=-2 rec=4be76f64 host(5)=1 sfxq(100,255,0,1) seed(840)
+dmon.s255 type=f mode=0 dmg=29 hp=14 rec=16085a52 host(f)=0 sfxq(202,255,0,1)
+dmon.s272 type=5 mode=1 dmg=28 hp=-14 rec=1da9650b host(5)=1 sfxq(100,255,0,1) seed(840) seed(840)
+dmon.s289 type=18 mode=1 dmg=27 hp=-14 rec=97f7d14f host(18)=0 qt(3b)=0 sfxq(103,255,0,1) seed(840)
+dmon.e1c4 crc=e3cdd375 dead=627 q18=20 drops=71 story=71 alive_sfx=853 type8=244
+pattack.s0 who=2 hand=1 wpn=74 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(2,1,0,18)
+pattack.s1 who=1 hand=1 wpn=74 tgt=5 r=0 ready=11 last=13 enc(1)=2 d(1,20,0,0)=6 msg[HeroB swings at LIIBLIJMCMPIKHAHHJAJLONFCNC and misses.] sfxq(109,255,1,1) cool(1,1,0,18)
+pattack.s2 who=1 hand=1 wpn=74 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(1,1,0,18)
+pattack.s3 who=3 hand=1 wpn=127 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(3,1,0,18)
+pattack.s4 who=0 hand=0 wpn=131 tgt=2 r=1 ready=2013 last=15 enc(0)=1 d(1,20,0,0)=16 has(0,1)=1 d(3,8,3,0)=15 sfxq(309,255,0,0) host(17)=1 sfxq(100,255,0,1) slot(0,0)=-1 msg[HeroA gains a level.] d(1,4,0,0)=4 slot(0,3)=-1 msg[HeroD gains a level.] d(1,4,0,0)=9 clock=2004 cool(0,0,0,18)
+pattack.s5 who=0 hand=0 wpn=240 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(0,0,0,36)
+pattack.s6 who=3 hand=0 wpn=130 tgt=1 r=0 ready=11 last=13 enc(3)=1 d(1,20,0,0)=2 msg[HeroD swings at IIKBBCFNJCAJOCGMNHALLFEELHD and misses.] sfxq(109,255,1,1) cool(3,0,0,18)
+pattack.s7 who=0 hand=0 wpn=126 tgt=0 r=0 ready=11 last=13 enc(0)=3 d(1,20,0,0)=1 msg[HeroA swings at ILKKAOLJBMKNKHBFEMKKGCHFBPJ and misses.] sfxq(109,255,1,1) cool(0,0,0,18)
+pattack.s29 who=0 hand=1 wpn=121 tgt=0 r=1 ready=2038 last=12 enc(0)=1 d(1,20,0,0)=7 d(1,7,2,4)=12 host(17)=0 sfxq(204,255,0,1) clock=2029 cool(0,1,0,18)
+pattack.s58 who=0 hand=1 wpn=127 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(0,1,0,18)
+pattack.s87 who=2 hand=1 wpn=74 tgt=4 r=1 ready=2096 last=4 enc(2)=0 d(1,20,0,0)=20 has(2,1)=1 d(3,5,3,6)=4 host(2b)=0 sfxq(200,255,0,1) clock=2087 cool(2,1,0,18)
+pattack.s116 who=2 hand=0 wpn=128 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(2,0,0,18)
+pattack.s145 who=2 hand=0 wpn=132 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(2,0,0,18)
+pattack.s174 who=2 hand=0 wpn=126 tgt=3 r=1 ready=2183 last=6 enc(2)=3 d(1,20,0,0)=20 d(1,4,0,0)=6 host(29)=1 sfxq(201,255,0,1) clock=2174 cool(2,0,0,18)
+pattack.s203 who=3 hand=1 wpn=129 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(3,1,0,18)
+pattack.s232 who=0 hand=0 wpn=130 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(0,0,0,18)
+pattack.s261 who=2 hand=0 wpn=129 tgt=-1 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(2,0,0,18)
+pattack.s290 who=2 hand=1 wpn=74 tgt=3 r=0 ready=11 last=13 enc(2)=2 d(1,20,0,0)=12 msg[HeroC swings at KKLGMNCGFNCKAFDMCAJDNCDCPMO and misses.] sfxq(109,255,1,1) cool(2,1,0,18)
+pattack.s319 who=2 hand=1 wpn=131 tgt=3 r=1 ready=2328 last=9 enc(2)=0 d(1,20,0,0)=25 d(3,8,3,0)=9 sfxq(309,255,0,0) host(17)=0 sfxq(204,255,0,1) clock=2319 cool(2,1,0,18)
+pattack.s348 who=1 hand=0 wpn=57 tgt=2 r=0 ready=11 last=13 enc(1)=2 d(1,20,0,0)=19 msg[HeroB swings at LIIBLIJMCMPIKHAHHJAJLONFCNC and misses.] sfxq(109,255,1,1) cool(1,0,0,27)
+pattack.s377 who=2 hand=0 wpn=-1 tgt=5 r=0 ready=11 last=13 sfxq(109,255,1,1) cool(2,0,0,18)
+pattack.e5f0 crc=122a8e16 hit=472 miss_msg=352 picked=873 weapon7e_86=1030 staff4a=329 sfx109=1328 silent=0
+property failures                            0
+PASSED
