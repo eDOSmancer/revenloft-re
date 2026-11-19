@@ -12,11 +12,11 @@ lzss      1,2   res/x86/t_lzss.c     link=src/res/x86/lzss.asm
 pal       1,2   engine/gfx/t_pal.c      link=src/engine/gfx/palette.c stubs
 sndq      1,2   engine/audio/t_sndq.c     link=src/engine/audio/sfx.c,src/engine/audio/music.c stubs
 # interrupt level (docs/REFACTOR.md, 5.8)
-irq       1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c
-irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=int
+irq       1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm
+irqint    1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=int
 mcb       1,2   engine/gfx/x86/t_mcb.c      link=fix/fire_mcb.asm,src/engine/gfx/x86/misc.asm,src/platform/dos/mouse_cb.asm stubs
-irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
-irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c args=hw slow timeout=40
+irqauto   1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=auto pre=AUTOTYPE_-w_1_-p_0.4_a_s_d_up_f9_space_p slow
+irqhw     1,2   platform/dos/t_irq.c      link=hw.c,fix/adj_irq.asm,src/platform/dos/irq.c,fix/bsstail.asm args=hw slow timeout=40
 onkey     1,2   engine/input/t_onkey.c    link=fix/adj_irq.asm,src/platform/dos/irq.c,src/engine/input/hwevent.c modular-only
 onmse1    1     engine/gfx/t_onmse1.c     link=src/engine/input/mouse.c,src/engine/gfx/cursor.c stubs modular-only
 onmse2    2     engine/input/t_onmse2.c   link=src/engine/core/clock.c,src/engine/input/mouse.c,src/engine/gfx/cursor.c,src/game/ui/movepanel.c stubs modular-only
