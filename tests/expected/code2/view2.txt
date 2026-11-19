@@ -1,0 +1,164 @@
+# view2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver b642d0e278a7
+region m3ac80.data                           1
+region m3ac80.bss                            1
+region m2c0c0.data                           1
+region m2c0c0.bss                            1
+pred.0 crc=d5aa3bc3 n=4 true: 52 6e 71 91
+pred.1 crc=6047794a n=39 true: (all below 0x22 and 0x50)
+pred.2 crc=656babfb n=5 true: 48 49 4a 4d 4f
+pred.3 crc=937aba22 n=8 true: 3c 3d 3e 3f 40 41 42 43
+talk.f48=0 f35=0 f36=0 crc=604d52da true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=0 f35=0 f36=0 t3a=0 t3b=0 t3c=0 big=0,0
+talk.f48=0 f35=0 f36=1 crc=3ad581bf true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3c 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=0 f35=0 f36=1 t3a=0 t3b=0 t3c=1 big=0,0
+talk.f48=0 f35=1 f36=0 crc=d15c667a true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3b 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=0 f35=1 f36=0 t3a=0 t3b=1 t3c=0 big=0,0
+talk.f48=0 f35=1 f36=1 crc=8bc4b51f true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3b 3c 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=0 f35=1 f36=1 t3a=0 t3b=1 t3c=1 big=0,0
+talk.f48=1 f35=0 f36=0 crc=604d52da true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=1 f35=0 f36=0 t3a=0 t3b=0 t3c=0 big=0,0
+talk.f48=1 f35=0 f36=1 crc=604d52da true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=1 f35=0 f36=1 t3a=0 t3b=0 t3c=0 big=0,0
+talk.f48=1 f35=1 f36=0 crc=604d52da true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=1 f35=1 f36=0 t3a=0 t3b=0 t3c=0 big=0,0
+talk.f48=1 f35=1 f36=1 crc=604d52da true: 22 23 24 25 26 27 28 29 2a 2b 2c 2d 2e 2f 30 31 32 33 34 35 36 37 38 39 3d 3e 3f 40 41 42 43 44 45 46 52
+talk.f48=1 f35=1 f36=1 t3a=0 t3b=0 t3c=0 big=0,0
+label crc=9aba4c20 -9:132 -6:132 -3:132 0:132 3:132 6:132 9:132 12:132 15:132 18:133 21:133 24:133 27:133 30:133 33:134 36:134 39:134 big=2179
+light.s0 calls=40 crc=ab0a1379
+light.s1 calls=25 crc=4db0df7b
+light.s2 calls=40 crc=912c690c
+light.s3 calls=25 crc=92a18309
+light.s4 calls=40 crc=dae67127
+light.s5 calls=25 crc=49ef217e
+light.s6 calls=40 crc=9e2a513a
+light.s7 calls=25 crc=86ea37d5
+light.s8 calls=40 crc=3eb16c07
+light.s9 calls=25 crc=e4231942
+light.s10 calls=40 crc=b2499c02
+light.s11 calls=25 crc=d2f7ef79
+light.s16 calls=40 crc=8c491afb
+light.s24 calls=40 crc=2ad370ea
+light.s32 calls=40 crc=78bab957
+pick.s0 k=0 t=2 nf=16 st=1 face=1 type=9 facing=187 param3=2713 f0=202 -> h=71
+pick.s1 k=1 t=12 nf=1 st=0 face=2 type=2c facing=302 param3=1042 f0=354 -> h=28
+pick.s2 k=0 t=25 nf=1 st=3 face=3 type=4e facing=72 param3=2840 f0=145 -> h=44
+pick.s3 k=1 t=38 nf=2 st=1 face=3 type=11 facing=186 param3=2333 f0=209 -> h=2
+pick.s4 k=0 t=5 nf=8 st=0 face=4 type=21 facing=347 param3=617 f0=94 -> h=42
+pick.s5 k=1 t=0 nf=8 st=3 face=5 type=16 facing=327 param3=156 f0=152 -> h=74
+pick.s6 k=0 t=2 nf=8 st=2 face=5 type=19 facing=82 param3=2550 f0=304 -> h=27
+pick.s7 k=1 t=15 nf=1 st=0 face=6 type=1b facing=212 param3=2043 f0=112 -> h=47
+pick.s8 k=0 t=28 nf=2 st=3 face=7 type=1e facing=326 param3=2677 f0=263 -> h=100
+pick.s9 k=1 t=41 nf=4 st=2 face=7 type=21 facing=50 param3=1320 f0=152 -> h=67
+pick.s10 k=0 t=0 nf=8 st=0 face=0 type=21 facing=323 param3=1936 f0=64 -> h=19
+pick.s11 k=1 t=22 nf=4 st=3 face=1 type=26 facing=206 param3=2893 f0=270 -> h=57
+pick.s12 k=1 t=35 nf=1 st=2 face=1 type=48 facing=336 param3=2386 f0=62 -> h=9
+pick.s13 k=0 t=2 nf=1 st=0 face=2 type=21 facing=184 param3=265 f0=162 -> h=74
+pick.s14 k=1 t=15 nf=2 st=3 face=3 type=21 facing=97 param3=882 f0=74 -> h=25
+pick.s15 k=0 t=1 nf=4 st=2 face=3 type=50 facing=231 param3=2007 f0=53 -> h=38
+pick.s16 k=1 t=41 nf=8 st=0 face=4 type=52 facing=346 param3=1500 f0=221 -> h=58
+pick.s17 k=0 t=25 nf=8 st=3 face=5 type=21 facing=214 param3=2111 f0=171 -> h=12
+pick.s18 k=1 t=38 nf=16 st=2 face=5 type=58 facing=230 param3=1627 f0=164 -> h=32
+pick.s19 k=0 t=6 nf=2 st=0 face=6 type=21 facing=161 param3=1584 f0=132 -> h=16
+pick.s20 k=1 t=1 nf=2 st=3 face=7 type=1d facing=11 param3=614 f0=107 -> h=2
+pick.s21 k=0 t=31 nf=8 st=2 face=7 type=21 facing=4 param3=1057 f0=93 -> h=15
+pick.s22 k=1 t=29 nf=8 st=0 face=0 type=22 facing=240 param3=1337 f0=307 -> h=14
+pick.s23 k=0 t=42 nf=8 st=3 face=1 type=25 facing=266 param3=831 f0=114 -> h=30
+pick.s700 k=1 t=0 nf=4 st=1 face=6 type=3d facing=344 param3=1244 f0=115 -> h=66
+pick.s1400 k=1 t=1 nf=4 st=0 face=2 type=32 facing=141 param3=346 f0=11 -> h=17
+pick.s2100 k=0 t=2 nf=16 st=0 face=7 type=46 facing=193 param3=613 f0=284 -> h=4
+pick.s2800 k=0 t=0 nf=16 st=3 face=3 type=1b facing=350 param3=2044 f0=181 -> h=61
+pick.s3500 k=1 t=1 nf=2 st=3 face=7 type=f facing=43 param3=2311 f0=77 -> h=49
+pick.s4200 k=1 t=2 nf=1 st=2 face=4 type=24 facing=199 param3=841 f0=350 -> h=5
+pick.s4900 k=0 t=0 nf=16 st=2 face=0 type=18 facing=12 param3=2844 f0=247 -> h=101
+pick.s5600 k=1 t=1 nf=8 st=1 face=4 type=4d facing=49 param3=1375 f0=144 -> h=87
+pick.crc cases=6000 crc=37fc17ff
+pick.base k=0 h=1010
+pick.base k=1 h=1009
+cursor.s0 ui=3 page=1 n=1 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s1 ui=0 page=0 n=2 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s2 ui=0 page=1 n=4 at(0,0)=0 (17,23)=0 (34,46)=2 (51,69)=0
+cursor.s3 ui=0 page=1 n=5 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s4 ui=0 page=1 n=6 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s5 ui=0 page=1 n=0 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s6 ui=0 page=1 n=0 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s7 ui=0 page=1 n=3 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s8 ui=0 page=1 n=4 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.s9 ui=0 page=1 n=4 at(0,0)=0 (17,23)=0 (34,46)=0 (51,69)=0
+cursor.crc 6e88a93b results 0/1/2 = 14043 33 324
+cursor.hostile dist=0 -> 0
+cursor.hostile dist=7cff -> 0
+cursor.hostile dist=7d00 -> 0
+cursor.hostile dist=7fc7 -> 1
+cursor.hostile dist=7fc8 -> 1
+cursor.hostile dist=7fc9 -> 1
+cursor.hostile dist=8000 -> 1
+cursor.hostile dist=ffff -> 1
+nearest.s0 n=0 -> 15
+nearest.s1 n=1 -> 15
+nearest.s2 n=0 -> 15
+nearest.s3 n=7 -> 3
+nearest.s4 n=7 -> 2
+nearest.s5 n=6 -> 2
+nearest.s6 n=5 -> 11
+nearest.s7 n=4 -> 13
+nearest.crc db1cc140 histogram 2 8 14 20 24 24 14 8 20 12 10 11 5 10 11 107
+nearest.off 37fff -> 3
+nearest.off 38000 -> 4
+nearest.off 38001 -> 4
+nearest.off efffff -> 15
+nearest.off f8000 -> 15
+nearest.off 2ffff -> 3
+nearest.none -> 15
+hits.crc 814f8b98 hits=3904 inhostile.crc 6ba19d7d hits=1928
+hits.edge.0 hits=11111111111100 hostile=11111111000000
+hits.edge.1 hits=11111111111100 hostile=11111111000000
+hits.low edge rows: 0 1 1
+hits.skip 0 1 1
+hits.dead 0 0
+near.p0 x offset ffff705f -> 0
+near.p0 x offset ffff7060 -> 1
+near.p0 x offset ffff7061 -> 1
+near.p0 x offset 0 -> 1
+near.p0 x offset 8f9f -> 1
+near.p0 x offset 8fa0 -> 1
+near.p0 x offset 8fa1 -> 0
+near.crc ba1b39ae hits=50
+near.swap 1 0
+gate.crc 83e15b84 hits=106
+gate.axes (y=5,x=3)=1 (y=3,x=5)=0
+gate.empty 0
+step.m0 dist=0 crc=5b377094
+step.m0 dist=1 crc=5b377094
+step.m0 dist=8000 crc=e087376f
+step.m0 dist=afff crc=5d7fad25
+step.m0 dist=b000 crc=5d7fad25
+step.m0 dist=ffff crc=5d7fad25
+step.m0 dist=10000 crc=157db78c
+step.m0 dist=18000 crc=0d2a6cb1
+step.m0 dist=7fff0000 crc=def358ae
+step.m0 dist=30000 crc=53f75f9e
+step.m0 dist=ffffffff crc=5b377094
+step.m0 dist=ffff8000 crc=6ee09c6e
+step.m0 dist=ffff0000 crc=2c5462ee
+step.m0 dist=fffe7fff crc=935455b5
+step.m0 total crc=fbd8d6f3 cases=15120 untouched=0
+step.m1 dist=0 crc=92844ac9
+step.m1 total crc=e1dd5011 cases=42000 untouched=26264
+step.unit ang=0 px=65535 py=0
+step.unit ang=45 px=46260 py=-46260
+step.unit ang=90 px=0 py=-65535
+step.unit ang=135 px=-46260 py=-46260
+step.unit ang=180 px=-65535 py=0
+step.unit ang=225 px=-46260 py=46260
+step.unit ang=270 px=0 py=65535
+step.unit ang=315 px=46260 py=46260
+step.fixed ang=7 px=65536 py=0
+step.fixed ang=52 px=65536 py=-65536
+step.fixed ang=97 px=0 py=-65536
+step.fixed ang=142 px=-65536 py=-65536
+step.fixed ang=187 px=-65536 py=0
+step.fixed ang=232 px=-65536 py=65536
+step.fixed ang=277 px=0 py=65536
+step.fixed ang=322 px=65536 py=65536
+property failures                            0
+PASSED
