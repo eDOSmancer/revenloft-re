@@ -592,6 +592,7 @@ extern unsigned char g_portrait_dirty, g_spellpanel_open; /* STANDIN: scalar dec
 extern char g_click_boxes[];
 
 #define g_click_boxes ((short (*)[4])g_click_boxes)
+#include "c2rules.h"
 /* Asks which member should receive a spell (click on a portrait; the right button cancels) and applies it. `spell_or_effect` is the effect
    bit number (index of effect_timer) for a timed buff and the spell number for a cure; `effect_mask` is the effect bit to set (-1 for a
    cure). A click is valid depending on the spell: raise dead needs a member who is not gone, the cures for paralysis / poison / disease
@@ -627,39 +628,16 @@ int spell_cast_on_member(int effect_mask, int spell_or_effect, int anim, int dur
             result = 0;
             done = 1;
         } else {
-            click_x = (*(struct mouse_pos_view *)&g_mouse).x;
-            click_y = (*(struct mouse_pos_view *)&g_mouse).y;
-            for (box = 4; box <= 16; box += 4) {
-                if (click_x >= g_click_boxes[box][0] && click_x <= g_click_boxes[box][2] && click_y >= g_click_boxes[box][1] && click_y <= g_click_boxes[box][3]) {
-                    target = box / 4 - 1;
-                    if (spell_or_effect == SPELL_RAISE_DEAD) {
-                        if (PARTY_BASE[target].status & MEMBER_GONE) break;
-                    } else if (spell_or_effect == SPELL_REMOVE_PARALYSIS) {
-                        if (!(PARTY_BASE[target].status & MEMBER_PARALYSED)) break;
-                    } else if (spell_or_effect == SPELL_NEUTRALIZE_POISON) {
-                        if (!(PARTY_BASE[target].status & MEMBER_POISONED)) break;
-                    } else if (spell_or_effect == SPELL_SLOW_POISON) {
-                        if (!(PARTY_BASE[target].status & MEMBER_POISONED)) break;
-                    } else if (spell_or_effect == SPELL_CURE_DISEASE) {
-                        if (!(PARTY_BASE[target].status & MEMBER_DISEASED)) break;
-                    } else if (PARTY_BASE[target].status >= MEMBER_DEAD) break;
-                    if (sound >= 0) snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
-                    if (anim >= 0) {
-                        spell_play_fx(target, anim, 0);
-                        if (!is_cure) {
-                            PARTY_BASE[target].effects |= effect_mask;
-                            if (duration) PARTY_BASE[target].effect_timer[spell_or_effect] = clock_game_ticks() + duration * tick_unit;
-                            if (effect_mask == EFFECT_STONESKIN) PARTY_BASE[target].unk_1f2 += dice_roll(1, 4, 0, party_class_level(CLASS_MAGE, caster) / 2);
-                            if (effect_mask == 0x800) PARTY_BASE[target].absorb_extra += dice_roll(1, 8, 0, 0);
-                        } else result = spell_apply_cure(spell_or_effect, target, caster);
-                    } else result = spell_apply_cure(spell_or_effect, target, caster);
-                    if (spell_or_effect == 0) {
-                        PARTY_BASE[target].effect_timer[0] = 0;
-                        PARTY_BASE[target].armour_absorb = party_class_level(CLASS_MAGE, target) + 8;
-                    }
-                    done = 1;
-                    break;
-                }
+            target = spell_member_at_click((*(struct mouse_pos_view *)&g_mouse).x, (*(struct mouse_pos_view *)&g_mouse).y);
+            if (target != -1 && spell_member_targetable(spell_or_effect, target)) {
+                if (sound >= 0) snd_sfx_queue(g_snd_base_combat + sound, 0xff, 0, 1);
+                if (anim >= 0) {
+                    spell_play_fx(target, anim, 0);
+                    if (!is_cure) spell_member_effect_apply(effect_mask, spell_or_effect, duration, caster, tick_unit, target);
+                    else result = spell_apply_cure(spell_or_effect, target, caster);
+                } else result = spell_apply_cure(spell_or_effect, target, caster);
+                spell_member_cast_end(spell_or_effect, target);
+                done = 1;
             }
         }
     }

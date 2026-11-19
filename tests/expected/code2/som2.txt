@@ -1,0 +1,43 @@
+# som2 CODE.2: expected output of a modular-only test, written from the modular build (CODE.1 54de2a7fa1ab, CODE.2 11b97fc93ff2); driver bd2ea09da72b
+som.0 spell=5 mask=200000 clicks=2 -> 0 state=0d5cb7e4
+som.1 spell=100 mask=200000 clicks=3 -> 0 state=14e5b9ee
+som.2 spell=104 mask=800 clicks=1 -> 0 state=2c91be36
+som.3 spell=4 mask=800 clicks=2 -> 0 state=cf6c0471
+som.4 spell=113 mask=10 clicks=4 -> 1 state=68a0d0b8
+som.5 spell=100 mask=200000 clicks=1 -> 0 state=721528e5
+som.6 spell=18 mask=800 clicks=4 -> 1 state=ed70291e clock=65960 d(1,8,0,0)=8
+som.7 spell=93 mask=40 clicks=3 -> 1 state=615bd760 lvl(4,2)=4 d(1,4,0,2)=3
+som.8 spell=7 mask=1 clicks=2 -> 0 state=c773b4ce
+som.9 spell=12 mask=200000 clicks=3 -> 1 state=d9b39680 clock=44919
+som.10 spell=4 mask=40 clicks=1 -> 0 state=544e96be
+som.11 spell=123 mask=10 clicks=3 -> 1 state=466d8d94
+som.12 spell=21 mask=1 clicks=2 -> 0 state=4a7a14ce
+som.13 spell=123 mask=1 clicks=4 -> 1 state=75f2f8aa
+som.14 spell=0 mask=10 clicks=2 -> 0 state=7c7434de
+som.15 spell=21 mask=10 clicks=2 -> 1 state=a6b254ae
+som.16 spell=12 mask=1 clicks=3 -> 1 state=eb8f16cc clock=71625
+som.17 spell=1 mask=800 clicks=2 -> 1 state=12c6f288 clock=70019 d(1,8,0,0)=6
+som.18 spell=25 mask=200000 clicks=1 -> 0 state=5b036c78
+som.19 spell=21 mask=800 clicks=4 -> 1 state=c1eddb2d clock=18243 d(1,8,0,0)=6
+som.20 spell=10 mask=10 clicks=4 -> 1 state=63cb3719 clock=47030
+som.21 spell=104 mask=40 clicks=4 -> 1 state=efd74c7e lvl(4,3)=2 d(1,4,0,1)=8
+som.22 spell=123 mask=10 clicks=2 -> 1 state=695c226b
+som.23 spell=2 mask=800 clicks=1 -> 0 state=5519dc18
+som.24 spell=100 mask=1 clicks=1 -> 0 state=98547043
+som.25 spell=25 mask=800 clicks=2 -> 1 state=2c0ce0bc clock=921 d(1,8,0,0)=2
+som.26 spell=5 mask=10 clicks=3 -> 0 state=42be688e
+som.27 spell=25 mask=10 clicks=1 -> 0 state=f1622693
+som.28 spell=100 mask=1 clicks=4 -> 0 state=304aec84
+som.29 spell=93 mask=40 clicks=3 -> 0 state=6b3f2b9a
+som.30 spell=4 mask=200000 clicks=2 -> 0 state=108703c3
+som.31 spell=13 mask=200000 clicks=1 -> 0 state=016b9253
+som.32 spell=7 mask=1 clicks=1 -> 0 state=0cfdb3e4
+som.33 spell=104 mask=800 clicks=3 -> 0 state=30132e84
+som.34 spell=11 mask=800 clicks=1 -> 0 state=5ccae111
+som.35 spell=93 mask=800 clicks=1 -> 0 state=01005c0f
+som.36 spell=2 mask=200000 clicks=4 -> 0 state=b38bd242
+som.37 spell=123 mask=1 clicks=1 -> 0 state=06f79d38
+som.38 spell=113 mask=800 clicks=3 -> 0 state=f6d2d6df
+som.39 spell=8 mask=1 clicks=2 -> 1 state=7d8f8ef2
+som.crc=1da531a3
+PASSED

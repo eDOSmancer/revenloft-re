@@ -30,5 +30,10 @@ int combat_party_all_down(void);                                    /* 1: game o
 /* src/game/spells/boost.c: the strength and dexterity spells (spell_strength_boost, spell_dexterity_boost) */
 void spell_strength_boost_apply(int member);                         /* effect bit 12, duration, capped bonus */
 void spell_dexterity_boost_apply(int member);                        /* effect bit 13, duration, capped bonus */
+/* src/game/spells/memtgt.c: the member target of a spell (spell_cast_on_member) */
+int spell_member_at_click(int click_x, int click_y);                /* member 0..3 whose portrait holds the click, or -1 */
+int spell_member_targetable(int spell_or_effect, int target);       /* may the member receive it? */
+void spell_member_effect_apply(int effect_mask, int spell_or_effect, int duration, int caster, int tick_unit, int target);
+void spell_member_cast_end(int spell_or_effect, int target);        /* effect 0 (Armour): its absorption */
 
 #endif
