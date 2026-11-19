@@ -3,11 +3,11 @@
 # Relocated references (a symbol + a constant offset) need no line: gate b compares them by the symbol + offset they
 # resolve to.  One pair per line, `[CODE1:|CODE2:]FIRST SECOND DEFECT  # note`, names new or original, in name order of
 # FIRST.  Docs: docs/REFACTOR.md 5.4, docs/refactor/phase3-rules.md section 4.
-CODE1:g_kbd_held_keys g_frame_mark_tick B158   # kbd_held_add stores behind the 24-byte list
+CODE1:g_kbd_held_keys g_frame_mark_tick B163   # kbd_held_add stores behind the 24-byte list
 CODE1:g_lzss_sprite_mode g_kbd_held_keys B098   # kbd_held_remove reads the last held key as g_lzss_sprite_mode[count]
-CODE2:g_encumbrance_limits g_cannot_find B157   # party_max_carry / party_encumbrance_level: rows past the 22-row table
-CODE2:g_encumbrance_limits g_drop_member_prompt B157   # (the same, the module after the next)
+CODE2:g_encumbrance_limits g_cannot_find B162   # party_max_carry / party_encumbrance_level: rows past the 22-row table
+CODE2:g_encumbrance_limits g_drop_member_prompt B162   # (the same, the module after the next)
 CODE2:g_item_charges g_con_hp_bonus B149       # save_write / save_read copy 15 bytes of the 14-byte charge table
-CODE2:g_kbd_held_keys g_dos_find_buf B158      # kbd_held_add stores behind the 12-byte list
+CODE2:g_kbd_held_keys g_dos_find_buf B163      # kbd_held_add stores behind the 12-byte list
 CODE2:g_lzss_sprite_mode g_kbd_held_keys B098   # kbd_held_remove reads the last held key as g_lzss_sprite_mode[count]
-CODE2:g_sintab_block_a_part g_level B155        # view_draw_walls: the plane mask of a run longer than 8 columns
+CODE2:g_sintab_block_a_part g_level B161        # view_draw_walls: the plane mask of a run longer than 8 columns

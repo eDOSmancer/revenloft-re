@@ -1,7 +1,7 @@
 /* c2xref.h: the assembler routines of CODE.2 that have a C reference implementation (docs/refactor/phase3-rules.md
    section 8; docs/refactor/cref.csv), with the calling convention of each, and what the C references use of the
    assembler modules.  Included by the C reference files only (src/res/lzss.c, src/platform/dos/vga_modex.c,
-   src/engine/view/vmath.c, src/engine/gfx/misc.c), which the build compiles only in the IMPL=c configuration; one header per program, as the
+   src/engine/view/vmath.c, src/engine/gfx/misc.c, src/engine/view/raycast.c, src/engine/view/floor.c), which the build compiles only in the IMPL=c configuration; one header per program, as the
    names differ (a C file shared by both programs includes it from a region of its program).  Every routine here is a
    plain -3s stack call (arguments on the stack, the caller pops, the result in eax, every other register kept: the
    compiled C keeps at least what the assembler keeps).  The data labels named s_* are local labels of the assembler
@@ -77,5 +77,34 @@ extern unsigned long s_vga_split_row, s_vga_row_bytes, s_vga_rows, s_vga_draw_ba
 extern unsigned long s_vga_scratch, s_clip_skip_head, s_clip_skip_tail, s_clip_rows, s_clip_left_bytes;
 extern unsigned long s_clip_right_bytes, s_clip_cols, s_clip_phase, s_clip_partial_flag, s_clip_planes_skipped;
 extern unsigned long s_clip_plane_count;
+
+/* the 3D view (step 3.9c): src/engine/view/x86/raycast.asm (CODE.2 a42620; C reference src/engine/view/raycast.c:
+   view_pick_wall_point, pf_video_set_plane_mask) and src/engine/view/x86/floor.asm (a43de0; src/engine/view/floor.c:
+   all five routines); g_view_page_base and g_party_facing are declared above */
+extern void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *vrow, int *cx, int *cy);
+extern void pf_video_set_plane_mask(int mask);
+extern unsigned char g_level_header[];
+extern int g_view_columns[];                       /* 256 records of 7 dwords */
+extern int g_sintab_tile_count;
+extern int g_view_scale_table[];
+extern unsigned char *g_tile_data_ptr[];
+extern void view_fill_floor(int colour);
+extern void view_fill_ceiling(int colour);
+extern void view_draw_decal_quad(int *corners);
+extern void view_build_plane_table(void);
+extern void view_draw_textured_plane(void);
+extern unsigned char *g_quad_texture, *g_view_side_image;
+extern long *g_sintab_block_a;
+extern int g_quad_clip_row_min, g_quad_clip_row_max, g_view_subcell_row, g_view_subcell_col;
+extern int g_plane_row_step, g_plane_start_offset, g_plane_direction, g_plane_row_count;
+extern short g_sintab_table_hm[], g_sintab_table_dl[];   /* 128 entries each */
+extern unsigned char g_view_row_shade[];           /* 128 bytes; g_view_row_shade_rev (128) lies in front of it */
+extern long s_quad_col, s_quad_left_vertex, s_quad_right_vertex, s_quad_clip_col_min, s_quad_clip_col_max;
+extern long s_quad_vertices[];                     /* 4 x (row, column) */
+extern long s_quad_corner_v[], s_quad_corner_u[];  /* texture corner of vertex i at [2 * i] */
+extern long s_quad_edge_a[], s_quad_edge_b[];      /* 9 dwords each */
+extern long s_quad_span_du, s_quad_span_dv;        /* the shade of quad row r is byte r from &s_quad_span_dv */
+extern unsigned long s_plane_dst, s_plane_texture;
+extern unsigned char s_plane_row_table[];          /* 128 x 6 bytes */
 
 #endif

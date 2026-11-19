@@ -53,6 +53,7 @@ def build_program(t, prog, cfg):
             if f.endswith('.h'): shutil.copy(os.path.join(dp, f), os.path.join(d, 'INC', f.upper()))
     define = '-dTEST_CODE%s' % prog[-1]; cmds = []; fake_objs = []
     cdef = define + (' -drand=rng_next -dsrand=rng_seed' if testrun.CONFIG == 'modular' else '')   # step 3.4: the modular game seeds through rng_seed
+    if testrun.CONFIG == 'modular': cdef += ' -dTEST_MODULAR'   # step 3.7: the fakes see the configuration as the unit drivers do (testrun.py)
     asm10 = 'E:\\BIN\\' if prog == 'CODE.1' else ''
     be = backend(t, prog)
     for item in [f for f, r in be] + lst(t, 'fakes'):

@@ -41,6 +41,7 @@
      view_pick_wall_point: size >= tile count or scale 0 (nothing but the cell and texture), a row found, no row found
        (stays 0xffff).
      pf_video_set_plane_mask: masks 0..15 read back from the sequencer.
+   The view inside a wall and on the open map edge (step 3.7: the crossed cells, wherever the cast starts).
    Findings (characterised as found): s_cast_last_x / _y / _facing are never stored, so the "unchanged view" early
    return of the caster is dead in practice (it needs facing -1 at position 0,0); the caster writes the largest wall
    height of the frame into g_pad_0005bf34, which the database calls four unreferenced bytes; view_pick_wall_point
@@ -57,6 +58,15 @@
 extern void view_cast(void), view_draw_walls(void), pf_video_set_plane_mask(int);
 extern void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *vrow, int *cx, int *cy);
 extern int g_see_illusions_count; extern unsigned short g_view_far_shade;
+
+/* the cast as the reference does it: in the modular build (step 3.7) view_cast leaves the crossed cells in
+   g_view_cast_cells and the game applies them to the map (level_apply_view_cells, linked by the manifest's newlink=) */
+#ifdef TEST_MODULAR
+extern void level_apply_view_cells(void);
+static void cast(void) { view_cast(); level_apply_view_cells(); }
+#else
+static void cast(void) { view_cast(); }
+#endif
 
 /* ---- fixtures: everything a42620 and the three a45680 helpers read */
 #define W 16
@@ -147,7 +157,19 @@ static void tile_build(void)
 
 /* ---- fakes */
 static unsigned char texbuf[24][2 + 64 * 128]; static int texid[24], ntex, resn; static unsigned long rescrc;
-void *res_get(int id, int kind)
+/* res_get returns with ecx = 0: view_draw_walls keeps the ecx a call left (the thunk of the column scaler saves it on
+   the stack) and the direct scaler L_000438c8 reads that stack slot as its start position when the strip is not
+   clipped at the top (an uninitialised local of the original); with the fake's own ecx the walls of some cases
+   depended on the data addresses of this program */
+void *ecx_zero(void *p);
+#pragma aux ecx_zero = 0x31 0xc9 parm [eax] value [eax] modify [ecx];
+static void *res_get_(int id, int kind);
+/* and the 256 bytes of stack below its frame zeroed: the slot also lies in the area the fake's own calls used (return
+   addresses, saved registers), so a tall column's start position depended on the code addresses of the test program
+   (near.f200 changed with the objects linked, e.g. the C references of IMPL=c) */
+static void stack_wipe(void) { volatile unsigned long a[64]; int i; for (i = 0; i < 64; i++) a[i] = 0; }
+void *res_get(int id, int kind) { void *p = res_get_(id, kind); stack_wipe(); return ecx_zero(p); }
+static void *res_get_(int id, int kind)
 {
     int k, c, r;
     resn++; rescrc = t_crc_long(t_crc_long(rescrc, id), kind);
@@ -203,24 +225,6 @@ static void page_crc(char *out, int page)
       sprintf(out, "page%d %08lx %08lx %08lx %08lx other=%08lx", page, c[0], c[1], c[2], c[3], o); }
 }
 
-/* the direct scaler of view_draw_walls (a wall taller than the tiles) starts its texture row
-   accumulator from an uninitialised stack slot when the wall's top row is inside the window (B156: only the
-   branch for a top above the window sets it): the pixels of such columns are what the stack held, which depends on
-   what earlier calls left there - return addresses and pointers among them.  They are zeroed on all four planes
-   before the page CRC, and the number of such columns is printed instead. */
-static int mask_uninit_columns(void)
-{
-    int c, r, p, n = 0, hh, top; unsigned char *base = (unsigned char *)0xa0000 + g_gfx_draw_page * 0x8000 + g_sintab_param5;
-    for (c = 0; c < 256; c++) {
-        hh = (int)(((unsigned)g_view_columns[c * 7] & 0xfff8) >> 1); top = ((0x100 - hh) >> 1) + (hh >> 3);
-        if (hh <= g_sintab_shade_max || top < 0) continue;
-        n++;
-        for (p = 0; p < 4; p++) { outpw(0x3c4, (unsigned short)(0x0002 | (0x100 << p))); for (r = 0; r < 256; r++) base[(c >> 2) + r * 80] = 0; }
-    }
-    outpw(0x3c4, 0x0f02);
-    return n;
-}
-
 /* ---- observation */
 static void grid(char *out, unsigned mask)
 {
@@ -243,7 +247,7 @@ static void cast_case(const char *id, int x, int y, int f, int pick)
     for (k = 0; k < W * H; k++) g_level_map[k] = base_map[k];
     g_party_x = x; g_party_y = y; g_party_facing = f; ndoor = nobj = 0; lg_reset(); *(int *)g_pad_0005bf34 = 0;
     memcpy(before, g_level_map, sizeof before);
-    view_cast();
+    cast();
     for (k = 0; k < W * H; k++) if ((g_level_map[k] & ~0x440) != (before[k] & ~0x440)) other++;
     if (other) { bad++; t_line("%s other map bits changed in %d cells", id, other); }
     cc = t_crc(0, g_view_columns, sizeof g_view_columns);
@@ -255,9 +259,8 @@ static void cast_case(const char *id, int x, int y, int f, int pick)
     /* the walls of this cast */
     page_clear(); resn = 0; rescrc = 0;
     view_draw_walls();
-    k = mask_uninit_columns();
     page_crc(g, g_gfx_draw_page);
-    t_line("%s walls %s res=%d/%08lx%s", id, g, resn, rescrc, k ? " (columns from the uninitialised accumulator zeroed)" : "");
+    t_line("%s walls %s res=%d/%08lx", id, g, resn, rescrc);
     if (pick) {
         static const int rows[] = { 0, 4, 60, 100, 131, 132, 133, 180, 259, 300 }; static const int cols[] = { 0, 37, 128, 200, 255 };
         int i, j; unsigned long pc = 0;
@@ -327,24 +330,30 @@ int main(void)
     g_gfx_draw_page = 1; cast_case("page1.f270", C(7), C(5), 270, 0); g_gfx_draw_page = 0;
     /* close to a wall: the direct scaler for tall columns */
     cast_case("near.f180", C(7), 0x17000, 180, 1); cast_case("near.f200", C(7), 0x17800, 200, 0);
+    /* the view inside a wall (step 3.7): in a pillar, in the left border (shade class 0x8000), in the corner cell, in
+       the top border; and on a cell of the open stretches of the map edge, looking out of the map */
+    cast_case("inwall.pillar.f90", C(5), C(3), 90, 0); cast_case("inwall.pillar.f0", C(6), C(3), 0, 0);
+    cast_case("inwall.left.f270", C(0), C(5), 270, 0); cast_case("inwall.corner.f315", C(0), C(0), 315, 0);
+    cast_case("inwall.top.f0", C(8), C(0), 0, 0);
+    cast_case("onedge.right.f270", C(15), C(5), 270, 0); cast_case("onedge.bottom.f0", C(6), C(11), 0, 0);
     /* a sweep of headings from one position: columns and bit planes only (CRCs) */
     { unsigned long c1 = 0, c2 = 0, c3 = 0; int k2;
       for (f = 0; f < 360; f += 3) {
           for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2];
-          g_party_x = C(6); g_party_y = C(6); g_party_facing = f; view_cast();
+          g_party_x = C(6); g_party_y = C(6); g_party_facing = f; cast();
           c1 = t_crc(c1, g_view_columns, sizeof g_view_columns);
           for (k2 = 0; k2 < W * H; k2++) { c2 = t_crc_long(c2, g_level_map[k2] & 0x40); c3 = t_crc_long(c3, g_level_map[k2] & 0x400); }
       }
       t_line("sweep cols=%08lx inview=%08lx seen=%08lx", c1, c2, c3); }
     /* bit 10 accumulates over casts and is never cleared; bit 6 is cleared by every cast */
     { int k2; for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2];
-      for (f = 0; f < 360; f += 90) { g_party_x = C(7); g_party_y = C(5); g_party_facing = f; view_cast(); }
+      for (f = 0; f < 360; f += 90) { g_party_x = C(7); g_party_y = C(5); g_party_facing = f; cast(); }
       grid(w + 0, 0x400); t_line("accum seen n=%d", count(0x400)); t_line("accum inview n=%d", count(0x40)); }
     /* the early return: unreachable from a real position (s_cast_last_* are never stored); facing -1 at 0,0 */
-    { int k2; unsigned long c0; g_party_x = C(7); g_party_y = C(5); g_party_facing = 90; view_cast(); c0 = t_crc(0, g_view_columns, sizeof g_view_columns);
-      g_party_x = 0; g_party_y = 0; g_party_facing = -1; view_cast();
+    { int k2; unsigned long c0; g_party_x = C(7); g_party_y = C(5); g_party_facing = 90; cast(); c0 = t_crc(0, g_view_columns, sizeof g_view_columns);
+      g_party_x = 0; g_party_y = 0; g_party_facing = -1; cast();
       t_line("cache columns kept=%d inview n=%d", c0 == t_crc(0, g_view_columns, sizeof g_view_columns), count(0x40));
-      g_doors_moving[0] = 1; view_cast(); g_doors_moving[0] = 0;
+      g_doors_moving[0] = 1; cast(); g_doors_moving[0] = 0;
       t_line("cache.doors columns kept=%d inview n=%d", c0 == t_crc(0, g_view_columns, sizeof g_view_columns), count(0x40));
       for (k2 = 0; k2 < W * H; k2++) g_level_map[k2] = base_map[k2]; }
 

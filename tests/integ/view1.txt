@@ -17,8 +17,14 @@
 # Then the world step alone on level 0 (pinned generator): monsters, fixtures, missiles, floor items, map and the
 # moving-door count after 1, 5, 20 and 50 calls of world_step; and "step and render": 10 frames of view_render_frame
 # at one position, then the same objects and the call fk_v_drawn
+# Step 3.7 (the cast's crossed cells applied to the map by the game): after every frame the planes of bits 6 and 10
+# again (bits 440: the frame applies the cast's cells before the world step); one position per level inside a wall
+# (the view starts in a wall cell; fk_v_cell prints the cell's word); then the monster wake-up (fk_v_wake: a sleeper
+# at cells in view and out of view, near and beyond 4 cells, the party's own cell) and a walk through the main loop
+# with the keypad keys, followed by the bit planes and the automap cells built from bit 10 (fk_v_amap).
 # The positions only reach what these levels contain; the synthetic unit tests cast and floor cover the arms these
 # do not (see their headers).
+# covers: view_render_frame
 # reaches: level_enter view_cast view_draw_walls view_render_frame world_step view_build_plane_table view_draw_textured_plane view_fill_floor view_fill_ceiling
 click 200 160
 click 200 160
@@ -41,6 +47,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.door1.dcount g_view_draw_count 4
 crc L0.door1.dlist g_view_draw_list 17600
@@ -57,6 +64,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.door1.r17.dcount g_view_draw_count 4
 crc L0.door1.r17.dlist g_view_draw_list 17600
@@ -73,6 +81,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.door2.dcount g_view_draw_count 4
 crc L0.door2.dlist g_view_draw_list 17600
@@ -89,6 +98,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.door3.dcount g_view_draw_count 4
 crc L0.door3.dlist g_view_draw_list 17600
@@ -105,6 +115,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.frame.dcount g_view_draw_count 4
 crc L0.frame.dlist g_view_draw_list 17600
@@ -121,6 +132,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.illusion.dcount g_view_draw_count 4
 crc L0.illusion.dlist g_view_draw_list 17600
@@ -137,6 +149,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.object.dcount g_view_draw_count 4
 crc L0.object.dlist g_view_draw_list 17600
@@ -153,6 +166,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.corner45.dcount g_view_draw_count 4
 crc L0.corner45.dlist g_view_draw_list 17600
@@ -169,6 +183,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.corner135.dcount g_view_draw_count 4
 crc L0.corner135.dlist g_view_draw_list 17600
@@ -185,6 +200,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.corner135.r17.dcount g_view_draw_count 4
 crc L0.corner135.r17.dlist g_view_draw_list 17600
@@ -201,6 +217,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.corner225.dcount g_view_draw_count 4
 crc L0.corner225.dlist g_view_draw_list 17600
@@ -217,6 +234,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.corner315.dcount g_view_draw_count 4
 crc L0.corner315.dlist g_view_draw_list 17600
@@ -233,6 +251,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.border.dcount g_view_draw_count 4
 crc L0.border.dlist g_view_draw_list 17600
@@ -249,6 +268,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.border.r17.dcount g_view_draw_count 4
 crc L0.border.r17.dlist g_view_draw_list 17600
@@ -265,6 +285,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.edge1.dcount g_view_draw_count 4
 crc L0.edge1.dlist g_view_draw_list 17600
@@ -281,6 +302,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.edge3.dcount g_view_draw_count 4
 crc L0.edge3.dlist g_view_draw_list 17600
@@ -297,10 +319,47 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L0.onedge.dcount g_view_draw_count 4
 crc L0.onedge.dlist g_view_draw_list 17600
 crc L0.onedge.cols2 g_view_columns 7168
+note L0.inwall cell 44,13 facing 90
+call fk_v_cell 44 13
+set g_party_x 4 0x2c8000
+set g_party_y 4 0xd8000
+set g_party_facing 4 90
+call fk_v_cast
+crc L0.inwall.cols g_view_columns 7168
+val L0.inwall.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+call fk_v_bits 0x440
+crc L0.inwall.dcount g_view_draw_count 4
+crc L0.inwall.dlist g_view_draw_list 17600
+crc L0.inwall.cols2 g_view_columns 7168
+note L0.inwall.corner cell 0,0 facing 315
+call fk_v_cell 0 0
+set g_party_x 4 0x8000
+set g_party_y 4 0x8000
+set g_party_facing 4 315
+call fk_v_cast
+crc L0.inwall.corner.cols g_view_columns 7168
+val L0.inwall.corner.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+call fk_v_bits 0x440
+crc L0.inwall.corner.dcount g_view_draw_count 4
+crc L0.inwall.corner.dlist g_view_draw_list 17600
+crc L0.inwall.corner.cols2 g_view_columns 7168
 note ---- level 1 (29 x 33)
 call level_enter 1
 frames 1
@@ -318,6 +377,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.door1.dcount g_view_draw_count 4
 crc L1.door1.dlist g_view_draw_list 17600
@@ -334,6 +394,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.door1.r17.dcount g_view_draw_count 4
 crc L1.door1.r17.dlist g_view_draw_list 17600
@@ -350,6 +411,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.door2.dcount g_view_draw_count 4
 crc L1.door2.dlist g_view_draw_list 17600
@@ -366,6 +428,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.door3.dcount g_view_draw_count 4
 crc L1.door3.dlist g_view_draw_list 17600
@@ -382,6 +445,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.grate.dcount g_view_draw_count 4
 crc L1.grate.dlist g_view_draw_list 17600
@@ -398,6 +462,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.corner45.dcount g_view_draw_count 4
 crc L1.corner45.dlist g_view_draw_list 17600
@@ -414,6 +479,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.corner135.dcount g_view_draw_count 4
 crc L1.corner135.dlist g_view_draw_list 17600
@@ -430,6 +496,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.corner135.r17.dcount g_view_draw_count 4
 crc L1.corner135.r17.dlist g_view_draw_list 17600
@@ -446,6 +513,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.corner225.dcount g_view_draw_count 4
 crc L1.corner225.dlist g_view_draw_list 17600
@@ -462,6 +530,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.corner315.dcount g_view_draw_count 4
 crc L1.corner315.dlist g_view_draw_list 17600
@@ -478,6 +547,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.border.dcount g_view_draw_count 4
 crc L1.border.dlist g_view_draw_list 17600
@@ -494,6 +564,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.border.r17.dcount g_view_draw_count 4
 crc L1.border.r17.dlist g_view_draw_list 17600
@@ -510,6 +581,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.edge3.dcount g_view_draw_count 4
 crc L1.edge3.dlist g_view_draw_list 17600
@@ -526,10 +598,29 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L1.onedge.dcount g_view_draw_count 4
 crc L1.onedge.dlist g_view_draw_list 17600
 crc L1.onedge.cols2 g_view_columns 7168
+note L1.inwall cell 28,18 facing 90
+call fk_v_cell 28 18
+set g_party_x 4 0x1c8000
+set g_party_y 4 0x128000
+set g_party_facing 4 90
+call fk_v_cast
+crc L1.inwall.cols g_view_columns 7168
+val L1.inwall.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+call fk_v_bits 0x440
+crc L1.inwall.dcount g_view_draw_count 4
+crc L1.inwall.dlist g_view_draw_list 17600
+crc L1.inwall.cols2 g_view_columns 7168
 note ---- level 19 (10 x 15)
 call level_enter 19
 frames 1
@@ -547,6 +638,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.door1.dcount g_view_draw_count 4
 crc L19.door1.dlist g_view_draw_list 17600
@@ -563,6 +655,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.door1.r17.dcount g_view_draw_count 4
 crc L19.door1.r17.dlist g_view_draw_list 17600
@@ -579,6 +672,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.door2.dcount g_view_draw_count 4
 crc L19.door2.dlist g_view_draw_list 17600
@@ -595,6 +689,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.door3.dcount g_view_draw_count 4
 crc L19.door3.dlist g_view_draw_list 17600
@@ -611,6 +706,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.frame.dcount g_view_draw_count 4
 crc L19.frame.dlist g_view_draw_list 17600
@@ -627,6 +723,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.object.dcount g_view_draw_count 4
 crc L19.object.dlist g_view_draw_list 17600
@@ -643,6 +740,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.corner45.dcount g_view_draw_count 4
 crc L19.corner45.dlist g_view_draw_list 17600
@@ -659,6 +757,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.corner135.dcount g_view_draw_count 4
 crc L19.corner135.dlist g_view_draw_list 17600
@@ -675,6 +774,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.corner135.r17.dcount g_view_draw_count 4
 crc L19.corner135.r17.dlist g_view_draw_list 17600
@@ -691,6 +791,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.corner225.dcount g_view_draw_count 4
 crc L19.corner225.dlist g_view_draw_list 17600
@@ -707,6 +808,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.corner315.dcount g_view_draw_count 4
 crc L19.corner315.dlist g_view_draw_list 17600
@@ -723,6 +825,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.border.dcount g_view_draw_count 4
 crc L19.border.dlist g_view_draw_list 17600
@@ -739,6 +842,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.border.r17.dcount g_view_draw_count 4
 crc L19.border.r17.dlist g_view_draw_list 17600
@@ -755,6 +859,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.edge1.dcount g_view_draw_count 4
 crc L19.edge1.dlist g_view_draw_list 17600
@@ -771,6 +876,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.edge3.dcount g_view_draw_count 4
 crc L19.edge3.dlist g_view_draw_list 17600
@@ -787,10 +893,29 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.onedge.dcount g_view_draw_count 4
 crc L19.onedge.dlist g_view_draw_list 17600
 crc L19.onedge.cols2 g_view_columns 7168
+note L19.inwall cell 0,8 facing 270
+call fk_v_cell 0 8
+set g_party_x 4 0x8000
+set g_party_y 4 0x88000
+set g_party_facing 4 270
+call fk_v_cast
+crc L19.inwall.cols g_view_columns 7168
+val L19.inwall.maxdepth g_ray_max_depth 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_bits 0xfbbf
+srand 4321
+call fk_v_frame
+call fk_v_drawn
+call fk_v_bits 0x440
+crc L19.inwall.dcount g_view_draw_count 4
+crc L19.inwall.dlist g_view_draw_list 17600
+crc L19.inwall.cols2 g_view_columns 7168
 set g_opt_floors 1 0
 set g_opt_ceiling 1 0
 note L19.door1.flat cell 3,8 facing 180
@@ -805,6 +930,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.door1.flat.dcount g_view_draw_count 4
 crc L19.door1.flat.dlist g_view_draw_list 17600
@@ -821,6 +947,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.object.flat.dcount g_view_draw_count 4
 crc L19.object.flat.dlist g_view_draw_list 17600
@@ -837,6 +964,7 @@ call fk_v_bits 0x400
 call fk_v_bits 0xfbbf
 srand 4321
 call fk_v_frame
+call fk_v_bits 0x440
 call fk_v_drawn
 crc L19.border.flat.dcount g_view_draw_count 4
 crc L19.border.flat.dlist g_view_draw_list 17600
@@ -944,5 +1072,92 @@ crc sr10.items g_floor_items 6600
 crc sr10.map g_level_map 32768
 call fk_v_drawn
 crc sr10.dlist g_view_draw_list 17600
+note ---- monster wake-up (mon_move_ambient reads bit 6 of the monster cell after the cast): monster 0 made an ambient sleeper at the party cell + (dcol, drow), one frame each; level 0
+call level_enter 0
+frames 1
+srand 55
+note wake.L0.frame party cell 39,28 facing 180
+set g_party_x 4 0x278000
+set g_party_y 4 0x1c8000
+set g_party_facing 4 180
+call fk_v_wake 0 0 -1
+call fk_v_wake 0 0 -2
+call fk_v_wake 0 0 -4
+call fk_v_wake 0 0 1
+call fk_v_wake 0 0 2
+call fk_v_wake 0 0 -6
+call fk_v_wake 0 1 -1
+call fk_v_wake 0 0 0
+note wake.L0.corner135 party cell 37,25 facing 135
+set g_party_x 4 0x258000
+set g_party_y 4 0x198000
+set g_party_facing 4 135
+call fk_v_wake 0 1 -1
+call fk_v_wake 0 2 -2
+call fk_v_wake 0 -1 1
+call fk_v_wake 0 -2 2
+call fk_v_wake 0 2 0
+call fk_v_wake 0 0 -2
+call fk_v_wake 0 4 -4
+call fk_v_wake 0 5 -5
+note wake.L0.door1 party cell 10,25 facing 90
+set g_party_x 4 0xa8000
+set g_party_y 4 0x198000
+set g_party_facing 4 90
+call fk_v_wake 0 -1 0
+call fk_v_wake 0 1 0
+call fk_v_wake 0 2 0
+call fk_v_wake 0 0 1
+call fk_v_wake 0 0 -1
+note ---- walk through the main loop (keypad keys, one per iteration) and the automap cells after it; level 2 (not entered before in this run)
+call level_enter 2
+frames 1
+val walk0.x g_party_x 4
+val walk0.y g_party_y 4
+val walk0.f g_party_facing 4
+call fk_v_amap
+call fk_v_bits 0x440
+key 328
+key 328
+key 328
+key 328
+key 328
+key 328
+key 327
+key 327
+key 328
+key 328
+key 328
+key 328
+key 333
+key 333
+key 333
+key 327
+key 327
+key 328
+key 328
+key 328
+key 328
+key 328
+key 336
+key 336
+key 327
+key 327
+key 327
+key 327
+key 327
+key 327
+key 327
+key 327
+key 328
+key 328
+key 328
+frames 1
+val walk.x g_party_x 4
+val walk.y g_party_y 4
+val walk.f g_party_facing 4
+call fk_v_bits 0x40
+call fk_v_bits 0x400
+call fk_v_amap
 dump
 call exit 77

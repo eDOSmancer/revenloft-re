@@ -48,7 +48,7 @@ int main(void)
     for (k = 0; k < 2; k++) for (i = -3; i < 300; i += 61) {
         g_text_colour = k ? 77 : 0; text_set_pos(10 + i, 20); lreset(); text_draw_char(i, 2); sprintf(nm, "char.map%d.c%d", k, i); lprint(nm);
         if (i < 0)      /* a negative character reads its width in front of the table: here byte 4 + i of the font block, a byte of the */
-            t_line("  cursor %d,20+font[%d]%s", text_get_row(), 4 + i, text_get_col() == 20 + fontbuf[4 + i] ? "" : " (NOT)");   /* pointer at its start (B154) */
+            t_line("  cursor %d,20+font[%d]%s", text_get_row(), 4 + i, text_get_col() == 20 + fontbuf[4 + i] ? "" : " (NOT)");   /* pointer at its start (B160) */
         else t_line("  cursor %d,%d", text_get_row(), text_get_col());
     }
     for (k = 0; k < 2; k++) for (i = 0; i < 6; i++) {

@@ -800,7 +800,7 @@ displacements by symbol + offset); (2) every initialised data object not on the 
 size and the same initial bytes, relocated fields by symbol + offset; (3) every uninitialised object not on the
 allow-list exists in B with the same size; (4) the constants are the same multiset; (5) the pairs of
 `link/modular/adjacent.txt` - objects the original code reaches across at run time, an index past one object into the
-next (original defects B098, B149, B155, B157, B158) - keep their distance; (6) new data objects of B are listed with their
+next (original defects B098, B149, B161, B162, B163) - keep their distance; (6) new data objects of B are listed with their
 sizes. A data object's extent ends at the next symbol or at the end of its object's part of the
 segment, whichever comes first, so that alignment gaps and whatever the linker places behind it are not compared; a
 part that begins ahead of its object's first symbol (the local data of an assembler file) is compared as a symbol
@@ -1915,6 +1915,113 @@ field through `res`; the bytes written are the original's (decision 7.8: format 
   trigger scripts, the automap cells and notes are byte data and are copied as they are.  Counts beyond the game's
   tables (an invalid file the original overran) are clipped to the scratch buffer.
 
+**Status: 3.6 (branch `refactor-s36`).** The renderer no longer runs the world step; 1 function changed (CODE.2
+`view_render_frame`), 2 made; CODE.1 has no twin (no 3D view, no world step: neither `m2c0c0`'s frame nor `m2af90`
+has a CODE.1 counterpart, and names/CODE1.csv has no `view_` / `world_` function), so nothing there.
+- *Split.* The original frame ran `world_step` in the middle: after the cast, the planes and the decals, before the
+  sprite pass.  It cannot move in front of or behind the whole frame without changing behaviour: the step reads bit 6
+  of the cells the cast has just marked (monster wake-up, `mon_move_ambient` / `mon_think`; missile sounds), the sprite
+  pass draws the positions after the step, and the generator is consumed in that order (the sky reseeds with the facing
+  and draws clouds before the step; the sprite pass reseeds with the monster index and the tick after it).  So the
+  renderer is two engine functions in a `@modular` region of `engine/view/frame.c`: `view_render_scene` (page, wall
+  textures, cast, plane table, sky / ceiling, floor, decals) and `view_render_finish` (sprite pass and draw list,
+  view frame, compass, quit poll); neither calls game code.  `view_render_frame` (FUN_0002f1c8, its fragment) is now
+  the wrapper "step and render": `view_render_scene(); world_step(); view_render_finish();`.  The 14 callers (7
+  modules) call it as before and are gate-b equivalent.  It keeps its original name and its place in the engine file
+  (a body may not leave its fragment); the rename to a `world_` name and the move to `game/world` belong to the names
+  pass and phase 4 (a rename now would touch the 8 caller files, a header and about a dozen test drivers that fake it).  No new data: gate b
+  PASS, data layout identical in both programs.
+- *Tests.* Before (reference, committed first): `rstep1` (new, integration, game data): on level 0, the call sites
+  that can run as script commands - one main-loop iteration, `view_redraw_screen`, `spell_flame_strike`,
+  `spell_ray_fan`, `spell_wizard_eye` at two positions, `story_mirror_touch` (no mirror flag) - each between two
+  counter records of `tests/fake/view/rstep_fk.c` on a cell outside the level (a monster whose timer only the world
+  step decrements while `g_world_active` is set, a fixture whose frame only the world step advances): the counts are
+  the redraws of the site (1, 1, 4, 4, 1, 4, 3), followed by the CRCs of the monster, fixture, missile, floor item and
+  map tables and of the page drawn.  `view1` (existing; `covers: view_render_frame` added): view alone (cast:
+  column records, depth, the bit planes), world step alone (1 / 5 / 20 / 50 steps, pinned seed), "step and render" (10
+  frames -> tables, draw list, page CRC) and a frame per position (page, draw list, columns).  `hud2` (unit): the call
+  order inside the frame in every option combination, with `world_step` logged at its place.  After: all three green on
+  the modular build; breaking it once (world step before the scene) made all three DIFF.  Sites that cannot run as
+  commands (the virtual clock stands still inside one, or the program ends) keep their certificate in the unit tests,
+  which log every redraw call, and the callers are unchanged code: `missile_launch` (spl2; its redraw needs a missile
+  that hits in its first step), `story_strahd_returns` (script; its dialogue loops on auto clicks), `story_mirror_flight`
+  (story), `game_over_sequence` and `combat_damage_monster` (comb2), `story_gather_relics_scene` (inter2),
+  `story_end_game` (items2), `item_use_hand` (items3), `game_main_loop` also in main1 / kbdev2 / time1 / step1.
+- *Sites that would want "render without step" (none changed).* Of the 14 callers only `game_main_loop` redraws as
+  the game's tick.  Four clear `g_world_active` around their redraw, so the monsters stand but fixtures, thrown floor
+  items and missile frames still advance one step: `missile_launch` (missile hits next to the party),
+  `story_end_game`, `item_use_hand` (the five-relic ending, the same code in line) and `combat_damage_monster` (the
+  type 0x18 encounter on level 0x19).  The others redraw for an animation or a scripted camera with the world running
+  one step per picture: `spell_wizard_eye` (one per step of the eye, plus one), `spell_ray_fan` (4),
+  `spell_flame_strike` (4; its explosion record is a missile of type 10 whose frame the step animates, so it needs at
+  least the missile-frame part), `story_mirror_touch` (3), `story_mirror_flight` (13 of 0x47 pictures),
+  `story_gather_relics_scene` (one per turn and walk step of the closing walk), `story_strahd_returns` (1),
+  `game_over_sequence` (1), `view_redraw_screen` (1: every screen that closes advances the world one step).
+- *For step 3.7 (cast returns crossed cells, game applies bits 6 and 10 after the cast, before the world step).* The
+  bits are written only by `view_cast` (`src/engine/view/x86/raycast.asm`): the cell loop at `L_000434ec` clears bit 6
+  of every cell (`and byte ptr [ebx*2 + g_level_map], 0xbf`, line 1152), and ten `or word ptr [... + g_level_map],
+  0x440` in the ray loop set bits 6 and 10 of each crossed cell (lines 418, 439, 617, 638, 800, 825, 910, 933, 1016,
+  1088).  The wrapper is the place: `view_render_scene` casts first, nothing
+  of the scene half reads the bits (sky, planes and decals do not), and the world step reads bit 6 next
+  (`mon_move_ambient`, `mon_think` for type 0xf, `missile_play_sound`); the sprite pass (`view_collect_*`, in
+  `view_render_finish`) reads bit 6 after the step; outside the frame `missile_launch`, `spell_*` targeting
+  (cast.c:1268), `combat.c:772` and the automap (bit 10, saved with the level) read them.  So 3.7 can split
+  `view_render_scene` after the cast, or apply the returned set in the wrapper before `world_step`, provided the cast's
+  clear-then-set order is kept (a cell crossed this frame ends with bit 6 set, every other cell with it clear).  Tests
+  that already observe the bits: `view1` (planes of bit 6, bit 10 and the other bits after each cast, map CRC after
+  the frames and steps), `rstep1` (map CRC after each site: it changes at the wizard eye and the mirror), the `cast`
+  unit test (synthetic map), `step1` / `world1` / `levels1` / `levels2` (the level files hold the map with bit 10),
+  `mon1` (wake-up on a synthetic in-view bit).
+- *Not done.* The rename / move of the wrapper (above); no caller was switched to the halves.  Original defects: none
+  new.
+- *Gates.* Gate b PASS in both programs (data layout identical; allow-list 107 entries, +1); tests: modular 173 ok,
+  reference 165 ok (8 modular-only skipped), IMPL=c 173 ok, `make cref` 69 / 69, `make test-slow` 4 ok, coverage gate OK.
+
+**Status: 3.7 (branch `refactor-s37`).** The engine's view code no longer writes the game's map; 3 functions changed
+(CODE.2 `view_cast`, `pf_video_set_plane_mask` (unchanged code, its gate-b extent holds the new helper),
+`view_render_frame`), 1 made; CODE.1 has no 3D view (nothing there).
+- *Cast result.* `view_cast` (`src/engine/view/x86/raycast.asm`, assembled by the original WASM as before) leaves the
+  cells its rays cross in the engine-owned bit set `g_view_cast_cells` (bit n = cell n, 128 x 128 bits;
+  `src/engine/view/x86/castcell.asm`, object `castcell` behind `sprops`): its clear loop clears bits 0 .. width *
+  height - 1 of the set (`btr`, the same 8 bytes as the original `and byte ptr [ebx*2 + g_level_map], 0xbf`) and the
+  ten `or word ptr [.. + g_level_map], 0x440` of the hit routines became `call L_cast_mark_cell` + 4 `nop` (the same 9
+  bytes), a 15-byte helper that sets the bit of `s_cast_cell_index` (at all ten places the ORed word was the one at
+  2 * `s_cast_cell_index`), placed in the 15 alignment bytes behind the module's code: no other byte of the module
+  moves, the `org` record layout is untouched.  STANDIN: the bit set lies in the code segment like the queue slots of
+  3.2b (as uninitialised C data it would move the stack and the heap by 2 KB); back to static data with the layout
+  clean-up.
+- *Applied by the game.* `level_apply_view_cells` (`src/game/level/viewmark.c`, object `viewmark` behind the game
+  code objects): for each of the width * height cells, clear bit 6, then set 0x440 if the cell's bit is set - the same
+  words as the original's clear-all-then-OR (the OR is idempotent, the cells independent: duplicates, the map edge,
+  the view inside a wall give what the original gives).  Called by the "step and render" wrapper `view_render_frame`
+  between `view_render_scene` and `world_step`.  The application point was checked: inside the cast nothing reads
+  bits 6 / 10 (the cast tests 0x3f, 0x80, 0x100, 0x200, 0x800, 0x1000, 0xc000; `level_door_open_state` and
+  `level_cell_object_facing` read the column object lists, not the map); after it the scene half (plane table, sky /
+  ceiling, floor, decals) neither reads nor writes the map; `view_cast` has no caller besides `view_render_scene`
+  (wizard eye, automap, mirror and the other rule sites all redraw through `view_render_frame`), and no interrupt
+  handler reads the map (isr_shared.csv).  So applying at the wrapper is applying right after the cast.
+- *Tests.* Before (reference, committed first): `view1` extended - the bit 6 / bit 10 planes after every frame as
+  well as after the cast, a position inside a wall on levels 0, 1 and 19, the monster wake-up (`fk_v_wake`: monster 0
+  made an ambient sleeper at cells in view / out of view, within and beyond 4 cells; the in-view near cells wake) and
+  a walk through the main loop on level 2 with the bit planes and the automap cells (`automap_build_cells`) after it;
+  `cast` extended with the view inside walls and on cells of the open map edge.  After: cast, view1, rstep1, hud2,
+  mon1, step1 and the whole suite green on the modular build with the reference's expected files.  The drivers see
+  "the cast" as view_cast + level_apply_view_cells under `TEST_MODULAR` (`t_cast.c`, `tests/fake/view/view_fk.c`;
+  `relink.py` now passes `-dTEST_MODULAR` to the fakes in the modular configuration, as testrun.py does for the
+  drivers; manifest `newlink=src/game/level/viewmark.c` for cast).  Broken once: 0x400 instead of 0x440 made cast,
+  view1 and rstep1 DIFF; the application after `world_step` made view1's wake-up lines DIFF.
+- *Found.* The cast's walls lines depended on the test program's data layout (the direct scaler reads an
+  uninitialised stack slot, B154): the fake `res_get` of t_cast returns with ecx = 0, which fixes one case; near.f200
+  keeps the dependence (the slot then holds a pointer into the driver's tile memory; its line changed with the driver,
+  not with the step).  view1's dump prints the distance from `g_automap_cells` to the library's `___Argc`, which
+  includes the paragraph alignment behind `_DATA`: the modular program has 8 bytes of `_DATA` more than the reference,
+  and view_fk.c holds 4 bytes of padding so that both round to the same paragraph.  Gate b does not compare the code
+  of a42620 ahead of its first public symbol (the local hit routines, where the ten ORs were): the change is
+  certified there by the tests only.  Original defects B154 (uninitialised scaler start position), B155 (0-cell map).
+- *Gates.* Gate b PASS in both programs (data layout identical; CODE.2 0 different, 93 allowed to differ; allow-list 110
+  entries, +3); tests: modular 173 ok, reference 165 ok (8 modular-only skipped), IMPL=c 173 ok, `make cref` 69 / 69,
+  `make test-slow` 4 ok, coverage gate OK.
+
 **Status: 3.8 (branch `refactor-s38`).** The sprite loader and the allocator no longer reach upward by name; 6
 functions changed (3 per program: `res_sprite_load`, `lzss_put_byte`, `mem_alloc`), 2 + 2 made per program.
 - *Sprite loader.* `res_sprite_load` and the LZSS callback `lzss_put_byte` call two hooks of the program,
@@ -2011,6 +2118,34 @@ properties on the renamed assembler copy under IMPL=c (`-dTEST_IMPL_C` from the 
 147 of 148 ok, res1 DIFF in the 15 font lines of group 0 only (the heap pointer artefact of 3.9a, fixed in the
 harness on refactor-int).
 
+**Status: 3.9c (branch `refactor-s37`, after 3.7): C references of the view routines, partly.** 7 routines of CODE.2
+get a C twin in the manner of 3.9a / 3.9b (`cref` lines, `include/c2xref.h`, docs/refactor/cref.csv; default build
+unchanged): `src/engine/view/floor.c` (object `floorc`): all five routines of `floor.asm` (a43de0) -
+`view_fill_floor`, `view_fill_ceiling`, `view_draw_decal_quad`, `view_build_plane_table`,
+`view_draw_textured_plane`; the self-modified immediates (the four trig values patched by the table builder into
+its own loop, the sub-cell bytes and the row shade patched by the plane drawer) become locals, since each patch is
+executed in the call that writes it; the state between calls is `s_plane_row_table` and the quad's edge records,
+which stay in the assembler object (15 `s_*` labels).  `src/engine/view/raycast.c` (object `raycastc`):
+`view_pick_wall_point`, `pf_video_set_plane_mask`.  Vectors: the unit tests `floor` and `cast` (and `view1`, the
+integration run over the 3.7 position list, `vsprite`, every other test in IMPL=c); before the Watcom build the floor
+reference was compared with the original code bytes under an emulator on 4927 calls (planes, data block, port
+writes: identical).  Each routine broken once and caught (cref.csv).
+- *Not linked, and why.* `view_cast`, `view_draw_walls` (raycast.asm) and `view_draw_scaled_sprite` (ail.asm) were
+  written too (C files kept outside the repository with the step's report): `view_cast` passed `cast` in IMPL=c, the
+  sprite drawer matched the original on 5130 emulated calls and passed `vsprite`.  Linked, they make the IMPL=c code
+  object 0x41745 bytes long: it passes 0x50000, and the linker places the data object 64 KB higher, which gate b's
+  data layout check (absolute addresses) refuses - with the two files above the code object is 0x3fc25, 971 bytes
+  below the boundary.  So any further C reference of size needs gate b to compare data addresses relative to their
+  object (the parallel gate work) or a smaller IMPL=c image.  `view_draw_walls` has a second obstacle: its direct
+  scaler reads a stack slot it never writes (B154); `cast` now defines that slot through its fake `res_get` (0, or the
+  pass-1 tile pointer the scaler thunk saved there), and the draft models the slot as a local with those values; it
+  was not run against the changed fake, and in the game the slot holds whatever the game's `res_get` left.
+- *Test change.* `cast` (committed first, green on the reference): the fake `res_get` zeroes the stack below its
+  frame (three walls lines regenerated from the reference: they depended on the code layout of the test program).
+- *Gates.* Default configuration unchanged: gate b PASS in both programs (data layout identical, allow-list 110
+  entries), names-check OK, tests modular 173 ok, reference 165 ok, coverage gate OK, `make test-slow` 4 ok; IMPL=c:
+  gate b PASS (CODE.2 44 routines replaced), 173 ok; `make cref` 76 / 76.  Original defects B156 - B159.
+
 **Status: 3.9z (branch `refactor-pre310`): data may move.** Preparation of 3.10: no test and no gate depends on
 where the linker puts data, BSS, the stack or the heap any more, and the code-segment stand-ins of 3.2b and 3.8 are
 ordinary data again.
@@ -2026,11 +2161,12 @@ ordinary data again.
   row as address / 256).  Reads outside the test's own objects: amap1 (record -1 of the saved table), inv2 (item ids
   up to 274 in a 200-item table), spl2 / spl3 (the STANDIN view `g_click_boxes - 0x72a` wrote the portrait flags 0x724
   bytes ahead of them: as stubs the two objects were 6 bytes apart; `tests/fix/adj_pf.asm`).  Original reads past an
-  object or of uninitialised memory, pinned and registered: text1 (B154, negative character width), cast (B155 plane
-  mask past its table, `tests/fix/planemask.asm`; B156 direct scaler's uninitialised accumulator: those columns are
-  zeroed before the page CRC), item (B157 strength rows past the table, `tests/fix/zerotail.asm`); irq / irqint / onkey
+  object or of uninitialised memory, pinned and registered: text1 (B160, negative character width), cast (B161 plane
+  mask past its table, `tests/fix/planemask.asm`; the direct scaler's uninitialised accumulator, B154, which 3.7 pinned
+  in parallel through the fake `res_get`: at the merge that pin was kept and the zeroing of those columns dropped),
+  item (B162 strength rows past the table, `tests/fix/zerotail.asm`); irq / irqint / onkey
   / kbdev (B098) and strips / strips1 already had fixtures, which the perturbation now keeps next to their module.
-  Found by the gate run after the stand-ins moved: irq / irqint (CODE.2) overflow the 12-byte held-key list (B158),
+  Found by the gate run after the stand-ins moved: irq / irqint (CODE.2) overflow the 12-byte held-key list (B163),
   whose two extra bytes then lay on the queue's slot bytes; `tests/fix/bsstail.asm` pins them (expected unchanged).
   Expected files regenerated from the reference: only those lines changed (listed per test in the commit); mutation
   check of the changed unit tests 140 of 140 killed.
@@ -2038,7 +2174,7 @@ ordinary data again.
   uninitialised objects by size (new), `@object.SEGMENT` for unnamed leading data, references into a gap as
   next-object-minus-offset (found by the perturbed product: `tbl - 1` references in automap_pick_wall_tile,
   automap_edit_note, save_edit_slot_name), `link/modular/adjacent.txt` for the cross-object reads and writes of
-  B098, B149, B155, B157, B158 (8 pairs), new data listed.
+  B098, B149, B161, B162, B163 (8 pairs), new data listed.
 - *Stand-ins removed.* `src/engine/input/qslots.asm` deleted (object `qslots` out of both `order.txt`); the slot bytes
   are `static volatile` data of `queue.c`; `g_res_sprite_ops` (sprops.c) and `g_mem_reclaim` (reclaim.c) are plain
   initialised globals.  No function's code changed apart from relocation targets (gate b: equivalent; no allow-list
@@ -2046,8 +2182,8 @@ ordinary data again.
 - *Still layout-dependent, by design:* the original's cross-object reads listed in adjacent.txt (the product must keep
   those pairs; gate b checks them) and the integration runs' use of the real heap (the fakes and harness hash heap
   blocks without their pointers, since 3.9a).  Not covered by the perturbation: the order of objects inside one module's
-  data (every perturbation sits between objects), the stack contents a function inherits (B156 is masked, not
-  perturbed); a reader that walks a run-time index from one object into another that is not in adjacent.txt is not
+  data (every perturbation sits between objects), the stack contents a function inherits (B154 is pinned by the
+  cast fake, not perturbed); a reader that walks a run-time index from one object into another that is not in adjacent.txt is not
   seen by gate b - the perturbed suite is the net for those that tests reach.
 
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)

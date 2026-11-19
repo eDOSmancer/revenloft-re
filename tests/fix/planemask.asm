@@ -1,6 +1,6 @@
 ; Data fixture for tests/engine/view/t_cast.c: the plane mask tables g_sintab_block_a_part (m2c0c0, 100 bytes, the
 ; contents of src/app/code2/main_data.c) and the bytes behind them.  The run helper of view_draw_walls looks up the
-; mask of a run as table[start plane * 8 + run length] (+4, +0x24, +0x44) without a bound on the run length (B155): a
+; mask of a run as table[start plane * 8 + run length] (+4, +0x24, +0x44) without a bound on the run length (B161): a
 ; run of more than eight columns reads past the 100 bytes, in the game into g_level and the SINTAB parameters behind
 ; the table.  As a data stub the table would be followed by whatever the linker put there; here it is followed by
 ; 0x400 pinned bytes: g_level's initial value (-1) and zeros.
