@@ -9,21 +9,29 @@
 #   make exact      the working tree's exact configuration (fragments put together, original link order) and its
 #                   SHA-1: a diagnostic; a mismatch fails only while the allow-list is empty (README.md)
 #   make fragments  rewrite the fragment lists link/exact/<PROG>/*.lst from the markers in the sources
+#   make IMPL=c     (also code1 / code2 / check-b / test IMPL=c) the configuration with the C references of assembler
+#                   routines (the `cref` lines of link/modular/<PROG>/order.txt; IMPL=c:OBJ,... only these) in
+#                   build/modular-c; gate b allows the replaced routines there only (docs/refactor/phase3-rules.md,
+#                   "C references of assembler routines"); `make cref` lists which routines have a C reference that
+#                   passed its tests (docs/refactor/cref.csv)
 # Tool locations: build.cfg (or environment variables WATCOM10A, WATCOM95, LOADER, ...; see README.md).
 PYTHON ?= python3
 ALLOW ?= link/modular/allow.txt
 REFBUILD = build/ref/src/build
-GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) build/modular --require-layout --allow $(ALLOW) --prog
+IMPL ?=
+MODDIR = build/modular$(if $(IMPL),-c)
+IMPLOPT = $(if $(IMPL),--impl $(IMPL))
+GATE_B = $(PYTHON) tools/refactor/lediff.py $(REFBUILD) $(MODDIR) --require-layout --allow $(ALLOW) --prog
 all: reference
-	$(PYTHON) tools/build.py all --config modular
+	$(PYTHON) tools/build.py all --config modular $(IMPLOPT)
 	$(GATE_B) CODE1
 	$(GATE_B) CODE2
 modular: all
 code1: reference
-	$(PYTHON) tools/build.py CODE.1 --config modular
+	$(PYTHON) tools/build.py CODE.1 --config modular $(IMPLOPT)
 	$(GATE_B) CODE1
 code2: reference
-	$(PYTHON) tools/build.py CODE.2 --config modular
+	$(PYTHON) tools/build.py CODE.2 --config modular $(IMPLOPT)
 	$(GATE_B) CODE2
 check-b:
 	$(GATE_B) CODE1
@@ -63,7 +71,7 @@ names-check:
 CONFIG ?= modular
 T ?=
 test:
-	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG) $(T)
+	$(PYTHON) tools/refactor/testrun.py --config=$(CONFIG) $(if $(IMPL),--impl=$(IMPL)) $(T)
 test-slow:
 	$(PYTHON) tools/refactor/testrun.py --slow --config=$(CONFIG) $(T)
 goldens:
@@ -77,5 +85,7 @@ coverage-run:
 	$(PYTHON) tools/refactor/coverage.py
 mutate:
 	$(PYTHON) tools/refactor/testrun.py --mutate --config=$(CONFIG) $(T)
-.PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate
+cref:
+	$(PYTHON) tools/refactor/cref.py
+.PHONY: test test-slow goldens coverage coverage-gate coverage-run mutate cref
 # --- end of tests ---------------------------------------------------------------------------------------------

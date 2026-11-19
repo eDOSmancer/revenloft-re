@@ -126,3 +126,55 @@ match; it reports the mismatch and does not fail).
 `make reference` from scratch about 3 minutes; `make` from scratch about 2 minutes, a few seconds when nothing
 changed apart from gate b (about 10 s per program); `make test` about 450 s per configuration (unit tests about
 20 s per program, the integration runs the rest; `T=...` for one test).
+
+## 8. C references of assembler routines (step 3.9 and the steps that reuse it)
+
+Assembler and C are two implementations behind one function name (docs/REFACTOR.md 4.7, decision 7.5). The
+assembler stays the DOS default and the certified original; the C reference is an alternative implementation that
+the build selects, and the same tests, with the same expected files (captured from the assembler on the reference),
+run against both.
+
+- **Where.** A C reference is a new file, first line `/* @modular CODE1 CODE2 */` (or one program), next to the
+  layer it belongs to (`src/res/lzss.c` for `src/res/x86/lzss.asm`). It includes `include/c1xref.h` / `c2xref.h` (one per program: a header both programs include must not name
+  program-specific symbols; a shared C file includes each from a region of its program), which declare
+  every routine that has a C reference with its calling convention (`#pragma aux` for register calls, e.g.
+  `vga_pixel_address`) and the data of the assembler modules the references use. It defines the replaced routines
+  under their names (new names; the build translates them) and nothing else public: helpers are `static`. It holds
+  **no data** (no initialised or static objects, no string literals): the data stays in the assembler object, so
+  the data layout of the IMPL=c build is the reference's. Compiled with the program's original compiler,
+  `-3s -ox -s`, no library calls (loops instead of memcpy / memset; the compilers have no 64-bit type: products and
+  divisions wider than 32 bits are written out).
+- **Selection.** One line per C reference in `link/modular/<PROG>/order.txt`, kind `cref`, placed after the code
+  objects of its layer: `cref  lzssc  src/res/lzss.c  -3s -ox -s`. The default build ignores `cref` lines (it stays
+  gate-b equivalent to the reference with the assembler in place, and the replaced routines get **no** allow-list
+  entry). `make IMPL=c` (tools/build.py `--impl c`) builds `build/modular-c/`: every `cref` object is compiled and
+  linked, and each assembler object is assembled with the routines a C reference defines renamed `NAME_asm` (they
+  stay in the image, public, so nothing else moves) and the local data labels a C reference uses made public.
+  `IMPL=c:OBJ,OBJ` takes only these `cref` objects: the unit of selection is the C file, so a group of routines
+  that must change together (they share state: the LZSS ring) is one file. `build/modular-c/<PROG>/link/IMPL.TXT`
+  lists what was replaced. A routine that is still called inside its own assembler file by its public name stops
+  the build (the caller would keep the assembler version): replace the caller too, or keep both in assembler.
+- **Gate b in IMPL=c.** `make IMPL=c` runs gate b against the reference as well: the routines of IMPL.TXT are
+  allowed to differ there (and only there; lediff reads IMPL.TXT next to B's map), the exported labels are not
+  symbols of B, everything else must be equivalent and the data layout identical.
+- **Tests.** `make test IMPL=c` (testrun.py `--impl=c`) runs the suite on the objects of `build/modular-c`: a unit
+  test that links an assembler file also links the C references of its routines, so the test's `covers:` routines
+  run as C; integration tests relink the IMPL=c program. The expected files are the same (no goldens from IMPL=c);
+  verdicts go to `build/test/results-modular-c.json`. Known artefact: the expected file of the integration test
+  `res1` holds the CRC of each font block, whose first dword is a heap pointer; the IMPL=c program is larger, and
+  with all C references linked its heap blocks lie 8 KB higher, so res1 reports the 15 font lines of group 0 as
+  DIFF (the CRC deltas solve to an xor of 0x2000 / 0xe000 in bytes 0..3 of the block, nothing else; each C file
+  alone passes res1). It is not a behaviour difference; the fix is a res1 that hashes what the pointer points to
+  (a change of the shared fake tests/fake/irq/irq_c2.c and of res1's local expected file, not made in 3.9a).
+- **The procedure** for a routine: (1) find its tests (`covers:`), green on the reference; extend them (reference
+  first, rule 1) where a branch of the routine is not taken or where the C version could differ unseen (a state
+  the routine leaves: registers callers depend on, VGA registers, static data, its own patched code); (2) write the
+  reference so that it reproduces the assembler's observable behaviour on the vectors, original defects included
+  (they are documented, not fixed: docs/refactor/original-bugs.md); inputs on which the assembler crashes or loops
+  for ever are not vectors and need not match; registers matter only where a caller depends on them: read the
+  callers (assembler callers in particular; a C caller assumes the convention, which the compiled C keeps);
+  (3) `make IMPL=c`, `make test IMPL=c`: the tests ok; (4) break it once: one deliberate fault in the reference
+  (scratch copy) must make a test DIFF; if none does, extend the vectors (reference first); (5) `tools/refactor/
+  cref.py --write`, fill in the `break_it` column of `docs/refactor/cref.csv` (fault and the test line that caught
+  it); `make cref` must say ok for every routine. A commit that adds C references runs all gates of section 4 in
+  the default configuration plus `make IMPL=c`, `make test IMPL=c` and `make cref`.

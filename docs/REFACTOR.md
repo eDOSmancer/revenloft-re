@@ -1645,40 +1645,6 @@ of this section is in place, no function body has changed yet.
   missing, and every allow-list symbol, must be a `covers:` target of a test whose last reference run passed with
   its current files and expected file.
 
-**Status: 3.2a (branch `refactor-s32a`).** The three handlers of both programs are split; 6 functions changed (3 per
-program), 4 functions made per program; the state written is today's (3.2b / 3.3 move it).
-- *Shells* (`platform/dos`, bodies changed in their fragments): `irq_timer_handler` = `clock_on_tick()` + chain to the
-  old vector; `irq_keyboard_handler` = port 60h, the 61h strobe, interrupts off, `kbd_on_key(scan)`, EOI, interrupts
-  on (CODE.2's early returns for F9 / P did the same EOI + `sti`). The mouse stub (`mouse_cb.asm`, the stub in
-  `misc.asm`) is unchanged - it already was the hardware half; its C entry `mouse_event_callback` (keeps its name, its
-  `#pragma aux ... modify exact` and its fragment in `engine/input/mouse.c`) now only turns the driver position into
-  screen coordinates (row = DX, col = CX / 2) and calls `mouse_on_event`.
-- *Logic* (engine side, `@modular` code): `src/engine/input/hwevent.c` (new; one object per program with the flags of
-  the handler module, after the engine objects in `order.txt`): `clock_on_tick` (per program: `app_tick_hook`, empty
-  in CODE.1 as before, / `clock_tick_hook`) and `kbd_on_key` (one text for both programs) with the per-program hot key
-  `kbd_hot_key` (CODE.1 Esc -> quit-request bit 1, CODE.2 P -> pause request: the one difference of the twins'
-  handlers; the movement intent stays in `kbd_held_add`); `mouse_on_event(event, buttons, row, col, extra)` per
-  program in `engine/input/mouse.c` (the old bodies without the halving). No new header: the prototypes are `@modular`
-  externs (a new header fails `names verify` against `phase0-base`).
-- *Tests.* Before = after, unchanged: `irq`, `irqint` (both programs), `mhand1`, `mhand2`, `mcb`, and `kbd2`, `mlib1`,
-  `clock1`, `scale1`, which link the changed files; `irqhw` / `irqauto` (`make test-slow`) green after the change.
-  New, `modular-only`: `onkey` (twin; `clock_on_tick` and `kbd_on_key` called directly with the inputs of `t_irq.c`:
-  every value line is a line of the reference's `irq` output, the 255-code sweep and the E0 lines identical),
-  `onmse1` / `onmse2` (`mouse_on_event` with the inputs of `t_mhand1.c` / `t_mhand2.c`: output identical to the
-  reference's `mhand1` / `mhand2` files); each was broken once and failed.
-- *Runner* (`tools/refactor/testrun.py`): in the modular configuration a test that links a file also gets the
-  objects of phase-3 files that define a symbol the linked game objects import (the logic half follows its shell; the
-  manifest can name only what the reference has), and a phase-3 file can be named in `link=`.
-- *Checklist re-review* (`isrshared.py` now also reads the functions of `@modular` regions and counts the logic half
-  called from a handler root as part of that root; `inventory.py` falls back to the reference's map): the regenerated
-  `isr_shared.csv` has the same 107 rows (21 objects in CODE.1, 72 in CODE.2) with the same sizes, step classes and
-  main-side counts. Changed: the user names (`kbd_on_key`, `clock_on_tick`, `mouse_on_event`, `kbd_hot_key` instead
-  of the shells; the lists are cut at 8 names, so three main-side lists show another eighth name), and CODE.1
-  `g_sys_flags` (`DAT_00032b01`) has two handler-side writers (`kbd_on_key`, `kbd_hot_key`) instead of one. On the DOS
-  backend the logic runs in the same context as before (keyboard with interrupts off, timer before the chain, mouse
-  on the private stack inside the stub's save / restore), so every hazard of 5.8 stands as it was and none is new.
-- *Not done:* 3.2b / 3.3 (event queue, engine clock) are later steps; the shells are final for the DOS backend.
-
 **Status: 3.1 (branch `refactor-s31`).** Platform headers, the services game and engine asked of DOS directly, the
 fake backend.
 - *Headers.* `include/pf_file.h`, `pf_mem.h`, `pf_time.h`, `pf_input.h`, `pf_video.h`, `pf_audio.h`, `pf_sys.h` (in
@@ -1723,6 +1689,40 @@ fake backend.
   those values changed).  The FCB request "???????????" stays built by `save_delete_dir_files` (STANDIN): its literal
   is a constant of m13a78, and moving it to the platform shifted the data layout by 12 bytes.
 
+**Status: 3.2a (branch `refactor-s32a`).** The three handlers of both programs are split; 6 functions changed (3 per
+program), 4 functions made per program; the state written is today's (3.2b / 3.3 move it).
+- *Shells* (`platform/dos`, bodies changed in their fragments): `irq_timer_handler` = `clock_on_tick()` + chain to the
+  old vector; `irq_keyboard_handler` = port 60h, the 61h strobe, interrupts off, `kbd_on_key(scan)`, EOI, interrupts
+  on (CODE.2's early returns for F9 / P did the same EOI + `sti`). The mouse stub (`mouse_cb.asm`, the stub in
+  `misc.asm`) is unchanged - it already was the hardware half; its C entry `mouse_event_callback` (keeps its name, its
+  `#pragma aux ... modify exact` and its fragment in `engine/input/mouse.c`) now only turns the driver position into
+  screen coordinates (row = DX, col = CX / 2) and calls `mouse_on_event`.
+- *Logic* (engine side, `@modular` code): `src/engine/input/hwevent.c` (new; one object per program with the flags of
+  the handler module, after the engine objects in `order.txt`): `clock_on_tick` (per program: `app_tick_hook`, empty
+  in CODE.1 as before, / `clock_tick_hook`) and `kbd_on_key` (one text for both programs) with the per-program hot key
+  `kbd_hot_key` (CODE.1 Esc -> quit-request bit 1, CODE.2 P -> pause request: the one difference of the twins'
+  handlers; the movement intent stays in `kbd_held_add`); `mouse_on_event(event, buttons, row, col, extra)` per
+  program in `engine/input/mouse.c` (the old bodies without the halving). No new header: the prototypes are `@modular`
+  externs (a new header fails `names verify` against `phase0-base`).
+- *Tests.* Before = after, unchanged: `irq`, `irqint` (both programs), `mhand1`, `mhand2`, `mcb`, and `kbd2`, `mlib1`,
+  `clock1`, `scale1`, which link the changed files; `irqhw` / `irqauto` (`make test-slow`) green after the change.
+  New, `modular-only`: `onkey` (twin; `clock_on_tick` and `kbd_on_key` called directly with the inputs of `t_irq.c`:
+  every value line is a line of the reference's `irq` output, the 255-code sweep and the E0 lines identical),
+  `onmse1` / `onmse2` (`mouse_on_event` with the inputs of `t_mhand1.c` / `t_mhand2.c`: output identical to the
+  reference's `mhand1` / `mhand2` files); each was broken once and failed.
+- *Runner* (`tools/refactor/testrun.py`): in the modular configuration a test that links a file also gets the
+  objects of phase-3 files that define a symbol the linked game objects import (the logic half follows its shell; the
+  manifest can name only what the reference has), and a phase-3 file can be named in `link=`.
+- *Checklist re-review* (`isrshared.py` now also reads the functions of `@modular` regions and counts the logic half
+  called from a handler root as part of that root; `inventory.py` falls back to the reference's map): the regenerated
+  `isr_shared.csv` has the same 107 rows (21 objects in CODE.1, 72 in CODE.2) with the same sizes, step classes and
+  main-side counts. Changed: the user names (`kbd_on_key`, `clock_on_tick`, `mouse_on_event`, `kbd_hot_key` instead
+  of the shells; the lists are cut at 8 names, so three main-side lists show another eighth name), and CODE.1
+  `g_sys_flags` (`DAT_00032b01`) has two handler-side writers (`kbd_on_key`, `kbd_hot_key`) instead of one. On the DOS
+  backend the logic runs in the same context as before (keyboard with interrupts off, timer before the chain, mouse
+  on the private stack inside the stub's save / restore), so every hazard of 5.8 stands as it was and none is new.
+- *Not done:* 3.2b / 3.3 (event queue, engine clock) are later steps; the shells are final for the DOS backend.
+
 **Status: 3.4 (branch `refactor-s34`).** Done for both programs. `src/core/rng.c` (`rng_seed`, `rng_next`): the Watcom
 generator written out (`state = state * 1103515245 + 12345`, result `(state >> 16) & 0x7fff`, initial state 1); the 9.5
 and the 10.0a library print identical lines. Test `rng1` (reference: library `rand` / `srand`: the values without a
@@ -1738,6 +1738,31 @@ seed with `srand`), and `rng.o` is linked, last, where something uses the genera
 for the library seed that is no longer linked, so the data addresses the tests print stay equal to the reference's.
 Not done: the library `rand` object stays in the link (`lib rand` in the data spine, now dead) because removing it
 moves the data layout; it goes with the layout clean-up of phase 4.
+
+**Status: 3.9a (branch `refactor-s39a`): the mechanism and the first group of C references.** The mechanism of docs/refactor/phase3-rules.md section 8 ("C references of assembler routines") is in place
+and used for the first group.  *Mechanism:* `cref` lines in `link/modular/<PROG>/order.txt` (ignored by the default
+build); `make IMPL=c[:OBJ,...]` builds `build/modular-c` with the C references linked and the replaced assembler
+routines renamed `NAME_asm` (local data labels they use made public; `link/IMPL.TXT`), gate b against the reference
+allows exactly the replaced routines there; `make test IMPL=c` runs the same tests and expected files on it
+(a unit test that links an assembler file also links the C references of its routines); `make cref` checks
+`docs/refactor/cref.csv` (routine, C file, tests, verdicts on the reference and in IMPL=c, the break-it fault).
+Headers `include/c1xref.h` / `c2xref.h` (calling conventions; `#pragma aux` for the register call
+`vga_pixel_address`).  *First group:* 18 routines, 6 in CODE.1 + 12 in CODE.2: `src/res/lzss.c` (lzss_unpack,
+res_sprite_merge_strips; both programs, the ring stays in the assembler object), `src/engine/view/vmath.c`
+(fixed_mul_trig, fixed_mul_frac, math_abs, view_hit_column_height, view_project_point; 64-bit product / division
+written out), `src/engine/gfx/misc.c` (gfx_put_linear_row, cine_copy_planar_picture, cine_apply_column_delta,
+cine_unpack_rle_frame, view_draw_compass; direct outpw + video memory as the assembler), `src/engine/gfx/scaleblt.c`
+(the four scaled blitters of CODE.1, the off-by-one patches of x_mapped_keyed reproduced, B124).  Vectors extended
+first on the reference (lzss: dry source at every read, the unrefilled ring tail; scale: num wider than 16 bits).
+Every reference passes its tests (lzss, strips, strips1, vmath, cast, misc, scale and the other tests linking those
+assembler files); each was broken once and caught (cref.csv; the depth clamp 0x1600 of view_hit_column_height
+turned out an equivalent mutant, replaced by another fault).  Default configuration unchanged: gate b PASS with an
+empty allow-list, 148 tests ok, coverage gate OK.  IMPL=c: gate b PASS (6 + 12 allowed), 147 of 148 tests ok; res1
+DIFFs in the 15 font lines of group 0 only because their CRC includes a heap pointer that lies 8 KB higher in the
+larger IMPL=c program (solved from the CRC deltas: xor 0x2000 / 0xe000 in bytes 0..3; every C file alone passes
+res1) - to be fixed in res1 / tests/fake/irq/irq_c2.c (hash the pointed-to sprite set), not done here.  Not in
+3.9a: mode X (vga_modex.asm), ray caster / floor / scaled sprite, AIL, mouse callback stubs, gfx_set_colour_map
+(tested by remap; trivial, left for the mode-X part).  Original defects noted: B147, B148 (B124, found by the tests of the phase-3 round, is the third).
 
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 

@@ -1,0 +1,139 @@
+/* @modular CODE2 */
+/* misc.c - C reference implementation of the routines of src/engine/gfx/x86/misc.asm (CODE.2 a373e7) other than the
+   mouse callback stub and the unreferenced helpers: gfx_put_linear_row, cine_copy_planar_picture,
+   cine_apply_column_delta, cine_unpack_rle_frame, view_draw_compass.  Compiled and linked only in the IMPL=c
+   configuration (docs/refactor/phase3-rules.md, "C references of assembler routines"); the assembler stays the DOS
+   default.  Like the assembler these write the mode-X planes directly: sequencer map mask (3C4h index 2) and
+   graphics controller read map (3CEh index 4) through outpw, the video memory at 0xA0000 through plain pointers,
+   in the same order; the registers are left as the assembler leaves them.  The compass edge table stays in the
+   assembler object (s_compass_edge_shade).  Certified by the test misc with the expected file captured from the
+   assembler (docs/refactor/cref.csv). */
+#include <conio.h>
+#include "c2xref.h"
+
+typedef volatile unsigned char vbyte;
+
+/* one row of linear pixels to a page: dest = 0xA0000 + page * 0x8000 + row * 80 + col4 * 4; plane p (map mask 0x11
+   rotated) gets count bytes src[p], src[p + 4], ...; the map mask is left at 0xff */
+void gfx_put_linear_row(unsigned char *src, int row, int col4, int count, int page)
+{
+    unsigned long dst = (((unsigned long)page << 11) + 0xa000UL) << 4;
+    unsigned char mask = 0x11, *s; vbyte *d; unsigned long n; int plane;
+    dst += (unsigned long)row * 80UL; dst += (unsigned long)col4 << 2;
+    for (plane = 0; plane < 4; plane++) {
+        outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+        mask = (unsigned char)(mask << 1 | mask >> 7);
+        s = src + plane; d = (vbyte *)dst; n = (unsigned long)count;
+        do { *d++ = *s; s += 4; } while (--n);
+    }
+    outpw(0x3c4, 0xff02);
+}
+
+/* frame type 8: 4 x 0x5000 bytes from the start of g_cine_buf (g_cine_pos is not used) to the page from byte 0xff0,
+   plane p with map mask 1 << p (left at 8) */
+void cine_copy_planar_picture(int page)
+{
+    unsigned char *s = g_cine_buf; vbyte *d; unsigned long base = ((unsigned long)page << 15 | 0xa0000UL) + 0xff0UL, n; int plane;
+    for (plane = 0; plane < 4; plane++) {
+        outpw(0x3c4, (unsigned short)((unsigned char)(1 << plane) << 8 | 2));
+        d = (vbyte *)base;
+        for (n = 0; n < 0x5000UL; n++) *d++ = *s++;
+    }
+}
+
+static unsigned long cine_u16(void) { unsigned long v = *(unsigned short *)(g_cine_buf + g_cine_pos); g_cine_pos += 2; return v; }
+static unsigned long cine_u8(void) { unsigned long v = g_cine_buf[g_cine_pos]; g_cine_pos++; return v; }
+
+/* frame type 3: groups of (column skip, pairs of (row skip, run of n bytes down the column)); the column is kept
+   across groups, the row restarts at 0 in each; map mask 0x11 << (x & 3) per group */
+void cine_apply_column_delta(int page)
+{
+    unsigned long x = 0, groups, pairs, row, n; vbyte *d;
+    groups = cine_u16();
+    while (groups) {
+        x += cine_u16();
+        pairs = cine_u16();
+        row = 0;
+        outpw(0x3c4, (unsigned short)((unsigned char)(0x11 << (x & 3)) << 8 | 2));
+        while (pairs) {
+            row += cine_u16();
+            n = cine_u16();
+            d = (vbyte *)(row * 80UL + (x >> 2) + ((unsigned long)page << 15 | 0xa0000UL));
+            do { *d = (unsigned char)cine_u8(); d += 80; row++; } while (--n);
+            pairs--;
+        }
+        groups--;
+    }
+}
+
+/* frame type 2: 400 rows of PackBits runs (c < 0x80: c + 1 literals, else the next byte 0x101 - c times) decoded into
+   g_text_buf until a row has 320 pixels or more (the excess stays in g_text_buf), each row put on the page */
+void cine_unpack_rle_frame(int page)
+{
+    unsigned char *s = g_cine_buf + g_cine_pos, *d, v; long n; unsigned long c; int row = 0;
+    do {
+        n = 0; d = g_text_buf;
+        do {
+            c = *s++; g_cine_pos++;
+            if (!(c & 0x80)) {
+                c++; n += (long)c; g_cine_pos += (int)c;
+                do *d++ = *s++; while (--c);
+            } else {
+                c = 0x101 - c; n += (long)c;
+                v = *s++; g_cine_pos++;
+                do *d++ = v; while (--c);
+            }
+        } while (n < 0x140);
+        gfx_put_linear_row(g_text_buf, row, 0, 0x50, page);
+        row++;
+    } while (row != 0x190);
+}
+
+/* the edge shading of the compass ribbon: 40 columns of 14 rows from g_view_page_base + 0x5663, per column the
+   value v of the edge table: 0 untouched; 8: 0x0d, 0x50, 10 rows minus 8, 0x50, 0x0d; 6: 0x50, 12 rows minus 6,
+   0x50; else 14 rows minus v.  Map mask 0x11 and read map 0 rotated per column (left at 0x88 / 3). */
+static void compass_shade(void)
+{
+    vbyte *p = (vbyte *)(g_view_page_base + 0x5663), *q;
+    unsigned char mask = 0x11, plane = 0, v, carry; int col, k;
+    outpw(0x3ce, 0x4005);
+    for (col = 0; col < 40; col++) {
+        outpw(0x3c4, (unsigned short)(mask << 8 | 2));
+        outpw(0x3ce, (unsigned short)(plane << 8 | 4));
+        v = s_compass_edge_shade[col]; q = p;
+        if (v == 8) {
+            *q = 0x0d; q += 80; *q = 0x50; q += 80;
+            for (k = 0; k < 10; k++) { *q -= v; q += 80; }
+            *q = 0x50; q += 80; *q = 0x0d;
+        } else if (v == 6) {
+            *q = 0x50; q += 80;
+            for (k = 0; k < 12; k++) { *q -= v; q += 80; }
+            *q = 0x50;
+        } else if (v != 0) {
+            for (k = 0; k < 14; k++) { *q -= v; q += 80; }
+        }
+        plane = (unsigned char)((plane + 1) & 3);
+        carry = (unsigned char)(mask >> 7); mask = (unsigned char)(mask << 1 | carry); p += carry;
+    }
+}
+
+/* the compass: offset = 0x8c - (facing * 192 + 180) / 360 (unsigned, 64-bit intermediate; 16 bits sign-extended),
+   folded into 0x14 .. 0xd3; nothing when the offset is the one last drawn on this page; else the ribbon image twice
+   through the clip window, the edge shading, the full-screen clip back */
+void view_draw_compass(void)
+{
+    unsigned long f = (unsigned long)g_party_facing, q; int off, *last; int *img;
+    q = 8UL * (f / 15UL) + (16UL * (f % 15UL) + 15UL) / 30UL;        /* = (192 f + 180) / 360 = (16 f + 15) / 30 */
+    off = (short)(0x8cUL - q);
+    if (off <= 0x13) off += 0xc0;
+    if (off > 0xd3) off -= 0xc0;
+    last = &g_compass_last_angle + g_gfx_draw_page;                  /* STANDIN: the two cache words as an array */
+    if (off == *last) return;
+    *last = off;
+    gfx_set_clip(0x114, 0x8e, 0x121, 0xb1);
+    img = res_get(g_res_base_hud + 0x2c, 0);
+    gfx_draw_image_clipped(0, 0x114, 0xa0 - off, img);
+    gfx_draw_image_clipped(0, 0x114, 0xa0 - off + 0xc0, img);
+    compass_shade();
+    gfx_set_clip(0, 0, 0x18f, 0x13f);
+}

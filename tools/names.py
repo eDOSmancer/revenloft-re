@@ -148,9 +148,20 @@ def headers():
     nested = {f: includes(read(os.path.join(inc, f))) for f in names}; out = {f: set() for f in names}
     for prog in PROGS:
         todo = [h for k, m, a, fr in modules(prog) if k == 'c' for f, t in pieces(prog, m) for h in includes(t)]
+        todo += [h for f in modular_only_files(prog) for h in includes(text_of(prog, f))]      # files new in phase 3 (C references)
         while todo:
             h = todo.pop()
             if h in out and prog not in out[h]: out[h].add(prog); todo += nested.get(h, [])
+    return out
+
+def modular_only_files(prog):
+    """the C files of link/modular/<PROG>/order.txt (kinds c and cref) that are no fragment of an original module:
+    files made in phase 3, such as the C references of assembler routines"""
+    p = os.path.join(ROOT, 'link', 'modular', prog, 'order.txt'); out = []
+    if not os.path.exists(p): return out
+    for l in open(p):
+        w = l.split('#')[0].split()
+        if len(w) >= 3 and w[0] in ('c', 'cref') and w[2].startswith('src/') and not fragmod.file_modules(w[2], prog): out.append(w[2])
     return out
 
 def program_files(prog):
@@ -429,8 +440,9 @@ def verify(rev, allow_file=None):
         if not what.startswith('include/') and tuple(what.split()) in skip: info.append(what + ' (holds an allow-listed symbol)'); continue
         base = certified(*paths) or rev
         o = at(base)
-        if o is None and allow_file and what.startswith('include/'): info.append(what + ' (new header)'); continue   # phase 3
-        if o is None: bad.append(what + ' (not in %s)' % base[:12]); continue
+        if o is None:
+            if allow_file and what.startswith('include/'): info.append(what + ' (new header, phase 3)'); continue   # no original to compare with (3.1, 3.9a)
+            bad.append(what + ' (not in %s)' % base[:12]); continue
         t = cur(); n += 1
         if what.startswith('include/') and ps: t = tr[ps[0]](what, t)
         if base != rev and ps: o = tr[ps[0]](what if what.startswith('include/') else 'src/x.' + lang, o)

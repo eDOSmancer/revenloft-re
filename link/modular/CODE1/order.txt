@@ -125,6 +125,7 @@ c    pfsvc    src/platform/dos/services.c                  -3s -s -of+ -ot -d1+ 
 c    font     src/res/font.c                               -3s -s -of+ -ot -d1+ -ol -w0
 c    resfile  src/res/resfile.c                            -3s -s -of+ -ot -d1+ -ol -w0
 c    sprite   src/res/sprite.c                             -3s -s -of+ -ot -d1+ -ol -w0
+cref lzssc    src/res/lzss.c                               -3s -ox -s
 c    music    src/engine/audio/music.c                     -3s -s -of+ -ot -d1+ -w0
 c    sfx      src/engine/audio/sfx.c                       -3s -s -of+ -ot -d1+ -w0
 c    sys      src/engine/core/sys.c                        -3s -s -of+ -ot -d1+ -ol -w0
@@ -138,6 +139,7 @@ c    mouse    src/engine/input/mouse.c                     -3s -s -of+ -ot -d1+ 
 c    msgbox   src/engine/ui/msgbox.c                       -3s -s -of+ -ot -d1+ -ol -w0
 c    pagestac src/engine/ui/pagestack.c                    -3s -s -of+ -ot -d1+ -ol -w0
 c    hwevent  src/engine/input/hwevent.c                   -3s -s -of+ -ot -d1+ -ol -w0
+cref scalec   src/engine/gfx/scaleblt.c                    -3s -ox -s
 c    chargen  src/game/chargen/chargen.c                   -3s -s -of+ -ot -d1+ -ol -w0
 c    equipmen src/game/chargen/equipment.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    main     src/app/code1/main.c                         -3s -s -of+ -ot -d1+ -ol -w0

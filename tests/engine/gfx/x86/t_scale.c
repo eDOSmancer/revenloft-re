@@ -158,6 +158,14 @@ int main(void)
         if (kind == 1) run(kind, id, 0, 90, 0, 0, 10, 8 + al, 0, S, 2, 5);
         else run(kind, id, 4, 3, 5, 4, 10, 8 + al, 0, S, 2, 5);
     }
+    /* num is a 16-bit immediate of the x routines (x_mapped_keyed: one byte up), a 32-bit stack value of the xy
+       routines (step 3.9: the widths a C version must keep) */
+    setpage(3, 0); mkmap(2);
+    mkspr(8 * 2 * 5, 5, 5, 2, 0x37, 4000);
+    run(0, "x.num10001/1", 0x10001L, 1, 0, 0, 30, 20, 0, 0, 2, 5);
+    run(1, "xmap.num10000/120", 0x10000L, 120, 0, 0, 30, 20, 0, 0, 2, 5);
+    run(2, "xy.10001/10001,30001/30001", 0x10001L, 0x10001L, 0x30001L, 0x30001L, 30, 20, 0, 8 * 2 * 5, 2, 5);
+    run(3, "xymap.10000/20001,1/1", 0x10000L, 0x20001L, 1, 1, 30, 20, 0, 8 * 2 * 5, 2, 5);
     vt_text();
     t_line("stubs hit total=%d", t_stub_report());
     t_check("property failures", bad, 0);

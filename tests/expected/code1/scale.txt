@@ -1,4 +1,4 @@
-# scale CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver fee40f53b205
+# scale CODE.1: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 408ef61ee231
 x.1/1.w1.h1.a0 m3.p0 changed=6 crc=96f680ad first=3225 last=3226 ratio1: written<=6 wrong=0
 x.1/1.w1.h5.a1 m3.p0 changed=34 crc=8ace7d4e first=3305 last=3627 ratio1: written<=34 wrong=0
 x.1/1.w1.h16.a2 m3.p0 changed=104 crc=1e0aeee3 first=3385 last=4587 ratio1: written<=104 wrong=0
@@ -559,6 +559,10 @@ edge.k3.c318 m3.p1 changed=80 crc=713cffa9 first=12079 last=12403 ratio1: writte
 page.k3.a2 m3.p1 changed=125 crc=8e19367f first=802 last=1207
 edge.k3.c319 m3.p1 changed=79 crc=21f4f461 first=12079 last=12403 ratio1: written<=80 wrong=0
 page.k3.a3 m3.p1 changed=126 crc=c3ba606c first=802 last=1207
+x.num10001/1 m3.p0 changed=64 crc=26e414b5 first=2405 last=2728
+xmap.num10000/120 m3.p0 changed=80 crc=3b13caf4 first=2405 last=2728
+xy.10001/10001,30001/30001 m3.p0 changed=64 crc=e3b716e0 first=2405 last=2728
+xymap.10000/20001,1/1 m3.p0 changed=40 crc=0774d3e0 first=2405 last=2726
 stubs hit total=0
 property failures                            0
 PASSED
