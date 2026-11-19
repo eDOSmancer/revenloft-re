@@ -1670,6 +1670,28 @@ res1) - to be fixed in res1 / tests/fake/irq/irq_c2.c (hash the pointed-to sprit
 3.9a: mode X (vga_modex.asm), ray caster / floor / scaled sprite, AIL, mouse callback stubs, gfx_set_colour_map
 (tested by remap; trivial, left for the mode-X part).  Original defects noted: B100-B102.
 
+**Status: 3.9b (branch `refactor-s39b`): C references of the mode X module.** `src/platform/dos/vga_modex.c` (cref
+object `vgaxc`, both programs) is the C twin of `src/platform/dos/vga_modex.asm` (CODE.1 a19ca0, CODE.2 a39922: the
+same 4920 code bytes): all 25 public routines of each program, 50 in all - mode set, text mode, draw / visible page,
+split row, palette, page copy, row / column scroll, rectangle copy / fill / read / write, line, the four sprite
+helpers, the six blits, the sprite remap, and the CODE.2 pixel put / the CODE.1 pixel address register call (edx,
+ecx -> ebx, ecx = plane; the C keeps eax / edx / esi / edi, scale.asm uses cl).  The C does the same port accesses
+(outp / outpw / inp in the same order and values, index registers left where the assembler leaves them) and video
+memory accesses (latch reads into a volatile local, write mode 1 copies byte by byte, forward or backward), keeps
+the module's state block in the assembler object (21 labels per program exported in IMPL=c) and updates it as the
+assembler does, including the clipped blits' working variables; the counters have the assembler's widths (16-bit
+rows / planes where it counts in dx, 16-bit sizes in the mirror); BIOS int 10h and cli / sti are inline pragmas.
+Original behaviour reproduced: the positive scroll_cols path copies stale latches from linear memory below the
+video window (B001 / B026), the shaded clipped blit skips invisible planes once (B103, new).  Not reproduced: the
+high half of the scratch dword after a diagonal line (the caller's eax in the assembler; nothing reads it), the
+assembler's self-patched immediates (the C passes the values).  Tests extended first on the reference: vga4 / vga5
+record the state block's clip variables after every case (`.state` lines), vgapx reaches the code it calls by
+address (CODE.1 pixel put, CODE.2 pixel address helper: no public routine of their program) and checks the layout
+properties on the renamed assembler copy under IMPL=c (`-dTEST_IMPL_C` from the runner).  Also gfx_set_colour_map
+(scale.asm, CODE.1) in `src/engine/gfx/scaleblt.c` (tested by remap).  Each routine was broken once and caught
+(cref.csv).  Default configuration unchanged (gate b PASS, empty allow-list, 148 tests ok); IMPL=c: gate b PASS,
+147 of 148 ok, res1 DIFF in the 15 font lines of group 0 only (the heap pointer artefact of 3.9a).
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

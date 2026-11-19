@@ -1,6 +1,6 @@
 /* @modular CODE1 */
-/* scaleblt.c - C reference implementation of the four scaled sprite blitters of src/engine/gfx/x86/scale.asm (CODE.1
-   a1c7a0).  Compiled and linked only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C references of
+/* scaleblt.c - C reference implementation of the four scaled sprite blitters and the colour map setter of
+   src/engine/gfx/x86/scale.asm (CODE.1 a1c7a0).  Compiled and linked only in the IMPL=c configuration (docs/refactor/phase3-rules.md, "C references of
    assembler routines"); the assembler (self-modifying) stays the DOS default.  The values the assembler patches into
    its own loops are locals here, with the widths the patches have: in gfx_blit_scaled_x_mapped_keyed three of the
    16-bit stores land one byte into their 32-bit immediates (docs/REFACTOR.md 4.7; tests/engine/gfx/x86/t_scale.c),
@@ -9,7 +9,7 @@
    Destination address from vga_pixel_address (the draw page of the VGA module), plane mask 0x11 << (col & 3)
    rotated per output column through the sequencer map mask (3C4h index 2, left at 0xff), nothing clipped.  The colour
    map stays in the assembler object (s_blit_colour_map).  Certified by the test scale with the expected file
-   captured from the assembler (docs/refactor/cref.csv). */
+   captured from the assembler, gfx_set_colour_map by the test remap (docs/refactor/cref.csv). */
 #include <conio.h>
 #include "c1xref.h"
 
@@ -106,4 +106,11 @@ void gfx_blit_scaled_xy_keyed(int num_x, int den_x, int num_y, int den_y, unsign
 void gfx_blit_scaled_xy_mapped(int num_x, int den_x, int num_y, int den_y, unsigned char *spr, int row, int col)
 {
     blit_xy((unsigned long)num_x, (unsigned long)den_x, (unsigned long)num_y, (unsigned long)den_y, spr, row, col, s_blit_colour_map);
+}
+
+/* the 256 bytes of table into the colour map (rep movsd of 0x40 dwords) */
+void gfx_set_colour_map(unsigned char *table)
+{
+    unsigned long *d = (unsigned long *)s_blit_colour_map, *s = (unsigned long *)table, n;
+    for (n = 0x40; n != 0; n--) *d++ = *s++;
 }
