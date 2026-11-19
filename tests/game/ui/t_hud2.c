@@ -39,12 +39,12 @@
 extern void ui_draw_stone_frame(int pg, int x, int y, int w, int h), hud_draw_view_frame(void), gfx_present_page(void), hud_draw_hand_button(int i, int h, int st), hud_draw_party_panels(int flip),
             view_set_palette_set(int m), view_redraw_screen(void), view_render_frame(void), snd_update_ambient(void), game_pause(void), gfx_clear_both_pages(void), sys_check_disk_space(void), game_exit(int code);
 extern int g_draw_page, g_palette_set, g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_res_base_hud, g_level;
-extern short g_detect_magic_count; extern unsigned char g_active_hand, g_portrait_dirty[4], g_spellpanel_open, g_spellpanel_open_1, g_frame_recapture, g_ui_screen, g_world_active, g_pause_requested, g_msg_pending, g_opt_floors, g_opt_ceiling, g_opt_sky;
+extern short g_detect_magic_count; extern unsigned char g_active_hand, g_portrait_dirty[4], g_spellpanel_open, g_spellpanel_open_1, g_frame_recapture, g_ui_screen, g_world_active, g_msg_pending, g_opt_floors, g_opt_ceiling, g_opt_sky;
 extern unsigned char g_party[4 * 0x248], g_status_tint_0_2[768], g_sky_fill_by_light[12];
-extern int g_hand_glyph_mask[8], g_spellpanel_member[2], g_res_base_portraits, g_game_clock_dummy, g_gfx_rows, g_view_overlay_mode, g_res_base_view_pics, g_msgline_saved_rect, g_compass_last_angle, g_compass_last_angle_page1,
+extern int g_hand_glyph_mask[8], g_spellpanel_member[2], g_res_base_portraits, g_game_clock_dummy, g_view_overlay_mode, g_res_base_view_pics, g_msgline_saved_rect, g_compass_last_angle, g_compass_last_angle_page1,
            g_ray_max_depth, g_plane_row_count, g_plane_direction, g_plane_row_step, g_plane_start_offset, g_ambient_level, g_res_base_textures, g_sky_last_facing, g_party_facing, g_view_scale_table[256], g_view_page_base,
            g_view_subcell_row, g_view_subcell_col, g_msg_expire_tick;
-extern short g_held_item; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048], *g_msg_game_paused;
+extern short g_held_item, g_gfx_rows, g_pause_requested; extern unsigned char g_held_item_flag; extern char *g_item_types_dummy; extern char g_msg_text[2048], *g_msg_game_paused;
 extern char *g_msg_disk_low_1, *g_msg_disk_low_2, *g_msg_disk_low_3, *g_msg_disk_warn_1, *g_msg_disk_warn_2, *g_msg_disk_warn_3, *g_msg_disk_warn_4, *g_msg_disk_warn_5, *g_msg_disk_warn_6, *g_msg_press_any_key,
            *g_msg_disk_unknown_1, *g_msg_disk_unknown_2, *g_msg_disk_unknown_3, *g_msg_disk_unknown_4, *g_msg_disk_unknown_5, *g_msg_disk_unknown_6, *g_msg_disk_unknown_7;
 extern struct IT *g_item_types;
@@ -224,8 +224,8 @@ int main(void)
     /* ---- disk space */
     {
         static const struct { unsigned rc, total, avail, spc, bps; const char *tag; } d[] = {
-            { 1, 0, 0, 0, 0, "dos call fails" }, { 0, 1000, 100, 32, 512, "below 2 MB" }, { 0, 1000, 64, 32, 1024, "exactly 2 MB" }, { 0, 1000, 255, 32, 384, "just under 0x306000 (0x2ff000)" },
-            { 0, 1000, 192, 32, 512, "exactly 0x306000" }, { 0, 1000, 5000, 32, 512, "plenty" }, { 0, 1000, 63, 32, 1024, "just under 2 MB" } };
+            { 1, 0, 0, 0, 0, "dos call fails" }, { 0, 1000, 100, 8, 1024, "below 2 MB" }, { 0, 1000, 256, 8, 1024, "exactly 2 MB (0x200000)" }, { 0, 1000, 386, 8, 1024, "0x304000, under 0x306000" },
+            { 0, 1000, 387, 8, 1024, "exactly 0x306000" }, { 0, 1000, 5000, 8, 1024, "plenty" }, { 0, 1000, 255, 8, 1024, "0x1fe000, just under 2 MB" } };
         g_msg_disk_low_1 = "LOW1"; g_msg_disk_low_2 = "LOW2"; g_msg_disk_low_3 = "LOW3"; g_msg_disk_warn_1 = "W1"; g_msg_disk_warn_2 = "W2"; g_msg_disk_warn_3 = "W3"; g_msg_disk_warn_4 = "W4"; g_msg_disk_warn_5 = "W5"; g_msg_disk_warn_6 = "W6";
         g_msg_press_any_key = "ANYKEY"; g_msg_disk_unknown_1 = "U1"; g_msg_disk_unknown_2 = "U2"; g_msg_disk_unknown_3 = "U3"; g_msg_disk_unknown_4 = "U4"; g_msg_disk_unknown_5 = "U5"; g_msg_disk_unknown_6 = "U6"; g_msg_disk_unknown_7 = "U7";
         for (i = 0; i < (int)(sizeof d / sizeof d[0]); i++) {

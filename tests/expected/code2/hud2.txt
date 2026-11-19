@@ -1,4 +1,4 @@
-# hud2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 5f60c2a71ac1
+# hud2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 984845166006
 stone w=0 h=0 calls=62 crc=72a4c999 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,4,22,1041,0) clip(4,84,22,1041,0) clip(7,84,110,1041,0) clip(11,4,110,1041,0) clip(0,20,-2,1042,0) clip(1,20,110,1042,0) clip(0,84,30,1043,0) clip
 stone w=64 h=80 calls=62 crc=b89c77c2 head:load(1041,0) load(1042,0) load(1043,0) push(1) clip(8,5,23,1041,0) clip(4,85,23,1041,0) clip(7,85,111,1041,0) clip(11,5,111,1041,0) clip(0,21,-1,1042,0) clip(1,21,111,1042,0) clip(0,85,31,1043,0) clip
 stone w=65 h=81 calls=102 crc=cea07fd8 head:load(1041,0) load(1042,0) load(1043,0) push(0) clip(8,6,24,1041,0) clip(4,118,24,1041,0) clip(7,118,128,1041,0) clip(11,6,128,1041,0) clip(0,38,0,1042,0) clip(1,38,128,1042,0) clip(0,118,40,1043,0) cl
@@ -229,11 +229,11 @@ pause k=2 world=1 requested=0 pending=0 expire=-1 text=[GAME PAUSED] calls=9 log
 clear both pages calls=6 log:push(0) page(0) fill(0,0,400,320,0) page(1) fill(0,0,400,320,0) pop
 disk dos call fails exit=-999 calls=9 log:getdiskfree(0) print[U1] print[U2] print[U3] print[U4] print[U5] print[U6] print[U7] keyget
 disk below 2 MB exit=1 calls=5 log:getdiskfree(0) print[LOW1] print[LOW2] print[LOW3] exit(1)
-disk exactly 2 MB exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
-disk just under 0x306000 (0x2ff000) exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
-disk exactly 0x306000 exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
+disk exactly 2 MB (0x200000) exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
+disk 0x304000, under 0x306000 exit=-999 calls=9 log:getdiskfree(0) print[W1] print[W2] print[W3] print[W4] print[W5] print[W6] print[ANYKEY] keyget
+disk exactly 0x306000 exit=-999 calls=1 log:getdiskfree(0)
 disk plenty exit=-999 calls=1 log:getdiskfree(0)
-disk just under 2 MB exit=1 calls=5 log:getdiskfree(0) print[LOW1] print[LOW2] print[LOW3] exit(1)
+disk 0x1fe000, just under 2 MB exit=1 calls=5 log:getdiskfree(0) print[LOW1] print[LOW2] print[LOW3] exit(1)
 game_exit code=10 exit=10 calls=6 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices exit(10)
 game_exit code=12 exit=12 calls=6 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices exit(12)
 game_exit code=0 exit=0 calls=7 log:refresh_cursor memfree(0) memfree(0) sintab_free shutdown_devices mode(ff) exit(0)
