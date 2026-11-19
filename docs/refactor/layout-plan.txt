@@ -7,3 +7,15 @@
 # A file that both programs' modules name is one file with the fragments of both (shared where the text is equal).
 CODE1 m16f10 platform/dos/mem.c
 CODE2 m40d80 platform/dos/mem.c
+# ---- platform (DOS backend) ----
+CODE1 m161c0 platform/dos/file.c
+CODE2 m411e0 platform/dos/file.c
+CODE1 m17f50 platform/dos/irq.c
+CODE2 m40700 platform/dos/irq.c
+CODE1 m1cef0 platform/dos/mouse.c
+CODE2 m43aa0 platform/dos/mouse.c
+CODE1 a16060 platform/dos/mouse_cb.asm
+CODE1 a19ca0 platform/dos/vga_modex.asm
+CODE2 a39922 platform/dos/vga_modex.asm
+CODE1 xib    platform/dos/xib.asm
+CODE2 xib    platform/dos/xib.asm

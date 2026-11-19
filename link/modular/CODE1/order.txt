@@ -5,23 +5,23 @@
 #    the data layout of the exact build)
 lib  istable  CLIB3S.LIB
 c    m10010   src/CODE1/m10010.c                           -3s -s -of+ -ot -d1+ -ol -w0
-asm  xib      src/CODE1/xib.asm                            -3p -c
+asm  xib      src/platform/dos/xib.asm                     -3p -c
 c    m150c0   src/CODE1/m150c0.c                           -3s -s -of+ -ot -d1+ -ol -w0
 c    m15880   src/CODE1/m15880.c                           -3s -s -of+ -ot -d1+ -ol -w0
 c    m15d90   src/CODE1/m15d90.c                           -3s -s -of+ -ot -d1+ -ol -w0
-asm  a16060   src/CODE1/a16060.asm                         -3p -mf -c
+asm  a16060   src/platform/dos/mouse_cb.asm                -3p -mf -c
 lib  rand     CLIB3S.LIB
-c    m161c0   src/CODE1/m161c0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d161c0   src/platform/dos/file_data.c                 -3s -s -of+ -ot -d1+ -ol -w0
 c    m164b0   src/CODE1/m164b0.c                           -3s -s -of+ -ot -d1+ -ol -w0
 lib  strlen   CLIB3S.LIB
 c    m16f10   src/platform/dos/mem.c                       -3s -s -of+ -ot -d1+ -ol -w0
 lib  strcpy   CLIB3S.LIB
 c    m172d0   src/CODE1/m172d0.c                           -3s -s -of+ -ot -d1+ -ol -w0
-c    m17f50   src/CODE1/m17f50.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d17f50   src/platform/dos/irq_data.c                  -3s -s -of+ -ot -d1+ -ol -w0
 lib  memset   CLIB3S.LIB
 c    m184d0   src/CODE1/m184d0.c                           -3s -s -of+ -ot -d1+ -ol -w0
 c    m19be0   src/CODE1/m19be0.c                           -3s -s -of+ -ot -d1+ -ol -w0
-asm  a19ca0   src/CODE1/a19ca0.asm                         -3p -mf -c
+asm  a19ca0   src/platform/dos/vga_modex.asm               -3p -mf -c
 lib  sprintf  CLIB3S.LIB
 lib  strcat   CLIB3S.LIB
 c    m1b060   src/CODE1/m1b060.c                           -3s -s -of+ -ot -d1+ -w0
@@ -32,7 +32,7 @@ lib  exit     3CSDL.B
 lib  cstart   3CSDL.B
 lib  argcargv CLIB3S.LIB
 lib  int386x  CLIB3S.LIB
-c    m1cef0   src/CODE1/m1cef0.c                           -3s -s -of+ -ot -d1+ -ol -w0
+c    d1cef0   src/platform/dos/mouse_data.c                -3s -s -of+ -ot -d1+ -ol -w0
 lib  memmove  CLIB3S.LIB
 lib  access   CLIB3S.LIB
 lib  dosfind  CLIB3S.LIB
@@ -114,4 +114,7 @@ lib  ftell    CLIB3S.LIB
 lib  remove   CLIB3S.LIB
 lib  qwrite   CLIB3S.LIB
 lib  dosseg   CLIB3S.LIB
-# 2. the code objects of the cut modules, by layer: platform, res, engine, thirdparty, game, app
+# 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app
+c    file     src/platform/dos/file.c                      -3s -s -of+ -ot -d1+ -ol -w0
+c    irq      src/platform/dos/irq.c                       -3s -s -of+ -ot -d1+ -ol -w0
+c    mouse    src/platform/dos/mouse.c                     -3s -s -of+ -ot -d1+ -ol -w0

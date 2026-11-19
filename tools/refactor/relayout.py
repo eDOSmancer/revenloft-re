@@ -19,7 +19,7 @@ the fragment they precede, in the module's order: copies of the module's preproc
 precede its fragments and mention an identifier the file uses (transitively; #include and #pragma lines other than
 `aux`, and conditional groups, always), prototypes of the module's functions defined ahead of a use in another file
 (the definition's head), and extern declarations of the module's objects (the definition without its initialiser).
-link/modular/<PROG>/order.txt is written as well: the code objects by layer (platform, res, engine, thirdparty, game,
+link/modular/<PROG>/order.txt is written as well: the code objects by layer (core, platform, res, engine, thirdparty, game,
 app), then the "data spine" - every object that holds data (each module's definitions object, the assembler files,
 the C library, xib) in the original link order, which keeps the data layout identical.
 """
@@ -28,7 +28,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, os.path.join(ROOT, 'tools')); sys.path.insert(0, os.path.join(ROOT, 'tools', 'refactor'))
 import fragments, citems
 PLAN = os.path.join(ROOT, 'docs', 'refactor', 'layout-plan.txt')
-LAYERS = ['platform', 'res', 'engine', 'thirdparty', 'game', 'app']
+LAYERS = ['core', 'platform', 'res', 'engine', 'thirdparty', 'game', 'app']
 
 def read_plan():
     """{(prog, module): dict(target, defs, rules=[(glob, target)])} in plan order"""
@@ -179,6 +179,8 @@ def context(units_of_module, file, prog):
     mine = [u for u in units_of_module if u.target == file]
     if not mine: return {}
     first, lastpos = mine[0].pos, mine[-1].pos
+    if file.endswith('_data.c'): lastpos = len(units_of_module)     # a definitions file: the declarations behind the
+                                                                     # block complete its types (and give the 10.0a types)
     need = set()
     for u in mine: need |= uses(u.item.text)
     others = [u for u in units_of_module if u.target != file and u.pos < lastpos]
@@ -250,6 +252,9 @@ def build_files(plan):
                     v.pos == w.pos + 1 for v, w in zip(step, last[2][-1])):
                 last[2].append(step)
             else: parts.append(('fragment', cls, [step]))
+        for p in sorted(progs):                         # what is left: behind the file's last fragment
+            pend = sorted(ctx[p].items())
+            if pend: parts.append(('modular', (p,), [''.join(strip_comments_lead(t) for pp, t in pend)]))
         out[f] = (parts, mk_f, mk_m)
     # number the fragments of each module in module order
     firsts = {}
@@ -310,7 +315,7 @@ def write_order(prog):
         elif n in spine:
             kk, o, f, fl = spine[n]; lines.append('%-4s %-8s %-44s %s' % (kk, o, f, fl))
         elif k == 'asm': raise SystemExit('%s: assembler module %s has no file' % (prog, n))
-    lines.append('# 2. the code objects of the cut modules, by layer: platform, res, engine, thirdparty, game, app')
+    lines.append('# 2. the code objects of the cut modules, by layer: core, platform, res, engine, thirdparty, game, app')
     for lay, f, k, o, a in sorted(code): lines.append('%-4s %-8s %-44s %s' % (k, o, f, a))
     p = os.path.join(ROOT, 'link', 'modular', prog, 'order.txt'); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, 'w').write('\n'.join(lines) + '\n')
