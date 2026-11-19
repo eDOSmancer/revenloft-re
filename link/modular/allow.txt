@@ -21,3 +21,16 @@
 irq_keyboard_handler  3.2a  irq,irqint                # shell: port 60h / 61h, interrupts off, kbd_on_key, EOI
 irq_timer_handler     3.2a  irq,irqint                # shell: clock_on_tick, chain to the old handler
 mouse_event_callback  3.2a  mhand1,mhand2             # C entry of the callback: screen coordinates to mouse_on_event
+game_main_loop        3.2b  main1,kbdev2              # input_drain before the pause and movement requests are read or overwritten
+game_pause            3.2b  hud2,kbdev2               # input_drain before the pause request is cleared
+kbd_clear_held        3.2b  mlib1,kbdev               # key state write, then input_drain
+CODE2:kbd_held_add    3.2b  irq,swift2                # the movement intent is requested by the callers (input_post_move)
+kbd_restore_last_key  3.2b  mlib1,kbdev               # input_drain between the key and the Space latch
+kbd_take_space        3.2b  irq,kbdev,kbdev2          # input_drain before the Space latch is read
+mouse_click_move      3.2b  clock1                    # input_drain before the click writes the movement intent
+pf_key_get            3.2b  kbd2,kbdev,kbdev2         # key read, then input_drain
+pf_key_is_down        3.2b  irq,kbdev2,swift2         # key read, then input_drain
+pf_key_peek           3.2b  irq,kbdev,kbdev2          # key read, then input_drain
+pf_key_pending        3.2b  kbd2,kbdev                # key read, then input_drain
+pf_shift_state        3.2b  irq,kbdev2                # key read, then input_drain
+sys_poll_quit         3.2b  sys1,sys2,kbdev           # input_drain before g_sys_flags is tested and before it is cleared

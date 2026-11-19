@@ -1679,6 +1679,65 @@ program), 4 functions made per program; the state written is today's (3.2b / 3.3
   on the private stack inside the stub's save / restore), so every hazard of 5.8 stands as it was and none is new.
 - *Not done:* 3.2b / 3.3 (event queue, engine clock) are later steps; the shells are final for the DOS backend.
 
+**Status: 3.2b (branch `refactor-s32b`).** The handlers no longer write game-visible requests at interrupt time: they
+post them to the input event queue `src/engine/input/queue.c` (new, `@modular`, object `inqueue` after `hwevent` in
+both `order.txt`, its two slot bytes in `src/engine/input/qslots.asm`, object `qslots`), and `input_drain()` applies
+them on the main side.  22 functions changed (CODE.1 9, CODE.2 13), 4 (CODE.1) / 5 (CODE.2) functions made; data
+layout, stack and heap start identical.  STANDIN: the slot bytes are in the code segment - as uninitialised C data
+they would follow the C library's `_BSS`, whose class ends on a paragraph boundary, and move the stack by 16 bytes.
+- *Moved (posted, applied by the drain):* the quit bit (Alt+Q, both: `g_sys_flags |= 1`), the Esc bit (CODE.1, its
+  hot key), the pause request (CODE.2, P: `g_pause_requested`), the movement intent (CODE.2 `g_move_intent_a / _b`:
+  the key-to-intent switch left `kbd_held_add` and is `input_post_move`, called by `kbd_on_key` and by the SWIFT axes
+  of `mouse_on_event` after `kbd_held_add`), the Space latch (both, `g_kbd_space_flag`).  The queue has one slot per
+  kind (every request is a plain store or an OR, and no handler reads these globals, so a later request of a pending
+  kind replaces it - the same as applying both in order; it cannot overflow): a bit per request and the intent as
+  one code; the drain takes the slots with interrupts off (pushfd / cli / popfd) and applies them.
+- *Left where it is (still written by the logic halves):* held list, current key, last move key, shift bits (read by
+  the polling functions of irq.c); on the mouse side the click ring, the deferred click, the cursor position / redraw,
+  `g_menu_request`, the drag flags and `move_reset_limits` (mouse state, read by the polling code of m29c80 and the
+  main loop; not certifiable here and not named by the row - steps 3.11 / 3.12 move the cursor work).
+- *Readers and drain points.* Readers of the moved globals: `sys_poll_quit` (both; tests and clears `g_sys_flags`),
+  `game_main_loop` (pause test, intent block, the writes of -1 / 0), `game_pause` / `game_menu` (clear the pause),
+  `mouse_click_move` (writes the intent), `kbd_take_space` / `kbd_restore_last_key` (latch); `sys_fatal` /
+  `sys_quit_*` touch bit 7 only (an OR / AND of another bit commutes with the handler's OR: no drain).  `game_menu`
+  is left unchanged: its loop polls the mouse through `sys_poll_quit`, which drains, so only a P that falls between
+  its last poll and its clear is applied after the clear instead of being lost (a preemption-timing case; a drain
+  there moved the data addresses that `opts1` / `spbk1` / `ui1` print, so it is not made).  Rules: (1)
+  every reader drains immediately before it reads or overwrites (non-commuting) a moved global; (2) every main-side
+  function that reads or writes the key state ends with a drain (`pf_key_is_down`, `pf_shift_state`,
+  `pf_key_pending`, `pf_key_get`, `pf_key_peek`, `kbd_clear_held`; `kbd_restore_last_key` between its two stores).
+  (2) is what keeps the combinations the original allows: a handler call whose key state the main side has seen has
+  its requests applied before the next access of a request, so every run is a run of the original with the interrupt
+  at the drain point.  With the fakes a handler fires only at calls of the fakes, so the tests see exactly the
+  reference's values; on the hardware the original's value depends on where the interrupt falls (e.g. inside the intent
+  block of the main loop, or between the drain and the read of a key reader): the drained version gives one of the
+  original's outcomes, the one of the interrupt at the drain.  A request posted after the last drain of a frame is
+  seen at the next key read (the main loop drains in `pf_key_peek` each iteration).
+- *Tests.* New, reference first (25 of 25 mutants killed): `kbdev` (twin; key readers and `sys_poll_quit` with
+  `irq_keyboard_handler` fired from the idle hook and inside the quit prompt), `kbdev2` (CODE.2; the main loop and
+  the pause screen with the handler fired at five sites: keypad taps, every key the loop handles, diagonals, a held
+  key, pause, Alt+Q, Space - per iteration the movement values handed to the party update), `swift2` (CODE.2; SWIFT
+  axes on the real held list).  `t_irq.c` (irq, irqint, irqauto, irqhw) and `t_onkey.c` read the requests after a key
+  read (`pf_shift_state(0)`), expected files unchanged.  Runner: `phase3_objects` also takes `asm` files (the slot
+  bytes follow `inqueue` into unit links).  Before = after: those, `onmse1` / `onmse2`, `kbd2`, `mlib1`,
+  `sys1`, `sys2`, `main1`, `hud2`, `ui1`, `clock1` and the integration suite (`step1`, `world1`, `chars1..3`, ...).
+- *isr_shared.csv* regenerated: 8 rows fewer (CODE.1 `g_sys_flags`; CODE.2 `g_pause_requested`, `g_sys_flags`,
+  `g_kbd_space_flag`, the two intent shorts under keyboard and mouse), nothing new from the tool; the queue slots are
+  `static` and not seen by it: they are the one new shared object, single-byte / word stores on the handler side,
+  read and cleared with interrupts off.
+- *res1 (CODE.2): DIFF, a test artefact.* The 15 lines of the RES0 fonts (`res 0.0 .. 0.14 type 2`) change; the
+  font block holds the heap address of its sprite set, and the CRC length is taken from the heap header
+  (`tests/fake/irq/irq_c2.c`: "valid while the code is byte-identical").  Evidence that it is layout, not behaviour:
+  a never-called function added to `queue.c` changes the 15 CRCs again (to other values), and so does replacing
+  `input_post_move` by a shorter body; everything else of res1 (the other groups, the sprite sets, npcs, objects) is
+  identical, and the program sizes (DGROUP, stack, code object pages) are those of 3.2a and the reference.
+  It needs a decision on the test (CRC the used bytes only), not a change of the step.
+- *Not done:* the integration fakes (`tests/fake/irq`) still return script keys from `pf_key_peek` and never run the
+  handler logic, so the integration suite checks only that the drains change nothing when nothing is posted; a fake
+  backend that delivers keys through `kbd_on_key` belongs to 3.1.  No `pf_input.h` / `pf_event` yet (no new header,
+  as in 3.2a); the drain's pushfd / cli / popfd is the queue's only machine dependence and moves behind the platform
+  interface with 3.1.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

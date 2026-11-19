@@ -583,19 +583,23 @@ int sys_quit_enabled(void) { return (g_sys_flags & SYS_QUIT_DISABLED) == 0; }
 /* Polls the keyboard hooks (runs the idle hook first): an Esc request (bit 2 of g_sys_flags) runs
    chargen_finish_and_exit(10); a quit request (bit 1, Alt-Q or sys_request_quit) asks "Quit <title> (Y/N) ?" in a
    message box and shuts down and exits on Y. Neither is acted on while the quit key is disabled or while a prompt is
-   already open (g_sys_quit_prompt_busy). */
+   already open (g_sys_quit_prompt_busy).  The requests of the keyboard handler are applied (input_drain, step 3.2b)
+   right before each test of g_sys_flags and before it is cleared after the prompt. */
 #include <string.h>
 
 extern void sys_idle(void), chargen_finish_and_exit(int), sys_shutdown(int); extern int ui_msgbox(char *, int);
+extern void input_drain(void);
 void sys_poll_quit(void)
 {
     char buf[80];
     sys_idle();
+    input_drain();
     if ((g_sys_flags & SYS_FLAG_ESC) && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {
         g_sys_quit_prompt_busy = 1;
         g_sys_flags = 0;
         chargen_finish_and_exit(10);
     }
+    input_drain();
     if (g_sys_flags && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {
         g_sys_quit_prompt_busy = 1;
         g_sys_flags = 0;
@@ -604,6 +608,7 @@ void sys_poll_quit(void)
         strcat(buf, " (Y/N) ?");
         if (ui_msgbox(buf, 1) == 'Y') sys_shutdown(1);
         g_sys_quit_prompt_busy = 0;
+        input_drain();
         g_sys_flags = 0;
     }
 }
@@ -626,11 +631,15 @@ extern void app_exit_hook(void); void exit(int);
 extern void (*g_sys_idle_hook)(void); extern unsigned char g_sys_flags, g_sys_quit_prompt_busy; extern char *g_game_title;
 
 /* Polls the system: runs the idle hook and, when a quit request is pending, not disabled and no prompt is open, asks
-   "Quit <game title> (Y/N) ?" in a message box; on Y shuts down and exits.  Called from every wait loop. */
+   "Quit <game title> (Y/N) ?" in a message box; on Y shuts down and exits.  Called from every wait loop.  The quit
+   request of the keyboard handler is applied (input_drain, step 3.2b) right before g_sys_flags is read and before it
+   is cleared after the prompt. */
+extern void input_drain(void);
 void sys_poll_quit(void)
 {
     char buf[80];
     if (g_sys_idle_hook) g_sys_idle_hook();
+    input_drain();
     if (g_sys_flags && !(g_sys_flags & SYS_QUIT_DISABLED) && !g_sys_quit_prompt_busy) {
         g_sys_quit_prompt_busy = 1;
         g_sys_flags = 0;
@@ -639,6 +648,7 @@ void sys_poll_quit(void)
         strcat(buf, " (Y/N) ?");
         if (ui_msgbox(buf, 1) == 'Y') sys_shutdown(1);
         g_sys_quit_prompt_busy = 0;
+        input_drain();
         g_sys_flags = 0;
     }
 }

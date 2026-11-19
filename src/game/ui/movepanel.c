@@ -98,11 +98,13 @@ void mouse_begin_view_click(void) { g_view_zone_active = 1; }
 /* The left button is held at (x, y) (row, column): on the movement panel (compass) the zone under the pointer
    sets the movement intent (g_move_intent_a / _b, from the zone table); on one of the 8 zones around the 3D view
    it sets the intent and the speed limit of the movement axes, scaled by the distance from the view edge, and
-   remembers the zone (g_view_zone_active = 3 + index) so the pointer is kept inside it. */
+   remembers the zone (g_view_zone_active = 3 + index) so the pointer is kept inside it.  The intent requested by the
+   keyboard handler is applied (input_drain, step 3.2b) right before the click writes it. */
 struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };
 extern struct click_zone g_move_panel_zones[7], g_view_click_zones[8];
 
 
+extern void input_drain(void);
 void mouse_click_move(int x, int y)
 {
     int i;
@@ -110,6 +112,7 @@ void mouse_click_move(int x, int y)
         g_move_panel_active = 1;
         for (i = 0; i < 7; i++) {
             if (x >= g_move_panel_zones[i].x0 && x <= g_move_panel_zones[i].x1 && y >= g_move_panel_zones[i].y0 && y <= g_move_panel_zones[i].y1) {
+                input_drain();      /* step 3.2b: a key's request is applied before the click overwrites it, as before */
                 g_move_intent_a = g_move_panel_zones[i].intent_a;
                 g_move_intent_b = g_move_panel_zones[i].intent_b;
                 return;
@@ -119,6 +122,7 @@ void mouse_click_move(int x, int y)
         g_view_zone_active = 1;
         for (i = 0; i < 8; i++) {
             if (x >= g_view_click_zones[i].x0 && x <= g_view_click_zones[i].x1 && y >= g_view_click_zones[i].y0 && y <= g_view_click_zones[i].y1) {
+                input_drain();
                 g_move_intent_a = g_view_click_zones[i].intent_a;
                 g_move_intent_b = g_view_click_zones[i].intent_b;
                 switch (i) {

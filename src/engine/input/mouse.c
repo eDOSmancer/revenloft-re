@@ -130,6 +130,7 @@ void mouse_event_callback(int event_mask, int buttons, int driver_x, int driver_
     mouse_on_event(event_mask, buttons, driver_y, driver_x >> 1, swift);
 }
 /* @modular CODE2 */
+extern void input_post_move(int);   /* step 3.2b: a SWIFT axis key requests its movement intent (src/engine/input/queue.c) */
 
 /* The mouse event (step 3.2a: the logic half of the handler; see src/engine/input/hwevent.c), position in screen coordinates (row
    0..399, col 0..319): what mouse_event_callback above describes, from the SWIFT position and axes on. */
@@ -166,20 +167,20 @@ void mouse_on_event(int event_mask, int buttons, int row, int col, short *swift)
         if (event_mask & 0x1000) {
             kbd_held_remove(SCAN_UP);
             kbd_held_remove(SCAN_DOWN);
-            if (swift[3] < -SWIFT_THRESHOLD) kbd_held_add(SCAN_UP);
-            if (swift[3] > SWIFT_THRESHOLD) kbd_held_add(SCAN_DOWN);
+            if (swift[3] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_UP); input_post_move(SCAN_UP); }
+            if (swift[3] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_DOWN); input_post_move(SCAN_DOWN); }
         }
         if (event_mask & 0x4000) {
             kbd_held_remove(SCAN_HOME);
             kbd_held_remove(SCAN_PAGE_UP);
-            if (swift[5] < -SWIFT_THRESHOLD) kbd_held_add(SCAN_PAGE_UP);
-            if (swift[5] > SWIFT_THRESHOLD) kbd_held_add(SCAN_HOME);
+            if (swift[5] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_PAGE_UP); input_post_move(SCAN_PAGE_UP); }
+            if (swift[5] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_HOME); input_post_move(SCAN_HOME); }
         }
         if (event_mask & 0x2000) {
             kbd_held_remove(SCAN_END);
             kbd_held_remove(SCAN_PAGE_DOWN);
-            if (swift[4] > SWIFT_THRESHOLD) kbd_held_add(SCAN_END);
-            if (swift[4] < -SWIFT_THRESHOLD) kbd_held_add(SCAN_PAGE_DOWN);
+            if (swift[4] > SWIFT_THRESHOLD) { kbd_held_add(SCAN_END); input_post_move(SCAN_END); }
+            if (swift[4] < -SWIFT_THRESHOLD) { kbd_held_add(SCAN_PAGE_DOWN); input_post_move(SCAN_PAGE_DOWN); }
         }
     }
     if (MOUSE_REC.on >= 1 && g_mouse_pointer_mode == 1 && !g_cursor_busy) {

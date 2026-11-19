@@ -166,7 +166,7 @@ def phase3_objects(prog):
     either program: only @modular regions)"""
     import fragments
     return [(o, src[0]) for o, k, src in _objects_txt(prog)
-            if k == 'c' and len(src) == 1 and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
+            if k in ('c', 'asm') and len(src) == 1 and not any(r.kind == 'fragment' for r in fragments.regions(src[0]))]
 
 # ---------------------------------------------------------------- configuration and manifest
 def config():
