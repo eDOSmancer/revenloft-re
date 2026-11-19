@@ -97,16 +97,10 @@ static void resources(int g)
     }
     fk_out("res %d: %d entries", g, g_res_groups[g].n);
 }
-/* `idle on` / `idle off`: install / remove an idle hook of the game (sys_set_idle_hook).  sys_poll_quit calls the hook, so every loop of the game that polls
-   nothing else but the quit key and waits on the click ring filled by the mouse driver's interrupt (the automap screen: ui_click_dispatch) reaches the mouse
-   fake through it: the script's clicks are delivered there, as the driver's callback would deliver them while the loop spins (tests/integ/ring1.txt). */
-extern void sys_set_idle_hook(void (*hook)(void)); extern short *mouse_read_status(void);
-static void idle_hook(void) { mouse_read_status(); pf_ticks(); fk_stall(); }   /* the clock advances with every poll (waits between clicks); a script that is stuck ends the run */
 int fk_program_command(const char *w, int n, char a[5][48])
 {
     n = n;
-    if (!strcmp(w, "idle")) sys_set_idle_hook(!strcmp(a[0], "on") ? idle_hook : 0);
-    else if (!strcmp(w, "res")) resources((int)fk_value(a[0]));
+    if (!strcmp(w, "res")) resources((int)fk_value(a[0]));
     else if (!strcmp(w, "dump")) dump();
     else if (!strcmp(w, "screen")) { FILE *f = fopen("DUMP.TXT", "a"); if (f) { fprintf(f, "%s ", a[0]); screen(f); fclose(f); } }
     else return 0;

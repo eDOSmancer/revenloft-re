@@ -123,7 +123,8 @@ void clock_state_push(int a) { lg("clock_state_push", 1, a); }
 /* ---- state */
 static unsigned char *dlo, *dhi, *blo, *bhi;
 static short slotsA[8], slotsB[8];
-static unsigned char tab[0x41 * 0x151];
+static unsigned char tabbuf[0x41 * 0x152];
+#define tab (tabbuf + 0x41)       /* one record in front of the table: item -1 reads it (item_use_hand: ITEMS[-1].cls, item_is_throwable(-1)) */
 static unsigned long logcrc(void)
 {
     unsigned long c = 0; int k;
@@ -206,8 +207,8 @@ static void show(const char *tag, int m)
 static void prep(int id, int cls)
 {
     int k;
-    reset(); for (k = 0; k < (int)sizeof tab; k++) tab[k] = (unsigned char)(k * 5 + 3);
-    for (k = 0; k < 0x151; k++) { tab[k * 0x41 + 0x2f] = 1; tab[k * 0x41 + 0x31] = (unsigned char)(k % 16); tab[k * 0x41 + 0x35] = (unsigned char)(3 << 2); }
+    reset(); for (k = 0; k < (int)sizeof tabbuf; k++) tabbuf[k] = (unsigned char)(k * 5 + 3);
+    for (k = -1; k < 0x151; k++) { tab[k * 0x41 + 0x2f] = 1; tab[k * 0x41 + 0x31] = (unsigned char)(k % 16); tab[k * 0x41 + 0x35] = (unsigned char)(3 << 2); }
     if (id >= 0) tab[id * 0x41 + 0x2f] = (unsigned char)cls;
     for (k = 0; k < 64; k++) g_item_charges[k] = 3; g_detect_enemies_count = 0; g_party_facing = 100; g_world_active = 1;
     g_party_x = 0x00030000 + 0x40; g_party_y = 0x00040000 + 0x80;

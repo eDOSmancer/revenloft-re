@@ -28,9 +28,6 @@
      note TEXT       a marker line                      auto R C K       answers for waits the script does not
                                                         serve: a click at (R, C) after 2000 mouse polls without
                                                         an iteration, key K for a key wait inside a command
-     (CODE.2) idle on|off  install / remove the game's idle hook (sys_set_idle_hook) so that every sys_poll_quit polls the mouse fake and advances the virtual
-                    clock: the loops of the game that wait only on the interrupt-filled click ring (the automap screen) then receive the script's clicks
-                    (a click event is held for 8 polls: leave `wait` events between clicks; the clock ticks once per poll); tests/integ/ring1.txt
      (CODE.2) dump  state and screen CRCs;  screen LABEL  CRCs of the shown page;  res G  every entry of resource
                     group G loaded by the game, type and CRC per entry
    Every event is written to FAKE.LOG when it is delivered.  When the program waits for an event the script does not

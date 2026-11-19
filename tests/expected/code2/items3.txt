@@ -1,4 +1,4 @@
-# items3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 65458dd63870
+# items3 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 4653c01276cf
 region m33df0.data                           1
 cooling down id=3d hand=0 pend=0 dirty=0000 det=0 charges=3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3, member=303798b1 hands=61,-1,-1 cool=5,0 eff=00000000 t19=0 t23=0 t24=0 t25=0 giant=0 hp=5 text=[] mon0=1c7ec6e5 world=1
    log calls=1: clock_state_push(0)
