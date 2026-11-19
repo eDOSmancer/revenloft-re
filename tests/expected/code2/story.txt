@@ -1,0 +1,53 @@
+# story CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 05aa621e216b
+vladislav.k-1.able pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=1000,4994,ac21,273a party=28be1a6c q=2a46c164 log=N(VLADISLAV);ALLDOWN;
+irmgarde.k-1.able pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=1000,ca7a,ad8b,5ac9 party=98196747 q=3221c15e log=N(IRMGARDE);ALLDOWN;
+vladislav.k-1.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=4001,4994,ac21,273a party=7e86d6bb q=2a46c164 log=N(VLADISLAV);ALLDOWN;
+irmgarde.k-1.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=4001,ca7a,ad8b,5ac9 party=ce21ab90 q=3221c15e log=N(IRMGARDE);ALLDOWN;
+vladislav.k0.able pos=11110000,22220000 face=7 ev=0 dirty=1000 flags=8000,b369,2487,15cf party=673b6df5 q=0d968558 log=N(VLADISLAV);SAY0,2fb;DROP0;TPL0;QCc;ALLDOWN;
+irmgarde.k0.able pos=11110000,22220000 face=7 ev=49 dirty=1000 flags=8000,1697,0149,5289 party=437d27ff q=0d968558 log=N(IRMGARDE);DROP0;TPL0;QC9;ALLDOWN;
+vladislav.k0.down pos=11110000,22220000 face=7 ev=0 dirty=1000 flags=8000,b369,2487,15cf party=673b6df5 q=0d968558 log=N(VLADISLAV);SAY0,2fb;DROP0;TPL0;QCc;ALLDOWN;
+irmgarde.k0.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=4001,1697,0149,5289 party=33666ce4 q=3221c15e log=N(IRMGARDE);ALLDOWN;
+vladislav.k1.able pos=11110000,22220000 face=7 ev=0 dirty=0100 flags=8a37,8000,4df7,318f party=35c1795c q=0d968558 log=N(VLADISLAV);SAY1,2fb;DROP1;TPL1;QCc;ALLDOWN;
+irmgarde.k1.able pos=11110000,22220000 face=7 ev=49 dirty=0100 flags=77b9,8000,728b,4125 party=12d87d6e q=0d968558 log=N(IRMGARDE);DROP1;TPL1;QC9;ALLDOWN;
+vladislav.k1.down pos=11110000,22220000 face=7 ev=0 dirty=0100 flags=8a37,8000,4df7,318f party=35c1795c q=0d968558 log=N(VLADISLAV);SAY1,2fb;DROP1;TPL1;QCc;ALLDOWN;
+irmgarde.k1.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=77b9,4001,728b,4125 party=e11ec6dc q=3221c15e log=N(IRMGARDE);ALLDOWN;
+vladislav.k2.able pos=11110000,22220000 face=7 ev=0 dirty=0010 flags=692d,457f,8000,1f4f party=0ca3b9e1 q=0d968558 log=N(VLADISLAV);SAY2,2fb;DROP2;TPL2;QCc;ALLDOWN;
+irmgarde.k2.able pos=11110000,22220000 face=7 ev=49 dirty=0010 flags=ccc9,c688,8000,5db1 party=9e260496 q=0d968558 log=N(IRMGARDE);DROP2;TPL2;QC9;ALLDOWN;
+vladislav.k2.down pos=11110000,22220000 face=7 ev=0 dirty=0010 flags=692d,457f,8000,1f4f party=0ca3b9e1 q=0d968558 log=N(VLADISLAV);SAY2,2fb;DROP2;TPL2;QCc;ALLDOWN;
+irmgarde.k2.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=ccc9,c688,4001,5db1 party=324efbd8 q=3221c15e log=N(IRMGARDE);ALLDOWN;
+vladislav.k3.able pos=11110000,22220000 face=7 ev=0 dirty=0001 flags=be19,af77,36d3,8000 party=9e3e6eab q=0d968558 log=N(VLADISLAV);SAY3,2fb;DROP3;TPL3;QCc;ALLDOWN;
+irmgarde.k3.able pos=11110000,22220000 face=7 ev=49 dirty=0001 flags=ac91,365d,3768,8000 party=97e7927f q=0d968558 log=N(IRMGARDE);DROP3;TPL3;QC9;ALLDOWN;
+vladislav.k3.down pos=11110000,22220000 face=7 ev=0 dirty=0001 flags=be19,af77,36d3,8000 party=9e3e6eab q=0d968558 log=N(VLADISLAV);SAY3,2fb;DROP3;TPL3;QCc;ALLDOWN;
+irmgarde.k3.down pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=ac91,365d,3768,4001 party=34932923 q=3221c15e log=N(IRMGARDE);ALLDOWN;
+irmgarde.edge 0x3fff pos=11110000,22220000 face=7 ev=49 dirty=0010 flags=78b9,a67c,8000,ca2e party=da05590c q=0d968558
+irmgarde.edge 0x4000 pos=11110000,22220000 face=7 ev=0 dirty=0000 flags=57a5,1675,4000,10c4 party=97aba79c q=0d968558 log=N(IRMGARDE);ALLDOWN;
+finale v0 i1 t2 down=0 q47=0 pos=00268000,00378000 face=90 ev=11 dirty=1110 flags=8000,8000,8000,e088 party=cf927ead q=6efee7b0 log=LVL18;N(VLADISLAV);N(IRMGARDE);N(TATIAN);DROP0;QCc;QS17;DROP1;QC9;QS14;DROP2;QC8;QS13;ALLDOWN;
+finale v0 i1 t2 down=0 q47=1 pos=00268000,00378000 face=90 ev=11 dirty=1110 flags=8000,8000,8000,aa24 party=785e50d8 q=f3d97493 log=LVL18;N(VLADISLAV);N(IRMGARDE);N(TATIAN);DROP0;QCc;QS17;QC8;QS13;DROP1;QC9;QS14;DROP2;QC8;QS13;ALLDOWN;
+finale v3 i3 t3 down=1 q47=1 pos=00268000,00378000 face=90 ev=11 dirty=0001 flags=7bba,4800,0992,8000 party=87c83483 q=370de8aa log=LVL18;N(VLADISLAV);N(IRMGARDE);N(TATIAN);DROP3;QCc;QS17;QC8;QS13;DROP3;QC8;QS13;ALLDOWN;
+finale.all cases=500 crc=7d83c152
+elf.0 races=4,1,1,5 log=
+elf.1 races=1,4,5,5 log=
+elf.2 races=1,5,5,4 log=D1,2,0,0=1;SAY2,2cd;
+elf.all cases=400 crc=ad1f6369
+secret.0 log=D1,6,0,0=1;SAY3,2cc;
+secret.1 log=
+secret.2 log=D1,6,0,0=5;
+secret.3 log=
+secret.random crc=020df338
+secret dwarf dice=4 log=D1,6,0,0=4;SAY0,2cc;
+secret dwarf dice=5 log=D1,6,0,0=5;D1,6,0,0=1;SAY1,2cc;
+secret elf dice=1 log=D1,6,0,0=1;SAY0,2cc;
+secret elf dice=2 log=D1,6,0,0=2;D1,6,0,0=1;SAY1,2cc;
+secret doubled-offset bit log=
+mirror.q0.l12.t247 -> 1 pos=00001234,00005678 face=220 ev=2e dirty=0000 flags=0100,0100,4000,0100 party=7568eb3a q=0d968558 log=RF;PP;D1,2,0,0=1;DMG0,1;D1,2,0,0=2;DMG1,2;D1,2,0,0=1;DMG3,1;RF;PIC4,32,50,9;HF;PP;RF;PIC4,32,50,9;HF;PP;
+mirror.q1.l1.t242 -> 0 pos=abcd0000,00001234 face=200 ev=0 dirty=0000 flags=0100,0100,4000,0100 party=27bf6d8e q=bc078aa3 overlay=0 log=
+mirror.q1.l8.t242 -> 1 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=0100,0100,4000,0100 party=062fd27d q=bc078aa3 overlay=0 log=FM;DPG0;RF;PIC4,32,50,9;REL50,9;HF;PP;WT6,0;FM;DPG0;RF;PIC4,32,51,9;REL51,9;HF;PP;WT6,0;FM;DPG0;RF;PIC4,32,52,9;REL52,9;HF;PP;WT6,0;FM;DPG0;RF;PIC4,32,53,9;REL53,9;HF;PP;WT6,0;FM;DPG0;RF;PIC4,32,54,9;
+mirror.q1.l10.t242 -> 1 pos=00218000,00028000 face=0 ev=0 dirty=0000 flags=0100,0100,4000,0100 party=c7558d0f q=bc078aa3 overlay=0 log=LVL1f;
+mirror.all cases=110 crc=aaa8f503
+flight.esc0 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=6491,489f,07cb,03b9 party=2aa65572 q=0d968558 len=52 crc=9906ab5c head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;LVL11; tail=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;LVL11;
+flight.esc5 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=b97d,8e98,7837,1f31 party=bc05f013 q=0d968558 len=282 crc=1a9637e0 head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=RF;PIC4,32,204,9;REL204,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,205,9;REL205,9;HF;PP;WT6,0;LVL11;
+flight.esc14 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=9845,f891,c6cb,3ceb party=30759eca q=0d968558 len=684 crc=27998930 head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=;DPG1;PIC4,32,213,9;REL213,9;HF;PP;WT6,0;FM;DPG1;PIC4,32,214,9;REL214,9;HF;PP;WT6,0;LVL11;
+flight.esc15 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=9c0d,6889,3d41,2a87 party=5eea1ccd q=0d968558 len=727 crc=762e110e head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=;DPG1;PIC4,32,214,9;REL214,9;HF;PP;WT6,0;LVL11;FM;DPG1;PIC4,32,215,9;REL215,9;HF;PP;WT6,0;
+flight.esc30 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=7bf3,ada6,8ba7,4647 party=bcce5038 q=0d968558 len=1372 crc=7b3348fd head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=6,0;FM;DPG1;PIC4,32,229,9;REL229,9;HF;PP;WT6,0;FM;DPG1;PIC4,32,230,9;REL230,9;HF;PP;WT6,0;
+flight.esc100 overlay=0 pos=000d8000,00238000 face=180 ev=0 dirty=0000 flags=acdf,f39f,021d,10dd party=fb03d4fe q=0d968558 len=3098 crc=3e440d12 head=FM;DPG1;RF;PIC4,32,200,9;REL200,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,201,9 tail=;DPG1;RF;PIC4,32,269,9;REL269,9;HF;PP;WT6,0;FM;DPG1;RF;PIC4,32,270,9;REL270,9;HF;PP;WT6,0;
+PASSED
