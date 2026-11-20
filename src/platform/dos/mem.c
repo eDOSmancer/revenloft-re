@@ -210,7 +210,7 @@ int pf_dosmem_largest(void)
 }
 /* @fragment CODE1:m16f10:11 */
 
-extern unsigned char *res_get(int, int); extern void pf_video_blit_shaded(int, int, int, unsigned char *, int), sys_idle(void);
+extern unsigned char *res_get(int, int); extern void sys_idle(void);
 extern int lib_int386(int, union REGS *, union REGS *), FUN_0001cec8(int, union REGS *, union REGS *, struct SREGS *);
 /* Returns the largest free block of extended memory in bytes (DPMI 0500h, first word of the
    free-memory information record). */

@@ -82,7 +82,7 @@ int pf_file_exists(const char *path, unsigned short mode) { return access(path, 
 
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern struct find_t g_find_record;
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *), pf_video_blit_shaded(int, int, int, int, int);
+extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *);
 /* Starts a directory search for the pattern `pattern` (a string address) with the DOS attribute mask
    `attrib` (_dos_findfirst). Returns the name of the first match (in g_find_record), or 0 if none. */
 char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((char *)pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
@@ -100,7 +100,7 @@ char *pf_find_first(char *path, unsigned short attr)
 /* @fragment CODE1:m161c0:6 */
 
 extern short *g_mouse_state; extern unsigned short **g_text_font;
-extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int);
+extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int);
 extern unsigned short **res_get(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* Continues the directory search started by pf_find_first. Returns the next name, or 0 at the end. */
