@@ -12,7 +12,7 @@
 #include "c2menu.h"
 #include "c2mon.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2script.h"
 #include "c2snd.h"
 #include "c2spell.h"

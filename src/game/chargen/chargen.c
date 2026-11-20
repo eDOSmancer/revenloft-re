@@ -25,7 +25,7 @@ extern char g_chargen_text_buf[1024];
 #include "c1eng.h"
 #include "c1gfx.h"
 #include "c1lib.h"
-#include "c1pf.h"
+#include "c1svc.h"
 #include "c1res.h"
 #include "c1snd.h"
 #include "c1text.h"

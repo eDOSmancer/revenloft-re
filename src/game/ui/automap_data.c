@@ -15,7 +15,7 @@ int g_automap_origin_row;
 #include "c2gfx.h"
 #include "c2items.h"
 #include "c2mon.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2spell.h"
 #include "c2text.h"
 #include "c2world.h"

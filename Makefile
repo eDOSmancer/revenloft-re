@@ -69,7 +69,7 @@ names-check:
 #                      level down, reported only: the engine reaches the machine only through pf_ functions (--engine)
 layers:
 	$(PYTHON) tools/refactor/layers.py --check --build $(MODDIR)
-	$(PYTHON) tools/refactor/layers.py --exit-checks --report --build $(MODDIR)
+	$(PYTHON) tools/refactor/layers.py --exit-checks --build $(MODDIR)
 	$(PYTHON) tools/refactor/layers.py --exit-checks --report --engine --build $(MODDIR) | sed -n '/^engine includes/,$$p' | grep -v '^    '
 .PHONY: layers
 

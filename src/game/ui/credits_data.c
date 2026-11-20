@@ -8,7 +8,7 @@ void *g_credits_lines[17];
 #include "c2front.h"
 #include "c2game.h"
 #include "c2gfx.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2snd.h"
 extern void *g_credits_lines[17];
 extern void eng_mem_free(void *); extern void *g_credits_lines[17];

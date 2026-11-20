@@ -8,7 +8,7 @@ extern unsigned char g_monster_dir_rank[1216];
 #include "c2menu.h"
 #include "c2mon.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2world.h"
 /* Monster movement and the per-frame world step.  Entry points: world_step (steps every monster, fixture,
    thrown floor item and missile once per game frame), mon_think (a monster chooses a heading and a mode),

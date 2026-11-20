@@ -11,7 +11,7 @@ extern struct doll_hotspot *g_doll_hotspots;
 #include "c2items.h"
 #include "c2lib.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2spbook.h"
 #include "c2story.h"
 #include "c2world.h"

@@ -7,7 +7,7 @@
 #include "c2gfx.h"
 #include "c2level.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2snd.h"
 #include "c2story.h"
 #include "c2world.h"

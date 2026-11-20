@@ -17,7 +17,7 @@ unsigned char g_dialogue_answer_text[1024];
 #include "c2level.h"
 #include "c2menu.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2res.h"
 #include "c2script.h"
 #include "c2snd.h"

@@ -64,7 +64,7 @@ int g_ray_max_depth;
 #include "c2menu.h"
 #include "c2mon.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2res.h"
 #include "c2script.h"
 #include "c2snd.h"

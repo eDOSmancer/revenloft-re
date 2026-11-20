@@ -6,7 +6,7 @@ extern void *g_credits_lines[17];
 #include "c2front.h"
 #include "c2game.h"
 #include "c2gfx.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2snd.h"
 /* End-game credits: a scrolling list of centred text lines over the credits backdrop.
    Entry point: credits_run (never returns; it ends the program). */

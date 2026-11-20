@@ -10,7 +10,7 @@ int g_saved_opt_music;
 #include "c2game.h"
 #include "c2gfx.h"
 #include "c2menu.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2res.h"
 #include "c2save.h"
 #include "c2snd.h"

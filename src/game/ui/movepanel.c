@@ -6,7 +6,7 @@
 #include "c2items.h"
 #include "c2level.h"
 #include "c2menu.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2view.h"
 #include "c2world.h"
 #define CURSOR_REC (*(struct cursor_state *)g_cursor)

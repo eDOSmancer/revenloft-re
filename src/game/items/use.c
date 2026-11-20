@@ -9,7 +9,7 @@
 #include "c2hud.h"
 #include "c2items.h"
 #include "c2party.h"
-#include "c2pf.h"
+#include "c2svc.h"
 #include "c2res.h"
 #include "c2script.h"
 #include "c2snd.h"
