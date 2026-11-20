@@ -403,7 +403,7 @@ struct LSP2 { signed char id, cnt; }; /* STANDIN: second spelling of struct LSP 
 #define g_spellbook_list_pos ((struct LBOX2 *)g_spellbook_list_pos) /* STANDIN: retypes the list positions; exists only to reproduce the original code generation */
 #define g_spellbook_rows ((struct LSP2 **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
-extern void gfx_set_clip(int, int, int, int), gfx_draw_picture_part_clip(int, int, int, int, int); extern int res_get(int, int);
+extern void gfx_set_clip(int, int, int, int); extern int res_get(int, int);
 void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     int column; int visible_column; int used_points; int cell_base; int level; int delta;
@@ -428,8 +428,8 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
         click_y = g_spellbook_list_pos[level].y;
         gfx_set_draw_page(g_draw_page);
         gfx_set_clip(click_x, click_y + 1, click_x + 0xc, click_y + 0x62);
-        if (level < 3) gfx_draw_picture_part_clip(click_x, 0, click_x, 0xc, res_get(picture_res, 0));
-        else gfx_draw_picture_part_clip(click_x, 0, click_x - 0xc8, 0xc, res_get(picture_res + 1, 0));
+        if (level < 3) gfx_draw_picture_part_clip(click_x, 0, click_x, 0xc, (unsigned short *)res_get(picture_res, 0));
+        else gfx_draw_picture_part_clip(click_x, 0, click_x - 0xc8, 0xc, (unsigned short *)res_get(picture_res + 1, 0));
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         text_draw_at(click_x, click_y + 2, "[-] [+]", 1);
         text_draw_at(click_x, click_y + 0x19, str_int_to_dec(g_spellbook_rows[level][visible_column].cnt), 1);

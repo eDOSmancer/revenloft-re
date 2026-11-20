@@ -69,4 +69,8 @@ struct IMAGE_HEADER { int unk_0; unsigned short rows; unsigned char cols_div8; }
 extern struct CLIP_INFO g_clip_rec_stack[4];
 extern int gfx_draw_image_clip(int,int,int,struct IMAGE_HEADER*,struct CLIP_INFO*);
 extern int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*);
+extern int gfx_draw_image_clipped(int,int,int,void*);
+extern void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*);
+extern void gfx_draw_picture_part(int,int,int,int,unsigned short*);
+extern void gfx_draw_picture_clip(int,int,void*);
 #endif

@@ -41,7 +41,7 @@ extern int g_compass_last_angle;                   /* and g_compass_last_angle_p
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
 extern void gfx_set_clip(int row0, int col0, int row1, int col1);
 extern int *res_get(int id, int sub);
-extern void gfx_draw_image_clipped(int a, int row, int col, int *image);
+extern void gfx_draw_image_clipped(int a, int row, int col, void *image);   /* the type of c2gfx.h */
 
 
 /* src/platform/dos/vga_modex.asm (CODE.2 a39922; the code bytes of CODE.1 a19ca0): every public routine, and the

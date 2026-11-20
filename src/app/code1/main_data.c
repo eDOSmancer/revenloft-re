@@ -128,7 +128,7 @@ struct sprite_view { int sprite, pad; };
 #undef gfx_draw_image
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *mem_alloc(int), *res_get(int, int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), mem_free(void *);
+extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 #undef g_card_pos
 extern struct card_slot g_card_state[];

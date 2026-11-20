@@ -60,7 +60,6 @@ void gfx_remap_picture(unsigned char *remap, unsigned char *picture)
 
 /* Draws images first .. first + count - 1 of the picture img with clipping (count == -1: up to the end), one after
    the other: the first coordinate advances by the picture's width field after each image. */
-extern void gfx_draw_image_clipped(int, int, int, unsigned short *);
 void gfx_draw_picture_part_clip(int y, int x, int first, int count, unsigned short *img)
 {
     int k, advance;
@@ -72,7 +71,6 @@ void gfx_draw_picture_part_clip(int y, int x, int first, int count, unsigned sho
 }
 /* @fragment CODE2:m3e340:12 */
 
-extern void gfx_draw_image_clipped(int, int, int, unsigned short *);
 /* Draws strips first .. last - 1 of the picture img (last == -1: up to the end; otherwise last counts strips from first) with
    clipping, one below the other: y advances by the picture's width field after each strip. */
 void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img)
@@ -89,12 +87,10 @@ void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned shor
 }
 /* @fragment CODE1:m184d0:11 */
 
-/* Draws the whole picture img at (y, x) with clipping. STANDIN: img is declared int, as the original passes it. */
-void gfx_draw_picture_clip(int y, int x, int img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
+/* Draws the whole picture img at (y, x) with clipping. */
+void gfx_draw_picture_clip(int y, int x, void *img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
 /* @fragment CODE2:m3e340:13 */
 
-extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img);
-extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
 #define gfx_draw_picture_part_clip ((void (*)(int, int, int, int, int))gfx_draw_picture_part_clip)
  
 /* Draws the whole picture img at (x, y) with clipping (STANDIN: the macro casts the callee to take an int image pointer). */
@@ -123,16 +119,12 @@ void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *im
 /* @fragment CODE1:m184d0:13 */
 
 /* Draws the whole picture img at (y, x). STANDIN: img is declared int, as the original passes it. */
-void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, img); }
+void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, (unsigned short *)img); }
 /* @fragment CODE2:m3e340:15 */
 
-extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img);
-extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
-#define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
- 
 
-/* Draws the whole picture img at (x, y) (STANDIN: the macro casts the callee to take an int image pointer). */
-void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, img); }
+/* Draws the whole picture img at (x, y). */
+void gfx_draw_picture(int y, int x, void *img) { gfx_draw_picture_part(y, x, 0, -1, img); }
 /* @fragment CODE1:m184d0:14 */
 
 /* Draws picture `index` of resource group `group` (made resident by res_get) at (y, x). */
@@ -140,7 +132,6 @@ void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_pi
 /* @fragment CODE2:m3e340:16 */
 
 #undef gfx_draw_picture_part
-extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
 extern int *res_get(int a, int b);
 #define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
 #define res_get ((int (*)(int, int))res_get)

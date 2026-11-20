@@ -101,7 +101,7 @@ char *pf_find_first(char *path, unsigned short attr)
 /* @fragment CODE1:m161c0:6 */
 
 extern short *g_mouse_state;
-extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int), pf_video_set_palette(int, int, int);
+extern void pf_video_set_palette(int, int, int);
 extern unsigned short **res_get(int, int);
 struct SR { short size, n, w; unsigned char h, f; };
 /* Continues the directory search started by pf_find_first. Returns the next name, or 0 at the end. */

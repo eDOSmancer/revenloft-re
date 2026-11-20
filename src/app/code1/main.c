@@ -40,7 +40,7 @@ extern void *res_get(int, int);
 extern unsigned char g_grey_tables[], g_fade_tables[];
 #undef gfx_draw_image
 extern void *mem_alloc(int), *res_get(int, int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), mem_free(void *);
+extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), mem_free(void *);
 extern void *res_get(int, int);
 #define gfx_draw_image ((void (*)(int, int, int, void *))gfx_draw_image)
 extern void *mem_alloc(int), *res_get(int, int);

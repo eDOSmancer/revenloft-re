@@ -85,7 +85,7 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
-extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
+extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
 /* @fragment CODE2:m29c80:10 */
 
 #undef gfx_copy_page

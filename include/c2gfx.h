@@ -75,4 +75,8 @@ extern int gfx_draw_text_wrapped(int,int,int,int,int,char*,int);
 struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end, cols; };
 extern struct CLIP_INFO g_clip_rec_stack[4];
 extern int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*);
+extern void gfx_draw_image_clipped(int,int,int,void*);
+extern void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*);
+extern void gfx_draw_picture_part(int,int,int,int,unsigned short*);
+extern void gfx_draw_picture(int,int,void*);
 #endif

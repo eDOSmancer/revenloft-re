@@ -411,7 +411,7 @@ void chargen_flip_cards(int lo, int hi)
 #undef IS_FACE_SPRITE
 #define g_card_pos ((struct card_pos_view *)g_card_pos)
 extern void *eng_mem_alloc(int), *res_get(int, int);
-extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), gfx_sprite_mirror(int, void *), eng_mem_free(void *);
+extern void gfx_put_block(void *, int, int, int, int), gfx_get_block(void *, int, int, int, int), gfx_sprite_mirror(int, void *), eng_mem_free(void *);
 extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
 extern char g_chargen_msg[];

@@ -626,7 +626,7 @@ int gfx_draw_res_clip(int sprite_no, int row, int col, int res_id, int res_group
 /* Draw all sprites of the picture resource (res_id, res_group) stacked at (row, col), clipped (gfx_draw_picture_clip);
    one clip record of the nesting stack is reserved meanwhile (interrupts masked while the counter changes).
    Nothing when the resource is not loaded. */
-extern unsigned char *res_get(int, int); extern void gfx_draw_picture_clip(int, int, unsigned char *);
+extern unsigned char *res_get(int, int);
 void gfx_draw_res_strips(int row, int col, int res_id, int res_group) { unsigned char *picture; picture = res_get(res_id, res_group); if (picture) { pf_irq_disable(); g_clip_rec_depth++; pf_irq_enable(); gfx_draw_picture_clip(row, col, picture); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); } }
 /* @fragment CODE2:m390d0:23 */
 
@@ -646,18 +646,18 @@ void gfx_draw_res_strips(int row, int col, int res_id, int res_group)
 #pragma pack()
 /* Draw sprite `sprite_no` of picture `img` at (row, col) clipped to the clip window, with the next free clip record
    of the nesting stack; returns 2, 1 or 0 as gfx_draw_image_clip. */
-int gfx_draw_image_clipped(int sprite_no, int row, int col, int img) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
+int gfx_draw_image_clipped(int sprite_no, int row, int col, void *img) { struct CLIP_INFO *slot; int result; pf_irq_disable(); slot = &g_clip_rec_stack[g_clip_rec_depth++]; pf_irq_enable(); result = gfx_draw_image_clip(sprite_no, row, col, (struct IMAGE_HEADER *)img, slot); pf_irq_disable(); g_clip_rec_depth--; pf_irq_enable(); return result; }
 /* @fragment CODE2:m390d0:24 */
 
 #undef res_get
 /* STANDIN: local re-typing of gfx_draw_image_clip, pf_video_blit_shaded and res_get, to reproduce the original code generation */
-#define gfx_draw_image_clip ((void (*)(int, int, int, int, struct CLIP_INFO *))gfx_draw_image_clip)
+#define gfx_draw_image_clip ((void (*)(int, int, int, void *, struct CLIP_INFO *))gfx_draw_image_clip)
 #define pf_video_blit_shaded ((void (*)(int, int, int, unsigned char *, unsigned char))pf_video_blit_shaded)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 extern int g_clip_rec_depth;
 /* Draw sprite `sprite_no` of picture `img` at (row, col) clipped to the clip window, with the next free clip record
    of the nesting stack (result ignored). */
-void gfx_draw_image_clipped(int sprite_no, int row, int col, int img)
+void gfx_draw_image_clipped(int sprite_no, int row, int col, void *img)
 {
     gfx_draw_image_clip(sprite_no, row, col, img, &g_clip_rec_stack[g_clip_rec_depth++]);
     g_clip_rec_depth--;

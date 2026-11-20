@@ -41,7 +41,7 @@ extern unsigned char g_automap_cells[];
 extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 extern void gfx_set_clip(int, int, int, int);
 extern int g_res_base_hud;
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int);
+extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int);
 extern char g_automap_notes[];
 #include "world.h"
  extern unsigned char g_automap_show_notes, g_automap_title[]; extern int g_automap_level;

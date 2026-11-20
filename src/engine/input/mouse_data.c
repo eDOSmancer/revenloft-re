@@ -80,7 +80,7 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
-extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
+extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
 extern short g_cursor_shapes_enabled;
 struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };
 extern struct click_zone g_move_panel_zones[7], g_view_click_zones[8];

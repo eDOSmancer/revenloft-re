@@ -27,7 +27,7 @@ extern int g_res_base_hud;
 extern void gfx_draw_res(int, int, int, int, int); extern int g_res_base_hud;
 extern void gfx_set_clip(int, int, int, int);
 extern int g_res_base_hud;
-extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int), gfx_draw_image_clipped(int, int, int, int);
+extern char *res_get(int, int); extern void gfx_set_clip(int, int, int, int);
 #include "world.h"
 #include "world.h"
 extern unsigned short rng_seed_from_ticks(unsigned short); extern void gfx_draw_res(int, int, int, int, int);

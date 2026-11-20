@@ -371,7 +371,6 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
    pressed.  Leaves with the cursor shapes enabled again and all sprites freed. */
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern void gfx_page_show_back(void), gfx_draw_image(int, int, int, int), res_sprite_free(int);
-extern void gfx_draw_image_clipped(int, int, int, int);
 extern void gfx_page_show(int);
 extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_cursor_shapes_enabled, g_res_base_hud;
@@ -405,7 +404,7 @@ void ui_magnifier_run(void)
         gfx_get_clip(clip);
         gfx_set_clip(lens_x, lens_y, lens_x + 0x27, lens_y + 0x63);
         for (i = 0; i < 0x28; i++) {
-            if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, column_sprites[lens_x + i]);
+            if (lens_x + i < SCREEN_WIDTH) gfx_draw_image_clipped(0, lens_x + i, 0, (void *)column_sprites[lens_x + i]);
         }
         gfx_set_clip(clip[0], clip[2], clip[1], clip[3]);
         gfx_draw_res_clip(0, lens_x - 7, lens_y - 0x1d, g_res_base_hud + 0x4c, 0);
@@ -432,7 +431,7 @@ void ui_magnifier_run(void)
    text_dy), music `music` faded in; a second page shows the picture remapped with a tint, then ui_magnifier_run lets
    the player move the lens until a click.  The previous music is restored afterwards.  Fades in and out. */
 #include "snd.h"
-extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), gfx_draw_picture(int, int, unsigned char *), res_string_get(void *, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void);
+extern int snd_music_get_group(void), snd_music_get_song(void); extern void gfx_fill_rect(int, int, int, int, int), res_string_get(void *, int), gfx_page_show(int), res_release(int, int), view_redraw_screen(void), ui_click_flush(void);
 extern unsigned char g_palette[], g_text_buf[], g_status_tint_5[]; extern int g_draw_page;
 void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, int music)
 {
@@ -480,7 +479,6 @@ void item_read_with_glass(int picture, int caption, int text_dx, int text_dy, in
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)
 #define res_get ((unsigned char *(*)(int, int))res_get)
 
-extern void gfx_draw_picture(int, int, unsigned char *);
 extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int g_draw_page; extern unsigned char g_text_buf[], g_held_item_flag; extern short g_held_item;
 

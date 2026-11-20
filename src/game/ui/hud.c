@@ -292,7 +292,7 @@ int party_status_icon(int i);
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((unsigned char *)&g->party)
 #define res_get ((int *(*)(int, int))res_get)
-extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
+extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 
 extern char *str_int_to_dec(int);
@@ -320,7 +320,7 @@ void hud_draw_party_panels(int flip)
         if (RW(0x10) & 0x8000) {
             p = g_res_base_hud + 0x10 + g_palette_set;
             if (vis) gfx_draw_resource_picture(0x113, y + 2, p, 0);
-            else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, res_get(p, vis));
+            else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, (unsigned short *)res_get(p, vis));
         } else {
             if (vis) {
                 r = party_status_icon(k);
