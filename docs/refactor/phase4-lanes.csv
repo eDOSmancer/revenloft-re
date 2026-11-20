@@ -1,0 +1,29 @@
+lane,classes,files,functions,prereq,note
+4.T0,incomplete-array packing open-flags,,,,self-contained headers; explicit pack(1) around every record; open flags from fcntl / pf_file
+4.T1,multitype,,area=platform* area=res* area=lib*,4.T0,one declaration per symbol: platform and res symbols (in pf_*.h / res_*.h)
+4.T2a,multitype,,area=engine:gfx* area=engine:text area=engine:cursor area=engine:colormatch area=engine?(engine/gfx/draw)*,4.T0,one declaration: engine drawing and text symbols
+4.T2b,multitype,,area=engine*,4.T2a,one declaration: the other engine symbols (core audio view ui cine input)
+4.T3a,multitype,,area=game:world area=game:level area=game:interact area=game:automap area=game:story area=game:clock area=game:script* area=game:view,4.T0,one declaration: world level script story
+4.T3b,multitype,,area=game:chargen* area=game:app area=game:spell* area=game:items area=game:ui/* area=game:hud area=game:save area=game:menu area=game:options area=game:frontend,4.T3a,one declaration: chargen spells items ui
+4.T3c,multitype,,,4.T3b,one declaration: the rest (combat missile monster party advance; symbols without an area)
+4.T4,standin-struct,,,4.T3c,record types shared: per-function view structs -> records.h / world.h / area headers
+4.A1,standin-align,,,4.S1 4.S2 4.S3 4.S4 4.S5 4.S6 4.S7 4.S8 4.S9 4.S10 4.S11 4.S12 4.S13 4.S14 4.S15 4.S16 4.S17 4.S18 4.D,data layout free: fitted BSS names and blocks; filler; farproc.h; xib.asm; db / org
+4.S1,*,src/game/ui/inventory.c src/game/ui/inventory_data.c,,4.T4,inventory first half (functions in file order up to the middle)
+4.S3,*,src/game/spells/cast.c src/game/spells/cast_data.c src/game/spells/target.c,,4.T4,spell effects and missiles of spells
+4.S4,*,src/game/spells/book.c src/game/ui/spellpanel.c src/game/ui/spellpanel_data.c,,4.T4,spell book and panel
+4.S5,*,src/game/items/*,,4.T4,item use
+4.S6,*,src/game/script/*,,4.T4,dialogue and triggers
+4.S7,*,src/game/world/*,,4.T4,interaction
+4.S8,*,src/game/ui/automap.c src/game/ui/automap_data.c,,4.T4,automap
+4.S9,*,src/game/combat/*,,4.T4,combat and missiles
+4.S10,*,src/game/monster/* src/game/story/*,,4.T4,monsters and story events
+4.S11,*,src/game/party/* src/game/clock/*,,4.T4,party rules and clock
+4.S12,*,src/game/ui/* src/game/save/*,,4.T4,menus frontend credits hud movepanel and save (the rest of game/ui)
+4.S13,*,src/game/level/* src/app/code2/*,,4.T4,level and CODE.2 main
+4.S14,*,src/game/chargen/* src/app/code1/* src/core/*,,4.T4,CODE.1 character generator and main; core
+4.S15,*,src/engine/gfx/*,,4.T4,engine drawing (both programs)
+4.S16,*,src/engine/audio/* src/engine/cine/* src/engine/ui/* src/engine/input/* src/engine/core/*,,4.T4,engine audio cine ui input core
+4.S17,*,src/engine/view/*,,4.T4,the 3D view (C side)
+4.S18,*,src/res/* src/thirdparty/*,,4.T4,resources
+4.D,*,src/platform/*,,4.T4,device code: platform/dos stand-ins under phase4-rules section 5
+4.H,*,include/*,,4.T4,header leftovers (views and casts in include/)

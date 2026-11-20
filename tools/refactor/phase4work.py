@@ -368,12 +368,13 @@ def load_lanes():
 
 def lane_of(row, lanes):
     """the lane of a work row (dict with class, file, function): the first line of docs/refactor/phase4-lanes.csv whose
-    classes (space-separated or *), files (fnmatch globs; empty: any) and functions (empty: any) all match; '' if none"""
+    classes (space-separated or *), files (fnmatch globs; empty: any) and functions (empty: any; `area=GLOB` matches
+    the symbol's area column of names/*.csv, e.g. area=engine:gfx*) all match; '' if none"""
     for l in lanes:
         cl = (l.get('classes') or '*').split(); fs = (l.get('files') or '').split(); fn = (l.get('functions') or '').split()
         if '*' not in cl and row['class'] not in cl: continue
         if fs and not any(fnmatch.fnmatchcase(row['file'], g) for g in fs): continue
-        if fn and row['function'] not in fn and row.get('original', row['function']) not in fn: continue
+        if fn and not any(fnmatch.fnmatchcase(row.get('area', ''), x[5:]) if x.startswith('area=') else x in (row['function'], row.get('original')) for x in fn): continue
         return l.get('lane', '')
     return ''
 
@@ -402,6 +403,7 @@ def write():
     import testrun, coverage
     orig = {p: {r['new']: r['original'] for r in N.load(p) if r['new']} for p in N.PROGS}
     alln = {p: {r['original'] for r in N.load(p)} for p in N.PROGS}
+    areas = {(p, r['original']): r.get('area', '') for p in N.PROGS for r in N.load(p)}
     tests = collections.defaultdict(set)
     for t in testrun.manifest():
         for p in t.progs:
@@ -413,7 +415,7 @@ def write():
         on = {p: orig[p].get(k, k) for p in ps}
         ts = sorted(set().union(*(tests.get((p, on[p]), set()) for p in ps)))
         rv = [rev.get((p, on[p]), '') for p in ps]; rv = rv[0] if len(set(rv)) == 1 else ' '.join('%s:%s' % (p, v) for p, v in zip(ps, rv) if v)
-        row = dict(prog=prog, file=f, layer=layer(f), function=fn, original=on[ps[0]], **{'class': cls})
+        row = dict(prog=prog, file=f, layer=layer(f), function=fn, original=on[ps[0]], area=next((areas[p, on[p]] for p in ps if areas.get((p, on[p]))), ''), **{'class': cls})
         rows.append(dict(row, count=n, tests=' '.join(ts), review=rv, lane=lane_of(row, lanes)))
     rows.sort(key=lambda r: (r['prog'], r['file'], r['function'], r['class']))
     with open(OUT, 'w', newline='') as h:

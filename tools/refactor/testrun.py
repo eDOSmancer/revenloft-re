@@ -779,7 +779,7 @@ def run_branch_mutation(tests, cfg, only, func):
             k = sum(1 for r in rows if r[2].startswith('killed')); rc |= k != len(rows)
             print('%-8s %s  %s (%s): %d of %d conditional jumps killed' % (t.name, prog, func, n, k, len(rows)))
             for r in rows: print('    %-8s %-28s %s' % r)
-            summary.setdefault(t.name, {}).setdefault(P, {})[func] = dict(killed=k, total=len(rows), sites=rows, files=files_key(t),
+            summary.setdefault(t.name, {}).setdefault(P, {})[func] = dict(killed=k, total=len(rows), sites=rows, files=files_key(t, reviews=False),
                                                                        config=CONFIG, time=int(time.time()))
     p = os.path.join(ROOT, 'build', 'test', 'mutate-branches.json'); d = {}
     if os.path.exists(p):
@@ -1108,16 +1108,19 @@ def header(t, prog):
     return '# %s %s: expected output, captured from the exact build (CODE.1 %s, CODE.2 %s); driver %s\n' % (
         t.name, prog, sha(reference.exe('CODE.1')), sha(reference.exe('CODE.2')), src)
 
-def files_key(t):
+REVIEW_BLOCK = re.compile(rb'/\* branch-review:.*?\*/\r?\n?', re.S)
+
+def files_key(t, reviews=True):
     """SHA-1 over the test's own files (driver or script, test-side link files, fakes): what a recorded verdict depends
-    on besides the objects"""
+    on besides the objects; reviews=False: with the branch review comment blocks (docs/refactor/phase4-rules.md)
+    taken out, so that a mutation run recorded before the block was written still counts"""
     h = hashlib.sha1(); fs = [t.source] if not t.program else []
     for k in ('link', 'fakes', 'script'):
         v = t.opt.get(k)
         if v not in (None, True): fs += [x for x in str(v).split(',') if x and not x.startswith('src/') and x.endswith(('.c', '.asm', '.h', '.txt'))]
     for f in fs + ['t.c', 't.h']:
         p = os.path.join(TESTS, f)
-        if os.path.exists(p): h.update(f.encode() + b'\0' + open(p, 'rb').read())
+        if os.path.exists(p): h.update(f.encode() + b'\0' + (open(p, 'rb').read() if reviews else REVIEW_BLOCK.sub(b'', open(p, 'rb').read())))
     if t.opt.get('backend') == 'fake':                  # the fake platform backend, compiled from the working tree
         d = os.path.join(ROOT, 'src', 'platform', 'fake')
         for f in sorted(os.listdir(d)): h.update(f.encode() + b'\0' + open(os.path.join(d, f), 'rb').read())
