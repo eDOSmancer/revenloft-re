@@ -19,4 +19,6 @@ extern void ail_stop_sequence(int,int);
 /* lane 4.T1: the multi-type symbols of this area, one declaration each with the type of the definition */
 extern void *ail_lx_load(void *, int, int);
 extern int ail_register_driver(void *);
+/* 4.T4: the driver information record ail_describe_driver returns (AIL/32; the music and sound drivers check type) */
+struct ail_driver_info { int min_api_version, type; };
 #endif

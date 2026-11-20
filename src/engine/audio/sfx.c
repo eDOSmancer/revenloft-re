@@ -13,7 +13,6 @@
 #define SFX_NONE (-1) /* empty queue slot (no sound) */
 #define AIL_TYPE_DIGITAL 2 /* ail_describe_driver()->type of a digital sound driver */
 #define AIL_DIGITAL_PLAYING 2 /* ail_digital_playback_status() while a sample plays */
-struct ail_driver_info { int unk_00, type; };
 extern struct ail_driver_info *ail_describe_driver(int);
 
 
@@ -35,7 +34,7 @@ extern struct ail_driver_info *ail_describe_driver(int);
    failure everything is released again and the effects stay disabled. */
 #include "snd.h"
 extern int ail_detect_device(int, int, int, int, int);
-extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern int *ail_describe_driver(int);
+extern void pf_file_close(int), ail_startup(void), ail_shutdown(int), ail_init_driver(int, int, int, int, int); extern struct ail_driver_info *ail_describe_driver(int);
 #pragma aux ail_lx_load modify [eax ebx ecx edx];
 /* @fragment CODE1:m1c2d0:2 CODE2:m37d20:2 */
 #pragma aux ail_startup modify [eax ebx ecx edx];
@@ -132,7 +131,7 @@ void snd_sfx_init(char *name, int io_addr, int irq, int dma, int drq)
                 ail_shutdown(0);
                 return;
             }
-            if (ail_describe_driver(g_snd_sfx_driver)[1] != 2) {
+            if (ail_describe_driver(g_snd_sfx_driver)->type != 2) {
                 ail_shutdown(0);
                 pf_dosmem_free(g_snd_sfx_buf_sel);
                 return;

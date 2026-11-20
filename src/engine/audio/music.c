@@ -69,18 +69,15 @@ void snd_music_load_timbres(void)
 
 /* STANDIN: pf_file_read is re-typed here (result int) to reproduce the original code generation. */
 #define pf_file_read ((int (*)(void *, int, int))pf_file_read)
-/* Driver info as returned by ail_describe_driver. */
-struct DRVINFO { int min_api_version, type; };
 #include "records.h"   /* struct game_config: the configuration record (SOUND.CFG and the program switches) */
 /* @fragment CODE2:m38210:7 */
 
 /* The sound library entry points are cdecl (ebx not preserved); that decides the register layout. */
 
-struct DRVINFO { int min_api_version, type; };
 #include "records.h"
 extern int ail_state_table_size_decl(int), ail_timbre_cache_size_decl(int);
 /* @fragment CODE1:m1b060:8 CODE2:m38210:8 */
-extern struct DRVINFO *ail_describe_driver(int);
+extern struct ail_driver_info *ail_describe_driver(int);   /* struct ail_driver_info: c1ail.h / c2ail.h */
 /* @fragment CODE1:m1b060:9 */
 #pragma aux lx_load modify [eax ebx ecx edx];
 #pragma aux ail_startup modify [eax ebx ecx edx];
