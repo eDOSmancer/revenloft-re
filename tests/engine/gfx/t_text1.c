@@ -29,11 +29,23 @@ void mem_free(void *p) { char t[40]; sprintf(t, "free(@%d)", (int)((unsigned cha
 void sys_fatal(char *m) { char t[80]; sprintf(t, "fatal(%s)", m); put(t); }
 int gfx_sprite_data_size(int a, int b, int c, int d, int e) { char t[60]; sprintf(t, "size(%d,%d,%d,%d,%d)", a, b, c, d, e); put(t); return b * c + a; }
 void gfx_get_block(unsigned char *dst, int pg, int x, int y, int w) { char t[60]; sprintf(t, "getblock(%d,%d,%d,%d,%s)", pg, x, y, w, dst ? "D" : "0"); put(t); if (dst) dst[0] ^= 0; }
+#ifdef TEST_MODULAR
+#include "pf_host.h"                       /* step 3.13: the engine's services registered with the platform and res (as */
+#include "res_host.h"                      /* sys_register_hooks does) */
+static void register_host(void)
+{
+    struct pf_host_ops h;
+    memset(&h, 0, sizeof h); h.fatal = sys_fatal; pf_set_host_ops(&h);
+}
+#endif
 int main(void)
 {
     static const char *strs[] = { "", "A", "HELLO WORLD", "ZZZ 123", "\x80\xc3\xff x", "THE QUICK BROWN FOX JUMPS" };
     int i, k, f, r, n, bad = 0; char nm[48]; extern int g_text_colour; unsigned char *p;
     t_stub_counting = 1;
+#ifdef TEST_MODULAR
+    register_host();
+#endif
     for (i = 0; i < 256; i++) fontbuf[4 + i] = (unsigned char)(1 + (i * 7 + 3) % 13);
     *(unsigned short **)fontbuf = fonthdr;
     for (k = 0; k < 6; k++) for (f = 0; f < 3; f++) {

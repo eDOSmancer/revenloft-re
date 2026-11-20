@@ -10,6 +10,10 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+#ifdef TEST_MODULAR
+#include "pf_host.h"   /* step 3.13: the engine's services registered with the platform (as sys_register_hooks does) */
+extern void mouse_on_event(int, int, int, int, short *);
+#endif
 /* covers: mouse_event_callback */
 #pragma aux mouse_event_callback modify exact [eax gs];
 extern void mouse_event_callback(int ev, int btn, int x, int y, short *p);
@@ -41,6 +45,9 @@ extern void pointer_register(void);   /* step 3.9z (modular build only) */
 int main(void)
 {
     static short joy[6] = { 0, 0, 0, -2000, 2000, -2000 }, sw[6] = { -0x1fc0, 0x1f80, 0, 0, 0, 0 };
+#ifdef TEST_MODULAR
+    { struct pf_host_ops h; memset(&h, 0, sizeof h); h.on_mouse = mouse_on_event; pf_set_host_ops(&h); }
+#endif
 #ifdef TEST_MODULAR
     pointer_register();   /* step 3.9z: the game registers its hooks with the engine at start-up (the reference has them built in) */
 #endif
