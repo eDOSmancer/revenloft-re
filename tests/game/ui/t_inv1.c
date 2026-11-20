@@ -17,6 +17,12 @@
 #include <string.h>
 #include "records.h"
 #include "t.h"
+/* branch-review: inventory_draw_item_icon CODE2 (4.T3b)
+ *   source: src/game/ui/inventory.c at phase3; case ids of tests/expected/code2/inv1.txt
+ *   if#1   g_detect_magic_count[0]: taken item_icon.1.*; not taken item_icon.0.*
+ *   if#2   enchant byte || word at +0x32: byte item_icon.1.13; word (byte 0) item_icon.1.0 item_icon.1.11; neither item_icon.1.1
+ *   mutate-branches: 3 of 3 killed (CONFIG=reference)
+ */
 /* covers: inventory_draw_item_icon inventory_draw_title_bar inventory_describe_item inventory_draw_ac_badge inventory_draw_portrait_box inventory_show_item_cursor inventory_show_item_cursor_rect inventory_draw_character_sheet inventory_draw_open_container inventory_draw_paper_doll inventory_open_container_anim inventory_close_container_anim inventory_draw_pack_grid inventory_redraw_member inventory_enter */
 extern void inventory_draw_item_icon(int, int, int, int), inventory_draw_title_bar(char *), inventory_describe_item(int, int), inventory_draw_ac_badge(int),
     inventory_draw_portrait_box(int), inventory_show_item_cursor(unsigned, unsigned), inventory_show_item_cursor_rect(unsigned, unsigned, int, int, int, int),
