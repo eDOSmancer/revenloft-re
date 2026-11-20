@@ -395,7 +395,9 @@ void inventory_draw_title_bar(char *text)
 #include <stdlib.h>
 #include "world.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
+#pragma pack(1)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
+#pragma pack()
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
 extern void gfx_put_block(int, int, int, int, int), res_string_get(char *, int); extern char *str_int_to_dec(int), *str_long_to_dec(int);
  extern unsigned clock_ticks(void);

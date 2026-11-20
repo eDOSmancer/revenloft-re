@@ -705,7 +705,9 @@ int gfx_string_width(unsigned char *text, int font)
 
 #include <ctype.h>
 #include "world.h"
+#pragma pack(1)
 struct automap_note { short x, y, len; char text[1]; };   /* x, y in map pixels */
+#pragma pack()
 extern char g_automap_notes[];
 
 

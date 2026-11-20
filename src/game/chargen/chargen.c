@@ -418,7 +418,9 @@ extern unsigned char g_flyer_frames[], g_flyer_flip[];
 
 extern char g_chargen_msg[];
 
+#pragma pack(1)
 struct sprite_header { char pad[4]; unsigned short width; unsigned char height; };
+#pragma pack()
 #define DRAW_PAGE_INT (*(int *)&g_draw_page)
 /* Draws the background of a creation screen on both pages (picture, message bar with g_chargen_msg, the nine empty cards
    and, when `sheet_step` is not 0, the sheet panels up to that step), then deals a card to every card slot that is going
@@ -750,7 +752,9 @@ void chargen_step_select_member(void)
 
 extern int chargen_wait_choice(void);
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
+#pragma pack(1)
 struct res_sprite { short size, n, w; unsigned char hb, flag; unsigned char data[1]; }; /* unused */
+#pragma pack()
 
 extern void gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 

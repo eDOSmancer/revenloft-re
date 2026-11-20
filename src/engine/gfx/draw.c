@@ -32,7 +32,9 @@
 #define CLIP_RECT_BYTES 0x10   /* the four ints of the clip window */
 
 /* Header of a picture or sprite as the clip routines read it: +4 rows (16 bit), +6 columns / 8. */
+#pragma pack(1)
 struct IMAGE_HEADER { int unk_0; unsigned short rows; unsigned char cols_div8; };
+#pragma pack()
 /* Clip record filled by the clipped draw functions: data offsets to skip at the start and at the end of the
    sprite, visible rows, columns skipped at the start and at the end, visible columns. */
 struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end, cols; };

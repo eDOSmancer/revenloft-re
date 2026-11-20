@@ -176,9 +176,11 @@ void party_expire_effects(void)
 #include "world.h"
 #define PARTY_BASE ((struct missile_caster_view *)&g->party)
 union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
+#pragma pack(1)
 struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
 struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
+#pragma pack()
 extern struct missile_view g_missiles[];  
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
@@ -416,7 +418,9 @@ int spell_conjure_hand_item(int item, int member, int sound, int effect_bit, int
 }
 
 #undef PARTY_BASE
+#pragma pack(1)
 struct spell_fx_anim { int image, x, y; unsigned char frame_count, frames[20]; };
+#pragma pack()
 extern void sys_wait_ticks(unsigned, int);
 extern struct spell_fx_anim g_spell_fx_anims[]; extern unsigned char g_portrait_dirty;  extern int g_res_base_hud, g_draw_page; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 /* Plays the spell effect animation `anim_index` (g_spell_fx_anims: image, position, frame sequence) over the portrait of party member
@@ -467,7 +471,9 @@ void spell_play_fx(int who, int anim_index, int all_members)
 int sprintf(char *, const char *, ...);
 
 extern void hud_msg_post(char *);
+#pragma pack(1)
 struct party_heal_view { char name[0x10]; unsigned short status; char pad_12[2]; unsigned char race; char pad_15[7]; short hp, hp_max, level[3]; char pad_26[0x10]; unsigned char con_rolled, con_cur; char pad_38[0xfa]; unsigned int effects; char rest[MEMBER_SIZE - 0x136]; };
+#pragma pack()
 
 extern char g_text_buf[];
 
@@ -952,9 +958,11 @@ void spell_wizard_eye(void)
 #undef snd_sfx_queue
 #include "world.h"
 #define MONSTERS_VIEW ((struct monster_death_view *)g->monsters)
+#pragma pack(1)
 struct monster_death_view { int row, col; unsigned lo : 24, fb0 : 1, absent : 1, fb2 : 2, st : 2, fb6 : 2;
     unsigned short cell, type; short timer, hp; unsigned short unk_14; };
 struct monster_type_death_view { char name[0x16]; unsigned short radius; char p18[0x16]; unsigned f2e : 31, nokill : 1; int immunity; char p36[0xf]; };
+#pragma pack()
 #define g_party_row (*(short *)((char *)&g_party_y + 2)) /* STANDIN: view, g_party_y + 0x2 */
   extern unsigned char *g_monster_types;
 /* Death Spell: rolls 4d20, the number of monsters it may kill. On the 2x2 map cells ending at the party's cell every live hostile monster
@@ -992,8 +1000,10 @@ void spell_death_spell(int who)
 }
 
 #undef MONSTERS_VIEW
+#pragma pack(1)
 struct fan_missile_view { union fixed16 row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short b0 : 1, st : 2, face : 3, frame : 3, rest : 7; };
 struct fan_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#pragma pack()
 struct fan_map_cell_view { unsigned short lo : 6, seen : 1, door : 1, rest : 8; };
 #define MISSILES_VIEW ((struct fan_missile_view *)g_missiles)
 #define MONSTERS_VIEW ((struct fan_monster_view *)g->monsters)
@@ -1225,7 +1235,9 @@ void spell_turn_undead(int caster, int is_paladin)
 #undef combat_damage_monster
 #undef EI
 #undef EU
+#pragma pack(1)
 struct mark_monster_view { int row, col; int flags; unsigned short cell, type; short timer, hp; unsigned short unk_14; };
+#pragma pack()
 #define MONSTERS_VIEW ((struct mark_monster_view *)g->monsters)
 /* Detect Undead: sets flag 0x200 on every present monster whose type is undead (MTYPE_UNDEAD); there is no visibility test. No code calls it. */
 void spell_mark_undead(void)

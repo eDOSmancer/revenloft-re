@@ -57,7 +57,9 @@ void script_open_door_fixture(int col, int row)
 #undef FIXTURE_STATE
 
 #include "world.h"
+#pragma pack(1)
 struct monster_view { unsigned char flags; char pad[2]; unsigned short type; char pad2[17]; };   /* 22-byte monster record seen from its flag byte (+0x0b) */
+#pragma pack()
 #define g_monster_flags ((struct monster_view *)((char *)&g->monsters + 11)) /* STANDIN: view of the monster table starting at the flag byte, exists only to reproduce the original code generation */
 
 extern void dialogue_start_encounter(int); extern void quest_flag_set(int); extern void view_render_frame(void);

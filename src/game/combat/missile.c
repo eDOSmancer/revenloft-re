@@ -43,9 +43,11 @@ struct member_effects_view { char name[0x35]; unsigned char dex_cur; char pad_36
 #include "world.h"
 #define PARTY_BASE ((struct missile_caster_view *)&g->party)
 union fixed16 { int value; struct { unsigned short frac; short whole; } parts; };
+#pragma pack(1)
 struct missile_view { int row, col, dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 4, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
 struct map_cell_view { unsigned short lo : 6, seen : 1, rest : 9; };
 struct missile_caster_view { char pad_0[0x132]; unsigned short effects_lo; char pad_134[0x16]; int invis_timer; char pad_14e[0xc]; int invis_undead_timer; char rest[0xea]; };
+#pragma pack()
 extern struct missile_view g_missiles[];  
 extern int g_missile_count, g_party_x, g_party_y, g_snd_base_combat; extern unsigned char g_world_active, g_portrait_dirty; /* STANDIN: scalar declaration of g_portrait_dirty, see the first one (module head) */
 extern void snd_sfx_queue(char *, int, int, int), missile_step(struct missile_view *, int);
@@ -116,7 +118,9 @@ void missile_remove(int index)
 
 #undef MISSILES_VIEW
 #include "world.h"
+#pragma pack(1)
 struct thrown_hit_view { int row, col; short unk_8, unk_a; unsigned short cell, type; short timer, unk_12; unsigned short lo : 11, owner : 3, st : 2; };
+#pragma pack()
   extern unsigned char *g_monster_types;
 #include "records.h"
 #define PARTY_BASE ((struct party_member *)&g->party)
@@ -199,7 +203,9 @@ int missile_hit_monsters(struct thrown_hit_view *missile, int is_spell)
 #undef PARTY_BASE
 
 #include "world.h"
+#pragma pack(1)
 struct missile_party_view { unsigned row, col; int dir; unsigned short cell, type; short timer, unk_12; unsigned short unk_bit0 : 1, st : 2, face : 3, frame : 3, hit : 1, unk_bit10 : 1, owner : 3, unk_bit14 : 2; };
+#pragma pack()
 
 #include "dice.h"
 #define PARTY_BASE ((char *)&g->party)

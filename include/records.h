@@ -7,6 +7,9 @@
    that two PARTS define differently but cannot do that for a header's. */
 #ifndef _RECORDS_H
 #define _RECORDS_H
+/* byte packing (lane 4.T0): the layout the original compilers give by default (-zp1), explicit for every compiler;
+   the #pragma pack(1) / pack() form, which Watcom 9.5b and 10.0a accept (not push / pop), and no #include inside */
+#pragma pack(1)
 
 /* one spell cell of a member's spell book (struct party_member mage_spell / priest_spell): the number of times the spell
    is memorised and the number of casts left until the next rest; memorised == 0xf marks a spell the member does not know */
@@ -168,4 +171,5 @@ struct mouse_state { short x, y, buttons, on; unsigned char page; };   /* x = ro
    import buffer at 0x29fcd, where the original has no cut); code-neutral there and in m390d0 (which keeps the scalars). */
 struct clip_rect { short x, y, w, h; };
 
+#pragma pack()
 #endif

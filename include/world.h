@@ -8,6 +8,7 @@
    written to and read from the level files as a block (level_save_work: write(g_level_header, 0x2a4)); map size, the
    scenery and the four wall texture tables, the list counts (monsters, floor items, fixtures), the sky set, ceiling and
    floor textures, fog range and music.  Under -oa no member is a register candidate. */
+#pragma pack(1)        /* byte packing, as -zp1 (lane 4.T0) */
 struct level_header {
     unsigned char unk_0;
     short width, height;            /* +0x01 map width (columns), +0x03 height (rows) */
@@ -23,6 +24,7 @@ struct level_header {
     short fog_range;                /* +0x29a view distance before the Distancing option (g_view_fog_limit) */
     unsigned char music, unk_29d[0x2a4 - 0x29d];    /* +0x29c level music */
 };
+#pragma pack()
 extern struct level_header g_level_header;
 
 /* party position (0x755d0 x, 0x755d4 y, 16.16 fixed point): no shared declaration.  The original reads the same bytes as

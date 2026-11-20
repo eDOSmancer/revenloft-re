@@ -21,7 +21,9 @@ short g_view_sprite_base[4];
 #include "c2world.h"
 #include "world.h"
 #include "codes.h"
+#pragma pack(1)
 struct MO { int row, col; unsigned char unk_8, unk_9, unk_a, unk_b; unsigned short cell, type; short timer, unk_12; unsigned short unk_bits0 : 6, frame : 3, unk_bits9 : 7; };
+#pragma pack()
 struct CELL { unsigned short unk_bits0 : 6, seen : 1, unk_bits7 : 9; };
 extern struct DE g_view_draw_list[800]; extern void *g_monster_types; extern struct MO g_fixtures[]; 
 extern short g_view_sprite_base[4];
