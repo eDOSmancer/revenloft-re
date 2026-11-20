@@ -177,7 +177,6 @@ void *memset(void *, int, unsigned);
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 extern void res_sprite_free(int);
 extern void gfx_page_show_with_item(int, short, unsigned char);
-extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
 #define Q1(a, p) gfx_draw_resource_picture((a), 0, (p) + g_palette_set * 3, 0) /* STANDIN: p ahead of the product: p is evaluated first and spilled to the one stack slot, as the expanded parameter was */
@@ -186,7 +185,6 @@ extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, 
 
 extern void res_sprite_free(int);
 extern void gfx_page_show_with_item(int, short, unsigned char);
-extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
 
@@ -217,7 +215,6 @@ void script_run_timed_triggers(void)
 
 extern void res_sprite_free(int);
 extern void gfx_page_show_with_item(int, short, unsigned char);
-extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
 
@@ -233,7 +230,6 @@ void view_set_palette_set(int m)
 
 extern void res_sprite_free(int);
 extern void gfx_page_show_with_item(int, short, unsigned char);
-extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_res_base_hud;
 extern unsigned char g_portrait_dirty[], g_portrait_dirty_1, g_spellpanel_open, g_palette[], g_ui_screen;
 
@@ -252,9 +248,9 @@ void view_redraw_screen(void)
             res_sprite_free(g_frame_strip_right);
             res_sprite_free(g_msgline_saved_rect);
         }
-        g_frame_strip_left = gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
-        g_frame_strip_right = gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
-        g_msgline_saved_rect = gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
+        g_frame_strip_left = (int)gfx_grab_sprite(0, 0x20, 4, 0x100, 0xff);
+        g_frame_strip_right = (int)gfx_grab_sprite(0x104, 0x20, 4, 0x100, 0xff);
+        g_msgline_saved_rect = (int)gfx_grab_sprite(0x106, 0x20, 0xb, 0x100, 0xff);
     }
     g_portrait_dirty[0] = 1;
     g_portrait_dirty_1 = 1;

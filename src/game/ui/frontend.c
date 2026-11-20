@@ -47,7 +47,7 @@ struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
-extern unsigned short rng_seed_from_ticks(unsigned short); extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
+extern unsigned short rng_seed_from_ticks(unsigned short); extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *);
 
 extern void gfx_blit(int, int, int, void *);
 void front_manual_word_check(void)

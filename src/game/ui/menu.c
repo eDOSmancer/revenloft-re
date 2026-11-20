@@ -283,7 +283,6 @@ void options_draw(void)
 #define pal_load ((void (*)(unsigned char *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
 int rng_next(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 void options_draw_background(void)
 {
@@ -322,7 +321,6 @@ void options_draw_background(void)
 }
 
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
 extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
@@ -347,7 +345,6 @@ void options_drag_click_speed(void)
 }
 
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 
 

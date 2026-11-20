@@ -120,15 +120,12 @@ extern char *g_option_labels[]; extern char *g_res_base_hud;
 #define gfx_draw_res ((void (*)(int, int, int, char *, int))gfx_draw_res) /* STANDIN: retypes gfx_draw_res; exists only to reproduce the original code generation */
 int rng_next(void);
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 extern int mouse_poll_buttons(void); extern void gfx_blit(int, int, int, void *), gfx_page_copy_region(int, int, int, int, int);
 extern short g_mouse_col; extern unsigned char g_opt_double_click_speed;
 extern void gfx_page_show(int), gfx_page_show_back(void);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern int g_draw_page; extern char *g_res_base_hud; extern char *g_min, *g_max; extern void *g_ui_saved_strips[10];
 extern unsigned char g_opt_palette_intensity, g_palette[]; extern int g_palette_set; extern char *g_cfg;
 #undef gfx_set_palette

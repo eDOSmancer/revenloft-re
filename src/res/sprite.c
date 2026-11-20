@@ -468,7 +468,7 @@ extern struct sprite_image *mem_alloc(int);
 /* Grabs the w x h pixel rectangle at (x, y) of the screen into a new sprite buffer and returns it.  The header is
    size, count (always 1), width, height / 8, key flag (bit 7 of flags); the pixels follow, preceded by the key
    colour byte when key != 0xff.  y must be a multiple of 4 and h a multiple of 8, else a fatal error. */
-struct sprite_image *gfx_grab_sprite(int x, int y, int w, int h, int key)
+void *gfx_grab_sprite(int x, int y, int w, int h, int key)
 {
     int height_div8, data_size;
     struct sprite_image *image, *image_alias;

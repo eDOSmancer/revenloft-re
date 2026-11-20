@@ -825,7 +825,6 @@ void automap_redraw_page(int with_title)
 
 
 extern void pagestack_push(unsigned char), gfx_copy_page(unsigned char);
-extern void *gfx_grab_sprite(int, int, int, int, int);
 extern void res_sprite_free(void *);
 
 extern short g_mouse, g_mouse_col;

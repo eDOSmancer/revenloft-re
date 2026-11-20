@@ -13,7 +13,7 @@ extern int g_text_col;
 extern int g_text_colour;
 extern unsigned char*g_text_font;
 extern int g_text_row;
-/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+/* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 extern int text_width(signed char*,int);
 extern int text_width_n(signed char*,int,int);
 extern int text_char_width(char,int);

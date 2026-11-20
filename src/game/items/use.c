@@ -342,7 +342,6 @@ void hud_set_hand_cooldown(int member, int hand, int button_state, int duration)
     member_hand_cooldown(member, hand, duration);
 }
 
-extern int gfx_grab_sprite(int, int, int, int, int);
 
 /* Computes the screen rectangle of the magnifier lens (0x55 x 0xa0 pixels around the mouse position, clipped to the
    screen, top aligned to 4 rows and height to 8 rows), grabs the picture behind it into a sprite and returns the
@@ -358,7 +357,7 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
     if (top + height > SCREEN_HEIGHT) height = SCREEN_HEIGHT - top;
     if (height & 7) { top -= height & 7; height = (height + 7) & ~7; }
     gfx_set_draw_page(g_draw_page);
-    sprite = gfx_grab_sprite(left, top, width, height, 0xff);
+    sprite = (int)gfx_grab_sprite(left, top, width, height, 0xff);
     *out_x = left;
     *out_y = top;
     *out_w = width;
@@ -372,7 +371,6 @@ int ui_magnifier_save_rect(int mouse_x, int mouse_y, int *out_x, int *out_y, int
 extern void *eng_mem_alloc(int); extern void eng_mem_free(void *);
 extern void gfx_page_show_back(void), res_sprite_free(int);
 extern void gfx_page_show(int);
-extern int gfx_grab_sprite(int, int, int, int, int);
 extern int g_cursor_shapes_enabled, g_res_base_hud;
 extern short g_mouse, g_mouse_col, g_mouse_buttons;
 extern unsigned char g_palette[];
@@ -383,7 +381,7 @@ void ui_magnifier_run(void)
     int warmup, i, mouse_y, mouse_x, lens_x, lens_y;
     column_sprites = eng_mem_alloc(SCREEN_WIDTH * sizeof(int));
     gfx_set_draw_page(g_draw_page);
-    for (k = 0; k < SCREEN_WIDTH; k++) column_sprites[k] = gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff);
+    for (k = 0; k < SCREEN_WIDTH; k++) column_sprites[k] = (int)gfx_grab_sprite(k, 0, 1, SCREEN_HEIGHT, 0xff);
     gfx_page_show_back();
     warmup = 2;
     page_used[1] = 0;

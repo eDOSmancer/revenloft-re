@@ -19,7 +19,7 @@ extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_buttons;
 extern short g_cursor_drawn_x;
 extern short g_cursor_drawn_y;
-/* 4.T2a: the symbols declared with several types before phase 4, one declaration each (the type of the definition) */
+/* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
 struct CRECT { short x, y, w, h; };   /* a rectangle */
 struct CSAVE { int x1, x2, y1, y2; struct CRECT save; };   /* clip rectangle (gfx_get_clip) and the saved last-draw rectangle */
 struct MCUR { short buttons, y, x, on; char img[522]; };   /* button state, pointer position, mouse present, cursor image */
