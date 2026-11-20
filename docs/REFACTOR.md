@@ -2296,6 +2296,85 @@ reclassified for phase 4, 4 hook tables made.
   modular-only skipped); coverage gate OK (130 changed); `layers.py --check`: 97 upward calls left, none engine -> game
   / app.
 
+**Status: 3.13 (branch `refactor-s313`): the remaining upward calls.**  `layers.py --check` reports 0 upward calls in
+both programs (before: 97 - CODE.1 45: platform -> engine 29, resource -> engine 16; CODE.2 52: platform -> engine 28,
+resource -> engine 19, resource -> game 3, thirdparty -> engine 1, thirdparty -> resource 1; after the tool fix below
+CODE.2 had 3 more, engine -> game, which the tool had not seen).  `make layers` runs the check (a gate of phase3-rules
+section 4 from this step) and prints the two other exit checks.  48 functions changed (CODE.1 23, CODE.2 25), 21
+functions reclassified, two host tables made (the platform's, the resource layer's) and the engine's scene hooks
+extended by two members.
+- *Reclassified, not moved* (docs/refactor/reclass.csv, one line each with the reason; phase 4 moves them): to
+  platform - `mouse_present`, `mouse_is_swift`, `mouse_button_count` (both programs: the words of the record that
+  mouse_reset returns, read through sys_init's copy of its address; 4.3 `pf_mouse_present`), `mouse_event_callback`
+  (both: the driver half of 3.2a, driver to screen coordinates), CODE.2 `pf_video_set_plane_mask` (the sequencer map
+  mask, raycast.asm); to engine - `mouse_wait_release`, `mouse_wait_click_or_key` (both: wait loops with the idle
+  hook, no driver call of their own), `gfx_grab_sprite`, `gfx_grab_sprite_into` (both: screen grabbers in
+  res/sprite.c), CODE.2 `view_draw_scaled_sprite` (the non-AIL part of ail.asm); to game - CODE.2 `party_init_new`,
+  `party_clear_start_spells`, `party_load_chars` (gamedata.c: new-party rules; names/CODE2.csv `game:party`).  No
+  `core` reclassification was needed: 4.1's core (fixed point, byte order, RNG, record types) has no upward caller.
+- *Inverted* (the established pattern: a table of the lower layer, defaults that need nothing above it, registered by
+  the upper layer first thing).  `src/platform/dos/pfhost.c` + `include/pf_host.h`: the platform's host table - the
+  timer shell's tick (`pf_host_tick`; default: count the raw tick), the keyboard shell's byte (`pf_host_key`; ignore),
+  the mouse callback's event (`pf_host_mouse`; ignore), the key readers' poll and sync (`pf_host_poll` /
+  `pf_host_sync`; nothing), and the fatal paths' text mode, exit, fatal error, warning and sound shutdowns (the
+  divide-error handler, `mem_fatal_error`, `mem_free`, `mouse_reset`'s no-mouse exit; defaults: no mode, the C
+  library's exit, exit(1), ignore, nothing).  `src/res/reshost.c` + `include/res_host.h`: the resource layer's table -
+  the clock of the use stamps (default `pf_ticks`), the sound block loaders and freers (no sound system: no block,
+  nothing freed), the quit-key switch of `res_font_load` (counts as disabled) and CODE.2's sound type setters of
+  `res_load_game_data` (not recorded); res's fatal errors go to `pf_host_fatal`.  The callers call the dispatchers by
+  name where they called the engine (the source of each changed function differs only in those call targets; not
+  checked byte by byte against the build before the step), the order and arguments of all calls are unchanged.  `src/engine/core/hostreg.c`: `sys_register_hooks` fills both
+  tables with the functions called by name before; it is the first statement of CODE.2 `game_init` and CODE.1 `main`
+  (single added lines), before sys_init installs the handlers and before the first resource is loaded.  The ray
+  caster's hit routines (`LAB_00042620`) call `view_scene_door_state` / `view_scene_object_facing` (scenehk.c,
+  g_view_scene_ops extended; the game's table in src/game/level/scene_ops.c names level_door_open_state /
+  level_cell_object_facing - a data table, no function body there changed) instead of the game by name: the same 5-byte
+  call, so no byte of a42620 moves; its C reference raycast.c (IMPL=c) likewise.
+- *Interrupt level (5.8).*  The handlers read the table in interrupt context; it is written only by
+  `pf_set_host_ops` before the handlers are installed (in the program and in every test that fires them).
+  `isrshared.py` follows the dispatchers to the registered functions (and the registered hooks of 3.3 / 3.12 that its
+  textual graph had lost); the regenerated `isr_shared.csv` has the same 99 rows with the same handler-side columns
+  (sizes, step class, handler functions and writers); only main-side user lists changed (the 3.3 - 3.6 changes).
+- *Tests.*  Before (reference, committed first): the unit tests that run the changed functions with fakes register
+  their fakes under TEST_MODULAR as the program does (irq / irqint / irqauto / irqhw, onkey, kbdev, kbdev2, swift2,
+  kbd2, mhand1, mhand2, mem1, mouse3, res2, strm, sprdat, text1, ldr1, sys2, cast; manifest newlink= for the engine's
+  logic halves the shells no longer pull in by name) - expected files unchanged.  New, modular-only: hooks3 / hooks3e /
+  hooks3f (twin: both tables' defaults, partial and full registration, the copy, `sys_register_hooks`, the default
+  exit and fatal error) and hooks4 (CODE.2: the two scene questions).  Broken once: a default tick counting 2,
+  sync registered as the quit poll, a door default of 0x8001 made hooks3 / hooks4 DIFF; without the registration line
+  in game_init / main the integration runs did not finish.  Certified (allow-list 3.13, 26 lines): irq, irqint,
+  kbdev, kbd2, mlib1, mem1, mouse3, mhand1, mhand2, res2, strm, sprdat, ldr1, cast, view1, main1, chars1.
+- *Tools.*  layers.py: the local routines of an assembler object (call targets with an `L_<address>` label in the
+  source) and its code ahead of the first symbol (`LAB_<object>`) are symbols of their own; before, their references
+  counted to the public symbol ahead of them (`math_abs` -> `pf_video_set_plane_mask` was the scaled sprite drawer's
+  helper L_000469d8) or to none (the hit routines of a42620: their three calls of level_door_open_state /
+  level_cell_object_facing were invisible, so 3.12's "engine -> game 0" missed them).  `--exit-checks`.  lediff.py: a
+  reference to the start of a symbol from the next one (a handler address taken by the install routine) no longer cuts
+  the symbol's extent to nothing - `irq_divide_handler` (both programs) was not compared at all before, and
+  `level_write_checked` (FUN_000271d0, 3.5) is now compared whole and found equivalent (its 3.5 line is reported as not
+  needed).  testrun.py: a phase-3 object is not linked for a symbol the driver or its fakes define.
+- *The other exit checks.*  "res calls no draw function" (layers.py `--exit-checks`: calls by a resource-layer
+  function of a function of src/engine/gfx, the mode-X module or a gfx_ / pf_video_ / vga_ name; gfx_sprite_data_size is
+  arithmetic and excepted): 0 in both programs after the reclassification of the two screen grabbers.  "game includes no
+  platform header": 91 includes in 42 files of src/game - farproc.h 41 (the STANDIN far-pointer typedef that gives
+  every CODE.2 module its _BSS alignment), c2pf.h 38 / c1pf.h 1 (the per-program declarations of the platform
+  wrappers the game still calls: layers.py counts 137 / 35 game -> platform call pairs - file, key, mouse, ticks),
+  i86.h, dos.h, direct.h 3 each (save, menu, automap, movepanel), pf_input.h, pf_file.h 1 each.  Not fixed: it needs
+  the game's direct platform calls behind engine / res interfaces (function bodies under src/game, step 3.11's area
+  meanwhile) and the removal of the includes from the game files; none of it is an upward call.
+- *Data references* (`layers.py --data`, not part of the step): CODE.1 core -> engine 2 / 1, platform -> engine 10 /
+  8 (before 7 / 7: the reclassified mouse queries read g_mouse_state), platform -> resource 1 / 1, resource -> engine
+  70 / 24, engine -> app 1 / 1; CODE.2 core -> engine 2 / 1, platform -> engine 13 / 11 (before 8 / 8), platform ->
+  resource 1 / 1, thirdparty -> app 5 / 5 (10 / 10), thirdparty -> engine 1 / 1, thirdparty -> game 12 / 7 (13 / 8),
+  resource -> app 17 / 17 (20 / 18), resource -> engine 92 / 27, resource -> game 25 / 25, engine -> app 112 / 39
+  (76 / 33), engine -> game 91 / 33 (55 / 25) - references / symbols; the changes are the reclassifications and the
+  local routines of the assembler objects now attributed (raycast.asm, ail.asm).
+- *Gates.*  Gate b PASS in both programs (CODE.1 332 equivalent, 40 allowed to differ; CODE.2 684 equivalent, 108
+  allowed; allow-list 147 entries, +26; FUN_000271d0 reported as not needed, see Tools), also with PERTURB=1, IMPL=c and
+  IMPL=c PERTURB=1; `make layers` 0 upward calls (IMPL=c too); names-check OK; tests: modular 185 ok, PERTURB=1 185
+  ok, IMPL=c 185 ok, IMPL=c PERTURB=1 185 ok, reference 168 ok (17 modular-only skipped), `make test-slow` 4 ok on
+  both, `make cref` 79 / 79, coverage gate OK (149 changed).  Original defects: none new.
+
 ### 6.5 Phase 4 - stand-ins out, natural C (gate c', with d' as the net)
 
 Entry: `phase3`. Per function: remove the `STANDIN` constructs, give each record one type, replace byte-offset

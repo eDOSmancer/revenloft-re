@@ -217,7 +217,8 @@ def graph(prog, build):
     F = {}; L = {}
     def key(m, n):
         k = n if defs.get(n, (None,))[0] == m else '%s:%s' % (m, n)
-        if k not in F: F[k] = files.get(m, 'clib'); L[k] = recl.get(n, file_layer(files.get(m)))
+        if k not in F:                                                                # (IMPL=c: the assembler version NAME_asm counts as NAME)
+            F[k] = files.get(m, 'clib'); L[k] = recl.get(n, recl.get(n[:-4]) if n.endswith('_asm') and n[:-4] in recl else file_layer(files.get(m)))
         return k
     edges = set()
     for m, o in objs.items():
