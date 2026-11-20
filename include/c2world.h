@@ -98,4 +98,6 @@ extern int g_res_base_item_icons[1];   /* STANDIN: an array - under -oa its scal
 extern int g_snd_base_ui;
 /* 4.T3a: the open flag of the left spell panel (g_spellpanel_open_1, the right one, follows it) */
 extern unsigned char g_spellpanel_open;
+/* 4.T3a: the shade table, one word (a pair of shades) per distance step (res_sintab_load reads it, the sky code rebuilds it) */
+extern unsigned short *g_shade_table;
 #endif

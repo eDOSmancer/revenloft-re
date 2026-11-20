@@ -83,7 +83,6 @@ extern unsigned long s_clip_plane_count;
    all five routines); g_view_page_base and g_party_facing are declared above */
 extern void view_pick_wall_point(int size, int row, int col, int *tex, int *pos, int *vrow, int *cx, int *cy);
 extern void pf_video_set_plane_mask(int mask);
-extern unsigned char g_level_header[];
 extern int g_sintab_tile_count;
 extern void view_fill_floor(int colour);
 extern void view_fill_ceiling(int colour);
@@ -110,12 +109,12 @@ extern void view_cast(void);
 extern void view_draw_walls(void);
 extern void view_draw_scaled_sprite(int col, int pic, int size, int shade_add, int cut, int depth);
 extern unsigned short view_scene_door_state(int cell), view_scene_object_facing(int cell);   /* step 3.13: src/engine/view/scenehk.c */
-extern unsigned char g_doors_moving[];
+extern unsigned char g_doors_moving;   /* c2level.h; the cast reads it as a dword (B330) */
 extern unsigned char g_pad_0005bf34[];
 extern int g_party_x, g_party_y;
 extern int g_ray_aux_offset, g_ray_aux_x, g_ray_aux_y, g_ray_step_a, g_ray_step_b, g_ray_step_c, g_ray_max_depth, g_ray_column_base;
 extern int g_see_illusions_count;
-extern unsigned short *g_shade_table;
+extern unsigned short *g_shade_table;   /* c2world.h */
 extern unsigned char g_sintab_block_a_part[];
 extern long *g_sintab_block_b;
 extern int g_sintab_param1, g_sintab_param5, g_sintab_shade_max;

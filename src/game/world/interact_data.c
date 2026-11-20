@@ -17,7 +17,7 @@ int g_snd_base_combat;
 int g_snd_base_ui;
 int g_res_base_dialogue;
 int g_snd_base_script;
-char *g_shade_table;
+unsigned short *g_shade_table;
 int g_snd_base_monster;
 int g_snd_base_world;
 struct level_header g_level_header;

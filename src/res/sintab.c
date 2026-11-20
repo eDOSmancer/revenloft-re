@@ -31,7 +31,7 @@ int sintab_pool_alloc(int size) { static int used = 0; int addr = g_sintab_pool 
    advanced by 0x204 bytes (the meaning of that offset is not established). */
 extern int pf_file_open_read(char *); extern void *mem_alloc(int); extern void pf_file_read(void *, unsigned, int), pf_file_close(int);
 #define g_scaler_code_1 (*(int *)((char *)&g->tile_data_ptr + 4)) /* STANDIN: view of the second word of the tile pointer table, exists only to reproduce the original code generation */
-extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b, *g_shade_table; extern char g_sintab_table_400[]; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size;
+extern char *g_sintab_block_a, *g_sintab_block_a_part, *g_sintab_block_b; extern char g_sintab_table_400[]; extern int g_sintab_param1, g_sintab_param2, g_sintab_param3, g_sintab_param4, g_sintab_param5, g_view_scale, g_sintab_param7, g_view_param_a, g_sintab_tile_count, g_sintab_shade_max, g_sintab_param12, g_sintab_pool_size;
 void sintab_load(void)
 {
     int file, tile, off, size; char *data;

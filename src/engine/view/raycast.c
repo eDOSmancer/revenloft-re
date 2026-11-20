@@ -18,6 +18,8 @@
    Signed right shifts (>>) of negative values are the arithmetic shifts (sar) of the compilers. */
 #include <conio.h>
 #include "c2xref.h"
+#include "world.h"
+#define g_level_header ((unsigned char *)&g_level_header) /* STANDIN: view, the level header as bytes at the offsets the assembler original uses */
 
 typedef volatile unsigned char vbyte;
 typedef unsigned long u32;
@@ -150,6 +152,7 @@ static void cast_rays(void)
     long a, cx, cy, A, B, *t; u32 xo, yo, i, w; int xle, yle;
     s_door_cache_cell = 0xffffffffUL;
     s_cast_unused_b = 0xffffffffUL;
+    /* B330 (original behaviour): the moving-door count is one byte, read here as a dword with the three bytes behind it */
     if (*(long *)&g_doors_moving == 0 && (long)s_cast_last_facing == g_party_facing && g_party_x == (long)s_cast_last_x
         && g_party_y == (long)s_cast_last_y) return;
     SCR(8) = -1;

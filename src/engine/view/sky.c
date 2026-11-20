@@ -75,7 +75,7 @@ void view_draw_sky(int sky_set)
     gfx_set_clip(0, 0, 0x18f, 0x13f);
 }
 
-extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
+extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern unsigned short g_view_far_shade;
 
 /* Builds the shading table for an indoor light level light_level: for each distance step the dithered pair of shade
    indices (brighter near the party, full darkness 8 from the view distance on), and the per-row shade bytes of the
@@ -114,7 +114,7 @@ void shade_build_indoor(int light_level)
 }
 
 extern int g_sintab_shade_max, g_sintab_tile_count; extern unsigned char g_shade_level; extern short g_light_level_scale[];
-extern short *g_shade_table; extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
+extern unsigned short g_view_far_shade; extern signed char g_view_row_shade_rev_mid[], g_view_row_shade_rev[];
 /* Builds the distance shading table for light level light_level (0..10, higher is darker) and extra darkness dark (0..8, e.g.
    from a light spell's boost or the party's light): for each distance step the dithered pair of shade indices, with the
    darkness ramping in over the far part of the view, plus the per-row shade bytes of the floor and ceiling.
@@ -159,7 +159,7 @@ void shade_build_table(int light_level, int dark)
     g_view_far_shade = pair;
 }
 
-extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern short *g_shade_table; extern unsigned short g_view_far_shade;
+extern int g_sintab_shade_max; extern unsigned char g_shade_level; extern unsigned short g_view_far_shade;
 
 /* Builds the shading table for outdoor fog of density density: no fog near the party, solid fog (9) in the far band and a
    linear ramp between (dithered pairs), and the matching shade bytes of the floor and ceiling rows. */
