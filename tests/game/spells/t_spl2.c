@@ -6,6 +6,77 @@
    The module's own data (messages, missile dice, effect animations, the turn-undead table, the spell item numbers) is real.  Functions of
    the same module that a function calls are real (spell_effect_expire under party_expire_effects, spell_play_fx under the casts, ...).
    What the functions do is recorded, not judged: oddities are in the report. */
+/* branch-review: missile_play_sound CODE2 (4.0)
+ *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1200 seeded cases, CRC mplaysnd.crc)
+ *   case#1  type 0: sound 0x1c mplaysnd.s0
+ *   case#2  type 1: sound 0x37 mplaysnd.s7
+ *   case#3  type 4: sound 0x1e mplaysnd.s3
+ *   case#4  type 6: sound 0x39 mplaysnd.s4; no label (types 2, 3, 5, 7): silent mplaysnd.s1
+ *   if#1    owner >= 4 && cell not seen && (dy >= 10 || dx >= 10): return mplaysnd.s2 (owner 4, far); owner < 4 mplaysnd.s0;
+ *           owner >= 4 near or seen mplaysnd.s4 mplaysnd.s5; each operand decided in mplaysnd.crc (sounds=528)
+ *   if#2    sound != -1: queued mplaysnd.s0; silent mplaysnd.s1
+ *   mutate-branches: 6 of 6 killed (CONFIG=reference)
+ */
+/* branch-review: missile_hit_monsters CODE2 (4.0)
+ *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC mhitmon.crc)
+ *   if#1    is_spell: spell mhitmon.s0; thrown mhitmon.s1
+ *   if#2    caster 4: multiplier 3, mhitmon.crc (own=4 with f=1 in the seeded cases); party caster mhitmon.s0
+ *   if#3    cls[0] mage: mhitmon.crc (the test puts the mage class in a random slot 0..2 of a party caster)
+ *   if#4    cls[1] mage: mhitmon.crc
+ *   if#5    cls[2] mage: mhitmon.crc
+ *           unreached: a party caster with no mage slot (level_mult unassigned: B043, B221) - the test always gives one
+ *   loop#1  monsters 0 .. n_monsters - 1: all six fixtures visited mhitmon.crc; early return none (the loop has no break)
+ *   if#6    absent: skipped / present mhitmon.crc (a fifth of the fixtures absent)
+ *   if#7    type >= 0x22 and not 0x50: skipped / 0x50 kept / below 0x22 kept mhitmon.crc
+ *   if#8    position outside the box (four operands): outside mhitmon.s2 (ret=1); inside mhitmon.s0 (ret=0)
+ *   if#9    is_spell inside the loop: mhitmon.s0 / mhitmon.s3
+ *   case#1  type 0 (immunity 0x21) mhitmon.crc
+ *   case#2  type 1 (immunity 3) mhitmon.crc
+ *   case#3  type 2 (immunity 9) mhitmon.crc
+ *   case#4  type 3 (immunity 9) mhitmon.s0
+ *   case#5  type 4 (immunity 0x21) mhitmon.crc
+ *   case#6  type 5 (immunity 1) mhitmon.crc
+ *   case#7  type 6 (immunity 1) mhitmon.s2 mhitmon.s7; types 7, 8 (no label: always affected) mhitmon.crc
+ *   if#10    immunity test of label type 0: immune / not immune mhitmon.crc (hit=270 of the overlaps)
+ *   if#11    immunity test of label type 1: immune / not immune mhitmon.crc (hit=270 of the overlaps)
+ *   if#12    immunity test of label type 2: immune / not immune mhitmon.crc (hit=270 of the overlaps)
+ *   if#13    immunity test of label type 3: immune / not immune mhitmon.crc (hit=270 of the overlaps)
+ *   if#14    immunity test of label type 4: immune / not immune mhitmon.crc (hit=270 of the overlaps)
+ *   if#15    immunity test of label types 5, 6: immune / not immune mhitmon.crc (hit=270 of the overlaps)
+ *   if#16   affected: damage rolled mhitmon.crc
+ *   if#17   dice[3] (multiply by the level): mhitmon.crc
+ *   if#18   thrown item 0x5a: mhitmon.s3; other items mhitmon.s1
+ *   if#19   0x5a and the monster not immune (3): +20 points mhitmon.crc
+ *   if#20   throwable with damage dice: mhitmon.crc (item_hits=161); not throwable mhitmon.s1
+ *   if#21   item 0x58 and an undead type (flag 0x20): slain mhitmon.crc (kinds58_5a=519, stopped=75)
+ *   mutate-branches: 29 of 29 killed (CONFIG=reference)
+ */
+/* branch-review: missile_hit_party CODE2 (4.0)
+ *   source: src/game/combat/missile.c at phase3; case ids of tests/expected/code2/spl2.txt (1500 seeded cases, CRC mhitparty.crc)
+ *   if#1    is_spell: mhitparty.s0; thrown mhitparty.s3
+ *   if#2    owner 4: multiplier 3 mhitparty.s0
+ *   if#3    owner 7: multiplier 5 mhitparty.crc (a quarter of the owners are 4 or 7)
+ *   if#4    cls[0] mage: mhitparty.crc (the mage class in a random slot of a party caster)
+ *   if#5    cls[1] mage: mhitparty.crc
+ *   if#6    cls[2] mage: mhitparty.crc
+ *           unreached: a party caster without a mage slot (level_mult unassigned: B043, B221); owners 5 and 6 (read past
+ *           the party array: the driver does not exercise them)
+ *   if#7    thrown 0x59 or 0x57: flight ended at once mhitparty.s3 (0x57) mhitparty.s6 (0x59); other items mhitparty.s4
+ *   if#8    outside the hit radius on an axis (four operands): return mhitparty.crc (out_of_range=729); inside mhitparty.s0
+ *   loop#1  members 0..3: all four mhitparty.s4; no early exit
+ *   if#9    member cannot act: skipped mhitparty.crc (party_fixture sets dead / unconscious members); acts mhitparty.s0
+ *   if#10   member is Vladislav: skipped mhitparty.s1 (npc=2: member 2 skipped); not mhitparty.s0
+ *   if#11   is_spell: mhitparty.s0; thrown mhitparty.s4
+ *   if#12   dice[3]: multiplied mhitparty.s1; not mhitparty.s0
+ *   if#13   type 0: mhitparty.crc (fire, ring 0x44 / fire resistance)
+ *   if#14   ring 0x44 or EFFECT_FIRE_RESIST: weakened die, save +2 mhitparty.crc; not mhitparty.crc
+ *   if#15   type 1: mhitparty.s2 mhitparty.s5
+ *   if#16   item 0x67 in hand 0 or hand 1: weakened mhitparty.s2 (save(0,2)); not mhitparty.s5 member 2
+ *   if#17   saving throw made: halved mhitparty.s0 (save=1); failed mhitparty.s5 (save(0,2)=0)
+ *   if#18   damage non-zero: dmgmem mhitparty.s0; zero mhitparty.crc (dq[0] = 0 in an eighth of the cases)
+ *   if#19   item with damage dice / without (1d2): mhitparty.s4 (d(1,2,0,0)); with dice mhitparty.crc
+ *   mutate-branches: 26 of 26 killed (CONFIG=reference)
+ */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
