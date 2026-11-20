@@ -890,7 +890,7 @@ extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_it
 #undef g_open_container0_st
 #define g_open_container0_st ((unsigned char *)g_open_container0_st_signed) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern short g_cursor[2];
-#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: the cursor record (struct cursor_state: enabled, sprite, held item, identified) over g_cursor and the objects behind it */
+#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400) */
 
 /* inventory_close_container_anim: Close the open container window of a member: play the lid frames backwards
    (state 3 .. 0), refreshing the window region after each, then mark the slot closed (all three bytes 0xff). */

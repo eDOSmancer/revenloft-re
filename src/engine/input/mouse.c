@@ -117,7 +117,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_last_clip_row[2];
-#define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: the last clip rectangle (struct clip_rect: x, y, w, h) over g_last_clip_row and the three objects behind it */
+#define g_last_clip_row (*(struct clip_rect *)g_last_clip_row)   /* STANDIN: view of g_last_clip_row as the last clip rectangle (x, y, w, h: it runs on into the three objects behind it, B400) */
 extern unsigned char g_mouse[2]; 
 extern int mouse_is_swift(void); extern void ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 

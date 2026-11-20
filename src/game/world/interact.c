@@ -413,7 +413,7 @@ struct item_table_ref { unsigned char *p; };
 #define MEMBER0_FLAGS ((char *)&g_member0_flags)
 #define cursor_set_held_item ((void (*)(int, unsigned char))cursor_set_held_item)
 extern short g_cursor[2];
-#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: the cursor record (struct cursor_state: enabled, sprite, held item, identified) over g_cursor and the objects behind it */
+#define g_cursor (*(struct cursor_state *)g_cursor)   /* STANDIN: view of g_cursor as the cursor record (enabled, sprite, held item, identified: it runs on into g_held_item, g_held_item_flag, B400) */
  /* STANDIN: the held item g_held_item / g_held_item_flag read as members of the cursor record; only reproduces the original register allocation (removes two -oa memory nodes) */
 #pragma pack(1)
 struct container_type_view { unsigned char slot_count, b1, b2, b3, kind; short *slots; char pad; };
