@@ -96,7 +96,7 @@ int mouse_is_swift(void) { return g_mouse_state[2] == 1; }
 int mouse_button_count(void) { if (*g_mouse_state) return g_mouse_state[1]; return 0; }
 /* @modular CODE1 */
 #include "records.h"
-extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
 /* @fragment CODE1:m184d0:19 */
 
 /* Remembers the current tick as the start of a frame: sys_wait_ticks measures its delay from here. */
@@ -536,16 +536,14 @@ void sys_fatal(char *msg)
 /* @modular CODE2 */
 extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-extern void gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
-extern int text_get_row(void), text_get_col(void), text_width(char *, int);
+extern int text_get_row(void), text_get_col(void);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE2:m3e340:81 */
 
 #undef gfx_set_draw_page
 /* @modular CODE1 */
-extern int text_width(char *, int);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
+extern void pf_dos_print(char *);
 int ui_msgbox(char *msg, int mode);
 /* @fragment CODE1:m184d0:77 CODE2:m3e340:82 */
 

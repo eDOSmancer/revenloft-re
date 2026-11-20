@@ -68,7 +68,6 @@ void dialogue_load_script(int script)
    line_step per line, y stays; with centred == 1 each line is
    centred in the 0x140 wide screen instead.  The text is cut in place (a 0 is written at each line end and restored).
    A byte 1 in the text ends a line like a 0 ends the text.  Returns the number of lines printed. */
-extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int); extern int text_char_width(char, int);
 int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_width, char *text, int font)
 {
     int lines, space_width, line_width, word_width;
@@ -116,7 +115,6 @@ int gfx_draw_text_wrapped(int centred, int x, int y, int line_step, int max_widt
     return lines;
 }
 
-extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int); extern int text_char_width(char, int);
 
 void *memset(void *, int, unsigned);
 #include "chars.h"
@@ -164,10 +162,9 @@ void dialogue_load_answers(void)
     }
 }
 
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_draw_answers: draw the answer panel: the frame picture and the numbered answer texts.  Answer `sel` is drawn in
    the highlight colour (the remap table g_dialogue_text_remap is passed as the text colour); the others only when `all`
-   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_set_colour(int), text_draw_at(int, int, char *, int), text_draw_char(int, int);
+   is nonzero.  sel == -1 (no answer selected) also redraws the speech box picture. */extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int);
 extern int g_draw_page, g_res_base_dialogue; extern unsigned char g_dialogue_answer_text[1024];
 void dialogue_draw_answers(int sel, int all)
 {
@@ -177,7 +174,7 @@ void dialogue_draw_answers(int sel, int all)
     gfx_draw_resource_picture(0xdc, 0, g_res_base_dialogue + 2, 9);
     for (k = 0; k < DIALOGUE_ANSWER_SLOTS; k++) {
         if (g_dialogue_answers[k].text_id != ANSWER_EMPTY) {
-            if (k == sel) text_set_colour((int)g_dialogue_text_remap);
+            if (k == sel) text_set_colour((unsigned char *)g_dialogue_text_remap);
             else text_set_colour(0);
             if (k == sel || all) {
                 text_draw_at(0xdd + k * 0x16, 0x17, str_int_to_dec(k + 1), 1);
@@ -262,14 +259,13 @@ int dialogue_select_variant(void)
 extern void snd_sfx_set_res_type(int); extern void snd_sfx_play(int);
 void snd_play_voice(int sample) { snd_sfx_set_res_type(10); snd_sfx_play(sample); snd_sfx_set_res_type(6); }
 
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_say_line: script op 2: the next script word is the voice sample number, then select the text variant for the
    speaker (dialogue_select_variant), draw it in the speech box and wait for a click.  With sound on, the voice sample is
    played and the wait ends with the click or the sample; in dialogue 9 sample 2 and in dialogue 0x17 sample 0 are followed
    by a scripted reply sample. */
 #include "snd.h"
 #define res_string_get ((void (*)(unsigned char *, int))res_string_get)   /* STANDIN: cast view of the prototype (unsigned char *) that reproduces the original call code */
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
+extern int mouse_poll_buttons(void); extern void gfx_draw_resource_picture(int, int, int, int), gfx_page_copy_region(int, int, int, int, int);
 #define g_dialogue_script_word_m1 ((unsigned short *)((char *)&g_dialogue_script - 2)) /* STANDIN: view, g_dialogue_script - 2 (element -1 of the table: the code indexes from 1) */
 extern int g_dialogue_pc, g_res_base_dialogue, g_dialogue_text_base, g_draw_page, g_snd_base_dialogue, g_dialogue_voice_base, g_dialogue_id;  extern unsigned char g_text_buf[], g_opt_sound;
 void dialogue_say_line(void)
@@ -439,7 +435,6 @@ void party_drop_pack(int slot)
 }
 
 #undef MEMBER_ITEM
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 extern int party_find_npc(const char *name);
 /* dialogue_choose_member_to_drop: the party is full and an NPC wants to join: show the party panel with the members that
    cannot be replaced greyed out and let the player click one.  Only NPC companions (MEMBER_GUEST) and dead members can be
@@ -742,7 +737,7 @@ struct dialogue_answer_view { short text_id, script_pc; };
 extern unsigned char g_dialogue_abort, g_dialogue_done, g_dialogue_menu_active, g_dialogue_in_call; extern int g_draw_page;
 extern int g_party_x, g_party_y, g_res_base_dialogue, g_snd_base_script; extern short g_cursor_busy;
 
-extern void gfx_mirror_picture(int), gfx_page_show(int);
+extern void gfx_page_show(int);
 extern void gfx_page_show_back(void), gfx_page_copy_region(int, int, int, int, int), sys_frame_mark(void), snd_sfx_play(int), snd_music_wait_fade(void), snd_music_set_tempo(int); extern int sys_wait_ticks(unsigned, int);
 extern void cine_play(int);
 extern int party_has_item(int), quest_flag_test(int); extern unsigned clock_ticks(void);
@@ -846,9 +841,9 @@ int script_step(void)
     case OP_DRAW_PICTURE_MIRROR:
         gfx_set_draw_page(g_draw_page);
         tmp = res_get(g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
-        gfx_mirror_picture(tmp);
+        gfx_mirror_picture((char *)tmp);
         gfx_draw_resource_picture(SCRIPT[SCRIPT_PC + 1], SCRIPT[SCRIPT_PC + 2], g_res_base_dialogue + g_dialogue_picture_base + SCRIPT[SCRIPT_PC], 9);
-        gfx_mirror_picture(tmp);
+        gfx_mirror_picture((char *)tmp);
         SCRIPT_PC += 3;
         break;
     case OP_DRAW_PICTURE_RANDOM:
@@ -919,13 +914,12 @@ void dialogue_call_script(int pc)
 
 void dialogue_goto_script(int pc) { g_dialogue_pc = pc; while (!script_step()); }
 
-extern int gfx_draw_text_wrapped(int mode, int x, int y, int step, int w, char *str, int f);
 /* dialogue_speak_answer: the player chose answer `answer`: pick a random member able to speak (not gone, dead, paralysed
    or in state 0x40; the choice cycles through the party from a random start), show the party panel with the others greyed
    out, print the speaker's name and the answer text in the speech box and make that member the speaker
    (g_dialogue_speaker). */
 int rng_next(void); void *memset(void *, int, unsigned);
-extern void gfx_set_draw_page(unsigned char), gfx_draw_resource_picture(int, int, int, int), text_draw_centred(int, int, int, char *, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_draw_resource_picture(int, int, int, int), text_draw_char(int, int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "records.h"
 #define g_dialogue_answer_text ((char (*)[256])g_dialogue_answer_text)   /* STANDIN: view of the answer text buffer as an array of 256-byte strings */
 #define party_records ((struct party_member *)&g->party)
@@ -960,7 +954,6 @@ void dialogue_speak_answer(int answer)
    (tinted by the status icon; greyed out members use tint 0) and a hit-point bar below it (hp relative to the maximum,
    in three colours), then a marker in each empty slot. */
 #include "records.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 #define party_records ((struct party_member *)&g->party)
 extern unsigned char g_status_tint_0_2[];
@@ -1123,7 +1116,6 @@ void dialogue_play(void)
     }
 }
 
-extern void gfx_draw_res_remap(int, int, int, int, int, unsigned char *);
 
 extern unsigned char g_status_tint_0_2[];
 

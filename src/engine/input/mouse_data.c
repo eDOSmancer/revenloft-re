@@ -22,7 +22,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #undef pf_ticks
 #include <i86.h>
@@ -77,7 +77,7 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
-extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
+extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
 extern short g_cursor_shapes_enabled;
 struct click_zone { short x0, y0, x1, y1, intent_a, intent_b; };
 extern struct click_zone g_move_panel_zones[7], g_view_click_zones[8];

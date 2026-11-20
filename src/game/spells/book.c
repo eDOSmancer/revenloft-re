@@ -203,7 +203,7 @@ void spellbook_init_paladin(int member, int paladin_level)
 }
 /* @modular CODE2 */
 #undef PRIEST_CELLS
-extern void text_draw_centred(int, int, int, char *, int), gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int), gfx_page_show_with_item(int, short, unsigned char);
 extern int mouse_poll_buttons(void), eng_key_peek(void); extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_item_flag;
 #include "world.h"
 #include "world.h"
@@ -268,10 +268,7 @@ struct LBOX { int x, y; };
 struct LSP { signed char id, cnt; };
 extern int sprintf(char *, const char *, ...);
 extern void *memset(void *, int, unsigned);
-extern void text_set_colour(unsigned char *), pal_fade_out(unsigned char *, int, int, int, int, int), pal_fade_in(unsigned char *, int, int, int, int, int);
-extern void pal_load(unsigned char *, int, char *, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
-extern void text_draw_at(int, int, char *, int), text_draw_clipped(int, int, char *, int, int), gfx_sprite_remap(int, unsigned char *, unsigned char *);
+extern void gfx_sprite_remap(int, unsigned char *, unsigned char *);
 extern void gfx_page_show_with_item(int, short, unsigned char);
 #pragma aux gfx_sprite_remap modify [eax ebx ecx edx esi edi];
 extern struct LSP *g_spellbook_rows[6];
@@ -330,7 +327,7 @@ void spellbook_draw_list(int kind, int selected, int picture_res, int palette_re
         list_x = h0; list_y = spell; list_y = level; /* STANDIN: dead stores (list_x and list_y are reloaded at the loop top) that steer the temporary ordering; exists only to reproduce the original code generation */
     }
     pal_fade_out(g_palette, 0, 0xff, 0, 0, 0);
-    pal_load(g_palette, 0, (char *)palette_res, "COLORS.", 0x100);
+    pal_load(g_palette, 0, palette_res, "COLORS.", 0x100);
     pal_blend_toward(g_palette, 0, 0xec, 6, 3, black);
     for (k = 0; k < 256; k++) g_ui_colour_map[k] = k;
     g_ui_colour_map[8] = 0xf0;
@@ -407,7 +404,7 @@ struct LSP2 { signed char id, cnt; }; /* STANDIN: second spelling of struct LSP 
 #define g_spellbook_list_pos ((struct LBOX2 *)g_spellbook_list_pos) /* STANDIN: retypes the list positions; exists only to reproduce the original code generation */
 #define g_spellbook_rows ((struct LSP2 **)g_spellbook_rows) /* STANDIN: retypes the column tables; exists only to reproduce the original code generation */
 #define g_priest_spells_per_level ((int (*)[8])g_priest_spells_per_level) /* STANDIN: retypes the spell counts as a 2-D array; exists only to reproduce the original code generation */
-extern void gfx_set_clip(int, int, int, int), gfx_draw_picture_part_clip(int, int, int, int, int);
+extern void gfx_set_clip(int, int, int, int);
 void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res, struct spell_cell *cells, unsigned char *level_points, int name_base)
 {
     int column; int visible_column; int used_points; int cell_base; int level; int delta;
@@ -432,8 +429,8 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
         click_y = g_spellbook_list_pos[level].y;
         gfx_set_draw_page(g_draw_page);
         gfx_set_clip(click_x, click_y + 1, click_x + 0xc, click_y + 0x62);
-        if (level < 3) gfx_draw_picture_part_clip(click_x, 0, click_x, 0xc, (int)res_get(picture_res, 0));
-        else gfx_draw_picture_part_clip(click_x, 0, click_x - 0xc8, 0xc, (int)res_get(picture_res + 1, 0));
+        if (level < 3) gfx_draw_picture_part_clip(click_x, 0, click_x, 0xc, (unsigned short *)res_get(picture_res, 0));
+        else gfx_draw_picture_part_clip(click_x, 0, click_x - 0xc8, 0xc, (unsigned short *)res_get(picture_res + 1, 0));
         gfx_set_clip(0, 0, 0x18f, 0x13f);
         text_draw_at(click_x, click_y + 2, "[-] [+]", 1);
         text_draw_at(click_x, click_y + 0x19, str_int_to_dec(g_spellbook_rows[level][visible_column].cnt), 1);
@@ -449,7 +446,7 @@ void spellbook_adjust_count(int kind, int click_x, int click_y, int picture_res,
 #undef g_spellbook_rows
 #undef g_priest_spells_per_level
 #define pal_load ((void (*)(void *, int, int, char *, int))pal_load) /* STANDIN: retypes pal_load; exists only to reproduce the original code generation */
-extern void gfx_page_show(int), gfx_set_palette(void *);
+extern void gfx_page_show(int);
 extern unsigned char g_spellbook_palette_bright, g_palette[]; extern int g_draw_page;
 void spellbook_palette_peek(int picture_res, int palette_res);
 #undef pal_load

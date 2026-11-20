@@ -24,7 +24,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define clock_ticks ((int (*)(void))clock_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #undef clock_ticks
 #include "records.h"
@@ -82,7 +82,7 @@ extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_
 extern short g_cursor[2];
 extern unsigned char g_mouse[2];
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
-extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
+extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
 /* @fragment CODE2:m29c80:10 */
 
 #undef gfx_copy_page

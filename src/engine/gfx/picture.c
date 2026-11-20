@@ -21,7 +21,6 @@
 /* Draws the outline of a w x h rectangle with its top-left corner at (x, y) in colour col (two vertical, two horizontal lines). */
 #include "records.h"
 
-extern void gfx_vline(int, int, int, int), gfx_hline(int, int, int, int);
 void gfx_draw_frame(int x, int y, int w, int h, unsigned char col) { gfx_vline(x, y, h, col); if (w > 2) gfx_hline(x + 1, y, w - 2, col); if (w > 1) gfx_vline(x + w - 1, y, h, col); if (w > 2 && h > 1) gfx_hline(x + 1, y + h - 1, w - 2, col); }
 /* @modular CODE2 */
 #include "farproc.h"
@@ -47,16 +46,12 @@ void gfx_draw_frame(int x, int y, int w, int h, unsigned char colour)
 }
 /* @fragment CODE1:m184d0:9 */
 
-/* Header of a picture (sprite set): total size, number of images, advance between images. */
-struct picture_header { short size; unsigned short count; };
-extern void gfx_mirror_sprite(int, struct picture_header *), gfx_flip_sprite(int, struct picture_header *), gfx_remap_sprite(int, int, struct picture_header *);
-/* Remaps every image of the picture through remap table number `remap` (gfx_remap_sprite). */
-void gfx_remap_picture(int remap, struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_remap_sprite(i, remap, picture); }
+/* Remaps every image of the picture through the remap table `remap` (gfx_remap_sprite). */
+void gfx_remap_picture(unsigned char *remap, struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_remap_sprite(i, remap, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:11 */
 
-extern void gfx_remap_sprite(int, int, char *);
-/* Remaps every image of the picture (sprite set) picture through remap table number remap (gfx_remap_sprite). */
-void gfx_remap_picture(int remap, char *picture)
+/* Remaps every image of the picture (sprite set) picture through the remap table remap (gfx_remap_sprite). */
+void gfx_remap_picture(unsigned char *remap, unsigned char *picture)
 {
     int i;
     for (i = 0; i < *(unsigned short *)(picture + 2); i++) gfx_remap_sprite(i, remap, picture);
@@ -65,7 +60,6 @@ void gfx_remap_picture(int remap, char *picture)
 
 /* Draws images first .. first + count - 1 of the picture img with clipping (count == -1: up to the end), one after
    the other: the first coordinate advances by the picture's width field after each image. */
-extern void gfx_draw_image_clipped(int, int, int, unsigned short *);
 void gfx_draw_picture_part_clip(int y, int x, int first, int count, unsigned short *img)
 {
     int k, advance;
@@ -77,7 +71,6 @@ void gfx_draw_picture_part_clip(int y, int x, int first, int count, unsigned sho
 }
 /* @fragment CODE2:m3e340:12 */
 
-extern void gfx_draw_image_clipped(int, int, int, unsigned short *);
 /* Draws strips first .. last - 1 of the picture img (last == -1: up to the end; otherwise last counts strips from first) with
    clipping, one below the other: y advances by the picture's width field after each strip. */
 void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img)
@@ -94,12 +87,10 @@ void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned shor
 }
 /* @fragment CODE1:m184d0:11 */
 
-/* Draws the whole picture img at (y, x) with clipping. STANDIN: img is declared int, as the original passes it. */
-void gfx_draw_picture_clip(int y, int x, int img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
+/* Draws the whole picture img at (y, x) with clipping. */
+void gfx_draw_picture_clip(int y, int x, void *img) { gfx_draw_picture_part_clip(y, x, 0, -1, img); }
 /* @fragment CODE2:m3e340:13 */
 
-extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img);
-extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
 #define gfx_draw_picture_part_clip ((void (*)(int, int, int, int, int))gfx_draw_picture_part_clip)
  
 /* Draws the whole picture img at (x, y) with clipping (STANDIN: the macro casts the callee to take an int image pointer). */
@@ -111,7 +102,6 @@ void gfx_draw_picture_part(int y, int x, int first, int count, unsigned short *i
 /* @fragment CODE2:m3e340:14 */
 
 #undef gfx_draw_picture_part_clip
-extern void gfx_draw_image(int, int, int, unsigned short *);
 /* Like gfx_draw_picture_part_clip, but without clipping and drawing the masked images (gfx_draw_image). */
 void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img)
 {
@@ -121,23 +111,19 @@ void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *im
     strip = first;
     advance = img[2];
     for (; strip < last; strip++) {
-        gfx_draw_image(strip, y, x, img);
+        gfx_draw_image(strip, y, x, (int)img);
         y += advance;
     }
 }
 /* @fragment CODE1:m184d0:13 */
 
 /* Draws the whole picture img at (y, x). STANDIN: img is declared int, as the original passes it. */
-void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, img); }
+void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, (unsigned short *)img); }
 /* @fragment CODE2:m3e340:15 */
 
-extern void gfx_draw_picture_part_clip(int y, int x, int first, int last, unsigned short *img);
-extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
-#define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
- 
 
-/* Draws the whole picture img at (x, y) (STANDIN: the macro casts the callee to take an int image pointer). */
-void gfx_draw_picture(int y, int x, int img) { gfx_draw_picture_part(y, x, 0, -1, img); }
+/* Draws the whole picture img at (x, y). */
+void gfx_draw_picture(int y, int x, void *img) { gfx_draw_picture_part(y, x, 0, -1, img); }
 /* @fragment CODE1:m184d0:14 */
 
 /* Draws picture `index` of resource group `group` (made resident by res_get) at (y, x). */
@@ -145,7 +131,7 @@ void gfx_draw_resource_picture(int y, int x, int index, int group) { gfx_draw_pi
 /* @fragment CODE2:m3e340:16 */
 
 #undef gfx_draw_picture_part
-extern void gfx_draw_picture_part(int y, int x, int first, int last, unsigned short *img);
+
 #define gfx_draw_picture_part ((void (*)(int, int, int, int, int))gfx_draw_picture_part)
 #define res_get ((int (*)(int, int))res_get)
  
@@ -156,12 +142,11 @@ void gfx_draw_resource_picture(int y, int x, int index, int group) { int picture
 /* @fragment CODE1:m184d0:15 */
 
 /* Mirrors every image of the picture horizontally in place (gfx_mirror_sprite). */
-void gfx_mirror_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_mirror_sprite(i, picture); }
+void gfx_mirror_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_mirror_sprite(i, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:17 */
 
 #undef gfx_draw_picture_part
 #undef res_get
-extern void gfx_mirror_sprite(int, char *);
 /* Mirrors every image of the picture picture horizontally in place (gfx_mirror_sprite). */
 void gfx_mirror_picture(char *picture)
 {
@@ -171,8 +156,8 @@ void gfx_mirror_picture(char *picture)
 /* @fragment CODE1:m184d0:16 */
 
 /* Flips every image of the picture (gfx_flip_sprite). */
-void gfx_flip_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_flip_sprite(i, picture); }
+void gfx_flip_picture(struct picture_header *picture) { int i; for (i = 0; i < picture->count; i++) gfx_flip_sprite(i, (unsigned char *)picture); }
 /* @fragment CODE2:m3e340:18 */
 
 /* Flips every image of the picture img (gfx_flip_sprite). */
-void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) gfx_flip_sprite(k, img); }
+void gfx_flip_picture(unsigned short *img) { int k; for (k = 0; k < img[1]; k++) gfx_flip_sprite(k, (unsigned char *)img); }

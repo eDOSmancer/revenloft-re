@@ -54,7 +54,7 @@ unsigned char *g_text_font;
 #include "vmode.h"
 #include "rescodes.h"
 extern int g_stream_fd, g_stream_left; extern unsigned char *g_stream_ptr;
-extern void sys_poll_quit(void), gfx_sprite_store_chunky(int, int, unsigned char *, void *, int); extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
+extern void sys_poll_quit(void); extern unsigned char g_lzss_done; extern char *g_lzss_row_buf, *g_lzss_dst; extern int g_lzss_row_fill, g_lzss_row_len, g_lzss_sprite_index, g_lzss_sprite_set; extern unsigned char *g_lzss_sprite_hdr;
 void *memset(void *, int, unsigned); extern unsigned char g_rle_left, *g_rle_ptr;
 #pragma pack(1)
 #pragma pack()
@@ -84,14 +84,14 @@ extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 extern void sys_fatal(const char *);
-extern int gfx_sprite_data_size(int, int, int, int, int); 
+
 #pragma pack(1)
 #pragma pack()
 #pragma pack()
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern int gfx_sprite_data_size(int, int, int, int, int);
+
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 #undef gfx_get_block
 #include <string.h>

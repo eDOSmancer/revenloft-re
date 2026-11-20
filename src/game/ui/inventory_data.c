@@ -15,6 +15,7 @@ struct doll_hotspot *g_doll_hotspots;
 #include "c2svc.h"
 #include "c2spbook.h"
 #include "c2story.h"
+#include "c2text.h"
 #include "c2world.h"
 #include "c2res.h"
 #include "keys.h"
@@ -31,7 +32,7 @@ extern unsigned short g_encumbrance_limits[][5];
 #include "world.h"
  extern signed char g_dex_adj_and_slot_store[];   /* the table is indexed from 1: g_dex_adj_and_slot_store - 1 is the dexterity table */
 #include "world.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int);
 extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
 #include "world.h"
   extern struct container_type g_container_types[];
@@ -42,13 +43,13 @@ extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -o
 #include "world.h"
 #define g_container_types ((unsigned char *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
 #undef g_container_types
-extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
+extern void gfx_draw_res(int, int, int, int, int);
 #include <string.h>
 #include <stdlib.h>
 #include "world.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int); extern char *str_long_to_dec(int);
+extern char *str_long_to_dec(int);
 #undef g_container_types
 #pragma pack()
 #include "world.h"
@@ -57,7 +58,6 @@ extern void gfx_put_block(int, int, int, int, int); extern char *str_long_to_dec
  extern void gfx_draw_res(int, int, int, int, int);  
 #undef text_draw_centred
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void text_draw_centred(int, int, int, char *, int);
 extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
 #undef gfx_draw_res_remap
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
@@ -65,9 +65,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 #include <stdio.h>
 #include <string.h>
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
-extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
-extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
-extern char *str_long_to_dec(int); extern int text_width(char *, int);
+extern char *str_long_to_dec(int); 
 #include "world.h"
 #include "records.h"
 #define g_container_types ((struct container_type *)&g_container_types) /* STANDIN: cast view that reproduces the original declaration of the object */
@@ -83,7 +81,7 @@ struct panel_y_view { int value; };
 #undef g_panel_y
 #define g_open_container ((unsigned char *)g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
-extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 #undef g_open_container
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
@@ -95,7 +93,7 @@ extern int g_draw_page; extern short g_held_item; extern unsigned char g_held_it
 #include "chars.h"
 extern int g_member_sheet_mode[];
 extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_draw_page;
-extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 #include "world.h"
 #include "records.h"
@@ -128,26 +126,23 @@ extern struct doll_hotspot *g_doll_hotspots; extern int g_member_sheet_mode[]; e
 #pragma pack()
 #include "world.h"
 #define g_open_container ((unsigned char (*)[4])g_open_container) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void);
 extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
 extern int g_member_sheet_mode[];
 extern short g_mouse_col;
 #undef g_open_container
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
+
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
+
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
 extern char g_text_buf[];
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
+
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern char g_text_buf[]; extern int g_res_base_hud;
 #include "records.h"
@@ -155,7 +150,7 @@ extern char g_text_buf[]; extern int g_res_base_hud;
 extern int g_panel_y; extern char g_doll_hotspots_small[], g_doll_hotspots_medium[];
 extern struct doll_hotspot *g_doll_hotspots; extern void *g_desc_bar_save;
 #undef g_open_container
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
+extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
 extern unsigned g_desc_msg_until; extern unsigned char g_desc_msg_active, g_ui_screen[], g_held_item_flag; /* STANDIN: g_ui_screen as an array, as inventory_enter declares it (one declaration for the module) */ extern short g_held_item; extern int g_party_x, g_party_y;
 /* @fragment CODE2:m1eee0:3 */

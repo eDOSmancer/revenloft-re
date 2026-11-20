@@ -14,10 +14,10 @@ void *memcpy(void *, const void *, unsigned);
 #pragma pack(1)
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 #pragma pack()
-extern int gfx_sprite_data_size(int, int, int, int, int);
+
 struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack()
-extern void sys_fatal(char *), gfx_get_block(unsigned char *, int, int, int, int);
+extern void sys_fatal(char *);
 #include "records.h"
 /* @fragment CODE1:m172d0:25 */
 
@@ -58,7 +58,7 @@ unsigned char *res_font_load(char *hdr, int fd)
 #include "rescodes.h"
 #include <string.h>
 extern void sys_fatal(const char *);
-extern int gfx_sprite_data_size(int, int, int, int, int); 
+
 #pragma pack(1)
 struct sprite_set { short size, count, width; unsigned char height_div8, flags; };
 #pragma pack()
@@ -68,7 +68,7 @@ extern struct sprite_set *res_sprite_load(char *res, int fd);
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern int gfx_sprite_data_size(int, int, int, int, int);
+
 #define gfx_get_block ((void (*)(unsigned char *, int, int, int, int))gfx_get_block)
 /* @fragment CODE2:m3f960:24 */
 

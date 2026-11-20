@@ -29,12 +29,12 @@
 #include <stdlib.h>
 char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
-extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
+extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
 #undef M000718e0_iO
 #include "chars.h"
 #define M000718f0_hO (*(unsigned short *)((char *)&g_member0_flags)) /* STANDIN: the first bytes of the object */
@@ -118,7 +118,7 @@ unsigned short level_cell_object_facing(int pos)
     return 0;
 }
 /* @modular CODE2 */
-extern void gfx_draw_image(int, int, int, int);
+
 #include "world.h"
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)

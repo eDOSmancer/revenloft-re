@@ -33,20 +33,20 @@ char *strcpy(char *, const char *);
 #pragma intrinsic(strcpy)
 extern int clock_ticks(void);
 extern int g_msg_expire_tick; extern unsigned char g_msg_pending; 
-extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 #define clock_ticks ((unsigned (*)(void))clock_ticks)
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 #undef clock_ticks
 int rng_next(void);
 int rng_next(void);
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
+extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 /* @fragment CODE2:m2c0c0:8 */
 
@@ -201,7 +201,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 #include "world.h"
 #include "world.h"
-extern void gfx_draw_image(int, int, int, int);
+
 extern void gfx_page_show(int); extern int g_draw_page;
 #include "world.h"
 #define M000718e0_iO ((char *)&g->party)

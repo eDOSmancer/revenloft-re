@@ -167,7 +167,7 @@ extern int cine_play(int), mouse_poll_buttons(void);
 #define level_find_cell_object ((struct OBJ *(*)(int, int))level_find_cell_object) /* STANDIN: cast view of the function as this module declared it (reproduces its call code) */
 extern void missile_launch(int, int, int, int, int), snd_sfx_queue(int, int, int, int);
 extern void gfx_copy_page(int);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, unsigned char *, int); extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show(int); extern void gfx_page_show_with_item(int, short, unsigned char);
 #include "c2rules.h"
 #include "c2res.h"
 /* Runs trigger script script_id of the current level (-1 = none).  Each operation has a row, a column and

@@ -39,7 +39,7 @@ extern unsigned char g_gfx_draw_page;
 extern int g_compass_last_angle;                   /* and g_compass_last_angle_page1 behind it: one per page */
 extern unsigned char s_compass_edge_shade[];       /* 40 bytes */
 extern void gfx_set_clip(int row0, int col0, int row1, int col1);
-extern void gfx_draw_image_clipped(int a, int row, int col, int *image);
+extern void gfx_draw_image_clipped(int a, int row, int col, void *image);   /* the type of c2gfx.h */
 
 
 /* src/platform/dos/vga_modex.asm (CODE.2 a39922; the code bytes of CODE.1 a19ca0): every public routine, and the
@@ -57,16 +57,13 @@ extern void pf_video_copy_rect(int dst, int srow, int scol, int drow, int dcol, 
 extern void pf_video_set_split_row(int row);
 extern void pf_video_read_rect(unsigned char *buf, int row, int col, int rows, int cols);
 extern void pf_video_write_rect(unsigned char *buf, int row, int col, int rows, int cols);
-extern unsigned gfx_sprite_data_size(unsigned a, unsigned b, unsigned c, unsigned d, unsigned e);
-extern void gfx_sprite_store_chunky(unsigned blk, unsigned w, unsigned char *src, unsigned char *img, unsigned key);
-extern void gfx_mirror_sprite(unsigned blk, unsigned char *img);
-extern void gfx_flip_sprite(unsigned blk, unsigned char *img);
+/* gfx_sprite_data_size, gfx_sprite_store_chunky, gfx_mirror_sprite, gfx_flip_sprite, gfx_remap_sprite: declared in
+   c2gfx.h (lane 4.T2a: one declaration; the types of the C references below) */
 extern void pf_video_blit(int n, int row, int col, unsigned char *pic);
 extern void pf_video_blit_shaded(int n, int row, int col, unsigned char *pic, int shade);
 extern void pf_video_blit_remap(int n, int row, int col, unsigned char *pic, unsigned char *table);
 extern void pf_video_blit_clip(int n, int row, int col, int *clip, unsigned char *pic);
 extern void pf_video_blit_shaded_clip(int n, int row, int col, int *clip, unsigned char *pic, int shade);
-extern void gfx_remap_sprite(int n, unsigned char *table, unsigned char *pic);
 extern unsigned char g_vga_state;                  /* the raster op byte; the state block follows it */
 extern void pf_video_set_text_mode(void);
 extern void pf_video_put_pixel(int row, int col, int colour);

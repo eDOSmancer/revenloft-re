@@ -15,7 +15,7 @@ extern void pf_video_fill_rect(int col, int row, int cols, int rows, int colour)
 extern void pf_video_copy_page(int page);
 extern void pf_video_copy_rect(int a, int b, int c, int d, int e, int f, int g);
 extern void pf_video_draw_line(int col0, int row0, int col1, int row1, int colour);
-extern void gfx_mirror_sprite(int mode, void *sprite);
+extern void gfx_mirror_sprite(unsigned mode, unsigned char *sprite);   /* the type of c1gfx.h / c2gfx.h: this file includes no program header */
 
 void gfx_fill_rect(int col, int row, int cols, int rows, int colour) { pf_video_fill_rect(col, row, cols, rows, colour); }
 void gfx_copy_page(int page) { pf_video_copy_page(page); }
@@ -24,7 +24,7 @@ void gfx_draw_line(int col0, int row0, int col1, int row1, int colour) { pf_vide
 void gfx_sprite_mirror(int mode, void *sprite) { gfx_mirror_sprite(mode, sprite); }
 /* @modular CODE2 */
 extern void pf_video_blit(int a, int b, int c, void *d);
-extern void gfx_remap_sprite(int a, void *b, void *c);
+extern void gfx_remap_sprite(int a, unsigned char *b, unsigned char *c);   /* the type of c2gfx.h */
 
 void gfx_blit(int a, int b, int c, void *d) { pf_video_blit(a, b, c, d); }
 void gfx_sprite_remap(int a, void *b, void *c) { gfx_remap_sprite(a, b, c); }

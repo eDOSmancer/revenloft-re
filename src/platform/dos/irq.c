@@ -296,7 +296,6 @@ int pf_key_get(void)
 
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *);
 extern int FUN_0001d280(int, int, char *);
 /* Forgets all held keys (empties the list and the last cursor-pad key); then applies the handler's requests
    (input_drain, step 3.2b). */
@@ -315,7 +314,6 @@ void kbd_clear_held(void) { g_kbd_held_count = 0; g_kbd_last_move_key = 0; pf_ho
 #define SB T13_SB
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern char DAT_00038922[];
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *);
 extern int FUN_0001d280(int, int, char *);
 /* Makes the last cursor-pad key the pending key again and clears the space flag (the handler's requests are applied
    between the two: input_drain, step 3.2b). */

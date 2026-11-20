@@ -26,7 +26,7 @@ extern unsigned char g_pagestack[10];
 #include <i86.h>
 #include <stdlib.h>
 #include "records.h"
-extern void sys_fatal(char *), gfx_set_draw_page(int); extern unsigned char g_pagestack_depth, g_pagestack[];
+extern void sys_fatal(char *); extern unsigned char g_pagestack_depth, g_pagestack[];
 extern void sys_poll_quit(void); extern int pf_key_pending(void); extern short *mouse_read_status(void);
 int sys_wait_ticks(int ticks, int flags);
 #include <i86.h>
@@ -206,8 +206,7 @@ extern int ui_msgbox(char *, int); extern void pf_dos_print(char *); extern int 
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or
    T. Restores the strip, the draw page, the text position and the split row, and returns the key (0 for a timed
    box). Without graphics (video mode 0xff) prints msg in text mode and returns 0. */
-extern int text_width(char *, int);
-extern void gfx_set_draw_page(int), gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int), pf_dos_print(char *);
+extern void pf_dos_print(char *);
 
 int ui_msgbox(char *msg, int mode)
 {
@@ -269,8 +268,7 @@ extern int g_ui_font_index; extern unsigned char g_sys_flags;
 
 extern int sys_wait_ticks(unsigned t, int flags);
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
-extern void gfx_get_block(void *, int, int, int, int), text_draw_string(char *, int), gfx_put_block(void *, int, int, int, int);
-extern int text_get_row(void), text_get_col(void), text_width(char *, int);
+extern int text_get_row(void), text_get_col(void);
 extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
 /* Message box: saves the top strip of the screen (g_gfx_msgbox_rows rows), draws msg centred in a shaded band in the UI
    font, then waits according to mode: more than 1 = that many ticks; 1 = a Y / N answer (S counts as Y); 0 = space or

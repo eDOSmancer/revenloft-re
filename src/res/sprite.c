@@ -286,7 +286,7 @@ extern int g_stream_left, g_stream_fd; extern unsigned char *g_stream_ptr;
 
 extern void sys_fatal(const char *);
 
-extern int gfx_sprite_data_size(int, int, int, int, int); 
+
 /* @modular CODE1 CODE2 */
 extern void pf_host_fatal(char *);   /* step 3.13: res_sprite_load's fatal errors go to the platform (include/pf_host.h) */
 /* @fragment CODE1:m172d0:19 CODE2:m3f960:18 */
@@ -305,7 +305,7 @@ struct sprite_set { short size, count, width; unsigned char height_div8, flags; 
    into a temporary buffer and handed to the program's store hook (g_res_sprite_ops.store: the engine converts it to
    the planar form of the screen); the progress hook runs before each raw / run-length sprite (the engine polls the
    quit key there). Afterwards a set with the strip-merge flag is merged (res_sprite_merge_strips). */
-extern int gfx_sprite_data_size(int, int, int, int, int);
+
 struct sprite_set *res_sprite_load(char *res, int fd)
 {
     int data_size; unsigned char *sprite_buf; struct sprite_file_header *header; struct sprite_set *set; int i; int k; int sprite_bytes;
@@ -447,18 +447,18 @@ unsigned short sprite_set_size(unsigned short *img)
    1), width, height / 8, key flag (bit 7 of flags); the pixels follow, preceded by the key colour byte when key !=
    0xff. */
 struct sprite_header { unsigned short size, count, width; unsigned char height_div8, flags; };
-extern void sys_fatal(char *), gfx_get_block(unsigned char *, int, int, int, int);
+extern void sys_fatal(char *);
 struct sprite_header *gfx_grab_sprite(int x, int y, int w, int h, int key) { unsigned short data_size; struct sprite_header *image; if ((y & 3) || (h & 7)) sys_fatal("Invalid params passed into GrabSprite"); data_size = gfx_sprite_data_size(1, w, h / 8, 8, key); image = mem_alloc(data_size + SPRITE_SET_HEADER_SIZE); image->size = data_size; image->width = w; image->height_div8 = h / 8; image->count = 1; image->flags = (key != SPRITE_KEY_NONE) << 7; gfx_get_block((unsigned char *)(image + 1) + (key != SPRITE_KEY_NONE), x, y, w, h); if (key != SPRITE_KEY_NONE) *(unsigned char *)(image + 1) = key; return image; }
 /* @fragment CODE2:m3f960:22 */
 
 #pragma pack(1)
 struct sprite_image { unsigned short size, count, width; unsigned char height_div8, flags; unsigned char data[1]; };
 #pragma pack()
-extern void gfx_get_block(void *, int, int, int, int); extern int gfx_sprite_data_size(int, int, int, int, int);
+
 /* Grabs the w x h pixel rectangle at (x, y) of the screen into a new sprite buffer and returns it.  The header is
    size, count (always 1), width, height / 8, key flag (bit 7 of flags); the pixels follow, preceded by the key
    colour byte when key != 0xff.  y must be a multiple of 4 and h a multiple of 8, else a fatal error. */
-struct sprite_image *gfx_grab_sprite(int x, int y, int w, int h, int key)
+void *gfx_grab_sprite(int x, int y, int w, int h, int key)
 {
     int height_div8, data_size;
     struct sprite_image *image, *image_alias;

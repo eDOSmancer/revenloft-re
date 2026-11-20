@@ -23,6 +23,7 @@
 #include "c2spbook.h"
 #include "c2spell.h"
 #include "c2story.h"
+#include "c2text.h"
 #include "c2view.h"
 #include "c2world.h"
 #include "c2lib.h"
@@ -43,7 +44,7 @@ void hud_msg_post(const char *text)
     g_msg_pending = 1;
 }
 
-extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void text_draw_at(int, int, void *, int); extern void gfx_page_copy_region(int, int, int, int, int);
+extern void gfx_page_copy_region(int, int, int, int, int);
 extern unsigned char g_msg_pending; extern int g_draw_page, g_msgline_saved_rect; 
 /* Draws the pending message into the message strip below the view and copies it to the other page. */
 void hud_msg_draw(void)
@@ -58,14 +59,14 @@ void hud_msg_draw(void)
 }
 
 #define clock_ticks ((unsigned (*)(void))clock_ticks)
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 void hud_msg_expire(void);
 /* Draws a pending message, then clears an expired one. */
 void hud_msg_update(void) { hud_msg_draw(); hud_msg_expire(); }
 
- extern void gfx_set_draw_page(unsigned char); extern void gfx_draw_image(int, int, int, int); extern void gfx_page_copy_region(int, int, int, int, int);
+ extern void gfx_page_copy_region(int, int, int, int, int);
 extern int g_msg_expire_tick; extern int g_draw_page, g_msgline_saved_rect;
 
 
@@ -85,7 +86,7 @@ int rng_next(void);
 /* @fragment CODE2:m2c0c0:7 */
 
 int rng_next(void);
-extern void pagestack_push(int), gfx_draw_res_clip(int, int, int, int, int);
+extern void pagestack_push(int);
 extern int g_res_base_hud;
 /* Draws the ornamental stone frame (corner, edge and fill tiles with random variants) around a rectangle
    rounded to 32 x 16 units on page win. */
@@ -126,8 +127,8 @@ void ui_draw_stone_frame(int page, int x, int y, int w, int h)
 #include "chars.h"
 #define M000718e0_iO ((char *)&g->party)
 void *memset(void *, int, unsigned);
-extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void), gfx_set_draw_page(unsigned char);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int); extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
+extern void *eng_mem_alloc(int); extern void gfx_page_show_back(void);
+extern void gfx_draw_res(int, int, int, int, int), snd_play_voice(int), gfx_page_show(int), sys_wait_ticks(unsigned, int), ui_click_flush(void), snd_sfx_stop(void), eng_mem_free(void *);
 
 extern int g_draw_page, g_res_base_portraits, g_speech_voice, g_snd_base_dialogue; extern unsigned char g_text_buf[];  extern short g_move_panel_active, g_view_zone_active;
 /* Party member i says string s: word-wrapped text in a stone bubble with the member's portrait and voice, then
@@ -207,7 +208,7 @@ extern int g_effect_tick_phase, g_clock_hour_mark, g_clock_effect_mark, g_game_c
 #include "world.h"
 /* @fragment CODE2:m2c0c0:15 */
 
-extern void gfx_draw_image(int, int, int, int);
+
 extern int g_frame_strip_left, g_frame_strip_right, g_view_frame_piece_row[12], g_view_frame_piece_col[12], g_palette_set; extern int g_res_base_hud;
 /* Redraws the frame around the 3D view: two saved side strips and twelve frame pieces for the current palette
    set. */
@@ -227,7 +228,7 @@ extern void gfx_page_show(int); extern int g_draw_page;
 #define M000718e0_iO ((char *)&g->party)
 #define clock_game_ticks ((int (*)(void))clock_game_ticks)
 #define res_get ((unsigned char *(*)(int, int))res_get)
-extern void gfx_sprite_mirror(int, unsigned char *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_sprite_mirror(int, unsigned char *);
 extern int member_hand_usable(int, int); 
  extern short g_detect_magic_count; extern int g_res_base_hud, g_hand_glyph_mask[]; extern unsigned char g_status_tint_0_2[], g_active_hand;
 #define CH(i, o) (M000718e0_iO + (i) * MEMBER_SIZE + (o))
@@ -289,7 +290,6 @@ int party_status_icon(int i);
 #define g_spellpanel_open ((unsigned char *)&g_spellpanel_open)
 #define M000718e0_iO ((unsigned char *)&g->party)
 #define res_get ((int *(*)(int, int))res_get)
-extern void gfx_draw_picture_part(int, int, int, int, int *), gfx_draw_res_remap(int, int, int, int, int, unsigned char *), text_draw_centred(int, int, int, char *, int);
 
 
 extern int g_draw_page; extern unsigned char g_portrait_dirty[], g_spellpanel_open_1, g_status_tint_0_2[];
@@ -316,7 +316,7 @@ void hud_draw_party_panels(int flip)
         if (RW(0x10) & 0x8000) {
             p = g_res_base_hud + 0x10 + g_palette_set;
             if (vis) gfx_draw_resource_picture(0x113, y + 2, p, 0);
-            else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, res_get(p, vis));
+            else gfx_draw_picture_part(0x113, y + 2, 0, 0x23, (unsigned short *)res_get(p, vis));
         } else {
             if (vis) {
                 r = party_status_icon(k);

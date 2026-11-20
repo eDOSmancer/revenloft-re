@@ -82,7 +82,6 @@ int pf_file_exists(const char *path, unsigned short mode) { return access(path, 
 
 struct SB { short size; unsigned short n; };
 extern unsigned char g_kbd_space_flag; extern struct find_t g_find_record;
-extern void gfx_mirror_sprite(int, struct SB *), gfx_flip_sprite(int, struct SB *), gfx_remap_sprite(int, int, struct SB *);
 /* Starts a directory search for the pattern `pattern` (a string address) with the DOS attribute mask
    `attrib` (_dos_findfirst). Returns the name of the first match (in g_find_record), or 0 if none. */
 char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((char *)pattern, attrib, &g_find_record)) return 0; return g_find_record.name; }
@@ -99,8 +98,7 @@ char *pf_find_first(char *path, unsigned short attr)
 }
 /* @fragment CODE1:m161c0:6 */
 
-extern short *g_mouse_state; extern unsigned short **g_text_font;
-extern void gfx_draw_picture_part_clip(int, int, int, int, int), gfx_draw_picture_part(int, int, int, int, int);
+extern short *g_mouse_state; 
 struct SR { short size, n, w; unsigned char h, f; };
 /* Continues the directory search started by pf_find_first. Returns the next name, or 0 at the end. */
 char *pf_find_next(void) { if (_dos_findnext(&g_find_record)) return 0; return g_find_record.name; }
@@ -282,10 +280,9 @@ void pf_cwd_save(void) { getcwd(g_cwd, 0x50); }
 void pf_cwd_save(void) { getcwd(g_cwd_saved, 0x50); }
 /* @fragment CODE1:m161c0:23 */
 
-struct gfx_row_rec { char b[0x18]; };
-extern struct gfx_row_rec g_clip_rec_stack[]; extern int g_clip_rec_depth;
+extern int g_clip_rec_depth;
 extern void FUN_0001da18(void), FUN_0001da1a(void);
-extern int gfx_draw_image_mono_clip(int, int, int, unsigned char *, int, struct gfx_row_rec *), FUN_0001da48(int, unsigned *), FUN_0001d991(int);
+extern int FUN_0001da48(int, unsigned *), FUN_0001d991(int);
 
 /* Changes to the drive and directory `path` ("X:dir" or just "dir"). If a drive letter is given and
    cannot be selected returns -1; if the directory change fails the previous drive is selected again.

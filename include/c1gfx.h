@@ -3,10 +3,6 @@
    a file (docs/BSS.md: the first declarations decide the layout of _BSS). */
 #ifndef _C1GFX_H
 #define _C1GFX_H
-extern void gfx_blit_scaled_x_keyed(int,int,int,int,int);
-extern void gfx_blit_scaled_x_mapped_keyed(int,int,int,int,int);
-extern void gfx_blit_scaled_xy_mapped(int,int,int,int,int,int,int);
-extern void gfx_blit_scaled_xy_keyed(int,int,int,int,int,int,int);
 extern void gfx_draw_frame(int,int,int,int,unsigned char);
 extern void gfx_draw_image(int,int,int,int);
 extern void gfx_draw_image_mono(int,int,int,int,unsigned char);
@@ -27,8 +23,6 @@ extern void gfx_set_clip(int,int,int,int);
 extern void gfx_set_colour_map(unsigned char*);
 extern void gfx_set_mode(int);
 extern void gfx_set_palette_range(int,int,int);
-extern int gfx_sprite_data_size(int,int,int,int,int);
-extern void gfx_sprite_store_chunky(int,int,unsigned char*,void*,int);
 extern void pal_apply_brightness(unsigned char*);
 extern void pal_blackout(void);
 extern void pal_blend_toward(unsigned char*,int,int,int,int,unsigned char*);
@@ -41,4 +35,46 @@ extern void pal_rotate(unsigned char*,int,int,int);
 extern int g_clip_rec_depth;
 extern int g_dos_error_code;
 extern unsigned char g_pad_00032409[3];
+/* 4.T2a: one declaration each of the symbols the files declared with several types (the definition's type; an int that carried a pointer became the pointer) */
+extern unsigned char g_pal_work[768];
+extern void pal_fade_in(unsigned char*,int,int,unsigned char,unsigned char,unsigned char);
+extern void gfx_set_palette(unsigned char*);
+extern void gfx_hline(int,int,int,unsigned char);
+extern void gfx_vline(int,int,int,unsigned char);
+extern void gfx_set_draw_page(unsigned char);
+extern void gfx_set_show_page(unsigned char);
+extern int gfx_draw_res_clip(int,int,int,int,int);
+extern void gfx_get_clip(void*);
+extern void gfx_blit_scaled_x_keyed(int,int,unsigned char*,int,int);
+extern void gfx_blit_scaled_x_mapped_keyed(int,int,unsigned char*,int,int);
+extern void gfx_blit_scaled_xy_mapped(int,int,int,int,unsigned char*,int,int);
+extern void gfx_blit_scaled_xy_keyed(int,int,int,int,unsigned char*,int,int);
+extern void gfx_draw_sprite_scaled(int,int,int,int,int,unsigned char*,int,int);
+extern unsigned gfx_sprite_data_size(unsigned,unsigned,unsigned,unsigned,unsigned);
+extern void gfx_sprite_store_chunky(unsigned,unsigned,unsigned char*,unsigned char*,unsigned);
+extern void gfx_mirror_sprite(unsigned,unsigned char*);
+extern void gfx_flip_sprite(unsigned,unsigned char*);
+extern void gfx_remap_sprite(int,unsigned char*,unsigned char*);
+/* the start of a picture (sprite set) header: total size, number of images (picture.c) */
+struct picture_header { short size; unsigned short count; };
+extern void gfx_remap_picture(unsigned char*,struct picture_header*);
+extern void gfx_mirror_picture(struct picture_header*);
+extern void gfx_flip_picture(struct picture_header*);
+/* a clip record of the clipped draw functions: data offsets to skip at the start and at the end of the sprite, visible rows, columns skipped at the start and at the end, visible columns */
+struct CLIP_INFO { int skip_start, skip_end, rows, col_skip_start, col_skip_end, cols; };
+/* the header of a picture or sprite as the clip routines read it: +4 rows (16 bit), +6 columns / 8 */
+#pragma pack(1)
+struct IMAGE_HEADER { int unk_0; unsigned short rows; unsigned char cols_div8; };
+#pragma pack()
+extern struct CLIP_INFO g_clip_rec_stack[4];
+extern int gfx_draw_image_clip(int,int,int,struct IMAGE_HEADER*,struct CLIP_INFO*);
+extern int gfx_draw_image_mono_clip(int,int,int,unsigned char*,unsigned char,struct CLIP_INFO*);
+extern int gfx_draw_image_clipped(int,int,int,void*);
+extern void gfx_draw_picture_part_clip(int,int,int,int,unsigned short*);
+extern void gfx_draw_picture_part(int,int,int,int,unsigned short*);
+extern void gfx_draw_picture_clip(int,int,void*);
+extern void gfx_draw_image_remap(int,int,int,int,int);
+extern void gfx_draw_res_remap(int,int,int,int,int,unsigned char*);
+extern void gfx_get_block(void*,int,int,int,int);
+extern void gfx_put_block(void*,int,int,int,int);
 #endif

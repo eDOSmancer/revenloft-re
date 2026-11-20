@@ -9,6 +9,7 @@ extern void *g_credits_lines[17];
 #include "c2svc.h"
 #include "c2snd.h"
 #include "c2res.h"
+#include "c2text.h"
 #include "c2world.h"
 /* End-game credits: a scrolling list of centred text lines over the credits backdrop.
    Entry point: credits_run (never returns; it ends the program). */
@@ -48,7 +49,7 @@ void credits_scroll_in_line(int line_no)
    at y = 82 - scroll mod 16 + 16 * index, and lines flagged in g_credits_underline get a 1 px underline
    (colour 0x1b) 12 px below the text. */
 /* STANDIN: y is computed from the line index in each iteration (with a start value set before the loop); this keeps y + 12 from becoming a separate induction variable. */
-extern void credits_scroll_in_line(int), text_draw_at(int, int, char *, int), gfx_draw_line(int, int, int, int, int); extern int text_width(char *, int);
+extern void credits_scroll_in_line(int), gfx_draw_line(int, int, int, int, int);
 extern char *g_credits_lines[17]; extern unsigned char g_credits_underline[];
 void credits_draw_lines(int scroll, int draw)
 {
@@ -72,7 +73,7 @@ void credits_draw_lines(int scroll, int draw)
    then scrolls the text (counter wraps at 0xc00) until a mouse click or key press. Fades music and screen out,
    clears both pages and exits the game. */
 #include "snd.h"
-extern void gfx_copy_page(int), pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), sys_wait_ticks(unsigned, int), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void gfx_copy_page(int), sys_wait_ticks(unsigned, int);
 
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[]; extern void *g_credits_lines[17];
 void credits_run(void)

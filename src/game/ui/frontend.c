@@ -48,10 +48,9 @@ struct manual_question { int page; char *heading, *ordinal, *answer; };
 struct front_config { char unknown_0[0x72]; unsigned char asked; };
 extern struct manual_question g_manual_quiz[]; extern struct front_config *g_cfg; extern int g_draw_page; extern unsigned char g_palette[];
 extern int g_res_base_hud; extern char g_text_buf[];
-extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); extern void *gfx_grab_sprite(int, int, int, int, int);
+extern int clock_boot_ticks(void), eng_key_get(void); int strcmp(const char *, const char *); 
 
-extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void gfx_blit(int, int, int, void *), text_draw_centred(int, int, int, char *, int);
+extern void gfx_blit(int, int, int, void *);
 void front_manual_word_check(void)
 {
     char typed[30]; int attempts, quiz_index; void *panel_sprite; int x, y, palette_loaded, redraw, key;
@@ -154,7 +153,7 @@ void front_animate_title_logo(void)
 
 /* Draw the finished title screen on the draw page (background, the four logo pieces at their end positions and
    the version text) and show it. */
-extern void text_draw_at(int, int, char *, int), gfx_page_show_back(void);
+extern void gfx_page_show_back(void);
 extern int g_draw_page, g_res_base_hud; extern char g_game_version_text[];
 void front_draw_title_screen(void)
 {
@@ -222,8 +221,6 @@ struct title_menu_item { int x, y, right_edge; };
 extern struct title_menu_item g_title_menu_items[4];
 
 extern int mouse_poll_buttons(void), cine_play(int), save_screen_load(void);
-extern void pal_load(unsigned char *, int, int, char *, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
-extern void gfx_set_palette(unsigned char *);
 extern unsigned char g_palette[], g_cursor_shapes[], g_cursor_page, g_opt_music, g_opt_sound; extern int g_saved_opt_music, g_saved_opt_sound;
 extern int g_draw_page, g_res_base_hud; extern short g_mouse, g_mouse_col; 
 void front_title_menu(void)
@@ -313,7 +310,7 @@ void front_title_menu(void)
 /* Play the 82-frame title animation: each frame is a full-screen image from resources 0x7e + n, shown for
    18 ticks (1 second; the first also waits and fades the palette in), later frames only patch image byte 8 to
    0xff (the transparent colour) before blitting.  Returns 1 when Esc was pressed, else 0. */
-extern void sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), gfx_copy_page(int);
+extern void sys_wait_ticks(unsigned, int), gfx_copy_page(int);
 extern unsigned clock_ticks(void); extern int eng_key_peek(void);
 extern int g_draw_page, g_res_base_hud; extern unsigned char g_palette[];
 int front_play_title_animation(void)
@@ -354,7 +351,7 @@ int front_play_title_animation(void)
    config flag at +0x72 is set, play the opening cinematic, the music and the three title cards with timed
    waits (Esc skips the rest of the sequence), and the title logo animation; finally run the title menu. */
 void *memset(void *, int, unsigned);
-extern void gfx_set_palette(unsigned char *), pal_load(unsigned char *, int, int, char *, int), sys_wait_ticks(unsigned, int), pal_fade_in(unsigned char *, int, int, unsigned char, unsigned char, unsigned char), pal_fade_out(unsigned char *, int, int, unsigned char, unsigned char, unsigned char);
+extern void sys_wait_ticks(unsigned, int);
 extern int cine_play(int);
 extern unsigned clock_ticks(void);
 extern unsigned char g_palette[];

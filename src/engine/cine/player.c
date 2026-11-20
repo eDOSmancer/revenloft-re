@@ -212,7 +212,7 @@ extern int g_cine_handle, g_cine_pos;
    4 picture sequence step, 8 planar picture copy, 5 start music (group, song), 6 sound effect, 9 voice, 7 caption text
    (index 0 = clear the caption band).  Types 3 and 8 make the frame use the "timed" delay. */
 void *memset(void *, int, unsigned);
-extern void gfx_set_palette(unsigned char *);
+
 
 extern void snd_sfx_queue(int, int, int, int);
 extern unsigned char g_palette_backup[], g_text_buf[];
@@ -281,8 +281,7 @@ void cine_run_command(void)
    Returns 1 if the player aborted with Esc, else 0.
    (The delay is an if/else of two calls: a ?: argument would force an ebp frame.) */
 extern void clock_ticks(void);
-extern void pf_video_copy_page(int), gfx_set_palette(unsigned char *), sys_wait_ticks(unsigned, int);
-extern int gfx_draw_text_wrapped(int, int, int, int, int, char *, int);
+extern void pf_video_copy_page(int), sys_wait_ticks(unsigned, int);
 extern int g_cine_handle, g_cine_frame_delay, g_cine_caption_on, g_cine_caption_font, g_draw_page, g_cine_timed_delay, g_cine_flag_f94; extern unsigned char g_cine_timed, g_cine_palette_dirty, g_palette_backup[]; 
 int cine_play_frames(void)
 {
@@ -329,7 +328,7 @@ int cine_play_frames(void)
 #include <string.h>
 #define g_text_buf ((char *)g_text_buf)   /* STANDIN: cast view of the scratch text buffer (char *), as above */
 extern char *g_cannot_find; extern unsigned char g_palette[];
-extern void pal_load(unsigned char *, int, int, char *, int), gfx_set_palette(unsigned char *), sys_fatal(char *);
+extern void sys_fatal(char *);
 int cine_open_file(int scene)
 {
     char name[11] = "CINE00.ANM"; int fh;
@@ -418,8 +417,6 @@ void cine_begin(int *scene_io, int *out_group, int *out_song, int *out_tempo, in
    music that is playing.  group may be MUSIC_KEEP_ALL (leave the music stopped) or MUSIC_SCENE_OWN (the scene
    started its own music). */
 void *memset(void *, int, unsigned);
-extern void gfx_set_palette(unsigned char *);
-extern void pal_load(unsigned char *, int, int, char *, int);
 
 
 

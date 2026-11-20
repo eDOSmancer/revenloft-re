@@ -1,10 +1,8 @@
 /* @modular CODE1 */
-extern struct MSAVE { unsigned char pg; unsigned char buf[2][0x400]; } g_cursor_save;
 extern short g_cursor_draw_depth;
 extern short g_cursor_drawn_buttons;
 extern short g_cursor_drawn_y;
 extern short g_cursor_drawn_x;
-extern struct MCUR g_cursor;
 #include "c1chgen.h"
 #include "c1cursor.h"
 #include "c1eng.h"
@@ -16,22 +14,18 @@ extern struct MCUR g_cursor;
 #include "c1res.h"
 #include "vmode.h"
 #define g_vmode_show_page (g_vmode.show_page)
-struct MCUR { short buttons, y, x, on; char img[522]; };   /* button state, pointer position, mouse present, cursor image */
-extern struct MCUR g_cursor;
 #include <i86.h>
 void mouse_install_handler(int event_mask);
 /* @fragment CODE1:m150c0:4 */
 
 /* Stores the current pointer position and button state (as last set by the mouse handler) in *out_x,
    *out_y and *out_buttons. */
-extern struct MCUR g_cursor;
 void cursor_get_state(short *out_x, short *out_y, short *out_buttons) { *out_x = g_cursor.x; *out_y = g_cursor.y; *out_buttons = g_cursor.buttons; }
 
 /* Initialises the pointer when a mouse is present: sets the driver ranges (vertical 0..CURSOR_MAX_X,
    horizontal 0..0x27e), centres the pointer, takes its position from the status record, resets the draw
    state, copies the cursor image (resource base + 0x2f) into g_cursor, sets the full-screen clip and
    installs the event handler for all events (mask 0xffff). g_cursor.on records whether a mouse exists. */
-extern struct MCUR g_cursor;
 void *memmove(void *, const void *, unsigned); extern void mouse_set_range_y(int, int), mouse_set_range_x(int, int), mouse_set_pos(int, int), gfx_set_clip(int, int, int, int); extern short *mouse_read_status(void); extern short g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_draw_depth, g_cursor_drawn_buttons;  extern int g_cursor_res_base; 
 void cursor_init(void) { short *status; void *image; if (g_cursor.on = mouse_present()) { mouse_set_range_y(0, CURSOR_MAX_X); mouse_set_range_x(0, 0x27e); mouse_set_pos(0xc8, 0xa0); status = mouse_read_status(); g_cursor_drawn_x = g_cursor.x = status[3]; g_cursor_drawn_y = g_cursor.y = status[2]; g_cursor_draw_depth = 0; g_cursor.buttons = 0; g_cursor_drawn_buttons = 0; g_cursor_save.pg = g_vmode_show_page; image = res_get(g_cursor_res_base + 0x2f, 0); memmove(g_cursor.img, image, CURSOR_IMAGE_SIZE); gfx_set_clip(0, 0, CURSOR_MAX_X, CURSOR_MAX_Y); mouse_install_handler(0xffff); } }
 
@@ -47,10 +41,9 @@ int cursor_poll_buttons(void) { short *status; sys_poll_quit(); if (g_cursor.on)
 /* Makes video page `page` the shown page with the cursor on it: draws the cursor on `page`, selects it as
    the shown page, then erases the cursor from the other page (restoring its saved background); the cursor
    page is `page` and the draw depth 1 afterwards. Does nothing but the quit check without a mouse.
-   STANDIN: old-style (K&R) definition; the callers push an int and the body reads the byte, a prototype
-   with unsigned char would make them narrow it. */
-extern void sys_poll_quit(void), gfx_set_show_page(int); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
-void cursor_flip_page(page) unsigned char page; { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); g_cursor_save.pg = page ^ 1; cursor_hide(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
+   The callers pass an int; the cursor page is its low byte. */
+extern void sys_poll_quit(void); extern short g_cursor_draw_depth; extern int g_cursor_busy; 
+void cursor_flip_page(int page) { sys_poll_quit(); if (g_cursor.on) { g_cursor_busy = 1; g_cursor_save.pg = page; g_cursor_draw_depth = 0; cursor_show(); gfx_set_show_page(page); g_cursor_save.pg = (unsigned char)page ^ 1; cursor_hide(); g_cursor_save.pg = page; g_cursor_draw_depth = 1; g_cursor_busy = 0; } }
 
 /* STANDIN: calls gfx_set_show_page through an unsigned char parameter type, as the original code does */
 #define gfx_set_show_page ((void (*)(unsigned char))gfx_set_show_page)
@@ -102,7 +95,7 @@ extern unsigned char g_click_defer_pending; extern unsigned g_click_defer_deadli
 #include "records.h"
 #define pf_ticks ((int (*)(void))pf_ticks)   /* STANDIN: prototype cast, reproduces the original call code */
 extern unsigned char g_mouse[2]; extern struct clip_rect g_last_clip_row;
-extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_get_clip(void *), gfx_set_clip(int, int, int, int);
+extern int mouse_is_swift(void); extern void move_reset_limits(void), ui_click_push(int, int, int), kbd_held_remove(int), kbd_held_add(int), gfx_set_clip(int, int, int, int);
 extern unsigned char g_ui_screen, g_click_defer_pending, g_opt_double_click_speed; extern unsigned g_click_defer_deadline; extern int g_click_defer_row, g_click_defer_col, g_cb_clip_row0, g_cb_clip_col0, g_cb_clip_row1, g_cb_clip_col1;
 #undef pf_ticks
 #include <i86.h>
@@ -348,7 +341,7 @@ void gfx_page_show_back(void)
 
 /* Decrements the draw depth; when it reaches zero, puts the saved background back under the cursor on
    the cursor's page (erases the cursor). Does nothing without a mouse. */
-extern void pagestack_push(int), gfx_put_block(unsigned char *, int, int, int, int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
+extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y; 
 void cursor_hide(void) { if (g_cursor.on && !--g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); gfx_put_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); pagestack_pop(); } }
 /* @fragment CODE2:m29c80:8 */
 
@@ -357,7 +350,6 @@ extern unsigned char g_mouse[2];
 
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][CURSOR_SAVE_SIZE];
 
-extern void gfx_put_block(unsigned char *, int, int, int, int); 
 /* Undo one cursor_show; when the count reaches zero the saved background is put back over the cursor. */
 void cursor_hide(void)
 {
@@ -387,7 +379,7 @@ void cursor_hide_at(int cursor_x, int cursor_y)
 /* At draw depth zero, reads the pointer state into the last-drawn position, saves the background under
    the cursor and draws the cursor image on the cursor's page; always increments the depth.
    Does nothing without a mouse. */
-extern void pagestack_push(int), gfx_get_block(unsigned char *, int, int, int, int), gfx_draw_image_clipped(int, int, int, void *), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
+extern void pagestack_push(int), pagestack_pop(void); extern short g_cursor_draw_depth, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor_drawn_buttons;  
 void cursor_show(void) { if (g_cursor.on) { if (!g_cursor_draw_depth) { pagestack_push(g_cursor_save.pg); cursor_get_state(&g_cursor_drawn_x, &g_cursor_drawn_y, &g_cursor_drawn_buttons); gfx_get_block(g_cursor_save_under[g_cursor_save.pg], g_cursor_drawn_x, g_cursor_drawn_y, CURSOR_WIDTH, CURSOR_HEIGHT); gfx_draw_image_clipped(0, g_cursor_drawn_x, g_cursor_drawn_y, g_cursor.img); pagestack_pop(); } g_cursor_draw_depth++; } }
 /* @fragment CODE2:m29c80:9 */
 
@@ -396,8 +388,7 @@ extern unsigned char g_mouse[2];
 
 extern short g_cursor_busy; extern unsigned char g_gfx_show_page, g_cursor_save_under[][0x400];
 
-extern void gfx_draw_image_clipped(int, int, int, unsigned char *); extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
- extern void gfx_get_block(void *, int, int, int, int);
+extern short g_view_zone_active; extern unsigned char g_cursor_shapes[], g_cursor_item_image[];
 extern short g_cursor_shapes_enabled;
 /* step 3.12: what the pointer is over is the game's answer (src/game/ui/pointer.c) */
 struct pointer_game_ops { int (*target_at)(int row, int col); void (*held_click_ended)(void); };

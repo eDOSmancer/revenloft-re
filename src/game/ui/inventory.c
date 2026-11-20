@@ -14,6 +14,7 @@ extern struct doll_hotspot *g_doll_hotspots;
 #include "c2lib.h"
 #include "c2party.h"
 #include "c2svc.h"
+#include "c2text.h"
 #include "c2spbook.h"
 #include "c2story.h"
 #include "c2world.h"
@@ -220,7 +221,7 @@ int party_wears_ring(int member, int item)
 /* inventory_draw_item_icon: Draw the inventory icon (sprite) of an item at (x, y); while detect magic is active a
    magic item (non-zero enchantment or non-zero magic field) is drawn through the magic tint palette. */
 #include "world.h"
-extern void gfx_draw_res_remap(int, int, int, int, int, void *); extern void gfx_draw_res(int, int, int, int, int);
+extern void gfx_draw_res(int, int, int, int, int);
 extern short g_detect_magic_count[]; /* STANDIN: declared as an array - under -oa the scalar is a zero-savings memory node that flips the item-offset tie; the element is none, same compare */ extern unsigned char g_status_tint_5[];
 void inventory_draw_item_icon(int x, int y, int sprite, int item)
 {
@@ -366,7 +367,7 @@ int item_container_weight(int type)
    are picked with rng_next(); inventory_describe_item reseeds the generator with the item number first so the same item
    always gets the same bar. */
 int rng_next(void);
-extern int text_width(char *, int); extern void gfx_draw_res(int, int, int, int, int), text_draw_centred(int, int, int, char *, int);
+extern void gfx_draw_res(int, int, int, int, int);
 void inventory_draw_title_bar(char *text)
 {
     int start, y, y4, body_end, bar_end;
@@ -401,12 +402,12 @@ void inventory_draw_title_bar(char *text)
 struct IT { char name[0x2f]; unsigned char cls, weight; signed char sub; unsigned char unk_32, unk_33; signed char ac_bonus; unsigned short grip_speed; unsigned char enchantment, damage[6], unk_3e[3]; };
 #pragma pack()
   extern char g_text_buf[], *g_charges_label; extern unsigned char g_desc_msg_active, g_item_charges[]; extern void *g_desc_bar_save; /* void * as in the module's other files (was int) */
-extern void gfx_put_block(int, int, int, int, int); extern char *str_long_to_dec(int);
+extern char *str_long_to_dec(int);
  extern unsigned clock_ticks(void);
 void inventory_describe_item(int item, int identified)
 {
     int max_damage; int min_damage; unsigned short weight; char unused_text[4]; unsigned char *dice; /* STANDIN: max_damage declared before min_damage - the declaration order flips the item-pointer load / sum tie under -oa */
-    gfx_put_block((int)g_desc_bar_save, 0x62, 0, 0x10, 0x140);
+    gfx_put_block(g_desc_bar_save, 0x62, 0, 0x10, 0x140);
     if (g_desc_msg_active) {
         inventory_draw_title_bar(g_text_buf);
         return;
@@ -543,7 +544,6 @@ void inventory_draw_ac_badge(int member)
 #undef text_draw_centred
 #define party_bytes ((char *)&g->party)
 #define gfx_draw_res_remap ((void (*)(int, int, int, int, int, unsigned char *))gfx_draw_res_remap) /* STANDIN: cast view that reproduces the original declaration of the object */
-extern void text_draw_centred(int, int, int, char *, int);
 
 extern int g_panel_y, g_res_base_portraits;  extern unsigned char g_status_tint_0_2[];
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
@@ -613,9 +613,7 @@ void inventory_show_item_cursor_rect(unsigned item, unsigned identified, int x, 
 #define party_bytes ((unsigned char *)&g->party)
 extern char g_text_buf[]; extern int g_panel_y; extern unsigned char g_desc_msg_active; extern unsigned short g_xp_table[][20];
 
-extern void text_draw_centred(int, int, int, char *, int), text_draw_at(int, int, char *, int);
-extern void gfx_remap_picture(char *, int), text_draw_right(int, int, char *, int), text_set_colour(char *), text_draw_string(char *, int);
-extern char *str_long_to_dec(int); extern int text_width(char *, int);
+extern char *str_long_to_dec(int); 
 #define MEMBER_U8(m, o) (*(unsigned char *)(party_bytes + (m) * MEMBER_SIZE + (o)))
 struct member_bytes { char bytes[MEMBER_SIZE]; };
 #define MEMBER_U8_SIZEOF(m, o) (*(unsigned char *)(party_bytes + (m) * sizeof(struct member_bytes) + (o))) /* STANDIN: unsigned product (sizeof) is a different expression from the int product, so the second ability loop does not share its member * MEMBER_SIZE with the hit point section */
@@ -673,7 +671,7 @@ void inventory_draw_character_sheet(int member)
     }
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x1b] = 0x45;
-    gfx_remap_picture(g_text_buf, *(int *)res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)*(int *)res_get(1, 0));
     record_offset = member * sizeof(struct member_bytes); score_offset = record_offset; record_copy = record_offset; /* STANDIN: record_copy and score_offset both copies of record_offset (score_offset first) give record offset and stepped offset equal savings 404, so score_offset is allocated first (esi) and record_offset coalesces with record_copy (edi) as in the original */
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && party_bytes[record_copy + 0x33] == 0x12 && party_bytes[record_copy + 0x3f]) sprintf(g_text_buf, "%02d/%02d", party_bytes[score_offset + 0x33], party_bytes[record_copy + 0x3f] % 100);
@@ -683,7 +681,7 @@ void inventory_draw_character_sheet(int member)
     }
     for (k = 0; k < 0x100; k++) g_text_buf[k] = k;
     g_text_buf[0x45] = 0x1b;
-    gfx_remap_picture(g_text_buf, *(int *)res_get(1, 0));
+    gfx_remap_picture(g_text_buf, (unsigned char *)*(int *)res_get(1, 0));
     for (k = 0, pos = 0xb8; k < 6; k++, pos += 0xc) {
         if (k == 0 && MEMBER_U8_SIZEOF(member, 0x3e)) sprintf(g_text_buf, "%02d/%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2), MEMBER_U8_SIZEOF(member, 0x3e) % 100);
         else sprintf(g_text_buf, "%02d", MEMBER_U8_SIZEOF(member, 0x32 + k * 2));
@@ -873,7 +871,7 @@ extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, 
 /* inventory_open_container_anim: Open the container window of the member's off hand: record the open container
    (kind, type and item in g_open_container), preload the four lid frames and play them (state 0..3), refreshing the
    window region of the panel after each. */
-extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
+extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int);
 extern unsigned char g_held_item_flag; extern short g_held_item; extern int g_draw_page;
 void inventory_open_container_anim(int member, int kind, int type, int item)
 {
@@ -971,7 +969,7 @@ extern void gfx_page_show_with_item(int, short, unsigned char); extern int g_dra
 /* inventory_enter: Open the inventory screen: draw the four member panels, allocate the 0x1400-byte buffer that
    saves the description bar and fill it, show the description of the held item and its cursor, flush pending
    clicks and select the inventory as the active screen (g_ui_screen = 1). */
-extern void gfx_get_block(void *, int, int, int, int), gfx_page_show_with_item(int, short, unsigned char);
+extern void gfx_page_show_with_item(int, short, unsigned char);
 extern void *eng_mem_alloc(int);
 extern int g_draw_page, g_panel_y; extern void *g_desc_bar_save; extern short g_held_item; extern unsigned char g_held_item_flag, g_ui_screen[]; /* STANDIN: g_ui_screen declared as an array - under -oa its scalar is a zero-savings memory node that puts t6 ahead of t11 in their tie; the element is none */
 void inventory_enter(void)
@@ -1434,7 +1432,7 @@ int inventory_click_doll(int member, int x, int y, int click)
 #define party_bytes ((unsigned char *)&g->party)
 void *memmove(void *, const void *, unsigned);
 struct owned_record { unsigned short unk_lo : 11, owner : 3, unk_hi : 2; char unk_02[0x14]; };
-extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void); extern void gfx_set_draw_page(unsigned char);
+extern void gfx_page_copy_region(int, int, int, int, int), eng_mem_free(void *), ui_click_flush(void);
 
 extern void *eng_mem_alloc(int);
 extern int g_draw_page; extern unsigned char g_spellpanel_open_1;
@@ -1518,8 +1516,7 @@ void party_swap_members(int member)
 #undef party_bytes
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
+
 
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
@@ -1565,8 +1562,7 @@ void inventory_show_effects(int member)
 #undef party_records
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
+
 
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 #include "records.h"
@@ -1608,8 +1604,7 @@ void inventory_show_load(int member)
 
 extern void gfx_page_copy_region_with_item(int, short, unsigned char, int, int, int, int); extern int g_draw_page;
 
-extern void text_draw_at(int, int, char *, int), text_draw_right(int, int, char *, int);
-extern void text_draw_centred(int, int, int, char *, int);
+
 
 extern int g_panel_y, g_member_sheet_mode[]; extern unsigned char g_desc_msg_active;
 extern struct cursor_state g_cursor;
@@ -1717,7 +1712,7 @@ done:
 #undef party_bytes
 /* debug_pick_item: Debug item picker: while no mouse button is pressed the mouse position selects an item number
    (clamped to the item count) and its description is shown; the left button puts that item into the hand. */
-extern int mouse_poll_buttons(void); extern void gfx_set_draw_page(unsigned char), gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
+extern int mouse_poll_buttons(void); extern void gfx_page_copy_region(int, int, int, int, int), cursor_set_held_item(short, unsigned char);
 extern short g_mouse_col; extern int g_item_type_count, g_draw_page;
 void debug_pick_item(void)
 {
