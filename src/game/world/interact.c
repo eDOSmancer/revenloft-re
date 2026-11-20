@@ -5,7 +5,6 @@
 #include "records.h"
 extern char *g_res_base_hud;
 extern int g_snd_base_world;
-extern struct level_header g_level_header;
 extern int g_ray_column_base;
 extern int g_view_param_a;
 extern unsigned char g_party_y[4];
@@ -180,7 +179,6 @@ void door_play_sound(unsigned char *door)
 }
 
 #include "world.h"
-extern unsigned char g_doors_moving;
 /* Per-tick door animation. g_level_col_doors[col] lists the 10-byte door objects of map column col (the list ends
    with a zero kind byte). Every door with a pending step (+7) advances its phase (+6) by it; reaching phase 0 (closed)
    or 8 (open) ends the motion and decrements g_doors_moving. When no door moves any more, every door that is not
