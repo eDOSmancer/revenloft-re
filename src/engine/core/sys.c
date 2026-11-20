@@ -319,7 +319,8 @@ struct S { int fh, loaded_count, count; struct E *entries; };
 #include <string.h>
 #include <stdlib.h>
 #define pf_file_read ((void (*)(void *, int, int))pf_file_read)
-extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+#define g_gfx_unknown_182 (*(short *)g_gfx_unknown_182)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 extern char *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 /* word at byte offset o of the configuration block (view used by sys_init) */
@@ -376,7 +377,7 @@ void sys_init(char *res_name, int res_count)
 }
 /* @fragment CODE2:m3e340:74 */
 
-extern unsigned g_dos_error_code; extern short g_gfx_unknown_182; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
+extern unsigned g_dos_error_code; extern unsigned char g_gfx_msgbox_rows, g_gfx_flag68, g_gfx_mode; extern int g_ui_font_index; extern short *g_mouse_state; extern int _argc; extern char **_argv;
 extern char *g_cfg;
 extern void irq_install(void), pf_file_close(int), snd_sfx_init(char *, int, int, int, int), snd_music_init(char *, int, int, int, int), mouse_set_range_x(int, int), mouse_set_range_y(int, int);
 
@@ -522,7 +523,8 @@ void sys_fatal(char *msg)
 /* @modular CODE2 */
 #define gfx_set_draw_page ((void (*)(unsigned char))gfx_set_draw_page)
 extern int text_get_row(void), text_get_col(void);
-extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index; extern short g_gfx_split_row;
+extern unsigned char g_gfx_mode, g_gfx_draw_page, g_gfx_show_page, g_gfx_msgbox_rows, g_msgbox_colour; extern int g_ui_font_index;
+#define g_gfx_split_row (*(short *)g_gfx_split_row)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 /* @fragment CODE2:m3e340:81 */
 
 #undef gfx_set_draw_page

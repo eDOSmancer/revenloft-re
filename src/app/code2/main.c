@@ -465,7 +465,7 @@ void game_main_loop(void)
 #undef g_text_buf
 #undef sys_wait_ticks
  extern void pf_video_fill_rect(int, int, int, int, int); extern void pagestack_pop(void);
-extern short g_gfx_rows;
+#define g_gfx_rows (*(short *)g_gfx_rows)   /* STANDIN: the short in the unaligned 2-byte object (c2gfx.h) */
 /* Fills both display pages with colour 0. */
 void gfx_clear_both_pages(void)
 {

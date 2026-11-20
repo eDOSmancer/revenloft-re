@@ -52,9 +52,7 @@ unsigned short rng_seed_from_ticks(unsigned short seed) { if (!seed) seed = *(un
    gfx_draw_res and the gfx_draw_res_* family; rng_seed_from_ticks (seeds rand from the BIOS clock). */
 /* STANDIN: the 16-bit fields of this module's data block are declared as their bytes (the compiler does not align
    them) and read through a cast; the macros below exist only to reproduce the original code generation. */
-extern unsigned char g_gfx_rows[2];
 
-extern unsigned char g_gfx_split_row[2];
 
 extern unsigned char g_last_clip_row[2];
 
