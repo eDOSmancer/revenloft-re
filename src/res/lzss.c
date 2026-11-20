@@ -91,3 +91,10 @@ void res_sprite_merge_strips(unsigned char *spr)
     *(unsigned short *)(spr + 2) = 1;
     *(unsigned short *)spr = (unsigned short)(*(unsigned short *)(spr + 4) * (unsigned short)((unsigned short)spr[6] << 3));
 }
+/* @modular CODE2 */
+
+/* app_exit_hook (CODE.2, the first routine of a476f0): called by sys_exit and sys_fatal before exit(); does nothing
+   (step 4.C1; CODE.1's is the C function of src/app/code1/exit_hook.c) */
+void app_exit_hook(void)
+{
+}

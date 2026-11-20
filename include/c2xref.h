@@ -135,4 +135,15 @@ extern unsigned char s_run_mask_first, s_run_mask_mid, s_run_mask_last;
 extern unsigned char *s_sprite_scaler_table, *s_sprite_column_ptr;
 extern unsigned long s_sprite_shade_word;
 
+/* step 4.C1: the mouse driver callback of the mouse part of src/engine/gfx/x86/misc.asm (CODE.2 a373e7); its C
+   reference src/platform/dos/mouse_cb.c declares mouse_callback_stub itself (a far callback, every register kept); the game's
+   handler it calls */
+extern void mouse_event_callback(int event, int buttons, int x, int y, int seg_linear);
+extern unsigned char s_mouse_cb_busy, s_mouse_cb_saved_seq_mask, s_mouse_cb_saved_seq_index, s_mouse_cb_saved_gc_mode,
+    s_mouse_cb_saved_gc_index, s_mouse_cb_saved_gc_readmap;
+extern unsigned char s_mouse_cb_stack[], s_mouse_cb_stack_top[];  /* 4177 bytes and the top of the private stack */
+extern unsigned short s_mouse_cb_saved_ss;
+extern unsigned long s_mouse_cb_saved_esp;
+extern void app_exit_hook(void);                  /* src/res/x86/lzss.asm (CODE.2 a476f0): src/res/lzss.c */
+
 #endif

@@ -14,11 +14,10 @@
    written out. */
 #include "c2xref.h"
 
-/* calls the line code at code: esi = source column, edi = screen address, ecx = shade word (two bytes subtracted
-   alternately).  The SINTAB code changes eax and the flags only; the assembler's wrapper (L_000469c0) keeps ecx,
-   esi and edi itself and relies on ebx and ebp being kept, so the call is declared as changing everything else. */
-void scaler_call(unsigned char *code, unsigned long shade, unsigned char *src, unsigned char *dst);
-#pragma aux scaler_call = 0xff 0xd0 parm [eax] [ecx] [esi] [edi] modify [eax ecx edx esi edi];
+/* runs the line code at code: esi = source column, edi = screen address, ecx = shade word (two bytes subtracted
+   alternately); the assembler's wrapper (L_000469c0) keeps ecx, esi and edi itself.  The C column scaler of
+   colscale.h reads the SINTAB code instead of executing it (step 4.C1). */
+#include "colscale.h"
 
 #define LINE(b, k) (*(unsigned short *)((b) + 2 * (k)))             /* offset from B of the code of line k */
 #define SCALE(b, k) (*(unsigned short *)((b) + 0x102 + 2 * (k)))    /* rows of line k, columns of column k */
@@ -110,14 +109,14 @@ static void draw_columns(unsigned char *pic, unsigned long shade)
         src = pic + ((short *)rec)[1];
         rec += 6;
         pf_video_set_plane_mask(s_run_mask_first);
-        scaler_call(start, shade, src, dst);
+        column_scale(start, shade, src, dst);
         if (s_run_mask_mid != 0) {
             pf_video_set_plane_mask(s_run_mask_mid);
-            scaler_call(start, shade, src, dst + 1);
+            column_scale(start, shade, src, dst + 1);
         }
         if (s_run_mask_last != 0) {
             pf_video_set_plane_mask(s_run_mask_last);
-            scaler_call(start, shade, src, dst + 2);
+            column_scale(start, shade, src, dst + 2);
         }
         *end = keep;
     }
