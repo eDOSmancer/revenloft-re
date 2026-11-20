@@ -51,7 +51,7 @@ extern void pf_host_tick(void), pf_host_key(int), pf_host_poll(void), pf_host_sy
 #define VECTOR_KEYBOARD   9
 
 /* Returns the tick count (18.2 Hz). */
-int pf_ticks(void) { return g_ticks; }
+unsigned pf_ticks(void) { return g_ticks; }
 /* @fragment CODE1:m17f50:4 */
 
 /* Timer interrupt (IRQ 0) handler, the hardware shell (step 3.2a): the tick itself (count, the registered tick hook)

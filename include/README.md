@@ -7,6 +7,7 @@ through the symbol database for the programs whose files include them; DOS 8.3 f
 |---|---|---|
 | `records.h` | both | record layouts of the game tables: `party_member` (+ `spell_cell`), `item_type`, `monster_type`, `container_type`, `open_container`, `monster`, `placed_object`, `view_column`, `draw_entry`, `spellpanel_line`, `cursor_state`, `mouse_state`, `clip_rect` |
 | `world.h` | CODE.2 | `struct level_header` and the shared declarations of the level state (item / fixture type pointers, automap size and origin, saved automap notes) |
+| `pf_dos.h` | both | record types of the DOS backend's own data (`struct dpmi_rm_regs`, the DPMI real-mode register block of `g_dpmi_rm_regs`); types only, included by the backend files that use them |
 | `vmode.h` | CODE.1 | `struct video_mode` (`g_vmode`, packed) |
 | `chars.h` | CODE.2 | `g_party` and the byte-offset accessors of the party record some functions need (STANDIN views) |
 | `codes.h` | both | codes of the record members (status bits, race, class, alignment, abilities, slots, effect bits, item classes, `MAGE_SPELL` / `PRIEST_SPELL`), game clock, record sizes and byte offsets of the item / monster type records, monster flags, item / monster / fixture type numbers, container kinds, class combinations, map cell bits, angles, screen ids, draw list, sound; included by the files that use them, not by `records.h` |

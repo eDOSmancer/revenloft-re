@@ -126,7 +126,7 @@ extern int pf_file_read(void *, unsigned, int);
 extern long pf_file_seek(long, int, int);
 extern long pf_file_size(const char *);
 extern int pf_key_get(void);
-extern int pf_ticks(void);
+extern unsigned pf_ticks(void);
 extern void *pf_dosmem_alloc(int, int *, unsigned short *);
 extern short *mouse_read_status(void);
 extern void pf_video_blit(int, int, int, unsigned char *);
@@ -138,4 +138,7 @@ extern void pf_video_read_rect(unsigned char *, int, int, int, int);
 extern void pf_video_write_rect(unsigned char *, int, int, int, int);
 extern int pf_video_set_mode(int, unsigned char *);
 extern void pf_video_set_palette(unsigned char *, int, int);
+/* 4.T4: the DOS backend's records, one declaration each (docs/refactor/phase4-lanes.md) */
+extern struct find_t g_dos_find_buf;   /* the search record of pf_find_first / pf_find_next (<dos.h>) */
+extern int pf_file_write(void *, unsigned, int);
 #endif

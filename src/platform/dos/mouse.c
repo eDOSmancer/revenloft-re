@@ -5,11 +5,12 @@ extern short g_mouse_status_buttons;
 extern short g_mouse_swift;
 extern short g_mouse_button_count;
 extern short g_mouse_present;
-extern struct RMI g_dpmi_rm_regs;
+extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:4 */
 #include "c1ail.h"
 #include "c1eng.h"
 #include "c1pf.h"
+#include "pf_dos.h"
 #include "c1snd.h"
 /* Mouse driver interface (INT 33h) of the title / character creation program: reset and detection
    (including the SWIFT / Cyberman extension), pointer position and range, button status, and waiting for
@@ -26,23 +27,24 @@ extern short g_mouse_status_buttons;
 extern short g_mouse_swift;
 extern short g_mouse_button_count;
 extern short g_mouse_present;
-extern struct RMI g_dpmi_rm_regs;
+extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE2:m43aa0:5 */
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2pf.h"
+#include "pf_dos.h"
 #include "c2snd.h"
 /* Mouse driver interface (int 33h, through DPMI real-mode calls and inline assembler): reset and detection, cursor
    position, coordinate ranges, button status, and the two "wait for the mouse" loops.  The status results are kept
    in g_mouse_status_*.  Entry points: mouse_reset, mouse_read_status, mouse_set_pos, mouse_wait_click_or_key. */
-#define DPMI_RM_REGS_SIZE 0x32      /* sizeof(struct RMI) */
+#define DPMI_RM_REGS_SIZE 0x32      /* sizeof(struct dpmi_rm_regs) */
 
 #include <i86.h>
 /* @fragment CODE1:m1cef0:5 CODE2:m43aa0:6 */
 #include <string.h>
 /* @fragment CODE1:m1cef0:6 */
 /* Calls the real-mode interrupt 33h (mouse driver) through DPMI 0300h, with the real-mode register
-   block `rm_regs` (struct RMI, see g_dpmi_rm_regs) as input and output. */
+   block `rm_regs` (struct dpmi_rm_regs, see g_dpmi_rm_regs) as input and output. */
 void pf_rm_int33(void *rm_regs)
 {
     union REGS regs; struct SREGS sregs;
@@ -56,7 +58,7 @@ void pf_rm_int33(void *rm_regs)
 }
 /* @fragment CODE2:m43aa0:7 */
 #include <stdlib.h>
-/* Issues real-mode interrupt 33h through DPMI function 0300h with the register block at rm_regs (a struct RMI that
+/* Issues real-mode interrupt 33h through DPMI function 0300h with the register block at rm_regs (a struct dpmi_rm_regs that
    holds the real-mode registers to load and receives the registers on return).
    STANDIN: the far pointer object is what makes this file's _BSS paragraph-aligned (docs/BSS.md). */
 void pf_rm_int33(void *rm_regs)
@@ -73,20 +75,14 @@ void pf_rm_int33(void *rm_regs)
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *);
 extern unsigned char *g_mouse_rm_buf;
 /* @fragment CODE1:m1cef0:8 */
-#pragma pack(1)
-struct RMI { int edi, esi, ebp, reserved, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
-#pragma pack()
 /* @fragment CODE2:m43aa0:8 */
 
 /* Asks the mouse driver for its "swift" extension (int 33h function 53C1h with es:dx pointing at the DOS buffer
    g_mouse_rm_buf, whose real-mode segment is the high word of g_mouse_rm_seg): returns true when the driver answers
    with ax = 1.  The driver then stores a value in the first byte of that buffer (see mouse_reset). */
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
-#pragma pack(1)
-struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
-#pragma pack()
 /* @fragment CODE1:m1cef0:9 CODE2:m43aa0:9 */
-extern struct RMI g_dpmi_rm_regs;
+extern struct dpmi_rm_regs g_dpmi_rm_regs;
 /* @fragment CODE1:m1cef0:10 */
 int mouse_query_swift(void) { memset(&g_dpmi_rm_regs, 0, 0x32); g_dpmi_rm_regs.eax = 0x53c1; g_dpmi_rm_regs.es = g_mouse_rm_seg >> 16; g_dpmi_rm_regs.edx = 0; pf_rm_int33(&g_dpmi_rm_regs); return g_dpmi_rm_regs.eax == 1; }
 /* @fragment CODE2:m43aa0:10 */

@@ -13,12 +13,13 @@ short g_mouse_status_buttons;
 short g_mouse_swift;
 short g_mouse_button_count;
 short g_mouse_present;
-struct RMI g_dpmi_rm_regs;
+struct dpmi_rm_regs g_dpmi_rm_regs;
 /* BSS end */
 /* @modular CODE1 */
 #include "c1ail.h"
 #include "c1eng.h"
 #include "c1pf.h"
+#include "pf_dos.h"
 #include "c1snd.h"
 #include <stdlib.h>
 #include <i86.h>
@@ -35,16 +36,14 @@ unsigned char *g_mouse_rm_buf = 0; unsigned g_mouse_rm_seg = 0; unsigned short g
 #include "c2ail.h"
 #include "c2eng.h"
 #include "c2pf.h"
+#include "pf_dos.h"
 #include "c2snd.h"
 #include <i86.h>
 #include <string.h>
 #include <stdlib.h>
 void pf_rm_int33(void *rm_regs);
 void *memset(void *, int, unsigned); extern void pf_rm_int33(void *); extern unsigned g_mouse_rm_seg;
-#pragma pack(1)
-struct RMI { int edi, esi, ebp, res, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
-#pragma pack()
-extern struct RMI g_dpmi_rm_regs;
+extern struct dpmi_rm_regs g_dpmi_rm_regs;
 extern unsigned char *g_mouse_rm_buf; extern unsigned short g_mouse_rm_sel;
 extern int mouse_present(void); extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row;
 extern short g_mouse_status_buttons, g_mouse_status_col, g_mouse_status_row; extern int mouse_present(void);
@@ -57,7 +56,4 @@ unsigned g_mouse_rm_seg = 0;
 unsigned short g_mouse_rm_sel = 0;
 unsigned char g_mouse_pad_fd1a[6] = { 0, 0, 0, 0, 0, 0 };   /* no name in the sources */
 /* @modular CODE1 */
-#pragma pack(1)
-struct RMI { int edi, esi, ebp, reserved, ebx, edx, ecx, eax; short flags, es, ds, fs, gs, ip, cs, sp, ss; };
-#pragma pack()
-extern struct RMI g_dpmi_rm_regs;
+extern struct dpmi_rm_regs g_dpmi_rm_regs;

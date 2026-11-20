@@ -88,7 +88,6 @@ char *pf_find_first(int pattern, unsigned short attrib) { if (_dos_findfirst((ch
 /* @fragment CODE2:m411e0:4 */
 
 #include <dos.h>
-extern struct find_t g_dos_find_buf;
 /* Starts a directory search for path (wildcards allowed) with the DOS attribute mask attr; returns the name of the
    first match (kept in the shared find buffer) or 0 when there is none. */
 char *pf_find_first(char *path, unsigned short attr)
@@ -194,7 +193,7 @@ extern int FUN_0001d686(int, void *, unsigned);
 int pf_file_write(void *buf, unsigned count, int fd) { return write(fd, buf, count); }
 /* @fragment CODE2:m411e0:14 */
 
-int pf_file_write(const void *buf, unsigned len, int fd) { return write(fd, buf, len); }
+int pf_file_write(void *buf, unsigned len, int fd) { return write(fd, buf, len); }
 /* @fragment CODE1:m161c0:16 */
 
 /* Moves the file position of `fd` to `pos`, relative to `whence` (0 start, 1 current, 2 end).
