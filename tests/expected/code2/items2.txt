@@ -1,4 +1,4 @@
-# items2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver d3e72068382f
+# items2 CODE.2: expected output, captured from the exact build (CODE.1 ba6b19b88c6b, CODE.2 2487bd117223); driver 939f6bf1dac1
 region m33df0.data                           1
 story_end_game calls=5: view_render_frame() gfx_present_page() snd_sfx_flush_queue() cine_play(10) game_exit(12)
 hud_clear_hand who=0 s=0 page=0 inv=-1,115,116 calls=4: party_set_slot_identified(0,14,0) gfx_set_draw_page(0) hud_draw_hand_button(0,0,-1) gfx_page_copy_region(0,275,4,125,53)
